@@ -20,20 +20,28 @@ export type EditorSaveBlock =
       retarget?: Run[]
     })
 
-function standInRuns(runs: Run[], retarget: Run[]) {
+function standInRuns(runs: Run[], retarget: Run[], hyperlinks?: string[]) {
   for (const [i, run] of runs.entries()) {
+    // Cell XML is written before the document can allocate relationships.
+    const link = run.link
+    if (hyperlinks && link && !link.rId && !link.href.startsWith('#')) {
+      if (!hyperlinks.includes(link.href)) hyperlinks.push(link.href)
+      const rId = `glad:link:${hyperlinks.indexOf(link.href)}`
+      runs[i] = { ...run, link: { ...link, rId } }
+    }
     if (!run.image?.newImage) continue
     const xml = newPictureStandIn(retarget.length)
     retarget.push(run)
-    runs[i] = { ...run, image: { ...run.image, xml } }
+    runs[i] = { ...runs[i]!, image: { ...run.image, xml } }
   }
 }
 
 /** a table's new and replaced run pictures: their drawings as written, and the new bytes */
-export function standInPictures(table: TableModel, retarget: Run[] = []) {
+export function standInPictures(table: TableModel, retarget: Run[] = [], hyperlinks?: string[]) {
   for (const cell of table.rows.flat()) {
-    for (const para of cell.richParas ?? cell.typedOver ?? []) standInRuns(para.runs, retarget)
-    for (const nested of cell.nestedTables ?? []) standInPictures(nested, retarget)
+    for (const para of cell.richParas ?? cell.typedOver ?? [])
+      standInRuns(para.runs, retarget, hyperlinks)
+    for (const nested of cell.nestedTables ?? []) standInPictures(nested, retarget, hyperlinks)
   }
   return retarget
 }

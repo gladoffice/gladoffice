@@ -10,7 +10,7 @@ import {
   type ArtboardDocument,
   type ElementAnimation,
 } from '@gladoffice/artboard/model'
-import { openPptx } from '@gladoffice/pptx-engine'
+import { openPptx, savePptx, setSlideTransitionSoundLoop } from '@gladoffice/pptx-engine'
 import { encodeWav } from '@gladoffice/music-core'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -63,6 +63,40 @@ const wavs = (bytes: Uint8Array) =>
   Object.keys(files(bytes)).filter((k) => /^ppt\/media\/.*\.wav$/.test(k))
 
 describe('sounds in PowerPoint files', () => {
+  it('replacing a private recording with Pop and then removing Pop leaves no audio', async () => {
+    const original = deck()
+    original.pages = [{ ...createPage(), transitionSound: imported }]
+    const { bytes } = await exportPptx(original)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    doc.pages[0]!.transitionSound = 'pop'
+    const first = await savePptxOnto(doc, { bytes, source, snapshot })
+    const base = { ...first, snapshot: structuredClone(doc) }
+    delete doc.pages[0]!.transitionSound
+    const saved = await savePptxOnto(doc, base)
+    expect(wavs(saved.bytes)).toEqual([])
+    expect(strFromU8(files(saved.bytes)['ppt/slides/_rels/slide1.xml.rels']!)).not.toContain(
+      '/audio',
+    )
+    expect(wavs(first.bytes).map((k) => files(first.bytes)[k])).toEqual([sfxWav('pop')])
+  })
+
+  it('removing a transition recording removes its file and audio link', async () => {
+    const original = deck()
+    original.pages = [{ ...createPage(), transitionSound: { ...imported, name: 'memo.wav' } }]
+    const { bytes } = await exportPptx(original)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    expect(doc.pages[0]!.transitionSound).toMatchObject({ name: 'memo.wav' })
+    delete doc.pages[0]!.transitionSound
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    expect((await slides(saved.bytes))[0]).not.toContain('sndAc')
+    expect(strFromU8(files(saved.bytes)['ppt/slides/_rels/slide1.xml.rels']!)).not.toContain(
+      '/audio',
+    )
+    expect(wavs(saved.bytes)).toEqual([])
+  })
+
   it('a transition sound exports as p:sndAc with an embedded wav and its file name', async () => {
     const { bytes } = await exportPptx(deck())
     const [one, two, three] = await slides(bytes)
@@ -120,6 +154,61 @@ describe('sounds in PowerPoint files', () => {
     expect(t1!.animation).toMatchObject({ byParagraph: true, sound: imported })
   })
 
+  it('changing the second fade keeps its own looping recording when both sound alike', async () => {
+    const original = deck()
+    original.pages = [imported, 'coin' as const].map((transitionSound) => ({
+      ...createPage(),
+      transitionSound,
+      transition: { effect: 'fade', duration: 600 },
+    }))
+    const first = await exportPptx(original)
+    const opened = await openPptx(first.bytes)
+    const second = opened.deck.slides[1]!
+    opened.archive.entries.set(wavs(first.bytes)[1]!, bell)
+    expect(setSlideTransitionSoundLoop(second, true)).toBe(true)
+    const bytes = await savePptx(opened)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    doc.pages[1]!.transition!.duration = 900
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    const slide = (await slides(saved.bytes))[1]!
+    expect(slide).toContain('dur="900"')
+    expect(slide).toContain('<p:stSnd loop="1">')
+    const rels = 'ppt/slides/_rels/slide2.xml.rels'
+    expect(files(saved.bytes)[rels]).toEqual(files(bytes)[rels])
+  })
+
+  it('changing the fade duration keeps the recording looping', async () => {
+    const original = deck()
+    original.pages[0]!.transition!.duration = 600
+    const opened = await openPptx((await exportPptx(original)).bytes)
+    expect(setSlideTransitionSoundLoop(opened.deck.slides[0]!, true)).toBe(true)
+    const bytes = await savePptx(opened)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    doc.pages[0]!.transition!.duration = 900
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    const [slide] = await slides(saved.bytes)
+    expect(slide).toContain('dur="900"')
+    expect(slide).toContain('<p:stSnd loop="1">')
+  })
+
+  it('undoing removal of a transition recording restores looping after a save', async () => {
+    const original = deck()
+    original.pages = [{ ...createPage(), transitionSound: imported }]
+    const opened = await openPptx((await exportPptx(original)).bytes)
+    expect(setSlideTransitionSoundLoop(opened.deck.slides[0]!, true)).toBe(true)
+    const bytes = await savePptx(opened)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    delete doc.pages[0]!.transitionSound
+    const first = await savePptxOnto(doc, { bytes, source, snapshot })
+    expect(wavs(first.bytes)).toEqual([])
+    const saved = await savePptxOnto(snapshot, { ...first, snapshot: doc })
+    expect((await slides(saved.bytes))[0]).toContain('<p:stSnd loop="1">')
+    expect(files(saved.bytes)[wavs(saved.bytes)[0]!]).toEqual(bell)
+  })
+
   it('an imported sound keeps its bytes and name through import, save and export', async () => {
     const first = await exportPptx(deck())
     const opened = await importPptx(first.bytes)
@@ -137,7 +226,10 @@ describe('sounds in PowerPoint files', () => {
     doc.pages[1]!.transitionSound = imported
     doc.pages[0]!.elements[0]!.animation = fx({ effect: 'zoom', sound: 'thud' })
     const saved = await savePptxOnto(doc, base)
-    expect(wavs(saved.bytes)).toHaveLength(5)
+    const zip = files(saved.bytes)
+    const recordings = wavs(saved.bytes).map((path) => zip[path])
+    expect(recordings).toHaveLength(4)
+    expect(recordings).not.toContainEqual(sfxWav('coin'))
     const [one, two] = await slides(saved.bytes)
     expect(two).toMatch(/<p:push[^>]*\/><p:sndAc><p:stSnd><p:snd [^>]*name="bell.wav"/)
     expect(one!.match(/<p:subTnLst>/g)).toHaveLength(2)

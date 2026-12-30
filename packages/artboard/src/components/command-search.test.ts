@@ -20,7 +20,8 @@ import {
 } from '../../../ui/tests/command-guard'
 import { commandSelector, isShown } from '@gladoffice/ui/command-search'
 import { source } from './command-search'
-import { loadLazyParts } from './lazy-parts'
+import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
+import { lazyParts, loadLazyParts } from './lazy-parts'
 import { PANEL_COMMANDS } from './panels/commands'
 import { closeEditor, cmd, openEditor, stubBrowser } from './test-editor'
 import { ui } from './uiState.svelte'
@@ -560,6 +561,25 @@ it("a closed side panel's controls are listed from its list and showing one open
   const eraser = await search.reveal('panel.draw.Eraser')
   expect(editor.activePanel).toBe('draw')
   expect(eraser?.closest('[data-side-panel]')).not.toBeNull()
+})
+
+it('a panel that loads slowly while another is open is waited for', async () => {
+  const search = await open('deck', [], [])
+  editor.activePanel = 'draw'
+  await settle()
+  await search.commands()
+  const { elements } = lazyParts
+  lazyParts.elements = lazyPart(async () => {
+    // longer than a control of a loaded panel is waited for
+    await new Promise((done) => setTimeout(done, 2_000))
+    return import('./panels/ElementsPanel.svelte')
+  })
+  try {
+    const control = await search.reveal('panel.icons.Icon set')
+    expect(control?.closest('[data-side-panel]')).toBeTruthy()
+  } finally {
+    lazyParts.elements = elements
+  }
 })
 
 it("pen widths are named by their thickness, and a row's Delete is listed without Run", async () => {

@@ -251,6 +251,38 @@ unclosed HTML paragraphs take seconds to tens of seconds and gigabytes, and an h
 (the parse worker), a pptx and a .mxl (both on a page thread). Deep HTML only hangs in
 jsdom, whose parser has no nesting cap; browsers cap the tree the HTML parser builds.
 
+## Property tests
+
+The fast-check suites live in `tests/properties.test.ts` in sheets-core, platform,
+viewer-calendar, zip-gate, markdown-docx, music-core and apps/code, and in
+`apps/svg/src/io/svg-properties.test.ts`. They compare reopened files and displayed
+values with the original data or an independent calculation. A
+"known fault" comment stands where a generated case is left out because it still fails.
+The shared seed is 20261230 (`tools/testing/properties.ts`). For a longer run from a package, use
+`PROPERTY_RUNS=20000 PROPERTY_SEED=20261230 node ../../node_modules/.bin/vitest run --maxWorkers=1 tests/properties.test.ts`
+with the SVG path substituted there. Each property runs for at most two minutes.
+Random edits of whole Word, Excel and PowerPoint files are a tool started by hand
+(`tools/roundtrip/README.md`, Random edits).
+
+## Mutation samples
+
+Stryker changes one operator or value at a time and runs the package's tests: a change no test
+notices is a gap in the tests. It is a sample taken by hand, not a dependency and not in CI: a
+throwaway clone, `@stryker-mutator/core` and its vitest runner (Apache-2.0) installed outside it,
+one worker, `coverageAnalysis: perTest`, `ignoreStatic`, and `PROPERTY_RUNS=10`. About 500
+changes took an hour and a half on a busy computer.
+
+| 2026-12-30, before the tests it led to            | Noticed | Not noticed |
+| ------------------------------------------------- | ------- | ----------- |
+| `packages/platform/src/region-number.ts`          | 100     | 109         |
+| `packages/zip-gate/src/glad/central-directory.ts` | 336     | 96          |
+| `packages/zip-gate/src/glad/gate.ts`              | 38      | 25          |
+
+The region reader's tests were in sheets-core, which the run did not count; it has its own now.
+The ZIP gate had no test for a directory entry that declares nothing and carries data, a second
+ZIP64 field, a plain archive on several disks and the cap on a file's directory; it has now. Most of the
+rest is the wording of messages, or a check that a later one repeats. The scores were not taken again.
+
 ## Bad networks
 
 Picture-only interruptions in browser tests cut picture requests while keeping catalogue

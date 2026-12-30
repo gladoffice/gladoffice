@@ -25,7 +25,9 @@ import {
   getSections,
   getSlideAdvanceTime,
   getSlideHidden,
+  readSlideTransitionSoundXml,
   openPptx,
+  readShowSetup,
   type PackageArchive,
   unescapeXml,
   withParseMemo,
@@ -35,7 +37,7 @@ import { buildRenderSlide, type RenderNode } from '@gladoffice/pptx-render'
 import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
-import { readMediaTiming } from './media-timing'
+import { mediaVolume, PLAIN_VOLUME, readMediaTiming } from './media-timing'
 import { hiddenIds } from './hidden'
 import { masterOfOwnIds, slideOfOwnIds } from './shape-ids'
 import { readTransitionSound } from './sounds'
@@ -352,9 +354,12 @@ async function importDeck(
     }
     glueConnectors(ctx)
     from.triggers = importAnimations(slide, ctx, opened)
-    for (const { spid, loop } of readMediaTiming(slide.bodySuffix)) {
+    for (const { spid, loop, rawXml } of readMediaTiming(slide.bodySuffix, { preserveXml: true })) {
       const el = ctx.bySpid.get(spid)
-      if (el?.type === 'media' && loop) el.loop = true
+      if (el?.type !== 'media') continue
+      if (loop) el.loop = true
+      const volume = mediaVolume(rawXml!)
+      if (volume !== undefined && volume !== PLAIN_VOLUME) el.volume = volume
     }
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     for (const id of Object.keys(from.elements))
@@ -367,7 +372,11 @@ async function importDeck(
     const t = transition(slide)
     if (t) page.transition = t
     const sound = readTransitionSound(opened, slide)
-    if (sound !== undefined) page.transitionSound = sound
+    if (sound !== undefined) {
+      page.transitionSound = sound
+      const start = readSlideTransitionSoundXml(slide.bodySuffix)
+      if (start.kind === 'file' && start.loop) from.loopingSound = sound
+    }
     // Advance Slide › After
     const after = getSlideAdvanceTime(slide)
     if (after != null) page.advanceAfter = after
@@ -529,7 +538,10 @@ async function importDeck(
   const guides = readGuides(opened)
   if (guides) doc.guides = guides
   const customShows = readCustomShows(opened, pageIds)
-  if (customShows) doc.customShows = customShows
+  if (customShows) {
+    doc.customShows = customShows
+    source.startupShow = readShowSetup(opened).customShow ?? undefined
+  }
   // PowerPoint's Show without animation is the motion policy never (motion.md, 9.27)
   if (!readShowAnimation(opened)) doc.motion = { ...doc.motion, policy: 'never' }
   // Loop continuously until 'Esc' (design-slide-tools.md, Present button and its menu)

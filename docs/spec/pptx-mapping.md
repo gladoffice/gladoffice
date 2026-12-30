@@ -649,7 +649,9 @@ too, account included (`an author goes with the last comment of theirs, and the 
 ### Hyperlinks
 
 Element links come from `getSlideLinks(opened, slideIndex)` (E/hyperlink.ts),
-which pairs each linked element with its `LinkTarget`:
+which pairs each linked element with its `LinkTarget`. A shape without fill, line and text is
+left out, but one with a link is an area to click and comes as a transparent shape (`an area to
+click without fill, line or text opens with its link`):
 
 - `{kind:'url'}` → `{ url }`, kept only if `safeLinkUrl` (A/utils/links.ts) accepts it;
 - `{kind:'slide', slideIndex}` → `{ page: pages[slideIndex].id }`;

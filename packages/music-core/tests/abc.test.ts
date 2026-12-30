@@ -787,6 +787,15 @@ describe('music ABC export', () => {
     expect(text).not.toContain('[Q:1/4=80]')
   })
 
+  it('music ABC keeps a percent sign in the title and the words', () => {
+    const { doc } = importAbc('X:1\nT:50\\% off % a note\nL:1/4\nK:C\nCD|\nw:50\\% la\n')
+    for (const d of [doc, importAbc(exportAbc(doc).text).doc]) {
+      expect(d.meta.title).toBe('50% off')
+      const events = Object.values(d.sections[0]!.bars[0]!.notes)[0]!
+      expect(events.map((e) => e.lyric?.[0]?.text)).toEqual(['50%', 'la'])
+    }
+  })
+
   it('music ABC reports export losses', () => {
     const doc = newScore('Losses')
     doc.tracks = doc.tracks.filter((t) => t.kind === 'notes')

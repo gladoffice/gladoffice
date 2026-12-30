@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Action Settings: what a click on an object, or the pointer moving over it,
  * does in the show. PowerPoint keeps the two as <a:hlinkClick> and

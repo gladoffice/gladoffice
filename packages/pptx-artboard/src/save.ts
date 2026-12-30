@@ -23,6 +23,7 @@ import {
   reparseDeck,
   setSlideAdvanceTime,
   setSlideHidden,
+  setSlideTransitionSoundLoop,
   setSlideBgGraphicsHidden,
   ungroupElement,
   withParseMemo,
@@ -132,13 +133,15 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   await loadModel3dFrames(opened)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
   const nameCopies = lostInCopies(opened, base, notice)
-  const books = chartBooks(opened, base)
+  const cachedCharts = new Set(base.source.cachedCharts)
+  const books = chartBooks(opened, base, cachedCharts)
   const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
     writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
-  const source: PptxSource = { pages: {} }
+  const source: PptxSource = { pages: {}, startupShow: base.source.startupShow }
+  if (cachedCharts.size) source.cachedCharts = cachedCharts
   // The original has no link to a page it has not got: one that is there now (its deletion
   // undone after a save) makes the element differ, one that is in neither does not.
   const inOriginal = new Set(before.keys())
@@ -153,6 +156,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       slide: opened.deck.slides[index]!.path,
       elements: map,
     }
+    if (from?.loopingSound) entry.loopingSound = from.loopingSound
     source.pages[page.id] = entry
     const comments = (before?: PptxSource['pages'][string]['comments']) => {
       const refs = writeComments(opened, index, page.comments, before)
@@ -533,7 +537,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       if (el.type !== 'media') return []
       const previous = Array.isArray(before) ? originalMedia.get(before[0]!) : undefined
       return previous && previous.kind === el.kind && Array.isArray(after) && after[0] != null
-        ? [retargetMediaTiming(previous, after[0], !!el.loop)]
+        ? [retargetMediaTiming(previous, after[0], !!el.loop, el.volume)]
         : []
     }
     const media = page.elements.flatMap((el) =>
@@ -557,7 +561,10 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       return there.includes(spid) ? [spid] : id ? there : []
     })
     if (lost) notice.push({ page: index, kind: 'animation-effect', element: 'trigger' })
-    if (!same(page.transition, old.transition) || !same(page.transitionSound, old.transitionSound))
+    if (
+      !same(page.transition, old.transition) ||
+      !same(page.transitionSound, old.transitionSound)
+    ) {
       writeTransition(
         opened,
         index,
@@ -565,6 +572,9 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
         page.transitionSound,
       )
+      if (from.loopingSound && same(page.transitionSound, from.loopingSound))
+        setSlideTransitionSoundLoop(live, true)
+    }
     if (page.advanceAfter !== old.advanceAfter)
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter ?? null)
     if (!!page.hidden !== !!old.hidden) setSlideHidden(opened.deck.slides[index]!, !!page.hidden)
@@ -575,9 +585,11 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     if (inPlace) materializeSlide(opened, index)
   }
   await writeMasters(opened, doc, base, load, source)
-  // sections only when they changed: untouched decks keep presentation.xml as it was
+  // moveSlide already orders each section and keeps empty sections that have no page in the editor.
   const shape = (d: ArtboardDocument) =>
-    JSON.stringify(sectionRanges(d).map((r) => [r.section.name, r.pages]))
+    JSON.stringify(
+      sectionRanges(d).map((r) => [r.section.name, r.pages.map((i) => d.pages[i]!.id).sort()]),
+    )
   if (shape(doc) !== shape(base.snapshot)) writeSections(opened, doc)
   // the theme only when it changed: untouched decks keep their theme parts
   if (doc.theme && !same(doc.theme, base.snapshot.theme)) writeTheme(opened, doc.theme)
@@ -590,7 +602,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     (doc.customShows?.length || base.snapshot.customShows?.length) &&
     (!same(doc.customShows, base.snapshot.customShows) || slideIds(doc) !== slideIds(base.snapshot))
   )
-    writeCustomShows(opened, doc)
+    writeCustomShows(opened, doc, source.startupShow)
   // the motion policy, only when it changed (motion.md, 9.27)
   const never = (d: ArtboardDocument) =>
     d.motion?.policy === 'never' || d.motion?.policy === 'hover-only'

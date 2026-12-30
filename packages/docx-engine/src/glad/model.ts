@@ -77,6 +77,11 @@ declare module '../notes' {
 }
 
 declare module '../types' {
+  interface NumberingDef {
+    /** A restart needs the list's own levels, which may differ from its abstract definition. */
+    levelOverrides?: { numId: string; xml: Record<number, string> }
+  }
+
   interface NoteRun {
     href?: string
     /** drawn in place of the text a field without a result does not have (display only) */
@@ -229,6 +234,8 @@ declare module '../types' {
   }
 
   interface TextboxDisplay {
+    /** Cell boxes move together. The first carries the drawings for a copy without a source cell. */
+    cellDrawings?: string[]
     /** Rounded callout preset adjustments from a:avLst. */
     adjust?: Record<string, number>
     /** floating VML WordArt (fitshape textpath, e.g. a body watermark): the box draws the

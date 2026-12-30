@@ -364,6 +364,22 @@ describe('content controls through edits', () => {
     expect(xml).toMatch(/>st<\/w:t><\/w:r><\/w:p><w:sdt><w:sdtPr><w:id w:val="1"\/>/)
   })
 
+  it('Enter before the first numbered item keeps both items in one body control', async () => {
+    const item = (text: string) =>
+      `<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr></w:pPr>${run(text)}</w:p>`
+    const { xml } = saved(
+      await editAndSave(
+        { bodyXml: control(1, item('one') + item('two')), withNumbering: true },
+        (editor) => {
+          editor.commands.setTextSelection(after(editor, 'one', 0))
+          ;(editor.commands as unknown as { continueDocList: () => boolean }).continueDocList()
+        },
+      ),
+    )
+    expect(xml.match(/<w:sdt>/g)).toHaveLength(1)
+    expect(inside(xml, 1)).toEqual(['', 'one', 'two'])
+  })
+
   it('Enter at the very start of a controlled list item in a cell keeps its text in the control', async () => {
     const li = (text: string) =>
       `<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr></w:pPr>${run(text)}</w:p>`

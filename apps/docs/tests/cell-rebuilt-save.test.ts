@@ -184,6 +184,44 @@ const mergeOver = ({ editor, at }: File, from: number, to: number) => {
   mergeCells(view.state, view.dispatch)
 }
 
+it('deleting a column below two vertical merges leaves one column after reopening', async () => {
+  const top = '<w:tc><w:tcPr><w:vMerge w:val="restart"/></w:tcPr><w:p/></w:tc>'
+  const next = '<w:tc><w:tcPr><w:vMerge/></w:tcPr><w:p/></w:tc>'
+  const bodyXml = table(p(run('Keep')), p(run('Delete'))).replace(
+    '<w:tr>',
+    `<w:tr>${top.repeat(2)}</w:tr><w:tr>${next.repeat(2)}</w:tr><w:tr>`,
+  )
+  const file = await edit(await buildDocx({ bodyXml }))
+  caret(file, 'Delete')
+  deleteColumn(file.editor.state, file.editor.view.dispatch)
+  const { bytes, xml } = await file.save()
+  expect(xml.match(/<w:tc>/g)).toHaveLength(3)
+  const reopened = await edit(bytes)
+  expect(reopened.at('docTableCell')).toHaveLength(2)
+  reopened.editor.destroy()
+  file.editor.destroy()
+})
+
+it('merging the first two full rows leaves two columns after reopening', async () => {
+  const row = (a: string, b: string) =>
+    `<w:tr><w:tc>${p(run(a))}</w:tc><w:tc>${p(run(b))}</w:tc></w:tr>`
+  const bodyXml =
+    '<w:tbl><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid>' +
+    row('A', 'B') +
+    row('C', 'D') +
+    row('E', 'F') +
+    '</w:tbl>'
+  const file = await edit(await buildDocx({ bodyXml }))
+  mergeOver(file, 0, 3)
+  const { bytes, xml } = await file.save()
+  expect(xml.match(/<w:gridCol\b/g)).toHaveLength(2)
+  const reopened = await edit(bytes)
+  expect(reopened.at('docTableCell')).toHaveLength(3)
+  expect(reopened.editor.state.doc.textContent).toBe('ABCDEF')
+  reopened.editor.destroy()
+  file.editor.destroy()
+})
+
 it('cells merged keep all they hold: text boxes, charts, bookmarks, controls, nested tables', async () => {
   const second =
     p('<w:bookmarkStart w:id="4" w:name="two"/>' + run('Two') + '<w:bookmarkEnd w:id="4"/>') +

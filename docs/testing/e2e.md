@@ -163,6 +163,8 @@ load 17, and editors took over the 30 s expect default to open and opened at onc
   `keepNotices` (`e2e/web/sheets-helpers.ts`) keeps them until the test reads them. A test
   that opens an editor more than once calls `test.slow()`: in WebKit at load 30-40 one open
   takes 30-60 s, so four opens outran the 180 s test time.
+  In unit tests a `vi.waitFor` without a limit of its own waits up to 10 s, not Vitest's 1 s
+  (`packages/ui/tests/patient-waits.ts`, a setup file of every suite that waits for a render).
 - **A count or a ratio within the run**, when it says what the time was meant to say: the
   elements a scroll step adds, the canvas mutations while the editor should be idle, layouts
   and requests and bytes, the long tasks or frames of one run against another of the same

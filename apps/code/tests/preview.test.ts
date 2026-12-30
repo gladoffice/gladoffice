@@ -138,6 +138,9 @@ describe('CSV and TSV previews', () => {
       ['a', 'b'],
       ['1,5', '2'],
     ])
+    // a separator in a quoted field is text, also after a line break in it
+    expect(parseDelimited('"Doe; Ann; Bo",1\r\n')).toEqual([['Doe; Ann; Bo', '1']])
+    expect(parseDelimited('"a\nb";"c";2,5\r\n')).toEqual([['a\nb', 'c', '2,5']])
     expect(parseDelimited('a\tb\n1\t2', true)).toEqual([
       ['a', 'b'],
       ['1', '2'],

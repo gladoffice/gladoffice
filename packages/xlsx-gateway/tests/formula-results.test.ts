@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
+import { parseRange } from '../src/domain/cell-address'
 import { dynamicArrayMetadata } from '../src/glad/dynamic-array-metadata'
 import { NonCanonicalPart } from '../src/glad/canonical-xml'
 import {
@@ -413,6 +414,23 @@ describe('ranges of the original file (Codex review 11)', () => {
   const cellOf = (xml: string, address: string) =>
     new RegExp(`<c r="${address}"[^>]*?(?:/>|>[\\s\\S]*?</c>)`).exec(xml)?.[0]
 
+  it('cutting a number onto an array formula keeps the number after saving', async () => {
+    const zip = await JSZip.loadAsync(fs.readFileSync(FIXTURE))
+    zip.file(
+      'xl/worksheets/sheet1.xml',
+      sheet(
+        '<row r="1"><c r="A1"><v>42</v></c><c r="B1"><f t="array" ref="B1">SUM(C1:C3*D1:D3)</f><v>7</v></c></row>',
+      ),
+    )
+    const xml = await save(
+      await zip.generateAsync({ type: 'nodebuffer' }),
+      [],
+      [{ kind: 'move-range', from: parseRange('A1'), to: parseRange('B1') }],
+    )
+    expect(cellOf(xml, 'A1')).toBeUndefined()
+    expect(cellOf(xml, 'B1')).toBe('<c r="B1"><v>42</v></c>')
+  })
+
   // Codex review 12, P1-3: a duplicate starts with its source's ranges and keeps its writes
   it('a duplicated sheet keeps a value the batch wrote inside its copied spill', async () => {
     const bytes = fs.readFileSync(FIXTURE)
@@ -448,6 +466,20 @@ describe('ranges of the original file (Codex review 11)', () => {
     const xml = replaced.get(copyPart) ?? parts.get(copyPart)!
     expect(cellOf(xml, 'M6')).toContain('<v>99</v>')
     expect(cellOf(xml, 'M3') ?? '').not.toContain('<v>')
+  })
+
+  it('cutting a number into a spill keeps the number and clears the other results', async () => {
+    const xml = await save(
+      fs.readFileSync(FIXTURE),
+      [],
+      [{ kind: 'move-range', from: parseRange('C2'), to: parseRange('M3') }],
+    )
+    expect(cellOf(xml, 'C2')).toBeUndefined()
+    expect(cellOf(xml, 'M3')).toContain('<v>88</v>')
+    expect(cellOf(xml, 'M2')).toContain('ref="M2"')
+    expect(cellOf(xml, 'M4') ?? '').not.toContain('<v>')
+    const again = await save(lastSaved!, [edit(0, 0, { value: 5 })])
+    expect(cellOf(again, 'M3')).toContain('<v>88</v>')
   })
 
   it('a cell inside a range the batch filled whole counts as written', async () => {

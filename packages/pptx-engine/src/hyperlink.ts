@@ -149,10 +149,11 @@ export function setElementLink(
     inner = hlink + inner
   }
   const closed = own.open[2] === '/'
+  const rest = existingXml.slice(closed ? own.innerEnd : own.innerEnd + '</p:cNvPr>'.length)
   const xml =
     existingXml.slice(0, own.open.index) +
     (closed && !inner ? own.open[0] : `<p:cNvPr${own.open[1]}>${inner}</p:cNvPr>`) +
-    existingXml.slice(closed ? own.innerEnd : own.innerEnd + '</p:cNvPr>'.length)
+    (hasFallback(existingXml) ? rest.replace(HLINK_CLICK_RE, '') : rest)
 
   el.anchor = { ...el.anchor, originalXml: xml }
   // Post-surgery fragment is the sole truth: clear text dirty so patches don't overwrite; structural rebuild persists it
@@ -281,9 +282,14 @@ export function getRunLinks(
   return out
 }
 
+/** PowerPoint's zooms keep their link on the fallback picture only. */
+const hasFallback = (xml: string) => /^\s*<mc:AlternateContent\b/.test(xml)
+
 /** Resolve the hlinkClick rId in an element fragment against the slide rels; null if none/unresolvable. */
 function resolveLinkInXml(opened: OpenedPptx, slide: Slide, xml: string): LinkTarget | null {
-  const tag = /<a:hlinkClick\b[^>]*>/.exec(xml)?.[0]
+  const own = (part: string) => /<a:hlinkClick\b[^>]*>/.exec(ownCNvPr(part)?.inner ?? '')?.[0]
+  const tag =
+    own(xml) ?? (hasFallback(xml) ? own(xml.slice(xml.lastIndexOf('<mc:Fallback'))) : null)
   return tag ? resolveHlinkTag(opened, slide, tag) : null
 }
 
@@ -320,7 +326,7 @@ export function getElementLink(
   const slide = opened.deck.slides[slideIndex]
   const el = slide?.elements.find((e) => e.id === elementId)
   if (!slide || !el) return null
-  return resolveLinkInXml(opened, slide, ownCNvPr(el.anchor.originalXml)?.inner ?? '')
+  return resolveLinkInXml(opened, slide, el.anchor.originalXml)
 }
 
 /**
@@ -338,8 +344,7 @@ export function getSlideLinks(
     for (const el of elements) {
       // Only the element's own properties: a link on a word or on a group's child
       // doesn't make the whole element clickable
-      const xml = ownCNvPr(el.anchor.originalXml)?.inner ?? ''
-      const target = resolveLinkInXml(opened, slide, xml)
+      const target = resolveLinkInXml(opened, slide, el.anchor.originalXml)
       if (target) out.push({ elementId: el.id, target })
       if (el.type === 'group') walk(el.children)
     }

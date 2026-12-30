@@ -8,6 +8,7 @@ import {
   chartPartOf,
   cNvPrIdsInXml,
   putChartBook,
+  removeRelationshipAndCollectOwnedTarget,
   type ChartBook,
   type OpenedPptx,
   type Slide,
@@ -56,12 +57,18 @@ export function heldBook(opened: OpenedPptx, { el, frame, slide }: Framed): Held
 
 /** The workbooks of the charts in `base`, read before the save changes anything in `opened`, and
  * those that charts brought from another deck */
-export function chartBooks(opened: OpenedPptx, base?: PptxBase): ChartBooks {
+export function chartBooks(
+  opened: OpenedPptx,
+  base?: PptxBase,
+  cachedCharts?: Set<string>,
+): ChartBooks {
   const byId = new Map<string, HeldBook>()
   const byMark = new Map<unknown, HeldBook[]>()
   for (const framed of base ? framesIn(opened, base) : []) {
     const held = heldBook(opened, framed)
     if (!held) continue
+    if (held.book.rel) cachedCharts?.delete(framed.el.id)
+    else cachedCharts?.add(framed.el.id)
     byId.set(framed.el.id, held)
     const mark = chartMark(framed.el)
     byMark.set(mark, [...(byMark.get(mark) ?? []), held])
@@ -73,6 +80,14 @@ export function chartBooks(opened: OpenedPptx, base?: PptxBase): ChartBooks {
     const alike = mark === undefined ? [] : (byMark.get(mark) ?? [])
     const held =
       byId.get(el.id) ?? alike.find((h) => h.data === data) ?? alike[0] ?? broughtBook(el)
+    // Undo can bring back a chart after its slide and part have left the package.
+    if (!held && cachedCharts?.has(el.id)) {
+      const made = chartBook(opened.archive, chart)
+      removeRelationshipAndCollectOwnedTarget(opened.archive, chart, made.rel!.id)
+      const xml = made.xml.replace(/<c:externalData\b[^>]*>[\s\S]*?<\/c:externalData>/, '')
+      opened.archive.entries.set(chart, new TextEncoder().encode(xml))
+      return { kept: true }
+    }
     return held
       ? { kept: putChartBook(opened, chart, held.book, held.data === data), descr: held.descr }
       : noChartBooks(el, chart)

@@ -5,6 +5,7 @@
 // applyBrowserPlan, then src/web/formula-results.ts) are that checkout's. The real WebAssembly engine runs in a Node worker
 // thread as in the corpus sweep. Skipped unless RT_LIST names the files to run.
 import { readFileSync } from 'node:fs'
+import { basename } from 'node:path'
 import { describe, it } from 'vitest'
 import { unzipSync } from 'fflate'
 import {
@@ -21,7 +22,16 @@ import {
   xlsxCalcChainPart,
   xlsxSheetPart,
 } from '../../checks.mjs'
-import { keepSaved, passwordProtected, runList, timed, timeoutOf } from '../worker-loop.mjs'
+import {
+  keepSaved,
+  passwordProtected,
+  randomRuns,
+  runList,
+  timed,
+  timeoutOf,
+} from '../worker-loop.mjs'
+import { randomOf } from '../random'
+import { editAtRandom, metaDifferences, type Ops } from '../sheets-random'
 
 const repo = process.env.RT_REPO ?? ''
 
@@ -157,12 +167,88 @@ async function roundTrip(mods: Mods, state: { client: Any }, file: string) {
       keepSaved(file, 'cell', saved, edited)
     }
   }
+  /** an edit saved, then what takes it back: the workbook is as it was */
+  const atRandom = async (seed: number) => {
+    const random = randomOf(basename(file), seed)
+    const edit = editAtRandom(
+      meta.sheets.filter((sheet: Any) => !sheet.chartSheet),
+      random,
+    )
+    if (!edit) return null
+    const problems = new Set<string>()
+    // both in one save, or a save, the file opened again, and a save
+    const steps: Ops[][] = random.chance(0.3) ? [edit.pair] : edit.pair.map((ops) => [ops])
+    let now = bytes
+    let open = meta
+    try {
+      for (const ops of steps) {
+        const request = {
+          ...empty,
+          sessionId: open.sessionId,
+          structuralOps: ops.flatMap(({ structuralOps = [] }) => structuralOps),
+          sheetOps: ops.flatMap(({ sheetOps = [] }) => sheetOps),
+          sheetOrder: open.sheets.map(({ id }: Any) => id),
+        }
+        now = (await timed(browser.save(client, now, open, request))).saved
+        if (open !== meta) await client.close(open.sessionId)
+        open = await timed(openMeta(client, now, 'book.xlsx', api.workbookFileSchema))
+        for (const problem of packageCheck('xlsx', original, normalizeParts(unzipSync(now)), {
+          edited: new Set(),
+          lostOk: calcChainLostOk(original),
+        }))
+          if (
+            /^(part lost|malformed|missing target|unknown r:id|no content type|ids|count changed)/.test(
+              problem,
+            ) &&
+            !problem.startsWith('part lost: docProps/thumbnail') &&
+            // rows moved out of a merged area unmerge it
+            !(edit.did === 'moveRows' && problem.startsWith('count changed: sheets mergeCell'))
+          )
+            problems.add(problem)
+      }
+      const after = await timed(snapshot(client, open, api.workbookRangeResultSchema))
+      const [a, b] = withoutFormulaResults(before.cells, after.cells)
+      for (const problem of compareSnapshots({ ...before, cells: a }, { ...after, cells: b }))
+        problems.add(problem)
+      for (const problem of metaDifferences(meta, open)) problems.add(problem)
+    } catch (error) {
+      rethrowTimeout(error)
+      const message = String((error as Error)?.message ?? error)
+      // Excel refuses a change through a pivot table, and of a table's first or last row, too
+      if (/pivot ?table|Moving the (header|totals) row/i.test(message)) {
+        if (open !== meta) await client.close(open.sessionId)
+        return null
+      }
+      problems.add(`save failed: ${message}`)
+    }
+    if (open !== meta) await client.close(open.sessionId)
+    keepSaved(file, `random-${seed}`, now, [...problems])
+    const did = [
+      edit.did,
+      JSON.stringify(edit.pair[0]),
+      steps.length === 1 ? 'one save' : 'two saves',
+    ]
+    return { seed, did, problems: [...problems] }
+  }
+  const sequences: { seed: number; did: string[]; problems: string[] }[] = []
+  for (const seed of randomRuns) {
+    const sequence = await atRandom(seed)
+    if (sequence) sequences.push(sequence)
+  }
   await client.close(meta.sessionId)
   return {
     status: 'opened',
     truncated: before.truncated,
     unchanged,
-    edits: { cell: edited },
+    edits: {
+      cell: edited,
+      ...(sequences.length
+        ? { random: [...new Set(sequences.flatMap(({ problems }) => problems))] }
+        : {}),
+    },
+    ...(randomRuns.length
+      ? { sequences: sequences.filter(({ problems }) => problems.length) }
+      : {}),
   }
 }
 

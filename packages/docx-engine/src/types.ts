@@ -2832,6 +2832,7 @@ export interface GeneratedBlock {
   outlineOnly?: boolean
   styleId?: string
   list?: { kind: 'bullet' | 'ordered'; numId: string; ilvl: number }
+  numberingOff?: boolean
   format?: ParaFormat
   /** emit this exact <w:pPr> instead of rebuilding it (see Block.rawPPr) */
   rawPPr?: string

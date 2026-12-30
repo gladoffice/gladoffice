@@ -468,7 +468,8 @@ export const DocTable = Node.create({
 
 export const DocTableRow = Node.create({
   name: 'docTableRow',
-  content: '(docTableCell | docTableHeader)+',
+  // A row covered entirely by rowspans has no cells of its own.
+  content: '(docTableCell | docTableHeader)*',
   addAttributes() {
     return {
       heightTwips: { default: null as number | null },

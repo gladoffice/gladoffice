@@ -149,7 +149,8 @@ async function dropEntries(was: Package, out: Package): Promise<void> {
     const goneParas = new Set<string>()
     const drop = (found: string) => {
       const id = xmlAttr(found, 'w:id') ?? ''
-      if (used.has(id) || /^<[^>]*\bw:type\s*=/.test(found)) return found
+      const type = xmlAttr(found.slice(0, found.indexOf('>')), 'w:type')
+      if (used.has(id) || (type && type !== 'normal')) return found
       const paras = paraIdsOf(found)
       const parent = paras.map((para) => threads.get(para)).find(Boolean)
       // a reply without an anchor of its own hangs on the comment it answers

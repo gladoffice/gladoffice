@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX import: the report, the source and options, and the per-slide context (import.ts).
-import type { CanvasElement, LineCap, LineElement } from '@gladoffice/artboard/model'
+import type { CanvasElement, EffectSound, LineCap, LineElement } from '@gladoffice/artboard/model'
 import {
   elementSpid,
   type LinkTarget,
@@ -39,10 +39,12 @@ export interface ImportReport {
  * the master or layout).
  */
 export interface PptxSource {
+  startupShow?: number
   pages: Record<
     string,
     {
       slide: string
+      loopingSound?: EffectSound
       elements: Record<string, number[] | 'decoration'>
       /** each child of a top-level group: the shape ids of what it is in that group */
       children?: Record<string, number[]>
@@ -53,6 +55,7 @@ export interface PptxSource {
       comments?: Record<string, CommentRef>
     }
   >
+  cachedCharts?: Set<string>
   /** master pages by id: the master or layout part, and the shape ids there of each element and
    * of the children of its groups */
   masters?: Record<
