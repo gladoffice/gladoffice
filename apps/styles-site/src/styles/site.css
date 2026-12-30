@@ -1316,6 +1316,21 @@ code {
 .frame-lang-wrap[hidden] {
   display: none;
 }
+/* the buttons' room from the first paint: the page's script, which shows them, can run after it,
+   and on a phone they wrap the bar to a second row */
+@media (scripting: enabled) {
+  .frame-btn[hidden],
+  .frame-lang-wrap[hidden] {
+    display: inline-flex;
+    visibility: hidden;
+  }
+  /* an iPhone has no full screen for a frame: the button never shows, so it leaves no gap */
+  @supports (-webkit-touch-callout: none) {
+    .frame-full[hidden] {
+      display: none;
+    }
+  }
+}
 .frame-lang {
   justify-content: center;
   padding: 0;

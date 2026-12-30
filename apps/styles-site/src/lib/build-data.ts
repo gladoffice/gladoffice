@@ -27,6 +27,7 @@ import { SITE_ROOT, STYLEPICK, TEMPLATES, REPO, readCatalog, readStyles } from '
 import { previewLangs } from './preview.mjs'
 import { pickHeroes } from './select.mjs'
 import { readable } from './readable'
+import { scaledFallback } from './scaled-fallback'
 import { movableDates } from './today.mjs'
 import { todayTheme, type TemplateJson, type ThemeOverride, type TodayTheme } from './today-theme'
 import {
@@ -100,21 +101,39 @@ const GENERIC: Record<string, string> = {
   mono: 'ui-monospace, monospace',
 }
 
+/** the family's face made from a device font (scaled-fallback.ts) */
+const scaledName = (family: string) => `${family} scaled fallback`
+
 /** `@font-face` rules for the weights styles use, with `{FONTS}` where the font site goes. */
-function fontFaces(family: string, slug: string, weights: Set<number>): string {
+async function fontFaces(
+  family: string,
+  { slug, category }: HostedFamily,
+  weights: Set<number>,
+): Promise<string> {
   const list = readJson<Faces>(join(FONTS_ROOT, slug, 'faces.json'))
   const normal = list.faces.filter((f) => !f.italic)
   // the nearest weight the family has, for each weight a style asks for
   const near = (w: number) =>
-    [...normal].sort((a, b) => Math.abs(a.weight[0] - w) - Math.abs(b.weight[0] - w))[0]?.weight
-  const keep = new Set([...weights].map((w) => near(w)?.join('-')))
-  return normal
-    .filter((f) => keep.has(f.weight.join('-')))
+    [...normal].sort((a, b) => Math.abs(a.weight[0] - w) - Math.abs(b.weight[0] - w))[0]!.weight
+  const keep = new Set([...weights].map((w) => near(w).join('-')))
+  const kept = normal.filter((f) => keep.has(f.weight.join('-')))
+  const fallback = await scaledFallback(
+    scaledName(family),
+    category,
+    kept.map((f) => ({
+      weight: f.weight,
+      ranges: f.r === undefined ? 'U+0000-052F' : list.ranges[f.r]!,
+      read: () => readFileSync(join(FONTS_ROOT, slug, f.file)),
+    })),
+    [...new Set([...weights].map((w) => Math.min(Math.max(w, near(w)[0]), near(w)[1])))],
+  )
+  return kept
     .map((f) => {
       const [lo, hi] = f.weight
       const range = f.r === undefined ? '' : `unicode-range:${list.ranges[f.r]};`
       return `@font-face{font-family:${JSON.stringify(family)};font-style:normal;font-weight:${lo === hi ? lo : `${lo} ${hi}`};font-display:swap;src:url("{FONTS}${slug}/${f.file}") format("woff2");${range}}`
     })
+    .concat(fallback)
     .join('\n')
 }
 
@@ -415,8 +434,8 @@ export async function buildSiteData(): Promise<SiteData> {
     const info = hosted[family]!
     fonts[family] = {
       slug: info.slug,
-      stack: `${JSON.stringify(family)}, ${GENERIC[info.category] ?? 'system-ui, sans-serif'}`,
-      css: fontFaces(family, info.slug, set),
+      stack: `${JSON.stringify(family)}, ${JSON.stringify(scaledName(family))}, ${GENERIC[info.category] ?? 'system-ui, sans-serif'}`,
+      css: await fontFaces(family, info, set),
     }
   }
 

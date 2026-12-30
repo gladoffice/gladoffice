@@ -4,6 +4,7 @@
 // other site; the tests that read `outsideRequests` fail on a request to one.
 import { expect, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { LANGS } from '../../packages/i18n/src/index'
 import { allowClipboard, clipboardTestOptions } from '../web/helpers'
 import { waitForLanguageMenu } from '../web/bar-menu-helpers'
@@ -1180,6 +1181,53 @@ test('Home does not move when its web font arrives after the first paint', async
   await expect.poll(() => loaded('Inter')).toBe(true)
   await page.evaluate(() => document.fonts.ready)
   expect(await rows()).toEqual(fallback)
+})
+
+test("a style page's top does not move when the style's fonts arrive after the first paint", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'firefox', 'passes over the scaled face while the web font loads')
+  await page.setViewportSize({ width: 412, height: 823 })
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  // Art Deco's fonts, from the repository: the font site is not asked in a test
+  await page.route(/\/(?:lato|limelight)\/[^/]+\.woff2$/, async (route) => {
+    await held
+    await route.fulfill({
+      path: join(
+        __dirname,
+        '../../packages/fonts/hosted',
+        ...route.request().url().split('/').slice(-2),
+      ),
+      contentType: 'font/woff2',
+      headers: { 'access-control-allow-origin': '*' },
+    })
+  })
+  await page.goto('/styles/art-deco', { waitUntil: 'domcontentloaded' })
+  const arrived = () =>
+    page.evaluate(() =>
+      ['Limelight', 'Lato'].map((name) =>
+        [...document.fonts].some(
+          (f) => f.family.replace(/["']/g, '') === name && f.status === 'loaded',
+        ),
+      ),
+    )
+  const tops = () =>
+    page
+      .locator('.top-title h1, .top-also, .top-preview')
+      .evaluateAll((list) => list.map((el) => Math.round(el.getBoundingClientRect().top)))
+  // the bar's own font is in, so only the style's fonts can move the page from here on
+  await page.evaluate(() => document.fonts.load('16px Inter'))
+  const before = await tops()
+  expect(before.length).toBe(4)
+  expect(await arrived()).toEqual([false, false])
+  release()
+  await expect.poll(arrived).toEqual([true, true])
+  await page.evaluate(() => document.fonts.ready)
+  const after = await tops()
+  // less than a line of the text
+  for (const [i, top] of after.entries()) expect(Math.abs(top - before[i]!)).toBeLessThan(4)
 })
 
 test('the search box keeps its width beside the longest occasion status', async ({ page }) => {
