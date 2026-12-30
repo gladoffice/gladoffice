@@ -311,3 +311,30 @@ describe('docs apply dialog fields', () => {
     T,
   )
 })
+
+it(
+  'insertBookmark with text bookmarks those words',
+  async () => {
+    const dir = tempDir()
+    const file = await docxFrom(dir, 'one two one.')
+    const added = await apply(dir, file, [
+      {
+        op: 'insertBookmark',
+        target: { blockIndexes: [0] },
+        name: 'Last',
+        text: 'one',
+        occurrence: 2,
+      },
+    ])
+    expect(added.code, added.stdout).toBe(0)
+    expect(documentXml(file)).toMatch(
+      /one two <\/w:t>.*w:name="Last".*>one<.*<w:bookmarkEnd.*>\.</s,
+    )
+    const ref = await apply(dir, file, [
+      { op: 'insertField', target: { blockIndexes: [0] }, type: 'REF', args: 'Last' },
+    ])
+    expect(ref.code, ref.stdout).toBe(0)
+    expect(documentXml(file)).toMatch(/REF Last.*>one</s)
+  },
+  T,
+)

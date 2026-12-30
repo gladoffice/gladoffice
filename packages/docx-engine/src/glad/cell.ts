@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // An edited table cell (docs/spec/docs-source-roundtrip.md, An edited paragraph): each written
 // paragraph in the place of the original it came from, inside the content control that held it.
 import {
@@ -254,9 +255,15 @@ export function editedCell(
     if (!entry)
       return typedParagraph(original, text as string, (typed) => write(typed, original), gone)
     const now = write(entry, originals[i]!)
-    const runs = opened!.slice(from, to).flatMap((paragraph) => paragraph.runs)
-    const { bookmarks, hiddenBookmarks } = opened![i]!
-    const names = entry.bookmarks && [...(hiddenBookmarks ?? []), ...(bookmarks ?? [])]
+    // Otherwise a joined neighbour's old anchor looks like markup the editor never saw.
+    const joined = opened!.slice(from, to)
+    const runs = joined.flatMap((paragraph) => paragraph.runs)
+    const names =
+      entry.bookmarks &&
+      joined.flatMap(({ hiddenBookmarks, bookmarks }) => [
+        ...(hiddenBookmarks ?? []),
+        ...(bookmarks ?? []),
+      ])
     const was = write({ runs, bookmarks: names }, originals[i]!)
     return inShell(entry.shell, editedParagraph(original, was, now, carried))
   }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // The markers of ranges in a written body: one pair and one reference for each comment, bookmarks in
 // pairs, none for a move that is settled (docs/spec/docs-source-roundtrip.md, Writer hygiene).
 
@@ -52,6 +53,7 @@ export function pairedBookmarks(xml: string, original: string): string {
   }
   const pairs = new Map<string, { start?: number; end?: number; editedEnd?: number }>()
   const pieces = new Map<number, string>()
+  const newEnds = new Map<string, number>()
   let paragraphEnd = -1
   for (const match of xml.matchAll(BOOKMARK_RE)) {
     const [tag, side] = match
@@ -60,7 +62,12 @@ export function pairedBookmarks(xml: string, original: string): string {
     const generated = !id
     if (generated) {
       const name = attrsOfTag(tag)['w:name']!
-      if (linkSourceName.test(name) || !ids.has(name)) continue
+      if (linkSourceName.test(name)) continue
+      if (!ids.has(name)) {
+        // pairRangeBookmarks assigns a fresh id to the first pair it sees.
+        if (side === 'End') newEnds.set(name, at)
+        continue
+      }
       id = ids.get(name)!
       pieces.set(at, id)
     }
@@ -80,6 +87,13 @@ export function pairedBookmarks(xml: string, original: string): string {
   }
   return xml.replace(BOOKMARK_RE, (tag: string, side: string, at: number) => {
     const id = pieces.get(at) ?? idOf(tag)
+    if (
+      !id &&
+      side === 'End' &&
+      newEnds.size &&
+      (newEnds.get(attrsOfTag(tag)['w:name']!) ?? at) > at
+    )
+      return ''
     const pair = pairs.get(id)
     if (!pair) return tag
     const { start, end } = pair

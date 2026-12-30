@@ -9,6 +9,7 @@ import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
 import { pasteReader } from '@gladoffice/docs-core/editor/paste-source'
+import { bookmarkRanges } from '@gladoffice/docs-core/editor/bookmarks'
 import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import {
@@ -266,19 +267,17 @@ describe('cut and paste inside one document', () => {
     const controller = await open(BOOKMARKED)
     const { editor } = controller
     const named = () => {
-      const found: unknown[] = []
-      editor.state.doc.forEach(
-        (n) => n.attrs.bookmarks && found.push([n.textContent, n.attrs.bookmarks]),
-      )
-      return found
+      const { doc } = editor.state
+      const { from, to } = bookmarkRanges(doc).get('here')!
+      return doc.textBetween(from, to)
     }
     selectBookmarked(editor, false)
     const held = take(editor, 'cut')
     selectIn(editor, 'Closing')
     paste(editor, held)
-    expect(named()).toEqual([['CTargetlosing', ['here']]])
+    expect(named()).toBe('Target')
     act(() => editor.commands.undo())
-    expect(named()).toEqual([['', ['here']]])
+    expect(named()).toBe('')
   })
 
   it('Docs paste of cut text back on its own line keeps its bookmark', async () => {

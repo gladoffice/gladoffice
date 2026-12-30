@@ -249,7 +249,7 @@ rules those cases hold:
   stays before the control. Enter at the very start of a list item (in a cell or not) puts
   an empty item of the same list before it, as Word does, and the item keeps its place. With cell paragraphs removed or joined, the others go back in their places
   with their controls; a control left without a paragraph goes, and the removed
-  paragraph's bookmarks, comment markers and drawings go to the paragraph it was joined to
+  paragraph's bookmarks follow their surviving words. Comment markers and drawings go to the paragraph it was joined to
   (the one before it, else the one after). A paragraph moved or copied into a cell is written
   between the cell's own, with the content control and binding it came in; of a control over
   several paragraphs only their text comes. A control that came in makes up for none that a row
@@ -381,7 +381,7 @@ one; an unedited paragraph costs nothing.
 keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
 - **Deleted text goes, and what stood unseen inside it** (a proofing mark, an object the reader
   does not know). The ends of a range and the parts of a field begun in another paragraph stay,
-  as their other end is elsewhere, and so does a picture the text does not show (a header's logo). A bookmark goes when the document no longer has it. Known limit (decision 2026-12-26): a bookmark hangs on its paragraph or run, not on a position of the text, so after joining or splitting paragraphs, or moving words, it can stand on the wrong half, lose its end or stay behind. A comment
+  as their other end is elsewhere, and so does a picture the text does not show (a header's logo). A bookmark goes when the document no longer has it. A comment
   stays at the place of its text until it is deleted or its text stands in another paragraph.
 - **New content** goes in place of the text it replaces, or beside the text it was typed at. Text
   joins a run of the same look that holds nothing but text, tabs and breaks, and letters of a
@@ -623,7 +623,16 @@ bookmark that ends between rows keeps its place or goes whole`, and starts, and 
   positions inside fields, controls or links keep their paragraph anchors. Note marks,
   plain-text notes and Paste link sources keep their own handling. Markers between cell
   paragraphs stay with the next paragraph, trailing ends with the last.
+  Insert › Bookmark encloses selected words, even across paragraphs. A caret or a whole
+  paragraph uses the paragraph anchor. If either end lies outside paragraph text,
+  the dialog asks for a cursor in a paragraph. Typing over a whole bookmarked paragraph keeps
+  its names, as does leaving it empty. Replacing a bookmarked part removes its name.
   Acceptance (`apps/docs/tests/bookmark-ranges.test.ts`):
+  - `a heading typed anew keeps its hidden bookmark`
+  - `a bookmark set on selected words is saved round them`
+  - `with a table selected, Add Bookmark asks for a cursor in a paragraph`
+  - `typing over a bookmarked word removes the bookmark with the word`
+  - `insertBookmark with text bookmarks those words`
   - `bold on a line keeps the bookmarks inside it at their words`
   - `typing in, before and after a bookmark over a part of a line keeps its ends`
   - `typing in the first, a middle and the last paragraph of a bookmark over three paragraphs changes nothing else of the file`
@@ -646,7 +655,7 @@ bookmark that ends between rows keeps its place or goes whole`, and starts, and 
   - `a bookmark taken from a table cell is not written back`
   - `a row written again keeps its bookmarks, with ids of their own`
   - `Enter in a bookmarked cell paragraph keeps one bookmark, with its text`
-  - with Track Changes on, where the new empty paragraph alone holds it: `Enter before a bookmarked
+  - with Track Changes on: `Enter before a bookmarked
 paragraph keeps the bookmark in the saved file` (`apps/docs/tests/tracked-rest.test.ts`)
   - `a reply to a comment over two paragraphs of a cell gets its own range`
 
@@ -695,16 +704,22 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `goes with the whole paragraph when that is deleted`
   - `outlives Reject All of what was tracked around it`
   - `reaches a paragraph restyled in the same session`
-- **Bookmarks and comment ends stay in a join.** A paragraph joined to the one before keeps the
-  bookmarks and comment ends of both, as Word, so that a cross-reference to it still leads there;
-  deleted whole, or empty, it takes its own along (`apps/docs/tests/bookmark-join.test.ts`).
-  Inline bookmarks stay on the joined text. Paragraph anchors can still share a
-  destination after a join. In plain-text notes a lost end closes at its start.
+- **Bookmarks and comment ends stay in a join.** Joining or splitting a paragraph puts
+  its names on the text they enclosed, including in a cell and with Track Changes.
+  An empty paragraph passes its names to the joined paragraph. Comment ends keep
+  their paragraph anchors. In plain-text notes a lost end closes at its start.
+  Acceptance (`apps/docs/tests/bookmark-join.test.ts`):
+  - `after a join and Enter each half has its own bookmark again, and a REF to the second shows the second`
+  - `Enter inside a bookmarked paragraph leaves one bookmark over both halves, in the file too, and Go To lists it once`
+  - `Backspace at the start of the next line gives the bookmark back as it was`
+  - `a tracked join and a tracked split: Accept All and Reject All keep each bookmark once, on its words`
+  - `Undo and Redo of joins, splits, cuts and pastes keep each bookmark on its words`
   - `joining header lines keeps a bookmark around both words`
   - `joining footnote paragraphs closes a bookmark at its surviving start`
   - `keep each bookmark exactly once in any order of joins, splits, Undo and Redo`
   - `the second half of a split paragraph joined to the end of a section writes them once`
   - `in a table cell each keep their bookmark at its text, also after Enter`
+  - `in a table cell keep the bookmarks where the cell writer puts them, in any order of joins, splits, Undo and Redo`
   - `keep the bookmarks of both, by Backspace, Delete or a deleted selection`
   - `leave a bookmark with the part of its text that a drag takes elsewhere`
 - **Fields and comment ranges stay** (owner decision, 2026-12-08; the round trip found them

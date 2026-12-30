@@ -103,7 +103,7 @@ Track Changes keeps it:
   and pasted back or elsewhere. Cutting the paragraph itself takes the control along.
 - a bookmark stays with the original. A bookmark
   whose paragraph is empty in the document, as its text alone was cut, is no original: the paste
-  takes it off that line and gives it to the pasted paragraph, or to the one the text joined.
+  takes it off that line and keeps it around the pasted text, even within another paragraph.
 
 A header, a footer, a copied note and a text box take the text of a control only. A comment over
 several paragraphs is copied only with both its ends. A table pasted with the caret in another

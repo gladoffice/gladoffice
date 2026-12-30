@@ -8,6 +8,26 @@ export function bookmarkNames(node: Node): string[] {
     : [...(node.attrs.bookmarks ?? []), ...(node.attrs.hiddenBookmarks ?? [])]
 }
 
+export function markBookmarks(tr: Transaction, from: number, to: number, names: string[]) {
+  if (!names.length || from >= to) return
+  const type = tr.doc.type.schema.marks.bookmark!
+  tr.doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isInline) return
+    const all = [...new Set([...bookmarkNames(node), ...names])]
+    tr.addMark(Math.max(from, pos), Math.min(to, pos + node.nodeSize), type.create({ names: all }))
+  })
+}
+
+export function addBookmark(tr: Transaction, from: number, to: number, name: string) {
+  const at = tr.doc.resolve(from)
+  if (from !== to && (from !== at.start() || to !== at.end())) {
+    markBookmarks(tr, from, to, [name])
+    return
+  }
+  const key = name.startsWith('_') ? 'hiddenBookmarks' : 'bookmarks'
+  tr.setNodeAttribute(at.before(), key, [...(at.parent.attrs[key] ?? []), name])
+}
+
 type Range = { pos: number; from: number; to: number; inline: boolean }
 
 /** Intermediate paragraphs need no marks. Only the first and last marked positions count. */

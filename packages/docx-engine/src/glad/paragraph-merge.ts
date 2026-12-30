@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // An edited paragraph keeps its original XML (docs/spec/docs-source-roundtrip.md, An edited
 // paragraph): the run writer writes it as opened and as it is now, and only where those two
 // differ do the new bytes take the place of the original's.
@@ -634,7 +635,11 @@ export function mergeParagraph(
       // in deleted text only the ends of ranges, the parts of a field and a picture nobody saw stay
       const stays = item.mark || UNSEEN.test(item.key)
       const inside = i > first && i < end && !stays
-      const cut = item.mark && wasMarks.has(item.mark) && !isMarks.has(item.mark) && !kept(item)
+      // An unmatched text marker has moved with its run or gone with it.
+      const cut =
+        item.mark &&
+        (inline.has(item.mark) ||
+          (wasMarks.has(item.mark) && !isMarks.has(item.mark) && !kept(item)))
       ;(gone[i] || inside || cut ? lost : out).push(item)
     })
     out.push(...made)

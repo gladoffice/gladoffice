@@ -1,16 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 // Two paragraphs that become one keep the bookmarks and comment ends of both
 // (docs-source-roundtrip.md, Section breaks stay).
-import { parseDocx } from '@gladoffice/docx-engine'
-import { pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
+import { bookmarkNames, bookmarkRanges } from '@gladoffice/docs-core/editor/bookmarks'
+import { listGoToItems } from '@gladoffice/docs-core/editor/goto'
+import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
+import { notePastedCopy } from '@gladoffice/docs-core/editor/math-clipboard'
+import { moveBookmarks, ownCopy } from '@gladoffice/docs-core/editor/own-copy'
+import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
+import { executeOps } from '@gladoffice/docs-core/ai/ops'
+import { closeHistory } from '@tiptap/pm/history'
 import type { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
-import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const mark = (id: number, name: string) =>
   `<w:bookmarkStart w:id="${id}" w:name="${name}"/><w:bookmarkEnd w:id="${id}"/>`
 const p = (text: string, marks = '') => `<w:p>${marks}${run(text)}</w:p>`
+const named = (id: number, name: string, text: string) =>
+  `<w:p><w:bookmarkStart w:id="${id}" w:name="${name}"/>${run(text)}<w:bookmarkEnd w:id="${id}"/></w:p>`
 const body = p('One', mark(1, 'First')) + p('Two', mark(2, 'Second')) + p('Three')
 
 const press = (editor: Editor, key: string) => {
@@ -18,15 +25,29 @@ const press = (editor: Editor, key: string) => {
   return !!editor.view.someProp('handleKeyDown', (handle) => handle(editor.view, event))
 }
 const names = (editor: Editor) =>
-  editor.state.doc.children.map(({ textContent, attrs }) => [textContent, attrs.bookmarks])
+  Object.fromEntries(
+    [...bookmarkRanges(editor.state.doc)].map(([name, { from, to }]) => [
+      name,
+      editor.state.doc.textBetween(from, to),
+    ]),
+  )
 const savedNames = async (act: (editor: Editor) => void) => {
-  const { bytes } = saved(await editAndSave(body, act))
-  return (await parseDocx(bytes)).blocks.slice(0, 2).map(({ bookmarks }) => bookmarks ?? [])
+  let afterEdit: Record<string, string> = {}
+  const { bytes } = saved(
+    await editAndSave(body, (e) => {
+      act(e)
+      afterEdit = names(e)
+    }),
+  )
+  await editAndSave(bytes, (e) => {
+    expect(names(e)).toEqual(afterEdit)
+  })
+  return afterEdit
 }
 
 describe('two paragraphs joined', () => {
   it('keep the bookmarks of both, by Backspace, Delete or a deleted selection', async () => {
-    const both = [['First', 'Second'], []]
+    const both = { First: 'One', Second: 'Two' }
     expect(
       await savedNames((editor) => {
         editor.commands.setTextSelection(after(editor, 'Two', 0))
@@ -45,7 +66,7 @@ describe('two paragraphs joined', () => {
         editor.commands.setTextSelection({ from, to })
         editor.commands.deleteSelection()
       }),
-    ).toEqual(both)
+    ).toEqual({ First: 'O', Second: 'wo' })
   })
 
   it('the second half of a split paragraph joined to the end of a section writes them once', async () => {
@@ -73,7 +94,7 @@ describe('two paragraphs joined', () => {
       const opened = names(editor)
       editor.commands.setTextSelection(after(editor, 'Two', 0))
       press(editor, 'Backspace')
-      expect(names(editor)[0]).toEqual(['OneTwo', ['First', 'Second']])
+      expect(names(editor)).toEqual(opened)
       editor.commands.undo()
       expect(names(editor)).toEqual(opened)
     })
@@ -82,8 +103,7 @@ describe('two paragraphs joined', () => {
   it('keep each bookmark exactly once in any order of joins, splits, Undo and Redo', async () => {
     const words = ['One', 'Two', 'Six', 'Four']
     const marks = words.map((word, i) => p(word, mark(i + 1, `${word}Mark`))).join('')
-    const { blocks } = await parseDocx(await buildDocx({ bodyXml: marks }))
-    const names = words.map((word) => `${word}Mark`).sort()
+    const expected = Object.fromEntries(words.map((word) => [word + 'Mark', word]))
     let seed = 7
     const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below
     await editAndSave(marks, (editor) => {
@@ -102,26 +122,20 @@ describe('two paragraphs joined', () => {
         } else if (kind === 4) editor.commands.undo()
         else if (kind === 5) editor.commands.redo()
         done.push(editor.state.doc.children.map(({ textContent }) => textContent).join('|'))
-        const { saveBlocks } = pmDocToSavePlan(editor.getJSON() as never, blocks)
-        const held = saveBlocks.flatMap((block) =>
-          block.kind === 'generated'
-            ? (block.block.bookmarks ?? [])
-            : block.kind === 'original'
-              ? (blocks.find(({ docxIndex }) => docxIndex === block.docxIndex)?.bookmarks ?? [])
-              : [],
-        )
-        expect(held.sort(), done.slice(-6).join(' > ')).toEqual(names)
+        expect(names(editor), done.slice(-6).join(' > ')).toEqual(expected)
       }
     })
   })
 
   const cell = (content: string) =>
     `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="9000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="9000" w:type="dxa"/></w:tcPr>${content}</w:tc></w:tr></w:tbl><w:p/>`
-  /** the saved cell, paragraph by paragraph: its text, with each bookmark's name where it begins */
   const cellText = (xml: string) =>
-    [...xml.slice(0, xml.indexOf('</w:tc>')).matchAll(/<w:p[ >].*?<\/w:p>/g)].map(([one]) =>
-      one.replace(/<w:bookmarkStart [^>]*w:name="(\w+)"[^>]*>/g, '[$1]').replace(/<[^>]*>/g, ''),
-    )
+    xml
+      .slice(0, xml.indexOf('</w:tc>'))
+      .replace(/<w:bookmarkStart w:id="(\d+)" w:name="(\w+)"\/>/g, '[$1:$2]')
+      .replace(/<w:bookmarkEnd w:id="(\d+)"\/>/g, '[/$1]')
+      .replace(/<\/w:p>/g, '|')
+      .replace(/<[^>]*>/g, '')
 
   it('in a table cell each keep their bookmark at its text, also after Enter', async () => {
     const act = (keys: string[]) => (editor: Editor) => {
@@ -129,45 +143,17 @@ describe('two paragraphs joined', () => {
       for (const key of keys) press(editor, key)
     }
     const { xml } = saved(await editAndSave(cell(body), act(['Backspace', 'Enter'])))
-    expect(cellText(xml)).toEqual(['[First]One', '[Second]Two', 'Three'])
+    expect(cellText(xml)).toBe('[1:First]One[/1]|[2:Second]Two[/2]|Three|')
   })
-
-  // what random keys gave before a join in the body took bookmarks in: a cell needs no such help
-  const KEPT = [
-    '[One]One[Two]Two|[Six]Six|[Four]Four',
-    '[One]O[Two]||neTwo|[Six]Six[Four]Four',
-    '[One]One[Two]|||Two|[Six]Six|[Four]F|our',
-    '[One]One[Two][Six][Four]||TwoSixFour',
-    '|[One]On|e|[Two]Two|[Six]Six[Four]Four',
-    '[One]One[Two]Two|[Six]Six|||[Four]Four',
-    '[One]O[Two]|||neTwo||[Six]Six|[Four]Four',
-    '|[One]One|[Two]Two[Six]Six|[Four]Four',
-    '|[One]O|ne|[Two]Two[Six]Six[Four]Four',
-    '[One]One||[Two]Two[Six]Six[Four]Four',
-    '[One]O|ne|[Two]Two|[Six]Six|[Four]Four|',
-    '|[One]On||e|[Two]Two[Six]Six|[Four]Four',
-    '[One]One[Two]TwoS||[Six]ix||[Four]F|our',
-    '[One]One||[Two]Two[Six]Six|[Four]F|our',
-    '[One]On[Two][Six]|e|TwoSi||x||[Four]Four',
-    '[One]One[Two]Two[Six]Six|[Four]Fou|r|||',
-    '|[One]O|n||e||[Two]Two|[Six]Six[Four]Four',
-    '|[One]One[Two]Two[Six]Six[Four]Fou||r',
-    '[One]One|[Two]Two||[Six]S|i|x|[Four]Fo|u|r',
-    '[One]O|ne|[Two]Two[Six]|Six|[Four]Four',
-    '[One]On|e|[Two]Tw|o|[Six]S[Four]|ixFour',
-    '|[One]On|e|[Two]Two|[Six]Si|x|[Four]Four',
-    '|[One]One[Two]|Two|[Six]Si|x|[Four]Four|',
-    '||[One]One|[Two]T|wo|[Six]Six|[Four]Four',
-  ]
 
   it('in a table cell keep the bookmarks where the cell writer puts them, in any order of joins, splits, Undo and Redo', async () => {
     const words = ['One', 'Two', 'Six', 'Four']
-    const whole = cell(words.map((word, i) => p(word, mark(i + 1, word))).join(''))
+    const whole = cell(words.map((word, i) => named(i + 1, word, word)).join(''))
     let seed = 7
     const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below
-    for (const kept of KEPT) {
+    for (let i = 0; i < 24; i++) {
       const done: string[] = []
-      const { xml } = saved(
+      const { bytes, xml } = saved(
         await editAndSave(whole, (editor) => {
           for (let step = 0; step < 10; step++) {
             const starts: [number, string][] = []
@@ -196,7 +182,14 @@ describe('two paragraphs joined', () => {
           }
         }),
       )
-      expect(cellText(xml).join('|'), done.join(' > ')).toBe(kept)
+      expect(cellText(xml).replaceAll('|', ''), done.join(' > ')).toBe(
+        '[1:One]One[/1][2:Two]Two[/2][3:Six]Six[/3][4:Four]Four[/4]',
+      )
+      await editAndSave(bytes, (e) => {
+        expect(names(e), done.join(' > ')).toEqual(
+          Object.fromEntries(words.map((word) => [word, word])),
+        )
+      })
     }
   })
 
@@ -207,8 +200,7 @@ describe('two paragraphs joined', () => {
       tr.delete(from, to)
       const end = tr.doc.content.size - 1
       editor.view.dispatch(tr.replace(end, end, doc.slice(from, to)))
-      const all = names(editor).flatMap(([, held]) => held ?? [])
-      expect(all.filter((name) => name === 'Second')).toHaveLength(1)
+      expect(names(editor).Second).toBe('T')
     })
   })
 
@@ -219,7 +211,7 @@ describe('two paragraphs joined', () => {
         editor.commands.setTextSelection({ from, to })
         editor.commands.deleteSelection()
       }),
-    ).toEqual([['First'], []])
+    ).toEqual({ First: 'One' })
   })
 
   it('stand once while Track Changes is on', async () => {
@@ -227,7 +219,187 @@ describe('two paragraphs joined', () => {
       editor.storage.trackChanges.enabled = true
       editor.commands.setTextSelection(after(editor, 'Two', 0))
       press(editor, 'Backspace')
-      expect(names(editor).flatMap(([, held]) => held ?? [])).toEqual(['First', 'Second'])
+      expect(names(editor)).toEqual({ First: 'One', Second: 'Two' })
     })
   })
 })
+
+const pair = named(1, 'First', 'A') + named(2, 'Second', 'BC')
+const expected = { First: 'A', Second: 'BC' }
+async function roundTrip(act: (e: Editor) => void, source = pair) {
+  const out = saved(
+    await editAndSave(source, (e) => {
+      act(e)
+      expect(names(e)).toEqual(expected)
+    }),
+  )
+  expect(out.xml.match(/<w:bookmarkStart /g)).toHaveLength(2)
+  expect(out.xml.match(/<w:bookmarkEnd /g)).toHaveLength(2)
+  await editAndSave(out.bytes, (e) => {
+    expect(names(e)).toEqual(expected)
+  })
+  return out.xml
+}
+const join = (e: Editor) => {
+  e.commands.setTextSelection(after(e, 'BC', 0))
+  press(e, 'Backspace')
+}
+const split = (e: Editor) => {
+  e.commands.setTextSelection(after(e, 'BC', 1))
+  press(e, 'Enter')
+}
+it('after a join and Enter each half has its own bookmark again, and a REF to the second shows the second', async () => {
+  await loadMoreOps()
+  await roundTrip(
+    (e) => {
+      join(e)
+      expect(e.state.doc.firstChild!.textContent).toBe('ABC')
+      expect(executeOps(e, [{ op: 'updateFields', scope: 'REF' }]).ok).toBe(true)
+      expect(e.state.doc.lastChild!.textContent).toBe('BC')
+      e.commands.setTextSelection(2)
+      press(e, 'Enter')
+      expect(e.state.doc.children.map((n) => n.textContent)).toEqual(['A', 'BC', 'BC'])
+    },
+    pair + '<w:p><w:fldSimple w:instr=" REF Second ">' + run('old') + '</w:fldSimple></w:p>',
+  )
+})
+it('Enter inside a bookmarked paragraph leaves one bookmark over both halves, in the file too, and Go To lists it once', async () => {
+  const xml = await roundTrip((e) => {
+    split(e)
+    expect(e.state.doc.children.slice(1).map((n) => n.attrs.bookmarks)).toEqual([null, null])
+    expect(listGoToItems(e.state.doc, 'bookmark').map(({ label }) => label)).toEqual([
+      'First',
+      'Second',
+    ])
+  })
+  expect(xml).toMatch(/w:name="Second".*>B<.*<\/w:p>.*>C<.*<w:bookmarkEnd w:id="2"/s)
+})
+it('Backspace at the start of the next line gives the bookmark back as it was', async () => {
+  await roundTrip((e) => {
+    split(e)
+    press(e, 'Backspace')
+    expect(e.state.doc.childCount).toBe(2)
+  })
+})
+it('a tracked join and a tracked split: Accept All and Reject All keep each bookmark once, on its words', async () => {
+  for (const action of [join, split])
+    for (const settle of [acceptAllRevisions, rejectAllRevisions]) {
+      await roundTrip((e) => {
+        Object.assign(e.storage.trackChanges, { enabled: true, author: 'Ann' })
+        action(e)
+        expect(names(e)).toEqual(expected)
+        settle(e)
+        expect(e.state.doc.childCount).toBe(
+          settle === rejectAllRevisions ? 2 : action === join ? 1 : 3,
+        )
+      })
+    }
+})
+
+it('Undo and Redo of joins, splits, cuts and pastes keep each bookmark on its words', async () => {
+  const words = ['ab', 'cd', 'ef', 'gh', 'ij']
+  const file = words.map((word, i) => named(i + 1, word, word)).join('') + p('here')
+  let seed = 41
+  const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n
+  const opened = Object.fromEntries(words.map((word) => [word, word]))
+  for (const tracked of [false, true]) {
+    for (let start = 0; start < 100; start += 50) {
+      const { bytes } = saved(
+        await editAndSave(file, (e) => {
+          Object.assign(e.storage.trackChanges, { enabled: tracked, author: 'Ann' })
+          const original = e.state
+          for (let i = start; i < start + 50; i++) {
+            let expected = { ...opened }
+            const check = () => {
+              const { doc } = e.state
+              expect(names(e), `sequence ${i}, tracked=${tracked}`).toEqual(expected)
+              const held: string[] = []
+              doc.descendants((n) => {
+                if (n.isTextblock) held.push(...bookmarkNames(n))
+              })
+              for (const name of held) expect(held.filter((x) => x === name)).toHaveLength(1)
+              doc.descendants((n) => {
+                if (n.isInline)
+                  for (const name of bookmarkNames(n)) expect(held).not.toContain(name)
+              })
+            }
+            const history: Record<string, string>[] = []
+            const step = (act: () => void) => {
+              e.view.dispatch(closeHistory(e.state.tr))
+              act()
+              check()
+              history.push({ ...expected })
+            }
+            const moved = words[random(5)]!
+            const rest = words.filter((w) => w !== moved)
+            const shortened = rest[random(4)]!
+            const offset = random(2)
+            step(() => {
+              const at = after(e, shortened, offset)
+              e.commands.deleteRange({ from: at, to: at + 1 })
+              if (!tracked) expected[shortened] = shortened[1 - offset]!
+            })
+            for (let j = 0; j < 3; j++) {
+              const { doc } = e.state
+              const choices: number[] = []
+              const split = !!random(2)
+              doc.forEach((node, pos) => {
+                if (node.textContent.includes('here')) return
+                if (split) {
+                  if (node.textContent.includes(moved)) return
+                  choices.push(pos + 1 + random(node.content.size + 1))
+                } else if (pos && !doc.resolve(pos).nodeBefore!.attrs.paraMarkDel) choices.push(pos)
+              })
+              if (choices.length)
+                step(() => {
+                  const at = choices[random(choices.length)]!
+                  e.view.dispatch(split ? e.state.tr.split(at) : e.state.tr.join(at))
+                })
+            }
+            e.commands.setTextSelection({ from: after(e, moved, 0), to: after(e, moved) })
+            const { dom } = e.view.serializeForClipboard(e.state.selection.content())
+            step(() => {
+              e.commands.deleteSelection()
+              if (!tracked) {
+                if (e.state.selection.$from.parent.content.size) delete expected[moved]
+                else expected[moved] = ''
+              }
+            })
+            e.commands.setTextSelection(after(e, 'here', random(5)))
+            notePastedCopy(dom.innerHTML, e.view)
+            const slice = ownCopy(e.view, () => null, tracked)!
+            step(() => {
+              const { tr, selection } = e.state
+              tr.replaceSelection(slice)
+              moveBookmarks(tr, slice.content, tr.mapping.map(selection.from, -1))
+              e.view.dispatch(tr.setMeta('paste', true))
+              expected[moved] = moved
+            })
+            const back = () => {
+              for (let k = history.length - 1; k >= 0; k--) {
+                expect(e.commands.undo()).toBe(true)
+                expected = history[k - 1] ?? opened
+                check()
+              }
+              expect(e.state.doc.eq(original.doc)).toBe(true)
+            }
+            back()
+            for (const want of history) {
+              expect(e.commands.redo()).toBe(true)
+              expected = want
+              check()
+            }
+            if (tracked) {
+              rejectAllRevisions(e)
+              expect(names(e)).toEqual(opened)
+            }
+            e.view.updateState(original)
+          }
+        }),
+      )
+      await editAndSave(bytes, (e) => {
+        expect(names(e)).toEqual(opened)
+      })
+    }
+  }
+}, 120000)

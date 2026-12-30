@@ -51,9 +51,9 @@ export const anchorAttrs = {
   styleId: { default: null as string | null },
   aiChanged: { default: false },
   /** user bookmark names starting in this paragraph */
-  bookmarks: { default: null as string[] | null },
+  bookmarks: { default: null as string[] | null, keepOnSplit: false },
   /** Word internal bookmarks (_Ref/_Toc…): kept out of the bookmark manager, written back verbatim on paragraph rebuild so cross-references don't break */
-  hiddenBookmarks: { default: null as string[] | null },
+  hiddenBookmarks: { default: null as string[] | null, keepOnSplit: false },
   /** Endpoints of cross-paragraph comment ranges (only one end in this paragraph); written back on paragraph rebuild to avoid orphan marks */
   commentStarts: { default: null as string[] | null },
   commentEnds: { default: null as string[] | null },

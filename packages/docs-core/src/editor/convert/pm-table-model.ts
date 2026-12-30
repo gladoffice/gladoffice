@@ -336,19 +336,19 @@ export function pmTableToModel(table: PmNode): TableModel {
   const rowCantSplit: Array<boolean | null> = []
   const rawTrPrs: Array<string | null> = []
   const rowRevisions: TableModel['rowRevisions'] = []
-  // both halves of a split paragraph hold its comment ends and bookmarks: the first writes them,
+  // both halves of a split paragraph hold its comment ends: the first writes them,
   // but an empty one made before the text leaves the text what both hold
   const written = new Set<string>()
   const fresh = (paragraph: PmNode, text?: PmNode) =>
     Object.fromEntries(
-      (['commentStarts', 'commentEnds', 'bookmarks', 'hiddenBookmarks'] as const).flatMap((end) => {
+      (['commentStarts', 'commentEnds'] as const).flatMap((end) => {
         const ids = nodeBookmarks(paragraph, end)?.filter(
           (id) => !written.has(end + id) && !(text && nodeBookmarks(text, end)?.includes(id)),
         )
         ids?.forEach((id) => written.add(end + id))
         return ids?.length ? [[end, ids]] : []
       }),
-    ) as Pick<TableParagraph, 'commentStarts' | 'commentEnds' | 'bookmarks' | 'hiddenBookmarks'>
+    ) as Pick<TableParagraph, 'commentStarts' | 'commentEnds'>
   for (const rowNode of table.content ?? []) {
     rowHeightsTwips.push((rowNode.attrs?.heightTwips as number | null) ?? null)
     rowHeightRules.push(
@@ -463,6 +463,8 @@ export function pmTableToModel(table: PmNode): TableModel {
             ...(paragraph.attrs?.pPrRejected ? { pPrRejected: true as const } : {}),
             paraMarkIns: markRevision(paragraph, 'ins') ?? undefined,
             paraMarkDel: markRevision(paragraph, 'del') ?? undefined,
+            bookmarks: nodeBookmarks(paragraph, 'bookmarks'),
+            hiddenBookmarks: nodeBookmarks(paragraph, 'hiddenBookmarks'),
             ...fresh(paragraph, paragraph.attrs?.cellBefore ? cellParas[i + 1] : undefined),
             runs: inlineToRuns(paragraph.content ?? []),
           })),

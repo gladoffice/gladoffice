@@ -237,7 +237,9 @@ export function paragraphPropertiesChanged(before: PmNode, after: PmNode): boole
 export function joinedAnchors(first: PmNode, last: PmNode): Record<string, string[] | null> {
   return Object.fromEntries(
     PARAGRAPH_ANCHORS.map((name) => {
-      const both = new Set<string>([...(first.attrs[name] ?? []), ...(last.attrs[name] ?? [])])
+      const held = (node: PmNode) =>
+        node.content.size && !name.startsWith('comment') ? [] : (node.attrs[name] ?? [])
+      const both = new Set<string>([...held(first), ...held(last)])
       return [name, both.size ? [...both] : null]
     }),
   )

@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // Accept and Reject (docs-word-fidelity.md, 10): first what stands in the paragraphs, then their
 // marks, each of which is the end of its paragraph.
+import { bookmarkNames, markBookmarks } from './bookmarks'
 import type { Editor } from '@tiptap/core'
 import { Fragment, type Node as PmNode, type ResolvedPos } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
@@ -99,6 +100,9 @@ function settleMarks(tr: Transaction, marks: SettledMark[], start: number): void
     const next = $after.parent.maybeChild($after.index() + between.length)
     if (next && isParagraph(next) && (node.content.size || !between.length)) {
       if (between.length) tr.delete($after.pos, $after.pos + Fragment.from(between).size)
+      // A file can already contain the tracked break when it opens.
+      markBookmarks(tr, pos + 1, at.pos, bookmarkNames(node))
+      markBookmarks(tr, $after.pos + 1, $after.pos + next.nodeSize - 1, bookmarkNames(next))
       tr.setNodeMarkup(pos, next.type, joinedAttrs(node, next, attr === 'paraMarkIns'))
       tr.join($after.pos)
       // round the joined paragraph, so that no range ends before it starts

@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import { flushSync, mount, unmount } from 'svelte'
+import InsertDialog from '../src/web-svelte/InsertDialog.svelte'
+import { bookmarkRanges } from '@gladoffice/docs-core/editor/bookmarks'
 import { beforeAll, expect, it } from 'vitest'
 import type { Editor } from '@tiptap/core'
 import { strFromU8, unzipSync } from 'fflate'
@@ -271,4 +274,95 @@ it('Clear Formatting and Format Painter keep the original bookmark on its word',
   )
   expect(shown(xml)).toBe(shown(line))
   expect(xml).toMatch(/<w:b[ />].*value/)
+})
+
+function tryBookmark(editor: Editor) {
+  const target = document.body.appendChild(document.createElement('div'))
+  const dialog = mount(InsertDialog, {
+    target,
+    props: { editor, kind: 'bookmark', lang: 'en', onClose: () => {} },
+  })
+  flushSync()
+  const input = target.querySelector('input')!
+  input.value = 'Fruit'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  flushSync()
+  target.querySelector<HTMLButtonElement>('.modal-row button')!.click()
+  flushSync()
+  const preview = target.querySelector('.bookmark-preview')?.textContent
+  const error = target.querySelector('[role="alert"]')?.textContent
+  void unmount(dialog)
+  target.remove()
+  return { preview, error }
+}
+
+it('with a table selected, Add Bookmark asks for a cursor in a paragraph', async () => {
+  const { xml } = saved(
+    await editAndSave(table(p(run('Fruit'))) + p(), (editor) => {
+      editor.commands.setNodeSelection(0)
+      expect(tryBookmark(editor).error).toBe('Place the cursor in a body paragraph first')
+    }),
+  )
+  expect(xml).not.toContain('w:bookmark')
+})
+
+it('a bookmark set on selected words is saved round them', async () => {
+  for (const across of [false, true]) {
+    const body = p(run('a green apple')) + p(run('and pears here'))
+    const expected = across ? 'green apple and pears' : 'green'
+    const { xml, bytes } = saved(
+      await editAndSave(body, (editor) => {
+        editor.commands.setTextSelection({ from: 3, to: after(editor, across ? 'pears' : 'green') })
+        expect(tryBookmark(editor).preview).toBe(expected)
+      }),
+    )
+    expect(shown(xml)).toBe(
+      across ? 'a [Fruit:green appleand pears] here' : 'a [Fruit:green] appleand pears here',
+    )
+    await editAndSave(bytes, (e) => {
+      const { from, to } = bookmarkRanges(e.state.doc).get('Fruit')!
+      expect(e.state.doc.textBetween(from, to, ' ')).toBe(expected)
+    })
+  }
+})
+
+it('insertBookmark with text bookmarks those words', async () => {
+  const { xml, bytes } = saved(
+    await editAndSave(p(run('one two one.')), (e) => {
+      const op = { op: 'insertBookmark', target: { blockIndexes: [0] }, name: 'Last', text: 'one' }
+      expect(executeOps(e, [{ ...op, occurrence: 2 }]).ok).toBe(true)
+    }),
+  )
+  expect(shown(xml)).toBe('one two [Last:one].')
+  await editAndSave(bytes, (e) => {
+    expect(listGoToItems(e.state.doc, 'bookmark')).toEqual([{ pos: 9, label: 'Last' }])
+  })
+})
+
+it('a heading typed anew keeps its hidden bookmark', async () => {
+  const heading = p(
+    '<w:pPr><w:pStyle w:val="Heading1"/></w:pPr>' + start(7, '_Toc7') + run('Title') + end(),
+  )
+  for (const text of ['New', '']) {
+    const { xml } = saved(
+      await editAndSave(heading, (e) => {
+        e.commands.setTextSelection(3)
+        e.commands.splitBlock()
+        e.view.dispatch(e.state.tr.join(4))
+        e.view.dispatch(e.state.tr.insertText(text, 1, 6))
+        if (!text) expect(e.state.doc.firstChild!.attrs.hiddenBookmarks).toEqual(['_Toc7'])
+      }),
+    )
+    expect(shown(xml)).toBe('[_Toc7:' + text + ']')
+  }
+})
+
+it('typing over a bookmarked word removes the bookmark with the word', async () => {
+  const { xml } = saved(
+    await editAndSave(line, (e) => {
+      e.commands.setTextSelection({ from: 3, to: 8 })
+      e.view.dispatch(e.state.tr.insertText('net'))
+    }),
+  )
+  expect(shown(xml)).toBe('a net value')
 })

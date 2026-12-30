@@ -308,9 +308,11 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   `edit_comment rewrites a comment and resolve_comment reopen opens the thread again`;
   (`packages/cli/tests/docx-headless-tools.test.ts`):
   `editComment rewrites a comment and resolveComment reopens a thread`.
-- `insertBookmark {target, name}` (trial fix, 2026-12-11): the bookmark encloses its
-  target text, as Word's Insert › Bookmark over a selection does, because Word's REF
-  returns the enclosed text: the whole paragraph, or for a caption (a paragraph with a SEQ
+- `insertBookmark {target, name, text?, occurrence?}` encloses the exact text in one
+  target paragraph. Use a one-based occurrence to choose among repeated matches.
+  Acceptance in Docs and the CLI (`packages/cli/tests/docx-dialog-ops.test.ts`):
+  `insertBookmark with text bookmarks those words`. Without text, REF returns
+  the whole paragraph, or for a caption (a paragraph with a SEQ
   field) its label and number, as Word's own caption bookmarks do. The editor's REF result
   takes the same text. Until 2026-12-11 the bookmark was written empty, before the
   paragraph's text, and a cross-reference went blank when Word updated its fields. `docs

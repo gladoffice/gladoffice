@@ -4,6 +4,7 @@ import { Fragment, Slice, type Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { newFieldId } from './convert/to-pm-inline'
+import { bookmarkNames, markBookmarks } from './bookmarks'
 import { placeless, withoutHeld } from './drag-copy'
 import { mapNodes, namedCopy } from './math-clipboard'
 
@@ -67,8 +68,7 @@ const BOOKMARKS = ['bookmarks', 'hiddenBookmarks'] as const
 function filledBookmarks(content: Fragment): Set<string> {
   const names = new Set<string>()
   content.descendants((node) => {
-    if (node.isTextblock && node.childCount)
-      for (const key of BOOKMARKS) for (const name of node.attrs[key] ?? []) names.add(name)
+    if (node.isInline || node.childCount) for (const name of bookmarkNames(node)) names.add(name)
   })
   return names
 }
@@ -92,8 +92,12 @@ export function moveBookmarks(tr: Transaction, content: Fragment, at: number): v
       }
     })
     const $at = tr.doc.resolve(at)
-    if (homeless.size && $at.parent.isTextblock)
-      tr.setNodeAttribute($at.before(), key, [...($at.parent.attrs[key] ?? []), ...homeless])
+    if (homeless.size && $at.parent.isTextblock) {
+      const size = content.firstChild!.content.size
+      if (size === $at.parent.content.size)
+        tr.setNodeAttribute($at.before(), key, [...($at.parent.attrs[key] ?? []), ...homeless])
+      else markBookmarks(tr, at, at + size, [...homeless])
+    }
   }
 }
 
@@ -124,7 +128,7 @@ export function ownCopy(
   const { doc } = tracked ? view.state : view.state.tr.deleteSelection()
   doc.descendants((node) => {
     renewed(node, (kind, name) => {
-      const cut = kind === 'bookmark' && !node.childCount && filled.has(name)
+      const cut = kind === 'bookmark' && node.isTextblock && !node.childCount && filled.has(name)
       if (!cut) held.add(kind + name)
       return name
     })

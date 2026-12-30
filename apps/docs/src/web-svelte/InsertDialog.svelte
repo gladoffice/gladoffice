@@ -1,7 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { bookmarkRanges, deleteBookmark } from '@gladoffice/docs-core/editor/bookmarks'
+  import {
+    addBookmark as setBookmark,
+    bookmarkRanges,
+    deleteBookmark,
+  } from '@gladoffice/docs-core/editor/bookmarks'
   import { untrack } from 'svelte'
   import { getMarkRange } from '@tiptap/core'
   import type { ChartDisplay, NewChart } from '@gladoffice/docx-engine'
@@ -125,24 +129,13 @@
       error = 'ribbonBookmarkExists'
       return
     }
-    const cursor = target.state.selection.$from
-    let pos: number | null = null
-    for (let depth = cursor.depth; depth >= 1; depth--)
-      if (['docParagraph', 'docHeading', 'docListItem'].includes(cursor.node(depth).type.name)) {
-        pos = cursor.before(depth)
-        break
-      }
-    if (pos === null) {
+    if (!initial.selection.$from.parent.isTextblock || !initial.selection.$to.parent.isTextblock) {
       error = 'ribbonBookmarkNoCursor'
       return
     }
-    const node = target.state.doc.nodeAt(pos)!
-    target.view.dispatch(
-      target.state.tr.setNodeMarkup(pos, undefined, {
-        ...node.attrs,
-        bookmarks: [...(node.attrs.bookmarks ?? []), trimmed],
-      }),
-    )
+    const { tr } = target.state
+    setBookmark(tr, selection.from, selection.to, trimmed)
+    target.view.dispatch(tr)
     session.acceptOwnChange()
     bookmarks = collect()
     name = ''
