@@ -411,8 +411,7 @@ export function rewriteCanonicalPdf(
     if (!isProtected) unpackXmp(obj);
     // a length must not be in a pack: a reader needs it to find where a stream ends
     if (packed && obj.stream) setLength(obj.value, obj.stream);
-    const body = emit(obj.value);
-    if (body === null) fail();
+    const body = emit(obj.value) ?? 'null';
     if (packed && !obj.stream && !obj.gen) loose.push({ num, body });
     else write(num, obj.gen, body, obj.stream);
   }

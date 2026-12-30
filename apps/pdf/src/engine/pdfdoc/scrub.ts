@@ -17,6 +17,7 @@ import {
   set,
   unpackXmp,
   type CanonicalPdf,
+  type Ref,
   type Value,
 } from './compact';
 
@@ -44,14 +45,28 @@ const outOfMemory = (error: unknown) =>
 const REPEATS = ['ActualText', 'E', 'T'];
 const ALTERNATE = 'Alt';
 
+/** The object a reference leads to, over any references between. */
+function endOf(pdf: CanonicalPdf, { num }: Ref): number {
+  const seen = new Set<number>();
+  while (!seen.has(num)) {
+    seen.add(num);
+    const { value } = pdf.object(num);
+    if (value.kind === 'ref') num = value.num;
+  }
+  return num;
+}
+
 /** The streams any object names as its /Metadata; a page can also call a picture that. */
 export function xmpStreams(pdf: CanonicalPdf): Set<number> {
   const found = new Set<number>();
   const visit = (value: Value): void => {
     const held = get(value, 'Metadata');
-    const target = held?.kind === 'ref' && pdf.object(held.num);
-    if (target && target.stream && !get(target.value, 'BBox') && !get(target.value, 'Width'))
-      found.add(held.num);
+    if (held?.kind === 'ref') {
+      const num = endOf(pdf, held);
+      const target = pdf.object(num);
+      if (target.stream && !get(target.value, 'BBox') && !get(target.value, 'Width'))
+        found.add(num);
+    }
     if (value.kind === 'array') value.items.forEach(visit);
     if (value.kind === 'dict') for (const pair of value.pairs) visit(pair.value);
   };
@@ -187,10 +202,11 @@ const subtype = (pdf: CanonicalPdf, num: number) => {
 function scrubXmp(pdf: CanonicalPdf, root: Value, names: string, removed: Set<number>): void {
   const held = get(root, 'Metadata');
   if (!names || held?.kind !== 'ref') return;
-  const xmp = pdf.object(held.num);
+  const num = endOf(pdf, held);
+  const xmp = pdf.object(num);
   unpackXmp(xmp);
   const text = xmp.stream && !get(xmp.value, 'Filter') ? toLatin1(xmp.stream) : '';
-  if (!text.includes('<rdf:RDF')) removed.add(held.num);
+  if (!text.includes('<rdf:RDF')) removed.add(num);
   const entry = `<(${names})(\\s[^>]*)?(/>|>[^]*?</\\1>)|\\s(${names})=("[^"]*"|'[^']*')`;
   xmp.stream = fromLatin1(text.replace(new RegExp(entry, 'g'), ''));
   set(xmp.value, 'Length', { kind: 'atom', raw: String(xmp.stream.length) });
