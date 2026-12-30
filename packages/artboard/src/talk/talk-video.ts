@@ -84,7 +84,7 @@ function slideTimes(timeline: SlideTimeline, { back, clicks = [] }: TalkSlide, s
   const of: SlideTimes['of'] = (ms) => {
     if (ms >= length) return {}
     if (back) return { at: -Infinity }
-    const k = segments.findLastIndex((s) => s.start <= ms)
+    const k = segments.filter((s) => s.start <= ms).length - 1
     const from = k ? clicks[2 * k - 1] : start
     if (from === undefined) return {}
     const at = from + ms - segments[k]!.start

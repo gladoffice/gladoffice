@@ -78,7 +78,7 @@ describe('present mode', () => {
 
   it('Tab stays in the show and never reaches the editor behind it', () => {
     const behind = document.body.appendChild(document.createElement('button'))
-    editor.loadDoc({ ...createDocument({}), kind: 'deck' as const })
+    editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const })
     ui.presenting = true
     const app = mount(PresentMode, {
       target: document.body.appendChild(document.createElement('div')),
