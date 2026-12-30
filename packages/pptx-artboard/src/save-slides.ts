@@ -2,6 +2,7 @@
 // Saving onto the original: slide order, layouts, placeholders, connectors, size, new pages and masters (save.ts).
 import {
   masterGraphicsFor,
+  onLayoutBackground,
   routeConnectors,
   type ArtboardDocument,
   type CanvasElement,
@@ -548,8 +549,10 @@ export async function writeNewPage(
   // a new slide may bring its layout's empty placeholders: start empty, as the page says
   for (const el of [...opened.deck.slides[index]!.elements])
     deleteElement(opened, opened.deck.slides[index]!, el.id)
-  background(opened, opened.deck.slides[index]!, page.background)
-  if (page.backgroundImage)
+  const inherits =
+    opened.deck.slides[index]!.layoutPath === page.layout && onLayoutBackground(doc, page)
+  if (!inherits) background(opened, opened.deck.slides[index]!, page.background)
+  if (!inherits && page.backgroundImage)
     await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
   const pages = doc.pages.map((p) => p.id)
   // master graphics that are this layout's stay the master's: the new slide shows them;

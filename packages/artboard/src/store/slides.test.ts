@@ -317,6 +317,27 @@ describe('background graphics of a new or relaid slide', () => {
     expect(colours('#fdf6e3')).toEqual(['#1f232d', '#1f232d'])
   })
 
+  it('New Slide has the background and text area its layout inherits, unless its slide has a colour of its own', () => {
+    const doc = deck()
+    const ground = { type: 'linear' as const, angle: 180, stops: [{ color: '#fff', offset: 0 }] }
+    const insets = { l: 14, t: 7, r: 14, b: 7 }
+    for (const m of doc.masters!) {
+      m.page.background = ground
+      for (const el of m.page.elements)
+        if (el.type === 'text') Object.assign(el, { insets, verticalAlign: 'middle' })
+    }
+    doc.pages[0]!.layout = 'title'
+    doc.pages[0]!.background = ground
+    editor.loadDoc(doc)
+    editor.addPage(0, editor.doc.layouts![0])
+    expect(editor.page.background).toEqual(ground)
+    expect(editor.page.elements.at(-1)).toMatchObject({ insets, verticalAlign: 'middle' })
+    const [first, ...rest] = doc.pages
+    editor.loadDoc({ ...doc, pages: [{ ...first!, background: '#101828' }, ...rest] })
+    editor.addPage(0, editor.doc.layouts![0])
+    expect(editor.page.background).toBe('#101828')
+  })
+
   it('New Slide copies the graphics a slide on that layout already has', () => {
     const doc = deck()
     doc.pages[0]!.layout = 'title'

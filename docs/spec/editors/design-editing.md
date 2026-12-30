@@ -154,7 +154,12 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   PowerPoint shows them (`masterGraphicsFor`): copies of those a slide on that layout
   shows (what the import gave it), else of the master's shapes (unless the layout
   hides them, `hidesMaster`) and the layout's own, never their date and slide-number
-  boxes (a slide shows those only in boxes of its own). A built-in layout names no text
+  boxes (a slide shows those only in boxes of its own). Its background is the one its layout
+  inherits, which a .pptx save leaves to the layout; after a slide with a plain colour of its
+  own it is that colour. The placeholders have their layout's margins and anchor, and show
+  their prompts in its text style. Acceptance: `New Slide has the background and text area its
+layout inherits, unless its slide has a colour of its own`, `a new slide on its layout’s
+background leaves it to the layout`. A built-in layout names no text
   colour: its boxes are dark, and white on a ground where dark text cannot be read (3:1), as in
   a deck from a dark template. Acceptance: `a new slide on a dark ground has light text where
 its layout names no colour` (`packages/artboard/src/store/slides.test.ts`).

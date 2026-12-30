@@ -37,7 +37,7 @@ import { findContainer, findElement, pageHeight, replacePage } from '../utils/pa
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
 import { withMasters } from '../masters/derive'
-import { placeOnLayout, propagateMasters } from '../masters/masters'
+import { newBackground, placeOnLayout, propagateMasters } from '../masters/masters'
 import {
   addSection as addSectionTo,
   keepSections,
@@ -933,9 +933,11 @@ class EditorStore extends Steps {
     // Slide Master view: the pages are the master and its layouts, which stay as they are
     if (this.masterView) return
     const at = Math.min(afterIndex + 1, designedCount(this.doc)) // generated pages stay last
-    const { background, height } = this.page
+    const from = this.page
+    const { height } = from
     this.#mutate((d) => {
-      const page = createPage(typeof background === 'string' ? background : '#ffffff')
+      const page = createPage()
+      newBackground(d, page, from, layout?.id)
       // pages of a long web page stay long
       if (height !== undefined) page.height = height
       // the layout's background graphics below its placeholders, as on an imported slide

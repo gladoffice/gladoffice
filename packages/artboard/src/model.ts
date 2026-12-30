@@ -47,8 +47,20 @@ export {
 export { createMedia, mediaExtension, MEDIA_TYPES } from './media/media'
 export { withPageNumber } from './text/field'
 export { connectionSites, connectorBox, connectorEnds, routeConnectors } from './utils/connectors'
-export { ADJUSTABLE, adjustmentsOf, ROUNDED_RECT_ADJ, roundedRectRadius } from './data/adjust'
-export { graphics, layoutGraphics, masterGraphicsFor, propagateMasters } from './masters/masters'
+export {
+  ADJUSTABLE,
+  adjustmentsOf,
+  ROUNDED_RECT_ADJ,
+  roundedRectRadius,
+  textRectOf,
+} from './data/adjust'
+export {
+  graphics,
+  layoutGraphics,
+  masterGraphicsFor,
+  onLayoutBackground,
+  propagateMasters,
+} from './masters/masters'
 export { deriveTheme, mastersForExport, withMasters } from './masters/derive'
 export { sectionRanges } from './sections/sections'
 export { LIST_INDENT, NUMBER_STYLES, paragraphMarkers } from './text/list'
