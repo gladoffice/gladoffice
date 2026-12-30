@@ -39,7 +39,7 @@ import {
   type PlaceholderSlot,
   type Written,
 } from './export'
-import type { ChartBooks } from './chart'
+import { chartMark, type ChartBooks } from './chart'
 import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
 import { canonical, graphic, originIn, same, unframed } from './save-compare'
@@ -146,7 +146,9 @@ function copiedFrom(
     const pair = (a: CanvasElement[], b: CanvasElement[]) => {
       const left = [...b]
       for (const e of a) {
-        const at = left.findIndex((x) => x.type === e.type && x.name === e.name)
+        const at = left.findIndex(
+          (x) => x.type === e.type && x.name === e.name && chartMark(x) === chartMark(e),
+        )
         if (at < 0) continue
         const [x] = left.splice(at, 1)
         ids.set(e.id, x!.id)

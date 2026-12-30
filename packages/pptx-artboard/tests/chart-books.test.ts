@@ -457,6 +457,53 @@ it('a chart of a layout is no element, so its part and its workbook stay', async
   for (const path of [`ppt/${chart}`, `ppt/${book}`]) expect(saved[path]).toEqual(zip[path])
 })
 
+it('undoing a slide deletion warns instead of borrowing a lookalike chart’s workbook', async () => {
+  const opened = await openPptx(await createBlankPptx())
+  insertBlankSlide(opened, 0)
+  for (const index of [0, 1])
+    addChart(opened, index, {
+      kind: 'bar',
+      title: 'Sales',
+      categories: ['Q1'],
+      series: [{ name: 'North', values: [4.3] }],
+      offset,
+    })
+  const zip = unzipSync(await savePptx(opened))
+  const sheet = 'xl/worksheets/sheet1.xml'
+  const books = Object.keys(zip)
+    .filter((path) => path.endsWith('.xlsx'))
+    .sort()
+  for (const [i, path] of books.entries()) {
+    const book = unzipSync(zip[path]!)
+    const cell = '<c r="B2"><v>4.3</v></c>'
+    const xml = strFromU8(book[sheet]!)
+    expect(xml).toContain(cell)
+    book[sheet] = strToU8(
+      xml.replace(
+        cell,
+        `<c r="B2"><f>F2${i ? '/' : '*'}2</f><v>4.3</v></c><c r="F2"><v>${i ? 8.6 : 2.15}</v></c>`,
+      ),
+    )
+    zip[path] = zipSync(book)
+  }
+  const { doc, base } = await open(zipSync(zip))
+  doc.pages.pop()
+  const first = await savePptxOnto(doc, base)
+  const saved = await savePptxOnto(base.snapshot, {
+    bytes: first.bytes,
+    source: first.source,
+    snapshot: doc,
+  })
+  const parts = unzipSync(saved.bytes)
+  const sheets = Object.entries(parts)
+    .filter(([path]) => path.endsWith('.xlsx'))
+    .map(([, bytes]) => strFromU8(unzipSync(bytes)[sheet]!))
+  expect(sheets).toHaveLength(2)
+  expect(sheets.filter((xml) => xml.includes('<f>F2*2</f>'))).toHaveLength(1)
+  expect(sheets.filter((xml) => xml.includes('<c r="B2"><v>4.3</v></c>'))).toHaveLength(1)
+  expect(exportLosses(saved.notice).workbooks).toBe(1)
+})
+
 it('a chart pasted from another deck has a new workbook, and the save says so once', async () => {
   const other = await open(await deck())
   const { doc, base } = await open(await savePptx(await openPptx(await createBlankPptx())))
