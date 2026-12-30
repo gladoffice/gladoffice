@@ -244,7 +244,7 @@
   }
   const track = () => controller.track
   /** how far the track sounds from where its staff writes it */
-  const partShift = () => trackTranspose(controller.doc, track())
+  const partShift = () => (rolling ? 0 : trackTranspose(controller.doc, track()))
 
   /** The palette's input value and voice; entered notes sound unless turned off. */
   let inputDur = $state<Duration>({ base: 4 })

@@ -970,7 +970,9 @@ halving after doubling gives the song back`.
   the name it has in the song's key, so a part agrees with the other staves about what is
   a sharp and what is a flat. The clef is chosen from the written notes. What names a note
   beside the staff (the status line, the dragged note's label, the letters A to G) uses
-  the written name.
+  the written name; the piano roll shows and takes notes as they sound. Chord symbols
+  belong to the whole song, so the editor shows them as they sound; a printed score (PDF,
+  PNG, SVG) whose every staff has one written key writes them in it.
   `setTrackTranspose {track, semitones}` sets it (`null` or 0: as it sounds); an auto track
   or a drum voice's track is rejected. MusicXML writes `<transpose>` with the written key,
   notes and chord symbols, and reads them back; an import keeps a part's own `transpose`.

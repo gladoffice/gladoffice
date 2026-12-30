@@ -256,15 +256,19 @@ export function trackTranspose(doc: MusicDoc, trackId: string): number {
 
 /**
  * The clef a notes track's staff shows (docs/spec/music.md, Tracks › Clef): its own, else
- * bass when most of its notes lie below middle C, else treble; with no note yet, the clef
+ * bass when most of its notes, as the staff writes them, lie below middle C, else treble; with no note yet, the clef
  * its instrument's range sits in. A drum voice has the percussion staff.
  */
-export function trackClef(doc: MusicDoc, trackId: string): TrackClef | 'percussion' {
+export function trackClef(
+  doc: MusicDoc,
+  trackId: string,
+  transpose = trackTranspose(doc, trackId),
+): TrackClef | 'percussion' {
   const track = doc.tracks.find((t) => t.id === trackId)
   if (!track) return 'treble'
   if (DRUM_PRESETS.includes(track.instrument.preset)) return 'percussion'
   if (track.clef) return track.clef
-  const middle = 60 + (track.transpose ?? 0)
+  const middle = 60 + transpose
   let low = 0
   let all = 0
   for (const section of doc.sections)

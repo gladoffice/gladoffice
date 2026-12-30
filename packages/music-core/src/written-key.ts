@@ -49,6 +49,12 @@ export function moveChord(symbol: string, by: number, semitones: number, key: Ke
   return far ? transposeChord(symbol, semitones, key) : moved
 }
 
+/** A chord symbol of the song in `key` as a part that sounds `transpose` semitones away reads it. */
+export function writtenChord(symbol: string, key: KeyInfo, transpose: number): string {
+  const to = writtenKey(key, transpose)
+  return moveChord(symbol, to.alteration - key.alteration, -transpose, to)
+}
+
 /**
  * The written name of a sounding pitch: its name in `key` moved by as many fifths as the
  * key is, so every staff agrees on what is a sharp and what is a flat.

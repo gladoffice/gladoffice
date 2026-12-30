@@ -33,7 +33,7 @@ import { OUR_PART } from './musicxml-parts'
 import { ACCEL_WORDS, RESTORE_WORDS, RIT_WORDS, writtenTempo } from './musicxml-tempo'
 import { child, readXml } from './musicxml-xml'
 import { keyName, midiOf, parseKey, spell, type KeyInfo, type Spelled } from '../theory'
-import { moveChord, writtenEvent, writtenKey } from '../written-key'
+import { writtenChord, writtenEvent, writtenKey } from '../written-key'
 
 /** A track's clef as MusicXML writes it (docs/spec/music.md, Tracks › Clef). */
 const CLEF_XML: Record<TrackClef, string> = {
@@ -423,7 +423,7 @@ function partBars(bars: ExportBar[], track: string, transpose: number): ExportBa
     })
     const chords = b.bar.chords?.map((c) => ({
       ...c,
-      symbol: moveChord(c.symbol, to.alteration - from.alteration, -transpose, to),
+      symbol: writtenChord(c.symbol, from, transpose),
     }))
     return {
       ...b,

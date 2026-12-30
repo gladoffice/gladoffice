@@ -247,7 +247,8 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
       : [`P:${doc.form.map((id) => parts.find((p) => p.section.id === id)!.label).join('')}`]),
     ...tracks.map((t) => {
       // the clef, set or chosen; treble is ABC's default (docs/spec/music.md, Tracks › Clef)
-      const clef = trackClef(doc, t.id)
+      // ABC writes the notes as they sound
+      const clef = trackClef(doc, t.id, 0)
       const written = clef === 'treble' || clef === 'percussion' ? '' : ` clef=${clef}`
       return `V:${t.id} name="${t.name.replace(/"/g, "'")}"${written}`
     }),

@@ -21,9 +21,9 @@ import {
 } from '../model'
 import { child, children, descendants, number, value, xmlText, type Xml } from './musicxml-xml'
 import { MAX_KEPT_ON_NOTE, MAX_KEPT_XML, MAX_TUPLET } from '../file'
-import { concertShift, readDynamics } from './musicxml-directions'
+import { readDynamics } from './musicxml-directions'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
-import { spelledName } from '../theory'
+import { ornamentNeighbor, parseKey, spelledName } from '../theory'
 import { moveName } from '../written-key'
 
 export type Report = (kind: 'dropped' | 'approximated' | 'kept', what: string) => void
@@ -153,6 +153,8 @@ export function readNote(
   node: Xml,
   divisions: number,
   transpose: number,
+  /** fifths from the written key to the concert key */
+  shift: number,
   report: Report,
   measureTicks: number,
   auxAlter: AuxAlter = () => 0,
@@ -231,7 +233,7 @@ export function readNote(
       alt: number(pitch, 'alter'),
       octave: number(pitch, 'octave') + (octaves ? transpose / 12 : 0),
     })
-    const sounding = octaves ? name : moveName(name, concertShift(transpose), midi!)
+    const sounding = octaves ? name : moveName(name, shift, midi!)
     if (sounding) event.spelled = [sounding]
   }
   if (grace && midi !== null) {
@@ -303,10 +305,16 @@ export function readNote(
           const alter = mark ? ACCIDENTAL_ALTERS[value(mark)] : undefined
           if (mark && alter === undefined) report('dropped', `accidental-mark ${value(mark)}`)
           orn[key] = n.natural + (alter ?? auxAlter(n.letter, n.octave))
-          orn[key === 'upper' ? 'upperNatural' : 'lowerNatural'] = n.natural
+          // the sign is on the letter beside the note's sounding name, as its pitch is kept
+          const natural =
+            transpose % 12
+              ? ornamentNeighbor(midi, direction, parseKey('C major')!, 0, event.spelled)
+              : n.natural
+          orn[key === 'upper' ? 'upperNatural' : 'lowerNatural'] = natural
           // a hidden accidental-mark only fixes the pitch (our export writes one)
-          if (alter !== undefined && mark!.attrs['print-object'] !== 'no')
-            orn[key === 'upper' ? 'accUpper' : 'accLower'] = alter as -1
+          const sign = orn[key]! - natural
+          if (alter !== undefined && mark!.attrs['print-object'] !== 'no' && Math.abs(sign) <= 2)
+            orn[key === 'upper' ? 'accUpper' : 'accLower'] = sign as -1
         }
         event.orn = orn
       } else if (mark.name === 'wavy-line') {

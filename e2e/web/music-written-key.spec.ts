@@ -40,4 +40,11 @@ test('a part set to B♭ shows and takes the notes its player reads', async ({ p
   await page.keyboard.press('ArrowLeft')
   await expect(status).toContainText('C#4')
   await page.screenshot({ path: testInfo.outputPath('typed.png') })
+
+  // the piano roll shows and takes notes as they sound
+  await music.getByRole('button', { name: 'Piano roll' }).click()
+  await expect(status).toContainText('B3')
+  await page.keyboard.press('c')
+  await page.keyboard.press('ArrowLeft')
+  await expect(status).toContainText('C4')
 })

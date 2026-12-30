@@ -50,11 +50,19 @@ export const MINOR_KEYS = [
   'A#',
 ]
 /** The fifths a key moves when a part sounds `semitones` from where it is written. */
-export function concertShift(semitones: number): number {
+function concertShift(semitones: number): number {
   const shift = (((Math.round(semitones) * 7) % 12) + 12) % 12
   return shift > 6 ? shift - 12 : shift
 }
 
+/**
+ * The fifths from a part's written key to its concert key: past seven accidentals the key is
+ * the one that sounds the same, as the written key was chosen (Tracks › Written key).
+ */
+export function keyShift(written: number, semitones: number): number {
+  const shift = concertShift(semitones)
+  return Math.abs(written + shift) > 7 ? shift - 12 * Math.sign(shift) : shift
+}
 /** The key a `<key>` names, moved by `shift` fifths (a transposing part's concert key). */
 export function readKey(node: Xml, report: Report, shift = 0): string {
   const fifths = number(node, 'fifths') + shift

@@ -5,6 +5,7 @@ import { newScore, parseKey, type NoteEvent } from '@gladoffice/music-core'
 import { letterPitch } from '../src/entry'
 import { layoutScore } from '../src/full-score'
 import { drawSystem } from '../src/notation'
+import { writtenSystems } from '../src/score-export'
 
 beforeAll(() => {
   HTMLCanvasElement.prototype.getContext = (() => ({
@@ -80,4 +81,15 @@ it('a letter typed on a transposing part writes the note its player reads', () =
   // written C sounds B flat; written F is D major's F sharp and sounds E
   expect(letterPitch(0, 60, C, -2)).toBe(59)
   expect(letterPitch(3, 60, C, -2)).toBe(64)
+})
+
+it('a printed part has its chord symbols in the key its player reads', () => {
+  const doc = song(-2)
+  doc.sections[0]!.bars[0]!.chords = [{ beat: 1, symbol: 'C/E' }]
+  const symbols = () =>
+    writtenSystems(doc, false).flatMap((s) => s.bars.flatMap((b) => b.chords.map((c) => c.symbol)))
+  // beside a staff written as it sounds the symbols stay the song's
+  expect(symbols()).toEqual(['C/E'])
+  doc.tracks.pop()
+  expect(symbols()).toEqual(['D/F#'])
 })
