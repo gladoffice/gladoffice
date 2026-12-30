@@ -3,7 +3,7 @@
 // `stagger` ms apart, as one clip.
 import { easing } from '../easing'
 import type { MotionEffect } from '../registry'
-import { num, slatPolygon, wipeFrom } from './kit'
+import { lossy, num, slatPolygon } from './kit'
 
 export const blinds: MotionEffect = {
   id: 'blinds',
@@ -26,7 +26,7 @@ export const blinds: MotionEffect = {
     }
   },
   reduced: 'fade',
-  // PowerPoint's Blinds preset is not written yet (9.4): a wipe
-  pptx: wipeFrom(),
+  // PowerPoint's slats all open at once
+  pptx: lossy('blinds'),
   video: 'exact',
 }

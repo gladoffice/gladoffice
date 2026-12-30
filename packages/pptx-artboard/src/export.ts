@@ -130,7 +130,7 @@ export {
   backgroundImage,
   background,
 } from './export-paint'
-export { animatedOf, cameraAnimated, writeTiming, writeTransition } from './export-timing'
+export { animatedOf, cameraAnimated, chained, writeTiming, writeTransition } from './export-timing'
 export { type PlaceholderSlot } from './export-text'
 
 /** what marks a picture as decorative, in its `p:cNvPr` */

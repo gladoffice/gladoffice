@@ -19,7 +19,7 @@ import { NATIVE_TRANSITIONS, plainTransition } from './transitions'
 import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note, round } from './import-context'
-import { nearestEffect } from './nearest-effect'
+import { pagePath, playedAs } from './anim-presets'
 import { asMain, presets, repeats, triggerSequences } from './triggers'
 
 const DIRECTIONS: Record<string, AnimationEffect> = {
@@ -27,16 +27,6 @@ const DIRECTIONS: Record<string, AnimationEffect> = {
   right: 'fly-right',
   top: 'fly-down',
   bottom: 'fly-up',
-}
-
-/** PowerPoint's motion path (fractions of the slide) in page px */
-function pagePath(path: string, ctx: SlideContext): string {
-  let i = 0
-  return path
-    .replace(/\s*E\s*$/i, '')
-    .replace(/-?\d*\.?\d+(?:e-?\d+)?/gi, (n) =>
-      String(round(Number(n) * (i++ % 2 === 0 ? ctx.size.width : ctx.size.height))),
-    )
 }
 
 const FLY_OUT: Record<string, AnimationEffect> = {
@@ -59,10 +49,10 @@ function animationParams(a: SlideAnimation): ElementAnimation['params'] {
 }
 
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
-  const nearest = nearestEffect(a)
-  if (nearest) {
-    note(ctx, 'animation.effect', 'approx')
-    return nearest
+  const played = playedAs(a)
+  if (played) {
+    if (!played.exact) note(ctx, 'animation.effect', 'approx')
+    return played.effect
   }
   switch (a.effect) {
     case 'fade':
@@ -208,13 +198,17 @@ function importSequence(
         order,
         ...(clickOn !== undefined && { clickOn }),
       }
-      const params = charted ? undefined : animationParams(a)
+      const played = charted ? null : playedAs(a)
+      const params = charted ? undefined : played ? played.params : animationParams(a)
       if (params) animation.params = params
       const sound = sounds[at]
       if (sound !== undefined) animation.sound = sound
       if (charted) grows.set(el, { grow: animation, part: 0, stagger: 60 })
       // a motion path in page px (PowerPoint's is in fractions of the slide)
-      if (effect === 'path') animation.path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx)
+      if (effect === 'path') animation.path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx.size)
+      // the preset is written back while the effect stays (Animation presets)
+      if (played?.key) animation.pptxPreset = played.key
+      if (a.pathPreset) animation.pptxPreset = `path:${a.pathPreset}:0`
       // a second effect on the same shape is one more of its effects (Add Animation)
       if (el.animation) el.animations = [...(el.animations ?? []), animation]
       else el.animation = animation

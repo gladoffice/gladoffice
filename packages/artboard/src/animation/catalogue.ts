@@ -152,7 +152,35 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('diagonal-wipe', 'entrance', 'Diagonal wipe', 'Uncovered by a slanted edge.', {
     params: [from(), angle('angle', 'Angle', 0, 60)],
   }),
-  row('iris', 'entrance', 'Iris', 'A circle opens from a point.', { params: focus }),
+  row('iris', 'entrance', 'Iris', 'A circle opens from a point.', {
+    params: [
+      choice('shape', 'Shape', [
+        { value: 'circle', label: 'Circle' },
+        { value: 'rectangle', label: 'Rectangle' },
+        { value: 'diamond', label: 'Diamond' },
+        { value: 'cross', label: 'Cross' },
+      ]),
+      ...focus,
+    ],
+  }),
+  row('wheel', 'entrance', 'Wheel', 'Spokes sweep round from the middle to show it.', {
+    params: [range('spokes', 'Spokes', 1, 8, 1)],
+  }),
+  row(
+    'barn-door',
+    'entrance',
+    'Split',
+    'Two doors open from the middle, or close in from the edges.',
+    {
+      params: [
+        choice('axis', 'Orientation', [
+          { value: 'vertical', label: 'Vertical' },
+          { value: 'horizontal', label: 'Horizontal' },
+        ]),
+        toggle('inward', 'Close in from the edges'),
+      ],
+    },
+  ),
   row('blinds', 'entrance', 'Blinds', 'Slats open to show it.', {
     params: [
       range('slats', 'Slats', 2, 24, 1),

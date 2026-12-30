@@ -554,20 +554,20 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 (E/animation.ts:128). Inside groups, match the child's `p:cNvPr id`. The target field is
 `ElementAnimation` (A/types.ts:40).
 
-| pptx                                                                                | Artboard                                                                                                               | Class                                                             |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `fade`; `appear`                                                                    | `'fade'`; `appear` with `duration: 1`                                                                                  | (a)                                                               |
-| `flyIn` + `direction` left, right, top or bottom                                    | `'fly-left'`, `'fly-right'`, `'fly-down'`, `'fly-up'` (it comes _from_ that side)                                      | (a)                                                               |
-| `zoom`; `wipe`, `wipeDown`                                                          | `'zoom'`; `'wipe'`                                                                                                     | (a). `wipeDown` is approx (the artboard wipe runs left to right). |
-| `splitIn`, `bounce`, `flipIn`                                                       | `'fade'`                                                                                                               | approx                                                            |
-| `pulse`, `spin`, `grow`, `teeter` (emphasis)                                        | the same names (`grow` returns to its size at the end: approx)                                                         | (a)                                                               |
-| `disappear`, `fadeOut`, `flyOut` + direction, `wipeOut`, `zoomOut`, `shrink` (exit) | `'disappear'`, `'fade-out'`, `'fly-out-*'`, `'wipe-out'`, `'zoom-out'`, `'shrink-turn'`                                | (a)                                                               |
-| A second effect on the same shape                                                   | one more of the element's `animations` (Add Animation)                                                                 | (a)                                                               |
-| Media commands on a clip the browser plays                                          | `'play'`, `'pause'`, `'stop'`                                                                                          | (a)                                                               |
-| `motionPath`                                                                        | `'path'` with `path` in page px                                                                                        | (a)                                                               |
-| Any other preset of PowerPoint's gallery                                            | the nearest effect of its class (`animation.effect` approx); written as that effect if the slide's timing is rewritten | approx                                                            |
-| Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx)     | (a)                                                               |
-| Other media commands                                                                | none                                                                                                                   | (c) hard trigger                                                  |
+| pptx                                                                                | Artboard                                                                                                           | Class                                                             |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `fade`; `appear`                                                                    | `'fade'`; `appear` with `duration: 1`                                                                              | (a)                                                               |
+| `flyIn` + `direction` left, right, top or bottom                                    | `'fly-left'`, `'fly-right'`, `'fly-down'`, `'fly-up'` (it comes _from_ that side)                                  | (a)                                                               |
+| `zoom`; `wipe`, `wipeDown`                                                          | `'zoom'`; `'wipe'`                                                                                                 | (a). `wipeDown` is approx (the artboard wipe runs left to right). |
+| `bounce`, `flipIn`                                                                  | `'fade'`                                                                                                           | approx                                                            |
+| `pulse`, `spin`, `grow`, `teeter` (emphasis)                                        | the same names (`grow` returns to its size at the end: approx)                                                     | (a)                                                               |
+| `disappear`, `fadeOut`, `flyOut` + direction, `wipeOut`, `zoomOut`, `shrink` (exit) | `'disappear'`, `'fade-out'`, `'fly-out-*'`, `'wipe-out'`, `'zoom-out'`, `'shrink-turn'`                            | (a)                                                               |
+| A second effect on the same shape                                                   | one more of the element's `animations` (Add Animation)                                                             | (a)                                                               |
+| Media commands on a clip the browser plays                                          | `'play'`, `'pause'`, `'stop'`                                                                                      | (a)                                                               |
+| `motionPath`                                                                        | `'path'` with `path` in page px                                                                                    | (a)                                                               |
+| Any other preset of PowerPoint's gallery                                            | its effect in [Animation presets](#animation-presets), or the nearest of its class                                 | (a) or approx                                                     |
+| Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx) | (a)                                                               |
+| Other media commands                                                                | none                                                                                                               | (c) hard trigger                                                  |
 
 Only a complete run in text order with the same effect and one start per paragraph
 becomes By Paragraph. Partial builds and paragraphs sharing clicks keep individual
@@ -576,14 +576,41 @@ targets and click groups. Acceptance in `compat.test.ts` includes
 `deleting the middle shape and copying an animated shape keep the surviving targets`.
 
 PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) has no effect of its
-own here, and its nearest is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written
-again has a Basic Zoom. A save that writes the slide's timing again names, as animation effects
-played as others (Lossy on export), the effects it wrote in place of such presets and of
-`splitIn`, `bounce` and `flipIn`. Acceptance: `a Zoom stays a Zoom when another shape of its slide
-is written again`, `a save names no replaced preset that the user took off or left on an untouched
-slide` and, for the gallery's other effects and transitions, `an animation of its gallery plays
-as the nearest of its class`, `a transition of its gallery plays as the one it names for older
-versions` (`packages/pptx-artboard/tests/motion.test.ts`).
+own here, and its nearest is `zoom` or `zoom-out`, not a fade. A save that writes the slide's timing
+again names, as animation effects played as others (Lossy on export), the effects it wrote in place of
+presets it cannot write: those the engine does not know, and `bounce` and `flipIn`. Acceptance: `a Zoom
+stays a Zoom when another shape of its slide is written again`, `a save names the presets it wrote as another effect, once`,
+`a save names no replaced preset that
+the user took off or left on an untouched slide` and, for the gallery's other effects and transitions,
+`an animation of its gallery plays as the nearest of its class`, `a transition of its gallery plays as
+the one it names for older versions` (`packages/pptx-artboard/tests/motion.test.ts`).
+
+#### Animation presets
+
+The engine writes every effect of PowerPoint's gallery with PowerPoint's own behaviours and Effect
+Options (`pptx-engine/src/anim-presets.ts`). `pptx-artboard/src/anim-presets.ts` says what each plays
+as here, and what each option means there (its side, axis, shape or spokes as the effect's params):
+
+- **Exactly:** Split (`barn-door`), Wheel (`wheel`), Circle, Box, Diamond and Plus opening out
+  (`iris` with its `shape`), Shrink & Turn (`shrink-turn`) and the preset motion paths, whose path data
+  is played. These are also what the editor's own effects are written as. An iris off the centre is
+  written as a Circle, a wheel with 5 to 7 spokes as a Wheel with one, both in the notice.
+- **As the nearest effect:** every other, such as Blinds and Random Bars as `blinds`, Peek In as a
+  `wipe` from its side, Strips as a `diagonal-wipe`, Wedge as a `wheel`, Swivel as a `card-flip`; one in
+  no list fades or pulses. The import report says `animation.effect`, approx.
+- **Round trip:** such an effect keeps its preset as `ElementAnimation.pptxPreset`
+  (`class:id:subtype`, PowerPoint's own ids, such as `entr:3:5`; a motion path's as `path:1:0`). Export
+  and a save that writes the timing again write the preset itself, so PowerPoint plays it as before.
+  A changed side or axis is written as the option that names it; another effect, or a changed path,
+  drops the preset. The percentage of a Transparency is not in its ids and is written as 50.
+- Presets of PowerPoint 97 to 2003 that its gallery no longer has (Crawl In, Flash Once, Thread and
+  others) play as the nearest of their class, and a slide written again has that.
+
+Acceptance (`packages/pptx-artboard/tests/anim-presets.test.ts`): `every preset, with its options, plays
+as an effect of its class and is saved as it was`, `every preset path keeps its name while its path is
+the same`, `%s %s plays as %s %j, exactly`, `%s %s plays as %s %j, its nearest, and stays itself`, `a
+changed side writes the option that names it, and another effect its own preset`, `an iris off the
+centre is a Circle, and a wheel with five spokes a Wheel, both listed`.
 
 The play order follows the main sequence:
 

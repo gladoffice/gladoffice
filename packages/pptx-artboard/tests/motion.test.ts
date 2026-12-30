@@ -405,7 +405,7 @@ describe('the batch 1 effects in PowerPoint (docs/spec/motion.md, 9.9)', () => {
   it("the new effects map to PowerPoint's nearest preset and are listed", async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Batch 1' })
     const cases: [string, Record<string, unknown>, string, string | undefined][] = [
-      ['iris', {}, 'zoom', undefined],
+      ['iris', { params: { x: 20 } }, 'shapeIn', undefined],
       ['diagonal-wipe', { params: { from: 'right' } }, 'wipe', 'right'],
       ['ink-roll', { params: { from: 'top' } }, 'wipe', 'top'],
       // PowerPoint's own side (the bottom) reads back as no side
@@ -779,7 +779,12 @@ describe('animations started by a click on an object (docs/spec/pptx-mapping.md,
 
 describe('effects only PowerPoint has (docs/spec/pptx-mapping.md, Animations)', () => {
   it('an animation of its gallery plays as the nearest of its class', async () => {
-    const nearest = { blinds: 'fade', wave: 'pulse', blindsOut: 'fade-out', fadedZoom: 'zoom' }
+    const nearest = {
+      blinds: 'blinds',
+      wave: 'wiggle',
+      blink: 'pulse',
+      dissolveOut: 'fade-out',
+    }
     const doc = createDocument({ width: 1920, height: 1080 })
     doc.pages[0]!.elements = Object.keys(nearest).map((name) =>
       createShape({ shapeId: 'rect', name }),
@@ -830,9 +835,40 @@ describe('effects only PowerPoint has (docs/spec/pptx-mapping.md, Animations)', 
   })
 })
 
+describe('steps at absolute times in PowerPoint (docs/spec/video.md, 1)', () => {
+  it('a save writes them as the chain Export writes, on a new page and a changed one', async () => {
+    const page = createPage()
+    page.elements = [1200, 300].map((at, i) => ({
+      ...createShape({ shapeId: 'rect', x: 300 * i, width: 200, height: 100 }),
+      animation: fx('fade', { at }),
+    }))
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.pages = [createPage(), createPage()]
+    const starts = async (bytes: Uint8Array, slide: number) =>
+      getSlideAnimations((await openPptx(bytes)).deck.slides[slide]!).map((a) => a.delayMs)
+    const fresh = await exportPptx({ ...doc, pages: [page] })
+    const wanted = await starts(fresh.bytes, 0)
+    expect(wanted).toEqual([300, 900])
+
+    const { bytes } = await exportPptx(doc)
+    const { doc: opened, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
+    opened.pages[0]!.elements = structuredClone(page.elements)
+    opened.pages.push({ ...structuredClone(page), id: 'new' })
+    const saved = await savePptxOnto(opened, base)
+    expect(await starts(saved.bytes, 0)).toEqual(wanted)
+    expect(await starts(saved.bytes, 2)).toEqual(wanted)
+    // the next save, with nothing changed on them, leaves the slides as they are
+    const next = { ...saved, snapshot: structuredClone(opened) }
+    opened.pages[1]!.notes = 'Notes'
+    const slide = (file: Uint8Array) => strFromU8(unzipSync(file)['ppt/slides/slide1.xml']!)
+    expect(slide((await savePptxOnto(opened, next)).bytes)).toBe(slide(saved.bytes))
+  })
+})
+
 describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)", () => {
-  /** a title that fades in, and two shapes with PowerPoint's Zoom, in and out */
-  async function zooms() {
+  /** a title that fades in, and two shapes with a PowerPoint preset (its Zoom), in and out */
+  async function zooms(preset = 53) {
     const doc = createDocument({ width: 1920, height: 1080 })
     const title = createText({ text: 'Title', x: 100, y: 100, width: 600, height: 100 })
     title.animation = fx('fade', { trigger: 'click', order: 1 })
@@ -844,8 +880,8 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     const zip = unzipSync((await exportPptx(doc)).bytes)
     const part = 'ppt/slides/slide1.xml'
     // PowerPoint's gallery writes 53 for Zoom; 23 is its Basic Zoom
-    const xml = strFromU8(zip[part]!).replaceAll('presetID="23"', 'presetID="53"')
-    expect(xml.match(/presetID="53"/g)).toHaveLength(2)
+    const xml = strFromU8(zip[part]!).replaceAll('presetID="23"', `presetID="${preset}"`)
+    expect(xml.split(`presetID="${preset}"`).slice(1)).toHaveLength(2)
     zip[part] = strToU8(xml)
     const bytes = zipSync(zip)
     const { doc: opened, source } = await importPptx(bytes)
@@ -868,16 +904,27 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     title.animation = fx('fade', { trigger: 'click', order: 1, duration: 900 })
     const saved = await savePptxOnto(opened, base)
     expect(effects((await importPptx(saved.bytes)).doc)).toEqual(['fade', 'zoom', 'zoom-out'])
-    // the save says which presets it wrote as another effect; the next one has none left
+    expect(saved.notice).toEqual([])
+    const again = strFromU8(unzipSync(saved.bytes)['ppt/slides/slide1.xml']!)
+    expect(again.match(/presetID="53"/g)).toHaveLength(2)
+  })
+
+  it('a save names the presets it wrote as another effect, once', async () => {
+    // Thread, which PowerPoint's gallery no longer has
+    const { bytes, opened, source } = await zooms(39)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
+    const title = opened.pages[0]!.elements[0]!
+    title.animation = fx('fade', { trigger: 'click', order: 1, duration: 900 })
+    const saved = await savePptxOnto(opened, base)
     const notice = (element: string) => ({ page: 0, kind: 'animation-effect', element })
-    expect(saved.notice).toEqual([notice('zoom'), notice('zoom-out')])
+    expect(saved.notice).toEqual([notice('fade'), notice('fade-out')])
     const next = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(opened) }
     title.animation = fx('fade', { trigger: 'click', order: 1, duration: 300 })
     expect((await savePptxOnto(opened, next)).notice).toEqual([])
   })
 
   it('a save names no replaced preset that the user took off or left on an untouched slide', async () => {
-    const { bytes, opened, source } = await zooms()
+    const { bytes, opened, source } = await zooms(39)
     const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
     opened.pages[0]!.notes = 'Only the notes'
     expect((await savePptxOnto(opened, base)).notice).toEqual([])

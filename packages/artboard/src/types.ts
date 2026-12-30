@@ -227,6 +227,8 @@ export type AnimationEffect =
   /** masks and pictures, text and numbers, material reveals and assembly signatures (docs/spec/motion.md, 9.9) */
   | 'iris'
   | 'diagonal-wipe'
+  | 'barn-door'
+  | 'wheel'
   | 'blinds'
   | 'torn-reveal'
   | 'focus-in'
@@ -395,6 +397,11 @@ export interface ElementAnimation {
   at?: number
   /** the sound it plays when it starts (docs/spec/sound-effects.md); automatic and click steps only */
   sound?: EffectSound
+  /**
+   * the PowerPoint preset it came from, `class:id:subtype` (docs/spec/pptx-mapping.md,
+   * Animation presets): written back while the effect is still the one it plays as
+   */
+  pptxPreset?: string
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */

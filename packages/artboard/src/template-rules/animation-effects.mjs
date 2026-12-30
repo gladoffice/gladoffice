@@ -73,6 +73,8 @@ export const ANIMATION_EFFECTS = new Set([
   // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.9)
   'iris',
   'diagonal-wipe',
+  'barn-door',
+  'wheel',
   'blinds',
   'torn-reveal',
   'focus-in',

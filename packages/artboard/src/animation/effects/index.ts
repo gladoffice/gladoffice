@@ -63,6 +63,8 @@ import { windowDrag } from './window-drag'
 import { wordartBounce } from './wordart-bounce'
 // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.9)
 import { blinds } from './blinds'
+import { barnDoor } from './barn-door'
+import { wheel } from './wheel'
 import { blockSlam } from './block-slam'
 import { blueprintBuild } from './blueprint-build'
 import { chalkWrite } from './chalk-write'
@@ -247,6 +249,8 @@ const ALL: MotionEffect[] = [
   // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.9)
   iris,
   diagonalWipe,
+  barnDoor,
+  wheel,
   blinds,
   tornReveal,
   focusIn,

@@ -38,6 +38,7 @@ import {
   writeTiming,
   animatedOf,
   cameraAnimated,
+  chained,
   writeSections,
   writeTransition,
   type ExportNotice,
@@ -47,7 +48,7 @@ import {
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
-import { nearestEffect } from './nearest-effect'
+import { playedAs } from './anim-presets'
 import { writeNotes } from './notes'
 import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
 import { writeComments } from './comments'
@@ -146,8 +147,9 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
 
   for (const [index, raw] of doc.pages.entries()) {
     let from = base.source.pages[raw.id] ?? copies.get(raw.id)?.from
-    const asOpened = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, inOriginal)
-    const page = unrouted(linkedTo(raw, known), asOpened)
+    const last = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, inOriginal)
+    const asOpened = last && chained(last)
+    const page = chained(unrouted(linkedTo(raw, known), asOpened))
     const map: PptxSource['pages'][string]['elements'] = {}
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,
@@ -233,8 +235,11 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const inexact = [timed, ...sequences.map((s) => asMain(slide, s))]
       .flatMap(getSlideAnimations)
       .flatMap((a) => {
-        const effect = nearestEffect(a)
-        return effect ? [{ spid: a.spid, effect }] : []
+        // one in a sequence that is kept stays as it is
+        const played = a.triggerSpid == null ? playedAs(a) : null
+        return played && !played.exact && !played.key
+          ? [{ spid: a.spid, effect: played.effect }]
+          : []
       })
     // the sequences we cannot say stay as they are, whatever is written below
     holdSequences(slide, was.ours)

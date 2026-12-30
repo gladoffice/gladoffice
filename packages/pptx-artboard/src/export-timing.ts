@@ -24,6 +24,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS, P14, P15, setPlainTransition } from './transitions'
 import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
+import { writtenAs } from './anim-presets'
 import { splitTriggers, withoutTriggers } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX } from './units'
@@ -36,18 +37,6 @@ export const zoomName = (el: CanvasElement, n: number) =>
     : el.type === 'image' && el.equation !== undefined
       ? `Equation ${n + 1}`
       : undefined
-
-/** an effect as PowerPoint's preset (the effect registry's mapping), or null when it has none */
-const animationPreset = (effect: string) => {
-  const pptx = effectOf(effect).pptx
-  return pptx
-    ? {
-        effect: pptx.effect as SlideAnimation['effect'],
-        ...(pptx.direction ? { direction: pptx.direction } : {}),
-        ...(pptx.lossy ? { lossy: true } : {}),
-      }
-    : null
-}
 
 const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
 
@@ -192,10 +181,13 @@ function timing(
   sounds: (EffectSound | undefined)[]
   triggers: { spid: number; groups: number }[]
 } {
+  const written = new Map(
+    animated.map(({ animation }) => [animation, writtenAs(animation, size)] as const),
+  )
   // what PowerPoint has: effects with a preset that play with the slide or on a click
   // (loops, hover and scroll steps are left out, and listed in the notice)
   const played = animated.filter(({ animation: a }) => {
-    const ok = (a.trigger === 'auto' || a.trigger === 'click') && animationPreset(a.effect) !== null
+    const ok = (a.trigger === 'auto' || a.trigger === 'click') && !!written.get(a)
     if (!ok) note(a.effect)
     return ok
   })
@@ -238,7 +230,7 @@ function timing(
     // a group's step on its next child plays with the one before, not its delay later
     const again = animation === last
     last = animation
-    const preset = animationPreset(animation.effect)!
+    const preset = written.get(animation)!
     // effects PowerPoint plays as another one; a group's wipe clips each child on its own
     if (preset.lossy || (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut')))
       note(animation.effect)
@@ -275,9 +267,12 @@ function timing(
       spid,
       effect: preset.effect,
       ...(direction ? { direction } : {}),
-      ...(animation.effect === 'path' && animation.path
-        ? { motionPath: slidePath(animation.path, size.width, size.height) }
-        : {}),
+      ...(preset.variant ? { variant: preset.variant } : {}),
+      ...(preset.pathPreset
+        ? { motionPath: preset.motionPath, pathPreset: preset.pathPreset }
+        : animation.effect === 'path' && animation.path
+          ? { motionPath: slidePath(animation.path, size.width, size.height) }
+          : {}),
       trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       durationMs: animation.duration,
       delayMs: again ? 0 : animation.delay,
