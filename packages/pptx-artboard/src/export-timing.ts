@@ -2,7 +2,6 @@
 // PPTX export: animations, the timing tree and slide transitions (export.ts).
 import {
   buildTimeline,
-  effectOf,
   slamSide,
   effectsOf,
   toChain,

@@ -102,7 +102,7 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
   HyperFrames and Remotion exports agree) in every document kind; the Video timeline and
   video authors write it. PowerPoint has no absolute start: its export rewrites the page's
   steps as a chain first (`toChain`, element times ignored as PowerPoint ignores them), and so does
-  a save onto the original (`a save writes them as the chain Export writes, on a new page and a
+  a save onto the original; click steps keep their clicks (`a save writes them as the chain Export writes, on a new page and a
 changed one`).
   - **Reordering** (the Animations pane's move earlier or later, `moveStep`): on a page
     whose automatic steps use `at`, the moved group and the group it passes swap their

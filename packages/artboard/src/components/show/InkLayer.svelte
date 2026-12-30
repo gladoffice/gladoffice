@@ -36,7 +36,8 @@
     e.stopPropagation()
     svg!.setPointerCapture(e.pointerId)
     const p = at(e)
-    drawing = `M${p.x} ${p.y}`
+    // a line of no length: a tap leaves a dot
+    drawing = `M${p.x} ${p.y} L${p.x} ${p.y}`
   }
   const move = (e: PointerEvent) => {
     if (tools.tool === 'laser') tools.laser = { page, ...at(e) }

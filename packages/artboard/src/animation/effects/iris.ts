@@ -49,10 +49,9 @@ export const iris: MotionEffect = {
       ]
     }
     if (shape === 'diamond' || shape === 'cross') {
-      return [
-        { o: 0, polygon: shapePolygon(shape, 0) },
-        { o: 1, polygon: shapePolygon(shape, 1) },
-      ]
+      // half way the cross's arms reach the edges, and only its middle grows on
+      const steps = shape === 'cross' ? [0, 0.5, 1] : [0, 1]
+      return steps.map((o) => ({ o, polygon: shapePolygon(shape, o) }))
     }
     const cx = num(params.x, 50)
     const cy = num(params.y, 50)

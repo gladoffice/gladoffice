@@ -136,8 +136,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   const books = chartBooks(opened, base)
   const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
-  if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
-    writeSlideSize(opened, emu(doc.width), emu(doc.height))
+  const sized = doc.width !== base.snapshot.width || doc.height !== base.snapshot.height
+  if (sized) writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
   const source: PptxSource = { pages: {} }
   // The original has no link to a page it has not got: one that is there now (its deletion
@@ -185,7 +185,9 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       comments()
       continue
     }
-    if (same(page, asOpened)) {
+    // a motion path in the file is in fractions of the slide
+    const repath = sized && hasPath(page.elements)
+    if (same(page, asOpened) && !repath) {
       Object.assign(map, from.elements)
       if (from.children) entry.children = from.children
       if (from.triggers) entry.triggers = from.triggers
@@ -478,6 +480,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     }
     const spidOf = (id: string) => (map[id] === 'decoration' ? null : shapesOf(id)[0])
     const animationsChanged =
+      repath ||
       !same(page.camera, old.camera) ||
       // a sequence went with its object: its effects are plain click steps now
       triggerIds(opened.deck.slides[index]!).length < was.ours.length ||
@@ -607,6 +610,9 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   await dropOldContentFrom(opened.archive.entries, 'pptx')
   return { bytes: await savePptx(opened), notice, source }
 }
+
+const hasPath = (els: CanvasElement[]): boolean =>
+  els.some((e) => effectsOf(e).some((a) => a.path) || (e.type === 'group' && hasPath(e.children)))
 
 /** the page's groups, nested ones too, and the elements in them */
 function grouping(els: CanvasElement[]) {

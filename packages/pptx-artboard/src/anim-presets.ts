@@ -210,6 +210,22 @@ export function pagePath(path: string, size: Size): string {
     )
 }
 
+/** where an effect of a build plays, beside its options */
+const STEP = new Set(['paragraph', 'chartStep', 'series', 'category'])
+
+/** whether `preset` can still say all of the animation: a setting it has no option for is as it
+ * was read, and so is the length of one that only sets a look */
+function stillSays(preset: { kind: Kind; variant?: string }, a: ElementAnimation): boolean {
+  const { effect, params } = playOf(preset.kind)
+  if (effect !== a.effect) return false
+  if (a.duration && animPresetOf(preset.kind, preset.variant)?.dur === 0) return false
+  const options = params?.(animOptionPicks(preset.kind, preset.variant)) ?? {}
+  const own = effectOf(effect).params ?? {}
+  return Object.keys(a.params ?? {}).every(
+    (key) => STEP.has(key) || key in options || same(effect, a.params, key, own[key]),
+  )
+}
+
 export type Written = Pick<
   SlideAnimation,
   'effect' | 'direction' | 'variant' | 'motionPath' | 'pathPreset'
@@ -225,7 +241,7 @@ export function writtenAs(a: ElementAnimation, size: Size): Written | null {
   if (preset && a.effect === 'path' && a.path === pagePath(preset.path, size))
     return { effect: 'motionPath', motionPath: preset.path, pathPreset: preset.id }
   const kept = a.pptxPreset && presetOf(a.pptxPreset)
-  if (kept && playOf(kept.kind).effect === a.effect) {
+  if (kept && stillSays(kept, a)) {
     const variant = variantOf(kept.kind, a, kept)
     if (variant) return { effect: kept.kind, ...variant }
   }

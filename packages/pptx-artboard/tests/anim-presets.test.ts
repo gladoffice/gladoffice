@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   createDocument,
   createShape,
+  createText,
   effectOf,
   type ElementAnimation,
 } from '@gladoffice/artboard/model'
@@ -23,7 +24,7 @@ import {
   animVariantsById,
 } from '@gladoffice/pptx-engine/anim-presets'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx, importPptx } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 
 type Effect = Partial<SlideAnimation> & Pick<SlideAnimation, 'effect'>
 
@@ -186,6 +187,45 @@ describe('PowerPoint animation presets (docs/spec/pptx-mapping.md, Animation pre
     ])
   })
 
+  it('a preset that cannot say what was changed gives way to the effect itself', async () => {
+    const bytes = await deck([
+      { effect: 'wedge' },
+      { effect: 'splitOut' },
+      { effect: 'boldReveal' },
+    ])
+    const { doc, source } = await importPptx(bytes)
+    const base = { bytes, source, snapshot: structuredClone(doc) }
+    const [wedge, split, bold] = doc.pages[0]!.elements.map((e) => e.animation!)
+    wedge!.params = { spokes: 4 }
+    split!.params = { to: 'right' }
+    bold!.duration = 1250
+    const back = (await importPptx((await savePptxOnto(doc, base)).bytes)).doc.pages[0]!.elements
+    expect(back.map((e) => e.animation)).toMatchObject([
+      { effect: 'wheel', params: { spokes: 4 } },
+      { effect: 'wipe-out', params: { to: 'right' } },
+      { effect: bold!.effect, duration: 1250 },
+    ])
+  })
+
+  it('paragraphs with other options of one preset stay apart', async () => {
+    const made = createDocument({ width: 960, height: 540 })
+    made.pages[0]!.elements = [createText({ text: 'One\nTwo', x: 0, y: 0, width: 400 })]
+    const file = await openPptx((await exportPptx(made)).bytes)
+    const slide = file.deck.slides[0]!
+    const spid = elementSpid(slide.elements[0]!)!
+    const line = { spid, effect: 'wheel', trigger: 'onClick', durationMs: 500, delayMs: 0 } as const
+    setSlideAnimations(slide, [
+      { ...line, paragraph: 0, variant: '2' },
+      { ...line, paragraph: 1, variant: '4' },
+    ])
+    const [text] = (await importPptx(await savePptx(file))).doc.pages[0]!.elements
+    const effects = [text!.animation!, ...(text!.animations ?? [])]
+    expect(effects.map((a) => a.params)).toEqual([
+      { spokes: 2, paragraph: 0 },
+      { spokes: 4, paragraph: 1 },
+    ])
+  })
+
   it('an iris off the centre is a Circle, and a wheel with five spokes a Wheel, both listed', async () => {
     expect(await own({ effect: 'iris', params: { x: 20 } })).toMatchObject({
       effect: 'shapeIn',
@@ -209,7 +249,9 @@ describe('the effects PowerPoint has too', () => {
     expect(at({ shape: 'diamond' })[1]!.polygon).toEqual([50, -50, 150, 50, 50, 150, -50, 50])
     const cross = at({ shape: 'cross' })
     expect(cross[0]!.polygon!.length).toBe(24)
-    expect(cross[1]!.polygon!.every((v) => v === 0 || v === 100)).toBe(true)
+    // a cross on the way: its arms at the edges, its middle half open
+    expect(cross[1]!.polygon!.slice(0, 6)).toEqual([25, 0, 75, 0, 75, 25])
+    expect(cross[2]!.polygon!.every((v) => v === 0 || v === 100)).toBe(true)
     expect(at({})[0]!.circle).toEqual([0, 50, 50])
   })
 

@@ -601,8 +601,12 @@ as here, and what each option means there (its side, axis, shape or spokes as th
 - **Round trip:** such an effect keeps its preset as `ElementAnimation.pptxPreset`
   (`class:id:subtype`, PowerPoint's own ids, such as `entr:3:5`; a motion path's as `path:1:0`). Export
   and a save that writes the timing again write the preset itself, so PowerPoint plays it as before.
-  A changed side or axis is written as the option that names it; another effect, or a changed path,
-  drops the preset. The percentage of a Transparency is not in its ids and is written as 50.
+  A changed side or axis is written as the option that names it; another effect, a changed path, a
+  setting the preset has no option for, or a length for one that only sets a look (Bold Reveal) drops
+  the preset, and the effect is written as itself (`a preset that cannot say what was changed gives
+way to the effect itself`). The percentage of a Transparency is not in its ids and is written as 50.
+- By Paragraph takes lines of one preset with the same options only (`paragraphs with other options of
+one preset stay apart`).
 - Presets of PowerPoint 97 to 2003 that its gallery no longer has (Crawl In, Flash Once, Thread and
   others) play as the nearest of their class, and a slide written again has that.
 
@@ -1133,7 +1137,9 @@ layout's placeholder`.
      Only the size: the document already holds the geometry the user chose (content
      scaled or not), so slides and masters are not rescaled again. Layouts are written before their
      master, as their boxes may take their place from it. Acceptance: `a new
-slide size is saved, whether or not the content was scaled`.
+slide size is saved, whether or not the content was scaled`. A motion path in a file is in fractions of
+     the slide, so the timing of a slide with one is written again (`a motion path keeps its length on the
+page when the deck is resized`).
   6. If the slide's animations changed, or an element that has some was written again (on a
      slide with a camera: any element), the slide's timing is rewritten from the model
      (`setSlideAnimations`), so no animation points at a shape that is gone; otherwise it is

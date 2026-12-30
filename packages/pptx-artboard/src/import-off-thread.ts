@@ -44,7 +44,12 @@ export async function importPptxOffThread(
       {
         timeoutMs: QUIET_MS,
         quiet: true,
-        ...(progress ? { progress: (value) => progress(...(value as ImportProgress)) } : {}),
+        ...(progress && {
+          progress: (value) => {
+            const [n, count] = value as ImportProgress
+            if (count) progress(n, count)
+          },
+        }),
         ...(signal ? { signal } : {}),
       },
     )

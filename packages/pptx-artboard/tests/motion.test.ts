@@ -28,6 +28,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportLosses, exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { resizeDocument } from '@gladoffice/artboard/utils/resize'
 import { ANIMATION_EFFECTS, MEDIA_EFFECTS } from '@gladoffice/artboard/animation/effects'
 
 const fx = (effect: string, extra: Record<string, unknown> = {}) =>
@@ -835,6 +836,24 @@ describe('effects only PowerPoint has (docs/spec/pptx-mapping.md, Animations)', 
   })
 })
 
+it('a motion path keeps its length on the page when the deck is resized', async () => {
+  const doc = createDocument({ width: 960, height: 540 })
+  doc.kind = 'deck'
+  doc.pages[0]!.elements.push({
+    ...createShape({ shapeId: 'rect', x: 100, y: 100, width: 100, height: 100 }),
+    animation: fx('path', { path: 'M 0 0 L 240 0' }),
+  })
+  const { bytes } = await exportPptx(doc)
+  const { doc: opened, source } = await importPptx(bytes)
+  const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
+  for (const scaled of [true, false]) {
+    const now = structuredClone(opened)
+    resizeDocument(now, 1920, 1080, scaled)
+    const back = (await importPptx((await savePptxOnto(now, base)).bytes)).doc
+    expect(back.pages[0]!.elements[0]!.animation!.path).toBe('M 0 0 L 240 0')
+  }
+})
+
 describe('steps at absolute times in PowerPoint (docs/spec/video.md, 1)', () => {
   it('a save writes them as the chain Export writes, on a new page and a changed one', async () => {
     const page = createPage()
@@ -842,13 +861,23 @@ describe('steps at absolute times in PowerPoint (docs/spec/video.md, 1)', () => 
       ...createShape({ shapeId: 'rect', x: 300 * i, width: 200, height: 100 }),
       animation: fx('fade', { at }),
     }))
+    // two effects of one click stay on it
+    const clicked = [600, 900].map((x) => ({
+      ...createShape({ shapeId: 'rect', x, width: 200, height: 100 }),
+      animation: fx('fade', { trigger: 'click', order: 1 }),
+    }))
+    page.elements.push(...clicked)
     const doc = createDocument({ width: 1920, height: 1080 })
     doc.pages = [createPage(), createPage()]
     const starts = async (bytes: Uint8Array, slide: number) =>
-      getSlideAnimations((await openPptx(bytes)).deck.slides[slide]!).map((a) => a.delayMs)
+      getSlideAnimations((await openPptx(bytes)).deck.slides[slide]!).map((a) => [
+        a.trigger,
+        a.delayMs,
+      ])
     const fresh = await exportPptx({ ...doc, pages: [page] })
     const wanted = await starts(fresh.bytes, 0)
-    expect(wanted).toEqual([300, 900])
+    expect(wanted.map(([, ms]) => ms)).toEqual([300, 900, 0, 0])
+    expect(wanted.map(([trigger]) => trigger).slice(2)).toEqual(['onClick', 'withPrev'])
 
     const { bytes } = await exportPptx(doc)
     const { doc: opened, source } = await importPptx(bytes)

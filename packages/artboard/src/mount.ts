@@ -920,10 +920,11 @@ export async function mountEditor(
         const { pptxDocument } = await import('./export/pptx-pages')
         const left: string[] = []
         const made = await toPptx(pptxDocument(doc), left)
-        const { effects, workbooks, flyThroughLosses, scaled, pictures } = made
+        const { effects, workbooks, flyThroughLosses = [], settings = [], scaled, pictures } = made
+        const without = [...flyThroughLosses, ...settings.map((s) => t(s))]
         lossNotice = exportNotice(
           left,
-          pptxLossNotice(made.skipped, effects, workbooks, flyThroughLosses, scaled, pictures),
+          pptxLossNotice(made.skipped, effects, workbooks, without, scaled, pictures),
         )
         blob = new Blob([made.bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && kind === 'design') {

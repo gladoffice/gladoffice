@@ -16,6 +16,7 @@ import {
   type ArtboardDocument,
   type CanvasElement,
   type GroupElement,
+  type TableElement,
   type LineElement,
 } from '@gladoffice/artboard/model'
 import { ungroupElements } from '@gladoffice/artboard/utils/arrange'
@@ -499,6 +500,13 @@ describe('a new group', () => {
     const last = await savePptxOnto(now.doc, { bytes, source, snapshot })
     const back = (await reopen(last.bytes)).els[1] as GroupElement
     expectNear(size(back.children[2]!), size(g.children[2]!))
+    // and its columns are what they are changed to in the next save
+    const kept = structuredClone(now.doc)
+    const table = g.children[2] as TableElement
+    table.columns = [130, 70, 100]
+    const again = await savePptxOnto(now.doc, { ...last, snapshot: kept })
+    const t = ((await reopen(again.bytes)).els[1] as GroupElement).children[2] as TableElement
+    expect(t.columns.map(Math.round)).toEqual([130, 70, 100])
   })
 
   it('an animation on a new group plays on the group', async () => {

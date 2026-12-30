@@ -58,13 +58,15 @@ export function timedElements(page: Page): { el: CanvasElement; shift: number }[
 /**
  * The scene's automatic steps in play order (ascending `order`, ties in document order, as
  * `buildTimeline` sorts them), each with its absolute start (a synced step: where the
- * chain puts it, not where its sync does).
+ * chain puts it, not where its sync does). `clicks: false`: without the click steps, which
+ * play with the page only in a video.
  */
-export function autoSteps(page: Page): AutoStep[] {
+export function autoSteps(page: Page, { clicks = true } = {}): AutoStep[] {
   const found: Omit<AutoStep, 'start' | 'chain'>[] = []
   for (const { el, shift } of timedElements(page))
     effectsOf(el).forEach((a, index) => {
-      if (automatic(a)) found.push({ id: el.id, index, el, a, shift })
+      if (automatic(a) && (clicks || a.trigger === 'auto'))
+        found.push({ id: el.id, index, el, a, shift })
     })
   const sorted = found
     .map((s, k) => ({ s, k }))
@@ -81,12 +83,13 @@ export function autoSteps(page: Page): AutoStep[] {
 /**
  * Every automatic step of `page` (a draft, changed in place) without `at`, its `order` and
  * `delay` rewritten so it keeps its start (docs/spec/video.md, 1): on the chain plus its
- * element's start, or (`times: false`, PowerPoint, which plays no element times) on the
+ * element's start, or (`times: false`, PowerPoint, which plays no element times, and its
+ * click steps on clicks) on the
  * chain alone. Synced steps go last in the order with their own delay (their offset from
  * the element they follow).
  */
 export function toChain(page: Page, { times = true }: { times?: boolean } = {}): void {
-  const steps = autoSteps(page).map((s, k) => ({
+  const steps = autoSteps(page, { clicks: times }).map((s, k) => ({
     s,
     k,
     chain: Math.max(0, times ? s.start - s.shift : (startAt(s.a) ?? s.start - s.shift)),

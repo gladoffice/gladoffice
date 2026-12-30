@@ -469,8 +469,14 @@ export async function patchGroup(
     const grp = group()
     const child = grp.children.find((e) => pieces.length === 1 && e.nvId === String(pieces[0]))
     const xml = groupChildSlices(grp.anchor.originalXml).find((s) => s.nvId === child?.nvId)?.xml
-    const kept = child && xml && (await keepXml(on, xml, c, w))
-    if (!kept || !patchGroupChildXml(grp, child, () => kept)) return false
+    if (!child || !xml) return false
+    // a table's columns and rows are in the group's child space, as its box is
+    const [box, real] = [child.transform.offset, { cx: emu(w.width), cy: emu(w.height) }]
+    const table = c.type === 'table'
+    const changed = await keepXml(on, table ? scaleTableGrid(xml, box, real) : xml, c, w)
+    if (!changed) return false
+    const kept = table ? scaleTableGrid(changed, real, box) : changed
+    if (!patchGroupChildXml(grp, child, () => kept)) return false
     slide().structureDirty = true
     followShape(opened, index, pieces[0]!, [xml, kept], !!effectsOf(c).length, notice)
     return true

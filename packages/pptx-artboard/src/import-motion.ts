@@ -223,6 +223,7 @@ function importSequence(
               part?.spid === a.spid &&
               part.paragraph === line &&
               part.effect === a.effect &&
+              part.variant === a.variant &&
               part.direction === a.direction &&
               part.durationMs === a.durationMs &&
               (!i || (part.trigger === later && !part.delayMs && !sounds[at + i]))

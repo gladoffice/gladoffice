@@ -86,6 +86,8 @@ export interface EditorConfig {
     workbooks?: number
     /** equations and embedded objects of a PowerPoint file that are now pictures in it */
     pictures?: number
+    /** slide show settings a PowerPoint file could not take, by their labels */
+    settings?: string[]
     scaled?: boolean
     flyThroughLosses?: string[]
   }>
