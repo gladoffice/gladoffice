@@ -12,5 +12,7 @@ export type PanelId =
   | 'animate'
   | 'layers'
   | 'comments'
+  /** the design check, opened from the File menu (docs/spec/editors/design-editing.md, Check design) */
+  | 'check'
   /** the Living Photo panel, in the Animate panel's place (docs/spec/living-photo.md, 4.2) */
   | 'living'

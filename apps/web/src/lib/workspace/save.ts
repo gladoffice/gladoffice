@@ -877,7 +877,7 @@ export async function saveTab(
     git?.savedOutsideEdits(tab, outsideSeen)
     if (git && landed) {
       const message = options.message ?? restored
-      // closing waits for the local version a document git ignores keeps instead
+      // closing waits for the local version kept where git took none
       const release = holdLocalVersions()
       void git
         .commitTabSave(tab, landed, saved, {

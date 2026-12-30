@@ -5,12 +5,10 @@
 Reference pages for developers and AI agents at gladoffice.com/docs: GladOffice's own file
 formats, how their versions work, sample files, the format changelog, the command line, the
 MCP server, the AI operations of each editor and the guide for agents that write GladOffice
-files. Owner decisions, 2026-12-01: the site has exactly two information sections, `/help`
+files, and the pages for developers: the extension bridge, exported websites, the npm
+packages, licences and assets, the architecture, contributing and security. Owner decisions, 2026-12-01: the site has exactly two information sections, `/help`
 for users ([help-site.md](help-site.md)) and `/docs` for developers and AI; the docs are
-English first and translated by delivery, like Help. The eight sections below are Alpha; the
-extension bridge, exported sites and the stage runtime, the published npm packages, asset
-licences and fetching, the architecture overview, contributing, security, and licences and
-credits (a link to `/licenses`) follow in Beta (TODO.md).
+English first and translated by delivery, like Help.
 
 ## Rules
 
@@ -27,9 +25,10 @@ credits (a link to `/licenses`) follow in Beta (TODO.md).
   Licenses, Privacy, About, Open GladOffice on every site page (help-site.md, Name). The
   language menu lists only the published languages (Languages).
 - **Generated, never a second copy** (owner decision, 2026-12-01). Every page is made at build
-  time from the sources the repository already keeps (Sources); no page text is written for
-  the docs. Where a source is wrong, the source is fixed. The one new source is
-  `docs/format/CHANGELOG.md`, the format changelog, which did not exist before.
+  time from the sources the repository already keeps (Sources); no page text is written in
+  the docs' own project: the developers' pages are `docs/developers/*.md` and `SECURITY.md`, which GitHub
+  shows too. Where a source is wrong, the source is fixed. The format changelog is
+  `docs/format/CHANGELOG.md`.
 - **Plain technical docs** in the site's tokens (`@gladoffice/ui/tokens.css`), light and dark
   with the theme switch: the contents on the left on a wide screen and above the page on a
   phone, each page's own sections in "On this page", code and tables scrolling inside
@@ -58,6 +57,7 @@ credits (a link to `/licenses`) follow in Beta (TODO.md).
 | An editor's operations              | `/docs/ai-operations/<domain>`   | `/<lang>/docs/ai-operations/<domain>`   |
 | AI guide (writing GladOffice files) | `/docs/ai-guide`                 | `/<lang>/docs/ai-guide`                 |
 | Design guide, design check          | `/docs/ai-guide/design`, `check` | `/<lang>/docs/ai-guide/design`, `check` |
+| A page for developers               | `/docs/<id>`                     | `/<lang>/docs/<id>`                     |
 | A sample file                       | `/docs/samples/<file>`           | (the same file)                         |
 
 - **The language first**, English without a segment, as on the Help and style sites (owner
@@ -105,6 +105,11 @@ credits (a link to `/licenses`) follow in Beta (TODO.md).
 8. **AI guide**: `apps/web/public/agents.md`, the design guide
    (`gladoffice guide design design`) and the design check (`gladoffice guide design check`), the parts that already
    ship to users. Nothing else of the template rules is published.
+9. **Pages for developers** (`DEVELOPER_SOURCES`, `src/docs/lib/data.ts`): `docs/developers/<id>.md`
+   (`extension-bridge`, `exported-sites`, `npm-packages`, `architecture`, `contributing`,
+   `assets`) and `SECURITY.md` (`security`), as written. A page's title is its level-1 heading and
+   the line under it in lists is its first paragraph, one sentence. The licences and credits
+   themselves stay at `/licenses`, which `assets` links.
 
 Links between these sources become docs addresses (`linkFor`, `src/docs/lib/model.ts`): the
 format pages, the changelog, the CLI README and agents.md link each other's docs pages; any
@@ -154,7 +159,7 @@ translation goes to Dot, and nothing is translated here.
   the docs' own content security policy (inline scripts by hash), `/docs/_assets/*` immutable
   and `/docs/samples/*` downloaded as attachments.
 - **File count.** One HTML file per page and published language, one stylesheet, the page
-  script, the two wordmark fonts and the samples: 38 files in English (2026-12-01), a few
+  script, the two wordmark fonts and the samples: about 50 files in English, a few
   hundred with every language, far within the Worker's 99,000 (architecture.md). The build
   refuses more than 9,000.
 - **The command line builds first.** The data script runs `packages/cli/bin/gladoffice`,

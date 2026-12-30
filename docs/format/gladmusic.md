@@ -96,7 +96,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 ### The song's metadata
 
 `meta` holds the common metadata of every GladOffice format ([README.md](README.md), Common
-metadata) and one field of music's own, `transcription` (owner decision, 2026-12-03). `title`
+metadata) and one field of music's own, `transcription`. `title`
 is required, a string of at most 200 characters; every other field is optional. The roles a song's `authors` usually
 take are `composer`, `lyricist` and `arranger`. GladOffice writes the fields in this order:
 `title`, `description`, `keywords`, `authors`, `license`, `licenseText`, `source`,
@@ -309,7 +309,7 @@ reads and sounds the same. Numbers are written as JSON writes them, rounded to s
 
 ### Kept MusicXML elements
 
-Version 2.1 (owner decision, 2026-12-11): a score imported from MusicXML keeps, as written,
+Version 2.1: a score imported from MusicXML keeps, as written,
 each MusicXML element GladOffice does not model (a bowing, a fingering, a bracket, figured
 bass, a later clef, a bar style …), so an export to MusicXML gives it back. GladOffice does
 not show, play or edit them; [score-model.md](../spec/music/score-model.md) (Kept MusicXML
@@ -349,7 +349,7 @@ A pattern must fit its track's role.
 
 ## Lyric versions
 
-A song's words come in **versions** (version 2.1; owner decision, 2026-12-03): the same
+A song's words come in **versions** (version 2.1): the same
 song sung in several languages, or two sets of words in one language. Each version has its
 own verses 1 to 8, and every lyric mark names its version (`lyric[de]=Zum`). `lyrics` lists
 the versions and says which one is the default:

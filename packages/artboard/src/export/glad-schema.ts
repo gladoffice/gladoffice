@@ -149,7 +149,8 @@ export function gladSchema(id?: string): Record<string, unknown> {
       width: positive,
       height: positive,
       kind: {
-        description: 'deck opens in Slides, video in Video, the others in Design',
+        description:
+          'deck opens in Slides, video in Video, site and app in Website & App, design in Design',
         enum: [...GLAD_DOC_KINDS],
       },
       pages: {

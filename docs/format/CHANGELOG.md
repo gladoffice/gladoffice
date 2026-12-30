@@ -21,6 +21,9 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
   segment ([glad.md](glad.md), A slide's timeline).
 - A deck's `recording`: a talk that was recorded while presenting ([glad.md](glad.md), A recorded
   talk).
+- Four optional fields ([glad.md](glad.md)): a group's `diagram` and `diagramParts` (a SmartArt
+  diagram that can still be edited as one), an animation's `pptxPreset` (the PowerPoint preset it
+  came from) and a copied layout's `copyOf`.
 
 ### 6.0
 

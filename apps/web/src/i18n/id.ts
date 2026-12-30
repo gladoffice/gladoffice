@@ -829,6 +829,8 @@ export default {
     '{name} memuat file besar ({size}). Riwayat menyimpan salinan lengkap setiap kali ada perubahan, sehingga ukuran folder bertambah sebesar itu setiap kali.',
   gitIgnoresDocument:
     'Git mengabaikan “{path}”, sehingga versi “{name}” disimpan di perangkat ini, bukan dalam riwayat folder.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Simpan dengan catatan…',
   saveWithNote: 'Simpan dengan catatan',
   saveNote: 'Catatan',

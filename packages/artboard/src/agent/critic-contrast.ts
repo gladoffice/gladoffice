@@ -158,6 +158,20 @@ export function checkFormContrast(c: Ctx, it: Item): void {
   checkContrast(c, t as unknown as TextInfo)
 }
 
+/** the nearest darker and lighter shades of a colour that read on every ground, nearest first */
+function readable(rgb: Rgb, grounds: Rgb[], need: number, opacity: number): string[] {
+  const reads = (c: Rgb) =>
+    grounds.every((g) => ratio(relLum(mix(g, c, opacity)), relLum(g)) >= need)
+  const shades = ([0, 255] as const).flatMap((end) => {
+    for (let step = 1; step <= 10; step++) {
+      const shade = parse(hex(mix(rgb, [end, end, end], step / 10)))!.rgb
+      if (reads(shade)) return [{ step, color: hex(shade) }]
+    }
+    return []
+  })
+  return shades.sort((a, b) => a.step - b.step).map((s) => s.color)
+}
+
 export function checkContrast(c: Ctx, t: TextInfo): void {
   if (t.item.opacity < 0.35 || !t.runs.length) return
   const g = groundOf(c, t)
@@ -224,5 +238,8 @@ export function checkContrast(c: Ctx, t: TextInfo): void {
     box: t.ink,
     message: `contrast ${worst.toFixed(2)}:1 for ${hex(worstColor)} text, needs ${need}:1 (WCAG AA${large ? ' large' : ''})`,
     fix: `use a ${lum > 0.18 ? 'darker' : 'lighter'} text colour or ground`,
+    tries: readable(worstColor, grounds, need, t.item.opacity).map((color) => [
+      { op: 'updateElement', id: t.el.id, set: { color } },
+    ]),
   })
 }

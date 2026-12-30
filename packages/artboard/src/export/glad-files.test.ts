@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { GLADOFFICE_MIME } from './formats'
 import { gladJsonEntries, readGlad, writeGlad } from './glad-package'
-import { newNotes, pageNames } from './glad-files'
+import { newNotes, packageJson, pageNames } from './glad-files'
+import { opaqueElement } from './glad-unknown'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import type { ArtboardDocument } from '../types'
 import { packageOf } from '../../tests/glad-package-of'
@@ -314,6 +315,43 @@ describe('.glad schema 6 files', () => {
     // the same unknown field in a file of this minor is refused
     await expect(readGlad(packageOf({ ...newer, minor: 0 }))).rejects.toThrow('unknown field')
     await expect(readGlad(packageOf({ ...newer, minor: -1 }))).rejects.toThrow('minor is not')
+  })
+
+  it('a file is minor 1 only when it uses a field minor 1 brought', async () => {
+    const at = { x: 0, y: 0, width: 10, height: 10 }
+    const shape = (more = {}) => ({ id: 's', type: 'shape', ...at, ...more })
+    const group = (children: unknown[], more = {}) => ({
+      ...{ id: 'g', type: 'group', ...at, children },
+      ...more,
+    })
+    const step = { effect: 'fade', duration: 500, delay: 0, order: 0, trigger: 'click' }
+    const kept = { ...step, pptxPreset: 'entr:10:0' }
+    const diagram = { layout: 'basic-list', nodes: [{ id: 'n', text: 'One', level: 0 }] }
+    const master = { id: 'm', name: 'M', kind: 'master', page: { id: 'mp', elements: [] } }
+    const layout = { id: 'l', name: 'L', kind: 'layout', page: { id: 'lp', elements: [] } }
+    const minor = (elements: unknown[], more = {}) =>
+      JSON.parse(packageJson(fileDoc({ elements }, more)).get('document.json')!).minor
+    expect(minor([shape({ animation: step }), group([shape()])])).toBeUndefined()
+    expect(minor([], { masters: [master, layout] })).toBeUndefined()
+    expect(minor([group([shape()], { diagram })])).toBe(1)
+    expect(minor([group([group([shape()], { diagramParts: { s: 'n' } })])])).toBe(1)
+    expect(minor([shape({ animation: kept })])).toBe(1)
+    // on a fly-through's canvas and in its scene too
+    const smartArt = { element: group([shape()], { diagram }) }
+    expect(minor([], { flyThrough: { kind: 'canvas', decorations: [smartArt] } })).toBe(1)
+    expect(minor([], { flyThrough: { kind: 'fixed', objects: [smartArt] } })).toBe(1)
+    // an unknown element's own field of that name is not ours
+    const unknown = { type: 'flowchart', diagram: 'A --> B' }
+    expect(minor([{ ...unknown, [opaqueElement]: { original: unknown } }])).toBeUndefined()
+    expect(minor([shape({ animations: [step, kept] })])).toBe(1)
+    const copy = { ...layout, copyOf: { id: 'x', elements: {} } }
+    expect(minor([], { masters: [master, copy] })).toBe(1)
+    const onMaster = { ...master, page: { id: 'mp', elements: [group([], { diagram })] } }
+    expect(minor([], { masters: [onMaster] })).toBe(1)
+    // this version knows the minor it writes: the file is not a newer one
+    const notes = newNotes()
+    await readGlad(packageOf(fileDoc({ elements: [shape({ animation: kept })] })), notes)
+    expect(notes.newer).toBeUndefined()
   })
 
   it('the reader names each value it resets or drops in its notes', async () => {

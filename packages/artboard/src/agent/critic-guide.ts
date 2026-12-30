@@ -16,7 +16,7 @@ export const DESIGN_CHECK_INPUT = {
 
 /** `guide check`: what each check means and how to fix it */
 export const CRITIC_GUIDE = [
-  "design_check: the validator verdict (errors, warnings) plus the critic's issues: {n, check, severity, page, ids, box [x,y,w,h] page px, message, fix}. Run it before calling a page done; fix errors and warnings, read infos. overlay: true returns each page with issues drawn with rulers and every issue boxed and numbered (red error, orange warn, blue info).",
+  "design_check: the validator verdict (errors, warnings) plus the critic's issues: {n, check, severity, page, ids, box [x,y,w,h] page px, message, fix, ops?}. ops, where given, are design ops that fix the issue and bring no new one. Run it before calling a page done; fix errors and warnings, read infos. overlay: true returns each page with issues drawn with rulers and every issue boxed and numbered (red error, orange warn, blue info).",
   'overflow: fixed-height text taller than its box, a no-wrap line wider than its box, a word stacked a letter or two a line (error), a word wider than its box (warn). Grow the box, shorten, or lower fontSize (measure_text first).',
   'off-page: text past the page edge (error). Move it inside.',
   "overlap: text over text (error from 20 % of the smaller), texts whose lines touch (warn), text hidden under a shape drawn above it (error). A list reaches to its bullets at the box's left. Text on a shape, card or ground is fine.",

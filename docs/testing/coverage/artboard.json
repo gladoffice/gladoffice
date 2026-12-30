@@ -4594,6 +4594,16 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.top.Check design",
+      "label": "Check design",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [
+        "e2e/web/check-design.spec.ts › Check design finds a text off the slide, shows it and fixes it in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.top.Export video",
       "label": "Export video",
       "surface": "toolbar",

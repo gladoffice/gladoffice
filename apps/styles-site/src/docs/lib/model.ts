@@ -5,7 +5,7 @@
 // names, parameters, JSON keys, code) are never units and stay as they are in every language.
 // Pure.
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import type { DocsData, OpDomain } from './data'
+import { DEVELOPER_SOURCES, type DocsData, type OpDomain } from './data'
 import { OWN_FORMATS, docsPathOf, type OwnFormat } from './links'
 import {
   REPOSITORY,
@@ -24,8 +24,8 @@ export interface DocsPage {
   id: string
   /** the English title, a unit of its own or a UI string's key */
   title: { unit: string } | { key: DocsKey }
-  /** the line under the title in lists, a UI string's key */
-  line?: DocsKey
+  /** the line under the title in lists: a UI string's key or a unit of the page */
+  line?: { unit: string } | { key: DocsKey }
   /** every prose unit of the page, English, in order */
   units: string[]
 }
@@ -111,7 +111,7 @@ export function docsPages(data: DocsData): DocsPage[] {
     {
       id: 'file-formats',
       title: { key: 'fileFormats' },
-      line: 'fileFormatsText',
+      line: { key: 'fileFormatsText' },
       units: markdownUnits(README_OVERVIEW(data.readme)),
     },
     ...data.formats.map((f) => ({
@@ -122,22 +122,22 @@ export function docsPages(data: DocsData): DocsPage[] {
     {
       id: 'versioning',
       title: { key: 'versioning' },
-      line: 'versioningText',
+      line: { key: 'versioningText' },
       units: markdownUnits(README_VERSIONS(data.readme)),
     },
-    { id: 'samples', title: { key: 'samples' }, line: 'samplesText', units: [] },
+    { id: 'samples', title: { key: 'samples' }, line: { key: 'samplesText' }, units: [] },
     {
       id: 'changelog',
       title: { key: 'changelog' },
-      line: 'changelogText',
+      line: { key: 'changelogText' },
       units: markdownUnits(data.changelog),
     },
-    { id: 'cli', title: { key: 'cli' }, line: 'cliText', units: cliUnits },
-    { id: 'mcp', title: { key: 'mcp' }, line: 'mcpText', units: mcpUnits },
+    { id: 'cli', title: { key: 'cli' }, line: { key: 'cliText' }, units: cliUnits },
+    { id: 'mcp', title: { key: 'mcp' }, line: { key: 'mcpText' }, units: mcpUnits },
     {
       id: 'ai-operations',
       title: { key: 'ops' },
-      line: 'opsText',
+      line: { key: 'opsText' },
       units: data.ops.flatMap((d) => d.groups.map((g) => g.summary)),
     },
     ...data.ops.map((d) => ({
@@ -148,7 +148,7 @@ export function docsPages(data: DocsData): DocsPage[] {
     {
       id: 'ai-guide',
       title: { key: 'aiGuide' },
-      line: 'aiGuideText',
+      line: { key: 'aiGuideText' },
       units: markdownUnits(data.guide.agents),
     },
     {
@@ -157,15 +157,22 @@ export function docsPages(data: DocsData): DocsPage[] {
       units: markdownUnits(data.guide.design),
     },
     { id: 'ai-guide/check', title: { key: 'designCheck' }, units: lines(data.guide.check) },
+    ...Object.entries(data.developers).map(([id, markdown]) => {
+      const units = markdownUnits(markdown)
+      return { id, title: { unit: titleUnit(markdown) }, line: { unit: units[1]! }, units }
+    }),
   ].map((p) => ({ ...p, units: [...new Set(p.units.filter(Boolean))] })) as DocsPage[]
 }
 
-/** a source's level-1 heading, as written */
-const titleUnit = (markdown: string) => /^# (.+)$/m.exec(markdown)?.[1]?.trim() ?? ''
+/** a source's level-1 heading, the unit as written (`# Architecture`) */
+const titleUnit = (markdown: string) => /^# .+$/m.exec(markdown)?.[0].trim() ?? ''
 
+const textOf = (text: DocsPage['title'], ctx: RenderContext) =>
+  'key' in text ? ctx.s[text.key] : ctx.translate(text.unit).replace(/^# /, '').replaceAll('`', '')
 /** The title of a page in a language. */
-export const pageTitle = (page: DocsPage, ctx: RenderContext) =>
-  'key' in page.title ? ctx.s[page.title.key] : ctx.translate(page.title.unit)
+export const pageTitle = (page: DocsPage, ctx: RenderContext) => textOf(page.title, ctx)
+/** The line under a page's title in a language. */
+export const pageLine = (page: DocsPage, ctx: RenderContext) => page.line && textOf(page.line, ctx)
 
 /**
  * A link target of a source at `from` (a repository path) as a docs address in `lang`: the
@@ -178,9 +185,9 @@ export function linkFor(from: string, lang: string) {
     const absolute = /^https?:\/\//.test(href)
     if (absolute) {
       const url = new URL(href)
-      return url.hostname === 'gladoffice.com'
-        ? { href: `${url.pathname}${url.hash}`, external: false }
-        : { href, external: true }
+      if (url.hostname !== 'gladoffice.com') return { href, external: true }
+      const own = /^\/docs\/(.+)$/.exec(url.pathname)?.[1]
+      return { href: `${own ? docsPathOf(own, lang) : url.pathname}${url.hash}`, external: false }
     }
     if (/^mailto:/.test(href)) return { href, external: false }
     const [pathPart, hash = ''] = href.split('#')
@@ -203,6 +210,7 @@ const DOC_SOURCES: Record<string, string> = {
   ...Object.fromEntries(OWN_FORMATS.map((id) => [`docs/format/${id}.md`, `file-formats/${id}`])),
   'packages/cli/README.md': 'cli',
   'apps/web/public/agents.md': 'ai-guide',
+  ...Object.fromEntries(Object.entries(DEVELOPER_SOURCES).map(([id, path]) => [path, id])),
 }
 
 const md = (markdown: string, from: string, ctx: RenderContext, shift = 0) =>
@@ -296,11 +304,15 @@ export function renderPage(
       .map(
         (p) =>
           `<li><a href="${docsPathOf(p.id, ctx.lang)}"><b>${escapeMarkup(pageTitle(p, ctx))}</b>${
-            p.line ? `<span>${escapeMarkup(s[p.line])}</span>` : ''
+            p.line ? `<span>${escapeMarkup(pageLine(p, ctx)!)}</span>` : ''
           }</a></li>`,
       )
       .join('')}</ul>`
   switch (true) {
+    case page.id in data.developers: {
+      const r = md(data.developers[page.id]!, DEVELOPER_SOURCES[page.id]!, ctx)
+      return { title: r.title || title, html: r.html, toc: r.toc }
+    }
     case page.id === '': {
       const top = pages.filter((p) => p.id && !p.id.includes('/'))
       return { title, html: `<p class="lead">${escapeMarkup(s.homeLead)}</p>${list(top)}`, toc: [] }

@@ -1032,11 +1032,9 @@ reader keeps whole has no problem`, `packages/templates/src/stray-fields-check.t
   ids and the document's own fields are always written.
 - **Forward safety** (owner direction, 2026-11-23; minor versions, owner decision,
   2026-11-25; the rule of all four formats is docs/format/README.md, Versions and
-  extensions). Later versions will add fields (an animated presentation's slide timelines,
-  pause points, segment notes); a version that reads only some of a file must never open it
+  extensions). Later versions add fields (6.1's are listed in docs/format/CHANGELOG.md); a version that reads only some of a file must never open it
   and drop the rest on the next save. The version is `schema` (major, 6) and `minor`
-  (absent: 0; GladOffice writes it only above 0; this version knows minor 1, a page's `fold` and a
-  slide's `timeline`,
+  (absent: 0; GladOffice writes it only above 0; this version knows minor 1,
   `GLAD_SCHEMA_VERSION` and `GLAD_MINOR` in `glad-schema.ts`).
   - A higher major is refused whole with the newer-file error every format gives
     (`NewerFormatError`, `format: "glad"`): "This design was made with a newer GladOffice

@@ -48,8 +48,16 @@ export function isDelivered(
   return !missing.ui.length && !missing.units.length
 }
 
-/** a page's `translate` in a language: the delivered text, English for English */
+/**
+ * a page's `translate` in a language: the delivered text, English for English. A list of pages
+ * shows titles and lines that are units of the other pages, so those files are read too.
+ */
 export function translator(page: DocsPage, lang: string, translations: Translations) {
-  const own = translations[lang]?.[pageFile(page.id)] ?? {}
-  return (unit: string) => (lang === 'en' ? unit : (own[unitId(unit)] ?? unit))
+  const files = translations[lang] ?? {}
+  const own = files[pageFile(page.id)] ?? {}
+  return (unit: string) => {
+    if (lang === 'en') return unit
+    const id = unitId(unit)
+    return own[id] ?? Object.values(files).find((file) => file[id])?.[id] ?? unit
+  }
 }

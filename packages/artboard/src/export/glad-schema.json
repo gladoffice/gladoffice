@@ -3480,7 +3480,7 @@
       "minProperties": 1
     },
     "kind": {
-      "description": "deck opens in Slides, video in Video, the others in Design",
+      "description": "deck opens in Slides, video in Video, site and app in Website & App, design in Design",
       "enum": ["deck", "site", "app", "design", "video"]
     },
     "layouts": {

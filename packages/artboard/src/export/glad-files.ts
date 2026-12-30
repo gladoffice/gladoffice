@@ -10,7 +10,7 @@
  * flat; only the file boundary changes. A file of a newer minor version opens with the
  * fields this version does not know dropped (docs/format/README.md, Versions and extensions).
  */
-import { opaqueElement } from './glad-unknown'
+import { isOpaque, opaqueElement } from './glad-unknown'
 import { fnv1a } from '../animation/random'
 import { ELEMENT_FIELDS } from './glad-fields'
 import { formatGladJson } from './glad-json'
@@ -99,6 +99,44 @@ export function nestApp(doc: Json): Json {
   return out
 }
 
+/** an element that uses a field minor 1 brought, itself or inside it */
+const usesMinor1 = (el: unknown, depth = 0): boolean =>
+  isObject(el) &&
+  // an unknown element's fields are its own, whatever their names
+  !isOpaque(el) &&
+  depth <= 64 &&
+  (el.diagram !== undefined ||
+    el.diagramParts !== undefined ||
+    [el.animation, ...(Array.isArray(el.animations) ? el.animations : [])].some(
+      (animation) => isObject(animation) && animation.pptxPreset !== undefined,
+    ) ||
+    (Array.isArray(el.children) && el.children.some((child) => usesMinor1(child, depth + 1))))
+/** a fly-through's own elements, also those its present kind does not show: the file has them */
+const flyThroughUsesMinor1 = (fly: unknown): boolean =>
+  isObject(fly) &&
+  [fly.decorations, fly.objects].some(
+    (list) => Array.isArray(list) && list.some((d) => isObject(d) && usesMinor1(d.element)),
+  )
+const pageUsesMinor1 = (page: unknown): boolean =>
+  isObject(page) &&
+  (page.fold !== undefined ||
+    page.timeline !== undefined ||
+    (Array.isArray(page.elements) && page.elements.some((el) => usesMinor1(el))) ||
+    flyThroughUsesMinor1(page.flyThrough))
+
+/**
+ * The lowest minor the file uses (docs/format/README.md, Versions and extensions). A field
+ * that raises the minor is added here, in CHANGELOG.md and in `GLAD_MINOR` together.
+ */
+const minorOf = (doc: Json, pages: readonly unknown[]): number =>
+  doc.recording !== undefined ||
+  pages.some(pageUsesMinor1) ||
+  flyThroughUsesMinor1(doc.flyThrough) ||
+  (Array.isArray(doc.masters) &&
+    doc.masters.some((m) => isObject(m) && (m.copyOf !== undefined || pageUsesMinor1(m.page))))
+    ? 1
+    : 0
+
 /**
  * The package's JSON entries for the document in the file's shape (`nestApp`): its
  * `document.json` with the list of page file names, and each page's file, as laid-out text.
@@ -106,11 +144,8 @@ export function nestApp(doc: Json): Json {
 export function packageJson(fileShaped: Json): Map<string, string> {
   const pages = Array.isArray(fileShaped.pages) ? (fileShaped.pages as Json[]) : []
   const names = pageNames(pages.map((page) => page?.id))
-  // the lowest minor the file uses (docs/format/README.md, Versions and extensions): 1 brought
-  // a page's `fold` and `timeline`, and `recording`
-  const newer = pages.some((page) => page?.fold !== undefined || page?.timeline)
-  const minor = newer || fileShaped.recording !== undefined ? { minor: 1 } : {}
-  const document = { ...fileShaped, ...minor, pages: names }
+  const minor = minorOf(fileShaped, pages)
+  const document = { ...fileShaped, ...(minor ? { minor } : {}), pages: names }
   const entries = new Map([['document.json', formatGladJson(document)]])
   pages.forEach((page, n) => entries.set(pagePath(names[n]!), formatGladJson(page)))
   return entries

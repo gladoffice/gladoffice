@@ -79,6 +79,16 @@
               },
             ]
           : []),
+        // docs/spec/editors/design-editing.md, Check design
+        ...(['deck', 'design'].includes(resolveKind(editor.doc)) && !editor.masterView
+          ? [
+              {
+                label: t('Check design'),
+                command: 'file.checkDesign',
+                onSelect: () => (editor.activePanel = 'check'),
+              },
+            ]
+          : []),
         // the Info and the fonts the file embeds (document-info.md; font-embedding.md, 2)
         {
           label: t('Document properties…'),
