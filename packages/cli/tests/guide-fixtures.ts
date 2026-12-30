@@ -555,11 +555,22 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     return { command: 'subtitles', file: 'film.srt' }
   },
 
-  async image(dir) {
+  async image(dir, cli) {
     png(dir, 'photo.png', 1280, 960)
     png(dir, 'logo.png', 64, 64)
-    // newImage makes a file that does not exist yet
-    return { command: 'image', file: 'photo.png', opFiles: { newImage: 'new.png' } }
+    // three layers over the picture, for distributeLayers
+    const shape = { op: 'shapeLayer', shape: 'rectangle', y: 10, width: 80, height: 80 }
+    const layers = ops(
+      dir,
+      [10, 200, 900].map((x) => ({ ...shape, x })),
+    )
+    await ok(cli, ['image', 'apply', 'photo.png', '--ops', layers, '--out', 'layers.psd'], dir)
+    return {
+      command: 'image',
+      file: 'photo.png',
+      // newImage makes a file that does not exist yet
+      opFiles: { newImage: 'new.png', distributeLayers: 'layers.psd' },
+    }
   },
 
   async pdf(dir, cli) {
