@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { makeFixture } from '../engine/helpers/fixtures';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { encryptDocument } from '@/engine/pdfium/security';
 import { pageActions } from '@/app/document/pageActions';
 import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -66,6 +68,24 @@ describe('the GladOffice island', () => {
     expect(saved).toMatchObject({ id: 'file-1', name: 'locked.pdf', mimeType: 'application/pdf' });
     expect([...saved.bytes]).toEqual([1, 2, 3]);
     expect(ctx.onDirty).not.toHaveBeenCalled();
+  });
+
+  it('a conversion hears at once why a PDF cannot be opened: a password, or damage', async () => {
+    const doc = await PdfDocument.open(await makeFixture('text'));
+    encryptDocument(doc, { userPassword: 'open', ownerPassword: 'owner', permissions: -1 });
+    const locked = doc.save();
+    doc.dispose();
+    const heard = async (bytes: Uint8Array) => {
+      const file = { id: 'a', name: 'a.pdf', bytes, mimeType: 'application/pdf', lastModified: 0 };
+      const ctx = { ...context(file), conversion: true, onOpenFailed: vi.fn() };
+      const editor = await mountEditor(document.createElement('div'), ctx);
+      flushSync(() => editor.dispose());
+      uiStore.setState({ passwordPrompt: null, errorDialog: null });
+      return ctx.onOpenFailed.mock.calls;
+    };
+    expect(await heard(locked)).toEqual([[expect.stringContaining('Password required')]]);
+    expect(await heard(new Uint8Array([1, 2, 3]))).toEqual([[expect.stringContaining('a.pdf')]]);
+    expect(await heard(await makeFixture('text'))).toEqual([]);
   });
 
   it('a new PDF mounts its document workspace without an intermediate welcome screen', async () => {

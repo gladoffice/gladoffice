@@ -2421,7 +2421,20 @@ drafts of its own.
   captured again every 15 s, through the same wait, and whenever the page is hidden
   (`visibilitychange`, at once, without the wait), so a tab the browser discards or a
   phone kills in the background has a copy of everything typed before it was hidden. A
-  new document gets its first copy once input rests, 1.8 s after it mounts at the earliest.
+  new document gets its first copy once input rests, 1.8 s after it mounts at the earliest; until
+  a copy holds an edit of it, one waits at most 3 s for rest, not 15 s, so several new documents
+  edited one after another each have theirs (`new documents edited one after another each have a
+copy within 4 seconds, while the typing goes on`, `typing for a minute into a new document makes
+four copies: only the first one comes sooner`: three before, whatever its size). The stored
+  session names it from its first edit on, and marks an opened file as edited from then on too: lost
+  before its first copy, it shows its file with the same notice (`an opened file edited and lost
+before its first copy is named too, and stays as it was`). If the page goes before a copy with an edit is stored,
+  a new document comes back as a tab of its name, empty or as it began, and the notice says that it
+  was opened without the latest changes (`a new document whose copy was not ready comes back after
+a crash as an empty tab of its name, and is named`, `a new document whose only copy is older than
+its first edit is named too`, `apps/web/tests/workspace-new-document.test.ts`). By design a crash
+  loses what was typed since the last copy: for a new document about the first 4 s and the time its
+  editor takes to make the copy, later up to 15 s and that time, or the pause below.
   The first copy stored, like any user data, asks once for persistent storage
   (mobile.md, Keep local copies). Every editor reports each edit (Docs also each change
   of a setting outside the text: page colour, sections, header and footer, styles…), so

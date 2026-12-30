@@ -1335,7 +1335,8 @@ exists, its install fails or it never takes over`.)
     second time if an edit is still in none, and checks. If a copy could not be made, it asks
     once more, naming the documents ("No recovery copy of the latest changes could be made in:
     …"); Cancel keeps the page and the notice. The reload also brings back a new tab with
-    nothing in it that had no recovery copy yet, which the session does not hold otherwise. A
+    nothing in it that had no recovery copy yet, which the session holds otherwise only once it is
+    edited (quality.md, Recovery copies). A
     new tab made from a library item, a file or pictures that has no copy yet counts as unsaved
     work here: the shell offers the reload and never does it by itself
     (`apps/web/tests/workspace-recovery.test.ts`: `a reload whose recovery copy fails stops and

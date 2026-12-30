@@ -1249,7 +1249,9 @@ Owner decision, 2026-11-13 (Alpha; report M-B3, M-D3, M-N3).
   pure `staffSpacing` in `apps/music/src/layout.ts`, so it costs no second drawing):
   - above a staff: its highest note, stem and the marks above it (articulations,
     ornaments, words, tempo, 8va, voltas and rehearsal marks), plus the chord symbols and
-    a section's name over the first staff and the staff's name in a multi-staff system;
+    a section's name over the first staff and the staff's name in a multi-staff system (the
+    first staff's name on a line of its own over the chord symbols: `music the first staff's
+name stands clear of the chord symbols in every system`);
   - below it: its lowest note and stem, its dynamics and hairpins, its pedal marks, and
     one line per lyric verse (the lyric lines of Lyrics on the score);
   - at least the room to write two ledger lines above and below the staff (where the

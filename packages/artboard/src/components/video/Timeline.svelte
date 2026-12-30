@@ -707,11 +707,19 @@
     gap: 0.25rem;
   }
 
+  /* time runs left to right in every language, the rows' names at its start: the playhead, the
+     drags and the scrolling count from there */
   .tracks {
     position: relative;
+    direction: ltr;
     min-height: 0;
     flex: 1;
     overflow: auto;
+  }
+  :global([dir='rtl'])
+    .tracks
+    :is(.empty-note, :global([role='dialog']), :global([data-clip-popover])) {
+    direction: rtl;
   }
 
   .tracks-body {

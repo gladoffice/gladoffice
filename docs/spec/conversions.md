@@ -993,7 +993,8 @@ settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and it
   while the editor is not ready or busy; `unsupported` means not offered); a Save As is
   checked against the editor's Save As list only once that list has come.
 - Pictures → PDF runs in the shell page: `@gladoffice/pdf/picture-pdf` (`pictureToPdf`, the
-  PDF editor's Add files decoding and `imagesToPdf`; PDFium's WebAssembly from the build's
+  PDF editor's Add files decoding and `imagesToPdf`; an SVG as the picture it draws, through the
+  Image editor's decoder; PDFium's WebAssembly from the build's
   own file, as the Image editor's PDF pages), loaded on use.
 - Once the editor has mounted, the runner calls `save({ format, agent: true, settings })`
   for a `save` target or the workspace control's `exportAs(format)` for an `export`
@@ -1004,7 +1005,9 @@ settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and it
   is removed) before the next file starts; only one host exists at a time (pictures run
   beside it, native-compute.md, Multi-core batch). A file gets 3
   minutes to open and 2 minutes without progress to convert; then it is skipped with "The
-  conversion took too long".
+  conversion took too long". A PDF that needs a password or is damaged is skipped at once with
+  that reason (for a password "Password required", the title of the editor's own prompt; pdf `mount.test.ts`:
+  `a conversion hears at once why a PDF cannot be opened: a password, or damage`).
 - Headless fixes this needs (each in its editor's spec): Sheets' Save As CSV, TSV and JSON
   loss dialog asks nothing for `agent: true`; Audio's Save As MP3 and Ogg takes
   `settings.bitrate`; Slides and Design exports through the workspace control never open

@@ -48,12 +48,18 @@ async function get(url: string, headers: Record<string, string>, signal?: AbortS
   }
 }
 
+/** Long enough for a local server that first loads its model into memory. */
+const TEST_LIMIT_MS = 60_000
+
 /** Throws `AiConfigurationError` for invalid settings, before any request. */
 export async function testConnection(
   input: AiConfiguration,
-  signal?: AbortSignal,
+  caller?: AbortSignal,
 ): Promise<ConnectionTest> {
   const config = validateConfiguration(input)
+  // a provider that never answers counts as not reached
+  const limit = AbortSignal.timeout(TEST_LIMIT_MS)
+  const signal = caller ? AbortSignal.any([caller, limit]) : limit
   // the desktop and mobile apps' transport sends only POST (docs/spec/desktop-network.md):
   // there the test is one tiny completion
   if (platform.network) return completionTest(config, signal)

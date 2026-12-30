@@ -150,6 +150,35 @@ test('a picture resized by percent and saved as JPEG comes out at that size', as
   expect([jpeg.readUInt16BE(at + 7), jpeg.readUInt16BE(at + 5)]).toEqual([20, 15])
 })
 
+test('an SVG becomes a PDF, and a PDF behind a password is skipped at once with that reason', async ({
+  page,
+}) => {
+  await page.goto('/#/convert')
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><path d="M0 0h40v20z"/></svg>'
+  const locked = resolve(repoRoot, 'apps/pdf/tests/fixtures/encryption/AES-256.pdf')
+  await page.locator('[data-convert-input]').setInputFiles([
+    { name: 'locked.pdf', mimeType: 'application/pdf', buffer: readFileSync(locked) },
+    { name: 'drawing.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) },
+  ])
+  await expect(page.locator('[data-convert-files] li')).toHaveCount(2)
+  await pickMenu(page.locator('[data-convert-target="pdf"]'), 'docx')
+  await pickMenu(page.locator('[data-convert-target="images"]'), 'pdf')
+  // the page waits two minutes for an editor that says nothing
+  const download = page.waitForEvent('download', { timeout: 110_000 })
+  await page.locator('[data-convert-run]').click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('drawing.pdf')
+  expect(
+    readFileSync((await file.path())!)
+      .subarray(0, 5)
+      .toString('latin1'),
+  ).toBe('%PDF-')
+  const skipped = page.locator('[data-convert-skipped]')
+  await expect(skipped).toContainText('locked.pdf')
+  await expect(skipped).toContainText('Password required')
+})
+
 test('the Home card opens Batch convert at #/convert', async ({ page }) => {
   await page.goto('/')
   const card = page.locator('.create-card.convert')

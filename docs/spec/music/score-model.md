@@ -595,6 +595,10 @@ interface Lyric {
   `music notation keeps each staff’s syllables apart when the staves sing different words on
 the same beats`, `music notation keeps every note inside its bar when a bar of long
 syllables cannot fit the system`.
+- **Right-to-left interface**: the score's systems, with the names, chords and bar numbers
+  over them, and the piano keyboard are laid out left to right in every interface language.
+  Test: `the score and the piano run left to right in the Arabic interface`
+  (`e2e/web/rtl-time.spec.ts`).
 - **Right-to-left lyrics** (owner request, 2026-12-03, Alpha): Hebrew, Arabic, Persian and
   other right-to-left lyrics follow the engraving of right-to-left vocal scores in Western
   notation. Time still runs left to right, so syllables stay under their notes in score
