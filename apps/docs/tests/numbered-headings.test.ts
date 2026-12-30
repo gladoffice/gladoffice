@@ -195,6 +195,45 @@ describe('a heading numbered through its style', () => {
     )
   })
 
+  it('keeps the numbers of a list that starts again right after another in Markdown', async () => {
+    const level = (start: number) => ({ numFmt: 'decimal', lvlText: '%1.', start })
+    const def = (numId: string, start: number) => ({
+      numId,
+      abstractNumId: numId,
+      levels: { 0: level(start), 1: level(1) },
+      startOverrides: {},
+    })
+    const defs = new Map([def('1', 1), def('2', 5), def('3', 1)].map((each) => [each.numId, each]))
+    const item = (numId: string, text: string, ilvl = 0) => ({
+      type: 'docListItem',
+      attrs: { kind: 'ordered', numId, ilvl },
+      content: [{ type: 'text', text }],
+    })
+    const document = {
+      type: 'doc',
+      content: [
+        item('1', 'One'),
+        item('1', 'Inner', 1),
+        item('1', 'Two'),
+        item('2', 'Five'),
+        item('2', 'Six'),
+        item('3', 'Again'),
+      ],
+    }
+    const source = {
+      id: 'save-as',
+      frontmatter: '',
+      encoding: 'utf-8' as const,
+      bom: false,
+      newline: '\n' as const,
+      warnings: [],
+    }
+    const out = await exportMarkdownFile(document, source, { lossy: true, numbering: { defs } })
+    expect(out.ok && out.markdown).toBe(
+      '1. One\n   1. Inner\n2. Two\n\n5) Five\n6) Six\n\n1. Again\n',
+    )
+  })
+
   it('counts the numbers of headings that are not exported as such', () => {
     const attrs = { styleId: 'Kapitel1', kind: 'ordered', numId: '7', ilvl: 0 }
     const text = (value: string): JSONContent[] => [{ type: 'text', text: value }]
