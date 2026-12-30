@@ -4,7 +4,13 @@
 // relationships.
 import type { ArtboardDocument, CustomShow } from '@gladoffice/artboard/model'
 import { uid } from '@gladoffice/artboard/model'
-import { escapeXmlAttr, unescapeXml, type OpenedPptx } from '@gladoffice/pptx-engine'
+import {
+  escapeXmlAttr,
+  readShowSetup,
+  setShowSetup,
+  unescapeXml,
+  type OpenedPptx,
+} from '@gladoffice/pptx-engine'
 
 const PRES = 'ppt/presentation.xml'
 const SLIDE_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide'
@@ -55,6 +61,10 @@ export function writeCustomShows(opened: OpenedPptx, doc: ArtboardDocument): voi
     return m ? Number(m[1]) : undefined
   }
   const taken = new Set(all.map(sourceId).filter((n) => n !== undefined))
+  // A new show can take the deleted show's number in this very save.
+  const setup = readShowSetup(opened)
+  if (setup.customShow !== null && !taken.has(setup.customShow))
+    setShowSetup(opened, { ...setup, customShow: null })
   const given = new Set<number>()
   let free = 0
   const idOf = (show: CustomShow) => {

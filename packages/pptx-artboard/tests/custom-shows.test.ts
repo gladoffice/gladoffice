@@ -5,12 +5,33 @@ import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { createDocument, createPage } from '@gladoffice/artboard/model'
+import { openPptx, readShowSetup, savePptx, setShowSetup } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 
 describe('custom slide shows', () => {
+  it('a new show does not inherit the deleted client show’s selection', async () => {
+    const original = createDocument({ width: 1920, height: 1080, name: 'Shows' })
+    original.pages.push(createPage())
+    original.show = { loop: true }
+    original.customShows = [{ id: 'client', name: 'Client only', pages: [original.pages[0]!.id] }]
+    const opened = await openPptx((await exportPptx(original)).bytes)
+    expect(setShowSetup(opened, { ...readShowSetup(opened), customShow: 0 })).toBe(true)
+    const bytes = await savePptx(opened)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    delete doc.customShows
+    const first = await savePptxOnto(doc, { bytes, source, snapshot })
+    const base = { bytes: first.bytes, source: first.source, snapshot: structuredClone(doc) }
+    doc.customShows = [{ id: 'internal', name: 'Internal only', pages: [doc.pages[1]!.id] }]
+    const saved = await savePptxOnto(doc, base)
+    const back = await openPptx(saved.bytes)
+    expect(back.archive.readText('ppt/presentation.xml')).toContain('name="Internal only" id="0"')
+    expect(readShowSetup(back)).toMatchObject({ customShow: null, loop: true })
+  })
+
   it('custom shows round-trip through PowerPoint', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Shows' })
     doc.pages = [createPage(), createPage(), createPage()]
