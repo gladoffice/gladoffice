@@ -25,6 +25,7 @@ import { ensureFullCalcOnLoad, hasFullCalcOnLoad } from './full-calc'
 import { entryOf, FormulaResultsError, workbookParts, type WorkbookParts } from './workbook-parts'
 import { dynamicArrayMetadata } from './dynamic-array-metadata'
 import { shiftCellArea, type StructuralOp } from '../gateway/xlsx-structure'
+import { holds, outside } from './move-references'
 
 /**
  * Every kind of save operation, as value-changing (formulas may read what it changes) or
@@ -202,17 +203,21 @@ export function shiftedRanges(ranges: readonly Area[], ops: readonly StructuralO
       startColumn: left - 1,
       endColumn: right - 1,
     }
-    const moved = shiftCellArea(cells, ops)
-    return moved === null
-      ? []
-      : [
-          {
-            top: moved.startRow + 1,
-            bottom: moved.endRow + 1,
-            left: moved.startColumn + 1,
-            right: moved.endColumn + 1,
-          },
-        ]
+    let remaining = [cells]
+    for (const op of ops) {
+      remaining = remaining.flatMap((area) => {
+        // A table stays under a pasted block, but its overwritten array results are gone.
+        if (op.kind === 'move-range' && !op.toSheet && !holds(op.from, area))
+          return outside(area, op.to)
+        return shiftCellArea(area, [op]) ?? []
+      })
+    }
+    return remaining.map((moved) => ({
+      top: moved.startRow + 1,
+      bottom: moved.endRow + 1,
+      left: moved.startColumn + 1,
+      right: moved.endColumn + 1,
+    }))
   })
 }
 
