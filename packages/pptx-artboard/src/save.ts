@@ -46,6 +46,7 @@ import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
 import { playedAs } from './anim-presets'
+import { keptEffects } from './kept-effects'
 import { writeNotes } from './notes'
 import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
 import { writeComments } from './comments'
@@ -261,15 +262,16 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const timed = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
     const was = { body: slide.bodySuffix, ours: from.triggers ?? [] }
     const sequences = triggerSequences(timed.bodySuffix).filter((s) => was.ours.includes(s.id))
-    const inexact = [timed, ...sequences.map((s) => asMain(slide, s))]
+    // one in a sequence that is kept stays as it is
+    const effects = [timed, ...sequences.map((s) => asMain(slide, s))]
       .flatMap(getSlideAnimations)
-      .flatMap((a) => {
-        // one in a sequence that is kept stays as it is
-        const played = a.triggerSpid == null ? playedAs(a) : null
-        return played && !played.exact && !played.key
-          ? [{ spid: a.spid, effect: played.effect }]
-          : []
-      })
+      .filter((a) => a.triggerSpid == null)
+    const verbatim = keptEffects(effects, old.elements, page.elements, from)
+    const untouched = new Set(verbatim.values())
+    const inexact = effects.flatMap((a) => {
+      const played = untouched.has(a) ? null : playedAs(a)
+      return played && !played.exact && !played.key ? [{ spid: a.spid, effect: played.effect }] : []
+    })
     // the sequences we cannot say stay as they are, whatever is written below
     holdSequences(slide, was.ours)
     /** the notices of a paragraph without an effect, by the shape of its list */
@@ -552,7 +554,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       const camera = cameraAnimated(page, pageContext(doc, page), targets, (effect) =>
         notice.push({ page: index, kind: 'animation-effect', element: effect }),
       )
-      writeTiming(opened, index, [...camera, ...animated], notice, spidOf)
+      writeTiming(opened, index, [...camera, ...animated], notice, spidOf, verbatim)
       // written from the model, a list's build has every paragraph; one in a kept sequence has not
       const { bodySuffix } = opened.deck.slides[index]!
       for (const [n, spid] of unplayed)

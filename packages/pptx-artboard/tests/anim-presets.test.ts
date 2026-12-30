@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // PowerPoint's animation presets (docs/spec/pptx-mapping.md, Animation presets).
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createDocument,
@@ -8,6 +8,7 @@ import {
   createText,
   effectOf,
   type ElementAnimation,
+  type ShapeElement,
 } from '@gladoffice/artboard/model'
 import {
   elementSpid,
@@ -205,6 +206,47 @@ describe('PowerPoint animation presets (docs/spec/pptx-mapping.md, Animation pre
       { effect: 'wipe-out', params: { to: 'right' } },
       { effect: bold!.effect, duration: 1250 },
     ])
+  })
+
+  it('a preset the gallery no longer has, and one set otherwise in the file, keep their XML in a slide written again', async () => {
+    const zip = unzipSync(
+      await deck([
+        { effect: 'fade' },
+        { effect: 'flyIn' },
+        { effect: 'wedge' },
+        { effect: 'fade' },
+      ]),
+    )
+    const path = 'ppt/slides/slide1.xml'
+    // Flash Once and Crawl In of PowerPoint 2003, and a Wedge that repeats
+    zip[path] = strToU8(
+      strFromU8(zip[path]!)
+        .replace(/presetID="10"/, 'presetID="11"')
+        .replace(/presetID="2"/, 'presetID="7"')
+        .replace(/(presetID="20" )/, '$1repeatCount="3000" '),
+    )
+    const bytes = zipSync(zip)
+    const { doc, source } = await importPptx(bytes)
+    const base = { bytes, source, snapshot: structuredClone(doc) }
+    const [flash, crawl, wedge, last] = doc.pages[0]!.elements as ShapeElement[]
+    // one shape is written again, two effects change places, and the last is another one
+    flash!.fill = '#00aa00'
+    crawl!.animation!.order = 3
+    wedge!.animation!.order = 2
+    last!.animation = { ...last!.animation!, effect: 'zoom' }
+    const saved = await savePptxOnto(doc, base)
+    const [was, now] = [timing(bytes), timing(saved.bytes)].map((parts) =>
+      parts.slice(1).map((p) => p.match(/^<p:cTn[\s\S]*?<\/p:childTnLst><\/p:cTn>/)![0]),
+    )
+    expect(now!.slice(0, 3)).toEqual([was![0], was![2], was![1]])
+    expect(now![3]).toContain('presetID="23"')
+    expect(saved.notice).toEqual([])
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+
+    // an effect that no longer does what it did is written as what it plays as
+    crawl!.animation!.duration = 2000
+    const again = await savePptxOnto(doc, base)
+    expect(timing(again.bytes).join('')).not.toContain('presetID="7"')
   })
 
   it('paragraphs with other options of one preset stay apart', async () => {
