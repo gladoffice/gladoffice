@@ -184,6 +184,26 @@ const mergeOver = ({ editor, at }: File, from: number, to: number) => {
   mergeCells(view.state, view.dispatch)
 }
 
+it('merging the first two full rows leaves two columns after reopening', async () => {
+  const row = (a: string, b: string) =>
+    `<w:tr><w:tc>${p(run(a))}</w:tc><w:tc>${p(run(b))}</w:tc></w:tr>`
+  const bodyXml =
+    '<w:tbl><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid>' +
+    row('A', 'B') +
+    row('C', 'D') +
+    row('E', 'F') +
+    '</w:tbl>'
+  const file = await edit(await buildDocx({ bodyXml }))
+  mergeOver(file, 0, 3)
+  const { bytes, xml } = await file.save()
+  expect(xml.match(/<w:gridCol\b/g)).toHaveLength(2)
+  const reopened = await edit(bytes)
+  expect(reopened.at('docTableCell')).toHaveLength(3)
+  expect(reopened.editor.state.doc.textContent).toBe('ABCDEF')
+  reopened.editor.destroy()
+  file.editor.destroy()
+})
+
 it('cells merged keep all they hold: text boxes, charts, bookmarks, controls, nested tables', async () => {
   const second =
     p('<w:bookmarkStart w:id="4" w:name="two"/>' + run('Two') + '<w:bookmarkEnd w:id="4"/>') +
