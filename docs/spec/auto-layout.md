@@ -689,8 +689,13 @@ content`.
   nearer under it such as a card's own ground, and without a ground of its own) draws the panel's colour behind its content (`[data-gl-col]`,
   in the panel's colours in either scheme) and the panel is left out; above it nothing
   changes. A frame with a ground of its own is on that ground, not the panel: the search
-  stops there. A column held by panels at two depths takes the nearer one's. Not for apps
-  (their screens keep the design width). Acceptance (`flow.test.ts`): `a panel behind a row's
+  stops there. A column held by panels at two depths takes the nearer one's. An unturned
+  panel that fills its box (a rectangle, rounded or not, or a ticket; on a slanted or round
+  one stacked text would run off the edge) under everything its frame holds in flow (a card's paper inside its border, a hero's box over
+  a picture) stays the panel where a row inside stacks (2026-12-30): it grows with the frame,
+  as far from its edges as designed while the frame's padding holds that, else as far as the
+  padding leaves beside the room the content had on the panel. Not for apps (their screens keep the design width). Acceptance (`flow.test.ts`): `a card's paper inside
+its border stays a panel where the card's buttons stack`, `a panel behind a row's
 column follows the column where the row stacks`, `a tilted or shaped panel follows its
 column too`, `a panel never paints a column that lies on a nearer frame's own ground`, `a
 page-level panel hidden at a breakpoint follows the columns lying wholly on it`, `a panel
@@ -768,11 +773,6 @@ link in the collapsed menu opens in a new tab, as in the nav`); its own children
     at most the window less 2 × 16 px wide, scrolls on its own past the window's height
     less 96 px, mirrors on a right-to-left page (logical insets), has 44 px rows and a
     focus-visible outline.
-- **Motion**: Scroll motion, below.
-
-Acceptance (`export/html/flow.test.ts`): `an auto-layout group exports as flex`, `a fixed box
-in a column never outgrows its line less its side margins`,
-`fill exports as flex-grow`, `breakpoint overrides become media rules`, `a collapsed nav
 - **Keyboard** (decision 2026-12-30): Tab reaches every link, button and field in the order of
   the page: the document order, and where a breakpoint's `order` changes it, the order shown
   (`reading-flow: flex-visual` on that container; a browser without it keeps the document
@@ -782,6 +782,11 @@ in a column never outgrows its line less its side margins`,
   drawn inside, where the row does not cut it. Acceptance (`flow.test.ts`): `orders at a
 breakpoint start at 0, so grounds and the page texture stay behind a section moved first`,
   `a link's focus ring shows on any ground, inside a swipe row's card`.
+- **Motion**: Scroll motion, below.
+
+Acceptance (`export/html/flow.test.ts`): `an auto-layout group exports as flex`, `a fixed box
+in a column never outgrows its line less its side margins`,
+`fill exports as flex-grow`, `breakpoint overrides become media rules`, `a collapsed nav
 exports a details menu`, `the menu panel takes the ground its links are drawn on`, `menu
 links under 4.5:1 on the panel take the scheme's text on its ground, in both schemes`, `a menu
 without a scheme falls back to black or white on its panel`, `the menu panel hangs from the

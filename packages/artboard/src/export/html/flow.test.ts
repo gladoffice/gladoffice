@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import type { ArtboardDocument, AutoLayout, CanvasElement } from '../../types'
+import type { ArtboardDocument, AutoLayout, CanvasElement, GroupElement, Insets } from '../../types'
 import { setOverride } from '../../layout/breakpoints'
 import {
   createDocument,
@@ -382,6 +382,59 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toMatch(
       /\[data-gl-col\]\{display:block/,
     )
+  })
+
+  it("a card's paper inside its border stays a panel where the card's buttons stack", () => {
+    const cons = { h: 'left-right' as const, v: 'top-bottom' as const }
+    const card = (inset: number) => {
+      const paper = {
+        ...createShape({
+          id: 'paper',
+          x: inset,
+          y: 4,
+          width: 580 - 2 * inset,
+          height: 392,
+          shapeId: 'rect',
+          fill: '#fffdf9',
+        }),
+        layout: { absolute: true, constraints: cons },
+      }
+      const words = createText({
+        id: 'words',
+        x: 40,
+        y: 36,
+        width: 300,
+        height: 40,
+        text: 'Words',
+        color: '#111111',
+      })
+      const buttons = setOverride(
+        group('buttons', [createShape({ id: 'b1' }), createShape({ id: 'b2' })], {
+          x: 40,
+          y: 200,
+          width: 500,
+          height: 60,
+          autoLayout: al(),
+        }),
+        'phone',
+        { autoLayout: { direction: 'column' } },
+      )
+      return group('card', [paper, words, buttons], {
+        width: 580,
+        height: 400,
+        autoLayout: al({ direction: 'column', padding: { t: 36, r: 40, b: 36, l: 40 } }),
+      })
+    }
+    expect(page(site([card(4)]))).not.toMatch(/data-gl-col|\[data-el-id="paper"\]\{display:none/)
+    // set in further than the phone's padding: closer to the edges, the text still on it
+    const narrow = (padding: Insets) =>
+      page(site([setOverride(card(30) as GroupElement, 'phone', { autoLayout: { padding } })]))
+        .split('@media (max-width:639.98px){')
+        .at(-1)
+    expect(narrow({ t: 36, r: 20, b: 36, l: 20 })).toMatch(
+      /\[data-el-id="paper"\]\{inset:4px 10px 4px 10px!important/,
+    )
+    expect(narrow({ t: 36, r: 20, b: 36, l: 20 })).not.toMatch(/data-gl-col/)
   })
 
   it('a tilted or shaped panel follows its column too', () => {
