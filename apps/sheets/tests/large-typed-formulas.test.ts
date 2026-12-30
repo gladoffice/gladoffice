@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { calculateNow, setManualCalculation } from '../src/renderer/calc-options'
 import { settleEdits } from '../src/renderer/calc-settle'
 import { t } from '../src/renderer/i18n/locale'
+import { isCellStillLoading } from '../src/renderer/univer-sync/shown-cells'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 
 afterEach(async () => {
@@ -136,6 +137,10 @@ describe('a formula entered in a workbook over 50,000 cells', () => {
     enter('H1', '=SUM(A2:A12001)')
     enter('G1', '=SUM(A2:A12001)')
     await vi.waitFor(() => expect(state().flags.preloadRunning).toBe(true), 10_000)
+    // the rows near the screen still take typing, those to come do not
+    const [sheet] = state().file.sheets
+    expect(isCellStillLoading(state(), sheet!, 1, 0)).toBe(false)
+    expect(isCellStillLoading(state(), sheet!, 11_000, 0)).toBe(true)
     const saving = save()
     await runtime.univerAPI.undo()
     const zip = await JSZip.loadAsync(await saving)
