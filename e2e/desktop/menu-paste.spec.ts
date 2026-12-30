@@ -125,7 +125,8 @@ test('Paste run from command search pastes what another program copied', async (
     ]) {
       const before = await pictures.count()
       await svg.locator('[data-command="quick.search"]').click()
-      await field.fill('Paste')
+      // not the first row: Copy and Cut stand before it
+      await field.fill('clipboard')
       await paste.hover()
       await expect(paste).toHaveAttribute('aria-selected', 'true')
       await run()

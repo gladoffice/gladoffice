@@ -39,8 +39,14 @@ it("only the person's own click on a menu's Paste counts", () => {
 it("Run on command search's Paste counts, by its button and by Shift+Enter in the field", () => {
   const run = (command: string) => within({ '[data-search-id]': named(command) })
   const button = (command: string) => within({ '.gladoffice-command-search-run': run(command) })
+  // the active row's Run button, by the selector the list marks it with
   const field = (active: unknown) =>
-    within({ '.gladoffice-command-search': { querySelector: () => active } })
+    within({
+      '.gladoffice-command-search': {
+        querySelector: (selector: string) =>
+          selector === '.is-active .gladoffice-command-search-run' ? active : run('home.copy'),
+      },
+    })
   const key = { type: 'keydown', key: 'Enter', shiftKey: true, isTrusted: true }
   expect(isPasteChoice({ type: 'click', isTrusted: true, target: button('home.paste') })).toBe(true)
   expect(isPasteChoice({ ...key, target: field(run('home.paste')) })).toBe(true)
