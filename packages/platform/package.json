@@ -15,6 +15,7 @@
     "./video-categories": "./src/video-categories.ts",
     "./export-settings": "./src/export-settings.ts",
     "./text-order": "./src/text-order.ts",
+    "./table-records": "./src/table-records.ts",
     "./newer-format": "./src/newer-format.ts",
     "./font-embed": "./src/font-embed.ts",
     "./native-compute": "./src/native-compute.ts",

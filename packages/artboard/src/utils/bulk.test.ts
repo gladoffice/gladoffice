@@ -1,38 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { describe, expect, it } from 'vitest'
+import { toRecords } from '@gladoffice/platform/table-records'
 import { createPage, createText } from './factory'
-import {
-  bulkButtonShown,
-  bulkPages,
-  canBulk,
-  fillFields,
-  pageFields,
-  parseCsv,
-  toRecords,
-} from './bulk'
-
-describe('csv', () => {
-  it('parses quotes, escaped quotes, CRLF and blank lines', () => {
-    const rows = parseCsv('Name,Note\r\n"Lovelace, Ada","said ""hi"""\r\n\r\nTuring,x\n')
-    expect(rows).toEqual([
-      ['Name', 'Note'],
-      ['Lovelace, Ada', 'said "hi"'],
-      ['Turing', 'x'],
-    ])
-  })
-
-  it('detects tab-separated data pasted from a spreadsheet', () => {
-    expect(parseCsv('Name\tCity\nAda\tLondon')).toEqual([
-      ['Name', 'City'],
-      ['Ada', 'London'],
-    ])
-  })
-
-  it('detects semicolons (European Excel)', () => {
-    expect(parseCsv('a;b\n1;2')[1]).toEqual(['1', '2'])
-  })
-})
+import { bulkButtonShown, bulkPages, canBulk, fillFields, pageFields } from './bulk'
 
 describe('bulk create', () => {
   it('finds fields and fills one page per record', () => {

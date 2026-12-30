@@ -14,6 +14,7 @@ import type { DocumentController } from '../document-controller.svelte'
 import { currentDocGeneration } from '../file-actions'
 import { lazyAgentSurface, openingWait } from '@gladoffice/platform/lazy-agent-surface'
 import type { createDocsAgentSurface } from './agent-surface'
+import { fileStem } from '../file-export'
 import { createDocsAgentQueue } from './agent-queue'
 import { createDocsAgentWriter, type WriterRun } from './agent-writer.svelte'
 
@@ -119,6 +120,10 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
           ? {
               openNew: (...args: Parameters<NonNullable<EditorContext['openNew']>>) =>
                 context.openNew!(...args),
+              mergeTemplate: async () => ({
+                template: (await controller.serializeDocument({ recovery: true })).bytes,
+                stem: fileStem(controller.doc?.fileName ?? ''),
+              }),
             }
           : {}),
       })

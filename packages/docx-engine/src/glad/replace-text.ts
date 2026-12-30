@@ -5,10 +5,12 @@ import { decodeEntities } from '../parse-xml-text'
 import { ancestorsOf, applyEdits, attrOf, scan, type El } from '../revision-xml'
 import { escapeXmlAttr } from '../xml-utils'
 
-/** what to replace in a paragraph's text, in order; a NUL there is no text of the paragraph */
+/** what to replace in a paragraph's text, in order; a NUL there is no text of the paragraph.
+ * `nested`: the paragraph is in a text box or a nested table. */
 export type FindHits = (
   line: string,
   fallback?: boolean,
+  nested?: boolean,
 ) => { from: number; to: number; text: string }[]
 
 const TEXT_OF: Record<string, string> = {
@@ -70,8 +72,12 @@ export function replaceInPart(xml: string, hits: FindHits, author?: string, inBo
   const edits: { start: number; end: number; text: string }[] = []
   for (const [paragraph, line] of lines) {
     // the copy of a text box for older programs is no second place
-    const fallback = ancestorsOf(els, paragraph).some(({ name }) => name === 'mc:Fallback')
-    const found = hits(line.map(({ text }) => text).join(''), fallback)
+    const around = ancestorsOf(els, paragraph)
+    const fallback = around.some(({ name }) => name === 'mc:Fallback')
+    const nested =
+      around.some(({ name }) => name === 'w:txbxContent') ||
+      around.filter(({ name }) => name === 'w:tbl').length > 1
+    const found = hits(line.map(({ text }) => text).join(''), fallback, nested)
     if (!fallback) count += found.length
     let start = 0
     const cut = line.map((piece) => {

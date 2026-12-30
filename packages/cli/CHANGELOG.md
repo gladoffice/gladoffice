@@ -65,6 +65,8 @@
 
 ### Added
 
+- `merge` fills Word's own `MERGEFIELD` fields and follows `NEXT` in a .docx, and `--labels` (MCP `labels`) makes a sheet of labels of its first table, a record per cell. A field is filled where it stands, so a table keeps its format; a field that spans several formats is filled in table cells too.
+- `convert` of a .docx to EPUB takes the title, authors and language of the document's Info, keeps the cover page apart, turns the pages of right-to-left and vertical books from the right, and names what a book cannot hold (`formatting_dropped`).
 - SmartArt diagrams (docs/spec/smartart.md): `design apply` `addSmartArt` takes `levels` and ten layouts (`basic-list`, `vertical-bullet-list`, `basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`, `basic-matrix`, `basic-venn`, `radial`; `vertical-list` still works as the former name of `vertical-bullet-list`) and returns `nodes` and `texts`; the new `editSmartArt {id, action, node?, text?, child?, layout?, picture?}` adds, removes, promotes, demotes and moves nodes, sets their text and picture and changes the layout; `design read` shows a SmartArt group's `diagram`. A diagram exports to `.pptx` as real SmartArt; one a graphic frame cannot hold is written as its shapes, with the new warning `smartart_as_shapes`.
 - `docs apply` (MCP `docs_apply`): `insertSmartArt {layout, items, afterBlockIndex?}` and `editSmartArt {blockIndex, ops}` add and edit Word SmartArt, node pictures (PNG, JPEG or GIF `data:image` URLs) included; `docs read` lists a diagram's node ids.
 - `gladoffice setup` lets the extension from the Chrome Web Store and from Edge Add-ons connect. Run it once more after the update.

@@ -49,7 +49,7 @@ Docs core defines no hosted tools. `web_search`, `image_search`, `analyze_media`
 and `generate_image`, their host capabilities, the old desktop skill wrappers
 (`docs-skill`, `files-skill`) and their dictionary strings were deleted on
 2026-10-12. The agent prompt names only tools in `AGENT_TOOLS` and the adapter's
-own `create_document`.
+own `create_document` and `merge_records`.
 
 ## New documents
 
@@ -64,6 +64,9 @@ resource is fetched. The current document is unchanged: the call is not an edit,
 needs no editable document, and is not part of the run's undo. The output tab is
 undone or closed on its own. The tool is advertised only when the mount has
 `openNew`. Empty content, a missing title or content the import cannot convert is a tool error (`isError`) and opens nothing.
+
+`merge_records {records, labels?}` fills the open document's fields with each record and opens
+the copies as one new unsaved tab in the same way (cli-merge.md, In Docs).
 
 ## Editor commands as tools (2026-10-17)
 
@@ -1021,6 +1024,7 @@ and in `e2e/web/docs-header-footer.spec.ts`,
 - `invalid operations reject atomically and unsupported hosted tools cannot run`
 - `create_document opens the content as a new unsaved docx tab`
 - `create_document is not offered without openNew`
+- `merge_records opens the merged copies as a new unsaved docx tab`
 - `the Docs agent prompt names only catalog tools`
 - `a replaced source rejects staged mutations`
 - `Stop keeps edits already installed in the run`

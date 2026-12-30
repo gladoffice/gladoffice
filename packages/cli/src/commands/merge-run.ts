@@ -3,20 +3,11 @@
 import { MERGE_FIELD as PLACEHOLDER } from '@gladoffice/platform/text'
 import JSZip from 'jszip'
 import { readDataText } from '../exports/data'
-import { replaceInPart } from '@gladoffice/docx-engine'
 import { randomBytes } from 'node:crypto'
 import { basename } from 'node:path'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { flagBool, flagString } from '../args'
-import {
-  applyDocOps,
-  blockRangeHtml,
-  closeDocument,
-  describeDocument,
-  openDocument,
-  saveDocument,
-  type OpenDocument,
-} from '../formats/docx'
+import { closeDocument, describeDocument, openDocument } from '../formats/docx'
 import {
   applyOps,
   describeDeck,
@@ -35,14 +26,9 @@ import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { csvToValue } from '@gladoffice/code/convert'
-import {
-  arrayField,
-  expandRows,
-  joinDocx,
-  namesArray,
-  splitName,
-  type Arrays,
-} from './merge-records'
+import { MAX_MERGE_RECORDS, mergeDocument, type MergeHit } from '@gladoffice/docs-core/mail-merge'
+import { joinCopies, SharedBookmarkError, splitName } from '@gladoffice/docs-core/mail-merge-join'
+import { zipSync } from 'fflate'
 
 const FORMATS = ['docx', 'pptx', 'xlsx'] as const
 type Format = (typeof FORMATS)[number]
@@ -52,7 +38,7 @@ type Values = Map<string, Scalar>
 /** one record: its values and its array fields (repeating table rows, docs/spec/cli-merge.md) */
 interface Record_ {
   values: Values
-  arrays: Arrays
+  arrays: Map<string, unknown[]>
 }
 
 interface Hit {
@@ -70,14 +56,10 @@ interface Unresolved extends Omit<Hit, 'cause'> {
 
 interface Merged {
   found: Hit[]
-  /** text of every location holding a placeholder before the fill, and after it where a rescan is possible (docx, pptx) */
+  /** text of every location holding a placeholder before the fill, and after it where a rescan is possible (pptx) */
   before: Map<string, string>
   after?: Map<string, string>
-  write(): Promise<void>
-  /** the merged file (docx: joined into one document of a section per record) */
-  bytes?: Uint8Array
-  /** a table row repeated over an array field (docx) */
-  rows?: Map<number, Map<string, number>>
+  write(output: string): Promise<void>
 }
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -95,17 +77,16 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const onMissing = onMissingOf(args)
   const { records, list, ignored } = readData(flagString(args, 'data'), ctx)
   const split = flagBool(args, 'split')
-  if (list || split)
+  if (list || split || flagBool(args, 'labels'))
     return runRecords(args, ctx, path, format as Format, records, split, ignored, onMissing)
-  const record = records[0]!
   const output = resolveOutput(flagString(args, 'out'), ctx, {
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  const merged = await MERGE[format as Format](path, record, output, ctx)
-  const report = describe(merged, record)
+  const { reports, copies } = await mergeAll(path, format as Format, records, false, ctx)
+  const report = reports[0]!
   if (onMissing === 'error' && report.unresolved.length) throw missingError(report, path)
-  await merged.write()
+  await copies[0]!.write(output)
   const result: CommandResult = {
     summary: `${report.filled} placeholders filled, ${report.unresolved.length} unresolved`,
     outputPath: output,
@@ -123,7 +104,12 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   return result
 }
 
-type Report = ReturnType<typeof describe>
+interface Report {
+  filled: number
+  used: string[]
+  unused: string[]
+  unresolved: Unresolved[]
+}
 
 /** --on-missing: keep (write with the placeholders left in place) or error (write nothing) */
 function onMissingOf(args: Parameters<CommandDef['run']>[0]): 'keep' | 'error' {
@@ -180,16 +166,27 @@ async function runRecords(
       undefined,
       { reason: 'invalid_argument', suggestion: 'add --split to write one file per record' },
     )
+  const labels = flagBool(args, 'labels')
+  if (labels && format !== 'docx')
+    throw new CliError(
+      EXIT.usage,
+      `--labels fills a table of a .docx, not of a .${format}`,
+      undefined,
+      {
+        reason: 'invalid_argument',
+      },
+    )
   const force = flagBool(args, 'force')
   const pattern = flagString(args, 'out')
   if (!pattern)
     throw new CliError(EXIT.usage, 'missing --out <path>', undefined, {
       reason: 'missing_argument',
     })
+  const { reports, copies, joined } = await mergeAll(path, format, records, labels, ctx)
   const outputs = split
-    ? records.map((r, i) => {
+    ? copies.map(({ first }, i) => {
         const name = splitName(pattern, i + 1, (key) => {
-          const v = r.values.get(key)
+          const v = records[first]!.values.get(key)
           return v === undefined || v === null ? '' : String(v)
         })
         return resolveOutput(name, ctx, { force, fresh: true })
@@ -205,13 +202,6 @@ async function runRecords(
         suggestion: 'name the files with {n} or a field that differs, e.g. --out "letter-{n}.docx"',
       },
     )
-  const merged: Merged[] = []
-  const reports: Report[] = []
-  for (const [i, record] of records.entries()) {
-    const m = await MERGE[format](path, record, outputs[split ? i : 0]!, ctx)
-    merged.push(m)
-    reports.push(describe(m, record))
-  }
   const unresolved = reports.flatMap((r, i) =>
     r.unresolved.map((u) => ({ ...u, location: { record: i + 1, ...u.location } })),
   )
@@ -220,8 +210,8 @@ async function runRecords(
       { ...reports[0]!, unresolved, unused: [...new Set(reports.flatMap((r) => r.unused))] },
       path,
     )
-  if (split) for (const m of merged) await m.write()
-  else await writeChecked(outputs[0]!, joinDocx(merged.map((m) => m.bytes!)))
+  if (split) for (const [i, copy] of copies.entries()) await copy.write(outputs[i]!)
+  else await writeChecked(outputs[0]!, inOne(joined!))
   const filled = reports.reduce((n, r) => n + r.filled, 0)
   const result: CommandResult = {
     summary: `${records.length} records merged into ${split ? `${outputs.length} files` : 'one document'}: ${filled} placeholders filled, ${unresolved.length} unresolved`,
@@ -242,6 +232,18 @@ async function runRecords(
   const warning = unresolvedWarning(unresolved)
   if (warning) result.warnings = [warning]
   return result
+}
+
+function inOne(joined: () => Uint8Array): Uint8Array {
+  try {
+    return joined()
+  } catch (err) {
+    if (!(err instanceof SharedBookmarkError)) throw err
+    throw new CliError(
+      EXIT.conversion,
+      `merge: ${err.message}; use --split to write one file per record`,
+    )
+  }
 }
 
 function where(u: Unresolved): string {
@@ -295,8 +297,8 @@ function readData(
       },
     )
   }
-  if (all.length > MAX_RECORDS)
-    throw new CliError(EXIT.usage, `${source}: at most ${MAX_RECORDS} records`, undefined, {
+  if (all.length > MAX_MERGE_RECORDS)
+    throw new CliError(EXIT.usage, `${source}: at most ${MAX_MERGE_RECORDS} records`, undefined, {
       reason: 'invalid_argument',
     })
   const ignored = new Set<string>()
@@ -309,9 +311,6 @@ function readData(
   })
   return { records, list, ignored: [...ignored] }
 }
-
-/** the most records one merge takes */
-const MAX_RECORDS = 10000
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return v !== null && typeof v === 'object' && !Array.isArray(v)
@@ -354,7 +353,7 @@ const occurrences = (text: string, part: string): number => text.split(part).len
  * the expected substitution, the occurrences beyond the expected text's own
  * are placeholders the replace could not match (split by an inline object).
  */
-function describe(merged: Merged, { values, arrays }: Record_) {
+function describe(merged: Merged, { values }: Record_): Report {
   const leftover = new Map<string, number>()
   for (const [loc, before] of merged.before) {
     const actual = merged.after?.get(loc)
@@ -374,15 +373,7 @@ function describe(merged: Merged, { values, arrays }: Record_) {
   const used: string[] = []
   let filled = 0
   for (const h of merged.found) {
-    const row = merged.rows?.get(h.location.block as number)
-    let cause: Unresolved['cause'] | undefined = h.cause
-    if (!cause && !values.has(h.key)) {
-      if (row && arrayField(h.key, arrays)) {
-        const count = row.get(h.placeholder) ?? 0
-        if (count) row.set(h.placeholder, count - 1)
-        else cause = 'split_placeholder'
-      } else cause = 'no_key'
-    }
+    const cause = h.cause ?? (values.has(h.key) ? undefined : 'no_key')
     if (cause) {
       unresolved.push({ ...h, cause })
       continue
@@ -405,12 +396,42 @@ function describe(merged: Merged, { values, arrays }: Record_) {
   }
 }
 
-type Merge = (path: string, record: Record_, output: string, ctx: CommandContext) => Promise<Merged>
+type Merge = (path: string, record: Record_, ctx: CommandContext) => Promise<Merged>
 
-const MERGE: Record<Format, Merge> = {
-  docx: mergeDocx,
-  pptx: mergePptx,
-  xlsx: mergeXlsx,
+const MERGE: Record<Exclude<Format, 'docx'>, Merge> = { pptx: mergePptx, xlsx: mergeXlsx }
+
+/** Every record merged, before anything is written. */
+async function mergeAll(
+  path: string,
+  format: Format,
+  records: Record_[],
+  labels: boolean,
+  ctx: CommandContext,
+): Promise<{
+  reports: Report[]
+  copies: { first: number; write(output: string): Promise<void> }[]
+  /** one document of all copies (docx) */
+  joined?: () => Uint8Array
+}> {
+  if (format === 'docx') {
+    const { copies, reports } = await mergeWord(path, records, labels)
+    return {
+      reports,
+      copies: copies.map(({ first, parts }) => ({
+        first,
+        write: (output) => writeChecked(output, zipSync(parts)),
+      })),
+      joined: () => joinCopies(copies.map(({ parts }) => parts)),
+    }
+  }
+  const reports: Report[] = []
+  const copies: { first: number; write(output: string): Promise<void> }[] = []
+  for (const [first, record] of records.entries()) {
+    const merged = await MERGE[format](path, record, ctx)
+    reports.push(describe(merged, record))
+    copies.push({ first, write: merged.write })
+  }
+  return { reports, copies }
 }
 
 /**
@@ -426,11 +447,7 @@ type ReplaceOp = Record<string, unknown> & {
   matchCase: true
 }
 
-function sentinelOps(
-  provided: Hit[],
-  values: Values,
-  target?: { blockIndexes: number[] },
-): ReplaceOp[] {
+function sentinelOps(provided: Hit[], values: Values): ReplaceOp[] {
   const keys = new Map(provided.map((h) => [h.placeholder, h.key]))
   const distinct = [...keys.keys()]
   // plain ASCII: the pptx engine drops private-use characters
@@ -441,7 +458,6 @@ function sentinelOps(
     find,
     replace,
     matchCase: true,
-    ...(target ? { target } : {}),
   })
   return [
     ...distinct.map((find, i) => replace(find, sentinel(i))),
@@ -452,9 +468,7 @@ function sentinelOps(
 async function mergeParts(bytes: Uint8Array, found: Hit[], values: Values) {
   const zip = await JSZip.loadAsync(bytes)
   let changed = false
-  for (const file of zip.file(
-    /^(?:word\/(?:document|header|footer|footnotes|endnotes|comments)\d*|(?:xl|ppt)\/charts\/chart\d+|xl\/worksheets\/sheet\d+)\.xml$/,
-  )) {
+  for (const file of zip.file(/^(?:(?:xl|ppt)\/charts\/chart\d+|xl\/worksheets\/sheet\d+)\.xml$/)) {
     const part = file.name
     const xml = await file.async('string')
     if (!xml.includes('{')) continue
@@ -466,21 +480,7 @@ async function mergeParts(bytes: Uint8Array, found: Hit[], values: Values) {
         return values.has(key) ? escapeMarkup(write(textOf(values.get(key)!))) : m
       })
     let next: string
-    if (part.startsWith('word/')) {
-      next = replaceInPart(
-        xml,
-        (line, fallback) =>
-          [...line.matchAll(PLACEHOLDER)].flatMap((m) => {
-            const key = m[1]!
-            if (!fallback) record(m[0], key)
-            return values.has(key)
-              ? [{ from: m.index, to: m.index + m[0].length, text: textOf(values.get(key)!) }]
-              : []
-          }),
-        undefined,
-        part === 'word/document.xml',
-      ).xml
-    } else if (part.includes('/charts/')) {
+    if (part.includes('/charts/')) {
       next = xml.replace(/<c:title\b[^>]*>[^]*?<\/c:title>/g, (title) =>
         title.replace(/<a:t\b[^>]*>[^<]*/g, (text) => fill(text)),
       )
@@ -498,92 +498,67 @@ async function mergeParts(bytes: Uint8Array, found: Hit[], values: Values) {
   return changed ? await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }) : bytes
 }
 
-function scanDocx(doc: OpenDocument): {
-  found: Hit[]
-  tables: Set<number>
-  texts: Map<string, string>
-} {
-  const found: Hit[] = []
-  const tables = new Set<number>()
-  const texts = new Map<string, string>()
-  for (const b of describeDocument(doc, undefined, Infinity)) {
-    const inBlock = hits(b.text)
-    if (!inBlock.length) continue
-    texts.set(locKey({ block: b.index }), b.text)
-    if (b.type === 'table') tables.add(b.index)
-    for (const h of inBlock) found.push({ ...h, location: { block: b.index } })
-  }
-  return { found, tables, texts }
-}
-
-/**
- * Word splits a placeholder over several runs whenever the formatting changes
- * inside it; findReplace matches across those runs, and what it still misses (a
- * placeholder broken by a field or another inline object) is rescanned and
- * reported as split_placeholder. findReplace reaches neither table cells
- * nor a line break (a hardBreak only comes in through HTML), so a table with a
- * provided placeholder and a paragraph whose value spans lines are round-tripped
- * through replace_blocks on their restricted HTML; the rest is one findReplace
- * pass.
- */
-async function mergeDocx(
-  path: string,
-  { values, arrays }: Record_,
-  output: string,
-): Promise<Merged> {
-  const source = readInput(path)
+/** The placeholders of each block of the document, as `describeDocument` numbers them. */
+async function blockHits(source: Uint8Array): Promise<Hit[]> {
   const doc = await openDocument(source)
   try {
-    const { found, tables, texts } = scanDocx(doc)
-    const provided = found.filter((h) => values.has(h.key))
-    // a table that names an array field repeats those rows (docs/spec/cli-merge.md)
-    const rows = [...tables].filter((block) => namesArray(texts.get(locKey({ block }))!, arrays))
-    const viaHtml = new Set([
-      ...rows,
-      ...provided
-        .filter(
-          (h) =>
-            tables.has(h.location.block as number) || textOf(values.get(h.key)!).includes('\n'),
-        )
-        .map((h) => h.location.block as number),
-    ])
-    // the two routes never touch the same block: findReplace is confined to the plain
-    // blocks and runs first, the HTML for the others is built from the untouched document
-    const plain = provided.filter((h) => !viaHtml.has(h.location.block as number))
-    const ops: Record<string, unknown>[] = plain.length
-      ? sentinelOps(plain, values, {
-          blockIndexes: [...new Set(plain.map((h) => h.location.block as number))],
-        })
-      : []
-    const expanded = new Map<number, Map<string, number>>()
-    const scalar = (m: string, key: string) =>
-      values.has(key) ? escapeMarkup(textOf(values.get(key)!)).replace(/\n/g, '<br>') : m
-    for (const block of [...viaHtml].sort((a, b) => b - a)) {
-      const html = blockRangeHtml(doc, block, block)
-      const counts = new Map<string, number>()
-      if (rows.includes(block)) expanded.set(block, counts)
-      ops.push({
-        op: 'replace_blocks',
-        startBlockIndex: block,
-        endBlockIndex: block,
-        html: expanded.has(block)
-          ? expandRows(html, arrays, scalar, counts)
-          : html.replace(PLACEHOLDER, scalar),
-      })
-    }
-    if (ops.length) await applyDocOps(doc, ops, { mode: 'best-effort' })
-    const after = ops.length ? scanDocx(doc).texts : texts
-    const bytes = await mergeParts(ops.length ? await saveDocument(doc) : source, found, values)
-    return {
-      found,
-      before: texts,
-      after,
-      bytes,
-      rows: expanded,
-      write: async () => await writeChecked(output, bytes),
-    }
+    return describeDocument(doc, undefined, Infinity).flatMap((b) =>
+      hits(b.text).map((hit) => ({ ...hit, location: { block: b.index } })),
+    )
   } finally {
     closeDocument(doc)
+  }
+}
+
+/** Word: every record on a copy of its own, or as many on one as the template or --labels puts
+ * there (packages/docs-core/src/mail-merge.ts). */
+async function mergeWord(path: string, records: Record_[], labels: boolean) {
+  const source = readInput(path)
+  const found: MergeHit[][] = records.map(() => [])
+  const copies = mergeDocument(
+    source,
+    records.map(({ values, arrays }) => ({
+      values: new Map([...values].map(([key, value]) => [key, textOf(value)])),
+      arrays,
+    })),
+    { labels, onHit: (hit) => found[hit.record]!.push(hit) },
+  )
+  const blocks = await blockHits(source)
+  const reports = records.map(({ values }, record) =>
+    wordReport(found[record]!, copies.length === records.length ? blocks : [], blocks, [
+      ...values.keys(),
+    ]),
+  )
+  return { copies, reports }
+}
+
+/** What a record filled, each field at the block where the opened document has it. */
+function wordReport(found: MergeHit[], expected: Hit[], blocks: Hit[], keys: string[]): Report {
+  const places = new Map<string, Hit[]>()
+  for (const hit of blocks)
+    places.set(hit.placeholder, [...(places.get(hit.placeholder) ?? []), hit])
+  const used = new Set<string>()
+  const inBlocks: Unresolved[] = []
+  const inParts: Unresolved[] = []
+  const reached = new Set<Hit>()
+  for (const { key, placeholder, part, nested, filled } of found) {
+    const place =
+      part === 'word/document.xml' && !nested ? places.get(placeholder)?.shift() : undefined
+    if (place) reached.add(place)
+    if (filled) used.add(key)
+    else if (place) inBlocks.push({ ...place, cause: 'no_key' })
+    else inParts.push({ placeholder, key, cause: 'no_key', location: { part } })
+  }
+  // what the document shows as a field and the fill could not take for one: a picture or another
+  // field divides it
+  for (const hit of expected)
+    if (!reached.has(hit)) inBlocks.push({ ...hit, cause: 'split_placeholder' })
+  inBlocks.sort((a, b) => Number(a.location.block) - Number(b.location.block))
+  return {
+    filled: found.filter(({ filled }) => filled).length,
+    used: [...used],
+    unused: keys.filter((key) => !used.has(key)),
+    unresolved: [...inBlocks, ...inParts],
   }
 }
 
@@ -620,7 +595,7 @@ function scanDeck(opened: OpenedPptx): {
 }
 
 /** deck-wide findReplace covers text, shapes, tables and groups; notes are rewritten with setNotes */
-async function mergePptx(path: string, { values }: Record_, output: string): Promise<Merged> {
+async function mergePptx(path: string, { values }: Record_): Promise<Merged> {
   const source = readInput(path)
   const opened = await openDeck(source)
   const { found, notes, texts } = scanDeck(opened)
@@ -639,7 +614,7 @@ async function mergePptx(path: string, { values }: Record_, output: string): Pro
   }
   const after = changed ? scanDeck(opened).texts : texts
   const bytes = await mergeParts(changed ? await saveDeck(opened) : source, found, values)
-  return { found, before: texts, after, write: async () => await writeChecked(output, bytes) }
+  return { found, before: texts, after, write: (output) => writeChecked(output, bytes) }
 }
 
 /**
@@ -649,12 +624,7 @@ async function mergePptx(path: string, { values }: Record_, output: string): Pro
  * with "=" is not turned into a formula. Plain setCell ops are not subject
  * to the DSL's range-expansion cap, so any sheet size works.
  */
-async function mergeXlsx(
-  path: string,
-  { values }: Record_,
-  output: string,
-  ctx: CommandContext,
-): Promise<Merged> {
+async function mergeXlsx(path: string, { values }: Record_, ctx: CommandContext): Promise<Merged> {
   const found: Hit[] = []
   const before = new Map<string, string>()
   const ops: Record<string, unknown>[] = []
@@ -692,7 +662,7 @@ async function mergeXlsx(
   return {
     found,
     before,
-    write: async () => {
+    write: async (output) => {
       if (!ops.length) return await writeChecked(output, source)
       const r = await runWorkbookDsl(source, ops, undefined, ctx, { sourcePath: path })
       await writeWorkbook(source, r.edits, output, {

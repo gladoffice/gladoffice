@@ -7,7 +7,7 @@ export const mergeCommand: CommandDef = {
   summary:
     'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object, or mail-merge an array of records.',
   usage:
-    'merge <template.docx|pptx|xlsx> --data <json-file|csv-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error] [--password <pw>]',
+    'merge <template.docx|pptx|xlsx> --data <json-file|csv-file|inline-json|-> --out <path> [--split] [--labels] [--force] [--on-missing keep|error] [--password <pw>]',
   options: [
     {
       name: 'data',
@@ -25,6 +25,11 @@ export const mergeCommand: CommandDef = {
       name: 'split',
       description:
         'records: one file per record (any format) instead of one docx with a section per record',
+    },
+    {
+      name: 'labels',
+      description:
+        "records: the docx's first table is a sheet of labels; its first cell is written once per record into the cells of its width",
     },
     {
       name: 'force',

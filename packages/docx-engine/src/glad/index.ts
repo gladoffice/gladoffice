@@ -4,6 +4,7 @@ export { injectIntoSectPr } from '../section'
 export { blockRunGroups } from '../parse-block-passes'
 export { convertibleHyperlink, themedRFonts } from '../parse-props'
 export { countChanges, settleInBody } from './changes-outside'
+export { fieldsAsText, labelSheet, repeatRows } from './merge-markup'
 export { replaceInPart, type FindHits } from './replace-text'
 export { replaceOutside, settleOutside } from './settle-outside'
 export {

@@ -342,6 +342,31 @@ export async function exportEpubFrom(
   }
 }
 
+/** The page as an HTML document, its fonts not in it. */
+export async function pageHtml({ doc, editor, ...ctx }: ExportCtx): Promise<string> {
+  // the HTML writer loads on use: no part of Docs' first open
+  const [{ documentLanguage }, { buildStandaloneHtml }] = await Promise.all([
+    import('@gladoffice/templates/detect-lang'),
+    import('./html-export'),
+    waitForFullContent(editor!.view),
+  ])
+  const root = editor!.view.dom as HTMLElement
+  const textWidthPx = Number.parseFloat(
+    getComputedStyle(root).getPropertyValue('--section-content-w'),
+  )
+  return buildStandaloneHtml(root, {
+    title: fileStem(doc!.fileName),
+    // the language of the document's text, else the interface's (docs/spec/editors.md)
+    ...documentLanguage(
+      editor!.state.doc.textBetween(0, editor!.state.doc.content.size, '\n'),
+      getLang(),
+    ),
+    textWidthPx: Number.isFinite(textWidthPx) ? textWidthPx : root.clientWidth,
+    styles: doc!.parsed.styles,
+    ...besidePage({ ...ctx, doc, editor }),
+  })
+}
+
 /** Resolves true only when the HTML file reached its destination (or `take` took it). */
 export async function exportHtmlFrom(
   ctx: ExportCtx,
@@ -354,28 +379,15 @@ export async function exportHtmlFrom(
   const { doc, editor } = ctx
   if (!doc || !editor) return false
   await nextPaint()
-  // the HTML writer loads on use: no part of Docs' first open
-  const [{ documentLanguage }, { buildStandaloneHtml, htmlExportFiles }] = await Promise.all([
-    import('@gladoffice/templates/detect-lang'),
+  // what pageHtml waits for, first: a document replaced meanwhile is not read
+  const [{ htmlExportFiles }] = await Promise.all([
     import('./html-export'),
+    import('@gladoffice/templates/detect-lang'),
     waitForFullContent(editor.view),
   ])
   if (!isCurrent()) return false
+  const html = await pageHtml(ctx)
   const root = editor.view.dom as HTMLElement
-  const textWidthPx = Number.parseFloat(
-    getComputedStyle(root).getPropertyValue('--section-content-w'),
-  )
-  const html = buildStandaloneHtml(root, {
-    title: fileStem(doc.fileName),
-    // the language of the document's text, else the interface's (docs/spec/editors.md)
-    ...documentLanguage(
-      editor.state.doc.textBetween(0, editor.state.doc.content.size, '\n'),
-      getLang(),
-    ),
-    textWidthPx: Number.isFinite(textWidthPx) ? textWidthPx : root.clientWidth,
-    styles: doc.parsed.styles,
-    ...besidePage(ctx),
-  })
   const name =
     format === 'folder' ? `${fileStem(doc.fileName)}-html.zip` : `${fileStem(doc.fileName)}.html`
   try {

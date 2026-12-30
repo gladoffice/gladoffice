@@ -1,71 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Mail merge over records (docs/spec/cli-merge.md): repeating table rows over an array
-// field, one Word document of a section per record, and the file names of --split.
+// The copies of a mail merge (docs/spec/cli-merge.md) as one Word document of a section each,
+// and the names of a file each.
 import { MERGE_FIELD as PLACEHOLDER } from '@gladoffice/platform/text'
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { escapeMarkup } from '@gladoffice/platform/escape'
+import { strFromU8, strToU8, zipSync } from 'fflate'
 import { tagAttributes, withoutFallbacks } from '@gladoffice/ooxml-repair/opc'
-import { CliError, EXIT } from '../result'
 
-/** a record's array fields by their dotted key (`items`, `order.lines`) */
-export type Arrays = Map<string, unknown[]>
-
-/** the array a placeholder key reads from, and the field path inside its entries */
-export function arrayField(key: string, arrays: Arrays): { array: string; field: string } | null {
-  const parts = key.split('.')
-  for (let n = parts.length; n > 0; n--) {
-    const array = parts.slice(0, n).join('.')
-    if (arrays.has(array)) return { array, field: parts.slice(n).join('.') }
+/** the copies cannot be told apart in one document */
+export class SharedBookmarkError extends Error {
+  constructor(readonly bookmark: string) {
+    super(`two records would share the bookmark ${bookmark}`)
   }
-  return null
 }
-
-/** an entry's field as text: a scalar entry is itself; an object's field by its dotted path */
-function entryText(entry: unknown, field: string): string {
-  let v: unknown = entry
-  for (const part of field ? field.split('.') : []) {
-    v = v !== null && typeof v === 'object' ? (v as Record<string, unknown>)[part] : undefined
-  }
-  if (v === null || v === undefined || typeof v === 'object') return ''
-  return String(v).replace(/\0/g, '')
-}
-
-const ROW = /<tr\b[^>]*>[\s\S]*?<\/tr>/g
-
-/**
- * A table's HTML with every row that names an array field (`{{items.name}}`) repeated once
- * per entry of the longest array it names, each copy filled from its entry; an empty array
- * removes the row. Fill scalar fields in the same pass so entry text stays literal.
- */
-export function expandRows(
-  html: string,
-  arrays: Arrays,
-  scalar: (match: string, key: string) => string,
-  expanded: Map<string, number>,
-): string {
-  return html.replace(ROW, (row) => {
-    const named: string[] = []
-    for (const [match, key] of row.matchAll(PLACEHOLDER)) {
-      const field = arrayField(key!, arrays)
-      if (!field) continue
-      named.push(field.array)
-      expanded.set(match, (expanded.get(match) ?? 0) + 1)
-    }
-    if (!named.length) return row.replace(PLACEHOLDER, scalar)
-    const count = Math.max(...named.map((a) => arrays.get(a)!.length))
-    return Array.from({ length: count }, (_, i) =>
-      row.replace(PLACEHOLDER, (m, key: string) => {
-        const at = arrayField(key, arrays)
-        if (!at) return scalar(m, key)
-        return escapeMarkup(entryText(arrays.get(at.array)![i], at.field)).replace(/\n/g, '<br>')
-      }),
-    ).join('')
-  })
-}
-
-/** whether a table's text names an array field */
-export const namesArray = (text: string, arrays: Arrays): boolean =>
-  arrays.size > 0 && [...text.matchAll(PLACEHOLDER)].some((m) => !!arrayField(m[1]!, arrays))
 
 const BODY = /<w:body>([\s\S]*)<\/w:body>/
 
@@ -80,14 +25,32 @@ function splitSection(body: string): [content: string, section: string] {
   return tail.includes('<w:sectPr') ? [body.slice(0, at), tail.trim()] : [body, '']
 }
 
+/** The blocks with a section end after them: in their last paragraph, as another one would start a
+ * new page after a full one, such as a sheet of labels. */
+function withSection(body: string, section: string): string {
+  const last =
+    /(?:<w:p(?:\s[^>]*)?\/>|<w:p(?:\s[^>]*[^/])?>(?:(?!<w:p[ >/]|<\/w:p>)[^])*<\/w:p>)\s*$/
+  const paragraph = last.exec(body)?.[0]
+  if (!paragraph || paragraph.includes('<w:sectPr'))
+    return `${body}<w:p><w:pPr>${section}</w:pPr></w:p>`
+  const open = paragraph.replace(/^(<w:p(?:\s[^>]*?)?)\/>/, '$1></w:p>')
+  const placed = /^<w:p\b[^>]*>\s*<w:pPr>/.test(open)
+    ? open.replace(/<w:pPrChange\b|<\/w:pPr>/, (at) => section + at)
+    : open.replace(
+        /^<w:p\b[^>]*>(?:\s*<w:pPr\/>)?/,
+        (at) => `${at.replace(/\s*<w:pPr\/>/, '')}<w:pPr>${section}</w:pPr>`,
+      )
+  return body.slice(0, body.length - paragraph.length) + placed
+}
+
 /**
  * One Word document from the merged copies, each record a section of its own that starts on
  * a new page (the template's own section properties close each one). The first copy's
  * package carries the rest; bookmarks are renamed per copy and paragraph ids dropped, so
  * nothing repeats; drawing ids are renumbered by the save's Office repair.
  */
-export function joinDocx(copies: readonly Uint8Array[]): Uint8Array {
-  const parts = unzipSync(copies[0]!)
+export function joinCopies(copies: readonly Record<string, Uint8Array>[]): Uint8Array {
+  const parts = { ...copies[0]! }
   const xml = strFromU8(parts['word/document.xml']!)
   const extras = Object.keys(parts).filter((path) =>
     /^word\/(?:footnotes|endnotes|comments(?:Extended|Ids|Extensible)?)\.xml$/.test(path),
@@ -102,9 +65,8 @@ export function joinDocx(copies: readonly Uint8Array[]): Uint8Array {
     for (const m of source.matchAll(hex)) used.add(parseInt(m[2]!, 16))
   }
   let next = 1
-  const bodies = copies.map((bytes, i) => {
+  const bodies = copies.map((files, i) => {
     if (!i) return BODY.exec(xml)?.[1] ?? ''
-    const files = unzipSync(bytes)
     const ids = new Map<string, string>()
     function replace(head: string, id: string, base: number) {
       const key = base + ':' + id.toUpperCase()
@@ -149,9 +111,7 @@ export function joinDocx(copies: readonly Uint8Array[]): Uint8Array {
   )
   const content = bodies.map((body) => splitSection(body)[0])
   const joined = content
-    .map((body, i) =>
-      i < content.length - 1 ? `${body}<w:p><w:pPr>${section}</w:pPr></w:p>` : body,
-    )
+    .map((body, i) => (i < content.length - 1 ? withSection(body, section) : body))
     .join('')
   sharedBookmark(joined)
   parts['word/document.xml'] = strToU8(
@@ -174,10 +134,7 @@ function sharedBookmark(body: string): void {
     const name = attributes.get('w:name') ?? ''
     const id = attributes.get('w:id') ?? ''
     if ((name !== '_GoBack' && names.has(name)) || ids.has(id))
-      throw new CliError(
-        EXIT.conversion,
-        `merge: two records would share the bookmark ${name || id}; use --split to write one file per record`,
-      )
+      throw new SharedBookmarkError(name || id)
     names.add(name)
     ids.add(id)
   }
