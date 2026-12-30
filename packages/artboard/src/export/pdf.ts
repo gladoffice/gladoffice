@@ -163,7 +163,8 @@ function linkBoxes(node: HTMLElement) {
     // words may run over several lines
     const boxes = el.dataset.elId ? [el.getBoundingClientRect()] : [...el.getClientRects()]
     return boxes.map((box) => ({
-      ...(page ? { page } : { url }),
+      page,
+      url: page ? undefined : url,
       x: box.left - origin.left,
       y: box.top - origin.top,
       width: box.width,
