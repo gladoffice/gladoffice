@@ -4848,15 +4848,10 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
    keeps its line); margins are inline, hence the override. While it is typed in,
    ProseMirror keeps the class but not its trailing break */
 .doc-table
-  td
+  :is(td, th)
   > .doc-nested-table
   + .doc-p-empty:last-child:has(> .ProseMirror-trailingBreak:only-child),
-.doc-table
-  th
-  > .doc-nested-table
-  + .doc-p-empty:last-child:has(> .ProseMirror-trailingBreak:only-child),
-.doc-table td > table.doc-table + .doc-p-empty:last-child,
-.doc-table th > table.doc-table + .doc-p-empty:last-child {
+.doc-table :is(td, th) > table.doc-table + .doc-p-empty:last-child {
   height: 0;
   min-height: 0;
   line-height: 0;
