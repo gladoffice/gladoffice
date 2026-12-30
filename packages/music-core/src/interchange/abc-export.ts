@@ -449,7 +449,8 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
   return { text: [...head, ...body].join('\n') + '\n', report }
 }
 
-const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
+/** a field's text: a bare `%` would start a comment */
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim().replaceAll('%', '\\%')
 
 /** Written ticks of an event (its notated value; tuplet members as written). */
 function written(e: NoteEvent): number {
@@ -668,7 +669,7 @@ function lyricLines(
       tokens.push(
         lyric.text
           .replace(/[_*|~]/g, ' ')
-          .replace(/-/g, '\\-')
+          .replace(/[-%]/g, '\\$&')
           .replace(/\s/g, '~') + (joined ? '-' : ''),
       )
       extend = !!lyric.extend
