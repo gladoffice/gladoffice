@@ -121,6 +121,9 @@ describe('further adjustments', () => {
     expect(flat[0]).toBe(flat[1])
     expect(run('hslRanges', blue, { reds: { saturation: -100 } })).toEqual(blue)
     expect(run('hslRanges', grey, { master: { lightness: 100 } })).toEqual([255, 255, 255, 255])
+    // Master and the reds at −100 add up to grey, no further
+    const all = { saturation: -100 }
+    expect(run('hslRanges', red, { master: all, reds: all })).toEqual([120, 120, 120, 255])
     // an orange (30°) is half way between reds and yellows: half the reds' shift
     const orange = [200, 120, 40, 255]
     const half = run('hslRanges', orange, { reds: { lightness: -100 } })

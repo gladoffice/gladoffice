@@ -52,6 +52,8 @@ export default defineFilter({
     })
     // the height changes by at most π / 2 a cell: the dots' edges are a pixel wide
     const soft = cell / 1.6
+    // a reduced preview's cells of under 3 px cannot show dots: they fade to the even tone
+    const dots = within(cell - 2, 0, 1)
     const cover = [0, 0, 0, 0]
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < width; x++) {
@@ -67,10 +69,8 @@ export default defineFilter({
         const paper = [255, 255, 255]
         for (const { ink, x: ux, y: uy } of turned) {
           const at = height(x * ux + y * uy, y * ux - x * uy)
-          const inked = Math.max(
-            0,
-            Math.min(1, (at - LEVEL[Math.round(cover[ink]!)]!) * soft + 0.5),
-          )
+          const dot = within((at - LEVEL[Math.round(cover[ink]!)]!) * soft + 0.5, 0, 1)
+          const inked = dot * dots + (cover[ink]! / 255) * (1 - dots)
           if (ink < 3) paper[ink]! *= 1 - inked
           else for (let c = 0; c < 3; c++) paper[c]! *= 1 - inked * 0.92
         }

@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyImageOps } from '../src/agent'
 import { FILTERS } from '../src/agent/catalog'
+import { masked } from '../src/adjust/maths'
 import { PictureDoc } from '../src/doc'
 import type { FilterDef, FilterValues } from '../src/filters/def'
 import comic from '../src/filters/comic'
@@ -65,6 +66,22 @@ describe('light and style effects', () => {
     }
   })
 
+  it('the colour of transparent pixels changes nothing beside them', () => {
+    const over = (v: number) => made(80, 20, (x) => (x < 40 ? [80, 80, 80, 255] : [v, v, v, 0]))
+    for (const def of EFFECTS) {
+      const [black, white] = [0, 255].map((v) => run(def, over(v)))
+      for (let x = 0; x < 80; x++)
+        if (pixel(black!, x, 10)[3])
+          expect(pixel(white!, x, 10), `${def.name} at ${x}`).toEqual(pixel(black!, x, 10))
+    }
+  })
+
+  it('half selected, a colour moved over transparency keeps its strength', () => {
+    const out = solid(1, 1, [0, 255, 0, 255])
+    masked(blank(1, 1), out, Uint8Array.of(128))
+    expect(pixel(out, 0, 0)).toEqual([0, 255, 0, 128])
+  })
+
   it('light leak lights the side its angle names, red furthest in, and only ever adds light', () => {
     const src = made(80, 60, () => [60, 60, 60])
     const column = (p: Pixels, x: number, c: number) => {
@@ -100,6 +117,12 @@ describe('light and style effects', () => {
     for (const v of [40, 128, 210]) {
       const out = run(halftone, solid(160, 160, [v, v, v, 255]), values)
       expect(Math.abs(mean(out, 0) - v)).toBeLessThan(20)
+    }
+    // a reduced preview, whose cells are too small for dots, has the same tone
+    const grey = solid(160, 160, [128, 128, 128, 255])
+    for (const cellSize of [1, 2, 2.5]) {
+      const small = mean(run(halftone, grey, { ...values, cellSize, angle: 0 }), 0)
+      expect(Math.abs(small - 137), `cell ${cellSize}`).toBeLessThan(12)
     }
     const white = solid(20, 20, [255, 255, 255, 255])
     expect(run(halftone, white, values).data).toEqual(white.data)

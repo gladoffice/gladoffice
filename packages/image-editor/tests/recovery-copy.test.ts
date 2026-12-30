@@ -293,10 +293,12 @@ describe('recoveryBytes', () => {
     )
     const mask = decodePsd(clipped).layers[1]!.mask!
     expect(at(mask.pixels, 0, 0)).toEqual([133, 133, 133, 128])
-    for (const id of ['temperatureTint', 'desaturate']) {
+    for (const id of ['temperatureTint', 'desaturate', 'hslRanges']) {
       const doc = new PictureDoc(4, 4, solid(4, 4, [190, 70, 30, 255]))
       const values = adjustmentDef(id)!.defaults({} as never)
       if (id === 'temperatureTint') Object.assign(values, { temperature: 53, tint: -27 })
+      if (id === 'hslRanges')
+        Object.assign(values, { reds: { hue: 0.9, saturation: 0, lightness: 0 } })
       const layer = addAdjustmentLayer(doc, id, values, id)
       layer.mask = makeLayer(mask.pixels, '')
       layer.opacity = 0.53

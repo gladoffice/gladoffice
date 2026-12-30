@@ -2799,7 +2799,8 @@ download failed, so choosing it again retries`). Blur Background's subject searc
   point text. Photoshop's own text-on-path record lives in the type engine data, which
   ag-psd reads (`textPath`) but cannot write, so Photoshop sees point text. A Photoshop text on a
   path opens on its path (Beta, 2026-12-30): its Bézier segments and where the text starts on them;
-  one on the path's other side (Flip) opens as point text, as we do not draw it. It stays as
+  one on the path's other side (Flip) opens as point text, as we do not draw it. Where Photoshop's
+  text ends before the path does, that end is not kept. It stays as
   Photoshop drew it until its text or style is changed, and is saved with its path in our record. The AI's `text` op takes
   `path` (`[x, y]` points, a polyline) and `pathOffset`. Acceptance: `characters on a path
 follow its direction and stop at its end`, `a click on the work path with Text starts text

@@ -285,6 +285,11 @@ describe('PSD type layers', () => {
       [1684, 605, 1564, 987],
     ]
     at.forEach((point, i) => point.forEach((v, k) => expect(v).toBeCloseTo(drawn[i]![k]!, 3)))
+    // on the path's other side: point text at its anchor, not a paragraph in the path's box
+    const flipped = structuredClone(data)
+    flipped.textPath!.data!.pathData.reversed = true
+    const point = textFromPsd(flipped, { pixels })!.spec
+    expect([point.path, point.frame, point.x]).toEqual([undefined, undefined, 438])
     // t = 0.07689 on the first segment lies 10 px along it
     expect(offset).toBeGreaterThan(9)
     expect(offset).toBeLessThan(11)

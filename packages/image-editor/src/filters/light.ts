@@ -1,11 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the light and style effects share (docs/spec/image-editor.md, More adjustments and
-// filters → Light and style effects): linear light, and chance that is the same on every run.
+// filters → Light and style effects): linear light, a blurred lightness, and chance that is the
+// same on every run.
+import { luma } from '../adjust/maths'
+import type { Pixels } from '../pixels'
+import { blurValues } from './blur'
 
 const GAMMA = 2.2
 /** a channel's value (0–255) as linear light (0–1), and back */
 export const LINEAR = Float32Array.from({ length: 256 }, (_, v) => (v / 255) ** GAMMA)
 export const encodeLinear = (v: number) => 255 * v ** (1 / GAMMA)
+
+/** the luma (0–255) of `p` blurred by `sigma` px, weighted by alpha: what is transparent has no say */
+export function blurredLuma({ width, height, data }: Pixels, sigma: number): Float32Array {
+  const out = new Float32Array(width * height)
+  let clear = false
+  for (let p = 0, i = 0; p < out.length; p++, i += 4) {
+    const a = data[i + 3]! / 255
+    clear ||= a < 1
+    out[p] = luma(data[i]!, data[i + 1]!, data[i + 2]!) * a
+  }
+  blurValues(out, width, height, sigma)
+  if (!clear) return out
+  const alpha = Float32Array.from(out, (_, p) => data[p * 4 + 3]! / 255)
+  blurValues(alpha, width, height, sigma)
+  for (let p = 0; p < out.length; p++) if (alpha[p]) out[p]! /= alpha[p]!
+  return out
+}
 
 /** a hash of (x, y, layer) as a number in [−1, 1) (lowbias32) */
 export function hash(x: number, y: number, layer: number): number {

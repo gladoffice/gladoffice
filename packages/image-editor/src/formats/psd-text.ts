@@ -354,8 +354,9 @@ export function textFromPsd(
   const size = firstSize(list, base)
   const path = record.path ?? pathFrom(data, t[4]!, t[5]!, scale)
   // a box text's frame, from the transform's origin; its points scale with the transform as the
-  // sizes do (Photoshop gives a text on a path one too, round the path)
-  const bounds = data.shapeType === 'box' && !vertical && !path ? data.boxBounds : undefined
+  // sizes do (Photoshop gives a text on a path, `type` 2, one too, round the path)
+  const onPath = path || data.textPath?.data?.type === 2
+  const bounds = data.shapeType === 'box' && !vertical && !onPath ? data.boxBounds : undefined
   const framed =
     bounds?.length === 4 &&
     bounds.every(Number.isFinite) &&

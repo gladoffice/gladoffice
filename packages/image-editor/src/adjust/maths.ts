@@ -192,8 +192,9 @@ export function hslShift(
     if (c0 > 0)
       h = max === r ? ((g - b) / c0 + 6) % 6 : max === g ? (b - r) / c0 + 2 : (r - g) / c0 + 4
     shiftOf(c0 > 0 ? h * 60 : NaN, at)
-    const sat = 1 + at.saturation / 100
-    const light = at.lightness / 100
+    // Master and a colour's shift add up, at most to the end of the scale
+    const sat = Math.max(0, 1 + at.saturation / 100)
+    const light = Math.max(-1, Math.min(1, at.lightness / 100))
     h = (h + (((at.hue % 360) + 360) % 360) / 60) % 6
     // the chroma scaled by the saturation, within what the lightness allows
     const c = Math.min(c0 * sat, 1 - Math.abs(2 * l - 1))
@@ -230,7 +231,10 @@ export const desaturate: Render = (src, dst) => {
   }
 }
 
-/** keeps `dst` to the selection: each pixel moves from `src` toward `dst` by the mask's weight */
+/**
+ * keeps `dst` to the selection: each pixel moves from `src` toward `dst` by the mask's weight,
+ * its colour weighted by alpha, or one moved over transparency would darken
+ */
 export function masked(src: Pixels, dst: Pixels, mask: Uint8Array): void {
   const s = src.data
   const o = dst.data
@@ -238,7 +242,11 @@ export function masked(src: Pixels, dst: Pixels, mask: Uint8Array): void {
     const w = mask[p]!
     if (w === 255) continue
     const i = p * 4
-    for (let c = 0; c < 4; c++) o[i + c] = s[i + c]! + ((o[i + c]! - s[i + c]!) * w) / 255
+    const from = s[i + 3]! * (255 - w)
+    const to = o[i + 3]! * w
+    const a = from + to
+    if (a) for (let c = i; c < i + 3; c++) o[c] = (s[c]! * from + o[c]! * to) / a
+    o[i + 3] = a / 255
   }
 }
 

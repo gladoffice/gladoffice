@@ -14492,6 +14492,31 @@
         "group": "picture",
         "needs": "app"
       },
+      "comic": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "colorSteps": {
+            "maximum": 12,
+            "minimum": 2,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "lineWidth": {
+            "maximum": 10,
+            "minimum": 0.5,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "filter"
+      },
       "contentAwareFill": {
         "fields": {
           "expand": {
@@ -15211,6 +15236,25 @@
         },
         "group": "filter"
       },
+      "glitch": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "variation": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "group": "filter"
+      },
       "gradient": {
         "fields": {
           "colors": {
@@ -15290,6 +15334,57 @@
           }
         },
         "group": "layer"
+      },
+      "halation": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "radius": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
+          "threshold": {
+            "maximum": 254,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "filter"
+      },
+      "halftone": {
+        "fields": {
+          "angle": {
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number"
+          },
+          "cellSize": {
+            "maximum": 100,
+            "minimum": 3,
+            "type": "number",
+            "unit": "px"
+          },
+          "inks": {
+            "enum": [
+              "colorInks",
+              "blackAndWhite"
+            ]
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "filter"
       },
       "healingBrush": {
         "fields": {
@@ -15741,6 +15836,42 @@
         },
         "group": "adjust"
       },
+      "lightLeak": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "angle": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "hue": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "size": {
+            "maximum": 100,
+            "minimum": 5,
+            "type": "number"
+          },
+          "variation": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "group": "filter"
+      },
       "makeAnimation": {
         "fields": {},
         "group": "frames",
@@ -15885,6 +16016,34 @@
           }
         },
         "group": "pixel"
+      },
+      "pencilSketch": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "monochromatic": {
+            "type": "boolean"
+          },
+          "radius": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
+          "shading": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "filter"
       },
       "photoFilter": {
         "fields": {

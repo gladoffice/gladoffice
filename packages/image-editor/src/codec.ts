@@ -689,13 +689,17 @@ export async function saveBytes(
   return done.bytes
 }
 
-/** the adjustments a PSD opens as another one that looks the same (`AdjustmentDef.psd`) */
+/**
+ * the adjustments a PSD opens as another one that looks the same, or HSL by colour, which may:
+ * PSD holds its shifts in whole numbers (`AdjustmentDef.psd`)
+ */
 async function othersInPsd(layers: readonly LayerData[]) {
   if (!layers.some((l) => l.adjustment)) return []
   const { adjustmentDef } = await import('./adjust/registry')
-  return layers.flatMap(({ adjustment }, index) =>
-    adjustment && !adjustmentDef(adjustment.id)!.psd.read ? [{ index, adjustment }] : [],
-  )
+  return layers.flatMap(({ adjustment }, index) => {
+    const psd = adjustment && adjustmentDef(adjustment.id)!.psd
+    return psd && (!psd.read || psd.takes) ? [{ index, adjustment }] : []
+  })
 }
 
 /** a recovery copy of more layer pixels than this is flat: making the PSD takes up to 30 bytes for each */

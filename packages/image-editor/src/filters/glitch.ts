@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Filter › Glitch (docs/spec/image-editor.md, More adjustments and filters → Light and style
 // effects): a broken video signal. Some bands of rows slip sideways, round the edge, and red
-// and blue part from green, further in the bands that slipped. The alpha moves with green.
+// and blue part from green, further in the bands that slipped. The alpha moves with green, and
+// a transparent place has no red or blue to give.
 import { within } from './blur'
 import { defineFilter } from './def'
 import { chance } from './light'
@@ -39,9 +40,11 @@ export default defineFilter({
           const i = (y * width + x) * 4
           const at = (x + base) % width
           const green = (y * width + at) * 4
-          d[i] = s[(y * width + Math.min(width - 1, at + apart)) * 4]!
+          const red = (y * width + Math.min(width - 1, at + apart)) * 4
+          const blue = (y * width + Math.max(0, at - apart)) * 4
+          d[i] = s[green]! + ((s[red]! - s[green]!) * s[red + 3]!) / 255
           d[i + 1] = s[green + 1]!
-          d[i + 2] = s[(y * width + Math.max(0, at - apart)) * 4 + 2]!
+          d[i + 2] = s[green + 2]! + ((s[blue + 2]! - s[green + 2]!) * s[blue + 3]!) / 255
           d[i + 3] = s[green + 3]!
         }
       top += deep
