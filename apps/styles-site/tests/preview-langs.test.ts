@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { readerTranslation } from '@gladoffice/templates/build-translations'
+import { readFamilies, readerTranslation } from '@gladoffice/templates/build-translations'
 import { applyTranslation } from '@gladoffice/templates/translations-core'
 import { previewVariants, renderHash } from '../scripts/preview-jobs.mjs'
 import {
@@ -99,7 +99,7 @@ describe('per-language renders', () => {
     expect(original.hash).toBe(renderHash(readFileSync(join(root, 'templates', `${id}.json`))))
     for (const v of variants.slice(1)) {
       const tr = await readerTranslation(template, v.lang, root)
-      expect(v.doc(), v.lang).toEqual(applyTranslation(template, tr!, v.lang))
+      expect(v.doc(), v.lang).toEqual(applyTranslation(template, tr!, v.lang, readFamilies()))
       expect(v.uiLang).toBe(v.lang)
     }
     const fr = variants[1]!.doc()
