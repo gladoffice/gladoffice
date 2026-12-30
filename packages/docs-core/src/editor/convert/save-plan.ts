@@ -283,7 +283,11 @@ function* planSave(
     (original.textboxes ?? []).reduceRight(
       (out, box, i) =>
         box.zNormalized && !ranked.some((c) => c.index === i && c.zChanged)
-          ? applyShapeZOrderAt(out, { shapeId: box.shapeId, boxIndex: i }, box.z ?? 0)
+          ? applyShapeZOrderAt(
+              out,
+              { shapeId: box.shapeId, boxIndex: i, drawingIndex: box.drawingIndex },
+              box.z ?? 0,
+            )
           : out,
       xml,
     )
@@ -608,7 +612,8 @@ function* planSave(
           if (textboxSizes) xml = patchTextboxSizes(xml, textboxSizes)
           if (textboxStyles) xml = patchShapeStyles(xml, textboxStyles)
           for (const change of [...shapeWrapChanges].sort((a, b) => b.index - a.index)) {
-            const location = { shapeId: change.shapeId, boxIndex: change.index }
+            const { shapeId, drawingIndex, index: boxIndex } = change
+            const location = { shapeId, boxIndex, drawingIndex }
             if (change.wrapChanged) {
               xml = applyShapeWrapForSaveAt(
                 xml,

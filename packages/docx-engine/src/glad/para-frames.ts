@@ -40,7 +40,7 @@ function frameOf(a: Record<string, string>): ParaFrame | undefined {
     y || a['w:vAnchor'] === 'text' || a['w:yAlign'] === 'inline'
       ? undefined
       : one('w:yAlign', Y_ALIGNS)
-  if (w <= 0 && !x && !y && !xAlign && !yAlign) return undefined
+  if (w <= 0 && h <= 0 && !x && !y && !xAlign && !yAlign) return undefined
   // without an anchor Word measures a number from the page and aligns in the margins
   const hAnchor = one('w:hAnchor', ANCHORS) ?? (x ? 'page' : 'margin')
   const vAnchor = one('w:vAnchor', ANCHORS) ?? (a['w:yAlign'] ? 'margin' : y ? 'page' : 'text')
@@ -91,6 +91,7 @@ export function withFrame(
   if (own.inCell) return format && rest
   const frame = frameOf({ ...styleFrameAttrs(own.styleId, own.styles), ...attrsOf(framePr) })
   if (!frame) return format && rest
+  frame.own = attrsOf(framePr)
   if (onRight(frame, own.section)) frame.right = true
   return { ...rest, frame }
 }

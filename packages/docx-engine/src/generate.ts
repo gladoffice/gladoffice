@@ -1946,6 +1946,10 @@ function formatPPrChildren(format: ParaFormat | undefined): PPrChild[] {
 
 /** positioned paragraph frame (P19): w:framePr with absolute x/y, Word's attribute order */
 function framePrXml(frame: ParaFrame): string {
+  if (frame.own) {
+    const own = Object.entries(frame.own).map(([name, val]) => `${name}="${escapeXmlAttr(val)}"`)
+    return `<w:framePr ${own.join(' ')}/>`
+  }
   const attrs = frame.wTwips ? [`w:w="${Math.round(frame.wTwips)}"`] : []
   if (frame.hTwips !== undefined) {
     attrs.push(`w:h="${Math.round(frame.hTwips)}"`, `w:hRule="${frame.hRule ?? 'atLeast'}"`)

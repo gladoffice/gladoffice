@@ -53,7 +53,9 @@ export function applyShapeWrapForSaveAt(
     ? candidates.find(
         (drawing) => /<wps:cNvPr\b[^>]*\bid="([^"]+)"/.exec(drawing.xml)?.[1] === location.shapeId,
       )
-    : candidates.filter((drawing) => isBoxDrawing(drawing.xml))[location.boxIndex]
+    : location.drawingIndex !== undefined
+      ? candidates[location.drawingIndex]
+      : candidates.filter((drawing) => isBoxDrawing(drawing.xml))[location.boxIndex]
   if (!selected) return wrapped
   // The first anchor header belongs to this drawing, before any nested drawing
   // in its textbox. Explicit posOffset and every other anchor byte stay intact.

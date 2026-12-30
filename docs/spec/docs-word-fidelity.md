@@ -494,7 +494,7 @@ their VML twins, as Word draws them.
   (docs-picture-tab-ui.md).
 - **Line width and dash.** A line or connector shape draws its own `a:ln w` and `a:prstDash`
   (Word's patterns in line widths: `dash` 4-3, `lgDash` 8-3, `sysDash` 3-1, `dot` 1-3, `sysDot`
-  1-1 and the dash-dot mixes), in the `a:ln` colour (scheme colours included) before the style's
+  1-1 and the dash-dot mixes; a VML stroke's `dashstyle` the same), in the `a:ln` colour (scheme colours included) before the style's
   `a:lnRef`. A box thinner than its stroke grows about the line's centre so the stroke is not cut,
   and a line no taller than its stroke is drawn level.
 - **Groups and canvases.** Children of a group (`wpg:wgp`, nested `wpg:grpSp`) map through each
@@ -1391,7 +1391,8 @@ Read from Word's own PDFs of 69 body files with frames (2026-12-30):
   the page when `w:y` is given, the margin when `w:yAlign` is, else the text. A `w:y` wins over
   `w:yAlign`, and nothing aligns to the text. A missing `w:wrap` is `around`; `none` lets the text
   run through the frame.
-- A paragraph's `w:framePr` fills in attribute by attribute from its style's.
+- A paragraph's `w:framePr` fills in attribute by attribute from its style's; a save writes the
+  paragraph's own attributes back as they were. A `w:x` or `w:y` of 0 is as none (tdf112287B).
 - Paragraphs in a row with the same `w:framePr` are one frame. Without `w:w`, one paragraph is as
   wide as its text, several take the whole column.
 - Different frames in a row are each placed from their own anchor and may overlap; the text keeps
@@ -1405,13 +1406,15 @@ Known limits: CSS wraps text on one side of a float, so a centred frame and one 
 take their lines whole, and a frame past the middle of the column has its text on the left only;
 a frame's `w:h` is not kept for a frame of several paragraphs; a frame whose place on the page is
 above its anchor moves up only while the page is still blank there; a frame that only its
-paragraph style sets is plain text.
+paragraph style sets is plain text; the text of a cell runs under a shape in it that Word wraps
+above and below.
 
 Tests: `packages/docx-engine/tests/body-frames.test.ts` and `apps/docs/tests/para-frame.test.ts`:
 `a missing anchor is the page for a number, the margin for an alignment`, `a paragraph in a table
 cell has no frame`, `a paragraph's frame fills in from its style`, `a frame placed from the page or
 the margin takes its Y from the pagination`, `paragraphs in a row with the same frame are one frame,
-and the text clears the lowest`.
+and the text clears the lowest`, `a changed paragraph keeps its own w:framePr, without its style's`,
+`typing keeps the decorations as they are; new markup of the paragraph makes them anew`.
 
 ## 19. The letter widths of Aptos
 

@@ -63,6 +63,11 @@ describe('bent and curved connectors', () => {
     expect(drawn).toContain('border-image-outset:7px 27px 207px 27px')
   })
 
+  it('five legs turn in the middle by default, and far outside the box when told to', () => {
+    expect(css('bentConnector5')).toContain('M 0 0 L 100 0 L 100 50 L 100 50 L 100 100 L 200 100')
+    expect(css('bentConnector5', { adj2: 352630 })).toContain('L 100 352.63')
+  })
+
   it('a flipped connector starts at the other corner', () => {
     expect(css('bentConnector2', {}, { flipH: true })).toContain('M 200 0 L 0 0 L 0 100')
   })

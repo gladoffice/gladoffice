@@ -21,7 +21,7 @@ describe('positioned frame and text flow parsing', () => {
   it('reads w:framePr geometry and the paragraph text direction', async () => {
     const doc = await parseDocx(await buildDocx({ bodyXml: FRAME_P }))
     const f = doc.blocks[0].format
-    expect(f?.frame).toEqual({
+    expect(f?.frame).toMatchObject({
       hAnchor: 'page',
       wTwips: 2851,
       hTwips: 3241,

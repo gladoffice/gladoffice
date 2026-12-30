@@ -80,8 +80,8 @@ export function paraFrameCss(
   // from the section's left edge
   const x = centered
     ? fromPage
-      ? `(${CONTENT} + ${MARGIN_RIGHT} - ${MARGIN_LEFT} - ${width ?? '0px'})/2`
-      : `(${CONTENT} - ${width ?? '0px'})/2`
+      ? `(${CONTENT} + ${MARGIN_RIGHT} - ${MARGIN_LEFT} - ${width ?? CONTENT})/2`
+      : `(${CONTENT} - ${width ?? CONTENT})/2`
     : `${pt(frame.xAlign ? 0 : frame.xTwips)}${fromPage ? ` - ${MARGIN_LEFT}` : ''}`
 
   if (floats) {
@@ -91,7 +91,10 @@ export function paraFrameCss(
     else if (band && width) styles.push(`margin-right:calc(${CONTENT} - (${x}) - ${width})`)
     else if (frame.hSpaceTwips) styles.push(`margin-${inner}:${pt(frame.hSpaceTwips)}`)
   }
-  if (centered && !width)
+  // a float cannot be centred by its margins; it takes its lines whole anyway
+  if (centered && !width && floats)
+    styles.push(`width:${CONTENT}`, 'text-align:center', `margin-left:calc(${x})`)
+  else if (centered && !width)
     styles.push('margin-left:auto', 'margin-right:auto', `left:calc(${PAST_SECTION}/-2)`)
   else if (!right) {
     if (!frame.xAlign || centered || fromPage) styles.push(`margin-left:calc(${x})`)
@@ -124,9 +127,12 @@ export function paraFrameCss(
  */
 export function frameRowClasses(frames: readonly (string | null)[]): string[] {
   const out = frames.map(() => '')
-  const same = (i: number) => i > 0 && !!frames[i] && frames[i] === frames[i - 1]
+  const parsed = frames.map((json) => json && (JSON.parse(json) as ParaFrame))
+  // as they are laid out, whichever of it the style gives
+  const laid = parsed.map((frame) => frame && JSON.stringify({ ...frame, own: undefined }))
+  const same = (i: number) => i > 0 && !!laid[i] && laid[i] === laid[i - 1]
   const reach = (i: number) => {
-    const frame = JSON.parse(frames[i]!) as ParaFrame
+    const frame = parsed[i] as ParaFrame
     return frame.yTwips + (frame.hTwips ?? 0)
   }
   for (let start = 0; start < frames.length; start++) {
@@ -170,6 +176,7 @@ export const ParaFrameRowExtension = Extension.create({
           )
         },
         needsRecompute: (node) => !!node.attrs.frame,
+        reads: (node) => node.attrs.frame,
       }),
     ]
   },

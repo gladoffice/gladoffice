@@ -25,6 +25,62 @@ function paraEl(attrs: Record<string, unknown>): HTMLParagraphElement {
   return p
 }
 
+it('a centred frame without a width that the page places keeps its text in the middle', () => {
+  const { styles } = paraFrameCss(
+    {
+      xTwips: 0,
+      yTwips: 0,
+      xAlign: 'center',
+      yAlign: 'bottom',
+      hAnchor: 'margin',
+      vAnchor: 'margin',
+    },
+    null,
+  )
+  const content = 'var(--doc-content-w,100%)'
+  expect(styles).toEqual(
+    expect.arrayContaining([
+      'float:left',
+      `width:${content}`,
+      'text-align:center',
+      `margin-left:calc((${content} - ${content})/2)`,
+    ]),
+  )
+})
+
+describe('frames in a row while editing', () => {
+  const frame = JSON.stringify({ wTwips: 2000, xTwips: 100, yTwips: 100 })
+  const para = (text: string) => ({
+    type: 'docParagraph',
+    attrs: { frame },
+    content: [{ type: 'text', text }],
+  })
+  const open = () =>
+    new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: { type: 'doc', content: [para('one'), para('two')] },
+    })
+  const parts = (editor: Editor) => editor.view.dom.querySelectorAll('.doc-para-frame-part').length
+
+  it('typing keeps the decorations as they are; new markup of the paragraph makes them anew', () => {
+    const editor = open()
+    expect(parts(editor)).toBe(2)
+    editor.commands.insertContentAt(2, 'x')
+    expect(parts(editor)).toBe(2)
+    editor.view.dispatch(
+      editor.state.tr.setNodeMarkup(0, undefined, {
+        ...editor.state.doc.child(0).attrs,
+        align: 'center',
+      }),
+    )
+    expect(parts(editor)).toBe(2)
+    editor.view.dispatch(editor.state.tr.setNodeAttribute(0, 'frame', null))
+    expect(parts(editor)).toBe(0)
+    editor.destroy()
+  })
+})
+
 describe('w:framePr paragraph frames', () => {
   it('a page-anchored wrap-around frame floats at its x minus the section margin', () => {
     const frame = {

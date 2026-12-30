@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
+import { mergePPrFormat } from '../src/generate'
 import { parseDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
@@ -16,7 +17,8 @@ describe('w:framePr of body paragraphs (docs-word-fidelity.md, 18)', () => {
     const format = await formatOf(
       framed('w:hSpace="142" w:wrap="around" w:vAnchor="text" w:hAnchor="page" w:x="654" w:y="69"'),
     )
-    expect(format?.frame).toEqual({
+    expect(format?.frame?.wTwips).toBeUndefined()
+    expect(format?.frame).toMatchObject({
       xTwips: 654,
       yTwips: 69,
       hAnchor: 'page',
@@ -39,6 +41,26 @@ describe('w:framePr of body paragraphs (docs-word-fidelity.md, 18)', () => {
     expect(both?.frame?.yAlign).toBeUndefined()
     const text = await formatOf(framed('w:w="1100" w:vAnchor="text" w:yAlign="bottom"'))
     expect(text?.frame?.yAlign).toBeUndefined()
+  })
+
+  it('a height alone makes a frame', async () => {
+    const format = await formatOf(framed('w:h="1440" w:hRule="exact"'))
+    expect(format?.frame).toMatchObject({ hTwips: 1440, hRule: 'exact', vAnchor: 'text' })
+  })
+
+  it("a changed paragraph keeps its own w:framePr, without its style's", async () => {
+    const own = 'w:w="0" w:hSpace="0" w:wrap="around" w:x="1440" w:anchorLock="0"'
+    const docx = await buildDocx({
+      bodyXml: framed(own, '<w:pStyle w:val="Box"/>'),
+      extraStylesXml:
+        '<w:style w:type="paragraph" w:styleId="Box"><w:name w:val="Box"/><w:pPr>' +
+        '<w:framePr w:w="3000" w:hSpace="180" w:anchorLock="1"/></w:pPr></w:style>',
+    })
+    const { blocks } = await parseDocx(docx)
+    const format = { ...blocks[0].format, alignment: 'center' as const }
+    expect(mergePPrFormat(`<w:pPr><w:framePr ${own}/></w:pPr>`, format)).toContain(
+      `<w:framePr ${own}/>`,
+    )
   })
 
   it('a frame that names no place is plain text', async () => {

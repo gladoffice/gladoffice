@@ -67,6 +67,8 @@ export interface BlockDecorationSpec {
   build: (doc: PmNode) => Decoration[]
   /** a touched block whose current content forces a rebuild */
   needsRecompute: (node: PmNode) => boolean
+  /** the decorations read only this of a block: a block that keeps it needs no rebuild */
+  reads?: (node: PmNode) => unknown
   /** inputs outside the document (display modes): a change rebuilds on the next transaction */
   signature?: () => string
 }
@@ -87,9 +89,21 @@ export function blockDecorationPlugin(spec: BlockDecorationSpec): Plugin<BlockDe
         const sig = spec.signature?.() ?? ''
         if (sig !== old.sig) return compute(tr.doc)
         if (!tr.docChanged) return old
-        const touched = localEditBlocks(tr)
-        if (!touched) return compute(tr.doc)
+        const local = localEditBlocks(tr)
+        if (!local) return compute(tr.doc)
         const mapped = old.set.map(tr.mapping, tr.doc)
+        const { reads } = spec
+        const back = tr.mapping.invert()
+        // text typed in a block leaves its decorations alone; a step over the block's own
+        // markup drops them, whatever it puts there
+        const kept = (offset: number) => {
+          const { node, index } = tr.doc.childAfter(offset)
+          if (!reads || !node || reads(node) !== reads(tr.before.child(index))) return false
+          const end = offset + node.nodeSize
+          const before = old.set.find(back.map(offset), back.map(end))
+          return mapped.find(offset, end).length === before.length
+        }
+        const touched = new Set([...local].filter((offset) => !kept(offset)))
         if (touchedNeedsRecompute(tr, touched, mapped, spec.needsRecompute)) return compute(tr.doc)
         return { set: mapped, sig }
       },
