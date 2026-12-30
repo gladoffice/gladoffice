@@ -3336,6 +3336,9 @@ the sheet scrolls`, `an object left in place by a scroll lies where a new one wo
   error is a gap, as in the stored points of a file. Where the file's cached value stands in for
   a formula the engine cannot compute (`formula-cached-fallback.ts`), a chart reads that value for
   its numbers and categories too, until an edit ends the fallback for cell and chart alike.
+  Rows or columns inserted or deleted among its cells give a chart a point more or less at once,
+  on the sheet and in its stored copy (`a chart over a deleted or inserted row has a point less or
+more, also one edited before`).
   Each range read checks the edit journal at most once for changes to formula inputs.
   Acceptance (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
 has, in another calculation and its Undo`, `a chart with cached values shows and saves

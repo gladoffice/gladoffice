@@ -551,6 +551,15 @@ export function installJournalListener(deps: JournalListenerDeps) {
       })
       refreshLazyVisuals(state)
       redrawCellVisuals(state)
+      // a chart over these lines has a point more or less; the one before them, as a range
+      // whose last line went ends there
+      const from = Math.max(0, structuralOp.index - 1)
+      queueChartDataSync(structuralSheetId, {
+        startRow: structuralOp.kind.endsWith('rows') ? from : 0,
+        endRow: Infinity,
+        startColumn: structuralOp.kind.endsWith('rows') ? 0 : from,
+        endColumn: Infinity,
+      })
       moveFilters(state, structuralSheetId, structuralOp)
       movePivotSources(state, structuralSheetId, structuralOp)
       // Allow-edit ranges are kept in screen space; the page-break
