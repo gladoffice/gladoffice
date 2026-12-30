@@ -199,6 +199,15 @@ describe('directory entries', () => {
     await expect(assertZipInflatesWithinLimits(bytes, small)).rejects.toThrow(/directory/)
   })
 
+  it('refuses a directory entry that declares no bytes and carries some', async () => {
+    for (const method of [undefined, 'store'] as const) {
+      const bytes = await onePart(300, 0, { method, name: 'payload/' })
+      await expect(assertZipInflatesWithinLimits(bytes, LIMITS)).rejects.toThrow(
+        'directory entry payload/ carries data',
+      )
+    }
+  })
+
   it('refuses a directory entry that declares any uncompressed bytes', async () => {
     // fflate's unzipSync allocates what a deflated entry declares, a directory included
     const zip = new JSZip()
