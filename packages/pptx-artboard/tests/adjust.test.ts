@@ -56,6 +56,7 @@ describe('adjustment handles', () => {
     expect(await deck('rect')).toEqual([0, 0, 300, 150])
     expect(await deck('chevron')).toEqual([75, 0, 150, 150])
     expect(await deck('ellipse')).toEqual([44, 22, 212, 106])
+    expect(await deck('pie')).toEqual([0, 0, 300, 150])
     expect(await deck('homePlate')).toEqual([0, 0, 263, 150])
     expect(await deck('homePlate', ' flipH="1"')).toEqual([38, 0, 263, 150])
     // a centred line that does not wrap has the whole width about the same middle
