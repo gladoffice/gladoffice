@@ -173,6 +173,17 @@ describe('bone commands', () => {
     expect(editor.displayProject).toBe(before)
   })
 
+  it("typing a previewed bone's old value again shows the old pose", () => {
+    load(rig(), 'animate')
+    editor.timeline.setAutoKey(false)
+    editor.playback.seek(250)
+    editBone(editor, 'arm', { rotation: 40 })
+    expect(editor.displayedPose.arm.rotation).toBe(40)
+    editBone(editor, 'arm', { rotation: 0 })
+    expect(editor.displayedPose.arm.rotation).toBe(0)
+    expect(editor.document.canUndo()).toBe(false)
+  })
+
   it('detaching or deleting with a pose previewed (auto-key off) keeps the part where it is shown (review 2026-12-04)', () => {
     for (const act of [
       () => setNodesBone(editor, ['upper'], null),

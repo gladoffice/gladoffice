@@ -225,7 +225,8 @@ drawn, at least 0.01); the setup pose has none, since there the drawing itself i
     tracks), exactly as shapes do; with auto-key off, a property that already has keys
     still gets a key (as shapes do), and one without a track is a preview that the next
     seek discards; the first such preview after auto-key was turned off shows the toast
-    "Auto-key is off: this pose is not saved." (once until auto-key is switched again).
+    "Auto-key is off: this pose is not saved." (once until auto-key is switched again);
+    giving the property its keyed value again shows that value.
     Auto-key creating a bone track after time 0 also writes a key at 0 with the value
     before the edit, as for shapes;
   - dragging an **IK target** moves it; the chain follows live. Dragging a bone inside an
@@ -721,6 +722,7 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `Alt-dragging a bone in Design mode leaves parts and children in place`
 - `rotating a bone in Animate mode with auto-key writes a rotation keyframe`
 - `a bone pose previewed with auto-key off shows a toast once`
+- `typing a previewed bone's old value again shows the old pose`
 - `auto-key keys a bone's start value at 0 when it creates the track later`
 - `deleting a bone reparents its children, detaches its parts and removes its tracks and IK`
 - `reparenting a bone keeps its world place and refuses its own descendant`

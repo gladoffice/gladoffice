@@ -1373,7 +1373,9 @@ just before the release still snaps the rotation`;
   and say why ("Add animation to export video or GIF."). Options that do not apply to a
   tab are hidden, not disabled (Loop only for Animated SVG, starting as the document's
   Loop; Copy not for PNG, PDF, video, GIF and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
-  the animated SVG adds "-animated", so it never replaces the static one. A frame export
+  the animated SVG adds "-animated", so it never replaces the static one, and it writes two
+  keys at one time, a jump, 0.1 ms apart (CSS merges two keyframes at one percentage;
+  `two keys at one time stay a jump in the animated SVG`). A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
 - **APNG and animated WebP** (Beta, owner 2026-11-12):
@@ -2025,9 +2027,13 @@ gets the note `io.vector.simplified`.
     is put at a place of its own, as PDFium's text page leaves out one that repeats another in
     nearly the same place. Glyph places are read in the text object's own space, and the file's
     matrix places them.
+  - _The codes D800 to EAFF_ of a composite font (rarer Han characters in a GBK-coded one, high
+    glyph numbers in Identity-H) are more than PDFium has characters it leaves alone: the copy
+    gives them characters past U+FFFF, which PDFium tells but does not take, so each composite
+    font is in the copy a second time, on a page of its own, where these codes have plain
+    characters (`the codes D800 to EAFF of a composite font are outlined`).
   - _Not outlined, so noted:_ a Type 3 font's text, a composite font that is not embedded,
-    the codes D800 to EAFF of a composite font (PDFium has too few characters it leaves alone;
-    in a Unicode-coded font these are surrogates and private use, in a GBK one rarer Han characters), and all text where the copy cannot be made: a file over
+    and all text where the copy cannot be made: a file over
     `paintMegabytes`, a page past `paintCharacters`.
   - _Known limit:_ a font that has only the small capital of a letter, and says it is the plain
     letter, cannot be told from the plain font by what PDFium gives.
