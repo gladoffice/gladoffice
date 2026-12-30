@@ -362,7 +362,7 @@
     }
     const geometry = (event?: Event) => {
       // the menus' own scrolling keeps them open
-      if (event && wrap?.contains(event.target as Node)) return
+      if (event?.target instanceof Node && wrap?.contains(event.target)) return
       closeAll()
       positionGutter()
     }

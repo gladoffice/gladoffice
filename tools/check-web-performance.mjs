@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Lighthouse desktop on / against quality.md (Budgets): performance 95 or higher,
 // accessibility 100, and no editor, engine, WASM or font request before first
-// contentful paint. usage: node check-web-performance.mjs [lighthouse.json] [dist]
+// contentful paint; what the page's own HTML names, and the shared interface code, may load. usage: node check-web-performance.mjs [lighthouse.json] [dist]
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+/** An editor's list also holds the parts it shares with the shell; Home may load those early. */
+const SHARED =
+  /^(?:packages\/(?:ui|platform|ai-web|bridge-protocol|i18n|ooxml-repair)\/|node_modules\/lucide\/|virtual:)/
+
 /** What a request before first contentful paint must not be; null when it may be. */
-function lateOnly(url, editorFiles) {
+function lateOnly(url, editorFiles, html) {
+  const file = url.slice(url.lastIndexOf('/') + 1)
+  if (file && html.includes(`/${file}"`)) return null
   if (/\.wasm(?:$|\?)/.test(url)) return 'WASM'
   if (/\.(?:woff2?|ttf|otf)(?:$|\?)/.test(url)) return 'Font'
   try {
@@ -19,9 +25,10 @@ function lateOnly(url, editorFiles) {
 
 /**
  * The quality.md errors in a Lighthouse report; `build` is the web build's
- * gladoffice-build.json, whose editor bundles (and their engines) must load late.
+ * gladoffice-build.json, whose editor bundles (and their engines) must load late, and
+ * `html` the built page.
  */
-export function checkLighthouse(report, build) {
+export function checkLighthouse(report, build, html = '') {
   const errors = []
   for (const [name, label, minimum] of /** @type {[string, string, number][]} */ ([
     ['performance', 'Desktop performance', 0.95],
@@ -37,9 +44,17 @@ export function checkLighthouse(report, build) {
     errors.push('Network timing records are missing; early requests cannot be verified.')
     return errors
   }
-  const editorFiles = new Set(Object.values(build?.editors ?? {}).flat())
+  const editorFiles = new Set(
+    Object.values(build?.editors ?? {})
+      .flat()
+      // Only a script's modules are recorded; an editor's CSS comes with its script.
+      .filter(
+        (file) =>
+          file.endsWith('.js') && !build.modules?.[file]?.every((module) => SHARED.test(module)),
+      ),
+  )
   const watched = requests
-    .map((request) => ({ request, kind: lateOnly(request.url ?? '', editorFiles) }))
+    .map((request) => ({ request, kind: lateOnly(request.url ?? '', editorFiles, html) }))
     .filter(({ kind }) => kind)
   // Lighthouse 13 reports network times in milliseconds from the earliest
   // renderer request, and debug/observed timestamps in microseconds. Compare
@@ -62,9 +77,9 @@ export function checkLighthouse(report, build) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const path = process.argv[2] ?? 'lighthouse.json'
   const report = JSON.parse(readFileSync(path, 'utf8'))
-  const build = JSON.parse(
-    readFileSync(join(process.argv[3] ?? 'dist', 'gladoffice-build.json'), 'utf8'),
-  )
+  const dist = process.argv[3] ?? 'dist'
+  const build = JSON.parse(readFileSync(join(dist, 'gladoffice-build.json'), 'utf8'))
+  const html = readFileSync(join(dist, 'index.html'), 'utf8')
   for (const name of ['performance', 'accessibility']) {
     const score = report.categories?.[name]?.score
     console.log(
@@ -78,7 +93,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     'total-blocking-time',
   ])
     console.log(`${name}: ${report.audits?.[name]?.displayValue ?? 'not measured'}`)
-  const errors = checkLighthouse(report, build)
+  const errors = checkLighthouse(report, build, html)
   if (errors.length) {
     console.error(errors.join('\n'))
     process.exitCode = 1

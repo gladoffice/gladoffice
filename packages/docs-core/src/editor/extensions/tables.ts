@@ -29,6 +29,7 @@ import {
   revisionDisplayState,
 } from '../revision-view'
 import { cellSpacingGridSharesTwips } from '../convert'
+import { countOpenText } from '../active-editor'
 import { cellTexts, withoutPictures } from '../convert/pm-table-model'
 import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
@@ -36,6 +37,8 @@ import { cellBoxesSpec, renderTableSpec } from '../protected-render'
 import { pasteIntoField, tdBlocks, tdParas } from './protected-editing'
 import { holdsChanges, isShown, loadNestedReview, nestedReview } from '../nested-review'
 import {
+  GRID_BORDERS,
+  pastedGrid,
   tableCellAttrs,
   cellLines,
   tableRowEatCss,
@@ -67,6 +70,10 @@ export {
 } from './table-css'
 export type { CellMarTwips, TableBordersAttr } from './table-css'
 
+/** the columns of the grid, as the first row has them */
+const columnsOf = (table: PmNode) =>
+  table.firstChild?.children.reduce((n, { attrs }) => n + (Number(attrs.colspan) || 1), 0) ?? 0
+
 export const DocTable = Node.create({
   name: 'docTable',
   group: 'block',
@@ -88,7 +95,10 @@ export const DocTable = Node.create({
       /** table shading (tblPr w:shd), hex without '#' */
       tblFill: { default: null as string | null },
       cellMarEdited: { default: false },
-      borders: { default: null as Record<string, unknown> | null },
+      borders: {
+        default: null as Record<string, unknown> | null,
+        parseHTML: (table: HTMLTableElement) => (pastedGrid(table) ? GRID_BORDERS : null),
+      },
       tblAlign: { default: null as string | null },
       tblFloat: { default: null as string | null },
       tblFloatSource: { default: null as string | null },
@@ -110,7 +120,11 @@ export const DocTable = Node.create({
       /** display only: an autofit table drawn at the grid Word saved, until AutoFit is chosen */
       tblDrawFixed: { default: false },
       /** the file's table has none of its own: `borders` are its style's, drawn, never saved */
-      noOwnBorders: { default: false },
+      noOwnBorders: {
+        default: false,
+        // a save would give a pasted table lines the page does not show
+        parseHTML: (table: HTMLTableElement) => !pastedGrid(table),
+      },
       indentTwips: { default: null as number | null },
       tblStyleId: { default: null as string | null },
       tblLook: { default: null as Record<string, boolean> | null },
@@ -379,10 +393,7 @@ export const DocTable = Node.create({
     // A colgroup with normalized percentages defines the column grid whenever the
     // pct list matches the grid, so a table clamped to the content box compresses
     // its columns proportionally instead of overflowing via fixed td px widths.
-    let firstRowCols = 0
-    node.firstChild?.forEach((cell) => {
-      firstRowCols += Number(cell.attrs.colspan) || 1
-    })
+    const firstRowCols = columnsOf(node)
     const rawPct = node.attrs.colWidthsPct as number[] | null
     if (displayAutoFit !== 'contents' && rawPct?.length) {
       // zero-width grid slots get a small floor, short grids pad with the average —
@@ -436,7 +447,8 @@ export const DocTable = Node.create({
         dom,
         contentDOM,
         update: (next, decos) => {
-          if (!next.sameMarkup(current)) return false
+          // the drawn <col>s are those of the columns it was built with
+          if (!next.sameMarkup(current) || columnsOf(next) !== columnsOf(current)) return false
           current = next
           sizeGrid(decos)
           return true
@@ -772,7 +784,7 @@ export const DocNestedTable = Node.create({
       dom.addEventListener('focusin', prepare)
       render()
 
-      const commit = () => {
+      const { commit, settle } = countOpenText(dom, () => {
         // before a cell is drawn anew
         noteMoved(isDragging ? undefined : ownTds())
         const model = currentNode.attrs.model as TableModel | null
@@ -844,7 +856,7 @@ export const DocNestedTable = Node.create({
           track.warnedNested = true
           showToast(t('ribbonNestedUntracked'), 'info')
         }
-      }
+      })
 
       const onFocusOut = (e: Event) => {
         const next = (e as FocusEvent).relatedTarget as HTMLElement | null
@@ -878,6 +890,7 @@ export const DocNestedTable = Node.create({
         },
         destroy: () => {
           window.removeEventListener('ai-docs-commit-tables', commit)
+          settle()
           editor.off('update', applyEditable)
         },
       }

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * What Word's clipboard holds beyond plain HTML (docs/spec/docs-native-clipboard.md, Word's
- * pictures and Word's tables): the pictures' bytes, in the RTF beside the HTML, the borders of
- * table cells, and content controls.
+ * pictures, tables and lists): the pictures' bytes, in the RTF beside the HTML, the borders of
+ * table cells, content controls, and lists, which Word writes as paragraphs.
  */
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
@@ -154,6 +154,47 @@ export function pastedControl(el: HTMLElement): Record<string, unknown> | false 
   const control = { key: --pastedControls, pr: `<w:sdtPr>${pr}</w:sdtPr>`, text, parent }
   madeControls.set(el, control)
   return control
+}
+
+/**
+ * Word's list paragraphs (`mso-list:l0 level2 lfo1`, the number or bullet as text in a span
+ * marked `mso-list:Ignore`) as HTML lists. A heading keeps its number as text.
+ */
+export function withWordLists(html: string): string {
+  if (!/mso-list:\s*ignore/i.test(html)) return html
+  const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
+  let last: { root: Element; list: Element; key: string } | undefined
+  let numbered = false
+  for (const p of doc.querySelectorAll('p[style*="mso-list"]')) {
+    const [, id, level] = /mso-list:\s*(\S+)\s+level([1-9])/i.exec(p.getAttribute('style')!) ?? []
+    const marker = [...p.querySelectorAll('[style*="mso-list"]')].find((el) =>
+      /mso-list:\s*ignore/i.test(el.getAttribute('style')!),
+    )
+    if (!marker) continue
+    const label = marker.textContent.trim()
+    // Word's hollow bullet is the letter o
+    const kind = /[\p{L}\p{N}]/u.test(label) && label !== 'o' ? 'ol' : 'ul'
+    const key = `${id} ${level} ${kind}`
+    const item = doc.createElement('li')
+    for (const { name, value } of p.attributes) item.setAttribute(name, value)
+    marker.remove()
+    item.append(...p.childNodes)
+    if (last?.key === key && p.previousElementSibling === last.root) {
+      p.remove()
+    } else {
+      const root = doc.createElement(kind)
+      let list = root
+      for (let n = 1; n < Number(level); n++) list = list.appendChild(doc.createElement(kind))
+      p.replaceWith(root)
+      last = { root, list, key }
+      // a first 1 goes on with the list before the paste, as in other HTML (numberListItems)
+      const number = /^\d+(?=\D?$)/.exec(label)?.[0]
+      if (number && (number !== '1' || numbered)) item.setAttribute('value', number)
+    }
+    numbered ||= kind === 'ol'
+    last.list.append(item)
+  }
+  return doc.documentElement.outerHTML
 }
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const

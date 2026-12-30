@@ -523,6 +523,13 @@ export const ru = {
   appDocsFormatSaveUnsupported:
     'Этот документ нельзя сохранить в исходном формате. Подробности: {details}',
   appDocsFormatWarning: 'Примечания к преобразованию формата: {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'Для этого формата нужен конвертер документов, который недоступен в этой сборке.',
   appDocsConverterDownload: 'Загрузка конвертера документов… {percent}',

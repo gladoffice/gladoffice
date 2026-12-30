@@ -13,11 +13,11 @@ import { readParagraphRevision, setMarkRevisions } from './block-revision-xml'
 import { firstElement } from './values'
 
 const PLACES =
-  /^word\/(?:(header|footer|footnotes|endnotes|comments|styles|numbering)\d*|glossary\/(document))\.xml$/
+  /^word\/(?:(header|footer)[^/]*|(footnotes|endnotes|comments|styles|numbering)\d*|glossary\/(document))\.xml$/
 
 export function placeOf(path: string): string | null {
   const part = PLACES.exec(path)
-  return part && (part[1] ?? 'building blocks')
+  return part && (part[1] ?? part[2] ?? 'building blocks')
 }
 
 /**

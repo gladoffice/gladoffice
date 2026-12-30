@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor, JSONContent } from '@tiptap/core'
+import type { Transaction } from '@tiptap/pm/state'
 import {
   bibliographyEntries,
   citationText,
@@ -16,6 +17,7 @@ import type { Lang } from '@gladoffice/i18n'
 import { regionLocale } from '@gladoffice/platform/region'
 import { textOrder } from '@gladoffice/platform/text-order'
 import type { TFunc } from '../i18n/locale'
+import { renumberCaptions } from './caption-numbers'
 import { FIELD_UPDATE } from './control-locks'
 import { cellOf, insertBlock, insertInline } from './place'
 import { collectTocEntries, tocTables, xmlOfNode } from './toc-field'
@@ -154,9 +156,11 @@ export function nextCaptionNumber(editor: Editor, blocks: Block[], label: string
   })
   return count + 1
 }
-/** a table cell holds a caption as a paragraph with its field, with generateCaptionXml's look */
+/** the look generateCaptionXml writes */
+const CAPTION_LOOK = { color: '44546A', sizeHalfPoints: 18 }
+/** a table cell holds a caption as a paragraph with its field */
 function captionParagraph(label: string, number: number, description: string): JSONContent {
-  const look = { type: 'docTextStyle', attrs: { color: '44546A', sizeHalfPoints: 18 } }
+  const look = { type: 'docTextStyle', attrs: CAPTION_LOOK }
   const instr = ` SEQ ${/\s/.test(label) ? `"${label}"` : label} \\* ARABIC `
   return {
     type: 'docParagraph',
@@ -172,6 +176,7 @@ function captionParagraph(label: string, number: number, description: string): J
     ],
   }
 }
+/** Inserts a caption and numbers those after it again, as Word does, in one Undo step. */
 export function insertReferenceCaption(
   editor: Editor,
   blocks: Block[],
@@ -179,12 +184,25 @@ export function insertReferenceCaption(
   text: string,
   t: TFunc,
 ) {
+  let inserted: Transaction | undefined
+  const note = ({ transaction }: { transaction: Transaction }) => {
+    if (transaction.docChanged) inserted ??= transaction
+  }
+  editor.on('transaction', note)
+  insertCaption(editor, blocks, label, text, t)
+  editor.off('transaction', note)
+  const { tr } = editor.state
+  if (inserted && renumberCaptions(tr, blocks))
+    editor.view.dispatch(tr.setMeta(FIELD_UPDATE, true).setMeta('appendedTransaction', inserted))
+}
+function insertCaption(editor: Editor, blocks: Block[], label: string, text: string, t: TFunc) {
   const number = nextCaptionNumber(editor, blocks, label)
   const description = text.trim()
   if (cellOf(editor.state)) {
     insertInline(editor, captionParagraph(label, number, description))
     return
   }
+  const texts = [`${label} `, String(number), ...(description ? [` ${description}`] : [])]
   insertBlock(editor, {
     type: 'docProtected',
     attrs: {
@@ -194,7 +212,12 @@ export function insertReferenceCaption(
       genXml: generateCaptionXml(label, number, description),
       fieldDisplay: {
         kind: 'text',
-        left: `${label} ${number}${description ? ` ${description}` : ''}`,
+        left: texts.join(''),
+        runs: texts.map((text) => ({ text, ...CAPTION_LOOK })),
+        align: 'center',
+        szHalfPoints: CAPTION_LOOK.sizeHalfPoints,
+        spaceBeforeTwips: 80,
+        spaceAfterTwips: 200,
       },
     },
   })

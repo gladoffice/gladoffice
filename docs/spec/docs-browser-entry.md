@@ -45,11 +45,14 @@ browser shows as a range`
 edit where the click was`, `Docs menu key pressed after a click on a busy page opens the menu
 of the click`, `Docs format pasted after a click on a busy page goes where the click was`
 
-Recovery captures never close an in-place edit. While a header, footer or text box
-is being edited in a focused editor, the entry reports `gladofficeWeb.isEditing()` and
+Recovery captures never close an in-place edit. While a header, footer or text box,
+or the text of a caption, contents line, nested table, equation or chart, is being edited in a
+focused editor, the entry reports `gladofficeWeb.isEditing()` and
 the runtime defers the recovery capture; the end of that edit dispatches
 `gladoffice-edit-finished`, and the runtime asks the shell to capture again. Body text
-edits are captured without waiting.
+edits are captured without waiting. What is typed in such a place is an edit from its first letter
+(`countOpenText`, `active-editor.ts`): the tab is unsaved, a Save writes it and closing asks
+(2026-12-30).
 
 Child editor props follow the editor object identity. Document transactions still
 refresh live formatting and history state, but do not recreate child subscriptions
@@ -114,6 +117,8 @@ Acceptance criteria:
 - `Docs press keeps modified, repeated and secondary presses with the browser`
 - `Docs press announces the selection the browser placed before a focus restore runs`
 - `Docs recovery waits while a header, footer or text box is edited in place`
+- `text still being typed in <a caption, a nested table, an equation> is unsaved, puts
+the recovery copy off and is in the saved file` (`apps/docs/tests/open-text.test.ts`)
 - `keeps the header editor open while recovery waits for the edit to end`
 - `Docs browser entry mounts the native Svelte root and preserves untouched bytes`
 - `Docs browser entry adopts saved identity without resetting undo or cleaning later edits`

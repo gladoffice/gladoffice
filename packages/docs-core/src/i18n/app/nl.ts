@@ -527,6 +527,13 @@ export const nl = {
   appDocsFormatSaveUnsupported:
     'Dit document kan niet in het oorspronkelijke formaat worden opgeslagen. Details: {details}',
   appDocsFormatWarning: 'Opmerkingen over formaatconversie: {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'Voor deze indeling is de documentconverter nodig, die in deze build niet beschikbaar is.',
   appDocsConverterDownload: 'Documentconverter downloaden… {percent}',

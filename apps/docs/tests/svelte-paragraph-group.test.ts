@@ -265,6 +265,24 @@ it('Docs Paragraph shading and every border choice preserve unrelated attributes
   }
 })
 
+it('Docs Paragraph shows the alignment of the style where the paragraph names none', async () => {
+  const v = ui(),
+    owner = v.props.editor
+  owner.storage.listNumbering.styles = new Map([
+    ['Title', { styleId: 'Title', name: 'Title', type: 'paragraph', display: { align: 'center' } }],
+  ]) as never
+  owner.commands.updateAttributes('docParagraph', { styleId: 'Title' })
+  flushSync()
+  const pressed = (key: StringKey) => v.button(key).getAttribute('aria-pressed')
+  expect([pressed('ribbonAlignLeftTip'), pressed('ribbonAlignCenterTip')]).toEqual([
+    'false',
+    'true',
+  ])
+  owner.commands.updateAttributes('docParagraph', { align: 'right' })
+  flushSync()
+  expect(pressed('ribbonAlignRightTip')).toBe('true')
+})
+
 it('Docs Paragraph shares alignment direction indentation and marks commands', async () => {
   const v = ui(),
     owner = v.props.editor

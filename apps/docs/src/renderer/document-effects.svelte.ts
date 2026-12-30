@@ -142,8 +142,9 @@ export function createDocumentEffects(
         const canEdit = !!editor?.isEditable && focusInEditor()
         const key = letterKey(e)
         const code = shortcutCode(e)
-        // Ctrl+Alt+F is Insert Footnote
-        if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && key === 'f') {
+        // Read mode hides the panel: the browser's own search finds there. Ctrl+Alt+F is
+        // Insert Footnote
+        if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && key === 'f' && !st.readMode) {
           e.preventDefault()
           if (st.doc) {
             // bump even when the panel is already open: focus returns to the find box
@@ -155,7 +156,7 @@ export function createDocumentEffects(
         // which never reaches the renderer, so this branch is Ctrl+H there too)
         if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && key === 'h') {
           e.preventDefault()
-          if (st.doc) {
+          if (st.doc && !st.readMode) {
             setShowFind(true)
             setFindFocusReplace((n) => n + 1)
           }
@@ -166,7 +167,8 @@ export function createDocumentEffects(
           !e.shiftKey &&
           e.altKey === IS_MAC &&
           key === 'g' &&
-          st.doc
+          st.doc &&
+          !st.readMode
         ) {
           e.preventDefault()
           setShowFind(true)

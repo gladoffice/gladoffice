@@ -523,6 +523,13 @@ export const pl = {
   appDocsFormatSaveUnsupported:
     'Tego dokumentu nie można zapisać w jego formacie źródłowym. Szczegóły: {details}',
   appDocsFormatWarning: 'Uwagi dotyczące konwersji formatu: {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'Ten format wymaga konwertera dokumentów, który nie jest dostępny w tej kompilacji.',
   appDocsConverterDownload: 'Pobieranie konwertera dokumentów… {percent}',

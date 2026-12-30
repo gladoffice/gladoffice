@@ -517,6 +517,13 @@ export const cs = {
   appDocsFormatSaveUnsupported:
     'Tento dokument nelze uložit v původním formátu. Podrobnosti: {details}',
   appDocsFormatWarning: 'Poznámky k převodu formátu: {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'Tento formát vyžaduje převodník dokumentů, který v tomto sestavení není k dispozici.',
   appDocsConverterDownload: 'Stahování převodníku dokumentů… {percent}',
