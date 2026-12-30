@@ -607,10 +607,14 @@ export async function saveTab(
     // the Embed fonts row of a format that embeds fonts (docs/spec/font-embedding.md, 2);
     // unchanged, or for an AI's save, the stored setting holds
     let fonts: FontEmbedSetting | undefined
+    let fontsAsked: ReturnType<typeof askFontEmbedding> | undefined
     const preselected = tab.saveFormats?.find((entry) => entry.id === options.preselect) ?? current
     const fontsChoice: SaveFontsChoice | undefined =
       !options.agent && tab.saveFormats?.some((entry) => entry.fonts)
-        ? { state: () => askFontEmbedding(tab), choose: (setting) => (fonts = setting) }
+        ? {
+            state: () => (fontsAsked = askFontEmbedding(tab)),
+            choose: (setting) => (fonts = setting),
+          }
         : undefined
     // a first Save whose own type loses the macros (conversions.md, 11), or what Docs' converter
     // does not carry, says so, and an edited signed file that its signature ends (A signed file):
@@ -673,7 +677,10 @@ export async function saveTab(
     // the outside agent's edits this capture holds; one noted later is its own version
     const outsideSeen = git?.outsideEditsSeen()
     // asked before the capture, for the tab may reopen on the file written
-    const missingFonts = saveAs && !options.agent ? missingFontsNotice(tab) : undefined
+    const missingFonts =
+      saveAs && !options.agent && tellsMissingFonts(tab, `.${format?.extensions[0]}`)
+        ? missingFontsNotice(tab, fontsAsked)
+        : undefined
     // what a Save As in another format changed, in the user's language; not file data
     const {
       notices = [],
@@ -816,7 +823,7 @@ export async function saveTab(
       tab.unembedded = fonts
     }
     for (const notice of notices) notify(notice)
-    if (tellsMissingFonts(tab, saved.name)) void missingFonts?.then(tell)
+    void missingFonts?.then(tell)
     if (!unrecorded) forgetCopies(tab, obsolete)
     // an adopt that would reopen the tab on a file without an edit made while it was written
     // leaves the tab as it was: still unsaved, on its own file

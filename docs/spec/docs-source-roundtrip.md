@@ -853,6 +853,8 @@ nothing else. It compares the package as opened with the package as written:
 - **People** (`people.xml`) whose last comment, tracked change, @mention or task went. A mention is
   known by the person's name after an `@` or by a `mailto:` link to the address of the account
   (`the people its comment only mentions or gives a task, unless another place names them`).
+  A mention or link deleted from the words of a comment takes its address with it
+  (`a mention deleted from the words of a comment`).
 - **Names of a chart** whose data were edited: its workbook loses the shared strings no cell of any
   sheet shows (rich and phonetic text too, and what an older version left; the others keep their
   indexes). The chart's references choose the sheet and cells to edit. A date label edited in the

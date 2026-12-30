@@ -37,13 +37,16 @@ export function fontEmbeddingAnswer(tab: Tab, requestId: string, state: unknown)
 /**
  * The sentence beside "Saved" that names the fonts the document still uses and this device lacks,
  * with the face drawn instead where the editor knows it (docs/spec/fonts.md, Font substitution
- * notice); undefined when there are none.
+ * notice); undefined when there are none. `asked`: the answer the type chooser waited for.
  */
-export async function missingFontsNotice(tab: Tab): Promise<string | undefined> {
+export async function missingFontsNotice(
+  tab: Tab,
+  asked?: Promise<FontEmbedState | undefined>,
+): Promise<string | undefined> {
   // found when the file opened: without one the editor is not asked
   const drawn = tab.fontReport?.filter((font) => !font.sameWidths) ?? []
   if (!drawn.length) return undefined
-  const rows = (await askFontEmbedding(tab))?.rows ?? []
+  const rows = (await (asked ?? askFontEmbedding(tab)))?.rows ?? []
   const lacking = new Set(
     rows
       .filter((row) => row.status === 'missing' || row.status === 'metric-only')
@@ -56,7 +59,10 @@ export async function missingFontsNotice(tab: Tab): Promise<string | undefined> 
 }
 
 // plain text has no fonts, and the editors' own notices of the other formats name them already
-const NOT_TOLD = { docs: /\.(?:txt|md|markdown|pdf)$/i, slides: /\.(?:svg|html?)$/i }
+const NOT_TOLD = {
+  docs: /\.(?:txt|md|markdown|pdf)$/i,
+  slides: /\.(?:svg|html?)$|-(?:svg|html|astro)\.zip$/i,
+}
 
 /** Whether the notice of a file of this name names the missing fonts. */
 export const tellsMissingFonts = (tab: Tab, name: string): boolean =>
