@@ -1227,7 +1227,7 @@ it is glued to changed`, `… when the shapes and the connector were grouped in 
      `… when only one end shape was grouped with the connector`. An end glued to an element
      written as several shapes (a group, even one with a single visible shape) is not glued
      to one of them (`a connector glued to a group is not glued to one of its shapes`, `a
-connector glued to a group with a hidden shape is not glued to the other`). A connector
+connector glued to a group with a hidden shape is glued to the group, not to the other`). A connector
      written again inside a group kept in place keeps its glue to the group's other
      children and to shapes outside the group, read from its XML in any attribute order and
      quote style, and an end the document glues anew goes to that shape (`recolouring a

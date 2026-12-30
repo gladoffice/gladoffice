@@ -298,7 +298,7 @@ describe('connectors', () => {
       await expect(savePptx(opened)).rejects.toThrow(/damaged XML in ppt\/slides\/slide3\.xml/)
     })
 
-    it('a connector glued to a group with a hidden shape is not glued to the other', async () => {
+    it('a connector glued to a group with a hidden shape is glued to the group, not to the other', async () => {
       const { doc, base, a, b, line } = await glued()
       const group: GroupElement = {
         id: 'pair',
@@ -315,7 +315,8 @@ describe('connectors', () => {
       doc.pages[0]!.elements = [group, line]
       const { bytes } = await savePptxOnto(doc, base)
       const slide = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
-      expect(slide).not.toMatch(/<a:endCxn\b/)
+      const id = /<p:nvGrpSpPr>\s*<p:cNvPr id="(\d+)" name="Group/.exec(slide)![1]
+      expect(/<a:endCxn id="(\d+)"/.exec(slide)![1]).toBe(id)
     })
 
     it('a connector glued to a group is not glued to one of its shapes', async () => {
