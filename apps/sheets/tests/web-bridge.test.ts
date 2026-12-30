@@ -647,6 +647,35 @@ describe('saving through the shell', () => {
     expect([capture.rev, next.rev]).toEqual([2, 3])
     bridge.dispose()
   })
+
+  it('a save after one that timed out waits for the old run and never takes its bytes', async () => {
+    const { bridge, api, edit } = await mount()
+    const write = api.saveWorkbookEdits
+    let release!: () => void
+    const held = new Promise<void>((done) => (release = done))
+    let writes = 0
+    api.saveWorkbookEdits = async (request: unknown) => {
+      const run = ++writes
+      if (run === 1) await held
+      worker.planned = new Uint8Array([run, run])
+      return write(request)
+    }
+    api.notifyPendingEdits('Data A1 one')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    onTestFinished(() => void vi.useRealTimers())
+    const first = bridge.save()
+    const timedOut = expect(first).rejects.toThrow(/did not finish saving/)
+    await vi.waitFor(() => expect(writes).toBe(1))
+    vi.advanceTimersByTime(60_000)
+    await timedOut
+    vi.useRealTimers()
+    edit()
+    api.notifyPendingEdits('Data A2 two')
+    const second = bridge.save()
+    release()
+    expect(await second).toMatchObject({ bytes: new Uint8Array([2, 2]), rev: 2 })
+    bridge.dispose()
+  })
 })
 
 it('the tab is busy until a PDF is saved, also when it fails', async () => {

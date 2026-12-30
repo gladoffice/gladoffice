@@ -3270,6 +3270,9 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       (the tab stays unsaved for an edit the file already holds); later never is. The viewers
       cannot edit: they report no revision, and a capture of theirs is a copy. A late answer to a capture the shell stopped waiting for (timeout, closed host)
       is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
+      Sheets starts a capture only after the renderer's run before it has ended, also one whose
+      capture timed out, so that run's older workbook never answers with the newer revision (`a
+      save after one that timed out waits for the old run and never takes its bytes`).
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
       recovery copy is a separate record (`copy`, with its revision) and is never assigned to
       `own`; Open with, rename, Save As and Discard read `own` only. Open with goes on with the

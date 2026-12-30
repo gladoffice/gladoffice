@@ -702,9 +702,6 @@ export async function createSheetsBridge(
         saveTail = result
         return result
       },
-      get serializing() {
-        return exporting
-      },
     },
   })
   context.onTitle(current.file.name)
@@ -763,13 +760,12 @@ export async function createSheetsBridge(
       capturedFrom = stripped ?? current.file.bytes
       return { ...current.file, bytes: stripped ?? current.file.bytes.slice(), rev: held }
     }
-    exporting = true
     recovering = options?.background === true
-    useOriginal = false
-    savePromise = new Promise<OfficeFile>((resolve, reject) => {
+    const running = new Promise<OfficeFile>((resolve, reject) => {
       saveResolve = resolve
       saveReject = reject
     }).then((file) => ({ ...file, rev: journalRev }))
+    savePromise = running
     // A save that stops moving for a minute gives up; a large workbook that keeps
     // finishing steps reports them, so the shell's own timeout restarts too.
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -782,7 +778,13 @@ export async function createSheetsBridge(
       options?.onProgress?.()
     }
     saveProgress()
-    services.emit('onCloseSaveRequest', { background: options?.background === true })
+    // a run whose capture timed out ends first: its older workbook must not answer this capture
+    void Promise.allSettled([saveTail]).then(() => {
+      if (savePromise !== running) return
+      exporting = true
+      useOriginal = false
+      services.emit('onCloseSaveRequest', { background: options?.background === true })
+    })
     try {
       return await savePromise
     } finally {
