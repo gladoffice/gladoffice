@@ -90,8 +90,9 @@
       size ? t('appStorageClearCachedWithSize', { size }) : t('appStorageClearCached'),
   }
 
-  /** the uninstall steps for this package; every one for a build of unknown kind */
-  const UNINSTALL: Record<Exclude<UpdatePackage, 'other'>, string> = {
+  /** the kinds with uninstall steps of their own; the others show every one */
+  type Uninstalled = Exclude<UpdatePackage, 'rpm' | 'other'>
+  const UNINSTALL: Record<Uninstalled, string> = {
     nsis: 'appUninstall_nsis',
     // the Store's package uninstalls where the installer's does
     store: 'appUninstall_nsis',
@@ -100,9 +101,9 @@
     dmg: 'appUninstall_dmg',
   }
   const uninstallSteps = (pkg: UpdatePackage) =>
-    pkg === 'other'
+    pkg === 'other' || pkg === 'rpm'
       ? (['nsis', 'deb', 'appimage', 'dmg'] as const)
-      : ([pkg] as Exclude<UpdatePackage, 'other'>[])
+      : ([pkg] as const)
   const DEB_REMOVE = 'sudo apt remove gladoffice'
   /** the text around the command, which is shown as code */
   const around = (key: 'appUninstall_deb') => t(key, { command: '\u0000' }).split('\u0000')

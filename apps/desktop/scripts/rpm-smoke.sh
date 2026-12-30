@@ -11,12 +11,14 @@ app=/opt/GladOffice
 
 # first, so that nothing installed for the checks hides a dependency the package leaves out
 dnf install -y "$rpm"
+# the checks' own tools: none brings a library the app could lack
+command -v ldd
+command -v find || dnf install -y findutils
 [ "$(readlink -f /usr/bin/gladoffice)" = "$app/gladoffice" ]
-missing=$(find "$app" -type f \( -name '*.so*' -o -name '*.node' -o -name gladoffice -o -name gladoffice-engine \) \
-  -exec ldd {} + | grep 'not found' || true)
-if [ -n "$missing" ]; then
-  echo "Libraries the package does not ask for:"
-  echo "$missing"
+linked=$(find "$app" -type f \( -name '*.so*' -o -name '*.node' -o -name gladoffice -o -name gladoffice-engine \) \
+  -exec ldd {} +)
+if grep 'not found' <<<"$linked"; then
+  echo "The package does not ask for these libraries"
   exit 1
 fi
 

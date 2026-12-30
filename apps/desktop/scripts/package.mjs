@@ -458,10 +458,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // the Electron already installed, when it is this system's (no download)
   if (values.linux && process.platform === 'linux')
     config.electronDist = join(repo, 'node_modules/electron/dist')
-  if (values.linux) {
-    const builder = createRequire(createRequire(import.meta.url).resolve('electron-builder'))
+  const linux = values.linux?.split(',') ?? []
+  const builder = createRequire(createRequire(import.meta.url).resolve('electron-builder'))
+  if (linux.includes('rpm')) {
     const removal = builder.resolve('app-builder-lib/templates/linux/after-remove.tpl')
     writeFileSync(config.rpm.afterRemove, rpmAfterRemove(readFileSync(removal, 'utf8')))
+  }
+  if (linux.includes('AppImage')) {
     const { getAppImageTools } = builder('app-builder-lib/out/toolsets/linux')
     const { mksquashfs } = await getAppImageTools(config.toolsets.appimage)
     const toolset = join(stage, 'appimage-toolset')
@@ -473,7 +476,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     projectDir: join(stage, 'app'),
     config,
     publish: 'never',
-    ...(values.linux && { linux: values.linux.split(',') }),
+    ...(values.linux && { linux }),
     ...(values.win && { win: ['nsis'] }),
     ...(values.mac && { mac: ['dmg'] }),
     // the system's own architecture unless named: the staged addon and libraries are one
@@ -481,12 +484,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ...(values.arch && { [values.arch]: true }),
   })
   const deb = join(out, config.deb.artifactName)
-  if (existsSync(deb)) {
+  if (linux.includes('deb')) {
     addAptSource(deb)
     refreshFeed(join(out, 'latest-linux.yml'), deb)
   }
   const appImage = join(out, config.appImage.artifactName)
-  if (existsSync(appImage)) verifyAppImage(appImage)
+  if (linux.includes('AppImage')) verifyAppImage(appImage)
   // the packaged layout's own start, which the E2E projects (the development layout) never see
   if (values.linux && process.platform === 'linux')
     run('node', [join(desktop, 'scripts/launch-check.mjs'), join(out, 'linux-unpacked')])

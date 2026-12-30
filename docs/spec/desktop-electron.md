@@ -957,8 +957,8 @@ download left in the cache goes once a check finds nothing newer than the app`).
   names a local feed for tests (electron-updater's generic provider), with the same
   signature check, in a development run only; a packaged app ignores it.
 - **Which package this is.** A packaged Windows app is the NSIS install (the core tells a Store install from its
-  app package); a packaged Linux app whose electron-builder `package-type` file says `deb` is
-  the `.deb`; one without that file is an AppImage when its runtime's `APPIMAGE` is set and the
+  app package); a packaged Linux app whose electron-builder `package-type` file says `deb` or `rpm` is
+  that package; one without that file is an AppImage when its runtime's `APPIMAGE` is set and the
   app runs from inside its `APPDIR` (GladOffice opened by another program's AppImage inherits
   both variables, whose file must never be replaced); a packaged macOS app is `dmg`; anything else, a development run included, is `other` and never checks by
   itself.

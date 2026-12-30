@@ -133,14 +133,15 @@ export function packageKind(
   env: Record<string, string | undefined>,
   resources: string,
   execPath = process.execPath,
-): 'appimage' | 'nsis' | 'deb' | 'dmg' | 'other' {
+): 'appimage' | 'nsis' | 'deb' | 'rpm' | 'dmg' | 'other' {
   if (platform === 'win32' && packaged) return 'nsis'
   if (platform === 'darwin' && packaged) return 'dmg'
   if (platform !== 'linux') return 'other'
   if (!packaged) return env.APPIMAGE ? 'appimage' : 'other'
   try {
     // electron-builder's mark in a .deb or .rpm
-    return readFileSync(join(resources, 'package-type'), 'utf8').trim() === 'deb' ? 'deb' : 'other'
+    const type = readFileSync(join(resources, 'package-type'), 'utf8').trim()
+    return type === 'deb' || type === 'rpm' ? type : 'other'
   } catch {
     // none: an AppImage or an unpacked copy, which has another AppImage's variables when that
     // program opened it

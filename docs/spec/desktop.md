@@ -809,7 +809,8 @@ the main process, with our own minisign check before anything installs (owner de
   | Microsoft Store (MSIX)     | no check of its own: the Store updates it                                                            | the same          |
 
   A `.deb` never updates itself: apt owns its files. The `.rpm` (Beta) is treated as a
-  `.deb` without our apt source until a dnf repository exists.
+  `.deb` without our apt source until a dnf repository exists
+  (`an_rpm_install_checks_by_itself_but_only_leads_to_the_release_page`).
 
 - **Notices**: an automatic check shows a notice or the Ask me prompt only when it finds a
   version or a download is ready; one that finds nothing or fails stays quiet (the dialog
@@ -941,8 +942,9 @@ suite, New packages). It holds the `.deb`'s files but our apt key, under the sam
   it in a Fedora container, looks for libraries it does not ask for, starts the app
   (`launch-check.mjs`), updates it over itself and removes it.
 
-Before it is released: its name in `release-assets.json` and the Install dialog, a size budget,
-and its job in `desktop-release.yml`.
+Before it is released: its name in `release-assets.json` and the Install dialog, its own steps
+under Uninstall in Updates & storage (until then it shows every package's), a size budget, and its
+job in `desktop-release.yml`.
 
 Acceptance (`node --test apps/desktop/scripts/*.test.mjs`): `the .rpm installs what the .deb
 does, without the apt key, and removes all of it`, `rpm inspection accepts the same files`,
