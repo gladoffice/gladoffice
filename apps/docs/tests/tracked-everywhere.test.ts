@@ -256,7 +256,7 @@ it('a paragraph whose list form field goes with its change can be typed in again
     '<w:r><w:instrText xml:space="preserve"> FORMDROPDOWN </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
   const text = '<w:r><w:t>Kept</w:t></w:r>'
   const caption =
-    '<w:p><w:r><w:t xml:space="preserve">Table </w:t></w:r><w:fldSimple w:instr=" SEQ Table "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+    '<w:p><w:r><w:t xml:space="preserve">Table </w:t></w:r><w:fldSimple w:instr=" DOCPROPERTY Table "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
   const bodyXml = `<w:p>${text}<w:ins ${BY}>${list}</w:ins></w:p>${PLAIN}${caption}<w:ins ${BY}><w:r><w:t>new</w:t></w:r></w:ins></w:p>${PLAIN}`
   const { controller, bytes, parts, all } = await open('text box', () => ({ bodyXml }))
   const { editor } = controller
@@ -275,7 +275,7 @@ it('a paragraph whose list form field goes with its change can be typed in again
 
 it('a caption renamed before Reject All keeps the name and its change, and is named as left', async () => {
   const text = (words: string) => `<w:r><w:t xml:space="preserve">${words}</w:t></w:r>`
-  const seq = `<w:fldSimple w:instr=" SEQ Table ">${text('1')}</w:fldSimple>`
+  const seq = `<w:fldSimple w:instr=" DOCPROPERTY Table ">${text('1')}</w:fldSimple>`
   const ins = (inner: string) => `<w:ins ${BY}>${inner}</w:ins>`
   for (const [caption, change] of [
     [`${text('Table ')}${ins(seq)}${text(' Title')}`, ins(seq)],

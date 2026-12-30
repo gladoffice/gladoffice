@@ -105,7 +105,7 @@
   }
   function caption(request: DialogState, label: string, text: string) {
     if (!current(request)) return
-    insertReferenceCaption(props.editor, props.blocks, label, text, t)
+    insertReferenceCaption(props.editor, props.blocks, label, text)
     dialog = null
   }
   function source(request: DialogState, value: SourceInfo) {

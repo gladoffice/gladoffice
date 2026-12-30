@@ -9,6 +9,7 @@ import {
   rejectAllRevisions,
   rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
+import { bookmarkRanges } from '@gladoffice/docs-core/editor/bookmarks'
 import { clearFormatting } from '@gladoffice/docs-core/editor/caret-marks'
 import { keepsChanges } from '@gladoffice/docs-core/editor/unsettled-changes'
 import type { Editor } from '@tiptap/core'
@@ -160,15 +161,15 @@ describe("a paragraph with another author's pending format", () => {
 it('a paste before a bookmarked paragraph, typed over: Reject All leaves the bookmark in it', async () => {
   const body = `${p('Head')}<w:p><w:bookmarkStart w:id="1" w:name="here"/>${run('Marked')}<w:bookmarkEnd w:id="1"/></w:p>${p('Tail')}`
   await editAndSave(body, (editor) => {
-    const marks = () => editor.state.doc.children.map((n) => [n.textContent, n.attrs.bookmarks])
-    const before = marks()
     track(editor)
     caret(editor, 'Marked', 0)
     paste(editor, 'One', 'Two')
     select(editor, 'Head', 'On')
     editor.commands.insertContent('X')
     rejectAllRevisions(editor)
-    expect(marks()).toEqual(before)
+    expect(lines(editor)).toEqual(['Head', 'Marked', 'Tail'])
+    const { from, to } = bookmarkRanges(editor.state.doc).get('here')!
+    expect(editor.state.doc.textBetween(from, to)).toBe('Marked')
   })
 })
 
@@ -920,4 +921,33 @@ describe('Backspace behind struck text', () => {
     expect(accepted.lines).toEqual(['Hi 👍🏽'])
     expect(rejected.lines).toEqual([`Hi 👍🏽${family}x`])
   })
+})
+
+it.each([
+  ['a caption', '<w:pStyle w:val="Caption"/>', 'Table '],
+  ['a caption numbered by chapter', '', 'Table ', '2'],
+  ['a heading with a number', '<w:pStyle w:val="Heading1"/>', ''],
+])('text typed in %s is a change, and Enter in it one too', async (_, pPr, label, chapter) => {
+  const field = (code: string, result: string) =>
+    `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${code} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${run(result)}<w:r><w:fldChar w:fldCharType="end"/></w:r>`
+  const number =
+    (chapter ? `${field('STYLEREF 1 \\s', chapter)}<w:r><w:noBreakHyphen/></w:r>` : '') +
+    field(`SEQ Table \\* ARABIC${chapter ? ' \\s 1' : ''}`, '1')
+  const body = `<w:p><w:pPr>${pPr}</w:pPr>${label && run(label)}${number}${run(' Costs')}</w:p>${p('Tail')}`
+  const before = `${label}${chapter ? `${chapter}\u2011` : ''}1 Costs`
+  const words = await outcomes(body, (editor) => {
+    caret(editor, ' Costs')
+    editor.commands.insertContent(' in May')
+  })
+  expect(words.xml).toMatch(/<w:ins [^>]*w:author="Me"[^>]*><w:r>.*? in May<\/w:t><\/w:r><\/w:ins>/)
+  expect(words.xml).toContain(number)
+  expect(words.accepted.lines).toEqual([`${before} in May`, 'Tail'])
+  expect(words.rejected.lines).toEqual([before, 'Tail'])
+  const split = await outcomes(body, (editor) => {
+    caret(editor, ' Costs')
+    press(editor, 'Enter')
+    editor.commands.insertContent('More')
+  })
+  expect(split.accepted.lines).toEqual([before, 'More', 'Tail'])
+  expect(split.rejected.lines).toEqual([before, 'Tail'])
 })

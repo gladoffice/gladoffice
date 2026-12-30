@@ -273,10 +273,10 @@ it('Docs Svelte References numbers caption labels from existing sequence fields'
   )
   await value(view.field('ribbonCaption'), ' Results ')
   await view.click('ribbonInsert')
-  expect(generated(editor).at(-1)?.attrs?.fieldDisplay.left).toBe('Table 3 Results')
-  expect(generated(editor).at(-1)?.attrs?.genXml).toContain(' SEQ Table ')
+  expect(editor.state.doc.textContent).toBe('Table 3 Results')
+  expect(JSON.stringify(editor.getJSON())).toContain(' SEQ Table ')
   expect(editor.commands.undo()).toBe(true)
-  expect(generated(editor)).toHaveLength(2)
+  expect(editor.state.doc.textContent).toBe('')
 })
 
 it('Docs Svelte References marks selected text and inserts a unique sorted index', async () => {
@@ -492,9 +492,7 @@ it('Docs Svelte References rejects main-body operations while a subeditor is act
   await tick()
   expect(view.button('ribbonFootnote').disabled).toBe(false)
   await view.click('ribbonInsert')
-  expect(generated(view.props.editor).at(-1)?.attrs?.fieldDisplay.left).toBe(
-    'Figure 1 Wrong editor',
-  )
+  expect(view.props.editor.state.doc.textContent).toContain('Figure 1 Wrong editor')
 })
 
 it('Docs Svelte References preserves each dialog across same-document prop updates', async () => {

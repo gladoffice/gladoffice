@@ -205,6 +205,10 @@ function seqIdentifier(args: string): string | undefined {
   return tokens(args.replace(/\\\S+(?:\s+"[^"]*"|\s+\S+)?/g, ' '))[0]
 }
 
+/** Word leaves the result of a locked field as it is */
+export const isLockedField = ({ attrs }: Mark): boolean =>
+  /\bw:fldLock\s*=\s*"(?:1|true|on)"/.test(`${attrs.code ?? ''} ${attrs.simple ?? ''}`)
+
 function keywordOf(instr: string): string {
   return /^\s*([A-Za-z]+)/.exec(instr)?.[1]?.toUpperCase() ?? ''
 }
@@ -419,6 +423,14 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
   // A forward REF needs the new caption number. Keep SEQ fields in document order.
   runs.sort((a, b) => Number(!a.instr) - Number(!b.instr))
   const seq = new Map<string, number>()
+  // counted afresh under each heading, which only Word does
+  const byHeading = new Set(
+    runs.map(({ instr }) => {
+      const code = String(instr?.attrs.instr ?? '')
+      const args = argsOf(code)
+      return keywordOf(code) === 'SEQ' && hasSwitch(args, 's') ? seqIdentifier(args) : undefined
+    }),
+  )
   let recomputed = 0
   let dirtied = 0
   let missing = 0
@@ -477,11 +489,13 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
     const args = argsOf(instr)
     if (keyword === 'SEQ') {
       const id = seqIdentifier(args)
-      if (!id) continue
+      if (!id || byHeading.has(id)) continue
       const value = seqValue(args, seq.get(id))
       seq.set(id, value)
-      if (scope !== 'all' && scope !== 'SEQ') continue
-      rewrite(run, formatSeqNumber(value, switchOf(args, '*')), true)
+      if ((scope !== 'all' && scope !== 'SEQ') || isLockedField(run.instr!)) continue
+      // a code kept as read is written so, its number being known
+      const dirty = run.instr!.attrs.code ? null : true
+      rewrite(run, formatSeqNumber(value, switchOf(args, '*')), dirty)
       recomputed++
     } else if (keyword === 'DATE' || keyword === 'TIME') {
       if (scope !== 'all' && scope !== 'DATE') continue

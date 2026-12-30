@@ -32,7 +32,9 @@ in the file (`a new caption has the look it has when it is opened again`). Updat
 and in table cells, and writes them into their fields; text typed in a caption stays (2026-12-30). A
 label keeps its numbers where the count cannot be told: a restart at headings (`\s`), a switch not
 read here, or a field of it in a text box, in a table with a nested table or in an equation.
-The assistant's `updateFields` counts only the captions in cells and ordinary paragraphs. In all of these,
+The assistant's `updateFields` counts only the captions in cells and ordinary paragraphs, and leaves
+a locked number and a label counted by headings as they are
+(`packages/docs-core/tests/caption-fields.test.ts`). In all of these,
 missing headings or fields show the existing translated messages without mutation.
 Footnote and endnote insertion dispatch their existing callbacks. Citations use the
 engine formatter. A bibliography keeps its heading and lists the sources by author, then year, in the

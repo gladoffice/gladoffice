@@ -46,12 +46,8 @@ describe('w:noBreakHyphen / w:softHyphen', () => {
   it('a field caption with the hyphen in its own run shows it', async () => {
     const doc = await parseDocx(await buildDocx({ bodyXml: CAPTION_PARAGRAPH }))
     const block = doc.blocks[0]
-    expect(block.type).toBe('passthrough')
-    expect(block.previewText).toBe('Table 2‑1: Environmental Conditions')
-    expect(block.fieldDisplay).toMatchObject({
-      kind: 'text',
-      left: 'Table 2‑1: Environmental Conditions',
-    })
+    expect(block.type).toBe('paragraph')
+    expect(block.runs!.map((r) => r.text).join('')).toBe('Table 2‑1: Environmental Conditions')
   })
 
   it('a TOC entry keeps the hyphen in its title', async () => {

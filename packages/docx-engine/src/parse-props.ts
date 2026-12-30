@@ -748,6 +748,9 @@ function hasDeletionInsideField(xml: string): boolean {
   return false
 }
 
+/** a caption's number and the chapter's number before it */
+const CAPTION_FIELD_RE = /^\s*(?:SEQ|STYLEREF)\s/i
+
 export function onlyXeFields(xml: string): boolean {
   // fldSimple instructions fold too (extractRuns turns XE / REF / simple
   // fields into the same runs as the fldChar form); one without w:instr can't
@@ -763,12 +766,18 @@ export function onlyXeFields(xml: string): boolean {
   // an instruction-less field stays editable unless it nests another field,
   // which the empty-instruction run could not carry through a save
   if (instrs.some((text) => text.trim() === '') && fieldsNested(xml)) return false
+  // a caption beside its picture stays one block, which shows it under the picture
+  const caption =
+    [...instrs, ...simple].some((text) => /^\s*SEQ\s/i.test(text!)) &&
+    !fieldsNested(xml) &&
+    !/<w:(?:drawing|pict|object)\b/.test(xml)
   const simpleOk = simple.every((raw) => {
     const text = decodeEntities(raw!)
     return (
       /^\s*(?:XE|TA|TC)[\s"\\]/.test(text) ||
       /^\s*REF\s/.test(text) ||
       SIMPLE_INLINE_FIELD_RE.test(text) ||
+      (caption && CAPTION_FIELD_RE.test(text)) ||
       MERGEFIELD_INSTR_RE.test(text)
     )
   })
@@ -787,6 +796,7 @@ export function onlyXeFields(xml: string): boolean {
       /^\s*REF\s/.test(text) ||
       ZOTERO_INLINE_FIELD_RE.test(text) ||
       SIMPLE_INLINE_FIELD_RE.test(text) ||
+      (caption && CAPTION_FIELD_RE.test(text)) ||
       MERGEFIELD_INSTR_RE.test(text) ||
       CITATION_FIELD_RE.test(text) ||
       (mergeIfs &&

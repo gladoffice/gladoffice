@@ -154,7 +154,7 @@ describe('a picture inserted in a table cell', () => {
 })
 
 const label = (key: string) => key
-const caption = () => insertReferenceCaption(editor, [], 'Figure', 'Text', label)
+const caption = () => insertReferenceCaption(editor, [], 'Figure', 'Text')
 const heading = '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>H</w:t></w:r></w:p>'
 
 describe('an inserted block', () => {
@@ -180,18 +180,22 @@ describe('an inserted block', () => {
       .filter(([where]) => !inLine || where !== 'a caret in a cell')
       .map(([where, set, expected]) => ({ what, where, insert, set, expected })),
   )
-  it.each(all)('$what goes after $where, which stays', async ({ insert, set, expected }) => {
+  it.each(all)('$what goes after $where, which stays', async ({ what, insert, set, expected }) => {
     await open(IMAGE_PARAGRAPH_XML + TABLE + P('After') + heading)
     set()
     insert()
-    const found = () => blocks().map((block) => (block === 'passthrough' ? '+' : block))
+    const found = () =>
+      blocks().map((block) => (/^(?:passthrough|Figure 1 Text)$/.test(block) ? '+' : block))
     // before a table the caret after it has a new empty paragraph
     expect(found().filter(Boolean)).toEqual(expected)
     // the next letter goes beside the new block, never over it
     expect(editor.state.selection).toBeInstanceOf(TextSelection)
     editor.commands.insertContent('!')
     expect(found().filter((block) => !block.includes('!'))).toEqual(
-      expected.filter((block, i) => expected[i - 1] !== '+' || block === table),
+      // in a caption the caret goes on at its end, as in Word
+      expected.filter((block, i) =>
+        what === 'a caption' ? block !== '+' : expected[i - 1] !== '+' || block === table,
+      ),
     )
   })
 
@@ -199,10 +203,10 @@ describe('an inserted block', () => {
     await open(P('First') + P('Second'))
     select('Second')
     caption()
-    expect(blocks()).toEqual(['First', 'passthrough', 'Second'])
+    expect(blocks()).toEqual(['First', 'Figure 1 Text', 'Second'])
     select('First', 2)
     caption()
-    expect(blocks()).toEqual(['Fi', 'passthrough', 'rst', 'passthrough', 'Second'])
+    expect(blocks()).toEqual(['Fi', 'Figure 1 Text', 'rst', 'Figure 2 Text', 'Second'])
   })
 
   it('a caption and an equation stand in the cell of the caret and save there', async () => {
@@ -221,19 +225,19 @@ describe('an inserted block', () => {
     // a caption outside the table counts on
     select('After', 5)
     caption()
-    expect(String(editor.state.doc.child(2).attrs.genXml)).toContain('<w:t>3</w:t>')
+    expect(blocks().at(-1)).toBe('Figure 3 Text')
   })
 
   it('a label of two words is one identifier in a cell too, and counts on outside it', async () => {
     const parsed = await open(TABLE + P('After'))
-    const twoWords = () => insertReferenceCaption(editor, [], 'Key Figure', '', label)
+    const twoWords = () => insertReferenceCaption(editor, [], 'Key Figure', '')
     select('c2', 2)
     twoWords()
     select('After', 5)
     twoWords()
     const { xml } = await saved(parsed)
     expect(xml.match(/SEQ [^\\]*/g)).toEqual(['SEQ "Key Figure" ', 'SEQ "Key Figure" '])
-    expect(xml).toContain('<w:t>2</w:t>')
+    expect(xml).toMatch(/>2<\/w:t>/)
   })
 
   it('a table goes after a selected picture and selected words', async () => {
@@ -271,7 +275,7 @@ describe('an inserted block', () => {
     })
     editor.commands.setTextSelection(empty)
     caption()
-    expect(blocks()).toEqual(['image', 'passthrough', 'After'])
+    expect(blocks()).toEqual(['image', 'Figure 1 Text', 'After'])
   })
 })
 
@@ -279,7 +283,9 @@ describe('a block beside a page break or the end of a section', () => {
   /** `^` a page break before the paragraph, `§` the end of a section, `+` the new block */
   const marked = () =>
     editor.state.doc.content.content.map(({ attrs, type, textContent }) =>
-      attrs.blockType === 'passthrough' || type.name === 'docTable'
+      attrs.blockType === 'passthrough' ||
+      type.name === 'docTable' ||
+      textContent === 'Figure 1 Text'
         ? '+'
         : (attrs.pageBreakBefore ? '^' : '') + textContent + (attrs.sectionBreak ? '§' : ''),
     )
@@ -323,7 +329,7 @@ describe('a block beside a page break or the end of a section', () => {
     ],
   ]
   const all = cases.flatMap(([where, body, set, line, whole = line]) => [
-    { what: 'a caption', where, body, set, insert: caption, expected: line },
+    { what: 'a caption', where, body, set, insert: caption, expected: line.filter(Boolean) },
     { what: 'a table', where, body, set, insert: table, expected: line },
     { what: 'a shape', where, body, set, insert: shape, expected: whole },
   ])

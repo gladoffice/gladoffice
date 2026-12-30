@@ -70,7 +70,7 @@ function reviewed(): string {
     '<w:tbl><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>Nested cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
   swap(
     '<w:tbl>',
-    `<w:p>${field('begin')}<w:r><w:instrText> SEQ Figure </w:instrText></w:r>${field('separate')}<w:r><w:t>7</w:t></w:r>${field('end')}<w:r><w:t> Caption kept</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENCAPTION</w:t></w:r><w:moveFrom w:id="951" w:author="Ann"><w:r><w:t>HIDDENMOVE</w:t></w:r></w:moveFrom></w:p><w:tbl>`,
+    `<w:p>${field('begin')}<w:r><w:instrText> SEQ Figure </w:instrText></w:r>${field('separate')}<w:r><w:t>7</w:t></w:r>${field('end')}<w:r><w:t xml:space="preserve"> Caption kept</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENCAPTION</w:t></w:r><w:moveFrom w:id="951" w:author="Ann"><w:r><w:t>HIDDENMOVE</w:t></w:r></w:moveFrom></w:p><w:tbl>`,
   )
   const cellAt = xml.indexOf('>Plain cell</w:t>')
   const paraAt = Math.max(xml.lastIndexOf('<w:p>', cellAt), xml.lastIndexOf('<w:p ', cellAt))

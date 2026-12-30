@@ -12,7 +12,7 @@ import {
   type Block,
   type FieldDisplay,
 } from '@gladoffice/docx-engine'
-import { fieldRuns } from '../ai/field-ops'
+import { fieldRuns, isLockedField } from '../ai/field-ops'
 import { fieldTextPatch } from './convert/save-patches'
 import { xmlOfNode } from './toc-field'
 
@@ -83,7 +83,7 @@ export function renumberCaptions(tr: Transaction, blocks: Block[]): number {
   for (const { pos, end, text, marks, instr } of fieldRuns(doc)) {
     if (!instr || !text) continue
     const write = ([number]: FieldNumbers) => {
-      if (!number || number === text) return false
+      if (!number || number === text || isLockedField(instr)) return false
       tr.replaceWith(pos, end, doc.type.schema.text(number, marks))
       return true
     }

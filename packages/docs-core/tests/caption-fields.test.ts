@@ -52,3 +52,31 @@ it('updateFields uses the positions after earlier inserts in the batch', () => {
   expect(editor.state.doc.textContent).toBe('A1B2')
   editor.destroy()
 })
+
+it('updateFields leaves a locked number, and a label counted by headings, as they are', () => {
+  const field = (text: string, instr: string, attrs = {}) => ({
+    type: 'docParagraph',
+    content: [{ type: 'text', text, marks: [{ type: 'instrField', attrs: { instr, ...attrs } }] }],
+  })
+  const locked = '<w:r><w:fldChar w:fldCharType="begin" w:fldLock="1"/></w:r>'
+  const editor = new Editor({
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: [
+        field('7', 'SEQ Figure', { code: locked }),
+        field('7', 'SEQ Figure'),
+        field('5', 'SEQ Table \\s 1'),
+        field('6', 'SEQ Table'),
+      ],
+    },
+  })
+  expect(executeOps(editor, [{ op: 'updateFields' }]).ok).toBe(true)
+  expect(editor.state.doc.content.content.map((node) => node.textContent)).toEqual([
+    '7',
+    '2',
+    '5',
+    '6',
+  ])
+  editor.destroy()
+})

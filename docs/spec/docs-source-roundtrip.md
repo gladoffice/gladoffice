@@ -449,7 +449,7 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
 - **A header or footer line and a paragraph of a text box** are merged too. A page number keeps
   the result the file has. A box paragraph whose page number shows another number than the one
   written is written as a whole.
-- **A paragraph shown by its fields** (a caption, a line of a table of contents) hands back only
+- **A paragraph shown by its fields** (a DOCPROPERTY, a line of a table of contents) hands back only
   its text (`packages/docx-engine/src/glad/field-text.ts`). The new text is compared with the one
   shown when it was opened: a letter that stays keeps its run, a typed one goes where the text it
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
@@ -458,12 +458,12 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   field over several paragraphs, as a table of contents is. When the whole text is typed
   anew, a letter that is alike by chance can leave text on both sides of the field.
   A block content control round such a paragraph stays as it is (2026-12-26). One the editor made
-  (Insert Caption, a table of contents) takes the text the same way (2026-12-30).
+  (a table of contents) takes the text the same way (2026-12-30).
   - `a caption typed on after Insert Caption is saved, its number in its field`
   - `a line of an inserted table of contents takes its new title`
   - `another page number stays whole in its field`
   - `a contents field goes on after a line that takes another page number`
-  - `FY 2026 before a caption keeps its SEQ result and bookmark`
+  - `a caption with more words after its number keeps its SEQ result and bookmark`
   - `<a caption alone, first, between, last, in two controls, a heading with a number> takes the new
 text and the control stays whole`
 - **A note or a comment** patches the text of its own `w:t`. Typing on a blank line adds a
@@ -764,11 +764,10 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   nested table and a text box paragraph keep neither (the guard refuses where a field goes);
   Enter inside a kept field's result writes the field in both paragraphs; a run holding several
   comment references loses them; a simple field split by formatting or a revision
-  is written as a complex field. The model holds one revision per
-  field's markup and none per comment reference, so several tracked changes on a HYPERLINK field's
-  parts, or a tracked change on a comment-reference run alone, are saved as one revision:
-  the text is kept, their dates and authors merge (an accepted Alpha limit, owner
-  2026-12-09; found by the round-trip harness in `tdf124472` and `Comment025`).
+  is written as a complex field. Tracked changes on a HYPERLINK field's parts, or on a
+  comment-reference run alone, keep their own dates and authors in an edited paragraph
+  (`apps/docs/tests/field-part-revisions.test.ts`:
+  `$edit keeps the changes on the parts of $part apart`).
   Acceptance (`apps/docs/tests/field-comment-roundtrip.test.ts`):
   - `typing into a table cell keeps a formula field`
   - `typing into a table cell keeps an IF field and the field nested in it`

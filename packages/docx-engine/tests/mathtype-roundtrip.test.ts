@@ -207,7 +207,7 @@ describe('MathType OLE decoding and round-trip', () => {
     { mtFirst: false, withOle: true },
     { mtFirst: true, withOle: false },
   ])(
-    'leaves native caption counters protected (MathType first: $mtFirst, OLE: $withOle)',
+    'leaves native caption counters beside an object protected (MathType first: $mtFirst, OLE: $withOle)',
     async ({ mtFirst, withOle }) => {
       const counter = (name: string) =>
         '<w:fldSimple w:instr=" SEQ ' + name + ' "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
@@ -216,8 +216,13 @@ describe('MathType OLE decoding and round-trip', () => {
       const doc = await parseDocx(
         await buildMathTypeDocx('<w:p>' + object + names.map(counter).join('') + '</w:p>'),
       )
-      expect(doc.blocks[0].type).toBe('passthrough')
-      expect(doc.blocks[0].fieldDisplay?.kind).toBe('text')
+      expect(doc.blocks[0].type).toBe(withOle ? 'passthrough' : 'paragraph')
+      if (withOle) expect(doc.blocks[0].fieldDisplay?.kind).toBe('text')
+      else
+        expect(doc.blocks[0].runs?.map((run) => run.instrField)).toEqual([
+          'SEQ MTEqn',
+          'SEQ Equation',
+        ])
     },
   )
 

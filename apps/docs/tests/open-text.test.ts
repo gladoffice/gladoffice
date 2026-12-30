@@ -10,11 +10,11 @@ import { fixture } from './helpers/agent-controller-fixture'
 
 const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
 const run = (text: string) => `<w:r><w:t xml:space="preserve">${text}</w:t></w:r>`
-const CAPTION = `<w:p>${run('Table ')}${mark('begin')}<w:r><w:instrText> SEQ Table </w:instrText></w:r>${mark('separate')}${run('2')}${mark('end')}${run(' Costs')}</w:p>`
+const FIELDS = `<w:p>${run('Table ')}${mark('begin')}<w:r><w:instrText> DOCPROPERTY Table </w:instrText></w:r>${mark('separate')}${run('2')}${mark('end')}${run(' Costs')}</w:p>`
 const EQUATION = '<w:p><m:oMath><m:r><m:t>a</m:t></m:r></m:oMath></w:p>'
 
 it.each([
-  ['a caption', CAPTION, '.doc-field-text'],
+  ['a block shown by its fields', FIELDS, '.doc-field-text'],
   ['a nested table', NESTED_TABLE_XML, '.doc-nested-table td'],
   ['an equation', EQUATION, '.doc-formula-token'],
 ])(
@@ -51,7 +51,7 @@ it.each([
 )
 
 it('a block that goes with text still being typed in it leaves no edit open', async () => {
-  const { controller } = await fixture(await buildDocx({ bodyXml: CAPTION + CAPTION }))
+  const { controller } = await fixture(await buildDocx({ bodyXml: FIELDS + FIELDS }))
   const text = controller.editor.view.dom.querySelector<HTMLElement>('.doc-field-text')!
   text.dispatchEvent(new Event('input', { bubbles: true }))
   controller.editor.commands.setNodeSelection(0)

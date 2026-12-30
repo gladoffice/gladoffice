@@ -117,7 +117,7 @@ Acceptance criteria:
 - `Docs press keeps modified, repeated and secondary presses with the browser`
 - `Docs press announces the selection the browser placed before a focus restore runs`
 - `Docs recovery waits while a header, footer or text box is edited in place`
-- `text still being typed in <a caption, a nested table, an equation> is unsaved, puts
+- `text still being typed in <a block shown by its fields, a nested table, an equation> is unsaved, puts
 the recovery copy off and is in the saved file` (`apps/docs/tests/open-text.test.ts`)
 - `keeps the header editor open while recovery waits for the edit to end`
 - `Docs browser entry mounts the native Svelte root and preserves untouched bytes`

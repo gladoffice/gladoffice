@@ -38,7 +38,7 @@ async function reviewed(): Promise<Buffer> {
   const char = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
   const caption =
     `<w:p>${char('begin')}<w:r><w:instrText> SEQ Figure </w:instrText></w:r>${char('separate')}` +
-    `<w:r><w:t>7</w:t></w:r>${char('end')}<w:r><w:t> Caption</w:t></w:r>` +
+    `<w:r><w:t>7</w:t></w:r>${char('end')}<w:r><w:t xml:space="preserve"> Caption</w:t></w:r>` +
     '<w:r><w:footnoteReference w:id="5"/></w:r></w:p>'
   const box =
     '<w:p><w:r><w:pict xmlns:v="urn:schemas-microsoft-com:vml"><v:shape style="width:120pt;height:60pt">' +
