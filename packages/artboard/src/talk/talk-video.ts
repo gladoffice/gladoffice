@@ -14,6 +14,9 @@ import { uid } from '../utils/id'
 import { forEachElement, pageHeight } from '../utils/pages'
 import { clonePageWithNewIds } from '../utils/resize'
 import { SCENE_MAX, SCENE_MIN } from '../video/model'
+import { inkShape } from '../utils/ink'
+import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
+import { INK, LASER, LASER_OPACITY, inkWidth, laserRadius } from '../components/show/ink-look'
 import { firedSteps } from '../components/show/stage'
 
 /** a slide on show from `from` to `to`, ms on the recording's clock */
@@ -149,6 +152,90 @@ function screens(
     )
 }
 
+/** the pen's strokes on `page` from `start` to `end`: each draws on as it was drawn */
+function strokes(
+  { width }: ArtboardDocument,
+  id: string,
+  talk: TalkRecording,
+  start: number,
+  end: number,
+) {
+  return (talk.ink ?? [])
+    .filter((s) => s.page === id && s.at < end && (s.gone ?? Infinity) > start)
+    .map(({ at, end: up, gone, d }) => {
+      const xy = d.match(/-?\d+/g)!.map(Number)
+      const points = xy.flatMap((x, i) => (i % 2 ? [] : [{ x, y: xy[i + 1]! }]))
+      const draws: ElementAnimation = {
+        effect: 'draw-on',
+        trigger: 'auto',
+        order: 0,
+        delay: 0,
+        at: Math.round(at - start),
+        duration: Math.max(1, Math.round(up - at)),
+        easing: 'linear',
+        params: { fill: 0 },
+      }
+      return createShape({
+        ...inkShape(points, { kind: 'pen', color: INK, width: inkWidth(width) }),
+        ...(at < start ? {} : { animation: draws }),
+        ...(gone !== undefined && gone < end ? { time: { end: Math.round(gone - start) } } : {}),
+      })
+    })
+}
+
+/** the laser's dot from `start` to `end`, an element for every `MAX_KEYFRAMES` points */
+function laserDots(
+  { width }: ArtboardDocument,
+  id: string,
+  talk: TalkRecording,
+  start: number,
+  end: number,
+) {
+  const r = laserRadius(width)
+  const dots: CanvasElement[] = []
+  for (const trail of talk.laser ?? []) {
+    // pointed at a slide this scene only covers
+    if (talk.slides.findLast((s) => s.at <= trail[0]![0])?.page !== id) continue
+    const seen = trail.filter(([at]) => at >= start && at <= end)
+    for (let k = 0; k + 1 < seen.length; k += MAX_KEYFRAMES - 1) {
+      const points = seen.slice(k, k + MAX_KEYFRAMES)
+      const [from, x0, y0] = points[0]!
+      const duration = points.at(-1)![0] - from
+      if (duration <= 0) continue
+      const at = Math.round(from - start)
+      const kf = points.map(([ms, x, y]) => ({
+        offset: (ms - from) / duration,
+        x: x - x0,
+        y: y - y0,
+      }))
+      dots.push(
+        createShape({
+          shapeId: 'circle',
+          name: t('Laser pointer'),
+          x: x0 - r,
+          y: y0 - r,
+          width: 2 * r,
+          height: 2 * r,
+          fill: LASER,
+          opacity: LASER_OPACITY,
+          time: { ...(at > 0 ? { start: at } : {}), end: at + duration },
+          animation: {
+            effect: 'keyframes',
+            trigger: 'auto',
+            order: 0,
+            delay: 0,
+            at,
+            duration,
+            easing: 'linear',
+            params: { kf: JSON.stringify(kf) },
+          },
+        }),
+      )
+    }
+  }
+  return dots
+}
+
 /** The document's recorded talk as a video; null without one, or when none of its slides is left. */
 export function talkVideo(source: ArtboardDocument): ArtboardDocument | null {
   const { recording, sections: _s, customShows: _c, show: _l, ...doc } = source
@@ -165,7 +252,11 @@ export function talkVideo(source: ArtboardDocument): ArtboardDocument | null {
       let page: Page = JSON.parse(JSON.stringify(from))
       animate(page, steps, start, end)
       page.elements = numbered(page.elements, visit.index + 1)
-      page.elements.push(...screens(source, page, recording, start, end))
+      page.elements.push(
+        ...strokes(source, from.id, recording, start, end),
+        ...laserDots(source, from.id, recording, start, end),
+        ...screens(source, page, recording, start, end),
+      )
       page.advanceAfter = Math.round(end) - Math.round(start)
       delete page.hidden
       if (visit.slide.back || start > visit.from) {

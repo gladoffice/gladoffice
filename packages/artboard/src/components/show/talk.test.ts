@@ -28,11 +28,12 @@ vi.mock('../video/audio/record', () => ({
   deniedMicrophone: (e: Error) => e.name === 'NotAllowedError',
   releaseMicrophone: mic.released,
   recordVoice: () => {
-    const { promise, resolve } = Promise.withResolvers<Blob>()
+    let resolve: (take: Blob) => void = () => {}
+    const done = new Promise<Blob>((r) => (resolve = r))
     const end = () =>
       resolve(new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm;codecs=opus' }))
     mic.lose = end
-    return { level: () => 0.5, stop: end, done: promise }
+    return { level: () => 0.5, stop: end, done }
   },
 }))
 vi.mock('../../sound/player', () => ({
@@ -127,6 +128,45 @@ it("the show's slides, clicks and black screens are recorded with their times", 
   await find('[data-talk-export]')
   editor.undo()
   expect(editor.doc.recording).toBeUndefined()
+})
+
+it('the pen and the laser are recorded on their slides', async () => {
+  await start()
+  const layer = () => document.querySelector<SVGSVGElement>('.present-mode [data-show-ink]')!
+  const point = (type: string, at: number, x: number, y: number) => {
+    now = at
+    const svg = layer()
+    svg.getBoundingClientRect = () => new DOMRect(0, 0, 960, 540)
+    svg.setPointerCapture = () => {}
+    svg.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }))
+    flushSync()
+  }
+  key('p', 500, { ctrlKey: true })
+  point('pointerdown', 1000, 10, 20)
+  point('pointermove', 1200, 30, 20)
+  point('pointerup', 1400, 30, 20)
+  key('e', 1800)
+  key('l', 2000, { ctrlKey: true })
+  point('pointermove', 2100, 100, 100)
+  point('pointermove', 2110, 101, 100)
+  point('pointermove', 2120, 102, 100)
+  // it rests, moves again, and stays behind with its slide
+  point('pointermove', 2500, 110, 100)
+  key('End', 3000)
+  key('Escape', 4000)
+  key('Escape', 4000)
+  const { ink, laser } = await recorded()
+  expect(ink).toEqual([{ page: 'a', at: 1000, end: 1400, gone: 1800, d: 'M20 40 L60 40' }])
+  expect(laser).toEqual([
+    [
+      [2100, 200, 200],
+      [2120, 204, 200],
+      [2450, 204, 200],
+      [2500, 220, 200],
+      [2950, 220, 200],
+      [3000, 220, 200],
+    ],
+  ])
 })
 
 it('a microphone that goes away keeps what was recorded', async () => {

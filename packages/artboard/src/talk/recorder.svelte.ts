@@ -2,7 +2,7 @@
 // A talk being recorded (docs/spec/editors/design-slide-tools.md, Record a talk): the voice and
 // what the show does, on one clock. The show tells it; the dialog that began it keeps it.
 import { releaseMicrophone, recordVoice, type VoiceTake } from '../components/video/audio/record'
-import type { TalkRecording, TalkSlide } from '../types-show'
+import type { TalkRecording, TalkSlide, TalkStroke } from '../types-show'
 import { CLIP_MAX_BYTES } from '../video/model'
 import { audioDataUrl } from '../video/clips'
 
@@ -12,6 +12,9 @@ export interface KeptTalk {
   file?: Blob
 }
 
+/** ms between two points of the laser: a dot moved evenly between them looks as it moved */
+const LASER_EVERY = 50
+
 export class TalkRecorder {
   /** for the mark: the time so far, the voice's level, and the microphone going away */
   elapsed = $state(0)
@@ -20,6 +23,11 @@ export class TalkRecorder {
   readonly #stream: MediaStream
   readonly #slides: TalkSlide[] = []
   readonly #screens: NonNullable<TalkRecording['screens']> = []
+  readonly #ink: TalkStroke[] = []
+  readonly #laser: NonNullable<TalkRecording['laser']> = []
+  /** whether the laser's last trail goes on, and when the pen came down */
+  #pointing = false
+  #pen: number | undefined
   #take: VoiceTake | null = null
   #since = 0
   /** ms on the clock when it ended; null while it runs */
@@ -84,7 +92,36 @@ export class TalkRecorder {
     this.#dark = color === 'none' ? null : { at, color }
   }
 
+  penDown() {
+    this.#pen = this.#now
+  }
+  /** the pen's strokes on a page now: one more than before, or none when they were erased */
+  strokes(page: string, paths: readonly string[]) {
+    const at = this.#now
+    if (at === undefined) return
+    const there = this.#ink.filter((s) => s.page === page && s.gone === undefined)
+    if (paths.length < there.length) for (const s of there) s.gone = at
+    else
+      for (const d of paths.slice(there.length))
+        this.#ink.push({ page, at: this.#pen ?? at, end: at, d })
+  }
+  /** where the laser points on the slide; null: it is off */
+  laser(to: { x: number; y: number } | null) {
+    const at = this.#now
+    if (at === undefined || (!to && !this.#pointing)) return
+    if (!this.#pointing) this.#laser.push([])
+    const trail = this.#laser.at(-1)!
+    this.#pointing = !!to
+    const last = trail.at(-1)
+    // it rested until now
+    if (last && at - last[0] > 2 * LASER_EVERY) trail.push([at - LASER_EVERY, last[1], last[2]])
+    const before = trail.at(-2)
+    if (before && at - before[0] < LASER_EVERY) trail.pop()
+    trail.push([at, to?.x ?? last![1], to?.y ?? last![2]])
+  }
+
   #stop() {
+    this.laser(null)
     this.screen('none')
     this.#end = this.#now ?? 0
     clearInterval(this.#meter)
@@ -101,6 +138,8 @@ export class TalkRecorder {
       duration: this.#end,
       slides: this.#slides,
       ...(this.#screens.length ? { screens: this.#screens } : {}),
+      ...(this.#ink.length ? { ink: this.#ink } : {}),
+      ...(this.#laser.length ? { laser: this.#laser } : {}),
     }
     if (!voice) return { recording }
     if (voice.size > CLIP_MAX_BYTES) return { recording, file: voice }

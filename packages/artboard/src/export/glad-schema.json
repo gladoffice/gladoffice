@@ -3692,6 +3692,51 @@
               }
             }
           }
+        },
+        "ink": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["page", "at", "end", "d"],
+            "properties": {
+              "page": {
+                "type": "string"
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.7976931348623157e308
+              },
+              "end": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.7976931348623157e308
+              },
+              "gone": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.7976931348623157e308
+              },
+              "d": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "laser": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 1
+          }
         }
       }
     },

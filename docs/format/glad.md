@@ -340,6 +340,10 @@ Record a talk). Every time in `recording` is ms on the recording's own clock, fr
   click builds were played, in order; `on` the clicks on elements that start effects of their own
   (`clickOn`), `{at, id}`.
 - `screens`: when the screen was `black` or `white`: `{at, end, color}`.
+- `ink`: the pen's strokes, `{page, at, end, gone?, d}`: drawn from `at` to `end` along the SVG path
+  `d` (`M` and `L` only, in page px), shown whenever its slide is, until it was erased at `gone`.
+- `laser`: where the laser pointed, a list of trails of `[ms, x, y]` in page px on the slide shown
+  then; the dot moves evenly between two points and is off between two trails.
 
 ```json
 "recording": {

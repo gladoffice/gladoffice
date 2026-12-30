@@ -417,14 +417,17 @@ the Video editor's work: no second timeline, no talk editor.
   as one undoable edit; recording again replaces it. All times are ms on the recording's clock:
   the voice (the Video editor's recorder, `components/video/audio/record.ts`), each slide as it came
   on show and how (forward, back shown finished, through a zoom), the clicks that played its
-  builds, the clicks on elements that start effects of their own, and the times of the black and
-  white screen (the black end of the show too). A voice over 50 MB (about an hour and a half) is
+  builds, the clicks on elements that start effects of their own, the times of the black and
+  white screen (the black end of the show too), each pen stroke with the time it was drawn and
+  erased, and where the laser pointed (20 times a second at most). A voice over 50 MB (about an hour and a half) is
   offered as a file instead, and the talk is kept without it.
 - **Playing it back** is `talkVideo(doc)` (`packages/artboard/src/talk/talk-video.ts`, pure): a
   document of kind `video` with a scene for each time a slide was shown and the voice on the
   Voice lane. In a scene every step the talk played has its start as `at`; an element whose
   entrance was not clicked in is not there; a slide come back to stands finished; the black and
-  white screens are rectangles with a time. Slide numbers are written out. A slide shown for
+  white screens are rectangles with a time. A pen stroke is an ink shape that draws on (`draw-on`) as long as
+  it took, stays on its slide each time that is shown and goes when it was erased; the laser is
+  a dot on custom keyframes, 64 to an element. Slide numbers are written out. A slide shown for
   under half a second (the shortest scene) is skipped, one shown for over ten minutes becomes
   two scenes, and a slide deleted since is covered by the one before it, so the voice keeps its
   place. As on every video's scene, loops start after the last click's effects.
@@ -441,9 +444,11 @@ the Video editor's work: no second timeline, no talk editor.
 - **Acceptance** (`talk/talk-video.test.ts`): `each time a slide was shown is a scene of its length`,
   `a click plays its build when it was clicked`, `a build never clicked in is not there`, `a slide
 come back to stands finished`, `a slide deleted since is covered by the one before`, `a very
-short visit is skipped and a very long one is split`; (`export/glad-files.test.ts`) `a recorded
+short visit is skipped and a very long one is split`, `the pen draws as it was drawn and goes
+when it was erased`, `the laser's dot is where it pointed`; (`export/glad-files.test.ts`) `a recorded
 talk survives a save and a malformed one is dropped`; (`components/show/talk.test.ts`) `the show's
-slides, clicks and black screens are recorded with their times`, `a microphone that goes away
+slides, clicks and black screens are recorded with their times`, `the pen and
+the laser are recorded on their slides`, `a microphone that goes away
 keeps what was recorded`; (E2E `record-talk.spec.ts`) `a talk is recorded, saved, reopened and
 exported as a video`.
 

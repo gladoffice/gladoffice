@@ -28,6 +28,16 @@ export interface TalkSlide {
   on?: { at: number; id: string }[]
 }
 
+export interface TalkStroke {
+  /** the page's id */
+  page: string
+  at: number
+  end: number
+  gone?: number
+  /** an SVG path of M and L in page px */
+  d: string
+}
+
 /** a deck presented once and kept (docs/spec/editors/design-slide-tools.md, Record a talk) */
 export interface TalkRecording {
   duration: number
@@ -37,4 +47,8 @@ export interface TalkRecording {
   slides: TalkSlide[]
   /** when the screen was black or white */
   screens?: { at: number; end: number; color: 'black' | 'white' }[]
+  /** the pen's strokes: drawn from `at` to `end`, there until `gone` (absent: not erased) */
+  ink?: TalkStroke[]
+  /** the laser's trails: [ms, x, y] in page px on the slide shown then */
+  laser?: [at: number, x: number, y: number][][]
 }

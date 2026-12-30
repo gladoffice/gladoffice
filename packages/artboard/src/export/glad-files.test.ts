@@ -257,6 +257,13 @@ describe('.glad schema 6 files', () => {
         { page: a!, at: 7000, back: true },
       ],
       screens: [{ at: 8000, end: 9200, color: 'black' }],
+      ink: [{ page: a!, at: 100, end: 400, gone: 900, d: 'M10 20 L30 40' }],
+      laser: [
+        [
+          [1000, 10, 20],
+          [1100, 12, 20],
+        ],
+      ],
     }
     const bytes = await writeGlad(doc)
     const document = JSON.parse(filesOf(bytes)['document.json']!)

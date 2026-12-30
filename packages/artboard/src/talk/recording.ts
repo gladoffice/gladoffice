@@ -3,6 +3,8 @@
 // recorded talk).
 
 const VOICE = /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/
+/** what the show's pen writes (InkLayer.svelte) */
+const STROKE = /^M-?\d+ -?\d+( L-?\d+ -?\d+)*$/
 const ms = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0
 const list = (v: unknown, ok: (o: Record<string, unknown>) => boolean) =>
   Array.isArray(v) && v.every((o) => typeof o === 'object' && o !== null && ok(o))
@@ -31,6 +33,25 @@ function validRecording(v: unknown): boolean {
         r.screens,
         (s) =>
           ms(s.at) && ms(s.end) && s.end > s.at && (s.color === 'black' || s.color === 'white'),
+      )) &&
+    (r.ink === undefined ||
+      list(
+        r.ink,
+        (s) =>
+          typeof s.page === 'string' &&
+          ms(s.at) &&
+          ms(s.end) &&
+          (s.gone === undefined || ms(s.gone)) &&
+          typeof s.d === 'string' &&
+          STROKE.test(s.d),
+      )) &&
+    (r.laser === undefined ||
+      list(
+        r.laser,
+        (trail) =>
+          Array.isArray(trail) &&
+          trail.length > 0 &&
+          trail.every((p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)),
       ))
   )
 }

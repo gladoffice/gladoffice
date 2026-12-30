@@ -42,6 +42,67 @@ function opacity(video: ArtboardDocument, k: number, id: string, t: number): num
 }
 
 describe('a recorded talk as a video', () => {
+  it('the pen draws as it was drawn and goes when it was erased', () => {
+    const video = talkVideo(
+      deck([page('a'), page('b')], {
+        duration: 9000,
+        slides: [
+          { page: 'a', at: 0 },
+          { page: 'b', at: 4000 },
+          { page: 'a', at: 6000, back: true },
+        ],
+        ink: [{ page: 'a', at: 1000, end: 1600, gone: 7000, d: 'M100 200 L300 200 L300 260' }],
+      }),
+    )!
+    const [first, other, again] = video.pages.map((p) => p.elements)
+    expect(other).toEqual([])
+    expect(first).toMatchObject([
+      {
+        x: 100,
+        y: 200,
+        width: 200,
+        height: 60,
+        stroke: '#e81123',
+        strokeWidth: 6,
+        animation: { effect: 'draw-on', at: 1000, duration: 600, easing: 'linear' },
+      },
+    ])
+    expect(first![0]).not.toHaveProperty('time')
+    // it stands when its slide comes back, until it is erased
+    expect(again![0]).not.toHaveProperty('animation')
+    expect(again![0]!.time).toEqual({ end: 1000 })
+  })
+
+  it("the laser's dot is where it pointed", () => {
+    const trail = Array.from({ length: 100 }, (_, k): [number, number, number] => [
+      5000 + k * 50,
+      200 + k * 10,
+      300,
+    ])
+    const video = talkVideo(
+      deck([page('a'), page('b')], {
+        duration: 11_000,
+        slides: [
+          { page: 'a', at: 0 },
+          { page: 'b', at: 4000 },
+        ],
+        laser: [trail],
+      }),
+    )!
+    expect(video.pages[0]!.elements).toEqual([])
+    const [scene] = video.pages.slice(1)
+    const timeline = buildTimeline(scene!, pageContext(video, scene!))
+    for (const at of [1000, 2525, 4100, 5900]) {
+      const state = sampleTimeline(timeline, at)
+      const on = scene!.elements.filter(({ time }) => at >= (time!.start ?? 0) && at < time!.end!)
+      expect(on).toHaveLength(1)
+      const [dot] = on
+      const middle = dot!.x + dot!.width / 2 + (state.get(dot!.id)?.x ?? 0)
+      expect(middle).toBeCloseTo(200 + (at - 1000) / 5, 0)
+    }
+    expect(scene!.elements.at(-1)!.time!.end).toBe(5950)
+  })
+
   it('is exported whole, however long it was', () => {
     const hour = 3_600_000
     const video = talkVideo(deck([page('a')], { duration: hour, slides: [{ page: 'a', at: 0 }] }))!
