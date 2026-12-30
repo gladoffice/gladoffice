@@ -64,8 +64,9 @@ export function createNoteMarks(
   /** the footnotes a block refers to: by its current marks, a kept block's as read */
   const footnoteIdsOf = (docxIndex: number | undefined, el: HTMLElement | undefined): string[] => {
     if (el) {
-      const { node } = (el as HTMLElement & { pmViewDesc: { node: PmNode } }).pmViewDesc
-      if (node.type.name !== 'docProtected') return refs(node)
+      // the line of an anchored drawing (.doc-anchor-line) is a widget, without a node
+      const { node } = (el as HTMLElement & { pmViewDesc: { node?: PmNode } }).pmViewDesc
+      if (node && node.type.name !== 'docProtected') return refs(node)
     }
     const block = docxIndex === undefined ? undefined : readBlocks().get(docxIndex)
     return (block ? noteRefsOf(block) : []).flatMap(({ kind, id }) =>

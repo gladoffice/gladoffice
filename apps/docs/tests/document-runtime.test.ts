@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
+import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 import {
   applyBlockMeta,
@@ -46,6 +47,20 @@ function onePageNotes(controller: ReturnType<typeof runtime>['controller'], bloc
   const slices = computeSectionedSlicesF2(blocks, geoms, top + height)
   return controller.pageFootnotesOf(blocks, slices)[0]!
 }
+
+it('the line of an anchored drawing, which no block stands for, has no footnotes', async () => {
+  const { controller } = await openWithFootnotes()
+  const { view } = controller.editor
+  const pos = view.state.doc.firstChild!.nodeSize
+  view.setProps({
+    decorations: (state) =>
+      DecorationSet.create(state.doc, [
+        Decoration.widget(pos, () => Object.assign(document.createElement('p'), { id: 'line' })),
+      ]),
+  })
+  const line = view.dom.querySelector<HTMLElement>('#line')!
+  expect(controller.blockMetaOf(undefined, line)).toBeUndefined()
+})
 
 it('the pages carry the footnotes whose marks stand in the text now', async () => {
   const { controller } = await openWithFootnotes()
