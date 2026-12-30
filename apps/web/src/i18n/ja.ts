@@ -106,6 +106,7 @@ export default {
   convertTo: '変換先',
   convertOneForAll: 'すべて同じ形式',
   convertPerType: '種類ごとに形式を選択',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: '画像',
   convertQuality: '画質',
   convertResize: 'サイズ変更',

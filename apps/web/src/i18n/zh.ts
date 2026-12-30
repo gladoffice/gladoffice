@@ -105,6 +105,7 @@ export default {
   convertTo: '转换为',
   convertOneForAll: '全部使用同一格式',
   convertPerType: '按类型选择格式',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: '图片',
   convertQuality: '质量',
   convertResize: '调整大小',

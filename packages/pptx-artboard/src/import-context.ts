@@ -19,6 +19,7 @@ import type { CompatReason } from './compat'
 import type { TableStyleContext } from './table-styles'
 import type { CommentRef } from './comments'
 import type { EmbeddedFont } from './embedded-fonts'
+import type { FileEffects } from './file-effects'
 import type { ImportPicture } from './import-pictures'
 import { frameMarkers } from './frame'
 
@@ -76,6 +77,8 @@ export interface PptxSource {
       gone?: Record<string, { el: CanvasElement; xml: string; above?: number }>
     }
   >
+  /** the effects a save writes as the file had them */
+  effects?: FileEffects
   /** the layouts saves took out of the file, by page id, as they were: an undo puts them back */
   removed?: Record<string, RemovedLayout>
 }
@@ -149,6 +152,8 @@ export interface SlideContext {
   pictures: ImportPicture[]
   /** imported elements by their pptx shape id, for animations */
   bySpid: Map<number, CanvasElement>
+  /** the source's `effects`, for a slide's own */
+  effects?: FileEffects
   /** the children of a slide's groups by element id: their shape id in the group */
   childSpids?: Map<string, number>
   /** element links by engine element id, including group children */

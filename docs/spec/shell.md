@@ -2930,6 +2930,8 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 - **Prefilled route.** `#/convert?to=<ext>&from=<ext>[,<ext>…]` (conversions.md, 10.4):
   `to` preselects One format for all with that target, `from` limits Add files. Help
   pages link to it.
+- **Recipes.** Use a recipe, the third choice under Convert to, and `#/convert?recipe=…`
+  (conversions.md, 10.9).
 - **Path redirects on the main site** (as New links; owner, 2026-11-16): the exact path
   `/convert` goes to `/#/convert` and `/viewers` to `/#/viewers`, 302, keeping the query
   (`/convert?to=pdf` reaches the page with `to=pdf`: the app reads the query from the hash

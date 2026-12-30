@@ -108,6 +108,7 @@ export default {
   convertTo: 'Convertir en',
   convertOneForAll: 'Un seul format pour tous',
   convertPerType: 'Un format par type',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Images',
   convertQuality: 'Qualité',
   convertResize: 'Redimensionner',

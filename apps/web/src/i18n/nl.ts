@@ -108,6 +108,7 @@ export default {
   convertTo: 'Converteren naar',
   convertOneForAll: 'Eén indeling voor alles',
   convertPerType: 'Een indeling per type',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Afbeeldingen',
   convertQuality: 'Kwaliteit',
   convertResize: 'Formaat wijzigen',

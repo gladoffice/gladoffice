@@ -107,6 +107,7 @@ export default {
   convertTo: 'Tukar kepada',
   convertOneForAll: 'Satu format untuk semua',
   convertPerType: 'Satu format bagi setiap jenis',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Imej',
   convertQuality: 'Kualiti',
   convertResize: 'Ubah saiz',

@@ -683,7 +683,8 @@ post 1080 × 1080.
   commands), `sync` (the id of an element whose effect this one follows), `clickOn` (with `click`: the id of the
   element of the same page a click on which starts it, not any click), `sound` and
   `pptxPreset` (minor 1: the PowerPoint preset an imported effect came from, `class:id:subtype`,
-  such as `entr:10:0`; an export writes it back, and nothing else reads it). The
+  such as `entr:10:0`, and after a `#` an id the open PowerPoint file knows the effect by; an export
+  writes the preset back, and nothing else reads it). The
   effects are the names in `ANIMATION_EFFECTS`
   (`packages/artboard/src/template-rules/animation-effects.mjs`): entrances such as
   `fade`, `fly-up`, `zoom`, `wipe`, `typewriter`, exits such as `fade-out` and

@@ -105,6 +105,7 @@ export default {
   convertTo: 'המרה אל',
   convertOneForAll: 'פורמט אחד לכולם',
   convertPerType: 'פורמט לכל סוג',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'תמונות',
   convertQuality: 'איכות',
   convertResize: 'שינוי גודל',

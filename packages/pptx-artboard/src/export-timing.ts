@@ -28,6 +28,7 @@ import {
 import { NATIVE_TRANSITIONS, P14, P15, setPlainTransition } from './transitions'
 import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writtenAs } from './anim-presets'
+import { fileEffect, type FileEffects } from './file-effects'
 import { splitTriggers, withoutTriggers } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX } from './units'
@@ -46,6 +47,8 @@ const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
 /** an animated element as the timing writer takes it (a clip says what it is) */
 type Animated = {
   spid: number
+  /** the element's id */
+  of?: string
   animation: ElementAnimation
   media?: 'video' | 'audio'
   /** a By Paragraph build: the paragraphs it plays, in order */
@@ -61,6 +64,7 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
     const paragraphs = paragraphBuild(el, animation)
     return {
       spid,
+      of: el.id,
       animation,
       box: { x: el.x, y: el.y, width: el.width, height: el.height },
       ...(el.type === 'media' ? { media: el.kind } : {}),
@@ -215,7 +219,7 @@ function timing(
   note: (effect: string) => void,
   size: { width: number; height: number },
   spidOf: SpidOf,
-  kept?: Kept,
+  effects: FileEffects | undefined,
 ): {
   anims: SlideAnimation[]
   sounds: (EffectSound | undefined)[]
@@ -263,7 +267,7 @@ function timing(
   let last: ElementAnimation | null = null
   /** where each object's effects begin in `out` */
   const begins: { spid: number; at: number }[] = []
-  for (const { spid, animation, media, paragraphs, chart, box, on, delay } of sorted) {
+  for (const { spid, of = '', animation, media, paragraphs, chart, box, on, delay } of sorted) {
     const key = animation.trigger === 'click' ? `click ${on ?? ''} ${animation.order}` : 'auto'
     const first = key !== group
     if (first) out.push(...pending.splice(0))
@@ -277,21 +281,24 @@ function timing(
       trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       delayMs: again ? 0 : delay,
     } as const
-    const asRead = kept?.get(animation)
-    if (asRead) {
-      const effect: SlideAnimation = { ...asRead, ...step }
-      if (asRead.presetXml)
-        effect.presetXml = asRead.presetXml.replace(
-          /(<p:spTgt\s[^>]*\bspid=")\d+/g,
-          (_, head: string) => head + spid,
-        )
+    const { kept, less } = fileEffect(effects, of, animation, size)
+    if (kept) {
+      const xml = kept.presetXml
+        ?.replace(/(<p:spTgt\s[^>]*\bspid=")\d+/g, (_, head) => head + spid)
+        // a build group of its own: the file's number may be another effect's by now
+        .replace(/^(<p:par>\s*<p:cTn\b[^>]*?\sgrpId=")\d+/, (_, head) => head + (1e6 + out.length))
+      const effect: SlideAnimation = { ...kept, ...step, ...(xml && { presetXml: xml }) }
       if (animation.sound !== undefined) sounds.set(effect, animation.sound)
       out.push(effect)
       continue
     }
     const preset = written.get(animation)!
     // effects PowerPoint plays as another one; a group's wipe clips each child on its own
-    if (preset.lossy || (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut')))
+    if (
+      preset.lossy ||
+      less ||
+      (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut'))
+    )
       note(animation.effect)
     // a wipe or a fly from the side the element names (docs/spec/motion.md, 2.1, 9.7 and 9.9),
     // a wipe out towards it; so are a dragged window's fly and an annotation's wipe (9.8)
@@ -376,12 +383,10 @@ const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
  * draws it, as PowerPoint starts no effect by a click on that. */
 type SpidOf = (id: string) => number | null | undefined
 
-/** the effects written as the file had them (kept-effects.ts) */
-type Kept = ReadonlyMap<ElementAnimation, SlideAnimation>
-
 /**
  * The slide's main sequence, and those that clicks on objects start, from these animated
- * shapes (an empty list clears them). Held sequences (triggers.ts) stay as they are.
+ * shapes (an empty list clears them). Held sequences (triggers.ts) stay as they are. `effects`:
+ * those of the file this is saved onto.
  */
 export function writeTiming(
   opened: OpenedPptx,
@@ -389,7 +394,7 @@ export function writeTiming(
   animated: Animated[],
   notice: ExportNotice[],
   spidOf: SpidOf,
-  kept?: Kept,
+  effects?: FileEffects,
 ): void {
   const slide = opened.deck.slides[index]!
   const targets = new Set<number>()
@@ -408,11 +413,12 @@ export function writeTiming(
     animated,
     (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
     {
-      width: opened.deck.size.cx / EMU_PER_PX,
-      height: opened.deck.size.cy / EMU_PER_PX,
+      // whole pixels, as the import has them
+      width: Math.round(opened.deck.size.cx / EMU_PER_PX),
+      height: Math.round(opened.deck.size.cy / EMU_PER_PX),
     },
     spidOf,
-    kept,
+    effects,
   )
   const body = normalizedTimingXml(slide.bodySuffix)
   const rest = withoutTriggers(body)
