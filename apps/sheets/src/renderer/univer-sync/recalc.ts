@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { Rectangle, type IRange } from '@univerjs/core'
+import { ICommandService, Rectangle, type IRange } from '@univerjs/core'
+import { SetTriggerFormulaCalculationStartMutation } from '@univerjs/engine-formula'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
+import { mayBeArray } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import type { WorkbookRangeResult } from '../../shared/desktop-api'
+import type { WorkbookRecalcResult } from '../../shared/desktop-api/range-schema'
 import { changesStructure, isSheetRemoved, journalSize, toRecalcUserInput } from '../edit-journal'
 import { cellKey, recalcReadRanges, closureFetchRanges } from '../formula-closure'
 import { t } from '../i18n/locale'
 import { cellAreas, isHeld } from '../held-cells'
 import { nameNow } from '../moved-file-state'
+import { pastFormulas, type PastFormula } from '../past-grid'
 import {
   type UniverRuntime,
   type LazyWorkbookState,
@@ -83,11 +87,10 @@ export function queueFormulaRecalc(
   // minimal states (tests, partial teardown) may carry no recalc slot
   if (!state?.recalc || told.has(state)) return
   if (!state.formulaMode) {
-    if (state.closure.status !== 'unavailable') return
-    if (state.recalc.failures >= RECALC_MAX_FAILURES || state.recalc.engineOverBudget) return
-    // The engine loads the file from disk; session structural edits would
-    // desync every coordinate — fail soft to cached values.
-    if ([...state.editJournal.structuralOps.values()].some(changesStructure)) return
+    const { status } = state.closure
+    if (pastFormulas(state).size > 0) {
+      if (status !== 'unavailable' && status !== 'active') return
+    } else if (status !== 'unavailable' || !engineHasFile(state)) return
   }
   if (state.recalc.timer) clearTimeout(state.recalc.timer)
   state.recalc.timer = setTimeout(() => {
@@ -102,6 +105,85 @@ export function queueFormulaRecalc(
     const notice = heldNotice(runtime, state)
     if (notice) setMessage(notice)
   }, RECALC_DEBOUNCE_MS)
+}
+
+/// The engine loads the file from disk; session structural edits would
+/// desync every coordinate — fail soft to cached values.
+const engineHasFile = ({ recalc, editJournal }: LazyWorkbookState): boolean =>
+  recalc.failures < RECALC_MAX_FAILURES &&
+  !recalc.engineOverBudget &&
+  ![...editJournal.structuralOps.values()].some(changesStructure)
+
+type EngineEdit = { sheetId: string; row: number; column: number; input: string }
+
+/// The session's contents for the engine; null when it cannot represent them.
+function engineEdits(state: LazyWorkbookState): EngineEdit[] | null {
+  if (!engineHasFile(state)) return null
+  const edits: EngineEdit[] = []
+  for (const [sheetId, entries] of state.editJournal.cells) {
+    if (isSheetRemoved(state.editJournal, sheetId)) continue
+    // A sheet added this session has no file part; formulas may reference
+    // it, so the file-backed engine cannot represent this workbook.
+    if (state.editJournal.sheets.added.has(sheetId)) return null
+    for (const entry of entries.values()) {
+      if (!entry.hasValue && !entry.formula) continue
+      if (edits.length >= RECALC_MAX_EDITS) return null
+      const { row, column } = entry
+      edits.push({ sheetId, row, column, input: toRecalcUserInput(entry) })
+    }
+  }
+  return edits
+}
+
+/// The formulas past the grid (past-grid.ts) that still stand where the engine was asked for them.
+export function askedFormulas(state: LazyWorkbookState): PastFormula[] {
+  const asked = pastFormulas(state)
+  for (const [key, { sheetId, row, column, formula }] of asked) {
+    const entry = state.editJournal.cells.get(sheetId)?.get(`${row}:${column}`)
+    if (entry?.formula !== formula || isSheetRemoved(state.editJournal, sheetId)) asked.delete(key)
+  }
+  return [...asked.values()]
+}
+
+/// Has Univer calculate these formulas again, and what depends on them.
+export function calculateAgain(runtime: UniverRuntime, formulas: readonly PastFormula[]): void {
+  if (formulas.length === 0) return
+  const unitId = runtime.univerAPI.getActiveWorkbook()!.getId()
+  const dirtyRanges = formulas.map(({ sheetId, row, column }) => ({
+    unitId,
+    sheetId,
+    range: { startRow: row, endRow: row, startColumn: column, endColumn: column },
+  }))
+  const commands = runtime.univer.__getInjector().get(ICommandService)
+  // not local: an export waits for what follows it (calc-options.ts, watchEdits)
+  commands.syncExecuteCommand(SetTriggerFormulaCalculationStartMutation.id, { dirtyRanges })
+}
+
+/// Has Univer take the engine's results of these formulas, none of them without `cells`, and
+/// calculate what depends on them. Returns whether each has one.
+function answer(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  asked: readonly PastFormula[],
+  cells: WorkbookRecalcResult['cells'] = [],
+): boolean {
+  const at = new Map(cells.map((cell) => [`${cell.sheetId}:${cell.row}:${cell.column}`, cell]))
+  const { sheets, definedNames } = state.editJournal
+  const changed = asked.filter((of) => {
+    const cell = at.get(`${of.sheetId}:${of.row}:${of.column}`)
+    const isError = cell?.isError === true
+    // names of this session are not in the file, and of several results the grid would show one
+    const isUnknown = isError && (sheets.renamed.size > 0 || definedNames.dirty)
+    const value =
+      !cell || isUnknown || cell.formatted === '#ERROR!' || mayBeArray(of.formula)
+        ? null
+        : (cell.number ?? cell.formatted)
+    if (of.value === value && of.isError === isError) return false
+    Object.assign(of, { value, isError })
+    return true
+  })
+  calculateAgain(runtime, changed)
+  return asked.every(({ value }) => value !== null)
 }
 
 /// A truncated formula index (>100k formulas on one sheet) normally retires
@@ -182,50 +264,54 @@ async function runFormulaRecalc(
   const worksheet = workbook?.getActiveSheet()
   if (!workbook || !worksheet) return
   const sheetId = worksheet.getSheetId()
-  if (state.editJournal.sheets.added.has(sheetId)) return
-  const edits: { sheetId: string; row: number; column: number; input: string }[] = []
-  for (const [editSheetId, entries] of state.editJournal.cells) {
-    if (isSheetRemoved(state.editJournal, editSheetId)) continue
-    // A sheet added this session has no file part; formulas may reference
-    // it, so the file-backed engine cannot represent this workbook.
-    if (state.editJournal.sheets.added.has(editSheetId)) return
-    for (const entry of entries.values()) {
-      if (!entry.hasValue && !entry.formula) continue
-      if (edits.length >= RECALC_MAX_EDITS) return
-      edits.push({
-        sheetId: editSheetId,
-        row: entry.row,
-        column: entry.column,
-        input: toRecalcUserInput(entry),
-      })
-    }
+  const asked = askedFormulas(state)
+  const edits = engineEdits(state)
+  if (!edits) {
+    if (asked.length === 0) return
+    state.recalc.generation += 1
+    state.recalc.running = false
+    answer(runtime, state, asked)
+    return setMessage(t('appFormulaRecordedPartial'))
   }
+  // the grid computes the file's own formulas in closure mode, and an added sheet has none
+  const isOverlaid =
+    state.closure.status === 'unavailable' && !state.editJournal.sheets.added.has(sheetId)
+  if (!isOverlaid && asked.length === 0) return
   const generation = ++state.recalc.generation
   state.recalc.running = true
   state.recalc.lastRunAt = Date.now()
   try {
-    const keys = await recalcFormulaCellKeys(state, sheetId)
+    const keys = isOverlaid ? await recalcFormulaCellKeys(state, sheetId) : null
     if (lazyWorkbookRef.current !== state) return
-    if (!keys || keys.size === 0) {
-      // nothing to recalculate on this sheet: mark it followed so the
-      // finished-run chain below doesn't loop on it forever
-      if (keys) state.recalc.follow.set(sheetId, { anchorRow: 0, complete: true })
-      return
-    }
     const viewportStartRow = state.loadedRanges.get(sheetId)?.startRow ?? 0
-    const reads = recalcReadRanges(keys, viewportStartRow, RECALC_READ_BUDGET)
-    if (reads.length === 0) {
+    const reads = keys ? recalcReadRanges(keys, viewportStartRow, RECALC_READ_BUDGET) : []
+    // nothing to recalculate on this sheet: mark it followed so the
+    // finished-run chain below doesn't loop on it forever
+    if (keys && reads.length === 0)
       state.recalc.follow.set(sheetId, { anchorRow: viewportStartRow, complete: true })
-      return
-    }
-    const windowComplete = reads.length === closureFetchRanges(keys).length
+    if (reads.length === 0 && asked.length === 0) return
     const result = await window.desktopApi.recalcWorkbook({
       sessionId: state.file.sessionId,
       edits,
-      reads: reads.map((range) => ({ sheetId, range })),
+      reads: [
+        ...reads.map((range) => ({ sheetId, range })),
+        ...asked.map(({ sheetId, row, column }) => ({
+          sheetId,
+          range: { startRow: row, endRow: row, startColumn: column, endColumn: column },
+        })),
+      ],
     })
     // A newer run superseded this one while the sidecar was evaluating.
     if (lazyWorkbookRef.current !== state || state.recalc.generation !== generation) return
+    const isWhole = answer(runtime, state, asked, result.cells)
+    state.recalc.failures = 0
+    if (reads.length === 0) {
+      setMessage(
+        t(isWhole ? 'appRecalcDone' : 'appFormulaRecordedPartial', { count: asked.length }),
+      )
+      return
+    }
+    const windowComplete = reads.length === closureFetchRanges(keys!).length
     const overlay = new Map<string, PinnedClosureCell>()
     let unsupported = 0
     const journalCells = state.editJournal.cells.get(sheetId)
@@ -266,12 +352,12 @@ async function runFormulaRecalc(
         loadAutoHeightSuppression.active = false
       }
     }
-    state.recalc.failures = 0
-    if (isActiveSheet(runtime, sheetId)) {
+    if (!isWhole) setMessage(t('appFormulaRecordedPartial'))
+    else if (isActiveSheet(runtime, sheetId)) {
       setMessage(
         unsupported > 0
           ? t('appRecalcPartial', { count: unsupported })
-          : t('appRecalcDone', { count: overlay.size }),
+          : t('appRecalcDone', { count: overlay.size + asked.length }),
       )
     }
   } catch (error: unknown) {
@@ -283,7 +369,13 @@ async function runFormulaRecalc(
     // recalculation holds the worker and this one simply retries later.
     if (lazyWorkbookRef.current !== state || state.recalc.generation !== generation) return
     const busy = error instanceof Error && error.message.includes('busy with another recalculation')
-    if (!busy) state.recalc.failures += 1
+    if (!busy) {
+      state.recalc.failures += 1
+      if (asked.length > 0) {
+        answer(runtime, state, asked)
+        setMessage(t('appFormulaRecordedPartial'))
+      }
+    }
     // The in-flight import that rejected this run may itself be superseded
     // (its success is discarded under the generation guard), so a busy pass
     // must re-queue or the workbook keeps cached values after the edit.

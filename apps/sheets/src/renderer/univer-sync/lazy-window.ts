@@ -351,6 +351,8 @@ export async function activateFormulaClosure(
     state.closure.pinned.set(sheetId, pinned)
   }
   state.closure.status = 'active'
+  // a formula typed meanwhile may read what the closure left out
+  queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
   setMessage(t('appClosureActive', { count: formatNumber(closure.formulaCount, getLang()) }))
 }
 

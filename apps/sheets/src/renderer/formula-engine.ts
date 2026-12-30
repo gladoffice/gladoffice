@@ -15,14 +15,17 @@ import { installFormulaParser } from './formula-parser'
 import { indexedFormulaText } from './formula-view'
 import { installIfsEmptySetFix } from './ifs-empty-set'
 import { installRateFallback } from './rate-function'
+import { installPastGrid } from './past-grid'
 import { pivotDefinitionsOf } from './sheet-pivots'
 import { installTableReferences } from './table-references'
+import { queueFormulaRecalc } from './univer-sync/recalc'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /** To be installed after the hooks that hold a calculation back; returns what takes it out. */
 export function installFormulaEngine(
   runtime: UniverRuntime,
-  stateRef: { readonly current: LazyWorkbookState | null },
+  stateRef: { current: LazyWorkbookState | null },
+  setMessage: (message: string) => void,
 ): () => void {
   const path = () => stateRef.current?.file.path ?? null
   const installed = [
@@ -55,6 +58,7 @@ export function installFormulaEngine(
   ]
   installTableReferences(runtime, stateRef)
   installFormulaResults(runtime, stateRef)
+  installPastGrid(runtime, stateRef, () => queueFormulaRecalc(runtime, stateRef, setMessage))
   // last: it is around all the others
   installFormulaGuard(runtime, stateRef)
   return () => {

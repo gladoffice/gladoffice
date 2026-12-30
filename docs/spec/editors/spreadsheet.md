@@ -1778,6 +1778,16 @@ meanwhile is in the CSV and the JSON with the results it gives`, `a row inserted
 leaves no formula without its result`, `an edit while the first one calculates is waited for
 too`, `Manual calculation writes the results the sheet shows`, `results that do not come in
 30 seconds refuse the file`.
+    - **A formula typed into a large workbook.** Of a workbook over 50,000 cells the grid has
+      the rows near the screen. A formula typed there that reads other cells of the file is
+      calculated by the workbook engine (`past-grid.ts`, `univer-sync/recalc.ts`), and the grid
+      takes the result for its own, so what depends on it is right too; never the sum of the
+      loaded rows. Until the engine has answered the cell shows `#GETTING_DATA`. Where it cannot
+      calculate, as after a row was inserted (its rows are the file's), the cell shows `#N/A` and
+      the status says that the formula was recorded. Loading the workbook in full gives these
+      formulas to the grid. Acceptance (unit, `apps/sheets/tests/large-typed-formulas.test.ts`):
+      the cases of `has the sum of every row in`, `never shows the sum of the loaded rows: a wait,
+and #N/A with the message where the engine cannot calculate`.
     - **An edit's results.** The formulas calculate only some 100 ms after an edit, and an
       inserted row empties those it moves until then. The sheet counts, from its start, the
       edits Univer calculates after and those a calculation has ended with (`watchEdits`), and
