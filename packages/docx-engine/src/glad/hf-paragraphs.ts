@@ -144,12 +144,20 @@ function withPageFields(runs: Run[], results: Results, typed: () => boolean): Ru
 /** what the page fields show, by field */
 export type Results = Readonly<Record<string, string>>
 
-/** a line's runs as XML */
+const PLAIN_FIELD_RUNS =
+  /<w:r><w:fldChar w:fldCharType="begin"\/><\/w:r><w:r><w:instrText[^>]*> (?:PAGE|NUMPAGES|SECTIONPAGES) <\/w:instrText><\/w:r><w:r><w:fldChar w:fldCharType="separate"\/><\/w:r><w:r>(<w:rPr>(?:(?!<w:rPrChange)[^])*?<\/w:rPr>)<w:t\b[^>]*>[^<]*<\/w:t><\/w:r><w:r><w:fldChar w:fldCharType="end"\/><\/w:r>/g
+
+/**
+ * A line's runs as XML. Every run of a page field has the format of its result: LibreOffice
+ * shows the number in the format of the field's first run, and so does Word once it counts anew.
+ */
 export const lineRunsXml = (line: HfParagraph, results: Results, typed = () => false) =>
   inlineRunsXml([
     ...(line.anchors ?? []),
     ...withPageFields(withoutStaleBindings(line.runs), results, typed),
-  ])
+  ]).replace(PLAIN_FIELD_RUNS, (field, rPr: string) =>
+    field.replace(/<w:r>(?!<w:rPr>)/g, () => `<w:r>${rPr}`),
+  )
 
 const PAGE_FIELD =
   /(?:w:instr="|<w:instrText\b[^>]*>)\s*(PAGE|NUMPAGES|SECTIONPAGES)\b([^]*?)(?:<w:fldChar\b[^>]*"end"|<\/w:fldSimple>)/gi

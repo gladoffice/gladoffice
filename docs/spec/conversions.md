@@ -701,7 +701,8 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
 - **Running headers in PDF → Office** (`packages/pdf2docx`, furniture pass): a top or bottom
   line counts as a running header only when it repeats at the same place on most pages
   (verbatim, or with the physical page number in it); a single page's first line never does.
-  Word takes such a line as its page header (the number as a PAGE field) and Excel as each
+  Word takes such a line as its page header (the number as a PAGE field in the line's own font,
+  size and colour) and Excel as each
   sheet's print header (`&P`). PowerPoint has no header seat and a slide is its page, so
   every slide keeps its page's lines, running headers included (2026-11-19; before, they
   were removed from every slide and lost). A line leaves the page only when it is written in
