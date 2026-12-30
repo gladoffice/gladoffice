@@ -15,7 +15,7 @@ import { readCentralDirectory, type CentralEntry } from '@gladoffice/zip-gate'
 export const MAX_XML_PART_BYTES = 64 * 1024 * 1024
 
 /** The parts an engine parses as XML. */
-const XML_PART = /\.(?:xml|rels|vml|musicxml)$/i
+const XML_PART = /\.(?:xml|rels|vml|musicxml|mscx)$/i
 
 export class PartTooLargeError extends Error {
   readonly part: string

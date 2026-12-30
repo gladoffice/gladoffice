@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * MusicXML import and export (docs/spec/music.md, Interchange › MusicXML). The music editor
+ * MusicXML import and export (docs/spec/music.md, Interchange › MusicXML), and MuseScore files,
+ * read as the MusicXML they would be (Interchange › MuseScore). The music editor
  * loads this module on use, so what its opening needs (a copy's MusicXML) imports
  * `musicxml-export` itself (quality.md, First-open time).
  */
@@ -17,10 +18,11 @@ import { exportScore } from './musicxml-export'
 const xmlFileText = (bytes: Uint8Array): string =>
   decodeText(bytes)?.text ?? new TextDecoder('utf-8', { fatal: true }).decode(bytes)
 
+/** The text of a MusicXML or MuseScore file, taken out of its zip when it is compressed. */
 export async function musicXmlText(input: Uint8Array | string): Promise<string> {
   if (typeof input === 'string') return input
   if (input[0] !== 0x50 || input[1] !== 0x4b) return xmlFileText(input)
-  // the zip checks load with the first compressed MusicXML (.mxl), not with the editor's
+  // the zip checks load with the first compressed score (.mxl, .mscz), not with the editor's
   // first open (quality.md, Budgets); a failed load rejects the open, it never skips a check
   const [
     { assertDeclaredSizesWithinLimits, assertZipInflatesWithinLimits },
@@ -34,23 +36,36 @@ export async function musicXmlText(input: Uint8Array | string): Promise<string> 
     Object.entries(files).map(([name, bytes]) => ({ name, usize: bytes.length })),
   )
   const container = files['META-INF/container.xml']
-  if (!container) throw new Error('MusicXML: MXL is missing META-INF/container.xml')
-  const root = readXml(new TextDecoder().decode(container))
-  const roots = descendants(root, 'rootfile')
-  const path = (
-    roots.find((r) => r.attrs['media-type'] === 'application/vnd.recordare.musicxml+xml') ??
-    roots[0]
-  )?.attrs['full-path']
+  // a .mscz's score is at its root, beside its parts' under Excerpts/
+  const museScore = Object.keys(files).find((name) => /^[^/]+\.mscx$/i.test(name))
+  if (!container && !museScore) throw new Error('MusicXML: MXL is missing META-INF/container.xml')
+  const roots = museScore
+    ? []
+    : descendants(readXml(new TextDecoder().decode(container)), 'rootfile')
+  const path =
+    museScore ??
+    (
+      roots.find((r) => r.attrs['media-type'] === 'application/vnd.recordare.musicxml+xml') ??
+      roots[0]
+    )?.attrs['full-path']
   if (!path || !files[path]) throw new Error('MusicXML: MXL container rootfile is missing')
   return xmlFileText(files[path])
 }
 
-/** A score from MusicXML text (`.musicxml`, `.xml`) or compressed `.mxl` bytes. */
+/**
+ * A score from MusicXML text (`.musicxml`, `.xml`) or compressed `.mxl` bytes, or from a
+ * MuseScore file (`.mscz`, `.mscx`), known by its root element.
+ */
 export async function importMusicXml(
   input: Uint8Array | string,
   options: ImportOptions = {},
 ): Promise<ImportResult> {
-  return importScore(readXml(await musicXmlText(input)), options)
+  const text = await musicXmlText(input)
+  if (/^[^<]*(?:<[?!][^>]*>\s*)*<museScore[\s>]/.test(text)) {
+    const { importMscx } = await import('./mscx')
+    return importMscx(text, options)
+  }
+  return importScore(readXml(text), options)
 }
 
 /**

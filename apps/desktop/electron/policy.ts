@@ -23,6 +23,7 @@ const PERMISSIONS = new Set([
   'fullscreen',
   'local-fonts',
   'media',
+  'midi',
   'screen-wake-lock',
 ])
 

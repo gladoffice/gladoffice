@@ -22,6 +22,9 @@ export interface BarRange {
   from: number
   to: number
 }
+export const inRange = (range: BarRange | null, index: number) =>
+  !!range && index >= range.from && index <= range.to
+
 /** Seconds into the song. */
 interface TimeRange {
   start: number

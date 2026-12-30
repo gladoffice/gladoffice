@@ -232,6 +232,9 @@ export function parseChord(symbol: string): ChordInfo | undefined {
   return info ?? undefined
 }
 
+/** The names of a chord symbol's tones ("Bb", "D", "F"), none for a symbol tonal does not know. */
+export const chordNotes = (symbol: string): string[] => getChord(symbol.trim()).notes
+
 /** The lowest MIDI pitch of a pitch class at or above `low`. */
 export function lowestAtOrAbove(pitchClass: number, low: number): number {
   return low + ((((pitchClass - low) % 12) + 12) % 12)
@@ -253,15 +256,18 @@ export function transposeKey(key: KeyInfo, semitones: number): KeyInfo {
   return parseKey(`${tonic} ${key.mode}`)!
 }
 
-/** A chord symbol moved by semitones, its root and slash bass spelled in `key`: "D/F#" +3 in F → "F/A". */
-export function transposeChord(symbol: string, semitones: number, key: KeyInfo): string {
-  const note = (name: string) => {
-    const s = spell(getNote(name).chroma + semitones + 60, key)
-    return `${LETTERS[s.letter]}${accidental(s.alt)}`
-  }
+/** A chord symbol with its root and slash bass renamed. */
+export function renameChord(symbol: string, note: (name: string) => string): string {
   const match = /^([A-G](?:#{1,2}|b{1,2})?)(.*?)(?:\/([A-G](?:#{1,2}|b{1,2})?))?$/.exec(
     symbol.trim(),
   )
   if (!match) return symbol
   return `${note(match[1]!)}${match[2]}${match[3] ? `/${note(match[3])}` : ''}`
 }
+
+/** A chord symbol moved by semitones, its root and slash bass spelled in `key`: "D/F#" +3 in F → "F/A". */
+export const transposeChord = (symbol: string, semitones: number, key: KeyInfo): string =>
+  renameChord(symbol, (name) => {
+    const s = spell(getNote(name).chroma + semitones + 60, key)
+    return `${LETTERS[s.letter]}${accidental(s.alt)}`
+  })

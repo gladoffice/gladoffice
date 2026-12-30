@@ -30,7 +30,7 @@ export const clampTo = (value: number, range: { min: number; max: number }): num
  * The tempos a score plays as written: wider than the editor's 20 to 300 (`BPM_RANGE`), as
  * the classical library writes 10 to 550 and a bar's `tempo` up to 1000.
  */
-const PLAYED_BPM = { min: 10, max: 1000 }
+export const PLAYED_BPM = { min: 10, max: 1000 }
 
 /** A tempo as it plays. */
 export const playedBpm = (bpm: number): number => clampTo(bpm, PLAYED_BPM)

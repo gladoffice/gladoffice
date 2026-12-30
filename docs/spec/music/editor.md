@@ -628,9 +628,8 @@ stays`.
 
 ### One score
 
-The score has one view, always editable (owner, 2026-10-25; it replaces the Full and
-Melody score toggle). It shows the form as written, with repeat signs, voltas and
-jumps; repeats are not written out, and playback still expands them.
+The staff view shows the form as written, with repeat signs, voltas and
+jumps. Playback expands the repeats.
 
 - **Notes tracks** are drawn and edited as described in Note entry and editing.
 - **Accompaniment** (auto tracks: pad, arpeggio, bass and drums) is drawn in the same
@@ -676,7 +675,7 @@ Versions) opens with what this version does not know left out, and the status li
 copy you can edit." (`newerFile`). Every edit is refused with the same line, the AI's
 too (`MusicController.readOnly`). The file is never saved over: the editor asks the
 shell for `onSaveAsFirst`, so the tab's first Save opens the save picker, and a recovery
-copy is the file's own bytes. The Save As writes this version's file (schema 2.0 or 2.1,
+copy is the file's own bytes. The Save As writes this version's file (schema 2.0 to 2.2,
 without what was left out); once it is written (`saved`), the tab edits that copy normally.
 Acceptance (`apps/music/tests/mount.test.ts`): `a file of a newer minor version opens
 read-only until Save As`.
@@ -799,6 +798,10 @@ and mute, one undoable step each`.
   back), `duplicateTrack` and `moveTrack`. A grip (⠿) drags a track onto another
   one's header to put it there; the buttons are the keyboard way.
 - **Convert to notes** (`freezeTrack`) stays on the accompaniment hint (One score).
+- **Written for** (2026-12-30): under the clef, a select sets the key the part's player reads
+  (`setTrackTranspose`; format-ops.md, Tracks › Written key): **As it sounds**, the usual
+  transposing instruments by the note their written C sounds and the semitones, as "B♭ (−2)",
+  and an imported part's own. The staff's key signature and notes move at once; nothing else does.
 - **Clef** (owner decision #5, 2026-11-14): a notes track's settings have a **Clef**
   choice under its Name: Automatic (chosen from the notes or the instrument,
   Tracks › Clef), Treble, Bass, Alto and Tenor (`setTrackClef`, one undo step). A
@@ -843,10 +846,12 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
 `packages/music-core/src/styles.ts`, so the editor and outside agents share them.
 
 - **Styles**: Pop (the starter band's own patterns, `defaultTracks()`), Ballad, Rock,
-  Disco and Bossa nova, written for four quarter beats, and Waltz for three. A style is
-  offered when the song counts quarter notes and its beats divide the style's or the
-  style's divide them (Pop … Bossa nova in 2/4 and 4/4, Waltz in 3/4 and 6/4); with no style
-  that fits (6/8, 5/4) only No accompaniment is offered.
+  Disco, Bossa nova, Latin, Funk, Reggae and Country, written for 4/4, Waltz for 3/4, 6/8
+  ballad for 6/8 and 5/4 groove for 5/4 (the last six 2026-12-30). A style is offered when
+  the song counts the same unit and its beats divide the style's or the style's divide them
+  (the 4/4 ones but Reggae also in 2/4, Waltz in 6/4, 6/8 ballad in 3/8 and 12/8); with no style that
+  fits (7/8) only No accompaniment is offered. The bass repeats in a longer bar, as a drum
+  row does. An arpeggio step of velocity 0 is a rest, so a style can play off the beat.
 - **No accompaniment** (owner, 2026-12-07): the choice `none` deletes every auto track in
   one undoable step (each as `deleteTrack` does), keeping the notes tracks and the chord
   symbols. It fits every meter; a score of auto tracks alone is refused, as a score keeps
@@ -884,7 +889,8 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   for, the choice applies to that section alone (`section`: One section above).
 - Tests (`packages/music-core/tests/styles.test.ts`): `every accompaniment style sets the
 band's patterns, keeping registers, overrides and other drum voices`, `styles are offered
-by meter and their drum rows fit the bar`, `setAccompanimentStyle sets a style's patterns and
+by meter and their drum rows fit the bar`, `every style fills each bar of its own meter and
+of one twice as long, and no more`, `setAccompanimentStyle sets a style's patterns and
 refuses one that does not fit`, `setAccompanimentStyle none deletes every auto track and
 keeps the notes and chords`, `a style for one section writes that section's overrides and
 none silences it`; (`apps/music/tests/ui2.test.ts`): `an
@@ -950,6 +956,96 @@ track's first event. Shift+click adds the pitch to the selected note's chord. Ke
 buttons named by their pitch as the key spells it ("C#4"), C keys labelled. Chrome
 tokens only.
 
+### MIDI keyboard
+
+Where Web MIDI is available, **MIDI keyboard** beside **Piano keyboard** starts off
+for every song. Its first press loads the input code and requests ordinary MIDI access.
+Refusal turns it off. With no inputs it stays on and reports that in the status bar
+until one connects. All inputs and channels work. Nothing is sent to devices.
+
+The first key writes and advances like the on-screen piano. Overlapping keys add
+pitches to that note without moving the cursor. Release all keys to start another
+note. Step entry ignores velocity. A background tab, a focused dialog or text field,
+a read-only song and a melody take block entry.
+
+Tests in `apps/music/tests/midi-in.test.ts` include
+`MIDI access is never asked for before the press`, `a key writes at the cursor and advances`,
+`keys held together make one chord`, `note-on with velocity 0 ends a note`,
+`an input plugged in later is heard`, `refusal says so and turns the toggle off` and
+`turning it off or closing the song stops listening`.
+
+### Practice speed
+
+A select after the count-in plays the song at 50 to 100 % of its tempo with the pitch kept:
+`atSpeed` (`@gladoffice/music-core/practice`) scales every tempo and the synthesizer renders
+the notes again. It belongs to the open tab: it is not saved, not undoable, and an audio export
+renders the song at its own tempo. Only the player knows the speed. Its position, length and
+loop stay in the seconds of the song as written, so the clock, cursor, piano roll, loop and
+Recording work unchanged, and a change of speed while playing goes on from the same beat. The
+metronome and count-in follow the speed. The reference recording is silent below 100 %. A
+song whose slowest tempo would fall under 10 BPM plays as slow as that allows, all of it alike.
+
+Tests: `packages/music-core/tests/practice.test.ts` and `practice speed` in
+`apps/music/tests/player-progressive.test.ts`.
+
+### Recording
+
+While the MIDI keyboard is on, **Record** follows Stop, with the grid the take snaps to
+(1/8, 1/16 or 1/32, kept in this browser). It plays the song from the selected bar, or from
+the start, with the metronome and at least one bar of count-in; the stored metronome choice
+does not change, and Loop goes off. Record again, Pause, Stop or the song's end writes the
+take as one undo step into the track and voice edited at its start, beside the notes already
+there. Escape drops it, as does opening another song. While it runs the song is locked (key
+times need the song as it plays): edits, Undo, Loop, seeking and the practice speed wait, and
+closing the tab asks first.
+
+A key's place is what was heard when it was pressed: the event's own time against the audio
+output's, never a frame's. `takeNotes` (`@gladoffice/music-core/record-take`) follows tempo
+changes, snaps starts and lengths to the grid (at least one step), joins keys pressed within
+35 ms into a chord and writes a repeated bar once, from its last pass. A note in the last half
+step of the count-in belongs to the first beat. A held note ends where the written bars stop
+following one another. Notes that a tuplet refuses are left out and counted in the status bar.
+There is no guess of triplets, and the assistant and CLI have `addNotesAt` for the same result.
+
+Tests: `packages/music-core/tests/record-take.test.ts` and `Record` in
+`apps/music/tests/midi-in.test.ts`.
+
+### Piano roll
+
+Every song opens on staves. Piano roll loads on first use and shares the notes track,
+voice, event or chord pitch selection, bar range, loop and history. The ruler follows
+written bars left to right. Playback follows the current pass. The roll has its own
+horizontal zoom (40 px per quarter at 100 %) and shows only nearby bars and notes.
+Fit width uses the first section, capped at 100 %. Lyrics entry returns to the staves.
+Click a note to select its first event, Shift to extend, or drag over a range in one
+voice. Double-click or double-tap empty space to enter the palette value, snapped down
+to a sixteenth or the shorter input grid and clipped at the section end. Drag to move
+by grid steps and semitones, drag the end to resize, or press Escape to cancel.
+Delete, Backspace, 0 and pitch arrows edit whole sounding notes, including ties.
+Each edit uses one batch of `addNotesAt` or `reshapeNotes`.
+
+Tests in `apps/music/tests/roll.test.ts` and `roll-view.test.ts` include
+`entry snaps down within a bar and stops at the section end`,
+`the toolbar's first open does not load the roll`,
+`the toggle shows the roll and back with the same selection`,
+`a double click writes a note and undo takes it out`,
+`dragging a tied note moves it whole`, `dragging the end changes the length`,
+`Delete removes a tied note whole` and
+`the roll keeps the notes in the page few on a long song`.
+
+### Curves
+
+A button under the roll's keys shows a lane there (off at first) with a
+track's level or pan over time (score-model.md, Curves). Its own selects choose any track,
+accompaniment tracks too, and which of the two; it starts on the edited track. A press adds a
+point on the roll's grid, a drag moves it, between its neighbours and with its value shown, a
+double-click or Delete removes it. By keyboard, Enter adds a point at the selected bar and the
+arrows move the focused one. Each change is one `setTrackCurve` batch for the bars it touches.
+The lane shows every written bar once, so where the form repeats or jumps the line drawn between
+two bars is not always the one played. The lane is `CurveLane.svelte` of `packages/ui`, which
+Audio draws too. Tests: `packages/ui/tests/curve-lane.test.ts`, `the lane under the roll shapes
+any track` in `roll-view.test.ts` and `e2e/web/track-curves.spec.ts`.
+
 ### Transpose
 
 The toolbar's **Transpose** button opens a small dialog: **Whole song** or
@@ -978,11 +1074,14 @@ they can be written (64ths), so the note values cannot be halved." (`noteValuesT
 "The note values cannot be changed here." (`noteValuesRefused`). The dialog loads on its
 first use, with its words (the late dictionary), so the editor's first open does not
 carry it; it is on Music's `onUseAfterOpen` list (apps/web/src/shell-registry.ts), so the
-offline download has it for a first use without a network. The `stretchRhythm` engine is
-not in the first open either (Claude review r5): music-core loads it on use
-(`loadStretchRhythm`, joining the dialog's chunk); the dialog, the AI panel and the command
-line load it before they send the op, and an op sent before it loaded is refused with
-"send it again". Tests
+offline download has it for a first use without a network. **Late ops** (2026-12-30): `stretchRhythm`, `addNotesAt`,
+`reshapeNotes`, `respellNotes` and `setTrackCurve` are not in the first open either:
+music-core loads them on use (`loadLateOps`, in the dialog's chunk, which the piano roll and
+the MIDI keyboard share). Whoever sends one (those parts, the bar menu, Record melody, the AI
+panel, the command line) loads them before; one sent earlier is refused with "send it again". The Marks and Master
+tabs and the problems list (`music-late`) load right after the first open. music-core declares
+its only module with a side effect (`sideEffects`), so its readers of other formats stay out of
+the first open. Tests
 (`apps/music/tests/ui2.test.ts`): `music transpose dialog doubles or halves note values
 for the whole song or the selection`, `music transpose dialog says why note values
 cannot be halved`; (`apps/music/tests/note-values.test.ts`): `music note values stretch

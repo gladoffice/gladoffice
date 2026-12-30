@@ -52,6 +52,8 @@ export const ROUTES: Record<string, readonly string[]> = {
   abc: ['gladmusic'],
   musicxml: ['gladmusic'],
   mxl: ['gladmusic'],
+  mscz: ['gladmusic'],
+  mscx: ['gladmusic'],
   xml: ['gladmusic'],
   mid: ['gladmusic'],
   midi: ['gladmusic'],

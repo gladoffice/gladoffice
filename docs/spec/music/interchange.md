@@ -33,18 +33,18 @@ the title while the buttons stay in view`, `shell: a confirm message that opens 
 tab stop, and one that fits is not` (`apps/web/tests/components/dialog-frame.test.ts`); `quietPlatform writes nothing and
 keeps an alert's title and message as one note` (`packages/platform/tests/quiet-platform.test.ts`).
 
-| Function                                                 | Formats                     |
-| -------------------------------------------------------- | --------------------------- |
-| `importMusicXml(text or bytes, {title?, defaultMix?})`   | `.musicxml`, `.xml`, `.mxl` |
-| `exportMusicXml(doc) → {text, report}`                   | `.musicxml`                 |
-| `importMidi(bytes, {title?, defaultMix?})`               | `.mid`, `.midi`             |
-| `exportMidi(doc) → {bytes, report}`                      | `.mid`, `.midi`             |
-| `importAbc(text or bytes, {title?, defaultMix?, tune?})` | `.abc`                      |
-| `exportAbc(doc) → {text, report}`                        | `.abc`                      |
-| `encodeAudio(rendered, 'mp3' or 'ogg')`                  | `.mp3`, `.ogg` (Opus)       |
-| `encodeAudio(rendered, 'flac')`                          | `.flac` (24-bit, lossless)  |
-| `encodeAudio(rendered, 'm4a')`                           | `.m4a` (AAC-LC), app only   |
-| `exportScore(doc, format, { accompaniment })`            | `.pdf`, `.svg`, `.png`      |
+| Function                                                 | Formats                                       |
+| -------------------------------------------------------- | --------------------------------------------- |
+| `importMusicXml(text or bytes, {title?, defaultMix?})`   | `.musicxml`, `.xml`, `.mxl`, `.mscz`, `.mscx` |
+| `exportMusicXml(doc) → {text, report}`                   | `.musicxml`                                   |
+| `importMidi(bytes, {title?, defaultMix?})`               | `.mid`, `.midi`                               |
+| `exportMidi(doc) → {bytes, report}`                      | `.mid`, `.midi`                               |
+| `importAbc(text or bytes, {title?, defaultMix?, tune?})` | `.abc`                                        |
+| `exportAbc(doc) → {text, report}`                        | `.abc`                                        |
+| `encodeAudio(rendered, 'mp3' or 'ogg')`                  | `.mp3`, `.ogg` (Opus)                         |
+| `encodeAudio(rendered, 'flac')`                          | `.flac` (24-bit, lossless)                    |
+| `encodeAudio(rendered, 'm4a')`                           | `.m4a` (AAC-LC), app only                     |
+| `exportScore(doc, format, { accompaniment })`            | `.pdf`, `.svg`, `.png`                        |
 
 A MusicXML file (or an `.mxl`'s root file) is read as UTF-8, or as UTF-8 or UTF-16 when it starts
 with a byte order mark, as XML allows (2026-11-18, found by the test-depth corpus).
@@ -724,8 +724,9 @@ already has one`). Words "a tempo" and "Tempo I" / "Tempo primo" with no tempo c
   the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
   major), so parts that agree in sound raise no `conflicting key` (2026-12-11; pitches are
   stored sounding as before; `music MusicXML takes a transposing part’s written key as its
-concert key`), and its chord symbols move to concert pitch with its notes, spelled in that
-  key (`music MusicXML moves a transposing part’s chord symbols to concert pitch with its
+concert key`), and the track keeps how far the part sounds from where it is written
+  (format-ops.md, Tracks › Written key; one that changes later in the part is reported). Its
+  names and chord symbols move to concert pitch by the fifths its key moves (`music MusicXML moves a transposing part’s chord symbols to concert pitch with its
 notes`). Nested repeats import as they are (score-model.md, Repeats; owner,
   2026-12-11; `music MusicXML imports nested repeats`). The shapes the model still
   cannot hold are reported: a second forward repeat on a bar that already starts one
@@ -905,6 +906,40 @@ soundLevel`.
   takes `.abc` files) writes native files beside inputs or to `--out`; `--report`
   prints JSON lines. File/conversion errors identify the file, continue with the
   others, and exit 1; approximations alone exit 0.
+
+### MuseScore
+
+MuseScore files (`.mscz`, and the `.mscx` inside one) open and import; nothing is written back
+(2026-12-30). `importMusicXml` knows them by their root element, `museScore`, and loads
+`interchange/mscx.ts` for the first one. That module turns the file into the MusicXML tree the
+MusicXML importer reads, so the mix, the grid, the limits, the report and every place that opens
+MusicXML (Open, Import, the assistant's `importScore`, `convert`, MCP) are the same for both.
+
+- **Clean-room.** Written from score files and the MusicXML their publisher exported from them
+  (OpenScore, CC0), never from MuseScore's source, which is GPL.
+- **Versions.** MuseScore 3 and 4. An older file (`version` below 3) is refused with "Open it in
+  MuseScore 3 or later and save it again".
+- **Kept:** parts, staves and clefs, keys and meters, voices, tuplets, ties, slurs (across staves
+  too), grace notes before and after, tremolos, arpeggios, articulations, ornaments, dynamics,
+  hairpins, pedal and octave lines, words, tempos, chord symbols, lyrics, repeats, endings and
+  jumps, drum parts, transposing parts, title and authors.
+- **Its own ways, met in the files:** a pitch is the sounding one except under an octave line,
+  where it is the written one; the graces after a note stand before it, the last one
+  first; a line names its other end
+  by a number of bars and a part of one; a dynamic's words and level share one text ("sempre p").
+- **What the page hides** (`visible` 0) is left out and reported, but for what is heard: a hidden
+  tempo or dynamic keeps its sound, a hidden "arco" its words.
+- **Silent notes.** A small note the score does not play is a cue, left out as MusicXML's are; one of
+  full size is kept, plays, and is reported: the model has no silent note.
+- **A staff's own meter** (12/8 beside 4/4) is written as tuplets of the bar's meter, reported. A
+  rit. or accel. goes as far as the file says, else as the MusicXML importer's.
+- **Not read, reported:** glissando lines, "let ring" ties, texts in frames but the title and the
+  authors, layout.
+
+Tests (`packages/music-core/tests/mscx.test.ts`): two OpenScore songs against the MusicXML their
+publisher made of them, note by note, and each rule above. On 30 songs and 18 quartets and songs of
+MuseScore 3.0 to 4.7 (2026-12-30) the notes differed only where the MusicXML leaves out hidden
+notes or rests, or makes the bars too long in which one staff has a meter of its own.
 
 ### MIDI
 
@@ -1515,7 +1550,8 @@ Worker's FLAC and MP3 encoders offline`, `apps/web/tests/editor-preload.test.ts`
 format and has one full stop`; (`apps/music/tests/names.test.ts`) `a reason's closing
 full stop is dropped in every script`; (`apps/music/tests/mount.test.ts`) `a file that is not
 a GladOffice music file says so in plain words`.
-- Shell, Home, PWA and desktop register musicxml, mxl, mid, midi and abc as music.
+- Shell, Home, PWA and desktop register musicxml, mxl, mid, midi and abc as music;
+  the shell, Home and the PWA also mscz and mscx, which the desktop installers do not claim.
   MIME mappings include notation formats (`text/vnd.abc` for ABC) and MP3/Ogg.
   MusicXML and ABC are protected from extension-only renaming by the platform's
   text-format rules.

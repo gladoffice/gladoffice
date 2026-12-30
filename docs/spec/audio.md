@@ -946,6 +946,50 @@ label`, `the agent's export offers labels once a range label exists and writes t
 audio_render writes a file per label range`; E2E (`e2e/web/audio-effects-more.spec.ts`): `a
 label added at the selection is renamed, saved in the WAV and exported as a range`.
 
+### Curves (2026-12-30)
+
+A track's volume and pan can move over time without changing its samples (Envelope writes new
+samples of a range): `Track.curves`, points in frames of the timeline, the same `CurvePoint` as
+Music's (`@gladoffice/gladformat/curve`; docs/format/gladaudio.md, Curves). `mix` applies them
+to a track rendered on its own, so a project without curves takes the path it took before, to the
+bit. An edit that cuts, inserts or stretches the track's time moves its points with the sound, the
+curve keeping its value on both sides of a cut (`movedCurves`); Reverse, and effects that keep the
+length, leave them. `setTrackCurve {track?, param, points: [{at, value}], from?, to?}`, times in
+seconds, replaces the whole curve or the points of a part; `[]` removes them. `audio_read` lists
+the points of each track. In the editor a button on the track (on at first where the track has
+curves) shows a lane under the waveform, on the same time, with a select for volume or pan: the
+lane of Music's piano roll (music/editor.md, Curves). Enter adds a point at the cursor. Tests:
+`packages/audio-core/tests/track-curves.test.ts`, `the curve button shows the lane` in
+`apps/audio/tests/editor-commands.test.ts` and `e2e/web/track-curves.spec.ts`.
+
+### Score tracks (2026-12-30)
+
+A song among the recorded tracks (decision 2026-12-08): a clip whose source is a `.gladmusic`.
+There is no new kind of track. The score is one more file a clip's sound comes from, and the
+synthesizer is its decoder, so moving, cutting, fading, curves, effects, the mix, play and
+export need nothing of their own. The project keeps the score itself (docs/format/gladaudio.md,
+Media), renders it when it opens, and again when the score changes. An effect on a part writes
+that part as sound, as for any clip; the rest still plays the score.
+
+- **In**: Import audio and Join take a `.gladmusic`; so do `addTrack` and `join` in the CLI,
+  MCP and the assistant (an attachment).
+- **Edit**: a double-click on the clip, or Edit in the Music editor in the Edit menu with the
+  cursor on it, opens the score in a linked Music tab (shell.md, Linked tabs). Its Save renders
+  the score and puts it in the place of the old one in every clip that plays it, one undo step
+  (`AudioDoc.replaceSource`): each clip keeps its place, cut, gain and fades; one that ran to the
+  end of the old sound runs to the end of the new one, so it may reach into the next clip, and a
+  clip past the new end goes. After the last such clip is deleted, Save says the sound is gone.
+- **Op** `replaceSound {track?, at?, file}` does the same for any sound file. `audio_read` names
+  the score a clip plays (`clips[].score`).
+- The song's length is its render's: its bars and the ring of the last notes. The Music editor
+  itself never records tracks.
+
+The rendering is the host's (`packages/audio-core/src/score-source.ts` reads and shapes): the
+library player's Worker in the app (`apps/audio/src/score.ts`), Node in the CLI
+(`renderScoreSound`). Tests: `packages/audio-core/tests/score-track.test.ts`,
+`packages/cli/tests/audio-project.test.ts`: `a score goes in as a track, is kept as itself and
+is replaced by its next version`, `e2e/web/audio-score-track.spec.ts`.
+
 ## AI (owner-delegated decision, 2026-11-12)
 
 The Audio editor integrates with AI like the Music editor ([ai.md](ai.md)): hidden until
@@ -958,7 +1002,7 @@ user's.
   after the end), `silence`, `gain`,
   `normalize`, `fadeIn`, `fadeOut`, `loudnessMatch`, `noiseReduction`, `removeSilence`,
   `tempo`, `pitch`, `eq`, `reverse`, `addTrack`, `removeTrack`, `setTrack` (volume, pan,
-  mute, solo, ducking, colour: the project file's track fields), `select`, `insertSound` (a built-in sound effect by its id from
+  mute, solo, ducking, colour: the project file's track fields), `setTrackCurve` (Curves), `select`, `insertSound` (a built-in sound effect by its id from
   sound-effects.md, Sounds, at `at` seconds, by default the cursor, on the track, by
   default the selected one; what follows moves later; in a document without tracks a new
   track named `name`, by default the sound's English name; owner decision, 2026-11-17),

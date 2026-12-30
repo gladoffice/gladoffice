@@ -532,6 +532,10 @@ export const audioOnUse: AfterOpenRule[] = [
       /\/(?:apps\/audio\/src\/SoundPicker\.svelte|packages\/music-core\/src\/sfx\/index\.ts)$/,
     why: 'the sound effects picker and the renderer of the sounds it inserts, so a first offline insert finds them',
   },
+  {
+    module: /\/(?:apps\/audio\/src\/score|packages\/music-library\/src\/preview\.svelte)\.ts$/,
+    why: 'a score track (audio.md, Score tracks): its reader and the player whose Worker renders it, so a project with a song opens offline',
+  },
 ]
 
 /** the encode Worker's own lazy parts (`workerPartsOnUse`; audio.md, Budgets) */

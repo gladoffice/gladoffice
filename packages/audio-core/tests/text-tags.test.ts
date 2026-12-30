@@ -156,12 +156,12 @@ describe("a project's other tags", () => {
     expect(() => parse(['GENRE'])).toThrow('tags: not an object')
     expect(() => parse({ GENRE: 3 })).toThrow('tags.GENRE')
     expect(() => parse({ 'A=B': 'x' })).toThrow('tags.A=B')
-    expect(parse({ GENRE: 'Jazz', BPM: 3 }, 2)).toEqual({ GENRE: 'Jazz' })
+    expect(parse({ GENRE: 'Jazz', BPM: 3 }, 4)).toEqual({ GENRE: 'Jazz' })
     // what `meta` or the labels say has no second name here, by the ids the tag reader takes
     const ids = [...TAG_IDS.wav, ...TAG_IDS.vorbis, ...TAG_IDS.id3, 'LANGUAGE', 'TYER']
     for (const id of [...ids.filter(Boolean), 'title', 'CHAPTER001', 'CHAPTER001NAME']) {
       expect(() => parse({ [id]: 'x' }), id).toThrow(`tags.${id}: said by meta`)
-      expect(parse({ [id]: 'x', GENRE: 'Jazz' }, 2)).toEqual({ GENRE: 'Jazz' })
+      expect(parse({ [id]: 'x', GENRE: 'Jazz' }, 4)).toEqual({ GENRE: 'Jazz' })
     }
   })
 })

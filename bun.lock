@@ -74,8 +74,10 @@
       "dependencies": {
         "@gladoffice/artboard": "*",
         "@gladoffice/audio-core": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/music-core": "*",
+        "@gladoffice/music-library": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/tts": "*",
         "@gladoffice/tts-ui": "*",

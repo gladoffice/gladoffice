@@ -12,6 +12,7 @@ import type {
   SaveFormat,
 } from '@gladoffice/platform'
 import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
+import { hasScore } from '@gladoffice/audio-core/score-source'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EncodingId, HowWritten } from '@gladoffice/audio-core/sound-write'
@@ -64,10 +65,11 @@ type TagParts = (typeof import('./sound-info'))['soundInfoParts']
 let tagParts: TagParts | undefined
 /** a document whose mix is all of it, for a recovery copy: every setting counts */
 const onePlainTrack = ([track, ...others]: AudioDoc['tracks']): boolean =>
-  !others.length && (!track || (asRecorded(track) && !track.solo && !track.colour))
+  !others.length &&
+  (!track || (asRecorded(track) && !track.solo && !track.colour && !hasScore([track])))
 /** a document a sound file holds only the mix of, for a save (docs/spec/shell.md, Save as type) */
-const severalTracks = (tracks: AudioDoc['tracks']): boolean =>
-  tracks.filter((track) => track.clips.length).length > 1
+const onlyMixed = (tracks: AudioDoc['tracks']): boolean =>
+  tracks.filter((track) => track.clips.length).length > 1 || hasScore(tracks)
 
 /**
  * The tag reader and the one writer of Info into sound files (docs/format/gladaudio.md, One
@@ -375,11 +377,11 @@ export async function mountEditor(
   // the shell hears when the sound formats become copies of the mix, and when no longer
   let mixes = false
   const saveFormats = () => {
-    mixes = severalTracks(doc.tracks)
+    mixes = onlyMixed(doc.tracks)
     return mixes ? formats.map((f) => (f.project ? f : { ...f, export: true as const })) : formats
   }
   const tellFormats = () => {
-    if (severalTracks(doc.tracks) !== mixes) context.onSaveFormats?.(saveFormats())
+    if (onlyMixed(doc.tracks) !== mixes) context.onSaveFormats?.(saveFormats())
   }
   // the tab's speaker and its playback control (docs/spec/shell.md, Playback control on the tab)
   const sound = playbackReporter(context.onPlaying, () => ({
@@ -465,6 +467,7 @@ export async function mountEditor(
   }
   // the sound effects library opens in the shell (docs/spec/libraries.md, 2)
   if (context.openLibrary) controller.openLibrary = context.openLibrary.bind(context)
+  if (context.openLinked) controller.openLinked = context.openLinked.bind(context)
   props.controller = controller
   // why the tab is named .wav and unsaved before any edit
   if (converted)

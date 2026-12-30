@@ -1187,8 +1187,9 @@ and the rest are not in the binary. The archive is not in the repository: NOTICE
 
 ## MusicXML interoperability fixtures
 
-Two byte-for-byte OpenScore Lieder MXL downloads, fetched 2026-10-24, are stored in
-`packages/music-core/tests/fixtures/musicxml/openscore/`. No notes, metadata or ZIP
+Two byte-for-byte OpenScore Lieder MXL downloads, fetched 2026-10-24, and the MuseScore files of
+the same two scores (`.mscz` beside each `.mxl`, same address but for the ending), fetched
+2026-12-30, are stored in `packages/music-core/tests/fixtures/musicxml/openscore/`. No notes, metadata or ZIP
 entries were edited, and no offline conversion was needed. OpenScore publishes the
 scores under CC0 1.0 Universal (the repository's
 [license](https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt)

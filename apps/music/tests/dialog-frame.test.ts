@@ -50,7 +50,7 @@ describe('Music dialog frame', () => {
     // the menu and the problems list keep the menu look
     expect(rule('.music-menu,\n.music-list-popover')).toMatch(/border-radius: var\(--radius-lg\)/)
     for (const marker of ['music-issue-list'])
-      expect(read('MusicEditor.svelte')).toMatch(
+      expect(read('IssueList.svelte')).toMatch(
         new RegExp(`class="music-popover music-list-popover ${marker}"`),
       )
   })

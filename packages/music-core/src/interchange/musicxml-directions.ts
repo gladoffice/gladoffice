@@ -13,7 +13,7 @@ import {
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import { type Lost, type Report } from './musicxml-notes'
 import { OUR_PART } from './musicxml-parts'
-import { ACCEL_WORDS, RESTORE_WORDS, RIT_WORDS } from './musicxml-tempo'
+import { ACCEL_WORDS, RESTORE_WORDS, RIT_WORDS, TEMPO_FACTOR } from './musicxml-tempo'
 
 export const MAJOR_KEYS = [
   'Cb',
@@ -50,11 +50,19 @@ export const MINOR_KEYS = [
   'A#',
 ]
 /** The fifths a key moves when a part sounds `semitones` from where it is written. */
-export function concertShift(semitones: number): number {
+function concertShift(semitones: number): number {
   const shift = (((Math.round(semitones) * 7) % 12) + 12) % 12
   return shift > 6 ? shift - 12 : shift
 }
 
+/**
+ * The fifths from a part's written key to its concert key: past seven accidentals the key is
+ * the one that sounds the same, as the written key was chosen (Tracks › Written key).
+ */
+export function keyShift(written: number, semitones: number): number {
+  const shift = concertShift(semitones)
+  return Math.abs(written + shift) > 7 ? shift - 12 * Math.sign(shift) : shift
+}
 /** The key a `<key>` names, moved by `shift` fifths (a transposing part's concert key). */
 export function readKey(node: Xml, report: Report, shift = 0): string {
   const fifths = number(node, 'fifths') + shift
@@ -220,6 +228,8 @@ export interface DirectionResult {
   ramp?: 'rit' | 'accel'
   /** dashes start with the rit. or accel. */
   rampDashes?: true
+  /** how much slower or faster, where the file says so */
+  rampFactor?: number
   restore?: 'a tempo' | 'tempo I'
   /** a rit. or accel. with a `<sound tempo>`: only shown, the tempo set where it does not play */
   shown?: true
@@ -294,6 +304,7 @@ export function readDirection(
   // our export writes a rit. or accel. that is only shown with the tempo playing there
   const shown = ours && children(node, 'sound').some((s) => s.attrs.tempo !== undefined)
   let rampWords: string | undefined
+  let rampFactor = 0
   for (const [type, mark] of types as [Xml, Xml][]) {
     path = [type, mark]
     if (mark.name === 'dynamics') {
@@ -327,9 +338,11 @@ export function readDirection(
         set('words', [words])
       } else if (RIT_WORDS.test(words)) {
         result.ramp = 'rit'
+        rampFactor = Number(mark.attrs[TEMPO_FACTOR])
         rampWords = words
       } else if (ACCEL_WORDS.test(words)) {
         result.ramp = 'accel'
+        rampFactor = Number(mark.attrs[TEMPO_FACTOR])
         rampWords = words
       } else if (RESTORE_WORDS.test(words)) {
         result.restore = /^a/i.test(words) ? 'a tempo' : 'tempo I'
@@ -405,6 +418,7 @@ export function readDirection(
         : undefined
     : result.heard
   if (rampWords) result.rampWords = rampWords
+  if (rampFactor > 0) result.rampFactor = rampFactor
   if (rampWords && dashesStart) result.rampDashes = true
   if (Object.keys(marks).length)
     result.marks.push({

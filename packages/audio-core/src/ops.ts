@@ -30,6 +30,7 @@ import {
   matchLoudness,
   normalize,
   peakOf,
+  quietStretches,
   removeSilence,
   reverse,
 } from './effects'
@@ -44,12 +45,14 @@ import {
   READ_ONLY,
   type TrackPatch,
 } from './model'
+import { applyCurveOp } from './ops-curves'
 import { applyLabelOp, isLabelOp } from './ops-labels'
 import { applyMetaOp, META_OP, metaOpFault } from './ops-meta'
 import { isSoundOp } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
 
+import { movedCurves, type TrackCurves } from './track-curves'
 import { AUDIO_OP_NAMES, type AudioOpName, OPS, type OpSpec, schemaOf } from './op-specs'
 
 // The agents' catalogue (audioOpCatalogBody) is `./ops-catalog`: re-exported here it would
@@ -529,6 +532,31 @@ function applyOne(state: State, op: AudioOp): string {
       doc.insert(id, doc.trackEnd(id), channels)
       return `joined ${String(op.file)} (${seconds(channels[0]?.length ?? 0, rate)} s) to ${nameOf(doc, id)}`
     }
+    case 'replaceSound': {
+      const id = trackOf(state, op)
+      const at = frameAt(
+        state,
+        op,
+        'at',
+        id,
+        (op.at as number | undefined) ?? state.range.start / rate,
+      )
+      // the last one written is on top where clips overlap
+      const clip = [...doc.track(id).clips]
+        .reverse()
+        .find((c) => c.at <= at && at < c.at + c.length && !isSilent(c.source))
+      if (!clip)
+        throw new OpError(
+          `at: no sound at ${seconds(at, rate)} s of ${nameOf(doc, id)}`,
+          'target_not_found',
+          {
+            usage: usageOf(op.op),
+          },
+        )
+      const channels = fileOf(state, op)
+      doc.replaceSource(clip.source, channels)
+      return `replaced the sound at ${seconds(clip.at, rate)} s of ${nameOf(doc, id)} with ${String(op.file)} (${seconds(channels[0]?.length ?? 0, rate)} s)`
+    }
     case 'insertSynth':
     case 'insertSound': {
       const place = need(state.modules.place, op)
@@ -611,7 +639,19 @@ function applyOne(state: State, op: AudioOp): string {
     case 'removeSilence': {
       const db = (op.thresholdDb as number | undefined) ?? -50
       const min = (op.minLength as number | undefined) ?? 0.5
-      return effect(state, op, 'removed silence from', (c, r) => removeSilence(c, r, db, min))
+      const { id, a, b } = rangeOf(state, op)
+      const { curves } = doc.track(id)
+      // the curves move by the stretches taken out, not by the range as one
+      const quiet = curves ? quietStretches(doc.renderTrack(id, a, b), rate, db, min) : []
+      const said = effect(state, op, 'removed silence from', (c, r) => removeSilence(c, r, db, min))
+      if (curves)
+        doc.setTrack(id, {
+          curves: quiet.reduceRight<TrackCurves | undefined>(
+            (moved, [from, to]) => movedCurves(moved, { from: a + from, to: a + to, length: 0 }),
+            curves,
+          ),
+        })
+      return said
     }
     case 'eq': {
       const gains = [op.low, op.lowMid, op.mid, op.highMid, op.high].map(
@@ -672,6 +712,8 @@ function applyOne(state: State, op: AudioOp): string {
       doc.setTrack(id, patch)
       return `set ${Object.keys(patch).join(', ')} of ${nameOf(doc, id)}`
     }
+    case 'setTrackCurve':
+      return applyCurveOp(doc, op, trackOf(state, op), usageOf(op.op))
     default: {
       if (isLabelOp(op.op))
         return applyLabelOp(doc, { ...op, op: op.op }, state.selection, usageOf(op.op))

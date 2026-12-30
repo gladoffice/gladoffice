@@ -11,6 +11,7 @@ import {
   grandStaffParts,
   notesTracks,
   TICKS_PER_QUARTER,
+  trackTranspose,
   type ArrangedEvent,
   type MusicDoc,
   type TimelineBar,
@@ -182,7 +183,13 @@ export function fullScore(doc: MusicDoc): FullScore {
         clef: clefFor(doc, track.id),
         label: { track: track.id },
         bars: bars.map((t) =>
-          trackBarEvents(doc, t.section.bars[t.bar - 1]!, track.id, t.beats * TICKS_PER_QUARTER),
+          trackBarEvents(
+            doc,
+            t.section.bars[t.bar - 1]!,
+            track.id,
+            t.beats * TICKS_PER_QUARTER,
+            t.key,
+          ),
         ),
       })
       continue
@@ -293,7 +300,8 @@ export function layoutScore(
         sectionStart: i === 0,
         bar: i + 1,
         events: staves.map((staff) => {
-          if (staff.kind === 'notes') return trackBarEvents(doc, bar, staff.track, ticks)
+          if (staff.kind === 'notes')
+            return trackBarEvents(doc, bar, staff.track, ticks, contexts[i]!.key)
           if (pass < 0) return restBar(ticks)
           const events = staff.bars[pass]!
           const last = events.at(-1)
@@ -311,6 +319,9 @@ export function layoutScore(
   const specs: StaffSpec[] = staves.map((s, k) => ({
     track: s.track,
     clef: s.clef,
+    ...(s.kind === 'notes' && trackTranspose(doc, s.track)
+      ? { transpose: trackTranspose(doc, s.track) }
+      : {}),
     tieIn: false,
     ...(s.id !== s.track || s.kind === 'drums' ? { staff: s.id } : {}),
     ...(s.label === null ? { label: false } : {}),

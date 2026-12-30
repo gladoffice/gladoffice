@@ -241,12 +241,14 @@ export const kindRegistry = {
   },
   // scores with notation and a synthesizer (docs/spec/music.md)
   music: {
-    extensions: ['musicxml', 'gladmusic', 'mid', 'midi', 'mxl', 'abc'],
+    extensions: ['musicxml', 'gladmusic', 'mid', 'midi', 'mxl', 'mscz', 'mscx', 'abc'],
     typical: 3,
-    // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
-    aliases: ['midi'],
-    // a compressed MusicXML opens as a new score; Export writes plain .musicxml, never .mxl
-    openOnly: ['mxl'],
+    // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md); .mscx is
+    // the score inside a .mscz
+    aliases: ['midi', 'mscx'],
+    // a compressed MusicXML opens as a new score; Export writes plain .musicxml, never .mxl.
+    // MuseScore files are only read
+    openOnly: ['mxl', 'mscz', 'mscx'],
     // File › Import reads MusicXML saved as .xml (owner decision, 2026-11-25); the shell
     // opens .xml in Code & Text
     imports: ['xml'],
@@ -254,6 +256,8 @@ export const kindRegistry = {
       'application/vnd.gladoffice.music+json',
       'application/vnd.recordare.musicxml+xml',
       'application/vnd.recordare.musicxml',
+      'application/x-musescore',
+      'application/x-musescore+xml',
       'audio/midi',
       'audio/x-midi',
       'text/vnd.abc',
@@ -592,8 +596,9 @@ export const kindBuild = {
         why: 'Export the score as PDF or PNG (File menu)',
       },
       {
-        module: /\/apps\/music\/src\/(ChordEditor|BarMenu)\.svelte$/,
-        why: 'the chord editor and the bar menu (music/editor.md), which the editor loads as soon as it is open',
+        module:
+          /\/apps\/music\/src\/(ChordEditor|BarMenu|IssueList|MarksPanel|MasterPanel)\.svelte$/,
+        why: 'the chord editor, the bar menu, the problems list and the Marks and Master tabs (music/editor.md), which the editor loads as soon as it is open',
       },
       lazySelect("the toolbar's Count-in, the panel's Tracks, Song and Marks fields"),
       ...pdfOutput,
@@ -601,8 +606,12 @@ export const kindBuild = {
     onUseAfterOpen: [
       {
         module:
-          /\/apps\/music\/src\/(hum\/HumRecord|Transpose|StemsDialog|reference\/ReferenceStrip)\.svelte$/,
-        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the Transpose dialog with Note values (music/editor.md), the dialog and ZIP of Export › Stems (music/interchange.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
+          /\/apps\/music\/src\/(hum\/HumRecord|roll\/PianoRoll|Transpose|StemsDialog|reference\/ReferenceStrip)\.svelte$/,
+        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the piano roll and Transpose dialog with Note values (music/editor.md), the dialog and ZIP of Export › Stems (music/interchange.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
+      },
+      {
+        module: /\/apps\/music\/src\/MidiInput\.svelte$/,
+        why: 'MIDI keyboard entry and recording on first use (music/editor.md)',
       },
       {
         module: /\/apps\/music\/src\/import-score\.ts$/,
@@ -631,8 +640,9 @@ export const kindBuild = {
     ],
     workerPartsOnUse: [
       {
-        module: /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$/,
-        why: 'the ZIP checks the import Worker loads with the first compressed MusicXML (.mxl), so a first offline .mxl import finds them',
+        module:
+          /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$|\/packages\/music-core\/src\/interchange\/mscx\.ts$/,
+        why: 'the ZIP checks the import Worker loads with the first compressed score (.mxl, .mscz) and the reader of MuseScore files, so a first offline import finds them',
       },
       {
         module:
@@ -677,6 +687,10 @@ export const kindBuild = {
         // apps/audio/src/encode/worker.ts; the effect Worker is effect.worker-*.js
         worker: /(?:^|\/)worker-[^/]+\.js$/,
         why: 'the encode Worker (audio.md, Formats), started by the first Save, Export or WebCodecs resample',
+      },
+      {
+        worker: /(?:^|\/)preview-worker-[^/]+\.js$/,
+        why: "the library player's Worker, which renders a score track (audio.md, Score tracks)",
       },
     ],
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,

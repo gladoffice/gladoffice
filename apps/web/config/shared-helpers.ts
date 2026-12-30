@@ -426,16 +426,23 @@ export const codeLayer =
   /\/packages\/artboard\/src\/code\/(?:runner\.ts|protocol\.ts|trust\.svelte\.ts|model\.ts|ui\.svelte\.ts)(?:\?|$)/
 
 /**
- * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,
- * Transpose) as ONE lazy chunk, `music-note-values`, on first use; in no first open (Music's
- * is at its budget). Without this the engine, which music-core loads on use and the AI panel
- * loads too, would be a chunk of its own beside the dialog's. The reference recording's strip
- * and its playback, storage and export (docs/spec/music/reference.md) join it: also on use,
- * and too small for a request of their own; so do Export › Stems's dialog and ZIP
- * (docs/spec/music/interchange.md, Stems). Only these modules.
+ * Music's Transpose dialog with the late ops (docs/spec/music/editor.md, Late ops) as ONE lazy
+ * chunk, `music-note-values`, on first use; in no first open (Music's is at its budget).
+ * Without this the ops, which music-core loads on use and the AI panel loads too, would be a
+ * chunk of their own beside the dialog's. The reference recording's strip
+ * and its playback, storage and export (docs/spec/music/reference.md) and the piano roll
+ * and MIDI keyboard (docs/spec/music/editor.md) join it on use; so do Export › Stems's dialog
+ * and ZIP (docs/spec/music/interchange.md, Stems), too small for a request of their own.
  */
 export const musicNoteValues =
-  /\/(?:apps\/music\/src\/(?:(?:Transpose|StemsDialog)\.svelte|stems\.ts|reference\/(?:ReferenceStrip\.svelte|recording\.ts))|packages\/music-core\/src\/(?:ops\/stretch|stem-files)\.ts)(?:\?|$)/
+  /\/(?:apps\/music\/src\/(?:(?:Transpose|StemsDialog)\.svelte|stems\.ts|MidiInput\.svelte|midi-in\.ts|roll\/(?:PianoRoll\.svelte|CurveRow\.svelte|roll\.ts)|reference\/(?:ReferenceStrip\.svelte|recording\.ts))|packages\/music-core\/src\/(?:stem-files|record-take|played-notes|ops\/(?:late|stretch|apply-played|apply-curve|apply-respell))\.ts)(?:\?|$)/
+
+/**
+ * Music's Marks and Master tabs and its problems list as ONE lazy chunk, `music-late`, fetched
+ * right after the first open (`late-parts.svelte.ts`), so they are no request each.
+ */
+export const musicLate =
+  /\/apps\/music\/src\/(?:MarksPanel|MasterPanel|LyricVersions|IssueList)\.svelte(?:\?|$)/
 
 /**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the
@@ -639,7 +646,7 @@ export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
  * nothing in Audio's opening does.
  */
 export const audioEffectParts =
-  /\/apps\/audio\/src\/(?:(?:EffectDialog|DuckingFields)\.svelte|effect-run\.ts)(?:\?|$)/
+  /\/apps\/audio\/src\/(?:(?:EffectDialog|DuckingFields|TrackCurve)\.svelte|effect-run\.ts)(?:\?|$)/
 
 /**
  * Code & Text's and Audio's Keyboard shortcuts lists (editors.md, Keyboard shortcuts button):

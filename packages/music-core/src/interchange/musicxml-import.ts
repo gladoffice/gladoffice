@@ -3,6 +3,7 @@
 import { cutText } from '@gladoffice/platform/cut-text'
 import {
   barTicks,
+  DRUM_PRESETS,
   defaultMaster,
   defaultMix,
   defaultParams,
@@ -28,7 +29,8 @@ import {
 } from './musicxml-keep'
 import { MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
 import { applyImportMix } from './import-mix'
-import { parseKey, transposeChord } from '../theory'
+import { parseKey } from '../theory'
+import { MAX_TRANSPOSE, moveChord } from '../written-key'
 import { trackClef } from '../tracks'
 import { finishImportedLyrics } from '../lyric-versions'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
@@ -50,7 +52,7 @@ import {
 } from './musicxml-notes'
 import { closeOpenHairpins, directionPlacer, dropOpenSlurs } from './musicxml-place'
 import {
-  concertShift,
+  keyShift,
   readDirection,
   readHarmony,
   readKey,
@@ -87,6 +89,16 @@ interface Change {
   field: 'key' | 'timeSig' | 'tempo'
   value: string | TimeSig | number
   report: Report
+}
+
+/** A transposing part's tracks, or one staff's, keep how far they sound from where they are written. */
+function keepTranspose(part: SourcePart, semitones: number, staff?: string): void {
+  for (const lane of staff ? (part.lanes.get(staff) ?? []) : part.tracks.keys()) {
+    const track = part.tracks.get(lane)
+    if (!track || DRUM_PRESETS.includes(track.instrument.preset)) continue
+    if (semitones) track.transpose = semitones
+    else delete track.transpose
+  }
 }
 
 export function importScore(root: Xml, options: ImportOptions): ImportResult {
@@ -288,9 +300,11 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     const seenClefs = new Set<string>()
     let divisions = 1,
       meter: TimeSig = [4, 4],
-      transpose = 0,
       fifths = 0,
       concertKey = 'C major'
+    /** semitones the part sounds from where it is written, '' for every staff without its own */
+    const transposes = new Map<string, number>()
+    const transposeOf = (staff: string) => transposes.get(staff) ?? transposes.get('') ?? 0
     /** staves whose text crescendo has dashes still running */
     const openDashes = new Set<string>()
     /** staves whose rit. or accel. has dashes still running */
@@ -410,6 +424,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             index: mi,
             at,
             type: result.ramp,
+            ...(result.rampFactor ? { factor: result.rampFactor } : {}),
             report: r,
             words: result.rampWords ?? result.ramp,
             staff,
@@ -428,16 +443,23 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             if (!(divisions > 0)) throw new Error('MusicXML: divisions must be positive')
           }
           // the transpose comes after the key in the element, but the key it writes is a written one
-          const trans = child(node, 'transpose')
-          if (trans) {
-            transpose = number(trans, 'chromatic') + 12 * number(trans, 'octave-change')
-            r('approximated', 'transposing instrument converted to sounding MIDI pitches')
+          for (const trans of children(node, 'transpose')) {
+            const staff = trans.attrs.number ?? ''
+            const transpose = number(trans, 'chromatic') + 12 * number(trans, 'octave-change')
+            const before = transposeOf(staff)
+            if (!staff) transposes.clear()
+            transposes.set(staff, transpose)
+            // the part keeps its first one (format-ops.md, Tracks › Written key)
+            if (mi === 0 && cursor < 1e-6 && Math.abs(transpose) <= MAX_TRANSPOSE)
+              keepTranspose(part, Math.round(transpose), staff || undefined)
+            else if (transpose !== before)
+              r('approximated', 'transposing instrument converted to sounding MIDI pitches')
           }
           for (const key of children(node, 'key')) {
             // the score's key is the concert key: a transposing part's written key moves with it
-            concertKey = readKey(key, r, concertShift(transpose))
-            addChange('key', concertKey)
             fifths = Math.max(-7, Math.min(7, Math.round(number(key, 'fifths'))))
+            concertKey = readKey(key, r, keyShift(fifths, transposeOf(key.attrs.number ?? '1')))
+            addChange('key', concertKey)
           }
           for (const time of children(node, 'time')) {
             const newMeter = readTime(time, r)
@@ -472,10 +494,12 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             )
             woodblockLanes.delete(fallback)
           }
+          const transpose = transposeOf(staff)
           const raw = readNote(
             node,
             divisions,
             transpose,
+            keyShift(fifths, transpose),
             r,
             barTicks(meter),
             (letter, octave) => accidentals.get(`${staff}:${letter}${octave}`) ?? keyAlter(letter),
@@ -575,10 +599,11 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           if (!close(rawBeat, beat))
             r('approximated', 'off-beat harmony rounded to nearest whole beat')
           const written = readHarmony(node, r)
+          const transpose = transposeOf(value(node, 'staff') || '1')
           // the symbols move with the notes; an octave leaves them as written
           const symbol =
             written && transpose % 12
-              ? transposeChord(written, transpose, parseKey(concertKey)!)
+              ? moveChord(written, keyShift(fifths, transpose), transpose, parseKey(concertKey)!)
               : written
           if (symbol) {
             bar.chords ??= []
