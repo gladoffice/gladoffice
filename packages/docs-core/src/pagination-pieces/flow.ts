@@ -331,11 +331,12 @@ export function computeSectionedSlicesF2(
   const pageBlank = () => colIdx === 0 && regionTop <= 0.01 && colEmpty()
   // place height h and its footnotes (unconditional accumulation)
   let anyContent = false
-  const place = (h: number, notes: Note[] = [], spacePx = 0) => {
+  const place = (h: number, notes?: Note[], spacePx = 0) => {
     usedInCol += h
     anyContent = true
+    if (!notes?.length) return
     const { tableRows, lineLeadPx = 0 } = blocks[curBi]
-    if (notes.length > 0) putNotes(notes, spacePx + (tableRows ? 0 : lineLeadPx))
+    putNotes(notes, spacePx + (tableRows ? 0 : lineLeadPx))
   }
   /** whether the page begins with the rest of a footnote */
   const besideNote = () => !!pages[pages.length - 1].notes[0]?.onward
