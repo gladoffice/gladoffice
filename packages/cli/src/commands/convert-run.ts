@@ -75,6 +75,7 @@ function inputAndOutput(args: ParsedArgs): { to: string; out: string } | undefin
 }
 
 export const run: CommandDef['run'] = async (args, ctx) => {
+  if (args.flags.recipe !== undefined) return runRecipe(args, ctx)
   const pair = inputAndOutput(args)
   // several inputs, globs, a target per category or an --out folder: a batch
   // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
@@ -92,6 +93,20 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     outputPath: output,
     detail,
   }
+}
+
+/** `--recipe`: a batch whatever the files, or without files the recipe's steps (conversions.md, 10.9) */
+async function runRecipe(args: ParsedArgs, ctx: CommandContext) {
+  const { recipeOf, recipeSteps } = await import('../formats/recipe')
+  const recipe = recipeOf(args, ctx)!
+  if (flagString(args, 'to') !== undefined)
+    throw new CliError(EXIT.usage, '--to is part of the recipe', undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'leave out --to, or add an export step to the recipe',
+    })
+  return args.positionals.length
+    ? runBatch(args, ctx, batchRunner(ctx), recipe)
+    : recipeSteps(recipe)
 }
 
 /**
@@ -118,6 +133,15 @@ async function convertFile(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<{ output: string; detail: Record<string, unknown> }> {
+  if (args.flags.recipe !== undefined)
+    return (await import('../formats/recipe')).convertByRecipe(
+      convertFile,
+      input,
+      to,
+      out,
+      args,
+      ctx,
+    )
   const from = extension(input)
   // only a Word document's PDF reads --markup; every other route would ignore it
   markupFlag(args, from === 'gladdoc' ? 'docx' : (OFFICE_FAMILY[from] ?? from))

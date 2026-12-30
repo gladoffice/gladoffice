@@ -9,6 +9,7 @@
   import type { OfficeFile } from '@gladoffice/platform'
   import { allTargetExtensions } from '@gladoffice/platform/conversions'
   import type { ConversionCategory } from '@gladoffice/platform/conversions'
+  import type { RecipeStep } from '@gladoffice/platform/recipes'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import {
     EXPORT_OPTIONS,
@@ -46,7 +47,12 @@
     type Listed,
     type Mode,
   } from '../convert-plan'
-  import { loadConvertEngine, type ConvertEngine, type ConvertSettings } from '../convert-engine'
+  import {
+    loadConvertEngine,
+    type ConvertEngine,
+    type ConvertJob,
+    type ConvertSettings,
+  } from '../convert-engine'
 
   let {
     query = '',
@@ -69,8 +75,22 @@
   const accept = $derived(acceptOf(route.from))
 
   let files = $state.raw<Listed[]>([])
-  let chosenMode = $state<Mode>()
+  // Use a recipe (10.9): its part and the steps' code load when it is chosen or a link has one
+  const recipeLink = $derived(new URLSearchParams(query).get('recipe') ?? undefined)
+  const recipePart = lazyPart(async () => {
+    ;({ recipeFit } = await import('../convert/recipe'))
+    return import('../convert/RecipePart.svelte')
+  })
+  let recipeFit = $state.raw<typeof import('../convert/recipe').recipeFit>()
+  let recipe = $state.raw<readonly RecipeStep[]>()
+  $effect(() => {
+    if (recipeLink) chosenMode = 'recipe'
+  })
+
+  let chosenMode = $state<Mode | 'recipe'>()
   const mode = $derived(chosenMode ?? startMode(files, routeTarget))
+  /** the formats' mode, which a recipe has none of */
+  const formatMode = $derived(mode === 'per-type' ? mode : 'all')
 
   // One format for all: every target a listed file reaches (the route's first when it names one)
   const allMenu = $derived.by(() => {
@@ -105,8 +125,17 @@
     >,
   )
 
-  const jobs = $derived(jobsOf(files, mode, allTarget, typeTargets))
-  const options = $derived(optionsOf(jobs.map((job) => job.choice)))
+  const formatJobs = $derived(jobsOf(files, formatMode, allTarget, typeTargets))
+  const jobs = $derived(mode === 'recipe' ? recipeJobs() : formatJobs)
+  const options = $derived(optionsOf(mode === 'recipe' ? [] : formatJobs.map((job) => job.choice)))
+  function recipeJobs(): ConvertJob[] {
+    return files.flatMap((listed) => {
+      const made = recipe && listed.category && recipeFit?.(recipe, listed.file.name)
+      if (!recipe || !made || 'reason' in made) return []
+      const choice = made.convertTo ? choiceFor(listed, made.convertTo) : undefined
+      return [{ file: listed.file, recipe, ...(choice && { choice }) }]
+    })
+  }
 
   // the options, with the editors' own start values from the table (conversions.md, 10.1)
   let quality = $state<number>()
@@ -176,7 +205,12 @@
   /** what a listed file is written as, or why it is not */
   function fileTarget(listed: Listed): string {
     if (!listed.category) return t('convertCannot')
-    const ext = chosenExtension(listed, mode, allTarget, typeTargets)
+    if (mode === 'recipe') {
+      const made = recipe && recipeFit?.(recipe, listed.file.name)
+      if (!made) return ''
+      return 'reason' in made ? made.reason : targetLabel(made.convertTo ?? made.ext, [listed])
+    }
+    const ext = chosenExtension(listed, formatMode, allTarget, typeTargets)
     if (!ext) return ''
     return choiceFor(listed, ext)
       ? targetLabel(ext, [listed])
@@ -386,7 +420,27 @@
           data-convert-mode="per-type"
         />{t('convertPerType')}</label
       >
-      {#if mode === 'all'}
+      <label
+        ><input
+          type="radio"
+          name="convert-mode"
+          value="recipe"
+          checked={mode === 'recipe'}
+          onchange={() => (chosenMode = 'recipe')}
+          data-convert-mode="recipe"
+        />{t('convertUseRecipe')}</label
+      >
+      {#if mode === 'recipe'}
+        {@const RecipePart = recipePart.need()}
+        {#if RecipePart}
+          <RecipePart
+            link={recipeLink}
+            disabled={running}
+            onchange={(steps) => (recipe = steps)}
+            {exportFile}
+          />
+        {/if}
+      {:else if mode === 'all'}
         {#if allMenu.length}
           <div class="convert-field">
             <span aria-hidden="true">{t('convertTo')}</span>

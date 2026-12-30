@@ -306,4 +306,4 @@ export const stepOption = (
   steps: readonly RecipeStep[],
   step: StepName,
   option: string,
-): RecipeValue | undefined => steps.findLast((entry) => entry.step === step)?.options[option]
+): RecipeValue | undefined => steps.filter((entry) => entry.step === step).at(-1)?.options[option]

@@ -10,6 +10,8 @@ import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { categoryOf, conversions } from '@gladoffice/platform/conversions'
 import { mapLimited } from '@gladoffice/platform/map-limited'
+import type { Recipe } from '@gladoffice/platform/recipes'
+import { recipeFormat } from '../formats/recipe'
 import { jobWeight } from './convert-pool'
 import { flagString, flagStrings, type ParsedArgs } from '../args'
 import { assertAllowed, resolveInput, sameFile } from '../fs'
@@ -144,9 +146,10 @@ export async function runBatch(
   args: ParsedArgs,
   ctx: CommandContext,
   runner: BatchRunner,
+  recipe?: Recipe,
 ): Promise<CommandResult> {
   try {
-    return await batch(args, ctx, runner)
+    return await batch(args, ctx, runner, recipe)
   } finally {
     await runner.close?.()
   }
@@ -156,9 +159,10 @@ async function batch(
   args: ParsedArgs,
   ctx: CommandContext,
   runner: BatchRunner,
+  recipe?: Recipe,
 ): Promise<CommandResult> {
   const targets = parseTargets(flagStrings(args, 'to'))
-  if (!targets.all && !targets.byCategory.size)
+  if (!recipe && !targets.all && !targets.byCategory.size)
     throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
       reason: 'missing_argument',
     })
@@ -202,8 +206,12 @@ async function batch(
       .map((input) => basename(input).toLowerCase()),
   )
   const planned = inputs.map((input) => {
+    const made = recipe && recipeFormat(recipe.steps, input)
+    if (made && 'skip' in made) return { input, skip: made.skip }
     const category = categoryOf(basename(input))
-    const to = (category && targets.byCategory.get(category)) ?? targets.all
+    const to = made
+      ? (made.convertTo ?? made.ext)
+      : ((category && targets.byCategory.get(category)) ?? targets.all)
     if (!to)
       return {
         input,

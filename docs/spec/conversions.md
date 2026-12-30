@@ -1393,17 +1393,17 @@ no scripts, expressions, branches or loops. `@gladoffice/platform/recipes` is th
 knows the steps, checks a recipe, writes it as a file or a link and says what a file becomes; the
 page, the CLI and MCP only call it.
 
-| Step              | Takes    | Options (start value)                                                                                                                                                                                                                       | What runs                                                           |
-| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `pdf-ocr`         | PDF      | `languages` (`["eng"]`, up to 3)                                                                                                                                                                                                            | `pdf_ocr`, pages without text only                                  |
-| `pdf-compress`    | PDF      | `quality` high, medium (start) or low                                                                                                                                                                                                       | `pdf_compress`                                                      |
-| `pdf-watermark`   | PDF      | `text`, `size` 4–144 pt (48), `angle` (45), `opacity` % (25), `color`                                                                                                                                                                       | `pdf_watermark_add`, centred on every page                          |
-| `pdf-clean`       | PDF      | none                                                                                                                                                                                                                                        | `cleanPdf`                                                          |
-| `image-resize`    | pictures | `mode` percent or fit; `percent` 1–400 (50); `width` × `height` px (1920 × 1080), fit never enlarges                                                                                                                                        | the `imageSize` op                                                  |
-| `image-watermark` | pictures | `mark` text or logo; `text` and `color`, or `logo` (a PNG, JPEG or WebP as a data URL, at most 300 KB); `position` nine points or `tile`; `size` % (30: the mark's longer side of the picture's shorter one); `angle` (0); `opacity` % (50) | the `text`, `insertPicture`, `transform`, `setLayer` and `move` ops |
-| `image-compress`  | pictures | `quality` 1–100 (80)                                                                                                                                                                                                                        | the quality JPEG, WebP or AVIF is written with                      |
-| `image-clean`     | pictures | none                                                                                                                                                                                                                                        | written without the file's EXIF, XMP and comments                   |
-| `export`          | any      | `to`, a target of the conversion table; the last step only                                                                                                                                                                                  | the picture's writer, else the file's own converter                 |
+| Step              | Takes    | Options (start value)                                                                                                                                                                                                                       | What runs                                                                                                          |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pdf-ocr`         | PDF      | `languages` (`["eng"]`, up to 3)                                                                                                                                                                                                            | `pdf_ocr`, pages without text only                                                                                 |
+| `pdf-compress`    | PDF      | `quality` high, medium (start) or low                                                                                                                                                                                                       | `pdf_compress`                                                                                                     |
+| `pdf-watermark`   | PDF      | `text`, `size` 4–144 pt (48), `angle` (45), `opacity` % (25), `color`                                                                                                                                                                       | `pdf_watermark_add`, centred on every page                                                                         |
+| `pdf-clean`       | PDF      | none                                                                                                                                                                                                                                        | `cleanPdf`                                                                                                         |
+| `image-resize`    | pictures | `mode` percent or fit; `percent` 1–400 (50); `width` × `height` px (1920 × 1080), fit never enlarges                                                                                                                                        | the `imageSize` op                                                                                                 |
+| `image-watermark` | pictures | `mark` text or logo; `text` and `color`, or `logo` (a PNG, JPEG or WebP as a data URL, at most 300 KB); `position` nine points or `tile`; `size` % (30: the mark's longer side of the picture's shorter one); `angle` (0); `opacity` % (50) | the `text`, `insertPicture`, `transform`, `setLayer` and `move` ops                                                |
+| `image-compress`  | pictures | `quality` 1–100 (80)                                                                                                                                                                                                                        | the quality JPEG, WebP or AVIF is written with                                                                     |
+| `image-clean`     | pictures | none                                                                                                                                                                                                                                        | written without the file's EXIF, XMP and comments; the pixels are not written anew when no other step changes them |
+| `export`          | any      | `to`, a target of the conversion table; the last step only                                                                                                                                                                                  | the picture's writer, else the file's own converter                                                                |
 
 - **Angles** are degrees counter-clockwise, in both watermarks.
 - **One kind.** PDF steps and picture steps do not mix in a recipe: no file would fit both. A
@@ -1421,6 +1421,8 @@ page, the CLI and MCP only call it.
 - **Files that do not fit** are named with their reason, as 10.3's skipped files: another kind,
   no such target, an animated picture (a step would keep one frame), `image-compress` where the written format has
   no quality.
+- **No loss for nothing.** A picture no step changes keeps its bytes, and `image-compress` never
+  gives a larger file than it was given.
 - **The watermark is a layer**: a text stays a text layer; a logo is a picture layer; `tile` is
   one picture layer of the turned mark repeated in staggered rows. `.gladimage` and PSD keep it, other formats show it burnt in.
 - **The page.** "Use a recipe" is the third choice under Convert to. Its part loads when chosen: the saved recipes, the name, the steps (add, remove, Move up,
@@ -1431,7 +1433,8 @@ page, the CLI and MCP only call it.
   browser sends to a server (a `recipe` in the address's search is not read). A logo is left
   out, which the page says; the reader chooses one. A recipe from a file or link only fills the
   form, with a line saying where it came from. It runs when Convert is pressed, and is saved when Save is.
-- **Cancel** ends as 10.3 says: nothing is exported. Cancel also stops text recognition at once.
+- **Cancel** ends as 10.3 says; it also stops text recognition at once. Pages that could not be
+  read are named (`pages_not_read`).
 - **CLI and MCP.** `gladoffice convert <files> --recipe <file> --out <folder>` (MCP
   `recipe`); each output's format comes from the recipe, so `--to` is refused with it. Inputs are never written over. Without files,
   `--recipe <file>` checks the recipe and prints its steps.
@@ -1440,23 +1443,22 @@ page, the CLI and MCP only call it.
 
 Acceptance:
 
-- Unit (`packages/platform/tests/recipes.test.ts`): `a recipe comes back from its file and from its
-link`, `a link leaves the logo out`, `a damaged, oversized or newer recipe is refused with what
-is wrong`, `unknown steps, options and values are refused`, `a recipe says what each file becomes`.
-- Unit (`apps/pdf/tests/headless-recipe.test.ts`): `each PDF step changes a real file`, `the
-steps of a PDF run in one batch`.
-- Unit (`packages/image-editor/tests/batch-recipe.test.ts`): `the watermark is a layer at its
-place`, `a tile covers the picture in one layer`, `resize never enlarges to fit`.
-- Unit (`apps/web/tests/convert-recipe.test.ts`): `a file a recipe does not fit is skipped with its
-reason`, `an export step hands the result to the file's converter`, `Cancel keeps
-nothing`; component (`apps/web/tests/components/convert-recipe-part.test.ts`): `steps are added, moved,
-removed and saved`, `a recipe from a link is shown and does not run`.
-- CLI (`packages/cli/tests/convert-recipe.test.ts`): `two steps run on ten files`, `each
-picture step on a real file`, `the watermark is a layer in .gladimage and burnt in for PNG`,
-  `a recipe without files prints its steps`, `a file that does not fit is skipped with its
-reason`; (`mcp.test.ts`) the size budget.
-- E2E (`e2e/web/batch-recipe.spec.ts`, Chromium): `a recipe is built, saved, run on two
-pictures and opened from its link`.
+- Unit (`packages/platform/tests/recipes.test.ts`): the round trip through file and link, and what
+  a damaged, oversized, newer or unknown recipe is refused with.
+- Unit (`apps/pdf/tests/engine/headless-recipe.test.ts`, `packages/image-editor/tests/batch-recipe.test.ts`):
+  each step in its core; the watermark is a layer at its place and a tile covers the picture in one.
+- Unit (`apps/web/tests/convert-recipe.test.ts`): `a recipe names the files it does not take, and
+runs the others`, `the export at the end converts what the steps made, not the user's file`,
+  `Cancel keeps the finished files whole and nothing of the running one`; component
+  (`apps/web/tests/components/convert-recipe-part.test.ts`): `steps are added, moved and removed,
+and an export stays last`, `a link's recipe is shown as from outside, and a damaged one is
+refused`.
+- CLI (`packages/cli/tests/convert-recipe.test.ts`): `two steps run on ten files`, `the watermark is
+a layer in .gladimage and burnt in for PNG`, `a scan is read, marked, cleaned and exported as
+text`, `a file that does not fit is skipped with its reason`, `a recipe without files prints its
+steps, and a wrong one says what is wrong`; the size budget (`mcp.test.ts`).
+- E2E (`e2e/web/batch-recipe.spec.ts`, Chromium): `a recipe is built, saved, run on two pictures and
+opened from its link`.
 
 ## 11. Macro-enabled Office files (coordinator decision, 2026-11-25)
 
@@ -2221,7 +2223,7 @@ the batch in the out folder counts as taken, so even with `--force` no output re
 (`convert a.docx a.pdf --to docs=pdf --out .` writes `a-2.pdf`). The MCP `convert` tool takes `files` (an array of paths and globs) in
 place of `file` when there are several, `to` as above and `out` as the folder; its schema
 stays within the MCP budget (`packages/cli/tests/mcp.test.ts`), trimming descriptions where
-needed.
+needed. `--recipe <file>` (MCP `recipe`) runs a recipe in place of `--to` (section 10.9).
 
 Acceptance (`packages/cli/tests/convert-batch.test.ts`): `convert takes several paths and
 globs into an out folder`, `--to per category picks each file's target`, `a file with no

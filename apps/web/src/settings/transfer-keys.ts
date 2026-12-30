@@ -23,6 +23,7 @@ export type Category = (typeof CATEGORIES)[number]
 export const LOCAL_KEYS: Record<Exclude<Category, 'ai' | 'updates'>, readonly Key[]> = {
   settings: [
     'gladoffice.shell.middleClick',
+    'gladoffice.convert.recipes',
     'gladoffice.home.heading',
     'gladoffice.home.descriptions',
     'gladoffice.ui.userName',

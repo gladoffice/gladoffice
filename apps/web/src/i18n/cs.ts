@@ -106,6 +106,7 @@ export default {
   convertTo: 'Převést do',
   convertOneForAll: 'Jeden formát pro všechny',
   convertPerType: 'Formát podle typu',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Obrázky',
   convertQuality: 'Kvalita',
   convertResize: 'Změnit velikost',

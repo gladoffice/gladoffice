@@ -6,12 +6,15 @@
  */
 import type { EditorKind, OfficeFile } from '@gladoffice/platform'
 import type { ConversionTarget } from '@gladoffice/platform/conversions'
+import type { RecipeStep } from '@gladoffice/platform/recipes'
 import type { ExportOptionGroup, ExportSettings } from '@gladoffice/platform/export-settings'
 
 export interface ConvertJob {
   file: File
   /** the chosen kind and target (`targetsFor`) */
   choice?: { kind: EditorKind; target: ConversionTarget }
+  /** a recipe's steps (10.9), run before the choice or in its place */
+  recipe?: readonly RecipeStep[]
 }
 
 /** the chosen options (10.2); a target that takes none ignores them */

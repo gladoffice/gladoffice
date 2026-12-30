@@ -105,6 +105,7 @@ export default {
   convertTo: 'แปลงเป็น',
   convertOneForAll: 'ใช้รูปแบบเดียวกันทั้งหมด',
   convertPerType: 'หนึ่งรูปแบบต่อประเภท',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'รูปภาพ',
   convertQuality: 'คุณภาพ',
   convertResize: 'ปรับขนาด',

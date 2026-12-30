@@ -4,6 +4,7 @@
  * run by the ops of `image_apply`: the page (./recipe-file.ts) and the command line, which
  * open and write the file their own way, share it.
  */
+import { stripPictureMetadata } from '@gladoffice/ooxml-repair/picture'
 import type { RecipeOptions, RecipeStep } from '@gladoffice/platform/recipes'
 import { applyImageOps, type ApplyEnv } from '../agent/apply'
 import type { PictureDoc } from '../doc'
@@ -114,6 +115,21 @@ async function watermark(doc: PictureDoc, options: RecipeOptions, env: RecipeEnv
     if (dx || dy) await apply(doc, [{ op: 'move', dx, dy }])
   }
   await apply(doc, [{ op: 'setLayer', opacity: options.opacity }])
+}
+
+/**
+ * A picture no step draws on and that stays in its format `ext`, without its pixels being written
+ * anew: a JPEG would lose quality for nothing. Undefined where that cannot be.
+ */
+export function keptBytes(
+  source: Uint8Array,
+  ext: string,
+  steps: readonly RecipeStep[],
+): Uint8Array | undefined {
+  const has = (...names: RecipeStep['step'][]) => steps.some(({ step }) => names.includes(step))
+  if (has('image-resize', 'image-watermark')) return undefined
+  if (!has('image-clean')) return source
+  return /^(?:png|jpe?g|webp|gif|tiff?)$/.test(ext) ? stripPictureMetadata(source) : undefined
 }
 
 /** the recipe's resize and watermark steps on `doc`; the others say how its file is written */

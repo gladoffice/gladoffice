@@ -107,6 +107,7 @@ export default {
   convertTo: 'Преобразовать в',
   convertOneForAll: 'Один формат для всех',
   convertPerType: 'Формат для каждого типа',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Изображения',
   convertQuality: 'Качество',
   convertResize: 'Изменить размер',
