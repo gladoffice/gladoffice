@@ -5,6 +5,7 @@
 // the new pages back.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
+import { encodeText } from '@gladoffice/platform/text-legacy'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { TextElement } from '../../types'
@@ -103,6 +104,21 @@ it('switching back to Resize this design from copies resizes in place again', as
   await fireEvent.click(button('dialog.resize.Resize')!)
   expect(editor.doc.width).toBe(800)
   expect(created).toEqual([])
+})
+
+it('Bulk create reads a CSV saved in GBK', async () => {
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.pages[0]!.elements = [createText({ id: 't', text: 'Hello {{name}} from {{city}}' })]
+  editor.loadDoc(doc)
+  render(BulkCreateDialog)
+  ui.dialog = 'bulk'
+  flushSync()
+  const bytes = encodeText('name,city\n陈晨,上海\n李雷,北京\n', 'gb18030', false)!
+  const input = document.querySelector<HTMLInputElement>('input[type="file"]')!
+  const file = new File([bytes.slice().buffer], 'guests.csv')
+  await fireEvent.change(input, { target: { files: [file] } })
+  const data = document.querySelector<HTMLTextAreaElement>('[data-command="dialog.bulk.data"]')!
+  await vi.waitFor(() => expect(data.value).toContain('陈晨,上海'))
 })
 
 it("Bulk create's toast Undo takes the created pages back and restores the original", async () => {

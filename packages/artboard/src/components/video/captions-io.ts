@@ -5,8 +5,8 @@
 import { t } from '../../i18n'
 import { editor } from '../../store/editorStore.svelte'
 import { exportStem } from '../../utils/first-title'
+import { readTextFile } from '../../utils/text-file'
 import { replaceCaptions } from '../../video/ops'
-import { decodeText } from '@gladoffice/platform/text'
 import { readSubtitles, type SubtitleCue } from '@gladoffice/platform/subtitles'
 import { captionsFile, SUBTITLE_TYPES, type SubtitleFormat } from '../../video/subtitles'
 import { choiceDialog, toast } from '../overlays.svelte'
@@ -21,10 +21,7 @@ export const isSubtitleFile = (file: { name: string }): boolean => /\.(srt|vtt)$
 export async function importSubtitles(file: File): Promise<boolean> {
   let cues: SubtitleCue[]
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer())
-    const decoded =
-      decodeText(bytes) ?? (await import('@gladoffice/platform/text-legacy')).decodeText(bytes)
-    cues = decoded ? readSubtitles(decoded.text) : []
+    cues = readSubtitles(await readTextFile(file))
   } catch {
     cues = []
   }
