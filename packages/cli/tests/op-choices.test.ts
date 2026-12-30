@@ -254,7 +254,7 @@ describe('a field with a list of values refuses another value and names the choi
       const wrong = cases.flatMap(({ op, path, values }, i) => {
         const error = errors[i]?.split('Usage:')[0]
         // a checkout without the speech files refuses every tts op before it reads the voice
-        if (op.op === 'tts' && error?.includes(NO_SPEECH)) return []
+        if (op.op === 'tts' && NO_SPEECH.test(error ?? '')) return []
         if (error && (error.trim().endsWith(NO_SHAPE) || values.some((v) => error.includes(v))))
           return []
         return [`${op.op}.${path}: ${error || 'applied'}`]
