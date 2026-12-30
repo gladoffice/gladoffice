@@ -15,6 +15,7 @@ import {
   savePptx,
   setSections,
 } from '../../src/glad'
+import { ensureBuiltinLayout } from '../../src/builtin-layouts'
 
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
@@ -54,6 +55,41 @@ it('a master that comes with a slide shares no number with those of the deck, an
   )
   expect(numbers.length).toBeGreaterThanOrEqual(4)
   expect(new Set(numbers).size).toBe(numbers.length)
+})
+
+it('a built-in layout is added to a master that declares the prefix on its layouts only', async () => {
+  const { archive, deck } = await openPptx(await createBlankPptx())
+  const declared = / xmlns:r="[^"]*"/.exec(archive.readText(MASTER)!)![0]
+  const local = archive
+    .readText(MASTER)!
+    .replace(declared, '')
+    .replace(/<p:sldLayoutId /g, `<p:sldLayoutId${declared} `)
+  archive.entries.set(MASTER, Buffer.from(local))
+  expect(ensureBuiltinLayout(archive, deck.size, 'twoContent')).not.toBeNull()
+  expect(/<p:sldMaster [^>]*>/.exec(archive.readText(MASTER)!)![0]).toContain('xmlns:r=')
+})
+
+it('a master that differs only in its picture comes along with the slide', async () => {
+  const [target, source] = await Promise.all(
+    ['one', 'two'].map(async (logo) => {
+      const deck = await openPptx(await createBlankPptx())
+      const rels = 'ppt/slideMasters/_rels/slideMaster1.xml.rels'
+      const image =
+        '<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.png"/></Relationships>'
+      const linked = deck.archive.readText(rels)!.replace('</Relationships>', image)
+      deck.archive.entries.set(rels, Buffer.from(linked))
+      deck.archive.entries.set('ppt/media/logo.png', Buffer.concat([PNG, Buffer.from(logo)]))
+      return deck
+    }),
+  )
+  const paste = (slide = copySlide(source!, 0)!) =>
+    pasteSlide(target!, 0, slide, { keepSourceFormatting: true })
+  const masters = () =>
+    [...target!.archive.entries.keys()].filter((p) => /slideMasters\/[^/]*\.xml$/.test(p))
+  paste()
+  expect(masters()).toHaveLength(2)
+  paste()
+  expect(masters()).toHaveLength(2)
 })
 
 it('a slide added with a layout is in the section of the slide before it', async () => {
