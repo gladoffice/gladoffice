@@ -1940,7 +1940,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] AI: a sandboxed script tool, an intent step, generated pictures, real provider limits (2026-10-17) — spec: docs/spec/ai.md
 - [ ] `window.gladoffice` page API, after a security review (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 - [ ] Annotate for AI: the PDF editor (2026-10-23)
-- [ ] Render rulers: in-app `render` for PDF, Docs, Sheets and Code (2026-10-23)
+- [x] Render rulers: in-app `render` for PDF, Docs, Sheets and Code (2026-10-23) — done 2026-12-31 for PDF and Docs, on request; Sheets and Code & Text have none by design: no tool of theirs takes a position (docs/spec/agent-editors.md, Render, Rulers)
 - [ ] Fonts: `RareHan.ttf.gz` and `NotoSans-Regular.ttf` cannot be deleted yet (2026-10-14) — spec: docs/spec/fonts.md
 - [ ] Right-to-left PDF: PDF.js spaces, the base direction of mixed lines (2026-10-15)
 - [ ] Font width: kept content is estimated at normal width, PowerPoint drops axes, `fontVariation` has no UI (2026-10-22) — spec: docs/spec/editors.md

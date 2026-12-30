@@ -10,10 +10,14 @@ import {
   renderRatio,
   renderScale,
   renderTool,
+  ruledRatio,
+  rulersOnRequest,
 } from '@gladoffice/platform/agent-render';
+import { withRulers } from '@gladoffice/platform/rulers';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
+import { visibleBox } from '@/engine/pdfium/pages';
 import { renderPage } from '@/engine/pdfium/render';
 import { PdfAgentFailure } from './page-executor';
 import { pdfToolSummary } from './summaries';
@@ -29,6 +33,7 @@ export const PDF_RENDER = renderTool(
       uniqueItems: true,
       description: 'One-based page numbers (default: the page in view)',
     },
+    ...rulersOnRequest('rulers in the native PDF points rectangles take (y from the bottom)'),
   },
 );
 
@@ -50,15 +55,26 @@ export async function renderPdfPages(
   const sizes: string[] = [];
   for (const index of indexes) {
     const info = doc.pageInfo(index);
-    const bitmap = renderPage(doc, index, {
-      scale: renderRatio(info.width, info.height, scale),
+    // the rectangles of a turned page run along other edges than the picture's
+    const ruled = input.rulers === true && info.rotation === 0;
+    const page = renderPage(doc, index, {
+      scale: (ruled ? ruledRatio : renderRatio)(info.width, info.height, scale),
       annotations: true,
       forms: true,
     });
+    const box = ruled ? visibleBox(doc, index) : undefined;
+    const bitmap = box
+      ? withRulers(page, {
+          pageWidth: info.width,
+          pageHeight: info.height,
+          grid: input.grid === true,
+          bottomLeft: { x: box.left, y: box.bottom },
+        })
+      : page;
     images.push(await pixelsImage(bitmap.data, bitmap.width, bitmap.height));
     assertCurrent();
     sizes.push(
-      `page ${index + 1}: ${Math.round(info.width)}×${Math.round(info.height)} pt drawn at ${bitmap.width}×${bitmap.height}`,
+      `page ${index + 1}: ${Math.round(info.width)}×${Math.round(info.height)} pt drawn at ${bitmap.width}×${bitmap.height}${input.rulers === true && !ruled ? ' without rulers, as the page is rotated' : ''}`,
     );
   }
   return {

@@ -53,6 +53,22 @@ describe('rulers', () => {
     expect(px(plain, gx, plain.offsetY + 100)).toEqual([255, 255, 255])
   })
 
+  it('rulers of a PDF page count up from its bottom left corner', () => {
+    // 200 pt high from y 20, 2 px a point: majors each 50, so 50, 100, 150 and 200 up from the bottom
+    const page = withRulers(blank(400, 400), {
+      pageWidth: 200,
+      pageHeight: 200,
+      grid: true,
+      bottomLeft: { x: 30, y: 20 },
+    })
+    const line = (x: number, y: number) =>
+      px(page, page.offsetX + x, page.offsetY + y).join() !== '255,255,255'
+    const rows = Array.from({ length: 400 }, (_, y) => y).filter((y) => line(7, y))
+    const columns = Array.from({ length: 400 }, (_, x) => x).filter((x) => line(x, 7))
+    expect(rows).toEqual([200, 150, 100, 50].map((y) => (220 - y) * 2))
+    expect(columns).toEqual([50, 100, 150, 200].map((x) => (x - 30) * 2))
+  })
+
   it('marks box each finding in its severity colour with a numbered tag', () => {
     const img = withRulers(blank(400, 200), { pageWidth: 400, pageHeight: 200 })
     markIssues(img, [{ n: 3, box: [100, 100, 80, 40], severity: 'error' }])

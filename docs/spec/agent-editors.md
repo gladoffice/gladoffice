@@ -2270,7 +2270,14 @@ by the app (canvas pixels) and the CLI (pngjs).
   most 1568 px and it is at most 1 MB, else a downscaled copy (box filter, then 0.7
   steps until it fits), as the app's render tool limits its pictures; the files keep
   their full size (`attaches a large picture smaller than the PNG on disk`).
-- Docs, Sheets, PDF in the app and Code & Text draw no rulers yet.
+- PDF and Docs in the app: `render {rulers?, grid?}`, off by default, since most looks at a
+  page need none. A PDF's read in the native points its tools' rectangles take: x from the
+  left, y up from the bottom, from the crop box's corner; a page with a rotation gets none
+  and the output says so, as its rectangles run along other edges than the picture's. Docs'
+  read in points from the page corner, as a floating picture's `x` and `y` with `anchor`
+  `page`.
+- Sheets and Code & Text have none, by design (2026-12-31): their tools take cells and lines,
+  and no tool of theirs takes a position on the picture.
 
 Pages outside the document, more than four pages, a malformed range or a scale out of
 range are refused with `invalid` and a short message; a hidden Code preview or a grid
@@ -2278,7 +2285,11 @@ that is not on screen answer `unsupported`. Rendering never changes the document
 
 - `rulers label page units at nice steps and fit the picture limits`,
   `rulers draw a band with ticks and digits and an optional grid`
-  (`packages/platform/tests/rulers.test.ts`), `render draws rulers by default and
+  `rulers of a PDF page count up from its bottom left corner`
+  (`packages/platform/tests/rulers.test.ts`), `PDF render draws rulers in native points on
+request, and none on a rotated page` (`apps/pdf/tests/app/pdf-render-rulers.test.ts`),
+  `Docs render draws rulers in points on request`
+  (`apps/docs/tests/shared-agent-render.test.ts`), `render draws rulers by default and
 leaves them out on request` (artboard), `render adds rulers to the PNGs on request`
   (`packages/cli/tests/render.test.ts`)
 - `render pictures default to a 1568 px long side, scaled by the scale input`

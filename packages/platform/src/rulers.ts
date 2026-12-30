@@ -157,6 +157,11 @@ export interface RulerOptions {
   pageHeight: number
   /** faint lines across the page at the major ticks */
   grid?: boolean | undefined
+  /**
+   * what the page's bottom left corner is called where y counts up from the bottom, as in a
+   * PDF; without it both rulers start at 0 in the top left
+   */
+  bottomLeft?: { x: number; y: number } | undefined
 }
 
 export interface RuledImage extends RgbaImage {
@@ -190,36 +195,39 @@ export function withRulers(page: RgbaImage, opts: RulerOptions): RuledImage {
   }
   const ratio = out.ratio
   const { major, minor } = rulerSteps(ratio, Math.max(opts.pageWidth, opts.pageHeight))
-  const ticks = (length: number, step: number) => {
+  const from = opts.bottomLeft ?? { x: 0, y: 0 }
+  const ticks = (start: number, length: number, step: number) => {
     const out: number[] = []
-    for (let v = 0; v <= length + 1e-9; v += step) out.push(v)
+    for (let v = Math.ceil(start / step) * step; v <= start + length + 1e-9; v += step) out.push(v)
     return out
   }
+  const xOf = (v: number) => left + (v - from.x) * ratio
+  const yOf = (v: number) => top + (opts.bottomLeft ? from.y + opts.pageHeight - v : v) * ratio
   // the band edges
   fillRect(out, left - 1, 0, 1, height, INK, 0.35)
   fillRect(out, 0, top - 1, width, 1, INK, 0.35)
   if (minor) {
-    for (const v of ticks(opts.pageWidth, minor))
-      fillRect(out, left + v * ratio, top - 4, 1, 4, INK, 0.7)
-    for (const v of ticks(opts.pageHeight, minor))
-      fillRect(out, left - 4, top + v * ratio, 4, 1, INK, 0.7)
+    for (const v of ticks(from.x, opts.pageWidth, minor))
+      fillRect(out, xOf(v), top - 4, 1, 4, INK, 0.7)
+    for (const v of ticks(from.y, opts.pageHeight, minor))
+      fillRect(out, left - 4, yOf(v), 4, 1, INK, 0.7)
   }
-  for (const v of ticks(opts.pageWidth, major)) {
-    const x = left + v * ratio
+  for (const v of ticks(from.x, opts.pageWidth, major)) {
+    const x = xOf(v)
     fillRect(out, x, top - 9, 1, 9, INK)
     const label = String(Math.round(v))
     // the last label stays inside the picture
     const lx = Math.min(x + 3, width - textWidth(label) - 1)
     drawText(out, lx, 3, label, INK)
-    if (opts.grid && v > 0) fillRect(out, x, top, 1, page.height, GRID, 0.28)
+    if (opts.grid && v > from.x) fillRect(out, x, top, 1, page.height, GRID, 0.28)
   }
-  for (const v of ticks(opts.pageHeight, major)) {
-    const y = top + v * ratio
+  for (const v of ticks(from.y, opts.pageHeight, major)) {
+    const y = yOf(v)
     fillRect(out, left - 9, y, 9, 1, INK)
     const label = String(Math.round(v))
     const ly = Math.min(y + 3, height - textHeight() - 1)
     drawText(out, left - 4 - textWidth(label), ly, label, INK)
-    if (opts.grid && v > 0) fillRect(out, left, y, page.width, 1, GRID, 0.28)
+    if (opts.grid && v > from.y) fillRect(out, left, y, page.width, 1, GRID, 0.28)
   }
   return out
 }
