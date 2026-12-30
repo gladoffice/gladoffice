@@ -126,6 +126,22 @@ function readValue(written: string): string {
     )
 }
 
+function canonicalStart(xml: string, tag: XmlTag): boolean {
+  let end = tag.nameEnd
+  for (const { name, value, from, to } of tag.attributes) {
+    // Whitespace around "=" and character references only lengthen the spelling.
+    if (
+      xml[from] !== ' ' ||
+      xml[to - 1] !== '"' ||
+      to - from !== name.length + value.length + 4 ||
+      /[>\t\n\r]/.test(value)
+    )
+      return false
+    end = to
+  }
+  return end + (tag.selfClosing ? 2 : 1) === tag.end
+}
+
 function startTagText(xml: string, tag: XmlTag): string {
   let text = `<${tag.name}`
   for (const attribute of tag.attributes)
@@ -251,6 +267,7 @@ function readPart(xml: string, part: string, tolerant: boolean): PackagePartText
         open.push(object)
         if (object) objects += 1
       }
+      if (canonicalStart(xml, tag)) continue
       const text = startTagText(xml, tag)
       if (tag.end - tag.start !== text.length || !xml.startsWith(text, tag.start))
         replace(tag.start, tag.end, text)

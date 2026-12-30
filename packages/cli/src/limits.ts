@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { closeSync, constants as fsConstants, fstatSync, openSync } from 'node:fs'
+import { inflateRawSync } from 'node:zlib'
 import { fileZipDirectory, readAt, type ZipSource } from '@gladoffice/platform/file-zip'
 import { readZipPayload } from '@gladoffice/platform/unzip-capped'
 import {
@@ -200,6 +201,25 @@ function readPart(
   entry: CentralEntry,
   output?: (bytes: Uint8Array) => void,
 ): void {
+  const { method, dataStart, csize, usize } = entry
+  // Only the expanded size is capped. Keep streaming larger compressed inputs from disk.
+  if (method === 8 && csize && (typeof input !== 'number' || csize <= usize)) {
+    const raw = readAt(input, dataStart, csize)
+    try {
+      // Node's types omit the engine returned by info, needed to detect trailing bytes.
+      const { buffer, engine } = inflateRawSync(raw, {
+        maxOutputLength: usize + 1,
+        info: true,
+      }) as unknown as { buffer: Buffer; engine: { bytesWritten: number } }
+      if (buffer.length > usize) throw pastDeclaration(entry)
+      if (engine.bytesWritten === csize) return output?.(buffer)
+    } catch (error) {
+      if (error instanceof CliError) throw error
+      if ((error as NodeJS.ErrnoException).code === 'ERR_BUFFER_TOO_LARGE')
+        throw pastDeclaration(entry)
+      // Let the shared reader report malformed streams in the same words as before.
+    }
+  }
   try {
     readZipPayload((at, len) => readAt(input, at, len), entry, output)
   } catch (error) {
@@ -217,7 +237,9 @@ function readPart(
 }
 
 export function readPartBytes(input: ZipSource, entry: CentralEntry): Buffer {
+  if (entry.method === 0) return readAt(input, entry.dataStart, entry.csize)
   const chunks: Uint8Array[] = []
   readPart(input, entry, (chunk) => chunks.push(chunk))
+  if (chunks.length === 1 && Buffer.isBuffer(chunks[0])) return chunks[0]
   return Buffer.concat(chunks)
 }

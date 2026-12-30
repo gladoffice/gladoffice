@@ -3,11 +3,8 @@
 // classified with the gateway's SAVE_OPERATIONS, as the editor's save request is, and a
 // value-changing batch (or a conversion from another format) leaves every formula without
 // its cached value, in memory, before the one write of the output.
-import {
-  assembleWithJsZip,
-  createBufferEntrySource,
-  type CellEdit,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { workbookPackage, type WorkbookPackage } from './xlsx-package'
+import type { CellEdit } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import {
@@ -140,36 +137,23 @@ export function batchChangesValues(...batch: Parameters<typeof cliSaveOperations
   return changesValues(cliSaveOperations(...batch))
 }
 
-/**
- * The workbook bytes with every formula left without its cached value and fullCalcOnLoad
- * set (the gateway's formulaResultsRemoved, the editor's rule); a part the pass cannot
- * process refuses the write, naming it.
- */
-export async function withoutFormulaValues(
-  bytes: Buffer,
-  /** the workbook before the batch and what the batch wrote: former spills are read from it */
-  before?: { bytes: Buffer; batch: BatchCells },
-): Promise<{ bytes: Buffer; manual: boolean }> {
-  let removed: Awaited<ReturnType<typeof formulaResultsRemoved>>
+export async function removeFormulaValues(
+  output: ReturnType<WorkbookPackage['plan']>,
+  source?: WorkbookPackage['source'],
+  batch?: BatchCells,
+) {
   try {
-    removed = await formulaResultsRemoved(
-      await createBufferEntrySource(bytes),
-      before && (await createBufferEntrySource(before.bytes)),
-      before?.batch,
-    )
+    const { replaced, manual } = await formulaResultsRemoved(output.saved, source, batch)
+    for (const [name, text] of replaced) output.changes.set(name, text)
+    return manual
   } catch (error) {
     if (!(error instanceof FormulaResultsError) && !(error instanceof NonCanonicalPart)) throw error
     throw new CliError(EXIT.file, error.message, undefined, { reason: 'invalid_file' })
   }
-  const { replaced, manual } = removed
-  if (replaced.size === 0) return { bytes, manual }
-  const assembled = await assembleWithJsZip(bytes, {
-    replaced,
-    added: new Map(),
-    addedBinary: new Map(),
-    removedEntries: [],
-    addedEntries: [],
-    touchedEntries: [...replaced.keys()],
-  })
-  return { bytes: assembled.buffer, manual }
+}
+
+export async function withoutFormulaValues(bytes: Buffer) {
+  const output = workbookPackage(bytes).plan()
+  await removeFormulaValues(output)
+  return output.write()
 }

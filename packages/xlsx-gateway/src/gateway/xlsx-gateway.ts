@@ -2989,6 +2989,8 @@ function renameTableColumn(tableXml: string, id: number, name: string): string {
 }
 
 function readCellStyleIndex(worksheetXml: string, address: string): number | undefined {
+  // Avoid compiling a pattern per address for the unstyled cells of a CSV import.
+  if (GLAD && !/\ss\s*=/.test(worksheetXml)) return undefined
   const match = new RegExp(`<c\\b([^>]*)\\br="${address}"([^>]*?)[/>]`).exec(worksheetXml)
   if (!match) return undefined
   const index = readXmlAttribute(`${match[1] ?? ''} ${match[2] ?? ''}`, 's')

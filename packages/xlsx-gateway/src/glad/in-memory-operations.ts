@@ -40,6 +40,19 @@ export interface WorkbookOptions {
   readonly renameInFormula?: (formula: string, before: string, after: string) => string
 }
 
+/** The cell maps made for the step at hand, the only ones written into: a step may still read the
+ *  map it began with, and a snapshot shares its cells with every copy of it. Copying one for each
+ *  cell took minutes on a sheet of 200,000 rows. */
+export type OwnCells = Set<Readonly<Record<string, CellState>>>
+
+/** A snapshot whose sheets can be replaced, over the same cell maps. */
+export function copySnapshot({ sheets, ...rest }: WorkbookSnapshot): WorkbookSnapshot {
+  return {
+    ...structuredClone(rest),
+    sheets: sheets.map(({ cells, ...sheet }) => ({ ...structuredClone(sheet), cells })),
+  }
+}
+
 export const needsFile = (operation: StructuralOperation): operation is NeedsFile =>
   (NEED_FILE as readonly string[]).includes(operation.op)
 
@@ -50,6 +63,7 @@ export function planOurs(
   operation: PrimitiveOperation,
   changes: CellChange[],
   warnings: string[],
+  own: OwnCells,
 ): operation is OnlyOurs {
   switch (operation.op) {
     case 'text_to_columns':
@@ -58,10 +72,10 @@ export function planOurs(
         `${operation.op} needs an imported xlsx file — the demo workbook does not support it.`,
       )
     case 'remove_duplicates':
-      removeDuplicates(working, operation, changes, warnings)
+      removeDuplicates(working, operation, changes, warnings, own)
       return true
     case 'copy_range':
-      return copyRange(working, operation, changes)
+      return copyRange(working, operation, changes, own)
     default:
       return false
   }
@@ -72,9 +86,10 @@ function write(
   sheetId: string,
   [address, before, after]: readonly [string, CellState, CellState],
   changes: CellChange[],
+  own: OwnCells,
 ): void {
   changes.push({ sheetId, address, before, after })
-  replaceCell(working, sheetId, address, after)
+  replaceCell(working, sheetId, address, after, own)
 }
 
 /// Paste Special: the snapshot holds neither formula results nor the file's cell formats, so those
@@ -83,6 +98,7 @@ function copyRange(
   working: WorkbookSnapshot,
   operation: Operation<'copy_range'>,
   changes: CellChange[],
+  own: OwnCells,
 ): boolean {
   const { paste, transpose, filterColumn } = operation
   if (filterColumn !== undefined || (!transpose && paste !== 'formats' && paste !== 'values'))
@@ -121,7 +137,7 @@ function copyRange(
             }),
           }
         : { value: cell.value }
-      write(working, to.id, [address, to.cells[address] ?? { value: null }, after], changes)
+      write(working, to.id, [address, to.cells[address] ?? { value: null }, after], changes, own)
     }
   return true
 }
@@ -133,6 +149,7 @@ function removeDuplicates(
   operation: Operation<'remove_duplicates'>,
   changes: CellChange[],
   warnings: string[],
+  own: OwnCells,
 ): void {
   const bounds = parseRange(operation.range)
   const sheet = findSheet(working, operation.sheetId)
@@ -156,7 +173,7 @@ function removeDuplicates(
       const value = source === undefined ? null : (rows[source]?.[column]?.value ?? null)
       if (before.formula === undefined && before.value === value) return
       const address = formatAddress(bounds.startRow + offset, bounds.startColumn + column)
-      write(working, sheet.id, [address, before, { value }], changes)
+      write(working, sheet.id, [address, before, { value }], changes, own)
     })
   })
 }

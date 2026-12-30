@@ -12,6 +12,7 @@ import {
   writeWorkbook,
   type CellInput,
 } from '../formats/xlsx'
+import { workbookPackage, type WorkbookPackage } from '../formats/xlsx-package'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
 import { csvChoiceFlags } from '../formats/csv'
 import { computeFormulaCells } from '../formats/xlsx-formulas'
@@ -343,8 +344,9 @@ async function applyOps(
   const { path } = input
   const { ops, aliased } = await canonicalOps(readJsonList(spec, '--ops', ctx), 'sheets')
   const source = workbookBuffer(input.xlsx)
+  const pkg = workbookPackage(source)
   const mode = batchMode(args)
-  const { outcome: r, failures, applied } = await runBatch(source, ops, mode, args, ctx, input.xlsx)
+  const { outcome: r, failures, applied } = await runBatch(pkg, ops, mode, args, ctx, input.xlsx)
   const info = docInfoPatch(ops)
   if (info) assertPackageWithinLimits(source, 'xlsx')
   const rich = info && patchedInfo(sheetInfo(input), info)
@@ -381,7 +383,7 @@ async function applyOps(
     output,
     flagString(args, 'out'),
     (target, converted) =>
-      writeWorkbook(source, r.edits, target, {
+      writeWorkbook(pkg, r.edits, target, {
         plan: r.sheetPlan,
         structuralOps: r.structuralOps,
         gateway: r.gateway,
@@ -428,7 +430,7 @@ function withResend(suggestion: string | undefined): string {
 }
 
 async function runBatch(
-  source: Buffer,
+  source: WorkbookPackage,
   ops: unknown[],
   mode: BatchMode,
   args: Args,

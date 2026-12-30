@@ -292,6 +292,6 @@ export async function convertLegacyWorkbook(
   const { withoutFormulaValues } = await import('./xlsx-save-operations')
   // through the open-file guard like every other write (Codex review 12)
   const { writeChecked } = await import('../fs')
-  await writeChecked(targetPath, (await withoutFormulaValues(Buffer.from(bytes))).bytes)
+  await writeChecked(targetPath, await withoutFormulaValues(Buffer.from(bytes)))
   return { sheets }
 }

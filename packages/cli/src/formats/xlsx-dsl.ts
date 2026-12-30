@@ -15,7 +15,8 @@ import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { SheetVisual } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { lazyEntrySource, readWorkbook } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
+import { workbookPackage, type WorkbookPackage } from './xlsx-package'
+import { readWorkbook } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import type { CellEdit, SheetStructuralOps } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
@@ -261,7 +262,7 @@ export interface DslOutcome {
 }
 
 export async function runWorkbookDsl(
-  source: Buffer,
+  source: Buffer | WorkbookPackage,
   rawOps: unknown[],
   defaultSheet?: string,
   ctx?: PathContext,
@@ -276,7 +277,7 @@ export async function runWorkbookDsl(
   )
   // one opening of the package for the cells and the metadata (Codex review 15), checking
   // the CRC of only the entries it reads, as sheet check does (Codex review 16)
-  const entries = await lazyEntrySource(source)
+  const { source: entries } = Buffer.isBuffer(source) ? workbookPackage(source) : source
   const imported = await readWorkbook(entries)
   const meta = await readWorkbookMeta(entries)
   // readBasicWorkbook stops at cell values; the adapter's merge-overlap check needs the file's merges

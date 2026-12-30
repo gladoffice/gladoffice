@@ -12,7 +12,7 @@ import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { workbookDate1904 } from '@gladoffice/xlsx-gateway/glad/xlsx-workbook-xml'
-import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
+import { workbookPackage } from './xlsx-package'
 import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
@@ -94,10 +94,10 @@ export async function checkWorkbook(
   bytes: Uint8Array,
   compute?: ComputeCells,
 ): Promise<WorkbookCheck> {
-  // the gateway's own entries and its one resolver, as its reader and writer use them
-  // (Codex reviews 13 and 14)
   // the entries it reads, without a CRC pass over every picture (Codex review 15)
-  const entries = await lazyEntrySource(Buffer.from(bytes))
+  const { source: entries } = workbookPackage(
+    Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+  )
   const parts = await workbookParts(entries, { read: true })
   const text = async (path: string) => {
     const entry = parts.entry(path)
@@ -662,10 +662,16 @@ function checkDataTypes(
   for (const [col, list] of columns) {
     const header = headers.get(col)
     if (!header || cellKind(header, shared) !== 'text') continue
-    const numbers = list.filter((c) => cellKind(c, shared) === 'number')
-    if (!numbers.length) continue
-    const first = Math.min(...numbers.map((c) => c.row))
-    const last = Math.max(...numbers.map((c) => c.row))
+    let numbers = 0
+    let first = Infinity
+    let last = -Infinity
+    for (const cell of list) {
+      if (cellKind(cell, shared) !== 'number') continue
+      numbers++
+      first = Math.min(first, cell.row)
+      last = Math.max(last, cell.row)
+    }
+    if (!numbers) continue
     // a stray: text between the column's numbers, in a row with other data (a section label
     // has its row to itself, a repeated header row says the header again; a sub-header above
     // the numbers and footnotes below them are not data)
@@ -678,10 +684,10 @@ function checkDataTypes(
         perRow.get(c.row)! >= 2 &&
         cellText(c, shared)?.trim() !== title,
     )
-    const count = numbers.length + strays.length
+    const count = numbers + strays.length
     if (
       count < MIXED_MIN_CELLS ||
-      strays.length > numbers.length ||
+      strays.length > numbers ||
       strays.length / count < MIXED_MIN_SHARE
     )
       continue
@@ -692,7 +698,7 @@ function checkDataTypes(
       path: `${sheet}!${range}`,
       sheet,
       range,
-      message: `column ${col} (${excerpt(cellText(header, shared) ?? '', 30)}) mixes ${numbers.length} number(s) and ${strays.length} text cell(s); sums, sorts and filters treat the text apart`,
+      message: `column ${col} (${excerpt(cellText(header, shared) ?? '', 30)}) mixes ${numbers} number(s) and ${strays.length} text cell(s); sums, sorts and filters treat the text apart`,
       context: listCells(strays.map((c) => `${c.ref} "${excerpt(cellText(c, shared) ?? '', 30)}"`)),
     })
   }

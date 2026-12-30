@@ -898,7 +898,9 @@ keeps the computer's order after a conversion's region and after a DOM`;
   - a date: day, month and year in the order of the region's short date, split by `.`, `/` or
     `-` (`9.3.2016`, `09/03/16`), or year first with four digits (`2016-03-09`; day before month only where the short date
     has it so, `yyyy-dd-mm` in Kyrgyzstan); two-digit
-    years are 1930–2029; the cell takes the region's short date (format 14). A typed date may
+    years are 1930–2029. Typing and CSV accept the short date's literal word after the year
+    with or without a space (`9.3.2016 г.` in Bulgaria). The cell takes the unchanged short date
+    (format 14). A typed date may
     leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`) or the day (`1/2024`:
     the first of the month, format `m/yyyy`), and may end in a
     24-hour time after a space (`9.3.2016 14:30`; seconds are kept in the value, as Excel
@@ -1088,7 +1090,7 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
   cases.
 
   Not region-dependent: formulas and chart labels.
-  Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `India groups by two before the last three digits`, `the region reads
+  Acceptance (Rust) `region_csv_reads_the_word_after_the_year`, (unit, `packages/sheets-core/tests/region-input.test.ts`): `only the short date’s word may follow the year`, `India groups by two before the last three digits`, `the region reads
 numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads no typed plain number and no date`,
   `a typed date may end in a time`;
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
@@ -2368,6 +2370,11 @@ whose target names no part refuses`.
     interrupted command leaves the old file or the new one, never a mix; this holds for
     every command that writes a workbook (`sheet apply` with document properties,
     `create --header`), not only for `writeWorkbook`.
+    For cell edits and formula value removal the CLI opens the package once, reads
+    pending edits over the original parts and assembles the ZIP once. It copies untouched
+    parts as stored, preserving their compressed bytes and timestamps.
+    Acceptance includes `a write keeps an untouched part's stored bytes` and
+    `sheet check reads a column of 150,000 numbers`.
   - **Manual calculation:** a workbook with `calcMode="manual"` keeps its mode and gets
     `fullCalcOnLoad` like any other. The CLI's `manual_calculation` warning states the
     facts only: the formulas are saved without values, the workbook calculates manually,

@@ -172,3 +172,22 @@ describe('charts', () => {
       expect(() => plan({ ...edit, seriesData: [entry] })).toThrow('needs an imported workbook')
   })
 })
+
+it('writes leave the snapshots taken before them as they were', () => {
+  const { adapter, plan } = workbook()
+  const before = adapter.getSnapshot()
+  const made = plan(
+    { op: 'set_cell', address: 'B2', value: 10 },
+    { op: 'set_cell', address: 'B2', value: 20 },
+    { op: 'copy_range', source: 'B2:B3', target: 'D2' },
+  )
+  expect(adapter.getSnapshot()).toEqual(before)
+  adapter.apply(made)
+  expect(before.sheets[0]!.cells).toEqual(CELLS)
+  expect(adapter.getSnapshot().sheets[0]!.cells).toEqual({
+    ...CELLS,
+    B2: value(20),
+    D2: value(20),
+    D3: value(1),
+  })
+})
