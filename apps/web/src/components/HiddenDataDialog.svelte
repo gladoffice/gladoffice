@@ -20,6 +20,7 @@
   import { openErrorText } from '@gladoffice/ui/open-errors'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import type { ShellKey } from '../i18n/en'
+  import { readableList } from '../import-report'
   import { messageForError } from '../lib/error-message'
   import { notify } from '../lib/notices.svelte'
   import { ui } from '../lib/ui.svelte'
@@ -148,8 +149,8 @@
     if (next) {
       notify(() => t('hiddenDataRemoved'))
       if (pivots.length) {
-        const names = new Intl.ListFormat(currentLang()).format(pivots)
-        notify(() => t('hiddenDataPivots', { names }), false, undefined, { stay: true })
+        const text = () => t('hiddenDataPivots', { names: readableList(currentLang(), pivots) })
+        notify(text, false, undefined, { stay: true })
       }
     } else if (!open.closed && !current()) notify(() => t('hiddenDataChanged'), true)
   }

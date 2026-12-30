@@ -344,7 +344,10 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
     const used = new Set<string>()
     const names = param as NameParam | undefined
     const isName = (name: string) => !!names?.getValueByName(names.unitId, name)
-    const read = (text: string) => constantsApart(expandTables(text, used, isName))
+    const read = (text: string) => {
+      if (/(?<![\p{L}\p{N}_.])INDIRECT\s*\(/iu.test(text)) used.add(ANY_TABLE)
+      return constantsApart(expandTables(text, used, isName))
+    }
     const dirty = names?.getDirtyDefinedNameMap()[names.unitId]
     const node = original.call(
       this,
@@ -370,7 +373,6 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
           },
         } as never),
     )
-    if (/(?<![\p{L}\p{N}_.])INDIRECT\s*\(/iu.test(formula)) used.add(ANY_TABLE)
     if (node instanceof LexerNode) {
       markRangeEnds(node)
       node.setDefinedNames([...new Set([...(node.getDefinedNames() ?? []), ...used])])

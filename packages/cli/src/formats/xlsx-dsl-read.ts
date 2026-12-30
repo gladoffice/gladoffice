@@ -6,7 +6,7 @@ import {
   parseRange,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import type { CellState, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type {
   CellFormatPatch,
   FillPatch,
@@ -17,6 +17,7 @@ import {
   type FillSpec,
   type StyleColor,
 } from '@gladoffice/xlsx-gateway/domain/style-color'
+import { sameCell } from './xlsx-gateway-wire'
 import { workbookDate1904 } from '@gladoffice/xlsx-gateway/glad/xlsx-workbook-xml'
 import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import type { CellEdit, EntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
@@ -305,12 +306,6 @@ export function diffCells(
     }
   }
   return out
-}
-
-function sameCell(a: CellState | undefined, b: CellState | undefined): boolean {
-  const av = a?.value ?? null
-  const bv = b?.value ?? null
-  return av === bv && a?.error === b?.error && (a?.formula ?? null) === (b?.formula ?? null)
 }
 
 export function buildSheetPlan(

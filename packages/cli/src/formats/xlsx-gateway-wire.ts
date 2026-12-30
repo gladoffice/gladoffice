@@ -34,6 +34,7 @@ import {
   type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type {
+  CellState,
   WorkbookSnapshot,
   WorksheetState,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
@@ -79,6 +80,12 @@ export const isUnread = ({ columns }: FilterDraft): boolean =>
       !/^\s*<(?:\w+:)?(?:filters|customFilters|dynamicFilter|top10)\b/.test(one.file),
   )
 
+export function sameCell(a: CellState | undefined, b: CellState | undefined): boolean {
+  const av = a?.value ?? null
+  const bv = b?.value ?? null
+  return av === bv && a?.error === b?.error && (a?.formula ?? null) === (b?.formula ?? null)
+}
+
 /** `Sheet!A1` for every cell whose value or formula differs between the snapshots */
 export function editedCells(
   before: WorkbookSnapshot,
@@ -89,10 +96,7 @@ export function editedCells(
   for (const sheet of after.sheets) {
     const was = before.sheets.find((s) => s.id === sheet.id)?.cells ?? {}
     for (const address of new Set([...Object.keys(was), ...Object.keys(sheet.cells)])) {
-      const a = was[address]
-      const b = sheet.cells[address]
-      if ((a?.value ?? null) !== (b?.value ?? null) || a?.formula !== b?.formula)
-        out.push(`${name(sheet.id)}!${address}`)
+      if (!sameCell(was[address], sheet.cells[address])) out.push(`${name(sheet.id)}!${address}`)
     }
   }
   return out

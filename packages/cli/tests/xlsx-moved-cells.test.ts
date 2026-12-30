@@ -491,8 +491,7 @@ it('an error typed as a value stays an error where it is copied, moved or filled
   const saved = await part(file, SHEET)
   for (const at of ['G1', 'J1', 'M1', 'E2', 'P1'])
     expect(saved).toContain(`<c r="${at}" t="e"><v>#N/A</v></c>`)
-  for (const at of ['H1', 'J2', 'N1', 'Q1'])
-    expect(saved).toContain(`<c r="${at}" t="inlineStr">`)
+  for (const at of ['H1', 'J2', 'N1', 'Q1']) expect(saved).toContain(`<c r="${at}" t="inlineStr">`)
 })
 
 it('an array formula in one cell cannot be copied as an ordinary one, a spilling one can', async () => {

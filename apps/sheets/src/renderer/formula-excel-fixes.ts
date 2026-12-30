@@ -347,14 +347,18 @@ class RelativeName extends builtin(functionLookup, 'INDIRECT') {
   }
 }
 
+/** Univer's own, whose step for one text its types keep private. */
+type Indirect = new (name: string) => BaseFunction & {
+  _handleSingleObject(ref: BaseValueObject, a1: number): BaseValueObject
+}
 /** INDIRECT of a table's name or columns (spreadsheet.md, Table references). */
-class IndirectOfTables extends builtin(functionLookup, 'INDIRECT') {
-  override calculate(ref: BaseValueObject, a1?: BaseValueObject): BaseValueObject {
-    const text = String(firstValue(ref).getValue())
-    const cells = expandTables(text)
-    return (
-      cells === text ? super.calculate(ref, a1!) : super.calculate(StringValueObject.create(cells))
-    ) as BaseValueObject
+class IndirectOfTables extends (builtin(functionLookup, 'INDIRECT') as unknown as Indirect) {
+  override _handleSingleObject(ref: BaseValueObject, a1: number) {
+    const text = String(ref.getValue())
+    const cells = expandTables(text, undefined, (name) => !!this.getDefinedName(name))
+    return cells === text
+      ? super._handleSingleObject(ref, a1)
+      : super._handleSingleObject(StringValueObject.create(cells), 1)
   }
 }
 

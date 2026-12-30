@@ -299,6 +299,7 @@ as a value stays an error where it is copied, moved or filled to, a text stays a
   or where the batch has moved rows, columns or sheets; it never reads an empty value. A filter
   takes an error as a value like any other. `sortRange` keys, pivots, charts and
   `convertToValues` leave out the same formulas (`computedValues`). Acceptance (`packages/cli/tests/xlsx-op-values.test.ts`):
+  `an error and a text with its letters, copied in the batch, are what a formula reads`,
   `removeDuplicates compares and moves the results of formulas`, `a formula's value counts the
 batch's earlier edits`, `a filtered copy, a subtotal and a filter read the results of
 formulas`, `an op that cannot have a value of a formula is refused and writes nothing`, `an op that
