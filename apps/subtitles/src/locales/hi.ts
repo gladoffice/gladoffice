@@ -123,4 +123,5 @@ export default {
   scRedo: 'फिर से करें',
   searchCommands: 'कमांड खोजें',
   regions: 'ऊपरी बार और एडिटर के बीच जाएँ',
+  statusBar: 'स्टेटस बार',
 } satisfies Strings

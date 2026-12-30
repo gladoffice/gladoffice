@@ -122,4 +122,5 @@ export default {
   scRedo: 'Ulangi',
   searchCommands: 'Cari perintah',
   regions: 'Beralih antara bilah atas dan editor',
+  statusBar: 'Bilah status',
 } satisfies Strings

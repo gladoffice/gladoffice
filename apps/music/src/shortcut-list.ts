@@ -6,7 +6,7 @@
 // group: the dialog only splits it into two columns.
 import { format, platformShortcuts, type Lang } from '@gladoffice/i18n'
 import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
-import { REGION_KEYS } from '@gladoffice/ui/region-keys'
+import { REGION_KEYS, STATUS_BAR_KEYS } from '@gladoffice/ui/region-keys'
 import type { ShortcutGroup } from '@gladoffice/ui/shortcut-types'
 import { en as lateEn } from './late/locales/en'
 import { shortcutRows } from './shortcut-rows'
@@ -32,6 +32,11 @@ export async function shortcutList(lang: Lang): Promise<ShortcutGroup[]> {
           id: 'regions',
           label: format(platformShortcuts(late.regions!, lang)),
           keys: REGION_KEYS.map((keys) => platformShortcuts(keys, lang)),
+        },
+        {
+          id: 'statusBar',
+          label: late.statusBar!,
+          keys: STATUS_BAR_KEYS.map((keys) => platformShortcuts(keys, lang)),
         },
       ],
     },

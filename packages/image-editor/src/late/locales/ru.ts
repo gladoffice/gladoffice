@@ -29,6 +29,7 @@ export default {
   aiFillHintInApp: 'Удалите объект или дефект с помощью модели ИИ.',
   searchCommands: 'Поиск команд',
   regions: 'Переключиться между верхней панелью и редактором',
+  statusBar: 'Строка состояния',
   fontOnDevice: 'На этом устройстве',
   fontGladOffice: 'Шрифты GladOffice',
   fontInDocument: 'В этом документе',

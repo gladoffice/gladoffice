@@ -121,4 +121,5 @@ export default {
   scRedo: 'やり直し',
   searchCommands: 'コマンドを検索',
   regions: '上部バーとエディターの間でフォーカスを移動',
+  statusBar: 'ステータスバー',
 } satisfies Strings

@@ -590,6 +590,7 @@ export const ja = {
   appExportEpubCanceled: 'EPUBのエクスポートをキャンセルしました',
   appExportEpubFailed: 'EPUBのエクスポートに失敗しました: {error}',
   appScRegions: '上部バーとエディターの間でフォーカスを移動',
+  appScStatusBar: 'ステータスバー',
   appDocPropsMenu: '文書のプロパティ…',
   appDocPropsTitle: '文書のプロパティ',
   appFontEmbedOn: 'フォントを埋め込む',

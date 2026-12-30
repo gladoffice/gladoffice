@@ -297,7 +297,7 @@
   {#if c.cue}
     <CueFields bind:this={fields} controller={c} cue={c.cue} onLeave={() => table()?.focus()} />
   {/if}
-  <div class="su-status">
+  <div class="su-status" data-status-bar>
     <span>{c.t('cueCount', { count: c.doc.cues.length })}</span>
     {#if c.issues.length}
       <span data-su-problems>{c.t('problemCount', { count: c.issues.length })}</span>

@@ -122,4 +122,5 @@ export default {
   scRedo: 'ביצוע חוזר',
   searchCommands: 'חיפוש פקודות',
   regions: 'מעבר בין הסרגל העליון לעורך',
+  statusBar: 'שורת מצב',
 } satisfies Strings

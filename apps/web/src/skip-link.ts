@@ -4,7 +4,7 @@
 // button (in its frame or in the page), or on Home to Home's content; F6 moves it between the
 // top bar and the open editor; with no editor open (Home) F6 is left to the browser.
 
-import { isRegionKey } from '@gladoffice/ui/region-keys'
+import { focusStatusBar, isRegionKey } from '@gladoffice/ui/region-keys'
 
 const FILE_BUTTON = '.gladoffice-file-menu-trigger'
 
@@ -39,24 +39,21 @@ export function focusTopBar(doc: Document = document): boolean {
   return !!target
 }
 
-/** whether the focus is in the open editor (its frame, or the editor mounted in the page) */
-function inEditor(doc: Document): boolean {
-  const panel = doc.querySelector('.editor-panel:not([hidden])')
-  return !!panel && !!doc.activeElement && panel.contains(doc.activeElement)
-}
-
 /**
- * F6, and Ctrl+F6 where the browser keeps F6 (Shift for the other way, as there are two
- * places), moves the focus between the top bar and the open editor: the way out of a surface
- * that keeps Tab for itself (the Docs page's tab character, a sheet's next cell, a code
- * editor's indent; docs/spec/accessibility.md, Keyboard › No trap). The editor frames send the
- * key as the `leave-editor` command (editor-runtime.ts).
+ * F6, and Ctrl+F6 where the browser keeps F6, moves the focus between the top bar and the open
+ * editor: the way out of a surface that keeps Tab for itself (the Docs page's tab character, a
+ * sheet's next cell, a code editor's indent; docs/spec/accessibility.md, Keyboard › No trap).
+ * Shift+F6 in the editor goes
+ * to its status bar first. The editor frames do that themselves and send the key as the
+ * `leave-editor` command (editor-runtime.ts).
  */
 export function regionKeydown(event: KeyboardEvent, doc: Document = document): void {
   if (!isRegionKey(event) || event.defaultPrevented) return
+  const panel = doc.querySelector('.editor-panel:not([hidden])')
   // Home has no second region to move to: keep the browser's own F6
-  if (!doc.querySelector('.editor-panel:not([hidden])')) return
+  if (!panel) return
   event.preventDefault()
-  if (inEditor(doc)) focusTopBar(doc)
-  else skipToMain(doc)
+  // the focus is in the editor mounted in the page, or in its frame
+  if (!panel.contains(doc.activeElement)) skipToMain(doc)
+  else if (!event.shiftKey || !focusStatusBar(panel)) focusTopBar(doc)
 }

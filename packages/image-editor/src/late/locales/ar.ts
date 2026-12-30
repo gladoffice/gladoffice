@@ -29,6 +29,7 @@ export default {
   aiFillHintInApp: 'أزل عنصرًا أو عيبًا في الصورة باستخدام نموذج ذكاء اصطناعي.',
   searchCommands: 'البحث عن الأوامر',
   regions: 'التنقّل بين الشريط العلوي والمحرر',
+  statusBar: 'شريط الحالة',
   fontOnDevice: 'على هذا الجهاز',
   fontGladOffice: 'خطوط GladOffice',
   fontInDocument: 'في هذا المستند',

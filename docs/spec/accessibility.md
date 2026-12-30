@@ -38,15 +38,22 @@ comment is a button that selects it and F2 edits it` (`apps/pdf/tests/app/svelte
   from its File button goes back to the shell. Some surfaces keep Tab for themselves as their
   desktop counterparts do (the Docs page types a tab character, a sheet moves to the next
   cell, the code editor indents; the 2026-11-22 Tab walks stayed there): **F6** (Ctrl+F6
-  where the browser keeps F6; Shift+F6 the same, as there are two places, but Sheets has three:
-  in its grid, which keeps Tab, Shift+F6 goes to the sheet tabs first, and from them to the top
-  bar; editors/spreadsheet.md, Menus from the keyboard) moves the focus from
+  where the browser keeps F6) moves the focus from
   anywhere in the open editor to the open tab in the top bar, and from the top bar to the
   editor's File button, as Office's F6 moves between regions; with no editor open (Home)
   there is no second region, so the key is left to the browser (`regionKeydown` and
   `focusTopBar` in `apps/web/src/skip-link.ts`; an editor frame sends it as the `leave-editor`
   command from `apps/web/src/editor-runtime.ts`; the keys are `REGION_KEYS` and
-  `isRegionKey` in `@gladoffice/ui/region-keys`). During conversion the input method keeps F6 (`F6 stays with the input method`).
+  `isRegionKey` in `@gladoffice/ui/region-keys`). **Shift+F6** goes the other way round, past the
+  status bar (2026-12-30): from anywhere in the editor to the first control of its status bar,
+  where Tab moves on as usual and Escape goes back to where the focus was, and from there to the
+  top bar; in Sheets' grid to the sheet tabs before that (editors/spreadsheet.md, Menus from the
+  keyboard). The bar is the element marked `data-status-bar` (Docs, Sheets, PDF, the design
+  editors, Image, Code & Text, Music, Subtitles); an editor without one goes to the top bar at
+  once, as with F6. A row "Status bar" in the shortcuts lists shows the key; in Sheets the row
+  of the sheet tabs has it. Acceptance: `goes to the first control that can take the focus, and
+Escape gives it back` (`packages/ui/tests/region-keys.test.ts`), `Shift+F6 in the editor goes to
+its status bar first, and from there to the open tab` (`apps/web/tests/skip-link.test.ts`). During conversion the input method keeps F6 (`F6 stays with the input method`).
   Every editor's Keyboard shortcuts list
   (editors.md, Keyboard shortcuts button) has a row for it, "Move between the top bar and the
   editor", with the keys F6 and Ctrl+F6 (⌃F6 on a Mac) in the system's own names (quality.md,

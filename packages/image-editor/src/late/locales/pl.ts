@@ -29,6 +29,7 @@ export default {
   aiFillHintInApp: 'Usuń obiekt lub drobną niedoskonałość obrazu za pomocą modelu AI.',
   searchCommands: 'Szukaj poleceń',
   regions: 'Przełącz się między górnym paskiem a edytorem',
+  statusBar: 'Pasek stanu',
   fontOnDevice: 'Na tym urządzeniu',
   fontGladOffice: 'Czcionki GladOffice',
   fontInDocument: 'W tym dokumencie',

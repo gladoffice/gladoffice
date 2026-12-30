@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'Dopasuj do szerokości (maks. 100%)',
   regions: 'Przełącz się między górnym paskiem a edytorem',
+  statusBar: 'Pasek stanu',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'Nagraj melodię',
   humCountIn: 'Zacznij śpiewać po odliczeniu: {beats}',

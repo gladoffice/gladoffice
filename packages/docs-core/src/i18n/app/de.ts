@@ -582,6 +582,7 @@ export const de = {
   appExportEpubCanceled: 'EPUB-Export abgebrochen',
   appExportEpubFailed: 'EPUB-Export fehlgeschlagen: {error}',
   appScRegions: 'Zwischen der oberen Leiste und dem Editor wechseln',
+  appScStatusBar: 'Statusleiste',
   appDocPropsMenu: 'Dokumenteigenschaften…',
   appDocPropsTitle: 'Dokumenteigenschaften',
   appFontEmbedOn: 'Schriftarten einbetten',

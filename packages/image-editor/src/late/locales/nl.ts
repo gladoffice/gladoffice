@@ -29,6 +29,7 @@ export default {
   aiFillHintInApp: 'Verwijder met een AI-model een object of oneffenheid.',
   searchCommands: 'Opdrachten zoeken',
   regions: 'Wisselen tussen de bovenbalk en de editor',
+  statusBar: 'Statusbalk',
   fontOnDevice: 'Op dit apparaat',
   fontGladOffice: 'GladOffice-lettertypen',
   fontInDocument: 'In dit document',

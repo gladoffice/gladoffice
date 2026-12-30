@@ -4,7 +4,7 @@ import '@gladoffice/platform/trusted-types-default'
 import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
-import { isRegionKey } from '@gladoffice/ui/region-keys'
+import { focusStatusBar, isRegionKey } from '@gladoffice/ui/region-keys'
 import { letterKey } from '@gladoffice/ui/letter-key'
 import {
   isBrowserLimit,
@@ -559,7 +559,8 @@ window.addEventListener(
       // Sheets takes Shift+F6 in its grid for the sheet tabs
       const back = new Event('gladoffice-previous-region', { cancelable: true })
       if (event.shiftKey && !window.dispatchEvent(back)) return
-      if (!document.querySelector('dialog[aria-modal="true"][open]'))
+      if (document.querySelector('dialog[aria-modal="true"][open]')) return
+      if (!event.shiftKey || !focusStatusBar(document))
         send({ type: 'command', command: 'leave-editor' })
       return
     }

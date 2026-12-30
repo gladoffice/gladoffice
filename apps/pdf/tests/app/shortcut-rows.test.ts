@@ -79,6 +79,7 @@ const EVIDENCE: Record<string, Evidence[]> = {
   escape: [{ viewer: "e.key === 'Escape'" }],
   'search-commands': [{ search: "event.code === 'KeyQ'" }, { search: "event.code === 'KeyU'" }],
   regions: [{ region: "event.key === 'F6'" }],
+  'status-bar': [{ region: "event.key === 'F6'" }],
   duplicate: [{ editor: "case 'd':" }],
   'select-all': [{ editor: "case 'a':" }],
   merge: [{ editor: "case 'm':" }],

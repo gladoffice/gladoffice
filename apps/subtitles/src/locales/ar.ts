@@ -125,4 +125,5 @@ export default {
   scRedo: 'إعادة',
   searchCommands: 'البحث عن الأوامر',
   regions: 'التنقل بين الشريط العلوي والمحرر',
+  statusBar: 'شريط الحالة',
 } satisfies Strings

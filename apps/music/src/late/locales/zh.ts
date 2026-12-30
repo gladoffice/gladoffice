@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: '适应宽度（最高100%）',
   regions: '在顶栏与编辑器之间切换焦点',
+  statusBar: '状态栏',
   // Record melody (docs/spec/music/hum.md)
   humTitle: '录制旋律',
   humCountIn: '预备拍结束后开始唱：{beats}',

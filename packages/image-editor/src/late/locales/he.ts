@@ -28,6 +28,7 @@ export default {
   aiFillHintInApp: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI.',
   searchCommands: 'חיפוש פקודות',
   regions: 'מעבר בין הסרגל העליון לעורך',
+  statusBar: 'שורת מצב',
   fontOnDevice: 'במכשיר הזה',
   fontGladOffice: 'גופני GladOffice',
   fontInDocument: 'במסמך הזה',

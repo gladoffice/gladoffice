@@ -52,7 +52,7 @@
   }
 </script>
 
-<div data-testid="status-bar" class="status-bar" role="group" aria-label={t('status.bar')}>
+<div data-testid="status-bar" class="status-bar" data-status-bar role="group" aria-label={t('status.bar')}>
   {#if pageCount > 0}
     <span class="page-nav">
       <button

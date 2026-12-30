@@ -4303,7 +4303,7 @@ one`; `Suggestions in the formula bar, by mouse and during an IME composition`).
   hidden. Shift+F6 in the grid goes to the selected sheet's tab, as Tab there moves to the next
   cell; ← and → switch sheets, Escape goes back to the grid, as it does from the File button and the
   row it is in (`Escape on the File button goes back to the grid, with its menu open to the button`,
-  `keyboard-focus.test.ts`), and F6 or Shift+F6 goes on to the top bar; while a cell is edited Shift+F6 is F6 (accessibility.md, No trap). The menus are Univer's,
+  `keyboard-focus.test.ts`), F6 goes on to the top bar and Shift+F6 to the status bar, and from a cell being edited too (accessibility.md, No trap). The menus are Univer's,
   which opens them for a pointer only: `apps/sheets/src/renderer/univer-menu-keys.ts` moves the
   focus, with the shared `menuRowsKey` (`@gladoffice/ui/svelte/menu`), opens a submenu with a
   click on its row, and closes it as the pointer leaving it does. Acceptance
@@ -4314,7 +4314,7 @@ one`; `Suggestions in the formula bar, by mouse and during an IME composition`).
   `keys pressed before a Sheets menu is drawn reach neither the grid nor a row`,
   `a Sheets menu opened by the pointer takes the keys from the first arrow`,
   `Sheets tab menu: Escape, a command and a new name leave the focus on the tab`,
-  `Shift+F6 goes from the Sheets grid to the sheet tabs, on to the top bar, and Escape back`; E2E
+  `Shift+F6 goes from the Sheets grid to the sheet tabs and leaves the next one to the shell, and Escape back`; E2E
   (`sheets-menu-keys.spec.ts`): `Sheets cell menu from the keyboard: letters, a submenu, a
 count and Escape`, `Sheets cell menu: keys pressed at once stay off the grid, and → leaves a submenu
 the pointer opened`, `Sheets row and column menus open from the keyboard for whole rows and

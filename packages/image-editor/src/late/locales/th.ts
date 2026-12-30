@@ -28,6 +28,7 @@ export default {
   aiFillHintInApp: 'ลบวัตถุหรือตำหนิด้วยโมเดล AI',
   searchCommands: 'ค้นหาคำสั่ง',
   regions: 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
+  statusBar: 'แถบสถานะ',
   fontOnDevice: 'ในอุปกรณ์นี้',
   fontGladOffice: 'ฟอนต์ GladOffice',
   fontInDocument: 'ในเอกสารนี้',

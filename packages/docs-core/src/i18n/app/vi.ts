@@ -562,6 +562,7 @@ export const vi = {
   appExportEpubCanceled: 'Đã hủy xuất EPUB',
   appExportEpubFailed: 'Xuất EPUB thất bại: {error}',
   appScRegions: 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
+  appScStatusBar: 'Thanh trạng thái',
   appDocPropsMenu: 'Thuộc tính tài liệu…',
   appDocPropsTitle: 'Thuộc tính tài liệu',
   appFontEmbedOn: 'Nhúng phông chữ',

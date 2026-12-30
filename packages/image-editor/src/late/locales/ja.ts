@@ -29,6 +29,7 @@ export default {
   aiFillHintInApp: 'AIモデルで不要な物や汚れを取り除きます。',
   searchCommands: 'コマンドを検索',
   regions: '上部バーとエディターの間でフォーカスを移動',
+  statusBar: 'ステータスバー',
   fontOnDevice: 'このデバイス上',
   fontGladOffice: 'GladOfficeフォント',
   fontInDocument: 'このドキュメント内',

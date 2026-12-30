@@ -122,4 +122,5 @@ export default {
   scRedo: 'Làm lại',
   searchCommands: 'Tìm lệnh',
   regions: 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
+  statusBar: 'Thanh trạng thái',
 } satisfies Strings

@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'Sesuaikan dengan lebar (maks. 100%)',
   regions: 'Beralih antara bilah atas dan editor',
+  statusBar: 'Bilah status',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'Rekam melodi',
   humCountIn: 'Mulai bernyanyi setelah hitungan awal: {beats}',

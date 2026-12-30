@@ -578,6 +578,7 @@ export const fr = {
   appExportEpubCanceled: 'Exportation EPUB annulée',
   appExportEpubFailed: "Échec de l'exportation EPUB : {error}",
   appScRegions: 'Basculer entre la barre supérieure et l’éditeur',
+  appScStatusBar: 'Barre d’état',
   appDocPropsMenu: 'Propriétés du document…',
   appDocPropsTitle: 'Propriétés du document',
   appFontEmbedOn: 'Incorporer les polices',

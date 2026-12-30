@@ -562,6 +562,7 @@ export const cs = {
   appExportEpubCanceled: 'Export EPUB zrušen',
   appExportEpubFailed: 'Export EPUB se nezdařil: {error}',
   appScRegions: 'Přepnout mezi horní lištou a editorem',
+  appScStatusBar: 'Stavový řádek',
   appDocPropsMenu: 'Vlastnosti dokumentu…',
   appDocPropsTitle: 'Vlastnosti dokumentu',
   appFontEmbedOn: 'Vložit písma',

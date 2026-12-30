@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Entfernt Objekte oder Bildfehler mit einem KI-Modell.',
   searchCommands: 'Befehle suchen',
   regions: 'Zwischen der oberen Leiste und dem Editor wechseln',
+  statusBar: 'Statusleiste',
   fontOnDevice: 'Auf diesem Gerät',
   fontGladOffice: 'GladOffice-Schriften',
   fontInDocument: 'In diesem Dokument',

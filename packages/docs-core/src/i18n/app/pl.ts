@@ -572,6 +572,7 @@ export const pl = {
   appExportEpubCanceled: 'Anulowano eksport EPUB',
   appExportEpubFailed: 'Eksport EPUB nie powiódł się: {error}',
   appScRegions: 'Przełącz się między górnym paskiem a edytorem',
+  appScStatusBar: 'Pasek stanu',
   appDocPropsMenu: 'Właściwości dokumentu…',
   appDocPropsTitle: 'Właściwości dokumentu',
   appFontEmbedOn: 'Osadź czcionki',

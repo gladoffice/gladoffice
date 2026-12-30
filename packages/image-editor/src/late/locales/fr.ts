@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Supprimez un objet ou un défaut à l’aide d’un modèle d’IA.',
   searchCommands: 'Rechercher des commandes',
   regions: 'Basculer entre la barre supérieure et l’éditeur',
+  statusBar: 'Barre d’état',
   fontOnDevice: 'Sur cet appareil',
   fontGladOffice: 'Polices GladOffice',
   fontInDocument: 'Dans ce document',

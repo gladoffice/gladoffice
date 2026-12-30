@@ -552,6 +552,7 @@ export const ar = {
   appExportEpubCanceled: 'تم إلغاء تصدير EPUB',
   appExportEpubFailed: 'فشل تصدير EPUB: {error}',
   appScRegions: 'التنقّل بين الشريط العلوي والمحرر',
+  appScStatusBar: 'شريط الحالة',
   appDocPropsMenu: 'خصائص المستند…',
   appDocPropsTitle: 'خصائص المستند',
   appFontEmbedOn: 'تضمين الخطوط',

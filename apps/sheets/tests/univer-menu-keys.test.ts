@@ -222,16 +222,16 @@ it('Sheets tab menu: Escape, a command and a new name leave the focus on the tab
   await vi.waitFor(() => expect(document.activeElement).toBe(tab))
 })
 
-it('Shift+F6 goes from the Sheets grid to the sheet tabs, on to the top bar, and Escape back', () => {
+it('Shift+F6 goes from the Sheets grid to the sheet tabs and leaves the next one to the shell, and Escape back', () => {
   const region = () => dispatchEvent(new Event('gladoffice-previous-region', { cancelable: true }))
   grid.focus()
   expect(region()).toBe(false)
   expect(document.activeElement).toBe(tab)
-  // not taken: the shell's top bar is next
+  // not taken: the status bar is next (@gladoffice/ui/region-keys)
   expect(region()).toBe(true)
   press('Escape')
   expect(document.activeElement).toBe(grid)
-  // an open cell editor keeps it: the shell goes to the top bar, as F6 does
+  // an open cell editor leaves it to the shell: the status bar
   editing = true
   expect(region()).toBe(true)
   expect(document.activeElement).toBe(grid)

@@ -124,4 +124,5 @@ export default {
   scRedo: 'Вернуть',
   searchCommands: 'Поиск команд',
   regions: 'Переключиться между верхней панелью и редактором',
+  statusBar: 'Строка состояния',
 } satisfies Strings

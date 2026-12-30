@@ -567,6 +567,7 @@ export const ms = {
   appExportEpubCanceled: 'Eksport EPUB dibatalkan',
   appExportEpubFailed: 'Eksport EPUB gagal: {error}',
   appScRegions: 'Beralih antara bar atas dengan editor',
+  appScStatusBar: 'Bar status',
   appDocPropsMenu: 'Sifat dokumen…',
   appDocPropsTitle: 'Sifat dokumen',
   appFontEmbedOn: 'Benamkan fon',

@@ -31,6 +31,7 @@ export const en = {
   searchCommands: 'Search commands',
   // F6, the shell's key between the top bar and the editor (docs/spec/accessibility.md)
   regions: 'Move between the top bar and the editor',
+  statusBar: 'Status bar',
   // the Text tool's font picker (the shared FontPicker's strings)
   fontOnDevice: 'On this device',
   fontGladOffice: 'GladOffice fonts',

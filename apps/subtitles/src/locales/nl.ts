@@ -124,4 +124,5 @@ export default {
   scRedo: 'Opnieuw',
   searchCommands: 'Opdrachten zoeken',
   regions: 'Wisselen tussen de bovenbalk en de editor',
+  statusBar: 'Statusbalk',
 } satisfies Strings

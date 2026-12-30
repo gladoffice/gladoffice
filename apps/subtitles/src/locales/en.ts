@@ -140,4 +140,5 @@ export const en = {
   scRedo: 'Redo',
   searchCommands: 'Search commands',
   regions: 'Between the top bar and the editor',
+  statusBar: 'Status bar',
 }

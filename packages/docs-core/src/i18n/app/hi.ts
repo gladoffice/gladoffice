@@ -562,6 +562,7 @@ export const hi = {
   appExportEpubCanceled: 'EPUB निर्यात रद्द किया गया',
   appExportEpubFailed: 'EPUB निर्यात विफल: {error}',
   appScRegions: 'ऊपरी बार और एडिटर के बीच जाएँ',
+  appScStatusBar: 'स्टेटस बार',
   appDocPropsMenu: 'दस्तावेज़ के गुण…',
   appDocPropsTitle: 'दस्तावेज़ के गुण',
   appFontEmbedOn: 'फ़ॉन्ट एम्बेड करें',
