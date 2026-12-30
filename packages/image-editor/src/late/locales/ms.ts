@@ -292,8 +292,6 @@ export default {
     'Teks ini kehilangan tetapan Photoshop yang tiada dalam editor ini, seperti jarak huruf, jarak baris dan penjajaran. Buat asal akan mengembalikannya.',
   lossHdr:
     'Penyimpanan tidak menyertakan peta gandaan HDR, jadi foto kelihatan kurang terang pada skrin HDR.',
-  restoredFlat:
-    'Dipulihkan daripada salinan pemulihan. Lapisan pelarasan ini kini menjadi piksel: {layers}',
   lossColors:
     'Warna di luar sRGB telah ditukar kepada sRGB; penyimpanan menulis warna yang telah ditukar.',
 } satisfies Record<keyof typeof en, string>

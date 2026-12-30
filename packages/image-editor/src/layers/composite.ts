@@ -176,9 +176,6 @@ function adjustInto(
     }
 }
 
-/** sees each adjustment layer with what is under it (box-sized), e.g. to save its result as pixels */
-type Capture = (layer: Layer, under: Pixels) => void
-
 /**
  * The visible picture inside `box`, as a picture the size of the box: the layers bottom
  * first, each group's layers inside it (`parent`), with their blend modes, masks and
@@ -189,7 +186,6 @@ export function composite(
   width: number,
   height: number,
   box: Box = [0, 0, width, height],
-  capture?: Capture,
 ): Pixels {
   const frame: Frame = { width, box }
   const groups = new Set(layers.filter((l) => l.kind === 'group').map((l) => l.id))
@@ -210,21 +206,7 @@ export function composite(
       canvas = undefined
     }
     for (const layer of list) {
-      if (!layer.visible) {
-        // a PSD save keeps a hidden adjustment PSD has none of as its result (./psd.ts): it
-        // still sees what would be under it, a hidden group's on a throwaway copy
-        if (capture && (layer.kind === 'adjustment' || layer.kind === 'group')) {
-          back()
-          if (layer.kind === 'group') {
-            const own =
-              layer.blend && layer.blend !== 'passThrough'
-                ? blank(acc.width, acc.height)
-                : clone(acc)
-            stack(children.get(layer.id) ?? [], own)
-          } else if (layer.adjustment) capture(layer, clone(acc))
-        }
-        continue
-      }
+      if (!layer.visible) continue
       const mask = maskOf(layer)
       const mode = !layer.blend || layer.blend === 'passThrough' ? 'normal' : layer.blend
       if (layer.kind === 'group' && layer.blend && layer.blend !== 'passThrough') {
@@ -257,7 +239,6 @@ export function composite(
       } else if (layer.kind === 'adjustment') {
         const def = layer.adjustment && adjustmentDef(layer.adjustment.id)
         if (!def) continue
-        capture?.(layer, clone(acc))
         const adjusted = blank(acc.width, acc.height)
         renderOf(def, layer.adjustment!.values)(acc, adjusted)
         adjustInto(acc, adjusted, mode, layer.opacity, mask, frame)

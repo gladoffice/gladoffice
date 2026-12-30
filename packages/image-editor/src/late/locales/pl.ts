@@ -290,8 +290,6 @@ export default {
   lossTextSettings:
     'Ten tekst utracił ustawienia Photoshopa, których nie ma w tym edytorze, takie jak odstępy między literami, interlinia i wyrównanie. Polecenie Cofnij je przywraca.',
   lossHdr: 'Zapis pomija mapę wzmocnienia HDR, więc na ekranie HDR zdjęcie wygląda na mniej jasne.',
-  restoredFlat:
-    'Przywrócono z kopii odzyskiwania. Te warstwy dopasowania są teraz pikselami: {layers}',
   lossColors:
     'Kolory spoza sRGB zostały przekonwertowane na sRGB; przy zapisie zapisywane są przekonwertowane kolory.',
 } satisfies Record<keyof typeof en, string>

@@ -194,7 +194,7 @@ describe('more adjustments', () => {
       }
       const back = decodePsd(encodePsd([base, adjustment], 2, 1, solid(2, 1, [1, 2, 3, 255])))
       expect(back.layers[1]!.kind, id).toBe('adjustment')
-      expect(def.psd!.read(back.layers[1]!.psd as Record<string, unknown>), id).toEqual(values)
+      expect(def.psd.read!(back.layers[1]!.psd as Record<string, unknown>), id).toEqual(values)
     }
   })
 

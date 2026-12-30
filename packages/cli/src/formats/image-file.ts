@@ -542,13 +542,7 @@ async function psdBytes(doc: PictureDoc, flat: Pixels): Promise<Uint8Array> {
     import('@gladoffice/image-editor/formats/psd'),
     import('@gladoffice/image-editor/layers/psd'),
   ])
-  return encodePsd(
-    await forPsd(layerData(doc), doc.width, doc.height),
-    doc.width,
-    doc.height,
-    flat,
-    doc.paper,
-  )
+  return encodePsd(forPsd(layerData(doc)), doc.width, doc.height, flat, doc.paper)
 }
 
 interface Preview {

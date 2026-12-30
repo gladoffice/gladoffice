@@ -355,7 +355,6 @@ export default {
   truncated: 'Fail ini rosak: sebahagian imej tiada.',
   savedFlat:
     'Disimpan sebagai satu imej rata: hanya fail PSD atau .gladimage yang mengekalkan lapisan.',
-  savedAdjustments: 'Lapisan pelarasan ini telah disimpan sebagai piksel dalam PSD: {layers}',
   rawNoPreview: 'Fail RAW kamera ini tidak mempunyai imej pratonton untuk dibuka.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Tukar kelompok',

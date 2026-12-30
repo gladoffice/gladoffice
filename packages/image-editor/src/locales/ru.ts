@@ -356,7 +356,6 @@ export default {
   truncated: 'Этот файл повреждён: часть изображения отсутствует.',
   savedFlat:
     'Сохранено как одно сведённое изображение: слои сохраняет только файл PSD или .gladimage.',
-  savedAdjustments: 'Эти корректирующие слои сохранены в PSD как пиксели: {layers}',
   rawNoPreview: 'В этом файле RAW камеры нет изображения для предпросмотра.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Пакетное преобразование',

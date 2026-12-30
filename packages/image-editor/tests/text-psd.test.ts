@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A text layer as a Photoshop type layer (docs/spec/image-editor.md, Tools › Text stays
 // editable: Saving and Opening).
-import { readPsd } from 'ag-psd'
+import { readPsd, type LayerTextData } from 'ag-psd'
 import { describe, expect, it } from 'vitest'
 import type { LayerData } from '../src/codec'
 import { decodePsd, encodePsd } from '../src/formats/psd'
@@ -249,6 +249,76 @@ describe('PSD type layers', () => {
       offset: 3,
     })
     expect(back.layers[1]!.text!.spec.path).toBeUndefined()
+  })
+
+  it('a Photoshop text on a path opens on its path, and keeps it when it is saved', () => {
+    // as Photoshop 26 wrote it (ag-psd's test/read/text-path-26): an S of two segments
+    const data: LayerTextData = {
+      text: 'This is curved text',
+      transform: [1, 0, 0, 1, 438, 281.23035],
+      style: { fontSize: 100 },
+      shapeType: 'box',
+      boxBounds: [438, 281.23035, 1684, 937.89795],
+      textPath: {
+        bezierCurve: {
+          controlPoints: [
+            438, 529, 438, 529, 632, -39, 790, 545, 790, 545, 948, 1129, 1564, 987, 1684, 605,
+          ],
+        },
+        data: {
+          type: 2,
+          frameMatrix: [1, 0, 0, 1, -438, -281.23035],
+          textRange: [0.07689, 2],
+          pathData: {},
+        },
+      },
+    }
+    const pixels = solid(20, 10, [0, 0, 0, 255])
+    const { spec } = textFromPsd(data, { pixels })!
+    expect(spec.frame).toBeUndefined()
+    const { path, offset } = spec.path!
+    expect(path.closed).toBe(false)
+    const at = path.anchors.map((a) => [a.x, a.y, ...(a.in ?? []), ...(a.out ?? [])])
+    const drawn = [
+      [438, 529, 438, 529],
+      [790, 545, 632, -39, 948, 1129],
+      [1684, 605, 1564, 987],
+    ]
+    at.forEach((point, i) => point.forEach((v, k) => expect(v).toBeCloseTo(drawn[i]![k]!, 3)))
+    // t = 0.07689 on the first segment lies 10 px along it
+    expect(offset).toBeGreaterThan(9)
+    expect(offset).toBeLessThan(11)
+    const layer: LayerData = {
+      name: 'a',
+      visible: true,
+      opacity: 1,
+      pixels,
+      text: textFromPsd(data, { pixels })!,
+      psdKept: { text: data },
+    }
+    const [back] = decodePsd(encodePsd([layer], 20, 10, pixels)).layers
+    expect(back!.text!.spec.path).toEqual(spec.path)
+    expect(back!.text!.spec.frame).toBeUndefined()
+  })
+
+  it("PSD round trip keeps a text's shadow", () => {
+    const extra = {
+      vertical: false,
+      shadow: true,
+      shadowX: 6,
+      shadowY: -2,
+      shadowBlur: 3,
+      shadowColor: '#aa1100',
+      shadowOpacity: 40,
+    }
+    const pixels = solid(40, 30, [0, 0, 0, 255])
+    const text: TextSource = {
+      spec: { x: 4, y: 5, value: 'Hi', ...A, box: { extra, css: '' } },
+      box: [0, 0, 40, 30],
+    }
+    const layer = { name: 'Hi', visible: true, opacity: 1, pixels, text }
+    const [back] = decodePsd(encodePsd([layer], 40, 30, pixels)).layers
+    expect(back!.text!.spec.box.extra).toEqual(extra)
   })
 
   it("PSD round trip keeps a paragraph text's frame", () => {

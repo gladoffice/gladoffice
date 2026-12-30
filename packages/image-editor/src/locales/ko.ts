@@ -354,7 +354,6 @@ export default {
   truncated: '이 파일이 손상되었습니다. 이미지의 일부가 없습니다.',
   savedFlat:
     '하나의 병합된 이미지로 저장되었습니다. 레이어는 PSD 또는 .gladimage 파일에만 유지됩니다.',
-  savedAdjustments: '다음 조정 레이어는 PSD에 픽셀로 저장되었습니다: {layers}',
   rawNoPreview: '이 카메라 RAW 파일에는 열 수 있는 미리 보기 이미지가 없습니다.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '일괄 변환',

@@ -44,16 +44,15 @@ export function levelTables(channels: readonly Level[]): [Uint8Array, Uint8Array
   return [r!, g!, b!]
 }
 
-/** a channel's table for a gain of `k` (−1 to 1): up to 30 % more or less of it */
-const gain = (k: number) => Uint8Array.from({ length: 256 }, (_, v) => clamp(v * (1 + 0.3 * k)))
+/** Temperature and Tint (each −100 to 100) as what red, green and blue are multiplied by: up to 30 % more or less */
+export const temperatureTintGains = (temperature: number, tint: number) =>
+  [temperature, -tint, -temperature].map((v) => 1 + (0.3 * v) / 100)
 
-/** Temperature and Tint (each −100 to 100) as red, green and blue tables */
-export function temperatureTintTables(
-  temperature: number,
-  tint: number,
-): [Uint8Array, Uint8Array, Uint8Array] {
-  return [gain(temperature / 100), gain(-tint / 100), gain(-temperature / 100)]
-}
+/** Temperature and Tint as red, green and blue tables */
+export const temperatureTintTables = (temperature: number, tint: number) =>
+  temperatureTintGains(temperature, tint).map((k) =>
+    Uint8Array.from({ length: 256 }, (_, v) => clamp(v * k)),
+  ) as [Uint8Array, Uint8Array, Uint8Array]
 
 /** one table for every channel: brightness and contrast, each −100 to 100 */
 export function brightnessContrast(brightness: number, contrast: number): Uint8Array {

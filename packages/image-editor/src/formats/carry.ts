@@ -416,8 +416,7 @@ export interface OwnParts<Mask = string> {
   chosen: [SaveType, SaveOptions][]
   /** PSD has no frame timing and rounds opacity to a byte */
   timing: { [K in 'delay' | 'anim' | 'opacity']?: LayerData[K] | undefined }[]
-  /** the names of the adjustment layers PSD has none of, which are pixels in the copy */
-  flattened?: string[]
+  /** the adjustment layers a PSD opens as another adjustment */
   adjustments?: {
     index: number
     adjustment: NonNullable<LayerData['adjustment']>

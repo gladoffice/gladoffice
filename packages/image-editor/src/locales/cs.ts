@@ -355,7 +355,6 @@ export default {
   truncated: 'Tento soubor je poškozený: část obrázku chybí.',
   savedFlat:
     'Uloženo jako jeden sloučený obrázek: vrstvy zachová pouze soubor PSD nebo .gladimage.',
-  savedAdjustments: 'Tyto korekční vrstvy byly v PSD uloženy jako pixely: {layers}',
   rawNoPreview: 'Tento soubor RAW z fotoaparátu neobsahuje náhledový obrázek k otevření.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Hromadný převod',

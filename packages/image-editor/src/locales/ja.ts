@@ -355,7 +355,6 @@ export default {
   truncated: 'このファイルは破損しています。画像の一部が欠けています。',
   savedFlat:
     '1枚の統合画像として保存しました。レイヤーを保持できるのはPSDまたは.gladimageファイルだけです。',
-  savedAdjustments: '次の調整レイヤーはPSDにピクセルとして保存されました：{layers}',
   rawNoPreview: 'このカメラRAWファイルには、開けるプレビュー画像がありません。',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '一括変換',

@@ -355,7 +355,6 @@ export default {
   truncated: 'File ini rusak: sebagian gambar hilang.',
   savedFlat:
     'Disimpan sebagai satu gambar datar: hanya file PSD atau .gladimage yang mempertahankan lapisan.',
-  savedAdjustments: 'Lapisan penyesuaian berikut disimpan sebagai piksel di PSD: {layers}',
   rawNoPreview: 'File RAW kamera ini tidak memiliki gambar pratinjau untuk dibuka.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Konversi massal',

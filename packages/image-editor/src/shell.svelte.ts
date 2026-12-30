@@ -283,8 +283,7 @@ export async function mountEditor(
       { ...decoded.scaled, scaledWidth: decoded.pixels.width, scaledHeight: decoded.pixels.height },
     ])
   if (decoded?.truncated) notes.push(['truncated'])
-  if (notes.length || loses.length || decoded?.flattened || decoded?.undrawn)
-    void sayOnce(notes, loses, decoded)
+  if (notes.length || loses.length || decoded?.undrawn) void sayOnce(notes, loses, decoded)
   async function sayOnce(
     notes: [Key, Params?][],
     loses: readonly Loss[] = [],
@@ -294,7 +293,6 @@ export async function mountEditor(
   }
 
   let saidFlat = false
-  let saidPixels = ''
 
   // the save options chosen last on Save As for this file, by type (at first those it was
   // written with), kept for Save and an AI's save (docs/spec/image-editor.md, Full
@@ -449,24 +447,7 @@ export async function mountEditor(
         const context = props.editor.context()
         return (await context.enqueue(perform, { check: checkRecovery, finish: true })).file
       }
-      const finished = async () => {
-        const file: EditorCapture = await (await perform()).file
-        if (userSave && file.mimeType === 'image/vnd.adobe.photoshop') {
-          const { pixelsInPsd } = await codec()
-          const flat = (await pixelsInPsd(doc.layers)).map(({ index }) => doc.layers[index]!)
-          const ids = flat
-            .map((l) => l.id)
-            .sort()
-            .join()
-          if (ids && ids !== saidPixels) {
-            const lang = uiLang(props.lang)
-            const layers = new Intl.ListFormat(lang).format(flat.map((l) => l.name))
-            file.notices = [text(await stringsFor(lang), lang, 'savedAdjustments', { layers })]
-          }
-          saidPixels = ids
-        }
-        return file
-      }
+      const finished = async () => (await perform()).file
       const editor = props.editor
       if (!editor) return finished()
       for (;;) {

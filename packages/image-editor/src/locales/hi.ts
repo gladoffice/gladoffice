@@ -357,7 +357,6 @@ export default {
   truncated: 'यह फ़ाइल क्षतिग्रस्त है: इमेज का एक हिस्सा गायब है।',
   savedFlat:
     'एक फ़्लैट इमेज के रूप में सहेजा गया: केवल PSD या .gladimage फ़ाइल में लेयर बनी रहती हैं।',
-  savedAdjustments: 'ये एडजस्टमेंट लेयर PSD में पिक्सेल के रूप में सहेजी गईं: {layers}',
   rawNoPreview: 'कैमरे की इस RAW फ़ाइल में खोलने के लिए कोई पूर्वावलोकन इमेज नहीं है।',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'बैच रूपांतरण',

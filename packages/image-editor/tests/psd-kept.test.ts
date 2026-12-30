@@ -32,7 +32,7 @@ async function resaved(
   const opened = decodePsd(file)
   const ours = fromPsd(opened.layers)
   edit(ours)
-  const bytes = carried(encodePsd(await forPsd(ours, W, H), W, H, image), file)
+  const bytes = carried(encodePsd(forPsd(ours), W, H, image), file)
   const read = (b: Uint8Array) => readPsd(b, { useImageData: true })
   const [was, now] = [read(file), read(bytes)]
   return { was, now, before: was.children![0]!, after: now.children![0]!, opened }
@@ -339,9 +339,13 @@ describe('adjustment layers', () => {
       {
         type: 'hue/saturation',
         master: { hue: 10, saturation: 5, lightness: 0 },
-        reds: channel,
+        reds: { ...channel, c: 30 },
       },
       true,
+    ],
+    [
+      { type: 'hue/saturation', master: { hue: 10, saturation: 5, lightness: 0 }, reds: channel },
+      false,
     ],
     [{ type: 'hue/saturation', master: { hue: 10, saturation: 5, lightness: 0 } }, false],
     [
