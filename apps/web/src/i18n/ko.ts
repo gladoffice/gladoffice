@@ -856,6 +856,8 @@ export default {
   hiddenDataRemove: '제거',
   hiddenDataRemoved:
     '숨겨진 데이터를 제거했습니다. 문서를 다시 열었으므로 실행 취소 기록이 초기화되었습니다.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: '문서를 검사할 수 없습니다: {error}',
   hiddenDataChanged:
     '숨겨진 데이터를 제거하는 중에 문서가 변경되어 아무것도 제거하지 않았습니다. 다시 시도하세요.',

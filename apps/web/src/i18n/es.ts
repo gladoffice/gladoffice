@@ -883,6 +883,8 @@ export default {
   hiddenDataRemove: 'Quitar',
   hiddenDataRemoved:
     'Se quitaron los datos ocultos. Se volvió a abrir el documento y se reinició el historial de Deshacer.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'No se pudo inspeccionar el documento: {error}',
   hiddenDataChanged:
     'El documento cambió mientras se quitaban los datos ocultos, así que no se quitó nada. Inténtalo de nuevo.',

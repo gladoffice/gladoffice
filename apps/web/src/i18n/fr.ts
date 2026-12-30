@@ -896,6 +896,8 @@ export default {
     'Données masquées supprimées. La réouverture du document a réinitialisé l’historique d’annulation.',
   hiddenDataChanged:
     'Le document a changé pendant la suppression des données masquées. Rien n’a donc été supprimé. Réessayez.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Impossible d’inspecter le document : {error}',
   hiddenDataProperties: 'Propriétés du document',
   hiddenDataPersonalInfo: 'Informations personnelles',

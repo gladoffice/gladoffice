@@ -888,6 +888,8 @@ export default {
   hiddenDataRemove: 'Verwijderen',
   hiddenDataRemoved:
     'Verborgen gegevens verwijderd. Het document is opnieuw geopend. Met ‘Ongedaan maken’ kun je nu alleen nieuwe wijzigingen terugdraaien.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Het document kon niet worden gecontroleerd: {error}',
   hiddenDataChanged:
     'Het document is gewijzigd tijdens het verwijderen van verborgen gegevens. Daarom is er niets verwijderd. Probeer het opnieuw.',

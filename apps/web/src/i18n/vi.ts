@@ -865,6 +865,8 @@ export default {
   hiddenDataRemove: 'Xóa',
   hiddenDataRemoved:
     'Đã xóa dữ liệu ẩn và mở lại tài liệu. Bạn chỉ có thể hoàn tác các thay đổi từ thời điểm này trở đi.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Không thể kiểm tra tài liệu: {error}',
   hiddenDataChanged:
     'Tài liệu đã thay đổi trong lúc xóa dữ liệu ẩn nên không có dữ liệu nào bị xóa. Hãy thử lại.',

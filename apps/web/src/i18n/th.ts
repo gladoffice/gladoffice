@@ -849,6 +849,8 @@ export default {
   hiddenDataRemove: 'เอาออก',
   hiddenDataRemoved:
     'นำข้อมูลที่ซ่อนอยู่ออกแล้ว เอกสารถูกเปิดใหม่ จึงเลิกทำได้เฉพาะการแก้ไขหลังจากนี้',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'ตรวจสอบเอกสารไม่ได้: {error}',
   hiddenDataChanged:
     'เอกสารมีการเปลี่ยนแปลงระหว่างนำข้อมูลที่ซ่อนอยู่ออก จึงไม่ได้นำข้อมูลใดออก ลองอีกครั้ง',

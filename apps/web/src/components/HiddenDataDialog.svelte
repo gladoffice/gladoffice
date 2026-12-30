@@ -136,7 +136,8 @@
     const rev = captureRev(file) ?? open.editRev
     const current = () => !open.closed && open.editRev <= rev
     const { plain, encrypt } = await unlocked(file)
-    const cleaned = await removeHiddenData(plain, kind, categories)
+    const pivots: string[] = []
+    const cleaned = await removeHiddenData(plain, kind, categories, undefined, undefined, pivots)
     if (cleaned === plain) return
     const bytes = encrypt ? await encrypt(cleaned) : cleaned
     const next = await reopenUnsaved(
@@ -144,8 +145,13 @@
       { ...file, bytes, lastModified: Date.now() },
       { carried: true, canClose: current },
     )
-    if (next) notify(() => t('hiddenDataRemoved'))
-    else if (!open.closed && !current()) notify(() => t('hiddenDataChanged'), true)
+    if (next) {
+      notify(() => t('hiddenDataRemoved'))
+      if (pivots.length) {
+        const names = new Intl.ListFormat(currentLang()).format(pivots)
+        notify(() => t('hiddenDataPivots', { names }), false, undefined, { stay: true })
+      }
+    } else if (!open.closed && !current()) notify(() => t('hiddenDataChanged'), true)
   }
 </script>
 

@@ -850,6 +850,8 @@ export default {
   hiddenDataRemove: 'إزالة',
   hiddenDataRemoved:
     'أُزيلت البيانات المخفية. أُعيد فتح المستند، ويمكن التراجع عن التغييرات الجديدة فقط.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'تعذّر فحص المستند: {error}',
   hiddenDataChanged: 'تغيّر المستند أثناء إزالة البيانات المخفية، فلم يُزَل أي شيء. حاول مرة أخرى.',
   hiddenDataProperties: 'خصائص المستند',
