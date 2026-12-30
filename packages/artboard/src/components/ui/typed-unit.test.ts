@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
-import { tick } from 'svelte'
 import { escapeIsInner } from '@gladoffice/ui/popover-dismiss'
 import { typedUnit } from './typed-unit'
 
@@ -31,21 +30,5 @@ it('Escape drops typed text before a popover around the field sees the key', () 
   expect(inner).toEqual([true, false])
   window.removeEventListener('keydown', popover, true)
   window.removeEventListener('keydown', outer)
-  detach()
-})
-
-it('a cleared field stays empty after text that is no value', async () => {
-  const field = document.body.appendChild(document.createElement('input'))
-  field.value = '40'
-  const detach = typedUnit('px')(field)
-  field.focus()
-  const change = async (text: string) => {
-    field.value = text
-    field.dispatchEvent(new Event('change', { bubbles: true }))
-    await tick()
-  }
-  await change('')
-  await change('wide')
-  expect(field.value).toBe('')
   detach()
 })

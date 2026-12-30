@@ -131,12 +131,10 @@
   }
 
   // the keyboard may leave the open palette and change what the colour is for (a theme's Light or
-  // Dark): a held colour is picked for what it was chosen for
+  // Dark): a held colour is picked first, for what it was chosen for
   function leave(event: FocusEvent): void {
-    if (!held || !event.relatedTarget || wrap?.contains(event.relatedTarget as Node)) return
-    onPick(held)
-    held = null
-    changed = true
+    const to = event.relatedTarget as Node | null
+    if (held && to && !wrap?.contains(to)) close()
   }
 
   // a held colour is the user's pick even when an outer popover's Escape unmounts the field

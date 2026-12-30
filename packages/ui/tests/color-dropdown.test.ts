@@ -154,10 +154,10 @@ describe('ColorDropdown colour field', () => {
     target.querySelector<HTMLElement>('.gcp-more')!.focus()
     expect(onPick).not.toHaveBeenCalled()
     next.focus()
+    flushSync()
     expect(onPick).toHaveBeenCalledExactlyOnceWith('#123456')
-    void unmount(app!)
-    app = null
-    expect(onPick).toHaveBeenCalledTimes(1)
+    expect(target.querySelector('.gcp-palette')).toBeNull()
+    expect(document.activeElement).toBe(next)
   })
 
   it('Escape closes the palette before a popover around the field', async () => {

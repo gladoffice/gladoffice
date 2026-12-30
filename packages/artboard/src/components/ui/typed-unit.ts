@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { tick } from 'svelte'
 import { isComposing } from '@gladoffice/ui/composing'
 import { clearTyped, markTyped } from '@gladoffice/ui/popover-dismiss'
 import { parseUnitValue, type Unit } from '@gladoffice/ui/units'
@@ -21,11 +20,7 @@ export function typedUnit(unit: Unit | '') {
       return Number.isFinite(value) ? value : fallback
     }
     const read = (event: Event): void => {
-      if (input.value.trim() === '') {
-        // cleared, or what the handler put back
-        void tick().then(() => (shown = input.value))
-        return
-      }
+      if (input.value.trim() === '') return
       const value = parseUnitValue(input.value, unit)
       if (value === null) {
         input.value = shown
