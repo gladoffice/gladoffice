@@ -179,7 +179,7 @@ describe('masters and layouts of a resized deck', () => {
       expect(strFromU8(now[`ppt/${path}`]!), path).toBe(strFromU8(was[`ppt/${path}`]!))
   })
 
-  it('a layout added in the session is exported in its place, and one the file has not got spoils none', async () => {
+  it('a layout added in the session is exported in its place, and one the file has not got is added to it', async () => {
     const deck = createDocument({ width: 1440, height: 1080 })
     deck.kind = 'deck'
     const done = applyDesignOps(deck, [
@@ -195,8 +195,8 @@ describe('masters and layouts of a resized deck', () => {
 
     const { doc, base } = await open(business())
     resized(doc)
-    const want = places(doc)
     doc.masters!.push(structuredClone(done.doc.masters!.find((m) => m.name === 'Quote')!))
+    const want = places(doc)
     expect(places((await open((await savePptxOnto(doc, base)).bytes)).doc)).toEqual(want)
   })
 

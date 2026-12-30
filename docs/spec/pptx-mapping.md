@@ -1076,11 +1076,12 @@ and unlinked equation box stays an equation, in both branches`). Any other chang
 so`), as it does a copy of the box, on its slide or another (`a copied equation box is a
 picture in PowerPoint, and the save says so`; `an equation box with the id of another shape
 is still the one moved, hidden or copied`). A SmartArt diagram changed in one of its
-     shapes, hidden ones too, is written as loose shapes, and counts in the notice as not
-     exported (`SmartArt child
-bullets are markers, saved as PowerPoint bullets`), as do its copies: grouped with something
-     else, cut and pasted, on a new slide (`SmartArt grouped with another shape is loose shapes,
-and the save says so`; `lostInCopies` finds a copy by what it draws). A group only moved
+     shapes is written again from its outline ([smartart.md](smartart.md), PowerPoint files), and so
+     is a copy of it, on its slide or another (`SmartArt cut and pasted on another slide is SmartArt
+there`). One that cannot be written so, or that is grouped with something else, is its shapes, which
+     the notice says (`SmartArt child bullets are markers, saved as PowerPoint bullets`, `SmartArt
+grouped with another shape is its shapes, and the save says so`); one whose outline we do not
+     read counts as not exported, its copies too (`lostInCopies` finds a copy by what it draws). A group only moved
      or turned (its children unchanged) is patched the same way: its `grpSpPr` frame moves,
      `chOff`/`chExt` and every child stay byte for byte (`a moved or turned group keeps its
 children, only its frame changes`). Any other change to a group keeps the group and

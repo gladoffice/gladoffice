@@ -63,10 +63,7 @@ export interface AnimationEntry {
   pathLocked?: true
   /** the file's effect has no modeled writer: `effect` is the closest approximation, the bytes are kept verbatim */
   custom?: true
-  /**
-   * presetID/presetClass/presetSubtype of such a kept-verbatim effect, of a preset motion
-   * path, or of a subtype the effect does not model (Split's directions)
-   */
+  /** presetID/presetClass/presetSubtype of such a kept-verbatim effect */
   preset?: { id: number; cls: string; sub: number }
   /** the object whose click plays the effect, null when it is gone; with `triggeredByGroup` when it is a member */
   triggeredBy?: string | null

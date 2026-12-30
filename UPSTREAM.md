@@ -18,12 +18,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 1063          |
+| pptx-engine  | `6f20ab6380`    | 1109          |
 | pptx-ops     | `6f20ab6380`    | 78            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2865          |
-| xlsx-engine  | `6f20ab6380`    | 7416          |
-| docx-engine  | `6f20ab6380`    | 3814          |
+| xlsx-gateway | `6f20ab6380`    | 2881          |
+| xlsx-engine  | `6f20ab6380`    | 7470          |
+| docx-engine  | `6f20ab6380`    | 3893          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -247,6 +247,12 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
 - `src/generate.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
 - `src/animation.ts`: a deleted chart takes its `p:bldGraphic` along. Test:
   `tests/glad/animation-chart-build.test.ts`.
+- `src/animation.ts`: the ids of a preset the caller names are written in place of the effect's own, and
+  another preset is another animation (`src/glad/anim-ids.ts`). Test: `tests/glad/anim-ids.test.ts`.
+- `src/parse.ts`: a SmartArt's own parts for our tree (`src/glad/diagram-data.ts`). Test:
+  `packages/pptx-artboard/tests/smartart-diagram.test.ts`, also for `src/resource-cleanup.ts`: its
+  stored drawing goes with the last data part that names it.
+- `src/embedded-fonts.ts`: the letters of a SmartArt's drawing. Test: `tests/embedded-fonts.test.ts`.
 - `src/chart.ts`: what a series and a label carry beyond upstream's model (`src/glad/chart-style.ts`),
   and the legend of flat horizontal bars, reversed only beside the plot. Tests:
   `tests/chart-series-legend.test.ts`, where upstream reverses it everywhere, and
@@ -592,6 +598,11 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`apps/docs/tests/table-trailing-paragraph.test.ts`, `apps/docs/tests/own-copy-paste.test.ts`),
   a `w:hAnsi` that stands alone kept (`apps/docs/tests/inline-kept.test.ts`), the direction of a
   paragraph in a cell (`apps/docs/tests/control-cell.test.ts`), one range around moved text that was changed since.
+- `src/parse.ts`, `src/parse-styles.ts`, `src/generate.ts`: indents in characters and spacing in lines
+  (`src/glad/para-units.ts`). Tests: `tests/char-line-units.test.ts`, `tests/char-unit-indents.test.ts`,
+  where an unchanged first line stays in characters.
+- `src/parse.ts`, `src/patch.ts`: SmartArt read as a tree, and written (`src/glad/diagram-parts.ts`).
+  Test: `tests/smartart-outline.test.ts`.
 - `src/section.ts`: a section's tracked older copy is neither read nor changed; A4 is the page of a
   section without one. Test: `tests/sections.test.ts`.
 - `src/parse-sdt.ts`: a control nested in a control, and tracked tables in one. Test: `tests/sdt.test.ts`.
@@ -758,6 +769,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   `an_anchor_says_when_its_object_does_not_size_with_the_cells`.
 - `src/convert.rs`, `src/spreadsheetml.rs`, `src/xlsx_package.rs`: pass the binary workbook's date
   system to the shared writer. Test: `binary_workbooks_keep_the_1904_epoch`.
+- `src/worksheet.rs`, `src/convert.rs`: formula text and the text of a converted cell carry
+  `_xHHHH_` escapes. Tests: `src/tests.rs`, `src/glad/convert_tests.rs`.
 - `src/convert.rs`: the readers and formulas of `src/glad/convert.rs` (array formulas, more of
   OpenFormula, no dense ranges for .xlsx and .xlsb) and durations. Test: `src/glad/convert_tests.rs`.
 - `src/xlsx_package.rs`, `src/ods_layout.rs`: a duration's number format, and the cell styles without

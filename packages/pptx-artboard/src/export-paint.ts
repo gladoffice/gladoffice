@@ -74,6 +74,8 @@ export function exportLosses(notice: readonly ExportNotice[]): {
     'smartart-shapes',
     'show-setting',
     'scaled',
+    'left-out',
+    ...PICTURED,
   ])
   const lost = notice
     .filter((n) => !inFile.has(n.kind))
