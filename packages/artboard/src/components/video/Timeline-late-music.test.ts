@@ -23,7 +23,7 @@ afterEach(() => timeline.stopPreview())
 it('music that joins the document while the video plays leaves it playing', () => {
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
   doc.pages[0]!.advanceAfter = 10_000
-  const shape = createShape('rect')
+  const shape = createShape()
   doc.pages[0]!.elements.push(shape)
   editor.loadDoc(doc)
   const view = render(Timeline)
