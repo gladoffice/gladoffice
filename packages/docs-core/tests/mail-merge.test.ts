@@ -121,6 +121,101 @@ describe('mail merge of a Word document', () => {
     expect(merge([]).text).toBe('Item|For||')
   })
 
+  it('text in the runs of a field’s marks stays', () => {
+    const mark = (type: string) => `<w:fldChar w:fldCharType="${type}"/>`
+    const code = (name: string) => `<w:instrText> MERGEFIELD ${name} </w:instrText>`
+    const bold = '<w:rPr><w:b/></w:rPr>'
+    const file = docx(
+      p(
+        `<w:r>${bold}<w:t>Dear </w:t>${mark('begin')}</w:r><w:r>${code('Name')}${mark('separate')}<w:t>x</w:t></w:r>` +
+          `<w:r>${bold}${mark('end')}<w:t>, of </w:t>${mark('begin')}${code('Town')}${mark('end')}<w:t>!</w:t></w:r>`,
+      ),
+    )
+    const values = new Map([
+      ['Name', 'Ada'],
+      ['Town', 'Oslo'],
+    ])
+    const xml = xmlOf(mergeDocument(file, [{ values }])[0]!.parts)
+    expect(textOf(xml)).toBe('Dear Ada, of Oslo!|')
+    expect(xml.match(/<w:r>/g)).toHaveLength(xml.match(/<\/w:r>/g)!.length)
+    expect(xml).toContain(`<w:r>${bold}<w:t>!</w:t></w:r>`)
+  })
+
+  const table = (content: string) => `<w:tbl><w:tr><w:tc>${p(content)}</w:tc></w:tr></w:tbl>`
+
+  it('a row after NEXT repeats for the next record’s list', () => {
+    const file = docx(p(r('{{Name}}') + field('NEXT')) + table(r('{{Name}} {{items}}')))
+    const record = (name: string, ...items: string[]) => ({
+      values: new Map([['Name', name]]),
+      arrays: new Map([['items', items]]),
+    })
+    const hits: MergeHit[] = []
+    const copies = mergeDocument(file, [record('Ada', 'x'), record('Bo', 'a', 'b')], {
+      onHit: (hit) => hits.push(hit),
+    })
+    expect(copies.map(({ parts }) => textOf(xmlOf(parts)))).toEqual(['Ada|Bo a|Bo b|'])
+    expect(hits.map(({ key, record }) => [key, record])).toEqual([
+      ['Name', 1],
+      ['items', 1],
+      ['Name', 0],
+    ])
+  })
+
+  it('a picture that divides a field stays in a repeated row', () => {
+    const file = docx(table(r('{{items}} {{na') + '<w:r><w:drawing/></w:r>' + r('me}}')))
+    const record = { values: new Map([['name', 'Ann']]), arrays: new Map([['items', ['x', 'y']]]) }
+    const xml = xmlOf(mergeDocument(file, [record])[0]!.parts)
+    expect(textOf(xml)).toBe('x {{name}}|y {{name}}|')
+    expect(xml.match(/<w:drawing\/>/g)).toHaveLength(2)
+  })
+
+  it('a merge field reads its column in a repeated row, and one record without it is told', () => {
+    const file = docx(
+      p(field('MERGEFIELD First_Name')) +
+        table(r('{{items}} ') + field('MERGEFIELD First_Name \\* Upper')),
+    )
+    const arrays = new Map([['items', ['x', 'y']]])
+    const hits: MergeHit[] = []
+    const copies = mergeDocument(
+      file,
+      [
+        { values: new Map([['First Name', 'Ada']]), arrays },
+        { values: new Map(), arrays },
+      ],
+      { onHit: (hit) => hits.push(hit) },
+    )
+    expect(copies.map(({ parts }) => textOf(xmlOf(parts)))).toEqual([
+      'Ada|x ADA|y ADA|',
+      '«First_Name»|x «First_Name»|y «First_Name»|',
+    ])
+    const told = hits.filter(({ key }) => key !== 'items')
+    expect(told.map(({ key, filled, record }) => [key, filled, record])).toEqual([
+      ['First Name', true, 0],
+      ['First Name', true, 0],
+      ['First_Name', false, 1],
+      ['First_Name', false, 1],
+    ])
+  })
+
+  it('names the fields after NEXT', () => {
+    const file = docx(p(r('{{Name}}') + field('NEXT') + r('{{Town}}')))
+    expect(mergeFieldNames(file)).toEqual(['Name', 'Town'])
+  })
+
+  it('a label with a recorded paragraph change stays whole', () => {
+    const change =
+      '<w:pPr><w:jc w:val="center"/><w:pPrChange w:id="1" w:author="A"><w:pPr><w:jc w:val="left"/></w:pPr></w:pPrChange></w:pPr>'
+    const cell = (content: string) => `<w:tc>${content}</w:tc>`
+    const label = `<w:p>${change}${r('{{Name}}')}</w:p>`
+    const row = `<w:tr>${cell(label)}${cell('<w:p/>')}${cell('<w:p/>')}</w:tr>`
+    const xml = xmlOf(
+      mergeDocument(docx(`<w:tbl>${row}</w:tbl>`), people('A', 'B'), { labels: true })[0]!.parts,
+    )
+    expect(textOf(xml)).toBe('A|B||')
+    expect(xml.split(change)).toHaveLength(4)
+    expect(xml).toContain(`<w:p>${change}</w:p></w:tc>`)
+  })
+
   it('names the fields of the body and headers, and finds their columns in any case', () => {
     const file = docx(p(r('{{Name}} {{name}} {{Fee}}') + field('MERGEFIELD Post_Code')), {
       'word/header1.xml': `<w:hdr xmlns:w="${W}">${p(r('{{Ref}}'))}</w:hdr>`,
@@ -140,7 +235,11 @@ describe('mail merge of a Word document', () => {
 
   it('joined copies end their sections in the last paragraph, with no page more', () => {
     const table = `<w:tbl><w:tr><w:tc>${p(r('{{Name}}'))}</w:tc></w:tr></w:tbl>`
-    for (const last of ['<w:p/>', '<w:p><w:pPr><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>']) {
+    for (const last of [
+      '<w:p/>',
+      '<w:p/><w:p/>',
+      '<w:p><w:pPr><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>',
+    ]) {
       const file = docx(table + last)
       const joined = unzipSync(
         joinCopies(mergeDocument(file, people('A', 'B')).map(({ parts }) => parts)),

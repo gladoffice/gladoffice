@@ -34,7 +34,7 @@
   async function load() {
     try {
       // the page first: it waits for a long document to be there as a whole
-      const html = await pageHtml(vm.fileCtxRef.current)
+      const html = await pageHtml(vm.fileCtxRef.current, true)
       const { bytes } = await vm.serializeDocument({ recovery: true })
       source = { template: bytes, html, fields: mergeFieldNames(bytes) }
     } catch (err) {

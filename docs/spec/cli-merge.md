@@ -17,7 +17,8 @@ joins the copies.
 
 - A `MERGEFIELD` is a field like `{{name}}`, filled in the format of its result, with its `\b`,
   `\f` and `\*` switches. Word writes `_` in a field's name for a space in the column's; both
-  match. A name without a column stays a field and counts as unresolved, shown as `«name»`.
+  match. A name without a column stays a field and counts as unresolved, shown as `«name»`; so
+  does one that only some records have, in the others as the text `«name»`.
 - `NEXT` goes on with the next record on the same copy, as in Word's own label documents.
 - The other fields of Word's merges (`IF`, `SKIPIF`, `ASK`, `ADDRESSBLOCK`, `GREETINGLINE`), and
   a `MERGEFIELD` inside another field, stay as they are.
@@ -71,7 +72,7 @@ and count as unresolved (`merge matches Unicode and spaced headings and reports 
 - Array fields may be written in several formats; text an entry gives is never taken for a field.
 - Rows repeat in Word tables only. Array placeholders outside a table row, and in .pptx and
   .xlsx templates, stay unresolved (`no_key`); a table nested inside a repeating row is not
-  supported.
+  supported, nor is a row with a `NEXT` field in it.
 
 ## Records
 
@@ -132,6 +133,10 @@ command by its summary`, `guide search finds a command by its options`
 (`packages/cli/tests/guide-search.test.ts`); the
 single-record tests in `packages/cli/tests/merge.test.ts` keep passing;
 `--labels fills the first table, a record per cell`. The core:
-`packages/docs-core/tests/mail-merge.test.ts`. Docs: `apps/docs/tests/mail-merge.test.ts`, and
+`packages/docs-core/tests/mail-merge.test.ts` (`text in the runs of a field’s marks stays`, `a row
+after NEXT repeats for the next record’s list`, `a picture that divides a field stays in a
+repeated row`, `a merge field reads its column in a repeated row, and one record without it is
+told`, `names the fields after NEXT`, `a label with a recorded paragraph change stays whole`).
+Docs: `the preview fills Word’s merge fields as the merge does`, `apps/docs/tests/mail-merge.test.ts`, and
 `e2e/web/docs-mail-merge.spec.ts`: `a pasted table fills a letter, and One document opens the
 copies in a tab`.

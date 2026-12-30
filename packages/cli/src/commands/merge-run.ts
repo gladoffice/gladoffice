@@ -514,45 +514,53 @@ async function blockHits(source: Uint8Array): Promise<Hit[]> {
  * there (packages/docs-core/src/mail-merge.ts). */
 async function mergeWord(path: string, records: Record_[], labels: boolean) {
   const source = readInput(path)
-  const found: MergeHit[][] = records.map(() => [])
+  const found: MergeHit[][] = []
   const copies = mergeDocument(
     source,
     records.map(({ values, arrays }) => ({
       values: new Map([...values].map(([key, value]) => [key, textOf(value)])),
       arrays,
     })),
-    { labels, onHit: (hit) => found[hit.record]!.push(hit) },
+    { labels, onHit: (hit) => (found[hit.record] ??= []).push(hit) },
   )
   const blocks = await blockHits(source)
+  // what the document shows as a field and the fill could not take for one: a picture or another
+  // field divides it, on every copy
+  const told = found
+    .slice(0, copies[1]?.first)
+    .flat()
+    .filter(inBlock)
+    .map(({ placeholder }) => placeholder)
+  const divided = blocks.filter(({ placeholder }) => {
+    const at = told.indexOf(placeholder)
+    // the first label is on the sheet many times
+    if (at >= 0 && !labels) told.splice(at, 1)
+    return at < 0
+  })
+  const starts = new Set(copies.map(({ first }) => first))
   const reports = records.map(({ values }, record) =>
-    wordReport(found[record]!, copies.length === records.length ? blocks : [], blocks, [
-      ...values.keys(),
-    ]),
+    wordReport(found[record] ?? [], starts.has(record) ? divided : [], blocks, [...values.keys()]),
   )
   return { copies, reports }
 }
 
+const inBlock = ({ part, nested }: MergeHit) => part === 'word/document.xml' && !nested
+
 /** What a record filled, each field at the block where the opened document has it. */
-function wordReport(found: MergeHit[], expected: Hit[], blocks: Hit[], keys: string[]): Report {
+function wordReport(found: MergeHit[], divided: Hit[], blocks: Hit[], keys: string[]): Report {
   const places = new Map<string, Hit[]>()
   for (const hit of blocks)
     places.set(hit.placeholder, [...(places.get(hit.placeholder) ?? []), hit])
   const used = new Set<string>()
-  const inBlocks: Unresolved[] = []
+  const inBlocks: Unresolved[] = divided.map((hit) => ({ ...hit, cause: 'split_placeholder' }))
   const inParts: Unresolved[] = []
-  const reached = new Set<Hit>()
-  for (const { key, placeholder, part, nested, filled } of found) {
-    const place =
-      part === 'word/document.xml' && !nested ? places.get(placeholder)?.shift() : undefined
-    if (place) reached.add(place)
+  for (const hit of found) {
+    const { key, placeholder, part, filled } = hit
+    const place = inBlock(hit) ? places.get(placeholder)?.shift() : undefined
     if (filled) used.add(key)
     else if (place) inBlocks.push({ ...place, cause: 'no_key' })
     else inParts.push({ placeholder, key, cause: 'no_key', location: { part } })
   }
-  // what the document shows as a field and the fill could not take for one: a picture or another
-  // field divides it
-  for (const hit of expected)
-    if (!reached.has(hit)) inBlocks.push({ ...hit, cause: 'split_placeholder' })
   inBlocks.sort((a, b) => Number(a.location.block) - Number(b.location.block))
   return {
     filled: found.filter(({ filled }) => filled).length,

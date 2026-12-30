@@ -10,6 +10,7 @@ import {
   repeatRows,
   replaceInPart,
 } from '@gladoffice/docx-engine'
+import { withoutFallbacks } from '@gladoffice/ooxml-repair/opc'
 import { MERGE_FIELD } from '@gladoffice/platform/text'
 
 /** a record's array fields by their dotted key (`items`, `order.lines`) */
@@ -23,11 +24,12 @@ export interface MergeRecord {
 
 /** a field of the document, once for each record that reaches it */
 export interface MergeHit {
+  /** the column it reads, else the field's own name */
   key: string
   /** the field as the document shows it */
   placeholder: string
   filled: boolean
-  /** the index of the record */
+  /** the index of the record; one past the last where a copy has room for more */
   record: number
   part: string
   /** in a text box or a nested table */
@@ -79,11 +81,20 @@ const columnOf = (name: string, columns: Iterable<string>): string | undefined =
 }
 
 const placeholders = (line: string) =>
-  [...line.matchAll(MERGE_FIELD)].map((m) => ({
-    from: m.index,
-    to: m.index + m[0].length,
-    key: m[1]!,
-  }))
+  [...line.matchAll(MERGE_FIELD)]
+    .map((m) => ({ from: m.index, to: m.index + m[0].length, key: m[1]!, shown: m[0] }))
+    // a field across something that is no text (a picture, another field) is none
+    .filter(({ key }) => !key.includes('\0'))
+
+/** What a record has for a field by what stands between its braces: a name, or the code of a
+ * MERGEFIELD, which has a `shown` of its own. */
+export function fieldOf(field: string, { values }: MergeRecord) {
+  const name = mergeFieldName(field)
+  if (name === null) return { key: field, text: values.get(field) }
+  const key = columnOf(name, values.keys())
+  const text = key === undefined ? key : mergeFieldText(field, { [name]: values.get(key)! })
+  return { key: key ?? name, text, shown: placeholderText(name) }
+}
 
 /**
  * The document filled from the records: a copy for each, or for as many as its NEXT fields or
@@ -98,6 +109,7 @@ export function mergeDocument(
 ): MergedCopy[] {
   const parts = unzipSync(template)
   const columns = new Set(records.flatMap(({ values }) => [...values.keys()]))
+  const lists = records.some(({ arrays }) => arrays?.size)
   const unknown: { key: string; part: string }[] = []
   const sources = new Map(
     Object.keys(parts)
@@ -146,53 +158,57 @@ export function mergeDocument(
   return copies
 
   function fillPart(source: string, part: string, at: () => number, advance: () => number) {
-    const tell = (key: string, filled: boolean, nested = false, placeholder = `{{${key}}}`) =>
-      onHit?.({ key, placeholder, filled, record: at(), part, nested })
-    const { arrays, values } = records[at()]!
-    const xml = !arrays?.size
+    const tell = (
+      record: number,
+      placeholder: string,
+      key: string,
+      filled: boolean,
+      nested = false,
+    ) => onHit?.({ key, placeholder, filled, record, part, nested })
+    const xml = !lists
       ? source
       : repeatRows(
           source,
-          (lines) => {
-            const keys = lines.flatMap(placeholders).map(({ key }) => key)
-            const lists = keys.flatMap((key) => arrayField(key, arrays) ?? [])
-            if (!lists.length) return undefined
-            for (const key of keys) tell(key, values.has(key) || !!arrayField(key, arrays))
-            return Math.max(...lists.map(({ entries }) => entries.length))
+          (lines, before) => {
+            const fields = lines.flatMap(placeholders)
+            // the record the row is filled from; a row that goes on with the next one is no list
+            const index = at() + withoutFallbacks(before).split(NEXT).length - 1
+            const record = records[index]
+            if (!record || fields.some(({ shown }) => shown === NEXT)) return undefined
+            const entries = fields.flatMap(({ key }) => arrayField(key, record.arrays) ?? [])
+            if (!entries.length) return undefined
+            for (const { key: name, shown } of fields) {
+              const { key, text, shown: own = shown } = fieldOf(name, record)
+              tell(index, own, key, text !== undefined || !!arrayField(name, record.arrays))
+            }
+            return Math.max(...entries.map((each) => each.entries.length))
           },
           (line, row) =>
-            placeholders(line).map(({ key, ...hit }) => ({ ...hit, text: `{{\\${row}\\${key}}}` })),
+            placeholders(line).map(({ from, to, key }) => ({
+              from,
+              to,
+              text: `{{\\${row}\\${key}}}`,
+            })),
         )
     return replaceInPart(xml, (line, fallback, nested) =>
-      placeholders(line).flatMap(({ key, ...hit }) => {
-        if (`{{${key}}}` === NEXT) {
+      placeholders(line).flatMap(({ from, to, key: name, shown }) => {
+        const put = (text: string) => ({ from, to, text: written(text) })
+        if (shown === NEXT) {
           if (!fallback) advance()
-          return [{ ...hit, text: '' }]
+          return put('')
         }
-        // a field across something that is no text (a picture, another field) is none
-        if (key.includes('\0')) return []
         const record = records[at()]
+        const [, row, inRow] = IN_ROW.exec(name) ?? []
+        const list = record && inRow !== undefined && arrayField(inRow, record.arrays)
+        if (list) return put(entryText(list.entries[Number(row)], list.path))
+        const field = fieldOf(inRow ?? name, record ?? { values: new Map() })
+        const own = field.shown ?? (inRow === undefined ? shown : `{{${inRow}}}`)
+        // a repeated row told of its fields once
+        if (!fallback && inRow === undefined)
+          tell(at(), own, field.key, field.text !== undefined, nested)
+        if (record && own === shown && field.text === undefined) return []
         // past the last record, the rest of a sheet is empty
-        if (!record) return [{ ...hit, text: '' }]
-        const inRow = IN_ROW.exec(key)
-        if (inRow) {
-          const [, row, name] = inRow
-          const field = arrayField(name!, record.arrays)
-          const text = field
-            ? entryText(field.entries[Number(row)], field.path)
-            : (record.values.get(name!) ?? `{{${name}}}`)
-          return [{ ...hit, text: written(text) }]
-        }
-        const name = mergeFieldName(key)
-        if (name !== null) {
-          const column = columnOf(name, record.values.keys())
-          const value = column === undefined ? '' : record.values.get(column)!
-          if (!fallback) tell(name, true, nested, placeholderText(name))
-          return [{ ...hit, text: written(mergeFieldText(key, { [name]: value })) }]
-        }
-        const value = record.values.get(key)
-        if (!fallback) tell(key, value !== undefined, nested, line.slice(hit.from, hit.to))
-        return value === undefined ? [] : [{ ...hit, text: written(value) }]
+        return put(record ? (field.text ?? own) : '')
       }),
     ).xml
   }
@@ -201,7 +217,7 @@ export function mergeDocument(
 /** a NUL is no character of a document */
 const written = (text: string) => text.replace(/\0/g, '').replace(/\r\n?/g, '\n')
 
-/** The names of a document's fields, in reading order of its parts. */
+/** The names of a document's fields: Word's merge fields, then ours in reading order. */
 export function mergeFieldNames(template: Uint8Array): string[] {
   const names = new Set<string>()
   mergeDocument(template, [{ values: new Map() }], { onHit: ({ key }) => names.add(key) })

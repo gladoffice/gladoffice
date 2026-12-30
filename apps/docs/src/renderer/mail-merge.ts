@@ -2,7 +2,7 @@
 // File › Mail merge… (docs/spec/cli-merge.md, In Docs): its table, its preview and its files. The
 // merge itself is docs-core's, as in the CLI.
 import { zipSync } from 'fflate'
-import { mergeDocument, type MergeRecord } from '@gladoffice/docs-core/mail-merge'
+import { fieldOf, mergeDocument, type MergeRecord } from '@gladoffice/docs-core/mail-merge'
 import { joinCopies, splitName } from '@gladoffice/docs-core/mail-merge-join'
 import { MERGE_FIELD } from '@gladoffice/platform/text'
 import { decodeText } from '@gladoffice/platform/text-legacy'
@@ -62,8 +62,6 @@ export async function mergedFiles(request: MergeRequest): Promise<ExportedFile> 
 }
 
 const BLOCKS = 'p,li,h1,h2,h3,h4,h5,h6,td,th,div,pre,blockquote,figcaption'
-/** a field as the page shows it: ours, or the result Word gives a MERGEFIELD */
-const SHOWN = new RegExp(`${MERGE_FIELD.source}|«([^»]*)»`, 'g')
 
 /** The fields of an element filled, also where one is in several formats. */
 function fillElement(root: Element, record: MergeRecord, done: ReadonlySet<Element>): void {
@@ -76,8 +74,9 @@ function fillElement(root: Element, record: MergeRecord, done: ReadonlySet<Eleme
   }
   for (const nodes of lines.values()) {
     const line = nodes.map((node) => node.data).join('')
-    for (const match of [...line.matchAll(SHOWN)].reverse()) {
-      const value = record.values.get(match[1] ?? match[2] ?? '')
+    for (const match of [...line.matchAll(MERGE_FIELD)].reverse()) {
+      const { text, shown } = fieldOf(match[1]!, record)
+      const value = text ?? shown
       if (value === undefined) continue
       const end = match.index + match[0].length
       let from = 0

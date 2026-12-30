@@ -17,7 +17,7 @@ const letter = () =>
         `<Relationships xmlns="${OFFICE}/package/2006/relationships"><Relationship Id="rId1" Type="${OFFICE}/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
       ),
       'word/document.xml': strToU8(
-        `<w:document xmlns:w="${OFFICE}/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Dear {{Name}} of {{Town}}</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:body></w:document>`,
+        `<w:document xmlns:w="${OFFICE}/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t xml:space="preserve">Dear </w:t></w:r><w:fldSimple w:instr=" MERGEFIELD Name \\* Upper "><w:r><w:t>«Name»</w:t></w:r></w:fldSimple><w:r><w:t xml:space="preserve"> of {{Town}}</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:body></w:document>`,
       ),
     }),
   )
@@ -42,15 +42,15 @@ test('a pasted table fills a letter, and One document opens the copies in a tab'
   await expect(table).toHaveAttribute('placeholder', 'Name\tTown', { timeout: 30_000 })
   await table.fill('Name\tTown\nAda\tRome\nBo\tOslo')
   const letterOf = dialog.frameLocator('iframe').locator('body')
-  await expect(letterOf).toContainText('Dear Ada of Rome')
+  await expect(letterOf).toContainText('Dear ADA of Rome')
   await dialog.getByRole('button', { name: 'Next record' }).click()
-  await expect(letterOf).toContainText('Dear Bo of Oslo')
+  await expect(letterOf).toContainText('Dear BO of Oslo')
 
   await dialog.locator('[data-mail-merge-one]').click()
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Letter-merged', {
     timeout: 60_000,
   })
   const merged = (await editor(page, 'docs')).locator('.ProseMirror').first()
-  await expect(merged).toContainText('Dear Ada of Rome')
-  await expect(merged).toContainText('Dear Bo of Oslo')
+  await expect(merged).toContainText('Dear ADA of Rome')
+  await expect(merged).toContainText('Dear BO of Oslo')
 })

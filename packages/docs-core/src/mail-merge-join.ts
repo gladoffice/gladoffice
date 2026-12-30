@@ -16,13 +16,9 @@ const BODY = /<w:body>([\s\S]*)<\/w:body>/
 
 /** a body's blocks and its own section properties, which follow its last block */
 function splitSection(body: string): [content: string, section: string] {
-  const ends = ['</w:p>', '</w:tbl>', '</w:sdt>'].map((tag) => {
-    const at = body.lastIndexOf(tag)
-    return at < 0 ? 0 : at + tag.length
-  })
-  const at = Math.max(...ends)
-  const tail = body.slice(at)
-  return tail.includes('<w:sectPr') ? [body.slice(0, at), tail.trim()] : [body, '']
+  // those of an earlier section are in a paragraph, whose end follows them
+  const at = body.search(/<w:sectPr\b(?:(?!<\/w:p>)[^])*$/)
+  return at < 0 ? [body, ''] : [body.slice(0, at), body.slice(at).trim()]
 }
 
 /** The blocks with a section end after them: in their last paragraph, as another one would start a

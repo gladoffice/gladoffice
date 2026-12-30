@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { recordsForFields } from '@gladoffice/docs-core/mail-merge'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
+import { buildStandaloneHtml } from '../src/renderer/html-export'
 import { mergeForAgent } from '../src/renderer/ai/merge-tool'
 import { mergedFiles, previewHtml, tableText } from '../src/renderer/mail-merge'
 import MailMergeDialog from '../src/web-svelte/MailMergeDialog.svelte'
@@ -34,10 +35,21 @@ const bodyOf = (html: string) => new DOMParser().parseFromString(html, 'text/htm
 afterEach(() => document.body.replaceChildren())
 
 it('the preview fills a field in several formats, and its value is text', () => {
-  const html = '<body><p>Dear {{<b>Na</b>me}}, «Name» {{Gone}}</p></body>'
+  const html = '<body><p>Dear {{<b>Na</b>me}}, {{Name}} {{Gone}}</p></body>'
   const body = bodyOf(previewHtml(html, people('<i>Ada</i>', 'Bo'), 0, false))
   expect(body.textContent).toBe('Dear <i>Ada</i>, <i>Ada</i> {{Gone}}')
   expect(body.querySelector('i')).toBeNull()
+})
+
+it('the preview fills Word’s merge fields as the merge does', () => {
+  const root = document.body.appendChild(document.createElement('div'))
+  const code = 'MERGEFIELD Name \\* Upper'
+  root.innerHTML = `<p><span data-instr-field=" ${code} "><b>«Na</b>me»</span> «Name» <span data-instr-field="PAGE">1</span></p>`
+  const html = buildStandaloneHtml(root, { title: 'T', mergeFields: true })
+  expect(bodyOf(previewHtml(html, people('Ada'), 0, false)).textContent!.trim()).toBe(
+    'ADA «Name» 1',
+  )
+  expect(bodyOf(buildStandaloneHtml(root, { title: 'T' })).textContent).toContain('«Name» «Name» 1')
 })
 
 it('the preview of labels shows the sheet that begins with the record', () => {

@@ -343,7 +343,10 @@ export async function exportEpubFrom(
 }
 
 /** The page as an HTML document, its fonts not in it. */
-export async function pageHtml({ doc, editor, ...ctx }: ExportCtx): Promise<string> {
+export async function pageHtml(
+  { doc, editor, ...ctx }: ExportCtx,
+  mergeFields = false,
+): Promise<string> {
   // the HTML writer loads on use: no part of Docs' first open
   const [{ documentLanguage }, { buildStandaloneHtml }] = await Promise.all([
     import('@gladoffice/templates/detect-lang'),
@@ -363,6 +366,7 @@ export async function pageHtml({ doc, editor, ...ctx }: ExportCtx): Promise<stri
     ),
     textWidthPx: Number.isFinite(textWidthPx) ? textWidthPx : root.clientWidth,
     styles: doc!.parsed.styles,
+    mergeFields,
     ...besidePage({ ...ctx, doc, editor }),
   })
 }

@@ -426,6 +426,32 @@ it('strict merge refuses a field that another field divides', async () => {
   expect(existsSync(out)).toBe(false)
 })
 
+it('strict merge refuses a divided field also where NEXT puts two records on a copy', async () => {
+  const dir = tempDir()
+  const path = await template(dir, 'Hello MARK\n')
+  const parts = unzipSync(readFileSync(path))
+  const fieldOf = (code: string) =>
+    `<w:fldSimple w:instr=" ${code} "><w:r><w:t>1</w:t></w:r></w:fldSimple>`
+  const text = (words: string) => `<w:r><w:t>${words}</w:t></w:r>`
+  const make = (divided: string) => {
+    const line = `${text('{{name}}')}${fieldOf('NEXT')}${text('{{name}}')}`
+    const xml = strFromU8(unzipSync(readFileSync(path))['word/document.xml']!).replace(
+      /<w:p\b(?:(?!<w:p\b)[^])*?MARK[^]*?<\/w:p>/,
+      `<w:p>${line}</w:p><w:p>${divided}</w:p>`,
+    )
+    const file = join(dir, `next-${divided.length}.docx`)
+    writeFileSync(file, zipSync({ ...parts, 'word/document.xml': strToU8(xml) }))
+    return file
+  }
+  const data = JSON.stringify([{ name: 'Tea' }, { name: 'Rye' }])
+  const merge = (file: string, out: string) =>
+    run(['merge', file, '--data', data, '--out', join(dir, out), '--on-missing', 'error', '--json'])
+  const divided = await merge(make(`${text('{{na')}${fieldOf('PAGE')}${text('me}}')}`), 'a.docx')
+  expect(divided.code).toBe(1)
+  expect(divided.stdout).toContain('split_placeholder')
+  expect((await merge(make(text('Bye')), 'b.docx')).code).toBe(0)
+})
+
 it('--labels fills the first table, a record a cell, on as many sheets as it takes', async () => {
   const dir = tempDir()
   const path = await template(dir, '| To {{name}} |  |\n| --- | --- |\n|  |  |\n')

@@ -6,6 +6,7 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { mergeFieldName } from '@gladoffice/docx-engine'
 import { isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
 import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
 import { linkedHtml, notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
@@ -418,9 +419,14 @@ interface HtmlExportOptions {
   notes?: Pick<ExportNote, 'kind' | 'id' | 'label' | 'text'>[]
   /** the bookmarks links lead to that the page does not have, by `data-idx` */
   targets?: Map<string, string[]>
+  /** Word's merge fields as `{{code}}`, for the preview of a mail merge */
+  mergeFields?: boolean
 }
 
-type ContentOptions = Pick<HtmlExportOptions, 'styles' | 'leftOut' | 'notes' | 'targets'>
+type ContentOptions = Pick<
+  HtmlExportOptions,
+  'styles' | 'leftOut' | 'notes' | 'targets' | 'mergeFields'
+>
 
 const SCREEN_ONLY_CLASSES = [
   'page-dark',
@@ -473,6 +479,7 @@ interface Walk {
   leftOut: LeftOut
   notes: NonNullable<HtmlExportOptions['notes']>
   targets: Map<string, string[]>
+  mergeFields?: boolean
   /** the notes whose marks were written, by anchor */
   marked: Set<string>
   /** the bookmarks written */
@@ -498,7 +505,8 @@ function serializeContent(
     return element && element.from === el.tagName.toLowerCase() ? element : undefined
   }
   const { leftOut = new Map(), notes = [], targets = new Map() } = opts
-  const page = { win, root, styleElement, book, leftOut, notes, targets }
+  const { mergeFields } = opts
+  const page = { win, root, styleElement, book, leftOut, notes, targets, mergeFields }
   const walk: Walk = { ...page, marked: new Set(), ids: new Set() }
   const body: string[] = []
   const rootCs = win.getComputedStyle(root)
@@ -592,6 +600,15 @@ function bookDecls(decls: string[], parentCs: CSSStyleDeclaration, onPage = fals
     })
 }
 
+/** A merge field's code in the place of its result's first text, else the text. */
+function shownText(node: Node, mergeFields = false): string {
+  const field = mergeFields && node.parentElement?.closest<HTMLElement>('[data-instr-field]')
+  const code = field && field.dataset.instrField!.trim()
+  if (!field || !code || mergeFieldName(code) === null) return node.nodeValue ?? ''
+  const first = field.ownerDocument.createTreeWalker(field, NodeFilter.SHOW_TEXT).nextNode()
+  return node === first ? `{{${code}}}` : ''
+}
+
 function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[], walk: Walk): void {
   const { win, styleElement } = walk
   if (!isWritten(node, walk.leftOut)) return
@@ -599,7 +616,7 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   const joined = first.filter((each) => each instanceof HTMLElement)
   for (const line of first) if (typeof line === 'string') out.push(`<p>${escapeMarkup(line)}</p>`)
   if (node.nodeType === Node.TEXT_NODE) {
-    out.push(escapeMarkup(node.nodeValue ?? ''))
+    out.push(escapeMarkup(shownText(node, walk.mergeFields)))
     return
   }
   if (node.nodeType !== Node.ELEMENT_NODE) return
