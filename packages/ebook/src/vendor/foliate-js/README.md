@@ -33,3 +33,6 @@ Modifications (GladOffice, 2026-11-11):
   stripping (`src/foliate.ts`) covers them too (area review).
 - `mobi.js` (2026-12-23): so do a KF8 book's (AZW3) chapters; upstream sends only its
   resources through the event.
+- `epub.js`, `fb2.js`, `mobi.js`, `paginator.js` (2026-12-30): every `parseFromString` and
+  `innerHTML` takes its text through `trustedHtml` (docs/spec/architecture.md, Trusted Types).
+  The parsed documents are inert, and the pages shown are cleaned as before.

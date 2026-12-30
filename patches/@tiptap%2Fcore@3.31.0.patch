@@ -1,0 +1,20 @@
+diff --git a/dist/index.js b/dist/index.js
+index 63143b5..ccd06b6 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -552,10 +552,14 @@ const removeWhitespaces = (node) => {
+ 	}
+ 	return node;
+ };
++// Modified by GladOffice: HTML content is parsed into an inert document and read through the schema
++// (docs/spec/architecture.md, Trusted Types)
++const trustedPolicy = globalThis.trustedTypes?.createPolicy?.("tiptap", { createHTML: (html) => html });
++const trustedHtml = (html) => trustedPolicy ? trustedPolicy.createHTML(html) : html;
+ function elementFromString(value) {
+ 	if (typeof window === "undefined") throw new Error("[tiptap error]: there is no window object available, so this function cannot be used");
+ 	const wrappedValue = `<body>${value}</body>`;
+-	const html = new window.DOMParser().parseFromString(wrappedValue, "text/html").body;
++	const html = new window.DOMParser().parseFromString(trustedHtml(wrappedValue), "text/html").body;
+ 	return removeWhitespaces(html);
+ }
+ //#endregion

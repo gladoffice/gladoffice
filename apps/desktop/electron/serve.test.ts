@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { desktopCsp, serveApp, serveContent } from './serve'
 
@@ -181,18 +181,23 @@ describe('the content scheme', () => {
 })
 
 describe('the desktop CSP', () => {
+  // enforced in the app as on the web, with the same policies
+  const TRUSTED_TYPES = /require-trusted-types-for 'script'; trusted-types [\w -]+/.exec(
+    readFileSync(resolve(import.meta.dirname, '../../web/public/_headers'), 'utf8'),
+  )![0]
+
   it('drops the Tauri IPC and the Windows content address, and keeps the content scheme', () => {
     const csp = desktopCsp(
       "connect-src 'self' ipc: http://ipc.localhost blob:; frame-src 'self' blob: https: gladoffice-content: http://gladoffice-content.localhost",
     )
     expect(csp).toBe(
-      "connect-src 'self' blob:; frame-src 'self' blob: https: gladoffice-content:; frame-ancestors 'self'",
+      `connect-src 'self' blob:; frame-src 'self' blob: https: gladoffice-content:; frame-ancestors 'self'; ${TRUSTED_TYPES}`,
     )
   })
 
   it('the desktop CSP lets our sites answer from disk wherever it names them', () => {
     expect(desktopCsp("img-src 'self' https://img0.gladoffice.com; frame-src https:")).toBe(
-      "img-src 'self' https://img0.gladoffice.com gladoffice-offline:; frame-src https:; frame-ancestors 'self'",
+      `img-src 'self' https://img0.gladoffice.com gladoffice-offline:; frame-src https:; frame-ancestors 'self'; ${TRUSTED_TYPES}`,
     )
   })
 })

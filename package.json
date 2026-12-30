@@ -19,6 +19,9 @@
   ],
   "trustedDependencies": [],
   "patchedDependencies": {
+    "@tiptap/core@3.31.0": "patches/@tiptap%2Fcore@3.31.0.patch",
+    "modern-screenshot@4.7.0": "patches/modern-screenshot@4.7.0.patch",
+    "html2canvas@1.4.1": "patches/html2canvas@1.4.1.patch",
     "fflate@0.8.3": "patches/fflate@0.8.3.patch",
     "prosemirror-tables@1.8.5": "patches/prosemirror-tables@1.8.5.patch",
     "rollup@4.62.2": "patches/rollup@4.62.2.patch",

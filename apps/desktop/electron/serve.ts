@@ -30,9 +30,13 @@ const TAURI_SOURCES = new Set([
   'http://gladoffice-content.localhost',
 ])
 
+/** the web build's own (apps/web/public/_headers; serve.test.ts compares them) */
+const TRUSTED_TYPES =
+  "require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard default tiptap univer-ui univer-docs-ui univer-sheets-ui modern-screenshot html2canvas"
+
 /**
  * The apps' CSP (`siteCsp(BASE_CSP, …)`, scripts/app-web.mjs) without Tauri's sources, framed
- * by the app only, as the web build's _headers says.
+ * by the app only and with Trusted Types enforced, as the web build's _headers says.
  */
 export function desktopCsp(csp: string): string {
   const parts = csp.split(';').map((part) => {
@@ -46,7 +50,7 @@ export function desktopCsp(csp: string): string {
   })
   if (!parts.some((part) => part.startsWith('frame-ancestors')))
     parts.push("frame-ancestors 'self'")
-  return parts.join('; ')
+  return [...parts, TRUSTED_TYPES].join('; ')
 }
 
 /** `csp` with the hash of each inline script in `html`, as Tauri added them to its pages */

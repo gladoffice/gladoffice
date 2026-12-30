@@ -1,0 +1,48 @@
+diff --git a/dist/html2canvas.esm.js b/dist/html2canvas.esm.js
+index dab56ad..704481d 100644
+--- a/dist/html2canvas.esm.js
++++ b/dist/html2canvas.esm.js
+@@ -5206,6 +5206,7 @@ var DocumentCloner = /** @class */ (function () {
+         }
+         this.documentElement = this.cloneNode(element.ownerDocument.documentElement, false);
+     }
++    var blankPolicy;
+     DocumentCloner.prototype.toIFrame = function (ownerDocument, windowSize) {
+         var _this = this;
+         var iframe = createIFrameContainer(ownerDocument, windowSize);
+@@ -5260,7 +5261,10 @@ var DocumentCloner = /** @class */ (function () {
+             });
+         }); });
+         documentClone.open();
+-        documentClone.write(serializeDoctype(document.doctype) + "<html></html>");
++        // Modified by GladOffice: a doctype and an empty page (docs/spec/architecture.md, Trusted Types)
++        blankPolicy = blankPolicy || (window.trustedTypes && window.trustedTypes.createPolicy("html2canvas", { createHTML: function (html) { return html; } }));
++        var blank = serializeDoctype(document.doctype) + "<html></html>";
++        documentClone.write(blankPolicy ? blankPolicy.createHTML(blank) : blank);
+         // Chrome scrolls the parent document for some reason after the write to the cloned window???
+         restoreOwnerScroll(this.referenceElement.ownerDocument, scrollX, scrollY);
+         documentClone.replaceChild(documentClone.adoptNode(this.documentElement), documentClone.documentElement);
+diff --git a/dist/html2canvas.js b/dist/html2canvas.js
+index 84cb30d..fe15026 100644
+--- a/dist/html2canvas.js
++++ b/dist/html2canvas.js
+@@ -5212,6 +5212,7 @@
+             }
+             this.documentElement = this.cloneNode(element.ownerDocument.documentElement, false);
+         }
++        var blankPolicy;
+         DocumentCloner.prototype.toIFrame = function (ownerDocument, windowSize) {
+             var _this = this;
+             var iframe = createIFrameContainer(ownerDocument, windowSize);
+@@ -5266,7 +5267,10 @@
+                 });
+             }); });
+             documentClone.open();
+-            documentClone.write(serializeDoctype(document.doctype) + "<html></html>");
++            // Modified by GladOffice: a doctype and an empty page (docs/spec/architecture.md, Trusted Types)
++            blankPolicy = blankPolicy || (window.trustedTypes && window.trustedTypes.createPolicy("html2canvas", { createHTML: function (html) { return html; } }));
++            var blank = serializeDoctype(document.doctype) + "<html></html>";
++            documentClone.write(blankPolicy ? blankPolicy.createHTML(blank) : blank);
+             // Chrome scrolls the parent document for some reason after the write to the cloned window???
+             restoreOwnerScroll(this.referenceElement.ownerDocument, scrollX, scrollY);
+             documentClone.replaceChild(documentClone.adoptNode(this.documentElement), documentClone.documentElement);

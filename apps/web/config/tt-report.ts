@@ -6,10 +6,10 @@ import { appendFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
 export const REPORT_PATH = '/__tt-report'
-const HEADER = 'Content-Security-Policy-Report-Only'
+const HEADER = 'Content-Security-Policy'
 
 /**
- * The Report-Only policy `_headers` gave a response, sending its reports to the collector.
+ * The policy `_headers` gave a response, sending its reports to the collector.
  * No `'report-sample'`: Chromium rejects it in `require-trusted-types-for` and puts the sink
  * and the first 40 characters into every Trusted Types report anyway.
  */
@@ -49,7 +49,7 @@ type Next = () => void
 
 /**
  * Middleware for the preview server, after the `_headers` one: adds the collector to every
- * Report-Only policy and appends the POSTed reports to `file`.
+ * policy and appends the POSTed reports to `file`.
  */
 export function ttReportCollector(file: string) {
   return (request: IncomingMessage, response: ServerResponse, next: Next): void => {

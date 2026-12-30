@@ -70,17 +70,42 @@ describe('outside Node, OCR loads its worker, core and language data only from t
     vi.stubGlobal('process', undefined)
     vi.stubGlobal('location', page)
   })
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
 
   it('starts with relative and absolute paths on our own origin', async () => {
     const { createOcrWorker } = await import('../src/index')
     await createOcrWorker(['eng'], own)
-    // tesseract.js gets the absolute URLs that were checked
-    expect(tesseract.options.at(-1)).toMatchObject({
-      workerPath: 'https://gladoffice.com/assets/worker.min.js',
+    // tesseract.js gets the absolute URLs that were checked, its worker in a start of our own
+    const options = tesseract.options.at(-1)!
+    expect(options).toMatchObject({
+      workerPath: expect.stringMatching(/^blob:/),
+      workerBlobURL: false,
       corePath: 'https://gladoffice.com/assets/tesseract-core-simd-lstm.wasm.js',
       langPath: 'https://gladoffice.com/pdf/tessdata/abc/',
     })
+  })
+
+  it('the worker may load tesseract.js and its core, and no other script', async () => {
+    const { createOcrWorker } = await import('../src/index')
+    let code: Blob | undefined
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      code = blob as Blob
+      return 'blob:https://gladoffice.com/1'
+    })
+    await createOcrWorker(['eng'], own)
+    const loaded: string[] = []
+    let rules: { createScriptURL(url: string): string | null } | undefined
+    new Function('self', 'importScripts', await code!.text())(
+      { trustedTypes: { createPolicy: (_: string, given: typeof rules) => (rules = given) } },
+      (url: string) => loaded.push(url),
+    )
+    const worker = 'https://gladoffice.com/assets/worker.min.js'
+    expect(loaded).toEqual([worker])
+    for (const url of [worker, own.corePath]) expect(rules!.createScriptURL(url)).toBe(url)
+    expect(rules!.createScriptURL('https://gladoffice.com/assets/other.js')).toBeNull()
   })
 
   const refused = [

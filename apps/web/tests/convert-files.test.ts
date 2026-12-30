@@ -173,6 +173,23 @@ describe('converter files in the build', () => {
       localStorage: { key: 'secret' },
     }) as Record<string, unknown>
     expect(JSON.parse(JSON.stringify(global))).toEqual({ location })
+    // its threads may load convert.js beside it, and no other script (Trusted Types)
+    const thread = { href: 'https://gladoffice.com/convert/w/soffice.js' }
+    let rules: { createScriptURL(url: string): string | null } | undefined
+    runInNewContext(glue, {
+      location: thread,
+      URL,
+      importScripts: () => {},
+      trustedTypes: { createPolicy: (_: string, given: typeof rules) => (rules = given) },
+    })
+    for (const url of ['./convert.js', 'https://gladoffice.com/convert/w/convert.js'])
+      expect(rules!.createScriptURL(url)).toBe(url)
+    for (const url of [
+      'https://evil.example/convert.js',
+      'other.js',
+      'blob:https://gladoffice.com/1',
+    ])
+      expect(rules!.createScriptURL(url), url).toBeNull()
     // a rebuilt module whose glue changed is noticed, not shipped unchecked
     writeFileSync(join(source, 'writer.0123456789ab', 'soffice.js'), 'var other=1;')
     expect(() => writeConverterFiles(source, out, runtime, 1000)).toThrow(/emval_get_global/)

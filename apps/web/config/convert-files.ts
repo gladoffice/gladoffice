@@ -104,12 +104,21 @@ function narrowGlobal(glue: string): void {
     throw new Error(`${glue}: emval_get_global is not the glue this build narrows`)
   writeFileSync(
     glue,
-    source.replace(
-      PAGE_GLOBAL,
-      'var emval_get_global=()=>({location:{href:String(location.href)}});',
-    ),
+    THREAD_POLICY +
+      source.replace(
+        PAGE_GLOBAL,
+        'var emval_get_global=()=>({location:{href:String(location.href)}});',
+      ),
   )
 }
+
+/**
+ * LibreOffice's threads run the same `soffice.js`, and its main one loads `convert.js` by a plain
+ * address: a `default` Trusted Types policy in each thread lets that file through and nothing else
+ * (docs/spec/architecture.md, Trusted Types; the page's own policy is runner.js's).
+ */
+const THREAD_POLICY =
+  "if(typeof importScripts==='function')globalThis.trustedTypes?.createPolicy('default',{createScriptURL:(url)=>new URL(url,location.href).href===new URL('convert.js',location.href).href?url:null});\n"
 
 /** A module's whole wasm: its parts joined (package.mjs splits it), or `soffice.wasm`. */
 function moduleWasm(folder: string): Buffer {
