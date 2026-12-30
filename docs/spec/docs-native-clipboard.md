@@ -310,6 +310,11 @@ says both. Keep Text Only says nothing.
 dotted, dashed or none, ¼ to 12 pt (1 px is ½ pt), a colour as six hex digits. A cell that declares none, and
 the table's own borders, stay as they were.
 
+**Word's lists.** Word writes a list item as a paragraph with the list's name and level
+(`mso-list:l0 level2 lfo1`) and its number or bullet as text. The paste makes a list item of it, at
+its level, without that text; a list keeps its number where it does not start at 1 or follows
+another list of the same paste (`withWordLists`, 2026-12-30). A heading keeps its number as text.
+
 **Word's content controls.** Word's HTML names a control by an element of its own
 (`<w:Sdt Title SdtTag Text ShowingPlcHdr>`), in a table cell or in other text. The paste makes a
 new control from it around the same text, with its title, its tag, whether it holds plain text
@@ -323,6 +328,7 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `text and pictures from Word paste on a line with "<text>"`
 - `Paste Options keeps the pictures of a Word paste for the next choice`
 - `a picture in a table copied from Word stays in its cell`
+- `lists copied from Word paste as lists, with their levels and numbers`
 - `replacing a copied picture in a table with a text box changes only the copy`
 - `a picture pasted into a header stays when set in front of text`
 - `a footer text box keeps a pasted picture with square wrapping`
