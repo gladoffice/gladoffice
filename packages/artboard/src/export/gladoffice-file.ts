@@ -37,6 +37,7 @@ import { sanitizeComposite } from '../animation/clip-shape'
 import { AT_MAX, validIds, validParams } from '../animation/params'
 import { sanitizeEmbed } from '../embed/embed'
 import { sanitizeMap } from '../map/glad'
+import { foldProblem } from '../fold/check'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { sanitizeModel3d } from '../model3d/glad'
@@ -923,6 +924,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
     if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
     if (p.role !== undefined && !isCatalogName(p.role)) delete p.role
+    if (p.fold !== undefined && foldProblem(p.fold)) delete p.fold
     sanitizeCustom(p)
     keepDecor(p)
     keepGrain(page)

@@ -18,7 +18,7 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Media type      | `application/vnd.gladoffice.design+zip`  |
 | Container       | ZIP, or a folder with the same files     |
 | Version fields  | `"format": "glad"`, `"schema": 6` and `"minor"` (absent: 0) in `document.json` |
-| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.0.json](https://gladoffice.com/schema/glad-6.0.json)) |
+| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.1.json](https://gladoffice.com/schema/glad-6.1.json)) |
 | Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
 | The JSON files  | `packageJson`, `assemblePackage` (`packages/artboard/src/export/glad-files.ts`) |
 | Folder form     | `readPackageFolder`, `writePackageFolder`, `packPackage` (`packages/platform/src/package-folder.ts`) |
@@ -363,9 +363,24 @@ A page file holds one page:
 | `grain`        | no | a print texture over the page |
 | `comments`     | no | review comments |
 | `autoLayout`, `responsive` | no | a website page's layout and its tablet and phone changes ([docs/spec/auto-layout.md](../spec/auto-layout.md)) |
+| `fold`         | no | minor 1: the page is one side of a folded leaflet: `{type, direction?, panels?, side?}` (Folded pages, below) |
 | `post`         | no | a website's `article` page as a post: `{date, author?, category?, tags?, excerpt?, draft?}`; `date` is an ISO 8601 day (`2026-11-27`), `tags` a list of strings, `draft: true` leaves it out of exports ([docs/spec/template-semantics.md](../spec/template-semantics.md), Semantic websites). Content, so a plain field, not in `app` |
 | `app`          | no | GladOffice's own fields (App fields, below) |
 | `extensions`   | no | data of other programs, kept verbatim and never interpreted |
+
+### Folded pages
+
+A design's page may be one side of a folded sheet (minor 1; [docs/spec/leaflets.md](../spec/leaflets.md)).
+`fold.type` is `half`, `roll` (a trifold whose flap folds in), `z`, `gate`, `accordion` or `cross`
+(a row of folds, then one across them). `direction: "horizontal"` runs the fold lines across the page;
+absent, they run down it. `panels` holds the panels' widths in proportion, as on the outside from its
+left (top) edge: 2 for `half`, 3 for `roll`, `z` and `gate`, 3 to 12 for `accordion`, 2 to 8 for
+`cross`; absent, the type's own widths. `side: "inside"` marks the sheet's other side, whose widths
+are mirrored. The fold changes nothing that is drawn; a malformed one is dropped.
+
+```json
+"fold": { "type": "roll", "panels": [97, 100, 100], "side": "inside" }
+```
 
 ### Elements
 
@@ -869,7 +884,7 @@ Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
 ## Versions and extensions
 
 The version is `schema`, the major version, 6, and `minor`, the minor version (absent: 0;
-GladOffice writes it only above 0). This version of the format is schema 6, minor 0. The
+GladOffice writes it only above 0). This version of the format is schema 6, minor 1. The
 rule, the same for all four GladOffice formats, is in
 [README.md](README.md) (Versions and extensions):
 
@@ -880,7 +895,8 @@ rule, the same for all four GladOffice formats, is in
   and extensions). Another major is refused too ("Not a valid .glad design file: schema is
   not 6"); nothing was released before schema 6.
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
-  extensions); GladOffice leaves `minor` out, since this version adds nothing above minor 0.
+  extensions): GladOffice writes `"minor": 1` for a document with a page `fold`, the only field
+  above minor 0, and leaves `minor` out of every other.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not
   know (except inside an element of an unknown type), at every level and inside `app`,
   says that the file was made by a newer GladOffice, and keeps the file read-only:

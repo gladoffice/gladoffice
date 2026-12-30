@@ -212,6 +212,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'page.flyThrough.objects[]': 'body bounds element id name orbit pose poses spin src states',
   'page.flyThrough.objects[].bounds': 'center radius',
   'page.flyThrough.objects[].pose': 'at scale turn',
+  'page.fold': 'direction panels side type',
   'page.grain': 'amount kind size',
   'page.post': 'author category date draft excerpt tags',
   'page.responsive': 'phone tablet',

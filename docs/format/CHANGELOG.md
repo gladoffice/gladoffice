@@ -10,6 +10,12 @@ newest entry of each format is the version GladOffice reads and writes.
 
 ## .glad
 
+### 6.1
+
+A design page's `fold`: `{type, direction?, panels?, side?}`, the page as one side of a folded
+leaflet ([glad.md](glad.md), Folded pages). A reader of 6.0 opens the file read-only, everything
+drawn in place, without the fold. A file without a fold is still written as 6.0.
+
 ### 6.0
 
 The first released version (Alpha): the package, the folder form, pages, elements,

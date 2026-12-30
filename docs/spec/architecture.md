@@ -2640,7 +2640,7 @@ missing fails`, `apps/web/tests/build-inputs.test.ts`). A missing JS module of a
     per kind (design, deck, site, app), the shortest file that opens, and how the user
     opens it. For Word, Excel and PowerPoint it says to write standard Office files.
   - **The `.glad` JSON Schema** of a package's JSON files (`document.json` at its root, a page
-    file `pages/<name>.json` at `#/$defs/page`; `schema/glad.json`, and `schema/glad-6.0.json`
+    file `pages/<name>.json` at `#/$defs/page`; `schema/glad.json`, and `schema/glad-6.1.json`
     pinned to the format's major version; `application/schema+json`), JSON Schema 2020-12, made
     by `gladSchema()` (`packages/artboard/src/export/glad-schema.ts`) and kept as data in
     `glad-schema.json` (`bun run gen:glad-schema`; a test keeps it current), which the build

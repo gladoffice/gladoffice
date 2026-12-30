@@ -7,6 +7,7 @@
  */
 import { DESIGN_ITEMS, SCHEME_ROLES } from '../types'
 import { DECOR_ITEMS } from '../types-style'
+import { FOLD_TYPES } from '../types-fold'
 import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
 import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
@@ -397,6 +398,16 @@ export const PAGE_VALUES: Record<string, Schema> = {
   autoLayout,
   responsive,
   flyThrough: FLY_THROUGH,
+  // the first field above minor 0 (docs/spec/leaflets.md, File)
+  fold: obj(
+    {
+      type: oneOf(FOLD_TYPES),
+      direction: { const: 'horizontal' },
+      panels: list({ type: 'number', exclusiveMinimum: 0 }, { minItems: 2, maxItems: 12 }),
+      side: { const: 'inside' },
+    },
+    ['type'],
+  ),
   post: obj(
     {
       date: pattern(/^\d{4}-\d{2}-\d{2}$/),

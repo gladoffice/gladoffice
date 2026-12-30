@@ -32,7 +32,7 @@ to keep in git (https://gladoffice.com/docs/file-formats/glad).
 
 The exact rules GladOffice applies are published as a JSON Schema (2020-12), generated
 from the app's own file reader: https://gladoffice.com/schema/glad.json (this version,
-pinned: https://gladoffice.com/schema/glad-6.0.json). Its root checks `document.json`, and
+pinned: https://gladoffice.com/schema/glad-6.1.json). Its root checks `document.json`, and
 `#/$defs/page` checks a page file. A file with a newer `schema` than the app reads is
 refused with "made with a newer GladOffice".
 
