@@ -3,6 +3,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { regionLocale } from '@gladoffice/platform/region'
 import { readNumber, regionMarks } from '@gladoffice/platform/region-number'
+import { regionCsvReading } from '../src/csv-amounts'
 import { displayText } from '../src/display-text'
 import { regionFormats, useRegionFormats } from '../src/region-formats'
 import { regionValue } from '../src/region-input'
@@ -205,4 +206,38 @@ it('en-US reads no typed plain number and no date', () => {
   // a CSV field's number has no other reader
   expect(regionValue('1,234.5')).toEqual({ v: 1234.5, z: '#,##0.00' })
   for (const text of ['3/9/2016', '1,5']) expect(regionValue(text)).toBeNull()
+})
+
+it('only the short date’s word may follow the year', () => {
+  useRegionFormats('BG')
+  for (const space of ['', ' ', '\u00a0', '\u202f']) {
+    const text = `9.3.2016${space}г.`
+    for (const typed of [false, true])
+      expect(regionValue(text, typed)).toEqual({ v: 42438, z: 'd.mm.yyyy.' })
+  }
+  expect(regionCsvReading('9.3.2016 г.')).toMatchObject({
+    shortDate: 'd.mm.yyyy.',
+    marks: ',\u00a0\tг.',
+  })
+  for (const text of ['9.3.2016 x.', '9.3.2016 г', '9.3 г.', '2016-03-09 г.'])
+    expect(regionValue(text, true)).toBeNull()
+  useRegionFormats('DE')
+  expect(regionValue('9.3.2016 г.')).toBeNull()
+})
+
+it('a typed date accepts English and regional AM and PM', () => {
+  useRegionFormats('DE')
+  for (const space of [' ', '\u00a0', '\u202f']) {
+    const text = `9.3.2016 2:30${space}PM`
+    expect(regionValue(text, true)).toEqual({ v: 42438 + 14.5 / 24, z: 'd.m.yyyy hh:mm' })
+    expect(regionValue(text)).toBeNull()
+  }
+  expect(regionValue('9/3/2016 2:30:15 pm', true)).toEqual(regionValue('9/3/2016 14:30:15', true))
+  expect(regionValue('9.3.2016 12:00 AM', true)?.v).toBe(42438)
+  expect(regionValue('9.3.2016 12:00 PM', true)?.v).toBe(42438.5)
+  for (const time of ['0:30 AM', '13:30 pm', '2:30 XM', '2:30PM', '2:30 午後'])
+    expect(regionValue(`9.3.2016 ${time}`, true)).toBeNull()
+  useRegionFormats('JP')
+  expect(regionValue('2016/3/9 2:30 午後', true)?.v).toBe(42438 + 14.5 / 24)
+  expect(regionValue('2016/3/9 2:30 午前', true)?.v).toBe(42438 + 2.5 / 24)
 })

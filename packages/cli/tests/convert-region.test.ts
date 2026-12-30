@@ -3,7 +3,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import { XlsxEngineClient } from '../src/formats/xlsx-engine'
 import { run, tempDir } from './helpers'
 import { book } from './xlsx-helpers'
 
@@ -263,4 +264,38 @@ it('convert --decimal reads the chosen decimal', async () => {
   expect((await run(['sheet', 'read', book, '--json'])).json().detail.rows).toEqual([[1.5, 1234.5]])
   const bad = await run(['convert', source, '--to', 'xlsx', '--force', '--decimal', 'dot'])
   expect(bad.code).not.toBe(0)
+})
+
+it('sheet read keeps en-US during a German conversion', async () => {
+  const dir = tempDir()
+  const csv = join(dir, 'prices.csv')
+  const xlsx = join(dir, 'prices.xlsx')
+  writeFileSync(csv, 'Price;Date\n1,5;09.03.2016\n')
+  let opened!: () => void
+  const started = new Promise<void>((resolve) => {
+    opened = resolve
+  })
+  let release!: () => void
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const { openCsv } = XlsxEngineClient.prototype
+  const opening = vi
+    .spyOn(XlsxEngineClient.prototype, 'openCsv')
+    .mockImplementationOnce(async function (this: XlsxEngineClient, ...args) {
+      opened()
+      await held
+      return openCsv.apply(this, args)
+    })
+  const conversion = run(['convert', csv, '--to', 'xlsx', '--out', xlsx, '--region', 'DE'])
+  try {
+    await started
+    const read = await run(['sheet', 'read', csv, '--json'])
+    expect(read.json().detail.rows[1]).toEqual(['1,5', '09.03.2016'])
+  } finally {
+    release()
+    opening.mockRestore()
+    expect((await conversion).code).toBe(0)
+  }
+  expect((await run(['sheet', 'read', xlsx, '--json'])).json().detail.rows[1]).toEqual([1.5, 42438])
 })

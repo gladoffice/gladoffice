@@ -47,7 +47,12 @@ import type { Produced } from '../exports/types'
 import { hasLegacyMacros } from '@gladoffice/platform/compound-file'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { isRegion } from '@gladoffice/platform/region'
-import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import { AsyncLocalStorage } from 'node:async_hooks'
+import {
+  formatsForRegion,
+  setRegionScope,
+  type RegionFormats,
+} from '@gladoffice/sheets-core/region-formats'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch, serialRunner, type BatchRunner } from './convert-batch'
 import { poolSize, serveConversions, workerRunner, type PoolData } from './convert-pool'
@@ -201,23 +206,11 @@ const KEEPS_MACROS: Readonly<Record<string, string>> = {
   gladsheet: 'xlsm',
 }
 
-let regionTurn: Promise<unknown> = Promise.resolve()
+const conversionRegion = new AsyncLocalStorage<RegionFormats>()
+setRegionScope(() => conversionRegion.getStore())
 
-/**
- * `work` with the region's formats, which are module-wide: one MCP server runs many
- * conversions at once, so they take their turns (spreadsheet.md, Region formats).
- */
 function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promise<T> {
-  const turn = regionTurn.then(async () => {
-    useRegionFormats(region, true)
-    try {
-      return await work()
-    } finally {
-      useRegionFormats(undefined)
-    }
-  })
-  regionTurn = turn.catch(() => undefined)
-  return turn
+  return conversionRegion.run(formatsForRegion(region, true), work)
 }
 
 /** `--region XX` (spreadsheet.md, Region formats); none is en-US with a CSV's dates left text */

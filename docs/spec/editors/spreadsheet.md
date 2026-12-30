@@ -849,7 +849,9 @@ last column (XFD) are LET names, not a column range`.
   `@gladoffice/sheets-core/region-formats`), with the Gregorian calendar and Latin digits:
   - builtin formats 14 and 22 (and 55, 56) take the region's short date, given to the engine
     when a workbook or CSV opens (`shortDatePatternForSystemLocale`), so the grid, the
-    engine and Save (which writes 14 back for it) agree;
+    engine and Save (which writes 14 back for it) agree. A frame reads the Region when it
+    opens its workbook. Merge sources use that same Region even if Settings has changed
+    (`merge sources keep the open workbook’s Region` in `web-bridge.test.ts`);
   - `[$-F800]` is the region's long date and `[$-F400]` its time (`Intl` full date and
     medium time, as Excel patterns: `dddd, d. mmmm yyyy` and `hh:mm:ss` in Germany);
   - every number shows the region's decimal and group separators and day and month names
@@ -872,8 +874,8 @@ keys as Sort does`, `texts sort in the Region's language, in English without one
 keeps the computer's order after a conversion's region and after a DOM`;
   - `convert xlsx→csv --formatted` writes a formula the file stores without a value by its
     format, as the grid shows it (without `--formatted` the CLI writes values: conversions.md,
-    Workbook to CSV values). One MCP server takes conversions that use a region one at a time, so each
-    keeps its own;
+    Workbook to CSV values). Each conversion has its own asynchronous Region scope. Concurrent
+    MCP commands keep their own formats. Sort order remains module-wide and conversions leave it alone;
   - Save as CSV (Export, Save, Save As, the agent's CSV and `convert xlsx→csv`;
     `regionCsvDelimiter` in `@gladoffice/sheets-core/csv-field`) separates fields with a
     semicolon where the region's decimal is a comma, as Excel does there, else with a comma
@@ -903,8 +905,9 @@ keeps the computer's order after a conversion's region and after a DOM`;
     (format 14). A typed date may
     leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`) or the day (`1/2024`:
     the first of the month, format `m/yyyy`), and may end in a
-    24-hour time after a space (`9.3.2016 14:30`; seconds are kept in the value, as Excel
-    keeps them): the cell takes the region's short date with `hh:mm`, which Save writes as
+    24-hour time (`9.3.2016 14:30`) or a 12-hour time (`9.3.2016 2:30 PM`, hours 1–12,
+    English or regional AM/PM after a space, including no-break and narrow no-break spaces).
+    The value keeps seconds. The cell takes the region's short date with `hh:mm`, which Save writes as
     format 22;
   - typed (Univer reads none of them) and in a CSV, in every region, en-US too: an amount with a
     currency sign or code before or after it (`$5.50`, `5,50 €`; the cell takes the sign in
@@ -967,7 +970,7 @@ by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Reg
   2026-12-25 for en-US): the delimiter is
   found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
   `"1,5"`, as Excel does), is then read by the region's reader (the engine's
-  `CsvRegion`, the same rules without a missing year); everything else stays text. In en-US a
+  `CsvRegion`, the same rules without a missing year or time after a date); everything else stays text. In en-US a
   date stays text too (`3/9/2016`), unless the file's decimal is chosen by hand or the caller names
   US: with `convert --region US` (MCP `convert`'s `region`) `12/31/2026` is a date.
   Money, numbers in brackets, percents (`12%`, `(12%)`; not `+5%`) and times (`25:30`; also `8:30`, format `h:mm`, so a column of hours is
@@ -1090,7 +1093,10 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
   cases.
 
   Not region-dependent: formulas and chart labels.
-  Acceptance (Rust) `region_csv_reads_the_word_after_the_year`, (unit, `packages/sheets-core/tests/region-input.test.ts`): `only the short date’s word may follow the year`, `India groups by two before the last three digits`, `the region reads
+  Acceptance (Rust) `region_csv_reads_the_word_after_the_year`,
+  (unit, `packages/sheets-core/tests/region-input.test.ts`)
+  `only the short date’s word may follow the year`, `a typed date accepts English and regional AM and PM`,
+  `India groups by two before the last three digits`, `the region reads
 numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads no typed plain number and no date`,
   `a typed date may end in a time`;
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
@@ -1122,10 +1128,10 @@ text`, `a CSV read without a region has the numbers en-US writes`; E2E `e2e/web/
 region`; (`apps/sheets/tests/numfmt-dialog.test.ts`) `the preview shows the Region's
 separators`; (`packages/cli/tests/convert-region.test.ts`) `convert --region writes an
 uncached formula by its format`, `concurrent conversions keep their own regions`, `a German
-CSV and a US HTML converted at once keep their own regions` (every route that formats by
-  region takes its turn);
+CSV and a US HTML converted at once keep their own regions`, `sheet read keeps en-US during a German conversion`;
   (`apps/sheets/tests/region-display.test.ts`) `the grid's formatter and the engine take the
-Region`; (`packages/cli/tests/convert-region.test.ts`) `convert --region shows dates and
+Region`, `a German grid shows the workbook’s number, short date and currency`;
+  (`packages/cli/tests/convert-region.test.ts`) `convert --region shows dates and
 numbers as that region does`. The owner decisions of 2026-12-09: (`region-formats.test.ts`)
   `the group separator is Intl's where only it differs from numfmt's`;
   (`apps/sheets/tests/csv-export.test.ts`) `Save as CSV writes semicolons where the decimal is

@@ -662,3 +662,18 @@ impl WorkbookMetadata {
         &self.sheets[0]
     }
 }
+
+#[test]
+fn region_csv_reads_the_word_after_the_year() {
+    let bg = csv_import::CsvRegion::new(",\u{a0}\tг.", Some("d.mm.yyyy.")).unwrap();
+    let csv = "9.3.2016 г.;9.3.2016\u{a0}г.;9.3.2016г.;9.3.2016\u{202f}г.";
+    let cells = region_cells(csv, Some(&bg));
+    assert_eq!(cells.len(), 4);
+    for (value, style) in cells {
+        assert_eq!(value, 42438.0);
+        assert_eq!(style, 1);
+    }
+    for text in ["9.3.2016 x.", "9.3.2016 г", "2016-03-09 г."] {
+        assert_eq!(bg.value(text), None);
+    }
+}

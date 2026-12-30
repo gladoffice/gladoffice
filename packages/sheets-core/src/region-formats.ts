@@ -3,7 +3,7 @@
 // spreadsheet.md, Region formats): the app sets it from Settings › Region, the CLI from
 // `--region`; en-US until then.
 import * as numfmt from 'numfmt'
-import { regionLocale } from '@gladoffice/platform/region'
+import { regionLocale, writtenDateParts } from '@gladoffice/platform/region'
 import { groupsPairs, regionMarks } from '@gladoffice/platform/region-number'
 import {
   DEFAULT_SHORT_DATE,
@@ -16,6 +16,7 @@ export interface RegionFormats {
   readonly locale: string
   /** builtin formats 14 and 22 */
   readonly shortDate: string
+  readonly yearWord?: string
   /** `[$-F800]` */
   readonly longDate: string
   /** `[$-F400]` */
@@ -35,15 +36,21 @@ const EN_US: RegionFormats = {
   group: ',',
 }
 
-let current = EN_US
+let frame = EN_US
+let scoped: (() => RegionFormats | undefined) | undefined
 
-export const regionFormats = (): RegionFormats => current
+export function setRegionScope(read: () => RegionFormats | undefined): void {
+  scoped = read
+}
+
+export const regionFormats = (): RegionFormats => scoped?.() ?? frame
 
 /**
  * The Region a CSV file's fields are read by: its own, or with the decimal chosen by hand and
  * the other mark as its group (spreadsheet.md, CSV decimal separator).
  */
 export function regionCsvFormats(decimal?: string): RegionFormats {
+  const current = regionFormats()
   if (decimal === undefined || decimal === current.decimal) return current
   return { ...current, decimal, group: decimal === ',' ? '.' : ',' }
 }
@@ -51,10 +58,12 @@ export function regionCsvFormats(decimal?: string): RegionFormats {
 /**
  * What the engine reads a CSV file's fields by (`CsvRegion`): the decimal and
  * group separator, the latter twice where groups of two are written (India).
+ * A tab separates the optional word after the year from the marks.
  */
 export const regionCsvMarks = (decimal?: string): string => {
   const formats = regionCsvFormats(decimal)
-  return formats.decimal + formats.group + (groupsPairs(formats.locale) ? formats.group : '')
+  const marks = formats.decimal + formats.group + (groupsPairs(formats.locale) ? formats.group : '')
+  return formats.yearWord ? `${marks}\t${formats.yearWord}` : marks
 }
 
 /**
@@ -63,19 +72,18 @@ export const regionCsvMarks = (decimal?: string): string => {
  * app's Region it leaves them text.
  */
 export function useRegionFormats(region: string | undefined, asked = false): void {
-  setSortLocale('en')
-  if (!region || region === 'US') {
-    current = region && asked ? { ...EN_US, asked } : EN_US
-    return
-  }
+  frame = formatsForRegion(region, asked)
+  setSortLocale(frame.locale)
+}
+
+export function formatsForRegion(region: string | undefined, asked: boolean): RegionFormats {
+  if (!region || region === 'US') return region && asked ? { ...EN_US, asked } : EN_US
   let locale: string
   try {
     locale = regionLocale(region)
   } catch {
-    current = EN_US
-    return
+    return EN_US
   }
-  setSortLocale(locale)
   // numfmt writes a locale it has no tables for in English
   if (!numfmt.getLocale(locale)) numfmt.addLocale(intlLocale(locale), locale)
   // the separators are Intl's, for numfmt too where its own differ (it knows `es-MX` only as
@@ -83,8 +91,17 @@ export function useRegionFormats(region: string | undefined, asked = false): voi
   const { group, decimal } = regionMarks(locale)
   if (numfmt.format('#,##0.0', 1000, { locale }).replace(/\d/g, '') !== group + decimal)
     numfmt.addLocale({ ...numfmt.getLocale(locale), group, decimal }, locale)
-  current = {
+  // The format code drops letters, but input may include the word after the year.
+  const parts = writtenDateParts(
+    new Date(2016, 2, 9),
+    { year: 'numeric', month: 'numeric', day: 'numeric' },
     locale,
+  )
+  const last = parts.at(-1)
+  const word = parts.at(-2)?.type === 'year' && last?.type === 'literal' ? last.value.trim() : ''
+  return {
+    locale,
+    ...(/\p{L}/u.test(word) && { yearWord: word }),
     shortDate: shortDatePatternForSystemLocale(locale),
     longDate: excelPattern(locale, { dateStyle: 'full' }) ?? EN_US.longDate,
     time: excelPattern(locale, { timeStyle: 'medium' }) ?? EN_US.time,
