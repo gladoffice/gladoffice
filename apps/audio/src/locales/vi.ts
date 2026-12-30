@@ -40,6 +40,7 @@ export default {
   solo: 'Phát riêng',
   ducking: 'Ducking',
   trackCurves: 'Volume and pan over time',
+  editScore: 'Chỉnh sửa trong trình chỉnh sửa nhạc',
   pan: 'Pan',
   duckAmount: 'Mức giảm (dB)',
   duckAttack: 'Thời gian tác động',

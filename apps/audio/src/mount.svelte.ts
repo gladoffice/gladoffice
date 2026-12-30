@@ -465,6 +465,7 @@ export async function mountEditor(
   }
   // the sound effects library opens in the shell (docs/spec/libraries.md, 2)
   if (context.openLibrary) controller.openLibrary = context.openLibrary.bind(context)
+  if (context.openLinked) controller.openLinked = context.openLinked.bind(context)
   props.controller = controller
   // why the tab is named .wav and unsaved before any edit
   if (converted)

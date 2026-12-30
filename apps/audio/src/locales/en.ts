@@ -47,6 +47,7 @@ export const en = {
   solo: 'Solo',
   ducking: 'Ducking',
   trackCurves: 'Volume and pan over time',
+  editScore: 'Edit in the Music editor',
   pan: 'Pan',
   duckAmount: 'Amount (dB)',
   duckAttack: 'Attack',

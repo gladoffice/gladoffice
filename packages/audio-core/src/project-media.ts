@@ -9,6 +9,7 @@ import { sha256Hex } from '@gladoffice/platform/sha256'
 import { streamInfo } from './flac-decode'
 import type { Channels } from './model'
 import type { MediaExt } from './project-fields'
+import { isScoreBytes } from './score-bytes'
 import { isWav } from './wav'
 
 /**
@@ -73,7 +74,7 @@ export function mediaExtOf(b: Uint8Array): MediaExt | undefined {
   if (tag(body, 0) === 'fLaC') return 'flac'
   if (body[0] === 0xff && (body[1]! & 0xe0) === 0xe0) return (body[1]! & 0x06) === 0 ? 'aac' : 'mp3'
   if (body !== b) return 'mp3'
-  return undefined
+  return isScoreBytes(b) ? 'gladmusic' : undefined
 }
 
 const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0))

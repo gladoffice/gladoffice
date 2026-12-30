@@ -11,7 +11,9 @@ export const GLADAUDIO_SCHEMA = 1
 export const TAGS_MINOR = 1
 /** 2: a track's `curves` */
 export const CURVES_MINOR = 2
-export const GLADAUDIO_MINOR = CURVES_MINOR
+/** 3: a score among the sounds (`media/….gladmusic`) */
+export const SCORES_MINOR = 3
+export const GLADAUDIO_MINOR = SCORES_MINOR
 
 /** each strict level's fields, in the order of the format's tables (Layout) */
 export const PROJECT_FIELDS = [
@@ -117,7 +119,7 @@ export const OWN_TAG = new RegExp(
 )
 
 /** a media entry: the first 16 hex digits of the SHA-256 of its bytes and its extension */
-export const MEDIA_FILE = /^media\/([0-9a-f]{16})\.(wav|flac|mp3|m4a|aac|ogg|opus|weba)$/
+export const MEDIA_FILE = /^media\/([0-9a-f]{16})\.(wav|flac|mp3|m4a|aac|ogg|opus|weba|gladmusic)$/
 
 /**
  * a media entry of a newer minor: any extension of letters and digits (Versions and
@@ -135,6 +137,7 @@ export const MEDIA_TYPES = {
   ogg: 'audio/ogg',
   opus: 'audio/opus',
   weba: 'audio/webm',
+  gladmusic: 'application/vnd.gladoffice.music+json',
 } as const
 export type MediaExt = keyof typeof MEDIA_TYPES
 

@@ -200,6 +200,7 @@
       onpointermove={move}
       onpointerup={up}
       onpointercancel={up}
+      ondblclick={() => void controller.editScore()}
     ></canvas>
     {#if !track.clips.length}
       <!-- how sound comes in (docs/spec/audio.md, Where am I); clicks go to the waveform -->

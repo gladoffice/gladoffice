@@ -79,6 +79,11 @@ const BASE_OPS = {
     fields: { track, file },
     required: ['file'],
   },
+  replaceSound: {
+    group: 'edit',
+    fields: { track, at: num('a time inside a clip that plays the sound, seconds', 0), file },
+    required: ['file'],
+  },
   tts: {
     group: 'edit',
     fields: {

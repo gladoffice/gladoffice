@@ -40,6 +40,7 @@ export default {
   solo: 'סולו',
   ducking: 'הנמכה אוטומטית',
   trackCurves: 'Volume and pan over time',
+  editScore: 'עריכה בעורך המוזיקה',
   pan: 'Pan',
   duckAmount: 'כמות (dB)',
   duckAttack: 'זמן התקף',

@@ -2423,6 +2423,23 @@
         },
         "group": "tracks"
       },
+      "replaceSound": {
+        "fields": {
+          "at": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "file": {
+            "required": true,
+            "type": "string"
+          },
+          "track": {
+            "type": "string"
+          }
+        },
+        "group": "edit"
+      },
       "reverb": {
         "fields": {
           "damping": {

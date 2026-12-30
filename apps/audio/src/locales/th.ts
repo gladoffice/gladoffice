@@ -40,6 +40,7 @@ export default {
   solo: 'โซโล',
   ducking: 'ดักกิ้ง',
   trackCurves: 'Volume and pan over time',
+  editScore: 'แก้ไขในโปรแกรมแก้ไขดนตรี',
   pan: 'Pan',
   duckAmount: 'ปริมาณ (dB)',
   duckAttack: 'เวลาเริ่มลดเสียง',

@@ -54,6 +54,12 @@ the `.gst` sheet files, styles, names, the layout marks and the declared normali
 
 ## .gladaudio
 
+### 1.3
+
+A `.gladmusic` among the sounds (`media/<hash>.gladmusic`): a clip plays the song as the
+synthesizer renders it ([gladaudio.md](gladaudio.md), Media). A project without one is written as
+before; a reader of 1.2 opens one with a score read-only and its clips are silent.
+
 ### 1.2
 
 A track's `curves`: its volume and pan over time ([gladaudio.md](gladaudio.md), Curves). A

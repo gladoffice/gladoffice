@@ -40,6 +40,7 @@ export default {
   solo: '独奏',
   ducking: '闪避',
   trackCurves: 'Volume and pan over time',
+  editScore: '在音乐编辑器中编辑',
   pan: 'Pan',
   duckAmount: '幅度(dB)',
   duckAttack: '启动时间',

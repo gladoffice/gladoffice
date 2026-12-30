@@ -22,6 +22,7 @@
     "@gladoffice/audio-core": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/music-core": "*",
+    "@gladoffice/music-library": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/tts": "*",
     "@gladoffice/tts-ui": "*",

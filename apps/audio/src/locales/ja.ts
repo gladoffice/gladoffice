@@ -40,6 +40,7 @@ export default {
   solo: 'ソロ',
   ducking: 'ダッキング',
   trackCurves: 'Volume and pan over time',
+  editScore: '音楽エディターで編集',
   pan: 'Pan',
   duckAmount: '量(dB)',
   duckAttack: 'アタック',

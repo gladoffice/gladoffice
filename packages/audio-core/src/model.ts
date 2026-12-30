@@ -585,6 +585,41 @@ export class AudioDoc {
     this.#withClips(id, [...this.track(id).clips, { source: channels, offset: 0, length, at }])
   }
 
+  /**
+   * every clip of `old` plays `next` from now on, where and as it was cut: one that ran to the
+   * end of `old` runs to the end of `next`, one past that end goes; nothing else moves
+   */
+  replaceSource(old: Channels, next: Channels): void {
+    const was = old[0]?.length ?? 0
+    const now = next[0]?.length ?? 0
+    const swap = (clip: Clip): Clip[] => {
+      if (clip.source !== old) return [clip]
+      const room = now - clip.offset
+      const length = clip.offset + clip.length === was ? room : Math.min(clip.length, room)
+      if (length <= 0) return []
+      const { fadeIn, fadeOut, ...rest } = clip
+      const fin = fadeWithin(fadeIn, length)
+      const fout = fadeWithin(fadeOut, length)
+      return [
+        {
+          ...rest,
+          source: next,
+          length,
+          ...(fin ? { fadeIn: fin } : {}),
+          ...(fout ? { fadeOut: fout } : {}),
+        },
+      ]
+    }
+    this.commit(
+      this.#tracks.map((t) =>
+        t.clips.some((c) => c.source === old) ? { ...t, clips: t.clips.flatMap(swap) } : t,
+      ),
+      this.#labels,
+      this.#meta,
+      true,
+    )
+  }
+
   addTrack(name: string, clips: readonly Clip[] = []): Track {
     let n = this.#tracks.length + 1
     while (this.#tracks.some((t) => t.id === `t${n}`)) n++

@@ -860,6 +860,10 @@ export const kindBuild = {
         worker: /(?:^|\/)worker-[^/]+\.js$/,
         why: 'the encode Worker (audio.md, Formats), started by the first Save, Export or WebCodecs resample',
       },
+      {
+        worker: /(?:^|\/)preview-worker-[^/]+\.js$/,
+        why: "the library player's Worker, which renders a score track (audio.md, Score tracks)",
+      },
     ],
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,

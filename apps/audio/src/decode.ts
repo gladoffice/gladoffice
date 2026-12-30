@@ -16,6 +16,7 @@ import {
   type Channels,
   type Label,
 } from '@gladoffice/audio-core'
+import { isScoreBytes } from '@gladoffice/audio-core/score-bytes'
 import { inSlices } from '@gladoffice/platform/slices'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isProject } from './formats'
@@ -109,6 +110,12 @@ export async function decodeAudio(
     const { projectMix } = await import('./project')
     return { ...(await projectMix(bytes, signal)), mixed: true }
   }
+  // a score plays as the synthesizer's samples (docs/spec/audio.md, Score tracks)
+  if (isScoreBytes(bytes)) {
+    await decoding?.()
+    const { renderScoreSound } = await import('./score')
+    return { ...(await renderScoreSound(bytes, signal)), bits: 16 }
+  }
   if (isWav(bytes)) {
     try {
       const wav = await inSlices(readWavSteps(bytes), signal)
@@ -146,4 +153,41 @@ export async function decodeAudio(
     bits: sniffBits(bytes) ?? 16,
     ...(codec ? { codec } : {}),
   }
+}
+
+/**
+ * A file for a clip: at the document's rate and channel count, its bytes noted, so a project
+ * keeps the file itself where its reader takes it back the same (docs/format/gladaudio.md,
+ * Media), judged by the bytes, never the name; a project's mix and a video's sound are written
+ * as render sources.
+ */
+export async function importSound(
+  bytes: Uint8Array,
+  name: string,
+  doc: { channelCount: number; sampleRate: number },
+  signal: AbortSignal,
+): Promise<Channels> {
+  const decoded = await decodeAudio(bytes, { signal })
+  signal.throwIfAborted()
+  // read before the decoded buffers move to the encode Worker
+  const source = {
+    rate: decoded.sampleRate,
+    channels: decoded.channels.length,
+    frames: decoded.channels[0]?.length ?? 0,
+  }
+  const { prepare } = await import('./encode/save')
+  const channels = await prepare(
+    decoded.channels,
+    decoded.sampleRate,
+    doc.channelCount,
+    doc.sampleRate,
+    signal,
+  )
+  if (!decoded.mixed)
+    (await import('@gladoffice/audio-core/source-keep')).keepImported(channels, {
+      bytes,
+      ...source,
+      ...(name ? { name } : { origin: 'recording' }),
+    })
+  return channels
 }

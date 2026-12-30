@@ -29,6 +29,10 @@ export const OP_NOTES: Readonly<Record<AudioOpName, { note: string; example?: st
     example: '{"op":"crossfade","at":12.5,"length":0.5}',
   },
   join: { note: 'Add a sound file after the end of the track.' },
+  replaceSound: {
+    note: "Put another file in place of the sound the clip at `at` plays (default: the cursor), in every clip that plays it: each keeps its place, cut, gain and fades, and one that ran to the sound's end runs to the new end. For a cleaned take, or a score (.gladmusic) changed with the music tools: audio_read's clips name a score.",
+    example: '{"op":"replaceSound","track":"t2","at":0,"file":"song.gladmusic"}',
+  },
   tts: {
     note: 'Speak `text` offline (Chinese and English) and insert it as a clip at `at` seconds (default: the cursor) on the track (default: the selected one); what follows moves later, and the clip is selected. `voice` is a voice id (default: the first of the text\'s language), `speed` 0.5 to 2 (default 1), `lang` zh or en (default: from the text). In a document without tracks it goes on a new track named `name` (default "Speech"). The summary gives the word times on the document\'s clock.',
     example: '{"op":"tts","text":"Welcome back.","at":2}',

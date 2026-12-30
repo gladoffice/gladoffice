@@ -40,6 +40,7 @@ export default {
   solo: 'Solo',
   ducking: 'Ducking',
   trackCurves: 'Volume and pan over time',
+  editScore: 'Im Musik-Editor bearbeiten',
   pan: 'Pan',
   duckAmount: 'Stärke (dB)',
   duckAttack: 'Ansprechzeit',

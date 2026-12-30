@@ -532,6 +532,31 @@ function applyOne(state: State, op: AudioOp): string {
       doc.insert(id, doc.trackEnd(id), channels)
       return `joined ${String(op.file)} (${seconds(channels[0]?.length ?? 0, rate)} s) to ${nameOf(doc, id)}`
     }
+    case 'replaceSound': {
+      const id = trackOf(state, op)
+      const at = frameAt(
+        state,
+        op,
+        'at',
+        id,
+        (op.at as number | undefined) ?? state.range.start / rate,
+      )
+      // the last one written is on top where clips overlap
+      const clip = [...doc.track(id).clips]
+        .reverse()
+        .find((c) => c.at <= at && at < c.at + c.length && !isSilent(c.source))
+      if (!clip)
+        throw new OpError(
+          `at: no sound at ${seconds(at, rate)} s of ${nameOf(doc, id)}`,
+          'target_not_found',
+          {
+            usage: usageOf(op.op),
+          },
+        )
+      const channels = fileOf(state, op)
+      doc.replaceSource(clip.source, channels)
+      return `replaced the sound at ${seconds(clip.at, rate)} s of ${nameOf(doc, id)} with ${String(op.file)} (${seconds(channels[0]?.length ?? 0, rate)} s)`
+    }
     case 'insertSynth':
     case 'insertSound': {
       const place = need(state.modules.place, op)

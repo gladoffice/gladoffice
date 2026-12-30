@@ -40,6 +40,7 @@ export default {
   solo: 'منفرد',
   ducking: 'الخفض التلقائي',
   trackCurves: 'Volume and pan over time',
+  editScore: 'التحرير في محرر الموسيقى',
   pan: 'Pan',
   duckAmount: 'المقدار (dB)',
   duckAttack: 'زمن الهجوم',

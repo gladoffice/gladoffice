@@ -40,6 +40,7 @@ export default {
   solo: 'Соло',
   ducking: 'Даккинг',
   trackCurves: 'Volume and pan over time',
+  editScore: 'Редактировать в редакторе музыки',
   pan: 'Pan',
   duckAmount: 'Величина (дБ)',
   duckAttack: 'Атака',

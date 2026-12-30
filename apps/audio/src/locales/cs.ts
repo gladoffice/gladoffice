@@ -40,6 +40,7 @@ export default {
   solo: 'Sólo',
   ducking: 'Ducking',
   trackCurves: 'Volume and pan over time',
+  editScore: 'Upravit v editoru hudby',
   pan: 'Pan',
   duckAmount: 'Míra (dB)',
   duckAttack: 'Doba náběhu',

@@ -56,8 +56,8 @@ of a newer minor version opens read-only ([README.md](README.md), Status).
 | Extension       | `.gladaudio` (a ZIP file, or a folder conventionally named `<name>.gladaudio`) |
 | Media type      | `application/vnd.gladoffice.audio+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 2; minor 1 added `tags`, minor 2 a track's `curves`) |
-| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.2.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
+| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 3; minor 1 added `tags`, minor 2 a track's `curves`, minor 3 a score among the sounds) |
+| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.3.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
 | Reader, writer  | `readProject`, `decodeProject`, `writeProject`, `packProject` (`@gladoffice/audio-core/project`, DOM-free, loaded on use) |
 | The two forms   | `packPackage`, `unpackPackage`, `readPackageFolder`, `writePackageFolder` (`@gladoffice/platform/package-folder`, shared with `.glad`, `.gladdoc` and `.gladsheet`) |
 | Checker         | `checkProject` (`@gladoffice/audio-core/project-check`); `gladoffice audio check` |
@@ -136,7 +136,7 @@ picked, opened or saved.
 **Limits.** GladOffice reads at most 20 000 entries, 2 GiB an entry and 2 GiB in all
 (`mimetype`, `project.json` and the sounds `project.json` names; the writer counts the same).
 The ZIP form is read from its central directory before anything inflates: a directory counting more than 20 000 entries or longer than 20 000 × 512 bytes is refused before a name is read, and one that does not end where its end record starts, or whose records do not fill exactly the length it records, as many as it counts, is refused; then a name twice (two `project.json`), `project.json` declaring more than 64 MiB and
-`mimetype` more than 4 KiB are refused; then `project.json` alone is inflated. A ZIP of this version is strict: every name is checked against what a project owns before anything is left out (`mimetype`, `project.json` and sounds of the extensions audio-core reads: wav, flac, mp3, m4a, aac, ogg, opus, weba, one list kept equal by a test), and any other entry (a `notes.txt`, a `media/<hash>.cue`) refuses the open; a newer minor's other entries are left unread, and so is a source of an extension no reader reads (its clips are silent): it is never inflated. Then the 2 GiB in all is checked from the declared sizes (`mimetype`,
+`mimetype` more than 4 KiB are refused; then `project.json` alone is inflated. A ZIP of this version is strict: every name is checked against what a project owns before anything is left out (`mimetype`, `project.json` and sounds of the extensions audio-core reads: wav, flac, mp3, m4a, aac, ogg, opus, weba, gladmusic, one list kept equal by a test), and any other entry (a `notes.txt`, a `media/<hash>.cue`) refuses the open; a newer minor's other entries are left unread, and so is a source of an extension no reader reads (its clips are silent): it is never inflated. Then the 2 GiB in all is checked from the declared sizes (`mimetype`,
 `project.json` and the sounds it names), and only those sounds are inflated; a sound it does not
 name is neither inflated nor counted. A deflated entry is inflated by slices of 1 KiB, never more than its compressed size, and refused the moment its output passes the size it declares, when its stream ends short of that size or never reaches its final block, or when a single byte is left after the final block (in the last slice or past it): pushing stops at the final block, so an entry that understates its size, or hides a tail after its stream, cannot hold the editor. The stream's end is fflate's own (the final block read, no block open; its `ondata` flag only repeats the caller's), and a slice that gives no output (a stored block held until it is whole, as zlib's level 0 writes) is never taken for one past the end; an entry with no stream at all is refused (an empty one is `03 00`). Memory while an entry inflates is a constant factor of its declared size, not of the compressed one: the output buffer, fflate's working buffer (up to twice the output) and the slice it hands over, about 4× the declared size at most (a known limit; the declared sizes are capped above). The reader and the write guard share this inflate and the central directory's count, length and end checks (`centralDirectoryOf`, `centralRecords`). A folder, unlike the ZIP, ignores files it does
 not own. One table
@@ -483,7 +483,7 @@ included, whose `slice` shares memory): each works on its own copy.
 `tags` (minor 1) keeps what a sound file's tags say in words and `meta` has no field for, such as
 `{ "TRACKNUMBER": "3/12", "GENRE": "Podcast" }`: at most 500 names of 1 to 100 characters, as a Vorbis
 comment allows them (printable ASCII without `=` and `~`), each with a text of at most 65 536 UTF-16
-units. A file that has them is minor 1, or 2 with a curve (Curves); any other project stays minor 0, which every reader edits.
+units. A file that has them is minor 1, 2 with a curve (Curves) or 3 with a score (Media); any other project stays minor 0, which every reader edits.
 
 A name is the Vorbis comment's; an ID3v2.4 frame and a `LIST INFO` item that say the same have that
 name too: `TRACKNUMBER` (`TRCK`, `ITRK`), `DISCNUMBER` (`TPOS`), `GENRE` (`TCON`, `IGNR`),
@@ -672,7 +672,7 @@ other change:
   the clip's tooltip and the CLI's `check` warns `unknown_effect`. A known effect's `params` are
   strict.
 
-The minor that adds `effects` is a newer one to a reader of 1.2: it opens such a file read-only, as
+The minor that adds `effects` is a newer one to a reader of 1.3: it opens such a file read-only, as
 every newer minor.
 
 ## Media
@@ -750,6 +750,7 @@ without inflating it.
 | `ogg`     | `audio/ogg`   | Ogg Vorbis, Ogg Opus, Ogg FLAC |
 | `opus`    | `audio/opus`  | Ogg Opus |
 | `weba`    | `audio/webm`  | WebM audio (a browser recording) |
+| `gladmusic` | `application/vnd.gladoffice.music+json` | minor 3: a score, in either form of [gladmusic.md](gladmusic.md) (below) |
 
 The extension must agree with the bytes (audio-core's `mediaExtOf`: `RIFF`/`RF64`/`BW64` …
 `WAVE`, `fLaC`, an MPEG audio frame, `ftyp` at offset 4, an ADTS header, `OggS` (for
@@ -757,6 +758,13 @@ The extension must agree with the bytes (audio-core's `mediaExtOf`: `RIFF`/`RF64
 or ADTS file with one is FLAC or AAC, and a tag before anything else is MP3); a file that does
 not is refused. GladOffice names an
 Ogg Opus source `opus` and any other Ogg `ogg`.
+
+**A score** (minor 3). A clip may play a song: its source is the `.gladmusic` itself, told by its
+`"format": "gladmusic"` or its package's `mimetype`, and its sound is what the synthesizer makes
+of it from the first bar to the end of the last ring. `rate`, `channels` and `frames` are those
+of that rendering; a later synthesizer that gives another length is cut or padded to `frames` like
+any decoder (Decoding), so the clips stay in time. A reader without a synthesizer may play such a
+clip as silence, but keeps the file. A project without a score stays at the lower minor.
 
 **Not linked.** A source is always inside the package. Schema 1 has no link to a file
 elsewhere: a web page cannot open a path, a path names the user's folders when the file is

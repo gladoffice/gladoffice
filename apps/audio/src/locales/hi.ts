@@ -40,6 +40,7 @@ export default {
   solo: 'सोलो',
   ducking: 'डकिंग',
   trackCurves: 'Volume and pan over time',
+  editScore: 'संगीत संपादक में संपादित करें',
   pan: 'Pan',
   duckAmount: 'मात्रा (dB)',
   duckAttack: 'अटैक',

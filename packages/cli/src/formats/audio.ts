@@ -10,6 +10,7 @@ import {
   resample,
   type Channels,
 } from '@gladoffice/audio-core'
+import { isScoreBytes } from '@gladoffice/audio-core/score-bytes'
 import { keepImported } from '@gladoffice/audio-core/source-keep'
 import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
 import { encodeAudio, nativeMp3 } from '@gladoffice/audio-core/encoders/encode'
@@ -90,6 +91,10 @@ async function decodeAudioFile(
   file: string,
   env?: NodeJS.ProcessEnv,
 ): Promise<{ channels: Channels; sampleRate: number; bits: 16 | 24; format: AudioFileFormat }> {
+  if (isScoreBytes(bytes)) {
+    const { renderScoreSound } = await import('./music')
+    return { ...(await renderScoreSound(bytes)), bits: 16, format: 'gladmusic' }
+  }
   if (isWav(bytes) || isFlac(bytes)) {
     try {
       const decoded = isWav(bytes) ? readWav(bytes) : readFlac(bytes)
