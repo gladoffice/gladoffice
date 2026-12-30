@@ -540,6 +540,17 @@ describe('the image editor on use', () => {
       )
   })
 
+  it('the dialogs of adjustments, sizes and styles are one chunk, with every adjustment dialog', () => {
+    const chunk = (file: string) => sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`)
+    const folder = resolve(import.meta.dirname, '../../../packages/image-editor/src/adjust')
+    const names = readdirSync(folder).filter((name) => name.endsWith('.svelte'))
+    expect(names.length).toBeGreaterThan(5)
+    for (const name of names) expect(chunk(`adjust/${name}`), name).toBe('image-dialogs')
+    expect(chunk('size/ImageSize.svelte?svelte&type=style&lang.css')).toBe('image-dialogs')
+    expect(chunk('filters/FilterDialog.svelte')).toBeUndefined()
+    expect(chunk('adjust/session.svelte.ts')).toBeUndefined()
+  })
+
   it('each language of the late strings is a chunk of its own; English stays with its importer', () => {
     const late = (lang: string) =>
       sharedLibraryChunk(`/repo/packages/image-editor/src/late/locales/${lang}.ts`)
