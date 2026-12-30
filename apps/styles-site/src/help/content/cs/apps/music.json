@@ -11,7 +11,7 @@
     },
     {
       "label": "Hudební knihovna",
-      "text": "1 502 hotových skladeb k otevření jako kopie: 1 270 původních skladeb a 232 klasických děl podle partitur ve veřejné doméně."
+      "text": "Více než 3400 skladeb k otevření jako kopie, včetně klasických děl podle partitur ve veřejné doméně."
     },
     {
       "label": "Přiblížení",
@@ -84,14 +84,14 @@
     {
       "h2": "Otevírání dalších notových souborů",
       "paragraphs": [
-        "Při otevření souboru MusicXML, ať je komprimovaný (`.mxl`) nebo ne, souboru MIDI či ABC ho aplikace převede na vlastní partituru. **Zpráva o převodu** podle partu a taktu uvádí vše, co nebylo možné přenést přesně. Noty se nikdy nedomýšlejí ani neopravují.",
+        "Při otevření souboru MusicXML, ať je komprimovaný (`.mxl`) nebo ne, souboru MIDI či ABC ho aplikace převede na vlastní partituru a v případě potřeby zobrazí **Zprávu o převodu** podle partu a taktu. Noty se nikdy nedomýšlejí ani neopravují.",
         "Běžný soubor `.xml` se z úvodní stránky otevře v aplikaci Kód a text. MusicXML uložený jako `.xml` otevřete přes Soubor › Importovat… v aplikaci Hudba a noty."
       ]
     },
     {
       "h2": "Omezení",
       "paragraphs": [
-        "Aplikace neotevírá zvukové soubory: MP3, WAV a další zvukové formáty se otevírají v [aplikaci Zvuk](apps/audio). Nepřevádí nahrávku na noty.",
+        "MP3, WAV a další zvukové soubory se otevírají v [aplikaci Zvuk](apps/audio). V aplikaci Hudba a noty použijte Přidat referenční nahrávku…, abyste mohli hrát s ní, nebo Nahrát melodii či Melodie ze zvukového souboru…, abyste melodii převedli na noty.",
         "Text písně se zachová a vytiskne, ale hlasy jej nezpívají. Pro soubor MuseScore `.mscz` exportujte MusicXML z MuseScore a otevřete jej."
       ]
     }

@@ -649,6 +649,8 @@ export const es = {
     'No hay títulos (Título 1-6) en el documento; no se puede generar la tabla de contenido.',
   ribbonTocNotFound:
     'No se encontró ningún campo de tabla de contenido para actualizar; insértala primero con el botón «Tabla de contenido».',
+  ribbonTocFieldUnread:
+    'La tabla no se actualizó: no se pudo leer el marcador o los niveles que indica su campo.',
   ribbonTocFieldLabel: 'Campo de tabla de contenido',
   ribbonIndexFieldLabel: 'Campo de índice',
   ribbonFootnote: 'Insertar nota al pie',
@@ -823,6 +825,16 @@ export const es = {
   ribbonAcceptTip: 'Aceptar cambios ({count} en total)',
   ribbonAcceptOne: 'Aceptar este cambio',
   ribbonAcceptAll: 'Aceptar todos los cambios',
+  ribbonAlsoIn: 'También en: {places}',
+  ribbonAlsoHeaders: 'encabezados',
+  ribbonAlsoFooters: 'pies de página',
+  ribbonAlsoFootnotes: 'notas al pie',
+  ribbonAlsoEndnotes: 'notas al final',
+  ribbonAlsoComments: 'comentarios',
+  ribbonAlsoBody: 'cuadros de texto, tablas y secciones',
+  ribbonAlsoStyles: 'estilos',
+  ribbonAlsoLists: 'definiciones de lista',
+  ribbonAlsoBlocks: 'bloques de creación',
   ribbonReject: 'Rechazar',
   ribbonRejectTip: 'Rechazar cambios ({count} en total)',
   ribbonRejectOne: 'Rechazar este cambio',
@@ -962,6 +974,11 @@ export const es = {
   ribbonSelectCell: 'Seleccionar celda',
   ribbonRowHeightIs: 'El alto es',
   ribbonReadOnlyEdit: 'El documento es de solo lectura; las tablas no se pueden cambiar',
+  ribbonNestedUntracked: 'El control de cambios no registra las modificaciones en tablas anidadas.',
+  ribbonCellLocked:
+    'Esta celda de tabla no se puede editar aquí porque contiene otra tabla o cambios controlados. Los cambios controlados se pueden aceptar o rechazar primero.',
+  ribbonCellMarks:
+    'Esta celda de tabla no se puede editar aquí porque contiene una marca de nota al pie, una ecuación o una guía fonética.',
   ribbonEditPictureInTab: 'Editar imagen en una pestaña nueva',
   ribbonEditInSvgVector: 'Editar en el editor de vector SVG',
   ribbonOpenInNewTab: 'Abrir en una pestaña nueva',

@@ -31,12 +31,12 @@
     {
       "glyph": "layout-grid",
       "title": "Layout automático e pontos de quebra",
-      "text": "Grupos com layout automático se reorganizam como na web. Se você mudar um elemento na largura de tablet ou celular, a alteração vale só para essa largura: oculte-o, mova-o para antes ou depois ou transforme uma linha em **Linha deslizante** ou **Acordeão**."
+      "text": "Grupos com layout automático se reorganizam como na web. Em sites, as alterações de layout feitas para tablet também valem para celulares, a menos que você as mude neles. Você pode ocultar um elemento, movê-lo para antes ou depois ou transformar uma linha em **Linha deslizante** ou **Acordeão**."
     },
     {
       "glyph": "scaling",
       "title": "Torne a página responsiva",
-      "text": "Um comando transforma uma página fixa em layout automático. Se não for possível convertê-la sem deslocar seu design, ela permanece como está e uma mensagem informa isso."
+      "text": "Na largura de computador, desmarque tudo e escolha Tornar página responsiva para transformar uma página fixa de site em layout automático. Se não for possível convertê-la sem deslocar seu design, ela permanece como está e uma mensagem informa isso."
     },
     {
       "glyph": "rows-3",
@@ -51,7 +51,7 @@
     {
       "glyph": "file-cog",
       "title": "Configurações do site",
-      "text": "Em Arquivo › Configurações do site…, defina o **Título do site**, o endereço, a descrição, a **Imagem de compartilhamento** para prévias de links, o **Favicon** e o idioma. Esses dados são exportados em cada página para que resultados de busca e links compartilhados exibam o site corretamente. **Enviar formulários para** define o destino do envio por POST ou GET."
+      "text": "Em Arquivo › Configurações do site…, defina o **Título do site**, o endereço, a descrição, a **Imagem de compartilhamento** para prévias de links, o **Favicon** e o idioma. Esses dados são exportados em cada página para que resultados de busca e links compartilhados exibam o site corretamente. **Enviar formulários para** define para onde vão os formulários. Para um endereço da web, escolha POST ou GET."
     },
     {
       "glyph": "sun-moon",
@@ -78,8 +78,8 @@
     {
       "h2": "Salvar e exportar",
       "paragraphs": [
-        "A pasta do site é um ZIP com `index.html`, as outras páginas, CSS e JavaScript compartilhados, tokens de design e as fontes e imagens usadas nas páginas. Os links entre arquivos são relativos, então o site funciona depois de extraído. Um README descreve as páginas para um desenvolvedor ou agente de IA.",
-        "O HTML único contém todos os estilos, scripts, fontes e imagens em um arquivo. Cada página vira uma seção, e os links entre páginas viram links internos.",
+        "A pasta do site é um ZIP com `index.html`, as outras páginas, CSS e JavaScript compartilhados, tokens de design e as imagens e fontes que ela pode incluir. Os links entre arquivos são relativos, então o site funciona depois de extraído. Um README descreve as páginas para um desenvolvedor ou agente de IA.",
+        "O HTML único inclui os estilos, scripts, imagens e fontes que pode incorporar. Talvez seja preciso instalar algumas fontes. Cada página vira uma seção, e os links entre páginas viram links internos.",
         "A opção **Projeto Astro** (em Para desenvolvedores) exporta o mesmo site como um projeto Astro: há uma página `.astro` por página do site, os textos de cada página ficam em um arquivo JSON editável, o CSS em `src/styles/` e as imagens, fontes e scripts em `public/`. Execute `npm install` e `npm run dev` para trabalhar no projeto e `npm run build` para gerar um site estático.",
         "Uma página exportada é dimensionada por CSS desde a primeira renderização, para que nunca salte quando um script roda. Páginas com layout automático se reorganizam; as demais são escaladas para a janela. Marque **Layout exato** para exportar cada página pixel por pixel."
       ]
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "Os formulários enviam dados para algum lugar?",
-      "a": "Somente ao destino escolhido. Em Arquivo › Configurações do site…, **Enviar formulários para** aceita um endereço da web ou `mailto:` e um método, POST ou GET. Os formulários exportados enviam os dados a esse destino. Sem endereço, não enviam nada. O GladOffice não opera um serviço de formulários, e o editor nunca envia formulários por conta própria."
+      "a": "Somente ao destino escolhido. Em Arquivo › Configurações do site…, **Enviar formulários para** aceita um endereço da web (POST ou GET) ou um endereço `mailto:` (somente POST). Sem endereço, os formulários não enviam nada. O GladOffice não opera um serviço de formulários, e o editor nunca envia formulários por conta própria."
     },
     {
       "q": "Posso criar telas de apps móveis?",

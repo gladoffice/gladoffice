@@ -144,7 +144,7 @@ function readFrame(doc: PdfDocument, annot: number, appearance: string): Frame {
 function layOut(
   fonts: EmbeddedText,
   text: string,
-  { layout, size: fixedSize }: UndrawnText,
+  { layout, size: fixedSize }: Exclude<UndrawnText, { layout: 'stamp' }>,
   frame: Frame,
 ): string[] {
   const { left, right, top, bottom, zeros } = frame;
@@ -236,12 +236,27 @@ async function setAppearance(
 }
 
 async function drawText(doc: PdfDocument, annot: number, drawing: UndrawnText): Promise<void> {
+  const fonts = new EmbeddedText();
+  if (drawing.layout === 'stamp') {
+    const { left, bottom, right, top } = readAnnotRect(doc, annot);
+    const line = fonts.line(drawing.text.normalize());
+    const size = Math.min((top - bottom) * 0.55, (right - left - 16) / line.width);
+    const x = (left + right - line.width * size) / 2;
+    const y = (bottom + top) / 2 - CENTRE * size;
+    const { r, g, b } = drawing.color;
+    const rgb = [r, g, b].map((n) => (n / 255).toFixed(4)).join(' ');
+    return setAppearance(
+      doc,
+      annot,
+      `${appearanceOf(doc, annot)}\nBT ${rgb} rg ${x} ${y} Td ${line.show(size.toFixed(3))} ET`,
+      fonts,
+    );
+  }
   const { layout, render } = drawing;
   // a Korean syllable typed as its letters has a glyph as a whole only
   const text = Array.isArray(drawing.text)
     ? drawing.text.map((label) => label.normalize())
     : drawing.text.normalize();
-  const fonts = new EmbeddedText();
   const show = (block: string, lines: string) =>
     `BT\n${/^[-\d. ]+ (?:g|rg|k)$/m.exec(block)?.[0] ?? ''}\n${lines}\nET`;
   let appearance: string;

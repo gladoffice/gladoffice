@@ -44,7 +44,7 @@
       "text": "Konverter belum mencantumkan hal yang tidak terbawa, jadi periksa dokumen sebelum mengirimnya."
     },
     {
-      "text": "Makro tidak dibawa, karena DOCX tidak bisa memuatnya. Simpan sebagai Dokumen Word dengan Makro (.docm) jika memerlukan jenis berkas yang bisa."
+      "text": "Makro hilang saat Anda membuka DOC. Menyimpan sebagai Dokumen Word dengan Makro (.docm) tidak dapat mengembalikannya."
     },
     {
       "text": "Tab `.doc` mempertahankan riwayat urungkan. Saat `.docx` dibuka, riwayatnya masih kosong."

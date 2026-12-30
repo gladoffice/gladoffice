@@ -1,8 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Extraction layer — the ONLY layer that talks to PDFium. Produces plain data
  * (chars, images, page geometry, quality flags) for the pure-geometry analysis
  * layer. No filesystem access; the initialized wasm module comes from the caller.
  */
+import { tagColumns } from '../glad/tagged-cells'
 import { detectVectorRegions } from '../analyze/vector'
 import type { Rect } from '../geometry'
 import {
@@ -15,6 +18,7 @@ import {
   printContentBox,
   rectArea,
 } from '../geometry'
+import { isLargeTick } from '../glad/large-ticks'
 import type { PdfChar, PageRender, RawPath, RawSubpath } from '../ir'
 import { pageAnchorName } from '../ir'
 import { isEastAsianScript, scriptOf } from '../script'
@@ -360,7 +364,7 @@ function regionHasDarkInk(m: PdfiumModule, page: number, region: Rect): boolean 
   }
 }
 
-function readChars(m: PdfiumModule, textPage: number): PdfChar[] {
+function readChars(m: PdfiumModule, textPage: number, columns?: Map<number, number>): PdfChar[] {
   const count = m._FPDFText_CountChars(textPage)
   const chars: PdfChar[] = []
   if (count <= 0) return chars
@@ -485,6 +489,7 @@ function readChars(m: PdfiumModule, textPage: number): PdfChar[] {
         script: scriptOf(code),
         pdfCharIndex: i,
         textObjId: serial,
+        tableColumn: columns?.get(m._FPDFPageObj_GetMarkedContentID(obj)),
       })
     }
   } finally {
@@ -2150,10 +2155,11 @@ export function renderPageWithoutTextPng(
   }
 }
 
-function probeStructTree(m: PdfiumModule, page: number): boolean {
+function probeStructTree(m: PdfiumModule, page: number, columns?: Map<number, number>): boolean {
   const tree = m._FPDF_StructTree_GetForPage(page)
   if (!tree) return false
   const hasChildren = m._FPDF_StructTree_CountChildren(tree) > 0
+  if (columns) tagColumns(m, tree, columns)
   m._FPDF_StructTree_Close(tree)
   return hasChildren
 }
@@ -2615,7 +2621,7 @@ function readWidgetChars(m: PdfiumModule, doc: number, page: number): WidgetChar
             continue
           }
           const side = Math.max(box.x1 - box.x0, box.y1 - box.y0)
-          if (side < WIDGET_BOX_MIN_PT || side > WIDGET_BOX_MAX_PT) continue
+          if (side < WIDGET_BOX_MIN_PT || (side > WIDGET_BOX_MAX_PT && !isLargeTick(box))) continue
           // IsChecked misses widgets whose value lives on the parent field
           // dict only — the appearance state name is the standard fallback
           // ('Off' = unchecked, any on-state name = checked)
@@ -2707,11 +2713,13 @@ export function extractPage(
     const { dx, dy } = pageOriginOffset(m, page)
     const shifted = dx !== 0 || dy !== 0
 
+    const columns = options.cellData ? new Map<number, number>() : undefined
+    const hasStructTree = probeStructTree(m, page, columns)
     const textPage = m._FPDFText_LoadPage(page)
     let chars: PdfChar[] = []
     try {
       if (textPage) {
-        chars = readChars(m, textPage)
+        chars = readChars(m, textPage, columns)
         // link rects are raw page space like the char boxes: tag before any shift/rotation
         tagLinkChars(chars, readLinkAnnots(m, doc, page))
         // crop-origin shift BEFORE the ink check: it renders in crop space
@@ -3144,7 +3152,7 @@ export function extractPage(
       degraded: quality.degraded,
       degradedReason: quality.reason,
       scanned: quality.scanned,
-      hasStructTree: probeStructTree(m, page),
+      hasStructTree,
       render,
       vectorRegions,
       badUnicodeRatio: quality.badUnicodeRatio,

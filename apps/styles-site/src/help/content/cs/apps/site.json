@@ -31,12 +31,12 @@
     {
       "glyph": "layout-grid",
       "title": "Automatické rozložení a body zlomu",
-      "text": "Skupiny s automatickým rozložením se přizpůsobují stejně jako na webu. Úprava prvku při šířce tabletu nebo telefonu se projeví jen při této šířce: prvek můžete skrýt, přesunout v pořadí, případně z řádku udělat **Posuvný řádek** nebo **Rozbalovací panel**."
+      "text": "Skupiny s automatickým rozložením se přizpůsobují stejně jako na webu. U webů platí úpravy rozložení pro tablet i pro telefony, dokud je tam nezměníte. Prvek můžete skrýt, přesunout v pořadí, případně z řádku udělat **Posuvný řádek** nebo **Rozbalovací panel**."
     },
     {
       "glyph": "scaling",
       "title": "Vytvořte responzivní stránku",
-      "text": "Jediný příkaz převede pevnou stránku na automatické rozložení. Pokud převod není možný bez posunutí návrhu, stránka zůstane původní a hlášení to oznámí."
+      "text": "Při šířce pro počítač zrušte veškerý výběr a zvolte Převést na responzivní stránku, čímž pevnou stránku webu převedete na automatické rozložení. Pokud převod není možný bez posunutí návrhu, stránka zůstane původní a hlášení to oznámí."
     },
     {
       "glyph": "rows-3",
@@ -51,7 +51,7 @@
     {
       "glyph": "file-cog",
       "title": "Nastavení webu",
-      "text": "Soubor › Nastavení webu… nastavuje **Název webu**, adresu, popis, **Obrázek pro sdílení** v náhledech odkazů, **Ikonu webu** a jazyk. Export zapíše tyto údaje do každé stránky pro správné zobrazení ve výsledcích vyhledávání a ve sdílených odkazech. **Odesílat formuláře na** nastavuje cílovou adresu a metodu POST nebo GET."
+      "text": "Soubor › Nastavení webu… nastavuje **Název webu**, adresu, popis, **Obrázek pro sdílení** v náhledech odkazů, **Ikonu webu** a jazyk. Export zapíše tyto údaje do každé stránky pro správné zobrazení ve výsledcích vyhledávání a ve sdílených odkazech. **Odesílat formuláře na** nastavuje, kam formuláře putují. U webové adresy zvolte POST nebo GET."
     },
     {
       "glyph": "sun-moon",
@@ -78,8 +78,8 @@
     {
       "h2": "Ukládání a export",
       "paragraphs": [
-        "Složka webu je ZIP s `index.html`, dalšími stránkami, společným CSS a JavaScript, tokeny návrhu a písmy a obrázky použitými ve stránkách. Odkazy mezi soubory jsou relativní, takže web po rozbalení funguje. README popisuje stránky vývojáři nebo agentovi AI.",
-        "Jediný soubor HTML obsahuje všechny styly, skripty, písma i obrázky. Každá stránka se stane oddílem a odkazy mezi stránkami odkazy uvnitř souboru.",
+        "Složka webu je ZIP s `index.html`, dalšími stránkami, společným CSS a JavaScript, tokeny návrhu a obrázky a písmy, které lze zahrnout. Odkazy mezi soubory jsou relativní, takže web po rozbalení funguje. README popisuje stránky vývojáři nebo agentovi AI.",
+        "Jediný soubor HTML obsahuje styly, skripty, obrázky a písma, která lze vložit. Některá písma může být potřeba nainstalovat. Každá stránka se stane oddílem a odkazy mezi stránkami odkazy uvnitř souboru.",
         "Volba **Projekt Astro** (ve skupině Pro vývojáře) uloží tentýž web jako projekt Astro: každá stránka má svůj soubor `.astro` a texty k úpravám v souboru JSON, styly CSS jsou v `src/styles/` a obrázky, písma a skripty v `public/`. Pro práci na projektu spusťte `npm install` a `npm run dev`, pro sestavení statického webu spusťte `npm run build`.",
         "Exportovaná stránka má velikost určenou CSS od prvního vykreslení, takže při spuštění skriptu nikdy neposkočí. Stránky s automatickým rozložením se přeskupují; ostatní mění měřítko podle okna. Zaškrtněte **Přesné rozvržení**, aby se každá stránka exportovala pixel po pixelu."
       ]
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "Odesílají formuláře někam data?",
-      "a": "Jen na adresu, kterou určíte. V nabídce Soubor › Nastavení webu… lze v poli **Odesílat formuláře na** nastavit webovou adresu nebo adresu `mailto:` a metodu POST nebo GET. Exportované formuláře odesílají data tam. Bez adresy nic neodesílají. GladOffice neprovozuje formulářovou službu a samotný editor formuláře nikdy neodesílá."
+      "a": "Jen na adresu, kterou určíte. V nabídce Soubor › Nastavení webu… přijímá pole **Odesílat formuláře na** webovou adresu (POST nebo GET) nebo adresu `mailto:` (jen POST). Bez adresy formuláře nic neodesílají. GladOffice neprovozuje formulářovou službu a samotný editor formuláře nikdy neodesílá."
     },
     {
       "q": "Mohu navrhovat obrazovky mobilních aplikací?",

@@ -53,6 +53,7 @@
         type="button"
         data-command="svg.tool.{tool.name}"
         aria-label={t(tool.labelKey)}
+        aria-pressed={active === tool.name}
         disabled={tool.name === 'bone' && animate}
         title={t(tool.name === 'bone' && animate ? 'bones.toolDesignOnly' : 'tool.tooltip', {
           tool: t(tool.labelKey),

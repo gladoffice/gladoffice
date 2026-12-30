@@ -27,7 +27,7 @@
       "text": "Wygląd rysunku w postaci renderowanej przez przeglądarkę."
     },
     {
-      "text": "Rozmiar określony przez szerokość i wysokość SVG, do 4096 pikseli na dłuższym boku."
+      "text": "Rozmiar SVG do tych limitów. Chrome i Edge na komputerze: 8192 px na bok, łącznie 50 megapikseli. W pozostałych przypadkach: 4096 px na bok."
     },
     {
       "text": "Zmiany dodane w aplikacji Obraz, takie jak warstwa z kolorowym tłem."
@@ -62,7 +62,7 @@
     },
     {
       "q": "Jaki rozmiar będzie miał JPG?",
-      "a": "Szerokość i wysokość określone w SVG, do 4096 pikseli na dłuższym boku. Obraz › Rozmiar obrazu… może je zmienić po otwarciu SVG, ale powiększone piksele są nieostre; aby uzyskać ostry większy JPG, najpierw zwiększ szerokość i wysokość w SVG."
+      "a": "Rozmiar ustawiony w SVG, w granicach podanych wyżej. Obraz › Rozmiar obrazu… może go zmienić po otwarciu SVG, ale powiększone piksele są nieostre; aby uzyskać ostry większy JPG, najpierw zwiększ szerokość i wysokość w SVG."
     }
   ],
   "related": [

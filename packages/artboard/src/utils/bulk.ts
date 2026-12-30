@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
+import { MERGE_FIELD as FIELD } from '@gladoffice/platform/text'
 import type { CanvasElement, Page } from '../types'
 import { forEachElement } from './pages'
 import { clonePageWithNewIds } from './resize'
@@ -10,8 +11,6 @@ import { replaceText } from '../text/runs'
  * data row with the placeholders filled in — certificates, name badges,
  * invitations, price cards…
  */
-
-const FIELD = /\{\{\s*([^{}]+?)\s*\}\}/g
 
 /** Parse CSV / TSV (RFC 4180 quoting; delimiter auto-detected). */
 export function parseCsv(text: string): string[][] {

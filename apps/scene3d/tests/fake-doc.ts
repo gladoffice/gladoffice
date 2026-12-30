@@ -370,6 +370,11 @@ export class FakeView implements SceneViewLike {
     this.shading = shading
   }
   setView() {}
+  /** what `beside` answers next: how far right the new object goes */
+  nextBeside: number | null = null
+  beside() {
+    return this.nextBeside
+  }
   /** what each frame() call framed */
   framed: string[][] = []
   frame(ids: readonly string[]) {

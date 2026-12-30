@@ -97,13 +97,16 @@ export async function removeHiddenData(
   kind: Kind,
   categories: readonly HiddenCategory[],
   checkedParts?: Record<string, Uint8Array>,
+  missing: string[] = [],
+  pivots: string[] = [],
 ): Promise<Uint8Array> {
   if (!categories.length) return bytes
   if (!checkedParts) await assertOfficeZip(bytes, kind)
   const pkg = Pkg.open(bytes, checkedParts)
   for (const category of HIDDEN_DATA_CATEGORIES) {
     const handler = HANDLERS[kind][category]
-    if (handler && categories.includes(category) && handler.inspect(pkg)) handler.remove(pkg)
+    if (handler && categories.includes(category) && handler.inspect(pkg))
+      handler.remove(pkg, missing, pivots)
   }
   return pkg.save(kind)
 }

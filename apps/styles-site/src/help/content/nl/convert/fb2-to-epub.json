@@ -57,7 +57,7 @@
     },
     {
       "q": "Kan ik .fbz- of .fb2.zip-bestanden openen?",
-      "a": "Niet rechtstreeks. Open een `.fb2.zip` in de [app Archief](apps/archive) en dubbelklik op de `.fb2` erin. Die opent in de app E-book, waar je als EPUB kunt opslaan. Een `.fbz` is ook een ZIP, maar GladOffice opent die extensie niet. Hernoem eerst een kopie zodat die eindigt op `.zip`."
+      "a": "Open een `.fbz` rechtstreeks. Open een `.fb2.zip` in de [app Archief](apps/archive) en dubbelklik op de `.fb2` erin. Sla die in de app E-book op als EPUB."
     }
   ],
   "related": [

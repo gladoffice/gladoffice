@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 import { createElement, act } from 'react'
 import { createRoot } from 'react-dom/client'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import { ImageVisual } from '../src/renderer/WorkbookVisuals'
 import { remotePicturePlaceholder } from '../src/renderer/remote-image'
@@ -51,4 +52,11 @@ it('a linked workbook picture renders the remote placeholder without reading med
     await act(async () => root.unmount())
     vi.unstubAllGlobals()
   }
+})
+
+it('a picture fills its frame, also one stretched by an edge', () => {
+  const visual = { id: 'v1', kind: 'image', mediaDataUrl: 'data:image/png;base64,AA==' }
+  const file = { sessionId: 'session', visuals: [] }
+  const markup = renderToStaticMarkup(createElement(ImageVisual, { file, visual } as never))
+  expect(markup).toContain('object-fit:fill')
 })

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::{
     calc_result::CalcResult,
     expressions::{parser::Node, token::Error, types::CellReferenceIndex},
@@ -86,7 +88,6 @@ impl<'a> Model<'a> {
             args,
             cell,
             |acc, value| acc.unwrap_or(true) && value,
-            Some(false),
         )
     }
 
@@ -95,12 +96,11 @@ impl<'a> Model<'a> {
             args,
             cell,
             |acc, value| acc.unwrap_or(false) || value,
-            Some(true),
         )
     }
 
     pub(crate) fn fn_xor(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
-        self.logical_nary(args, cell, |acc, value| acc.unwrap_or(false) ^ value, None)
+        self.logical_nary(args, cell, |acc, value| acc.unwrap_or(false) ^ value)
     }
 
     /// Base function for AND, OR, XOR. These are all n-ary functions that perform a boolean operation on a series of
@@ -112,7 +112,7 @@ impl<'a> Model<'a> {
     /// - Number: 0 is FALSE, all other values are TRUE.
     /// - Range: Each cell in the range is evaluated as if they were individual arguments with some caveats
     /// - Empty arg: FALSE
-    /// - Empty cell & String: Ignored, behaves exactly like the argument wasn't passed in at all
+    /// - Empty cells and referenced strings: Ignored, behaves exactly like the argument wasn't passed in at all
     /// - Error: Propagated
     ///
     /// If no arguments are provided, or all arguments are ignored, the function returns a #VALUE! error
@@ -120,13 +120,11 @@ impl<'a> Model<'a> {
     /// **`fold_fn`:** The function that combines the running result with the next value boolean value. The running result
     /// starts as `None`.
     ///
-    /// **`short_circuit_value`:** If the running result reaches `short_circuit_value`, the function returns early.
     fn logical_nary(
         &mut self,
         args: &[Node],
         cell: CellReferenceIndex,
         fold_fn: fn(Option<bool>, bool) -> bool,
-        short_circuit_value: Option<bool>,
     ) -> CalcResult {
         if args.is_empty() {
             return CalcResult::new_args_number_error(cell);
@@ -169,24 +167,16 @@ impl<'a> Model<'a> {
                                     }
                                 }
                             }
-                            if let (Some(current_result), Some(short_circuit_value)) =
-                                (result, short_circuit_value)
-                            {
-                                if current_result == short_circuit_value {
-                                    return CalcResult::Boolean(current_result);
-                                }
-                            }
                         }
                     }
                 }
                 error @ CalcResult::Error { .. } => return error,
                 CalcResult::EmptyArg => result = Some(result.unwrap_or(false)),
-                // Strings are ignored unless they are "TRUE" or "FALSE" (case insensitive). EXCEPT if the string value
-                // comes from a reference, in which case it is always ignored regardless of its value.
-                CalcResult::String(..) => {
+                value @ CalcResult::String(_) => {
                     if !matches!(arg, Node::ReferenceKind { .. }) {
-                        if let Ok(f) = self.get_boolean(arg, cell) {
-                            result = Some(fold_fn(result, f));
+                        match self.cast_to_bool(value, cell) {
+                            Ok(f) => result = Some(fold_fn(result, f)),
+                            Err(error) => return error,
                         }
                     }
                 }
@@ -201,12 +191,6 @@ impl<'a> Model<'a> {
                 }
             }
 
-            if let (Some(current_result), Some(short_circuit_value)) = (result, short_circuit_value)
-            {
-                if current_result == short_circuit_value {
-                    return CalcResult::Boolean(current_result);
-                }
-            }
         }
 
         if let Some(result) = result {

@@ -10,8 +10,13 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { importMarkdownFile, exportMarkdownFile } from '../src/renderer/markdown-files'
 import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
+import { buildDocBytes } from '../src/renderer/doc-bytes'
+import { computeListMarkerInfos } from '@gladoffice/docs-core/editor/numbering'
 import { importHtml } from '../src/renderer/html-import'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
+import { createTextFormatAdapter } from '../src/web/text-format-adapter'
+import { parseDocx, readSections } from '@gladoffice/docx-engine'
+import { fileActionContext } from './helpers/save-editor'
 
 // jsdom has no ClipboardEvent; ProseMirror's pasteHTML only needs the constructor
 ;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
@@ -22,12 +27,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
-async function open(
-  text: string,
-  encoding = 'utf-8' as 'utf-8' | 'utf-16le' | 'utf-16be',
-  bom = false,
-) {
-  const imported = await importMarkdownFile(encodeText(text, encoding, bom))
+function editing(imported: Awaited<ReturnType<typeof importMarkdownFile>>) {
   expect(imported.ok, JSON.stringify(imported.diagnostics)).toBe(true)
   if (!imported.ok) throw new Error('Import failed')
   const editor = new Editor({
@@ -37,6 +37,15 @@ async function open(
     content: imported.document,
   })
   editors.push(editor)
+  return { editor, imported }
+}
+
+async function open(
+  text: string,
+  encoding = 'utf-8' as 'utf-8' | 'utf-16le' | 'utf-16be',
+  bom = false,
+) {
+  const { editor, imported } = editing(await importMarkdownFile(encodeText(text, encoding, bom)))
   const save = async () => {
     const result = await exportMarkdownFile(editor.getJSON(), imported.source)
     expect(result.ok, JSON.stringify(result.diagnostics)).toBe(true)
@@ -111,6 +120,47 @@ it('Markdown files keep a wrapped line wrapped, and a forced break forced', asyn
   expect((await view.save()).markdown).toBe(`# XTitle\n\n${body}`)
   // the canvas shows the lines of the file
   expect(view.editor.state.doc.child(1).textBetween(0, 20, '', '|')).toBe('Wrapped at a|fixed w')
+})
+
+async function asWord(view: ReturnType<typeof editing>) {
+  const { ctx, state } = fileActionContext(view.editor)
+  const { parsed } = view.imported
+  Object.assign(state, { doc: { parsed }, sections: readSections(parsed) })
+  return parseDocx((await buildDocBytes(ctx))!)
+}
+
+it('plain text saved as Word reopens with the direction of each line', async () => {
+  const txt = createTextFormatAdapter('txt')
+  const bytes = encodeText('42 مرحبا ABC\nEnglish שלום\nשלום', 'utf-8', false)
+  const view = editing(await txt.importFile(bytes))
+  const { blocks } = await asWord(view)
+  const lines = blocks.filter((b) => b.type === 'paragraph')
+  expect(lines.map((b) => !!b.format?.bidi)).toEqual([true, false, true])
+  const text = await txt.exportFile(view.editor.getJSON(), view.imported.source)
+  expect(text.ok && text.bytes).toEqual(bytes)
+})
+
+it('right-to-left text of a Markdown file is saved as Word with its direction, and the file holds none', async () => {
+  const body = 'שלום ABC עולם.\n\n- פריט iPhone 15\n\n| תא X |\n| --- |\n| b |\n\nPlain\n'
+  const view = await open(body)
+  view.editor.commands.insertContentAt(view.editor.state.doc.content.size - 1, ' text')
+  const xml = (await asWord(view)).internal.documentXml
+  const paragraphs = xml.match(/<w:p[ >].*?<\/w:p>/gs)!.map((p) => ({
+    bidi: p.includes('<w:bidi/>'),
+    latin: p
+      .match(/<w:r[ >].*?<\/w:r>/gs)!
+      .filter((run) => !run.includes('<w:rtl/>'))
+      .map((run) => run.replace(/<[^>]*>/g, '')),
+  }))
+  expect(paragraphs).toEqual([
+    { bidi: true, latin: ['ABC'] },
+    { bidi: true, latin: ['iPhone 15'] },
+    // the page draws an unmarked cell from the left
+    { bidi: false, latin: [' X'] },
+    { bidi: false, latin: ['b'] },
+    { bidi: false, latin: ['Plain text'] },
+  ])
+  expect((await view.save()).markdown).toBe(body.replace('Plain', 'Plain text'))
 })
 
 it('a wrapped paragraph gets no forced break when pasted, rewritten by the agent or saved as Word', async () => {
@@ -469,6 +519,27 @@ it('Markdown ordered starts are visible in the editing numbering definitions', a
   expect(definition.startOverrides[0] ?? definition.levels[0].start).toBe(7)
 })
 
+it('HTML import keeps the ordered start in Word', async () => {
+  const html = await importHtml('<ol start="5"><li>Five</li><li>Six</li></ol>')
+  if (!html.ok) throw new Error(JSON.stringify(html.diagnostics))
+  const id = html.document.content![0].attrs!.numId
+  expect(html.parsed.numbering.get(String(id))?.startOverrides[0]).toBe(5)
+})
+
+it('HTML import keeps the values of list items in Word', async () => {
+  const html = await importHtml(
+    '<ol start="5"><li>Five</li><li value="7">Seven<ol><li>a</li><li value="4">d</li></ol></li><li>Eight</li></ol>',
+  )
+  if (!html.ok) throw new Error(JSON.stringify(html.diagnostics))
+  const items = html.document.content!.map(({ attrs }) => ({
+    numId: String(attrs!.numId),
+    ilvl: Number(attrs!.ilvl),
+  }))
+  expect(computeListMarkerInfos(items, html.parsed.numbering).map((m) => m?.value)).toEqual([
+    5, 7, 1, 4, 8,
+  ])
+})
+
 it('Markdown lists preserve native item splitting and newly inserted nested lists', async () => {
   const view = await open('7. Seven\n')
   view.editor.commands.setTextSelection(4)
@@ -719,10 +790,24 @@ it('Markdown export maps Word styles to quotes, fences, inline code and emphasis
         ],
       },
       p('Zitat', 'Localized quote'),
+      p('Src', 'if x:'),
+      p('Src', '    y()'),
+      // Markdown has six levels
+      { ...p(null, 'Appendix A Tables'), type: 'docHeading', attrs: { level: 9 } },
+      // a grey box is a remark
+      {
+        type: 'docParagraph',
+        attrs: { shadingFill: 'F2F2F2', borders: 'tblr' },
+        content: [
+          { type: 'text', text: 'Read', marks: [{ type: 'bold' }] },
+          { type: 'text', text: ' it' },
+        ],
+      },
     ],
   }
   const styles = new Map([
     ['Zitat', { styleId: 'Zitat', name: 'Quote', type: 'paragraph' as const }],
+    ['Src', { styleId: 'Src', name: 'Source Code', type: 'paragraph' as const }],
   ])
   const source = {
     id: 'save-as',
@@ -736,7 +821,8 @@ it('Markdown export maps Word styles to quotes, fences, inline code and emphasis
   if (!result.ok) throw new Error('Export failed')
   expect(result.markdown).toBe(
     '> First quoted\n>\n> Second quoted\n\nBetween\n\n```\nline 1\nline 2\n```\n\n' +
-      '`code` *em* **strong** zitat\n\n> Localized quote\n',
+      '`code` *em* **strong** zitat\n\n> Localized quote\n\n```\nif x:\n    y()\n```\n\n' +
+      '###### Appendix A Tables\n\n**Read** it\n',
   )
 })
 

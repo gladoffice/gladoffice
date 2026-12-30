@@ -41,15 +41,15 @@ function flow(withBreak: boolean) {
 
 describe('section-break paragraph with a page break (docs-word-fidelity 4)', () => {
   it('a section-break strip holding a page break turns the page after it', () => {
-    const { blocks, sectBreaks } = measureBlocks(flow(true), 0, 1)
-    expect(sectBreaks.has(7)).toBe(true)
-    expect(blocks).toHaveLength(3)
+    const pm = flow(true)
+    const { blocks } = measureBlocks(pm, 0, 1, new Set([pm.children[1]!]))
+    expect(blocks.map((b) => b.section)).toEqual([0, 0, 1])
     expect(blocks[1].breakAfter).toBe(true)
   })
 
   it('an empty section-break strip stays out of the flow', () => {
-    const { blocks, sectBreaks } = measureBlocks(flow(false), 0, 1)
-    expect(sectBreaks.has(7)).toBe(true)
-    expect(blocks).toHaveLength(2)
+    const pm = flow(false)
+    const { blocks } = measureBlocks(pm, 0, 1, new Set([pm.children[1]!]))
+    expect(blocks.map((b) => b.section)).toEqual([0, 1])
   })
 })

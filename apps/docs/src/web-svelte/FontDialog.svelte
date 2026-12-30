@@ -26,6 +26,7 @@
   import Dropdown from './DialogDropdown.svelte'
   import FontField from './FontField.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
+  import { tabList } from '@gladoffice/ui/tab-keys'
   import { parseUnitValue } from '@gladoffice/ui/units'
 
   let {
@@ -221,7 +222,7 @@
   {onClose}
   returnFocus={returnFocus ?? target.view.dom}
 >
-  <div class="dlg-tabs" role="tablist">
+  <div class="dlg-tabs" role="tablist" aria-label={t('appFontDialogTitle')} {@attach tabList}>
     {#each ['font', 'advanced'] as kind}
       <button
         type="button"

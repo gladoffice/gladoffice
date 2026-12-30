@@ -29,6 +29,8 @@ const DECORATION_MUTATIONS = new Set([
   'sheet.mutation.delete-table',
   'sheet.mutation.set-sheet-table',
   'sheet.mutation.set-table-filter',
+  'sheet.mutation.add-range-theme',
+  'sheet.mutation.remove-range-theme',
   'sheet.mutation.update-note',
   'sheet.mutation.update-note-position',
   'sheet.mutation.remove-note',

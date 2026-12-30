@@ -73,7 +73,7 @@ describe('escaped shared strings through the gateway', () => {
     const sheet = await zip.file('xl/worksheets/sheet1.xml')?.async('text')
     expect(sheet).toContain('<t xml:space="preserve">A_x000D_B_x0007__x005F_x0041_</t>')
     expect(await zip.file('xl/sharedStrings.xml')?.async('text')).toBe(
-      PARTS['xl/sharedStrings.xml'],
+      PARTS['xl/sharedStrings.xml']!.replace(/<si>.*?<\/si>/s, '<si><t/></si>'),
     )
     const reread = await readBasicWorkbook(mutation.buffer)
     expect(reread.snapshot.sheets[0]?.cells.A1?.value).toBe('A\nB\u0007_x0041_')

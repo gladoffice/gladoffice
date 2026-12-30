@@ -64,7 +64,7 @@
   function submit() {
     if (disposed || !allowed) return
     finished = true
-    onSubmit(value.trim())
+    if (value !== initial) onSubmit(value.trim())
     onClose()
   }
   function keydown(event: KeyboardEvent) {

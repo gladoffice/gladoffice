@@ -87,7 +87,7 @@
     return n === null ? null : round(n)
   }
   function set(n: number): void {
-    if (n === value) return
+    if (!mixed && n === value) return
     value = n
     oninput?.(n)
   }

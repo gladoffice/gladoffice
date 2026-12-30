@@ -46,6 +46,7 @@ import { materialsOf } from '../io/dispose'
 import type { EditOverlay } from './edit-overlay'
 import type { Gizmo, GizmoMode, OnTransform } from './gizmo'
 import {
+  besideOthers,
   findNode,
   frameBox,
   frameDistance,
@@ -556,6 +557,12 @@ export class SceneView {
 
   focus() {
     this.canvas.focus()
+  }
+
+  /** where on x a new object goes to stand beside what it would stand in, or null */
+  beside(id: string): number | null {
+    const added = findNode(this.model, id)
+    return added ? besideOthers(added, this.model) : null
   }
 
   /** the view's centre on the ground (y = 0): where a library model is added */

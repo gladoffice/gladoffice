@@ -10,6 +10,7 @@ import {
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { buildLazyChangePlan } from '../src/renderer/lazy-plan'
 import { fillFormulaCostError } from '../src/renderer/formula-cost'
+import { useEngineParser } from './helpers/engine-parser'
 
 describe('offsetFormulaRefs (fill/copy reference semantics)', () => {
   it('shifts relative references by the copy offset', () => {
@@ -228,6 +229,7 @@ describe('buildLazyChangePlan range-level entries', () => {
 })
 
 describe('fillFormulaCostError', () => {
+  useEngineParser()
   const sheets = [{ name: 'Sheet1', rows: 88588, columns: 8 }]
 
   it('allows row-local relative formulas across a whole column', () => {

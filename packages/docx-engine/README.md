@@ -19,6 +19,7 @@ Exports `.` and the subpaths below:
 ## Layout
 
 - `src/`: `parse-*.ts` readers, `patch.ts`/`text-patch.ts` writers, `generate.ts` builders.
+- `src/glad/`: what GladOffice adds to the engine; `model.ts` holds our fields on upstream's types.
 - `src/vendor/emf-converter/`: vendored EMF converter (see its `README.md`).
 - `scripts/generate-fixtures.ts` (`bun run --filter @gladoffice/docx-engine fixtures`):
   writes `fixtures/generated/` at the repository root; regenerate, don't hand-edit.
@@ -30,8 +31,9 @@ Exports `.` and the subpaths below:
 
 ## Rules
 
-- Upstream GenOffice code (Apache-2.0): keep edits minimal so upstream fixes cherry-pick
-  cleanly, and put GladOffice additions in other packages. Every edited file says
+- Upstream GenOffice code (Apache-2.0), updated by a merge ([UPSTREAM.md](../../UPSTREAM.md)): code
+  of ours that the engine calls stands in `src/glad/` with a one-line hook in upstream's file, our
+  tests in `tests/glad/`, everything else in other packages. Every edited file says
   `Modified by GladOffice.` after its SPDX line ([AGENTS.md](../../AGENTS.md)). This README is Apache-2.0.
 
 ## Spec

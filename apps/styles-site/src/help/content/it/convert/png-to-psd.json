@@ -44,7 +44,7 @@
       "text": "Il PSD è RGB a 8 bit per canale e un PNG a 16 bit viene ridotto a 8."
     },
     {
-      "text": "Le immagini con il lato maggiore oltre 4096 pixel vengono ridimensionate a 4096 all'apertura."
+      "text": "Le immagini grandi si aprono ridotte. Chrome ed Edge su computer: 8192 px per lato, 50 megapixel in totale. Altrove: 4096 px per lato."
     }
   ],
   "sections": [

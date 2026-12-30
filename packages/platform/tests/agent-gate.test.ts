@@ -157,6 +157,14 @@ describe('the gate of a tool call', () => {
     expect(await t.call('r', 'set', t.set(2, 'y'), 3)).toContain('Fit your edit')
   })
 
+  it('a refusal asks to read first what it names without its words', async () => {
+    const t = await own()
+    t.edits.changed('Data B2:F400 first')
+    const refused = await t.call('r', 'set', t.set(1, 'x'), 1)
+    expect(refused).toMatch(/^stale: [^]*Data B2:F400 first/)
+    expect(refused).toContain('read first every place named above without all its words')
+  })
+
   it('a change nobody can name opens the gate only for a look at the whole document', async () => {
     const t = await own({ names: false })
     const before = t.st.lines

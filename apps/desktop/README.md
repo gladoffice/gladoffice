@@ -73,8 +73,10 @@ same core crate (docs/spec/mobile.md).
 - The page reaches the app only through the preload's `gladofficeDesktop`; a new command
   goes into `electron/commands.ts` with its validator and into the addon, never as an
   `ipcRenderer` call (docs/spec/desktop-electron.md, IPC calls).
-- `icons/` is rendered from `scripts/app-icon.svg` by
-  `bun run --filter @gladoffice/desktop icons` (needs `resvg`); do not edit the icons.
+- Run `node apps/desktop/scripts/icons.mjs` from the repository root to regenerate
+  `icons/`, the Android launcher, extension and web icons, and `og-image.png`.
+  It uses the workspace's sharp and ICO encoder, `scripts/app-icon.svg`, the 16 px
+  smile in the script and the web lockup. Edit the sources only.
 - Third-party licence texts under `scripts/native-notices/licenses/` stay as received.
 - A development run uses this checkout's addon in `electron/out/`, never cargo's shared
   target folder (docs/spec/desktop-electron.md, Security model).

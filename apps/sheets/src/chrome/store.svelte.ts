@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
 import type { Lang } from '@gladoffice/i18n'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { runChromeCommand, type RibbonContext } from './commands'
@@ -18,6 +19,7 @@ const IDLE_ACTIONS = new Proxy({} as ChromeActions, { get: () => noop })
 export class SheetsChrome {
   lang = $state<Lang>('en')
   aiAvailable = $state(false)
+  readonly printLayout = lazyPart(() => import('../renderer/print-settings'))
   /** Replaced wholesale on every publish; nothing mutates it in place. */
   snapshot = $state.raw<ChromeSnapshot>(EMPTY_SNAPSHOT)
   dialog = $state.raw<ChromeDialog | null>(null)

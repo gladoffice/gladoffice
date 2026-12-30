@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Enregistrer continue-t-il d’écrire du RTF après la conversion ?",
-      "a": "Oui. Après Enregistrer sous, l’onglet modifie le fichier RTF, et chaque enregistrement réécrit du RTF via le convertisseur."
+      "a": "Non. Enregistrer sous écrit une copie. Enregistrer continue de mettre à jour le DOCX d’origine."
     }
   ],
   "related": [

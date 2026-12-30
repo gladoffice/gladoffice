@@ -48,7 +48,7 @@
       "text": "Alleen afbeeldingen die als `data:`-adressen in de Markdown staan, komen in het boek. Een via bestandspad of webadres gekoppelde afbeelding wordt haar alternatieve tekst."
     },
     {
-      "text": "Via het menu Bestand wordt de bestandsnaam de titel van het boek. Batchconversie gebruikt in plaats daarvan de eerste kop, of de bestandsnaam als er geen kop is. Er wordt geen auteur ingesteld."
+      "text": "Via het menu Bestand wordt de bestandsnaam de titel van het boek. Bulkconversie gebruikt in plaats daarvan de eerste kop, of de bestandsnaam als er geen kop is. Er wordt geen auteur ingesteld."
     },
     {
       "text": "De boektaal wordt ingesteld op je GladOffice-interfacetaal."
@@ -73,7 +73,7 @@
     },
     {
       "q": "Kan ik de inhoudsopgave weglaten?",
-      "a": "Niet via het menu Bestand: de boeken die je daarmee maakt, tonen altijd Kop 1 en Kop 2. Schakel bij Batchconversie onder Instellingen › EPUB **Inhoudsopgave** uit. De navigatie van het boek toont dan alleen de hoofdstukken."
+      "a": "Niet via het menu Bestand: de boeken die je daarmee maakt, tonen altijd Kop 1 en Kop 2. Schakel bij Bulkconversie onder Instellingen › EPUB **Inhoudsopgave** uit. De navigatie van het boek toont dan alleen de hoofdstukken."
     }
   ],
   "related": [

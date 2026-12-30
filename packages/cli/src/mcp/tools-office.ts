@@ -3,6 +3,9 @@
 import { READ_UNITS } from '../length-units'
 import { OPS_JSON, READ_THEN_APPLY, type ToolSpec } from './tool-spec'
 
+const DOCS_INLINE =
+  ' Read the range with html enabled. For replaceBlocks, copy each <img data-keep="…"> of the replaced blocks where its picture, note mark or other object belongs, unchanged, including in cells, or omit it to delete it.'
+
 /** The table's office tools: info, convert, create, docs, merge, pdf, sheets, slides and render (in table order). */
 export const OFFICE_TOOLS: ToolSpec[] = [
   {
@@ -46,7 +49,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'sheet',
       { key: 'formatted', kind: 'boolean', description: 'xlsx→csv/tsv: shown text, not values' },
-      { key: 'region', description: 'xlsx→csv, csv→xlsx: XX, e.g. DE (US)' },
+      { key: 'region', description: 'xlsx→csv, csv→xlsx: XX, e.g. DE, US' },
       {
         key: 'delimiter',
         choices: ['auto', 'comma', 'semicolon', 'tab'],
@@ -130,7 +133,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'create_docx',
     command: 'create',
     description:
-      'Create a new Word document from Markdown (GFM; headings, lists, tables, images by relative path, $formulas$) or from a restricted-HTML fragment (tags per guide docs). Give exactly one of markdown, html or from. To edit an existing .docx: docs_apply.',
+      'Create a new Word document from Markdown (GFM; headings, lists, tables, images by relative path, $formulas$, footnotes [^1]) or from a restricted-HTML fragment (tags per guide docs). Give exactly one of markdown, html or from. To edit an existing .docx: docs_apply.',
     fixed: ['--type', 'docx'],
     options: [
       {
@@ -162,7 +165,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'create_xlsx',
     command: 'create',
     description:
-      'Create a new workbook from data: a 2-D array of cell values, { "sheets": [{ "name", "rows" }] } for several sheets, or a .csv/.json file. Strings starting with "=" are formulas. Give exactly one of data or from. Formatting, charts, more sheets: sheet_apply.',
+      'Create a new workbook from data: a 2-D array of cell values, { "sheets": [{ "name", "rows" }] } for several sheets, or a .csv/.json file. Strings starting with "=" are formulas; a date is the cell { "date": "2026-01-15" }. Give exactly one of data or from. Formatting, charts, more sheets: sheet_apply.',
     fixed: ['--type', 'xlsx'],
     options: [
       {
@@ -231,7 +234,8 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.',
+      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.' +
+      DOCS_INLINE,
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       'password',
@@ -255,7 +259,8 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Edit a .docx (or .gladdoc, written back in its form) with a batch of ops, listed in guide("docs"): read guide("docs", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two.',
+      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two.' +
+      DOCS_INLINE,
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       {
@@ -266,6 +271,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           'JSON array of ops, every entry with "op"; target is { "id": "<block id from docs_read>" } (stable across edits), { "blockIndexes": [n] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? }',
         required: true,
       },
+      'fingerprint',
       'track',
       'author',
       'password',
@@ -369,6 +375,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'JSON array of pdf ops, every entry with "op"',
         required: true,
       },
+      'fingerprint',
       'author',
       'password',
       'dry-run',
@@ -387,7 +394,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     options: [
       'sheet',
       'range',
-      'cols',
+      { key: 'cols', kind: 'string', description: 'only these columns of the range, e.g. A,C,E:G' },
       'max-rows',
       'where',
       'stats',
@@ -421,6 +428,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         typed: 'sheets-ops',
         description: 'JSON array of workbook DSL ops',
       },
+      'fingerprint',
       'password',
       'dry-run',
       'out',
@@ -471,6 +479,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'JSON array of ops; target is { "slide": <index|"s_n">, "el"?: "e_*" }',
         required: true,
       },
+      'fingerprint',
       'password',
       'dry-run',
       'out',
@@ -511,7 +520,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'slides',
     verb: 'replace',
     description:
-      'Rebuild one slide of a .pptx the staged flow built from a one-page spec file on disk; other slides keep their ids and content, the rebuilt one gets a new id (detail.id). deck_replace does this from an inline page.',
+      'Rebuild one slide of a .pptx the staged flow built from a one-page spec file on disk; slide ids and incoming links stay intact. deck_replace does this from an inline page.',
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       { key: 'slide', kind: 'integer', description: '0-based slide to rebuild', required: true },

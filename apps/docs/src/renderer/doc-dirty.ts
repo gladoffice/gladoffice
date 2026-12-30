@@ -5,7 +5,7 @@
  * Only persisted state counts — transient UI state (AI highlights, selection,
  * view modes) must never appear here.
  */
-import type { DefaultFonts, HeaderFooter, SectionInfo, StyleUpsert } from '@gladoffice/docx-engine'
+import type { DefaultFonts, HeaderFooter, StyleUpsert } from '@gladoffice/docx-engine'
 
 import { EMPTY_PENDING_NUMBERING } from './doc-state'
 import type { PendingNumbering } from './doc-state'
@@ -14,7 +14,6 @@ export interface DocDirtyState {
   dirtyRef: { current: boolean }
   sectionDirty: boolean
   sectionsDirty: readonly number[]
-  trailingStartType: unknown
   pageColorDirty: boolean
   headerDirty: boolean
   footerDirty: boolean
@@ -50,7 +49,6 @@ export function isDocDirty(s: DocDirtyState): boolean {
     s.dirtyRef.current ||
     s.sectionDirty ||
     s.sectionsDirty.length > 0 ||
-    s.trailingStartType !== null ||
     s.pageColorDirty ||
     s.headerDirty ||
     s.footerDirty ||
@@ -84,7 +82,6 @@ export function isDocDirty(s: DocDirtyState): boolean {
  *  of FileActionContext, so the helper stays unit-testable without the editor). */
 export interface CrossDocEditStateSink {
   setSectionsDirty: (value: number[]) => void
-  setTrailingStartType: (value: SectionInfo['startType'] | null) => void
   setSectionHfEdits: (value: Record<string, HeaderFooter>) => void
   setHfLinks: (value: Record<string, true>) => void
   setPgNumEdit: (value: { fmt?: string; start?: number } | null) => void
@@ -103,7 +100,6 @@ export interface CrossDocEditStateSink {
  */
 export function resetCrossDocEditState(sink: CrossDocEditStateSink): void {
   sink.setSectionsDirty([])
-  sink.setTrailingStartType(null)
   sink.setSectionHfEdits({})
   sink.setHfLinks({})
   sink.setPgNumEdit(null)

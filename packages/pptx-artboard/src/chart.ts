@@ -2,7 +2,14 @@
 // Editable charts (docs/spec/editors.md, Charts): the artboard's chart data as the
 // engine's ChartModel, drawn by pptx-render's chart layout as SVG, so the editor, the
 // exports and PowerPoint agree.
-import { CHART_PALETTES, comboLayout, type ChartData } from '@gladoffice/artboard/model'
+import {
+  CHART_PALETTES,
+  comboLayout,
+  uid,
+  type CanvasElement,
+  type ChartData,
+  type ChartElement,
+} from '@gladoffice/artboard/model'
 import type { ChartModel, EmuRect, NewChartKind, NewChartOptions } from '@gladoffice/pptx-engine'
 import {
   buildChartNode,
@@ -49,6 +56,12 @@ function drawnValues(data: ChartData, values: (number | null)[]): (number | null
   )
 }
 
+/** A chart's categories, names and values as the .pptx writer takes them */
+export const writtenData = (data: ChartData, series = data.series) => ({
+  categories: [...data.categories],
+  series: series.map((s) => ({ name: s.name, values: drawnValues(data, s.values) })),
+})
+
 /** The engine's model of a chart: what pptx-render lays out and the PPTX parser returns. */
 export function chartModel(data: ChartData): ChartModel {
   const pie = data.type === 'pie' || data.type === 'doughnut'
@@ -77,7 +90,8 @@ export function chartModel(data: ChartData): ChartModel {
   })
   const line = layout.some((l) => l.secondary) ? true : undefined
   const threeD = !!data.threeD && (pie ? data.type === 'pie' : kind === 'bar' && !combo)
-  const axis = (title: string | undefined, grid: boolean) => ({
+  const axis = (title: string | undefined, grid: boolean, numFmt?: string) => ({
+    ...(numFmt ? { numFmt } : {}),
     ...(title ? { title } : {}),
     ...(grid ? { gridColor: hex(data.gridColor) ?? GRID } : {}),
   })
@@ -113,13 +127,17 @@ export function chartModel(data: ChartData): ChartModel {
     series,
     ...(data.legend !== 'none' ? { legendPos: LEGEND[data.legend] } : {}),
     ...(data.dataLabels ? { dataLabels: true } : {}),
-    ...(data.title ? { title: data.title } : {}),
+    ...(data.dataLabelFmt ? { dataLabelFmt: data.dataLabelFmt } : {}),
+    // 1.2 times the chart's text, as saved designs have it; the engine's own default is 18 pt
+    ...(data.title
+      ? { title: data.title, titlePt: 1.2 * (data.fontSize ? data.fontSize / PX_PER_PT : 10) }
+      : {}),
     ...(data.type === 'doughnut' ? { holePct: 50 } : {}),
     ...(scatter ? { scatterStyle: 'lineMarker' } : {}),
     ...(data.type === 'radar' ? { radarStyle: 'marker' as const } : {}),
     ...(!pie
       ? {
-          valAxis: axis(data.axisTitles?.value, !!data.gridlines),
+          valAxis: axis(data.axisTitles?.value, !!data.gridlines, data.valAxisFmt),
           catAxis: axis(data.axisTitles?.category, false),
         }
       : {}),
@@ -295,8 +313,7 @@ export function chartRepresentable(m: ChartModel): boolean {
   if (m.holePct && (m.holePct !== 50 || m.series.length > 1)) return false
   if (m.dataLabelCatName || m.dataLabelSeparator !== undefined || m.valAxis2?.numFmt) return false
   // labels outside the slices: the editable model draws them inside
-  if (m.kind === 'pie' && (m.dataLabelPos === 'outEnd' || m.dataLabelPos === 'bestFit'))
-    return false
+  if (m.kind === 'pie' && (m.pieLabelPos === 'outEnd' || m.pieLabelPos === 'bestFit')) return false
   if (m.valAxis?.max !== undefined) return false
   if (!['bar', 'line', 'area', 'pie', 'scatter', 'radar'].includes(m.kind)) return false
   if (m.ofPie || m.area3D || m.stock || m.sunburst || m.categoryGroups?.length) return false
@@ -374,6 +391,8 @@ export function chartData(m: ChartModel): ChartData {
     ...(m.title ? { title: m.title } : {}),
     legend: m.legendPos ? POSITIONS[m.legendPos] : 'none',
     ...(m.dataLabels ? { dataLabels: true } : {}),
+    ...(m.dataLabelFmt ? { dataLabelFmt: m.dataLabelFmt } : {}),
+    ...(m.valAxis?.numFmt ? { valAxisFmt: m.valAxis.numFmt } : {}),
     ...(m.valAxis?.gridColor ? { gridlines: true } : {}),
     ...(m.catAxis?.title || m.valAxis?.title
       ? {
@@ -451,11 +470,12 @@ export function chartOptions(data: ChartData, offset: EmuRect): NewChartOptions 
     kind,
     ...(bars ? { barDir: data.type === 'bar' ? ('bar' as const) : ('col' as const) } : {}),
     ...(data.title ? { title: data.title } : {}),
-    categories: [...data.categories],
-    series: series.map((s) => ({ name: s.name, values: drawnValues(data, s.values) as number[] })),
+    ...writtenData(data, series),
     offset,
     legendPos: data.legend === 'none' ? 'none' : LEGEND[data.legend],
     ...(data.dataLabels ? { dataLabels: true } : {}),
+    dataLabelFmt: data.dataLabelFmt,
+    valAxisFmt: data.valAxisFmt,
     ...(data.gridlines ? { gridlines: true } : {}),
     ...(data.axisTitles?.category ? { catAxisTitle: data.axisTitles.category } : {}),
     ...(data.axisTitles?.value ? { valAxisTitle: data.axisTitles.value } : {}),
@@ -592,3 +612,18 @@ export function comboXml(xml: string, data: ChartData): string {
   const spPr = /(<c:spPr>(?:(?!<c:ser>)[\s\S])*?<\/c:spPr>)\s*$/.exec(tail)?.[1] ?? ''
   return xml.slice(0, start) + plot + spPr + xml.slice(end)
 }
+
+export const MARK = 'com.gladoffice.pptx'
+/** What the picture of an object of the file carries (./carried) */
+export const fileObjectMark = () => ({ [MARK]: { object: true } })
+/** What an imported chart element carries: every copy has it too, on any page or in any deck */
+export const fileChartMark = () => ({ [MARK]: { chart: uid() } })
+export const chartMark = (el: CanvasElement): unknown =>
+  (el.extensions?.[MARK] as { chart?: unknown } | undefined)?.chart
+
+/** Gives the chart of `el`, written as the part `chart`, its workbook (./chart-books). `kept` is
+ * false when it came from a file and has a new one with only its values; `descr` is the
+ * alternative text it had there, as its attribute has it. */
+export type ChartBooks = (el: ChartElement, chart: string) => { kept: boolean; descr?: string }
+/** Without the file a chart came from, its workbook is not at hand. */
+export const noChartBooks: ChartBooks = (el) => ({ kept: chartMark(el) === undefined })

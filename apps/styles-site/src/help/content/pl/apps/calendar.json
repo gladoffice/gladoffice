@@ -82,7 +82,7 @@
           "text": "Uczestnicy i przypomnienia nie są pokazywane. Organizator jest widoczny w szczegółach, ale nie jest eksportowany."
         },
         {
-          "text": "Gdy kalendarz wskazuje strefę czasową nieznaną przeglądarce, używane jest standardowe przesunięcie strefy z pliku, bez czasu letniego."
+          "text": "Jeśli przeglądarka nie rozpoznaje strefy czasowej, aplikacja sprawdza strefy czasowe Windows i reguły samego kalendarza, w tym czas letni."
         },
         {
           "text": "Zdjęcia kontaktów, typy telefonów i e-maili oraz witryny nie są eksportowane."

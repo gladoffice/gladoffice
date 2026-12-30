@@ -70,32 +70,46 @@ export function parseTsv(text: string): string[][] | null {
 const BLOCK = /^(P|DIV|LI|H[1-6]|BLOCKQUOTE|PRE|UL|OL|DL|DT|DD|TABLE|TR)$/
 const SKIP = /^(STYLE|SCRIPT|TEMPLATE|NOSCRIPT|HEAD|TITLE)$/
 
+/** a break that ends its block shows no line of its own (an empty cell is often a lone `<br>`) */
+const closed = (block: string) => block.replace(/\n *$/, '')
+
 /** the text of a node: source whitespace collapses, `<br>` and blocks break lines */
-function textOf(node: Node): string {
+function textOf(node: Element, preserve = false): string {
+  const whitespace = (node as HTMLElement).style?.whiteSpace
+  if (whitespace) preserve = /^(pre|pre-wrap|break-spaces)$/.test(whitespace)
+  const blocks: string[] = []
   let out = ''
   for (const n of node.childNodes) {
-    if (n.nodeType === 3) out += (n.nodeValue ?? '').replace(/\s+/g, ' ')
-    else if (n.nodeType === 1) {
-      const tag = (n as Element).tagName.toUpperCase()
+    if (n.nodeType === 3) {
+      const text = n.nodeValue ?? ''
+      out += preserve ? text : text.replace(/\s+/g, ' ')
+    } else if (n.nodeType === 1) {
+      const child = n as Element
+      const tag = child.tagName.toUpperCase()
       if (tag === 'BR') out += '\n'
       else if (SKIP.test(tag)) continue
-      else if (BLOCK.test(tag)) out += `\n${textOf(n)}\n`
-      else out += textOf(n)
+      else if (BLOCK.test(tag)) {
+        blocks.push(out, textOf(child, preserve))
+        out = ''
+      } else out += textOf(child, preserve)
     }
   }
-  return out
+  if (!blocks.length) return out
+  return [...blocks, out]
+    .filter((block) => /[^ ]/.test(block))
+    .map(closed)
+    .join('\n')
 }
 
 const cellText = (el: Element) =>
-  textOf(el)
+  closed(textOf(el))
     .split('\n')
-    .map((line) => line.replace(/ +/g, ' ').trim())
-    .filter(Boolean)
+    .map((line) => line.replace(/ +/g, ' ').replace(/^ | $/g, ''))
     .join('\n')
 
 const span = (el: Element, name: string, max: number) => {
   const n = Number.parseInt(el.getAttribute(name) ?? '1', 10)
-  // rowspan="0" runs to the end of the table
+  // rowspan="0" runs to the end of its row group
   if (n === 0) return max
   return Math.min(max, Math.max(1, Number.isFinite(n) ? n : 1))
 }
@@ -116,14 +130,16 @@ export function parseHtmlTable(html: string, alone = false): TableCell[][] | nul
     .filter((tr) => tr.closest('table') === table)
     .slice(0, MAX_ROWS)
   const grid: TableCell[][] = trs.map(() => [])
+  let groupEnd = 0
   trs.forEach((tr, r) => {
+    while (groupEnd < trs.length && trs[groupEnd]!.parentElement === tr.parentElement) groupEnd++
     let c = 0
     for (const td of tr.children) {
       if (td.tagName !== 'TD' && td.tagName !== 'TH') continue
       while (grid[r]![c]) c++
       if (c >= MAX_COLS) break
       const colSpan = span(td, 'colspan', MAX_COLS - c)
-      const rowSpan = span(td, 'rowspan', trs.length - r)
+      const rowSpan = span(td, 'rowspan', groupEnd - r)
       for (let dr = 0; dr < rowSpan; dr++)
         for (let dc = 0; dc < colSpan; dc++)
           grid[r + dr]![c + dc] =

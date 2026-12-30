@@ -25,7 +25,7 @@ afterEach(() => {
 
 it('the image editor shows Mac keys on a Mac', async () => {
   const { $ } = mountEditor({ packs: [] })
-  expect($('[data-pe-new-layer]')!.title).toBe('New layer (⇧⌘N)')
+  await waitFor(() => expect($('[data-pe-new-layer]')?.title).toBe('New layer (⇧⌘N)'))
   await press('?', { shiftKey: true })
   const list = await waitFor(
     () => {

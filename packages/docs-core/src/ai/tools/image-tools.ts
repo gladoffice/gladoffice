@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
+import { assistantEdit } from '../../editor/control-locks'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { hostCapability } from '../../host'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
 import { blockNumber } from '../block-numbers'
 import { pictureBlock, resolveCrop } from '../picture-tools'
-import { cropImageDataUrl, loadImage, replacedPictureAttrs } from '../../editor/image-actions'
+import {
+  cropImageDataUrl,
+  loadImage,
+  placePicture,
+  replacedPictureAttrs,
+} from '../../editor/image-actions'
 import { setPictureAttrs } from '../../editor/run-picture'
 import {
   insertPosition,
@@ -226,7 +232,10 @@ async function insertPicture(
   }
   const pos = insertPosition(editor, call.input.afterBlockIndex)
   if ('error' in pos) return fail(summary, pos.error)
-  editor.chain().insertContentAt(pos.pos, built.node).run()
+  // at the place asked for, the person's caret staying theirs (docs-insert-ui.md, Place)
+  assistantEdit(editor, () =>
+    editor.commands.insertContentAt(pos.pos, built.node, { updateSelection: false }),
+  )
   return {
     output: `Inserted the ${float ? 'floating ' : ''}picture (${built.widthPx}x${built.heightPx}px) after block ${blockNumber(editor.state.doc, at.after)}.`,
     mutated: true,
@@ -294,7 +303,9 @@ function writePicture(
   const target = pictureBlock(editor.state.doc, blockIndex, pictureIndex)
   if ('error' in target) return fail(summary, target.error)
   const attrs = attrsOf(target.attrs)
-  editor.view.dispatch(setPictureAttrs(editor.state.tr, target.pos, target.node, attrs))
+  assistantEdit(editor, () =>
+    editor.view.dispatch(setPictureAttrs(editor.state.tr, target.pos, target.node, attrs)),
+  )
   return {
     output: `Updated the picture in block ${blockNumber(editor.state.doc, Number(blockIndex))} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,
     mutated: true,
@@ -340,22 +351,15 @@ async function insertImageFromUrl(
         return fail(labels.failLabel, 'stopped by the user; the image was not inserted')
     }
     const dataUrl = `data:${picture.mime};base64,${picture.base64}`
-    editor
-      .chain()
-      .focus()
-      .insertContent({
-        type: 'docProtected',
-        attrs: {
-          docxIndex: null,
-          blockType: 'image',
-          label: labels.blockLabel,
-          imageDataUrl: dataUrl,
-          imageWidthPx: w,
-          imageHeightPx: h,
-          genImage: { base64: picture.base64, mime: picture.mime, widthPx: w, heightPx: h },
-        },
-      })
-      .run()
+    assistantEdit(editor, () =>
+      placePicture(editor, {
+        label: labels.blockLabel,
+        imageDataUrl: dataUrl,
+        imageWidthPx: w,
+        imageHeightPx: h,
+        genImage: { base64: picture.base64, mime: picture.mime, widthPx: w, heightPx: h },
+      }),
+    )
     return {
       output: `Inserted the image (${w}×${h}px).`,
       mutated: true,

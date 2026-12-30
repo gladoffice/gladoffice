@@ -3,7 +3,8 @@
 // Legacy VML (v:shape / v:group) geometry and color readers.
 import { attrsOf, findChild, type XNode } from './xml-utils'
 import { EMU_PER_PX } from './parse-xml-text'
-import type { HfImage, Run, TextboxDisplay, WordArtPaint } from './types'
+import type { HfImage, Run, TextboxDisplay } from './types'
+import { stretchWordArt } from './glad/wordart-paint'
 
 /** VML length ("46pt", "16in", "2cm", "12px"; unitless = pt) → CSS px */
 export function vmlLengthPx(value: string | undefined): number | undefined {
@@ -159,45 +160,52 @@ export function vmlColorHex(value: string | undefined): string | undefined {
   return VML_NAMED_COLORS[v.split(/[\s[]/, 1)[0]!.toLowerCase()]
 }
 
-/** VML boolean attribute switched off ("f", "false", "0") */
-function vmlOff(v: string | undefined): boolean {
-  return v === 'f' || v === 'false' || v === '0'
-}
-
 /**
- * Paint of a WordArt string from its shape's attributes, with VML's defaults
- * (fill white, stroke on, black, 0.75pt). A picture fill (v:fill r:id or a
- * tile/frame/pattern type) cannot be shown: the letters keep the fill colour,
- * or a light silver when no outline carries them (spec docs-word-fidelity 3).
+ * A pict whose only drawn shape is a floating horizontal v:line (a connector
+ * under a letterhead): Word keeps the paragraph's own empty line and strokes
+ * the rule at the from/to offsets. Null for anything else.
  */
-export function vmlWordArtPaint(
-  text: string,
-  shape: Record<string, string>,
-  fill: Record<string, string>,
-  stroke: Record<string, string>,
-  tpStyle: string,
-): WordArtPaint {
-  const family = vmlStyleProp(tpStyle, 'font-family')?.replace(/^["']|["']$/g, '')
-  const filled = !vmlOff(shape['filled']) && !vmlOff(fill['on'])
-  const stroked = !vmlOff(shape['stroked']) && !vmlOff(stroke['on'])
-  const pictureFill = !!fill['r:id'] || /^(tile|frame|pattern)$/.test(fill['type'] ?? '')
-  let colorHex = vmlColorHex(shape['fillcolor']) ?? vmlColorHex(fill['color']) ?? 'FFFFFF'
-  if (pictureFill && !stroked && !shape['fillcolor']) colorHex = 'C0C0C0'
-  const opacity = vmlFraction(fill['opacity']) ?? vmlFraction(fill['o:opacity']) ?? 1
-  const paint: WordArtPaint = {
-    text,
-    colorHex,
-    opacity: filled ? Math.max(0, Math.min(1, opacity)) : 0,
-    ...(family ? { fontFamily: family } : {}),
-    ...(/font-weight:\s*bold/.test(tpStyle) ? { bold: true } : {}),
-    ...(/font-style:\s*italic/.test(tpStyle) ? { italic: true } : {}),
+export function vmlFloatingRule(xml: string): {
+  ruleColorHex: string
+  ruleThicknessPx: number
+  ruleWidthPx: number
+  imageOffsetXEmu: number
+  imageOffsetYEmu: number
+} | null {
+  const shapes =
+    xml.match(/<v:(?:shape|rect|roundrect|oval|line|polyline|arc|curve|group)\b[^>]*>/g) ?? []
+  if (shapes.length !== 1 || !shapes[0]!.startsWith('<v:line')) return null
+  if (xml.includes('<v:imagedata') || xml.includes('<w:txbxContent')) return null
+  const tag = shapes[0]!
+  const attr = (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1]
+  const style = attr('style') ?? ''
+  if (vmlStyleProp(style, 'position') !== 'absolute') return null
+  if (/visibility:\s*hidden/.test(style) || /^(?:f|false|0)$/.test(attr('stroked') ?? ''))
+    return null
+  // page / margin relative lines do not follow the paragraph
+  for (const key of ['mso-position-horizontal-relative', 'mso-position-vertical-relative']) {
+    const rel = vmlStyleProp(style, key)
+    if (rel && rel !== 'text') return null
   }
-  if (stroked) {
-    paint.strokeHex = vmlColorHex(shape['strokecolor']) ?? vmlColorHex(stroke['color']) ?? '000000'
-    const weight = vmlLengthPx(shape['strokeweight'] ?? stroke['weight'] ?? '0.75pt')
-    paint.strokeWidthPx = weight && weight > 0 ? Math.round(weight * 100) / 100 : 1
+  if (
+    vmlStyleProp(style, 'mso-position-horizontal') ||
+    vmlStyleProp(style, 'mso-position-vertical')
+  )
+    return null
+  const point = (value: string | undefined) => (value ?? '').split(',').map((v) => vmlLengthPx(v))
+  const [x1, y1] = point(attr('from'))
+  const [x2, y2] = point(attr('to'))
+  if (x1 == null || y1 == null || x2 == null || y2 == null) return null
+  if (Math.abs(y2 - y1) > 0.5 || Math.abs(x2 - x1) < 1) return null
+  const weight = vmlLengthPx(attr('strokeweight')) ?? 1
+  return {
+    ruleColorHex: (vmlColorHex(attr('strokecolor')) ?? '000000').toUpperCase(),
+    ruleThicknessPx: Math.max(1, Math.round(weight)),
+    ruleWidthPx: Math.round(Math.abs(x2 - x1)),
+    imageOffsetXEmu: Math.round(Math.min(x1, x2) * EMU_PER_PX),
+    // from / to run along the stroke's centre line
+    imageOffsetYEmu: Math.round((Math.min(y1, y2) - weight / 2) * EMU_PER_PX),
   }
-  return paint
 }
 
 /** VML WordArt: a shape carrying its text in a v:textpath string attribute */
@@ -420,21 +428,7 @@ export function vmlWordArtBox(shape: XNode): TextboxDisplay | null {
   if (/font-weight:\s*bold/.test(tpStyle)) run.bold = true
   if (/font-style:\s*italic/.test(tpStyle)) run.italic = true
   box.paras.push({ runs: [run], align: 'center' })
-  // a floating plain-text WordArt (shapetype 136 / fitshape, Word's watermark)
-  // stretches its glyphs to the box: the renderer draws that instead of the run
-  const fit = /_x0000_t136$/.test(shapeAttrs['type'] ?? '') || attrsOf(tp)['fitshape'] === 't'
-  if (box.floating && fit && w && h) {
-    box.wordArt = vmlWordArtPaint(
-      text,
-      shapeAttrs,
-      fillAttrs,
-      attrsOf(findChild(shape, 'v:stroke') ?? {}),
-      tpStyle,
-    )
-    if (/z-index:\s*-/.test(style)) box.behind = true
-    const rot = vmlRotationDeg(style)
-    if (rot != null) box.rotDeg = rot
-  }
+  stretchWordArt(box, shape, text)
   return box
 }
 

@@ -14,6 +14,7 @@ import { textRange } from '@/engine/pdfium/textsel';
 import { formActions, formStore } from '@/app/forms/formActions';
 import { convertActions } from '@/app/convert/convertActions';
 import { selectedImage } from '@/app/view/image-selection';
+import { zoomKey } from '@gladoffice/ui/zoom-keys';
 import { letterKey } from '@gladoffice/ui/letter-key';
 
 export function listenKeyboardShortcuts() {
@@ -53,6 +54,7 @@ export function listenKeyboardShortcuts() {
       }
       return;
     }
+    const zoom = hasDoc && !(e.altKey && e.shiftKey) && !isEditable(e.target) && zoomKey(e);
     if (mod && letterKey(e) === 'p' && hasDoc) {
       e.preventDefault();
       uiStore.getState().openDialog('print');
@@ -76,28 +78,12 @@ export function listenKeyboardShortcuts() {
     ) {
       e.preventDefault();
       void redoEditorOp();
-    } else if (mod && (e.key === '=' || e.key === '+') && hasDoc) {
+    } else if (zoom) {
       e.preventDefault();
-      view.zoomIn();
-    } else if (mod && e.key === '-' && hasDoc) {
-      e.preventDefault();
-      view.zoomOut();
-    } else if (
-      // The artboard editors' zoom keys (docs/spec/editors.md, PDF status bar zoom group):
-      // Alt+digit types a character on some layouts, so the Alt ones match the key code.
-      mod &&
-      e.altKey &&
-      !e.shiftKey &&
-      (e.code === 'Digit0' || e.code === 'Digit1') &&
-      hasDoc &&
-      !isEditable(e.target)
-    ) {
-      e.preventDefault();
-      if (e.code === 'Digit0') view.setZoomMode('fit-width');
-      else view.setZoom(1);
-    } else if (mod && !e.altKey && e.key === '0' && hasDoc) {
-      e.preventDefault();
-      view.setZoomMode('fit-page');
+      if (zoom === 'in') view.zoomIn();
+      else if (zoom === 'out') view.zoomOut();
+      else if (zoom === 'actual') view.setZoom(1);
+      else view.setZoomMode(zoom === 'fitWidth' ? 'fit-width' : 'fit-page');
     } else if (mod && letterKey(e) === 'f' && hasDoc) {
       e.preventDefault();
       annotationStore.getState().setFindOpen(true);

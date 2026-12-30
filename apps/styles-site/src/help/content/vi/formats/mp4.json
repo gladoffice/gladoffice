@@ -97,7 +97,7 @@
   "faq": [
     {
       "q": "Vì sao MP4 không phát trong trình duyệt?",
-      "a": "Có lẽ MP4 dùng codec trình duyệt không giải mã được, như H.265 (HEVC) ở một số trình duyệt. Ứng dụng báo \"Trình duyệt này không thể phát video này\". Thử trình duyệt khác hoặc chuyển video trên thiết bị phát được."
+      "a": "Có lẽ MP4 dùng codec trình duyệt không giải mã được, như H.265 (HEVC) ở một số trình duyệt. Bạn có thể chỉ nghe tiếng mà không thấy hình. Thử trình duyệt khác hoặc chuyển video trên thiết bị phát được."
     },
     {
       "q": "MP4 có giống MPEG-4 không?",

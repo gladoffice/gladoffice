@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import {
   animClassOf,
+  animDirectionFits,
   applyHeaderFooter,
   buildTimingXml,
   deleteElement,
@@ -67,6 +68,25 @@ describe('shape animations (<p:timing>)', () => {
     expect(getSlideAnimations(reopened.deck.slides[0]!)).toEqual(anims)
     // Other slides are unaffected
     expect(getSlideAnimations(reopened.deck.slides[1]!)).toEqual([])
+  })
+
+  it('keeps the bytes of an effect built by letter with a wait between letters', () => {
+    const plain = buildTimingXml([
+      { spid: 2, effect: 'fade', trigger: 'onClick', durationMs: 500, delayMs: 0 },
+    ])
+    const stays = plain.replace(
+      '<p:childTnLst><p:set>',
+      '<p:iterate type="lt"><p:tmPct val="0"/></p:iterate><p:childTnLst><p:set>',
+    )
+    const built = stays.replace('<p:tmPct val="0"/>', '<p:tmPct val="10000"/>')
+    expect(built).not.toBe(plain)
+    const read = (xml: string) => readSlideTimingXml(`</p:cSld>${xml}</p:sld>`)
+    expect(read(stays)[0]!.presetXml).toBeUndefined()
+    const [anim] = read(built)
+    expect(anim!.effect).toBe('fade')
+    expect(anim!.presetXml).toContain('<p:iterate type="lt"><p:tmPct val="10000"/></p:iterate>')
+    // and it is written back as it came
+    expect(buildTimingXml(read(built))).toContain('<p:tmPct val="10000"/>')
   })
 
   it('replaces existing timing instead of stacking, and can clear', async () => {
@@ -167,8 +187,9 @@ describe('extended effects + motion paths', () => {
       },
     ]
     const xml = buildTimingXml(anims)
-    expect(xml).toContain('filter="wipe(up)"')
-    expect(xml).toContain('filter="wipe(down)"')
+    // PowerPoint names the side a wipe starts from: From Bottom is subtype 4, wipe(down)
+    expect(xml).toMatch(/presetSubtype="4"[^>]*>(?:(?!<p:par>).)*filter="wipe\(down\)"/)
+    expect(xml).toMatch(/presetSubtype="1"[^>]*>(?:(?!<p:par>).)*filter="wipe\(up\)"/)
     expect(readSlideTimingXml(`</p:cSld>${xml}</p:sld>`)).toEqual(anims)
   })
 
@@ -190,7 +211,7 @@ describe('extended effects + motion paths', () => {
     expect(readSlideTimingXml(`</p:cSld>${buildTimingXml(legacy)}</p:sld>`)).toEqual(top)
   })
 
-  it('writes motion paths as p:animMotion with a relative path and E terminator', () => {
+  it('writes motion paths as p:animMotion with a relative path and a type for every point', () => {
     const xml = buildTimingXml([
       {
         spid: 5,
@@ -203,7 +224,7 @@ describe('extended effects + motion paths', () => {
     ])
     expect(xml).toContain('presetID="0" presetClass="path"')
     expect(xml).toContain(
-      '<p:animMotion origin="layout" path="M 0 0 L 0.3 0 E" pathEditMode="relative">',
+      '<p:animMotion origin="layout" path="M 0 0 L 0.3 0 " pathEditMode="relative" ptsTypes="AA">',
     )
     expect(xml).toContain('<p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName>')
   })
@@ -245,7 +266,7 @@ describe('extended effects + motion paths', () => {
     const xml = buildTimingXml([
       { spid: 9, effect: 'motionPath', trigger: 'onClick', durationMs: 2000, delayMs: 0 },
     ])
-    expect(xml).toContain('path="M 0 0 L 0.25 0 E"')
+    expect(xml).toContain('path="M 0 0 L 0.25 0 "')
     const back = readSlideTimingXml(`</p:cSld>${xml}</p:sld>`)
     expect(back[0]!.motionPath).toBe('M 0 0 L 0.25 0')
   })
@@ -406,7 +427,7 @@ describe('directions and verbatim presets', () => {
     setSlideAnimations(slide, anims)
     const xml = slide.bodySuffix
     expect(xml).toContain('presetID="2" presetClass="entr" presetSubtype="8"')
-    expect(xml).toContain('filter="wipe(left)"')
+    expect(xml).toContain('filter="wipe(right)"')
     expect(xml).toContain('presetID="22" presetClass="entr" presetSubtype="2"')
     expect(xml).toContain('0-#ppt_h/2')
     const reopened = await openPptx(await savePptx(opened))
@@ -418,6 +439,41 @@ describe('directions and verbatim presets', () => {
       ['wipeOut', undefined],
     ])
     expect(back[0]!.preset).toBeUndefined()
+  })
+
+  it('flies in and out by the four corners with the subtype PowerPoint sums from two sides', async () => {
+    const opened = await fx1()
+    const slide = opened.deck.slides[0]!
+    const spid = elementSpid(slide.elements[0]!)!
+    const corners = [
+      ['topLeft', 9, '0-#ppt_w/2', '0-#ppt_h/2'],
+      ['topRight', 3, '1+#ppt_w/2', '0-#ppt_h/2'],
+      ['bottomLeft', 12, '0-#ppt_w/2', '1+#ppt_h/2'],
+      ['bottomRight', 6, '1+#ppt_w/2', '1+#ppt_h/2'],
+    ] as const
+    for (const [direction, sub, x, y] of corners) {
+      setSlideAnimations(slide, [
+        { spid, effect: 'flyIn', trigger: 'onClick', durationMs: 500, delayMs: 0, direction },
+        { spid, effect: 'flyOut', trigger: 'onClick', durationMs: 500, delayMs: 0, direction },
+      ])
+      const xml = slide.bodySuffix
+      expect(xml).toContain(`presetID="2" presetClass="entr" presetSubtype="${sub}"`)
+      expect(xml).toContain(`presetID="2" presetClass="exit" presetSubtype="${sub}"`)
+      expect(xml).toContain(`<p:val><p:strVal val="${x}"/></p:val>`)
+      expect(xml).toContain(`<p:val><p:strVal val="${y}"/></p:val>`)
+      const back = getSlideAnimations((await openPptx(await savePptx(opened))).deck.slides[0]!)
+      expect(back.map((a) => [a.effect, a.direction])).toEqual([
+        ['flyIn', direction],
+        ['flyOut', direction],
+      ])
+    }
+  })
+
+  it('a wipe given a corner keeps its own default side', () => {
+    expect(animDirectionFits('wipe', 'topLeft')).toBe(false)
+    expect(animDirectionFits('flyOut', 'topLeft')).toBe(true)
+    expect(animDirectionFits('wipeOut', 'left')).toBe(true)
+    expect(animDirectionFits('fade', 'left')).toBe(false)
   })
 
   it('keeps an unmodeled effect byte-for-byte across a full rebuild', async () => {
@@ -442,7 +498,8 @@ describe('directions and verbatim presets', () => {
     const read = readSlideTimingXml(slide.bodySuffix)
     expect(read).toHaveLength(1)
     expect(read[0]!.presetXml).toBe(foreign)
-    expect(read[0]!.effect).toBe('fade')
+    // not what Checkerboard itself writes: it goes by that name and keeps its bytes
+    expect(read[0]!.effect).toBe('checkerboard')
 
     // deleting/reordering forces the full rebuild path; the foreign par must survive it
     setSlideAnimations(slide, [
@@ -455,7 +512,7 @@ describe('directions and verbatim presets', () => {
     const ids = [...out.matchAll(/<p:cTn id="(\d+)"/g)].map((m) => Number(m[1]))
     expect(new Set(ids).size).toBe(ids.length)
     const again = readSlideTimingXml(out)
-    expect(again.map((a) => a.effect)).toEqual(['appear', 'fade'])
+    expect(again.map((a) => a.effect)).toEqual(['appear', 'checkerboard'])
     expect(again[1]!.presetXml).toContain('randombar')
   })
 })

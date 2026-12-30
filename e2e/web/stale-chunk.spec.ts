@@ -13,11 +13,10 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { extname, join, resolve, sep } from 'node:path'
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
-import { isViewer } from '../../apps/web/src/file-kind'
-import { homeCardRegistry } from '../../apps/web/src/shell-registry'
 import { headersForPath, parseStaticHeaders } from '../../apps/web/config/static-headers'
 import {
   dropFile,
+  editableKinds,
   editor,
   fallbackFileApis,
   lanePort,
@@ -270,11 +269,6 @@ test('a lazy chunk that throws while it runs neither reloads nor offers a reload
   ).toBeNull()
 })
 
-/** the kinds that hold work, each with the address of a new one (a viewer only converts) */
-const editable = homeCardRegistry
-  .filter(({ kind }, i, all) => !isViewer(kind) && all.findIndex((c) => c.kind === kind) === i)
-  .map(({ kind, newTypes }) => ({ kind, type: newTypes[0]![0] }))
-
 /**
  * What the first edit asks for (src/prefetch.ts, `work`): every file `editor-preload.json` lists
  * for `kind` but the encoders of rare formats; none for a kind switched off in this build.
@@ -310,7 +304,7 @@ async function savedAfterRelease(page: Page, testInfo: TestInfo, kind: string) {
   expect(loads.count).toBe(-1)
 }
 
-for (const { kind, type } of editable)
+for (const { kind, type } of editableKinds)
   test(`after a release, work begun in a ${kind} window is recovered and saved`, async ({
     page,
   }, testInfo) => {

@@ -267,6 +267,7 @@ export default {
   lossEffects: 'certains effets de calque',
   lossBlends: 'certains modes de fusion',
   lossMasks: 'les masques d’écrêtage et vectoriels',
+  lossClipping: 'les masques d’écrêtage (appliqués aux pixels à l’ouverture)',
   lossFill: 'l’opacité de fond',
   lossBlendIf: 'les options « Fusionner si »',
   lossMaskEdges: 'la densité et le contour progressif des masques',
@@ -278,6 +279,8 @@ export default {
   lossArtboardsMoved:
     'Recadrer, faire pivoter, retourner ou redimensionner l’image supprime les plans de travail.',
   lossGuides: 'les repères',
+  lossGuidesMoved:
+    'Recadrer, faire pivoter, retourner ou redimensionner l’image supprime les repères.',
   lossChannels: 'les couches alpha',
   lossPaths: 'les tracés enregistrés',
   lossComps: 'les compositions de calques',
@@ -285,6 +288,8 @@ export default {
   lossMotion: 'la vidéo de la photo animée',
   lossUndrawn:
     'L’image s’affiche sans ces éléments, mais l’enregistrement en PSD les conserve : {items}.',
+  lossTextSettings:
+    'Ce texte a perdu les réglages Photoshop que cet éditeur ne propose pas, comme l’espacement des lettres, l’interligne et l’alignement. La commande Annuler les rétablit.',
   lossHdr:
     'L’enregistrement omet la carte de gain HDR ; la photo paraît donc moins lumineuse sur un écran HDR.',
   restoredFlat:

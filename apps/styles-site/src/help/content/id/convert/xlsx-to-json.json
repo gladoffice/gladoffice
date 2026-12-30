@@ -44,7 +44,7 @@
       "text": "Angka disimpan sebagai nilainya, bukan sesuai tampilan sel: `95.5%` menjadi `0.955`, dan `1,200` menjadi `1200`."
     },
     {
-      "text": "Tanggal adalah angka dalam spreadsheet, sehingga disimpan sebagai angka tersebut, yaitu hitungan hari yang digunakan Excel."
+      "text": "Sel berformat tanggal disimpan sebagai teks, seperti `2024-01-02`. Angka biasa tetap berupa angka."
     },
     {
       "text": "Sel kosong tidak disertakan dalam objeknya, dan baris kosong menjadi `{}`. Judul kolom kosong dinamai berdasarkan huruf kolomnya, sedangkan yang berulang diberi nomor (`Name 2`)."

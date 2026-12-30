@@ -167,10 +167,15 @@
     {
       "h2": "Saving and exporting",
       "paragraphs": [
-        "**To Word** and **To PowerPoint** first run text recognition on a temporary copy of any page that has no text, in the interface language and English at 300 dpi. The recognized words replace that page's pictures in the new file; your PDF does not change. **To Excel** keeps scanned pages as they are.",
+        "**To Word** and **To PowerPoint** first run text recognition on a temporary copy of each page with a picture but no text, in the interface language and English at 300 dpi. The recognized words replace the pictures and drawings on that page in the new file; your PDF does not change. **To Excel** keeps scanned pages as they are.",
         "The conversion cannot read the fonts installed on your device, so the new file names the common Windows and Mac fonts and its lines can break in other places."
       ],
-      "src": ["docs/spec/pdf-office-ocr.md", "docs/spec/editors/pdf.md › Conversion in the browser"]
+      "src": [
+        "docs/spec/pdf-office-ocr.md",
+        "docs/spec/editors/pdf.md › Conversion in the browser",
+        "apps/pdf/src/engine/convert/officeOcr.ts prepareOfficePdf",
+        "apps/pdf/src/engine/pdfium/page-content.ts scannedPages"
+      ]
     },
     {
       "h2": "With other apps",
@@ -225,10 +230,12 @@
     },
     {
       "q": "Is redaction safe?",
-      "a": "Yes. Redaction removes the text and images underneath the black box from the file itself, not just covers them. You can check by searching the saved PDF for the removed words. Bookmarks, document properties and attached files are not changed; after **Apply**, a message names the places that still hold the words or could not be searched. A page where a mark touches more than plain text and lines is turned into a picture. One trace can stay: a font inside the PDF keeps the shapes of all the letters it came with, so someone who examines the file may see which letters the removed text used, but not the words.",
+      "a": "Yes. Redaction removes the text and images underneath the black box from the file itself, not just covers them. Look at the saved PDF. Search alone cannot find words in pictures. Bookmarks, document properties and attached files are not changed; after **Apply**, a message lists matches and warns about some places it could not search. A page where a mark touches more than plain text and lines is turned into a picture. One trace can stay: a font inside the PDF keeps the shapes of all the letters it came with, so someone who examines the file may see which letters the removed text used, but not the words.",
       "src": [
         "docs/spec/editors/pdf.md › Acceptance (redaction removes content)",
-        "apps/pdf/src/locales/en.json ribbon.protect"
+        "apps/pdf/src/locales/en.json ribbon.protect",
+        "apps/pdf/src/engine/pdfium/redact.ts rasterizePage",
+        "apps/pdf/src/engine/pdfium/text-places.ts findTextPlaces"
       ]
     },
     {

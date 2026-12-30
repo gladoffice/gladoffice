@@ -4,11 +4,14 @@ import JSZip from 'jszip'
 import {
   assertDeclaredSizesWithinLimits,
   assertZipInflatesWithinLimits,
-  DEFAULT_ZIP_LIMITS,
-  readCentralDirectory,
-  type CentralEntry,
 } from '@gladoffice/zip-gate'
-import { needsOoxmlNormalization, normalizeOoxmlXml } from './ooxml-normalize'
+import {
+  dedupeStyleRefs,
+  hasDuplicateStyleRefs,
+  hasUniversalMeasures,
+  needsOoxmlNormalization,
+  normalizeOoxmlXml,
+} from './ooxml-normalize'
 
 // Re-exported for the engine's public API (index.ts) and the CLI's pre-open
 // check: the implementations live in @gladoffice/zip-gate so the pptx engine
@@ -21,6 +24,8 @@ export {
 } from '@gladoffice/zip-gate'
 export { DEFAULT_ZIP_LIMITS as DOCX_ZIP_LIMITS } from '@gladoffice/zip-gate'
 
+const EOCD_SIG = 0x06054b50
+const CENTRAL_SIG = 0x02014b50
 const UNICODE_PATH_ID = 0x7075
 
 /**
@@ -30,27 +35,42 @@ const UNICODE_PATH_ID = 0x7075
  * (POI's unicode-path corpus). Blank the field id in the central directory so
  * JSZip falls back to the header names. Returns the input when nothing to do.
  */
-function neutralizeUnicodePathFields(bytes: Uint8Array, entries: CentralEntry[]): Uint8Array {
-  let out: Uint8Array | null = null
-  for (const { extra } of entries) {
-    const view = new DataView(extra.buffer, extra.byteOffset, extra.byteLength)
-    for (let at = 0; at + 4 <= extra.length;) {
-      const fieldId = view.getUint16(at, true)
-      const length = view.getUint16(at + 2, true)
-      if (fieldId === UNICODE_PATH_ID) {
-        out ??= new Uint8Array(bytes)
-        const offset = extra.byteOffset - bytes.byteOffset + at
-        out.fill(0xff, offset, offset + 2)
-      }
-      at += 4 + length
+function neutralizeUnicodePathFields(bytes: Uint8Array): Uint8Array {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let eocd = -1
+  const stop = Math.max(0, bytes.length - 22 - 0xffff)
+  for (let i = bytes.length - 22; i >= stop; i--) {
+    if (view.getUint32(i, true) === EOCD_SIG) {
+      eocd = i
+      break
     }
   }
-  if (!out) return bytes
-  // Consumers of the original file must see the same part data as the metered copy.
-  const directoryStart = entries[0]!.header.byteOffset - bytes.byteOffset
-  if (entries.some((entry) => entry.dataStart + entry.csize > directoryStart))
-    throw new Error('zip: part data overlaps the directory containing a Unicode Path field')
-  return out
+  if (eocd < 0) return bytes
+  const count = view.getUint16(eocd + 10, true)
+  const cdOffset = view.getUint32(eocd + 16, true)
+  if (count === 0xffff || cdOffset === 0xffffffff) return bytes // zip64: leave as-is
+  let out: Uint8Array | null = null
+  let p = cdOffset
+  for (let i = 0; i < count; i++) {
+    if (p + 46 > bytes.length || view.getUint32(p, true) !== CENTRAL_SIG) return out ?? bytes
+    const nameLen = view.getUint16(p + 28, true)
+    const extraLen = view.getUint16(p + 30, true)
+    const commentLen = view.getUint16(p + 32, true)
+    let q = p + 46 + nameLen
+    const extraEnd = Math.min(q + extraLen, bytes.length)
+    while (q + 4 <= extraEnd) {
+      const fieldId = view.getUint16(q, true)
+      const fieldLen = view.getUint16(q + 2, true)
+      if (fieldId === UNICODE_PATH_ID) {
+        out ??= new Uint8Array(bytes)
+        out[q] = 0xff
+        out[q + 1] = 0xff
+      }
+      q += 4 + fieldLen
+    }
+    p += 46 + nameLen + extraLen + commentLen
+  }
+  return out ?? bytes
 }
 
 /**
@@ -72,6 +92,12 @@ export function assertZipWithinLimits(zip: JSZip): void {
   )
 }
 
+/** parts holding paragraphs whose duplicate style refs get collapsed (last wins) */
+const WORD_PART_RE = /^word\/[^/]+\.xml$/i
+
+const STORY_PART_RE =
+  /^word\/(?:document|header\d*|footer\d*|footnotes|endnotes|comments\w*|glossary\/document)\.xml$/i
+
 // The gate parts carry the strict / non-canonical-prefix markers whenever the
 // package needs normalizing (strict packages are strict in document.xml and
 // their rels; prefix oddities live in document.xml).
@@ -91,47 +117,29 @@ async function normalizeOoxmlParts(zip: JSZip): Promise<void> {
       break
     }
   }
-  if (!needed) return
   for (const file of Object.values(zip.files)) {
-    if (file.dir || !/\.(xml|rels)$/i.test(file.name)) continue
-    const xml = await file.async('string')
-    if (needsOoxmlNormalization(xml)) zip.file(file.name, normalizeOoxmlXml(xml))
+    if (file.dir) continue
+    const story = STORY_PART_RE.test(file.name)
+    const wordPart = WORD_PART_RE.test(file.name)
+    if (!story && !wordPart && (!needed || !/\.(xml|rels)$/i.test(file.name))) continue
+    let xml = await file.async('string')
+    const original = xml
+    if ((needed || hasUniversalMeasures(xml)) && needsOoxmlNormalization(xml)) {
+      xml = normalizeOoxmlXml(xml)
+    }
+    if (story && hasDuplicateStyleRefs(xml)) xml = dedupeStyleRefs(xml)
+    if (xml !== original) zip.file(file.name, xml)
   }
 }
 
 /** Load a docx/zip resolving part names the way Word does. */
 export async function loadDocxZip(bytes: Uint8Array): Promise<JSZip> {
-  const entries = readCentralDirectory(bytes, DEFAULT_ZIP_LIMITS.maxParts)
-  assertDeclaredSizesWithinLimits(entries)
-  const prepared = neutralizeUnicodePathFields(bytes, entries)
-  // JSZip must see the exact bytes that passed the gate, including any rewritten fields.
+  const prepared = neutralizeUnicodePathFields(bytes)
+  // Metered inflation first: past this point no part is larger than a limit,
+  // so the inflates normalizeOoxmlParts and every caller perform are bounded.
   await assertZipInflatesWithinLimits(prepared)
   const zip = await JSZip.loadAsync(prepared)
   assertZipWithinLimits(zip)
   await normalizeOoxmlParts(zip)
   return zip
-}
-
-/**
- * Read the raw base64 bytes of a zip part from a docx file.
- * Returns null if the part doesn't exist.
- *
- * Here and not in patch.ts: Docs reads parts at its first open, and an import from patch.ts
- * would bring the whole save with it (docs/spec/quality.md, Budgets).
- */
-export async function readDocxPartBase64(
-  docxBytes: Uint8Array,
-  path: string,
-): Promise<string | null> {
-  try {
-    const zip = await loadDocxZip(docxBytes)
-    const file = zip.file(path)
-    if (!file) return null
-    const bytes = await file.async('uint8array')
-    let binary = ''
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i])
-    return btoa(binary)
-  } catch {
-    return null
-  }
 }

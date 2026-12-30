@@ -56,7 +56,7 @@
     },
     {
       "text": "Codes with leading zeros, which stay text.",
-      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
+      "src": ["apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value"]
     },
     {
       "text": "An array of arrays, row by row as it is.",
@@ -77,10 +77,12 @@
       "src": ["apps/sheets/src/web/bridge.ts (Excel names the sheet after the file)"]
     },
     {
-      "text": "Dates and other text stay text cells as written, such as `2024-01-02`. Only plain numbers become number cells.",
+      "text": "Dates such as `2024-01-02` stay text. A number in quotes, such as `\"42\"`, can become a number cell.",
       "src": [
         "docs/spec/conversions.md › 6. Sheets: JSON and HTML (types are read as for CSV)",
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs build_sheet numeric_value"
+        "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs build_sheet numeric_value",
+        "apps/sheets/src/web/engine-tasks.ts jsonTableCsv",
+        "packages/xlsx-gateway/src/glad/csv-import.ts isNumericCell"
       ]
     }
   ],
@@ -100,10 +102,12 @@
   "faq": [
     {
       "q": "Can I edit the data and save it back as JSON?",
-      "a": "Yes. While the tab shows the `.json` file as a sheet, Save writes it as JSON again: an array of objects keyed by the first row.",
+      "a": "Yes. Save writes an array of objects keyed by the first row. If that would change the structure, Save opens Save As.",
       "src": [
         "docs/spec/conversions.md › 6. Sheets: JSON and HTML",
-        "e2e/web/sheets-json-html.spec.ts a JSON list opens in Sheets through Open with and saves back as JSON"
+        "e2e/web/sheets-json-html.spec.ts a JSON list opens in Sheets through Open with and saves back as JSON",
+        "packages/sheets-core/src/json-table.ts jsonSavesWhole",
+        "apps/sheets/src/web/bridge.ts onSaveAsFirst"
       ]
     },
     {

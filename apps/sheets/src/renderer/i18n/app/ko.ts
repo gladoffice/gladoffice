@@ -194,8 +194,7 @@ export const ko = {
   appWorkbookNotReady: '통합 문서가 준비되지 않았습니다.',
   appOpenWorkbookFirst: '먼저 통합 문서를 여십시오.',
   appOpenXlsxFirst: '먼저 XLSX 파일을 여십시오.',
-  appPivotCreated:
-    '피벗 테이블을 만들었습니다. 대상 셀은 {cell}이며, 저장하면 파일에 기록됩니다. 저장 후에는 슬라이서, 시간 표시 막대, 새로 고침을 사용할 수 있습니다.',
+  appPivotCreated: '피벗 테이블을 만들었습니다. 대상 셀은 {cell}입니다.',
   appPivotCreateFailed: '피벗 테이블을 만들지 못했습니다.',
   appPutCursorInPivot: '먼저 편집할 피벗 테이블 출력 영역 안에 커서를 두십시오.',
   appPivotNoCacheDef: '이 피벗 테이블에는 캐시 정의가 없어 편집할 수 없습니다.',
@@ -296,9 +295,10 @@ export const ko = {
     '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 실행 취소하면 값이 복원됩니다.',
   appMergeClearedNoUndo:
     '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 작업이 너무 커서 실행 취소할 수 없습니다.',
-  appPivotSheetNoStructural: '이 시트에는 피벗 테이블이 있어 아직 구조 변경을 지원하지 않습니다.',
+  appPivotSheetNoStructural:
+    '이 시트의 피벗 테이블은 셀과 함께 이동하지 않습니다 — 여기서는 행과 열을 삽입하거나 삭제할 수 없고, 셀을 병합할 수도 없습니다. 데이터 사본처럼 피벗 테이블이 없는 시트에서 변경하세요.',
   appPivotSourceNoStructural:
-    '피벗 테이블은 이 시트에서 데이터를 가져옵니다 — 여기서는 행, 열, 셀을 삽입하거나 삭제할 수 없습니다. 값은 그 자리에서 변경하거나, 다른 시트에 복사본을 만들어 작업하세요.',
+    '피벗 테이블은 이 시트에서 데이터를 가져옵니다 — 여기서는 행은 삽입할 수 있지만 열이나 셀은 삽입할 수 없고, 아무것도 삭제할 수 없습니다. 값은 그 자리에서 변경하거나, 다른 시트에 복사본을 만들어 작업하세요.',
   appSaveErrPivotSourceShift:
     '피벗 테이블은 행 또는 열이 삽입되거나 삭제된 시트에서 데이터를 가져옵니다 — 이 상태로는 저장할 수 없습니다. 해당 변경을 실행 취소한 후 저장하세요.',
   appSaveSerializeFailed: '통합 문서를 저장할 수 없습니다. 편집 내용은 열린 상태로 유지됩니다',
@@ -316,8 +316,7 @@ export const ko = {
   appDialogCancel: '취소',
   appPivotSheetNoMove: '이 시트에는 피벗 테이블이 있어 아직 범위 이동을 지원하지 않습니다.',
   appMergeOverTable: '선택 영역이 Excel 표와 겹칩니다 — 표 안의 셀 병합은 아직 지원되지 않습니다.',
-  appTableFilterNoEdit:
-    '이 시트의 필터는 Excel 표에 속해 있어 편집 후에도 당분간 저장할 수 없습니다.',
+  appTableFilterNoEdit: '이 필터는 Excel 표에 속해 있어 이 변경 내용은 아직 저장할 수 없습니다.',
   appAutofillStreaming: '아직 스트리밍 로드 중인 영역으로는 자동 채우기를 할 수 없습니다.',
   appDvNeedsIndexed:
     '데이터 유효성 검사를 편집하려면 먼저 이 시트의 인덱싱이 완료되어야 합니다 — 잠시 후 다시 시도하십시오.',
@@ -328,6 +327,8 @@ export const ko = {
     '통합 문서를 저장한 후 다시 열면 복사본에 차트, 그림, 도형이 현재 파일에 있는 상태 그대로 표시됩니다.',
   appDuplicateScopedNames:
     '이 시트에는 시트 범위로 정의된 이름이 있어 아직 시트 복제를 지원하지 않습니다.',
+  appDuplicateNeedsFullLoad:
+    '시트 복제에는 전체 로드 모드가 필요합니다. 이 통합 문서는 너무 커서 스트리밍 방식으로만 로드되었습니다.',
   appMoveRowsColsUnsaved:
     '전체 열 이동은 가져온 통합 문서에 아직 저장할 수 없습니다 — 전체 행 이동은 지원됩니다.',
   // Preview / apply / undo
@@ -336,6 +337,12 @@ export const ko = {
   appDvListFromRange: '목록(범위 {range}에서)',
   appDvListTooLong:
     '선택 항목을 모두 합치면 {max}자를 넘어 Excel에서 열 수 없습니다. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvListChoice:
+    'Excel 목록에서는 선택 항목에 쉼표를 넣거나 =로 시작할 수 없습니다. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvListLeftOut:
+    'Excel은 이 드롭다운 목록의 선택 항목을 담을 수 없어 저장된 파일의 다음 위치에는 목록이 없습니다: {places}. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvMultipleSaved:
+    'Excel 목록은 셀마다 하나의 항목만 선택할 수 있어 다음 위치는 일반 드롭다운 목록으로 저장했습니다: {places}.',
   appDvMessageTooLong:
     '메시지는 Excel과 마찬가지로 {max}자까지 입력할 수 있습니다. 나머지는 보관되지 않습니다.',
   appRuleBrokenRef: '참조가 유효하지 않습니다(#REF!) — 이 규칙은 적용되지 않습니다',
@@ -369,8 +376,11 @@ export const ko = {
   appPictureInserted: '이미지를 삽입했습니다 — 저장할 때 파일에 기록됩니다(⌘S).',
   // Tables
   appTableNeedsRows: '표에는 머리글 행과 데이터 행이 하나 이상 필요합니다.',
+  appTableTotalsRow: '표의 요약 행은 삭제하거나 이동할 수 없습니다.',
+  appTableMoveAcrossSheets:
+    'Sheets에서는 이 표를 다른 시트로 이동할 수 없습니다. 원래 표를 유지하려면 복사를 사용하세요.',
   appTableTooWide: '표는 최대 1,000개 열까지 지원합니다.',
-  appTableNameUsed: '표 이름 "{name}"은(는) 이번 세션에서 이미 사용되었습니다.',
+  appTableNameUsed: '이 통합 문서에는 이름이 "{name}"인 표 또는 정의된 이름이 이미 있습니다.',
   appTableOverlapsSession: '이 범위는 이번 세션에서 만든 표 "{name}"과(와) 겹칩니다.',
   appTableOverlapsFilter:
     '이 범위가 시트의 자동 필터({range})과(와) 겹칩니다 — 먼저 필터를 끄십시오. 표에는 자체 필터 버튼이 있습니다.',
@@ -396,7 +406,7 @@ export const ko = {
   appPivotOverlapExisting: '피벗 테이블 출력 영역이 대상 시트의 기존 피벗 테이블과 겹칩니다.',
   appPivotOverlapSession:
     '피벗 테이블 출력 영역이 이번 세션에서 만든 피벗 테이블 "{name}"과(와) 겹칩니다.',
-  appPivotNameUsed: '피벗 테이블 이름 "{name}"은(는) 이번 세션에서 이미 사용되었습니다.',
+  appPivotNameUsed: '이 통합 문서에는 이름이 "{name}"인 피벗 테이블이 이미 있습니다.',
   // Formulas / subtotal / consolidate
   appActiveCellFallback: '활성 셀',
   appFormulaStartsEquals: '수식은 "="로 시작해야 합니다.',
@@ -486,6 +496,10 @@ export const ko = {
   appSortedCustom: '사용자 지정 수준에 따라 정렬했습니다.',
   appDedupeNeedsFullLoad:
     '중복된 항목 제거에는 전체 로드 모드가 필요합니다. 이 통합 문서는 너무 커서 스트리밍 방식으로만 로드되었습니다.',
+  appCellPicturesNoMove:
+    '이 작업은 값만 이동하므로 셀에 배치한 이미지가 사라집니다. 이미지가 없는 범위를 선택하십시오.',
+  appCellPicturesNoCopy:
+    '셀에 있는 이미지는 복사되지 않습니다. 이미지를 옮기려면 잘라내기와 붙여넣기를 사용하십시오.',
   appDedupeSelectRows: '먼저 중복을 확인할 행을 선택하십시오.',
   appNoDuplicates: '선택 영역에 중복 행이 없습니다.',
   appDuplicatesRemoved: '중복 행 {count}개를 제거했습니다.',
@@ -601,6 +615,8 @@ export const ko = {
     '편집한 메모 스레드는 날짜와 ‘해결됨’ 표시 없이 노트로 저장되었습니다: {count}',
   appFormulaTooLong:
     'Excel 수식에는 최대 8,192자까지 넣을 수 있습니다. 이 수식은 입력되지 않았습니다.',
+  appFormulaNoTable:
+    '여기서 [ ] 안의 열에는 Items[@Cost]처럼 표 이름이 필요합니다. 수식이 텍스트로 입력되었습니다.',
   appCellTextCut:
     'Excel 셀 하나에는 최대 32,767자까지 넣을 수 있습니다. 텍스트는 그 지점에서 잘렸으며 텍스트 안의 서식은 제외되었습니다.',
   appHfTooLong:
@@ -610,11 +626,6 @@ export const ko = {
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
     '이 조건부 서식 규칙은 xlsx로 저장할 수 없습니다 — 다른 규칙 유형을 사용하십시오.',
-  appSaveErrX14Dv:
-    '이 시트에는 확장(x14) 데이터 유효성 검사가 있어 해당 유효성 검사 규칙 편집은 아직 지원되지 않습니다.',
-  appSaveErrMultiSelectList:
-    '다중 선택 목록 유효성 검사는 xlsx로 저장할 수 없습니다 — 저장하기 전에 해당 규칙을 삭제하십시오.',
-  appSaveErrX14Cf: '이 영역에는 확장(x14) 조건부 서식이 있어 당분간 수정할 수 없습니다.',
   appSaveErrPivotWithSheetOps:
     '새로 만든 피벗 테이블은 시트 관리 변경과 함께 저장할 수 없습니다 — 먼저 피벗 테이블을 저장하십시오.',
   appSaveErrPivotWithRowCol:
@@ -675,6 +686,8 @@ export const ko = {
     '수식 {count}개를 실시간으로 다시 계산합니다(클로저 모드). 나머지는 필요할 때 스트리밍 방식으로 로드됩니다.',
   appRecalcPartial:
     '편집에 따라 수식을 다시 계산했습니다 — {count}개는 캐시된 값을 유지했습니다(대체 엔진이 지원하지 않는 함수).',
+  appHeldValues:
+    '일부 수식은 Excel에서 마지막으로 계산한 값을 표시합니다. 저장한 파일을 Excel에서 열면 다시 계산됩니다.',
   appRecalcDone: '편집에 따라 수식을 다시 계산했습니다({count}개 셀, 엔진 대체).',
   appIndexing: '{name}의 인덱스를 만드는 중: {rows}행 준비됨.',
   appStreamingRows: '{name}을(를) 스트리밍하는 중: {rows}행 사용 가능.',
@@ -719,6 +732,7 @@ export const ko = {
   appTabFormulas: '수식',
   appTabData: '데이터',
   appTabReview: '검토',
+  appRibbonTabs: '리본 메뉴 탭',
   appRibbonCollapse: '리본 축소',
   appRibbonExpand: '리본 확장',
   appTabView: '보기',

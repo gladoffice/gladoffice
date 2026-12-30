@@ -12,6 +12,7 @@ import {
   truncateSync,
   writeFileSync,
 } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -26,18 +27,24 @@ import {
   type UpdatesAddon,
 } from './updates'
 
-// a rename the system refuses, which no folder of this account's own shows
-const failing = vi.hoisted(() => ({ rename: undefined as (() => void) | undefined }))
+// a rename the system refuses, which no folder of this account's own shows, and a disk nearly full
+const failing = vi.hoisted(() => ({
+  rename: undefined as (() => void) | undefined,
+  free: undefined as number | undefined,
+}))
 vi.mock('node:fs', async (original) => {
   const fs = await original<typeof import('node:fs')>()
   return {
     ...fs,
     renameSync: (from: string, to: string) => (failing.rename ?? fs.renameSync)(from, to),
+    statfsSync: (path: string) =>
+      failing.free === undefined ? fs.statfsSync(path) : { bavail: failing.free, bsize: 1 },
   }
 })
 
 const folders: string[] = []
 afterEach(() => {
+  failing.free = undefined
   vi.unstubAllEnvs()
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true })
 })
@@ -224,7 +231,6 @@ describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
     expect(options.fetchSignature).toHaveBeenCalledWith(
       'http://127.0.0.1:4190/feed/GladOffice-linux-x86_64.AppImage.minisig',
     )
-    expect(existsSync(file)).toBe(false)
     const { ino } = statSync(staged)
     updates.quitting()
     // a rename: the same file, never half written under the installed name
@@ -383,6 +389,84 @@ describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
     expect(readFileSync(appImage, 'utf8')).toBe(NEW)
   })
 
+  it('a refused AppImage leaves the cache too, and never takes the installed one’s place', async () => {
+    const { updates, updater, options, settled, status, file, appImage, old } = installed('install')
+    options.addon.updatesVerify = async (checked, signature) => {
+      // as updates.rs does with a file it refuses
+      rmSync(checked)
+      rmSync(signature)
+      throw new Error('not signed by our key')
+    }
+    await updates.check(true)
+    await settled()
+    expect(status()).toEqual({ state: 'failed' })
+    expect(updater.downloadUpdate).toHaveBeenCalledOnce()
+    expect(existsSync(file)).toBe(false)
+    updates.quitting()
+    expect(readFileSync(appImage, 'utf8')).toBe(old)
+    expect(updater.install).not.toHaveBeenCalled()
+  })
+
+  it('an update that waited when the computer was shut down is not downloaded again, and its download goes once installed', async () => {
+    const { updates, updater, options, settled, status, appImage, staged, old } =
+      installed('install')
+    // electron-updater's own class says whether a download of an earlier run still counts
+    const { DownloadedUpdateHelper } = createRequire(import.meta.url)(
+      'electron-updater/out/DownloadedUpdateHelper.js',
+    )
+    const info = { sha512: createHash('sha512').update(NEW).digest('base64') }
+    const pending = join(options.cache, 'pending', 'new.AppImage')
+    let requests = 0
+    updater.downloadUpdate.mockImplementation(async () => {
+      const helper = new DownloadedUpdateHelper(options.cache)
+      const file = { info }
+      const found = await helper.validateDownloadedPath(pending, {}, file, { info() {}, warn() {} })
+      if (found) return [found]
+      requests += 1
+      mkdirSync(dirname(pending), { recursive: true })
+      writeFileSync(pending, NEW)
+      await helper.setDownloadedFile(pending, null, {}, file, 'new.AppImage', true)
+      return [pending]
+    })
+    await updates.check(true)
+    await settled()
+    expect(status().state).toBe('ready')
+
+    // no `quitting`: the next run finds the app as it was
+    const again = new Updates(options)
+    vi.useFakeTimers()
+    again.start()
+    vi.useRealTimers()
+    expect(existsSync(staged)).toBe(false)
+    // the disk needs room for the copy only
+    failing.free = old.length
+    await again.check(true)
+    await settled()
+    expect(status().state).toBe('ready')
+    expect(requests).toBe(1)
+    again.quitting()
+    expect(readFileSync(appImage, 'utf8')).toBe(NEW)
+    expect(existsSync(pending)).toBe(false)
+  })
+
+  it('a download left in the cache goes once a check finds nothing newer than the app', async () => {
+    const { updates, updater, options, status } = installed('install')
+    const [left, kept] = ['pending/new.AppImage', 'installer.exe'].map((name) =>
+      join(options.cache, name),
+    ) as [string, string]
+    mkdirSync(dirname(left), { recursive: true })
+    writeFileSync(left, NEW)
+    // what electron-updater downloads the next version's difference from
+    writeFileSync(kept, 'installer')
+    updater.checkForUpdates.mockResolvedValue({
+      isUpdateAvailable: false,
+      updateInfo: { version: '1.1.0' },
+    })
+    await updates.check(true)
+    expect(status().state).toBe('current')
+    expect([existsSync(left), existsSync(kept)]).toEqual([false, true])
+  })
+
   it('a verified package cleaned away meanwhile is downloaded again, and one a crash left is deleted at start', async () => {
     const { updates, updater, options, settled, status, staged } = installed('install')
     writeFileSync(staged, 'half')
@@ -508,8 +592,11 @@ describe('which release (the owner order of 2026-12-14: web first, then Linux, t
 
   it("no release with this system's feed is no update, and a failed request fails the check", async () => {
     const mac = github()
+    // macOS, unsigned, has no feed: its .dmg marks a release that is for it
     expect(await releaseWithFeed('darwin', '1.0.0-alpha.1', mac.fetch)).toBeNull()
-    expect(mac.asked.at(-1)).toBe(`HEAD ${RELEASES}/download/v1.0.0-alpha.2/latest-mac.yml`)
+    expect(mac.asked.at(-1)).toBe(
+      `HEAD ${RELEASES}/download/v1.0.0-alpha.2/GladOffice-macos-arm64.dmg`,
+    )
     const failing = (code: number, where: string) =>
       github((url) => (url.includes(where) ? code : undefined)).fetch
     await expect(releaseWithFeed('linux', '1.0.0-alpha.1', failing(500, '.atom'))).rejects.toThrow(
@@ -532,12 +619,13 @@ describe('which release (the owner order of 2026-12-14: web first, then Linux, t
   })
 })
 
-it('the package kind: an AppImage by its variable, NSIS when packaged on Windows, else other', () => {
+it('the package kind: an AppImage by its variable, NSIS when packaged on Windows, a .dmg on macOS, else other', () => {
   expect(packageKind('linux', false, { APPIMAGE: '/a/G.AppImage' }, '/nowhere')).toBe('appimage')
   expect(packageKind('win32', true, {}, '/nowhere')).toBe('nsis')
   expect(packageKind('win32', false, {}, '/nowhere')).toBe('other')
   expect(packageKind('linux', true, {}, '/nowhere')).toBe('other')
-  expect(packageKind('darwin', true, {}, '/nowhere')).toBe('other')
+  expect(packageKind('darwin', true, {}, '/nowhere')).toBe('dmg')
+  expect(packageKind('darwin', false, {}, '/nowhere')).toBe('other')
   const resources = mkdtempSync(join(tmpdir(), 'gladoffice-resources-'))
   folders.push(resources)
   writeFileSync(join(resources, 'package-type'), 'deb\n')

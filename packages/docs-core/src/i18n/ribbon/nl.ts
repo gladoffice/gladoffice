@@ -648,6 +648,8 @@ export const nl = {
     'Geen koppen (Kop 1-6) in het document; er kan geen inhoudsopgave worden gemaakt.',
   ribbonTocNotFound:
     'Geen inhoudsopgaveveld om bij te werken; voeg er eerst een in met de knop "Inhoudsopgave".',
+  ribbonTocFieldUnread:
+    'De inhoudsopgave is niet bijgewerkt: de bladwijzer of niveaus die het veld noemt, konden niet worden gelezen.',
   ribbonTocFieldLabel: 'Inhoudsopgaveveld',
   ribbonIndexFieldLabel: 'Indexveld',
   ribbonFootnote: 'Voetnoot invoegen',
@@ -822,6 +824,16 @@ export const nl = {
   ribbonAcceptTip: 'Wijzigingen accepteren ({count} in totaal)',
   ribbonAcceptOne: 'Deze wijziging accepteren',
   ribbonAcceptAll: 'Alle wijzigingen accepteren',
+  ribbonAlsoIn: 'Ook in: {places}',
+  ribbonAlsoHeaders: 'kopteksten',
+  ribbonAlsoFooters: 'voetteksten',
+  ribbonAlsoFootnotes: 'voetnoten',
+  ribbonAlsoEndnotes: 'eindnoten',
+  ribbonAlsoComments: 'opmerkingen',
+  ribbonAlsoBody: 'tekstvakken, tabellen en secties',
+  ribbonAlsoStyles: 'stijlen',
+  ribbonAlsoLists: 'lijstdefinities',
+  ribbonAlsoBlocks: 'bouwstenen',
   ribbonReject: 'Weigeren',
   ribbonRejectTip: 'Wijzigingen weigeren ({count} in totaal)',
   ribbonRejectOne: 'Deze wijziging weigeren',
@@ -958,6 +970,11 @@ export const nl = {
   ribbonSelectCell: 'Cel selecteren',
   ribbonRowHeightIs: 'Rijhoogte is',
   ribbonReadOnlyEdit: 'Het document is alleen-lezen; tabellen kunnen niet worden gewijzigd',
+  ribbonNestedUntracked: 'Wijzigingen bijhouden legt bewerkingen in geneste tabellen niet vast.',
+  ribbonCellLocked:
+    'Deze tabelcel kan hier niet worden bewerkt, omdat ze een andere tabel of bijgehouden wijzigingen bevat. Bijgehouden wijzigingen kunnen eerst worden geaccepteerd of geweigerd.',
+  ribbonCellMarks:
+    'Deze tabelcel kan hier niet worden bewerkt, omdat ze een voetnootmarkering, een vergelijking of een fonetische gids bevat.',
   ribbonEditPictureInTab: 'Afbeelding in een nieuw tabblad bewerken',
   ribbonEditInSvgVector: 'Bewerken in de SVG-vectoreditor',
   ribbonOpenInNewTab: 'Openen in een nieuw tabblad',

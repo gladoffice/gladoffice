@@ -33,7 +33,7 @@
     {
       "glyph": "image-minus",
       "title": "Supprimez le fond d’une image",
-      "text": "**Supprimer l’arrière-plan**, dans la barre d’outils ou le menu contextuel d’une image, propose deux méthodes. **Supprimer en un clic** repère le sujet avec un petit modèle intégré (U²-Net) et rend le reste transparent. **Par couleur** efface la couleur sur laquelle vous cliquez, avec une tolérance réglable. La première suppression en un clic télécharge environ 5 Mo depuis le site de GladOffice : le modèle et son moteur d’exécution. Elle fonctionne ensuite hors ligne."
+      "text": "**Supprimer l’arrière-plan**, dans la barre d’outils ou le menu contextuel d’une image, ouvre une boîte de dialogue avec deux méthodes. **Supprimer en un clic** repère le sujet avec un petit modèle intégré (U²-Net) et rend le reste transparent ; **Par couleur** efface la couleur sur laquelle vous cliquez, avec une tolérance. La première suppression en un clic télécharge environ 5 ou 7 Mo, le modèle et son moteur d’exécution, depuis le site de GladOffice ; les suivantes fonctionnent hors ligne."
     },
     {
       "glyph": "images",
@@ -80,8 +80,8 @@
     {
       "h2": "Enregistrement et exportation",
       "paragraphs": [
-        "Chaque page devient une page PDF dimensionnée à 96 pixels par pouce, afin qu’une création au format A4 ou Lettre US donne une page aux dimensions réelles du format A4 ou Lettre US. Le texte reste sélectionnable dans sa police si celle-ci peut être incorporée ; sinon, il fait partie de l’image de la page et un avis nomme la police. Les liens restent cliquables.",
-        "Les exportations HTML et SVG incorporent les fichiers de police nécessaires."
+        "Chaque page devient une page PDF dimensionnée à 96 pixels par pouce, de sorte qu’une création au format A4 ou Lettre US donne une véritable page A4 ou Lettre US. Le texte est sélectionnable, sauf si un autre élément le recouvre ou si sa police ne peut pas être incorporée. L’avis nomme les polices manquantes. Les liens restent cliquables.",
+        "Les exportations HTML et SVG incorporent les polices qu’elles peuvent et nomment les autres."
       ]
     },
     {

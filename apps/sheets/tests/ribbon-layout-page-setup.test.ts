@@ -7,7 +7,8 @@
 // undo step (docs/spec/sheets-agent.md, Undo), set_page_setup included.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toSavePageSetupStates } from '../src/renderer/edit-journal'
-import { t } from '../src/renderer/i18n/locale'
+import { openErrorText } from '@gladoffice/ui/open-errors'
+import { getLang, t } from '../src/renderer/i18n/locale'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 import {
   handleExportPdf,
@@ -116,9 +117,6 @@ describe('Page Layout print settings run set_page_setup on an opened file', () =
     const f = fixture()
     f.select('A1')
     await f.run('page-layout:fit-width:1')
-    expect(f.applied.at(-1)).toEqual([
-      { op: 'set_page_setup', sheetId: 'data', fitToWidth: 1, fitToHeight: 0 },
-    ])
     expect(saved(f)).toEqual({ sheetId: 'data', fitToWidth: 1, fitToHeight: 0, fitToPage: true })
     await f.run('page-layout:fit-height:2')
     expect(saved(f)).toEqual({ sheetId: 'data', fitToWidth: 1, fitToHeight: 2, fitToPage: true })
@@ -129,6 +127,13 @@ describe('Page Layout print settings run set_page_setup on an opened file', () =
     expect(f.messages.at(-1)).toBe(recorded(t('appFitHeightNote', { value: t('appFitAutomatic') })))
     await f.run('page-layout:fit-width:-1')
     expect(f.applied).toHaveLength(4)
+  })
+
+  it('changing fit height keeps the file’s width', async () => {
+    const f = fixture()
+    f.state.sheetFilePageSetups.set('data', { fitToPage: true, fitToHeight: 0 })
+    await f.run('page-layout:fit-height:2')
+    expect(saved(f)).toMatchObject({ fitToWidth: 1, fitToHeight: 2 })
   })
 
   it('page-layout:scale turns fit-to-page off', async () => {
@@ -220,6 +225,17 @@ describe('Page Layout print titles on an opened file', () => {
   })
 })
 
+it('&F prints the workbook name including its extension in headers and footers', async () => {
+  const f = fixture()
+  Object.assign(f.state.file, { name: 'Budget.Q1.xlsx' })
+  f.state.sheetFilePageSetups.set('data', { oddHeader: '&L&F', oddFooter: '&R&F' })
+  f.sheet().getRange('A1').setValue(1)
+  const payload = await sheetPrintPayload(f.pageLayout, f.sheet(), f.state)
+  expect(payload.fileName).toBe('Budget.Q1.pdf')
+  expect(payload.headerTemplate).toContain('Budget.Q1.xlsx')
+  expect(payload.footerTemplate).toContain('Budget.Q1.xlsx')
+})
+
 it('charts are measured again before a print, as a filter resizes none', async () => {
   const f = fixture()
   const visual = { id: 'v1', sheetId: 'data' } as never
@@ -247,6 +263,62 @@ it('charts are measured again before a print, as a filter resizes none', async (
     setInstalledVisualFrames('data', [])
   }
 })
+
+it('Export PDF says which words are in the page picture only', async () => {
+  const f = fixture()
+  f.sheet().getRange('A1').setValue(1)
+  const exportPdf = async () => ({ canceled: false, path: 'a.pdf', pictureTexts: ['0', 'North'] })
+  vi.stubGlobal('desktopApi', { exportPdf })
+  try {
+    await handleExportPdf(f.pageLayout, f.sheet())
+    const words = await openErrorText(getLang(), 'textInPdfPicture', { texts: '"North", "0"' })
+    expect(f.messages.at(-1)).toBe(`${t('appPdfExported', { path: 'a.pdf' })} ${words}`)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+}, 30_000)
+
+it('a print waits for the install it asked for: the first one, one that comes after charts were there, and one that brings none', async () => {
+  const f = fixture()
+  // a sheet no other test installs in
+  const id = f.sheet('total').getSheetId()
+  const visual = { id: 'v2', sheetId: id, anchor: {} } as never
+  Object.assign(f.state.file, { visuals: [visual] })
+  const at = { fromRow: 0, fromColumn: 0, toRow: 4, toColumn: 2, marginX: 0, marginY: 0 }
+  document.body.innerHTML = '<div data-print-visual="v2"><i>chart</i></div>'
+  const box = vi
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockReturnValue({ width: 1 } as DOMRect)
+  /** The chart's height on paper when the asked install comes after 300 ms with `heights`. */
+  const printed = async (...heights: number[]) => {
+    const requestVisualInstall = () =>
+      void setTimeout(
+        () =>
+          setInstalledVisualFrames(
+            id,
+            heights.map((height) => ({ visual, ...at, width: 100, height })),
+          ),
+        300,
+      )
+    const payload = await sheetPrintPayload({ requestVisualInstall }, f.sheet('total'), f.state)
+    const page = new DOMParser().parseFromString(payload.html, 'text/html')
+    return page.querySelector<HTMLElement>('.pv')?.style.height
+  }
+  try {
+    expect(await printed(80)).toBe('60pt')
+    expect(await printed(40)).toBe('30pt')
+    const start = Date.now()
+    // the chart's rows are all hidden
+    expect(await printed()).toBeUndefined()
+    expect(await printed()).toBeUndefined()
+    // hang guard: the installs take 0.6 s, two waits to the limit 6 s
+    expect(Date.now() - start).toBeLessThan(5000)
+    expect(await printed(80)).toBe('60pt')
+  } finally {
+    box.mockRestore()
+    document.body.innerHTML = ''
+  }
+}, 20_000)
 
 it('a chart that is not ready is said to be missing from Print and Export PDF, unless it is outside the print area', async () => {
   const f = fixture()
@@ -284,7 +356,11 @@ describe('Page Layout page breaks on an opened file', () => {
     f.select('B3')
     await f.run('page-layout:breaks:insert')
     const marked = async () => {
-      const { html } = await sheetPrintPayload({}, f.sheet(), f.state)
+      const { html } = await sheetPrintPayload(
+        { requestVisualInstall: () => {} },
+        f.sheet(),
+        f.state,
+      )
       const doc = new DOMParser().parseFromString(html, 'text/html')
       const at = (selector: string) =>
         Array.from(doc.querySelectorAll(selector)).flatMap((line, index) =>

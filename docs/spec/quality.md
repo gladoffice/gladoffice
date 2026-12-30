@@ -291,7 +291,14 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   limit, so a slow but working connection shows the moving download bar, not a failure.
   A download that keeps dropping ends in the editor or in the failure panel. The
   converter gives up after 3 minutes without a progress report and shows Cancel
-  meanwhile (architecture.md, Heavy files on use). A command whose code loads on use and
+  meanwhile (architecture.md, Heavy files on use). What the page draws by itself, a chart's plot
+  in Docs or the preview of a changed style, has no command to repeat: its code is asked for again
+  when the browser says it is online or the page is shown again; a hidden page asks nothing, and closing
+  the document ends it; meanwhile a chart shows its values (`a chart whose drawing does not load shows
+its values`) (`loadUntilThere`,
+  `packages/docs-core/src/editor/load-until-there.ts`; `a part that did not arrive is asked for
+again once %s`; `a chart opened while the connection is gone gets its plot once it is back`,
+  `apps/docs/tests/chart-caption-render.test.ts`). A command whose code loads on use and
   fails to load (offline before it was cached) replaces its "Exporting…" or "Printing…" with
   the failure (`an HTML, EPUB or images export whose code fails to load says it failed`,
   `apps/docs/tests/file-export-load-failure.test.ts`; Sheets' Page Layout, Print and Export
@@ -300,9 +307,22 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   `apps/pdf/tests/app/convert-load-failure.test.ts`; 3D's Render image, `Render image whose
 code cannot load says so and can be tried again`, `apps/scene3d/tests/render-load-failure.test.ts`).
 - **Late results.** What a person chose for one element goes into that element, also when
-  another one is selected before it arrives (a library picture, an icon's weight, a shape's
+  another one is selected, or another page shown, before it arrives (a library picture, a photo
+  or video for a frame, an icon's weight, a shape's
   picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
-  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`).
+  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`;
+  3D's Replace model: `model3d/controls.test.ts`).
+  In the design editors every change of elements goes to the page that has them, the page
+  shown first (`a picture or a video for a frame goes into it, also when another page is
+shown by then`).
+  A picture, table, sound or clip that is pasted, dropped or taken from a library there goes to
+  the page it was started on, also when that page was moved, and into the frame selected then
+  while it is still empty, else it is a new element; when the page is gone it goes to the page
+  shown. It is selected only when its page is shown, else the selection stays as it is.
+  Files dropped together keep their order
+  (`packages/artboard/src/components/canvas/late-insert.test.ts`). Paste in the menu goes to the
+  page shown when it was chosen, not when the clipboard is read (`clipboard.test.ts` there), and
+  so does Change background image.
   A dialog closed while it works changes nothing when the work ends, says nothing and leaves
   a dialog opened since alone (background music, the equation, Print; Sheets' equation and
   icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).
@@ -372,6 +392,11 @@ connection text` and `a finished page download restarts the 15 s limit`
   Browser: `a stalled template ends in Try again and opens when the connection recovers`,
   `export retries a failed font in the same document`, and
   `an export warns about fonts that still fail and Cancel keeps the document open`.
+  A `.pptx` before the code after the opening is there: `it opens, presents and saves with a
+new picture on a slow line, each waiting for what it needs`, `a save that lost the
+connection before its code came says so, keeps the work, and saves it once back`; and in
+  `e2e/web/offline.spec.ts` `a .pptx opens, presents and saves with a new picture for the
+first time offline` and `a new deck exports to PowerPoint for the first time offline`.
 
 **Markdown and HTML limits** (fixed 2026-10-25). `marked` (under Tiptap's Markdown parser
 too) is quadratic on emphasis runs and on deeply nested lists, and Tiptap's own list and
@@ -459,9 +484,15 @@ Owner decision, 2026-11-01. Widths are CSS pixels of the viewport.
 | 280–319 px    | Best effort: site pages (Home, the template library, the style site, the About, Privacy and Licences pages) have no sideways scrolling and stay readable and tappable (older folding phones' cover screens, split screen). Editors only have to open and not break.             |
 | below 280 px  | Not supported.                                                                                                                                                                                                                                                                  |
 
+- Resting the pointer on text cut with an ellipsis shows the full text in a native
+  tooltip. This covers Sheets function descriptions in Insert Function and suggestions,
+  music library and picker names, the phone list's style, length and tempo, Audio sound
+  names, Animate motion names, PDF tabs and bookmarks, and the template card's whole
+  category, pages and author line. Controls keep their own action or description tooltips.
 - Layouts are fluid (no fixed minimum widths above the viewport); content that is wide by
   nature (a sheet grid, a slide canvas, a code line) scrolls inside its own frame, never the
-  page.
+  page. Translated labels have room beside fields and shortcuts. Menus grow to fit
+  their rows up to the window limit, and buttons grow taller when their labels wrap.
 - Phone screenshots for UI work include 320 px; site-page work also checks 280 px.
 - `hscroll` findings of the language layout matrix are checked at 320 px as well.
 - The matrix includes `phone320` (320 × 640, touch, alongside the existing 390 px
@@ -664,7 +695,9 @@ jobs, triggers, timings, caches and the commands that run each tier locally;
   (one sparse build and `check-web-build`, then the `push` set of `e2e/web/ci-specs.ts` on
   Chromium in sixteen shards and one merged report). The push set leaves out the specs that
   need the template pictures, another server or local baselines, and the slow ones (`SLOW`:
-  a file over a minute on its own).
+  a file over a minute on its own). Both push and release suites leave out
+  `measure large saves, folder reopen and PDF printing` (`big-files-measure.spec.ts`).
+  Its wall times and longest main-thread tasks are reported without a timing gate.
 - **Release suites**, one reusable workflow (`release-suite.yml`, input `level`), each started
   by hand only (`workflow_dispatch`), early, before a release:
   - **full** (`full.yml`): the `full` set on Chromium, Firefox and WebKit on Linux, macOS and
@@ -751,6 +784,10 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
 
 - Initial shell JavaScript: at most 150 KB Brotli. It was 65.6 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
+- The shell warms its dialogs after paint or loads them on the first question. The tab
+  menu, playback control and editor choice strip load with their use. All stay in the
+  offline precache. Acceptance (`tools/tests/check-web-build.test.mjs`):
+  `shell dialogs and document tab controls stay out of the initial shell`.
 - No editor, engine, WASM or font request before first contentful paint.
 - **Reproducible builds** (2026-11-27). A build does not depend on the folder it is made in:
   the same commit built in two checkouts gives the same files byte for byte, so a budget does
@@ -819,7 +856,13 @@ sizes of the build report`; the whole `editor-preload.json` is not on the path).
   plus 3 % would have raised it. Image 867 (coordinator, 2026-12-07): the owner-mandated shared
   Select (LazySelect, 2.6 KB) for the Layers blend mode, which is on the open screen. Sheets
   15,520 (measured 15,516, 2026-12-23): `zip` 9.10, which fixes three advisories, makes the
-  engine 25 KB Brotli larger (its writer inlines the zopfli encoder calamine turns on). A change that pushes an editor over its time budget is trimmed, merged or
+  engine 25 KB Brotli larger (its writer inlines the zopfli encoder calamine turns on). Since
+  2026-12-25 the engine leaves out what it never runs: zopfli (`packages/xlsx-wasm/rust/no-zopfli`
+  stands in for it), regex's Unicode tables and fallback engines
+  (`packages/xlsx-wasm/vendor/README.md`), and the second copy of the ZIP writer
+  (`File::buffer` in `xlsx-engine/src/glad/memory_files.rs`); and it is built at `opt-level` 2,
+  not 3. Together 113 KiB Brotli, about 560 ms. Regex built for size was refused: wildcard
+  formulas recalculated 39 % slower. A change that pushes an editor over its time budget is trimmed, merged or
   deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
   first-open Brotli (below), Slides' first-open CSS, the image editor's first open
   (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of
@@ -905,6 +948,16 @@ anything`), since the
     on the 2026-11-12 beta build, about 0.7 KB Brotli of Docs' first open). Stylesheets stay
     as Vite lists them. Acceptance (`apps/web/tests/preload-deps.test.ts`): `leaves out
 what the importing chunk already loaded and keeps the imported chunk's own`;
+  - A lazy chunk's code names only the files it imports itself
+    (`output.hoistTransitiveImports: false`, `apps/web/vite.config.ts`). By default Rollup
+    adds a bare `import "./x.js"` for every file those bring along, so that the browser asks
+    for them early; Vite's preload list, and the shell's opening lists, name them already. The
+    build of 2026-12-24 held 27,882 such imports in 3,063 chunks: 13.0 KiB Brotli of the image
+    editor, 4.6 KiB of Slides' and Design's first open, and each new small shared chunk added a
+    line to every chunk above it. Neither the order in which modules run nor that of the
+    stylesheets depends on them, as Rollup puts them after a chunk's own imports. Acceptance
+    (`apps/web/tests/preload-deps.test.ts`): `a lazy chunk names only the files it imports
+itself, and its preload list all of them`;
   - Docs bundles English only and loads another language's dictionaries on demand
     (editors.md, Docs, First open);
   - an engine an editor reaches only on a later action stays out of its opening: the font
@@ -958,14 +1011,35 @@ chart parts enter the opening`).
 none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   What Docs loads only on use, outside its first open:
   - the EMF/WMF and TIFF picture decoders, on both the main thread and the parse
-    worker, for a document that has such pictures (`docx-engine/src/image-decoders.ts`).
+    worker, for a document that has such pictures (`docx-engine/src/glad/image-decoders.ts`).
     Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
     (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
+  - the save plan and its cell writer load with `doc-bytes.ts` in `docs-text`, fetched while
+    idle for offline saves and recovery copies. Review and the assistant load the same plan
+    with their lazy commands to report which tracked changes remain. Acceptance
+    (`apps/web/tests/shared-helpers.test.ts`): `Docs keeps the save plan offline without
+loading it on first open`;
   - the engine's save (`docx-engine/src/patch.ts`), which the page needs only when the save
     worker cannot start, and for Markdown and HTML files: `renderer/doc-bytes.ts` in
     `docs-text` imports it statically, so it comes with that chunk while idle and is in the
-    offline copy. The opening reads single parts with `readDocxPartBase64`, which is in
-    `zip-load.ts` for this reason (2026-12-22);
+    offline copy. The opening reads single parts with `docxPartBase64`, which is in
+    `glad/read-part.ts` for this reason (2026-12-22) and inflates the one part itself, without
+    JSZip (2026-12-24);
+  - the page's own copy of the engine's parser (`docx-engine/src/parse.ts`) and JSZip
+    (2026-12-24, about 100 KB). The parse worker reads every opened file and makes and reads
+    every new document (`parseBlankOffThread`, `renderer/parse-off-thread.ts`); the page parses
+    only when the worker cannot, or for a new document while the worker still reads a file, through `renderer/engine-on-use.ts`, which is in `docs-text`
+    and so comes while idle and is in the offline copy. When it cannot load, the open fails with
+    the worker's own reason. The small helpers of large engine modules that the opening calls
+    (`glad/drawing-images.ts`, `glad/field-code.ts`, `glad/page-helpers.ts`) get instances of those
+    modules to themselves, of which the build keeps the helpers only
+    (`apps/web/config/engine-slices.ts`), as upstream's text does not move to other files.
+    Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`,
+    `a module variable is a let, or a const that starts empty` (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
+    `a new document does not wait for a file the worker still reads`,
+    `a new document is made on the page after a worker crash, which loses a file`, `a file the
+worker refuses shows the worker's reason when the page's parser cannot load`
+    (`apps/docs/tests/parse-off-thread.test.ts`);
   - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
     a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
   - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
@@ -1037,7 +1111,13 @@ fails the build check, except app icons and share pictures`.
   after, 19,803 B under; the visuals chunk is 24,800 B; with one Svelte runtime chunk,
   1,681,737 B). Find and Replace (Univer's find plugins and the app's find bridges) loads
   on its first use, fetched while idle (editors/spreadsheet.md, First open; owner decision,
-  2026-12-13: first open was 1,704,326 B, 634 B under). Checked by
+  2026-12-13: first open was 1,704,326 B, 634 B under). The build emits Univer's two
+  empty permission list illustrations and the numbered and bulleted list
+  previews as local WebP files. Only the panels and pickers request them, and Sheets
+  keeps them offline. The protection background stays in the grid code.
+  Acceptance: `empty permission lists load their pictures from Sheets' offline files`,
+  `list pickers load their previews from Sheets' offline files`
+  (`apps/web/tests/editor-preload.test.ts`). The first-open budget is checked by
   `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`, `Sheets first open excludes the print
 layout`, `Sheets first open excludes the workbook visuals`, `Sheets first open excludes Find
@@ -1215,8 +1295,14 @@ preview worker, within its gzip budget`.
   Live language changes keep translated descriptions, with English fallback for
   languages without Univer packs.
   AI readers, planning and execution load on the first agent request; shared manual
-  editing and undo helpers stay available independently. Acceptance:
-  `Sheets first open excludes the function catalogue and AI surface`,
+  editing and undo helpers stay available independently. Nor does it open with opentype.js
+  (50 KB Brotli): Univer's renderer imports it for a text shaping nothing asks for, and with
+  the browser's permission to see the installed fonts it read every font's file at each opening;
+  `patches/@univerjs%2Fengine-render@0.25.1.patch` takes both out, and a new Univer needs the
+  patch again unless it does so itself. Acceptance:
+  `Sheets first open excludes the function catalogue, the AI surface and opentype.js`,
+  `the grid reads no installed font file where the browser lets the page see its fonts`
+  (`apps/sheets/tests/grid-reads-no-font-files.test.ts`),
   `formula descriptions load on demand and follow every UI language`,
   `a formula in a rule's field loads the descriptions, a selected cell's does not`,
   `first formula editing loads autocomplete without another keystroke`,
@@ -1342,9 +1428,11 @@ preview worker, within its gzip budget`.
   editor's sources. A string that cannot hold a `$` (a number, an id we make) may stay with a
   comment `replacement-ok: <reason>` on the call's line or the one before. Uses older than the
   check are counted per file in `tools/replacements-allowlist.json`; a count may only fall.
+  Upstream's text that an `if (GLAD)` hook leaves idle (UPSTREAM.md) is not read.
   Acceptance, `tools/tests/check-replacements.test.mjs`:
   `a replacement that is a variable or a filled template is refused`,
   `a function, a plain literal or an allow comment with a reason is fine`,
+  `only what a hook of ours always leaves idle is passed over`,
   `the counts of older uses may only fall`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
@@ -1443,8 +1531,11 @@ library controls are links to the library route that handle only a plain click`
   has changed; `bun run check:upstream` (`tools/upstream.mjs`) counts the lines changed in
   upstream's files against the engine's last vendor commit. Acceptance
   (`tools/tests/upstream.test.mjs`):
-  `the check passes at the recorded distance and fails above it or for an unlisted file`,
+  `the check passes at the recorded distance only, and fails for an unlisted file`,
+  `the lines of ours that an update took away are listed`,
+  `an export of src/glad that no source uses any more fails the check`,
   `an update keeps both sides where they do not meet, and records the new commit`,
+  `an update shows what upstream changed in the text that ours replaces`,
   `the first vendor commit changes no file and is an ancestor afterwards`,
   `licence headers compare an engine with its vendor commit, not with the clone base`.
 - **Home-folder paths** (push-day rehearsal, 2026-12-14). No tracked text file names a
@@ -1585,7 +1676,8 @@ parsing, hashing, zipping or base64 of its own:
   back. A read with a `prepare` hook (the CLI) runs inline.
 - **The PowerPoint import** (`importPptxOffThread`, `@gladoffice/pptx-artboard`; Slides and
   Design open a `.pptx`): the parse, the conversion, the embedded fonts' decode and the
-  TIFF pictures (OffscreenCanvas) run in the worker; its progress drives "Opening slide n of
+  TIFF pictures (OffscreenCanvas) run in the worker, and the page loads its own importer only
+  when none can run (`packages/pptx-artboard/tests/open-load.test.ts`); its progress drives "Opening slide n of
   count…" as before. A picture the worker cannot draw (a metafile, whose converter needs the
   page's canvas) is drawn on the page once the deck is back, as before.
 - **The Docs save build** (`buildDocxOffThread`, apps/docs; Save, Save As `.docx`, the
@@ -1674,7 +1766,9 @@ load`). The shell loads it on first use (the image editor's
   list; so the value of a recovery copy in parts lies in `settings` too, under `[key]`. That tab
   lists a file in parts and says that it cannot be read when opened or renamed; it does not see a
   recovery copy in parts. What it stores itself is whole, and counts as the newer one here. The
-  parts of a file it removes stay until this version stores or removes a file of that id.
+  parts of a file it removes or stores whole are swept once after each start, in idle time and in
+  one transaction (`sweep`); a recovery copy whose value in `settings` is still there stays, as
+  nothing tells that such a tab removed it.
   Reading goes by each part's own length, so the size may change.
   Storing copies each part, so a save and a recovery copy of more than 4 MiB make no snapshot
   either: whoever hands such a file over leaves its bytes unchanged (an editor's capture is a new
@@ -1684,13 +1778,58 @@ load`). The shell loads it on first use (the image editor's
   busy machine, below the 100 ms that a task may take here.
   Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `reads
 a file stored in parts of another size`, `a tab from before parts lists what it can read, and the
-copy it stores is the newer one`, `a removed file leaves the recovery copy in parts of the same
+copy it stores is the newer one`, `the parts of a file an older tab removed or stored whole are
+swept, and no others`, `a removed file leaves the recovery copy in parts of the same
 document`, `a large file whose buffer is given away while it is
 stored is not stored`, `a large recovery copy is compared part by part, and only an equal one is
 removed` (`packages/platform/tests/storage.test.ts`), `a file over 4 MiB is stored in parts and opens
 whole after a restart` (`e2e/web/recent-files.spec.ts`), `opens and reads a file without one more copy of
 its bytes`, `a save makes one snapshot of the bytes`, `a file over 4 MiB is saved and
 kept for recovery without a copy of its bytes` (`packages/platform/tests/platform.test.ts`).
+
+- **Opening a package folder** (`setFolderWork`, `@gladoffice/platform/package-formats`;
+  `apps/web/src/folder-work.ts`; every format's folder form, and a folder looked at again as its
+  tab or recent file opens): the page reads the files, the worker says which the package owns (it
+  asks the page for the text it reads, over a port), packs them into the ZIP form and compares two
+  packages. Longest time the page was held in Chromium on a busy machine, before and after
+  (2026-12-25): the open of a 0.7 MB workbook of 14 entries 0.9 to 1.2 s and 19 ms, of an 18 MB
+  document of 706 entries 0.3 to 0.5 s and 14 to 79 ms, of an 11 MB design 0.3 to 0.4 s and 8 ms;
+  the compare 0.2 to 0.7 s and 9 to 180 ms (the copy of both packages to the worker). The files' bytes are moved to the worker, so when it cannot
+  load the folder is read again and packed on the page; a listing that fails is made again on the
+  page, whose error has its own class; a compare whose worker fails is made on the page. A listing
+  is whole or it failed: the first read that fails ends it, in the worker and on the page
+  alike, and nothing half read is opened or replaces the stored copy.
+  Acceptance: `a manifest that comes late never opens a folder half read, nor replaces its copy
+so`, `a Save after an open that fell back to the copy removes no file on disk`
+  (`apps/web/tests/folder-late.test.ts`), `a manifest that cannot be read once is no manifest that
+names nothing` (`packages/platform/tests/package-entries.test.ts`), `a folder whose manifest
+cannot be read once is listed whole`, `a file that cannot be read ends the listing on the page too, once the worker failed
+to load`, `a file that cannot be read stops no other folder in the worker`
+  (`apps/web/tests/folder-work.test.ts`), `two packages are compared on the page when the worker
+crashes on them` (`packages/platform/tests/platform-folders.test.ts`), `a folder is listed, packed and compared in the worker with the answers of the page`,
+  `a file that cannot be read ends the listing instead of waiting for it`, `a folder is listed on
+the page when the worker cannot load, and its entries are asked for again`
+  (`apps/web/tests/folder-work.test.ts`), `a folder whose worker fails is read again and packed on
+the page` (`packages/platform/tests/platform-folders.test.ts`).
+- **Saving into a package folder** (the same worker; `writeFolderHandle`): the worker unpacks the
+  bytes to save, compares the folder on disk with what the tab last read or wrote (packages of the
+  same bytes are found equal on the page, without a copy), and makes the format's two checks: what
+  the previous package owns, and why the reader would refuse the folder as the save leaves it. Only
+  then does the page write, file by file, so a worker that fails has written nothing, and each part
+  it fails is done on the page. The bytes are unpacked before the look at the disk (shell.md, A
+  file changed on disk), but the format's checks come between that look and the first write, and
+  they wait for any other folder's job in the one worker: a change on disk in that time is not
+  noticed. A worker whose script neither loads nor fails holds each job for the 60 s load allowance
+  before the page does it. An audio project is unpacked on the
+  page: its sounds are views of the bytes. Longest time the page was held in one Save in Chromium on
+  a busy machine, before and after (2026-12-25, a folder in memory): a design of 400 pictures, 80 MB,
+  0.28 to 0.45 s and 0.10 to 0.18 s; a document of 1,106 entries with 420 pictures, 98 MB, 0.8 to
+  0.9 s and 0.07 to 0.14 s; a 0.7 MB workbook 1.2 to 1.5 s and 0.02 s. Acceptance: `a folder Save is
+unpacked, compared and checked in the worker, and writes what the page writes`, `an unchanged folder
+is not copied to the worker to be compared`, `a folder changed on disk while the worker unpacks a
+Save is not written over`, `a folder the worker finds the reader would refuse is left as it was`, `a
+check in the worker that cannot read a file gives the reason the page gives`
+  (`apps/web/tests/folder-work.test.ts`).
 
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same
@@ -1700,7 +1839,9 @@ new object, as before, so undo history starts the same way. Where there is no Wo
 CLI, Node tests, a worker that fails to load) the same function runs inline; a call whose
 buffers were moved to a worker that did not load is refused instead, and its caller, who has
 the input, runs it (`a call whose buffers went with a worker that never loaded is refused,
-not run inline`, `packages/platform/tests/timed-worker.test.ts`). A `.glad`
+not run inline`, `packages/platform/tests/timed-worker.test.ts`). When the inline run fails too,
+as with the connection gone, the next call tries a worker again (`asks for a worker again when
+neither it nor the inline copy could run, as with the connection gone`, the same file). A `.glad`
 read under 2 MiB runs on the page: the worker's start would cost more than the read. A
 `.pptx` of any size goes to the worker (a 65 KB deck in a built preview: wall time about
 even, main-thread time 1.7–2.0 s inline, 1.0 s with the worker). The editor starts the
@@ -1883,7 +2024,8 @@ refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it sto
   and prints nothing. Docs matches its other shortcuts the same way (`shortcutCode`,
   `@gladoffice/docs-core/commands`): `+ = - / [ ]` by the sign the layout types (German has `-` on
   the US slash key and `+` on the bracket's), the digits it uses and all other keys by their place,
-  and a place that types a letter is never a sign (Dvorak's V is on the full stop). On a Hebrew
+  and a place that types a letter is never a sign (Dvorak's V is on the full stop); a comma or full
+  stop on a letter's place, as on Dvorak's W and E, is that sign. On a Hebrew
   layout the W place, and on a Greek one the Q place, type punctuation, so those two have no
   letter there. Acceptance: `a shortcut letter is the one the layout types, on AZERTY and Dvorak
 too`, `a layout without Latin letters, and Option on macOS, give the letter by its place`, `a key
@@ -2288,7 +2430,12 @@ drafts of its own.
   once every tab with an edit since its last copy, and an unsaved one pressed or typed in since: a
   cell or a header still being typed is no reported edit yet. After a copy, or a try that failed, that
   took longer than a second, the tab gets no other for three times as long, at most 20 s; a crash
-  can then lose the edits of that pause too. A hidden page has no such pause, and when a copy was
+  can then lose the edits of that pause too. What was edited while a copy was being
+  made is copied when the pause ends, not at the next 15 s round (`a slow copy is followed by a pause of three times its own time, at
+most 20 seconds`). The copy of a new document nobody has edited is
+  followed by no such pause: it holds nothing, so its time (an encoder that loads) says nothing about
+  the next (`a slow copy of a new document nobody edited is followed by no pause`,
+  `apps/web/tests/workspace-recovery.test.ts`). A hidden page has no such pause, and when a copy was
   being made as it was hidden, another follows if something was edited since.
 - **What a copy holds.** The whole open document. Where the file's own format cannot hold it, the
   copy never leads to less or something else being written over the file. A Docs .txt, .md or .html

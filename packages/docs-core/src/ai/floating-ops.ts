@@ -272,13 +272,7 @@ export function pictureNode(
   }
   if (input.float) {
     const { anchor, xEmu, yEmu, wrap } = input.float
-    genImage.wrap = WRAP_TO_IMAGE[wrap]
-    genImage.posOffsetEmu = {
-      x: xEmu,
-      y: yEmu,
-      ...(anchor === 'paragraph' ? {} : { relativeTo: anchor }),
-    }
-    attrs.imageWrap = genImage.wrap
+    attrs.imageWrap = WRAP_TO_IMAGE[wrap]
     attrs.imageOffsetXEmu = xEmu
     attrs.imageOffsetYEmu = yEmu
     if (anchor !== 'paragraph') {
@@ -288,7 +282,7 @@ export function pictureNode(
   }
   if (input.svg !== undefined) {
     attrs.imageSvg = svgDataUrl(input.svg)
-    genImage.svg = svgBase64(input.svg)
+    genImage.svgBase64 = svgBase64(input.svg)
   }
   attrs.genImage = genImage
   return { node: { type: 'docProtected', attrs }, widthPx, heightPx }

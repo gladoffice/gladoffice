@@ -50,7 +50,7 @@
   "faq": [
     {
       "q": "Pourquoi manque-t-il des pages ?",
-      "a": "Seules les images avec une extension en minuscules (`.jpg`, `.png`, `.webp`, etc.) sont utilisées : une page nommée `PAGE01.JPG` est ignorée. Renommez ces fichiers dans le ZIP et réessayez."
+      "a": "Vérifiez que chaque page se termine par `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl` ou `.avif`. Les majuscules fonctionnent aussi."
     },
     {
       "q": "Puis-je convertir un CBR en PDF ?",

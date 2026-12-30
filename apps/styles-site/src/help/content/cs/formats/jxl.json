@@ -51,7 +51,7 @@
           "text": "GladOffice neobsahuje vlastní dekodér JPEG XL, aby aplikace zůstala malá."
         },
         {
-          "text": "Aplikace JPEG XL nezapisuje. Příkaz Uložit vytvoří vedle originálu soubor PNG. Soubor › Uložit jako nabízí JPEG, AVIF a další obrazové formáty, nikoli však WebP, který Safari neumí zapsat."
+          "text": "Aplikace JPEG XL nezapisuje. Příkaz Uložit vytvoří vedle originálu soubor PNG. Soubor › Uložit jako nabízí JPEG, AVIF a další obrazové formáty. WebP je k dispozici, pokud ho prohlížeč umí zapsat."
         },
         {
           "text": "U animovaného JPEG XL se otevře pouze první snímek, a to s hloubkou 8 bitů na kanál."

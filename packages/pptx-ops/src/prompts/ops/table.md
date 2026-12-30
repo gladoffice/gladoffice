@@ -1,12 +1,10 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
-
 # Table ops
 
-> Edit an existing table element (cell text, merges, row/column structure, row heights, column widths, cell anchors, style presets and borders) and a native chart's data and style (setChart).
+> Edit an existing table element: cell text, merges, row/column structure, row heights, column widths, cell anchors, style presets and borders.
 
 All ops take `target:{slide, el}` where `el` is the table's id (type `table` in
-the outline). `row` and `col` are 0-based. `setChart` edits a chart the same way
-(`el` is the chart's id, type `chart`).
+the outline). `row` and `col` are 0-based. Chart edits (`setChart`) live in the
+`edit_chart` tool.
 
 ### setTableCell
 
@@ -37,10 +35,14 @@ Common mistakes
 
 ### tableMerge
 
-`{kind:"merge-right"|"merge-down"|"split",row,col}`
+`{kind:"merge-right"|"merge-down"|"merge-range"|"split",row,col,row2?,col2?,cols?,rows?,cells?}`
 
-Merges the cell at (row, col) with its right or lower neighbor, or splits a
-merged cell back into its grid cells.
+Merges the cell at (row, col) with its right or lower neighbor, merges the
+rectangle from (row, col) to (row2, col2) into its top-left cell
+(`merge-range`), or splits a merged cell back into its grid cells. `split`
+with `cols` and/or `rows` divides any cell into that many columns and rows
+(the table keeps its size, the text stays in the first piece); `cells` splits
+several cells at once.
 
 ```json
 {
@@ -58,10 +60,18 @@ Common mistakes
 
 ### tableStructure
 
-`{kind:"insert-row"|"delete-row"|"insert-col"|"delete-col",index,before?}`
+`{kind:"insert-row"|"delete-row"|"insert-col"|"delete-col",index,before?,count?}`
 
 Inserts or deletes a row or column. Insert goes after `index` unless
-`before:true`.
+`before:true`. `count` (default 1) is how many: a delete takes that many rows
+or columns from `index` on, an insert adds that many beside it.
+
+Merged cells are kept, as in PowerPoint. A row or column inserted inside a
+merged cell becomes part of it (the cell grows); one inserted at its edge is
+made of plain cells.
+Deleting a row or column a merged cell covers shrinks the cell; when that row
+or column holds the cell's text, the text and formatting move to what is left
+of the cell.
 
 ```json
 {
@@ -83,7 +93,8 @@ Inserts or deletes a row or column. Insert goes after `index` unless
 
 Common mistakes
 
-- Tables with merged cells refuse row/column surgery: split the merges first (`tableMerge` with `kind:"split"`).
+- Splitting merges before inserting or deleting: not needed, and it loses the merge.
+- Deleting every row or column, or past the last one: the op refuses.
 
 ### setTableRowHeight
 
@@ -97,9 +108,11 @@ Sets one row's height in EMU (the table frame grows or shrinks accordingly).
 
 ### setTableCellAnchor
 
-`{row,col,anchor:"top"|"middle"|"bottom"}`
+`{row,col,anchor:"top"|"middle"|"bottom",centered?:boolean}`
 
-Vertical alignment of the text inside one cell.
+Vertical alignment of the text inside one cell. `centered:true` also centres the
+text block across the cell (Top Centered, Middle Centered, Bottom Centered);
+`false` takes that away.
 
 ```json
 {
@@ -108,6 +121,42 @@ Vertical alignment of the text inside one cell.
   "row": 0,
   "col": 1,
   "anchor": "middle"
+}
+```
+
+### setTableCellTextDirection
+
+`{cells:[{row,col}],vert:"horz"|"vert"|"vert270"|"wordArtVert"|"eaVert"}`
+
+Text direction of every cell listed: `vert` turns the text 90° clockwise,
+`vert270` 270°, `wordArtVert` stacks the letters, `horz` is the default.
+
+```json
+{
+  "op": "setTableCellTextDirection",
+  "target": { "slide": 0, "el": "e_TABLE" },
+  "cells": [{ "row": 0, "col": 0 }],
+  "vert": "vert270"
+}
+```
+
+### setTableCellMargins
+
+`{cells:[{row,col}],margins:{l?,r?,t?,b?}|null}`
+
+Space between the cell border and its text, in EMU, on every cell listed.
+A side you leave out keeps what each cell has.
+`null` puts the default back (0.1 in left and right, 0.05 in top and bottom).
+
+```json
+{
+  "op": "setTableCellMargins",
+  "target": { "slide": 0, "el": "e_TABLE" },
+  "cells": [
+    { "row": 0, "col": 0 },
+    { "row": 0, "col": 1 }
+  ],
+  "margins": { "l": 45720, "r": 45720, "t": 45720, "b": 45720 }
 }
 ```
 
@@ -178,50 +227,10 @@ Common mistakes
 - A built-in name in `styleName`: gallery names and GUIDs go in `styleId`.
 - Restyling one cell's text: that is `setTableCell` with styled runs, not this op.
 
-### setChart
+### setChart (not-ai-callable)
 
-`{patch:{kind?,barDir?,categories?,series?,title?,colorScheme?,legend?,dataLabels?,fontSize?,color?,fontFamily?,gridlines?,catAxisTitle?,valAxisTitle?,gapWidthPct?,holeSizePct?,switchRowCol?,pointColors?}}`
+`{patch:ChartEdit} — use the edit_chart tool instead (a chart in a group: add group:"<top-level group id>")`
 
-Changes a native chart's type, data, colors or elements, keeping its frame and
-z-order. The chart is rebuilt from the patch; every field the patch leaves out
-keeps its current value. A chart made outside GladOffice is converted on the
-first edit (its data and the fields below survive; finer formatting does not).
-
-| Field                      | Type                                                                                                                 | Notes                                                         |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| kind                       | `"bar"` / `"barStacked"` / `"line"` / `"area"` / `"pie"` / `"doughnut"` / `"scatter"` / `"radar"` / `"comboBarLine"` | As in `addChart`                                              |
-| barDir                     | `"bar"` / `"col"`                                                                                                    | Horizontal bars or columns                                    |
-| categories                 | string[]                                                                                                             | Replaces the labels; send `series` too when the count changes |
-| series                     | array of `{name, values:number[]}`                                                                                   | Replaces every series; one value per category                 |
-| title                      | string                                                                                                               | `""` keeps no title                                           |
-| colorScheme                | `"#RRGGBB"[]`                                                                                                        | Series colors, cycled                                         |
-| legend                     | `"none"` / `"bottom"` / `"top"` / `"right"` / `"left"`                                                               | As in `addChart`                                              |
-| dataLabels                 | boolean                                                                                                              | Values on the bars, points or slices                          |
-| fontSize                   | number, pt                                                                                                           | Chart text 6..72                                              |
-| color, fontFamily          | `"#RRGGBB"`, string                                                                                                  | Chart text color and typeface                                 |
-| gridlines                  | boolean                                                                                                              | Major gridlines on the value axis                             |
-| catAxisTitle, valAxisTitle | string                                                                                                               | Axis titles; `""` removes one                                 |
-| gapWidthPct                | number                                                                                                               | Gap between bars, % of a bar's width (0..500, PowerPoint 150) |
-| holeSizePct                | number                                                                                                               | Doughnut hole (10..90)                                        |
-| switchRowCol               | boolean                                                                                                              | Swap categories and series                                    |
-| pointColors                | `{ "<series>": { "<point>": "#RRGGBB" \| null } }`                                                                   | One bar's or slice's color by 0-based index; null clears it   |
-
-```json
-{
-  "op": "setChart",
-  "target": { "slide": 0, "el": "e_CHART" },
-  "patch": {
-    "categories": ["Q1", "Q2", "Q3", "Q4"],
-    "series": [{ "name": "Installs", "values": [40, 85, 150, 260] }],
-    "legend": "none",
-    "dataLabels": true,
-    "fontSize": 16
-  }
-}
-```
-
-Common mistakes
-
-- `values` longer or shorter than `categories`: send both when the count changes.
-- A field outside the table (`legendPos`, `colors`): the op is refused with the list.
-- Re-adding the chart with `addChart` to change it: that makes a second chart.
+Changes a chart's type, data, colors or elements. The `edit_chart` tool exposes
+this with a validated schema. With `group`, `target.el` is a chart member of
+that group, at any depth; it is edited where it is and stays in the group.

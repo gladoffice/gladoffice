@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Modi",
-      "text": "**Ontwerp** voor de tekening, **Animatie** voor de tijdlijn"
+      "text": "**Ontwerp** voor de tekening, **Animatie** voor de tijdlijn, Code voor de SVG-tekst"
     },
     {
       "label": "Nieuwe tekening",
@@ -42,7 +42,7 @@
     {
       "glyph": "clock",
       "title": "Keyframe-animatie",
-      "text": "In Animatie schrijft een wijziging bij de afspeelkop een keyframe. Positie, rotatie, schaal, dekking, vul- en lijnkleur, lijndikte, het tekenen van lijnen en de padvorm zelf kunnen bewegen, elk met een eigen versnelling en vertraging."
+      "text": "In Animatie legt Auto-keyframe wijzigingen aan geanimeerde eigenschappen vast bij de afspeelkop. Positie, rotatie, schaal, dekking, vul- en lijnkleur, lijndikte, het tekenen van lijnen en de padvorm zelf kunnen bewegen, elk met een eigen versnelling en vertraging."
     },
     {
       "glyph": "bone",
@@ -52,7 +52,7 @@
     {
       "glyph": "library",
       "title": "Assetbibliotheek",
-      "text": "Bestand › Nieuw vanuit illustratie… opent een bibliotheek met meer dan 2000 tekeningen in vijf stijlen: vlakke papierknipsels, tekeningen met enkele lijnen, ronde cartoons, game-illustraties met schaduw en pixelart. Er zijn acht categorieën: mensen, dieren, voorwerpen, voertuigen, gebouwen, natuur, symbolen en tegels. Zoek in de bibliotheek, filter op stijl of toon alleen illustraties die **Geanimeerd of van een skelet voorzien** zijn. Met **Illustraties** voeg je er een in als groep bewerkbare vormen. Mensen en dieren hebben een skelet. Via **Beweging** in het venster Botten laat je ze vanaf de positie van de afspeelkop lopen, rennen of zitten. Op **Kleurstalen** wijzig je een kleur overal waar die voorkomt."
+      "text": "Bestand › Nieuw op basis van asset… opent een bibliotheek met meer dan 10.000 tekeningen in 11 stijlen en acht categorieën: mensen, dieren, voorwerpen, voertuigen, gebouwen, natuur, symbolen en tegels. Zoek erin, filter op Stijl of toon alleen de assets die **Geanimeerd of met skelet** zijn. De knop **Grafische elementen** zet er een in de geopende tekening als groep bewerkbare vormen. Sommige mensen en dieren hebben een skelet, zodat het menu **Beweging** in het venster Botten ze vanaf de afspeelkop laat lopen, rennen of zitten. Het tabblad **Kleurstalen** wijzigt een kleur overal waar de tekening dat staal gebruikt."
     },
     {
       "glyph": "repeat",
@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Scripts blijven uitgeschakeld",
-      "text": "Een script op het hoogste niveau van een SVG-bestand wordt bij de tekening bewaard, maar nooit in de editor uitgevoerd. Bij het opslaan of exporteren krijg je daar een melding van. **Weergave › Voorbeeld met script uitvoeren** speelt de tekening met het script af in een eigen venster. Net als het voorbeeld van de originele animatie komt dit venster van een aparte GladOffice-site. Het heeft geen toegang tot de editorpagina of het netwerk en laadt afbeeldingen en lettertypen alleen uit het bestand zelf. Bij het openen verwijdert de editor gebeurtenishandlers en scripts die elders in de tekening staan en krijg je daarvan een melding."
+      "text": "Een script op het hoogste niveau van een SVG-bestand wordt bij de tekening bewaard, maar nooit in de editor uitgevoerd, en bij opslaan of exporteren wordt dat gemeld. **Weergave › Voorbeeld met script uitvoeren** speelt de tekening met het script af in een dialoogvenster. Net als het voorbeeld van de originele animatie komt dit voorbeeld van een aparte GladOffice-site: het kan niet bij de editorpagina of het netwerk en laadt afbeeldingen en lettertypen alleen uit het bestand zelf. Gebeurtenishandlers en scripts elders in een tekening worden bij het openen verwijderd, en de editor meldt dat."
     },
     {
       "glyph": "file-code",

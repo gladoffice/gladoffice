@@ -41,7 +41,7 @@
           "text": "Een `.tsv`-bestand opent altijd met de tab als scheidingsteken. De tekenset wordt net als bij CSV herkend."
         },
         {
-          "text": "Opslaan schrijft het bestand terug als TSV: de weergegeven waarden van het actieve werkblad, in de tekenset en met de regeleinden die het bestand had. Een nieuwe TSV is UTF-8 met een bytevolgordemarkering."
+          "text": "Opslaan schrijft het bestand terug als TSV: ongewijzigde cellen zoals ze oorspronkelijk waren geschreven en bewerkte cellen zoals weergegeven, in de tekenset en met de regeleinden die het bestand had. Een nieuwe TSV is UTF-8 met een bytevolgordemarkering."
         },
         {
           "text": "Een veld met een tab, regeleinde of aanhalingsteken komt tussen dubbele aanhalingstekens te staan, net als bij CSV."
@@ -59,7 +59,7 @@
     },
     {
       "app": "text",
-      "text": "Via Bestand › Openen met › Code en tekst: bewerkt de ruwe tekst naast een tabelvoorbeeld van de eerste 2,000 rijen, leest oudere coderingen zoals Windows-1252 of Shift-JIS en zet het om naar JSON, YAML of XML via Bestand › Opslaan als…."
+      "text": "Via Bestand › Openen met › Code en tekst: bewerkt de ruwe tekst naast een tabelvoorbeeld van tot 2.000 rijen of 100.000 cellen, leest oudere coderingen zoals Windows-1252 of Shift-JIS en zet het om naar JSON, YAML of XML via Bestand › Opslaan als…."
     }
   ],
   "compare": {

@@ -53,7 +53,7 @@
           "text": "Le macro nei file `.docm`, `.xlsm` e `.pptm` non vengono mai eseguite. Salva e Salva con nome nello stesso formato con macro le mantengono inalterate."
         },
         {
-          "text": "Se salvi in un altro formato, incluso PDF, le macro non vengono incluse. Prima di scrivere il file, l’elenco dei formati segnala: **Le macro non vengono salvate in questo formato.**"
+          "text": "Anche i formati `.gladdoc` e `.gladsheet` conservano le macro. PDF le esclude. L’elenco dei tipi può mostrare **Le macro non vengono salvate in questo formato.**"
         }
       ]
     },

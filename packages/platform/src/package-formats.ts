@@ -6,6 +6,7 @@
  * (docs/spec/shell.md, No editor before the first open).
  */
 import type { PackageFormat } from './package-entries'
+import type { PackageFiles } from './package-folder'
 
 /** A format, loaded when a save first asks for it. */
 export type FormatLoader = () => Promise<PackageFormat>
@@ -25,3 +26,23 @@ export function setPackageFormats(table: Readonly<Record<string, FormatLoader>>)
 export async function packageFormat(mimetype: string): Promise<PackageFormat | undefined> {
   return Object.hasOwn(formats, mimetype) ? formats[mimetype]!() : undefined
 }
+
+/** `packageFormat`, `unpackPackage`, `packPackage` and `sameEntries` off the page
+ * (docs/spec/quality.md, Saves and opens off the page). */
+export interface FolderWork {
+  format(mimetype: string): PackageFormat | undefined
+  unpack(bytes: Uint8Array): Promise<PackageFiles>
+  /** the entries' bytes are given away, also when it fails */
+  pack(files: PackageFiles): Promise<Uint8Array>
+  same(disk: Uint8Array, bytes: Uint8Array): Promise<boolean>
+}
+
+let work: (() => Promise<FolderWork>) | undefined
+
+/** The shell's worker for it. */
+export function setFolderWork(load: typeof work): void {
+  work = load
+}
+
+/** None where the shell set none or it cannot load: the page does the work. */
+export const folderWork = async () => work?.().catch(() => undefined)

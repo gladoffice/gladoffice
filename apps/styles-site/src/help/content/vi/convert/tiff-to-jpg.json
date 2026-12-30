@@ -31,7 +31,7 @@
       "text": "TIFF nhiều trang chỉ mở trang lớn nhất. Các trang còn lại không được chuyển đổi."
     },
     {
-      "text": "Bản quét lớn được thu nhỏ xuống 4096 pixel ở cạnh dài hơn khi mở."
+      "text": "Ảnh lớn được thu nhỏ khi mở. Chrome và Edge trên máy tính: 8192 px mỗi cạnh, tổng 50 megapixel. Ở nơi khác: 4096 px mỗi cạnh."
     },
     {
       "text": "TIFF 16-bit được giảm xuống 8 bit mỗi kênh."

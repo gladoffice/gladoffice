@@ -128,6 +128,8 @@ export default {
   mix: 'Mengverhouding',
   delay: 'Vertraging',
   decay: 'Uitsterving',
+  labelsGone:
+    '{count, plural, one {# label is} other {# labels zijn}} samen met het geluid verwijderd: {names}. Met Ongedaan maken krijg je ze terug.',
   tailNote:
     'Het effect stopt aan het einde van de selectie. Selecteer ook een stukje stilte na het geluid om de uitklank te horen.',
   highPass: 'Hoogdoorlaatfilter',
@@ -153,7 +155,7 @@ export default {
   labelsExported:
     '{count, plural, one {# gelabeld bereik geëxporteerd.} other {# gelabelde bereiken geëxporteerd.}}',
   labelsNotKept:
-    'Labels blijven alleen behouden in WAV-bestanden. Dit bestand is zonder labels opgeslagen.',
+    'De labels zoals ze nu zijn, staan niet in dit bestand. Sla het op als WAV, FLAC of .gladaudio-project om ze te behouden.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {# geluid uit het project wordt door geen enkele clip gebruikt. Bij de volgende keer opslaan wordt het weggelaten.} other {# geluiden uit het project worden door geen enkele clip gebruikt. Bij de volgende keer opslaan worden ze weggelaten.}}',
@@ -165,8 +167,7 @@ export default {
     '{count, plural, one {Deze versie kan # geluid uit het project niet afspelen. Clips die dit geluid gebruiken, blijven hier stil.} other {Deze versie kan # geluiden uit het project niet afspelen. Clips die deze geluiden gebruiken, blijven hier stil.}}',
   mixTooLong: 'Dit project is te lang om in het geheugen te mixen.',
   infoNotWritten: 'De informatie kon niet naar dit bestand worden geschreven: {reason}',
-  infoDropped:
-    'Dit formaat ondersteunt {fields} niet. Het bestand is zonder die velden geschreven.',
+  infoDropped: 'Niet naar het bestand geschreven: {fields}.',
   shortcuts: 'Sneltoetsen',
   scPlayPause: 'Afspelen of pauzeren',
   scMoveCursor: 'De cursor verplaatsen',

@@ -7,11 +7,8 @@ import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { applyBrowserPlan, browserEntrySource } from '../../src/web/archive-source'
 import { partCaseFixed } from '../../src/web/engine-tasks'
 import { planWorkbookChanges } from '../../src/web/save-plan'
-import {
-  workbookSaveRequestSchema,
-  type WorkbookFile,
-  type WorkbookSaveRequest,
-} from '../../src/shared/desktop-api'
+import { workbookSaveRequestSchema } from '../../src/shared/desktop-api/save-schema'
+import type { WorkbookFile, WorkbookSaveRequest } from '../../src/shared/desktop-api'
 
 /** a Save request as the renderer sends it, through the bridge's own schema */
 export function saveRequest(

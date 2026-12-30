@@ -35,6 +35,7 @@
       {#each slicer.members as entry (entry.member)}
         <button
           class={selected.has(entry.member) ? 'slicer-member selected' : 'slicer-member'}
+          aria-pressed={selected.has(entry.member)}
           onclick={() => chrome.actions.toggleSlicerMember(slicer.id, entry.member)}
           >{entry.label}</button
         >

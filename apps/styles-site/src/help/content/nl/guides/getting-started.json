@@ -15,13 +15,13 @@
           "text": "Je kunt ook de namen van bestandsindelingen in het adres gebruiken. `/new/docx`, `/new/xlsx` en `/new/pptx` maken een document en stellen die indeling voor als je het de eerste keer opslaat. `/new/md` maakt een Markdown-bestand in Code en tekst."
         },
         {
-          "text": "Open een bestand met Ctrl+O (⌘O op Mac) of sleep het naar een willekeurige plek in het venster. Het bestand opent in een eigen tabblad in de app die bij de extensie hoort. Als je de titel van Start verbergt, doet de knop **+** na de tabbladen hetzelfde."
+          "text": "Open een bestand met Ctrl+O (⌘O op Mac) of sleep het naar een willekeurige plek in het venster; het opent in een eigen tabblad in de app die bij de extensie hoort. Je kunt ook een bestand openen via het menu **+** na de tabbladen."
         },
         {
-          "text": "Ctrl+K (⌘K) opent **Opdrachten**. Daar kun je elk type document maken, In bulk converteren kiezen, een bestand openen of opslaan, of van tabblad, thema of taal wisselen. In Document en Spreadsheet voegt Ctrl+K een link in. In Ontwerp opent het de opdrachten van Ontwerp zelf."
+          "text": "Ctrl+K (⌘K) opent **Opdrachten**. Daar kun je elk type document maken, Bulkconversie kiezen, een bestand openen of opslaan, of van tabblad, thema of taal wisselen. In Document en Spreadsheet voegt Ctrl+K een link in. In Ontwerp opent het de opdrachten van Ontwerp zelf."
         },
         {
-          "text": "**In bulk converteren**, de laatste kaart op Start, zet meerdere bestanden tegelijk om. Je kunt één indeling voor alle bestanden gebruiken of per type een indeling kiezen."
+          "text": "**Bulkconversie**, de laatste kaart op Start, zet meerdere bestanden tegelijk om. Je kunt één indeling voor alle bestanden gebruiken of per type een indeling kiezen."
         },
         {
           "text": "**Andere viewers** op Start toont de tien viewers en **Hex**, dat elk bestand ongeacht type als bytes weergeeft (**Een bestand als hex openen**)."

@@ -30,7 +30,7 @@
       "text": "Rupa lukisan seperti yang dirender oleh pelayar: bentuk, warna, kecerunan dan imej terbenam."
     },
     {
-      "text": "Saiz yang dinyatakan oleh lebar dan tinggi SVG, sehingga 4096 piksel pada sisi panjang."
+      "text": "Saiz SVG, sehingga had berikut. Chrome dan Edge desktop: 8192 px setiap sisi, jumlah 50 megapiksel. Di tempat lain: 4096 px setiap sisi."
     }
   ],
   "changes": [

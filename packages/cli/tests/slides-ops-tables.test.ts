@@ -2,8 +2,15 @@
 // The slides table ops through `slides apply`, read back from the saved deck
 // (docs/testing/coverage/ai-design.json, slides-op.*). Slide 3 of the business deck holds a
 // 3x3 table (Region | Q3 | YoY).
+import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { ChartElement, TableElement } from '@gladoffice/pptx-engine'
+import {
+  openPptx,
+  savePptx,
+  setCustomShows,
+  type ChartElement,
+  type TableElement,
+} from '@gladoffice/pptx-engine'
 import { run } from './helpers'
 import { applyOk, applyOps, businessDeck, model, named, part, readDeck } from './slides-ops-helpers'
 
@@ -96,14 +103,10 @@ describe('slides table ops', () => {
       expect(t.rows[1]![0]!.rowSpan).toBe(2)
       expect(t.rows[2]![0]!.merged).toBe(true)
       expect(await part(file, 'ppt/slides/slide4.xml')).toMatch(/gridSpan="2"[\s\S]*rowSpan="2"/)
-      // surgery on a merged table is refused
-      const refused = await applyOps(file, [
-        { op: 'tableStructure', target, kind: 'delete-row', index: 1 },
-      ])
-      expect(refused.code).not.toBe(0)
       await applyOk(file, [
         { op: 'tableMerge', target, kind: 'split', row: 0, col: 1 },
-        { op: 'tableMerge', target, kind: 'split', row: 1, col: 0 },
+        // a block of two rows that loses one is a plain cell again
+        { op: 'tableStructure', target, kind: 'delete-row', index: 2 },
       ])
       t = await table(file)
       for (const row of t.rows)
@@ -287,6 +290,72 @@ describe('slides chart ops: legend, labels, text and durable ids', () => {
         },
       ])
       expect(short.stdout).toContain('1 values for 2 categories')
+    },
+    T,
+  )
+
+  it(
+    "slides read lists a diagram's items as editSmartArtNode names them",
+    async () => {
+      const { file } = businessDeck()
+      const items = [{ text: 'Plan', children: [{ text: 'Scope' }, { text: 'Cost' }] }, 'Build']
+      await applyOk(file, [
+        {
+          op: 'addSmartArt',
+          target: { slide: 4 },
+          layout: 'process',
+          real: true,
+          items,
+          offset: { x: 0, y: 0, cx: 4572000, cy: 2286000 },
+        },
+      ])
+      const read = async () =>
+        (await readDeck(file)).pages[4].elements.find((e: { diagram?: object }) => e.diagram)
+      const { id: el, diagram } = await read()
+      expect(diagram).toEqual({
+        edit: 'all',
+        items: [
+          {
+            node: [0],
+            id: expect.any(String),
+            text: 'Plan',
+            children: [
+              { node: [0, 0], id: expect.any(String), text: 'Scope' },
+              { node: [0, 1], id: expect.any(String), text: 'Cost' },
+            ],
+          },
+          { node: [1], id: expect.any(String), text: 'Build' },
+        ],
+      })
+      const [plan, build] = diagram.items
+      const setText = { op: 'editSmartArtNode', target: { slide: 4, el }, action: 'setText' }
+      await applyOk(file, [
+        { ...setText, id: build.id, text: 'Make' },
+        { ...setText, node: plan.children[1].node, text: 'Price' },
+      ])
+      const after = (await read()).diagram.items
+      expect([after[1].text, after[0].children[1].text]).toEqual(['Make', 'Price'])
+    },
+    T,
+  )
+
+  it(
+    'slides read lists the custom shows an action links to',
+    async () => {
+      const { file } = businessDeck()
+      expect(await readDeck(file)).not.toHaveProperty('customShows')
+      const opened = await openPptx(readFileSync(file))
+      setCustomShows(opened, [{ id: 7, name: 'Short', slideIndexes: [0, 4] }])
+      writeFileSync(file, await savePptx(opened))
+      const { customShows, pages } = await readDeck(file)
+      expect(customShows).toEqual([{ id: 7, name: 'Short', slideIndexes: [0, 4] }])
+      await applyOk(file, [
+        {
+          op: 'setAction',
+          target: { slide: 0, el: pages[0].elements[0].id },
+          click: { link: { kind: 'customshow', id: customShows[0].id } },
+        },
+      ])
     },
     T,
   )

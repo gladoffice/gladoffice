@@ -85,9 +85,11 @@ it('Ctrl+O, P and S of an input method that converts leave the shell alone', () 
   expect(f.ui.paletteOpen).toBe(false)
 })
 
-it('Ctrl+K opens the command palette', () => {
+it('Ctrl+K toggles the command palette', () => {
   press('k')
   expect(f.ui.paletteOpen).toBe(true)
+  press('k')
+  expect(f.ui.paletteOpen).toBe(false)
 })
 
 it('Ctrl+N makes a new document only in the app', () => {

@@ -116,6 +116,7 @@ Additional acceptance criteria:
 - `signature cleanup preserves control focus and preview across live language changes`
 - `moved visual signatures remain associated and deleting the stamp permits replacement`
 - `signature fields inherit read-only and digital values from parent field dictionaries, read once per document`
+- `visual field placement follows its page after insertion and stops after deletion`
 - `visual field placement uses one document undo step and redo preserves the field association`
 - `visual field placement rechecks disposal during the asynchronous document snapshot`
 - `an empty writable signature widget launches its captured visual target`
@@ -164,7 +165,7 @@ libraries are the shell's (libraries.md), opened to insert into this PDF tab
 (`EditorContext.openLibrary(…, { insert: true })`, kept in `linkHost.openLibrary`); they
 show only where the host has them, and SVG library only with `FEATURE_SVG` on. The chosen
 item comes back as `insertLibraryItem` and goes the uploaded image's way
-(`editActions().insertImageFile`): decoded by the browser (an SVG asset rasterised at its
+(`placeImage`): decoded by the browser (an SVG asset rasterised at its
 own size; the PDF holds no vector SVG), placed on the current page centred at 40 % of its
 width, selected, one undo step (`InsertImageCommand`). A PDF that is not in edit mode (left
 on its Home ribbon, or chosen from the library's mode dropdown) first waits for its document
@@ -179,7 +180,16 @@ an undecodable picture: `insertLibraryItem` answers `false` and the shell opens 
 new file with its notice (libraries.md, 3), never dropped in silence. The libraries' code loads with the
 shell's library, never in the PDF editor's first open.
 
+Upload and library insertion keep the page chosen before decoding. Only a picture on the
+current page becomes selected. Replace keeps the
+picture chosen before the picker opened. A closed document or removed picture takes no edit.
+
 Acceptance cases (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`):
+
+- `Upload keeps its page while the picture decodes`
+- `a library picture keeps its page until the write step`
+- `a prepared picture cannot land in a reopened PDF`
+- `Replace keeps the picture chosen before decoding`
 
 - `Image inserts the picked file centred on the current page, selected, saved and undoable`
 - `Insert image's Image library and SVG library open the shell's libraries to insert here`

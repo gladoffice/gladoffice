@@ -183,3 +183,58 @@ it("the dock tells the transport its editor's domain", async () => {
   await session.send({ text: 'hello' })
   expect(JSON.parse(fetch.mock.calls[0]![1].body).thinking).toEqual({ type: 'enabled' })
 })
+
+it('OpenAI refusal text reaches the conversation once', async () => {
+  const run = await start()
+  const refusal = (text: string) => event({ choices: [{ delta: { refusal: text } }] })
+  run.write(refusal('I cannot ') + refusal('do that.') + finish())
+  expect((await run.result).text).toBe('I cannot do that.')
+  run.fetch.mockReset().mockResolvedValueOnce(
+    Response.json({
+      choices: [
+        { message: { content: null, refusal: 'Still unavailable.' }, finish_reason: 'stop' },
+      ],
+    }),
+  )
+  await run.session.send({ text: 'Try again' })
+  expect(
+    run.session.snapshot.displayMessages?.filter((m) => m.role === 'assistant').map((m) => m.text),
+  ).toEqual(['I cannot do that.', 'Still unavailable.'])
+  expect(run.state.document()).toBe('base')
+})
+
+it('a blocked answer without tools fails the run', async () => {
+  for (const [provider, wire] of [
+    ['openai', finish('content_filter')],
+    [
+      'anthropic',
+      event({ type: 'message_start', message: {} }) +
+        event({ type: 'message_delta', delta: { stop_reason: 'refusal' } }) +
+        event({ type: 'message_stop' }),
+    ],
+    ['gemini', event({ candidates: [{ finishReason: 'SAFETY' }] })],
+  ] as const) {
+    await setConfiguration({ ...config, provider })
+    const state = editor()
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(wire, { headers: { 'content-type': 'text/event-stream' } }),
+      )
+    const session = createAgentSession({ surface: state.surface, sessionId: provider, fetch })
+    sessions.push(session)
+    expect(await session.send({ text: 'Append text' })).toMatchObject({
+      outcome: 'error',
+      error: PROVIDER_PROBLEMS['bad-request'],
+    })
+    expect(session.snapshot.displayMessages?.at(-1)).toMatchObject({
+      role: 'note',
+      note: 'failed',
+      problem: 'bad-request',
+    })
+    expect(state.document()).toBe('base')
+    expect(session.snapshot.runs).toEqual([])
+    await session.dispose()
+    sessions.pop()
+  }
+})

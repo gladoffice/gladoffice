@@ -2,6 +2,7 @@
 // .gladdoc entries -> docx: the blocks back to OOXML, symbols back to integers, relationships
 // and content types rebuilt. Refuses what checkGladdoc calls an error.
 import { decodeBlock, newCx, type Cx } from './blocks'
+import { lastParaId, TIME_PARTS, unfoldCommentTimes } from './comment-times'
 import { lfEntries } from '@gladoffice/gladformat'
 import { checkStructure, isTextEntry, readChecked } from './check'
 import { type PartMeta } from './document'
@@ -10,7 +11,7 @@ import { danglingRefs } from './refs'
 import { CONTAINERS, containerAttrs, parseBlocks, type Blk } from './gdt'
 import { RawStore } from './inline'
 import { KNOWN_PART_TYPES, KNOWN_REL_TYPES, MEDIA_TYPES } from './known'
-import { BODY_ROOTS, SET_PARTS, headingsOf, lastParaId, sortPart } from './load'
+import { BODY_ROOTS, SET_PARTS, headingsOf, sortPart } from './load'
 import { newCoreWith, putCoreInfo } from '@gladoffice/ooxml-repair/doc-info-lift'
 import {
   dec,
@@ -20,7 +21,6 @@ import {
   relativeTarget,
   relsPathOf,
   buildRels,
-  shortOf,
   writeZip,
   type Rel,
 } from './opc'
@@ -197,6 +197,7 @@ export function decodeChecked(
       }
     }
   }
+  unfoldCommentTimes(parts)
   // a prefix the markup uses without a declaration (r: for a hyperlink in a hand-written file)
   for (const [n, root] of parts) declareNamespaces(root, n)
   warn?.(danglingRefs(parts, doc, files))
@@ -264,12 +265,12 @@ function assemble(
   }
   if (!mainLine) addRel('', 'officeDocument', main, false)
   // a comments, footnotes or endnotes part that exists now needs its relationship
-  for (const d of Object.values(SET_PARTS))
+  for (const part of [...Object.values(SET_PARTS).map((d) => d.part), ...TIME_PARTS])
     if (
-      parts.has(d.part) &&
-      ![...(outRels.get(main)?.byKey.keys() ?? [])].some((k) => k.endsWith('|' + d.part))
+      parts.has(part) &&
+      ![...(outRels.get(main)?.byKey.keys() ?? [])].some((k) => k.endsWith('|' + part))
     )
-      addRel(main, shortOf(d.rel), d.part, false)
+      addRel(main, part.slice('word/'.length, -'.xml'.length), part, false)
   const ct = files.has('parts/[Content_Types].xml')
     ? parseXml(dec(files.get('parts/[Content_Types].xml')!), 'parts/[Content_Types].xml')
     : el('Types', [['xmlns', 'http://schemas.openxmlformats.org/package/2006/content-types']])

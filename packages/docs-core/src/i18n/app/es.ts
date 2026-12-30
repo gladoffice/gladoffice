@@ -56,8 +56,6 @@ export const es = {
   appNewFailed: 'Error al crear el documento: {error}',
   appSaveFailed: 'Error al guardar: {error}',
   appSectionBreakInserted: 'Salto de sección insertado ({type})',
-  appSectionBreakPending:
-    'Salto de sección insertado; la nueva sección se aplicará después de guardar',
   appBreakNextPage: 'Página siguiente',
   appBreakContinuous: 'Continua',
   appBreakEvenPage: 'Página par',
@@ -461,6 +459,10 @@ export const es = {
   appReplacePlaceholder: 'Reemplazar con',
   appReplace: 'Reemplazar',
   appReplaceAll: 'Reemplazar todo',
+  appReplaceLocked:
+    'Coincidencias no reemplazadas por estar en controles de contenido bloqueados: {count}.',
+  appReplacedCount: 'Reemplazos: {count}.',
+  appStillElsewhere: 'Aún aparece en otros lugares: {places}.',
   appUseWildcards: 'Usar caracteres comodín (? * [ ] < >)',
   appUseRegex: 'Usar expresiones regulares',
   appMatchWidth: 'Distinguir ancho medio/completo',
@@ -541,6 +543,10 @@ export const es = {
   appDocsSaveAsUnsupported: 'Docs no puede guardar como {format}.',
   appDocsChangedWhileSaving: 'El documento cambió mientras se guardaba. Vuelve a guardarlo.',
   appDocsSaveNotReady: 'El documento aún no está listo para guardarse.',
+  appControlContentLocked:
+    'Este control de contenido está bloqueado, por lo que no se puede cambiar su contenido.',
+  appControlDeleteLocked:
+    'Este control de contenido está bloqueado, por lo que no se puede eliminar.',
   appDocsCellControlMoved:
     'Este cambio en una celda de la tabla eliminaría el control de contenido que contiene, por lo que el documento no se guardó. Deshaz el cambio y vuelve a guardar.',
   appDocsFieldLost:

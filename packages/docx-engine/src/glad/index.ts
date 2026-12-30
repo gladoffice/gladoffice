@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: Apache-2.0
+// What GladOffice uses of the engine beyond upstream's index.ts.
+export { injectIntoSectPr } from '../section'
+export { blockRunGroups } from '../parse-block-passes'
+export { convertibleHyperlink, themedRFonts } from '../parse-props'
+export { countChanges, settleInBody } from './changes-outside'
+export { replaceInPart, type FindHits } from './replace-text'
+export { replaceOutside, settleOutside } from './settle-outside'
+export {
+  paragraphRevisionXml,
+  readParagraphRevision,
+  setMarkRevisions,
+  unwrapBlockRevision,
+} from './block-revision-xml'
+export { PLUGIN_CITATION_FIELD_RE, RUN_GROUP_FIELD_RE } from './citation-fields'
+export { blockLocks, controlLock, type ControlLock } from './control-locks'
+export type { DocumentPass } from './document-pass'
+export { holdsParagraphs } from './inline-sdt'
+export { drawingRunImage, hfDrawingImage } from './drawing-images'
+export { isAnchorRun } from './hf-picture-lines'
+export { emptyFieldLabel } from './field-code'
+export { LINKED_PICTURE_PLACEHOLDER } from './linked-picture'
+export { displayMathAlign } from './math'
+export {
+  BLANK_BULLET_NUM_ID,
+  BLANK_ORDERED_NUM_ID,
+  customLevelFromNumberingLevel,
+  lumHex,
+  nextNoteId,
+  numberingLevelFromCustom,
+  pictureWatermarkPreviewImage,
+  tocLevelOf,
+} from './page-helpers'
+export type { AnchorPlacement, InlineSdt, LeftOutText, WordArtPaint } from './model'
+export { editedChart, type ChartEdit } from './chart-copy'
+export { standInPictures, textboxBlock } from './picture-blocks'
+export type { EditorSaveBlock } from './picture-blocks'
+export { paraIdOf } from './para-id'
+export { onPicture } from './picture-runs'
+export { docxPartBase64 } from './read-part'
+export { typedParas } from './cell'
+export { lineUnitTwips } from './para-units'
+export { nestedTableXmls, settledNested, tableCellContents, withTables } from './nested-tables'
+export { controlsAround, withControlsAround } from './rows'
+export { rtlByStyle } from './rtl-by-style'
+export { runSides, withRunSides } from './run-sides'
+export { firstElement } from './values'

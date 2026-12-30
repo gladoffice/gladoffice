@@ -22,9 +22,12 @@ import { withStills } from './pptx-file'
 import { withRenderedPage } from './rasterize'
 
 // the chart layout arrives late, as a lazily loaded chunk does
-vi.mock('@gladoffice/pptx-artboard/chart', async () => {
+vi.mock('@gladoffice/pptx-artboard/chart', async (original) => {
   await new Promise((resolve) => setTimeout(resolve, 200))
-  return { chartToSvg: () => '<svg data-drawn-chart></svg>' }
+  return {
+    ...(await original<typeof import('@gladoffice/pptx-artboard/chart')>()),
+    chartToSvg: () => '<svg data-drawn-chart></svg>',
+  }
 })
 
 beforeAll(() => {

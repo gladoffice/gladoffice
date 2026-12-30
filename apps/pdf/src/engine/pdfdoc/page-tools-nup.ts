@@ -2,8 +2,10 @@
 import { PdfError } from '../errors';
 import { PdfDocument } from '../pdfium/document';
 import { saveHandle } from '../pdfium/pages';
+import { readCanonicalPdf } from './compact';
 import { nupCell, nupSheet, type NupOptions } from './page-tools-layout';
 import { pageToolCheckpoint } from './page-tools-lifetime';
+import { withoutDeleted } from './scrub';
 
 /** Compose page XObjects, including flattened vector appearances, without changing the source. */
 export async function createNup(
@@ -106,7 +108,11 @@ export async function createNup(
         m.FPDF_ClosePage(page);
       }
     }
-    return saveHandle(source, output);
+    const made = saveHandle(source, output);
+    // each page came with its own copy of what the pages share
+    return withoutDeleted(made, { pages: new Set(), info: new Set() }, () =>
+      readCanonicalPdf(made),
+    );
   } finally {
     if (output) m.FPDF_CloseDocument(output);
     source.dispose();

@@ -63,5 +63,7 @@
   "a6437a853f9d5a3a": "Wektoryzuje warstwę obrazu, jak polecenie Edycja › Wektoryzuj obraz: umieszcza po jednej grupie kształtów na kolor tuż nad warstwą, a obraz ukrywa, chyba że podano keepOriginal. Obraz musi już znajdować się w rysunku przed rozpoczęciem partii.",
   "5697eb75db551e4c": "Ustawia wpływ lub miękkość konkretnego wiązania IK.",
   "3c714b2f09147f99": "Dodaje klatki kluczowe ruchu zasobu ze szkieletem lub zasobu pikselowego (motions z svg_read: walk, run…), tak jak menu Ruch. Czas trwania wydłuża się w razie potrzeby. W zasobie ze szkieletem pozostałe pola określają mieszanie ruchu z istniejącymi klatkami kluczowymi.",
-  "05d5daed3b6dc20e": "Zastępuje rysunek zawartością pliku Lottie (.json lub .lottie), jak polecenie Plik › Importuj Lottie. Odczytaj rysunek ponownie, aby uzyskać identyfikatory."
+  "05d5daed3b6dc20e": "Zastępuje rysunek zawartością pliku Lottie (.json lub .lottie), jak polecenie Plik › Importuj Lottie. Odczytaj rysunek ponownie, aby uzyskać identyfikatory.",
+  "29bb4dfd2f0e3c0b": "rozmiar i tło obszaru roboczego, Informacje, import Lottie, zastępowanie znacznikami",
+  "b06a2e9a979bea9d": "Zastępuje rysunek znacznikami SVG, jak Zastosuj w trybie Kod; odczytaj go ponownie, aby poznać identyfikatory"
 }

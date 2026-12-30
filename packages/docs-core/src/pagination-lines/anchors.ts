@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { rangeSlot } from '../dom-range'
+import { linesDown } from '../upright-rects'
 
 const lineRange = rangeSlot()
 const charRange = rangeSlot()
@@ -62,13 +63,16 @@ export function domLineRects(el: HTMLElement, zoomFactor: number): DomLineRect[]
   const range = lineRange()
   const rects: Array<{ r: DOMRect; node: Text | Element }> = []
   const raised: Array<{ r: DOMRect; node: Text }> = []
+  const turn = linesDown(el)
+  // the lines of a horizontal box beside vertical text are none of the text's
+  const skip = `.page-gap, .page-float-host${el.matches('.doc-vert-block') ? ', .doc-textbox' : ''}`
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    if (n.parentElement?.closest('.page-gap, .page-float-host')) continue
+    if (n.parentElement?.closest(skip)) continue
     const isRaised = !!n.parentElement?.closest(RAISED_RUN)
     range.selectNodeContents(n)
     for (const r of range.getClientRects()) {
       if (!(r.height > 0 && r.width > 0)) continue
-      ;(isRaised ? raised : rects).push({ r, node: n as Text })
+      ;(isRaised ? raised : rects).push({ r: turn(r), node: n as Text })
     }
   }
   // in-flow inline pictures form lines too (a picture-only paragraph has no text
@@ -77,7 +81,7 @@ export function domLineRects(el: HTMLElement, zoomFactor: number): DomLineRect[]
     if (im.closest('.page-gap, .page-float-host')) continue
     if (!inFlowWithin(im, el)) continue
     const r = im.getBoundingClientRect()
-    if (r.height > 0 && r.width > 0) rects.push({ r, node: im })
+    if (r.height > 0 && r.width > 0) rects.push({ r: turn(r), node: im })
   }
   if (rects.length === 0) rects.push(...raised.splice(0))
   rects.sort((a, b) => a.r.top - b.r.top)
@@ -176,14 +180,14 @@ export function anchorElement(a: LineAnchor): Element | null {
  * in-table cut markers before the table's first row where they inflate the canvas
  * table by an anonymous-row line-height and skew all pagination measurement below.
  */
-function lineStartCharOffset(node: Text, lineTop: number): number {
+function lineStartCharOffset(node: Text, lineTop: number, turn: (r: DOMRect) => DOMRect): number {
   const len = node.length
   if (len === 0) return 0
   const range = charRange()
   const topAt = (i: number): number => {
     range.setStart(node, i)
     range.setEnd(node, i + 1)
-    for (const r of range.getClientRects()) if (r.height > 0) return r.top
+    for (const r of range.getClientRects()) if (r.height > 0) return turn(r).top
     // collapsed characters (e.g. wrap-point whitespace) have no rect: treat as belonging to an earlier line
     return -Infinity
   }
@@ -203,10 +207,10 @@ function lineStartCharOffset(node: Text, lineTop: number): number {
   return ans
 }
 
-const toAnchor = (ln: { node: Text | Element; top: number }): LineAnchor =>
+const toAnchor = (ln: { node: Text | Element; top: number }, el: HTMLElement): LineAnchor =>
   ln.node instanceof Element
     ? { node: ln.node, charOffset: 0 }
-    : { node: ln.node, charOffset: lineStartCharOffset(ln.node, ln.top) }
+    : { node: ln.node, charOffset: lineStartCharOffset(ln.node, ln.top, linesDown(el)) }
 
 /**
  * DOM anchor of the line start matching an in-block virtual Y (offsetInBlock)
@@ -220,7 +224,7 @@ export function lineStartAnchor(
   rectsOf: DomLineRectsFn = domLineRects,
 ): LineAnchor | null {
   for (const ln of rectsOf(el, zoomFactor)) {
-    if (Math.abs(ln.offset - offsetInBlock) < 1.5) return toAnchor(ln)
+    if (Math.abs(ln.offset - offsetInBlock) < 1.5) return toAnchor(ln, el)
   }
   return null
 }
@@ -246,10 +250,9 @@ export function breakLineAnchor(
     if (br.closest('td, th, .doc-textbox')) continue
     range.setStartAfter(br)
     range.setEnd(el, el.childNodes.length)
-    const first = Array.from(range.getClientRects?.() ?? []).find(
-      (r) => r.height > 0 && r.width > 0,
-    )
-    if (!first) continue
+    const line = Array.from(range.getClientRects?.() ?? []).find((r) => r.height > 0 && r.width > 0)
+    if (!line) continue
+    const first = linesDown(el)(line)
     const off = (first.top - elTop - gapAbove(first.top)) / zoomFactor
     if (Math.abs(off - offsetInBlock) >= 1.5) continue
     // the first text after the break that lays out: the page turn goes before it
@@ -273,7 +276,7 @@ export function nextLineAnchor(
   rectsOf: DomLineRectsFn = domLineRects,
 ): LineAnchor | null {
   for (const ln of rectsOf(el, zoomFactor)) {
-    if (ln.offset >= offsetInBlock - 1.5) return toAnchor(ln)
+    if (ln.offset >= offsetInBlock - 1.5) return toAnchor(ln, el)
   }
   return null
 }

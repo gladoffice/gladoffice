@@ -37,7 +37,7 @@
       "text": "Jiné vzorkovací frekvence, například 96 kHz nebo 22,05 kHz, se převzorkují na 48 kHz."
     },
     {
-      "text": "WAV s více než dvěma kanály zachová jen první dva."
+      "text": "Prostorový zvuk se smíchá do stereo."
     },
     {
       "text": "Bitová hloubka WAV se nepřenese; AAC vlastní bitovou hloubku nemá."

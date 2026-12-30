@@ -77,12 +77,13 @@ export function ScatterChart({
   readonly categoryFormat?: string | undefined
 } & ChartElementProps): React.JSX.Element {
   const points = seriesList.map((series) => {
-    const xValues = series.categories.map((value, index) => {
-      const parsed = Number.parseFloat(value)
-      return Number.isFinite(parsed) ? parsed : index
-    })
+    const read = series.categories.map((value) => Number.parseFloat(value))
     // Blank cache slots are 0 fillers, not data — Excel plots no point.
     const blankSet = new Set(series.blanks ?? [])
+    // no number at all: the points are counted, as Excel does
+    const counted = !read.some(Number.isFinite)
+    if (!counted) read.forEach((x, index) => Number.isFinite(x) || blankSet.add(index))
+    const xValues = read.map((x, index) => (counted ? index + 1 : x))
     return { series, xValues, blankSet }
   })
   const allX = points.flatMap((entry) =>

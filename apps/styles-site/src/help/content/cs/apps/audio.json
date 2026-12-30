@@ -85,7 +85,7 @@
       "h2": "Ukládání a export",
       "list": [
         {
-          "text": "**WAV**: nekomprimované PCM, 16 nebo 24 bitů, všechny kanály a vzorkovací frekvence dokumentu. Jako jediný zvukový formát uchovává značky v podobě časových bodů (cue points), které čtou i jiné zvukové editory."
+          "text": "**WAV**: nekomprimované PCM, 16 nebo 24 bitů, všechny kanály a vzorkovací frekvence dokumentu. WAV uchovává značky jako časové body (cue points). MP3, FLAC a Ogg je uchovávají jako kapitoly."
         },
         {
           "text": "**FLAC**: bezztrátový, 16 nebo 24 bitů. Uložit zachová bitovou hloubku otevřeného souboru; Uložit jako ji nabídne na prvním místě."

@@ -41,7 +41,7 @@
       "text": "Cada página lleva una imagen de su diseño bajo el texto; Calidad de 1x a 3x fija su resolución y el tamaño del archivo."
     },
     {
-      "text": "El texto en una fuente que el PDF no pueda incrustar, o cubierto por un elemento posterior, permanece en la imagen y el aviso indica la fuente."
+      "text": "El texto permanece en la imagen si otro elemento lo cubre o si su fuente no se puede incrustar. El aviso indica las fuentes que faltan."
     },
     {
       "text": "No se añaden marcas de corte ni sangrado, y los colores siguen en RGB."

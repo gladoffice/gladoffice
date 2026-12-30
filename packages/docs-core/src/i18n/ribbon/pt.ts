@@ -646,6 +646,8 @@ export const pt = {
   ribbonTocNoHeadings: 'Não há títulos (Título 1-6) no documento; não é possível gerar um sumário.',
   ribbonTocNotFound:
     'Nenhum campo de sumário para atualizar; insira um primeiro com o botão "Sumário".',
+  ribbonTocFieldUnread:
+    'O sumário não foi atualizado: não foi possível ler o indicador ou os níveis informados no campo.',
   ribbonTocFieldLabel: 'Campo de sumário',
   ribbonIndexFieldLabel: 'Campo de índice',
   ribbonFootnote: 'Inserir Nota de Rodapé',
@@ -820,6 +822,16 @@ export const pt = {
   ribbonAcceptTip: 'Aceitar alterações ({count} no total)',
   ribbonAcceptOne: 'Aceitar Esta Alteração',
   ribbonAcceptAll: 'Aceitar Todas as Alterações',
+  ribbonAlsoIn: 'Também em: {places}',
+  ribbonAlsoHeaders: 'cabeçalhos',
+  ribbonAlsoFooters: 'rodapés',
+  ribbonAlsoFootnotes: 'notas de rodapé',
+  ribbonAlsoEndnotes: 'notas de fim',
+  ribbonAlsoComments: 'comentários',
+  ribbonAlsoBody: 'caixas de texto, tabelas e seções',
+  ribbonAlsoStyles: 'estilos',
+  ribbonAlsoLists: 'definições de lista',
+  ribbonAlsoBlocks: 'blocos de construção',
   ribbonReject: 'Rejeitar',
   ribbonRejectTip: 'Rejeitar alterações ({count} no total)',
   ribbonRejectOne: 'Rejeitar Esta Alteração',
@@ -954,6 +966,11 @@ export const pt = {
   ribbonSelectCell: 'Selecionar célula',
   ribbonRowHeightIs: 'A altura da linha é',
   ribbonReadOnlyEdit: 'O documento é somente leitura; as tabelas não podem ser alteradas',
+  ribbonNestedUntracked: 'O controle de alterações não registra edições em tabelas aninhadas.',
+  ribbonCellLocked:
+    'Esta célula de tabela não pode ser editada aqui porque contém outra tabela ou alterações controladas. As alterações controladas podem ser aceitas ou rejeitadas antes.',
+  ribbonCellMarks:
+    'Esta célula de tabela não pode ser editada aqui porque contém uma marca de nota de rodapé, uma equação ou um guia fonético.',
   ribbonEditPictureInTab: 'Editar imagem em uma nova guia',
   ribbonEditInSvgVector: 'Editar no editor de vetor SVG',
   ribbonOpenInNewTab: 'Abrir em uma nova guia',

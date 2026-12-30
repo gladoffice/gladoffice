@@ -119,7 +119,10 @@ interface PdfPageVariant {
 
 /// A rendered print job: the renderer lays the sheet out as HTML, the main
 /// process turns it into a PDF via a hidden window.
-export interface WorkbookExportPdfRequest {
+export interface WorkbookExportPdfRequest extends Pick<
+  WorkbookPagePrintSettings,
+  'horizontalCentered' | 'verticalCentered' | 'overThenDown'
+> {
   fileName: string
   html: string
   landscape: boolean
@@ -150,7 +153,8 @@ export type PdfExportRequest = WorkbookExportPdfRequest & {
 /// `substitutedFonts`: the families written in a metric-compatible substitute, as
 /// their bytes could not be embedded (docs/spec/fonts.md, Exports).
 type WorkbookExportPdfResult =
-  { canceled: true } | { canceled: false; path: string; substitutedFonts?: string[] }
+  | { canceled: true }
+  | { canceled: false; path: string; substitutedFonts?: string[]; pictureTexts?: string[] }
 
 /// Print of the same laid-out HTML through the system print dialog. `ok: false`
 /// without an error is the user closing the dialog.
@@ -232,8 +236,3 @@ export interface DesktopApi {
 
 export { workbookFileSchema } from './desktop-api/file-schema'
 export { workbookRangeResultSchema } from './desktop-api/range-schema'
-export {
-  workbookCellEditSchema,
-  workbookVisualAddSchema,
-  workbookSaveRequestSchema,
-} from './desktop-api/save-schema'

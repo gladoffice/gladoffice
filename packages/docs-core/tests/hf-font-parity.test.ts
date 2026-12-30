@@ -25,6 +25,14 @@ it('set_header_footer leaves a line whose text stays as it was', () => {
   expect(paras).toEqual([name, { runs: [{ text: 'Tel 2', italic: true }] }])
 })
 
+it('set_header_footer keeps the pictures of a line whose text it changes', () => {
+  const picture = (name: string) => ({ text: '', image: { dataUrl: 'data:,', xml: name } })
+  const [logo, seal] = [picture('logo'), picture('seal')]
+  const line = { runs: [logo, { text: 'Acme ', bold: true }, seal, { text: 'Ltd' }] }
+  const { paras } = applyHfText({ text: '', paras: [line] }, 'Acme Inc')
+  expect(paras).toEqual([{ runs: [logo, { text: 'Acme Inc', bold: true }, seal] }])
+})
+
 it('set_header_footer has a page number only where its text has one', () => {
   const value = { text: '', pageNumber: true, paras: [{ runs: [{ text: `First ${PAGE_MARK}` }] }] }
   expect(applyHfText(value, 'First page').pageNumber).toBe(false)
@@ -54,8 +62,7 @@ it('set_header_footer keeps the text after a symbol and refuses a locked line', 
   } as unknown as HfSectionState
   const store: HfStore = {
     state: () => state,
-    setEdits: (edits) => (state = { ...state, edits }),
-    setLinks: (links) => (state = { ...state, links }),
+    setStrips: ({ edits, links }) => (state = { ...state, edits, links }),
     variantOn: () => false,
     setVariant: () => {},
   }
@@ -191,8 +198,7 @@ it('set_header_footer writes a later section, links it to the previous one and s
   const flags = { first: false, even: true }
   const store: HfStore = {
     state: () => state,
-    setEdits: (edits) => (state = { ...state, edits }),
-    setLinks: (links) => (state = { ...state, links }),
+    setStrips: ({ edits, links }) => (state = { ...state, edits, links }),
     variantOn: (view) => flags[view],
     setVariant: (view, on) => (flags[view] = on),
   }
@@ -260,8 +266,7 @@ it("set_header_footer adds a picture line that text edits keep, and the first-pa
   }
   const store: HfStore = {
     state: () => state,
-    setEdits: (edits) => (state = { ...state, edits }),
-    setLinks: (links) => (state = { ...state, links }),
+    setStrips: ({ edits, links }) => (state = { ...state, edits, links }),
     variantOn: () => false,
     setVariant: () => {},
   }

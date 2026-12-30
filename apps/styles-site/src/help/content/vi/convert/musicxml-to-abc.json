@@ -44,7 +44,7 @@
   ],
   "changes": [
     {
-      "text": "Nốt được viết theo giọng nên cách viết đồng âm như Sol giáng trong giọng thăng thành Fa thăng."
+      "text": "Cách viết nốt theo tệp hoặc theo giọng."
     },
     {
       "text": "Lực nhấn nốt, vê nốt, đường quãng tám và lời ca bè thứ hai trên cùng khuông bị mất, được liệt kê trong báo cáo."
@@ -53,7 +53,7 @@
       "text": "Thay đổi tốc độ dần thành thay đổi tại điểm kết thúc."
     },
     {
-      "text": "Ngón bấm, vuốt nốt và vài hoa mỹ hiếm bị bỏ khi đọc."
+      "text": "Ngón bấm, vuốt nốt và vài hoa mỹ hiếm không có trong tệp ABC."
     },
     {
       "text": "Ngắt dòng mới: mỗi dòng bốn ô nhịp, từng bè. Không giữ bố trí và phông của tệp."

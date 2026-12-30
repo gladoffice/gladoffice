@@ -37,7 +37,7 @@
       "text": "Altre frequenze, come 96 kHz o 22,05 kHz, vengono ricampionate a 48 kHz."
     },
     {
-      "text": "Un WAV con più di due canali conserva solo i primi due."
+      "text": "L’audio surround viene mixato in stereo."
     },
     {
       "text": "La profondità in bit del WAV non viene trasferita; AAC non ne ha una propria."

@@ -1103,6 +1103,20 @@ const SCATTER_COMBO =
   '</c:plotArea></c:chart></c:chartSpace>'
 
 describe('applyChartEdit combo series replacement', () => {
+  it('a cell edit follows a combo series moved across plots', () => {
+    const valuesRef = 'Data!$E$2'
+    const xml = applyChartEdit(COMBO_CHART, {
+      chartPath: 'xl/charts/chart1.xml',
+      seriesSet: [
+        { name: 'Margin %', values: [0.1], valuesRef, plot: 'lineChart', secondaryAxis: true },
+        { name: 'Online', values: [91], valuesRef: 'Data!$B$2', plot: 'barChart' },
+      ],
+      series: [{ index: 0, values: [0.3], valuesRef }],
+    })
+    expect(xml).toContain('Data!$B$2')
+    expect(xml.match(/<c:lineChart>.*?<\/c:lineChart>/)![0]).toContain('<c:v>0.3</c:v>')
+  })
+
   it('regroups a tagged set into bar and line groups on the requested axes', () => {
     const xml = applyChartEdit(COMBO_CHART, {
       chartPath: 'xl/charts/chart1.xml',

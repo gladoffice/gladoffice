@@ -14,6 +14,7 @@ import {
 import { workbookFileSchema, type WorkbookFile } from '../src/shared/desktop-api'
 import { workbookMetadata } from '../src/web/bridge'
 import { save, saveRequest } from './helpers/browser-save'
+import { withTable } from './helpers/table-workbook'
 
 let peakWasmBytes = 0
 
@@ -37,6 +38,18 @@ const client = new XlsxWorkerClient({ workerFactory: nodeWorker, timeoutMs: 60_0
 afterAll(() => client.dispose())
 
 describe('workbook corpus findings', () => {
+  // the reader gives a table's filter, which the strict schema of the open did not know
+  it('a workbook with a filtered table opens', async () => {
+    const criteria = '<filterColumn colId="0"><filters><filter val="20"/></filters></filterColumn>'
+    const bytes = withTable('', '', criteria)
+    const name = 'filtered.xlsx'
+    const raw = await client.open<Record<string, unknown>>(bytes, name)
+    const meta = await workbookMetadata(raw, { id: name, name, bytes })
+    expect(meta.sheets[0]!.tables[0]!.filterColumns).toEqual([{ colId: 0, values: ['20'] }])
+    expect(meta.sheets[0]!.valueRowCount).toBe(10)
+    await client.close(meta.sessionId)
+  })
+
   // The owner's 9–14 MB ip-to-country CSVs (well under Excel's row limit) did not open:
   // the CSV import wrote every text cell as an inline string, so the worksheet part grew
   // past the engine's 64 MiB per-part limit ("An archive entry exceeds the browser's

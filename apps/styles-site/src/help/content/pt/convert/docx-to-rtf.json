@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Salvar continua gravando RTF após a conversão?",
-      "a": "Sim. Após Salvar Como, a aba edita o arquivo RTF, e cada Salvar grava RTF novamente pelo conversor."
+      "a": "Não. Salvar Como grava uma cópia. Salvar continua atualizando o DOCX original."
     }
   ],
   "related": [

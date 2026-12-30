@@ -297,6 +297,20 @@ describe('QuickSign image and field integration', () => {
     },
   );
 
+  it('the signature tabs say which is picked and take the arrow keys', async () => {
+    await openField();
+    setup({ onClose: vi.fn() });
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((tab) => [tab.getAttribute('aria-selected'), tab.tabIndex])).toEqual([
+      ['true', 0],
+      ['false', -1],
+      ['false', -1],
+    ]);
+    tabs[0]!.focus();
+    fireEvent.keyDown(tabs[0]!, { key: 'End' });
+    expect(tabs[2]).toHaveFocus();
+  });
+
   it('ordinary image signatures still use free placement and support saved reuse and deletion', async () => {
     await openField();
     const onClose = vi.fn();

@@ -37,7 +37,7 @@
           "text": "[Aplikasi E-book](apps/ebook) menampilkan satu gambar per halaman, dalam urutan nama dengan angka dihitung sebagai angka, sehingga `page2` mendahului `page10`."
         },
         {
-          "text": "Halaman dapat berupa JPEG, PNG, GIF, BMP, WebP, SVG, atau AVIF. Ekstensi dicocokkan dalam huruf kecil, sehingga gambar bernama `PAGE01.JPG` dilewati."
+          "text": "Halaman dapat berupa JPEG, PNG, GIF, BMP, WebP, SVG, JPEG XL, atau AVIF. Ekstensi huruf besar seperti `PAGE01.JPG` juga bisa."
         },
         {
           "text": "Halaman pertama menjadi sampul, dan nama berkas menjadi judul. `ComicInfo.xml` tidak dibaca."

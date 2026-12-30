@@ -51,7 +51,6 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askConfirm: f.askConfirm,
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
-vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
 vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
@@ -188,6 +187,27 @@ it('a file opened as a new copy in another format is not the tab’s own: its cr
   expect(save).toHaveBeenCalledWith(expect.not.objectContaining({ copy: true }))
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
   expect(workspace.workspace.tabs.some((other) => other.file?.name === 'Report.md')).toBe(true)
+})
+
+it('a save names unembedded fonts only when the set changes', async () => {
+  const tab = await mounted()
+  const write = async (unembedded: string[], agent = false) => {
+    save.mockResolvedValueOnce({ ...source, unembedded })
+    expect(await workspace.saveTab(tab, false, { agent })).toBe(true)
+  }
+  await write(['A', 'B'], true)
+  await write(['A', 'B'])
+  await write(['B', 'A'])
+  await write(['B'])
+  await write([])
+  await write(['B'])
+  const warning = (fonts: string) =>
+    `Saved. Other devices may show different fonts because ${fonts} could not be embedded.`
+  expect(f.notify.mock.calls.flat().filter((text) => text.includes('embedded'))).toEqual([
+    warning('A, B'),
+    warning('B'),
+    warning('B'),
+  ])
 })
 
 it('the notes a cross-format capture carries are shown once the file is written', async () => {
@@ -384,6 +404,47 @@ const audioFormats: SaveFormat[] = [
     project: true,
   },
 ]
+
+/** what Audio's editor sends once more than one track holds sound: a sound file is a copy */
+const tracksFormats = audioFormats.map((format) =>
+  format.project ? format : { ...format, export: true as const },
+)
+
+it('Save of a sound with more than one track asks for the project first, and a sound file leaves the tab unsaved', async () => {
+  const wav: OfficeFile = { ...source, id: 'take', name: 'Take.wav', mimeType: 'audio/wav' }
+  const tab = await mounted(wav, 'audio')
+  save.mockImplementation(async (options) => {
+    const type = options?.format ?? 'wav'
+    return { ...wav, name: `Take.${type}`, bytes: Uint8Array.from([type.length]) }
+  })
+  contexts[0]!.onSaveFormats!(audioFormats)
+  contexts[0]!.onEdit!(1)
+  // one track: Save writes the WAV as before
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.askSaveFormat).not.toHaveBeenCalled()
+  expect(tab.dirty).toBe(false)
+  // a second track
+  contexts[0]!.onSaveFormats!(tracksFormats)
+  contexts[0]!.onEdit!(2)
+  f.askSaveFormat.mockResolvedValueOnce(tab.saveFormats![0])
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect((f.askSaveFormat.mock.calls[0] as unknown[])[2]).toMatchObject({ id: 'gladaudio' })
+  expect(tab.file).toMatchObject({ id: 'take', name: 'Take.wav' })
+  expect(tab.dirty).toBe(true)
+  // the project holds it all
+  f.askSaveFormat.mockResolvedValueOnce(tab.saveFormats!.find((entry) => entry.project))
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(tab.file?.name).toBe('Take.gladaudio')
+  expect(tab.dirty).toBe(false)
+})
+
+it('Duplicate and an outside tool take a sound with more than one track as its project', async () => {
+  const tab = await mounted({ ...source, name: 'Take.wav', mimeType: 'audio/wav' }, 'audio')
+  contexts[0]!.onSaveFormats!(tracksFormats)
+  expect(workspace.currentTabFormat(tab)?.id).toBe('gladaudio')
+  await workspace.duplicateTab(tab)
+  expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ format: 'gladaudio' }))
+})
 
 /** the first bytes of a `.gladaudio` package: a ZIP whose first entry is its stored `mimetype` */
 function audioProjectBytes(): Uint8Array {

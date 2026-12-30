@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use statrs::distribution::{ChiSquared, Continuous, ContinuousCDF};
 
 use crate::expressions::parser::ArrayNode;
@@ -382,7 +384,7 @@ impl<'a> Model<'a> {
             }
         };
 
-        let mut p = 1.0 - dist.cdf(chi2);
+        let mut p = dist.sf(chi2);
 
         // clamp tiny fp noise
         if p < 0.0 && p > -1e-15 {

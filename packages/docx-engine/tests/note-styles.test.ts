@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { parseDocx } from '../src/index'
+import { buildNotesXml } from '../src/notes'
 import { buildDocx } from './helpers/build-docx'
 
 const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
@@ -36,8 +37,7 @@ async function parseWithNote(entryBody: string) {
       {
         path: 'word/footnotes.xml',
         xml: footnotesXml(entryBody),
-        contentType:
-          'application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml',
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml',
       },
     ],
   })
@@ -48,6 +48,19 @@ async function parseWithNote(entryBody: string) {
 const REF_RUN = '<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteRef/></w:r>'
 
 describe('footnote character styles and indents', () => {
+  it('a hidden run of a note is marked, and a rebuilt note keeps it hidden', async () => {
+    const note = await parseWithNote(
+      `<w:p>${REF_RUN}<w:r><w:t>Seen</w:t></w:r>` +
+        '<w:r><w:rPr><w:vanish/></w:rPr><w:t>secret</w:t></w:r></w:p>',
+    )
+    expect(note.richParas![0]!.map(({ text, hidden }) => [text, hidden])).toEqual([
+      ['Seen', undefined],
+      ['secret', true],
+    ])
+    const xml = buildNotesXml('footnote', [note], null)
+    expect(xml).toMatch(/<w:vanish\/>(?:(?!<w:t ).)*<w:t [^>]*>secret</)
+  })
+
   it('a note run takes its character style (Hyperlink is underlined and blue)', async () => {
     const note = await parseWithNote(
       '<w:p><w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr>' +
@@ -93,6 +106,8 @@ describe('footnote character styles and indents', () => {
     )
     // the editable text holds live text only; the display runs show the deletion
     expect(note.text).toBe('')
-    expect(note.richParas?.[0]).toEqual([{ text: 'Aug.', strike: true }])
+    expect(note.richParas?.[0]).toEqual([
+      expect.objectContaining({ text: 'Aug.', del: { id: '5', author: 'A' } }),
+    ])
   })
 })

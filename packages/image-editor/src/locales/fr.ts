@@ -356,6 +356,8 @@ export default {
   truncated: 'Ce fichier est endommagé : une partie de l’image est manquante.',
   savedFlat:
     'Enregistré en une seule image aplatie : seul un fichier PSD ou .gladimage conserve les calques.',
+  savedAdjustments:
+    'Ces calques de réglage ont été enregistrés sous forme de pixels dans le PSD : {layers}',
   rawNoPreview: 'Ce fichier RAW d’appareil photo ne contient aucune image d’aperçu à ouvrir.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Conversion par lot',

@@ -51,7 +51,7 @@
           "text": "Mit Speichern bleibt eine geöffnete TGA-Datei im TGA-Format. Speichern unter bietet TGA für jedes Bild an. Die Datei wird mit Lauflängenkodierung und 32 Bit geschrieben; enthält das Bild keine transparenten Stellen, sind es 24 Bit."
         },
         {
-          "text": "TGA unterstützt nur eine Ebene. Beim Speichern eines Bildes mit mehreren Ebenen werden diese deshalb auf eine Ebene reduziert. Ist die längere Bildseite größer als 4096 px, wird das Bild beim Öffnen verkleinert."
+          "text": "TGA enthält nur eine Ebene, daher wird ein Bild mit Ebenen in der Datei auf eine Ebene reduziert. Große Bilder werden beim Öffnen verkleinert. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
         },
         {
           "text": "Zusatzdaten aus Version 2.0 wie der Name des Autors oder ein Vorschaubild werden nicht eingelesen. Auch die gespeicherte Datei enthält solche Daten nicht."

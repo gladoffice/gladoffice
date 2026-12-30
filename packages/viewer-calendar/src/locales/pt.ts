@@ -7,6 +7,7 @@ export default {
   previousMonth: 'Mês anterior',
   nextMonth: 'Próximo mês',
   noEvents: 'Nenhum evento',
+  todosLeftOut: 'Tarefas pendentes neste arquivo, que não são exibidas nem exportadas: {count}',
   noContacts: 'Nenhum contato',
   untitled: '(sem título)',
   allDay: 'Dia inteiro',

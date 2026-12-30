@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { scaleTable } from './table'
-import type { ArtboardDocument, CanvasElement, LineElement, Page } from '../types'
+import {
+  CHART_STYLE_RANGES,
+  type ArtboardDocument,
+  type AutoLayout,
+  type CanvasElement,
+  type Insets,
+  type LayoutChild,
+  type Page,
+  type TextElement,
+} from '../types'
+import { resolveKind } from '../export/html/kind'
 import { elementAabb } from './geometry'
 import { uid } from './id'
 import { copyId } from './sample'
@@ -16,6 +26,7 @@ import { rekeyFlyThrough } from '../fly-through/sanitize'
  * proportions) by s = min(rx, ry), then every top-level element is re-anchored
  * per axis to where it lived on the old page:
  *
+ * - on an axis that scales by s  → keeps its (scaled) place
  * - centered on the axis        → stays centered
  * - in the first third          → keeps its (scaled) margin to the start edge
  * - in the last third           → keeps its (scaled) margin to the end edge
@@ -30,8 +41,48 @@ import { rekeyFlyThrough } from '../fly-through/sanitize'
 const SPAN = 0.9
 const CENTER_TOLERANCE = 0.04
 
-/** Scale everything an element draws (type, text margins, strokes, radii, shadows) by s. */
+/** a text's own run sizes, the space around its paragraphs and its imported list markers */
+function scaleParagraphs(of: Pick<TextElement, 'paragraphs'>, s: number) {
+  scaleRunSizes(of, s, 4)
+  for (const p of of.paragraphs ?? []) {
+    if (p.spaceBefore) p.spaceBefore *= s
+    if (p.spaceAfter) p.spaceAfter *= s
+    if (p.marker) {
+      const marker = { ...p.marker }
+      for (const k of ['x', 'indent', 'width', 'height', 'fontSize'] as const)
+        if (marker[k] !== undefined) marker[k] *= s
+      p.marker = marker
+    }
+  }
+}
+
+/**
+ * The px of a layout: its gaps and padding, and a child's margins and limits. What the tablet and
+ * phone widths change stays: those widths do not grow with the design.
+ */
+function scaleLayout(of: { autoLayout?: AutoLayout }, layout: LayoutChild | undefined, s: number) {
+  if (s === 1) return
+  const sides = ({ t, r, b, l }: Insets) => ({ t: t * s, r: r * s, b: b * s, l: l * s })
+  if (of.autoLayout) {
+    const { gap, lineGap, padding } = of.autoLayout
+    of.autoLayout = { ...of.autoLayout, gap: gap * s, padding: sides(padding) }
+    if (lineGap !== undefined) of.autoLayout.lineGap = lineGap * s
+  }
+  if (!layout) return
+  for (const k of ['minWidth', 'maxWidth', 'minHeight'] as const)
+    if (layout[k] !== undefined) layout[k] *= s
+  if (layout.margin) layout.margin = sides(layout.margin)
+}
+
+/** Scale everything an element draws (type, text margins, strokes, radii, effects) and the px of
+ * its layout by s. */
 export function scaleInternals(el: CanvasElement, s: number) {
+  if (el.layout) el.layout = { ...el.layout }
+  scaleLayout(el.type === 'group' ? el : {}, el.layout, s)
+  if ('glow' in el && el.glow) el.glow = { ...el.glow, size: el.glow.size * s }
+  if ('softEdge' in el && el.softEdge) el.softEdge *= s
+  if ('reflection' in el && el.reflection)
+    el.reflection = { ...el.reflection, distance: el.reflection.distance * s }
   if ('shadow' in el && el.shadow) {
     el.shadow = {
       ...el.shadow,
@@ -43,8 +94,9 @@ export function scaleInternals(el: CanvasElement, s: number) {
   switch (el.type) {
     case 'text':
       el.fontSize = Math.max(4, round2(el.fontSize * s))
-      scaleRunSizes(el, s, 4)
+      scaleParagraphs(el, s)
       if (el.strokeWidth) el.strokeWidth *= s
+      if (el.columnGap) el.columnGap *= s
       if (el.insets)
         el.insets = {
           l: el.insets.l * s,
@@ -55,7 +107,22 @@ export function scaleInternals(el: CanvasElement, s: number) {
       break
     case 'shape':
       el.strokeWidth *= s
+      if (el.bevel)
+        el.bevel = { ...el.bevel, width: el.bevel.width * s, height: el.bevel.height * s }
       break
+    case 'chart': {
+      // a chart left at its size keeps its default type and lines unsaid
+      if (s === 1) break
+      const within = ([min, max]: readonly [number, number], px: number) =>
+        Math.min(max, Math.max(min, round2(px * s)))
+      const { fontSize, lineWidth } = CHART_STYLE_RANGES
+      el.chart = {
+        ...el.chart,
+        fontSize: within(fontSize, el.chart.fontSize ?? 20),
+        lineWidth: within(lineWidth, el.chart.lineWidth ?? 3),
+      }
+      break
+    }
     case 'form':
       el.fontSize = Math.max(4, round2(el.fontSize * s))
       el.strokeWidth *= s
@@ -72,8 +139,17 @@ export function scaleInternals(el: CanvasElement, s: number) {
       el.fontSize = Math.max(4, round2(el.fontSize * s))
       el.padding *= s
       el.borderWidth *= s
+      for (const cell of el.rows.flatMap((row) => row.cells)) {
+        scaleParagraphs(cell, s)
+        // new objects: one border may be held by several sides and cells
+        if (cell.borders)
+          cell.borders = Object.fromEntries(
+            Object.entries(cell.borders).map(([side, b]) => [side, { ...b, width: b.width * s }]),
+          )
+      }
       break
     case 'group':
+      if (el.honeycomb) el.honeycomb = { ...el.honeycomb, gap: el.honeycomb.gap * s }
       for (const child of el.children) {
         child.x *= s
         child.y *= s
@@ -95,10 +171,12 @@ function canStretch(el: CanvasElement): boolean {
 }
 
 function anchor(start: number, size: number, oldLen: number, newLen: number, newSize: number) {
+  const s = size ? newSize / size : newLen / oldLen
+  // the page itself only scales along this axis: everything keeps its place
+  if (Math.abs(newLen / oldLen - s) < 1e-9) return start * s
   const center = start + size / 2
   const rel = center / oldLen
   if (Math.abs(rel - 0.5) < CENTER_TOLERANCE) return newLen / 2 - newSize / 2
-  const s = newSize / (size || 1)
   if (rel < 1 / 3) return start * s
   if (rel > 2 / 3) return newLen - (oldLen - (start + size)) * s - newSize
   return rel * newLen - newSize / 2
@@ -134,20 +212,55 @@ function resizeElement(
   el.y = boxY + boxH / 2 - newH / 2
 }
 
-/** Re-layout every element of a page for a new page size (in place). */
+/** a picture or box behind the whole page, give or take 1 % */
+function isBackground(el: CanvasElement, page: { width: number; height: number }): boolean {
+  if (el.type === 'text' || el.type === 'line' || !canStretch(el)) return false
+  const [dx, dy] = [page.width / 100, page.height / 100]
+  return (
+    el.x <= dx &&
+    el.y <= dy &&
+    el.x + el.width >= page.width - dx &&
+    el.y + el.height >= page.height - dy
+  )
+}
+
+/** Ensure Fit: the one factor, and where the content's corner comes to lie */
+function ensureFit(from: { width: number; height: number }, to: { width: number; height: number }) {
+  const s = Math.min(to.width / from.width, to.height / from.height)
+  return { s, dx: (to.width - from.width * s) / 2, dy: (to.height - from.height * s) / 2 }
+}
+
+/**
+ * Re-layout every element of a page for a new page size (in place). A deck's slide is `whole`,
+ * as PowerPoint's Ensure Fit: its content is one piece, scaled to fit and centred, and only a
+ * full-page background fills the new page.
+ */
 export function resizePageContent(
   page: Page,
   from: { width: number; height: number },
   to: { width: number; height: number },
+  whole = false,
 ) {
   if (from.width === to.width && from.height === to.height) return
-  for (const el of page.elements) resizeElement(el, from, to)
+  const { s, dx, dy } = ensureFit(from, to)
+  scaleLayout(page, undefined, s)
+  for (const el of page.elements) {
+    if (!whole || isBackground(el, from)) {
+      resizeElement(el, from, to)
+      continue
+    }
+    scaleInternals(el, s)
+    el.x = el.x * s + dx
+    el.y = el.y * s + dy
+    el.width *= s
+    el.height *= s
+    if (el.type === 'table') scaleTable(el, el.width, el.height)
+  }
 }
 
 /**
  * The document's page size, in place; with `scaleContent` every page's content is
- * re-laid-out for it (uniform scale and edge anchoring, never stretched). Resize this
- * design and the AI's `resizeDocument`.
+ * re-laid-out for it (`resizePageContent`). Resize this design and the AI's `resizeDocument`.
  */
 export function resizeDocument(
   doc: ArtboardDocument,
@@ -156,10 +269,65 @@ export function resizeDocument(
   scaleContent: boolean,
 ) {
   const from = { width: doc.width, height: doc.height }
+  // read first: a document without a kind is told by its size
+  const kind = resolveKind(doc)
   doc.width = width
   doc.height = height
-  if (scaleContent) for (const p of doc.pages) resizePageContent(p, from, { width, height })
+  if (!scaleContent) return
+  const to = { width, height }
+  const whole = kind === 'deck'
+  for (const p of doc.pages) resizePageContent(p, from, to, whole)
+  if (!whole) return
+  // what stands behind the slides moves with them
+  for (const m of doc.masters ?? []) resizePageContent(m.page, from, to, true)
+  const { s, dx, dy } = ensureFit(from, to)
+  for (const box of doc.layouts?.flatMap((l) => l.placeholders) ?? []) {
+    box.x = box.x * s + dx
+    box.y = box.y * s + dy
+    box.width *= s
+    box.height *= s
+    box.fontSize = Math.max(4, round2(box.fontSize * s))
+  }
+  for (const guide of doc.guides ?? []) guide.pos = guide.pos * s + (guide.orient === 'v' ? dx : dy)
 }
+
+/**
+ * A copy of the document with everything on its pages, masters and layouts `s` times as large
+ * and in its place, as for a file of another unit (Resize moves what is near an edge or the
+ * middle on its own).
+ */
+export function scaledWhole(doc: ArtboardDocument, s: number): ArtboardDocument {
+  const copy = structuredClone(doc)
+  copy.width *= s
+  copy.height *= s
+  const place = (at: { x: number; y: number }) => {
+    at.x *= s
+    at.y *= s
+  }
+  const scale = (page: Page) => {
+    scaleLayout(page, undefined, s)
+    // as the children of one group
+    scaleInternals({ type: 'group', children: page.elements } as never, s)
+    for (const comment of page.comments ?? []) place(comment)
+  }
+  copy.pages.forEach(scale)
+  copy.masters?.forEach((master) => scale(master.page))
+  for (const box of copy.layouts?.flatMap((layout) => layout.placeholders) ?? []) {
+    place(box)
+    box.width *= s
+    box.height *= s
+    box.fontSize *= s
+  }
+  for (const guide of copy.guides ?? []) guide.pos *= s
+  return copy
+}
+
+/**
+ * What each copied page and element was copied from, by its new id. Beside the documents: a
+ * save onto a .pptx finds a copy's slide by it (docs/spec/pptx-mapping.md, Saving onto the
+ * original), and Undo takes nothing out of it, as Redo brings the same ids back.
+ */
+export const copiedIds = new Map<string, string>()
 
 /**
  * Deep copy of a page with fresh ids for the page and every element; connectors stay
@@ -180,33 +348,32 @@ export function clonePageMappingIds(
 ): Page {
   const copy: Page = JSON.parse(JSON.stringify(page))
   copy.id = idOf(copy)
-  const lines: LineElement[] = []
+  copiedIds.set(copy.id, page.id)
   const visit = (els: CanvasElement[]) => {
     for (const e of els) {
       const id = idOf(e)
       ids.set(e.id, id)
+      copiedIds.set(id, e.id)
       e.id = id
       if (e.type === 'group') visit(e.children)
-      if (e.type === 'line') lines.push(e)
     }
   }
   visit(copy.elements)
   remapCtaBar(copy, ids)
   remapSync(copy.elements, ids)
-  for (const { connector: c } of lines)
-    for (const end of [c?.start, c?.end]) if (end) end.id = ids.get(end.id) ?? end.id
   return copy
 }
 
 /**
  * Copies of a document's (or template's) pages with fresh ids — page links follow the
  * copies — optionally re-laid-out for another size. A long page keeps its proportion to
- * the document height. `idOf` as in `clonePageMappingIds`.
+ * the document height. `idOf` as in `clonePageMappingIds`, `whole` as in `resizePageContent`.
  */
 export function copyPages(
   doc: Pick<ArtboardDocument, 'width' | 'height' | 'pages'>,
   to?: { width: number; height: number },
   idOf?: (of: Page | CanvasElement) => string,
+  whole?: boolean,
 ): Page[] {
   const idMap = new Map<string, string>()
   const elementIds = new Map<string, Map<string, string>>()
@@ -222,7 +389,8 @@ export function copyPages(
       const toH =
         p.height === undefined ? to.height : Math.round((p.height * to.height) / doc.height)
       if (p.height !== undefined) copy.height = toH
-      resizePageContent(copy, { width: doc.width, height: fromH }, { width: to.width, height: toH })
+      const from = { width: doc.width, height: fromH }
+      resizePageContent(copy, from, { width: to.width, height: toH }, whole)
     }
     return copy
   })
@@ -238,7 +406,7 @@ export function resizedCopy(
   name: string,
 ): ArtboardDocument {
   const now = Date.now()
-  const pages = copyPages(doc, { width, height })
+  const pages = copyPages(doc, { width, height }, undefined, resolveKind(doc) === 'deck')
   return {
     schema: 6,
     id: uid(),

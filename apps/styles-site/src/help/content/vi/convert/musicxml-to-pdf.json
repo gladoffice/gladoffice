@@ -44,13 +44,13 @@
       "text": "Bố trí mới: không dùng ngắt trang, ngắt hệ khuông, khoảng cách, phông và màu của tệp."
     },
     {
-      "text": "Khóa nhạc chọn theo nốt mỗi khuông; ứng dụng vẽ đuôi và nhóm móc."
+      "text": "Ứng dụng dùng khóa nhạc đầu tiên của mỗi khuông hoặc chọn khóa theo nốt. Ứng dụng vẽ đuôi và nhóm móc."
     },
     {
-      "text": "Nốt viết theo giọng nên cách viết đồng âm như Sol giáng trong giọng thăng in thành Fa thăng."
+      "text": "Cách viết nốt theo tệp hoặc theo giọng."
     },
     {
-      "text": "Ngón bấm, vuốt nốt và vài hoa mỹ hiếm bị bỏ; báo cáo nêu vị trí."
+      "text": "Ngón bấm và vuốt nốt được giữ để xuất MusicXML nhưng không xuất hiện trong PDF."
     }
   ],
   "sections": [

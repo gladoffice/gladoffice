@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { readDataText } from '../exports/data'
 import { statSync } from 'node:fs'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { refreshDataBindings } from '@gladoffice/docs-core/docx-data-binding'
@@ -232,7 +233,7 @@ function describeCsv(path: string): Description {
 }
 
 function describeText(path: string, ext: string): Description {
-  const text = Buffer.from(readInput(path)).toString('utf-8')
+  const text = readDataText(path)
   const lines = text.split(/\r?\n/)
   const fields: Record<string, unknown> = { lines: lines.length, characters: text.length }
   if (ext === 'md' || ext === 'markdown') {

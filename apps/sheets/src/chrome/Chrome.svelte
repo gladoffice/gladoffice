@@ -11,7 +11,7 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { createFocusKeeper } from '@gladoffice/ui/keep-focus'
-  import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
+  import { dismissPopover, leaveClosedMenu } from '@gladoffice/ui/popover-dismiss'
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import { sheetContextMenuAction } from '../renderer/sheet-context-menu'
   import { RIBBON, type RibbonTabId } from './commands'
@@ -37,7 +37,11 @@
   let statsMenuAt: { x: number; y: number } | null = $state(null)
   const tabs = $derived(RIBBON.filter((tab) => tab.contextual?.(s) ?? true))
   const current = $derived(tabs.find((tab) => tab.id === activeTab) ?? tabs[0]!)
-  const groups = $derived(current.groups(chrome.context))
+  const groups = $derived(
+    current.id === 'Page Layout' && !chrome.printLayout.need()
+      ? []
+      : current.groups(chrome.context),
+  )
 
   // Groups that do not fit fold from the right into a "group ▾" button, as in
   // Excel, so no command scrolls out of reach.
@@ -159,6 +163,12 @@
     }
     return installUniverNames(() => names)
   })
+  const opening = $derived(s.openingWorkbook)
+  $effect(() => {
+    // the inert frame lost the focus the grid took as it was drawn
+    if (!opening && document.hasFocus() && document.activeElement === document.body)
+      chrome.actions.focusGrid()
+  })
   $effect(() => {
     const label = t('appSheetTabs')
     const container = document.getElementById('univer-container')!
@@ -199,10 +209,15 @@
 <svelte:window bind:innerWidth={windowWidth} />
 <main class="app-shell" inert={s.openingWorkbook} aria-busy={s.openingWorkbook}>
   <header class="excel-header {collapse.rootClass}" bind:this={header}>
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <nav
       class="ribbon-tabs gladoffice-file-row"
       aria-label={t('appScopeWorkbook')}
       ondblclick={collapse.onTabsDoubleClick}
+      onkeydown={(event) => {
+        // an open menu's Escape does not come here
+        if (event.key === 'Escape' && !event.defaultPrevented) chrome.actions.focusGrid()
+      }}
     >
       <FileMenu
         lang={chrome.lang}
@@ -262,6 +277,7 @@
         class="ribbon-tab-list"
         role="tablist"
         tabindex="-1"
+        aria-label={t('appRibbonTabs')}
         onkeydown={(event) =>
           tabListKeydown(
             event,
@@ -292,6 +308,8 @@
       </div>
       <span class="ribbon-tabs-spacer"></span>
     </nav>
+    <!-- Delegation: a menu's row receives the click, Enter and Space included. -->
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
     <div
       class="ribbon"
       class:compact
@@ -299,6 +317,12 @@
       role="tabpanel"
       aria-label={t(current.label)}
       bind:this={ribbon}
+      onclick={(event) =>
+        void leaveClosedMenu(
+          event,
+          '.menu-select-drop, .sheets-color-pop, .ribbon-group-pop',
+          chrome.actions.focusGrid,
+        )}
     >
       {#each groups as group, index (`${current.id}-${index}`)}
         {@const label =

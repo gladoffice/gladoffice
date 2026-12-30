@@ -99,6 +99,8 @@ export function workbookFixture(
       getActiveWorkbook: () => workbook,
       undo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.undo'),
       redo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.redo'),
+      syncExecuteCommand: (id: string, params: object) =>
+        univer.__getInjector().get(ICommandService).syncExecuteCommand(id, params),
       // records Calculate Now; nothing calculates
       getFormula: () => formula,
     },
@@ -113,7 +115,9 @@ export function workbookFixture(
     pivotTables: [],
     columnWidths: [],
     sparklines: [],
+    cellImages: [],
   })
+  const editJournal = createEditJournal()
   const state = {
     generation: 1,
     file: {
@@ -126,7 +130,7 @@ export function workbookFixture(
     },
     formulaMode: full,
     flags: { preloadComplete: full, preloadRunning: false },
-    editJournal: createEditJournal(),
+    editJournal,
     loadedRanges: new Map(
       ['data', 'total'].map((id) => [
         id,
@@ -142,10 +146,13 @@ export function workbookFixture(
     sheetPageBreaks: new Map(),
     sheetFilePageSetups: new Map(),
     uninstalledDefinedNames: new Set(),
-    appliedCfSheets: new Set(['data', 'total']),
+    appliedCfSheets: new Map([
+      ['data', []],
+      ['total', []],
+    ]),
     appliedFilterSheets: new Set(['data', 'total']),
     decorationsPendingSheets: new Set(),
-    hyperlinkTargets: new Map(),
+    hyperlinkTargets: editJournal.fileLinks,
     frozenStripKeys: new Map(),
     restoredFilterSpans: new Map(),
     showFormulaSheets: new Set(),
@@ -166,13 +173,13 @@ export function workbookFixture(
     },
     appliedDvSheets: new Set(['data', 'total']),
     filterOrigins: new Map(),
-    streamAliases: new Map(),
     sheetProtections: new Map(
       ['data', 'total'].map((id) => [id, { protected: false, hasPassword: false }]),
     ),
     sheetProtectedRanges: new Map(),
     closure: { status: 'active', pinned: new Map() },
     formulaText: new Map(),
+    arrayFormulas: new Map(),
     cachedFormulaValues: new Map(),
   } as unknown as LazyWorkbookState
   const refs = {
@@ -262,9 +269,15 @@ export function workbookFixture(
           setPendingEdits,
           refreshLazyVisuals() {},
         }) as never,
-      pivotContext: () => {
-        throw new Error('Pivot context is not installed in this fixture')
-      },
+      // as App.tsx gives it, with no slicer or timeline open
+      pivotContext: () =>
+        ({
+          ...refs,
+          slicers: [],
+          timelines: [],
+          setMessage() {},
+          setPendingEdits,
+        }) as never,
     }) as OpExecutorContext
   const surface = createSheetsAgentSurface({
     edits,

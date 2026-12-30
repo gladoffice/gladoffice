@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 #[cfg(desktop)]
 pub mod image_encode;
 pub mod libreoffice;
+#[cfg(desktop)]
 pub mod mp3;
 pub mod ocr;
 #[cfg(desktop)]
@@ -19,6 +20,7 @@ pub mod sheets;
 pub mod sheets_process;
 #[cfg(desktop)]
 pub mod sheets_text;
+#[cfg(desktop)]
 pub mod trace;
 /// The mobile app keeps the WASM engine (native-compute.md, Sheets).
 #[cfg(mobile)]
@@ -58,6 +60,26 @@ pub mod image_encode {
     }
     pub fn caps() -> serde_json::Value {
         serde_json::json!([])
+    }
+}
+/// The mobile app keeps the WASM encoder and tracer, whose crates are desktop dependencies here
+/// (native-compute.md, MP3 and Trace).
+#[cfg(mobile)]
+pub mod mp3 {
+    pub async fn native_mp3_encode(_: serde_json::Value, _: Option<&[u8]>) -> Result<Vec<u8>, String> {
+        Err("Native MP3 encoding is desktop-only.".into())
+    }
+    pub fn caps() -> serde_json::Value {
+        false.into()
+    }
+}
+#[cfg(mobile)]
+pub mod trace {
+    pub async fn native_trace_run(_: serde_json::Value, _: Option<&[u8]>) -> Result<Vec<u8>, String> {
+        Err("Native tracing is desktop-only.".into())
+    }
+    pub fn caps() -> serde_json::Value {
+        false.into()
     }
 }
 

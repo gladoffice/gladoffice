@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // docs/spec/accessibility.md, Keyboard › Composite widgets
 import { afterEach, describe, expect, it } from 'vitest'
-import { tabListKeydown } from '../src/tab-keys'
+import { tabList, tabListKeydown } from '../src/tab-keys'
 
 afterEach(() => document.body.replaceChildren())
 
@@ -46,4 +46,32 @@ describe('tabListKeydown', () => {
     Object.defineProperty(event, 'target', { value: tabs[0] })
     expect(tabListKeydown(event, tabs)).toBe(false)
   })
+})
+
+it('tabList gives a tab list the arrow keys and one Tab stop, the picked tab', async () => {
+  const tabs = strip()
+  const list = document.querySelector<HTMLElement>('[role="tablist"]')!
+  const pick = (id: string) =>
+    tabs.forEach((tab) => tab.setAttribute('aria-selected', String(tab.id === id)))
+  const stops = () => tabs.map((tab) => tab.tabIndex)
+  const right = (tab: HTMLElement) => {
+    tab.focus()
+    tab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    return document.activeElement?.id
+  }
+  const settled = () => new Promise((resolve) => setTimeout(resolve))
+  pick('b')
+  const stop = tabList(list)
+  expect(stops()).toEqual([-1, 0, -1])
+  expect(right(tabs[1]!)).toBe('c')
+  pick('c')
+  await settled()
+  expect(stops()).toEqual([-1, -1, 0])
+  // the list stays reachable while its picked tab is off
+  ;(tabs[2] as HTMLButtonElement).disabled = true
+  await settled()
+  expect(stops()[0]).toBe(0)
+  expect(right(tabs[1]!)).toBe('a')
+  stop()
+  expect(right(tabs[0]!)).toBe('a')
 })

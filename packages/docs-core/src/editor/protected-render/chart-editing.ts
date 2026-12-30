@@ -23,7 +23,7 @@ export function wireChartEditing(
   view: EditorView,
 ): (ProtectedContentEditor & { cleanup(): void }) | null {
   const chart = getNode().attrs.chartDisplay as ChartDisplay | null
-  if (!chart) return null
+  if (!chart || chart.displayOnly) return null
   const targets = Array.from(dom.querySelectorAll<HTMLElement>('.doc-chart-cell, .doc-chart-title'))
   if (targets.length === 0) return null
 

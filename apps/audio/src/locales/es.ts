@@ -128,6 +128,8 @@ export default {
   mix: 'Mezcla',
   delay: 'Retardo',
   decay: 'Decaimiento',
+  labelsGone:
+    '{count, plural, one {Se eliminó # etiqueta} many {Se eliminaron # etiquetas} other {Se eliminaron # etiquetas}} junto con el sonido: {names}. Al deshacer se recuperan.',
   tailNote:
     'El efecto termina al final de la selección. Incluye un tramo de silencio después del sonido para oír la cola del efecto.',
   highPass: 'Filtro de paso alto',
@@ -153,7 +155,7 @@ export default {
   labelsExported:
     '{count, plural, one {Se exportó # intervalo etiquetado} many {Se exportaron # intervalos etiquetados} other {Se exportaron # intervalos etiquetados}}.',
   labelsNotKept:
-    'Las etiquetas solo se conservan en archivos WAV; este archivo se guardó sin ellas.',
+    'Las etiquetas tal como están ahora no están en este archivo. Para conservarlas, guárdalo como WAV, FLAC o proyecto .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {El proyecto contiene # sonido que ningún clip utiliza. Se omitirá la próxima vez que guardes.} many {El proyecto contiene # sonidos que ningún clip utiliza. Se omitirán la próxima vez que guardes.} other {El proyecto contiene # sonidos que ningún clip utiliza. Se omitirán la próxima vez que guardes.}}',
@@ -165,7 +167,7 @@ export default {
     '{count, plural, one {Esta versión no puede reproducir # sonido del proyecto. Los clips que lo usan no suenan aquí.} many {Esta versión no puede reproducir # sonidos del proyecto. Los clips que los usan no suenan aquí.} other {Esta versión no puede reproducir # sonidos del proyecto. Los clips que los usan no suenan aquí.}}',
   mixTooLong: 'Este proyecto es demasiado largo para mezclarlo en memoria.',
   infoNotWritten: 'No se pudo guardar la información en este archivo: {reason}',
-  infoDropped: 'Este formato no admite {fields}, así que el archivo se guardó sin esos datos.',
+  infoDropped: 'El archivo se guardó sin lo siguiente: {fields}.',
   shortcuts: 'Atajos de teclado',
   scPlayPause: 'Reproducir o pausar',
   scMoveCursor: 'Mover el cursor',

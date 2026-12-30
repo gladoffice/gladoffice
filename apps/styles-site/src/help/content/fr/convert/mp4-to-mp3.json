@@ -41,7 +41,7 @@
       "text": "Le MP3 est encodé au débit constant choisi. Le son d’une vidéo étant déjà compressé, cette seconde compression entraîne une légère perte supplémentaire."
     },
     {
-      "text": "Le son multicanal ne garde que les deux premiers canaux, avant gauche et droit. La parole du canal central d’un film 5.1 est perdue."
+      "text": "Le son multicanal est mixé en stéréo. La parole du canal central est envoyée aux deux haut-parleurs."
     },
     {
       "text": "Titre, artiste et pochette ne sont pas écrits dans le MP3."

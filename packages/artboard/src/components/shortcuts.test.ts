@@ -265,6 +265,14 @@ describe('zoom shortcuts (docs/spec/editors.md, Status bar zoom group)', () => {
     editor.setViewport(2, { x: 0, y: 0 })
   }
 
+  it('Canvas zoom follows digit positions', () => {
+    design()
+    keyOn(document.body, 'à', { code: 'Digit0', ctrlKey: true })
+    expect.soft(editor.zoom).toBeCloseTo((912 - 2 * 19) / 3000)
+    keyOn(document.body, '1', { code: 'Numpad1', ctrlKey: true, altKey: true })
+    expect(editor.zoom).toBe(1)
+  })
+
   it('Ctrl+0 fits width and height', () => {
     design()
     expect(keyOn(document.body, '0', { ctrlKey: true, code: 'Digit0' })).toBe(true)

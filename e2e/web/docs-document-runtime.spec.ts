@@ -52,7 +52,7 @@ test('Docs first press into an unfocused editor keeps the caret at the press', a
       '<w:p><w:r><w:t>First</w:t></w:r></w:p>' +
       '<w:p><w:r><w:t>Second</w:t></w:r></w:p>' +
       '<w:p><w:r><w:t>Third</w:t></w:r></w:p>',
-    // no default font, so no missing-font strip arrives late and moves the page under a press
+    // no default font, so no missing-font strip arrives late and resizes the editor at a press
     extraStylesXml: '<w:docDefaults><w:rPrDefault><w:rPr/></w:rPrDefault></w:docDefaults>',
   })
   await dropFile(

@@ -73,7 +73,7 @@ function wrapGroups(groupsXml: string): string {
   return `<x14:sparklineGroups xmlns:xm="${XM_NS}">${groupsXml}</x14:sparklineGroups>`
 }
 
-function insertGroups(worksheetXml: string, groupsXml: string): string {
+export function insertSparklineGroups(worksheetXml: string, groupsXml: string): string {
   const extOpen = /<ext\b[^>]*\buri="\{05C60535-1F16-4FD2-B633-F4F36F0B64E0\}"[^>]*>/i.exec(
     worksheetXml,
   )
@@ -111,5 +111,5 @@ export function applySparklineAdditions(
       seen.add(cell)
     }
   }
-  return insertGroups(worksheetXml, additions.map(buildGroupXml).join(''))
+  return insertSparklineGroups(worksheetXml, additions.map(buildGroupXml).join(''))
 }

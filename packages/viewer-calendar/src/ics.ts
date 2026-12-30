@@ -4,7 +4,7 @@
  * with their times in their own time zones (`TZID` through the browser's `Intl` zones, a
  * Windows zone name through CLDR's table, the file's own `VTIMEZONE` for any other name),
  * all-day events, and `RRULE` daily, weekly, monthly and yearly rules with `INTERVAL`, `COUNT`,
- * `UNTIL`, `BYDAY`, `BYMONTHDAY` and `BYMONTH`, expanded for a range, less
+ * `UNTIL`, `BYDAY`, `BYMONTHDAY` and `BYMONTH`, expanded for a range, plus RDATEs, less
  * `EXDATE`s and moved occurrences (`RECURRENCE-ID`). All-day dates are kept as UTC midnights.
  * DOM-free.
  */
@@ -40,6 +40,8 @@ interface Observance {
 export type Freq = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
 
 export interface Rule {
+  raw: string
+  position?: number
   freq: Freq
   interval: number
   count?: number
@@ -69,7 +71,9 @@ export interface CalEvent {
   /** the start's wall-clock time in its own zone, for the rule */
   startParts: Parts
   zone: Zone
+  rdates: Set<number>
   exdates: Set<number>
+  recurrenceLines: string[]
 }
 
 /** a time of the event for a program: an event without a zone is clock time and says no `Z` */
@@ -199,7 +203,7 @@ function parseDuration(text: string): number | null {
   return m[1] === '-' ? -ms : ms
 }
 
-const EXPANDED = new Set(['BYDAY', 'BYMONTHDAY', 'BYMONTH'])
+const EXPANDED = new Set('FREQ INTERVAL COUNT UNTIL WKST BYDAY BYMONTHDAY BYMONTH'.split(' '))
 
 function parseRule(text: string, eventZone: Zone): Rule | undefined {
   const fields = new Map(
@@ -217,6 +221,7 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
       .map(Number)
       .filter((n) => Number.isInteger(n) && n !== 0)
   const rule: Rule = {
+    raw: text,
     freq,
     interval: Math.max(1, Number(fields.get('INTERVAL')) || 1),
     byDay: (fields.get('BYDAY') ?? '')
@@ -228,8 +233,16 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
     byMonth: numbers('BYMONTH').filter((n) => n >= 1 && n <= 12),
     wkst: Math.max(0, WEEKDAYS.indexOf(fields.get('WKST')?.toUpperCase() ?? 'MO')),
   }
-  if ([...fields.keys()].some((key) => key.startsWith('BY') && !EXPANDED.has(key)))
-    rule.firstOnly = true
+  const extra = [...fields.keys()].filter((key) => !EXPANDED.has(key))
+  if (extra.length) rule.firstOnly = true
+  if (
+    extra.length === 1 &&
+    extra[0] === 'BYSETPOS' &&
+    freq === 'MONTHLY' &&
+    rule.byDay.length &&
+    rule.byDay.every((d) => !d.n)
+  )
+    rule.position = Number(fields.get('BYSETPOS'))
   const count = Number(fields.get('COUNT'))
   if (Number.isInteger(count) && count > 0) rule.count = count
   const until = parseParts(fields.get('UNTIL') ?? '')
@@ -247,8 +260,10 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
   return rule
 }
 
-export function parseIcs(text: string): { events: CalEvent[] } {
+/** the events, and how many to-dos (`VTODO`) the file has beside them, which are only counted */
+export function parseIcs(text: string): { events: CalEvent[]; todos: number } {
   const lines = contentLines(text)
+  const todos = lines.filter((l) => l.name === 'BEGIN' && /^VTODO$/i.test(l.value.trim())).length
   // the file's own time zones, for names Intl does not know
   const own = new Map<string, Observance[]>()
   let tzid = ''
@@ -302,8 +317,9 @@ export function parseIcs(text: string): { events: CalEvent[] } {
     if (props && depth === 0) props.push(line)
   }
   for (const { uid, instant } of moved)
-    for (const event of events) if (event.uid === uid && event.rule) event.exdates.add(instant)
-  return { events }
+    for (const event of events)
+      if (event.uid === uid && (event.rule || event.rdates.size)) event.exdates.add(instant)
+  return { events, todos }
 }
 
 function readEvent(
@@ -336,16 +352,20 @@ function readEvent(
 
   const uid = textOf('UID')
   const exdates = new Set<number>()
-  for (const line of props.filter((p) => p.name === 'EXDATE'))
+  const rdates = new Set<number>()
+  for (const line of props) {
+    if (line.name !== 'EXDATE' && line.name !== 'RDATE') continue
+    const dates = line.name === 'EXDATE' ? exdates : rdates
     for (const value of line.value.split(',')) {
       const parsed = parseParts(value)
       if (!parsed) continue
-      exdates.add(
+      dates.add(
         allDay || parsed.date
           ? Date.UTC(parsed.parts.y, parsed.parts.m - 1, parsed.parts.d)
           : toInstant(parsed.parts, zoneOf(line, parsed.utc)),
       )
     }
+  }
   const recurrence = get('RECURRENCE-ID')
   const recurrenceAt = recurrence && parseParts(recurrence.value)
   if (recurrence && recurrenceAt && uid)
@@ -371,7 +391,11 @@ function readEvent(
     end: new Date(endAt),
     startParts,
     zone,
+    rdates,
     exdates,
+    recurrenceLines: props
+      .filter((p) => p.name === 'RDATE' || p.name === 'RECURRENCE-ID')
+      .map((p) => p.raw),
   }
   if (rule) event.rule = rule
   return event
@@ -462,12 +486,13 @@ export function expand(events: CalEvent[], from: Date, to: Date): Occurrence[] {
   for (const event of events) {
     const duration = event.end.getTime() - event.start.getTime()
     const rule = event.rule
+    const add = (instant: number) => {
+      if (instant < hi && instant + Math.max(duration, 1) > lo && !event.exdates.has(instant))
+        out.push({ event, start: new Date(instant), end: new Date(instant + duration) })
+    }
+    for (const instant of event.rdates) add(instant)
     if (!rule || rule.firstOnly) {
-      if (
-        event.start.getTime() < hi &&
-        Math.max(event.end.getTime(), event.start.getTime() + 1) > lo
-      )
-        out.push({ event, start: event.start, end: event.end })
+      if (!event.rdates.has(event.start.getTime())) add(event.start.getTime())
       continue
     }
     const { y, m, d } = event.startParts
@@ -504,8 +529,7 @@ export function expand(events: CalEvent[], from: Date, to: Date): Occurrence[] {
           done = true
           break
         }
-        if (instant + Math.max(duration, 1) > lo && !event.exdates.has(instant))
-          out.push({ event, start: new Date(instant), end: new Date(instant + duration) })
+        if (!event.rdates.has(instant)) add(instant)
       }
     }
   }

@@ -79,14 +79,11 @@
             if (typeof fill !== 'string') return
             const from = colorKey(live[c] ?? c) ?? c
             live[c] = fill
-            editor.mapDocument(
-              (d) => {
-                mapDocColors(d, replaceColorFn(from, fill))
-                // a theme slot of this colour moves with it
-                mapThemeColors(d, replaceColorFn(from, fill))
-              },
-              { transient: true },
-            )
+            editor.mapDocument((d) => {
+              mapDocColors(d, replaceColorFn(from, fill))
+              // a theme slot of this colour moves with it
+              mapThemeColors(d, replaceColorFn(from, fill))
+            })
           }}
         />
       {/each}

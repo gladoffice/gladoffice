@@ -12,6 +12,8 @@ clears the font. Like the Font dialog's fields, it lists the document's own font
 under "In this document" and no Office family the device does not have. The host continues
 to own numbering definitions, picture registration, recent-list storage and undoable
 editor operations. Cancel creates no numbering definitions or picture assets.
+Untouched Set Numbering Value and Adjust List Indents leave the list intact.
+Explicitly choosing Start new list restarts it even at the displayed value.
 
 All original choices remain: the complete Unicode symbol palette and custom glyph;
 PNG/JPEG/GIF picture bullets; marker font, half-point size, color/automatic,

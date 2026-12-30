@@ -5,6 +5,11 @@
 /// sheet's rows (the structural pass has already inserted them in the sheet; inserts inside the
 /// table reshape it there), and a table turned back into a plain range only when nothing reads
 /// it by name. Runs on the flushed worksheet XML, before new tables are added.
+import { decodeXml } from '@gladoffice/ooxml-repair/opc'
+import { parseAddress } from '../domain/cell-address'
+import { parseTablePart } from '../gateway/xlsx-structure'
+import { nameOwnTable } from './table-references'
+import { worksheetCells } from './xlsx-worksheet-cells'
 import { relsPathFor, type MutablePackage } from '../gateway/xlsx-drawing-add'
 import { removeRelationshipById } from '../gateway/xlsx-sheets'
 import { areaToRef, escapeAttribute, parseRef } from '../gateway/xlsx-table-add'
@@ -129,7 +134,18 @@ async function removeTable(
     )
   }
   await assertNotReadByName(pkg, edit.name)
-  const worksheet = removeTablePart(await pkg.readText(worksheetPath), table.relId)
+  const xml = await pkg.readText(worksheetPath)
+  const tables = [{ name: edit.name, range: parseTablePart(table.xml) }]
+  for (const { address, formula } of worksheetCells(xml)) {
+    if (!address || !formula?.text.includes('[')) continue
+    const text = decodeXml(formula.text)
+    const named = nameOwnTable({ ...parseAddress(address), formula: text }, tables)
+    if (named && named !== text)
+      throw new TableEditError(
+        `A formula or defined name reads table "${edit.name}" — not removed.`,
+      )
+  }
+  const worksheet = removeTablePart(xml, table.relId)
   const relsPath = relsPathFor(worksheetPath)
   const rels = removeRelationshipById(await pkg.readText(relsPath), table.relId)
   const contentTypes = removePartOverrides(

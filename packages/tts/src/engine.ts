@@ -20,11 +20,20 @@ export interface OpenedSpeech {
 /** any Han character: Chinese */
 const speechLang = (text: string): TtsLang => (/\p{Script=Han}/u.test(text) ? 'zh' : 'en')
 
-/** the request's language, voice (known, else the language's first) and speed (0.5 to 2) */
-function settle(request: SpeakRequest): { lang: TtsLang; voice: TtsVoice; speed: number } {
+/** the request's language, voice (when it names none, the language's first) and speed (0.5 to 2) */
+export function settle(request: SpeakRequest): {
+  lang: TtsLang
+  voice: TtsVoice
+  speed: number
+} {
   const lang = request.lang ?? speechLang(request.text)
-  const voice =
-    VOICES.find((v) => v.id === request.voice) ?? VOICES.find((v) => v.lang === lang) ?? VOICES[0]!
+  const voice = request.voice
+    ? VOICES.find((v) => v.id === request.voice)
+    : (VOICES.find((v) => v.lang === lang) ?? VOICES[0]!)
+  if (!voice)
+    throw new Error(
+      `voice: no voice "${request.voice}"; one of ${VOICES.map((v) => v.id).join(', ')}`,
+    )
   const speed = Math.min(2, Math.max(0.5, Number.isFinite(request.speed) ? request.speed! : 1))
   return { lang, voice, speed }
 }

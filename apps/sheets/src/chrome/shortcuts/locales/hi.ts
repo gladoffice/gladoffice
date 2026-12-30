@@ -58,5 +58,6 @@ export default {
   scNote: 'नोट',
   scSheet: 'नई शीट',
   scCommandSearch: 'कमांड खोजें',
+  scOpenMenu: 'मेन्यू खोलें',
   scRegions: 'ऊपरी बार और एडिटर के बीच जाएँ',
 } satisfies Record<keyof typeof en, string>

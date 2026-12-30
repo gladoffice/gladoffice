@@ -41,7 +41,7 @@
           "text": "Un `.tsv` s’ouvre toujours avec la tabulation comme séparateur. Le jeu de caractères est détecté comme pour CSV."
         },
         {
-          "text": "Enregistrer réécrit en TSV : les valeurs affichées de la feuille active, dans le jeu de caractères et avec les fins de ligne qu’avait le fichier. Un nouveau TSV est en UTF-8 avec marque d’ordre des octets."
+          "text": "Enregistrer réécrit le fichier en TSV : les cellules inchangées comme elles étaient écrites et les cellules modifiées comme elles s’affichent, dans le jeu de caractères et avec les fins de ligne qu’avait le fichier. Un nouveau TSV est en UTF-8 avec marque d’ordre des octets."
         },
         {
           "text": "Un champ contenant tabulation, saut de ligne ou guillemet est placé entre guillemets doubles, comme en CSV."
@@ -59,7 +59,7 @@
     },
     {
       "app": "text",
-      "text": "Via Fichier › Ouvrir avec › Code et texte : modifie le texte brut à côté d’un aperçu tabulaire des 2,000 premières lignes, lit les anciens encodages comme Windows-1252 ou Shift-JIS et convertit en JSON, YAML ou XML avec Fichier › Enregistrer sous…."
+      "text": "Via Fichier › Ouvrir avec › Code et texte : modifie le texte brut à côté d’un aperçu tabulaire de 2 000 lignes ou 100 000 cellules au maximum, lit les anciens encodages comme Windows-1252 ou Shift-JIS et convertit en JSON, YAML ou XML avec Fichier › Enregistrer sous…."
     }
   ],
   "compare": {

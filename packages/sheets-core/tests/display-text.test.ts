@@ -57,6 +57,31 @@ describe('valueText', () => {
 })
 
 describe('textFunction', () => {
+  it('TEXT carries rounded seconds into the next day and its AM marker', () => {
+    expect(textFunction(45000.999999, 'yyyy-mm-dd h:mm:ss AM/PM', false)).toBe(
+      '2023-03-16 12:00:00 AM',
+    )
+    expect(textFunction(0.9999999, 'h:mm:ss.0 A/P', false)).toBe('12:00:00.0 A')
+    expect(textFunction(0.999999, '[mm]:ss.0', false)).toBe('1439:59.9')
+  })
+
+  it('TEXT keeps the sign of a tiny percentage until it rounds to zero', () => {
+    expect(textFunction(-1e-9, '0.00000000%', false)).toBe('-0.00000010%')
+    expect(textFunction(-1e-11, '0.00000000%', false)).toBe('0.00000000%')
+  })
+
+  it('TEXT keeps fractional and scientific currency prices', () => {
+    expect(textFunction(12.375, '$# ?/8', false)).toBe('$12 3/8')
+    expect(textFunction(0.0012345, '$0.00E+00', false)).toBe('$1.23E-03')
+  })
+
+  it('TEXT rounds currency and signed sections without switching to the zero section', () => {
+    expect(textFunction(1.005, '$#,##0.00', false)).toBe('$1.01')
+    expect(textFunction(-1.005, '#,##0.00;(#,##0.00)', false)).toBe('(1.01)')
+    expect(textFunction(-0.01005, '0.00%;[Red](0.00%)', false)).toBe('(1.01%)')
+    expect(textFunction(0.001, '0.00;(0.00);"-"', false)).toBe('0.00')
+  })
+
   // the CLI's engine runs the same table (packages/cli/tests/xlsx-text-function.test.ts)
   const cases = JSON.parse(
     readFileSync(join(import.meta.dirname, 'text-function-cases.json'), 'utf8'),
@@ -66,6 +91,37 @@ describe('textFunction', () => {
     expect(cases.map((c) => textFunction(c.value, c.code, false))).toEqual(
       cases.map((c) => c.expected),
     )
+  })
+
+  it('TEXT has no text for a code that is no format', () => {
+    // test.xlsx (ed20d4741c89) A4: Excel saved #VALUE!
+    expect(textFunction(1.23, '#"°F""', false)).toBeNull()
+    expect(textFunction(1.23, '"######"', false)).toBe('######')
+    // a cell keeps the error text of numfmt
+    expect(displayText(1.23, '#"°F""', false)).toBe('######')
+  })
+
+  it('TEXT keeps the whole part in a fraction without an integer, and a tie before a percent sign', () => {
+    expect(textFunction(2.01, '#_#/#', false)).toBe('2 /1')
+    expect(textFunction(2.01, '?/?', false)).toBe('2/1')
+    expect(textFunction(1035, '0.00%E+#', false)).toBe('1.04%E+3')
+  })
+
+  it('an elapsed unit alone or repeated takes no days of the 1904 epoch', () => {
+    expect(textFunction(1.5, '[h]', true)).toBe('36')
+    expect(textFunction(1.5, '[mm]', true)).toBe('2160')
+    expect(textFunction(1.5, '[h] "hours ("h")"', true)).toBe('36 hours (36)')
+    expect(displayText(1.5, '[h] "hours ("h")"', true)).toBe('36 hours (36)')
+    expect(textFunction(1, 'yyyy [h]', true)).toMatch(/^1904 /)
+  })
+
+  it('TEXT pads the denominator before its digits and keeps the shown zero of a fraction', () => {
+    expect(textFunction(2.5, '# 00/00', false)).toBe('2 01/02')
+    expect(textFunction(0.75, '0 #/#', false)).toBe('0 3/4')
+    expect(textFunction(0.5, '# ?/?', false)).toBe(' 1/2')
+    expect(textFunction(5, '# ??/??', false)).toBe('5      ')
+    // an engineering format holds a 0 in the mantissa: Excel's zero is not known, ours stays
+    expect(textFunction(0, '##0.0E+0', false)).toBe('0.0E+0')
   })
 
   it('answers an empty code with an empty text and applies a text section to text', () => {
@@ -84,4 +140,18 @@ describe('formatKind', () => {
     expect(formatKind('#,##0.00')).toBe('grouped')
     expect(formatKind('0.00;;;;;')).toBe('error')
   })
+})
+
+it('keeps milliseconds without rounding noise in CSV and TSV', () => {
+  for (const [seconds, suffix] of [
+    [0.123456, '.123'],
+    [0.12, '.12'],
+    [0.0000001, ''],
+  ] as const) {
+    const time = (36610 + seconds) / 86400
+    expect(valueText(time, 'hh:mm:ss', false)).toBe('10:10:10' + suffix)
+    expect(valueText(45296 + time, 'yyyy-mm-dd hh:mm:ss', false)).toBe(
+      '2024-01-05T10:10:10' + suffix,
+    )
+  }
 })

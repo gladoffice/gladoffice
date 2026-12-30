@@ -72,10 +72,12 @@ function drawsPlainly(pdf: CanonicalPdf, page: number): boolean {
 export function removablePages(
   doc: PdfDocument,
   marks: ReadonlyMap<number, Rect[]>,
+  progress?: () => void,
 ): Map<number, number[]> {
   const m = doc.m;
   const off = new Map<number, number[]>();
   for (const [index, rects] of marks) {
+    progress?.();
     const objects = objectsOf(doc, doc.page(index));
     // PDFium writes a page anew without the clip that text makes
     const clips = (object: number) =>
@@ -121,11 +123,13 @@ function runsUnder(doc: PdfDocument, segments: number[], transform: Matrix, mark
   });
 }
 
-/** Whether a letter, or a part of a path or of a clipping path, is still under a mark. */
-export function leftUnder(doc: PdfDocument, index: number, marks: Rect[]): boolean {
+/** Whether a letter of the page, as it was last written, is still under a mark. */
+export const lettersUnder = (doc: PdfDocument, index: number, marks: Rect[]): boolean =>
+  readLetters(doc, index).some(({ text, box }) => text.trim() && box && underMark(box, marks));
+
+/** Whether a part of a path or of a clipping path is still under a mark. */
+export function pathsUnder(doc: PdfDocument, index: number, marks: Rect[]): boolean {
   const m = doc.m;
-  const letters = readLetters(doc, index);
-  if (letters.some(({ text, box }) => text.trim() && box && underMark(box, marks))) return true;
   return objectsOf(doc, doc.page(index)).some((object) => {
     if (!touches(doc, object, marks)) return false;
     const path =

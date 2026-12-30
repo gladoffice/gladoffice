@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest';
-import { addDisplayedText, firstCharacterBox } from './helpers/page-tools';
+import { addDisplayedText, firstCharacterBox, sharedPicture } from './helpers/page-tools';
+import { get } from '@/engine/pdfdoc/compact';
 import { createGridSplit } from '@/engine/pdfdoc/page-tools-grid';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { createBlankDocument } from '@/engine/pdfium/create';
@@ -10,6 +11,8 @@ import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
 import { renderPage } from '@/engine/pdfium/render';
 import { extractPageText } from '@/engine/pdfium/text';
+import { readLinks } from '@/engine/pdfium/links';
+import { buildClassicPdf } from './text/pdfFixtures';
 
 it.each([2, 4, 9] as const)(
   'PDF grid split produces 2, 4 or 9 pages per source page in displayed reading order (%i)',
@@ -73,6 +76,46 @@ it.each([2, 4, 9] as const)(
   },
 );
 
+it('PDF grid split keeps page links: each opens the cell that shows its place', async () => {
+  const page = '/Type /Page /Parent 2 0 R /MediaBox [0 0 300 500]';
+  const link = (target: string) =>
+    `<< /Type /Annot /Subtype /Link /Rect [10 10 50 50] /Border [0 0 0] ${target} >>`;
+  const links = [
+    link('/Dest [4 0 R /Fit]'),
+    link('/Dest [4 0 R /XYZ null 400 null]'),
+    link('/A << /S /GoTo /D [4 0 R /XYZ 200 250 0] >>'),
+    link('/Dest /place'),
+    link('/Dest [3 0 R /XYZ 0 100 0]'),
+    link('/Dest [5 0 R /XYZ 10 400 0]'),
+    link('/A << /S /URI /URI (https://example.com/) >>'),
+    link('/Dest [4 0 R /FitH 100]'),
+    link('/Dest [4 0 R /FitR 200 50 250 100]'),
+    link('/Dest [4 0 R /FitH null]'),
+  ];
+  const book = buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Dests << /place [4 0 R /XYZ 9 9 0] >> >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>' },
+      { num: 3, body: `<< ${page} /Annots [${links.join(' ')}] >>` },
+      { num: 4, body: `<< ${page} >>` },
+      { num: 5, body: `<< ${page} /Rotate 90 >>` },
+    ],
+    1,
+  );
+  const site = 'https://example.com/';
+  for (const [count, targets] of [
+    [2, [2, 2, 3, 2, 0, 5, site, 2, 3, 2]],
+    [4, [4, 4, 7, 6, 2, 9, site, 6, 7, 4]],
+  ] as const) {
+    const output = await PdfDocument.open(await createGridSplit(book, count));
+    for (let cell = 0; cell < count; cell++)
+      expect(readLinks(output, cell).map(({ pageIndex, uri }) => uri ?? pageIndex)).toEqual(
+        targets,
+      );
+    output.dispose();
+  }
+});
+
 it('PDF grid split maps rotated offset crop boxes without losing vector text', async () => {
   const source = await PdfDocument.open(await createBlankDocument(1, { width: 240, height: 420 }));
   const page = source.page(0);
@@ -122,6 +165,14 @@ it('PDF grid split maps rotated offset crop boxes without losing vector text', a
   } finally {
     source.dispose();
   }
+});
+
+it('PDF grid split keeps one copy of a picture that several pages share', async () => {
+  const output = await PdfDocument.open(await createGridSplit(sharedPicture(), 4));
+  const pdf = output.readForCopy();
+  expect(output.pageCount).toBe(12);
+  expect(pdf.numbers.filter((num) => get(pdf.object(num).value, 'ColorSpace'))).toHaveLength(1);
+  output.dispose();
 });
 
 it('PDF grid split preserves selected button appearances and excludes hidden widgets', async () => {

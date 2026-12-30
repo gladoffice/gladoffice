@@ -37,7 +37,7 @@
       "text": "Otras frecuencias, como 96 kHz o 22.05 kHz, se remuestrean a 48 kHz."
     },
     {
-      "text": "Un WAV de más de dos canales conserva solo los dos primeros."
+      "text": "El sonido envolvente se mezcla a estéreo."
     },
     {
       "text": "La profundidad de bits del WAV no se conserva; AAC no tiene una propia."

@@ -49,7 +49,7 @@
       "h2": "Co aplikacja Obraz robi z HEIC",
       "list": [
         {
-          "text": "Otwiera główny obraz w pełnym rozmiarze, do 4096 px na dłuższym boku, z połączonymi kafelkami oraz zastosowanym obrotem, odbiciem i kadrowaniem zdjęcia."
+          "text": "Otwiera główny obraz z połączonymi kafelkami oraz zastosowanym obrotem, odbiciem i kadrowaniem zdjęcia. Limity rozmiaru w Chrome i Edge na komputerze: 8192 px na bok, łącznie 50 megapikseli. W pozostałych przypadkach: 4096 px na bok."
         },
         {
           "text": "Nie zapisuje HEIC. Zapisz tworzy PNG obok oryginału; Plik › Zapisz jako… oferuje JPEG i inne formaty."

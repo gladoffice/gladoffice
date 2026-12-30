@@ -18,14 +18,17 @@
  * - HYPERLINK keeps a number or logical friendly name as that value; MIRR at a rate of -100 % is
  *   #DIV/0!, not NaN. */
 import {
+  ALL_IMPLEMENTED_FUNCTIONS,
   BaseFunction,
   BaseReferenceObject,
+  BooleanValueObject,
   ErrorType,
   ErrorValueObject,
   functionCompatibility,
   functionFinancial,
   functionLookup,
   functionMath,
+  functionText,
   functionStatistical,
   IFunctionService,
   NumberValueObject,
@@ -34,8 +37,10 @@ import {
   type BaseValueObject,
 } from '@univerjs/engine-formula'
 
+import { offsetInRule } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { betaPrecisionExecutors } from './formula-beta-precision'
-import { builtin, elementwise, firstValue, type Builtin } from './formula-functions'
+import { builtin, elementwise, firstValue, isSingleCell } from './formula-functions'
+import { INDEX_AS_RANGE_END, RELATIVE_NAME } from './formula-parser'
 import type { UniverRuntime } from './univer-state'
 
 /** Excel's last row and column index (0-based). */
@@ -48,6 +53,37 @@ function multiples(magnitude: number, significance: number): number {
   const quotient = magnitude / significance
   const read = Number(quotient.toPrecision(15))
   return Number.isInteger(read) ? read : quotient
+}
+
+const western = new TextDecoder('windows-1252').decode(
+  Uint8Array.from({ length: 256 }, (_, i) => i),
+)
+
+class ExcelText extends BaseFunction {
+  override minParams = 1
+  override maxParams = 1
+  override calculate(arg: BaseValueObject) {
+    return elementwise([arg], (value) => {
+      if (value.isError()) return value
+      const said = value.isNull() ? '' : String(value.getValue())
+      const text = value.isBoolean() ? said.toUpperCase() : said
+      if (this.name === 'TRIM')
+        return StringValueObject.create(text.replace(/ +/g, ' ').replace(/^ | $/g, ''))
+      const invalid = () => ErrorValueObject.create(ErrorType.VALUE)
+      if (this.name === 'CODE' || this.name === 'UNICODE') {
+        if (!text) return invalid()
+        const code = text.codePointAt(0)!
+        const byte = western.indexOf(String.fromCodePoint(code))
+        return NumberValueObject.create(this.name === 'UNICODE' ? code : byte < 0 ? 63 : byte)
+      }
+      const number = toNumber(value)
+      if (number.isError()) return number
+      const n = Math.trunc(+number.getValue())
+      if (!(n >= 1 && n <= (this.name === 'CHAR' ? 255 : 0x10ffff))) return invalid()
+      if (n >= 0xd800 && n <= 0xdfff) return ErrorValueObject.create(ErrorType.NA)
+      return StringValueObject.create(this.name === 'CHAR' ? western[n]! : String.fromCodePoint(n))
+    })
+  }
 }
 
 type Rounding = 'ceiling' | 'floor'
@@ -139,6 +175,32 @@ const digitRounding = (name: string, rounding: DigitRounding): BaseFunction =>
     }
   })(name)
 
+const roundedText = (name: string) =>
+  new (class extends builtin(functionText, name) {
+    override calculate(
+      number: BaseValueObject,
+      digits = NumberValueObject.create(2) as BaseValueObject,
+      ...options: BaseValueObject[]
+    ) {
+      return elementwise([number, digits, ...options], (n, d, ...rest) => {
+        if (n.isNumber() && d.isNumber())
+          n = NumberValueObject.create(roundDigits('half', +n.getValue(), +d.getValue()))
+        const result = super.calculate(n, d, ...rest) as BaseValueObject
+        return name === 'DOLLAR' && result.isString()
+          ? StringValueObject.create(String(result.getValue()).trimEnd())
+          : result
+      })
+    }
+  })(name)
+
+// Univer wraps B2>5 in an array, so aggregates skip it like a logical cell.
+class Compare extends builtin(ALL_IMPLEMENTED_FUNCTIONS, 'COMPARE') {
+  override calculate(left: BaseValueObject, right: BaseValueObject) {
+    const result = super.calculate(left, right) as BaseValueObject
+    return result.isArray() && isSingleCell(result) ? firstValue(result) : result
+  }
+}
+
 const BuiltinAggregate = builtin(functionMath, 'AGGREGATE')
 
 /// A reference whose iteration reads error cells as empty: AGGREGATE's COUNTA then skips them.
@@ -200,6 +262,43 @@ function countNumbers(args: readonly BaseValueObject[]): number {
   return count
 }
 
+const checked = (name: string) =>
+  new (class extends builtin(ALL_IMPLEMENTED_FUNCTIONS, name) {
+    override calculate(...args: BaseValueObject[]) {
+      return elementwise(args, (...values) => {
+        const result = super.calculate(...values) as BaseValueObject
+        if (result.isError()) return result
+        if (name === 'PROPER')
+          return result.isBoolean()
+            ? StringValueObject.create(result.getValue() ? 'True' : 'False')
+            : result
+        if (name === 'PERMUTATIONA')
+          return result.getValue() === 0 ? ErrorValueObject.create(ErrorType.NUM) : result
+        // relative R1C1 numbers are offsets, which may be zero or negative
+        if (values[3] && !values[3].isNull() && !values[3].getValue()) return result
+        const [row = 0, col = 0] = values.map((v) => Math.trunc(+v.getValue()))
+        return row < 1 || row > LAST_ROW + 1 || col < 1 || col > LAST_COLUMN + 1
+          ? ErrorValueObject.create(ErrorType.VALUE)
+          : result
+      })
+    }
+  })(name)
+
+const logical = (name: string): BaseFunction =>
+  new (class extends builtin(ALL_IMPLEMENTED_FUNCTIONS, name) {
+    override calculate(...args: BaseValueObject[]) {
+      return super.calculate(
+        ...args.map((arg) => {
+          if (!arg.isString()) return arg
+          const text = String(arg.getValue()).toUpperCase()
+          return text === 'TRUE' || text === 'FALSE'
+            ? BooleanValueObject.create(text === 'TRUE')
+            : ErrorValueObject.create(ErrorType.VALUE)
+        }),
+      )
+    }
+  })(name)
+
 /// VAR.S, VAR, STDEV.S and STDEV of fewer than two numbers are #DIV/0! (Univer answered 0 when
 /// the references held none).
 const sampleStatistic = (list: unknown, name: string): BaseFunction =>
@@ -239,6 +338,38 @@ class MirrWithoutNaN extends builtin(functionFinancial, 'MIRR') {
   }
 }
 
+class RelativeName extends builtin(functionLookup, 'INDIRECT') {
+  override calculate(ref: BaseValueObject) {
+    return super.calculate(
+      StringValueObject.create(offsetInRule(String(ref.getValue()), this.row, this.column)),
+    )
+  }
+}
+
+/** INDEX as the end of a range, `B2:INDEX(B:B,K1)`. Univer finds the cells of such a range without
+ *  the ones that say where INDEX points, and so missed a change of K1; of a function that gives an
+ *  address, as OFFSET is one, it asks for them. */
+class IndexAsRangeEnd extends builtin(functionLookup, 'INDEX') {
+  override isAddress(): boolean {
+    return true
+  }
+  override calculate(...args: BaseValueObject[]): BaseValueObject {
+    const end = super.calculate(...args) as BaseValueObject
+    // row 0 is the whole column, which Univer cannot join to a cell
+    if (!end.isError() && !(end as unknown as BaseReferenceObject).isCell?.())
+      throw new Error('no single cell')
+    return end
+  }
+}
+
+/** Univer sorts in place the rows it gets, which every other formula with the same range reads. */
+class SortOfCopy extends builtin(functionLookup, 'SORT') {
+  override calculate(from: BaseValueObject, ...how: BaseValueObject[]): BaseValueObject {
+    const copy = from.isArray() ? (from as ArrayValueObject).mapValue((value) => value) : from
+    return super.calculate(copy, ...how) as BaseValueObject
+  }
+}
+
 /** The formula text of a cell the editor installed as its cached value, by sheet id and position. */
 type KeptFormulaText = (sheetId: string, row: number, column: number) => string | undefined
 
@@ -274,7 +405,20 @@ export function installFormulaExcelFixes(
   keptFormulaText: KeptFormulaText = () => undefined,
 ): { dispose(): void } {
   const service = runtime.univer.__getInjector().get(IFunctionService)
+  const choose = new (builtin(functionLookup, 'CHOOSE'))('CHOOSE')
+  const select = choose.calculate
+  // Univer takes only the first cell of the chosen range when the index is a reference.
+  choose.calculate = function (index, ...choices) {
+    if (index.isReferenceObject() && isSingleCell(index)) index = firstValue(index)
+    return select.call(this, index, ...choices)
+  }
   const executors: BaseFunction[] = [
+    choose,
+    new Compare('COMPARE'),
+    ...['PROPER', 'ADDRESS', 'PERMUTATIONA'].map(checked),
+    logical('AND'),
+    logical('OR'),
+    ...['TRIM', 'CHAR', 'CODE', 'UNICHAR', 'UNICODE'].map((name) => new ExcelText(name)),
     new RoundToMultiple('CEILING.MATH', 'ceiling', true),
     new RoundToMultiple('FLOOR.MATH', 'floor', true),
     new RoundToMultiple('CEILING.PRECISE', 'ceiling', false),
@@ -282,6 +426,8 @@ export function installFormulaExcelFixes(
     new RoundToMultiple('FLOOR.PRECISE', 'floor', false),
     new AggregateCountaSkipsErrors('AGGREGATE'),
     new FormulatextOfKeptCells('FORMULATEXT', keptFormulaText),
+    roundedText('FIXED'),
+    roundedText('DOLLAR'),
     digitRounding('ROUND', 'half'),
     digitRounding('ROUNDUP', 'up'),
     digitRounding('ROUNDDOWN', 'down'),
@@ -292,17 +438,13 @@ export function installFormulaExcelFixes(
     sampleStatistic(functionCompatibility, 'STDEV'),
     new TypedHyperlink('HYPERLINK'),
     new MirrWithoutNaN('MIRR'),
-  ]
-  const lists = [
-    ...(functionFinancial as [Builtin, string][]),
-    ...(functionMath as [Builtin, string][]),
-    ...(functionLookup as [Builtin, string][]),
-    ...(functionStatistical as [Builtin, string][]),
-    ...(functionCompatibility as [Builtin, string][]),
+    new SortOfCopy('SORT'),
+    new RelativeName(RELATIVE_NAME),
+    new IndexAsRangeEnd(INDEX_AS_RANGE_END),
   ]
   const originals = executors.flatMap((executor) => {
-    const Original = lists.find(([, name]) => name === executor.name)?.[0]
-    return Original ? [new Original(String(executor.name))] : []
+    const Original = ALL_IMPLEMENTED_FUNCTIONS.find(([, name]) => name === executor.name)?.[0]
+    return Original ? [new Original(executor.name)] : []
   })
   service.registerExecutors(...executors)
   // the builtins land on the engine plugin's ready, which may come later
@@ -318,8 +460,12 @@ export function installFormulaExcelFixes(
     dispose() {
       clearTimeout(timer)
       if (isExceedRange) Object.defineProperty(prototype, 'isExceedRange', isExceedRange)
-      // ISO.CEILING is not Univer's
-      service.unregisterExecutors('ISO.CEILING' as never)
+      // these are not Univer's
+      service.unregisterExecutors(
+        'ISO.CEILING' as never,
+        INDEX_AS_RANGE_END as never,
+        RELATIVE_NAME as never,
+      )
       service.registerExecutors(...originals)
     },
   }

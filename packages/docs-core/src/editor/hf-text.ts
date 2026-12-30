@@ -10,6 +10,7 @@
 import {
   PAGE_MARK,
   TOTAL_PAGES_MARK,
+  withRunSides,
   type HeaderFooter,
   type HfImage,
   type HfParagraph,
@@ -17,6 +18,7 @@ import {
 } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { writtenDate } from '@gladoffice/platform/region'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { eastAsianText } from './script-fonts'
 
 export const PAGE_TOKEN = '{PAGE}'
@@ -68,7 +70,6 @@ export function hfPictureSize(widthPx: number, heightPx: number) {
   }
 }
 
-const isAddedPicture = (r: Run) => !!r.image?.newImage
 const isPicture = (r: Run) => !!r.image && !r.image.rule
 
 /** a line of pictures only: one added here, or a picture-only paragraph of the file (parse.ts) */
@@ -83,11 +84,15 @@ export const hfKeptPara = (p: HfParagraph): boolean =>
   hfPictureLine(p) ||
   (!!p.locked && p.runs.every((r) => !r.text))
 
+/** a text line as liveText (ai/doc-utils.ts) reads the body: without what is struck */
+const lineText = (p: HfParagraph): string =>
+  p.runs.map((r) => (r.del ? '' : (tokenOf(r) ?? r.text))).join('')
+
 /** editable text of the part: one line per text paragraph, field sentinels as tokens */
 export function hfEditText(value: HeaderFooter): string {
   return hfParasOf(value)
     .filter((p) => !hfKeptPara(p))
-    .map((p) => p.runs.map((r) => tokenOf(r) ?? r.text).join(''))
+    .map(lineText)
     .join('\n')
     .replaceAll(PAGE_MARK, PAGE_TOKEN)
     .replaceAll(TOTAL_PAGES_MARK, TOTAL_TOKEN)
@@ -145,7 +150,11 @@ function lineRuns(
       }
       const old = had.get(keyword)
       return old
-        ? { ...style, text: old.text, instrField: old.instrField }
+        ? {
+            ...style,
+            text: old.text || dateFieldResult(keyword, lang),
+            instrField: old.instrField,
+          }
         : { ...style, text: dateFieldResult(keyword, lang), instrField: keyword }
     })
 }
@@ -178,27 +187,35 @@ export function applyHfText(
   const edited: HfParagraph[] = lines.map((line, i) => {
     const template = templates[Math.min(i, templates.length - 1)]
     // a line left as it was keeps every run's own formatting
-    if (
-      i < textParas.length &&
-      !format.align &&
-      !format.font &&
-      line === textParas[i]!.runs.map((r) => tokenOf(r) ?? r.text).join('')
-    )
+    if (i < textParas.length && !format.align && !format.font && line === lineText(textParas[i]!))
       return template
     const {
       instrField: _,
       image: _image,
       sym: _sym,
+      ruby: _ruby,
+      // new words are no part of another author's change
+      ins: _ins,
+      del: _del,
+      rPrChange: _rPrChange,
       ...first
-    } = template.runs.find((r) => !isAddedPicture(r)) ?? { text: '' }
+    } = template.runs.find((r) => !r.image) ?? { text: '' }
     const style = { ...first, ...runStyle(format.font) }
-    // a picture put in this line (Insert › Picture in the strip) stays at its end
-    const pictures = i < templates.length ? template.runs.filter(isAddedPicture) : []
+    // the line's own pictures stay: those it starts with before the text, the others after it
+    const own = i < templates.length ? template.runs : []
+    const textAt = own.findIndex((r) => r.text)
+    const before = own.filter((r, at) => r.image && at < textAt)
+    const after = own.filter((r, at) => r.image && at >= textAt)
+    const written = line === '' ? [] : lineRuns(line, style, had, lang)
+    const words = written.filter((r) => r.instrField === undefined).map((r) => r.text)
+    const dir = firstStrongDir(words.join(''))
+    const bidi = dir ? dir === 'rtl' : !!template.bidi
     return {
       ...template,
       locked: undefined,
       ...(format.align ? { align: format.align } : {}),
-      runs: [...(line === '' ? [] : lineRuns(line, style, had, lang)), ...pictures],
+      ...(bidi === !!template.bidi ? {} : { bidi }),
+      runs: [...before, ...withRunSides(written, bidi), ...after],
     }
   })
   const nextParas: HfParagraph[] = []

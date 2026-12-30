@@ -48,7 +48,8 @@ export function manifest(target: Target, { version, dev }: ManifestOptions) {
             gecko: {
               id: FIREFOX_EXTENSION_ID,
               strict_min_version: '140.0',
-              data_collection_permissions: { required: ['none'] },
+              // Mozilla counts what native messaging hands to a program as transmission
+              data_collection_permissions: { required: ['websiteContent'] },
             },
           },
         }),

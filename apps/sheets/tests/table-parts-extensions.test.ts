@@ -117,14 +117,16 @@ describe('worksheet table parts beside nested extensions', () => {
     expect(xml).not.toContain('78C0D931')
     expect(xml).toContain('<sheetData>')
   })
-  it('still refuses deleting a sheet referenced by a defined name', async () => {
-    await expect(
-      planCellEditsToXlsx(await createBufferEntrySource(await fixture()), [], [], [], {
-        renames: [],
-        additions: [{ name: 'Keep' }],
-        removals: ['Data'],
-        order: ['Keep'],
-      }),
-    ).rejects.toThrow(/defined name/i)
+  it('a name that reads a deleted sheet reads #REF!, as in Excel', async () => {
+    const source = await createBufferEntrySource(await fixture())
+    const { replaced } = await planCellEditsToXlsx(source, [], [], [], {
+      renames: [],
+      additions: [{ name: 'Keep' }],
+      removals: ['Data'],
+      order: ['Keep'],
+    })
+    const [, before] = /<definedName\b[^>]*>([^<]*)/.exec(await source.readText('xl/workbook.xml'))!
+    expect(before).toContain('Data!')
+    expect(/<definedName\b[^>]*>([^<]*)/.exec(replaced.get('xl/workbook.xml')!)![1]).toBe('#REF!')
   })
 })

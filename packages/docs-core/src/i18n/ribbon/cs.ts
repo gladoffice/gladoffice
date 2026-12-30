@@ -643,6 +643,8 @@ export const cs = {
   ribbonTocNoHeadings: 'V dokumentu nejsou žádné nadpisy (Nadpis 1–6), obsah nelze vytvořit.',
   ribbonTocNotFound:
     'Nebylo nalezeno žádné pole obsahu k aktualizaci; nejprve ho vložte tlačítkem „Obsah“.',
+  ribbonTocFieldUnread:
+    'Obsah nebyl aktualizován: záložku ani úrovně uvedené v jeho poli se nepodařilo přečíst.',
   ribbonTocFieldLabel: 'Pole obsahu',
   ribbonIndexFieldLabel: 'Pole rejstříku',
   ribbonFootnote: 'Vložit poznámku pod čarou',
@@ -815,6 +817,16 @@ export const cs = {
   ribbonAcceptTip: 'Přijmout změny (celkem {count})',
   ribbonAcceptOne: 'Přijmout tuto změnu',
   ribbonAcceptAll: 'Přijmout všechny změny',
+  ribbonAlsoIn: 'Také v: {places}',
+  ribbonAlsoHeaders: 'záhlaví',
+  ribbonAlsoFooters: 'zápatí',
+  ribbonAlsoFootnotes: 'poznámky pod čarou',
+  ribbonAlsoEndnotes: 'vysvětlivky',
+  ribbonAlsoComments: 'komentáře',
+  ribbonAlsoBody: 'textová pole, tabulky a oddíly',
+  ribbonAlsoStyles: 'styly',
+  ribbonAlsoLists: 'definice seznamů',
+  ribbonAlsoBlocks: 'stavební bloky',
   ribbonReject: 'Odmítnout',
   ribbonRejectTip: 'Odmítnout změny (celkem {count})',
   ribbonRejectOne: 'Odmítnout tuto změnu',
@@ -947,6 +959,11 @@ export const cs = {
   ribbonSelectCell: 'Vybrat buňku',
   ribbonRowHeightIs: 'Výška řádku je',
   ribbonReadOnlyEdit: 'Dokument je jen pro čtení; tabulky nelze měnit',
+  ribbonNestedUntracked: 'Sledování změn nezaznamenává úpravy ve vnořených tabulkách.',
+  ribbonCellLocked:
+    'Tuto buňku tabulky zde nelze upravit, protože obsahuje další tabulku nebo sledované změny. Sledované změny lze nejprve přijmout nebo odmítnout.',
+  ribbonCellMarks:
+    'Tuto buňku tabulky zde nelze upravit, protože obsahuje značku poznámky pod čarou, rovnici nebo fonetický přepis.',
   ribbonEditPictureInTab: 'Upravit obrázek na nové kartě',
   ribbonEditInSvgVector: 'Upravit v editoru SVG vektoru',
   ribbonOpenInNewTab: 'Otevřít na nové kartě',

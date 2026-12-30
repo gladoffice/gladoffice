@@ -29,7 +29,9 @@ and all 21 translation targets; six wrap modes and four stacking commands; edita
 links, safe Open/Copy, TOC restrictions and Remove; and New Comment. Image Copy/Cut
 continues through the editor clipboard pipeline, retaining image metadata and the
 existing successful-write-before-delete rule. Parent-owned dialogs and operations
-keep their callbacks.
+keep their callbacks. A press outside closes the menu, on the ribbon too, whose buttons prevent the
+`pointerdown` so that no `mousedown` follows (`Svelte context menu closes once and releases editor
+and window listeners: ribbon`).
 
 The menu captures the editor, document, selection and clicked target for one opening.
 The selection it captures is the one the right-click left: Safari on macOS selects the word
@@ -40,6 +42,11 @@ phone numbering value applies and undoes a list restart`). Past the end of a lin
 is the break to the next paragraph: the menu then takes the paragraph under the pointer, so a
 list item keeps its numbering commands (`a right-click past the end of a line, where Safari
 selected the paragraph break, opens the menu on that paragraph`).
+Windows opens the menu at the button's release, when a press that left a picture has already
+changed the ribbon tab and moved the page. The menu uses the text or picture under the press,
+even when an inline or protected picture moves under the pointer before release
+(`a right-click takes what lay under the press, though the page moved before the menu
+(Windows)`).
 Each right-click or menu-key press starts a new menu session, even at the same spot. Hosts pass live `canEdit`, `readOnly`
 and a stable `documentKey`; mutating entries recheck all guards at activation.
 Changing the selection, document, editor or active subeditor invalidates the captured
@@ -48,7 +55,8 @@ field-code display and table selection. All document mutations, including list,
 wrapping and comments, require permission. A confirmed action closes once before
 its synchronous callback. Old menu nodes and disposed callbacks cannot act again.
 Pending clipboard reads cannot act on a different target or after cancellation;
-rejected clipboard promises do not leak errors.
+rejected clipboard promises do not leak errors. Once the menu closes for a picture paste,
+the picture and any newer selection follow edits through decoding.
 
 Mouse hover and touch/click open submenus. Keyboard opening (Shift+F10, the Menu key)
 focuses the first enabled visible entry with the focus ring; a menu opened with the mouse
@@ -99,4 +107,7 @@ Acceptance criteria:
 - `Svelte context menu preserves focused entries in all 21 languages`
 - `Svelte context menu closes once and releases editor and window listeners`
 - `Docs context menu table actions preserve selection and undo`
+- `Delete Table of the menu of a nested table deletes that table, never the one round it`
+  (`apps/docs/tests/nested-table-edit.test.ts`); off in a table inside the nested one. Every other
+  table command of the menu but Select is off in a nested table, as those act on the table round it
 - `Docs context menu keyboard routes field editing and safe links`

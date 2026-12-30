@@ -14,11 +14,6 @@ import {
   takePastePayload,
 } from '@gladoffice/docs-core/editor/paste-options'
 
-const insertImageFromDataUrl = vi.fn(async (..._args: unknown[]) => true)
-vi.mock('@gladoffice/docs-core/editor/image-actions', () => ({
-  insertImageFromDataUrl: (...args: unknown[]) => insertImageFromDataUrl(...args),
-}))
-
 class FakeDataTransfer {
   private data = new Map<string, string>()
   setData(type: string, value: string) {
@@ -79,7 +74,6 @@ beforeEach(() => {
   localStorage.clear()
   consumeForeignPaste()
   takePastePayload()
-  insertImageFromDataUrl.mockClear()
 })
 
 describe('pastePayload', () => {
@@ -163,13 +157,10 @@ describe('pastePayload', () => {
     editor.destroy()
   })
 
-  it('plain text goes down the text lane; a lone bitmap becomes a picture', async () => {
+  it('plain text goes down the text lane', () => {
     const { editor, pasteHTML, pasteText } = makeEditor()
     expect(pastePayload(editor, { html: '', text: 'plain', image: null })).toBe(true)
     expect(pasteText).toHaveBeenCalledWith('plain', expect.anything())
-    const image = new Blob(['x'], { type: 'image/png' })
-    expect(pastePayload(editor, { html: '', text: ' ', image })).toBe(true)
-    await vi.waitFor(() => expect(insertImageFromDataUrl).toHaveBeenCalledTimes(1))
     expect(pasteHTML).not.toHaveBeenCalled()
     editor.destroy()
   })
@@ -181,7 +172,6 @@ describe('pastePayload', () => {
     const image = new Blob(['x'], { type: 'image/png' })
     expect(pastePayload(editor, { html: '', text: 'alt', image }, 'text')).toBe(true)
     expect(pasteText).toHaveBeenCalledWith('alt', expect.anything())
-    expect(insertImageFromDataUrl).not.toHaveBeenCalled()
     editor.destroy()
   })
 })

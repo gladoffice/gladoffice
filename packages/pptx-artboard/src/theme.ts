@@ -2,7 +2,13 @@
 // The deck's theme (docs/spec/editors.md, Themes): the slide master's colour scheme and
 // Latin heading and body fonts, read into `doc.theme` and written back.
 import type { DocTheme } from '@gladoffice/artboard/model'
-import { parseTheme, patchThemeXml, unescapeXml, type OpenedPptx } from '@gladoffice/pptx-engine'
+import {
+  parseTheme,
+  patchThemeXml,
+  unescapeXml,
+  type OpenedPptx,
+  type PackageArchive,
+} from '@gladoffice/pptx-engine'
 
 const SLOTS = [
   'dk1',
@@ -19,14 +25,13 @@ const SLOTS = [
   'folHlink',
 ] as const
 
-const decode = (bytes: Uint8Array | undefined) => (bytes ? new TextDecoder().decode(bytes) : '')
-
 /** the theme parts the slide masters use (theme1 when the relationships say nothing) */
-function masterThemeParts(entries: Map<string, Uint8Array>): string[] {
+function masterThemeParts(archive: PackageArchive): string[] {
+  const { entries } = archive
   const parts = new Set<string>()
-  for (const [path, bytes] of entries) {
+  for (const path of entries.keys()) {
     if (!/^ppt\/slideMasters\/_rels\/slideMaster\d+\.xml\.rels$/.test(path)) continue
-    const target = /Target="\.\.\/theme\/(theme\d+\.xml)"/.exec(decode(bytes))?.[1]
+    const target = /Target="\.\.\/theme\/(theme\d+\.xml)"/.exec(archive.readText(path) ?? '')?.[1]
     if (target && entries.has(`ppt/theme/${target}`)) parts.add(`ppt/theme/${target}`)
   }
   if (!parts.size && entries.has('ppt/theme/theme1.xml')) parts.add('ppt/theme/theme1.xml')
@@ -34,9 +39,9 @@ function masterThemeParts(entries: Map<string, Uint8Array>): string[] {
 }
 
 /** the first slide master's theme, when it names every colour */
-export function readTheme(entries: Map<string, Uint8Array>): DocTheme | undefined {
-  const part = masterThemeParts(entries)[0]
-  const xml = part ? decode(entries.get(part)) : ''
+export function readTheme(archive: PackageArchive): DocTheme | undefined {
+  const part = masterThemeParts(archive)[0]
+  const xml = part ? archive.readText(part) : ''
   if (!xml) return undefined
   const theme = parseTheme(xml)
   const colors = {} as DocTheme['colors']
@@ -57,15 +62,15 @@ export function readTheme(entries: Map<string, Uint8Array>): DocTheme | undefine
 
 /** Write the theme into the masters' theme parts (East Asian and other fonts stay). */
 export function writeTheme(opened: OpenedPptx, theme: DocTheme): void {
-  const entries = opened.archive.entries
-  for (const part of masterThemeParts(entries)) {
-    const xml = decode(entries.get(part))
+  const { archive } = opened
+  for (const part of masterThemeParts(archive)) {
+    const xml = archive.readText(part) ?? ''
     const next = patchThemeXml(xml, {
       name: theme.name ?? 'Custom',
       colors: theme.colors,
       majorFont: theme.fonts.major,
       minorFont: theme.fonts.minor,
     })
-    if (next !== xml) entries.set(part, new TextEncoder().encode(next))
+    if (next !== xml) archive.entries.set(part, new TextEncoder().encode(next))
   }
 }

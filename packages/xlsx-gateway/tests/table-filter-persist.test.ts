@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
@@ -232,6 +234,37 @@ describe('table filter persistence', () => {
     expect(worksheetXml).toBeDefined()
     expect(worksheetXml).not.toContain('<autoFilter')
     expect(worksheetXml).toContain('<row r="3" hidden="1"')
+  })
+
+  /** the file with the type of its table's relationship, or no such part, changed */
+  const withTableRel = async (type: string, part = true) => {
+    const zip = await JSZip.loadAsync(await fixture())
+    const rels = 'xl/worksheets/_rels/sheet1.xml.rels'
+    zip.file(rels, (await zip.file(rels)!.async('string')).replace(TABLE_REL_TYPE, type))
+    if (!part) zip.remove('xl/tables/table1.xml')
+    return zip.generateAsync({ type: 'nodebuffer' })
+  }
+
+  it('finds the table of a Strict Open XML workbook', async () => {
+    const strict = await withTableRel(
+      'http://purl.oclc.org/ooxml/officeDocument/relationships/table',
+    )
+    const plan = await planSave(await createBufferEntrySource(strict), [
+      tableFilterState({ columns: [{ colId: 1, values: ['Beta'] }], hiddenRows: [2] }),
+    ])
+    expect(parseFilterColumns(plan.replaced.get('xl/tables/table1.xml')!)).toEqual([
+      { colId: 1, values: ['Beta'] },
+    ])
+    expect(plan.replaced.get('xl/worksheets/sheet1.xml')).not.toContain('<autoFilter')
+  })
+
+  it("never lays a sheet's filter over a table it does not find", async () => {
+    for (const file of [withTableRel('urn:other/table'), withTableRel(TABLE_REL_TYPE, false)])
+      await expect(
+        planSave(await createBufferEntrySource(await file), [
+          tableFilterState({ columns: [{ colId: 1, values: ['Beta'] }] }),
+        ]),
+      ).rejects.toThrow(/table/i)
   })
 
   it('round-trips: the saved part parses back into the snapshot and re-saves cleanly', async () => {

@@ -1,0 +1,286 @@
+diff --git a/lib/dec2frac.js b/lib/dec2frac.js
+index f6917c485904a18c81ae3912d990366897859482..4ccb84bfc13fc354aa4ad2b5d6341a2c26ca9bd1 100644
+--- a/lib/dec2frac.js
++++ b/lib/dec2frac.js
+@@ -18,7 +18,7 @@ export function dec2frac (number, numeratorMaxDigits = 2, denominatorMaxDigits =
+   let z = Math.abs(number);
+   let last_d = 0;
+   let last_n = 0;
+-  let curr_n = 0;
++  let curr_n = Math.floor(z);
+   let curr_d = 1;
+   let tmp;
+   let r;
+diff --git a/lib/parseFormatSection.js b/lib/parseFormatSection.js
+index a71fb4907f968d1f38c49703dc646407632d4050..29b8c903cc424fca2dd00f260347eb4a39db594c 100644
+--- a/lib/parseFormatSection.js
++++ b/lib/parseFormatSection.js
+@@ -126,7 +126,7 @@ export function parseFormatSection (inputTokens) {
+       add(',', outputTokens);
+     }
+     else if (type === TOKEN_SCALE) {
+-      part.scale = 0.001 ** token.raw.length;
++      part.scale *= 0.001 ** token.raw.length;
+     }
+     else if (type === TOKEN_GROUP) {
+       if (currentPattern === 'int') {
+@@ -322,6 +322,13 @@ export function parseFormatSection (inputTokens) {
+       else if (startsWith === 'g') {
+         // TODO: Don't know what this does? (yet!)
+       }
++      // after [h] a plain h is the elapsed hours too, and s after [s]
++      const elapsed = `${bit.type}-elap`;
++      if (/^[hs]/.test(value) && dateChunks.some(d => d.type === elapsed)) {
++        bit.type = elapsed;
++        bit.pad = Math.min(value.length, 2);
++        bit.again = true;
++      }
+       // signal date calc and track smallest needed unit
+       part.date = part.date | bit.size;
+       part.date_eval = true;
+@@ -388,7 +395,7 @@ export function parseFormatSection (inputTokens) {
+
+     // percentage
+     else if (type === TOKEN_PERCENT) {
+-      part.scale = 100;
++      part.scale *= 100;
+       part.percent = true;
+       add('%', outputTokens);
+     }
+@@ -544,12 +551,5 @@ export function parseFormatSection (inputTokens) {
+     }
+   }
+
+-  // if the number is fragmented, grouping should not be applied
+-  if (part.grouping) {
+-    if (part.int_pattern.length > 1) {
+-      part.grouping = false;
+-    }
+-  }
+-
+   return part;
+ }
+diff --git a/lib/runPart.js b/lib/runPart.js
+index 774121edab03dd53f874c07665b1942e6fffc95f..a3e69e3b8219ca5343722a0e86e73ccbc5174495 100644
+--- a/lib/runPart.js
++++ b/lib/runPart.js
+@@ -59,7 +59,8 @@ export function runPart (value, part, opts, l10n_) {
+   const l10n = l10n_ || defaultLocale;
+
+   // scale number
+-  if (!part.text && isFinite(part.scale) && part.scale !== 1) {
++  // (Excel ignores "%" and "," as scale beside an exponent: 123456 as #%E+# is 1%E+5)
++  if (!part.text && !part.exponential && isFinite(part.scale) && part.scale !== 1) {
+     value = clamp(value * part.scale);
+   }
+
+@@ -82,10 +83,25 @@ export function runPart (value, part, opts, l10n_) {
+     mantissa += Math.abs(exp);
+   }
+
++  if (part.fractions && part.integer) {
++    // a fraction that rounds to 1 goes to the integer (0.96 as # ?/? is 1)
++    const rest = Math.abs(value % 1);
++    const [ num, den ] = part.denominator
++      ? [ round(rest * part.denominator), part.denominator ]
++      : dec2frac(rest, Infinity, part.den_max);
++    if (rest && num === den) {
++      value = Math.trunc(value) + Math.sign(value);
++    }
++  }
++
+   // integer to text
+   if (part.integer) {
+-    const i = Math.abs(round(value, part.fractions ? 1 : part.frac_max));
++    const i = Math.abs(part.fractions ? Math.trunc(value) : round(value, part.frac_max));
+     integer += (i < 1) ? '' : Math.floor(i);
++    if (part.exponential && !value && !part.int_p.includes('0')) {
++      // Excel fills every place with 0: 0 as ##.#E+0 is 00.E+0
++      integer = '0'.repeat(part.int_max);
++    }
+   }
+   // integer grouping
+   const group_pri = opts.grouping[0] ?? 3;
+@@ -97,11 +113,17 @@ export function runPart (value, part, opts, l10n_) {
+   }
+
+   // using vulgar fractions
+-  const fixed_slash = !part.error && (part.num_p.includes('0') || part.den_p.includes('0'));
+-
+-  let have_fraction = fixed_slash;
++  let have_fraction = false;
++  let blank = false; // a fraction not shown leaves its width in spaces
++  let blank_num = false;
++  let blank_int = false; // so does the text between a missing integer and the fraction
+   if (part.fractions) {
+-    have_fraction = fixed_slash || !!(value % 1);
++    const int_pat = part.int_p;
++    const num_pat = part.num_pattern.join('');
++    const den_pat = part.den_pattern.join('');
++    blank_num = (int_pat + num_pat + den_pat).includes('?');
++    blank = blank_num || /[1-9]/.test(den_pat);
++    blank_int = (int_pat + num_pat).includes('?');
+     const _dec = Math.abs(part.integer ? value % 1 : value);
+     if (_dec) {
+       have_fraction = true;
+@@ -112,7 +134,7 @@ export function runPart (value, part, opts, l10n_) {
+         if (numerator === '0') {
+           numerator = '';
+           denominator = '';
+-          have_fraction = fixed_slash;
++          have_fraction = false;
+         }
+       }
+       else {
+@@ -122,16 +144,22 @@ export function runPart (value, part, opts, l10n_) {
+         if (part.integer && numerator === '0') {
+           numerator = '';
+           denominator = '';
+-          have_fraction = fixed_slash;
++          have_fraction = false;
+         }
+       }
+     }
+-    else if (!value && !part.integer) {
++    const zero = !have_fraction;
++    if (zero && (num_pat.includes('0') || (!value && !part.integer))) {
+       have_fraction = true;
+       numerator = '0';
+-      denominator = '1';
++      denominator = String(part.denominator || 1);
+     }
+-    if (part.integer && !have_fraction && !Math.trunc(value)) {
++    if (/^0+$/.test(den_pat)) {
++      denominator = denominator.padStart(den_pat.length, '0');
++    }
++    if (part.integer && !Math.trunc(value) && (
++      int_pat.includes('0') || !have_fraction || (zero && int_pat.includes('?'))
++    )) {
+       integer = '0';
+     }
+   }
+@@ -209,7 +237,7 @@ export function runPart (value, part, opts, l10n_) {
+
+   const ret = [];
+
+-  const digitsStart = (numstr, pattern, prt, offset) => {
++  const digitsStart = (numstr, pattern, prt, offset, grouping) => {
+     const l = (!offset && numstr.length > pattern.length)
+       ? prt.length + numstr.length - pattern.length
+       : prt.length;
+@@ -217,7 +245,10 @@ export function runPart (value, part, opts, l10n_) {
+       offset += numstr.length - pattern.length;
+     }
+     for (let i = 0; i < l; i++) {
+-      ret.push(numstr[i + offset] || pad(prt[i], opts.nbsp));
++      const d = numstr[i + offset] || pad(prt[i], opts.nbsp);
++      const n = numstr.length - 1 - i - offset - group_pri;
++      const sep = grouping && d && n >= 0 && !(n % group_sec);
++      ret.push(d, sep ? (d === padQ ? padQ : l10n.group) : '');
+     }
+     return l;
+   };
+@@ -236,16 +267,16 @@ export function runPart (value, part, opts, l10n_) {
+           if (have_fraction) {
+             ret.push(tok.value.replace(/ /g, padQ));
+           }
+-          else if (part.num_min > 0 || part.den_min > 0) {
++          else if (blank) {
+             // FIXME: ret.push(''.repeat(tok.value.length))
+             ret.push(tok.value.replace(/./g, padQ));
+           }
+         }
+         else if (tok.rule === 'num+int') {
+-          if (have_fraction && integer) {
++          if (have_fraction && (integer || !part.integer)) {
+             ret.push(tok.value.replace(/ /g, padQ));
+           }
+-          else if ((part.den_min > 0) && (integer || part.num_min)) {
++          else if (have_fraction ? blank_int : blank) {
+             ret.push(tok.value.replace(/./g, padQ));
+           }
+         }
+@@ -253,7 +284,7 @@ export function runPart (value, part, opts, l10n_) {
+           if (have_fraction) {
+             ret.push(tok.value.replace(/ /g, padQ));
+           }
+-          else if (part.den_min > 0 || part.den_min > 0) {
++          else if (blank) {
+             ret.push(tok.value.replace(/./g, padQ));
+           }
+         }
+@@ -264,10 +295,7 @@ export function runPart (value, part, opts, l10n_) {
+     }
+     else if (tokenType === 'space') {
+       if (tok.rule === 'num+int') {
+-        if (
+-          (have_fraction || part.num_min || part.den_min) &&
+-          (integer || part.num_min)
+-        ) {
++        if (have_fraction ? integer || !part.integer || blank_int : blank) {
+           ret.push(padQ);
+         }
+       }
+@@ -335,7 +363,7 @@ export function runPart (value, part, opts, l10n_) {
+       if (have_fraction) {
+         ret.push('/');
+       }
+-      else if (part.num_min > 0 || part.den_min > 0) {
++      else if (blank) {
+         ret.push(padQ);
+       }
+       else {
+@@ -357,7 +385,7 @@ export function runPart (value, part, opts, l10n_) {
+             if (n >= 0 && !(n % group_sec)) {
+               sep = (d || p === '0')
+                 ? l10n.group
+-                : pad('?', opts.nbsp);
++                : pad(p, opts.nbsp);
+             }
+           }
+           digits += (d || pad(p, opts.nbsp)) + sep;
+@@ -365,7 +393,7 @@ export function runPart (value, part, opts, l10n_) {
+         ret.push(digits);
+       }
+       else {
+-        counter.int += digitsStart(integer, part.int_p, tok.num, counter.int);
++        counter.int += digitsStart(integer, part.int_p, tok.num, counter.int, part.grouping);
+       }
+     }
+     else if (tokenType === 'frac') {
+@@ -384,9 +412,17 @@ export function runPart (value, part, opts, l10n_) {
+       counter.man += digitsStart(mantissa, part.man_p, tok.num, counter.man);
+     }
+     else if (tokenType === 'num') {
++      if (!have_fraction) {
++        ret.push(blank_num ? padQ.repeat(len) : '');
++        continue;
++      }
+       counter.num += digitsStart(numerator, part.num_p, tok.num, counter.num);
+     }
+     else if (tokenType === 'den') {
++      if (!have_fraction) {
++        ret.push(blank ? padQ.repeat(len) : '');
++        continue;
++      }
+       const o = counter.den;
+       for (let i = 0; i < len; i++) {
+         let digit = denominator[i + o];
+@@ -491,7 +527,7 @@ export function runPart (value, part, opts, l10n_) {
+       }
+     }
+     else if (tokenType === 'hour-elap') {
+-      if (value < 0) { ret.push(l10n.negative); }
++      if (value < 0 && !tok.again) { ret.push(l10n.negative); }
+       const hh = (date * 24) + Math.floor(Math.abs(time) / (60 * 60));
+       ret.push(String(Math.abs(hh)).padStart(tok.pad, '0'));
+     }
+@@ -501,7 +537,7 @@ export function runPart (value, part, opts, l10n_) {
+       ret.push(String(Math.abs(mm)).padStart(tok.pad, '0'));
+     }
+     else if (tokenType === 'sec-elap') {
+-      if (value < 0) { ret.push(l10n.negative); }
++      if (value < 0 && !tok.again) { ret.push(l10n.negative); }
+       const ss = (date * DAYSIZE) + Math.abs(time);
+       ret.push(String(Math.abs(ss)).padStart(tok.pad, '0'));
+     }

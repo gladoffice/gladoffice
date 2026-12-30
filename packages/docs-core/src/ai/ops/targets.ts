@@ -38,6 +38,7 @@ export function blockText(node: PmDocNode): string {
   return liveText(node)
 }
 
+/** The blocks of a target whose ids, kinds of paragraph and heading levels withBlockIndexes resolved. */
 export function matchTarget(doc: PmDocNode, target: Target, sel: SelRange): TopBlock[] {
   return topLevelBlocks(doc).filter((b) => {
     if (target.blockIndexes && !target.blockIndexes.includes(b.index)) return false
@@ -45,12 +46,6 @@ export function matchTarget(doc: PmDocNode, target: Target, sel: SelRange): TopB
       if (b.node.type.name !== 'docProtected' || b.node.attrs.blockType !== 'image') return false
     } else if (target.nodeType === 'table') {
       if (b.node.type.name !== 'docTable') return false
-    } else if (target.nodeType && b.node.type.name !== target.nodeType) {
-      return false
-    }
-    if (target.headingLevel !== undefined) {
-      if (b.node.type.name !== 'docHeading') return false
-      if (Number(b.node.attrs.level) !== target.headingLevel) return false
     }
     if (target.containsText) {
       const matchCase = target.matchCase !== false
@@ -79,6 +74,14 @@ export function matchTarget(doc: PmDocNode, target: Target, sel: SelRange): TopB
 export function scopedRange(target: Target, sel: SelRange): SelRange | null {
   if (target.range) return target.range
   return target.scope === 'selection' ? sel : null
+}
+
+/** a selection of several cells is known by its first one alone: an op on its text would stop there */
+export function refuseCells(op: string, scoped: SelRange | null, sel: SelRange): void {
+  if (scoped === sel && sel.cells)
+    throw new Error(
+      `${op}: several table cells are selected; select text in one cell, or target the table`,
+    )
 }
 
 /** the editable run pictures of a matched block an op reaches: with a selection scope or a

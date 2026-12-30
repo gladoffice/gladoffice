@@ -20,6 +20,8 @@ import {
 import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 import { SCORE_IMPORT_EXTENSIONS } from './formats'
 
+export { clipFromMusicXml } from '@gladoffice/music-core'
+
 /** Bounds for a score supplied to an agent, before reading or converting its bytes. */
 export function checkAgentScore(name: string, size: number): void {
   if (!SCORE_IMPORT_EXTENSIONS.some((ext) => name.toLowerCase().endsWith('.' + ext)))

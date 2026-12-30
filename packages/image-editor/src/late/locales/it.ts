@@ -265,6 +265,7 @@ export default {
   lossEffects: 'alcuni effetti di livello',
   lossBlends: 'alcuni metodi di fusione',
   lossMasks: 'le maschere di ritaglio e vettoriali',
+  lossClipping: 'le maschere di ritaglio (applicate ai pixel all’apertura)',
   lossFill: 'l’opacità del riempimento',
   lossBlendIf: 'le opzioni «Fondi se»',
   lossMaskEdges: 'la densità e la sfumatura delle maschere',
@@ -276,6 +277,8 @@ export default {
   lossArtboardsMoved:
     'Ritagliando, ruotando, capovolgendo o ridimensionando l’immagine, le tavole da disegno vengono rimosse.',
   lossGuides: 'le guide',
+  lossGuidesMoved:
+    'Ritagliando, ruotando, capovolgendo o ridimensionando l’immagine, le guide vengono rimosse.',
   lossChannels: 'i canali alfa',
   lossPaths: 'i tracciati salvati',
   lossComps: 'le composizioni di livelli',
@@ -283,6 +286,8 @@ export default {
   lossMotion: 'il video della foto in movimento',
   lossUndrawn:
     'L’immagine viene mostrata senza questi elementi, ma salvando come PSD vengono conservati: {items}.',
+  lossTextSettings:
+    'Questo testo ha perso le impostazioni di Photoshop che questo editor non ha, come la spaziatura tra le lettere, l’interlinea e l’allineamento. Con Annulla vengono ripristinate.',
   lossHdr:
     'Il salvataggio omette la mappa di guadagno HDR, quindi la foto appare meno luminosa su uno schermo HDR.',
   restoredFlat:

@@ -262,3 +262,13 @@ describe('keys after the usability review', () => {
     expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255])
   })
 })
+
+it('Typing leaves layer opacity unchanged', async () => {
+  const { doc, $ } = mountEditor()
+  await waitFor(() => expect($('[data-pe-opacity]')).not.toBeNull())
+  await press('h')
+  await press('[', { code: 'Digit8', modifierAltGraph: true })
+  expect.soft(doc.layer.opacity).toBe(1)
+  await press('Process', { code: 'Digit4', isComposing: true })
+  expect(doc.layer.opacity).toBe(1)
+})

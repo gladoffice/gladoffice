@@ -66,9 +66,9 @@
       ]
     },
     {
-      "h2": "EPUB met Batchconversie",
+      "h2": "EPUB met Bulkconversie",
       "paragraphs": [
-        "Batchconversie maakt hetzelfde type boek van meerdere Word-bestanden, met één verschil: de eerste kop wordt de boektitel. Alleen als er geen kop is, wordt de bestandsnaam gebruikt. Schakel onder Instellingen › EPUB **Inhoudsopgave** uit als de inhoudsopgave alleen de hoofdstukken moet tonen."
+        "Bulkconversie maakt hetzelfde type boek van meerdere Word-bestanden, met één verschil: de eerste kop wordt de boektitel. Alleen als er geen kop is, wordt de bestandsnaam gebruikt. Schakel onder Instellingen › EPUB **Inhoudsopgave** uit als de inhoudsopgave alleen de hoofdstukken moet tonen."
       ]
     }
   ],

@@ -44,7 +44,7 @@
       "text": "Schriften, Farben, Größen, Seitenlayout sowie Kopf- und Fußzeilen entfallen: Markdown bietet dafür keinen Platz."
     },
     {
-      "text": "Eine Tabelle mit verbundenen Zellen oder mehreren Absätzen pro Zelle wird zur einfachen Markdown-Tabelle: Zellen sind nicht mehr verbunden, und nur ihr jeweils erster Absatz bleibt. Der Hinweis nach dem Speichern nennt die Tabelle."
+      "text": "Eine Tabelle mit verbundenen Zellen oder mit mehr als einem Absatz in einer Zelle wird zu einer einfachen Markdown-Tabelle: Die Zellen sind nicht mehr verbunden, und die Absätze jeder Zelle werden mit Leerzeichen verbunden. Der Hinweis nach dem Speichern nennt die Tabelle."
     },
     {
       "text": "Ein Bild, das Markdown nicht einbetten kann, wird durch seinen Alternativtext ersetzt; der Hinweis meldet dies."
@@ -57,7 +57,7 @@
     {
       "h2": "In Markdown weiterarbeiten",
       "paragraphs": [
-        "Speichern unter… lässt Ihr Word-Dokument in seinem Tab; die Datei `.md` ist eine separate Kopie. Um in Markdown weiterzuarbeiten, öffnen Sie diese Kopie über Datei › Öffnen…: Die Dokument-App bearbeitet sie als formatiertes Dokument, und jedes Speichern schreibt Markdown. Öffnen Sie sie in [Code & Text](apps/text), um den Quelltext zu sehen und zu bearbeiten."
+        "Speichern unter… lässt Ihr Word-Dokument in seinem Tab; die Datei `.md` ist eine separate Kopie. Um in Markdown weiterzuarbeiten, öffnen Sie diese Kopie über Datei › Öffnen mit › Dokument. Die App bearbeitet sie als formatiertes Dokument, und jedes Speichern schreibt Markdown. Öffnen Sie sie in [Code & Text](apps/text), um den Quelltext zu sehen und zu bearbeiten."
       ]
     }
   ],

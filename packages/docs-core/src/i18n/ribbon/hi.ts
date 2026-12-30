@@ -644,6 +644,8 @@ export const hi = {
     'दस्तावेज़ में कोई शीर्षक (शीर्षक 1-6) नहीं है, विषय-सूची नहीं बनाई जा सकती।',
   ribbonTocNotFound:
     'अद्यतन करने के लिए कोई विषय-सूची फ़ील्ड नहीं मिली; पहले "विषय-सूची" बटन से एक सम्मिलित करें।',
+  ribbonTocFieldUnread:
+    'विषय-सूची अद्यतन नहीं हुई: इसकी फ़ील्ड में दिया गया बुकमार्क या स्तर पढ़े नहीं जा सके।',
   ribbonTocFieldLabel: 'विषय-सूची फ़ील्ड',
   ribbonIndexFieldLabel: 'अनुक्रमणिका फ़ील्ड',
   ribbonFootnote: 'फ़ुटनोट सम्मिलित करें',
@@ -816,6 +818,16 @@ export const hi = {
   ribbonAcceptTip: 'परिवर्तन स्वीकारें (कुल {count})',
   ribbonAcceptOne: 'यह परिवर्तन स्वीकारें',
   ribbonAcceptAll: 'सभी परिवर्तन स्वीकारें',
+  ribbonAlsoIn: 'इनमें भी: {places}',
+  ribbonAlsoHeaders: 'हेडर',
+  ribbonAlsoFooters: 'फ़ुटर',
+  ribbonAlsoFootnotes: 'फ़ुटनोट',
+  ribbonAlsoEndnotes: 'एंडनोट',
+  ribbonAlsoComments: 'टिप्पणियाँ',
+  ribbonAlsoBody: 'पाठ बॉक्स, तालिकाएँ और अनुभाग',
+  ribbonAlsoStyles: 'शैलियाँ',
+  ribbonAlsoLists: 'सूची परिभाषाएँ',
+  ribbonAlsoBlocks: 'बिल्डिंग ब्लॉक',
   ribbonReject: 'अस्वीकारें',
   ribbonRejectTip: 'परिवर्तन अस्वीकारें (कुल {count})',
   ribbonRejectOne: 'यह परिवर्तन अस्वीकारें',
@@ -952,6 +964,12 @@ export const hi = {
   ribbonSelectCell: 'सेल चुनें',
   ribbonRowHeightIs: 'पंक्ति की ऊँचाई',
   ribbonReadOnlyEdit: 'दस्तावेज़ केवल-पठनीय है; तालिकाएँ बदली नहीं जा सकतीं',
+  ribbonNestedUntracked:
+    'परिवर्तन ट्रैक करें सुविधा नेस्टेड तालिकाओं में किए गए संपादन रिकॉर्ड नहीं करती।',
+  ribbonCellLocked:
+    'इस तालिका सेल को यहाँ संपादित नहीं किया जा सकता, क्योंकि इसमें एक और तालिका या ट्रैक किए गए परिवर्तन हैं। ट्रैक किए गए परिवर्तन पहले स्वीकारे या अस्वीकारे जा सकते हैं।',
+  ribbonCellMarks:
+    'इस तालिका सेल को यहाँ संपादित नहीं किया जा सकता, क्योंकि इसमें फ़ुटनोट चिह्न, समीकरण या ध्वन्यात्मक मार्गदर्शिका है।',
   ribbonEditPictureInTab: 'इमेज को नए टैब में संपादित करें',
   ribbonEditInSvgVector: 'SVG वेक्टर संपादक में संपादित करें',
   ribbonOpenInNewTab: 'नए टैब में खोलें',

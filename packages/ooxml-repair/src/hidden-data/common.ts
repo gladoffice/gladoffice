@@ -13,7 +13,7 @@ export interface Found {
 
 export interface Handler {
   inspect(pkg: Pkg): Found | null
-  remove(pkg: Pkg): void
+  remove(pkg: Pkg, missing: string[], pivots: string[]): void
 }
 
 export const found = (items: (string | HiddenItem)[], count = items.length): Found | null =>

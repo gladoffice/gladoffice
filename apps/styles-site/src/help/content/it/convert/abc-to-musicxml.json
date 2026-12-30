@@ -53,13 +53,13 @@
       "text": "Un modo come re dorico è scritto con l'armatura della tonalità maggiore o minore corrispondente. Le note restano uguali."
     },
     {
-      "text": "Le note dei tasti neri sono scritte con diesis nel MusicXML, quindi si bemolle diventa la diesis. I programmi di notazione possono riscriverle."
+      "text": "La grafia delle note segue il file o la tonalità."
     },
     {
       "text": "Le sigle degli accordi sono collocate su battiti interi e il testo resta com'è scritto."
     },
     {
-      "text": "Direttive di formattazione, indicazioni testuali delle chiavi, campi come `O:` e `R:`, diteggiature, abbellimenti di tipo roll (`~`) e segni d'arcata vengono omessi."
+      "text": "Direttive di formattazione, campi informativi come `O:` e `R:`, diteggiature, abbellimenti di tipo roll (`~`) e segni d’arcata vengono omessi."
     }
   ],
   "faq": [

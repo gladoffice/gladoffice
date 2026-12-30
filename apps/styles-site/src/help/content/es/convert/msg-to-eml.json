@@ -40,7 +40,7 @@
   ],
   "changes": [
     {
-      "text": "Solo se escriben cinco cabeceras. No se conservan Cco, Reply-To, Message-ID ni el hilo de respuestas."
+      "text": "Se copian hasta cinco cabeceras del mensaje. No se conservan Cco, Reply-To, Message-ID ni el hilo de respuestas."
     },
     {
       "text": "No se conservan datos exclusivos de Outlook como categorías, marcas y fechas de seguimiento."

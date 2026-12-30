@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # The desktop app's release packages (docs/spec/desktop-electron.md, Packaging and signing),
-# built with electron-builder: Linux .deb and AppImage, Windows NSIS installer, with the
-# office converter, attached to the tag's GitHub Release under the names in
+# built with electron-builder: Linux .deb and AppImage, Windows NSIS installer, macOS .dmg
+# (Apple silicon), with the office converter, attached to the tag's GitHub Release under the names in
 # apps/desktop/release-assets.json; the Microsoft Store's MSIX is kept as the workflow
 # artifact gladoffice-store-msix for Partner Center, which signs it (none for a tester
-# version, which the Store has no number for). The Windows installer is not code-signed yet
-# and is released as a test build (decision 2026-12-23); macOS waits for Apple's signing, and
-# it, the .rpm and a Flatpak have no job yet. The updater key
+# version, which the Store has no number for). The Windows installer and the macOS app are
+# not code-signed yet and are released as test builds (decisions 2026-12-23 and 2026-12-27),
+# macOS always on a run of its own, which the others never wait for; the .rpm and a Flatpak
+# have no job yet. The updater key
 # (DESKTOP_UPDATE_KEY and DESKTOP_UPDATE_KEY_PASSWORD, a minisign key; a tag run fails
-# without it) signs each package electron-updater's feeds (latest*.yml) name, and the feeds
+# without it) signs the .dmg and each package electron-updater's feeds (latest*.yml) name, and the feeds
 # go up after the packages and their .minisig; with the apt key (APT_GPG_PRIVATE_KEY) the apt repository
 # for apt.gladoffice.com is built, signed and kept as a workflow artifact
 # (docs/spec/desktop.md, Apt repository). The keys are secrets of the Environment
@@ -20,16 +21,16 @@
 # release gate (release-gate.yml; docs/RELEASE.md): the commit passed the push tier and a
 # release suite started by hand before the tag, so nothing is rerun here. The packages are
 # built once, then smoke-tested before they are attached: the version, the web build inside
-# them in Chromium, the installed .deb and the AppImage started with no display, and the feeds and their
+# them in Chromium, the installed .deb, the AppImage and the .dmg's app started, and the feeds and their
 # signatures. The release becomes GitHub's latest only once its feeds are up.
 name: Desktop release
 on:
   workflow_dispatch:
     inputs:
       systems:
-        description: 'The systems to build and release on this tag (the Windows installer is not signed yet; no macOS before Apple signing)'
+        description: 'The systems to build and release on this tag (the Windows installer and the macOS app are not signed yet; macos is always a run of its own)'
         type: choice
-        options: [linux, windows, 'linux,windows']
+        options: [linux, windows, 'linux,windows', macos]
         default: linux
       skip-release-suite:
         description: 'Owner only, emergencies: release this tag without a release-suite record or Desktop suite run; publishing still waits for the Environment desktop-release (gh workflow run desktop-release.yml --ref <tag> -f skip-release-suite=true)'
@@ -38,7 +39,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: desktop-release-${{ github.ref }}
+  # a macOS run can wait hours for a Mac: the other systems' runs do not queue behind it
+  group: desktop-release-${{ github.ref }}-${{ inputs.systems == 'macos' }}
   cancel-in-progress: false
 jobs:
   # the package jobs of the systems asked for, one matrix entry each
@@ -56,10 +58,14 @@ jobs:
         run: |
           set -euo pipefail
           include=()
+          if [[ "$SYSTEMS" == *,macos* || "$SYSTEMS" == macos,* ]]; then
+            echo "::error::macOS is released on a run of its own"; exit 1
+          fi
           for system in ${SYSTEMS//,/ }; do
             case "$system" in
               linux) include+=('{"system":"linux","os":"ubuntu-22.04","package":"--linux deb,AppImage"}') ;;
               windows) include+=('{"system":"windows","os":"windows-latest","package":"--win"}') ;;
+              macos) include+=('{"system":"macos","os":"macos-latest","package":"--mac --arch arm64"}') ;;
               *) echo "::error::Unknown system: $system"; exit 1 ;;
             esac
           done
@@ -75,9 +81,39 @@ jobs:
     permissions:
       actions: read
       contents: read
+  # the web build the macOS package carries, made on Linux: it needs all the memory GitHub's
+  # macOS runner has (desktop-suite.yml, web)
+  web:
+    needs: gate
+    if: ${{ !failure() && !cancelled() && inputs.systems == 'macos' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          packs: all
+      - name: Office converter package
+        uses: ./.github/actions/office-converter
+      - name: Web build for the app
+        run: node apps/desktop/scripts/app-web.mjs --desktop
+      - name: Every pinned pack is in the build
+        run: node tools/check-web-build/packs.mjs dist
+      # one file: a download of many can pass with some missing (./.github/actions/web-dist)
+      - name: One archive of it
+        run: tar -cf web-dist.tar dist dist-usercontent
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: desktop-web-dist
+          path: web-dist.tar
+          compression-level: 1
+          retention-days: 2
+          if-no-files-found: error
   package:
-    needs: [plan, gate]
-    # a dispatch without a tag skips the gate and builds a check package
+    needs: [plan, gate, web]
+    # a dispatch without a tag skips the gate and builds a check package; `web` runs for macOS only
     if: ${{ !failure() && !cancelled() }}
     strategy:
       fail-fast: false
@@ -88,7 +124,8 @@ jobs:
     permissions:
       contents: read
     env:
-      # no signing step yet (TODO.md, Windows code signing)
+      # no signing step yet (TODO.md, Windows code signing); macOS keeps the ad-hoc
+      # signature made after the fuses are set (docs/spec/desktop.md, Unsigned macOS app)
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -118,17 +155,19 @@ jobs:
           case "$RUNNER_OS" in
             Linux) sudo apt-get update && sudo apt-get install -y nasm libdbus-1-dev pkg-config ;;
             Windows) choco install nasm -y --no-progress && echo 'C:\Program Files\NASM' >> "$GITHUB_PATH" ;;
+            macOS) brew install nasm ;;
           esac
       # Chromium for the web smoke on Linux
       - name: Setup with every pack
         uses: ./.github/actions/web-setup
         with:
-          packs: all
+          packs: ${{ runner.os == 'macOS' && 'none' || 'all' }}
           browsers: ${{ runner.os == 'Linux' && 'chromium' || '' }}
       # the setup installs without lifecycle scripts, so Electron's own download runs here
       - name: Electron
         run: node node_modules/electron/install.js
       - name: Office converter package
+        if: runner.os != 'macOS'
         uses: ./.github/actions/office-converter
       - name: Spreadsheet engine WASM
         uses: ./.github/actions/wasm
@@ -142,11 +181,21 @@ jobs:
           node apps/desktop/scripts/onnxruntime.mjs stage "$host" .cache/desktop-libraries/onnxruntime
           node apps/desktop/scripts/tesseract.mjs build "$host" .cache/desktop-libraries/tesseract
       # the web build the app carries, with the converter (scripts/app-web.mjs)
+      - name: The web build made on Linux
+        if: runner.os == 'macOS'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: desktop-web-dist
+      - name: Unpack the web build
+        if: runner.os == 'macOS'
+        run: tar -xf web-dist.tar
       - name: Web build for the app
+        if: runner.os != 'macOS'
         run: node apps/desktop/scripts/app-web.mjs --desktop
       # the web release's own pack check (tools/check-deploy.mjs): a pack its release lacks is
       # skipped by the fetch and only warned about by the build
       - name: Every pinned pack is in the build
+        if: runner.os != 'macOS'
         run: node tools/check-web-build/packs.mjs dist
       - name: Addon and engine
         run: cargo build --release --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-desktop-node -p gladoffice-desktop-core
@@ -200,6 +249,16 @@ jobs:
       - name: Smoke the AppImage
         if: runner.os == 'Linux'
         run: node apps/desktop/scripts/launch-check.mjs release-assets/GladOffice-linux-x86_64.AppImage
+      # The app in the .dmg as published: a broken ad-hoc signature makes macOS call a
+      # downloaded app damaged, with no way to open it
+      - name: Smoke the macOS app
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          hdiutil attach release-assets/GladOffice-macos-arm64.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg"
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/dmg/gladoffice.app"
+          node apps/desktop/scripts/launch-check.mjs "$RUNNER_TEMP/dmg/gladoffice.app/Contents/MacOS/gladoffice"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-desktop-${{ runner.os }}
@@ -210,7 +269,9 @@ jobs:
     # repository of the systems built (docs/spec/desktop-electron.md, Updates); a failed
     # package job publishes nothing: run again with the systems that passed
     needs: [gate, package]
-    if: startsWith(github.ref, 'refs/tags/v')
+    # GitHub skips a job after any skipped one before it (`web`, without macOS), unless its
+    # condition names the status
+    if: ${{ !failure() && !cancelled() && needs.package.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
     # the owner approves every publishing run, the skip-release-suite input's included, and
     # the signing keys are this environment's secrets
     environment: desktop-release
@@ -308,8 +369,8 @@ jobs:
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
             || gh release create "$GITHUB_REF_NAME" --latest=false --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
             || gh release view "$GITHUB_REF_NAME" >/dev/null
-      # A system is published once per tag: its feed already on the release refuses the run
-      # (a fix is a new tag). Another system an earlier run published stays as it is; its
+      # A system is published once per tag: its feed (macOS: its .dmg's signature) already on
+      # the release refuses the run (a fix is a new tag). Another system an earlier run published stays as it is; its
       # files come back for SHA256SUMS only after they match the earlier SHA256SUMS, whose
       # signature is checked against the app's public key, so this run never signs a file it
       # did not build or check.
@@ -321,9 +382,9 @@ jobs:
           set -euo pipefail
           cd release-assets
           names=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name')
-          for feed in latest*.yml; do
-            if grep -qxF "$feed" <<< "$names"; then
-              echo "::error::$feed is already on $GITHUB_REF_NAME: each system is released once per tag"
+          for own in latest*.yml GladOffice-macos-*.minisig; do
+            if grep -qxF "$own" <<< "$names"; then
+              echo "::error::$own is already on $GITHUB_REF_NAME: each system is released once per tag"
               exit 1
             fi
           done
@@ -356,7 +417,10 @@ jobs:
             [[ "$asset" == *.minisig ]] || gh release upload "$GITHUB_REF_NAME" "$asset" --clobber
           done
           gh release upload "$GITHUB_REF_NAME" release-assets/*.minisig --clobber
-          gh release upload "$GITHUB_REF_NAME" release-assets/latest*.yml --clobber
+          # none on a macOS run before the other systems' ones
+          if compgen -G 'release-assets/latest*.yml' > /dev/null; then
+            gh release upload "$GITHUB_REF_NAME" release-assets/latest*.yml --clobber
+          fi
       # one checksum file over the release's desktop assets (supply-chain audit, 2026-12-11):
       # the packages, feeds and signatures, an earlier run's included, signed with the
       # updater key so a user checks a download with the public key alone
@@ -370,6 +434,7 @@ jobs:
         run: |
           set -euo pipefail
           cd release-assets
+          shopt -s nullglob
           sha256sum GladOffice-* latest*.yml > SHA256SUMS
           node ../apps/desktop/scripts/release-assets.mjs --sign . SHA256SUMS
           minisign -V -P "$(node ../apps/desktop/scripts/release-assets.mjs --app-key)" -m SHA256SUMS -x SHA256SUMS.minisig
@@ -378,6 +443,7 @@ jobs:
       # is one: release-web.yml), and it carries every system the latest one before it did,
       # so .../releases/latest/download/<asset> (README, the .deb's Download) never loses a
       # system: a release of fewer systems waits until the others are released on its tag.
+      # macOS, which has no feed, does not count: a missing Mac holds up no release.
       - name: Mark the release latest
         shell: bash
         env:

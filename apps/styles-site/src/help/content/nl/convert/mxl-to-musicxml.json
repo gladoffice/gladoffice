@@ -15,7 +15,7 @@
     },
     {
       "title": "Het rapport controleren",
-      "text": "Het **Conversierapport** vermeldt alles wat de app niet kon overnemen, zoals vingerzetting."
+      "text": "Het **Conversierapport** kan tekens vermelden die voor export worden bewaard, zoals vingerzetting."
     },
     {
       "title": "MusicXML exporteren",
@@ -41,16 +41,16 @@
       "text": "Het bestand wordt opnieuw geschreven als MusicXML 4.0, niet gekopieerd uit het archief."
     },
     {
-      "text": "Paginaopmaak, systeemeinden, stokrichtingen, waardestrepen, lettertypen, kleuren en sleutels uit het origineel worden niet teruggeschreven."
+      "text": "Paginaopmaak, systeemeinden, stokrichtingen, waardestrepen, lettertypen en kleuren uit het origineel worden niet teruggeschreven."
     },
     {
       "text": "Een partij met meerdere notenbalken, zoals piano, komt terug als één partij per notenbalk."
     },
     {
-      "text": "Noten van zwarte toetsen worden als kruisen geschreven, dus bes wordt ais."
+      "text": "De spelling van de noten volgt het bestand of de toonsoort."
     },
     {
-      "text": "Vingerzetting, glissando en andere tekens die de app niet bewaart, worden weggelaten."
+      "text": "Vingerzetting en glissando blijven behouden voor MusicXML-export."
     },
     {
       "text": "Afbeeldingen en andere extra bestanden in het archief worden niet bewaard."

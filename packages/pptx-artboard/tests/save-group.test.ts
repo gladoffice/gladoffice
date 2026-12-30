@@ -6,22 +6,33 @@ import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
+  createChart,
   createDocument,
   createImage,
+  createLine,
   createShape,
   createText,
   type CanvasElement,
   type GroupElement,
+  type ImageRecolor,
   type MediaElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { ungroupElements } from '@gladoffice/artboard/utils/arrange'
 import {
+  addChart,
+  addElement,
   addMedia,
+  appendRawElements,
+  createBlankPptx,
   elementSpid,
   getSlideAnimations,
+  getSlideLinks,
   groupChildSlices,
+  groupElements,
   openPptx,
   savePptx,
+  type GroupElement as PptxGroup,
 } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { scaleRunSizes } from '../../artboard/src/text/runs'
@@ -212,6 +223,72 @@ const media = (bytes: Uint8Array) => {
 }
 
 describe('a changed group saved onto the original pptx', () => {
+  it('group children keep the same properties as on the slide through an edit and ungroup', async () => {
+    const src = `data:image/png;base64,${Buffer.from(read('apps/web/public/icon-192.png')).toString('base64')}`
+    const effects: ImageRecolor[] = [
+      { kind: 'grayscale' },
+      { kind: 'duotone', colors: ['#002244', '#ffffff'] },
+      { kind: 'biLevel', threshold: 0.4 },
+      { kind: 'clrChange', from: '#ffffff', to: '#112233', useA: false },
+    ]
+    const deck = createDocument({ width: 1920, height: 1080 })
+    deck.pages[0]!.elements = [
+      createText({ x: 0, y: 0, text: 'Draft', link: { url: 'https://example.org/draft' } }),
+      createText({ text: 'Open', fontWeight: 700, link: { url: 'https://example.org/open' } }),
+      createShape({ id: 'a', x: 100, y: 200, height: 100, fillImage: { src, mode: 'fill' } }),
+      createShape({ id: 'b', x: 900, y: 600, height: 100 }),
+      createLine({
+        x: 300,
+        y: 250,
+        width: 600,
+        height: 400,
+        endCap: 'arrow',
+        connector: { kind: 'elbow', start: { id: 'a', site: 3 }, end: { id: 'b', site: 1 } },
+      }),
+      ...effects.map((recolor, i) => createImage({ src, recolor, alt: '', x: i * 400, y: 700 })),
+      createChart({ type: 'column' }),
+    ]
+    const { bytes } = await exportPptx(deck)
+    const alone = (await importPptx(bytes)).doc.pages[0]!.elements
+    const pptx = await openPptx(bytes)
+    groupElements(
+      pptx,
+      0,
+      pptx.deck.slides[0]!.elements.map((e) => e.id),
+    )
+    const original = await savePptx(pptx)
+    const { doc, base, group } = await open(original)
+    const properties = (els: CanvasElement[]) =>
+      JSON.parse(
+        JSON.stringify(els, (key, value) => {
+          if (key === 'extensions') return
+          return key === 'id' ? els.findIndex((e) => e.id === value) : value
+        }),
+      )
+    expect(properties(group.children)).toEqual(properties(alone))
+    expect(group.link).toBeUndefined()
+    expect((await savePptxOnto(doc, base)).bytes).toEqual(original)
+
+    for (const els of [group.children, alone])
+      Object.assign(els[0]!, { hidden: true, text: 'Revised' })
+    const saved = await savePptxOnto(doc, base)
+    const again = await open(saved.bytes)
+    expect(properties(again.group.children)).toEqual(properties(alone))
+    const cli = await openPptx(saved.bytes)
+    const visible = cli.deck.slides[0]!.elements[0] as PptxGroup
+    expect(getSlideLinks(cli, 0)).toEqual([
+      {
+        elementId: visible.children[0]!.id,
+        target: { kind: 'url', url: 'https://example.org/open' },
+      },
+    ])
+    ungroupElements(again.doc, again.doc.pages[0]!, [again.group.id])
+    const loose = await savePptxOnto(again.doc, again.base)
+    expect(properties((await importPptx(loose.bytes)).doc.pages[0]!.elements)).toEqual(
+      properties(alone),
+    )
+  })
+
   it('the group deck imports its SVG picture, chart, OLE object and text as group children', async () => {
     const bytes = groupDeck()
     if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
@@ -223,6 +300,100 @@ describe('a changed group saved onto the original pptx', () => {
       'text',
       'shape',
     ])
+  })
+
+  it('a table of a scaled group keeps its drawn columns and rows through Ungroup and a save', async () => {
+    const pptx = await openPptx(await createBlankPptx())
+    const cell = '<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr/></a:tc>'
+    const table =
+      '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="14" name="Table 14"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>' +
+      xfrm('p:xfrm', 0, 0, 7315200, 1828800) +
+      '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr/>' +
+      '<a:tblGrid><a:gridCol w="1828800"/><a:gridCol w="5486400"/></a:tblGrid>' +
+      `<a:tr h="1828800">${cell}${cell}</a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>`
+    appendRawElements(pptx, 0, [
+      '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="20" name="Group 20"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
+        `<p:grpSpPr>${GROUP}</p:grpSpPr>${table}${BAR}</p:grpSp>`,
+    ])
+    const { doc, base, group } = await open(await savePptx(pptx))
+    ungroupElements(doc, doc.pages[0]!, [group.id])
+    const saved = await savePptxOnto(doc, base)
+    await valid(saved.bytes)
+    const slide = slideOf(saved.bytes)
+    expect(slide).not.toContain('<p:grpSp>')
+    const columns = [...slide.matchAll(/<a:gridCol w="(\d+)"/g)].map((m) => Number(m[1]))
+    expect(columns).toEqual([914400, 2743200])
+    expect(slide).toContain('<a:tr h="914400">')
+  })
+
+  it('a chart changed in a group keeps its workbook', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    const offset = { x: 914400, y: 914400, cx: 4572000, cy: 2743200 }
+    const series = [{ name: 'North', values: [1, 2] }]
+    addChart(opened, 0, { kind: 'bar', categories: ['A', 'B'], series, offset })
+    addElement(opened.deck.slides[0]!, { kind: 'rect', offset })
+    const shapes = opened.deck.slides[0]!.elements.map((e) => e.id)
+    expect(groupElements(opened, 0, shapes)).not.toBeNull()
+    const original = await savePptx(opened)
+    const { doc, base, group } = await open(original)
+    const chart = group.children.find((el) => el.type === 'chart')!
+    chart.chart.title = 'Another title'
+    const book = (bytes: Uint8Array) =>
+      media(bytes).flatMap(([name, part]) => (/embeddings\/.*\.xlsx$/.test(name!) ? [part] : []))
+    const titled = await savePptxOnto(structuredClone(doc), base)
+    expect(titled.notice).toEqual([])
+    expect(book(titled.bytes)).toEqual(book(original))
+    chart.chart.series[0]!.values[0] = 4321
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    expect(book(saved.bytes)).toHaveLength(book(original).length)
+    expect(book(saved.bytes)).not.toEqual(book(original))
+  })
+
+  it('a group that was shown and scaled keeps its objects, nested ones too', async () => {
+    const zip = unzipSync(groupDeck())
+    const path = 'ppt/slides/slide1.xml'
+    // the caption fits its box to the text, in a group of its own with the worksheet
+    zip[path] = strToU8(
+      strFromU8(zip[path]!)
+        .replace(CAPTION, '')
+        .replace(OLE_OBJECT, () => {
+          const frame = xfrm('a:xfrm', 0, 0, 14630400, 5486400).replace(
+            '</a:xfrm>',
+            '<a:chOff x="0" y="0"/><a:chExt cx="14630400" cy="5486400"/></a:xfrm>',
+          )
+          const text = CAPTION.replace('rtlCol="0"/>', 'rtlCol="0"><a:spAutoFit/></a:bodyPr>')
+          return (
+            '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="14" name="Inner"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
+            `<p:grpSpPr>${frame}</p:grpSpPr>${OLE_OBJECT}${text}</p:grpSp>`
+          )
+        }),
+    )
+    const original = zipSync(zip)
+    const { doc, base, group } = await open(original)
+    const inner = group.children.find((c) => c.type === 'group') as GroupElement
+    expect(caption(inner).autoHeight).toBe(true)
+    caption(inner).height += 7
+    for (const c of [...group.children, ...inner.children])
+      if (c.type === 'image') c.naturalAspect = 3.476
+    group.width *= 1.5
+    group.height *= 1.5
+    for (const c of [...group.children, ...inner.children])
+      for (const key of ['x', 'y', 'width', 'height'] as const) c[key] *= 1.5
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const [was, now] = [original, saved.bytes].map((b) => childrenOf(slideOf(b)))
+    expect([...now!]).toEqual([...was!])
+    expect(slideOf(saved.bytes)).toContain('<a:ext cx="10972800" cy="4114800"/>')
+    // a copy of the group holds the pictures only of its object and its drawn chart, and the save
+    // says so
+    const ids = new Set([group, ...group.children, ...inner.children].map((el) => el.id))
+    const copy = JSON.stringify(group, (_key, v) => (ids.has(v as string) ? `${v}-copy` : v))
+    doc.pages[0]!.elements.push(JSON.parse(copy) as GroupElement)
+    const { notice } = await savePptxOnto(doc, base)
+    const pictures = notice.flatMap((n) => (n.kind === 'ole' ? [n.element] : []))
+    const worksheet = inner.children.find((c) => c.type === 'image')!
+    expect(pictures).toEqual(['Chart 3', `${worksheet.id}-copy`])
   })
 
   it('a scaled group keeps its SVG picture, chart and OLE object, only its frame changes', async () => {
@@ -239,16 +410,15 @@ describe('a changed group saved onto the original pptx', () => {
       '<a:off x="914400" y="1828800"/><a:ext cx="10972800" cy="4114800"/>' +
         '<a:chOff x="0" y="0"/><a:chExt cx="14630400" cy="5486400"/>',
     )
-    // the text is larger: only it is written again, in the group's child space
-    expect(after.has('12')).toBe(false)
-    const text = [...after.values()].find((xml) => xml.includes('Caption'))!
+    // the text is larger, in the shape it has
+    const text = after.get('12')!
     expect(text).toContain('<a:off x="0" y="3657600"/>')
     expect(text).toContain('sz="3000"')
     expect(media(saved.bytes)).toEqual(media(original))
     if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
   })
 
-  it('changing one child of a group keeps the others, only that child is written again', async () => {
+  it('changing one child of a group keeps the others, only that child changes', async () => {
     const original = groupDeck()
     const { doc, base, group } = await open(original)
     setText(caption(group), 'Revenue by region')
@@ -259,10 +429,7 @@ describe('a changed group saved onto the original pptx', () => {
     const after = childrenOf(slide)
     for (const id of OBJECTS) expect(after.get(id), id).toBe(before.get(id))
     expect(slide).toContain(`<p:grpSpPr>${GROUP}</p:grpSpPr>`)
-    const text = [...after.values()].find((xml) => xml.includes('Revenue by region'))!
-    expect(text).toContain('<a:off x="0" y="3657600"/>')
-    expect(text).toContain('cx="3657600"')
-    expect(after.has('12')).toBe(false)
+    expect(after.get('12')).toBe(before.get('12')!.replace('Caption', 'Revenue by region'))
     expect(media(saved.bytes)).toEqual(media(original))
     if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
   })
@@ -443,9 +610,8 @@ describe('a changed group saved onto the original pptx', () => {
     for (const id of [...OBJECTS, '12']) expect(after.get(id), id).toBe(before.get(id))
     expect(slide).toContain(`<p:grpSpPr>${GROUP}</p:grpSpPr>`)
     // the rectangle takes the opacity in its fill, as Export writes it
-    expect(after.has('13')).toBe(false)
-    const rect = [...after.values()].find((xml) => /2E75B6/i.test(xml))
-    expect(rect).toMatch(/<a:alpha val="50\d{3}"\/>/)
+    expect(after.get('13')).toMatch(/2E75B6/i)
+    expect(after.get('13')).toMatch(/<a:alpha val="50\d{3}"\/>/)
     expect(media(saved.bytes)).toEqual(media(original))
     await valid(saved.bytes)
   })
@@ -614,7 +780,7 @@ describe('a changed group saved onto the original pptx', () => {
     }
     const before = nestedOf(original)
 
-    // a new colour on a rectangle in the nested group: only that rectangle is written again
+    // a new colour on a rectangle in the nested group: only that rectangle changes
     const { doc, base, group } = await open(original)
     const inner = group.children.find((c) => c.type === 'group') as GroupElement
     const red = inner.children.find((c) => c.type === 'shape' && c.fill === '#c00000')
@@ -628,10 +794,7 @@ describe('a changed group saved onto the original pptx', () => {
     expect(head(after.inner)).toBe(head(before.inner))
     for (const id of ['23', '24'])
       expect(after.children.get(id), `shape ${id}`).toBe(before.children.get(id))
-    expect(after.children.has('22')).toBe(false)
-    const written = [...after.children.values()].find((xml) => xml.includes('FFC000'))!
-    // in the nested group's child space, where the rectangle was
-    expect(written).toMatch(/<a:off x="603515\d" y="196482\d"\/>/)
+    expect(after.children.get('22')).toBe(before.children.get('22')!.replace('C00000', 'FFC000'))
     expect(groupChildSlices(after.group).find((s) => s.nvId === '25')?.xml).toBe(
       groupChildSlices(before.group).find((s) => s.nvId === '25')?.xml,
     )
@@ -644,10 +807,9 @@ describe('a changed group saved onto the original pptx', () => {
     expect(blue?.type).toBe('shape')
     if (blue?.type === 'shape') blue.fill = '#00b050'
     const again = nestedOf((await savePptxOnto(doc, next)).bytes)
-    expect(again.children.get('24')).toBe(before.children.get('24'))
-    expect([...again.children.values()].some((xml) => xml.includes('FFC000'))).toBe(true)
-    expect([...again.children.values()].some((xml) => xml.includes('00B050'))).toBe(true)
-    expect(again.children.has('23')).toBe(false)
+    for (const id of ['22', '24'])
+      expect(again.children.get(id), `shape ${id}`).toBe(after.children.get(id))
+    expect(again.children.get('23')).toBe(before.children.get('23')!.replace('0070C0', '00B050'))
   })
 
   it('a group written in one save keeps its own animation on every shape in the next', async () => {

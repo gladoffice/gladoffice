@@ -260,3 +260,27 @@ it('an index of a newer version lists nothing and is never written over', async 
   expect(memory.store('settings').get('index')).toEqual(newer)
   expect([...memory.store('files').keys()]).toEqual(['x'])
 })
+
+it('equal or earlier clock times preserve save order and the latest bytes at the limit', async () => {
+  versions = createVersionStore({ storage: memory.storage, now: () => clock, maxPerFile: 2 })
+  await versions.record(file('a'))
+  await versions.record(file('bb'))
+  expect((await versions.list('report')).map((entry) => entry.size)).toEqual([2, 1])
+  clock = 900
+  await versions.record(file('new'))
+  await versions.record(file('new'))
+  const list = await versions.list('report')
+  expect(list.map((entry) => entry.savedAt)).toEqual([900, 1000])
+  expect((await versions.read(list[0]!))!.bytes).toEqual(file('new').bytes)
+})
+
+it('a new file id takes along a save still reading its replaced copy', async () => {
+  let release!: (value: OfficeFile) => void
+  const replaced = new Promise<OfficeFile>((resolve) => (release = resolve))
+  const first = versions.record(file('edit'), replaced)
+  const next = versions.record(file('folder', 'folder'), undefined, 'report')
+  release(file('old'))
+  await Promise.all([first, next])
+  expect(await versions.list('report')).toEqual([])
+  expect((await versions.list('folder')).map((entry) => entry.size)).toEqual([6, 4, 3])
+})

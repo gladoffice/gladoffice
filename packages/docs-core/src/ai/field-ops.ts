@@ -3,8 +3,10 @@
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { Op, OpResult, RunEnv, Target, TopBlock } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
+import { FIELD_UPDATE } from '../editor/control-locks'
 import { dateResult, switchOf } from '../editor/date-field'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
+import { fieldMarks } from '../editor/field-codes'
 import { posAfterText } from './after-text'
 import { blockNumber } from './block-numbers'
 import { validateShape } from './ops/validate'
@@ -229,10 +231,6 @@ function liveTextOf(node: PmNode, excludeRef?: string): string {
   return out
 }
 
-function markOf(node: PmNode, name: string): Mark | undefined {
-  return node.marks.find((m) => m.type.name === name)
-}
-
 function seqIdentifier(args: string): string | undefined {
   return tokens(args.replace(/\\\S+(?:\s+"[^"]*"|\s+\S+)?/g, ' '))[0]
 }
@@ -245,13 +243,23 @@ function argsOf(instr: string): string {
   return instr.replace(/^\s*[A-Za-z]+\s*/, '')
 }
 
-/** SEQ fields with this identifier the editor can see before `beforePos` */
-function seqCountBefore(doc: PmNode, id: string, beforePos: number): number {
-  return fieldRuns(doc).filter((run) => {
-    if (run.pos >= beforePos || !run.instr) return false
+function seqValue(args: string, previous: number | undefined): number {
+  const restart = switchOf(args, 'r')
+  if (restart !== undefined) return Number(restart)
+  return hasSwitch(args, 'c') ? (previous ?? 1) : (previous ?? 0) + 1
+}
+
+function seqBefore(doc: PmNode, id: string, beforePos: number): number | undefined {
+  let value: number | undefined
+  for (const run of fieldRuns(doc)) {
+    if (run.pos >= beforePos) break
+    if (!run.instr) continue
     const instr = String(run.instr.attrs.instr)
-    return keywordOf(instr) === 'SEQ' && seqIdentifier(argsOf(instr)) === id
-  }).length
+    if (keywordOf(instr) !== 'SEQ') continue
+    const args = argsOf(instr)
+    if (seqIdentifier(args) === id) value = seqValue(args, value)
+  }
+  return value
 }
 
 function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined): Resolved {
@@ -269,8 +277,7 @@ function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined
     const id = seqIdentifier(args)
     if (!id)
       throw new Error('insertField: SEQ needs an identifier in args, e.g. "Figure \\* ARABIC"')
-    const restart = switchOf(args, 'r')
-    const number = restart !== undefined ? Number(restart) : seqCountBefore(doc, id, pos) + 1
+    const number = seqValue(args, seqBefore(doc, id, pos))
     return {
       instr,
       result: given ?? formatSeqNumber(number, switchOf(args, '*')),
@@ -396,13 +403,15 @@ interface FieldRun {
 function fieldRuns(doc: PmNode): FieldRun[] {
   const out: FieldRun[] = []
   doc.descendants((node, pos) => {
-    if (!node.isText) return true
-    const instr = markOf(node, 'instrField')
-    const ref = markOf(node, 'refField')
+    const empty = !node.isText
+    const own = fieldMarks(node)
+    const marks = empty && own.length ? [...inheritedMarks(doc, pos), ...own] : own
+    const instr = marks.find((m) => m.type.name === 'instrField')
+    const ref = marks.find((m) => m.type.name === 'refField')
     const mark = instr ?? ref
     if (!mark) return true
     const prev = out[out.length - 1]
-    if (prev && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
+    if (prev && !empty && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
       prev.end += node.nodeSize
       prev.text += node.text ?? ''
       prev.split = true
@@ -411,7 +420,7 @@ function fieldRuns(doc: PmNode): FieldRun[] {
         pos,
         end: pos + node.nodeSize,
         text: node.text ?? '',
-        marks: node.marks,
+        marks,
         split: false,
         instr,
         ref,
@@ -424,13 +433,18 @@ function fieldRuns(doc: PmNode): FieldRun[] {
 
 function runUpdateFields(op: Op, env: RunEnv): OpResult {
   const { tr, schema } = env
+  tr.setMeta(FIELD_UPDATE, true)
   const now = new Date()
   const scope = (op.scope as (typeof SCOPES)[number] | undefined) ?? 'all'
+  const mapStart = tr.mapping.maps.length
   const runs = fieldRuns(tr.doc)
+  // A forward REF needs the new caption number. Keep SEQ fields in document order.
+  runs.sort((a, b) => Number(!a.instr) - Number(!b.instr))
   const seq = new Map<string, number>()
   let recomputed = 0
   let dirtied = 0
   let missing = 0
+  const unread: string[] = []
   const retag = (marks: readonly Mark[], dirty: boolean | null) =>
     marks.map((m) =>
       (m.type.name === 'instrField' || m.type.name === 'refField') && dirty !== null
@@ -438,9 +452,11 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
         : m,
     )
   const rewrite = (run: FieldRun, value: string, dirty: boolean | null) => {
+    if (!value && !run.text) return
     const text = value || ' '
-    const from = tr.mapping.map(run.pos)
-    const to = tr.mapping.map(run.end)
+    const mapping = tr.mapping.slice(mapStart)
+    const from = mapping.map(run.pos)
+    const to = mapping.map(run.end)
     const wasDirty = (run.instr ?? run.ref)!.attrs.dirty === true
     if (text === run.text) {
       if (dirty === null || dirty === wasDirty) return
@@ -484,13 +500,7 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
     if (keyword === 'SEQ') {
       const id = seqIdentifier(args)
       if (!id) continue
-      const restart = switchOf(args, 'r')
-      const value =
-        restart !== undefined
-          ? Number(restart)
-          : hasSwitch(args, 'c')
-            ? (seq.get(id) ?? 1)
-            : (seq.get(id) ?? 0) + 1
+      const value = seqValue(args, seq.get(id))
       seq.set(id, value)
       if (scope !== 'all' && scope !== 'SEQ') continue
       rewrite(run, formatSeqNumber(value, switchOf(args, '*')), true)
@@ -498,7 +508,10 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
     } else if (keyword === 'DATE' || keyword === 'TIME') {
       if (scope !== 'all' && scope !== 'DATE') continue
       const result = dateResult(keyword, args, now, env.ctx.styles?.lang)
-      if (!result) continue
+      if (!result) {
+        unread.push(switchOf(args, '@')!)
+        continue
+      }
       rewrite(run, result, false)
       recomputed++
     } else if (
@@ -515,6 +528,10 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
   const parts = [`${recomputed} recomputed`]
   if (dirtied) parts.push(`${dirtied} marked for Word to recompute on open`)
   if (missing) parts.push(`${missing} REF field(s) point at a missing bookmark`)
+  if (unread.length)
+    parts.push(
+      `${unread.length} DATE/TIME field(s) keep their old text, as only Word can write their picture (${[...new Set(unread)].join(', ')})`,
+    )
   return {
     op: 'updateFields',
     matched: runs.length,

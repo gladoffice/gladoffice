@@ -1,30 +1,36 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { Fragment, type Node as PmNode } from '@tiptap/pm/model'
-import { EditorState, type Transaction } from '@tiptap/pm/state'
+import type { Transaction } from '@tiptap/pm/state'
 import {
-  CellSelection,
   TableMap,
   addColSpan,
   removeColumn,
-  removeRow,
   rowIsHeader,
-  splitCell,
   tableNodeTypes,
   type Rect,
   type TableRect,
 } from '@tiptap/pm/tables'
-import type { CellBorder, CellBorders, StyleInfo, TableLook } from '@gladoffice/docx-engine'
+import {
+  LINE_BORDER_VALS,
+  type CellBorder,
+  type CellBorders,
+  type StyleInfo,
+  type TableLook,
+} from '@gladoffice/docx-engine'
+import { removeRow } from '../editor/revision-fields'
 import { blockNumber } from './block-numbers'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
 import { runCellCommand, setCellText } from './table-cells'
 export { describeTable, type TableSummary } from './table-cells'
+import { isEmptyCell, nameMerged } from '../editor/merged-cells'
 import { setTableAutoFit } from '../editor/table-properties'
 import { distributeSelectedColumns } from '../editor/table-sizing'
 import {
   setCellProps,
   setCellTextDirection,
   setRowProps,
+  splitGridCell,
   splitTableAtSelection,
 } from '../editor/table-ops'
 
@@ -60,6 +66,7 @@ interface BorderInput {
 
 const V_ALIGNS = ['top', 'center', 'bottom'] as const
 const BORDER_SIDES = ['top', 'left', 'bottom', 'right'] as const
+const BORDER_STYLES: readonly string[] = ['none', 'nil', ...LINE_BORDER_VALS]
 const LOOK_KEYS: (keyof TableLook)[] = [
   'firstRow',
   'lastRow',
@@ -448,7 +455,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
       )
     }
     for (let i = 0; i < count; i++) {
-      removeRow(env.tr, tableRect(env.tr, pos), row)
+      removeRow(env.tr, pos + 1, row)
     }
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, count)
@@ -569,6 +576,11 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
       const contentEnd = contentStart + merged.content.size
       env.tr.replaceWith(firstEmpty ? contentStart : contentEnd, contentEnd, content)
     }
+    nameMerged(
+      env.tr,
+      mergedPos,
+      cells.map((cellPos) => table.nodeAt(cellPos)!),
+    )
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, cells.length)
   }
@@ -583,18 +595,11 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     if (Number(cell.attrs.colspan) === 1 && Number(cell.attrs.rowspan) === 1) {
       throw new Error(`${op.op}: the cell at row ${rect.top} col ${rect.left} is not merged`)
     }
-    const abs = pos + 1 + cellPos
-    const state = EditorState.create({
-      doc: env.tr.doc,
-      selection: CellSelection.create(env.tr.doc, abs),
-    })
-    let applied = false
-    splitCell(state, (t) => {
-      for (const step of t.steps) env.tr.step(step)
-      applied = true
-    })
-    if (!applied)
+    const at = { row: rect.top, col: rect.left }
+    const apart = splitGridCell(table, at, Number(cell.attrs.rowspan), Number(cell.attrs.colspan))
+    if (!apart)
       throw new Error(`${op.op}: the cell at row ${rect.top} col ${rect.left} cannot be split`)
+    env.tr.replaceWith(pos, pos + table.nodeSize, apart.table)
     const widths = columnWidthsPx(table, map)
     reflowColumns(env.tr, pos, widths, pctOf(table, map, widths))
     h.markChanged(env.tr, pos, env.ctx)
@@ -629,13 +634,18 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     }
     // Layout › Text Direction and Cell Margins: the editor's own cell commands
     if (op.textDirection !== undefined)
-      runCellCommand(env, pos, rect, setCellTextDirection((op.textDirection ?? 'lrTb') as never))
+      runCellCommand(
+        env,
+        pos,
+        rect,
+        setCellTextDirection((op.textDirection ?? 'lrTb') as never, rect),
+      )
     if (op.margins !== undefined) {
       const m = op.margins as Record<string, unknown> | null
       const cellMar = m
         ? Object.fromEntries(MARGIN_SIDES.map((side) => [side, Math.round(parseMargin(m[side]))]))
         : null
-      runCellCommand(env, pos, rect, setCellProps({ cellMar }))
+      runCellCommand(env, pos, rect, setCellProps({ cellMar }, rect))
     }
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, cells.length)
@@ -657,7 +667,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
         : whole
       if (cols.right > map.width)
         throw new Error(`${op.op}: columns.to ${range!.to} out of range (0-${map.width - 1})`)
-      changed += +runCellCommand(env, pos, cols, distributeSelectedColumns(width))
+      changed += +runCellCommand(env, pos, cols, distributeSelectedColumns(width, cols))
     }
     if (op.repeatHeaderRows !== undefined) {
       const n = Number(op.repeatHeaderRows)
@@ -668,29 +678,19 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
       table.forEach((row, _offset, i) => {
         if (row.attrs.repeatHeader) lastOn = i
       })
-      const rows = (top: number, bottom: number): Rect => ({
-        left: 0,
-        right: map.width,
-        top,
-        bottom,
-      })
+      const repeat = (top: number, bottom: number, repeatHeader: boolean) => {
+        const rows = { ...whole, top, bottom }
+        return runCellCommand(
+          env,
+          pos,
+          rows,
+          setRowProps({ repeatHeader, repeatHeaderEdited: true }, rows),
+        )
+      }
       let allOn = true
       for (let i = 0; i < n; i++) if (!table.child(i).attrs.repeatHeader) allOn = false
-      // the attrs Repeat Header Rows writes, on contiguous rows from the top
-      if (n > 0 && !allOn)
-        changed += +runCellCommand(
-          env,
-          pos,
-          rows(0, n),
-          setRowProps({ repeatHeader: true, repeatHeaderEdited: true }),
-        )
-      if (lastOn >= n)
-        changed += +runCellCommand(
-          env,
-          pos,
-          rows(n, lastOn + 1),
-          setRowProps({ repeatHeader: false, repeatHeaderEdited: true }),
-        )
+      if (n > 0 && !allOn) changed += +repeat(0, n, true)
+      if (lastOn >= n) changed += +repeat(n, lastOn + 1, false)
     }
     if (changed) h.markChanged(env.tr, pos, env.ctx)
     return { op: op.op, matched: 1, changed: changed ? 1 : 0, skippedProtected: 0 }
@@ -704,7 +704,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     if (row < 1 || row >= map.height)
       throw new Error(`${op.op}: row must be 1-${map.height - 1} (the first row of the new table)`)
     const cell: Rect = { left: 0, right: 1, top: row, bottom: row + 1 }
-    if (!runCellCommand(env, pos, cell, splitTableAtSelection()))
+    if (!runCellCommand(env, pos, cell, splitTableAtSelection(row)))
       throw new Error(`${op.op}: the table cannot be split at row ${row}`)
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, 1)
@@ -871,7 +871,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'setTableCellFormat',
       signature:
-        '{ op: "setTableCellFormat", target, range?: { row, col, rowEnd?, colEnd?: n(0-based) }, fill?: "#RRGGBB"|null, vAlign?: "top"|"center"|"bottom"|null, width?: twips(>0)|"2.5cm"|"1in"|"72pt"|"96px", borders?: { all?, top?, left?, bottom?, right?: { style?: "single"|"dashed"|"double"|"none", width?: pt(0-96), color?: "#RRGGBB" }|null }|null, textDirection?: "lrTb"|"tbRl"|"btLr"|null, margins?: { top, right, bottom, left: twips(≥0)|"0.2cm" }|null }  // cells in the range (omitted = whole table); width sets the grid columns the range covers; borders: null = no borders on the cell, a side null = that side off; margins in twips or lengths, null = table default',
+        '{ op: "setTableCellFormat", target, range?: { row, col, rowEnd?, colEnd?: n(0-based) }, fill?: "#RRGGBB"|null, vAlign?: "top"|"center"|"bottom"|null, width?: twips(>0)|"2.5cm"|"1in"|"72pt"|"96px", borders?: { all?, top?, left?, bottom?, right?: { style?: "single"|"dashed"|"double"|"none", width?: pt(0-96), color?: "#RRGGBB" }|null }|null, textDirection?: "lrTb"|"tbRl"|"btLr"|null, margins?: { top, right, bottom, left: twips(≥0)|"0.2cm" }|null }  // cells touching the range (omitted = whole table), without expanding it around merges; width sets the grid columns the range covers; borders: null = no borders on the cell, a side null = that side off; margins in twips or lengths, null = table default',
       keys: ['range', 'fill', 'vAlign', 'width', 'borders', 'textDirection', 'margins'],
       target: 'required',
       validate(op, where) {
@@ -956,7 +956,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'setTableLayout',
       signature:
-        '{ op: "setTableLayout", target, autoFit?: "contents"|"window"|"fixed", distributeColumns?: true, columns?: { from, to: n(0-based) }, repeatHeaderRows?: n(rows ≥0) }  // distributeColumns evens all columns or columns from-to; repeatHeaderRows = top rows repeated on each page (0 = none)',
+        '{ op: "setTableLayout", target, autoFit?: "contents"|"window"|"fixed", distributeColumns?: true, columns?: { from, to: n(0-based) }, repeatHeaderRows?: n(rows ≥0) }  // distributeColumns evens all columns or columns from-to; repeatHeaderRows = top rows repeated on each page (0 = none); merged cells do not extend either range',
       keys: ['autoFit', 'distributeColumns', 'columns', 'repeatHeaderRows'],
       target: 'required',
       validate(op, where) {
@@ -984,7 +984,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'splitTable',
       signature:
-        '{ op: "splitTable", target, row: n(0-based, ≥1) }  // row (0-based, at least 1) starts a new table after an empty paragraph',
+        '{ op: "splitTable", target, row: n(0-based, ≥1) }  // row (0-based, at least 1) starts a new table after an empty paragraph; crossing merges split there, with text kept above',
       keys: ['row'],
       target: 'required',
       validate(op, where) {
@@ -999,11 +999,6 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
 export function parseMargin(value: unknown): number {
   if (value === 0) return 0
   return parseTableLength(value) ?? Number.NaN
-}
-
-function isEmptyCell(cell: PmNode): boolean {
-  const c = cell.content
-  return c.childCount === 1 && c.firstChild!.isTextblock && c.firstChild!.content.size === 0
 }
 
 function tableStyles(env: RunEnv): StyleInfo[] {
@@ -1022,8 +1017,8 @@ function checkBorders(value: unknown, where: string, h: TableOpHelpers): string 
     if (b === null) continue
     if (!b || typeof b !== 'object') return `${where}: borders.${side} must be an object (or null)`
     const bi = b as BorderInput
-    if (bi.style !== undefined && (typeof bi.style !== 'string' || !/^[a-zA-Z]+$/.test(bi.style))) {
-      return `${where}: borders.${side}.style must be a Word border name (single, dashed, double, none, …)`
+    if (bi.style !== undefined && !BORDER_STYLES.includes(bi.style)) {
+      return `${where}: borders.${side}.style must be one of ${BORDER_STYLES.join(', ')}`
     }
     if (
       bi.width !== undefined &&

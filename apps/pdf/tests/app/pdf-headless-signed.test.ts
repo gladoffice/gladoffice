@@ -6,6 +6,7 @@ import '../engine/helpers/pdfium';
 import { signed, withDoc } from './helpers/headless';
 import { readAnnotations } from '@/engine/pdfium/annots';
 import { verifySignatures } from '@/engine/sign';
+import { en } from '@/locales/en';
 import { applyPdfOps } from '@/headless/apply';
 
 const env = { readFile: () => new Uint8Array() };
@@ -24,7 +25,10 @@ it('pdf apply saves a signed source incrementally, so its signature still verifi
     ],
     env,
   );
-  expect(result.ok).toBe(true);
+  expect(result).toMatchObject({
+    ok: true,
+    warnings: [{ code: 'save_notice', message: en['app.signedSaveKeeps'] }],
+  });
   const bytes = (result as { bytes: Uint8Array }).bytes;
   expect(bytes.length).toBeGreaterThan(source.length);
   expect(Buffer.from(bytes.subarray(0, source.length)).equals(Buffer.from(source))).toBe(true);

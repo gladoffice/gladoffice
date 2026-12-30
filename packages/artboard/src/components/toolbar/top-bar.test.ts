@@ -6,8 +6,8 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import type { ArtboardDocument } from '../../types'
-import { createDocument, createShape } from '../../utils/factory'
+import type { ArtboardDocument, TextElement } from '../../types'
+import { createDocument, createShape, createText } from '../../utils/factory'
 import { myTemplates } from '../panels/myTemplates.svelte'
 import { ui } from '../uiState.svelte'
 import TopBar from './TopBar.svelte'
@@ -291,6 +291,24 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     expect(document.querySelector('[data-show-menu-button]')).toBeNull()
     expect(document.querySelector('[data-present-split]')).toBeNull()
   })
+})
+
+it('Undo is on for the first words typed after opening, while their box is open', () => {
+  open('deck')
+  const undo = () => {
+    flushSync()
+    return document.querySelector<HTMLButtonElement>('[data-command="quick.undo"]')!
+  }
+  const box = createText({ id: 'box', text: 'Hello' })
+  editor.loadDoc({ ...editor.doc, pages: [{ ...editor.page, elements: [box] }] })
+  const text = () => (editor.page.elements[0] as TextElement).text
+  expect(undo().disabled).toBe(true)
+  editor.startTextEdit('box')
+  expect(undo().disabled).toBe(true)
+  editor.setEditedText('box', [{ runs: [{ text: 'Hello you' }] }])
+  expect(undo().disabled).toBe(false)
+  undo().click()
+  expect([text(), undo().disabled]).toEqual(['Hello', true])
 })
 
 describe('File menu', () => {

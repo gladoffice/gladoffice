@@ -41,7 +41,7 @@
       "text": "Cada página tiene una imagen de la diapositiva bajo el texto. Calidad 1x, 2x (predeterminada) o 3x fija su resolución y el tamaño del archivo."
     },
     {
-      "text": "El texto con una fuente no incrustable y el cubierto por un elemento posterior permanecen en la imagen. El aviso tras exportar identifica esas fuentes."
+      "text": "El texto permanece en la imagen si otro elemento lo cubre o si su fuente no se puede incrustar. El aviso indica las fuentes que faltan."
     },
     {
       "text": "Animaciones, transiciones y vídeo no se reproducen. Cada diapositiva se muestra en su estado final."

@@ -44,7 +44,7 @@
       "text": "De converter vermeldt nog niet wat niet is overgenomen. Controleer het document daarom voordat je het verstuurt."
     },
     {
-      "text": "Macro's worden niet overgenomen, omdat DOCX die niet kan bevatten. Sla op als Word-document met macro's (.docm) als je een bestandstype nodig hebt dat dat wel kan."
+      "text": "Macro's gaan verloren wanneer je de DOC opent. Opslaan als Word-document met macro's (.docm) brengt ze niet terug."
     },
     {
       "text": "Het tabblad met het `.doc`-bestand behoudt de geschiedenis voor ongedaan maken; het `.docx`-bestand opent zonder eigen geschiedenis."

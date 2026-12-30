@@ -252,6 +252,15 @@ describe('the find bar', () => {
     expect(editor.selection).toEqual(['two'])
   })
 
+  it('Escape gives the focus to the canvas, and the count is said', async () => {
+    const input = await findBar('cat')
+    expect(document.querySelector('[data-find-count]')!.getAttribute('role')).toBe('status')
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await settle()
+    expect(ui.find).toBeNull()
+    expect(document.activeElement).toBe(document.querySelector('.artboard-viewport'))
+  })
+
   it('Replace… opens the replace row, and Replace replaces the match shown and shows the next', async () => {
     await findBar('cat')
     click('find.Replace…')

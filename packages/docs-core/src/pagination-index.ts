@@ -89,14 +89,16 @@ export class BlockIndex {
     return best
   }
 
-  /** first block in document order with top < y < top + height - 0.5 (and passing pred) */
+  /** first block in document order with top < y < bottom - 0.5 (and passing pred); the room
+   *  kept for its footnotes is counted in its height, but the next block starts above it */
   containing(y: number, pred?: (b: BlockBox) => boolean): BlockBox | undefined {
     let best = -1
     const end = this.lowerBound(y)
     for (let k = this.lowerBound(y - this.maxHeight); k < end; k++) {
       const i = this.order[k]
       const b = this.blocks[i]
-      if (b.top < y && y < b.top + b.height - 0.5 && (!pred || pred(b))) {
+      const bottom = b.top + b.height - (b.footnoteExtraPx ?? 0)
+      if (b.top < y && y < bottom - 0.5 && (!pred || pred(b))) {
         if (best < 0 || i < best) best = i
       }
     }

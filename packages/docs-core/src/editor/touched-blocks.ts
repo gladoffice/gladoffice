@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Transaction } from '@tiptap/pm/state'
 import { ReplaceStep } from '@tiptap/pm/transform'
+import { changedRanges } from './carried-ranges'
 
 type Touched = ReadonlySet<number> | null
 
@@ -24,38 +25,13 @@ export function touchedTopLevelBlocks(tr: Transaction): Touched {
 
 function computeTouched(tr: Transaction): Touched {
   const { doc } = tr
-  const maps = tr.mapping.maps
-  const ranges: Array<[number, number]> = []
-  let unknown = false
-  tr.steps.forEach((step, i) => {
-    // positions after step i, carried through the later steps into the final doc
-    const push = (start: number, end: number) => {
-      let from = start
-      let to = end
-      for (let j = i + 1; j < maps.length; j++) {
-        from = maps[j].map(from, -1)
-        to = maps[j].map(to, 1)
-      }
-      ranges.push([from, to])
-    }
-    let moved = false
-    maps[i].forEach((_oldStart, _oldEnd, newStart, newEnd) => {
-      moved = true
-      push(newStart, newEnd)
-    })
-    if (moved) return
-    // mark and attribute steps leave positions alone but change the nodes
-    const s = step as { from?: unknown; to?: unknown; pos?: unknown }
-    if (typeof s.from === 'number' && typeof s.to === 'number') push(s.from, s.to)
-    else if (typeof s.pos === 'number') push(s.pos, s.pos + 1)
-    else unknown = true
-  })
-  if (unknown) return null
+  const ranges = changedRanges([tr])
+  if (!ranges) return null
   const size = doc.content.size
   const limit = doc.childCount / 2
   const touched = new Set<number>()
   // a block at [offset, end) is touched when offset < to && end > from
-  for (const [rawFrom, to] of ranges) {
+  for (const { from: rawFrom, to } of ranges) {
     const from = Math.max(0, Math.min(rawFrom, size))
     // the block containing `from` (a block boundary rounds to the next block)
     let { index, offset } = doc.childAfter(from)

@@ -83,7 +83,7 @@
           "text": "Les autres calques de réglage, comme Vibrance ou Exposition, sont ignorés à l’ouverture."
         },
         {
-          "text": "Les fichiers de 16 et 32 bits s’ouvrent à 8 bits par canal, et une image de plus de 4096 px sur le côté le plus long est réduite."
+          "text": "Les fichiers de 16 et 32 bits s’ouvrent à 8 bits par canal. Les images plus grandes sont réduites à l’ouverture. Chrome et Edge sur ordinateur : 8192 px par côté, 50 mégapixels au total. Ailleurs : 4096 px par côté."
         },
         {
           "text": "Les `.psb` (Large Document Format) ne font pas partie des fichiers ouverts par l’application Image."

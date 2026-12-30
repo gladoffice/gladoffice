@@ -11,7 +11,7 @@ import {
   uiShapes,
 } from '../config/shared-helpers'
 import { sharedLibraryChunk } from '../config/shared-library-chunk'
-import { audioLikely } from '../src/kind-build-rules'
+import { audioLikely, docsLikely } from '../src/kind-build-rules'
 
 const repo = resolve(__dirname, '../../..')
 
@@ -148,9 +148,16 @@ describe("the editors' shared helpers", () => {
         ),
       ).toBe(true)
     }
+    for (const file of ['CommandPalette', 'Dialogs'])
+      expect(sharedLibraryChunk(`/repo/apps/web/src/components/${file}.svelte`)).toBe(
+        'command-palette',
+      )
     // the strip of what an import found joins the lock code every session's first file loads
     for (const file of [
       'components/ImportStrip.svelte',
+      'components/TabMenu.svelte',
+      'components/TabPlayback.svelte',
+      'components/EditorChoiceStrip.svelte',
       'import-report.ts',
       'lib/workspace/copy-limit.ts',
     ])
@@ -493,6 +500,8 @@ describe('the image editor on use', () => {
     for (const file of [
       'editor/long-actions.ts',
       'editor/modal-answer.ts',
+      'editor/LayersColumn.svelte',
+      'LayerName.svelte',
       'paste.ts',
       'cutout.ts',
       'formats/PdfPage.svelte',
@@ -548,7 +557,10 @@ describe("PDF's idle part", () => {
   })
 
   it('the page pictures Docs and Sheets export with join pdf-text, never docs-print or pdf-idle', () => {
-    for (const file of ['index', 'words', 'pdf', 'picture', 'faces', 'shaped-font', 'page-svg'])
+    for (const file of [
+      ...['index', 'words', 'pdf', 'picture', 'faces', 'shaped-font', 'page-svg'],
+      ...['picture-notice', 'picture-sample'],
+    ])
       expect(sharedLibraryChunk(`/repo/packages/pdf-text/src/${file}.ts`), file).toBe('pdf-text')
     expect(sharedLibraryChunk('/repo/packages/pdf-text/src/shaping.ts')).toBeUndefined()
   })
@@ -588,6 +600,16 @@ describe("PDF's idle part", () => {
     )
     expect(nodeView).toMatch(/import\('\.\.\/protected-render\/chart-svg'\)/)
     expect(nodeView).not.toMatch(/^import[^\n]*chart-svg/m)
+  })
+
+  it('Docs keeps the save plan offline without loading it on first open', () => {
+    for (const file of ['review-actions', 'ai/store-access']) {
+      const source = readFileSync(resolve(repo, `apps/docs/src/renderer/${file}.ts`), 'utf8')
+      expect(source, file).not.toMatch(/^import (?!type ).*\/unsettled-changes'/m)
+    }
+    const plan = '/repo/packages/docs-core/src/editor/convert/save-plan.ts'
+    expect(sharedLibraryChunk(plan)).toBe('docs-text')
+    expect(docsLikely.some(({ module }) => module.test(plan))).toBe(true)
   })
 
   it("the agent's field ops are in Docs' idle chunk, never in its first open", () => {

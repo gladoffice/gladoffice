@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { CITATION_FIELD_RE, type Run } from '@gladoffice/docx-engine'
+import type { Run } from '@gladoffice/docx-engine'
 import { charScaleEm, textHasComplexScript, wordKerns } from '../../line-metrics'
 import { inlineMathML } from '../equation'
 import { charScaleXAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
 import { symDisplayText } from './generated-blocks'
+import { FLAG_MARKS, withoutFormatRecord } from '../revision-fields'
+import { keptOf, keptOfLink } from './run-kept'
 
 export function runsToInline(runs: Run[]): PmNode[] {
   const nodes: PmNode[] = []
@@ -24,7 +26,17 @@ export function runsToInline(runs: Run[]): PmNode[] {
           // a file's formula has its LaTeX read from the OMML on demand (equations.md, 2)
           latex: null,
           text: run.text,
+          // a MathType object read as an equation: its own markup, until the equation is edited
+          ...(run.math.oleXml ? keptOf(run, 'math') : {}),
         },
+      })
+      continue
+    }
+    if (run.eqLayout || run.mathTypeFieldXml !== undefined) {
+      nodes.push({
+        type: 'docEqLayout',
+        ...around,
+        attrs: { base: run.text, layout: run.eqLayout ?? null, ...keptOf(run, 'label') },
       })
       continue
     }
@@ -44,9 +56,12 @@ export function runsToInline(runs: Run[]): PmNode[] {
           kind: run.noteRef.kind,
           id: run.noteRef.id,
           num: parseInt(run.text, 10) || 1,
-          ...(run.noteRef.mark === undefined ? {} : { mark: run.noteRef.mark }),
+          ...(run.noteRef.customMark === undefined ? {} : { mark: run.noteRef.customMark }),
+          ...(run.noteRef.customMark === undefined && /^\d+$/.test(run.text)
+            ? {}
+            : { label: run.text }),
           ...(run.noteRef.hidden ? { hidden: true } : {}),
-          ...(run.noteRef.mark === undefined && /^\d+$/.test(run.text) ? {} : { label: run.text }),
+          ...keptOf(run, 'noteRef'),
         },
       })
       continue
@@ -73,10 +88,12 @@ export function runsToInline(runs: Run[]): PmNode[] {
         type: 'docInlineImage',
         ...around,
         attrs: {
+          imageHref: run.imageHref ?? null,
           dataUrl: run.image.dataUrl,
           widthPx: run.image.widthPx ?? null,
           heightPx: run.image.heightPx ?? null,
           xml: run.image.xml,
+          replace: run.image.newImage,
           wrap: run.image.wrap ?? null,
           offsetXEmu: run.image.offsetXEmu ?? null,
           offsetYEmu: run.image.offsetYEmu ?? null,
@@ -93,8 +110,8 @@ export function runsToInline(runs: Run[]): PmNode[] {
           rotDeg: run.image.rotDeg ?? null,
           flipH: run.image.flipH ?? false,
           flipV: run.image.flipV ?? false,
-          z: run.image.z ?? null,
-          zNormalized: run.image.zNormalized ?? null,
+          z: run.image.zOrder ?? null,
+          zNormalized: run.image.zOrderNormalized ?? null,
           rule: run.image.rule
             ? {
                 ...run.image.rule,
@@ -109,7 +126,11 @@ export function runsToInline(runs: Run[]): PmNode[] {
       nodes.push({
         type: 'docXeMark',
         ...around,
-        attrs: { term: run.xeTerm, ...(run.xeSwitches ? { switches: run.xeSwitches } : {}) },
+        attrs: {
+          term: run.xeTerm,
+          ...(run.xeSwitches ? { switches: run.xeSwitches } : {}),
+          ...keptOf(run, 'marker'),
+        },
       })
     }
   }
@@ -130,7 +151,22 @@ function markLeadRule(nodes: PmNode[]): void {
   if (nodes.slice(1).some((n) => !isRuleNode(n))) first.attrs = { ...first.attrs, leadRule: true }
 }
 
-let nextZoteroFieldId = 1
+/** above those the reader gives a file's citations, which it counts from 1 */
+let nextFieldId = 2 ** 32
+/** tells equal fields side by side apart */
+export const newFieldId = () => nextFieldId++
+/** the runs of one citation share theirs */
+const fieldIdOf = (run: Run) => run.zoteroFieldId ?? newFieldId()
+
+/** the format of a run as the editor records it (formatSnapshot) */
+function runFormat(run: Run): Record<string, unknown> {
+  const marks = runMarks(run)
+  const style = marks.find(({ type }) => type === 'docTextStyle')?.attrs ?? {}
+  return {
+    ...Object.fromEntries(FLAG_MARKS.map((flag) => [flag, marks.some((m) => m.type === flag)])),
+    ...Object.fromEntries(Object.entries(style).filter(([, value]) => value !== null)),
+  }
+}
 
 function runMarks(run: Run): PmMark[] {
   const marks: PmMark[] = []
@@ -148,37 +184,43 @@ function runMarks(run: Run): PmMark[] {
         rId: run.link.rId ?? null,
         tooltip: run.link.tooltip ?? null,
         plain: run.link.plain === true,
-        field: run.link.field === true,
+        field: run.link.field ?? null,
+        ...keptOfLink(run.link),
       },
     })
   if (run.refField !== undefined)
     marks.push({
       type: 'refField',
-      attrs: { name: run.refField, instr: run.refInstr ?? null, dirty: run.fldDirty === true },
+      attrs: {
+        name: run.refField,
+        instr: run.refInstr ?? null,
+        dirty: run.fldDirty === true,
+        fieldId: fieldIdOf(run),
+        ...keptOf(run, 'field'),
+      },
     })
-  if (run.sym) marks.push({ type: 'docSym', attrs: { font: run.sym.font, char: run.sym.char } })
+  if (run.sym)
+    marks.push({
+      type: 'docSym',
+      attrs: {
+        font: run.sym.font,
+        char: run.sym.char,
+        boxGlyph: run.sdtCheckboxXml ? run.text : null,
+      },
+    })
   if (run.ptab) marks.push({ type: 'docPtab', attrs: { xml: run.ptab } })
   if (run.instrField !== undefined) {
-    const isZotero = CITATION_FIELD_RE.test(run.instrField)
-    let fieldId: number | null = null
-    if (isZotero) {
-      if (Number.isSafeInteger(run.zoteroFieldId) && Number(run.zoteroFieldId) > 0) {
-        fieldId = Number(run.zoteroFieldId)
-        nextZoteroFieldId = Math.max(nextZoteroFieldId, fieldId + 1)
-      } else {
-        fieldId = nextZoteroFieldId++
-      }
-    }
     marks.push({
       type: 'instrField',
       attrs: {
         instr: run.instrField,
         beginXml: run.fldBeginXml ?? null,
         dirty: run.fldDirty === true,
-        fieldId,
+        fieldId: fieldIdOf(run),
         fieldPart: run.zoteroFieldPart ?? null,
         ...(run.fldCodeXml ? { code: run.fldCodeXml } : {}),
         ...(run.fldSimple !== undefined ? { simple: run.fldSimple } : {}),
+        ...keptOf(run, 'field'),
       },
     })
   }
@@ -205,6 +247,7 @@ function runMarks(run: Run): PmMark[] {
       attrs: {
         author: info.author,
         date: info.date ?? null,
+        dateUtc: info.dateUtc ?? null,
         id: info.id ?? null,
         move: info.move ?? null,
       },
@@ -216,8 +259,9 @@ function runMarks(run: Run): PmMark[] {
       attrs: {
         author: run.rPrChange.author,
         date: run.rPrChange.date ?? null,
+        dateUtc: run.rPrChange.dateUtc ?? null,
         id: run.rPrChange.id ?? null,
-        old: run.rPrChange.old ?? null,
+        old: run.was ? runFormat(run.was) : (run.rPrChange.old ?? null),
       },
     })
   }
@@ -293,7 +337,8 @@ function runMarks(run: Run): PmMark[] {
         cs: run.cs ?? null,
         rtl: run.rtl ?? null,
         styleId: run.styleId ?? null,
-        rawRPr: run.rawRPr ?? null,
+        // the mark above holds the file's record of a format change
+        rawRPr: withoutFormatRecord(run.rawRPr) ?? null,
         themeRFonts: run.themeRFonts ? JSON.stringify(run.themeRFonts) : null,
         themeColor: run.themeColor ?? null,
       },

@@ -108,7 +108,7 @@ describe('pptx video and audio import and export as media', () => {
     doc.pages[0]!.elements.push(failing, vector)
     const loadImage = async (src: string) => {
       if (src === 'vector') return { bytes: new TextEncoder().encode('<svg/>'), ext: 'svg' }
-      throw new Error('decode failed')
+      return null
     }
     const { bytes, notice } = await exportPptx(doc, { loadImage })
     expect(notice).toEqual([

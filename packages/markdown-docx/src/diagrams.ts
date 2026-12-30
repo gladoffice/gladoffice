@@ -167,7 +167,7 @@ export async function diagramImage(
     return {
       base64: png,
       mime: 'image/png',
-      svg: toBase64(new TextEncoder().encode(sized)),
+      svgBase64: toBase64(new TextEncoder().encode(sized)),
       widthPx,
       heightPx,
     }

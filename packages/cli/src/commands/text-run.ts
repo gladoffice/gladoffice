@@ -110,7 +110,9 @@ function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
       `${basename(path)}: ${total} line(s), ${text.eol === '\r\n' ? 'CRLF' : 'LF'}` +
       `${text.bom ? ', BOM' : ''}${text.finalNewline ? '' : ', no final newline'}` +
       (shown.length ? `\n${numbered}` : '') +
-      (truncated ? `\n… ${to - last} more line(s): --range ${last + 1}-${to}` : ''),
+      (truncated
+        ? `\n… ${to - last} more line(s): ${ctx.mcp ? '`range`' : '--range'} ${last + 1}-${to}`
+        : ''),
     // the numbered lines are the human output; --json carries them as content[]
     ...(flagBool(args, 'json')
       ? {
@@ -156,9 +158,9 @@ async function apply(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
-  const text = decodeText(readInput(path), path)
+  const text = decodeText(readInput(path), path, true)
   const { text: opsText, source } = readOpsInput(args, ctx)
-  const { ops, aliased } = await canonicalOps(parseOpsArray(opsText, source), 'text')
+  const { ops, aliased } = await canonicalOps(parseOpsArray(opsText, source, ctx.warn), 'text')
   const {
     outcome: result,
     applied,

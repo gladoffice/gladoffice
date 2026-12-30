@@ -41,7 +41,7 @@
           "text": "[Aplikasi Video](apps/video) memainkan WebM dengan pemain pelayar anda sendiri. WebM yang dirakam dalam pelayar sering tiada tempoh dalam pengepalanya; aplikasi menentukan tempoh sebelum anda memainkannya."
         },
         {
-          "text": "Apl menyimpan WebM dengan video VP9, atau VP8 jika pelayar tidak mengekod VP9, serta audio Opus atau Vorbis."
+          "text": "WebM mengekalkan VP8 atau VP9 apabila boleh. Jika tidak, VP9 dicuba dahulu. Bunyinya Opus atau Vorbis."
         },
         {
           "text": "Apabila WebM disimpan sebagai MP4, imej VP9, VP8 atau AV1 dikodkan semula sebagai H.264, dan audio Opusnya menjadi AAC."

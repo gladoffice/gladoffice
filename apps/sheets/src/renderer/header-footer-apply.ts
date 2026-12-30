@@ -10,8 +10,10 @@ import type { ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.type
 import { headerFooterFits } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { isSheetRemoved, journalSize, recordPageSetup } from './edit-journal'
 import type { HeaderFooterResult } from './dialog-models'
+import { sheetPageSetup, type HeaderFooterPair } from './print-settings'
 import { t } from './i18n/locale'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { inOneStep } from './undo-batch'
 
 /** The App refs/state the page-layout actions need; built fresh per call. */
 export interface PageLayoutContext {
@@ -24,13 +26,27 @@ export interface PageLayoutContext {
   /// Re-renders the Page Break Preview overlay when page geometry changed.
   refreshPageBreakPreview?: () => void
   /// Re-queues the floating visuals' install so a print right after load finds
-  /// their frames; optional for callers without visuals.
-  requestVisualInstall?: () => void
+  /// their frames.
+  requestVisualInstall: () => void
   /// Page-setup edits run as set_page_setup ops through the shared executor.
   runOps: (
     ops: readonly WorkbookOperation[],
     successMessage?: string | null,
   ) => Promise<ApplyOutcome>
+}
+
+/// What the active sheet prints with now: the file's own, with this session's edits.
+export function headerFooterOfSheet(
+  ctx: PageLayoutContext,
+): HeaderFooterPair & { readonly error: string | null } {
+  const state = ctx.lazyWorkbookRef.current
+  const sheetId =
+    ctx.univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId() ?? ''
+  const { header, footer } = sheetPageSetup(state, sheetId)
+  // the file's page setup comes with the end of the sheet's indexing, as its protection does
+  const read =
+    !state || state.sheetProtections.has(sheetId) || state.editJournal.sheets.added.has(sheetId)
+  return { header, footer, error: read ? null : t('appSheetStillIndexing') }
 }
 
 /// Insert → Header & Footer OK: journals the printed header/footer of the
@@ -41,15 +57,13 @@ export function handleApplyHeaderFooter(
 ): string | null {
   const state = ctx.lazyWorkbookRef.current
   if (!state) return t('appHfNeedsFile')
-  const sheetId = ctx.univerRef.current?.univerAPI
-    .getActiveWorkbook()
-    ?.getActiveSheet()
-    ?.getSheetId()
-  if (!sheetId || isSheetRemoved(state.editJournal, sheetId)) {
+  const runtime = ctx.univerRef.current
+  const sheetId = runtime?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
+  if (!runtime || !sheetId || isSheetRemoved(state.editJournal, sheetId)) {
     return t('appActiveSheetUnavailable')
   }
   if (!headerFooterFits(result.header) || !headerFooterFits(result.footer)) return t('appHfTooLong')
-  recordPageSetup(state.editJournal, sheetId, { header: result.header, footer: result.footer })
+  inOneStep(runtime, state, () => recordPageSetup(state.editJournal, sheetId, result))
   ctx.setPendingEdits(
     journalSize(state.editJournal),
     `${sheetId} header and footer: ${JSON.stringify(result)}`,

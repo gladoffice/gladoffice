@@ -53,7 +53,7 @@
           "text": "Macro’s in `.docm`-, `.xlsm`- en `.pptm`-bestanden worden nooit uitgevoerd. Met Opslaan en Opslaan als in hetzelfde bestandstype met macro-ondersteuning blijven ze ongewijzigd."
         },
         {
-          "text": "Als je in een ander bestandstype opslaat, waaronder PDF, worden de macro’s weggelaten. In de lijst met bestandstypen staat al vóór het opslaan: **Macro’s worden niet opgeslagen in dit formaat.**"
+          "text": "Ook de indelingen `.gladdoc` en `.gladsheet` behouden macro's. PDF laat ze weg. De lijst met bestandstypen kan **Macro’s worden in deze indeling niet opgeslagen.** tonen."
         }
       ]
     },

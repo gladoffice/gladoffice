@@ -5,12 +5,15 @@ import { randomBytes } from 'node:crypto'
 import { homedir } from 'node:os'
 import {
   chmodSync,
+  closeSync,
   constants,
   copyFileSync,
   existsSync,
+  fsyncSync,
   linkSync,
   lstatSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -30,6 +33,7 @@ import {
   resolve,
   sep,
 } from 'node:path'
+import { STAGED_COPY } from '@gladoffice/platform/folder-writes'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits, FAMILY } from './limits'
 import { assertOfficeInput, folderMimetype, packageForm, type OfficeFamily } from './sniff'
@@ -186,7 +190,8 @@ export function resolveInput(
     noteInput(realizedPath(abs))
     return abs
   }
-  if (!statSync(abs).isFile()) throw new CliError(EXIT.file, `not a file: ${abs}`)
+  if (!statSync(abs).isFile())
+    throw new CliError(EXIT.file, `not a file: ${abs}`, undefined, { reason: 'invalid_file' })
   assertPackageWithinLimits(abs, extension(abs))
   if (office) assertOfficeInput(abs, extension(abs), office === 'any' ? undefined : office)
   noteInput(realizedPath(abs))
@@ -196,6 +201,8 @@ export function resolveInput(
 /** Windows: antivirus or the indexer briefly locks the rename target. */
 const RETRYABLE_RENAME = new Set(['EPERM', 'EACCES', 'EBUSY'])
 const RENAME_RETRIES = 4
+/** what a volume that knows no sync answers (EISDIR: Node's name for Windows' invalid function) */
+const NO_SYNC = new Set(['EINVAL', 'ENOSYS', 'ENOTSUP', 'EOPNOTSUPP', 'ENOTTY', 'EISDIR'])
 
 /**
  * The CLI's writer of documents and outputs: a file open in a GladOffice tab is refused
@@ -273,7 +280,12 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
 
 /** A refused write as an error on the file asked for; the system's names the temporary one. */
 function writeRefused(err: unknown, abs: string): unknown {
-  if (!['EACCES', 'EPERM', 'EROFS'].includes((err as NodeJS.ErrnoException).code ?? '')) return err
+  const code = (err as NodeJS.ErrnoException).code
+  if (code === 'ENOSPC')
+    return new CliError(EXIT.file, `no space left on the disk to write ${abs}`, undefined, {
+      reason: 'not_writable',
+    })
+  if (!['EACCES', 'EPERM', 'EROFS'].includes(code ?? '')) return err
   return new CliError(
     EXIT.file,
     `cannot write ${abs}: its folder is read-only or not yours to write to`,
@@ -312,9 +324,33 @@ export function writeOutput(
   const tmp = join(dirname(abs), `.gladoffice-${randomBytes(6).toString('hex')}.tmp`)
   const scope = writes.getStore()
   const create = existing !== undefined || scope?.creates.has(asked)
-  const mode = !create && existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
+  const target = create ? undefined : statSync(abs, { throwIfNoEntry: false })
+  if (target?.isDirectory())
+    throw new CliError(EXIT.file, `not a file: ${asked}`, undefined, { reason: 'not_writable' })
+  const mode = target && target.mode & 0o7777
+  // the rename below asks the folder's permission only, never the file's own
+  if (mode !== undefined && !(mode & 0o222))
+    throw new CliError(EXIT.file, `${asked} is write-protected; not written`, undefined, {
+      reason: 'not_writable',
+      suggestion: 'choose another --out path, or make the file writable',
+    })
+  // Node dispatches signals after the synchronous rename or cleanup. Let servers keep their handlers.
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+    if (process.listenerCount(signal)) continue
+    const stop = () => process.kill(process.pid, signal)
+    process.once(signal, stop)
+    setImmediate(() => process.off(signal, stop)).unref()
+  }
   try {
-    writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })
+    const fd = openSync(tmp, 'wx', mode)
+    try {
+      writeFileSync(fd, bytes)
+      // a folder save's copies only hold room, and go before their files are replaced;
+      // an empty file has no bytes to lose
+      if (bytes.length && !basename(asked).startsWith(STAGED_COPY)) syncFile(fd)
+    } finally {
+      closeSync(fd)
+    }
     if (create) {
       // read, and deleted since: not made anew
       assertUnchanged(realizedPath(abs))
@@ -331,6 +367,20 @@ export function writeOutput(
   scope?.written.add(asked)
 }
 
+/**
+ * The file's bytes on the disk itself: a file system may record a rename before the bytes, and a
+ * computer switched off then has an empty file under the document's name
+ * (docs/spec/desktop-atomic-save.md).
+ */
+function syncFile(fd: number): void {
+  try {
+    fsyncSync(fd)
+  } catch (err) {
+    // a volume that knows no such request (some network shares) still takes the file
+    if (!NO_SYNC.has((err as NodeJS.ErrnoException).code ?? '')) throw err
+  }
+}
+
 /** `tmp` as the new file `abs`, which must still not exist: another caller may have made it */
 function createNew(tmp: string, abs: string, existing: () => Error): void {
   try {
@@ -340,6 +390,17 @@ function createNew(tmp: string, abs: string, existing: () => Error): void {
       if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw err
       // a file system without hard links (FAT, some network shares): an exclusive copy
       copyFileSync(tmp, abs, constants.COPYFILE_EXCL)
+      // other bytes than the temporary file's, which were synced; Windows syncs only a file
+      // open for writing
+      const fd = openSync(abs, 'r+')
+      try {
+        syncFile(fd)
+      } catch (failed) {
+        rmSync(abs, { force: true })
+        throw failed
+      } finally {
+        closeSync(fd)
+      }
     }
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw existing()

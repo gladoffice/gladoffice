@@ -58,5 +58,6 @@ export default {
   scNote: 'Nota',
   scSheet: 'Nova planilha',
   scCommandSearch: 'Buscar comandos',
+  scOpenMenu: 'Abrir o menu',
   scRegions: 'Alternar o foco entre a barra superior e o editor',
 } satisfies Record<keyof typeof en, string>

@@ -72,8 +72,12 @@
       ]
     },
     {
-      "text": "Font weights other than regular and bold become one of the two, and fonts are not embedded.",
-      "src": ["docs/spec/pptx-mapping.md › Lossy on export"]
+      "text": "Font weights other than regular and bold become one of the two. Fonts are not embedded by default. You can embed them in Save As.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Lossy on export",
+        "packages/artboard/src/fonts/embedding.ts embedFaces",
+        "packages/platform/src/font-embed.ts DEFAULT_FONT_EMBED_SETTING"
+      ]
     },
     {
       "text": "The typewriter animation becomes a wipe, count up becomes a fade, and hover and scroll effects are left out.",

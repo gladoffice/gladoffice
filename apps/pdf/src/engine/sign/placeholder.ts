@@ -4,7 +4,7 @@
  * a /Sig dictionary with a zero-filled /Contents placeholder, and updates the
  * page, AcroForm and (for certification) the catalog /Perms entry.
  */
-import { PdfError } from '../errors';
+import { PdfError, ProtectedPdfError } from '../errors';
 import { RawPdf, spliceValue } from '../text/pdfdoc/raw';
 import { appendRevision, streamObject, type RevisionObject } from '../text/pdfdoc/revision';
 import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
@@ -120,8 +120,7 @@ export async function writeSignaturePlaceholder(
 ): Promise<Placeholder> {
   const pdf = await RawPdf.parse(bytes);
   if (!pdf) throw new PdfError('INVALID_FILE', 'Cannot parse the document structure');
-  if (pdf.encrypted)
-    throw new PdfError('UNSUPPORTED', 'Signing encrypted documents is not supported');
+  if (pdf.encrypted) throw new ProtectedPdfError('Signing encrypted documents is not supported');
   const pageNum = pdf.pageNumberAt(opts.pageIndex);
   const pageBody = pageNum !== null ? pdf.objectBody(pageNum) : null;
   if (pageNum === null || !pageBody)

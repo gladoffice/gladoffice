@@ -4,17 +4,26 @@ import { closeXrefGaps } from './xref';
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
+import { readMetadata, writeMetadata } from './metadata';
 import { FULL, writeDocument } from './write';
 import { assertCopyAllowed, isEncrypted } from './security';
 import { ANNOT } from './annots';
-import { bookmarksOfPages, readBookmarks, writeBookmarks, type Bookmark } from './bookmarks';
+import {
+  addBookmark,
+  bookmarksOfPages,
+  moveBookmarks,
+  readBookmarks,
+  writeBookmarks,
+  type Bookmark,
+} from './bookmarks';
 import { allFields, flattenForms, readFields } from './forms';
-import { countSignatures } from '../sign/verify';
-import type { CanonicalPdf } from '../pdfdoc/compact';
+import { countSignatures } from './signatures';
+import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 import { finishOutline } from '../pdfdoc/outline';
 import { copyLabels, keepLabels, labelNames, withLabels } from '../pdfdoc/page-labels';
-import { mendLinks } from './links';
+import { withoutDeleted } from '../pdfdoc/scrub';
+import { mendLinks, moveLinks, type CopiedPlace } from './links';
 
 interface Box {
   left: number;
@@ -65,6 +74,9 @@ export function deletePages(doc: PdfDocument, indices: number[]): void {
       m.FPDFPage_CloseAnnot(annot);
     }
   doc.dropWidgets(widgets);
+  const gone = new Map(unique.map((i) => [i, null]));
+  moveBookmarks(doc, gone);
+  moveLinks(doc, gone);
   keepLabels(doc);
   doc.releaseAllPages();
   for (const i of unique) m.FPDFPage_Delete(doc.handle, i);
@@ -84,12 +96,16 @@ export function rotatePages(doc: PdfDocument, indices: number[], quarterTurns: n
   }
 }
 
+/** PDFium copies a table of resources that pages share whole, with the pictures of the others. */
+const leavesOut = (src: PdfDocument, list: number[]) => new Set(list).size < src.pageCount;
+
 /** Copy pages of `src`, which must stay open as long as `doc` when they have annotations. */
 export function importPages(
   doc: PdfDocument,
   src: PdfDocument,
   insertIndex: number,
   list: number[],
+  copied?: CopiedPlace,
 ): number {
   if (insertIndex < 0 || insertIndex > doc.pageCount) {
     throw new PdfError('INVALID_ARGUMENT', `Insert index ${insertIndex} out of range`);
@@ -99,23 +115,28 @@ export function importPages(
       throw new PdfError('INVALID_ARGUMENT', `Source page ${i} out of range`);
   }
   if (list.length === 0) return 0;
+  // FPDF_ImportPagesByIndex overwrites the destination's Producer with "PDFium".
+  const { producer } = readMetadata(doc);
   const labelCopies = copyLabels(doc, src, list);
   doc.releaseAllPages();
   const ok = withAlloc(doc.m, list.length * 4, (ptr) => {
     list.forEach((v, k) => writeI32(doc.m, ptr + k * 4, v));
     return doc.m.FPDF_ImportPagesByIndex(doc.handle, src.handle, ptr, list.length, insertIndex);
   });
+  writeMetadata(doc, { producer });
   if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
+  if (src !== doc && leavesOut(src, list)) doc.scrub.deleted = true;
   labelCopies(insertIndex);
   doc.invalidatePageInfo();
-  if (src !== doc) mendLinks(doc, src, list, insertIndex);
+  mendLinks(doc, src, list, insertIndex, copied);
   return list.length;
 }
 
 /**
  * Import pages of another PDF at `insertIndex` (Insert pages from file, Replace pages,
  * Combine), `indices` or all, with their form fields (pdf-page-tools.md, Form fields in added
- * pages). Its copy permission must allow it. Returns how many pages were inserted.
+ * pages). Its copy permission must allow it. With the `name` of the file its bookmarks come too,
+ * under one of that name. Returns how many pages were inserted.
  */
 export async function importFilePages(
   doc: PdfDocument,
@@ -123,6 +144,7 @@ export async function importFilePages(
   insertIndex: number,
   indices?: number[],
   password?: string,
+  name?: string,
 ): Promise<number> {
   const src = await PdfDocument.open(source, password);
   let kept = false;
@@ -130,9 +152,27 @@ export async function importFilePages(
     assertCopyAllowed(src);
     // a signed file grows by a revision, which cannot take fields in, and an encrypted one is not
     // read for it: the answers stay as text
-    if (hasForm(src) && (countSignatures(doc) || isEncrypted(doc))) await flattenForms(src);
+    const signed = countSignatures(doc);
+    if (hasForm(src) && (signed || isEncrypted(doc))) await flattenForms(src);
+    // Only the incoming pages can be rewritten before an incremental save.
+    if (signed && indices?.length && leavesOut(src, indices))
+      return importFilePages(
+        doc,
+        await extractPages(src, indices),
+        insertIndex,
+        undefined,
+        undefined,
+        name,
+      );
     const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
     const count = importPages(doc, src, insertIndex, list);
+    if (signed) linkPopups(doc, src, list, insertIndex);
+    const whole = !indices || !leavesOut(src, list);
+    const children = name ? bookmarksOfPages(readBookmarks(src), list, insertIndex, whole) : [];
+    if (children.length) {
+      const title = name!.replace(/^.*[\\/]|\.[^.\\/]+$/g, '');
+      addBookmark(doc, { title, pageIndex: insertIndex, children }, count);
+    }
     const m = doc.m;
     // only annotations refer back to their file: scans and plain pages free its memory now
     if (list.some((i) => m.EPDFPage_GetAnnotCountRaw(src.handle, i) > 0)) {
@@ -149,6 +189,30 @@ export async function importFilePages(
   } finally {
     if (!kept) src.dispose();
   }
+}
+
+/**
+ * The window of a copied comment names its comment: PDFium leaves it the number the comment had in
+ * its own file, and only a full save mends that (form-copy.ts).
+ */
+function linkPopups(doc: PdfDocument, src: PdfDocument, list: number[], at: number): void {
+  const m = doc.m;
+  list.forEach((index, k) => {
+    const from = src.page(index);
+    const to = doc.page(at + k);
+    for (let i = m.FPDFPage_GetAnnotCount(from) - 1; i >= 0; i--) {
+      const popup = m.FPDFPage_GetAnnot(from, i);
+      const isPopup = m.FPDFAnnot_GetSubtype(popup) === ANNOT.POPUP;
+      const note = isPopup ? m.FPDFAnnot_GetLinkedAnnot(popup, 'Parent') : 0;
+      if (note) {
+        const window = m.FPDFPage_GetAnnot(to, i);
+        const parent = m.FPDFPage_GetAnnot(to, m.FPDFPage_GetAnnotIndex(from, note));
+        if (window && parent) m.EPDFAnnot_SetLinkedAnnot(window, 'Parent', parent);
+        for (const annot of [window, parent, note]) m.FPDFPage_CloseAnnot(annot);
+      }
+      m.FPDFPage_CloseAnnot(popup);
+    }
+  });
 }
 
 /** Insert `count` empty pages of `size` at `index`. */
@@ -197,7 +261,10 @@ export async function duplicatePages(doc: PdfDocument, indices: number[]): Promi
   return count;
 }
 
-/** Replace `indices` (in the current document) with pages from `source`. */
+/**
+ * Replace `indices` (in the current document) with pages from `source`. Bookmarks and links to a
+ * replaced page open the page that takes its place, the last one where there are fewer.
+ */
 export async function replacePages(
   doc: PdfDocument,
   indices: number[],
@@ -211,10 +278,13 @@ export async function replacePages(
   const first = targets[0]!;
   const inserted = await importFilePages(doc, source, first, sourceIndices, password);
   // The originals moved down by `inserted`.
-  deletePages(
-    doc,
-    targets.map((i) => i + inserted),
-  );
+  const old = targets.map((i) => i + inserted);
+  if (inserted) {
+    const moved = new Map(old.map((i, k) => [i, first + Math.min(k, inserted - 1)]));
+    moveBookmarks(doc, moved);
+    moveLinks(doc, moved);
+  }
+  deletePages(doc, old);
 }
 
 /** A new document made of the given pages (in the given order). */
@@ -234,7 +304,14 @@ export async function extractPageRanges(
   for (const indices of ranges) {
     const { bytes, pages } = copyPages(doc, indices, bookmarks);
     const form = hasForm(doc) && indices.some((i) => readFields(doc, i).length);
-    out.push(form ? withCopiedFields(bytes, [{ source, pages }]) : bytes);
+    const made = form ? withCopiedFields(bytes, [{ source, pages }]) : bytes;
+    out.push(
+      leavesOut(doc, indices)
+        ? withoutDeleted(made, { pages: new Set(), info: new Set(), deleted: true }, () =>
+            readCanonicalPdf(made),
+          )
+        : made,
+    );
   }
   return out;
 }

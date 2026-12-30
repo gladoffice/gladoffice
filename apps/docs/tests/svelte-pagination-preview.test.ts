@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseDocx, readPageColor, readSections } from '@gladoffice/docx-engine'
+import { parseDocx, readPageColor, readSections, saveDocx } from '@gladoffice/docx-engine'
 import { insertParityBlanks, pageNumbers, sectionGeoms } from '@gladoffice/docs-core/pagination'
 import { syncColumnSeparators } from '@gladoffice/docs-core/editor/pagination-gaps'
 import { copySheet, createHolder } from '../src/web/pdf-export/sheets'
@@ -24,6 +24,10 @@ import Pagination from '../src/web-svelte/PagePreview.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { snapshotPreview } from '../src/renderer/pagination-preview-snapshot'
 import type { PreviewProps } from '../src/renderer/pagination-preview-props'
+import { resolveHf } from '@gladoffice/docs-core/editor/hf-sections'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { edit, p } from './helpers/cell-file'
+import { pictureFieldDocx } from './helpers/sub-editor-pictures'
 
 vi.mock('react', () => {
   throw new Error('Svelte pagination must not import React')
@@ -53,7 +57,6 @@ beforeEach(() => {
     })),
     totalHeight: 2200,
     floats: [],
-    sectBreaks: new Set<number>(),
   }))
 })
 afterEach(async () => {
@@ -81,6 +84,8 @@ async function setup(extra: Partial<PreviewProps> = {}) {
     section: { ...LETTER },
     canvasTop: 0,
     sections: [],
+    parsed: { styles: new Map() },
+    sectionEnds: () => new Set(),
     hfParts: {},
     colMode: 'none' as const,
     hf: {
@@ -199,7 +204,6 @@ it('Docs Svelte preview snapshots its own editor and restores zoom and measureme
       blocks: [{ top: 0, height: 2200 }],
       totalHeight: 2200,
       floats: [],
-      sectBreaks: new Set<number>(),
     }
   })
   const ui = await setup({ source: pm, colMode: 'mixed' })
@@ -288,21 +292,22 @@ it('Docs Svelte preview preserves section geometry rich header variants and page
   expect(pages[0].querySelector('.page-hf-header')!.textContent).toBe('Pending header')
 })
 
+const section = (firstBlockIndex: number, lastBlockIndex: number) => ({
+  settings: { ...LETTER },
+  firstBlockIndex,
+  lastBlockIndex,
+  sectPrXml: '',
+  startType: 'nextPage' as const,
+  titlePg: true,
+  headerRefs: {},
+  footerRefs: {},
+})
+
 it('Docs Svelte preview preserves mixed paper sizes section numbering and pending strips', async () => {
   vi.mocked(sliceWithLineSplit).mockReturnValue([
     { start: 0, end: 800, section: 0 },
     { start: 800, end: 1600, section: 1 },
   ])
-  const section = (firstBlockIndex: number, lastBlockIndex: number) => ({
-    settings: { ...LETTER },
-    firstBlockIndex,
-    lastBlockIndex,
-    sectPrXml: '',
-    startType: 'nextPage' as const,
-    titlePg: true,
-    headerRefs: {},
-    footerRefs: {},
-  })
   const first = { ...section(0, 0), pageNumberStart: 3, pageNumberFmt: 'upperRoman' }
   const second = {
     ...section(1, 2),
@@ -326,6 +331,38 @@ it('Docs Svelte preview preserves mixed paper sizes section numbering and pendin
   expect(resolve).toHaveBeenCalledWith(expect.any(Array), 1, 'header', 'first')
 })
 
+it('Docs preview lays every sheet out at the width the pages were measured at', async () => {
+  vi.mocked(sliceWithLineSplit).mockReturnValue([
+    { start: 0, end: 800, section: 0 },
+    { start: 800, end: 1600, section: 1 },
+  ])
+  const part = (lastBlockIndex: number, pageWidth: number) => ({
+    settings: { ...LETTER, pageWidth },
+    firstBlockIndex: lastBlockIndex,
+    lastBlockIndex,
+    sectPrXml: '',
+    startType: 'nextPage' as const,
+    headerRefs: {},
+    footerRefs: {},
+    titlePg: false,
+  })
+  const sections = [part(0, 12240), part(2, 15840)]
+  const widths = async (stamped: boolean) => {
+    const pm = source()
+    // the canvas stamps each block with its section's width in Print Layout only
+    if (stamped)
+      for (const el of pm.querySelectorAll<HTMLElement>('p')) {
+        el.className = 'doc-col-block'
+        el.style.setProperty('--doc-content-w', '624px')
+      }
+    const ui = await setup({ source: pm, sections })
+    return [...ui.target.querySelectorAll<HTMLElement>('.pv-offset')].map((el) => el.style.width)
+  }
+  // 15840 twips of the widest paper less the first section's margins
+  expect(await widths(true)).toEqual(['864px', '864px'])
+  expect(await widths(false)).toEqual(['624px', '864px'])
+})
+
 it('Docs Svelte preview restores an existing measurement state after a failed snapshot', async () => {
   const ui = await setup({ colMode: 'mixed' })
   ui.pm.classList.add('measuring-columns')
@@ -336,6 +373,42 @@ it('Docs Svelte preview restores an existing measurement state after a failed sn
   expect(ui.pm.classList.contains('measuring-columns')).toBe(true)
   expect(ui.pm.closest<HTMLElement>('.doc-zoom')!.style.zoom).toBe('1.5')
 })
+it('a vertical table repeats its header beside the continued rows without lowering the text', async () => {
+  const pm = source()
+  pm.innerHTML =
+    '<table class="doc-vert-block" data-idx="0"><tr><td>Head</td></tr><tr><td>Body</td></tr></table><p class="doc-vert-block" data-idx="1">After</p>'
+  vi.mocked(measureBlocks).mockReturnValue({
+    blocks: [
+      { el: pm.querySelector('table')!, top: 0, height: 700 },
+      { el: pm.querySelector('p')!, top: 700, height: 100 },
+    ],
+    totalHeight: 800,
+    floats: [],
+  })
+  vi.mocked(sliceWithLineSplit).mockReturnValue([
+    { start: 0, end: 500, section: 0 },
+    { start: 500, end: 800, section: 0, repeatHeader: { top: 0, height: 35 } },
+  ])
+  const settings = { ...LETTER, textDirection: 'tbRl' as const }
+  const { target } = await setup({
+    source: pm,
+    section: settings,
+    sections: [{ ...section(0, 1), settings }],
+  })
+  const [head, body] = target.querySelectorAll<HTMLElement>('[data-pv-page="1"] .pv-clip')
+  const header = getComputedStyle(head.querySelector('table')!)
+  expect(header.visibility).toBe('visible')
+  expect(getComputedStyle(head.querySelector('p')!).visibility).toBe('hidden')
+  expect(header.clipPath).toBe('inset(-1in 0.00px -1in 665.00px)')
+  expect(header.getPropertyValue('--pv-vdx')).toBe('-76.00px')
+  expect(parseFloat(head.style.height) + parseFloat(head.style.marginBottom)).toBe(0)
+  expect(body.style.height).toBe('960px')
+  const text = getComputedStyle(body.querySelector('p')!)
+  expect(text.visibility).toBe('visible')
+  expect(text.getPropertyValue('--pv-vdx')).toBe('289.00px')
+  expect(text.getPropertyValue('--pv-vdy')).toBe('-200.00px')
+})
+
 it('Docs Svelte preview preserves columns repeated headers notes watermarks and markup', async () => {
   vi.mocked(sliceWithLineSplit).mockReturnValue([
     {
@@ -565,7 +638,8 @@ it('Docs preview and PDF copies paint the Word fixture page colour on every page
   }
 })
 
-it('Docs preview and PDF copies extend a text-relative border round the footer', async () => {
+function allowImageCopies() {
+  // jsdom has no image decoder; retain the real watermark and page-copy path.
   Object.defineProperty(HTMLImageElement.prototype, 'decode', {
     configurable: true,
     value: async () => {},
@@ -573,6 +647,56 @@ it('Docs preview and PDF copies extend a text-relative border round the footer',
   disposers.push(async () => {
     Reflect.deleteProperty(HTMLImageElement.prototype, 'decode')
   })
+}
+
+it('ordinary and positional tab leaders fill the gaps on print and PDF sheets', async () => {
+  const headerXml = p(
+    '<w:pPr><w:tabs><w:tab w:val="left" w:pos="1500" w:leader="hyphen"/></w:tabs></w:pPr>' +
+      '<w:r><w:t>A</w:t><w:tab/><w:t>B</w:t><w:ptab w:alignment="right" w:relativeTo="margin" w:leader="dot"/><w:t>C</w:t></w:r>',
+  )
+  const footerXml = p(
+    '<w:r><w:t>D</w:t><w:ptab w:alignment="center" w:relativeTo="margin" w:leader="middleDot"/><w:t>E</w:t><w:ptab w:alignment="right" w:relativeTo="margin" w:leader="underscore"/><w:t>F</w:t></w:r>',
+  )
+  const bytes = await buildDocx({ bodyXml: p(), headerXml, footerXml })
+  const parsed = await parseDocx(bytes)
+  expect(await saveDocx(parsed, [{ kind: 'original', docxIndex: 0 }])).toEqual(bytes)
+  const state = { sections: readSections(parsed), parsed, edits: {}, links: {} }
+  const ui = await setup({ resolveHf: (_, i, kind, variant) => resolveHf(state, i, kind, variant) })
+  const page = ui.target.querySelector<HTMLElement>('.pv-page')!
+  for (const sheet of [page, await copySheet(page, createHolder(ui.target))]) {
+    const leader = (kind: string) =>
+      sheet.querySelector<HTMLElement>(`.doc-tab-leader-${kind}`)!.style
+    expect(leader('hyphen').width).toBe('calc(93px)')
+    expect(leader('dot').left).toBe('107px')
+    expect(leader('dot').width).toContain('100% - 7px')
+    expect(leader('middleDot').width).toContain('50% - 3.5px')
+    expect(leader('underscore').left).toContain('50% + 3.5px')
+  }
+})
+
+it('INCLUDEPICTURE draws once in the body, header and footer of the print and PDF sheets', async () => {
+  allowImageCopies()
+  const bytes = await pictureFieldDocx()
+  const { editor, save } = await edit(bytes)
+  expect(editor.view.dom.querySelectorAll('img')).toHaveLength(1)
+  expect((await save()).bytes).toEqual(bytes)
+  const parsed = await parseDocx(bytes)
+  const state = { sections: readSections(parsed), parsed, edits: {}, links: {} }
+  const ui = await setup({
+    source: editor.view.dom,
+    resolveHf: (_, i, kind, variant) => resolveHf(state, i, kind, variant),
+  })
+  editor.destroy()
+  const page = ui.target.querySelector<HTMLElement>('.pv-page')!
+  for (const sheet of [page, await copySheet(page, createHolder(ui.target))]) {
+    expect(sheet.querySelectorAll('.pv-content img')).toHaveLength(1)
+    expect(sheet.querySelectorAll('.page-hf-header img')).toHaveLength(1)
+    expect(sheet.querySelectorAll('.page-hf-footer img')).toHaveLength(1)
+  }
+})
+
+it('Docs preview and PDF copies extend a text-relative border round the footer', async () => {
+  allowImageCopies()
   const parsed = await parseDocx(
     readFileSync(join(__dirname, '../../../fixtures/docs/21-page-borders-watermark.docx')),
   )
@@ -600,14 +724,7 @@ it('Docs preview and PDF copies extend a text-relative border round the footer',
 })
 
 it('Docs preview and PDF copies place the Word fixture text-relative border outside the header and body', async () => {
-  // jsdom has no image decoder; retain the real watermark and page-copy path.
-  Object.defineProperty(HTMLImageElement.prototype, 'decode', {
-    configurable: true,
-    value: async () => {},
-  })
-  disposers.push(async () => {
-    Reflect.deleteProperty(HTMLImageElement.prototype, 'decode')
-  })
+  allowImageCopies()
   const parsed = await parseDocx(
     readFileSync(join(__dirname, '../../../fixtures/docs/21-page-borders-watermark.docx')),
   )

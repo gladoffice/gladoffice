@@ -306,6 +306,8 @@ export default {
   pickerFailedDownload:
     'ブラウザーの保存ダイアログを開けなかったため、代わりに「{name}」をダウンロードしています。ブラウザーのダウンロードを確認してください。',
   savedName: '「{name}」を保存しました。',
+  savedWithoutFonts:
+    '保存しました。{fonts}を埋め込めなかったため、他のデバイスでは異なるフォントで表示される可能性があります。',
   downloadedButNoRecovery:
     'ダウンロードは開始しましたが、ブラウザー内の復元用コピーを更新できませんでした: {error}',
   savedButNoRecovery:
@@ -335,6 +337,8 @@ export default {
   convertReasonTooLong: '変換に時間がかかりすぎました',
   convertReasonNoVideo: 'このブラウザーではビデオをエクスポートできません',
   storageUnavailable: 'ブラウザーのストレージを利用できません: {error}',
+  errorDiskFull:
+    'ディスクがいっぱいです。空き容量を増やしてもう一度試すか、「名前を付けて保存」で開いているドキュメントを別の場所に保存してください。',
   languageSaveFailed: 'このブラウザーでは言語の選択を保存できません。',
   recoveryAvailable: '「{name}」のローカル復元用コピーがあります。',
   recoveryAvailableMany: '前回のセッションの未保存の作業があります: {n}件のドキュメント。',
@@ -342,11 +346,17 @@ export default {
   discardRecovery: '破棄',
   restored:
     'ローカル復元から{n}個のファイルを復元しました。このブラウザーの外にも作業を残すにはコピーを保存してください。',
+  openedWithoutChanges:
+    '復元用コピーが見つからなかったため、最新の変更がない状態で開きました：{names}。',
   safariKeepsCopies:
     'Safariは未保存のコピーを7日間保持します。長期保存にはアプリをインストールしてください。',
   restoreTabsFailed: '開いていたタブを復元できませんでした: {error}',
   tabsNotReopened:
     '再び開けませんでした: {names}。「最近のファイル」から開いてください。ブラウザーがアクセス許可を求める場合があります。',
+  openedStoredCopy:
+    '読み込めませんでした: {names}。代わりにGladOfficeが保存していたコピーを開きました。元のファイルのほうが新しい可能性があります。',
+  openedCutOffSave:
+    '前回の保存が途中で中断されました：{names}。一部のページやシートが欠けているか、保存前の状態である可能性があります。内容を確認してから、もう一度保存してください。欠けているものはフォルダーに残ります。',
   updateReady:
     'GladOfficeの新しいバージョンが利用できます。新しいバージョンを使うには再読み込みしてください。',
   newVersionReload:
@@ -548,6 +558,8 @@ export default {
   installAppImageNote:
     'AppImage：先にファイルのプロパティで、プログラムとしての実行を許可してください。',
   installWindowsNote: '未署名です。Windowsが警告を表示したら、「詳細情報」 › 「実行」を選びます。',
+  installMacNote:
+    '未署名で、Appleシリコン専用です。macOSにブロックされたら、警告を閉じてから「システム設定」 › 「プライバシーとセキュリティ」 › 「このまま開く」を選びます。',
   installMetered:
     'この接続ではデータ通信料がかかる場合があります。今すぐ約{size}をダウンロードしますか？',
   installDownload: 'ダウンロード',
@@ -625,6 +637,8 @@ export default {
     '.debパッケージからインストール済み：新しいバージョンはシステムのソフトウェア更新ツールがインストールします。',
   appUpdatesDebManual:
     '.debパッケージからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
+  appUpdatesDmgManual:
+    '.dmgからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
   updateSettingTitle: 'GladOfficeの更新方法を選んでください',
   updateSettingMode_auto: '自動的に確認してインストール（推奨）',
   updateSettingMode_notify: '新しいバージョンがあれば、その都度確認する',
@@ -643,6 +657,8 @@ export default {
     'Windows：「設定」 › 「アプリ」 › 「インストールされているアプリ」を開き、GladOffice › 「アンインストール」を選びます。',
   appUninstall_deb: 'Linux (.deb)：ターミナルで{command}を実行します。',
   appUninstall_appimage: 'Linux (AppImage)：AppImageファイルを削除します。',
+  appUninstall_dmg:
+    'macOS：GladOfficeを終了してから、「アプリケーション」フォルダからゴミ箱に入れます。',
   guideTitle_chrome: 'パソコンのChrome',
   guideSteps_chrome:
     'アドレスバーの右端にあるインストールアイコンをクリックするか、⋮メニュー › 「キャスト、保存、共有」 › 「ページをアプリとしてインストール…」を選びます。',

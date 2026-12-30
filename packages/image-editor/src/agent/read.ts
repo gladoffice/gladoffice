@@ -9,8 +9,9 @@ import { delayOf, framesGroup, framesOf } from '../animation/frames'
 import { bounds } from '../selection'
 import type { PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
-import { fitInto, type Layer, type Pixels } from '../pixels'
 import { contentBounds } from '../outside'
+import { fitInto } from '../fit-into'
+import type { Layer, Pixels } from '../pixels'
 
 export const READ_SECTIONS = ['layers', 'selection', 'history', 'pixels'] as const
 export type ReadSection = (typeof READ_SECTIONS)[number]

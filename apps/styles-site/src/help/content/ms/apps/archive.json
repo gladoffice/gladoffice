@@ -71,7 +71,7 @@
       "h2": "Had",
       "list": [
         {
-          "text": "Arkib RAR. Aplikasi menyatakan \"Arkib RAR tidak disokong.\" Komik dalam RAR (`.cbr`) juga tidak dibuka."
+          "text": "Arkib RAR dan komik dalam RAR (`.cbr`) tidak boleh dinyahpek."
         },
         {
           "text": "Arkib disulitkan: ZIP dengan fail disulitkan (penyulitan ZIP klasik atau WinZip AES) dan 7z dengan AES, sama ada nama failnya disembunyikan atau tidak. Tiada permintaan kata laluan; aplikasi menyatakan \"Arkib ini disulitkan dan tidak dapat dibuka.\""
@@ -94,7 +94,7 @@
   "faq": [
     {
       "q": "Mengapa sesetengah nama fail memaparkan aksara pelik?",
-      "a": "ZIP yang tidak menandakan namanya sebagai UTF-8 dibaca sebagai UTF-8 apabila baitnya membenarkan, atau Latin-1 jika tidak. Nama yang ditulis dalam halaman kod lain, misalnya oleh alat Windows lama dalam bahasa Cina atau Rusia, mungkin memaparkan aksara yang salah."
+      "a": "Bagi nama ZIP tanpa maklumat pengekodan, aplikasi mencuba UTF-8 dahulu, kemudian meneka pengekodannya. Nama yang ditulis dalam halaman kod lain, misalnya oleh alat Windows lama dalam bahasa Cina atau Rusia, mungkin memaparkan aksara yang salah."
     },
     {
       "q": "Bolehkah saya menambah fail pada arkib atau memadam fail daripadanya?",

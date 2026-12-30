@@ -41,7 +41,7 @@
       "text": "Jede Seite enthält unter dem Text ein Bild der Folie. Qualität 1x, 2x (Voreinstellung) oder 3x bestimmt dessen Auflösung und die Dateigröße."
     },
     {
-      "text": "Text in einer nicht einbettbaren Schrift sowie Text, der von einem späteren Element überdeckt wird, bleiben Teil des Bildes. Der Hinweis nach dem Export nennt diese Schriften."
+      "text": "Text bleibt im Bild, wenn ihn ein anderes Element überdeckt oder sich seine Schrift nicht einbetten lässt. Der Hinweis nennt fehlende Schriften."
     },
     {
       "text": "Animationen, Übergänge und Videos werden nicht abgespielt. Jede Folie zeigt ihren abgeschlossenen Zustand."

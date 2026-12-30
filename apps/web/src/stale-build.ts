@@ -5,6 +5,9 @@
  * release's lazy chunks): reload once to pick up the new release, or offer a reload
  * when that could lose work or was already tried.
  */
+import { isStaleChunkError } from '@gladoffice/platform/stale-chunk'
+
+export { isStaleChunkError }
 
 /** The event an editor frame's report becomes in the shell window. */
 export const STALE_BUILD_EVENT = 'gladoffice-stale-build'
@@ -12,14 +15,6 @@ export const STALE_BUILD_EVENT = 'gladoffice-stale-build'
 const KEY = 'gladoffice-stale-build-reload'
 
 type SessionStore = Pick<Storage, 'getItem' | 'setItem'>
-
-/** Whether an error is a failed load of a build script or style, in any browser's words. */
-export function isStaleChunkError(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
-  return /dynamically imported module|Importing a module script failed|not a valid JavaScript MIME type|Unable to preload CSS/i.test(
-    message,
-  )
-}
 
 /**
  * Whether Vite's `vite:preloadError` is a build file that failed to load. Vite sends it for

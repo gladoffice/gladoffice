@@ -60,6 +60,82 @@ it('Update Table keeps the instruction, its levels and the tab stop', async () =
   expect(xml).not.toContain('9350')
 })
 
+it('Update Table writes no page number on the levels of the n switch', async () => {
+  const body = (code: string) => field('TOC1', 'Old', code) + HEADINGS
+  const some = await updated(body(' TOC \\o "1-3" \\n 2-3 \\h '), () => [4, 5, 6])
+  expect(some.lines).toEqual(['TOC1 One4', 'TOC2 Two', 'TOC3 Three'])
+  // the tab before a page number goes with it
+  expect(some.xml.match(/<w:tab\/>/g)).toHaveLength(1)
+  const all = await updated(body(' TOC \\o "1-3" \\n \\h '), () => [4, 5, 6])
+  expect(all.lines).toEqual(['TOC1 One', 'TOC2 Two', 'TOC3 Three'])
+  expect(all.xml).not.toContain('<w:tab/>')
+  // a quoted separator is no switch
+  const quoted = await updated(body(' TOC \\o "1-3" \\p "\\n" '), () => [4, 5, 6])
+  expect(quoted.lines).toEqual(['TOC1 One4', 'TOC2 Two5', 'TOC3 Three6'])
+  // Word needs no space around an argument, nor small letters
+  for (const code of [' TOC \\n "2-3"\\o"1-3" ', ' TOC \\O "1-3" \\N 2-3 ', ' TOC \\n "2 - 3" ']) {
+    const { lines } = await updated(body(code), () => [4, 5, 6])
+    expect(lines, code).toEqual(['TOC1 One4', 'TOC2 Two', 'TOC3 Three'])
+  }
+  const odd = await updated(body(' TOC \\o "1-3" \\n "x" '), () => [4, 5, 6])
+  expect(odd.result).toBe('ribbonTocFieldUnread')
+  expect(odd.xml).toContain('Old')
+})
+
+const BOOKMARK = [
+  '<w:bookmarkStart w:id="7" w:name="Part_B"/>',
+  '<w:bookmarkEnd w:id="7"/>',
+] as const
+const inLine = (paragraph: string, marks: string) =>
+  paragraph.replace('</w:pPr>', `</w:pPr>${marks}`)
+
+it('Update Table lists only the headings inside the bookmark of the b switch', async () => {
+  const contents = field('TOC1', 'Old', ' TOC \\o "1-3" \\b part_b ')
+  const [start, end] = BOOKMARK
+  // Word ends a range of whole paragraphs before the first text of the next one
+  const range =
+    heading(1, 'One') + inLine(heading(2, 'Two'), start) + heading(3, 'Three') + '<w:p/>'
+  const after = inLine(heading(1, 'Four'), end) + heading(1, 'Five')
+  const part = await updated(contents + range + after, () => [4, 5, 6, 7, 8])
+  expect(part.lines).toEqual(['TOC2 Two5', 'TOC3 Three6'])
+  expect(part.xml).toContain('\\b part_b')
+  // marks that stand between paragraphs
+  const between = await updated(
+    contents + heading(1, 'One') + start + heading(2, 'Two') + end + heading(3, 'Three'),
+  )
+  expect(between.lines).toEqual(['TOC2 Two'])
+})
+
+it('Update Table finds a bookmark beside the headings of one content control', async () => {
+  const contents = field('TOC1', 'Old', ' TOC \\o "1-3" \\b Part_B ')
+  const [start, end] = BOOKMARK
+  const control = (content: string) =>
+    `<w:sdt><w:sdtPr><w:id w:val="5"/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+  const [one, two, three] = [heading(1, 'One'), heading(2, 'Two'), heading(3, 'Three')]
+  for (const [body, lines] of [
+    [control(start + one + two + end) + three, ['TOC1 One', 'TOC2 Two']],
+    [control(one + start + two + end) + three, ['TOC2 Two']],
+    [control(start + one + end + two) + three, ['TOC1 One']],
+    [control(start + one + end) + two, ['TOC1 One']],
+  ] as const)
+    expect((await updated(contents + body)).lines).toEqual(lines)
+})
+
+it('Update Table leaves a table whose bookmark it cannot follow', async () => {
+  const contents = field('TOC1', 'Old', ' TOC \\o "1-3" \\b Part_B ')
+  const [start, end] = BOOKMARK
+  const cut = heading(2, 'Two').replace('</w:p>', `${start}${run(' more')}</w:p>`)
+  for (const rest of [
+    HEADINGS,
+    heading(1, 'One') + inLine(heading(2, 'Two'), start),
+    heading(1, 'One') + cut + heading(3, 'Three') + inLine(heading(1, 'Four'), end),
+  ]) {
+    const { result, xml } = await updated(contents + rest)
+    expect(result).toBe('ribbonTocFieldUnread')
+    expect(xml).toContain(contents)
+  }
+})
+
 it('Update Table takes the headings of the level when a named style is not in the file', async () => {
   // a localised Word names its own styles, the file has "heading 1"
   const body = (code: string) => field('TOC1', 'Old', code) + HEADINGS

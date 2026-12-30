@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Waarom ontbreken sommige pagina's?",
-      "a": "Alleen afbeeldingen met een extensie in kleine letters worden gebruikt. Een pagina met de naam `PAGE01.JPG` wordt overgeslagen."
+      "a": "Controleer of elke pagina eindigt op `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl` of `.avif`. Hoofdletters werken ook."
     },
     {
       "q": "Kan ik een CBR omzetten voor mijn Kindle?",

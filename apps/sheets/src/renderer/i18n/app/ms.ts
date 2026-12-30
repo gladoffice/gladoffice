@@ -195,8 +195,7 @@ export const ms = {
   appWorkbookNotReady: 'Buku kerja belum sedia.',
   appOpenWorkbookFirst: 'Buka buku kerja dahulu.',
   appOpenXlsxFirst: 'Buka fail XLSX dahulu.',
-  appPivotCreated:
-    'Jadual Pangsi dicipta di {cell} — ditulis ke dalam fail semasa disimpan; simpan untuk membolehkan penghiris, garis masa dan penyegaran semula.',
+  appPivotCreated: 'Jadual Pangsi dicipta di {cell}.',
   appPivotCreateFailed: 'Gagal mencipta Jadual Pangsi.',
   appPutCursorInPivot: 'Letakkan kursor dalam output Jadual Pangsi yang ingin anda edit.',
   appPivotNoCacheDef: 'Jadual Pangsi ini tiada takrifan cache dan tidak boleh diedit.',
@@ -296,9 +295,9 @@ export const ms = {
   appMergeClearedNoUndo:
     'Penggabungan hanya mengekalkan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk dibuat asal.',
   appPivotSheetNoStructural:
-    'Helaian ini mengandungi Jadual Pangsi — perubahan struktur belum disokong.',
+    'Jadual Pangsi pada helaian ini tidak akan bergerak bersama selnya — baris dan lajur tidak boleh disisipkan atau dipadam di sini, dan sel tidak boleh dicantumkan. Buat perubahan pada helaian tanpa Jadual Pangsi, contohnya dalam salinan data.',
   appPivotSourceNoStructural:
-    'Jadual Pangsi membaca datanya daripada helaian ini — baris, lajur dan sel tidak boleh disisipkan atau dipadam di sini. Ubah nilai di tempatnya, atau kerjakan salinannya di helaian lain.',
+    'Jadual Pangsi membaca datanya daripada helaian ini — baris boleh disisipkan di sini, tetapi lajur atau sel tidak boleh, dan tiada apa-apa boleh dipadam. Ubah nilai di tempatnya, atau kerjakan salinannya di helaian lain.',
   appSaveErrPivotSourceShift:
     'Jadual Pangsi membaca datanya daripada helaian yang baris atau lajurnya telah disisipkan atau dipadam — ini tidak boleh disimpan. Buat asal perubahan tersebut, kemudian simpan.',
   appSaveSerializeFailed:
@@ -317,8 +316,7 @@ export const ms = {
   appPivotSheetNoMove: 'Helaian ini mengandungi Jadual Pangsi — pengalihan julat belum disokong.',
   appMergeOverTable:
     'Pilihan bertindih dengan jadual Excel — mencantumkan sel di dalam jadual belum disokong.',
-  appTableFilterNoEdit:
-    'Penapis helaian ini milik jadual Excel — pengeditannya belum boleh disimpan.',
+  appTableFilterNoEdit: 'Penapis ini milik jadual Excel — perubahan ini belum boleh disimpan.',
   appAutofillStreaming: 'AutoIsi ke kawasan yang masih distrim belum dibenarkan.',
   appDvNeedsIndexed:
     'Mengedit pengesahihan data memerlukan helaian ini diindeks sepenuhnya dahulu — cuba lagi sebentar.',
@@ -329,6 +327,8 @@ export const ms = {
     'Salinan akan memaparkan carta, gambar dan bentuknya selepas buku kerja disimpan dan dibuka semula, seperti yang terdapat dalam fail sekarang.',
   appDuplicateScopedNames:
     'Helaian ini mempunyai nama tertakrif berskop helaian — penduaan belum disokong.',
+  appDuplicateNeedsFullLoad:
+    'Menduakan helaian memerlukan mod muat penuh — buku kerja ini terlalu besar dan distrim sebahagian.',
   appMoveRowsColsUnsaved:
     'Pengalihan keseluruhan lajur belum boleh disimpan ke buku kerja yang diimport — pengalihan keseluruhan baris sudah disokong.',
   appNoWorkbookOpen: 'Tiada buku kerja dibuka.',
@@ -336,6 +336,12 @@ export const ms = {
   appDvListFromRange: 'Senarai (dari julat {range})',
   appDvListTooLong:
     'Semua pilihan bersama-sama melebihi {max} aksara, dan Excel tidak dapat membukanya. Letakkan pilihan dalam sel dan pilih julat tersebut.',
+  appDvListChoice:
+    'Dalam senarai Excel, pilihan tidak boleh mengandungi koma atau bermula dengan =. Letakkan pilihan dalam sel dan pilih julat tersebut.',
+  appDvListLeftOut:
+    'Excel tidak dapat memuatkan pilihan bagi senarai juntai bawah ini, jadi fail yang disimpan tidak mempunyai senarai di: {places}. Letakkan pilihan dalam sel dan pilih julat tersebut.',
+  appDvMultipleSaved:
+    'Senarai Excel hanya menerima satu pilihan bagi setiap sel, jadi yang berikut disimpan sebagai senarai juntai bawah biasa: {places}.',
   appDvMessageTooLong:
     'Mesej boleh memuatkan {max} aksara, seperti dalam Excel. Selebihnya tidak disimpan.',
   appRuleBrokenRef: 'Rujukan rosak (#REF!) — peraturan ini tidak akan berkuat kuasa',
@@ -365,8 +371,11 @@ export const ms = {
   appPictureBadType: 'Hanya imej PNG, JPEG atau GIF disokong.',
   appPictureInserted: 'Imej disisipkan — ditulis ke dalam fail semasa disimpan (⌘S).',
   appTableNeedsRows: 'Jadual memerlukan baris pengepala serta sekurang-kurangnya satu baris data.',
+  appTableTotalsRow: 'Baris jumlah dalam jadual tidak boleh dipadam atau dipindahkan.',
+  appTableMoveAcrossSheets:
+    'Sheets tidak boleh memindahkan jadual ini ke helaian lain. Gunakan Salin untuk mengekalkan jadual asal.',
   appTableTooWide: 'Jadual boleh merangkumi paling banyak 1,000 lajur.',
-  appTableNameUsed: 'Nama jadual "{name}" telah digunakan dalam sesi ini.',
+  appTableNameUsed: 'Sudah ada jadual atau nama "{name}" dalam buku kerja ini.',
   appTableOverlapsSession: 'Julat bertindih dengan jadual "{name}" yang dicipta dalam sesi ini.',
   appTableOverlapsFilter:
     'Julat bertindih dengan AutoPenapis helaian ({range}) — matikan penapis dahulu; jadual mempunyai butang penapis sendiri.',
@@ -393,7 +402,7 @@ export const ms = {
     'Output pangsi akan bertindih dengan pangsi sedia ada pada helaian sasaran.',
   appPivotOverlapSession:
     'Output pangsi akan bertindih dengan pangsi "{name}" yang dicipta dalam sesi ini.',
-  appPivotNameUsed: 'Nama pangsi "{name}" telah digunakan dalam sesi ini.',
+  appPivotNameUsed: 'Sudah ada Jadual Pangsi bernama "{name}" dalam buku kerja ini.',
   appActiveCellFallback: 'sel aktif',
   appFormulaStartsEquals: 'Formula bermula dengan "=".',
   appUnbalancedParens: 'Tanda kurung tidak seimbang — lengkapkan argumen.',
@@ -483,6 +492,10 @@ export const ms = {
   appSortedCustom: 'Diisih mengikut aras tersuai anda.',
   appDedupeNeedsFullLoad:
     'Mengalih keluar pendua memerlukan mod muat penuh — buku kerja ini terlalu besar dan distrim sebahagian.',
+  appCellPicturesNoMove:
+    'Tindakan ini hanya memindahkan nilai dan imej yang diletakkan dalam sel akan hilang. Pilih julat yang tidak mengandunginya.',
+  appCellPicturesNoCopy:
+    'Imej dalam sel tidak disalin. Gunakan Potong dan Tampal untuk memindahkannya.',
   appDedupeSelectRows: 'Pilih baris untuk disemak pendua dahulu.',
   appNoDuplicates: 'Tiada baris pendua ditemui dalam pilihan.',
   appDuplicatesRemoved: '{count} baris pendua dialih keluar.',
@@ -598,6 +611,8 @@ export const ms = {
     'Bebenang komen yang disunting disimpan sebagai nota, tanpa tarikh dan tanda “diselesaikan”: {count}',
   appFormulaTooLong:
     'Excel menerima paling banyak 8,192 aksara dalam formula. Formula ini tidak dimasukkan.',
+  appFormulaNoTable:
+    'Lajur dalam [ ] memerlukan nama jadualnya di sini, seperti dalam Items[@Cost]. Formula itu dimasukkan sebagai teks.',
   appCellTextCut:
     'Excel memuatkan paling banyak 32,767 aksara dalam satu sel. Teks telah dipotong di situ, dan format di dalamnya telah ditinggalkan.',
   appHfTooLong:
@@ -607,12 +622,6 @@ export const ms = {
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Peraturan pemformatan bersyarat ini tidak boleh disimpan ke xlsx — gunakan jenis peraturan lain.',
-  appSaveErrX14Dv:
-    'Helaian ini mempunyai pengesahihan data lanjutan (x14); pengeditan peraturan pengesahihannya belum disokong.',
-  appSaveErrMultiSelectList:
-    'Pengesahihan senarai berbilang pilihan tidak boleh disimpan ke xlsx — padamkan peraturan itu sebelum menyimpan.',
-  appSaveErrX14Cf:
-    'Julat ini mempunyai pemformatan bersyarat lanjutan (x14) dan buat masa ini tidak boleh diubah.',
   appSaveErrPivotWithSheetOps:
     'Jadual Pangsi yang baru dicipta tidak boleh disimpan bersama perubahan pengurusan helaian — simpan Jadual Pangsi dahulu.',
   appSaveErrPivotWithRowCol:
@@ -672,6 +681,8 @@ export const ms = {
     '{count} formula dikira semula secara langsung (mod penutupan); selebihnya buku kerja distrim atas permintaan.',
   appRecalcPartial:
     'Formula dikira semula daripada suntingan anda — {count} mengekalkan nilai cache (fungsi yang tiada pada enjin sandaran).',
+  appHeldValues:
+    'Sesetengah formula memaparkan nilai daripada pengiraan terakhir dalam Excel. Excel mengiranya semula apabila membuka fail yang disimpan.',
   appRecalcDone: 'Formula dikira semula daripada suntingan anda ({count} sel, enjin sandaran).',
   appIndexing: 'Mengindeks {name}: {rows} baris sedia.',
   appStreamingRows: 'Menstrim {name}: {rows} baris tersedia.',
@@ -714,6 +725,7 @@ export const ms = {
   appTabFormulas: 'Formula',
   appTabData: 'Data',
   appTabReview: 'Semakan',
+  appRibbonTabs: 'Tab reben',
   appRibbonCollapse: 'Kuncupkan Reben',
   appRibbonExpand: 'Kembangkan Reben',
   appTabView: 'Paparan',

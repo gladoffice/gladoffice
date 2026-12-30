@@ -48,7 +48,7 @@
     {
       "h2": "Het ODS-formaat behouden",
       "paragraphs": [
-        "Je kunt de `.ods` ook bewerken en opslaan als `.ods`: Opslaan schrijft het formaat terug via dezelfde converter. Na Opslaan als `.xlsx` werkt het tabblad aan het nieuwe bestand en blijft het opslaan als `.xlsx`."
+        "Je kunt de `.ods` ook bewerken en opslaan als `.ods`: Opslaan schrijft het formaat terug via dezelfde converter. Opslaan als schrijft een kopie. Opslaan werkt nog steeds de oorspronkelijke ODS bij."
       ]
     }
   ],

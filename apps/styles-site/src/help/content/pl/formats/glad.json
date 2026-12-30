@@ -48,7 +48,7 @@
           "text": "W folderze `pages` każda strona ma osobny plik. Zapisane są w nim jej tło, wymiary i elementy: tekst, obrazy, kształty, linie, grupy, tabele, wykresy, wideo, dźwięk, osadzona zawartość i kontrolki formularzy."
         },
         {
-          "text": "Obrazy, wideo i dźwięk trafiają do folderu `media` wewnątrz pliku. Każdy materiał jest zapisany tylko raz, nigdy jako odsyłacz do innej witryny. Czcionki są wskazane przez nazwę rodziny, a nie osadzone."
+          "text": "Obrazy, wideo i dźwięk trafiają do folderu `media` wewnątrz pliku. Każdy materiał jest zapisany tylko raz, nigdy jako odsyłacz do innej witryny. Czcionki są wskazane przez nazwę rodziny. Możesz je osadzić w Zapisz jako."
         }
       ]
     },

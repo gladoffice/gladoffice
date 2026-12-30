@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Modalità",
-      "text": "**Design** per la grafica, **Animazione** per la timeline"
+      "text": "**Design** per la grafica, **Animazione** per la timeline, Code per il testo SVG"
     },
     {
       "label": "Nuovo disegno",
@@ -42,7 +42,7 @@
     {
       "glyph": "clock",
       "title": "Animazione con fotogrammi chiave",
-      "text": "In Animazione, una modifica alla testina scrive un fotogramma chiave. Posizione, rotazione, scala, opacità, colori di riempimento e traccia, larghezza della traccia, disegno della linea e forma del tracciato possono muoversi, ciascuno con la propria curva di interpolazione."
+      "text": "In Animazione, Chiave auto registra alla testina di riproduzione le modifiche alle proprietà animate. Posizione, rotazione, scala, opacità, colori di riempimento e traccia, larghezza della traccia, disegno della linea e la forma stessa del tracciato possono muoversi, ciascuno con la propria curva di interpolazione."
     },
     {
       "glyph": "bone",
@@ -52,7 +52,7 @@
     {
       "glyph": "library",
       "title": "Libreria di risorse",
-      "text": "File › Nuovo da risorsa… apre una libreria di oltre 2.000 disegni in cinque stili: carta ritagliata piatta, linea singola, cartone animato dalle forme tonde, grafica di gioco con ombreggiatura e pixel art. Le otto categorie sono persone, animali, oggetti, veicoli, edifici, natura, simboli e tessere. Cerca, filtra per stile o mostra solo le risorse **Animate o con scheletro**. Il pulsante **Risorse** inserisce il disegno come gruppo di forme modificabili. Persone e animali hanno già uno scheletro: dal menu **Movimento** del pannello Ossa puoi farli camminare, correre o sedere a partire dalla testina di riproduzione. Con la scheda **Campioni** cambi un colore ovunque sia usato nel disegno."
+      "text": "File › Nuovo da risorsa… apre una libreria di oltre 10.000 disegni in 11 stili e otto categorie: persone, animali, oggetti, veicoli, edifici, natura, simboli e tessere. Cerca, filtra per Stile o mostra solo le risorse **Animate o con scheletro**. Il pulsante **Risorse** ne inserisce una nel disegno aperto come gruppo di forme modificabili. Alcune persone e alcuni animali hanno uno scheletro, così il menu **Movimento** del pannello Ossa li fa camminare, correre o sedere a partire dalla testina di riproduzione. La scheda **Campioni** cambia un colore ovunque il disegno usi quel campione."
     },
     {
       "glyph": "repeat",
@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Gli script restano disattivati",
-      "text": "Uno script al livello principale di un file SVG viene conservato insieme al disegno, ma non viene mai eseguito nell’editor. Un avviso te lo ricorda al salvataggio o all’esportazione. **Vista › Esegui anteprima dello script** riproduce il disegno con il suo script in una finestra separata. Come l’anteprima dell’animazione originale, questa finestra proviene da un sito separato di GladOffice: non può accedere né alla pagina dell’editor né alla rete e carica immagini e font solo dall’interno del file. All’apertura del disegno l’editor rimuove i gestori di eventi e gli script presenti altrove nel disegno e te lo segnala."
+      "text": "Uno script al livello principale di un file SVG viene conservato insieme al disegno, ma non viene mai eseguito nell’editor, e il salvataggio o l’esportazione lo segnala. **Vista › Esegui anteprima dello script** riproduce il disegno con il suo script in una finestra di dialogo. Come l’anteprima dell’animazione originale, questa anteprima proviene da un sito separato di GladOffice: non può accedere né alla pagina dell’editor né alla rete e carica immagini e font solo dall’interno del file. All’apertura del disegno vengono rimossi i gestori di eventi e gli script presenti altrove, e l’editor lo segnala."
     },
     {
       "glyph": "file-code",

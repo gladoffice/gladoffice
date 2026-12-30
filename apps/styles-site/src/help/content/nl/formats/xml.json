@@ -47,7 +47,7 @@
           "text": "Commentaar en verwerkingsinstructies blijven bij een conversie niet behouden. Een bestand dat niet welgevormd is wordt niet omgezet; de statusregel geeft aan waarom."
         },
         {
-          "text": "JSON-, YAML-, TOML-, CSV- en TSV-bestanden kunnen als XML worden opgeslagen. Een waarde met één sleutel op het hoogste niveau wordt het hoofdelement; al het andere wordt in `<root>` verpakt."
+          "text": "JSON-, YAML-, TOML-, CSV- en TSV-bestanden kunnen als XML worden opgeslagen. Een waarde met één sleutel op het hoogste niveau die geen lijst bevat, wordt het hoofdelement; al het andere wordt in `<root>` verpakt."
         }
       ]
     }

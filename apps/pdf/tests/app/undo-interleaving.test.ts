@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // One history for text edits and document operations (docs/spec/pdf-source-lifetime.md,
 // "Undo and redo").
-import { Blob as NodeBlob } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { flushSync } from 'svelte';
 import { fireEvent, waitFor } from '@testing-library/dom';
@@ -10,6 +9,7 @@ import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { viewStore } from '@/app/stores/viewStore';
 import {
   attachToCurrentDocument,
@@ -26,7 +26,6 @@ import { extractPageText } from '@/engine/pdfium/text';
 
 const stops: (() => void)[] = [];
 afterEach(() => {
-  vi.unstubAllGlobals();
   for (const stop of stops.splice(0)) stop();
   detachEditor();
   viewStore.getState().setTool('hand');
@@ -87,22 +86,30 @@ it('PDF text edits made before a page operation stay their own undo step', async
   expect(rotation()).toBe(1);
 });
 
-it('PDF undo keys pressed one task apart after a text edit all count', async () => {
-  // The restore after a text edit reads the page's compressed streams through the
-  // browser's Blob streams, across many tasks: a key can arrive then. jsdom's Blob has none.
-  vi.stubGlobal('Blob', NodeBlob);
+it('PDF undo keys pressed while the restore after a text edit still runs all count', async () => {
   const bytes = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
   await documentStore.getState().openBytes({ name: 'source.pdf', bytes });
   // back upright, so the text reads in order
   expect(await pageActions.rotate([0], 1)).toBe(true);
   expect(await pageActions.rotate([0], -1)).toBe(true);
   await typeText('lazy cat', 'lazy dog');
-  const nextTask = () => new Promise((resolve) => setTimeout(resolve));
+  // a small file is restored within one task; a large one, finished in a worker, takes many
+  const { replaceBytes } = documentStore.getState();
+  let goOn!: () => void;
+  const held = new Promise<void>((resolve) => (goOn = resolve));
+  const restore = vi.fn<typeof replaceBytes>(async (...args) => {
+    await held;
+    return replaceBytes(...args);
+  });
+  documentStore.setState({ replaceBytes: restore });
+  stops.push(() => documentStore.setState({ replaceBytes }));
   // the text, then the second rotation
   const undos = [undoEditorOp(), undoEditorOp()];
-  await nextTask();
+  await vi.waitFor(() => expect(restore).toHaveBeenCalledOnce());
   expect(blocked()).toBe(true);
+  expect(uiStore.getState().inert).toBe(true);
   undos.push(undoEditorOp());
+  goOn();
   expect(await Promise.all(undos)).toEqual([true, true, true]);
   expect(historyStore.getState().past).toHaveLength(0);
   expect(text()).toContain('lazy dog');

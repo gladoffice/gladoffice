@@ -7,9 +7,12 @@ import { changeIds } from './block-numbers'
 import {
   applyRevisions,
   collectRevisions,
+  revisionBy,
+  hasWayBack,
   PARAGRAPH_FORMAT_FIELDS,
   TEXT_STYLE_FIELDS,
   type RevisionRange,
+  withWholeSplits,
 } from '../editor/revisions'
 
 export type RevisionType = 'insertion' | 'deletion' | 'formatting' | 'move'
@@ -53,13 +56,14 @@ const TYPE_OF: Record<RevisionRange['kind'], RevisionType> = {
   blockIns: 'insertion',
   rowIns: 'insertion',
   cellIns: 'insertion',
-  // ins+del marks on the same text count as a deletion: both accept and reject remove it
+  // The deletion is on top until the inserting author is selected.
   both: 'deletion',
   del: 'deletion',
   blockDel: 'deletion',
   rowDel: 'deletion',
   cellDel: 'deletion',
   pPrChange: 'formatting',
+  tablePrChange: 'formatting',
   rPrChange: 'formatting',
   moveFrom: 'move',
   moveTo: 'move',
@@ -104,7 +108,7 @@ function runFormatChange(doc: PmNode, r: RevisionRange): string | undefined {
   if (!text) return undefined
   const t = text as PmNode
   const rpr = t.marks.find((m) => m.type.name === 'rprChange')
-  const old = (rpr?.attrs.old ?? {}) as Record<string, unknown>
+  const old = (rpr?.attrs.over?.now ?? rpr?.attrs.old ?? {}) as Record<string, unknown>
   const ts = t.marks.find((m) => m.type.name === 'docTextStyle')
   const cur: Record<string, unknown> = { ...(ts?.attrs ?? {}) }
   for (const flag of ['bold', 'italic', 'underline', 'strike']) {
@@ -121,7 +125,7 @@ function paragraphFormatChange(doc: PmNode, r: RevisionRange): string | undefine
   let old: Record<string, unknown>
   try {
     const info = JSON.parse(raw)
-    old = (info?.old ?? {}) as Record<string, unknown>
+    old = (info?.over?.now ?? info?.old ?? {}) as Record<string, unknown>
     if (old.format && typeof old.format === 'object') old = old.format as Record<string, unknown>
     if (info?.oldAlign !== undefined) old = { ...old, align: info.oldAlign }
   } catch {
@@ -147,7 +151,10 @@ function textOf(doc: PmNode, r: RevisionRange): string {
 
 /** Every pending tracked change with a positional id and enough context to pick it. */
 export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
-  const revisions = collectRevisions(doc)
+  return entriesOf(doc, collectRevisions(doc))
+}
+
+function entriesOf(doc: PmNode, revisions: RevisionRange[]): RevisionEntry[] {
   const ids = changeIds(
     doc,
     revisions.map((r) => ({
@@ -244,12 +251,13 @@ export function validateSelector(
   return sel
 }
 
-/** The pending changes a selector picks; an error names what exists when nothing matches. */
+/** The pending changes a selector picks, a split cell's together; an error names what exists when nothing matches. */
 export function selectRevisions(
   doc: PmNode,
   sel: RevisionSelector,
 ): { entries: RevisionEntry[] } | { error: string } {
-  const all = listRevisionEntries(doc)
+  const revisions = collectRevisions(doc)
+  const all = entriesOf(doc, revisions)
   if (all.length === 0) return { error: 'the document has no pending tracked changes' }
   if (sel.ids) {
     const known = new Map(all.map((e) => [e.id, e]))
@@ -261,10 +269,12 @@ export function selectRevisions(
   }
   // a day alone begins at the writer's midnight, as the dates of the changes are the writer's clock
   const before = sel.before?.replace(/^\d{4}-\d\d-\d\d$/, '$&T00:00')
-  const entries = all.filter((e) => {
+  const entries = revisions.filter((original, i) => {
+    const e = all[i]!
     if (sel.ids && !sel.ids.includes(e.id)) return false
-    if (sel.author !== undefined && e.author.toLowerCase() !== sel.author.toLowerCase())
-      return false
+    const r = sel.author ? revisionBy(original, sel.author) : original
+    if (!r) return false
+    if (r !== original) Object.assign(e, { kind: r.kind, author: r.author, type: TYPE_OF[r.kind] })
     if (sel.type !== undefined && e.type !== sel.type) return false
     if (sel.blockIndex !== undefined && e.blockIndex !== sel.blockIndex) return false
     if (sel.blockRange && (e.blockIndex < sel.blockRange[0] || e.blockIndex > sel.blockRange[1]))
@@ -281,10 +291,13 @@ export function selectRevisions(
       error: `no tracked change matches ${asked || 'the selector'}; ${describePending(all)}`,
     }
   }
-  return { entries }
+  const places = new Set(withWholeSplits(doc, entries).map(({ kind, from }) => `${kind} ${from}`))
+  return {
+    entries: all.filter((_, i) => places.has(`${revisions[i]!.kind} ${revisions[i]!.from}`)),
+  }
 }
 
-/** accept or reject the selected changes in one transaction, last position first */
+/** accept or reject the selected changes in one transaction, last position first; gives those settled */
 export function applyRevisionSelection(
   editor: Editor,
   sel: RevisionSelector,
@@ -292,9 +305,15 @@ export function applyRevisionSelection(
 ): { entries: RevisionEntry[] } | { error: string } {
   const picked = selectRevisions(editor.state.doc, sel)
   if ('error' in picked) return picked
+  const { doc } = editor.state
+  const entries = picked.entries.filter(
+    (e) => mode === 'accept' || hasWayBack(doc, e, picked.entries),
+  )
+  if (!entries.length)
+    return { error: 'the file does not say what was there before, so this cannot be rejected' }
   applyRevisions(
     editor,
-    picked.entries.map((e) => ({
+    entries.map((e) => ({
       from: e.from,
       to: e.to,
       kind: e.kind,
@@ -302,7 +321,7 @@ export function applyRevisionSelection(
       ...(e.date ? { date: e.date } : {}),
     })),
     mode,
-    mode === 'reject' && !!sel.all,
+    !!sel.all,
   )
-  return picked
+  return { entries }
 }

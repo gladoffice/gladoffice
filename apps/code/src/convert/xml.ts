@@ -24,7 +24,7 @@ function elementValue(element: Element): unknown {
     if (node.nodeType === 3 || node.nodeType === 4) text += node.nodeValue ?? ''
   text = text.trim()
   if (!element.attributes.length && !element.children.length) return text
-  const value: Record<string, unknown> = {}
+  const value: Record<string, unknown> = Object.create(null)
   for (const attribute of element.attributes) value[`@${attribute.name}`] = attribute.value
   for (const child of element.children) {
     const name = child.tagName
@@ -98,6 +98,12 @@ function scalar(value: unknown): string {
 }
 
 function escape(text: string, attribute = false): string {
-  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  return attribute ? escaped.replace(/"/g, '&quot;') : escaped
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\r/g, '&#13;')
+  return attribute
+    ? escaped.replace(/"/g, '&quot;').replace(/\t/g, '&#9;').replace(/\n/g, '&#10;')
+    : escaped
 }

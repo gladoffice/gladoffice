@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Emscripten module surface this package calls into (raw FPDF_* exports +
  * heap access). Same pattern as apps/pdf/src/main/text-edit.ts: the wasm is
@@ -233,6 +235,11 @@ export interface PdfiumModule {
 
   // structure tree (P1: probe only)
   _FPDF_StructTree_GetForPage(page: number): number
+  _FPDFPageObj_GetMarkedContentID(obj: number): number
+  _FPDF_StructElement_GetType(element: number, buf: number, size: number): number
+  _FPDF_StructElement_CountChildren(element: number): number
+  _FPDF_StructElement_GetChildAtIndex(element: number, index: number): number
+  _FPDF_StructElement_GetChildMarkedContentID(element: number, index: number): number
   _FPDF_StructTree_Close(tree: number): void
   _FPDF_StructTree_CountChildren(tree: number): number
   _FPDF_StructTree_GetChildAtIndex(tree: number, index: number): number

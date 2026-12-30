@@ -53,10 +53,11 @@
     {
       "glyph": "presentation",
       "title": "Presenter view",
-      "text": "Present shows the current and next slide, your notes, the slide number and the elapsed time, while the audience sees the slides in a second window.",
+      "text": "A new window shows the current and next slide, your notes, the slide number and the elapsed time, while the audience sees the slides in the original window.",
       "src": [
         "docs/spec/editors/presentation.md › Slides layout",
-        "packages/artboard/src/i18n/en.ts 'Presenter view'"
+        "packages/artboard/src/i18n/en.ts 'Presenter view'",
+        "packages/artboard/src/components/show/presenter-launch.ts presenter window"
       ]
     },
     {
@@ -127,7 +128,7 @@
     {
       "glyph": "message-square-text",
       "title": "Pictures, comments and Find and Replace",
-      "text": "Leave comments on slides and find or replace text across the deck. A picture's toolbar has **Remove background**, whose One-click remove picks out the subject with U²-Net, an AI model running on your device (about 5 MB, fetched once from GladOffice's own site), and **Edit image**, which opens the [Image app](apps/image) over the slide.",
+      "text": "Leave comments on slides and find or replace text across the deck. A picture's toolbar has **Remove background**, whose One-click remove picks out the subject with U²-Net, an AI model running on your device (about 5 or 7 MB, fetched once from GladOffice's own site), and **Edit image**, which opens the [Image app](apps/image) over the slide.",
       "src": [
         "docs/spec/editors.md › Comments",
         "docs/spec/editors.md › Find and Replace",
@@ -135,7 +136,8 @@
         "packages/artboard/src/components/toolbar/ImageControls.svelte 'Remove background'",
         "docs/spec/editors/design-slide-tools.md › Remove Background",
         "docs/spec/image-editor.md › intro (Edit image)",
-        "docs/spec/architecture.md › Heavy files on use (cutout, ort)"
+        "docs/spec/architecture.md › Heavy files on use (cutout, ort)",
+        "packages/cutout/src/RemoveBackgroundDialog.svelte firstUseSize"
       ]
     },
     {
@@ -186,8 +188,11 @@
   "faq": [
     {
       "q": "Does the presenter view need two screens?",
-      "a": "No, but it is made for them. The audience view opens in its own window, which you drag to the projector and press F there for full screen.",
-      "src": ["docs/spec/editors/presentation.md › Slides layout (presenter view)"]
+      "a": "No, but it is made for them. Your notes open in a new window. Move the original window to the projector and press F there for full screen.",
+      "src": [
+        "docs/spec/editors/presentation.md › Slides layout (presenter view)",
+        "packages/artboard/src/components/show/presenter-launch.ts presenter window"
+      ]
     },
     {
       "q": "Can the audience type numbers into a slide?",

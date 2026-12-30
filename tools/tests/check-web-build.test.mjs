@@ -36,7 +36,7 @@ import {
   platformEntryErrors,
   audioEffectOpeningErrors,
   audioOfflineErrors,
-  svgFontEmbedOpeningErrors,
+  onUseOpeningErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
   openingListErrors,
@@ -69,6 +69,18 @@ const report = (initialModules, bytes = 20 * 1024) => ({
 test('the initial JavaScript stays under the budget', () => {
   assert.deepEqual(checkModuleGraph(report([])), [])
   assert.match(checkModuleGraph(report([], 151 * 1024)).join(), /over 150 KiB/)
+})
+
+test('shell dialogs and document tab controls stay out of the initial shell', () => {
+  for (const id of [
+    'apps/web/src/components/Dialogs.svelte',
+    'apps/web/src/components/TabMenu.svelte',
+    'apps/web/src/components/TabPlayback.svelte',
+    'apps/web/src/components/EditorChoiceStrip.svelte',
+    'packages/ui/src/svelte/MenuSelect.svelte',
+    'packages/ui/src/svelte/menu.ts',
+  ])
+    assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
 })
 
 test('editor code in the initial shell fails the build check', () => {
@@ -177,8 +189,9 @@ test('Sheets first open stays within its Brotli budget', () => {
   )
 })
 
-test('Sheets first open excludes the function catalogue and AI surface', () => {
+test('Sheets first open excludes the function catalogue, the AI surface and opentype.js', () => {
   for (const module of [
+    'node_modules/opentype.js/dist/opentype.mjs',
     'node_modules/@univerjs/sheets-formula/lib/es/locale/en-US.js',
     'apps/sheets/src/renderer/ai/shared-agent.ts',
     'apps/sheets/src/renderer/plan-operations.ts',
@@ -249,7 +262,7 @@ test('Sheets first open excludes Find and Replace', () => {
 })
 
 test('Sheets first open excludes the reader of a paste and Text to Columns', () => {
-  for (const module of ['region-paste', 'text-to-columns', 'validation-limits']) {
+  for (const module of ['region-paste', 'text-to-columns', 'validation-limits', 'panel-numbers']) {
     const build = {
       ...report([]),
       firstOpen: { sheets: ['assets/sheets.js'] },
@@ -367,12 +380,9 @@ test("Audio's offline copy holds no 3D, artboard export or canvas, or image edit
 test('SVG first open holds no font embedding list', () => {
   const preload = { opening: { svg: ['assets/index-ab12.js'] } }
   const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
-  assert.deepEqual(
-    svgFontEmbedOpeningErrors(preload, report('apps/svg/src/utils/text-fonts.ts')),
-    [],
-  )
+  assert.deepEqual(onUseOpeningErrors(preload, report('apps/svg/src/utils/text-fonts.ts')), [])
   assert.match(
-    svgFontEmbedOpeningErrors(preload, report('apps/svg/src/utils/font-embed-keys.ts')).join(),
+    onUseOpeningErrors(preload, report('apps/svg/src/utils/font-embed-keys.ts')).join(),
     /font embedding list/,
   )
 })
@@ -380,16 +390,16 @@ test('SVG first open holds no font embedding list', () => {
 test('SVG first open holds no motion library', () => {
   const preload = { opening: { svg: ['assets/index-ab12.js'] } }
   const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
-  assert.deepEqual(svgFontEmbedOpeningErrors(preload, report('apps/svg/src/library/index.ts')), [])
+  assert.deepEqual(onUseOpeningErrors(preload, report('apps/svg/src/library/index.ts')), [])
   for (const module of ['apps/svg/src/library/motion.ts', 'apps/svg/src/library/clips.ts'])
-    assert.match(svgFontEmbedOpeningErrors(preload, report(module)).join(), /the motion library/)
+    assert.match(onUseOpeningErrors(preload, report(module)).join(), /the motion library/)
 })
 
 test('SVG first open holds no inspector tab but Properties', () => {
   const preload = { opening: { svg: ['assets/index-ab12.js'] } }
   const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
   assert.deepEqual(
-    svgFontEmbedOpeningErrors(
+    onUseOpeningErrors(
       preload,
       report('apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte'),
     ),
@@ -401,9 +411,35 @@ test('SVG first open holds no inspector tab but Properties', () => {
     'SwatchesPanel/SwatchesPanel',
   ])
     assert.match(
-      svgFontEmbedOpeningErrors(preload, report(`apps/svg/src/components/${panel}.svelte`)).join(),
+      onUseOpeningErrors(preload, report(`apps/svg/src/components/${panel}.svelte`)).join(),
       /inspector tab/,
     )
+})
+
+test('SVG first open holds no timeline', () => {
+  const preload = { opening: { svg: ['assets/index-ab12.js'] } }
+  const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
+  for (const part of ['Timeline.svelte', 'TransportBar.svelte', 'helpers.ts'])
+    assert.match(
+      onUseOpeningErrors(preload, report(`apps/svg/src/components/Timeline/${part}`)).join(),
+      /the timeline/,
+    )
+})
+
+test('Music first open holds no MusicXML reader and no ZIP code', () => {
+  const preload = { opening: { music: ['assets/index-ab12.js'] } }
+  const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
+  // a copy writes MusicXML at once
+  assert.deepEqual(
+    onUseOpeningErrors(preload, report('packages/music-core/src/interchange/musicxml-export.ts')),
+    [],
+  )
+  for (const [module, what] of [
+    ['packages/music-core/src/interchange/musicxml.ts', /the MusicXML reader/],
+    ['packages/music-core/src/interchange/musicxml-import.ts', /the MusicXML reader/],
+    ['node_modules/fflate/esm/browser.js', /the ZIP code/],
+  ])
+    assert.match(onUseOpeningErrors(preload, report(module)).join(), what)
 })
 
 test('the middle-click chunk is in no first open', () => {
@@ -484,8 +520,11 @@ test('Docs first open holds none of the parts it loads on use', () => {
     'packages/docx-engine/src/metafile.ts',
     'packages/docx-engine/src/tiff.ts',
     'packages/docx-engine/src/patch.ts',
+    'packages/docx-engine/src/parse.ts',
+    'node_modules/jszip/dist/jszip.min.js',
     'apps/docs/src/web-svelte/Insert.svelte',
     'apps/docs/src/web-svelte/FontDialog.svelte',
+    'apps/docs/src/web-svelte/Ruler.svelte',
     'apps/docs/src/web-svelte/NavigationPane.svelte',
     'node_modules/react/index.js',
     'node_modules/marked/lib/marked.esm.js',
@@ -497,7 +536,8 @@ test('Docs first open holds none of the parts it loads on use', () => {
       /Docs loads on use entered Docs first open/,
     )
   for (const module of [
-    'packages/docx-engine/src/image-decoders.ts',
+    'packages/docx-engine/src/glad/image-decoders.ts',
+    'packages/docx-engine/src/parse.ts?slice',
     'apps/docs/src/web-svelte/Find.svelte',
     'apps/docs/src/web-svelte/Ribbon.svelte',
   ])
@@ -1264,25 +1304,15 @@ test("the engine chunk the preview worker loads reaches no chunk that touches th
   try {
     mkdirSync(join(dist, 'assets'))
     const write = (file, text) => writeFileSync(join(dist, file), text)
-    write('assets/engine.js', 'import{a}from"./data.js";import"./links.js";export const e=1')
+    write('assets/engine.js', 'import{a}from"./data.js";import"./links.js";export const e=a')
     write('assets/data.js', 'export const a=1')
+    write('assets/links.js', 'export const link=()=>document.createElement("link")')
+    const report = { modules: { 'assets/engine.js': ['packages/stylepick/src/engine/apply.ts'] } }
+    assert.deepEqual(engineWorkerLoadErrors(report, dist), [])
     write('assets/links.js', 'document.createElement("link")')
-    const report = (polyfillIn) => ({
-      modules: {
-        'assets/engine.js': ['packages/stylepick/src/engine/apply.ts'],
-        'assets/data.js': ['apps/web/src/stylepick-data.ts'],
-        'assets/links.js': [
-          'apps/web/src/site-links.ts',
-          ...(polyfillIn ? ['virtual:vite/modulepreload-polyfill.js'] : []),
-        ],
-      },
-    })
-    assert.deepEqual(engineWorkerLoadErrors(report(false), dist), [])
-    // da3da37574: the engine chunk reached Vite's modulepreload polyfill, which reads
-    // `document` as it loads, and every preview in the worker failed
     assert.match(
-      engineWorkerLoadErrors(report(true), dist).join(),
-      /assets\/engine\.js .*assets\/links\.js.*modulepreload polyfill/,
+      engineWorkerLoadErrors(report, dist).join(),
+      /assets\/engine\.js .*document is not defined[^]*links\.js/,
     )
   } finally {
     rmSync(dist, { recursive: true, force: true })

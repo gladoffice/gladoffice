@@ -9,19 +9,21 @@
  *
  * Semantics of a text range carrying BOTH marks (inserted while tracking,
  * then deleted while tracking): the text never existed in the base document,
- * so both accepting and rejecting remove it.
+ * so Accept All and Reject All both remove it.
  */
 import { Extension, type Editor } from '@tiptap/core'
 import type { RevisionInfo } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
+import { CellSelection } from '@tiptap/pm/tables'
+import { Plugin, PluginKey, type Selection, TextSelection } from '@tiptap/pm/state'
 import { wordNow } from '@gladoffice/platform/wall-time'
 import { t } from '../i18n/locale'
-import { recordable, recordChanges, type TrackedEdit } from './record-changes'
+import { recordable, withoutReopened, recordChanges, type TrackedEdit } from './record-changes'
 import {
   isIgnored,
   isParagraph,
   markRevision,
+  outlivesRow,
   type RevisionRange,
   takesFormat,
   TRACK_IGNORE,
@@ -35,7 +37,24 @@ export {
   TRACK_IGNORE,
   type RevisionRange,
 } from './revision-fields'
-export { applyRevisions } from './settle-revisions'
+export { applyRevisions, hasWayBack, withWholeSplits } from './settle-revisions'
+
+/** runs `edit`; with `track`, it is recorded under that author, whether or not the user's edits are */
+export function withTrackRecorder<T>(
+  editor: Editor,
+  track: { author: string } | null | undefined,
+  edit: () => T,
+): T {
+  const storage = editor.storage.trackChanges as { enabled: boolean; author: string } | undefined
+  if (!track || !storage) return edit()
+  const { enabled, author } = storage
+  Object.assign(storage, { enabled: true, author: track.author })
+  try {
+    return edit()
+  } finally {
+    Object.assign(storage, { enabled, author })
+  }
+}
 
 /**
  * The tracked changes in document order. One author's changes of one kind that touch are one: a
@@ -48,7 +67,7 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
   // Text ins/del marks inside such a row/cell belong to the same revision and
   // are suppressed in the text pass (Word: one revision per inserted/deleted row).
   const tableRevs: RevisionRange[] = []
-  const suppressed: Array<{ from: number; to: number; kind: 'ins' | 'del' }> = []
+  const suppressed: Array<{ from: number; to: number; kind: 'ins' | 'del'; author: string }> = []
   doc.forEach((node, pos) => {
     const revision = node.attrs?.blockRevision as {
       kind?: 'ins' | 'del'
@@ -63,9 +82,10 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
       author: revision.author ?? '',
       ...(revision.date ? { date: revision.date } : {}),
     })
-    suppressed.push({ from: pos, to: pos + node.nodeSize, kind: revision.kind })
+    const { kind, author = '' } = revision
+    suppressed.push({ from: pos, to: pos + node.nodeSize, kind, author })
   })
-  doc.descendants((node, pos) => {
+  doc.descendants((node, pos, parent, index) => {
     const name = node.type.name
     if (name !== 'docTableRow' && name !== 'docTableCell' && name !== 'docTableHeader') return
     const isRow = name === 'docTableRow'
@@ -88,14 +108,23 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
       author: rev.author ?? '',
       ...(rev.date ? { date: rev.date } : {}),
     })
-    suppressed.push({ from: pos, to: pos + node.nodeSize, kind: rev.kind })
+    const { kind, author = '' } = rev
+    const add = (from: number, { nodeSize }: PmNode) =>
+      suppressed.push({ from, to: from + nodeSize, kind, author })
+    const goesOn = (cell: PmNode) => outlivesRow(parent!, index, cell)
+    if (!isRow || !node.children.some(goesOn)) add(pos, node)
+    else node.forEach((cell, offset) => goesOn(cell) || add(pos + 1 + offset, cell))
   })
   // inserted text deleted inside such a block is a change of its own: settling one leaves the other
-  const isSuppressed = (pos: number, kind: 'ins' | 'del' | 'both') =>
-    suppressed.some((s) => pos >= s.from && pos < s.to && s.kind === kind)
+  const isSuppressed = (pos: number, kind: 'ins' | 'del' | 'both', author: string) =>
+    suppressed.some((s) => pos >= s.from && pos < s.to && s.kind === kind && s.author === author)
 
   // First pass: collect paragraph revisions at any depth, including table cells.
   doc.descendants((node, pos) => {
+    if (node.attrs.prChange) {
+      const { author, date } = node.attrs.prChange as RevisionInfo
+      out.push({ from: pos, to: pos + node.nodeSize, kind: 'tablePrChange', author, date })
+    }
     if (!isParagraph(node)) return
     const pPrChange = node.attrs?.pPrChange as string | null
     if (pPrChange) {
@@ -123,21 +152,51 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
   let opens = 0
   /** the last of each kind: a format change stands beside the insertion or deletion of its text */
   const last: Partial<Record<RevisionRange['kind'], RevisionRange>> = {}
-  const add = (from: number, to: number, kind: RevisionRange['kind'], by: RevisionInfo) => {
+  const moves = new Map<string, RevisionRange[]>()
+  const add = (
+    from: number,
+    to: number,
+    kind: RevisionRange['kind'],
+    by: RevisionInfo,
+    insertedBy?: string,
+  ) => {
     const author = String(by.author ?? '')
     const prev = last[kind]
     const touches = prev?.to === from || (from === opens + 1 && prev?.to === opens)
-    if (prev && touches && prev.author === author) prev.to = to
-    else
-      out.push(
-        (last[kind] = { from, to, kind, author, ...(by.date ? { date: String(by.date) } : {}) }),
-      )
+    const move = kind === 'moveFrom' || kind === 'moveTo' ? by.move : undefined
+    // Word leaves the name off the paragraph mark after the moved text.
+    if (
+      prev &&
+      touches &&
+      prev.author === author &&
+      prev.insertedBy === insertedBy &&
+      (prev.move === move || move === '')
+    ) {
+      prev.to = to
+      return
+    }
+    const range: RevisionRange = { from, to, kind, author, insertedBy, move }
+    if (by.date) range.date = String(by.date)
+    out.push(range)
+    last[kind] = range
+    if (move && author) {
+      const key = JSON.stringify([author, move])
+      const group = moves.get(key) ?? []
+      group.push(range)
+      moves.set(key, group)
+    }
   }
   const addContent = (from: number, to: number, ins?: RevisionInfo, del?: RevisionInfo) => {
     const kind = ins && del ? 'both' : ins ? 'ins' : 'del'
-    if (isSuppressed(from, kind)) return
     const by = (del ?? ins)!
-    add(from, to, by.move && kind !== 'both' ? (del ? 'moveFrom' : 'moveTo') : kind, by)
+    if (isSuppressed(from, kind, by.author ?? '')) return
+    add(
+      from,
+      to,
+      by.move != null && kind !== 'both' ? (del ? 'moveFrom' : 'moveTo') : kind,
+      by,
+      kind === 'both' ? (ins!.author ?? '') : undefined,
+    )
   }
   doc.descendants((block, start) => {
     if (!block.isTextblock) return
@@ -154,6 +213,11 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
     const end = start + block.nodeSize
     if (ins || del) addContent(end - 1, end, ins ?? undefined, del ?? undefined)
   })
+  for (const group of moves.values()) {
+    const [a, b, extra] = group
+    if (!a || !b || extra || a.kind === b.kind) continue
+    ;[a.partner, b.partner] = [{ ...b }, { ...a }]
+  }
   out.push(...tableRevs)
   return out.sort((a, b) => a.from - b.from)
 }
@@ -169,22 +233,46 @@ export function rejectAllRevisions(editor: Editor): void {
   applyRevisions(editor, collectRevisions(editor.state.doc), 'reject', true)
 }
 
+export function revisionBy(r: RevisionRange, author: string): RevisionRange | undefined {
+  const matches = (name: string) => (name || 'unknown').toLowerCase() === author.toLowerCase()
+  if (matches(r.author)) return r
+  if (r.insertedBy !== undefined && matches(r.insertedBy))
+    return { ...r, kind: 'ins', author: r.insertedBy }
+}
+
 /** accept / reject only the revisions of one author (e.g. the AI assistant) */
 export function applyRevisionsBy(editor: Editor, author: string, mode: 'accept' | 'reject'): void {
   applyRevisions(
     editor,
-    collectRevisions(editor.state.doc).filter((r) => r.author === author),
+    collectRevisions(editor.state.doc).flatMap((r) => revisionBy(r, author) ?? []),
     mode,
   )
 }
 
-/** the revision containing the selection head, else the next one, else the first */
+// Different revisions can cover exactly the same text. Moving the caret replaces the selection.
+const navigated = new WeakMap<Selection, RevisionRange>()
+
+function selectionOf(doc: PmNode, { from, to, kind }: RevisionRange) {
+  if (kind === 'cellIns') return CellSelection.create(doc, from)
+  if (kind === 'rowIns' && doc.nodeAt(from)!.childCount === 1)
+    return CellSelection.create(doc, from + 1)
+  return TextSelection.between(doc.resolve(from), doc.resolve(to))
+}
+
 function currentRevision(editor: Editor): RevisionRange | null {
+  const { doc, selection } = editor.state
+  const target = navigated.get(selection)
+  if (target) return target
   const ranges = collectRevisions(editor.state.doc)
   if (ranges.length === 0) return null
-  const head = editor.state.selection.head
+  const { head, empty } = selection
+  const atHead = ranges.filter((r) => head >= r.from && head <= r.to)
+  if (empty && atHead.length)
+    // of several over the same text the first, as Next picks it
+    return atHead.reduce((inner, r) => (r.to - r.from < inner.to - inner.from ? r : inner))
   return (
-    ranges.find((r) => head >= r.from && head <= r.to) ??
+    ranges.find((r) => selectionOf(doc, r).eq(selection)) ??
+    atHead[0] ??
     ranges.find((r) => r.from > head) ??
     ranges[0]
   )
@@ -208,6 +296,13 @@ export function rejectCurrentRevision(editor: Editor): boolean {
 export function nextRevision(editor: Editor, dir: 1 | -1): RevisionRange | null {
   const ranges = collectRevisions(editor.state.doc)
   if (ranges.length === 0) return null
+  const target = navigated.get(editor.state.selection)
+  if (target) {
+    const index = ranges.findIndex(
+      (r) => r.from === target.from && r.to === target.to && r.kind === target.kind,
+    )
+    return ranges[(index + dir + ranges.length) % ranges.length]
+  }
   // compare range starts so adjacent revisions (shared boundary) still advance
   const anchor = editor.state.selection.from
   return dir === 1
@@ -217,8 +312,8 @@ export function nextRevision(editor: Editor, dir: 1 | -1): RevisionRange | null 
 
 export function selectRevision(editor: Editor, target: RevisionRange): void {
   const tr = editor.state.tr
-  // between: row/cell-level revision range endpoints are not text positions; snap to the nearest selectable text position
-  tr.setSelection(TextSelection.between(tr.doc.resolve(target.from), tr.doc.resolve(target.to)))
+  tr.setSelection(selectionOf(tr.doc, target))
+  navigated.set(tr.selection, target)
   tr.scrollIntoView()
   tr.setMeta(TRACK_IGNORE, true)
   editor.view.dispatch(tr)
@@ -232,6 +327,7 @@ export function gotoRevision(editor: Editor, dir: 1 | -1): RevisionRange | null 
 }
 
 export interface TrackChangesStorage {
+  warnedNested?: boolean
   enabled: boolean
   author: string
 }
@@ -338,7 +434,11 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             return null
           }
           const steps = transactions.flatMap((t) =>
-            t.steps.map((step, i) => ({ step, docBefore: t.docs[i]!, ignored: isIgnored(t) })),
+            t.steps.map((step, i) => ({
+              step: withoutReopened(step, t.docs[i]!),
+              docBefore: t.docs[i]!,
+              ignored: isIgnored(t),
+            })),
           )
           const tracked = transactions.filter((t) => t.docChanged && !isIgnored(t))
           let composing = false

@@ -10,7 +10,7 @@
   import { readTypedNumber, typedNumberText } from '@gladoffice/platform/typed-number'
   import { comboLayout, isPie, resizeChartData } from '../../chart/data'
   import { categoryText, fillChartData, readCategory } from '../../chart/data-text'
-  import { chartHolds } from './chart-room'
+  import { chartHolds, chartTextFits } from './chart-room'
   import { mayHoldTable } from '../../slides/paste-route'
   import { toast } from '../overlays.svelte'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
@@ -102,8 +102,10 @@
     e.preventDefault()
     void fillFrom(html, text)
   }
+  const names = (chart: ChartData) => [...chart.categories, ...chart.series.map((s) => s.name)]
   const apply = () => {
     const next = $state.snapshot(draft)
+    if (!chartTextFits(names(next), names(el.chart))) return
     editor.updateElements([el.id], (e) => {
       if (e.type === 'chart') e.chart = next
     })

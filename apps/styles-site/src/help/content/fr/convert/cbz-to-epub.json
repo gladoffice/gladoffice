@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Pourquoi manque-t-il des pages ?",
-      "a": "Seules les images dont l’extension est en minuscules sont utilisées : `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` et `.avif`. Une page nommée `PAGE01.JPG` est ignorée."
+      "a": "Vérifiez que chaque page se termine par `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl` ou `.avif`. Les majuscules fonctionnent aussi."
     },
     {
       "q": "Puis-je convertir un CBR ?",

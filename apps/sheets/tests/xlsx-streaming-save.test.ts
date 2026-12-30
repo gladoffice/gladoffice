@@ -46,7 +46,8 @@ describe('streaming save through the WASM engine', () => {
       ],
     })
 
-    expect(result.touchedEntries).toEqual(['xl/workbook.xml', 'xl/worksheets/sheet1.xml'])
+    const touched = ['xl/sharedStrings.xml', 'xl/workbook.xml', 'xl/worksheets/sheet1.xml']
+    expect(result.touchedEntries).toEqual(touched)
     expect(result.removedEntries).toEqual([])
     expect(result.addedEntries).toEqual([])
 
@@ -59,9 +60,14 @@ describe('streaming save through the WASM engine', () => {
     const savedWorkbook = await savedZip.file('xl/workbook.xml')?.async('text')
     expect(savedWorkbook).toContain('fullCalcOnLoad="1"')
 
+    // the replaced text leaves the string table, and nothing else does
+    const strings = (zip: JSZip) => zip.file('xl/sharedStrings.xml')!.async('text')
+    expect(await strings(savedZip)).toBe(
+      (await strings(sourceZip)).replace(/<si>.*?<\/si>/s, '<si><t/></si>'),
+    )
+
     for (const path of Object.keys(sourceZip.files)) {
-      if (sourceZip.files[path]?.dir) continue
-      if (path === 'xl/worksheets/sheet1.xml' || path === 'xl/workbook.xml') continue
+      if (sourceZip.files[path]?.dir || touched.includes(path)) continue
       const [sourceBytes, savedBytes] = await Promise.all([
         sourceZip.file(path)?.async('nodebuffer'),
         savedZip.file(path)?.async('nodebuffer'),

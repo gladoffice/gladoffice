@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 //! Functions GladOffice adds to IronCalc 0.7.1 (docs/spec/editors/spreadsheet.md, Formula
 //! functions the headless engine adds): LET, HYPERLINK, FORECAST / FORECAST.LINEAR,
 //! REGEXTEST and SUMPRODUCT, with element-wise comparison and negation inside SUMPRODUCT
@@ -11,8 +12,11 @@
 //! every formula that reads its result.
 
 mod arrays;
+mod excel;
+pub(crate) use excel::decimal;
 pub(crate) use arrays::{refuse_large_range, refuse_large_text};
 mod index_array;
+mod statistics;
 mod regex_subset;
 
 #[cfg(feature = "use_regex_lite")]
@@ -698,7 +702,7 @@ impl Model<'_> {
     }
 
     /// The last row any sheet uses, worked out once per evaluation.
-    fn used_rows(&self) -> i32 {
+    pub(crate) fn used_rows(&self) -> i32 {
         if let Some(rows) = USED_ROWS.with(Cell::get) {
             return rows;
         }
@@ -921,7 +925,7 @@ impl Model<'_> {
         if args.is_empty() || args.len() > 255 {
             return CalcResult::new_args_number_error(cell);
         }
-        if args.iter().any(calls_function) {
+        if args.iter().any(|arg| !arrays::produces_array(arg) && calls_function(arg)) {
             return not_computed(cell, "SUMPRODUCT over a function's array result");
         }
         let whole = args.iter().any(has_whole_column);
@@ -986,7 +990,7 @@ impl Model<'_> {
         arg: &Node,
         cell: CellReferenceIndex,
     ) -> Result<Vec<Vec<f64>>, CalcResult> {
-        let value = self.evaluate_node_in_context(arg, cell);
+        let value = self.array_argument(arg, cell);
         let from_reference = matches!(arg, Node::ReferenceKind { .. });
         let grid = match value {
             CalcResult::Error {
@@ -1003,6 +1007,13 @@ impl Model<'_> {
         };
         if grid.iter().map(|row| row.len() as i64).sum::<i64>() > MAX_ARRAY_CELLS {
             return Err(not_computed(cell, "an array too big"));
+        }
+        if matches!(arg, Node::RangeKind { .. }) && grid.len() == 1 {
+            if let [CalcResult::String(s)] = grid[0].as_slice() {
+                if self.cast_number(s).is_some() {
+                    return Err(not_computed(cell, "SUMPRODUCT of one numeric text cell"));
+                }
+            }
         }
         let mut out = Vec::with_capacity(grid.len());
         for row in grid {

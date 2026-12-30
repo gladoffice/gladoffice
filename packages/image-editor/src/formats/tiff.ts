@@ -30,11 +30,31 @@ export function decodeTiff(bytes: Uint8Array): Pixels {
   )
   if (!page) throw new Error('not a TIFF picture')
   UTIF.decodeImage(buffer, page)
-  const rgba = Number((page.t262 as number[] | undefined)?.[0]) === 5 ? cmykToRgba(page) : UTIF.toRGBA8(page)
+  const photo = (page.t262 as number[] | undefined)?.[0]
+  const alpha = (page.t338 as number[] | undefined)?.[0]
+  const bits = (page.t258 as number[] | undefined)?.[0]
+  const rgba = photo === 5 ? cmykToRgba(page) : UTIF.toRGBA8(page)
   const pixels = {
     width: page.width,
     height: page.height,
     data: new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, page.width * page.height * 4),
+  }
+  const { data } = pixels
+  // UTIF.js assumes a single grey sample and returns associated RGB still premultiplied.
+  if ((photo === 0 || photo === 1) && (alpha === 1 || alpha === 2) && (bits === 8 || bits === 16)) {
+    const bytes = bits / 8
+    const stride = bytes * (page.t277 as number[])[0]!
+    for (let i = 0, at = bytes - 1; i < data.length; i += 4, at += stride) {
+      const grey = page.data[at]!
+      data[i] = data[i + 1] = data[i + 2] = photo === 0 ? 255 - grey : grey
+      data[i + 3] = page.data[at + bytes]!
+    }
+  }
+  if (alpha === 1 && (photo === 0 || photo === 1 || photo === 2)) {
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3]!
+      if (a && a < 255) for (let c = i; c < i + 3; c++) data[c] = (data[c]! * 255) / a
+    }
   }
   // UTIF.js leaves the Orientation tag (274) to us
   return orient(pixels, Number((page.t274 as number[] | undefined)?.[0] ?? 1))
@@ -44,7 +64,12 @@ export function decodeTiff(bytes: Uint8Array): Pixels {
  * a CMYK page (Photometric 5, 8 bits a sample) as RGBA, by the simple formula UTIF.js uses
  * without a colour library: UTIF.js reads `window` there, which a worker and Node lack
  */
-function cmykToRgba(page: { width: number; height: number; data: Uint8Array; [tag: string]: unknown }): Uint8Array {
+function cmykToRgba(page: {
+  width: number
+  height: number
+  data: Uint8Array
+  [tag: string]: unknown
+}): Uint8Array {
   const samples = Number((page.t277 as number[] | undefined)?.[0] ?? 4)
   if (Number((page.t258 as number[] | undefined)?.[0] ?? 8) !== 8 || samples < 4)
     throw new Error('not a readable CMYK TIFF: only 8 bits a sample')
@@ -66,7 +91,8 @@ function cmykToRgba(page: { width: number; height: number; data: Uint8Array; [ta
 export function encodeTiff(p: Pixels, compression: TiffCompression = 'none'): Uint8Array {
   const rgba = new Uint8Array(p.data.buffer, p.data.byteOffset, p.data.length)
   // ExtraSamples 2: the alpha is unassociated (UTIF.js says 1, premultiplied, which it is not)
-  if (compression === 'none') return new Uint8Array(UTIF.encodeImage(rgba, p.width, p.height, { t338: [2] } as never))
+  if (compression === 'none')
+    return new Uint8Array(UTIF.encodeImage(rgba, p.width, p.height, { t338: [2] } as never))
   const row = p.width * 4
   // strips of about 128 KB before compression
   const rows = Math.max(1, Math.min(p.height, Math.floor((128 * 1024) / row)))
@@ -75,30 +101,32 @@ export function encodeTiff(p: Pixels, compression: TiffCompression = 'none'): Ui
     const strip = rgba.slice(y * row, Math.min(p.height, y + rows) * row)
     // Predictor 2: each sample less the same sample of the pixel to its left, right to left
     for (let start = 0; start < strip.length; start += row)
-      for (let i = start + row - 1; i >= start + 4; i--) strip[i] = (strip[i]! - strip[i - 4]!) & 0xff
+      for (let i = start + row - 1; i >= start + 4; i--)
+        strip[i] = (strip[i]! - strip[i - 4]!) & 0xff
     strips.push(compression === 'lzw' ? lzw(strip) : zlibSync(strip, { level: 9 }))
   }
   // the same tags as UTIF.encodeImage, with the strips' compression, predictor and places
   // UTIF.js's IFD type also names the decoded picture's fields, which a directory to write has not
-  const ifd = (offsets: number[]): Parameters<typeof UTIF.encode>[0][number] => ({
-    t256: [p.width],
-    t257: [p.height],
-    t258: [8, 8, 8, 8],
-    t259: [compression === 'lzw' ? 5 : 8],
-    t262: [2],
-    t273: offsets,
-    t277: [4],
-    t278: [rows],
-    t279: strips.map((s) => s.length),
-    t282: [[72, 1]],
-    t283: [[72, 1]],
-    t284: [1],
-    t286: [[0, 1]],
-    t287: [[0, 1]],
-    t296: [1],
-    t317: [2],
-    t338: [2],
-  }) as unknown as Parameters<typeof UTIF.encode>[0][number]
+  const ifd = (offsets: number[]): Parameters<typeof UTIF.encode>[0][number] =>
+    ({
+      t256: [p.width],
+      t257: [p.height],
+      t258: [8, 8, 8, 8],
+      t259: [compression === 'lzw' ? 5 : 8],
+      t262: [2],
+      t273: offsets,
+      t277: [4],
+      t278: [rows],
+      t279: strips.map((s) => s.length),
+      t282: [[72, 1]],
+      t283: [[72, 1]],
+      t284: [1],
+      t286: [[0, 1]],
+      t287: [[0, 1]],
+      t296: [1],
+      t317: [2],
+      t338: [2],
+    }) as unknown as Parameters<typeof UTIF.encode>[0][number]
   // the directory's size does not depend on the offsets' values: measured once, then written with them
   const head = UTIF.encode([ifd(strips.map(() => 0))]).byteLength
   const offsets: number[] = []

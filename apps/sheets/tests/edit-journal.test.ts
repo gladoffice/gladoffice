@@ -20,6 +20,7 @@ import {
   fromNeutralStyle,
   journalEntriesInRange,
   journalSize,
+  mutationNumber,
   recordPageSetup,
   recordProtectedRangesChange,
   recordSetNumfmt,
@@ -52,7 +53,42 @@ import {
   toSaveTableAdds,
   toSaveSheetOps,
   toSaveStructuralOps,
+  type EditJournal,
 } from '../src/renderer/edit-journal'
+
+describe('Undo of the first value a cell got', () => {
+  const record = (
+    journal: EditJournal,
+    cell: object,
+    params: object,
+    undone: readonly object[] = [],
+  ) => {
+    journal.step = { mutation: mutationNumber(params), undone: undone.map(mutationNumber) }
+    return recordSetRangeValues(journal, 's', { 2: { 1: cell } })
+  }
+  const undone = { v: 'file', f: null, p: null, t: null }
+
+  it('gives the cell back to the file, and still reports it as changed', () => {
+    const journal = createEditJournal()
+    const typed = {}
+    record(journal, { v: 'x' }, typed)
+    const [entry] = record(journal, undone, {}, [typed])
+    expect(entry).toMatchObject({ hasValue: true, value: 'file' })
+    expect(toSaveEdits(journal)).toEqual([])
+  })
+
+  it('of a later value, or of one a save has written, is an edit', () => {
+    const [first, second] = [{}, {}]
+    const journal = createEditJournal()
+    record(journal, { v: 'x' }, first)
+    record(journal, { v: 'y' }, second)
+    record(journal, { ...undone, v: 'x' }, {}, [second])
+    expect(toSaveEdits(journal)).toMatchObject([{ writeValue: true, value: 'x' }])
+    const saved = createEditJournal()
+    record(saved, undone, {}, [first])
+    expect(toSaveEdits(saved)).toMatchObject([{ writeValue: true, value: 'file' }])
+  })
+})
 
 describe('bulk constant-fill journal', () => {
   it('stores a whole-column fill as one save entry', () => {
@@ -335,6 +371,15 @@ describe('recordSetRangeValues cell types', () => {
     })
     const [edit] = toSaveEdits(journal)
     expect(edit?.style).toEqual({ bold: true })
+  })
+
+  it('leaves no pending edit after an undo brings a held cell back', () => {
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, 'sheet-1', { 1: { 2: { v: 5, f: null, p: null } } })
+    expect(journalSize(journal)).toBe(1)
+    const back = { v: 12, f: null, p: null, custom: { held: true } }
+    expect(recordSetRangeValues(journal, 'sheet-1', { 1: { 2: back } })).toHaveLength(1)
+    expect(journalSize(journal)).toBe(0)
   })
 
   it('leaves no pending edit after an undo removes a format-only edit', () => {

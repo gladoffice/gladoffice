@@ -68,13 +68,14 @@ export interface Voice {
   repeatStart: boolean
   lyricNotes: { item: Item; bar: VoiceBar }[]
   /** the last `w:` lines' notes, how many verses they are, and the last one's words */
-  lyricBlock?: { notes: { item: Item; bar: VoiceBar }[]; verse: number; text: string }
+  lyricBlock?: { notes: Voice['lyricNotes']; verse: number; text: string; version: string }
 }
 export interface Section {
   label: string
   name?: string
 }
 export interface Tune {
+  lyrics?: import('../lyric-versions').LyricVersions
   x?: number
   /** the clef the header's K: names: the voices' unless their V: names one */
   clef?: TrackClef

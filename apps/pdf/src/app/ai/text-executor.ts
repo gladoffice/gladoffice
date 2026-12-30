@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolDef } from '@gladoffice/platform';
-import { redactExactTexts } from '@/engine/pdfdoc/page-tools-redaction';
-import { findTextPlaces, type Redacted } from '@/engine/pdfium/text-places';
-import { PdfError } from '@/engine/errors';
+import type { Redacted } from '@/engine/pdfium/text-places';
+import { isPdfError } from '@/engine/errors';
 import { onPages } from '@/app/document/edits';
-import { readDocument, runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { ensureFontsForText } from '@/engine/fonts/fallback';
 import { openForEditing, readPage, serialize } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
-import { encodeJpegInBrowser as encodeJpeg } from '@/engine/text/util/jpegEncoder';
+import { runRedaction } from '@/app/protect/redaction';
 import { PdfAgentFailure } from './page-executor';
 
 export const PDF_TEXT_TOOLS: readonly AgentToolDef[] = [
@@ -177,31 +176,17 @@ export function executePdfTextOperation(
 }
 
 /** Redacts the operations together, in one history entry. */
-export async function executePdfRedaction(
+export function executePdfRedaction(
   operations: PdfTextOperation[],
   guard: DocumentOpGuard & { assertCurrent(): void },
 ): Promise<Redacted | null> {
-  const { password } = documentStore.getState();
-  let done!: Awaited<ReturnType<typeof redactExactTexts>>;
-  const ok = await runBytesOp(
+  return runRedaction(
     `redact: ${onPages(operations.map((operation) => operation.index))}`,
-    async (bytes) => {
-      try {
-        done = await redactExactTexts(bytes, operations, password, encodeJpeg);
-        guard.assertCurrent();
-        return done.bytes;
-      } catch (error) {
-        // The engine's refusals are application-written messages.
-        if (error instanceof PdfError && error.code === 'UNSUPPORTED')
-          throw new PdfAgentFailure('unsupported', error.message);
-        throw error;
-      }
-    },
+    'redactTexts',
+    [operations],
     guard,
+    // The engine's refusals are application-written messages.
+    (error) =>
+      isPdfError(error, 'UNSUPPORTED') ? new PdfAgentFailure('unsupported', error.message) : error,
   );
-  const found = operations.map((operation) => operation.find);
-  if (!ok) return null;
-  const places = await readDocument('redactApply', (doc) => findTextPlaces(doc, found));
-  const pictures = done.pictures.map((page) => page + 1);
-  return places && { places, pictures, removed: done.removed };
 }

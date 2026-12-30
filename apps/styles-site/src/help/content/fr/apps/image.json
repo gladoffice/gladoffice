@@ -11,11 +11,11 @@
     },
     {
       "label": "Taille maximale",
-      "text": "4096 px sur le côté le plus long. Une image plus grande est réduite à l’ouverture."
+      "text": "Chrome et Edge sur ordinateur acceptent jusqu’à 8192 px par côté et 50 mégapixels au total. Ailleurs, la limite est de 4096 px par côté. Les images plus grandes sont réduites à l’ouverture."
     },
     {
       "label": "Nouvelle image",
-      "text": "Dans la carte de démarrage, définissez la largeur et la hauteur (jusqu’à 4096 px, ou choisissez l’un des cinq préréglages) et un fond blanc ou transparent."
+      "text": "Dans la carte de démarrage, définissez la largeur et la hauteur (jusqu’aux limites ci-dessus, ou l’un des cinq préréglages) et un fond blanc ou transparent."
     },
     {
       "label": "Zoom",
@@ -134,19 +134,19 @@
           "text": "Les formats [JPEG](formats/jpg), [WebP](formats/webp) et [AVIF](formats/avif) proposent un réglage Qualité de 1 à 100. Il est initialement réglé sur 90, ou 60 pour l’AVIF. Un JPEG est enregistré sur fond blanc, car il ne gère pas la transparence. WebP propose aussi **Sans perte**."
         },
         {
-          "text": "GladOffice utilise ses propres encodeurs pour l’AVIF et le WebP sans perte, quel que soit le navigateur. Pour le WebP avec perte, il utilise celui du navigateur."
+          "text": "L’AVIF et le WebP sans perte sont écrits avec des encodeurs intégrés dans tous les navigateurs ; le WebP avec perte utilise celui du navigateur."
         },
         {
-          "text": "Le format [PSD](formats/psd) réenregistre tous ces éléments : le texte sous forme de calques de texte Photoshop et les formes sous forme de calques de forme vectoriels. Il inclut une copie aplatie pour les autres logiciels. L’ombre d’un texte n’est enregistrée que dans ses pixels : à la réouverture, elle n’est plus réglable. Tous les autres formats, sauf GIF, enregistrent l’image telle qu’elle s’affiche, avec les calques aplatis."
+          "text": "Le format [PSD](formats/psd) réenregistre tous ces éléments, le texte sous forme de calques de texte Photoshop et les formes sous forme de calques de forme vectoriels, avec une copie aplatie pour les autres logiciels. L’ombre d’un texte n’est enregistrée que dans ses pixels : un texte rouvert ne l’a donc plus comme réglage. Les formats GIF, PNG et WebP peuvent conserver une animation. Les autres formats aplatissent l’image."
         },
         {
-          "text": "Le [GIF](formats/gif) conserve la durée de chaque image et le nombre de répétitions d’une animation, avec 16 à 256 couleurs par image et un tramage facultatif. Une image composée de calques simples devient un GIF en boucle, à raison d’une image par calque visible. Fichier › Exporter les calques en images… enregistre chaque calque en PNG dans un même ZIP."
+          "text": "Le [GIF](formats/gif) conserve la durée de chaque image et le nombre de répétitions d’une animation, avec 16 à 256 couleurs par image et un tramage facultatif. L’enregistrement d’un GIF fixe aplatit ses calques, sauf si vous définissez une durée d’image. Fichier › Exporter les calques en images… enregistre chaque calque d’image en PNG dans un même ZIP."
         },
         {
           "text": "Le [TIFF](formats/tiff) est enregistré sans compression, sauf si vous choisissez LZW ou Deflate dans **Compression**."
         },
         {
-          "text": "[ICO](formats/ico) contient l’image à 16, 32, 48 et 256 px, ajustée à un carré. [BMP](formats/bmp) est en 32 bits non compressés. TGA est en 32 bits, ou 24 bits sans transparence, avec codage par plages."
+          "text": "Par défaut, [ICO](formats/ico) contient l’image à 16, 32, 48 et 256 px, chacune ajustée à un carré. [BMP](formats/bmp) est en 32 bits non compressés. TGA est en 32 bits, ou 24 bits sans transparence, avec codage par plages."
         }
       ]
     },
@@ -162,7 +162,7 @@
       "h2": "Prise en charge des navigateurs",
       "list": [
         {
-          "text": "HEIC s’ouvre dans Safari ainsi que Chrome ou Edge sous Windows ou macOS. Firefox et la plupart des navigateurs Linux ne peuvent pas l’ouvrir."
+          "text": "HEIC s’ouvre dans Safari ainsi que dans Chrome ou Edge sous Windows ou macOS avec prise en charge de HEVC. Firefox et la plupart des navigateurs Linux ne peuvent pas l’ouvrir."
         },
         {
           "text": "Safari n’a pas d’encodeur WebP. Enregistrer sous ne propose donc pas ce format dans Safari. Si vous modifiez un WebP, il est enregistré en PNG à côté de l’original."
@@ -205,7 +205,7 @@
   "faq": [
     {
       "q": "Quels fichiers Remplissage par IA, Supprimer l’arrière-plan et Reconnaître le texte téléchargent-ils, et d’où viennent-ils ?",
-      "a": "À la première utilisation, chaque outil télécharge ses propres fichiers depuis le site de GladOffice et les conserve sur votre appareil pour fonctionner hors ligne. Supprimer en un clic télécharge environ 5 MB (le modèle U²-Net de 2,4 MB et son environnement d’exécution). Remplissage par IA télécharge environ 14 MB (le modèle MI-GAN et le même environnement). Reconnaître le texte télécharge son moteur et le fichier de la langue choisie, soit environ 0,4 à 3 MB chacun. Une barre indique la progression."
+      "a": "À la première utilisation, chaque outil télécharge une fois ses propres fichiers depuis le site de GladOffice et les conserve sur votre appareil pour fonctionner hors ligne. Supprimer en un clic télécharge environ 5 ou 7 Mo (le modèle U²-Net de 2,4 Mo et son moteur d’exécution), Remplissage par IA environ 14 Mo pour le modèle MI-GAN et le même moteur. Reconnaître le texte télécharge son moteur et les fichiers de langue pour l’anglais et la langue choisie. Une barre indique la progression du téléchargement."
     },
     {
       "q": "Les outils d’IA nécessitent-ils une clé de fournisseur d’IA ?",

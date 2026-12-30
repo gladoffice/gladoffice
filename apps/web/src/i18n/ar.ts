@@ -302,6 +302,7 @@ export default {
   pickerFailedDownload:
     'تعذّر فتح مربع حوار الحفظ في المتصفح، لذلك يجري تنزيل «{name}» بدلاً من ذلك. تحقق من تنزيلات المتصفح.',
   savedName: 'تم حفظ «{name}».',
+  savedWithoutFonts: 'تم الحفظ. قد تعرض الأجهزة الأخرى خطوطًا مختلفة لتعذّر تضمين {fonts}.',
   downloadedButNoRecovery: 'بدأ التنزيل، لكن تعذّر تحديث نسخة الاسترداد في المتصفح: {error}',
   savedButNoRecovery: 'تم حفظ الملف، لكن تعذّر تحديث نسخة الاسترداد في المتصفح: {error}',
   saveFailed: 'تعذّر حفظ «{name}»: {error}',
@@ -329,6 +330,8 @@ export default {
   convertReasonTooLong: 'استغرق التحويل وقتًا طويلًا',
   convertReasonNoVideo: 'لا يدعم هذا المتصفح تصدير الفيديو',
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
+  errorDiskFull:
+    'القرص ممتلئ. حرّر مساحة وأعد المحاولة، أو احفظ مستندًا مفتوحًا في مكان آخر باستخدام «حفظ باسم».',
   languageSaveFailed: 'لا يسمح هذا المتصفح بحفظ اختيار اللغة.',
   recoveryAvailable: 'تتوفر نسخة استرداد محلية من «{name}».',
   recoveryAvailableMany: 'أعمال غير محفوظة من جلسة سابقة. عدد المستندات: {n}.',
@@ -336,10 +339,15 @@ export default {
   discardRecovery: 'حذف',
   restored:
     'الملفات المستعادة من الاسترداد المحلي: {n}. احفظ نسخة للاحتفاظ بعملك خارج هذا المتصفح.',
+  openedWithoutChanges: 'تم الفتح من دون أحدث التغييرات لأنه لم يُعثر على نسخة استرداد: {names}.',
   safariKeepsCopies: 'يحتفظ Safari بالنسخ غير المحفوظة لمدة 7 أيام؛ ثبّت التطبيق للاحتفاظ بها.',
   restoreTabsFailed: 'تعذّرت استعادة علامات التبويب المفتوحة: {error}',
   tabsNotReopened:
     'لم تتم إعادة فتح: {names}. يمكنك الفتح من «الملفات الأخيرة»؛ وقد يطلب المتصفح الإذن.',
+  openedStoredCopy:
+    'تعذّرت قراءة: {names}. فُتحت بدلًا من ذلك النسخة التي يحتفظ بها GladOffice؛ وقد يكون الملف أحدث منها.',
+  openedCutOffSave:
+    'انقطعت عملية الحفظ الأخيرة: {names}. قد تكون بعض الصفحات أو الأوراق مفقودة أو من النسخة السابقة لها. تحقق من المحتوى ثم احفظ مرة أخرى. ستبقى المفقودة منها في المجلد.',
   updateReady: 'يتوفر إصدار جديد من GladOffice. أعد التحميل لاستخدام الإصدار الجديد.',
   newVersionReload: 'يتوفر إصدار جديد من GladOffice. أعد التحميل للمتابعة.',
   reload: 'إعادة التحميل',
@@ -535,6 +543,8 @@ export default {
   installAppImageNote: 'AppImage: اسمح أولًا بتشغيله كبرنامج من خصائص الملف.',
   installWindowsNote:
     'غير موقّع بعد: إذا ظهر تحذير من Windows، فاختر مزيد من المعلومات › تشغيل على أي حال.',
+  installMacNote:
+    'غير موقّع بعد، ولأجهزة Apple silicon فقط: إذا حظره macOS، فأغلق التحذير، ثم اختر إعدادات النظام › الخصوصية والأمن › فتح على أية حال.',
   installMetered: 'قد يؤدي هذا الاتصال إلى رسوم على البيانات. هل تريد تنزيل نحو {size} الآن؟',
   installDownload: 'تنزيل',
   installNotNow: 'ليس الآن',
@@ -609,6 +619,7 @@ export default {
   appUpdatesDebApt: 'مثبّت من حزمة ‎.deb‎: يثبّت مُحدِّث البرامج في نظامك الإصدارات الجديدة.',
   appUpdatesDebManual:
     'مثبّت من حزمة ‎.deb‎: يخبرك GladOffice بوجود إصدار جديد ويوفّر رابط تنزيله.',
+  appUpdatesDmgManual: 'مثبّت من ملف ‎.dmg‎: يخبرك GladOffice بوجود إصدار جديد ويوفّر رابط تنزيله.',
   updateSettingTitle: 'كيف تريد تحديث GladOffice؟',
   updateSettingMode_auto: 'التحقق والتثبيت تلقائيًا (موصى به)',
   updateSettingMode_notify: 'اسألني عند توفر إصدار جديد',
@@ -627,6 +638,7 @@ export default {
     'Windows‎: الإعدادات › التطبيقات › التطبيقات المثبتة، ثم GladOffice › إلغاء التثبيت.',
   appUninstall_deb: 'Linux (.deb)‎: نفّذ {command} في الطرفية.',
   appUninstall_appimage: 'Linux (AppImage)‎: احذف ملف AppImage.',
+  appUninstall_dmg: 'macOS‎: أنهِ GladOffice، ثم انقله من مجلد التطبيقات إلى سلة المهملات.',
   guideTitle_chrome: 'Chrome على الكمبيوتر',
   guideSteps_chrome:
     'انقر على رمز التثبيت في نهاية شريط العناوين، أو افتح القائمة ⋮ › بثّ وحفظ ومشاركة › تثبيت الصفحة كتطبيق…',

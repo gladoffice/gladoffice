@@ -15,7 +15,7 @@
           "text": "V adrese fungují i názvy formátů. Adresy `/new/docx`, `/new/xlsx` a `/new/pptx` vytvoří dokument, u kterého se při prvním uložení nabídne daný formát. Adresa `/new/md` vytvoří soubor Markdown v aplikaci Kód a text."
         },
         {
-          "text": "Otevřete soubor klávesami Ctrl+O (na Macu ⌘O) nebo jej přetáhněte kamkoli do okna. Otevře se na vlastní kartě v aplikaci odpovídající jeho příponě. Pokud skryjete nadpis domovské stránky, stejnou funkci má tlačítko **+** za kartami."
+          "text": "Otevřete soubor klávesami Ctrl+O (na Macu ⌘O) nebo jej přetáhněte kamkoli do okna. Otevře se na vlastní kartě v aplikaci odpovídající jeho příponě. Soubor můžete otevřít také z nabídky **+** za kartami."
         },
         {
           "text": "Klávesy Ctrl+K (⌘K) otevřou nabídku **Příkazy**. Můžete v ní vytvořit nový dokument jakéhokoli typu, spustit hromadný převod, otevřít nebo uložit soubor, přepnout kartu, změnit motiv nebo jazyk. V aplikacích Dokument a Tabulka vloží Ctrl+K odkaz, v aplikaci Design otevře její vlastní nabídku příkazů."

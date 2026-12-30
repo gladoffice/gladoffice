@@ -41,7 +41,7 @@
       "text": "El sonido se remuestrea a 48 kHz."
     },
     {
-      "text": "Un WAV mono pasa a estéreo; uno de más de dos canales conserva los dos primeros."
+      "text": "Un WAV mono pasa a estéreo. El sonido envolvente se mezcla a estéreo."
     },
     {
       "text": "El sonido interior es Opus, no Vorbis: comprueba que tu motor de juegos o reproductor acepte Ogg Opus."

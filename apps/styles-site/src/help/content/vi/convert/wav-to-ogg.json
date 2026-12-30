@@ -41,7 +41,7 @@
       "text": "Âm thanh được lấy mẫu lại về 48 kHz."
     },
     {
-      "text": "WAV mono thành stereo; WAV có hơn hai kênh giữ hai kênh đầu."
+      "text": "WAV mono thành stereo. Âm thanh vòm được trộn thành stereo."
     },
     {
       "text": "Âm thanh bên trong là Opus, không phải Vorbis: hãy kiểm tra engine trò chơi hoặc trình phát có phát Ogg Opus không."

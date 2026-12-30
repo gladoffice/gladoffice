@@ -32,7 +32,7 @@
     {
       "glyph": "presentation",
       "title": "Widok prezentera",
-      "text": "Prezentuj pokazuje bieżący i następny slajd, notatki, numer slajdu i upływ czasu, a publiczność widzi slajdy w drugim oknie."
+      "text": "Nowe okno pokazuje bieżący i następny slajd, notatki, numer slajdu i upływ czasu, a publiczność widzi slajdy w pierwotnym oknie."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "message-square-text",
       "title": "Obrazy, komentarze oraz znajdowanie i zamienianie",
-      "text": "Dodawaj komentarze do slajdów oraz wyszukuj i zamieniaj tekst w prezentacji. Na pasku narzędzi obrazu polecenie **Usuń tło** zawiera opcję Usuń jednym kliknięciem, która wykrywa obiekt za pomocą U²-Net, modelu AI działającego na urządzeniu (około 5 MB pobieranych raz z witryny GladOffice). **Edytuj obraz** otwiera [aplikację Obraz](apps/image) nad slajdem."
+      "text": "Dodawaj komentarze do slajdów oraz wyszukuj i zamieniaj tekst w prezentacji. Na pasku narzędzi obrazu polecenie **Usuń tło** zawiera opcję Usuń jednym kliknięciem, która wykrywa obiekt za pomocą U²-Net, modelu AI działającego na urządzeniu (około 5 lub 7 MB pobieranych raz z witryny GladOffice). **Edytuj obraz** otwiera [aplikację Obraz](apps/image) nad slajdem."
     },
     {
       "glyph": "shield-check",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Czy widok prezentera wymaga dwóch ekranów?",
-      "a": "Nie, ale jest dla nich przeznaczony. Widok publiczności otwiera się w osobnym oknie; przeciągnij je na projektor i naciśnij tam F, aby włączyć pełny ekran."
+      "a": "Nie, ale jest dla nich przeznaczony. Notatki otwierają się w nowym oknie. Przenieś pierwotne okno na projektor i naciśnij tam F, aby włączyć pełny ekran."
     },
     {
       "q": "Czy widzowie mogą wpisywać liczby na slajdzie?",

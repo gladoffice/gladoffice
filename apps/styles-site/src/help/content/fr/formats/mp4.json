@@ -97,7 +97,7 @@
   "faq": [
     {
       "q": "Pourquoi mon MP4 ne se lit-il pas dans le navigateur ?",
-      "a": "Il utilise probablement un codec que le navigateur ne décode pas, comme H.265 (HEVC) dans certains navigateurs. L’application Vidéo indique alors « Cette vidéo ne peut pas être lue dans ce navigateur ». Essayez un autre navigateur ou convertissez-la sur un appareil qui la lit."
+      "a": "Le MP4 utilise probablement un codec que votre navigateur ne décode pas, comme H.265 (HEVC) dans certains navigateurs. Vous pouvez entendre le son sans voir l’image. Essayez un autre navigateur ou convertissez la vidéo sur un appareil qui la lit."
     },
     {
       "q": "MP4 et MPEG-4 sont-ils identiques ?",

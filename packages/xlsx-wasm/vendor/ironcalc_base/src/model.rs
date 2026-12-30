@@ -124,7 +124,7 @@ pub struct Model<'a> {
     /// A list of parsed formulas
     pub parsed_formulas: Vec<Vec<Node>>,
     /// A list of parsed defined names
-    pub(crate) parsed_defined_names: HashMap<(Option<u32>, String), ParsedDefinedName>,
+    pub(crate) parsed_defined_names: HashMap<(Option<u32>, String), Option<crate::expressions::token::TokenType>>,
     /// An optimization to lookup strings faster
     pub(crate) shared_strings: HashMap<String, usize>,
     /// An instance of the parser
@@ -249,6 +249,7 @@ impl<'a> Model<'a> {
         let left_result = self.evaluate_node_with_reference(left, cell);
         let right_result = self.evaluate_node_with_reference(right, cell);
         match (left_result, right_result) {
+            (err @ CalcResult::Error { .. }, _) | (_, err @ CalcResult::Error { .. }) => err,
             (
                 CalcResult::Range {
                     left: left1,
@@ -421,12 +422,10 @@ impl<'a> Model<'a> {
                 CalcResult::String(s) if text_units(&s) > MAX_TEXT => text_too_long(cell),
                 result => result,
             },
-            InvalidFunctionKind { name, args: _ } => {
-                CalcResult::new_error(Error::NAME, cell, format!("Invalid function: {name}"))
-            }
+            InvalidFunctionKind { name, args } => self.legacy_statistic(name, args, cell),
             ArrayKind(s) => CalcResult::Array(s.to_owned()),
             DefinedNameKind((name, scope, _)) => {
-                if let Ok(Some(parsed_defined_name)) = self.get_parsed_defined_name(name, *scope) {
+                if let Ok(Some(parsed_defined_name)) = self.get_parsed_defined_name(name, *scope, cell) {
                     match parsed_defined_name {
                         ParsedDefinedName::CellReference(reference) => {
                             self.evaluate_cell(reference)
@@ -537,6 +536,8 @@ impl<'a> Model<'a> {
                 }
             }
             ErrorKind(kind) => CalcResult::new_error(kind.clone(), cell, "".to_string()),
+            ParseErrorKind { message, .. } if matches!(message.as_str(), "3D reference" | "reference union") =>
+                crate::functions::gladoffice::not_computed(cell, message),
             ParseErrorKind {
                 formula,
                 message,
@@ -1745,16 +1746,39 @@ impl<'a> Model<'a> {
     }
 
     // Helper function that returns a defined name given the name and scope
-    fn get_parsed_defined_name(
+    pub(crate) fn get_parsed_defined_name(
         &self,
         name: &str,
         scope: Option<u32>,
+        cell: CellReferenceIndex,
     ) -> Result<Option<ParsedDefinedName>, String> {
+        use crate::expressions::token::TokenType;
+        use common::ParsedReference;
+        // Excel anchors relative coordinates in names at A1 and wraps each axis independently.
+        let shift = |v: &mut i32, absolute: bool, pos, limit| {
+            if !absolute { *v = (*v + pos - 2) % limit + 1; }
+        };
         let name_upper = name.to_uppercase();
 
         for (key, df) in &self.parsed_defined_names {
             if key.1.to_uppercase() == name_upper && key.0 == scope {
-                return Ok(Some(df.clone()));
+                let Some(mut token) = df.clone() else { return Ok(Some(ParsedDefinedName::InvalidDefinedNameFormula)) };
+                match &mut token {
+                    TokenType::Reference { row, column, absolute_row, absolute_column, .. } => {
+                        shift(row, *absolute_row, cell.row, LAST_ROW);
+                        shift(column, *absolute_column, cell.column, LAST_COLUMN);
+                    }
+                    TokenType::Range { left, right, .. } => for p in [left, right] {
+                        shift(&mut p.row, p.absolute_row, cell.row, LAST_ROW);
+                        shift(&mut p.column, p.absolute_column, cell.column, LAST_COLUMN);
+                    },
+                    _ => {}
+                }
+                return Ok(Some(match ParsedReference::resolve(token, Some(cell.sheet), |n| self.get_sheet_index_by_name(n)) {
+                    Ok(ParsedReference::CellReference(r)) => ParsedDefinedName::CellReference(r),
+                    Ok(ParsedReference::Range(left, right)) => ParsedDefinedName::RangeReference(Range { left, right }),
+                    Err(_) => ParsedDefinedName::InvalidDefinedNameFormula,
+                }));
             }
         }
         Ok(None)

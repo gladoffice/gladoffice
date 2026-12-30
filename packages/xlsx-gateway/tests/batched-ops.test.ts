@@ -56,6 +56,22 @@ describe('row attributes', () => {
     )
   })
 
+  it('where zeroHeight hides the rows without an element, a shown or inserted one gets its own', () => {
+    const zero = (rows: string) =>
+      `<worksheet><sheetFormatPr defaultRowHeight="15" zeroHeight="1"/><sheetData>${rows}</sheetData></worksheet>`
+    const xml = zero('<row r="1"/><row r="2"/>')
+    expect(run(xml, hide(1, 3, false))).toBe(
+      zero('<row r="1"/><row r="2"/><row r="3"/><row r="4"/>'),
+    )
+    expect(run(xml, hide(1, 3))).toBe(zero('<row r="1"/><row r="2" hidden="1"/>'))
+    expect(run(xml, size(2, 2, 20))).toBe(
+      zero('<row r="1"/><row r="2"/><row r="3" hidden="1" ht="20" customHeight="1"/>'),
+    )
+    expect(run(xml, { kind: 'insert-rows', index: 1, count: 1 })).toBe(
+      zero('<row r="1"/><row r="2"/><row r="3"/>'),
+    )
+  })
+
   it('a fitted height has no customHeight, and a span past the grid ends with it', () => {
     expect(run(sheet(''), size(0, 0, 12, true))).toBe(sheet('<row r="1" ht="12"/>'))
     expect(run(sheet(''), hide(1_048_574, 2_000_000)).match(/<row /g)).toHaveLength(2)

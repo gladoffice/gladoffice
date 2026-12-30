@@ -58,6 +58,30 @@ it('setCoverPage keeps given texts that spell a placeholder word', () => {
   editor.destroy()
 })
 
+it('setCoverPage names the sample text it leaves on the cover, and an empty text leaves it out', () => {
+  const editor = editorWith('<p>Body text.</p>')
+  const cover = (op: Record<string, unknown>) =>
+    JSON.stringify(executeOps(editor, [{ op: 'setCoverPage', ...op }]))
+  const some = cover({ preset: 'classic', title: 'Tidal Report', author: 'Ana Lee' })
+  expect(texts(editor)).toContain('Document subtitle')
+  expect(some).toContain('sample text is left on it: subtitle')
+  expect(cover({ preset: 'classic' })).toContain(
+    'sample text is left on it: title, subtitle, author',
+  )
+  const all = { title: 'Tidal Report', subtitle: '', author: 'Ana Lee' }
+  expect(cover({ preset: 'classic', ...all })).not.toContain('sample text')
+  expect(texts(editor)).not.toContain('Document subtitle')
+  // an author who shares the line with the date goes with the dot between them
+  expect(cover({ preset: 'banded', ...all, author: '' })).not.toContain('sample text')
+  expect(texts(editor).join('\n')).not.toContain('·')
+  // this preset has no line for an author
+  expect(cover({ preset: 'minimal', title: 'Tidal Report', subtitle: '' })).not.toContain(
+    'sample text',
+  )
+  expect(executeOps(editor, [{ op: 'setCoverPage', preset: 'classic', title: 7 }]).ok).toBe(false)
+  editor.destroy()
+})
+
 it('setCoverPage refuses an unknown preset and a removal without a cover', () => {
   const editor = editorWith('<p>Body text.</p>')
   const unknown = executeOps(editor, [{ op: 'setCoverPage', preset: 'fancy' }])

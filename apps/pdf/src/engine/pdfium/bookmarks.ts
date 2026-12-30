@@ -27,16 +27,33 @@ const PDFACTION_LAUNCH = 4;
 type Target = Pick<Bookmark, 'pageIndex' | 'y' | 'uri' | 'file'>;
 
 /** The page and, when the destination sets one, the vertical position, so a rewrite keeps it. */
-export function readDest(doc: PdfDocument, dest: number): Target {
+export function readPlace(
+  doc: PdfDocument,
+  dest: number,
+): { pageIndex: number; x?: number; y?: number } {
   const m = doc.m;
   const pageIndex = m.FPDFDest_GetDestPageIndex(doc.handle, dest);
   // hasX, hasY, hasZoom (FPDF_BOOL), then x, y, zoom (float)
-  const y = withAlloc(m, 24, (ptr) =>
-    m.FPDFDest_GetLocationInPage(dest, ptr, ptr + 4, ptr + 8, ptr + 12, ptr + 16, ptr + 20) &&
-    readI32(m, ptr + 4)
-      ? Math.round(readF32(m, ptr + 16) * 100) / 100
-      : undefined,
-  );
+  return withAlloc(m, 24, (ptr) => {
+    // the number of values (unsigned long), then up to four (float)
+    const view = m.FPDFDest_GetView(dest, ptr, ptr + 4);
+    const value = (k: number) => Math.round(readF32(m, ptr + 4 + k * 4) * 100) / 100;
+    // /FitH and /FitBH; PDFium gives 0 for a height left out (null)
+    if (view === 3 || view === 7) return { pageIndex, y: value(0) || undefined };
+    // /FitR
+    if (view === 5) return { pageIndex, x: value(0), y: value(3) };
+    const [x, y, zoom] = [ptr + 12, ptr + 16, ptr + 20];
+    const known = m.FPDFDest_GetLocationInPage(dest, ptr, ptr + 4, ptr + 8, x, y, zoom);
+    const at = (k: number) =>
+      known && readI32(m, ptr + k * 4)
+        ? Math.round(readF32(m, ptr + 12 + k * 4) * 100) / 100
+        : undefined;
+    return { pageIndex, x: at(0), y: at(1) };
+  });
+}
+
+export function readDest(doc: PdfDocument, dest: number): Target {
+  const { pageIndex, y } = readPlace(doc, dest);
   return y === undefined ? { pageIndex } : { pageIndex, y };
 }
 
@@ -147,16 +164,53 @@ export function bookmarksFollowPages(doc: PdfDocument): boolean {
 }
 
 /**
- * The bookmarks of `pages`, for a file of these pages. One whose page is left out stays, without
- * a target, over those it holds.
+ * The bookmarks of `pages`, for a file that has these pages from `first` on. One whose page is
+ * left out stays, without a target, over those it holds. The `whole` file also gives those of no
+ * page, with a web or mail address, but never what would start a program or open another file.
  */
-export function bookmarksOfPages(list: readonly Bookmark[], pages: readonly number[]): Bookmark[] {
-  return list.flatMap((node) => {
-    const at = node.pageIndex === null ? -1 : pages.indexOf(node.pageIndex);
-    const children = bookmarksOfPages(node.children, pages);
-    if (at < 0 && !children.length) return [];
-    return [{ ...node, pageIndex: at < 0 ? null : at, children }];
+export function bookmarksOfPages(
+  list: readonly Bookmark[],
+  pages: readonly number[],
+  first = 0,
+  whole = false,
+): Bookmark[] {
+  return list.flatMap<Bookmark>(({ title, pageIndex, y, uri, children: held }) => {
+    const at = pageIndex === null ? -1 : pages.indexOf(pageIndex);
+    const children = bookmarksOfPages(held, pages, first, whole);
+    if (at >= 0) return [{ title, pageIndex: first + at, y, children }];
+    if (!children.length && !(whole && pageIndex === null)) return [];
+    const web = whole && uri && /^(https?|mailto):/i.test(uri);
+    return [{ title, pageIndex: null, ...(web ? { uri } : {}), children }];
   });
+}
+
+/**
+ * Adds `node`, the bookmarks of `count` pages just inserted, before the first one of a later page.
+ * An outline that would pass the read limits stays as it is: the pages matter more.
+ */
+export function addBookmark(doc: PdfDocument, node: Bookmark, count: number): void {
+  const { list, complete } = readOutline(doc);
+  const at = list.findIndex(({ pageIndex }) => (pageIndex ?? -1) >= node.pageIndex! + count);
+  list.splice(at < 0 ? list.length : at, 0, node);
+  if (complete && listFits(list)) writeBookmarks(doc, list);
+}
+
+/**
+ * Every bookmark of a page that `moved` names opens the page it gives. An outline past the read
+ * limits stays as it is.
+ */
+export function moveBookmarks(doc: PdfDocument, moved: ReadonlyMap<number, number | null>): void {
+  const { list, complete } = readOutline(doc);
+  if (!complete) return;
+  const follow = (nodes: Bookmark[]): Bookmark[] =>
+    nodes.flatMap((node) => {
+      const target = moved.get(node.pageIndex!);
+      const children = follow(node.children);
+      if (target === null)
+        return children.length ? [{ title: node.title, pageIndex: null, children }] : [];
+      return [{ ...node, pageIndex: target ?? node.pageIndex, children }];
+    });
+  writeBookmarks(doc, follow(list));
 }
 
 /** A GoTo destination pointing at the top of a page (or `y` when given). */
@@ -294,7 +348,7 @@ function settle(
     if (old) moved.push([handles.get(old)!, bm]);
   }
   if (moved.length) {
-    const items = outlineItems(readCanonicalPdf(doc.saveWithoutSecurity()));
+    const items = outlineItems(readCanonicalPdf(doc.save({ withoutSecurity: true, open: true })));
     const held = new Map(handlesUnder(doc).map((bm, i) => [bm, items[i]!]));
     for (const [from, to] of moved) doc.movedBookmarks.set(to, held.get(from)!);
   }

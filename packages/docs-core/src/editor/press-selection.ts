@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Extension } from '@tiptap/core'
-import { Plugin, TextSelection } from '@tiptap/pm/state'
+import { Plugin, TextSelection, type Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { isComposing } from '@gladoffice/ui/composing'
 
@@ -19,23 +19,39 @@ export const PressSelectionSync = Extension.create({
     // order, so this flag stays up until that restore has run.
     let restorePending = false
     let restoreTimer: ReturnType<typeof setTimeout> | undefined
-    const followPress = (view: EditorView, event: MouseEvent) => {
+    /** the press whose selection ProseMirror has not read from the page yet */
+    let unread: { view: EditorView; event: MouseEvent } | undefined
+    /** where a press puts the caret; null when that is the browser's to say */
+    const placeOf = (view: EditorView, event: MouseEvent): number | null => {
       if (event.detail > 1 || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey)
-        return
+        return null
       const hit = view.posAtCoords({ left: event.clientX, top: event.clientY })
-      if (!hit) return
+      if (!hit) return null
       const { doc } = view.state
       const inside = hit.inside >= 0 ? doc.nodeAt(hit.inside) : null
-      if (inside?.isAtom || !doc.resolve(hit.pos).parent.inlineContent) return
+      if (inside?.isAtom || !doc.resolve(hit.pos).parent.inlineContent) return null
       // A press inside the current range may start dragging it; leave that to the browser.
       const { empty, from, to, head } = view.state.selection
-      if (empty ? head === hit.pos : hit.pos >= from && hit.pos <= to) return
-      view.dispatch(
-        view.state.tr.setSelection(TextSelection.create(doc, hit.pos)).setMeta('pointer', true),
-      )
+      return (empty ? head === hit.pos : hit.pos >= from && hit.pos <= to) ? null : hit.pos
     }
+    const caretAt = (tr: Transaction, pos: number) =>
+      tr.setSelection(TextSelection.near(tr.doc.resolve(pos))).setMeta('pointer', true)
     return [
       new Plugin({
+        // A redraw that changes the document (pagination, a note's number) before the press is
+        // read would write the old caret back to the page: it takes the press along.
+        appendTransaction(transactions, _, state) {
+          if (!unread || !transactions.some((tr) => tr.docChanged)) return null
+          if (transactions.some((tr) => tr.selectionSet)) return null
+          // a handle or a picture that takes the press itself prevents the browser's part
+          const place = unread.event.defaultPrevented ? null : placeOf(unread.view, unread.event)
+          unread = undefined
+          if (place === null) return null
+          return caretAt(
+            state.tr,
+            transactions.reduce((pos, tr) => tr.mapping.map(pos), place),
+          )
+        },
         // A busy browser runs a waiting key before the `selectionchange` of the click it follows:
         // Backspace would then delete at the old caret. The state takes the browser's selection
         // first, on the window, as Docs' own shortcuts listen there too; and at the release, as
@@ -44,6 +60,7 @@ export const PressSelectionSync = Extension.create({
           const { domObserver } = view as unknown as { domObserver: { flush(): void } }
           const read = (event: Event & { isComposing?: boolean }) => {
             if (!view.composing && !isComposing(event)) domObserver.flush()
+            unread = undefined
           }
           const types = ['mouseup', 'keydown', 'beforeinput', 'paste', 'cut', 'copy']
           for (const type of types) window.addEventListener(type, read, true)
@@ -65,11 +82,14 @@ export const PressSelectionSync = Extension.create({
               if (event.button !== 0) return false
               // A focus restore is already queued: move the selection to the press so the
               // restore keeps it, wherever the press's own selection report lands.
-              if (restorePending) followPress(view, event)
+              const place = restorePending ? placeOf(view, event) : null
+              if (place !== null) view.dispatch(caretAt(view.state.tr, place))
+              const press = (unread = { view, event })
               // A press that focuses the editor queues the restore after this timer, so
               // announcing the press's selection here lets ProseMirror read it first.
               const document = view.dom.ownerDocument
               setTimeout(() => {
+                if (unread === press) unread = undefined
                 if (!view.isDestroyed) document.dispatchEvent(new Event('selectionchange'))
               }, 0)
               return false

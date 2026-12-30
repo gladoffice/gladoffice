@@ -660,6 +660,8 @@ export const ja = {
   ribbonTocNoHeadings: 'ドキュメントに見出し(見出し1-6)がないため、目次を作成できません。',
   ribbonTocNotFound:
     '更新できる目次フィールドが見つかりません。まず「目次」ボタンで目次を挿入してください。',
+  ribbonTocFieldUnread:
+    '目次は更新されませんでした。フィールドに指定されたブックマークまたはレベルを読み取れませんでした。',
   ribbonTocFieldLabel: '目次フィールド',
   ribbonIndexFieldLabel: '索引フィールド',
   ribbonFootnote: '脚注の挿入',
@@ -832,6 +834,16 @@ export const ja = {
   ribbonAcceptTip: '変更を承諾(全{count}件)',
   ribbonAcceptOne: 'この変更を承諾',
   ribbonAcceptAll: 'すべての変更を承諾',
+  ribbonAlsoIn: '他の場所にもあります：{places}',
+  ribbonAlsoHeaders: 'ヘッダー',
+  ribbonAlsoFooters: 'フッター',
+  ribbonAlsoFootnotes: '脚注',
+  ribbonAlsoEndnotes: '文末脚注',
+  ribbonAlsoComments: 'コメント',
+  ribbonAlsoBody: 'テキスト ボックス、表、セクション',
+  ribbonAlsoStyles: 'スタイル',
+  ribbonAlsoLists: 'リストの定義',
+  ribbonAlsoBlocks: '文書パーツ',
   ribbonReject: '元に戻す',
   ribbonRejectTip: '変更を元に戻す(全{count}件)',
   ribbonRejectOne: 'この変更を元に戻す',
@@ -964,6 +976,11 @@ export const ja = {
   ribbonSelectCell: 'セルの選択',
   ribbonRowHeightIs: '行の高さ',
   ribbonReadOnlyEdit: 'ドキュメントは読み取り専用のため表を変更できません',
+  ribbonNestedUntracked: '入れ子になった表の編集は、変更履歴に記録されません。',
+  ribbonCellLocked:
+    'このセルには別の表または変更履歴が含まれているため、ここでは編集できません。変更履歴は、先に承諾するか元に戻すことができます。',
+  ribbonCellMarks:
+    'このセルには脚注記号、数式、またはルビが含まれているため、ここでは編集できません。',
   ribbonEditPictureInTab: '画像を新しいタブで編集',
   ribbonEditInSvgVector: 'SVGベクターエディターで編集',
   ribbonOpenInNewTab: '新しいタブで開く',

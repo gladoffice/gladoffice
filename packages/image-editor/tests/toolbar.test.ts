@@ -45,6 +45,21 @@ const flyoutOf = ($: (s: string) => HTMLElement | null, group: string) =>
 const pressed = (root: HTMLElement) =>
   root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
 
+it('Delete layer, turned off once one layer is left, hands the keyboard focus on', async () => {
+  const doc = new PictureDoc(8, 8, solid(8, 8, [255, 255, 255, 255]))
+  doc.addLayer(blank(8, 8), 'Top')
+  const { $ } = mountEditor({ doc })
+  // The column and its focus code come after the first open.
+  await vi.dynamicImportSettled()
+  const button = $<HTMLButtonElement>('[data-command="image.layers.delete"]')!
+  button.focus()
+  await fireEvent.keyDown(button, { key: 'Enter' })
+  await fireEvent.click(button)
+  await waitFor(() => expect(button.disabled).toBe(true))
+  await waitFor(() => expect($('.pe-layers')!.contains(document.activeElement)).toBe(true))
+  expect(document.activeElement).not.toBe(button)
+})
+
 describe('tool rail', () => {
   it('the rail shows one button a group and the flyout chooses another tool of the group', async () => {
     const { root, $ } = mountEditor({ packs: [] })
@@ -117,6 +132,17 @@ describe('tool rail', () => {
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('patch'),
     )
+    // Home and End go to its ends, the arrow keys on past them
+    const rows = [...root.querySelectorAll('[data-pe-flyout] [role^="menuitem"]')]
+    for (const [key, row] of [
+      ['End', rows.at(-1)],
+      ['ArrowDown', rows[0]],
+      ['ArrowUp', rows.at(-1)],
+      ['Home', rows[0]],
+    ] as const) {
+      await press(key, {}, document.activeElement!)
+      expect(document.activeElement, key).toBe(row)
+    }
     // Escape closes it and gives the focus back to the button
     await press('Escape', {}, document.activeElement!)
     expect($('[data-pe-flyout]')).toBeNull()
@@ -304,10 +330,12 @@ describe('tool rail', () => {
         ).toBeNull()
       }
     // one row of a fixed height that scrolls sideways instead of wrapping
-    const rule = /\n {2}\.pe-options \{([^}]*)\}/.exec(source)![1]!
-    expect(rule).toMatch(/flex-wrap: nowrap/)
+    const rule = [...source.matchAll(/\n {2}\.pe-options(?:,\n[^{]*)? \{([^}]*)\}/g)]
+      .map((found) => found[1])
+      .join('')
+    expect(rule).not.toMatch(/flex-wrap/)
     expect(rule).toMatch(/\bheight: \d+px/)
-    expect(rule).toMatch(/overflow-x: auto/)
+    expect(rule).toMatch(/overflow: auto hidden/)
     expect(rule).toMatch(/white-space: nowrap/)
   })
 

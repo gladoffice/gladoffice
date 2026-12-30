@@ -3,6 +3,7 @@
 <!-- Insert > Icons: a categorised, searchable gallery. A pick goes in as a
      transparent PNG through the picture pipeline. -->
 <script lang="ts">
+  import { tabList } from '@gladoffice/ui/tab-keys'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { FluentIcon } from '@fluentui/react-icons'
   import { ICON_CATALOG, iconMarkup, rasterizeIcon } from '../../renderer/icon-catalog'
@@ -66,7 +67,12 @@
   title={t('dlgIconsTitle')}
 >
   <div class="icons-toolbar">
-    <input type="search" bind:value={query} placeholder={t('dlgIconsSearch')} />
+    <input
+      type="search"
+      bind:value={query}
+      placeholder={t('dlgIconsSearch')}
+      aria-label={t('dlgIconsSearch')}
+    />
     <div class="icons-colors" role="radiogroup" aria-label={t('dlgIconsColor')}>
       {#each COLORS as [candidate, label] (candidate)}
         <button
@@ -83,7 +89,7 @@
     </div>
   </div>
   {#if trimmed === ''}
-    <div class="dialog-tabs" role="tablist">
+    <div class="dialog-tabs" role="tablist" aria-label={t('dlgIconsTitle')} {@attach tabList}>
       {#each ICON_CATALOG as category, index (category.labelKey)}
         <button
           role="tab"

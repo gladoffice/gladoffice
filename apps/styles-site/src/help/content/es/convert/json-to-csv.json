@@ -44,7 +44,7 @@
       "text": "Los números, `true` y `false` pasan a ser texto sin formato, porque CSV no tiene tipos."
     },
     {
-      "text": "Los enteros de más de 15 o 16 dígitos pierden sus últimos dígitos porque el JSON se lee como números JavaScript."
+      "text": "Los números enteros de 16 dígitos o más pueden redondearse."
     },
     {
       "text": "El archivo es UTF-8 sin marca de orden de bytes, con comas y finales de línea LF."

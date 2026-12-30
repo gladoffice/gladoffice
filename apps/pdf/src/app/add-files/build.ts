@@ -5,9 +5,9 @@
  * (Insert) or a new one (Create). Converters load on first use.
  */
 import { t } from '@/app/i18n.svelte';
-import { A4, LETTER, createBlankDocument } from '@/engine/pdfium/create';
+import { A4, LETTER } from '@/engine/pdfium/create';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { deletePages } from '@/engine/pdfium/pages';
+import { getPdfium } from '@/engine/pdfium/module';
 import { assertCopyAllowed } from '@/engine/pdfium/security';
 import { isPdfError } from '@/engine/errors';
 import { pictureToPdf } from '@/picture-pdf';
@@ -164,12 +164,11 @@ export async function preparePieces(
 
 /** A new PDF made of the pieces. */
 export async function buildPdf(pieces: readonly Piece[]): Promise<Uint8Array> {
-  // PDFium cannot open a document without pages: start with one and drop it.
-  const doc = await PdfDocument.open(await createBlankDocument(1));
+  // Deleting a temporary first page would copy the whole output to close the xref gap.
+  const doc = PdfDocument.empty(await getPdfium());
   try {
-    const added = await insertPieces(doc, pieces, 1);
+    const added = await insertPieces(doc, pieces, 0);
     if (!added) throw new UserFacingError(t('addFiles.error.empty'));
-    deletePages(doc, [0]);
     return doc.save();
   } finally {
     doc.dispose();

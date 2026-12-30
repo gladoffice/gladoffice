@@ -651,6 +651,8 @@ export const fr = {
     'Aucun titre (Titre 1-6) dans le document, impossible de générer une table des matières.',
   ribbonTocNotFound:
     "Aucun champ de table des matières à mettre à jour ; insérez-en une d'abord avec le bouton « Table des matières ».",
+  ribbonTocFieldUnread:
+    'La table n’a pas été mise à jour : le signet ou les niveaux indiqués par son champ sont illisibles.',
   ribbonTocFieldLabel: 'Champ de table des matières',
   ribbonIndexFieldLabel: "Champ d'index",
   ribbonFootnote: 'Insérer une note de bas de page',
@@ -825,6 +827,16 @@ export const fr = {
   ribbonAcceptTip: 'Accepter les modifications ({count} au total)',
   ribbonAcceptOne: 'Accepter cette modification',
   ribbonAcceptAll: 'Accepter toutes les modifications',
+  ribbonAlsoIn: 'Également dans : {places}',
+  ribbonAlsoHeaders: 'en-têtes',
+  ribbonAlsoFooters: 'pieds de page',
+  ribbonAlsoFootnotes: 'notes de bas de page',
+  ribbonAlsoEndnotes: 'notes de fin',
+  ribbonAlsoComments: 'commentaires',
+  ribbonAlsoBody: 'zones de texte, tableaux et sections',
+  ribbonAlsoStyles: 'styles',
+  ribbonAlsoLists: 'définitions de liste',
+  ribbonAlsoBlocks: 'blocs de construction',
   ribbonReject: 'Refuser',
   ribbonRejectTip: 'Refuser les modifications ({count} au total)',
   ribbonRejectOne: 'Refuser cette modification',
@@ -964,6 +976,12 @@ export const fr = {
   ribbonRowHeightIs: 'La hauteur est',
   ribbonReadOnlyEdit:
     'Le document est en lecture seule ; les tableaux ne peuvent pas être modifiés',
+  ribbonNestedUntracked:
+    'Le suivi des modifications n’enregistre pas les modifications dans les tableaux imbriqués.',
+  ribbonCellLocked:
+    'Cette cellule de tableau ne peut pas être modifiée ici, car elle contient un autre tableau ou des modifications suivies. Les modifications suivies peuvent d’abord être acceptées ou refusées.',
+  ribbonCellMarks:
+    'Cette cellule de tableau ne peut pas être modifiée ici, car elle contient un appel de note de bas de page, une équation ou un guide phonétique.',
   ribbonEditPictureInTab: 'Modifier l’image dans un nouvel onglet',
   ribbonEditInSvgVector: 'Modifier dans l’éditeur SVG vectoriel',
   ribbonOpenInNewTab: 'Ouvrir dans un nouvel onglet',

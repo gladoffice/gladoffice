@@ -182,7 +182,7 @@ async function apply(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { text, source } = readOpsInput(args, ctx)
-  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'music')
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source, ctx.warn), 'music')
   const suggest = (f: OpFailure) => opSuggestion(f, 'music')
   // the first op sent alone in a batch of several is named, as the editor's agent names it
   const alone = sentAloneFailure(ops)

@@ -153,6 +153,46 @@ it('the command line and the assistant name the pages that became pictures', asy
   );
 });
 
+it('the redaction ops that follow one another in a batch are marked before one makes the page a picture', async () => {
+  const run = (...ops: Record<string, unknown>[]) =>
+    applyPdfOps(page(), ops, { readFile: () => new Uint8Array() });
+  const area = { op: 'pdf_redact_area', areas: [{ page: 1, rect: MARK }] };
+  const words = (find: string) => ({ op: 'pdf_redact_text', page: 1, find });
+  for (const first of [area, words('Secret')]) {
+    const done = await run(first, words('Public words'));
+    if (!done.ok) throw new Error(done.failure.error);
+    expect(done.records).toHaveLength(2);
+    expect(done.warnings).toHaveLength(1);
+    const doc = await PdfDocument.open(done.bytes!);
+    expect(extractPageText(doc, 0)).toBe('');
+    const { data } = renderPage(doc, 0, { scale: 1 });
+    const at = (x: number, y: number) => data[4 * ((500 - y) * 400 + x)];
+    expect([at(100, 365), at(100, 265), at(200, 100)]).toEqual([0, 0, 255]);
+    doc.dispose();
+  }
+  // the op that names a text the page does not hold is the one refused
+  expect(await run(area, words('Public words'), words('Nobody'))).toMatchObject({
+    ok: false,
+    failure: { index: 2, error: '"Nobody" is not in the text of page 1' },
+  });
+});
+
+it('a text looked for on a page that is a picture is never said to be gone', async () => {
+  const words = { op: 'pdf_redact_text', page: 1, find: 'Public words' };
+  const rotate = { op: 'pdf_pages_rotate', pages: [1], quarterTurns: 1 };
+  const area = { op: 'pdf_redact_area', areas: [{ page: 1, rect: MARK }] };
+  const env = { readFile: () => new Uint8Array() };
+  const picture = await applyPdfOps(page(), [area], env);
+  if (!picture.ok) throw new Error(picture.failure.error);
+  const error = expect.stringMatching(/^page 1 is a picture, its text cannot be searched: /);
+  expect(await applyPdfOps(picture.bytes, [words], env)).toMatchObject({
+    failure: { index: 0, error },
+  });
+  expect(await applyPdfOps(page(), [area, rotate, words], env)).toMatchObject({
+    failure: { index: 2, error },
+  });
+});
+
 /** A page of 400 by 500 points, listed `count` times, with a red JPEG over its lower `height` points. */
 const scan = (height: number, count = 1) =>
   buildClassicPdf(

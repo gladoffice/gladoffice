@@ -32,7 +32,7 @@
     {
       "glyph": "presentation",
       "title": "Paparan pembentang",
-      "text": "Bentang menunjukkan slaid semasa dan seterusnya, nota, nombor slaid dan masa berlalu, sementara penonton melihat slaid dalam tetingkap kedua."
+      "text": "Tetingkap baharu menunjukkan slaid semasa dan seterusnya, nota anda, nombor slaid dan masa berlalu, sementara penonton melihat slaid dalam tetingkap asal."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "message-square-text",
       "title": "Imej, komen serta Cari dan Ganti",
-      "text": "Tambah komen pada slaid dan cari atau ganti teks di seluruh persembahan. Bar alat imej mempunyai **Alih keluar latar belakang**, dengan pilihan Alih keluar dengan sekali klik yang mengesan subjek menggunakan U²-Net, model AI pada peranti anda (kira-kira 5 MB, dimuat turun sekali daripada laman GladOffice). **Sunting imej** membuka [apl Imej](apps/image) di hadapan slaid."
+      "text": "Tambah komen pada slaid dan cari atau ganti teks di seluruh persembahan. Bar alat imej mempunyai **Alih keluar latar belakang**, dengan pilihan Alih keluar sekali klik yang mengesan subjek menggunakan U²-Net, model AI pada peranti anda (kira-kira 5 atau 7 MB, dimuat turun sekali daripada laman GladOffice). **Sunting imej** membuka [apl Imej](apps/image) di hadapan slaid."
     },
     {
       "glyph": "shield-check",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Adakah paparan pembentang memerlukan dua skrin?",
-      "a": "Tidak, tetapi ia direka untuk dua skrin. Paparan penonton dibuka dalam tetingkap sendiri, yang anda seret ke projektor dan tekan F di situ untuk skrin penuh."
+      "a": "Tidak, tetapi ia direka untuk dua skrin. Nota anda dibuka dalam tetingkap baharu. Alihkan tetingkap asal ke projektor dan tekan F di situ untuk skrin penuh."
     },
     {
       "q": "Bolehkah penonton memasukkan nombor pada slaid?",

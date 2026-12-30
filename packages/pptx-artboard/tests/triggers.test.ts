@@ -167,9 +167,12 @@ describe('effects started by a click on an object in PowerPoint', () => {
     el('title').x += 40
     const moved = await savePptxOnto(doc, base)
     expect(sequences(slide(moved.bytes))).toEqual(sequences(slide(bytes)))
-    // the object and the shape it shows get new ids
+    // so do the object and the shape it shows, recoloured: they stay the same shapes
     el('q1').color = '#123456'
     el('a2').color = '#123456'
+    const recoloured = await savePptxOnto(doc, base)
+    expect(sequences(slide(recoloured.bytes))).toEqual(sequences(slide(bytes)))
+    el('a2').animation!.duration = 1250
     const saved = await savePptxOnto(doc, base)
     await valid(saved.bytes)
     expect(saved.notice).toEqual([])
@@ -282,6 +285,8 @@ describe('effects started by a click on an object in PowerPoint', () => {
     const { doc, base, el } = await opened(inTwoVersions)
     expect(played(doc)).toEqual(PLAYED)
     el('a2').color = '#123456'
+    expect(sequences(slide((await savePptxOnto(doc, base)).bytes))).toHaveLength(4)
+    el('a2').animation!.duration = 1250
     const saved = await savePptxOnto(doc, base)
     await valid(saved.bytes)
     expect(played((await importPptx(saved.bytes)).doc)).toEqual(PLAYED)
@@ -385,6 +390,32 @@ it('a fresh export makes a group in a group the object to click on, by its first
 
 /** what a save says when effects of a kept sequence are not in it */
 const TOLD = { page: 0, kind: 'animation-effect', element: 'trigger' }
+
+it('the same button on every slide keeps its effects, and one the master draws is named', async () => {
+  const doc = quiz()
+  doc.pages.push(...[1, 2].map(() => clonePageMappingIds(doc.pages[0]!, new Map())))
+  const own = await exportPptx(doc)
+  expect(own.notice).toEqual([])
+  expect(sequences(slide(own.bytes))).toHaveLength(2)
+  // the deck's own master draws the first question
+  const { doc: deck } = await importPptx(own.bytes)
+  const q1 = deck.pages[0]!.elements.find((e) => nameOf(e) === 'q1')!
+  const layout = deck.masters!.find((m) => m.layout === deck.pages[0]!.layout)!
+  layout.page.elements.push({ ...structuredClone(q1), id: 'on-the-layout' })
+  q1.master = true
+  const shared = await exportPptx(deck)
+  await valid(shared.bytes)
+  expect(sequences(slide(shared.bytes))).toHaveLength(1)
+  const named = { page: 0, kind: 'animation-effect', element: 'trigger' }
+  expect(shared.notice).toContainEqual(named)
+  // and so does a save onto the file, for an effect given to that button later
+  const { doc: again, source } = await importPptx(shared.bytes)
+  const base = { bytes: shared.bytes, source, snapshot: structuredClone(again) }
+  const button = again.pages[0]!.elements.find((e) => e.master)!
+  const title = again.pages[0]!.elements.find((e) => nameOf(e) === 'title')!
+  title.animation = click(1, { clickOn: button.id })
+  expect((await savePptxOnto(again, base)).notice).toContainEqual(named)
+})
 
 describe('a sequence kept as it was in the file (PowerPoint has more than the model)', () => {
   const without = (page: Page, el: CanvasElement) => {

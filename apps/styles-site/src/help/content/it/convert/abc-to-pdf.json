@@ -53,7 +53,7 @@
       "text": "Le parti di `P:` si stampano una dopo l'altra nell'ordine scritto, ciascuna con nome in un riquadro. L'ordine dell'intestazione, come `AABB`, serve alla riproduzione, non alla stampa."
     },
     {
-      "text": "Direttive di formattazione (`%%…`), indicazioni testuali delle chiavi e a capo del file sono ignorati. L'app impagina secondo le larghezze naturali delle battute."
+      "text": "Direttive di formattazione (`%%…`) e a capo del file sono ignorati. L’app impagina secondo le larghezze naturali delle battute."
     },
     {
       "text": "Campi come `O:`, `R:` e `N:` non si stampano. Diteggiature, abbellimenti di tipo roll (`~`) e segni d'arcata vengono scartati. Il rapporto elenca entrambi."

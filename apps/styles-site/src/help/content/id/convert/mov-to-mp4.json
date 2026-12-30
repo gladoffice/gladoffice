@@ -54,7 +54,7 @@
     {
       "h2": "MOV harus bisa diputar dahulu",
       "paragraphs": [
-        "Aplikasi Video mengonversi yang bisa diputar browser. MOV dengan codec yang tidak didekode browser, seperti H.265 di sebagian browser atau Apple ProRes, menampilkan \"Video ini tidak dapat diputar di browser ini\" dan tidak bisa dikonversi di sana. Coba berkas yang sama di browser lain, atau pada perangkat yang merekamnya."
+        "Aplikasi Video mengonversi yang bisa diputar browser. MOV dengan codec yang tidak didekode browser, seperti H.265 di sebagian browser atau Apple ProRes, mungkin memutar suara tanpa gambar atau gagal dibuka. Coba berkas yang sama di browser lain, atau pada perangkat yang merekamnya."
       ]
     }
   ],

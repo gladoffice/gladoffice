@@ -93,7 +93,7 @@
   "faq": [
     {
       "q": "Perché il mio MP4 non si riproduce nel browser?",
-      "a": "L’MP4 probabilmente usa un codec non decodificabile dal browser, come H.265 (HEVC) in alcuni browser. L'app Video dice allora \"Questo video non può essere riprodotto in questo browser\". Prova un altro browser o converti su un dispositivo che lo riproduce."
+      "a": "L’MP4 probabilmente usa un codec che il browser non decodifica, come H.265 (HEVC) in alcuni browser. Potresti sentire l’audio senza immagine. Prova un altro browser o converti il video su un dispositivo che lo riproduce."
     },
     {
       "q": "MP4 è uguale a MPEG-4?",

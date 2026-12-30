@@ -354,6 +354,7 @@ export default {
   truncated: 'ไฟล์นี้เสียหาย: ส่วนหนึ่งของรูปภาพขาดหายไป',
   savedFlat:
     'บันทึกเป็นรูปภาพเดียวที่รวมเลเยอร์แล้ว: มีเพียงไฟล์ PSD หรือ .gladimage เท่านั้นที่เก็บเลเยอร์ไว้',
+  savedAdjustments: 'เลเยอร์ปรับแต่งต่อไปนี้ถูกบันทึกเป็นพิกเซลใน PSD: {layers}',
   rawNoPreview: 'ไฟล์ RAW จากกล้องนี้ไม่มีรูปภาพตัวอย่างให้เปิด',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'แปลงเป็นชุด',

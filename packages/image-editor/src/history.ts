@@ -100,6 +100,7 @@ export class History {
     if (this.done.length) {
       this.revisions.set(step, ++this.nextRevision)
       this.done[this.done.length - 1] = step
+      this.trim()
     }
   }
 
@@ -108,6 +109,9 @@ export class History {
     this.revisions.set(step, ++this.nextRevision)
     this.done.push(step)
     this.undone = []
+    this.trim()
+  }
+  private trim(): void {
     // the newest two stay whatever they weigh: a crop of a large picture and the Move after it
     while (this.done.length > this.maxSteps || (this.done.length > 2 && this.bytes > this.maxBytes))
       this.baseRevision = this.revisions.get(this.done.shift()!)!

@@ -2,6 +2,7 @@
 // The invariants of tracked changes (docs-word-fidelity.md, 10, Paragraph marks): random Word
 // files settled as Word settles them, and random edits that Reject All takes back exactly. A
 // failure names the seed.
+import { applyRevisionSelection } from '@gladoffice/docs-core/ai/revision-ops'
 import {
   acceptAllRevisions,
   acceptCurrentRevision,
@@ -198,6 +199,69 @@ describe('a paragraph mark', () => {
   const p = (text: string, mark = '', pPr = '') =>
     `<w:p><w:pPr>${pPr}${mark && `<w:rPr><w:${mark} ${by}/></w:rPr>`}</w:pPr>${text}</w:p>`
 
+  it('settling either end of a named move keeps one copy', async () => {
+    const half = (side: string, id: number) =>
+      p(
+        `<w:${side}RangeStart w:id="${id}" w:name="trip"/><w:${side} ${by}>${run('Moved')}</w:${side}><w:${side}RangeEnd w:id="${id}"/>`,
+        side,
+      )
+    const body = half('moveTo', 1) + p(run('First')) + half('moveFrom', 2) + p(run('Last'))
+    await editAndSave(body, (editor) => {
+      applyRevisionSelection(editor, { ids: ['r1'] }, 'reject')
+      acceptAllRevisions(editor)
+      expect(editor.state.doc.textContent).toBe('FirstMovedLast')
+    })
+    await editAndSave(body, (editor) => {
+      selectRevision(editor, collectRevisions(editor.state.doc)[1]!)
+      acceptCurrentRevision(editor)
+      rejectAllRevisions(editor)
+      expect(editor.state.doc.textContent).toBe('MovedFirstLast')
+    })
+    await editAndSave(body + half('moveTo', 3), (editor) => {
+      applyRevisionSelection(editor, { ids: ['r1'] }, 'reject')
+      expect(collectRevisions(editor.state.doc)).toHaveLength(2)
+    })
+  })
+
+  it('a move of two paragraphs is settled whole', async () => {
+    const half = (side: string, id: number) => {
+      const moved = (text: string) => `<w:${side} ${by}>${run(text)}</w:${side}>`
+      const [start, end] = [
+        `<w:${side}RangeStart w:id="${id}" w:name="trip"/>`,
+        `<w:${side}RangeEnd w:id="${id}"/>`,
+      ]
+      return p(start + moved('One'), side) + p(moved('Two') + end, side)
+    }
+    const body = half('moveTo', 1) + p(run('Mid')) + half('moveFrom', 2) + p(run('Last'))
+    await editAndSave(body, (editor) => {
+      expect(collectRevisions(editor.state.doc).map((r) => r.kind)).toEqual(['moveTo', 'moveFrom'])
+      applyRevisionSelection(editor, { ids: ['r1'] }, 'reject')
+      expect(collectRevisions(editor.state.doc)).toEqual([])
+      expect(editor.state.doc.textContent).toBe('MidOneTwoLast')
+    })
+  })
+
+  it('the inserting author can settle text under another deletion', async () => {
+    const body = paragraphXml({
+      runs: [
+        { text: 'green', ins: 'Ann', del: 'Bob' },
+        { text: 'field', ins: 'Bob', del: 'Bob' },
+      ],
+      mark: {},
+      props: 'plain',
+    })
+    await editAndSave(body, (editor) => {
+      applyRevisionSelection(editor, { author: 'ann' }, 'accept')
+      expect(collectRevisions(editor.state.doc).map((r) => r.kind)).toEqual(['del', 'both'])
+      rejectAllRevisions(editor)
+      expect(editor.state.doc.textContent).toBe('green')
+    })
+    await editAndSave(body, (editor) => {
+      applyRevisionsBy(editor, 'Ann', 'reject')
+      expect(editor.state.doc.textContent).toBe('field')
+    })
+  })
+
   it('is listed with the text it follows as one change, else as one of its own', async () => {
     await editAndSave(
       p(run('One') + `<w:ins ${by}>${run('two')}</w:ins>`, 'ins') + p(run('Three'), 'del') + p(''),
@@ -319,6 +383,15 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
       p(run('two')) +
       TABLE +
       p(run('three'), PROPS.right),
+    'a cell':
+      p('') +
+      TABLE.replace(`<w:p>${run('cell')}</w:p>`, () =>
+        [
+          p(run('ab'), PROPS.centred) + p(named('here', 'cd')) + p(bold('ef'), PROPS.item),
+          p(run('gh'), `${PROPS.right}<w:rPr><w:ins ${by}/></w:rPr>`) + p(run('ij')),
+        ].join(''),
+      ) +
+      p(''),
     'the changes of another author':
       p(`<w:ins ${by}>${run('new')}</w:ins>`, `${PROPS.right}<w:rPr><w:ins ${by}/></w:rPr>`) +
       p(struck(bold('title'))) +
@@ -348,15 +421,16 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
     const random = randomOf(seed)
     editor.storage.trackChanges.author = author
     for (let left = count; left > 0; left--) {
-      const place = () => {
+      // no change holds a deletion from the text into a cell
+      const place = (beside?: PmNode) => {
         const { doc } = editor.state
-        let at = 0
-        // the marks of a cell's paragraphs are not saved yet
-        while (doc.resolve(at).depth !== 1 || !doc.resolve(at).parent.inlineContent)
-          at = 1 + random(doc.content.size - 1)
-        return at
+        for (;;) {
+          const $at = doc.resolve(1 + random(doc.content.size - 1))
+          if ($at.parent.inlineContent && (!beside || $at.node(-1) === beside)) return $at
+        }
       }
-      const [a, b] = [place(), place()]
+      const $a = place()
+      const [a, b] = [$a.pos, place($a.node(-1)).pos]
       const from = Math.min(a, b)
       editor.commands.setTextSelection({ from, to: random(2) ? Math.max(a, b) : from })
       const action = random(actions)
@@ -367,6 +441,19 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
       else editor.commands.toggleMark('bold')
     }
   }
+  it('Reject All keeps a cell bookmark after Enter and Backspace on the new line', async () => {
+    const written = await editAndSave(STARTS['a cell']!, (editor) => {
+      rejectAllRevisions(editor)
+      editor.storage.trackChanges.enabled = true
+      edit(editor, 3, 3, 'Bob')
+      edit(editor, 903, 3)
+      rejectAllRevisions(editor)
+    })
+    await editAndSave(saved(written).bytes, (editor) => {
+      expect(editor.state.doc.resolve(after(editor, 'cd')).parent.attrs.bookmarks).toEqual(['here'])
+    })
+  })
+
   const ALL = { accept: acceptAllRevisions, reject: rejectAllRevisions }
   const NEXT = { accept: acceptCurrentRevision, reject: rejectCurrentRevision }
   /** all at once, or one change after another, each time with another selection */
@@ -386,17 +473,21 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
   /** the document without the format the caret keeps in an empty paragraph, which no file holds */
   const whole = (node: PmNode) =>
     JSON.parse(JSON.stringify(node, (key, value) => (key === 'caretMarks' ? null : value)))
+  /** which paragraph of the file a paragraph is */
+  const PLACE = ['docxIndex', 'cellSource', 'cellBefore']
   /** without what stays with a paragraph's end or its text when it is joined, which an edit without
    *  tracking loses: the original it saves over, its section break and its bookmarks */
   const content = (editor: Editor) =>
     JSON.parse(
       JSON.stringify(editor.getJSON(), (key, value) =>
-        ['docxIndex', 'sectionBreak', 'bookmarks', 'caretMarks'].includes(key) ? null : value,
+        [...PLACE, 'sectionBreak', 'bookmarks', 'caretMarks'].includes(key) ? null : value,
       ),
     ).content
+  const paragraphs = (node: PmNode): PmNode[] =>
+    node.isTextblock || node.isAtom ? [node] : [node, ...node.children.flatMap(paragraphs)]
   /** what a reader sees, which a saved file gives back */
   const look = (editor: Editor) =>
-    editor.state.doc.children.map(({ type, attrs, textContent, children }) => [
+    paragraphs(editor.state.doc).map(({ type, attrs, textContent, children }) => [
       type.isTextblock,
       textContent,
       type.isTextblock &&
@@ -409,7 +500,8 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
       // a new list item without a style is saved in Word's own
       attrs.styleId === 'ListParagraph' ? null : (attrs.styleId ?? null),
       ...['numId', 'align', 'keepNext', 'pageBreakBefore', 'sectionBreak', 'bookmarks'].map(
-        (attr) => attrs[attr] ?? null,
+        // a table cell's alignment is that of its paragraphs when it was read
+        (attr) => (type.isTextblock ? (attrs[attr] ?? null) : null),
       ),
     ])
 
@@ -441,9 +533,9 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
           editor.storage.trackChanges.enabled = true
           edit(editor, seed, 1 + (seed % 3), 'Bob')
           const { state } = editor
-          // a new format takes the place of Bob's in his record; Backspace takes a list item's
+          // Backspace takes a list item's format
           if (!name.includes('list')) {
-            edit(editor, seed + 900, 1 + (seed % 4), 'Me', 5)
+            edit(editor, seed + 900, 1 + (seed % 4))
             applyRevisionsBy(editor, 'Me', 'reject')
             expect(whole(editor.state.doc), `#${seed}: mine rejected`).toEqual(whole(state.doc))
             editor.view.updateState(state)
@@ -481,9 +573,14 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
     if (name === 'the changes of another author') continue
     // an Enter at the end of a heading or a list goes on as body text; over a selection, with
     // tracking, the empty paragraph keeps the look of the deleted end instead
+    const looksStay = name.includes('heading') || name === 'a cell'
     const settledContent = (editor: Editor) =>
-      content(editor).map((node: { content?: unknown }) =>
-        node.content || !name.includes('heading') ? node : 'empty',
+      JSON.parse(
+        JSON.stringify(content(editor), (_key, value) =>
+          looksStay && /^doc(?:Paragraph|Heading|ListItem)$/.test(value?.type) && !value.content
+            ? 'empty'
+            : value,
+        ),
       )
     it(`Accept All gives what the edit gives without tracking: ${name}`, async () => {
       for (let seed = 1; seed <= SEEDS; seed++) {

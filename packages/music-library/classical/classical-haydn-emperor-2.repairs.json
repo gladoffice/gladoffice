@@ -47,44 +47,7 @@
     "ownerDecision": "2026-10-26",
     "batch": "top200",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track1",
-        "note": 1,
-        "section": "score",
-        "bar": 109
-      },
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track2",
-        "note": 1,
-        "section": "score",
-        "bar": 109
-      },
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track3",
-        "note": 1,
-        "section": "score",
-        "bar": 109
-      },
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track4",
-        "note": 1,
-        "section": "score",
-        "bar": 109
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
       {
         "kind": "approximated",
@@ -180,6 +143,26 @@
         "measure": 103,
         "what": "direction moved to nearest following voice event",
         "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "what": "hairpin on the part's last event left out",
+        "explained": "harmless by rule: a hairpin on the last note or rest has nothing after it to reach (owner decision, 2026-12-18: classical residue rules R2, R3 and R5)"
+      },
+      {
+        "kind": "dropped",
+        "what": "hairpin on the part's last event left out",
+        "explained": "harmless by rule: a hairpin on the last note or rest has nothing after it to reach (owner decision, 2026-12-18: classical residue rules R2, R3 and R5)"
+      },
+      {
+        "kind": "dropped",
+        "what": "hairpin on the part's last event left out",
+        "explained": "harmless by rule: a hairpin on the last note or rest has nothing after it to reach (owner decision, 2026-12-18: classical residue rules R2, R3 and R5)"
+      },
+      {
+        "kind": "dropped",
+        "what": "hairpin on the part's last event left out",
+        "explained": "harmless by rule: a hairpin on the last note or rest has nothing after it to reach (owner decision, 2026-12-18: classical residue rules R2, R3 and R5)"
       }
     ]
   },

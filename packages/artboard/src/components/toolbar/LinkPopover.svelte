@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
   import { Link2 } from 'lucide'
   import type { CanvasElement, TextElement } from '../../types'
   import { rangeStyle } from '../../text/runs'
@@ -54,7 +53,12 @@
   // the address being typed and its error start over when another element is selected
   let url = $derived.by(() => {
     void selectionKey
-    return untrack(() => linkedUrl)
+    return linkedUrl
+  })
+  /** only a typed address goes to every element: the one shown is the first element's */
+  let typed = $derived.by(() => {
+    void selectionKey
+    return false
   })
   let invalid = $derived.by(() => {
     void selectionKey
@@ -83,11 +87,13 @@
   }
 
   const applyUrl = () => {
+    if (!typed || (ranged && url === linkedUrl)) return
     const v = normalizeLinkUrl(url)
     invalid = !v
     if (v) {
       url = v
       setLink({ url: v })
+      typed = false
     }
   }
 </script>
@@ -167,6 +173,7 @@
             value={url}
             oninput={(e) => {
               url = e.currentTarget.value
+              typed = true
               invalid = false
             }}
             onkeydown={(e) => {

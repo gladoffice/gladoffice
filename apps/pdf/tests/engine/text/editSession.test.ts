@@ -88,16 +88,16 @@ describe('editing a subset-font document', () => {
 
   it('appends a revision when the document carries a signature', async () => {
     const signed = new Uint8Array(readFileSync('tests/fixtures/stirling/signed-sample.pdf'));
-    const { store, doc, pdf, prepared } = await openForEditing(signed);
+    const { store, doc, pdf, opened } = await openForEditing(signed);
     const page = readPage(store, 0);
     const run = page.runs[0]!;
     store.dispatch(new EditTextCommand({ pageIndex: 0, runId: run.id, nextText: run.text + '!' }));
     const saved = await serialize(doc);
     pdf.dispose();
-    expect(saved.length).toBeGreaterThan(prepared.length);
-    expect(
-      Buffer.compare(Buffer.from(saved.subarray(0, prepared.length)), Buffer.from(prepared)),
-    ).toBe(0);
+    expect(saved.length).toBeGreaterThan(opened.length);
+    expect(Buffer.compare(Buffer.from(saved.subarray(0, opened.length)), Buffer.from(opened))).toBe(
+      0,
+    );
     const reopened = await PdfDocument.open(saved);
     expect(reopened.m.FPDF_GetSignatureCount(reopened.handle)).toBe(1);
     expect(extractPageText(reopened, 0)).toContain(run.text + '!');
@@ -116,7 +116,7 @@ describe('editing a subset-font document', () => {
     pdf.dispose();
 
     const untouched = await openForEditing(ORIGINAL);
-    expect(await serialize(untouched.doc)).toBe(untouched.prepared);
+    expect(await serialize(untouched.doc)).toBe(untouched.opened);
     untouched.pdf.dispose();
   });
 });

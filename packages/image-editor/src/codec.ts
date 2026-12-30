@@ -199,6 +199,19 @@ async function layered(
   // the document's side of pixels outside the canvas comes with the first file that has some
   if (sized.some((l) => l.outside || l.mask?.outside)) await import('./outside')
   const loses = [...(file.loses ?? [])]
+  const { own } = file
+  let flattened = own?.flattened
+  if (own?.adjustments?.length) {
+    const { adjustmentDef } = await import('./adjust/registry')
+    flattened = []
+    for (const { index, adjustment } of own.adjustments) {
+      // encodePsd numbers the layers in the editor's order, before groups move them
+      const layer = sized.find(({ id }) => id === index + 1)!
+      if (adjustmentDef(adjustment.id))
+        Object.assign(layer, { kind: 'adjustment', adjustment, pixels: blank(0, 0) })
+      else flattened.push(layer.name)
+    }
+  }
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
   if (sized.some((l) => l.psd)) {
     const ours = (await import('./layers/psd')).fromPsd(sized)
@@ -215,9 +228,9 @@ async function layered(
     ...(file.paper ? { paper: file.paper } : {}),
     ...(file.info ? { info: file.info } : {}),
     ...(file.newer ? { newer: file.newer } : {}),
-    ...(file.own ? { own: file.own } : {}),
-    ...(file.flattened?.length ? { flattened: file.flattened } : {}),
-    ...(file.chosen?.length ? { chosen: file.chosen } : {}),
+    ...(own ? { own: own.file } : {}),
+    ...(flattened?.length ? { flattened } : {}),
+    ...(own?.chosen.length ? { chosen: own.chosen } : {}),
   }
 }
 
@@ -643,7 +656,7 @@ const CARRIES: ReadonlySet<SaveType> = new Set([
   GLADIMAGE_MIMETYPE,
 ])
 
-type Saved = Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info'>
+type Saved = Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info' | 'moved'>
 
 /**
  * A Save's bytes (docs/spec/image-editor.md, Formats › Info): the opened file's EXIF, XMP and
@@ -675,22 +688,22 @@ export async function saveBytes(
   if (!CARRIES.has(type)) return bytes
   if (!source && (type !== 'image/png' || (!doc.info && doc.paper === 'smooth'))) return bytes
   const { runFormat } = await import('./formats/run')
-  const { info, paper } = doc
+  const { info, paper, moved } = doc
   // a worker that cannot load or fails rejects here: the save fails rather than drop the parts
   const done = await runFormat<ReturnType<typeof finish>>(
-    { op: 'finish', bytes, source, info, paper },
+    { op: 'finish', bytes, source, info, paper, moved },
     [bytes.buffer],
   )
   if ('damaged' in done) throw new Error(damaged ? damaged(done.damaged) : done.message)
   return done.bytes
 }
 
-/** the names of the adjustment layers PSD has none of: they go there as pixels (layers/psd.ts, forPsd) */
-async function pixelsInPsd(layers: readonly LayerData[]): Promise<string[]> {
+/** the adjustments PSD has none of: they go there as pixels (layers/psd.ts, forPsd) */
+export async function pixelsInPsd(layers: readonly LayerData[]) {
   if (!layers.some((l) => l.adjustment)) return []
   const { adjustmentDef } = await import('./adjust/registry')
-  return layers.flatMap((l) =>
-    l.adjustment && !adjustmentDef(l.adjustment.id)?.psd ? [l.name] : [],
+  return layers.flatMap(({ adjustment }, index) =>
+    adjustment && !adjustmentDef(adjustment.id)!.psd ? [{ index, adjustment }] : [],
   )
 }
 
@@ -699,8 +712,8 @@ const LAYERED_COPY_PIXELS = 64_000_000
 
 /**
  * A recovery copy's bytes (docs/spec/image-editor.md, Recovery copies): as `saveBytes` where the
- * picture's own format `type` holds the picture (one plain layer, a .gladimage, a PSD without an
- * adjustment PSD has none of) or its layers are too large, else a PSD of the layers. That takes along what PSD has
+ * picture's own format `type` holds the picture (one plain layer, a .gladimage, a PSD with exact
+ * opacities and adjustments) or its layers are too large, else a PSD of the layers. That takes along what PSD has
  * no place for, and what else a Save writes, as one pixel saved in `type`: a restored tab reads it,
  * and carries from it, as from the opened file.
  * Where the PSD cannot be made (its layers' memory), the flat picture is still a copy.
@@ -724,9 +737,12 @@ export async function recoveryBytes(
     first!.opacity === 1 &&
     first!.delay === undefined &&
     (type !== 'image/jpeg' || !hasTransparency(first!.pixels))
-  const flattened = await pixelsInPsd(doc.layers)
+  const adjustments = await pixelsInPsd(doc.layers)
   const own =
-    type === GLADIMAGE_MIMETYPE || (type === 'image/vnd.adobe.photoshop' && !flattened.length)
+    type === GLADIMAGE_MIMETYPE ||
+    (type === 'image/vnd.adobe.photoshop' &&
+      !adjustments.length &&
+      doc.layers.every((l) => Number.isInteger(l.opacity * 255)))
   if (plain || own || pixels > LAYERED_COPY_PIXELS)
     return saveBytes(doc, type, options, source, damaged)
   try {
@@ -749,11 +765,13 @@ export async function recoveryBytes(
         own: {
           file,
           chosen: options ? [[type, options]] : [],
-          flattened,
-          timing: doc.layers.map(({ delay, anim }) => ({
-            ...(delay !== undefined && { delay }),
-            ...(anim && { anim }),
+          adjustments: adjustments.map(({ index, adjustment }) => ({
+            index,
+            adjustment,
+            mask: doc.layers[index]!.mask?.pixels.data,
           })),
+          flattened: adjustments.map(({ index }) => doc.layers[index]!.name),
+          timing: doc.layers.map(({ delay, anim, opacity }) => ({ delay, anim, opacity })),
         },
         paper: doc.paper,
       },

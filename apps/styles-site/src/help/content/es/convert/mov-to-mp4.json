@@ -54,7 +54,7 @@
     {
       "h2": "El MOV debe reproducirse primero",
       "paragraphs": [
-        "Vídeo convierte lo que tu navegador pueda reproducir. Un MOV con un códec que no descodifique, como H.265 en algunos navegadores o Apple ProRes, muestra «Este vídeo no se puede reproducir en este navegador» y no puede convertirse allí. Prueba el mismo archivo en otro navegador o en el dispositivo que lo grabó."
+        "Vídeo convierte lo que tu navegador pueda reproducir. Un MOV con un códec que no descodifique, como H.265 en algunos navegadores o Apple ProRes, puede reproducir el sonido sin imagen o no abrirse. Prueba el mismo archivo en otro navegador o en el dispositivo que lo grabó."
       ]
     }
   ],

@@ -41,7 +41,7 @@
           "text": "Eine `.tsv` öffnet sich immer mit Tabulator als Trennzeichen. Der Zeichensatz wird wie bei CSV erkannt."
         },
         {
-          "text": "Speichern schreibt wieder TSV: die angezeigten Werte des aktiven Blatts im Zeichensatz und mit den Zeilenenden, die die Datei hatte. Eine neue TSV ist UTF-8 mit Byte-Reihenfolgemarkierung."
+          "text": "Speichern schreibt die Datei wieder als TSV: unveränderte Zellen wie ursprünglich geschrieben und bearbeitete Zellen wie angezeigt, im Zeichensatz und mit den Zeilenenden, die die Datei hatte. Eine neue TSV ist UTF-8 mit Byte-Reihenfolgemarkierung."
         },
         {
           "text": "Ein Feld mit Tabulator, Zeilenumbruch oder Anführungszeichen wird wie bei CSV in doppelte Anführungszeichen gesetzt."
@@ -59,7 +59,7 @@
     },
     {
       "app": "text",
-      "text": "Über Datei › Öffnen mit › Code & Text: Bearbeitet Rohtext neben einer Tabellenvorschau der ersten 2.000 Zeilen, liest ältere Codierungen wie Windows-1252 oder Shift-JIS und wandelt mit Datei › Speichern unter… in JSON, YAML oder XML um."
+      "text": "Über Datei › Öffnen mit › Code & Text: Bearbeitet den Rohtext neben einer Tabellenvorschau mit bis zu 2.000 Zeilen oder 100.000 Zellen, liest ältere Codierungen wie Windows-1252 oder Shift-JIS und wandelt mit Datei › Speichern unter… in JSON, YAML oder XML um."
     }
   ],
   "compare": {

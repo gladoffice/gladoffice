@@ -128,6 +128,18 @@ export function searchPage(
         while (m.FPDFText_FindNext(handle) && guard++ < 100000) {
           const start = m.FPDFText_GetSchResultIndex(handle);
           const count = m.FPDFText_GetSchCount(handle);
+          if (opts.wholeWord) {
+            // Thai and its neighbours put no space between words, so a mark tells no edge there
+            const mark = (i: number) =>
+              /(?![\p{sc=Thai}\p{sc=Laoo}\p{sc=Khmr}\p{sc=Mymr}])\p{M}/u.test(
+                String.fromCodePoint(m.FPDFText_GetUnicode(tp, i)),
+              );
+            if (
+              (start > 0 && mark(start - 1)) ||
+              (start + count < m.FPDFText_CountChars(tp) && mark(start + count))
+            )
+              continue;
+          }
           out.push({
             pageIndex,
             start,

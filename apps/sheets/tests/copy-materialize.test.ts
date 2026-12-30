@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
@@ -45,7 +46,7 @@ function harness(opts: {
       sheets: [{ id: 's1', rowCount: opts.fileRows, columnCount: opts.fileCols }],
       date1904: opts.date1904 === true,
     },
-    editJournal: { structuralOps: new Map([['s1', opts.ops]]) },
+    editJournal: { ...createEditJournal(), structuralOps: new Map([['s1', opts.ops]]) },
     loadedRanges: new Map(opts.loaded ? [['s1', opts.loaded]] : []),
   }
   return {

@@ -57,6 +57,11 @@ it('TEXT formats calendar dates in the workbook epoch', () => {
   expect(text(serial, 'd-m-y').getValue()).toBe('10-10-48')
 })
 
+it('TEXT of a code that is no format is #VALUE!', () => {
+  // test.xlsx (ed20d4741c89), sheet18 A4
+  expect(text(NumberValueObject.create(1.23), '#"°F""').getValue()).toBe('#VALUE!')
+})
+
 it('TEXT formats logical values as TRUE and FALSE text', () => {
   // GeneralFormatTests.xlsx, Tests!A72 and TextFormatTests.xlsx: =TEXT(C, CONCATENATE(";;;", B))
   const general = text(BooleanValueObject.create(true), 'General')

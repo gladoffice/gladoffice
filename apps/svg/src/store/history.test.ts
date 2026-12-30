@@ -130,6 +130,25 @@ describe('document command history', () => {
     expect(selection.selectedIds).toEqual(['b'])
   })
 
+  it('redo restores the layer selection through duplicate, group, ungroup and delete', () => {
+    const { document, selection } = editor
+    for (const id of ['a', 'b']) document.execute(AddNodeCommand(createRect({ id })))
+    selection.select(['a', 'b'])
+    const states = [selection.selectedIds]
+    for (const edit of [duplicateSelection, groupSelection, ungroupSelection, deleteSelection]) {
+      edit(editor)
+      states.push(selection.selectedIds)
+    }
+    for (const ids of states.slice(0, -1).reverse()) {
+      document.undo()
+      expect(selection.selectedIds).toEqual(ids)
+    }
+    for (const ids of states.slice(1)) {
+      document.redo()
+      expect(selection.selectedIds).toEqual(ids)
+    }
+  })
+
   it('updates multiple nodes through SetNodePropsCommand', () => {
     const rectIds = Object.values(initial.nodes)
       .filter((node) => node.type === 'rect')

@@ -5,6 +5,8 @@
 // legacy encoders are in `./text-legacy`, loaded by the code that needs them
 // (docs/spec/conversions.md, Budgets).
 
+export const MERGE_FIELD = /\{\{\s*([^{}]+?)\s*\}\}/g
+
 export type UnicodeEncodingName = 'utf-8' | 'utf-16le' | 'utf-16be'
 export type TextEncodingName = keyof typeof TEXT_ENCODING_LABELS
 export type LegacyEncodingName = Exclude<TextEncodingName, UnicodeEncodingName>
@@ -103,6 +105,26 @@ export function decodeText(
   if (bytes.includes(0) || tooManyControls(bytes.subarray(0, SAMPLE_BYTES))) return null
   const bom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf
   return decodeStrict(bom ? bytes.subarray(3) : bytes, 'utf-8', bom)
+}
+
+/**
+ * As `decodeText`; an HTML file that is no valid UTF-8 is read by its meta charset. Text that is
+ * valid UTF-8 is UTF-8 whatever the label says: many exported pages keep an old label.
+ */
+export function decodeImportText(bytes: Uint8Array, html = false): DecodedText | null {
+  const decoded = decodeText(bytes)
+  if (!html || decoded) return decoded
+  const head = new TextDecoder('latin1').decode(bytes.subarray(0, 1024))
+  const label = /<meta\b[^>]*\bcharset\s*=\s*["']?\s*([\w.-]+)/i.exec(head)?.[1]
+  if (!label) return null
+  try {
+    const name = new TextDecoder(label).encoding
+    const encoding = TEXT_ENCODINGS.find((e) => e === (name === 'gbk' ? 'gb18030' : name))
+    if (encoding) return decodeTextAs(bytes, encoding)
+  } catch {
+    // Unknown charset labels leave detection to the ordinary reader.
+  }
+  return null
 }
 
 /** The bytes read in a named encoding, a matching BOM skipped; never fails. */

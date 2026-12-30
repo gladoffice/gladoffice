@@ -81,6 +81,37 @@ test('website cards stay 16:10 and scroll through the page on hover', async ({ p
   await expect.poll(() => scrollOffset(grid)).toBe(0)
 })
 
+// docs/spec/architecture.md, Card pictures
+const loaded = (img: Locator) =>
+  expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0)
+
+test("Home's cards show small pictures and a preview the full ones", async ({ page }) => {
+  await page.goto('/')
+  const picture = page.locator('.live img[src*="/card-pictures/"]')
+  const card = page.getByTestId('template-card').filter({ has: picture }).first()
+  const small = card.locator(picture).first()
+  await loaded(small)
+  const name = (await small.getAttribute('src'))!.split('/').pop()!
+  await card.click()
+  const full = page.locator(`.template-preview img[src$="/${name}"]`).first()
+  await loaded(full)
+  expect(await full.getAttribute('src')).not.toContain('/card-pictures/')
+})
+
+test.describe('without the small pictures', () => {
+  // on a slow machine the service worker fetches them, where page.route does not reach
+  test.use({ serviceWorkers: 'block' })
+
+  test('a Home card without its small picture shows the full one', async ({ page }) => {
+    await page.route('**/card-pictures/**', (route) => route.abort())
+    await page.goto('/')
+    await loaded(page.locator('.templates-section .live img[src$=".webp"]').first())
+    await expect(page.locator('.templates-section .live img[src*="/card-pictures/"]')).toHaveCount(
+      0,
+    )
+  })
+})
+
 test('reduced motion keeps website cards still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const grid = await galleryCard(page, 'website')

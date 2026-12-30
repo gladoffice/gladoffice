@@ -148,7 +148,7 @@ jobs:
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
-          bunx playwright test -c e2e/web/playwright.config.ts --test-list throttle-tests.txt \
+          node tools/ci/e2e-throttle.mjs run throttle-tests.txt "$BROWSER" \
             --repeat-each "$REPEATS" --workers=1 --retries=0 --shard="$SHARD/$SHARDS" \
             --pass-with-no-tests --reporter=list,blob --global-timeout=19200000
       - name: Shard report

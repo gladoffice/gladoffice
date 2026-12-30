@@ -77,10 +77,11 @@
       ]
     },
     {
-      "text": "Whole numbers longer than 15 or 16 digits lose their last digits, because the JSON is read as JavaScript numbers.",
+      "text": "Long whole numbers keep their digits.",
       "src": [
         "apps/code/src/convert/data.ts read json JSON.parse",
-        "general: IEEE 754 double precision, Number.MAX_SAFE_INTEGER, ECMAScript specification"
+        "general: IEEE 754 double precision, Number.MAX_SAFE_INTEGER, ECMAScript specification",
+        "apps/code/src/convert/data.ts keepInteger"
       ]
     },
     {

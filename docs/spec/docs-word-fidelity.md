@@ -50,8 +50,11 @@ its line`
 - `SYMBOL code \f font` shows the character `code` (decimal, or hex with `\h`/`0x`) in `font`
   (`\s size` in points), like Word. A Symbol-font private-use code (`F020`-`F0FF`) maps as the
   `w:sym` element does.
+- Formatting or editing other words keeps a `w:sym` glyph's font and code, including inside
+  a check box whose state uses a different character (`Docs edits keep symbols inside and outside check boxes`).
 
-- A paragraph whose only field result is empty (a lone SET) is an empty line, not a chip.
+- A paragraph whose only field result is empty (a lone SET) is an empty line, not a chip. Text
+  beside a SET field is edited like any other; the field stays with the value it sets.
 
 Tests:
 
@@ -160,12 +163,14 @@ Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`):
 
 - **The anchor's first lines bring their footnotes.** A heading (keep with next, from the
   built-in heading styles) needs room for the anchor's first lines and for the footnotes
-  those lines reference, with the page's separator. Counting the lines alone, the heading
+  those lines reference, with one separator even when the first mark is midway through
+  the chain. Counting the lines alone, the heading
   stayed at the foot of a page, the anchor turned the page for its note, and the heading
   sat alone (trial of 2026-12-11, "Outlook for 2027").
 
 Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`):
-`a heading keeps with an anchor whose first lines' footnote turns the page`
+`a heading keeps with an anchor whose first lines' footnote turns the page`,
+`a first footnote midway through a keepNext chain reserves the separator`
 
 - **A raised mark stays with its line.** A superscript or subscript run (a footnote
   reference mark) belongs to the line its middle is in, and its ink widens that line, so a
@@ -306,9 +311,32 @@ document through its editor, which puts the selection back with it`
 - **Place.** Footnotes sit inside the text area, at its bottom: the separator row and the
   entries end at the bottom margin line, on every page, the document's last page included.
   The separator is Word's: a black rule 2 in long (clamped to the column).
-- **Separator line.** A page with footnotes reserves the separator entry's paragraph
-  (`w:footnote w:type="separator"` in footnotes.xml) above them: one line in its style
-  (Normal when it names none) with its spacing, its direct `w:spacing` winning. Word writes
+  On the canvas the page breaks where the sheet does: the room kept for a paragraph's notes is no
+  part of the paragraph when the block at a page end is looked up. Acceptance:
+  `does not take the room kept for the footnotes of a block for the block`.
+  Vertical text: docs-vertical-text.md, Footnotes.
+- **Which notes.** A page carries the footnotes whose marks stand on it now, with the numbers
+  the marks show: a note inserted, moved or deleted since the file was read counts at once, on
+  the canvas, in Print Preview and in the PDF. A mark in a nested table reserves room on the
+  page of its enclosing row. The endnotes, and the notes at the last page's
+  bottom, are those whose marks stand in the text, in the order of the marks
+  (`renderer/note-marks.ts`). Typing reuses an unchanged block’s note reservations while its
+  section, source styles, note numbers and note bodies stay the same. Refreshing a table of
+  contents updates its page numbers in place so the measured blocks still belong to the page
+  when it collects its notes.
+- **Numbers.** When a mark is put in, moved or taken out, by hand or by any command, the marks
+  after it are numbered anew in the same Undo step, as the reader numbers them: from the start
+  number of their section, and from the start again where the file says so (`w:numStart`,
+  `w:numRestart="eachSect"`; a restart on each page counts on). So they are when a section break
+  goes, and when the rest of a long file loads after such an edit. Notes marked in blocks that are
+  drawn as read, the caption of a kept picture too, are counted and have their place at the foot
+  of the page, but the number drawn there stays as read until the file is
+  opened again (`editor/extensions/note-numbers.ts`). Other edits leave the numbers alone.
+- **Separator line.** On the canvas and in Print Preview a page with footnotes reserves the
+  separator entry's paragraphs (`w:footnote w:type="separator"` in footnotes.xml) above them.
+  Each explicit line takes its paragraph's line height or the height of its tallest inline
+  picture, whichever is greater. Each paragraph uses its style (Normal when it names none)
+  with its spacing, its direct `w:spacing` winning. Word writes
   a single line without spacing (about 18 px in Calibri 11); a separator paragraph with no
   properties takes Normal's line and space after (`use_of_force_technical_report`: 12 pt,
   1.15 lines and 10 pt after, about 35 px). Without a separator entry the page reserves the
@@ -331,6 +359,9 @@ document through its editor, which puts the selection back with it`
   page's footnotes are drawn at its bottom like on any other page, inside the in-table page
   gap. They are not moved to the end of the document (`form_footnotes`: the note referenced
   in the first table printed after the last page's text, Word draws it on page 1).
+- **Hidden words.** Hidden text in a note (`w:vanish`, its style's included) is not drawn and takes
+  no room, on the pages, in Print Preview and in the PDF, as in the body. The note's editable text
+  holds it, and a copied note keeps it hidden.
 - **Tracked deletions.** A note whose text is a tracked deletion (`w:delText`, its reference
   deleted with it) is not an empty entry: its text is shown struck through, as Word's
   markup view does; the note's editable text holds the live text only.
@@ -338,6 +369,7 @@ document through its editor, which puts the selection back with it`
 Tests:
 
 - `packages/docx-engine/tests/note-styles.test.ts`:
+  `a hidden run of a note is marked, and a rebuilt note keeps it hidden`,
   `a note run takes its character style (Hyperlink is underlined and blue)`,
   `a run's own properties win over its character style`,
   `a note keeps the direct indent of its paragraph`,
@@ -346,14 +378,27 @@ Tests:
   `the note style's hanging indent is resolved`,
   `a direct note indent wins over the style`,
   `a note style without a font takes the document default font`
-- `packages/docx-engine/tests/note-separator.test.ts`: `the separator paragraph keeps its
-style and direct spacing`, `a separator paragraph without properties takes Normal`
+- `packages/docx-engine/tests/notes.test.ts`: `reads the separator entry’s own paragraph
+spacing, not the continuation separator’s`, `a bare separator paragraph resolves through the
+defaults like any note paragraph`
 - `packages/docs-core/tests/note-style.test.ts`: `the separator line is sized by its
 paragraph: Normal with its spacing, or its direct spacing`
 - `apps/docs/tests/footnote-separator.test.ts`: `the page reserves the separator line of the
 document, not a fixed strip`, `consecutive empty body paragraphs move when the first
 cannot fit above footnotes`
-- `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`,
+- `apps/docs/tests/document-runtime.test.ts`:
+  `Print Preview leaves room for the lines and picture of a footnote separator`,
+  `a footnote in a nested table takes room on the page of its row`,
+  `the pages carry the footnotes whose marks stand in the text now`,
+  `typing keeps the footnote reservation of an unchanged paragraph`,
+  `refreshing a contents page number keeps the measured blocks live for footnotes`,
+  `a <kind> leaves the foot of the page with its mark, and comes back with it`
+- `apps/docs/tests/note-insert-renumber.test.ts`:
+  `a mark deleted by hand moves the later ones up, and one Undo puts all back`,
+  `a new note keeps the start number and the restart of each section`,
+  `a note marked in a block that is drawn as read is counted`
+- `apps/docs/tests/note-indent.test.ts`: `a note does not draw its hidden words`,
+  `a note entry draws its hanging indent`,
   `an empty note entry keeps its line`
 - `apps/docs/tests/last-page-footnotes.test.ts`:
   `the last page's footnote area ends at the bottom margin line`,
@@ -432,6 +477,10 @@ their VML twins, as Word draws them.
   picture: against the margin box, the page, or (single-column section) the column. An in-column
   square-wrapped box aligned this way floats at that place, the body text flowing on its wider
   side.
+- **Vertically aligned sections** (`w:vAlign` `center` or `bottom`). The text moves down on its page,
+  and the pictures and boxes that hang from a paragraph or a line move with it; those placed from
+  the page or the margin stay. The canvas, print and PDF export place them alike (E2E
+  `Docs vertical alignment moves the drawings that hang from the text, not those of the page`).
 - **Top-and-bottom pictures at an offset.** A picture wrapped top and bottom with a numeric
   `wp:positionH` offset sits at that X (from the column, or from the page edge for
   `relativeFrom="page"`), not centred (`strict`: a page-anchored logo 1 in from the page edge
@@ -453,8 +502,8 @@ their VML twins, as Word draws them.
   never from a rounded pixel size). A drawing canvas (`wpc:wpc`) places its shapes and
   pictures at their own offset and size inside the canvas (never stretched to the canvas extent),
   over the canvas background (`wpc:bg` fill, `wpc:whole` outline); an inline canvas keeps its own
-  height in the flow. A straight line with no width (a vertical connector) is drawn as a level line
-  turned a quarter, centred on the line.
+  height in the flow. A straight line with no width (a vertical connector) is drawn down the
+  middle of a narrow band, centred on the line.
 - **Drawings in table cells.** A picture anchored in a table cell with `layoutInCell="1"` is laid
   out in the cell: its page- and margin-relative offsets measure from the cell's paragraph and
   column, not from the page. With `layoutInCell="0"` it keeps the page frame.
@@ -471,7 +520,7 @@ the mode out of the box fields`)
 page-relative X, not centred`, `a top-and-bottom picture at a page Y sits below the anchor
 paragraph's earlier lines`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a line shape draws its own width and Word dash pattern`
-- `a vertical line in a group is drawn as a level line turned a quarter at its place`
+- `a vertical line in a group is a band around its stroke at its place`
 - `canvas children sit at their own offsets over the canvas background`
 - `an inline canvas draws its picture at the picture own size and offset`
 - `a layoutInCell picture measures its margin-relative offset from the cell`
@@ -491,6 +540,13 @@ paragraph's earlier lines`
   a line below it).
 - The chart-space fill (`c:chartSpace/c:spPr` solid fill, theme colours and `lumMod`/`lumOff`
   applied) fills the chart area, and the title takes its text colour.
+- Editing a native chart title creates it when absent or empty and leaves axis titles alone.
+  Acceptance (`packages/docx-engine/tests/glad/chart-old-names.test.ts`):
+  `adding a chart title leaves the axis title alone`.
+- A chart of the 2014 extension read from a file (waterfall, funnel, treemap, sunburst, box and
+  whisker, histogram, Pareto, map) is shown only: the save cannot write new data into its part,
+  so a double-click opens nothing to edit and `edit_chart` refuses with the reason. One just
+  inserted can be edited until the document is opened again.
 
 Not yet: 3-D charts (`c:bar3DChart`, `c:view3D`) draw as 2-D; a lone anchored chart without
 text keeps its flow place; series and axis text colours inside the plot.
@@ -505,6 +561,8 @@ paragraph text floats to its column side`, `an inline chart is left-aligned unle
 paragraph is centred or right-aligned`, `a chart draws its chart-space fill and title colour`
 - `apps/docs/tests/chart-caption-render.test.ts`: `text before an inline chart stays on the
 chart's line, before the plot`
+- `apps/docs/tests/ai-chart-tools.test.ts`: `a chart of the 2014 extension in the file offers no
+data to edit, and edit_chart says why`
 
 ## 9. Multi-column sections, floating tables and table rows
 
@@ -623,15 +681,15 @@ Tests (`apps/docs/tests/paragraph-strut-size.test.ts`): `tab-only runs do not si
   rows in Word's PDF, where we drew 16 pt), two pages over the whole table. A row with its own
   `w:trHeight` takes no band border: its height already holds the rule in Word's PDFs
   (`Rec2013_023`'s and `Rec2017_006`'s at-least rows), where adding it ran each file one or
-  two pages long. The first/last
-  row and column conditions' borders are not applied yet: applied the same way they made the
-  single-row note boxes of `Rec2013_033` taller than Word's and the file one page longer
-  (2026-11-26), so their rule is open.
+  two pages long. The first/last row and column conditions' borders are drawn too, as upstream
+  does since its version of October 2026. Applied the same way they once made the single-row note
+  boxes of `Rec2013_033` taller than Word's and the file one page longer (2026-11-26), so the
+  row heights beside them stay to be checked against Word.
 
 Tests (`packages/docx-engine/tests/table-style-cond-borders.test.ts`):
 
 - `odd and even row bands border their cells`
-- `a band inside rule parts its cells; first-row borders are not applied yet`
+- `a band inside rule parts its cells and the first row takes its own borders`
 - `a band row with its own height takes no band border`
 - `a cell's own border wins over the condition`
 
@@ -694,20 +752,31 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 - **Paragraph marks.** Word tracks a paragraph's mark, which is its **end**, apart from its text:
   Enter inserts a mark, joining two paragraphs deletes the first one's. Docs holds the inserted and
   the deleted mark of a paragraph (`paraMarkIns`, `paraMarkDel`: author, date, id; both at once when
-  one author inserted and another deleted it), in the body for every paragraph, heading and list
-  item, in a table cell only the inserted mark of a list item.
+  one author inserted and another deleted it), for every paragraph, heading and list item of the
+  body and of its table cells. Nested tables stay as the file has them, and a cell of one that holds
+  tracked changes takes no typing until they are settled, as typing there leaves plain text. A click into such a
+  cell, or into one that holds a further table, says so. Typing in any other nested cell is not recorded
+  with Track Changes on (a known limit, TODO.md). The first such edit in each open document
+  shows a notice: `Track Changes warns once per document when typing in nested cells`.
   - A change in the list covers text and the mark after it when one author made both alike; a mark
     alone is a change of its own. For agents a mark reads as `¶`.
   - Accept and Reject settle the text first, then the marks from the last to the first. A mark that
     goes (a deletion accepted, an insertion rejected) joins its paragraph with the next: the text of
     both, the bookmarks and comment ends of both, type and properties of the **last**, as Word. Where no
     paragraph follows (before a table, at the very end) an empty paragraph goes and another stays.
+    The marks of a range that a file has between the two (`w:bookmarkEnd`, `w:moveToRangeEnd`) are no
+    obstacle and stay round the joined paragraph: `a deleted mark joins its paragraph with the next past
+the end of a bookmark between them`.
     A section break in the mark stays. Settled marks leave the saved file.
   - Text alone never takes its paragraph along: rejecting text typed into an empty paragraph leaves
-    the empty paragraph. A tracked rewrite by an agent marks the paragraphs it adds and strikes,
-    so Word leaves no empty ones either.
+    the empty paragraph.
   - A move (`w:moveFrom`, `w:moveTo`) is a deletion and an insertion of the moved text and mark; live
-    text beside a moved phrase stays.
+    text beside a moved phrase stays. One source and one destination with the same move name
+    and author settle together. Ambiguous halves stay independent
+    (`settling either end of a named move keeps one copy`). Once no moved content of a range is tracked any more, the save
+    drops its marks (`w:moveFromRangeStart` …), whatever other moves are pending: `accepted leaves
+no mark of where it began or ended`, `settled beside a pending one takes only the marks of its own
+range`.
   - A split leaves the tracked change with the last part, whose mark is the old one.
   - Original shows a paragraph with an inserted mark joined with the next, as the final views show
     a deleted one.
@@ -724,36 +793,165 @@ change were accepted (No Markup likewise; Original as if every change were rejec
     recorded as a format change of the second.
   - The author's own insertion is taken out, not struck, a mark too: Backspace after Enter leaves no
     change. Another author's insertion is struck and stays theirs under the deletion.
+    Accepting the insertion leaves the deletion pending. Rejecting the insertion removes the text
+    (`the inserting author can settle text under another deletion`). Rejecting a tracked replacement
+    restores the original comment spans (`a replacement across comment boundaries keeps both ranges`).
+  - Bookmarks and comment ends stand where Reject All looks for them: those an own inserted mark
+    holds in front of an old paragraph go to that one when an edit puts something between the two
+    or joins the inserted paragraph to the one before it:
+    `a paste before a bookmarked paragraph, typed over: Reject All leaves the bookmark in it`,
+    `Reject All keeps a cell bookmark after Enter and Backspace on the new line`.
   - A struck text or mark is stepped over by Backspace and Delete, which then take the next live
     character, whole: an emoji of several code points is one. With no live character left that way
     in the paragraph, the caret waits at its edge for the next press.
   - What a plugin appends to Accept, Reject, Undo or a load belongs to it and is not recorded.
   - A format change on inserted or deleted text is a change of its own beside it, listed and settled
-    apart. Rejecting one gives back the run properties Docs has no field for too (the language, the
-    complex-script font and size).
+    apart. The change alone holds the whole format before it, with the run properties Docs has no
+    field for as the file had them (`w:rPr` in `w:rPrChange`): rejecting one puts that back whole,
+    and the save writes the record from it. Text typed into it is no part of the change.
   - A paragraph holds one record of a format change (`w:pPrChange` in the schema): one author and the
     properties before the first pending change. A further format change keeps those properties and
     takes the last author's name, so rejecting it gives the original paragraph. A join or a paste is
     no format change of a paragraph another author has reformatted: that one keeps its properties and
     its record. The paragraph a join takes away keeps its own record until the join is accepted.
-    A run's record keeps the first author's name.
+    A run's record (`w:rPrChange`) follows the same rule.
+  - Until the document is closed the record also holds the other author's change it was made over
+    (`over`), which the file has no place for: settling only the last author's changes leaves that
+    one pending. Rejected, they give its format and record back; accepted, they go into its old
+    properties too, so that rejecting it later leaves them (`one author's format over another's`). A file opened with the one record gives the first properties.
   - Text put in place of a selection stands in front of the struck words of its paragraph; whole
     struck paragraphs stay in front of the new text.
-  - In a table cell the text is recorded, over several selected cells too, but not yet the marks: a
-    deletion keeps the cell's paragraphs apart, and Enter there is not a change. A deletion from
-    text into a table cell, out of one or between two is refused: no revision can hold it.
+  - A table cell is a flow of its own, recorded by the same rules even when a paste replaces
+    whole cells at the same grid positions and spans
+    (`Reject All restores the contents of cells overwritten by a table`,
+    `Reject All restores both overwritten cells on screen and in the saved document`).
+    Only a nested table deleted in a cell goes for good. The save writes a mark into the paragraph's own
+    `w:pPr`; a format change rewrites the row. A deletion from text into a table cell, out of one
+    or between two is refused, as no revision can hold it. A heading pasted with other text
+    becomes a paragraph inside the cell, so the paste can be recorded without splitting the row
+    (`a tracked paste of a paragraph and a heading stays in the cell`).
+    Merging cells is not recorded, as in Word:
+    the text it brings into a cell stays there on Reject. Nor is deleting a column, which goes for good.
+  - A row deleted in a block of vertically merged cells is struck in the table as it was, merges
+    included. Only when the deletion is accepted, or an inserted row there rejected, does the row go as
+    Delete Row takes it: a cell merged from above gets shorter, one that goes on below moves down with
+    its words, but for those struck with the row, which are a change of their own there and stay when the
+    row's deletion alone is rejected. What the same step changed elsewhere in the table, or in the merged
+    cell itself, is recorded as ever, and nothing else in the table is touched
+    (`apps/docs/tests/tracked-merged-rows.test.ts`: `the upper row: Reject All gives the table of before,
+Accept All what the deletion gives`, the same for `the lower row`, `both rows at once` and others,
+    `in one step with a word typed in another row, both are tracked and the table stays itself`, the same
+    for the merged cell and for a row inserted beside it,
+    `together with one the author inserted in the merge, which goes for good`,
+    `a word struck in a merged cell stays struck when the deletion of its row is rejected`,
+    `a row inserted in a vertical merge while tracking is settled with the merge`,
+    `struck words of the merged cell go too, as in Word`). In the views that hide the row it keeps its
+    place in the grid at no height, so the cells below stay in their columns; the words of a merged cell
+    that begins in it are hidden with it (`a hidden row that merged cells go through keeps its place in
+the grid`).
   - Three things follow Word, not the edit without tracking. Struck text keeps its paragraph, so after
     Accept All a section break stays and bookmarks of a partly deleted paragraph pass on.
     An empty paragraph made by Enter over the end of a heading or a list keeps its look.
 - **An input method** (Chinese, Japanese, Korean) that types over a selection across paragraphs is
   recorded at the end of its composition as ordinary typing over it is: the selected text struck,
   the typed text inserted, and one Undo brings the text back.
-- **Accept All and Reject All** say so when the body still holds tracked changes that Docs cannot
-  settle: tracked marks of paragraphs in table cells, table, row, cell and section property
-  changes, and changes inside protected blocks. They stay in the file as written.
+- **Accept All and Reject All** settle, as Word's do, the changes the editor does not list too: in
+  headers, footers, notes, comments, style and list definitions, text boxes, nested tables, sections,
+  column grids and row exceptions (`w:tblPrEx`). The file's source is settled and read again
+  (`settleOutside`), and the document goes on from it: each node takes what its own became; a part
+  without a change keeps its bytes. A nested table knows its place in the opened file (`place`),
+  so its own is found wherever it stands now, also as a copy: it takes what that became, with the
+  cells typed in put back, and goes when its rows all go, as text typed into a row goes with it.
+  Which table and cell became which is read from the settling itself, which carries a name on each
+  cell (`settledNested`), never worked out from the marks a second time:
+  `accept all settles the tracked rows of nested tables side by side, one typed into`. Even without a paragraph between them, the surviving
+  table keeps each cell once (`accept all keeps one copy of the edited neighbour of a removed table`,
+  also for Reject All). The
+  app, its assistant and the CLI's `acceptChanges` and `rejectChanges` with `all: true` share it, and
+  one Undo takes everything back, in a session that never used the assistant too
+  (`without an assistant, Reject All takes a tracked Replace All back in every place, and Undo each`):
+  `accept all settles it, and one Undo and Redo take it back and forth`.
+  Accept or Reject of one change, or by author or date, leaves them.
+- **Accept and Reject of one change** settle the one Next or Previous highlighted,
+  even when both changes cover the same words. A cell or single-cell row uses the cell highlight.
+  At a caret the innermost change comes first (`revisions.test.ts`):
+  `a caret in a struck word settles it before its inserted cell or row`,
+  `Accept and Reject settle the change Next and Previous highlight`,
+  `of two changes with one highlight the first is settled, as Next picks it`,
+  `a selection that is no highlight settles the first change at its head`.
+  Replace All writes to the headers, footers, notes, text boxes and nested tables of the source the
+  same way (`replaceOutside`), with Track Changes on as a deletion and an insertion; what stays
+  is listed in docs-navigation-ui.md:
+  `with an author, the change is tracked: accepted it reads as new, rejected as before`,
+  `leaves fields, struck text, and locked or bound content controls`.
+  - The paragraph a text box stands in, which Docs holds as a whole, is settled in the source with it:
+    its own words, format and mark (a mark that would join it with the next paragraph stays):
+    `accept all settles the paragraph a text box stands in, its own words and format too`.
+  - So is every other paragraph shown but not edited (`heldWhole`: one with a list form field, a
+    caption, a line of a table of contents); one that is ordinary text once its field went is
+    edited from then on:
+    `a paragraph whose list form field goes with its change can be typed in again`. One whose text
+    was changed on the page since the opening keeps both the text and its tracked changes:
+    `a caption renamed before Reject All keeps the name and its change, and is named as left`.
+  - The changes of a text box are counted once, also when the file holds an older copy of the box
+    (`mc:Fallback`): `a text box's changes are counted once when it has an older copy`.
+  - A nested table copied before its own was settled and pasted after it keeps its marks, and is
+    named as left: `a nested table copied before Accept All and pasted after it is named as left`.
+  - What stays is said and stays as written: a place the session has edited (its stores are the
+    user's, and a new section break holds a copy of the properties, and of the headers once told apart,
+    of the section it cut), a vertical merge of cells (`w:cellMerge`) and an old list number
+    (`w:numberingChange`) on Reject, which hold no way back, and changes in protected blocks that are no
+    such paragraph.
+    The agent's tools, the CLI's `docs read --revisions` (`revisions_elsewhere`) and
+    `docs check` name the places; `clean` accepts every one (office-hidden-data.md).
+- **Property changes of a table, a row or a cell** (`w:tblPrChange`, `w:trPrChange`,
+  `w:tcPrChange`) are read from a file, listed and settled; Docs records none itself. The table is
+  read a second time with its old properties, and each part with a change keeps what differs
+  (`prChange`): Reject puts that back. The raw bytes are settled beside it, the table's own by the
+  save. The cells show the restored format immediately (`rejecting a table style restores the cell fill`,
+  `rejecting an exact row height removes the cell clip`). Old properties exclude the clip
+  (`rejecting a cell fill keeps the current row height`). A merged cell clips at the sum of
+  its current row heights only while every row it spans has an exact height
+  (`rejecting one author's row height updates the merged cell before reopening`).
+  A tracked split of a cell is one change, though Word marks every cell of it (the old span in the
+  first one's `w:tcPrChange`, `w:cellIns` in the others): accepting or rejecting any one of these
+  marks, by hand or by an agent, settles all of them in one Undo step
+  (`accept of any one change of a split settles all of it, and one Undo takes it back`,
+  `an agent that names one change of a split settles and counts all of it`), and Reject restores
+  the span (`Reject All rejoins a split cell and keeps its original paragraphs`). The words that Word
+  strikes in the first cell are changes of their own
+  (`a split as Word writes it: rejected by one cell, it keeps the struck words of the first`).
+  The cells are one split only when the marks say so: one author and one time, as Word writes them, as many
+  inserted cells in a run of columns as the old span says, no other property change on an added cell, and in
+  the added cells only that author's tracked words. In every other case each mark is settled by itself: a
+  rejected insertion leaves its cell empty and an accepted one keeps its text
+  (`a file that no longer tells the split empties a rejected cell`,
+  `a cell inserted beside a split, and another author's in it, are settled apart`,
+  `an added cell split again without tracking keeps what is typed in its new half`,
+  `a cell beside a split whose middle is merged with the cell above keeps its place and words`,
+  `a fill of an added cell is settled apart, also in the split's own minute`,
+  `a split whose added cell holds words of another author, or untracked ones, loses none of them`). The old
+  span is the one of the file's record, as the old view's grid also counts the inserted cells, so several splits in
+  one row, and one in a table of one row, are recognised too
+  (`two splits in one row: Reject rejoins each by itself, and Reject All all of them`, the same for `two splits in
+a table of one row`, `a split in a table of one row` and `a split beside a cell in a table of one row`), under the
+  same conditions (`a table of one row: words of others in an added cell, and a cell inserted later, stay`). A pending split leaves
+  other rows independent (`a pending split allows rejecting another row's height`). For other changes of grid (another
+  indent, span or merge), Accept settles the changes, Reject leaves them pending and Reject All names them. The
+  agent's answer counts none of these as rejected: `a rejected change without a way back is not
+counted as rejected`.
+  Rejecting a paragraph's format change gives the old `w:pPr` of the file's record, with what
+  Docs has no field for, also where the record differs from the paragraph only in that (`a paragraph,
+only what the editor has no field for`). The paragraph keeps a note of it (`pPrRejected`): however it
+  is written after that, in a table cell too, the save starts from those old properties, left and right on the
+  sides that the direction of their style gives them (`a rejected
+change of a property Docs has no field for`). The record holds the paragraph's own outline level
+  too, so the Navigation pane is right without reopening (`a rejected outline level is that of the
+reopened file`).
 - **Two authors on the same content.** Deleting a block another author's pending change inserted
   marks it deleted and keeps that insertion under the deletion, in the file too (a table's rows
-  carry both marks): rejecting the deletion leaves the insertion pending, Reject All takes the
+  carry both marks), and so does deleting one row: its `w:trPr` keeps the row's own properties. A
+  file with both marks on a row or on a picture's paragraph is read the same way: rejecting the deletion leaves the insertion pending, Reject All takes the
   block out. Text that one inserted and another deleted follows the same rule, in the Review tab
   and for agents. A deleted table compares none of its cells with what follows it.
 - List numbers follow the view: in Original a list item whose mark is deleted or moved away
@@ -777,13 +975,25 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 
 Tests:
 
+- `apps/docs/tests/tracked-rest.test.ts`: `paragraphs of a table cell` (`Enter is recorded, saved
+and settled`, the same for `a deletion over two paragraphs`, `a deletion of the first
+paragraph` and `an alignment`, `the marks of a file
+are listed, settled and kept by an edit beside them`), `two authors on one thing` (`a row inserted by one
+and deleted by another`, `deleting another author's row keeps the insertion under it`, `a picture
+inserted by one and deleted by another`), `properties` (`a table: the change is listed and settled`,
+  the same for `a row`, `a cell` and `a paragraph, also what the editor has no field for`),
+  `the cells of a row` (`merged side by side while tracking: Reject All loses no word that was moved`,
+  `moved over a column by a tracked change: Accept settles it, Reject leaves it and every word`)
+- `apps/docs/tests/hf-editor.test.ts`: `a header that holds tracked changes` (`keeps them when a word
+is typed beside them`)
 - `apps/docs/tests/tracked-model.test.ts`: `a Word file with tracked text and paragraph marks`
   (seeded random files: `Accept All gives what Word gives, and so does the saved file`, the same for
   Reject All, `accepting one change after another ends like settling all`, …), `a paragraph mark`
   (`is listed with the text it follows as one change, else as one of its own`, `that goes with a section
 break in it leaves the break`, `a moved phrase goes without the live text beside it`, …), and `random
-edits while tracking` (paragraphs; a heading, a list and a bookmark; a section and a table; the changes
-  of another author; with bold text, and another selection before each settling): `Reject All gives the document itself, and Undo too`, `Accept All gives what the edit gives without
+edits while tracking` (paragraphs; a heading, a list and a bookmark; a section and a table; the
+  paragraphs of a cell; the changes of another author; with bold text, and another selection before
+  each settling): `Reject All gives the document itself, and Undo too`, `Accept All gives what the edit gives without
 tracking`, `two authors, one after the
 other`, `settling is no edit, whichever change is selected`, `the saved file settles as the document does`
 - `packages/docx-engine/tests/block-revision-xml.test.ts`: `the tracked changes of a paragraph mark`
@@ -796,11 +1006,16 @@ while tracking` (`Backspace at the start of a paragraph strikes the mark before 
 text and the mark between, and the paragraphs stay on show`, `in a table cell strikes the text and keeps the
 paragraphs`, `of whole paragraphs keeps their order`, `into a table cell, out of one or between two
 is refused`, …), and `Backspace behind struck text` (`deletes a whole emoji, and Reject All puts
-it back`); `a paragraph with another author's pending format`; `formatted text` (`that Accept All takes out of a selected paragraph leaves no change
+it back`); `a paragraph with another author's pending format` (`gives Bob's
+alignment and his record back when only the later format is rejected`, …); `formatted text`
+  (`another author's later format takes the record, and rejected gives the first one's back`, `that Accept All takes out of a selected paragraph leaves no change
 behind`, the same for Reject All, `selected when Undo goes
 back to an empty paragraph leaves no change behind`, `is listed apart
 from its insertion or deletion, and settled with it or alone`, `takes back every property when its new
-format is rejected`)
+format is rejected`, `a rejected change gives the old run properties as the file had them`, `over
+another author's change, each is taken back alone`, `text typed into it is no part of it, and Accept
+All leaves nothing behind`, `beside text with the same format and no change, only the changed words
+hold it`)
 - `apps/docs/tests/revisions.test.ts`: `a composition over several paragraphs` (`strikes the selected
 text and inserts the typed text, as typing does`, `Reject All and one Undo bring the text back,
 Accept All leaves the typed text`); in a browser `e2e/web/docs-review.spec.ts`, `an input method
@@ -810,7 +1025,7 @@ table, and rejecting it leaves the insertion pending`, the same for a paragraph,
 marks no paragraph after it as reformatted`); `apps/docs/tests/revisions.test.ts`: `changes by two
 authors on the same content`
 - `apps/docs/tests/revisions-left.test.ts`: `accept all says all when the file keeps no change`, `accept
-all names what stays: marks in a cell, table and cell properties`, the same for reject
+all names what stays: a section's page setup and a table's grid`, the same for reject
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `deleted and inserted paragraph
 marks are marked for the Markup views`
 - `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs
@@ -956,18 +1171,12 @@ Tests:
 
 ## 15. Large files
 
-Metafiles, including OLE previews, keep the converter's 2× raster whenever it fits the
+The engine draws a metafile, OLE previews included, at most 2048 pixels to a side
+(`MAX_METAFILE_RASTER_PX`). A WMF keeps the converter's 2× raster whenever that fits the
 original 8192-pixel side limit. A placeable WMF that would hit that limit uses a 1× raster
 if both sides fit and its area is at most 12 million pixels. This keeps the replay at an
-integer scale. Otherwise, it scales proportionally to at most twice the longest displayed
-side and at most 3464 pixels per side, keeping the raster within the pixel budget. DrawingML
-uses the drawing extent. VML uses the shape style, with the OLE object's original dimensions
-as a fallback. When neither side is known, this last step caps the longest side at 2048 pixels.
-Each reference keeps its own display size and position.
-
-Repeated references to an embedded metafile share one conversion per media part and raster
-cap during a DOCX open. Run pictures resolved together by relationship use the largest cap
-needed by that relationship in the part. The archive owns the cache and releases it after parsing.
+integer scale. Otherwise its longest side is 2048 pixels too. Each reference keeps its own
+display size and position.
 
 During progressive open, a tail append schedules another whole-document pagination pass
 only after the mounted prefix has doubled since the last pass. The first available pages
@@ -981,7 +1190,7 @@ within their placed boxes, including the small previews on page 24. GladOffice m
 opening and paginating the entire file within the fidelity harness's 400-second run.
 Twenty-eight placeable WMF media parts exceed the original side limit at 2×, accounting
 for 895 million pixels before repeated placements. The 12-million-pixel budget keeps 11 of
-those parts at 1× and bounds the other 17 by their displayed size.
+those parts at 1× and bounds the other 17 at 2048 pixels to a side.
 The harness uses the per-file deadline for settling and capturing the layout.
 It applies the screenshot styles once per editor frame.
 Word exported nine pages for `complex2010.docx` and keeps the embedded PowerPoint preview
@@ -996,11 +1205,7 @@ Tests:
 - `packages/docx-engine/tests/metafile-render.test.ts`:
   `keeps the legacy raster or steps down when a placeable WMF exceeds its budget`
 - `packages/docx-engine/tests/metafile-render.test.ts`:
-  `rasterizes oversized DrawingML, VML and OLE pictures at display density and shares equal caps`
-- `packages/docx-engine/tests/metafile-render.test.ts`:
   `caps an oversized metafile without a declared display size at 2048 pixels`
-- `packages/docx-engine/tests/metafile-render.test.ts`:
-  `keeps enough pixels for the largest run picture that reuses a relationship`
 - `apps/docs/tests/pagination-controller.test.ts`:
   `Docs paginates a growing tail when its mounted prefix doubles and when it finishes`
 - `apps/docs/tests/pagination-controller.test.ts`:
@@ -1016,7 +1221,11 @@ node on open and writes the control's text into the node when it saves (`paragra
 title "Android Security Final Design Report", where the file caches "This is the contents of the
 SDT."; `34a-mapped`, `tdf81507`, `hyperlink-binding-test`).
 
-Design: one module, `packages/docs-core/src/docx-data-binding.ts`, with an open pass and a save
+The properties target can be relative to the item or absolute from the package root.
+Document ops use the same save rules, including a rewrite of a bound paragraph
+(`Docs edits write through a package-relative binding`).
+
+Design: `packages/docs-core/src/docx-data-binding.ts` (its save pass in `docx-data-binding-write.ts`, apart so that the parse worker loads no engine for it), with an open pass and a save
 pass over the main document part, given to the engine as `documentPass` (`parseDocx` and
 `saveDocx` options; the Docs parse in the worker and inline, the Docs save job and the CLI pass
 it, and so does the CLI's `info`). The save pass gets the main part as the open pass left it
@@ -1024,7 +1233,8 @@ it, and so does the CLI's `info`). The save pass gets the main part as the open 
 (`/prefix:name[n]/…`; a step whose prefix `w:prefixMappings` names matches by local name and
 namespace, an unmapped prefix by local name, as Word reads `tdf151912`, and a step without a
 prefix only an element written without one; `//`, predicates and
-other XPath select nothing), in a store without CDATA, and only when it has no child elements. A
+other XPath select nothing), in a store without CDATA, and only when it has no child elements
+or the path ends in an existing unqualified attribute. A
 control is plain when it is not a date, drop-down list, combo box, picture, check box, building
 block or group and its content is safe to rewrite: one paragraph at most; no field, drawing or
 object, nested control, note reference, tracked change, comment range, page or column break or
@@ -1047,22 +1257,25 @@ text is not text. Headers and footers are neither refreshed nor written.
   control shows it, is touched (so deleting one of two controls without a `w:id` does not make
   the other an edit); every other control, and every store, is left byte for byte, but for the
   save's own time and revision stamp in the core properties. The changed controls of one node write their text into it
-  and keep their binding when all of them were plain at open and are plain now, none lies in a
+  and keep their binding when all of them have safe text content at open and save, none lies in a
   tracked insertion, deletion or move, none is new since the open, all have the same text, and
   that text has no line break unless the control is multi-line. All controls bound to that node
   then show the new value when the file is opened again, in GladOffice and in Word. Each save
   compares with the file as it was opened, so it writes what the document shows then.
+- Inside a control, tracked insertions count and deletions do not. Open leaves revisions intact.
+  Accept and Reject keep the inline binding and save the accepted or restored value. Check boxes write their Boolean state. Dates read in the
+  control's picture and language update fullDate and the mapped date, dateTime or text.
+  Unreadable dates lose fullDate and write the typed text so a refresh cannot restore a stale date.
+  Filling a placeholder removes showingPlcHdr and the PlaceholderText character style.
 - Fail-safe: any other changed control drops its `w:dataBinding` and keeps its text, and its
-  node keeps its value: an edit across a tracked change (the editor splits a control around
-  one, so its parts are new controls), a control of an unread node or path, a date, list or
-  check box, edits of one node that disagree, and a store the save writes from its other
+  node keeps its value: a control split across a revision, a control of an unread node or path, a list,
+  edits of one node that disagree, and a store the save writes from its other
   options (the bibliography sources) or that Document Properties writes after the save (the
-  core and extended properties, when the dialog changed them). A pasted copy of a bound
-  control is new, so it keeps its text and drops its binding. An edit that removes the control
+  core and extended properties, when the dialog changed them). A copy is not bound;
+  the original keeps the id and binding (docs-native-clipboard.md). An edit that removes the control
   keeps its text as plain text; typing over the whole value of an inline control keeps the
   control (`InlineSdtMark`).
-- Not done: a repeating section (`w15:repeatingSection`) is not expanded; check boxes, dates and
-  lists are not written to their node.
+- Not done: a repeating section (`w15:repeatingSection`) is not expanded; lists are not written to their node.
 
 Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 
@@ -1076,7 +1289,12 @@ Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 - `a bound control that cannot be written faithfully drops its binding and keeps its text`
 - `text typed over an empty node placeholder is written; formatting next to a nested or space-padded control writes nothing`
 - `a control whose part the save writes from other options drops its binding`
-- `a tracked change to a bound control drops its binding and leaves the node`
+- `a split control across revisions drops its binding and leaves the node`
+- `Accept and Reject keep the binding and save the resolved inline value`
+- `tracked replacement writes the accepted text and Reject restores the bound value`
+- `replacing a check mark updates the bound attribute`
+- `replacing a date updates its metadata and mapped value`
+- `filling a paragraph placeholder clears its flag and style`
 - `a value refreshed into a control with no text run takes the control’s run formatting`
 - `a control run formatting with a tracked format change is copied whole`
 - `an edit of an inline control that had no run is written into its node`
@@ -1092,8 +1310,50 @@ Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
   pass writes no store in any of them. Unedited, every binding stays. Bolded, the editor rebuilds
   every paragraph and loses some controls before the pass runs (a date, cover-page parts: 9
   files, TODO.md), so the pass is held to the part the editor hands it: it keeps every binding
-  there but two, where the editor changed the control's text (a crafted check box whose text is
-  not its glyph, `text-bind-parity`; a control split around a tracked change, `34b-tracked`).
+  except on the empty part of a control split around a tracked change (`34b-tracked`).
+
+### 16.1 Locks of content controls
+
+A control's `w:lock` holds in the body for every edit: the person's, the assistant's and the
+CLI's (decision 2026-12-27: as Word does). One transaction filter keeps it
+(`docs-core/src/editor/control-locks.ts`); no command checks for itself.
+
+| `w:lock`           | Its content      | The control               |
+| ------------------ | ---------------- | ------------------------- |
+| none, `unlocked`   | can be edited    | can be deleted            |
+| `sdtLocked`        | can be edited    | cannot be deleted         |
+| `contentLocked`    | cannot be edited | can be deleted as a whole |
+| `sdtContentLocked` | cannot be edited | cannot be deleted         |
+
+Sources: ISO/IEC 29500-1, `w:lock` and `ST_Lock`; Microsoft Learn, `ContentControl.LockContents`,
+`ContentControl.LockContentControl`, "Change the Editability of a Content Control" and "How to:
+Protect parts of documents by using content controls". The last says that the text of a group
+can be neither edited nor formatted, while the controls in it stay editable unless they have a
+lock of their own.
+
+- Loading, layout, Undo and Redo, field updates and accepting or rejecting changes pass.
+- Replace All and `findReplace` leave the locked places and do the others; `findReplace` says how many.
+- A refused op or tool of the assistant or of `docs apply` names the control and its lock. The
+  editor tells the person whether the lock prevents changing the content or deleting the
+  control. Replace All reports the number skipped for locks beside the replacement count.
+  Dry runs, assistant and CLI edits show no notices.
+
+Word's documentation does not say what happens in these cases, so they stay as they were:
+a format given to more than the locked control; accepting and rejecting changes, comments and
+bookmarks in locked content; controls around table rows or cells.
+
+Acceptance (`apps/docs/tests/control-locks.test.ts`, `svelte-find.test.ts`,
+`packages/cli/tests/docx-control-locks.test.ts`):
+
+- `a refused edit tells the person whether content or deletion is locked`
+- `keeps its text and format, and the text beside it can be edited`
+- `with sdtLocked takes text and keeps the control; unlocked, both go`
+- `with contentLocked goes as a whole, and with sdtContentLocked does not`
+- `a group keeps its own text, and the controls in it can be filled in`
+- `Undo, new content, Accept All and a field update pass the locks`
+- `findReplace leaves the locked places and names them`
+- `Replace All leaves the text of a locked content control and replaces the rest`
+- `docs apply names the lock that refuses an op, and findReplace does the other places`
 
 ## 17. New documents are Word 2013 documents
 
@@ -1136,7 +1396,9 @@ The fixes above add about 6 KB Brotli to Docs' first open. To stay inside its bu
 preview's SVG drawing (`chart-svg.ts`, `chart-axes.ts`, `chart-plots.ts` in docs-core's
 protected-render) no longer loads with the opening: a chart block renders its frame, title,
 data grid and a canvas of the plot's height at once, and draws the plot when the drawing has
-loaded. The drawing first shared one chunk, `docs-print`, with Docs' print and export parts
+loaded. When it cannot load (the connection is lost), the chart shows its table of values instead
+of an empty plot (`chart-caption-render.test.ts`: `a chart whose drawing does not load shows its
+values`). The drawing first shared one chunk, `docs-print`, with Docs' print and export parts
 (owner, 2026-11-25); since the bundle regroup (owner, 2026-11-28) it is in `docs-text`, which
 imports no pdf-lib (below; apps/web/config/shared-helpers.ts, `docsTextParts`).
 

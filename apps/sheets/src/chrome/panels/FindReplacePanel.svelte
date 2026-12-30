@@ -6,6 +6,7 @@
      IFindReplaceService, so streamed-workbook coverage and replace semantics are
      unchanged. Mounted once a session first reveals it; shown while one is revealed. -->
 <script lang="ts">
+  import { tabList } from '@gladoffice/ui/tab-keys'
   import {
     createInitFindReplaceState,
     FindBy,
@@ -269,7 +270,7 @@
         onclick={() => chrome.actions.closeFindReplace()}>×</button
       >
     </header>
-    <div class="dialog-tabs" role="tablist">
+    <div class="dialog-tabs" role="tablist" aria-label={t('dlgFrTitle')} {@attach tabList}>
       <button
         type="button"
         role="tab"

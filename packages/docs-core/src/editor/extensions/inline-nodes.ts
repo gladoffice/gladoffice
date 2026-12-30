@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { fromBase64, parseDataUrl } from '@gladoffice/platform/base64'
+import { newRunPictureXml } from '../run-picture'
 import { imageSizeFromBytes } from '@gladoffice/pptx-render/image-dpi'
+import { AutoDirectionExtension } from '../direction'
 import { PressSelectionSync } from '../press-selection'
 import { Node } from '@tiptap/core'
 import { UndoRedo } from '@tiptap/extensions'
@@ -20,7 +23,14 @@ import { withHtmlInertAttributes } from '../html-inert'
 import { hexColor } from '../text-color'
 import { noteMarkText } from '../../note-format'
 import { t } from '../../i18n/locale'
-import { displayMathAlign, type TextboxListMarker } from '@gladoffice/docx-engine'
+import {
+  displayMathAlign,
+  emptyFieldLabel,
+  runPictureAltOf,
+  type EqLayout,
+  type TextboxListMarker,
+} from '@gladoffice/docx-engine'
+import { KEPT_ATTR, keptRun } from '../convert/run-kept'
 import {
   INLINE_RULE_CLASS,
   inlineRuleDecls,
@@ -30,7 +40,7 @@ import {
 import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
 import { inlineMathLatex, inlineMathML } from '../equation'
-import { heldMath } from '../math-clipboard'
+import { heldMarker, heldMath } from '../math-clipboard'
 import { NOT_EXPORTED } from '../not-exported'
 import {
   BoldMark,
@@ -40,7 +50,6 @@ import {
   CtrlCheckboxMark,
   InlineSdtMark,
   DocPtabMark,
-  FormatOffClearExtension,
   InstrFieldMark,
   SymMark,
   ItalicMark,
@@ -52,6 +61,7 @@ import {
   TextStyleMark,
   UnderlineMark,
 } from '../marks'
+import { FormatOffClearExtension } from '../format-off-clear'
 import { TabStopExtension } from '../decoration-extensions'
 import { InactiveSelectionExtension } from '../inactive-selection'
 import { CheckboxToggleExtension } from '../checkbox-toggle'
@@ -111,8 +121,9 @@ export const DocNoteRef = Node.create({
       num: { default: 1 },
       /** the marker as read when it is not a number (a reference to a note the file lacks) */
       label: { default: null as string | null },
-      /** the custom mark's own run content, as read (never from pasted HTML); it takes no number */
+      /** the text of a custom mark, as read (never from pasted HTML); it takes no number */
       mark: { default: null as string | null, parseHTML: () => null },
+      kept: KEPT_ATTR,
       hidden: { default: null as true | null, parseHTML: () => null },
     }
   },
@@ -147,12 +158,29 @@ export const DocXeMark = Node.create({
     return {
       term: { default: '' },
       switches: { default: null as string | null, parseHTML: () => null },
+      kept: { ...KEPT_ATTR, parseHTML: heldMarker },
+      clip: { default: null as string | null, parseHTML: () => null },
     }
   },
   parseHTML() {
-    return [{ tag: 'span[data-xe-term]' }]
+    return [
+      { tag: 'span[data-xe-term]' },
+      { tag: 'span[data-marker-clip]', getAttrs: (el) => (heldMarker(el) ? null : false) },
+    ]
   },
   renderHTML({ node }) {
+    // another invisible field or a range's end in an index entry's place
+    if (!node.attrs.term) {
+      const run = keptRun(node.attrs)
+      const label = emptyFieldLabel(run)
+      const clip = node.attrs.clip ? { 'data-marker-clip': String(node.attrs.clip) } : {}
+      return label
+        ? [
+            'span',
+            { 'data-field-label': label, class: 'doc-ref-field', title: run.instrField, ...clip },
+          ]
+        : ['span', { class: 'doc-kept-mark', ...clip }]
+    }
     return [
       'span',
       {
@@ -198,6 +226,48 @@ export const DocRuby = Node.create({
   },
 })
 
+/** The shapes are drawn: a Latin font's circle or square is far smaller than the one Word uses. */
+const ENCLOSURES: Record<string, string> = {
+  '\u25cb': 'circle',
+  '\u25a1': 'square',
+  '\u25b3': 'triangle',
+  '\u25c7': 'diamond',
+}
+
+/**
+ * Enclosed or combined characters (an EQ field of the file), shown overlaid, and a MathType
+ * equation number, shown as its cached label: saved as read.
+ */
+export const DocEqLayout = Node.create({
+  name: 'docEqLayout',
+  inline: true,
+  group: 'inline',
+  atom: true,
+  selectable: true,
+  addAttributes() {
+    return { base: { default: '' }, layout: KEPT_ATTR, kept: KEPT_ATTR }
+  },
+  renderText({ node }) {
+    return String(node.attrs.base ?? '')
+  },
+  renderHTML({ node }) {
+    const layout = node.attrs.layout as EqLayout | null
+    if (!layout)
+      return node.attrs.kept
+        ? ['span', String(node.attrs.base)]
+        : ['span', { class: 'doc-kept-mark' }]
+    const { kind, a, b, style } = layout
+    if (kind === 'combine') return ['span', { class: 'doc-combine' }, ['span', a], ['span', b]]
+    const look = `${style === 'enlarge' ? ' enlarge' : ''}${[...b].length > 1 ? ' two' : ''}`
+    return [
+      'span',
+      { class: `doc-enclose${look}` },
+      ['span', { class: `doc-enclosure ${ENCLOSURES[a] ?? ''}` }, a],
+      ['span', { class: 'doc-enclosed' }, b],
+    ]
+  },
+})
+
 /**
  * Inline picture in a table cell (document content: sizes stay in px, no theme
  * tokens). `xml` is the exact <w:drawing> fragment that saves verbatim.
@@ -210,6 +280,7 @@ export const DocInlineImage = Node.create({
   selectable: true,
   addAttributes() {
     return {
+      imageHref: { default: null },
       dataUrl: { default: '' },
       widthPx: { default: null as number | null },
       heightPx: { default: null as number | null },
@@ -261,13 +332,12 @@ export const DocInlineImage = Node.create({
           const src = img.getAttribute('src') ?? ''
           if (!persistableImage(src)) return false
           let natural: { w: number; h: number } | undefined
-          if (src.startsWith('data:')) {
+          const data = parseDataUrl(src)
+          if (data) {
             try {
-              const bytes = Uint8Array.from(atob(src.slice(src.indexOf(',') + 1)), (ch) =>
-                ch.charCodeAt(0),
-              )
+              const bytes = fromBase64(data.data)
               natural = imageSizeFromBytes(bytes)
-              if (!natural && src.startsWith('data:image/gif;') && bytes.length >= 10) {
+              if (!natural && data.type === 'image/gif' && bytes.length >= 10) {
                 natural = { w: bytes[6] | (bytes[7] << 8), h: bytes[8] | (bytes[9] << 8) }
               }
             } catch {
@@ -278,7 +348,13 @@ export const DocInlineImage = Node.create({
             /^\d+(?:\.\d+)?px$/.test(style) ? Number.parseFloat(style) : 0
           const widthPx = img.width || px(img.style.width) || natural?.w || null
           const heightPx = img.height || px(img.style.height) || natural?.h || null
-          return { dataUrl: src, widthPx, heightPx }
+          const attrs = { dataUrl: src, widthPx, heightPx }
+          if (!data || !widthPx || !heightPx) return attrs
+          return {
+            ...attrs,
+            xml: newRunPictureXml({ widthPx, heightPx, altText: img.alt }),
+            replace: { base64: data.data, mime: data.type },
+          }
         },
       },
       { tag: 'span[data-inline-rule]', getAttrs: (el) => parseInlineRuleEl(el as HTMLElement) },
@@ -301,7 +377,9 @@ export const DocInlineImage = Node.create({
     }
     const attrs: Record<string, string> = {
       'data-inline-image': '1',
+      ...(node.attrs.imageHref ? { 'data-image-href': node.attrs.imageHref } : {}),
       class: 'doc-inline-img',
+      alt: runPictureAltOf(node.attrs.xml) ?? '',
       src: String(node.attrs.dataUrl),
     }
     const w = Number(node.attrs.widthPx)
@@ -525,6 +603,7 @@ export const DocInlineMath = Node.create({
       latex: { default: null as string | null, parseHTML: (el) => heldMath(el)?.latex ?? null },
       /** flat token strip (word count / AI read fallback) */
       text: { default: '', parseHTML: (el) => heldMath(el)?.text ?? '' },
+      kept: KEPT_ATTR,
       /** a copy's token, only in the copied HTML; never read back */
       clip: { default: null as string | null, parseHTML: () => null },
     }
@@ -803,6 +882,7 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   DocNoteRef,
   DocInlineMath,
   DocRuby,
+  DocEqLayout,
   DocXeMark,
   BoldMark,
   ItalicMark,
@@ -827,4 +907,5 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   RprChangeMark,
   RevisionOriginalExtension,
   DocsUndoRedo,
+  AutoDirectionExtension,
 ])

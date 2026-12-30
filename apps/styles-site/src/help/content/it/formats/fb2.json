@@ -44,7 +44,7 @@
           "text": "Lo salva in EPUB, AZW3, PDF o DOCX tramite File › Salva con nome, con titolo, autori, lingua e immagini memorizzate nel file."
         },
         {
-          "text": "Apre solo `.fb2`. Prima estrai un `.fb2.zip` nell'[app Archivio](apps/archive); rinomina un `.fbz` con estensione `.zip` per aprirlo lì."
+          "text": "Apre i file `.fb2` e `.fbz`. Prima estrai un `.fb2.zip` nell’[app Archivio](apps/archive)."
         },
         {
           "text": "GladOffice non scrive FB2."

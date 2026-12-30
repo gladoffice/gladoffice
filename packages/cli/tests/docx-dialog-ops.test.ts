@@ -28,6 +28,32 @@ async function apply(dir: string, docx: string, ops: unknown[]) {
 const documentXml = (docx: string) =>
   strFromU8(unzipSync(new Uint8Array(readFileSync(docx)))['word/document.xml']!)
 
+it(
+  'docs read shows ruby bases and edits after them keep the reading',
+  async () => {
+    const dir = tempDir()
+    const file = await docxFrom(dir, 'TOKEN')
+    const zip = unzipSync(readFileSync(file))
+    const xml = documentXml(file).replace(
+      /<w:t[^>]*>TOKEN<\/w:t>/,
+      '<w:ruby><w:rt><w:r><w:t>きもん</w:t></w:r></w:rt><w:rubyBase><w:r><w:t>鬼門</w:t></w:r></w:rubyBase></w:ruby></w:r><w:r><w:t>の方角</w:t>',
+    )
+    zip['word/document.xml'] = strToU8(xml)
+    writeFileSync(file, zipSync(zip))
+    const read = async () =>
+      (await run(['docs', 'read', file, '--json'])).json().detail.items[0].text
+    expect(await read()).toBe('鬼門の方角')
+    await apply(dir, file, [{ op: 'findReplace', find: '鬼門の', replace: 'X' }])
+    expect(await read()).toBe('鬼門の方角')
+    expect(
+      (await apply(dir, file, [{ op: 'findReplace', find: '方角', replace: '方向' }])).code,
+    ).toBe(0)
+    expect(await read()).toBe('鬼門の方向')
+    expect(documentXml(file)).toContain('きもん')
+  },
+  T,
+)
+
 describe('docs apply dialog fields', () => {
   it(
     'docs apply writes direction, exact line spacing, pagination flags and outline level',
@@ -226,11 +252,11 @@ describe('docs apply dialog fields', () => {
     async () => {
       const dir = tempDir()
       const docx = await docxFrom(dir, '# Chapter Results\n\nFigure shows it.\n\nSee  and .\n')
-      // Word's own cross-reference bookmark on the heading
+      // Word's own cross-reference bookmark, round the heading's text
       const files = unzipSync(new Uint8Array(readFileSync(docx)))
       const xml = strFromU8(files['word/document.xml']!).replace(
-        /(<w:p\b(?:(?!<\/w:p>)[\s\S])*?)(<w:r\b(?:(?!<\/w:p>)[\s\S])*?Chapter Results)/,
-        '$1<w:bookmarkStart w:id="90" w:name="_Ref123"/><w:bookmarkEnd w:id="90"/>$2',
+        /(<w:p\b(?:(?!<\/w:p>)[\s\S])*?)(<w:r\b(?:(?!<\/w:p>)[\s\S])*?Chapter Results<\/w:t><\/w:r>)/,
+        '$1<w:bookmarkStart w:id="90" w:name="_Ref123"/>$2<w:bookmarkEnd w:id="90"/>',
       )
       expect(xml).toContain('_Ref123')
       files['word/document.xml'] = strToU8(xml)

@@ -3,12 +3,15 @@
 import { tick } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
+import { isComposing } from '@gladoffice/ui/composing'
+import { zoomKey } from '@gladoffice/ui/zoom-keys'
 import { letterKey } from '@gladoffice/ui/letter-key'
 import { inModal } from '@gladoffice/ui/modal'
 import { editor } from '../store/editorStore.svelte'
 import { cellId } from '../utils/table'
 import { escapeTarget, firstChild } from '../utils/deep-select'
 import { createLine, createShape, createText } from '../utils/factory'
+import type { TextToggle } from './canvas/bridge'
 import type { EditorConfig } from './config'
 import {
   copyStyleAction,
@@ -25,7 +28,7 @@ import {
   textSize,
   typeInShape,
 } from './actions'
-import { stepFont } from './toolbar/textStyle'
+import { stepFont, toggleText } from './toolbar/textStyle'
 import { resolveKind } from '../export/html/kind'
 import { ui } from './uiState.svelte'
 import { preview } from './responsive/preview.svelte'
@@ -33,6 +36,7 @@ import { addAutoLayoutToSelection, moveInLayout, selectedInAutoLayout } from './
 import { t } from '../i18n'
 import { annotate } from '../annotate/state.svelte'
 
+const STYLE_KEYS: Partial<Record<string, TextToggle>> = { b: 'bold', i: 'italic', u: 'underline' }
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
 /**
@@ -61,7 +65,7 @@ export function bindShortcuts(
   let nudging = false
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!aimedAt(root, e)) return
+    if (isComposing(e) || !aimedAt(root, e)) return
     // a Select's open list owns its keys, as a native select's does (type-ahead uses letters)
     if ((e.target as Element | null)?.closest?.('[role="listbox"]')) return
     const mod = e.ctrlKey || e.metaKey
@@ -74,8 +78,11 @@ export function bindShortcuts(
       if (annotate.active) annotate.close()
       else if (ui.painter) ui.painter = null
       else if (ui.drawShape || ui.pen) ui.putToolsDown()
-      else if (editor.editingTextId) editor.stopTextEdit()
-      else if (editor.croppingId) editor.stopCrop()
+      else if (editor.editingTextId) {
+        editor.stopTextEdit()
+        // the text box goes away: the canvas, whose element stays selected, takes the keys
+        root.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
+      } else if (editor.croppingId) editor.stopCrop()
       else if (editor.pointsId) editor.stopEditPoints()
       // up one level: a text being edited stays selected, a selection selects its group
       else editor.select(escapeTarget(editor.page, editor.selection))
@@ -160,6 +167,21 @@ export function bindShortcuts(
       }
     }
 
+    // ── Bold, italic, underline of the selected text boxes, as their toolbar buttons
+    const style = STYLE_KEYS[key]
+    if (mod && !e.altKey && !e.shiftKey && style) {
+      const texts = editor.selectedElements.filter((el) => el.type === 'text')
+      if (texts.length) {
+        e.preventDefault()
+        toggleText(
+          texts.map((el) => el.id),
+          texts[0]!,
+          style,
+        )
+        return
+      }
+    }
+
     if (e.key === 'Enter' && editor.pointsId) {
       e.preventDefault()
       editor.stopEditPoints()
@@ -183,13 +205,13 @@ export function bindShortcuts(
       ui.presenting = true
       return
     }
-    // Ctrl/⌘+Alt+0 Fit width, Ctrl/⌘+Alt+1 100 %, Ctrl/⌘+Alt+2 Fit viewport (a website or
-    // an app): by code, as Alt+digit types a character on some layouts
-    // (AltGr+0 is "}" in German: matched before the bracket keys below)
-    if (mod && e.altKey && !e.shiftKey && (e.code === 'Digit0' || e.code === 'Digit1')) {
+    const zoom = e.altKey && e.shiftKey ? undefined : zoomKey(e)
+    if (zoom) {
       e.preventDefault()
-      if (e.code === 'Digit0') fitCanvas('width')
-      else editor.zoomTo(1)
+      if (zoom === 'fitWidth') fitCanvas('width')
+      else if (zoom === 'fit') fitCanvas('page')
+      else if (zoom === 'actual') editor.zoomTo(1)
+      else editor.zoomBy(zoom === 'in' ? 1.25 : 1 / 1.25)
       return
     }
     if (mod && e.altKey && !e.shiftKey && e.code === 'Digit2' && preview.offered) {
@@ -287,31 +309,14 @@ export function bindShortcuts(
     }
 
     // ── z-order
-    if (mod && (e.key === ']' || e.key === '}')) {
+    if (mod && !e.altKey && (e.key === ']' || e.key === '}')) {
       e.preventDefault()
       editor.reorderElements(editor.selection, e.shiftKey ? 'front' : 'forward')
       return
     }
-    if (mod && (e.key === '[' || e.key === '{')) {
+    if (mod && !e.altKey && (e.key === '[' || e.key === '{')) {
       e.preventDefault()
       editor.reorderElements(editor.selection, e.shiftKey ? 'back' : 'backward')
-      return
-    }
-
-    // ── zoom
-    if (mod && (e.key === '=' || e.key === '+')) {
-      e.preventDefault()
-      editor.zoomBy(1.25)
-      return
-    }
-    if (mod && e.key === '-') {
-      e.preventDefault()
-      editor.zoomBy(1 / 1.25)
-      return
-    }
-    if (mod && !e.altKey && e.key === '0') {
-      e.preventDefault()
-      fitCanvas('page')
       return
     }
 
@@ -350,14 +355,10 @@ export function bindShortcuts(
         editor.beginGesture()
         nudging = true
       }
-      editor.updateElements(
-        editor.selection,
-        (el) => {
-          el.x += dx
-          el.y += dy
-        },
-        { transient: true },
-      )
+      editor.updateElements(editor.selection, (el) => {
+        el.x += dx
+        el.y += dy
+      })
       return
     }
 

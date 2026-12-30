@@ -55,7 +55,6 @@ export const cs = {
   appNewFailed: 'Dokument se nepodařilo vytvořit: {error}',
   appSaveFailed: 'Uložení se nezdařilo: {error}',
   appSectionBreakInserted: 'Konec oddílu vložen ({type})',
-  appSectionBreakPending: 'Konec oddílu vložen; nový oddíl se projeví po uložení',
   appBreakNextPage: 'Další stránka',
   appBreakContinuous: 'Průběžný',
   appBreakEvenPage: 'Sudá stránka',
@@ -454,6 +453,9 @@ export const cs = {
   appReplacePlaceholder: 'Nahradit čím',
   appReplace: 'Nahradit',
   appReplaceAll: 'Nahradit vše',
+  appReplaceLocked: 'Nenahrazené shody v uzamčených ovládacích prvcích obsahu: {count}.',
+  appReplacedCount: 'Nahrazeno: {count}.',
+  appStillElsewhere: 'Stále se vyskytuje jinde: {places}.',
   appUseWildcards: 'Použít zástupné znaky (? * [ ] < >)',
   appUseRegex: 'Použít regulární výrazy',
   appMatchWidth: 'Rozlišovat poloviční/plnou šířku',
@@ -535,6 +537,8 @@ export const cs = {
   appDocsSaveAsUnsupported: 'Editor dokumentů nedokáže uložit jako {format}.',
   appDocsChangedWhileSaving: 'Dokument se během ukládání změnil. Uložte jej znovu.',
   appDocsSaveNotReady: 'Dokument ještě není připraven k uložení.',
+  appControlContentLocked: 'Tento ovládací prvek obsahu je uzamčen, takže jeho obsah nelze změnit.',
+  appControlDeleteLocked: 'Tento ovládací prvek obsahu je uzamčen, takže jej nelze odstranit.',
   appDocsCellControlMoved:
     'Touto změnou buňky tabulky by se ztratil její ovládací prvek obsahu, proto dokument nebyl uložen. Vraťte změnu zpět a uložte dokument znovu.',
   appDocsFieldLost:

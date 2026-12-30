@@ -17,7 +17,7 @@ describe('field characters sharing one run', () => {
     })
     const parsed = await parseDocx(bytes)
     const runs = (parsed.blocks[0] as { runs: Array<{ text: string; instrField?: string }> }).runs
-    expect(runs.map((r) => r.text).join('')).toBe('on page  .')
+    expect(runs.map((r) => r.text).join('')).toBe('on page .')
     const field = runs.find((r) => r.instrField !== undefined)
     expect(field?.instrField).toBe('PAGEREF contacts')
   })

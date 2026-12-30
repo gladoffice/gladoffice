@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Adakah Simpan terus menulis RTF selepas penukaran?",
-      "a": "Ya. Selepas Simpan Sebagai, tab menyunting fail RTF dan setiap Simpan menulis RTF semula melalui penukar."
+      "a": "Tidak. Simpan Sebagai menulis salinan. Simpan masih mengemas kini DOCX asal."
     }
   ],
   "related": [

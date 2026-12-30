@@ -49,7 +49,7 @@
       "h2": "Cosa fa l'app Immagine con HEIC",
       "list": [
         {
-          "text": "Apre l'immagine principale a grandezza piena, fino a 4096 px sul lato più lungo, con riquadri uniti e rotazione, riflessione e ritaglio della foto applicati."
+          "text": "Apre l’immagine principale con i riquadri uniti e con rotazione, riflessione e ritaglio della foto applicati. Limiti di dimensione in Chrome ed Edge su computer: 8192 px per lato, 50 megapixel in totale. Altrove: 4096 px per lato."
         },
         {
           "text": "Non scrive HEIC. Salva scrive un PNG accanto all'originale; File › Salva con nome offre JPEG e gli altri formati."

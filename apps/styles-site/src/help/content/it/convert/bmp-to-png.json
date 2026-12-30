@@ -35,7 +35,7 @@
       "text": "Il file solitamente diventa molto più piccolo."
     },
     {
-      "text": "Le immagini con il lato maggiore oltre 4096 pixel vengono ridimensionate a 4096."
+      "text": "Le immagini grandi si aprono ridotte. Chrome ed Edge su computer: 8192 px per lato, 50 megapixel in totale. Altrove: 4096 px per lato."
     }
   ],
   "sections": [

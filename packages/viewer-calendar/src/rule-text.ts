@@ -22,6 +22,14 @@ const FREQ_KEY = {
 } as const
 
 export function describeRule(rule: Rule, strings: Strings, lang: string): string {
+  const position = rule.position && ORDINALS[rule.position]
+  if (
+    (rule.firstOnly && !position) ||
+    (rule.byDay.length && rule.byMonthDay.length) ||
+    (rule.count && rule.untilShown) ||
+    rule.byDay.some((d) => d.n && !ORDINALS[d.n])
+  )
+    return rule.raw
   const code = normalizeLang(lang)
   const t = (key: keyof Strings, params: Record<string, string | number>) =>
     format(strings[key], params, code)
@@ -36,14 +44,21 @@ export function describeRule(rule: Rule, strings: Strings, lang: string): string
     )
 
   let text = t(FREQ_KEY[rule.freq], { n: rule.interval })
-  if (rule.byMonth.length && rule.freq === 'YEARLY')
+  if (rule.byMonth.length)
     text = t('ruleInMonths', { rule: text, months: list(rule.byMonth.map(monthName)) })
-  if (rule.byDay.length) {
+  if (position) {
+    const names = rule.byDay.map((d) => weekdayName(d.day))
+    const weekday =
+      names.length === 1
+        ? names[0]!
+        : '(' + new Intl.ListFormat(lang, { type: 'disjunction' }).format(names) + ')'
+    text = t('ruleOn', { rule: text, days: t('nthWeekday', { nth: strings[position], weekday }) })
+  } else if (rule.byDay.length) {
     const days = rule.byDay.map(({ n, day }) => {
       if (!n) return weekdayName(day)
       const ordinal = ORDINALS[n]
       return t('nthWeekday', {
-        nth: ordinal ? strings[ordinal] : String(n),
+        nth: strings[ordinal!],
         weekday: weekdayName(day),
       })
     })

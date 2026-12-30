@@ -19,6 +19,8 @@
     "expected": "|123456.789|e|0|",
     "source": "0ed1e8300600 A9"
   },
+  { "code": "#,.#,", "value": 1234567, "expected": "1.2", "source": "a11d437ee538 A93" },
+  { "code": "#,.#,", "value": -1234567, "expected": "-1.2", "source": "a11d437ee538 A97" },
   { "code": "0.00", "value": 12.344, "expected": "12.34", "source": "a11d437ee538 A2" },
   { "code": "0.0", "value": 12.344, "expected": "12.3", "source": "a11d437ee538 A3" },
   { "code": "000.00", "value": 12.3, "expected": "012.30", "source": "a11d437ee538 A4" },
@@ -88,5 +90,100 @@
     "source": "c3e574f09885 A5"
   },
   { "code": "[mm]:ss.0", "value": 3.14159, "expected": "4523:53.4", "source": "c3e574f09885 A6" },
-  { "code": "[ss].000", "value": 3.14159, "expected": "271433.376", "source": "c3e574f09885 A7" }
+  { "code": "[ss].000", "value": 3.14159, "expected": "271433.376", "source": "c3e574f09885 A7" },
+  {
+    "code": "\"It was \"[h]\" [yes, \"h\"] hours and \"mm:ss",
+    "value": 3.14159,
+    "expected": "It was 75 [yes, 75] hours and 23:53",
+    "source": "c3e574f09885 A10"
+  },
+  {
+    "code": "[s]\" [yes, \"ss\"] seconds\"",
+    "value": 3.14159,
+    "expected": "271433 [yes, 271433] seconds",
+    "source": "c3e574f09885 A11"
+  },
+  { "code": "|#\\:#=/=?|", "value": 0, "expected": "|0      |", "source": "a11d437ee538 A141" },
+  { "code": "|#\\:#=/=0|", "value": 1, "expected": "|1|", "source": "a11d437ee538 A147" },
+  {
+    "code": "|#\\:? ?0#/000",
+    "value": 23.75,
+    "expected": "|2:3  03/004",
+    "source": "a11d437ee538 A160"
+  },
+  {
+    "code": "|#\\:? ?0#/000",
+    "value": 0,
+    "expected": "|:0  00/001",
+    "source": "a11d437ee538 A162"
+  },
+  { "code": "|#_#/#|", "value": 3.75, "expected": "|15 /4|", "source": "a11d437ee538 A165" },
+  { "code": "|#_#/#|", "value": 0, "expected": "|0 /1|", "source": "a11d437ee538 A169" },
+  { "code": "|#\\:0=/=#|", "value": 0, "expected": "|0=/=1|", "source": "a11d437ee538 A204" },
+  { "code": "|?\\:0=/=#|", "value": 0, "expected": "|0:0=/=1|", "source": "a11d437ee538 A213" },
+  {
+    "code": "|#\\:?=/=#|",
+    "value": 0.75,
+    "expected": "| 3=/=4|",
+    "source": "a11d437ee538 A228"
+  },
+  {
+    "code": "|?\\:#=/=#|",
+    "value": 0.75,
+    "expected": "|  3=/=4|",
+    "source": "a11d437ee538 A234"
+  },
+  {
+    "code": "|0\\:#=/=#|",
+    "value": 0.75,
+    "expected": "|0:3=/=4|",
+    "source": "a11d437ee538 A243"
+  },
+  { "code": "|?\\:#=/=0|", "value": 1, "expected": "|1      |", "source": "a11d437ee538 A263" },
+  { "code": "|0\\:#=/=0|", "value": -1, "expected": "-|1|", "source": "a11d437ee538 A326" },
+  { "code": "|#e-#,|", "value": 123456.789, "expected": "|1e5|", "source": "0ed1e8300600 A3" },
+  { "code": "|#%e-#|", "value": 123456.789, "expected": "|1%e5|", "source": "0ed1e8300600 A4" },
+  {
+    "code": "|#e+#%|",
+    "value": 0.0000123456789,
+    "expected": "|1e-5%|",
+    "source": "0ed1e8300600 A64"
+  },
+  { "code": "|#.#|e-|#|", "value": 0, "expected": "|0.|e|0|", "source": "0ed1e8300600 A103" },
+  {
+    "code": "|#,######.####|e-|#|",
+    "value": 0,
+    "expected": "|0,000,000.|e|0|",
+    "source": "0ed1e8300600 A106"
+  },
+  {
+    "code": "|????.????|e-|?|",
+    "value": 0,
+    "expected": "|0000.    |e|0|",
+    "source": "0ed1e8300600 A114"
+  },
+  {
+    "code": "0,## ##, ##",
+    "value": 1234567890,
+    "expected": "1,234,56 7,8 90",
+    "source": "ed20d4741c89 A13"
+  },
+  {
+    "code": "##00,############# .  # ,0.00.0,00",
+    "value": 1000000.555,
+    "expected": "001,000,000 .  5 ,5.50.000",
+    "source": "ed20d4741c89 A18"
+  },
+  {
+    "code": "#,##00000,  ,00 , 0########    .  # ,0.00.0,00",
+    "value": 1234578.555,
+    "expected": "0,000,0  ,00, , 01,234,578    .  5 ,5.50.000",
+    "source": "ed20d4741c89 A23"
+  },
+  {
+    "code": "0cc###,00",
+    "value": 1234578.555,
+    "expected": "1,2cc34,579",
+    "source": "ed20d4741c89 A24"
+  }
 ]

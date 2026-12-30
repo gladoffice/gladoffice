@@ -349,7 +349,7 @@ it('Svelte multilevel dialog retains style links, restart rules and legal previe
   })
 })
 
-it.each(['restart', 'continue', 'advance'] as const)(
+it.each(['restart', 'restart here', 'continue', 'advance'] as const)(
   'Svelte numbering value preserves restart, continue and advance behavior: %s',
   (mode) => {
     const apply = vi.fn()
@@ -362,6 +362,12 @@ it.each(['restart', 'continue', 'advance'] as const)(
       onClose: vi.fn(),
       lang: 'en',
     })
+    if (mode === 'restart here') {
+      click(field(view.target, 'ribbonStartNewList'))
+      click(button(view.target, 'ribbonOk'))
+      expect(apply).toHaveBeenCalledExactlyOnceWith('restart', 4)
+      return
+    }
     if (mode !== 'restart') click(field(view.target, 'ribbonContinuePreviousList'))
     if (mode === 'advance') click(field(view.target, 'ribbonAdvanceValue'))
     if (mode !== 'continue') type(field(view.target, 'ribbonSetValueTo'), '7')
@@ -385,6 +391,7 @@ it('Svelte list dialogs still close after an OK the host did not close', () => {
     onClose: close,
     lang: 'en',
   })
+  type(field(view.target, 'ribbonTextIndent'), '1 in')
   click(button(view.target, 'ribbonOk'))
   click(button(view.target, 'ribbonCancel'))
   expect(close).toHaveBeenCalledOnce()

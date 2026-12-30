@@ -49,7 +49,7 @@ export function arcAttributes(node: PartialEllipse, offset: Vec2): Record<string
 }
 
 /** CSS px (user units) in one of each physical unit. */
-export const PX: Record<string, number> = {
+const PX: Record<string, number> = {
   px: 1,
   in: 96,
   cm: 96 / 2.54,
@@ -58,6 +58,11 @@ export const PX: Record<string, number> = {
   pc: 16,
 }
 const LENGTH = /^([-+]?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?)(%|[a-z]*)$/i
+
+export function fixedLength(value: string | undefined): number {
+  const match = LENGTH.exec(value?.trim() ?? '')
+  return match ? Number(match[1]) * (PX[match[2]!.toLowerCase() || 'px'] ?? NaN) : NaN
+}
 
 /**
  * A length such as a `<rect>`'s `rx` or a `stroke-width` in user units, NaN when it is no

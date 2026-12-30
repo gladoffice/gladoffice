@@ -15,7 +15,7 @@ import {
 import { relsPathFor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import { renameSheetInFormula } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { planWorkbookChanges } from '../src/web/save-plan'
-import { workbookSaveRequestSchema } from '../src/shared/desktop-api'
+import { workbookSaveRequestSchema } from '../src/shared/desktop-api/save-schema'
 import { buildSatelliteSheetFixture } from './fixture-builder'
 import { dropChain, RELS, replaceIn, reshaped, TYPES } from './helpers/reshaped-fixture'
 

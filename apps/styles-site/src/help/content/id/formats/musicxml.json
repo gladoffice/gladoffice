@@ -52,7 +52,7 @@
       "h2": "Cara GladOffice membacanya",
       "paragraphs": [
         "Aplikasi Musik & partitur membaca MusicXML 3.x dan 4.0 tanpa permintaan jaringan, lalu mengonversinya ke partitur internal. Not, suara, tanda ikat, tuplet, not hias, pengulangan dan akhiran, dinamika, slur, ornamen, tanda pedal, serta lirik ikut dipindahkan.",
-        "Tata letak halaman, pemisah sistem, arah tangkai, balok penghubung, font, warna, dan kunci dihilangkan: aplikasi menata ulang partitur untuk layar dan PDF. Penjarian dan glissando dibuang serta dicatat dalam laporan konversi."
+        "Tata letak halaman, pemisah sistem, arah tangkai, balok penghubung, font, dan warna dihilangkan: aplikasi menata ulang partitur untuk layar dan PDF. Penjarian dan glissando disimpan untuk ekspor MusicXML."
       ]
     }
   ],
@@ -98,7 +98,7 @@
     },
     {
       "q": "Apakah partitur akan sama seperti di program notasi saya?",
-      "a": "Notnya sama, tetapi halamannya tidak. GladOffice mengabaikan tata letak, pemisah sistem, arah tangkai, serta kunci berkas, lalu menata partitur sendiri. Not dieja menurut nada dasar, sehingga ejaan enharmonik seperti G mol dalam nada dasar berkres ditampilkan sebagai F kres."
+      "a": "Notnya sama, tetapi halamannya tidak. GladOffice mengabaikan tata letak, pemisah sistem, dan arah tangkai berkas, lalu menata partitur sendiri. Ejaan not mengikuti berkas atau tangga nada."
     },
     {
       "q": "Bisakah saya membuka berkas MuseScore?",

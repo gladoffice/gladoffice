@@ -62,6 +62,13 @@ export interface SpecTable extends SpecBase {
 }
 
 const COMMON = ['type', 'x', 'y', 'w', 'h']
+export const PAGE_FIELDS = new Set(['background', 'elements', 'notes', 'title', 'type', 'layout'])
+const TEXT_FIELDS = [...COMMON, 'paragraphs', 'valign']
+export const ELEMENT_FIELDS = {
+  image: new Set([...COMMON, 'url']),
+  text: new Set(TEXT_FIELDS),
+  shape: new Set([...TEXT_FIELDS, 'shape', 'fill', 'stroke', 'flipH', 'flipV']),
+}
 const CHART_FIELDS = new Set([
   ...COMMON,
   'kind',
@@ -104,12 +111,16 @@ const ALIASES: Record<string, string> = {
 
 type Parsed<T> = { ok: true; el: T; warnings: string[] } | { ok: false; error: string }
 
-function unknownFields(el: Record<string, unknown>, known: Set<string>, i: number): string[] {
+export function unknownFields(
+  el: Record<string, unknown>,
+  known: Set<string>,
+  i?: number,
+): string[] {
   return Object.keys(el)
     .filter((k) => !known.has(k))
     .map(
       (k) =>
-        `element ${i}: unknown field "${k}" ignored${ALIASES[k] ? ` (the spec calls it ${ALIASES[k]})` : ''}`,
+        `${i === undefined ? 'page' : 'element ' + i}: unknown field "${k}" ignored${ALIASES[k] ? ` (the spec calls it ${ALIASES[k]})` : ''}`,
     )
 }
 
@@ -270,7 +281,7 @@ export function parseTableElement(
   }
 }
 
-function run(opened: OpenedPptx, ops: Op[], what: string): string[] {
+export function run(opened: OpenedPptx, ops: Op[], what: string): string[] {
   const r = runTxn(opened, { ops })
   if (!r.applied) {
     const f = r.failures?.[0]

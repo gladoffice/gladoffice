@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Warum fehlen einige Seiten?",
-      "a": "Nur Bilder mit kleingeschriebener Erweiterung werden verwendet. Eine Seite namens `PAGE01.JPG` wird übersprungen."
+      "a": "Prüfen Sie, ob jede Seite auf `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl` oder `.avif` endet. Großbuchstaben funktionieren ebenfalls."
     },
     {
       "q": "Kann ich CBR für meinen Kindle umwandeln?",

@@ -7,6 +7,7 @@ export default {
   previousMonth: 'Vorige maand',
   nextMonth: 'Volgende maand',
   noEvents: 'Geen afspraken',
+  todosLeftOut: 'Taken in dit bestand, die niet worden weergegeven of geëxporteerd: {count}',
   noContacts: 'Geen contacten',
   untitled: '(geen titel)',
   allDay: 'Hele dag',

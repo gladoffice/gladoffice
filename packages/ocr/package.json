@@ -7,6 +7,7 @@
   "description": "Text recognition shared by the PDF and image editors: the tesseract.js driver (word boxes, best orientation) and its own-origin files",
   "exports": {
     ".": "./src/index.ts",
+    "./bands": "./src/bands.ts",
     "./browser-assets": "./src/browser-assets.ts",
     "./tessdata": "./src/tessdata.ts"
   },

@@ -21,19 +21,39 @@ export interface InstalledVisualFrame {
   readonly height: number
 }
 
+/// An object in the grid. `place` is where and how large it was put in: a scroll leaves it
+/// alone while that holds; without one the next install puts it in again.
+export interface InstalledVisual {
+  dispose(): void
+  place?: string | undefined
+}
+
 const installedFrames = new Map<string, InstalledVisualFrame[]>()
+const installs = new Map<string, number>()
 
 export function installedVisualFrames(sheetId: string): readonly InstalledVisualFrame[] {
   return installedFrames.get(sheetId) ?? []
 }
 
+/// How often the sheet's visuals were installed. An install that was asked for has come when
+/// this has grown; the frames do not tell, as an install may bring none.
+export const visualInstalls = (sheetId: string): number => installs.get(sheetId) ?? 0
+
 export function setInstalledVisualFrames(sheetId: string, frames: InstalledVisualFrame[]): void {
   installedFrames.set(sheetId, frames)
+  installs.set(sheetId, visualInstalls(sheetId) + 1)
 }
 
-/// Sizes of the objects set not to size with their cells, by anchor. Measured once: what
-/// happens to the lines under one later must not reach it.
-export const keptSizes = new WeakMap<object, { width: number; height: number }>()
+/// Sizes of the objects set not to size with their cells, by anchor, and from the corner of
+/// the sheet the places of those that do not move with them either. Measured once: what
+/// happens to the lines under or before one later must not reach it.
+export interface KeptSize {
+  width: number
+  height: number
+  left?: number
+  top?: number
+}
+export const keptSizes = new WeakMap<object, KeptSize>()
 
 /// Reinstalls must not run mid-drag: disposing the dragged node kills its
 /// pointer capture and the drag dies silently. Install queues poll this and

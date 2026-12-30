@@ -44,7 +44,7 @@
       "text": "Liczby są zapisywane jako wartości, a nie tak, jak pokazuje je komórka: `95.5%` staje się `0.955`, a `1,200` staje się `1200`."
     },
     {
-      "text": "Data jest w arkuszu liczbą, więc jest zapisywana jako ta liczba, czyli licznik dni używany przez Excel."
+      "text": "Komórka sformatowana jako data jest zapisywana jako tekst, np. `2024-01-02`. Zwykła liczba pozostaje liczbą."
     },
     {
       "text": "Puste komórki są pomijane w obiekcie, a pusty wiersz staje się `{}`. Pusty nagłówek otrzymuje literę kolumny, a powtórzony numer (`Name 2`)."

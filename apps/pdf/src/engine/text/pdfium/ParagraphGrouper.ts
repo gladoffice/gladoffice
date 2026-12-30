@@ -90,7 +90,7 @@ export class ParagraphGrouper {
 }
 
 /** Build a `ParagraphLineSlot[]` from the paragraph's member runs. */
-function buildLineSlots(members: TextRun[], lineTexts: string[]): ParagraphLineSlot[] {
+export function buildLineSlots(members: TextRun[], lineTexts: string[]): ParagraphLineSlot[] {
   const slots: ParagraphLineSlot[] = [];
   let cursor = 0;
   for (let i = 0; i < members.length; i++) {

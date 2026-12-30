@@ -54,8 +54,8 @@
       "a": "Użyj 360p lub 480p i 10 fps. Eksportuj tylko potrzebne slajdy i ustaw krótki czas wyświetlania każdej strony."
     },
     {
-      "q": "Czy konwersja wsadowa używa ustawień z okna eksportu?",
-      "a": "W sekcji **Ustawienia** › **Animowany GIF** wartości początkowe są wyższe: 720 px szerokości i 15 fps zamiast 480p i 10 fps z okna eksportu. W trybie wsadowym rozmiar oznacza szerokość GIF-a, a nie krótszy bok slajdu. Slajdy bez określonego czasu trwają 5 sekund."
+      "q": "Czy konwersja zbiorcza używa ustawień z okna eksportu?",
+      "a": "W sekcji **Ustawienia** › **Animowany GIF** wartości początkowe są wyższe: 720 px szerokości i 15 fps zamiast 480p i 10 fps z okna eksportu. W konwersji zbiorczej rozmiar oznacza szerokość GIF-a, a nie krótszy bok slajdu. Slajdy bez określonego czasu trwają 5 sekund."
     }
   ],
   "sections": [

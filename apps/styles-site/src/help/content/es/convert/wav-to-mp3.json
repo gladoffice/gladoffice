@@ -43,7 +43,7 @@
       "text": "Un WAV mono pasa a MP3 estéreo con el mismo sonido en ambos canales."
     },
     {
-      "text": "Un WAV de más de dos canales conserva solo los dos primeros."
+      "text": "El sonido envolvente se mezcla a estéreo."
     },
     {
       "text": "La profundidad de un WAV de 24 bits o coma flotante no se conserva: MP3 no tiene profundidad de bits propia."

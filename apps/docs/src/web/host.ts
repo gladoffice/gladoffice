@@ -13,7 +13,9 @@ export interface DocsOpenFile {
   bytes: Uint8Array
 }
 /** A file an editor hands to the shell's export (never a save of the document). */
-export type ExportedFile = Pick<OfficeFile, 'name' | 'bytes' | 'mimeType'>
+export type ExportedFile = Pick<OfficeFile, 'name' | 'bytes' | 'mimeType'> & {
+  pictureTexts?: string[]
+}
 
 /**
  * What the shell gives one Docs editor (`web/mount.ts` builds it). The editor

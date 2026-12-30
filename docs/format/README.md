@@ -134,7 +134,7 @@ the block. A field the target cannot hold is not written.
 | Word, Excel, PowerPoint (`docProps/core.xml`) | `dc:title` ← `title`; `dc:creator` ← every author's name, joined with `"; "`; `cp:keywords` ← `keywords` joined with `"; "`; `dc:description` ← `description`; `dc:language` ← the primary language. A `.glad`'s `subject` and `category` go to `dc:subject` and `cp:category`, its `company` to `app.xml`'s `Company`. Import splits `dc:creator` at `;` into authors (role `author`) and `cp:keywords` at `;` or `,` |
 | MusicXML (`<identification>`, `<work>`)  | `<work-title>` ← `title`; one `<creator type="ROLE">` an author, in order (`author` written as `type="author"`); `<rights>` ← `license`, else `licenseText`; `<source>` ← `source`; `<miscellaneous-field name="description">` ← `description`. Import reads a creator without `type` as `author` and `poet` as `lyricist` |
 | ID3v2.4 (MP3)                            | `TIT2` ← `title`; `TPE1` ← the `artist` names, else every author's; `TCOM` ← the `composer` names; `TEXT` ← the `lyricist` names; `COMM` ← `description`; `TCOP` ← `license`, else `licenseText` |
-| MP4 (M4A, MP4 video)                     | `©nam` ← `title`; `©ART` ← as `TPE1`; `©wrt` ← as `TCOM`; `desc` ← `description`; `cprt` ← as `TCOP` |
+| MP4 (M4A, MP4 video), not written yet    | `©nam` ← `title`; `©ART` ← as `TPE1`; `©wrt` ← as `TCOM`; `desc` ← `description`; `cprt` ← as `TCOP` |
 | Vorbis comments (FLAC, Ogg)              | `TITLE`, `ARTIST` (as `TPE1`), `COMPOSER`, `LYRICIST`, `DESCRIPTION`, `LICENSE` (as `TCOP`), `LANGUAGE` (each tag) |
 | WAV `LIST INFO`                          | `INAM` ← `title`; `IART` ← as `TPE1`; `ICMT` ← `description`; `IKEY` ← `keywords` joined with `"; "`; `ICOP` ← as `TCOP` |
 | SVG (`<metadata>`)                       | an RDF `cc:Work` with Dublin Core: `dc:title`, `dc:description`, `dc:subject` (a `rdf:Bag` of the keywords), `dc:creator` (an `rdf:Seq` of names), `dc:rights` (`license`, else `licenseText`), `dc:source`, `dc:language` (one each); read from an `rdf:Alt`, the `x-default` item, else the first; the form Inkscape reads and writes |
@@ -230,8 +230,7 @@ How a writer writes the version: it writes the **lowest minor the file actually 
 highest minor of the fields and element types the document has, not the minor of the
 writer. A file a later version saves without using anything that version added has the
 minor an earlier reader knows, and opens there editable. GladOffice leaves `minor` out (or
-writes `0`) for a file that uses nothing added after minor 0, which is every file of this
-version.
+writes `0`) for a file that uses nothing added after minor 0.
 
 How a reader treats a version:
 
@@ -259,7 +258,7 @@ How a reader treats a version:
   converts an older one.
 
 The current versions are `.glad` schema 6, `.gladmusic` schema 2 (minor 1; [gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
-schema 1, `.gladsheet` schema 1, `.gladaudio` schema 1 and the SVG editor's model `glad-svg` schema 1.
+schema 1, `.gladsheet` schema 1, `.gladaudio` schema 1 (minor 1: `tags`) and the SVG editor's model `glad-svg` schema 1.
 
 ### Files inside files
 
@@ -287,7 +286,7 @@ page to the one for `project.json`; each is generated from the reader's own tabl
 envelope; the strings inside follow the grammar the page gives. Each schema is published at
 `gladoffice.com/schema/<name>.json` (the current version) and pinned at
 `gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.0.json`, `gladmusic-2.1.json`,
-`gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.0.json`).
+`gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.1.json`).
 
 For an AI agent that makes files for a person to open, the shorter guide
 [gladoffice.com/agents.md](https://gladoffice.com/agents.md) (`apps/web/public/agents.md`)

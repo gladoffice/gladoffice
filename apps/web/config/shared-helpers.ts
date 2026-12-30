@@ -109,10 +109,13 @@ export const renderToolEntry =
  * (`@gladoffice/platform/motion-level`, about 0.4 KB Brotli; motion.md, 1.5) joins them: the
  * shell marks the page with it at start and the artboard's player reads it, and every opening
  * but Audio's loads this chunk. In `local-pref`, in the `svelte` chunk, it put Audio's first
- * open over its budget (build 28: 811 ms of 810). It imports only `local-pref`.
+ * open over its budget (build 28: 811 ms of 810). It imports only `local-pref`. The failed
+ * part check (`@gladoffice/platform/stale-chunk`, about 0.2 KB) that the shell shares with the
+ * runner of the worker jobs (`off-thread`) joins them: left to Rollup it stayed in a shell
+ * chunk, two files and 7 KB more in Code's first open (1,636 ms, 1,600 before; 2026-12-24).
  */
 export const platformBasics =
-  /\/packages\/platform\/src\/(?:errors|browser-limit|text|motion-level)\.ts$/
+  /\/packages\/platform\/src\/(?:errors|browser-limit|text|motion-level|stale-chunk)\.ts$/
 
 /** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
 export function editorControlChunk(path: string): string | undefined {
@@ -193,6 +196,10 @@ export function editorControlChunk(path: string): string | undefined {
   // SVG Vector's Offset path joins the shape combining (svg-effects.md, Path operations).
   if (/\/apps\/svg\/src\/agent\/(?:boolean|path-ops|path-offset)\.ts(?:\?|$)/.test(path))
     return 'boolean'
+  // The SVG editor's timeline is one chunk with its number field, which the onion skin's settings
+  // use too: they show in the timeline's own settings row, so the timeline is there before them.
+  if (/\/apps\/svg\/src\/components\/Timeline\/[\w-]+\.(?:svelte|ts)(?:\?|$)/.test(path))
+    return 'svg-timeline'
   // The canvas's right-click layer menu joins the Layers panel's chunk, which shows it too.
   if (
     /\/apps\/svg\/src\/components\/LayersPanel\/(?:LayersPanel|LayerContextMenu)\.svelte(?:\?|$)/.test(
@@ -202,6 +209,7 @@ export function editorControlChunk(path: string): string | undefined {
     return 'LayersPanel'
 }
 
+export const commandPalette = /\/apps\/web\/src\/components\/(?:CommandPalette|Dialogs)\.svelte$/
 /**
  * The app's rule for middle, Ctrl and ⌘ clicks (docs/spec/shell.md, Links to routes):
  * `@gladoffice/ui/in-app-clicks` and the web app's `middle-click.ts` (with the platform it
@@ -231,10 +239,12 @@ export const middleClick =
  * anyway, instead of a tiny chunk of their own: the island's entry, the template shelf, file
  * thumbnails and the editor's own chunks share it. It imports nothing (types only), so it
  * takes nothing else into that chunk; never the `svelte` chunk, which would put editor code
- * in the shell's initial JavaScript. Its id helper stays out: the editor's core chunk,
+ * in the shell's initial JavaScript. The loader of a .pptx's pictures joins it: the opening's
+ * PowerPoint code and the exporter share it, and it needs base64 alone. Its id helper stays out: the editor's core chunk,
  * which `export-fonts` imports, imports it (architecture.md, Chunk grouping rules 9).
  */
-export const artboardShared = /\/packages\/artboard\/src\/host\/capabilities\.ts$/
+export const artboardShared =
+  /\/packages\/(?:artboard\/src\/host\/capabilities|pptx-artboard\/src\/load-data-url)\.ts$/
 
 /**
  * `@gladoffice/ui`'s shape gallery and shape clip paths as one chunk: Sheets (Insert > Shapes)
@@ -334,7 +344,9 @@ export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.t
  * open with it, and the image editor fetches it right after its first open, where it put that
  * first open over its cap (100.0 KiB of 99.5, 2026-12-21).
  * What keeps the focus of a control that its own press removes (`@gladoffice/ui/keep-focus`,
- * about 0.5 KB) joins them, as the Tab wrap reads its Tab stops: the viewers open with it.
+ * about 0.5 KB) joins them, as the Tab wrap reads its Tab stops: the viewers open with it, and
+ * the image editor's layers column fetches it as it does the clipboard target (101.9 KiB of
+ * 100, 2026-12-25).
  */
 export const dialogShared =
   /\/packages\/ui\/src\/(?:modal|dialog-tab|keep-focus|in-view|user-name|clipboard-target)\.ts$/
@@ -383,7 +395,7 @@ export const unknownFile = /\/apps\/web\/src\/(?:unknown-file|hyperframes)\.ts$/
  * kept copies, which asks the locks what is open.
  */
 export const fileLock =
-  /\/apps\/web\/src\/(?:lib\/workspace\/(?:file-lock|copy-limit)\.ts|import-report\.ts|components\/(?:OpenElsewhereStrip|ImportStrip)\.svelte)(?:\?|$)/
+  /\/apps\/web\/src\/(?:lib\/workspace\/(?:file-lock|copy-limit)\.ts|import-report\.ts|components\/(?:OpenElsewhereStrip|ImportStrip|EditorChoiceStrip|TabMenu|TabPlayback)\.svelte)(?:\?|$)/
 
 /**
  * The light field's editing parts (docs/spec/editors/design-objects.md, Light fields): the
@@ -460,12 +472,12 @@ export const pdfIdle =
  * `pdf-text`, which every PDF export loads (Docs' `docs-print`, Sheets' print pages, the
  * artboard's, the e-book's and the email viewer's). Rollup leaves it unnamed; it is named here
  * so the page pictures (`page-svg.ts`), which only Docs' export and Sheets' print pages use,
- * join it instead of being a request of their own, and never `docs-print`, which would have
+ * and the notice of the texts search does not find join it instead of being a request of their own, and never `docs-print`, which would have
  * Sheets fetch Docs' export. Not `pdf-idle` either: PDF's idle fetch would then wait for this
  * chunk and pdf-lib through `page-svg.ts`'s import of the words.
  */
 export const pdfText =
-  /\/packages\/pdf-text\/src\/(?:index|faces|pdf|picture|shaped-font|words|page-svg)\.ts$/
+  /\/packages\/pdf-text\/src\/(?:index|faces|pdf|picture|shaped-font|words|page-svg|picture-notice|picture-sample)\.ts$/
 
 /**
  * tesseract.js's page side with `regenerator-runtime`: ONE chunk, `tesseract`, though
@@ -504,14 +516,16 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * `renderer/multilevel-library.ts` of the Multilevel List gallery, the list dialogs' numbering
  * actions `renderer/numbering-dialog-actions.ts`; docs/spec/
  * docs-shared-agent.md, List numbering); and the save's serialization (`renderer/doc-bytes.ts`,
- * which the first save or recovery copy loads); and the reading of a paste
+ * which the first save or recovery copy loads); and the page's own Word parser with the preview of
+ * changed styles (`renderer/engine-on-use.ts`); Replace All outside the body
+ * (`renderer/replace-elsewhere.ts`); and the reading of a paste
  * (`renderer/paste-html.ts`), which a paste before it is in waits for. ONE chunk, `docs-text`, fetched while idle
  * (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
  * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
@@ -568,15 +582,16 @@ export const upscaleParts =
  * a press before they arrive waits for them, docs/spec/image-editor.md, Brush engine ›
  * Loading), and the loaders of Smart Upscale, Colorize, the shortcuts list and the command
  * search (`editor/on-use.ts`: their lists of files, 0.2 KB Brotli, left the first open on
- * 2026-12-16) and of the packs' tools, options and commands (`packs/on-use.ts`, about 0.9 KB), and a layer's pixels outside the canvas (`outside.ts`: the Move tool, Crop,
- * the sizes, filters, shapes and texts, the AI's ops): ONE
- * chunk, `long-actions`, which the
+ * 2026-12-16) and of the packs' tools, options and commands (`packs/on-use.ts`, about 0.9 KB), and
+ * a layer's pixels outside the canvas (`outside.ts`: the Move tool, Crop, the sizes, filters,
+ * shapes and texts, the AI's ops): ONE chunk, `long-actions`, with the Layers column and its
+ * editable names, which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
  * small modules would be chunks of their own, each a request on first use, and the last three
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|outside|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|outside|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
  * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE
@@ -637,13 +652,14 @@ export const codeDiff = /\/(?:apps\/code\/src\/DiffView\.svelte|node_modules\/@c
 
 /**
  * Audio's sound model with what it opens with (docs/spec/audio.md, Budgets): the document
- * model (`audio-core/src/model.ts`), its peaks, its resampler and the range effects, ONE
- * chunk, `peaks`, in Audio's first open. The effects and the resampler are also imported by
- * the parts loaded on use (the effect runner, speech's loudness), which otherwise cut each
- * into a chunk of its own, one request more each in the opening. None imports anything
- * outside the four at run time.
+ * model (`audio-core/src/model.ts`, with `label-moves.ts`), its peaks, its resampler and the
+ * range effects, ONE chunk, `peaks`, in Audio's first open. The effects and the resampler are
+ * also imported by the parts loaded on use (the effect runner, speech's loudness), which
+ * otherwise cut each into a chunk of its own, one request more each in the opening. None
+ * imports anything outside the five at run time.
  */
-export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resample|effects)\.ts$/
+export const audioModelParts =
+  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects)\.ts$/
 
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/
@@ -655,15 +671,16 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  * src/shell-registry.ts; the static import of review r11 put Audio's first open at 873 ms of
  * its 810 ms budget); the Music editor's audio export loads the writer with its reader on
  * use, one request instead of two. A WAV's cue-point reader and writer (`wav-labels.ts`, about
- * 1 KB, used only beside them) joins it: left to Rollup it sat in the 500 KB MP3 encoder's
- * chunk, which a WAV with cue points then loaded and the offline copy lacked. Music's compressed
- * audio encoder (`apps/music/src/audio-encode.ts`, about 1 KB, out of Music's first open) joins
- * it too: every compressed export loads both, so one request instead of a chunk of its own.
+ * 1 KB, used only beside them) and the chapters' and a project's tags (`chapters.ts`,
+ * `text-tags.ts`) join it: left to Rollup the first sat in the 500 KB MP3 encoder's chunk, which
+ * a WAV with cue points then loaded and the offline copy lacked. Music's compressed audio
+ * encoder (`apps/music/src/audio-encode.ts`, about 1 KB, out of Music's first open) joins it
+ * too: every compressed export loads both, so one request instead of a chunk of its own.
  * So do the header sniffers (`sniff.ts`, about 2 KB): the writer and the decoder read them, and
  * Audio's opening held them for an MP3 save's bitrate alone.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels|sniff)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels|sniff|chapters|text-tags)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

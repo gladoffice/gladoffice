@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Text box options (docs/spec/editors.md, Text box options; parity rows 200, 201).
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createDocument,
@@ -153,5 +153,28 @@ describe('text box options', () => {
     const { bytes, back } = await roundTrip(doc)
     expect(slideXml(bytes)).toMatch(/<a:pPr[^>]* rtl="1"/)
     expect(back[0]!.paragraphs!.map((p) => !!p.rtl)).toEqual([false, true])
+  })
+
+  it("a right-to-left list opens on PowerPoint's side, its bullets measured from the right", async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'RTL list' })
+    doc.pages[0]!.elements.push(createText({ text: 'مرحبا', listStyle: 'bullet', width: 900 }))
+    const { bytes } = await exportPptx(doc)
+    /** the list as it opens with these attributes on its paragraph */
+    const opened = async (attributes: string) => {
+      const files = unzipSync(bytes)
+      const xml = slideXml(bytes).replace(
+        /<a:pPr[^>]*>/,
+        `<a:pPr marL="342900" indent="-342900" rtl="1"${attributes}>`,
+      )
+      files['ppt/slides/slide1.xml'] = strToU8(xml)
+      const el = (await importPptx(zipSync(files))).doc.pages[0]!.elements[0] as TextElement
+      const [p] = el.paragraphs!
+      return { align: p!.align ?? el.align, x: p!.marker!.x, indent: p!.marker!.indent }
+    }
+    // PowerPoint's `algn` is the side on the page, whatever the direction; without one the
+    // text starts at the right. 342900 EMU are 54 px
+    expect(await opened('')).toEqual({ align: 'right', x: 0, indent: 54 })
+    expect(await opened(' algn="r"')).toEqual({ align: 'right', x: 0, indent: 54 })
+    expect(await opened(' algn="l"')).toEqual({ align: 'left', x: 0, indent: 54 })
   })
 })

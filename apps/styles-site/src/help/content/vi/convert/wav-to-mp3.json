@@ -43,7 +43,7 @@
       "text": "WAV mono thành MP3 stereo với âm thanh giống nhau ở cả hai kênh."
     },
     {
-      "text": "WAV có hơn hai kênh chỉ giữ hai kênh đầu."
+      "text": "Âm thanh vòm được trộn thành stereo."
     },
     {
       "text": "Độ sâu bit của WAV 24-bit hoặc dấu phẩy động không được chuyển sang: MP3 không có độ sâu bit riêng."

@@ -30,12 +30,15 @@ export function decodeTga(bytes: Uint8Array): Pixels {
   // one source pixel (`size` bytes at `at`) as RGBA
   const colour = (at: number, bits: number, out: Uint8ClampedArray, to: number) => {
     if (bits === 8) out.set([bytes[at]!, bytes[at]!, bytes[at]!, 255], to)
-    else if (bits === 16 && kind === 3) out.set([bytes[at]!, bytes[at]!, bytes[at]!, bytes[at + 1]!], to)
+    else if (bits === 16 && kind === 3)
+      out.set([bytes[at]!, bytes[at]!, bytes[at]!, bytes[at + 1]!], to)
     else if (bits <= 16) {
       const v = u16(at)
       const five = (s: number) => (((v >> s) & 31) * 255 + 15) / 31
-      out.set([five(10), five(5), five(0), 255], to)
-    } else out.set([bytes[at + 2]!, bytes[at + 1]!, bytes[at]!, bits === 32 ? bytes[at + 3]! : 255], to)
+      const transparent = bits === 16 && (descriptor & 15) === 1 && !(v & 0x8000)
+      out.set([five(10), five(5), five(0), transparent ? 0 : 255], to)
+    } else
+      out.set([bytes[at + 2]!, bytes[at + 1]!, bytes[at]!, bits === 32 ? bytes[at + 3]! : 255], to)
   }
 
   let at = 18 + idLength
@@ -62,7 +65,7 @@ export function decodeTga(bytes: Uint8Array): Pixels {
     flat.set(palette.subarray(index * 4, index * 4 + 4), i * 4)
   }
   if (type & 8) {
-    for (let i = 0; i < count; ) {
+    for (let i = 0; i < count;) {
       if (at >= bytes.length) throw broken('data cut short')
       const head = bytes[at++]!
       const n = Math.min((head & 127) + 1, count - i)
@@ -112,10 +115,32 @@ export function encodeTga(p: Pixels): Uint8Array {
   const size = alpha ? 4 : 3
   // worst case: a packet byte for every pixel
   const out = new Uint8Array(18 + width * height * (size + 1) + 26)
-  out.set([0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, width & 255, width >> 8, height & 255, height >> 8, size * 8, (alpha ? 8 : 0) | 0x20])
+  out.set([
+    0,
+    0,
+    10,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    width & 255,
+    width >> 8,
+    height & 255,
+    height >> 8,
+    size * 8,
+    (alpha ? 8 : 0) | 0x20,
+  ])
   let at = 18
   const same = (a: number, b: number) =>
-    data[a] === data[b] && data[a + 1] === data[b + 1] && data[a + 2] === data[b + 2] && (!alpha || data[a + 3] === data[b + 3])
+    data[a] === data[b] &&
+    data[a + 1] === data[b + 1] &&
+    data[a + 2] === data[b + 2] &&
+    (!alpha || data[a + 3] === data[b + 3])
   const pixel = (i: number) => {
     out[at++] = data[i + 2]!
     out[at++] = data[i + 1]!
@@ -125,7 +150,7 @@ export function encodeTga(p: Pixels): Uint8Array {
   // packets stay within a row (TGA 2.0)
   for (let y = 0; y < height; y++) {
     const row = y * width
-    for (let x = 0; x < width; ) {
+    for (let x = 0; x < width;) {
       let run = 1
       while (x + run < width && run < 128 && same((row + x) * 4, (row + x + run) * 4)) run++
       if (run > 1) {
@@ -136,7 +161,12 @@ export function encodeTga(p: Pixels): Uint8Array {
       }
       // raw: up to the next pair of equal pixels
       let n = 1
-      while (x + n < width && n < 128 && !(x + n + 1 < width && same((row + x + n) * 4, (row + x + n + 1) * 4))) n++
+      while (
+        x + n < width &&
+        n < 128 &&
+        !(x + n + 1 < width && same((row + x + n) * 4, (row + x + n + 1) * 4))
+      )
+        n++
       out[at++] = n - 1
       for (let k = 0; k < n; k++) pixel((row + x + k) * 4)
       x += n

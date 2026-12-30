@@ -243,7 +243,12 @@ test('inserts a picture into the open header, edits its text, undoes and keeps i
   expect(parsed.headerText).toContain('Original header')
   expect(parsed.headerText).not.toContain('Ltd')
   const part = Object.values(parsed.hfParts!).find((p) => p.text.includes('Original header'))!
-  expect(part.images?.map((im) => im.dataUrl.slice(0, 15))).toEqual(['data:image/png;'])
+  // on its line, after the text
+  const line = part.paras.find((p) => p.runs.some((run) => run.image))!
+  expect(line.runs.map((run) => run.image?.dataUrl.slice(0, 15) ?? run.text)).toEqual([
+    'Original header',
+    'data:image/png;',
+  ])
   // reopened, the header still shows it
   await dropFile(
     page,
@@ -252,7 +257,9 @@ test('inserts a picture into the open header, edits its text, undoes and keeps i
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   )
   const reopened = await editor(page, 'docs')
-  await expect(reopened.locator('.page-wrap .page-hf-header img').first()).toBeVisible()
+  const strip = reopened.locator('.page-wrap .page-hf-header').first()
+  await expect(strip.locator('.page-hf-para img')).toBeVisible()
+  await expect(strip.locator('img')).toHaveCount(1)
 })
 
 test('inserts Date and Time into the active header and saves without changing the body', async ({

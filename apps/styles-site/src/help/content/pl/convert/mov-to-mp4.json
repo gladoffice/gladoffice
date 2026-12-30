@@ -54,7 +54,7 @@
     {
       "h2": "MOV musi najpierw dać się odtworzyć",
       "paragraphs": [
-        "Wideo konwertuje to, co odtwarza przeglądarka. MOV z nieobsługiwanym kodekiem, np. H.265 w niektórych przeglądarkach lub Apple ProRes, pokazuje „Ten film nie może być odtworzony w tej przeglądarce” i nie da się tam skonwertować. Spróbuj tego pliku w innej przeglądarce lub na urządzeniu, które go nagrało."
+        "Wideo konwertuje to, co odtwarza przeglądarka. MOV z nieobsługiwanym kodekiem, np. H.265 w niektórych przeglądarkach lub Apple ProRes, może odtwarzać dźwięk bez obrazu lub się nie otworzyć. Spróbuj tego pliku w innej przeglądarce lub na urządzeniu, które go nagrało."
       ]
     }
   ],

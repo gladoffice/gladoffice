@@ -65,8 +65,8 @@
       "a": "Ja, voor lettertypen die de app heeft: de export verwerkt de lettertypedeelbestanden die de dia nodig heeft in de afbeelding. Lettertypen die ontbreken, worden met een vergelijkbaar lettertype getekend, net als in de editor."
     },
     {
-      "q": "Slaat Batchconversie elke dia op als PNG?",
-      "a": "Nee. Per presentatie maakt Batchconversie één PNG van de eerste dia. Wil je alle dia's, stel dan in het exportdialoogvenster **Pagina's** in op **Alle**. Ze worden in één ZIP opgeslagen."
+      "q": "Slaat Bulkconversie elke dia op als PNG?",
+      "a": "Nee. Per presentatie maakt Bulkconversie één PNG van de eerste dia. Wil je alle dia's, stel dan in het exportdialoogvenster **Pagina's** in op **Alle**. Ze worden in één ZIP opgeslagen."
     }
   ]
 }

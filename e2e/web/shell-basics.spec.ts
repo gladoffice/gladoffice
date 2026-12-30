@@ -261,6 +261,38 @@ test('the template strip arrives without moving the recent files', async ({ page
   expect(Math.max(...tops) - Math.min(...tops), sections.join('\n')).toBeLessThanOrEqual(12)
 })
 
+for (const lang of ['en', 'ja', 'pl'])
+  test(`the template strip arrives on a phone at the height kept for it, ${lang}`, async ({
+    page,
+  }) => {
+    // the section's height, frame by frame: See all takes one line in English, two in the others
+    await page.addInitScript((lang) => {
+      localStorage.setItem('gladoffice.ui.language', lang)
+      const heights: number[] = ((window as unknown as { heights: number[] }).heights = [])
+      const watch = () => {
+        const section = document.querySelector('[data-home-section="templates"]')
+        const height = section && Math.round(section.getBoundingClientRect().height)
+        if (height && height !== heights.at(-1)) heights.push(height)
+        requestAnimationFrame(watch)
+      }
+      requestAnimationFrame(watch)
+    }, lang)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.reload()
+    await expect(page.locator('.templates-section [data-strip-row]')).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    const heights = await page.evaluate(
+      () =>
+        new Promise<number[]>((done) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => done((window as unknown as { heights: number[] }).heights)),
+          ),
+        ),
+    )
+    // a platform's fonts may round a line by a pixel, never by the 20 px of a second line
+    expect(Math.max(...heights) - Math.min(...heights), heights.join()).toBeLessThanOrEqual(4)
+  })
+
 test('the active tab scrolls into view in a full strip without moving the page', async ({
   page,
 }, testInfo) => {

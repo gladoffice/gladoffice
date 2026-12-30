@@ -41,7 +41,7 @@
       "text": "Le son est rééchantillonné à 48 kHz."
     },
     {
-      "text": "Un WAV mono devient stéréo ; un WAV de plus de deux canaux garde les deux premiers."
+      "text": "Un WAV mono devient stéréo. Le son multicanal est mixé en stéréo."
     },
     {
       "text": "Le son contenu est Opus, pas Vorbis : vérifiez que votre moteur de jeu ou lecteur lit Ogg Opus."

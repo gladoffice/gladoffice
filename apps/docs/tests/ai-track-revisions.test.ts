@@ -211,9 +211,9 @@ describe('AI edits merged into the revision model', () => {
     expect(exec.isError).toBeFalsy()
     expect(editor.state.doc.textContent).toContain('Some text.')
     expect(collectRevisions(editor.state.doc).map((revision) => revision.kind)).toEqual([
+      'ins',
       'del',
       'blockDel',
-      'ins',
     ])
     applyRevisionsBy(editor, TRACK.author, 'accept')
     expect(editor.state.doc.textContent).not.toContain('Some text.')

@@ -1,5 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { activateFormulaClosure, truncatedIndexRetiresEngine } from '../src/renderer/univer-sync'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 
@@ -22,7 +25,7 @@ function cacheModeState(): LazyWorkbookState {
       styles: [],
       sheets: [sheetMeta('sheet-1', 'Dashboard'), sheetMeta('sheet-2', 'Journal')],
     },
-    editJournal: { structuralOps: new Map(), cells: new Map() },
+    editJournal: { ...createEditJournal(), structuralOps: new Map(), cells: new Map() },
     closure: { status: 'idle', pinned: new Map() },
     formulaText: new Map(),
     cachedFormulaValues: new Map(),

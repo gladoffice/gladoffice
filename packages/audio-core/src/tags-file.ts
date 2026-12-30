@@ -19,19 +19,11 @@ import {
   writableText,
   type Author,
 } from '@gladoffice/gladformat/metadata'
+import { CHAPTER_COMMENT, commentChapters, id3Frame, type Chapter } from './chapters'
 import { oggCrc } from './encoders/ogg-mux'
 import { LIMITS } from './project-fields'
 import { cleanProjectMeta, type ProjectMeta } from './project-meta'
-import {
-  ascii,
-  concat,
-  plainBytes,
-  syncsafe,
-  TAG_IDS,
-  tagItems,
-  type FlacBlock,
-  type Kind,
-} from './tags'
+import { ascii, concat, plainBytes, TAG_IDS, tagItems, type FlacBlock, type Kind } from './tags'
 
 /**
  * the tags read but not mapped, which an encode carries byte for byte into a file with the
@@ -49,13 +41,21 @@ export interface KeptTags {
  * a file's tags as read: its meta, the tags kept to carry and the ids of those `lost`, read
  * but neither mapped nor carried (an encode over the file would drop them); or why they could
  * not be read with certainty. `credits`: every name under each role its tags give it, where
- * `meta` keeps one role a name
+ * `meta` keeps one role a name. `chapters`: an MP3's, a FLAC's or an Ogg's, the document's labels
  */
 export type SoundTagsRead =
-  | { meta: ProjectMeta; credits: Author[]; kept: KeptTags; lost: string[]; unreadable?: undefined }
+  | {
+      meta: ProjectMeta
+      credits: Author[]
+      chapters: Chapter[]
+      kept: KeptTags
+      lost: string[]
+      unreadable?: undefined
+    }
   | {
       meta?: undefined
       credits?: undefined
+      chapters?: undefined
       kept?: undefined
       lost?: undefined
       unreadable: string
@@ -68,8 +68,16 @@ interface Read {
   items: Uint8Array[]
   chunks: Uint8Array[]
   lost: string[]
+  chapters: Chapter[]
 }
-const emptyRead = (): Read => ({ found: [], ids: [], items: [], chunks: [], lost: [] })
+const emptyRead = (): Read => ({
+  found: [],
+  ids: [],
+  items: [],
+  chunks: [],
+  lost: [],
+  chapters: [],
+})
 
 /** tags an edit makes wrong or that only name a program: left out without a word */
 const LEFT_OUT = new Set(['TSSE', 'TLEN', 'ENCODER', 'ISFT', '©too', 'iTunSMPB'])
@@ -226,7 +234,7 @@ const WAV_IDS = [...TAG_IDS.wav.filter(Boolean)]
 /**
  * the chunks an encode writes itself (the sound's, our tags', our labels'), then filler, and
  * peaks and a checksum of the old sound. Any other (`smpl` loops, `bext`, `acid`, `id3 `) is
- * carried, as a FLAC's cue sheet is, even when an edit moves the sound under it
+ * carried; the loops, as a FLAC's cue sheet, only with the sound as it was (sound-write.ts)
  */
 const WAV_CHUNKS = ['fmt ', 'fact', 'data', 'LIST INFO', 'LIST adtl', 'cue ']
 const WAV_OUT = [...WAV_CHUNKS, 'JUNK', 'junk', 'PAD ', 'FLLR', 'PEAK', 'levl', 'MD5 ']
@@ -326,6 +334,7 @@ function commentList(
   decodeUtf8(b.subarray(from + 4, vendorEnd))
   const count = le(b, vendorEnd)
   const read = emptyRead()
+  const chapters = new Map<string, string[]>()
   let at = vendorEnd + 4
   for (let i = 0; i < count; i++) {
     if (at + 4 > end) fail('a comment is cut off')
@@ -339,14 +348,18 @@ function commentList(
     const value = decodeUtf8(b.subarray(eq + 1, stop))
     const id = new TextDecoder('latin1').decode(b.subarray(at + 4, eq)).toUpperCase()
     if (VORBIS_IDS.includes(id)) read.found.push([id, value])
-    else if (!LEFT_OUT.has(id)) {
+    else if (CHAPTER_COMMENT.test(id)) {
+      const values = chapters.get(id)
+      if (values) values.push(value)
+      else chapters.set(id, [value])
+    } else if (!LEFT_OUT.has(id)) {
       read.ids.push(id)
       read.items.push(b.subarray(at, stop))
     }
     at = stop
   }
   if (!trailing && at !== end) fail('its comment block holds bytes after the last comment')
-  return { read, stop: at }
+  return { read: { ...read, ...commentChapters(chapters) }, stop: at }
 }
 
 // ── FLAC ───────────────────────────────────────────────────────────────
@@ -383,10 +396,10 @@ function flacBlocks(b: Uint8Array): { type: number; at: number; end: number }[] 
 
 /**
  * APPLICATION, CUESHEET and PICTURE (RFC 9639, 8.1): the blocks an encode does not write
- * itself. A cue sheet is kept even when a sound edit moves the audio under it: a stale one
- * can be fixed in a cue tool, a dropped one would be lost without a word.
+ * itself. A cue sheet goes only with the sound as it was (sound-write.ts).
  */
-const FLAC_CARRIED = new Set([2, 5, 6])
+export const CUE_SHEET = 5
+const FLAC_CARRIED = new Set([2, CUE_SHEET, 6])
 
 /**
  * a FLAC's application, cue sheet and picture blocks, in order, to carry into a new encode;
@@ -487,11 +500,9 @@ function oggRead(b: Uint8Array): Read {
 const V23_DATE = ['TYER', 'TDAT', 'TIME']
 const ID3_IDS = [...TAG_IDS.id3.filter(Boolean), ...V23_DATE]
 /**
- * ID3v2.3 frames never carried into an ID3v2.4 tag: those it dropped (ID3v2.4 changes, 3), and
- * the chapters, which hold frames with v2.3 sizes: over 127 bytes, eyeD3 reads those cut short
- * and FFmpeg reads no v2.4 ones, so no form is right everywhere
+ * ID3v2.3 frames never carried into an ID3v2.4 tag: those it dropped (ID3v2.4 changes, 3)
  */
-const V23_ONLY = ['EQUA', 'IPLS', 'RVAD', 'TORY', 'TRDA', 'TSIZ', 'CHAP', 'CTOC']
+const V23_ONLY = ['EQUA', 'IPLS', 'RVAD', 'TORY', 'TRDA', 'TSIZ']
 
 /** a synchsafe size: each of its four bytes under 0x80 */
 function synchsafe(b: Uint8Array, at: number, what: string): number {
@@ -515,7 +526,7 @@ function id3Text(enc: number, b: Uint8Array): string {
 }
 
 /** a frame's text: a text frame's values with "; " between, a COMM's text if its description is empty */
-function id3Value(id: string, body: Uint8Array): string | undefined {
+export function id3Value(id: string, body: Uint8Array): string | undefined {
   const enc = body[0] ?? 0xff
   if (enc > 3) fail(`its ${id} frame is empty or of an unknown text encoding`)
   if (id !== 'COMM')
@@ -534,6 +545,33 @@ function id3Value(id: string, body: Uint8Array): string | undefined {
   // the description decoded first: a UTF-16 one is its BOM alone when empty
   if (id3Text(enc, rest.subarray(0, at))) return undefined
   return id3Text(enc, rest.subarray(at + (wide ? 2 : 1)))
+}
+
+/**
+ * A CHAP frame's chapter; undefined for one that is damaged or holds a frame with flags. The
+ * sizes inside are a v2.3 tag's or synchsafe, whichever ends with the frame: FFmpeg writes the
+ * first into a v2.4 tag too, where the two differ over 127 bytes.
+ */
+function chapterOf(b: Uint8Array): Chapter | undefined {
+  const from = b.indexOf(0) + 1
+  if (!from || from + 16 > b.length) return undefined
+  for (const bits of [8, 7]) {
+    const chapter = { at: be(b, from) / 1000, end: be(b, from + 4) / 1000, text: '' }
+    const more: Uint8Array[] = []
+    let at = from + 16
+    while (at + 10 <= b.length) {
+      const size = b.subarray(at + 4, at + 8).reduce((sum, n) => sum * 2 ** bits + n, 0)
+      const end = at + 10 + size
+      if (end > b.length || b[at + 8] || b[at + 9]) break
+      const id = ascii(b, at)
+      const body = b.subarray(at + 10, end)
+      if (id === 'TIT2' && body[0]! < 4) chapter.text ||= id3Value(id, body) ?? ''
+      else more.push(id3Frame(id, body))
+      at = end
+    }
+    if (at === b.length) return more.length ? { ...chapter, more } : chapter
+  }
+  return undefined
 }
 
 /** an ID3v2.3 year, day and month, hour and minute as one date (2026-12-24T18:30) */
@@ -572,6 +610,7 @@ function id3Read(b: Uint8Array): Read {
   if (end > b.length) fail('its ID3 tag runs past the file')
   const read = emptyRead()
   const dates: Record<string, string> = {}
+  let contents = 0
   let at = 10
   while (at + 10 <= end && b[at] !== 0) {
     const id = ascii(b, at)
@@ -587,14 +626,22 @@ function id3Read(b: Uint8Array): Read {
       if (V23_DATE.includes(id)) dates[id] ??= text ?? ''
       else if (text !== undefined) read.found.push([id, text])
     }
+    if (id === 'CHAP') {
+      const chapter = b[at + 8] || b[at + 9] ? undefined : chapterOf(body)
+      if (chapter) read.chapters.push(chapter)
+      else read.lost.push(id)
+    } else if (id === 'CTOC') {
+      // one list of all chapters is written again (chapters.ts); parts with lists of their own are not
+      if (contents++) read.lost.push(id)
+    }
     // a frame we do not map (a COMM with a description too) goes into the new ID3v2.4 tag as
     // it is, but one with flags, whose meaning differs between the versions, or a frame
     // ID3v2.4 no longer has
-    if (text === undefined && !LEFT_OUT.has(id)) {
+    else if (text === undefined && !LEFT_OUT.has(id)) {
       if (b[at + 8] || b[at + 9] || (version === 3 && V23_ONLY.includes(id))) read.lost.push(id)
       else {
         read.ids.push(id)
-        read.items.push(concat([b.subarray(at, at + 4), syncsafe(size), Uint8Array.of(0, 0), body]))
+        read.items.push(id3Frame(id, body))
       }
     }
     at += 10 + size
@@ -680,6 +727,7 @@ export function readSoundTags(given: Uint8Array): SoundTagsRead {
         ? splitNames(writableText(text)).map((name) => ({ name, role }))
         : []
     }),
+    chapters: read.chapters,
     kept: { kind, ids: read.ids, items: read.items, chunks: read.chunks },
     // each id once: a file has a frame for every chapter
     lost: [...new Set(read.lost)],
@@ -711,9 +759,13 @@ export function tagLoss(bytes: Uint8Array): string | undefined {
 const INFO_REFUSED =
   "Info can't be written into this file type without encoding its sound again: export it as WAV or FLAC, or save it as a .gladaudio project, and edit the Info there"
 
-/** a sound file's Info: its meta, and why it cannot be edited (unreadable, or no WAV or FLAC) */
+/**
+ * a sound file's Info: its meta, and why it cannot be edited (unreadable, or no WAV or FLAC); its
+ * chapters, where it has any
+ */
 export interface SoundInfo {
   meta: ProjectMeta
+  chapters?: Chapter[]
   locked?: string
 }
 
@@ -732,8 +784,12 @@ export function soundInfo(given: Uint8Array): SoundInfo {
     }
   const bytes = plainBytes(given)
   const head = ascii(bytes, 0)
+  const held = {
+    meta: read.meta,
+    ...(read.chapters.length ? { chapters: read.chapters } : {}),
+  }
   if (head !== 'RIFF' && head !== 'fLaC')
-    return { meta: read.meta, locked: `its tags are shown as read, not checked. ${INFO_REFUSED}` }
+    return { ...held, locked: `its tags are shown as read, not checked. ${INFO_REFUSED}` }
   // a name cleared from the Info would stay in any chunk but these, unseen
   const named = read.kept.chunks.map((c) => ascii(c, 0).trim())
   const other = named.filter((id) => !['smpl', 'inst', 'acid', 'strc'].includes(id)).join(', ')
@@ -742,5 +798,5 @@ export function soundInfo(given: Uint8Array): SoundInfo {
       meta: read.meta,
       locked: `this WAV may also hold its tags in its ${other} chunk, which an edit would leave as it was: export it as FLAC, or save it as a .gladaudio project, and edit the Info there`,
     }
-  return { meta: read.meta }
+  return held
 }

@@ -6,7 +6,8 @@
  * per-paragraph additions / removals / edits for a side panel.
  */
 import type { Block } from '@gladoffice/docx-engine'
-import { inlineToRuns, type PmNode } from './convert'
+import { paragraphText } from './convert/pm-table-model'
+import { tableModelToPmNode, type PmNode } from './convert'
 
 export interface CompareEntry {
   kind: 'same' | 'removed' | 'added' | 'changed'
@@ -16,33 +17,33 @@ export interface CompareEntry {
   right?: string
 }
 
-/** visible block -> comparable plain text (tables/objects fall back to previews) */
+/** visible block -> comparable plain text (protected objects fall back to previews) */
 export function blockTexts(blocks: Block[]): string[] {
   return blocks
     .filter((b) => !b.hidden)
     .map((b) => {
+      if (b.type === 'table' && b.table) return tableText(tableModelToPmNode(b.table))
       if (b.runs) return b.runs.map((r) => r.text).join('')
       return b.previewText ?? ''
     })
 }
 
-/** Comparable text from the live editor, including paragraphs not yet saved to the DOCX. */
-export function editorBlockTexts(doc: PmNode, originalBlocks: Block[]): string[] {
-  const originalByIndex = new Map(
-    originalBlocks
-      .filter((block) => block.docxIndex !== null)
-      .map((block) => [block.docxIndex, block]),
-  )
-  return (doc.content ?? []).map((node) => {
-    if (node.type === 'docProtected') return String(node.attrs?.previewText ?? '')
-    if (node.type === 'docTable') {
-      const original = originalByIndex.get(node.attrs?.docxIndex as number)
-      return original?.previewText ?? ''
-    }
-    return inlineToRuns(node.content ?? [])
-      .map((run) => run.text)
-      .join('')
-  })
+function tableText(table: PmNode): string {
+  return (table.content ?? [])
+    .map((row) =>
+      (row.content ?? []).map((cell) => (cell.content ?? []).map(blockText).join('\n')).join('\t'),
+    )
+    .join('\n')
+}
+
+function blockText(node: PmNode): string {
+  if (node.type === 'docProtected') return String(node.attrs?.previewText ?? '')
+  if (node.type === 'docTable') return tableText(node)
+  return paragraphText(node)
+}
+
+export function editorBlockTexts(doc: PmNode): string[] {
+  return (doc.content ?? []).map(blockText)
 }
 
 /** LCS-based paragraph diff; a removal directly followed by an addition merges into 'changed' */

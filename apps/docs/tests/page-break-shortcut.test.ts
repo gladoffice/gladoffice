@@ -56,7 +56,7 @@ describe('Mod-Enter inserts a page break', () => {
     editor.destroy()
   })
 
-  it('replaces a selection with the break, like other typing', () => {
+  it('breaks after a selection and keeps its text, like every insert command', () => {
     const editor = makeEditor()
     // span " paragraph" inside the first block
     editor.view.dispatch(
@@ -64,7 +64,7 @@ describe('Mod-Enter inserts a page break', () => {
     )
     expect(pressModEnter(editor)).toBe(true)
     expect(breakCount(editor)).toBe(1)
-    expect(editor.state.doc.textContent).toBe('firstsecond paragraph')
+    expect(editor.state.doc.textContent).toBe('first paragraphsecond paragraph')
     editor.destroy()
   })
 })

@@ -10,14 +10,14 @@ import {
   type ICellData,
 } from '@univerjs/core'
 import { AFTER_CELL_EDIT, BEFORE_CELL_EDIT, SheetInterceptorService } from '@univerjs/sheets'
+import { DATE_1904_OFFSET, isCalendarDatePattern } from '@gladoffice/sheets-core/number-format'
 import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
-import { regionValue, type RegionValue } from '@gladoffice/sheets-core/region-input'
+import { csvAmount, regionValue, type RegionValue } from '@gladoffice/sheets-core/region-input'
 import type { UniverRuntime } from './univer-state'
 
 type Cell = ICellData | null | undefined
 
 const EN_NUMBER = /^-?\d*\.?\d+(?:e[+-]?\d+)?%?$/i
-const DAYS_1904 = 1462
 // digits alone, with a sign, an exponent or a percent; a time; a month and its four-digit year
 const PLAIN =
   /^(?:[+-]?\d+(?:e[+-]?\d+)?\s*%?|\d\d?(?::\d\d?){0,2}(?:\s*[ap]m?)?|\d{4}-\d\d?|\d\d?-\d{4})$/i
@@ -32,6 +32,10 @@ export function regionEditorCell(cell: Cell): Cell {
   const text = String(cell.v)
   return EN_NUMBER.test(text) ? { ...cell, v: text.replace('.', decimal) } : cell
 }
+
+/** A rule's number, held as text, as the Region writes it; any other text as it is. */
+export const regionNumber = (value: string | number | undefined) =>
+  String(regionEditorCell({ v: value ?? '', t: CellValueType.NUMBER })!.v)
 
 /** Rich text Univer keeps as text: a superscript (`10²`), a link, a list, two paragraphs. */
 function richText(cell: ICellData): boolean {
@@ -67,8 +71,14 @@ export function regionTypedCell(cell: Cell, pattern: string | undefined, date190
   if (asText) return { ...cell, ...(cell.f && { v: typed, f: null }), t: CellValueType.STRING }
   if (typed.startsWith('=') || richText(cell)) return cell
   const text = typed.trim()
-  const read = regionValue(text, true)
-  if (!read && (sameEverywhere(text) || !getNumfmtParseValueFilter(text))) return cell
+  let read = regionValue(text, true)
+  if (!read && sameEverywhere(text)) {
+    if (!date1904) return cell
+    const parsed = getNumfmtParseValueFilter(text)
+    if (!parsed?.z || !isCalendarDatePattern(parsed.z)) return cell
+    read = { v: Number(parsed.v), z: parsed.z }
+  }
+  if (!read && !getNumfmtParseValueFilter(text)) return cell
   if (!read) return { ...cell, t: CellValueType.FORCE_STRING }
   const { p: _, ...rest } = cell
   return numberCell(rest, read, pattern, date1904)
@@ -82,10 +92,10 @@ export function numberCell(
   date1904: boolean,
 ): ICellData {
   // a duration (`[h]:mm`) and a time of day are no dates
-  const isDate = read.z !== undefined && numfmt.getFormatInfo(read.z).type.startsWith('date')
+  const isDate = read.z !== undefined && isCalendarDatePattern(read.z)
   const value: ICellData = {
     ...rest,
-    v: isDate && date1904 ? read.v - DAYS_1904 : read.v,
+    v: isDate && date1904 ? read.v - DATE_1904_OFFSET : read.v,
     t: CellValueType.NUMBER,
   }
   // as Univer does: a format only where the cell has none or one of another kind
@@ -98,20 +108,20 @@ export function numberCell(
 
 /**
  * A Data › From Text/CSV field read as the engine reads an opened CSV's (`CsvRegion`): a
- * number or date as `formats` (`regionCsvFormats`) writes it, else text; null without them
- * (en-US) and for an empty field.
- * Only a date takes a format: a grouped number stays General, as the engine keeps it.
+ * number or date as `formats` (`regionCsvFormats`) writes it; null for a text.
+ * A number whose format would hide digits (a third decimal, an exponent) stays General.
  */
 export function regionCsvCell(
   field: string,
   date1904: boolean,
-  formats: RegionFormats | undefined,
+  formats: RegionFormats,
 ): ICellData | null {
-  if (!formats || !field) return null
+  const amount = csvAmount(field, formats)
+  if (amount) return numberCell({}, amount, undefined, date1904)
   const read = regionValue(field, false, formats)
-  if (!read) return { v: field, t: CellValueType.STRING }
-  const isDate = read.z !== undefined && numfmt.isDateFormat(read.z)
-  return numberCell({}, isDate ? read : { v: read.v }, undefined, date1904)
+  if (!read) return null
+  const hides = /e/i.test(field) || /\d{3}$/.test(field.split(formats.decimal)[1] ?? '')
+  return numberCell({}, hides ? { v: read.v } : read, undefined, date1904)
 }
 
 /** Shows and reads the edited cell by the Region, around Univer's own reading. */

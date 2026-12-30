@@ -41,7 +41,7 @@
       "text": "Setiap halaman mempunyai imej slaid di bawah teks. Kualiti 1x, 2x (lalai) atau 3x menetapkan resolusi dan saiz failnya."
     },
     {
-      "text": "Teks dalam fon yang tidak boleh dibenamkan, serta teks yang ditutup unsur kemudian, kekal sebagai sebahagian imej. Notis selepas eksport menamakan fon tersebut."
+      "text": "Teks kekal dalam imej jika ditutupi elemen lain atau fonnya tidak dapat dibenamkan. Notis menamakan fon yang tiada."
     },
     {
       "text": "Animasi, peralihan dan video tidak dimainkan. Setiap slaid dipaparkan dalam keadaan akhirnya."

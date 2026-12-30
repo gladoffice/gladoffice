@@ -55,7 +55,7 @@
     },
     {
       "q": "¿Se conservan etiquetas?",
-      "a": "No. El MP3 que escribe Audio no tiene etiquetas."
+      "a": "El MP3 puede conservar etiquetas como el título, el artista y el álbum."
     }
   ],
   "related": [

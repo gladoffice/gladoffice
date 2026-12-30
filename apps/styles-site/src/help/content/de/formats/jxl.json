@@ -51,7 +51,7 @@
           "text": "GladOffice liefert keinen eigenen Dekoder für JPEG XL mit, sodass die App klein bleibt."
         },
         {
-          "text": "Die App schreibt keine Dateien im Format JPEG XL. Speichern legt eine PNG-Datei neben dem Original ab. Datei › Speichern unter bietet JPEG, AVIF und weitere Bildformate an. WebP fehlt, da Safari dieses Format nicht schreiben kann."
+          "text": "Die App schreibt kein JPEG XL. Speichern legt eine PNG-Datei neben dem Original ab; Datei › Speichern unter bietet JPEG, AVIF und die anderen Bildformate an. WebP ist verfügbar, wenn Ihr Browser es schreiben kann."
         },
         {
           "text": "Bei einem animierten Bild im Format JPEG XL wird nur das erste Einzelbild mit 8 Bit pro Kanal geöffnet."

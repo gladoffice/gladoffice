@@ -93,7 +93,7 @@
   "faq": [
     {
       "q": "Proč se můj MP4 v prohlížeči nepřehrává?",
-      "a": "MP4 nejspíš používá kodek, který prohlížeč nedekóduje, například H.265 (HEVC) v některých prohlížečích. Aplikace Video pak oznámí „Toto video nelze v tomto prohlížeči přehrát“. Zkuste jiný prohlížeč nebo video převeďte na zařízení, které ho přehrává."
+      "a": "MP4 nejspíš používá kodek, který prohlížeč nedekóduje, například H.265 (HEVC) v některých prohlížečích. Může se stát, že uslyšíte zvuk bez obrazu. Zkuste jiný prohlížeč nebo video převeďte na zařízení, které ho přehrává."
     },
     {
       "q": "Je MP4 totéž co MPEG-4?",

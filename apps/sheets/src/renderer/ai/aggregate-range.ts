@@ -14,6 +14,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { changesStructure, isSheetRemoved, journalEntriesInRange } from '../edit-journal'
+import { hasMovedCells } from '../file-cells'
 import { createRangeAggregator, type RangeAggregate } from './aggregate'
 import type { WorkbookReadContext } from './workbook-readers'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
@@ -386,11 +387,15 @@ export async function aggregateWorkbookRange(
         'aggregate_range only works on sheets that came with the file — read sheets added this session with read_range.',
     }
   }
-  if (changesStructure(state.editJournal.structuralOps.get(sheetId))) {
+  const { editJournal } = state
+  if (
+    changesStructure(editJournal.structuralOps.get(sheetId)) ||
+    hasMovedCells(editJournal, sheetId)
+  ) {
     return {
       ok: false,
       error:
-        'aggregate_range is unavailable after row/column structural changes on this sheet in this session — save the file first, then retry.',
+        'aggregate_range is unavailable after rows, columns or cells moved on this sheet in this session — save the file first, then retry.',
     }
   }
   // Cells and declarative fills written this session can sit below/right of

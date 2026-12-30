@@ -132,6 +132,11 @@ it('a Docs shortcut is the letter or the sign the layout types, else the place o
   expect(code('l', 'KeyP')).toBe('KeyL')
   expect(code('v', 'Period')).toBe('KeyV')
   expect(code('/', 'BracketLeft')).toBe('Slash')
+  // Dvorak has the comma on the W key and the full stop on the E key
+  expect(code(',', 'KeyW')).toBe('Comma')
+  expect(code('>', 'KeyE', { shiftKey: true })).toBe('Period')
+  // German has < and > on a key of their own
+  expect(code('<', 'IntlBackslash')).toBe('IntlBackslash')
   // Colemak's semicolon is on the P key
   expect(code(';', 'KeyP')).toBe('')
   // German and Spanish: the minus on the slash key, the plus on the bracket's

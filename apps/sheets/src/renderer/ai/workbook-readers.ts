@@ -7,6 +7,7 @@
  * WorkbookReadContext closing over its refs.
  */
 import type { IRange } from '@univerjs/core'
+import { displayText } from '@gladoffice/sheets-core/display-text'
 import { dvRuleSummary } from '@gladoffice/sheets-core/data-validation'
 import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
@@ -15,7 +16,16 @@ import type { CellFormatState, CellScalar } from '@gladoffice/xlsx-gateway/domai
 import { HT_DISTRIBUTED_LAST } from '../distributed-align'
 import { toSelectionFormat } from '../selection-format'
 import { lazyCellReader } from '../univer-sync'
-import { lazySheetScreenExtent, type LazyWorkbookState, type UniverRuntime } from '../univer-state'
+import { sheetView } from '../app/chrome-echo'
+import { sheetPageSetup } from '../print-settings'
+import { effectivePageBreaks } from '../page-break-preview'
+import { takeColumnName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { journalCellContentAt } from '../edit-journal'
+import { tablesOn } from '../table-references'
+import { filtersOn } from '../univer-sync/grid-filters'
+import { lazySheetScreenExtent } from '../file-cells'
+import { type LazyWorkbookState, type UniverRuntime } from '../univer-state'
+import { pivotDefinition, pivotSourceSheetId, sheetPivots } from '../sheet-pivots'
 import type { ActiveSheetInfo, FrozenSelection } from './tools'
 
 /** The App refs the readers need; passed per call so they never go stale. */
@@ -28,8 +38,9 @@ export interface WorkbookReadContext {
 /// Feature-state report for the AI: what already exists before it edits.
 /// Each section is independent so one facade failure never hides the rest.
 export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: string): string {
-  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
-  if (!workbook) return 'No workbook is currently open.'
+  const runtime = ctx.univerRef.current
+  const workbook = runtime?.univerAPI.getActiveWorkbook()
+  if (!runtime || !workbook) return 'No workbook is currently open.'
   const worksheet =
     sheetIdInput === undefined
       ? workbook.getActiveSheet()
@@ -63,18 +74,19 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
   // so until then the grid-backed sections below under-report.
   if (fileMeta && state && !state.sheetProtections.has(sheetId)) {
     lines.push(
-      '⚠️ This sheet is still indexing: the AutoFilter / conditional formatting / data validation ' +
-        'sections below may be missing rules that exist in the file. Do NOT modify or clear those ' +
+      '⚠️ This sheet is still indexing: the AutoFilter / conditional formatting / data validation / page setup ' +
+        'sections below may be incomplete. Do NOT modify or clear those ' +
         'features based on this read — retry after indexing completes.',
     )
   }
 
-  if (fileMeta && fileMeta.pivotTables.length > 0) {
+  const pivots = state ? sheetPivots(state, sheetId) : []
+  if (state && pivots.length > 0) {
     lines.push(
-      `Pivot tables: ${fileMeta.pivotTables.length} (output region read-only; recompute from source data with refreshPivot):`,
+      `Pivot tables: ${pivots.length} (output region read-only; recompute from source data with refreshPivot):`,
     )
-    for (const pivot of fileMeta.pivotTables) {
-      const definition = state?.pivotDefinitions.get(pivot.path)
+    for (const pivot of pivots) {
+      const definition = pivotDefinition(state, pivot.path)
       if (!definition) {
         lines.push(`- ${pivot.outputRef}: definition not loaded`)
         continue
@@ -88,9 +100,10 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
         .map((field) => definition.fields[field]?.name)
         .filter(Boolean)
       const values = definition.dataFields.map((dataField) => dataField.name)
+      const source = workbook.getSheetBySheetId(pivotSourceSheetId(state!, pivot.path) ?? '')
       lines.push(
         `- ${pivot.outputRef}: rows[${rows.join(',')}] cols[${cols.join(',')}] values[${values.join(',')}]` +
-          ` source=${definition.sourceSheet}!${definition.sourceRef}` +
+          ` source=${source?.getSheetName() ?? definition.sourceSheet}!${definition.sourceRef}` +
           (definition.unsupported.length > 0
             ? ` (recompute unsupported: ${definition.unsupported.join('; ')})`
             : ' (recomputable)'),
@@ -102,44 +115,44 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
     )
   }
 
-  try {
-    const tables = (workbook.getTableList?.() ?? []).filter((table) => table.subUnitId === sheetId)
-    if (tables.length > 0) {
-      lines.push(`Tables: ${tables.length}:`)
-      for (const table of tables) {
-        // a session table's column names as the save writes them
-        const session = state?.editJournal.tableAdds.find(
-          (entry) => entry.sheetId === sheetId && entry.name === table.name,
-        )
-        const columns = session?.columnNames ?? table.columns.map((column) => column.displayName)
-        lines.push(`- ${table.name} ${a1(table.range)} columns[${columns.join(', ')}]`)
-      }
+  // Univer gives file tables synthetic names and skips those without headers.
+  const tables = state ? tablesOn(state, sheetId).filter(({ area }) => area) : []
+  if (tables.length > 0) {
+    lines.push(`Tables: ${tables.length}:`)
+    for (const { name, area, known, headers } of tables) {
+      const row = area!.startRow
+      const cells = known.flatMap(([label, at]) => {
+        if (at === null) return []
+        const cell = headers && journalCellContentAt(state!.editJournal, sheetId, row, at)
+        if (!cell || !cell.found || cell.formula) return [{ label, text: label }]
+        const format = state!.editJournal.cells.get(sheetId)?.get(`${row}:${at}`)
+          ?.style?.numberFormat
+        return [{ label, text: displayText(cell.value, format, false) }]
+      })
+      const taken = new Set(
+        cells.flatMap(({ label, text }) => (text === label ? [label.toLowerCase()] : [])),
+      )
+      const columns = cells.map(({ label, text }) =>
+        text === label ? label : takeColumnName(text, taken),
+      )
+      lines.push(`- ${name} ${a1(area!)} columns[${columns.join(', ')}]`)
     }
-  } catch {
-    // the table plugin is not loaded
   }
 
   try {
-    const filter = worksheet.getFilter()
-    if (filter) {
-      const bounds = filter.getRange().getRange()
-      const criteria: string[] = []
-      for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1) {
-        const columnCriteria = filter.getColumnFilterCriteria(column)
-        if (!columnCriteria) continue
-        const values = (columnCriteria.filters?.filters ?? []) as string[]
-        criteria.push(
-          values.length > 0
-            ? `${columnLabel(column)} keeps [${values.slice(0, 10).join(', ')}${values.length > 10 ? ', …' : ''}]`
-            : `${columnLabel(column)} has custom criteria`,
-        )
-      }
+    const filters = state ? filtersOn(runtime, state, sheetId).filter(({ columns }) => columns) : []
+    for (const { table, range, columns } of filters) {
+      const criteria = columns!.map(({ colId, filters: listed }) => {
+        const values = listed?.filters ?? []
+        return values.length > 0
+          ? `${columnLabel(colId)} keeps [${values.slice(0, 10).join(', ')}${values.length > 10 ? ', …' : ''}]`
+          : `${columnLabel(colId)} has custom criteria`
+      })
       lines.push(
-        `AutoFilter: ${a1(bounds)}${criteria.length > 0 ? `;${criteria.join(';')}` : ' (no column criteria)'}`,
+        `${table ? `Filter of table ${table}` : 'AutoFilter'}: ${a1(range)}${criteria.length > 0 ? `;${criteria.join(';')}` : ' (no column criteria)'}`,
       )
-    } else {
-      lines.push('AutoFilter: none')
     }
+    if (filters.length === 0) lines.push('AutoFilter: none')
   } catch {
     lines.push('AutoFilter: read failed')
   }
@@ -213,7 +226,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
 
   if (state) {
     const visuals = [...state.file.visuals, ...state.editJournal.visualAdds].filter(
-      (visual) => visual.sheetId === sheetId && visual.kind !== 'chart',
+      (visual) => visual.sheetId === sheetId && visual.kind !== 'chart' && visual.kind !== 'group',
     )
     if (visuals.length > 0) {
       lines.push(`Shapes/images: ${visuals.length} (charts are listed in get_workbook_context):`)
@@ -222,7 +235,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
           ? `id=${visual.id}, editable via editShape`
           : visual.id.startsWith('added-')
             ? 'added this session'
-            : 'came with the file, not modifiable by the AI'
+            : `id=${visual.id}, came with the file`
         const label =
           visual.kind === 'image'
             ? 'image'
@@ -238,10 +251,16 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
         )
       }
     }
-    const pageSetup = state.editJournal.pageSetup.get(sheetId)
-    if (pageSetup && Object.keys(pageSetup).length > 0) {
-      lines.push(`Page setup pending save this session: ${JSON.stringify(pageSetup)}`)
+    const view = {
+      ...sheetView(worksheet),
+      zoomScale: Math.round(worksheet.getZoom() * 100),
+      tabColor: worksheet.getTabColor(),
+      showFormulas: state.showFormulaSheets.has(sheetId),
     }
+    lines.push(`View: ${JSON.stringify(view)}`)
+    const breaks = effectivePageBreaks(state, sheetId)
+    if (breaks)
+      lines.push(`Page setup: ${JSON.stringify({ ...sheetPageSetup(state, sheetId), ...breaks })}`)
   }
   return lines.join('\n')
 }
@@ -322,6 +341,7 @@ export function getActiveSheetInfo(
       return { mode: 'none', sheetId: '', sheetName: '', knownAddresses: [], sheets: [] }
     const sheetId = worksheet.getSheetId()
     const loaded = state.loadedRanges.get(sheetId)
+    const objects = [...state.file.visuals, ...state.editJournal.visualAdds]
     const loadedRange = loaded
       ? `${columnLabel(loaded.startColumn)}${loaded.startRow + 1}:` +
         `${columnLabel(loaded.endColumn)}${loaded.endRow + 1}`
@@ -347,12 +367,11 @@ export function getActiveSheetInfo(
       selection,
       ...frozenFields,
       merges: worksheet.getMergedRanges().map((range) => range.getA1Notation()),
-      // Session-added charts have no chart part yet; their visual id
-      // doubles as the editChart path.
-      charts: [...state.file.visuals, ...state.editJournal.visualAdds]
+      visuals: objects,
+      charts: objects
         .filter((visual) => visual.kind === 'chart' && (visual.chartPath || visual.chart))
         .map((visual) => ({
-          path: visual.chartPath ?? visual.id,
+          path: visual.id,
           title: visual.chart?.title ?? '',
           types: visual.chart?.chartTypes.join('+') ?? '',
           sheetId: visual.sheetId,

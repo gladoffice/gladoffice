@@ -477,6 +477,13 @@ names the exact formulas that may be a row off and not only the sheet. Marks the
 are kept by later saves until a save is told the person reviewed them; then they collapse into
 one fresh `move after start`.
 
+**Column changes can merge silently.** Columns have letters but no stable ids. Inserting,
+deleting or moving columns alone writes no `move` mark. For example, one branch inserts a
+column at B on Range and the other writes `=Range!F2` in Pivot!A20. The amount moves to G2,
+but the merged formula still reads F2. Its `refs` mark matches the current row layout, so
+`gladsheet check` can report no issues. After merging, review formulas that point into the
+changed columns, including those on other sheets.
+
 Two more findings need no marks. A formula, defined name or chart series formula that names a
 sheet the workbook does not have (one branch added `=Orders!D9` while the other renamed or
 removed Orders) is a `missing-sheet` review issue naming each cell, name or chart part. An

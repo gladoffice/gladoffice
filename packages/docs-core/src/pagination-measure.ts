@@ -12,6 +12,7 @@ import type {
 } from './pagination-types'
 import { effectiveParaFlags } from './editor/para-flags'
 import { autoLineMultOf } from './line-metrics'
+import { linesDown } from './upright-rects'
 
 /**
  * Collect the editor's top-level block boxes (relative to the content-area top,
@@ -69,14 +70,16 @@ function bucketByBlock(pm: HTMLElement, selector: string): Map<HTMLElement, HTML
   return byOwner
 }
 
+/** `ends`: the children that end a section, a break's strip without height among them */
 export function measureBlocks(
   pm: HTMLElement,
   origin: number,
   zoomFactor: number,
+  ends?: ReadonlySet<Node | null>,
 ): MeasuredContent {
   const blocks: BlockBox[] = []
   const floats: FloatBox[] = []
-  const sectBreaks = new Set<number>()
+  let ended = 0
   let totalHeight = 0
   let gapAccum = 0
   // float-carry spacer (split floating table): real flow space that moves the
@@ -91,7 +94,11 @@ export function measureBlocks(
   const imgsByBlock = bucketByBlock(pm, 'img')
   const tablesByBlock = bucketByBlock(pm, 'table')
   for (const el of Array.from(pm.children) as HTMLElement[]) {
-    const rect = el.getBoundingClientRect()
+    const drawn = el.getBoundingClientRect()
+    const turn = linesDown(el)
+    const rect = turn(drawn)
+    const section = ended
+    if (ends?.has(el)) ended++
     if (el.classList.contains('page-gap') || el.classList.contains('page-float-host')) {
       gapAccum += rect.height
       continue
@@ -103,7 +110,7 @@ export function measureBlocks(
     // floating-anchor boxes: absolute children of a zero-height wrapper; record
     // shift-neutral virtual positions so pages can be extended to contain them
     let wrapFloatBottom: number | undefined
-    if (el.classList.contains('doc-protected-floating') || el.classList.contains('doc-img-float')) {
+    if (el.matches('.doc-protected-floating:not(.doc-vert-block[data-band]), .doc-img-float')) {
       const anchorTop = (rect.top - origin - gapAccum) / zoomFactor
       const pinned = el.classList.contains('doc-protected-pagepinned')
       for (const box of Array.from(
@@ -144,17 +151,12 @@ export function measureBlocks(
       })
     }
     // sectPr-only paragraph: the section-break mark itself has no height in Word
-    // (its editor chip must not occupy a page or hold a forced break's page open),
-    // but its boundary must stay visible to liveSections or the section merges away
+    // (its editor chip must not occupy a page or hold a forced break's page open)
     // Word ignores page-type w:br inside table cells, and breaks inside a
     // textbox lay out that box's own text — neither may break the body flow
     const breakEls = (breaksByBlock.get(el) ?? []).filter((b) => !b.closest('td, th, .doc-textbox'))
-    if (el.classList.contains('doc-protected-sectbreak')) {
-      const idx = el.getAttribute('data-idx')
-      if (idx) sectBreaks.add(parseInt(idx, 10))
-      // a page break it holds still turns the page (docs-word-fidelity.md 4)
-      if (breakEls.length === 0) continue
-    }
+    // a page break it holds still turns the page (docs-word-fidelity.md 4)
+    if (el.classList.contains('doc-protected-sectbreak') && breakEls.length === 0) continue
     const hasBreak = breakEls.length > 0
     const colBreakEls = (colBreaksByBlock.get(el) ?? []).filter(
       (b) => !b.closest('td, th, .doc-textbox'),
@@ -242,10 +244,9 @@ export function measureBlocks(
         if (!before && i !== leadingCount - 1) return
         r.setStartAfter(b)
         r.setEnd(el, el.childNodes.length)
-        const first = Array.from(r.getClientRects?.() ?? []).find(
-          (c) => c.height > 0 && c.width > 0,
-        )
-        if (!first) return
+        const line = Array.from(r.getClientRects?.() ?? []).find((c) => c.height > 0 && c.width > 0)
+        if (!line) return
+        const first = turn(line)
         innerBreaks.push((first.top - rect.top - gapAbove(first.top)) / zoomFactor)
         if (!before) leadingCut = true
       })
@@ -265,7 +266,7 @@ export function measureBlocks(
     // Page bands shift the float inside the anchor paragraph. For a picture,
     // measure its unshifted float origin, which follows the run's line.
     const pictureBand = pictureBandsByBlock.get(el)?.[0]
-    const pageBand = !!pictureBand || el.classList.contains('doc-protected-pageband')
+    const pageBand = !!pictureBand || el.matches('.doc-protected-pageband:not(.doc-vert-block)')
     const anchor = pictureBand ?? el
     const relVy = floated || pageBand ? parseFloat(anchor.dataset.tblpVy ?? '') : NaN
     const relVAnchor = anchor.dataset.tblpVanchor
@@ -330,6 +331,7 @@ export function measureBlocks(
       colBreakAfter: (hasColBreak && !leadingColBreak && trailingColBreak) || undefined,
       breakForce: (hasBreak && rect.height <= 0) || undefined,
       el,
+      ...(ends ? { section } : {}),
       ...(breakOnlyLineH !== undefined ? { breakOnlyLineH } : {}),
       ...(idxAttr ? { docxIndex: parseInt(idxAttr, 10) } : {}),
       ...(carryApplied > 0 ? { carryAppliedPx: carryApplied } : {}),
@@ -338,6 +340,8 @@ export function measureBlocks(
     // a CSS float's in-table gaps grow only the float's own box: the blocks
     // after it stack where they would without them
     if (!floated) gapAccum += innerGap
+    // a vertical block is as tall as its lines are long, its room only as wide as they stand
+    gapAccum += drawn.height - rect.height
     totalHeight = Math.max(totalHeight, top + height)
     if (pictureBandRect)
       totalHeight = Math.max(totalHeight, bandTop + pictureBandRect.height / zoomFactor)
@@ -367,7 +371,7 @@ export function measureBlocks(
     blocks[0].leadFoldPx = lead
     if (first.pageBandOffsetPx !== undefined) first.pageBandOffsetPx += lead
   }
-  return { blocks, totalHeight, floats, sectBreaks }
+  return { blocks, totalHeight, floats }
 }
 
 /**
@@ -455,12 +459,24 @@ export function noteAreaPlacement(
   return { top, endnoteShift: top + height - beneath }
 }
 
+export function verticalNotePlacement(
+  height: number,
+  end: number | undefined,
+  slice: PageSlice,
+  fill: number,
+) {
+  const headerH = slice.repeatHeader?.height ?? 0
+  const geom = { pageH: fill, mTop: 0, mBottom: 0, headerH, vOffset: 0 }
+  const { top, endnoteShift } = noteAreaPlacement(height, end, slice, geom)
+  return { top: top ?? fill - height, endnoteShift }
+}
+
 /**
  * Endnote layout: endnotes gather at the end of the document
  * (or section) right after the body (below its last space after), flowing to later
  * pages when they don't fit.
  * Before slicing, the endnotes area is appended as a virtual block at flow end: one
- * line box per endnote (separator height merged into the first), widowControl off →
+ * box per vertical line or horizontal entry (separator height merged into the first), widowControl off →
  * page breaks are allowed between any entries. Returns the endnotes area's top Y.
  */
 export function appendEndnotesBlock(
@@ -474,9 +490,14 @@ export function appendEndnotesBlock(
   const lineBoxes: Array<{ offsetInBlock: number; height: number }> = []
   let off = 0
   for (let i = 0; i < items.length; i++) {
-    const h = (i === 0 ? separatorH : 0) + items[i].height
-    lineBoxes.push({ offsetInBlock: off, height: h })
-    off += h
+    const item = items[i]
+    let from = i === 0 ? -separatorH : 0
+    for (const end of [...(item.lineEndsPx ?? []), item.height]) {
+      const height = end - from
+      lineBoxes.push({ offsetInBlock: off, height })
+      off += height
+      from = end
+    }
   }
   blocks.push({
     top,
@@ -582,23 +603,30 @@ export function tableHeaderFlags(tableXml: string): boolean[] {
   return tableRowFlags(tableXml).map((f) => f.isHeader)
 }
 
-/** In-block virtual offsets of the block's footnote markers (document order),
- *  same space as lineBoxes offsets (in-block inline gaps subtracted). */
-export function noteRefOffsets(el: HTMLElement, zoomFactor: number): number[] {
+/** The footnote marks a block draws, in document order, not those its page gaps and repeated
+ *  header rows draw again */
+export function footnoteMarks(el: HTMLElement): HTMLElement[] {
+  return Array.from(el.querySelectorAll<HTMLElement>('[data-note-kind="footnote"]')).filter(
+    (mark) => !mark.closest('.page-gap, .page-float-host, .page-repeat-header'),
+  )
+}
+
+/** In-block virtual offsets of screen `tops`, same space as lineBoxes offsets (in-block inline
+ *  gaps subtracted) */
+export function offsetsInBlock(el: HTMLElement, tops: number[], zoomFactor: number): number[] {
   const gaps = Array.from(el.querySelectorAll('.page-gap-inline')).map((g) =>
     g.getBoundingClientRect(),
   )
   const gapAbove = (top: number) => gaps.reduce((s, g) => (g.top <= top ? s + g.height : s), 0)
   const elTop = el.getBoundingClientRect().top
-  const out: number[] = []
-  for (const sup of Array.from(
-    el.querySelectorAll('sup.doc-note-ref[data-note-kind="footnote"]'),
-  )) {
-    if (sup.closest('.page-gap, .page-float-host, .page-repeat-header')) continue
-    const r = sup.getBoundingClientRect()
-    out.push((r.top - elTop - gapAbove(r.top)) / zoomFactor)
-  }
-  return out
+  return tops.map((top) => (top - elTop - gapAbove(top)) / zoomFactor)
+}
+
+/** In-block virtual offsets of the block's footnote markers (document order) */
+export function noteRefOffsets(el: HTMLElement, zoomFactor: number): number[] {
+  const turn = linesDown(el)
+  const tops = footnoteMarks(el).map((mark) => turn(mark.getBoundingClientRect()).top)
+  return offsetsInBlock(el, tops, zoomFactor)
 }
 
 function textAfter(el: HTMLElement, b: Element): boolean {
@@ -626,8 +654,9 @@ function midBreakYs(
     if (!r.toString().trim() || !textAfter(el, b)) continue
     r.setStartAfter(b)
     r.setEnd(el, el.childNodes.length)
-    const first = Array.from(r.getClientRects?.() ?? []).find((c) => c.height > 0 && c.width > 0)
-    if (!first) continue
+    const line = Array.from(r.getClientRects?.() ?? []).find((c) => c.height > 0 && c.width > 0)
+    if (!line) continue
+    const first = linesDown(el)(line)
     const gapAbove = gapRects.reduce((sum, g) => (g.top <= first.top ? sum + g.height : sum), 0)
     out.push((first.top - top - gapAbove) / zoom)
   }
@@ -643,7 +672,7 @@ export function applyBlockMeta(
   for (const b of blocks) {
     // flags edited in the dialog live on the element: they win over the parsed
     // paragraph's meta so a change re-paginates before the document is saved
-    const meta = b.docxIndex === undefined ? undefined : metaOf?.(b.docxIndex)
+    const meta = metaOf?.(b.docxIndex, b.el)
     const flags = effectiveParaFlags(b.el, meta)
     if (flags.keepNext) b.keepNext = true
     if (flags.keepLines) b.keepLines = true
@@ -661,6 +690,8 @@ export function applyBlockMeta(
       // marker offsets pair with the per-ref heights (both in document order):
       // a count mismatch keeps the block-level fallback (whole reservation on
       // the paragraph's last line; a table's notes all on its first page)
+      const linePx = Math.max(0, ...(meta.footnoteBands ?? []).map((band) => band.linePx ?? 0))
+      if (linePx) b.noteLinePx = linePx
       if (meta.footnoteBands && b.el) {
         const offsets = noteRefOffsets(b.el, zoomFactor)
         if (offsets.length === meta.footnoteBands.length) {

@@ -137,13 +137,16 @@ describe('typing into a text box', () => {
     expect(slide).toContain(TIMING)
   })
 
-  it('writes a box again when a paragraph keeps its text but not its runs', async () => {
+  it('gives a letter that went from one run to the next the look it has there', async () => {
     const slide = await editSales((runs) => {
       runs[0]![0]!.text = 'Q11'
       runs[0]![1]!.text = ' sales'
       runs[1]![0]!.text = 'Second!'
     })
-    expect(slide).not.toContain('<a:t>Q1</a:t>')
-    expect(slide).toContain('Q11')
+    const run = (text: string, bold = '') =>
+      `<a:r><a:rPr lang="en-US" sz="2400"${bold}/><a:t>${text}</a:t></a:r>`
+    expect(slide).toContain(run('Q1', ' b="1"') + run('1', ' b="1"') + run(' sales'))
+    expect(slide).toContain(run('Second!'))
+    expect(slide).toContain(TIMING)
   })
 })

@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: Apache-2.0
+import { editSheetReferences, scanSheetRanges } from './sheet-references'
+import type { CellCoordinates } from '../domain/cell-address'
+import type { Area } from './move-references'
+
+// The one reader of table references in formula text (docs/spec/editors/spreadsheet.md, Table
+// references).
+
+const ITEM = String.raw`(?:'[\s\S]|[^[\]'])*`
+// a string literal and a quoted sheet name are matched to be stepped over
+const TOKENS = new RegExp(
+  String.raw`"[^"]*"|'(?:[^']|'')*'|([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)?\[((?:'[\s\S]|[^[\]']|\[${ITEM}\])*)\]`,
+  'gu',
+)
+const ITEMS = new RegExp(String.raw`\[(${ITEM})\]`, 'g')
+
+/** The formula with `edit`'s text for each `Table[asked]`; what `edit` leaves undefined stays.
+ *  With `unqualified`, an empty table name means a reference inside its own table.
+ *  `isEnd`: it is one end of a range, beside a colon. */
+export function editTableReferences(
+  formula: string,
+  edit: (table: string, asked: string, isEnd: boolean) => string | undefined,
+  unqualified = false,
+): string {
+  return formula.replace(TOKENS, (match, table?: string, asked?: string, given?: number) => {
+    const at = Number(given)
+    // after a '!' the name is another workbook's
+    if (asked === undefined || formula[at - 1] === '!') return match
+    if (
+      table === undefined &&
+      (!unqualified || /^[\p{L}\p{N}_.\\!']/u.test(formula.slice(at + match.length)))
+    )
+      return match
+    const isEnd =
+      formula.slice(0, at).trimEnd().endsWith(':') ||
+      formula
+        .slice(at + match.length)
+        .trimStart()
+        .startsWith(':')
+    return edit(table ?? '', asked, isEnd) ?? match
+  })
+}
+
+/** The formula with the table's name for what a person writes without it inside the table:
+ *  `[@Cost]`, `[Cost]`. Before a name or a '!' a bracket is another workbook. */
+export const withTableName = (formula: string, name: string): string =>
+  editTableReferences(formula, (table, asked) => (table ? undefined : `${name}[${asked}]`), true)
+
+/** Excel shows a table's own column without the table's name and takes it from a file so:
+ *  XlsxWriter writes every total as `SUBTOTAL(109,[Qty])`. The engine needs the name. */
+export function nameOwnTable(
+  cell: { row: number; column: number; formula?: string | undefined },
+  tables: readonly { name?: string | undefined; range: Area }[],
+): string | undefined {
+  if (!cell.formula?.includes('[')) return
+  const own = ownTableName(cell, tables)
+  if (own) return withTableName(cell.formula, own)
+}
+
+export function ownTableName(
+  cell: { row: number; column: number },
+  tables: readonly { name?: string | undefined; range: Area }[],
+) {
+  return tables.find(
+    ({ range }) =>
+      cell.row >= range.startRow &&
+      cell.row <= range.endRow &&
+      cell.column >= range.startColumn &&
+      cell.column <= range.endColumn,
+  )?.name
+}
+
+export function leavingTable(
+  formula: string,
+  from: CellCoordinates,
+  to: CellCoordinates,
+  before: readonly { name: string; range: Area }[],
+  after: readonly { name: string; range: Area }[],
+): string {
+  if (!formula.includes('[')) return formula
+  const name = ownTableName(from, before)
+  if (!name || name === ownTableName(to, after)) return formula
+  const named = withTableName(formula, name)
+  return named === formula ? formula : withStoredRows(named)
+}
+
+/** `asked` with `edit`'s text for each `[item]`; undefined when it is one item without brackets. */
+export const editItems = (asked: string, edit: (item: string) => string) =>
+  asked.replace(/'[\s\S]/g, '').includes('[')
+    ? asked.replace(ITEMS, (_, item) => `[${edit(item)}]`)
+    : undefined
+
+/** Excel writes a line break in the name of a column as CR LF in a formula, as LF in the table. */
+export const itemName = (item: string) => item.replace(/'([\s\S])/g, '$1').replaceAll('\r\n', '\n')
+export const asItem = (name: string) => name.replace(/[[\]#'@]/g, "'$&")
+
+/** What `Table[asked]` asks for: its parts (`#Data`, `#This Row`…) and its columns, in lower case. */
+export function tableRequest(asked: string): { parts: string[]; columns: string[] } {
+  const [, row, rest] = /^(\s*@)?([\s\S]*)$/.exec(asked)!
+  const inBrackets = [...rest!.matchAll(ITEMS)].map(([, item]) => item!)
+  const items = inBrackets.length > 0 ? inBrackets : rest!.trim() === '' ? [] : [rest!]
+  return {
+    parts: [...(row ? ['#This Row'] : []), ...items.filter((item) => item.startsWith('#'))].map(
+      (part) => part.toLowerCase(),
+    ),
+    columns: items
+      .filter((item) => !item.startsWith('#'))
+      .map((item) => itemName(item).toLowerCase()),
+  }
+}
+
+/** `Items[@Cost]` is how a person writes it; a file with it is damaged for Excel. */
+export const withStoredRows = (formula: string): string =>
+  editTableReferences(formula, (table, asked) => {
+    const rest = /^\s*@\s*([\s\S]*)$/.exec(asked)?.[1]
+    if (!rest) return rest === '' ? `${table}[#This Row]` : undefined
+    return `${table}[[#This Row],${rest.startsWith('[') ? rest : `[${rest}]`}]`
+  })
+
+// IronCalc accepts references as names. A named table sum can instead go straight
+// into the calculation copy. A formula with any other expression by name is not computed (null).
+export function namedFormulas(
+  sheets: readonly string[],
+  names: { name: string; formula: string; sheetIndex?: number | undefined }[],
+) {
+  const definitions = new Map<string, string | null>()
+  for (const { name, formula, sheetIndex } of names) {
+    if (name.startsWith('_xlnm.')) continue
+    const scope = sheetIndex === undefined ? '' : sheets[sheetIndex]
+    const body = formula.replace(/^=/, '')
+    const range = scanSheetRanges(body)[0]
+    const reference = range?.first.address && range.start === 0 && range.end === body.length
+    const sum =
+      /^SUM\(\?\)$/i.test(
+        editTableReferences(body, (_, asked) => {
+          const { parts, columns } = tableRequest(asked)
+          return !parts.length && columns.length === 1 ? '?' : undefined
+        }),
+      ) && body.includes('[')
+    definitions.set((scope + '!' + name).toLowerCase(), reference ? '' : sum ? body : null)
+  }
+  if (!definitions.size) return
+  return (formula: string, home: string) => {
+    let held = false
+    const result = editSheetReferences(
+      formula,
+      ({ name, qualifier, external, end }) => {
+        if (!name || external || /^\s*\(/.test(formula.slice(end))) return
+        const local = ((qualifier?.first ?? home) + '!' + name).toLowerCase()
+        const key = definitions.has(local) ? local : '!' + name.toLowerCase()
+        const body = definitions.get(key)
+        if (body === null) held = true
+        return body || undefined
+      },
+      true,
+    )
+    return held ? null : result
+  }
+}

@@ -80,6 +80,24 @@ test('Sheets row header menu: typing 3 in the insert box and Enter inserts three
     .toEqual([['top'], [null], [null], [null], ['moved']])
 })
 
+test('Sheets row header menu: in Arabic the insert box shows its number beside + and -', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem('gladoffice.ui.language', 'ar'))
+  const frame = await newSheet(page)
+  const header = await gridPoint(frame, { row: 1 })
+  await page.mouse.click(header.x, header.y)
+  await page.mouse.click(header.x, header.y, { button: 'right' })
+  const menu = frame.locator('section.univer-popup')
+  await expect(menu.locator('input').first()).toBeVisible()
+  // the workbench is left to right, so the number is at the box's left
+  const [input, buttons] = await Promise.all([
+    menu.locator('input').first().boundingBox(),
+    menu.locator('[aria-label="increment"]').first().boundingBox(),
+  ])
+  expect(buttons!.x).toBeGreaterThan(input!.x + input!.width / 2)
+})
+
 test('Sheets row header menu: Hide hides the row and Show brings it back', async ({ page }) => {
   const frame = await newSheet(page)
   const header = await gridPoint(frame, { row: 2 })

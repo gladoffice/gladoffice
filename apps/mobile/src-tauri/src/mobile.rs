@@ -29,7 +29,11 @@ pub fn init() -> TauriPlugin<Wry> {
                 let plugin = _api.register_android_plugin("com.gladoffice.app", "KeychainPlugin")?;
                 _app.manage(crate::Keychain(std::sync::Arc::new(android::DeviceKeychain(plugin))));
                 let documents = _api.register_android_plugin("com.gladoffice.app", "DocumentPlugin")?;
-                _app.manage(crate::documents::Documents(documents));
+                // Android's own no_backup folder: documents never go into the phone's backup
+                let kept = _app.path().app_data_dir()?.join("no_backup/saves");
+                let documents = crate::documents::Documents(std::sync::Arc::new(documents), kept);
+                documents.finish_saves();
+                _app.manage(documents);
             }
             Ok(())
         })

@@ -309,12 +309,14 @@
           <button
             type="button"
             class:on={cjkStyle === 'all'}
+            aria-pressed={cjkStyle === 'all'}
             onclick={() => restart(() => (cjkStyle = 'all'))}>{t('All')}</button
           >
           {#each Object.keys(CJK_STYLE_LABELS) as CjkStyle[] as s (s)}
             <button
               type="button"
               class:on={cjkStyle === s}
+              aria-pressed={cjkStyle === s}
               onclick={() => restart(() => (cjkStyle = s))}>{t(CJK_STYLE_LABELS[s])}</button
             >
           {/each}
@@ -323,6 +325,7 @@
             <button
               type="button"
               class:on={category === c.id}
+              aria-pressed={category === c.id}
               onclick={() => restart(() => (category = c.id))}>{t(c.label)}</button
             >
           {/each}

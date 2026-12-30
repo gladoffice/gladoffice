@@ -354,6 +354,11 @@ agent loop asks the model to split it ([ai.md](ai.md), Output limit). Text-only
 token-limit responses complete with normalized `max_tokens` for the truncated text UI.
 This rule applies equally to SSE and JSON-only responses.
 
+OpenAI refusal text follows the same key checks and transcript path as answer text
+(`OpenAI refusal text reaches the conversation once`). A terminal `content_filter`,
+`refusal` or `SAFETY` ends the run as a provider error even without a tool call
+(`a blocked answer without tools fails the run`).
+
 - `failed or refused terminal reasons never release complete tools`
 - `a tool call cut off by the output limit goes back to the model to split`
 - `text-only token limits retain normalized truncation without tool calls`

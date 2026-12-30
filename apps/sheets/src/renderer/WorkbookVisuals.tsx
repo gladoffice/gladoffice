@@ -15,10 +15,12 @@ export {
   isEditableShape,
   isEditableAddedImage,
   isEditableFileVisual,
+  keepSizes,
   installWorkbookVisuals,
   installSparklines,
   installCellImages,
 } from './workbook-visuals/install'
+export { cellImagesNow } from './workbook-visuals/cell-images-now'
 export type { ShapeEditChanges, SparklineGroupState } from './workbook-visuals/install'
 export { mirrorCornerX, floatDomLayout } from './workbook-visuals/editable-frame'
 export { clampExplicitTo, keptAnchor } from './workbook-visuals/editable-frame'

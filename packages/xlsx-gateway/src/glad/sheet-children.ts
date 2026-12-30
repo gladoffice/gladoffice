@@ -48,6 +48,10 @@ export function placeSheetChild(worksheetXml: string, name: string, element: str
   return worksheetXml.slice(0, at) + element + worksheetXml.slice(at)
 }
 
+/** `placeSheetChild` for an element that says its own name. */
+export const placeElement = (worksheetXml: string, element: string): string =>
+  placeSheetChild(worksheetXml, /^<([\w:]+)/.exec(element)?.[1] ?? '', element)
+
 /** The sheet's own child called `name`, whole; never the one a saved custom view holds. */
 export function sheetChild(worksheetXml: string, name: string): string | undefined {
   for (const child of sheetChildren(worksheetXml)) {

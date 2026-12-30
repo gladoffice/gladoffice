@@ -44,7 +44,7 @@
       "text": "PSD dùng RGB 8 bit mỗi kênh, PNG 16-bit giảm còn 8."
     },
     {
-      "text": "Ảnh cạnh dài vượt 4096 pixel bị thu xuống 4096 khi mở."
+      "text": "Ảnh lớn được thu nhỏ khi mở. Chrome và Edge trên máy tính: 8192 px mỗi cạnh, tổng 50 megapixel. Ở nơi khác: 4096 px mỗi cạnh."
     }
   ],
   "sections": [

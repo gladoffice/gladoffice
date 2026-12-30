@@ -8,8 +8,8 @@
  * opened by a small (superscript-sized) bare number, and matching raised
  * superscript digits in the body text above.
  *
- * Detected notes are lifted off the page into IrPage.footnotes; the body
- * superscript marker collapses into a zero-text anchor char whose
+ * Detected notes are lifted off the page into IrPage.footnotes; the
+ * Word export collapses each superscript into a zero-text anchor whose
  * `noteRef` the rebuild layer turns into a real w:footnoteReference.
  * Anything that does not parse cleanly (a line below the rule before any
  * marker, non-consecutive numbers, an unmatched anchor) stays in the body —
@@ -191,6 +191,7 @@ export function detectFootnotes(
   pageIndex: number,
   widthPt: number,
   heightPt: number,
+  raisedText = false,
 ): DetectedFootnotes {
   const visible = chars.filter(isVisible)
   if (visible.length === 0 || shapes.strokes.length === 0) return NONE(chars)
@@ -233,13 +234,17 @@ export function detectFootnotes(
     for (const [seq, note] of notes.entries()) {
       // sequence-keyed (marker numbers repeat when a template repeats)
       const id = String((pageIndex + 1) * 100 + seq + 1)
+      // Excel flattens cells to plain text and PowerPoint has no Word note references.
+      const marker = raisedText
+        ? String(note.num).replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]!)
+        : ''
       const anchor = findAnchor(body, note.num)
       if (anchor) {
         const first = body[anchor[0]]!
         first.noteRef = id
-        first.text = ''
+        first.text = marker
         for (const at of anchor.slice(1)) dropFromBody.add(body[at]!)
-      } else {
+      } else if (!raisedText) {
         // the superscript sits on an earlier page (endnotes collect at their
         // section's end): reference the note after the page's last body char
         syntheticAnchors.push({
@@ -252,11 +257,10 @@ export function detectFootnotes(
           isGenerated: true,
         })
       }
-      footnotes.push({
-        id,
-        marker: String(note.num),
-        blocks: groupIntoBlocks(analyzeChars(note.chars)),
-      })
+      const blocks = groupIntoBlocks(analyzeChars(note.chars))
+      const firstSpan = blocks[0]?.lines[0]?.spans[0]
+      if (marker && firstSpan) firstSpan.text = marker + ' ' + firstSpan.text.trimStart()
+      footnotes.push({ id, marker: String(note.num), blocks })
     }
 
     const bodyChars: PdfChar[] = []

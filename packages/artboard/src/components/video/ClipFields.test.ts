@@ -4,7 +4,14 @@
 // Fade out and Loop, each one undo step.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
+import { readGlad, writeGlad } from '../../export/glad-package'
+import { serializeDoc } from '../../export/gladoffice-file'
+import DocumentPropertiesDialog from '../dialogs/DocumentPropertiesDialog.svelte'
+import { ui } from '../uiState.svelte'
+import CaptionRow from './CaptionRow.svelte'
+import CaptionStyle from './CaptionStyle.svelte'
+import KeyframePopover from './KeyframePopover.svelte'
 import { createMedia } from '../../media/media'
 import { editor } from '../../store/editorStore.svelte'
 import type { MediaElement } from '../../types'
@@ -12,9 +19,11 @@ import { createDocument } from '../../utils/factory'
 import { clipSettings } from '../../video/model'
 import ClipFields from './ClipFields.svelte'
 
+vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn() }) }))
+
 afterEach(() => document.body.replaceChildren())
 
-function open() {
+function video() {
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
   doc.pages[0]!.advanceAfter = 6000
   doc.pages[0]!.elements = [
@@ -24,13 +33,80 @@ function open() {
       time: { start: 0, end: 6000 },
     },
   ]
-  editor.loadDoc(doc)
+  return doc
+}
+
+function open() {
+  editor.loadDoc(video())
   const clip = () => editor.page.elements[0] as MediaElement
   const view = render(ClipFields, { el: clip(), full: true })
   flushSync()
   const q = <T extends HTMLElement>(sel: string) => view.container.querySelector<T>(sel)!
   return { view, clip, q }
 }
+
+it.each(['clip', 'caption', 'properties', 'keyframe'])(
+  'untouched video %s fields keep the saved document and undo history',
+  async (part) => {
+    const doc = video()
+    doc.info = { keywords: ['June, 2025', 'one; two'], authors: [{ name: 'Ann', role: 'artist' }] }
+    doc.captions = {
+      cues: [{ id: 'a', text: 'Line one\nLine two', start: 123, end: 2045 }],
+      style: { size: 0.05326 },
+    }
+    const media = doc.pages[0]!.elements[0] as MediaElement
+    const kf = JSON.stringify([
+      { offset: 0, x: 2.34567, inset: [0, 1.23456, 0, 0] },
+      { offset: 1, x: 10 },
+    ])
+    media.clip = { fadeIn: 124, fadeOut: 456, rate: 1.123 }
+    media.volume = 0.735
+    media.animations = [
+      {
+        effect: 'keyframes',
+        trigger: 'auto',
+        order: 0,
+        delay: 0,
+        at: 0,
+        duration: 1000,
+        params: { kf },
+      },
+    ]
+    editor.loadDoc(await readGlad(await writeGlad(doc)))
+    const before = serializeDoc(editor.doc)
+    const steps = editor.past.length
+    if (part === 'clip')
+      render(ClipFields, { el: editor.page.elements[0] as MediaElement, full: true })
+    else if (part === 'caption') {
+      render(CaptionStyle)
+      const row = render(CaptionRow, { px: (ms: number) => ms / 10, label: 168, ends: [6000] })
+      await fireEvent.dblClick(row.container.querySelector('[data-cue="a"]')!)
+    } else if (part === 'properties') {
+      ui.dialog = 'document-properties'
+      render(DocumentPropertiesDialog)
+    } else {
+      render(KeyframePopover, {
+        kfRef: { id: media.id, index: 0, key: 0 },
+        x: 0,
+        y: 0,
+        onClose: vi.fn(),
+        onMoved: vi.fn(),
+      })
+    }
+    await vi.dynamicImportSettled()
+    const fields = document.querySelectorAll<HTMLElement>('input,textarea')
+    expect(fields.length).toBeGreaterThan(0)
+    for (const field of fields) {
+      field.focus()
+      await fireEvent.keyDown(field, { key: 'Enter' })
+      field.blur()
+    }
+    if (part === 'properties')
+      await fireEvent.click(document.querySelector('[data-document-properties-ok]')!)
+    expect(serializeDoc(editor.doc)).toBe(before)
+    expect(editor.past).toHaveLength(steps)
+  },
+)
 
 it('Mute mutes the clip and unchecking it unmutes, one undo step each', async () => {
   const { view, clip, q } = open()

@@ -50,7 +50,7 @@ export interface BlockBox {
   domHeight?: number
   /** the block's docxIndex (DOM data-idx; new unsaved blocks lack one) */
   docxIndex?: number
-  /** owning section index (filled by assignSections) */
+  /** owning section index */
   section?: number
   /** horizontal margin/padding/border total read while measuring (vertical-text
    *  blocks: their writing-mode decoration would remap those margins later) */
@@ -137,6 +137,9 @@ export interface BlockBox {
    *  as lineBoxes): a split paragraph charges each note on the page holding
    *  its reference line. Absent = the whole reservation rides the last line. */
   noteBands?: Array<{ offset: number; height: number }>
+  /** vertical text only, whose notes may run on over pages: the thickest line of its notes, as
+   *  much as a page may leave empty where one is cut */
+  noteLinePx?: number
   /** break-only paragraph (page-break field, no other content): single line's height, drives absorb-vs-blank-page placement */
   breakOnlyLineH?: number
   /** ink height of the block's sole line when it exceeds the column capacity
@@ -289,6 +292,9 @@ export interface PageSlice {
    *  auto-multiple leading of a paragraph kept by its single-spacing extent
    *  (applyLeadSpills); the preview window grows by it so no glyph is clipped */
   leadSpill?: number
+  /** how far the footnotes of a vertical page run past it (px): that much, and up to a line
+   *  more, goes on on the next page (runOnNotes) */
+  noteOverPx?: number
 }
 
 /** Pagination geometry for one section */
@@ -486,7 +492,7 @@ export interface ColumnBlockPlacement {
    *  undo the column shift alone */
   pageDx?: number
   /** block of a vertical-text section: rendered as a writing-mode box whose
-   *  flow footprint is trimmed back to the measured horizontal one (marginBottomPx) */
+   *  flow footprint is trimmed back to the box's width (marginBottomPx) */
   vertical?: VerticalBlockSpec
   /** paragraph straddling two columns of different widths: widthPx is the wider
    *  one and a leading float shape narrows the head or the tail lines */
@@ -508,9 +514,11 @@ export interface ColumnSplitShape {
 
 export interface VerticalBlockSpec {
   mode: TextFlowDirection
+  /** it follows no vertical block, whose room would hold the space above it: its own margin stays */
+  lead?: boolean
   marginBottomPx: number
-  /** page-leading block keeps its space-before (it sets the flow start like a horizontal page) */
-  firstOnPage: boolean
+  /** flow the canvas gives back below the page's last block (the page's fill beyond its body height) */
+  trimPx?: number
 }
 
 export interface MeasuredContent {
@@ -518,9 +526,6 @@ export interface MeasuredContent {
   totalHeight: number
   /** absolutely-positioned boxes of floating-textbox anchors (virtual coords, shift-neutral) */
   floats: FloatBox[]
-  /** docxIndex of section-break chips present in the DOM but excluded from the block
-   *  list (zero-height in Word): liveSections must still see their boundaries */
-  sectBreaks: Set<number>
 }
 
 /** one floating textbox/shape box: DOM element + gapless virtual position */
@@ -538,6 +543,12 @@ export interface FloatBox {
   pageRelFromPage?: boolean
   /** wrapNone/front/behind box: stays clipped on its anchor's page, never opens a trailing page */
   noSpill?: boolean
+}
+
+/** A note of vertical text: its direction and the length of its lines */
+export interface NoteFlow {
+  mode: TextFlowDirection
+  linePx: number
 }
 
 /** Page-bottom footnote entry (number/text/estimated height): shared by canvas page gaps and the pagination preview */
@@ -560,15 +571,26 @@ export interface PageNoteItem {
   /** resolved paragraph indents (px): left, and the first line relative to it (hanging < 0) */
   indentLeftPx?: number
   indentFirstLinePx?: number
+  /** in vertical text, where `height` is the note's thickness (docs-vertical-text.md) */
+  flow?: NoteFlow
+  /** where its lines end (px down the note): a note longer than its page is cut there */
+  lineEndsPx?: number[]
+  /** what of the note stands on the pages before */
+  fromPx?: number
   /** rich display runs (one group per paragraph); omitted for unformatted footnotes, rendering falls back to plain text */
   richParas?: Array<
     Array<{
       text: string
+      label?: string
       vertAlign?: 'superscript' | 'subscript'
       bold?: boolean
       italic?: boolean
       underline?: boolean
       strike?: boolean
+      /** a tracked deletion: drawn struck through */
+      del?: object
+      /** hidden text: not drawn */
+      hidden?: true
       color?: string
       sizeHalfPoints?: number
       fontAscii?: string
@@ -614,7 +636,8 @@ export interface BlockMeta {
   footnoteExtraPx?: number
   /** per-reference reservation heights in run order (matched to the block's
    *  marker elements so a split paragraph charges each note at its line) */
-  footnoteBands?: Array<{ heightPx: number }>
+  footnoteBands?: Array<{ heightPx: number; linePx?: number }>
 }
 
-export type BlockMetaOf = (docxIndex: number) => BlockMeta | undefined
+/** `docxIndex` is undefined for a block new since the file was read; `el` tells its notes now */
+export type BlockMetaOf = (docxIndex: number | undefined, el?: HTMLElement) => BlockMeta | undefined

@@ -44,7 +44,7 @@
       "text": "Konwerter jeszcze nie wylicza nieprzeniesionych elementów, więc sprawdź dokument przed wysłaniem."
     },
     {
-      "text": "Makra nie są przenoszone, ponieważ DOCX nie może ich zawierać. Jeśli potrzebujesz takiego typu pliku, zapisz jako Dokument programu Word z obsługą makr (.docm)."
+      "text": "Makra przepadają przy otwieraniu pliku DOC. Zapisanie jako Dokument programu Word z obsługą makr (.docm) ich nie przywróci."
     },
     {
       "text": "Karta z plikiem `.doc` zachowuje historię cofania. Po otwarciu pliku `.docx` jego historia cofania jest pusta."

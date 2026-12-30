@@ -25,7 +25,7 @@
     sketch: SketchFill
     /** the fill colour the strokes are drawn in */
     color: string
-    onChange: (sketch: SketchFill, transient?: boolean) => void
+    onChange: (sketch: SketchFill) => void
   } = $props()
 
   const p = $derived(sketchParams(sketch))
@@ -47,8 +47,7 @@
       }),
       color,
     )
-  const patch = (next: Partial<SketchFill>, transient = false) =>
-    onChange({ ...sketch, ...next }, transient)
+  const patch = (next: Partial<SketchFill>) => onChange({ ...sketch, ...next })
 </script>
 
 <div data-sketch-picker>
@@ -78,7 +77,7 @@
       value={angle}
       min={-90}
       max={90}
-      onChange={(angle) => patch({ angle }, true)}
+      onChange={(angle) => patch({ angle })}
     />
     <SliderRow
       label={t('Gap')}
@@ -87,7 +86,7 @@
       value={p.gap}
       min={SKETCH_RANGES.gap[0]}
       max={SKETCH_RANGES.gap[1]}
-      onChange={(gap) => patch({ gap }, true)}
+      onChange={(gap) => patch({ gap })}
     />
     <SliderRow
       label={t('Line width')}
@@ -97,7 +96,7 @@
       min={0.5}
       max={8}
       step={0.5}
-      onChange={(width) => patch({ width }, true)}
+      onChange={(width) => patch({ width })}
     />
     <SliderRow
       label={t('Roughness')}
@@ -106,7 +105,7 @@
       value={Math.round(p.roughness * 100)}
       min={0}
       max={100}
-      onChange={(v) => patch({ roughness: v / 100 }, true)}
+      onChange={(v) => patch({ roughness: v / 100 })}
     />
   </div>
 </div>

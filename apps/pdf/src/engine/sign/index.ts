@@ -6,8 +6,8 @@ import { writeSignaturePlaceholder, type PlaceholderOptions } from './placeholde
 import type { DigitalId } from './pkcs12';
 import type { ValidationFiles } from './ltv';
 
-export type { DigitalId } from './pkcs12';
-export { loadPkcs12, createSelfSignedId, certificatePem } from './pkcs12';
+export type { DigitalId, RsaDigitalId } from './pkcs12';
+export { loadPkcs12, createSelfSignedId } from './pkcs12';
 export { addSignatureField } from './placeholder';
 export { verifySignatures, countSignatures, type SignatureReport } from './verify';
 
@@ -53,7 +53,10 @@ export async function signDocument(bytes: Uint8Array, opts: SignOptions): Promis
   const signed = new Uint8Array(b + d);
   signed.set(placeholder.bytes.subarray(0, b), 0);
   signed.set(placeholder.bytes.subarray(c, c + d), b);
-  let cms = signDetached(signed, opts.id, date);
+  let cms =
+    'ecKey' in opts.id
+      ? await (await import('./ec')).signDetachedEc(signed, opts.id, date)
+      : signDetached(signed, opts.id, date);
   if (opts.timestampUrl) {
     const { timestampCms } = await import('./pki');
     cms = await timestampCms(cms, opts.timestampUrl, opts.trustedCertificates ?? [], opts.fetch);

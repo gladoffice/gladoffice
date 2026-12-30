@@ -66,6 +66,18 @@ describe('headless redaction', () => {
     expect(first).not.toContain('Page one');
     expect(first).toContain('Keep this');
 
+    // an area and a phrase of one page go together
+    const both = await applyPdfOps(
+      source,
+      [
+        { op: 'pdf_redact_area', areas: [{ page: 1, rect: await around(source, 0, 'Page one') }] },
+        { op: 'pdf_redact_text', page: 1, find: 'this' },
+      ],
+      env,
+    );
+    expect(both).toMatchObject({ ok: true, warnings: [] });
+    expect((await texts((both as { bytes: Uint8Array }).bytes))[0]!.trim()).toBe('Keep');
+
     const mark = await around(source, 1, 'Page two');
     const marked = await edit(source, (doc) => markAreaRedaction(doc, 1, mark));
     const pending = await applyPdfOps(

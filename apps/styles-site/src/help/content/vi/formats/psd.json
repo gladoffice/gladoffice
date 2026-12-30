@@ -83,7 +83,7 @@
           "text": "Các lớp điều chỉnh khác như Độ rực màu hoặc Độ phơi sáng bị bỏ qua khi mở tệp."
         },
         {
-          "text": "Tệp 16-bit và 32-bit mở ở mức 8 bit mỗi kênh; ảnh có cạnh dài hơn 4096 px sẽ bị thu nhỏ."
+          "text": "Tệp 16-bit và 32-bit mở ở mức 8 bit mỗi kênh. Ảnh lớn hơn được thu nhỏ khi mở. Chrome và Edge trên máy tính: 8192 px mỗi cạnh, tổng 50 megapixel. Ở nơi khác: 4096 px mỗi cạnh."
         },
         {
           "text": "Tệp `.psb` (Định dạng tài liệu lớn) không nằm trong các loại tệp ứng dụng Hình ảnh có thể mở."

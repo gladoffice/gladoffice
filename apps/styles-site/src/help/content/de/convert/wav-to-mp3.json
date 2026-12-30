@@ -43,7 +43,7 @@
       "text": "Eine Mono-WAV wird zu einer Stereo-MP3 mit demselben Ton auf beiden Kanälen."
     },
     {
-      "text": "Eine WAV mit mehr als zwei Kanälen behält nur die ersten beiden."
+      "text": "Surround-Ton wird auf Stereo heruntergemischt."
     },
     {
       "text": "Die Bittiefe einer 24-Bit- oder Gleitkomma-WAV wird nicht übernommen: MP3 hat keine eigene Bittiefe."

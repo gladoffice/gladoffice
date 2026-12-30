@@ -676,7 +676,9 @@ video becomes a Music clip at the playhead`).
     `setAudioClip`, `removeAudioClip` use the pure `addClip`, `updateClip`, `removeClip` of
     `video/clips.ts`, which fit a clip to the limits: at least 100 ms, never past 30
     minutes, fades within the clip). A clip that cannot be added says why inline
-    (over 50 MB, the 65th clip, not decodable audio, no room before 30 minutes).
+    (over 50 MB, the 65th clip, not decodable audio, no room before 30 minutes); a menu or
+    picker whose code cannot load is an error toast, and the next `+` tries again (`an audio
+lane’s + whose picker or menu cannot load says so and closes`, `dialog-load-failure.test.ts`).
   - Music: the background music picker in its clip mode (`onclip`): the same library,
     preview, upload, trim, fades, volume and loop; Apply adds the trimmed, faded MP3 as a
     Music clip with the library piece's id. **A music clip ends with the video** (owner
@@ -857,7 +859,9 @@ toggle shows only when the video has a tempo`, `an uploaded clip gives no grid`.
     (°), Opacity (%), Blur (px), Skew X and Skew Y (°), Clip (top, right, bottom, left, %)
     and Easing (the named easings of the Animate panel, plus Linear). A field left empty
     is a property the keyframe leaves out (interpolated, section 5); each field shows the
-    value the step has there as its placeholder. Esc or a click outside closes it (Esc gives
+    value the step has there as its placeholder. Enter keeps the full precision of untouched
+    values, including the other sides of a clip. Retyping a rounded value commits it for
+    that field alone. Esc or a click outside closes it (Esc gives
     the diamond its focus back). The click also selects the keyframe's element, as a
     segment's click does, but leaves the side panel as it is: the popover is the editor here,
     and the Animate panel does not open over it.
@@ -2404,7 +2408,8 @@ background?, position? }`: the font family (absent: the document's body font), t
 - **Subtitle files** (`@gladoffice/subtitles-core`, pure; `video/subtitles.ts` keeps
   only the document's captions as a file): reads and writes SubRip (`.srt`) and
   WebVTT (`.vtt`), and writes ASS (`.ass`, karaoke tags from word times; docs/spec/tts.md, 5): times, text, line breaks; inline tags and cue settings are dropped on
-  reading; a byte-order mark, CRLF and comma or dot decimals are accepted. Code & Text's
+  reading; a byte-order mark, CRLF and comma or dot decimals are accepted. Video import
+  uses the platform text detector (`subtitle import reads UTF-16 and legacy text`). Code & Text's
   and the CLI's SRT↔VTT (conversions.md, 5) read and write through the same module. Dropping an `.srt` or `.vtt` on a video
   document imports it (replacing the captions after a confirmation when there are any).
 - **Export.** The Export dialog's Video format has **Captions** (on by default when the
@@ -2478,6 +2483,8 @@ size?, color? (#RRGGBB), background?, position?}`; `design read` adds
     that moment over the scene (`design-page.ts`, the caption page the preview stage
     draws, laid out with Pretext in the CLI's browser); the caption font is declared with
     the document's fonts.
+  - Replacing captions with the same times, text and words keeps their ids.
+    Acceptance: `repeating setCaptions keeps the cue addressable by its original id`.
 - **Word-timed captions** (video gaps item 7, 2026-11-18): a cue may carry its words'
   times, and the style a read and an unread colour, so the caption lights word by word as
   it is spoken (karaoke). A text-to-speech step will fill the words later; the shape stays
@@ -2596,7 +2603,9 @@ imported`, `a video the browser cannot read is refused with a plain toast`,
   end while the source goes on (or loops), its hover title says "The scene ends here: make
   the scene longer to show more of this clip" (`video/media-clip.test.ts` `a clip whose end
 edge stops at the scene end while its source goes on is cut by the scene`). **Split** (S, or the bar's menu) at the
-  playhead makes two elements, the second starting where the first stops. The bar's menu
+  playhead makes two elements, the second starting where the first stops. Source offsets
+  keep fractional milliseconds across cuts, trims and saves
+  (`ten edits keep picture and sound on source time after reopening`). The bar's menu
   and the Format panel have Speed (0.25×, 0.5×, 1×, 1.5×, 2×, 4×, or a number), Mute,
   Volume, Fade in, Fade out, Loop. Every change is one undo step.
 - **Preview and export.** The preview stage plays the element's own `<video>`/`<audio>`

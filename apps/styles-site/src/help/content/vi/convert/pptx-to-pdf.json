@@ -41,7 +41,7 @@
       "text": "Mỗi trang có ảnh trang chiếu bên dưới văn bản. Chất lượng 1x, 2x (mặc định) hoặc 3x quyết định độ phân giải và dung lượng tệp."
     },
     {
-      "text": "Văn bản dùng phông không nhúng được và văn bản bị thành phần phía sau che phủ vẫn nằm trong ảnh. Thông báo sau khi xuất nêu tên các phông đó."
+      "text": "Chữ vẫn nằm trong ảnh nếu bị thành phần khác che hoặc phông của nó không nhúng được. Thông báo nêu tên các phông bị thiếu."
     },
     {
       "text": "Hoạt hình, chuyển tiếp và video không phát. Mỗi trang chiếu hiển thị ở trạng thái đã hoàn tất."

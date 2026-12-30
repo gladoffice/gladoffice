@@ -529,3 +529,155 @@ describe('gladoffice merge', () => {
     expect(got[1][1]).toBe('r2c2')
   })
 })
+
+it('fills Word stories and checks missing story fields before writing', async () => {
+  const dir = tempDir(),
+    path = await templateDocx(dir),
+    out = join(dir, 'stories.docx')
+  const zip = await JSZip.loadAsync(readFileSync(path))
+  const parts = ['header1', 'footer1', 'footnotes', 'endnotes', 'comments'].map(
+    (p) => 'word/' + p + '.xml',
+  )
+  const para = '<w:p><w:r><w:t>{{sto</w:t></w:r><w:r><w:t>ry}}</w:t></w:r></w:p>'
+  const roots = ['hdr', 'ftr', 'footnotes', 'endnotes', 'comments']
+  parts.forEach((part, i) => {
+    const root = roots[i]!
+    const item = root.slice(0, -1)
+    const content = i < 2 ? para : `<w:${item} w:id="1">${para}</w:${item}>`
+    zip.file(
+      part,
+      `<w:${root} xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${content}</w:${root}>`,
+    )
+  })
+  const box = '<w:pict><w:txbxContent>' + para + '</w:txbxContent></w:pict>'
+  zip.file(
+    'word/document.xml',
+    (await documentXml(path)).replace(
+      '</w:body>',
+      `<w:p><w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="wps">${box}</mc:Choice><mc:Fallback>${box}</mc:Fallback></mc:AlternateContent></w:r></w:p></w:body>`,
+    ),
+  )
+  writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer' }))
+  const args = ['merge', path, '--out', out, '--json', '--data']
+  const data = { ...DATA, missing: 'yes', absent: 'no' }
+  expect((await run([...args, JSON.stringify(data), '--on-missing', 'error'])).code).not.toBe(0)
+  expect(existsSync(out)).toBe(false)
+  const kept = await run([
+    'merge',
+    path,
+    '--out',
+    join(dir, 'kept.docx'),
+    '--json',
+    '--data',
+    JSON.stringify(data),
+  ])
+  expect(kept.json().detail.unresolved_placeholders).toHaveLength(6)
+  const r = await run([...args, JSON.stringify({ ...data, story: 'Sam' })])
+  expect(r.json().detail.filled).toBe(13)
+  const saved = await JSZip.loadAsync(readFileSync(out))
+  for (const part of [...parts, 'word/document.xml'])
+    expect(await saved.file(part)!.async('string')).toContain('Sam')
+})
+it('counts a placeholder of a nested table once, filled or not', async () => {
+  const dir = tempDir()
+  const path = await templateDocx(dir)
+  const zip = await JSZip.loadAsync(readFileSync(path))
+  const row = (inner: string) => `<w:tbl><w:tr><w:tc>${inner}</w:tc></w:tr></w:tbl>`
+  const line = '<w:p><w:r><w:t>{{deep}}</w:t></w:r></w:p>'
+  zip.file(
+    'word/document.xml',
+    (await documentXml(path)).replace('</w:body>', row(row(line) + '<w:p/>') + '<w:p/></w:body>'),
+  )
+  writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer' }))
+  const merge = async (data: object) => {
+    const out = join(tempDir(), 'out.docx')
+    const r = await run(['merge', path, '--out', out, '--json', '--data', JSON.stringify(data)])
+    const left = r.json().detail.unresolved_placeholders as { key?: string }[]
+    return { left: JSON.stringify(left).split('{{deep}}').length - 1, xml: await documentXml(out) }
+  }
+  expect((await merge(DATA)).left).toBe(1)
+  const filled = await merge({ ...DATA, deep: 'Sam' })
+  expect(filled.left).toBe(0)
+  expect(filled.xml).toContain('Sam')
+})
+it.each(['xlsx', 'pptx'])('fills %s chart titles and worksheet print fields', async (ext) => {
+  const dir = tempDir(),
+    path = join(dir, 'template.' + ext),
+    out = join(dir, 'merged.' + ext)
+  const zip = await JSZip.loadAsync(
+    readFileSync(join(__dirname, '../../ooxml-repair/tests/fixtures/hidden-data.' + ext)),
+  )
+  const chart = (ext === 'xlsx' ? 'xl' : 'ppt') + '/charts/chart1.xml'
+  zip.file(
+    chart,
+    '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:title><c:tx><c:rich><a:p><a:r><a:t>{{name}}</a:t></a:r></a:p></c:rich></c:tx></c:title></c:chart></c:chartSpace>',
+  )
+  const sheet = 'xl/worksheets/sheet1.xml'
+  if (ext === 'xlsx')
+    zip.file(
+      sheet,
+      (await zip.file(sheet)!.async('string')).replace(
+        '<drawing',
+        '<headerFooter><oddHeader>{{name}}</oddHeader><evenFooter>{{name}}</evenFooter></headerFooter><drawing',
+      ),
+    )
+  writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer' }))
+  const r = await run(['merge', path, '--out', out, '--data', '{"name":"R&D"}', '--json'])
+  expect(r.json().detail.filled).toBe(ext === 'xlsx' ? 3 : 1)
+  const saved = await JSZip.loadAsync(readFileSync(out))
+  expect(await saved.file(chart)!.async('string')).toContain('>R&amp;D<')
+  if (ext === 'xlsx')
+    expect(await saved.file(sheet)!.async('string')).toContain(
+      '<oddHeader>R&amp;&amp;D</oddHeader><evenFooter>R&amp;&amp;D</evenFooter>',
+    )
+})
+
+it.each([
+  [
+    'html',
+    Buffer.from(
+      '\ufeff<meta charset="windows-1252"><table><tr><td>東京</td></tr></table>',
+      'utf16le',
+    ),
+    '東京',
+  ],
+  ['html', Buffer.from('<meta charset=windows-1251><p>\xcf\xf0</p>', 'latin1'), 'Пр'],
+  ['md', Buffer.from('\ufeff# 東京', 'utf16le'), '東京'],
+] as const)('create imports encoded %s into Word', async (ext, bytes, value) => {
+  const dir = tempDir(),
+    input = join(dir, 'in.' + ext),
+    out = join(dir, 'out.docx')
+  writeFileSync(input, bytes)
+  expect((await run(['create', '--type', 'docx', '--from', input, '--out', out])).code).toBe(0)
+  const xml = await documentXml(out)
+  expect(xml).toContain(value)
+  if (value === '東京' && ext === 'html') expect(xml).toContain('<w:tbl>')
+})
+
+it('merge matches Unicode and spaced headings and reports unknown names', async () => {
+  const dir = tempDir(),
+    input = join(dir, 'in.md'),
+    template = join(dir, 'in.docx'),
+    out = join(dir, 'out.docx'),
+    data = join(dir, 'data.csv')
+  writeFileSync(input, '{{姓名}} {{ Full name }} {{not a field!}}')
+  writeFileSync(data, '姓名,Full name\n王明,Ada Lovelace')
+  expect((await run(['create', '--type', 'docx', '--from', input, '--out', template])).code).toBe(0)
+  const args = ['merge', template, '--data', data, '--out', out, '--json']
+  const strict = await run([...args, '--on-missing', 'error'])
+  expect(strict.code).not.toBe(0)
+  expect(existsSync(out)).toBe(false)
+  expect((await run(args)).code).toBe(0)
+  expect(await documentXml(out)).toContain('王明 Ada Lovelace {{not a field!}}')
+  const split = await run([
+    'merge',
+    template,
+    '--data',
+    data,
+    '--split',
+    '--out',
+    join(dir, '{{姓名}}.docx'),
+  ])
+  expect(split.code, split.stdout).toBe(0)
+  expect(existsSync(join(dir, '王明.docx'))).toBe(true)
+})

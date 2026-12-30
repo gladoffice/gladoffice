@@ -41,6 +41,7 @@ Owner decision 2026-11-20 with the coordinator's constraint on macOS:
   ⌘Q quits the browser, ⌃Q is Docs' Clear paragraph formatting (Word's Ctrl+Q), and ⌃⌥Q
   is VoiceOver's Quick Nav toggle (VO-Q). ⌃⌘U is used by no browser and no macOS command,
   and no editor binds it; a Control-Command chord types no character.
+- During conversion the input method keeps the chord (`Composition keeps command search closed`).
 - The key works wherever the focus is in the editor's document, a text field included,
   as it types nothing there. It is caught on `window` in the capture phase before any
   editor handler and goes no further. While the search is open, the key moves the focus
@@ -430,7 +431,8 @@ Known gap (Alpha): the 3D picture group is not listed (3D is off).
   interface language's file load.
 - **Normalisation:** lower case, Unicode compatibility forms (full-width Latin), Latin,
   Greek, Cyrillic and Arabic diacritics dropped (accent-insensitive), punctuation as spaces,
-  the trailing "…" dropped. Japanese voiced marks stay.
+  the trailing "…" dropped. Japanese voiced marks stay. Polish ł matches l and Hebrew
+  vowel points are optional (`search finds Polish names without strokes and Hebrew names without points`).
 - **Ranking:** below (Ranking). At most 50 rows show.
 
 ## Ranking

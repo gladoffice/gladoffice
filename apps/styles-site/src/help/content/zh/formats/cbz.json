@@ -37,7 +37,7 @@
           "text": "[电子书应用](apps/ebook)按名称顺序每页显示一张图像，数字按数值排序，因此`page2`排在`page10`前。"
         },
         {
-          "text": "页面可以是JPEG、PNG、GIF、BMP、WebP、SVG或AVIF。扩展名按小写匹配，因此名为`PAGE01.JPG`的图像会被跳过。"
+          "text": "页面可以是JPEG、PNG、GIF、BMP、WebP、SVG、JPEG XL或AVIF。`PAGE01.JPG`之类的大写扩展名也可以。"
         },
         {
           "text": "第一张页面作为封面，文件名作为标题。不读取`ComicInfo.xml`。"

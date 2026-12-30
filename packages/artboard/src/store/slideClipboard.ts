@@ -2,13 +2,19 @@
 // Copied slides (docs/spec/editors.md, Slides rail): kept in this frame and shared with
 // the other editor frames of the app (same origin), so a slide pastes into another deck.
 import { sharedCopy } from '@gladoffice/platform/shared-copy'
+import { resolveKind } from '../export/html/kind'
 import { layoutsOf } from '../layouts/layouts'
 import { masterGraphicsFor } from '../masters/masters'
 import { cloneElements } from '../utils/factory'
-import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
-import type { ArtboardDocument, Page, SlideLayout } from '../types'
+import { forEachElement } from '../utils/pages'
+import { copiedIds, copyPages, resizePageContent } from '../utils/resize'
+import type { ArtboardDocument, CanvasElement, Page, SlideLayout } from '../types'
+import { copiedElements } from './shared-copy'
 
 interface CopiedSlides {
+  /** as `copiedElements` has them, for the system clipboard */
+  id: string
+  text: string
   pages: Page[]
   /** the source deck's page size, to scale into a deck of another size */
   width: number
@@ -20,7 +26,29 @@ interface CopiedSlides {
   layouts?: Pick<SlideLayout, 'id' | 'name'>[]
 }
 
-export const { get: copiedSlides, set: copySlides } = sharedCopy<CopiedSlides>('gladoffice-slides')
+const slidesCopy = sharedCopy<CopiedSlides>('gladoffice-slides')
+export const { get: copiedSlides, set: copySlides, clear: dropCopiedSlides } = slidesCopy
+
+/** What the objects on the copied slides `id` take along. Beside the slides, as it is read from the
+ * file after the copy: a paste before that has none (docs/spec/pptx-mapping.md, Objects of a
+ * pasted slide) */
+const objectsCopy = sharedCopy<{ id: string; objects: SlideObjects }>('gladoffice-slide-objects')
+/** the `extensions` of a pasted object, by the id of the element it was copied from */
+export type SlideObjects = Record<string, CanvasElement['extensions']>
+export type ReadObjects = (pages: Page[]) => Promise<SlideObjects>
+
+/** Shares what `read` finds for the slides just copied, when they have an object of a file */
+export async function copyObjects(read: ReadObjects | null) {
+  objectsCopy.clear()
+  const { id, pages } = copiedSlides()!
+  let marked = false
+  for (const page of pages) forEachElement(page, (el) => void (marked ||= !!el.extensions))
+  const objects = marked && (await read?.(pages).catch(() => null))
+  if (objects && copiedSlides()?.id === id) objectsCopy.set({ id, objects })
+}
+
+/** what was copied last here, slides or elements (copying elements drops the slides) */
+export const lastCopy = () => (copiedSlides() ? slidesCopy : copiedElements)
 
 /**
  * The layout of this deck a pasted slide is on. Layout ids belong to their deck (an
@@ -51,9 +79,17 @@ export function pastedPages(
   mode: 'theme' | 'source',
 ): Page[] {
   const here = d.pages[i] ?? d.pages[0]!
-  return slides.pages.map((p) => {
-    const copy = clonePageWithNewIds(p)
-    resizePageContent(copy, slides, { width: d.width, height: d.height })
+  const shared = objectsCopy.get()
+  const objects = shared?.id === slides.id ? shared.objects : {}
+  return copyPages(slides).map((copy, index) => {
+    const p = slides.pages[index]!
+    // a slide that is still here is copied in the file, with all it has
+    if (!d.pages.some((page) => page.id === p.id))
+      forEachElement(copy, (el) => {
+        const extensions = objects[copiedIds.get(el.id)!]
+        if (extensions) el.extensions = extensions
+      })
+    resizePageContent(copy, slides, d, resolveKind(d) === 'deck')
     if (mode === 'theme') {
       // (JSON: the destination slide is a draft, which structuredClone refuses)
       copy.background = JSON.parse(JSON.stringify(here.background)) as Page['background']

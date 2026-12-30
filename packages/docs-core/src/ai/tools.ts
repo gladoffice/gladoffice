@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { assistantEdit } from '../editor/control-locks'
 import { latexParserLoaded, latexParserReady } from '../editor/equation'
 import type { Editor } from '@tiptap/core'
 import { DocsHostUnavailableError } from '../host'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import type { CommentInfo } from '@gladoffice/docx-engine'
+import type { CommentInfo, FindHits, ParsedDoc } from '@gladoffice/docx-engine'
 import type { AgentToolCall } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { loadModel3dOps, needsModel3dOps } from './model3d-op-catalog'
@@ -18,7 +19,9 @@ import type { AiWatermarkAccess } from './floating-ops'
 import type { AiStyleAccess } from './style-ops'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
 import { loadMoreOps, needsMoreOps } from './more-op-catalog'
-import { canonicalDocOps } from './ops'
+import { canonicalDocOps, type Op } from './ops'
+import { textOutsideBody } from './find-places'
+import { validateSelector } from './revision-ops'
 import type { AiNotesAccess } from './note-ops'
 import type { HfRequest } from './hf-access'
 import type { ParaIdLookup } from './block-ids'
@@ -66,6 +69,12 @@ export interface AiDocExtras {
   lists?: PendingNumberingPort
   watermark?: AiWatermarkAccess
   trackChanges?: AiTrackChangesAccess
+  /** the source after settling changes outside the text */
+  revisionSource?: () => ParsedDoc | undefined
+  /** settles those, for `all: true` (editor/settle-elsewhere.ts); false when there are none */
+  settleElsewhere?: (mode: 'accept' | 'reject') => Promise<boolean>
+  /** findReplace in headers, footers, notes and text boxes (glad/replace-text.ts): how many */
+  replaceElsewhere?: (hits: FindHits, author?: string) => Promise<number>
   design?: AiDesignAccess
   /** File › Document properties' Info (docs/spec/document-info.md, Agents) */
   info?: AiInfoAccess
@@ -232,14 +241,19 @@ export function executeTool(
     (track || editor.storage.trackChanges?.enabled) && !NOT_CONTENT.test(call.name)
       ? recordedChanges(editor.state.doc)
       : null
+  const locks = editor.storage.controlLocks
+  const { doc } = editor.state
+  if (locks) locks.refused = null
   const noted = (exec: ToolExecution): ToolExecution =>
-    tracked === null ||
-    exec.isError ||
-    (call.name === 'apply_ops' && !exec.mutated) ||
-    exec.output.includes(UNTRACKED_NOTE) ||
-    recordedChanges(editor.state.doc) !== tracked
-      ? exec
-      : { ...exec, output: `${exec.output}\n${UNTRACKED_NOTE}` }
+    locks?.refused && !exec.isError
+      ? { ...fail(call.name, locks.refused), mutated: editor.state.doc !== doc }
+      : tracked === null ||
+          exec.isError ||
+          (call.name === 'apply_ops' && !exec.mutated) ||
+          exec.output.includes(UNTRACKED_NOTE) ||
+          recordedChanges(editor.state.doc) !== tracked
+        ? exec
+        : { ...exec, output: `${exec.output}\n${UNTRACKED_NOTE}` }
   // Async tools take a separate Promise branch; the other sync tools keep returning
   // synchronously (doesn't break existing tests).
   if (
@@ -255,8 +269,23 @@ export function executeTool(
         throw error
       })
   }
+  const run = () =>
+    assistantEdit(editor, () =>
+      executeSyncTool(editor, call, numIds, track, scope, comments, hf, pageSetup, extras, notes),
+    )
+  const mode = /^(accept|reject)_changes$/.exec(call.name)?.[1] as 'accept' | 'reject' | undefined
+  if (mode && extras?.settleElsewhere && Object.keys(validateSelector(call.input)).join() === 'all')
+    return extras.settleElsewhere(mode).then(
+      (done) => {
+        const exec = run()
+        if (!done) return noted(exec)
+        const output = `The changes outside the text (headers, notes, text boxes, sections, styles) are ${mode}ed. ${exec.output}`
+        return noted({ output, mutated: true, summary: exec.summary })
+      },
+      (error: Error) => fail(call.name, `nothing was changed: ${error.message}`),
+    )
   if (call.name === 'write_document')
-    return writeDocument(editor, call, numIds, track, signal, writer)
+    return writeDocument(editor, call, numIds, track, signal, writer).then(noted)
   if (call.name === 'set_watermark' && typeof call.input.image === 'string')
     return setPictureWatermark(editor, call, signal, extras)
       .then(noted)
@@ -285,9 +314,25 @@ export function executeTool(
         if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
         throw error
       })
-  return noted(
-    executeSyncTool(editor, call, numIds, track, scope, comments, hf, pageSetup, extras, notes),
-  )
+  const exec = noted(run())
+  const replace = extras?.replaceElsewhere
+  if (call.name !== 'apply_ops' || !replace || exec.isError || call.input.dryRun === true)
+    return exec
+  const ops = canonical as Op[]
+  if (!ops.some((op) => op.op === 'findReplace' && !op.target)) return exec
+  const { enabled, author } = editor.storage.trackChanges ?? {}
+  const outside = () =>
+    textOutsideBody(hf, notes, comments, sectionNumbers(editor.state.doc, pageSetup?.list()))
+  return import('./find-replace-op')
+    .then((m) =>
+      m.replaceElsewhere(exec, ops, editor, outside, (hits) =>
+        replace(hits, track?.author ?? (enabled ? author : undefined)),
+      ),
+    )
+    .catch((error: Error) => ({
+      ...exec,
+      output: `${exec.output}\nHeaders, footers, notes and text boxes were not changed: ${error.message}`,
+    }))
 }
 
 async function writeDocument(
@@ -349,9 +394,11 @@ async function writeDocument(
     position.kind === 'whole' &&
     (isBlankDocument(editor) || call.input.replaceDocument === true)
   ) {
-    replaceBlockRange(editor, 0, editor.state.doc.childCount - 1, nodes, track)
+    assistantEdit(editor, () =>
+      replaceBlockRange(editor, 0, editor.state.doc.childCount - 1, nodes, track),
+    )
   } else {
-    insertBlocksAfter(editor, draft.indexBefore(), nodes, track)
+    assistantEdit(editor, () => insertBlocksAfter(editor, draft.indexBefore(), nodes, track))
   }
   const note = result.truncated
     ? ' The stream ended early, so the content is INCOMPLETE (the user chose to keep it): the tail is missing. Say so and offer to finish the missing sections with write_document (afterBlockIndex at the end) or insert_content.'

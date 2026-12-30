@@ -71,6 +71,35 @@ describe('Design → PowerPoint', () => {
     ])
   })
 
+  it('objects beside the page centre keep their place in PowerPoint', async () => {
+    const doc = createDocument({ width: 794, height: 1123 })
+    doc.kind = 'design'
+    const near = createShape({ x: 193, y: 468, width: 441, height: 117.5 })
+    const centred = createShape({ x: 297, y: 511.5, width: 200, height: 100 })
+    doc.pages[0]!.elements = [near, centred]
+    const [a, b] = pptxDocument(doc).pages[0]!.elements
+    expect([a!.x / 1.5, a!.y / 1.5]).toEqual([expect.closeTo(193), expect.closeTo(468)])
+    // what is centred stays centred
+    expect([b!.x + b!.width / 2, b!.y + b!.height / 2]).toEqual([
+      expect.closeTo((794 * 1.5) / 2),
+      expect.closeTo((1123 * 1.5) / 2),
+    ])
+  })
+
+  it("a design's elements, guides and comments keep their places on the slide", async () => {
+    const doc = { ...createDocument({ width: 960, height: 540 }), kind: 'design' as const }
+    // a little off the page's middle, which Resize would pull to it
+    doc.pages[0]!.elements = [createShape({ x: 400, y: 230, width: 120, height: 60 })]
+    doc.guides = [{ orient: 'h', pos: 90 }]
+    doc.pages[0]!.comments = [{ id: 'c', author: 'Ann', text: 'Hi', at: '', x: 40, y: 20 }]
+    const slides = pptxDocument(doc)
+    expect(slides.pages[0]!.elements[0]).toMatchObject({ x: 600, y: 345, width: 180, height: 90 })
+    expect(slides.pages[0]!.comments![0]).toMatchObject({ x: 60, y: 30 })
+    const back = (await importPptx((await exportPptx(slides)).bytes)).doc
+    expect(back.guides).toEqual([{ orient: 'h', pos: 135 }])
+    expect(doc.guides).toEqual([{ orient: 'h', pos: 90 }])
+  })
+
   it('a deck keeps 6350 EMU a px, and its px through PowerPoint and back', async () => {
     const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
     doc.pages[0]!.elements = [createShape({ x: 100, y: 200, width: 300, height: 150 })]

@@ -30,7 +30,7 @@ const INTRO = [
 ]
 
 const IN_APP =
-  "Text recognition (OCR) of scanned pages runs here: `pdf_ocr` adds a searchable text layer, and `convert` to docx, pptx or txt recognizes scanned pages first (`gladoffice guide pdf ocr`). Removing an image's background runs in the app: with the PDF open in a GladOffice tab, connect with `live_connect` and call `live_tab_execute` with the editor's image cut-out tool (`live_tab_inspect` lists the tab's tools and their fields)."
+  "Text recognition (OCR) of scanned pages runs here: `pdf_ocr` adds a searchable text layer, and `convert` to docx, pptx or txt recognizes scanned pages first (`gladoffice guide pdf ocr`). Removing an image's background runs in the app: with the PDF open in a GladOffice tab, connect with `live_connect` and call `live_tab_execute` with the editor's image cut-out tool (`live_tab_inspect` lists the tab's tools and their fields). Setting or removing a password and digital signing are the user's own steps in the app (Protect), never an op: tell the user, and do not ask for the password. Page labels have no op: `pdf read --with sizes` gives them, and they stay with their pages when pages move."
 
 /** `guide pdf ocr`: a scanned PDF's route to text (docs/spec/pdf-agent.md, OCR without the app). */
 export const PDF_OCR_GUIDE = [

@@ -36,12 +36,12 @@
       "text": "Uit tegels opgebouwde foto's, zoals iPhones ze opslaan, worden in de juiste volgorde samengevoegd."
     },
     {
-      "text": "De pixelafmetingen, tot 4096 pixels aan de langste zijde. Een iPhone-foto van 12 megapixels (4032 × 3024) behoudt zijn grootte."
+      "text": "De pixelafmetingen, binnen de grenzen hieronder. Een iPhone-foto van 12 megapixels (4032 × 3024) behoudt zijn grootte."
     }
   ],
   "changes": [
     {
-      "text": "Foto's met meer dan 4096 pixels aan de langste zijde, zoals opnamen van 48 megapixels, worden bij het openen verkleind tot 4096."
+      "text": "Grote afbeeldingen worden verkleind geopend. Chrome en Edge op de desktop: 8192 px per zijde, 50 megapixels in totaal. Elders: 4096 px per zijde."
     },
     {
       "text": "Kleuren blijven behouden met 8 bits per kanaal. De extra diepte van een 10-bits- of HDR-foto blijft niet behouden."

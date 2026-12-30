@@ -15,7 +15,7 @@
     },
     {
       "title": "Bericht prüfen",
-      "text": "Der **Konvertierungsbericht** listet nicht übernommene Inhalte wie Fingersätze."
+      "text": "Der **Konvertierungsbericht** kann Zeichen auflisten, die für den Export erhalten bleiben, etwa Fingersätze."
     },
     {
       "title": "MusicXML exportieren",
@@ -41,16 +41,16 @@
       "text": "Die Datei wird als MusicXML 4.0 neu geschrieben, nicht aus dem Archiv kopiert."
     },
     {
-      "text": "Seitenlayout, Systemumbrüche, Halsrichtungen, Balken, Schriften, Farben und Schlüssel des Originals werden nicht zurückgeschrieben."
+      "text": "Seitenlayout, Systemumbrüche, Halsrichtungen, Balken, Schriften und Farben des Originals werden nicht zurückgeschrieben."
     },
     {
       "text": "Ein Part mit mehreren Systemen, etwa Klavier, wird zu einem Part pro System."
     },
     {
-      "text": "Töne schwarzer Tasten werden mit Kreuz geschrieben, etwa Ais statt B."
+      "text": "Die Schreibweise der Noten folgt der Datei oder der Tonart."
     },
     {
-      "text": "Fingersätze, Glissando und andere nicht unterstützte Zeichen entfallen."
+      "text": "Fingersätze und Glissando bleiben für den MusicXML-Export erhalten."
     },
     {
       "text": "Bilder und weitere Zusatzdateien des Archivs bleiben nicht erhalten."

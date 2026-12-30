@@ -143,6 +143,9 @@ function zip(tree: Map<string, string | Uint8Array>): Uint8Array {
 }
 
 export async function build(out: string) {
+  // Bun names each bundled module relative to the working directory: one directory,
+  // so that a reviewer gets the same bytes however the script is started
+  process.chdir(app)
   const messages = await locales()
   mkdirSync(out, { recursive: true })
   for (const target of ['chrome', 'firefox'] as const) {

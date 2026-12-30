@@ -54,7 +54,7 @@
     {
       "h2": "MOV mesti boleh dimainkan dahulu",
       "paragraphs": [
-        "Aplikasi Video menukar apa yang boleh dimainkan oleh pelayar anda. MOV dengan kodek yang tidak dinyahkod oleh pelayar, seperti H.265 dalam sesetengah pelayar atau Apple ProRes, memaparkan \"Video ini tidak dapat dimainkan dalam pelayar ini\" dan tidak boleh ditukar di situ. Cuba fail yang sama dalam pelayar lain, atau pada peranti yang merakamnya."
+        "Aplikasi Video menukar apa yang boleh dimainkan oleh pelayar anda. MOV dengan kodek yang tidak dinyahkod oleh pelayar, seperti H.265 dalam sesetengah pelayar atau Apple ProRes, mungkin memainkan bunyi tanpa gambar atau gagal dibuka. Cuba fail yang sama dalam pelayar lain, atau pada peranti yang merakamnya."
       ]
     }
   ],

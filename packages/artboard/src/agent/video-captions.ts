@@ -40,11 +40,7 @@ const text = z
 const SIZE_SHARE = `a share of the frame's short side, ${CAPTION_SIZE_MIN}-${CAPTION_SIZE_MAX}, never px: 0.046 is about 50 px on a 1080 px frame`
 const SIZE_UNIT = `size is ${SIZE_SHARE}`
 const words = z
-  .array(
-    z
-      .object({ t0: ms('spoken from'), t1: ms('spoken until'), text: z.string() })
-      .strict(),
-  )
+  .array(z.object({ t0: ms('spoken from'), t1: ms('spoken until'), text: z.string() }).strict())
   .max(MAX_WORDS)
   .describe(
     "each word's times on the video clock (karaoke with setCaptionStyle readColor/unreadColor): inside the cue, sorted, not overlapping, spelling the text (spaces and punctuation aside)",
@@ -190,7 +186,27 @@ export function applyCaptionOp(doc: ArtboardDocument, op: CaptionOp): OpRecord {
         timesInRange(c.start, c.end, `cue ${i}: `)
         checkWords(c, `cue ${i}: `)
       })
-      keep(replaceCues(doc, op.cues))
+      const next = replaceCues(doc, op.cues)
+      const old = doc.captions?.cues ?? []
+      const cues = next.captions?.cues ?? []
+      if (
+        old.length === cues.length &&
+        cues.every((cue, i) => {
+          const prior = old[i]!
+          return (
+            cue.start === prior.start &&
+            cue.end === prior.end &&
+            cue.text === prior.text &&
+            cue.words?.length === prior.words?.length &&
+            (cue.words ?? []).every((word, j) => {
+              const other = prior.words![j]!
+              return word.t0 === other.t0 && word.t1 === other.t1 && word.text === other.text
+            })
+          )
+        })
+      )
+        return { op: op.op, changed: 0 }
+      keep(next)
       return { op: op.op, changed: doc.captions?.cues.length ?? 0 }
     }
     case 'addCaption': {

@@ -2,7 +2,6 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx } from '../src/index'
-import { parseSdtBlock } from '../src/parse-sdt'
 import { buildDocx } from './helpers/build-docx'
 
 // ---- SDT fixture XML fragments ----
@@ -329,13 +328,41 @@ describe('nested SDT (Word cover-page building blocks)', () => {
   })
 })
 
-describe('a one-paragraph content control', () => {
-  it('an empty paragraph with attributes in a control keeps the bookmark after it', () => {
-    const sdt =
-      '<w:sdt><w:sdtPr/><w:sdtContent><w:bookmarkStart w:id="1" w:name="who"/>' +
-      '<w:p w:rsidR="00000001"/><w:bookmarkEnd w:id="1"/></w:sdtContent></w:sdt>'
-    const block = parseSdtBlock(sdt)!
-    expect(block.pXml).toBe('<w:p w:rsidR="00000001"/>')
-    expect(block.shell.closeXml).toBe('<w:bookmarkEnd w:id="1"/></w:sdtContent></w:sdt>')
+describe('block-level custom XML in tables', () => {
+  const custom = (inner: string) =>
+    '<w:customXml w:uri="urn:example" w:element="part">' +
+    '<w:customXmlPr><w:attr w:name="source" w:val="metadata-only"/></w:customXmlPr>' +
+    inner +
+    '</w:customXml>'
+
+  it.each(['row', 'cell', 'paragraph'] as const)(
+    'reads cell text through a wrapped %s',
+    async (level) => {
+      const para = '<w:p><w:r><w:t>Sample</w:t></w:r></w:p>'
+      const p = level === 'paragraph' ? custom(para) : para
+      const tc =
+        level === 'cell' ? custom(`<w:tc><w:tcPr/>${p}</w:tc>`) : `<w:tc><w:tcPr/>${p}</w:tc>`
+      const tr = level === 'row' ? custom(`<w:tr>${tc}</w:tr>`) : `<w:tr>${tc}</w:tr>`
+      const bodyXml =
+        '<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="1000"/></w:tblGrid>' + tr + '</w:tbl>'
+
+      const doc = await parseDocx(await buildDocx({ bodyXml }))
+      const table = doc.blocks.find((b) => b.table)?.table
+      expect(table?.rows).toHaveLength(1)
+      expect(table?.rows[0]).toHaveLength(1)
+      expect(table?.rows[0][0].paras).toEqual(['Sample'])
+      expect(table?.rows[0][0].paras.join('')).not.toContain('metadata-only')
+    },
+  )
+
+  it('unwraps nested custom XML around an sdt-wrapped cell paragraph', async () => {
+    const p = custom(
+      '<w:sdt><w:sdtContent><w:p><w:r><w:t>Nested</w:t></w:r></w:p></w:sdtContent></w:sdt>',
+    )
+    const bodyXml =
+      '<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="1000"/></w:tblGrid>' +
+      `<w:tr><w:tc><w:tcPr/>${p}</w:tc></w:tr></w:tbl>`
+    const doc = await parseDocx(await buildDocx({ bodyXml }))
+    expect(doc.blocks.find((b) => b.table)?.table?.rows[0][0].paras).toEqual(['Nested'])
   })
 })

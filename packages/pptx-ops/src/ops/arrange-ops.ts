@@ -14,7 +14,6 @@ import {
   elementSpid,
   matchesElementRef,
   setElementConnection,
-  updateConnectorsForMoved,
   type AlignKind,
   type ConnectionSide,
   type Slide,
@@ -22,7 +21,6 @@ import {
 } from '@gladoffice/pptx-engine'
 import {
   GuidedError,
-  onlyMatch,
   register,
   requireFinite,
   requireHexColor,
@@ -63,10 +61,7 @@ function resolveTopLevel(
   }
   const els = (ids as unknown[]).map((raw) => {
     const id = String(raw)
-    const el = onlyMatch(
-      slide.elements.filter((x) => matchesElementRef(x, id)),
-      id,
-    )
+    const el = slide.elements.find((x) => matchesElementRef(x, id))
     if (!el) {
       const inGroup = slide.elements.some(
         (g) => g.type === 'group' && g.children.some((c) => matchesElementRef(c, id)),
@@ -91,18 +86,17 @@ function toRef(op: Op): 'selection' | 'slide' {
   throw new GuidedError(`op "${op.op}": "to" must be "selection" (default) or "slide".`)
 }
 
-function moveTo(slide: Slide, els: SlideElement[], pos: Array<{ x: number; y: number }>): number {
-  const moved: string[] = []
+function moveTo(els: SlideElement[], pos: Array<{ x: number; y: number }>): number {
+  let moved = 0
   els.forEach((el, i) => {
     const x = Math.round(pos[i]!.x)
     const y = Math.round(pos[i]!.y)
     if (x === el.transform.offset.x && y === el.transform.offset.y) return
     el.transform = { ...el.transform, offset: { ...el.transform.offset, x, y } }
     el.dirtyTransform = true
-    moved.push(el.id)
+    moved++
   })
-  if (moved.length) updateConnectorsForMoved(slide, moved)
-  return moved.length
+  return moved
 }
 
 const rectsOf = (els: SlideElement[]) =>
@@ -124,12 +118,12 @@ register({
   },
   apply(op, ctx): OpRecord {
     const to = toRef(op)
-    const { slide, els } = resolveTopLevel(op, ctx, to === 'slide' ? 1 : 2)
+    const { els } = resolveTopLevel(op, ctx, to === 'slide' ? 1 : 2)
     const size = ctx.opened.deck.size
     const container = to === 'slide' ? { x: 0, y: 0, w: size.cx, h: size.cy } : null
     const before = els.map((el) => ({ id: el.id, ...el.transform.offset }))
     const pos = alignRects(rectsOf(els), ALIGN_MODES[String(op.mode)]!, container)
-    const moved = moveTo(slide, els, pos)
+    const moved = moveTo(els, pos)
     return { op, before, after: { mode: op.mode, to, moved } }
   },
 })
@@ -147,7 +141,7 @@ register({
   },
   apply(op, ctx): OpRecord {
     const to = toRef(op)
-    const { slide, els } = resolveTopLevel(op, ctx, to === 'slide' ? 1 : 3)
+    const { els } = resolveTopLevel(op, ctx, to === 'slide' ? 1 : 3)
     const horizontal = op.axis === 'horizontal'
     const rects = rectsOf(els)
     const before = els.map((el) => ({ id: el.id, ...el.transform.offset }))
@@ -169,7 +163,7 @@ register({
         cursor += (horizontal ? r.w : r.h) + gap
       }
     }
-    const moved = moveTo(slide, els, pos)
+    const moved = moveTo(els, pos)
     return { op, before, after: { axis: op.axis, to, moved } }
   },
 })
@@ -261,10 +255,7 @@ function resolveEndpoint(op: Op, slide: Slide, field: 'from' | 'to', index: numb
   if (typeof id !== 'string' || !id) {
     throw new GuidedError(`op "addConnector" needs "${field}": an element id on slide ${index}.`)
   }
-  const el = onlyMatch(
-    slide.elements.filter((x) => matchesElementRef(x, id)),
-    id,
-  )
+  const el = slide.elements.find((x) => matchesElementRef(x, id))
   if (!el) {
     throw new GuidedError(
       `op "addConnector": no element "${id}" on slide ${index}. Available: [${availableIds(slide)}].`,

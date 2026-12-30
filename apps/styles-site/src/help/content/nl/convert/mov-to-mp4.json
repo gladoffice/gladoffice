@@ -54,7 +54,7 @@
     {
       "h2": "De MOV moet eerst afspeelbaar zijn",
       "paragraphs": [
-        "De app Video zet om wat je browser kan afspelen. Een MOV met een codec die je browser niet decodeert, zoals H.265 in sommige browsers of Apple ProRes, toont ‘Deze video kan niet in deze browser worden afgespeeld’ en kan daar niet worden omgezet. Probeer hetzelfde bestand in een andere browser of op het apparaat waarmee het is opgenomen."
+        "De app Video zet om wat je browser kan afspelen. Een MOV met een codec die je browser niet decodeert, zoals H.265 in sommige browsers of Apple ProRes, speelt mogelijk alleen geluid zonder beeld af of gaat niet open. Probeer hetzelfde bestand in een andere browser of op het apparaat waarmee het is opgenomen."
       ]
     }
   ],

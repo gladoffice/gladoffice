@@ -1,0 +1,100 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Modified by GladOffice. */
+/* sectPr w:textDirection sections (verticalTextSpecs): blocks are writing-mode
+   boxes as tall as the line (--col-w) or table grid, also while measured, and are
+   shown translated to their sideways slot. The negative --vert-mb trims each box's
+   flow footprint to its width, the room the pages count for it.
+   Preview clones position the same way: verticalPageCss sets --pv-* per page. */
+.doc-page .doc-vert-block {
+  writing-mode: vertical-rl;
+  height: var(--col-w) !important;
+  width: fit-content !important;
+  /* Chromium paints the character after an upright number beside its place otherwise */
+  text-autospace: no-autospace;
+}
+.doc-page:not(.measuring-columns) .doc-vert-block {
+  margin-bottom: calc(var(--vert-mb, 0px) - var(--vert-trim, 0px)) !important;
+  transform: translate(
+    var(--pv-vdx, calc(var(--col-dx, 0px) + var(--page-cx, 0px))),
+    var(--pv-vdy, var(--col-dy, 0px))
+  );
+}
+.doc-page:not(.measuring-columns) .doc-vert-block:not(.doc-vert-lead) {
+  margin-top: 0 !important;
+}
+.pv-content .doc-vert-block {
+  --vert-trim: 0px !important;
+}
+/* The gap would keep the two paragraph margins from collapsing as they do in print. */
+.doc-page.measuring-natural > :is(.doc-vert-block, .page-gap) + .page-gap {
+  display: none !important;
+}
+/* these boxes' margins are trims, which share no space with their neighbours' (PageGapSpec.joinPx) */
+.doc-page:not(.measuring-columns) .doc-vert-block + .page-gap {
+  margin-bottom: 0 !important;
+}
+/* the shift of the glyphs in a line's height would run along the line, off the page */
+.doc-page .doc-vert-block,
+.doc-page table.doc-vert-block :is(td, th) > * {
+  --doc-lead-shift: 0px !important;
+}
+/* a cell's width would be the thickness of its row */
+.doc-page .doc-vert-block :is(td, th) {
+  width: auto !important;
+}
+/* A page-wide horizontal float cannot exclude text from a sideways flow. */
+.doc-vert-block > .doc-textbox-band {
+  display: contents;
+}
+.doc-vert-block > .doc-textbox-band > .doc-textbox {
+  margin-left: 0;
+}
+.doc-page .doc-vert-block .doc-textbox {
+  writing-mode: horizontal-tb;
+  text-autospace: normal;
+}
+.doc-page:not(.measuring-columns) .doc-vert-block:not([data-band]) > .doc-textbox {
+  translate: calc(-1 * var(--pv-vdx, var(--col-dx, 0px))) var(--page-float-dy, 0px);
+}
+.doc-vert-block[data-band] > .doc-textbox {
+  position: static !important;
+}
+.doc-vert-block:is([data-band], .doc-protected-pageband) > .doc-anchor-strut {
+  display: none;
+}
+/* areas of notes in vertical text: the separator stands beside them, as long as Word's; where
+   a note goes on from the page before it runs all along, like Word's continuation separator */
+.doc-vert-notes {
+  text-autospace: no-autospace;
+}
+.doc-vert-notes::before,
+.doc-vert-notes .pv-endnote-separator {
+  box-sizing: content-box;
+  width: 11px !important;
+  height: min(2in, 100%) !important;
+  margin: 0 !important;
+  margin-block-end: 4px !important;
+  border: 0 solid var(--docs-paper-ink) !important;
+  border-block-end-width: 1px !important;
+}
+.doc-vert-notes.doc-notes-go-on::before {
+  height: 100% !important;
+}
+.doc-vert-notes.no-separator::before {
+  display: none;
+}
+.doc-vert-notes sup {
+  margin: 0 !important;
+  margin-inline-end: 4px !important;
+}
+.doc-vert-notes .page-note-tools {
+  top: 100%;
+  left: 0;
+  writing-mode: horizontal-tb;
+}
+.doc-page .doc-vert-tbRlV {
+  text-orientation: sideways;
+}
+.doc-page .doc-vert-btLr {
+  writing-mode: sideways-lr;
+}

@@ -36,7 +36,7 @@
       "text": "Trillers, dubbelslagen en tremolo's als de gespeelde noten. Pizzicato schakelt het spoor voor die noten naar de klank Pizzicato Strings."
     },
     {
-      "text": "Eén MIDI-spoor per partij met een General MIDI-programma voor het instrument. Drums gaan naar kanaal 10."
+      "text": "Een MIDI-spoor voor elk spoor in de partituur, met een General MIDI-programma voor het instrument; drums gaan naar kanaal 10."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
       "text": "Akkoordsymbolen en liedtekst worden niet in het MIDI-bestand geschreven."
     },
     {
-      "text": "MIDI heeft 16 kanalen, waarvan één voor drums. Een partituur met meer dan 15 partijen met toonhoogte kan dus niet naar MIDI worden geëxporteerd."
+      "text": "MIDI heeft 16 kanalen, waarvan één voor drums. Een partituur met meer dan 15 sporen met toonhoogte kan dus niet naar MIDI worden geëxporteerd."
     },
     {
       "text": "Het bestand is MIDI type 1 met 480 ticks per kwartnoot."
@@ -60,7 +60,7 @@
     },
     {
       "q": "De export meldt te veel sporen. Wat kan ik doen?",
-      "a": "MIDI heeft 15 kanalen voor instrumenten met toonhoogte. Verwijder of combineer partijen in **Sporen** totdat er maximaal 15 overblijven, of exporteer elke groep partijen afzonderlijk."
+      "a": "MIDI heeft 15 kanalen voor instrumenten met toonhoogte. Verwijder of combineer sporen met toonhoogte op het tabblad **Sporen** totdat er maximaal 15 overblijven, of exporteer elke groep sporen afzonderlijk."
     }
   ],
   "related": [

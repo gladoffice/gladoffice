@@ -13,7 +13,6 @@ import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-co
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   insertImageFromDataUrl,
-  insertSvgPicture,
   replacedPictureAttrs,
 } from '@gladoffice/docs-core/editor/image-actions'
 import { svgDataUrl, svgStill, svgTextOf } from '@gladoffice/docs-core/editor/svg-picture'
@@ -130,17 +129,17 @@ it('an svg data URL is inserted as an svg picture over a PNG fallback', async ()
 
 it('an svg picture saves as an svgBlip over its PNG', async () => {
   const { editor, parsed } = await blankDocument()
-  await insertSvgPicture(editor, ICON)
+  await insertImageFromDataUrl(editor, svgDataUrl(ICON))
   const saved = await save(editor, parsed)
   expect(await svgBlips(saved)).toBe(1)
   const block = (await parseDocx(saved)).blocks.find((b) => b.type === 'image')!
   expect(block.imageDataUrl).toBe(`data:image/png;base64,${PNG}`)
-  expect(svgTextOf(block.imageSvgDataUrl!)).toBe(ICON)
+  expect(svgTextOf(block.imageVectorUrl!)).toBe(ICON)
 })
 
 it('an opened svgBlip picture keeps its SVG through open and save', async () => {
   const first = await blankDocument()
-  await insertSvgPicture(first.editor, ICON)
+  await insertImageFromDataUrl(first.editor, svgDataUrl(ICON))
   const parsed = await parseDocx(await save(first.editor, first.parsed))
   const editor = editorOf(blocksToPmDoc(parsed.blocks))
   expect(svgTextOf(String(pictureAt(editor)!.attrs.imageSvg))).toBe(ICON)
@@ -157,7 +156,7 @@ it('an opened svgBlip picture keeps its SVG through open and save', async () => 
   const resized = await parseDocx(await save(editor, parsed))
   const block = resized.blocks.find((b) => b.type === 'image')!
   expect(block.imageWidthPx).toBe(80)
-  expect(svgTextOf(block.imageSvgDataUrl!)).toBe(ICON)
+  expect(svgTextOf(block.imageVectorUrl!)).toBe(ICON)
 })
 
 it('an animated svg picture shows and rasterises still', async () => {
@@ -165,16 +164,11 @@ it('an animated svg picture shows and rasterises still', async () => {
   expect(still).not.toMatch(/<animate/)
   expect(still).toContain('animation:none')
   const { editor } = await blankDocument()
-  await insertSvgPicture(
-    editor,
-    MOVING,
-    'Mover',
-    () => true,
-    async (text, width, height) => {
-      drawn.push({ text: svgStill(text), width, height })
-      return PNG
-    },
-  )
+  rasterize.mockImplementationOnce(async (text, width, height) => {
+    drawn.push({ text: svgStill(text), width, height })
+    return PNG
+  })
+  await insertImageFromDataUrl(editor, svgDataUrl(MOVING))
   // the file is kept as it is; the page and the PNG show the still
   expect(svgTextOf(String(pictureAt(editor)!.attrs.imageSvg))).toBe(MOVING)
   const img = editor.view.dom.querySelector<HTMLImageElement>('img.doc-protected-img')!
@@ -190,18 +184,18 @@ it("a raster replacement drops the picture's SVG", () => {
     { width: 4, height: 2 },
   )
   expect(raster).toMatchObject({ imageSvg: null, imageReplace: { base64: PNG, mime: 'image/png' } })
-  expect((raster.imageReplace as { svg?: string }).svg).toBeUndefined()
+  expect((raster.imageReplace as { svgBase64?: string }).svgBase64).toBeUndefined()
   const fresh = replacedPictureAttrs(
     { imageWidthPx: 40 },
     { base64: PNG, mime: 'image/png' },
     { width: 4, height: 2 },
   )
-  expect((fresh.genImage as { svg?: string }).svg).toBeUndefined()
+  expect((fresh.genImage as { svgBase64?: string }).svgBase64).toBeUndefined()
 })
 
 it('a copied svg picture pastes with its SVG', async () => {
   const { editor } = await blankDocument()
-  await insertSvgPicture(editor, ICON)
+  await insertImageFromDataUrl(editor, svgDataUrl(ICON))
   const html = editor.view.dom.querySelector('[data-doc-protected]')!.outerHTML
   const other = editorOf({ type: 'doc', content: [{ type: 'docParagraph' }] })
   other.commands.insertContent(html)
@@ -400,7 +394,7 @@ it('a document still loading its later blocks refuses the item, never reports a 
 
 it('the menu offers Edit in the SVG Vector editor only on svg pictures with linked tabs and the SVG switch', async () => {
   const { editor } = await blankDocument()
-  await insertSvgPicture(editor, ICON)
+  await insertImageFromDataUrl(editor, svgDataUrl(ICON))
   const props = (extra: Record<string, unknown> = {}) =>
     ({
       editor,
@@ -498,7 +492,7 @@ it("saving the linked svg replaces the picture's SVG and PNG as one undo step", 
     imageHeightPx: 200,
     imageReplace: { base64: PNG, mime: 'image/png' },
   })
-  expect((after.imageReplace as { svg: string }).svg).toBeTruthy()
+  expect((after.imageReplace as { svgBase64: string }).svgBase64).toBeTruthy()
   expect(drawn.at(-1)).toEqual({ text: square, width: 200, height: 200 })
   expect(editor.commands.undo()).toBe(true)
   expect(editor.getJSON()).toEqual(before)

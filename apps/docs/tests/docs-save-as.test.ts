@@ -437,7 +437,7 @@ it('Save As Markdown and Web Page keep captions, text boxes, whole cells and the
   expect(markdown).toContain('```\ncode()[^3]\n```')
   expect(markdown).toMatch(/\| A +\| B1 B2 +\|/)
   expect(markdown).toMatch(
-    /\n\n\[\^1\]: Two\n {4}\\<lines>\n\[\^2\]: \\\*See\\\* a_b_c\n\[\^3\]: Code\n\[\^i\]: End\n$/,
+    /\n\n\[\^1\]: Two\n\n {4}\\<lines>\n\[\^2\]: \\\*See\\\* a_b_c\n\[\^3\]: Code\n\[\^i\]: End\n$/,
   )
 
   const page = new DOMParser().parseFromString(await saved('html'), 'text/html')
@@ -580,4 +580,38 @@ it("a photo's camera data stays out of Markdown and of the HTML made from it", a
     expect(urls?.length).toBeGreaterThan(0)
     for (const url of urls!) expect(jpegMetadata(dataUrlBytes(url))).toBeNull()
   }
+})
+
+it('Docs Save As keeps table spans and right-to-left blocks', async () => {
+  const p = {
+    type: 'docParagraph',
+    attrs: { bidi: true },
+    content: [{ type: 'text', text: 'Value' }],
+  }
+  const document = () => ({
+    type: 'doc',
+    content: [
+      p,
+      { ...p, type: 'docHeading' },
+      { ...p, type: 'docListItem' },
+      {
+        type: 'docTable',
+        attrs: { bidiVisual: true },
+        content: [
+          {
+            type: 'docTableRow',
+            content: [{ type: 'docTableCell', attrs: { colspan: 2 }, content: [p] }],
+          },
+        ],
+      },
+    ],
+  })
+  const input = { ...unused, document, title: 'Table' }
+  const html = new TextDecoder().decode((await encodeDocsAs('html', input)).bytes)
+  const page = new DOMParser().parseFromString(html, 'text/html')
+  for (const tag of ['p', 'h1', 'ul', 'li', 'table', 'th[colspan="2"]'])
+    expect.soft(page.querySelector(tag)?.getAttribute('dir'), tag).toBe('rtl')
+  expect(new TextDecoder().decode((await encodeDocsAs('md', input)).bytes)).toMatch(
+    /\| Value +\| +\|\s*\| ---/,
+  )
 })

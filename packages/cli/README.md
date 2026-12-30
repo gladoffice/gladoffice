@@ -103,7 +103,7 @@ gladoffice sheet read data.csv --json                       # a CSV or TSV opens
 #   a formula without a cached value is evaluated by the local engine; a workbook with an array formula is not:
 #   its formulas show what the file stores (none: empty), with one array_formulas_not_recomputed warning, and
 #   sheet apply keeps those values, caches nothing and leaves the workbook to recalculate on open; a workbook the
-#   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty and detail.not_evaluated saying why
+#   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty, with a formula_not_evaluated warning saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
 gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers, broken_xml (a table, drawing or chart part Excel would repair)
@@ -303,12 +303,11 @@ open).
 
 | Case                                                                                                                         | What the engine answers                                                                                                                         |
 | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)`                                                                      | `#VALUE!`                                                                                                                                       |
-| `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))`                                                        | `#VALUE!`                                                                                                                                       |
+| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)`                                                                      | Stored result if present, otherwise blank, with a warning on read                                                                               |
+| An array criterion, `=SUM(COUNTIFS(A1:A5,{"a","b"}))`                                                                        | Stored result if present, otherwise blank, with a warning on read                                                                               |
 | `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works)                     | `#REF!`                                                                                                                                         |
-| `TEXT` and the date functions in a workbook that uses the 1904 date system                                                   | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`)                                                        |
 | A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1`                                         | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
-| `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD`              | not implemented: `#NAME?`                                                                                                                       |
+| `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD`                           | not implemented: `#NAME?`                                                                                                                       |
 | `SUMPRODUCT` over a function's array result (`=SUMPRODUCT(ROW(A1:A3))`), a whole row or over 200,000 cells                   | not computed: `#NAME?` (the engine evaluates no function as an array)                                                                           |
 | A range compared or signed inside a function that takes arrays, `=MAX(-B1:B3)`, `=SUM(B1:B3>1)`                              | not computed: `#NAME?`                                                                                                                          |
 | `REGEXTEST` with a pattern outside the subset both GladOffice engines share (look-around, back-references, `\b`, `(a+)+`, …) | not computed: `#NAME?` (`docs/spec/editors/spreadsheet.md`, Formula functions the headless engine adds)                                         |
@@ -326,8 +325,9 @@ each formula the local engine can compute stores its result (`engine_values` cou
 and `fullCalcOnLoad` is still set. The formulas a batch writes are
 checked with the engine: those it cannot calculate are listed in the `formulas_not_cached`
 warning. A workbook that calculates manually (`calcMode="manual"`) keeps its mode and gets
-the `manual_calculation` warning. `sheet read` shows the engine's answer only for a formula
-with no stored result.
+the `manual_calculation` warning. A formula such as `=B2:B5*2` is saved as a dynamic array
+so Excel can fill the cells below. Use `=@B2:B5*2` for one value. `sheet read` shows the
+engine's answer only for a formula with no stored result.
 
 The Sheets editor computes these itself, except the `FORECAST.ETS` functions, the `CUBE`
 functions, `WEBSERVICE`, `RTD` and references to another workbook, which depend on an
@@ -577,7 +577,7 @@ PowerPoint and website are the app's own exports run in a local Chrome, Chromium
 (`convert`). `render` rasterizes PDF pages with PDFium, and draws PowerPoint slides and
 GladOffice design pages with the editor's own renderer in a local Chrome, Chromium or Edge
 (with the machine's fonts). A route that needs the browser and finds none answers
-`unavailable` with `detail.needs: "browser"` (`CHROME_PATH` picks one).
+`unavailable` with `detail.needs: "browser"` (`CHROME_PATH` picks one; a path that is not there is named on stderr).
 
 ### Word and Excel to PDF
 

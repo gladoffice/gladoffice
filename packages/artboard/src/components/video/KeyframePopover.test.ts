@@ -79,7 +79,7 @@ it("editing a keyframe's values and easing changes the frame at that time", asyn
   expect(unit(view.container.querySelector<HTMLInputElement>('[data-kf-clip="0"]')!)).toBe('%')
   const steps = editor.past.length
   // a change is one undo step; Enter commits as the change does, once
-  field('x').value = '40'
+  await fireEvent.input(field('x'), { target: { value: '40' } })
   await fireEvent.keyDown(field('x'), { key: 'Enter' })
   await fireEvent.change(field('x'))
   field('opacity').value = '80'
@@ -102,8 +102,28 @@ it("editing a keyframe's values and easing changes the frame at that time", asyn
   view.unmount()
 })
 
+it('retyping rounded keyframe values commits only the edited clip side', async () => {
+  const { field, view } = open()
+  const top = view.container.querySelector<HTMLInputElement>('[data-kf-clip="0"]')!
+  const right = view.container.querySelector<HTMLInputElement>('[data-kf-clip="1"]')!
+  await fireEvent.change(field('x'), { target: { value: '2.34567' } })
+  await fireEvent.change(top, { target: { value: '1.23456' } })
+  await fireEvent.change(right, { target: { value: '3.45678' } })
+  for (const input of [field('x'), right]) {
+    await fireEvent.input(input)
+    await fireEvent.keyDown(input, { key: 'Enter' })
+  }
+  expect(kf()[1]).toMatchObject({ x: 2.35, inset: [1.23456, 3.46, 0, 0] })
+  view.unmount()
+})
+
 it("a keyframe's time field moves it and Delete keyframe removes it", async () => {
   const { view, field, onMoved, onClose } = open()
+  await fireEvent.change(field('time'), { target: { value: '0:01.53' } })
+  expect(laneKeyframes(editor.page, 'box')[1]!.t).toBe(1530)
+  await fireEvent.input(field('time'), { target: { value: '0:01.5' } })
+  await fireEvent.keyDown(field('time'), { key: 'Enter' })
+  expect(laneKeyframes(editor.page, 'box')[1]!.t).toBe(1500)
   field('time').value = '0:01.8'
   await fireEvent.change(field('time'))
   expect(laneKeyframes(editor.page, 'box').map((k) => k.t)).toEqual([1000, 1800, 2000])

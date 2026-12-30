@@ -40,6 +40,8 @@ test('the assistant shows where a control is and spotlights it', async ({ page }
   await page.locator('.create-card[data-kind="docs"]').click()
   const root = await editor(page, 'docs')
   await expect(root.locator('.gladoffice-quick-access')).toBeVisible({ timeout: 60_000 })
+  // the blank file's own paragraph has its number; the empty page shown before it has none
+  await expect(root.locator('.editor-scroll .tiptap').first().locator('p[data-idx]')).toHaveCount(1)
   const before = await root.locator('.editor-scroll .tiptap').first().innerHTML()
   await page.locator('#ai-button').click()
   const dock = page.locator('#agent-dock')

@@ -345,14 +345,21 @@ describe('package rules', () => {
 })
 
 describe('repairPptx and repairXlsx', () => {
-  it('gives shapes missing or duplicate ids and orders spPr', () => {
-    const slide = `<p:sld ${P} ${A}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:sp><p:nvSpPr><p:cNvPr id="1" name="A"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:ln/><a:xfrm/></p:spPr></p:sp><p:sp><p:nvSpPr><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp></p:spTree></p:cSld></p:sld>`
+  it('keeps the first shape id even when the slide tree shares it', () => {
+    const slide = `<p:sld ${P} ${A}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:sp><p:nvSpPr><p:cNvPr id="1" name="A"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:ln/><a:xfrm/></p:spPr></p:sp><p:sp><p:nvSpPr><p:cNvPr id="1" name="B"/></p:nvSpPr></p:sp><p:sp><p:nvSpPr><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp></p:spTree></p:cSld></p:sld>`
     const out = text(
       repairPptx({ 'ppt/slides/slide1.xml': strToU8(slide) }),
       'ppt/slides/slide1.xml',
     )
-    expect([...out.matchAll(/cNvPr id="(\d+)"/g)].map((m) => m[1])).toEqual(['1', '2', '3'])
+    expect([...out.matchAll(/cNvPr id="(\d+)"/g)].map((m) => m[1])).toEqual(['1', '1', '2', '3'])
     expect(out).toContain('<p:spPr><a:xfrm/><a:ln/></p:spPr>')
+  })
+
+  it("leaves a shape's fallback the id of the shape", () => {
+    const pic = (id: number, name: string) =>
+      `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="${name}"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:spPr/></p:pic>`
+    const slide = `<p:sld ${P} ${A} xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><p:cSld><p:spTree><mc:AlternateContent><mc:Choice Requires="p14">${pic(6, 'Ink')}</mc:Choice><mc:Fallback>${pic(6, 'Ink')}</mc:Fallback></mc:AlternateContent></p:spTree></p:cSld></p:sld>`
+    expect(repairPptx({ 'ppt/slides/slide1.xml': strToU8(slide) })).toEqual({})
   })
 
   it('puts worksheet children in order (default namespace)', () => {
@@ -411,6 +418,32 @@ describe('repairPptx and repairXlsx', () => {
 })
 
 describe('repairPackage', () => {
+  it('a save rebuilds a missing content types manifest from surviving relationships', async () => {
+    for (const [kind, main, type] of [
+      ['docx', 'word/document.xml', 'wordprocessingml.document'],
+      ['xlsx', 'xl/workbook.xml', 'spreadsheetml.sheet'],
+      ['pptx', 'ppt/presentation.xml', 'presentationml.presentation'],
+    ] as const) {
+      const parts = {
+        '_rels/.rels': strToU8(ROOT_RELS.replace('word/document.xml', main)),
+        [main]: strToU8('<root/>'),
+        'media/image.png': new Uint8Array([137, 80, 78, 71]),
+      }
+      const saved = await repairPackage(zipSync(parts), kind)
+      const out = unzipSync(saved)
+      const manifest = text(out, '[Content_Types].xml')
+      expect(manifest).toContain(
+        `PartName="/${main}" ContentType="application/vnd.openxmlformats-officedocument.${type}.main+xml"`,
+      )
+      expect(manifest).toContain(
+        'Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"',
+      )
+      expect(manifest).toContain('Extension="png" ContentType="image/png"')
+      expect(out).toMatchObject(parts)
+      expect(await repairPackage(saved, kind)).toBe(saved)
+    }
+  })
+
   it('returns the same bytes when nothing needs a fix', async () => {
     const bytes = zipSync(docx('<w:p/>'))
     expect(await repairPackage(bytes, 'docx')).toBe(bytes)

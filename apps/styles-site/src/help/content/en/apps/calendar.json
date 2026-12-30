@@ -143,8 +143,11 @@
           ]
         },
         {
-          "text": "When a calendar names a time zone the browser does not know, the zone's standard offset from the file is used, without daylight saving time.",
-          "src": ["packages/viewer-calendar/src/ics.ts parseIcs offsets"]
+          "text": "If the browser does not recognise a time zone, the app checks Windows time zones and the calendar's own rules, including daylight saving time.",
+          "src": [
+            "packages/viewer-calendar/src/ics.ts parseIcs offsets",
+            "packages/viewer-calendar/src/ics.ts zoneOf, WINDOWS_ZONES"
+          ]
         },
         {
           "text": "Contact photos, phone and email types and websites are not exported.",

@@ -4,7 +4,7 @@ import english from '@univerjs/sheets-formula/locale/en-US'
 import french from '@univerjs/sheets-formula/locale/fr-FR'
 import { editor, fallbackFileApis } from './helpers'
 import { cell } from './sheets-helpers'
-import { api, newSheet } from './sheets-nightly-helpers'
+import { api, fill, newSheet } from './sheets-nightly-helpers'
 
 test.use({ serviceWorkers: 'block', actionTimeout: 30_000 })
 
@@ -232,6 +232,26 @@ const formula = (frame: FrameLocator, ref: string) =>
     ).__gladofficeDebug
     return univerAPI.getActiveWorkbook().getActiveSheet().getRange(at).getFormula()
   }, ref)
+
+test('the Name Box takes a name spelled like a function', async ({ page }) => {
+  const frame = await newSheet(page)
+  await fill(frame, 'A1', [[3]])
+  const nameBox = frame.locator('#univer-container input').first()
+  await expect(nameBox).toHaveValue('A1')
+  await nameBox.fill('Rate')
+  await nameBox.press('Enter')
+  const names = () =>
+    api<string[]>(
+      frame,
+      'return api.getActiveWorkbook().getDefinedNames().map((name) => name.getName())',
+    )
+  await expect.poll(names).toEqual(['Rate'])
+  await api(
+    frame,
+    "api.getActiveWorkbook().getActiveSheet().getRange('B1').setValue({ f: '=Rate*2' })",
+  )
+  await expect.poll(() => cell(frame, 'B1')).toBe(6)
+})
 
 test('Enter enters the formula while the suggestions show, unless the arrows chose one', async ({
   page,
@@ -461,6 +481,24 @@ test('a recalculation keeps the caret and the help of a formula edited in the fo
       }),
     )
     .toEqual({ formula: '=SUM(1,2+3)', value: 6 })
+})
+
+// The stack differs by browser and by what already runs (MAX_DEPTH in formula-guard.ts).
+test('a formula 2,500 levels deep is computed, and a deeper one stops no other', async ({
+  page,
+}) => {
+  const frame = await newSheet(page)
+  const chain = (terms: number) => `=${Array.from({ length: terms }, () => 'B1').join('+')}`
+  await fill(frame, 'A1', [
+    [chain(2_500), 1],
+    // the longest Excel takes
+    [`=${'-'.repeat(8_000)}B1`, null],
+    ['=B1*2', null],
+  ])
+  const values = () => Promise.all(['A1', 'A2', 'A3'].map((at) => cell(frame, at)))
+  await expect.poll(values).toEqual([2_500, '#VALUE!', 2])
+  await fill(frame, 'B1', [[2]])
+  await expect.poll(values).toEqual([5_000, '#VALUE!', 4])
 })
 
 // an agent's or the assistant's write while the user has the cell open (not a recalculation)

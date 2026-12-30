@@ -41,7 +41,7 @@
       "text": "Setiap halaman memiliki gambar slide di bawah teks. Kualitas 1x, 2x (bawaan), atau 3x menetapkan resolusi dan ukuran berkasnya."
     },
     {
-      "text": "Teks dalam font yang tidak bisa ditanam, dan teks yang tertutup elemen berikutnya, tetap menjadi bagian gambar. Pemberitahuan setelah ekspor menyebut font tersebut."
+      "text": "Teks tetap berada dalam gambar jika tertutup elemen lain atau font-nya tidak dapat disematkan. Pemberitahuan menyebut font yang tidak tersedia."
     },
     {
       "text": "Animasi, transisi, dan video tidak diputar. Setiap slide tampil sesuai keadaan akhirnya."

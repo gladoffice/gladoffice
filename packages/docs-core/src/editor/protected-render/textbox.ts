@@ -38,7 +38,8 @@ import {
   positionDecl,
   textEffectDecls,
 } from '../text-effects'
-import type { Run, TextboxDisplay, TextboxParaDisplay } from '@gladoffice/docx-engine'
+import { emptyFieldLabel } from '@gladoffice/docx-engine'
+import type { AutoSpace, Run, TextboxDisplay, TextboxParaDisplay } from '@gladoffice/docx-engine'
 import type { DomSpec } from '../extensions/block-attrs'
 import { floatZIndex } from '../extensions/pictures'
 
@@ -99,6 +100,10 @@ export function textboxIsFilled(box: TextboxDisplay): boolean {
   return Boolean(box.fill || box.fillImageDataUrl)
 }
 
+/** the box's authored X; a vertical line's band straddles its stroke */
+export const textboxLeftPx = (box: TextboxDisplay): number =>
+  (box.offsetXEmu ?? 0) / 9525 - (box.lineVert ? (box.widthPx ?? 0) / 2 : 0)
+
 export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }): string {
   const boxW = box.widthPx ?? 189
   const boxH = box.heightPx ?? 113
@@ -123,9 +128,10 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
           box.borderColor,
           {
             diag: box.lineDiag,
+            vert: box.lineVert,
             flipH: box.flipH,
             flipV: box.flipV,
-            ...(box.lineWidthPx ? { widthPx: box.lineWidthPx } : {}),
+            ...(box.borderWidthPx ? { widthPx: box.borderWidthPx } : {}),
             ...(box.lineDash ? { dash: box.lineDash } : {}),
           },
           box.adjust,
@@ -152,7 +158,7 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
   // Cell-anchored boxes resolve against the zero-width .doc-cell-boxes strut
   // (100% = 0px collapses the cap below the floor, pinning every in-cell
   // float at the page edge) and position from the cell anyway: no clamp.
-  const rawLeftPx = ((box.offsetXEmu ?? 0) / 9525).toFixed(1)
+  const rawLeftPx = textboxLeftPx(box).toFixed(1)
   const leftCss =
     box.widthPx && !box.pagePinned && !box.pageRelX && !opts?.inCell
       ? `clamp(calc(0px - var(--doc-margin-left,0px)), ${rawLeftPx}px, ` +
@@ -275,7 +281,7 @@ const noteMarkAttrs = (note: { kind: string; id: string }) => ({
 /** run → styled <span> (+ inline <img>) specs, shared by textbox and table-cell rendering */
 export function runSpanSpecs(
   run: Run,
-  autoSpace?: boolean,
+  autoSpace?: AutoSpace,
   leadPad = false,
   neighbours: RunNeighbours = {},
 ): DomSpec[] {
@@ -308,7 +314,7 @@ export function runSpanSpecs(
 
 export function textSpanSpec(
   run: Run,
-  autoSpace?: boolean,
+  autoSpace?: AutoSpace,
   leadPad = false,
   neighbours: RunNeighbours = {},
 ): DomSpec {
@@ -353,6 +359,8 @@ export function textSpanSpec(
   const attrs: Record<string, string> = run.noteRef ? noteMarkAttrs(run.noteRef) : {}
   if (runStyle) attrs.style = runStyle
   if (run.styleId) attrs['data-style'] = run.styleId
+  const label = emptyFieldLabel(run)
+  if (label) attrs['data-field-label'] = label
   if (run.link?.href) {
     attrs.class = run.link.plain ? 'doc-link doc-link-plain' : 'doc-link'
     const href = safeLinkHref(run.link.href)
@@ -377,7 +385,7 @@ function adjacentRunText(runs: Run[], k: number, step: 1 | -1): string {
 }
 
 /** run spans with pads at run-boundary CJK-Latin seams (empty runs keep their span, no pad) */
-export function runSpansWithPads(runs: Run[], autoSpace?: boolean): DomSpec[] {
+export function runSpansWithPads(runs: Run[], autoSpace?: AutoSpace): DomSpec[] {
   const out: DomSpec[] = []
   let prevText = ''
   runs.forEach((run, k) => {

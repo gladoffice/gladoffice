@@ -311,6 +311,8 @@ export default {
   pickerFailedDownload:
     'La boîte de dialogue d’enregistrement du navigateur ne s’est pas ouverte, donc « {name} » est téléchargé à la place. Consultez les téléchargements de votre navigateur.',
   savedName: '« {name} » enregistré.',
+  savedWithoutFonts:
+    'Enregistré. D’autres appareils peuvent afficher des polices différentes, car il n’a pas été possible d’incorporer {fonts}.',
   downloadedButNoRecovery:
     'Le téléchargement a commencé, mais la copie de récupération du navigateur n’a pas pu être mise à jour : {error}',
   savedButNoRecovery:
@@ -340,6 +342,8 @@ export default {
   convertReasonTooLong: 'La conversion a pris trop de temps',
   convertReasonNoVideo: 'Ce navigateur ne peut pas exporter de vidéo',
   storageUnavailable: 'Le stockage du navigateur n’est pas disponible : {error}',
+  errorDiskFull:
+    'Le disque est plein. Libérez de l’espace et réessayez, ou enregistrez un document ouvert ailleurs avec « Enregistrer sous ».',
   languageSaveFailed: 'Ce navigateur ne permet pas d’enregistrer le choix de langue.',
   recoveryAvailable: 'Une copie de récupération locale de « {name} » est disponible.',
   recoveryAvailableMany: 'Travail non enregistré d’une session précédente : {n} documents.',
@@ -347,11 +351,17 @@ export default {
   discardRecovery: 'Supprimer',
   restored:
     'Fichiers restaurés depuis la récupération locale : {n}. Enregistrez une copie pour conserver votre travail en dehors de ce navigateur.',
+  openedWithoutChanges:
+    'Ouverture sans les dernières modifications, car aucune copie de récupération n’a été trouvée : {names}.',
   safariKeepsCopies:
     'Safari garde les copies non enregistrées 7 jours ; installez l’app pour les conserver.',
   restoreTabsFailed: 'Impossible de restaurer les onglets ouverts : {error}',
   tabsNotReopened:
     'Non rouvert\u00a0: {names}. Ouvrez depuis «\u00a0Fichiers récents\u00a0»\u00a0; le navigateur peut demander une autorisation.',
+  openedStoredCopy:
+    'Lecture impossible : {names}. La copie conservée par GladOffice a été ouverte à la place ; le fichier est peut-être plus récent.',
+  openedCutOffSave:
+    'Le dernier enregistrement a été interrompu : {names}. Certaines pages ou feuilles peuvent manquer ou dater d’avant celui-ci. Vérifiez le contenu, puis enregistrez à nouveau. Les éléments manquants restent dans le dossier.',
   updateReady: 'Une nouvelle version de GladOffice est disponible. Rechargez pour l’utiliser.',
   newVersionReload: 'Une nouvelle version de GladOffice est disponible. Rechargez pour continuer.',
   reload: 'Recharger',
@@ -553,6 +563,8 @@ export default {
     'AppImage : autorisez d’abord son exécution comme programme dans les propriétés du fichier.',
   installWindowsNote:
     'Pas encore signé : si Windows affiche un avertissement, choisissez Informations complémentaires › Exécuter quand même.',
+  installMacNote:
+    'Pas encore signé, puce Apple uniquement\u00a0: si macOS bloque l’application, fermez l’avertissement, puis choisissez Réglages Système › Confidentialité et sécurité › Ouvrir quand même.',
   installMetered:
     'Cette connexion peut entraîner des frais de données. Télécharger environ {size} maintenant ?',
   installDownload: 'Télécharger',
@@ -638,6 +650,8 @@ export default {
     'Installé depuis le paquet .deb : le gestionnaire de mises à jour de votre système installe les nouvelles versions.',
   appUpdatesDebManual:
     'Installé depuis le paquet .deb : GladOffice vous signale une nouvelle version et fournit le lien de téléchargement.',
+  appUpdatesDmgManual:
+    'Installé depuis le fichier .dmg\u00a0: GladOffice vous signale une nouvelle version et fournit le lien de téléchargement.',
   updateSettingTitle: 'Comment GladOffice doit-il se mettre à jour ?',
   updateSettingMode_auto: 'Rechercher et installer automatiquement (recommandé)',
   updateSettingMode_notify: 'Me demander lorsqu’une nouvelle version est disponible',
@@ -658,6 +672,8 @@ export default {
     'Windows : Paramètres › Applications › Applications installées, puis GladOffice › Désinstaller.',
   appUninstall_deb: 'Linux (.deb) : exécutez {command} dans un terminal.',
   appUninstall_appimage: 'Linux (AppImage) : supprimez le fichier AppImage.',
+  appUninstall_dmg:
+    'macOS\u00a0: quittez GladOffice, puis faites-le glisser du dossier Applications vers la corbeille.',
   guideTitle_chrome: 'Chrome sur ordinateur',
   guideSteps_chrome:
     'Cliquez sur l’icône d’installation au bout de la barre d’adresse, ou ouvrez le menu ⋮ › Caster, enregistrer et partager › Installer la page en tant qu’appli…',

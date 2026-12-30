@@ -58,5 +58,6 @@ export default {
   scNote: 'Ghi chú',
   scSheet: 'Trang tính mới',
   scCommandSearch: 'Tìm lệnh',
+  scOpenMenu: 'Mở menu',
   scRegions: 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
 } satisfies Record<keyof typeof en, string>

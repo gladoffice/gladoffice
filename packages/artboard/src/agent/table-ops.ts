@@ -85,6 +85,8 @@ const chartOptions = {
   title: label.nullable().optional().describe('null removes it'),
   legend: z.enum(['none', 'bottom', 'top', 'right', 'left']).optional(),
   dataLabels: z.boolean().optional(),
+  dataLabelFmt: label.nullable().optional().describe('Data label number format, e.g. 0%'),
+  valAxisFmt: label.nullable().optional().describe('Value axis number format, e.g. 0.0%'),
   gridlines: z.boolean().optional(),
   grouping: z.enum(['clustered', 'stacked', 'percent']).optional().describe('column and bar only'),
   threeD: z.boolean().optional().describe('3-D: clustered column or bar charts and pies'),
@@ -122,7 +124,15 @@ const chartOptions = {
     .describe('px: axis labels, legend and data labels; the title is 1.2 times it'),
   marker: z.enum(CHART_MARKERS).nullable().optional().describe('the points of line series'),
 }
-const CHART_STYLE_FIELDS = ['lineWidth', 'barRadius', 'gridColor', 'fontSize', 'marker'] as const
+const CHART_STYLE_FIELDS = [
+  'lineWidth',
+  'barRadius',
+  'gridColor',
+  'fontSize',
+  'marker',
+  'dataLabelFmt',
+  'valAxisFmt',
+] as const
 const chartType = z
   .enum(CHART_TYPES as [ChartType, ...ChartType[]])
   .describe('combo: columns with the last series as a line')

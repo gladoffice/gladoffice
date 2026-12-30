@@ -17,6 +17,7 @@ import {
   type Item,
   type TextInfo,
 } from './critic-base'
+import { estimateLayouter } from './critic-layouter'
 import { checkContrast, checkFormContrast } from './critic-contrast'
 import { checkStyle } from './critic-style'
 import { checkCovered, checkCrossing, checkOverlaps } from './critic-overlap'
@@ -241,4 +242,27 @@ export function textBars(
     }
   }
   return bars
+}
+
+/** The texts `next` hides under an element drawn above them that `before` did not, page by page. */
+export function hiddenTexts(next: ArtboardDocument, before: ArtboardDocument) {
+  const old = new Map(before.pages.map((page) => [page.id, page]))
+  const pages = next.pages.flatMap((page, i) => (old.get(page.id) === page ? [] : [i]))
+  if (!pages.length) return []
+  const covered = (doc: ArtboardDocument, at: number[]) =>
+    critiqueDesign(doc, { layouter: estimateLayouter, pages: at }).filter(
+      (issue) => issue.check === 'overlap' && issue.message.includes('is hidden under'),
+    )
+  const was = new Set(
+    covered(
+      before,
+      pages.flatMap((i) => {
+        const j = before.pages.findIndex((page) => page.id === next.pages[i]!.id)
+        return j >= 0 ? [j] : []
+      }),
+    ).map((issue) => issue.ids[0]),
+  )
+  return covered(next, pages)
+    .filter((issue) => !was.has(issue.ids[0]))
+    .map((issue) => ({ page: issue.page, id: issue.ids[0], under: issue.ids[1] }))
 }

@@ -1689,6 +1689,7 @@ impl<'a> Model<'a> {
         args: &[Node],
         cell: CellReferenceIndex,
     ) -> CalcResult {
+        if let Some(result) = self.array_consumer(kind, args, cell) { return result; }
         match kind {
             Function::And => self.fn_and(args, cell),
             Function::False => self.fn_false(args, cell),
@@ -1732,7 +1733,7 @@ impl<'a> Model<'a> {
             Function::Roundup => self.fn_roundup(args, cell),
             Function::Sum => self.fn_sum(args, cell),
             Function::Sumif => self.fn_sumif(args, cell),
-            Function::Sumifs => self.fn_sumifs(args, cell),
+            Function::Sumifs => self.fn_sumifs(args, cell, false),
             Function::Choose => self.fn_choose(args, cell),
             Function::Column => self.fn_column(args, cell),
             Function::Columns => self.fn_columns(args, cell),
@@ -1784,7 +1785,7 @@ impl<'a> Model<'a> {
             Function::Averagea => self.fn_averagea(args, cell),
             Function::Avedev => self.fn_avedev(args, cell),
             Function::Averageif => self.fn_averageif(args, cell),
-            Function::Averageifs => self.fn_averageifs(args, cell),
+            Function::Averageifs => self.fn_averageifs(args, cell, false),
             Function::Count => self.fn_count(args, cell),
             Function::Counta => self.fn_counta(args, cell),
             Function::Countblank => self.fn_countblank(args, cell),

@@ -18,6 +18,30 @@ export function fallbackRuns(family: string, text: string): { text: string; fami
   }))
 }
 
+/** the GladOffice family of Latin, Greek and Cyrillic: its fallbacks draw every other script */
+const FALLBACK_BASE = 'Noto Sans'
+/** from here up (radicals, CJK punctuation, kana, ideographs, fullwidth forms) */
+const CJK_FROM = 0x2e80
+
+/**
+ * The characters of `text` by the family that draws each where a document's own face does not,
+ * added to `into`.
+ */
+export function fallbackText(
+  text: string,
+  into = new Map<string, Set<string>>(),
+): Map<string, Set<string>> {
+  for (const run of fallbackRuns(FALLBACK_BASE, text))
+    for (const char of run.text) {
+      // CJK punctuation and fullwidth forms are of no one script: the CJK fallback draws them
+      const cjk = run.family === FALLBACK_BASE && char.codePointAt(0)! >= CJK_FROM
+      const family = cjk ? 'Noto Sans SC' : run.family
+      const chars = into.get(family) ?? new Set<string>()
+      into.set(family, chars.add(char))
+    }
+  return into
+}
+
 /** The fallbacks `text` set in `family` needs (none for a family that is not a GladOffice font). */
 export function fallbackFamilies(family: string, text: string): string[] {
   const info = HOSTED[family]

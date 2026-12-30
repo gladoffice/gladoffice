@@ -6,19 +6,15 @@ Ten custom WOFF2 files were renamed and their family/PostScript/name/CFF brandin
 
 ## GladOffice logo
 
-The GladOffice logo kit (owner-provided, 2026-10-15; the smiling O and the wordmark set in
-Outfit, converted to outlines) is copied unchanged:
+The owner supplied the original logo kit on 2026-10-15 and the replacement mark on
+2026-12-26 (`A.svg`, `A-16.svg`, `A-outfit-horizontal.svg` and `final.png`). The horizontal
+and stacked lockups in `apps/web/public/gladoffice-logo{,-v}.svg` keep the original
+Outfit outlines and ring bounds; the horizontal one has less room between them. The web and Styles SVG favicons keep their theme colours.
 
-- `apps/web/public/gladoffice-logo.svg` (kit `svg/lockup/gladoffice-horizontal-color.svg`)
-  and `gladoffice-logo-v.svg` (`svg/lockup/gladoffice-stacked-color.svg`);
-- `apps/web/public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`,
-  `icon-512.png`, `icon-maskable-512.png` and `og-image.png` (kit `web/`);
-- `apps/desktop/scripts/app-icon.svg` (kit `svg/app-icon/gladoffice-app-icon-dark.svg`),
-  from which `apps/desktop/scripts/icons.mjs` renders the desktop PNG, ICO and ICNS icons.
-
-The browser extension's icons (`apps/extension/icons/icon-{16,32,48,128}.png`) are
-`apps/web/public/icon-512.png` scaled down with ImageMagick
-(`magick icon-512.png -strip -resize <n>x<n>`).
+`apps/desktop/scripts/icons.mjs` draws the desktop, Android, extension, web app, touch
+and ICO favicon images from `app-icon.svg`, with the pixel smile from `A-16.svg` at
+16 px (shell.md, Brand mark). It draws `og-image.png` from the horizontal lockup.
+The Styles share pictures use the inline logo at site build time.
 
 The header and the About and Privacy pages inline the horizontal lockup
 (`apps/web/src/logo.ts`) with coordinates rounded to two decimals, the wordmark's paths

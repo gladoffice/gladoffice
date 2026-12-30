@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import './helpers/pdfium';
 import { makeFixture } from './helpers/fixtures';
@@ -13,6 +15,7 @@ import { renderPage } from '@/engine/pdfium/render';
 import { encryptDocument, isEncrypted } from '@/engine/pdfium/security';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
 import { redactExactTexts } from '@/engine/pdfdoc/page-tools-redaction';
+import { applyPdfOps } from '@/headless/apply';
 
 const redactExactText = (bytes: Uint8Array, index: number, find: string, password?: string) =>
   redactExactTexts(bytes, [{ index, find }], password);
@@ -90,6 +93,112 @@ it('exact text redaction leaves a black box where the text was', async () => {
   } finally {
     doc.dispose();
   }
+});
+
+type Op = Record<string, unknown>;
+const words = (find: string): Op => ({ op: 'pdf_redact_text', page: 1, find });
+const within = (left: number, bottom: number, right: number, top: number): Op => ({
+  op: 'pdf_redact_area',
+  areas: [{ page: 1, rect: { left, bottom, right, top } }],
+});
+const applied = (bytes: Uint8Array, ops: Op[]) =>
+  applyPdfOps(bytes, ops, { readFile: () => new Uint8Array() });
+
+/** The page's text after `ops`, an op that is refused left out as `best-effort` leaves it out. */
+async function bestEffort(bytes: Uint8Array, ops: Op[]) {
+  const refused: Record<number, string> = {};
+  for (;;) {
+    const left = [...ops.keys()].filter((i) => !(i in refused));
+    const done = await applied(
+      bytes,
+      left.map((i) => ops[i]!),
+    );
+    if (!done.ok) {
+      refused[left[done.failure.index]!] = done.failure.error;
+      continue;
+    }
+    const doc = await PdfDocument.open(done.bytes!);
+    const text = extractPageText(doc, 0).replace(/\s+/g, ' ');
+    doc.dispose();
+    return { refused, text };
+  }
+}
+
+const lines = (...shown: [x: number, y: number, text: string, size?: number][]) =>
+  buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+      {
+        num: 3,
+        body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 300] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+      },
+      {
+        num: 4,
+        body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+      },
+      {
+        num: 5,
+        body: streamBody(
+          '',
+          shown
+            .map(([x, y, text, size = 12]) => `BT /F1 ${size} Tf ${x} ${y} Td (${text}) Tj ET`)
+            .join(' '),
+        ),
+      },
+    ],
+    1,
+  );
+
+it('only the phrase another text touches is refused, and the others of its page still go', async () => {
+  // the superscript runs into the box of the word before it
+  const tight = lines(
+    [40, 200, 'Good words stand here'],
+    [40, 150, 'Secret'],
+    [72, 153, '12', 7],
+    [100, 150, 'end'],
+  );
+  const ops = [words('Good'), words('Secret'), words('stand')];
+  expect(await applied(tight, ops)).toMatchObject({
+    failure: { index: 1, error: expect.stringMatching(/without changing text outside it/) },
+  });
+  const { refused, text } = await bestEffort(tight, ops);
+  expect(Object.keys(refused)).toEqual(['1']);
+  expect(text).not.toMatch(/Good|stand/);
+  expect(text).toContain('Secret');
+});
+
+it('a phrase is not refused for the letters an area beside it moves', async () => {
+  // a file whose letters shift a little when a part of their line goes
+  const bytes = new Uint8Array(
+    readFileSync(join(__dirname, '../fixtures/ghostscript-chromium.pdf')),
+  );
+  const doc = await PdfDocument.open(bytes);
+  const { left, bottom, right, top } = searchPage(doc, 0, 'ready')[0]!.rects[0]!;
+  doc.dispose();
+  const area = within(left + 2, bottom, right, top);
+  const { refused, text } = await bestEffort(bytes, [words('complete'), area, words('Timeline')]);
+  // alone it moves letters too
+  expect(Object.keys(refused)).toEqual(['0']);
+  expect(text).toContain('complete');
+  expect(text).not.toMatch(/ready|Timeline/);
+});
+
+it('a phrase an earlier op took a part of is said to be cut, never missing', async () => {
+  const bytes = lines([40, 200, 'Alpha Bravo Charlie Delta']);
+  const refusal = async (...ops: Op[]) => {
+    const done = await applied(bytes, ops);
+    return done.ok ? undefined : `${done.failure.index}: ${done.failure.error}`;
+  };
+  expect(await refusal(words('Bravo'), words('Bravo Charlie'))).toBe(
+    '1: a part of "Bravo Charlie" on page 1 already went with the redaction of "Bravo": give only the words that are left',
+  );
+  expect(await refusal(within(76, 195, 92, 215), words('Bravo Charlie'))).toBe(
+    '1: a part of "Bravo Charlie" on page 1 already went with the redaction of an area (pdf_redact_area): give only the words that are left',
+  );
+  expect(await refusal(words('Bravo'), words('Bravo'))).toBe(
+    '1: "Bravo" on page 1 already went with the redaction of "Bravo"',
+  );
 });
 
 it('two nearby area redactions keep the unselected gap between them', async () => {

@@ -36,7 +36,7 @@
       "text": "Trilles, gruppettos et trémolos comme notes jouées ; le pizzicato fait passer la piste au son Cordes pizzicato pour les notes concernées."
     },
     {
-      "text": "Une piste MIDI par partie, avec un programme General MIDI pour l’instrument ; les percussions vont sur le canal 10."
+      "text": "Une piste MIDI par piste de la partition, avec un programme General MIDI pour son instrument ; les percussions vont sur le canal 10."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
       "text": "Les symboles d’accords et paroles ne sont pas écrits dans le MIDI."
     },
     {
-      "text": "MIDI possède 16 canaux, dont un pour les percussions : une partition de plus de 15 parties à hauteur définie ne peut pas être exportée."
+      "text": "MIDI possède 16 canaux, dont un pour les percussions : une partition de plus de 15 pistes à hauteur définie ne peut donc pas être exportée en MIDI."
     },
     {
       "text": "Le résultat est un MIDI de type 1 à 480 impulsions par noire."
@@ -60,7 +60,7 @@
     },
     {
       "q": "L’export indique trop de pistes. Que faire ?",
-      "a": "MIDI offre 15 canaux d’instruments à hauteur définie. Supprimez ou fusionnez des parties dans **Pistes** jusqu’à en garder 15 ou moins, ou exportez chaque groupe séparément."
+      "a": "MIDI offre 15 canaux pour les instruments à hauteur définie. Supprimez ou fusionnez des pistes à hauteur définie dans l’onglet **Pistes** jusqu’à en garder 15 ou moins, ou exportez chaque groupe de pistes séparément."
     }
   ],
   "related": [

@@ -25,9 +25,9 @@ test('cut, copy and paste slides', async ({ page }) => {
   await expect(thumbs).toHaveCount(2)
   // keys in the rail
   await thumbs.nth(1).focus()
-  await page.keyboard.press('Control+v')
+  await page.keyboard.press('ControlOrMeta+v')
   await expect(thumbs).toHaveCount(3)
-  await page.keyboard.press('Control+x')
+  await page.keyboard.press('ControlOrMeta+x')
   await expect(thumbs).toHaveCount(2)
 })
 

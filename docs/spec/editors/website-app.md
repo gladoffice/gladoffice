@@ -148,7 +148,8 @@ tab and leaves relative links`); `.gitignore`.
         `articleLayout(roleStyles(doc), width)` (`articleCss`): the generated pages and the
         editor's cannot drift; `src/components/PostList.astro`, `src/lib/blog.ts` and
         `src/content/blog.json` (the generated pages' texts in the site's language,
-        `standardStrings`); the feed is written by hand, no package besides `astro`.
+        `standardStrings`); the feed is written by hand, no package besides `astro`. Its channel, item and GUID addresses
+        keep the configured site folder (`the feed keeps the site folder in channel and post addresses`).
         Acceptance (`packages/artboard/src/export/html/astro-blog.test.ts`): `a website's posts
 are Markdown in the posts collection, with their metadata as front matter`, `the list, category
 and tag pages and the feed come with List pages or posts, the 404 with Article & text pages`,
@@ -980,7 +981,8 @@ leaves the one opened since, with what is typed` (`PostDetailsDialog.test.ts`).
 - **Exports.** PNG, PDF, PPTX, SVG and `.glad` leave generated pages out. The website HTML
   export and Present (`exportedSite`, `site/standard-export.ts`) write, besides the designed
   pages: with Article & text pages on, `404.html`; with List pages on **and** at least one post
-  (drafts left out of the export entirely), `blog/index.html` (ten posts a page, then
+  (drafts and hidden pages left out of both HTML and Astro before generating lists and routes,
+  `hidden pages and posts stay out of the website zip`, `a website whose pages are all hidden goes out whole`, `hidden posts stay out of the Astro project`), `blog/index.html` (ten posts a page, then
   `blog/2/index.html`…), `category/<slug>/index.html` and `tag/<slug>/index.html` for every
   category and tag the posts name. The sample Article is never exported. In every exported
   post the category, date, author and tags
@@ -996,7 +998,9 @@ leaves the one opened since, with what is typed` (`PostDetailsDialog.test.ts`).
   way to the role) (Alpha trial, 2026-12-11: pages written by `design write` have no name and
   were exported as `page-2.html`; `html.test.ts`: `an unnamed page takes the label of the
 first link to it, else its role`), with `blog-page.html`, `category-page.html`, `tag-page.html` and `404-page.html`
-  for the reserved names. A page in a folder names its links, pictures, fonts, stylesheets and
+  for the reserved names. Page, post and taxonomy slugs that are Windows device names
+  take `-page` before numbering duplicates (`outline.test.ts`:
+  `Windows device names get unique paths and working links`). A page in a folder names its links, pictures, fonts, stylesheets and
   scripts relative to its folder (`../`), and its canonical address is the folder
   (`blog/my-post/`).
 - **Acceptance** (`site/standard.test.ts`): `standard pages are off by default and on per

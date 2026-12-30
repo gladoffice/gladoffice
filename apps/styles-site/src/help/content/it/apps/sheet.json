@@ -72,7 +72,7 @@
     {
       "glyph": "image-minus",
       "title": "Immagini e rimozione dello sfondo",
-      "text": "Inserisci immagini, icone, caselle di controllo, caselle di testo, collegamenti, equazioni e simboli. Fai clic destro su un’immagine e scegli **Rimuovi sfondo**. **Rimozione con un clic** individua il soggetto con U²-Net, un modello AI in esecuzione sul dispositivo. **Per colore** cancella un colore a tua scelta. Il modello, di circa 5 MB, si scarica una volta dal sito di GladOffice e rimane disponibile offline. **Modifica immagine** apre l’immagine nell’[app Immagine](apps/image)."
+      "text": "Inserisci immagini, icone, caselle di controllo, caselle di testo, collegamenti, equazioni e simboli. Fai clic destro su un’immagine e scegli **Rimuovi sfondo**: **Rimuovi con un clic** individua il soggetto con U²-Net, un modello AI in esecuzione sul dispositivo, oppure **Per colore** cancella un colore a tua scelta. Vengono scaricati una sola volta circa 5 o 7 MB dal sito di GladOffice, poi funziona offline. **Modifica immagine** apre l’immagine nell’[app Immagine](apps/image)."
     },
     {
       "glyph": "sparkles",

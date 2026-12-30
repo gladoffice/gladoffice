@@ -30,6 +30,7 @@
     type TemplateMeta,
   } from '@gladoffice/artboard/gallery/home'
   import {
+    cardPage,
     templateLibrary,
     CATALOGUE_COUNTS,
     FEATURED,
@@ -76,6 +77,7 @@
         : { name: () => t(`label_${editor}`) }),
     })),
   }
+  const stripLibrary = { ...galleryLibrary, cardPage }
   const categories = shelfCategories.filter((category) => !hiddenCategory(category))
 
   // One template from each of the featured categories, one scrolling row, taking turns
@@ -416,7 +418,7 @@
     <TemplateStrip
       title={t('templates')}
       {items}
-      library={galleryLibrary}
+      library={stripLibrary}
       onPreview={showPreview}
       total={galleryLibrary.index.length}
       styles={CATALOGUE_COUNTS.styles}

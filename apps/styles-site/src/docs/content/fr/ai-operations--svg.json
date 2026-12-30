@@ -63,5 +63,7 @@
   "a6437a853f9d5a3a": "Vectorise un calque image comme Édition › Vectoriser l’image : un groupe de formes par couleur juste au-dessus du calque ; l’image est masquée sauf avec keepOriginal. Elle doit déjà se trouver dans le dessin avant le lot",
   "5697eb75db551e4c": "Règle le mélange ou la souplesse d’une contrainte IK",
   "3c714b2f09147f99": "Pose des images clés pour un mouvement d’élément doté d’une armature ou en pixels (svg_read motions : walk, run…), comme le menu Mouvement. La durée s’allonge au besoin ; sur une armature, les autres champs combinent le mouvement aux clés déjà présentes",
-  "05d5daed3b6dc20e": "Remplace le dessin par un fichier Lottie (.json ou .lottie), comme Fichier › Importer un Lottie ; relire le dessin pour obtenir ses identifiants"
+  "05d5daed3b6dc20e": "Remplace le dessin par un fichier Lottie (.json ou .lottie), comme Fichier › Importer un Lottie ; relire le dessin pour obtenir ses identifiants",
+  "29bb4dfd2f0e3c0b": "taille et arrière-plan du plan de travail, Informations, import Lottie, remplacement par du balisage",
+  "b06a2e9a979bea9d": "Remplace le dessin par du balisage SVG, comme Appliquer en mode Code ; relisez-le pour obtenir ses identifiants"
 }

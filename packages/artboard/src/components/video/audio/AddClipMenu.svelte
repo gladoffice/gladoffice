@@ -22,6 +22,8 @@
     type ClipResult,
   } from '../../../video/clips'
   import { CLIP_MAX_BYTES, videoLength } from '../../../video/model'
+  import LazyPart from '../../LazyPart.svelte'
+  import { lazyParts } from '../../lazy-parts'
   import { overlays, toast } from '../../overlays.svelte'
   import { ui } from '../../uiState.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -363,9 +365,7 @@
 </script>
 
 {#if lane === 'music'}
-  {#await import('../../dialogs/BackgroundMusicDialog.svelte') then dialog}
-    <dialog.default onclip={musicClip} {onclose} />
-  {/await}
+  <LazyPart part={lazyParts.backgroundMusic} onfail={onclose} onclip={musicClip} {onclose} />
 {:else}
   <div
     bind:this={panel}

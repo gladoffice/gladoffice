@@ -62,11 +62,11 @@ function threeSections(): HfSectionState {
   }
 }
 
-/** one saved section with a header; a break inserted mid-document copies its sectPr */
+/** one saved section with a header, cut by a new break */
 function pendingBreak(): HfSectionState {
   const saved = section(40, { default: 'rH' })
   return {
-    sections: [{ ...saved, lastBlockIndex: 12, pendingBreak: true }, saved],
+    sections: [{ ...section(-1), pendingBreak: true }, saved],
     edits: {},
     links: {},
     parsed: { hfParts: { rH: { ...part('report header'), images: [{ dataUrl: 'logo' }] } } },
@@ -136,67 +136,47 @@ describe('resolveHf', () => {
   })
 })
 
-describe('sections sharing one part (pending breaks, copied sectPr)', () => {
+describe('the parts a new break makes share one strip', () => {
   it('the new first section resolves to the header the whole document had, images included', () => {
     const s = pendingBreak()
     const first = resolveHf(s, 0, 'header', 'default')
     const second = resolveHf(s, 1, 'header', 'default')
-    expect(first).toMatchObject({ value: { text: 'report header' }, owner: 0 })
-    expect(second.value).toEqual(first.value)
-    expect(second.images).toEqual(first.images)
-    expect(hfLinked(s, 1, 'header', 'default')).toBe(false)
+    expect(first).toMatchObject({ value: { text: 'report header' }, owner: 1 })
+    expect(first.images).toEqual([{ dataUrl: 'logo' }])
+    expect(second).toEqual(first)
+    expect(hfLinked(s, 0, 'header', 'default')).toBeNull()
+    expect(hfLinked(s, 1, 'header', 'default')).toBe(true)
     // the break paragraph deleted again: the header stays put
     expect(resolveHf({ ...s, sections: [s.sections[1]] }, 0, 'header', 'default').value).toEqual(
       first.value,
     )
   })
 
-  it('editing either half shows on both; the edit is saved through the owner', () => {
+  it('editing either half shows on both and is written once, with the section that stays', () => {
     const s = pendingBreak()
-    const t = apply(s, withHfEdit(s, 1, 'header', 'default', hf('edited on the last half')))
-    expect(resolveHf(t, 0, 'header', 'default').value?.text).toBe('edited on the last half')
-    expect(resolveHf(t, 1, 'header', 'default').value?.text).toBe('edited on the last half')
-    expect(hfSaveOptions(t)).toEqual({ header: hf('edited on the last half') })
-    const u = apply(s, withHfEdit(s, 0, 'header', 'default', hf('edited on the first half')))
-    expect(resolveHf(u, 1, 'header', 'default').value?.text).toBe('edited on the first half')
-    expect(hfSaveOptions(u)).toEqual({
-      sectionHf: [
-        {
-          lastBlockIndex: 12,
-          kind: 'header',
-          variant: 'default',
-          hf: hf('edited on the first half'),
-        },
-      ],
-    })
+    for (const si of [0, 1]) {
+      const t = apply(s, withHfEdit(s, si, 'header', 'default', hf('typed')))
+      expect(t.edits).toEqual({ '40:header': hf('typed') })
+      expect(resolveHf(t, 1 - si, 'header', 'default').value?.text).toBe('typed')
+      // the file's part is rewritten, and its reference goes to the first half
+      const refs = new Map<number, string>()
+      expect(hfSaveOptions(t, refs)).toEqual({
+        header: hf('typed'),
+        sectionHfUnlink: [{ lastBlockIndex: 40, kind: 'header', variant: 'default' }],
+      })
+      expect([...refs]).toEqual([[-1, '<w:headerReference w:type="default" r:id="rH"/>']])
+    }
   })
 
-  it('edit the shared strip, then Link to Previous on the last section: the edit persists and saves', () => {
-    const s = pendingBreak()
-    const edited = apply(s, withHfEdit(s, 0, 'header', 'default', hf('shared, edited')))
-    const linked = apply(edited, withHfLink(edited, 1, 'header', 'default', true))
-    expect(resolveHf(linked, 1, 'header', 'default')).toMatchObject({
-      value: { text: 'shared, edited' },
-      owner: 0,
-    })
-    expect(resolveHf(linked, 0, 'header', 'default').value?.text).toBe('shared, edited')
-    expect(hfSaveOptions(linked)).toEqual({
-      sectionHf: [
-        { lastBlockIndex: 12, kind: 'header', variant: 'default', hf: hf('shared, edited') },
+  it('a strip the file has no part for is made with the first half', () => {
+    const s: HfSectionState = { ...pendingBreak(), edits: { '40:footer:first': hf('new') } }
+    const slot = { kind: 'footer', variant: 'first' }
+    expect(hfSaveOptions(s)).toMatchObject({
+      sectionHf: [{ ...slot, lastBlockIndex: -1, hf: hf('new') }],
+      sectionHfUnlink: [
+        { lastBlockIndex: 40, kind: 'header', variant: 'default' },
+        { ...slot, lastBlockIndex: 40 },
       ],
-      sectionHfUnlink: [{ lastBlockIndex: 40, kind: 'header', variant: 'default' }],
-    })
-  })
-
-  it('pending break, then Link to Previous on the last section drops only its own reference', () => {
-    const s = pendingBreak()
-    const linked = apply(s, withHfLink(s, 1, 'header', 'default', true))
-    expect(resolveHf(linked, 1, 'header', 'default')).toMatchObject({
-      value: { text: 'report header' },
-      owner: 0,
-    })
-    expect(hfSaveOptions(linked)).toEqual({
-      sectionHfUnlink: [{ lastBlockIndex: 40, kind: 'header', variant: 'default' }],
     })
   })
 })
@@ -346,7 +326,7 @@ describe('Link to Previous', () => {
 
 describe('writers compose from the live maps, not a snapshot', () => {
   it('two commits computed from one snapshot both land when merged functionally', () => {
-    const s = threeSections()
+    const s = { ...threeSections(), edits: { '30:footer': hf('own') } }
     // both targets are decided on the same snapshot (one React render)…
     const a = hfCommitTarget(s, 0, 'header', 'default')!
     const b = hfCommitTarget(s, 2, 'footer', 'default')!

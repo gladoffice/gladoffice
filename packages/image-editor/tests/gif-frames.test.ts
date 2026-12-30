@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // GIF in as frames and Export frames (docs/spec/image-editor.md, Full image editor →
 // Formats).
+import { encodeGifFrames } from '../src/animation/gif-out'
 import { unzipSync } from 'fflate'
 import { GIFEncoder } from 'gifenc'
 import { describe, expect, it, vi } from 'vitest'
@@ -30,9 +31,24 @@ function animated(): Uint8Array {
     [0, 0, 0],
   ]
   const frame = (f: (x: number) => number) => Uint8Array.from({ length: 32 }, (_, i) => f(i % 8))
-  gif.writeFrame(frame(() => 0), 8, 4, { palette, delay: 100, repeat: 0 })
-  gif.writeFrame(frame((x) => (x < 4 ? 1 : 3)), 8, 4, { palette, delay: 100, transparent: true, transparentIndex: 3 })
-  gif.writeFrame(frame(() => 2), 8, 4, { palette, delay: 100 })
+  gif.writeFrame(
+    frame(() => 0),
+    8,
+    4,
+    { palette, delay: 100, repeat: 0 },
+  )
+  gif.writeFrame(
+    frame((x) => (x < 4 ? 1 : 3)),
+    8,
+    4,
+    { palette, delay: 100, transparent: true, transparentIndex: 3 },
+  )
+  gif.writeFrame(
+    frame(() => 2),
+    8,
+    4,
+    { palette, delay: 100 },
+  )
   gif.finish()
   return gif.bytes()
 }
@@ -60,7 +76,12 @@ describe('GIF frames', () => {
 
     // a still GIF is the browser's to open
     const still = GIFEncoder()
-    still.writeFrame(new Uint8Array(4), 2, 2, { palette: [[1, 2, 3], [0, 0, 0]] })
+    still.writeFrame(new Uint8Array(4), 2, 2, {
+      palette: [
+        [1, 2, 3],
+        [0, 0, 0],
+      ],
+    })
     still.finish()
     expect(gifFrames(still.bytes())).toBeNull()
   })
@@ -81,4 +102,16 @@ describe('GIF frames', () => {
     expect([...files['frame-002.png']!].slice(4)).toEqual([0, 255, 0])
     expect([...files['frame-003.png']!].slice(4)).toEqual([0, 0, 255])
   })
+})
+
+it('GIF keeps exact colors and transparency per frame', () => {
+  const frames = [0, 1].map((green) => {
+    const pixels = blank(256, 1)
+    for (let x = 1; x < 256; x++) pixels.data.set([x, green, 0, 255], x * 4)
+    return { pixels, delay: 100 }
+  })
+  for (const dither of [false, true]) {
+    const bytes = encodeGifFrames(frames, 256, 1, 0, 256, dither)
+    expect(gifFrames(bytes)!.layers.map((l) => l.pixels)).toEqual(frames.map((f) => f.pixels))
+  }
 })

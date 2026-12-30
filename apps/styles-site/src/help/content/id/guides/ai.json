@@ -18,7 +18,7 @@
         },
         {
           "title": "Uji koneksi",
-          "text": "Tombol **Uji koneksi** mengirim satu permintaan kecil dan menjelaskan apakah kunci berfungsi, model tersedia, dan model dapat membaca gambar."
+          "text": "Tombol **Uji koneksi** mengirim satu permintaan kecil, kadang dua. Tombol ini memeriksa kunci dan model, dan mungkin juga memberi tahu apakah model dapat membaca gambar."
         },
         {
           "title": "Putuskan apakah kunci akan disimpan",
@@ -53,7 +53,7 @@
     {
       "h2": "Data yang dikirim dan kapan dikirim",
       "paragraphs": [
-        "Hanya **Kirim** di panel AI dan **Uji koneksi** yang menghubungi penyedia, langsung dari perangkat Anda. Membuka panel, berpindah tab, atau mengubah bahasa tidak mengirim data apa pun. Penyedia dapat mengenakan biaya untuk tiap permintaan."
+        "**Kirim** di panel AI, **Uji koneksi**, dan **Gunakan pengaturan ini** menghubungi penyedia, langsung dari perangkat Anda. Membuka panel, berpindah tab, atau mengubah bahasa tidak mengirim data apa pun. Penyedia dapat mengenakan biaya untuk tiap permintaan."
       ],
       "list": [
         {

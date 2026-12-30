@@ -1,6 +1,6 @@
 {
   "title": "Ubah MIDI ke notasi ABC gratis di browser | GladOffice",
-  "description": "Jadikan MIDI teks notasi ABC. Not dikuantisasi ke kisi 1/16, setiap not yang dipindahkan dilaporkan, dan tidak ada unggahan. Gratis.",
+  "description": "Jadikan berkas MIDI notasi ABC. Not dibulatkan ke not 1/16 atau triol 1/16. Gratis, tanpa unggahan.",
   "h1": "Ubah MIDI ke ABC",
   "lead": "Jadikan not MIDI sebagai notasi ABC, partitur teks biasa yang bisa Anda baca, edit, dan bagikan. Konversi melaporkan setiap not yang harus dipindahkan.",
   "app": "music",
@@ -50,7 +50,7 @@
       "text": "Berkas tanpa tanda mula ditulis dalam `K:C`, dan not ditulis menurut tangga nada."
     },
     {
-      "text": "Kick, snare, dan hi-hat dari kanal drum ditulis sebagai suara drum pada `%%MIDI channel 10`; drum lain tidak dibawa."
+      "text": "Kick, snare, hi-hat, tom, simbal, dan perkusi lain ditulis pada `%%MIDI channel 10`."
     },
     {
       "text": "Perubahan program setelah not pertama trek, pengontrol lain, dan pitch bend dihilangkan serta dilaporkan."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Mengapa ABC terlihat lebih rumit daripada lagu yang saya mainkan?",
-      "a": "Not yang dimainkan jarang berdurasi persis seperempat atau seperdelapan. Pengimpor menyesuaikannya ke kisi 1/16 dan menulis hasil sebagai not terikat serta tanda istirahat jika perlu. Perbaiki ritme pada paranada sebelum mengekspor agar hasil lebih rapi."
+      "a": "Not yang dimainkan jarang berdurasi persis seperempat atau seperdelapan. Pengimpor menyesuaikannya ke not 1/16 atau triol 1/16 dan menulis hasil sebagai not terikat serta tanda istirahat jika perlu. Perbaiki ritme pada paranada sebelum mengekspor agar hasil lebih rapi."
     },
     {
       "q": "Apakah pengulangan ditulis sebagai tanda pengulangan?",

@@ -226,7 +226,10 @@ function runLatex(r: El, inEqArr: boolean): string {
     if (text === '') return ''
     const raw = text.replace(/[\\{}%&$#_]/g, (c) => (c === '\\' ? '\\textbackslash ' : `\\${c}`))
     const wPr = child(r, 'w:rPr')
-    const command = child(wPr, 'w:b') ? 'textbf' : child(wPr, 'w:i') ? 'textit' : 'text'
+    const drawing = child(r, 'a:rPr')?.attrs
+    const bold = child(wPr, 'w:b') || drawing?.b === '1' || drawing?.b === 'true'
+    const italic = child(wPr, 'w:i') || drawing?.i === '1' || drawing?.i === 'true'
+    const command = bold ? 'textbf' : italic ? 'textit' : 'text'
     return `\\${command}{${raw}}`
   }
   const sty = font.sty

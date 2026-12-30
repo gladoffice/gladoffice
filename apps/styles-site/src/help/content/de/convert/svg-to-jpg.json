@@ -27,7 +27,7 @@
       "text": "Das Aussehen der Zeichnung, wie Ihr Browser sie rendert."
     },
     {
-      "text": "Die in der SVG angegebene Breite und Höhe, bis zu 4096 Pixel an der längeren Seite."
+      "text": "Die Größe der SVG, bis zu diesen Grenzen. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
     },
     {
       "text": "Bearbeitungen in der App Bild, etwa eine farbige Hintergrundebene."
@@ -62,7 +62,7 @@
     },
     {
       "q": "Welche Größe hat die JPG?",
-      "a": "Die in der SVG angegebene Breite und Höhe, bis zu 4096 Pixel an der längeren Seite. Bild › Bildgröße… kann sie nach dem Öffnen ändern, doch vergrößerte Pixel wirken weich. Erhöhen Sie für eine größere, scharfe JPG zuerst Breite und Höhe in der SVG."
+      "a": "Die in der SVG festgelegte Größe, innerhalb der obigen Grenzen. Bild › Bildgröße… kann sie nach dem Öffnen der SVG ändern, doch vergrößerte Pixel wirken weich; erhöhen Sie für eine größere, scharfe JPG zuerst Breite und Höhe in der SVG."
     }
   ],
   "related": [

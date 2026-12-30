@@ -22,6 +22,8 @@ js-sys = "=0.3.91"
 [patch.crates-io]
 ironcalc = { path = "../vendor/ironcalc" }
 ironcalc_base = { path = "../vendor/ironcalc_base" }
+# 37 KB of the browser's download for DEFLATE levels the engine never asks for
+zopfli = { path = "no-zopfli" }
 
 [profile.release]
 opt-level = "s"
@@ -32,7 +34,9 @@ strip = true
 
 [profile.speed]
 inherits = "release"
-opt-level = 3
+# not 3: 24 KB less to download, and opening and recalculating the largest workbooks stay
+# within 5 % (docs/spec/quality.md, the Sheets budget)
+opt-level = 2
 
 [profile.small]
 inherits = "release"

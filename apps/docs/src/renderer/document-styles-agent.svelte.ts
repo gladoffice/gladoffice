@@ -1,21 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import {
-  type ParsedDocFull,
-  type StyleInfo,
-  previewFontSettings,
-  type StyleUpsert,
-} from '@gladoffice/docx-engine'
+import type { ParsedDocFull, StyleInfo, StyleUpsert } from '@gladoffice/docx-engine'
 import { untrack } from 'svelte'
 import { docStyleCss } from './doc-style-css'
 import { computeFormatState } from './components/ribbon-format-state'
 import { EDIT_QUEUE_MAX } from '@gladoffice/docs-core/ai/edit-queue'
+import { loadUntilThere } from '@gladoffice/docs-core/editor/load-until-there'
 import {
   addQueueAnchor,
   removeQueueAnchors,
   clearQueueAnchors,
 } from '@gladoffice/docs-core/editor/ai-queue-anchors'
-import { createDocsAgentStores } from './ai/store-access'
+import { createDocumentStores } from './ai/document-access'
 import {
   storesChanged,
   installDocsStoreHistory,
@@ -31,7 +27,6 @@ import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentFile } from './document-file.svelte'
 import type { DocumentActions } from './document-actions.svelte'
-import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentControllerOptions } from './document-controller.svelte'
 
 /**
@@ -45,7 +40,6 @@ export function createDocumentStylesAgent(
   ed: DocumentEditor,
   file: DocumentFile,
   actions: DocumentActions,
-  hf: DocumentHf,
 ) {
   const { setDocCss, editQueueRef, queueSeqRef, setEditQueue } = panels
   const { editor } = ed
@@ -97,18 +91,19 @@ export function createDocumentStylesAgent(
         setLiveStyles(null)
         return
       }
-      let cancelled = false
-      previewFontSettings(parsed, upserts, panels.defaultFonts)
+      const cancel = new AbortController()
+      loadUntilThere(() => import('./engine-on-use'), cancel.signal)
+        .then((engine) => engine?.previewFontSettings(parsed, upserts, panels.defaultFonts))
         .then((r) => {
           // a document switch or a save re-parse while resolving: their open path already set fresh styles
-          if (cancelled || fileCtxRef.current.doc?.parsed !== parsed) return
+          if (!r || cancel.signal.aborted || fileCtxRef.current.doc?.parsed !== parsed) return
           setLiveStyles({ parsed, styles: r.styles })
           editor.storage.listNumbering.styles = r.styles
           setDocCss(docStyleCss({ ...parsed, styles: r.styles }))
         })
         .catch(() => {})
       return () => {
-        cancelled = true
+        cancel.abort()
       }
     })
   })
@@ -192,10 +187,10 @@ export function createDocumentStylesAgent(
     launchAgent('send', { instruction: text })
   }
 
-  const agentStores = createDocsAgentStores(
+  const agentStores = createDocumentStores(
     () => fileCtxRef.current,
     () => reviewCtxRef.current,
-    () => hf.hfSections,
+    () => panels.delSectBreaks,
     () => ({ on: panels.trackChanges, forced: file.trackChangesForced }),
   )
 
@@ -256,6 +251,8 @@ export function createDocumentStylesAgent(
     if (recording) return change()
     const before = storesBefore()
     const body = editor.state.doc
+    // what the change writes in the text is one step with it, never with the typing before
+    editor.view.dispatch(closeHistory(editor.state.tr))
     recording = true
     try {
       change()

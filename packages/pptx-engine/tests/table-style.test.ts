@@ -84,6 +84,22 @@ describe('built-in table style Medium Style 2 (PowerPoint default)', () => {
     expect(t2.rows[0][1].fill).toEqual({ type: 'solid', color: '#4472C4' })
   })
 
+  it('explicit <a:noFill/> cell edges switch the style lines off', () => {
+    const edges = ['L', 'R', 'T'].map((e) => `<a:ln${e} w="12700"><a:noFill/></a:ln${e}>`).join('')
+    const slide2 = parseSlide({
+      path: 'ppt/slides/slide1.xml',
+      slideXml: tableSlideXml('firstRow="1"', '{5940675A-B579-460E-94D1-54222C63F5DA}').replace(
+        /<a:tcPr\/>/,
+        `<a:tcPr>${edges}</a:tcPr>`,
+      ),
+      ctx: { theme },
+    })
+    const t2 = slide2.elements[0] as any
+    expect(Object.keys(t2.rows[0][0].borders)).toEqual(['b'])
+    expect(t2.rows[0][0].borders.b.fill.color).toBe('#000000')
+    expect(Object.keys(t2.rows[0][1].borders).sort()).toEqual(['b', 'r', 't'])
+  })
+
   it('tblPr "true"/"True" flags enable header and banding like "1"', () => {
     const slide2 = parseSlide({
       path: 'ppt/slides/slide1.xml',
@@ -248,5 +264,69 @@ describe('built-in style family expansion (full GUID table)', () => {
     expect(def.lastCol?.textColor).toBe('#FFFFFF')
     expect(def.outer?.t?.fill).toEqual({ type: 'solid', color: '#000000' })
     expect(def.outer?.l).toBeUndefined()
+  })
+})
+
+describe('table-style fontRef drives cell text fonts', () => {
+  const jpTheme = {
+    ...theme,
+    minorFont: 'Arial',
+    minorScriptFonts: { Jpan: '\uff2d\uff33 \uff30\u30b4\u30b7\u30c3\u30af' },
+  } as unknown as Theme
+  const cell = (rPr: string, t: string) =>
+    `<a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr ${rPr}/><a:t>${t}</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc>`
+  const slide = parseSlide({
+    path: 'ppt/slides/slide1.xml',
+    slideXml:
+      '<?xml version="1.0"?><p:sld xmlns:p="p" xmlns:a="a"><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/>' +
+      '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="9" name="T"/></p:nvGraphicFramePr>' +
+      '<p:xfrm><a:off x="0" y="0"/><a:ext cx="3657600" cy="914400"/></p:xfrm>' +
+      '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl>' +
+      `<a:tblPr firstRow="1"><a:tableStyleId>${MEDIUM2_A1}</a:tableStyleId></a:tblPr>` +
+      '<a:tblGrid><a:gridCol w="1828800"/><a:gridCol w="1828800"/></a:tblGrid>' +
+      `<a:tr h="914400">${cell('lang="ja-JP" altLang="en-US"', '\u30db\u30eb\u30e2\u30f3')}${cell('lang="en-US"', 'LEP')}</a:tr>` +
+      '</a:tbl></a:graphicData></a:graphic></p:graphicFrame></p:spTree></p:cSld></p:sld>',
+    ctx: {
+      theme: jpTheme,
+      // a Latin <a:ea> default (Google Slides / Mac decks) ranks below the table style
+      defaultTextStyle: { levels: [{ latinFont: 'Georgia', eaFont: 'Arial' }] },
+    },
+  })
+  const runs = (c: number) => (slide.elements[0] as any).rows[0][c].text.paragraphs[0].runs
+
+  it('ja-JP kana re-resolve +mn-ea to the theme Jpan font over the default Latin <a:ea>', () => {
+    expect(runs(0)[0].fontFamily).toBe('\uff2d\uff33 \uff30\u30b4\u30b7\u30c3\u30af')
+  })
+
+  it('Latin text takes the minor Latin font', () => {
+    expect(runs(1)[0].fontFamily).toBe('Arial')
+  })
+
+  it('an explicit <a:font> in a deck-defined tcTxStyle wins over the ref', () => {
+    const xml =
+      '<a:tblStyleLst xmlns:a="a" def="{X}"><a:tblStyle styleId="{X}" styleName="x"><a:wholeTbl>' +
+      '<a:tcTxStyle><a:font><a:latin typeface="Calibri"/><a:ea typeface="Meiryo"/></a:font>' +
+      '<a:fontRef idx="minor"><a:prstClr val="black"/></a:fontRef></a:tcTxStyle></a:wholeTbl></a:tblStyle></a:tblStyleLst>'
+    const def = resolveTableStyle('{X}', xml, jpTheme)
+    expect(def?.wholeTbl).toMatchObject({
+      fontRef: 'minor',
+      font: { latin: 'Calibri', ea: 'Meiryo' },
+    })
+    const s = parseSlide({
+      path: 'ppt/slides/slide1.xml',
+      slideXml:
+        '<?xml version="1.0"?><p:sld xmlns:p="p" xmlns:a="a"><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/>' +
+        '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="9" name="T"/></p:nvGraphicFramePr>' +
+        '<p:xfrm><a:off x="0" y="0"/><a:ext cx="3657600" cy="914400"/></p:xfrm>' +
+        '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl>' +
+        '<a:tblPr><a:tableStyleId>{X}</a:tableStyleId></a:tblPr>' +
+        '<a:tblGrid><a:gridCol w="1828800"/><a:gridCol w="1828800"/></a:tblGrid>' +
+        `<a:tr h="914400">${cell('lang="ja-JP" altLang="en-US"', '\u30db\u30eb')}${cell('lang="en-US"', 'LEP')}</a:tr>` +
+        '</a:tbl></a:graphicData></a:graphic></p:graphicFrame></p:spTree></p:cSld></p:sld>',
+      ctx: { theme: jpTheme, tableStyles: xml },
+    })
+    const row = (s.elements[0] as any).rows[0]
+    expect(row[0].text.paragraphs[0].runs[0].fontFamily).toBe('Meiryo')
+    expect(row[1].text.paragraphs[0].runs[0].fontFamily).toBe('Calibri')
   })
 })

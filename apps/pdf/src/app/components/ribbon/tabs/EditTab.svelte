@@ -295,7 +295,7 @@
     label={t('edit.image.replace')}
     command="ribbon.edit.image.replace"
     disabled={noImages}
-    onclick={() => void actions.replaceSelectedImage(sel.replaceSelectedImage)}
+    onclick={() => void sel.replaceSelectedImage()}
   />
   <RibbonButton
     icon={FileOutput}

@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { readRelationships } from '@gladoffice/ooxml-repair/opc'
+import { isRelationshipType } from '../glad/canonical-xml'
 import { sheetChild } from '../glad/sheet-children'
 import { definedNameSpans } from '../glad/xlsx-workbook-xml'
-import { columnLabel } from '../domain/cell-address'
+import { calculatedColumns } from '../glad/calculated-columns'
+import { worksheetCells } from '../glad/xlsx-worksheet-cells'
+import { decodeXmlText } from './xlsx-escapes'
+import { columnLabel, parseAddress } from '../domain/cell-address'
 import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
 import { isValidDefinedName } from './xlsx-defined-names'
 import {
+  escapeXmlText,
   allocatePartPath,
   appendRelationship,
   registerContentTypeOverride,
@@ -79,11 +84,12 @@ export async function applyTableAdditions(
     reserved.add(lowerName)
     await assertNameNotDefined(pkg, addition.name)
     await assertNoTableOverlap(pkg, addition)
-    assertNoSheetConflicts(addition, await pkg.readText(addition.worksheetPath))
+    const sheet = await pkg.readText(addition.worksheetPath)
+    assertNoSheetConflicts(addition, sheet)
 
     nextId += 1
     const tablePath = await allocatePartPath(pkg, 'xl/tables/table', '.xml')
-    pkg.add(tablePath, buildTableXml(nextId, addition))
+    pkg.add(tablePath, buildTableXml(nextId, addition, sheet))
     touchedEntries.add(tablePath)
     await registerContentTypeOverride(pkg, tablePath, TABLE_CONTENT_TYPE, touchedEntries)
     const relId = await appendRelationship(
@@ -188,7 +194,7 @@ async function assertNoTableOverlap(pkg: MutablePackage, addition: TableAddition
   const relsXml = await pkg.readText(relsPath)
   // read as XML: either quote, any prefix, end tags, decoded values
   for (const { type, target } of readRelationships(relsXml)) {
-    if (type !== TABLE_REL_TYPE || !target) continue
+    if (!isRelationshipType(type, 'table') || !target) continue
     const tablePath = resolveRelTarget(addition.worksheetPath, target)
     if (!(await pkg.has(tablePath))) continue
     const ref = /<table\b[^>]*\bref="([^"]+)"/.exec(await pkg.readText(tablePath))?.[1]
@@ -219,17 +225,27 @@ export function assertNoSheetConflicts(
   }
 }
 
-export function buildTableXml(id: number, addition: TableAddition): string {
+export function buildTableXml(id: number, addition: TableAddition, sheet: string): string {
   const ref = areaToRef(addition.area)
   const name = escapeAttribute(addition.name)
   const options = addition.options ?? {}
   const headerRows = options.headerRow === false ? 0 : 1
   const totalsRows = options.totalsRow ? 1 : 0
+  const scan = calculatedColumns(addition.area, headerRows, totalsRows)
+  for (const { address, formula } of worksheetCells(sheet)) {
+    if (!address || !formula?.text) continue
+    const { row, column } = parseAddress(address)
+    scan.add(row, column, decodeXmlText(formula.text))
+  }
+  const formulas = scan.formulas()
   const columns = addition.columnNames
-    .map(
-      (columnName, index) =>
-        `<tableColumn id="${index + 1}" name="${escapeAttribute(columnName)}"/>`,
-    )
+    .map((columnName, index) => {
+      const open = `<tableColumn id="${index + 1}" name="${escapeAttribute(columnName)}"`
+      const formula = formulas.get(addition.area.startColumn + index)
+      return formula
+        ? `${open}><calculatedColumnFormula>${escapeXmlText(formula)}</calculatedColumnFormula></tableColumn>`
+        : open + '/>'
+    })
     .join('')
   const style = escapeAttribute(addition.style ?? DEFAULT_TABLE_STYLE)
   const flag = (on: boolean | undefined): string => (on ? '1' : '0')

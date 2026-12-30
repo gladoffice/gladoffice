@@ -47,7 +47,7 @@
           "text": "Commentaires et instructions de traitement ne sont pas gardés à la conversion. Un fichier mal formé n’est pas converti, et la ligne d’état en indique la raison."
         },
         {
-          "text": "Les JSON, YAML, TOML, CSV et TSV peuvent être enregistrés en XML. Une valeur avec une seule clé à la racine devient l’élément racine ; tout autre contenu est enveloppé dans `<root>`."
+          "text": "Les fichiers JSON, YAML, TOML, CSV et TSV peuvent être enregistrés en XML. Une valeur avec une seule clé à la racine, qui ne contient pas de liste, devient l’élément racine ; tout autre contenu est enveloppé dans `<root>`."
         }
       ]
     }

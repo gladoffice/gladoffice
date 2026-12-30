@@ -423,5 +423,21 @@
   "c3469e6c45142491": "quadros de .glad: executa o código de confiança (em ambiente isolado); caso contrário, usa as imagens estáticas",
   "69226b7234a79b3c": "video→gif: s",
   "00caa6b76b6a8cfe": "vídeo 30, gif/apng/webp 15; video→gif 1-24",
-  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)",
+  "a57cc9f54ec05014": "strict (padrão): uma operação recusada não grava nada; best-effort: grava as operações válidas (image, audio: as anteriores à primeira recusada) e responde partial",
+  "665bce9cf831b1fc": "senha de um arquivo criptografado (mantida ao salvar)",
+  "d5d4a482686361ff": "senha de um PDF, .docx, .xlsx ou .pptx criptografado",
+  "3886db866862b208": "xlsx→csv, csv→xlsx: XX, por exemplo DE, US",
+  "5970d1e188f6819e": "Cria uma pasta de trabalho a partir de dados (data): um array de 2 dimensões de valores de células, { \"sheets\": [{ \"name\", \"rows\" }] } para várias planilhas ou um arquivo .csv/.json. Strings que começam com \"=\" são fórmulas; uma data é a célula { \"date\": \"2026-01-15\" }. Forneça exatamente um dos parâmetros data ou from. Para formatação, gráficos e mais planilhas: sheet_apply.",
+  "4477aec88e353ae4": "detail.fingerprint de read; um arquivo alterado desde então é recusado (stale)",
+  "a4a07ed7f9d5f2f7": "autor das alterações controladas (track) e dos comentários e respostas cuja operação não informa autor",
+  "a6ec6cbc66f283b5": "registra as edições de conteúdo como alterações controladas (autor: author, padrão \"AI Assistant\"); uma edição que não pode ser registrada (cabeçalhos, anotações, configuração de página) é informada na resposta",
+  "713a75925646bad3": "lista os campos (SEQ, REF, DATE, PAGE, TOC …) do corpo com o índice do bloco (lastBlockIndex: onde termina um campo que abrange vários blocos) e os de cabeçalhos e rodapés com sua parte, sem os das notas: código do campo, resultado em cache e se o Word o recalcula ao abrir",
+  "3a2b87a06fdb76ab": "senha de um arquivo criptografado",
+  "4ca5740f5870a4c4": "senha de um modelo criptografado (mantida nos arquivos mesclados)",
+  "3f8ebf835309b440": "Pesquisa a biblioteca de modelos 3D CC0: IDs, nomes, categorias, tamanhos em metros, triângulos. Use um ID como {\"op\":\"addModel3d\",\"page\":0,\"src\":\"model:<id>\"} em design_apply. Informa quando ela não está instalada.",
+  "db281c10543b76c6": "senha de um .docx, .xlsx ou .pptx criptografado",
+  "44b53741b774fd71": "senha de um .xlsx criptografado (mantida ao salvar)",
+  "f16fa34aca367638": "somente estas colunas do intervalo, por exemplo A,C,E:G",
+  "544dd0cc8e42641d": "senha de um .pptx criptografado (mantida ao salvar)"
 }

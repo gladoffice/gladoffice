@@ -56,8 +56,6 @@ export const ja = {
   appSaveFailed: '保存に失敗しました: {error}',
   // Section breaks
   appSectionBreakInserted: 'セクション区切りを挿入しました({type})',
-  appSectionBreakPending:
-    'セクション区切りを挿入しました。新しいセクションは保存後に有効になります',
   appBreakNextPage: '次のページから開始',
   appBreakContinuous: '現在の位置から開始',
   appBreakEvenPage: '偶数ページから開始',
@@ -478,6 +476,10 @@ export const ja = {
   appReplacePlaceholder: '置換後の文字列',
   appReplace: '置換',
   appReplaceAll: 'すべて置換',
+  appReplaceLocked:
+    '{count}件の一致はロックされたコンテンツコントロール内にあるため、置換されませんでした。',
+  appReplacedCount: '{count}件を置換しました。',
+  appStillElsewhere: '他の場所にはまだ残っています：{places}。',
   appUseWildcards: 'ワイルドカードを使用（? * [ ] < >）',
   appUseRegex: '正規表現を使用',
   appMatchWidth: '半角と全角を区別',
@@ -561,6 +563,9 @@ export const ja = {
   appDocsSaveAsUnsupported: 'Docsでは{format}として保存できません。',
   appDocsChangedWhileSaving: '保存中にドキュメントが変更されました。もう一度保存してください。',
   appDocsSaveNotReady: 'ドキュメントはまだ保存できる状態ではありません。',
+  appControlContentLocked:
+    'このコンテンツコントロールはロックされているため、内容を変更できません。',
+  appControlDeleteLocked: 'このコンテンツコントロールはロックされているため、削除できません。',
   appDocsCellControlMoved:
     'この変更を加えると表のセル内のコンテンツコントロールが失われるため、文書を保存しませんでした。変更を元に戻してから、もう一度保存してください。',
   appDocsFieldLost:

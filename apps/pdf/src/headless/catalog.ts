@@ -387,7 +387,8 @@ export function pdfOpCatalogBody(): OpCatalogBody {
   return body;
 }
 
-/** One op's usage line, as a rejection gives it. */
+/** One op's usage line, as a rejection gives it; the example shows what an object field holds. */
 export function pdfOpUsage(op: PdfHeadlessOp): string {
-  return `Usage: ${op.tool.name} ${signatureOf(op.tool.inputSchema as JsonSchema)} (fields: guide pdf ${op.group})`;
+  const example = op.examples[0] ? `, e.g. ${op.examples[0]}` : '';
+  return `Usage: ${op.tool.name} ${signatureOf(op.tool.inputSchema as JsonSchema)}${example} (fields: guide pdf ${op.group})`;
 }

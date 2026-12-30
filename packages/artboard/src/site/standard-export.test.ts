@@ -352,3 +352,28 @@ it('a post named with digits only does not take a list page address', async () =
   expect(files).toEqual(expect.arrayContaining(['blog/2/index.html', 'blog/post-2/index.html']))
   expect(htmlPageFiles(doc, 'site')).toContain('blog/post-2/index.html')
 })
+
+it('a website whose pages are all hidden goes out whole', async () => {
+  const doc = website()
+  doc.pages = doc.pages.map((page) => ({ ...page, hidden: true }))
+  expect((await websiteZip(doc))['index.html']).toBeDefined()
+})
+
+it('hidden pages and posts stay out of the website zip', async () => {
+  const doc = website(
+    {
+      ...createPage(),
+      name: 'Private notes',
+      hidden: true,
+      elements: [createText({ text: 'Unreleased copy' })],
+    },
+    { ...postPage('embargo', { date: '2026-01-02', tags: ['Confidential'] }), hidden: true },
+    postPage('public', { date: '2026-01-01' }),
+  )
+  doc.site!.standardPages = { lists: true }
+  const files = await websiteZip(doc)
+  expect(files['blog/public/index.html']).toBeDefined()
+  expect(Object.keys(files).join(' ')).not.toMatch(/private-notes|embargo|confidential/)
+  for (const file of Object.values(files))
+    expect(strFromU8(file)).not.toMatch(/Unreleased copy|Confidential/)
+})

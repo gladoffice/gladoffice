@@ -55,7 +55,7 @@
       "h2": "Cách khác: Mã và văn bản",
       "paragraphs": [
         "Bạn cũng có thể chuyển trực tiếp văn bản. Chọn Tệp › Mở bằng › Mã và văn bản, rồi Tệp › Lưu dưới dạng… và **JSON (.json)**. Mã và văn bản còn cung cấp YAML và XML.",
-        "Kết quả khác đôi chút. Mã và văn bản ghi ô trống thành `null` thay vì bỏ, đọc `true` và `false` thành giá trị boolean JSON. Ứng dụng cần dấu phẩy phân tách và đọc mọi ô giống số thành số, nên mã dài từ 16 chữ số mất các chữ số cuối. Cả hai ứng dụng đều giữ mã có số 0 đầu dưới dạng văn bản."
+        "Kết quả khác đôi chút. Mã và văn bản ghi ô trống thành `null` thay vì bỏ, và đọc `true`, `false` thành giá trị boolean JSON. Ứng dụng cần dấu phẩy làm dấu phân cách. Mã dài được giữ dạng văn bản nếu đọc thành số sẽ làm đổi giá trị. Cả hai ứng dụng đều giữ mã có số 0 đầu dưới dạng văn bản."
       ]
     }
   ],

@@ -71,7 +71,7 @@
       "h2": "Giới hạn",
       "list": [
         {
-          "text": "Tệp lưu trữ RAR. Ứng dụng báo \"Không hỗ trợ tệp nén RAR.\" Truyện tranh trong RAR (`.cbr`) cũng không mở được."
+          "text": "Không giải nén được tệp lưu trữ RAR và truyện tranh trong RAR (`.cbr`)."
         },
         {
           "text": "Tệp lưu trữ mã hóa: ZIP chứa tệp mã hóa (mã hóa ZIP cổ điển hoặc WinZip AES) và 7z dùng AES, dù tên tệp có bị ẩn hay không. Không có hộp hỏi mật khẩu; ứng dụng báo \"Tệp nén này đã được mã hóa và không thể mở.\""
@@ -94,7 +94,7 @@
   "faq": [
     {
       "q": "Vì sao một số tên tệp có ký tự lạ?",
-      "a": "ZIP không đánh dấu tên là UTF-8 được đọc theo UTF-8 nếu các byte hợp lệ, nếu không thì theo Latin-1. Tên được ghi bằng bảng mã khác, chẳng hạn từ công cụ Windows cũ bằng tiếng Trung hoặc tiếng Nga, khi đó có thể hiện sai ký tự."
+      "a": "Với tên trong ZIP không ghi bảng mã, ứng dụng thử UTF-8 trước, rồi đoán bảng mã. Vì vậy, tên được ghi bằng bảng mã khác, chẳng hạn từ công cụ Windows cũ bằng tiếng Trung hoặc tiếng Nga, khi đó có thể hiện sai ký tự."
     },
     {
       "q": "Tôi có thể thêm hoặc xóa tệp trong tệp lưu trữ không?",

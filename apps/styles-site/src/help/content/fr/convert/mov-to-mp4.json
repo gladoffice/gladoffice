@@ -54,7 +54,7 @@
     {
       "h2": "Le MOV doit d’abord être lisible",
       "paragraphs": [
-        "Vidéo convertit ce que votre navigateur sait lire. Un MOV avec un codec non décodable, comme H.265 dans certains navigateurs ou Apple ProRes, affiche « Cette vidéo ne peut pas être lue dans ce navigateur » et ne peut pas y être converti. Essayez le fichier dans un autre navigateur ou sur l’appareil qui l’a enregistré."
+        "L’application Vidéo convertit ce que votre navigateur sait lire. Un MOV dont le codec n’est pas décodé par votre navigateur, comme H.265 dans certains navigateurs ou Apple ProRes, peut faire entendre le son sans image ou ne pas s’ouvrir. Essayez le même fichier dans un autre navigateur ou sur l’appareil qui l’a enregistré."
       ]
     }
   ],

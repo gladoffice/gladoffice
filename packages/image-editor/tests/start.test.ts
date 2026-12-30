@@ -87,6 +87,8 @@ describe('start card', () => {
     expect(doc.history.steps).toHaveLength(0)
     expect(doc.dirty).toBe(false)
     expect($('[data-pe-start]')).toBeNull()
+    // the button is gone: the picture has the focus, not the page
+    expect(document.activeElement).toBe($('[data-pe-canvas]'))
 
     // White fills it
     const white = mountEditor({ start: { open() {} } })

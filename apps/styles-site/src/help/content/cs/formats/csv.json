@@ -54,7 +54,7 @@
     {
       "h2": "Jak GladOffice ukládá CSV",
       "paragraphs": [
-        "Uložit zapíše soubor zpět jako CSV: zobrazené hodnoty aktivního listu, s oddělovačem, znakovou sadou a konci řádků, které soubor měl. Pokud se nový znak do té znakové sady nevejde, soubor se změní na UTF-8 a upozornění to oznámí. Nové CSV vytvořené z jiného formátu je v UTF-8 se značkou pořadí bajtů a konci řádků Windows, které Excel čte správně. Pokud sešit obsahuje víc než prosté hodnoty (vzorce, formátování, další listy), aplikace se nejprve zeptá, zda ponechat CSV, nebo uložit jako `.xlsx`.",
+        "Uložit zapíše soubor zpět jako CSV: nezměněné buňky tak, jak byly zapsány, a upravené tak, jak se zobrazují, s oddělovačem, znakovou sadou a konci řádků, které soubor měl. Pokud se nový znak do té znakové sady nevejde, soubor se změní na UTF-8 a upozornění to oznámí. Nové CSV vytvořené z jiného formátu je v UTF-8 se značkou pořadí bajtů a konci řádků Windows, které Excel čte správně. Pokud sešit obsahuje víc než prosté hodnoty (vzorce, formátování, další listy), aplikace se nejprve zeptá, zda ponechat CSV, nebo uložit jako `.xlsx`.",
         "Data › Z textu/CSV importuje CSV do aktuálního výběru jiného sešitu, až 50 000 buněk."
       ]
     }
@@ -66,7 +66,7 @@
     },
     {
       "app": "text",
-      "text": "Přes Soubor › Otevřít v editoru editoru › Kód a text: upravuje surový text vedle tabulkového náhledu prvních 2 000 řádků (i CSV se středníky), čte starší kódování jako Windows-1252 či Shift-JIS a převádí na JSON, YAML či XML přes Soubor › Uložit jako…. Viz [CSV do JSON](convert/csv-to-json)."
+      "text": "Přes Soubor › Otevřít v editoru › Kód a text: upravuje surový text vedle tabulkového náhledu až 2000 řádků nebo 100 000 buněk (i CSV se středníky), čte starší kódování jako Windows-1252 či Shift-JIS a převádí na JSON, YAML či XML přes Soubor › Uložit jako…. Viz [CSV do JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

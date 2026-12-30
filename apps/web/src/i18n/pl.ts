@@ -305,6 +305,8 @@ export default {
   pickerFailedDownload:
     'Okno zapisu w przeglądarce nie otworzyło się, więc plik „{name}” jest pobierany zamiast tego. Sprawdź pobrane pliki w przeglądarce.',
   savedName: 'Zapisano „{name}”.',
+  savedWithoutFonts:
+    'Zapisano. Na innych urządzeniach mogą wyświetlać się inne czcionki, ponieważ nie udało się osadzić: {fonts}.',
   downloadedButNoRecovery:
     'Pobieranie rozpoczęło się, ale nie udało się zaktualizować kopii odzyskiwania w przeglądarce: {error}',
   savedButNoRecovery:
@@ -334,6 +336,8 @@ export default {
   convertReasonTooLong: 'Konwersja trwała zbyt długo',
   convertReasonNoVideo: 'Ta przeglądarka nie może eksportować wideo',
   storageUnavailable: 'Pamięć przeglądarki jest niedostępna: {error}',
+  errorDiskFull:
+    'Dysk jest pełny. Zwolnij miejsce i spróbuj ponownie albo zapisz otwarty dokument w innym miejscu za pomocą polecenia „Zapisz jako”.',
   languageSaveFailed: 'Ta przeglądarka nie pozwala zapisać wyboru języka.',
   recoveryAvailable: 'Dostępna jest lokalna kopia odzyskiwania „{name}”.',
   recoveryAvailableMany: 'Niezapisana praca z wcześniejszej sesji. Liczba dokumentów: {n}.',
@@ -341,11 +345,17 @@ export default {
   discardRecovery: 'Usuń',
   restored:
     'Pliki przywrócone z lokalnego odzyskiwania: {n}. Zapisz kopię, aby zachować swoją pracę poza tą przeglądarką.',
+  openedWithoutChanges:
+    'Otwarto bez najnowszych zmian, ponieważ nie znaleziono kopii odzyskiwania: {names}.',
   safariKeepsCopies:
     'Safari przechowuje niezapisane kopie przez 7 dni; zainstaluj aplikację, aby je zachować.',
   restoreTabsFailed: 'Nie udało się przywrócić otwartych kart: {error}',
   tabsNotReopened:
     'Nie otwarto ponownie: {names}. Otwórz z sekcji „Ostatnie pliki”; przeglądarka może poprosić o uprawnienia.',
+  openedStoredCopy:
+    'Nie można odczytać: {names}. Zamiast tego otwarto kopię przechowywaną przez GladOffice; plik może być nowszy.',
+  openedCutOffSave:
+    'Ostatni zapis został przerwany: {names}. Niektórych stron lub arkuszy może brakować albo mogą pochodzić sprzed tego zapisu. Sprawdź zawartość, a potem zapisz ponownie. Brakujące pozostają w folderze.',
   updateReady: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby z niej korzystać.',
   newVersionReload: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby kontynuować.',
   reload: 'Wczytaj ponownie',
@@ -546,6 +556,8 @@ export default {
     'AppImage: najpierw zezwól we właściwościach pliku na uruchamianie go jako programu.',
   installWindowsNote:
     'Brak podpisu: jeśli system Windows wyświetli ostrzeżenie, wybierz Więcej informacji › Uruchom mimo to.',
+  installMacNote:
+    'Brak podpisu, tylko dla układów Apple: jeśli system macOS zablokuje aplikację, zamknij ostrzeżenie, a potem wybierz Ustawienia systemowe › Prywatność i ochrona › Otwórz mimo to.',
   installMetered:
     'To połączenie może generować opłaty za transmisję danych. Pobrać teraz około {size}?',
   installDownload: 'Pobierz',
@@ -627,6 +639,8 @@ export default {
     'Zainstalowano z pakietu .deb: nowe wersje instaluje narzędzie do aktualizacji oprogramowania w systemie.',
   appUpdatesDebManual:
     'Zainstalowano z pakietu .deb: GladOffice informuje o nowej wersji i podaje link do jej pobrania.',
+  appUpdatesDmgManual:
+    'Zainstalowano z pliku .dmg: GladOffice informuje o nowej wersji i podaje link do jej pobrania.',
   updateSettingTitle: 'Jak aktualizować GladOffice?',
   updateSettingMode_auto: 'Sprawdzaj i instaluj automatycznie (zalecane)',
   updateSettingMode_notify: 'Pytaj, gdy dostępna jest nowa wersja',
@@ -646,6 +660,7 @@ export default {
     'Windows: Ustawienia › Aplikacje › Zainstalowane aplikacje, a następnie GladOffice › Odinstaluj.',
   appUninstall_deb: 'Linux (.deb): uruchom {command} w terminalu.',
   appUninstall_appimage: 'Linux (AppImage): usuń plik AppImage.',
+  appUninstall_dmg: 'macOS: zakończ GladOffice, a potem przenieś go z folderu Aplikacje do Kosza.',
   guideTitle_chrome: 'Chrome na komputerze',
   guideSteps_chrome:
     'Kliknij ikonę instalacji na końcu paska adresu lub otwórz menu ⋮ › Przesyłaj, zapisuj i udostępniaj › Zainstaluj stronę jako aplikację…',

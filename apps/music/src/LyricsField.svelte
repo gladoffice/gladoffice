@@ -13,7 +13,7 @@
   import { untrack } from 'svelte'
   import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
-  import type { MusicController } from './controller.svelte'
+  import { sameAddress, type MusicController } from './controller.svelte'
   import {
     endLyric,
     lyricInput,
@@ -34,6 +34,7 @@
     size,
     apply,
     onMove,
+    onCut,
   }: {
     controller: MusicController
     field: LyricField
@@ -47,6 +48,8 @@
     apply: (ops: unknown[]) => boolean
     /** the field's next place, or null when it closes */
     onMove: (next: LyricField | null) => void
+    /** words were left out, as no note is left for them */
+    onCut: () => void
   } = $props()
 
   let input: HTMLInputElement
@@ -63,6 +66,8 @@
     if (!field) return
     const { at, verse } = field
     untrack(() => {
+      // past the last note: the next word goes on after the written one, never over it
+      const stays = !!shown && sameAddress(shown.at, at) && shown.verse === verse
       shown = { at, verse }
       const kept = draft?.field === field ? draft : null
       input.value = kept
@@ -71,6 +76,7 @@
       length = input.value.length
       input.focus({ preventScroll: true })
       if (kept) input.setSelectionRange(kept.start, kept.end)
+      else if (stays) input.setSelectionRange(length, length)
       else input.select()
     })
     // after the score's own scroll to the selected note, so the field ends up in view too
@@ -82,8 +88,10 @@
 
   function go(step: LyricStep, move = true): void {
     // refused ops keep the field in place, unless it is leaving (its note may be gone)
-    if (step.ops.length && !apply(step.ops) && step.next) return
+    const applied = !step.ops.length || apply(step.ops)
+    if (!applied && step.next) return
     if (move) onMove(step.next)
+    if (applied && step.cut) onCut()
   }
   const finish = (text: string, end: LyricEnd, move = true) => {
     if (shown) go(endLyric(controller.doc, controller.track, shown, text, end), move)

@@ -17,6 +17,7 @@ import {
 import {
   parseRelationships,
   partPathForRels,
+  removePartOverride,
   removeRelationshipById,
   type ParsedRelationship,
 } from './xlsx-sheets'
@@ -26,11 +27,7 @@ import { applyVisualContent } from '../glad/shape-content'
 
 export class VisualEditError extends Error {}
 
-// The spreadsheetDrawing namespace is conventionally bound to `xdr:`, but
-// openpyxl writes it as the DEFAULT namespace (no prefix) — and the sidecar
-// counts anchors by local name, so the index pairing must see those too.
-export const ANCHOR_PATTERN =
-  /<([A-Za-z_][\w.-]*:)?(twoCellAnchor|oneCellAnchor|absoluteAnchor)\b[\s\S]*?<\/\1\2>/g
+import { ANCHOR_PATTERN } from '../glad/visual-ids'
 const ATTRIBUTE_PATTERN = /\s[\w:.-]+="([^"]*)"/g
 const CHART_OWNED_RELATIONSHIP_TYPES =
   /\/(?:chartStyle|chartColorStyle|package|oleObject|theme|themeOverride|chartUserShapes|image|externalLink)$/
@@ -215,8 +212,9 @@ async function cleanupRemovedAnchorRelationships(
     new Map([[relsPath, relsXml]]),
   )
   const contentTypesPath = '[Content_Types].xml'
-  const originalContentTypes = removedParts.size === 0 ? '' : await pkg.readText(contentTypesPath)
-  const contentTypes = removePartOverrides(originalContentTypes, removedParts, await pkg.paths())
+  let contentTypes = removedParts.size === 0 ? '' : await pkg.readText(contentTypesPath)
+  const originalContentTypes = contentTypes
+  for (const path of removedParts) contentTypes = removePartOverride(contentTypes, path)
 
   // All validation and relationship-graph reads above complete before the
   // package overlay is mutated, so unsupported chart dependencies fail closed.
@@ -275,7 +273,7 @@ async function collectUnreferencedOwnedParts(
     const owner = names.find(partPathForRels(relsPath)) ?? partPathForRels(relsPath)
     const relationships = relationshipOverrides.get(relsPath) ?? (await pkg.readText(relsPath))
     for (const relationship of parseRelationships(relationships)) {
-      if (relationship.external) continue
+      if (relationship.external || relationship.target.startsWith('#')) continue
       const target = storedTarget(names, owner, relationship.target)
       if (closure.has(target)) retained.add(target)
     }

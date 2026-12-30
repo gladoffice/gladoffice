@@ -10,11 +10,12 @@ import type {
   FindReplaceOperation,
   GoalSeekOperation,
   LayoutOperation,
+  MoveRangeOperation,
   RemoveDuplicatesOperation,
   SortRangeOperation,
   StructuralOperation,
   TextToColumnsOperation,
-} from './workbook-dsl'
+} from '../glad/workbook-dsl'
 import type { SheetVisual } from './chart-visual'
 
 export type CellScalar = string | number | boolean | null
@@ -22,6 +23,8 @@ export type CellScalar = string | number | boolean | null
 export interface CellState {
   readonly value: CellScalar
   readonly formula?: string | undefined
+  /** the formula fills more cells than its own; unset, its text decides */
+  readonly spills?: boolean | undefined
   /** raw model value where `value` is the rendered display text (numfmt
    * interceptors rewrite dates/formatted numbers into strings); ops that must
    * not corrupt cell types read this when present */
@@ -98,6 +101,7 @@ export interface StructuralChange {
     | LayoutOperation
     | FillRangeOperation
     | CopyRangeOperation
+    | MoveRangeOperation
     | ConvertToValuesOperation
     | ClearRangeOperation
     | FindReplaceOperation

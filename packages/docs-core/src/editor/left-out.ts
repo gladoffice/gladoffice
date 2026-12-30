@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { LeftOutText } from '@gladoffice/docx-engine'
+import type { LeftOutText, NoteInfo } from '@gladoffice/docx-engine'
+
+/** A note's text as it is drawn: without its hidden words. */
+export const shownNoteText = ({ leftOut, text }: Pick<NoteInfo, 'leftOut' | 'text'>): string =>
+  leftOutSplitter(leftOut?.filter((piece) => piece.hidden))(text)
+    .map((piece) => (piece.before === undefined ? piece.text : ''))
+    .join('')
 
 /**
  * Splits a kept block's texts (number, title, page), called in their order, at the pieces an

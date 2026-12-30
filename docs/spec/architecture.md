@@ -239,9 +239,7 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     converts an ODS in its own frame and does not apply these checks to the original. Document Properties reads a generated
     workbook's parts with the session's own limits. A DEFLATE file entry with both sizes
     zero is empty, as a directory is. The Kenney importer loads its ZIP reader through tsx,
-    so it runs on Node 22.12. Restoring
-    lazy DOCX media charges a deflated part its compressed size, retained and written once
-    each. A packed package bundles any dependency the monorepo patches (npm cannot apply the
+    so it runs on Node 22.12. A packed package bundles any dependency the monorepo patches (npm cannot apply the
     patch) and ships its licence beside its own. Offline delivery checks
     read from disk and use the split workflow budget for joined deliveries. The Dot importer
     writes and hashes one picture at a time. A delta without navigation changes can complete
@@ -251,11 +249,6 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
 
     - `charges short deflated entries their full declarations against the total`
     - `the CLI refuses a directory with a nonzero declaration before inflating parts`
-    - `the lazy DOCX reader counts directories before reading the central directory`
-    - `the DOCX loader refuses an over-budget total before inflating the first part`
-    - `reads the payload of word/ in bounded chunks`
-    - `reads the payload of word/document.xml in bounded chunks`
-    - `opens a ZIP64 document for lazy media`
     - `meters a document with a Unicode Path field once`
     - `refuses an XPS over the package entry limit`
     - `refuses an FBZ over the package entry limit`
@@ -274,11 +267,9 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     - `preflights stored media without reading its payload`
     - `completes the delta nav step without module hooks`
     - `clean inspects and writes one workbook snapshot`
-    - `reserves all restored parts and the output ZIP before reading media`
     - `writes and hashes delivery pictures on disk`
     - `Save As and recovery keep edits to a generated CSV workbook`
     - `browser_refuses_to_write_a_workbook_a_fresh_open_would_refuse`
-    - `charges deflated restored media at their compressed size`
     - `bundles a dependency the monorepo patches, so the packed package keeps the patch`
     - `a patched dependency is bundled only when declared, and named for its licence`
     - `every save checks its final workbook against a fresh open, recovery copies included`
@@ -375,7 +366,11 @@ with no connection asks to connect once`.
   **No 3-minute hangs** (office-convert review, 2026-12-17). A frame page that loads and
   does not say `ready` within 5 s (a long-lived tab asking for a release's module folder
   that is gone gets a 404 page) fails its job at once, and every failed conversion forgets
-  the module list, so the next attempt reads it again. The frame fails a job at once when
+  the module list, so the next attempt reads it again. So does one that cannot be reached,
+  also in Safari and Firefox, whose frame then fires no event (`a converter page that cannot be reached
+fails the job within seconds where its frame says nothing`, `frame-offline.test.ts`; the page is asked for twice, a second apart, for `one broken request
+never fails a converter page that loads slowly`; E2E,
+  `offline-saves.nightly.spec.ts`, the saves refused with the line gone). The frame fails a job at once when
   LibreOffice's scripts never open their port or a document cannot be written into its
   file system. Acceptance: `a converter page that loads without saying ready fails the job
 within seconds` (`frame.test.ts`), `a failed conversion reads the module list again, so
@@ -595,13 +590,15 @@ read is read by fflate`.
     (`a:xfrm` from `wp:extent`, a `rect` preset) gets them, as in the file the owner's
     Word accepted; duplicate or missing `wp:docPr` ids are renumbered across the
     document's parts (the first use keeps its id). PowerPoint and Excel shapes without
-    `p:cNvPr` / `xdr:cNvPr`, or with a repeated id within their part, get a new id;
-    a picture without `spPr` gets an empty one.
+    `p:cNvPr` / `xdr:cNvPr`, or with a repeated id within their part, get a new id. The first shape keeps its id.
+    The slide tree itself is not a shape (`keeps the first shape id even when the slide tree shares it`). A
+    shape and its `mc:Fallback` share one id on purpose and keep it (`leaves a shape's
+fallback the id of the shape`); a picture without `spPr` gets an empty one.
   - child order of the property containers Office validates strictly (`w:pPr`,
     `w:rPr`, `w:sectPr`, `w:tblPr`, `w:trPr`, `w:tcPr`, `w:tblBorders`, `w:tcBorders`,
     `w:pBdr`, `w:numPr`, `w:lvl`, `wp:inline`, `wp:anchor`, `pic:pic`, `pic:nvPicPr`,
     `a:spPr` and every `*:spPr`, `a:bodyPr`, `a:pPr`/`a:lvlNpPr`, `a:rPr`/`a:defRPr`/
-    `a:endParaRPr`, `p:sp`, `p:pic`, `x:worksheet`, `x:sheetPr`, `x:row`, `x:c`). The
+    `a:endParaRPr`, `a:ln`, `a:effectLst`, `a:tcPr`, `p:sp`, `p:pic`, `x:worksheet`, `x:sheetPr`, `x:row`, `x:c`). The
     order table (`src/order.json`, about 3 KB) is generated from the ISO/IEC 29500-4
     Transitional schemas by `packages/ooxml-repair/tools/gen-order.mjs` and committed;
     a child the table does not know (an extension) stays after its predecessor.
@@ -612,7 +609,10 @@ read is read by fflate`.
     slide and similar parts a relationship names, else a `Default` for its extension);
     an `Override` for a missing part is removed; a relationship whose internal target
     does not exist is dropped when its source part does not reference its id; a
-    repeated relationship id is renamed.
+    repeated relationship id is renamed. When the manifest is absent and the package
+    relationship identifies the main part, the same rules rebuild it on save.
+    Acceptance (`packages/ooxml-repair/tests/repair.test.ts`):
+    `a save rebuilds a missing content types manifest from surviving relationships`.
   - digital signature (2026-12-24): its parts (`_xmlsignatures/`, or .NET's
     `package/services/digital-signature/`), their relationship and their content types are left
     out, as the signature is over the content before the edit
@@ -976,7 +976,7 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   `…_IMAGES_URL`, `…_FONTS_URL`, `…_MUSIC_URL`), the sparse mark, the feature switches and
   each kind's editor entry (`editorSources`). Each plugin is a module of its own under
   `apps/web/config/`, named after it (`web-boundary.ts`, `own-lucide-icons.ts`,
-  `mediabunny-without-node.ts`, `draco-gltf-only.ts`, `capture-worker-graph.ts`,
+  `mediabunny-without-node.ts`, `svelte-in-workers.ts`, `draco-gltf-only.ts`, `capture-worker-graph.ts`,
   `retire-service-worker-in-dev.ts`, `production-preview-headers.ts`, `static-output.ts`, …);
   so are the shared-library chunks (`shared-library-chunk.ts`, `output.manualChunks`) and
   the workspace aliases (`workspace-aliases.ts`). A new lazy module joins an existing chunk
@@ -1121,7 +1121,17 @@ be searched again offline`). It also precaches its own registration and takeover
   so the shell's download progress moves: `answers a build file before its cached
 copy is stored`; a response cut mid-body is not stored and is not reported as a cache
   failure: `a response cut mid-body is not stored and raises no cache warning`), and
-  never caches AI traffic. It redirects a `/new/<type>` navigation to the shell's hash
+  never caches AI traffic. In Chromium every answer from a cache is made anew from the stored one's blob
+  (`whole` in the worker), as Chromium's garbage collection in the worker can end a cached body
+  still on its way: the load fails as `ERR_ABORTED` with nothing in the console, and the page
+  stays blank or an editor says it could not open. One that cannot be read is asked of the
+  network (`every cached answer is whole, and one that cannot be read is asked of the network`,
+  `a cached answer without a body, or an opaque one, or outside Chromium, passes as it is`). In
+  WebKit a page or an editor could wait for ever for an answer made of a blob (6 of its tests in
+  one release run, 1 before), so there the stored answer itself is given. No E2E test holds this,
+  as it takes `--js-flags=--expose-gc` and `gc()` in the worker every 25 ms: Chromium 151 and
+  Chrome 158 then failed 9 of 51 page loads before and none of 80 after, and none of 80 whose
+  files passed through from the network, which still stream (2026-12-25). It redirects a `/new/<type>` navigation to the shell's hash
   route, offline too (docs/spec/shell.md, New links; `redirects /new links to the shell,
 offline too`, `apps/web/tests/service-worker-cache.test.ts`). The only cross-origin responses it keeps are the template
   site's, the picture sites' and the font site's (Templates, Pictures site and Fonts
@@ -1634,7 +1644,7 @@ page does not allow says to add it and reload`), Chromium `e2e/web/connect-meta.
       `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard default`,
       with no report endpoint: violations show in the console. The names are the policies
       the pages create, each once per document: `svelte-html` (ours, below),
-      `svelte-trusted-html` (Svelte 5.57's own, for its compiled templates:
+      `svelte-trusted-html` (Svelte 5.61's own, for its compiled templates:
       `node_modules/svelte/src/internal/client/dom/reconciler.js`), `dompurify` (the shared
       default DOMPurify instance of the Code & Text preview and of Mermaid) and
       `ProseMirrorClipboard` (prosemirror-view's clipboard parser, Docs) and `default`
@@ -2237,6 +2247,23 @@ outside the fixed shards fail the build check`.
     sets only `GLADOFFICE_TEMPLATES_URL`) the pictures stay with the template files:
     `dist/templates/img/`, or `img/` on the template site, exactly as before the split,
     so a template-site deploy without a picture site keeps working.
+  - Card pictures (2026-12-26). A card of Home's strip draws page 1 live in a box 168 px high,
+    so every web build also writes, for each template the strip can show on any day and in any
+    language (`src/shelf.json`), the WebP images of its page 1 at twice the size the card
+    draws them: `dist/card-pictures/<name>` (about 1,900 files, 30 MB), on the app's own site, as the
+    template and picture sites are nearly full. A picture on several cards has the largest size
+    needed; one that would not get smaller is copied. The strip's cards read them through
+    `TemplateLibrary.cardPage`; the gallery, previews and opened designs keep the full pictures,
+    and so do page backgrounds, shape fills and a phone card's later screens. A small picture
+    that does not load gives way to its full one, alone. The service worker keeps them in the
+    template cache. Offline, a preview has the full pictures only if they were fetched before: a
+    card seen on Home alone has left its small ones. Dev servers, sparse builds and the apps' builds (`GLADOFFICE_MODELS_URL`) have none.
+    Acceptance: `writes each card picture at twice the size its card draws it`
+    (`apps/web/tests/card-pictures.test.ts`), `a card's page has small pictures and leaves the
+template alone` (`packages/templates/src/card-page.test.ts`), `only the picture that fails
+falls back to the full one` (`packages/artboard/src/gallery/card-pictures.test.ts`), `Home's cards show small
+pictures and a preview the full ones`, `a Home card without its small picture shows the full
+one` (`e2e/web/template-card-shapes.spec.ts`).
   - Style pictures and thumbnails (2026-10-20). The style pictures of the image library
     (`packages/templates/IMAGES.md`, Style pictures) are template pictures like any
     other: `assets/img/<style>--<theme>.webp`, on `img0`, resolved with `pictureUrl`. A
@@ -2275,6 +2302,10 @@ outside the fixed shards fail the build check`.
     site N to `dist-img<N>/` (site 0 to `dist-img/`); a build fails when a picture's site
     is not listed. Each picture site is its own Cloudflare Pages project with at most
     20,000 files (pictures, thumbnails and `_headers`).
+  - A published picture never changes under its name: a replacement gets a new name, and the
+    templates point to it. The service worker shows its stored copy first and fetches the
+    new one behind it, so under the old name the old picture would show once more
+    (decision 2026-12-27).
   - `img1` (2026-10-24). Dot's package B would have put `img0` at 20,141 files, so its
     1,819 new pictures (B01–B06) moved to `img1` as `img1-<old name>`:
     `packages/templates/tools/images/move-to-site.mjs --site 1` renames the files, the
@@ -2467,19 +2498,23 @@ commit}}` (`files`: how many it holds; `commit`: the commit of `gladoffice/asset
     - `music`: `packages/music-library/library/` without `LICENSE-CONTENT` (in git) and
       `scores/` (the group `music-scores`); its git is `gladoffice/assets` too.
     - `assets:fetch` checks the pack's SHA-256, extracts it once into the shared read-only
-      store, links the files and writes the pack's name into `.cache/snapshots/<group>`. A
-      group is complete when that stamp is the pinned pack and its folders hold `files` files.
+      store, links the files and writes the pack's name and SHA-256 into `.cache/snapshots/<group>`
+      (the name alone in older checkouts, which is taken as it is). A group is complete when that stamp is the pinned pack and its folders hold `files` files.
       The stamp is written last, so a fetch cut short is never taken for a complete one, and
       the next fetch finishes it.
     - A changed pin replaces the group's files. A file that is neither the old pack's nor the
       new one's is a local edit: the fetch names it and changes nothing, unless `--replace`.
+      So are the files of an earlier pack of the same name, a tag packed again, as that pack is
+      no longer in the store to compare them with.
     - **Editing.** `bun run assets:edit templates` puts writable copies of the files of the
       `gladoffice/assets` clone (`../assets` beside the main checkout, or
       `GLADOFFICE_ASSETS_CLONE`) in place of the links; a fetch then leaves the group alone.
       `bun run assets:save templates` mirrors the sources back into the clone, deletions
       too; it refuses when that would undo a change of the clone (uncommitted, or committed
       since the edit began), or when the clone holds the group and the checkout has no record
-      of the commit its edit began from, unless `--replace`. After the commit there, `bun run
+      of the commit its edit began from, unless `--replace`. This includes two checkouts
+      editing from the pack before either imports the group into the clone
+      (`a second edit from the pack cannot overwrite the first import`). After the commit there, `bun run
 assets:pack --snapshot templates` refuses unless the clone is clean and equal, rebuilds the index,
       compares the picture names with those of the pack pinned before (Pictures site), writes
       the pack, pins it and replaces the copies with links. `music` is the same; until its first
@@ -2815,7 +2850,7 @@ Vitest, tsc and the CLI build resolve those as before.
 - **Which packages.** The list is `PUBLISHABLE` in `tools/pack-packages.mjs`: `zip-gate`,
   `agent-core`, `bridge-protocol`, `ooxml-repair`, `platform`, `pptx-engine`,
   `pptx-render`, `math-latex`, `diagram-core`, `docx-engine`, `pptx-ops`, `pipelines`, `xlsx-gateway`, `gladformat` and `music-core`.
-  `platform` is in it only as a dependency of `xlsx-gateway` and `music-core`,
+  `platform` is in it only as a dependency of `xlsx-gateway`, `docx-engine` and `music-core`,
   `math-latex` and `diagram-core` as ones of `docx-engine`,
   and `gladformat` only as a dependency of `music-core`. `music-core`
   needs its synthesizer data (`packages/music-core/models`) only to render sound; the data
@@ -2943,9 +2978,9 @@ Owner decision, 2026-10-25. GladOffice has three named releases:
   Versions). It also ships what the user's own AI
   harness needs to reach the web app: the browser extension and the agent connector
   (standalone installers and the npm package; [agent-connector.md](agent-connector.md),
-  owner decision 2026-10-28). It also ships the desktop app for Linux and Windows (owner
-  decision 2026-11-10; [desktop.md](desktop.md)); the app's connector sidecar and macOS
-  follow in Beta.
+  owner decision 2026-10-28). It also ships the desktop app for Linux, Windows and
+  macOS (decisions 2026-11-10 and 2026-12-27; [desktop.md](desktop.md)); the app's connector
+  sidecar follows in Beta.
 - **Beta release**: the next release, with what was deferred past the launch (for
   example MuseScore `.mscz` and the SVG editor). Versions `1.0.0-beta.N`.
 - **Stable**: `1.0.0`, the first stable version.
@@ -3003,10 +3038,10 @@ release versions and keep their own numbers.
   ([mobile.md](mobile.md#mobile-platform-layer)).
 - Packages (owner decisions 2026-12-10 and 2026-12-11), built with electron-builder: Linux
   `.deb` and AppImage, Windows NSIS (unsigned at first) and MSIX for the Store, macOS
-  `.dmg` (arm64 and x64) once signing is set up. The `.rpm` and a Flatpak are Beta.
+  `.dmg` (arm64, unsigned at first, decision 2026-12-27; x64 Beta). The `.rpm` and a Flatpak are Beta.
 - File associations: every format the shell opens ([desktop.md](desktop.md#native-integration)).
 - Updates (owner decision 2026-12-10): electron-updater from the GitHub releases, with our
-  own minisign check, for the AppImage, the Windows installer and the signed macOS app;
+  own minisign check, for the AppImage, the Windows installer and, once signed, the macOS app;
   the `.deb` through our apt repository at `apt.gladoffice.com`, the Store package through
   the Store ([desktop-electron.md](desktop-electron.md#updates)).
 - **Apt site** (`apt.gladoffice.com`): the release workflow's artifact
@@ -3144,7 +3179,7 @@ release versions and keep their own numbers.
 `@gladoffice/image-editor` depend on `@gladoffice/artboard`, so **artboard never imports
 them**, not even their types. What the design editor needs from them it reaches through
 `packages/artboard/src/host/capabilities.ts` (`@gladoffice/artboard/capabilities`): one
-getter each (`templates()`, `pptx()`, `pptxEmbeddedFonts()`, `pptxChart()`,
+getter each (`templates()`, `pptx()`, `pptxOpen()`, `pptxEmbeddedFonts()`, `pptxChart()`,
 `svgSamples()`, `svgArtwork()`, `imageEditor()`) returning the loaded
 module typed by an interface declared there (the parts artboard uses). The composition
 root of every realm that runs artboard code calls `registerArtboardCapabilities({...})`
@@ -3162,11 +3197,15 @@ registration rejects with an error naming the capability. The roots:
   Rollup (Chunk grouping rules 9);
 - the artboard dev harness (`packages/artboard/dev/src/capabilities.ts`, also the render
   page of the template tools), which artboard's unit tests load as a Vitest setup file;
-- the CLI's page renderer (`packages/cli/src/design-page.ts`, the chart only).
+- the CLI's page renderer (`packages/cli/src/design-page.ts`, the chart and PowerPoint).
 
 The PowerPoint workers (the import, saving onto the original) run in realms of their own,
 so their entries live in pptx-artboard (`src/pptxImport.worker.ts`, `src/pptxSave.worker.ts`)
-and `pptx()` reaches them (`importPptxOffThread`, `createPptxSaveWorker`). Test files may import these packages directly (a dev edge);
+and `pptxOpen()` (`@gladoffice/pptx-artboard/open`) reaches them (`importPptxOffThread`,
+`createPptxSaveWorker`), with the loader of the pictures a save or export writes (`loadDataUrl`).
+It holds no importer or exporter: the page's own, `pptx()`, comes
+while the opened editor is idle (`likelyAfterOpen`), for an export and for when a worker
+cannot run; the first open does without it. Test files may import these packages directly (a dev edge);
 non-test code may not, and none of the four is in artboard's `dependencies` (they are
 `devDependencies`, for the dev harness and the tests). Acceptance (`packages/artboard/tests/capabilities.test.ts`):
 `artboard reaches templates, PowerPoint, SVG and the image editor only through registered capabilities`,

@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { browserCandidates, diagramSession, findBrowser } from '../src/formats/diagrams'
 import { markdownToDocx } from '../src/formats/markdown'
 import type { Warning } from '../src/result'
@@ -48,6 +48,14 @@ describe('diagrams in md → docx', () => {
     expect(browserCandidates({ PROGRAMFILES: 'C:\\Program Files' }, 'win32')).toContain(
       join('C:\\Program Files', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
     )
+  })
+
+  it('a CHROME_PATH that is not there is named, once', () => {
+    const said = vi.spyOn(process.stderr, 'write').mockReturnValue(true)
+    for (let i = 0; i < 2; i++) findBrowser({ CHROME_PATH: '/no/such/chrome' })
+    const texts = said.mock.calls.map(([text]) => String(text))
+    said.mockRestore()
+    expect(texts).toEqual([expect.stringContaining('CHROME_PATH /no/such/chrome')])
   })
 
   it('diagrams stay code with a warning when no browser is found', async () => {

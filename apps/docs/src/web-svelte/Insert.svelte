@@ -10,7 +10,7 @@
   import type { HeaderFooter } from '@gladoffice/docx-engine'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
-  import { hfHasPageField, hfWithoutPageMarks } from '@gladoffice/docs-core/editor/hf-dom'
+  import { hfHasPageField } from '@gladoffice/docs-core/editor/hf-dom'
   import {
     COVER_PRESETS,
     coverPageRange,
@@ -22,7 +22,7 @@
     getActiveSubEditor,
     subscribeSubEditorState,
   } from '@gladoffice/docs-core/editor/active-editor'
-  import { runUiOps } from '@gladoffice/docs-core/ai/ops'
+  import { runUiOps } from '@gladoffice/docs-core/ai/ui-ops'
   import { WORDART_PRESETS, wordArtStrokePx } from '@gladoffice/ui/wordart-presets'
   import { isComposing } from '@gladoffice/ui/composing'
   import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
@@ -30,7 +30,6 @@
     supportsInsert,
     type InsertFeature,
     insertBlankPageAt,
-    insertImageViaDialog,
     insertPageBreakAt,
     insertShapeAt,
     insertTableAt,
@@ -45,6 +44,7 @@
   import type { DiagramLayout } from '@gladoffice/diagram-core'
   import { newSmartArtAttrs } from '@gladoffice/docs-core/editor/smartart'
   import { smartArtLabel } from './smartart-labels'
+  import { insertImageViaDialog } from '@gladoffice/docs-core/editor/image-actions'
   import EquationGallery from './InsertEquationGallery.svelte'
   import { pickModelFile } from './model3d-pick'
   import { loadModel3dActions } from './model3d-load'
@@ -63,12 +63,9 @@
     dropdown: string | null
     setDropdown: (updater: (previous: string | null) => string | null) => void
     header: HeaderFooter | null
-    onHeader: (next: HeaderFooter) => void
     footer: HeaderFooter | null
-    onFooter: (next: HeaderFooter) => void
     onPageNumFormat: () => void
     onInsertField: (instruction: string) => void
-    onHfEdit: (kind: 'header' | 'footer') => void
     canComment: boolean
     onNewComment: () => void
     isProtected: boolean
@@ -77,7 +74,7 @@
     pickImage: () => Promise<PickImageResult | null>
     /** an open header or footer takes Upload image (header-footer-ui.ts, picture) */
     hfEditing?: HfEditingInfo | null
-    onHfAction?: (action: HfAction) => void
+    onHfAction: (action: HfAction) => void
     onError?: (error: unknown) => void
     documentKey?: unknown
     readOnly?: boolean
@@ -238,12 +235,12 @@
   // Insert › Picture (docs/spec/docs-insert-ui.md, Picture): Upload image, or the shell's
   // image or SVG library to insert here (the item comes back as `insertLibraryItem`)
   function uploadPicture() {
-    if (props.hfEditing && props.onHfAction) {
+    if (props.hfEditing) {
       close()
       props.onHfAction({ type: 'picture' })
       return
     }
-    const valid = capture(true, true, true)
+    const valid = capture(false, false, true)
     close()
     void insertImageViaDialog(props.editor, valid, props.pickImage).catch((error) => {
       if (valid()) props.onError?.(error)
@@ -774,7 +771,7 @@
   <div class="ribbon-sep"></div>
   <div class="ribbon-group">
     <div class="ribbon-group-items">
-      {#each ['header', 'footer'] as kind (kind)}<div class="rb-split-wrap">
+      {#each ['header', 'footer'] as const as kind (kind)}<div class="rb-split-wrap">
           {@render opener(
             kind,
             kind === 'header' ? 'ribbonHeader' : 'ribbonFooter',
@@ -786,16 +783,13 @@
                 disabled={!writable}
                 data-command="insert.header-footer-edit"
                 data-value={kind}
-                onclick={() => command(() => props.onHfEdit(kind as 'header' | 'footer'))}
+                onclick={() => command(() => props.onHfAction({ type: 'edit', kind }))}
                 >{t(kind === 'header' ? 'ribbonHfEditHeader' : 'ribbonHfEditFooter')}</button
               ><button
                 disabled={!writable}
                 data-command="insert.header-footer-remove"
                 data-value={kind}
-                onclick={() =>
-                  command(() =>
-                    (kind === 'header' ? props.onHeader : props.onFooter)({ text: '' }),
-                  )}
+                onclick={() => command(() => props.onHfAction({ type: 'remove', kind }))}
                 >{t(kind === 'header' ? 'ribbonHfRemoveHeader' : 'ribbonHfRemoveFooter')}</button
               >
             </div>{/if}
@@ -812,14 +806,8 @@
                 disabled={!writable}
                 data-command="insert.pagenum"
                 data-value={label}
-                onclick={() =>
-                  command(() =>
-                    (kind === 'header' ? props.onHeader : props.onFooter)({
-                      text: '#',
-                      pageNumber: true,
-                      paras: [{ align, runs: [{ text: '#' }] }],
-                    }),
-                  )}>{t(label)}</button
+                onclick={() => command(() => props.onHfAction({ type: 'pageNumber', kind, align }))}
+                >{t(label)}</button
               >{/each}<button
               disabled={!writable}
               data-opens="dialog.page-number-format"
@@ -828,13 +816,8 @@
             ><button
               disabled={!writable}
               data-command="insert.page-number-remove"
-              onclick={() =>
-                command(() => {
-                  if (hfHasPageField(props.footer))
-                    props.onFooter(hfWithoutPageMarks(props.footer!))
-                  if (hfHasPageField(props.header))
-                    props.onHeader(hfWithoutPageMarks(props.header!))
-                })}>{t('ribbonPnRemove')}</button
+              onclick={() => command(() => props.onHfAction({ type: 'removePageNumbers' }))}
+              >{t('ribbonPnRemove')}</button
             >
           </div>{/if}
       </div>

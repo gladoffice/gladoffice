@@ -81,6 +81,8 @@ const config: KnipConfig = {
         'e2e/desktop/*.{spec,config}.ts',
         // the UI sweep (docs/testing/ui-sweep.md): its config names the teardown as a string
         'e2e/sweep/{sweep.spec,playwright.config,teardown}.ts',
+        // the overflow walk (docs/testing/overflow.md): its own config, and two Bun scripts
+        'e2e/web/{overflow.*.walk,overflow.config,overflow-dump,overflow-report}.ts',
         // the accessibility scan, a manual release check (docs/spec/accessibility.md)
         'e2e/a11y/{scan.spec,playwright.config}.ts',
         // Loaded by e2e specs as a separate Node process.
@@ -118,7 +120,7 @@ const config: KnipConfig = {
     'apps/desktop': {
       // the Electron bundles' entries, bundled by electron/build.mjs
       entry: ['electron/{main,preload,quickbar-preload,compute,offline-worker}.ts'],
-      // run as `bunx tauri`: `tauri icon` in scripts/icons.mjs, and the mobile app's build
+      // run as `bunx tauri` for the mobile app's build
       // (apps/mobile/src-tauri, docs/spec/mobile.md, Building)
       ignoreDependencies: ['@tauri-apps/cli'],
     },

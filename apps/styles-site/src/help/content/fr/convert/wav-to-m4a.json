@@ -37,7 +37,7 @@
       "text": "Les autres fréquences, comme 96 kHz ou 22.05 kHz, sont rééchantillonnées à 48 kHz."
     },
     {
-      "text": "Un WAV de plus de deux canaux ne conserve que les deux premiers."
+      "text": "Le son multicanal est mixé en stéréo."
     },
     {
       "text": "La profondeur de bits du WAV n’est pas conservée ; AAC n’en a pas en propre."

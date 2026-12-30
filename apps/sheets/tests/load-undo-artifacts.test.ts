@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { AddRangeThemeMutation, RemoveRangeThemeMutation } from '@univerjs/sheets'
+import { SetSheetTableMutation } from '@univerjs/sheets-table'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -60,6 +62,18 @@ function fakeService(undo: UndoItem[], redo: UndoItem[] = []) {
 describe('isLoadArtifact', () => {
   it('classifies decoration-only entries as artifacts', () => {
     expect(isLoadArtifact(tableArtifact())).toBe(true)
+  })
+
+  it('takes the plain look an opened table is given for an artifact', () => {
+    const look = [AddRangeThemeMutation, SetSheetTableMutation, RemoveRangeThemeMutation]
+    const [add, set, remove] = look.map(({ id }) => ({ id, params: { unitId: UNIT } }))
+    expect(
+      isLoadArtifact({
+        unitID: UNIT,
+        undoMutations: [set!, remove!],
+        redoMutations: [add!, set!],
+      }),
+    ).toBe(true)
   })
 
   it('keeps cell edits and mixed entries as user history', () => {

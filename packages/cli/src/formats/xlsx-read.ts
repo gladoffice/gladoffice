@@ -2,7 +2,9 @@
 // Modified by GladOffice.
 // Reading a sheet: ranges, matches, stats, features, cell formats and stored colours (xlsx.ts).
 import JSZip from 'jszip'
+import { scanSheetRanges } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import {
@@ -33,6 +35,7 @@ import {
   type OpenedWorkbook,
   type CellStyle,
   type RangeResult,
+  hiddenRowsInRange,
   readRangeIndexed,
   type SheetMeta,
   type SheetSummary,
@@ -45,6 +48,9 @@ import {
   type NotEvaluated,
   arrayFormulaCells,
   arrayFormulasWarning,
+  notEvaluatedWarning,
+  UNPARSED_RESULT,
+  list,
   boundingBox,
   recalcRangeForRead,
 } from './xlsx-formulas'
@@ -66,11 +72,13 @@ interface SheetFeatures {
     title: string
     types: string[]
     series: number
+    seriesPlots?: Pick<ChartSeriesVisualState, 'plot' | 'secondaryAxis'>[]
     anchor: string
   }[]
   /** pictures and shapes: id is what editShape and deleteVisual take */
   visuals: { id: string; kind: string; anchor: string; text?: string }[]
-  tables: { name: string | null; range: string }[]
+  /** filter: `active` has criteria, `on` only its buttons */
+  tables: { name: string | null; range: string; filter: 'active' | 'on' | 'off' }[]
   /** output ranges of the sheet's pivot tables */
   pivots: string[]
   /** the rules on the read range, the style in the words --formats uses */
@@ -89,6 +97,7 @@ interface SheetFeatures {
   /** links on cells of the read range */
   hyperlinks: number
   notes: number
+  hiddenRows: number
   hiddenColumns: number
   hiddenSheet: boolean
 }
@@ -278,10 +287,11 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
       const truncated = !opts.range && (meta.rowCount > READ_ROW_CAP || wider)
       // a range beyond the used area is simply empty, not an error; the sheet-wide
       // features still come with the read, so the request is clamped, not skipped
+      const readableRows = meta.lastRow ?? meta.rowCount
       const empty =
         meta.rowCount === 0 ||
         meta.columnCount === 0 ||
-        bounds.startRow >= meta.rowCount ||
+        bounds.startRow >= readableRows ||
         bounds.startColumn >= meta.columnCount
       const result: RangeResult = await readRangeIndexed(
         client,
@@ -291,7 +301,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
           ? { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }
           : {
               startRow: bounds.startRow,
-              endRow: Math.min(bounds.endRow, Math.max(meta.rowCount - 1, bounds.startRow)),
+              endRow: Math.min(bounds.endRow, Math.max(readableRows - 1, bounds.startRow)),
               startColumn: bounds.startColumn,
               endColumn: Math.min(
                 bounds.endColumn,
@@ -311,6 +321,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
       const width = bounds.endColumn - bounds.startColumn + 1
       const rows: Scalar[][] = Array.from({ length: height }, () => Array<Scalar>(width).fill(null))
       const formulas: Record<string, string> = {}
+      const held = new Set<string>()
       const pending: { row: number; column: number }[] = []
       for (const c of result.cells) {
         const r = c.row - bounds.startRow
@@ -318,10 +329,14 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         if (r < 0 || k < 0 || r >= height || k >= width) continue
         rows[r]![k] = c.value ?? null
         if (c.formula) {
-          formulas[`${columnLabel(c.column)}${c.row + 1}`] = c.formula.startsWith('=')
-            ? c.formula
-            : `=${c.formula}`
-          if (c.value === undefined || c.value === null)
+          const address = `${columnLabel(c.column)}${c.row + 1}`
+          formulas[address] = c.formula.startsWith('=') ? c.formula : `=${c.formula}`
+          if (
+            c.formula.includes(':') &&
+            scanSheetRanges(c.formula).some(({ first }) => first.qualifier?.last)
+          )
+            held.add(address)
+          else if (c.value === undefined || c.value === null)
             pending.push({ row: c.row, column: c.column })
         }
       }
@@ -338,15 +353,24 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         const box = boundingBox(pending)
         const evaluated = await recalcRangeForRead(client, path, meta.name, box, pending.length)
         notEvaluated = evaluated.notEvaluated
+        if (notEvaluated) warnings.push(notEvaluatedWarning(notEvaluated))
         const cells = evaluated.cells
         for (const cell of cells) {
           const r = cell.row - bounds.startRow
           const k = cell.column - bounds.startColumn
           if (r < 0 || k < 0 || r >= height || k >= width) continue
+          const address = `${columnLabel(cell.column)}${cell.row + 1}`
+          if (cell.formatted === UNPARSED_RESULT) held.add(address)
+          if (held.has(address)) continue
           if (rows[r]![k] === null && cell.formatted !== '')
             rows[r]![k] = cell.boolean ?? cell.number ?? cell.formatted
         }
       }
+      if (!arrays.length && held.size)
+        warnings.push({
+          code: 'formula_not_evaluated',
+          message: `${list([...held])}: the engine does not calculate these formulas (3D references, unions). They show stored results when available. Recalculate in Excel.`,
+        })
       const rangeLabel = `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}:${columnLabel(bounds.endColumn)}${bounds.endRow + 1}`
       const stats = opts.stats
         ? sheetStats(wb, meta, result, rows, formulas, rangeLabel)
@@ -387,7 +411,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         rowsTotal,
         ...(wider ? { columnsShown: width, columnsTotal: meta.columnCount } : {}),
         ...(keptColumns ? { columns: keptColumns.map(columnLabel) } : {}),
-        features: sheetFeatures(wb, meta, result),
+        features: sheetFeatures(wb, meta, result, bounds.startRow, lastRow),
         ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
         ...(warnings.length ? { warnings } : {}),
       }
@@ -628,7 +652,13 @@ function areaLabel(a: CellArea): string {
 }
 
 /** Structure the values alone do not show: panes, filter, visuals and rules for the sheet; merges and links for the range. */
-function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult): SheetFeatures {
+function sheetFeatures(
+  wb: OpenedWorkbook,
+  meta: SheetMeta,
+  result: RangeResult,
+  firstRow: number,
+  lastRow: number,
+): SheetFeatures {
   const dvFile = {
     definedNames: wb.definedNames ?? [],
     sheets: wb.sheets.map((sheet) => ({ name: sheet.name, tables: sheet.tables ?? [] })),
@@ -647,17 +677,29 @@ function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult)
         title: v.chart!.title,
         types: v.chart!.chartTypes,
         series: v.chart!.series.length,
+        ...(v.chart!.chartTypes.length > 1
+          ? {
+              seriesPlots: v.chart!.series.map(({ plot, secondaryAxis }) => ({
+                plot,
+                secondaryAxis,
+              })),
+            }
+          : {}),
         anchor: `${columnLabel(v.anchor.fromColumn)}${v.anchor.fromRow + 1}`,
       })),
     visuals: (wb.visuals ?? [])
-      .filter((v) => v.sheetId === meta.id && v.kind !== 'chart')
+      .filter((v) => v.sheetId === meta.id && v.kind !== 'chart' && v.kind !== 'group')
       .map((v) => ({
         id: v.id,
         kind: v.kind,
         anchor: `${columnLabel(v.anchor.fromColumn)}${v.anchor.fromRow + 1}`,
         ...(v.text ? { text: v.text } : {}),
       })),
-    tables: (meta.tables ?? []).map((t) => ({ name: t.name ?? null, range: areaLabel(t.range) })),
+    tables: (meta.tables ?? []).map((t) => ({
+      name: t.name ?? null,
+      range: areaLabel(t.range),
+      filter: t.autoFilterXml ? (t.filterActive ? 'active' : 'on') : 'off',
+    })),
     pivots: (meta.pivotTables ?? []).map((p) => p.outputRef),
     conditionalFormats: (result.conditionalRules ?? []).map((rule) => {
       const dxf = rule.dxfIndex === undefined ? undefined : wb.dxfStyles?.[rule.dxfIndex]
@@ -680,6 +722,7 @@ function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult)
     }),
     hyperlinks: result.hyperlinks?.length ?? 0,
     notes: meta.comments?.length ?? 0,
+    hiddenRows: hiddenRowsInRange(meta, result, firstRow, lastRow).size,
     hiddenColumns: (meta.columnWidths ?? [])
       .filter((w) => w.hidden)
       .reduce((n, w) => n + (w.endColumn - w.startColumn + 1), 0),

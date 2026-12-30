@@ -127,9 +127,8 @@ into the picture's drawing in that editor's paragraphs, so the save writes it in
 `w:txbxContent` or the header part, every other byte of the drawing kept; a rewritten header
 part keeps its root's namespace declarations. The commands that write new picture bytes
 (Remove Background, Crop, Replace Picture, Edit Picture and Edit Picture in New Tab) stay with
-body pictures: a text box's paragraphs are written back into the shape's XML, which has no way
-to add picture bytes, and a header's editor closes when the user leaves it for a dialog or a
-tab, so the result would have nothing to land in.
+body pictures. Pasting from Word can add picture bytes directly in a text box or header
+without leaving the editor for a dialog or tab.
 
 - `a run picture in a text box resizes in its sub-editor and saves into the text box's XML`
 - `a run picture in a header resizes in its editor and saves into the header part`
@@ -179,18 +178,30 @@ its distance to the offset the picture has and keeps its bases: one placed verti
 page or a margin stays with its anchor paragraph. A picture without an offset (in line with text,
 aligned, or new) is measured from the column where it is drawn, so out of an indented paragraph it
 lands where it is dropped, and the save writes that place; an anchored text box is measured the
-same way. Set in line with text or given a gallery place, a picture gives up its offset and the
-base it counted from together (`NO_OWN_PLACE`). Not yet: a block's page-edge X in a
-later text column, and the bases the parse does not hand on (`character`, `leftMargin`,
-`rightMargin`, `insideMargin`, `outsideMargin`), which are drawn from the column.
+same way. The base of an alignment (`margin`, `page`) goes with it: a wrapped picture block is drawn
+at its paragraph, not at that base's top, so an offset from the base would move it, and would keep
+it on the page when the text above grows. Dragged, it counts from the column and the paragraph and
+goes with the text; the column is the text column of the paragraph it is dropped beside, in a
+section of several columns too. What Word writes when an aligned picture is dragged was not checked.
+Set in line with text or given a gallery place, a picture gives up its offset and the base it counted
+from together (`NO_OWN_PLACE`). A picture aligned in the margin stays there when only its text wrap
+or stacking changes, and when its place in the gallery is pressed again. Not yet: a block's page-edge or margin X in a later text column, a
+block's vertical alignment in the page or the margin (its centre and bottom), and the bases the parse
+does not hand on (`character`, `leftMargin`, `rightMargin`, `insideMargin`, `outsideMargin`), which
+are drawn from the column.
 
 Acceptance (`apps/docs/tests/block-picture-frame.test.ts`):
 
 - `a picture dragged out of an indented paragraph lands where it is dropped`
 - `a wrapped picture block placed from the page edge is drawn from it`
 - `a picture block placed from the page keeps that base through a drag and its save`
-- `a picture block aligned in the margin saves the place it is dragged to`
+- `a picture block aligned in the <margin or page> saves the place it is dragged to`
+- `a picture in the second text column, dropped in <column>, counts from that column`
+- `a picture aligned in the page and given the same place in the gallery is aligned in the margin`
+- `a dragged picture block with a base of its own for each axis is copied where it is`
+- `a locked picture block aligned in the margin is dragged from where it is drawn`
 - `a picture placed from the page, then <change>, forgets the page`
+- `a picture aligned in the margin stays there through <change>`
 - `a text box aligned <side>, drawn at <x>, is dragged from there`
 - `a new picture saves the place it is dragged to`
 - E2E (`e2e/web/docs-picture-select.spec.ts`): `Docs a picture block dragged out of an indented

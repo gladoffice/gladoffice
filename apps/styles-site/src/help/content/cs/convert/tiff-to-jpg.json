@@ -31,7 +31,7 @@
       "text": "Vícestránkový TIFF se otevře jen jako největší stránka. Ostatní stránky se nepřevádějí."
     },
     {
-      "text": "Velké skeny se při otevření zmenší na 4096 pixelů na delší straně."
+      "text": "Velké obrázky se otevřou zmenšené. Chrome a Edge v počítači: 8192 px na stranu, celkem 50 megapixelů. Jinde: 4096 px na stranu."
     },
     {
       "text": "16bitový TIFF se omezí na 8 bitů na kanál."

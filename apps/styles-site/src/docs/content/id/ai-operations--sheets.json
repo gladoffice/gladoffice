@@ -48,5 +48,7 @@
   "0daa3c2a41795e1e": "hapus kolom lembar penuh; tabel mempertahankan setidaknya satu kolom",
   "a72e5304fd5ce963": "kembalikan tabel menjadi rentang biasa (sel dan formatnya tetap); ditolak jika rumus, nama terdefinisi, atau tabel pivot merujuknya berdasarkan nama",
   "0c814fa3d28dce05": "visualId: ID bentuk dari sheet read (features.visuals); text mengganti teksnya (satu baris per paragraf), fillColor mengganti isiannya, anchorCell memindahkannya tanpa mengubah ukuran",
-  "0bf4850b56ac00bd": "visualId: ID gambar atau bentuk dari sheet read (features.visuals), atau ID atau komponen bagan (features.charts)"
+  "0bf4850b56ac00bd": "visualId: ID gambar atau bentuk dari sheet read (features.visuals), atau ID atau komponen bagan (features.charts)",
+  "a149a14e2071bf7b": "menyalin sumber ke target seperti copyRange (referensi relatif bergeser, rumus di tempat lain yang membaca blok itu tidak ikut), lalu mengosongkan sel sumber dengan mempertahankan formatnya; sourceSheet untuk sheet lain; keduanya tidak boleh tumpang tindih",
+  "2c2f61ab4fd6835e": "Kunci pertama (byColumn dan order) adalah kunci utama. Kunci selanjutnya di thenBy menentukan urutan bila nilainya sama. Jika semua nilai kunci sama, pertahankan urutan awal. Setiap baris di rentang yang dipilih dipindahkan secara utuh. hasHeader mempertahankan posisi baris pertama; rumus yang hanya merujuk ke sel di barisnya sendiri (misalnya total baris =SUM(B2:D2)) ikut berpindah. Rumus yang merujuk ke baris lain di blok ditolak. Teks diurutkan menurut bahasa wilayah komputer ini, “item 2” sebelum “item 10”"
 }

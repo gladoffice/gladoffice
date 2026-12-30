@@ -44,7 +44,7 @@
       "text": "Font, warna, ukuran, tata letak halaman, header, dan footer tidak dipertahankan: Markdown tidak memiliki tempat untuknya."
     },
     {
-      "text": "Tabel dengan sel gabungan, atau lebih dari satu paragraf dalam sel, menjadi tabel Markdown sederhana: sel tidak lagi digabung dan hanya paragraf pertama setiap sel dipertahankan. Pemberitahuan setelah penyimpanan menyebutkan tabel itu."
+      "text": "Tabel dengan sel gabungan, atau lebih dari satu paragraf dalam sel, menjadi tabel Markdown sederhana: sel tidak lagi digabung dan paragraf di setiap sel disambung dengan spasi. Pemberitahuan setelah penyimpanan menyebutkan tabel itu."
     },
     {
       "text": "Gambar yang tidak bisa ditanam Markdown menjadi teks alternatifnya, dan catatan memberi tahu hal itu."
@@ -57,7 +57,7 @@
     {
       "h2": "Lanjutkan bekerja di Markdown",
       "paragraphs": [
-        "Setelah Simpan Sebagai, dokumen Word tetap di tabnya; berkas `.md` adalah salinan terpisah. Untuk melanjutkan pekerjaan di Markdown, buka salinan itu melalui File › Buka…: aplikasi Dokumen mengeditnya sebagai dokumen berformat, dan setiap Simpan menulis Markdown. Untuk melihat dan mengedit sumbernya, buka salinan itu di [Kode & Teks](apps/text)."
+        "Setelah Simpan Sebagai, dokumen Word tetap di tabnya; berkas `.md` adalah salinan terpisah. Untuk melanjutkan pekerjaan di Markdown, buka salinan itu melalui File › Buka dengan › Dokumen. Salinan itu diedit sebagai dokumen berformat, dan setiap Simpan menulis Markdown. Untuk melihat dan mengedit sumbernya, buka salinan itu di [Kode & Teks](apps/text)."
       ]
     }
   ],

@@ -3,6 +3,7 @@
 import type { RefObject, Dispatch, SetStateAction } from 'react'
 import { EditorNotReadyError } from '@gladoffice/platform'
 import type { ChromeActions } from '../../chrome/types'
+import { hasOpenEntry } from '../cell-entry'
 import { afterFullLoad } from '../after-full-load'
 import { liveDelimitedSaveWouldLose } from '../delimited-save'
 import { preloadEntireWorkbook } from '../univer-sync'
@@ -14,9 +15,7 @@ import type { WorkbookReadContext } from '../ai/workbook-readers'
 import {
   pivotFieldOptions as pivotFieldOptionsImpl,
   getSourceRange as getSourceRangeImpl,
-  handleCreatePivot as handleCreatePivotImpl,
   pivotEditInitial as pivotEditInitialImpl,
-  handleEditPivotApply as handleEditPivotApplyImpl,
   handleRefreshPivot as handleRefreshPivotImpl,
   handleCreateSlicer as handleCreateSlicerImpl,
   handleCreateTimeline as handleCreateTimelineImpl,
@@ -39,9 +38,6 @@ import {
   listDefinedNames as listDefinedNamesImpl,
   handleApplyFormula as handleApplyFormulaImpl,
   handleCreateSubtotal as handleCreateSubtotalImpl,
-  handleCreateConsolidate as handleCreateConsolidateImpl,
-  consolidateDefaultReference as consolidateDefaultReferenceImpl,
-  handleApplyAdvancedFilter as handleApplyAdvancedFilterImpl,
   handleInsertSymbol as handleInsertSymbolImpl,
   type DataToolsContext,
 } from '../data-tools-actions'
@@ -50,13 +46,9 @@ import { readLiveFunctionInfos } from '../function-catalog'
 import { routeChromeShortcut } from '../chrome-key-route'
 import { runCellsChoice } from '../insert-delete-cells'
 import type { StatusBarFunc } from '../status-bar-stats'
-import {
-  handleApplyHeaderFooter as handleApplyHeaderFooterImpl,
-  type PageLayoutContext,
-} from '../header-footer-apply'
+import { type PageLayoutContext } from '../header-footer-apply'
 import { activeSheetCsvRequest, withSaveStatus, type CsvExportContext } from '../csv-export'
 import { t } from '../i18n/locale'
-import { solveGoalSeek } from '../goal-seek'
 import { watchKey, type WatchCell, type WatchRowValue } from '../watch-cells'
 import type { DefinedNameRow, DefinedNameAction } from '../dialog-models'
 import type { ChartDialogKind, ChartEditData, ChartVectorRead } from '../WorkbookVisuals'
@@ -108,6 +100,29 @@ interface ChromeActionDeps {
   readonly watchCells: readonly WatchCell[]
   readonly setWatchOpen: Dispatch<SetStateAction<boolean>>
 }
+
+// each one by its name, as in visuals-loader.ts
+async function fetchDialogActions() {
+  const {
+    handleApplyAdvancedFilter,
+    consolidateDefaultReference,
+    handleCreateConsolidate,
+    handleApplyHeaderFooter,
+    headerFooterOfSheet,
+    handleCreatePivot,
+    handleEditPivotApply,
+  } = await import('../dialog-actions')
+  return {
+    handleApplyAdvancedFilter,
+    consolidateDefaultReference,
+    handleCreateConsolidate,
+    handleApplyHeaderFooter,
+    headerFooterOfSheet,
+    handleCreatePivot,
+    handleEditPivotApply,
+  }
+}
+let dialogActions: Awaited<ReturnType<typeof fetchDialogActions>>
 
 // The chrome calls these at event time; they close over this render's state.
 export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
@@ -169,26 +184,9 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       (await import('../page-layout-actions')).workbookSheets(pageLayoutContext()),
     csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
     textSaveRequest: (format, source) =>
-      withSaveStatus(csvExportContext(), format, async () => {
-        const context = csvExportContext()
-        if (format === 'json')
-          return (await import('../table-export')).activeSheetJsonRequest(context, source)
-        const state = context.lazyWorkbookRef.current
-        const file = state?.file
-        const sheetId = univerRef.current?.univerAPI
-          .getActiveWorkbook()
-          ?.getActiveSheet()
-          ?.getSheetId()
-        const form =
-          source !== undefined && file?.textDelimiter
-            ? (await import('../csv-source')).csvForm(source, file, format, () =>
-                sheetId === file.sheets[0]?.id
-                  ? (state?.editJournal.cellMoves.get(sheetId ?? '') ?? [])
-                  : undefined,
-              )
-            : undefined
-        return activeSheetCsvRequest(context, format, form)
-      }),
+      withSaveStatus(csvExportContext(), format, async () =>
+        (await import('../../web/text-save')).textRequest(csvExportContext(), format, source),
+      ),
     htmlExportRequest: async () =>
       (await import('../table-export')).workbookHtmlRequest(csvExportContext()),
     prepareDelimitedSave: async () => {
@@ -200,6 +198,10 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     },
     toggleStatusBarFunc: toggleStatusBarStat,
     isCellEditing,
+    hasOpenEntry: () => {
+      const runtime = univerRef.current
+      return hasOpenEntry(runtime?.univerAPI.getActiveWorkbook(), runtime)
+    },
     routeShortcut: (event) => routeChromeShortcut(univerRef.current, event),
     runAiPreset,
     sortColumns: sortColumnOptions,
@@ -207,9 +209,12 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     definedNameAction: handleDefinedNameAction,
     pivotFields: (sourceRange) => pivotFieldOptionsImpl(pivotContext(), sourceRange),
     sourceRange: () => getSourceRangeImpl(pivotContext()),
-    createPivot: (config) => handleCreatePivotImpl(pivotContext(), config),
+    loadDialogActions: async () => {
+      dialogActions = await fetchDialogActions()
+    },
+    createPivot: (config) => dialogActions.handleCreatePivot(pivotContext(), config),
+    editPivot: (config) => dialogActions.handleEditPivotApply(pivotContext(), config),
     pivotEditSeed: () => pivotEditInitialImpl(pivotContext()),
-    editPivot: (config) => handleEditPivotApplyImpl(pivotContext(), config),
     refreshPivot: () => handleRefreshPivotImpl(pivotContext()),
     activeCell: () => activeCellLabelImpl(dataToolsContext()),
     anchorValue: anchorCellValue,
@@ -232,12 +237,18 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       return runtime ? readLiveFunctionInfos(runtime) : []
     },
     createSubtotal: (config) => handleCreateSubtotalImpl(dataToolsContext(), config),
-    createConsolidate: (config) => handleCreateConsolidateImpl(dataToolsContext(), config),
-    consolidateDefault: () => consolidateDefaultReferenceImpl(dataToolsContext()),
-    applyHeaderFooter: (result) => handleApplyHeaderFooterImpl(pageLayoutContext(), result),
-    goalSeek: (setCell, toValue, byCell) => {
+    createConsolidate: (config) =>
+      dialogActions.handleCreateConsolidate(dataToolsContext(), config),
+    consolidateDefault: () => dialogActions.consolidateDefaultReference(dataToolsContext()),
+    applyAdvancedFilter: (criteria) =>
+      dialogActions.handleApplyAdvancedFilter(dataToolsContext(), criteria),
+    headerFooter: () => dialogActions.headerFooterOfSheet(pageLayoutContext()),
+    applyHeaderFooter: (result) =>
+      dialogActions.handleApplyHeaderFooter(pageLayoutContext(), result),
+    goalSeek: async (setCell, toValue, byCell) => {
+      const { solveGoalSeek } = await import('../goal-seek')
       const runtime = univerRef.current
-      if (!runtime) return Promise.reject(new Error(t('appWorkbookNotReady')))
+      if (!runtime) throw new Error(t('appWorkbookNotReady'))
       return solveGoalSeek(runtime, { setCell, toValue, byCell })
     },
     protectedRanges: protectedRangesSnapshot,
@@ -246,7 +257,6 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       const runtime = univerRef.current
       if (runtime) runCellsChoice(runtime, mode, choice)
     },
-    applyAdvancedFilter: (criteria) => handleApplyAdvancedFilterImpl(dataToolsContext(), criteria),
     insertSymbol: (char) => handleInsertSymbolImpl(dataToolsContext(), char),
     insertIcon: (dataUrl, size, name) => handleInsertIconImpl(visualContext(), dataUrl, size, name),
     insertEquation: (dataUrl, width, height) =>

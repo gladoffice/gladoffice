@@ -51,7 +51,7 @@
           "text": "Příkaz Uložit ponechá soubor TGA ve formátu TGA a příkaz Uložit jako nabídne TGA pro libovolný obrázek. Soubor se zapíše s kódováním délek běhů a s hloubkou 32 bitů, nebo 24 bitů, pokud v obrázku není nic průhledného."
         },
         {
-          "text": "TGA obsahuje jedinou vrstvu, proto se při zápisu vícevrstvého obrázku vrstvy sloučí do jedné. Obrázek s delší stranou přes 4096 px se otevře zmenšený."
+          "text": "TGA obsahuje jedinou vrstvu, takže vícevrstvý obrázek se v souboru sloučí. Velké obrázky se otevřou zmenšené. Chrome a Edge v počítači: 8192 px na stranu, celkem 50 megapixelů. Jinde: 4096 px na stranu."
         },
         {
           "text": "Doplňkové údaje, které může obsahovat soubor verze 2.0, například jméno autora a miniatura, se nečtou a nejsou ani v uloženém souboru."

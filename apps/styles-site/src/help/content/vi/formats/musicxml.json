@@ -52,7 +52,7 @@
       "h2": "GladOffice đọc thế nào",
       "paragraphs": [
         "Ứng dụng Âm nhạc và bản nhạc đọc MusicXML 3.x và 4.0 không yêu cầu mạng, chuyển thành bản nhạc riêng. Giữ nốt, bè, nối, chùm nốt, nốt láy, nhắc lại, khung kết, cường độ, luyến, hoa mỹ, ký hiệu pedal và lời.",
-        "Bỏ bố trí trang, ngắt hệ khuông, hướng thân nốt, nhóm móc, phông, màu và khóa: ứng dụng tự dàn lại cho màn hình, PDF. Ngón bấm và glissando bị bỏ, liệt kê trong báo cáo chuyển đổi."
+        "Bỏ bố trí trang, ngắt hệ khuông, hướng thân nốt, nhóm móc, phông và màu: ứng dụng tự dàn lại cho màn hình, PDF. Ngón bấm và glissando được giữ để xuất MusicXML."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "Bản nhạc có trông giống trong chương trình ký âm không?",
-      "a": "Nốt giống, trang thì không. GladOffice bỏ bố cục, ngắt hệ khuông, hướng thân nốt, khóa trong tệp rồi tự dàn. Nốt được ghi theo giọng, nên cách ghi đồng âm như Sol giáng trong giọng thăng hiển thị thành Fa thăng."
+      "a": "Nốt giống, trang thì không. GladOffice bỏ bố cục, ngắt hệ khuông, hướng thân nốt trong tệp rồi tự dàn. Cách viết nốt theo tệp hoặc theo giọng."
     },
     {
       "q": "Tôi có thể mở tệp MuseScore không?",

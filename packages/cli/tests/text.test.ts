@@ -248,3 +248,21 @@ describe('gladoffice text', () => {
     expect(missing.json().code).toBe('missing_argument')
   })
 })
+
+it('reads and converts legacy CSV without rewriting its encoding', async () => {
+  for (const bytes of [
+    Buffer.from('city,count\nAgaña,1\nRéunion,2\nLaâyoune,3', 'latin1'),
+    Buffer.from('\ufeffcity,count\nAgaña,1', 'utf16le'),
+  ]) {
+    const path = file(bytes, 'names.csv')
+    const out = join(tempDir(), 'names.json')
+    expect((await run(['convert', path, '--to', 'json', '--out', out])).code).toBe(0)
+    expect(readFileSync(out, 'utf8')).toContain('Agaña')
+    expect((await run(['text', 'read', path])).stdout).toContain('Agaña')
+    expect((await run(['text', 'diff', path, '--from', file('old')])).stdout).toContain('Agaña')
+    expect((await apply(path, [{ op: 'insert', line: 1, text: 'new' }])).json().code).toBe(
+      'unsupported',
+    )
+    expect(readFileSync(path)).toEqual(bytes)
+  }
+})

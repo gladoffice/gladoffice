@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { readFileSync, readSync, statSync } from 'node:fs'
 import {
+  unknownFieldMessage,
   normalizeOps,
   opAliasIndex,
   type GuideDomain,
@@ -10,7 +11,7 @@ import {
 import { flagString, type ParsedArgs } from './args'
 import { resolveInput, type PathContext } from './fs'
 import { MAX_TRANSFER_BYTES } from './mcp/files'
-import { CliError, EXIT } from './result'
+import { CliError, EXIT, type Warning } from './result'
 
 /** Same ceiling as MCP file transfers: decks inline pictures as base64 in addPicture.bytes. */
 export const MAX_OPS_BYTES = MAX_TRANSFER_BYTES
@@ -63,7 +64,29 @@ export function readOpsInput(
   return { text: readFileSync(path, 'utf-8'), source: path }
 }
 
-export function parseOpsJson(text: string, source: string): unknown[] | null {
+export function warnUnknownFields(
+  warn: (warning: Warning) => void,
+  value: object,
+  fields: string[],
+  path = '',
+  suggestions?: Record<string, string>,
+) {
+  for (const key of Object.keys(value)) {
+    if (fields.includes(key)) continue
+    const suggestion = suggestions && Object.hasOwn(suggestions, key) ? suggestions[key] : undefined
+    warn({
+      code: 'unknown_field',
+      message: unknownFieldMessage(key, fields, path) + '; ignored',
+      ...(suggestion ? { suggestion } : {}),
+    })
+  }
+}
+
+export function parseOpsJson(
+  text: string,
+  source: string,
+  warn?: (warning: Warning) => void,
+): unknown[] | null {
   let parsed: unknown
   try {
     parsed = JSON.parse(text)
@@ -75,16 +98,20 @@ export function parseOpsJson(text: string, source: string): unknown[] | null {
       { reason: 'invalid_json' },
     )
   }
-  return Array.isArray(parsed)
-    ? parsed
-    : parsed && typeof parsed === 'object' && Array.isArray((parsed as { ops?: unknown }).ops)
-      ? (parsed as { ops: unknown[] }).ops
-      : null
+  if (Array.isArray(parsed)) return parsed
+  if (!parsed || typeof parsed !== 'object' || !('ops' in parsed) || !Array.isArray(parsed.ops))
+    return null
+  if (warn) warnUnknownFields(warn, parsed, ['ops'])
+  return parsed.ops
 }
 
 /** `[op, …]` or `{ "ops": [op, …] }` from --ops text: a non-empty array, else a usage error. */
-export function parseOpsArray(text: string, source: string): unknown[] {
-  const ops = parseOpsJson(text, source)
+export function parseOpsArray(
+  text: string,
+  source: string,
+  warn?: (warning: Warning) => void,
+): unknown[] {
+  const ops = parseOpsJson(text, source, warn)
   if (!ops?.length)
     throw new CliError(EXIT.usage, `${source}: expected a non-empty array of ops`, undefined, {
       reason: 'invalid_argument',

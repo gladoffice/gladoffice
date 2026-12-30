@@ -5,6 +5,7 @@ import { PdfError } from '../errors';
 import type { PdfDocument } from '../pdfium/document';
 import { getPageBoxes } from '../pdfium/pages';
 import { withAlloc, writeF32 } from '../pdfium/memory';
+import { pageObject } from './page-labels';
 import { scaleAnnotationGeometry } from './page-tools-annotations';
 
 export interface PaperSize {
@@ -46,6 +47,9 @@ export function scalePagesToPaper(doc: PdfDocument, target: PaperSize): void {
       });
     }
     scaleAnnotationGeometry(doc, page, plan.scale);
+    const scales = (doc.scrub.scales ??= new Map());
+    const num = pageObject(doc, plan.index);
+    scales.set(num, (scales.get(num) ?? 1) * plan.scale);
     m.FPDFPage_SetMediaBox(
       page,
       plan.left,

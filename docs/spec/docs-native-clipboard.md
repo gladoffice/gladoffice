@@ -5,10 +5,11 @@
 The native Svelte entry preserves the browser's trusted clipboard pipeline.
 Copying a formatted document selection with the platform Copy shortcut and pasting
 with the platform Paste shortcut retains supported formatting. Paste as plain
-text inserts only text into an unformatted target. Each paste is undoable without
+text inserts only text into an unformatted target. Even two quick pastes undo separately without
 altering the copied source. Saving and reopening retains the resulting content.
 
 Acceptance: `Docs native clipboard shortcuts paste formatted and plain text with undo`.
+Unit test: `two quick pastes undo separately once the paste handler has loaded`.
 The browser test uses actual keyboard Copy/Paste and observes trusted paste events;
 it does not replace `navigator.clipboard` or synthesize a clipboard event. Existing
 Paste Special tests separately control browser clipboard capability failures and
@@ -44,7 +45,8 @@ latest copy; any other token, or none, leaves it empty as above
 DATE, a Zotero or EndNote citation…) comes back the same way: its instruction, code and
 other saved attributes are never read from pasted HTML, and a field copied within
 GladOffice is restored from its token, so a pasted citation is a second citation of the
-same source (docs-citation-fields.md).
+same source (docs-citation-fields.md). A field without a result, which is no text, comes back
+by a token too (`data-marker-clip`); without a token of the latest copy it leaves nothing.
 
 Acceptance:
 
@@ -59,7 +61,9 @@ Acceptance:
 **Own copies.** What a document cuts or copies comes back whole when it is pasted into the
 same document: equations, text boxes, charts, tables of contents, tables with their widths
 and borders, footnotes and endnotes, comments, bookmarks, fields, index entries, phonetic
-guides, tracked changes. The HTML still supplies none of it. The editor keeps the copied
+guides, tracked changes. Accept All settles the changes in both copies of a nested table
+on the page and in the saved file (`Accept All settles a pasted nested table on the page and after reopening`,
+`apps/docs/tests/tracked-everywhere.test.ts`). The HTML still supplies none of it. The editor keeps the copied
 slice in memory (`copies` in `math-clipboard.ts`, one per editor, never stored) and the
 copied HTML carries only a random token, `data-docs-clip`. A paste puts the kept slice in
 place of what the HTML parsed to when the token is the one of the editor's latest copy and
@@ -76,35 +80,70 @@ a paste in another document makes a tracked insertion.
 A pasted block is a new block, with new revision ids. After a cut, notes, comments and
 bookmarks keep their names, so a cut footnote or comment survives its paste. What the
 document still holds when the paste arrives (after a copy, a second paste, or a cut that
-Track Changes only marked) is not held twice:
+Track Changes only marked) is not held twice; what the paste replaces is no longer held, unless
+Track Changes keeps it:
 
 - a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
   body joins the list with its mark, and Undo and Redo take it out and back;
 - a footnote, endnote or comment deleted since the copy is left out of the paste;
-- a bookmark or content control stays with the original. A bookmark whose paragraph is empty in
-  the document, as its text alone was cut, is no original: the paste takes it off that line and
-  gives it to the pasted paragraph, or to the one the text joined.
+- a field (a cross-reference, a citation, a merge field…) is copied under a new id, so the copy
+  beside the original stays a field of its own, and so does a piece cut out of a result
+  (docs-source-roundtrip.md, Every field written once); what a drag drops likewise;
+- a content control in a line of text, a check box too, is copied as a control of its own. One rule
+  as a paste or drop lands (`withoutHeld`): a control it brings whose id, or binding when it has no
+  id, also stands in what stays of the document loses both, wherever it lands; the original is
+  not touched (Word keeps a copy bound and gives it a new id). So a control cut and pasted, or
+  dragged, keeps them, and a part of one leaves them with the rest. Text deleted under Track Changes
+  does not count as staying. The parts Enter makes of a control look bound until the save, which
+  leaves the id and binding to the first with text (`writeDataBindings`). Controls the file itself
+  holds twice stay as they are;
+- text pasted into the control it was copied from is that control's text, and an item pasted
+  inside its repeating section is one more item of it;
+- a content control around a paragraph stays there, with its binding, when only the text is cut
+  and pasted back or elsewhere. Cutting the paragraph itself takes the control along.
+- a bookmark stays with the original. A bookmark
+  whose paragraph is empty in the document, as its text alone was cut, is no original: the paste
+  takes it off that line and gives it to the pasted paragraph, or to the one the text joined.
 
-A comment over several paragraphs is copied only with both its ends. A table pasted with the
-caret in another table goes into that table's cells.
+A header, a footer, a copied note and a text box take the text of a control only. A comment over
+several paragraphs is copied only with both its ends. A table pasted with the caret in another
+table goes into that table's cells. The selection ends at the cell covering the bottom right corner,
+even when it starts in a row above (`a pasted vertical merge at the bottom right stays selected and reopens merged`).
+An opened table the document no longer holds when it is pasted
+(a cut one) is the same table at a new place, so it keeps everything the file has in it, controls
+around its cells' paragraphs and their ids included; not when it goes into another table or a list,
+or comes out of a control over several blocks.
 
 A protected block (equation, text box, chart, table of contents) remembers the opened block
 it comes from (`copyOf`) and saves from that block's XML, with the changes made to it. When
 the opened block is gone from the document, the pasted one takes its place, a chart's changed
 data included. A pasted block stands outside a content control over several blocks, which
-stays well formed around the blocks that stay. Pasted note marks are numbered again in
-document order, which Track Changes does not record.
+stays well formed around the blocks that stay. Moved instead (Alt+Shift+Up, a drag, the
+`moveBlocks` op), a block stays in its control: every control, a nested one too, is saved from its
+first block to its last in the order they now have, with what stands between them inside. Two
+controls whose blocks were mixed are saved one inside the other. Pasted note marks are numbered
+again in document order, which Track Changes does not record.
+
+A copied chart names the original's data part while both show the same data. Once one of them
+is changed, the save gives the copy a chart part, workbook, style and colours of its own
+(`glad/chart-copy.ts` in the engine). Its pictures and a linked workbook stay shared.
+Copying the relationships alone does not load the workbook editor.
 
 Known limits:
 
-- a chart copied from an opened file shares the original's data part: data changed in the
-  copy, while the original is still there, is not saved;
-- content controls inside the cells of a pasted table are lost; their text stays;
-- a pasted table keeps its text, merged cells, column widths and its cells' own borders, but is
-  saved with the default borders in place of its table-level ones (`convert/pm-table-model.ts`
-  does not hand them on), though the page shows them.
+- controls around whole paragraphs in the cells of a copied table stay with the original; the copy
+  has their text;
+- a copy made by dragging with Ctrl held shares the original's notes, comments and bookmarks;
+- Enter under Track Changes inside a control around a whole paragraph saves it without its data
+  binding; the text and the property's value are kept;
+- under Track Changes, the text alone of a bound paragraph cut and pasted leaves the control, no
+  longer bound, around the deleted text, and the property keeps its value;
+- a pasted table is saved with its text, merged cells, column widths, borders (its cells', its own,
+  or none where it has none) and column direction, but without its indent (`w:tblInd`): in a
+  document of an older Word version the editor holds it shifted by the cell margin.
 
-Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
+Acceptance (`packages/docs-core/tests/chart-copy.test.ts` for a copied chart's data,
+`apps/docs/tests/own-copy-paste.test.ts` for the rest):
 
 - `Docs cut and paste keeps a <kind>` for each kind above
 - `Docs cut and paste keeps a bookmark when its text alone is cut`
@@ -119,11 +158,50 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs paste of a copied comment brings its replies, each under its own id`
 - `Docs paste of one end of a commented range makes no comment`
 - `Docs paste of one word leaves the content control with the original`
+- `Docs cut and paste of a table keeps the content controls in its cells`
+- `Docs cut table with content controls pasted into a cell of another keeps its text`
+- `Docs paste of a copy of a line writes no content-control id twice`, and `of a table`
+- `Docs paste of a copied control beside the original makes one of its own`
+- `Docs Undo of a cut and paste of a line brings its content controls back`, and `of a table`
+- `Docs paste of a copied text box or note writes no content-control id twice`
+- `Docs paste in a header brings the text of a content control, not its id`
+- `Docs paste of a copy inside a bound control writes its new text to what it is bound to`
+- `Docs a copy of a bound control, or of a part of it, writes nothing to its property`
+- `Docs a bound control cut and pasted keeps its id and binding, through Undo and Redo`
+- `Docs cutting only the text of a bound paragraph leaves the binding on the original line`
+- `Docs pasting cut text back into its empty paragraph keeps the binding`
+- `Docs a copy of <a text box, a table> with a bound control in it is not bound`
+- `Docs Enter in a bound control leaves its id and binding to the first part`
+- `Docs Enter <inside, at the start of, at the end of> a bound paragraph keeps one id and binding`
+- `Docs a copy dragged above a bound control leaves the id and binding with the original`
+- `Docs <form> › <act> of the <part, whole>: the title is what the original shows, and Undo brings all back`
+- `Docs a bound control cut, undone and pasted, or pasted twice, has one binding`
+- `Docs a part of one of two bound controls pasted above both changes no title`
+- `Docs <a table, a table with a bound paragraph, a bound paragraph> dragged with Ctrl writes one id and binding`
+- `Docs the parts Enter makes of a bound control keep one id and binding when they are moved`
+- `Docs Enter at <offset> of a bound paragraph without an id keeps one binding`
+- `Docs a bound control moved under Track Changes keeps its id and binding at the new place`
+- `Docs a copied control with a Word 2013 binding is not bound`
+- `the save leaves an id and binding to the first control, and the file its own twins`
+- `Docs paste of a control or table over itself keeps its ids`
+- `Docs paste of a control over itself under Track Changes is no change`
+- `Docs paste of a copied item makes an item of the same repeating section, or a section of its own`
 - `Docs paste of a copied note under Track Changes marks no other note`
 - `Docs paste of a copied table inside another table leaves that one whole`
+- `Docs paste of a copied table with %s saves it as the original`
+- `Docs paste of a copied %s is a field of its own`
+- `Docs part of a %s cut and pasted takes no text between into it`
+- `Docs a drag makes a field of its own (a copy: %s)`
+- `Docs a whole field cut and pasted, and its Undo, keep its code, flags and revisions`
 - `Docs paste of a copy leaves the bookmark and revision ids with the original`
 - `Docs saves the text changed in a pasted copy of a text box, and leaves the original`
 - `Docs keeps a control over several blocks well formed when a block is moved or copied`
+- `Docs a paragraph moved above the first of its control saves well formed, and Undo puts it back`
+- `saves well formed with each block in its control` (every order of the blocks, also with one
+  deleted or changed) and `a protected block cut out of an inner control leaves its tags behind`
+  (`apps/docs/tests/sdt-toc.test.ts`)
+- `docs apply moves the last block of a content control above its first and keeps the control`
+  (`packages/cli/tests/docx-move-control.test.ts`)
 - `Docs paste restores nothing from a forged or stale token`
 - `Docs paste takes nothing from a copy whose text was changed outside`
 - `Docs paste in a header leaves no copy to a later paste in the body`
@@ -169,7 +247,8 @@ Acceptance:
 Pasted content never adds a third-party request or foreign CSS to the page, whatever
 headers the host serves (the app's CSP is a second wall, not the first). A pasted
 inline picture keeps only a `data:` image (or a picture of the open document) from
-its `src`. Colours reach inline styles only as
+its `src`. A data image pasted from Markdown without dimensions saves at its natural size.
+Colours reach inline styles only as
 six hex digits (an OOXML highlight also by its name): run colour, highlight, shading,
 outline, glow and border; paragraph shading and border lines; table fill, cell fill,
 cell text colour, cell and table border lines; list marker colour. This holds for
@@ -181,6 +260,7 @@ Paragraph and table cell alignment reach styles only as CSS `text-align` keyword
 Acceptance:
 
 - `Docs paste keeps a remote inline picture out of the page`
+- `a Markdown paste saves an embedded picture at its natural size`
 - `Docs paste keeps colours from clipboard payloads as hex values`
 - `Docs renders colours from an opened document only as hex values`
 
@@ -200,8 +280,12 @@ only the schema's attributes reach the page), but they vanished without a word.
 beside the HTML, which a browser gives to a paste by the keyboard (`text/rtf` of the paste
 event). `packages/docs-core/src/editor/paste-word.ts` takes them from there: PNG and JPEG,
 matched to the HTML's pictures by their order, in the line of text and in table cells, at the
-size the HTML gives. A picture cropped in Word pastes whole, at the same scale. Paste Options
-and the Paste Special field keep them. A header's or footer's editor takes them the same way.
+size the HTML gives, with its alternative text. A picture cropped in Word pastes whole, at
+the same scale. Paste Options and the Paste Special field keep them. Header, footer and text
+box editors take them the same way, with resize handles and Image Format available immediately.
+Replacing a copy changes only that copy, even in a table with a text box. A text box and
+its VML twin share the drawing. Headers and footers keep the picture when it floats,
+including on first and even pages and inside a text box.
 
 What cannot be had, on the web or in the desktop app:
 
@@ -213,8 +297,7 @@ What cannot be had, on the web or in the desktop app:
   several pictures in one drawing, and any one whose size in the RTF is not the HTML's (over 2 px
   and 3 % apart): a wrong picture is worse than a missing one;
 - the pictures of footnotes, endnotes and comments, which the two hold in different places;
-- pictures pasted into a text box, whose saved XML has no way to add a picture's bytes, and into
-  a header or footer before the code that reads pastes has loaded.
+- pictures pasted into a text box, header or footer before the code that reads pastes has loaded.
 
 HTML of nothing but one such picture then pastes the bitmap that is on the clipboard, on an
 empty line too. Every other paste leaves the picture out, keeps the text, and says: "Some images
@@ -240,6 +323,11 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `text and pictures from Word paste on a line with "<text>"`
 - `Paste Options keeps the pictures of a Word paste for the next choice`
 - `a picture in a table copied from Word stays in its cell`
+- `replacing a copied picture in a table with a text box changes only the copy`
+- `a picture pasted into a header stays when set in front of text`
+- `a footer text box keeps a pasted picture with square wrapping`
+- `pictures pasted from Word keep their alternative text in paragraphs and cells`
+- `a picture pasted from Word into a header can be resized immediately`
 - `a picture cropped in Word pastes whole, not squeezed into the cropped size`
 - `pictures the clipboard does not hold are named: <case>`
 - `a footnote’s picture never takes the place of one in the text`
@@ -247,6 +335,7 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `a floating picture has the size of its shape`
 - `missing pictures and linked ones are both named`
 - `a header names the pictures a Word paste leaves out`
+- `a text box saves the pictures of a Word paste and reopens them in place`
 - `a header takes the pictures of a Word paste from its RTF`
 - `Keep Text Only names no missing pictures`
 - `text between Word pictures survives beside a picture from another site`
@@ -260,7 +349,11 @@ borders`, `Docs a header takes the picture of a paste from Word`
 browser may refuse (the desktop app allows it for that click: desktop-electron.md,
 Permissions). They then say which keys paste, as those
 need no permission (`apps/docs/tests/paste-word-picture.test.ts`: `the ribbon’s Paste names the
-paste keys when the clipboard may not be read`).
+paste keys when the clipboard may not be read`). A ribbon paste or Paste Special tracks one
+place through the read and picture decoding. It leaves a newer selection in place and has
+its own Undo step (`ribbon paste undoes separately from typing at its target`,
+`typing elsewhere during picture decoding keeps the new caret`). In a header, footer or text box,
+the ribbon pastes a bitmap inline like Ctrl+V (`ribbon Paste puts a bitmap in the text box`).
 
 **Text fields.** A table cell inside a nested table, a chart's title and labels, a
 table of contents' title and page numbers, a field's text and other cells edited in
@@ -310,9 +403,9 @@ paste`.
 
 Numbering fonts from an opened DOCX use the same CSS font-name sanitization as
 text fonts. Character border spacing from clipboard payloads accepts finite
-numbers only. Pasted inline pictures embed their image bytes and dimensions into
+numbers only. Pasted inline pictures carry their bytes, dimensions and alternative text into
 the DOCX, including pictures between text inside table cells; their original
-clipboard XML is never accepted.
+clipboard XML is never accepted. Test: `an inline picture copied between Docs files keeps its alternative text`.
 
 Acceptance:
 

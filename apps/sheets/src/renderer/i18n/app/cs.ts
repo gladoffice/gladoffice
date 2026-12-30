@@ -192,8 +192,7 @@ export const cs = {
   appWorkbookNotReady: 'Sešit není připraven.',
   appOpenWorkbookFirst: 'Nejprve otevřete sešit.',
   appOpenXlsxFirst: 'Nejprve otevřete soubor XLSX.',
-  appPivotCreated:
-    'Kontingenční tabulka vytvořena v {cell} — do souboru se zapíše při uložení; uložením zpřístupníte průřezy, časové osy a aktualizaci.',
+  appPivotCreated: 'Kontingenční tabulka vytvořena v {cell}.',
   appPivotCreateFailed: 'Kontingenční tabulku se nepodařilo vytvořit.',
   appPutCursorInPivot: 'Umístěte kurzor do výstupu kontingenční tabulky, kterou chcete upravit.',
   appPivotNoCacheDef: 'Tato kontingenční tabulka nemá definici mezipaměti a nelze ji upravit.',
@@ -298,9 +297,9 @@ export const cs = {
   appMergeClearedNoUndo:
     'Sloučením se zachová jen první hodnota. {count, plural, one {Vymazána # buňka} few {Vymazány # buňky} many {Vymazáno # buňky} other {Vymazáno # buněk}}. Tato operace je příliš velká na to, aby šla vrátit zpět.',
   appPivotSheetNoStructural:
-    'Tento list obsahuje kontingenční tabulku — strukturální změny zatím nejsou podporovány.',
+    'Kontingenční tabulka na tomto listu by se neposunula spolu se svými buňkami — řádky a sloupce zde nelze vkládat ani odstraňovat a buňky nelze slučovat. Změnu proveďte na listu bez kontingenční tabulky, například v kopii dat.',
   appPivotSourceNoStructural:
-    'Kontingenční tabulka čte data z tohoto listu — řádky, sloupce a buňky zde nelze vkládat ani odstraňovat. Měňte hodnoty přímo, nebo pracujte s kopií na jiném listu.',
+    'Kontingenční tabulka čte data z tohoto listu — řádky sem vkládat lze, ale sloupce ani buňky ne, a nic nelze odstranit. Měňte hodnoty přímo, nebo pracujte s kopií na jiném listu.',
   appSaveErrPivotSourceShift:
     'Kontingenční tabulka čte data z listu, ve kterém byly vloženy nebo odstraněny řádky či sloupce — to nelze uložit. Vraťte tyto změny zpět a poté uložte.',
   appSaveSerializeFailed: 'Sešit nelze uložit; vaše úpravy zůstávají v otevřeném dokumentu',
@@ -320,7 +319,7 @@ export const cs = {
     'Tento list obsahuje kontingenční tabulku — přesouvání oblastí zatím není podporováno.',
   appMergeOverTable:
     'Výběr se překrývá s tabulkou Excelu — slučování buněk v tabulce zatím není podporováno.',
-  appTableFilterNoEdit: 'Filtr tohoto listu patří tabulce Excelu — jeho úpravu zatím nelze uložit.',
+  appTableFilterNoEdit: 'Tento filtr patří tabulce Excelu — tuto jeho změnu zatím nelze uložit.',
   appAutofillStreaming:
     'Automatické vyplnění do oblasti, která se stále načítá, zatím není povoleno.',
   appDvNeedsIndexed:
@@ -333,6 +332,8 @@ export const cs = {
     'Kopie zobrazí své grafy, obrázky a obrazce po uložení a opětovném otevření sešitu, a to v podobě, v jaké jsou nyní v souboru.',
   appDuplicateScopedNames:
     'Tento list má definované názvy s oborem listu — jeho duplikování zatím není podporováno.',
+  appDuplicateNeedsFullLoad:
+    'Duplikování listu vyžaduje režim úplného načtení — tento sešit je příliš velký a načítá se po částech.',
   appMoveRowsColsUnsaved:
     'Přesouvání celých sloupců zatím nelze v importovaných sešitech uložit — přesouvání celých řádků je podporováno.',
   appNoWorkbookOpen: 'Není otevřen žádný sešit.',
@@ -340,6 +341,12 @@ export const cs = {
   appDvListFromRange: 'Seznam (z oblasti {range})',
   appDvListTooLong:
     'Možnosti mají dohromady více než {max} znaků a takový soubor Excel neotevře. Zapište je do buněk a vyberte tuto oblast.',
+  appDvListChoice:
+    'V seznamu Excelu nesmí možnost obsahovat čárku ani začínat znakem =. Zapište možnosti do buněk a vyberte tuto oblast.',
+  appDvListLeftOut:
+    'Excel neumí uložit možnosti těchto rozevíracích seznamů, takže uložený soubor je na těchto místech nemá: {places}. Zapište možnosti do buněk a vyberte tuto oblast.',
+  appDvMultipleSaved:
+    'Seznam Excelu dovoluje v buňce jen jednu možnost, proto byly tyto seznamy uloženy jako běžné rozevírací seznamy: {places}.',
   appDvMessageTooLong:
     'Zpráva může mít nejvýše {max} znaků, stejně jako v Excelu. Zbytek se nezachová.',
   appRuleBrokenRef: 'Neplatný odkaz (#REF!) — toto pravidlo se nikdy nemůže uplatnit',
@@ -369,8 +376,11 @@ export const cs = {
   appPictureBadType: 'Podporovány jsou pouze obrázky PNG, JPEG nebo GIF.',
   appPictureInserted: 'Obrázek vložen — do souboru se zapíše při uložení (⌘S).',
   appTableNeedsRows: 'Tabulka potřebuje řádek záhlaví a alespoň jeden datový řádek.',
+  appTableTotalsRow: 'Řádek souhrnů tabulky nelze odstranit ani přesunout.',
+  appTableMoveAcrossSheets:
+    'Sheets neumí přesunout tuto tabulku na jiný list. Chcete-li zachovat původní tabulku, použijte příkaz Kopírovat.',
   appTableTooWide: 'Tabulka může mít nejvýše 1 000 sloupců.',
-  appTableNameUsed: 'Název tabulky „{name}“ už byl v této relaci použit.',
+  appTableNameUsed: 'V tomto sešitu už existuje tabulka nebo název „{name}“.',
   appTableOverlapsSession: 'Oblast se překrývá s tabulkou „{name}“ vytvořenou v této relaci.',
   appTableOverlapsFilter:
     'Oblast se překrývá s automatickým filtrem listu ({range}) — nejprve filtr vypněte; tabulka má vlastní tlačítka filtru.',
@@ -397,7 +407,7 @@ export const cs = {
     'Výstup kontingenční tabulky by se překrýval s existující kontingenční tabulkou na cílovém listu.',
   appPivotOverlapSession:
     'Výstup kontingenční tabulky by se překrýval s kontingenční tabulkou „{name}“ vytvořenou v této relaci.',
-  appPivotNameUsed: 'Název kontingenční tabulky „{name}“ už byl v této relaci použit.',
+  appPivotNameUsed: 'V tomto sešitu už existuje kontingenční tabulka „{name}“.',
   appActiveCellFallback: 'aktivní buňka',
   appFormulaStartsEquals: 'Vzorec začíná znakem „=“.',
   appUnbalancedParens: 'Nevyrovnané závorky — dokončete argumenty.',
@@ -489,6 +499,10 @@ export const cs = {
   appSortedCustom: 'Seřazeno podle vašich vlastních úrovní.',
   appDedupeNeedsFullLoad:
     'Odstranění duplicit vyžaduje režim úplného načtení — tento sešit je příliš velký a načítá se po částech.',
+  appCellPicturesNoMove:
+    'Tato akce přesouvá jen hodnoty a obrázky umístěné v buňkách by se ztratily. Vyberte oblast bez nich.',
+  appCellPicturesNoCopy:
+    'Obrázky v buňkách se nekopírují. Chcete-li je přesunout, použijte příkazy Vyjmout a Vložit.',
   appDedupeSelectRows: 'Nejprve vyberte řádky, ve kterých se mají hledat duplicity.',
   appNoDuplicates: 'Ve výběru nebyly nalezeny žádné duplicitní řádky.',
   appDuplicatesRemoved: 'Odstraněno duplicitních řádků: {count}.',
@@ -602,6 +616,8 @@ export const cs = {
   appThreadsBecameNotes:
     'Upravená vlákna komentářů byla uložena jako poznámky, bez dat a značky „vyřešeno“: {count}',
   appFormulaTooLong: 'Excel povoluje ve vzorci nejvýše 8\u00a0192 znaků. Tento vzorec nebyl zadán.',
+  appFormulaNoTable:
+    'Sloupec v [ ] tady potřebuje název své tabulky, například Items[@Cost]. Vzorec byl zadán jako text.',
   appCellTextCut:
     'Excel pojme do jedné buňky nejvýše 32\u00a0767 znaků. Text byl v tomto místě oříznut a formátování uvnitř textu bylo vynecháno.',
   appHfTooLong:
@@ -611,11 +627,6 @@ export const cs = {
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
     'Toto pravidlo podmíněného formátování nelze uložit do xlsx — přepněte na jiný typ pravidla.',
-  appSaveErrX14Dv:
-    'Tento list má rozšířené (x14) ověření dat; úprava jeho pravidel ověření zatím není podporována.',
-  appSaveErrMultiSelectList:
-    'Ověření seznamem s vícenásobným výběrem nelze uložit do xlsx — před uložením pravidlo odstraňte.',
-  appSaveErrX14Cf: 'Tato oblast má rozšířené (x14) podmíněné formátování a zatím ji nelze měnit.',
   appSaveErrPivotWithSheetOps:
     'Nově vytvořenou kontingenční tabulku nelze uložit společně se změnami správy listů — nejprve uložte kontingenční tabulku.',
   appSaveErrPivotWithRowCol:
@@ -675,6 +686,8 @@ export const cs = {
     'Živě přepočítávané vzorce: {count} (režim uzávěru); zbytek sešitu se načítá na vyžádání.',
   appRecalcPartial:
     'Vzorce přepočítány podle vašich úprav — hodnoty z mezipaměti ponechány u tohoto počtu: {count} (funkce, které záložní modul nezná).',
+  appHeldValues:
+    'Některé vzorce zobrazují hodnotu z posledního výpočtu v Excelu. Excel je znovu vypočítá, až otevře uložený soubor.',
   appRecalcDone: 'Vzorce přepočítány podle vašich úprav (buněk: {count}, záložní modul).',
   appIndexing: 'Indexuje se {name}: připraveno řádků: {rows}.',
   appStreamingRows: 'Načítá se {name}: dostupných řádků: {rows}.',
@@ -716,6 +729,7 @@ export const cs = {
   appTabFormulas: 'Vzorce',
   appTabData: 'Data',
   appTabReview: 'Revize',
+  appRibbonTabs: 'Karty pásu karet',
   appRibbonCollapse: 'Sbalit pás karet',
   appRibbonExpand: 'Rozbalit pás karet',
   appTabView: 'Zobrazení',

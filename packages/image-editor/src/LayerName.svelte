@@ -30,9 +30,10 @@
   }
   function finish(keep: boolean) {
     if (!editing) return
-    const value = field?.value.trim() ?? ''
+    const raw = field!.value
+    const value = raw.trim()
     editing = false
-    if (keep && value && value !== name) onrename(value)
+    if (keep && raw !== name && value && value !== name) onrename(value)
   }
   $effect(() => {
     if (!field) return

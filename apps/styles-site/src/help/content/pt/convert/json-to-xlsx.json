@@ -47,7 +47,7 @@
       "text": "A planilha recebe o nome do arquivo, limitado aos 31 caracteres permitidos em um nome de planilha."
     },
     {
-      "text": "Datas e outros textos continuam células de texto como foram escritos, como `2024-01-02`. Só números simples viram células numéricas."
+      "text": "Datas como `2024-01-02` continuam sendo texto. Um número entre aspas, como `\"42\"`, pode virar uma célula numérica."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Posso editar os dados e salvar novamente como JSON?",
-      "a": "Sim. Enquanto a aba mostra o arquivo `.json` como planilha, Salvar o grava novamente como JSON: um array de objetos com chaves definidas pela primeira linha."
+      "a": "Sim. Salvar grava um array de objetos com chaves definidas pela primeira linha. Se isso fosse mudar a estrutura, Salvar abre Salvar Como."
     },
     {
       "q": "Como faço arquivos JSON abrirem novamente em Código e texto?",

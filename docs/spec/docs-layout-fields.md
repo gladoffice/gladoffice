@@ -8,13 +8,14 @@ or the file's cached values (Word 2024 on Windows, PDF export, owner check 2026-
 
 ## Absent default run properties
 
-With styles.xml present but no default run properties (`w:docDefaults/w:rPrDefault/w:rPr`),
-Word uses Aptos / DengXian at 12 pt. The Office `corpus-simple.pdf` and
+With styles.xml present but no `w:docDefaults` in it, Word uses Aptos / DengXian at 12 pt. The Office `corpus-simple.pdf` and
 `corpus-fixture-simple.pdf` embed those faces; `pdftotext -bbox` measures the four
 body glyphs at 48 pt wide, and `pdftohtml -xml -zoom 1` reports 12 pt (the review's
 11 pt was approximate). Existing font fallback chains provide both faces.
 Explicit run, character-style and paragraph-style sizes still override this
-display default. A present, empty `w:rPr` retains the existing 10 pt fallback.
+display default. A `w:docDefaults` without `w:rPrDefault` is the same, with the theme's body
+font when the document has a theme; a `w:rPrDefault` that names no Latin font is Times New Roman
+at 10 pt (both GenOffice's measurements in Word).
 Saving an empty font patch must not create empty default run properties or an
 empty docDefaults; existing defaults remain unchanged without a font edit.
 
@@ -28,7 +29,7 @@ Acceptance:
 - `renders fixture-simple.docx with Word's 12pt absent-run defaults`
 - `explicit sizes override absent-run defaults at every level`
 - `present empty run defaults keep the 10pt fallback`
-- `absent run properties use Word defaults without changing paragraph defaults`
+- `document defaults without run properties are Word's own, Aptos 12pt, their paragraph defaults kept`
 
 ## East Asian line boxes
 
@@ -99,6 +100,8 @@ display only: they live in decorations and header/footer strips, never in the do
 model, so opening and closing a file leaves it unchanged and saving writes the fields
 with their original instructions and cached results.
 
+- **SECTIONPAGES** in a simple or complex header or footer field shows the page count
+  of the current section in the editor and PDF export, or its cached result before layout.
 - **STYLEREF** in a header or footer (`STYLEREF "Heading 1"`, or the style id) shows,
   on each page, the text of the first paragraph of that style on the page; with none on
   the page, the last one before it; with none before, the first one after it. The style
@@ -111,29 +114,52 @@ with their original instructions and cached results.
   is still one field, and the text after it stays (it used to swallow the rest of the
   paragraph).
 - **Table of contents and table of figures** entries take their page numbers from the
-  layout, as before for headings; a SEQ caption kept as a passthrough block is found by
-  the bookmarks in its original XML. An entry without a hyperlink anchor (`insertToc`
-  writes the entry text and a tab, for Word to fill on open) takes the page of the next
-  heading with its text, in document order (trial fix, 2026-12-11: such a TOC printed
-  without page numbers). Each table of contents (entries in adjacent paragraphs; a page
-  break does not end it) matches from the start of the document, an entry takes only a
-  heading of its own level, and an entry with an anchor, resolved or not, moves the match
-  on past its heading, so with two headings of the same title no entry takes one an
-  earlier entry of its table already took (2026-12-12).
+  layout, on screen and, once the document is edited, in the file; one function says which
+  paragraph an entry names (`tocTargets`, `toc-field.ts`, 2026-12-24). An entry with a hyperlink
+  anchor names the paragraph with that bookmark (the next one when it starts between
+  paragraphs), never one by its title; a SEQ caption kept as
+  a passthrough block is found by the bookmarks in its original XML. An anchor that is not
+  found keeps the cached number, and an entry without a number gets none. In a table of
+  contents whose entries have no anchors (Update Table and `insertToc` write the entry text
+  and a tab) an entry names the next paragraph its own field lists (`\b`, `\o`, `\t`) with its text
+  and level. It gets a number, its first one too, unless the field's `\n` says it shows none.
+  What an entry shows between its last tab and its page number, the chapter's number and separator
+  of `\s` and `\d` ("2-14"), stays before the new page. The chapter's number itself is the file's.
+  Before taking the save snapshot, Docs finishes pending pagination wherever the pages
+  can be measured. A tab with no measurable width keeps the last layout's numbers.
+  Recovery waits up to three seconds for scheduled passes so typing can continue.
+  Test in `apps/docs/tests/document-runtime.test.ts`:
+  `a save during pagination writes the heading page into the contents (recovery %s)`.
+- **A paragraph kept as a passthrough block for its field** (a caption, a heading with a SEQ) is
+  edited like a line of text (2026-12-26): one click puts the caret into its text, as in Word;
+  Enter starts a paragraph below it wherever the caret stands, the arrow keys leave it at its first
+  and last line, and Escape selects the block. Text typed while such a block, a contents line, a
+  text box, an equation or a chart is selected goes into a new paragraph below it and never
+  replaces it; Delete and Backspace remove it. A selected picture is replaced, as in Word.
+  Known limit: Track Changes does not record what is typed in such a paragraph.
+  Tests: `apps/docs/tests/protected-text-edit.test.ts`:
+  - `one click puts the caret into the text of a caption, and Enter there starts a line below it`
+  - `one click leaves the text alone where the document cannot be edited`
+  - `typing while a block with text is selected goes on a line of its own, typed or composed`
 - **TIME, DATE** and the other document fields keep their cached results (Word refreshes
   TIME when it prints; we do not).
 
 Acceptance:
 
+- `shows cached SECTIONPAGES until layout counts the pages in each section`
 - `STYLEREF follows the headings page by page` (`packages/docs-core/tests/layout-fields.test.ts`)
 - `STYLEREF falls back to the last heading before the page, then the first after it`
 - `PAGEREF resolves bookmarks to formatted page numbers`
 - `an entry without an anchor takes the page of the heading with its text`,
-  `an anchored entry moves the heading match past its heading`,
-  `an unresolved anchor still uses up the heading of its title`,
+  `an entry with a link takes the heading its bookmark is on, whatever the titles`,
+  `a bookmark that starts between paragraphs is of the next, its name read as the link has it`,
+  `an unresolved link gives no page, and no line of its table one by title`,
   `each table of contents matches headings from the start`,
-  `a table of contents over a page break goes on matching`,
-  `an entry takes a heading of its own level`
+  `an entry takes a heading of its own level`,
+  `a table of a bookmarked part keeps the pages of that part after a layout`,
+  `a line without a page number gets none from a layout`,
+  `a linked line without a page number gets none from a layout`,
+  `a line with a chapter number keeps it before its new page, in the file too`
   (`apps/docs/tests/toc-entry-pages.test.ts`); in Chromium, through the CLI's Word to PDF:
   `a Word PDF's table of contents prints the page each heading prints on`
   (`packages/cli/tests/office-export.test.ts`)
@@ -179,7 +205,20 @@ sets 34 and hangs the stop, and its pages broke differently from Word's.
   Latin letters or hard breaks) is hung in one pass: the greedy breaker Chromium runs is
   simulated from the measured advances, hanging each trailing stop that does not fit
   when the character after it may start a line, and keeping a closer with its
-  predecessor and an opener with its successor. Other paragraphs keep the per-line rule.
+  predecessor and an opener with its successor. In both writing directions, inline pictures,
+  note marks and tabs take their measured room. Field text can wrap across lines. Typing
+  in a paragraph with note marks or pictures skips per-character layout reads. If mixed
+  text or hard breaks prevent simulation, these paragraphs skip hanging. Other horizontal
+  paragraphs keep the per-line rule.
+- A hung stop has no advance of its own, and a space with the stop's advance follows it (CSS,
+  not text). At the end of a line that space hangs too; where the stop stands inside a line, it
+  keeps the next character off the stop. Without it a digit, a Latin letter or a space, which
+  is narrower than a stop, still fitted the line and was drawn on the stop (2026-12-26).
+- The per-line rule keeps a stop hung when spaces follow it and lets it go once the line has room
+  for it; that sum counts the gap beside Latin and the characters' own spacing. A stop that still
+  stands on the next line after it was hung is not hung again from the same line.
+- The space is no text: the exports, the PDF's text and a copy have none of it, and HTML and EPUB
+  write the stop with its own width.
 - Paragraphs up to 20,000 characters are measured.
 - The hang is a decoration of the editor's DOM, so the canvas, the pagination preview,
   printing and the PDF export break the same lines. In fixture 09 all 159 lines of the
@@ -195,6 +234,20 @@ Acceptance:
 - `a stop that fits the line does not hang`
 - `the first line is shorter by its indent`
 - `a paragraph with non-East-Asian text or a space is not simulated`
+- `a stop hung before a space and a digit stays hung, with its own width behind it`
+  (`apps/docs/tests/shrink-view.test.ts`)
+- `a line of spaced-out characters does not let go of a stop it has no room for`
+- `a stop whose line has no room for the character before it keeps its width in the next line`
+- `a stop that hangs at a line of the page has its width in the page’s own lines elsewhere`
+  (`apps/docs/tests/html-export.test.ts`)
+- `keeps a hung stop until the line has room for it` (`apps/docs/tests/cjk-punct-shrink.test.ts`)
+- `Docs hangs no stop under the digits, Latin letters or spaces after it`
+  (`e2e/web/docs-print-text.spec.ts`)
+- `a stop hangs after a footnote mark in horizontal text` (`apps/docs/tests/shrink-view.test.ts`)
+- `a stop hangs after a REF field that wraps onto the second line`
+- `typing a stop after 50 footnotes hangs it without reading character rectangles`
+- `a stop hangs after an inline picture in vertical text`
+- `a vertical line counts a tab and a field result before hanging its stop`
 
 The punctuation shrink and the justify shrink (Word 2013+ pulls a word onto a justified
 line by shrinking its spaces, `justify-shrink.ts`) share one measuring loop
@@ -202,9 +255,14 @@ line by shrinking its spaces, `justify-shrink.ts`) share one measuring loop
 and phased content, retries a layout that is not ready for ten frames, keeps its
 decorations when the layout does not converge in twelve rounds, and clears them, outside
 the undo history, while switched off. Each hands its decorations to 'transaction'
-listeners intact. Acceptance (`apps/docs/tests/shrink-view.test.ts`, for both):
+listeners intact. Before the lines are cut into the pages of Print Preview and the PDF, it
+drops its decorations and measures again without the page gaps, so the printed lines are
+those of the loaded fonts, in whatever order the fonts came (2026-12-26). The canvas keeps
+its decorations while fonts arrive. Acceptance (`apps/docs/tests/shrink-view.test.ts`, for
+both except the last):
 
 - `clears its decorations while switched off, without an undo step`
 - `keeps the meta array intact for 'transaction' listeners`
 - `retries an unmeasurable layout ten frames at most, keeping its decorations meanwhile`
 - `stops listening for fonts, the document stylesheet and phased content when destroyed`
+- `the printed lines do not depend on when the fonts came`

@@ -46,6 +46,8 @@ export type ShellToEditor =
       file?: OfficeFile
       /** `file` is not what the tab's own file holds (`EditorContext.unsaved`) */
       unsaved?: boolean
+      /** a hidden editor's (`EditorContext.conversion`) */
+      conversion?: true
       /** the theme in effect: a frame cannot be trusted to see the system setting */
       theme: 'light' | 'dark'
       lang: Lang
@@ -343,7 +345,7 @@ export type EditorToShell =
   | { type: 'font-report'; fonts: FontSubstitution[] }
   /** what a HyperFrames composition's import left out (video.md, 5) */
   | { type: 'composition-notes'; notes: CompositionImportNote[] }
-  /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted */
+  /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted and when they change */
   | { type: 'save-formats'; formats: SaveFormat[] }
   /** the extensions the editor's compare takes (`EditorHandle.compareExtensions`), once mounted */
   | { type: 'compare-formats'; extensions: string[] }

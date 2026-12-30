@@ -6,7 +6,12 @@
  * the App component passes a VisualSyncContext built fresh per call so refs
  * and state never go stale.
  */
-import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { ICommandService } from '@univerjs/core'
+import {
+  SetFormulaCalculationResultMutation,
+  type ISetFormulaCalculationResultMutation,
+} from '@univerjs/engine-formula'
+import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { chartCategoryVector, seriesOrientation } from './chart-category-vector'
 import {
   applyChartStateEdit,
@@ -35,6 +40,7 @@ import {
 } from './edit-journal'
 import { t } from './i18n/locale'
 import {
+  CHART_GRID_CELLS,
   captureVisualJournal,
   pushVisualUndo,
   readChartGrid,
@@ -56,7 +62,6 @@ export interface VisualSyncContext {
     readonly current: {
       timer: ReturnType<typeof setTimeout> | null
       dirty: Map<string, CellBounds>
-      pending: Map<string, CellBounds>
     }
   }
   setMessage: (message: string) => void
@@ -74,17 +79,7 @@ export function queueChartDataSync(
   bounds: CellBounds,
 ): void {
   const previous = ctx.chartSyncRef.current.dirty.get(sheetId)
-  ctx.chartSyncRef.current.dirty.set(
-    sheetId,
-    previous
-      ? {
-          startRow: Math.min(previous.startRow, bounds.startRow),
-          endRow: Math.max(previous.endRow, bounds.endRow),
-          startColumn: Math.min(previous.startColumn, bounds.startColumn),
-          endColumn: Math.max(previous.endColumn, bounds.endColumn),
-        }
-      : bounds,
-  )
+  ctx.chartSyncRef.current.dirty.set(sheetId, unionBounds(previous, bounds))
   if (ctx.chartSyncRef.current.timer) clearTimeout(ctx.chartSyncRef.current.timer)
   ctx.chartSyncRef.current.timer = setTimeout(() => {
     ctx.chartSyncRef.current.timer = null
@@ -92,12 +87,60 @@ export function queueChartDataSync(
   }, 500)
 }
 
-/// Re-queues the ranges a sync held back while their formulas were still
-/// being evaluated; App calls this on the engine's calculationEnd.
-export function flushPendingChartDataSync(ctx: VisualSyncContext): void {
-  const pending = [...ctx.chartSyncRef.current.pending]
-  ctx.chartSyncRef.current.pending.clear()
-  for (const [sheetId, bounds] of pending) queueChartDataSync(ctx, sheetId, bounds)
+/** The charts over formula cells follow each calculation: those whose ranges it wrote into. */
+export function followCalculation(
+  runtime: UniverRuntime,
+  context: () => VisualSyncContext,
+): { dispose(): void } {
+  const commands = runtime.univer.__getInjector().get(ICommandService)
+  return commands.onCommandExecuted(({ id, params }) => {
+    if (id !== SetFormulaCalculationResultMutation.id) return
+    const ctx = context()
+    const state = ctx.lazyWorkbookRef.current
+    const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
+    // cells still to be loaded would read as zeros; the loading ends with a calculation of all
+    if (unitId === undefined || state?.flags.preloadRunning) return
+    const written = (params as ISetFormulaCalculationResultMutation).unitData[unitId]
+    const wrote = (sheetId: string, area: CellBounds) => {
+      const rows = written?.[sheetId]
+      if (!rows || rangeCellCount(area) > CHART_GRID_CELLS) return false
+      for (let row = area.startRow; row <= area.endRow; row += 1)
+        for (let column = area.startColumn; column <= area.endColumn; column += 1)
+          if (rows[row]?.[column] !== undefined) return true
+      return false
+    }
+    for (const { visualId } of liveCharts(ctx)) queueChartRefResync(ctx, visualId, wrote)
+  })
+}
+
+/// Every chart with this session's edits.
+function liveCharts(
+  ctx: VisualSyncContext,
+): { editKey: string; visualId: string; chart: ChartVisualState }[] {
+  const state = ctx.lazyWorkbookRef.current
+  return state
+    ? [...state.file.visuals, ...state.editJournal.visualAdds]
+        .filter(
+          (visual) =>
+            visual.kind === 'chart' &&
+            visual.chart &&
+            !state.editJournal.visualEdits.get(visual.id)?.remove,
+        )
+        .map((visual) => ({
+          editKey: visual.chartPath ?? visual.id,
+          visualId: visual.id,
+          chart: applyChartStateEdit(
+            visual.chart as ChartVisualState,
+            visual.chartPath ? state.editJournal.chartEdits.get(visual.chartPath) : undefined,
+          ),
+        }))
+    : ctx.adapterRef.current.getSnapshot().sheets.flatMap((sheet) =>
+        (sheet.visuals ?? []).map((visual) => ({
+          editKey: visual.id,
+          visualId: visual.id,
+          chart: visual.chart,
+        })),
+      )
 }
 
 async function runChartDataSync(ctx: VisualSyncContext): Promise<void> {
@@ -166,63 +209,27 @@ async function runChartDataSync(ctx: VisualSyncContext): Promise<void> {
       return null
     }
   }
-  // Univer's engine will evaluate the cells: park the bounds and let
-  // calculationEnd re-queue them. A streamed workbook's journaled formulas
-  // never get an in-session value, so there the previous cache simply stands.
-  const holdUntilCalculated = (ref: string): void => {
-    if (state && !state.formulaMode) return
-    const sheetId = resolveRef(ref)?.sheetId
-    const bounds = sheetId === undefined ? undefined : dirty.get(sheetId)
-    if (sheetId === undefined || !bounds) return
-    const pending = ctx.chartSyncRef.current.pending
-    pending.set(sheetId, unionBounds(pending.get(sheetId), bounds))
-  }
-  const charts: { editKey: string; visualId: string; chart: ChartVisualState }[] = state
-    ? [...state.file.visuals, ...state.editJournal.visualAdds]
-        .filter(
-          (visual) =>
-            visual.kind === 'chart' &&
-            visual.chart &&
-            !state.editJournal.visualEdits.get(visual.id)?.remove,
-        )
-        .map((visual) => ({
-          editKey: visual.chartPath ?? visual.id,
-          visualId: visual.id,
-          chart: applyChartStateEdit(
-            visual.chart as ChartVisualState,
-            visual.chartPath ? state.editJournal.chartEdits.get(visual.chartPath) : undefined,
-          ),
-        }))
-    : ctx.adapterRef.current.getSnapshot().sheets.flatMap((sheet) =>
-        (sheet.visuals ?? []).map((visual) => ({
-          editKey: visual.id,
-          visualId: visual.id,
-          chart: visual.chart,
-        })),
-      )
+  // a calculation of a workbook nobody changed, as after opening, writes nothing into its charts
+  const unchanged = state !== null && journalSize(state.editJournal) === 0
   let changed = false
-  for (const { editKey, visualId, chart } of charts) {
+  for (const { editKey, visualId, chart } of liveCharts(ctx)) {
     const seriesEdits: NonNullable<ChartEditData['series']>[number][] = []
     // A cache-less file vector (no strCache/numCache) reads back as [] —
     // there is nothing to refresh, and "refreshing" it would bake grid
     // values into the XML. The renderer hydrates such charts from the grid
-    // instead; a reinstall below re-runs that hydration with the new values,
-    // and pending formulas park the bounds so it runs again after the engine.
+    // instead; a reinstall below re-runs that hydration with the new values.
     let staleHydration = false
     for (const [index, series] of chart.series.entries()) {
       const wantValues = touched(series.valuesRef)
       const wantCategories = touched(series.categoriesRef)
       if (!wantValues && !wantCategories) continue
-      for (const ref of cacheLessRefs(series, touched)) {
-        staleHydration = true
-        if ((await readValues(ref))?.pendingFormula) holdUntilCalculated(ref)
-      }
+      if (cacheLessRefs(series, touched).length > 0) staleHydration = true
+      if (unchanged) continue
       const entry: NonNullable<ChartEditData['series']>[number] = { index }
       if (wantValues && series.valuesRef && series.values.length > 0) {
         const read = await readValues(series.valuesRef)
-        if (read?.pendingFormula) {
-          holdUntilCalculated(series.valuesRef)
-        } else if (read) {
+        // the end of its calculation asks again (followCalculation)
+        if (read && !read.pendingFormula) {
           const values = read.vector.map((value) => {
             const numeric = typeof value === 'number' ? value : Number(String(value ?? '').trim())
             return Number.isFinite(numeric) ? numeric : 0
@@ -289,25 +296,24 @@ async function runChartDataSync(ctx: VisualSyncContext): Promise<void> {
 /// the chart's own references re-converges it onto the live cell values.
 function queueChartRefResync(
   ctx: VisualSyncContext,
-  state: LazyWorkbookState,
-  editKey: string,
+  key: string,
+  wanted: (sheetId: string, area: CellBounds) => boolean = () => true,
 ): void {
   const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
   if (!workbook) return
   const sheetIdByName = new Map(
     workbook.getSheets().map((sheet) => [sheet.getSheetName(), sheet.getSheetId()] as const),
   )
-  const visual = [...state.file.visuals, ...state.editJournal.visualAdds].find(
-    (candidate) => candidate.chartPath === editKey || candidate.id === editKey,
-  )
-  for (const series of visual?.chart?.series ?? []) {
+  const found = liveCharts(ctx).find(({ editKey, visualId }) => editKey === key || visualId === key)
+  for (const series of found?.chart.series ?? []) {
     for (const ref of [series.valuesRef, series.categoriesRef]) {
       if (ref === undefined) continue
       const split = splitSheetRef(ref)
       const sheetId = split ? sheetIdByName.get(split.sheetName) : undefined
       if (!split || sheetId === undefined) continue
       try {
-        queueChartDataSync(ctx, sheetId, parseRange(split.range))
+        const area = parseRange(split.range)
+        if (wanted(sheetId, area)) queueChartDataSync(ctx, sheetId, area)
       } catch {
         // Unparseable refs never sync, so there is nothing to restore.
       }
@@ -367,13 +373,13 @@ export function applyChartEdit(ctx: VisualSyncContext, editKey: string, edit: Ch
         if (before === undefined) state.editJournal.chartEdits.delete(editKey)
         else state.editJournal.chartEdits.set(editKey, before)
         ctx.refreshLazyVisuals(state)
-        queueChartRefResync(ctx, state, editKey)
+        queueChartRefResync(ctx, editKey)
       },
       redo: () => {
         if (after === undefined) state.editJournal.chartEdits.delete(editKey)
         else state.editJournal.chartEdits.set(editKey, after)
         ctx.refreshLazyVisuals(state)
-        queueChartRefResync(ctx, state, editKey)
+        queueChartRefResync(ctx, editKey)
       },
     })
   } else {
@@ -396,13 +402,13 @@ export function applyChartEdit(ctx: VisualSyncContext, editKey: string, edit: Ch
         const at = state.editJournal.visualAdds.findIndex((candidate) => candidate.id === editKey)
         if (at >= 0) state.editJournal.visualAdds[at] = before
         ctx.refreshLazyVisuals(state)
-        queueChartRefResync(ctx, state, editKey)
+        queueChartRefResync(ctx, editKey)
       },
       redo: () => {
         const at = state.editJournal.visualAdds.findIndex((candidate) => candidate.id === editKey)
         if (at >= 0) state.editJournal.visualAdds[at] = after
         ctx.refreshLazyVisuals(state)
-        queueChartRefResync(ctx, state, editKey)
+        queueChartRefResync(ctx, editKey)
       },
     })
   }
@@ -524,13 +530,13 @@ export function applyShapeEdit(
       restoreVisualJournal(state, visualId, chartPath, before)
       clearVisualSelection(visualId)
       ctx.refreshLazyVisuals(state)
-      queueChartRefResync(ctx, state, visualId)
+      queueChartRefResync(ctx, visualId)
     },
     redo: () => {
       restoreVisualJournal(state, visualId, chartPath, after)
       clearVisualSelection(visualId)
       ctx.refreshLazyVisuals(state)
-      queueChartRefResync(ctx, state, visualId)
+      queueChartRefResync(ctx, visualId)
     },
   })
   if (changes.imageDataUrl === undefined)

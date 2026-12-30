@@ -12,6 +12,7 @@ import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { awaitsResults } from './calc-options'
+import type { settleEdits } from './calc-settle'
 import type { CsvForm } from './csv-source'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
@@ -106,18 +107,20 @@ function csvCellText(
 
 /// Runs `read` in slices, so a long sheet leaves the page free, once the edits before it have
 /// their results. A change to the workbook meanwhile starts it again, then in one go and again
-/// with the results: the text never holds half an edit. Fails with `late` without them.
+/// with the results: the text never holds half an edit. Fails with `late` without them. `settling`:
+/// a save's, which loads nothing from a module of the opening (shell.md, Idle preload).
 export async function readInSlices<T>(
   runtime: UniverRuntime,
   state: LazyWorkbookState | null,
   late: string,
   read: () => Generator<void, T>,
+  settling?: typeof settleEdits,
 ): Promise<T> {
   async function settle(): Promise<void> {
     if (!awaitsResults(runtime, state)) return
     // only a fresh edit needs it: not in the first open (quality.md, Budgets)
-    const { settleEdits } = await import('./calc-settle')
-    if (!(await settleEdits(runtime, state))) throw new Error(late)
+    const settled = settling ?? (await import('./calc-settle')).settleEdits
+    if (!(await settled(runtime, state))) throw new Error(late)
   }
   await settle()
   let changed = false
@@ -178,7 +181,7 @@ function* csvSteps(
           const untouched = form?.untouched(row, column, cell, pattern)
           if (untouched !== undefined) return untouched
           const text = csvCellText(cell, pattern, shown, date1904, form?.decimal)
-          return form ? form.field(row, column, text) : text
+          return form ? form.field(row, column, text, cell.v, pattern) : text
         })
       })
       if (!form) return csvFromDisplayRows(rows, delimiter)
@@ -243,6 +246,7 @@ export async function activeSheetCsvRequest(
   ctx: Pick<CsvExportContext, 'univerRef' | 'lazyWorkbookRef'>,
   format: DelimitedFormat = 'csv',
   form?: CsvForm,
+  settling?: typeof settleEdits,
 ): Promise<WorkbookExportCsvRequest | string | null> {
   const runtime = ctx.univerRef.current
   const active = activeCsvSheet(runtime)
@@ -251,9 +255,9 @@ export async function activeSheetCsvRequest(
   const state = ctx.lazyWorkbookRef.current
   if (state && !state.flags.preloadComplete) return t(MESSAGES[format].needsFullLoad)
   const delimiter = format === 'tsv' ? '\t' : regionCsvDelimiter()
-  const content = await readInSlices(runtime, state, t(MESSAGES[format].failed), () =>
-    csvSteps(sheet, state, delimiter, form),
-  )
+  const read = () => csvSteps(sheet, state, delimiter, form)
+  const late = t(MESSAGES[format].failed)
+  const content = await readInSlices(runtime, state, late, read, settling)
   if (content === 'too-large') return t(MESSAGES[format].tooLarge)
   const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
   return {

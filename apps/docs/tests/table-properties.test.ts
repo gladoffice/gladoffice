@@ -163,7 +163,7 @@ describe('editable table properties', () => {
     expect(spec[1].class).toContain('doc-table-autofit-contents')
     expect(spec[1].style).toContain('width:auto')
     expect(spec[1].style).toContain(
-      'margin-right:max(0px,calc(var(--doc-content-w,100%) - 200.0px - 240.0px))',
+      'margin-right:max(calc(100% - var(--doc-content-w,100%)),calc(100% - 200.0px - 240.0px))',
     )
     editor.destroy()
   })

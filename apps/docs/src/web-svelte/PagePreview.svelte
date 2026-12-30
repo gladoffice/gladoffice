@@ -10,6 +10,7 @@
     effectiveTopPx,
     formatPageNumber,
     noteAreaPlacement,
+    verticalNotePlacement,
     hfVariantOf,
     type PageHf,
     pageHfStrips,
@@ -21,6 +22,7 @@
     sectionVertical,
     sectionPageBox,
     seamWindow,
+    verticalNotesBox,
     type PageNoteItem,
     type PageSlice,
   } from '@gladoffice/docs-core/pagination'
@@ -32,7 +34,8 @@
     pageBorderArtStripStyle,
     pageBorderStyleOf,
   } from '@gladoffice/docs-core/editor/pagination-gaps'
-  import { appendNoteRuns } from '../renderer/note-dom'
+  import { endnoteRows } from '../renderer/last-page-footnotes'
+  import { appendPageNote, noteFlowStyle } from '../renderer/note-dom'
   import {
     hfFloatPagePos,
     hfImageHangsOnPara,
@@ -43,6 +46,7 @@
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { PreviewProps } from '../renderer/pagination-preview-props'
   import { emptyPreview, snapshotPreview } from '../renderer/pagination-preview-snapshot'
+  import { facesLoaded } from '../web/pdf-export/sheets'
   import { twipsToPx } from '../renderer/units'
   import {
     MARKUP_EXTRA_W,
@@ -73,9 +77,9 @@
     canvasTop,
     sections,
     mirrorMargins = false,
-    delSectBreaks,
+    sectionEnds,
     hfParts,
-    styles,
+    parsed,
     colMode,
     hf,
     watermark,
@@ -84,7 +88,6 @@
     watermarkPicture,
     blockMetaOf,
     pageFootnotesOf,
-    footnotesBeneathText,
     endnoteItems,
     resolveHf,
     clearPageGaps,
@@ -119,6 +122,7 @@
     html,
     cloneKids,
     secs,
+    flowW,
     commentSpots,
     revSpots,
     fields,
@@ -129,24 +133,32 @@
   /** Settings of the page's section (single-section documents fall back to the canvas geometry) */
   const settingsOf = (slice: PageSlice): SectionSettings =>
     secs[Math.min(slice.section, secs.length - 1)]?.settings ?? section
-  /** Clone wrap width = the section's content width (per-block column and
+  /** Clone width: the width the pages were measured at (per-block column and
    *  section width decorations ride the clone) */
   const wrapWOf = (sectionIdx: number): number =>
+    flowW ??
     sectionPageBox(secs[Math.min(sectionIdx, Math.max(secs.length - 1, 0))]?.settings ?? section)
       .contentWidth
 
   // where focus goes back when the preview closes, or hides while its export finishes
   let opener: HTMLElement | null = null
-  onMount(() => {
-    opener = document.activeElement as HTMLElement | null
+  const layoutPending = () => !!source?.closest('.editor-scroll[data-layout-pending]')
+  /** The sheets are cut once: from the layout with the document's fonts, not their stand-ins. */
+  async function laidOut() {
+    await facesLoaded(document)
+    // Safari tells late that a font has come (font-loads.ts)
+    document.fonts?.dispatchEvent(new Event('loadingdone'))
+    while (root && layoutPending()) await new Promise((done) => setTimeout(done, 50))
+  }
+  const cutSheets = () => {
     snapshot = snapshotPreview({
       section,
       canvasTop,
       sections,
       mirrorMargins,
-      delSectBreaks,
+      sectionEnds,
       hfParts,
-      styles,
+      parsed,
       colMode,
       hf,
       watermark,
@@ -154,7 +166,6 @@
       watermarkPicture,
       blockMetaOf,
       pageFootnotesOf,
-      footnotesBeneathText,
       endnoteItems,
       resolveHf,
       clearPageGaps,
@@ -167,6 +178,12 @@
       lang,
       source,
     })
+  }
+  onMount(() => {
+    opener = document.activeElement as HTMLElement | null
+    if (document.fonts?.status === 'loading' || layoutPending())
+      void laidOut().then(() => root && cutSheets())
+    else cutSheets()
     const closeButton = root.querySelector<HTMLButtonElement>('.pv-dismiss')
     if (!suppressEscape) closeButton?.focus({ preventScroll: true })
     return () => {
@@ -205,18 +222,6 @@
   // single-section also uses pageNumbers: pgNumType w:start renumbering applies to single-section documents too
   const nums = $derived(secs.length > 0 ? pageNumbers(slices, secs) : slices.map((_, i) => i + 1))
   const firsts = $derived(sectionFirstPages(slices))
-
-  // line positions of endnote entries in virtual coordinates (matching appendEndnotesBlock's line boxes)
-  const endnoteRows = $derived.by(() => {
-    if (endnotesTop === null || !endnoteItems || endnoteItems.length === 0) return []
-    let off = endnotesTop
-    return endnoteItems.map((item, i) => {
-      const height = (i === 0 ? FOOTNOTE_SEPARATOR_H : 0) + item.height
-      const row = { item, top: off, height, withSeparator: i === 0 }
-      off += height
-      return row
-    })
-  })
 
   const toHf = (rId: string | undefined): HeaderFooter | null => {
     const part = rId ? hfParts[rId] : undefined
@@ -271,7 +276,7 @@
   <div
     class="pv-footnote"
     style={previewStyle({
-      minHeight,
+      ...(n.flow ? { minBlockSize: `${minHeight}px` } : { minHeight }),
       ...(n.lineHeightPx ? { lineHeight: `${n.lineHeightPx}px` } : {}),
       ...(n.fontSizePt ? { fontSize: `${n.fontSizePt}pt` } : {}),
       ...(n.fontFamily ? { fontFamily: n.fontFamily } : {}),
@@ -280,7 +285,7 @@
     {#if separator}<div class="pv-endnote-separator"></div>{/if}
     <div
       {@attach (el) => {
-        appendNoteRuns(el, n, kind)
+        appendPageNote(el, n, kind)
         return () => el.replaceChildren()
       }}
     ></div>
@@ -351,16 +356,18 @@
           : s.vAlign === 'bottom'
             ? vSpare
             : 0}
-      {@const noteArea = noteAreaPlacement(notesH, textEnds[i], slice, {
-        pageH,
-        mTop,
-        mBottom,
-        headerH: slice.repeatHeader?.height ?? 0,
-        vOffset,
-      })}
-      {@const openTop = i === 0 ? mTop : Math.min(slice.liftTop ?? 0, mTop)}
+      {@const fill = pageW - mL - mR}
+      {@const headerH = slice.repeatHeader?.height ?? 0}
+      {@const flow = notes[0]?.flow}
+      {@const noteArea = flow
+        ? verticalNotePlacement(notesH, textEnds[i], slice, fill)
+        : noteAreaPlacement(notesH, textEnds[i], slice, { pageH, mTop, mBottom, headerH, vOffset })}
+      <!-- a stop may hang at the end of a vertical line: the window opens to the paper's edge there -->
+      {@const lineEnd = sectionVertical(s)}
+      {@const openTop = i === 0 || lineEnd === 'btLr' ? mTop : Math.min(slice.liftTop ?? 0, mTop)}
+      {@const openBottom = lineEnd && lineEnd !== 'btLr' ? mBottom : 0}
       {@const seam = seamWindow(slice, slices[i + 1])}
-      {@const seamLift = Math.max(seam.lift, 0)}
+      {@const seamLift = lineEnd ? 0 : Math.max(seam.lift, 0)}
       {@const bodyLift = slice.repeatHeader ? 0 : seam.lift}
       {@const pageNoText = formatPageNumber(
         nums[i],
@@ -418,7 +425,7 @@
             ...(markupOn ? markupTransform : {}),
           })}
         >
-          {#each columnSeparatorStyles(slice, secs, mTop) as rule}
+          {#each columnSeparatorStyles(slice, secs, mTop, contentH) as rule}
             <div class="doc-column-separator" aria-hidden="true" style={rule}></div>
           {/each}
           {#if !slice.parityBlank && watermark && watermarkDirty}<div
@@ -482,7 +489,8 @@
             ></PreviewHeaderFooter>{/if}{#if slice.repeatHeader && !slice.regions}<div
               class="pv-clip"
               style={previewStyle({
-                height: slice.repeatHeader.height + seamLift,
+                height: (lineEnd ? contentH : headerH) + seamLift,
+                marginBottom: lineEnd ? -contentH : undefined,
                 marginTop: -seamLift,
               })}
             >
@@ -493,7 +501,7 @@
                   width: wrapWOf(slice.section),
                 })}
               >
-                <div class="doc-page pv-content">
+                <div class="doc-page pv-content" class:pv-repeat={!!lineEnd}>
                   {@html trustedHtml(
                     cloneKids
                       ? prunedCloneHtml(
@@ -509,7 +517,7 @@
               {#each slice.regions as region, ri}
                 {@const rSec = secs[Math.min(region.section, secs.length - 1)]}
                 {@const rg = rSec
-                  ? sectionColGeom(rSec)
+                  ? sectionColGeom(rSec, contentH)
                   : { cols: 1, colWidthPx: canvasContentW, gapPx: 0 }}
                 {@const extent =
                   ri + 1 < slice.regions!.length
@@ -527,7 +535,11 @@
                   style={previewStyle({
                     ...(extent !== undefined ? { height: extent } : {}),
                     // RTL section (w:bidi): columns fill right-to-left
-                    ...(rtl ? { flexDirection: 'row-reverse' as const } : {}),
+                    ...(lineEnd
+                      ? { flexDirection: 'column' as const }
+                      : rtl
+                        ? { flexDirection: 'row-reverse' as const }
+                        : {}),
                   })}
                 >
                   {#each region.columns as col, ci}
@@ -539,8 +551,12 @@
                     <div
                       class="pv-col"
                       style={previewStyle({
-                        width: widthOf(ci),
-                        ...(rtl ? { marginLeft: gapAfter(ci) } : { marginRight: gapAfter(ci) }),
+                        width: lineEnd ? fill : widthOf(ci),
+                        ...(lineEnd
+                          ? { marginBottom: gapAfter(ci) }
+                          : rtl
+                            ? { marginLeft: gapAfter(ci) }
+                            : { marginRight: gapAfter(ci) }),
                       })}
                     >
                       {#if col.repeatHeader}<div
@@ -570,11 +586,13 @@
                       <div
                         class="pv-clip"
                         style={previewStyle({
-                          height: bodyWindowHeight(col, region.height, {
-                            full: lastWindow,
-                            hasNotes: notes.length > 0,
-                            seamExtend: 0,
-                          }),
+                          height: lineEnd
+                            ? rg.colWidthPx
+                            : bodyWindowHeight(col, region.height, {
+                                full: lastWindow,
+                                hasNotes: notes.length > 0,
+                                seamExtend: 0,
+                              }),
                         })}
                       >
                         <div
@@ -611,11 +629,15 @@
                 height:
                   openTop +
                   bodyLift +
-                  bodyWindowHeight(slice, contentH, {
-                    full: (i === slices.length - 1 && vOffset <= 0.5) || !!sectionVertical(s),
-                    hasNotes: notes.length > 0,
-                    seamExtend: seam.extend,
-                  }),
+                  (lineEnd
+                    ? contentH
+                    : bodyWindowHeight(slice, contentH, {
+                        full: i === slices.length - 1 && vOffset <= 0.5,
+                        hasNotes: notes.length > 0,
+                        seamExtend: seam.extend,
+                      })) +
+                  openBottom,
+                ...(openBottom ? { marginBottom: -openBottom } : {}),
                 ...(vOffset > 0.5 || openTop > 0 || bodyLift
                   ? { marginTop: (vOffset > 0.5 ? vOffset : 0) - openTop - bodyLift }
                   : {}),
@@ -644,33 +666,57 @@
               </div>
             </div>{/if}{#if notes.length > 0}<div
               class="pv-footnotes"
-              style={previewStyle({
-                left: mL,
-                width: pageW - mL - mR,
-                height: notesH,
-                ...(noteArea.top === null
-                  ? { bottom: twipsToPx(s.marginBottom) }
-                  : { top: noteArea.top }),
-              })}
+              class:doc-vert-notes={!!flow}
+              class:doc-notes-go-on={!!notes[0].fromPx}
+              style={previewStyle(
+                flow
+                  ? {
+                      ...noteFlowStyle(flow),
+                      ...verticalNotesBox(
+                        flow,
+                        { left: mL, top: mTop, fill },
+                        noteArea.top!,
+                        notesH,
+                      ),
+                    }
+                  : {
+                      left: mL,
+                      width: pageW - mL - mR,
+                      height: notesH,
+                      ...(noteArea.top === null
+                        ? { bottom: twipsToPx(s.marginBottom) }
+                        : { top: noteArea.top }),
+                    },
+              )}
             >
               {#each notes as n}{@render noteEntry(n, 'footnote', n.height, false)}
               {/each}
             </div>{/if}{#if endnotesTop !== null}
-            {@const rows = endnoteRows.filter(
-              (r) => r.top >= slice.start - 0.5 && r.top < slice.end - 0.5,
-            )}
+            {@const rows = endnoteRows(endnoteItems ?? [], endnotesTop, slice)}
             {#if !(rows.length === 0)}<div
-                class={`pv-endnotes${rows[0].withSeparator ? ' with-separator' : ''}`}
-                style={previewStyle({
-                  left: mL,
-                  width: pageW - mL - mR,
-                  top:
-                    mTop +
-                    (slice.regions ? 0 : vOffset) +
-                    (slice.repeatHeader?.height ?? 0) +
-                    (rows[0].top - slice.start) +
-                    noteArea.endnoteShift,
-                })}
+                class={`pv-endnotes${rows[0].withSeparator ? ' with-separator' : ''}${rows[0].item.flow ? ' doc-vert-notes' : ''}`}
+                style={previewStyle(
+                  rows[0].item.flow
+                    ? {
+                        ...noteFlowStyle(rows[0].item.flow),
+                        ...verticalNotesBox(
+                          rows[0].item.flow,
+                          { left: mL, top: mTop, fill },
+                          headerH + rows[0].top - slice.start + noteArea.endnoteShift,
+                          rows.reduce((sum, row) => sum + row.height, 0),
+                        ),
+                      }
+                    : {
+                        left: mL,
+                        width: pageW - mL - mR,
+                        top:
+                          mTop +
+                          (slice.regions ? 0 : vOffset) +
+                          headerH +
+                          (rows[0].top - slice.start) +
+                          noteArea.endnoteShift,
+                      },
+                )}
               >
                 {#each rows as { item: n, height, withSeparator }}{@render noteEntry(
                     n,
@@ -692,11 +738,10 @@
           <div class="pv-pageno">{i + 1}</div>
         </div>
         {#if markupOn}
-          {@const { contentRight, bubbleLeft, bubbleW, headerH, sliceEnd, placed } = (() => {
+          {@const { contentRight, bubbleLeft, bubbleW, sliceEnd, placed } = (() => {
             const contentRight = pageW - mR
             const bubbleLeft = contentRight + BUBBLE_ENTRY
             const bubbleW = pageW + MARKUP_EXTRA_W - BUBBLE_RIGHT_PAD - bubbleLeft
-            const headerH = slice.repeatHeader?.height ?? 0
             const sliceEnd =
               i === slices.length - 1 && vOffset <= 0.5
                 ? Math.max(slice.end, slice.start + contentH - headerH)
@@ -798,7 +843,6 @@
               contentRight,
               bubbleLeft,
               bubbleW,
-              headerH,
               sliceEnd,
               placed,
             }

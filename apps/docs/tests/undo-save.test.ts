@@ -112,7 +112,7 @@ const ADDS: Record<string, Edit> = {
   'a footnote': user((c) => note(c, 'footnote', 'Beta', SECRET)),
   'a footnote before the others': user((c) => note(c, 'footnote', 'Alpha', SECRET)),
   'an endnote': user((c) => note(c, 'endnote', 'Beta', SECRET)),
-  "a header's text": user((c) => c.ribbonActions.onHeader({ text: SECRET })),
+  "a header's text": user((c) => c.commitHfAt(0, 'header', 'default', { text: SECRET })),
   'a text box': user((c) => {
     insertTextboxAt(c.editor)
     flushSync()
@@ -144,9 +144,7 @@ const ADDS: Record<string, Edit> = {
 const CHANGES: Record<string, Edit> = {
   'a picture': user((c) =>
     insertImageFromDataUrl(c.editor, PIXEL, 'Picture', undefined, {
-      widthPx: 10,
-      heightPx: 10,
-      attrs: {},
+      size: { width: 10, height: 10 },
     }),
   ),
   'a deleted comment with its reply': user((c) => c.deleteComment(c.comments[0]!.id)),

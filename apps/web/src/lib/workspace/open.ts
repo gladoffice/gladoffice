@@ -68,6 +68,15 @@ async function changedUnder(tab: Tab, file: OfficeFile): Promise<OfficeFile | un
   return (await same(now)) || tab.saveRunning || tab.file !== own ? undefined : now
 }
 
+/** Say that a file could not be read and its stored copy opened (shell.md, A file changed on disk),
+ * or that the last save into its folder was cut off (gladdoc.md). */
+function notifyStoredCopy(file: OfficeFile): void {
+  const key = platform.files.isUnreadCopy?.(file)
+    ? 'openedStoredCopy'
+    : platform.files.isCutOff?.(file) && 'openedCutOffSave'
+  if (key) notify(() => t(key, { names: file.name }), false, [], { stay: true })
+}
+
 /** what a composition's import left out, in a notice (docs/spec/video.md, 5, Import) */
 /** the name a composition had, by the id of the video file it opened as (its notice names it) */
 export const compositionNames = new Map<string, string>()
@@ -138,6 +147,7 @@ export async function openFile(
       const fresh = await reopenTab(existing, kind, changed, { front: show })
       if (fresh) {
         fresh.chosen = asChosen
+        notifyStoredCopy(opened)
         return fresh
       }
     } else if (changed)
@@ -180,6 +190,7 @@ export async function openFile(
       await removeCopies(undefined, [{ file: recovery!, rev: 0 }])
     }
     const tab = createTab(kind, file, undefined, show)
+    notifyStoredCopy(opened)
     if (chosen) tab.chosen = true
     if (template) {
       tab.named = false

@@ -31,7 +31,7 @@
       "text": "TIFF berbilang halaman hanya dibuka sebagai halaman terbesarnya. Halaman lain tidak ditukar."
     },
     {
-      "text": "Imbasan besar dikecilkan kepada 4096 piksel pada sisi panjang ketika dibuka."
+      "text": "Imej besar dikecilkan apabila dibuka. Chrome dan Edge desktop: 8192 px setiap sisi, jumlah 50 megapiksel. Di tempat lain: 4096 px setiap sisi."
     },
     {
       "text": "TIFF 16 bit dikurangkan kepada 8 bit setiap saluran."

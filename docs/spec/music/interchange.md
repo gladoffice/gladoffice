@@ -569,23 +569,42 @@ piano, on two staves`. One section `score`, form
   (`musicxml keeps the notes a rest is stacked over in one voice`,
   `musicxml moves a rest written back over a rest or a cue, as before`). Tuplets retain fractional internal
   offsets exactly when their group closes on the grid.
-  Every voice fills its bar. A measure whose notes (in any part, by their source
-  `<duration>`s) run past its time signature by a 64th or more lasts as long as they do
+  Every voice fills its bar. Each part can extend the measure to the end of its last note or
+  rest, including silence before it across cuts. Only a part without notes or rests uses
+  its furthest forward (`musicxml keeps note times across forwards and cuts`,
+  `musicxml ignores a stray forward after a full bar`,
+  `musicxml does not split a bar for a forward backed up before a note`). A measure whose notes or counted forwards
+  run past its time signature by a 64th or more in source `<duration>`s lasts as long as they do,
+  even across a backup (`musicxml keeps the next measure on time after a long forward and backup`)
   (to the nearest 64th, at most 16 whole notes; less is the rounding of the source's
   divisions) (a long `partial`, schema 4; reported as
   `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
-  note is cut or dropped. In a score of one part, a measure longer than 16 whole notes
-  (chant is often one measure) is split into bars of at most that, each cut at the last
-  place where no tuplet is open, before the grace notes that lead into the next note, its
+  note is cut or dropped. A measure longer than 16 whole notes
+  (chant is often one measure) is split into bars of at most that, at the same times in every part
+  and voice, counting `<forward>` and `<backup>` even when a forward ends at the cut
+  (`musicxml keeps the silence before a cut in staggered parts`).
+  Each cut falls at the last place where no note sounds and no tuplet is open in any of them
+  (a rest is cut in two), before the grace notes that lead into the next note, the
   closing barline on the last (reported as
   `measure longer than 16 whole notes split into N bars`;
   `musicxml splits a measure longer than a bar can be, and no note is lost`,
-  `musicxml splits one of tuplets, graces and chords only between them, every note read`).
-  With several parts, or a step back for a second voice, it is not split yet, and the report
-  counts what is past the longest bar, chord notes too, parts of one name together
+  `musicxml splits one of tuplets, graces and chords only between them, every note read`,
+  `musicxml splits one of several voices or parts at one time in all, every note read`,
+  `musicxml cuts a rest that lasts over the cut, and starts each voice at its own time`); a silence of
+  all parts longer than a bar is cut every 16 whole notes
+  (`musicxml keeps the length of a rest longer than a bar in every part`).
+  Where the voices leave no common cut, the split moves back from the limit until it
+  crosses only plain notes on the notation grid (a stem, an accidental and words are allowed),
+  tying them across the cut, with the words on the first piece only
+  (`musicxml ties staggered voices at the bar limit without changing playback`,
+  `musicxml ties sung notes with stems and accidentals over the cut, each word once`,
+  `musicxml moves the cut before a marked note and ties the other voice`).
+  A measure within the limit is never split, whatever ratio a tuplet in it is written with
+  (`musicxml does not split a bar for a tuplet written longer than the bar`).
+  Measures without such a cut and measures with changing divisions stay unsplit,
+  and the report counts what is past the longest bar, chord notes too, parts of one name together
   (`N notes past the longest bar (16 whole notes) left out`;
-  `musicxml says how many notes of a measure it cannot split are left out`,
-  `musicxml reads or counts every note of one it cannot split`). Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
+  `musicxml counts what two parts of one name leave out together`). Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
   then they played as ordinary notes): a cue note becomes a rest of its length, a cue grace
   note or cue chord member is left out, and so are the graces that lead into a cue note in their
   staff and voice (MuseScore anchors a grace on a hidden cue note; with the note silent the grace would dangle) (reported once per measure: `cue note (silent in
@@ -630,7 +649,9 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   word that is only an accidental (♮ ♯ ♭, or Bravura's U+E260–E264) above the onset
   of an ornamented note becomes that ornament's written accidental. Other words are
   kept in `words`, rehearsal marks in `rehearsal`; both are exported back. A hairpin end and a new hairpin on one event
-  keep the new one without a report (it ends the previous hairpin). Part names
+  keep the new one without a report (it ends the previous hairpin). A conflicting wedge
+  replaces the earlier text hairpin together with its words (`music MusicXML keeps the
+winning wedge when it replaces a text hairpin`, `music MusicXML keeps the winning wedge within one direction`). Part names
   collapse whitespace.
 - Directions attach to the event of their voice (voice 1 unless they name one) at
   their time, else to an event of any voice of the staff that starts at that time,
@@ -697,7 +718,9 @@ already has one`). Words "a tempo" and "Tempo I" / "Tempo primo" with no tempo c
   piano's left hand follows the dynamics written once between the staves. On a percussion
   staff a `soundLevel` reaches every instrument, as a dynamic does.
 - Repeats, ending spans, navigation, pedal, wedges and articulations retain their
-  schema 2 meaning. A transposing part's key signature is a written one: the importer reads
+  schema 2 meaning. A tie into alternate endings stops in each ending reached in play order
+  (`musicxml keeps a tie into both endings through gladmusic and playback`).
+  A transposing part's key signature is a written one: the importer reads
   the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
   major), so parts that agree in sound raise no `conflicting key` (2026-12-11; pitches are
   stored sounding as before; `music MusicXML takes a transposing part’s written key as its
@@ -824,7 +847,11 @@ and beside modelled dynamics`).
   arrange(), quantized to the grid, with chords on stems and ties across barlines;
   they become plain notes. Pitches are spelled as the bar's key spells them (a
   scale note by its scale name, others on the key's side: B♭ in F major, A♯ in D major,
-  C♯ in C major), the same spelling ABC export uses; ornament auxiliaries are measured
+  C♯ in C major), the same spelling ABC export uses, or as the note keeps being written
+  (`spelled`, format-ops.md, Event strings): MusicXML and ABC import keep a letter and
+  accidental that are not the key's, so a round trip writes them again. A part that sounds
+  at another pitch than written (a B♭ clarinet; not an octave) is stored at its sounding
+  pitch, which its written letters do not name: its notes go by the concert key. Ornament auxiliaries are measured
   from that letter. A note whose ornament shows an accidental is spelled on the letter
   below (above, for the lower auxiliary) the one that accidental stands on, so it reads back
   as written: B♭ under a turn with a natural C, which D major would spell A♯ with a sharp B
@@ -850,7 +877,8 @@ and beside modelled dynamics`).
   starts with `<other-direction print-object="no">gladoffice:export</other-direction>`: its
   `<voice>` numbers are the track's own, which a reader keeps (Parts above), and its rit. and
   accel. with a `<sound tempo>` are only shown (Played tempo and loudness). A `soundLevel` is a
-  direction with empty words and `<sound dynamics>` (the level mapped back through the
+  direction with empty words even alongside a separate written dynamic (`music MusicXML
+keeps a separate sound level under a written dynamic`) and `<sound dynamics>` (the level mapped back through the
   nominal velocities, ÷ 0.9), so it reads back as the same level. "a tempo" and "Tempo I"
   words carry `<sound tempo>` with the tempo written at their note, so a reader that finds
   them after a later tempo change does not restore again; so do rit., rall. and accel. in
@@ -896,7 +924,9 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
 - The first tempo is global; later tempos go on the containing bar: at its start as
   `tempo`, inside it as `tempoAt` at the nearest whole tick (schema 3; reported only
   when the tick moves it); of several tempos at one tick the last is kept, as it is the
-  one that plays. Key changes go to the bar's start: a key change inside a
+  one that plays. Round before choosing the bar. A tempo at the score end has
+  no effect (`music MIDI rounds tempo across a bar line without changing the preceding bar`).
+  Key changes go to the bar's start: a key change inside a
   bar reports `key change mid-bar moved to the bar start`, and the last change moved to
   the same bar wins, with a report. Defaults
   are 120 BPM, C major and 4/4. Time-signature changes retain their event time by
@@ -911,13 +941,16 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   distances to the 16th grid (12 score ticks) and the 16th-triplet grid (8 ticks).
   Strictly smaller triplet error selects triplets; ties select straight time. Snap
   starts and ends to their beat's selected grid, with ties rounded forward. A collapsed
-  duration becomes one grid step and is reported. Every changed endpoint is reported,
+  duration becomes one grid step and is reported. An onset rounded to the score
+  end uses the last available grid step (`music MIDI keeps a short final note that snaps to the score end`). Every changed endpoint is reported,
   explicitly identifying onsets moved more than a 32nd (6 ticks). No pitch is changed.
   Triplet beats use `{n: 3, m: 2, unit: 8}` when all internal note boundaries are
   eighth-triplets, otherwise consecutive groups with unit 16 (unit 32 for a remaining 12-tick partial beat). Sustains and rests fill
   those groups too. Notes use the largest writable durations, tied when split across
   groups or bar lines; rests fill every existing voice exactly.
-- Equal starts and ends become one chord; when its notes' velocities differ, `vel` is
+- Equal starts and ends become one chord. Repeated pitches at those times take
+  separate voices (`music MIDI keeps simultaneous unisons in separate voices`).
+  When chord notes have different velocities, `vel` is
   the lowest pitch's and `chordVel` keeps the others' (schema 4), so nothing is
   reported. Other overlaps use voices 1–8 (5 to 8: schema 4). A ninth overlap drops
   the shortest complete interval; equal lengths drop the later interval. Sustain CC64
@@ -929,7 +962,8 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   per source track/category. Sysex and unrepresented meta events are skipped and
   reported. Unclosed notes end at their source track's end and are reported; unmatched
   offs are reported. Repeated same-key ons pair with offs in arrival order.
-- Channel 10 splits into Kick (35/36), Snare (38/40), Hat (42/44/46) auto tracks.
+- Channel 10 splits into one auto track per mapped drum preset in `gm.ts`,
+  including Kick (35/36), Snare (38/40) and Hat (42/44/46).
   Each bar overrides its 16th-step pattern with rounded velocity/127; hits snap to
   straight 16ths. Duplicate hits in a step keep the loudest and report the merge.
   Other drum keys are dropped once per key. Drum note lengths and kit/open-hat
@@ -955,7 +989,7 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   end. A note under the pedal is written at its written length (the arranged event's
   `held` beats taken off), so the pedal is not applied twice and a re-import keeps every
   note (2026-11-19, found by the test-depth corpus: a pedalled Chopin étude lost 31 notes). Melodic tracks get distinct channels skipping 10; more than 15 are refused.
-  Drum tracks use channel 10 and keys 36/38/42. Offs precede ons at equal times.
+  Drum tracks use channel 10 and each preset's first mapped key. Offs precede ons at equal times.
   Velocity is rounded and clamped to 1–127. Fractional MIDI ticks and tempo-field
   rounding/clamping are reported. Chord symbols, auto-pattern provenance, synthesis
   parameters, mix/master settings, the song metadata other than the title and lyrics (per track) are reported as lost; notation is represented by its
@@ -978,6 +1012,7 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 - `music MIDI detects triplets and closes every tuplet group`
 - `music MIDI combines chords, fills eight voices and drops the shortest ninth overlap`
 - `music MIDI imports drum hits as per-bar auto patterns`
+- `music MIDI keeps mapped percussion beyond kick, snare and hat`
 - `music MIDI attaches pedal and reports dropped controllers once per track`
 - `music MIDI keeps pedal and mid-bar tempo times exactly`
 - `music MIDI round-trips grid notes, tempo, meter and keys`
@@ -1110,8 +1145,11 @@ keeps every note of a tuplet of up to 64`); a group that cannot be written so, c
   separate `-` or `*` skips a note, `_` holds the previous syllable (`extend`), `~` is
   a space inside a syllable, `\-` a hyphen, and `|` moves to the next bar. Syllables
   with no note are reported, longer than 40 characters cut and reported. `+:` continues
-  a `w:` line: its words go on where the line stopped, in the same verse. ABC does not say the words' language: they are one lyric version `und`
-  (format-ops.md, Lyric versions), and the export writes the song's default version.
+  a `w:` line: its words go on where the line stopped, in the same verse. Plain ABC uses one version `und`.
+  Export prefixes each version's verses with a `%gladoffice-lyrics ID LANG` comment,
+  adding `default` for the default version. The words of the others are comments too (`%w:`), so
+  another program shows the default version alone. Import starts verse numbering anew for each.
+  Acceptance: `ABC keeps lyric languages and verses across versions`.
 - Unknown characters, `s:` symbol lines and `m:` macros are reported. The result is
   validated by `parseMusicFile`, which chooses the schema version.
 
@@ -1134,7 +1172,8 @@ a `V:<track id> name="<name>"` line per track and `K:` (our key as `D` or `Bm`).
   written inline (`[K:…]`, `[M:…]`, `[Q:…]`) in every voice where ABC's running state
   differs from ours, including at a part's start. A voice also writes its key where the
   voice before it left another: abcjs passes a `[K:…]` on to the voices written after it.
-- Bars are written four to a line, voice by voice, with `|`, `|:`, `:|`, `:|:`, extra
+- Bars are written four to a line, fewer before a new key, which starts a line (inside one, abcjs
+  plays the overlays after it in the old key), voice by voice, with `|`, `|:`, `:|`, `:|:`, extra
   colons for more than two passes, endings (`|1`, `:|2`, a `||` after a volta that the
   next bar does not continue), `||` between parts and `|]` at the end. Internal voices
   are overlays `&`. Each event is written as it is, so dotted values, tied fragments,

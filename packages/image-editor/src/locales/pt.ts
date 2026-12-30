@@ -358,6 +358,7 @@ export default {
   truncated: 'Este arquivo está danificado: falta uma parte da imagem.',
   savedFlat:
     'Salvo como uma única imagem achatada: somente um arquivo PSD ou .gladimage mantém as camadas.',
+  savedAdjustments: 'Estas camadas de ajuste foram salvas como pixels no PSD: {layers}',
   rawNoPreview: 'Este arquivo RAW da câmera não tem imagem de pré-visualização para abrir.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Conversão em lote',

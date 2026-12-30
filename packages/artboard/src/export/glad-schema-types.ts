@@ -90,6 +90,7 @@ const paragraphs = list(
     {
       runs: list(obj({ text: str, ...runStyle }, ['text'], true)),
       align: oneOf(ALIGNS),
+      inherited: object,
       marker: object,
       // the reader keeps only `true` (right to left; absent: left to right)
       rtl: yes,
@@ -158,6 +159,8 @@ const chart = obj(
     legend: oneOf(['none', 'bottom', 'top', 'right', 'left']),
     threeD: bool,
     dataLabels: bool,
+    dataLabelFmt: text500,
+    valAxisFmt: text500,
     gridlines: bool,
     axisTitles: obj({ category: text500, value: text500 }, [], true),
     palette: oneOf(Object.keys(CHART_PALETTES)),

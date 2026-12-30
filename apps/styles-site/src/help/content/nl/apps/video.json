@@ -60,19 +60,19 @@
           "text": "WebM of MP4 behoudt de afmetingen van de video als de encoder van je browser die ondersteunt. Zo niet, dan wordt de video verkleind tot maximaal 1920 × 1080 en krijg je na het opslaan een melding."
         },
         {
-          "text": "Met WebCodecs kan beeld of geluid met een codec die in de nieuwe indeling past, zonder hercodering worden gekopieerd. Dat werkt als het opgeslagen gedeelte aan het begin van de video start."
+          "text": "Met WebCodecs worden bij opslaan vanaf het begin compatibel beeld en geluid zonder hercodering gekopieerd. Bij MP4 wordt Opus-geluid meestal AAC."
         },
         {
-          "text": "Anders gebruikt MP4 H.264-video en AAC-audio, of Opus-audio als noch je browser noch de encoder in GladOffice AAC kan maken. WebM gebruikt VP9-video, of VP8 als VP9 niet beschikbaar is voor codering, met Opus- of Vorbis-audio."
+          "text": "Anders krijgt een MP4 H.264-video en AAC-audio, of Opus-audio als noch je browser noch de encoder in GladOffice AAC kan maken. WebM behoudt VP8 of VP9 waar mogelijk. Anders wordt eerst VP9 geprobeerd. Het geluid is Opus of Vorbis."
         },
         {
-          "text": "Kan je browser geen enkele audiocodec van de nieuwe indeling coderen? Dan wordt het bestand zonder geluid opgeslagen en zie je een melding."
+          "text": "Kan de app het geluid niet kopiëren of coderen, dan wordt het bestand zonder geluid geschreven en zie je een melding."
         },
         {
           "text": "Transparantie in een WebM blijft niet behouden."
         },
         {
-          "text": "Bij Opslaan als **Geanimeerde GIF** kies je de **Breedte** (240, 360, 480 of 720 px) en de **Framesnelheid** (10, 12, 15 of 24 fps). Het dialoogvenster toont eerst 480 px en 15 fps, daarna de laatst gekozen waarden op dat tabblad. Met **Annuleren** wordt er niets opgeslagen. Bij een batchconversie of als een AI het bestand opslaat, krijg je geen vraag. Dan gelden de laatst gekozen waarden of anders 480 px en 15 fps."
+          "text": "Bij Opslaan als **Geanimeerde GIF** kies je de **Breedte** (240, 360, 480 of 720 px) en de **Framesnelheid** (10, 12, 15 of 24 fps). Het dialoogvenster toont eerst 480 px en 15 fps, daarna de laatst gekozen waarden op dat tabblad. Met **Annuleren** wordt er niets opgeslagen. Bij een bulkconversie of als een AI het bestand opslaat, krijg je geen vraag. Dan gelden de laatst gekozen waarden of anders 480 px en 15 fps."
         },
         {
           "text": "De GIF neemt per seconde uit het fragment op gelijke tijdsafstanden zoveel frames als de **Framesnelheid** aangeeft. Een bredere video wordt verkleind tot de gekozen **Breedte**; een smallere behoudt zijn breedte. Een GIF wordt dus nooit vergroot. De hoogte volgt uit de beeldverhouding van de video. Elk frame krijgt een eigen palet van maximaal 256 kleuren; ongewijzigde frames worden samengevoegd tot één langer frame en de GIF wordt eindeloos herhaald. Een GIF heeft geen geluid. Er is geen duurlimiet, dus markeer een kort deel en kies een kleinere **Breedte** en een lagere **Framesnelheid** om het bestand klein te houden."

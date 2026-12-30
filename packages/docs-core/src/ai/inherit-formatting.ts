@@ -10,9 +10,12 @@
  * style for text blocks (issue #175), and the whole table/row/cell property
  * set for tables, whose cells only ever reach the model as plain text.
  */
+import { Transform } from '@tiptap/pm/transform'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { isCodeParagraph, isCodeStyle, type StyleNames } from '../code-paragraph'
 import { inlineToRuns, pmTableToModel, type PmMark, type PmNode } from '../editor/convert'
 import { inlineMathLatex } from '../editor/equation'
+import { headingLevelOf, type HeadingStyles } from '../editor/headings'
 import { REVISION_ATTRS, REVISION_MARKS } from './held-marks'
 
 const hasDelMark = (node: ProseMirrorNode) => node.marks.some((m) => m.type.name === 'del')
@@ -97,10 +100,56 @@ function dominantTextStyle(node: ProseMirrorNode): Record<string, unknown> | nul
 }
 
 /** a replaced block can lend its formatting to a new block of the same role */
-export function sameBlockRole(old: ProseMirrorNode, next: PmNode): boolean {
-  if (old.type.name !== next.type) return false
-  if (next.type === 'docHeading') return Number(old.attrs.level) === Number(next.attrs?.level)
-  return true
+export function sameBlockRole(
+  old: ProseMirrorNode,
+  next: PmNode,
+  styles: HeadingStyles | undefined,
+): boolean {
+  const level = headingLevelOf(old.type.name, old.attrs, styles)
+  if (level || next.type === 'docHeading')
+    return level === headingLevelOf(next.type, next.attrs, styles)
+  return old.type.name === next.type
+}
+
+// Text alone cannot distinguish a moved picture from an unchanged paragraph.
+export function inlineObjects(p: PmNode) {
+  let pos = 0
+  const objects = []
+  for (const n of p.content ?? []) {
+    if (
+      !n.text &&
+      n.type !== 'hardBreak' &&
+      !(n.type === 'docInlineMath' && inlineMathLatex(n.attrs))
+    )
+      objects.push([pos, n])
+    pos += n.text?.length ?? 1
+  }
+  return JSON.stringify(objects)
+}
+
+function keepControls(old: ProseMirrorNode, next: PmNode) {
+  const schema = old.type.schema
+  if (!old.rangeHasMark(0, old.content.size, schema.marks.inlineSdt)) return next
+  const tr = new Transform(schema.nodeFromJSON(next))
+  const text = tr.doc.textBetween(0, tr.doc.content.size, '', '\ufffc')
+  let cursor = 0
+  for (let i = 0; i < old.childCount; i++) {
+    const child = old.child(i)
+    const mark = schema.marks.inlineSdt.isInSet(child.marks)
+    if (!mark || !child.isText) continue
+    let value = child.text!
+    while (
+      i + 1 < old.childCount &&
+      old.child(i + 1).isText &&
+      mark.isInSet(old.child(i + 1).marks)
+    )
+      value += old.child(++i).text
+    const at = text.indexOf(value, cursor)
+    if (at < 0) continue
+    cursor = at + value.length
+    tr.addMark(at, cursor, mark)
+  }
+  return { ...next, content: tr.doc.toJSON().content }
 }
 
 /**
@@ -108,12 +157,21 @@ export function sameBlockRole(old: ProseMirrorNode, next: PmNode): boolean {
  * over inherited values. `first` = this is the first new block formatted from
  * `old`: the page break before the old paragraph belongs to that one block
  * only, or an expansion into several paragraphs would start a page per paragraph.
+ * `listBase` = the level the new items' own levels count from; without it they have none of
+ * their own and each takes that of `old`.
  * `equations` = those of `old` that no new block has kept yet; the kept ones are taken out.
  */
 export function inheritFrom(
   old: ProseMirrorNode,
   next: PmNode,
-  opts: { anchor: boolean; first: boolean; equations: ProseMirrorNode[] },
+  opts: {
+    anchor: boolean
+    cell?: boolean
+    first: boolean
+    equations: ProseMirrorNode[]
+    styles?: StyleNames
+    listBase?: number
+  },
 ): PmNode {
   const attrs: Record<string, unknown> = {}
   for (const key of INHERITED_PARA_ATTRS) {
@@ -125,7 +183,10 @@ export function inheritFrom(
     if (value != null) attrs[key] = value
   }
   const own = next.attrs ?? {}
+  const styledCode = isCodeStyle(old.attrs.styleId, opts.styles) && isCodeParagraph(next)
   for (const [key, value] of Object.entries(own)) {
+    // code that stays code keeps the look of its style
+    if (styledCode && (key === 'shadingFill' || key === 'borders')) continue
     // blockNode() always emits these as null / true; they are not model choices
     if ((key === 'docxIndex' || key === 'styleId') && value === null) continue
     if (key === 'aiChanged') continue
@@ -134,12 +195,26 @@ export function inheritFrom(
   if (next.type === 'docListItem' && old.attrs.kind === own.kind && old.attrs.numId) {
     // same list kind: stay in the original list so numbering continues
     attrs.numId = old.attrs.numId
+    const level = Number(own.ilvl ?? 0)
+    if (opts.listBase !== undefined) attrs.ilvl = Math.min(opts.listBase + level, 8)
+    else if (!level) attrs.ilvl = old.attrs.ilvl ?? 0
   }
   attrs.aiChanged = true
+  // a heading that has its level and number from its style stays the list item it is
+  const styled = next.type === 'docHeading' && old.type.name !== 'docHeading'
+  if (styled) {
+    const { styleId, kind, numId, ilvl } = old.attrs
+    delete attrs.level
+    Object.assign(attrs, { styleId, ...(kind ? { kind, numId, ilvl } : {}) })
+  }
 
-  const inherited = dominantTextStyle(old)
+  if (opts.anchor && old.attrs.sdtShell) attrs.sdtShell = old.attrs.sdtShell
+  const control = opts.anchor && old.firstChild?.marks.find((m) => m.type.name === 'inlineSdt')
+  const whole = control && old.children.every((node) => control.isInSet(node.marks))
+  const inherited = !opts.cell && dominantTextStyle(old)
   const content = next.content?.map((child) => {
     if (child.type === 'docInlineMath') return keptEquation(opts.equations, child)
+    if (whole) child = { ...child, marks: [...(child.marks ?? []), control.toJSON()] }
     if (child.type !== 'text' || !inherited) return child
     const marks = child.marks ?? []
     const ownStyle = marks.find((m) => m.type === 'docTextStyle')?.attrs ?? {}
@@ -153,7 +228,9 @@ export function inheritFrom(
       ],
     }
   })
-  return { ...next, attrs, ...(content ? { content } : {}) }
+  const type = styled ? old.type.name : next.type
+  const result = { ...next, type, attrs, ...(content ? { content } : {}) }
+  return opts.first && !whole ? keepControls(old, result) : result
 }
 
 /** The equations of a paragraph that a rewrite can keep. */
@@ -299,9 +376,12 @@ function inheritCellParagraph(old: ProseMirrorNode, next: PmNode, first: boolean
         : child,
     ),
   }
-  // paragraph attrs only: the text already carries the complete run marks
-  const styled = inheritFrom(old, plain, { anchor: false, first, equations: [] })
-  return { ...styled, content: plain.content }
+  return inheritFrom(old, plain, {
+    anchor: false,
+    first,
+    cell: true,
+    equations: first ? currentEquations(old) : [],
+  })
 }
 
 /**
@@ -352,7 +432,9 @@ function inheritCell(
     }
   }
   const content =
-    cellText(oldJson) === cellText(next)
+    cellText(oldJson) === cellText(next) &&
+    cellParagraphs(oldJson).map(inlineObjects).join() ===
+      cellParagraphs(next).map(inlineObjects).join()
       ? (oldJson.content ?? [])
       : rewriteCellContent(old, oldJson, cellParagraphs(next))
   return { type: oldJson.type, attrs, content }
@@ -453,8 +535,8 @@ function entryOwners(old: ProseMirrorNode, oldJson: PmNode): CellRef[][] {
 /**
  * Give a rewritten table the formatting of the table it replaces.
  *
- * The model saw the table as tableToHtml renders pmTableToModel: one <td> per
- * grid entry (a spanning cell once, merged-away cells as empty cells). When
+ * The parsed table has one cell per grid entry: a spanning cell once, and an empty
+ * cell in each slot it covers in the rows below (parseTable). When
  * the parsed table has the same grid, every table/row/cell attr carries over
  * and each cell keeps its content if the text did not change — the rewrite
  * then saves through the same surgical cell-text patch as typing into the cell.
@@ -479,8 +561,8 @@ export function inheritTableFormatting(
   const newRows = next.content ?? []
   if (oldRows.length === 0 || newRows.length === 0) return next
   const grid = pmTableToModel(oldJson).rows
-  // the model saw one <td> per grid entry — a spanning cell once, a merged-away
-  // slot as an empty cell — so an equal <td> count means the column grid is
+  // one parsed cell per grid entry — a spanning cell once, a merged-away
+  // slot as an empty cell — so an equal cell count means the column grid is
   // unchanged even when the old table has horizontal merges
   const oldCols = Math.max(...grid.map((row) => row.length))
   const newCols = Math.max(...newRows.map((row) => row.content?.length ?? 0))
@@ -540,9 +622,20 @@ export function inheritTableFormatting(
     ? newRows.map((row, r) => mapGridRow(r, row, false))
     : (() => {
         const template = pairRows(oldRows, newRows)
+        const same = (row: PmNode, r: number) => rowText(row) === rowText(oldRows[template[r]])
+        const left = new Set(template.filter((_, r) => same(newRows[r], r)))
         return newRows.map((row, r) => {
           const j = template[r]
-          if (sameGrid && exactRow(j, row)) return mapGridRow(j, row, rowMerged(j))
+          // a new row only takes its look from a row that is still there
+          const rowSource = left.has(j) && !same(row, r) ? null : oldRows[j].attrs?.rowSource
+          if (sameGrid && exactRow(j, row)) {
+            const mapped = mapGridRow(j, row, rowMerged(j))
+            mapped.attrs = { ...mapped.attrs, rowSource }
+            if (rowSource == null)
+              for (const cell of mapped.content!)
+                cell.attrs = { ...cell.attrs, cellPlace: null, cellMerged: null }
+            return mapped
+          }
           const oldRow = old.child(j)
           const oldRowJson = oldRows[j]
           const oldCells = oldRowJson.content ?? []
@@ -554,13 +647,18 @@ export function inheritTableFormatting(
           const cells = (row.content ?? []).map((newCell, c) => {
             const k = Math.min(c, oldCells.length - 1)
             const cell = inheritCell(oldRow.child(k), oldCells[k], newCell, 'style')
+            // the same column, or the same words where the columns are others
+            if (rowSource != null && (geometry || cellText(oldCells[k]!) === cellText(newCell))) {
+              const { cellPlace = null, cellMerged = null } = oldCells[k]!.attrs ?? {}
+              Object.assign(cell.attrs!, { cellPlace, cellMerged })
+            }
             if (geometry) {
               cell.attrs!.colspan = oldCells[k].attrs?.colspan ?? 1
               cell.attrs!.colwidth = oldCells[k].attrs?.colwidth ?? null
             }
             return cell
           })
-          const attrs: Record<string, unknown> = { ...(row.attrs ?? {}) }
+          const attrs: Record<string, unknown> = { ...(row.attrs ?? {}), rowSource }
           for (const key of ROW_STYLE_ATTRS) {
             const value = oldRowJson.attrs?.[key]
             if (value != null) attrs[key] = value

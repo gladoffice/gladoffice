@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 //! INDEX over a computed array and INDEX(…, 0), and MATCH over an array: Excel takes
 //! INDEX's first argument as an array, which is why `MATCH(TRUE, INDEX(F2:F13>0, 0), 0)`
 //! works in a plain formula (docs/spec/editors/spreadsheet.md, Formula functions the
@@ -17,8 +18,9 @@ use crate::{
 use super::super::util::{from_wildcard_to_regex, result_matches_regex, values_are_equal};
 use super::{arrays::ArrayContext, not_computed};
 
-fn node_value(node: &ArrayNode, cell: CellReferenceIndex) -> CalcResult {
+pub(super) fn node_value(node: &ArrayNode, cell: CellReferenceIndex) -> CalcResult {
     match node {
+        ArrayNode::Empty => CalcResult::EmptyCell,
         ArrayNode::Boolean(b) => CalcResult::Boolean(*b),
         ArrayNode::Number(n) => CalcResult::Number(*n),
         ArrayNode::String(s) => CalcResult::String(s.clone()),
@@ -45,7 +47,7 @@ impl Model<'_> {
             let _context = ArrayContext::enter(None);
             return self.evaluate_node_in_context(node, cell);
         }
-        self.evaluate_node_in_context(node, cell)
+        self.array_argument(node, cell)
     }
 
     /// INDEX of an array; `row` or `column` 0 is the whole column or row, `column` -1 omitted.

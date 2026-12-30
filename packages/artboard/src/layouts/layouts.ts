@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slide layouts and placeholders (docs/spec/editors.md, Layouts and placeholders).
 import type { ArtboardDocument, Page, PlaceholderRole, SlideLayout, TextElement } from '../types'
+import { normalizeText, resolveStyle, textParagraphs } from '../text/runs'
 import { createText } from '../utils/factory'
 
 /** PowerPoint's built-in layouts on its 16:9 slide (EMU), scaled to the page */
@@ -167,11 +168,93 @@ export function applyLayout(page: Page, layout: SlideLayout): void {
   page.layout = layout.id
 }
 
+const fonts = ['fontSize', 'fontFamily', 'fontWeight', 'italic', 'color', 'letterSpacing'] as const
+const list = [
+  'listStyle',
+  'bulletChar',
+  'numberStyle',
+  'bulletColor',
+  'bulletSize',
+  'numberStart',
+] as const
+// A .glad save sorts object keys.
+const markerKey = (m: unknown) => JSON.stringify(m, Object.keys(m ?? {}).sort())
+
+export function inheritLayoutText(
+  el: TextElement,
+  box: TextElement,
+  fresh: boolean,
+  reset = fresh,
+) {
+  if (fresh && box.paragraphs?.[0]?.inherited)
+    el.paragraphs = [{ inherited: {}, runs: [{ text: '' }] }]
+  const paragraphs = el.paragraphs
+  if (!paragraphs?.some((p) => p.inherited)) return
+  const levels = textParagraphs(box)
+  const base: Partial<TextElement> = {}
+  // Resolve every run against the old base before folding shared values back into it.
+  for (const p of paragraphs) {
+    const from = levels.find((q) => (q.level ?? 0) === (p.level ?? 0)) ?? levels[0]!
+    const style = resolveStyle(box, from.runs[0]!)
+    const old = p.inherited
+    const next = { ...old }
+    for (const key of fonts) {
+      for (const run of p.runs) {
+        const value = run[key] ?? el[key]
+        const take = reset || value === old?.[key]
+        if (take && value === el[key] && !(key in base)) Object.assign(base, { [key]: style[key] })
+        Object.assign(run, { [key]: take ? style[key] : value })
+      }
+      if (reset || old?.[key] !== undefined) Object.assign(next, { [key]: style[key] })
+    }
+    const align = p.align ?? el.align
+    p.align = align
+    if (reset || old?.align === align) {
+      next.align = p.align = from.align ?? box.align
+      if (align === el.align) base.align ??= p.align
+    }
+    for (const key of ['spaceBefore', 'spaceAfter'] as const)
+      if (reset || old?.[key] === (p[key] ?? 0)) {
+        p[key] = from[key]
+        next[key] = from[key] ?? 0
+      }
+    if (reset || markerKey(old?.marker) === markerKey(p.marker ?? null)) {
+      p.marker = from.marker
+        ? { ...from.marker, ...(p.marker?.soft ? { soft: true, text: '' } : {}) }
+        : undefined
+      next.marker = p.marker ?? null
+      if (p === paragraphs[0]) {
+        for (const key of list) Object.assign(el, { [key]: box[key] })
+      }
+    }
+    if (reset || old?.lineHeight === el.lineHeight)
+      next.lineHeight = base.lineHeight = box.lineHeight
+    if (
+      p === paragraphs[0] &&
+      (reset || old?.autofit === (el.autoHeight ? 'resize' : (el.autofit ?? 'none')))
+    ) {
+      el.autoHeight = box.autoHeight
+      el.autofit = box.autofit
+      next.autofit = box.autoHeight ? 'resize' : (box.autofit ?? 'none')
+      delete el.fontScale
+      delete el.lnSpcReduction
+    }
+    if (old || reset) p.inherited = next
+  }
+  Object.assign(el, base)
+  normalizeText(el)
+}
+
 /**
  * PowerPoint's Reset Slide: every placeholder back to its layout's box, text size, weight
  * and alignment (the text stays); missing placeholders come back empty.
  */
-export function resetPage(page: Page, layout: SlideLayout): void {
+export function resetPage(
+  page: Page,
+  layout: SlideLayout,
+  masters?: ArtboardDocument['masters'],
+): void {
+  const had = new Set(page.elements)
   applyLayout(page, layout)
   for (const ph of layout.placeholders) {
     const el = page.elements.find(
@@ -184,6 +267,10 @@ export function resetPage(page: Page, layout: SlideLayout): void {
     if (ph.verticalAlign && ph.verticalAlign !== 'top') el.verticalAlign = ph.verticalAlign
     else delete el.verticalAlign
     el.rotation = 0
+    const box = masters
+      ?.find((m) => m.layout === layout.id)
+      ?.page.elements.find((e) => e.type === 'text' && e.placeholder === ph.role)
+    if (box?.type === 'text') inheritLayoutText(el, box, !had.has(el), true)
   }
 }
 

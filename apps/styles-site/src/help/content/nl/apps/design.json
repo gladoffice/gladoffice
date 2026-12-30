@@ -33,7 +33,7 @@
     {
       "glyph": "image-minus",
       "title": "De achtergrond van een afbeelding verwijderen",
-      "text": "**Achtergrond verwijderen** in de werkbalk of het rechtermuisknopmenu van een afbeelding opent een venster met twee opties. **In één klik verwijderen** vindt het onderwerp met een klein ingebouwd model (U²-Net) en maakt de rest transparant. Met **Op kleur** maak je de kleur waarop je klikt transparant, met een instelbare tolerantie. De eerste keer downloadt In één klik verwijderen ongeveer 5 MB aan model- en uitvoeringsbestanden van de eigen site van GladOffice. Daarna werkt het ook offline."
+      "text": "**Achtergrond verwijderen** in de werkbalk of het rechtermuisknopmenu van een afbeelding opent een venster met twee methoden. **Met één klik verwijderen** vindt het onderwerp met een klein ingebouwd model (U²-Net) en maakt de rest transparant. **Op kleur** maakt de kleur waarop je klikt transparant, met een instelbare tolerantie. Bij de eerste keer Met één klik verwijderen wordt ongeveer 5 of 7 MB, het model en de uitvoeromgeving, van de eigen site van GladOffice gedownload. Daarna werkt het zonder verbinding."
     },
     {
       "glyph": "images",
@@ -80,8 +80,8 @@
     {
       "h2": "Opslaan en exporteren",
       "paragraphs": [
-        "Elke pagina wordt één PDF-pagina, geschaald op 96 pixels per inch, zodat een ontwerp in A4 of US Letter een pagina met de werkelijke afmetingen van A4 of Letter oplevert. Tekst is echte, selecteerbare tekst in het eigen lettertype als dit kan worden ingesloten; anders is het onderdeel van de pagina-afbeelding en noemt de melding het lettertype. Koppelingen blijven klikbaar.",
-        "HTML- en SVG-exports sluiten de benodigde lettertypebestanden in."
+        "Elke pagina wordt één PDF-pagina, geschaald op 96 pixels per inch, zodat een ontwerp in A4 of US Letter een echte A4- of Letter-pagina is. Tekst is selecteerbaar, tenzij een ander element hem bedekt of het lettertype niet kan worden ingesloten. De melding noemt ontbrekende lettertypen. Koppelingen blijven klikbaar.",
+        "HTML- en SVG-exports sluiten de lettertypen in waarbij dat kan en noemen de andere."
       ]
     },
     {

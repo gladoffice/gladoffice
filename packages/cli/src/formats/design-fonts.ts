@@ -17,7 +17,7 @@ import { captionFontPage } from '@gladoffice/artboard/export/hyperframes/caption
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import type { Warning } from '../result'
 
-/** The family a missing one is drawn in (`fontStack`'s last resort). */
+/** The family a missing one is drawn in without a substitute (`fontStack`'s last resort). */
 export const FONT_FALLBACK = 'sans-serif'
 
 export function designFontFamilies(doc: ArtboardDocument): string[] {
@@ -112,10 +112,10 @@ export interface FontReport {
 /** The `font_missing` warning for a report's missing families, if any. */
 export function missingFontWarning(report: FontReport): Warning | undefined {
   if (!report.missing.length) return undefined
-  const names = report.missing.map((m) => `"${m.family}"`).join(', ')
+  const names = report.missing.map((m) => `"${m.family}" → ${m.fallback}`).join(', ')
   return {
     code: 'font_missing',
-    message: `${names} ${report.missing.length === 1 ? 'is' : 'are'} neither a GladOffice font nor installed on this machine, so the picture draws ${report.missing.length === 1 ? 'it' : 'them'} in ${FONT_FALLBACK}: line breaks, widths and the look differ from the design`,
+    message: `Missing fonts were replaced (${names}). The design may look different.`,
     suggestion:
       'set a GladOffice font in fontFamily (the families of the style prompts and templates; `design check` warns of one that is not) or install the family, then render again',
   }

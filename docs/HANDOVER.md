@@ -93,9 +93,9 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
 - **First release.** `v1.0.0-alpha.1` is the web app and PWA at <https://gladoffice.com>,
   with the style site, `/help` and `/docs`, and the `gladoffice` CLI and MCP server
   (`packages/cli`). Releasing: [`docs/RELEASE.md`](RELEASE.md).
-- **Desktop order** (decisions 2026-12-14 and 2026-12-23; `TODO.md`, "Desktop release in the
+- **Desktop order** (decisions 2026-12-14, 2026-12-23 and 2026-12-27; `TODO.md`, "Desktop release in the
   owner's order"): the web app first; the Linux desktop (`.deb` and AppImage) and the Windows
-  installer, unsigned, as a test build next; macOS once its code signing and CI are ready. The
+  installer, unsigned, as a test build next; then the macOS app, unsigned too. The
   browser extension is not in the stores yet.
 - **After the push:** the first CI runs on GitHub (macOS and Windows included) and the
   other "after the first push" lines are in `TODO.md`.
@@ -108,7 +108,7 @@ shape daily work:
 - **Web first** (2026-10-10). The goal is the static web app. The desktop app follows it
   (§1.3) and keeps the same WebAssembly engines (§3.7).
 - **Engines stay upstream.** GenOffice's format engines keep their paths and stay
-  close to upstream so fixes can be cherry-picked (`AGENTS.md` lists them).
+  close to upstream so its updates merge (`UPSTREAM.md`; `AGENTS.md` lists them).
 - **Svelte 5 everywhere.** React remains only in the Sheets controller (`App.tsx`), its grid overlays and the selection Ask, and in Univer's own UI.
 - **Microsoft Office parity** (2026-10-10). Keep every feature; list what is not built
   as to-do; drop only what is impossible or pointless, with the reason. What may be
@@ -128,7 +128,7 @@ shape daily work:
   2026-11-13 and 2026-12-01, each under 100,000 files), templates on a
   Pages project (tmpl0.gladoffice.com, then tmpl1, tmpl2… when one fills its 20,000 files); later
   the Electron desktop app as an Alpha update (Alpha itself ships the web app only): NSIS and
-  MSIX, dmg once signed, deb and AppImage; rpm and Flatpak in Beta
+  MSIX, dmg, deb and AppImage; rpm and Flatpak in Beta
   (docs/spec/desktop-electron.md).
 - **Tooling:** Bun is the package manager (2026-10-11); Prettier stays, with caches (Biome
   cannot check Svelte templates or format Markdown yet). Lint is Oxlint for TypeScript and

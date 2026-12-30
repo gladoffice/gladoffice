@@ -13,7 +13,9 @@ describe('delimited save loss check', () => {
     expect(delimitedSaveWouldLose([sheet({ v: 2, s: { bg: null } })])).toBe(false)
     expect(delimitedSaveWouldLose([sheet({ v: 2, s: { tb: WrapStrategy.CLIP } })])).toBe(false)
     const baseline = { ff: 'Calibri', fs: 11 }
-    expect(delimitedSaveWouldLose([sheet({ v: 2, s: baseline })], {}, false, baseline)).toBe(false)
+    expect(delimitedSaveWouldLose([sheet({ v: 2, s: baseline })], {}, false, [baseline])).toBe(
+      false,
+    )
     expect(
       delimitedSaveWouldLose([
         sheet({

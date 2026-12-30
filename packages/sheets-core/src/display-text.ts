@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-import { formatCellValue } from '@gladoffice/sheets-core/number-format'
+import { formatCellValue, patternType } from '@gladoffice/sheets-core/number-format'
 
 /// Cell text the way the grid shows a stored value: the number format applied by
 /// `formatCellValue` (numfmt, the library under the grid, with the grid's Excel corrections),
@@ -60,13 +60,22 @@ export function dateValueText(
   const kind = formatKind(format ?? '')
   if (kind !== 'date' && kind !== 'datetime' && kind !== 'time') return undefined
   const pattern =
-    kind === 'date' ? 'yyyy-mm-dd' : kind === 'time' ? 'hh:mm:ss' : 'yyyy-mm-dd"T"hh:mm:ss'
-  return formatCellValue(pattern, value, { date1904 })
+    kind === 'date' ? 'yyyy-mm-dd' : kind === 'time' ? 'hh:mm:ss.000' : 'yyyy-mm-dd"T"hh:mm:ss.000'
+  return formatCellValue(pattern, value, { date1904 }).replace(/\.000$|(?<=\.\d{1,2})0+$/, '')
 }
 
-/** TEXT(value, code) as the editor computes it; the CLI's engine formats TEXT with it too. */
-export function textFunction(value: number | string, code: string, date1904: boolean): string {
-  return code === '' ? '' : formatCellValue(code, value, { date1904 })
+/**
+ * TEXT(value, code) as the editor computes it; the CLI's engine formats TEXT with it too.
+ * Null for a code that is no number format: Excel's #VALUE!.
+ */
+export function textFunction(
+  value: number | string,
+  code: string,
+  date1904: boolean,
+): string | null {
+  if (code === '') return ''
+  const text = formatCellValue(code, value, { date1904 })
+  return text === '######' && patternType(code) === 'error' ? null : text
 }
 
 /** The kind of a number-format pattern (`date`, `percent`, `currency`, `number`, `general`, `text`…), `error` when `numfmt` cannot parse it. */

@@ -10,8 +10,8 @@ or text selection. They add no assets, runtime requests or new translation keys.
 
 Edit Field retains the original free-form instruction editor. It accepts all field
 names, format switches and unknown imported instructions, trims only outer whitespace,
-disables spelling correction and rejects an empty instruction. The existing host
-recomputes the result with `fieldValue` and applies `setFieldInstr`, preserving other
+disables spelling correction and rejects an empty instruction. When the code changes, the
+host recomputes the result with `fieldValue` and applies `setFieldInstr`, preserving other
 marks, unsupported cached results and undo. Insert's Date/Time/Page/NumPages/FileName
 choices and result formatting remain owned by the Insert controls and core; the
 original Edit Field dialog has no category, format picker or separate preview.
@@ -36,9 +36,10 @@ The generic prompt preserves single-line and four-row multiline input, initial t
 placeholder, trimming and `allowEmpty` (used to clear a watermark). It focuses and
 selects the initial value. Single-line Enter confirms; multiline Enter adds a line
 break, and Ctrl+Enter or Meta+Enter confirms. Composition keystrokes do not confirm
-or dismiss. Confirmation invokes `onSubmit` then `onClose` exactly once. Cancel,
-Escape, backdrop dismissal and disposal never submit a draft. A title, placeholder
-or language update keeps the current value and selection.
+or dismiss. Confirmation invokes `onSubmit` only for changed text, then `onClose`
+exactly once. An unchanged field keeps its cached result and an unchanged note
+keeps its formatting. Cancel, Escape, backdrop dismissal and disposal never submit
+a draft. A title, placeholder or language update keeps the current value and selection.
 
 Prompt hosts supply live `canSubmit` and a stable `documentKey` when their callback
 changes a document. Watermark, index and note owners retain their existing callbacks

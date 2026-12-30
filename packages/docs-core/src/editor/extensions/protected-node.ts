@@ -5,6 +5,7 @@ import { Node } from '@tiptap/core'
 import type { Diagram } from '@gladoffice/diagram-core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { htmlInert } from '../html-inert'
+import type { SectionCut } from '../sections-in-text'
 import type {
   ChartDisplay,
   DiagramDisplay,
@@ -17,6 +18,7 @@ import type {
   TableModel,
   TextboxDisplay,
 } from '@gladoffice/docx-engine'
+import { loadUntilThere } from '../load-until-there'
 import type { ListItemRef } from '../numbering'
 import { wireChartEditing } from '../protected-render/chart-editing'
 import {
@@ -37,6 +39,7 @@ import {
   wireFormulaEditing,
   attrsEqualExcept,
   mountTextboxEditors,
+  typingBesideBlock,
 } from './protected-editing'
 import { protectedDomSpec } from './protected-spec'
 import {
@@ -58,6 +61,8 @@ export const DocProtected = Node.create({
     // Pasted HTML never fills these: parseHTML below rebuilds a copied picture from its
     // image and size, and every other payload (XML, revisions, indexes) stays default.
     return htmlInert({
+      /** as a paragraph's, only when a control around the block is locked (control-locks.ts) */
+      sdtShell: { default: null as string | null },
       docxIndex: { default: null as number | null },
       /** the opened block a pasted block comes from: the save writes that block's XML */
       copyOf: { default: null as number | null },
@@ -69,6 +74,7 @@ export const DocProtected = Node.create({
       previewText: { default: '' },
       /** the hidden and moved-away pieces of its text, which an export leaves out */
       leftOut: { default: null },
+      imageHref: { default: null },
       imageDataUrl: { default: null as string | null },
       /** an SVG picture's SVG (base64 data URL); imageDataUrl is its PNG fallback (docs-insert-ui.md, SVG pictures) */
       imageSvg: { default: null as string | null },
@@ -156,6 +162,8 @@ export const DocProtected = Node.create({
       diagramDisplay: { default: null as DiagramDisplay | null },
       /** self-contained OOXML fragment for editor-created content (new tables) */
       genXml: { default: null as string | null },
+      /** of a new section break */
+      cut: { default: null as SectionCut | null },
       /** new image awaiting embedding at save time */
       genImage: {
         default: null as {
@@ -175,7 +183,9 @@ export const DocProtected = Node.create({
       imageBorder: { default: null as { color: string; widthPt: number } | null },
       /** replacement bytes for an original image (crop/background removal/replace):
        *  the drawing XML — and with it docxIndex, wrap and position — survives */
-      imageReplace: { default: null as { base64: string; mime: string; svg?: string } | null },
+      imageReplace: {
+        default: null as { base64: string; mime: string; svgBase64?: string } | null,
+      },
       /** a 3D picture's model, camera and poster key (docs/spec/docs-model3d.md) */
       model3d: { default: null as DocModel3d | null },
       /** new chart awaiting embedding at save time (data snapshot; edits live in chartDisplay) */
@@ -275,8 +285,24 @@ export const DocProtected = Node.create({
       // the plot's SVG drawing loads on first use (the Docs print parts' chunk), so a
       // document without charts opens without it
       const chartModel = currentNode.attrs.chartDisplay as ChartDisplay | null
+      const closed = new AbortController()
+      // while the drawing is missing, as after a lost connection, the values show instead
+      const values = (display: string) =>
+        dom.querySelector<HTMLElement>('.doc-chart-data')?.style.setProperty('display', display)
+      const drawing = () =>
+        import('../protected-render/chart-svg').catch((error: unknown) => {
+          values('table')
+          throw error
+        })
       if (chartModel?.series.length)
-        void import('../protected-render/chart-svg').then((m) => m.drawChartSvg(dom, chartModel))
+        void loadUntilThere(drawing, closed.signal).then(
+          (m) => {
+            if (!m) return
+            values('')
+            m.drawChartSvg(dom, chartModel)
+          },
+          () => undefined,
+        )
       const cleanups = [
         wireProtectedInteractionMode(
           dom,
@@ -290,6 +316,7 @@ export const DocProtected = Node.create({
         formula?.cleanup,
         chart?.cleanup,
         textboxes?.cleanup,
+        () => closed.abort(),
       ]
       return {
         dom,
@@ -299,6 +326,18 @@ export const DocProtected = Node.create({
           if (original !== builtOriginal) return false
           if (n.eq(currentNode)) {
             currentNode = n
+            return true
+          }
+          // Pagination still needs the measured element after refreshing its page number.
+          const next = n.attrs.fieldDisplay
+          if (
+            next?.kind === 'tocLine' &&
+            field &&
+            attrsEqualExcept(n.attrs, currentNode.attrs, 'fieldDisplay') &&
+            attrsEqualExcept(next, currentNode.attrs.fieldDisplay, 'right')
+          ) {
+            currentNode = n
+            dom.querySelector('.doc-toc-page')!.textContent = next.right
             return true
           }
           // textbox commits only swap the textboxes attr; the sub-editors are
@@ -341,6 +380,11 @@ export const DocProtected = Node.create({
     }
   },
   addProseMirrorPlugins() {
-    return [imageResizePlugin(), floatingObjectDragPlugin(), runPicturePlugin()]
+    return [
+      imageResizePlugin(),
+      floatingObjectDragPlugin(),
+      runPicturePlugin(),
+      typingBesideBlock(),
+    ]
   },
 })

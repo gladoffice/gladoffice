@@ -223,7 +223,7 @@
         >
       </div>
       {#if session.download !== null}
-        <progress max="100" value={session.download}></progress>
+        <progress max="100" value={session.download} aria-label={t('Freeze subject')}></progress>
         <p class="note">
           {t('Downloading the subject model… {percent}%', { percent: session.download })}
         </p>

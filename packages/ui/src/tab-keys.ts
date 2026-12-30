@@ -2,6 +2,33 @@
 import { isComposing } from './composing'
 
 /**
+ * A `role="tablist"` whose tabs say `aria-selected` (`{@attach tabList}`): the arrow keys, and
+ * one Tab stop, the picked tab, else the first one on. Returns the teardown.
+ */
+export function tabList(list: HTMLElement): () => void {
+  const tabs = () => [...list.querySelectorAll<HTMLElement>('[role="tab"]:not(:disabled)')]
+  const oneStop = () => {
+    const all = tabs()
+    const stop = all.find((tab) => tab.getAttribute('aria-selected') === 'true') ?? all[0]
+    for (const tab of all) tab.tabIndex = tab === stop ? 0 : -1
+  }
+  const onKey = (event: KeyboardEvent) =>
+    void tabListKeydown(event, tabs(), getComputedStyle(list).direction === 'rtl')
+  oneStop()
+  const observer = new MutationObserver(oneStop)
+  observer.observe(list, {
+    childList: true,
+    subtree: true,
+    attributeFilter: ['aria-selected', 'disabled'],
+  })
+  list.addEventListener('keydown', onKey)
+  return () => {
+    observer.disconnect()
+    list.removeEventListener('keydown', onKey)
+  }
+}
+
+/**
  * The ARIA tab pattern's keys in a tab list (docs/spec/accessibility.md, Keyboard › Composite
  * widgets): ArrowRight and ArrowLeft move the focus to the next and previous tab (mirrored in
  * right-to-left text, wrapping at the ends), Home and End to the first and last. The focus

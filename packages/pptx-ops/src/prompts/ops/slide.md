@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
-
 # Slide ops
 
 > Whole-page operations: delete, duplicate, insert blank or by layout, move, background, hide, transition, auto-advance, animations, speaker notes, comments.
@@ -101,39 +99,6 @@ positions.
 { "op": "setSlideLayout", "target": { "slide": 0 }, "layout": 0 }
 ```
 
-### addLayout
-
-`{copy:<name>|<index>|<path>,name} — no target`
-
-Adds a layout: a copy of `copy` under the same master, named `name` (a name
-another layout has is refused). Its part path is in `created`. To change its
-shapes, use element ops with `target:{part}` in a later batch.
-
-```json
-{ "op": "addLayout", "copy": "Blank", "name": "Two pictures" }
-```
-
-### renameLayout
-
-`{layout:<name>|<index>|<path>,name} — no target`
-
-Renames a layout; a name another layout has is refused.
-
-```json
-{ "op": "renameLayout", "layout": "ppt/slideLayouts/slideLayout2.xml", "name": "Agenda" }
-```
-
-### removeLayout
-
-`{layout:<name>|<index>|<path>} — no target`
-
-Deletes a layout no slide is on and that is not its master's last one; move
-its slides with `setSlideLayout` first.
-
-```json
-{ "op": "removeLayout", "layout": "Quote" }
-```
-
 ### setBackground
 
 `{kind:"solid"|"gradient"|"reset"|"graphics"|"image",color?,from?,to?,angleDeg?,radial?,hidden?} — image kind needs a bytes source (use set_slide_background)`
@@ -186,19 +151,60 @@ Hides or shows the page in the slide show (it stays in the deck).
 
 ### setTransition
 
-`{kind:"none"|"fade"|"push"|"wipe"|…,duration?}`
+`{kind:"none"|"fade"|"push"|"wipe"|…, variant?}`
 
-Slide transition. Accepted kinds: `none`, `morph`, `fade`, `push`, `wipe`,
-`split`, `circle`, `cover`, `pull`, `dissolve`, `zoom`, `random`. `duration` (ms) becomes
-PowerPoint's speed: fast up to 600, medium up to 875, slow above.
+Slide transition, one of PowerPoint's. Accepted kinds: `none`, `morph`, `fade`,
+`push`, `wipe`, `split`, `reveal`, `cut`, `randomBars`, `shape`, `pull`
+(Uncover), `cover`, `flash`, `fallOver`, `drape`, `curtains`, `wind`,
+`prestige`, `fracture`, `crush`, `peelOff`, `pageCurl`, `airplane`, `origami`,
+`dissolve`, `checkerboard`, `blinds`, `clock`, `ripple`, `honeycomb`,
+`glitter`, `vortex`, `shred`, `switch`, `flip`, `gallery`, `cube`, `doors`,
+`box`, `comb`, `zoom`, `random`, `pan`, `ferrisWheel`, `conveyor`, `rotate`,
+`window`, `orbit`, `flyThrough`. `variant` picks one of the kind's Effect
+Options; left out, PowerPoint's first is used. Sides (`fromBottom`,
+`fromLeft`, `fromRight`, `fromTop`) for push, pan, vortex, cube, box, rotate
+and orbit; sides and corners (`fromTopRight`, `fromBottomRight`,
+`fromTopLeft`, `fromBottomLeft`) for wipe, cover and pull; `verticalOut`,
+`horizontalIn`, `horizontalOut`, `verticalIn` for split; `smoothly`,
+`throughBlack` for fade; `circle`, `diamond`, `plus`, `in`, `out` for shape;
+`vertical`, `horizontal` for randomBars, blinds, comb, doors and window;
+`clockwise`, `counterclockwise`, `wedge` for clock; `in`, `out` for zoom;
+`left`, `right` for switch, flip, fallOver, drape, wind, peelOff, airplane and
+origami; `fromRight`, `fromLeft` for gallery, ferrisWheel and conveyor.
 
 ```json
-{ "op": "setTransition", "target": { "slide": 0 }, "kind": "fade", "duration": 1000 }
+{ "op": "setTransition", "target": { "slide": 0 }, "kind": "fade" }
 ```
 
 Common mistakes
 
-- Names from other tools such as `"slide"` or `"cut"`: only the kinds listed above are accepted; the error lists them.
+- Names from other tools such as `"slide"` or `"swirl"`: only the kinds listed above are accepted; the error lists them.
+
+### setTransitionOptions (not-ai-callable)
+
+`{variant?,durationMs?,advanceOnClick?} — direction, length and click advance of the transition already set`
+
+Changes the transition the page already has: `variant` is one of the kind's
+Effect Options (listed under setTransition), `durationMs` how long it runs,
+`advanceOnClick` whether a mouse click moves on. Keys left out stay as they
+are. The Transitions tab owns it.
+
+### setTransitionSound (not-ai-callable)
+
+`{sound:"none"|"stop"|{name,wavBase64}} or {loop:boolean} — the sound the slide change starts`
+
+`"stop"` is PowerPoint's Stop Previous Sound; `{name, wavBase64}` embeds a
+WAV file under that name. `loop` alone is Loop Until Next Sound on the sound
+already set. The sound stays when the transition's kind changes.
+The Transitions tab owns it.
+
+### copyTransition (not-ai-callable)
+
+`{from:number} — the target slide takes the transition of slide "from" as the file has it`
+
+Copies the whole transition of slide `from` (effect, direction, duration,
+click and timed advance) onto the target, a direction the model does not list
+included. Apply To All on the Transitions tab owns it.
 
 ### setAdvanceTime
 
@@ -212,32 +218,60 @@ Automatic advance after the given milliseconds; `null` returns to click-to-advan
 
 ### setAnimations (not-ai-callable)
 
-`{items:[{spid,effect,trigger,durationMs,delayMs,…}]} — spid-addressed (cNvPr id), no id translation yet`
+`{items:[{sourceId,groupId?,effect,trigger,durationMs,delayMs,triggerId?,triggerGroupId?,…}]} — the whole timeline; triggerId = the element whose click plays the item`
 
 Rewrites the page's animation timeline; addressed by raw shape ids, so the UI
-animation pane owns it for now.
+animation pane owns it for now. An item on a member of a group, at any depth,
+carries `groupId`: the top-level group's id, with the member's id in `sourceId`
+(`triggerGroupId` does the same for `triggerId`).
 
 ### addAnimation
 
-`{effect,kind?,trigger?,duration?,delay?,direction?,paragraph?,motionPath?,presetXml?,after?} — target:{slide, el}; one effect appended to the page timeline`
+`{effect,kind?,trigger?,duration?,delay?,direction?,variant?,paragraph?,motionPath?,presetXml?,after?} — target:{slide, el}; one effect appended to the page timeline (group members: add group:"<top-level group id>")`
 
 Adds one animation for the element at the end of the page's timeline (or right
 after position `after`). The timeline is read back as `animations[]` in
 `slides read`, each item with its `seq` (0-based position), `el`, `effect`,
 `kind`, `trigger`, `durationMs`, `delayMs`.
 
-| Field      | Type                                                                                                                                                                                                                                                                                   | Notes                                                                                                                                             |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| effect     | entrance `appear` `fade` `flyIn` `wipe` `wipeDown` `splitIn` `bounce` `flipIn` `zoom`; emphasis `pulse` `spin` `grow` `teeter`; exit `disappear` `fadeOut` `flyOut` `wipeOut` `shrink` `zoomOut`; `motionPath`; media `mediaPlay` `mediaPause` `mediaStop` (video/audio elements only) | Required unless `presetXml` is given                                                                                                              |
-| kind       | `"entrance"` / `"emphasis"` / `"exit"` / `"path"` / `"media"`                                                                                                                                                                                                                          | Optional cross-check; rejected when it does not match the effect                                                                                  |
-| trigger    | `"onClick"` (default) / `"withPrev"` / `"afterPrev"`                                                                                                                                                                                                                                   | `withPrev` starts with the previous effect, `afterPrev` after it ends                                                                             |
-| duration   | ms >= 0                                                                                                                                                                                                                                                                                | Default per effect (appear 0, fade 500, spin 2000, …); `durationMs` also accepted                                                                 |
-| delay      | ms >= 0                                                                                                                                                                                                                                                                                | Default 0; `delayMs` also accepted                                                                                                                |
-| direction  | `"top"` / `"bottom"` / `"left"` / `"right"`                                                                                                                                                                                                                                            | Only for `flyIn`, `flyOut`, `wipe`, `wipeOut` (default bottom)                                                                                    |
-| paragraph  | 0-based index                                                                                                                                                                                                                                                                          | Animate one paragraph of a text body instead of the whole shape                                                                                   |
-| motionPath | `"M 0 0 L 0.25 0"`                                                                                                                                                                                                                                                                     | With `effect:"motionPath"`; coordinates are fractions of the slide size                                                                           |
-| presetXml  | one `<p:par>…</p:par>` block                                                                                                                                                                                                                                                           | Verbatim effect exported from PowerPoint for presets outside the list; every `<p:spTgt spid>` must be this element's shape id; kept byte-for-byte |
-| after      | seq                                                                                                                                                                                                                                                                                    | Insert right after that timeline position instead of appending                                                                                    |
+With `group`, `target.el` is a member of that group, at any depth: the member
+plays the effect by itself inside the group, and an effect on the group still
+plays on the whole group. Such an item is read back with `group` next to `el`;
+pass both back to address it. A motion path is in fractions of the slide
+whatever groups the member sits in.
+
+| Field      | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Notes                                                                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| effect     | entrance `appear` `fade` `flyIn` `wipe` `wipeDown` `splitIn` `bounce` `flipIn` `zoom` `blinds` `checkerboard` `dissolveIn` `peekIn` `randomBars` `shapeIn` `strips` `wedge` `wheel` `expand` `swivel` `fadedZoom` `centerRevolve` `ascend` `descend` `growTurn` `riseUp` `spinner` `stretch` `compress` `boomerang` `credits` `curveUp` `floatAcross` `pinwheel` `spiralIn` `basicSwivel` `drop` `flip` `whip`; emphasis `pulse` `spin` `grow` `teeter` `fillColor` `lineColor` `transparency` `complementaryColor` `complementaryColor2` `contrastingColor` `darken` `desaturate` `lighten` `objectColor` `colorPulse` `blink` `fontColor` `boldFlash` `brushColor` `underline` `growWithColor` `shimmer` `boldReveal` `wave`; exit `disappear` `fadeOut` `flyOut` `wipeOut` `shrink` `zoomOut` `blindsOut` `checkerboardOut` `dissolveOut` `peekOut` `randomBarsOut` `shapeOut` `splitOut` `stripsOut` `wedgeOut` `wheelOut` `contract` `swivelOut` `fadedZoomOut` `centerRevolveOut` `collapse` `ascendOut` `descendOut` `shrinkTurn` `sinkDown` `spinnerOut` `stretchy` `boomerangOut` `bounceOut` `creditsOut` `curveDown` `floatAcrossOut` `pinwheelOut` `spiralOut` `basicSwivelOut` `dropOut` `flipOut` `whipOut`; `motionPath`; media `mediaPlay` `mediaPause` `mediaStop` (video/audio elements only) | Required unless `presetXml` is given. The names past the first few of each class are PowerPoint's own presets, written as PowerPoint writes them  |
+| kind       | `"entrance"` / `"emphasis"` / `"exit"` / `"path"` / `"media"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Optional cross-check; rejected when it does not match the effect                                                                                  |
+| trigger    | `"onClick"` (default) / `"withPrev"` / `"afterPrev"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `withPrev` starts with the previous effect, `afterPrev` after it ends                                                                             |
+| duration   | ms >= 0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Default per effect (appear 0, fade 500, spin 2000, PowerPoint's own length for its presets); `durationMs` also accepted                           |
+| delay      | ms >= 0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Default 0; `delayMs` also accepted                                                                                                                |
+| direction  | `"top"` / `"bottom"` / `"left"` / `"right"`; flyIn/flyOut also `"topLeft"` / `"topRight"` / `"bottomLeft"` / `"bottomRight"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| variant    | the effect's Effect Options off their default, joined by `+`: `"vertical"`, `"out+box"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Only for the effects listed below; a value that is not one of the effect's own is rejected. Read back as `variant`                                |
+| paragraph  | 0-based index                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Animate one paragraph of a text body instead of the whole shape                                                                                   |
+| motionPath | `"M 0 0 L 0.25 0"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | With `effect:"motionPath"`; coordinates are fractions of the slide size                                                                           |
+| presetXml  | one `<p:par>…</p:par>` block                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Verbatim effect exported from PowerPoint for presets outside the list; every `<p:spTgt spid>` must be this element's shape id; kept byte-for-byte |
+| after      | seq                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Insert right after that timeline position instead of appending                                                                                    |
+
+Effect Options (`variant`), one choice per list, the first of each list being the default
+unless marked:
+
+- `blinds` `randomBars` `basicSwivel` and their exits: `horizontal` / `vertical`
+- `checkerboard`: `across` / `down`; `checkerboardOut`: `across` / `up`
+- `peekIn` `peekOut`: `bottom` / `left` / `right` / `top`
+- `splitIn` `splitOut`: `horizontalIn` / `horizontalOut` / `verticalIn` (default) / `verticalOut`
+- `strips` `stripsOut`: `leftDown` / `leftUp` / `rightDown` / `rightUp`
+- `stretch` `collapse`: `across` / `bottom` / `left` / `right` / `top`
+- `shapeIn` `shapeOut`: `in` / `out` (default `in` for shapeIn, `out` for shapeOut) and `circle` / `box` / `diamond` / `plus`
+- `wheel` `wheelOut`: spokes `1` / `2` / `3` / `4` / `8`
+- `zoom`: `in` / `inCenter` / `inSlightly` / `out` / `outBottom` / `outSlightly`; `zoomOut`: `out` / `outCenter` / `outSlightly` / `in` / `inBottom` / `inSlightly`
+- `fadedZoom` `fadedZoomOut`: `objectCenter` / `slideCenter`
+- `spin`: `clockwise` / `counterclockwise` and `quarter` / `half` / `full` (default) / `two`
+- `grow`: `horizontal` / `vertical` / `both` (default) and `tiny` / `smaller` / `larger` (default) / `huge`
+- `transparency`: `25` / `50` (default) / `75` / `100`
+
+flyIn, flyOut, wipe and wipeOut take `direction` instead.
 
 ```json
 {
@@ -252,10 +286,11 @@ after position `after`). The timeline is read back as `animations[]` in
 
 ### removeAnimation
 
-`{seq} — target:{slide}; or target:{slide, el} to drop every animation of that element`
+`{seq} — target:{slide}; or target:{slide, el} to drop every animation of that element (group members: add group:"<top-level group id>")`
 
-Removes one timeline item by `seq`, or all items targeting an element. Later
-items renumber; read the page again before the next batch.
+Removes one timeline item by `seq`, or all items targeting an element (with
+`group`, a member of that group). Later items renumber; read the page again
+before the next batch.
 
 ```json
 { "op": "removeAnimation", "target": { "slide": 0, "el": "e_TEXT" } }
@@ -306,9 +341,8 @@ Adds a review comment to the page.
 `{authorId,idx}`
 
 Removes a comment identified by its author id and index within that author's
-comments on the page (both come from the comments pane data; an author's first
-comment has idx 1).
+comments on the page (both come from the comments pane data).
 
 ```json
-{ "op": "deleteComment", "target": { "slide": 0 }, "authorId": 0, "idx": 1 }
+{ "op": "deleteComment", "target": { "slide": 0 }, "authorId": 0, "idx": 0 }
 ```

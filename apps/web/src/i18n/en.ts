@@ -360,6 +360,8 @@ export const en = {
   pickerFailedDownload:
     'The browser’s save dialog did not open, so “{name}” is being downloaded instead. Check your browser’s downloads.',
   savedName: 'Saved “{name}”.',
+  savedWithoutFonts:
+    'Saved. Other devices may show different fonts because {fonts} could not be embedded.',
   downloadedButNoRecovery:
     'The download started, but the browser recovery copy could not be updated: {error}',
   savedButNoRecovery:
@@ -425,6 +427,9 @@ export const en = {
     'Its drive or folder cannot be found. Connect it and try again, or save an open document elsewhere with Save As.',
   replaceFolderConfirm: '{name} already exists in this folder. Replace it?',
   replaceFolder: 'Replace',
+  // the disk the document is saved to, not the browser's own storage; follows "Could not save …:"
+  errorDiskFull:
+    'The disk is full. Free up space and try again, or save an open document elsewhere with Save As.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -432,11 +437,20 @@ export const en = {
   discardRecovery: 'Discard',
   restored:
     'Files restored from local recovery: {n}. Save a copy to keep your work outside this browser.',
+  // {names}: file names, separated by commas; after "Files restored…" when there are both
+  openedWithoutChanges:
+    'Opened without the latest changes, because no recovery copy was found: {names}.',
   safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'Open tabs could not be restored: {error}',
   // {names}: file names, separated by commas; the browser's own question about reading a file
   tabsNotReopened:
     'Not reopened: {names}. Open from Recent files; the browser may ask for permission.',
+  // {names}: file names, separated by commas; may follow "Files restored…"
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+  // {names}: document folders, separated by commas; may follow "Files restored…"
+  openedCutOffSave:
+    'The last save was cut off: {names}. Some pages or sheets may be missing or from before it. Check the content, then save again. Missing ones stay in the folder.',
   updateReady: 'A new version of GladOffice is available. Reload to use it.',
   newVersionReload: 'A new version of GladOffice is available. Reload to continue.',
   reload: 'Reload',
@@ -592,6 +606,8 @@ export const en = {
   installWithSize: 'Install (about {size})',
   installAppImageNote: 'AppImage: allow it to run as a program in its file properties first.',
   installWindowsNote: 'Not signed yet: if Windows warns, choose More info › Run anyway.',
+  installMacNote:
+    'Not signed yet, Apple silicon only: if macOS blocks it, close the warning, then choose System Settings › Privacy & Security › Open Anyway.',
   installCurrent: 'Installed',
   installSwitchFull: 'Switch to full',
   installSwitchFullWithSize: 'Switch to full (about {size})',
@@ -667,6 +683,8 @@ export const en = {
     "Installed from the .deb package: your system's software updater installs new versions.",
   appUpdatesDebManual:
     'Installed from the .deb package: GladOffice tells you about a new version and links its download.',
+  appUpdatesDmgManual:
+    'Installed from the .dmg: GladOffice tells you about a new version and links its download.',
   appUpdatesStore: 'Updated automatically by the Microsoft Store',
   updateSettingTitle: 'How should GladOffice update?',
   updateSettingMode_auto: 'Check and install automatically (recommended)',
@@ -683,6 +701,7 @@ export const en = {
   appUninstall_nsis: 'Windows: Settings › Apps › Installed apps, then GladOffice › Uninstall.',
   appUninstall_deb: 'Linux (.deb): run {command} in a terminal.',
   appUninstall_appimage: 'Linux (AppImage): delete the AppImage file.',
+  appUninstall_dmg: 'macOS: quit GladOffice, then move it from Applications to the Trash.',
   guideTitle_chrome: 'Chrome on a computer',
   guideSteps_chrome:
     'Click the install icon at the end of the address bar, or open the ⋮ menu › Cast, save and share › Install page as app…',

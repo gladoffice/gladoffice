@@ -106,7 +106,7 @@ export function trimStart(el: MediaElement, start: number, scene: number, slip =
   // a trim cannot reach before the source's start
   if (!slip) at = Math.max(at, was - offset / rate)
   const time = clampTime({ start: at, end }, scene)
-  const moved = Math.round(offset + (at - was) * rate)
+  const moved = offset + ((time?.start ?? 0) - was) * rate
   const clip = slip ? el.clip : withClip(el.clip, { offset: moved || undefined })
   apply(el, time, clip)
 }
@@ -128,6 +128,7 @@ export function splitClip(
   const stop = Math.min(end, scene)
   if (!(at - start >= TIME_MIN && stop - at >= TIME_MIN)) return null
   const { offset, rate } = clipSettings(el)
+  at = Math.round(at)
   // a JSON copy: an element is plain data (and may be a draft, which cannot be cloned)
   const second = JSON.parse(JSON.stringify({ ...el, id })) as MediaElement
   delete second.animation
@@ -135,7 +136,7 @@ export function splitClip(
   apply(
     second,
     clampTime({ start: at, end: stop }, scene),
-    withClip(el.clip, { offset: Math.round(offset + (at - start) * rate), fadeIn: undefined }),
+    withClip(el.clip, { offset: offset + (at - start) * rate, fadeIn: undefined }),
   )
   apply(el, clampTime({ start, end: at }, scene), withClip(el.clip, { fadeOut: undefined }))
   return second

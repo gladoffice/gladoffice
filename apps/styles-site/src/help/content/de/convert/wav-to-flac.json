@@ -1,8 +1,8 @@
 {
   "title": "WAV kostenlos und verlustfrei in FLAC umwandeln | GladOffice",
-  "description": "Komprimieren Sie WAV lokal verlustfrei zu FLAC, etwa halb so groß, mit jedem Sample. 16 oder 24 Bit, bis zu 8 Kanäle. Kostenlos, ohne Upload oder Konto.",
+  "description": "Komprimieren Sie 16- oder 24-Bit-WAV auf Ihrem Gerät verlustfrei zu FLAC. Etwa halb so groß, bis zu 8 Kanäle. Kostenlos, ohne Upload, ohne Konto.",
   "h1": "WAV in FLAC umwandeln",
-  "lead": "Verkleinern Sie WAV-Aufnahmen auf etwa die Hälfte, ohne ein einziges Sample zu verlieren.",
+  "lead": "Verkleinern Sie 16- und 24-Bit-WAV-Aufnahmen auf etwa die Hälfte, ohne ein einziges Sample zu verlieren.",
   "app": "audio",
   "why": {
     "h2": "Warum WAV in FLAC umwandeln?",
@@ -15,15 +15,15 @@
     },
     {
       "title": "Als FLAC speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **FLAC-Audio, 16 Bit (.flac)** und speichern Sie."
+      "text": "Wählen Sie Datei › Speichern unter…. Wählen Sie unter Dateityp passend zur WAV **FLAC-Audio, 16 Bit (.flac)** oder **FLAC-Audio, 24 Bit (.flac)** und speichern Sie."
     }
   ],
   "kept": [
     {
-      "text": "Jedes Sample einer 16- oder 24-Bit-WAV, exakt."
+      "text": "Jedes Sample einer 16- oder 24-Bit-WAV, wenn Sie deren Bittiefe übernehmen."
     },
     {
-      "text": "Die Bittiefe: Eine 16-Bit-WAV ergibt eine 16-Bit-FLAC, eine 24-Bit-WAV eine 24-Bit-FLAC."
+      "text": "Die gewählte Bittiefe, 16 oder 24 Bit."
     },
     {
       "text": "Die Abtastrate, unabhängig von ihrem Wert."
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Eine 32-Bit- oder Gleitkomma-WAV wird als 24-Bit-FLAC geschrieben, dem Maximum des Encoders. Signale über Vollaussteuerung werden abgeschnitten."
+      "text": "Eine 32-Bit- oder Gleitkomma-WAV verliert selbst bei 24 Bit an Genauigkeit. Signale über Vollaussteuerung werden abgeschnitten."
     },
     {
       "text": "Eine 8-Bit-WAV wird als 16-Bit-FLAC geschrieben."

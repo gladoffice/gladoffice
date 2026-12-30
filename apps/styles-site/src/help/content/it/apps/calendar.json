@@ -82,7 +82,7 @@
           "text": "Partecipanti e promemoria non vengono mostrati. L'organizzatore appare nei dettagli ma non viene esportato."
         },
         {
-          "text": "Se un calendario indica un fuso orario sconosciuto al browser, viene usato lo scarto standard presente nel file, senza ora legale."
+          "text": "Se il browser non riconosce un fuso orario, l’app controlla i fusi orari di Windows e le regole proprie del calendario, ora legale compresa."
         },
         {
           "text": "Foto dei contatti, tipi di telefono ed email e siti web non vengono esportati."

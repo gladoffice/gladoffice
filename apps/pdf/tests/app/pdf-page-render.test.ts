@@ -109,9 +109,11 @@ it('PDF stage wheel zoom keeps the old bitmap until repaint and releases offscre
   expect(canvas.width).toBe(0);
   stage.scrollTop = 0;
   flushSync(() => fireEvent.scroll(stage));
-  expect(page.querySelector('.loading')).not.toBeNull();
+  // the frame went with the picture; this is a new one
+  const back = view.getByTestId('page-0');
+  expect(back.querySelector('.loading')).not.toBeNull();
   await vi.advanceTimersByTimeAsync(20);
   flushSync();
-  expect(canvas.width).toBe(Math.round(595 * viewStore.getState().zoom));
-  expect(page.querySelector('.loading')).toBeNull();
+  expect(back.querySelector('canvas')!.width).toBe(Math.round(595 * viewStore.getState().zoom));
+  expect(back.querySelector('.loading')).toBeNull();
 });

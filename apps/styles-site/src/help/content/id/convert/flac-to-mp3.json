@@ -44,17 +44,17 @@
       "text": "Suara 24-bit dienkode seperti yang lain: MP3 tidak memiliki kedalaman bit untuk dipertahankan."
     },
     {
-      "text": "Judul, artis, dan album disalin ke MP3; nomor trek dan gambar sampul tidak, dan pemberitahuan menjelaskannya."
+      "text": "Judul, artis, album, dan nomor trek disalin ke MP3. Pemberitahuan menjelaskan bahwa gambar sampul tidak disertakan."
     },
     {
-      "text": "FLAC surround hanya mempertahankan dua kanal pertama."
+      "text": "Suara surround dicampur menjadi stereo."
     }
   ],
   "sections": [
     {
       "h2": "Pustaka musik Anda",
       "paragraphs": [
-        "Aplikasi pustaka musik menampilkan MP3 baru berdasarkan judul, artis, dan albumnya, tetapi tanpa sampul dan nomor trek. Tambahkan kembali keduanya di aplikasi itu."
+        "Aplikasi pustaka musik menampilkan MP3 baru berdasarkan judul, artis, album, dan nomor treknya, tetapi tanpa sampul. Tambahkan kembali sampul di aplikasi itu."
       ]
     }
   ],

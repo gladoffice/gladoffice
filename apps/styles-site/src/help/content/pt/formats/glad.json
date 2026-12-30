@@ -48,7 +48,7 @@
           "text": "A pasta `pages` tem um arquivo por página, com seu fundo, tamanho e elementos: texto, imagens, formas, linhas, grupos, tabelas, gráficos, vídeo e áudio, conteúdo incorporado e controles de formulário."
         },
         {
-          "text": "Imagens, vídeos e áudios são armazenados na pasta `media` do arquivo. Cada item é armazenado uma única vez, nunca como link para outro site. As fontes são identificadas pela família e não são incorporadas."
+          "text": "Imagens, vídeos e áudios são armazenados na pasta `media` do arquivo. Cada item é armazenado uma única vez, nunca como link para outro site. As fontes são identificadas pela família. Você pode incorporá-las em Salvar como."
         }
       ]
     },

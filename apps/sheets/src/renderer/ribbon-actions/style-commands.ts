@@ -16,19 +16,20 @@ import {
   applyFlashFillTemplate,
 } from '@gladoffice/xlsx-gateway/domain/flash-fill'
 import type { WorkbookStyleEdit } from '../../shared/desktop-api'
+import { tableAt } from '../table-references'
+import { inferContinuousRegion } from '../table-actions'
 import { removeDuplicateRows } from '../remove-duplicates'
+import { heldNotice } from '../univer-sync/recalc'
 import {
   isSheetRemoved,
   recordStructuralOp,
   journalSize,
   removeStructuralOp,
-  recordNeutralStyleRange,
   NO_FILL_STYLE,
   recordSparklineAdd,
   removeSparklineAdd,
 } from '../edit-journal'
 import { t } from '../i18n/locale'
-import { mergeWorkbooksIntoCurrent } from '../merge-workbooks'
 import { INDENT_STEP_PX, normalizeHexColor } from '../selection-format'
 import { VT_DISTRIBUTED, HT_DISTRIBUTED_LAST, HT_DISTRIBUTED } from '../distributed-align'
 import { stepFontSize } from '../font-size-ladder'
@@ -43,6 +44,7 @@ import {
 } from '../univer-sync'
 import {
   type ActiveWorkbook,
+  isWholeInGrid,
   type UniverRuntime,
   BORDER_COMMAND_TYPES,
   BORDER_LINE_STYLE_TYPES,
@@ -50,6 +52,7 @@ import {
 import { autosumRange } from '../autosum-range'
 import type { RibbonCommandContext } from '../ribbon-actions'
 import { mergeRange } from '../workbook-ops'
+import { holdsCellPictures } from '../visuals-loader'
 
 /// Resolves interned style references and merges row/col/sheet styles —
 /// raw getCellData().s can be a style-id string with no fields on it.
@@ -220,8 +223,7 @@ export function handleStyleCommand(
         break
       }
       case 'cellprot': {
-        // No Univer model for cell protection — journal the neutral delta
-        // directly. File-only: not rendered, not undoable.
+        // No Univer model for cell protection: the op journals it, with an undo step.
         const state = ctx.lazyWorkbookRef.current
         if (!state) {
           ctx.setMessage(t('appSettingNeedsFile'))
@@ -233,25 +235,15 @@ export function handleStyleCommand(
           ctx.setMessage(t('appTooManyCellsForSetting'))
           return
         }
-        const delta: WorkbookStyleEdit = {}
-        if (argument === 'locked-on') delta.protectionLocked = true
-        else if (argument === 'locked-off') delta.protectionLocked = false
-        if (extra === 'hidden-on') delta.protectionHidden = true
-        else if (extra === 'hidden-off') delta.protectionHidden = false
-        if (Object.keys(delta).length === 0) return
-        recordNeutralStyleRange(
-          state.editJournal,
-          sheetId,
-          {
-            startRow: range.getRow(),
-            endRow: range.getRow() + range.getHeight() - 1,
-            startColumn: range.getColumn(),
-            endColumn: range.getColumn() + range.getWidth() - 1,
-          },
-          delta,
+        const format = {
+          ...(argument && { locked: argument === 'locked-on' }),
+          ...(extra && { hidden: extra === 'hidden-on' }),
+        }
+        if (Object.keys(format).length === 0) return
+        void ctx.runOps(
+          [{ op: 'format_range', sheetId, range: range.getA1Notation(), format }],
+          t('appProtectionFlagsRecorded'),
         )
-        ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} cells locked or hidden`)
-        ctx.setMessage(t('appProtectionFlagsRecorded'))
         return
       }
       case 'merge': {
@@ -429,11 +421,11 @@ export function handleStyleCommand(
       case 'merge-workbooks': {
         const runtime = ctx.univerRef.current
         if (!runtime) return
-        void mergeWorkbooksIntoCurrent({
-          runtime,
-          lazyWorkbookRef: ctx.lazyWorkbookRef,
-          setMessage: ctx.setMessage,
-        })
+        const { lazyWorkbookRef, setMessage } = ctx
+        import('../merge-workbooks').then(
+          (merge) => merge.mergeWorkbooksIntoCurrent({ runtime, lazyWorkbookRef, setMessage }),
+          () => setMessage(t('appMergeWorkbooksFailed')),
+        )
         return
       }
       case 'insert-now': {
@@ -506,46 +498,74 @@ export function handleStyleCommand(
         })
         return
       }
+      case 'remove-duplicates-open':
       case 'remove-duplicates': {
         if (!worksheet) return
         const state = ctx.lazyWorkbookRef.current
         const sheetId = worksheet.getSheetId()
         // Same data-dependency gate as sorting: partially streamed rows
         // would dedupe against data the user never saw.
-        if (
-          state &&
-          !state.editJournal.sheets.added.has(sheetId) &&
-          (!state.formulaMode || !state.flags.preloadComplete)
-        ) {
+        if (state && !isWholeInGrid(state, sheetId)) {
           ctx.setMessage(t('appDedupeNeedsFullLoad'))
+          return
+        }
+        if (name === 'remove-duplicates-open') {
+          let hasHeader = true
+          if (range.getHeight() === 1 && range.getWidth() === 1) {
+            const row = range.getRow()
+            const column = range.getColumn()
+            const table = state && tableAt(state, sheetId, row, column)
+            const list = table?.area
+              ? {
+                  ...table.area,
+                  startRow: table.area.startRow + table.headers,
+                  endRow: table.area.endRow - table.totals,
+                }
+              : inferContinuousRegion(worksheet, row, column)
+            if (!list || list.endRow <= list.startRow) {
+              ctx.setMessage(t('appDedupeSelectRows'))
+              return
+            }
+            const { startRow, startColumn, endRow, endColumn } = list
+            worksheet.setActiveRange(
+              worksheet.getRange(
+                startRow,
+                startColumn,
+                endRow - startRow + 1,
+                endColumn - startColumn + 1,
+              ),
+            )
+            hasHeader = !table
+          }
+          ctx.openDialog({ kind: 'remove-duplicates', hasHeader })
           return
         }
         if (range.getHeight() < 2) {
           ctx.setMessage(t('appDedupeSelectRows'))
           return
         }
+        const bounds = {
+          startRow: range.getRow(),
+          endRow: range.getRow() + range.getHeight() - 1,
+          startColumn: range.getColumn(),
+          endColumn: range.getColumn() + range.getWidth() - 1,
+        }
+        if (state && holdsCellPictures(state, sheetId, bounds)) {
+          ctx.setMessage(t('appCellPicturesNoMove'))
+          return
+        }
+        const held = state && heldNotice(runtime, state, { sheetId, range: bounds })
         // One undo step for the rows it rewrites.
         const undoBatch = beginUndoBatch(runtime, { userAction: true })
         let removed: number
         try {
-          removed = removeDuplicateRows(
-            worksheet,
-            {
-              startRow: range.getRow(),
-              endRow: range.getRow() + range.getHeight() - 1,
-              startColumn: range.getColumn(),
-              endColumn: range.getColumn() + range.getWidth() - 1,
-            },
-            argument === '1',
-          )
+          removed = removeDuplicateRows(worksheet, bounds, argument === '1')
         } finally {
           undoBatch.settle()
         }
-        if (removed === 0) {
-          ctx.setMessage(t('appNoDuplicates'))
-          return
-        }
-        ctx.setMessage(t('appDuplicatesRemoved', { count: removed }))
+        const done =
+          removed === 0 ? t('appNoDuplicates') : t('appDuplicatesRemoved', { count: removed })
+        ctx.setMessage([done, held].filter(Boolean).join(' '))
         return
       }
       case 'link-set':

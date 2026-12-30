@@ -15,13 +15,15 @@ import { aacCode, modelCode, writeOfflinePlan } from './offline-plan'
 import { chunksFor, walk } from './bundle-files'
 import { compressedSizes, hashStandIns, sizedFile } from './compressed-sizes'
 import {
+  allModuleImports,
   moduleProvenance,
   workerImportGraph,
   workerDynamicImports,
   workerModuleGraph,
+  workerModuleImports,
   workerStaticImports,
 } from './capture-worker-graph'
-import { deadPreloadRules, editorPreload } from './editor-preload'
+import { deadPreloadRules, editorPreload, saveParts } from './editor-preload'
 import { lateShell } from './late-shell'
 import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
@@ -29,6 +31,7 @@ import { tessdataFolder } from '../../pdf/vite.gladoffice'
 import { cutoutFiles, denoiseShipped, ortFiles, speechFiles } from './heavy-files'
 import { buildSource, type BuildSource } from '../../../tools/build-source.mjs'
 import {
+  cardPictures,
   editorSources,
   feature3d,
   featureSvg,
@@ -104,7 +107,13 @@ export function staticOutput(): Plugin {
         }
         // each editor's files, editor-preload.json and each kind's opening list
         // (config/editor-preload.ts)
-        const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this))
+        const imports = { ...workerModuleImports, ...allModuleImports(this) }
+        const saves: Parameters<typeof editorPreload>[4] = (...lists) => {
+          const { files, missing } = saveParts(imports, moduleGraph, workerImportGraph, ...lists)
+          if (!missing.length) return files
+          this.error(`A save loads a part its offline copy leaves out:\n${missing.join('\n')}`)
+        }
+        const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this), saves)
         const dead = deadPreloadRules(
           [
             ...chunks.flatMap((chunk) => Object.keys(chunk.modules)),
@@ -214,8 +223,9 @@ export function staticOutput(): Plugin {
           allAssets,
           templatesUrl ?? ownTemplates,
           fontsUrls ?? [ownFonts],
-          // the music library's own origin shares the template cache with the picture sites
-          [...(imagesUrls ?? []), ...(musicUrl ? [musicUrl] : [])],
+          // the music library's own origin and Home's card pictures share the template cache
+          // with the picture sites
+          [...(imagesUrls ?? []), musicUrl, cardPictures].filter((site) => !!site) as string[],
           {
             converter: converterFolders(process.env.GLADOFFICE_CONVERT_DIR),
             ocr: tessdataFolder(),
@@ -280,7 +290,7 @@ export function staticOutput(): Plugin {
       console.log(
         `\nGladOffice shell: ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KB Brotli JS. Static output: ${outDir}`,
       )
-      writeLastFiles()
+      await writeLastFiles()
       // What the installed web app keeps, light and full, for the Install dialog's sizes
       // and the full offline download (config/offline-plan.ts): written last, never precached.
       const plan = writeOfflinePlan(outDir, {

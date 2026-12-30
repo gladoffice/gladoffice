@@ -15,7 +15,22 @@ import { addressesIn } from '../src/markdown-address'
 
 const documentXml = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['word/document.xml']!)
 
+/** the texts of a document with the names of their marks */
+const marksIn = (node: JSONContent): string[] =>
+  node.text
+    ? [`${(node.marks ?? []).map((mark) => mark.type).sort()}: ${node.text}`]
+    : (node.content ?? []).flatMap(marksIn)
+
 describe('markdown pipeline', () => {
+  it('Word keeps separate ordered starts and nested starts', async () => {
+    const files = unzipSync(
+      await markdownToDocx('4. Sign\n   7. Check\n5. Pay\n\nText\n\n6. Finish'),
+    )
+    const xml = strFromU8(files['word/numbering.xml']!)
+    expect(xml).toContain('<w:startOverride w:val="4"')
+    expect(xml).toContain('<w:startOverride w:val="7"')
+    expect(xml).toContain('<w:startOverride w:val="6"')
+  })
   it('exposes the shared Markdown document without changing conversions', async () => {
     const document = await parseMarkdown('## Shared\n\n**bold** and `code`\n\n7. seventh\n')
     expect(document.type).toBe('doc')
@@ -46,6 +61,47 @@ describe('markdown pipeline', () => {
     } finally {
       spy.mockRestore()
     }
+  })
+  it('code keeps its fence inside the marks beside it', async () => {
+    for (const source of [
+      '**`a`**`b` x',
+      '`b`**`a`** x',
+      '***`a`*** `b` x',
+      '**a `b`** `c`',
+      '[`a`](https://a.example)`b`',
+      '**`` a`b ``**`c`',
+      '~~`a`~~**`b` c**',
+    ]) {
+      const read = await parseMarkdown(source)
+      const again = await parseMarkdown(await serializeMarkdown(read))
+      expect(marksIn(again), source).toEqual(marksIn(read))
+    }
+    const code = (text: string) => ({ type: 'text', text, marks: [{ type: 'code' }] })
+    const written = await serializeMarkdown({
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [code('a '), code('b '), { type: 'text', text: 'c' }] },
+      ],
+    })
+    expect(written.trim()).toBe('`a b` c')
+  })
+  it('right-to-left text gets its direction in the Word document, each run by its script', async () => {
+    const bytes = await markdownToDocx(
+      'שלום ABC עולם.\n\n> - פריט **iPhone 15**\n\n| תא X |\n| --- |\n| b |\n\nPlain\n',
+    )
+    const paragraphs = documentXml(bytes).match(/<w:p[ >].*?<\/w:p>/gs)!
+    const latin = paragraphs.map((p) =>
+      p
+        .match(/<w:r[ >].*?<\/w:r>/gs)!
+        .filter((run) => !run.includes('<w:rtl/>'))
+        .map((run) => run.replace(/<[^>]*>/g, '')),
+    )
+    expect(latin).toEqual([['ABC'], ['iPhone 15'], ['X'], ['b'], ['Plain']])
+    expect(paragraphs.map((p) => p.includes('<w:bidi/>'))).toEqual([true, true, true, false, false])
+  })
+  it('an equation in right-to-left text is written once', async () => {
+    const xml = documentXml(await markdownToDocx('שלום $\\frac{1}{2}$ עולם\n'))
+    expect(xml.match(/<m:oMath>/g)).toHaveLength(1)
   })
   it('turns headings, lists, tables and formulas into a Word document', async () => {
     const bytes = await markdownToDocx(
@@ -394,7 +450,7 @@ describe('markdown pipeline', () => {
     const xml = documentXml(
       await markdownToDocx(markdown, undefined, async ({ lang, source }) => {
         drawn.push(`${lang}:${source}`)
-        return lang === 'mermaid' ? { ...png, svg: btoa('<svg/>') } : null
+        return lang === 'mermaid' ? { ...png, svgBase64: btoa('<svg/>') } : null
       }),
     )
     // only diagram fences reach the renderer
@@ -549,10 +605,107 @@ describe('markdown pipeline', () => {
     expect(xml).toMatch(/a b/)
   })
 
+  describe('footnotes', () => {
+    /** the document's text with `{id}` for a note's mark, and the notes' paragraphs by id */
+    const converted = async (markdown: string) => {
+      const files = unzipSync(await markdownToDocx(markdown))
+      const text = (xml: string) =>
+        [...xml.matchAll(/<w:p[ >].*?<\/w:p>/gs)].map(([p]) =>
+          p
+            .replace(/<w:footnoteReference w:id="(\d+)"\/>/g, '{$1}')
+            .replace(/<[^>]+>/g, '')
+            .trim(),
+        )
+      const notes = files['word/footnotes.xml'] ? strFromU8(files['word/footnotes.xml']) : ''
+      return {
+        body: text(strFromU8(files['word/document.xml']!)),
+        notes: [...notes.matchAll(/<w:footnote w:id="([1-9]\d*)"[^>]*>(.*?)<\/w:footnote>/gs)].map(
+          ([, id, xml]) => [id, ...text(xml!)],
+        ),
+      }
+    }
+
+    it('become notes of Word, numbered by their marks, in a table and a list too', async () => {
+      const { body, notes } = await converted(
+        'One[^b] and **two**[^a].\n[^a]: First *text*,\nwrapped\n\n    Second [site](https://a.example/)\n\nNext\n\n' +
+          '- item[^c]\n\n| A |\n|---|\n| cell[^b] |\n\n[^b]: B <https://b.example/>\n[^c]: `C`\n',
+      )
+      expect(body).toEqual(['One{1} and two{2}.', 'Next', 'item{3}', 'A', 'cell{4}'])
+      expect(notes).toEqual([
+        ['1', 'B https://b.example/'],
+        ['2', 'First text, wrapped', 'Second site (https://a.example/)'],
+        ['3', 'C'],
+        ['4', 'B https://b.example/'],
+      ])
+    })
+
+    const noteOf = async (note: string) => (await converted(`A[^1]\n\n[^1]: ${note}\n\nEnd`)).notes
+    it.each([
+      ['a year first', '2019. Annual report, p. 4', '2019. Annual report, p. 4'],
+      ['the sign of a heading', '# hash', '# hash'],
+      [
+        'the signs of a list',
+        '- dash\n    - more\n\n    1. one\n    2. two',
+        '- dash|- more|1. one|2. two',
+      ],
+      [
+        'a link named as its file',
+        '[a.pdf](https://a.example/a.pdf)',
+        'a.pdf (https://a.example/a.pdf)',
+      ],
+      ['bare addresses', 'www.a.example, <me@a.example>', 'www.a.example, me@a.example'],
+      ['code', 'As\n\n    ```\n    if a:\n        b\n    ```', 'As|if a:|b'],
+      ['a task', '[x] done', '[x] done'],
+      ['text after an empty line', '\n\n    Later *text*\n\n    More', 'Later text|More'],
+      ['a picture alone', '![Alt one](https://a.example/p.png)', '[Alt one]'],
+      [
+        'a linked picture after words',
+        'Seen:\n\n    [![Alt](https://a.example/p.png)](https://a.example/)',
+        'Seen:|[Alt] (https://a.example/)',
+      ],
+    ])('keep all that is written: %s', async (_name, note, lines) => {
+      expect(await noteOf(note)).toEqual([['1', ...lines.split('|')]])
+    })
+
+    it('go on where a paragraph goes on, and end where it ends', async () => {
+      const wrapped = ['*Journal* 5,', '**bold**', '1.5 m'].join('\n')
+      const { body, notes } = await converted(`A[^1] b[^2]\n\n[^1]: In\n${wrapped}\n[^2]: Two\n- x`)
+      expect(body).toEqual(['A{1} b{2}', 'x'])
+      expect(notes).toEqual([
+        ['1', 'In Journal 5, bold 1.5 m'],
+        ['2', 'Two'],
+      ])
+    })
+
+    it('are found by the reader: beside an address, in any case, not where escaped', async () => {
+      const files = unzipSync(
+        await markdownToDocx('See https://a.example/b[^Note] and \\[^note]\n\n[^note]: N\n'),
+      )
+      expect(strFromU8(files['word/_rels/document.xml.rels']!)).toContain('"https://a.example/b"')
+      const { body, notes } = await converted(
+        'a[^Note] and \\[^note]\n\n> [^note]: N\n\n[^note]: M',
+      )
+      expect(body).toEqual(['a{1} and [^note]', '[^note]: M'])
+      expect(notes).toEqual([['1', 'N']])
+    })
+
+    it('leave alone what is none: a mark without a note, a note without a mark, and code', async () => {
+      const { body, notes } = await converted(
+        'No note[^x], `code[^y]`\n\n```\n[^z]: in code\n```\n\n[^y]: Unmarked\n',
+      )
+      expect(body).toEqual(['No note[^x], code[^y]', '[^z]: in code', '[^y]: Unmarked'])
+      expect(notes).toEqual([])
+    })
+  })
+
   it('converts between Markdown and HTML', async () => {
     expect(await markdownToHtml('# Hi', 'Notes')).toContain('<h1>Hi</h1>')
     expect((await htmlToMarkdown('<h2>Sub</h2><p><strong>bold</strong></p>')).trim()).toBe(
       '## Sub\n\n**bold**',
+    )
+    // a line break would end the heading in Markdown
+    expect((await htmlToMarkdown('<h2>1.3 <br>Outputs</h2><p>a<br>b</p>')).trim()).toBe(
+      '## 1.3 Outputs\n\na  \nb',
     )
   })
 })
@@ -603,4 +756,16 @@ describe('untrusted Markdown (security review 2026-11-13)', () => {
     const xml = strFromU8(files['word/document.xml']!)
     for (const t of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) expect(xml).toContain(`>${t}<`)
   })
+})
+
+it('Markdown keeps the table header row in Word', async () => {
+  const xml = documentXml(await markdownToDocx('| City | District |\n|---|---|\n| Oslo | West |'))
+  const rows = xml.match(/<w:tr\b.*?<\/w:tr>/gs)!
+  expect(rows.map((row) => row.includes('<w:tblHeader'))).toEqual([true, false])
+})
+
+it('drops the empty Markdown heading when a table has no header', async () => {
+  const md = await htmlToMarkdown('<table><tr><td>A</td><td>B</td></tr></table>')
+  expect(md).toMatch(/\| +\| +\|/)
+  expect(documentXml(await markdownToDocx(md)).match(/<w:tr\b/g)).toHaveLength(1)
 })

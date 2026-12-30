@@ -2,8 +2,12 @@
 // Fields and comment ranges survive typing into their paragraph or table cell
 // (docs/spec/docs-source-roundtrip.md, Fields and comment ranges stay): the real-file round
 // trip (tools/roundtrip) found them lost, so the field guard refused the save.
+import { replaceText } from '@gladoffice/docs-core/editor/caret-marks'
+import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { addReplyToCommentRange } from '@gladoffice/docs-core/editor/comments'
+import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const field = (instr: string, result: string) =>
@@ -61,6 +65,35 @@ const typeAt = (text: string) => (editor: Parameters<Parameters<typeof editAndSa
   editor.commands.insertContentAt(after(editor, text, 0), 'typed ')
 }
 
+it('a replacement across comment boundaries keeps both ranges', async () => {
+  const body = `<w:p>${cStart(1)}${run('He answers.')}${cEnd(1)}${cRef(1)}${run(' ')}${cStart(2)}${run('Author B comments.')}${cEnd(2)}${cRef(2)}</w:p>`
+  const changed = saved(
+    await editAndSave(withComments(body), (editor) => {
+      Object.assign(editor.storage.trackChanges, { enabled: true, author: 'Lee' })
+      editor.view.dispatch(
+        replaceText(
+          editor.state.tr,
+          after(editor, 'answers', 0),
+          after(editor, 'Author B'),
+          'replies. Reviewer B',
+        ),
+      )
+    }),
+  )
+  const restored = saved(await editAndSave(changed.bytes, rejectAllRevisions))
+  expect(commentMarks(restored.xml)).toEqual({ 1: 'ser', 2: 'ser' })
+  for (const [id, text] of [
+    [1, 'He answers.'],
+    [2, 'Author B comments.'],
+  ] as const)
+    expect(
+      restored.xml
+        .split(cStart(id))[1]!
+        .split(cEnd(id))[0]!
+        .replace(/<[^>]*>/g, ''),
+    ).toBe(text)
+})
+
 describe('fields survive typing', () => {
   it('typing into a table cell keeps a formula field', async () => {
     const out = saved(
@@ -71,6 +104,27 @@ describe('fields survive typing', () => {
     )
     expect(out.xml).toContain('typed')
     expect(out.xml).toMatch(/fldCharType="begin".*=50\*40.*separate.*2000.*fldCharType="end"/)
+  })
+
+  it('a bookmark field links its formatted text and keeps its instruction after typing nearby', async () => {
+    const code = 'HYPERLINK  \\l "bm1" \\o "Go there"'
+    const label = run('Part ') + '<w:r><w:rPr><w:b/></w:rPr><w:t>one</w:t></w:r>'
+    const para = '<w:p>' + run('See ') + field(code, label) + '</w:p>'
+    const body =
+      para +
+      '<w:p><w:bookmarkStart w:id="1" w:name="bm1"/>' +
+      run('Heading') +
+      '<w:bookmarkEnd w:id="1"/></w:p>'
+    const out = saved(
+      await editAndSave(body, (editor) => {
+        const links = editor.view.dom.querySelectorAll('a[href="#bm1"][title="Go there"]')
+        expect(Array.from(links, (link) => link.textContent).join('')).toBe('Part one')
+        typeAt('See')(editor)
+      }),
+    )
+    expect(out.xml).toContain('typed')
+    expect(out.xml.split('> ' + code + ' </w:instrText>')).toHaveLength(2)
+    expect(saved(await editAndSave(body, typeAt('Heading'))).xml).toContain(para)
   })
 
   it('typing into a paragraph keeps a HYPERLINK field as a field', async () => {
@@ -102,7 +156,8 @@ describe('fields survive typing', () => {
     const out = saved(await editAndSave(table([`${run('Is ')}${ifField}`]), typeAt('Is')))
     expect(out.xml).toContain('typed')
     expect(out.xml.match(/fldCharType="begin"/g)).toHaveLength(2)
-    expect(out.xml).toMatch(/> IF <.*=A1.*&gt; 2 "yes" "no".*yes/)
+    // the code is the file's own bytes, its > too
+    expect(out.xml).toMatch(/> IF <.*=A1.*> 2 "yes" "no".*yes/)
   })
 
   it('typing into a table cell keeps a mail-merge field without a result', async () => {
@@ -192,6 +247,22 @@ describe('fields survive typing', () => {
 })
 
 describe('comment ranges survive typing', () => {
+  it('a comment follows its deleted text on Accept All and Reject All after reopening', async () => {
+    const marked = cStart(1) + run('One') + cEnd(1) + cRef(1)
+    const { bytes } = saved(
+      await editAndSave(withComments(table([marked])), (editor) => {
+        editor.storage.trackChanges.enabled = true
+        editor.commands.deleteRange({ from: after(editor, 'One', 0), to: after(editor, 'One') })
+      }),
+    )
+    const rejected = saved(await editAndSave(bytes, rejectAllRevisions))
+    expect(rejected.xml).toContain(marked)
+    expect((await parseDocx(rejected.bytes)).comments[0]!.text).toBe('note 1')
+    const accepted = saved(await editAndSave(bytes, acceptAllRevisions))
+    expect(accepted.xml).not.toMatch(/w:del|w:comment|One/)
+    expect((await parseDocx(accepted.bytes)).comments.map((c) => c.id)).toEqual(['2', '3'])
+  })
+
   it('typing into a commented paragraph keeps the comment around its text', async () => {
     const out = saved(
       await editAndSave(
@@ -413,9 +484,9 @@ describe('kept fields stay one field', () => {
       const range = fieldRangeAt(editor.state, after(editor, '2000', 1))!
       setFieldInstr(editor, range, '=100*40', '4000')
     })
-    // written with the old code, the guard would pass; the formula it no longer holds refuses
-    // (Every field written once: an edited unmodeled field reads as a loss)
-    expect(outcome.refused).toBe('word/document.xml: =50*40')
+    const { xml } = saved(outcome)
+    expect(xml).not.toContain('=50*40')
+    expect(xml).toMatch(/=100\*40.*separate.*4000.*fldCharType="end"/)
   })
 
   it('a locked simple field keeps its lock', async () => {
@@ -438,8 +509,7 @@ describe('kept fields stay one field', () => {
       '<w:r><w:instrText xml:space="preserve"> FORMDROPDOWN </w:instrText></w:r>' +
       '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
     const out = saved(await editAndSave(table([`${run('Dept ')}${dropdown}`]), typeAt('Dept')))
-    expect(out.xml).toMatch(/<w:ddList>.*FORMDROPDOWN.*separate.*Engineering.*fldCharType="end"/)
-    expect(out.xml.match(/Engineering/g)).toHaveLength(2)
+    expect(out.xml).toContain(dropdown)
   })
 
   it('a simple field result formatted in part writes one field', async () => {
@@ -472,7 +542,7 @@ describe('kept fields stay one field', () => {
         typeAt('Is'),
       ),
     )
-    expect(out.xml).toMatch(/> IF <.*<w:fldSimple w:instr=" PAGE ">.*&gt; 2 "yes" "no".*yes/)
+    expect(out.xml).toMatch(/> IF <.*<w:fldSimple w:instr=" PAGE ">.*> 2 "yes" "no".*yes/)
   })
 
   it('a field without a result after a finished tracked move is kept', async () => {
@@ -511,7 +581,7 @@ describe('kept fields stay one field', () => {
     expect(out.xml).toMatch(/<w:del\b.*2.*<\/w:del>.*\/15\/2008.*fldCharType="end"/)
   })
 
-  it('text in the run of a field without a result is not written back', async () => {
+  it('text in the run of a field character is read and written before the field', async () => {
     const outcome = await editAndSave(
       table([
         `${run('Name ')}<w:r><w:t>OLD</w:t><w:fldChar w:fldCharType="begin"/></w:r>` +
@@ -520,11 +590,13 @@ describe('kept fields stay one field', () => {
       ]),
       typeAt('Name'),
     )
-    // the field's run is not copied back with its text; the field guard refuses instead
-    expect(outcome.refused).toBe('word/document.xml: MERGEFIELD Name')
+    const { xml } = saved(outcome)
+    // still in the run of the field character
+    expect(xml).toMatch(/>typed Name <.*>OLD<\/w:t><w:fldChar w:fldCharType="begin"/)
+    expect(xml.match(/OLD|MERGEFIELD Name/g)).toHaveLength(2)
   })
 
-  it('a field whose result holds a tracked change is not written as plain text', async () => {
+  it('a field whose result holds a tracked change keeps both around the change', async () => {
     const outcome = await editAndSave(
       table([
         `${run('Name ')}` +
@@ -536,7 +608,23 @@ describe('kept fields stay one field', () => {
       ]),
       typeAt('Name'),
     )
-    expect(outcome.refused).toBe('word/document.xml: MERGEFIELD Name')
+    expect(saved(outcome).xml).toMatch(
+      /MERGEFIELD Name.*separate.*<w:del .*Ada<\/w:delText>.*<\/w:del><w:ins .*Grace.*<\/w:ins>.*fldCharType="end"/,
+    )
+  })
+
+  it('a form field in a header is read as its text, and the text after it stays', async () => {
+    const text = field('FORMTEXT', run('Ada')).replace(
+      'w:fldCharType="begin"/>',
+      'w:fldCharType="begin"><w:ffData><w:name w:val="F"/><w:textInput/></w:ffData></w:fldChar>',
+    )
+    const { headerParas } = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p>${run('Text')}</w:p>`,
+        headerXml: `<w:p>${run('Name ')}${text}${run(' tail')}</w:p>`,
+      }),
+    )
+    expect(headerParas!.map((p) => p.runs.map((r) => r.text).join(''))).toEqual(['Name Ada tail'])
   })
 
   it('a field without a result after a self-closing simple field is kept', async () => {

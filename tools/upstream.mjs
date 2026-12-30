@@ -7,11 +7,14 @@
 //
 //   node tools/upstream.mjs update <engine> <upstream commit>   merge an update, not committed
 //   node tools/upstream.mjs check                               our distance from upstream
+//   node tools/upstream.mjs lost <engine> <commit before>       our changes that are gone since then
 //   node tools/upstream.mjs init <engine> <upstream commit>     the first vendor commit
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+
+import ts from 'typescript'
 
 export const ENGINES = [
   'zip-gate',
@@ -23,10 +26,56 @@ export const ENGINES = [
   'pptx-ops',
   'pptx-render',
   'xlsx-gateway',
+  'xlsx-engine',
   'docx-engine',
 ]
+/** Where an engine lives; the Rust reader of workbooks is no package */
+export const folderOf = (engine) =>
+  engine === 'xlsx-engine' ? 'apps/sheets/native/xlsx-engine/' : `packages/${engine}/`
 /** the engines whose source runs in a browser, where Buffer is a package and no global */
 const BROWSER = new Set(['pptx-engine', 'pptx-ops', 'pptx-render', 'xlsx-gateway'])
+
+/** the engines entered through src/glad/index.ts, which has ours around upstream's */
+const OUR_ENTRY = ['zip-gate', 'pptx-engine', 'pptx-render']
+/**
+ * names in upstream's files that ours stand in for, most of them imports: the files, theirs, ours
+ * @type {[RegExp, RegExp, string][]}
+ */
+const STAND_INS = [
+  [/^packages\/pptx-engine\/src\/[^/]+\.ts$/, /'node:(crypto|zlib)'/g, "'./glad/node-$1'"],
+  [/^packages\/pptx-render\/src\/build-slide\.ts$/, /'\.\/build-chart'/g, "'./glad/chart'"],
+  [/^packages\/pptx-ops\/src\/[^/]+\.ts$/, /'@gladoffice\/docx-engine\/math'/g, "'./glad/math'"],
+  [
+    /^packages\/pptx-ops\/src\/ops\/[^/]+\.ts$/,
+    /'@gladoffice\/docx-engine\/math'/g,
+    "'../glad/math'",
+  ],
+  // names that end up in people's files; src/glad/diagram-ids.ts and the extension's own id
+  // keep the files GenOffice wrote readable
+  [/^packages\/pptx-(?:engine|ops)\//, /urn:genoffice\/officeart/g, 'urn:gladoffice/officeart'],
+  [
+    /^packages\/pptx-engine\//,
+    /http:\/\/genspark\.ai\/office\/drawing\/2026\/main/g,
+    'urn:gladoffice/drawing/original-picture',
+  ],
+  [
+    /^packages\/xlsx-gateway\/src\/domain\/[^/]+\.ts$/,
+    /'\.\/workbook-dsl'/g,
+    "'../glad/workbook-dsl'",
+  ],
+  [
+    /^packages\/xlsx-gateway\/tests\//,
+    /'\.\.\/src\/domain\/workbook-dsl'/g,
+    "'../src/glad/workbook-dsl'",
+  ],
+]
+/** The modules of upstream's whose place ours take there */
+const STOOD_IN = [
+  'packages/pptx-render/src/build-chart.ts',
+  'packages/docx-engine/src/math.ts',
+  'packages/xlsx-gateway/src/domain/workbook-dsl.ts',
+]
+const THEIR_ENTRY = new RegExp(`(\\.\\./(?:${OUR_ENTRY.join('|')})/src/)index\\.ts`, 'g')
 
 const UPSTREAM_BRANCH = 'refs/remotes/upstream/main'
 const NOTICE = 'Modified by GladOffice.'
@@ -46,15 +95,31 @@ const comment = (path) =>
  */
 export function vendorText(engine, path, source) {
   let text = source.replaceAll('@genoffice/', '@gladoffice/')
-  if (path === `packages/${engine}/package.json`)
+  if (path === `${folderOf(engine)}package.json`)
     return text
+      .replace('".": "./src/index.ts"', (entry) =>
+        OUR_ENTRY.includes(engine) ? '".": "./src/glad/index.ts"' : entry,
+      )
       .replace('"typecheck": "tsc --noEmit"', '"typecheck": "node ../../tools/tsgo.mjs --noEmit"')
       .replace(/"typescript": "[^"]*"/, '"typescript": "~6.0.3"')
+      .replace(/"vitest": "[^"]*"/, '"vitest": "^4.1.12"')
+      .replace('"dependencies": {\n', (open) =>
+        BROWSER.has(engine) && !text.includes('"buffer"')
+          ? `${open}    "buffer": "^6.0.3",\n`
+          : open,
+      )
+      .replace('    "@gladoffice/docx-engine": "*",\n', (dep) =>
+        engine === 'pptx-ops' ? `${dep}    "@gladoffice/math-latex": "*",\n` : dep,
+      )
       .replace(
         /\n\}\n$/,
         `,\n  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; ${NOTICE}"\n}\n`,
       )
-  if (path === `packages/${engine}/vitest.config.ts`)
+  if (/\/(?:tsconfig\.json|vitest\.config\.ts)$/.test(path))
+    text = text.replace(THEIR_ENTRY, '$1glad/index.ts')
+  for (const [files, theirs, ours] of STAND_INS)
+    if (files.test(path)) text = text.replace(theirs, ours)
+  if (path === `${folderOf(engine)}vitest.config.ts`)
     text = text.replace(
       /^ {2}test: \{\n/m,
       (open) => `${open}    globalSetup: ['../../tools/vitest-temp.mjs'],\n`,
@@ -83,22 +148,22 @@ function git(cwd, args, options) {
 }
 
 /**
- * The newest vendor commit of an engine in the history of HEAD, with its upstream commit. A
+ * The newest vendor commit of an engine in the history of a commit, with its upstream commit. A
  * squash or a rebase can carry the trailers into a commit that holds our files: that is none.
  */
-export function vendorCommit(cwd, engine) {
+export function vendorCommit(cwd, engine, of = 'HEAD') {
   const log = git(cwd, [
     'log',
     '--topo-order',
     `--grep=^Upstream-Engine: ${engine}$`,
     '--format=%H %(trailers:key=Upstream-Commit,valueonly,separator=)',
-    'HEAD',
+    of,
   ])
   for (const line of log.split('\n').filter(Boolean)) {
     const [commit, upstream] = line.split(' ')
     const outside = git(cwd, ['ls-tree', '-r', '--name-only', commit])
       .split('\n')
-      .some((path) => path && !path.startsWith(`packages/${engine}/`))
+      .some((path) => path && !path.startsWith(folderOf(engine)))
     if (!outside) return { commit, upstream }
   }
   return undefined
@@ -128,7 +193,7 @@ function upstreamCommit(cwd, ref) {
 
 /** Write a vendor commit: the engine's package at an upstream commit, after the rules */
 function writeVendorCommit(cwd, engine, upstream, parent) {
-  const prefix = `packages/${engine}/`
+  const prefix = folderOf(engine)
   const entries = git(cwd, ['ls-tree', '-r', '-z', upstream, prefix]).split('\0').filter(Boolean)
   if (!entries.length) throw new Error(`Upstream ${upstream} has no ${prefix}`)
   const index = entries.map((entry) => {
@@ -176,6 +241,59 @@ export function init(cwd, engine, ref) {
   return { commit, upstream }
 }
 
+/** The text of each top-level declaration of a file, and of each member of its classes */
+function declarations(text) {
+  const file = ts.createSourceFile('a.ts', text, ts.ScriptTarget.Latest, true)
+  const found = new Map()
+  const add = (/** @type {any} */ node, owner = '') => {
+    const name = (node.declarationList?.declarations[0] ?? node).name?.getText(file) ?? ''
+    found.set(owner + name, `${found.get(owner + name) ?? ''}${node.getText(file)}\n`)
+  }
+  for (const node of file.statements)
+    if (ts.isClassDeclaration(node))
+      for (const member of node.members) add(member, `${node.name?.text}.`)
+    else add(node)
+  return found
+}
+
+/** The declarations that never run: a call of ours is their first line, or only such ones use them */
+function idleNames(text) {
+  const live = declarations(text)
+  const idle = [...live.keys()].filter((name) => /\{\n *if \(GLAD\)/.test(live.get(name)))
+  // grows while it is read
+  for (const gone of idle) {
+    live.delete(gone)
+    for (const [name, own] of live)
+      if (/^\w+$/.test(name) && !own.startsWith('export') && !idle.includes(name)) {
+        const use = new RegExp(`\\b${name}\\b`)
+        if (![...live].some(([other, body]) => other !== name && use.test(body))) idle.push(name)
+      }
+  }
+  return idle
+}
+
+/** What upstream changed between two vendor commits where ours runs instead: git merges it in silence */
+function idleChanges(cwd, engine, from, to) {
+  const show = (commit, path) => run(cwd, ['show', `${commit}:${path}`]).stdout
+  const files = [folderOf(engine), ':(exclude)*/src/glad/*']
+  const taken = run(cwd, ['grep', '-lF', 'if (GLAD)', '--', ...files])
+  const places = [
+    ...(taken.stdout.match(/.+/g) ?? []).flatMap((path) =>
+      idleNames(show('HEAD', path)).map((name) => ({ path, name })),
+    ),
+    ...STOOD_IN.filter((path) => path.startsWith(files[0])).map((path) => ({ path, name: '' })),
+  ]
+  return places.flatMap(({ path, name }) => {
+    const [before, after] = [from, to].map((commit) => {
+      const input = name ? declarations(show(commit, path)).get(name) : show(commit, path)
+      return git(cwd, ['hash-object', '-w', '--stdin'], { input: input ?? '' }).trim()
+    })
+    if (before === after) return []
+    const diff = git(cwd, ['diff', before, after]).replace(/^[^@]*/, '')
+    return [{ path, name: name || '(whole file)', diff }]
+  })
+}
+
 /** Merge an upstream commit into an engine; the merge is left to resolve and commit */
 export function update(cwd, engine, ref) {
   ready(cwd, engine)
@@ -183,9 +301,13 @@ export function update(cwd, engine, ref) {
   const last = vendorCommit(cwd, engine)
   if (!last) throw new Error(`${engine} has no vendor commit: run init first`)
   // an older commit would take upstream's later fixes away without a conflict
-  if (upstream === last.upstream || !isAncestor(cwd, last.upstream, upstream))
-    throw new Error(`${ref} is not newer than ${engine}'s ${last.upstream.slice(0, 10)}`)
+  const older = new Error(`${ref} is not newer than ${engine}'s ${last.upstream.slice(0, 10)}`)
+  if (!isAncestor(cwd, last.upstream, upstream)) throw older
   const commit = writeVendorCommit(cwd, engine, upstream, last.commit)
+  // the same commit again brings only what a new rule of vendorText changes
+  if (upstream === last.upstream && !run(cwd, ['diff', '--quiet', last.commit, commit]).status)
+    throw older
+  const idle = idleChanges(cwd, engine, last.commit, commit)
   const message = `Upstream: ${engine} to GenOffice ${upstream.slice(0, 10)}`
   // renames off: a similar file elsewhere in the repository must not take an engine's change
   const merge = ['merge', '--no-ff', '--no-commit', '-X', 'no-renames', '-m', message, commit]
@@ -200,14 +322,14 @@ export function update(cwd, engine, ref) {
     // one side deleted the file: one decision
     return { path, places: text.match(/^<{7} /gm)?.length || 1 }
   })
-  return { commit, upstream, conflicts }
+  return { commit, upstream, conflicts, idle }
 }
 
 /** Our distance from an engine's vendor commit: changed lines per upstream file, own files */
 export function distance(cwd, engine) {
   const vendor = vendorCommit(cwd, engine)
   if (!vendor) return undefined
-  const prefix = `packages/${engine}/`
+  const prefix = folderOf(engine)
   const theirs = new Set(
     git(cwd, ['ls-tree', '-r', '-z', '--name-only', vendor.commit]).split('\0').filter(Boolean),
   )
@@ -220,6 +342,71 @@ export function distance(cwd, engine) {
     ;(theirs.has(path) ? changed : own).push(entry)
   }
   return { ...vendor, changed, own }
+}
+
+/** Our changed lines at a commit that are no change of ours now, each with its file */
+export function lost(cwd, engine, before) {
+  const changes = (at) => {
+    const vendor = vendorCommit(cwd, engine, at)
+    if (!vendor) throw new Error(`${engine} has no vendor commit in the history of ${at}`)
+    const args = [
+      'diff',
+      '-U0',
+      '--no-renames',
+      '--diff-filter=MD',
+      `--relative=packages/${engine}/`,
+    ]
+    let path = ''
+    return git(cwd, [...args, vendor.commit, at, '--'])
+      .split('\n')
+      .flatMap((line) => {
+        if (line.startsWith('--- a/')) path = line.slice(6)
+        return /^[+-](?!--|\+\+).*\S/.test(line) ? [`${path}: ${line}`] : []
+      })
+  }
+  const now = new Map()
+  for (const line of changes('HEAD')) now.set(line, (now.get(line) ?? 0) + 1)
+  return changes(before).filter((line) => {
+    const left = now.get(line) ?? 0
+    now.set(line, left - 1)
+    return left < 1
+  })
+}
+
+const TESTS = /(?:^|\/)tests?\/|\.test\.ts$/
+
+/** Exports of an engine's src/glad/ that no source uses: an update can have taken the call away */
+export function uncalled(cwd, engine) {
+  const list = (...paths) =>
+    git(cwd, ['ls-files', '-z', '--', ...paths])
+      .split('\0')
+      .filter((path) => path && !TESTS.test(path))
+  // a list that only hands names on is no use of them
+  const texts = list(`${folderOf(engine)}src/*.ts`).map((path) => [
+    path,
+    readFileSync(join(cwd, path), 'utf8').replace(/^export \{[^}]*\} from .*/gm, ''),
+  ])
+  const words = new Map()
+  for (const [, text] of texts)
+    for (const word of text.match(/\w+/g) ?? []) words.set(word, (words.get(word) ?? 0) + 1)
+  const alone = texts.flatMap(([path, text]) =>
+    path.includes('/src/glad/')
+      ? [...text.matchAll(/^export (?:async )?(?:function|const|class) (\w+)/gm)]
+          .filter(([, name]) => words.get(name) < 2)
+          .map(([, name]) => ({ path: path.slice(folderOf(engine).length), name }))
+      : [],
+  )
+  if (!alone.length) return []
+  const grep = ['grep', '-howF', ...alone.flatMap(({ name }) => ['-e', name]), '--']
+  const outside = [
+    ':(exclude)' + folderOf(engine),
+    ':(exclude,glob)**/tests/**',
+    '*.ts',
+    '*.svelte',
+    '*.mjs',
+  ]
+  const used = new Set(run(cwd, [...grep, ...outside]).stdout.split('\n'))
+  return alone.filter(({ name }) => !used.has(name)).map(({ path, name }) => `${path} ${name}`)
 }
 
 const sum = (files) => files.reduce((total, file) => total + file.lines, 0)
@@ -255,14 +442,21 @@ export function check(cwd, engines = ENGINES) {
       )
     // not split yet: nothing is listed, so there is nothing to hold it to
     if (row[2] === 'open') continue
-    if (total > +row[2])
-      problems.push(`${engine}: ${total} changed lines, ${row[2]} recorded in UPSTREAM.md`)
+    if (total !== +row[2])
+      problems.push(
+        `${engine}: ${total} changed lines, ${row[2]} recorded in UPSTREAM.md` +
+          (total < +row[2]
+            ? `. Which are gone: node tools/upstream.mjs lost ${engine} <commit before>`
+            : ''),
+      )
     const section = new RegExp(`^### ${engine}\\n([\\s\\S]*?)(?=^##|(?![\\s\\S]))`, 'm').exec(
       record,
     )
     for (const { path } of now.changed)
       if (path !== 'package.json' && !section?.[1].includes(`\`${path}\``))
         problems.push(`${engine}: ${path} is changed but not listed in UPSTREAM.md`)
+    for (const name of uncalled(cwd, engine))
+      problems.push(`${engine}: ${name}: nothing calls it: a lost call, or code to delete`)
   }
   return { problems, report }
 }
@@ -280,9 +474,10 @@ function main([command, engine, ref, ...rest]) {
     )
     return 1
   }
-  if (!ref || rest.length || !['init', 'update'].includes(command)) {
+  if (!ref || rest.length || !['init', 'lost', 'update'].includes(command)) {
     console.error(
-      'Usage: node tools/upstream.mjs check | update <engine> <commit> | init <engine> <commit>',
+      'Usage: node tools/upstream.mjs check | update <engine> <commit> | lost <engine> <commit before>' +
+        ' | init <engine> <commit>',
     )
     return 2
   }
@@ -291,7 +486,13 @@ function main([command, engine, ref, ...rest]) {
     console.log(`${engine}: vendor commit ${commit.slice(0, 10)}`)
     return 0
   }
-  const { conflicts, upstream } = update(cwd, engine, ref)
+  if (command === 'lost') {
+    console.log(lost(cwd, engine, ref).join('\n'))
+    return 0
+  }
+  const { conflicts, idle, upstream } = update(cwd, engine, ref)
+  for (const { path, name, diff } of idle)
+    console.log(`Ours runs instead of this change of upstream's: ${path} ${name}\n${diff}`)
   const places = conflicts.reduce((total, file) => total + file.places, 0)
   for (const file of conflicts) console.log(`${String(file.places).padStart(4)} ${file.path}`)
   console.log(

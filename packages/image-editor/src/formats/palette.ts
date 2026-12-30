@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// A picture reduced to a palette (docs/spec/image-editor.md, Save options): gifenc's
-// quantizer (MIT) picks the colors; each pixel takes the nearest, with Floyd–Steinberg
+// A picture reduced to a palette (docs/spec/image-editor.md, Save options): only overflow
+// needs gifenc's quantizer (MIT) and nearest-color mapping, with Floyd–Steinberg
 // dithering when asked. Used by GIF out and by PNG with a palette, in the format worker.
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- an ambient module shim, which an import cannot load
 /// <reference path="./gifenc.d.ts" />
@@ -50,11 +50,27 @@ export function reduce(
     for (let i = 0; i < clear.length; i++) if (clear[i]) rgba.set(stand, i * 4)
     const format = partial ? 'rgba4444' : 'rgb565'
     const wanted = Math.max(clears ? 1 : 2, Math.min(256, colors) - (clears ? 1 : 0))
-    for (const c of quantize(rgba, wanted, { format }))
-      palette.push(c.length === 3 ? [c[0]!, c[1]!, c[2]!, 255] : c)
-    index = options.dither
-      ? dithered(rgba, p.width, palette, clear)
-      : applyPalette(rgba, palette, format)
+    const pixels = new Uint32Array(rgba.buffer)
+    const exact = new Map<number, number>()
+    for (let i = 0; i < pixels.length; i++) {
+      const color = pixels[i]!
+      let n = exact.get(color)
+      if (n === undefined) {
+        n = exact.size
+        exact.set(color, n)
+        if (n === wanted) break
+        palette.push([...rgba.subarray(i * 4, i * 4 + 4)])
+      }
+      index[i] = n
+    }
+    if (exact.size > wanted) {
+      palette.length = 0
+      for (const c of quantize(rgba, wanted, { format }))
+        palette.push(c.length === 3 ? [c[0]!, c[1]!, c[2]!, 255] : c)
+      index = options.dither
+        ? dithered(rgba, p.width, palette, clear)
+        : applyPalette(rgba, palette, format)
+    }
   }
   if (clears) {
     palette.push([0, 0, 0, 0])

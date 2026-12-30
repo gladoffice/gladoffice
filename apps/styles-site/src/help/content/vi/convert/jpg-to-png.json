@@ -35,7 +35,7 @@
       "text": "PNG thường lớn gấp nhiều lần JPG. Chuyển đổi không khôi phục chi tiết mà nén JPG đã bỏ."
     },
     {
-      "text": "Ảnh cạnh dài vượt 4096 pixel bị thu xuống 4096 khi mở."
+      "text": "Ảnh lớn được thu nhỏ khi mở. Chrome và Edge trên máy tính: 8192 px mỗi cạnh, tổng 50 megapixel. Ở nơi khác: 4096 px mỗi cạnh."
     },
     {
       "text": "Dữ liệu EXIF ảnh (ngày chụp, máy ảnh, vị trí) được chép vào PNG. Để có PNG không chứa dữ liệu này, dùng Tệp › Chuyển đổi hàng loạt…."

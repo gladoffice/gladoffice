@@ -44,7 +44,7 @@
           "text": "Menyimpan sebagai EPUB, AZW3, PDF, atau DOCX melalui File › Simpan Sebagai…, beserta judul, penulis, bahasa, dan gambar yang tersimpan dalam berkas."
         },
         {
-          "text": "Hanya membuka `.fb2`. Ekstrak `.fb2.zip` di [aplikasi Arsip](apps/archive) terlebih dahulu; ubah ekstensi `.fbz` menjadi `.zip` untuk membukanya di sana."
+          "text": "Membuka berkas `.fb2` dan `.fbz`. Ekstrak `.fb2.zip` di [aplikasi Arsip](apps/archive) terlebih dahulu."
         },
         {
           "text": "GladOffice tidak menulis FB2."

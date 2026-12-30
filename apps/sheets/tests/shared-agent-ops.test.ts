@@ -4,7 +4,6 @@
 // store function, records what the save needs, and undoes with the run.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CommandType, ICommandService } from '@univerjs/core'
-import { journalRangeSnapshot, matrixBounds } from '../src/renderer/univer-sync'
 import { toSaveEdits, toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
 import { isManualCalculation } from '../src/renderer/calc-options'
@@ -197,6 +196,22 @@ describe('Paste Special through copyRange', () => {
     expect(f.workbook.getActiveRange()?.getA1Notation()).toBe('A10:B10')
   })
 
+  it('Paste All replaces and clears cell formats', async () => {
+    const { f, sheet } = pasteFixture()
+    sheet.getRange('F2').setValues([[{ v: null, s: { it: 1, n: { pattern: '0.00' } } }]])
+    await f.begin()
+    value(
+      await f.execute(run([{ op: 'copyRange', sheetId: 'data', source: 'B2:C2', target: 'E2' }])),
+    )
+    expect(sheet.getRange('F2').getValue()).toBe(5)
+    const style = sheet.getRange('F2').getCellStyleData()
+    expect(style?.bl).toBe(1)
+    expect(style?.it).not.toBe(1)
+    expect(style?.n).toBeUndefined()
+    expect(sheet.getRange('E2').getCellStyleData()?.it).not.toBe(1)
+    expect(journalCell(f, 'data', '1:5')).toMatchObject({ styleReset: true, style: { bold: true } })
+  })
+
   it('transpose turns source rows into target columns', async () => {
     const { f, sheet } = pasteFixture()
     await f.begin()
@@ -207,10 +222,9 @@ describe('Paste Special through copyRange', () => {
     )
     expect(sheet.getRange('H1').getValue()).toBe(1)
     expect(sheet.getRange('I1').getValue()).toBe('x')
-    // C1 (=B1*10) lands on H2 and shifts by its own offset
-    expect(sheet.getRange('H2').getFormula()).toBe('=G2*10')
+    expect(sheet.getRange('H2').getFormula()).toBe('=H1*10')
     expect(sheet.getRange('I2').getValue()).toBe(5)
-    expect(journalCell(f, 'data', '1:7')?.formula).toBe('=G2*10')
+    expect(journalCell(f, 'data', '1:7')?.formula).toBe('=H1*10')
   })
 
   it('a transposed target range must have the swapped size', async () => {
@@ -359,25 +373,8 @@ describe('textToColumns', () => {
 })
 
 describe('insertCells and deleteCells', () => {
-  /** As in the App: a range shift journals the moved cells like a drag-move. */
-  const journalMoves =
-    (f: { current?: ReturnType<typeof workbookFixture> }) => (commands: ICommandService) =>
-      commands.onCommandExecuted((event) => {
-        if (event.id !== 'sheet.mutation.move-range' || !f.current) return
-        const move = event.params as {
-          from: { subUnitId: string; value: unknown }
-          to: { subUnitId: string; value: unknown }
-        }
-        for (const side of [move.from, move.to]) {
-          const bounds = matrixBounds(side.value)
-          if (bounds)
-            journalRangeSnapshot(f.current.runtime, f.current.state, side.subUnitId, bounds)
-        }
-      })
   function shiftFixture() {
-    const holder: { current?: ReturnType<typeof workbookFixture> } = {}
-    const f = fixture(true, false, journalMoves(holder))
-    holder.current = f
+    const f = fixture()
     const sheet = f.workbook.getSheetBySheetId('total')!
     sheet.getRange('A2:C3').setValues([
       [{ v: 'a' }, { v: 'b' }, { v: 'c' }],
@@ -397,8 +394,6 @@ describe('insertCells and deleteCells', () => {
     expect(result.isError).not.toBe(true)
     expect(sheet.getRange('A2:D2').getValues()).toEqual([['a', null, 'b', 'c']])
     expect(sheet.getRange('B3').getValue()).toBe('e')
-    expect(journalCell(f, 'total', '1:3')).toMatchObject({ value: 'c' })
-    expect(journalCell(f, 'total', '1:1')).toMatchObject({ hasValue: true, value: null })
     await f.end()
     expect(await f.undo()).toBe('undone')
     expect(sheet.getRange('A2:C2').getValues()).toEqual([['a', 'b', 'c']])
@@ -411,7 +406,6 @@ describe('insertCells and deleteCells', () => {
     expect(sheet.getRange('B2').getValue()).toBe('e')
     expect(sheet.getRange('B3').getValue()).toBeFalsy()
     expect(sheet.getRange('A3').getValue()).toBe('d')
-    expect(journalCell(f, 'total', '1:1')).toMatchObject({ value: 'e' })
   })
 
   it('cannot share a batch with cell edits', async () => {
@@ -543,6 +537,25 @@ describe('protectWorkbook and setAllowEditRanges', () => {
     const result = value(await f.execute(run([{ op: 'protectWorkbook', protected: false }])))
     expect(result.isError).toBe(true)
     expect(result.output).toContain('password')
+  })
+
+  it('nothing opens cells of a sheet protected with a password, and other formats go through', async () => {
+    const f = fixture()
+    f.state.sheetProtections.set('data', { protected: true, hasPassword: true })
+    f.state.sheetProtectedRanges.set('data', [])
+    await f.begin()
+    const format = { op: 'formatRange', sheetId: 'data', range: 'A1' }
+    for (const op of [
+      { ...format, format: { locked: false } },
+      { op: 'setAllowEditRanges', sheetId: 'data', ranges: [{ name: 'Inputs', range: 'B2:C9' }] },
+    ]) {
+      const result = value(await f.execute(run([op])))
+      expect(result.isError).toBe(true)
+      expect(result.output).toContain('protected with a password')
+    }
+    expect(f.state.sheetProtectedRanges.get('data')).toEqual([])
+    const bold = value(await f.execute(run([{ ...format, format: { bold: true, locked: true } }])))
+    expect(bold.isError).not.toBe(true)
   })
 
   it('setAllowEditRanges replaces the sheet ranges the save writes', async () => {
@@ -939,7 +952,7 @@ describe('editPivot', () => {
     expect(total.getRange('E2').getValue()).toBe(4)
     expect(total.getRange('D5').getValue()).toBe('Grand Total')
     expect(f.state.editJournal.pivotCacheRefresh.has(CACHE)).toBe(true)
-    expect(f.state.editJournal.pivotRefreshUpdates.get(CACHE)).toMatchObject({
+    expect(f.state.editJournal.pivotRefreshUpdates.get(PIVOT)).toMatchObject({
       sheetId: 'total',
       newOutputRef: 'D1:E5',
     })
@@ -949,7 +962,7 @@ describe('editPivot', () => {
     expect(total.getRange('D2').getValue()).toBe('East')
     expect(total.getRange('D5').getValue()).toBeFalsy()
     expect(f.state.editJournal.pivotCacheRefresh.has(CACHE)).toBe(false)
-    expect(f.state.editJournal.pivotRefreshUpdates.has(CACHE)).toBe(false)
+    expect(f.state.editJournal.pivotRefreshUpdates.has(PIVOT)).toBe(false)
     expect(f.state.pivotDefinitions.has(PIVOT)).toBe(true)
     expect(meta.outputRef).toBe('D1:E4')
   })

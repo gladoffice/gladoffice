@@ -22,6 +22,7 @@ import {
   previousListNumId as previousListBefore,
   rewriteNumIdForward as rewriteNumIdForwardSteps,
 } from '@gladoffice/docs-core/editor/pending-numbering'
+import { settleListNumbers, type ListRestart } from '@gladoffice/docs-core/editor/list-starts'
 import type { DocState, PendingNumbering } from './doc-state'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 
@@ -125,6 +126,22 @@ export function changeListLevel(editor: Editor, ilvl: number): boolean {
   return editor.chain().focus().updateAttributes('docListItem', { ilvl: next }).run()
 }
 
+/** A new list over the same definition whose level `ilvl` starts at `value`; its numId */
+export function restartList(
+  ctx: NumberingContext,
+  def: NumberingDef,
+  ilvl: number,
+  value: number,
+): string {
+  const restart = { numId: nextNumId(ctx), startOverrides: { [ilvl]: value } }
+  ctx.setPendingNumbering((p) => ({
+    ...p,
+    restartNums: [...p.restartNums, { ...restart, abstractNumId: def.abstractNumId }],
+  }))
+  overlayNumberingDef(ctx, { ...def, ...restart })
+  return restart.numId
+}
+
 export function allocateListNumId(
   ctx: NumberingContext,
   kind: 'bullet' | 'ordered',
@@ -134,19 +151,7 @@ export function allocateListNumId(
   const match = [...ctx.doc.parsed.numbering.values()].find(
     (d) => (d.levels[0]?.numFmt === 'bullet') === (kind === 'bullet'),
   )
-  if (match) {
-    const numId = nextNumId(ctx)
-    ctx.setPendingNumbering((p) => ({
-      ...p,
-      restartNums: [
-        ...p.restartNums,
-        { numId, abstractNumId: match.abstractNumId, startOverrides: { 0: 1 } },
-      ],
-    }))
-    overlayNumberingDef(ctx, { ...match, numId, startOverrides: { 0: 1 } })
-    return numId
-  }
-  return createNumberingDef(ctx, kind)
+  return match ? restartList(ctx, match, 0, 1) : createNumberingDef(ctx, kind)
 }
 
 /**
@@ -203,21 +208,9 @@ export function restartNumbering(ctx: NumberingContext): void {
   const store = ctx.editor.storage.listNumbering as { defs: Map<string, NumberingDef> }
   const def = store.defs.get(String(oldNumId)) ?? ctx.doc.parsed.numbering.get(String(oldNumId))
   ctx.withStoreUndo(() => {
-    let numId: string
-    if (def) {
-      const ilvl = Number(attrs.ilvl) || 0
-      numId = nextNumId(ctx)
-      ctx.setPendingNumbering((p) => ({
-        ...p,
-        restartNums: [
-          ...p.restartNums,
-          { numId, abstractNumId: def.abstractNumId, startOverrides: { [ilvl]: 1 } },
-        ],
-      }))
-      overlayNumberingDef(ctx, { ...def, numId, startOverrides: { [ilvl]: 1 } })
-    } else {
-      numId = createNumberingDef(ctx, (attrs.kind as 'bullet' | 'ordered') ?? 'ordered')
-    }
+    const numId = def
+      ? restartList(ctx, def, Number(attrs.ilvl) || 0, 1)
+      : createNumberingDef(ctx, (attrs.kind as 'bullet' | 'ordered') ?? 'ordered')
     rewriteNumIdForward(ctx, String(oldNumId), numId)
   })
   ctx.setStatus(t('appNumberingRestarted'))
@@ -237,27 +230,31 @@ export function continueNumbering(ctx: NumberingContext): void {
 
 /**
  * Gives list items without a numId (a list made where the document had none) the
- * document's list of their kind, or a new one. The fill joins the history event of the
- * edit that made the items: a separate event would be undone on its own and filled
- * again at once, so Undo (and the AI's Undo run) could never get past it.
+ * document's list of their kind, or a new one, and new items the number their HTML set
+ * (`restart`). The fill joins the history event of the edit that made the items: a
+ * separate event would be undone on its own and filled again at once, so Undo (and the
+ * AI's Undo run) could never get past it.
  */
 export function installListNumIdFill(
   editor: Editor,
   allocate: (kind: 'bullet' | 'ordered') => string | null,
+  restart: ListRestart,
 ): () => void {
   const fill = ({ transaction }: { transaction: Transaction }) => {
     const missing: Array<{ pos: number; attrs: Record<string, unknown> }> = []
     const reuse: Partial<Record<'bullet' | 'ordered', string>> = {}
+    let numbered = false
     editor.state.doc.descendants((node, pos) => {
       if (node.type.name !== 'docListItem') return
       const kind = (node.attrs.kind as 'bullet' | 'ordered') ?? 'bullet'
+      numbered ||= node.attrs.setNumber !== null
       if (node.attrs.numId !== null) {
         if (!reuse[kind]) reuse[kind] = String(node.attrs.numId)
         return
       }
       missing.push({ pos, attrs: node.attrs })
     })
-    if (missing.length === 0) return
+    if (missing.length === 0 && !numbered) return
     const idOf: Partial<Record<'bullet' | 'ordered', string | null>> = {}
     let tr = editor.state.tr
     for (const item of missing) {
@@ -266,6 +263,7 @@ export function installListNumIdFill(
       const numId = idOf[kind]
       if (numId) tr = tr.setNodeMarkup(item.pos, undefined, { ...item.attrs, numId })
     }
+    if (numbered) settleListNumbers(tr, () => editor.storage.listNumbering.defs, restart)
     if (tr.docChanged) editor.view.dispatch(tr.setMeta('appendedTransaction', transaction))
   }
   editor.on('update', fill)

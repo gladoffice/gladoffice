@@ -71,10 +71,10 @@
       ]
     },
     {
-      "text": "Surround sound keeps only its first two channels, front left and right. Speech in the centre channel of a 5.1 film is lost.",
+      "text": "Surround sound is mixed to stereo. Speech in the centre channel goes to both speakers.",
       "src": [
-        "packages/audio-core/src/resample.ts remap",
-        "general: Web Audio API channel order (L, R, C, LFE, SL, SR), W3C"
+        "general: Web Audio API channel order (L, R, C, LFE, SL, SR), W3C",
+        "packages/audio-core/src/resample.ts remap, WEIGHTS"
       ]
     },
     {

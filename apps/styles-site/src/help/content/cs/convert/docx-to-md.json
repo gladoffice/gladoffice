@@ -44,7 +44,7 @@
       "text": "Písma, barvy, velikosti, rozložení stránek, záhlaví a zápatí se nezachovají: Markdown pro ně nemá místo."
     },
     {
-      "text": "Tabulka se sloučenými buňkami nebo více odstavci v buňce se změní na jednoduchou tabulku Markdown: buňky už nejsou sloučené a z každé zůstane jen první odstavec. Upozornění po uložení tabulku uvede."
+      "text": "Tabulka se sloučenými buňkami nebo více odstavci v buňce se změní na jednoduchou tabulku Markdown: buňky už nejsou sloučené a odstavce v každé buňce se spojí mezerami. Upozornění po uložení tabulku uvede."
     },
     {
       "text": "Obrázek, který Markdown nemůže vložit, se změní na alternativní text a upozornění to oznámí."
@@ -57,7 +57,7 @@
     {
       "h2": "Pokračujte v práci v Markdown",
       "paragraphs": [
-        "Uložit jako ponechá dokument Word na původní kartě; soubor `.md` je samostatná kopie. Chcete-li pokračovat v práci v Markdown, otevřete tuto kopii přes Soubor › Otevřít…: aplikace Dokument ji upravuje jako formátovaný dokument a každé použití Uložit zapisuje Markdown. Pro zobrazení a úpravu zdroje ji otevřete v aplikaci [Kód a text](apps/text)."
+        "Uložit jako ponechá dokument Word na původní kartě; soubor `.md` je samostatná kopie. Chcete-li pokračovat v práci v Markdown, otevřete tuto kopii přes Soubor › Otevřít v editoru › Dokument. Ten ji upravuje jako formátovaný dokument a každé použití Uložit zapisuje Markdown. Pro zobrazení a úpravu zdroje ji otevřete v aplikaci [Kód a text](apps/text)."
       ]
     }
   ],

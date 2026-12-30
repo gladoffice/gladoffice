@@ -375,3 +375,33 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     expect(all).not.toContain('Generated preview only')
   })
 })
+
+it('hidden posts stay out of the Astro project', async () => {
+  const doc = site({ lists: true })
+  doc.pages[2]!.hidden = true
+  const { blob } = await astroExport(doc, 'Workbench', 'site', { uiLang: 'en' })
+  const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+  expect(files['src/content/posts/second.md']).toBeDefined()
+  expect(Object.keys(files).join(' ')).not.toContain('first-steps')
+})
+
+it('the feed keeps the site folder in channel and post addresses', async () => {
+  const doc = site({ lists: true })
+  const base = 'https://example.org/arts&crafts/'
+  doc.site!.url = base
+  const { files, blog } = project(doc)
+  const source = text(files, 'src/pages/rss.xml.ts')
+    .replace(/^import .*$/gm, '')
+    .replace('export ', '')
+    .replace(': APIContext', '')
+    .replace(': string', '')
+  const get = new Function('posts', 'text', source + ';return GET')(
+    () => [{ id: 'second', data: { date: new Date('2026-11-25'), title: 'Second' } }],
+    { site: 'Workbench', lang: 'en' },
+  )
+  const response = await get({ site: new URL(blog!.site!) })
+  const feed = new DOMParser().parseFromString(await response.text(), 'application/xml')
+  expect(feed.querySelector('channel > link')?.textContent).toBe(base)
+  for (const field of ['link', 'guid'])
+    expect(feed.querySelector('item > ' + field)?.textContent).toBe(base + 'blog/second/')
+})

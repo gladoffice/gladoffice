@@ -58,8 +58,8 @@ describe('docs apply References ops', () => {
       expect(r.code, r.stdout).toBe(0)
       expect(r.json().detail.results[0].output).toContain('LeeAna2024')
       const texts = await blockTexts(docx)
-      expect(texts[1]).toBe('Tidal output(Lee, Ana, 2024) rises.')
-      expect(texts.slice(-2)).toEqual(['References', 'Lee, Ana. (2024). Tidal energy.'])
+      expect(texts[1]).toBe('Tidal output(Lee, 2024) rises.')
+      expect(texts.slice(-2)).toEqual(['References', 'Lee, A. (2024). Tidal energy.'])
       // the source is saved with the file, and a later batch lists and cites it
       const listed = await apply(dir, docx, [{ op: 'listSources' }])
       expect(JSON.parse(listed.json().detail.results[0].output)).toEqual({

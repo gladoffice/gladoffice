@@ -1,6 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
-import { withoutParaIds } from './helpers/para-ids'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { parseChartPartXml, parseDocx, patchChartPartXml, saveDocx } from '../src/index'
@@ -102,7 +99,7 @@ describe('chart save round-trip', () => {
     expect(block?.chartDisplay?.series[0].values).toEqual([200, 88.5, 96])
     // the body paragraph is byte-identical; only the chart part changed
     const [oldZip, newZip] = await Promise.all([JSZip.loadAsync(source), JSZip.loadAsync(saved)])
-    expect(withoutParaIds(await newZip.file('word/document.xml')!.async('string'))).toBe(
+    expect(await newZip.file('word/document.xml')!.async('string')).toBe(
       await oldZip.file('word/document.xml')!.async('string'),
     )
     expect(await newZip.file('word/styles.xml')!.async('string')).toBe(

@@ -6,7 +6,9 @@ Sign, certify, timestamp and validate in the PDF editor (Protect tab, Sign dialo
 Signatures panel). Code: `apps/pdf/src/engine/sign/` (engine), `apps/pdf/src/app/protect/`
 and the Sign, Create digital ID and Signatures components (UI). `gladoffice pdf read` and
 `pdf_security_read` report the same `verifySignatures` result without the trust check
-([pdf-agent.md](pdf-agent.md)); the command line does not sign.
+([pdf-agent.md](pdf-agent.md)); a signature the quick check cannot confirm, such as an ECDSA
+one, gets the detailed check's answer there. The command line does not sign. The engine loads on
+use ([editors/pdf.md](editors/pdf.md), Loaded on use).
 
 ## Validation
 
@@ -25,6 +27,9 @@ changed or untrusted, never as valid:
      timestamp token over the byte range (`verifyTimestamp`: imprint, signature, an
      authority only for timestamping, its chain at the token's time).
    - Any other subfilter is invalid ("unsupported").
+     The CMS is the first value in `/Contents`; the zero bytes after it are padding. It may be BER
+     with open lengths, as LibreOffice writes it (`a signature whose CMS leaves its length open, as
+LibreOffice writes it, is checked`).
 2. **CMS signature.** The signer's signature over the signed attributes verifies, and their
    `messageDigest` is the digest of the content step 1 gave. The quick check (node-forge,
    RSA) and the detailed check of the Signatures panel (PKI.js, also ECDSA) both verify
@@ -80,12 +85,17 @@ signatures both count), without the trust check.
 
 ## Signing
 
+- A visible signature follows the selected page across page edits. Removing the page
+  disables signing (`the sign dialog follows the selected page after reordering`).
 - The CMS signed attributes are written in DER order (contentType, signingTime,
   messageDigest), so readers that re-encode them before verifying accept the signature.
 - A document certified with "No changes" (DocMDP 1) is not signed again: the Sign dialog
   says no changes are allowed and Sign stays off, and the engine refuses it (it follows the
   catalog's `/Perms /DocMDP` signature to its `/Reference` and `/TransformParams`, each
   inline or indirect; `/P` defaults to 2).
+- A password-protected PDF is not signed: Sign and Certify are off, and their tip says to remove
+  the security first; an empty signature field asked for there says the same
+  (`a protected PDF is not signed and gets no signature field, and the reason is said`).
 - `/Name`, `/Reason`, `/Location`, `/ContactInfo` and the field name keep every character
   (a UTF-16 text string when they are not plain ASCII). The visible box draws a line
   Helvetica can draw (WinAnsi) in Helvetica; any other line is drawn piece by piece in the
@@ -100,6 +110,15 @@ signatures both count), without the trust check.
 - A PKCS#12 file: the signer is the first private key with a matching certificate; a file
   without one is refused. Only that certificate's issuer chain (built from the file's
   certificates by name and signature) goes into the signature, never other identities.
+- An RSA key signs with SHA-256 (PKCS#1 v1.5, node-forge). An elliptic curve key signs with ECDSA
+  (WebCrypto and PKI.js, `ec.ts`, loaded for such a file only) and the digest ISO/TS 32002 (5.1.3)
+  pairs with its curve: P-256 with SHA-256, P-384 with SHA-384, P-521 with SHA-512. The signature
+  value is the DER `ECDSA-Sig-Value` (RFC 5753), with r and s as short as DER asks, and the algorithm identifiers have no parameters
+  (RFC 5754). The subfilter stays `adbe.pkcs7.detached`, which ISO 32000-2 (Table 260) allows for
+  ECDSA. ISO/TS 32002 (clause 4) asks for an `/Extensions` entry in files that use its additions;
+  none is written, as ECDSA is already part of PDF 2.0 (its 5.1.1). A file with both kinds of key signs with its RSA key.
+- For a key of any other kind, such as another curve or a curve given by its parameters, the Sign
+  dialog says that the key is not supported.
 
 ## Private key lifetime
 
@@ -130,10 +149,17 @@ otherwise be lost with the session).
 - `a timestamp by a revoked authority is not trusted`
 - `a CRL without nextUpdate does not verify LTV, and a pinned signer stays revocable`
 - `a document timestamp verifies against its byte range`
+- `a digital ID with an EC key signs with a trusted timestamp`
 - `a digital ID with a non-Latin name signs and verifies after it is saved and loaded`
 - `the visible box draws a Chinese name in an embedded subset font`
 - `a delegated OCSP responder counts only with ocsp-nocheck or the issuer's own evidence`
 - `an ECDSA signature completes its required field`
+
+`apps/pdf/tests/engine/sign-ec.test.ts` (keys, certificates and an outside check by OpenSSL):
+
+- `P-256 signs, and OpenSSL and our own checks accept it` (also P-384, P-521)
+- `secp521r1: r and s with leading zero bytes are written as minimal DER` (also the other curves)
+- `refuses another curve for its key, and a key without its certificate`
 
 `apps/pdf/tests/app/protectActions.test.ts`: `validate sees edits that are not saved yet`;
 `redacts, signs, and later changes are incremental so the signature survives` (the ID is
@@ -141,6 +167,9 @@ forgotten after signing).
 
 `apps/pdf/tests/app/svelte-remaining-dialogs.test.ts`:
 
+- `"create a new ID" in the sign dialog opens that dialog, and the new ID comes back to the same place`
+- `the sign dialog says that a key of another kind is not supported`
+- `the sign dialog takes a digital ID with an EC key, and forgets one that opens after it closed`
 - `the sign dialog forgets the unlocked digital ID when it closes` (and on another document)
 - `the sign dialog refuses a document certified with no changes`
 - `cancelling the digital ID save creates nothing`

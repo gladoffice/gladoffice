@@ -47,7 +47,7 @@
       "text": "Helaian dinamakan mengikut fail, dipendekkan kepada 31 aksara yang dibenarkan untuk nama helaian."
     },
     {
-      "text": "Tarikh dan teks lain kekal sebagai sel teks seperti yang ditulis, misalnya `2024-01-02`. Hanya nombor biasa menjadi sel nombor."
+      "text": "Tarikh seperti `2024-01-02` kekal sebagai teks. Nombor dalam tanda petik, seperti `\"42\"`, boleh menjadi sel nombor."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Bolehkah saya menyunting data dan menyimpannya kembali sebagai JSON?",
-      "a": "Ya. Semasa tab memaparkan fail `.json` sebagai helaian, Simpan menulisnya sebagai JSON semula: tatasusunan objek dengan kunci daripada baris pertama."
+      "a": "Ya. Simpan menulis tatasusunan objek dengan kunci daripada baris pertama. Jika itu akan mengubah struktur, Simpan membuka Simpan Sebagai."
     },
     {
       "q": "Bagaimanakah saya membuka fail JSON dalam Kod & Teks semula?",

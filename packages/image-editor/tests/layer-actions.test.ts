@@ -41,6 +41,7 @@ describe('the Layers column', () => {
     const { edit, root } = mountEditor({ doc })
     await edit(() => (doc.active = 1))
     doc.onChange?.()
+    await waitFor(() => expect(button(root, 'Move up')).not.toBeNull())
     await fireEvent.click(button(root, 'Move up'))
     expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Blue', 'Top'])
     expect(doc.active).toBe(2)

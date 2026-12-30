@@ -94,5 +94,8 @@
   "0854fcbb6a486765": "xóa hoặc làm mờ nền, phóng to hoặc cải thiện ảnh, khử nhiễu thông minh, chèn ảnh dưới dạng lớp, nhận dạng văn bản (OCR)",
   "f4121055bf0b74f3": "địa điểm, tuyến đường, quốc gia, máy quay",
   "e27116c79882d261": "tập lệnh cho vùng vẽ",
-  "77265e0947fdbf4f": "Tô màu, chuyển sắc, hình dạng, văn bản; nét cọ, tẩy và miết đi qua các điểm (mỗi điểm có thể mang lực nhấn bút), sử dụng thiết lập có sẵn (mực: tả ý, phi bạch, loang thủy mặc; sơn dầu; màu nước; chất liệu khô; bút) và giá trị ghi đè ở bất kỳ trường cọ nào: đầu cọ (tròn, dẹt, lông cọ hoặc đầu cọ bitmap), thuôn nét, đường cong lực nhấn, dao động (động lực), vân giấy trên ảnh (kết cấu), lượng mực và cạn mực (mực); chúng vẽ lên điểm ảnh của lớp, không vẽ lên mặt nạ. editText chỉnh sửa lớp văn bản; shapeLayer thêm lớp hình có thể sửa, editShape chỉnh sửa lớp đó; pickColor đọc màu của một điểm ảnh"
+  "77265e0947fdbf4f": "Tô màu, chuyển sắc, hình dạng, văn bản; nét cọ, tẩy và miết đi qua các điểm (mỗi điểm có thể mang lực nhấn bút), sử dụng thiết lập có sẵn (mực: tả ý, phi bạch, loang thủy mặc; sơn dầu; màu nước; chất liệu khô; bút) và giá trị ghi đè ở bất kỳ trường cọ nào: đầu cọ (tròn, dẹt, lông cọ hoặc đầu cọ bitmap), thuôn nét, đường cong lực nhấn, dao động (động lực), vân giấy trên ảnh (kết cấu), lượng mực và cạn mực (mực); chúng vẽ lên điểm ảnh của lớp, không vẽ lên mặt nạ. editText chỉnh sửa lớp văn bản; shapeLayer thêm lớp hình có thể sửa, editShape chỉnh sửa lớp đó; pickColor đọc màu của một điểm ảnh",
+  "cd7e19088f5b64ad": "điền, tạo, thay đổi, xóa, đặt lại và làm phẳng trường biểu mẫu",
+  "84a4f6123548fb3a": "Sửa một phần tử bảng hiện có: văn bản trong ô, gộp ô, cấu trúc hàng/cột, chiều cao hàng, độ rộng cột, neo ô, kiểu đặt sẵn và đường viền; cùng dữ liệu và kiểu của biểu đồ gốc (setChart).",
+  "29bb4dfd2f0e3c0b": "kích thước và nền của bảng vẽ, Thông tin, nhập Lottie, thay bằng mã đánh dấu"
 }

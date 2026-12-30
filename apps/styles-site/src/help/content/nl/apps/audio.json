@@ -85,7 +85,7 @@
       "h2": "Opslaan en exporteren",
       "list": [
         {
-          "text": "**WAV**: ongecomprimeerde PCM, 16 of 24 bits, met alle kanalen en de samplefrequentie van het document. Dit is het enige geluidsformaat dat labels bewaart als cuepunten die andere audio-editors kunnen lezen."
+          "text": "**WAV**: ongecomprimeerde PCM, 16 of 24 bits, met alle kanalen en de samplefrequentie van het document. WAV bewaart labels als cuepunten. MP3, FLAC en Ogg bewaren ze als hoofdstukken."
         },
         {
           "text": "**FLAC**: verliesvrij, 16 of 24 bits. Opslaan behoudt de bitdiepte van het geopende bestand; Opslaan als zet die bitdiepte bovenaan de lijst."

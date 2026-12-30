@@ -100,6 +100,35 @@ test('PDF comment cards align with page pins and avoid overlap while the active 
   await expect(editor).toBeFocused()
 })
 
+test('PDF Comments panel shows whole dates at its default width, of comments and replies', async ({
+  page,
+}, info) => {
+  const frame = await openCommentFixture(page, info)
+  await frame.getByTestId('tab-review').click()
+  await frame.getByTestId('panel-comments-btn').click()
+  const comment = frame.getByTestId('comment-0-0')
+  await comment.click()
+  await comment.getByRole('button', { name: 'Reply' }).click()
+  await frame.getByTestId('reply-input').fill('Done')
+  await frame.getByTestId('reply-submit').click()
+  await expect(comment.locator('.reply .date')).toHaveText(/\d/)
+  const rows = await comment.locator('.meta').evaluateAll((all) =>
+    all.map((row) => {
+      const date = row.querySelector('.date')!
+      const range = document.createRange()
+      range.selectNodeContents(date)
+      return {
+        cut: row.scrollWidth - row.clientWidth,
+        lines: new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size,
+      }
+    }),
+  )
+  expect(rows).toEqual([
+    { cut: 0, lines: 1 },
+    { cut: 0, lines: 1 },
+  ])
+})
+
 test('PDF margin and sidebar edit the same saved thread with reply and delete undo', async ({
   page,
 }, info) => {

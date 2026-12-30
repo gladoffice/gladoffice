@@ -4,6 +4,7 @@
 import { ICommandService } from '@univerjs/core'
 import { SplitDelimiterEnum } from '@univerjs/sheets'
 import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
+import { filterFor } from '@gladoffice/sheets-core/sheet-filters'
 import {
   mergeRange,
   nextSheetName,
@@ -23,10 +24,12 @@ import {
   formatAddress,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { sheetProtectionWish } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import { removeDuplicateRows } from '../remove-duplicates'
+import { heldNotice } from '../univer-sync/recalc'
 import { applyOutline, insertSubtotals } from '../data-tools-actions'
 import { setWorkbookStructureLock, setAllowEditRanges } from '../protection-actions'
-import { applyWorkbookTheme, restyleForTheme } from '../workbook-theme'
+import { applyWorkbookTheme } from '../workbook-theme'
 import {
   isManualCalculation,
   setManualCalculation,
@@ -51,9 +54,14 @@ import {
   type HeaderFooterParts,
   recordHyperlinkEdit,
 } from '../edit-journal'
-import { refreshPivotTables } from '../pivot-actions'
+import { panelsAfterPivotEdit, refreshPivotTables } from '../pivot-actions'
+import { bringFilter, filtersOn, tableAround } from '../univer-sync/grid-filters'
+import { refuseTakenDefinedName } from '../workbook-names'
 import { aiBulkUndoGate, holdsVisuals } from '../univer-state'
-import { lazyGateFailure, editPivotTarget, tableOverlapping } from '../plan-operations'
+import { inOneStep } from '../undo-batch'
+import { lazyGateFailure, editPivotTarget } from '../plan-operations'
+import { commandLines } from '../line-moves'
+import { tableLinesFailure } from '../sheet-gates'
 import {
   absRangeRef,
   queueSparklineInstall,
@@ -71,10 +79,13 @@ import {
   insertAiImageVisual,
   buildAiChartEdit,
 } from '../visual-actions'
+import { sheetPageSetup } from '../print-settings'
+import { afterFullLoad } from '../after-full-load'
 import type { PlannedOp, OpRun } from './types'
 import { executeClearRange, executeFillRange } from './range-fill'
 import { executeCopyRange } from './range-copy'
 import { executeAutofit } from './autofit'
+import { executeMoveRange } from './range-move'
 import { executeConvertToValues, executeFindReplace, executeSortRange } from './range-rewrite'
 
 /** The DSL's outline actions as the ribbon's. */
@@ -113,6 +124,14 @@ const SPLIT_DELIMITERS = {
   custom: SplitDelimiterEnum.Custom,
 } as const
 
+function duplicateSheet(op: Extract<PlannedOp, { op: 'duplicate_sheet' }>, run: OpRun): void {
+  const copy = run.workbook.duplicateSheet(run.sheetById(op.sheetId))
+  run.markApplied()
+  if (op.name) copy.setName(op.name)
+  if (holdsVisuals(run.ctx.state, op.sheetId))
+    run.notices.push(`duplicate_sheet: ${t('appDuplicateVisuals')}`)
+}
+
 /**
  * One structural / layout / range-level op against the live workbook. It changes the workbook
  * before its first wait, or in parts of its own after one (`run.write`).
@@ -120,13 +139,53 @@ const SPLIT_DELIMITERS = {
 export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   const { ctx, workbook, sheetById, imageData, notices } = run
   const { runtime, state, lazyWorkbookRef } = ctx
+  const filtersNow = (sheetId: string) =>
+    filtersOn(runtime, state, sheetId).filter(({ columns }) => columns)
+  const bringFilterOf = (which: { sheetId: string } & Parameters<typeof filterFor>[1]) => {
+    const filter = filterFor(filtersNow(which.sheetId), which)
+    bringFilter(runtime, state, which.sheetId, filter.table)
+    return filter
+  }
+  // Univer takes rows past the grid's last one off its count too, and rows above go from the screen
+  const rows =
+    op.op === 'delete_rows'
+      ? Math.min(op.count, sheetById(op.sheetId).getMaxRows() - op.row + 1)
+      : 0
   // BeforeCommandExecute gates cancel commands silently; re-check them
   // here so a gated op fails loud instead of reporting success.
-  const gate = lazyGateFailure(state, op)
+  const gate =
+    lazyGateFailure(state, op) ??
+    (op.op === 'delete_rows' && rows > 0
+      ? tableLinesFailure(
+          state,
+          op.sheetId,
+          commandLines(runtime, {
+            id: 'sheet.command.remove-row',
+            params: {
+              subUnitId: op.sheetId,
+              range: sheetById(op.sheetId)
+                .getRange(op.row - 1, 0, rows)
+                .getRange(),
+            },
+          }),
+        )
+      : null)
   if (gate) throw new Error(run.userFacing && gate.messageKey ? t(gate.messageKey) : gate.reason)
-  if (op.op === 'insert_rows') sheetById(op.sheetId).insertRowsBefore(op.row - 1, op.count)
-  else if (op.op === 'delete_rows') sheetById(op.sheetId).deleteRows(op.row - 1, op.count)
-  else if (op.op === 'insert_cols')
+  if (op.op === 'duplicate_sheet' || op.op === 'delete_sheet') {
+    const change = () => {
+      if (op.op === 'delete_sheet') workbook.deleteSheet(op.sheetId)
+      else duplicateSheet(op, run)
+    }
+    if (state.flags.preloadRunning && !state.flags.preloadComplete) {
+      await afterFullLoad(ctx, '', async () => run.write(() => inOneStep(runtime, state, change)))
+      run.assertCurrent()
+      return
+    }
+    change()
+  } else if (op.op === 'insert_rows') sheetById(op.sheetId).insertRowsBefore(op.row - 1, op.count)
+  else if (op.op === 'delete_rows') {
+    if (rows > 0) sheetById(op.sheetId).deleteRows(op.row - 1, rows)
+  } else if (op.op === 'insert_cols')
     sheetById(op.sheetId).insertColumnsBefore(columnIndex(op.column), op.count)
   else if (op.op === 'delete_cols')
     sheetById(op.sheetId).deleteColumns(columnIndex(op.column), op.count)
@@ -149,8 +208,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           }
         : undefined,
     )
-  } else if (op.op === 'delete_sheet') workbook.deleteSheet(op.sheetId)
-  else if (op.op === 'merge_cells') {
+  } else if (op.op === 'merge_cells') {
     const notes = run.userFacing ? undefined : notices
     mergeRange(sheetById(op.sheetId).getRange(op.range), false, notes)
   } else if (op.op === 'unmerge_cells') sheetById(op.sheetId).getRange(op.range).breakApart()
@@ -170,13 +228,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'set_cols_hidden') {
     if (op.hidden) sheetById(op.sheetId).hideColumns(columnIndex(op.column), op.count)
     else sheetById(op.sheetId).showColumns(columnIndex(op.column), op.count)
-  } else if (op.op === 'duplicate_sheet') {
-    if (!workbook) throw new Error(t('appNoWorkbookOpen'))
-    const copy = workbook.duplicateSheet(sheetById(op.sheetId))
-    run.markApplied()
-    if (op.name) copy.setName(op.name)
-    if (holdsVisuals(state, op.sheetId))
-      notices.push(`duplicate_sheet: ${t('appDuplicateVisuals')}`)
   } else if (op.op === 'set_sheet_hidden') {
     if (op.hidden) sheetById(op.sheetId).hideSheet()
     else sheetById(op.sheetId).showSheet()
@@ -262,29 +313,10 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     applyAiPivotAdd(runtime, state, op)
   } else if (op.op === 'edit_pivot') {
     // The Edit PivotTable dialog's apply (pivot-actions.ts): a relayout of the
-    // file pivot over its own source. Its bookkeeping (cache refresh, the new
-    // definition for the save, the output's bounds) gets an undo step; the
-    // grid writes undo natively.
+    // file pivot over its own source.
     const target = editPivotTarget(state, runtime, op)
     if ('error' in target) throw new Error(target.error)
     const { context } = target
-    const sheetMeta = state.file.sheets.find((sheet) => sheet.id === context.targetSheetId)
-    const range = sheetMeta?.pivotRanges.find(
-      (candidate) =>
-        candidate.startRow === context.oldBounds.startRow &&
-        candidate.startColumn === context.oldBounds.startColumn &&
-        candidate.endRow === context.oldBounds.endRow &&
-        candidate.endColumn === context.oldBounds.endColumn,
-    )
-    const meta = sheetMeta?.pivotTables.find((entry) => entry.path === context.pivotPath)
-    const snapshot = () => ({
-      refreshed: state.editJournal.pivotCacheRefresh.has(context.cachePath),
-      update: state.editJournal.pivotRefreshUpdates.get(context.cachePath),
-      definition: state.pivotDefinitions.get(context.pivotPath),
-      end: range ? { row: range.endRow, column: range.endColumn } : null,
-      outputRef: meta?.outputRef,
-    })
-    const before = snapshot()
     applyAiPivotAdd(
       runtime,
       state,
@@ -308,21 +340,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         oldBounds: context.oldBounds,
       },
     )
-    const after = snapshot()
-    const restore = (to: typeof before) => () => {
-      if (to.refreshed) state.editJournal.pivotCacheRefresh.add(context.cachePath)
-      else state.editJournal.pivotCacheRefresh.delete(context.cachePath)
-      if (to.update) state.editJournal.pivotRefreshUpdates.set(context.cachePath, to.update)
-      else state.editJournal.pivotRefreshUpdates.delete(context.cachePath)
-      if (to.definition) state.pivotDefinitions.set(context.pivotPath, to.definition)
-      else state.pivotDefinitions.delete(context.pivotPath)
-      if (range && to.end) {
-        range.endRow = to.end.row
-        range.endColumn = to.end.column
-      }
-      if (meta && to.outputRef !== undefined) meta.outputRef = to.outputRef
-    }
-    pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
+    panelsAfterPivotEdit(ctx.pivotContext(), context.pivotPath)
   } else if (op.op === 'set_hyperlink') {
     // The cell's link style undoes natively; the target lives in the journal and the
     // loaded-link index, so the op takes an undo step for them (sheets-agent.md, Undo).
@@ -355,53 +373,46 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     }
     pushVisualUndo(runtime, { undo: restoreLink(before), redo: restoreLink(after) })
   } else if (op.op === 'protect_sheet') {
-    const guard = protectSheetGuard(state, op.sheetId, op.protected)
+    const guard = protectSheetGuard(state, op)
     if (guard) throw new Error(guard)
     const original = state.sheetProtections.get(op.sheetId)?.protected ?? false
     const before = state.editJournal.sheetProtection.get(op.sheetId)
-    recordSheetProtection(state.editJournal, op.sheetId, op.protected, original)
-    const after = state.editJournal.sheetProtection.get(op.sheetId)
-    const restore = (desired: boolean | undefined) => () => {
-      if (desired === undefined) state.editJournal.sheetProtection.delete(op.sheetId)
-      else state.editJournal.sheetProtection.set(op.sheetId, desired)
-    }
-    pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
+    recordSheetProtection(state.editJournal, op.sheetId, sheetProtectionWish(op, before), original)
   } else if (op.op === 'set_filter') {
     const target = sheetById(op.sheetId)
+    const table = tableAround(state, op.sheetId, parseRange(op.range))
+    bringFilter(runtime, state, op.sheetId, table)
     const existing = target.getFilter()
-    if (existing) {
+    if (table && existing) existing.removeFilterCriteria()
+    else if (existing) {
       existing.remove()
       // Only count a verified removal — the remove command can be
       // cancelled by an edit gate.
       if (target.getFilter()) throw new Error(t('appAutoFilterRemoveFailed'))
       run.markApplied()
     }
-    if (!target.getRange(op.range).createFilter()) {
+    if (!(table && existing) && !target.getRange(op.range).createFilter()) {
       throw new Error(t('appAutoFilterCreateFailed'))
     }
   } else if (op.op === 'clear_filter') {
     const target = sheetById(op.sheetId)
-    target.getFilter()?.remove()
-    if (target.getFilter()) {
+    if (!op.tableName && !filtersNow(op.sheetId).length) return
+    const { table } = bringFilterOf(op)
+    if (table) target.getFilter()?.removeFilterCriteria()
+    else target.getFilter()?.remove()
+    if (!table && target.getFilter()) {
       throw new Error(t('appAutoFilterRemoveFailed'))
+    }
+  } else if (op.op === 'reapply_filter') {
+    const all = op.tableName ? [] : filtersNow(op.sheetId)
+    const ids = { unitId: workbook.getId(), subUnitId: op.sheetId }
+    for (const { table } of all.length ? all : [bringFilterOf(op)]) {
+      bringFilter(runtime, state, op.sheetId, table)
+      runtime.univerAPI.syncExecuteCommand('sheet.mutation.re-calc-filter', ids)
     }
   } else if (op.op === 'set_filter_criteria') {
     const target = sheetById(op.sheetId)
-    if (!target.getFilter()) {
-      const column = columnIndex(op.column)
-      const table = tableOverlapping(state, op.sheetId, {
-        startRow: 0,
-        endRow: target.getMaxRows() - 1,
-        startColumn: column,
-        endColumn: column,
-      })
-      if (table !== null) {
-        throw new Error(
-          `Column ${op.column} is in table "${table}", whose own filter cannot be set yet, and ` +
-            'a sheet auto-filter cannot overlap a table. Nothing was filtered.',
-        )
-      }
-    }
+    bringFilterOf(op)
     applyFilterCriteria(
       target,
       op.column,
@@ -427,14 +438,13 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     applyAiDataValidation(runtime, sheetById(op.sheetId), op, state.file.date1904 === true)
   } else if (op.op === 'add_defined_name') {
     if (!workbook) throw new Error(t('appNoWorkbookOpen'))
+    refuseTakenDefinedName(runtime, state, op.name)
     workbook.insertDefinedName(op.name, op.ref)
   } else if (op.op === 'delete_defined_name') {
     if (!workbook) throw new Error(t('appNoWorkbookOpen'))
     workbook.deleteDefinedName(op.name)
   } else if (op.op === 'set_page_setup') {
     sheetById(op.sheetId)
-    const hadPrior = state.editJournal.pageSetup.has(op.sheetId)
-    const prior = { ...(state.editJournal.pageSetup.get(op.sheetId) ?? {}) }
     const patch: PageSetupJournalState = {}
     if (op.orientation !== undefined) patch.orientation = op.orientation
     if (op.paperSize !== undefined) patch.paperSize = op.paperSize
@@ -453,21 +463,12 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       patch.scale = op.scale
       patch.fitToPage = false
     } else if (op.fitToWidth !== undefined || op.fitToHeight !== undefined) {
-      patch.fitToWidth = op.fitToWidth ?? prior.fitToWidth ?? 0
-      patch.fitToHeight = op.fitToHeight ?? prior.fitToHeight ?? 0
+      const prior = sheetPageSetup(state, op.sheetId)
+      patch.fitToWidth = op.fitToWidth ?? prior.fitToWidth
+      patch.fitToHeight = op.fitToHeight ?? prior.fitToHeight
       patch.fitToPage = patch.fitToWidth > 0 || patch.fitToHeight > 0
     }
     recordPageSetup(state.editJournal, op.sheetId, patch)
-    // One undo step, as every op (sheets-agent.md, Undo): restore the sheet's journal state.
-    const after = state.editJournal.pageSetup.get(op.sheetId)
-    const restorePageSetup = (value: PageSetupJournalState | undefined) => () => {
-      if (value === undefined) state.editJournal.pageSetup.delete(op.sheetId)
-      else state.editJournal.pageSetup.set(op.sheetId, { ...value })
-    }
-    pushVisualUndo(runtime, {
-      undo: restorePageSetup(hadPrior ? prior : undefined),
-      redo: restorePageSetup(after),
-    })
   } else if (op.op === 'set_freeze') {
     // Journaled by the set-frozen mutation listener.
     const target = sheetById(op.sheetId)
@@ -492,7 +493,11 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'copy_range') {
     await executeCopyRange(op, run)
     return
+  } else if (op.op === 'move_range') {
+    executeMoveRange(op, run)
   } else if (op.op === 'convert_to_values') {
+    const held = heldNotice(runtime, state, { sheetId: op.sheetId, range: parseRange(op.range) })
+    if (held) notices.push(`convert_to_values ${op.range}: ${held}`)
     await executeConvertToValues(op, run)
     return
   } else if (op.op === 'find_replace') {
@@ -573,52 +578,22 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     )
     return
   } else if (op.op === 'set_theme') {
-    // Page Layout › Themes (page-layout-actions.ts), with an undo step that
-    // restores the palette, fonts, styles and the journaled scheme.
+    // Page Layout › Themes (page-layout-actions.ts).
     const { colors, fonts } = themeSchemes(op)
-    const snapshot = () => ({
-      journal: { ...state.editJournal.theme },
-      themeColors: state.file.themeColors,
-      themeFonts: state.file.themeFonts,
-      styles: state.file.styles,
-    })
-    const before = snapshot()
     const applied = applyWorkbookTheme(runtime, lazyWorkbookRef, state, { colors, fonts })
     if (applied === 'no-theme') {
       throw new Error(
         "This workbook has no theme part (or no font scheme for fonts), so its theme can't change.",
       )
     }
-    const after = snapshot()
-    const restore = (to: typeof before) => () => {
-      if (to.journal.colors) state.editJournal.theme.colors = to.journal.colors
-      else delete state.editJournal.theme.colors
-      if (to.journal.fonts) state.editJournal.theme.fonts = to.journal.fonts
-      else delete state.editJournal.theme.fonts
-      state.file.themeColors = to.themeColors
-      state.file.themeFonts = to.themeFonts
-      state.file.styles = to.styles
-      if (lazyWorkbookRef.current !== state) return
-      restyleForTheme(runtime, lazyWorkbookRef, state)
-    }
-    pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
   } else if (op.op === 'set_tab_color') {
     // Univer's tab color command paints the tab; the journal's page-setup
-    // state carries it to the save (<sheetPr><tabColor>), with an undo step.
+    // state carries it to the save (<sheetPr><tabColor>).
     const target = sheetById(op.sheetId)
-    const prior = state.editJournal.pageSetup.get(op.sheetId)?.tabColor
     target.setTabColor(op.color ?? '')
-    const restore = (color: string | null | undefined) => () => {
-      const current = state.editJournal.pageSetup.get(op.sheetId)
-      if (color !== undefined) recordPageSetup(state.editJournal, op.sheetId, { tabColor: color })
-      else if (current) delete current.tabColor
-    }
     recordPageSetup(state.editJournal, op.sheetId, { tabColor: op.color })
-    pushVisualUndo(runtime, { undo: restore(prior), redo: restore(op.color) })
   } else if (op.op === 'protect_workbook') {
-    // Review › Protect Workbook (protection-actions.ts), plus the undo step
-    // the ribbon's toggle does not take, so the run can revert it.
-    const before = state.editJournal.workbookProtection.desired
+    // Review › Protect Workbook (protection-actions.ts).
     const result = setWorkbookStructureLock(state, op.protected)
     if (result === 'password') {
       throw new Error(
@@ -631,16 +606,9 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       )
       return
     }
-    const after = state.editJournal.workbookProtection.desired
-    const restore = (desired: boolean | null) => () => {
-      state.editJournal.workbookProtection.desired = desired
-    }
-    pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
   } else if (op.op === 'set_allow_edit_ranges') {
-    // Review › Allow Edit Ranges (protection-actions.ts), with an undo step.
+    // Review › Allow Edit Ranges (protection-actions.ts).
     sheetById(op.sheetId)
-    const ranges = state.sheetProtectedRanges.get(op.sheetId)
-    const wasDirty = state.editJournal.protectedRangesDirty.has(op.sheetId)
     const refused = setAllowEditRanges(
       state,
       op.sheetId,
@@ -653,16 +621,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           : "This sheet's protection is still being indexed — retry after workbook indexing completes.",
       )
     }
-    const next = state.sheetProtectedRanges.get(op.sheetId)
-    const restore =
-      (list: typeof ranges, dirty: boolean): (() => void) =>
-      () => {
-        if (list) state.sheetProtectedRanges.set(op.sheetId, list)
-        else state.sheetProtectedRanges.delete(op.sheetId)
-        if (dirty) state.editJournal.protectedRangesDirty.add(op.sheetId)
-        else state.editJournal.protectedRangesDirty.delete(op.sheetId)
-      }
-    pushVisualUndo(runtime, { undo: restore(ranges, wasDirty), redo: restore(next, true) })
   } else if (op.op === 'group_rows' || op.op === 'group_cols') {
     // The ribbon's Data › Outline core (data-tools-actions.ts).
     const start = op.op === 'group_rows' ? op.row - 1 : columnIndex(op.column)
@@ -694,6 +652,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       `subtotal ${op.range}: ${result.groups} group total row(s) and a Grand Total row inserted`,
     )
   } else if (op.op === 'remove_duplicates') {
+    const held = heldNotice(runtime, state, { sheetId: op.sheetId, range: parseRange(op.range) })
+    if (held) notices.push(`remove_duplicates ${op.range}: ${held}`)
     // The ribbon's Remove Duplicates core (remove-duplicates.ts).
     const removed = removeDuplicateRows(
       sheetById(op.sheetId),
@@ -717,7 +677,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       op.text === null
         ? null
         : {
-            id: `note-${op.sheetId}-${cell.row}-${cell.column}`,
+            // the save tells an edited note of the file from a new one by its id
+            id: before?.id ?? crypto.randomUUID(),
             row: cell.row,
             col: cell.column,
             width: 220,

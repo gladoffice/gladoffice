@@ -6,7 +6,8 @@
  * paragraphs and table sizes).
  */
 import { scaleMask } from '../mask-scale'
-import { fitInto, type Pixels } from '../pixels'
+import { fitInto } from '../fit-into'
+import type { Pixels } from '../pixels'
 
 /** the longest side the cut-out model is given, as Select subject does */
 const MODEL_SIDE = 2048

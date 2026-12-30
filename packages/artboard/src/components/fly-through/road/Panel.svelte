@@ -191,6 +191,7 @@
         <g
           class="stop-dot"
           class:current={d.id === stop}
+          aria-current={d.id === stop}
           class:dragging={drag?.index === d.i}
           role="button"
           tabindex="0"

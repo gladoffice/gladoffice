@@ -54,8 +54,8 @@
       "a": "Gebruik 360p of 480p en 10 fps. Exporteer alleen de dia's die je nodig hebt en houd het aantal seconden per pagina laag."
     },
     {
-      "q": "Gebruikt Batchconversie de instellingen van het dialoogvenster?",
-      "a": "Bij **Instellingen** › **Geanimeerde GIF** zijn de beginwaarden groter: 720 px breed op 15 fps, tegenover 480p en 10 fps in het dialoogvenster. Bij Batchconversie gaat het om de breedte van de GIF, niet om de korte zijde van de dia. Dia's zonder eigen tijdsinstelling blijven 5 seconden in beeld."
+      "q": "Gebruikt Bulkconversie de instellingen van het dialoogvenster?",
+      "a": "Bij **Instellingen** › **Geanimeerde GIF** zijn de beginwaarden groter: 720 px breed op 15 fps, tegenover 480p en 10 fps in het dialoogvenster. Bij Bulkconversie gaat het om de breedte van de GIF, niet om de korte zijde van de dia. Dia's zonder eigen tijdsinstelling blijven 5 seconden in beeld."
     }
   ],
   "sections": [

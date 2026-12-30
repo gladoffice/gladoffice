@@ -34,7 +34,7 @@ export interface ChartPanelState {
   readonly chart: ChartVisualState
   /// The element selected inside this chart; null = the whole chart.
   readonly element: ChartElementRef | null
-  /// Select Data: single-plot chart families only; scatter/combos fail closed at save.
+  /// Select Data can rebuild the series of this chart.
   readonly supported: boolean
 }
 

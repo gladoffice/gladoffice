@@ -308,7 +308,8 @@ describe('shape insertion', () => {
 
     insertShapeAt(editor, 'diamond')
 
-    expect(editor.state.doc.childCount).toBe(2)
+    // the table, the shape and the empty paragraph the caret goes on in
+    expect(editor.state.doc.childCount).toBe(3)
     expect(editor.state.doc.child(1).attrs.textboxes?.[0]?.prst).toBe('diamond')
     const saved = await saveDocx(
       parsed,
@@ -323,7 +324,7 @@ describe('shape insertion', () => {
     const { editor, parsed } = await openBlankDoc()
     insertShapeAt(editor, 'lineArrow')
 
-    const box = editor.state.doc.lastChild?.attrs.textboxes?.[0] as TextboxDisplay
+    const box = editor.state.doc.child(1).attrs.textboxes?.[0] as TextboxDisplay
     expect(box.prst).toBe('lineArrow')
     expect(box.readOnly).toBe(true)
     expect(box.fill).toBeUndefined()
@@ -373,9 +374,9 @@ describe('shape insertion', () => {
     window.dispatchEvent(new MouseEvent('mousemove', { clientX: 40, clientY: 30 }))
     window.dispatchEvent(new MouseEvent('mouseup', { clientX: 40, clientY: 30 }))
 
-    const moved = editor.state.doc.lastChild
-    expect(moved?.attrs.imageOffsetXEmu).toBe(30 * 9525)
-    expect(moved?.attrs.imageOffsetYEmu).toBe(20 * 9525)
+    const moved = editor.state.doc.child(1)
+    expect(moved.attrs.imageOffsetXEmu).toBe(30 * 9525)
+    expect(moved.attrs.imageOffsetYEmu).toBe(20 * 9525)
 
     const saved = await saveDocx(
       parsed,

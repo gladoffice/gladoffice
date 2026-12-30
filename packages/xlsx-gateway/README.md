@@ -14,8 +14,8 @@ its Node functions through `#node`, which is `src/glad/node-browser.ts` in a bro
 
 - `readBasicWorkbook`, `inventoryXlsx`, `applyPlanToXlsx`, `applyCellEditsToXlsx` (`gateway/xlsx-gateway`).
 - `mutateXlsxFile`, `writeXlsxAtomically` (Node, the same file).
-- The workbook DSL (`domain/workbook-dsl.ts`, zod), `domain/in-memory-workbook.ts`,
-  `glad/csv-import.ts`.
+- The workbook DSL (`domain/workbook-dsl`, zod): the package's exports give `glad/workbook-dsl.ts`,
+  upstream's list of operations with ours in it. `domain/in-memory-workbook.ts`, `glad/csv-import.ts`.
 
 ## Layout
 
@@ -30,8 +30,8 @@ its Node functions through `#node`, which is `src/glad/node-browser.ts` in a bro
 
 ## Rules
 
-- Upstream GenOffice code (Apache-2.0): keep edits minimal so upstream fixes cherry-pick
-  cleanly, and put GladOffice additions in other packages. Every edited file says
+- Upstream GenOffice code (Apache-2.0): keep edits minimal so upstream's updates merge
+  cleanly (`UPSTREAM.md`), and put GladOffice additions in other packages. Every edited file says
   `Modified by GladOffice.` after its SPDX line ([AGENTS.md](../../AGENTS.md)). This README is Apache-2.0.
 
 ## Spec

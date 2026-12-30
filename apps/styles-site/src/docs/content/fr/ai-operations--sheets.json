@@ -48,5 +48,7 @@
   "0daa3c2a41795e1e": "Supprime des colonnes entières de la feuille ; le tableau garde au moins une colonne",
   "a72e5304fd5ce963": "Reconvertit le tableau en plage ordinaire sans toucher aux cellules ni aux formats. Refusé tant qu’une formule, un nom défini ou un tableau croisé dynamique y fait référence par son nom",
   "0c814fa3d28dce05": "visualId : identifiant de forme fourni par sheet read (features.visuals). text remplace son texte (une ligne par paragraphe), fillColor son remplissage ; anchorCell la déplace en préservant ses dimensions",
-  "0bf4850b56ac00bd": "visualId : identifiant d’image ou de forme issu de sheet read (features.visuals), ou identifiant ou partie de graphique (features.charts)"
+  "0bf4850b56ac00bd": "visualId : identifiant d’image ou de forme issu de sheet read (features.visuals), ou identifiant ou partie de graphique (features.charts)",
+  "a149a14e2071bf7b": "copie la source vers la cible comme copyRange (les références relatives se décalent, les formules situées ailleurs qui lisent le bloc ne suivent pas), puis efface les cellules source en conservant leur mise en forme ; sourceSheet pour une autre feuille ; les deux ne peuvent pas se chevaucher",
+  "2c2f61ab4fd6835e": "La première clé (byColumn et order) est prioritaire. Les suivantes, dans thenBy, départagent les valeurs égales. Les égalités complètes conservent leur ordre initial. Les lignes entières de la plage sélectionnée se déplacent ensemble. hasHeader garde la première ligne en place. Les formules limitées à leur propre ligne (un total de ligne =SUM(B2:D2)) suivent leur ligne. Toute formule renvoyant à une autre ligne du bloc est refusée. Les textes sont triés selon la langue de la région de cet ordinateur, « item 2 » avant « item 10 »"
 }

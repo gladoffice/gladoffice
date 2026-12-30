@@ -21,11 +21,12 @@ this editor yet" in the dock.
 
 ```ts
 interface AgentSurface {
-  // reader: which AI asks, where several share one document; unseen: the answer goes to no
-  // model (Places)
+  // reader: which AI asks, where several share one document; turn: the model turn that asks,
+  // counted by the reader; unseen: the answer goes to no model (Places)
   inspect(request: {
     selectionId?: string
     reader?: string
+    turn?: number | 'app'
     unseen?: boolean
   }): Promise<Reply<AgentContext>>
   beginRun(request: {
@@ -198,6 +199,7 @@ number is named anywhere:
   | `late template part`         | a Design template's part that arrives after the page it belongs to was added                |
   | `chart data after its cells` | a chart keeps a copy of its cells' values, written half a second after them                 |
   | `sheet zoom`                 | Excel keeps a sheet's zoom in the file; each step of the wheel is one                       |
+  | `format taken by a formula`  | a formula shows its source cells' number format, which comes with its result                |
 
 - **A tool takes back what it made** with `run.ifAlone(write)`: `commit` while nobody else changed
   the document, and nothing at all after somebody did. Then the part stays, and the AI hears so.
@@ -216,8 +218,18 @@ number is named anywhere:
   the place. An editor whose content is a value says `COMPARED` instead, and the words are the
   difference between the content its AI saw and the content now (`content()`, `changes()`). A
   refusal and a read begin with the places since the caller's look. Above 5,000 characters the
-  places come without their words. A change that was taken back again is told as that, and the
-  gate opens.
+  places come without their words. Sheets names a changed range with the text of its first cells
+  (`a filled cell is named with its shifted formula`) and says how many cells it does not show,
+  emptied cells and rich text among them (`cells with rich
+text and emptied ones are counted, a change of their format is not`), and PDF a note by its page
+  with its words, up to 200 characters and how many are left out, including when the note is
+  deleted (`deleting a PDF note names it in the refusal, unless copying is forbidden`), or without
+  them where the PDF
+  forbids copying (`a note in a PDF that forbids copying is named by its page, without its words`),
+  so a refusal asks the model to read first every place named
+  without all its words (`a refusal asks to read first what it names without its words`,
+  `a paste is named with the words of its cells, and how many the model is not shown`). A change
+  that was taken back again is told as that, and the gate opens.
 - **A change that cannot be named** (`changed(null)`, words over 12,000 characters, more than 1,000
   changes) keeps the gate shut until the caller looks at the whole document (`inspect`), and the
   answer says so. `inspect` opens it, and says that a change could not be named and that the model
@@ -229,9 +241,11 @@ number is named anywhere:
   a read of another part hides nothing.
   `inspect({ unseen: true })` is the interface's own (the dock's context, Ask AI on a selection)
   and is nobody's look. An own edit counts too. An answer counts from the model's next turn on
-  (`turn` in the call): calls written in one turn were written before its answers. An outside AI's
-  calls carry no turn, so a call counts what its caller had been answered when it arrived, and a
-  refusal is no look for it: it reads again.
+  (`turn` in the call and in `inspect`): calls written in one turn were written before its answers,
+  `tab_inspect` too, and also when a run ended between them. No turn's number comes again, in
+  another message or connection either. An outside AI's calls carry no turn,
+  so a call counts what its caller had been answered when it arrived (one that arrives while a
+  `tab_inspect` is unanswered is of its turn), and a refusal is no look for it: it reads again.
 - **The end.** A refusal counts when the person changed something since the refusal before it, or
   when the change could not be named; an edit that goes through starts the count again. The third
   says that the user is still editing and asks the model to stop. After it, a read opens the gate as
@@ -240,20 +254,20 @@ number is named anywhere:
   makes itself (`turn: 'app'`, the design review) shows the model nothing, and its answer names no
   change. A call that will be refused is not asked about (`assess` answers null).
 
-| Editor      | Who counts                                               | Names the change by                                                            |
-| ----------- | -------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Code & Text | every change of the text                                 | the changed lines (a diff)                                                     |
-| Artboard    | the store's edit stamp                                   | page, element, field and its value                                             |
-| Docs        | every body transaction, every document store, the Info   | block by its lasting number, with its HTML; store or Info field and its value  |
-| Music       | the score model                                          | the changed text lines                                                         |
-| Sheets      | the grid's changes; a dialog or operation that has none  | the change, its sheet, ranges and first text; the dialog's or operation's name |
-| PDF         | every operation's commit, undo and redo; the text editor | the operation, its pages, the field or name; one over the whole file has none  |
-| Audio       | the project model                                        | track, clip or label, field and its value                                      |
-| SVG         | the drawing's store                                      | node, field and its value                                                      |
-| Image       | the picture's history                                    | the step's name and layer                                                      |
-| 3D          | the scene's history                                      | the nodes' ids                                                                 |
-| Subtitles   | the document's undo steps                                | cue, field and its value                                                       |
-| Viewers     | nothing changes                                          | nothing                                                                        |
+| Editor      | Who counts                                               | Names the change by                                                                 |
+| ----------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Code & Text | every change of the text                                 | the changed lines (a diff)                                                          |
+| Artboard    | the store's edit stamp                                   | page, element, field and its value                                                  |
+| Docs        | every body transaction, every document store, the Info   | block by its lasting number, with its HTML; store or Info field and its value       |
+| Music       | the score model                                          | the changed text lines                                                              |
+| Sheets      | the grid's changes; a dialog or operation that has none  | the change, its sheet, ranges and first texts; the dialog's or operation's name     |
+| PDF         | every operation's commit, undo and redo; the text editor | the operation, its pages, the field, name or note; one over the whole file has none |
+| Audio       | the project model                                        | track, clip or label, field and its value                                           |
+| SVG         | the drawing's store                                      | node, field and its value                                                           |
+| Image       | the picture's history                                    | the step's name and layer                                                           |
+| 3D          | the scene's history                                      | the nodes' ids                                                                      |
+| Subtitles   | the document's undo steps                                | cue, field and its value                                                            |
+| Viewers     | nothing changes                                          | nothing                                                                             |
 
 Acceptance: every editor runs one contract on its own surface
 (`packages/platform/tests/agent-gate-contract.ts`), and one without it fails

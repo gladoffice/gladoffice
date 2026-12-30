@@ -170,7 +170,8 @@ function outsideNames(value: unknown): string[] {
     : []
 }
 function send(message: EditorToShell): void {
-  port?.postMessage(message)
+  const pdf = message.type === 'new-document' && message.kind === 'pdf' && message.file
+  port?.postMessage(message, pdf ? [pdf.bytes.buffer as ArrayBuffer] : [])
 }
 // linked tabs (docs/spec/shell.md, Linked tabs): loaded when the editor first opens one
 let links: Promise<ReturnType<typeof import('./linked-bridge').createLinkBridge>> | undefined
@@ -431,6 +432,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       agentWriter: agentWriter.port,
       file: message.file,
       unsaved: message.unsaved,
+      conversion: message.conversion,
       platform,
       lang: currentLang,
       front: front.signal,
@@ -446,6 +448,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onSaveAsFirst: () => send({ type: 'save-as-first' }),
       onSigned: () => send({ type: 'signed' }),
       onOpenedAsCopy: () => send({ type: 'opened-as-copy' }),
+      onSaveFormats: (formats) => send({ type: 'save-formats', formats }),
       onNewerFormat: (newer) => send({ type: 'newer-format', newer }),
       ...(design
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
@@ -519,6 +522,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     const compare = handle?.compareExtensions?.()
     if (compare) send({ type: 'compare-formats', extensions: compare })
     if (focusAsked) focusGuard.handOver(() => handle?.focus?.())
+    // from here on a part that does not arrive can be asked for again (config/whole-imports.ts)
+    Object.assign(globalThis, { gladofficeArrived: new Set<string>() })
     send({ type: 'mounted' })
   } catch (error) {
     files?.dispose()
@@ -551,6 +556,9 @@ window.addEventListener(
     // and must not take the keys (shell.md, Editor dialogs over the whole window)
     if (isRegionKey(event)) {
       event.preventDefault()
+      // Sheets takes Shift+F6 in its grid for the sheet tabs
+      const back = new Event('gladoffice-previous-region', { cancelable: true })
+      if (event.shiftKey && !window.dispatchEvent(back)) return
       if (!document.querySelector('dialog[aria-modal="true"][open]'))
         send({ type: 'command', command: 'leave-editor' })
       return

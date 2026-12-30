@@ -1,17 +1,99 @@
 // SPDX-License-Identifier: Apache-2.0
 // The changes of a save that move cells, as the shared shifter (move-references.ts) takes them.
-import { columnLabel, parseRange } from '../domain/cell-address'
+import { parseRange } from '../domain/cell-address'
+import type { SheetStructuralOps } from '../gateway/xlsx-gateway'
 import type { StructuralOp } from '../gateway/xlsx-structure'
-import { cellMover, moveRanges, type Area, type Move } from './move-references'
+import {
+  areaText,
+  cellMover,
+  moveRange,
+  moveRanges,
+  type Area,
+  type Move,
+  type MoveAxis,
+} from './move-references'
 
-/** A block of cells moved on its sheet: a drag, a cut and paste, cells inserted or deleted. The
- *  moved cells and their formulas are cell edits of the save. */
-export interface RangeMove {
-  readonly kind: 'move-range'
-  readonly from: Area
-  /** the same size as `from` */
-  readonly to: Area
+/** The name of a sheet that is deleted after its cells moved to another one: by then a new or
+ *  renamed sheet may have its own. '?' is never legal in a name. */
+export const REMOVED_SHEET = 'GladOffice?removed?'
+
+/** Cells that move by themselves, not with whole rows or columns: the save takes the file's own
+ *  cells along (move-cells.ts). */
+export type CellMoveOp =
+  | {
+      readonly kind: 'copy-rules'
+      readonly from: Area
+      readonly to: Area
+      readonly toSheet: string
+      readonly transpose: boolean
+    }
+  /** a drag or a cut and paste; `to` has the size of `from`. `toSheet` when the block leaves the
+   *  sheet; `into`: the sheets that get its cells when that is not just `toSheet` (copies made of
+   *  either sheet afterwards) */
+  | {
+      readonly kind: 'move-range'
+      readonly strict?: boolean | undefined
+      readonly from: Area
+      readonly to: Area
+      readonly toSheet?: string | undefined
+      readonly locals?: readonly string[] | undefined
+      readonly into?: readonly string[] | undefined
+    }
+  | {
+      readonly kind: 'insert-cells' | 'delete-cells'
+      readonly axis: MoveAxis
+      readonly area: Area
+    }
+  /** `rows[i]` is the row whose cells now stand in `area.startRow + i` */
+  | { readonly kind: 'sort-rows'; readonly area: Area; readonly rows: readonly number[] }
+
+const CELL_MOVES = new Set([
+  'copy-rules',
+  'move-range',
+  'insert-cells',
+  'delete-cells',
+  'sort-rows',
+])
+export const isCellMove = (op: { readonly kind: string }): op is CellMoveOp =>
+  CELL_MOVES.has(op.kind)
+
+/** Whole rows or columns move; sizes, merges, hiding and outlines move no cell. */
+export const isLineMove = (op: { readonly kind: string }): boolean =>
+  /^(insert|remove|move)-(rows|cols)$/.test(op.kind)
+
+/** The area a pivot reads, as its file writes it, after `ops` on its sheet: only inserted rows move it. */
+export const pivotSourceAfter = (ref: string, ops: readonly StructuralOp[]): string =>
+  ops.reduce(
+    (area, op) => (op.kind === 'insert-rows' && moveRange(area, '', moveOf(op, '')!)) || area,
+    ref,
+  )
+
+/** The operations in runs of one sheet, each move of cells in a run of its own. */
+export function runsOf(
+  sheets: readonly SheetStructuralOps[],
+): { sheetName: string; ops: [StructuralOp, ...StructuralOp[]] }[] {
+  const runs: ReturnType<typeof runsOf> = []
+  for (const { sheetName, ops } of sheets)
+    for (const op of ops) {
+      const last = runs.at(-1)
+      if (last?.sheetName === sheetName && !isCellMove(op) && !isCellMove(last.ops[0]))
+        last.ops.push(op)
+      else runs.push({ sheetName, ops: [op] })
+    }
+  return runs
 }
+
+/** The sheets whose cells the operations take away or put down. */
+export const sheetsOf = ({ sheetName, ops }: SheetStructuralOps): string[] => [
+  sheetName,
+  ...ops.flatMap((op) =>
+    op.kind === 'copy-rules'
+      ? [op.toSheet]
+      : op.kind === 'move-range'
+        ? (op.into ?? (op.toSheet ? [op.toSheet] : []))
+        : [],
+  ),
+]
 
 /** The move an op of `sheet` makes; null for one that moves no cell (a size, a merge). */
 export function moveOf(op: StructuralOp, sheet: string): Move | null {
@@ -39,21 +121,22 @@ export function moveOf(op: StructuralOp, sheet: string): Move | null {
     case 'move-range':
       return {
         kind: 'block',
+        strict: op.strict,
         sheet,
         from: op.from,
-        toSheet: sheet,
+        toSheet: op.toSheet ?? sheet,
+        locals: op.locals,
         toRow: op.to.startRow,
         toColumn: op.to.startColumn,
       }
+    case 'insert-cells':
+    case 'delete-cells':
+      return { kind: op.kind, sheet, axis: op.axis, area: op.area }
+    case 'sort-rows':
+      return { kind: 'sort', sheet, area: op.area, rows: op.rows }
     default:
       return null
   }
-}
-
-export function areaText({ startRow, endRow, startColumn, endColumn }: Area): string {
-  const start = `${columnLabel(startColumn)}${startRow + 1}`
-  const end = `${columnLabel(endColumn)}${endRow + 1}`
-  return start === end ? start : `${start}:${end}`
 }
 
 /** Ranges that say which cells may be edited: after dragged rows they cover the same cells and
@@ -89,4 +172,29 @@ export function moveExactRanges(refs: string, sheet: string, move: Move): string
     if (joined.length === 1 && joined[0]!.startRow === area.startRow) return ref
     return joined.map((piece) => areaText({ ...area, ...piece })).join(' ')
   })
+}
+
+/** Whether cells that move by themselves take all of the table along; else it stays, as on screen. */
+function goesWhole(table: Area, move: Move): boolean {
+  const to = moveRange(areaText(table), '', move)
+  const area = to === null ? null : parseRange(to)
+  return (
+    area !== null &&
+    area.endRow - area.startRow === table.endRow - table.startRow &&
+    area.endColumn - area.startColumn === table.endColumn - table.startColumn
+  )
+}
+
+/// Where a file range lands after the journaled ops, by the rule shiftTablePart
+/// applies to a table's ref at save (interior inserts grow it, deletes shrink
+/// it); null when it is deleted outright.
+export function shiftCellArea(area: Area, ops: readonly StructuralOp[]): Area | null {
+  let now: Area | null = area
+  for (const op of ops) {
+    const move = moveOf(op, '')
+    if (!now || !move || (isCellMove(op) && !goesWhole(now, move))) continue
+    const ref = moveRange(areaText(now), '', move)
+    now = ref === null ? null : parseRange(ref)
+  }
+  return now
 }

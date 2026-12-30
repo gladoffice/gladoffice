@@ -44,13 +44,13 @@
       "text": "El diseño es nuevo: no se usan los saltos de página y de sistema, espaciado, fuentes ni colores del archivo."
     },
     {
-      "text": "Las claves se eligen según las notas de cada pentagrama, y la aplicación dibuja plicas y barras de unión."
+      "text": "La aplicación usa la primera clave de cada pentagrama o elige una según las notas. Dibuja las plicas y las barras de unión."
     },
     {
-      "text": "Las notas se escriben según la tonalidad, por lo que una grafía enarmónica como sol bemol en una tonalidad con sostenidos se imprime como fa sostenido."
+      "text": "La grafía de las notas sigue la del archivo o la tonalidad."
     },
     {
-      "text": "Se omiten digitación, glissando y algunos adornos poco comunes, y el informe indica dónde."
+      "text": "La digitación y el glissando se conservan para la exportación a MusicXML, pero no aparecen en el PDF."
     }
   ],
   "sections": [

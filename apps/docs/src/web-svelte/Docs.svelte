@@ -30,7 +30,6 @@
   import Ribbon from './Ribbon.svelte'
   import Find from './Find.svelte'
   import PasteOptions from './PasteOptions.svelte'
-  import Ruler from './Ruler.svelte'
   import HeaderFooter from './HeaderFooter.svelte'
   import PageNotes from './PageNotes.svelte'
   import InkOverlay from './InkOverlay.svelte'
@@ -73,7 +72,9 @@
     vm.setStatus(message)
     showToast(message, 'error', error)
   }
-  // Panels load when they first open; Find stays in the first open.
+  // Panels load when they first open. Find stays in the first open: what is typed right after
+  // Ctrl+F would go into the document while it loads.
+  const Ruler = $derived(docsPanels.ruler.component)
   const NavigationPane = $derived(docsPanels.navigation.component)
   const MarkdownTools = $derived(docsPanels.markdownTools.component)
   const CommentsPanel = $derived(docsPanels.comments.component)
@@ -247,6 +248,7 @@
     spellcheck={vm.spellcheckActive}
     revisionDisplay={vm.revisionDisplay}
     revisionCount={vm.revisionCount}
+    revisionsElsewhere={vm.revisionsElsewhere}
     isProtected={vm.isProtected}
     commentsAllowed={vm.commentsAllowed}
     trackChangesForced={vm.trackChangesForced}
@@ -299,6 +301,8 @@
             focusReplaceNonce={vm.findFocusReplace}
             focusGoToNonce={vm.findFocusGoTo}
             layout={() => vm.pageLayoutRef.current}
+            outsideBody={vm.agentStores.outsideBody}
+            replaceElsewhere={vm.agentStores.replaceElsewhere}
             {lang}
           />{/if}{#if vm.doc && vm.showNav}{#if need(docsPanels.navigation) && NavigationPane}<NavigationPane
               editor={editorIdentity}
@@ -356,11 +360,12 @@
               hidden={!vm.doc}
               class={vm.docZoomClass}
               onclick={vm.onDocClick}
+              onmousedown={vm.onDocMouseDown}
               oncontextmenu={vm.onDocContextMenu}
               ondblclick={vm.onDocDoubleClick}
               style={previewStyle({ ...vm.docZoomStyle, zoom: String(vm.zoom / 100) })}
             >
-              {#if vm.showRuler && vm.rulerSection}<Ruler
+              {#if vm.showRuler && vm.rulerSection && need(docsPanels.ruler) && Ruler}<Ruler
                   section={vm.rulerSection}
                   editor={editorIdentity}
                   onTabStopsChange={(stops, target) => {
@@ -435,7 +440,7 @@
                     {lang}
                   />{/if}<EditorSurface editor={editorIdentity} /><PageNotes
                   canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
-                  notes={vm.footnotes}
+                  notes={vm.notesInOrder('footnote')}
                   skipIds={vm.gapNoteIds}
                   area={vm.footnotesArea}
                   numberOf={(n, i) => vm.noteNo('footnote', n.id, i)}
@@ -443,16 +448,18 @@
                   onDelete={(id) => vm.deleteNote('footnote', id)}
                   {lang}
                   kind="footnote"
-                /><PageNotes
-                  canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
-                  notes={vm.endnotes}
-                  top={vm.endnotesAreaTop}
-                  numberOf={(n, i) => vm.noteNo('endnote', n.id, i)}
-                  onEdit={(id) => vm.editNote('endnote', id)}
-                  onDelete={(id) => vm.deleteNote('endnote', id)}
-                  {lang}
-                  kind="endnote"
-                />{#if Boolean(vm.multiHf || vm.footerAreaView !== 'default' || vm.hfAreaEditRequest?.kind === 'footer' || hfHasVisibleContent(vm.shownFooter, vm.hfImagesOf('footer')))}<HeaderFooter
+                />{#each Array.isArray(vm.endnotesAreaTop) ? vm.endnotesAreaTop : [vm.endnotesAreaTop] as placement}
+                  <PageNotes
+                    canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
+                    notes={vm.notesInOrder('endnote')}
+                    area={typeof placement === 'object' ? placement : null}
+                    top={typeof placement === 'number' ? placement : null}
+                    numberOf={(n, i) => vm.noteNo('endnote', n.id, i)}
+                    onEdit={(id) => vm.editNote('endnote', id)}
+                    onDelete={(id) => vm.deleteNote('endnote', id)}
+                    {lang}
+                    kind="endnote"
+                  />{/each}{#if Boolean(vm.multiHf || vm.footerAreaView !== 'default' || vm.hfAreaEditRequest?.kind === 'footer' || hfHasVisibleContent(vm.shownFooter, vm.hfImagesOf('footer')))}<HeaderFooter
                     kind="footer"
                     ownerKey={vm.footerOwnerKey}
                     value={vm.shownFooter ?? { text: '' }}

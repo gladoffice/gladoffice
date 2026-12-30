@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Find and Replace (docs/spec/editors.md, Find and Replace).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createDocument, createPage, createText } from '../utils/factory'
 import { createTable, editCellText } from '../utils/table'
 import { setPlainText, styleRange } from '../text/runs'
@@ -21,6 +21,14 @@ function doc() {
 }
 
 describe('find and replace', () => {
+  it('whole words keep Arabic vowel marks with their letters', () => {
+    const d = doc()
+    const el = createText({ id: 'x', text: 'من قِبل بل بلِ' })
+    d.pages[0]!.elements = [el]
+    replaceAll(d, 'بل', 'لكن', { wholeWords: true })
+    expect(el.text).toBe('من قِبل لكن بلِ')
+  })
+
   it('finds in text boxes and table cells, with match case and whole words', () => {
     const d = doc()
     expect(findMatches(d, 'sales').map((m) => [m.page, m.id, m.start])).toEqual([
@@ -150,4 +158,27 @@ describe('find and replace', () => {
     expect(nextAfterReplace(before, 2, after, 3)).toBe(0)
     expect(nextAfterReplace(before, 0, [], 3)).toBe(-1)
   })
+})
+
+it('Replace All visits text boxes and table cells once', () => {
+  const d = doc()
+  const table = d.pages[1]!.elements[0] as TableElement
+  const boxes = Array.from({ length: 24 }, (_, i) => createText({ id: 'label' + i, text: 'Sales' }))
+  d.pages[0]!.elements = boxes
+  let reads = 0
+  for (const box of boxes) {
+    const id = box.id
+    Object.defineProperty(box, 'id', {
+      get() {
+        reads++
+        return id
+      },
+    })
+  }
+  const walks = vi.spyOn(table.rows, 'forEach')
+  expect(replaceAll(d, 'sales', 'Orders')).toBe(25)
+  expect(boxes.every((box) => box.text === 'Orders')).toBe(true)
+  expect(table.rows[0]!.cells[1]!.text).toBe('Orders')
+  expect(reads).toBeLessThanOrEqual(boxes.length)
+  expect(walks.mock.calls.length).toBeLessThanOrEqual(1)
 })

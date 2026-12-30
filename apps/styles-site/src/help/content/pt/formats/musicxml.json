@@ -52,7 +52,7 @@
       "h2": "Como o GladOffice lê",
       "paragraphs": [
         "O app Música e partituras lê MusicXML 3.x e 4.0 sem solicitações de rede e converte para sua própria partitura. Notas, vozes, ligaduras de prolongamento, quiálteras, notas de ornamento, repetições e casas, dinâmicas, ligaduras de expressão, ornamentos, marcas de pedal e letras são transferidos.",
-        "Layout de página, quebras de sistema, direções de hastes, barras de união, fontes, cores e claves são omitidos: o app organiza a partitura novamente para tela e PDF. Dedilhados e glissandos são descartados e listados no relatório de conversão."
+        "Layout de página, quebras de sistema, direções de hastes, barras de união, fontes e cores são omitidos: o app organiza a partitura novamente para tela e PDF. Dedilhados e glissandos são mantidos para a exportação em MusicXML."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "A partitura terá a mesma aparência do meu programa de notação?",
-      "a": "As notas serão iguais, mas não a página. O GladOffice ignora layout, quebras de sistema, direções de hastes e claves do arquivo e organiza a partitura por conta própria. As notas são escritas conforme a tonalidade, então uma grafia enarmônica como sol bemol em tonalidade com sustenidos aparece como fá sustenido."
+      "a": "As notas serão iguais, mas não a página. O GladOffice ignora o layout, as quebras de sistema e as direções de hastes do arquivo e organiza a partitura por conta própria. A grafia das notas segue o arquivo ou a tonalidade."
     },
     {
       "q": "Posso abrir um arquivo MuseScore?",

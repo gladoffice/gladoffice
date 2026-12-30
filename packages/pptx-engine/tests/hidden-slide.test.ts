@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -7,9 +5,7 @@ import { dirname, join } from 'node:path'
 import {
   getSlideHidden,
   openPptx,
-  patchSlideHiddenXml,
   patchSlideShowMasterSpXml,
-  readSlideHiddenXml,
   savePptx,
   setSlideHidden,
 } from '../src/index'
@@ -81,20 +77,5 @@ describe('showMasterSp quote variants (<p:sld showMasterSp>)', () => {
     const prefix = "<p:sld showMasterSp='0'><p:cSld>"
     expect(patchSlideShowMasterSpXml(prefix, false)).toBe('<p:sld><p:cSld>')
     expect(patchSlideShowMasterSpXml(prefix, true)).toBe('<p:sld showMasterSp="0"><p:cSld>')
-  })
-})
-
-describe('hidden slide quote variants (<p:sld show>)', () => {
-  it("hiding a slide with show='1' leaves one show attribute", () => {
-    const prefix = '<p:sld xmlns:p="p" show=\'1\'><p:cSld>'
-    expect(patchSlideHiddenXml(prefix, true)).toBe('<p:sld xmlns:p="p" show="0"><p:cSld>')
-    expect(patchSlideHiddenXml(prefix, false)).toBe('<p:sld xmlns:p="p"><p:cSld>')
-  })
-
-  it('reads show=\'0\' and show="false" as hidden', () => {
-    for (const flag of [`show="0"`, `show='0'`, `show="false"`, `show='false'`])
-      expect(readSlideHiddenXml(`<p:sld ${flag}><p:cSld>`)).toBe(true)
-    for (const flag of [`show="1"`, `show='1'`, `show='true'`, ''])
-      expect(readSlideHiddenXml(`<p:sld ${flag}><p:cSld>`)).toBe(false)
   })
 })

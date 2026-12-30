@@ -27,7 +27,7 @@
       "text": "Diện mạo hình vẽ theo cách trình duyệt kết xuất."
     },
     {
-      "text": "Kích thước được khai báo bằng chiều rộng và chiều cao trong SVG, tối đa 4096 pixel ở cạnh dài hơn."
+      "text": "Kích thước của SVG, trong các giới hạn sau. Chrome và Edge trên máy tính: 8192 px mỗi cạnh, tổng 50 megapixel. Ở nơi khác: 4096 px mỗi cạnh."
     },
     {
       "text": "Các chỉnh sửa bạn thêm trong ứng dụng Hình ảnh, như lớp nền màu."
@@ -62,7 +62,7 @@
     },
     {
       "q": "JPG sẽ có kích thước bao nhiêu?",
-      "a": "Chiều rộng và chiều cao SVG khai báo, tối đa 4096 pixel ở cạnh dài hơn. Ảnh › Kích thước ảnh… có thể thay đổi sau khi SVG mở, nhưng pixel phóng lớn trông mềm nét; muốn JPG lớn hơn mà sắc nét, hãy tăng chiều rộng và chiều cao trong SVG trước."
+      "a": "Kích thước đặt trong SVG, trong giới hạn nêu trên. Ảnh › Kích thước ảnh… có thể thay đổi sau khi SVG mở, nhưng pixel phóng lớn trông mềm nét; muốn JPG lớn hơn mà sắc nét, hãy tăng chiều rộng và chiều cao trong SVG trước."
     }
   ],
   "related": [

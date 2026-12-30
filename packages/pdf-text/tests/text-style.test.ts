@@ -48,6 +48,42 @@ function rectsOf(boxes: Record<string, [number, number, number][][]>): void {
 const sizes = (words: Word[]) => words.map((word) => [word.text, word.size])
 
 describe('Export PDF text styles', () => {
+  it('a word in a fallback face stands on the baseline of its own font', async () => {
+    layOut()
+    document.body.innerHTML = `<div id="page" data-rect="0,0,400,100" style="${text}"><span data-rect="0,0,50,12">Hindi</span></div>`
+    const page = document.getElementById('page')!
+    const own = { ...face, url: '/own.ttf' }
+    const load = async (source: FaceSource) =>
+      source === own
+        ? { bytes: new Uint8Array(), has: () => false, baseline: 0.78 }
+        : { bytes: new Uint8Array(), has: () => true, baseline: 0.7 }
+    const [plain] = await readWords(
+      page,
+      () => [own, face],
+      load,
+      () => {},
+    )
+    expect(plain!.baseline).toBeUndefined()
+    const [word] = await readWords(
+      page,
+      () => [own, { ...face, fallback: true }],
+      load,
+      () => {},
+    )
+    expect(word!.baseline).toBe(0.78)
+  })
+
+  it('a slide chart label is searchable in the PDF and absent from the picture', async () => {
+    layOut()
+    const { words, text: drawn } = await exportPage(
+      `<div data-chart data-rect="0,0,200,80"><svg data-rect="0,0,200,80">` +
+        `<text data-rect="10,20,50,12" style="${text}; fill: rgb(0, 0, 255)">North</text></svg></div>`,
+    )
+    expect(drawn).toBe('North')
+    expect(words[0]).toMatchObject({ x: 10, top: 20, color: [0, 0, 1, 1] })
+    expect(document.querySelector('text')!.style.visibility).toBe('hidden')
+  })
+
   it('All caps and small caps text is drawn in the case the page shows', async () => {
     layOut()
     const { words, text: drawn } = await exportPage(

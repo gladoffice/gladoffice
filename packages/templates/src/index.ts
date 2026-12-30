@@ -29,6 +29,7 @@ import {
 } from '../scripts/translations-core.mjs'
 
 export { resolveAssetRefs } from './assets'
+export { cardPage } from './card-page'
 export { motionPreview, pictureUrl } from './pictures'
 /** The languages a template can be shown in (template-semantics.md, Languages of a template) */
 export { templateLanguages } from '../scripts/translations-core.mjs'

@@ -6,7 +6,7 @@
   "app": "audio",
   "why": {
     "h2": "Perché convertire M4A in WAV",
-    "text": "Editor audio e video, campionatori e strumenti di trascrizione richiedono spesso WAV. Convertire in WAV evita anche ulteriori perdite durante le modifiche, perché un WAV non viene ricodificato al salvataggio."
+    "text": "Editor audio e video, campionatori e strumenti di trascrizione richiedono spesso WAV. Puoi modificare e salvare un WAV senza un altro ciclo di compressione con perdita."
   },
   "steps": [
     {
@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Il suono decodificato, senza togliere altro."
+      "text": "Il suono decodificato alla profondità in bit scelta."
     },
     {
       "text": "La frequenza di campionamento scritta nel file."

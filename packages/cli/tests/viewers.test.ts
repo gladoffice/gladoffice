@@ -398,6 +398,11 @@ describe('viewer read tools', () => {
       all_day: false,
     })
     expect(events.data[0].repeats).toBeTruthy()
+    expect(events).not.toHaveProperty('todos_left_out')
+    const todo = 'BEGIN:VTODO\r\nSUMMARY:Pay\r\nEND:VTODO\r\nEND:VCALENDAR'
+    const tasks = file('tasks.ics', ICS.replace('END:VCALENDAR', todo))
+    const left = (await ok('calendar_read', { file: tasks })).detail
+    expect(left).toMatchObject({ entries: 1, todos_left_out: 1 })
     const contacts = (await ok('calendar_read', { file: file('people.vcf', VCF) })).detail
     expect(contacts).toMatchObject({ kind: 'contacts', entries: 1 })
     expect(contacts.data[0]).toMatchObject({

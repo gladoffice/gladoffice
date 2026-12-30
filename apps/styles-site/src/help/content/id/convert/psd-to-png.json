@@ -41,7 +41,7 @@
       "text": "PSD 16-bit dan 32-bit diturunkan ke 8 bit per kanal."
     },
     {
-      "text": "Dokumen besar diperkecil ke 4096 piksel pada sisi panjang, beserta setiap lapisannya."
+      "text": "Gambar besar diperkecil saat dibuka. Chrome dan Edge desktop: 8192 px per sisi, total 50 megapiksel. Di tempat lain: 4096 px per sisi."
     },
     {
       "text": "Lapisannya sendiri diratakan menjadi satu gambar; PNG tidak memiliki lapisan."

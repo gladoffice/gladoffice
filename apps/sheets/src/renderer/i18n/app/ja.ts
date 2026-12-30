@@ -200,8 +200,7 @@ export const ja = {
   appWorkbookNotReady: 'ブックの準備ができていません。',
   appOpenWorkbookFirst: '先にブックを開いてください。',
   appOpenXlsxFirst: '先にXLSXファイルを開いてください。',
-  appPivotCreated:
-    'ピボットテーブルを作成しました。対象セルは{cell}です。保存するとファイルに書き込まれます。保存後はスライサー、タイムライン、更新を利用できます。',
+  appPivotCreated: 'ピボットテーブルを作成しました。対象セルは{cell}です。',
   appPivotCreateFailed: 'ピボットテーブルを作成できませんでした。',
   appPutCursorInPivot: '先に編集するピボットテーブルの出力範囲内にカーソルを置いてください。',
   appPivotNoCacheDef: 'このピボットテーブルにはキャッシュ定義がないため編集できません。',
@@ -309,9 +308,9 @@ export const ja = {
   appMergeClearedNoUndo:
     '結合すると最初の値だけが残ります。{count, plural, other {#個のセル}}をクリアしました。この操作は大きすぎるため、元に戻せません。',
   appPivotSheetNoStructural:
-    'このシートにはピボットテーブルが含まれています — 構造の変更には未対応です。',
+    'このシートのピボットテーブルはセルと一緒に移動しません — ここでは行や列の挿入と削除、セルの結合はできません。ピボットテーブルのないシート（データのコピーなど）で変更してください。',
   appPivotSourceNoStructural:
-    'ピボットテーブルはこのシートからデータを読み込んでいます — ここでは行、列、セルの挿入や削除はできません。値はそのまま変更するか、別のシートにコピーして作業してください。',
+    'ピボットテーブルはこのシートからデータを読み込んでいます — ここでは行は挿入できますが、列やセルは挿入できず、何も削除できません。値はそのまま変更するか、別のシートにコピーして作業してください。',
   appSaveErrPivotSourceShift:
     'ピボットテーブルは、行または列が挿入または削除されたシートからデータを読み込んでいます — このままでは保存できません。これらの変更を元に戻してから保存してください。',
   appSaveSerializeFailed: 'ブックを保存できませんでした。編集内容は開いたままです',
@@ -332,7 +331,7 @@ export const ja = {
   appMergeOverTable:
     '選択範囲がExcelテーブルと重なっています — テーブル内のセル結合は現時点では対応していません。',
   appTableFilterNoEdit:
-    'このシートのフィルターはExcelテーブルに属しています — 編集内容は現時点では保存できません。',
+    'このフィルターはExcelテーブルに属しています — この変更は現時点では保存できません。',
   appAutofillStreaming: 'ストリーミング読み込み中の範囲へのオートフィルはまだ許可されていません。',
   appDvNeedsIndexed:
     'データの入力規則を編集するには、このシートのインデックス作成が完了している必要があります — しばらくしてからお試しください。',
@@ -344,6 +343,8 @@ export const ja = {
     'コピーのグラフ、画像、図形は、ブックを保存して開き直すと、現在ファイルにある状態で表示されます。',
   appDuplicateScopedNames:
     'このシートにはシート スコープの定義済み名前があるため、複製はまだサポートされていません。',
+  appDuplicateNeedsFullLoad:
+    'シートの複製には完全読み込みモードが必要です。このブックは大きすぎるため、ストリーミング読み込みのみ行われました。',
   appMoveRowsColsUnsaved:
     '列全体の移動は、インポートしたブックには現時点では保存できません——行全体の移動には対応しています。',
   // Preview / apply / undo
@@ -352,6 +353,12 @@ export const ja = {
   appDvListFromRange: 'リスト（範囲{range}から）',
   appDvListTooLong:
     '選択肢の合計が{max}文字を超えています。この状態のファイルはExcelで開けません。選択肢をセルに入力し、その範囲を指定してください。',
+  appDvListChoice:
+    'Excelのリストでは、選択肢にコンマを含めたり、=で始めたりすることはできません。選択肢をセルに入力し、その範囲を指定してください。',
+  appDvListLeftOut:
+    'Excelではこれらのドロップダウン リストの選択肢を保持できないため、保存したファイルの次の場所にはリストがありません：{places}。選択肢をセルに入力し、その範囲を指定してください。',
+  appDvMultipleSaved:
+    'Excelのリストではセルごとに選択肢を1つしか選べないため、次の場所は通常のドロップダウン リストとして保存しました：{places}。',
   appDvMessageTooLong:
     'メッセージはExcelと同様に{max}文字まで入力できます。超えた分は保持されません。',
   appRuleBrokenRef: '参照が無効です（#REF!）。このルールは適用されません',
@@ -385,8 +392,12 @@ export const ja = {
   appPictureInserted: '画像を挿入しました — 保存時にファイルへ書き込まれます（⌘S）。',
   // Tables
   appTableNeedsRows: 'テーブルにはヘッダー行と少なくとも1行のデータが必要です。',
+  appTableTotalsRow: 'テーブルの集計行は削除も移動もできません。',
+  appTableMoveAcrossSheets:
+    'Sheetsでは、このテーブルを別のシートに移動できません。元のテーブルを残すには「コピー」を使用してください。',
   appTableTooWide: 'テーブルは最大1,000列までです。',
-  appTableNameUsed: 'テーブル名"{name}"はこのセッションで既に使用されています。',
+  appTableNameUsed:
+    'このブックには"{name}"という名前のテーブルまたは定義された名前が既にあります。',
   appTableOverlapsSession: 'この範囲は、このセッションで作成したテーブル"{name}"と重なっています。',
   appTableOverlapsFilter:
     'この範囲はシートのオートフィルター（{range}）と重なっています。先にフィルターをオフにしてください。テーブルには専用のフィルターボタンがあります。',
@@ -414,7 +425,7 @@ export const ja = {
     'ピボットテーブルの出力範囲が、対象シート上の既存のピボットテーブルと重なります。',
   appPivotOverlapSession:
     'ピボットテーブルの出力範囲が、このセッションで作成したピボットテーブル"{name}"と重なります。',
-  appPivotNameUsed: 'ピボットテーブル名"{name}"はこのセッションで既に使用されています。',
+  appPivotNameUsed: 'このブックには"{name}"という名前のピボットテーブルが既にあります。',
   // Formulas / subtotal / consolidate
   appActiveCellFallback: 'アクティブセル',
   appFormulaStartsEquals: '数式は"="で始める必要があります。',
@@ -508,6 +519,10 @@ export const ja = {
   appSortedCustom: 'ユーザー設定のレベルで並べ替えました。',
   appDedupeNeedsFullLoad:
     '重複の削除には完全読み込みモードが必要です。このブックは大きすぎるため、ストリーミング読み込みのみ行われました。',
+  appCellPicturesNoMove:
+    'この操作では値のみが移動するため、セル内に配置された画像は失われます。画像を含まない範囲を選択してください。',
+  appCellPicturesNoCopy:
+    'セル内の画像はコピーされません。移動するには、切り取りと貼り付けを使用してください。',
   appDedupeSelectRows: '先に重複を確認する行を選択してください。',
   appNoDuplicates: '選択範囲に重複行はありません。',
   appDuplicatesRemoved: '重複行を{count}行削除しました。',
@@ -622,6 +637,8 @@ export const ja = {
   appThreadsBecameNotes:
     '編集したコメント スレッドはメモとして保存されました。日付と「解決済み」のマークは含まれません：{count}',
   appFormulaTooLong: 'Excelの数式は8,192文字までです。この数式は入力されませんでした。',
+  appFormulaNoTable:
+    'ここでは、[ ]で囲んだ列にはItems[@Cost]のようにテーブル名が必要です。数式は文字列として入力されました。',
   appCellTextCut:
     'Excelの1つのセルに入るのは32,767文字までです。テキストはそこで切り捨てられ、テキスト内の書式は除かれました。',
   appHfTooLong:
@@ -631,11 +648,6 @@ export const ja = {
   appSaveFailed: 'ブックを保存できません。',
   appCfRuleUnsaveable:
     'この条件付き書式ルールはxlsxに保存できません — 別のルールの種類をお使いください。',
-  appSaveErrX14Dv:
-    'このシートには拡張(x14)のデータの入力規則があり、その入力規則の編集はまだサポートされていません。',
-  appSaveErrMultiSelectList:
-    '複数選択リストの入力規則はxlsxに保存できません — 保存する前にそのルールを削除してください。',
-  appSaveErrX14Cf: 'この範囲には拡張(x14)の条件付き書式があり、今のところ変更できません。',
   appSaveErrPivotWithSheetOps:
     '新規作成したピボットテーブルはシート管理の変更と一緒に保存できません — 先にピボットテーブルを保存してください。',
   appSaveErrPivotWithRowCol:
@@ -698,6 +710,8 @@ export const ja = {
     '{count}個の数式をライブ再計算しています（クロージャモード）。残りの部分は必要に応じてストリーミング読み込みされます。',
   appRecalcPartial:
     '編集に合わせて数式を再計算しました — {count}個はキャッシュ値を保持しています（フォールバックエンジン未対応の関数）。',
+  appHeldValues:
+    '一部の数式は、Excelで最後に計算された値を表示しています。保存したファイルをExcelで開くと、再計算されます。',
   appRecalcDone: '編集に合わせて数式を再計算しました（{count}個のセル、エンジンフォールバック）。',
   appIndexing: '{name}のインデックスを作成中：{rows}行が準備できました。',
   appStreamingRows: '{name}をストリーミング読み込み中：{rows}行が利用可能です。',
@@ -741,6 +755,7 @@ export const ja = {
   appTabFormulas: '数式',
   appTabData: 'データ',
   appTabReview: '校閲',
+  appRibbonTabs: 'リボンのタブ',
   appRibbonCollapse: 'リボンを折りたたむ',
   appRibbonExpand: 'リボンを展開する',
   appTabView: '表示',

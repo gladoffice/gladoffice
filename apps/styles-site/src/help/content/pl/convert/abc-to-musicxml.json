@@ -53,13 +53,13 @@
       "text": "Skala modalna, np. d dorycka, jest zapisywana znakami przykluczowymi odpowiadającej tonacji durowej lub molowej. Nuty pozostają bez zmian."
     },
     {
-      "text": "Dźwięki czarnych klawiszy są zapisywane w MusicXML z krzyżykami, więc b staje się ais. Programy nutowe mogą zmienić ich zapis enharmoniczny."
+      "text": "Zapis nut wynika z pliku lub tonacji."
     },
     {
       "text": "Symbole akordów są umieszczane na pełnych miarach, a ich tekst pozostaje zgodny z zapisem."
     },
     {
-      "text": "Dyrektywy formatowania, określenia kluczy, pola informacji, np. `O:` i `R:`, palcowanie, ozdobniki roll (`~`) i oznaczenia smyczkowania są pomijane."
+      "text": "Dyrektywy formatowania, pola informacji, np. `O:` i `R:`, palcowanie, ozdobniki roll (`~`) i oznaczenia smyczkowania są pomijane."
     }
   ],
   "faq": [

@@ -10,9 +10,9 @@ interface Preset {
   name: string
   effect: AnimationEffect
   exact?: true
-  params?: Record<string, string | number>
+  params?: Record<string, string | number | boolean>
   /** how its presetSubtype is read (`subtyped`) */
-  sides?: 'fly' | 'fly-out' | 'from' | 'to' | 'axis' | 'diagonal' | 'iris' | 'spokes'
+  sides?: 'fly' | 'fly-out' | 'from' | 'to' | 'axis' | 'diagonal' | 'iris' | 'spokes' | 'split'
 }
 
 const P = (name: string, effect: AnimationEffect, more: Partial<Preset> = {}): Preset => ({
@@ -41,7 +41,7 @@ const ENTRANCE: Record<number, Preset> = {
   13: P('Plus', 'iris', { exact: true, params: { shape: 'cross' }, sides: 'iris' }),
   14: P('Random Bars', 'blinds', { sides: 'axis' }),
   15: P('Spiral In', 'zoom'),
-  16: P('Split', 'barn-door', X),
+  16: P('Split', 'barn-door', { exact: true, sides: 'split' }),
   17: P('Stretch', 'zoom'),
   18: P('Strips', 'diagonal-wipe', { sides: 'diagonal' }),
   19: P('Swivel', 'card-flip'),
@@ -286,6 +286,8 @@ export function subtyped(preset: Preset, sub: number): Preset {
       const from = sub & 2 ? 'right' : sub & 8 ? 'left' : undefined
       return from ? { ...preset, params: { from } } : preset
     }
+    case 'split':
+      return { ...preset, params: splitParams(sub) }
     case 'spokes':
       // Wheel's subtype is its number of spokes
       return WHEEL_SPOKES.includes(sub) && sub !== 1
@@ -397,11 +399,10 @@ const SPLIT_SUBS: Record<number, { axis: string; inward: boolean }> = {
   37: { axis: 'vertical', inward: false },
   42: { axis: 'horizontal', inward: false },
 }
-/** the engine's own Split subtype (pptx-engine PRESET.splitIn) */
-export const SPLIT_DEFAULT = 21
+const SPLIT_DEFAULT = 21
 
 /** a Split subtype as `barn-door` params (its defaults left out) */
-export function splitParams(sub: number): Record<string, string | boolean> | undefined {
+function splitParams(sub: number): Record<string, string | boolean> | undefined {
   const { axis, inward } = SPLIT_SUBS[sub] ?? SPLIT_SUBS[SPLIT_DEFAULT]!
   const params: Record<string, string | boolean> = {}
   if (axis !== 'vertical') params.axis = axis

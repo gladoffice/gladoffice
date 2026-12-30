@@ -58,5 +58,6 @@ export default {
   scNote: 'Notitie',
   scSheet: 'Nieuw werkblad',
   scCommandSearch: 'Opdrachten zoeken',
+  scOpenMenu: 'Het menu openen',
   scRegions: 'Wisselen tussen de bovenbalk en de editor',
 } satisfies Record<keyof typeof en, string>

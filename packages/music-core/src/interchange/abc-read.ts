@@ -18,6 +18,7 @@ import {
   abcClef,
 } from './abc-keys'
 import { MAX_BARS } from '../file'
+import { spelledName } from '../theory'
 import type { ReportFn, Item, VoiceBar, Voice, Tune } from './abc-read-types'
 import {
   TICKS,
@@ -31,14 +32,18 @@ import {
   endingNumbers,
   expandOrder,
 } from './abc-read-text'
+import { LYRIC_VERSION_ID, LYRIC_LANG } from '../lyric-versions'
 import { lyrics } from './abc-read-lyrics'
 export type { Item, VoiceBar, Voice, Tune } from './abc-read-types'
 export { splitTunes } from './abc-read-text'
 
-/** Read one tune: header lines (file header first) and body lines. */
 /** Notes a tune may hold: each costs about 1.2 KB once notated (MIDI's limit too). */
 const MAX_ABC_NOTES = 200_000
 
+const nameOf = (pitch: number, { letter, octave }: { letter: number; octave: number }) =>
+  spelledName({ letter, octave, alt: pitch - (octave + 1) * 12 - NATURAL[letter]! })
+
+/** Read one tune: header lines (file header first) and body lines. */
 export function readTune(fileHeader: string[], lines: string[], report: ReportFn): Tune {
   const tune: Tune = {
     title: '',
@@ -742,7 +747,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
         i += note[0].length
         const pitch = pitchOf(v, note[1]!, note[2]!, note[3]!)
         const item: Item = {
-          event: { pitch, dur: { base: 4 } },
+          event: { pitch, spelled: [nameOf(pitch, spelled)], dur: { base: 4 } },
           written: TICKS * v.unit * lengthOf(note[4]!),
           spell: spelled,
         }
@@ -813,18 +818,13 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     const pattern =
       /(\[[^\]]*\])(\d*(?:\/+\d*)*)|((?:\^\^|\^|__|_|=)?[A-Ga-g][,']*)(\d*(?:\/+\d*)*)|(\S)/g
     for (const m of text.matchAll(pattern)) {
-      let pitches: number[] = []
-      let len: string
-      if (m[1]) {
-        for (const n of m[1].slice(1, -1).matchAll(/((?:\^\^|\^|__|_|=)?)([A-Ga-g])([,']*)/g))
-          pitches.push(pitchOf(v, n[1]!, n[2]!, n[3]!))
-        len = m[2]!
-      } else if (m[3]) {
-        const n = /^((?:\^\^|\^|__|_|=)?)([A-Ga-g])([,']*)$/.exec(m[3])!
-        pitches = [pitchOf(v, n[1]!, n[2]!, n[3]!)]
-        len = m[4]!
-      } else continue
-      pitches = [...new Set(pitches)].sort((a, b) => a - b)
+      if (!m[1] && !m[3]) continue
+      const names = new Map<number, string>()
+      for (const n of (m[1] ?? m[3]!).matchAll(/((?:\^\^|\^|__|_|=)?)([A-Ga-g])([,']*)/g)) {
+        const pitch = pitchOf(v, n[1]!, n[2]!, n[3]!)
+        names.set(pitch, nameOf(pitch, spelled))
+      }
+      const pitches = [...names.keys()].sort((a, b) => a - b)
       if (!pitches.length) continue
       if (++notes > MAX_ABC_NOTES)
         throw new Error('ABC has more than 200,000 notes; split the tune before importing.')
@@ -832,10 +832,11 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
         event: {
           pitch: pitches[0]!,
           ...(pitches.length > 1 ? { chord: pitches.slice(1) } : {}),
+          spelled: pitches.map((p) => names.get(p)!),
           dur: { base: 4 },
           grace: kind,
         },
-        written: TICKS * v.unit * lengthOf(len),
+        written: TICKS * v.unit * lengthOf(m[2] ?? m[4]!),
         grace: true,
       })
     }
@@ -889,6 +890,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     const event: NoteEvent = {
       pitch: sorted[0]!,
       ...(sorted.length > 1 ? { chord: sorted.slice(1) } : {}),
+      spelled: sorted.map((p) => nameOf(p, spells.get(p)!)),
       dur: { base: 4 },
     }
     const ties = [...new Set(tied)].sort((a, b) => a - b)
@@ -918,7 +920,22 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
       directive(raw.slice(2).trim())
       continue
     }
-    let line = stripComment(raw)
+    if (raw.startsWith('%gladoffice-lyrics ') && !inHeader) {
+      const [, id = '', lang = '', tag] = raw.split(/\s+/)
+      if (LYRIC_VERSION_ID.test(id) && LYRIC_LANG.test(lang)) {
+        const v = current()
+        tune.lyrics ??= { default: id, versions: {} }
+        tune.lyrics.versions[id] = { lang }
+        if (tag === 'default') tune.lyrics.default = id
+        const notes = v.lyricBlock?.notes ?? v.lyricNotes
+        v.lyricBlock = { notes, verse: 0, text: '', version: id }
+        v.lyricNotes = []
+      }
+      continue
+    }
+    // the words of a version other than the default
+    const kept = tune.lyrics && raw.startsWith('%w:') && !!voice?.lyricBlock
+    let line = stripComment(kept ? raw.slice(1) : raw)
     if (!line.trim()) continue
     // in the body only body fields: "A:" there would be music
     const fieldMatch = (inHeader ? /^([A-Za-z+]):(.*)$/ : /^([IKLMmNPQRrsTUVWw+]):(.*)$/).exec(line)

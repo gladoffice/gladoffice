@@ -47,13 +47,13 @@
       "text": "Las duraciones se escriben con los valores escritos más largos, unidos con ligaduras a través de pulsos y barras de compás cuando hace falta."
     },
     {
-      "text": "Un archivo sin armadura se escribe en do mayor. El MusicXML exportado nombra cada nota de tecla negra como sostenido, por ejemplo la sostenido para si bemol."
+      "text": "Un archivo sin armadura se escribe en do mayor. Las notas se escriben según la tonalidad."
     },
     {
-      "text": "Bombo, caja y charles del canal de percusión se escriben como notas; no se importan otros instrumentos de percusión."
+      "text": "Bombo, caja, charles, toms, platillos y otros instrumentos de percusión se escriben como notas."
     },
     {
-      "text": "Las claves, barras de unión y direcciones de plica se dejan a elección del programa de notación."
+      "text": "El archivo incluye las claves. Las barras de unión y las direcciones de plica se dejan a elección del programa de notación."
     }
   ],
   "sections": [

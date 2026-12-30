@@ -22,6 +22,7 @@
   const pages = $derived(document.current.pages);
   // The dialog is mounted fresh each time it opens, so reading once is enough.
   let meta: Metadata | null = $state(untrack(() => (doc ? readMetadata(doc) : null)));
+  const original = untrack(() => JSON.stringify(meta));
   const security = $derived.by(() => {
     const { doc } = document.current;
     return {
@@ -30,16 +31,12 @@
     };
   });
   const submit = async () => {
-    const metadata = { ...meta! };
-    const written = await runDocumentOp(`properties: ${JSON.stringify(metadata)}`, (d) =>
-      writeMetadata(d, {
-        title: metadata.title,
-        author: metadata.author,
-        subject: metadata.subject,
-        keywords: metadata.keywords,
-        creator: metadata.creator,
-        // the dates stay as they were (docs/format/README.md, Common metadata)
-      }),
+    const text = JSON.stringify(meta);
+    if (text === original) return done();
+    const { title, author, subject, keywords, creator } = meta!;
+    const written = await runDocumentOp(`properties: ${text}`, (d) =>
+      // the dates stay as they were (docs/format/README.md, Common metadata)
+      writeMetadata(d, { title, author, subject, keywords, creator }),
     );
     if (written) done();
   };

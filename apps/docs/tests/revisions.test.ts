@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { addRowAfter, deleteRow } from '@tiptap/pm/tables'
+import { addRowAfter } from '@tiptap/pm/tables'
+import { deleteRow } from '@gladoffice/docs-core/editor/table-ops'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import {
@@ -1015,6 +1016,103 @@ describe('table row/cell revisions (rowIns/rowDel/cellIns/cellDel)', () => {
   })
 })
 
+describe('a change inside the cell, row or paragraph of another', () => {
+  const open = (words: JsonNode[], cellIns = true) => {
+    const change = { author: 'Ann', date: '2026-07-01T10:00:00Z' }
+    const cell = (content: JsonNode[], attrs = {}) => ({ type: 'docTableCell', attrs, content })
+    return createEditor([
+      para(text('Before')),
+      {
+        type: 'docTable',
+        content: [
+          {
+            type: 'docTableRow',
+            attrs: cellIns ? {} : { rowRevision: { kind: 'ins', ...change } },
+            content: [
+              cell([para(...words)], cellIns ? { cellRevision: { kind: 'ins', ...change } } : {}),
+              ...(words.length === 1 ? [] : [cell([para(text('Beside'))])]),
+            ],
+          },
+        ],
+      },
+      para(text('After')),
+    ])
+  }
+  const kinds = (editor: Editor) => collectRevisions(editor.state.doc).map((r) => r.kind)
+
+  it('a caret in a struck word settles it before its inserted cell or row', () => {
+    for (const isCell of [true, false])
+      for (const settle of [acceptCurrentRevision, rejectCurrentRevision]) {
+        const editor = open([text('two', [del()])], isCell)
+        gotoRevision(editor, 1)
+        editor.commands.setTextSelection(collectRevisions(editor.state.doc)[1].from + 1)
+        settle(editor)
+        expect(kinds(editor)).toEqual([isCell ? 'cellIns' : 'rowIns'])
+        settle(editor)
+        expect(kinds(editor)).toEqual([])
+        editor.destroy()
+      }
+  })
+
+  it('Accept and Reject settle the change Next and Previous highlight', () => {
+    for (const isCell of [true, false])
+      for (const words of [
+        [text('two', [del()])],
+        [text('one '), text('two', [del()]), text(' three')],
+        [text('one '), text('two', [del()])],
+      ])
+        for (const dir of [1, -1] as const)
+          for (const settle of [acceptCurrentRevision, rejectCurrentRevision]) {
+            const outer = isCell ? 'cellIns' : 'rowIns'
+            for (const goal of [outer, 'del']) {
+              const editor = open(words, isCell)
+              expect(kinds(editor)).toEqual([outer, 'del'])
+              const to = dir > 0 ? 1 : editor.state.doc.content.size - 1
+              editor.commands.setTextSelection(to)
+              const first = gotoRevision(editor, dir)
+              const target = first?.kind === goal ? first : gotoRevision(editor, dir)
+              expect(target?.kind).toBe(goal)
+              if (words.length === 1)
+                expect(editor.view.dom.querySelector('.selectedCell') !== null).toBe(goal === outer)
+              expect(settle(editor)).toBe(true)
+              expect(kinds(editor)).not.toContain(goal)
+              // a rejected cell or row takes what stands in it along
+              if (goal === 'del' || settle === acceptCurrentRevision)
+                expect(kinds(editor)).toEqual([goal === 'del' ? outer : 'del'])
+              editor.destroy()
+            }
+          }
+  })
+
+  it('of two changes with one highlight the first is settled, as Next picks it', () => {
+    const pPrChange = JSON.stringify({ author: 'Ann', oldPPr: '' })
+    const title = para(text('Title', [ins('Ann')]))
+    title.attrs = { ...title.attrs, align: 'center', pPrChange }
+    const editor = createEditor([para(text('Before')), title])
+    editor.commands.setTextSelection(3)
+    expect(gotoRevision(editor, 1)?.kind).toBe('pPrChange')
+    rejectCurrentRevision(editor)
+    expect(editor.state.doc.lastChild!.textContent).toBe('Title')
+    expect(kinds(editor)).toEqual(['ins'])
+    editor.destroy()
+  })
+
+  it('a selection that is no highlight settles the first change at its head', () => {
+    const editor = createEditor([
+      para(
+        text('first', [ins('Ann')]),
+        text(' and '),
+        text('second', [ins('Ann')]),
+        text('it', [del()]),
+      ),
+    ])
+    editor.commands.setTextSelection({ from: 2, to: 17 })
+    acceptCurrentRevision(editor)
+    expect(kinds(editor)).toEqual(['ins', 'del'])
+    editor.destroy()
+  })
+})
+
 describe('recorder scope gating', () => {
   function trackingEditor(content: JsonNode[]): Editor {
     const editor = createEditor(content)
@@ -1052,6 +1150,29 @@ describe('recorder scope gating', () => {
     expect(ranges).toMatchObject([{ kind: 'pPrChange', author: 'Tester' }])
     expect(ranges[0].from).toBe(blockPos(editor, 7))
     editor.destroy()
+  })
+
+  it('many replacements in one step of the user are recorded the same in any order', () => {
+    const recorded = (order: number[]) => {
+      const editor = trackingEditor(Array.from({ length: 8 }, () => para(text('one two one'))))
+      const { tr } = editor.state
+      for (const hit of order) {
+        const at = tr.mapping.map(blockPos(editor, hit >> 1) + 1 + (hit % 2 ? 8 : 0))
+        tr.insertText('three', at, at + 3)
+      }
+      editor.view.dispatch(tr)
+      const json = editor.getJSON()
+      expect(collectRevisions(editor.state.doc)).toHaveLength(32)
+      rejectAllRevisions(editor)
+      expect(editor.state.doc.child(5).textContent).toBe('one two one')
+      editor.destroy()
+      return JSON.stringify(json).replace(/\d{4}-\d\d-\d\dT[\d:.]+Z?/g, '')
+    }
+    const down = Array.from({ length: 16 }, (_, i) => 15 - i)
+    const inside = [7, 2, 15, 0, 9, 8, 1, 14, 3, 6, 5, 4, 13, 10, 12, 11]
+    const first = recorded([...down].reverse())
+    expect(recorded(down)).toBe(first)
+    expect(recorded(inside)).toBe(first)
   })
 })
 

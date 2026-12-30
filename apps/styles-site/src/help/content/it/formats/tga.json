@@ -51,7 +51,7 @@
           "text": "Con Salva, un TGA rimane un TGA; con Salva con nome, puoi scegliere TGA per qualsiasi immagine. Il file viene scritto con codifica RLE a 32 bit o, se non c’è alcuna trasparenza, a 24 bit."
         },
         {
-          "text": "Un TGA contiene un solo livello: le immagini a più livelli vengono quindi appiattite nel file. Se il lato lungo supera 4096 px, l’immagine si apre in dimensioni ridotte."
+          "text": "Un TGA contiene un solo livello, quindi un’immagine con livelli viene appiattita nel file. Le immagini grandi si aprono ridotte. Chrome ed Edge su computer: 8192 px per lato, 50 megapixel in totale. Altrove: 4096 px per lato."
         },
         {
           "text": "I dati aggiuntivi che un file di versione 2.0 può contenere, come il nome dell’autore e una miniatura, non vengono letti né inclusi nel file salvato."

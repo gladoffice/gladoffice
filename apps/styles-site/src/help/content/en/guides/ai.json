@@ -27,10 +27,11 @@
         },
         {
           "title": "Test the connection",
-          "text": "**Test connection** sends one small request and says in plain words whether the key works, whether the model is available and whether it can read images.",
+          "text": "**Test connection** sends one small request, sometimes two. It checks the key and model and may also tell you whether the model can read images.",
           "src": [
             "docs/spec/ai.md › In-app agent (BYOK), Test connection",
-            "packages/ai-web/src/locales/en.ts testConnection, testOk, testPictures, testModelMissing"
+            "packages/ai-web/src/locales/en.ts testConnection, testOk, testPictures, testModelMissing",
+            "packages/ai-web/src/provider-test.ts testConnection"
           ]
         },
         {
@@ -94,11 +95,12 @@
     {
       "h2": "What is sent, and when",
       "paragraphs": [
-        "Only **Send** in the AI panel and **Test connection** contact your provider, straight from your device. Opening the panel, switching tabs or changing the language sends nothing. The provider may charge for each request."
+        "**Send** in the AI panel, **Test connection** and **Use these settings** contact your provider, straight from your device. Opening the panel, switching tabs or changing the language sends nothing. The provider may charge for each request."
       ],
       "src": [
         "packages/ai-web/src/locales/en.ts byokNote",
-        "docs/spec/shell.md › Agent dock (Opening: opening, closing, switching tabs and changing language or theme never send a provider request)"
+        "docs/spec/shell.md › Agent dock (Opening: opening, closing, switching tabs and changing language or theme never send a provider request)",
+        "packages/ai-web/src/panel.ts runTest"
       ],
       "list": [
         {

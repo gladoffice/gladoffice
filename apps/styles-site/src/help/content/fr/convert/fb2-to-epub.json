@@ -57,7 +57,7 @@
     },
     {
       "q": "Puis-je ouvrir des fichiers .fbz ou .fb2.zip ?",
-      "a": "Pas directement. Ouvrez le `.fb2.zip` dans l’[application Archive](apps/archive) et double-cliquez sur le `.fb2` qu’il contient : il s’ouvre dans Livre numérique, où vous pouvez l’enregistrer en EPUB. Un `.fbz` est aussi un ZIP, mais GladOffice n’ouvre pas cette extension : renommez d’abord une copie en `.zip`."
+      "a": "Ouvrez directement un `.fbz`. Ouvrez un `.fb2.zip` dans l’[application Archive](apps/archive) et double-cliquez sur le `.fb2` qu’il contient. Enregistrez-le en EPUB dans l’application Livre numérique."
     }
   ],
   "related": [

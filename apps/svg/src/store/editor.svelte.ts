@@ -116,6 +116,7 @@ interface HistoryEntry {
   previousRevision: number
   /** the layers selected before the step */
   selected: NodeId[]
+  selectedAtUndo?: NodeId[]
 }
 
 class DocumentState {
@@ -140,6 +141,8 @@ class DocumentState {
   historyRevision = $state(0)
   /** The `historyRevision` that was last written to disk. */
   savedRevision = $state(0)
+  /** It opened with edits its file lacks (`EditorContext.unsaved`); the next save ends that. */
+  openedUnsaved = $state(false)
   #undoStack = $state.raw<HistoryEntry[]>([])
   #redoStack = $state.raw<HistoryEntry[]>([])
   #revisionSequence = 0
@@ -225,6 +228,7 @@ class DocumentState {
     const [now, then] = [entry.after.nodes, entry.undoProject.nodes]
     // grouped, deleted, duplicated…: what is selected now may be gone or no longer meant
     if (Object.keys({ ...now, ...then }).some((id) => !now[id] || !then[id])) {
+      entry.selectedAtUndo = this.#editor.selection.selectedIds
       this.#editor.selection.selectedIds = entry.selected
       if (entry.selected.length > 0) this.#editor.selection.selectedBoneId = null
     }
@@ -239,6 +243,13 @@ class DocumentState {
     this.#undoStack = [...this.#undoStack, entry]
     this.project = entry.after
     this.historyRevision = entry.revision
+    const { selection } = this.#editor
+    if (
+      entry.selectedAtUndo &&
+      selection.selectedIds === entry.selected &&
+      !selection.selectedBoneId
+    )
+      selection.selectedIds = entry.selectedAtUndo
     this.#editor.keepViewState(entry.undoProject)
     this.#changed()
   }

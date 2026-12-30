@@ -282,10 +282,7 @@ impl<'a> Model<'a> {
         match &args[0] {
             Node::DefinedNameKind((name, scope, _)) => {
                 // Let's see if it is a defined name
-                if let Some(defined_name) = self
-                    .parsed_defined_names
-                    .get(&(*scope, name.to_lowercase()))
-                {
+                if let Ok(Some(defined_name)) = self.get_parsed_defined_name(name, *scope, cell) {
                     match defined_name {
                         ParsedDefinedName::CellReference(reference) => {
                             return CalcResult::Number(reference.sheet as f64 + 1.0)

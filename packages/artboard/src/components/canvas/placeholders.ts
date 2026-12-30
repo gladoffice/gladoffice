@@ -12,7 +12,10 @@ import { mediaAccept } from '../../media/media'
 import { libraryAssetText } from '../../media/artwork'
 import { createImage } from '../../utils/factory'
 import { pixelScale } from '../../utils/pixel-art'
-import { insertElements, pictureWidth } from '../actions'
+import { insertElements, pictureWidth, startedHere } from '../actions'
+import { centredOn, newPicture } from './dropFiles'
+
+type Point = { x: number; y: number }
 
 /** marker type on internal image drags (payload data is unreadable during dragover) */
 export const IMAGE_DRAG_MIME = 'application/x-gladoffice-artboard-image'
@@ -32,17 +35,27 @@ export function selectedPlaceholderId(): string | null {
   return isImagePlaceholder(el) ? el.id : null
 }
 
+/** Where a picture that takes time to read is started: the page, and the empty frame selected */
+export const pictureStart = () => ({ ...startedHere(), frame: selectedPlaceholderId() })
+export type PictureStart = ReturnType<typeof pictureStart>
+
+/** the frame a picture was started for, while it is there and empty */
+export function startedFrame({ page, frame }: PictureStart): ImageElement | undefined {
+  const el = frame ? findElement(editor.doc.pages[editor.landing(page)]!, frame) : undefined
+  return isImagePlaceholder(el) ? el : undefined
+}
+
 /**
  * A picture placed as an upload is (docs/spec/editors.md, Uploads): into the selected empty
  * placeholder, else as a new picture element at a picture's width on the visible page,
  * selected; one undo step.
  */
-export function placePicture(src: string, aspect: number): void {
-  const placeholderId = selectedPlaceholderId()
-  if (placeholderId) return editor.setImageSource([placeholderId], src, aspect)
+export function placePicture(src: string, aspect: number, from = pictureStart()): void {
+  const frame = startedFrame(from)
+  if (frame) return editor.setImageSource([frame.id], src, aspect)
   const width = pictureWidth()
   const height = Math.round(width / (aspect || 1))
-  insertElements([createImage({ src, naturalAspect: aspect, width, height })])
+  insertElements([createImage({ src, naturalAspect: aspect, width, height })], { from })
 }
 
 /**
@@ -50,47 +63,64 @@ export function placePicture(src: string, aspect: number): void {
  * its size, drawn with nearest-neighbour pixels (docs/spec/editors/design-styles.md, Pixel-art
  * pictures): 4×, or the largest that fits the selected empty frame, centred in it; one undo step.
  */
-export function placePixelPicture(src: string, width: number, height: number): void {
+export function placePixelPicture(
+  src: string,
+  width: number,
+  height: number,
+  from = pictureStart(),
+): void {
   const grid = { width, height }
-  const placeholderId = selectedPlaceholderId()
-  if (!placeholderId) {
+  const box = startedFrame(from)
+  if (!box) {
     const k = pixelScale(grid)
     const el = createImage({ src, naturalAspect: width / height, pixelated: true })
-    return insertElements([Object.assign(el, { width: k * width, height: k * height })])
+    return insertElements([Object.assign(el, { width: k * width, height: k * height })], { from })
   }
-  const box = findElement(editor.page, placeholderId)!
   const k = pixelScale(grid, box)
   const [w, h] = [k * width, k * height]
   const at = { x: box.x + (box.width - w) / 2, y: box.y + (box.height - h) / 2 }
   // the frame takes the picture's whole-multiple size in the same undo step
   editor.beginGesture()
-  editor.setImageSource([placeholderId], src, width / height)
+  editor.setImageSource([box.id], src, width / height)
   const fit = { ...at, width: w, height: h, pixelated: true }
-  editor.updateElements([placeholderId], fit)
+  editor.updateElements([box.id], fit)
   editor.endGesture()
 }
 
 /** the empty frame made a video element in place, in one undo step (video.md, 11, Slots) */
 export function fillWithVideo(id: string, video: VideoSource): void {
-  const pageIndex = editor.pageIndex
+  const at = editor.pageOf([id])
   editor.mapApart((d) => {
-    const el = findElement(d.pages[pageIndex]!, id)
+    const el = findElement(d.pages[at]!, id)
     if (el?.type === 'image') becomeVideo(el, video)
   })
 }
 
-/** The empty frame filled with the file: a picture goes in, a video makes it a video. */
-export async function fillImageFromFile(id: string, file: File | Blob): Promise<void> {
+/** The empty frame filled with the file: a picture goes in, a video makes it a video. One whose
+ * frame is gone or filled by then is a new element, centred on `at` when it was dropped. */
+export async function fillImageFromFile(
+  id: string,
+  file: File | Blob,
+  at?: Point,
+  start = pictureStart(),
+): Promise<void> {
+  const from = { ...start, frame: id }
   if (file instanceof File && mediaTypeOf(file)?.kind === 'video') {
     const video = await mediaFromFile(file, editor.doc.width)
     if (!video) throw new UnplayableVideoError(file.name)
     // a file with sound and no picture cannot fill a picture frame
     if (video.kind !== 'video') throw new Error(`${file.name} has no picture`)
-    return fillWithVideo(id, video)
+    if (startedFrame(from)) return fillWithVideo(id, video)
+    if (at) return editor.addLate([centredOn(video, at)], from.page)
+    return insertElements([video], { from })
   }
-  if (await placeAssetFile(file, { placeholderId: id })) return
-  const { src, aspect } = await importImageFile(file)
-  editor.apart(() => editor.setImageSource([id], src, aspect))
+  if (await placeAssetFile(file, { at }, from)) return
+  const picture = await importImageFile(file)
+  editor.apart(() =>
+    startedFrame(from)
+      ? editor.setImageSource([id], picture.src, picture.aspect)
+      : editor.addLate([newPicture(picture, at)], from.page),
+  )
 }
 
 /**
@@ -101,12 +131,13 @@ export async function fillImageFromFile(id: string, file: File | Blob): Promise<
 export async function placeAssetFile(
   file: File | Blob,
   where: { placeholderId?: string | null; at?: { x: number; y: number }; pack?: string },
+  from = pictureStart(),
 ): Promise<boolean> {
   const text = await libraryAssetText(file)
   if (!text) return false
   try {
     const { placeAssetMarkup } = await import('../../media/svgAssets')
-    placeAssetMarkup(text, where)
+    placeAssetMarkup(text, where, from)
   } catch (error) {
     errorToast(t('Could not import {name}', { name: (file as File).name ?? '' }), error)
   }
@@ -114,9 +145,14 @@ export async function placeAssetFile(
 }
 
 /** the placeholder filled with the file; false after the could-not-import toast */
-export async function fillPlaceholder(id: string, file: File): Promise<boolean> {
+export async function fillPlaceholder(
+  id: string,
+  file: File,
+  at?: Point,
+  start?: PictureStart,
+): Promise<boolean> {
   try {
-    await fillImageFromFile(id, file)
+    await fillImageFromFile(id, file, at, start)
     return true
   } catch (error) {
     // a clip that cannot be played says so, with the Linux desktop app's install advice

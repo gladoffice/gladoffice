@@ -121,8 +121,9 @@ export shows its error in the dialog` (`panels.test.ts`).
   (`components/canvas/ruler.ts`; inches only, there is no cm or mm readout) and the
   PowerPoint export use the same rule. PowerPoint: a deck's px stay 6350 EMU; any other
   kind's are 9525 EMU (96 to the inch), the writer taking the document scaled whole by
-  144/96 (`pptxDocument`, `export/pptx-pages.ts`; type, text margins, strokes, radii and
-  shadows scale with it, as in Resize), so an A4 design is an A4 slide (8.27 × 11.69 in)
+  144/96 (`pptxDocument`, `export/pptx-pages.ts`; type, spacing, text margins, strokes, radii and
+  effects scale with it, as in Resize, but every element, guide and comment keeps its place,
+  `scaledWhole`), so an A4 design is an A4 slide (8.27 × 11.69 in)
   and 16 px type is 12 pt. A PPTX keeps inches, not px, and no document kind: it opens as
   a deck, at 6350 EMU a px, so a design comes back at its own inches but 1.5 times its px
   (A4 794 × 1123 → 1191 × 1685); a deck comes back at its own px. A PDF page side is at most 200 in
@@ -139,7 +140,9 @@ exports at A4: 595.28 × 841.89 pt`, `a US Letter design exports at 612 × 792 p
 sheet is its paper size`; (`ruler.test.ts`) `a design's ruler is in real inches: A4 is 8.27
 in wide`, `a deck's ruler keeps PowerPoint's inches`, `a guide's readout is its distance
 from the centre in the document's inches`; (`pptx-pages.test.ts`) `an A4 design exports as
-an A4 PowerPoint slide, 9525 EMU a px`, `a deck keeps 6350 EMU a px, and its px through
+an A4 PowerPoint slide, 9525 EMU a px`, `a design's elements, guides and comments keep their places on
+the slide`, `objects beside the page centre keep their place in
+PowerPoint`, `a deck keeps 6350 EMU a px, and its px through
 PowerPoint and back`; (E2E `design-pdf-size.spec.ts`) `a design's ruler is in real inches,
 a deck's in PowerPoint's`; (`conversion-matrix.test.ts`) `the CLI offers no design PDF of its own`.
 - **Export shows its progress at once** (owner rule, 2026-11-12; shell.md, Long actions
@@ -182,7 +185,10 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
   origin; any other SVG stays its data URL in its `<img>`, where it runs no script.
   Acceptance (`html.test.ts`): `an inert SVG picture becomes a file of the folder`,
   `an SVG picture that could run script stays its data URL, never a file of the site`. The README.md writes the document's names and text with `<`, `>` and `&` as
-  entities, so a code host that shows it as Markdown shows them as text. **Credit link**
+  entities, so a code host that shows it as Markdown shows them as text. Its page summaries
+  follow the exported slides and their link numbers and omit hidden content. Acceptance
+  (`outline.test.ts`): `deck README links use the shown slide numbers`, `hidden groups leave no text, links or effects in the README`.
+  **Credit link**
   (owner, 2026-12-07): every README an export writes (this README, the Astro project's
   README and its `DESIGN.md`, the Remotion project's README) names GladOffice as a link to
   `https://gladoffice.com/`: `[GladOffice](https://gladoffice.com/)` in Markdown,
@@ -1065,11 +1071,12 @@ notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip'
   as the .glad format cannot hold them (values): 2"; a recovery copy says nothing, the next
   save does; an export an agent asks for has it among its notices), the CLI and MCP with the warning `value_reset`. A document the reader would
   refuse (a width that is no number) is written as it is, and the reader's sentence is told
-  the same way: a save never fails with the person's work only in the editor. A library
+  the same way: a save never fails with the person's work only in the editor. Library templates that name the flat stroke cap as SVG does (`strokeCap: "butt"`) lose
+  nothing, and the save drops the word without telling (`says nothing of a flat cap under SVG's name,
+which a template may have`). A library
   picture's address (`asset:<file>`, [ai.md](../ai.md), Template pictures) is written as it is. The ops and the editor's fields take the reader's own limits (`LIMITS`,
   `glad-limits.ts`; `isFontFamilyName`; `safeLinkUrl`), so a value past one is refused where it
-  is given; still open are the editor's fields for a chart's title, categories and names (500
-  characters in the file). Acceptance (`glad-limits.test.ts`): `an op takes no value
+  is given (a chart's fields: design-objects.md, Charts). Acceptance (`glad-limits.test.ts`): `an op takes no value
 the file does not keep` (every op at each limit of its schema and one past it), `a chart takes
 1,000 categories and 255 series, and refuses one more`, `a save names what the file cannot
 hold and writes a file that opens`, `a save says nothing of what is only tidied: a style equal
@@ -1176,7 +1183,9 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   - With part of the text selected, the text toolbar (font, size, colour, bold, italic,
     underline, strikethrough, letter spacing, uppercase) and Ctrl/Cmd+B/I/U style only the selection,
     and the toolbar shows the selection's common style. Without a selection (or outside
-    editing) they style the whole box and clear that property's run overrides.
+    editing) they style the whole box and clear that property's run overrides; the keys do so
+    for every selected text box. Acceptance (`shortcuts-keys.test.ts`): `Ctrl+B, Ctrl+I and
+Ctrl+U style the selected text boxes, and one undo takes a key back`.
     "Clear formatting" removes every run override.
   - Ctrl/⌘+K in the box opens the Link popover for the selected text, as the text's
     context menu shows.
@@ -1226,9 +1235,9 @@ never the browser print`
 
 What is one undo step in Design, Slides, Video and Website & App (`store/steps.svelte.ts`):
 
-- **Every edit is a step.** A gesture (a drag, a slider, a colour being dragged) is one. A change
-  sent as part of a gesture (`transient`) with no gesture open is a step of its own: a click on a
-  swatch, a typed HEX value, the eyedropper.
+- **Every edit is a step.** A gesture (a drag, a slider, a colour being dragged) is one. A
+  change with no gesture open is a step of its own: a click on a swatch, a typed HEX value, the
+  eyedropper.
 - **A session** is the editing of a text or table cell, a crop, Edit Points or typing speaker
   notes. It lasts until Esc, a click elsewhere, the notes losing the focus, another selection,
   another page chosen or Slide Master view, and what it changed is then one step. A slider, the
@@ -1247,7 +1256,9 @@ text open on its slide`, `that removes the slide being typed on ends the session
 - **Undo** in a session with no step of its own left takes back the last step of the document and
   ends the session; typing notes after it begins a new one. During a drag it takes back the drag so
   far, and the drag goes on. Undo and Redo show the page they brought back, or the one page they
-  changed.
+  changed. The Undo button is on as soon as the open session or drag changed something, the first
+  one after opening included. Acceptance: `Undo is on for the first words typed after opening, while
+their box is open` (`toolbar/top-bar.test.ts`).
 - **What is no edit** (the name the tab gives, the font setting, folded sections) is no step, and
   stays through Undo and Redo. Acceptance: `Undo and Redo keep the new name, the font setting and
 folded sections`, `a new name during a text session is no part of its step`, `Slide Master view
@@ -1259,7 +1270,8 @@ closed with no edit keeps the new name`.
 - **Acceptance** (`store/sessions.test.ts`): `a colour picked with a click on a swatch, or typed as
 HEX, is one undo step`, `a pixel picture put in an empty frame is one undo step`, `%s ends the text
 session, and later edits are their own steps`, `another page ends a crop and Edit Points as steps
-too`, `an emptied text box goes in the step that emptied it`, `a slider or the colour picker pressed
+too`, `an emptied text box goes in the step that emptied it`, `New Slide takes an emptied text box
+away, in the step before the slide`, `a slider or the colour picker pressed
 during a text session leaves it open`, `speaker notes: other edits stay out, and typing after an undo
 is one step`, `are steps of their own, a drag one of them, and the session goes on`, `Undo in the box
 never takes back what came beside it with the typing`, `a late part of an earlier step joins it while

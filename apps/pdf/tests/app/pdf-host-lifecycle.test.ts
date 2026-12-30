@@ -91,7 +91,8 @@ it('PDF host installs stable reading identity before load and copies it on Save 
     keys.push(viewStore.getState().readingKey);
     return native(...args);
   });
-  await open();
+  const context = await open();
+  expect(documentStore.getState().file!.bytes).toBe(context.file!.bytes);
   expect(keys[0]).toBe('source-id');
   captureReadingPosition('source-id', {
     page: 0,
@@ -108,6 +109,21 @@ it('PDF host installs stable reading identity before load and copies it on Save 
   expect(viewStore.getState().readingKey).toBe('saved-as-id');
   expect(readReadingPosition('saved-as-id', 1)?.fraction).toBe(0.4);
   expect((await handle!.save({ background: true })).id).toBe('saved-as-id');
+});
+it('PDF save copies the file once, for the shell, which may give its copy away', async () => {
+  await open();
+  const { bytes } = documentStore.getState().file!;
+  const kept = Uint8Array.from(bytes);
+  const copy = vi.spyOn(Uint8Array.prototype, 'slice');
+  const file = await handle!.save();
+  const copies = copy.mock.contexts.filter((from) => from === bytes).length;
+  copy.mockRestore();
+  expect(copies).toBe(1);
+  file.bytes.fill(0);
+  const opened = documentStore.getState().doc;
+  saved({ ...file, bytes: kept.slice() });
+  await waitFor(() => expect(documentStore.getState().doc === opened).toBe(false));
+  expect(documentStore.getState().file!.bytes).toEqual(kept);
 });
 it('PDF user save cancellation occurs before XFA serialization and preserves dirty state', async () => {
   const context = await open(xfaBytes());
@@ -317,6 +333,7 @@ it('PDF generated files after password cancellation open a new tab and preserve 
   const newFile = vi.mocked(context.openNew!).mock.calls[0]![0];
   expect(newFile.id).not.toBe(context.file!.id);
   expect(newFile.name).toBe('image.pdf');
+  expect(newFile.bytes).toBe(generated);
   const output = await PdfDocument.open(newFile.bytes);
   expect(output.pageCount).toBe(1);
   output.dispose();

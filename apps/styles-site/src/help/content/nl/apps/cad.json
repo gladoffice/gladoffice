@@ -48,7 +48,7 @@
     {
       "glyph": "file-output",
       "title": "Opslaan als SVG, PNG of PDF",
-      "text": "Opslaan als schrijft de zichtbare lagen op de gekozen achtergrond met de echte lijnkleuren. De PDF is één vectorpagina op A3-formaat. De PNG is 4096 px aan de lange zijde."
+      "text": "Opslaan als schrijft de zichtbare lagen op de gekozen achtergrond met de echte lijnkleuren. De PDF is één vectorpagina zo lang als een A3-vel. De PNG is 4096 px aan de lange zijde."
     }
   ],
   "sections": [

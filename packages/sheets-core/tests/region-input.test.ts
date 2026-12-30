@@ -99,8 +99,7 @@ it('India groups by two before the last three digits', () => {
     expect(regionValue('123,456', true)).toMatchObject({ v: 123456 })
     for (const text of ['1,23', '123,45,678', '1,234,56,789', '1,23,45', '0,12,345'])
       expect(regionValue(text, true), text).toBeNull()
-    // a CSV field is read as the engine reads it: by three
-    expect(regionValue('1,23,456')).toBeNull()
+    expect(regionValue('1,23,456')).toEqual({ v: 123456, z: '#,##0' })
   }
   useRegionFormats('GB')
   expect(regionValue('1,23,456', true)).toBeNull()
@@ -201,6 +200,9 @@ it("an accounting format's negatives are read as its positives are", () => {
   for (const text of ['Total (12)', '-$ (5)', '- a']) expect(regionValue(text, true)).toBeNull()
 })
 
-it('en-US reads no plain number or date', () => {
+it('en-US reads no typed plain number and no date', () => {
   for (const text of ['1.5', '3/9/2016', '1,5']) expect(regionValue(text, true)).toBeNull()
+  // a CSV field's number has no other reader
+  expect(regionValue('1,234.5')).toEqual({ v: 1234.5, z: '#,##0.00' })
+  for (const text of ['3/9/2016', '1,5']) expect(regionValue(text)).toBeNull()
 })

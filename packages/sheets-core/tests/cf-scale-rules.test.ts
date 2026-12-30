@@ -12,7 +12,8 @@ import {
   expandToPrimitiveOps,
   workbookOperationSchema,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { applyCfRules, type DxfSink } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
+import type { DxfSink } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
+import { applyCfRules } from '@gladoffice/xlsx-gateway/glad/cf-rules'
 
 const SHEET = '<worksheet><sheetData/></worksheet>'
 const dxfs: DxfSink = { internDxf: () => 0 }

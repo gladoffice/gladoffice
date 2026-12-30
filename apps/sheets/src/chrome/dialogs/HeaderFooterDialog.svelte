@@ -4,18 +4,14 @@
      header and footer. Field codes travel verbatim; the quick-insert row types
      them into the focused section. All-empty sections clear that half. -->
 <script lang="ts">
+  import { Tools } from '@univerjs/core'
+  import type { HeaderFooterResult } from '../../renderer/dialog-models'
   import type { HeaderFooterParts } from '../../renderer/edit-journal'
   import { getChrome } from '../context'
   import type { SheetsKey } from '../i18n'
   import Dialog from './Dialog.svelte'
 
-  type SectionKey =
-    | 'header-left'
-    | 'header-center'
-    | 'header-right'
-    | 'footer-left'
-    | 'footer-center'
-    | 'footer-right'
+  type SectionKey = `${'header' | 'footer'}-${'left' | 'center' | 'right'}`
 
   const SECTIONS: readonly (readonly [SectionKey, SheetsKey])[] = [
     ['header-left', 'dlgHfHeaderLeft'],
@@ -36,8 +32,7 @@
 
   const chrome = getChrome()
   const t = $derived(chrome.t)
-  const header = chrome.snapshot.pageLayout.header ?? null
-  const footer = chrome.snapshot.pageLayout.footer ?? null
+  const { header, footer, error: unread } = chrome.actions.headerFooter()
   const values: Record<SectionKey, string> = $state({
     'header-left': header?.left ?? '',
     'header-center': header?.center ?? '',
@@ -46,7 +41,7 @@
     'footer-center': footer?.center ?? '',
     'footer-right': footer?.right ?? '',
   })
-  let error: string | null = $state(null)
+  let error: string | null = $state(unread)
   let focused: SectionKey = 'header-center'
   const inputs: Partial<Record<SectionKey, HTMLInputElement>> = {}
 
@@ -74,10 +69,14 @@
   }
 
   function ok(): void {
-    error = chrome.actions.applyHeaderFooter({
+    if (unread !== null) return
+    const patch: HeaderFooterResult = {
       header: toParts(values['header-left'], values['header-center'], values['header-right']),
       footer: toParts(values['footer-left'], values['footer-center'], values['footer-right']),
-    })
+    }
+    if (Tools.diffValue(header, patch.header)) delete patch.header
+    if (Tools.diffValue(footer, patch.footer)) delete patch.footer
+    error = Object.keys(patch).length ? chrome.actions.applyHeaderFooter(patch) : null
     if (error === null) chrome.closeDialog()
   }
 </script>

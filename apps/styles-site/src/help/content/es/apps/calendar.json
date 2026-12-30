@@ -82,7 +82,7 @@
           "text": "No se muestran asistentes ni recordatorios. El organizador aparece en los detalles, pero no se exporta."
         },
         {
-          "text": "Si un calendario indica una zona horaria que el navegador no conoce, se usa su desplazamiento estándar del archivo, sin horario de verano."
+          "text": "Si el navegador no reconoce una zona horaria, la aplicación consulta las zonas horarias de Windows y las reglas del propio calendario, incluido el horario de verano."
         },
         {
           "text": "No se exportan las fotos de contactos, los tipos de teléfono y correo ni los sitios web."

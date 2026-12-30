@@ -147,7 +147,7 @@ export interface SceneNode {
   params?: Record<string, number>
   /** the recipe's name */
   recipe?: string
-  /** a primitive's material */
+  /** a primitive's material, or a model's where it has only one (a Boolean's result) */
   material?: MaterialSpec
   /** a model's or a recipe's material names (the `slot`s of `material`) */
   slots?: string[]

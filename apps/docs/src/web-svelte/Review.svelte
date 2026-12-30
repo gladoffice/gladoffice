@@ -3,6 +3,7 @@
 <script lang="ts">
   import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+  import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
   import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
   import { TRANSLATE_LANGS, ribbonLangKey } from '@gladoffice/docs-core/ai/translate-langs'
   import { AI_REWRITE_ACK_KEY, type ReviewProps } from './review-props'
@@ -31,6 +32,20 @@
     ['none', 'ribbonRevDisplayNone'],
     ['original', 'ribbonRevDisplayOriginal'],
   ]
+  const PLACES: Record<string, StringKey> = {
+    header: 'ribbonAlsoHeaders',
+    footer: 'ribbonAlsoFooters',
+    footnotes: 'ribbonAlsoFootnotes',
+    endnotes: 'ribbonAlsoEndnotes',
+    comments: 'ribbonAlsoComments',
+    styles: 'ribbonAlsoStyles',
+    numbering: 'ribbonAlsoLists',
+    'building blocks': 'ribbonAlsoBlocks',
+    body: 'ribbonAlsoBody',
+  }
+  const alsoIn = $derived(
+    props.revisionsElsewhere.map(([place, count]) => `${t(PLACES[place]!)} (${count})`).join(', '),
+  )
   $effect(() => {
     if (!props.aiAvailable && props.dropdown === 'translate') props.setDropdown(() => null)
   })
@@ -351,6 +366,7 @@
       {/if}
     </div>
     {#each ['accept', 'reject'] as kind (kind)}
+      {@const revise = kind === 'accept' ? props.onAcceptRevision : props.onRejectRevision}
       <div class="rb-split-wrap">
         {@render opener(
           `${kind}Rev`,
@@ -359,18 +375,15 @@
             count: props.revisionCount,
           }),
           kind === 'accept' ? 'Accept' : 'Reject',
-          !revisionWritable || props.revisionCount === 0,
+          !revisionWritable || (props.revisionCount === 0 && !alsoIn),
         )}
         {#if props.dropdown === `${kind}Rev`}
           <div data-rb-panel="" class="layout-menu">
             {#each [false, true] as all (all)}
               <button
                 data-command={`review.${kind}-${all ? 'all' : 'one'}`}
-                disabled={!revisionWritable || props.revisionCount === 0}
-                onclick={() =>
-                  command(revisionWritable && props.revisionCount > 0, () =>
-                    (kind === 'accept' ? props.onAcceptRevision : props.onRejectRevision)(all),
-                  )}
+                disabled={!revisionWritable || (props.revisionCount === 0 && !(all && alsoIn))}
+                onclick={() => command(revisionWritable, () => revise(all, placesLeft))}
                 >{t(
                   kind === 'accept'
                     ? all
@@ -382,6 +395,7 @@
                 )}</button
               >
             {/each}
+            {#if alsoIn}<p class="also-in">{t('ribbonAlsoIn', { places: alsoIn })}</p>{/if}
           </div>
         {/if}
       </div>
@@ -453,3 +467,11 @@
   </div>
   <div class="ribbon-group-label">{t('ribbonGroupProtect')}</div>
 </div>
+
+<style>
+  .also-in {
+    max-width: 260px;
+    margin: 4px 10px;
+    color: var(--text-muted);
+  }
+</style>

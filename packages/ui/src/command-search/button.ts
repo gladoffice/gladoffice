@@ -52,7 +52,7 @@ export function holdTyping(target: Window): () => string {
  * types, reports Ctrl+Alt on Windows and AltGraph on Linux), or ⌃⌘U on macOS.
  */
 export function isCommandSearchKey(event: KeyboardEvent, mac = IS_MAC): boolean {
-  if (event.shiftKey || event.getModifierState?.('AltGraph')) return false
+  if (isComposing(event) || event.shiftKey || event.getModifierState?.('AltGraph')) return false
   return mac
     ? event.ctrlKey && event.metaKey && !event.altKey && event.code === 'KeyU'
     : event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyQ'

@@ -3,7 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import { Selection, TextSelection } from '@tiptap/pm/state'
 import { blockAt } from './block-numbers'
-import { blockRangePositions } from './protocol'
+import { blockRangePositions } from './doc-utils'
 
 /**
  * In-answer citations: the model links passages as [label](docnav://block/N);

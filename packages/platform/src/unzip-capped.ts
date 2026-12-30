@@ -165,15 +165,12 @@ const DEFAULT_CAPS = {
 
 /**
  * The entries within the caps. `select`: only the entries it picks (by name and declared
- * size) are read and kept; every declaration is still capped and every name checked. A stored
- * entry `view` picks is a view into `bytes`, not a copy (a project's sounds: no second copy of
- * a large file).
+ * size) are read and kept; every declaration is still capped and every name checked.
  */
 export function unzipCapped(
   bytes: Uint8Array,
   caps: UnzipCaps = DEFAULT_CAPS,
   select?: (name: string, size: number) => boolean,
-  view?: (name: string) => boolean,
 ): Record<string, Uint8Array> {
   const entries = centralEntries(bytes, caps.count)
   let total = 0
@@ -204,7 +201,7 @@ export function unzipCapped(
       refuse(`${name} holds ${entry.csize > entry.usize ? 'more' : 'fewer'} bytes than it declares`)
     const data = bytes.subarray(entry.dataStart, entry.dataStart + entry.csize)
     let out: Uint8Array
-    if (entry.method === 0) out = view?.(name) ? data : data.slice()
+    if (entry.method === 0) out = data.slice()
     else if (entry.method === 8) out = inflateWithin(data, entry.usize, name)
     else return refuse(`${name} uses compression method ${entry.method}`)
     if (out.length !== entry.usize)

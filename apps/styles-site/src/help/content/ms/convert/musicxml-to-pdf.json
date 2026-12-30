@@ -44,13 +44,13 @@
       "text": "Tataletak dibuat semula: pemisah halaman, pemisah sistem, jarak, fon dan warna fail tidak digunakan."
     },
     {
-      "text": "Klef dipilih berdasarkan not setiap staf, dan tangkai serta palang not dilukis oleh aplikasi."
+      "text": "Aplikasi menggunakan klef pertama setiap staf atau memilihnya daripada not. Ia melukis tangkai dan palang not."
     },
     {
-      "text": "Nama not ditentukan mengikut tonaliti, jadi ejaan enharmonik seperti G flet dalam tonaliti syap dicetak sebagai F syap."
+      "text": "Ejaan not mengikut fail atau tonaliti."
     },
     {
-      "text": "Penjarian, glissando dan sesetengah hiasan yang jarang digunakan dibuang, dan laporan menyatakan tempatnya."
+      "text": "Penjarian dan glissando dikekalkan untuk eksport MusicXML tetapi tidak muncul dalam PDF."
     }
   ],
   "sections": [

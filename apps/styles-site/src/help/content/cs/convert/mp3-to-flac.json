@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Zvuk MP3 přesně tak, jak se dekóduje, bez další ztráty."
+      "text": "Dekódovaný zvuk ve zvolené bitové hloubce."
     },
     {
       "text": "Vzorkovací frekvence MP3."

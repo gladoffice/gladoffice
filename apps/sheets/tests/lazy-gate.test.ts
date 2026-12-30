@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -19,10 +20,21 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
     file: {
       sessionId: 'session-1',
       sheets: [
-        { id: 'sh1', name: 'Data', rowCount: 10, columnCount: 5, pivotRanges: [] },
+        {
+          id: 'sh1',
+          name: 'Data',
+          rowCount: 10,
+          columnCount: 5,
+          pivotRanges: [],
+          tables: [],
+          cellImages: [],
+        },
         {
           id: 'sh2',
           name: 'Pivot',
+          pivotTables: [{ path: 'report', outputRef: 'A1:C5' }],
+          cellImages: [],
+          tables: [],
           rowCount: 10,
           columnCount: 5,
           pivotRanges: [{ startRow: 0, endRow: 4, startColumn: 0, endColumn: 2 }],
@@ -30,11 +42,14 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
       ],
       visuals: [],
     },
+    pivotDefinitions: new Map([['report', { sourceSheet: 'Other', pageFields: [] }]]),
     editJournal: {
+      ...createEditJournal(),
       cells: new Map(),
       structuralOps: new Map(),
       sheets: { added: new Map(), removed: new Set() },
       visualAdds: [],
+      pivotAdds: [],
       tableAdds: [],
     },
     loadedRanges: new Map(),
@@ -67,7 +82,7 @@ describe('lazyGateError', () => {
     'blocks %s on a pivot sheet and names it',
     (op) => {
       const state = lazyState()
-      const error = lazyGateError(state, { op, sheetId: 'sh2', row: 6, count: 1 })
+      const error = lazyGateError(state, { op, sheetId: 'sh2', row: 3, count: 1 })
       expect(error).toContain('Pivot')
       expect(error).toContain('PivotTable')
       expect(lazyGateError(state, { op, sheetId: 'sh1', row: 6, count: 1 })).toBeNull()
@@ -76,7 +91,6 @@ describe('lazyGateError', () => {
 
   it.each([
     { op: 'delete_rows', row: 20, count: 12 },
-    { op: 'insert_rows', row: 2, count: 1 },
     { op: 'delete_cols', column: 'B', count: 1 },
     { op: 'insert_cols', column: 'B', count: 1 },
   ] as const)('blocks $op on the source sheet of a PivotTable, which the save refuses', (op) => {
@@ -141,10 +155,12 @@ describe('lazyGateError', () => {
   it('blocks merges over a table added this session', () => {
     const state = lazyState({
       editJournal: {
+        ...createEditJournal(),
         cells: new Map(),
         structuralOps: new Map(),
-        sheets: { added: new Set(), removed: new Set() },
+        sheets: { added: new Map(), removed: new Set() },
         visualAdds: [],
+        pivotAdds: [],
         tableAdds: [
           {
             sheetId: 'sh1',
@@ -272,17 +288,19 @@ describe('lazyGateError', () => {
       formulaMode: false,
       flags: { preloadComplete: false },
       editJournal: {
+        ...createEditJournal(),
         cells: new Map(),
         structuralOps: new Map(),
-        sheets: { added: new Set(['new1']), removed: new Set() },
+        sheets: { added: new Map([['new1', { name: 'New' }]]), removed: new Set() },
         visualAdds: [],
+        pivotAdds: [],
         tableAdds: [],
       },
     })
     expect(lazyGateError(state, { op: 'set_filter', sheetId: 'new1', range: 'A1:B5' })).toBeNull()
   })
 
-  it('blocks filter edits on table-owned filters', () => {
+  it("lets a table's filter be set and cleared", () => {
     const state = lazyState({
       filterOrigins: new Map([
         [
@@ -298,7 +316,8 @@ describe('lazyGateError', () => {
         column: 'A',
         values: ['x'],
       }),
-    ).toContain('table')
+    ).toBeNull()
+    expect(lazyGateError(state, { op: 'clear_filter', sheetId: 'sh1' })).toBeNull()
   })
 
   it('blocks set_data_validation until the sheet is indexed', () => {
@@ -371,7 +390,7 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
   }
 
   it('rejects structural ops on a pivot sheet at propose time', () => {
-    const outcome = propose(lazyState(), { op: 'insert_rows', sheetId: 'sh2', row: 8, count: 1 })
+    const outcome = propose(lazyState(), { op: 'insert_rows', sheetId: 'sh2', row: 3, count: 1 })
     expect(outcome.ok).toBe(false)
     if (!outcome.ok) expect(outcome.error).toContain('PivotTable')
   })
@@ -480,8 +499,22 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
       file: {
         sessionId: 'session-1',
         sheets: [
-          { id: 'sh1', name: 'Data', rowCount: 10, columnCount: 5, pivotRanges: [] },
-          { id: 'sh3', name: 'Big', rowCount: 100, columnCount: 26, pivotRanges: [] },
+          {
+            id: 'sh1',
+            name: 'Data',
+            rowCount: 10,
+            columnCount: 5,
+            pivotRanges: [],
+            cellImages: [],
+          },
+          {
+            id: 'sh3',
+            name: 'Big',
+            rowCount: 100,
+            columnCount: 26,
+            pivotRanges: [],
+            cellImages: [],
+          },
         ],
         visuals: [],
       },
@@ -579,8 +612,13 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
   it('allows add_chart over data an earlier fill in the same batch writes', () => {
     // fill/copy run in the same apply lane before the chart; the pre-apply
     // grid cannot show their data, so the numeric probe is skipped.
+    const ctx = lazyContext(lazyState())
+    const read = vi.spyOn(
+      ctx.univerRef.current!.univerAPI.getActiveWorkbook()!.getActiveSheet(),
+      'getRange',
+    )
     const outcome = proposeOperations(
-      lazyContext(lazyState()),
+      ctx,
       [
         { op: 'set_cell', sheetId: 'sh1', address: 'A1', value: 7 },
         { op: 'fill_range', sheetId: 'sh1', source: 'A1:A1', target: 'A1:B3' },
@@ -589,6 +627,7 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
       'test',
     )
     expect(outcome.ok).toBe(true)
+    expect(read).not.toHaveBeenCalledWith('A1:B3')
   })
 
   it('rejects add_chart over set_range data from the same batch', () => {

@@ -55,7 +55,7 @@
       "h2": "Die Alternative: Code & Text",
       "paragraphs": [
         "Sie können auch den Text selbst umwandeln. Wählen Sie Datei › Öffnen mit › Code & Text, dann Datei › Speichern unter… und **JSON (.json)**. Code & Text bietet auch YAML und XML.",
-        "Das Ergebnis unterscheidet sich leicht. Code & Text schreibt leere Zellen als `null`, statt sie auszulassen, und liest `true` und `false` als JSON-Wahrheitswerte. Es benötigt Kommas als Trennzeichen und liest jede zahlenähnliche Zelle als Zahl. Lange IDs mit mindestens 16 Stellen verlieren deshalb die letzten Stellen. Codes mit führenden Nullen bleiben in beiden Apps Text."
+        "Das Ergebnis unterscheidet sich leicht. Code & Text schreibt eine leere Zelle als `null`, statt sie auszulassen, und liest `true` und `false` als JSON-Wahrheitswerte. Es benötigt Kommas als Trennzeichen. Eine lange ID bleibt Text, wenn das Lesen als Zahl sie verändern würde. Codes mit führenden Nullen bleiben in beiden Apps Text."
       ]
     }
   ],

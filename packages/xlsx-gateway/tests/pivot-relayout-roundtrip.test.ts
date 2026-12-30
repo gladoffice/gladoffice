@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
+import { cell, PIVOT, planOf } from './deleted-content-kit'
 
 import {
   createBufferEntrySource,
@@ -116,29 +117,47 @@ function relayout(cachePath: string, rowField: number, rowItems: string[]): Pivo
   }
 }
 
-async function planRelayout(buf: Buffer, update: PivotRefreshUpdate): Promise<MutationPlan> {
-  const source = await createBufferEntrySource(buf)
-  return planCellEditsToXlsx(
-    source,
-    [],
-    [],
-    [],
-    undefined,
-    [],
-    [],
-    [],
-    [],
-    [],
-    null,
-    [],
-    [],
-    [],
-    [],
-    /* pivotAdditions */ [],
-    /* pivotCacheRefreshPaths */ [update.cachePath],
-    [update],
-  )
+function planRelayout(buf: Buffer, update: PivotRefreshUpdate): Promise<MutationPlan> {
+  return planOf(buf, { refreshed: [update.cachePath], updates: [update] })
 }
+
+it('Growth checks shifted cells before writing totals and keeps custom formats', async () => {
+  const sheetName = 'Pivot'
+  const cachePath = 'xl/pivotCache/pivotCacheDefinition1.xml'
+  const update = { sheetName, cachePath, newOutputRef: 'A3:E10' }
+  const refreshed = [cachePath]
+  // The note in A12 moves into the new total row.
+  await expect(
+    planOf(PIVOT, {
+      ops: [{ sheetName, ops: [{ kind: 'remove-rows', index: 9, count: 2 }] }],
+      refreshed,
+      updates: [update],
+    }),
+  ).rejects.toThrow('A10:E10 conflicts')
+
+  const { replaced } = await planOf(PIVOT, {
+    ops: [
+      {
+        sheetName,
+        ops: [
+          { kind: 'insert-rows', index: 0, count: 1 },
+          { kind: 'insert-cols', index: 0, count: 1 },
+        ],
+      },
+    ],
+    refreshed,
+    updates: [{ ...update, newOutputRef: 'B4:F11' }],
+    edits: [{ ...cell(sheetName, 10, 5, 184400), style: { numberFormat: '0.0000' } }],
+  })
+  expect(replaced.get('xl/pivotTables/pivotTable1.xml')).toContain('ref="B4:F11"')
+  expect(replaced.get('xl/worksheets/sheet2.xml')).toMatch(/<c r="F11"[^>]*><v>184400<\/v>/)
+  expect(replaced.get('xl/styles.xml')).toContain('formatCode="0.0000"')
+})
+
+it('an unrelated edit leaves the PivotTable and its cache untouched', async () => {
+  const plan = await planOf(PIVOT, { edits: [cell('Pivot', 0, 7, 'sales')] })
+  expect(plan.touchedEntries.filter((path) => path.startsWith('xl/pivot'))).toEqual([])
+})
 
 describe('relayout round trip over a pivot the gateway built', () => {
   it('accepts a second layout edit after the first save set refreshOnLoad', async () => {
@@ -212,26 +231,24 @@ describe('relayout round trip over a pivot the gateway built', () => {
   it('keeps a custom data-field number format through a layout edit', async () => {
     const values = [{ fieldIndex: 2, agg: 'sum', numFmt: '#,##0.0 "kr"' }] as const
     const initial = await fixture()
-    const addPlan = await planAdd(initial, { ...ADDITION, values: [...values] })
+    const addPlan = await planAdd(initial, ADDITION)
     const cachePath = [...addPlan.added.keys()].find((path) =>
       /^xl\/pivotCache\/pivotCacheDefinition[^/]*\.xml$/.test(path),
     )!
     const withPivot = await materialize(initial, addPlan)
     const update = relayout(cachePath, 1, ['A', 'B'])
-    const plan = await planRelayout(withPivot, {
-      ...update,
-      relayout: { ...update.relayout!, values: [...values] },
+    const plan = await planOf(withPivot, {
+      refreshed: [cachePath],
+      updates: [{ ...update, relayout: { ...update.relayout!, values: [...values] } }],
+      edits: [{ ...cell('Data', 3, 6, 200), style: { numberFormat: '0.0000' } }],
     })
     const tablePath = [...plan.replaced.keys()].find((path) =>
       /^xl\/pivotTables\/[^/]+\.xml$/.test(path),
     )!
     expect(plan.replaced.get(tablePath)).toMatch(/<dataField\b[^>]*?numFmtId="164"/)
-    const styles = await (
-      await JSZip.loadAsync(await materialize(withPivot, plan))
-    )
-      .file('xl/styles.xml')!
-      .async('string')
-    expect([...styles.matchAll(/<numFmt /g)]).toHaveLength(1)
+    const styles = plan.replaced.get('xl/styles.xml')
+    expect(styles).toContain('numFmtId="164" formatCode="#,##0.0 &quot;kr&quot;"')
+    expect(styles).toContain('numFmtId="165" formatCode="0.0000"')
   })
 
   it('refuses a layout edit over a header caption typed in Excel', async () => {

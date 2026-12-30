@@ -171,6 +171,74 @@ describe('IndexedDB durability', () => {
     await storage.close()
   })
 
+  it('the parts of a file an older tab removed or stored whole are swept, and no others', async () => {
+    const storage = new IndexedDbStorage('sweep-test', () => factory)
+    await storage.keys('files')
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = factory.open('sweep-test')
+      open.onsuccess = () => resolve(open.result)
+    })
+    const file = (id: string) => ({ ...document(), id })
+    const tx = db.transaction(['files', 'autosaves', 'settings'], 'readwrite')
+    for (const store of ['files', 'autosaves'])
+      for (const id of ['kept', 'removed', 'replaced']) {
+        const settings = tx.objectStore('settings')
+        const head = { ...file(id), bytes: { parts: 6 } }
+        settings.put(file(id).bytes.slice(0, 4), [0, store, id, 0])
+        settings.put(file(id).bytes.slice(4), [0, store, id, 4])
+        // the older tab knows neither the parts nor the head of a recovery copy
+        if (store === 'autosaves') settings.put(head, [id])
+        else if (id === 'kept') tx.objectStore(store).put(head, id)
+        if (id === 'replaced') tx.objectStore(store).put(file(id), id)
+      }
+    tx.objectStore('settings').put({ value: 1 }, 'a setting')
+    await new Promise((resolve) => (tx.oncomplete = resolve))
+    await storage.sweep()
+    const keys = db.transaction('settings').objectStore('settings').getAllKeys()
+    await new Promise((resolve) => (keys.onsuccess = resolve))
+    // a recovery copy whose head is there may be work nobody has seen since
+    expect(keys.result).toEqual([
+      'a setting',
+      [0, 'autosaves', 'kept', 0],
+      [0, 'autosaves', 'kept', 4],
+      [0, 'autosaves', 'removed', 0],
+      [0, 'autosaves', 'removed', 4],
+      [0, 'files', 'kept', 0],
+      [0, 'files', 'kept', 4],
+      ['kept'],
+      ['removed'],
+    ])
+    for (const store of ['files', 'autosaves'] as const)
+      for (const id of ['kept', 'replaced']) expect(await storage.get(store, id)).toEqual(file(id))
+    db.close()
+    await storage.close()
+  })
+
+  it('the list of recovery copies passes over the ones it cannot read only for who asks', async () => {
+    const storage = new IndexedDbStorage('damaged-test', () => factory)
+    const platform = createPlatform({ storage })
+    await platform.autosave.put({ ...document(), id: 'older' })
+    await platform.autosave.put({ ...document(), id: 'newer', lastModified: 20 })
+    await platform.autosave.put({ ...document(), id: 'unread' })
+    // a record that lost its bytes, and one the browser refuses to hand out
+    await storage.write([{ store: 'autosaves', key: 'empty', value: { id: 'empty', name: 'a' } }])
+    const get = IDBObjectStore.prototype.get
+    vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementation(function (
+      this: IDBObjectStore,
+      key,
+    ) {
+      if (key === 'unread') throw new DOMException('Failed to read', 'UnknownError')
+      return get.call(this, key)
+    })
+    await expect(platform.autosave.list()).rejects.toThrow()
+    const unreadable: string[] = []
+    const read = await platform.autosave.list((id) => unreadable.push(id))
+    expect(read.map(({ id }) => id)).toEqual(['newer', 'older'])
+    expect(unreadable.sort()).toEqual(['empty', 'unread'])
+    expect((await storage.keys('autosaves')).sort()).toEqual(['empty', 'newer', 'older', 'unread'])
+    await storage.close()
+  })
+
   it('a removed file leaves the recovery copy in parts of the same document', async () => {
     const storage = new IndexedDbStorage('same-id-test', () => factory)
     const file = { ...document(), bytes: new Uint8Array(PART + 1).fill(7) }

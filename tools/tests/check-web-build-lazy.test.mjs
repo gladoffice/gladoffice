@@ -95,6 +95,12 @@ test('Docs fails the build when its navigation pane, text-file, chart, shape-gal
     '/r/apps/docs/src/web-svelte/ContextMenu.svelte',
     '/r/packages/platform/src/agent-surface.ts',
     '/r/packages/platform/src/op-catalog.ts',
+    '/r/apps/docs/src/renderer/ai/document-writing.ts',
+    '/r/packages/docs-core/src/ai/protocol.ts',
+    '/r/packages/docs-core/src/ai/protocol/context.ts',
+    '/r/packages/docs-core/src/ai/doc-writer.ts',
+    '/r/packages/docs-core/src/ai/tools/tool-helpers.ts',
+    '/r/node_modules/buffer/index.js',
   ]
   const report = {
     modules: {

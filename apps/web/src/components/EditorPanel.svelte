@@ -4,7 +4,6 @@
   import { t } from '../i18n/runtime.svelte'
   import { editorPageUrl } from '../editor-page-url'
   import { pageEditors } from '../page-editors'
-  import EditorChoiceStrip from './EditorChoiceStrip.svelte'
   import ErrorReport from './ErrorReport.svelte'
   import {
     workspace,
@@ -113,7 +112,9 @@
       <notice.default {tab} fonts={tab.fontReport} />
     {/await}
   {/if}
-  <EditorChoiceStrip {tab} />
+  {#await import('./EditorChoiceStrip.svelte') then strip}
+    <strip.default {tab} />
+  {/await}
   {#if tab.openElsewhere}
     <!-- the file is edited in another window (docs/spec/shell.md, Same file in several windows) -->
     {#await import('./OpenElsewhereStrip.svelte') then strip}

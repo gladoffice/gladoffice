@@ -88,18 +88,19 @@ formula keeps the grid's last result").
 - What the person does while a plan waits (rows that stream in, results, Goal Seek's
   recalculations) stops it there, a header or a page setup as much as a cell
   ([agent-rpc.md](agent-rpc.md), Places). Nothing is rolled back then: the part of the plan that
-  landed stays, the tool says so, and Undo run is not offered for it. Univer has one undo step for
-  the open plan and puts what the person does meanwhile into the same step, so taking back the plan
-  would take the person's words with it. For the same reason one Ctrl/Cmd+Z of the person's takes
-  back both.
+  landed stays, the tool says so, and Undo run is not offered for it. The assistant's change goes
+  only to its own entry of the history, and each edit of the person's to one of its own (decision
+  2026-12-25): the first Ctrl/Cmd+Z takes back the person's, the next the part of the plan.
 - Goal Seek stopped by the person leaves no guess behind: the changing cell gets its number back
   while it still holds the last guess. When the person typed in that very cell, theirs stays.
 - An operation of a plan changes the workbook before its first wait, or in parts of its own after
   one: `every operation changes the workbook and tells of it before its first wait`.
 - A plan that fails part-way (an operation the grid refuses after others landed) is
-  rolled back with the batch's own undo item: the workbook is unchanged and the tool
-  says so. Only when the batch was too large for the undo history does the result
-  say that the part before the failure stayed. The rollback also drops what the plan
+  rolled back with the batch's own undo item. The tool reports the unchanged workbook
+  and Redo cannot restore the refused edits. Only when the batch was too large for the undo history does the result
+  say that the part before the failure stayed: such a plan has no entry of its own, so neither the
+  rollback nor Undo run takes anything back, the person's last edit least of all (`a plan that
+grows too large for the history in a later part`). The rollback also drops what the plan
   registered for the save: a table it added frees its name and range again, as Ctrl/Cmd+Z
   on an added table does.
 - `mergeCells` keeps the first value of the range and clears the others, as the ribbon does. Its
@@ -108,10 +109,23 @@ formula keeps the grid's last result").
 the cleared cells in its result, not in a toast`.
 - A table and the sheet's auto-filter never overlap: a table keeps its own filter, and
   the save refuses a table over the sheet auto-filter. `addTable` (and Home › Format as
-  Table) over the auto-filter is refused with the workbook unchanged, `setFilter` over a
-  table is refused, and `setFilterCriteria` on a sheet whose only filter is a table's
-  says that table filters cannot be set yet. Such a batch used to leave the workbook
-  unsaveable (recovery and Save As failed).
+  Table) over the auto-filter is refused with the workbook unchanged, and so is `setFilter` over
+  a range that reaches beyond a table; in a table it means the table's filter. Such a batch used to
+  leave the workbook unsaveable (recovery and Save As failed). Which filter an op means:
+  editors/spreadsheet-screen.md, The filters of a sheet and its tables.
+- **Names of new tables and PivotTables.** Without a name a table is Table1, Table2, … and a
+  PivotTable Pivot1, Pivot2, … (PivotTable1, … in `sheet apply`): the first that is free
+  (`@gladoffice/sheets-core/free-name`). Taken are the names of the file and of the session, in any
+  case; a table and a defined name never share one, PivotTables have a list of their own. A name that
+  is given and taken is refused at once, for a defined name too, also from Name Manager. Until
+  2026-12-24 only the session's names counted, so a table made in a file with a Table1 left the
+  workbook unsaveable. A sheet copy names copies of session tables at once (`Sales_2`, `Sales_3`, …)
+  and the save names copies of file tables from the names still free. Undoing the copy frees its table
+  names. Acceptance (`apps/sheets/tests/workbook-names.test.ts`): `Undo of a sheet copy frees its table names`, `a table made in a
+file that has a Table1 gets the next free name, and the file saves`, the same for a PivotTable,
+  `a name of the user that is taken is refused where it is given`; `sheet apply`
+  (`packages/cli/tests/xlsx-gateway-ops.test.ts`): `a table gets a name that no table and no defined
+name has, in any case`.
 - Deleting rows or columns is never refused for a formula: one that reads only deleted cells
   becomes `#REF!`, as in Excel, in the grid and in the saved file (decision 2026-12-24).
 - `formatRange` alignment maps to the grid's own values (`right` is the facade's
@@ -120,10 +134,11 @@ the cleared cells in its result, not in a toast`.
   cell keeps its formula in the grid and in the saved file (test: "assistant format ops
   keep formulas", "set_hyperlink keeps the formula"). They used to rewrite each cell with
   its value.
-- Inserting or deleting rows, columns or cells on a sheet a file PivotTable reads
-  its data from is refused before it applies (AI ops and the grid's own row/column
-  commands alike, from the pivot definitions loaded at open): the save cannot
-  rewrite the pivot cache's source range, so such a change used to leave the
+- Inserting columns or cells, or deleting rows, columns or cells, on a sheet a PivotTable
+  reads its data from is refused before it applies (AI ops and the grid's own row/column
+  commands alike, from the pivot definitions loaded at open). Inserted rows alone are taken:
+  the source goes with them (editors/spreadsheet-screen.md, A new PivotTable). The save
+  rewrites the pivot cache's source range for nothing else, so such a change used to leave the
   workbook unsaveable (recovery and Save As failed). The save's own refusal, as a
   backstop, is shown translated.
 - `read_range` over cells past the sheet's data extent answers with the part inside
@@ -137,8 +152,11 @@ the cleared cells in its result, not in a toast`.
   cell whose model value is text that parses as a number is marked (digits with an
   optional sign, thousands commas, decimals, exponent or `%`); a formula's result is not
   (`read_range marks a number stored as text with a leading apostrophe`).
+- `read_sheet_features` reports the current view, print settings and manual breaks with edits applied
+  (`the assistant reads the current page setup and breaks`, `06-views-freeze-split opens with its saved features on No grid, zoom 150`).
 - `read_sheet_features` also lists the sheet's Excel tables (name, range and column
-  names; a table added this session reads its names as the save writes them), so the
+  names as saved), including tables without a header row (`17-tables opens with its saved features on Staff`).
+  It uses workbook names so the
   table ops (`addTableRow`, `deleteTable`, …) can name a table the run did not create
   (`read_sheet_features reports the live table name range and columns`).
 - Undo: Univer's history has no public way to merge entries, so each tool call is
@@ -146,7 +164,11 @@ the cleared cells in its result, not in a toast`.
   native undo for them while they are still the newest entries of the workbook's
   history; after a manual edit it answers `not-latest` and the user undoes with
   Ctrl/Cmd+Z in order. Replacing the source (opening another file in the tab)
-  makes earlier runs `gone`.
+  makes earlier runs `gone`, and so does an edit of the run that was too large for the history: it
+  would stay while the smaller ones go (`a run with a plan too large for the undo history is not said
+to be undone, and its other plan stays too`). What an op changes beside the grid (page settings, protection,
+  theme, tables, PivotTables) is in the step as it is for the ribbon
+  (editors/spreadsheet.md, One undo step); no op restores it by itself.
 - The dock asks "Allow this action?" for a large deletion or overwrite only when the
   batch passes the same checks `propose_operations` applies (the DSL, the pivot-source
   and other gates); a batch that would be refused is
@@ -186,20 +208,63 @@ laid out as printed, or, while the workbook still loads, the call answers "busy"
 
 ## Editor operations
 
-`propose_operations` takes the workbook DSL (`packages/xlsx-gateway/src/domain/workbook-dsl.ts`),
+`propose_operations` takes the workbook DSL (`packages/xlsx-gateway/src/glad/workbook-dsl.ts`),
 the one op catalog shared by the dock, the harness and the CLI (`gladoffice sheet apply`). An op
 added for the editor runs the editor's own command or store function, records what the save
 needs in the edit journal, and is one step of the run's undo. Ops the CLI cannot apply headless
 are listed in `REFUSED_DSL_OPS` (or `refusedOpVariant` for a variant of a supported op) and
 answer "not available headless … use the GladOffice app".
 
-- `moveRange` moves a block, also to another sheet: the engine expands it to `copyRange` and
-  `clearRange`, so formulas elsewhere that read the block do not follow it.
+- In the editor, CLI and MCP, `moveRange` uses the save's `move-range` step, like Cut and Paste in Excel.
+  The destination can overlap the source or be on another sheet. Formulas keep reading the same
+  cells. References across sheets, names, conditional formats, validations, charts and tables
+  follow as on save. CLI and MCP moves carry hyperlinks and notes, replacing those at the
+  destination. Discussions move within a sheet. Moving one across sheets or using `setNote`
+  on it is refused before writing. The move carries whole source merges, removes merges it overwrites and
+  refuses to split a merge at either edge. Later ops see the moved cells. Acceptance (`packages/cli/tests/xlsx-moved-cells.test.ts`):
+  `moveRange carries overlapping cells and their references through the batch`,
+  `moveRange keeps references across sheets`, `moveRange carries internal and web links across sheets`,
+  `moveRange replaces notes within and across sheets`, `setNote refuses a discussion without writing`.
+  The editor runs the grid's own move (`op-executor/range-move.ts`) in the batch's single undo step.
+  It writes single cells and formats after all moves of a batch, so it refuses a move after a write
+  or format of its source or target, or after a formula that reads the moved cells, and says to put
+  the move first. It also refuses what the grid's move cannot do: a source sheet with a PivotTable,
+  a target over one, part of an array formula, a table laid over another, a workbook that is not
+  loaded whole. A refusal at any op takes the whole batch back. Acceptance
+  (`apps/sheets/tests/undo-delete-save.test.ts`): `assistant moves overlapping cells before replacing text and saves their references`,
+  `assistant carries a merge and references across sheets`, `assistant moves a merge by one column`,
+  `assistant rolls back a move before a split merge`, `assistant is refused a move of %s`.
+  The editor, CLI and MCP refuse a cross-sheet move containing a whole table or touching its header
+  or totals, naming the table and suggesting `copyRange`. Body cells alone can move. This includes
+  tables added or shifted earlier in the batch (`A batch cannot move a table after inserting a row`,
+  `A batch cannot move the header of a table it just added`). A table deleted earlier in the
+  batch no longer counts (`A batch can move the cells of a table it deleted`).
 - **Paste Special** is `copyRange` with `paste` (`all` by default, `values`, `formulas`,
-  `formats`) and `transpose`. Values paste computed results, formulas paste formulas and
+  `formats`) and `transpose`. In CLI and MCP, Paste All replaces the destination link with the
+  source link or clears it when absent (`copyRange Paste All replaces and clears links`). Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
   source's, keeping its contents: a formula stays, in the grid and in the saved file, and
-  the selection, merges and conditional formats are left alone. The app's own Paste
+  the selection and merges are left alone. Paste All also replaces the whole cell format,
+  including the number format, clearing it for an unformatted source cell
+  (`Paste All replaces and clears cell formats`). Paste All replaces validation and
+  conditional formats. The assistant and CLI replace only coverage inside the target.
+  A transposed copy gives a rule with relative references its own pasted ranges and turns
+  its formulas like cell formulas about the rule's origin, even for identical coverage
+  (`transpose turns validation and conditional formulas`). Otherwise a same-sheet copy
+  keeps the rule together, rebasing formulas when its origin changes and leaving identical
+  coverage untouched.
+  They create shifted rules on another sheet. Grid copies use Univer's clipboard hooks,
+  including repeated and filtered pastes. Grid copies shift conditional formulas and
+  validation bounds from the rule's origin. Cuts keep references to cells left in place
+  (`%s on %s pastes validation bounds from inside a rule`). In the grid, Formats takes only conditional
+  formats of the two, Values and Formulas neither. Cuts across sheets show the saved rules
+  immediately, omitting plain formats that would need a new sheet reference. The rules
+  share the cells’ undo step. Formats alone is refused headless.
+  Acceptance (`table-paste.test.ts`): `%s keeps one scale and trims the other rule`,
+  `%s carries cell rules through Undo, Redo and reopen`,
+  `a cut after a copy saves each part once and drops a format reading the old sheet`.
+  Acceptance: `copy keeps one scale and trims the other rule`, `Paste All replaces rules and shifts relative bounds`,
+  `a cut across sheets splits rules and carries their references back`. The app's own Paste
   Special › Format (ribbon, context menu, paste options) keeps formulas the same way: every
   formats paste writes the styles as a local-only style mutation that Univer's formula
   controllers skip. Its undo is the same mutation from one snapshot per cell: the cell
@@ -211,8 +276,12 @@ answer "not available headless … use the GladOffice app".
   an agent's formats paste closes the popup, as Univer's own commands do, so that Format
   never rolls back the agent's step.
   As with every style change, Univer re-reads a cached text result's type (`="00123"`
-  shows 123 until recalculated). Transpose swaps the target's size and shifts each formula by
-  its own cell's move. A filtered copy cannot transpose or paste formats. Headless, `formats`
+  shows 123 until recalculated). Transpose swaps the target's dimensions. A fully relative reference
+  swaps its row and column distances from the formula cell, including both corners of a
+  fully relative range. References and ranges with any absolute part shift as in a plain
+  copy, following LibreOffice. Microsoft documents no different rule for mixed references.
+  A reference outside the grid becomes `#REF!`. Acceptance: `transpose swaps relative offsets and keeps anchored ranges on their axes`. If a shifted formula would freeze the grid, Sheets refuses the copy and
+  tells the assistant why. A filtered copy cannot transpose or paste formats. Headless, `formats`
   is refused and `values` over formula cells is rejected (the CLI holds no formula results).
 - **removeDuplicates** `{sheetId, range, hasHeader?, columns?}` runs the ribbon's Remove
   Duplicates core (`remove-duplicates.ts`): first occurrence kept, text compared
@@ -224,15 +293,30 @@ answer "not available headless … use the GladOffice app".
   `setFilterCriteria`) takes the local engine's result, the batch's edits applied
   (`withFormulaValues`); the file's stored results are not read. The op is refused, the cells
   named, where the engine gives an error, where the formula holds what the engine cannot
-  compute, as `sheet check` finds it (`dropBeyondEngine`: `=IFERROR(AGGREGATE(…),0)` is 0 there),
+  compute, as `sheet check` finds it (`countedResults`: `=IFERROR(AGGREGATE(…),0)` is 0 there, and `=C2*2` over it 0 too),
   or where the batch has moved rows, columns or sheets; it never reads an empty value. A filter
   takes an error as a value like any other. `sortRange` keys, pivots, charts and
   `convertToValues` leave out the same formulas (`computedValues`). Acceptance (`packages/cli/tests/xlsx-op-values.test.ts`):
   `removeDuplicates compares and moves the results of formulas`, `a formula's value counts the
 batch's earlier edits`, `a filtered copy, a subtotal and a filter read the results of
 formulas`, `an op that cannot have a value of a formula is refused and writes nothing`, `an op that
-decides by a formula the engine cannot compute is refused and names the cells`, `a filter
+decides by a formula the engine cannot compute is refused and names the cells`, `an op that decides
+by a formula that reads one the engine cannot compute is refused and names the cells`, `a filter
 takes the error of a formula as a value like any other`.
+- **Formulas of the file headless.** Every op reads a cell of a shared formula with its own
+  formula (`readWorkbook` writes the group out), as Excel and the grid show it. The cells of an array
+  formula or a data table have no formula of their own: `sortRange`, `moveRange`, `copyRange`,
+  `fillRange` (its source) and `removeDuplicates` over them are refused, the first cell named. The
+  first cell alone of a spilling formula (`SORT`, `FILTER`…) can be copied, as its copy spills
+  again, and `copyRange` with `paste: "values"` or a filter copies results. `sortRange` takes one in
+  a single cell along. Acceptance (`packages/cli/tests/xlsx-moved-cells.test.ts`):
+  `sortRange takes an array formula in one cell along as one`,
+  `sortRange takes each cell of a shared formula with its row`,
+  `… reads the formula of a shared cell`,
+  `convertToValues finds the cells of a shared formula, findReplace leaves them`,
+  `rows, columns, names and copies of sheets keep a shared formula`,
+  `… is refused over the results of an array formula or a data table`,
+  `an array formula in one cell cannot be copied as an ordinary one, a spilling one can`.
 - **mergeCells** headless does what the grid's merge does: the merged cell takes the first value
   of the range and the other cells are cleared, as values left under a merge are out of sight
   and still count in sums. The answer warns with the cleared cells (`mergeCells keeps the first
@@ -254,14 +338,27 @@ one step`).
   `{sheetId, range, groupBy, columns, function}` runs the Subtotal dialog's core (`insertSubtotals`, now with several value
   columns); it inserts rows, so it is structural and carries the full-load and pivot-sheet
   gates. Headless all three run (see Headless editor ops below).
-- **protectSheet** `{sheetId, protected}` takes no password and no list of what stays allowed
-  yet: both are refused, so that no sheet passes as locked with a password it does not have
-  (`refuses a sheet password instead of dropping it`).
+- **protectSheet** `{sheetId, protected, allow?}`. `allow` names what stays permitted on the
+  protected sheet, by the 15 permissions of Excel's Protect Sheet dialog
+  (`SHEET_PROTECTION_PERMISSIONS`). What it leaves out is as that dialog starts: cells can be
+  selected, the rest is locked. Without `allow` a sheet keeps the permissions it has, in the
+  file or from an earlier op. `allow` with `protected: false` is refused.
+  No op takes a password (agent-editors.md, Not offered; `refuses a sheet password instead of
+dropping it`). A password beside protection that is off guards nothing: it goes when the protection is
+  switched on (`drops a password beside protection that is off when it is switched on`). On a sheet the
+  file protects with a password, an op neither removes the
+  protection nor changes its permissions, which would drop the password: the refusal names a
+  program that takes the password. Such a sheet's cells are not unlocked (`formatRange` with
+  `locked: false`) and its edit ranges not set by an op either, as Excel refuses both: `nothing opens
+cells of a sheet protected with a password, and other formats go through`.
+  Tests: `protectSheet writes what stays permitted, and a later op without allow keeps it`,
+  `protectSheet leaves a sheet with a password as it is` (CLI), `a sheet with a password keeps its
+protection and permissions`, `a save writes the permissions of protectSheet beside those the dialog
+starts with` (app).
 - **protectWorkbook** `{protected}` and **setAllowEditRanges** `{sheetId, ranges}` run the
   Review › Protection cores (`protection-actions.ts`) the ribbon and the Allow Edit Ranges
   dialog use: the structure lock and the sheet's range list are save payloads in the journal;
-  password-bearing elements are refused. The ops add the undo step the ribbon's toggle does not
-  take, so Undo run reverts them. Headless `protectWorkbook` writes `workbookProtection`
+  password-bearing elements are refused. Headless `protectWorkbook` writes `workbookProtection`
   through the gateway; `setAllowEditRanges` is refused (the CLI does not read the ranges).
 - **applyCellStyle** `{sheetId, range, style}` applies a Home › Cell Styles gallery style.
   The presets moved to the gateway domain (`cell-styles.ts`) so the ribbon, the dock and the CLI
@@ -269,8 +366,7 @@ one step`).
 - **setTheme** `{theme?, colors?, fonts?}` runs Page Layout › Themes (`applyWorkbookTheme`,
   shared with the ribbon): the schemes are journaled for the save's theme rewrite and
   theme-provenance styles re-resolve at once. Ids are the editor's presets, checked when the
-  batch is proposed; the op adds an undo step restoring palette, fonts and styles. Headless it
-  is refused.
+  batch is proposed. Headless it is refused.
 - **setTabColor** `{sheetId, color}` (null removes) runs Univer's tab color command and records
   the color in the sheet's page-setup journal state; the gateway writes it as
   `<sheetPr><tabColor>` (the app had no tab color save before), and the CLI writes it the same
@@ -279,9 +375,7 @@ one step`).
   Edit PivotTable dialog's path: the pivot whose output holds `cell` is checked as the dialog
   checks it (`pivotEditTarget`, no report filters, calculated fields, groupings or filters yet)
   and relaid out over its own source in place (`applyAiPivotAdd` with the relayout), the
-  layout rules shared with `addPivot`. The journal's cache refresh and new definition, and the
-  output's bounds, get an undo step (the dialog's apply has none); the grid writes undo
-  natively. Headless it is refused.
+  layout rules shared with `addPivot`. Headless it is refused.
 - **goalSeek** `{sheetId, setCell, toValue, byCell}` runs the Goal Seek dialog's solver
   (`solveGoalSeek`, now addressable to a sheet); its guesses are journaled writes inside the
   run's batch, so the run's undo reverts them; without a solution the op fails and `byCell` keeps
@@ -307,7 +401,21 @@ one step`).
   one-key rules (blanks last in both directions, numbers before text before booleans, a
   stable sort). Every key must lie inside `range` and name a different column. The same
   comparator (`computeSortedRowOrder`) serves the per-cell preview path, the range-level
-  executor and the CLI's sort with row-local formulas, so all three order rows alike.
+  executor and the CLI's sort, so all three order rows alike.
+  In the CLI and MCP, filtered-out rows stay in place. Manually hidden rows take part
+  (`sortRange skips filtered rows and sorts manually hidden rows`).
+  The CLI and MCP refuse to move a row through merged cells in the sort range. A merged
+  header excluded from the sort stays in place
+  (`sortRange refuses to hide data under a merge but allows a merged header`).
+  In the CLI and MCP each cell goes whole, as in the grid's own Sort (the save's `sort-rows`): its
+  format, its note and its link go with it, those of the file and those the batch gave before the
+  sort. Validations, conditional formats and sparklines stay where they are, and so does a link over
+  several cells. The assistant's `sort_range` in the editor still moves values only. Acceptance
+  (`packages/cli/tests/xlsx-moved-cells.test.ts`):
+  `sortRange takes the formats of the cells along, also those the batch gave before it`,
+  `sortRange takes notes and links along, and leaves rules where they are`,
+  `sortRange and … go in one batch`,
+  `sortRange orders a sheet the same batch made and filled`.
 - **addImage** in the dock inserts a picture the user attached to the Send:
   `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
   only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before
@@ -355,6 +463,20 @@ and columns`.
 
 From the documents-and-sheets trial (2026-12-11). No feature switch: these fix existing ops.
 
+- **Lines beside a PivotTable.** The CLI and MCP insert and delete rows and columns above and beside
+  a PivotTable, which goes along; one that would go into it or out of it is refused, as in Excel
+  (`rows and columns go in and out beside a pivot on another sheet than its source, not inside`).
+  The CLI and gateway protect the report filters and the blank row above the body as part of the
+  same block (`Inserting above moves both filters and deleting the gap fails`,
+  `sheet apply protects a report filter after inserting rows`).
+  The same check applies to rows inserted by a subtotal (`a subtotal cannot insert rows inside a PivotTable on another sheet`).
+  The grid uses the same rule for whole rows and columns (editors/spreadsheet-screen.md).
+  The source can share the output sheet (`inserting above a pivot on its source sheet moves both ranges`).
+- A save checks room for a growing PivotTable and writes its new extent after moving rows
+  and columns, before writing the totals. A layout edit and the cells share the same list of
+  number formats. An untouched PivotTable stays byte for byte
+  (`packages/xlsx-gateway/tests/pivot-relayout-roundtrip.test.ts`,
+  `Growth checks shifted cells before writing totals and keeps custom formats`).
 - **Pivot cells as Excel lays them out.** `addPivot` writes its cached cells where Excel and
   LibreOffice put them when they refresh the pivot, so a refresh moves nothing and a chart on
   the pivot's cells keeps its range (`buildPivotLayout`, shared by the editor and the CLI).
@@ -366,7 +488,11 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   captions in the header row), `firstDataRow` is the number of header rows and
   `firstDataCol` the number of row-label columns. With one row field (compact layout) the
   definition carries `rowHeaderCaption` and `colHeaderCaption` with the field names, so Excel
-  shows the same words where it would say Row Labels and Column Labels.
+  shows the same words where it would say Row Labels and Column Labels. Report filters
+  (`pageFields`) stand above the body: from the target cell on a row each (the field, then
+  the chosen item or `(All)`), then a blank row; `<location>` stays the body alone, and all
+  of it must fit beside the source and other pivots (`placePivot`,
+  `packages/xlsx-gateway/src/glad/pivot-place.ts`, for the editor and the CLI).
 - **Pivot number format.** A value's `numFmt` is applied to every value cell of the pivot,
   grand totals included, with or without a column field. The pivot's data field names the
   same format: a built-in one by its id, any other by the `<numFmt>` it adds to
@@ -404,7 +530,9 @@ or range such as A1:E10 or Sheet!A1:E10`), never with the pattern the check uses
   when both are given. A chart reads one block of cells, so columns apart (`A1:A5,C1:C5`) are
   refused in words that name the fix: one block, then `editChart` `seriesData` for the rest.
   `addChart.columns` charts only the columns of the block it names (`["A", "C"]`: labels, then
-  one series each), in the app, CLI and MCP alike.
+  one series each), in the app, CLI and MCP alike. The assistant reads the block during planning
+  only if it is loaded and no earlier bulk write in the batch will change it
+  (`allows add_chart over data an earlier fill in the same batch writes`).
 - **Enum values get a guess too.** A value outside an op field's choices (`operator: "less"`)
   gets `did_you_mean` by spelling or by the choice it starts (`lessThan`), from the same helper.
 - **Pivots next to layout ops.** A new pivot pins its source and output coordinates, so a batch
@@ -417,6 +545,11 @@ or range such as A1:E10 or Sheet!A1:E10`), never with the pattern the check uses
   failure and the message. An unknown op name gets `did_you_mean` by spelling, or by the
   common name it stands for (`setNumberFormat` → `formatRange`, `setHeading` →
   `applyCellStyle`); the typo helper is the one in `@gladoffice/platform/op-catalog`.
+- **Hidden rows.** `sheet read` keeps the values and counts hidden rows in the returned range
+  in `features.hiddenRows`. With `zeroHeight`, missing row elements count as hidden. HTML and PDF
+  omit those rows, CSV keeps them, and `inspect` counts only hidden cells with content
+  (`sheet read and exports distinguish absent rows from visible empty rows under zeroHeight`
+  in `packages/cli/tests/hidden-data.test.ts`).
 - **`sheet read` lists conditional formats.** `features.conditionalFormats` is a list of rules,
   each `{ range, type, operator?, formulas?, text?, colors?, iconSet?, style? }` (`style` in the words
   `--formats` uses: bold, fillColor, fontColor, …), instead of a count.
@@ -426,6 +559,7 @@ Acceptance (test names):
 - `packages/xlsx-gateway/tests/pivot-layout-excel.test.ts › a pivot with a column field has
 the caption row Excel writes`, `the location and first rows match the baked cells`.
 - `packages/cli/tests/xlsx-trial-ops.test.ts › addPivot writes cells a refresh does not move`,
+  `addPivot puts its report filters above the body`,
   `addPivot applies numFmt to every value cell`, `addPivot and listRef take a sheet-qualified
 range`, `a malformed range is refused in words`, `addPivot rides with column widths and
 names the op that moves rows`, `sheet not found and unknown ops suggest the closest name`,
@@ -463,7 +597,7 @@ Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an exi
   no R²) in the series before its data, or removes it. Bar, column, line and scatter series.
 - **Where the writers live.** The chart part is the engine's (`xlsx-chart.ts`); the three
   writers are GladOffice code in `@gladoffice/sheets-core/chart-axes`. The engine's hook is
-  `setChartPartPatch` (marked Modified by GladOffice): `applyChartEdit` runs the installed patch
+  `setChartPartPatch` (`glad/chart-patch.ts`): `applyChartEdit` runs the installed patch
   after its own edits when an edit carries one of the three fields, and fails closed without
   one. The CLI (`xlsx-write.ts`) and the editor's save (`web/save-plan.ts`) install
   `chartAxesPatch`; the chart edit schema (`shared/edit-schemas.ts`) carries the fields, and
@@ -503,9 +637,22 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
   computed) is refused as well, naming the cell and the error. A later `editChart` in the
   batch sees the series an
   earlier one left. The chart keeps at least one series.
-- Renames and repoints only are the engine's per-series edit (`series`); an add or a remove
-  is a full series replacement (`seriesSet`, what Select Data writes, single-plot charts
-  only), every kept series carrying its data, refs and colour.
+- Series indices follow the panel's order (`c:order`) across plot groups. Renames and
+  repoints use the engine's per-series edit (`series`), keeping every other series byte
+  for byte. Add, remove and reorder use a full replacement (`seriesSet`). A kept series
+  reads linked values and headers from the cells and keeps its refs, colour and, in a bar and line
+  combo, its plot and value axis. The reader matches each plot's axis IDs to the chart's
+  one or two value axes even when the chart namespace is the default. The two plots
+  may share a category axis.
+  `sheet read` lists a combo's `seriesPlots` in series order, with `plot` and
+  `secondaryAxis` for each one. A new series takes the preceding series' plot and axis.
+- **editChart.switchRowColumn** set to true swaps the current series and categories as
+  Switch Row/Column does, reading linked ranges from the current cells before dropping
+  the links. Each position keeps its plot and axis, with extra series following the last.
+  The switch needs 1–24 categories and equally long series in a combo.
+  Other combos, error bars, trendlines and
+  individual point labels prevent replacement, including a trendline added earlier in
+  a batch. Each edit undoes and redoes in one step.
 - **One core.** `@gladoffice/sheets-core/chart-series` builds both edits from the chart's
   series and a range reader: the Select Data dialog, the editor's assistant
   (`visual-actions.ts`) and the CLI (`xlsx-gateway-ops.ts`) call it.
@@ -513,14 +660,25 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
 Acceptance (test names):
 
 - `packages/sheets-core/tests/chart-series.test.ts › renames and repoints as series edits`,
+  `a series inserted between plots follows its predecessor`,
+  `switches gaps with the values and refuses to truncate categories`,
   `adds and removes series as a full replacement`,
   `names the empty cells of a range, and forgets those of the range before`, `refuses a new series without values and
 a chart without series`, `refuses a range that is not one row or column, or over 1,000 cells`.
 - `packages/xlsx-gateway/tests/chart-values.test.ts › is told from text, which Excel plots as 0`,
   `has no point in the file of a new line chart`, `has none after an edit of the values or of
 the whole set`.
+- `packages/sheets-core/tests/chart-axes.test.ts › a secondary bar keeps its axis and a
+point label or a trendline blocks replacement`.
 - `packages/cli/tests/xlsx-chart-series.test.ts › editChart repoints, adds and removes series
-headless`, `refuses a series range of two rows and columns, or a whole column`, `a later
+headless`, `adds and removes lines on the secondary axis and keeps untouched series on rename`,
+  `switches a combo on one axis using the current series`,
+  `switches a combo using cells changed in the same batch`,
+  `refuses to switch a combo with unequal series lengths`,
+  `reads and edits a secondary axis combo in the default namespace`,
+  `refuses to rebuild a combo with error bars`,
+  `a pending trendline blocks Switch Row/Column`,
+  `refuses a series range of two rows and columns, or a whole column`, `a later
 editChart sees a series added earlier in the batch`, `a formula set in the same batch is
 refused as a series value, never written as 0`, `a formula error is refused as a series value,
 never written as 0`.
@@ -545,8 +703,11 @@ error in the range is refused, never plotted as 0`.
 
 Ships in Alpha (CLI/MCP parity SH2, 2026-12-06). `sheet apply` edits the Excel tables, shapes
 and visuals a workbook already holds, addressed by what `sheet read` lists: a table by its
-name (`features.tables`), a shape or picture by its id (`features.visuals`, `visual-3`), a
-chart by its id or part (`features.charts`).
+name (`features.tables`), a shape or picture by its id (`features.visuals`, `v1-3`), a
+chart by its id or part (`features.charts`). Ids combine the drawing number and the shape’s cNvPr id
+and append the final 12 hex digits of a creation id when present. A requested sheet limits lookup and the ids returned
+on a miss (`visual ids survive separate saves and stay on their sheet`). A group contributes its children only
+(`sheet read lists the shapes in a group without its frame`).
 
 - **Table rows and columns** are whole sheet rows and columns, as the editor inserts them:
   `addTableRow` inserts before data row `row` (1-based under the header; omitted, after the
@@ -560,17 +721,31 @@ chart by its id or part (`features.charts`).
   save (`appendRows`, `appendColumns`, `prependRows`, `prependColumns`). A column name
   already in the table is refused. A batch may not shift rows or columns on the sheet after
   such a grow of one of its tables (two batches).
+  As in Excel, a row added above a totals row is in the filter's range (the editor's save does
+  this too). Both `insertRows` inside a table and `addTableRow` carry the column formats and
+  validation (`sheet apply insertRows inherits table formulas, formats and validation`).
+  They fill the calculated columns (`calculatedColumnFormula`) of the new
+  rows with the formula of the data row directly above them, else directly below; when neither has
+  one the cells stay empty, as a row further away may hold an exception. `deleteTableColumn` warns, as
+  `deleteRows` does, of the formulas that become `#REF!`, those that name the column
+  (`Sales[Price]`) included. That is judged when the batch is done: formulas have the column names
+  of the file, so a column renamed and then deleted warns, and a deleted name that another header
+  has at the end does not.
 - **deleteTable** turns a table back into a plain range: its cells, values and formats
   stay; the table part, its relationship, its `tablePart` and its content type go. A table
   that a formula or defined name names in any form (`Sales`, `Sales[Amount]`, `Sales[#All]`,
   any case, outside string literals and quoted sheet names), or that a pivot table reads, is
   refused, as is one with parts of its own (a query table).
+  This includes references without a table name in its own cells
+  (`sheet apply refuses to remove a table read implicitly by its cells`).
 - **editShape** on a file shape replaces its text (one paragraph per line, keeping the first
   paragraph's and run's properties), sets its fill to a solid colour, or moves it to
   `anchorCell` keeping its size. Text and fill need a shape (`xdr:sp`), not a picture,
   chart or group. **deleteVisual** removes a chart, picture or shape from its drawing, with
   the parts only it used (the editor's own removal).
-- Tables, shapes and visuals added in the same batch are not addressable by these ops: run
+- `addTableRow` can follow a named `addTable` in the same batch. It fills columns whose data
+  rows all have the same row-relative formula (`sheet apply fills a calculated column in a new table`).
+  Otherwise tables, shapes and visuals added in the same batch are not addressable by these ops: run
   them in a second batch (the gateway pins a new table's range).
 - **One core.** `@gladoffice/sheets-core/table-edits` places a table row or column edit
   (the sheet index to insert before or delete, the table's new area, whether it is an
@@ -592,7 +767,11 @@ none`.
 - `packages/cli/tests/xlsx-file-objects.test.ts › sheet apply edits a file's own table rows and
 columns`, `sheet read finds a table by an absolute relationship target`, `sheet apply grows a
 table by a column at its left edge`, `sheet apply deletes a file's own table`, `sheet apply
-edits and deletes a file's own shape and visuals`.
+edits and deletes a file's own shape and visuals`, `sheet apply addTableRow above a totals row
+takes the row into the filter, the calculated column and the total`, `sheet apply addTableRow
+takes the formula of the row beside it, never of one further away`, `sheet apply
+deleteTableColumn warns of the formulas that name the column`, `sheet apply deleteTableColumn
+warns by the headers the batch ends with`.
 
 ### Icon sets and thresholds
 
@@ -663,6 +842,35 @@ older kinds stay valid.
   (`DV_LIST_MAX`, `DV_TEXT_MAX`; `apps/sheets/src/renderer/validation-limits.ts`, loaded with the
   panel): a longer list of choices is not stored and Done says why; of a longer message the first
   255 characters are kept, and the panel says so.
+- **A list typed in the panel (2026-12-24).** Univer keeps it as JSON (`["Pen","Ink"]`) with the
+  choices' colours as a second formula. The file holds Excel's own form, `"Pen,Ink"`, and no
+  second formula, as a list rule has none in Excel. `@gladoffice/xlsx-gateway/glad/dv-list` is the
+  one place that knows both forms: the save, the readers, the panel's list of rules and the op's
+  schema use it. Its limits are the op's: a comma in a choice, a choice that starts with `=`, also
+  after spaces, and more than 255 characters together (without the JSON's own quotes) are not
+  stored, nor is a list without choices, and Done says why. A quote in a choice is doubled in the
+  file. A choice the panel would find a cell in (`XA3`) meets no range.
+  Up to dev.4 the file held the JSON itself, so Excel offered `["Pen"`. Such a list opens with its
+  choices, and the next save, whatever it edits, writes it right on every sheet (`repairLists`, in
+  the gateway that the app and the CLI share). Opening one leaves the tab saved, and the repair is
+  not announced. Where its choices are ones Excel cannot hold, the grid keeps them and that repair
+  leaves the list as it is; once a rule of its sheet changes, a save leaves only the rule's
+  messages there and says at which sheet and cells; it never refuses.
+- **A text is a text (2026-12-24).** A list value that looks like that JSON (`["a"]`, `[]`) stays
+  the text it is in the grid and in the file. The file holds it after a space, which Excel and the
+  readers drop, so it is never taken for a list of an older version; so are the choices 1 and 0,
+  else read as the checkbox below.
+- **A list of several choices for a cell (2026-12-24).** Excel has none, so the panel no longer
+  offers Univer's Dropdown-Multiple. One that a recovery copy or an older workbook holds keeps
+  working in the grid; the save and the recovery copy write it as an ordinary list, and the save
+  names its sheet and cells. Up to dev.4 both refused the whole workbook because of it.
+- **Changes in the panel that still wait (2026-12-24).** Univer waits a second after a change of a
+  rule. Its cells, its choices or limits, and its options each wait by themselves, so ticking an
+  option no longer drops choices typed just before, and what still waits is applied when the rule
+  is left, so a save right after Done has it
+  (`patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch`).
+- Setting or clearing validation cuts just those cells out of earlier rules, including x14.
+  Acceptance in `xlsx-gateway-ops.test.ts`: `partial validation edits split ordinary and x14 ranges`.
 - One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
   into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
   it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a
@@ -680,8 +888,9 @@ older kinds stay valid.
   the grid and the save that serial in a 1904-dated workbook (1,462 less), so Excel and the
   grid check the date asked. A date typed in the Data Validation panel is stored as that
   serial too, where Univer would store text it reads in the 1900 system; a serial the panel
-  gives back stays as it is, and so does a formula. The panel shows such a serial as its date,
-  in the rule's name and fields (`validation-panel-dates.test.ts`). Univer 0.25.1 names a date
+  gives back stays as it is, and so does a formula. The panel shows date limits as dates in both date systems,
+  in the rule's name and fields (`validation-panel-dates.test.ts`,
+  `a reopened 1900-system date shows as a date and a formula stays a formula`). Univer 0.25.1 names a date
   rule's fields by a key it never registers, so the editor registers them: without that the
   panel has no field for a date, in any workbook. The bound, `value2` and calendar-date checks (the
   shorthands' too) are in the op's schema, so `sheet apply`, which does not expand this
@@ -708,7 +917,18 @@ Acceptance (test names):
 Validation dialog to the Univer rule the save writes`, `carries ignore blank, the input
 message and the error alert`, `gives a 1904-dated workbook's dates in its own system`, `fileDvRuleModel › reads a literal list
 "1,0" as the dropdown the file holds, with its messages`, `reads a limit that is a cell or a
-formula as one, and a number as it is`.
+formula as one, and a number as it is`, `says a list typed in the panel, live or as an older
+version saved it, by its choices`.
+- `apps/sheets/tests/validation-list-save.test.ts › a list typed in the panel is saved as the
+choices Excel offers, without a second formula`, `choices Excel cannot hold leave the messages
+alone`, `a list an older version saved as JSON opens with its own choices`, `names the lists whose
+choices the file does not hold, with their sheet and cells`, `a list of several choices for a cell
+is saved as an ordinary one, and named`, `the next save repairs a list an older version saved as
+JSON, whatever it edits`, `a choice that looks like JSON, or 1 and 0, opens as the list it was`.
+- `apps/sheets/tests/validation-limits.test.ts › the panel's own list counts as Excel does; one
+without choices or with a comma in one is not stored`, `the panel offers no list of several choices
+for a cell, which Excel has not`, `a choice that looks like a cell of the range is a choice; a
+range that meets it is refused`.
 - `apps/sheets/tests/data-validation-limit.test.ts › a limit in a cell refuses a value past it`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog:
 operators, text length, input message and error alert`, `writes a data-validation date in a
@@ -725,10 +945,13 @@ message`, `Stop alert title › titles Univer's rejection dialog with the rule's
 protection rules with their messages notes names and freeze on the requested sheet`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › sheet read lists each data-validation rule
 with its input message and error alert`, `sheet read lists a list rule naming a table column
-as the column's cells`.
+as the column's cells`, `a list value that looks like JSON is written and read as that text; one
+that starts with = after a space is refused`, `repairs a list an older version saved as JSON on
+every sheet it writes`.
 - `e2e/web/sheets-data-validation.spec.ts › a refused entry's Stop dialog carries the rule's
 error title` (Univer's `reject-input-dialog` id, the editor's location and the lazy dialog
-  service, which the unit test stubs).
+  service, which the unit test stubs), `a dropdown list typed in the panel is saved right after
+Done, as Excel lists its choices`.
 
 ### Filter by condition
 
@@ -745,9 +968,14 @@ never both.
   (`<customFilters>`), and `customFiltersMatch` decides a row's visibility the way the
   editor's filter does (Univer's custom filters): `equal` matches text with `*` and `?`
   wildcards, letter case ignored; `notEqual` with a number compares numbers, with text the
-  text; the four comparisons need a number on both sides, so a text cell fails them. The CLI
-  hides the rows it fails, as the editor does.
-- The CLI still refuses criteria on a file filter that already has some (as for `values`).
+  text; the four comparisons compare numbers with a number and texts with a text, in the order
+  Sort has. The CLI hides the rows it fails, as the editor does.
+- The sheet's own filter and each table's are set, changed, cleared and reapplied one by one, with
+  `tableName` where several fit (editors/spreadsheet-screen.md, The filters of a sheet and its
+  tables). `setFilter` inside a table covers all its rows and never its totals row, as the table's
+  saved filter does. Removing a criterion, its column, filter or table releases only rows
+  it alone hid. Acceptance in `xlsx-gateway-ops.test.ts`:
+  `removing %s releases only rows it alone hid`.
 
 Acceptance (test names):
 
@@ -756,7 +984,10 @@ filter on numbers, text and wildcards`.
 - `apps/sheets/tests/editor-ops-data.test.ts › set_filter_criteria with conditions filters
 by a comparison in grid and save with undo`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › filters by condition: amount > 100 hides
-the other rows and saves the custom filter`.
+the other rows and saves the custom filter`, `two tables of a sheet keep their own filters: set with
+their table, changed, reapplied, cleared`, `an op that several tables fit is refused with their
+names, and an unknown table too`, `a colour, dynamic or date criterion stays in the file until its
+column is changed`, `setFilter on a table takes all its rows and never its totals row`.
 
 ### Format Cells parity
 
@@ -793,8 +1024,6 @@ the older forms stay valid.
   alongside could not be restored). Like the other rule payloads, a ranged clear must follow
   any row or column shift of its sheet in the batch, and it cannot share a batch with
   `duplicateSheet` of its sheet (the copy is cloned from the file).
-- Switch Row/Column is not offered as an op: `editChart.seriesData` repoints the series
-  (Codex review r1: a cache-only transpose lost unsaved series edits and categories past 24).
 
 Acceptance (test names):
 

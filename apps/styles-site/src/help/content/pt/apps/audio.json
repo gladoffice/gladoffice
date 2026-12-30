@@ -85,7 +85,7 @@
       "h2": "Salvar e exportar",
       "list": [
         {
-          "text": "**WAV**: PCM sem compactação, de 16 ou 24 bits, com todos os canais e a taxa de amostragem do documento. É o único formato de áudio que preserva os marcadores como pontos de referência legíveis por outros editores de áudio."
+          "text": "**WAV**: PCM sem compactação, de 16 ou 24 bits, com todos os canais e a taxa de amostragem do documento. O WAV preserva os marcadores como pontos de referência. MP3, FLAC e Ogg os preservam como capítulos."
         },
         {
           "text": "**FLAC**: sem perdas, de 16 ou 24 bits. Salvar mantém a profundidade de bits do arquivo aberto; Salvar como mostra essa profundidade em primeiro lugar."

@@ -357,7 +357,7 @@ describe('VML horizontal rule sharing a text paragraph', () => {
       ),
     ).toEqual(['original', 'original'])
 
-    // a real edit rebuilds the paragraph: text run rPr verbatim, rule runs whole
+    // a real edit changes its word: the two text runs and the rule runs stay the file's
     const edit = executeOps(editor, [
       { op: 'findReplace', find: 'Séquence', replace: 'Chapitre', matchCase: true },
     ] as never)
@@ -367,10 +367,7 @@ describe('VML horizontal rule sharing a text paragraph', () => {
     const saved = await saveDocx(parsed, plan.saveBlocks)
     const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
     const para = /<w:p[ >][\s\S]*?<\/w:p>/.exec(xml)![0]
-    expect(para).toContain(hr('_x0000_i1025'))
-    expect(para).toContain(hr('_x0000_i1026'))
-    expect(para).toContain(`${rPr}<w:t xml:space="preserve">Chapitre 1 : La couleur</w:t>`)
-    expect(para).not.toMatch(/w:color w:val="(?!365F91)/)
+    expect(para).toBe(heading.replace('Séquence', 'Chapitre'))
     editor.destroy()
   })
 })

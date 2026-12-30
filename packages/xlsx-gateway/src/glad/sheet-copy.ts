@@ -3,8 +3,8 @@
 // sheet cannot be copied is said here only: to the editor before the copy, by the save otherwise.
 import { readRelationships, relType } from '@gladoffice/ooxml-repair/opc'
 import { relsPathFor } from '../gateway/xlsx-drawing-add'
-import { renameSheetInFormula } from '../gateway/xlsx-structure'
 import { editFormulaLocations } from './formula-locations'
+import { renameSheetInFormula } from './sheet-references'
 import { workbookParts } from './workbook-parts'
 import { PartNames } from './xlsx-part-names'
 

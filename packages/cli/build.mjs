@@ -118,6 +118,21 @@ const assetUrl = {
   },
 }
 
+// The Word engine loads JSZip with import(). It has no ES build to alias (esbuildOptions), so
+// that import gets this module: a chunk with the package's default as a real export.
+const jszipOnUse = {
+  name: 'jszip-on-use',
+  setup(b) {
+    b.onResolve({ filter: /^jszip$/ }, (args) =>
+      args.kind === 'dynamic-import' ? { path: 'jszip', namespace: 'jszip-on-use' } : undefined,
+    )
+    b.onLoad({ filter: /.*/, namespace: 'jszip-on-use' }, () => ({
+      contents: "export { default } from 'jszip'",
+      resolveDir: here,
+    }))
+  },
+}
+
 /**
  * The image editor's registries (its adjustments, the AI's filter lookup) find their modules
  * with Vite's eager `import.meta.glob`: in its files those calls become static imports here, so
@@ -366,7 +381,7 @@ export function esbuildOptions() {
       // the image editor's dialogs, which the adjustments load in the app only
       '.svelte': 'empty',
     },
-    plugins: [rawText, assetUrl, eagerGlobs, noZhTw],
+    plugins: [rawText, assetUrl, eagerGlobs, noZhTw, jszipOnUse],
   }
 }
 

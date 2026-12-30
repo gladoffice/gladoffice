@@ -15,7 +15,17 @@ import {
   effectsOf,
   type TextElement,
 } from '@gladoffice/artboard/model'
-import { elementSpid, getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
+import {
+  elementSpid,
+  getSlideAnimations,
+  getSlideTransition,
+  openPptx,
+  savePptx,
+  setSlideAnimations,
+  setSlideTransition,
+  type AnimEffectKind,
+  type SlideTransitionKind,
+} from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportLosses, exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 import { ANIMATION_EFFECTS, MEDIA_EFFECTS } from '@gladoffice/artboard/animation/effects'
@@ -706,10 +716,12 @@ describe('animations started by a click on an object (docs/spec/pptx-mapping.md,
   const ENTRANCE = 'presetID="10" presetClass="entr" presetSubtype="0"'
   const TOGGLE = 'presetID="2" presetClass="mediacall" presetSubtype="0"'
 
-  /** a deck of two slides, the second with two shapes and these sequences */
+  /** a deck of two slides, the second with three shapes and these sequences */
   async function deck(sequences: (question: number, answer: number) => string) {
     const doc = createDocument({ width: 1920, height: 1080 })
-    const shapes = ['Question', 'Answer'].map((name) => createShape({ shapeId: 'rect', name }))
+    const shapes = ['Question', 'Answer', 'Other'].map((name) =>
+      createShape({ shapeId: 'rect', name }),
+    )
     doc.pages.push({ ...createPage(), elements: shapes })
     const made = (await exportPptx(doc)).bytes
     const { elements } = (await openPptx(made)).deck.slides[1]!
@@ -745,9 +757,83 @@ describe('animations started by a click on an object (docs/spec/pptx-mapping.md,
     expect(saved.match(/nodeType="interactiveSeq"/g)).toHaveLength(2)
   })
 
+  it('a click-triggered animation stays when the slide gets an animation of its own', async () => {
+    const { bytes, imported } = await deck((question, answer) =>
+      sequence(question, ENTRANCE, answer, 3),
+    )
+    const { doc, source } = imported
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    doc.pages[1]!.elements[2]!.animation = fx('zoom', { trigger: 'click', order: 1 })
+    const { bytes: saved } = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved)).deck.slides[1]!
+    const [question, answer] = slide.elements.map((el) => elementSpid(el)!)
+    const [own, triggered] = getSlideAnimations(slide)
+    expect(own!.effect).toBe('zoom')
+    expect(own!.triggerSpid).toBeUndefined()
+    expect(triggered).toMatchObject({ effect: 'fade', spid: answer, triggerSpid: question })
+  })
+
   it("a clip's own click to play, which PowerPoint writes for every video, is no trigger", async () => {
     const { imported } = await deck((_question, clip) => sequence(clip, TOGGLE, clip, 3))
     expect(imported.report.items.map((item) => item.code)).not.toContain('animation.trigger')
+  })
+})
+
+describe('effects only PowerPoint has (docs/spec/pptx-mapping.md, Animations)', () => {
+  it('an animation of its gallery plays as the nearest of its class', async () => {
+    const nearest = {
+      blinds: 'blinds',
+      wave: 'wiggle',
+      blindsOut: 'wipe-out',
+      fadedZoom: 'zoom',
+    }
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.pages[0]!.elements = Object.keys(nearest).map((name) =>
+      createShape({ shapeId: 'rect', name }),
+    )
+    const opened = await openPptx((await exportPptx(doc)).bytes)
+    const slide = opened.deck.slides[0]!
+    setSlideAnimations(
+      slide,
+      Object.keys(nearest).map((effect, i) => ({
+        spid: elementSpid(slide.elements[i]!)!,
+        effect: effect as AnimEffectKind,
+        trigger: 'onClick',
+        durationMs: 500,
+        delayMs: 0,
+      })),
+    )
+    const { doc: back, report } = await importPptx(await savePptx(opened))
+    expect(back.pages[0]!.elements.map((el) => el.animation?.effect)).toEqual(
+      Object.values(nearest),
+    )
+    expect(report.items).toContainEqual({
+      code: 'animation.effect',
+      severity: 'approx',
+      slide: 0,
+      count: 4,
+    })
+  })
+
+  it('a transition of its gallery plays as the one it names for older versions', async () => {
+    const kinds: SlideTransitionKind[] = ['vortex', 'shred', 'split', 'zoom']
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.pages = kinds.map(() => createPage())
+    const opened = await openPptx((await exportPptx(doc)).bytes)
+    kinds.forEach((kind, i) => setSlideTransition(opened.deck.slides[i]!, kind))
+    const back = (await importPptx(await savePptx(opened))).doc
+    expect(back.pages.map((p) => p.transition?.effect)).toEqual(['fade', 'fade', 'split', 'fade'])
+  })
+
+  it('Circle, which it calls Shape, is written and read back', async () => {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.pages[0]!.transition = { effect: 'circle', duration: 750 }
+    const { bytes } = await exportPptx(doc)
+    expect(getSlideTransition((await openPptx(bytes)).deck.slides[0]!)).toBe('shape')
+    expect((await importPptx(bytes)).doc.pages[0]!.transition).toEqual({
+      effect: 'circle',
+      duration: 750,
+    })
   })
 })
 
@@ -780,17 +866,19 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
     const title = opened.pages[0]!.elements[0] as TextElement
     title.text = 'Another title'
-    // typed text alone leaves the slide's timing as it was
-    expect((await savePptxOnto(opened, base)).notice).toEqual([])
     title.color = '#123456'
+    // words and looks alone leave the slide's timing as it was
+    const kept = await savePptxOnto(opened, base)
+    expect(kept.notice).toEqual([])
+    const slide = strFromU8(unzipSync(kept.bytes)['ppt/slides/slide1.xml']!)
+    expect(slide.match(/presetID="53"/g)).toHaveLength(2)
+    title.animation = fx('fade', { trigger: 'click', order: 1, duration: 900 })
     const saved = await savePptxOnto(opened, base)
     expect(effects((await importPptx(saved.bytes)).doc)).toEqual(['fade', 'zoom', 'zoom-out'])
-    // each save that writes the timing says which presets hold another effect
-    const notice = (element: string) => ({ page: 0, kind: 'animation-effect', element })
-    expect(saved.notice).toEqual([notice('zoom'), notice('zoom-out')])
-    const next = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(opened) }
-    title.color = '#654321'
-    expect((await savePptxOnto(opened, next)).notice).toEqual([notice('zoom'), notice('zoom-out')])
+    // the file has PowerPoint's own Zoom again, so the save has nothing to name
+    expect(saved.notice).toEqual([])
+    const again = getSlideAnimations((await openPptx(saved.bytes)).deck.slides[0]!)
+    expect(again.map((a) => a.effect)).toEqual(['fade', 'fadedZoom', 'fadedZoomOut'])
   })
 
   it('a save names no replaced preset that the user took off or left on an untouched slide', async () => {
@@ -800,6 +888,48 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     expect((await savePptxOnto(opened, base)).notice).toEqual([])
     for (const el of opened.pages[0]!.elements.slice(1)) delete el.animation
     expect((await savePptxOnto(opened, base)).notice).toEqual([])
+  })
+
+  it("a box added, taken off or written again without effects leaves the slide's timing byte for byte", async () => {
+    const { bytes: made } = await zooms()
+    const part = 'ppt/slides/slide1.xml'
+    const zip = unzipSync(made)
+    // a build level, which the model has not, and a plain box that is there from the start
+    const spid = /<p:cNvPr id="(\d+)"/.exec(strFromU8(zip[part]!).split('<p:sp>')[1]!)![1]!
+    zip[part] = strToU8(
+      strFromU8(zip[part]!).replace(
+        '</p:tnLst>',
+        () =>
+          `</p:tnLst><p:bldLst><p:bldP spid="${spid}" grpId="0" build="p" bldLvl="2"/></p:bldLst>`,
+      ),
+    )
+    const timing = (bytes: Uint8Array) =>
+      /<p:timing>.*<\/p:timing>/s.exec(strFromU8(unzipSync(bytes)[part]!))![0]
+    const bytes = zipSync(zip)
+    const own = timing(bytes)
+    const { doc, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    const { elements } = doc.pages[0]!
+    elements.push(createText({ text: 'New', x: 100, y: 900, width: 300, height: 60 }))
+    const added = await savePptxOnto(doc, base)
+    expect(added.notice).toEqual([])
+    expect(timing(added.bytes)).toBe(own)
+    // written again as another kind of element, then gone
+    const next = { bytes: added.bytes, source: added.source, snapshot: structuredClone(doc) }
+    elements[3] = { ...createShape({ shapeId: 'star5', x: 100, y: 900 }), id: elements[3]!.id }
+    const again = await savePptxOnto(doc, next)
+    expect(timing(again.bytes)).toBe(own)
+    const last = { bytes: again.bytes, source: again.source, snapshot: structuredClone(doc) }
+    elements.pop()
+    expect(timing((await savePptxOnto(doc, last)).bytes)).toBe(own)
+    // one of the animated shapes written again: its effect is on the new shape
+    const [, zoomed] = elements
+    elements[1] = {
+      ...createText({ text: 'Zoomed', x: 0, y: 500, width: 200, height: 60 }),
+      ...{ id: zoomed!.id, animation: zoomed!.animation },
+    }
+    const back = (await importPptx((await savePptxOnto(doc, base)).bytes)).doc.pages[0]!
+    expect(back.elements.map((e) => e.animation?.effect)).toEqual(['fade', 'zoom', 'zoom-out'])
   })
 })
 
@@ -931,11 +1061,11 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     if (xmllintAvailable()) expect(await validatePptx(on)).toEqual([])
     expect(showPr(on).match(/\sloop\s*=/g)).toHaveLength(1)
     expect(showPr(on)).toContain('loop="1"')
-    expect(showPr(on)).toContain("showNarration='1'")
+    expect(showPr(on)).toContain('showNarration="1"')
     expect((await importPptx(on)).doc.show).toEqual({ loop: true })
     const off = await saveLoop(withPresProps("<p:showPr loop='1' showNarration='1'/>"), false)
     expect(showPr(off)).not.toContain('loop')
-    expect(showPr(off)).toContain("showNarration='1'")
+    expect(showPr(off)).toContain('showNarration="1"')
   })
 
   it('show loop leaves a Strict part alone and writes a missing part where its link points', async () => {
@@ -985,7 +1115,9 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
       effects: [],
       workbooks: 0,
       smartArtAsShapes: [],
+      pictures: 0,
       scaled: false,
+      leftOut: [],
       showSettings: true,
     })
     // a part it can edit: no notice

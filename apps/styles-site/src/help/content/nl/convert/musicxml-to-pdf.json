@@ -44,13 +44,13 @@
       "text": "De opmaak is nieuw: pagina-einden, systeemeinden, tussenruimtes, lettertypen en kleuren uit het bestand worden niet gebruikt."
     },
     {
-      "text": "Sleutels worden gekozen op basis van de noten van elke notenbalk; de app tekent de stokken en waardestrepen."
+      "text": "De app gebruikt de eerste sleutel van elke notenbalk of kiest er een op basis van de noten. Ze tekent de stokken en waardestrepen."
     },
     {
-      "text": "Noten worden gespeld op basis van de toonsoort, dus een enharmonische spelling zoals ges in een kruistoonsoort wordt afgedrukt als fis."
+      "text": "De spelling van de noten volgt het bestand of de toonsoort."
     },
     {
-      "text": "Vingerzetting, glissando en enkele zeldzamere versieringen worden weggelaten; het rapport geeft aan waar."
+      "text": "Vingerzetting en glissando blijven behouden voor MusicXML-export, maar verschijnen niet in de PDF."
     }
   ],
   "sections": [

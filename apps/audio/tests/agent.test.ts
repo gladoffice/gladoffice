@@ -342,7 +342,7 @@ describe('audio agent', () => {
     // notices (the shell shows them; review r10: Batch Convert and a live save get them too)
     const asFlac = await h.save({ format: 'flac' })
     expect(readSoundTags(asFlac.bytes).meta).toEqual({ title: 'Take' })
-    expect(asFlac.notices?.join(' ')).toContain('cannot hold keywords')
+    expect(asFlac.notices?.join(' ')).toContain('written without keywords')
     expect(asFlac.infoDropped).toEqual(['keywords'])
     // review r9: the live export returns what it left out
     const exported = await h.exportAs!('flac')
@@ -644,7 +644,7 @@ describe('audio agent', () => {
     // the FLAC holds the title as the document has it now; the keywords it cannot hold are named
     const flac = await h.save({ format: 'flac' })
     expect(readSoundTags(flac.bytes).meta).toEqual({ title: 'Radio' })
-    expect(flac.notices?.join(' ')).toContain('cannot hold keywords')
+    expect(flac.notices?.join(' ')).toContain('written without keywords')
   })
 
   it("undoing an older run that only set tags refuses while a newer run's tags are on top", async () => {

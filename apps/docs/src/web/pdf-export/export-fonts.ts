@@ -3,12 +3,13 @@
  * The font bytes a Docs PDF export embeds besides its metric-compatible faces
  * (docs/spec/docs-pdf-export.md, Faces), from `sfntBytes`: subsets of the document's
  * own families that the sheets draw (a GladOffice font Docs draws, or a device font the
- * user has already granted Local Font Access to; never a prompt), and of the GladOffice
- * Noto Sans SC for the CJK fallback. Each subset becomes a face of its own, served to
- * the face loader from memory under its own URL. The CJK fallback's subsets are shared
- * with the page pictures (`cjkFallback`), so each character is cut once per export.
+ * user has already granted Local Font Access to; never a prompt), of the GladOffice
+ * Noto Sans SC for the CJK fallback, and of the fallbacks of other scripts
+ * (`scriptFaces`). Each subset becomes a face of its own, served to the face loader from
+ * memory under its own URL. The CJK fallback's subsets are shared with the page pictures
+ * (`cjkFallback`), so each character is cut once per export.
  */
-import { HOSTED, sfntBytes, type SfntFace, type SfntResult } from '@gladoffice/fonts'
+import { HOSTED, scriptFaces, sfntBytes, type SfntFace, type SfntResult } from '@gladoffice/fonts'
 import type { FaceSource } from '@gladoffice/pdf-text'
 import { hostedFamily, gladofficeFamily } from '../../renderer/gladoffice-fonts'
 import { cleanFamily, drawnStyle, ownKey, type ExportFonts } from './faces'
@@ -61,6 +62,9 @@ export async function exportFonts(
   const named = new Set(documentFamilies.map((family) => family.toLowerCase()))
   const wanted = new Map<string, Wanted>()
   const cjk = new Set<string>()
+  const quotes = new Map<string, Set<string>>()
+  // Noto Sans SC's files leave Hangul out
+  const scripts = scriptFaces(sfntBytes, ['Noto Sans KR'])
   const view = sheets[0]?.ownerDocument.defaultView
   for (const node of view ? sheetNodes(sheets, NodeFilter.SHOW_TEXT) : []) {
     const text = node.nodeValue ?? ''
@@ -68,8 +72,18 @@ export async function exportFonts(
     if (!element || !text.trim()) continue
     const style = view!.getComputedStyle(element)
     const { bold, italic } = drawnStyle(style)
+    scripts.add(text, bold)
     for (const char of text) if (char.codePointAt(0)! >= CJK_FROM) cjk.add(char)
-    for (const raw of style.fontFamily.split(',')) {
+    const families = style.fontFamily.split(',')
+    const first = cleanFamily(families[0]!)
+    // These faces draw curly quotes at one em, below the usual CJK subset range.
+    if (/^(?:n?simsun|宋体|Noto Serif CJK SC)$/i.test(first)) {
+      const key = ownKey(first, bold, italic)
+      const chars = quotes.get(key) ?? new Set<string>()
+      for (const char of text) if ('‘’“”'.includes(char)) chars.add(char)
+      if (chars.size) quotes.set(key, chars)
+    }
+    for (const raw of families) {
       const family = cleanFamily(raw)
       if (!named.has(family.toLowerCase())) continue
       const key = ownKey(family, bold, italic)
@@ -95,20 +109,28 @@ export async function exportFonts(
     const gladoffice = gladofficeFamily(entry.family)
     const bold = entry.bold && (!gladoffice || HOSTED[gladoffice]!.weights.some((w) => w >= 600))
     // GladOffice faces are upright: italic text in them is drawn slanted, as on the page
+    quotes.delete(key)
     own.set(key, sources(result.faces, bold, entry.italic && !gladoffice))
   }
   const fallback = cjkFallback(CJK_FAMILY)
-  let serif: ((text: string) => Promise<SfntFace[] | null>) | undefined
+  const serif = cjkFallback(CJK_SERIF_FAMILY)
+  const quoteFaces = quotes.size
+    ? await serif([...quotes.values()].flatMap((chars) => [...chars]).join(''))
+    : null
+  const quoteSources = quoteFaces ? sources(quoteFaces, false, false) : []
   const faces = cjk.size ? await fallback([...cjk].join('')) : null
   return {
     fonts: {
       own,
+      quotes: new Map([...quotes.keys()].map((key) => [key, quoteSources])),
       cjk: faces ? sources(faces, false, false) : [],
+      scripts: (await scripts.faces())
+        .flatMap(({ face, bold }) => sources([face], bold, false))
+        .map((source) => ({ ...source, fallback: true })),
       documentFamilies: named,
     },
     bytes,
-    cjk: (text, wantSerif) =>
-      wantSerif ? (serif ??= cjkFallback(CJK_SERIF_FAMILY))(text) : fallback(text),
+    cjk: (text, wantSerif) => (wantSerif ? serif(text) : fallback(text)),
   }
 }
 

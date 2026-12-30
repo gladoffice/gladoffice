@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { IRange } from '@univerjs/core'
 import {
@@ -241,7 +242,7 @@ function state(overrides: FakeOverrides): LazyWorkbookState {
     sheetPageBreaks: new Map(),
     sheetProtectedRanges: new Map(),
     uninstalledDefinedNames: new Set(),
-    appliedCfSheets: new Set(),
+    appliedCfSheets: new Map(),
     appliedFilterSheets: new Set(),
     appliedDvSheets: new Set(),
     decorationsPendingSheets: new Set(),
@@ -251,6 +252,7 @@ function state(overrides: FakeOverrides): LazyWorkbookState {
     showFormulaSheets: new Set(),
     formulaMode: false,
     editJournal: {
+      ...createEditJournal(),
       cells: overrides.journalCells ?? new Map(),
       structuralOps: new Map(),
     },
@@ -814,6 +816,19 @@ describe('installLazyFindBridge', () => {
     model.moveToNextMatch()
     expect(harness.worksheet.scrollToCell).not.toHaveBeenCalled()
     expect(mockEnsure).not.toHaveBeenCalled()
+    bridge.dispose()
+  })
+
+  it('a refused replacement outside the loaded rows keeps every match', async () => {
+    const harness = facade(state({}))
+    const inner = new FakeInnerModel([match('s1', 1, 1)])
+    harness.providers.add({ find: async () => [inner], terminate() {} })
+    const bridge = installLazyFindBridge(harness)
+    mockRead.mockResolvedValue(mapped([{ row: 500, column: 3, value: 1, formula: '=A1' }]))
+    const [model] = await harnessLookup(harness)(query({ findString: 'A1', findBy: 'formula' }))
+    await vi.waitFor(() => expect(model!.getMatches()).toHaveLength(2))
+    expect(await model!.replaceAll('1'.repeat(8192))).toEqual({ success: 0, failure: 2 })
+    expect(harness.setValues).not.toHaveBeenCalled()
     bridge.dispose()
   })
 

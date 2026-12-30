@@ -127,6 +127,8 @@ export default {
   mix: 'Mistura',
   delay: 'Atraso',
   decay: 'Decaimento',
+  labelsGone:
+    '{count, plural, one {# rótulo foi removido} many {# rótulos foram removidos} other {# rótulos foram removidos}} junto com o som: {names}. Desfazer os restaura.',
   tailNote:
     'O efeito termina no fim da seleção. Para ouvir a cauda do efeito, inclua na seleção um trecho de silêncio após o som.',
   highPass: 'Filtro passa-altas',
@@ -151,7 +153,8 @@ export default {
   exportLabels: 'Exportar trechos rotulados',
   labelsExported:
     '{count, plural, one {# trecho rotulado exportado} many {# trechos rotulados exportados} other {# trechos rotulados exportados}}.',
-  labelsNotKept: 'Somente arquivos WAV preservam os rótulos. Este arquivo foi salvo sem eles.',
+  labelsNotKept:
+    'Os rótulos como estão agora não estão neste arquivo. Para mantê-los, salve-o como WAV, FLAC ou projeto .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {# som do projeto não é usado por nenhum clipe e será omitido ao salvar novamente.} many {# de sons do projeto não são usados por nenhum clipe e serão omitidos ao salvar novamente.} other {# sons do projeto não são usados por nenhum clipe e serão omitidos ao salvar novamente.}}',
@@ -163,7 +166,7 @@ export default {
     '{count, plural, one {Esta versão não consegue reproduzir # som do projeto. Os clipes que o usam ficam sem áudio aqui.} many {Esta versão não consegue reproduzir # de sons do projeto. Os clipes que os usam ficam sem áudio aqui.} other {Esta versão não consegue reproduzir # sons do projeto. Os clipes que os usam ficam sem áudio aqui.}}',
   mixTooLong: 'O projeto é longo demais para fazer a mixagem na memória.',
   infoNotWritten: 'Não foi possível gravar as informações neste arquivo: {reason}',
-  infoDropped: 'Este formato não aceita {fields}, por isso o arquivo foi gravado sem esses campos.',
+  infoDropped: 'O arquivo foi gravado sem o seguinte: {fields}.',
   shortcuts: 'Atalhos de teclado',
   scPlayPause: 'Reproduzir ou pausar',
   scMoveCursor: 'Mover o cursor',

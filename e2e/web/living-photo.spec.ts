@@ -173,7 +173,7 @@ const MEDIABUNNY = readFileSync(
   'utf8',
 )
 
-test.describe(() => {
+test.describe('read back in the page', () => {
   // the test page reads the file back with Mediabunny's bundle, put in as an inline script
   test.use({ bypassCSP: true })
 

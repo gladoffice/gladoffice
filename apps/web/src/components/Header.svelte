@@ -38,8 +38,7 @@
   } from '../lib/workspace.svelte'
   import { openSettings, SETTINGS_ROUTE, ui } from '../lib/ui.svelte'
   import { kindKey, tabTooltip } from '../doc-name'
-  import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
-  import TabPlayback from './TabPlayback.svelte'
+  import type { TabMenuItem } from './TabMenu.svelte'
   import { playbackShare } from '../lib/tab-playback'
   import NewTabMenu from './NewTabMenu.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
@@ -398,7 +397,11 @@
               ><span class="download-fill" style:inline-size="{tab.download * 100}%"></span></span
             >{/if}</button
         >
-        {#if tab.playback}<TabPlayback {tab} />{/if}
+        {#if tab.playback}
+          {#await import('./TabPlayback.svelte') then playback}
+            <playback.default {tab} />
+          {/await}
+        {/if}
       {/if}
     {/each}
   {/snippet}
@@ -435,10 +438,12 @@
 </TopBar>
 
 {#if menu}
-  <TabMenu
-    label={menu?.tab.title ?? ''}
-    items={menu ? menuItems(menu.tab) : []}
-    at={menu?.at ?? { x: 0, y: 0 }}
-    onClose={closeMenu}
-  />
+  {#await import('./TabMenu.svelte') then context}
+    <context.default
+      label={menu?.tab.title ?? ''}
+      items={menu ? menuItems(menu.tab) : []}
+      at={menu?.at ?? { x: 0, y: 0 }}
+      onClose={closeMenu}
+    />
+  {/await}
 {/if}

@@ -35,6 +35,7 @@ export {
   hfUsesLegacyHash,
   hfHasPageField,
   hfWithoutPageMarks,
+  hfWithPageNumber,
   hfHasVisibleContent,
   bumpHfProbeFontEpoch,
   hfReservedHeightPx,

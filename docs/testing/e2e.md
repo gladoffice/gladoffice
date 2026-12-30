@@ -128,10 +128,11 @@ gives `P + offset`. Offsets step by 20, as each such server's page also counts o
 | ------------------------------------ | ------------------ | ---------------------------- |
 | `e2e/web/stale-chunk.spec.ts`        | `P + 20`           | `GLADOFFICE_TEST_STALE_PORT` |
 | `e2e/web/bad-networks.spec.ts`       | `P + 40`           | `GLADOFFICE_TEST_NET_PORT`   |
+| `e2e/web/offline-saves*.spec.ts`     | `P + 40`           | `GLADOFFICE_TEST_NET_PORT`   |
 | `e2e/web/font-css.spec.ts`           | `P + 60`, `P + 80` | none                         |
 | `e2e/web/video-model3d-html.spec.ts` | `P + 60`           | none                         |
 
-With a lane on 4704 the first two serve on 4724 and 4744. Lanes stay at least 100 apart (4174,
+With a lane on 4704 the first serves on 4724 and the next two on 4744. Lanes stay at least 100 apart (4174,
 …, 4704), which uses up their offsets: a new spec with a server of its own shares one of these
 (a lane runs one worker, so one spec at a time) and joins the table.
 The template, picture and font sites keep the ports their build was made for.
@@ -255,6 +256,20 @@ failure is a finding. Tests: `tools/tests/e2e-throttle.test.mjs`.
 A spec that fails only when throttled waits for time somewhere: a test waits for state (a
 locator, `expect.poll`, an event, a response), never for time (`waitForTimeout`, a fixed sleep,
 a short `timeout` standing in for "it should be done by now").
+
+## Large files
+
+Run `e2e/web/big-files-measure.spec.ts` by hand on one Ubuntu Chromium runner.
+
+```bash
+gh workflow run e2e-throttle.yml --ref <branch> -f tests=big-files-measure.spec.ts -f rate=1 -f repeats=5 -f shards=1
+```
+
+Each run prints one JSON line with wall time and longest main-thread task for a 350 MB
+save with a matching recovery copy, reopening and comparing a folder, saving an edited
+50 MB PDF and preparing its print images at 150 dpi. Report the median and worst of the
+five runs for each measure, keeping `<50 ms` where no long task registered. The 100 ms
+save target is advisory on a shared runner.
 
 ## Copy prompt with a real AI tool
 

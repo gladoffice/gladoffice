@@ -116,6 +116,13 @@ test('sheets: a cell edit keeps every member outside the workbook, sheet and sty
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
   await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  // beside the table on A1:B2, whose header cells also name its columns
+  const nameBox = frame.locator('#univer-container input').first()
+  await expect(nameBox).toHaveValue('A1')
+  for (const column of 'BCDEFG') {
+    await page.keyboard.press('ArrowRight')
+    await expect(nameBox).toHaveValue(`${column}1`)
+  }
   await page.keyboard.type('424242')
   await page.keyboard.press('Enter')
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
@@ -130,7 +137,9 @@ test('sheets: a cell edit keeps every member outside the workbook, sheet and sty
   expect(await member(saved.bytes, 'xl/worksheets/sheet1.xml')).toMatch(/<v>424242<\/v>/)
 })
 
-test('slides: adding a text box rewrites only that slide', async ({ page }, testInfo) => {
+test('slides: adding a text box rewrites only that slide, and drops the old preview', async ({
+  page,
+}, testInfo) => {
   const path = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
   await openFile(page, path)
   const frame = await editor(page, 'slides')
@@ -141,7 +150,13 @@ test('slides: adding a text box rewrites only that slide', async ({ page }, test
   await page.keyboard.type('GladOffice edit')
   await page.keyboard.press('Escape')
   const saved = await saveDownload(page, testInfo, 'edited.pptx')
-  expect(await changedMembers(await readFile(path), saved.bytes)).toEqual(['ppt/slides/slide1.xml'])
+  expect(await changedMembers(await readFile(path), saved.bytes)).toEqual([
+    // the old preview picture and titles may still show what was deleted
+    '_rels/.rels',
+    'docProps/app.xml',
+    'ppt/slides/slide1.xml',
+    'removed docProps/thumbnail.jpeg',
+  ])
   expect(await member(saved.bytes, 'ppt/slides/slide1.xml')).toContain('GladOffice edit')
 })
 

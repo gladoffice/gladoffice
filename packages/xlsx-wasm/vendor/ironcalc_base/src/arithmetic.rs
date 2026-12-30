@@ -14,6 +14,7 @@ use crate::{
 /// Unify how we map booleans/strings to f64
 fn to_f64(value: &ArrayNode) -> Result<f64, Error> {
     match value {
+        ArrayNode::Empty => Ok(0.0),
         ArrayNode::Number(f) => Ok(*f),
         ArrayNode::Boolean(b) => Ok(if *b { 1.0 } else { 0.0 }),
         ArrayNode::String(s) => match s.parse::<f64>() {

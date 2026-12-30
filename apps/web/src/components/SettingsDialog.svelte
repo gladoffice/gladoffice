@@ -3,6 +3,7 @@
      dialog's frame. Loaded the first time it opens; each change is stored and applies at once. -->
 <script lang="ts">
   import { platform } from '@gladoffice/platform'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import { showModalWhen } from '@gladoffice/ui/show-modal'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -106,6 +107,7 @@
   aria-labelledby="settings-title"
   bind:this={dialog}
   onclose={settingsClosed}
+  {@attach keepFocus}
 >
   <div class="gladoffice-dialog-header">
     <h2 class="gladoffice-dialog-title" id="settings-title">{t('settings')}</h2>

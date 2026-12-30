@@ -6,7 +6,7 @@
 // writes from, and Undo.
 import { afterEach, describe, expect, it } from 'vitest'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { toSaveStructuralOps } from '../src/renderer/edit-journal-structure'
+import { toSaveStructuralOps } from '../src/renderer/edit-journal-moves'
 import { toSavePageSetupStates, toSaveSheetOps } from '../src/renderer/edit-journal'
 import { collectDefinedNamesState } from '../src/renderer/univer-sync'
 import { proposeOperations } from '../src/renderer/plan-operations'
@@ -184,6 +184,54 @@ describe('sheets', () => {
     expect(f.messages).toEqual([en.appDuplicateObjects])
   })
 
+  it('a sheet is copied, or deleted, once the workbook has loaded', async () => {
+    const f = fixture()
+    const flags = Object.assign(f.state.flags, { preloadComplete: false, preloadRunning: true })
+    const gridEdit = (id: string, subUnitId: string) =>
+      f.runtime.univerAPI.executeCommand(id, { subUnitId }).catch(() => false)
+    await gridEdit('sheet.command.copy-sheet', 'data')
+    expect(f.messages).toEqual(['Loading Data for copy…'])
+    await gridEdit('sheet.command.remove-sheet', 'total')
+    const asked = apply(f, { op: 'duplicate_sheet', sheetId: 'data', name: 'Asked for' })
+    await settle()
+    expect(names(f)).toEqual(['Data', 'Total'])
+    f.sheet().getRange('B9').setValue('loaded last')
+    Object.assign(flags, { preloadComplete: true, preloadRunning: false })
+    expect(await asked).toMatchObject({ ok: true })
+    const copies = f.workbook.getSheets().slice(1)
+    expect(names(f)).toHaveLength(3)
+    expect(names(f)).toContain('Asked for')
+    expect(copies.map((copy) => copy.getRange('B9').getValue())).toEqual(
+      Array(2).fill('loaded last'),
+    )
+  })
+
+  it('a workbook too large to load keeps its sheets from being copied, and one made here not', async () => {
+    const f = fixture()
+    Object.assign(f.state, { formulaMode: false })
+    const refused = { ok: false, reason: en.appDuplicateNeedsFullLoad }
+    expect(await apply(f, { op: 'duplicate_sheet', sheetId: 'data' })).toMatchObject(refused)
+    const copy = (subUnitId: string) =>
+      f.runtime.univerAPI
+        .executeCommand('sheet.command.copy-sheet', { subUnitId })
+        .catch(() => false)
+    expect(await copy('data')).toBe(false)
+    expect(f.messages).toEqual([en.appDuplicateNeedsFullLoad])
+    await apply(f, { op: 'add_sheet', name: 'Made' })
+    expect(await copy(f.workbook.getSheetByName('Made')!.getSheetId())).toBe(true)
+    expect(names(f)).toHaveLength(4)
+  })
+
+  it('a deleted sheet back in a large workbook is read as it is seen, not taken as loaded', async () => {
+    const f = fixture()
+    Object.assign(f.state, { formulaMode: false })
+    await apply(f, { op: 'delete_sheet', sheetId: 'total' })
+    expect(f.state.flags.preloadComplete).toBe(true)
+    await undo(f)
+    expect(names(f)).toEqual(['Data', 'Total'])
+    expect(f.state.flags.preloadComplete).toBe(false)
+  })
+
   it('duplicate_sheet says that the copy shows its charts and pictures only once reopened', async () => {
     const f = fixture()
     expect(await apply(f, { op: 'duplicate_sheet', sheetId: 'total', name: 'Bare' })).toEqual({
@@ -266,12 +314,12 @@ describe('defined names and page setup', () => {
     expect(collectDefinedNamesState(f.runtime, f.state)?.names ?? []).toEqual([])
   })
 
-  it('add_defined_name refuses a name that is a function name and changes nothing', async () => {
+  it('add_defined_name refuses a name that is a cell and takes one spelled like a function', async () => {
     const f = fixture()
-    expect(
-      await apply(f, { op: 'add_defined_name', name: 'Rate', ref: 'Data!$A$1' }),
-    ).toMatchObject({ ok: false })
+    const add = (name: string) => apply(f, { op: 'add_defined_name', name, ref: 'Data!$A$1' })
+    expect(await add('AB12')).toMatchObject({ ok: false })
     expect(f.workbook.getDefinedNames()).toEqual([])
+    expect(await add('Rate')).toMatchObject({ ok: true })
   })
 
   it('set_page_setup records every field the save writes, fit replacing scale', async () => {

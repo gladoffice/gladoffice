@@ -1,8 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { Block, TableCell, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
+import {
+  blockLocks,
+  effectiveCellBorders,
+  effectiveCellFill,
+  type Block,
+  type PropChangeInfo,
+  type TableCell,
+  type TableModel,
+  type TableParagraph,
+  type TextboxDisplay,
+} from '@gladoffice/docx-engine'
 import { borderDrawnPx, collapsedEdgePx } from '../border-metrics'
 import type { PmNode, PmDocOptions, RunDefaults } from '../convert'
+import { ownOutlineLevel } from '../headings'
 import {
   formatAttrs,
   type TableWidthBudget,
@@ -21,13 +32,19 @@ import {
 } from './pm-table-model'
 import { runsToInline } from './to-pm-inline'
 
-const trackedAttrs = (block: Block) => {
+const trackedAttrs = (block: Block | TableParagraph) => {
   const json = (info: object | undefined) => (info ? JSON.stringify(info) : null)
   return {
-    pPrChange: json(block.pPrChangeInfo),
+    pPrChange: 'pPrChange' in block ? block.pPrChange : json((block as Block).pPrChangeInfo),
     paraMarkIns: json(block.paraMarkIns),
     paraMarkDel: json(block.paraMarkDel),
   }
+}
+
+/** the content control around a block, with the locks of all of them (control-locks.ts) */
+function shellJson(block: Block): string | null {
+  const shell = { ...block.sdtShell, ...blockLocks(block) }
+  return Object.keys(shell).length ? JSON.stringify(shell) : null
 }
 
 export function blockToPmNode(
@@ -54,7 +71,7 @@ export function blockToPmNode(
           commentEnds: block.commentEnds ?? null,
           // a heading in a content control (a bibliography's title) carries the control's
           // shell like a paragraph, or regenerating it drops the control's opening tags
-          sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
+          sdtShell: shellJson(block),
           ...trackedAttrs(block),
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
@@ -71,11 +88,12 @@ export function blockToPmNode(
           kind: block.list?.kind ?? 'bullet',
           numId: block.list?.numId ?? null,
           ilvl: block.list?.ilvl ?? 0,
+          ...ownOutlineLevel(block.rawPPr),
           bookmarks: block.bookmarks ?? null,
           hiddenBookmarks: block.hiddenBookmarks ?? null,
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
-          sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
+          sdtShell: shellJson(block),
           ...trackedAttrs(block),
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
@@ -93,7 +111,7 @@ export function blockToPmNode(
           hiddenBookmarks: block.hiddenBookmarks ?? null,
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
-          sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
+          sdtShell: shellJson(block),
           ...trackedAttrs(block),
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
@@ -114,7 +132,8 @@ export function blockToPmNode(
         options.defaultRun,
       )
       // content-control member tables need the shell for chrome hit-testing
-      if (block.sdtShell) node.attrs = { ...node.attrs, sdtShell: JSON.stringify(block.sdtShell) }
+      const sdtShell = shellJson(block)
+      if (sdtShell) node.attrs = { ...node.attrs, sdtShell }
       return node
     }
     default:
@@ -123,14 +142,16 @@ export function blockToPmNode(
         type: 'docProtected',
         attrs: {
           docxIndex: block.docxIndex,
+          ...(blockLocks(block).locks && { sdtShell: shellJson(block) }),
           blockRevision: block.blockRevision ?? null,
           blockType: block.type,
           styleId: block.styleId ?? null,
           label: block.label ?? block.type,
           previewText: block.previewText ?? '',
           leftOut: block.leftOut ?? null,
+          imageHref: block.imageHref ?? null,
           imageDataUrl: block.imageDataUrl ?? null,
-          imageSvg: block.imageSvgDataUrl ?? null,
+          imageSvg: block.imageVectorUrl ?? null,
           oleProgId: block.oleProgId ?? null,
           imageWidthPx: block.imageWidthPx ?? null,
           imageHeightPx: block.imageHeightPx ?? null,
@@ -219,8 +240,9 @@ export function collapsedCellBw(
   index: number,
 ): { l?: number; r?: number } | null {
   const cell = row[index]
-  const l = collapsedEdgePx(cell.borders?.left, row[index - 1]?.borders?.right)
-  const r = collapsedEdgePx(cell.borders?.right, row[index + 1]?.borders?.left)
+  const own = effectiveCellBorders(cell)
+  const l = collapsedEdgePx(own?.left, effectiveCellBorders(row[index - 1] ?? {})?.right)
+  const r = collapsedEdgePx(own?.right, effectiveCellBorders(row[index + 1] ?? {})?.left)
   if (l === undefined && r === undefined) return null
   return { ...(l !== undefined ? { l } : {}), ...(r !== undefined ? { r } : {}) }
 }
@@ -229,9 +251,11 @@ export function collapsedCellBw(
  *  instead of growing the row. A merged cell clips at its rows' summed height when every
  *  row it spans is exact (docs-word-fidelity.md, 9). null = some row is not exact. */
 export function cellClipTwips(
-  model: TableModel,
+  model: Pick<TableModel, 'rowHeightsTwips' | 'rowHeightRules' | 'cellMarTwips' | 'borders'> & {
+    rows: { length: number }
+  },
   rowIndex: number,
-  cell: TableCell,
+  cell: Pick<TableCell, 'cellMarTwips' | 'borders' | 'styleBorders'>,
   rowSpan: number,
 ): number | null {
   const last = rowIndex + Math.max(1, rowSpan) - 1
@@ -244,18 +268,96 @@ export function cellClipTwips(
   const padTop = cell.cellMarTwips?.top ?? model.cellMarTwips?.top ?? 0
   const padBottom = cell.cellMarTwips?.bottom ?? model.cellMarTwips?.bottom ?? 0
   // collapsed borders straddle the row edges: half of each eats into the row height
-  const bTop = cell.borders?.top ?? (rowIndex === 0 ? model.borders?.top : model.borders?.insideH)
+  const lines = effectiveCellBorders(cell)
+  const bTop = lines?.top ?? (rowIndex === 0 ? model.borders?.top : model.borders?.insideH)
   const bBottom =
-    cell.borders?.bottom ??
+    lines?.bottom ??
     (last === model.rows.length - 1 ? model.borders?.bottom : model.borders?.insideH)
   const borderTwips = Math.round(((cellBorderPx(bTop) + cellBorderPx(bBottom)) / 2) * 15)
   return Math.max(0, h - padTop - padBottom - borderTwips)
 }
 
+/** attributes that are not a property's: the raw bytes are settled by themselves, columns stay */
+const NOT_OLD =
+  /^(?:raw|original|rowspan|colwidth|colWidths|widthPx|clipHeightTwips|prChange)|Revision$/
+
+const trackedProps = (info: PropChangeInfo | null | undefined) =>
+  info ? { author: info.author, date: info.date, old: null } : null
+
+/** The cells a split made of the cell at `i`: as many as its old span says, those beside it inserted.
+ *  The span is the file's, as the old view's grid also counts the inserted cells and is narrowed. */
+function splitCells(row: PmNode[], i: number): PmNode[] | null {
+  const [now, old] = String(row[i]!.attrs!.rawTcPr).split('<w:tcPrChange')
+  const spanIn = (tcPr = '') => Number(/<w:gridSpan\b[^>]*?\bw:val="(\d+)"/.exec(tcPr)?.[1] ?? 1)
+  const span = spanIn(old)
+  const cells = row.slice(i, i + span)
+  const isSplit =
+    span > 1 &&
+    spanIn(now) === 1 &&
+    cells.length === span &&
+    cells.every(({ attrs }) => attrs!.colspan === 1 && attrs!.rowspan === 1) &&
+    cells
+      .slice(1)
+      .every(({ attrs }) => (attrs!.cellRevision as TableCell['cellRevision'])?.kind === 'ins')
+  return isSplit ? cells : null
+}
+
+// A split can be undone when the old span takes back the cells inserted beside it.
+function sameGrid(row: PmNode[], old: PmNode[]): boolean {
+  // The old span and its insertions widen the old grid, padding the other rows.
+  const padded = old.length === row.length + 1 && old.at(-1)!.attrs!.gridGap
+  if (row.length !== old.length && !padded) return false
+  return row.every(({ attrs }, i) => {
+    const was = old[i]!.attrs!
+    const { gridGap, colspan, rowspan } = attrs!
+    if (gridGap !== was.gridGap || rowspan !== was.rowspan) return false
+    // a cell without a change of its own differs only by the narrowed grid
+    return colspan === was.colspan || !attrs!.prChange || !!splitCells(row, i)
+  })
+}
+
+/** Gives each tracked property change of a table, its rows and cells the attributes it had before.
+ *  A row whose grid cannot be restored keeps none: Reject leaves its changes pending. */
+function keepOldProps(table: PmNode, before: PmNode): void {
+  const change = (node: PmNode) =>
+    node.attrs!.prChange as { old: Record<string, unknown>; cells?: Record<string, object> } | null
+  const style = change(table)
+  const keep = (node: PmNode, was: PmNode, split?: PmNode[] | null) => {
+    const attrs = node.attrs!
+    const own = change(node)
+    if (!own && !style) return
+    if (own) own.old = {}
+    for (const [key, value] of Object.entries(was.attrs!)) {
+      if (NOT_OLD.test(key) || JSON.stringify(value) === JSON.stringify(attrs[key])) continue
+      if (style && /^(styleFill|styleBorders|bold|color|collapsedBw)$/.test(key)) {
+        const cells = (style.cells ??= {})
+        Object.assign((cells[attrs.cellPlace as string] ??= {}), { [key]: value })
+      } else if (own) own.old[key] = value
+    }
+    if (own && split) {
+      const colwidth = attrs.colwidth && split.flatMap((cell) => cell.attrs!.colwidth)
+      Object.assign(own.old, { colspan: split.length, colwidth })
+    }
+  }
+  keep(table, before)
+  table.content!.forEach((row, r) => {
+    const old = before.content![r]!
+    if (!sameGrid(row.content!, old.content!)) return
+    keep(row, old)
+    row.content!.forEach((cell, c) => keep(cell, old.content![c]!, splitCells(row.content!, c)))
+  })
+}
+
 /** free side beside a text-anchored float below which Word's side text is only word fragments */
 const FLOAT_SIDE_MIN_TWIPS = 1440
 
-export function tableModelToPmNode(
+export function tableModelToPmNode(...[model, ...rest]: Parameters<typeof tableNode>): PmNode {
+  const table = tableNode(model, ...rest)
+  if (model.before) keepOldProps(table, tableNode(model.before, ...rest))
+  return table
+}
+
+function tableNode(
   model: TableModel,
   docxIndex: number | null = null,
   blockRevision: Block['blockRevision'] | null = null,
@@ -280,6 +382,10 @@ export function tableModelToPmNode(
     )
     model = clampTableColWidths(model, paperTwips ?? availTwips)
   }
+  // counted with those in vertically merged cells, which no node holds
+  const nested = model.rows.flat().flatMap((cell) => cell.nestedTables ?? [])
+  const nestedPlace = (table: TableModel) =>
+    docxIndex === null ? null : `${docxIndex}.${nested.indexOf(table)}`
   const positions = model.rows.map((row) => {
     let column = 0
     return row.map((cell) => {
@@ -303,7 +409,8 @@ export function tableModelToPmNode(
     ? model.colWidthsTwips.map((width) => Math.max(1, Math.round(width / 15)))
     : model.colWidthsPct?.map((width) => Math.max(24, Math.round(width * 6.24)))
   const hasHeaderRow =
-    model.rows.length > 1 && model.rows[0].every((cell) => cell.bold || cell.fill !== undefined)
+    model.rows.length > 1 &&
+    model.rows[0].every((cell) => cell.bold || effectiveCellFill(cell) !== undefined)
   // w:tblpPr tables taller than any single page cannot float: Word flows/splits
   // them across pages, while the zero-flow-height float model collapses the
   // whole document to one page (137-row glossary, LO batch2 sample 0219).
@@ -342,6 +449,7 @@ export function tableModelToPmNode(
     attrs: {
       docxIndex,
       blockRevision,
+      prChange: trackedProps(model.tblPrChange),
       colWidthsPct: model.colWidthsPct ?? null,
       colWidthsTwips: model.colWidthsTwips ?? null,
       // never narrower than the grid: Word's autofit columns hold their widest
@@ -376,6 +484,8 @@ export function tableModelToPmNode(
       tblAutoFit: model.autoFit ?? (model.autoLayout ? 'contents' : 'fixed'),
       tblAutoFitEdited: false,
       tblFixedLayout: model.fixedLayout ?? false,
+      tblDrawFixed: model.drawFixed ?? false,
+      noOwnBorders: model.bordersFromStyle ?? (docxIndex !== null && !model.borders),
       // w:tblpPr supersedes w:tblInd: a float keeps only the legacy cell-margin hang
       indentTwips:
         tblFloat && !(legacyIndent && marginHungFloat(model)) ? null : (model.indentTwips ?? null),
@@ -401,7 +511,9 @@ export function tableModelToPmNode(
         cantSplitEdited: false,
         rawTrPr: model.rawTrPrs?.[rowIndex] ?? null,
         rowRevision: model.rowRevisions?.[rowIndex] ?? null,
+        prChange: trackedProps(model.rowPrChanges?.[rowIndex]),
         vMergeEnd: mergeEnds.has(rowIndex),
+        rowSource: rowIndex,
       },
       content: row.flatMap((cell, cellIndex) => {
         if (cell.vMerge === 'continue') return []
@@ -423,16 +535,20 @@ export function tableModelToPmNode(
               noWrapSpill: cell.noWrapSpill ?? false,
               tcPrEdited: false,
               fill: cell.fill ?? null,
+              styleFill: cell.styleFill ?? null,
               color: cell.styleColor ?? null,
               bold: cell.styleBold ?? false,
               align: cell.align ?? null,
               vAlign: cell.vAlign ?? null,
               borders: cell.borders ?? null,
+              styleBorders: cell.styleBorders ?? null,
               collapsedBw: collapsedCellBw(row, cellIndex),
               rawTcPr: cell.rawTcPr ?? null,
+              cellPlace: docxIndex === null ? null : `${docxIndex}.${rowIndex}.${cellIndex}`,
               cellRevision: cell.cellRevision ?? null,
+              prChange: trackedProps(cell.tcPrChange),
             },
-            content: cellContentNodes(cell),
+            content: cellContentNodes(cell, nestedPlace),
           },
         ]
       }),
@@ -445,7 +561,7 @@ export function tableModelToPmNode(
 }
 
 /** cell paragraphs with nested tables (read-only atoms) spliced in at their anchors */
-function cellContentNodes(cell: TableCell): PmNode[] {
+function cellContentNodes(cell: TableCell, place: (table: TableModel) => string | null): PmNode[] {
   const paraNodes: PmNode[] = (
     cell.richParas?.length
       ? cell.richParas
@@ -457,21 +573,21 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     const list = 'list' in paragraph ? paragraph.list : undefined
     const styleId = ('styleId' in paragraph ? paragraph.styleId : undefined) ?? null
     const markHidden = !!cell.hideMark && pi === all.length - 1
-    const paraMarkIns =
-      'paraMarkIns' in paragraph && paragraph.paraMarkIns
-        ? JSON.stringify(paragraph.paraMarkIns)
-        : null
+    const tracked = trackedAttrs(paragraph as TableParagraph)
     const cellSdt =
       'control' in paragraph && paragraph.control ? JSON.stringify(paragraph.control) : null
+    const { commentStarts, commentEnds, bookmarks, hiddenBookmarks } = paragraph as TableParagraph
+    const ranges = { commentStarts, commentEnds, bookmarks, hiddenBookmarks }
     return list
       ? {
           type: 'docListItem',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
+            ...ranges,
             markHidden,
             cellSource: pi,
             cellSdt,
-            paraMarkIns,
+            ...tracked,
             styleId,
             kind: list.kind,
             numId: list.numId,
@@ -483,10 +599,12 @@ function cellContentNodes(cell: TableCell): PmNode[] {
           type: 'docParagraph',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
+            ...ranges,
             markHidden,
             styleId,
             cellSource: pi,
             cellSdt,
+            ...tracked,
           },
           content: runsToInline(paragraph.runs),
         }
@@ -497,7 +615,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
   for (let i = 0; i < nested.length; i++) {
     inserts.push({
       at: Math.min(cell.nestedTableAnchors?.[i] ?? paraNodes.length, paraNodes.length),
-      node: { type: 'docNestedTable', attrs: { model: nested[i] } },
+      node: { type: 'docNestedTable', attrs: { model: nested[i], place: place(nested[i]) } },
     })
   }
   // anchored shapes/textboxes (display-only): a zero-width float strut before
@@ -512,7 +630,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     else boxGroups.set(at, [boxes[i]])
   }
   for (const [at, group] of boxGroups) {
-    inserts.push({ at, node: { type: 'docCellBoxes', attrs: { boxes: group } } })
+    inserts.push({ at, node: { type: 'docCellBoxes', attrs: { boxes: group, cellSource: at } } })
   }
   const content = [...paraNodes]
   inserts.sort((a, b) => a.at - b.at)

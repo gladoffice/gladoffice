@@ -332,6 +332,31 @@ test('a vCard 3.0 and 4.0 give names, phones and emails', () => {
   expect(jurgen.note).toBe('Line one\r\nLine two')
 })
 
+test('calendar rows keep excluded, added and moved dates', () => {
+  const { events } = parseIcs(
+    ics([
+      'BEGIN:VEVENT',
+      'UID:42',
+      'DTSTART:20260302T090000Z',
+      'RRULE:FREQ=WEEKLY;COUNT=3',
+      'EXDATE:20260309T090000Z',
+      'RDATE;TZID=Europe/Paris:20260318T100000',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:42',
+      'RECURRENCE-ID:20260316T090000Z',
+      'DTSTART:20260317T090000Z',
+      'END:VEVENT',
+    ]),
+  )
+  const rows = eventRows(events, en, 'en', 'UTC')
+  expect(rows[1]![6]).toContain('EXDATE:20260309T090000Z')
+  expect(rows[1]![6]).toContain('EXDATE:20260316T090000Z')
+  expect(rows[1]![6]).toContain('RDATE;TZID=Europe/Paris:20260318T100000')
+  expect(rows[2]![6]).toContain('RECURRENCE-ID:20260316T090000Z')
+  expect(new TextDecoder().decode(writeCsv(rows))).toContain('EXDATE:20260309T090000Z')
+})
+
 test('events save as CSV with one row each', () => {
   const { events } = parseIcs(
     ics([
@@ -488,4 +513,86 @@ test('Save As XLSX in the viewer writes the contacts it shows, in a sheet named 
   expect(workbook).toContain('name="Contacts"')
   handle.dispose()
   root.remove()
+})
+
+test('repeat text keeps the position or the complete rule', () => {
+  const describe = (rule: string) =>
+    describeRule(
+      parseIcs(ics(['BEGIN:VEVENT', 'DTSTART:20240101T090000Z', 'RRULE:' + rule, 'END:VEVENT']))
+        .events[0]!.rule!,
+      en,
+      'en',
+    )
+  const rule = 'FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;COUNT=4'
+  expect(describe(rule)).toBe(
+    'Every month on the first (Monday, Tuesday, Wednesday, Thursday, or Friday), 4 times',
+  )
+  expect(describe('FREQ=WEEKLY;INTERVAL=2;WKST=SU;BYDAY=TU')).toBe('Every 2 weeks on Tuesday')
+  expect(describe('FREQ=MONTHLY;BYMONTH=1,7;BYMONTHDAY=1')).toContain('January and July')
+  for (const raw of [
+    rule + ';BYHOUR=10',
+    rule + ';BYMONTHDAY=1',
+    'FREQ=WEEKLY;BYSETPOS=2;BYDAY=MO,FR',
+    'FREQ=MONTHLY;BYMONTHDAY=1;BYDAY=TU',
+  ])
+    expect(describe(raw)).toBe(raw)
+})
+
+test('vCard 2.1 keeps a multiline photo', () => {
+  const people = parseVcf(
+    [
+      'BEGIN:VCARD',
+      'VERSION:2.1',
+      'FN;CHARSET=WINDOWS-1251;ENCODING=QUOTED-PRINTABLE:=C0=',
+      '=ED=ED=E0',
+      'PHOTO;JPEG;ENCODING=BASE64:',
+      '/9j/',
+      '2Q==',
+      '',
+      'END:VCARD',
+      'BEGIN:VCARD',
+      'VERSION:4.0',
+      'FN:Alex',
+      'END:VCARD',
+    ].join('\r\n'),
+  )
+  expect(people.map((p) => [p.name, p.photo])).toEqual([
+    ['Анна', 'data:image/jpeg;base64,/9j/2Q=='],
+    ['Alex', undefined],
+  ])
+})
+
+test('RDATE keeps additions, exclusions and moves', () => {
+  const { events } = parseIcs(
+    ics([
+      'BEGIN:VEVENT',
+      'UID:weekly',
+      'DTSTART;TZID=Europe/Paris:20250324T090000',
+      'RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20250414T070000Z',
+      'RDATE;TZID=Europe/Paris:20250331T090000,20250402T090000,20250414T090000',
+      'EXDATE;TZID=Europe/Paris:20250331T090000',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:weekly',
+      'RECURRENCE-ID;TZID=Europe/Paris:20250407T090000',
+      'DTSTART;TZID=Europe/Paris:20250408T100000',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:days',
+      'DTSTART;VALUE=DATE:20250201',
+      'RDATE;VALUE=DATE:20250420,20250701',
+      'END:VEVENT',
+    ]),
+  )
+  expect(
+    expand(events, new Date('2025-03-01'), new Date('2025-05-01')).map((o) =>
+      o.start.toISOString().slice(0, 16),
+    ),
+  ).toEqual([
+    '2025-03-24T08:00',
+    '2025-04-02T07:00',
+    '2025-04-08T08:00',
+    '2025-04-14T07:00',
+    '2025-04-20T00:00',
+  ])
 })

@@ -69,3 +69,8 @@ describe('F6 in the Keyboard shortcuts lists', () => {
     }
   })
 })
+
+it('F6 stays with the input method', () => {
+  expect(isRegionKey({ ...event('F6'), isComposing: true } as KeyboardEvent)).toBe(false)
+  expect(isRegionKey({ ...event('⌃F6'), keyCode: 229 } as KeyboardEvent)).toBe(false)
+})

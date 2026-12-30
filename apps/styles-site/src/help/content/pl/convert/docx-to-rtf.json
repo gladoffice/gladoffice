@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Czy Zapisz po konwersji nadal zapisuje RTF?",
-      "a": "Tak. Po Zapisz jako karta edytuje RTF, a każdy Zapisz zapisuje RTF przez konwerter."
+      "a": "Nie. Zapisz jako zapisuje kopię. Zapisz nadal aktualizuje oryginalny DOCX."
     }
   ],
   "related": [

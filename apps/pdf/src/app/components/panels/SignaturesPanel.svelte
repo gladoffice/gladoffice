@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { BadgeCheck, CircleAlert, CircleX, ShieldCheck, TriangleAlert } from 'lucide';
+  import { errorMessage } from '@/app/error-message';
   import { documentStore } from '@/app/stores/documentStore';
   import { protectActions } from '@/app/protect/protectActions';
   import { trustStore } from '@/app/protect/trustStore';
@@ -50,7 +51,7 @@
               pageRevisions: pages,
               trusted: certificates,
               reports: [],
-              error: e instanceof Error ? e.message : String(e),
+              error: errorMessage(e),
             };
         });
     return () => {

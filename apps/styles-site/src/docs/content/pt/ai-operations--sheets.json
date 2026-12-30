@@ -48,5 +48,7 @@
   "0daa3c2a41795e1e": "Exclui colunas inteiras da planilha; a tabela mantém pelo menos uma coluna.",
   "a72e5304fd5ce963": "Converte a tabela de volta em um intervalo comum (preserva células e formatos). A operação é recusada se uma fórmula, nome definido ou tabela dinâmica consultar a tabela pelo nome.",
   "0c814fa3d28dce05": "visualId: ID de uma forma retornado por sheet read (features.visuals). text substitui o texto (uma linha por parágrafo), fillColor altera o preenchimento e anchorCell move a forma sem mudar seu tamanho.",
-  "0bf4850b56ac00bd": "visualId: ID de imagem ou forma retornado por sheet read (features.visuals), ou ID ou parte de um gráfico (features.charts)."
+  "0bf4850b56ac00bd": "visualId: ID de imagem ou forma retornado por sheet read (features.visuals), ou ID ou parte de um gráfico (features.charts).",
+  "a149a14e2071bf7b": "copia a origem para o destino como o copyRange (referências relativas se deslocam; fórmulas em outros lugares que leem o bloco não acompanham) e depois limpa as células de origem, mantendo a formatação; sourceSheet para outra planilha; os dois não podem se sobrepor",
+  "2c2f61ab4fd6835e": "A primeira chave (byColumn e order) é a principal. Em caso de empate, as chaves seguintes em thenBy definem a ordem. Se todas as chaves forem iguais, vale a ordem original. Cada linha inteira do intervalo selecionado é movida como uma unidade. hasHeader mantém a primeira linha no lugar. Fórmulas que só usam a própria linha (um total de linha =SUM(B2:D2)) acompanham suas linhas; as que fazem referência a outra linha do bloco não são aceitas. Os textos seguem a ordem do idioma da região deste computador, “item 2” antes de “item 10”"
 }

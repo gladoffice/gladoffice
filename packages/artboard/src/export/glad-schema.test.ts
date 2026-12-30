@@ -330,6 +330,8 @@ describe('.glad JSON Schema values', () => {
           categories: ['a'],
           series: [{ name: 's', values: [1] }],
           legend: 'top',
+          dataLabelFmt: '0%',
+          valAxisFmt: '0.0%',
         },
       } as unknown as CanvasElement,
       createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
@@ -359,6 +361,11 @@ describe('.glad JSON Schema values', () => {
       role: 'title',
     })
     expect(opened.pages[0]!.elements[2]).toMatchObject({ deco: 'ornament', blend: 'multiply' })
+    expect(opened.pages[0]!.elements).toContainEqual(
+      expect.objectContaining({
+        chart: expect.objectContaining({ dataLabelFmt: '0%', valAxisFmt: '0.0%' }),
+      }),
+    )
     const bytes = await writeGlad(opened)
     // the fixture is well formed: the reader resets nothing in it
     const notes = newNotes()

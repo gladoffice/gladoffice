@@ -30,6 +30,7 @@ export function pageRefBookmark(instr: string): string | null {
 const styleKey = (s: string) => s.replace(/\s+/g, '').toLowerCase()
 
 export interface LayoutFieldsInput {
+  slices?: readonly { section: number }[]
   paras: readonly LayoutPara[]
   /** 0-based page index of a flow y (px) */
   pageOf: (top: number) => number
@@ -48,6 +49,8 @@ export interface LayoutFields {
 
 export function layoutFields(input: LayoutFieldsInput): LayoutFields {
   const { paras, pageOf, pageText, styleName } = input
+  const counts = new Map<number, number>()
+  for (const { section } of input.slices ?? []) counts.set(section, (counts.get(section) ?? 0) + 1)
   const byStyle = new Map<string, Array<{ page: number; text: string }>>()
   const bookmarkPage = new Map<string, number>()
   for (const p of paras) {
@@ -65,6 +68,10 @@ export function layoutFields(input: LayoutFieldsInput): LayoutFields {
   }
   return {
     hfField(instr, pageIdx) {
+      if (instr === 'SECTIONPAGES') {
+        const slice = input.slices?.[pageIdx]
+        return slice ? String(counts.get(slice.section)) : null
+      }
       const name = styleRefName(instr)
       if (name === null) return null
       const list = byStyle.get(styleKey(name))

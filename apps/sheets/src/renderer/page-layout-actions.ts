@@ -12,20 +12,15 @@ import type { DesktopApi, PdfExportRequest } from '../shared/desktop-api'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import {
-  isSheetRemoved,
-  journalSize,
-  recordPageSetup,
-  type PageSetupJournalState,
-} from './edit-journal'
-import { t } from './i18n/locale'
+import { isSheetRemoved, journalSize } from './edit-journal'
+import { getLang, t } from './i18n/locale'
 import { paperName } from './paper-sizes'
 import { effectivePageBreaks } from './page-break-preview'
 import { COLOR_SCHEMES, FONT_SCHEMES, THEME_PRESETS } from './themes'
 // the print layout loads on the first print, PDF export or AI render (quality.md, Budgets)
 import type { HeaderFooterPictureImage, PrintWorksheet } from './print-html'
 import { clampTitleRows, sheetPageSetup, type HeaderFooterPictureSlot } from './print-settings'
-import { installedVisualFrames, type InstalledVisualFrame } from './visual-state'
+import { installedVisualFrames, visualInstalls, type InstalledVisualFrame } from './visual-state'
 import {
   activeSheetTarget,
   type LazyWorkbookState,
@@ -45,18 +40,7 @@ export { handleApplyHeaderFooter } from './header-footer-apply'
 // the theme pick, which the AI op runs at once (workbook-theme.ts)
 export { applyWorkbookTheme, restyleForTheme } from './workbook-theme'
 
-const PAGE_SETUP_OP_FIELDS = new Set([
-  'orientation',
-  'paperSize',
-  'scale',
-  'fitToWidth',
-  'fitToHeight',
-  'fitToPage',
-  'margins',
-  'printGridlines',
-  'printHeadings',
-  'printArea',
-])
+type PageSetupPatch = Omit<Extract<WorkbookOperation, { op: 'set_page_setup' }>, 'op' | 'sheetId'>
 
 export function handlePageLayoutCommand(
   ctx: PageLayoutContext,
@@ -73,43 +57,14 @@ export function handlePageLayoutCommand(
   const worksheet = target.sheet
   const sheetId = worksheet?.getSheetId()
   if (!sheetId || isSheetRemoved(state.editJournal, sheetId)) return
-  const recordDirect = (patch: PageSetupJournalState, note: string): void => {
-    recordPageSetup(state.editJournal, sheetId, patch)
-    ctx.setPendingEdits(
-      journalSize(state.editJournal),
-      `${sheetId} page setup: ${JSON.stringify(patch)}`,
-    )
-    ctx.setMessage(t('appPageSetupRecorded', { note }))
-    ctx.refreshPageBreakPreview?.()
-  }
-  // Fields set_page_setup carries (fitToPage is derived by the executor);
-  // breaks and print titles have no op yet and journal directly.
-  const record = (patch: PageSetupJournalState, note: string): void => {
-    if (!Object.keys(patch).every((key) => PAGE_SETUP_OP_FIELDS.has(key))) {
-      recordDirect(patch, note)
-      return
-    }
-    const op: WorkbookOperation = {
-      op: 'set_page_setup',
-      sheetId,
-      ...(patch.orientation !== undefined ? { orientation: patch.orientation } : {}),
-      ...(patch.paperSize !== undefined ? { paperSize: patch.paperSize } : {}),
-      ...(patch.scale !== undefined ? { scale: patch.scale } : {}),
-      ...(patch.fitToWidth !== undefined ? { fitToWidth: patch.fitToWidth } : {}),
-      ...(patch.fitToHeight !== undefined ? { fitToHeight: patch.fitToHeight } : {}),
-      ...(patch.margins !== undefined ? { margins: patch.margins } : {}),
-      ...(patch.printGridlines !== undefined ? { printGridlines: patch.printGridlines } : {}),
-      ...(patch.printHeadings !== undefined ? { printHeadings: patch.printHeadings } : {}),
-      ...(patch.printArea !== undefined ? { printArea: patch.printArea } : {}),
-    }
+  const record = (patch: PageSetupPatch, note: string): void => {
     void ctx
-      .runOps([op], t('appPageSetupRecorded', { note }))
+      .runOps([{ op: 'set_page_setup', sheetId, ...patch }], t('appPageSetupRecorded', { note }))
       .then((outcome) => outcome.ok && ctx.refreshPageBreakPreview?.())
   }
   const separator = rest.indexOf(':')
   const key = separator === -1 ? rest : rest.slice(0, separator)
   const value = separator === -1 ? '' : rest.slice(separator + 1)
-  const prior = state.editJournal.pageSetup.get(sheetId) ?? {}
   switch (key) {
     case 'orientation':
       if (value !== 'portrait' && value !== 'landscape') return
@@ -140,20 +95,16 @@ export function handlePageLayoutCommand(
     case 'scale': {
       const scale = Number(value)
       if (!Number.isInteger(scale) || scale < 10 || scale > 400) return
-      record({ scale, fitToPage: false }, t('appPrintScaleNote', { scale }))
+      record({ scale }, t('appPrintScaleNote', { scale }))
       return
     }
     case 'fit-width':
     case 'fit-height': {
       const pages = Number(value)
       if (!Number.isInteger(pages) || pages < 0 || pages > 1_000) return
-      // Excel treats the untouched other axis as Automatic (0) once
-      // fit-to-page engages.
-      const fitToWidth = key === 'fit-width' ? pages : (prior.fitToWidth ?? 0)
-      const fitToHeight = key === 'fit-height' ? pages : (prior.fitToHeight ?? 0)
       const fitValue = pages === 0 ? t('appFitAutomatic') : t('appFitPages', { count: pages })
       record(
-        { fitToWidth, fitToHeight, fitToPage: fitToWidth > 0 || fitToHeight > 0 },
+        key === 'fit-width' ? { fitToWidth: pages } : { fitToHeight: pages },
         key === 'fit-width'
           ? t('appFitWidthNote', { value: fitValue })
           : t('appFitHeightNote', { value: fitValue }),
@@ -311,7 +262,7 @@ async function activeSheetPrintPayload(
   return sheetPrintPayload(ctx, worksheet, state)
 }
 
-/// What laying a sheet out for print needs (the AI's render tool has no status line).
+/// What laying a sheet out for print needs.
 type PrintPayloadContext = Pick<PageLayoutContext, 'requestVisualInstall'>
 
 /// `worksheet` (the active one) laid out as print HTML with its Page Layout
@@ -323,11 +274,8 @@ export async function sheetPrintPayload(
   printAreas?: readonly string[],
 ): Promise<PdfExportRequest> {
   const sheetId = worksheet.getSheetId()
-  const journal = state?.editJournal.pageSetup.get(sheetId) ?? {}
-  const fileSetup = state?.sheetFilePageSetups.get(sheetId) ?? null
   const fileSheet = state?.file.sheets.find((sheet) => sheet.id === sheetId)
   const setup = sheetPageSetup(state, sheetId)
-  const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
   const pictures = state
     ? await loadHeaderFooterPictures(state.file.sessionId, setup.headerFooterPictures)
     : new Map<string, HeaderFooterPictureImage>()
@@ -340,15 +288,11 @@ export async function sheetPrintPayload(
   const chartSheet = fileSheet?.chartSheet === true
   // Excel ignores manual page breaks while the sheet is fitted to pages
   const breaks = state && !setup.fitToPage ? effectivePageBreaks(state, sheetId) : null
-  // Excel prints a chart sheet in landscape unless its page setup says otherwise.
-  const orientation = chartSheet
-    ? (journal.orientation ?? fileSetup?.orientation ?? 'landscape')
-    : setup.orientation
   const snapshot = snapshotPrintVisuals(document, frames)
   const payload = buildSheetPrintPayload(
     worksheet as unknown as PrintWorksheet,
-    { ...setup, ...breaks, orientation, ...(printAreas ? { printAreas } : {}) },
-    `${baseName}.pdf`,
+    { ...setup, ...breaks, ...(printAreas ? { printAreas } : {}) },
+    state?.file.name ?? 'Book1',
     worksheet.getSheetName(),
     pictures,
     snapshot,
@@ -375,17 +319,22 @@ export async function sheetPrintPayload(
 const withMissing = (message: string, payload: PdfExportRequest): string =>
   payload.visualsMissing ? `${message} ${t('appVisualsNotReady')}` : message
 
-/// The status after Export PDF; it names the fonts drawn in a substitute (fonts.md).
-function pdfExportMessage(
+/// The status after Export PDF; it names the fonts drawn in a substitute (fonts.md) and
+/// the text search does not find (conversions.md, Export front door).
+async function pdfExportMessage(
   result: Awaited<ReturnType<DesktopApi['exportPdf']>>,
   payload: PdfExportRequest,
-): string {
+): Promise<string> {
   if (result.canceled) return t('appPdfCanceled')
   const fonts = result.substitutedFonts ?? []
   const exported = fonts.length
     ? t('appPdfExportedSubstituted', { path: result.path, fonts: fonts.join(', ') })
     : t('appPdfExported', { path: result.path })
-  return withMissing(exported, payload)
+  // the file is written: a notice that fails to load changes nothing
+  const unfound = await import('@gladoffice/pdf-text/picture-notice')
+    .then((m) => m.pictureNotice(getLang(), result.pictureTexts ?? []))
+    .catch(() => '')
+  return withMissing(exported, payload) + (unfound && ` ${unfound}`)
 }
 
 /// Lays the active sheet out as HTML with its Page Layout settings and asks
@@ -407,7 +356,7 @@ export async function handleExportPdf(
     )
     if (!payload) return false
     const result = await window.desktopApi.exportPdf(payload)
-    ctx.setMessage(pdfExportMessage(result, payload))
+    ctx.setMessage(await pdfExportMessage(result, payload))
     return !result.canceled
   } catch (error: unknown) {
     ctx.setMessage(error instanceof Error ? error.message : t('appPdfExportFailed'))
@@ -557,38 +506,32 @@ export async function handlePrint(
 const sheetVisuals = (state: LazyWorkbookState | null, sheetId: string) =>
   state
     ? [...state.file.visuals, ...state.editJournal.visualAdds].filter(
-        (visual) =>
-          visual.sheetId === sheetId && !state.editJournal.visualEdits.get(visual.id)?.remove,
+        (v) =>
+          v.sheetId === sheetId &&
+          v.kind !== 'group' &&
+          !state.editJournal.visualEdits.get(v.id)?.remove,
       )
     : []
 
 /// The floating visuals of the sheet with their float DOM laid out. Install
 /// runs on a timer after load and after viewport changes, so an export that
-/// follows the load closely asks for it and waits for the frames
-/// of every visual that is not deleted; visuals without a frame never
-/// install, hence the timeout.
+/// follows the load closely asks for it and waits for that install.
 async function settledVisualFrames(
   ctx: PrintPayloadContext,
   state: LazyWorkbookState | null,
   worksheet: UniverWorksheet,
 ): Promise<readonly InstalledVisualFrame[]> {
   const sheetId = worksheet.getSheetId()
-  const expected = sheetVisuals(state, sheetId).length
-  if (expected === 0) return []
-  const before = installedVisualFrames(sheetId)
+  if (!sheetVisuals(state, sheetId).length) return []
+  const before = visualInstalls(sheetId)
   // a filter resizes no frame until the next scroll, so they are always measured again: a
   // chart over the rows it hides, or shows again, would keep its old height
-  const remeasured = ctx.requestVisualInstall !== undefined
-  if (before.length < expected || remeasured) {
-    ctx.requestVisualInstall?.()
-    const deadline = Date.now() + 3000
-    const waiting = () => {
-      const now = installedVisualFrames(sheetId)
-      return now.length < expected || (remeasured && now === before)
-    }
-    while (Date.now() < deadline && waiting()) {
-      await new Promise((resolve) => setTimeout(resolve, 60))
-    }
+  ctx.requestVisualInstall()
+  // the first install also waits for the grid and the visuals' code, long on a slow machine
+  const deadline = Date.now() + (before === 0 ? 15_000 : 3000)
+  // an install gives no frame to an object with only hidden lines under it
+  while (Date.now() < deadline && visualInstalls(sheetId) === before) {
+    await new Promise((resolve) => setTimeout(resolve, 60))
   }
   const frames = installedVisualFrames(sheetId)
   const { settleVisualNodes } = await import('./print-visuals')

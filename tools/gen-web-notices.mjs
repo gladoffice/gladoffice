@@ -471,6 +471,9 @@ const WASM_WRAPPERS = [
   'gladoffice-trace-wasm',
 ]
 
+/** packages/xlsx-wasm/rust/no-zopfli, our own code under the name of a crate it replaces. */
+const isStandIn = (pkg) => pkg.name === 'zopfli' && !pkg.source
+
 /**
  * The Rust standard library and every locked wasm32 crate of the given WASM manifests
  * (relative to `root`) as notice components, the wrapper crates left out; `crates` counts the
@@ -483,7 +486,7 @@ export function rustComponents(root, manifests, wrappers = WASM_WRAPPERS) {
         .flatMap((manifest) => rustPackages(cargoMetadata(root, manifest)))
         .map((pkg) => [pkg.id, pkg]),
     ).values(),
-  ].filter((pkg) => !wrappers.includes(pkg.name))
+  ].filter((pkg) => !wrappers.includes(pkg.name) && !isStandIn(pkg))
   for (const pkg of crates)
     if (!allowedLicence(pkg.license))
       throw new Error(

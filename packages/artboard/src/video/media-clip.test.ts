@@ -3,7 +3,10 @@
 import { describe, expect, it } from 'vitest'
 import type { MediaElement, Page } from '../types'
 import { createMedia } from '../media/media'
-import { createPage, createShape } from '../utils/factory'
+import { readGlad, writeGlad } from '../export/glad-package'
+import { planVideo } from '../export/video/plan'
+import { planAudio } from '../export/video/audio-plan'
+import { createDocument, createPage, createShape } from '../utils/factory'
 import { buildTimeline, groupEnd, type Step } from '../animation/timeline'
 import { autoplays, clipSettings, sanitizeMediaClip } from './model'
 import {
@@ -56,7 +59,7 @@ describe('media clips', () => {
 
   it('a file clip is cleaned and its settings default', () => {
     expect(sanitizeMediaClip({ offset: 1200.4, rate: 9, muted: true, fadeIn: -1, x: 1 })).toEqual({
-      offset: 1200,
+      offset: 1200.4,
       rate: 4,
       muted: true,
     })
@@ -83,6 +86,34 @@ describe('media clips', () => {
     // the time keeps at least 100 ms
     trimStart(el, 3990, 5000)
     expect(el.time).toEqual({ start: 3900, end: 4000 })
+  })
+
+  it('ten edits keep picture and sound on source time after reopening', async () => {
+    const doc = createDocument({ width: 1280, height: 720 })
+    doc.kind = 'video'
+    const page = doc.pages[0]!
+    page.advanceAfter = 8000
+    let tail = clip({ clip: { rate: 0.5 } })
+    page.elements = [tail]
+    for (let i = 1; i <= 5; i++) trimStart(tail, i * 501, 8000)
+    for (let i = 6; i <= 10; i++) {
+      tail = splitClip(tail, i * 501, 8000, 'part' + i)!
+      page.elements.push(tail)
+    }
+    const saved = await readGlad(await writeGlad(doc))
+    const sounds = planAudio(saved, planVideo(saved, { pages: [0], perPage: 8000 }))
+    expect(sounds).toHaveLength(6)
+    saved.pages[0]!.elements.forEach((element, i) => {
+      const start = (i + 5) * 501
+      const end = i === 5 ? 8000 : start + 501
+      expect(sourceAt(element as MediaElement, 0).at).toBe(start / 2)
+      expect(sounds[i]).toMatchObject({
+        start,
+        duration: end - start,
+        offset: start / 2,
+        rate: 0.5,
+      })
+    })
   })
 
   it('splitting at the playhead makes two elements that play on without a jump', () => {

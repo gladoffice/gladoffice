@@ -68,11 +68,21 @@ export function withRatio(f: Frame, r: number, W: number, H: number, degrees: nu
 }
 
 /** a layer turned by `degrees` (bilinear) and cut to the box at (x0, y0), w × h */
-export function cropPixels(p: Pixels, x0: number, y0: number, w: number, h: number, degrees: number): Pixels {
+export function cropPixels(
+  p: Pixels,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+  degrees: number,
+): Pixels {
   const out = blank(w, h)
   for (let y = 0; y < h; y++) {
     if (!degrees) {
-      out.data.set(p.data.subarray(((y0 + y) * p.width + x0) * 4, ((y0 + y) * p.width + x0 + w) * 4), y * w * 4)
+      out.data.set(
+        p.data.subarray(((y0 + y) * p.width + x0) * 4, ((y0 + y) * p.width + x0 + w) * 4),
+        y * w * 4,
+      )
       continue
     }
     for (let x = 0; x < w; x++) {

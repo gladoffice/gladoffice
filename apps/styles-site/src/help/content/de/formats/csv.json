@@ -54,7 +54,7 @@
     {
       "h2": "Wie GladOffice eine CSV speichert",
       "paragraphs": [
-        "Speichern schreibt die Datei wieder als CSV: die angezeigten Werte des aktiven Blatts, mit dem Trennzeichen, dem Zeichensatz und den Zeilenenden, die die Datei hatte. Passt ein neues Zeichen nicht in diesen Zeichensatz, wird die Datei zu UTF-8, und ein Hinweis macht darauf aufmerksam. Eine neue, aus einem anderen Format erstellte CSV ist UTF-8 mit Byte-Reihenfolgemarkierung und Windows-Zeilenenden, die Excel korrekt liest. Enthält die Arbeitsmappe mehr als reine Werte (Formeln, Formatierung, weitere Blätter), fragt die App zuerst, ob Sie CSV behalten oder als `.xlsx` speichern möchten.",
+        "Speichern schreibt die Datei wieder als CSV: unveränderte Zellen wie ursprünglich geschrieben und bearbeitete Zellen wie angezeigt, mit dem Trennzeichen, dem Zeichensatz und den Zeilenenden, die die Datei hatte. Passt ein neues Zeichen nicht in diesen Zeichensatz, wird die Datei zu UTF-8, und ein Hinweis macht darauf aufmerksam. Eine neue, aus einem anderen Format erstellte CSV ist UTF-8 mit Byte-Reihenfolgemarkierung und Windows-Zeilenenden, die Excel korrekt liest. Enthält die Arbeitsmappe mehr als reine Werte (Formeln, Formatierung, weitere Blätter), fragt die App zuerst, ob Sie CSV behalten oder als `.xlsx` speichern möchten.",
         "Daten › Aus Text/CSV importiert eine CSV in die aktuelle Auswahl einer anderen Arbeitsmappe, bis zu 50.000 Zellen."
       ]
     }
@@ -66,7 +66,7 @@
     },
     {
       "app": "text",
-      "text": "Über Datei › Öffnen mit › Code & Text: Bearbeitet den Rohtext neben einer Tabellenvorschau der ersten 2.000 Zeilen (auch Semikolon-CSV), liest ältere Codierungen wie Windows-1252 oder Shift-JIS und wandelt mit Datei › Speichern unter… in JSON, YAML oder XML um. Siehe [CSV in JSON](convert/csv-to-json)."
+      "text": "Über Datei › Öffnen mit › Code & Text: Bearbeitet den Rohtext neben einer Tabellenvorschau mit bis zu 2.000 Zeilen oder 100.000 Zellen (auch Semikolon-CSV), liest ältere Codierungen wie Windows-1252 oder Shift-JIS und wandelt mit Datei › Speichern unter… in JSON, YAML oder XML um. Siehe [CSV in JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

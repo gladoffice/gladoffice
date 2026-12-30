@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import type { Editor } from '@tiptap/core'
 import { strFromU8, unzipSync } from 'fflate'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   buildBlankDocx,
   parseChartPartXml,
@@ -11,11 +11,18 @@ import {
   type ChartDisplay,
   type SaveBlock,
 } from '@gladoffice/docx-engine'
-import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
+import {
+  blocksToPmDoc,
+  pmDocToSavePlan,
+  type PmNode,
+  type SavePlan,
+} from '@gladoffice/docs-core/editor/convert'
+import { heldFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { serveTimedWorker, type WorkerScope } from '@gladoffice/platform/timed-worker'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { createDocxBuildHandler } from '../src/renderer/docx-build-handler'
 import {
   runDocxBuild,
@@ -42,6 +49,7 @@ async function requestFor(bytes: Uint8Array = fixture): Promise<DocxBuildRequest
     ),
     options: {},
     pmJson: { type: 'doc', content: [] },
+    heldFields: {},
     chartPatches: [],
   }
 }
@@ -83,7 +91,7 @@ class FakeWorker {
 
 async function onPage() {
   vi.resetModules()
-  vi.stubGlobal('document', {})
+  vi.stubGlobal('document', { documentElement: { dataset: { region: 'FR' } } })
   vi.stubGlobal('Worker', FakeWorker)
   return {
     ...(await import('../src/renderer/docx-build-off-thread')),
@@ -126,6 +134,96 @@ it("the Docs save build in a worker writes the page's bytes", async () => {
   expect((await parseDocx(saved)).internal.documentXml).toContain('Edited paragraph 3')
 })
 
+it('an edited paragraph keeps its original XML through the save worker', async () => {
+  const request = await requestFor()
+  const { blocks, internal } = request.parsed
+  const pmJson = blocksToPmDoc(blocks)
+  const edited = pmJson.content!.find((node) => node.content?.[0]?.text)!.content![0]!
+  const old = edited.text!
+  edited.text = `Typed ${old}`
+  const { saveBlocks } = pmDocToSavePlan(pmJson, blocks)
+  const { buildDocxOffThread } = await onPage()
+  const { bytes } = await buildDocxOffThread({ ...request, pmJson, saveBlocks })
+  expect(FakeWorker.instances[0]!.requests).toHaveLength(1)
+  // a save gives paragraphs their ids, and the root the namespace of these
+  const body = (xml: string) =>
+    xml.slice(xml.indexOf('<w:body')).replace(/ w14:paraId="[^"]*"/g, '')
+  expect(body((await parseDocx(bytes)).internal.documentXml)).toBe(
+    body(internal.documentXml).replace(`>${old}<`, `>Typed ${old}<`),
+  )
+})
+
+it('an edited cell paragraph and header line keep their original XML through the save worker', async () => {
+  const line = (words: string[]) =>
+    `<w:p w:rsidR="00AA0001"><w:proofErr w:type="spellStart"/>${words.map((s) => `<w:r w:rsidR="00AA0002"><w:t>${s}</w:t></w:r>`).join('')}</w:p>`
+  const table = (words: string[]) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc><w:tcPr/>${line(words)}</w:tc></w:tr></w:tbl><w:p/>`
+  const request = await requestFor(
+    await buildDocx({
+      bodyXml: table(['One', 'Two']),
+      extraRels:
+        '<Relationship Id="rId62" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>',
+      sectPrExtra: '<w:headerReference w:type="default" r:id="rId62"/>',
+      extraParts: [
+        {
+          path: 'word/header1.xml',
+          xml: `<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${line(['Top', 'Line'])}</w:hdr>`,
+          contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
+        },
+      ],
+    }),
+  )
+  const { blocks, headerParas } = request.parsed
+  const pmJson = blocksToPmDoc(blocks)
+  const edit = (node: PmNode) => {
+    if (node.text) node.text = `X${node.text}`
+    node.content?.forEach(edit)
+  }
+  edit(pmJson)
+  const [top] = headerParas!
+  const { buildDocxOffThread } = await onPage()
+  const { bytes } = await buildDocxOffThread({
+    ...request,
+    pmJson,
+    saveBlocks: pmDocToSavePlan(pmJson, blocks).saveBlocks,
+    options: {
+      header: { text: 'XTopLine', paras: [{ ...top!, runs: [{ text: 'X' }, ...top!.runs] }] },
+    },
+  })
+  const parts = unzipSync(bytes)
+  const xmlOf = (path: string) =>
+    strFromU8(parts[path]!).replace(/ w14:(?:paraId|textId)="[^"]*"/g, '')
+  expect(xmlOf('word/document.xml')).toContain(table(['XOne', 'Two']))
+  expect(xmlOf('word/header1.xml')).toContain(line(['XTop', 'Line']))
+})
+
+it('the save worker writes a field formatted in part once', async () => {
+  const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+  const request = await requestFor(
+    await buildDocx({
+      bodyXml: `<w:p>${mark('begin')}<w:r><w:instrText> REF Total \\h </w:instrText></w:r>${mark('separate')}<w:r><w:t>Result</w:t></w:r>${mark('end')}</w:p>`,
+    }),
+  )
+  const pmJson = blocksToPmDoc(request.parsed.blocks)
+  const paragraph = pmJson.content!.find((node) => node.content?.[0]?.text === 'Result')!
+  const [result] = paragraph.content!
+  paragraph.content = [
+    { ...result!, text: 'Res' },
+    { ...result!, text: 'ult', marks: [...result!.marks!, { type: 'bold' }] },
+  ]
+  const { saveBlocks } = pmDocToSavePlan(pmJson, request.parsed.blocks)
+  const { buildDocxOffThread } = await onPage()
+  const { bytes } = await buildDocxOffThread({
+    ...request,
+    saveBlocks,
+    heldFields: heldFields(pmJson),
+  })
+  expect(FakeWorker.instances[0]!.requests).toHaveLength(1)
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  expect(xml.split('REF Total')).toHaveLength(2)
+  expect(xml).toMatch(/<w:b\/>.*>ult</)
+})
+
 it('the parsed document goes to the save worker once', async () => {
   const request = await requestFor(await runDocxBuild(await requestFor()))
   expect(await runDocxBuild(request)).toBe(request.parsed.internal.originalBytes)
@@ -134,6 +232,8 @@ it('the parsed document goes to the save worker once', async () => {
   const second = await buildDocxOffThread(request)
   const worker = FakeWorker.instances[0]!
   expect(worker.requests.map(({ parsed }) => !!parsed)).toEqual([true, false])
+  // a date in a bound control is read and written in the Region's language
+  expect(worker.requests.map(({ region }) => region)).toEqual(['FR', 'FR'])
   expect(worker.transfers).toEqual([1, 1])
   expect(second).toEqual(first)
   expect(request.parsed.internal.originalBytes).toEqual(first.bytes)
@@ -274,10 +374,68 @@ it("the save worker reads the opened file's font embedding", async () => {
   expect(readDocxFontEmbedding).toHaveBeenCalledTimes(1)
 })
 
+/** what the save reads of the editor; the documents here have one section */
+const editorOf = (json: unknown) =>
+  ({ state: { doc: { attrs: {}, toJSON: () => json, children: [] } } }) as unknown as Editor
+
+describe('the fields of a document saved in the worker', () => {
+  const run = (inner: string) => `<w:r>${inner}</w:r>`
+  const mark = (type: string) => run(`<w:fldChar w:fldCharType="${type}"/>`)
+  const paragraph = `<w:p>${run('<w:t xml:space="preserve">Dear </w:t>')}${mark('begin')}${run(
+    '<w:instrText xml:space="preserve"> MERGEFIELD Name </w:instrText>',
+  )}${mark('separate')}${run('<w:t>Ann</w:t>')}${mark('end')}</w:p>`
+  const opened = async () => {
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: `${paragraph}<w:p>${run('<w:t>End</w:t>')}</w:p>` }),
+    )
+    const pmJson = blocksToPmDoc(parsed.blocks)
+    /** saved as the app does; `fault` changes what the writer is given */
+    const save = async (fault?: (blocks: SavePlan['saveBlocks']) => SavePlan['saveBlocks']) => {
+      vi.stubGlobal('document', { documentElement: { dataset: { region: 'FR' } } })
+      vi.stubGlobal('Worker', FakeWorker)
+      vi.resetModules()
+      const { ctx, state } = fileActionContext(editorOf(pmJson))
+      state.doc = { parsed }
+      state.sections = []
+      if (fault) {
+        const convert = await vi.importActual<
+          typeof import('@gladoffice/docs-core/editor/convert')
+        >('@gladoffice/docs-core/editor/convert')
+        vi.doMock('@gladoffice/docs-core/editor/convert', () => ({
+          ...convert,
+          pmDocToSavePlanInSteps: async (
+            ...args: Parameters<typeof convert.pmDocToSavePlanInSteps>
+          ) => {
+            const plan = await convert.pmDocToSavePlanInSteps(...args)
+            return plan && { ...plan, saveBlocks: fault(plan.saveBlocks) }
+          },
+        }))
+      }
+      const { buildDocBytes } = await import('../src/renderer/doc-bytes')
+      return strFromU8(unzipSync((await buildDocBytes(ctx))!)['word/document.xml']!)
+    }
+    return { pmJson, save }
+  }
+  afterEach(() => void vi.doUnmock('@gladoffice/docs-core/editor/convert'))
+  it('a copied field saves', async () => {
+    const { pmJson, save } = await opened()
+    pmJson.content!.push(structuredClone(pmJson.content![0]!))
+    expect((await save()).split('MERGEFIELD Name')).toHaveLength(3)
+    expect(FakeWorker.instances[0]!.requests).toHaveLength(1)
+  })
+
+  it('a field the writer loses refuses', async () => {
+    const { save } = await opened()
+    await expect(save(([, ...rest]) => rest)).rejects.toMatchObject({
+      code: 'paragraph-markup-kept',
+    })
+  })
+})
+
 it('a save that embeds no fonts runs no font pass on the page', async () => {
   vi.resetModules()
   const parsed = await parseDocx(fixture)
-  const editor = { getJSON: () => blocksToPmDoc(parsed.blocks) } as unknown as Editor
+  const editor = editorOf(blocksToPmDoc(parsed.blocks))
   const { ctx, state } = fileActionContext(editor)
   state.doc = { parsed }
   state.sections = []

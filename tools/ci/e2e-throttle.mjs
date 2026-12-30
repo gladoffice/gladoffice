@@ -3,16 +3,18 @@
 // (docs/testing/e2e.md, Slow CPU):
 //   inputs <rate> <repeats> <shards> fails unless each is a number that slows, repeats and splits
 //   select <tests> <out> <browser>   one entry a line, `<file>.spec.ts` or `<file>.spec.ts <title
-//                                    regexp>` (a tab or spaces between), to Playwright's --test-list
+//                                    regexp>` (a tab or spaces between), to the names of the tests
+//   run <list> <browser> <args…>     Playwright on the tests of that list
 //   speed                            this machine's speed: the best time of a fixed loop, in ms
 //   summary <report.json> <list> <n> how many of n runs of each test passed; fails under n
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 const SEPARATOR = ' › '
+const PLAYWRIGHT = 'node_modules/@playwright/test/cli.js'
 
-/** every test of a Playwright JSON report: its name as --test-list writes it, and its results */
+/** every test of a Playwright JSON report: its name as Playwright's lists print it, and its results */
 export function testsOf(report) {
   const found = []
   const walk = (suite, path) => {
@@ -61,6 +63,32 @@ export function selectTests(entries, names) {
   return [...chosen]
 }
 
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** only the files asked for: compiling every spec takes minutes */
+const fileArgs = (names, browser) => [
+  ...new Set(names.map((name) => `/${escape(name.split(SEPARATOR)[0])}`)),
+  ...['-c', 'e2e/web/playwright.config.ts', `--project=${browser}`],
+]
+
+/**
+ * The tests as one Playwright --grep. Its --test-list splits a title at each `›` and so passes
+ * over "File › Print", and over a test in a group without a title. --grep sees the project, the
+ * file, the titles that are not empty and the tags, joined by spaces.
+ */
+export function grepOf(names) {
+  const tests = names.map((name) =>
+    name.split(SEPARATOR).filter(Boolean).map(escape).join(`(?: |${SEPARATOR})`),
+  )
+  return `/[ /\\\\](?:${tests.join('|')})(?: @.*)?$/`
+}
+
+/** a test Playwright would pass over in silence */
+export function checkFound(chosen, found) {
+  const lost = chosen.filter((name) => !found.includes(name))
+  if (lost.length) throw new Error(`Playwright does not find: ${lost.join('; ')}`)
+}
+
 /**
  * The workflow's numbers, checked before any run: an empty rate would slow nothing, and an
  * empty count of repeats would ask for no pass at all
@@ -92,8 +120,10 @@ export function summarise(report, names, repeats) {
   })
 }
 
-/** a test's name in a --test-list line, `[<browser>] › <name>` */
+/** a test's name in a line of the list, `[<browser>] › <name>` */
 export const nameInList = (line) => line.slice(line.indexOf(SEPARATOR) + SEPARATOR.length)
+
+const namesIn = (file) => readFileSync(file, 'utf8').split('\n').filter(Boolean).map(nameInList)
 
 export function markdown(rows, repeats) {
   const plain = (text) =>
@@ -126,26 +156,30 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (command === 'inputs') checkInputs({ rate: first, repeats: second, shards: third })
   else if (command === 'select') {
     const entries = parseEntries(readFileSync(first, 'utf8'))
-    // only the files asked for: compiling every spec takes minutes
-    const files = new Set(entries.map(({ file }) => `/${file.replaceAll('.', '\\.')}`))
-    const listing = execFileSync(
-      process.execPath,
-      [
-        'node_modules/@playwright/test/cli.js',
-        'test',
-        ...files,
-        ...['-c', 'e2e/web/playwright.config.ts', `--project=${third}`, '--list'],
-        '--reporter=json',
-      ],
-      { encoding: 'utf8', maxBuffer: 2 ** 28 },
+    const list = (args) => {
+      const listing = execFileSync(
+        process.execPath,
+        [PLAYWRIGHT, 'test', ...args, '--list', '--reporter=json', '--pass-with-no-tests'],
+        { encoding: 'utf8', maxBuffer: 2 ** 28 },
+      )
+      return testsOf(JSON.parse(listing)).map((test) => test.name)
+    }
+    const files = fileArgs(
+      entries.map(({ file }) => file),
+      third,
     )
-    const names = testsOf(JSON.parse(listing)).map((test) => test.name)
-    const chosen = selectTests(entries, names)
+    const chosen = selectTests(entries, list(files))
     writeFileSync(second, chosen.map((name) => `[${third}]${SEPARATOR}${name}\n`).join(''))
     console.log(`${chosen.length} test(s)\n${chosen.join('\n')}`)
+    checkFound(chosen, list([...files, '--grep', grepOf(chosen)]))
+  } else if (command === 'run') {
+    const names = namesIn(first)
+    const args = [...fileArgs(names, second), '--grep', grepOf(names), ...process.argv.slice(5)]
+    const run = spawnSync(process.execPath, [PLAYWRIGHT, 'test', ...args], { stdio: 'inherit' })
+    process.exitCode = run.status ?? 1
   } else if (command === 'speed') console.log(loopMs().toFixed(0))
   else if (command === 'summary') {
-    const names = readFileSync(second, 'utf8').split('\n').filter(Boolean).map(nameInList)
+    const names = namesIn(second)
     const rows = summarise(JSON.parse(readFileSync(first, 'utf8')), names, Number(third))
     console.log(markdown(rows, Number(third)))
     if (rows.some((row) => !row.ok)) process.exitCode = 1

@@ -110,3 +110,11 @@ export function withoutGenerated<T extends Pick<ArtboardDocument, 'pages'>>(doc:
     ? { ...doc, pages: doc.pages.filter((p) => !isGenerated(p)) }
     : doc
 }
+
+export function publishedSite(doc: ArtboardDocument): ArtboardDocument {
+  const kept = doc.pages.filter((page) => !isGenerated(page) && !page.post?.draft)
+  const shown = kept.filter((page) => !page.hidden)
+  // as for a deck, a document hidden whole goes out whole
+  const pages = shown.length ? shown : kept
+  return pages.length === doc.pages.length ? doc : { ...doc, pages }
+}

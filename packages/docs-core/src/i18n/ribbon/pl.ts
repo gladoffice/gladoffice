@@ -646,6 +646,8 @@ export const pl = {
     'Brak nagłówków (Nagłówek 1-6) w dokumencie, nie można wygenerować spisu treści.',
   ribbonTocNotFound:
     'Brak pola spisu treści do zaktualizowania; najpierw wstaw spis przyciskiem „Spis treści”.',
+  ribbonTocFieldUnread:
+    'Nie zaktualizowano spisu treści: nie udało się odczytać zakładki ani poziomów podanych w jego polu.',
   ribbonTocFieldLabel: 'Pole spisu treści',
   ribbonIndexFieldLabel: 'Pole indeksu',
   ribbonFootnote: 'Wstaw przypis dolny',
@@ -819,6 +821,16 @@ export const pl = {
   ribbonAcceptTip: 'Zaakceptuj zmiany (łącznie: {count})',
   ribbonAcceptOne: 'Zaakceptuj tę zmianę',
   ribbonAcceptAll: 'Zaakceptuj wszystkie zmiany',
+  ribbonAlsoIn: 'Także w: {places}',
+  ribbonAlsoHeaders: 'nagłówki',
+  ribbonAlsoFooters: 'stopki',
+  ribbonAlsoFootnotes: 'przypisy dolne',
+  ribbonAlsoEndnotes: 'przypisy końcowe',
+  ribbonAlsoComments: 'komentarze',
+  ribbonAlsoBody: 'pola tekstowe, tabele i sekcje',
+  ribbonAlsoStyles: 'style',
+  ribbonAlsoLists: 'definicje list',
+  ribbonAlsoBlocks: 'bloki konstrukcyjne',
   ribbonReject: 'Odrzuć',
   ribbonRejectTip: 'Odrzuć zmiany (łącznie: {count})',
   ribbonRejectOne: 'Odrzuć tę zmianę',
@@ -954,6 +966,11 @@ export const pl = {
   ribbonSelectCell: 'Zaznacz komórkę',
   ribbonRowHeightIs: 'Wysokość wiersza to',
   ribbonReadOnlyEdit: 'Dokument jest tylko do odczytu; tabel nie można zmieniać',
+  ribbonNestedUntracked: 'Śledzenie zmian nie rejestruje edycji w tabelach zagnieżdżonych.',
+  ribbonCellLocked:
+    'Tej komórki tabeli nie można tu edytować, ponieważ zawiera inną tabelę lub śledzone zmiany. Śledzone zmiany można najpierw zaakceptować lub odrzucić.',
+  ribbonCellMarks:
+    'Tej komórki tabeli nie można tu edytować, ponieważ zawiera znak przypisu dolnego, równanie lub przewodnik fonetyczny.',
   ribbonEditPictureInTab: 'Edytuj obraz w nowej karcie',
   ribbonEditInSvgVector: 'Edytuj w edytorze grafiki wektorowej SVG',
   ribbonOpenInNewTab: 'Otwórz w nowej karcie',

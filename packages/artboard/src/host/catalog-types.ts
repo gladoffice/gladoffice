@@ -4,7 +4,7 @@
 // What the host's template catalog and image library look like to this package
 // (docs/spec/architecture.md, Artboard layers): plain types, no Svelte, so the model
 // (`@gladoffice/artboard/model`) and the template library can name them.
-import type { Template, TemplateMeta, UseNames } from '../types'
+import type { Page, Template, TemplateMeta, UseNames } from '../types'
 import type { SearchResources } from '../search/templateSearch'
 
 /**
@@ -73,6 +73,12 @@ export interface TemplateLibrary {
    * for the other categories. Without it every card is a live render.
    */
   motion?: (meta: Pick<TemplateMeta, 'id' | 'category'>) => MotionPreview | undefined
+  /**
+   * page 1 with pictures as small as Home's cards need (docs/spec/architecture.md, Card
+   * pictures), except those whose small address is in `failed`; without it a card shows the
+   * template's own
+   */
+  cardPage?: (page: Page, failed: readonly string[]) => Page
 }
 
 /** A video template's motion preview: the URLs of its poster frame and its looping clip. */

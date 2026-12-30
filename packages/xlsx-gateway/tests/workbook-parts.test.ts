@@ -9,6 +9,7 @@ import { NonCanonicalPart } from '../src/glad/canonical-xml'
 import { formulaResultsRemoved } from '../src/glad/formula-results'
 import { workbookParts } from '../src/glad/workbook-parts'
 import {
+  applyCellEditsToXlsx,
   createBufferEntrySource,
   planCellEditsToXlsx,
   readBasicWorkbook,
@@ -118,6 +119,51 @@ describe('workbookParts', () => {
       [{ sheetName: 'One', ops: [{ kind: 'insert-rows', index: 0, count: 1 }] }],
     )
     expect(plan.replaced.get('xl/other/summary.xml')).toContain('<f>One!A2</f>')
+  })
+
+  it('a relationship the save does not need never refuses it, and stays as it is', async () => {
+    // as LibreOffice writes _rels/.rels, and targets that name no part at all
+    const packageRels = `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId5" Type="${REL}/customXml" Target="../customXml/item1.xml"/><Relationship Id="rId6" Type="${REL}/customXml" Target="customXml/%ZZ.xml"/><Relationship Id="rId7" Type="${REL}/customXml" Target="../../../../etc/passwd"/></Relationships>`
+    const map = parts({ '_rels/.rels': packageRels, 'customXml/item1.xml': '<a/>' })
+    const book = map.get('xl/_rels/workbook.xml.rels')!
+    map.set(
+      'xl/_rels/workbook.xml.rels',
+      book.replace(
+        '</',
+        `<Relationship Id="rId8" Type="${REL}/theme" Target="//host/theme.xml"/></`,
+      ),
+    )
+    const saved = await applyCellEditsToXlsx(await zip(map), [
+      { sheetName: 'One', row: 0, column: 0, writeValue: true, cell: { value: 7 } },
+    ])
+    const out = await JSZip.loadAsync(saved.buffer)
+    expect(await out.file('_rels/.rels')!.async('string')).toBe(packageRels)
+    expect(await out.file('xl/_rels/workbook.xml.rels')!.async('string')).toContain('//host/')
+    expect(await out.file('customXml/item1.xml')!.async('string')).toBe('<a/>')
+    const names = (archive: JSZip) => Object.keys(archive.files).filter((n) => !n.endsWith('/'))
+    expect(names(out).sort()).toEqual([...map.keys()].sort())
+  })
+
+  it('a workbook, a worksheet or the cell metadata whose target names no part refuses', async () => {
+    for (const [name, type, target] of [
+      ['_rels/.rels', 'officeDocument', 'xl/workbook.xml'],
+      ['xl/_rels/workbook.xml.rels', 'worksheet', 'worksheets/sheet1.xml'],
+      ['xl/_rels/workbook.xml.rels', 'sheetMetadata', ''],
+    ] as const) {
+      const map = parts()
+      const bad = `<Relationship Id="rId9" Type="${REL}/${type}" Target="%ZZ.xml"/>`
+      const rels = map.get(name)!
+      map.set(
+        name,
+        target
+          ? rels.replace(`Target="${target}"`, 'Target="%ZZ.xml"')
+          : rels.replace('</', `${bad}</`),
+      )
+      await expect(workbookParts(sourceOf(map)), type).rejects.toThrow(
+        `a target that does not name a part (%ZZ.xml) in ${name}`,
+      )
+      await workbookParts(sourceOf(map), { read: true })
+    }
   })
 
   // a read is not a save: a workbook the save refuses still reads (spreadsheet.md, Canonical

@@ -4,6 +4,8 @@ type PdfErrorCode =
   | 'WRONG_PASSWORD'
   | 'INVALID_FILE'
   | 'UNSUPPORTED_SECURITY'
+  /** a digital ID whose key does not sign here (pkcs12.ts) */
+  | 'UNSUPPORTED_KEY'
   | 'PAGE_LOAD'
   | 'RENDER'
   | 'SAVE'
@@ -26,6 +28,13 @@ export class PdfError extends Error {
   ) {
     super(message);
     this.name = 'PdfError';
+  }
+}
+
+/** Of the code callers already map; the editor recognises the class to say why. */
+export class ProtectedPdfError extends PdfError {
+  constructor(message: string) {
+    super('UNSUPPORTED', message);
   }
 }
 

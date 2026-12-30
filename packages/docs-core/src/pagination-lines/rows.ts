@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { rangeSlot } from '../dom-range'
+import { footnoteMarks } from '../pagination-measure'
 import type { BlockBox, RowCellBox, RowSplitPatch, TableRowBox } from '../pagination-types'
+import { linesDown } from '../upright-rects'
 import { tileBoxes } from './line-boxes'
 
 const rowRange = rangeSlot()
@@ -45,13 +47,19 @@ export function rowSplitCss(
     const tr = block?.el ? outerTableRows(block.el)[split.row] : undefined
     if (!tr) return
     tr.dataset.pvSplit = String(n)
+    const vertical = tr.closest('.doc-vert-block')
+    const left = vertical?.classList.contains('doc-vert-btLr')
     for (const r of split.rules) {
-      const decl =
-        r.dy !== undefined
-          ? `transform:translateY(${px(r.dy)})`
-          : r.clipTop !== undefined || r.clipBottom !== undefined
-            ? `clip-path:inset(${px(r.clipTop ?? 0)} 0 ${px(r.clipBottom ?? 0)} 0)`
-            : 'visibility:hidden'
+      let decl = 'visibility:hidden'
+      if (r.dy !== undefined)
+        decl = vertical
+          ? `transform:translateX(${px(left ? r.dy : -r.dy)})`
+          : `transform:translateY(${px(r.dy)})`
+      else if (r.clipTop !== undefined || r.clipBottom !== undefined) {
+        const a = px((left ? r.clipBottom : r.clipTop) ?? 0)
+        const b = px((left ? r.clipTop : r.clipBottom) ?? 0)
+        decl = `clip-path:inset(${vertical ? `0 ${a} 0 ${b}` : `${a} 0 ${b} 0`})`
+      }
       out.push(
         `.pv-page[data-pv-page="${pageOf(r.from)}"] .pv-content tr[data-pv-split="${n}"] > :nth-child(${r.cell + 1}) > :nth-child(${r.tail ? 'n+' : ''}${r.child + 1}){${decl}}`,
       )
@@ -68,9 +76,7 @@ export function applyRowNotes(
   rows: TableRowBox[],
   bands: Array<{ heightPx: number }>,
 ): void {
-  const refs = Array.from(
-    el.querySelectorAll('sup.doc-note-ref[data-note-kind="footnote"]'),
-  ).filter((ref) => !ref.closest('.page-gap, .page-float-host, .page-repeat-header'))
+  const refs = footnoteMarks(el)
   if (refs.length !== bands.length) return
   const trs = outerTableRows(el)
   refs.forEach((ref, i) => {
@@ -105,11 +111,12 @@ export function domTableRows(
   const elTop = el.getBoundingClientRect().top
   const trs = outerTableRows(el)
   const tops: number[] = []
+  const turn = linesDown(el)
   // skip trs[0]: the first row starts at box 0 by definition — its measured
   // offset is just the collapsed-border half-width (1px at w:sz=12), and
   // letting it through creates a phantom row that shifts the trs[i] pairing
   for (const tr of trs.slice(1)) {
-    const trTop = tr.getBoundingClientRect().top
+    const trTop = turn(tr.getBoundingClientRect()).top
     const off = (trTop - elTop - gapAbove(trTop)) / zoomFactor
     if (off > 0.5) tops.push(off)
   }
@@ -122,6 +129,7 @@ export function domTableRows(
       elTop,
       gapAbove,
       zoomFactor,
+      turn,
     )
     const splitExtra = parseFloat(trs[i].dataset.splitExtra ?? '')
     return {
@@ -153,13 +161,15 @@ function rowCutYs(
   elTop: number,
   gapAbove: (top: number) => number,
   zoomFactor: number,
+  turn: (r: DOMRect) => DOMRect,
 ): { cuts: number[]; contentBottom: number; cells?: RowCellBox[] } {
   const cells = Array.from(tr.children).filter((c) => c.tagName === 'TD' || c.tagName === 'TH')
   const range = rowRange()
   const cellBands: Array<Array<[number, number]>> = []
   const paraBands: Array<Array<[number, number]>> = []
   const cellBoxes: RowCellBox[] = []
-  // exact-height clip boxes and vertical text are not line-splittable content
+  const vertical = tr.closest('.doc-vert-block')
+  // exact-height clip boxes and sideways cells are not line-splittable content
   let cellsOk =
     cells.length >= 2 && !tr.querySelector(':scope > * > .cell-clip, :scope > * > .cell-vert')
   let paraSeq = 0
@@ -168,10 +178,13 @@ function rowCutYs(
     const byPara = new Map<Element, Array<[number, number]>>()
     const paraIds = new Map<Element, number>()
     const entries: Array<{ band: [number, number]; child: number; para: number }> = []
-    const toBand = (r: DOMRect): [number, number] => [
-      (r.top - elTop - gapAbove(r.top)) / zoomFactor - rowTop,
-      (r.bottom - elTop - gapAbove(r.bottom)) / zoomFactor - rowTop,
-    ]
+    const toBand = (box: DOMRect): [number, number] => {
+      const r = turn(box)
+      return [
+        (r.top - elTop - gapAbove(r.top)) / zoomFactor - rowTop,
+        (r.bottom - elTop - gapAbove(r.bottom)) / zoomFactor - rowTop,
+      ]
+    }
     const childIndexOf = (node: Node | null): number => {
       let e: Node | null = node
       while (e && e.parentNode !== cell) e = e.parentNode
@@ -235,14 +248,14 @@ function rowCutYs(
     }
     if (bands.length > 0) cellBands.push(bands)
     for (const list of byPara.values()) paraBands.push(list)
-    if (cellsOk) cellBoxes.push(cellBoxOf(cell as HTMLElement, entries, zoomFactor, toBand))
+    if (cellsOk) cellBoxes.push(cellBoxOf(cell as HTMLElement, entries, toBand))
   }
   const contentBottom = cellBands.reduce(
     (max, bands) => bands.reduce((m, [, b]) => Math.max(m, b), max),
     0,
   )
   return {
-    cuts: cellCutYs(cellBands, rowHeight, paraBands),
+    cuts: cellCutYs(cellBands, rowHeight, vertical ? undefined : paraBands),
     contentBottom,
     ...(cellsOk && cellBoxes.some((c) => c.lines.length > 0) ? { cells: cellBoxes } : {}),
   }
@@ -254,7 +267,6 @@ function rowCutYs(
 function cellBoxOf(
   cell: HTMLElement,
   entries: Array<{ band: [number, number]; child: number; para: number }>,
-  zoomFactor: number,
   toBand: (r: DOMRect) => [number, number],
 ): RowCellBox {
   const va = cell.style.verticalAlign
@@ -263,13 +275,14 @@ function cellBoxOf(
   const first = cell.firstElementChild
   if ((va === 'middle' || va === 'bottom') && first && entries.length > 0) {
     alignFrac = va === 'middle' ? 0.5 : 1
-    // rects are zoomed, computed lengths are not
+    // rects are zoomed (toBand undoes it), computed lengths are not
     const cs = getComputedStyle(cell)
     const off =
-      (first.getBoundingClientRect().top - cell.getBoundingClientRect().top) / zoomFactor -
-      (parseFloat(getComputedStyle(first).marginTop) || 0) -
-      (parseFloat(cs.paddingTop) || 0) -
-      (parseFloat(cs.borderTopWidth) || 0)
+      toBand(first.getBoundingClientRect())[0] -
+      toBand(cell.getBoundingClientRect())[0] -
+      (parseFloat(getComputedStyle(first).marginBlockStart) || 0) -
+      (parseFloat(cs.paddingBlockStart) || 0) -
+      (parseFloat(cs.borderBlockStartWidth) || 0)
     alignDy = Math.max(0, off)
   }
   const shifted = alignDy

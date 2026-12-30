@@ -97,7 +97,7 @@
   "faq": [
     {
       "q": "Por que meu MP4 não toca no navegador?",
-      "a": "O MP4 provavelmente usa um codec que o navegador não decodifica, como H.265 (HEVC) em alguns navegadores. O app Vídeo então informa \"Este vídeo não pode ser reproduzido neste navegador\". Tente outro navegador ou converta em um dispositivo que o reproduza."
+      "a": "O MP4 provavelmente usa um codec que o navegador não decodifica, como H.265 (HEVC) em alguns navegadores. Você pode ouvir o som sem ver a imagem. Tente outro navegador ou converta o vídeo em um dispositivo que o reproduza."
     },
     {
       "q": "MP4 é o mesmo que MPEG-4?",

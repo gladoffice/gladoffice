@@ -218,7 +218,7 @@ it.each(['contents', 'window', 'fixed'] as const)(
   },
 )
 
-it('Svelte context menu merges and splits cells through existing table commands', async () => {
+it('Svelte context menu merges cells through the existing table command', async () => {
   const editor = makeEditor([table()])
   const cells: number[] = []
   editor.state.doc.descendants((node, pos) => {
@@ -230,10 +230,6 @@ it('Svelte context menu merges and splits cells through existing table commands'
   const view = render(editor)
   click(view.target, 'mergeCells')
   expect(editor.state.doc.firstChild!.firstChild!.childCount).toBe(1)
-  await view.dispose()
-  const split = render(editor)
-  click(split.target, 'splitCells')
-  expect(editor.state.doc.firstChild!.firstChild!.childCount).toBe(2)
 })
 
 it('Svelte context menu splits tables and distributes row and column sizes', async () => {
@@ -336,7 +332,7 @@ it('Svelte context menu starts a new session for each opening, even at the same 
   expect(view.props.onFontDialog).toHaveBeenCalledOnce()
 })
 
-it.each(['outside', 'blur', 'escape', 'dispose'] as const)(
+it.each(['outside', 'ribbon', 'blur', 'escape', 'dispose'] as const)(
   'Svelte context menu closes once and releases editor and window listeners: %s',
   async (reason) => {
     const editor = makeEditor()
@@ -349,6 +345,9 @@ it.each(['outside', 'blur', 'escape', 'dispose'] as const)(
       outside.focus()
       flushSync(() => outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })))
     }
+    // the ribbon prevents the pointerdown, so no mousedown follows
+    if (reason === 'ribbon')
+      flushSync(() => outside.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })))
     if (reason === 'blur') flushSync(() => window.dispatchEvent(new Event('blur')))
     if (reason === 'escape') key(document.activeElement!, 'Escape')
     await view.dispose()

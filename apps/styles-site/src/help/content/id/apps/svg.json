@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Mode",
-      "text": "**Desain** untuk gambar, **Animasi** untuk linimasa"
+      "text": "**Desain** untuk gambar, **Animasi** untuk linimasa, Kode untuk teks SVG"
     },
     {
       "label": "Gambar baru",
@@ -42,7 +42,7 @@
     {
       "glyph": "clock",
       "title": "Animasi keyframe",
-      "text": "Dalam Animasi, perubahan pada kepala putar menulis keyframe. Posisi, rotasi, skala, opasitas, warna isian dan goresan, lebar goresan, penggambaran garis, serta bentuk jalur itu sendiri dapat bergerak, masing-masing dengan easing sendiri."
+      "text": "Dalam Animasi, Auto-key merekam perubahan pada properti yang dianimasikan di posisi kepala putar. Posisi, rotasi, skala, opasitas, warna isian dan goresan, lebar goresan, penggambaran garis, serta bentuk jalur itu sendiri dapat bergerak, masing-masing dengan easing sendiri."
     },
     {
       "glyph": "bone",
@@ -52,7 +52,7 @@
     {
       "glyph": "library",
       "title": "Pustaka aset",
-      "text": "File › Baru dari aset… membuka pustaka berisi lebih dari 2.000 gambar dalam lima gaya: Potongan kertas datar, Garis tunggal, Kartun membulat, Gim berarsir, dan Seni piksel. Ada delapan kategori: orang, hewan, objek, kendaraan, bangunan, alam, simbol, dan ubin. Telusuri, filter berdasarkan Gaya, atau tampilkan hanya aset **Beranimasi atau berkerangka**. Tombol **Aset** memasukkan gambar sebagai grup bentuk yang dapat diedit ke gambar yang terbuka. Orang dan hewan memiliki kerangka siap pakai, sehingga menu **Gerakan** di panel Tulang dapat membuatnya berjalan, berlari, atau duduk mulai dari posisi penunjuk putar. Tab **Contoh warna** mengganti warna di semua bagian gambar yang menggunakannya."
+      "text": "File › Baru dari aset… membuka pustaka berisi lebih dari 10.000 gambar dalam 11 gaya dan delapan kategori: orang, hewan, objek, kendaraan, bangunan, alam, simbol, dan ubin. Telusuri, filter berdasarkan Gaya, atau tampilkan hanya aset **Beranimasi atau berkerangka**. Tombol **Aset** memasukkan gambar sebagai grup bentuk yang dapat diedit ke gambar yang terbuka. Sebagian orang dan hewan memiliki kerangka, sehingga menu **Gerakan** di panel Tulang dapat membuatnya berjalan, berlari, atau duduk mulai dari posisi penunjuk putar. Tab **Contoh warna** mengganti warna di mana pun gambar memakai contoh warna itu."
     },
     {
       "glyph": "repeat",
@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Skrip tetap dinonaktifkan",
-      "text": "Skrip di bagian atas berkas SVG disimpan bersama gambar, tetapi tidak pernah dijalankan di editor. Saat Anda menyimpan atau mengekspor, akan muncul pemberitahuan tentang hal ini. **Tampilan › Jalankan pratinjau skrip** memutar gambar beserta skripnya di jendela tersendiri. Seperti Pratinjau animasi asli, jendela ini berasal dari situs GladOffice yang terpisah. Jendela ini tidak dapat mengakses halaman editor atau jaringan dan hanya memuat gambar serta font dari dalam berkas. Saat gambar dibuka, editor menghapus penangan kejadian dan skrip di bagian lain gambar, lalu memberi tahu Anda."
+      "text": "Skrip di bagian atas berkas SVG disimpan bersama gambar, tetapi tidak pernah dijalankan di editor. Saat Anda menyimpan atau mengekspor, akan muncul pemberitahuan tentang hal ini. **Tampilan › Jalankan pratinjau skrip** memutar gambar beserta skripnya dalam dialog. Seperti Pratinjau animasi asli, pratinjau ini berasal dari situs GladOffice yang terpisah. Pratinjau ini tidak dapat mengakses halaman editor atau jaringan dan hanya memuat gambar serta font dari dalam berkas. Saat gambar dibuka, editor menghapus penangan kejadian dan skrip di bagian lain gambar, lalu memberi tahu Anda."
     },
     {
       "glyph": "file-code",

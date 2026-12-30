@@ -3,6 +3,7 @@
 // Projects that compile this source get the runtime's module declaration too.
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- an ambient shim, not a module
 /// <reference path="./regenerator-runtime.d.ts" />
+import { fetchLive } from '@gladoffice/platform/fetch-live'
 import type { FaceLoader, LoadedFace } from './words'
 
 /** Fetches and parses each face once (by URL); a face that fails to load is null. */
@@ -22,7 +23,7 @@ export function faceLoader(
 
 /** A face file of our own origin, or null when it cannot be fetched. */
 export async function fetchFace(url: string): Promise<Uint8Array | null> {
-  const response = await fetch(new URL(url, document.baseURI))
+  const response = await fetchLive(new URL(url, document.baseURI))
   return response.ok ? new Uint8Array(await response.arrayBuffer()) : null
 }
 

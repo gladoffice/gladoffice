@@ -11,7 +11,7 @@
     },
     {
       "label": "Bibliothèque musicale",
-      "text": "1 502 morceaux prêts à ouvrir sous forme de copie : 1 270 originaux et 232 œuvres classiques tirées de partitions du domaine public."
+      "text": "Plus de 3 400 morceaux à ouvrir sous forme de copie, dont des œuvres classiques tirées de partitions du domaine public."
     },
     {
       "label": "Zoom",
@@ -84,14 +84,14 @@
     {
       "h2": "Ouverture d’autres fichiers de notation",
       "paragraphs": [
-        "À l’ouverture d’un fichier MusicXML, compressé (`.mxl`) ou non, MIDI ou ABC, l’application le convertit dans son propre format de partition. Le **Rapport de conversion** signale par partie et par mesure tout ce qui n’a pas pu être repris à l’identique. Aucune note n’est ajoutée ni corrigée.",
+        "Quand vous ouvrez un fichier MusicXML, compressé ou non (`.mxl`), un fichier MIDI ou un fichier ABC, l’application le convertit dans sa propre partition et affiche si nécessaire un **Rapport de conversion**, par partie et par mesure. Aucune note n’est jamais inventée ni corrigée.",
         "Un fichier `.xml` ordinaire s’ouvre dans Code et texte depuis l’accueil. Pour ouvrir un MusicXML enregistré en `.xml`, utilisez Fichier › Importer… dans Musique et partitions."
       ]
     },
     {
       "h2": "Limites",
       "paragraphs": [
-        "L’application n’ouvre pas les fichiers audio : MP3, WAV et les autres formats s’ouvrent dans l’[application Audio](apps/audio). Elle ne transforme pas un enregistrement en notes.",
+        "Les MP3, WAV et autres fichiers audio s’ouvrent dans l’[application Audio](apps/audio). Dans Musique et partitions, utilisez Ajouter un audio de référence… pour jouer en même temps, ou Enregistrer une mélodie ou Mélodie à partir d’un fichier audio… pour transformer un air en notes.",
         "Les paroles sont conservées et imprimées, mais les voix ne les chantent pas. Pour un MuseScore `.mscz`, exportez en MusicXML depuis MuseScore, puis ouvrez ce fichier."
       ]
     }

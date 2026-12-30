@@ -20,16 +20,16 @@ export async function convertText(text: string, from: string, to: string): Promi
   // CSV ↔ TSV keeps every cell as text: duplicate headers, big numbers, a header-only file
   if (DELIMITERS[from] && DELIMITERS[to])
     return swapDelimiter(text, DELIMITERS[from], DELIMITERS[to])
-  return write(await read(text, from), to)
+  return write(await read(text, from, to), to)
 }
 
-async function read(text: string, format: string): Promise<unknown> {
+async function read(text: string, format: string, to: string): Promise<unknown> {
   try {
     switch (format) {
       case 'json':
-        return JSON.parse(text.replace(/^\ufeff/, ''))
+        return JSON.parse(text.replace(/^\ufeff/, ''), to === 'yaml' ? keepInteger : undefined)
       case 'yaml':
-        return (await import('yaml')).parse(text)
+        return (await import('yaml')).parse(text, { intAsBigInt: to === 'json' })
       case 'toml':
         return (await import('smol-toml')).parse(text)
       case 'xml':
@@ -48,10 +48,27 @@ async function read(text: string, format: string): Promise<unknown> {
   throw new Error(`No conversion from ${format}`)
 }
 
+// The reviver sees the original digits even when the parsed number has already rounded.
+function keepInteger(_key: string, value: unknown, context?: { source?: string }): unknown {
+  return typeof value === 'number' &&
+    !Number.isSafeInteger(value) &&
+    context?.source &&
+    /^-?\d+$/.test(context.source)
+    ? BigInt(context.source)
+    : value
+}
+
+// A browser without JSON.rawJSON writes the rounded number.
+function jsonValue(_key: string, value: unknown): unknown {
+  if (typeof value !== 'bigint') return value
+  const { rawJSON } = JSON as JSON & { rawJSON?: (text: string) => unknown }
+  return rawJSON ? rawJSON(String(value)) : Number(value)
+}
+
 async function write(value: unknown, format: string): Promise<string> {
   switch (format) {
     case 'json':
-      return `${JSON.stringify(value, null, 2)}\n`
+      return `${JSON.stringify(value, jsonValue, 2)}\n`
     case 'yaml':
       return (await import('yaml')).stringify(value)
     case 'toml': {

@@ -40,7 +40,7 @@
       "text": "Les PSD de 16 et 32 bits sont réduits à 8 bits par canal."
     },
     {
-      "text": "Les grands documents sont réduits à 4096 pixels sur leur côté le plus long."
+      "text": "Les grandes images sont réduites à l’ouverture. Chrome et Edge sur ordinateur : 8192 px par côté, 50 mégapixels au total. Ailleurs : 4096 px par côté."
     }
   ],
   "sections": [

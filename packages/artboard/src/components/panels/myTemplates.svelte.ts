@@ -2,6 +2,7 @@
 // My templates (docs/spec/editors/design-slides-more.md, My templates (Slides)): a deck's
 // style saved as a template of the user's own, as a file and as a browser copy.
 import { GLADOFFICE_MIME } from '../../export/formats'
+import { gladLossNotice } from '../../export/pptx-notice'
 import { forgetTemplate } from '../../gallery/templateCache'
 import { resolveKind } from '../../export/html/kind'
 import { t } from '../../i18n'
@@ -175,9 +176,11 @@ export async function saveAsTemplate(
   const template = templateFromDeck(doc, name)
   const cached = saveMyTemplate(config.storage, template)
   const { writeGlad } = await import('../../export/glad-package')
-  const bytes = await writeGlad(docFromTemplate(template))
+  const resets: string[] = []
+  const bytes = await writeGlad(docFromTemplate(template), undefined, { resets })
   await cached
-  toast(t('Saved as a template: {name}', { name: template.name }))
+  const saved = t('Saved as a template: {name}', { name: template.name })
+  toast([saved, gladLossNotice(resets)].filter(Boolean).join('. '))
   try {
     await config.saveExport(
       new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME }),

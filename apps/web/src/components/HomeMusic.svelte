@@ -330,7 +330,7 @@
     gap: 8px 16px;
     margin-bottom: 12px;
   }
-  /* the template strip's heading tools: the search shrinks beside See all */
+  /* the template strip's heading tools */
   .home-music-links {
     display: flex;
     align-items: center;
@@ -498,9 +498,11 @@
       display: grid;
     }
   }
-  @media (max-width: 340px) {
+  @media (max-width: 650px) {
     .home-music-links {
       flex-wrap: wrap;
+      width: 100%;
+      row-gap: 8px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

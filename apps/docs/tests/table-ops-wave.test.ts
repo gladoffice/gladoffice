@@ -18,6 +18,7 @@ import {
   deleteCells,
   editableOrToast,
   insertRowsOrColumns,
+  moveCaretInTable,
   selectTablePart,
   setCellAlignment,
   setCellProps,
@@ -264,6 +265,20 @@ describe('splitTableAtSelection', () => {
     expect(lower).not.toContain('tblDescription')
     expect(lower).toContain('<w:tblStyle w:val="TableGrid"/>')
     expect(savedTableXml(editor, parsed, 0)).toContain('<w:tblCaption w:val="Totals"/>')
+  })
+
+  it.each([
+    ['its lines', '<w:top w:val="double" w:sz="12" w:space="0" w:color="FF0000"/>'],
+    ['no lines', ''],
+  ])('leaves %s on the lower table too', async (_name, lines) => {
+    const borders = lines && `<w:tblBorders>${lines}</w:tblBorders>`
+    const { editor, parsed } = await open(
+      tableXml(2, 1, { tblPr: borders }).replace('<w:tblStyle w:val="TableGrid"/>', ''),
+    )
+    caretIn(editor, 1, 0)
+    run(editor, splitTableAtSelection())
+    const lower = savedTableXml(editor, parsed, 1)
+    expect(/<w:tblBorders>.*<\/w:tblBorders>/.exec(lower)?.[0] ?? '').toBe(borders)
   })
 
   it('is refused on the first row and cuts a crossing vertical merge into an empty cell', async () => {
@@ -613,4 +628,17 @@ describe('distribute and select', () => {
     run(editor, selectTablePart('table'))
     expect(editor.state.selection.constructor.name).toBe('NodeSelection')
   })
+})
+
+it('Table Properties moves past a merged selection before splitting at the caret', async () => {
+  const { editor, parsed } = await open(tableXml(3, 3))
+  selectCells(editor, [0, 0], [1, 1])
+  run(editor, mergeCells)
+  caretIn(editor, 0, 0)
+  run(editor, moveCaretInTable(0, 1))
+  expect(editor.state.selection.$from.parent.textContent).toBe('C1')
+  caretIn(editor, 0, 0)
+  run(editor, moveCaretInTable(1, 0))
+  expect(run(editor, splitTableAtSelection())).toBe(true)
+  expect(savedTableXml(editor, parsed, 1)).toContain('A3')
 })

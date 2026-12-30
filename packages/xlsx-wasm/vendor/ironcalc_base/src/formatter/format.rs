@@ -1,9 +1,10 @@
+// Modified by GladOffice.
 use chrono::Datelike;
 
 use crate::{locale::Locale, number_format::to_precision};
 
 use super::{
-    dates::{date_to_serial_number, from_excel_date},
+    dates::{date_to_serial_number, excel_day, excel_weekday, from_excel_date},
     parser::{ParsePart, Parser, TextToken},
 };
 
@@ -197,7 +198,7 @@ pub fn format_number(value_original: f64, format: &str, locale: &Locale) -> Form
                     TextToken::Period => {}
                     TextToken::Day => match date {
                         Some(date) => {
-                            let day = date.day() as usize;
+                            let day = excel_day(value as i64, date) as usize;
                             text = format!("{text}{day}");
                         }
                         None => {
@@ -219,7 +220,7 @@ pub fn format_number(value_original: f64, format: &str, locale: &Locale) -> Form
                                 }
                             }
                         };
-                        let day = date.day() as usize;
+                        let day = excel_day(value as i64, date) as usize;
                         text = format!("{text}{day:02}");
                     }
                     TextToken::DayNameShort => {
@@ -233,10 +234,7 @@ pub fn format_number(value_original: f64, format: &str, locale: &Locale) -> Form
                                 }
                             }
                         };
-                        let mut day = date.weekday().number_from_monday() as usize;
-                        if day == 7 {
-                            day = 0;
-                        }
+                        let day = excel_weekday(value as i64, date).num_days_from_sunday() as usize;
                         text = format!("{}{}", text, &locale.dates.day_names_short[day]);
                     }
                     TextToken::DayName => {
@@ -250,10 +248,7 @@ pub fn format_number(value_original: f64, format: &str, locale: &Locale) -> Form
                                 }
                             }
                         };
-                        let mut day = date.weekday().number_from_monday() as usize;
-                        if day == 7 {
-                            day = 0;
-                        }
+                        let day = excel_weekday(value as i64, date).num_days_from_sunday() as usize;
                         text = format!("{}{}", text, &locale.dates.day_names[day]);
                     }
                     TextToken::Month => {

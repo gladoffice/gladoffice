@@ -55,10 +55,10 @@
       "h2": "Показ файла HTML",
       "list": [
         {
-          "text": "Следующий слайд: Right arrow, Space, Page Down, Enter или щелчок справа на странице."
+          "text": "Следующая анимация или слайд: Right arrow, Space, Page Down, Enter или щелчок в правых 70% страницы."
         },
         {
-          "text": "Предыдущий слайд: Left arrow, Page Up, Backspace или щелчок слева на странице."
+          "text": "Предыдущий слайд: Left arrow, Page Up, Backspace или щелчок в левых 30% страницы."
         },
         {
           "text": "Первый и последний слайд: Home и End. Полный экран: F."

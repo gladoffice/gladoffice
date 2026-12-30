@@ -14,7 +14,7 @@
 // in 3–5. Ties: what `first` prefers, then the shorter name, then the given order.
 
 /**
- * Lower case, compatibility forms (full-width Latin), Latin, Greek, Cyrillic and Arabic
+ * Lower case, compatibility forms (full-width Latin), Latin, Greek, Cyrillic, Arabic and Hebrew
  * diacritics dropped, punctuation and the trailing ellipsis as spaces, spaces collapsed.
  * Japanese voiced marks (U+3099, U+309A) stay, so が and か differ.
  */
@@ -23,9 +23,11 @@ export function normalize(text: string): string {
   return spaced(
     text
       .normalize('NFKD')
-      .replace(/[̀-ͯ҃-҉ً-ٰٟ]/g, '')
+      .replace(/[̀-ͯ҃-҉\u05b0-\u05bd\u05bf\u05c1\u05c2\u05c7ً-ٰٟ]/g, '')
       .normalize('NFC'),
-  ).replace(/đ/g, 'd')
+  )
+    .replace(/đ/g, 'd')
+    .replace(/ł/g, 'l')
 }
 
 const spaced = (text: string) =>

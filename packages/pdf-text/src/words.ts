@@ -3,10 +3,13 @@
  * The words of a laid-out page (docs/spec/editors.md, Sheets, Formats and output): where
  * the browser put each word, its font, size and colour. The text read is then hidden, so
  * a picture of the page keeps everything else and `pdf.ts` draws the words over it as
- * real PDF text. Text no embeddable face can draw, rotated text and text in SVG or
- * MathML stays in the picture.
+ * real PDF text. Text no embeddable face can draw, rotated text, MathML and text in SVG
+ * other than a slide chart's labels stay in the picture.
  */
+import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { caseText, shownCase } from '@gladoffice/platform/text-case'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { absentFrom } from './picture-sample'
 import { bidiRuns, type Direction } from './shaping'
 
 /** A face the PDF can embed: a TTF file of our own origin. */
@@ -14,6 +17,8 @@ export interface FaceSource {
   url: string
   bold: boolean
   italic: boolean
+  /** stands in for characters the font of the text lacks: the line box is not this face's */
+  fallback?: boolean
 }
 
 /** One word to draw, in CSS px from the page's top left. */
@@ -33,6 +38,8 @@ export interface Word {
   stroke?: { color: [number, number, number, number]; width: number }
   /** CSS letter-spacing in page px, after every character */
   letterSpacing?: number
+  /** where the baseline sits in the line box, when `face` does not say it (a fallback) */
+  baseline?: number
   face: FaceSource
   /** synthetic bold for a face without a bold style */
   fakeBold: boolean
@@ -65,8 +72,7 @@ export type FaceLoader = (face: FaceSource) => Promise<LoadedFace | null>
 export type FaceChooser = (style: CSSStyleDeclaration) => FaceSource[]
 
 /**
- * Reads the words of `page` that show on it and hides the text it read (each text node
- * wrapped in a transparent span), or hands those text nodes to `hide` to hide them
+ * Reads the visible words of `page` and hides them, or hands the text nodes to `hide`
  * elsewhere (in a copy of the page's markup, which spares the laid-out page a change
  * per node). Words outside the page or cut away by an overflow clip are neither read nor
  * hidden: drawn as text, search and copy would still find them. Returns the words in
@@ -90,12 +96,16 @@ export async function readWords(
     if (!text) continue
     const element = node.parentElement
     // MathML lays a token out again once its text is wrapped: equations stay in the picture
-    if (!element || element.closest('svg, math, [data-pdf-picture-text]')) continue
+    if (!element || element.closest('math, [data-pdf-picture-text]')) continue
+    const svg = element.closest('svg')
+    if (svg && !element.matches('[data-chart] > svg > text')) continue
     const style = view.getComputedStyle(element)
     if (style.visibility !== 'visible') continue
     const opacity = uprightOpacity(element, page, view)
     if (!opacity) continue
-    const fill = rgba(style.getPropertyValue('-webkit-text-fill-color')) ?? rgba(style.color)
+    const fill = svg
+      ? rgba(style.fill)
+      : (rgba(style.getPropertyValue('-webkit-text-fill-color')) ?? rgba(style.color))
     const strokeColor = rgba(style.getPropertyValue('-webkit-text-stroke-color'))
     const strokeWidth = parseFloat(style.getPropertyValue('-webkit-text-stroke-width')) || 0
     const stroked = strokeColor && strokeColor[3] > 0 && strokeWidth > 0
@@ -113,12 +123,17 @@ export async function readWords(
       .flatMap((word) => (small ? smallCaps(word, lang) : [word]))
     if (!pieces.length) continue
     // a piece no face can draw leaves the whole node in the page picture
+    const sources = choose(style)
     const runs = await faceRuns(
       pieces.map((word) => word.text),
-      choose(style),
+      sources,
       load,
     )
     if (!runs) continue
+    // a browser gives text the line box of its own font, whichever font draws it
+    const line = [...runs.values()].flat().some((run) => run.face.fallback)
+      ? (await load(sources[0]!))?.baseline
+      : undefined
     const scale = element.offsetWidth
       ? element.getBoundingClientRect().width / element.offsetWidth
       : 1
@@ -147,6 +162,7 @@ export async function readWords(
           color,
           ...(stroke ? { stroke } : {}),
           ...(letterSpacing ? { letterSpacing } : {}),
+          ...(run.face.fallback && line ? { baseline: line } : {}),
           face: run.face,
           fakeBold: bold && !run.face.bold,
           fakeItalic: italic && !run.face.italic,
@@ -197,14 +213,96 @@ function smallCaps(piece: Piece, lang?: string): Piece[] {
   return out
 }
 
-/** Each node wrapped in a span that hides it. */
-function hideText(nodes: readonly Text[]): void {
+/** Each node wrapped in a span that hides it; an SVG label, which takes no span, hidden itself. */
+export function hideText(nodes: readonly Text[]): void {
   for (const node of nodes) {
+    const element = node.parentElement!
+    if (element.matches('svg > text')) {
+      element.style.visibility = 'hidden'
+      continue
+    }
     const span = node.ownerDocument.createElement('span')
     span.setAttribute('style', HIDDEN_TEXT)
     node.replaceWith(span)
     span.append(node)
   }
+}
+
+/**
+ * The texts that show on `page` and are not among the nodes `readWords` read: a chart's or an
+ * equation's, turned ones, those with a letter no face draws, those of an SVG picture. They
+ * are in the page picture only, where neither search nor copy finds them. A transparent text
+ * counts: a gradient fill shows through it.
+ */
+export function pictureTexts(page: HTMLElement, read: ReadonlySet<Text>): string[] {
+  const doc = page.ownerDocument
+  const view = doc.defaultView!
+  const origin = page.getBoundingClientRect()
+  const shows = (element: Element, boxes: ArrayLike<DOMRect>): boolean => {
+    if (view.getComputedStyle(element).visibility !== 'visible') return false
+    for (let e: Element | null = element; e && e !== page; e = e.parentElement)
+      if (view.getComputedStyle(e).opacity === '0') return false
+    const clip = clipOf(element, page, view, origin)
+    return Array.from(boxes).some(
+      ({ left, top, width, height }) =>
+        width > 0 &&
+        height > 0 &&
+        showsOnPage({ x: left - origin.left, top: top - origin.top, width, height }, clip, origin),
+    )
+  }
+  const range = doc.createRange()
+  const out: string[] = []
+  const walker = doc.createTreeWalker(page, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.nodeType === node.TEXT_NODE ? (node as Text) : null
+    const element = text ? text.parentElement! : (node as Element)
+    if (text && read.has(text)) continue
+    const words = (text ? [text.data] : svgPictureTexts(element)).filter(hasWord)
+    if (!words.length) continue
+    range.selectNodeContents(node)
+    if (shows(element, text ? range.getClientRects() : [element.getBoundingClientRect()]))
+      out.push(...words.map((word) => word.replace(/\s+/g, ' ').trim()))
+  }
+  return out
+}
+
+/**
+ * The `pictureTexts` of a PDF's pages that are nowhere among the `words` drawn on them: a
+ * chart's names are often in the cells beside it, where search finds them.
+ */
+export function notInTextLayer(texts: readonly string[], words: readonly Word[]): string[] {
+  return texts.length ? absentFrom(texts, textLayer(words)) : []
+}
+
+export function textLayer(words: readonly Word[]): string {
+  let layer = ''
+  let last: Word | undefined
+  for (const word of words) {
+    // a word may be drawn in pieces, one for each face
+    const gap = last && Math.max(word.x - last.x - last.width, last.x - word.x - word.width)
+    const joined = gap !== undefined && word.top === last!.top && Math.abs(gap) < word.size / 10
+    layer += (joined ? '' : ' ') + word.text
+    last = word
+  }
+  return layer
+}
+
+const hasWord = (text: string) => /[\p{L}\p{N}]/u.test(text)
+
+/** The texts of the SVG file an `<img>` or an SVG `<image>` shows; none for another picture. */
+function svgPictureTexts(element: Element): string[] {
+  if (!/^(?:img|image)$/i.test(element.localName)) return []
+  const src = element.getAttribute('src') ?? element.getAttribute('href') ?? ''
+  if (!/^data:image\/svg\+xml[;,]/i.test(src)) return []
+  let file: string
+  try {
+    file = new TextDecoder().decode(dataUrlBytes(src))
+  } catch {
+    // a browser shows a URL with a bare `%` that decodeURIComponent refuses
+    return []
+  }
+  const svg = new DOMParser().parseFromString(trustedHtml(file), 'image/svg+xml')
+  return Array.from(svg.getElementsByTagName('text'), (text) => text.textContent ?? '')
 }
 
 /**
@@ -248,6 +346,16 @@ function showsOnPage(
   const bottom = Math.min(clip?.bottom ?? page.height, page.height)
   const middle = word.top + word.height / 2
   return word.x < right && word.x + word.width > left && middle > top && middle < bottom
+}
+
+/** Whether `page` shows `box`, a line of `element`, by the rule its words are read with. */
+export function lineShows(element: Element, box: DOMRect, page: Element): boolean {
+  const view = element.ownerDocument.defaultView!
+  const { width, height } = box
+  if (!width || !height || view.getComputedStyle(element).visibility !== 'visible') return false
+  const origin = page.getBoundingClientRect()
+  const line = { x: box.left - origin.left, top: box.top - origin.top, width, height }
+  return showsOnPage(line, clipOf(element, page, view, origin), origin)
 }
 
 /**

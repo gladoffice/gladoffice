@@ -37,7 +37,7 @@
       "text": "Inne częstotliwości próbkowania, takie jak 96 kHz lub 22.05 kHz, są zmieniane na 48 kHz."
     },
     {
-      "text": "WAV z więcej niż dwoma kanałami zachowuje tylko dwa pierwsze."
+      "text": "Dźwięk przestrzenny jest miksowany do stereo."
     },
     {
       "text": "Głębia bitowa WAV nie jest przenoszona; AAC nie ma własnej."

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { RefObject } from 'react'
-import type { LazyWorkbookState, UniverRuntime } from '../univer-state'
+import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from '../univer-state'
 import { BooleanNumber } from '@univerjs/core'
 import {
   applyChartStateEdit,
@@ -34,7 +34,7 @@ export function selectedChartEcho(deps: SelectedChartEchoDeps) {
     if (!live?.chart || (state && state.editJournal.visualEdits.get(live.id)?.remove)) return null
     const pending =
       state && live.chartPath ? state.editJournal.chartEdits.get(live.chartPath) : undefined
-    const currentChart = pending ? applyChartStateEdit(live.chart, pending) : live.chart
+    const currentChart = applyChartStateEdit(live.chart, pending)
     const convertible = convertibleType(live.chart)
     const currentType = pending?.chartType ?? convertible
     const isPie =
@@ -50,7 +50,7 @@ export function selectedChartEcho(deps: SelectedChartEchoDeps) {
       hasAxes: currentType !== null && !isPie,
       // A pending conversion always lands on a labelable family.
       canLabel: pending?.chartType !== undefined || chartSupportsDataLabels(live.chart.chartTypes),
-      seriesFixed: !seriesReplaceable(live.chart.chartTypes),
+      seriesFixed: !seriesReplaceable(currentChart),
       seriesCount: currentChart.series.length,
       categoryCount: currentChart.series[0]?.categories.length ?? 0,
       series: currentChart.series,
@@ -62,31 +62,28 @@ export function selectedChartEcho(deps: SelectedChartEchoDeps) {
   })()
 }
 
+export function sheetView(sheet: UniverWorksheet | undefined) {
+  return {
+    showGridlines: !sheet?.hasHiddenGridLines(),
+    showHeadings: sheet?.getSheet().getConfig().rowHeader.hidden !== BooleanNumber.TRUE,
+  }
+}
+
 interface ActivePageLayoutEchoDeps {
   readonly univerRef: RefObject<UniverRuntime | null>
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
+  readonly printLayout?: typeof import('../print-settings').default | undefined
   readonly pageBreakPreviewSheets: ReadonlySet<string>
 }
 
 export function activePageLayoutEcho(deps: ActivePageLayoutEchoDeps) {
-  const { univerRef, lazyWorkbookRef, pageBreakPreviewSheets } = deps
-  return (() => {
-    const worksheet = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()
-    const journalState = worksheet
-      ? (lazyWorkbookRef.current?.editJournal.pageSetup.get(worksheet.getSheetId()) ?? {})
-      : {}
-    return {
-      ...journalState,
-      showGridlines:
-        journalState.showGridlines ?? (worksheet ? !worksheet.hasHiddenGridLines() : true),
-      showHeadings:
-        journalState.showHeadings ??
-        (worksheet
-          ? worksheet.getSheet().getConfig().rowHeader.hidden !== BooleanNumber.TRUE
-          : true),
-      pageBreakPreview: worksheet ? pageBreakPreviewSheets.has(worksheet.getSheetId()) : false,
-    }
-  })()
+  const sheet = deps.univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()
+  const id = sheet?.getSheetId()
+  return {
+    ...(id && deps.printLayout?.(deps.lazyWorkbookRef.current, id)),
+    ...sheetView(sheet),
+    pageBreakPreview: !!id && deps.pageBreakPreviewSheets.has(id),
+  }
 }
 
 interface ChartDialogTargetEchoDeps {
@@ -112,10 +109,7 @@ export function chartDialogTargetEcho(deps: ChartDialogTargetEchoDeps) {
     if (!live?.chart || (state && state.editJournal.visualEdits.get(live.id)?.remove)) return null
     const pending =
       state && live.chartPath ? state.editJournal.chartEdits.get(live.chartPath) : undefined
-    return {
-      visualId: live.id,
-      chart: applyChartStateEdit(live.chart, pending),
-      supported: seriesReplaceable(live.chart.chartTypes),
-    }
+    const chart = applyChartStateEdit(live.chart, pending)
+    return { visualId: live.id, chart, supported: seriesReplaceable(chart) }
   })()
 }

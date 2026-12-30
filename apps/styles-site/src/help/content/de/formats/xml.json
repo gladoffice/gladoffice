@@ -47,7 +47,7 @@
           "text": "Kommentare und Verarbeitungsanweisungen bleiben bei einer Umwandlung nicht erhalten. Eine nicht wohlgeformte Datei wird nicht umgewandelt. Die Statuszeile nennt den Grund."
         },
         {
-          "text": "JSON-, YAML-, TOML-, CSV- und TSV-Dateien lassen sich als XML speichern. Ein Wert mit genau einem Schlüssel auf oberster Ebene wird zum Wurzelelement. Alles andere wird in `<root>` eingeschlossen."
+          "text": "JSON-, YAML-, TOML-, CSV- und TSV-Dateien lassen sich als XML speichern. Ein Wert mit genau einem Schlüssel auf oberster Ebene, der keine Liste enthält, wird zum Wurzelelement; alles andere wird in `<root>` eingeschlossen."
         }
       ]
     }

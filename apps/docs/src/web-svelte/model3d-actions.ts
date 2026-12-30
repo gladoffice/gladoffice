@@ -64,8 +64,7 @@ export async function insertModel3dFile(
     file.name.replace(/\.[^.]+$/, '') || t('ribbon3dModel'),
     isCurrent,
     {
-      widthPx: width,
-      heightPx: height,
+      size: { width, height },
       attrs: { model3d: { ...model, posterOf: posterKeyOf(camera, width / height) } },
     },
   )

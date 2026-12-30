@@ -54,7 +54,7 @@
     {
       "h2": "MOV muss zuerst abspielbar sein",
       "paragraphs": [
-        "Die Video-App wandelt nur abspielbare Inhalte um. MOV mit nicht decodierbarem Codec, etwa H.265 in manchen Browsern oder Apple ProRes, meldet „Dieses Video kann in diesem Browser nicht abgespielt werden“ und lässt sich dort nicht umwandeln. Versuchen Sie einen anderen Browser oder das Aufnahmegerät."
+        "Die Video-App wandelt um, was Ihr Browser abspielen kann. Eine MOV mit einem Codec, den Ihr Browser nicht dekodiert, etwa H.265 in manchen Browsern oder Apple ProRes, spielt möglicherweise nur Ton ohne Bild ab oder lässt sich nicht öffnen. Versuchen Sie dieselbe Datei in einem anderen Browser oder auf dem Aufnahmegerät."
       ]
     }
   ],

@@ -47,7 +47,7 @@
       "text": "Das Blatt heißt wie die Datei, auf die erlaubten 31 Zeichen eines Blattnamens gekürzt."
     },
     {
-      "text": "Datumsangaben und anderer Text bleiben unveränderte Textzellen, etwa `2024-01-02`. Nur einfache Zahlen werden Zahlzellen."
+      "text": "Datumsangaben wie `2024-01-02` bleiben Text. Eine Zahl in Anführungszeichen wie `\"42\"` kann zu einer Zahlzelle werden."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Kann ich Daten bearbeiten und wieder als JSON speichern?",
-      "a": "Ja. Solange der Tab `.json` als Blatt zeigt, schreibt Speichern wieder JSON: ein Array aus Objekten mit Schlüsseln aus der ersten Zeile."
+      "a": "Ja. Speichern schreibt ein Array aus Objekten mit Schlüsseln aus der ersten Zeile. Würde sich dadurch die Struktur ändern, öffnet Speichern „Speichern unter“."
     },
     {
       "q": "Wie öffne ich JSON wieder in Code & Text?",

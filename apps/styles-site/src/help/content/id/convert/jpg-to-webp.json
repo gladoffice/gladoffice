@@ -37,7 +37,7 @@
       "text": "Data EXIF foto (tanggal pengambilan, kamera, lokasi) disalin ke WebP. Agar tidak masuk ke situs Anda, buat WebP dengan File › Konversi massal…."
     },
     {
-      "text": "Foto dengan sisi panjang lebih dari 4096 piksel diperkecil ke 4096 saat dibuka."
+      "text": "Gambar besar diperkecil saat dibuka. Chrome dan Edge desktop: 8192 px per sisi, total 50 megapiksel. Di tempat lain: 4096 px per sisi."
     }
   ],
   "sections": [

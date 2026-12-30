@@ -36,6 +36,10 @@ impl ParsedReference {
         locale: &Locale,
         get_sheet_index_by_name: F,
     ) -> Result<ParsedReference, String> {
+        Self::resolve(Self::reference_token(reference, locale)?, sheet_index_context, get_sheet_index_by_name)
+    }
+
+    pub(crate) fn reference_token(reference: &str, locale: &Locale) -> Result<TokenType, String> {
         #[allow(clippy::expect_used)]
         let language = get_language("en").expect("");
         let mut lexer = Lexer::new(reference, LexerMode::A1, locale, language);
@@ -47,6 +51,14 @@ impl ParsedReference {
             return Err("Invalid reference. Expected only one token.".to_string());
         }
 
+        Ok(reference_token)
+    }
+
+    pub(crate) fn resolve(
+        reference_token: TokenType,
+        sheet_index_context: Option<u32>,
+        get_sheet_index_by_name: impl Fn(&str) -> Option<u32>,
+    ) -> Result<Self, String> {
         match reference_token {
             TokenType::Reference {
                 sheet: sheet_name,

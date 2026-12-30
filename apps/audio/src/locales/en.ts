@@ -102,7 +102,10 @@ export const en = {
   addLabel: 'Add label',
   exportLabels: 'Export label ranges',
   labelsExported: '{count, plural, one {# label range} other {# label ranges}} exported.',
-  labelsNotKept: 'Labels are kept only in WAV files; this file was saved without them.',
+  labelsNotKept:
+    'The labels as they are now are not in this file. To keep them, save it as WAV, FLAC or a .gladaudio project.',
+  labelsGone:
+    '{count, plural, one {# label} other {# labels}} went with the sound: {names}. Undo restores them.',
   tailNote:
     'The effect ends with the selection: select some silence after the sound to hear its tail.',
   gainDb: 'Gain (dB)',
@@ -179,7 +182,7 @@ export const en = {
     '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
   mixTooLong: 'This project is too long to mix in memory.',
   infoNotWritten: 'The Info could not be written into this file: {reason}',
-  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
+  infoDropped: 'The file was written without {fields}.',
   // the Keyboard shortcuts list (docs/spec/editors.md, Keyboard shortcuts button)
   shortcuts: 'Keyboard shortcuts',
   scPlayPause: 'Play or pause',

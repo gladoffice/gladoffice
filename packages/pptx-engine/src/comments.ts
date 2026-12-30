@@ -10,9 +10,9 @@ import { Buffer } from 'buffer'
  * land in archive.entries: savePptx persists automatically, and the main process's
  * snapshot-style undo covers them automatically.
  */
-import type { OpenedPptx } from './core'
+import type { OpenedPptx } from './index'
 import { resolveTarget, type PackageArchive } from './zip'
-import { dq, escapeXmlAttr, escapeXmlText, hasContentTypeOverride } from './xml-utils'
+import { escapeXmlAttr, escapeXmlText, hasContentTypeOverride } from './xml-utils'
 import { appendRelationship, unescapeXml } from './notes'
 import { removeRelationshipAndCollectOwnedTarget } from './resource-cleanup'
 
@@ -61,12 +61,14 @@ function addContentTypeOverride(
 }
 
 /** Author table: id → {name, initials}. */
-function readAuthors(archive: PackageArchive): Map<number, { name: string; initials: string }> {
+export function readAuthors(
+  archive: PackageArchive,
+): Map<number, { name: string; initials: string }> {
   const map = new Map<number, { name: string; initials: string }>()
   const xml = archive.readText(AUTHORS_PATH)
   if (!xml) return map
-  for (const m of xml.matchAll(/<p:cmAuthor\b([^>]*)\/>/g)) {
-    const attrs = dq(m[1]!)
+  for (const m of xml.matchAll(/<p:cmAuthor\b([^>]*)>/g)) {
+    const attrs = m[1]!
     const id = Number(/\bid="(\d+)"/.exec(attrs)?.[1] ?? -1)
     if (id < 0) continue
     map.set(id, {
@@ -104,7 +106,7 @@ export function getSlideComments(archive: PackageArchive, slidePath: string): Sl
   const authors = readAuthors(archive)
   const out: SlideComment[] = []
   for (const m of xml.matchAll(/<p:cm\b([^>]*)>([\s\S]*?)<\/p:cm>/g)) {
-    const attrs = dq(m[1]!)
+    const attrs = m[1]!
     const authorId = Number(/\bauthorId="(\d+)"/.exec(attrs)?.[1] ?? 0)
     const a = authors.get(authorId)
     out.push({
@@ -123,9 +125,9 @@ export function getSlideComments(archive: PackageArchive, slidePath: string): Sl
  * Ensure the author exists and return {authorId, nextIdx} (bumping lastIdx).
  * Creates the author table / content type / presentation rel if missing.
  */
-function ensureAuthor(
+export function ensureAuthor(
   archive: PackageArchive,
-  name: string,
+  nameOrId: string | number,
   initials: string,
 ): { authorId: number; nextIdx: number } {
   let xml = archive.readText(AUTHORS_PATH)
@@ -134,16 +136,16 @@ function ensureAuthor(
     addContentTypeOverride(archive, AUTHORS_PATH, AUTHORS_CT)
     appendRelationship(archive, 'ppt/presentation.xml', AUTHORS_REL, 'commentAuthors.xml')
   }
-  // Existing author with the same name: reuse its id, lastIdx + 1
-  for (const m of xml.matchAll(/<p:cmAuthor\b([^>]*)\/>/g)) {
-    const attrs = dq(m[1]!)
-    if (unescapeXml(/\bname="([^"]*)"/.exec(attrs)?.[1] ?? '') !== name) continue
+  for (const m of xml.matchAll(/<p:cmAuthor\b([^>]*)>/g)) {
+    const attrs = m[1]!
     const authorId = Number(/\bid="(\d+)"/.exec(attrs)?.[1] ?? 0)
+    const name = unescapeXml(/\bname="([^"]*)"/.exec(attrs)?.[1] ?? '')
+    if ((typeof nameOrId === 'number' ? authorId : name) !== nameOrId) continue
     const lastIdx = Number(/\blastIdx="(\d+)"/.exec(attrs)?.[1] ?? 0)
     const nextIdx = lastIdx + 1
-    const bumped = /\blastIdx=["']/.test(m[0])
-      ? m[0].replace(/\blastIdx=["']\d+["']/, `lastIdx="${nextIdx}"`)
-      : m[0].replace('/>', () => ` lastIdx="${nextIdx}"/>`)
+    const bumped = m[0].includes('lastIdx="')
+      ? m[0].replace(/\blastIdx="\d+"/, `lastIdx="${nextIdx}"`)
+      : m[0].replace('<p:cmAuthor', () => `<p:cmAuthor lastIdx="${nextIdx}"`)
     setEntry(
       archive,
       AUTHORS_PATH,
@@ -151,13 +153,15 @@ function ensureAuthor(
     )
     return { authorId, nextIdx }
   }
+  // a comment whose author the file does not list
+  if (typeof nameOrId === 'number') return { authorId: nameOrId, nextIdx: 1 }
   // New author
   let maxId = -1
-  for (const m of xml.matchAll(/<p:cmAuthor\b[^>]*\bid=["'](\d+)["']/g))
+  for (const m of xml.matchAll(/<p:cmAuthor\b[^>]*\bid="(\d+)"/g))
     maxId = Math.max(maxId, Number(m[1]))
   const authorId = maxId + 1
   const tag =
-    `<p:cmAuthor id="${authorId}" name="${escapeXmlAttr(name)}"` +
+    `<p:cmAuthor id="${authorId}" name="${escapeXmlAttr(nameOrId)}"` +
     ` initials="${escapeXmlAttr(initials)}" lastIdx="1" clrIdx="${authorId}"/>`
   setEntry(
     archive,
@@ -233,7 +237,7 @@ export function deleteSlideComment(
   const xml = archive.readText(partPath)
   if (!xml) return false
   for (const m of xml.matchAll(/<p:cm\b([^>]*)>[\s\S]*?<\/p:cm>/g)) {
-    const attrs = dq(m[1]!)
+    const attrs = m[1]!
     if (
       Number(/\bauthorId="(\d+)"/.exec(attrs)?.[1] ?? -1) === ref.authorId &&
       Number(/\bidx="(\d+)"/.exec(attrs)?.[1] ?? -1) === ref.idx

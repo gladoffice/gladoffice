@@ -279,16 +279,21 @@ async function codeWorker(page: Page, other?: Worker): Promise<Worker> {
   return found!
 }
 
-/** the moment the worker last drew and the colour at its canvas's centre */
+/**
+ * The moment the worker last drew and the colour at its canvas's centre, read from a copy:
+ * WebKit can answer a second read of the canvas itself with the pixels of the first.
+ */
 const drawn = (worker: Worker) =>
   worker.evaluate(() => {
     const glad = (
       self as unknown as {
-        glad: { t?: number; ctx: OffscreenCanvasRenderingContext2D; canvas: OffscreenCanvas }
+        glad: { t?: number; canvas: OffscreenCanvas }
       }
     ).glad
     const { width, height } = glad.canvas
-    const [r, g, b] = glad.ctx.getImageData(width >> 1, height >> 1, 1, 1).data
+    const copy = new OffscreenCanvas(1, 1).getContext('2d')!
+    copy.drawImage(glad.canvas, width >> 1, height >> 1, 1, 1, 0, 0, 1, 1)
+    const [r, g, b] = copy.getImageData(0, 0, 1, 1).data
     return { t: glad.t ?? null, rgb: [r, g, b] }
   })
 

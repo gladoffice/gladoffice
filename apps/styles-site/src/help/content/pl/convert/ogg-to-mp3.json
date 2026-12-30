@@ -37,7 +37,7 @@
       "text": "Tytuł, wykonawca i album z komentarzy Vorbis są kopiowane do MP3; okładka nie."
     },
     {
-      "text": "Plik mono staje się MP3 stereo; plik z więcej niż dwoma kanałami zachowuje dwa pierwsze."
+      "text": "Plik mono staje się MP3 stereo. Dźwięk przestrzenny jest miksowany do stereo."
     }
   ],
   "sections": [

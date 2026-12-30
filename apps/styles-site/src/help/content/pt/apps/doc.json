@@ -49,7 +49,7 @@
     {
       "glyph": "image-minus",
       "title": "Remover fundos e editar imagens",
-      "text": "Selecione uma imagem e escolha Formato da Imagem › **Remover fundo**. **Remover com um clique** usa o U²-Net, um pequeno modelo de IA executado no dispositivo, para identificar o assunto e tornar o restante transparente. **Por cor** remove a cor em que você clicar. O modelo, de cerca de 5 MB, é baixado uma vez do próprio site do GladOffice e passa a funcionar offline. **Editar imagem** abre a imagem no [aplicativo Imagem](apps/image) sobre a página."
+      "text": "Selecione uma imagem e escolha Formato da Imagem › **Remover fundo**. **Remover com um clique** usa o U²-Net, um pequeno modelo de IA executado no dispositivo, para identificar o assunto e tornar o restante transparente. **Por cor** remove a cor em que você clicar. A ferramenta baixa cerca de 5 ou 7 MB uma vez do próprio site do GladOffice e depois funciona offline. **Editar imagem** abre a imagem no [aplicativo Imagem](apps/image) sobre a página."
     },
     {
       "glyph": "highlighter",
@@ -82,13 +82,13 @@
       "h2": "Abrir arquivos Word",
       "paragraphs": [
         "O app Documento faz o layout das páginas por conta própria, no navegador. As quebras de página podem ocorrer em lugares diferentes dos do Word, principalmente quando uma fonte indicada no documento não está no seu dispositivo.",
-        "Calibri, Cambria e outras fontes do Office que não estiverem instaladas são exibidas com substitutas da mesma largura. A lista reúne as fontes do próprio GladOffice, com a mesma aparência em qualquer computador, e as fontes instaladas no dispositivo."
+        "Se Calibri e Cambria não estiverem instaladas, são usadas substitutas da mesma largura. Outras substitutas podem ter largura diferente. A lista reúne as fontes do próprio GladOffice, com a mesma aparência em qualquer computador, e as fontes instaladas no dispositivo."
       ]
     },
     {
       "h2": "Salvar e exportar",
       "paragraphs": [
-        "Arquivo › Exportar PDF e Imprimir gravam as páginas exatamente como aparecem na prévia. Um documento de 38 páginas é exportado para PDF em cerca de cinco segundos em um computador ocioso.",
+        "Arquivo › Exportar PDF e Imprimir gravam as páginas exatamente como aparecem na prévia.",
         "Os indicadores do PDF seguem os títulos de nível 1 a 6, organizados por nível. O PDF já abre com o painel de indicadores visível. Títulos em tabelas, caixas de texto, cabeçalhos e rodapés não geram indicadores. Na conversão em lote, desmarque Configurações › **Indicadores a partir dos títulos** para desativá-los.",
         "Imagens SVG são salvas como no Word: o desenho acompanha uma cópia PNG para programas antigos. Um SVG animado aparece estático.",
         "Só os formatos do Word mantêm a senha. Ao salvar um arquivo protegido em outro formato, uma cópia é gravada sem senha e o aplicativo avisa."

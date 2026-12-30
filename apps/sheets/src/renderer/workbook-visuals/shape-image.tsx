@@ -434,7 +434,8 @@ export function ImageVisual({
         src={source}
         onContextMenu={openMenu}
         alt={visual.name ?? t('appWorkbookImageAlt')}
-        style={opacity}
+        // as Excel draws it, also one stretched by an edge
+        style={{ objectFit: 'fill', ...opacity }}
       />
       {contextMenu}
     </>

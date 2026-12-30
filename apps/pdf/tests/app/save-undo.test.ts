@@ -23,6 +23,7 @@ import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 import { formActions } from '@/app/forms/formActions';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { createSelfSignedId, signDocument } from '@/engine/sign';
+import type { OfficeConversion, OfficeConversionOptions } from '@/engine/convert/office';
 import { recordToasts } from './toasts';
 
 let toasts = recordToasts();
@@ -33,11 +34,12 @@ vi.mock('@/engine/convert/office', () => ({
   pdfToOffice: async (
     _bytes: Uint8Array,
     target: string,
-    options: { onProgress?: (page: number, total: number) => void },
-  ) => {
+    options: OfficeConversionOptions,
+  ): Promise<OfficeConversion> => {
     options.onProgress?.(1, 2);
     options.onProgress?.(2, 2);
-    return { bytes: new TextEncoder().encode(`converted to ${target}`), scanned: false };
+    const bytes = new TextEncoder().encode(`converted to ${target}`);
+    return { bytes, scanned: false, asPictures: [] };
   },
 }));
 // Identity checks compare with ===: a failed toBe diff would walk into the PDFium module.
@@ -255,6 +257,17 @@ it('PDF Save of a signed document says that what was deleted stays in the file, 
   await save();
   await waitFor(() => expect(toasts.map((toast) => toast.text)).toEqual([KEEPS]));
   expect(documentStore.getState().doc === document).toBe(false);
+});
+
+it('PDF Save of an unsigned document says nothing of signed ones, without text history too', async () => {
+  await open(ORIGINAL);
+  const document = documentStore.getState().doc;
+  expect(await pageActions.rotate([0], 1)).toBe(true);
+  expect(isEditorAttached()).toBe(false);
+  await save();
+  await waitFor(() => expect(documentStore.getState().dirty).toBe(false));
+  expect(documentStore.getState().doc === document).toBe(false);
+  expect(toasts).toEqual([]);
 });
 
 it('PDF Save of a signed document without text history shows no notice', async () => {

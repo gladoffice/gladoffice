@@ -69,6 +69,21 @@ it('Docs press after a pending focus restore moves the selection to the press', 
   expect(editor.state.selection.head).toBe(end)
 })
 
+it('Docs change of the document before the press is read takes the press along', () => {
+  vi.useFakeTimers()
+  const { editor, end, press } = setup()
+  const redraw = () => editor.view.dispatch(editor.state.tr.insertText('New ', 1))
+  press()
+  redraw()
+  expect(editor.state.selection.head).toBe(3 + 4)
+  // read by now: the caret is the editor's own again
+  press()
+  vi.advanceTimersByTime(1)
+  editor.commands.setTextSelection(end)
+  redraw()
+  expect(editor.state.selection.head).toBe(end + 4)
+})
+
 it('Docs press inside the selected range keeps the range for dragging', () => {
   vi.useFakeTimers()
   const { editor, press } = setup()

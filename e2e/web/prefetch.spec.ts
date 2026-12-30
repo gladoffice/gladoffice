@@ -76,17 +76,19 @@ async function quiet(requested: string[]) {
 
 const unmetered = { type: 'wifi', effectiveType: '4g', saveData: false }
 
-/** When (ms since navigation start) the page's load event ended and each file was requested. */
 async function timings(page: Page) {
-  return page.evaluate(() => ({
-    load: (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)
-      .loadEventEnd,
-    started: Object.fromEntries(
-      performance
-        .getEntriesByType('resource')
-        .map((entry) => [new URL(entry.name).pathname, entry.startTime]),
-    ),
-  }))
+  return page.evaluate(() => {
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming
+    return {
+      interactive: navigation.domInteractive,
+      load: navigation.loadEventStart,
+      started: Object.fromEntries(
+        performance
+          .getEntriesByType('resource')
+          .map((entry) => [new URL(entry.name).pathname, entry.startTime]),
+      ),
+    }
+  })
 }
 
 test('a first visit idle 10 s on Home fetches the Docs, PDF and artboard openings and not Sheets', async ({
@@ -116,10 +118,10 @@ test('a first visit idle 10 s on Home fetches the Docs, PDF and artboard opening
       { timeout: 45_000 },
     )
     .toEqual([])
-  // not before 10 s after the page loaded
-  const { load, started } = await timings(page)
+  // The shell module starts counting idle time after parsing. Load is a separate gate.
+  const { interactive, load, started } = await timings(page)
   for (const file of [...home.own('docs'), ...home.own('pdf')].filter((path) => started[path]))
-    expect(started[file]).toBeGreaterThanOrEqual(load + 9_500)
+    expect(started[file]).toBeGreaterThanOrEqual(Math.max(load, interactive + 9_500))
   await quiet(home.requested)
   // never an editor this browser has not used
   for (const kind of ['sheets', 'code'])
@@ -135,7 +137,7 @@ test('Home with Save-Data fetches no editor code while idle', async ({ page }) =
   expect(home.requested.some((path) => path.endsWith('.wasm'))).toBe(false)
 })
 
-test.describe(() => {
+test.describe('without the service worker', () => {
   // DevTools throttling does not reach a service worker's own fetches
   test.use({ serviceWorkers: 'block' })
 

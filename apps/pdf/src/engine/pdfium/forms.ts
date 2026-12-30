@@ -2,15 +2,22 @@
 /** AcroForm fields: read, create, edit, fill, reset, flatten. */
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
-import { get, readCanonicalPdf } from '../pdfdoc/compact';
+import {
+  get,
+  readCanonicalPdf,
+  resolveValue,
+  type CanonicalPdf,
+  type Value,
+} from '../pdfdoc/compact';
+import { isText, readText } from '../pdfdoc/stringSecurity';
 import { flattenPageWidgets } from '../pdfdoc/page-tools-widgets';
 import { free, readF32, readI32, readUtf16, withAlloc, withUtf16 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName } from './annots';
 import { defaultAppearance } from './annot-fields';
 import type { Base14 } from './objects';
-import { appearanceOf, drawnFully, noteUndrawnText } from './undrawn-text';
-import { formattedNumber, typedNumber } from '../forms/number-format';
+import { appearanceOf, drawnFully, drawUndrawnText, noteUndrawnText } from './undrawn-text';
+import { formattedValue, typedNumber } from '../forms/number-format';
 
 export const FIELD = {
   UNKNOWN: 0,
@@ -187,9 +194,7 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
   };
   if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON) {
     field.checked = m.FPDFAnnot_IsChecked(form, annot);
-    field.exportValue =
-      readUtf16(m, (b, l) => m.EPDFAnnot_GetButtonExportValue(annot, b, l)) ||
-      readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(form, annot, b, l));
+    field.exportValue = buttonState(doc, annot) || buttonValue(doc, annot);
   }
   if (type === FIELD.COMBOBOX || type === FIELD.LISTBOX) {
     const n = m.FPDFAnnot_GetOptionCount(form, annot);
@@ -223,6 +228,26 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
   }
   return field;
 }
+
+/** An operator that paints a path, a text, a picture or a form. */
+const PAINTS = /(?<![\w/])(?:[fFsS]|[fbB]\*?|T[jJ]|['"]|Do|sh|EI)(?!\S)/;
+
+/** The state a button stores when it is on. */
+const buttonState = (doc: PdfDocument, annot: number): string =>
+  readUtf16(doc.m, (b, l) => doc.m.EPDFAnnot_GetButtonExportValue(annot, b, l));
+
+/** The value a button is ticked by: from `/Opt`, where Acrobat keeps it with 0, 1, 2 as states. */
+const buttonValue = ({ m, form }: PdfDocument, annot: number): string =>
+  readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(form, annot, b, l));
+
+/** What form data says for a button that is on. */
+export const buttonExport = (doc: PdfDocument, pageIndex: number, index: number): string =>
+  withWidget(
+    doc,
+    pageIndex,
+    index,
+    (annot) => buttonValue(doc, annot) || buttonState(doc, annot) || 'Yes',
+  );
 
 /** What the file holds for a field that is no button: a drop-down shows a label for it. */
 export const storedValue = (field: FormField): string =>
@@ -284,7 +309,7 @@ export function shownText(doc: PdfDocument, pageIndex: number, field: FormField)
       return options.flatMap((option) => (option.selected ? option.label : [])).join('\n');
     if (type === FIELD.COMBOBOX) return value;
     if (type !== FIELD.TEXTFIELD || flags & FIELD_FLAG.PASSWORD) return '';
-    return formattedNumber(value, fieldScript(doc, annot, AACTION.FORMAT));
+    return formattedValue(value, fieldScript(doc, annot, AACTION.FORMAT));
   });
 }
 
@@ -384,6 +409,15 @@ export function renamedTo(doc: PdfDocument, pageIndex: number, index: number, ty
   return { name: freeName(doc, typed.trim(), type, group, name), group };
 }
 
+/**
+ * The form environment lists a page's widgets once, when the page loads: until this is done a
+ * list created since then cannot take focus, nor a button be seen as on.
+ */
+function rebuildPageView({ m, form }: PdfDocument, page: number): void {
+  m.FORM_OnBeforeClosePage(page, form);
+  m.FORM_OnAfterLoadPage(page, form);
+}
+
 /** Create a widget + field on a page. Returns the annotation index. */
 export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec): number {
   const m = doc.m;
@@ -453,6 +487,7 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
     } else if (spec.value !== undefined && spec.type !== FIELD.PUSHBUTTON)
       setValue(doc, annot, spec.value);
     drawField(doc, pageIndex, annot, true);
+    rebuildPageView(doc, page);
     return m.FPDFPage_GetAnnotIndex(page, annot);
   } finally {
     m.FPDFPage_CloseAnnot(annot);
@@ -507,6 +542,26 @@ const fieldOf = (doc: PdfDocument, annot: number): number =>
     ? doc.m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot)
     : 0;
 
+/** Reads the export values of a list's options (`/Opt`), in order: PDFium gives the labels only. */
+export function optionReader(doc: PdfDocument) {
+  let pdf: CanonicalPdf | undefined;
+  return (pageIndex: number, index: number): string[] => {
+    const num = withWidget(doc, pageIndex, index, (annot) => fieldOf(doc, annot));
+    if (!num) return [];
+    const of = (pdf ??= readCanonicalPdf(doc.saveWithoutSecurity()));
+    let holder: Value | undefined = of.object(num).value;
+    for (let depth = 0; depth < 32 && holder && !get(holder, 'Opt'); depth++)
+      holder = resolveValue(of, get(holder, 'Parent'));
+    const list = resolveValue(of, holder && get(holder, 'Opt'));
+    if (list?.kind !== 'array') return [];
+    return list.items.map((item) => {
+      const option = resolveValue(of, item);
+      const value = option?.kind === 'array' ? resolveValue(of, option.items[0]) : option;
+      return value && isText(value) ? readText(value) : '';
+    });
+  };
+}
+
 /** Every widget of a field, which a form may repeat on several pages; each is open for its turn. */
 function* widgetsOf(doc: PdfDocument, field: number) {
   const m = doc.m;
@@ -526,30 +581,23 @@ function* widgetsOf(doc: PdfDocument, field: number) {
 const setValue = (doc: PdfDocument, annot: number, value: string): boolean =>
   withUtf16(doc.m, value, (p) => doc.m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
 
-/**
- * Draw one widget; `typed`: what it shows is new, not from the file; `formatted`: as its number
- * format shows it.
- */
-function drawField(
-  doc: PdfDocument,
-  pageIndex: number,
-  annot: number,
-  typed: boolean,
-  formatted = false,
-): void {
+/** Draw one widget as its format shows it; `typed`: what it shows is new, not from the file. */
+function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: boolean): void {
   const m = doc.m;
-  m.EPDFAnnot_GenerateFormFieldAP(annot);
   const field = readField(doc, annot, 0);
   const { type, flags, options = [], fontSize } = field;
-  // PDFium draws no text object in a font that neither the field nor the form defines
+  // Without font resources PDFium reports success but leaves the old drawing in place.
+  if (type === FIELD.TEXTFIELD) withUtf16(m, '', (p) => m.FPDFAnnot_SetAP(annot, 0, p));
+  m.EPDFAnnot_GenerateFormFieldAP(annot);
   if (field.value && type === FIELD.TEXTFIELD && !/^BT$/m.test(appearanceOf(doc, annot))) {
     const color = field.textColor ?? { r: 0, g: 0, b: 0 };
     setDefaultAppearance(doc, annot, DA_FONT.Helvetica, fontSize ?? 0, color);
     m.EPDFAnnot_GenerateFormFieldAP(annot);
   }
-  let value = formatted
-    ? formattedNumber(field.value, fieldScript(doc, annot, AACTION.FORMAT))
-    : field.value;
+  let value =
+    type === FIELD.TEXTFIELD && !(flags & FIELD_FLAG.PASSWORD)
+      ? formattedValue(field.value, fieldScript(doc, annot, AACTION.FORMAT))
+      : field.value;
   const comb = !!(flags & FIELD_FLAG.COMB);
   // the limit counts what is typed, not what the format draws
   const limit = value !== field.value && !comb ? field.maxLen : undefined;
@@ -594,13 +642,29 @@ function drawField(
   }
 }
 
+function needsTick(doc: PdfDocument, field: FormField, annot: number) {
+  // A single normal stream has no on-state name. PDFium can report a stream key
+  // such as BBox instead, so recover a lone button from its stored value.
+  const selected =
+    field.checked ||
+    (field.value &&
+      field.value !== 'Off' &&
+      str(doc, annot, 'AS') !== 'Off' &&
+      (field.value === field.exportValue ||
+        doc.m.FPDFAnnot_GetFormControlCount(doc.form, annot) === 1));
+  return selected && !PAINTS.test(appearanceOf(doc, annot));
+}
+
 /** Draw what every field shows, except in those with text still to be drawn. */
 export function redrawFields(doc: PdfDocument): void {
   const drawn = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX, FIELD.LISTBOX]);
   for (const { pageIndex, field } of allFields(doc))
     withWidget(doc, pageIndex, field.index, (annot) => {
       if (drawn.has(field.type) && !doc.undrawnText.has(doc.m.EPDFAnnot_GetObjectNumber(annot)))
-        drawField(doc, pageIndex, annot, false, true);
+        drawField(doc, pageIndex, annot, false);
+      // without its empty drawing a reader still draws the tick; PDFium's own would rename the value
+      if (field.type === FIELD.CHECKBOX && needsTick(doc, field, annot))
+        doc.m.FPDFAnnot_SetAP(annot, 0, 0);
     });
 }
 
@@ -650,18 +714,13 @@ export function setFieldValue(
       stored && setValue(doc, annot, String(value)) && has((option) => option.selected);
     const chosen = !exported && has((option) => option.label === value);
     if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON) {
-      const on =
-        readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(doc.form, annot, b, l)) || 'Yes';
+      const on = buttonValue(doc, annot) || buttonState(doc, annot) || 'Yes';
       text = value === true ? on : value === false ? 'Off' : String(value);
     } else if (chosen || (Array.isArray(value) && type === FIELD.LISTBOX)) {
       // The value setter takes one string, which a multi-select list refuses; the form
       // environment writes /V as an array with matching /I, as a click in Acrobat does. For a
       // drop-down it stores the export value of the label.
       const page = doc.page(pageIndex);
-      // The form environment lists a page's widgets once, when the page loads, so a list
-      // created since then cannot take focus until the page view is rebuilt.
-      m.FORM_OnBeforeClosePage(page, doc.form);
-      m.FORM_OnAfterLoadPage(page, doc.form);
       if (!m.FORM_SetFocusedAnnot(doc.form, annot))
         throw new PdfError('INTERNAL', 'FORM_SetFocusedAnnot failed');
       try {
@@ -684,10 +743,36 @@ export function setFieldValue(
     }
     if (!setValue(doc, annot, text))
       throw new PdfError('INTERNAL', 'EPDFAnnot_SetFormFieldValue failed');
-    // the other buttons of a group keep their own look; PDFium has switched their state
-    if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON)
+    // the setter ticks the first button that has the value; a press of Space ticks this one
+    if (value === true && !m.FPDFAnnot_IsChecked(doc.form, annot)) {
+      // which a read-only field does not take
+      const flags = m.FPDFAnnot_GetFormFieldFlags(doc.form, annot);
+      const locked = (flags & 1) !== 0;
+      if (locked) m.FPDFAnnot_SetFormFieldFlags(doc.form, annot, flags & ~1);
+      if (m.FORM_SetFocusedAnnot(doc.form, annot))
+        m.FORM_OnChar(doc.form, doc.page(pageIndex), 32, 0);
+      m.FORM_ForceToKillFocus(doc.form);
+      if (locked) m.FPDFAnnot_SetFormFieldFlags(doc.form, annot, flags);
+    }
+    // a lone drawing has no state to switch to, and only a button that is on is switched off
+    if (
+      text === 'Off' &&
+      type === FIELD.CHECKBOX &&
+      m.FPDFAnnot_GetFormControlCount(doc.form, annot) === 1 &&
+      !['', 'Off'].includes(readField(doc, annot, index).value)
+    ) {
+      m.FPDFAnnot_SetAP(annot, 0, 0);
       m.EPDFAnnot_GenerateFormFieldAP(annot);
-    else redrawField(doc, pageIndex, annot, true);
+      setValue(doc, annot, buttonState(doc, annot));
+      setValue(doc, annot, text);
+    }
+    if (type !== FIELD.CHECKBOX && type !== FIELD.RADIOBUTTON)
+      return redrawField(doc, pageIndex, annot, true);
+    // PDFium has switched the state of the group's buttons: each shows the file's own drawing for
+    // it, unless a ticked one's paints nothing
+    const on = m.FPDFAnnot_IsChecked(doc.form, annot);
+    if (!buttonState(doc, annot) || (on && !PAINTS.test(appearanceOf(doc, annot))))
+      m.EPDFAnnot_GenerateFormFieldAP(annot);
   });
 }
 
@@ -743,8 +828,18 @@ export async function flattenForms(doc: PdfDocument): Promise<void> {
       m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot),
     ]),
   );
+  // the bare values that PDFium draws on opening a form with /NeedAppearances get their formats
+  if (doc.keepAppearances()) redrawFields(doc);
+  await drawUndrawnText(doc);
   const appearances = await PdfDocument.open(doc.saveWithoutSecurity());
   try {
+    for (const { pageIndex, field } of allFields(appearances)) {
+      if (field.type !== FIELD.CHECKBOX && field.type !== FIELD.RADIOBUTTON) continue;
+      withWidget(appearances, pageIndex, field.index, (annot) => {
+        if (needsTick(appearances, field, annot))
+          setFieldValue(appearances, pageIndex, field.index, true);
+      });
+    }
     for (let p = 0; p < doc.pageCount; p++) flattenPageWidgets(doc, appearances, p);
   } finally {
     appearances.dispose();

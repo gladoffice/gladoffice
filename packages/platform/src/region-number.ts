@@ -38,6 +38,14 @@ const LETTER_SIGNS: Record<string, string> = {
   ZA: 'R',
 }
 
+/** What every amount or time has (`csvAmount`): a sign, a bracket, a colon, a percent, a minus and a space. */
+export const amountHint = (locale: string): RegExp =>
+  new RegExp(`[\\p{Sc}(:%]|-\\s|${LETTER_SIGNS[locale.slice(-2)] ?? '-\\s'}`, 'u')
+
+/** India writes two digits between the marks before the last three (`1,23,456`). */
+export const groupsPairs = (locale: string): boolean =>
+  /^\d\d\D/.test(new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).format(1234567))
+
 let rules: { marks: RegionMarks; number: RegExp; money: RegExp }
 
 function numberRules(marks: RegionMarks) {
@@ -47,12 +55,8 @@ function numberRules(marks: RegionMarks) {
     const groups = /\s/.test(group) ? '   ' : /['’]/.test(group) ? "'’" : group
     const set = (chars: string) => `[${chars.replace(/[\\\]^-]/g, '\\$&')}]`
     const letters = LETTER_SIGNS[locale.slice(-2)]
-    // India writes two digits between the marks before the last three (`1,23,456`)
-    const latin = new Intl.NumberFormat(locale, { numberingSystem: 'latn' })
     const mark = set(groups)
-    const pairs = /^\d\d\D/.test(latin.format(1234567))
-      ? `|\\d{1,2}(?:${mark}\\d\\d)+${mark}\\d{3}`
-      : ''
+    const pairs = groupsPairs(locale) ? `|\\d{1,2}(?:${mark}\\d\\d)+${mark}\\d{3}` : ''
     const sign = `((?:[A-Z]{0,2}\\p{Sc}${letters ? `|${letters}` : ''})?)`
     rules = {
       marks,
@@ -75,8 +79,6 @@ export function readNumber(text: string, typed: boolean, marks: RegionMarks): Re
   if (!/\d/.test(digits + fraction) || /^0\d/.test(digits) || (plain && digits.length > 15))
     return null
   const v = Number(`${sign}${digits || '0'}.${fraction || '0'}e${exponent ?? 0}`)
-  // the engine reads a CSV field's groups of three only
-  if (!typed && /\D\d\d\D/.test(whole)) return null
   // `+33 123 456` is a telephone number
   if (sign === '+' && (!typed || /\s/.test(whole))) return null
   if ((percent && !typed) || !Number.isFinite(v)) return null

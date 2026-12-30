@@ -5,7 +5,7 @@ import { expect, type Locator, type Page } from '@playwright/test'
 import { appMounted } from './helpers'
 
 /** whether the bar shows its Menu in place of its icons (the first paint has neither) */
-const narrowBar = async (page: Page) => {
+export const narrowBar = async (page: Page) => {
   await appMounted(page)
   return page.locator('#bar-menu-button').isVisible()
 }

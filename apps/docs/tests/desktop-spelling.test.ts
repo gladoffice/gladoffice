@@ -264,6 +264,22 @@ describe('desktop spelling in the documents editor', () => {
     editor.destroy()
   })
 
+  it('on Windows two languages offer no corrections, as they came for a right word', async () => {
+    const { wrap, editor } = page()
+    stubHighlights()
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' })
+    for (const active of [['de-DE'], ['en-US', 'de-DE']]) {
+      invoke.mockResolvedValueOnce({ active, available: ['en-US', 'de-DE'], words: [] })
+      const stop = startSpellMarks(wrap)
+      await vi.waitFor(() => expect(invoke).toHaveBeenCalledWith('spell_languages'))
+      await Promise.resolve()
+      expect(spellTargetAt(bodyText(editor), 3) !== null, active.join()).toBe(active.length === 1)
+      stop()
+      invoke.mockClear()
+    }
+    editor.destroy()
+  })
+
   it('a word added to the dictionary loses its line, though the checker still refuses it', async () => {
     const { wrap, editor } = page()
     const highlights = stubHighlights()

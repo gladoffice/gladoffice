@@ -108,7 +108,7 @@ export function protectedHasFormatRevision(attrs: Record<string, unknown>): bool
   return seen
 }
 
-function tableHasRevisions(table: TableModel): boolean {
+export function tableHasRevisions(table: TableModel): boolean {
   if (table.rowRevisions?.some((r) => r)) return true
   for (const row of table.rows) {
     for (const cell of row) {

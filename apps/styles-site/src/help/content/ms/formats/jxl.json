@@ -51,7 +51,7 @@
           "text": "GladOffice tidak menyertakan penyahkod JPEG XL sendiri supaya saiz aplikasi kekal kecil."
         },
         {
-          "text": "Aplikasi tidak menulis fail JPEG XL. Simpan menghasilkan PNG dalam folder yang sama dengan fail asal. Fail › Simpan Sebagai menawarkan JPEG, AVIF dan format imej lain, tetapi bukan WebP kerana Safari tidak boleh menulis WebP."
+          "text": "Aplikasi tidak menulis fail JPEG XL. Simpan menghasilkan PNG dalam folder yang sama dengan fail asal. Fail › Simpan Sebagai menawarkan JPEG, AVIF dan format imej lain. WebP tersedia jika pelayar anda boleh menulisnya."
         },
         {
           "text": "Bagi JPEG XL beranimasi, hanya bingkai pertama dibuka, pada 8 bit setiap saluran."

@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copy and paste slides (docs/spec/editors.md, Slides rail).
 import { describe, expect, it } from 'vitest'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
+import { scaleTextFrom } from '../text/runs'
 import { editor } from './editorStore.svelte'
 import { createDocument, createLine, createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, LineElement, SlideLayout } from '../types'
+import { layoutsOf } from '../layouts/layouts'
 import { sectionRanges } from '../sections/sections'
 
 describe('cut, copy and paste slides', () => {
@@ -24,6 +27,61 @@ describe('cut, copy and paste slides', () => {
     editor.undo()
     expect(editor.doc.pages).toHaveLength(1)
   })
+
+  it('a 4:3 slide pastes into a 16:9 deck as one piece, centred', () => {
+    const narrow = createDocument({ width: 1440, height: 1080 })
+    narrow.pages[0]!.elements.push(
+      createShape({ x: 40, y: 900, width: 300, height: 100 }),
+      createShape({ x: 340, y: 900, width: 100, height: 100 }),
+    )
+    editor.loadDoc(narrow)
+    editor.copyPage(0)
+    editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' })
+    editor.pastePages(0)
+    expect(editor.doc.pages[1]!.elements.map((e) => [e.x, e.y, e.width])).toEqual([
+      [280, 900, 300],
+      [580, 900, 100],
+    ])
+  })
+})
+
+it('links between copied pages follow the copied targets', () => {
+  const doc = createDocument({ width: 800, height: 600 })
+  const target = createPage()
+  target.elements.push(createShape({ id: 'box' }))
+  doc.pages.push(target)
+  doc.pages[0]!.elements.push(createText({ link: { page: target.id, element: 'box' } }))
+  editor.loadDoc(doc)
+  editor.chooseAllPages()
+  editor.copyPage()
+  editor.loadDoc(createDocument({ width: 800, height: 600 }))
+  editor.pastePages(0, 'source')
+  const check = (i: number) => {
+    const next = editor.doc.pages[i + 1]!
+    expect(editor.doc.pages[i]!.elements[0]!.link).toEqual({
+      page: next.id,
+      element: next.elements[0]!.id,
+    })
+  }
+  check(1)
+  editor.duplicatePages([1, 2])
+  editor.deletePages([1, 2])
+  check(1)
+})
+
+it('a connector pasted with a shape follows the pasted shape', () => {
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.pages[0]!.elements.push(
+    createShape({ id: 'box' }),
+    createLine({ id: 'line', connector: { kind: 'straight', start: { id: 'box', site: 3 } } }),
+  )
+  editor.loadDoc(doc)
+  editor.select(['box', 'line'])
+  editor.copySelection()
+  editor.loadDoc(createDocument({ width: 800, height: 600 }))
+  editor.paste()
+  const [box, line] = editor.page.elements
+  expect((line as LineElement).connector?.start?.id).toBe(box!.id)
 })
 
 describe('paste options', () => {
@@ -246,6 +304,19 @@ describe('background graphics of a new or relaid slide', () => {
     expect(editor.page.elements.map((e) => !!e.master)).toEqual([true, true, false])
   })
 
+  it('a new slide on a dark ground has light text where its layout names no colour', () => {
+    const colours = (background: string) => {
+      const doc = createDocument({ width: 1920, height: 1080 })
+      doc.kind = 'deck'
+      doc.pages[0]!.background = background
+      editor.loadDoc(doc)
+      editor.addPage(0, layoutsOf(editor.doc)[0])
+      return editor.page.elements.map((e) => e.type === 'text' && e.color)
+    }
+    expect(colours('#101828')).toEqual(['#ffffff', '#ffffff'])
+    expect(colours('#fdf6e3')).toEqual(['#1f232d', '#1f232d'])
+  })
+
   it('New Slide copies the graphics a slide on that layout already has', () => {
     const doc = deck()
     doc.pages[0]!.layout = 'title'
@@ -284,6 +355,34 @@ describe('background graphics of a new or relaid slide', () => {
       ['#ff0000', true, false],
       ['#00ff00', true, false],
     ])
+  })
+
+  it('Change Layout and Reset undo in one step and leave unmarked glad text on Change Layout alone', () => {
+    const doc = deck()
+    const title = createText({ text: 'Words', placeholder: 'title', fontSize: 64 })
+    doc.pages[0]!.elements = [title]
+    const open = () => editor.loadDoc(parseGladOfficeFile(serializeDoc(doc)))
+    const change = () => editor.applyPageLayout(editor.doc.layouts![0]!)
+    const size = () => editor.page.elements.find((e) => e.id === title.id)
+    open()
+    change()
+    expect(size()).toMatchObject({ fontSize: 64 })
+    title.paragraphs = [{ inherited: { fontSize: 64 }, runs: [{ text: 'Words' }] }]
+    open()
+    change()
+    expect(size()).toMatchObject({ fontSize: 88 })
+    editor.undo()
+    expect(size()).toMatchObject({ fontSize: 64 })
+    scaleTextFrom(title, title, 1.5, 2)
+    open()
+    change()
+    expect(size()).toMatchObject({ fontSize: 96 })
+    doc.pages[0]!.layout = 'title'
+    open()
+    editor.resetSlide()
+    expect(size()).toMatchObject({ fontSize: 88, paragraphs: [{ inherited: { fontSize: 88 } }] })
+    editor.undo()
+    expect(size()).toMatchObject({ fontSize: 96 })
   })
 
   it('Change Layout gives the slide the new layout graphics, hidden ones staying hidden', () => {

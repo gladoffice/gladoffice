@@ -32,7 +32,7 @@
     {
       "glyph": "presentation",
       "title": "Visualizzazione relatore",
-      "text": "Presenta mostra diapositiva corrente e successiva, note, numero della diapositiva e tempo trascorso, mentre il pubblico vede le diapositive in una seconda finestra."
+      "text": "Una nuova finestra mostra la diapositiva corrente e la successiva, le note, il numero della diapositiva e il tempo trascorso, mentre il pubblico vede le diapositive nella finestra originale."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "message-square-text",
       "title": "Immagini, commenti e Trova e sostituisci",
-      "text": "Inserisci commenti nelle diapositive e cerca o sostituisci testo in tutta la presentazione. La barra degli strumenti di un’immagine offre **Rimuovi sfondo**, la cui Rimozione con un clic individua il soggetto con U²-Net, un modello AI che funziona sul tuo dispositivo (circa 5 MB, scaricati una volta dal sito di GladOffice), e **Modifica immagine**, che apre l’[app Immagine](apps/image) sopra la diapositiva."
+      "text": "Inserisci commenti nelle diapositive e cerca o sostituisci testo in tutta la presentazione. La barra degli strumenti di un’immagine offre **Rimuovi sfondo**, il cui Rimuovi con un clic individua il soggetto con U²-Net, un modello AI che funziona sul tuo dispositivo (circa 5 o 7 MB, scaricati una volta dal sito di GladOffice), e **Modifica immagine**, che apre l’[app Immagine](apps/image) sopra la diapositiva."
     },
     {
       "glyph": "shield-check",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "La visualizzazione relatore richiede due schermi?",
-      "a": "No, ma è pensata per quelli. La vista del pubblico si apre in una finestra propria, che trascini sul proiettore e dove premi F per lo schermo intero."
+      "a": "No, ma è pensata per quelli. Le note si aprono in una nuova finestra. Sposta la finestra originale sul proiettore e lì premi F per lo schermo intero."
     },
     {
       "q": "Il pubblico può inserire numeri in una diapositiva?",

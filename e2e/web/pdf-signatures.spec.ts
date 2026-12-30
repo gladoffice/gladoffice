@@ -7,12 +7,8 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { PdfDocument } from '../../apps/pdf/src/engine/pdfium/document'
 import { extractPageText } from '../../apps/pdf/src/engine/pdfium/text'
-import {
-  certificatePem,
-  loadPkcs12,
-  countSignatures,
-  verifySignatures,
-} from '../../apps/pdf/src/engine/sign'
+import { loadPkcs12, countSignatures, verifySignatures } from '../../apps/pdf/src/engine/sign'
+import { certificatePem } from '../../apps/pdf/tests/engine/helpers/certificate-pem'
 
 // The ribbon shows every group at this width; narrower, groups fold into menus.
 test.use({ viewport: { width: 1920, height: 1080 } })
@@ -44,7 +40,7 @@ test('pdf digital signatures survive save and validate against a trusted certifi
   await frame.getByTestId('create-id-submit').click()
   const idDownload = await p12
   expect(idDownload.suggestedFilename()).toBe('E2E_Signer.p12')
-  const id = loadPkcs12(new Uint8Array(readFileSync(await idDownload.path())), 'pw')
+  const id = await loadPkcs12(new Uint8Array(readFileSync(await idDownload.path())), 'pw')
 
   // Sign invisibly: Sign tool + click on the page.
   await frame.getByTestId('protect-sign').click()

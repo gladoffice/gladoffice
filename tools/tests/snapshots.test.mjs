@@ -216,6 +216,25 @@ describe('fetching', () => {
     present(root, next)
   })
 
+  test('a checkout with an earlier pack of the same name is stale, and keeps its files unasked', async () => {
+    const { lock, options } = await published('music', MUSIC)
+    const root = temp()
+    await fetchSnapshot(root, lock, 'music', options)
+    assert.equal(snapshotState(root, lock, 'music'), 'ok')
+    const source = temp()
+    const next = { ...MUSIC, [`${M}pieces/air.gladmusic`]: 'final' }
+    await release(lock, 'music', next, 'assets-1', source)
+    assert.equal(snapshotState(root, lock, 'music'), 'stale')
+    const again = { ...options, source }
+    await assert.rejects(fetchSnapshot(root, lock, 'music', again), /not overwritten/)
+    present(root, MUSIC)
+    await fetchSnapshot(root, lock, 'music', { ...again, replace: true })
+    present(root, next)
+    // a stamp from before it held the hash
+    put(root, { '.cache/snapshots/music': `${lock.snapshots.music.pack}\n` })
+    assert.equal(snapshotState(root, lock, 'music'), 'ok')
+  })
+
   test('a changed pin replaces the files and leaves the neighbours', async () => {
     const { out, lock, options } = await published('music', MUSIC)
     const root = temp()
@@ -424,6 +443,21 @@ describe('editing', () => {
     await fetchSnapshot(root, lock, 'templates', { ...options, replace: true })
     assert.equal(snapshotState(root, lock, 'templates'), 'ok')
     present(root, { ...TEMPLATES, [FERN]: 'mine', [CATALOG]: 'rebuilt' })
+  })
+
+  test('a second edit from the pack cannot overwrite the first import', async () => {
+    const { lock, options } = await published('music', MUSIC)
+    const { root: clone, commit } = repository({ [FERN]: 'fern' })
+    const save = (root) => saveSnapshot(root, lock, 'music', { clone })
+    const [first, second] = [temp(), temp()]
+    for (const root of [first, second])
+      await editSnapshot(root, lock, 'music', { ...options, clone })
+    const air = `${M}pieces/air.gladmusic`
+    put(first, { [air]: 'revised' })
+    save(first)
+    commit()
+    assert.throws(() => save(second), /assets:save music --replace/)
+    assert.equal(read(clone, air), 'revised')
   })
 
   test('a group the clone does not hold yet is edited from its pack and enters with the first save', async () => {

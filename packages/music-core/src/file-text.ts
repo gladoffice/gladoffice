@@ -31,7 +31,7 @@ import {
   type Track,
 } from './model'
 import { knownPreset, renamedInstrument } from './preset-compat'
-import { parseKey, pitchName } from './theory'
+import { namesFor, parsePitchName } from './theory'
 
 /** The synth version this app plays and writes (docs/format/gladmusic.md, `synth`). */
 export const SYNTH_VERSION = 1
@@ -72,17 +72,8 @@ const NATURAL: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B:
 const ALTER: Record<string, number> = { '': 0, '#': 1, '##': 2, b: -1, bb: -2 }
 const PITCH = /^([A-G])(##|#|bb|b)?(-?\d+)$/
 
-/** Pitch names as a key spells them, one table per key. */
-const spellings = new Map<string, string[]>()
-function namesFor(key: string): string[] {
-  let names = spellings.get(key)
-  if (!names) {
-    const info = parseKey(key) ?? parseKey('C major')!
-    names = Array.from({ length: 128 }, (_, midi) => pitchName(midi, info))
-    spellings.set(key, names)
-  }
-  return names
-}
+/** A pitch name an event keeps when it is not the key's (`NoteEvent.spelled`). */
+export const WRITTEN_PITCH = /^[A-G](##|#|bb|b)?(-1|\d)$/
 
 // ── reading tokens ────────────────────────────────────────────────────
 
@@ -164,7 +155,8 @@ const LETTER_VOICE = /^v([2-8]):$/
 const TUPLET = /^([1-9]\d*):([1-9]\d*)\/([1-9]\d*)$/
 
 function writeEvent(e: NoteEvent, names: string[]): string {
-  const name = (p: number) => names[p] ?? String(p)
+  const name = (p: number) =>
+    e.spelled?.find((n) => parsePitchName(n) === p) ?? names[p] ?? String(p)
   let out = e.pitch === null ? 'r' : [e.pitch, ...(e.chord ?? [])].map(name).join('+')
   out += `/${e.dur.base}${'.'.repeat(e.dur.dots ?? 0)}`
   if (e.tie) out += e.tie === true ? '~' : `~${e.tie.map(name).join('+')}`
@@ -248,7 +240,7 @@ function readLyric(version: string, verse: string, value: string): Lyric {
   return lyric
 }
 
-function readEvent(token: string, voice: number): NoteEvent {
+function readEvent(token: string, voice: number, names?: string[]): NoteEvent {
   const [core, ...marks] = split(token, ';')
   const m =
     /^([^/]+)\/(\d+)(\.{0,2})(?:~([^@]*))?(?:@(.+))?$/.exec(core!) ??
@@ -258,6 +250,9 @@ function readEvent(token: string, voice: number): NoteEvent {
     const pitches = readPitches(m[1]!)
     event.pitch = pitches[0]!
     if (pitches.length > 1) event.chord = pitches.slice(1)
+    const own = (n: string, i: number) => n !== names![pitches[i]!] && WRITTEN_PITCH.test(n)
+    const spelled = names ? m[1]!.split('+').filter(own) : []
+    if (spelled.length) event.spelled = spelled
   }
   const base = Number(m[2]) as DurationBase
   if (!BASES.includes(base) || m[2] !== String(base))
@@ -413,15 +408,16 @@ export function writeEvents(events: NoteEvent[], key: string): string {
   return groups.join(' ')
 }
 
-/** Reads an event string (`writeEvents`) back into events. */
-export function readEvents(line: string): NoteEvent[] {
+/** Reads an event string (`writeEvents`) back into events; with `key`, spellings not the key's are kept. */
+export function readEvents(line: string, key?: string): NoteEvent[] {
+  const names = key === undefined ? undefined : namesFor(key)
   const events: NoteEvent[] = []
   if (line === '') return events
   let voice = 1
   for (const token of split(line, ' ')) {
     const switched = LETTER_VOICE.exec(token)
     if (switched) voice = Number(switched[1])
-    else events.push(readEvent(token, voice))
+    else events.push(readEvent(token, voice, names))
   }
   return events
 }
@@ -868,17 +864,18 @@ function at<T>(path: string, value: unknown, read: (line: string) => T): T {
 }
 
 /** One bar object: its bar string, each notes track's events, each auto track's override. */
-function readBarObject(raw: unknown, path: string, kinds: Map<string, unknown>): Bar {
+function readBarObject(raw: unknown, path: string, kinds: Map<string, unknown>, key: string): Bar {
   if (!isRecord(raw))
     throw new MusicFileError('expected a bar object of a string per track and "bar"', path)
   const marks = raw[BAR_KEY] === undefined ? {} : at(`${path}.${BAR_KEY}`, raw[BAR_KEY], readBar)
+  const barKey = marks.key ?? key
   const { chords, repeatEnd, fine, toCoda, jump, ...start } = marks
   const notes: Record<string, NoteEvent[]> = {}
   let overrides: PatternOverrides | undefined
   for (const [id, value] of Object.entries(raw)) {
     if (id === BAR_KEY) continue
     const kind = kinds.get(id)
-    if (kind === 'notes') notes[id] = at(`${path}.${id}`, value, readEvents)
+    if (kind === 'notes') notes[id] = at(`${path}.${id}`, value, (l) => readEvents(l, barKey))
     else if (kind === 'auto') (overrides ??= {})[id] = at(`${path}.${id}`, value, readPattern)
     else if (!lenient) throw new MusicFileError(`"${id}" is not a track`, `${path}.${id}`)
   }
@@ -894,7 +891,7 @@ function readBarObject(raw: unknown, path: string, kinds: Map<string, unknown>):
   }
 }
 
-function readSection(raw: unknown, s: number, kinds: Map<string, unknown>): Section {
+function readSection(raw: unknown, s: number, kinds: Map<string, unknown>, key: string): Section {
   const path = `sections[${s}]`
   if (!isRecord(raw)) throw new MusicFileError('expected a section object', path)
   const { bars, patterns, ...rest } = raw
@@ -902,7 +899,11 @@ function readSection(raw: unknown, s: number, kinds: Map<string, unknown>): Sect
     throw new MusicFileError('expected an array of bar objects', `${path}.bars`)
   return {
     ...rest,
-    bars: bars.map((bar, b) => readBarObject(bar, `${path}.bars[${b}]`, kinds)),
+    bars: bars.map((raw, b) => {
+      const bar = readBarObject(raw, `${path}.bars[${b}]`, kinds, key)
+      key = bar.key ?? key
+      return bar
+    }),
     ...(patterns !== undefined ? { patterns: readOverrides(patterns, `${path}.patterns`) } : {}),
   } as Section
 }
@@ -967,6 +968,7 @@ export function readMusicFileText(input: string): { doc: MusicDoc; minor: number
   })
   const kinds = new Map(tracks.filter(isRecord).map((t) => [String(t.id), t.kind]))
   const { format, schema, synth, meta, global, seed, form, master, ...unknown } = rest
+  const key = isRecord(global) ? String(global.key) : ''
   lenient = newer
   try {
     const doc = {
@@ -977,7 +979,7 @@ export function readMusicFileText(input: string): { doc: MusicDoc; minor: number
       meta,
       global,
       seed,
-      sections: sections.map((section, s) => readSection(section, s, kinds)),
+      sections: sections.map((section, s) => readSection(section, s, kinds, key)),
       form,
       tracks: tracks.map((t, i) => readTrack(t, i)),
       master,

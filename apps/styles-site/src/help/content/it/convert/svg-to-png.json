@@ -30,7 +30,7 @@
       "text": "L'aspetto del disegno come reso dal browser: forme, colori, sfumature e immagini incorporate."
     },
     {
-      "text": "Le dimensioni dichiarate da larghezza e altezza dell'SVG, fino a 4096 pixel sul lato maggiore."
+      "text": "Le dimensioni dell’SVG, fino a questi limiti. Chrome ed Edge su computer: 8192 px per lato, 50 megapixel in totale. Altrove: 4096 px per lato."
     }
   ],
   "changes": [

@@ -128,6 +128,8 @@ export default {
   mix: 'Dosage',
   delay: 'Retard',
   decay: 'Décroissance',
+  labelsGone:
+    '{count, plural, one {# marqueur a été supprimé} many {# marqueurs ont été supprimés} other {# marqueurs ont été supprimés}} avec le son : {names}. La commande Annuler les rétablit.',
   tailNote:
     'L’effet s’arrête à la fin de la sélection : incluez un silence après le son pour entendre l’effet s’éteindre.',
   highPass: 'Filtre passe-haut',
@@ -153,7 +155,7 @@ export default {
   labelsExported:
     '{count, plural, one {# plage marquée exportée.} many {# plages marquées exportées.} other {# plages marquées exportées.}}',
   labelsNotKept:
-    'Seuls les fichiers WAV conservent les marqueurs. Ce fichier a été enregistré sans ses marqueurs.',
+    'Les marqueurs dans leur état actuel ne sont pas dans ce fichier. Pour les conserver, enregistrez-le au format WAV, FLAC ou comme projet .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {# son du projet n’est utilisé par aucun clip et sera omis au prochain enregistrement.} many {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.} other {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.}}',
@@ -165,8 +167,7 @@ export default {
     '{count, plural, one {Cette version ne peut pas lire # son du projet. Les clips qui l’utilisent restent silencieux ici.} many {Cette version ne peut pas lire # sons du projet. Les clips qui les utilisent restent silencieux ici.} other {Cette version ne peut pas lire # sons du projet. Les clips qui les utilisent restent silencieux ici.}}',
   mixTooLong: 'Ce projet est trop long pour être mixé en mémoire.',
   infoNotWritten: 'Impossible d’enregistrer les informations dans ce fichier : {reason}',
-  infoDropped:
-    'Ce format ne prend pas en charge les champs suivants : {fields}. Le fichier a été enregistré sans eux.',
+  infoDropped: 'Le fichier a été enregistré sans les éléments suivants : {fields}.',
   shortcuts: 'Raccourcis clavier',
   scPlayPause: 'Lire ou mettre en pause',
   scMoveCursor: 'Déplacer le curseur',

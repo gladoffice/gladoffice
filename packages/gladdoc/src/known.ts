@@ -18,6 +18,9 @@ export const KNOWN_REL_TYPES: Readonly<Record<string, string>> = {
   theme: OD + 'theme',
   comments: OD + 'comments',
   commentsExtended: 'http://schemas.microsoft.com/office/2011/relationships/commentsExtended',
+  commentsIds: 'http://schemas.microsoft.com/office/2016/09/relationships/commentsIds',
+  commentsExtensible:
+    'http://schemas.microsoft.com/office/2018/08/relationships/commentsExtensible',
   footnotes: OD + 'footnotes',
   endnotes: OD + 'endnotes',
   header: OD + 'header',
@@ -75,6 +78,8 @@ export const KNOWN_PART_TYPES: readonly [RegExp, string][] = [
   [/^word\/fontTable\.xml$/, WML + 'fontTable+xml'],
   [/^word\/comments\.xml$/, WML + 'comments+xml'],
   [/^word\/commentsExtended\.xml$/, WML + 'commentsExtended+xml'],
+  [/^word\/commentsIds\.xml$/, WML + 'commentsIds+xml'],
+  [/^word\/commentsExtensible\.xml$/, WML + 'commentsExtensible+xml'],
   [/^word\/footnotes\.xml$/, WML + 'footnotes+xml'],
   [/^word\/endnotes\.xml$/, WML + 'endnotes+xml'],
   [/^word\/header\d*\.xml$/, WML + 'header+xml'],

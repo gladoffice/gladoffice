@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Dźwięk po dekodowaniu MP3, bez dalszego usuwania danych."
+      "text": "Zdekodowany dźwięk w wybranej głębi bitowej."
     },
     {
       "text": "Częstotliwość MP3, np. 44.1 lub 48 kHz."

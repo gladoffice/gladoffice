@@ -58,5 +58,6 @@ export default {
   scNote: 'Notiz',
   scSheet: 'Neues Tabellenblatt',
   scCommandSearch: 'Befehle suchen',
+  scOpenMenu: 'Menü öffnen',
   scRegions: 'Zwischen der oberen Leiste und dem Editor wechseln',
 } satisfies Record<keyof typeof en, string>

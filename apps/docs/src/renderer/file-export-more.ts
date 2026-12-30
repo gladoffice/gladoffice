@@ -170,8 +170,8 @@ export async function exportFile(
     try {
       const taken = await exportPdf(
         ctx,
-        (bytes) => {
-          file = { name, bytes, mimeType: 'application/pdf' }
+        (bytes, pictureTexts) => {
+          file = { name, bytes, mimeType: 'application/pdf', pictureTexts }
         },
         onPage,
         'pdf',

@@ -25,11 +25,12 @@ import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { deleteComment } from '../utils/comments'
 import { clamp, onDevicePixels } from '../utils/geometry'
-import { clonePageWithNewIds, resizeDocument } from '../utils/resize'
+import { copyPages, resizeDocument } from '../utils/resize'
 import { amended } from './edit-stamp'
 import { stackAdded } from './stack'
-import { copiedSlides, copySlides, pastedPages } from './slideClipboard'
-import { copiedElements, copyElements } from './shared-copy'
+import { copyObjects, type ReadObjects } from './slideClipboard'
+import { copiedSlides, copySlides, dropCopiedSlides, pastedPages } from './slideClipboard'
+import { copiedElements, copyElements, wordsOf } from './shared-copy'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
 import { findContainer, findElement, pageHeight, replacePage } from '../utils/pages'
@@ -103,9 +104,7 @@ export const MAX_ZOOM = 5
 export type { ReorderOp }
 import type { PanelId } from './panel-id'
 
-export interface UpdateOpts {
-  /** part of an ongoing gesture, whose step it joins; without one it is a step of its own */
-  transient?: boolean
+interface UpdateOpts {
   /** derived data sync (auto-height, natural aspect) — never makes history */
   noHistory?: boolean
   /** design ops' result: music fitted op by op (agent/settle.ts) */ settled?: boolean
@@ -170,6 +169,9 @@ class EditorStore extends Steps {
    * took it (docs/spec/video.md, 3, One place for sound)
    */
   soundToLane: ((media: MediaElement) => boolean) | null = null
+
+  /** set for a deck opened from a .pptx: reads what the objects on slides have in that file */
+  slideObjects: ReadObjects | null = null
 
   /** Mutate the document immutably via immer */
   #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}, own = false): void {
@@ -242,6 +244,7 @@ class EditorStore extends Steps {
     this.future = []
     this.dirty = false
     this.neverSaved = false
+    this.directedByHand.clear()
     this.snapLines = []
     this.standard.changed(true) // a website's standard pages, never in its file
   }
@@ -401,6 +404,25 @@ class EditorStore extends Steps {
     if (opts?.select !== false) this.selection = els.map((e) => e.id)
   }
 
+  /** the index of the page with this id; of the page shown when it is gone */
+  landing(pageId: string): number {
+    const at = this.doc.pages.findIndex((p) => p.id === pageId)
+    return at < 0 ? this.pageIndex : at
+  }
+
+  /** add what was started on that page and took time: selected only when its page is shown */
+  addLate(els: CanvasElement[], pageId: string) {
+    const pageIndex = this.landing(pageId)
+    this.addElements(els, { pageIndex, select: pageIndex === this.pageIndex })
+  }
+
+  /** the index of the page with these elements: the page shown, unless what was chosen for
+   * another one lands late (docs/spec/quality.md, Late results) */
+  pageOf(ids: string[]): number {
+    const has = (page: Page) => ids.some((id) => findElement(page, parseCellId(id)?.tableId ?? id))
+    return has(this.page) ? this.pageIndex : Math.max(this.doc.pages.findIndex(has), 0)
+  }
+
   updateElements(
     ids: string[],
     /** an object for every element, or a function (given the id asked for: a cell's id for a cell) */
@@ -410,9 +432,11 @@ class EditorStore extends Steps {
     const editing = !opts.noHistory && !!this.editingTextId && ids.includes(this.editingTextId)
     const own = !!this.session && ids.includes(this.session)
     const before = this.textStep()
+    // a size the canvas measured is of the page shown; an edit goes to its elements' page
+    const at = opts.noHistory ? this.pageIndex : this.pageOf(ids)
     this.#mutate(
       (d) => {
-        const page = d.pages[this.pageIndex]
+        const page = d.pages[at]
         for (const id of ids) {
           const el = findElement(page, id)
           if (el) {
@@ -464,7 +488,7 @@ class EditorStore extends Steps {
             ),
           )
       },
-      { transient: true },
+      {},
       id === this.editingTextId,
     )
     if (id === this.editingTextId) this.textChanged(before, true)
@@ -487,6 +511,9 @@ class EditorStore extends Steps {
     })
     return true
   }
+
+  /** the text boxes whose direction the user chose: typing no longer turns them */
+  readonly directedByHand = new Set<string>()
 
   /** shrinking text boxes the canvas fits once when they are first shown */
   #fitChecks = new Set<string>()
@@ -817,7 +844,10 @@ class EditorStore extends Steps {
   // ───────────────────────── clipboard
 
   copySelection() {
-    if (copyElements(this.selectedElements)) pasteCount = 0
+    if (!copyElements(this.selectedElements)) return
+    pasteCount = 0
+    // the rail pastes what was copied last
+    dropCopiedSlides()
   }
 
   cutSelection() {
@@ -825,13 +855,24 @@ class EditorStore extends Steps {
     this.deleteElements(this.selection)
   }
 
-  /** paste the copied elements; false without any, or when `id` names another copy */
-  paste(id?: string): boolean {
+  /** paste what was copied last here, elements on that page or slides after it; false without
+   * any, or when `id` names another copy */
+  paste(id?: string, pageId = this.page.id): boolean {
+    const slides = copiedSlides()
+    if (slides && (!id || id === slides.id)) {
+      const at = this.doc.pages.findIndex((p) => p.id === pageId)
+      this.pastePages(at < 0 ? this.pageIndex : at)
+      return true
+    }
     const copy = copiedElements.get()
     if (!copy || (id && id !== copy.id)) return false
     pasteCount++
-    const copies = cloneElements(copy.elements, 16 * pasteCount)
-    this.addElements(renameInputCopies(this.doc, copies))
+    const copies = cloneElements(
+      copy.elements,
+      16 * pasteCount,
+      this.doc.pages[this.landing(pageId)],
+    )
+    this.addLate(renameInputCopies(this.doc, copies), pageId)
     return true
   }
 
@@ -998,7 +1039,7 @@ class EditorStore extends Steps {
     const page = this.doc.pages[i]
     const layout = layoutsOf(this.doc).find((l) => l.id === page?.layout)
     if (!page || !layout) return false
-    this.#mutate((d) => resetPage(d.pages[i]!, layout))
+    this.#mutate((d) => resetPage(d.pages[i]!, layout, d.masters))
     return true
   }
 
@@ -1007,12 +1048,15 @@ class EditorStore extends Steps {
     const pages = (i === undefined ? this.chosenPages : [i]).map((k) => this.doc.pages[k]!)
     if (!pages.length) return
     copySlides({
+      id: uid(),
+      text: wordsOf(pages.flatMap((p) => p.elements)),
       pages,
       width: this.doc.width,
       height: this.doc.height,
       deck: this.doc.id,
       layouts: layoutsOf(this.doc).map(({ id, name }) => ({ id, name })),
     })
+    void copyObjects(this.slideObjects)
   }
 
   /** delete the chosen slides (one undo step); the deck keeps at least one */
@@ -1035,7 +1079,7 @@ class EditorStore extends Steps {
     if (this.masterView) return
     const last = Math.max(...indexes)
     this.#mutate((d) => {
-      const copies = indexes.map((k) => clonePageWithNewIds(d.pages[k]!))
+      const copies = copyPages({ ...d, pages: indexes.map((k) => d.pages[k]!) })
       d.pages.splice(last + 1, 0, ...copies)
     })
     this.pageIndex = last + 1
@@ -1133,13 +1177,13 @@ class EditorStore extends Steps {
     this.setPagesHidden(hidden, [index])
   }
 
-  setPageBackground(fill: Fill, opts?: UpdateOpts) {
-    this.#mutate((d) => setBackgroundFill(d.pages[this.pageIndex]!, fill), opts)
+  setPageBackground(fill: Fill) {
+    this.#mutate((d) => setBackgroundFill(d.pages[this.pageIndex]!, fill))
   }
 
   /** the page's background picture, or none (Format Background) */
-  setPageBackgroundImage(image: BackgroundImage | undefined, opts?: UpdateOpts) {
-    this.#mutate((d) => setBackgroundPicture(d.pages[this.pageIndex]!, image), opts)
+  setPageBackgroundImage(image: BackgroundImage | undefined, at = this.pageIndex) {
+    this.#mutate((d) => setBackgroundPicture(d.pages[at]!, image))
   }
 
   /** Hide background graphics: the shapes a PowerPoint master or layout drew */
@@ -1329,14 +1373,10 @@ class EditorStore extends Steps {
 
   /** move one vertex of the shape's path (page px are the caller's business: viewBox units) */
   moveShapeVertex(id: string, index: number, x: number, y: number) {
-    this.updateElements(
-      [id],
-      (e) => {
-        if (e.type === 'shape' && e.path)
-          e.path = commandsPath(moveVertex(absoluteCommands(e.path), index, x, y))
-      },
-      { transient: true },
-    )
+    this.updateElements([id], (e) => {
+      if (e.type === 'shape' && e.path)
+        e.path = commandsPath(moveVertex(absoluteCommands(e.path), index, x, y))
+    })
   }
 
   // ───────────────────────── ruler guides (docs/spec/editors.md, Slides rail and views)
@@ -1361,13 +1401,10 @@ class EditorStore extends Steps {
 
   /** a guide on its way (inside a drag gesture) */
   moveGuide(i: number, pos: number) {
-    this.#mutate(
-      (d) => {
-        const g = d.guides?.[i]
-        if (g) g.pos = Math.round(pos * 4) / 4
-      },
-      { transient: true },
-    )
+    this.#mutate((d) => {
+      const g = d.guides?.[i]
+      if (g) g.pos = Math.round(pos * 4) / 4
+    })
   }
 
   /** a guide let go: where it is, or gone when it left the slide */

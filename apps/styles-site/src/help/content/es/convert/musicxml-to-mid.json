@@ -36,7 +36,7 @@
       "text": "Trinos, grupetos y trémolos como las notas que interpretan; pizzicato cambia la pista al sonido Cuerdas pizzicato para esas notas."
     },
     {
-      "text": "Una pista MIDI por parte, con un programa General MIDI para su instrumento; la percusión va al canal 10."
+      "text": "Una pista MIDI por cada pista de la partitura, con un programa General MIDI para su instrumento; la percusión va al canal 10."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
       "text": "Los símbolos de acorde y las letras no se escriben en el MIDI."
     },
     {
-      "text": "MIDI tiene 16 canales y uno es de percusión, así que no puede exportarse una partitura con más de 15 partes de altura definida."
+      "text": "MIDI tiene 16 canales y uno es de percusión, así que no puede exportarse a MIDI una partitura con más de 15 pistas de altura definida."
     },
     {
       "text": "El archivo es MIDI de tipo 1 a 480 pulsos por negra."
@@ -60,7 +60,7 @@
     },
     {
       "q": "La exportación indica que hay demasiadas pistas. ¿Qué hago?",
-      "a": "MIDI tiene 15 canales para instrumentos de altura definida. Elimina o combina partes en **Pistas** hasta quedar 15 o menos, o exporta cada grupo de partes por separado."
+      "a": "MIDI tiene 15 canales para instrumentos de altura definida. Elimina o combina pistas de altura definida en **Pistas** hasta que queden 15 o menos, o exporta cada grupo de pistas por separado."
     }
   ],
   "related": [

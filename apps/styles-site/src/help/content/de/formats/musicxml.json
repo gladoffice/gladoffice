@@ -52,7 +52,7 @@
       "h2": "Wie GladOffice sie liest",
       "paragraphs": [
         "Die App Musik & Noten liest MusicXML 3.x und 4.0 ohne Netzwerkanfrage und wandelt es in ihre eigene Partitur um. Noten, Stimmen, Haltebögen, N-tolen, Vorschläge, Wiederholungen und Volten, Dynamik, Bindebögen, Verzierungen, Pedalzeichen und Liedtext werden übernommen.",
-        "Seitenlayout, Systemumbrüche, Halsrichtungen, Balken, Schriften, Farben und Schlüssel entfallen: Die App setzt die Partitur für Bildschirm und PDF neu. Fingersätze und Glissandi werden entfernt und im Konvertierungsbericht aufgeführt."
+        "Seitenlayout, Systemumbrüche, Halsrichtungen, Balken, Schriften und Farben entfallen: Die App setzt die Partitur für Bildschirm und PDF neu. Fingersätze und Glissando bleiben für den MusicXML-Export erhalten."
       ]
     }
   ],
@@ -98,7 +98,7 @@
     },
     {
       "q": "Sieht die Partitur wie in meinem Notationsprogramm aus?",
-      "a": "Die Noten bleiben gleich, die Seite nicht. GladOffice ignoriert Layout, Systemumbrüche, Halsrichtungen und Schlüssel der Datei und setzt die Partitur selbst. Die Notenschreibweise folgt der Tonart: Eine enharmonische Schreibweise wie Ges in einer Kreuztonart erscheint daher als Fis."
+      "a": "Die Noten bleiben gleich, die Seite nicht. GladOffice ignoriert Layout, Systemumbrüche und Halsrichtungen der Datei und setzt die Partitur selbst. Die Schreibweise der Noten folgt der Datei oder der Tonart."
     },
     {
       "q": "Kann ich eine MuseScore-Datei öffnen?",

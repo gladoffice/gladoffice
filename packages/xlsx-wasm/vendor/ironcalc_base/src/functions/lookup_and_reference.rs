@@ -144,7 +144,7 @@ impl<'a> Model<'a> {
         } else {
             1
         };
-        let match_range = self.evaluate_node_in_context(&args[1], cell);
+        let match_range = self.array_argument(&args[1], cell);
 
         match match_range {
             CalcResult::Range { left, right } => {
@@ -311,6 +311,11 @@ impl<'a> Model<'a> {
         if lookup_value.is_error() {
             return lookup_value;
         }
+        // GladOffice: an empty lookup value is 0
+        let lookup_value = match lookup_value {
+            CalcResult::EmptyCell | CalcResult::EmptyArg => CalcResult::Number(0.0),
+            value => value,
+        };
         let row_index = match self.get_number(&args[2], cell) {
             Ok(v) => v.floor() as i32,
             Err(s) => return s,
@@ -369,7 +374,11 @@ impl<'a> Model<'a> {
                                 Box::new(move |_| false)
                             }
                         } else {
-                            Box::new(move |x| compare_values(x, &lookup_value) == 0)
+                            // GladOffice: an empty cell of the table is never found
+                            Box::new(move |x| {
+                                !matches!(x, CalcResult::EmptyCell)
+                                    && compare_values(x, &lookup_value) == 0
+                            })
                         };
                     for l in 0..n {
                         let value = self.evaluate_cell(CellReferenceIndex {
@@ -418,6 +427,11 @@ impl<'a> Model<'a> {
         if lookup_value.is_error() {
             return lookup_value;
         }
+        // GladOffice: an empty lookup value is 0
+        let lookup_value = match lookup_value {
+            CalcResult::EmptyCell | CalcResult::EmptyArg => CalcResult::Number(0.0),
+            value => value,
+        };
         let column_index = match self.get_number(&args[2], cell) {
             Ok(v) => v.floor() as i32,
             Err(s) => return s,
@@ -476,7 +490,11 @@ impl<'a> Model<'a> {
                                 Box::new(move |_| false)
                             }
                         } else {
-                            Box::new(move |x| compare_values(x, &lookup_value) == 0)
+                            // GladOffice: an empty cell of the table is never found
+                            Box::new(move |x| {
+                                !matches!(x, CalcResult::EmptyCell)
+                                    && compare_values(x, &lookup_value) == 0
+                            })
                         };
                     for l in 0..n {
                         let value = self.evaluate_cell(CellReferenceIndex {
@@ -525,88 +543,59 @@ impl<'a> Model<'a> {
         if args.len() > 3 || args.len() < 2 {
             return CalcResult::new_args_number_error(cell);
         }
-        let target = self.evaluate_node_in_context(&args[0], cell);
-        if target.is_error() {
-            return target;
+        let target = match self.evaluate_node_in_context(&args[0], cell) {
+            CalcResult::EmptyCell | CalcResult::EmptyArg => CalcResult::Number(0.0),
+            value if value.is_error() => return value,
+            value => value,
+        };
+        let missing = || CalcResult::new_error(Error::NA, cell, "Not found".into());
+        let (left, right) = match self.evaluate_node_in_context(&args[1], cell) {
+            CalcResult::Range { left, right } => (left, right),
+            e @ CalcResult::Error { .. } => return e,
+            _ => return missing(),
+        };
+        let vertical = right.row - left.row >= right.column - left.column;
+        let mut result = left;
+        if args.len() == 3 {
+            match self.evaluate_node_in_context(&args[2], cell) {
+                CalcResult::Range { left, .. } => result = left,
+                e @ CalcResult::Error { .. } => return e,
+                _ => return missing(),
+            }
+        } else if vertical {
+            result.column = right.column;
+        } else {
+            result.row = right.row;
         }
-        let value = self.evaluate_node_in_context(&args[1], cell);
-        match value {
-            CalcResult::Range { left, right } => {
-                let is_row_vector;
-                if left.row == right.row {
-                    is_row_vector = false;
-                } else if left.column == right.column {
-                    is_row_vector = true;
-                } else {
-                    // second argument must be a vector
-                    return CalcResult::Error {
-                        error: Error::ERROR,
-                        origin: cell,
-                        message: "Second argument must be a vector".to_string(),
-                    };
-                }
-                let l = self.binary_search(&target, &left, &right, is_row_vector);
-                if l == -2 {
-                    return CalcResult::Error {
-                        error: Error::NA,
-                        origin: cell,
-                        message: "Not found".to_string(),
-                    };
-                }
-
-                if args.len() == 3 {
-                    let target_range = self.evaluate_node_in_context(&args[2], cell);
-                    match target_range {
-                        CalcResult::Range {
-                            left: l1,
-                            right: _r1,
-                        } => {
-                            let row;
-                            let column;
-                            if is_row_vector {
-                                row = l1.row + l;
-                                column = l1.column;
-                            } else {
-                                column = l1.column + l;
-                                row = l1.row;
-                            }
-                            self.evaluate_cell(CellReferenceIndex {
-                                sheet: left.sheet,
-                                row,
-                                column,
-                            })
-                        }
-                        error @ CalcResult::Error { .. } => error,
-                        _ => CalcResult::Error {
-                            error: Error::NA,
-                            origin: cell,
-                            message: "Range expected".to_string(),
-                        },
-                    }
-                } else {
-                    let row;
-                    let column;
-                    if is_row_vector {
-                        row = left.row + l;
-                        column = left.column;
-                    } else {
-                        column = left.column + l;
-                        row = left.row;
-                    }
-                    self.evaluate_cell(CellReferenceIndex {
-                        sheet: left.sheet,
-                        row,
-                        column,
-                    })
+        let end = if vertical { right.row.min(self.used_rows()) - left.row } else { right.column - left.column };
+        let offset = |mut r: CellReferenceIndex, i| {
+            if vertical { r.row += i; } else { r.column += i; }
+            r
+        };
+        // Excel halves the keys, which shows where they are not sorted, and steps over blanks,
+        // errors and other types to the next key it can compare.
+        let (mut low, mut high, mut found) = (0, end, None);
+        let mut exact = false;
+        while low <= high {
+            let middle = low + (high - low) / 2;
+            let mut next = None;
+            for i in middle..=high {
+                let key = self.evaluate_cell(offset(left, i));
+                if std::mem::discriminant(&key) == std::mem::discriminant(&target) {
+                    next = Some((i, compare_values(&key, &target)));
+                    break;
                 }
             }
-            error @ CalcResult::Error { .. } => error,
-            _ => CalcResult::Error {
-                error: Error::NA,
-                origin: cell,
-                message: "Range expected".to_string(),
-            },
+            match next {
+                Some((i, order)) if order == 0 || (!exact && order < 0) => {
+                    exact = order == 0;
+                    found = Some(i);
+                    low = i + 1;
+                }
+                _ => high = middle - 1,
+            }
         }
+        found.map_or_else(missing, |i| self.evaluate_cell(offset(result, i)))
     }
 
     // ROW([reference])
@@ -727,7 +716,7 @@ impl<'a> Model<'a> {
                     Err(message) => {
                         // GladOffice: a defined name that is a reference is that reference,
                         // as in Excel (`INDIRECT("Rate")`), the sheet's own name first
-                        if let Some(reference) = self.name_reference(&s, cell.sheet) {
+                        if let Some(reference) = self.name_reference(&s, cell) {
                             return reference;
                         }
                         return CalcResult::Error {
@@ -754,7 +743,7 @@ impl<'a> Model<'a> {
     /// workbook's; a sheet-qualified name (`Sheet1!Rate`, `'My Sheet'!Rate`) is that sheet's
     /// own name only, from any sheet. None for an unknown name or sheet, or a name that is not
     /// a reference.
-    fn name_reference(&self, text: &str, sheet: u32) -> Option<CalcResult> {
+    fn name_reference(&self, text: &str, cell: CellReferenceIndex) -> Option<CalcResult> {
         let text = text.trim();
         let (scope, name) = match text.rfind('!') {
             Some(at) => {
@@ -773,16 +762,10 @@ impl<'a> Model<'a> {
             }
             None => (None, text),
         };
-        let upper = name.to_uppercase();
-        let found = |scope: Option<u32>| {
-            self.parsed_defined_names
-                .iter()
-                .find(|(key, _)| key.0 == scope && key.1.to_uppercase() == upper)
-                .map(|(_, parsed)| parsed.clone())
-        };
+        let found = |scope| self.get_parsed_defined_name(name, scope, cell).ok().flatten();
         let parsed = match scope {
             Some(index) => found(Some(index))?,
-            None => found(Some(sheet)).or_else(|| found(None))?,
+            None => found(Some(cell.sheet)).or_else(|| found(None))?,
         };
         match parsed {
             ParsedDefinedName::CellReference(reference) => Some(CalcResult::Range {
@@ -830,67 +813,26 @@ impl<'a> Model<'a> {
             }
             Err(s) => return s,
         };
-        let row_start = reference.left.row + rows;
-        let column_start = reference.left.column + cols;
-        let width;
-        let height;
-        if l == 4 {
-            height = match self.get_number(&args[3], cell) {
-                Ok(c) => {
-                    if c < 1.0 {
-                        c.ceil() as i32 - 1
-                    } else {
-                        c.floor() as i32 - 1
-                    }
-                }
-                Err(s) => return s,
+        let bounds = |start: i32, size: i32| match size {
+            0 => Err(CalcResult::new_error(Error::REF, cell, "Empty reference".into())),
+            1.. => Ok((start, start + (size - 1))),
+            _ => Ok((start + (size + 1), start)),
+        };
+        let mut dimension = |index, start, size| {
+            let size = match args.get(index) {
+                Some(arg) => self.get_number(arg, cell)? as i32,
+                None => size,
             };
-            width = reference.right.column - reference.left.column;
-        } else if l == 5 {
-            height = match self.get_number(&args[3], cell) {
-                Ok(c) => {
-                    if c < 1.0 {
-                        c.ceil() as i32 - 1
-                    } else {
-                        c.floor() as i32 - 1
-                    }
-                }
-                Err(s) => return s,
-            };
-            width = match self.get_number(&args[4], cell) {
-                Ok(c) => {
-                    if c < 1.0 {
-                        c.ceil() as i32 - 1
-                    } else {
-                        c.floor() as i32 - 1
-                    }
-                }
-                Err(s) => return s,
-            };
-        } else {
-            width = reference.right.column - reference.left.column;
-            height = reference.right.row - reference.left.row;
-        }
-        // This is what Excel does
-        if width == -1 || height == -1 {
-            return CalcResult::Error {
-                error: Error::REF,
-                origin: cell,
-                message: "Invalid reference".to_string(),
-            };
-        }
-        // NB: Excel documentation says that negative values of width and height are not valid
-        // but in practice they are valid. We follow the documentation and not Excel
-        if width < -1 || height < -1 {
-            return CalcResult::Error {
-                error: Error::VALUE,
-                origin: cell,
-                message: "width and height cannot be negative".to_string(),
-            };
-        }
-
-        let column_end = column_start + width;
-        let row_end = row_start + height;
+            bounds(start, size)
+        };
+        let (row_start, row_end) = match dimension(3, reference.left.row + rows, reference.right.row - reference.left.row + 1) {
+            Ok(pair) => pair,
+            Err(error) => return error,
+        };
+        let (column_start, column_end) = match dimension(4, reference.left.column + cols, reference.right.column - reference.left.column + 1) {
+            Ok(pair) => pair,
+            Err(error) => return error,
+        };
         if row_start < 1 || row_end > LAST_ROW || column_start < 1 || column_end > LAST_COLUMN {
             return CalcResult::Error {
                 error: Error::REF,

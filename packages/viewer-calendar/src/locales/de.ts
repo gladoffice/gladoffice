@@ -7,6 +7,7 @@ export default {
   previousMonth: 'Vorheriger Monat',
   nextMonth: 'Nächster Monat',
   noEvents: 'Keine Termine',
+  todosLeftOut: 'Aufgaben in dieser Datei, die weder angezeigt noch exportiert werden: {count}',
   noContacts: 'Keine Kontakte',
   untitled: '(kein Titel)',
   allDay: 'Ganztägig',

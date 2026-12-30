@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { ArtboardDocument, Page } from '@gladoffice/artboard/model'
-import { scaleInternals } from '@gladoffice/artboard/utils/resize'
+import type { ArtboardDocument } from '@gladoffice/artboard/model'
+import { scaledWhole } from '@gladoffice/artboard/utils/resize'
 
 /** the slide sides PowerPoint opens, 1 to 56 in, in px of 6350 EMU */
 const MIN_SIDE = 144
@@ -18,27 +18,5 @@ export function inSlideSize(doc: ArtboardDocument): ArtboardDocument {
     throw new Error(
       'PowerPoint has no slide this long and narrow: one side is over 56 times the other',
     )
-  const s = short < MIN_SIDE ? MIN_SIDE / short : MAX_SIDE / long
-  const copy = structuredClone(doc)
-  copy.width *= s
-  copy.height *= s
-  const scale = (page: Page) => {
-    // as the children of one group: no element is anchored to an edge or the middle on its own
-    scaleInternals({ type: 'group', children: page.elements } as never, s)
-    for (const comment of page.comments ?? []) place(comment)
-  }
-  const place = (at: { x: number; y: number }) => {
-    at.x *= s
-    at.y *= s
-  }
-  copy.pages.forEach(scale)
-  copy.masters?.forEach((master) => scale(master.page))
-  for (const box of copy.layouts?.flatMap((layout) => layout.placeholders) ?? []) {
-    place(box)
-    box.width *= s
-    box.height *= s
-    box.fontSize *= s
-  }
-  for (const guide of copy.guides ?? []) guide.pos *= s
-  return copy
+  return scaledWhole(doc, short < MIN_SIDE ? MIN_SIDE / short : MAX_SIDE / long)
 }

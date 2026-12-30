@@ -6,6 +6,9 @@ Part of [editors.md](../editors.md).
 
 ### Editing additions (Slides P2, 2026-10-10)
 
+- **Untouched fields:** in Slides and Design, Enter or leaving an inspector field without
+  typing keeps imported values, including mixed selections, with no undo step
+  (`untouched inspector fields`).
 - **Superscript and subscript:** a run's `baseline` (`super`, `sub`; schema 3), drawn at
   two thirds of the size, raised or lowered (`text/dom.ts`, `export/svg.ts`). The text
   toolbar toggles them; while typing, Ctrl/⌘+Shift+= and Ctrl/⌘+= (PowerPoint's keys).
@@ -17,10 +20,13 @@ Part of [editors.md](../editors.md).
   field imports as one.
 - **Links on text:** a run's `href` (`page:<page id>` or a safe web address; schema 3).
   With text selected while editing, the Link popover links that text, in Office's blue
-  and underlined; otherwise the whole element as before. Run links follow in the show
-  and in HTML exports (`data-link-*` on the run's span). PPTX: `a:hlinkClick` on the run
+  and underlined; otherwise the whole element as before. Accepting the address
+  already shown keeps each link and the text's formatting (`untouched slide settings`).
+  Run links follow in the show and in HTML exports (`data-link-*` on the run's span). PPTX: `a:hlinkClick` on the run
   (a slide jump or an external address) both ways; a box linked as a whole keeps an
-  element link.
+  element link. A typed address with spaces in its path (a file's name) is linked with
+  `%20` for each; two addresses in the field are refused (`writes a space after the host as a
+browser does`, `refuses two addresses in one`, `links.test.ts`).
 - **Slide links** (owner decision, 2026-11-28, Alpha): besides a chosen page (`{ page }`,
   "a place in this document") a link on an element or a run in a deck can go to the
   **First slide, Last slide, Next slide or Previous slide**: `ElementLink` `{ show: 'first' |
@@ -148,7 +154,10 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   PowerPoint shows them (`masterGraphicsFor`): copies of those a slide on that layout
   shows (what the import gave it), else of the master's shapes (unless the layout
   hides them, `hidesMaster`) and the layout's own, never their date and slide-number
-  boxes (a slide shows those only in boxes of its own).
+  boxes (a slide shows those only in boxes of its own). A built-in layout names no text
+  colour: its boxes are dark, and white on a ground where dark text cannot be read (3:1), as in
+  a deck from a dark template. Acceptance: `a new slide on a dark ground has light text where
+its layout names no colour` (`packages/artboard/src/store/slides.test.ts`).
 - **From this template** (owner decision, 2026-12-05): the New slide menu (the chevron
   beside New slide, `data-add-slide-layout`) starts with a group "From this template"
   (`components/pickers/TemplatePages.svelte`, `data-template-pages`, each page
@@ -175,7 +184,14 @@ content placeholder is a bulleted list that shrinks on overflow`;
 - **Change layout:** the page toolbar's Layout menu moves each placeholder of a role to
   the new layout's box for that role, adds the ones missing (empty) and leaves every
   other element where it is; the new layout's background graphics replace the old
-  one's (hidden ones stay hidden).
+  one's (hidden ones stay hidden). Imported placeholders take the layout's text
+  formats, alignment, spacing and bullets with indents by level, and its autofit
+  (from the master if absent). A recorded property follows the layout only while
+  its resolved value matches. A word explicitly matching an inherited value in
+  the same paragraph follows it too. Reset restores layout defaults on marked
+  placeholders. Acceptance: `Change Layout inherits each level and preserves an explicit word on save and return`,
+  `Change Layout keeps corner scaling and assistant fill through reopening`,
+  `Change Layout and Reset undo in one step and leave unmarked glad text on Change Layout alone`.
 - **Acceptance (background graphics):** `New Slide gives the slide the master and layout
 graphics, not the date box`, `New Slide copies the graphics a slide on that layout
 already has`, `New Slide ignores a slide on that layout that shows no background
@@ -251,14 +267,18 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   set their own background the layout's or the master's (fill and picture). A slide on a
   layout these master pages do not have (another master of an imported deck) and that
   master's entries in `layouts` stay as they are. `layouts` are rebuilt from the
-  layout pages. Render-time linkage (a slide drawing its master live) is not done: the
+  layout pages, without the boxes hidden there: those are no boxes of a new slide
+  (`masters/masters.test.ts`: `a box hidden on its layout is not a new slide’s`; for a file's
+  own layouts `pptx-artboard/tests/masters.test.ts`: `are no boxes of a new slide`).
+  Render-time linkage (a slide drawing its master live) is not done: the
   canvas, thumbnails, show, print and every export draw slides as they are.
 - **PowerPoint:** import reads the first slide master and its layouts as master pages
   (`listMasterParts`, `parseMasterPart`, the same renderer as slides; the master's
   shapes a layout shows belong to the master page only; a layout's `showMasterSp="0"` is
   `hidesMaster`). Saving onto the original writes
-  back to a changed master or layout part its background and the moves, resizes and
-  deletions of its own shapes and placeholders (engine byte surgery, untouched bytes
+  back to a changed master or layout part its background and the moves, resizes,
+  deletions and hiding of its own shapes and placeholders, also of one in a group (`tests/masters.test.ts`:
+  `is hidden in the master part, and shown again by a later save`, engine byte surgery, untouched bytes
   kept). Everything else an edit changed reaches PowerPoint through the slides: a slide
   whose background graphics changed carries its own copies (`showMasterSp="0"`), and
   placeholders sit where the slide has them. Export (a deck with no original to save
@@ -310,7 +330,10 @@ slide looks: it only adds `masters` and `layouts` and marks what the slides alre
   nothing: on every slide no element below it that is not shared overlaps its box (its
   rotated bounds, 24 px wider each way), and the shared ones keep their order. Only
   decoration and the roles `brand`, `logo`, `footer` and `page-number` qualify; never a
-  hidden element, one with an animation or a link, a table, chart, media, embed or form,
+  hidden element, one with an animation or a link, one whose click starts an effect (`a button whose
+click starts an effect is never shared, alone or in a group`; clicked on one slide only, it stays
+  that slide's own: `a button whose click starts an effect on one slide of many stays on that slide`), a Header and
+  Footer box (the dialog changes it on its slide), a table, chart, media, embed or form,
   nor, on a slide with a camera move, one the camera moves (a depth other than 0 or
   fixed). When the slides having every master shape are under 80%, the least common
   shape is dropped until they are not. A layout with a slide that lacks one hides the
@@ -351,10 +374,14 @@ template's own design`.
   the three paste options (Paste, Paste: keep source formatting, Paste as image); New
   Slide (the next layout), Duplicate, Delete; Add Section; Reset Slide; Format
   Background (the page toolbar's popover), Change Background Image (a picture file,
-  stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. A
-  copied slide is shared with the app's other editor frames, also with one opened later
+  stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. What was
+  copied last pastes, as with one clipboard: copying elements drops the copied slides in every
+  frame and tab, and copying slides marks the system clipboard as copying elements does. The rail's
+  Ctrl/⌘+V and Paste go to the canvas's own paste: the slides copied, after the slide chosen (or
+  clicked), or onto it whatever was copied since, here or in another program. A copied slide is shared with the app's other editor frames, also with one opened later
   (Copied elements and the clipboard, below), so it
-  pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
+  pastes into another deck, scaled to that deck's size with new ids, its embedded objects and
+  charts with their own parts (pptx-mapping.md, Objects of a pasted slide). Paste (and Ctrl/⌘+V)
   uses the destination theme: the pasted slide takes the background and background
   picture of the slide it lands after, and the background graphics of its layout here
   (`masterGraphicsFor`; those of the slide it lands after when it is on none); Keep Source Formatting keeps its own;
@@ -396,6 +423,10 @@ template's own design`.
   presentation.xml's `p15:sldGuideLst`; saving writes viewProps only when the guides
   changed, and then rewrites a `p15:sldGuideLst` the deck has (its `p:ext` goes when no
   guide is left), so removed guides do not come back from it.
+- Links between pages duplicated or pasted together follow the copies, including links
+  to an element. A connector copied with a shape stays attached to the copied shape.
+  Acceptance: `links between copied pages follow the copied targets`,
+  `a connector pasted with a shape follows the pasted shape`.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
 slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
 was`, `a slide pasted from another deck keeps no layout of this deck that only shares its
@@ -403,7 +434,14 @@ id`, `the thumbnail menu follows PowerPoint's`, `deleting a section's first slid
 the section and its other slides`, `moving a section's first slide out keeps the section
 on its other slides`, `cutting every slide copies them and offers no Undo for an unrelated
 edit`, `the rail scrolls the current slide into view past a collapsed section`, `a command
-that changes nothing makes no undo step and leaves the deck saved`.
+that changes nothing makes no undo step and leaves the deck saved`, `Ctrl+V in the rail pastes
+what was copied last: elements onto the slide chosen, else slides`, `the thumbnail menu's Paste
+puts copied elements on the slide clicked`, `elements copied after slides are the last copy, in
+every tab`, `Ctrl+V in the rail pastes text copied in another program after a slide, never the
+slide`, `the thumbnail menu's Paste reads the clipboard: the slide copied, or newer text`; E2E `a box
+copied last pastes onto the slide chosen in the rail, a slide copied last as a slide`, `text copied
+in another program after a slide pastes in the rail as text, not the slide`
+  (`e2e/web/slides-paste.spec.ts`).
 
 ### Bullets and numbering (Slides P3)
 
@@ -422,6 +460,10 @@ that changes nothing makes no undo step and leaves the deck saved`.
   setting `bulletColor` on the box (`updateElement`) recolours these markers too, so the
   model's "orange bullets" are orange (`a palette restyle maps the colour of a paragraph’s
 own marker`, `updateElement bulletColor recolours the paragraphs’ own markers`; 2026-11-05).
+- **Wingdings bullets** (l, n, q, u, v, §, Ø, ü, also as U+F0xx) draw as the Unicode symbols
+  Docs draws for them, on the canvas and in exports of the drawing (SVG, PDF, pictures), as the
+  font is missing on most systems. The document and the saved file keep the font and its code
+  (`Wingdings bullets draw as the symbols Docs draws, and stay Wingdings in the document`).
 - **Acceptance:** `list markers follow the numbering style and start`, `bullets and
 numbering round-trip through PowerPoint`.
 
@@ -909,6 +951,8 @@ height`, `a fitted phone page whose bottom is below a 400 × 900 canvas scrolls`
   Ctrl+Alt+2 (⌘⌥2), by key code (`Digit2`), the next of the Alt zoom digits; no artboard key
   uses it. It is in the Shortcuts dialog's View group of a website or an app only, and
   command search runs it as `zoom.fit-viewport`.
+- Composition and AltGr brackets leave the selection alone (`Typing preserves canvas layers`).
+- Fit and actual size also accept AZERTY and keypad digits (`Canvas zoom follows digit positions`).
 - **Shortcuts** (owner decision, 2026-11-09): Fit width & height Ctrl+0 (⌘0), Fit width
   Ctrl+Alt+0 (⌘⌥0), Reset zoom to 100% Ctrl+Alt+1 (⌘⌥1). The Alt ones match the key code
   (`Digit0`, `Digit1`), as Alt+digit types a character on some layouts; none acts while
@@ -979,17 +1023,18 @@ Copied elements and slides stay in the app (`store/shared-copy.ts`, over `shared
 sent to the app's other frames and tabs over a same-origin `BroadcastChannel`, given by the
 frame that made it to a frame that opens later, and, under a million characters, kept in the
 tab's `sessionStorage`, so a cut survives closing the document it came from. The system clipboard
-gets the copy's id (`application/x-gladoffice-elements`) and the elements' plain text, never
-their data: no page or program can bring elements in through the clipboard.
+gets the copy's id (`application/x-gladoffice-elements`) and the plain text of the elements, or of
+those on the slides, never their data: no page or program can bring elements in through the clipboard.
 
-A paste takes the copied elements only when the clipboard carries that copy's id, or no more
-than its text where a browser drops the id; anything newer pastes as itself, and an unknown
-id pastes the text beside it. Copy with nothing selected changes nothing. Paste in the
+A paste, on the canvas or in the slide rail, takes the copied elements or slides only when the
+clipboard carries that copy's id, or no more than its text where a browser drops the id; anything
+newer pastes as itself, and an unknown id pastes the text beside it. Copy with nothing selected changes nothing. Paste in the
 right-click menu reads the system clipboard and goes the same way. Where the browser refuses
 the read, it pastes nothing and says which keys paste ("Press Ctrl+V to paste"): until
 2026-12-24 it pasted the editor's own copy, however old. The desktop app allows
 the read for the click on Paste (desktop-electron.md, Permissions). The mobile apps refuse every
-read; where an app refuses, it still pastes the editor's own copy, and names the keys without one.
+read; where an app refuses, it still pastes the editor's own copy, and names the keys without one. The menu of a
+slide thumbnail pastes slides copied last in GladOffice also where the browser refuses the read.
 
 **Acceptance** (`components/canvas/clipboard.test.ts`): `text copied in another program after
 an element pastes as that text`, `a copied element pastes as the element, also when only its
@@ -999,7 +1044,8 @@ copy`, `Paste in the menu reads the system clipboard, and in an app that may not
 takes our own copy`, `Paste in the menu names the keys where the clipboard may not be read,
 and pastes no older copy`; (`store/shared-copy.test.ts`): `elements paste into a tab opened after the copy, and still once the first is closed`,
 `a copy too large for the session store reaches a tab opened later from the open one`,
-`slides copied before the other deck is opened paste there`; E2E
+`slides copied before the other deck is opened paste there`, `the parts of the objects on a
+copied slide reach the other deck, but not a paste before them`; E2E
 (`e2e/web/slides-paste.spec.ts`): `words copied elsewhere after a box paste as words`,
 `Paste in the menu names the keys where the browser refuses the clipboard, and pastes no older box`.
 
@@ -1012,7 +1058,7 @@ text and pictures did not paste and the editor's own copied elements did not mar
 clipboard (Chromium and Firefox fire the events on any focus). The artboard keeps one hidden
 text area as the clipboard target (`@gladoffice/ui/clipboard-target`, the usual canvas-editor
 answer): on a Ctrl/⌘+V, C or X keydown (no Alt or Shift; Ctrl/⌘+Shift+V stays the style
-paste) that no handler took (the slide rail copies and pastes slides itself), with the focus
+paste) that no handler took (the slide rail lets them through), with the focus
 on no editable element and in no modal dialog (other than one that holds the canvas, as the
 Edit image modal holds the image editor), the focus moves to it, the browser's own event
 fires there, and the focus goes back to where it was right after that event (or on the next

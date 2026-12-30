@@ -94,7 +94,7 @@ import {
   parseEmbedCode,
   type EmbedError,
 } from '../embed/embed'
-import { designScaleOf, growSitePages, pageHeight } from '../utils/pages'
+import { designScaleOf, growSitePages, pageHeight, remapPageLinks } from '../utils/pages'
 import { isRtlDocument } from '../layout/direction'
 import { resolveKind } from '../export/html/kind'
 
@@ -562,7 +562,7 @@ export const DESIGN_GUIDE_INTRO = [
   'Ops run in order on one copy of the document; the batch is atomic (one rejected op writes nothing).',
   'Styled text is exposed as paragraphs by design read. Use setRichText to write runs, or setText to replace them with plain text.',
   'fillFields keeps run styles when placeholders fit inside runs; a placeholder spanning runs falls back to plain text.',
-  "A project's DESIGN.md becomes the design with importDesignMd { markdown } (colours, fonts, corners; one op per batch in the app), or `design create --design-md <file>`.",
+  "A project's DESIGN.md becomes the design with importDesignMd { markdown } (colours, fonts, corners; one op per batch in the app), or `design create --blank 1920x1080 --design-md DESIGN.md --out start.glad`.",
 ]
 
 /** The element field reference of `guide design`. */
@@ -717,6 +717,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       }
       const x = (op.x ?? el.x) + (op.dx ?? 0)
       const y = (op.y ?? el.y) + (op.dy ?? 0)
+      if (x === el.x && y === el.y) return { op: op.op, id: el.id }
       // a child its parent's auto layout places moves by its margin, or the layout puts it back
       const parent = list === page.elements ? page : ownerGroup(page.elements, list)
       if (parent?.autoLayout && !el.layout?.absolute) {
@@ -733,7 +734,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (op.width === undefined && op.height === undefined)
         throw new OpError('give width and/or height')
       if (op.width !== undefined) el.width = op.width
-      if (op.height !== undefined) {
+      if (op.height !== undefined && op.height !== el.height) {
         el.height = op.height
         if (el.type === 'text') el.autoHeight = false
       }
@@ -741,11 +742,15 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
     }
     case 'addPage': {
       const ids = new Map<string, string>()
-      const page =
-        op.duplicate !== undefined
-          ? clonePageMappingIds(doc.pages[pageIndex(doc, op.duplicate)]!, ids)
-          : createPage(op.background ?? '#ffffff')
-      if (op.duplicate !== undefined && op.background !== undefined) page.background = op.background
+      const source =
+        op.duplicate === undefined ? undefined : doc.pages[pageIndex(doc, op.duplicate)]!
+      const page = source
+        ? clonePageMappingIds(source, ids)
+        : createPage(op.background ?? '#ffffff')
+      if (source) {
+        remapPageLinks([page], new Map([[source.id, page.id]]), new Map([[source.id, ids]]))
+        if (op.background !== undefined) page.background = op.background
+      }
       if (op.name !== undefined) page.name = op.name
       setPageSemantics(page, resolveKind(doc), op)
       const at = op.after === undefined ? doc.pages.length : pageIndex(doc, op.after) + 1

@@ -5,7 +5,9 @@ use crate::constants::{EXCEL_PRECISION, LAST_COLUMN, LAST_ROW};
 use crate::expressions::parser::ArrayNode;
 use crate::expressions::types::CellReferenceIndex;
 use crate::functions::math_util::{from_roman, to_roman_with_form};
-use crate::number_format::{to_excel_precision, to_precision};
+use crate::functions::Function;
+use crate::number_format::to_excel_precision;
+use super::gladoffice::decimal;
 use crate::single_number_fn;
 use crate::{
     calc_result::CalcResult, expressions::parser::Node, expressions::token::Error, model::Model,
@@ -50,10 +52,46 @@ pub fn random() -> f64 {
 }
 
 impl<'a> Model<'a> {
+    /// GladOffice: an argument of SUM, PRODUCT, MIN or MAX. A text or logical value written in the
+    /// formula, or given by a function that returns no reference, counts as a number; one in a cell
+    /// does not.
+    pub(super) fn evaluate_summand(&mut self, arg: &Node, cell: CellReferenceIndex) -> CalcResult {
+        let value = self.evaluate_node_in_context(arg, cell);
+        let counts = match arg {
+            Node::StringKind(_)
+            | Node::BooleanKind(_)
+            | Node::OpConcatenateKind { .. }
+            | Node::CompareKind { .. } => true,
+            Node::FunctionKind { kind, .. } => !matches!(
+                kind,
+                Function::If
+                    | Function::Ifs
+                    | Function::Iferror
+                    | Function::Ifna
+                    | Function::Switch
+                    | Function::Choose
+                    | Function::Index
+                    | Function::Indirect
+                    | Function::Offset
+                    | Function::Lookup
+                    | Function::Xlookup
+                    | Function::Let
+            ),
+            _ => false,
+        };
+        if !counts || !matches!(value, CalcResult::String(_) | CalcResult::Boolean(_)) {
+            return value;
+        }
+        match self.cast_to_number(value, cell) {
+            Ok(number) => CalcResult::Number(number),
+            Err(error) => error,
+        }
+    }
+
     pub(crate) fn fn_min(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let mut result = f64::NAN;
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.evaluate_summand(arg, cell) {
                 CalcResult::Number(value) => result = value.min(result),
                 CalcResult::Range { left, right } => {
                     if left.sheet != right.sheet {
@@ -96,7 +134,7 @@ impl<'a> Model<'a> {
     pub(crate) fn fn_max(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let mut result = f64::NAN;
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.evaluate_summand(arg, cell) {
                 CalcResult::Number(value) => result = value.max(result),
                 CalcResult::Range { left, right } => {
                     if left.sheet != right.sheet {
@@ -548,7 +586,7 @@ impl<'a> Model<'a> {
 
         let mut result = 0.0;
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.evaluate_summand(arg, cell) {
                 CalcResult::Number(value) => result += value,
                 CalcResult::Range { left, right } => {
                     if left.sheet != right.sheet {
@@ -644,7 +682,7 @@ impl<'a> Model<'a> {
 
         let mut result = 0.0;
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.statistic_argument(arg, cell) {
                 CalcResult::Number(value) => result += value * value,
                 CalcResult::Range { left, right } => {
                     if left.sheet != right.sheet {
@@ -739,7 +777,7 @@ impl<'a> Model<'a> {
         let mut result = 1.0;
         let mut seen_value = false;
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.evaluate_summand(arg, cell) {
                 CalcResult::Number(value) => {
                     seen_value = true;
                     result *= value;
@@ -816,20 +854,20 @@ impl<'a> Model<'a> {
     pub(crate) fn fn_sumif(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         if args.len() == 2 {
             let arguments = vec![args[0].clone(), args[0].clone(), args[1].clone()];
-            self.fn_sumifs(&arguments, cell)
+            self.fn_sumifs(&arguments, cell, true)
         } else if args.len() == 3 {
             let arguments = vec![args[2].clone(), args[0].clone(), args[1].clone()];
-            self.fn_sumifs(&arguments, cell)
+            self.fn_sumifs(&arguments, cell, true)
         } else {
             CalcResult::new_args_number_error(cell)
         }
     }
 
     /// SUMIFS(sum_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)
-    pub(crate) fn fn_sumifs(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
+    pub(crate) fn fn_sumifs(&mut self, args: &[Node], cell: CellReferenceIndex, resize: bool) -> CalcResult {
         let mut total = 0.0;
         let sum = |value| total += value;
-        if let Err(e) = self.apply_ifs(args, cell, sum) {
+        if let Err(e) = self.apply_ifs(args, cell, resize, sum) {
             return e;
         }
         CalcResult::Number(total)
@@ -841,21 +879,14 @@ impl<'a> Model<'a> {
             return CalcResult::new_args_number_error(cell);
         }
         let value = match self.get_number(&args[0], cell) {
-            Ok(f) => to_precision(f, 15),
+            Ok(f) => f,
             Err(s) => return s,
         };
-        let number_of_digits = match self.get_number(&args[1], cell) {
-            Ok(f) => {
-                if f > 0.0 {
-                    f.floor()
-                } else {
-                    f.ceil()
-                }
-            }
-            Err(s) => return s,
+        let digits = match self.get_number(&args[1], cell) {
+            Ok(f) => f.trunc(),
+            Err(e) => return e,
         };
-        let scale = 10.0_f64.powf(number_of_digits);
-        CalcResult::Number((value * scale).round() / scale)
+        CalcResult::Number(decimal(value, digits, f64::round))
     }
 
     pub(crate) fn fn_roundup(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
@@ -863,25 +894,14 @@ impl<'a> Model<'a> {
             return CalcResult::new_args_number_error(cell);
         }
         let value = match self.get_number(&args[0], cell) {
-            Ok(f) => to_precision(f, 15),
+            Ok(f) => f,
             Err(s) => return s,
         };
-        let number_of_digits = match self.get_number(&args[1], cell) {
-            Ok(f) => {
-                if f > 0.0 {
-                    f.floor()
-                } else {
-                    f.ceil()
-                }
-            }
-            Err(s) => return s,
+        let digits = match self.get_number(&args[1], cell) {
+            Ok(f) => f.trunc(),
+            Err(e) => return e,
         };
-        let scale = 10.0_f64.powf(number_of_digits);
-        if value > 0.0 {
-            CalcResult::Number((value * scale).ceil() / scale)
-        } else {
-            CalcResult::Number((value * scale).floor() / scale)
-        }
+        CalcResult::Number(decimal(value, digits, f64::ceil))
     }
 
     pub(crate) fn fn_rounddown(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
@@ -889,25 +909,14 @@ impl<'a> Model<'a> {
             return CalcResult::new_args_number_error(cell);
         }
         let value = match self.get_number(&args[0], cell) {
-            Ok(f) => to_precision(f, 15),
+            Ok(f) => f,
             Err(s) => return s,
         };
-        let number_of_digits = match self.get_number(&args[1], cell) {
-            Ok(f) => {
-                if f > 0.0 {
-                    f.floor()
-                } else {
-                    f.ceil()
-                }
-            }
-            Err(s) => return s,
+        let digits = match self.get_number(&args[1], cell) {
+            Ok(f) => f.trunc(),
+            Err(e) => return e,
         };
-        let scale = 10.0_f64.powf(number_of_digits);
-        if value > 0.0 {
-            CalcResult::Number((value * scale).floor() / scale)
-        } else {
-            CalcResult::Number((value * scale).ceil() / scale)
-        }
+        CalcResult::Number(decimal(value, digits, f64::floor))
     }
 
     // (number, divisor)
@@ -1234,32 +1243,13 @@ impl<'a> Model<'a> {
             Ok(f) => f,
             Err(s) => return s,
         };
-        let num_digits = if args.len() == 2 {
+        let digits = if args.len() == 1 { 0.0 } else {
             match self.get_number(&args[1], cell) {
-                Ok(f) => {
-                    if f > 0.0 {
-                        f.floor()
-                    } else {
-                        f.ceil()
-                    }
-                }
-                Err(s) => return s,
+                Ok(f) => f.trunc(),
+                Err(e) => return e,
             }
-        } else {
-            0.0
         };
-        if !(-15.0..=15.0).contains(&num_digits) {
-            return CalcResult::Number(value);
-        }
-        let v = if value >= 0.0 {
-            f64::floor(value * 10f64.powf(num_digits)) / 10f64.powf(num_digits)
-        } else {
-            f64::ceil(value * 10f64.powf(num_digits)) / 10f64.powf(num_digits)
-        };
-        if value.is_finite() && v.is_infinite() {
-            return CalcResult::Number(value);
-        }
-        CalcResult::Number(v)
+        CalcResult::Number(decimal(value, digits, f64::floor))
     }
 
     single_number_fn!(fn_log10, |f| if f <= 0.0 {

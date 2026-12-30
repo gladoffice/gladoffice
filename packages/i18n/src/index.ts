@@ -288,7 +288,7 @@ export function createI18n<D extends Record<string, string>>(dicts: LangDicts<D>
     // predates a new key) must degrade to the English string or the key itself
     // instead of throwing inside format()
     const text = dicts[lang]?.[key] ?? dicts.en[key] ?? String(key)
-    return format(platformShortcuts(text, lang), params)
+    return format(platformShortcuts(text, lang), params, lang)
   }
 }
 

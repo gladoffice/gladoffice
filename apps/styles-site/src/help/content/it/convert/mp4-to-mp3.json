@@ -41,7 +41,7 @@
       "text": "L’MP3 viene codificato al bitrate costante scelto. L’audio del video è già compresso, quindi questa seconda compressione comporta un’ulteriore perdita di qualità."
     },
     {
-      "text": "Dell'audio surround si conservano solo i primi due canali, anteriore sinistro e destro. Il parlato nel canale centrale di un film 5.1 va perso."
+      "text": "L’audio surround viene mixato in stereo. Il parlato nel canale centrale va a entrambi gli altoparlanti."
     },
     {
       "text": "Titolo, artista e copertina non vengono scritti nell'MP3."

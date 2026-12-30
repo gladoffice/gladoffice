@@ -13,6 +13,8 @@ describe('formula syntax', () => {
     expect(formulaSyntaxError('=A1)')).toBe('a ")" has no "(" before it')
     expect(formulaSyntaxError('=')).toBe('nothing follows "="')
     expect(formulaSyntaxError('=A1+')).toBe('it ends with an operator')
+    expect(formulaSyntaxError('=[@Cost]*2')).toContain('has no table before it')
+    expect(formulaSyntaxError("=Items[@Cost]*2+[1]Sheet1!A1+'[Book 2.xlsx]A'!A1")).toBeUndefined()
     expect(formulaSyntaxError('="abc')).toBe('a text in double quotes is not closed')
     for (const ok of [
       '=SUM(B2:B3)',

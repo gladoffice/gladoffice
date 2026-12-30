@@ -191,8 +191,7 @@ export const en = {
   appWorkbookNotReady: 'The workbook is not ready.',
   appOpenWorkbookFirst: 'Open a workbook first.',
   appOpenXlsxFirst: 'Open an XLSX file first.',
-  appPivotCreated:
-    'PivotTable created at {cell} — written into the file on save; save to enable slicers, timelines, and refresh.',
+  appPivotCreated: 'PivotTable created at {cell}.',
   appPivotCreateFailed: 'Failed to create the PivotTable.',
   appPutCursorInPivot: 'Place the cursor inside the output of the PivotTable you want to edit.',
   appPivotNoCacheDef: 'This PivotTable has no cache definition and cannot be edited.',
@@ -284,6 +283,8 @@ export const en = {
   appFormulaTooExpensive:
     'This formula evaluates a large range once per element — the computation would freeze the app, so it was cancelled. Narrow the referenced range and try again.',
   appFormulaTooLong: 'Excel takes at most 8,192 characters in a formula. This one was not entered.',
+  appFormulaNoTable:
+    'A column in [ ] needs the name of its table here, as in Items[@Cost]. The formula was entered as text.',
   appCellTextCut:
     'Excel holds at most 32,767 characters in a cell. The text was cut there, and formats inside it were left out.',
   appMergeCleared:
@@ -291,9 +292,9 @@ export const en = {
   appMergeClearedNoUndo:
     'Merging keeps only the first value. {count, plural, one {# cell} other {# cells}} cleared. This is too large to undo.',
   appPivotSheetNoStructural:
-    'This sheet contains a PivotTable — structural changes are not supported yet.',
+    'A PivotTable on this sheet would not move with its cells — rows and columns cannot be inserted or deleted here, nor cells merged. Make the change on a sheet without a PivotTable, for example in a copy of the data.',
   appPivotSourceNoStructural:
-    'A PivotTable reads its data from this sheet — rows, columns and cells cannot be inserted or deleted here. Change values in place, or work on a copy on another sheet.',
+    'A PivotTable reads its data from this sheet — rows can be inserted here, but not columns or cells, and nothing can be deleted. Change values in place, or work on a copy on another sheet.',
   appSaveErrPivotSourceShift:
     'A PivotTable reads its data from a sheet whose rows or columns were inserted or deleted — this cannot be saved. Undo those changes, then save.',
   appSaveSerializeFailed: 'The spreadsheet could not be saved; your edits remain open',
@@ -320,7 +321,7 @@ export const en = {
   appMergeOverTable:
     'The selection overlaps an Excel table — merging cells inside a table is not supported yet.',
   appTableFilterNoEdit:
-    "This sheet's filter belongs to an Excel table — editing it cannot be saved yet.",
+    'This filter belongs to an Excel table — this change to it cannot be saved yet.',
   appAutofillStreaming: 'Autofill into an area that is still streaming in is not allowed yet.',
   appDvNeedsIndexed:
     'Editing data validation needs this sheet fully indexed first — try again in a moment.',
@@ -332,6 +333,8 @@ export const en = {
     'The copy shows its charts, pictures and shapes once the workbook is saved and opened again, as they are in the file now.',
   appDuplicateScopedNames:
     'This sheet has sheet-scoped defined names — duplicating it is not supported yet.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Moving whole columns cannot be saved to imported workbooks yet — moving whole rows is supported.',
   appNoWorkbookOpen: 'No workbook is open.',
@@ -339,6 +342,12 @@ export const en = {
   appDvListFromRange: 'List (from range {range})',
   appDvListTooLong:
     'The choices hold more than {max} characters together, which Excel does not open. Put them in cells and choose that range.',
+  appDvListChoice:
+    'In an Excel list, a choice cannot hold a comma or start with =. Put the choices in cells and choose that range.',
+  appDvListLeftOut:
+    'Excel cannot hold the choices of these dropdown lists, so the saved file has none there: {places}. Put the choices in cells and choose that range.',
+  appDvMultipleSaved:
+    'An Excel list takes one choice for a cell, so these were saved as ordinary dropdown lists: {places}.',
   appDvMessageTooLong: 'The message can hold {max} characters, as in Excel. The rest is not kept.',
   appRuleBrokenRef: 'Broken reference (#REF!) — this rule can never apply',
   appApplyTxFailed: 'Unable to apply the transaction.',
@@ -366,8 +375,11 @@ export const en = {
   appPictureBadType: 'Only PNG, JPEG, or GIF images are supported.',
   appPictureInserted: 'Image inserted — written into the file on save (⌘S).',
   appTableNeedsRows: 'A table needs a header row plus at least one data row.',
+  appTableTotalsRow: 'The totals row of a table cannot be deleted or moved.',
+  appTableMoveAcrossSheets:
+    "Sheets can't move this table to another sheet. Use Copy to keep the original table.",
   appTableTooWide: 'A table can span at most 1,000 columns.',
-  appTableNameUsed: 'Table name "{name}" was already used this session.',
+  appTableNameUsed: 'There is already a table or name called "{name}" in this workbook.',
   appTableOverlapsSession: 'The range overlaps table "{name}" created this session.',
   appTableOverlapsFilter:
     "The range overlaps the sheet's auto-filter ({range}) — turn the filter off first; the table brings its own filter buttons.",
@@ -391,7 +403,7 @@ export const en = {
     'The PivotTable would overlap its source data. Choose another destination cell.',
   appPivotOverlapExisting: 'The pivot output would overlap an existing pivot on the target sheet.',
   appPivotOverlapSession: 'The pivot output would overlap pivot "{name}" created this session.',
-  appPivotNameUsed: 'Pivot name "{name}" was already used this session.',
+  appPivotNameUsed: 'There is already a PivotTable called "{name}" in this workbook.',
   appActiveCellFallback: 'the active cell',
   appFormulaStartsEquals: 'A formula starts with "=".',
   appUnbalancedParens: 'Unbalanced parentheses — finish the arguments.',
@@ -478,6 +490,9 @@ export const en = {
   appSortedCustom: 'Sorted by your custom levels.',
   appDedupeNeedsFullLoad:
     'Removing duplicates needs the fully-loaded mode — this workbook is too large and streams partially.',
+  appCellPicturesNoMove:
+    'This moves values only and would lose the images placed in cells. Select a range without them.',
+  appCellPicturesNoCopy: 'Pictures in cells are not copied. Use Cut and paste to move them.',
   appDedupeSelectRows: 'Select the rows to check for duplicates first.',
   appNoDuplicates: 'No duplicate rows found in the selection.',
   appDuplicatesRemoved: 'Removed {count} duplicate row(s).',
@@ -623,12 +638,6 @@ export const en = {
     'The workbook was not saved, as an Excel file cannot hold what is at {place}. Change or undo that, then save again.',
   appCfRuleUnsaveable:
     'This conditional formatting rule cannot be saved to xlsx — switch to another rule type.',
-  appSaveErrX14Dv:
-    'This sheet has extended (x14) data validation; editing its validation rules is not supported yet.',
-  appSaveErrMultiSelectList:
-    'Multi-select list validation cannot be saved to xlsx — delete the rule before saving.',
-  appSaveErrX14Cf:
-    'This range has extended (x14) conditional formatting and cannot be modified yet.',
   appSaveErrPivotWithSheetOps:
     'A newly created PivotTable cannot be saved together with sheet-management changes — save the PivotTable first.',
   appSaveErrPivotWithRowCol:
@@ -687,6 +696,8 @@ export const en = {
     '{count} formulas recalculate live (closure mode); the rest of the workbook streams on demand.',
   appRecalcPartial:
     'Formulas recalculated from your edits — {count} kept cached values (functions the fallback engine lacks).',
+  appHeldValues:
+    'Some formulas show their value from the last calculation in Excel. Excel calculates them again when it opens the saved file.',
   appRecalcDone: 'Formulas recalculated from your edits ({count} cells, engine fallback).',
   appIndexing: 'Indexing {name}: {rows} rows ready.',
   appStreamingRows: 'Streaming {name}: {rows} rows available.',
@@ -727,6 +738,7 @@ export const en = {
   appTabFormulas: 'Formulas',
   appTabData: 'Data',
   appTabReview: 'Review',
+  appRibbonTabs: 'Ribbon tabs',
   appRibbonCollapse: 'Collapse the Ribbon',
   appRibbonExpand: 'Expand the Ribbon',
   appTabView: 'View',

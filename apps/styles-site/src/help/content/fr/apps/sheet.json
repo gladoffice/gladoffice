@@ -72,7 +72,7 @@
     {
       "glyph": "image-minus",
       "title": "Images et suppression de l’arrière-plan",
-      "text": "Insérez images, icônes, cases à cocher, zones de texte, liens, équations et symboles. Faites un clic droit sur une image et choisissez **Supprimer l’arrière-plan**. **Supprimer en un clic** repère le sujet avec U²-Net, modèle d’IA exécuté sur votre appareil. **Par couleur** efface la couleur choisie. Le modèle, d’environ 5 Mo, se télécharge une fois depuis le site de GladOffice et reste disponible hors ligne. **Modifier l’image** ouvre l’image dans l’[application Image](apps/image)."
+      "text": "Insérez images, icônes, cases à cocher, zones de texte, liens, équations et symboles. Faites un clic droit sur une image et choisissez **Supprimer l’arrière-plan** : **Supprimer en un clic** repère le sujet avec U²-Net, un modèle d’IA exécuté sur votre appareil, ou **Par couleur** efface la couleur choisie. L’outil télécharge une fois environ 5 ou 7 Mo depuis le site de GladOffice, puis fonctionne hors ligne. **Modifier l’image** ouvre l’image dans l’[application Image](apps/image)."
     },
     {
       "glyph": "sparkles",

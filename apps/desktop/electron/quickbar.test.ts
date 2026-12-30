@@ -69,6 +69,21 @@ it('a quick bar launch names only existing files', () => {
   )
 })
 
+it.skipIf(process.platform === 'win32')(
+  'a quick bar launch follows a folder link before resolving ..',
+  () => {
+    const project = join(folder, 'project')
+    const drafts = join(project, 'drafts')
+    mkdirSync(drafts, { recursive: true })
+    symlinkSync(drafts, join(folder, 'shortcut'))
+    const wanted = join(project, 'notes.txt')
+    writeFileSync(wanted, 'project')
+    writeFileSync(join(folder, 'notes.txt'), 'other')
+    const paths = quickBarLaunch(['gladoffice', '--quickbar', 'shortcut/../notes.txt'], folder)!
+    expect(admitted(paths, [])).toEqual([realpathSync.native(wanted)])
+  },
+)
+
 it('files given within two seconds are added, later ones replace them', () => {
   const given = new GivenFiles()
   given.give(['/a.pdf'], 1_000)

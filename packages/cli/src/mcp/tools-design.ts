@@ -34,6 +34,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
         description: 'JSON array of design ops, every entry with "op"',
         required: true,
       },
+      'fingerprint',
       'dry-run',
       'out',
       'force',

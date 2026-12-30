@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Every place of a worksheet that holds a formula, read and rewritten by span: cells, rules, validations, links and the x14 extension's.
 import {
+  escapeElementText,
   scanElements,
   setAttribute,
   spliceSpans,
   strictTagAttributes,
 } from '@gladoffice/ooxml-repair/opc'
-import { escapeXmlText } from '../gateway/xlsx-structure'
-import { moveFormula, moveLocation, type Move } from './move-references'
+import { areasOf, moveFormula, moveLocation, offsetInRule, type Move } from './move-references'
 
 /// a text box's or threshold's formula and a link's place stand in an attribute
 const FORMULA_ATTRIBUTES = new Map([
@@ -15,6 +15,8 @@ const FORMULA_ATTRIBUTES = new Map([
   ['hyperlink', ['location']],
   ['sp', ['textlink']],
   ['formControlPr', ['fmlaLink', 'fmlaRange', 'fmlaTxbx']],
+  // the cell a query of a connection asks for its value
+  ['parameter', ['cell']],
 ])
 
 const FORMULA_ELEMENTS = new Set([
@@ -28,7 +30,7 @@ const FORMULA_ELEMENTS = new Set([
   'totalsRowFormula',
 ])
 
-export type FormulaLocationKind = 'formula' | 'location'
+type FormulaLocationKind = 'formula' | 'location'
 
 /// Every place a worksheet, table, chart or drawing part keeps formula text, through `edit`:
 /// elements named f in any prefix (<f>, <xm:f> of x14 validation, formatting and
@@ -42,7 +44,7 @@ export type FormulaLocationKind = 'formula' | 'location'
 /// part that is not well-formed fails, since its references could not all be read.
 export function editFormulaLocations(
   xml: string,
-  edit: (text: string, kind: FormulaLocationKind) => string,
+  edit: (text: string, kind: FormulaLocationKind, formulaStart?: number) => string,
   options: {
     /** a slice of a part (the text around or inside sheetData) */
     readonly fragment?: boolean
@@ -76,12 +78,16 @@ export function editFormulaLocations(
           spans.push({ start: element.start, end: element.tagEnd, text: tag })
       }
       if (element.text === undefined) continue
-      const edited = edit(element.text, 'formula')
+      const edited = edit(
+        element.text,
+        'formula',
+        element.local === 'f' ? element.start : undefined,
+      )
       if (edited !== element.text) {
         spans.push({
           start: element.contentStart,
           end: element.contentEnd,
-          text: escapeXmlText(edited),
+          text: escapeElementText(edited),
         })
       }
       continue
@@ -113,6 +119,18 @@ export function someFormulaLocation(
     return text
   })
   return found
+}
+
+/// A validation that loses some of its ranges, its formulas written for the first cell of
+/// those it keeps.
+export function onFewerRanges(entry: string, was: string[], now: string[]): string {
+  const [from, to] = [was, now].map((ranges) => areasOf(ranges.join(' '))[0])
+  if (!from || !to) return entry
+  const rows = to.startRow - from.startRow
+  const columns = to.startColumn - from.startColumn
+  return editFormulaLocations(entry, (text) => offsetInRule(text, rows, columns), {
+    fragment: true,
+  })
 }
 
 /// Every formula location after `move`, in a part whose unqualified references read `home`

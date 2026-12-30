@@ -62,18 +62,52 @@ function separateIds(slide: Slide): boolean {
   return changed
 }
 
+const CREATIONS = new RegExp(
+  TOKENS.source + String.raw`|(<a16:creationId\b[^>]*?\sid\s*=\s*["']\{?)([\da-fA-F-]{36})`,
+  'g',
+)
+
+export function separateCreationIds(slide: Slide): void {
+  const seen = new Set<string>()
+  // Choice and Fallback name the same shape by the same numeric id.
+  const byShape = new Map<string, string>()
+  for (const { anchor } of slide.elements) {
+    let shape: string
+    anchor.originalXml = anchor.originalXml.replace(
+      CREATIONS,
+      (token, _close, _head, digits, prefix, guid) => {
+        if (digits) shape = digits
+        if (!guid) return token
+        const id = guid.toUpperCase()
+        const key = shape + id
+        const own = byShape.get(key) ?? (seen.has(id) ? crypto.randomUUID().toUpperCase() : id)
+        byShape.set(key, own)
+        seen.add(own)
+        if (own === id) return token
+        slide.structureDirty = true
+        return prefix + own
+      },
+    )
+  }
+}
+
 /** Slide `index`, each of its shapes with an id of its own. */
 export function slideOfOwnIds(opened: OpenedPptx, index: number): Slide {
   const slide = opened.deck.slides[index]!
   return (separateIds(slide) && materializeSlide(opened, index)) || slide
 }
 
-/** The ids `slideOfOwnIds` gives the shapes of `slide`, which itself stays as it is. */
-export function ownIds(slide: Slide): (number | null)[] {
+/** The shapes `slideOfOwnIds` gives, while `slide` itself stays as it is. */
+function separated(slide: Slide) {
   const elements = slide.elements.map((e) => ({ ...e, anchor: { ...e.anchor } }))
   separateIds({ ...slide, elements })
-  return elements.map(elementSpid)
+  return elements
 }
+export const ownIds = (slide: Slide): (number | null)[] => separated(slide).map(elementSpid)
+export const ownIdsXml = (slide: Slide): string =>
+  separated(slide)
+    .map((e) => e.anchor.originalXml)
+    .join('')
 
 /** `parseMasterPart` of a master or layout, each of its shapes with an id of its own. */
 export function masterOfOwnIds(archive: OpenedPptx['archive'], path: string): Slide | null {

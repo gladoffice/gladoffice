@@ -36,7 +36,7 @@
       "text": "Trilli, gruppetti e tremoli come note eseguite; il pizzicato passa la traccia al suono Archi pizzicati per quelle note."
     },
     {
-      "text": "Una traccia MIDI per parte, con un programma General MIDI per lo strumento; la batteria va sul canale 10."
+      "text": "Una traccia MIDI per ogni traccia dello spartito, con un programma General MIDI per il suo strumento; la batteria va sul canale 10."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
       "text": "Sigle degli accordi e testi non vengono scritti nel MIDI."
     },
     {
-      "text": "MIDI ha 16 canali e uno è per la batteria, quindi uno spartito con oltre 15 parti ad altezza determinata non può essere esportato in MIDI."
+      "text": "MIDI ha 16 canali e uno è per la batteria, quindi uno spartito con oltre 15 tracce ad altezza determinata non può essere esportato in MIDI."
     },
     {
       "text": "Il file è MIDI di tipo 1 a 480 tick per semiminima."
@@ -60,7 +60,7 @@
     },
     {
       "q": "L'esportazione dice che ci sono troppe tracce. Cosa faccio?",
-      "a": "MIDI ha 15 canali per strumenti ad altezza determinata. Elimina o unisci parti nella scheda **Tracce** finché ne restano 15 o meno oppure esporta ogni gruppo separatamente."
+      "a": "MIDI ha 15 canali per strumenti ad altezza determinata. Elimina o unisci tracce ad altezza determinata nella scheda **Tracce** finché ne restano 15 o meno, oppure esporta ogni gruppo di tracce separatamente."
     }
   ],
   "related": [

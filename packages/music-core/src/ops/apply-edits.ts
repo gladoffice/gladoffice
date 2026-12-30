@@ -29,6 +29,8 @@ import {
   setChordParts,
   movePitches,
   movePitchExtra,
+  nameEvent,
+  steppedNames,
   paste,
 } from './helpers'
 
@@ -65,7 +67,7 @@ export function applyEditOp(
           if (event.pitch === null) continue
           const key = barKey(list.context)
           const move = (p: number) => {
-            const q = nudgePitch(p, op, key)
+            const q = nudgePitch(p, op, key, event.spelled)
             if (q < 0 || q > 127)
               throw new OpError(
                 `bar ${ref.bar} note ${ref.note} would move to ${q}, outside MIDI 0-127`,
@@ -89,11 +91,14 @@ export function applyEditOp(
             part.pitch = to
             setChordParts(event, parts[0]!, parts.slice(1))
             movePitchExtra(event, (p) => (p === from ? to : p))
+            nameEvent(event, key, steppedNames(event, key, op.steps, from))
             list.save()
             moved++
             continue
           }
+          const names = steppedNames(event, key, op.steps)
           movePitches(event, move)
+          nameEvent(event, key, names)
           list.save()
           moved++
         }

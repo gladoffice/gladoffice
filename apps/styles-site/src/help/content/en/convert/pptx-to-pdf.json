@@ -74,10 +74,11 @@
       ]
     },
     {
-      "text": "Text in a font that cannot be embedded, and text covered by a later element, stays part of the image. The notice after the export names those fonts.",
+      "text": "Text stays in the image if another element covers it or its font cannot be embedded. The notice names missing fonts.",
       "src": [
         "packages/artboard/src/export/pdf.ts exportPdf (covered text, onMissingFonts)",
-        "packages/artboard/src/i18n/en.ts 'Exported. Text in {fonts} is part of the page image, not selectable text'"
+        "packages/artboard/src/i18n/en.ts 'Exported. Text in {fonts} is part of the page image, not selectable text'",
+        "packages/artboard/src/export/pdf.ts coveredLeaves, onMissingFonts"
       ]
     },
     {

@@ -41,7 +41,7 @@
       "text": "Każda strona ma pod tekstem obraz slajdu. Jakość 1x, 2x (domyślna) lub 3x ustala jego rozdzielczość i rozmiar pliku."
     },
     {
-      "text": "Tekst w czcionce, której nie można osadzić, i tekst przykryty późniejszym elementem pozostają częścią obrazu. Komunikat po eksporcie wymienia te czcionki."
+      "text": "Tekst pozostaje w obrazie, jeśli zakrywa go inny element lub jego czcionki nie da się osadzić. Powiadomienie wymienia brakujące czcionki."
     },
     {
       "text": "Animacje, przejścia i wideo nie są odtwarzane. Każdy slajd pokazuje stan końcowy."

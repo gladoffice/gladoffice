@@ -8,14 +8,16 @@
  * segments) instead of relying on same-idx placeholder inheritance from the layout,
  * so they are visible with stable positions under any template.
  */
+import { firstSlideNumber } from './page-master'
+import { requestedFooter } from './glad/footer-boxes'
 import type { Paragraph, Slide, TextElement } from './types'
 import { generateParagraphXml } from './generate'
 import { cNvPrIdsInXml, pruneTimingForSpids } from './animation'
-import { materializeSlide, type OpenedPptx } from './core'
+import { materializeSlide, type OpenedPptx } from './index'
 import { nextCNvPrId } from './insert'
 
 export interface HeaderFooterOptions {
-  /** Footer text; null/undefined/'' = no footer */
+  /** Footer text; null/'' = no footer */
   footer?: string | null
   /** Whether to show the slide number */
   slideNum?: boolean
@@ -24,8 +26,6 @@ export interface HeaderFooterOptions {
   /** Use a dynamic date field (auto-updates when opened in PowerPoint) */
   dateAuto?: boolean
 }
-
-const HF_TYPES = new Set(['ftr', 'sldNum', 'dt'])
 
 function hfSpXml(
   slide: Slide,
@@ -54,7 +54,7 @@ function hfSpXml(
 
 /**
  * Apply header/footer to the given slides (all slides by default).
- * Removes existing dt/ftr/sldNum placeholder elements first, then appends new
+ * Removes the requested boxes first, then appends new
  * ones per the toggles. Returns whether any slide was modified.
  */
 export function applyHeaderFooter(
@@ -63,6 +63,7 @@ export function applyHeaderFooter(
   slideIndexes?: number[],
 ): boolean {
   const { deck } = opened
+  const first = firstSlideNumber(opened.archive)
   const targets = slideIndexes ?? deck.slides.map((_, i) => i)
   const { cx, cy } = deck.size
   const barH = Math.round(cy * 0.045)
@@ -78,10 +79,8 @@ export function applyHeaderFooter(
     // slide-number placeholders animated by templates would leave dangling
     // <p:spTgt spid> refs behind)
     const before = slide.elements.length
-    const removed = slide.elements.filter((el) => el.placeholder && HF_TYPES.has(el.placeholder))
-    slide.elements = slide.elements.filter(
-      (el) => !(el.placeholder && HF_TYPES.has(el.placeholder)),
-    )
+    const removed = new Set(slide.elements.filter((el) => requestedFooter(el, opts)))
+    slide.elements = slide.elements.filter((el) => !removed.has(el))
     const removedIds = new Set<number>()
     for (const el of removed) {
       for (const id of cNvPrIdsInXml(el.anchor.originalXml)) removedIds.add(id)
@@ -143,7 +142,9 @@ export function applyHeaderFooter(
           { x: Math.round(cx * 0.86), y: barY, cx: Math.round(cx * 0.09), cy: barH },
           {
             align: 'right',
-            runs: [{ text: String(i + 1), field: 'slidenum', ...style }],
+            // cache the real deck position: targets may be a subset, and the
+            // cached field text is what readers show before recomputation
+            runs: [{ text: String(first + i), field: 'slidenum', ...style }],
           },
         ),
       )

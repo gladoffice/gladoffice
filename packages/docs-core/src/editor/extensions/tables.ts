@@ -14,11 +14,13 @@ import {
   tableEditing,
 } from '@tiptap/pm/tables'
 import type { Decoration } from '@tiptap/pm/view'
+import { showToast } from '@gladoffice/ui/toast-bus'
+import { t } from '../../i18n/locale'
 import { hexColor } from '../text-color'
 import type { TableCell, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
-import type { BorderLine } from '../border-metrics'
 import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
+import { PAST_SECTION } from '../para-frame'
 import { TRACK_IGNORE } from '../revisions'
 import {
   protectedHasFormatRevision,
@@ -26,12 +28,14 @@ import {
   revisionDisplayState,
 } from '../revision-view'
 import { cellSpacingGridSharesTwips } from '../convert'
+import { cellTexts, withoutPictures } from '../convert/pm-table-model'
 import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
 import { cellBoxesSpec, renderTableSpec } from '../protected-render'
-import { pasteIntoField, tdParas } from './protected-editing'
+import { pasteIntoField, tdBlocks, tdParas } from './protected-editing'
 import {
   tableCellAttrs,
+  cellLines,
   tableRowEatCss,
   type CellMarTwips,
   rowHeightCss,
@@ -101,6 +105,10 @@ export const DocTable = Node.create({
       tblAutoFitEdited: { default: false },
       /** literal w:tblLayout fixed: declared widths hold, no fit-to-page narrowing */
       tblFixedLayout: { default: false },
+      /** display only: an autofit table drawn at the grid Word saved, until AutoFit is chosen */
+      tblDrawFixed: { default: false },
+      /** the file's table has none of its own: `borders` are its style's, drawn, never saved */
+      noOwnBorders: { default: false },
       indentTwips: { default: null as number | null },
       tblStyleId: { default: null as string | null },
       tblLook: { default: null as Record<string, boolean> | null },
@@ -115,9 +123,12 @@ export const DocTable = Node.create({
       tblAltEdited: { default: false },
       originalStructure: { default: null as string | null },
       originalFormatting: { default: null as string | null },
-      /** per-row signatures as read (tableRowSignatures): rows an edit left keep their bytes */
+      /** per-row signatures as read (tableRowSignatures), for the rows a save can patch */
       originalRows: { default: null as string[] | null },
       blockRevision: { default: null as Record<string, string> | null },
+      prChange: { default: null as object | null },
+      // the raw w:tblPr stays in the file's block, so the save settles its change
+      tblPrSettled: { default: null as 'accept' | 'reject' | null },
     }
   },
   parseHTML() {
@@ -131,7 +142,11 @@ export const DocTable = Node.create({
     // Imported auto-layout tables may carry a display-only expanded width from
     // the fidelity pass. Keep that measured grid until the user explicitly
     // chooses AutoFit Contents (the command clears widthPx).
-    const displayAutoFit = autoFit === 'contents' && node.attrs.widthPx ? 'fixed' : autoFit
+    const displayAutoFit =
+      (autoFit === 'contents' && node.attrs.widthPx) ||
+      (node.attrs.tblDrawFixed && !node.attrs.tblAutoFitEdited)
+        ? 'fixed'
+        : autoFit
     attrs.class += ` doc-table-autofit-${displayAutoFit}`
     const tblFloated =
       !node.attrs.tblFloatSuppressed &&
@@ -323,7 +338,7 @@ export const DocTable = Node.create({
         if (left) styles.push(`margin-left:${left.toFixed(1)}px`)
         if (node.attrs.tblFloatXTwips != null && tblWidth > 0) {
           styles.push(
-            `margin-right:max(0px,calc(var(--doc-content-w,100%) - ${xExpr} - ${tblWidth.toFixed(1)}px))`,
+            `margin-right:max(${PAST_SECTION},calc(100% - ${xExpr} - ${tblWidth.toFixed(1)}px))`,
           )
         }
       }
@@ -331,8 +346,12 @@ export const DocTable = Node.create({
       styles.push(`margin-left:max(calc(0px - var(--doc-margin-left,0px)),${inFlowX})`)
     } else if (node.attrs.tblAlign === 'center') {
       if (centerMargin) styles.push(centerMargin)
-      else styles.push('margin-left:auto', 'margin-right:auto')
-    } else if (node.attrs.tblAlign === 'right') styles.push('margin-left:auto')
+      else {
+        styles.push('margin-left:auto', 'margin-right:auto', `left:calc(${PAST_SECTION}/-2)`)
+        attrs.class += ' doc-table-centered'
+      }
+    } else if (node.attrs.tblAlign === 'right')
+      styles.push('margin-left:auto', `margin-right:${PAST_SECTION}`)
     else if (rtlStart) {
       styles.push(...rtlStartMarginCss(widthExpr, Number(node.attrs.indentTwips ?? 0) / 15))
     } else if (node.attrs.indentTwips) {
@@ -398,16 +417,26 @@ export const DocTable = Node.create({
     return ['table', attrs, ['colgroup', {}], ['tbody', 0]]
   },
   addNodeView() {
-    return ({ node }) => {
+    return ({ node, decorations }) => {
       let current = node
       const { dom, contentDOM } = DOMSerializer.renderSpec(document, node.type.spec.toDOM!(node))
       const table = dom as HTMLElement
+      const cols = table.querySelectorAll('col')
+      const sizeGrid = (decos: readonly Decoration[]) => {
+        const vertical = decos.some((d) => d.spec.vertical)
+        if (!cols.length || vertical === !!cols[0].style.height) return
+        const height = table.style.width.replaceAll('--doc-content-w', '--col-w')
+        table.style.setProperty('height', vertical ? height : '', 'important')
+        for (const col of cols) col.style.height = vertical ? col.style.width : ''
+      }
+      sizeGrid(decorations)
       return {
         dom,
         contentDOM,
-        update: (next) => {
+        update: (next, decos) => {
           if (!next.sameMarkup(current)) return false
           current = next
+          sizeGrid(decos)
           return true
         },
         // prosemirror-tables previews a column drag by writing px widths onto the
@@ -440,9 +469,12 @@ export const DocTableRow = Node.create({
       rawTrPr: { default: null as string | null },
       /** trPr w:ins/w:del row-level revision ({kind, author, ...} | null) */
       rowRevision: { default: null as Record<string, string> | null },
+      prChange: { default: null as object | null },
       /** display-only (convert.ts): a merged cell from a row above ends in this exact row;
        *  Word grows this row, not the others, when the merged cell's text is taller */
       vMergeEnd: { default: false },
+      /** the row of the opened table it was read as (openedRows) */
+      rowSource: { default: null as number | null },
     }
   },
   parseHTML() {
@@ -458,11 +490,11 @@ export const DocTableRow = Node.create({
     // cell's excess among all the group's rows (docs-word-fidelity.md §9)
     const growsForMerge = node.attrs.vMergeEnd === true && node.attrs.heightRule === 'exact'
     if (h && !growsForMerge) {
-      const cellBorders: Array<Record<string, BorderLine> | null> = []
+      const cellBorders: Array<ReturnType<typeof cellLines>> = []
       const cellMars: CellMarTwips[] = []
       node.forEach((cell) => {
         if (cell.attrs.gridGap) return
-        cellBorders.push(cell.attrs.borders as Record<string, BorderLine> | null)
+        cellBorders.push(cellLines(cell))
         cellMars.push(cell.attrs.cellMar as CellMarTwips)
       })
       attrs.style = rowHeightCss(
@@ -522,7 +554,7 @@ export const DocCellBoxes = Node.create({
   atom: true,
   selectable: false,
   addAttributes() {
-    return { boxes: { default: null as TextboxDisplay[] | null } }
+    return { boxes: { default: null as TextboxDisplay[] | null }, cellSource: { default: null } }
   },
   parseHTML() {
     return []
@@ -532,6 +564,66 @@ export const DocCellBoxes = Node.create({
   },
 })
 
+/** What typing in place would lose, as it leaves plain text: tables in the cell, tracked changes. */
+const holdsMore = ({ nestedTables, richParas }: TableCell): boolean =>
+  !!nestedTables?.length ||
+  !!richParas?.some(({ runs }) => runs.some((run) => run.ins || run.del || run.rPrChange))
+
+/** What a typed line would hold as its text alone, though the page shows it as the text. */
+const holdsMarks = ({ richParas }: TableCell): boolean =>
+  !!richParas?.some(({ runs }) => runs.some((run) => run.noteRef || run.math || run.ruby))
+
+const picturesOf = (el: HTMLElement) =>
+  Array.from(el.querySelectorAll<HTMLImageElement>('img.doc-inline-img')).filter(
+    (img) => !img.closest('.doc-cell-boxes'),
+  )
+/** the pictures of each cell of a nested table as drawn */
+const drawnPictures = new WeakMap<Element, HTMLImageElement[]>()
+
+/** the pictures drawn in a cell that are not in it any more */
+const missingFrom = (td: HTMLElement): HTMLImageElement[] =>
+  (drawnPictures.get(td) ?? []).filter((img) => img.closest('td') !== td)
+
+/** the cell or field a picture was put into on the page alone: the file does not have it there */
+function unsavedIn(img: HTMLImageElement): HTMLElement | null {
+  const field = img.closest<HTMLElement>('td, .doc-cell-boxes, [contenteditable="true"]')
+  const drawn = field && drawnPictures.get(field)
+  const isUnsaved = drawn
+    ? !drawn.includes(img)
+    : field?.matches('[contenteditable="true"]:not(.ProseMirror)')
+  return isUnsaved ? field : null
+}
+
+/** where a picture gone from its cell may be now: the page shows the same one there, unsaved. A
+ *  cell may be drawn anew since, without it, but still tells what it showed then; a field does not */
+const movedTo = new WeakMap<HTMLImageElement, HTMLElement>()
+function isMoved({ src }: HTMLImageElement, to?: HTMLElement): boolean {
+  if (!to) return false
+  const shown = [...to.querySelectorAll('img')]
+  return !drawnPictures.has(to) || shown.some((img) => img.src === src && unsavedIn(img))
+}
+/** while a picture is dragged it can be in no cell at all: none counts as deleted */
+let isDragging = false
+
+function noteMoved(from?: HTMLElement[]): void {
+  const tds = from ?? [...document.querySelectorAll<HTMLElement>('.doc-nested-table td')]
+  for (const img of tds.flatMap(missingFrom)) {
+    if (isMoved(img, movedTo.get(img))) continue
+    const same = [...document.images].find((other) => other.src === img.src && unsavedIn(other))
+    if (same) movedTo.set(img, unsavedIn(same)!)
+  }
+}
+function endDrag(): void {
+  noteMoved()
+  isDragging = false
+}
+function startDrag(): void {
+  isDragging = true
+  // the drag's own end does not come when the browser moved the element it began on
+  for (const type of ['dragend', 'pointerdown', 'keydown'])
+    window.addEventListener(type, endDrag, { capture: true, once: true })
+}
+
 /** Nested table inside a cell: read-only atomic child table (editing the outer cell's text
  *  doesn't affect it; saving is byte-faithful via the outer table's originalXml, dropped on structural rebuild — matching old behavior) */
 export const DocNestedTable = Node.create({
@@ -539,7 +631,11 @@ export const DocNestedTable = Node.create({
   atom: true,
   selectable: false,
   addAttributes() {
-    return { model: { default: null as TableModel | null } }
+    return {
+      model: { default: null as TableModel | null },
+      /** where the opened file has it: settling its tracked changes and the save find it by this */
+      place: { default: null as string | null },
+    }
   },
   parseHTML() {
     return []
@@ -554,7 +650,7 @@ export const DocNestedTable = Node.create({
     ]
   },
   // in-place cell editing: contenteditable island; on blur the text is committed back to the model attribute
-  // (saving goes through the outer table's nested-text surgical patch; cells that themselves contain nested tables stay non-editable)
+  // (saving goes through the outer table's nested-text surgical patch; cells that hold more than text (holdsMore, holdsMarks) stay non-editable)
   addNodeView() {
     return ({ node, editor, getPos }) => {
       let currentNode = node
@@ -570,6 +666,15 @@ export const DocNestedTable = Node.create({
       dom.addEventListener('input', (e) => {
         const td = (e.target as HTMLElement | null)?.closest?.('td')
         if (td) dirty.add(td)
+      })
+
+      // the first click alone, as a double click is one attempt; none after a selection to copy
+      dom.addEventListener('click', ({ target, detail }) => {
+        if (!editor.isEditable || detail > 1 || !getSelection()?.isCollapsed) return
+        const tds = ownTds()
+        const at = tds.findIndex((own) => own.contains(target as HTMLElement))
+        if (tds[at]?.getAttribute('contenteditable') === 'false')
+          showToast(t(holdsMore(flatCells()[at]!) ? 'ribbonCellLocked' : 'ribbonCellMarks'), 'info')
       })
 
       /** this table's own td elements (excluding deeper nested-table td), ordered like the model's non-vMerge-continue cells */
@@ -590,12 +695,48 @@ export const DocNestedTable = Node.create({
         return flat
       }
 
+      dom.addEventListener('dragstart', startDrag)
+      /** the cell without the pictures deleted from its `td`: in doubt one stays */
+      const withoutDeleted = (cell: TableCell, td: HTMLElement): TableCell => {
+        const own = drawnPictures.get(td) ?? []
+        const held = cell.richParas ? 'richParas' : 'typedOver'
+        const places = (cell[held] ?? [])
+          .flatMap(({ runs }) => runs)
+          .flatMap(({ image }, i) => (image?.dataUrl && !image.rule ? [i] : []))
+        if (isDragging || !dom.isConnected || places.length !== own.length) return cell
+        const missing = missingFrom(td)
+        const gone = places.filter(
+          (_, i) => missing.includes(own[i]!) && !isMoved(own[i]!, movedTo.get(own[i]!)),
+        )
+        if (!gone.length) return cell
+        return {
+          ...cell,
+          [held]: withoutPictures(cell[held], gone),
+          gonePictures: [...(cell.gonePictures ?? []), ...gone],
+        }
+      }
+
       const applyEditable = () => {
         const cells = flatCells()
         ownTds().forEach((td, i) => {
-          const editable = editor.isEditable && cells[i] && !cells[i].nestedTables?.length
+          const editable =
+            editor.isEditable && cells[i] && !holdsMore(cells[i]) && !holdsMarks(cells[i])
           td.setAttribute('contenteditable', editable ? 'true' : 'false')
         })
+      }
+
+      // A join can leave the empty destination's div around the incoming runs.
+      const drawn = new WeakMap<globalThis.Node, number[]>()
+      const sourcesOf = (block: HTMLElement) => {
+        const sources = new Set<number>()
+        const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+        for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+          if (!text.textContent) continue
+          let node = text
+          while (node !== block && !drawn.has(node)) node = node.parentNode!
+          for (const source of drawn.get(node) ?? []) sources.add(source)
+        }
+        return sources.size ? [...sources] : (drawn.get(block) ?? [])
       }
 
       const render = () => {
@@ -606,36 +747,73 @@ export const DocNestedTable = Node.create({
           const rendered = DOMSerializer.renderSpec(document, renderTableSpec(model, true) as never)
           dom.appendChild(rendered.dom)
         }
+        for (const td of dom.querySelectorAll('td')) drawnPictures.set(td, picturesOf(td))
+        const cells = flatCells()
+        ownTds().forEach((td, i) => {
+          tdBlocks(td)?.forEach((block, j) => {
+            const sources = cells[i]!.lineSources?.[j] ?? [j]
+            drawn.set(block, sources)
+            const nodes = document.createTreeWalker(block, NodeFilter.SHOW_ALL)
+            while (nodes.nextNode()) drawn.set(nodes.currentNode, sources)
+          })
+        })
         applyEditable()
       }
       render()
 
       const commit = () => {
+        // before a cell is drawn anew
+        noteMoved(isDragging ? undefined : ownTds())
         const model = currentNode.attrs.model as TableModel | null
         if (!model) return
         const tds = ownTds()
         let k = 0
+        let typed = false
         let changed = false
         const rows = model.rows.map((row) =>
           row.map((cell) => {
             if (cell.vMerge === 'continue') return cell
             const td = tds[k++]
-            if (!td || cell.nestedTables?.length || !dirty.has(td)) return cell
-            const paras = tdParas(td)
-            if (paras.join('\n') === cell.paras.join('\n')) return cell
-            changed = true
-            const next = { ...cell, paras }
+            if (!td || cell.nestedTables?.length) return cell
+            // also in a cell not typed in now: one moved out of it may be deleted where it went
+            const left = withoutDeleted(cell, td)
+            if (!dirty.has(td)) {
+              changed ||= left !== cell
+              return left
+            }
+            const blocks = tdBlocks(td)
+            const paras = tdParas(td, blocks)
+            const lineSources = blocks?.map(sourcesOf)
+            const sameLines = lineSources?.every(
+              (sources, j) =>
+                JSON.stringify(sources) === JSON.stringify(cell.lineSources?.[j] ?? [j]),
+            )
+            if (sameLines !== false && JSON.stringify(paras) === JSON.stringify(cellTexts(cell))) {
+              changed ||= left !== cell
+              return left
+            }
+            typed = true
+            const next = {
+              ...left,
+              paras,
+              lineSources,
+              typedOver: left.richParas ?? left.typedOver,
+            }
             delete next.richParas
             return next
           }),
         )
         dirty.clear()
-        if (!changed) return
+        if (!typed && !changed) return
         const pos = getPos()
         if (typeof pos !== 'number') return
-        editor.view.dispatch(
-          editor.view.state.tr.setNodeMarkup(pos, undefined, { model: { ...model, rows } }),
-        )
+        const { state } = editor
+        editor.view.dispatch(state.tr.setNodeAttribute(pos, 'model', { ...model, rows }))
+        const track = editor.storage.trackChanges
+        if (typed && editor.state.doc !== state.doc && track.enabled && !track.warnedNested) {
+          track.warnedNested = true
+          showToast(t('ribbonNestedUntracked'), 'info')
+        }
       }
 
       const onFocusOut = (e: Event) => {

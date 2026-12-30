@@ -111,16 +111,20 @@ export function notateMidi(
       bar.start + beat * 48 + Math.round((relative % 48) / step) * step,
     )
   }
+  const last = bars.at(-1)!
+  const scoreEnd = last.start + last.ticks
+  const finalStep = triplets.at(-1)!.at(-1) ? 8 : 12
   const groups = new Map<string, Interval[]>()
   for (const note of notes) {
-    const start = snap(note.start)
+    let start = snap(note.start)
+    if (start === scoreEnd) start -= last.ticks % finalStep || finalStep
     let end = snap(note.end)
     const measure = midiBarAt(bars, note.start) + 1
     if (end <= start) {
       const b = midiBarAt(bars, start),
         bar = bars[b]!
       const step = triplets[b]![Math.floor((start - bar.start) / 48)] ? 8 : 12
-      end = Math.min(bars.at(-1)!.start + bars.at(-1)!.ticks, start + step)
+      end = Math.min(scoreEnd, start + step)
       report.push({
         kind: 'approximated',
         part,
@@ -140,32 +144,15 @@ export function notateMidi(
           what: `${label} moved by ${Number(Math.abs(from - to).toFixed(3))} ticks${label === 'onset' && Math.abs(from - to) > 6 ? ' (more than a 32nd)' : ''}`,
         })
     }
-    if (end <= start) {
-      report.push({
-        kind: 'dropped',
-        part,
-        measure,
-        what: `note ${note.pitch} at the file end has no writable duration`,
-      })
-      continue
-    }
     const id = `${start}:${end}`
     const bucket = groups.get(id) ?? []
-    const duplicate = bucket.find((g) => g.pitches.includes(note.pitch))
-    const group = duplicate ?? bucket.find((g) => g.pitches.length < 16)
+    // Only the first eight simultaneous stems can survive voice allocation.
+    const group = bucket
+      .slice(0, VOICES)
+      .find((g) => g.pitches.length < 16 && !g.pitches.includes(note.pitch))
     if (group) {
-      if (group.pitches.includes(note.pitch)) {
-        report.push({
-          kind: 'dropped',
-          part,
-          measure,
-          what: `duplicate simultaneous note ${note.pitch}`,
-        })
-        group.vels.set(note.pitch, Math.max(group.vels.get(note.pitch)!, note.vel))
-      } else {
-        group.pitches.push(note.pitch)
-        group.vels.set(note.pitch, note.vel)
-      }
+      group.pitches.push(note.pitch)
+      group.vels.set(note.pitch, note.vel)
     } else {
       // A stem holds at most 16 pitches; further pitches use another voice.
       const interval: Interval = {

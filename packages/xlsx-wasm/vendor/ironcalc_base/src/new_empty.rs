@@ -1,9 +1,10 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use chrono::DateTime;
 
 use std::collections::HashMap;
 
 use crate::{
-    calc_result::Range,
     constants::{DEFAULT_WINDOW_HEIGHT, DEFAULT_WINDOW_WIDTH},
     expressions::{
         lexer::LexerMode,
@@ -15,7 +16,7 @@ use crate::{
     },
     language::{get_default_language, get_language},
     locale::{get_default_locale, get_locale},
-    model::{get_milliseconds_since_epoch, Model, ParsedDefinedName},
+    model::{get_milliseconds_since_epoch, Model},
     types::{
         DefinedName, Metadata, SheetState, Workbook, WorkbookSettings, WorkbookView, Worksheet,
         WorksheetView,
@@ -56,6 +57,7 @@ impl<'a> Model<'a> {
         Worksheet {
             cols: vec![],
             rows: vec![],
+            filtered_rows: None,
             comments: vec![],
             dimension: "A1".to_string(),
             merge_cells: vec![],
@@ -113,24 +115,8 @@ impl<'a> Model<'a> {
     pub(crate) fn parse_defined_names(&mut self) {
         let mut parsed_defined_names = HashMap::new();
         for defined_name in &self.workbook.defined_names {
-            let parsed_defined_name_formula = if let Ok(reference) =
-                ParsedReference::parse_reference_formula(
-                    None,
-                    &defined_name.formula,
-                    self.locale,
-                    |name| self.get_sheet_index_by_name(name),
-                ) {
-                match reference {
-                    ParsedReference::CellReference(cell_reference) => {
-                        ParsedDefinedName::CellReference(cell_reference)
-                    }
-                    ParsedReference::Range(left, right) => {
-                        ParsedDefinedName::RangeReference(Range { left, right })
-                    }
-                }
-            } else {
-                ParsedDefinedName::InvalidDefinedNameFormula
-            };
+            let parsed_defined_name_formula =
+                ParsedReference::reference_token(&defined_name.formula, self.locale).ok();
 
             let local_sheet_index = if let Some(sheet_id) = defined_name.sheet_id {
                 if let Some(sheet_index) = self.get_sheet_index_by_sheet_id(sheet_id) {
@@ -432,6 +418,7 @@ impl<'a> Model<'a> {
             styles: Default::default(),
             name: name.to_string(),
             settings: WorkbookSettings {
+                date1904: false,
                 tz: timezone.to_string(),
                 locale: locale_id.to_string(),
             },

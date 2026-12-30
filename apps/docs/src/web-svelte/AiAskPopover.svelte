@@ -200,9 +200,11 @@
   })
 
   function close() {
+    const inside = box?.contains(document.activeElement)
     open = null
     text = ''
     setInactiveSelectionShown(editor, false)
+    if (inside) editor?.view.focus()
   }
 
   /** outside click keeps whatever was typed: a new note lands in the queue, an edit is saved */
@@ -303,6 +305,7 @@
     style:top={`${position.top}px`}
     style:width={`${WIDTH}px`}
     role="dialog"
+    aria-label={t(state.mode === 'edit' ? 'aiAskEditTitle' : 'aiAskTitle')}
     tabindex="-1"
     onkeydown={(event) => {
       if (event.key === 'Escape') {
@@ -336,6 +339,7 @@
       value={text}
       maxlength={EDIT_INSTRUCTION_MAX}
       placeholder={t('aiAskPlaceholder')}
+      aria-label={t('aiAskPlaceholder')}
       oninput={(event) => {
         text = event.currentTarget.value
       }}

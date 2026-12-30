@@ -330,6 +330,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
   notes.push(...labelSizeNotes(t, cat.LABEL_SIZES_ACCEPTED))
   if (!Array.isArray(t.pages) || !t.pages.length) return errors
   errors.push(...colorSchemeProblems(t))
+  errors.push(...shapePathProblems(t))
   errors.push(...embeddedPictureProblems(t))
   errors.push(...modelSourceProblems(t))
   errors.push(...soundProblems(t, cat))
@@ -645,6 +646,25 @@ export function modelSourceProblems(t) {
     else if (!libraryModelIds().has(id))
       out.push(`${where}: model:${id} is not in the 3D model library`)
   })
+  return out
+}
+
+/** What path data never holds, such as the letters of NaN. */
+const NOT_PATH = /[^MLHVCSQTAZE\d\s,.+-]/i
+
+function shapePathProblems(t) {
+  const out = []
+  const walk = (els, page) => {
+    for (const el of els ?? []) {
+      const at = `${t.id} page ${page} element "${el.id}"`
+      if (el.fillRule !== undefined && el.fillRule !== 'evenodd')
+        out.push(`${at}: fillRule must be "evenodd", not ${JSON.stringify(el.fillRule)}`)
+      if (NOT_PATH.test(el.path ?? ''))
+        out.push(`${at}: path has invalid data ${JSON.stringify(el.path)}`)
+      if (el.type === 'group') walk(el.children, page)
+    }
+  }
+  for (const [i, page] of t.pages.entries()) walk(page.elements, i)
   return out
 }
 

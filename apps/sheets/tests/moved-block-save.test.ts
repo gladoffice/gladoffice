@@ -10,8 +10,9 @@ import {
   shiftChartReferences,
   shiftDefinedNames,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { moveCells } from '@gladoffice/xlsx-gateway/glad/move-cells'
 import { recordHyperlinkEdit, toSaveStructuralOps } from '../src/renderer/edit-journal'
-import { workbookSaveRequestSchema } from '../src/shared/desktop-api'
+import { workbookSaveRequestSchema } from '../src/shared/desktop-api/save-schema'
 import { applyWorkbookNotes, collectNoteStates } from '../src/renderer/univer-sync'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
@@ -185,22 +186,26 @@ describe('a moved block in the file', () => {
     },
   ] as const
 
+  const saved = (xml: string) => {
+    const sheets = new Map([['Data', applyStructuralOps(xml, [ops[0]], 'Data')]])
+    moveCells(sheets, 'Data', ops[1])
+    return sheets.get('Data')?.replace('<dimension ref="A1"/>', '')
+  }
+
   it('takes its links along, over the links that were there', () => {
     const sheet = (links: string) =>
       `<worksheet><sheetData/><hyperlinks>${links}</hyperlinks></worksheet>`
     expect(
-      applyStructuralOps(
+      saved(
         sheet(
           '<hyperlink ref="A2" r:id="rId1" tooltip="Tip"/><hyperlink ref="B8" r:id="rId2"/>' +
             '<hyperlink ref="E5" r:id="rId3"/>',
         ),
-        ops,
-        'Data',
       ),
     ).toBe(
       sheet('<hyperlink ref="A9" r:id="rId1" tooltip="Tip"/><hyperlink ref="E6" r:id="rId3"/>'),
     )
-    expect(applyStructuralOps(sheet('<hyperlink ref="B8" r:id="rId2"/>'), ops, 'Data')).toBe(
+    expect(saved(sheet('<hyperlink ref="B8" r:id="rId2"/>'))).toBe(
       '<worksheet><sheetData/></worksheet>',
     )
   })
@@ -259,14 +264,32 @@ describe('notes of a moved block', () => {
     expect(notes()).toContainEqual([7, 1, 'Ben', 'in the way'])
   })
 
+  it('a replacement note on a copied sheet gets a new box in the editor', async () => {
+    await f.runOps([{ op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' }])
+    const sheetId = f.workbook.getSheetByName('Copy')!.getSheetId()
+    const set = (address: string, text: string | null) =>
+      f.runOps([{ op: 'set_note', sheetId, address, text }])
+    await set('B2', null)
+    await set('B2', 'replacement')
+    await set('B8', 'edited')
+    const notes = collectNoteStates(f.runtime, f.state).find((s) => s.sheetId === sheetId)!.notes
+    expect(notes.find((n) => n.row === 1)!.picture).toBeNull()
+    expect(notes.find((n) => n.row === 7)!.picture).toBeUndefined()
+  })
+
   it('of a copied sheet stay the note of their thread, moved and edited before the save', async () => {
     const thread = { row: 1, column: 1, author: 'tc={AA}', text: 'first' }
     for (const sheet of f.state.file.sheets)
       Object.assign(sheet, { comments: sheet.id === 'total' ? [thread] : [] })
-    f.state.editJournal.sheets.added.set('data', { name: 'Copy', sourceSheetId: 'total' })
-    const note = { id: 'new', row: 8, col: 2, width: 9, height: 9, note: 'tc={AA}:\nfirst, edited' }
-    f.sheet().getRange('C9').createOrUpdateNote(note)
-    await settle()
+    applyWorkbookNotes(f.runtime, f.state.file)
+    await f.runOps([{ op: 'duplicate_sheet', sheetId: 'total', name: 'Copy' }])
+    const sheetId = f.workbook.getSheetByName('Copy')!.getSheetId()
+    await command('sheet.command.move-range', {
+      subUnitId: sheetId,
+      fromRange: area('B2'),
+      toRange: area('C9'),
+    })
+    await f.runOps([{ op: 'set_note', sheetId, address: 'C9', text: 'first, edited' }])
     expect(notes()).toContainEqual([8, 2, 'tc={AA}', 'first, edited'])
   })
 
@@ -275,6 +298,8 @@ describe('notes of a moved block', () => {
       range: area('A1:B3'),
       order: { 0: 1, 1: 0, 2: 2 },
     })
+    expect(notes()).toBeUndefined()
+    edited()
     expect(notes()).toContainEqual([0, 1, 'Ann', 'check this one'])
     f.sheet().insertRowsBefore(0, 2)
     await settle()

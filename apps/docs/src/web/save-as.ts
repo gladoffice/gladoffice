@@ -2,7 +2,7 @@
 // Save As › Save as type (docs/spec/docs-format-entry.md): the formats Docs writes and
 // the encoders that turn the current document into each of them.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import JSZip from 'jszip'
+import type JSZip from 'jszip'
 import type { JSONContent } from '@tiptap/core'
 import type { EditorContext, SaveFormat } from '@gladoffice/platform'
 import { hasLegacyMacros, withMacrosCaution } from '@gladoffice/platform/compound-file'
@@ -16,6 +16,7 @@ import {
   notesMarkdown,
   type DocumentNotes,
 } from '@gladoffice/docs-core/export-content'
+import type { HeadingNumbering } from '@gladoffice/docs-core/numbered-headings'
 import { documentPlainText } from '@gladoffice/docs-core/plain-text'
 import {
   DocsFormatError,
@@ -60,7 +61,7 @@ export const GLADDOC_FOLDER = 'gladdoc_folder'
 const textFormats = new Set<DocsFormat>(['txt', 'md', 'html'])
 const macroFormats = new Set<DocsFormat>(['docm', 'dotm'])
 /** the formats that carry embedded fonts (docs/spec/font-embedding.md, 2) */
-const fontFormats = new Set<DocsFormat>(['docx', 'docm', 'dotx', 'dotm', 'gladdoc'])
+export const fontFormats = new Set<DocsFormat>(['docx', 'docm', 'dotx', 'dotm', 'gladdoc'])
 
 /**
  * A doc's VBA project never reaches the converter's docx, so its first Save is a Save As and
@@ -148,6 +149,8 @@ interface DocsEncodeInput {
   notes?(): DocumentNotes
   /** the document's styles (Word's built-ins under localized ids map like Word's own) */
   styles?(): StyleMap | undefined
+  /** the document's lists, for the numbers of its headings */
+  numbering?(): HeadingNumbering
   /** the page title of an HTML file */
   title: string
   /** a converter format from the current DOCX */
@@ -185,6 +188,7 @@ export async function encodeDocsAs(
   if (target === 'txt') return plainText(document, input.notes?.())
   const exported = await lossyMarkdown(document, {
     styles: input.styles?.(),
+    numbering: input.numbering?.(),
     notes: input.notes?.() ?? {},
   })
   const { diagnostics, notes } = exported
@@ -207,7 +211,7 @@ export async function encodeDocsAs(
 
 async function lossyMarkdown(
   document: JSONContent,
-  options: { styles?: StyleMap; notes: DocumentNotes },
+  options: { styles?: StyleMap; numbering?: HeadingNumbering; notes: DocumentNotes },
 ) {
   // the Markdown writer loads on the first such save (docs-text chunk)
   const { exportMarkdownFile } = await import('../renderer/markdown-files')
@@ -259,7 +263,7 @@ async function repackage(source: Uint8Array, target: DocsFamily): Promise<DocsEn
       diagnostics.push({ code: 'macros-removed', path: 'word/vbaProject.bin', severity: 'warning' })
     }
   }
-  const zip = await JSZip.loadAsync(bytes)
+  const zip = await (await import('jszip')).default.loadAsync(bytes)
   const types = await xmlPart(zip, '[Content_Types].xml')
   const overrides = [...types.document.getElementsByTagNameNS('*', 'Override')]
   const main = overrides.find((node) => node.getAttribute('PartName') === '/word/document.xml')

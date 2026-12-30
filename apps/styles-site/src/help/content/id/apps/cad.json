@@ -48,7 +48,7 @@
     {
       "glyph": "file-output",
       "title": "Simpan sebagai SVG, PNG, atau PDF",
-      "text": "Simpan Sebagai menulis lapisan yang terlihat dengan latar pilihan Anda dan warna garis sebenarnya. PDF berupa satu halaman vektor berukuran A3. Sisi terpanjang PNG berukuran 4096 px."
+      "text": "Simpan Sebagai menulis lapisan yang terlihat dengan latar pilihan Anda dan warna garis sebenarnya. PDF berupa satu halaman vektor sepanjang kertas A3. Sisi terpanjang PNG berukuran 4096 px."
     }
   ],
   "sections": [

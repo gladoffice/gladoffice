@@ -51,7 +51,7 @@
           "text": "Simpan mempertahankan format TGA, sedangkan Simpan Sebagai menawarkan TGA untuk gambar apa pun. Berkas ditulis dengan pengodean panjang runtun pada 32 bit, atau 24 bit jika tidak ada bagian gambar yang transparan."
         },
         {
-          "text": "TGA hanya memuat satu lapisan. Jika gambar memiliki beberapa lapisan, semuanya digabungkan menjadi satu saat disimpan. Gambar dengan sisi terpanjang lebih dari 4096 px diperkecil saat dibuka."
+          "text": "TGA hanya memuat satu lapisan. Jika gambar memiliki beberapa lapisan, semuanya digabungkan menjadi satu saat disimpan. Gambar besar diperkecil saat dibuka. Chrome dan Edge desktop: 8192 px per sisi, total 50 megapiksel. Di tempat lain: 4096 px per sisi."
         },
         {
           "text": "Data tambahan yang bisa dimuat berkas versi 2.0, seperti nama pembuat dan gambar mini, tidak dibaca dan tidak disertakan dalam berkas yang disimpan."

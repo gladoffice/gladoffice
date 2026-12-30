@@ -11,4 +11,6 @@ export default {
   encryptedDamaged: 'ไฟล์ที่ป้องกันด้วยรหัสผ่านนี้เสียหาย',
   savedWithoutPassword:
     'บันทึกไฟล์ {format} โดยไม่มีรหัสผ่านแล้ว: มีเพียงไฟล์ Word, Excel และ PowerPoint เท่านั้นที่เก็บรหัสผ่านไว้ได้',
+  textInPdfPicture:
+    'การค้นหาและการคัดลอกจะไม่พบข้อความนี้ใน PDF เนื่องจากเป็นส่วนหนึ่งของรูปภาพของหน้า: {texts}',
 } satisfies Record<keyof typeof en, string>

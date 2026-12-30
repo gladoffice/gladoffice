@@ -49,7 +49,7 @@
     {
       "glyph": "image-minus",
       "title": "Achtergronden verwijderen en afbeeldingen bewerken",
-      "text": "Selecteer een afbeelding en kies Afbeeldingsopmaak › **Achtergrond verwijderen**. **In één klik verwijderen** vindt het onderwerp met U²-Net, een klein AI-model dat op je apparaat draait, en maakt de rest transparant. Met **Op kleur** verwijder je de kleur waarop je klikt. Het model wordt één keer van de eigen site van GladOffice gedownload (ongeveer 5 MB) en werkt daarna offline. **Afbeelding bewerken** opent de afbeelding in de [app Afbeelding](apps/image) over de pagina."
+      "text": "Selecteer een afbeelding en kies Afbeeldingsopmaak › **Achtergrond verwijderen**. **Met één klik verwijderen** vindt het onderwerp met U²-Net, een klein AI-model dat op je apparaat draait, en maakt de rest transparant. Met **Op kleur** verwijder je de kleur waarop je klikt. De functie downloadt eenmalig ongeveer 5 of 7 MB van de eigen site van GladOffice en werkt daarna offline. **Afbeelding bewerken** opent de afbeelding in de [app Afbeelding](apps/image) over de pagina."
     },
     {
       "glyph": "highlighter",
@@ -82,14 +82,14 @@
       "h2": "Word-bestanden openen",
       "paragraphs": [
         "De app Document maakt zelf de pagina-indeling, in je browser. Pagina-einden kunnen op een andere plaats vallen dan in Word, meestal als een lettertype uit het document niet op je apparaat staat.",
-        "Ontbrekende Office-lettertypen, zoals Calibri en Cambria, worden weergegeven met vervangende lettertypen van dezelfde breedte. In de lijst staan de eigen lettertypen van GladOffice, die er op elke computer hetzelfde uitzien, en de lettertypen die op je apparaat staan."
+        "Ontbrekende lettertypen Calibri en Cambria hebben vervangers met dezelfde breedte. Andere vervangende lettertypen kunnen in breedte verschillen. In de lijst staan de eigen lettertypen van GladOffice, die er op elke computer hetzelfde uitzien, en de lettertypen die op je apparaat zijn geïnstalleerd."
       ]
     },
     {
       "h2": "Opslaan en exporteren",
       "paragraphs": [
-        "Bestand › PDF exporteren en Afdrukken schrijven de pagina's exact zoals het paginavoorbeeld ze toont. Een document van 38 pagina's wordt op een verder ongebruikte computer in ongeveer vijf seconden naar PDF geëxporteerd.",
-        "De bladwijzers in de PDF volgen Kop 1 tot en met Kop 6, ingesprongen per niveau. De PDF opent met de bladwijzers zichtbaar. Koppen in tabellen, tekstvakken, kopteksten of voetteksten krijgen geen bladwijzer. Zet in Batchconversie onder Instellingen de optie **Bladwijzers van koppen** uit om ze weg te laten.",
+        "Bestand › PDF exporteren en Afdrukken schrijven de pagina's exact zoals het paginavoorbeeld ze toont.",
+        "De bladwijzers in de PDF volgen Kop 1 tot en met Kop 6, ingesprongen per niveau. De PDF opent met de bladwijzers zichtbaar. Koppen in tabellen, tekstvakken, kopteksten of voetteksten krijgen geen bladwijzer. Zet in Bulkconversie onder Instellingen de optie **Bladwijzers van koppen** uit om ze weg te laten.",
         "Een SVG-afbeelding wordt opgeslagen zoals Word dat doet: de tekening met een PNG-kopie voor oudere programma's. Een geanimeerde SVG wordt stilstaand weergegeven.",
         "Alleen Word-indelingen behouden het wachtwoord. Sla je een beveiligd bestand op in een ander formaat, dan heeft de kopie geen wachtwoord. De app meldt dit."
       ]

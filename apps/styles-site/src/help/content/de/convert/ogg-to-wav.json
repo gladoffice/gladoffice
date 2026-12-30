@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Der dekodierte Ton ohne weitere Verluste."
+      "text": "Den decodierten Ton in der gewählten Bittiefe."
     },
     {
       "text": "Die Abtastrate einer Ogg-Vorbis-Datei; Ogg Opus wird mit 48 kHz dekodiert."

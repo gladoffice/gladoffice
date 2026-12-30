@@ -3,45 +3,13 @@
 // macros and its type when edited and saved; a .potx opens as a new presentation.
 import { expect, test } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import {
-  editor,
-  fallbackFileApis,
-  fileMenuItem,
-  openFile,
-  pickMenu,
-  repoRoot,
-  saveDownload,
-} from './helpers'
+import { strFromU8, unzipSync } from 'fflate'
+import { editor, fallbackFileApis, fileMenuItem, openFile, pickMenu, saveDownload } from './helpers'
 
-const PRESENTATION =
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml'
+import { PRESENTATION, pptxVariant } from './pptx-variant'
 
-async function variant(
-  path: string,
-  mainType: string,
-  extra: Record<string, Uint8Array> = {},
-): Promise<string> {
-  const parts = unzipSync(
-    new Uint8Array(await readFile(resolve(repoRoot, 'fixtures/blank/blank.pptx'))),
-  )
-  let types = strFromU8(parts['[Content_Types].xml']!).replace(PRESENTATION, mainType)
-  if (extra['ppt/vbaProject.bin']) {
-    types = types.replace(
-      '</Types>',
-      '<Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/></Types>',
-    )
-    const rels = 'ppt/_rels/presentation.xml.rels'
-    parts[rels] = strToU8(
-      strFromU8(parts[rels]!).replace(
-        '</Relationships>',
-        '<Relationship Id="rIdVba" Type="http://schemas.microsoft.com/office/2006/relationships/vbaProject" Target="vbaProject.bin"/></Relationships>',
-      ),
-    )
-  }
-  parts['[Content_Types].xml'] = strToU8(types)
-  await writeFile(path, zipSync({ ...parts, ...extra }))
+async function variant(path: string, ...parts: Parameters<typeof pptxVariant>): Promise<string> {
+  await writeFile(path, pptxVariant(...parts))
   return path
 }
 

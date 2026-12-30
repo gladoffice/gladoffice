@@ -55,7 +55,7 @@
     },
     {
       "q": "Les métadonnées sont-elles conservées ?",
-      "a": "Non. Le MP3 écrit par l’application Audio ne contient pas de métadonnées."
+      "a": "Le MP3 peut conserver des métadonnées comme le titre, l’artiste et l’album."
     }
   ],
   "related": [

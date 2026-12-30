@@ -15,6 +15,21 @@ const ANCHORS = [
   { t: 11.9467, role: 'stop', silenceBefore: 0.45 },
 ]
 
+it('names ignored anchor fields', async () => {
+  const dir = tempDir()
+  const file = writeJson(
+    dir,
+    { extra: true, anchors: [{ t: 1, role: 'hit', silenceBefor: 0.1 }] },
+    'a.json',
+  )
+  const r = await cli(['music', 'conform', '--anchors', file], dir)
+  expect(r.code, r.stdout).toBe(0)
+  expect(r.json().warnings).toMatchObject([
+    { message: expect.stringContaining('extra') },
+    { message: expect.stringContaining('silenceBefore') },
+  ])
+})
+
 async function song(dir: string, name = 'song.gladmusic') {
   const r = await cli(['music', 'create', '--out', name], dir)
   expect(r.code, r.stdout).toBe(0)

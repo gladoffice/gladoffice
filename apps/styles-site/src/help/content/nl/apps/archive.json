@@ -71,7 +71,7 @@
       "h2": "Beperkingen",
       "list": [
         {
-          "text": "RAR-archieven. De app meldt \"RAR-archieven worden niet ondersteund.\" Stripboeken in RAR (`.cbr`) worden ook niet geopend."
+          "text": "RAR-archieven en stripboeken in RAR (`.cbr`) kunnen niet worden uitgepakt."
         },
         {
           "text": "Versleutelde archieven: een ZIP met een versleuteld bestand (klassieke ZIP-versleuteling of WinZip AES) en een 7z met AES, ongeacht of de bestandsnamen verborgen zijn. Er verschijnt geen wachtwoordvraag; de app meldt \"Dit archief is versleuteld en kan niet worden geopend.\""
@@ -94,7 +94,7 @@
   "faq": [
     {
       "q": "Waarom tonen sommige bestandsnamen vreemde tekens?",
-      "a": "Een ZIP die namen niet als UTF-8 markeert wordt als UTF-8 gelezen als de bytes dat toelaten, anders als Latin-1. Namen in een andere codetabel, bijvoorbeeld van oudere Chinese of Russische Windows-tools, kunnen daardoor verkeerde tekens tonen."
+      "a": "Bij ZIP-namen zonder opgegeven codering probeert de app eerst UTF-8 en raadt dan de codering. Namen in een andere codetabel, bijvoorbeeld van oudere Chinese of Russische Windows-tools, kunnen daardoor verkeerde tekens tonen."
     },
     {
       "q": "Kan ik bestanden aan een archief toevoegen of eruit verwijderen?",

@@ -51,7 +51,7 @@
           "text": "Simpan mengekalkan format TGA, manakala Simpan Sebagai menawarkan TGA untuk sebarang imej. Fail ditulis menggunakan pengekodan panjang larian pada 32 bit, atau 24 bit jika tiada bahagian imej yang lut sinar."
         },
         {
-          "text": "TGA menyimpan satu lapisan sahaja, jadi semua lapisan imej digabungkan menjadi satu apabila disimpan. Jika sisi terpanjang imej melebihi 4096 px, imej dikecilkan apabila dibuka."
+          "text": "TGA menyimpan satu lapisan sahaja, jadi semua lapisan imej digabungkan menjadi satu apabila disimpan. Imej besar dikecilkan apabila dibuka. Chrome dan Edge desktop: 8192 px setiap sisi, jumlah 50 megapiksel. Di tempat lain: 4096 px setiap sisi."
         },
         {
           "text": "Data tambahan yang boleh terkandung dalam fail versi 2.0, seperti nama pengarang dan imej kecil, tidak dibaca dan tidak disertakan dalam fail yang disimpan."

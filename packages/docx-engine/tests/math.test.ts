@@ -1,16 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
-import {
-  mathParagraphXml,
-  mathTokensOf,
-  ommlFragmentsOf,
-  ommlToMathML,
-  parseDocx,
-  patchMathTokens,
-  saveDocx,
-} from '../src/index'
-import { ommlToLatex } from '@gladoffice/math-latex'
+import { mathParagraphXml, mathTokensOf, parseDocx, patchMathTokens, saveDocx } from '../src/index'
+import { ommlFragmentsOf, ommlToLatex, ommlToMathML } from '@gladoffice/math-latex'
 import { latexToOmml } from '@gladoffice/math-latex/parse'
 import { buildDocx } from './helpers/build-docx'
 
@@ -189,6 +181,44 @@ describe('ommlToLatex', () => {
     expect(ommlToLatex(omml)).toBe('x^2 + 1 = 0')
   })
 
+  it('decompiles a Word matrix with column settings and control properties', () => {
+    const cell = (value: number) => '<m:e><m:r><m:t>' + value + '</m:t></m:r></m:e>'
+    const matrix =
+      '<m:m><m:mPr><m:mcs><m:mc><m:mcPr><m:count m:val="2"/><m:mcJc m:val="center"/>' +
+      '</m:mcPr></m:mc></m:mcs><m:ctrlPr><w:rPr><w:i/></w:rPr></m:ctrlPr></m:mPr>' +
+      '<m:mr>' +
+      cell(1) +
+      cell(0) +
+      '</m:mr><m:mr>' +
+      cell(0) +
+      cell(1) +
+      '</m:mr></m:m>'
+    const omml =
+      '<m:oMath><m:d><m:dPr><m:begChr m:val="["/><m:endChr m:val="]"/></m:dPr>' +
+      '<m:e>' +
+      matrix +
+      '</m:e></m:d></m:oMath>'
+    expect(ommlToLatex(omml)).toBe('\\begin{bmatrix}1 & 0 \\\\ 0 & 1\\end{bmatrix}')
+  })
+
+  it('decompiles a delimited Word equation array as cases', () => {
+    const omml =
+      '<m:oMath><m:d><m:dPr><m:begChr m:val="{"/><m:endChr m:val=""/></m:dPr><m:e>' +
+      '<m:eqArr><m:e><m:r><m:t>a</m:t></m:r></m:e><m:e><m:r><m:t>b</m:t></m:r></m:e></m:eqArr>' +
+      '</m:e></m:d></m:oMath>'
+    expect(ommlToLatex(omml)).toBe('\\begin{cases}a \\\\ b\\end{cases}')
+  })
+
+  it.each([
+    ['box', 'a = b'],
+    ['borderBox', 'a\\boxed{=}b'],
+    ['phant', 'a = b'],
+  ])('keeps a wrapped operator in LaTeX (%s)', (wrapper, latex) => {
+    const run = (text: string) => '<m:r><m:t>' + text + '</m:t></m:r>'
+    const op = '<m:' + wrapper + '><m:e>' + run('=') + '</m:e></m:' + wrapper + '>'
+    expect(ommlToLatex('<m:oMath>' + run('a') + op + run('b') + '</m:oMath>')).toBe(latex)
+  })
+
   it('returns null for more than one formula', () => {
     expect(
       ommlToLatex(
@@ -296,5 +326,68 @@ describe('formula parse + save integration', () => {
     // reparse must still see the formula
     const reparsed = await parseDocx(bytes)
     expect(reparsed.blocks[1].formulaDisplay?.tokens.join('')).toContain('=')
+  })
+})
+
+describe('display equation size and alignment', () => {
+  const RPR = '<w:rPr><w:rFonts w:ascii="Cambria Math"/><w:sz w:val="18"/></w:rPr>'
+  const FRACTION_18 =
+    `<m:oMath><m:f><m:fPr><m:ctrlPr>${RPR}</m:ctrlPr></m:fPr><m:num><m:r>${RPR}<m:t>dy</m:t></m:r></m:num>` +
+    `<m:den><m:r>${RPR}<m:t>dx</m:t></m:r></m:den></m:f></m:oMath>`
+
+  it('carries the maths run w:sz, m:jc and the direct paragraph spacing', async () => {
+    const body =
+      '<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:rPr><w:sz w:val="18"/></w:rPr></w:pPr>' +
+      `<m:oMathPara><m:oMathParaPr><m:jc m:val="left"/></m:oMathParaPr>${FRACTION_18}</m:oMathPara></w:p>`
+    const parsed = await parseDocx(await buildDocx({ bodyXml: body }))
+    const formula = parsed.blocks[0].formulaDisplay
+    expect(formula?.sizeHalfPoints).toBe(18)
+    expect(formula?.align).toBe('left')
+    expect(formula?.spaceAfterTwips).toBe(0)
+    expect(formula?.spaceBeforeTwips).toBeUndefined()
+  })
+
+  it('an oMathPara without m:jc keeps the centred default', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: `<w:p><m:oMathPara>${FRACTION_18}</m:oMathPara></w:p>` }),
+    )
+    expect(parsed.blocks[0].formulaDisplay?.align).toBe('centerGroup')
+  })
+
+  it('a bare math-only paragraph follows the paragraph w:jc, left by default', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml:
+          `<w:p>${FRACTION_18}</w:p>` +
+          `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${FRACTION_18}</w:p>`,
+      }),
+    )
+    expect(parsed.blocks[0].formulaDisplay?.align).toBe('left')
+    expect(parsed.blocks[1].formulaDisplay?.align).toBe('center')
+  })
+
+  it('falls back to the paragraph mark, then the style, for size-less maths runs', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml:
+          `<w:p><w:pPr><w:rPr><w:sz w:val="28"/></w:rPr></w:pPr>${FRACTION_OMATH}</w:p>` +
+          `<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>${FRACTION_OMATH}</w:p>`,
+      }),
+    )
+    expect(parsed.blocks[0].formulaDisplay?.sizeHalfPoints).toBe(28)
+    expect(parsed.blocks[0].formulaDisplay?.align).toBe('left')
+    expect(parsed.blocks[1].formulaDisplay?.sizeHalfPoints).toBe(32)
+    expect(parsed.blocks[1].styleId).toBe('Heading1')
+  })
+
+  it('an inline oMath run inside text carries its w:sz', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p><w:r><w:t>slope </w:t></w:r>${FRACTION_18}<w:r><w:t> here</w:t></w:r></w:p>`,
+      }),
+    )
+    const math = parsed.blocks[0].runs?.find((r) => r.math)
+    expect(math?.sizeHalfPoints).toBe(18)
+    expect(math?.math?.omml).toBe(FRACTION_18)
   })
 })

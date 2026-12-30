@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   addChart,
+  getSlideAnimations,
   addElement,
   addMedia,
   appendRawElements,
@@ -20,6 +21,7 @@ import {
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import {
   createDocument,
+  createChart,
   createImage,
   createShape,
   createText,
@@ -28,7 +30,7 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { compatReasons, exportPptx, importPptx } from '../src/index'
+import { compatReasons, exportPptx, importPptx, savePptxOnto } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const box = { x: 914400, y: 914400, cx: 3657600, cy: 2743200 }
@@ -369,4 +371,97 @@ describe('By Paragraph builds', () => {
     // the next effect still comes after the build's clicks
     expect(shape.animation!.order).toBeGreaterThan(text.animation!.order)
   })
+})
+
+it('editing a partial build keeps its paragraphs and shared clicks', async () => {
+  const doc = createDocument({ name: 'List', width: 960, height: 540 })
+  doc.pages[0]!.elements.push(createText({ text: 'Heading\nA\nB\nC\nFooter' }))
+  const opened = await openPptx((await exportPptx(doc)).bytes)
+  const slide = opened.deck.slides[0]!
+  const spid = elementSpid(slide.elements.at(-1)!)!
+  setSlideAnimations(
+    slide,
+    [1, 2, 3].map((paragraph) => ({
+      spid,
+      paragraph,
+      effect: 'fade',
+      durationMs: 500,
+      delayMs: 0,
+      trigger: paragraph === 2 ? 'withPrev' : 'onClick',
+    })),
+  )
+  const bytes = await savePptx(opened)
+  const { doc: snapshot, source } = await importPptx(bytes)
+  const edited = structuredClone(snapshot)
+  edited.pages[0]!.elements.at(-1)!.animation!.duration = 1234
+  const saved = await savePptxOnto(edited, { snapshot, source, bytes })
+  const steps = getSlideAnimations((await openPptx(saved.bytes)).deck.slides[0]!)
+  expect(steps.map((a) => [a.paragraph, a.trigger, a.durationMs])).toEqual([
+    [1, 'onClick', 1234],
+    [2, 'withPrev', 500],
+    [3, 'onClick', 500],
+  ])
+  const text = edited.pages[0]!.elements.at(-1) as TextElement
+  text.text = 'Heading\nA'
+  const shorter = await savePptxOnto(edited, { snapshot, source, bytes })
+  const left = getSlideAnimations((await openPptx(shorter.bytes)).deck.slides[0]!)
+  expect(left.every((a) => a.paragraph! < 2)).toBe(true)
+})
+
+it('editing a point build keeps each chart point on its own click', async () => {
+  const doc = createDocument({ name: 'Chart', width: 960, height: 540 })
+  const chart = createChart({ type: 'column' })
+  chart.animation = { effect: 'chart-grow', duration: 800, delay: 0, trigger: 'click', order: 1 }
+  doc.pages[0]!.elements.push(chart)
+  const opened = await openPptx((await exportPptx(doc)).bytes)
+  const slide = opened.deck.slides[0]!
+  setSlideAnimations(
+    slide,
+    getSlideAnimations(slide).map((a) => ({ ...a, trigger: 'onClick', delayMs: 0 })),
+  )
+  const parts = unzipSync(await savePptx(opened))
+  const path = 'ppt/slides/slide1.xml'
+  parts[path] = strToU8(
+    strFromU8(parts[path]!)
+      .replaceAll('seriesIdx="-4"', 'seriesIdx="0"')
+      .replaceAll('bldStep="category"', 'bldStep="ptInCategory"')
+      .replace('bld="category"', 'bld="categoryEl"'),
+  )
+  const bytes = zipSync(parts)
+  const { doc: snapshot, source } = await importPptx(bytes)
+  const edited = structuredClone(snapshot)
+  edited.pages[0]!.elements.at(-1)!.animation!.duration = 1234
+  const saved = await savePptxOnto(edited, { snapshot, source, bytes })
+  const xml = strFromU8(unzipSync(saved.bytes)[path]!)
+  expect(xml).toContain('bld="categoryEl"')
+  expect([
+    ...new Set(
+      [...xml.matchAll(/seriesIdx="0" categoryIdx="(\d+)" bldStep="ptInCategory"/g)].map(
+        (m) => m[1],
+      ),
+    ),
+  ]).toEqual(['0', '1', '2', '3'])
+  expect(
+    getSlideAnimations((await openPptx(saved.bytes)).deck.slides[0]!).map((a) => a.trigger),
+  ).toEqual(Array(5).fill('onClick'))
+})
+
+it('deleting the middle shape and copying an animated shape keep the surviving targets', async () => {
+  const doc = createDocument({ name: 'Shapes', width: 960, height: 540 })
+  for (const order of [1, 2, 3]) {
+    const shape = createShape({ x: order * 100 })
+    shape.animation = { effect: 'fade', trigger: 'click', order, delay: 0, duration: order * 200 }
+    doc.pages[0]!.elements.push(shape)
+  }
+  const { bytes } = await exportPptx(doc)
+  const { doc: snapshot, source } = await importPptx(bytes)
+  const edited = structuredClone(snapshot)
+  const elements = edited.pages[0]!.elements
+  elements.splice(1, 1)
+  elements.push({ ...structuredClone(elements[1]!), id: 'copy', x: 500 })
+  const saved = await savePptxOnto(edited, { snapshot, source, bytes })
+  const slide = (await openPptx(saved.bytes)).deck.slides[0]!
+  expect(getSlideAnimations(slide).map((a) => [a.spid, a.durationMs, a.trigger])).toEqual(
+    slide.elements.map((e, i) => [elementSpid(e), i ? 600 : 200, i === 2 ? 'withPrev' : 'onClick']),
+  )
 })

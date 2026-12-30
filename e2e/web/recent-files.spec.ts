@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Recent files are listed without their bytes (docs/spec/shell.md, Recent files).
+import { writeFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { closeActive, dropFile, editor, fallbackFileApis } from './helpers'
+import { closeActive, dropFile, editor, fallbackFileApis, openFile } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -168,11 +169,16 @@ test('over 1 GB the oldest copies go, and their files open from disk', async ({
   await expect.poll(() => storedCopies(page)).toContain('old.txt')
 })
 
-test('a file over 4 MiB is stored in parts and opens whole after a restart', async ({ page }) => {
+test('a file over 4 MiB is stored in parts and opens whole after a restart', async ({
+  page,
+}, info) => {
   await page.goto('/')
   const line = `${'0123456789'.repeat(10)}\n`
   const text = `${line.repeat(90_000)}the last line`
-  await dropFile(page, 'long.txt', new TextEncoder().encode(text), 'text/plain')
+  // dropFile would serialize nine million individual numbers through Playwright.
+  const path = info.outputPath('long.txt')
+  await writeFile(path, text)
+  await openFile(page, path)
   await editor(page, 'code')
   const stored = () =>
     page.evaluate(

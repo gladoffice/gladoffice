@@ -8,7 +8,10 @@ import {
   parseRange,
   rangeAddresses,
   rangeCellCount,
+  type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { shiftIndex } from '@gladoffice/xlsx-gateway/domain/formula-shift'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import {
   buildChartVisual,
   type ChartGridValue,
@@ -18,6 +21,7 @@ import { regionLocale } from '@gladoffice/platform/region'
 import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import {
+  MAX_RANGE_OP_CELLS,
   workbookOperationSchema,
   type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -30,14 +34,16 @@ import { didYouMean, sheetNotFoundHints } from '../suggest'
 import { computedValues } from './xlsx'
 import { computedForOp, isEngineGap } from './xlsx-formulas'
 import { engineResults } from './xlsx-op-values'
-import { sortWithFormulas } from './xlsx-sort'
+import { sortedRows, type SortRows } from './xlsx-sort'
 import { unknownOpField } from './xlsx-catalog'
-import { shiftBounds, shiftsAfter, type BatchOp } from './xlsx-batch-order'
+import { fileFilterDraft, filteredRows, isUnread } from './xlsx-gateway-wire'
+import { cellAfter, shiftBounds, shiftsAfter, type BatchOp } from './xlsx-batch-order'
 import {
   editedCells,
   REFUSED_DSL_OPS,
   refusedOpVariant,
   type SheetFileState,
+  type WorkbookFileState,
 } from './xlsx-gateway-ops'
 import {
   OP_REJECTED,
@@ -47,6 +53,7 @@ import {
   closestSheetOp,
   SUPPORTED_DSL_OPS,
   NO_SHEET,
+  VISUAL_OPS,
 } from './xlsx-dsl'
 import { describeError } from './xlsx-dsl-read'
 
@@ -57,7 +64,10 @@ import { describeError } from './xlsx-dsl-read'
  * leaves nothing behind for one recreated under its name.
  */
 export function payloadFileSheets(
-  fileSheets: ReadonlyMap<string, SheetFileState>,
+  file: WorkbookFileState,
+  before: WorkbookSnapshot,
+  gone: readonly string[],
+  show: (sheet: string, row: number) => void,
   ops: readonly BatchOp[],
   namesById: ReadonlyMap<string, string>,
   beforeNames: ReadonlyMap<string, string>,
@@ -66,20 +76,83 @@ export function payloadFileSheets(
   // the file's state, read under the file name, keyed by the name the save uses (final)
   for (const [id, name] of namesById) {
     const fileName = beforeNames.get(id)
-    const state = fileName === undefined ? undefined : fileSheets.get(fileName)
+    const state = fileName === undefined ? undefined : file.sheets.get(fileName)
     if (!state) continue
     const specs = shiftsAfter(ops, -1, id)
-    if (!specs.length) {
-      out.set(name, state)
-      continue
-    }
+    const go = cellAfter(ops, -1, id)
+    const notes = state.notes.flatMap((note) => {
+      const moved = go(note.row, note.column)
+      return moved ? [{ ...note, ...moved }] : []
+    })
+    const links = new Map(
+      [...state.links].flatMap(([ref, target]) => {
+        const { row, column } = parseAddress(ref)
+        const moved = go(row, column)
+        return moved ? [[formatAddress(moved.row, moved.column), target] as const] : []
+      }),
+    )
     const cell = (row: number, column: number) =>
       shiftBounds({ startRow: row, endRow: row, startColumn: column, endColumn: column }, specs)
-    const filterRange = state.autoFilter ? shiftBounds(state.autoFilter.range, specs) : null
+    const rowShifts = specs.filter((s) => s.axis === 'row')
+    const hiddenRows: number[] = []
+    const original = state.filters.map(fileFilterDraft)
+    const remaining = original.map((filter) => {
+      const { table, range, columns } = filter
+      const kept = new Map(columns)
+      for (const col of columns.keys())
+        if ((table && gone.includes(table)) || !cell(range.startRow, range.startColumn + col))
+          kept.delete(col)
+      return { ...filter, columns: kept }
+    })
+    const released = new Set<number>()
+    if (
+      state.hiddenRows.length &&
+      original.some((f, i) => f.columns.size !== remaining[i]!.columns.size)
+    ) {
+      const sheet = before.sheets.find((s) => s.id === id)
+      const failed = (filters: typeof original) =>
+        new Set(filters.flatMap((f) => filteredRows(f, sheet, file.date1904 === true)))
+      const explained = failed(original)
+      const kept = failed(remaining)
+      const unread = (filters: typeof original, row: number) =>
+        filters.some((f) => row > f.range.startRow && row <= f.range.endRow && isUnread(f))
+      for (const row of state.hiddenRows)
+        if (
+          !kept.has(row) &&
+          (explained.has(row) || (unread(original, row) && !unread(remaining, row)))
+        )
+          released.add(row)
+    }
+    for (const row of state.hiddenRows) {
+      const moved = rowShifts.reduce<number | null>(
+        (at, s) => (at === null ? null : shiftIndex(at, s)),
+        row,
+      )
+      if (moved === null) continue
+      if (released.has(row)) show(name, moved)
+      else hiddenRows.push(moved)
+    }
+    if (!specs.length) {
+      out.set(name, { ...state, notes, links, hiddenRows })
+      continue
+    }
     out.set(name, {
       ...state,
-      autoFilter: filterRange ? { ...state.autoFilter!, range: filterRange } : null,
-      hiddenRows: state.hiddenRows.flatMap((row) => cell(row, 0)?.startRow ?? []),
+      filters: state.filters.flatMap((filter) => {
+        const range = shiftBounds(filter.range, specs)
+        if (!range) return []
+        const columns = filter.columns.flatMap((column) => {
+          const { startRow, startColumn } = filter.range
+          const moved = cell(startRow, startColumn + column.colId)
+          return moved ? [{ ...column, colId: moved.startColumn - range.startColumn }] : []
+        })
+        return [{ ...filter, range, columns }]
+      }),
+      tables: state.tables.flatMap((table) => {
+        const range = shiftBounds(table.range, specs)
+        return range ? [{ ...table, range }] : []
+      }),
+      hiddenRows,
       rowOutline: new Map(
         [...state.rowOutline].flatMap(([row, level]) => {
           const moved = cell(row, 0)
@@ -92,10 +165,8 @@ export function payloadFileSheets(
           return moved ? [[moved.startColumn, level] as const] : []
         }),
       ),
-      notes: state.notes.flatMap((note) => {
-        const moved = cell(note.row, note.column)
-        return moved ? [{ ...note, row: moved.startRow, column: moved.startColumn }] : []
-      }),
+      notes,
+      links,
     })
   }
   return out
@@ -184,32 +255,55 @@ export async function expandConvertToValues(
 }
 
 /**
- * A sort over rows with formulas, which the gateway refuses, becomes the cell writes of
- * the sorted block when every formula stays in its own row (xlsx-sort.ts). A block
- * without formulas is the gateway's own sortRange. Formula keys are the values the
- * engine computes from the file, so cells an earlier op of the batch edited disqualify.
+ * What an op that writes values and formulas to other cells would lose of its source, or undefined.
+ * `now` gives where the batch has put an area of the file.
  */
-export async function expandFormulaSort(
+export function lostByMove(
+  op: NormalizedOp,
+  { richCells, arrays }: SheetFileState,
+  now: (area: RangeBounds) => RangeBounds | null,
+): string | undefined {
+  const source = parseRange(String(op.source ?? op.range))
+  const taken = (area: RangeBounds) => {
+    const at = now(area)
+    return at && areasOverlap(at, source) ? at : undefined
+  }
+  const name = (at: RangeBounds) => formatAddress(at.startRow, at.startColumn)
+  for (const cell of richCells) {
+    const at = taken(cell)
+    if (at)
+      return `${name(at)} holds a picture or linked data that ${op.op} would lose. Leave its cells out.`
+  }
+  // these paste results
+  if (op.op === 'copyRange' && (op.paste === 'values' || op.filterColumn !== undefined)) return
+  for (const { range, spills } of arrays) {
+    // a sort moves the file's own cell, an array in one cell too
+    if (op.op === 'sortRange' && rangeCellCount(range) === 1) continue
+    const at = taken(range)
+    const firstOnly =
+      at &&
+      Math.min(at.endRow, source.endRow) === at.startRow &&
+      Math.min(at.endColumn, source.endColumn) === at.startColumn
+    if (at && !(spills && firstOnly))
+      return `${name(at)} is an array formula or data table, and ${op.op} would leave values or an ordinary formula. Leave its cells out.`
+  }
+  return undefined
+}
+
+/**
+ * The rows a sortRange takes (xlsx-sort.ts). Formula keys are the values the engine computes
+ * from the file, so cells an earlier op of the batch edited disqualify.
+ */
+export async function resolveSort(
   op: NormalizedOp,
   before: WorkbookSnapshot,
   current: WorkbookSnapshot,
   namesById: Record<string, string>,
   sourcePath: string | undefined,
-): Promise<NormalizedOp[]> {
+  file: WorkbookFileState,
+  ops: readonly BatchOp[],
+): Promise<SortRows> {
   const index = op.__index
-  const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
-  if (!parsed.success || parsed.data.op !== 'sort_range') return [op]
-  const { sheetId, range, byColumn, order, thenBy, hasHeader } = parsed.data
-  let bounds
-  try {
-    bounds = parseRange(range)
-  } catch {
-    return [op]
-  }
-  const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
-  if (!rangeAddresses(bounds).some((address) => cells[address]?.formula)) return [op]
-  const sheetName =
-    current.sheets.find((s) => s.id === sheetId)?.name ?? namesById[sheetId] ?? sheetId
   const reject = (message: string): never => {
     throw new CliError(
       EXIT.usage,
@@ -218,12 +312,55 @@ export async function expandFormulaSort(
       OP_REJECTED,
     )
   }
+  const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
+  if (!parsed.success) return reject(describeError(parsed.error))
+  const { sheetId, range, byColumn, order, thenBy, hasHeader } = parsed.data as Extract<
+    WorkbookOperation,
+    { op: 'sort_range' }
+  >
+  let bounds: RangeBounds
+  try {
+    bounds = parseRange(range)
+  } catch (err) {
+    return reject(describeError(err))
+  }
+  if (rangeCellCount(bounds) > MAX_RANGE_OP_CELLS)
+    reject(`sortRange covers more than ${MAX_RANGE_OP_CELLS} cells. Sort a smaller range.`)
+  const target = current.sheets.find((s) => s.id === sheetId)
+  const cells = target?.cells ?? {}
+  const sheetName = target?.name ?? namesById[sheetId] ?? sheetId
+  const state = file.sheets.get(namesById[sheetId] ?? sheetName)
+  const excluded = new Set<number>()
+  if (state?.hiddenRows.length) {
+    const sheet = before.sheets.find((s) => s.id === sheetId)
+    const shifts = shiftsAfter(ops, -1, sheetId).filter((s) => s.axis === 'row')
+    // Excel marks both manual and filtered rows hidden. Only the latter stay put.
+    for (const filter of state.filters.map(fileFilterDraft)) {
+      const failed = new Set(filteredRows(filter, sheet, file.date1904 === true))
+      const unread = isUnread(filter)
+      for (const row of state.hiddenRows) {
+        if (
+          !failed.has(row) &&
+          !(unread && row > filter.range.startRow && row <= filter.range.endRow)
+        )
+          continue
+        const shifted = shifts.reduce<number | null>(
+          (at, s) => (at === null ? null : shiftIndex(at, s)),
+          row,
+        )
+        if (shifted !== null) excluded.add(shifted)
+      }
+    }
+  }
   let values: Map<string, { value: unknown; isError: boolean }> | undefined
   const keyColumns = [byColumn, ...(thenBy ?? []).map((key) => key.column)]
   const formulaKey = keyColumns.find((column) => {
     const at = parseAddress(`${column}1`).column
     return rangeAddresses(bounds).some(
-      (address) => cells[address]?.formula && parseAddress(address).column === at,
+      (address) =>
+        cells[address]?.formula &&
+        parseAddress(address).column === at &&
+        !excluded.has(parseAddress(address).row),
     )
   })
   if (formulaKey !== undefined) {
@@ -241,9 +378,10 @@ export async function expandFormulaSort(
   }
   setSortLocale(regionLocale())
   try {
-    const writes = sortWithFormulas(
+    const sorted = sortedRows(
       { range, byColumn, order, ...(thenBy ? { thenBy } : {}), hasHeader },
       sheetName,
+      excluded,
       (address) => cells[address] ?? { value: null },
       (address) => {
         const { row, column } = parseAddress(address)
@@ -253,11 +391,18 @@ export async function expandFormulaSort(
         return v && !v.isError ? (v.value as string | number | boolean | null) : null
       },
     )
-    return writes.map((w) =>
-      'formula' in w
-        ? { op: 'setFormula', sheetId, address: w.address, formula: w.formula, __index: index }
-        : { op: 'setCell', sheetId, address: w.address, value: w.value, __index: index },
-    )
+    // The save moves cells but leaves merges in place, hiding values under their anchors.
+    const { area, rows } = sorted
+    for (const merge of target?.merges ?? []) {
+      const block = parseRange(merge)
+      if (!areasOverlap(area, block)) continue
+      const end = Math.min(area.endRow, block.endRow)
+      for (let row = Math.max(area.startRow, block.startRow); row <= end; row++) {
+        if (rows[row - area.startRow] !== row)
+          throw new Error(`${range} overlaps the existing merged range ${merge}.`)
+      }
+    }
+    return sorted
   } catch (err) {
     return reject(describeError(err))
   }
@@ -466,7 +611,7 @@ export function normalizeOp(
     })
   if (!NO_SHEET.has(op.op)) {
     nameToId(op, 'sheet', 'sheetId')
-    if (op.sheetId === undefined) op.sheetId = fallbackId
+    if (op.sheetId === undefined && !VISUAL_OPS.has(op.op)) op.sheetId = fallbackId
   }
   rejectUnknownField(op, index)
   return op
@@ -502,6 +647,7 @@ function rejectMalformedFormulas(op: NormalizedOp, index: number): void {
 /** A misspelt field (colour for color) is refused with the closest one, as design apply does. */
 function rejectUnknownField(op: NormalizedOp, index: number): void {
   const { __index: _index, ...fields } = op
+  if (VISUAL_OPS.has(op.op)) delete fields.sheetId
   const hit = unknownOpField(fields)
   if (!hit) return
   const known = hit.known

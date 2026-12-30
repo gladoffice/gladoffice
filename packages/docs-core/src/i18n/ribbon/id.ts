@@ -645,6 +645,8 @@ export const id = {
   ribbonTocNoHeadings: 'Tidak ada judul (Judul 1-6) di dokumen, daftar isi tidak dapat dibuat.',
   ribbonTocNotFound:
     'Tidak ditemukan bidang daftar isi untuk diperbarui; sisipkan dahulu dengan tombol "Daftar Isi".',
+  ribbonTocFieldUnread:
+    'Daftar isi tidak diperbarui: markah atau tingkat yang disebut bidangnya tidak dapat dibaca.',
   ribbonTocFieldLabel: 'Bidang daftar isi',
   ribbonIndexFieldLabel: 'Bidang indeks',
   ribbonFootnote: 'Sisipkan Catatan Kaki',
@@ -819,6 +821,16 @@ export const id = {
   ribbonAcceptTip: 'Terima perubahan (total {count})',
   ribbonAcceptOne: 'Terima Perubahan Ini',
   ribbonAcceptAll: 'Terima Semua Perubahan',
+  ribbonAlsoIn: 'Juga di: {places}',
+  ribbonAlsoHeaders: 'header',
+  ribbonAlsoFooters: 'footer',
+  ribbonAlsoFootnotes: 'catatan kaki',
+  ribbonAlsoEndnotes: 'catatan akhir',
+  ribbonAlsoComments: 'komentar',
+  ribbonAlsoBody: 'kotak teks, tabel, dan bagian',
+  ribbonAlsoStyles: 'gaya',
+  ribbonAlsoLists: 'definisi daftar',
+  ribbonAlsoBlocks: 'blok penyusun',
   ribbonReject: 'Tolak',
   ribbonRejectTip: 'Tolak perubahan (total {count})',
   ribbonRejectOne: 'Tolak Perubahan Ini',
@@ -954,6 +966,11 @@ export const id = {
   ribbonSelectCell: 'Pilih Sel',
   ribbonRowHeightIs: 'Tinggi baris adalah',
   ribbonReadOnlyEdit: 'Dokumen hanya baca; tabel tidak dapat diubah',
+  ribbonNestedUntracked: 'Lacak Perubahan tidak merekam pengeditan dalam tabel bersarang.',
+  ribbonCellLocked:
+    'Sel tabel ini tidak dapat diedit di sini karena berisi tabel lain atau perubahan yang dilacak. Perubahan yang dilacak dapat diterima atau ditolak terlebih dahulu.',
+  ribbonCellMarks:
+    'Sel tabel ini tidak dapat diedit di sini karena berisi tanda catatan kaki, persamaan, atau panduan fonetik.',
   ribbonEditPictureInTab: 'Edit gambar di tab baru',
   ribbonEditInSvgVector: 'Edit di editor vektor SVG',
   ribbonOpenInNewTab: 'Buka di tab baru',

@@ -32,7 +32,7 @@
     {
       "glyph": "presentation",
       "title": "Mode Présentateur",
-      "text": "Présenter affiche les diapositives actuelle et suivante, vos notes, le numéro de diapositive et le temps écoulé ; le public voit les diapositives dans une seconde fenêtre."
+      "text": "Une nouvelle fenêtre affiche les diapositives actuelle et suivante, vos notes, le numéro de diapositive et le temps écoulé, tandis que le public voit les diapositives dans la fenêtre d’origine."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "message-square-text",
       "title": "Images, commentaires et recherche et remplacement",
-      "text": "Laissez des commentaires sur les diapositives et recherchez ou remplacez du texte dans toute la présentation. La barre d’outils de l’image propose **Supprimer l’arrière-plan** : la suppression en un clic repère le sujet avec U²-Net, modèle d’IA exécuté sur votre appareil (environ 5 Mo téléchargés une fois depuis le site de GladOffice). **Modifier l’image** ouvre l’[application Image](apps/image) par-dessus la diapositive."
+      "text": "Laissez des commentaires sur les diapositives et recherchez ou remplacez du texte dans toute la présentation. La barre d’outils d’une image propose **Supprimer l’arrière-plan**, dont la suppression en un clic repère le sujet avec U²-Net, un modèle d’IA exécuté sur votre appareil (environ 5 ou 7 Mo, téléchargés une fois depuis le site de GladOffice), et **Modifier l’image**, qui ouvre l’[application Image](apps/image) par-dessus la diapositive."
     },
     {
       "glyph": "shield-check",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Le mode Présentateur nécessite-t-il deux écrans ?",
-      "a": "Non, mais il est conçu pour cela. La vue du public s’ouvre dans sa propre fenêtre ; déplacez-la vers le projecteur et appuyez sur F pour le plein écran."
+      "a": "Non, mais il est conçu pour cela. Vos notes s’ouvrent dans une nouvelle fenêtre. Déplacez la fenêtre d’origine vers le projecteur et appuyez-y sur F pour le plein écran."
     },
     {
       "q": "Le public peut-il saisir des nombres dans une diapositive ?",

@@ -48,7 +48,7 @@
     {
       "glyph": "file-output",
       "title": "Lưu dưới dạng SVG, PNG hoặc PDF",
-      "text": "Lưu dưới dạng ghi các lớp đang hiển thị trên nền bạn chọn, với màu đường thật. PDF là một trang vectơ khổ A3. PNG có cạnh dài 4096 px."
+      "text": "Lưu dưới dạng ghi các lớp đang hiển thị trên nền bạn chọn, với màu đường thật. PDF là một trang vectơ dài bằng tờ A3. PNG có cạnh dài 4096 px."
     }
   ],
   "sections": [

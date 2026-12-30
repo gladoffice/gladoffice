@@ -98,6 +98,17 @@ it('an early paste is kept and lands before text typed after it, as one Undo ste
   expect(editor.state.doc.textContent).toBe('Axy')
 })
 
+it('two quick pastes undo separately once the paste handler has loaded', async () => {
+  const { editor, paste } = await open()
+  arrive()
+  await pasteCode.load()
+  paste('', 'one')
+  paste('', 'two')
+  expect(editor.state.doc.textContent).toBe('onetwo')
+  editor.commands.undo()
+  expect(editor.state.doc.textContent).toBe('one')
+})
+
 it('two early pastes keep their order, each its own Undo step', async () => {
   const { editor, paste, type, ready } = await open('A')
   paste(b('1'))

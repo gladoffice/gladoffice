@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use std::cmp::Ordering;
 
 use crate::constants::{LAST_COLUMN, LAST_ROW};
@@ -8,7 +10,7 @@ use crate::{
 };
 
 impl<'a> Model<'a> {
-    fn for_each_value<F>(
+    pub(crate) fn for_each_value<F>(
         &mut self,
         args: &[Node],
         cell: CellReferenceIndex,
@@ -120,12 +122,12 @@ impl<'a> Model<'a> {
                     f(value);
                 }
                 CalcResult::Boolean(value) => {
-                    if !matches!(arg, Node::ReferenceKind { .. }) {
-                        f(if value { 1.0 } else { 0.0 });
-                    }
+                    f(if value { 1.0 } else { 0.0 });
                 }
                 CalcResult::String(value) => {
-                    if !matches!(arg, Node::ReferenceKind { .. }) {
+                    if matches!(arg, Node::ReferenceKind { .. }) {
+                        f(0.0);
+                    } else {
                         if let Some(parsed) = self.cast_number(&value) {
                             f(parsed);
                         } else {
@@ -147,6 +149,7 @@ impl<'a> Model<'a> {
                                 ArrayNode::Boolean(b) => {
                                     f(if b { 1.0 } else { 0.0 });
                                 }
+                                ArrayNode::Empty => {}
                                 ArrayNode::String(_) => {
                                     f(0.0);
                                 }
@@ -481,7 +484,7 @@ impl<'a> Model<'a> {
         }
 
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.statistic_argument(arg, cell) {
                 CalcResult::Number(value) => {
                     accumulate(&mut values, &mut sum, &mut count, value);
                 }

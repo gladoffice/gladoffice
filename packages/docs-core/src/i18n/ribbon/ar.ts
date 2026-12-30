@@ -643,6 +643,8 @@ export const ar = {
   ribbonTocNoHeadings: 'لا توجد عناوين (عنوان 1-6) في المستند، لا يمكن إنشاء جدول محتويات.',
   ribbonTocNotFound:
     'لم يتم العثور على حقل جدول محتويات لتحديثه؛ أدرج جدولاً أولاً باستخدام زر "جدول المحتويات".',
+  ribbonTocFieldUnread:
+    'لم يتم تحديث الجدول: تعذّرت قراءة الإشارة المرجعية أو المستويات المذكورة في حقله.',
   ribbonTocFieldLabel: 'حقل جدول المحتويات',
   ribbonIndexFieldLabel: 'حقل الفهرس',
   ribbonFootnote: 'إدراج حاشية سفلية',
@@ -814,6 +816,16 @@ export const ar = {
   ribbonAcceptTip: 'قبول التغييرات (الإجمالي {count})',
   ribbonAcceptOne: 'قبول هذا التغيير',
   ribbonAcceptAll: 'قبول كافة التغييرات',
+  ribbonAlsoIn: 'توجد أيضًا في: {places}',
+  ribbonAlsoHeaders: 'رؤوس الصفحات',
+  ribbonAlsoFooters: 'تذييلات الصفحات',
+  ribbonAlsoFootnotes: 'الحواشي السفلية',
+  ribbonAlsoEndnotes: 'التعليقات الختامية',
+  ribbonAlsoComments: 'التعليقات',
+  ribbonAlsoBody: 'مربعات النص والجداول والمقاطع',
+  ribbonAlsoStyles: 'الأنماط',
+  ribbonAlsoLists: 'تعريفات القوائم',
+  ribbonAlsoBlocks: 'الكتل الإنشائية',
   ribbonReject: 'رفض',
   ribbonRejectTip: 'رفض التغييرات (الإجمالي {count})',
   ribbonRejectOne: 'رفض هذا التغيير',
@@ -945,6 +957,11 @@ export const ar = {
   ribbonSelectCell: 'تحديد الخلية',
   ribbonRowHeightIs: 'ارتفاع الصف',
   ribbonReadOnlyEdit: 'المستند للقراءة فقط؛ لا يمكن تغيير الجداول',
+  ribbonNestedUntracked: 'لا يسجّل تعقب التغييرات التعديلات في الجداول المتداخلة.',
+  ribbonCellLocked:
+    'لا يمكن تحرير خلية الجدول هذه هنا لأنها تحتوي على جدول آخر أو تغييرات متعقبة. يمكن قبول التغييرات المتعقبة أو رفضها أولًا.',
+  ribbonCellMarks:
+    'لا يمكن تحرير خلية الجدول هذه هنا لأنها تحتوي على علامة حاشية سفلية أو معادلة أو دليل صوتي.',
   ribbonEditPictureInTab: 'تحرير الصورة في علامة تبويب جديدة',
   ribbonEditInSvgVector: 'التحرير في محرر SVG متجه',
   ribbonOpenInNewTab: 'فتح في علامة تبويب جديدة',

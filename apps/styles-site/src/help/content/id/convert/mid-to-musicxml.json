@@ -47,13 +47,13 @@
       "text": "Durasi not ditulis sebagai nilai tertulis terbesar, diikat melintasi ketukan dan garis birama jika diperlukan."
     },
     {
-      "text": "Berkas tanpa tanda mula ditulis dalam C mayor. MusicXML hasil ekspor menamai setiap not tuts hitam sebagai kres, misalnya A kres untuk B mol."
+      "text": "Berkas tanpa tanda mula ditulis dalam C mayor. Not dieja sesuai tangga nada."
     },
     {
-      "text": "Kick, snare, dan hi-hat dari kanal drum ditulis sebagai not; drum lain tidak dibawa."
+      "text": "Kick, snare, hi-hat, tom, simbal, dan perkusi lain ditulis sebagai not."
     },
     {
-      "text": "Tanda kunci, balok penghubung, dan arah tangkai diserahkan kepada program notasi."
+      "text": "Berkas menyertakan tanda kunci. Balok penghubung dan arah tangkai diserahkan kepada program notasi."
     }
   ],
   "sections": [

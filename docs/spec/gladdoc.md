@@ -98,7 +98,8 @@ a file field`), the raw
     them back (a previous save's styles carry over). A `.gladdoc` save never owns
     `workbook.json`, nor a `.gladsheet` save `document.json`. Without a manifest its reader
     reads (a `workbook.json` of `{}`, another package's mimetype) nothing is owned and nothing
-    is removed (`without a previous manifest nothing is removed`, `a workbook.json its reader
+    is removed; a manifest that cannot be read at all fails the open or the save instead
+    (`without a previous manifest nothing is removed`, `a workbook.json its reader
 refuses owns nothing: the save is refused, nothing removed`). Every entry the encoder writes
     is owned by its manifest (`owns every entry the encoder writes`, both codecs, every repo
     sample). A file the manifest does not make its own is never removed (`a file the previous
@@ -117,15 +118,65 @@ refused at an incoming path even with the same bytes`): a later save could remov
     other bytes are someone's, and the save is refused (`a file named by the hash of its bytes
 that holds them already counts as written; any other is refused`, both writers).
   - **A save run again.** A save that fails puts the folder back (Write, below), so running it
-    again goes through. One that could not (the app quit, the grant was withdrawn, a removal
-    failed) leaves files the folder's manifest may not own. Those named by their bytes stop no
+    again goes through. One that could not (the app quit, the grant was withdrawn) leaves files the folder's manifest may not own. Those named by their bytes stop no
     later save; one with another name (a new `text/footnotes.gdt`, a `.glad` page no
     `document.json` lists) is refused with "save under another name" when a save needs its
     path, and a sheet or page its reader finds unlisted refuses every save until it is gone. The
     app's notice names that file, not one of the package's own, and says to save under another
     name or to move it out of the folder; nothing removes it unasked (`a file an interrupted save
-left is named, with what to do about it`, `packages/platform/tests/package-folder.test.ts`) (`a save run again after one that stopped is refused over what it wrote, and leaves no
-marker`, `unpack run again after a save that stopped is refused: save under another name`).
+left is named, with what to do about it`, `packages/platform/tests/package-folder.test.ts`) (`a save run again after one that stopped without a note is refused over what it wrote`, `unpack run again after a save that stopped is refused: save under another name`).
+    Before its first change a save with a new text, one to remove or more than one to change writes a note,
+    `.gladoffice-save`, and removes it when it ends, also when it fails: a line for each text in
+    the order they change, `<sha256> <path>` a new one, `<sha256>=<path>` a replaced one, and
+    `<sha256>-<path>` with the bytes of one it removes; then the time, written anew each minute.
+    For ten minutes from that time the save may still run (another window, the CLI), so its files
+    refuse any other save as above, and the refusal says to wait ten minutes first (`is not told
+from a running one for ten minutes: another save is refused, nothing touched`); after that a later save
+    counts a file the note names as the package's own, only while it holds exactly those bytes
+    (or none yet), so it is written over or removed as any owned file; one that someone put or
+    changed there is theirs and refuses the save as above. The note also says which of them the
+    manifest there does not list, so its reader can be asked without them: the new files as long
+    as that save's manifest is not there, and after it the files it had still to remove (`a save
+the computer went off in`, `at any step, twice even, with a page deleted, changed and new, never
+blocks a later save`). A save looks at the note once more just before it writes its own, and is
+    refused before it touches anything when it is no longer the one it planned with, for another
+    took the same files over (`is taken over by one save only: a second that planned with it too is
+refused, nothing touched`): the app says the folder was changed by another program, as for any
+    file (`changed-on-disk`), the CLI ends with exit 2 and the reason `stale` (`a save refused because
+another began in the folder meanwhile is stale, exit 2`). This is no lock, for a browser's folder
+    offers no step that looks and writes at once: a save whose whole work falls between the other's
+    look and its note is not seen, and the folder can end with a manifest that lists a file the
+    other removed (Known limits, below). Not covered either: a save that stands
+    still for over ten minutes (a computer asleep, two clocks apart) while another, on a second
+    computer, takes its files over, and then goes on. The CLI's own test: `a save run again after
+one that stopped goes through by its note, never over a changed file`. Two saves at once never
+    leave a manifest whose new files are missing (`two saves at once, stopped at every step of both,
+never leave a manifest whose new files are missing`); a file that was there before, which one of
+    them removes while the other still lists it, can be missing (Known limits, below). An audio
+    project's folder has its own writer and no note.
+  - **Opened after a cut-off save** (decision 2026-12-26). A cut leaves the old manifest with new
+    files it does not list and some or all texts replaced, or the new manifest with files still to
+    remove. While the note is there the app and the CLI first leave out new files still empty
+    from creation. If the reader refuses the rest, they leave out all the note marks new or to
+    remove that the manifest does not list. So a new sheet written whole is shown, as a workbook has
+    no list of its sheets, also after a second cut (`a sheet written whole by a cut-off save is
+shown, stays shown through a second cut, and is never deleted`), and a new design page is not:
+    its place is only in the manifest. Every file is whole, each the old one
+    or the new one, so pages of two versions can stand side by side, and a file someone changed
+    since is shown as they left it (`opens with every file whole, old or new, in the app and the
+CLI, and a later save completes it`, `a page someone changed after the cut is shown as they left
+it`, `packages/cli/tests/cut-save.test.ts`). The app says so in one notice (`openedCutOffSave`),
+    the CLI in the warning `save_cut_off`: some pages or sheets may be missing or
+    from before that save, so check the content, then save again (once the note is ten minutes old,
+    above); once per command (`a command that reads the folder twice warns of the cut-off save
+once`). A save that would remove or replace a new file which was written whole and not shown first
+    keeps it in the folder's root as `unsaved-<8 hex of its sha256>-<name>`, which no reader takes
+    for the package's and no save removes: so also when the window that wrote it saves again with
+    the page changed, as a save cannot tell who saw it. A save still running in another window
+    reads the same, as nothing tells the two apart; one that ends during the opening changes
+    nothing in it, for each file is read once (`a save that ends while the folder is read leaves
+the reader one manifest`). Reading writes and removes nothing. Without a note a page or sheet the manifest does not list is refused as before
+    (`without its note a folder with a page the design does not list is refused as before`).
   - **Plan.** Before anything is written it refuses, with "save under another name": a save
     that needs a file to become a folder or a folder a file (`a file that becomes a folder is
 refused, nothing written`, `a folder where a file now goes is refused, nothing written or
@@ -145,32 +196,43 @@ drive or a UNC prefix is refused before anything is written`), as is a file and 
 the folder could not be read back from is refused before anything is written`, `a part past
 the byte limits, its kept line ends counted, is refused before anything is written`).
   - **Write.** `mimetype` first, the manifest last, then the removals once every write has
-    succeeded (`writes mimetype first and the manifest last, removals after`). A save that
+    succeeded (`writes mimetype first and the manifest last, removals after`), the media last of
+    all. A text that cannot be removed fails the save as a failed write does, for a page or sheet
+    the manifest no longer lists would refuse every later save (`a file that cannot be removed
+leaves the folder as it was, and the save goes through later`). A save that
     cannot write every file (a full disk) leaves the folder as it was: the new files go first,
     then each file the save replaces is written once beside itself (`.gladoffice-save-<n>`, a
     dot-file no reader lists) and only once all of them are on disk is each replaced, its copy
     removed just before, so the disk already holds the room. A write that fails, at any of
-    these steps (a full disk, a file another program holds), puts back what was replaced and
-    removes the new files, the copies and the folders the save made (`a save the disk cannot
+    these steps (a full disk, a file another program holds), puts back what was replaced or
+    removed and removes the new files, the copies and the folders the save made (`a save the disk cannot
 hold leaves the folder as it was`, both writers; `a save that meets a file in use leaves the
 folder as it was, and goes through once it is free`; the CLI's `a save that stops while it
-replaces files leaves the folder as it was, and goes through later`). When a file cannot be
-    put back, the new files stay, for the new text may name them (`a stopped save that cannot
-be undone keeps its new files, which the old ones may name`). Both writers share these steps
+replaces files leaves the folder as it was, and goes through later`). What is put
+    back is read before the first write; a file that cannot be read stops the save there. The last
+    change is put back first and the manifest last, so any one fault leaves a complete version, and
+    two never a manifest whose texts are missing (`one fault at any step leaves a complete version`,
+    `two faults at any steps leave no manifest whose texts are missing`). When a file cannot be
+    put back, the error says so and the new files stay, for the new text may name them (`a stopped save that cannot
+be undone keeps its new files, which the old ones may name`), also on a full disk or a missing drive
+    (`a full disk that also stops the way back is said as a folder that may hold both versions`). Both writers share these steps
     (`@gladoffice/platform/folder-writes`). A temporary
     file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
 temporary file name stays short`). Each removal is an owned entry, never recursive; a
+    medium that cannot be removed, or an emptied folder, stays and the save stands; a
     folder goes only when it is left empty (`a folder that gained an entry after the listing is
 left, not removed`, `a folder holding a link is never removed, nor the link`).
   - **Known limits: a folder changed by another program during the save** (owner decision,
     2026-12-07: concurrent hostile processes are out of scope). The folder is checked when the
     save plans (a file the plan reads must still be the one listed: `a package file another
-editor replaced after the plan is never written over`), and the CLI compares every file it
-    read once more before the first write (agent-connector.md, A file changed since it was read),
+editor replaced after the plan is never written over`). Before the first write the CLI
+    compares every file it read once more (agent-connector.md, A file changed since it was read),
+    and a Save in the app the texts it is about to replace or remove (shell.md, A file changed on
+    disk),
     not again before each write, removal or folder creation: a file another
     program saves meanwhile can be overwritten, a folder swapped for a link meanwhile written
     through. A save the app cannot finish or undo is not transactional either: one that stops
-    while it writes (the app quit, the power went) or removes files (a removal refused) leaves
+    while it writes (the app quit, the power went) or removes files leaves
     the folder part written, and may leave a `.gladoffice-save-<n>` copy, which no reader lists
     and the next save writes over. Only save a package folder while nothing else is changing it.
 
@@ -635,13 +697,12 @@ not read`). The CLI lists a folder to at most 100,000 files and folders, a bound
     the listing less the removed files and the folders they leave empty, plus the written files
     and their new folders; `a save never leaves the folder over what a listing walks`; `a save
 that leaves the folder exactly at what a listing walks is made, emptied folders taken off`). A
-    folder the save leaves empty but cannot remove fails the save, named, never a silent
-    success (`a folder the save leaves empty but cannot remove fails the save, named`); a folder
+    folder the save leaves empty but cannot remove stays, named on stderr, and the save stands, for
+    every file is saved by then (`a folder the save leaves empty but cannot remove stays, named, and the save stands`); a folder
     is removed only once it is seen empty, so one the save keeps is never tried, whatever its
     parent's permissions (`a folder the save keeps is never tried, whatever its parent’s
 permissions`); each folder a removal touched is looked at once, deepest first, after all
-    removals, and one it cannot list fails the save, named (`an emptied folder the save cannot
-list fails the save, named`); a concurrent change stays a known limit.
+    removals, and one it cannot list stays the same way (`an emptied folder the save cannot list stays, named, and the save stands`); a concurrent change stays a known limit.
     Every path counts a package's entries one way, its files and the folders that hold
     them (`entryCount`: `a previous package over its entry limit with its folders counted owns
 nothing: nothing removed`). A previous
@@ -747,7 +808,11 @@ note add two notes`, `a saved note keeps its id on the next save, and two import
 reference's, not an earlier line that mentions the id`, `a note whose text is edited keeps its
 id`, `a note deleted and another added elsewhere do not share an id`, `a comment range whose
 comment is gone is a warning`, `names each comment by its last paragraph after a round trip and a
-save` (commentsIds.xml). In `packages/cli/tests/gladdoc-merge.test.ts`, because
+save` (commentsIds.xml). `the true time of a comment` (2026-12-24): `stands on the comment, in no part
+that two branches would both add`, `is passed over by a Word that does not know it, when an older reader
+leaves it there`, `a file <without the ids, without the times, with a time of no comment> keeps the
+parts it has`, `stays in Word's two parts, with the durable ids Word gave the
+comments`. In `packages/cli/tests/gladdoc-merge.test.ts`, because
 the edits go through the CLI's real Docs engine save path:
 `git merge of two branches merges cleanly in at least the scenarios the proof of concept merged, and every clean merge reopens valid`
 (13 scenarios and 2 genuine conflicts in a temporary repository, the real codec, skipped

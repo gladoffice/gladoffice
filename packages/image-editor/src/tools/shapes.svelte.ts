@@ -3,7 +3,6 @@
 // makes a new shape layer with a rectangle, rounded rectangle, ellipse, polygon, star, line or
 // arrow in the dragged box; Shift keeps the box square (a line or arrow: to multiples of 45°).
 // With a shape layer active, the options show and change its fill, stroke and geometry.
-import type { Step } from '../history'
 import { lateText } from '../late/strings.svelte'
 import {
   addShapeLayer,
@@ -35,8 +34,6 @@ const isLine = (kind: ShapeKind) => kind === 'shapeLine' || kind === 'shapeArrow
 
 /** the shape options, shared by the seven shapes of one editor */
 const options = new WeakMap<ToolContext, ShapeState>()
-/** the last option change's step, joined by the next one within a second */
-const lastEdit = new WeakMap<ToolContext, { time: number; step: Step | null }>()
 
 export function shape(kind: ShapeKind): ToolFactory {
   return (ctx): ShapeHandler => {
@@ -82,17 +79,8 @@ export function shape(kind: ShapeKind): ToolFactory {
         void ctx.enqueue(() => {
           const layer = target()
           if (!layer?.shape) return
-          const now = performance.now()
-          const last = lastEdit.get(ctx)
-          const join = last && now - last.time < 1000 ? last.step : null
-          const step = setShape(
-            doc,
-            layer,
-            changedShape(layer.shape, change, settings, foreground),
-            'editShape',
-            join,
-          )
-          lastEdit.set(ctx, { time: performance.now(), step })
+          const next = changedShape(layer.shape, change, settings, foreground)
+          setShape(doc, layer, next, 'editShape', true)
           ctx.recomposite()
         })
       },

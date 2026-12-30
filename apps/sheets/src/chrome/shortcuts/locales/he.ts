@@ -58,5 +58,6 @@ export default {
   scNote: 'הערה',
   scSheet: 'גיליון חדש',
   scCommandSearch: 'חיפוש פקודות',
+  scOpenMenu: 'פתיחת התפריט',
   scRegions: 'מעבר בין הסרגל העליון לעורך',
 } satisfies Record<keyof typeof en, string>

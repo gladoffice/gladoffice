@@ -48,7 +48,7 @@
     {
       "glyph": "file-output",
       "title": "Zapis jako SVG, PNG lub PDF",
-      "text": "Zapisz jako zapisuje widoczne warstwy na wybranym tle, z rzeczywistymi kolorami linii. PDF to jedna wektorowa strona A3. PNG ma 4096 px na dłuższym boku."
+      "text": "Zapisz jako zapisuje widoczne warstwy na wybranym tle, z rzeczywistymi kolorami linii. PDF to jedna wektorowa strona o długości arkusza A3. PNG ma 4096 px na dłuższym boku."
     }
   ],
   "sections": [

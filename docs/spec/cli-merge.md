@@ -10,10 +10,16 @@ picker in Docs is not part of it) and no feature switch.
 
 ## One record (as before)
 
+Like Bulk create, merge trims the name between double braces and matches the whole
+field name, including Unicode letters and internal spaces. Unknown names stay literal
+and count as unresolved (`merge matches Unicode and spaced headings and reports unknown names`).
+
 - `--data` is a JSON object (a file, inline JSON or `-` for stdin). Nested objects flatten to
   dotted keys (`due.date`); the report lists `used_keys`, `unused_keys` and
   `unresolved_placeholders` with location and cause, and `--on-missing error` makes an
   unresolved placeholder an error that writes nothing (`keep`, the default, writes it as it is).
+- Merge includes Word headers, footers, notes, text boxes and comments, slide notes and tables,
+  chart titles in presentations and workbooks, and worksheet print headers and footers.
 - `--password <pw>` opens an encrypted template; every file filled from it is encrypted under the
   same password (docs-encrypted-files.md, CLI and MCP).
 
@@ -38,7 +44,9 @@ picker in Docs is not part of it) and no feature switch.
   properties (page size, margins, headers and footers repeat per record). The first copy's
   package carries the styles, numbering, pictures and the rest; later copies' bookmarks are
   renamed (`name_2`, ids offset) and their paragraph ids dropped so nothing repeats; drawing
-  ids are renumbered by the Office repair every save runs. A join where two bookmarks would
+  ids are renumbered by the Office repair every save runs. Each letter keeps its own
+  filled footnotes, endnotes and comment threads, including reply links. Note separators
+  stay shared (`each letter keeps its own filled notes and comment threads`). A join where two bookmarks would
   still share a name or an id (Word's hidden `_GoBack` aside, kept per record) is refused
   with a suggestion of `--split`; headers and footers, their page numbers too, are shared by
   every record as before. A .pptx or .xlsx template with
@@ -62,6 +70,14 @@ picker in Docs is not part of it) and no feature switch.
   finds the command (the guide search indexes every command's summary and options).
 - **MCP:** `merge`'s `data` takes an object or an array of records, and `split` is a boolean;
   the tool text stays within the tool-list budget.
+
+A repeated row substitutes its fields once. A field split by formatting that cannot be
+expanded is unresolved, including under `--on-missing error`. A key absent from some
+records is still unused if no record used it.
+
+- `repeated rows keep field syntax in supplied text literal`
+- `strict merge refuses a split array field it cannot expand`
+- `unused keys include optional columns no record used`
 
 ## Acceptance
 

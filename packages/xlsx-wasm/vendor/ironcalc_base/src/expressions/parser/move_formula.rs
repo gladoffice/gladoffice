@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use super::{
-    stringify::{stringify_reference, DisplaceData},
+    stringify::{operand, stringify_reference, DisplaceData},
     ArrayNode, Node, Reference,
 };
 use crate::{
@@ -89,6 +91,7 @@ pub(crate) fn to_string_array_node(
     language: &Language,
 ) -> String {
     match node {
+        ArrayNode::Empty => String::new(),
         ArrayNode::Boolean(value) => {
             if *value {
                 language.booleans.r#true.to_uppercase()
@@ -109,6 +112,9 @@ fn to_string_moved(
     language: &Language,
 ) -> String {
     use self::Node::*;
+    let part = |child: &Node, right| {
+        operand(node, child, right, to_string_moved(child, move_context, locale, language))
+    };
     match node {
         BooleanKind(value) => format!("{value}").to_uppercase(),
         NumberKind(number) => format_number_locale(*number, locale),
@@ -369,62 +375,12 @@ fn to_string_moved(
             );
             format!("{s1}:{s2}")
         }
-        OpRangeKind { left, right } => format!(
-            "{}:{}",
-            to_string_moved(left, move_context, locale, language),
-            to_string_moved(right, move_context, locale, language),
-        ),
-        OpConcatenateKind { left, right } => format!(
-            "{}&{}",
-            to_string_moved(left, move_context, locale, language),
-            to_string_moved(right, move_context, locale, language),
-        ),
-        OpSumKind { kind, left, right } => format!(
-            "{}{}{}",
-            to_string_moved(left, move_context, locale, language),
-            kind,
-            to_string_moved(right, move_context, locale, language),
-        ),
-        OpProductKind { kind, left, right } => {
-            let x = match **left {
-                OpSumKind { .. } => format!(
-                    "({})",
-                    to_string_moved(left, move_context, locale, language)
-                ),
-                CompareKind { .. } => format!(
-                    "({})",
-                    to_string_moved(left, move_context, locale, language)
-                ),
-                _ => to_string_moved(left, move_context, locale, language),
-            };
-            let y = match **right {
-                OpSumKind { .. } => format!(
-                    "({})",
-                    to_string_moved(right, move_context, locale, language)
-                ),
-                CompareKind { .. } => format!(
-                    "({})",
-                    to_string_moved(right, move_context, locale, language)
-                ),
-                OpProductKind { .. } => format!(
-                    "({})",
-                    to_string_moved(right, move_context, locale, language)
-                ),
-                UnaryKind { .. } => {
-                    format!(
-                        "({})",
-                        to_string_moved(right, move_context, locale, language)
-                    )
-                }
-                _ => to_string_moved(right, move_context, locale, language),
-            };
-            format!("{x}{kind}{y}")
-        }
-        OpPowerKind { left, right } => format!(
-            "{}^{}",
-            to_string_moved(left, move_context, locale, language),
-            to_string_moved(right, move_context, locale, language),
-        ),
+        OpRangeKind { left, right } => format!("{}:{}", part(left, false), part(right, true)),
+        OpConcatenateKind { left, right } => format!("{}&{}", part(left, false), part(right, true)),
+        CompareKind { kind, left, right } => format!("{}{kind}{}", part(left, false), part(right, true)),
+        OpSumKind { kind, left, right } => format!("{}{kind}{}", part(left, false), part(right, true)),
+        OpProductKind { kind, left, right } => format!("{}{kind}{}", part(left, false), part(right, true)),
+        OpPowerKind { left, right } => format!("{}^{}", part(left, false), part(right, true)),
         InvalidFunctionKind { name, args } => {
             move_function(name, args, move_context, locale, language)
         }
@@ -476,21 +432,9 @@ fn to_string_moved(
         DefinedNameKind((name, ..)) => name.to_string(),
         TableNameKind(name) => name.to_string(),
         WrongVariableKind(name) => name.to_string(),
-        CompareKind { kind, left, right } => format!(
-            "{}{}{}",
-            to_string_moved(left, move_context, locale, language),
-            kind,
-            to_string_moved(right, move_context, locale, language),
-        ),
         UnaryKind { kind, right } => match kind {
-            OpUnary::Minus => format!(
-                "-{}",
-                to_string_moved(right, move_context, locale, language)
-            ),
-            OpUnary::Percentage => format!(
-                "{}%",
-                to_string_moved(right, move_context, locale, language)
-            ),
+            OpUnary::Minus => format!("-{}", part(right, true)),
+            OpUnary::Percentage => format!("{}%", part(right, true)),
         },
         ErrorKind(kind) => format!("{kind}"),
         ParseErrorKind {

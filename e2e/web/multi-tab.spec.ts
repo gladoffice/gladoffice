@@ -28,6 +28,33 @@ async function recoveryText(page: Page): Promise<string | null> {
 /** The tabs of the stored session (shell.session), as the next window restores them. */
 const sessionTabs = async (page: Page) => (await savedSession(page)).tabs
 
+test('a second window opens while the first stores a very large recovery copy', async ({
+  context,
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('.create-grid')).toBeVisible()
+  // a write that goes on, as of many parts: each request is made as the last one ends
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('gladoffice-browser-v1')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const store = open.result.transaction('settings', 'readwrite').objectStore('settings')
+          const go = () => {
+            store.get('none').onsuccess = go
+            resolve()
+          }
+          go()
+        }
+      }),
+  )
+  const second = await context.newPage()
+  await second.goto('/')
+  await expect(second.locator('.create-grid')).toBeVisible()
+})
+
 /** The strip of a window whose file another window edits (shell.md, Same file in several windows). */
 const openElsewhere = (page: Page) => page.locator('[data-open-elsewhere]')
 

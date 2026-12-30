@@ -6,14 +6,15 @@
  * A file's rule comes back as the same model, and the editor's and the CLI's readers describe
  * it in the same words.
  */
+import { formatCellValue } from './number-format'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { DvRule } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { dvListText, typedChoices, univerListText } from '@gladoffice/xlsx-gateway/glad/dv-list'
 
 /** Univer's DataValidationErrorStyle: INFO 0, STOP 1, WARNING 2 */
 export const DV_ERROR_STYLES = { information: 0, stop: 1, warning: 2 } as const
 
-/** Excel's lengths, which the op's schema (`dvRuleSchema`) has too: a list joined by commas, and the texts */
-export const DV_LIST_MAX = 255
+/** Excel's lengths, which the op's schema (`dvRuleSchema`) has too */
 export const DV_TEXT_MAX = { errorTitle: 32, error: 255, promptTitle: 32, prompt: 255 } as const
 
 /**
@@ -39,14 +40,13 @@ export function serial1904(iso: string): string {
   return days >= 0 ? String(days) : iso
 }
 
-/** The date, with its time if it has one, that a 1904-dated workbook's serial is; other text as it is */
-export function iso1904(serial: string): string {
+export function validationDate(serial: string, date1904: boolean): string {
   const days = serial.trim() ? Number(serial) : NaN
   // Excel's last day, 9999-12-31
-  if (!(days >= 0 && days < 2_957_004)) return serial
-  const seconds = Math.round(days * 86_400)
-  const iso = new Date(Date.UTC(1904, 0, 1) + seconds * 1000).toISOString()
-  return seconds % 86_400 ? `${iso.slice(0, 10)} ${iso.slice(11, 19)}` : iso.slice(0, 10)
+  if (!(days >= 0 && days < (date1904 ? 2_957_004 : 2_958_466))) return serial
+  return formatCellValue(Number.isInteger(days) ? 'yyyy-mm-dd' : 'yyyy-mm-dd hh:mm:ss', days, {
+    date1904,
+  })
 }
 
 function criteria(rule: DvRule): Record<string, unknown> {
@@ -54,7 +54,7 @@ function criteria(rule: DvRule): Record<string, unknown> {
     case 'list':
       return {
         type: 'list',
-        formula1: rule.values.join(','),
+        formula1: univerListText(rule.values.join(',')),
         showDropDown: rule.showDropdown ?? true,
       }
     case 'listRef':
@@ -248,12 +248,13 @@ export function resolveDvListSource(source: string, file?: DvListSourceContext):
 /**
  * Excel ignores the spaces around a literal list's items (`"Yes, No"`), Univer splits on the
  * bare comma; a quote is doubled on write, so it is undoubled here or each save grows it.
+ * Up to dev.4 a list typed in the panel was saved as Univer's JSON: it reads as its choices.
  */
-function trimListItems(items: string): string {
-  return items
-    .split(',')
-    .map((item) => item.trim().replaceAll('""', '"'))
-    .join(',')
+function trimListItems(literal: string): string {
+  const text = literal.replaceAll('""', '"')
+  if (typedChoices(text)?.length) return dvListText(text) ?? text
+  const items = text.split(',').map((item) => item.trim())
+  return univerListText(items.join(','))
 }
 
 interface DvModelRead {
@@ -271,9 +272,11 @@ interface DvModelRead {
 }
 
 export function dvRuleSummary(rule: DvModelRead): string {
-  const parts = [rule.type, rule.operator, rule.formula1, rule.formula2].filter(
-    (part) => part !== undefined && part !== '',
-  )
+  const { formula1 = '' } = rule
+  const criteria = rule.type?.startsWith('list')
+    ? [dvListText(formula1) ?? formula1]
+    : [rule.operator, formula1, rule.formula2]
+  const parts = [rule.type, ...criteria].filter((part) => part !== undefined && part !== '')
   return [parts.join(' '), ...dvMessages(rule)].join('; ')
 }
 

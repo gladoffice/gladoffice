@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { pageObject } from '@/engine/pdfdoc/page-labels';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore, RECT_TOOLS } from '@/app/stores/viewStore';
   import PageView from './PageView.svelte';
@@ -10,6 +11,7 @@
   import { annotationStore } from '@/app/stores/annotationStore';
   import { formStore } from '@/app/forms/formActions';
   import { deviceRectToPage } from '@/engine/pdfium/coords';
+  import type { PageInfo } from '@/engine/pdfium/document';
   import { protectActions } from '@/app/protect/protectActions';
   import '@/web-svelte/view-controls.css';
   import {
@@ -82,6 +84,10 @@
   let pendingRestore: ReturnType<typeof readReadingPosition> = null;
   let anchor: { page: number; fraction: number } | null = null;
   let previousLayout: ReturnType<typeof layoutRows>;
+  const anchorTop = (at: { page: number; fraction: number }) => {
+    const row = layout.rows[layout.rowForPage[Math.min(pages.length - 1, at.page)] ?? 0]!;
+    return Math.max(0, row.top + at.fraction * row.height - PADDING);
+  };
 
   // Restore preferences only once per file identity, after real measurement.
   $effect(() => {
@@ -148,11 +154,7 @@
       const row = layout.rows[layout.rowForPage[saved.page] ?? 0]!;
       el.scrollTop = Math.max(0, row.top + saved.fraction * row.height - PADDING);
       pendingRestore = null;
-    } else if (previousLayout !== layout && anchor) {
-      const page = Math.min(pages.length - 1, anchor.page);
-      const row = layout.rows[layout.rowForPage[page] ?? 0]!;
-      el.scrollTop = Math.max(0, row.top + anchor.fraction * row.height - PADDING);
-    }
+    } else if (previousLayout !== layout && anchor) el.scrollTop = anchorTop(anchor);
     previousLayout = layout;
     scrollTop = el.scrollTop;
   });
@@ -354,7 +356,12 @@
         if (rect) uiStore.getState().openDialog('link', { pageIndex: b.page, rect });
       } else if (tool === 'sign') {
         // A click without a drag asks for an invisible signature.
-        uiStore.getState().openDialog('sign', { pageIndex: b.page, ...(rect ? { rect } : {}) });
+        uiStore
+          .getState()
+          .openDialog(
+            'sign',
+            rect ? { pageObject: pageObject(doc, b.page), rect } : { pageIndex: b.page },
+          );
       } else if (tool === 'redact-area') {
         if (rect) void protectActions.markArea(b.page, rect);
       }
@@ -371,8 +378,37 @@
     panning = false;
   };
 
-  const windowTop = $derived(scrollTop - viewportHeight * NEAR_FACTOR);
-  const windowBottom = $derived(scrollTop + viewportHeight * (1 + NEAR_FACTOR));
+  // A new layout is scrolled to its place only once its frames are made: until then `scrollTop` is
+  // the old layout's.
+  const windowAt = $derived.by(() => {
+    const at = scrollTop;
+    if (previousLayout === layout || !anchor || !pages.length || pendingRestore) return at;
+    return Math.min(anchorTop(anchor), Math.max(0, layout.total - viewportHeight));
+  });
+  const windowTop = $derived(windowAt - viewportHeight * NEAR_FACTOR);
+  const windowBottom = $derived(windowAt + viewportHeight * (1 + NEAR_FACTOR));
+  // A page that goes takes the box typed in with it, and the typing after that.
+  let focusedPage = $state(-1);
+  const onFocusIn = (e: FocusEvent) => {
+    const page = (e.target as Element).closest<HTMLElement>('[data-page]');
+    focusedPage = page ? Number(page.dataset.page) : -1;
+  };
+  const onFocusOut = (e: FocusEvent) => {
+    // the box is still the active one when it is the window that lost the focus
+    if (e.target !== document.activeElement) focusedPage = -1;
+  };
+  const isNear = (info: PageInfo, i: number) => {
+    if (i === focusedPage) return true;
+    const top = layout.tops[i] ?? 0;
+    return top + Math.round(info.height * zoom) >= windowTop && top <= windowBottom;
+  };
+  // 2,000 frames took 0.3 s to lay out after each operation. A page with comments keeps its frame:
+  // its margin sets the row's height and may hold a reply being written.
+  const framed = $derived(
+    pages.flatMap((info, i) =>
+      isNear(info, i) || pageComments[i] || bandRect?.page === i ? [{ info, i }] : [],
+    ),
+  );
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_static_element_interactions -->
@@ -383,6 +419,8 @@
   onpointermove={onPointerMove}
   onpointerup={onPointerUp}
   onpointercancel={onPointerCancel}
+  onfocusin={onFocusIn}
+  onfocusout={onFocusOut}
   data-testid="page-stage"
   tabindex={0}
   data-pdf-night={night}
@@ -395,11 +433,10 @@
     style:width={`${layout.width}px`}
     style:min-width="100%"
   >
-    {#each pages as info, i (info.index)}
+    {#each framed as { info, i } (i)}
       {@const top = layout.tops[i] ?? 0}
       {@const h = Math.round(info.height * zoom)}
-      {@const visible = top + h >= scrollTop && top <= scrollTop + viewportHeight}
-      {@const active = top + h >= windowTop && top <= windowBottom}
+      {@const visible = top + h >= windowAt && top <= windowAt + viewportHeight}
       <div
         class="slot"
         style:top={`${top}px`}
@@ -421,7 +458,7 @@
           {info}
           {zoom}
           revision={pageRevisions[i] ?? 0}
-          {active}
+          active={isNear(info, i)}
           priority={visible ? 0 : 1}
           {dpr}
           {editing}

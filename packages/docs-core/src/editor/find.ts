@@ -6,7 +6,7 @@
  * functions over ProseMirror documents so the panel stays thin and testable.
  */
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { composedText } from '@gladoffice/platform/composed-text'
+import { composedText, WORD_CHAR } from '@gladoffice/platform/composed-text'
 import { SLICE_BUDGET_MS } from '../slice-budget'
 
 export type FindMode = 'literal' | 'wildcard' | 'regex'
@@ -51,14 +51,13 @@ export const RESULTS_LIST_CAP = 500
 /** above this many hits only the active one is decorated (decorating thousands of ranges stalls typing) */
 export const HIGHLIGHT_CAP = 2000
 
-const WORD_CHAR = '[\\p{L}\\p{N}_]'
 /** flattened stand-in for a non-text leaf (image, field, note mark): never part of a match */
 export const LEAF_CHAR = '\u0000'
 /** flattened stand-in for a hard break; `^l` finds it, `?` / `*` do not */
 export const BREAK_CHAR = '\n'
 /** wildcard `?`: any character that is not a leaf or a break */
 const ANY_CHAR = '[^\\u0000\\n]'
-const isWordChar = (ch: string | undefined) => !!ch && /[\p{L}\p{N}_]/u.test(ch)
+const isWordChar = (ch: string | undefined) => !!ch && WORD_CHAR.test(ch)
 /** the whole character (code point) at or before a UTF-16 index, not half a surrogate pair */
 const charAt = (s: string, i: number) =>
   i < s.length ? String.fromCodePoint(s.codePointAt(i)!) : undefined
@@ -247,10 +246,10 @@ export function wildcardToRegExp(
         out += '+'
         break
       case '<':
-        out += `(?<!${WORD_CHAR})(?=${WORD_CHAR})`
+        out += `(?<!${WORD_CHAR.source})(?=${WORD_CHAR.source})`
         break
       case '>':
-        out += `(?<=${WORD_CHAR})(?!${WORD_CHAR})`
+        out += `(?<=${WORD_CHAR.source})(?!${WORD_CHAR.source})`
         break
       case '(':
         depth++

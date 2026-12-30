@@ -306,6 +306,8 @@ export default {
   pickerFailedDownload:
     'Dialog pro uložení v prohlížeči se neotevřel, proto se místo toho stahuje „{name}“. Zkontrolujte stažené soubory v prohlížeči.',
   savedName: '„{name}“ uloženo.',
+  savedWithoutFonts:
+    'Uloženo. Na jiných zařízeních se mohou zobrazit jiná písma, protože se nepodařilo vložit {fonts}.',
   downloadedButNoRecovery:
     'Stahování začalo, ale kopii pro obnovení v prohlížeči se nepodařilo aktualizovat: {error}',
   savedButNoRecovery:
@@ -335,6 +337,8 @@ export default {
   convertReasonTooLong: 'Převod trval příliš dlouho',
   convertReasonNoVideo: 'Tento prohlížeč nedokáže exportovat video',
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
+  errorDiskFull:
+    'Disk je plný. Uvolněte místo a zkuste to znovu, nebo uložte otevřený dokument jinam pomocí příkazu Uložit jako.',
   languageSaveFailed: 'Tento prohlížeč nedovoluje uložit volbu jazyka.',
   recoveryAvailable: 'K dispozici je místní kopie pro obnovení „{name}“.',
   recoveryAvailableMany: 'Neuložená práce z dřívější relace. Počet dokumentů: {n}.',
@@ -342,11 +346,17 @@ export default {
   discardRecovery: 'Zahodit',
   restored:
     'Obnoveno souborů z místních kopií: {n}. Uložte kopii, abyste si práci ponechali i mimo tento prohlížeč.',
+  openedWithoutChanges:
+    'Otevřeno bez posledních změn, protože se nenašla žádná kopie pro obnovení: {names}.',
   safariKeepsCopies:
     'Safari uchovává neuložené kopie 7 dní; nainstalujte aplikaci, aby zůstaly uložené.',
   restoreTabsFailed: 'Otevřené karty se nepodařilo obnovit: {error}',
   tabsNotReopened:
     'Znovu neotevřeno: {names}. Otevřete z oblasti „Nedávné soubory“; prohlížeč může požádat o oprávnění.',
+  openedStoredCopy:
+    'Nepodařilo se přečíst: {names}. Místo toho se otevřela kopie uchovávaná aplikací GladOffice; soubor může být novější.',
+  openedCutOffSave:
+    'Poslední uložení bylo přerušeno: {names}. Některé stránky nebo listy mohou chybět nebo být z doby před ním. Zkontrolujte obsah a potom znovu uložte. Ty chybějící zůstanou ve složce.',
   updateReady:
     'Je k dispozici nová verze GladOffice. Načtěte stránku znovu, abyste mohli novou verzi používat.',
   newVersionReload:
@@ -546,6 +556,8 @@ export default {
     'AppImage: nejdřív ve vlastnostech souboru povolte jeho spouštění jako programu.',
   installWindowsNote:
     'Zatím nepodepsáno: pokud Windows zobrazí upozornění, zvolte Další informace › Přesto spustit.',
+  installMacNote:
+    'Zatím nepodepsáno, jen pro čipy Apple: pokud ji macOS zablokuje, zavřete upozornění a pak zvolte Nastavení systému › Soukromí a zabezpečení › Přesto otevřít.',
   installMetered: 'Toto připojení může být zpoplatněno podle objemu dat. Stáhnout nyní asi {size}?',
   installDownload: 'Stáhnout',
   installNotNow: 'Teď ne',
@@ -624,6 +636,8 @@ export default {
     'Nainstalováno z balíčku .deb: nové verze instaluje správce aktualizací v systému.',
   appUpdatesDebManual:
     'Nainstalováno z balíčku .deb: GladOffice upozorní na novou verzi a odkáže na její stažení.',
+  appUpdatesDmgManual:
+    'Nainstalováno ze souboru .dmg: GladOffice upozorní na novou verzi a odkáže na její stažení.',
   updateSettingTitle: 'Jak se má GladOffice aktualizovat?',
   updateSettingMode_auto: 'Vyhledávat a instalovat automaticky (doporučeno)',
   updateSettingMode_notify: 'Zeptat se, když vyjde nová verze',
@@ -643,6 +657,7 @@ export default {
     'Windows: Nastavení › Aplikace › Nainstalované aplikace, poté GladOffice › Odinstalovat.',
   appUninstall_deb: 'Linux (.deb): spusťte {command} v terminálu.',
   appUninstall_appimage: 'Linux (AppImage): odstraňte soubor AppImage.',
+  appUninstall_dmg: 'macOS: ukončete GladOffice a pak ho přesuňte ze složky Aplikace do Koše.',
   guideTitle_chrome: 'Chrome na počítači',
   guideSteps_chrome:
     'Klikněte na ikonu instalace na konci adresního řádku nebo otevřete nabídku ⋮ › Odeslat, uložit a sdílet › Nainstalovat stránku jako aplikaci…',

@@ -214,6 +214,10 @@ describe('lyrics entry', () => {
     const long = pasteLyrics(score(), 'melody', field(2, 3), 'a b c d')
     expect(long.ops).toHaveLength(2)
     expect(long.next).toEqual(field(3, 1))
+    expect(long.cut).toBe(true)
+    expect(pasteLyrics(score(), 'melody', field(2, 3), 'a b').cut).toBe(false)
+    // a held note past the last one loses no word
+    expect(pasteLyrics(score(), 'melody', field(2, 3), 'a b__').cut).toBe(false)
   })
 
   it('music lyrics entry: the keys that pick an input method candidate neither end nor move', () => {

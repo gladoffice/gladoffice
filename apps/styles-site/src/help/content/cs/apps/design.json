@@ -33,7 +33,7 @@
     {
       "glyph": "image-minus",
       "title": "Odstraňte pozadí obrázku",
-      "text": "Příkaz **Odstranit pozadí** na panelu nástrojů obrázku či v místní nabídce otevírá dvě možnosti. **Odstranit jedním kliknutím** najde motiv malým vestavěným modelem U²-Net a zbytek zprůhlední. **Podle barvy** odstraní barvu, na kterou kliknete, s nastavitelnou tolerancí. První odstranění jedním kliknutím stáhne asi 5 MB (model a jeho běhové prostředí) z webu GladOffice. Další fungují offline."
+      "text": "Příkaz **Odstranit pozadí** na panelu nástrojů obrázku či v místní nabídce otevírá dvě možnosti. **Odstranit jedním kliknutím** najde motiv malým vestavěným modelem U²-Net a zbytek zprůhlední. **Podle barvy** odstraní barvu, na kterou kliknete, s nastavitelnou tolerancí. První odstranění jedním kliknutím stáhne asi 5 nebo 7 MB (model a jeho běhové prostředí) z webu GladOffice. Další fungují offline."
     },
     {
       "glyph": "images",
@@ -80,8 +80,8 @@
     {
       "h2": "Ukládání a export",
       "paragraphs": [
-        "Každá stránka se změní na jednu stránku PDF v měřítku 96 pixelů na palec, takže návrh A4 nebo US Letter vytvoří stránku o skutečných rozměrech A4 nebo Letter. Pokud lze písmo vložit, text zůstane skutečným, označitelným textem ve vlastním písmu; jinak je součástí obrázku stránky a upozornění uvede název písma. Odkazy zůstanou klikatelné.",
-        "Exporty HTML a SVG vkládají potřebné soubory písem."
+        "Každá stránka se změní na jednu stránku PDF v měřítku 96 pixelů na palec, takže návrh A4 nebo US Letter vytvoří stránku o skutečných rozměrech A4 nebo Letter. Text lze označit, pokud ho nezakrývá jiný prvek a jeho písmo lze vložit. Upozornění uvede chybějící písma. Odkazy zůstanou klikatelné.",
+        "Exporty HTML a SVG vkládají písma, která mohou, a ostatní vyjmenují."
       ]
     },
     {

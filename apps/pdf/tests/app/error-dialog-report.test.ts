@@ -73,6 +73,12 @@ it('the PDF error dialog opens the issue page and copies an error report without
   vi.restoreAllMocks();
 });
 
+it('a wrong password is named as the reason', () => {
+  expect(errorMessage(new PdfError('WRONG_PASSWORD', 'The owner password is required'))).toBe(
+    'The password is incorrect. Try again.',
+  );
+});
+
 it('work whose result cannot be held says so, and not to try again', () => {
   expect(errorMessage(new PdfError('OUT_OF_MEMORY', 'malloc failed'))).toBe(
     'The result would be too large to save, so nothing was changed. Split the PDF and try again with each part.',

@@ -98,6 +98,9 @@ it('the dialog shows the suffixed name when a score was edited and the plain nam
   })
   await fireEvent.click(choose)
   expect(edited.chosen()).toBe('Rain')
+  expect(choose.querySelector('.name')!.getAttribute('title')).toBe('Rain')
+  expect(choose.querySelector('.piece-style')!.getAttribute('title')).toBe('Lo-fi')
+  expect(document.querySelector('[data-music-chosen]')!.getAttribute('title')).toBe('Rain')
   document.body.replaceChildren()
 
   const plain = dialogOn({ piece: 'canon', name: 'Canon in D', trim: TRIM })

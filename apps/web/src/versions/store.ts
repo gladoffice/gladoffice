@@ -88,10 +88,9 @@ export function createVersionStore({
 
   /** the oldest first; a file's beyond the per-file cap go, then any file's over the total cap */
   const prune = (entries: VersionEntry[]) => {
-    const sorted = [...entries].sort((a, b) => a.savedAt - b.savedAt)
     const counts = new Map<string, number>()
-    for (const entry of sorted) counts.set(entry.fileId, (counts.get(entry.fileId) ?? 0) + 1)
-    const kept = sorted.filter((entry) => {
+    for (const entry of entries) counts.set(entry.fileId, (counts.get(entry.fileId) ?? 0) + 1)
+    const kept = entries.filter((entry) => {
       const count = counts.get(entry.fileId)!
       if (count <= maxPerFile) return true
       counts.set(entry.fileId, count - 1)
@@ -129,9 +128,7 @@ export function createVersionStore({
     },
     /** the file's versions, newest first */
     async list(fileId: string): Promise<VersionEntry[]> {
-      return (await readIndex())
-        .filter((entry) => entry.fileId === fileId)
-        .sort((a, b) => b.savedAt - a.savedAt)
+      return (await readIndex()).filter((entry) => entry.fileId === fileId).reverse()
     },
     /** a version as a file of its own: the file's id and the version's name, bytes and time */
     async read(entry: VersionEntry): Promise<OfficeFile | undefined> {
@@ -160,6 +157,8 @@ export function createVersionStore({
     from: string | undefined,
   ): Promise<void> {
     if (saved.bytes.byteLength > maxTotalBytes) return
+    // Hash in parallel, but publish in save order even when the clock goes back.
+    const earlier = Promise.allSettled(underway)
     const at = now()
     // the digests first: a transaction cannot wait for them
     const read = await replaced?.catch(() => undefined)
@@ -169,21 +168,18 @@ export function createVersionStore({
       contentDigest(saved.bytes),
       usable ? contentDigest(before.bytes) : undefined,
     ])
+    await earlier
     await change((stored) => {
       const index = from
         ? stored.map((entry) => (entry.fileId === from ? { ...entry, fileId: saved.id } : entry))
         : stored
-      const own = index
-        .filter((entry) => entry.fileId === saved.id)
-        .sort((a, b) => b.savedAt - a.savedAt)
-      const newest = own[0]
+      const newest = index.filter((entry) => entry.fileId === saved.id).at(-1)
       // what the save replaced, when it is not the newest version: the file as first opened,
       // or as another program left it since the last save here
       const keepReplaced = old !== undefined && old !== digest && old !== newest?.digest
       if (newest?.digest === digest && !keepReplaced) return { entries: index }
       const added: { entry: VersionEntry; bytes: Uint8Array }[] = []
-      // a file's clock can be wrong: the copy it replaced is dated after the newest version
-      // and before this save
+      // Fit the replaced copy between saves when the clock allows it.
       if (keepReplaced && before) {
         const after = newest ? newest.savedAt + 1 : -Infinity
         added.push({

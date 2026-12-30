@@ -51,51 +51,53 @@
     {@const Options = ed.handler.options}
     <Options ctx={ed.ctx} handler={ed.handler} />
   {:else if brushes(ed.tool)}
-    {#if PresetButton}<PresetButton {ed} />{:else}<span class="pe-preset-slot"></span>{/if}
-    <BrushSize brush={ed.brush} label={ed.t('size')} />
-    {#if ed.tool !== 'smudge'}
+    <span class="pe-brush-fields">
+      {#if PresetButton}<PresetButton {ed} />{:else}<span class="pe-preset-slot"></span>{/if}
+      <BrushSize brush={ed.brush} label={ed.t('size')} />
+      {#if ed.tool !== 'smudge'}
+        <SliderField
+          label={ed.t('opacity')}
+          min={1}
+          max={100}
+          unit="%"
+          bind:value={ed.brush.opacity}
+          fieldClass="pe-number"
+          fieldAttrs={{ 'data-pe-opacity': '', title: ed.t('opacityTip') }}
+        />
+        <SliderField
+          label={ed.t('flow')}
+          min={1}
+          max={100}
+          unit="%"
+          bind:value={ed.brush.flow}
+          fieldClass="pe-number"
+          fieldAttrs={{ 'data-pe-flow': '', title: ed.t('flowTip') }}
+        />
+      {/if}
       <SliderField
-        label={ed.t('opacity')}
-        min={1}
-        max={100}
+        label={ed.t('smoothing')}
+        min={0}
+        max={90}
         unit="%"
-        bind:value={ed.brush.opacity}
+        bind:value={ed.brush.smoothing}
         fieldClass="pe-number"
-        fieldAttrs={{ 'data-pe-opacity': '', title: ed.t('opacityTip') }}
+        fieldAttrs={{ 'data-pe-smoothing': '' }}
       />
-      <SliderField
-        label={ed.t('flow')}
-        min={1}
-        max={100}
-        unit="%"
-        bind:value={ed.brush.flow}
-        fieldClass="pe-number"
-        fieldAttrs={{ 'data-pe-flow': '', title: ed.t('flowTip') }}
-      />
-    {/if}
-    <SliderField
-      label={ed.t('smoothing')}
-      min={0}
-      max={90}
-      unit="%"
-      bind:value={ed.brush.smoothing}
-      fieldClass="pe-number"
-      fieldAttrs={{ 'data-pe-smoothing': '' }}
-    />
-    {#if ed.tool === 'smudge'}
-      <SliderField
-        label={ed.t('strength')}
-        min={1}
-        max={100}
-        unit="%"
-        bind:value={ed.brush.strength}
-        fieldClass="pe-number"
-        fieldAttrs={{ 'data-pe-strength': '' }}
-      />
-    {/if}
+      {#if ed.tool === 'smudge'}
+        <SliderField
+          label={ed.t('strength')}
+          min={1}
+          max={100}
+          unit="%"
+          bind:value={ed.brush.strength}
+          fieldClass="pe-number"
+          fieldAttrs={{ 'data-pe-strength': '' }}
+        />
+      {/if}
+    </span>
     <button
       type="button"
-      class="pe-icon-button pe-brush-settings-button"
+      class="pe-brush-settings-button"
       aria-label={ed.t('brushSettings')}
       title="{ed.t('brushSettings')} (F5)"
       aria-expanded={ed.brushSettings.open}
@@ -138,18 +140,19 @@
     width: 64px;
   }
   /* the options bar: one row of a fixed height whatever the tool; it scrolls sideways when narrow */
-  .pe-options {
-    flex: none;
+  .pe-options,
+  .pe-brush-fields {
     display: flex;
-    flex-wrap: nowrap;
     align-items: center;
     gap: 12px;
+    overflow: auto hidden;
+    scrollbar-width: thin;
+  }
+  .pe-options {
+    flex: none;
     height: 40px;
     padding: 0 12px;
-    overflow-x: auto;
-    overflow-y: hidden;
     white-space: nowrap;
-    scrollbar-width: thin;
     border-bottom: 1px solid var(--border);
     background: var(--surface-subtle);
   }
@@ -164,24 +167,17 @@
     gap: 4px;
     background: var(--surface-subtle);
   }
-  .pe-options > :global(*) {
+  .pe-options > :global(*),
+  .pe-brush-fields > :global(*) {
     flex: none;
-  } /* Brush settings stays at the bar's end edge when the bar scrolls sideways, so it is never off screen */
+  }
+  /* Only the fields scroll, leaving Brush settings its own space at the end. */
+  .pe-brush-fields {
+    flex: 1;
+    align-self: stretch;
+  }
   .pe-brush-settings-button {
-    position: sticky;
-    inset-inline-end: 0;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     width: 28px;
-    height: 28px;
-    margin-inline-start: auto;
-    cursor: pointer;
-    color: inherit;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    background: var(--surface-subtle);
   }
   .pe-brush-settings-button:hover {
     background: var(--bg-hover);
@@ -194,8 +190,6 @@
       width: 44px;
       height: 44px;
     }
-  }
-  @media (pointer: coarse) {
     .pe-options {
       height: 56px;
     }

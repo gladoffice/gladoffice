@@ -74,8 +74,11 @@
       "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
     },
     {
-      "text": "A mono file becomes a stereo MP3; a file with more than two channels keeps the first two.",
-      "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
+      "text": "A mono file becomes a stereo MP3. Surround sound is mixed to stereo.",
+      "src": [
+        "apps/audio/src/encode/stereo.ts stereo",
+        "packages/audio-core/src/resample.ts remap, WEIGHTS"
+      ]
     }
   ],
   "sections": [

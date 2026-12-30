@@ -37,5 +37,9 @@ it('the development extension id derives from its public key', () => {
     .digest('hex')
   const id = [...digest.slice(0, 32)].map((c) => String.fromCharCode(97 + parseInt(c, 16))).join('')
   expect(id).toBe(CHROME_DEV_EXTENSION_ID)
-  expect(chromeAllowedOrigins()).toContain(`chrome-extension://${CHROME_DEV_EXTENSION_ID}/`)
+  expect(chromeAllowedOrigins()).toEqual([
+    `chrome-extension://${CHROME_DEV_EXTENSION_ID}/`,
+    'chrome-extension://eiciiiicecofibhhpidkdgaegekeckpi/',
+    'chrome-extension://pgefglfpbmhaibldfdnfjgppnkleenic/',
+  ])
 })

@@ -13,7 +13,6 @@
     deleteSelectionOp,
     durationTicks,
     notesTracks,
-    parseClip,
     parseKey,
     pitchName,
     sectionContexts,
@@ -40,7 +39,15 @@
     writeNote,
     type EditResult,
   } from './entry'
-  import { clipSelection, copyClip, pasteOp, readClip, writeClip } from './clipboard'
+  import {
+    clipSelection,
+    copyClip,
+    menuClip,
+    pasteOp,
+    pasteWasCut,
+    readClip,
+    writeClip,
+  } from './clipboard'
   import { clefFor } from './layout'
   import { staffStepPitch } from './staff-events'
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
@@ -236,14 +243,14 @@
     const event = controller.event(address)
     const section = controller.doc.sections.find((s) => s.id === address.section)
     if (!event || !section) return ''
-    const key =
-      parseKey(sectionContexts(controller.doc, section)[address.bar - 1]!.key) ??
-      parseKey('C major')!
+    const context = sectionContexts(controller.doc, section)[address.bar - 1]!
+    const key = parseKey(context.key) ?? parseKey('C major')!
     return t('selectionInfo', {
       section: section.name,
       bar: address.bar,
       note: address.note,
-      pitch: event.pitch === null ? t('rest') : pitchName(chordPitch ?? event.pitch, key),
+      pitch:
+        event.pitch === null ? t('rest') : pitchName(chordPitch ?? event.pitch, key, event.spelled),
       duration: t(durationKey(event.dur)),
     })
   }
@@ -437,7 +444,8 @@
     })
   }
   /** The last clip copied here: pasting works even where the system clipboard is blocked. */
-  let lastClip: MusicClip | undefined
+  let lastCopy: Parameters<typeof menuClip>[0] = {}
+  const copyAged = () => (lastCopy.mayBeOlder = true)
   let clipboardTarget: HTMLTextAreaElement
   /** The selected bars, inside the first one's section, for a bars copy. */
   function barRange(): { section: string; bar: number; toBar: number } | null {
@@ -453,6 +461,7 @@
   }
   /** Copy, cut and paste (docs/spec/music.md, Clipboard): the system clipboard's events. */
   function clipboardEvent(event: ClipboardEvent): void {
+    if (event.type !== 'paste') copyAged()
     if (listening) return
     const target = event.target as HTMLElement
     // a copy in a Select's field or open list (.menu-select) is not the score's, as in a select
@@ -460,26 +469,17 @@
     if (target !== clipboardTarget && target.closest(fields)) return
     if (!editable) return
     if (event.type === 'paste') {
-      const asBars = pasteAsBars
-      pasteAsBars = false
-      const clip = readClip(event.clipboardData) ?? lastClip
+      // where the paste goes is settled now, also for a clip whose reader loads first
       const at = first ?? (currentBar && { ...currentBar, note: 1 })
+      const [after, to] = [pasteAsBars && lastSelectedBar(), track()]
+      pasteAsBars = false
+      const clip = readClip(event.clipboardData, lastCopy.clip)
       if (!clip || !at) return
       event.preventDefault()
-      if (asBars) {
-        pasteNewBars(clip)
-        return
-      }
-      const section = controller.doc.sections.find((s) => s.id === at.section)
-      const room = (section?.bars.length ?? 0) - at.bar + 1
-      if (!apply([pasteOp(clip, track(), at)])) return
-      // what ran past the section's end was left out: say so (Clipboard)
-      if (
-        clip.kind === 'bars'
-          ? clip.bars.length > room
-          : /cut at the section's end/.test(summary.join())
-      )
-        message = { key: 'pasteCut' }
+      const paste = (read: MusicClip) =>
+        after ? pasteNewBars(read, after, to) : pasteOver(read, at, to)
+      if (clip instanceof Promise) clip.then((read) => read && paste(read)).catch(lateFailed)
+      else paste(clip)
       return
     }
     const selection = clipSelection(track(), selected, selected.length ? null : barRange())
@@ -487,7 +487,7 @@
     event.preventDefault()
     try {
       const copied = copyClip(controller.doc, selection, chordPitch)
-      lastClip = copied.clip
+      lastCopy = { clip: copied.clip }
       if (event.clipboardData) writeClip(event.clipboardData, copied)
       if (event.type === 'cut') apply([copied.cut])
     } catch (error) {
@@ -496,17 +496,23 @@
     }
   }
 
+  function pasteOver(clip: MusicClip, at: Address, to: string): void {
+    const section = controller.doc.sections.find((s) => s.id === at.section)
+    const room = (section?.bars.length ?? 0) - at.bar + 1
+    // what ran past the section's end was left out: say so (Clipboard)
+    if (apply([pasteOp(clip, to, at)]) && pasteWasCut(clip, room, summary))
+      message = { key: 'pasteCut' }
+  }
   /** the next paste event inserts new bars: Ctrl/⌘+Shift+V */
   let pasteAsBars = false
+  const lastSelectedBar = () => displayBars(controller.doc)[selectedBars()?.to ?? -1] ?? currentBar
   /**
-   * Paste as new bars (docs/spec/music.md, Clipboard): empty bars after `after` (else the
-   * last selected bar), as many as the clip needs, then the clip into them; one step.
+   * Paste as new bars (docs/spec/music.md, Clipboard): empty bars after `at`, as many as the
+   * clip needs, then the clip into them; one step.
    */
-  function pasteNewBars(clip: MusicClip, after?: { section: string; bar: number }): void {
-    const range = selectedBars()
-    const at = after ?? (range ? displayBars(controller.doc)[range.to] : currentBar)
-    const section = at && controller.doc.sections.find((s) => s.id === at.section)
-    if (!at || !section) return
+  function pasteNewBars(clip: MusicClip, at: { section: string; bar: number }, to: string): void {
+    const section = controller.doc.sections.find((s) => s.id === at.section)
+    if (!section) return
     const ticks = sectionContexts(controller.doc, section)[at.bar - 1]!.ticks
     const length = timeVoice(clip.kind === 'notes' ? clip.events : []).reduce(
       (sum, timed) => sum + timed.ticks,
@@ -520,7 +526,7 @@
     }))
     const voice = clip.kind === 'notes' ? first?.voice : undefined
     ops.push(
-      pasteOp(clip, track(), {
+      pasteOp(clip, to, {
         section: at.section,
         bar: at.bar + 1,
         note: 1,
@@ -548,15 +554,8 @@
 
   /** The bar menu's Paste as new bars: the system clipboard where readable, else the last copy. */
   async function pasteFromMenu(section: string, bar: number): Promise<void> {
-    let clip: MusicClip | undefined
-    try {
-      const text = await navigator.clipboard?.readText?.()
-      clip = text ? parseClip(text) : undefined
-    } catch {
-      // reading refused: the editor's own last copy
-    }
-    clip ??= lastClip
-    if (clip) pasteNewBars(clip, { section, bar })
+    const clip = await menuClip(lastCopy)
+    if (clip) pasteNewBars(clip, { section, bar }, track())
     else message = { key: 'pasteNothing' }
   }
 
@@ -1246,7 +1245,7 @@
   const pianoKeyInfo = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
 </script>
 
-<svelte:window onkeydown={historyKeydown} onkeydowncapture={zoomKeydown} />
+<svelte:window onkeydown={historyKeydown} onkeydowncapture={zoomKeydown} onblur={copyAged} />
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
@@ -1398,6 +1397,7 @@
               size={spot.size}
               apply={(ops) => apply(withFirstVersion(controller.doc, ops, lang))}
               onMove={moveLyrics}
+              onCut={() => (message = { key: 'lyricsCut' })}
             />
           {/if}
         {/snippet}

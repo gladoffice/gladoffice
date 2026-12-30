@@ -36,12 +36,12 @@
       "text": "Les photos composées de tuiles, comme celles des iPhone, sont réassemblées dans l’ordre."
     },
     {
-      "text": "Les dimensions, jusqu’à 4096 pixels sur le grand côté. Une photo d’iPhone de 12 mégapixels (4032 × 3024) conserve sa taille."
+      "text": "Les dimensions en pixels, dans les limites ci-dessous. Une photo d’iPhone de 12 mégapixels (4032 × 3024) conserve sa taille."
     }
   ],
   "changes": [
     {
-      "text": "Les photos dépassant 4096 pixels sur le grand côté, comme celles de 48 mégapixels, sont réduites à 4096 à l’ouverture."
+      "text": "Les grandes images sont réduites à l’ouverture. Chrome et Edge sur ordinateur : 8192 px par côté, 50 mégapixels au total. Ailleurs : 4096 px par côté."
     },
     {
       "text": "Les couleurs sont conservées sur 8 bits par canal. La profondeur supplémentaire d’une photo 10 bits ou HDR n’est pas conservée."

@@ -262,6 +262,8 @@
         "tools/i18n-matrix.mjs",
         "tools/design-bench/*.mjs",
         "tools/docs-fidelity/ours.mjs",
+        "tools/docs-fidelity/print-text.mjs",
+        "tools/docs-fidelity/printed-text.mjs",
         "tools/docs-fidelity/run.mjs",
         "tools/tts/model/web/*.mjs",
         "packages/xlsx-wasm/scripts/*.mjs"

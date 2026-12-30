@@ -1,6 +1,6 @@
 {
   "title": "Free online text and code editor, Markdown preview | GladOffice",
-  "description": "Edit Markdown, HTML, JSON, YAML, Python and other text files in your browser. Live preview, Word and EPUB export, any encoding. No upload, no account.",
+  "description": "Edit Markdown, HTML, JSON, YAML, Python and other text files in your browser. Live preview, Word and EPUB export, many encodings. No upload, no account.",
   "h1": "Edit text, Markdown and code in your browser",
   "lead": "Open any text file, see Markdown and HTML rendered beside the source, and export Markdown to Word or EPUB.",
   "fan": ["html", "txt", "md", "json", "py"],
@@ -15,8 +15,12 @@
     },
     {
       "label": "Also opens",
-      "text": "Any other file whose bytes are text, whatever its name",
-      "src": ["apps/web/src/file-kind.ts kindForFile", "docs/spec/editors/code-text.md › Fallback"]
+      "text": "Text files with an unrecognised extension",
+      "src": [
+        "apps/web/src/file-kind.ts kindForFile",
+        "docs/spec/editors/code-text.md › Fallback",
+        "apps/web/src/route-file.ts routeUnknown"
+      ]
     }
   ],
   "features": [
@@ -66,22 +70,25 @@
     {
       "glyph": "table",
       "title": "CSV and TSV as a table",
-      "text": "Open a CSV or TSV file here instead of in the Spreadsheet app to edit the raw text with a table preview: the first 2,000 rows, the first row as the header, quoted fields and semicolon CSV.",
+      "text": "Open a CSV or TSV file here instead of in the Spreadsheet app to edit the raw text with a table preview: up to 2,000 rows or 100,000 cells. The first row is the header. Quoted fields and semicolon CSV work too.",
       "src": [
         "docs/spec/editors/code-text.md › Preview",
-        "apps/code/src/preview.ts parseDelimited, TABLE_PREVIEW_ROWS"
+        "apps/code/src/preview.ts parseDelimited, TABLE_PREVIEW_ROWS",
+        "apps/code/src/preview.ts TABLE_PREVIEW_ROWS, TABLE_PREVIEW_CELLS"
       ]
     },
     {
       "glyph": "file-down",
       "title": "Markdown and HTML to Word, Markdown to EPUB",
-      "text": "File › Export as Word… turns Markdown or HTML into a `.docx` with editable equations, and diagrams as images. File › Export as EPUB… makes an e-book from the same file.",
+      "text": "File › Export as Word… turns Markdown or HTML into a `.docx`. Markdown equations stay editable and diagrams become images. File › Export as EPUB… makes an e-book from Markdown.",
       "src": [
         "docs/spec/editors/code-text.md › Export as Word, Export as EPUB",
         "apps/code/src/strings.ts exportWord, exportEpub",
         "apps/code/tests/chrome.test.ts File › Export as EPUB hands an .epub of a Markdown file to the shell export",
         "docs/spec/editors/code-text.md › Export as Word, Export as EPUB, Print",
-        "apps/code/src/strings.ts exportWord, exportEpub, print"
+        "apps/code/src/strings.ts exportWord, exportEpub, print",
+        "apps/code/src/export-formats.ts epub",
+        "apps/code/src/mount.svelte.ts wordFile"
       ]
     },
     {
@@ -124,7 +131,7 @@
     {
       "glyph": "printer",
       "title": "Print and save as PDF",
-      "text": "File › Print… prints the rendered preview of Markdown, HTML and SVG, or the text itself for other files. In your browser's print dialog you can choose to save as PDF.",
+      "text": "File › Print… prints the rendered preview of Markdown, HTML and SVG, the whole table for CSV and TSV, or the text itself for other files. In your browser's print dialog you can choose to save as PDF.",
       "src": ["docs/spec/editors/code-text.md › Print", "apps/code/src/preview.ts printDocument"]
     },
     {
@@ -153,12 +160,13 @@
       "h2": "With other apps",
       "paragraphs": [
         "Markdown and HTML files open here first. File › Open with › Document opens the same file in the [Document app](apps/doc) instead, where Markdown is edited as a formatted document and saved back as Markdown. CSV and TSV files open in the [Spreadsheet app](apps/sheet) first, and Open with › Code & Text shows their text. GladOffice remembers your choice for each format.",
-        "Plain text files, JSON, code and the other text formats open only here."
+        "Open with also offers Document for `.txt` and Spreadsheet for `.json`."
       ],
       "src": [
         "apps/web/src/file-kind.ts editorChoices",
         "docs/spec/shell.md › New and Open with",
-        "docs/spec/editors/code-text.md › Editor choice"
+        "docs/spec/editors/code-text.md › Editor choice",
+        "apps/web/src/open-with-choices.ts text, json"
       ]
     },
     {

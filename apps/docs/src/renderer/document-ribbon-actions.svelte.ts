@@ -6,23 +6,23 @@ import type {
   ThemeFonts,
   ThemeColors,
   SourceInfo,
-  HeaderFooter,
 } from '@gladoffice/docx-engine'
 import { addReferenceSource } from '@gladoffice/docs-core/editor/references'
 import type { ListDialogKind } from './list-dialog-model'
 import type { TableDialogKind, TablePropertiesTab } from './table-dialog-values'
 import { editableOrToast, ensureCaretInTable } from '@gladoffice/docs-core/editor/table-ops'
-import type { HfAction } from './header-footer-ui'
 import {
   deleteCommentAtCaret as deleteCommentAtCaretImpl,
   deleteAllComments as deleteAllCommentsImpl,
   gotoComment as gotoCommentImpl,
+  handleRevision,
 } from './review-actions'
 import {
   type RevisionDisplayMode,
   revisionHiddenIn,
 } from '@gladoffice/docs-core/editor/revision-view'
 import { nextRevision, selectRevision } from '@gladoffice/docs-core/editor/revisions'
+import type { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import type { DocumentSections } from './document-sections.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentEditor } from './document-editor.svelte'
@@ -31,7 +31,6 @@ import type { DocumentStylesAgent } from './document-styles-agent.svelte'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentActions } from './document-actions.svelte'
 import type { DocumentLayout } from './document-layout.svelte'
-import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentEvents } from './document-events.svelte'
 
 /**
@@ -46,7 +45,6 @@ export function createDocumentRibbonActions(
   st: DocumentState,
   actions: DocumentActions,
   layout: DocumentLayout,
-  hf: DocumentHf,
   events: DocumentEvents,
 ) {
   const { setListRecentsEpoch, setListDialog } = sect
@@ -76,10 +74,6 @@ export function createDocumentRibbonActions(
   const { openFile, save } = file
   const { launchAgent, withStoreUndo, ribbonStylesRef } = agent
   const {
-    setSections,
-    setSection,
-    setSectionDirty,
-    setSectionsDirty,
     setStatus,
     t,
     setMirrorMargins,
@@ -99,16 +93,8 @@ export function createDocumentRibbonActions(
     setSplitView,
     setShowPagePreview,
   } = st
-  const {
-    clearInks,
-    startNewComment,
-    reviewCtxRef,
-    handleRevision,
-    compareWithFile,
-    cancelNewComment,
-  } = actions
-  const { commitHfAt } = hf
-  const { onHfAction, openHfEditor } = events
+  const { clearInks, startNewComment, reviewCtxRef, compareWithFile, cancelNewComment } = actions
+  const { onHfAction } = events
   const ribbonActions = $derived({
     allocateNumId: (kind: 'bullet' | 'ordered') => sect.allocateListNumId(kind),
     createListDef: (levels: CustomNumberingLevel[]) => {
@@ -138,17 +124,10 @@ export function createDocumentRibbonActions(
     onSaveAs: () => void save(true),
     onSection: (next: SectionSettings) =>
       withStoreUndo(() => {
-        // layout applies to the cursor's section; the final section's sectPr goes through SaveOptions.section (also drives canvas geometry)
-        setSections((prev) =>
-          prev.map((s, i) => (i === st.activeSection ? { ...s, settings: next } : s)),
-        )
-        if (st.sections.length <= 1 || st.activeSection === st.sections.length - 1) {
-          setSection(next)
-          setSectionDirty(true)
-        } else {
-          setSectionsDirty((d) => (d.includes(st.activeSection) ? d : [...d, st.activeSection]))
+        const { pageSetup, sections } = agent.agentStores.read()
+        pageSetup.set(st.activeSection, { settings: next })
+        if (st.activeSection < sections().length - 1)
           setStatus(t('appSectionSettingsApplied', { n: st.activeSection + 1 }))
-        }
       }),
     onPaperSizeAll: (
       portraitW: number,
@@ -160,13 +139,8 @@ export function createDocumentRibbonActions(
           ? { ...s, orientation, pageWidth: portraitH, pageHeight: portraitW }
           : { ...s, orientation, pageWidth: portraitW, pageHeight: portraitH }
       withStoreUndo(() => {
-        setSections((prev) => prev.map((s) => ({ ...s, settings: sized(s.settings) })))
-        if (st.section) {
-          setSection(sized(st.section))
-          setSectionDirty(true)
-        }
-        const earlier = st.sections.slice(0, -1).map((_, i) => i)
-        if (earlier.length > 0) setSectionsDirty((d) => [...new Set([...d, ...earlier])])
+        const { sections, pageSetup } = agent.agentStores.read()
+        sections().forEach(({ info }, i) => pageSetup.set(i, { settings: sized(info.settings) }))
       })
     },
     onMirrorMargins: (on: boolean) => {
@@ -176,8 +150,11 @@ export function createDocumentRibbonActions(
         setMirrorMarginsDirty(true)
       })
     },
-    onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') =>
-      withStoreUndo(() => sect.insertSectionBreak(type)),
+    onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') => {
+      // a header open for typing is written first, while its section is the one it was opened in
+      st.hfEditorRef.current?.exit()
+      withStoreUndo(() => sect.insertSectionBreak(type))
+    },
     onPageColor: (next: string | null) =>
       withStoreUndo(() => {
         setPageColor(next)
@@ -259,13 +236,9 @@ export function createDocumentRibbonActions(
     onAiPreset: (presetId: string) => {
       launchAgent('send-preset', { presetId })
     },
-    onHeader: (next: HeaderFooter) => commitHfAt(0, 'header', st.headerAreaView, next),
     onPageNumFormat: sect.openPgNumModal,
     onInsertField: sect.insertField,
-    onFooter: (next: HeaderFooter) =>
-      commitHfAt(hf.lastSectionIdx, 'footer', st.footerAreaView, next),
-    onHfAction: (action: HfAction) => onHfAction(action),
-    onHfEdit: (kind: 'header' | 'footer') => openHfEditor(kind),
+    onHfAction,
     onShowMarks: setShowMarks,
     onShowRuler: setShowRuler,
     onShowNav: setShowNav,
@@ -284,8 +257,10 @@ export function createDocumentRibbonActions(
       markupPickedRef.current = true
       setRevisionDisplay(mode)
     },
-    onAcceptRevision: (all: boolean) => handleRevision('accept', all),
-    onRejectRevision: (all: boolean) => handleRevision('reject', all),
+    onAcceptRevision: (all: boolean, check: typeof placesLeft) =>
+      handleRevision(reviewCtxRef.current, 'accept', all, check),
+    onRejectRevision: (all: boolean, check: typeof placesLeft) =>
+      handleRevision(reviewCtxRef.current, 'reject', all, check),
     onGotoRevision: (dir: 1 | -1) => {
       if (!editor) return
       const target = nextRevision(editor, dir)

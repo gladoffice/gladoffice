@@ -63,7 +63,7 @@ const presetOf = (shapeId: string) => {
 }
 
 /** The preset a library shape writes, with its yellow-handle values; none: a freeform. */
-function presetFor(
+export function presetFor(
   shapeId: string,
   adjust?: Record<string, number>,
 ): { kind: string; adjustments?: Record<string, number> } | undefined {
@@ -197,18 +197,16 @@ export async function shape(
   const sketched = !!el.fillSketch && !el.fillImage && !el.fillPattern
   const solid = typeof el.fill === 'string' && !sketched ? withOpacity(el.fill, el.opacity) : null
   // a drawn outline is a freeform of its own, grouped with the shape (writeElements)
-  const stroke = el.stroke && el.strokeWidth > 0 && !el.strokeKind ? hexColor(el.stroke) : null
   // ink: a highlighter's translucency is its stroke's alpha
-  const inkStroke = el.ink && stroke ? withOpacity(stroke.slice(0, 7), el.opacity) : null
+  const stroke =
+    el.stroke && el.strokeWidth > 0 && !el.strokeKind ? withOpacity(el.stroke, el.opacity) : null
   const box = offset(el)
   const added = addElement(slide, {
     kind: preset?.kind ?? 'rect',
     offset: box,
     ...(preset?.adjustments ? { adjustments: preset.adjustments } : {}),
     ...(solid ? { fillColor: solid } : {}),
-    ...(stroke
-      ? { stroke: { color: inkStroke ?? stroke.slice(0, 7), widthEmu: emu(el.strokeWidth) } }
-      : {}),
+    ...(stroke ? { stroke: { color: stroke, widthEmu: emu(el.strokeWidth) } } : {}),
     ...(el.flipH ? { flipH: true } : {}),
     ...(el.flipV ? { flipV: true } : {}),
   })
@@ -223,7 +221,7 @@ export async function shape(
     setShapeCustomGeometry(slide, added.id, pathToCustGeom(shapeGeometry(el).d, box.cx, box.cy))
   }
   // dashes, a gradient line, caps, joins and compound lines go through the engine's stroke
-  const lineGradient = stroke && el.strokeGradient ? gradient(el.strokeGradient) : null
+  const lineGradient = stroke && el.strokeGradient ? gradient(el.strokeGradient, el.opacity) : null
   const dash = el.strokeDash?.preset ?? (el.strokeStyle ? DASH[el.strokeStyle] : undefined)
   if (stroke && (dash || lineGradient || el.strokeCap || el.strokeJoin || el.strokeCompound)) {
     added.stroke = {
@@ -233,7 +231,7 @@ export async function shape(
             stops: lineGradient.stops,
             angle: lineGradient.angle ?? 0,
           }
-        : { type: 'solid', color: stroke.slice(0, 7) },
+        : { type: 'solid', color: stroke },
       width: emu(el.strokeWidth),
       ...(dash ? { dash } : {}),
       ...(el.strokeCap ? { cap: el.strokeCap } : {}),
@@ -247,7 +245,7 @@ export async function shape(
   if (el.fillPattern) patternFill(slide, added.id, el.fillPattern, el.opacity)
   if (el.bevel) addBevel(slide, added.id, el.bevel)
   if (typeof el.fill !== 'string' && !sketched) {
-    const patch = gradient(el.fill)
+    const patch = gradient(el.fill, el.opacity)
     if (patch) setElementFill(opened, slide, added.id, patch)
   }
   // a picture or texture fill replaces the colour (the notice names a missing picture)
@@ -288,7 +286,7 @@ const ENDS: Partial<Record<LineCap, 'arrow' | 'triangle' | 'stealth' | 'diamond'
 }
 
 export function line(opened: OpenedPptx, index: number, slide: Slide, el: LineElement): void {
-  const color = hexColor(el.stroke)?.slice(0, 7) ?? '#000000'
+  const color = withOpacity(el.stroke, el.opacity) ?? '#000000'
   if (el.connector) return connector(slide, el, color)
   const drawn = drawnLineFreeform(el)
   if (drawn) {
@@ -430,7 +428,6 @@ function lineStroke(added: ReturnType<typeof addElement>, el: LineElement): void
     .join('')
   if (ends) added.anchor.originalXml = added.anchor.originalXml.replace('</a:ln>', `${ends}</a:ln>`)
   const dash = el.strokeDash?.preset ?? DASH[el.strokeStyle]
-  if (!dash && !el.strokeCompound) return
   added.stroke = {
     ...added.stroke!,
     ...(dash ? { dash } : {}),
@@ -445,24 +442,35 @@ function lineStroke(added: ReturnType<typeof addElement>, el: LineElement): void
  * page box turned back about the center.
  */
 function connector(slide: Slide, el: LineElement, color: string): void {
+  const { kind } = el.connector!
+  const box = connectorFrame(el)
+  const added = addElement(slide, {
+    kind: kind === 'elbow' ? 'lineBent' : kind === 'curved' ? 'lineCurved' : 'line',
+    offset: { ...offset({ ...el, ...box }), cy: emu(box.height) },
+    stroke: { color, widthEmu: emu(el.strokeWidth) },
+    ...(box.flipH ? { flipH: true } : {}),
+    ...(box.flipV ? { flipV: true } : {}),
+  })
+  lineStroke(added, el)
+  rotate(added, box.rotation)
+}
+
+/** The box (px), quarter turn and flips a connector's `a:xfrm` says. */
+export function connectorFrame(el: LineElement) {
   const c = el.connector!
   const vertical = !!c.vertical && c.kind !== 'straight'
   const { start, end } = connectorEnds(el)
-  const cx = el.x + el.width / 2
-  const cy = el.y + el.height / 2
-  const w = vertical ? el.height : el.width
-  const h = vertical ? el.width : el.height
-  const flipH = vertical ? start.y > end.y : !!c.flipH
-  const flipV = vertical ? start.x < end.x : !!c.flipV
-  const added = addElement(slide, {
-    kind: c.kind === 'elbow' ? 'lineBent' : c.kind === 'curved' ? 'lineCurved' : 'line',
-    offset: { x: emu(cx - w / 2), y: emu(cy - h / 2), cx: Math.max(1, emu(w)), cy: emu(h) },
-    stroke: { color, widthEmu: emu(el.strokeWidth) },
-    ...(flipH ? { flipH: true } : {}),
-    ...(flipV ? { flipV: true } : {}),
-  })
-  lineStroke(added, el)
-  if (vertical) rotate(added, 90)
+  const width = vertical ? el.height : el.width
+  const height = vertical ? el.width : el.height
+  return {
+    x: el.x + (el.width - width) / 2,
+    y: el.y + (el.height - height) / 2,
+    width,
+    height,
+    rotation: vertical ? 90 : 0,
+    flipH: vertical ? start.y > end.y : !!c.flipH,
+    flipV: vertical ? start.x < end.x : !!c.flipV,
+  }
 }
 
 /** A group's children in page coordinates: its offset and rotation folded in. */

@@ -3,6 +3,7 @@
 // (docs/spec/pptx-mapping.md, Hidden objects).
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { parseSlide } from '@gladoffice/pptx-engine'
 import {
   createDocument,
   createShape,
@@ -47,6 +48,21 @@ const shown = (els: CanvasElement[]): string =>
     .join(' ')
 
 describe('hidden objects', () => {
+  it('includeHidden reads a hidden group and its child without changing their XML', async () => {
+    const xml = group(5, box(6, 'One', ' hidden="1"'), ' hidden="1"')
+    const { base } = await open(xml)
+    const { elements } = parseSlide({
+      path: SLIDE,
+      slideXml: slide(base.bytes),
+      ctx: { includeHidden: true },
+    })
+    expect(elements[0]).toMatchObject({
+      type: 'group',
+      children: [{ name: 'One' }],
+      anchor: { originalXml: xml },
+    })
+  })
+
   it('hiding an object keeps it in the file, hidden, and changes nothing else of it', async () => {
     const { doc, base, els } = await open(box(5, 'One') + box(6, 'Two'))
     els[0]!.hidden = true
@@ -92,8 +108,11 @@ describe('hidden objects', () => {
     expect(shown(els)).toBe('-One [-Two Three] -[Two] Three')
     els[3]!.x += 40
     const saved = slide((await savePptxOnto(doc, base)).bytes)
-    expect(saved).toContain(own)
+    // the engine reads every attribute in double quotes, and an edited slide is written so
+    expect(saved).toContain(own.replaceAll("'", '"'))
     expect(saved).not.toContain('gladHidden')
+    els[3]!.x -= 40
+    expect(slide((await savePptxOnto(doc, base)).bytes)).toBe(slide(base.bytes))
   })
 
   it('hiding or changing one object of a group leaves the group and the others', async () => {

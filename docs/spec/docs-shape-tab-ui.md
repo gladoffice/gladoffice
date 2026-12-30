@@ -54,12 +54,14 @@ their native text-selection behavior. This applies to imported textbox shapes
 whose display metadata has no preset name as well as preset shapes.
 Moving back to body text hides the contextual tab and returns to the last regular
 tab. Entering the shape's text editor retains its contextual tab and routes text
-formatting to the active subeditor. Mounted-root tests use imported DOCX and DOM
-mouse events; they do not substitute a format-state snapshot.
+formatting to the active subeditor. A double-click on the box's text puts the caret
+there. Mounted-root tests use imported DOCX and DOM mouse events; they do not
+substitute a format-state snapshot.
 
 - `Docs shape node-view selection activates Shape Format and body selection restores Home`
 - `Docs shape selection formats and saves the selected object with undo`
 - `Docs shape text editing retains Shape Format and formats the active subeditor`
+- `a double-click on the text of a text box puts the focus into the box`
 - `Docs shape wrapping menu preserves its selected side through undo save and reopen`
 
 The wrapping menu's explicit left or right side must survive serialization of an

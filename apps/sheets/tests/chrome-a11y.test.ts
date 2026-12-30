@@ -58,7 +58,7 @@ describe('ribbon toggles', () => {
     )
   })
 
-  it('Sheet Options checks expose aria-checked', () => {
+  it('Sheet Options checks expose aria-checked', async () => {
     mounted = mountChromePart(
       Chrome,
       {},
@@ -74,6 +74,8 @@ describe('ribbon toggles', () => {
       .filter((tab) => tab.textContent === 'Page Layout')
       .at(0)!
     click(pageLayout)
+    await mounted.chrome.printLayout.load()
+    await tick()
     const checks = [...document.querySelectorAll<HTMLElement>('.check-item')]
     expect(checks.length).toBeGreaterThan(1)
     expect(checks[0]!.getAttribute('role')).toBe('checkbox')

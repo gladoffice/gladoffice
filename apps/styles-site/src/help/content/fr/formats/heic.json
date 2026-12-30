@@ -49,7 +49,7 @@
       "h2": "Ce que l’application Image fait avec HEIC",
       "list": [
         {
-          "text": "Elle ouvre l’image principale à sa taille complète, jusqu’à 4096 px sur le côté le plus long, avec les tuiles assemblées et la rotation, la symétrie et le recadrage de la photo appliqués."
+          "text": "Elle ouvre l’image principale avec les tuiles assemblées et la rotation, la symétrie et le recadrage de la photo appliqués. Limites de taille dans Chrome et Edge sur ordinateur : 8192 px par côté, 50 mégapixels au total. Ailleurs : 4096 px par côté."
         },
         {
           "text": "Elle n’écrit pas HEIC. Enregistrer écrit un PNG à côté de l’original ; Fichier › Enregistrer sous… propose JPEG et les autres formats."

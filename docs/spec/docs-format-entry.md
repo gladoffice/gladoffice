@@ -101,7 +101,7 @@ warnings. Input is parsed inertly; scripts and remote resources never execute or
 load. Clean HTML remains exact. Edited output is standalone semantic HTML, not a
 pixel-faithful page reproduction. Unsupported content must never disappear silently.
 
-The page's title, language and direction, its anchors (`id`, `<a name>`) and its pictures'
+The page's title, language and direction, its body's `id`, its anchors (`id`, `<a name>`) and its pictures'
 `width` and `height` have no place in Markdown. They are kept beside the document and put back
 on save. The blocks of the page as opened and as saved are aligned in order: equal words pair,
 and between two pairs the blocks left over pair one to one when they are as many. An anchor goes
@@ -109,6 +109,15 @@ to the partner of its block (the next block, for the anchor of a section or one 
 paragraphs), a size to a partner with the same address. An anchor whose block has no partner is
 named in the save's notes (`html-anchor-removed`), never moved elsewhere. Subscripts, superscripts and the terms of a definition list
 become plain text; the notes name them as the page opens.
+
+A page opened in the editor shows what the page hides too: an edited page saved in place would
+lose it otherwise. Only a hidden editor that converts the file (`EditorContext.conversion`; Batch
+convert, conversions.md 10.3) leaves out what the page's own markup hides, with no note, as the
+source file keeps it: an element with `display: none` in its `style`, one with `hidden` (unless its
+`style` gives it another `display`, or it is `until-found`, which a browser reveals to a search),
+`<template>` and `<noscript>`. The page's style sheets are not read: what only a class hides stays,
+and an inline `display: none` that a style sheet overrides with `!important` is left out. A `body`
+hidden whole keeps its words: it waits for a script.
 
 Capturing bytes does not acknowledge saving. Matching exact-byte receipts adopt a
 baseline; cancellation leaves it alone, later edits remain dirty. Superseded opens,
@@ -175,6 +184,9 @@ Acceptance criteria:
 - `Docs text sessions preserve literal text, encoding, empty lines and edited reopen`
 - `Docs text sessions refuse unrepresentable edits without replacement bytes`
 - `Docs HTML sessions preserve clean bytes and report semantic conversion limits`
+- `Docs HTML sessions keep what the page hides through an edit and its save`
+- `a conversion of an HTML page leaves out what the page hides`
+- `Docs browser entry leaves out what an HTML page hides only for a conversion`
 - `Docs HTML sessions keep the title, language, anchors and picture sizes of an edited page`
 - `Docs HTML anchors stay with their block when blocks before them go or its words change`
 - `Docs HTML anchors of a list item, a wrapper and a picture stay on their own`

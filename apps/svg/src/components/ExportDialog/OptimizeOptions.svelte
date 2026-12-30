@@ -9,11 +9,7 @@
     type OptimizeOptions,
   } from '../../io/svg-optimize-options'
   import { fillTemplate, type TranslationVars } from '../../i18n'
-  import {
-    loadOptimizeStrings,
-    optimizeEnglish,
-    type OptimizeStrings,
-  } from '../../i18n/optimize'
+  import { loadOptimizeStrings, optimizeEnglish, type OptimizeStrings } from '../../i18n/optimize'
   import { getEditor } from '../../store/editor.svelte'
   import Icon from '../Icon.svelte'
 
@@ -57,8 +53,11 @@
 </script>
 
 {#snippet info(label: string, hint: string)}
-  <span class="optimize-info" role="img" aria-label={t('export.optimize.info', { option: label })} title={hint}
-    ><Icon name="info" /></span
+  <span
+    class="optimize-info"
+    role="img"
+    aria-label={t('export.optimize.info', { option: label })}
+    title={hint}><Icon name="info" /></span
   >
 {/snippet}
 
@@ -75,7 +74,8 @@
       step="1"
       value={options.floatPrecision}
       {disabled}
-      onchange={(event) => set('floatPrecision', digits(event.currentTarget.value, options.floatPrecision))}
+      onchange={(event) =>
+        set('floatPrecision', digits(event.currentTarget.value, options.floatPrecision))}
     />
   </label>
 
@@ -220,7 +220,7 @@
   }
   .optimize-reset {
     justify-self: start;
-    height: var(--control-height);
+    min-height: var(--control-height);
     padding: 0 var(--space-3);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);

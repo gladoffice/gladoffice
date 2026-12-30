@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import type { Run, TableModel } from '@gladoffice/docx-engine'
-import { pmTableToModel, type PmMark, type PmNode } from '../../editor/convert'
+import { effectiveBidi } from '../../editor/direction'
+import type { PmMark, PmNode } from '../../editor/convert'
+import { headingLevelOf, writtenLevel } from '../../editor/headings'
 import { safeLinkHref } from '../../editor/link-actions'
 import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
 import { clip } from './context'
 import { formulaLatex, inlineMathLatex } from '../../editor/equation'
-import { CODE_BLOCK_PRESET, QUOTE_BLOCK_PRESET } from './parse-html'
+import { isCodeParagraph, isCodeStyle, type StyleNames } from '../../code-paragraph'
+import { QUOTE_BLOCK_PRESET } from './parse-html'
 
 // ---- blocks -> restricted HTML ----
 
@@ -22,6 +24,11 @@ function escapeHtml(text: string): string {
 function wrapInlineText(raw: string, marks: PmMark[]): string {
   let text = escapeHtml(raw)
   const has = (type: string) => marks.some((m: PmMark) => m.type === type)
+  if (
+    inlineImageMarkup &&
+    marks.some((m) => m.type === 'docTextStyle' && m.attrs?.styleId === 'HTMLCode')
+  )
+    text = `<code>${text}</code>`
   if (has('bold')) text = `<strong>${text}</strong>`
   if (has('italic')) text = `<em>${text}</em>`
   if (has('underline')) text = `<u>${text}</u>`
@@ -34,7 +41,29 @@ function wrapInlineText(raw: string, marks: PmMark[]): string {
   return text
 }
 
-function inlineAtomToHtml(node: PmNode): string {
+/** The inline objects of a range by the mark its HTML gives them; equal objects share one. */
+export type KeptInline = Map<string, PmNode[]>
+
+// Taken from the object itself: an assistant reads the whole document and rewrites one block of
+// it, so a number counted from the start of a range would name another object there.
+function keepMark(node: PmNode): string {
+  const { dataUrl, num: _num, ...attrs } = node.attrs ?? {}
+  const key = JSON.stringify([node.type, attrs, attrs.xml ? null : dataUrl])
+  let hash = 0x811c9dc5
+  for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619)
+  return (hash >>> 0).toString(36)
+}
+
+function inlineAtomToHtml(node: PmNode, kept?: KeptInline): string {
+  if (
+    kept &&
+    node.type !== 'hardBreak' &&
+    !(node.type === 'docInlineMath' && inlineMathLatex(node.attrs))
+  ) {
+    const mark = keepMark(node)
+    kept.set(mark, [...(kept.get(mark) ?? []), node])
+    return `<img data-keep="${mark}">`
+  }
   if (node.type === 'hardBreak') return node.attrs?.softBreak ? ' ' : '<br>'
   if (node.type === 'docInlineMath') {
     // formulas round-trip as LaTeX (a file's read from its OMML); one without a LaTeX
@@ -42,7 +71,8 @@ function inlineAtomToHtml(node: PmNode): string {
     const source = inlineMathLatex(node.attrs) ?? String(node.attrs?.text ?? '')
     return source ? `<formula>${escapeHtml(source)}</formula>` : ''
   }
-  if (node.type === 'docRuby') return escapeHtml(String(node.attrs?.base ?? ''))
+  if (node.type === 'docRuby' || node.type === 'docEqLayout')
+    return escapeHtml(String(node.attrs?.base ?? ''))
   if (!inlineImageMarkup) return ''
   if (node.type === 'docInlineImage') return inlineImageMarkup(node.attrs ?? {})
   if (node.type === 'docNoteRef') return noteRefHtml(String(node.attrs?.label))
@@ -66,7 +96,11 @@ export interface InlineSelection {
  * delimited by <sel>…</sel> (text nodes split at the boundaries). Every inline
  * node other than text is an atom, so it occupies exactly one position.
  */
-function inlineToHtml(content: PmNode[] | undefined, sel?: InlineSelection): string {
+function inlineToHtml(
+  content: PmNode[] | undefined,
+  sel?: InlineSelection,
+  kept?: KeptInline,
+): string {
   if (!content) return ''
   let html = ''
   let pos = 0
@@ -102,7 +136,7 @@ function inlineToHtml(content: PmNode[] | undefined, sel?: InlineSelection): str
       continue
     }
     boundary(pos)
-    if (!deleted) html += inlineAtomToHtml(node)
+    if (!deleted) html += inlineAtomToHtml(node, kept)
     pos += 1
   }
   boundary(pos)
@@ -125,9 +159,7 @@ function codeToHtml(content: PmNode[] | undefined, sel?: InlineSelection): strin
   if (inlineImageMarkup)
     return content
       .map((n) =>
-        n.type === 'docNoteRef'
-          ? inlineAtomToHtml(n)
-          : escapeHtml(inlineToPlainText([n]) || String(n.attrs?.text ?? '')),
+        n.type === 'docNoteRef' ? inlineAtomToHtml(n) : escapeHtml(inlineToPlainText([n])),
       )
       .join('')
   const plain = inlineToPlainText(content)
@@ -152,54 +184,31 @@ function codeToHtml(content: PmNode[] | undefined, sel?: InlineSelection): strin
   return `${escapeHtml(plain.slice(0, start))}<sel>${escapeHtml(plain.slice(start, end))}</sel>${escapeHtml(plain.slice(end))}`
 }
 
-/** paragraph carries the <pre> preset (see CODE_BLOCK_PRESET) */
-function isCodeParagraph(node: PmNode): boolean {
-  return (
-    node.attrs?.shadingFill === CODE_BLOCK_PRESET.shadingFill &&
-    node.attrs?.borders === CODE_BLOCK_PRESET.borders
-  )
-}
-
 /** paragraph carries the <blockquote> preset (see QUOTE_BLOCK_PRESET) */
 function isQuoteParagraph(node: PmNode): boolean {
   return node.attrs?.borders === QUOTE_BLOCK_PRESET.borders && Number(node.attrs?.indentLeft) > 0
 }
 
-/**
- * The node with del-marked text dropped: a pending tracked deletion is not current
- * content, in table cells as in paragraphs (the accepted view, docs/spec/conversions.md).
- */
-function withoutDeletions(node: PmNode): PmNode {
-  if (!node.content) return node
-  return {
-    ...node,
-    content: node.content
-      .filter((child) => !(child.marks ?? []).some((m: PmMark) => m.type === 'del'))
-      .map(withoutDeletions),
-  }
-}
+const direction = (node: PmNode) =>
+  node.attrs?.bidiVisual || effectiveBidi(node.attrs ?? {}) ? ' dir="rtl"' : ''
 
-/** table block -> restricted <table> HTML so the model can read and rewrite it */
-function tableToHtml(table: TableModel): string {
-  const headerRow =
-    table.rows.length > 1 && table.rows[0].every((c) => c.bold || c.fill !== undefined)
-  const rows = table.rows.map((row, r) => {
-    const tag = headerRow && r === 0 ? 'th' : 'td'
-    const cells = row
-      .map((cell) => {
-        const paras = cell.richParas?.map((p) => p.runs.map(cellRunToHtml).join(''))
-        return `<${tag}>${(paras ?? cell.paras.map(escapeHtml)).join('<br>')}</${tag}>`
-      })
-      .join('')
-    return `<tr>${cells}</tr>`
+function tableToHtml(table: PmNode, kept?: KeptInline): string {
+  const rows = table.content!.map((row) => {
+    const cells = (row.content ?? []).map((cell) => {
+      const tag =
+        cell.type === 'docTableHeader' || (inlineImageMarkup && row.attrs?.repeatHeader)
+          ? 'th'
+          : 'td'
+      const span = (key: string) =>
+        Number(cell.attrs?.[key]) > 1 ? ` ${key}="${Number(cell.attrs![key])}"` : ''
+      const paras = cell.content!.filter((p) => /^doc(?:Paragraph|ListItem)$/.test(p.type))
+      const dir = paras[0] ? direction(paras[0]) : ''
+      const text = paras.map((p) => inlineToHtml(p.content, undefined, kept)).join('<br>')
+      return `<${tag}${span('colspan')}${span('rowspan')}${dir}>${text}</${tag}>`
+    })
+    return `<tr>${cells.join('')}</tr>`
   })
-  return `<table>${rows.join('')}</table>`
-}
-
-function cellRunToHtml(run: Run): string {
-  if (run.noteRef && inlineImageMarkup) return noteRefHtml(run.text)
-  const text = escapeHtml(run.math ? (inlineMathLatex(run.math) ?? run.text) : run.text)
-  return run.math && text ? `<formula>${text}</formula>` : text
+  return `<table${direction(table)}>${rows.join('')}</table>`
 }
 
 /**
@@ -212,6 +221,7 @@ export function serializeRangeToHtml(
   startIndex: number,
   endIndex: number,
   sel?: { from: number; to: number } | null,
+  kept: KeptInline = new Map(),
 ): string {
   const json = editor.getJSON() as PmNode
   const inlineSel = (i: number): InlineSelection | undefined => {
@@ -222,8 +232,19 @@ export function serializeRangeToHtml(
     const to = Math.min(sel.to, start + pmNode.content.size) - start
     return from < to ? { from, to } : undefined
   }
-  return serializeBlocks((json.content ?? []).slice(startIndex, endIndex + 1), inlineSel, (i) =>
-    isTrackedDeleted(editor.state.doc.child(startIndex + i)),
+  // a numbered heading as the heading it is, without its number: that comes from its style
+  const styles = editor.storage.listNumbering?.styles
+  const blocks = (json.content ?? []).slice(startIndex, endIndex + 1).map((node) => {
+    const level = headingLevelOf(node.type, node.attrs, styles)
+    return level ? { ...node, type: 'docHeading', attrs: { ...node.attrs, level } } : node
+  })
+  return serializeBlocks(
+    blocks,
+    styles,
+    inlineSel,
+    (i) => isTrackedDeleted(editor.state.doc.child(startIndex + i)),
+    undefined,
+    kept,
   )
 }
 
@@ -232,13 +253,15 @@ interface ExportMarkup {
   inlineImage(attrs: Record<string, unknown>): string
   /** a picture or equation of its own */
   block(node: PmNode): string
+  /** the document's styles, for its code paragraphs */
+  styles?: StyleNames
 }
 
 /** The blocks of an export (exportContent in export-content.ts) as the same restricted HTML. */
 export function blocksToHtml(blocks: PmNode[], markup: ExportMarkup): string {
   inlineImageMarkup = markup.inlineImage
   try {
-    return serializeBlocks(blocks, undefined, undefined, markup.block)
+    return serializeBlocks(blocks, markup.styles, undefined, undefined, markup.block)
   } finally {
     inlineImageMarkup = null
   }
@@ -250,11 +273,13 @@ const targetsOf = (node: PmNode): string =>
     .map((name) => `<span id="${escapeHtml(name)}"></span>`)
     .join('')
 
-function serializeBlocks(
+export function serializeBlocks(
   children: PmNode[],
+  styles?: StyleNames,
   inlineSel?: (index: number) => InlineSelection | undefined,
   isDeleted?: (index: number) => boolean,
   block?: ExportMarkup['block'],
+  kept?: KeptInline,
 ): string {
   const parts: string[] = []
   // open lists, outermost first; a deeper item nests inside the item above it, whose
@@ -271,7 +296,9 @@ function serializeBlocks(
     parts.push(listHtml)
     listHtml = ''
   }
-  const pushListItem = (tag: 'ul' | 'ol', level: number, inner: string) => {
+  const pushListItem = (tag: 'ul' | 'ol', level: number, inner: string, node: PmNode) => {
+    const value = node.attrs?.listValue
+    const dir = direction(node)
     while (lists.length > 1 && lists[lists.length - 1].level > level) closeList()
     const top = lists[lists.length - 1]
     if (top && top.level >= level) {
@@ -282,19 +309,23 @@ function serializeBlocks(
       } else closeList()
     }
     const open = lists[lists.length - 1]
-    if (!open || open.level < level) {
-      listHtml += `<${tag}>`
-      lists.push({ tag, level })
-    } else if (open.tag !== tag) {
-      listHtml += `<${tag}>`
+    if (!open || open.level < level || open.tag !== tag) {
+      const start =
+        tag === 'ol' && typeof value === 'number' && value !== 1 ? ` start="${value}"` : ''
+      listHtml += `<${tag}${start}${dir}>`
       lists.push({ tag, level })
     }
-    listHtml += `<li>${inner}`
+    listHtml += `<li${dir}>${inner}`
   }
 
+  // the last part is code of a code style
+  let wasCode = false
   for (let i = 0; i < children.length; i++) {
     const node = children[i]
-    const inline = () => targetsOf(node) + inlineToHtml(node.content, inlineSel?.(i))
+    const dir = direction(node)
+    const inline = () => targetsOf(node) + inlineToHtml(node.content, inlineSel?.(i), kept)
+    const inCode = wasCode
+    wasCode = false
     if (isDeleted?.(i)) {
       // the deleted block still separates the surrounding lists in the document
       flushList()
@@ -302,24 +333,29 @@ function serializeBlocks(
     }
     if (node.type === 'docHeading') {
       flushList()
-      const level = Math.min(Math.max(Number(node.attrs?.level) || 1, 1), 6)
-      parts.push(`<h${level}>${inline()}</h${level}>`)
+      const level = writtenLevel(node.attrs?.level)
+      parts.push(`<h${level}${dir}>${inline()}</h${level}>`)
     } else if (node.type === 'docListItem') {
       const kind = (node.attrs?.kind as string) ?? 'bullet'
       const level = Math.max(0, Number(node.attrs?.ilvl) || 0)
-      pushListItem(kind === 'ordered' ? 'ol' : 'ul', level, inline())
+      pushListItem(kind === 'ordered' ? 'ol' : 'ul', level, inline(), node)
     } else if (node.type === 'docParagraph') {
       flushList()
-      if (isCodeParagraph(node)) {
-        parts.push(`<pre>${targetsOf(node)}${codeToHtml(node.content, inlineSel?.(i))}</pre>`)
+      if (isCodeParagraph(node, styles)) {
+        const code = `${targetsOf(node)}${codeToHtml(node.content, inlineSel?.(i))}</pre>`
+        const styled = isCodeStyle(node.attrs?.styleId, styles)
+        // the consecutive paragraphs of a code style are the lines of one block
+        if (styled && inCode) parts.push(`${parts.pop()!.slice(0, -'</pre>'.length)}\n${code}`)
+        else parts.push(`<pre${dir}>${code}`)
+        wasCode = styled
       } else if (isQuoteParagraph(node)) {
-        parts.push(`<blockquote>${inline()}</blockquote>`)
+        parts.push(`<blockquote${dir}>${inline()}</blockquote>`)
       } else {
-        parts.push(`<p>${inline()}</p>`)
+        parts.push(`<p${dir}>${inline()}</p>`)
       }
     } else if (node.type === 'docTable') {
       flushList()
-      parts.push(targetsOf(node) + tableToHtml(pmTableToModel(withoutDeletions(node))))
+      parts.push(targetsOf(node) + tableToHtml(node, kept))
     } else if (block) {
       flushList()
       parts.push(targetsOf(node) + block(node))

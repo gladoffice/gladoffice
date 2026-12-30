@@ -5,6 +5,7 @@
      (outer first) with grouping and label filters; values carry an aggregate,
      "show values as", an optional value filter, or a calculated formula. -->
 <script lang="ts">
+  import { Tools } from '@univerjs/core'
   import type {
     OoXmlPivotConfig,
     PivotEditSeed,
@@ -113,6 +114,15 @@
   }
 
   function submit(): void {
+    if (
+      initial &&
+      Tools.diffValue(axes.row, initial.rowFieldIndices) &&
+      Tools.diffValue(axes.col, initial.colFieldIndices) &&
+      Tools.diffValue(values, initial.values) &&
+      !Object.keys(groupings).length &&
+      !Object.keys(labelFilters).length
+    )
+      return chrome.closeDialog()
     const rows = axes.row
     const cols = axes.col
     // Repeated levels are meaningless and OOXML forbids them; a field cannot be
@@ -201,6 +211,7 @@
         <input
           type="number"
           data-tip={t('dlgPivotRangeStep')}
+          aria-label={t('dlgPivotRangeStep')}
           class="cell-input"
           style:width="64px"
           min="1"
@@ -228,6 +239,7 @@
         <input
           type="text"
           data-tip={t('dlgPivotLabelFilterText')}
+          aria-label={t('dlgPivotLabelFilterText')}
           class="cell-input"
           placeholder={t('dlgPivotFilterTextPlaceholder')}
           style:width="76px"
@@ -308,6 +320,7 @@
                 type="text"
                 class="cell-input"
                 placeholder={t('dlgPivotCalcNamePlaceholder')}
+                aria-label={t('dlgPivotCalcNamePlaceholder')}
                 value={spec.calcName ?? ''}
                 oninput={(event) => updateValue(i, { calcName: event.currentTarget.value })}
                 style:width="90px"
@@ -317,6 +330,7 @@
                 type="text"
                 class="cell-input pivot-formula"
                 placeholder={t('dlgPivotCalcFormulaPlaceholder')}
+                aria-label={t('dlgPivotCalcFormulaPlaceholder')}
                 value={spec.formula}
                 oninput={(event) => updateValue(i, { formula: event.currentTarget.value })}
               />
@@ -358,6 +372,7 @@
               <input
                 type="number"
                 data-tip={t('dlgPivotTopNCount')}
+                aria-label={t('dlgPivotTopNCount')}
                 class="cell-input"
                 style:width="52px"
                 min="1"
@@ -371,6 +386,7 @@
               <input
                 type="number"
                 data-tip={t('dlgPivotGreaterThanValue')}
+                aria-label={t('dlgPivotGreaterThanValue')}
                 class="cell-input"
                 style:width="64px"
                 value={spec.filter.from ?? 0}
@@ -383,6 +399,7 @@
               <input
                 type="number"
                 data-tip={t('dlgPivotBetweenFrom')}
+                aria-label={t('dlgPivotBetweenFrom')}
                 class="cell-input"
                 style:width="56px"
                 value={spec.filter.from ?? 0}
@@ -398,6 +415,7 @@
               <input
                 type="number"
                 data-tip={t('dlgPivotBetweenTo')}
+                aria-label={t('dlgPivotBetweenTo')}
                 class="cell-input"
                 style:width="56px"
                 value={spec.filter.to ?? 100}
@@ -415,6 +433,7 @@
               <button
                 type="button"
                 class="secondary pivot-mini"
+                aria-label="{t('dlgRangeDelete')}: {t('dlgPivotValues')} {i + 1}"
                 onclick={() => (values = values.filter((_, at) => at !== i))}>✕</button
               >
             {/if}

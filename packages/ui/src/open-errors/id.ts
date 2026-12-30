@@ -11,4 +11,6 @@ export default {
   encryptedDamaged: 'File yang dilindungi kata sandi ini rusak.',
   savedWithoutPassword:
     'File {format} disimpan tanpa kata sandi: hanya file Word, Excel, dan PowerPoint yang dapat mempertahankannya.',
+  textInPdfPicture:
+    'Pencarian dan penyalinan tidak menemukan teks ini di PDF, karena teks tersebut merupakan bagian dari gambar halaman: {texts}',
 } satisfies Record<keyof typeof en, string>

@@ -52,6 +52,8 @@ export function sanitizeChart(el: ChartElement) {
       : 'bottom',
     ...(c.threeD === true ? { threeD: true } : {}),
     ...(c.dataLabels === true ? { dataLabels: true } : {}),
+    ...(c.dataLabelFmt ? { dataLabelFmt: str(c.dataLabelFmt) } : {}),
+    ...(c.valAxisFmt ? { valAxisFmt: str(c.valAxisFmt) } : {}),
     ...(c.gridlines === true ? { gridlines: true } : {}),
     ...(axis && typeof axis === 'object' && (axis.category || axis.value)
       ? {

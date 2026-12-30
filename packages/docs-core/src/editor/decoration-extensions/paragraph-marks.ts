@@ -8,7 +8,7 @@ import { t } from '../../i18n/locale'
 import { revisionDisplayState } from '../marks'
 import { borderMergeFlags, type ParaBorderAttrs } from '../para-border-merge'
 import { appendsAtEnd, touchedTopLevelBlocks } from '../touched-blocks'
-import { blockDecorationPlugin } from '../local-edit'
+import { blockDecorationPlugin, containsNode } from '../local-edit'
 import { markRevision } from '../revision-fields'
 
 /**
@@ -498,7 +498,7 @@ export const ParaMarkDelExtension = Extension.create({
         key: paraMarkDelPluginKey,
         build(doc) {
           const decos: Decoration[] = []
-          doc.forEach((node, offset) => {
+          doc.descendants((node, offset) => {
             // a whole table, picture or equation inserted or deleted: the views show or hide
             // it like text (docs-word-fidelity.md, 10)
             const block = (node.attrs?.blockRevision as { kind?: string } | null)?.kind
@@ -506,7 +506,7 @@ export const ParaMarkDelExtension = Extension.create({
               decos.push(
                 Decoration.node(offset, offset + node.nodeSize, { class: `doc-block-${block}` }),
               )
-              return
+              return false
             }
             for (const kind of ['ins', 'del'] as const) {
               if (!markRevision(node, kind)) continue
@@ -520,11 +520,15 @@ export const ParaMarkDelExtension = Extension.create({
                 }),
               )
             }
+            return !node.isTextblock
           })
           return decos
         },
-        needsRecompute: (node) =>
-          !!(node.attrs.paraMarkIns || node.attrs.paraMarkDel || node.attrs.blockRevision),
+        needsRecompute: (block) =>
+          containsNode(
+            block,
+            ({ attrs }) => !!(attrs.paraMarkIns || attrs.paraMarkDel || attrs.blockRevision),
+          ),
       }),
     ]
   },
@@ -542,9 +546,9 @@ export const PPrChangeExtension = Extension.create({
         key: pPrChangePluginKey,
         build(doc) {
           const decos: Decoration[] = []
-          doc.forEach((node, offset) => {
+          doc.descendants((node, offset) => {
             const raw = node.attrs?.pPrChange as string | null
-            if (!raw) return
+            if (!raw) return !node.isTextblock
             let author = ''
             let old: Record<string, unknown> = {}
             try {
@@ -583,10 +587,11 @@ export const PPrChangeExtension = Extension.create({
                 ...(style ? { style } : {}),
               }),
             )
+            return false
           })
           return decos
         },
-        needsRecompute: (node) => !!node.attrs?.pPrChange,
+        needsRecompute: (block) => containsNode(block, ({ attrs }) => !!attrs.pPrChange),
         // the original view restores the pre-revision format through these decorations
         signature: () => revisionDisplayState.mode,
       }),

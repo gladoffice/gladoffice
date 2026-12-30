@@ -53,7 +53,7 @@
       "text": "Části z `P:` se vytisknou za sebou v pořadí zápisu, každá s názvem v rámečku. Pořadí ze záhlaví, například `AABB`, slouží k přehrávání, ne k tisku."
     },
     {
-      "text": "Formátovací direktivy (`%%…`), slova pro klíče a konce řádků souboru se ignorují. Aplikace rozvrhne hudbu podle přirozených šířek taktů."
+      "text": "Formátovací direktivy (`%%…`) a konce řádků v souboru se ignorují. Aplikace rozvrhne hudbu podle přirozených šířek taktů."
     },
     {
       "text": "Informační pole jako `O:`, `R:` a `N:` se netisknou. Prstoklady, ozdoby roll (`~`) a smyky se vynechají. Zpráva uvádí obojí."

@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { applyCfRules } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
+import { applyCfRules } from '@gladoffice/xlsx-gateway/glad/cf-rules'
 
 class FakeDxfs {
   internDxf(): number {
@@ -34,7 +34,6 @@ describe('cf priority gap', () => {
         },
       ],
       new FakeDxfs(),
-      { append: true },
     )
     expect(xml).toContain('priority="4"')
     expect(xml).not.toContain('priority="2"')

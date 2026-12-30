@@ -26,6 +26,7 @@ const wide = (categories: number, series: number) => {
 const click = (selector: string) =>
   fireEvent.click(document.querySelector<HTMLButtonElement>(selector)!)
 const FULL = 'A chart holds at most 1,000 categories and 255 series'
+const LONG = 'Titles and names in a chart hold at most 500 characters'
 
 it('a chart that is full says so, and keeps what it has over the limit', async () => {
   const toast = vi.spyOn(overlays, 'toast').mockReturnValue(undefined as never)
@@ -51,6 +52,52 @@ it('a chart that is full says so, and keeps what it has over the limit', async (
   expect(toast.mock.calls).toEqual([[FULL], [FULL], [FULL]])
   toast.mockRestore()
 }, 60_000)
+
+it('a title or name of more than 500 characters is refused, but not in a PowerPoint deck', async () => {
+  const toast = vi.spyOn(overlays, 'toast').mockReturnValue(undefined as never)
+  const long = 'x'.repeat(501)
+  const type = async (selector: string, value: string) => {
+    const field = document.querySelector<HTMLInputElement>(selector)!
+    field.value = value
+    await fireEvent.input(field)
+    await fireEvent.change(field)
+    return field
+  }
+  const apply = () => click('[data-command="dialog.chart-data.Apply"]')
+  const onClose = vi.fn()
+  render(ChartDataDialog, { open: true, onClose, el: wide(2, 1) })
+  flushSync()
+  await type('input.series-name', long)
+  await apply()
+  await type('input.series-name', 'x'.repeat(500))
+  await type('input.category', long)
+  await apply()
+  expect(toast.mock.calls).toEqual([[LONG], [LONG]])
+  expect(onClose).not.toHaveBeenCalled()
+  ui.pptx = true
+  await apply()
+  expect(onClose).toHaveBeenCalledOnce()
+  ui.pptx = false
+  cleanup()
+
+  // what the chart has already stays
+  const el = wide(2, 1)
+  el.chart.categories[0] = long
+  render(ChartDataDialog, { open: true, onClose, el })
+  flushSync()
+  await apply()
+  expect(onClose).toHaveBeenCalledTimes(2)
+  cleanup()
+
+  el.chart.title = 'Sales'
+  render(ChartControls, { el })
+  flushSync()
+  await click('[data-command="toolbar.chart.Chart elements"]')
+  expect((await type('[data-chart-title]', long)).value).toBe('Sales')
+  expect((await type('[data-axis-title="value"]', long)).value).toBe('')
+  expect(toast).toHaveBeenCalledTimes(4)
+  toast.mockRestore()
+})
 
 it("a chart in a PowerPoint deck has PowerPoint's limits", () => {
   const toast = vi.spyOn(overlays, 'toast').mockReturnValue(undefined as never)

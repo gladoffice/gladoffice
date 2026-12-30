@@ -53,6 +53,7 @@ afterEach(() => {
   for (const dispose of disposals.splice(0)) dispose()
   for (const editor of editors.splice(0)) editor.destroy()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
   if (originalFonts) Object.defineProperty(document, 'fonts', originalFonts)
   else Reflect.deleteProperty(document, 'fonts')
@@ -114,9 +115,8 @@ async function fixture(count: number, blockHeight = 500) {
     mirrorMargins: false,
     titlePg: false,
     evenOddHf: false,
-    delSectBreaks: undefined,
+    sectionEnds: () => new Set(),
     endnoteItems: [],
-    hfSections: [],
     pendingWatermarkImage: null,
     watermarkDirty: false,
     singleFirstContentH: undefined,
@@ -148,6 +148,21 @@ async function fixture(count: number, blockHeight = 500) {
     setHfMeasureEpoch: context.setHfMeasureEpoch,
   }
 }
+
+it('beneathText follows the last vertical line on each canvas page', async () => {
+  const { context, editor } = await fixture(2)
+  context.doc = { ...context.doc!, parsed: { ...parsed, footnoteProps: { pos: 'beneathText' } } }
+  context.section = { ...DEFAULT_SECTION, textDirection: 'btLr' }
+  context.hasVertical = true
+  const flow = { mode: 'btLr' as const, linePx: 900 }
+  context.pageFootnotesOf = () =>
+    ['A', 'B'].map((text) => [{ id: text, no: 1, text, height: 20, flow }])
+  context.setFootnotesArea = vi.fn()
+  disposals.push(mountPagination(context))
+  const first = editor.view.dom.querySelector<HTMLElement>('.page-gap-notes')!
+  expect(first.style.left).toBe('596px')
+  expect(context.setFootnotesArea).toHaveBeenCalledWith(expect.objectContaining({ left: 596 }))
+})
 
 it('Docs pagination measures the owning editor and preserves page slices after edits', async () => {
   const other = await fixture(1)
@@ -215,6 +230,39 @@ it('Docs pagination disposes listeners, timers and late font callbacks', async (
   expect(own.setHfMeasureEpoch).not.toHaveBeenCalled()
 })
 
+it('Docs pagination waits behind another tab and lays out what changed when the tab is back', async () => {
+  let resized = () => {}
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        resized = callback
+      }
+      observe() {}
+      disconnect() {}
+    },
+  )
+  const own = await fixture(3)
+  disposals.push(mountPagination(own.context))
+  const box = vi.mocked(own.scroller.getBoundingClientRect)
+  const shownBox = own.scroller.getBoundingClientRect()
+  const passes = own.measureSingleFlow.mock.calls.length
+
+  box.mockImplementation(() => new DOMRect(0, 0, 0, 0))
+  fonts.dispatchEvent(new Event('loadingdone'))
+  own.editor.commands.setContent({ type: 'doc', content: [paragraph('Edited page')] })
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(own.measureSingleFlow).toHaveBeenCalledTimes(passes)
+  expect(own.setHfMeasureEpoch).not.toHaveBeenCalled()
+  expect(own.context.pageLayoutRef.current?.slices).toHaveLength(3)
+
+  box.mockImplementation(() => shownBox)
+  resized()
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(own.setHfMeasureEpoch).toHaveBeenCalledTimes(1)
+  expect(own.context.pageLayoutRef.current?.slices).toHaveLength(1)
+})
+
 it('Docs pagination measures the whole document as soon as a streamed open settles', async () => {
   const own = await fixture(1)
   disposals.push(mountPagination(own.context))
@@ -274,6 +322,7 @@ it.each([
       },
     ]
   }
+  context.sectionEnds = () => new Set([editor.view.dom.querySelector('[data-idx="55"]')])
   disposals.push(mountPagination(context))
   const queued: (() => void)[] = []
   let clock = 0
@@ -341,4 +390,60 @@ it('Docs Svelte pagination shares canvas layout and releases it on disposal', as
   await vi.advanceTimersByTimeAsync(2000)
   expect(own.measureSingleFlow).toHaveBeenCalledTimes(measurements)
   expect(own.setHfMeasureEpoch).not.toHaveBeenCalled()
+})
+
+it('a vertical endnote stands beside the last canvas line', async () => {
+  const { context } = await fixture(1)
+  context.section = { ...DEFAULT_SECTION, textDirection: 'btLr' }
+  context.hasVertical = true
+  const flow = { mode: 'btLr' as const, linePx: 864 }
+  context.endnoteItems = [{ id: '1', no: 1, text: 'End', height: 20, flow }]
+  disposals.push(mountPagination(context))
+  expect(context.setEndnotesAreaTop).toHaveBeenCalledWith([
+    { left: 596, top: 96, width: 36, height: 864, items: context.endnoteItems, separator: true },
+  ])
+})
+
+it('a long vertical endnote continues at line edges on full canvas pages', async () => {
+  const { context, editor } = await fixture(1)
+  context.section = {
+    ...DEFAULT_SECTION,
+    textDirection: 'tbRl',
+    pageHeight: 816 * 15,
+    pageWidth: 816 * 15,
+  }
+  context.hasVertical = true
+  const flow = { mode: 'tbRl' as const, linePx: 624 }
+  context.endnoteItems = [
+    {
+      id: '1',
+      no: 1,
+      text: 'Long',
+      height: 1300,
+      flow,
+      lineEndsPx: Array.from({ length: 12 }, (_, i) => (i + 1) * 100),
+    },
+  ]
+  disposals.push(mountPagination(context))
+  expect(context.setEndnotesAreaTop).toHaveBeenCalledWith([
+    expect.objectContaining({
+      left: 104,
+      width: 116,
+      separator: true,
+      items: [expect.objectContaining({ fromPx: 0, height: 100 })],
+    }),
+    expect.objectContaining({
+      left: 120,
+      width: 600,
+      separator: false,
+      items: [expect.objectContaining({ fromPx: 100, height: 600 })],
+    }),
+    expect.objectContaining({
+      left: 120,
+      width: 600,
+      separator: false,
+      items: [expect.objectContaining({ fromPx: 700, height: 600 })],
+    }),
+  ])
+  expect(editor.view.dom.querySelectorAll('.page-gap')).toHaveLength(2)
 })

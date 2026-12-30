@@ -55,7 +55,6 @@ export const vi = {
   appNewFailed: 'Tạo tài liệu thất bại: {error}',
   appSaveFailed: 'Lưu thất bại: {error}',
   appSectionBreakInserted: 'Đã chèn dấu ngắt phần ({type})',
-  appSectionBreakPending: 'Đã chèn dấu ngắt phần; phần mới sẽ có hiệu lực sau khi lưu',
   appBreakNextPage: 'Trang tiếp theo',
   appBreakContinuous: 'Liên tục',
   appBreakEvenPage: 'Trang chẵn',
@@ -454,6 +453,10 @@ export const vi = {
   appReplacePlaceholder: 'Thay thế bằng',
   appReplace: 'Thay thế',
   appReplaceAll: 'Thay thế tất cả',
+  appReplaceLocked:
+    'Số kết quả khớp không được thay thế vì nằm trong điều khiển nội dung bị khóa: {count}.',
+  appReplacedCount: 'Đã thay thế: {count}.',
+  appStillElsewhere: 'Vẫn còn ở vị trí khác: {places}.',
   appUseWildcards: 'Dùng ký tự đại diện (? * [ ] < >)',
   appUseRegex: 'Dùng biểu thức chính quy',
   appMatchWidth: 'Phân biệt nửa/toàn độ rộng',
@@ -532,6 +535,9 @@ export const vi = {
   appDocsSaveAsUnsupported: 'Trình chỉnh sửa Tài liệu không thể lưu dưới dạng {format}.',
   appDocsChangedWhileSaving: 'Tài liệu đã thay đổi trong khi lưu. Hãy lưu lại.',
   appDocsSaveNotReady: 'Tài liệu chưa sẵn sàng để lưu.',
+  appControlContentLocked:
+    'Điều khiển nội dung này đã bị khóa nên không thể thay đổi nội dung của nó.',
+  appControlDeleteLocked: 'Điều khiển nội dung này đã bị khóa nên không thể xóa.',
   appDocsCellControlMoved:
     'Thay đổi ô bảng này sẽ làm mất điều khiển nội dung bên trong nên tài liệu chưa được lưu. Hãy hoàn tác thay đổi rồi lưu lại.',
   appDocsFieldLost:

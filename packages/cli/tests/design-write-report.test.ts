@@ -116,8 +116,39 @@ describe('design write', () => {
     expect(told.filter((i) => i.code === 'value_reset')).toEqual([])
   })
 
+  it('design create names ignored template fields', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'template.json')
+    writeFileSync(
+      file,
+      JSON.stringify({
+        id: 'demo',
+        name: 'Demo',
+        category: 'presentation',
+        width: 800,
+        height: 600,
+        widht: 400,
+        pages: [{ id: 'p', elements: [] }],
+      }),
+    )
+    const r = await run([
+      'design',
+      'create',
+      '--template',
+      file,
+      '--out',
+      join(dir, 'demo.glad'),
+      '--json',
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().warnings).toMatchObject([
+      { code: 'unknown_field', message: expect.stringMatching(/widht.*did you mean "width"/) },
+    ])
+  })
+
   it('design write ignores an unknown field with a warning that names the right one', async () => {
     const team = {
+      extra: true,
       pages: [
         { role: 'home', title: 'Tidewell', id: 'p1' },
         { title: 'Team', people: [{ name: 'Ana Ruiz', role: 'CEO' }] },
@@ -126,6 +157,9 @@ describe('design write', () => {
     const { r } = await site(tempDir(), team)
     expect(r.code, r.stdout).toBe(0)
     const j = r.json()
+    expect(j.warnings).toContainEqual(
+      expect.objectContaining({ code: 'unknown_field', message: expect.stringContaining('extra') }),
+    )
     expect(j.detail.ignored).toEqual([
       expect.objectContaining({ field: 'pages[0].id' }),
       expect.objectContaining({ field: 'pages[1].people[0].role', did_you_mean: 'title' }),

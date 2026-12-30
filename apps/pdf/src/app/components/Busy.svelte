@@ -40,13 +40,15 @@
   </div>
 {/snippet}
 
-<!-- over a typed text's quick commit it would take the click that left the text -->
-{#if ui.current.busy && ui.current.busy !== 'typing'}
+<!-- over a typed text's quick commit it would take the click that left the text,
+     unless an operation waits for that commit: then the click has arrived -->
+{#if ui.current.waiting || (ui.current.busy && ui.current.busy !== 'typing')}
   {#if overDialog()}
     <dialog
       {@attach keepOpen}
       oncancel={(event) => event.preventDefault()}
       class={cls}
+      aria-label={t('status.working')}
       data-testid="busy"
     >
       {@render progress()}

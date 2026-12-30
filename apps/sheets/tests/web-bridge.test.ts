@@ -48,6 +48,11 @@ const worker = vi.hoisted(() => ({
   /** heavy work that ran on the page instead */
   onPage: [] as string[],
   tasks: [] as string[],
+  /** tasks whose code did not load in the bridge's own worker; another worker loads it */
+  unloaded: new Set<string>(),
+  /** engine clients made, the bridge's first, and ended */
+  clients: 0,
+  disposed: 0,
   /** the generated flag of each archive read in a worker task */
   generated: [] as boolean[],
   /** Records `name` as page work unless a worker task is running. */
@@ -67,11 +72,14 @@ vi.mock('../src/web/reopen-check', () => ({
 
 vi.mock('@gladoffice/xlsx-wasm', () => ({
   XlsxWorkerClient: class {
+    readonly ofBridge = worker.clients++ === 0
     hold(bytes: Uint8Array) {
       return bytes
     }
     /** Sheets' worker tasks, run here over a fake engine */
     async run(task: string, args: unknown[], options: { onProgress?: () => void } = {}) {
+      if (this.ofBridge && worker.unloaded.has(task))
+        throw new TypeError('Failed to fetch dynamically imported module: /assets/short-date-a.js')
       const { sheetsTasks } = await import('../src/web/engine-tasks')
       const context = {
         call: (command: string, ...values: unknown[]) => {
@@ -118,7 +126,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       worker.files.push({ name, bytes })
       const sessionId = crypto.randomUUID()
       worker.opened.push(sessionId)
-      return { sessionId, name, sheets: [] }
+      return { sessionId, name, sheets: [], visuals: [] }
     }
     openCsvNow(
       text: Uint8Array,
@@ -130,7 +138,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       const sessionId = crypto.randomUUID()
       worker.opened.push(sessionId)
       return {
-        metadata: { sessionId, name, sheets: [] },
+        metadata: { sessionId, name, sheets: [], visuals: [] },
         bytes: worker.csvWorkbook,
         truncatedRows: worker.csvCutRows,
         truncatedColumns: false,
@@ -144,7 +152,9 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       worker.calamine.push(bytes)
       return new Uint8Array([5, 5])
     }
-    dispose() {}
+    dispose() {
+      worker.disposed++
+    }
   },
 }))
 vi.mock('@gladoffice/xlsx-gateway/glad/csv-import', async (importOriginal) => {
@@ -197,11 +207,12 @@ vi.mock('../src/web/print-pages', () => ({
 }))
 vi.mock('../src/web/screen-capture', () => ({ captureDisplayFrame: vi.fn() }))
 vi.mock('../src/web/lazy-fonts', () => ({ loadValueFonts: vi.fn() }))
-vi.mock('../src/shared/desktop-api', () => {
-  const parse = (value: unknown) => value
-  const identity = { parse, safeParse: (data: unknown) => ({ success: true, data }) }
-  return { workbookFileSchema: identity, workbookSaveRequestSchema: identity }
-})
+vi.mock('../src/shared/desktop-api', () => ({
+  workbookFileSchema: { parse: (value: unknown) => value },
+}))
+vi.mock('../src/shared/desktop-api/save-schema', () => ({
+  workbookSaveRequestSchema: { safeParse: (data: unknown) => ({ success: true, data }) },
+}))
 
 type Converter = SheetsConvertApi
 class Unavailable extends Error {}
@@ -347,6 +358,7 @@ beforeEach(() => {
   worker.writes = 0
   worker.onPage.length = 0
   worker.tasks.length = 0
+  worker.clients = worker.disposed = 0
   vi.mocked(repairPackage).mockClear()
 })
 
@@ -527,6 +539,18 @@ describe('saving through the shell', () => {
     bridge.dispose()
   })
 
+  // the engine worker keeps the failed import() for its whole life, with the open workbooks in it
+  it('a save whose code could not load in the engine worker is written in a worker of its own', async () => {
+    const { bridge } = await mount()
+    worker.unloaded.add('planSave').add('repair')
+    onTestFinished(() => worker.unloaded.clear())
+    const saved = await bridge.save()
+    expect(saved.bytes).toEqual(worker.planned)
+    expect(worker.disposed).toBe(2)
+    expect(worker.closed).toEqual([])
+    bridge.dispose()
+  })
+
   it('each finished save step restarts the shell capture timeout', async () => {
     const { bridge } = await mount()
     const onProgress = vi.fn()
@@ -615,7 +639,12 @@ it('the tab is busy until a PDF is saved, also when it fails', async () => {
   fail(new Error('no fonts'))
   await expect(exporting).rejects.toThrow('no fonts')
   expect(onBusy).toHaveBeenLastCalledWith(null)
-  vi.mocked(pagesToPdf).mockResolvedValueOnce({ bytes: new Uint8Array([1]), substituted: [] })
+  vi.mocked(pagesToPdf).mockResolvedValueOnce({
+    bytes: new Uint8Array([1]),
+    substituted: [],
+    pictureTexts: [],
+    layer: '',
+  })
   let save = (_: boolean) => {}
   exportFile.mockReturnValueOnce(new Promise((done) => (save = done)))
   const saving = api.exportPdf({ fileName: 'Book.pdf', html: '' })
@@ -758,6 +787,7 @@ describe('the office converter', () => {
         skeleton: new Uint8Array([1]),
         name: 'Data [2026].csv',
         delimiter: undefined,
+        marks: '.,',
       },
     ])
     expect(worker.files).toEqual([])

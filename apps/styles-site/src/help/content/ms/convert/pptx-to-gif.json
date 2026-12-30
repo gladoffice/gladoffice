@@ -54,8 +54,8 @@
       "a": "Gunakan 360p atau 480p dan 10 fps, eksport hanya slaid yang diperlukan dan tetapkan tempoh yang pendek bagi setiap halaman."
     },
     {
-      "q": "Adakah Penukaran kelompok menggunakan tetapan dalam dialog?",
-      "a": "Pilihan **Tetapan** › **GIF animasi** bermula pada saiz yang lebih besar: 720 px lebar pada 15 fps, berbanding 480p dan 10 fps dalam dialog. Dalam penukaran kelompok, saiz itu ialah lebar GIF, bukan sisi pendek slaid. Slaid tanpa masa tersendiri dipaparkan selama 5 saat."
+      "q": "Adakah Tukar kelompok menggunakan tetapan dalam dialog?",
+      "a": "Pilihan **Tetapan** › **GIF animasi** bermula pada saiz yang lebih besar: 720 px lebar pada 15 fps, berbanding 480p dan 10 fps dalam dialog. Dalam Tukar kelompok, saiz itu ialah lebar GIF, bukan sisi pendek slaid. Slaid tanpa masa tersendiri dipaparkan selama 5 saat."
     }
   ],
   "sections": [

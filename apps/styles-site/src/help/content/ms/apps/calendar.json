@@ -82,7 +82,7 @@
           "text": "Peserta dan peringatan tidak dipaparkan. Penganjur dipaparkan dalam butiran tetapi tidak dieksport."
         },
         {
-          "text": "Apabila kalendar menamakan zon waktu yang tidak dikenali pelayar, ofset piawai zon daripada fail digunakan tanpa waktu musim panas."
+          "text": "Jika pelayar tidak mengenali sesuatu zon waktu, aplikasi menyemak zon waktu Windows dan peraturan kalendar itu sendiri, termasuk waktu musim panas."
         },
         {
           "text": "Foto kenalan, jenis telefon dan e-mel, serta laman web tidak dieksport."

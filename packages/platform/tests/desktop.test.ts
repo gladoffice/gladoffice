@@ -150,6 +150,24 @@ describe('desktop files', () => {
     ).rejects.toMatchObject({ code: 'folder-missing' })
   })
 
+  it('a save to a full disk says so', async () => {
+    const { app } = fakeDesktop({ '/home/me/notes.md': '# Hello' }, { open: ['/home/me/notes.md'] })
+    const platform = createPlatform({
+      pickers: () => desktopPickers,
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    const [opened] = await platform.files.open({ accept: ['.md'] })
+    const answer = app.answer
+    app.answer = (command, args, body) => {
+      if (command === 'write_file')
+        throw 'disk-full: Cannot write /home/me/notes.md: No space left on device (os error 28)'
+      return answer(command, args, body)
+    }
+    await expect(
+      platform.files.save({ ...opened!, bytes: new TextEncoder().encode('# Changed') }),
+    ).rejects.toMatchObject({ code: 'disk-full' })
+  })
+
   it('opens a native file and saves it back in place', async () => {
     const files = { '/home/me/notes.md': '# Hello' }
     fakeDesktop(files, { open: ['/home/me/notes.md'] })

@@ -5,7 +5,9 @@
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import type { Pixels } from '../pixels'
+import type { Affine } from '../text/affine'
 import { splitWhole, wholeLayer } from '../whole'
+import { resizeMapped } from './map-texts'
 
 export type Turn = 'left' | 'right' | 'half' | 'flipH' | 'flipV'
 
@@ -65,7 +67,15 @@ export function turnImage(doc: PictureDoc, turn: Turn, label: Key = LABELS[turn]
     doc.selection && turnInto(doc.selection, new Uint8Array(doc.selection.length), w, h, turn)
   const masks = new Set(doc.layers.flatMap((l) => (l.mask ? [l.mask] : [])))
   const [nw, nh] = side ? [h, w] : [w, h]
-  doc.resize(
+  const maps: Record<Turn, Affine> = {
+    right: [0, 1, -1, 0, h, 0],
+    left: [0, -1, 1, 0, 0, w],
+    half: [-1, 0, 0, -1, w, h],
+    flipH: [-1, 0, 0, 1, w, 0],
+    flipV: [1, 0, 0, -1, 0, h],
+  }
+  resizeMapped(
+    doc,
     nw,
     nh,
     (p, layer) => {
@@ -84,6 +94,7 @@ export function turnImage(doc: PictureDoc, turn: Turn, label: Key = LABELS[turn]
       return splitWhole({ x: at[0]!, y: at[1]!, pixels: turnPixels(pixels, turn) }, nw, nh, fill)
     },
     label,
+    maps[turn],
     selection,
   )
 }

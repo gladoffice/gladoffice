@@ -5,12 +5,15 @@ import {
   columnLabel,
   parseAddress,
   parseRange,
+  rangeCellCount,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import { outlineLevelRuns } from '@gladoffice/sheets-core/outline-subtotal'
 import { dvRuleModel } from '@gladoffice/sheets-core/data-validation'
 import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
+import { filterFor } from '@gladoffice/sheets-core/sheet-filters'
+import { freeName } from '@gladoffice/sheets-core/free-name'
 import {
   absRangeRef,
   seriesDataEdit,
@@ -20,15 +23,15 @@ import type {
   WorkbookSnapshot,
   WorksheetState,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { applyChartStateEdit } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { applyChartStateEdit, splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
+import { outside } from '@gladoffice/xlsx-gateway/glad/move-references'
 import type { DvWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
 import {
   areasOverlap,
   buildPivotLayout,
   PivotLayoutError,
-  pivotOutputArea,
   type PivotScalar,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import type { SheetFilterState } from '@gladoffice/xlsx-gateway/gateway/xlsx-filter'
@@ -41,6 +44,14 @@ import type {
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import { pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import {
+  PASSWORD_REFUSAL,
+  protectSheetRefusal,
+  sheetProtectionWish,
+  sheetProtectionWrite,
+  type SheetProtectionWish,
+} from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type {
@@ -54,16 +65,19 @@ import { ERROR_VALUE } from './xlsx-read'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import {
+  carryAnnotations,
   chartAddFromVisual,
   copyName,
   cfWireRule,
   editedCells,
   filteredRows,
+  fileFilterDraft,
   frame,
   linkTarget,
   loadImage,
   pushHidden,
-  sameArea,
+  isUnread,
+  sharesRows,
   type FilterDraft,
 } from './xlsx-gateway-wire'
 import type {
@@ -120,6 +134,8 @@ interface GatewayBuildInput {
 
 const MAX_SPARKLINES_PER_OP = 200
 
+type FilterChoice = Parameters<typeof filterFor>[1]
+
 const NOTE_AUTHOR = 'GladOffice'
 
 export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<GatewayPayloads> {
@@ -128,13 +144,19 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const fileState = (sheetName: string): SheetFileState =>
     file.sheets.get(sheetName) ?? {
       conditionalFormats: 0,
-      dataValidations: 0,
-      autoFilter: null,
+      validated: false,
+      filters: [],
+      tables: [],
       hiddenRows: [],
       rowOutline: new Map(),
       colOutline: new Map(),
+      passwordProtected: false,
+      links: new Map(),
       notes: [],
+      richCells: [],
+      arrays: [],
       pivots: [],
+      feedsPivot: false,
     }
   const sheetAfter = (sheetId: string): WorksheetState | undefined =>
     after.sheets.find((s) => s.id === sheetId)
@@ -149,6 +171,29 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       },
     )
   }
+  const gone = input.tableEdits?.flatMap((edit) => (edit.remove ? edit.name : [])) ?? []
+  const tablesOn = (at: string) => fileState(at).tables.filter((t) => !gone.includes(t.name))
+  const filters = new Map<string, FilterDraft[]>()
+  const filtersOn = (sheet: string): FilterDraft[] => {
+    const known = filters.get(sheet)
+    if (known) return known
+    const own = fileState(sheet).filters.flatMap((filter) =>
+      filter.table && !tablesOn(sheet).some(({ name: table }) => table === filter.table)
+        ? []
+        : fileFilterDraft(filter),
+    )
+    filters.set(sheet, own)
+    return own
+  }
+  /** The filter the op means, marked for the save. */
+  const filterOf = (index: number, op: string, sheet: string, of: FilterChoice): FilterDraft => {
+    try {
+      const there = filtersOn(sheet).filter(({ off }) => !off)
+      return Object.assign(filterFor(there, of), { changedBy: index })
+    } catch (error) {
+      return reject(index, op, `${sheet}: ${(error as Error).message}`)
+    }
+  }
 
   const hyperlinks = new Map<string, SheetHyperlinkEdits['edits'][number][]>()
   const notes = new Map<string, SheetNote[]>()
@@ -156,10 +201,9 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     -readonly [K in keyof Omit<SheetPageSetupState, 'sheetName'>]: SheetPageSetupState[K]
   }
   const pageSetup = new Map<string, PageSetupPatch>()
-  const filters = new Map<string, FilterDraft>()
   const cf = new Map<string, { rules: CfWireRule[]; cleared: boolean; remove: RangeBounds[] }>()
   const dv = new Map<string, { rules: DvWireRule[]; remove: RangeBounds[] }>()
-  const protections = new Map<string, boolean>()
+  const protections = new Map<string, SheetProtectionWish>()
   let workbookProtection: { lockStructure: boolean } | null = null
   const hidden = new Map<string, SheetStructuralOps['ops'][number][]>()
   /** `r:` / `c:` + sheet name → outline levels as the batch's group ops have left them */
@@ -168,22 +212,32 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const visuals: SheetVisualAddition[] = []
   const chartEdits: WorkbookChartEdit[] = []
   const visualEdits = new Map<string, WorkbookVisualEdit>()
-  /** chart part → the chart as this batch's editChart seriesData ops have left it */
-  const editedCharts = new Map<string, FileChart>()
+  /** chart part → the chart as this batch's editChart ops have left it */
+  const editedCharts = new Map(input.charts)
   const pivots: SheetPivotAddition[] = []
   const baked: BakedCell[] = []
   const sparklines: SheetSparklineAddition[] = []
   const tabs: SheetTabOps = { moves: [], hidden: [], duplicates: [] }
   const warnings: string[] = []
   let names: DefinedNameEntry[] | null = null
-  const tableNames = new Set(file.tableNames)
-  const nextTableName = () => {
-    for (let n = 1; ; n++) if (!tableNames.has(`Table${n}`)) return `Table${n}`
-  }
+  const tableNames = new Set(file.tableNames.map((n) => n.toLowerCase()))
+  // Excel keeps tables and defined names in one list
+  const tableAndDefinedNames = () =>
+    new Set([...tableNames, ...(names ?? file.definedNames).map((n) => n.name.toLowerCase())])
 
   for (const op of ops) {
     const i = op.__index
     switch (op.op) {
+      case 'formatRange':
+        if (op.format.locked === false && fileState(name(op.sheetId)).passwordProtected)
+          reject(i, op.op, PASSWORD_REFUSAL)
+        break
+      case 'moveRange':
+      case 'copyRange':
+        carryAnnotations(op, name, fileState, notes, hyperlinks, (message) =>
+          reject(i, op.op, message),
+        )
+        break
       case 'setHyperlink': {
         const sheet = name(op.sheetId)
         const { row, column } = parseAddress(op.address)
@@ -195,10 +249,18 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       case 'setNote': {
         const sheet = name(op.sheetId)
         const { row, column } = parseAddress(op.address)
-        const list = (notes.get(sheet) ?? [...fileState(sheet).notes]).filter(
-          (n) => !(n.row === row && n.column === column),
-        )
-        if (op.text !== null) list.push({ row, column, author: NOTE_AUTHOR, text: op.text })
+        const list = notes.get(sheet) ?? [...fileState(sheet).notes]
+        const at = list.findIndex((n) => n.row === row && n.column === column)
+        if (op.text !== null && list[at]?.author.startsWith('tc='))
+          reject(
+            i,
+            op.op,
+            `${sheet}!${op.address} has a threaded comment. Reply in Excel or choose another cell for the note.`,
+          )
+        // A fresh note needs a fresh box even if the file had a picture here before deletion.
+        const picture = at < 0 ? null : list.splice(at, 1)[0]!.picture
+        if (op.text !== null)
+          list.push({ row, column, author: NOTE_AUTHOR, text: op.text, picture })
         notes.set(sheet, list)
         break
       }
@@ -341,54 +403,62 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         tabs.duplicates.push({ source, name: copy })
         break
       }
-      case 'protectSheet':
-        protections.set(name(op.sheetId), op.protected)
+      case 'protectSheet': {
+        const sheet = name(op.sheetId)
+        const refusal = protectSheetRefusal(op, fileState(sheet).passwordProtected)
+        if (refusal) reject(i, op.op, refusal)
+        protections.set(sheet, sheetProtectionWish(op, protections.get(sheet)))
         break
+      }
       case 'protectWorkbook':
         workbookProtection = { lockStructure: op.protected }
         break
       case 'setFilter': {
         const sheet = name(op.sheetId)
-        filters.set(sheet, { range: parseRange(op.range), columns: new Map(), cleared: false })
+        let range = parseRange(op.range)
+        // the save writes a filter inside a table over all its rows but the totals
+        const table = [
+          ...tablesOn(sheet),
+          ...tables.flatMap(({ sheetName, name: added, area }) =>
+            sheetName === sheet ? { name: added, range: area, totalsRows: 0 } : [],
+          ),
+        ].find(
+          ({ range: area }) =>
+            range.startRow >= area.startRow &&
+            range.endRow <= area.endRow &&
+            range.startColumn >= area.startColumn &&
+            range.endColumn <= area.endColumn,
+        )
+        if (table) range = { ...table.range, endRow: table.range.endRow - table.totalsRows }
+        const own = filtersOn(sheet)
+        const held = own.find((filter) => filter.table === table?.name)
+        const draft = { range, columns: new Map(), changedBy: i, off: false }
+        if (held) Object.assign(held, draft)
+        else own.push({ ...draft, table: table?.name })
         break
       }
       case 'clearFilter': {
         const sheet = name(op.sheetId)
-        const current = filters.get(sheet)?.range ?? fileState(sheet).autoFilter?.range
-        if (!current) {
+        if (!op.tableName && filtersOn(sheet).every(({ off }) => off)) {
           warnings.push(`ops[${i}] (clearFilter): ${sheet} has no filter; nothing to clear`)
           break
         }
-        filters.set(sheet, { range: current, columns: new Map(), cleared: true })
+        const draft = filterOf(i, op.op, sheet, op)
+        draft.columns.clear()
+        draft.off = draft.table === undefined
+        break
+      }
+      case 'reapplyFilter': {
+        const sheet = name(op.sheetId)
+        const all = filtersOn(sheet).filter(({ off }) => !off)
+        if (op.tableName || !all.length) filterOf(i, op.op, sheet, op)
+        else for (const draft of all) draft.changedBy = i
         break
       }
       case 'setFilterCriteria': {
         const sheet = name(op.sheetId)
-        let draft = filters.get(sheet)
-        if (draft?.cleared) {
-          reject(
-            i,
-            op.op,
-            `${sheet}'s filter was cleared earlier in this batch; run setFilter first`,
-          )
-        }
-        if (!draft) {
-          const existing = fileState(sheet).autoFilter
-          if (!existing) reject(i, op.op, `${sheet} has no filter; run setFilter first`)
-          if (existing!.hasCriteria) {
-            reject(
-              i,
-              op.op,
-              `${sheet}'s filter already has criteria the CLI cannot re-save; run setFilter on the range first (it clears them) or use the GladOffice app`,
-            )
-          }
-          draft = { range: existing!.range, columns: new Map(), cleared: false }
-          filters.set(sheet, draft)
-        }
+        const draft = filterOf(i, op.op, sheet, op)
         const colId = columnIndex(op.column) - draft.range.startColumn
-        if (colId < 0 || colId > draft.range.endColumn - draft.range.startColumn) {
-          reject(i, op.op, `column ${op.column} is outside the filter range`)
-        }
         if (op.conditions) draft.columns.set(colId, { customs: customFilters(op.conditions) })
         else if (op.values) draft.columns.set(colId, { values: [...op.values] })
         else draft.columns.delete(colId)
@@ -419,17 +489,16 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         const sheet = name(op.sheetId)
         const bounds = parseRange(op.range)
         const draft = dv.get(sheet) ?? { rules: [], remove: [] }
-        const before = draft.rules.length
-        draft.rules = draft.rules.filter((r) => !sameArea(r.ranges[0]!, bounds))
-        draft.remove = draft.remove.filter((r) => !sameArea(r, bounds))
-        if (op.validation === null) {
-          if (fileState(sheet).dataValidations > 0) draft.remove.push(bounds)
-          else if (draft.rules.length === before) {
-            warnings.push(
-              `ops[${i}] (setDataValidation): ${sheet}!${op.range} has no validation; nothing to remove`,
-            )
-          }
-        } else {
+        if (op.validation === null && draft.rules.length === 0 && !fileState(sheet).validated)
+          warnings.push(
+            `ops[${i}] (setDataValidation): ${sheet}!${op.range} has no validation; nothing to remove`,
+          )
+        draft.rules = draft.rules.flatMap(({ rule, ranges }) => {
+          const left = ranges.flatMap((area) => outside(area, bounds))
+          return left.length ? [{ rule, ranges: left }] : []
+        })
+        if (op.validation === null) draft.remove.push(bounds)
+        else {
           draft.rules.push({
             ranges: [bounds],
             rule: dvRuleModel(op.validation, file.date1904 === true),
@@ -439,6 +508,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         break
       }
       case 'addDefinedName': {
+        if (tableNames.has(op.name.toLowerCase()))
+          reject(i, op.op, `a table named "${op.name}" already exists`)
         names ??= [...file.definedNames]
         const existing = names.findIndex((n) => n.name === op.name && n.sheetIndex === undefined)
         const entry = { name: op.name, formula: op.ref.replace(/^=/, '') }
@@ -457,28 +528,25 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         // built by the adapter into the snapshot; collected from the visuals below
         break
       case 'editChart': {
-        if (!/^xl\/charts\//.test(op.chartPath)) {
-          reject(
-            i,
-            op.op,
-            'chartPath must be a chart of the file: its id from sheet read (visual-1) or its part (xl/charts/chartN.xml)',
-          )
-        }
-        const edit: Record<string, unknown> = { chartPath: op.chartPath }
+        const chart = editedCharts.get(op.chartPath)
+        const edit: WorkbookChartEdit = { chartPath: op.chartPath }
         // renamed, repointed, added or removed series, as Select Data writes them (sheets-core)
-        if (op.seriesData !== undefined) {
-          // the chart as the batch's earlier editChart ops left it
-          const chart = editedCharts.get(op.chartPath) ?? input.charts.get(op.chartPath)
+        if (op.seriesData || op.switchRowColumn) {
           if (!chart) reject(i, op.op, `no chart ${op.chartPath} in the file`)
-          const problem = seriesDataProblem(chart!.series.length, chart!.chartTypes, op.seriesData)
+          const problem = seriesDataProblem(chart!, op)
           if (problem) reject(i, op.op, problem)
-          const read = async (range: string, sheetId?: string) => {
+          const read = async (ref: string, sheetId?: string) => {
+            const split = splitSheetRef(ref)
+            const range = split?.range ?? ref
+            const sheetName = split?.sheetName ?? chart!.sheetName
             const sheet =
               sheetId === undefined
-                ? after.sheets.find((s) => s.name === chart!.sheetName)
+                ? after.sheets.find((s) => s.name === sheetName)
                 : sheetAfter(sheetId)
-            if (!sheet) return reject(i, op.op, `no sheet ${sheetId ?? chart!.sheetName}`)
+            if (!sheet) return reject(i, op.op, `no sheet ${sheetId ?? sheetName}`)
             const bounds = parseRange(range)
+            if (rangeCellCount(bounds) > 1000)
+              reject(i, op.op, `${ref} covers more than 1000 cells.`)
             const cells: [string, number, number][] = []
             for (let r = bounds.startRow; r <= bounds.endRow; r++)
               for (let c = bounds.startColumn; c <= bounds.endColumn; c++)
@@ -510,10 +578,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             })
             return { vector, ref: absRangeRef(sheet.name, range) }
           }
-          const made = await seriesDataEdit(chart!.series, op.seriesData, read, (n) => `Series${n}`)
+          const made = await seriesDataEdit(chart!.series, op, read, (n) => `Series${n}`)
           Object.assign(edit, made)
-          const { series } = applyChartStateEdit({ title: '', ...chart! }, made)
-          editedCharts.set(op.chartPath, { ...chart!, series })
         }
         for (const k of [
           'title',
@@ -527,10 +593,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           'seriesAxis',
           'trendlines',
         ] as const) {
-          if (op[k] !== undefined) edit[k] = op[k]
+          if (op[k] !== undefined) Object.assign(edit, { [k]: op[k] })
         }
         if (Object.keys(edit).length === 1) reject(i, op.op, 'set at least one chart property')
-        chartEdits.push(edit as WorkbookChartEdit)
+        if (chart) editedCharts.set(op.chartPath, { ...chart, ...applyChartStateEdit(chart, edit) })
+        chartEdits.push(edit)
         break
       }
       case 'editShape':
@@ -596,10 +663,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         }
         if (bounds.endRow === bounds.startRow)
           reject(i, op.op, 'the range needs at least one data row under the header')
-        const tableName = op.name ?? nextTableName()
-        if (tableNames.has(tableName))
-          reject(i, op.op, `a table named "${tableName}" already exists`)
-        tableNames.add(tableName)
+        const taken = tableAndDefinedNames()
+        const tableName = op.name ?? freeName('Table', taken)
+        if (taken.has(tableName.toLowerCase()))
+          reject(i, op.op, `a table or defined name "${tableName}" already exists`)
+        tableNames.add(tableName.toLowerCase())
         tables.push({
           sheetName: sheet,
           area: bounds,
@@ -608,6 +676,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           ...(op.style === undefined ? {} : { style: op.style }),
           bandedRows: op.bandedRows ?? true,
         })
+        filtersOn(sheet).push({ table: tableName, range: bounds, columns: new Map() })
         break
       }
       case 'addSparkline': {
@@ -716,25 +785,28 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           if (err instanceof PivotLayoutError) reject(i, op.op, err.message)
           throw err
         }
-        const anchor = parseAddress(op.targetCell)
-        const location = pivotOutputArea(anchor, layout!)
-        const ref = `${columnLabel(location.startColumn)}${location.startRow + 1}:${columnLabel(location.endColumn)}${location.endRow + 1}`
-        if (targetId === op.sheetId && areasOverlap(location, source)) {
+        const { anchor, matrix, headerRows, block, location } = placePivot(layout!, op.targetCell)
+        const ref = `${columnLabel(block.startColumn)}${block.startRow + 1}:${columnLabel(block.endColumn)}${block.endRow + 1}`
+        if (targetId === op.sheetId && areasOverlap(block, source)) {
           reject(i, op.op, `the pivot output ${ref} would overlap its source ${op.sourceRange}`)
         }
         const clash =
-          fileState(targetName).pivots.find((p) => areasOverlap(location, p.range)) ??
-          pivots.find((p) => p.sheetName === targetName && areasOverlap(location, p.location))
+          fileState(targetName).pivots.find((p) => areasOverlap(block, p.range)) ??
+          pivots.find(
+            (p) =>
+              p.sheetName === targetName &&
+              areasOverlap(block, pivotTaken(p.location, p.pageFieldIndices?.length ?? 0)),
+          )
         if (clash) reject(i, op.op, `the pivot output ${ref} would overlap pivot "${clash.name}"`)
         const targetCells = sheetAfter(targetId)?.cells ?? {}
         const occupied = Object.entries(targetCells).filter(([address, cell]) => {
           if ((cell.value === null || cell.value === '') && !cell.formula) return false
           const at = parseAddress(address)
           return (
-            at.row >= location.startRow &&
-            at.row <= location.endRow &&
-            at.column >= location.startColumn &&
-            at.column <= location.endColumn
+            at.row >= block.startRow &&
+            at.row <= block.endRow &&
+            at.column >= block.startColumn &&
+            at.column <= block.endColumn
           )
         })
         if (occupied.length) {
@@ -751,31 +823,23 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           [...file.sheets.values()].flatMap((s) => s.pivots.map((p) => p.name.toLowerCase())),
         )
         for (const p of pivots) taken.add(p.name.toLowerCase())
-        let pivotName = op.name
-        if (pivotName === undefined) {
-          for (let n = 1; ; n++) {
-            if (!taken.has(`pivottable${n}`)) {
-              pivotName = `PivotTable${n}`
-              break
-            }
-          }
-        } else if (taken.has(pivotName.toLowerCase())) {
+        const pivotName = op.name ?? freeName('PivotTable', taken)
+        if (taken.has(pivotName.toLowerCase()))
           reject(i, op.op, `a pivot named "${pivotName}" already exists`)
-        }
         pivots.push({
           sheetName: targetName,
           sourceSheetName: sourceName,
           sourceArea: source,
           location,
-          name: pivotName!,
+          name: pivotName,
           ...layout!.definition,
         })
         const formats = new Map(layout!.numberFormats.map((f) => [f.columnOffset, f.format]))
-        layout!.matrix.forEach((line, r) => {
+        matrix.forEach((line, r) => {
           line.forEach((value, c) => {
             if (value === null || value === '') return
             // a value's numFmt covers its data rows and grand total, as Excel formats them
-            const format = r >= layout!.headerRows ? formats.get(c) : undefined
+            const format = r >= headerRows ? formats.get(c) : undefined
             baked.push({
               sheetName: targetName,
               row: anchor.row + r,
@@ -807,33 +871,56 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     ),
   )
   const filterStates: SheetFilterState[] = []
-  for (const [sheetName, draft] of filters) {
-    const sheetId = [...namesById].find(([, n]) => n === sheetName)?.[0] ?? ''
-    const areas = [...draft.columns.keys()].map((colId) => {
-      const column = draft.range.startColumn + colId
-      return { ...draft.range, startColumn: column, endColumn: column }
+  for (const [sheetName, drafts] of filters) {
+    const changed = drafts.filter(({ changedBy }) => changedBy !== undefined)
+    const last = Math.max(...changed.map(({ changedBy }) => changedBy!))
+    // tables side by side share their rows: one is hidden when any filter hides it
+    const judged = drafts.filter(
+      ({ off, range }) => !off && changed.some((c) => sharesRows(c, range)),
+    )
+    const unread = judged.filter((one) => one.changedBy === undefined && isUnread(one))
+    const clearing = changed.some((one) => {
+      const op = ops.find(({ __index }) => __index === one.changedBy)!
+      return op.op === 'clearFilter' || (op.op === 'setFilterCriteria' && op.values === null)
     })
-    const at = ops
-      .filter((op) => op.op === 'setFilterCriteria' && name(op.sheetId) === sheetName)
-      .at(-1)
+    const inFile =
+      unread.length || clearing ? fileState(sheetName) : { filters: [], hiddenRows: [] }
+    const before = inFile.hiddenRows.length ? inFile.filters.map(fileFilterDraft) : []
+    const areas = [...judged, ...before].flatMap(({ range, columns }) =>
+      [...columns.keys()].map((colId) => {
+        const column = range.startColumn + colId
+        return { ...range, startColumn: column, endColumn: column }
+      }),
+    )
+    const sheetId = [...namesById].find(([, n]) => n === sheetName)?.[0] ?? ''
     const valued = areas.length
       ? await input.withValues(sheetId, areas, (message) =>
-          reject(at!.__index, 'setFilterCriteria', message),
+          reject(last, ops.find(({ __index }) => __index === last)!.op, message),
         )
       : after
     const state = valued.sheets.find((s) => s.id === sheetId)
-    const hiddenRows = draft.cleared ? [] : filteredRows(draft, state)
-    filterStates.push({
-      sheetName,
-      filter: draft.cleared
-        ? null
-        : {
-            range: draft.range,
-            columns: [...draft.columns].map(([colId, criteria]) => ({ colId, ...criteria })),
-          },
-      hiddenRows,
-      visibilityRange: draft.range,
-    })
+    const hiddenBy = (some: FilterDraft[]) =>
+      new Set(some.flatMap((draft) => filteredRows(draft, state, file.date1904 === true)))
+    const explained = hiddenBy(before)
+    const kept = inFile.hiddenRows.filter(
+      (row) =>
+        !explained.has(row) &&
+        (unread.some(({ range }) => row > range.startRow && row <= range.endRow) ||
+          (clearing &&
+            !before.some(
+              (old) => row > old.range.startRow && row <= old.range.endRow && isUnread(old),
+            ))),
+    )
+    const hiddenRows = [...new Set([...hiddenBy(judged), ...kept])].sort((a, b) => a - b)
+    for (const { off, range, columns } of changed)
+      filterStates.push({
+        sheetName,
+        filter: off
+          ? null
+          : { range, columns: [...columns].map(([colId, one]) => ({ colId, ...one })) },
+        hiddenRows,
+        visibilityRange: range,
+      })
   }
 
   return {
@@ -843,19 +930,23 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     filterStates,
     cfStates: [...cf].map(([sheetName, s]) => ({
       sheetName,
-      rules: s.rules,
+      // the last one made comes first, as on the screen
+      rules: [...s.rules].reverse(),
       append: !s.cleared,
       ...(s.remove.length > 0 ? { remove: s.remove } : {}),
     })),
     dvStates: [...dv].map(([sheetName, d]) => ({
       sheetName,
       rules: d.rules,
-      append: fileState(sheetName).dataValidations > 0,
+      append: true,
       remove: d.remove,
     })),
     definedNamesState: names === null ? null : { names, preserveNames: [] },
     visualAdditions: visuals,
-    sheetProtections: [...protections].map(([sheetName, p]) => ({ sheetName, protected: p })),
+    sheetProtections: [...protections].map(([sheetName, wish]) => ({
+      sheetName,
+      ...sheetProtectionWrite(wish),
+    })),
     workbookProtectionState: workbookProtection,
     tableAdditions: tables,
     tableEdits: input.tableEdits ?? [],

@@ -88,7 +88,7 @@ export function shrinkToFitFontSize(
 /// or differently-aligned cell. Excel centers the anchor text across that
 /// run without merging; single-cell runs are omitted.
 export function centerContinuousRunEnds(
-  cells: WorkbookRangeResult['cells'],
+  cells: readonly WorkbookRangeResult['cells'][number][],
   range: IRange,
   styles: readonly WorkbookCellStyle[],
 ): Map<number, Map<number, number>> {
@@ -249,6 +249,8 @@ export function constantCell(
   style?: WorkbookCellStyle,
 ): ICellData {
   const text = value ?? ''
+  // without a type the grid makes a number in a cell with the format Text a text
+  if (typeof text === 'number') return { v: text, t: CellValueType.NUMBER }
   if (typeof text !== 'string') return { v: text }
   // The document path keeps manual lines and supports justification. Without wrap Excel joins
   // the lines only visually, as Univer draws a plain value (multiline-text.ts).
@@ -258,9 +260,9 @@ export function constantCell(
   // STRINGS, and a formula referencing one then returns '' where Excel returns 0 (a serial-0
   // date shows 1900/1/0, a plain 0 shows 0 — not blank). `v: null` clears any earlier value.
   if (value === null || value === undefined) return { v: null }
-  // A real empty-string value (shared string / inlineStr '') stays a STRING too: Excel keeps
+  // FORCE_STRING distinguishes an empty shared or inline string from an erased cell. Excel keeps
   // such cells non-blank (=ref returns '', =ref+1 is #VALUE!, COUNTA counts it).
-  return { v: text, t: CellValueType.STRING }
+  return { v: text, t: text ? CellValueType.STRING : CellValueType.FORCE_STRING }
 }
 
 /// The text a cell holds, for every text save: `v` where `p` only shows its lines joined (an

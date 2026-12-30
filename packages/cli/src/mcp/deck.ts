@@ -200,6 +200,7 @@ export const DECK_TOOLS: DeckTool[] = [
       'Stage 3: build the .pptx from the checked pages. Refuses while an outline page has no file or a page disagrees with its entry. Then check it with slides_audit and slides_read; fix a page with deck_replace. At most two fix rounds.',
     shape: {
       dir: DIR,
+      force: z.boolean().optional().describe('overwrite an existing out file'),
       out: z
         .string()
         .optional()
@@ -232,7 +233,7 @@ export const DECK_TOOLS: DeckTool[] = [
         '--out',
         out,
       ]
-      if (!args.out) argv.push('--force')
+      if (!args.out || args.force) argv.push('--force')
       const built = await runJson(argv, ctx)
       if (built.error) return built
       return {
@@ -250,7 +251,7 @@ export const DECK_TOOLS: DeckTool[] = [
   {
     name: 'deck_replace',
     description:
-      'Fix round: rewrite one page spec, check it against its outline entry and the style sheet, and rebuild only that slide of the built deck; other slides keep their ids and content, the rebuilt one gets a new id (detail.id). A failed check leaves the page file and the deck as they were.',
+      'Fix round: rewrite one page spec, check it against its outline entry and the style sheet, and rebuild only that slide of the built deck; slide ids and incoming links stay intact. A failed check leaves the page file and the deck as they were.',
     shape: {
       dir: DIR,
       index: z.number().int().nonnegative().describe('0-based page (slide) to rebuild'),

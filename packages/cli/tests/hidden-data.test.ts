@@ -226,6 +226,7 @@ it('clean inspects and writes one workbook snapshot', async () => {
   const out = join(tempDir(), 'clean.xlsx')
   const earlier = await run(['clean', path, '--remove', 'hidden-sheets', '--json'])
   expect(earlier.code).toBe(0)
+  expect(earlier.json().summary).toContain('#REF!')
   const before = readFileSync(path)
   const last = readCentralDirectory(before)
     .filter((entry) => !entry.directory)
@@ -264,4 +265,104 @@ it('clean inspects and writes one workbook snapshot', async () => {
     opened.mockImplementation(real.openSync)
     read.mockImplementation(real.readSync)
   }
+})
+
+it('sheet read and exports distinguish absent rows from visible empty rows under zeroHeight', async () => {
+  const path = copy('hidden-data.xlsx')
+  const files = unzipSync(readFileSync(path))
+  const part = 'xl/worksheets/sheet1.xml'
+  files[part] = strToU8(
+    strFromU8(files[part]!).replace(
+      /<dimension.*?<\/sheetData>/,
+      '<dimension ref="A1:A6"/><sheetFormatPr defaultRowHeight="15" zeroHeight="1"/><sheetData>' +
+        '<row r="1"><c r="A1"><v>11</v></c></row><row r="3" hidden="1"><c r="A3"><v>33</v></c></row>' +
+        '<row r="4"/><row r="6"><c r="A6"><v>66</v></c></row></sheetData>',
+    ),
+  )
+  writeFileSync(path, zipSync(files))
+  const read = (await run(['sheet', 'read', path, '--json'])).json().detail
+  expect(read.rows).toEqual([[11], [null], [33], [null], [null], [66]])
+  expect(read.features.hiddenRows).toBe(3)
+  const slice = await run(['sheet', 'read', path, '--range', 'A4:A8', '--max-rows', '4', '--json'])
+  expect(slice.json().detail.features.hiddenRows).toBe(2)
+  const categories = (await run(['inspect', path, '--json'])).json().detail.categories
+  expect(categories).toContainEqual(
+    expect.objectContaining({ id: 'hidden-rows-columns', items: ['Visible!A3'] }),
+  )
+  for (const to of ['csv', 'html']) {
+    const out = path + '.' + to
+    const converted = await run(['convert', path, '--to', to, '--out', out])
+    expect(converted.code, converted.stdout).toBe(0)
+    const text = readFileSync(out, 'utf8')
+    if (to === 'csv') expect(text).toContain('11\r\n\r\n33\r\n\r\n\r\n66')
+    else
+      expect(text).toContain(
+        '<table><tr><td>11</td></tr><tr><td></td></tr><tr><td>66</td></tr></table>',
+      )
+  }
+}, 60_000)
+
+const sheetPart = 'xl/worksheets/sheet1.xml'
+it('an unrelated edit keeps the linked cell value through clean', async () => {
+  const path = copy('hidden-data.xlsx')
+  const cells = join(tempDir(), 'cells.json')
+  writeFileSync(cells, JSON.stringify([{ cell: 'A1', value: 'Title' }]))
+  expect((await run(['sheet', 'apply', path, '--cells', cells])).code).toBe(0)
+  const saved = () => strFromU8(unzipSync(readFileSync(path))[sheetPart]!)
+  expect(saved()).toContain('<f>[1]Data!A1</f><v>7</v>')
+  expect((await run(['clean', path, '--remove', 'external-links'])).code).toBe(0)
+  expect(saved()).toContain('<c r="C1"><v>7</v>')
+})
+it('a formula that reads another workbook and this one loses its old result', async () => {
+  const path = copy('hidden-data.xlsx')
+  const parts = unzipSync(readFileSync(path))
+  parts[sheetPart] = strToU8(
+    strFromU8(parts[sheetPart]!).replace('<f>[1]Data!A1</f>', '<f>SUM([1]Data!A1:B2)*A1</f>'),
+  )
+  writeFileSync(path, zipSync(parts))
+  const cells = join(tempDir(), 'cells.json')
+  writeFileSync(cells, JSON.stringify([{ cell: 'A1', value: 3 }]))
+  expect((await run(['sheet', 'apply', path, '--cells', cells])).code).toBe(0)
+  const xml = strFromU8(unzipSync(readFileSync(path))[sheetPart]!)
+  expect(xml).toContain('<f>SUM([1]Data!A1:B2)*A1</f></c>')
+})
+it('clean recovers a plain reference and names cells without a saved value', async () => {
+  const path = copy('hidden-data.xlsx')
+  const parts = unzipSync(readFileSync(path))
+  parts[sheetPart] = strToU8(
+    strFromU8(parts[sheetPart]!)
+      .replace('<f>[1]Data!A1</f><v>7</v>', `<f t="shared" si="1" ref="C1:D1">'[1]Data'!A$1</f>`)
+      .replace('<v>5</v>', '<f t="shared" si="1"/>'),
+  )
+  writeFileSync(path, zipSync(parts))
+  const r = await run(['clean', path, '--remove', 'external-links', '--json'])
+  expect(r.json().summary).toContain('Visible!D1')
+  expect(strFromU8(unzipSync(readFileSync(path))[sheetPart]!)).toContain('<c r="C1"><v>7</v>')
+})
+
+it('clean names PivotTables that cache cleared cells', async () => {
+  const path = copy('hidden-data.xlsx')
+  const parts = unzipSync(readFileSync(path))
+  const rels = 'xl/worksheets/_rels/sheet1.xml.rels'
+  for (const [i, ref] of ['A1:A3', 'D1:D2', 'B1:B2', '$A:$D'].entries()) {
+    const link = (type: string) =>
+      `<Relationship Id="pivot${i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="../${type}${i}.xml"/>`
+    parts[rels] = strToU8(
+      strFromU8(parts[rels]!).replace('</Relationships>', link('pivotTable') + '</Relationships>'),
+    )
+    parts[`xl/pivotTable${i}.xml`] = strToU8(`<pivotTableDefinition name="Report${i}"/>`)
+    parts[`xl/_rels/pivotTable${i}.xml.rels`] = strToU8(
+      `<Relationships>${link('pivotCacheDefinition').replace('../', '')}</Relationships>`,
+    )
+    parts[`xl/pivotCacheDefinition${i}.xml`] = strToU8(
+      `<pivotCacheDefinition><cacheSource><worksheetSource sheet="Visible" ref="${ref}"/></cacheSource></pivotCacheDefinition>`,
+    )
+  }
+  writeFileSync(path, zipSync(parts))
+  const r = await run(['clean', path, '--remove', 'hidden-rows-columns'])
+  expect(r.code, r.stderr).toBe(0)
+  expect(r.stdout).toContain('Report0')
+  expect(r.stdout).toContain('Report1')
+  expect(r.stdout).not.toContain('Report2')
+  expect(r.stdout, 'whole columns').toContain('Report3')
 })

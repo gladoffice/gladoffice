@@ -28,7 +28,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { readCanonicalPdf } from '@/engine/pdfdoc/compact';
-import { finishEdit, type RawSave } from '@/engine/pdfdoc/finish-save';
+import { finishSave, type RawSave } from '@/engine/pdfdoc/finish-save';
 import { withLabels } from '@/engine/pdfdoc/page-labels';
 import { withoutDeleted } from '@/engine/pdfdoc/scrub';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -82,7 +82,7 @@ class FakeWorker {
     const { id, request } = structuredClone(message, { transfer });
     posted.push({ size, moved: message.request.bytes.length === 0 });
     const finish = async () => {
-      const value = await finishEdit(request);
+      const value = await finishSave(request);
       this.answer({ id, ok: true, value }, [value.buffer as ArrayBuffer]);
     };
     if (plan === 'wait') waiting.push(() => void finish());
@@ -319,7 +319,7 @@ it('random edits, saves, undos, edits during a save and dead workers save what w
     const { doc, synced, file } = documentStore.getState();
     const before = now();
     const raw = editor ? rawEdit(editor) : synced ? file!.bytes : rawDocument(doc!);
-    const onPage = raw instanceof Uint8Array ? raw : await finishEdit(raw);
+    const onPage = raw instanceof Uint8Array ? raw : await finishSave(raw);
     let read: ReturnType<typeof now> = [];
     const saving = currentDocumentBytes(() => (read = now()));
     if (!random(3)) {

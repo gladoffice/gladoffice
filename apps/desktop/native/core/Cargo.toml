@@ -4,7 +4,7 @@
 # update policy, storage and native compute. The shell reaches the app through `Host`.
 [package]
 name = "gladoffice-desktop-core"
-version = "1.0.0-alpha.0.dev.5"
+version = "1.0.0-alpha.0.dev.9"
 description = "GladOffice desktop app: the native logic behind the shell"
 authors = ["Tom Chen & GladOffice contributors"]
 license = "Apache-2.0"
@@ -72,7 +72,7 @@ gladoffice-mp3-wasm = { path = "../../../../tools/mp3-wasm" }
 # the ONNX Runtime library shipped beside the app (load-dynamic), never downloads or links
 # one. rc.13 is the newest release that builds on the crate's rust-version (rc.14 needs 1.92).
 # API 24: Microsoft's DirectML build of ONNX Runtime stops at 1.24 (Windows x64).
-ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "load-dynamic", "api-24", "cuda", "directml", "coreml"] }
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "load-dynamic", "api-24", "cuda", "directml"] }
 # The spreadsheet engine run natively (docs/spec/native-compute.md, Sheets): the same Rust
 # source as the WASM build (packages/xlsx-wasm), so no new third-party crate.
 xlsx-sidecar = { path = "../../../sheets/native/xlsx-engine" }

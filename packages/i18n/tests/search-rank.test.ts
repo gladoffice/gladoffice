@@ -38,6 +38,11 @@ describe('search-rank', () => {
     expect(normalize('が')).not.toBe(normalize('か'))
   })
 
+  it('search finds Polish names without strokes and Hebrew names without points', () => {
+    expect(names([{ name: 'Łódź' }], 'lodz', 'pl')).toEqual(['Łódź'])
+    expect(names([{ name: 'דָּוִד' }], 'דוד', 'he')).toEqual(['דָּוִד'])
+  })
+
   it('tier 1: the exact name, or an exact alias', () => {
     expect(score('rotate', { name: 'Rotate' })).toBe(TIER.EXACT)
     expect(score('tilt', { name: 'Rotate', others: ['turn', 'tilt'] })).toBe(TIER.EXACT_ALIAS)

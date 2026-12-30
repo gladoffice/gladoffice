@@ -59,6 +59,13 @@ test("GladOffice's own licence files name the owner and the contributors", () =>
   )
 })
 
+test('a vendored README, which the served notices quote, never names the upstream project', () => {
+  // the name stands on the Licences page, in NOTICE.md and README.md only, and an update of
+  // the engines brings the upstream wording back
+  const readme = 'packages/docx-engine/src/vendor/emf-converter/README.md'
+  assert.doesNotMatch(readFileSync(join(repo, readme), 'utf8'), /genoffice|genspark/i)
+})
+
 test('requires a populated successful graph', () => {
   assert.throws(() => graphModules({}), /modules object/)
   assert.throws(() => graphModules({ modules: {} }), /nonempty/)

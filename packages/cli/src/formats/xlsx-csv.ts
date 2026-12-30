@@ -4,9 +4,10 @@
 import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { sheetRecordsJson } from '@gladoffice/sheets-core/json-table'
-import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { CliError, EXIT, type Warning } from '../result'
 import {
+  hiddenRowsInRange,
   readRangeIndexed,
   type OpenedWorkbook,
   type Scalar,
@@ -18,6 +19,7 @@ import {
   type NotEvaluated,
   arrayFormulaCells,
   arrayFormulasWarning,
+  notEvaluatedWarning,
   boundingBox,
   recalcBands,
   recalcRangeForRead,
@@ -46,11 +48,9 @@ interface SheetCsv {
 type SheetTextFormat = 'csv' | 'tsv' | 'json'
 
 /** A chart that came with the file: its part, sheet, plot types and series. */
-export interface FileChart {
+export interface FileChart extends ChartVisualState {
   chartPath: string
   sheetName: string
-  chartTypes: string[]
-  series: ChartSeriesVisualState[]
 }
 
 /** A chart, picture or shape that came with the file, where its drawing holds it. */
@@ -60,7 +60,6 @@ export type FileVisual = Omit<NonNullable<OpenedWorkbook['visuals']>[number], 'c
   chart?: FileChart
 }
 
-/** The visuals of a workbook by the id sheet read lists (visual-1). */
 export async function fileVisuals(path: string): Promise<Map<string, FileVisual>> {
   return withOpenWorkbook(path, async (_client, wb) => {
     const out = new Map<string, FileVisual>()
@@ -69,16 +68,7 @@ export async function fileVisuals(path: string): Promise<Map<string, FileVisual>
       out.set(v.id, {
         ...v,
         sheetName,
-        ...(v.chartPath
-          ? {
-              chart: {
-                chartPath: v.chartPath,
-                sheetName,
-                chartTypes: chart?.chartTypes ?? [],
-                series: (chart?.series ?? []) as ChartSeriesVisualState[],
-              },
-            }
-          : {}),
+        ...(v.chartPath && chart ? { chart: { ...chart, chartPath: v.chartPath, sheetName } } : {}),
       })
     }
     return out
@@ -197,11 +187,11 @@ export async function sheetToCsv(
             )
           }
         }
-        const hiddenRows = new Set(
-          opts.visibleOnly ? r.rows?.filter((row) => row.hidden).map((row) => row.row) : [],
-        )
+        const hiddenRows = opts.visibleOnly
+          ? hiddenRowsInRange(meta, r, band.startRow, band.endRow)
+          : undefined
         for (const [i, row] of grid.entries()) {
-          if (hiddenRows.has(band.startRow + i)) continue
+          if (hiddenRows?.has(band.startRow + i)) continue
           const shownCells = row.filter((_, column) => !hiddenColumns.has(column))
           const line = shownCells.map((text) => csvField(text, delimiter)).join(delimiter) + '\r\n'
           chars += line.length
@@ -227,10 +217,11 @@ export async function sheetToCsv(
       columns: meta.columnCount,
       formulas,
       ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
-      ...(arrays.length || others.length
+      ...(arrays.length || notEvaluated || others.length
         ? {
             warnings: [
               ...(arrays.length ? [arrayFormulasWarning(arrays)] : []),
+              ...(notEvaluated ? [notEvaluatedWarning(notEvaluated)] : []),
               ...(others.length ? [otherSheetsWarning(meta.name, others, format)] : []),
             ],
           }

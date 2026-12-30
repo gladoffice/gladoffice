@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
 import { workbookFileSchema } from '../src/shared/desktop-api'
@@ -32,6 +34,18 @@ describe('visual object schema', () => {
     })
     expect(parsed.drawingPath).toBe('xl/drawings/drawing1.xml')
     expect(parsed.drawingIndex).toBe(2)
+  })
+
+  it('accepts the underline style of a shape text', () => {
+    const runs = [{ text: 'Total', underline: true, underlineStyle: 'dbl' }]
+    const parsed = visualSchema.parse({
+      id: 'visual-6',
+      sheetId: 'sheet-1',
+      kind: 'shape',
+      anchor,
+      paragraphs: [{ runs }],
+    })
+    expect(parsed.paragraphs?.[0]?.runs).toEqual(runs)
   })
 
   it('accepts the sidecar srcRect crop payload', () => {

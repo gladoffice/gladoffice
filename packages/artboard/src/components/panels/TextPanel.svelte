@@ -160,7 +160,8 @@
       data-insert-slide-number
       data-command="panel.text.Slide number"
       class="card"
-      onclick={() => insertElements([{ ...slideNumberBox(editor.doc), name: 'Slide number' }])}
+      onclick={() =>
+        insertElements([{ ...slideNumberBox(editor.doc, editor.page), name: 'Slide number' }])}
     >
       <span class="card-label">{t('Slide number')}</span>
     </button>

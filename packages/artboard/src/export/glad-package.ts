@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { createTimedWorker } from '@gladoffice/platform/timed-worker'
 import type { PackageFiles } from '@gladoffice/platform/package-folder'
 import type { ArtboardDocument } from '../types'
@@ -61,6 +62,12 @@ export async function zipOffPage(
 /** The Office repair of a PowerPoint file (`officeRepaired`), made off the page. */
 export function repairOffPage(bytes: Uint8Array): Promise<Uint8Array> {
   const job = { op: 'repair', bytes } as const
+  return run(job, () => runExportJob(job))
+}
+
+/** A PowerPoint file with `info` as its document properties (document-info.md), off the page. */
+export function writeInfoOffPage(bytes: Uint8Array, info: DocInfo): Promise<Uint8Array> {
+  const job = { op: 'info', bytes, info } as const
   return run(job, () => runExportJob(job))
 }
 

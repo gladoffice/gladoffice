@@ -47,7 +47,7 @@
       "text": "Programmwechsel nach der ersten Note, Pitchbend, Aftertouch und alle Controller außer dem Haltepedal entfallen."
     },
     {
-      "text": "Schlaginstrumente außer Bassdrum, Snare und Hi-Hat, etwa Toms und Becken, werden nicht importiert. Schlagzeugschläge liegen auf einem Sechzehntelraster."
+      "text": "Bassdrum, Snare, Hi-Hat, Toms, Becken und andere Schlaginstrumente werden importiert. Schlagzeugschläge liegen auf einem Sechzehntelraster."
     },
     {
       "text": "Spuren sind wie ein Bühnenensemble links und rechts verteilt, mit etwas Hall. MP3 ist Stereo mit 192 kbit/s."

@@ -12,7 +12,7 @@ import NotebookView from './NotebookView.svelte'
 export async function openNotebook(file: OfficeFile, context: EditorContext): Promise<Viewer> {
   let notebook: Notebook
   try {
-    notebook = parseNotebook(new TextDecoder().decode(file.bytes))
+    notebook = parseNotebook(file.bytes)
   } catch (error) {
     const code = uiLang(context.lang)
     throw new Error(text(await stringsFor(code), code, 'notNotebook'), { cause: error })

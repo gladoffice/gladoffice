@@ -128,7 +128,8 @@ focus back to the score, a keyboard press keeps it`.
   clicked pitch (the key signature's accidental applies) and selects the next event
   (Note entry and editing). N, which inserted a copy of the selected note, is retired.
 - **Chords**: clicking above a bar opens its chord editor at that beat, with the diatonic
-  chords of the key as suggestions; an unknown symbol is refused with a message.
+  chords of the key as suggestions. Confirming the current chord leaves the score clean.
+  An unknown symbol is refused with a message.
   The toolbar's Add/Edit chord button and K open the selected bar and beat (beat 1
   for a bar selection); Escape closes the editor and returns focus to the score.
 - **Bars and sections**: add, duplicate and delete from the toolbar and the bar's context
@@ -459,6 +460,7 @@ with a message`.
   the bar line is split there and tied into the next bar, as many bars as it needs.
   Writing or lengthening past the last bar of the last section adds a bar, in the same
   step.
+- Composition and AltGraph input never enter notes or rests (`Typing enters no note or rest`).
 - **Keyboard** (the score focused; a key with Ctrl/⌘ or Alt is left to the browser
   unless listed):
 
@@ -518,7 +520,15 @@ control before Zoom out and opens the list`; (`apps/music/tests/shortcut-rows.te
   also as plain text) and its MusicXML (`application/vnd.recordare.musicxml+xml`); a
   cut is the copy and `deleteNotes` in one step; a paste reads our JSON, else MusicXML
   from another application, else the editor's last copy, and runs `paste` at the
-  selected event (a bars clip at its bar). Selected bars without notes copy as a bars
+  selected event (a bars clip at its bar). The MusicXML reader is not in the editor's first
+  open: it loads with the first such paste (`import-score.ts`, `onUseAfterOpen`, so an
+  offline copy holds it), which lands where the selection was when it was made; if the reader
+  does not load, nothing is pasted and the status line says "That change could not be made."
+  Our own clip pastes at once. Tests (`apps/music/tests/paste-musicxml.test.ts`): `lands where
+the paste was made, though the selection moved while its reader loaded`, `says so and changes
+nothing when its reader does not load`, `leaves the reader alone for the editor's own clip,
+which pastes at once`; (`tools/tests/check-web-build.test.mjs`) `Music first open holds no
+MusicXML reader and no ZIP code`. Selected bars without notes copy as a bars
   clip of every notes track. A paste that runs past the end of the section keeps what
   fits and says so in the status line: "The paste stopped at the end of the section;
   the rest of the clip was left out." (`pasteCut`). Test
@@ -534,9 +544,12 @@ was left out`. These shortcuts reach the native clipboard in Chromium,
   then `paste`); the new bars are selected. This is how "copy these bars to the end" is
   one step. The paste op's own `insert` mode is not used for it: it inserts before a
   bar and cuts a notes clip at the bar line. The menu item reads the system clipboard
-  where the browser lets it (`navigator.clipboard.readText`), else the editor's last
-  copy; with nothing to paste the status line says "Copy notes or bars first, then paste
-  them." (`pasteNothing`). Test (`apps/music/tests/editor.test.ts`): `paste as new bars
+  where the browser lets it (`navigator.clipboard.readText`), and pastes nothing when that holds no
+  clip of ours; where the browser refuses, it takes the editor's last copy, unless the window lost the focus or a field's text was copied since: something newer may
+  then be on the clipboard, and an older copy is never pasted for it. With nothing to paste
+  the status line says "Copy notes or bars first, then paste them." (`pasteNothing`), which
+  then helps too. Test (`apps/music/tests/paste-musicxml.test.ts`): `pastes the last copy, but
+never one that may be older than the clipboard`. Test (`apps/music/tests/editor.test.ts`): `paste as new bars
 inserts the clip after the selected bar instead of overwriting`.
 - **Second voice**: the palette's voice toggle (and V) edits voice 2 of the staff. A
   bar without voice 2 offers a full-bar rest there to write into; clicking a note of the
@@ -548,7 +561,11 @@ inserts the clip after the selected bar instead of overwriting`.
 - **Phone layout**: at 760 px and below the side panel is a bottom sheet that starts
   collapsed to its tab strip, so the score gets most of the screen; a tab, its handle
   (an expand button with `aria-expanded`) or the Marks button opens it, up to 60 % of
-  the height, and the handle collapses it again.
+  the height, and the handle collapses it again. Where 60 % would leave little more than
+  the tabs, as with the piano keyboard open, it takes up to 168 px. In the status bar a
+  long note name takes lines of its own above the key, the time and the zoom. E2E
+  (`e2e/web/music-phone-listen.spec.ts`): `music phone: the Marks panel shows its note above
+the piano keyboard`.
 - **Desktop: select first, kept** (owner decision #8, M-N12, "try first, then pick with
   evidence", 2026-11-14). Both rules were tried against the review's observations
   (the Alpha music usability review of 2026-11-13, findings 1.2, 1.6 and 8.3) as
@@ -797,7 +814,7 @@ full, a muted staff is dimmed and the lowest note shows its name`.
   pressing Enter or F2 on the focused name, turns it into a text field holding the name
   as shown; the track's settings also have a **Name** field under its buttons. Enter or
   leaving the field commits `setTrackName` (one undoable step; an unchanged or blank
-  name commits nothing), Escape restores the name and commits nothing.
+  name commits nothing, even when the name has trailing spaces), Escape restores the name and commits nothing.
 - **Track names** shown (`trackName`, `apps/music/src/names.ts`): a stored name is shown
   as stored, except the default names of new scores (Melody, Low melody, Pad, Arpeggio,
   Bass, Kick, Snare, Hat) and a curated list of standard part names the library uses
@@ -995,7 +1012,8 @@ written tempos with the song's tempo as one undo step`. The score shows no
 - **The title in place** (owner decision #26, M-N8, 2026-11-14): a double click on the
   score's title opens a text field in its place, as large and bold as the title; Enter
   or leaving it sets the title (`setMeta {title}`, one undo step), Escape keeps the old
-  one, and an empty or blank title keeps the old one. The Song tab's Title field stays.
+  one, and a blank or untouched field keeps the original title, including its spaces.
+  The Song tab's Title field stays.
   Test (`apps/music/tests/editor.test.ts`): `a double click on the title renames the
 song in place`.
 - **Key and time signature** of the song stay in the Song tab (`setGlobal`). A time
@@ -1128,7 +1146,8 @@ the drawn staff reports (`DrawnStaff.lyrics`).
 
   "Write the syllable" means one `setLyric {section, bar, note, track, voice, verse,
 text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `extend`),
-  and nothing when it did not. An empty
+  and nothing when it did not. Enter and Tab keep an untouched syllable's
+  word boundaries even when the previous syllable is missing. An empty
   field removes the note's syllable of that verse (`text: null`). `syllabic` follows from
   how the user ends the syllable and from the syllable before it in the verse: a hyphen
   makes it `begin`, or `middle` when the previous sung note's syllable of the verse is
@@ -1140,10 +1159,13 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
   underscore marks the previous syllable: a hyphen makes it `begin`/`middle`, so a word's
   last syllable (`end`) becomes `middle` again, an underscore sets its `extend`; "previous" is the nearest earlier sung note with a
   syllable in the verse). Moving on past the last sung note of the track, or Shift+Tab
-  in its first bar, stays on that note. Text longer than 40 characters (the
+  in its first bar, stays on that note, the caret after its text, so a word typed on joins the
+  written syllable instead of replacing it (`apps/music/tests/editor.test.ts`: `a word past the
+last note joins the last syllable instead of replacing it`). Text longer than 40 characters (the
   model's limit, a line of Chinese for instance) is written as a pasted line,
   spread over the notes from this one (format-ops.md, `setLyrics`); what finds no note is left
-  out, so the track's last note keeps the first 40.
+  out, so the track's last note keeps the first 40, and the status line says so (`lyricsCut`:
+  `pasted words that find no note are named in the status line`).
   The keys that pick an input method candidate (Chinese, Japanese, Korean) only pick it:
   while composing, and Safari's commit key after it (`isComposing` false, `keyCode` 229),
   Enter and Space neither end the syllable nor move the field.
@@ -1185,6 +1207,7 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
   **Name**; Apply adds a version that copies the shown one (`addLyricVersion {lang, name,
 copyFrom}`) and shows it, in one undo step. **Rename…** opens the same form for the shown
   version (`renameLyricVersion` on that version; choosing another version closes the form).
+  Applying an untouched rename keeps the version and adds no undo step.
   A version whose id is an action's word (`delete`) is a version like any other.
   **Delete version** removes the shown version and its words (`deleteLyricVersion`, one undo
   step) and shows the default that follows. A song without versions shows the menu with
@@ -1257,6 +1280,7 @@ Owner decision, 2026-11-13 (Alpha; report M-B3, M-D3, M-N3).
   & height button and the plain fit a score opened with). Zoom out and Zoom in step ten
   points. Below 640 px the slider is hidden, as in the other editors. The key and time
   labels sit on the bar's middle, level with the zoom group (owner request, 2026-11-20).
+  On a phone the zoom group can wrap onto its own line.
 - **Fit width (up to 100 %)** is the group's fit button as a real toggle (`aria-pressed`,
   pressed in the selection colour, tooltip "Fit width (up to 100 %) (Ctrl+0)"). While it is
   selected the zoom is the smaller of 100 % and the zoom at which a full page (1,100 px at

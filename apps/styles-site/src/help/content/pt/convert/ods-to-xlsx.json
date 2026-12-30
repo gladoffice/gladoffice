@@ -48,7 +48,7 @@
     {
       "h2": "Mantenha como ODS",
       "paragraphs": [
-        "Você também pode editar o `.ods` e salvar como `.ods`: Salvar grava o formato novamente pelo mesmo conversor. Após Salvar Como `.xlsx`, a aba trabalha no novo arquivo e continua salvando `.xlsx`."
+        "Você também pode editar o `.ods` e salvar como `.ods`: Salvar grava o formato novamente pelo mesmo conversor. Salvar Como grava uma cópia. Salvar continua atualizando o ODS original."
       ]
     }
   ],

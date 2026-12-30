@@ -60,13 +60,13 @@
           "text": "WebM atau MP4 mempertahankan ukuran gambar video jika pengode browser mendukungnya. Jika tidak, video diperkecil agar muat dalam 1920 × 1080, dan pemberitahuan menjelaskannya setelah penyimpanan."
         },
         {
-          "text": "Dengan WebCodecs, gambar atau suara yang sudah menggunakan kodek format tujuan disalin tanpa dikodekan ulang jika bagian yang disimpan dimulai dari awal video."
+          "text": "Dengan WebCodecs, menyimpan dari awal video menyalin video dan suara yang kompatibel tanpa dikodekan ulang. Untuk MP4, suara Opus biasanya menjadi AAC."
         },
         {
-          "text": "Jika tidak, MP4 menggunakan video H.264 dan audio AAC, atau audio Opus jika browser Anda maupun encoder di GladOffice tidak dapat membuat AAC. WebM menggunakan video VP9, atau VP8 jika VP9 tidak dapat dikodekan, dengan audio Opus atau Vorbis."
+          "text": "Jika tidak, MP4 menggunakan video H.264 dan audio AAC, atau audio Opus jika browser Anda maupun encoder di GladOffice tidak dapat membuat AAC. WebM mempertahankan VP8 atau VP9 bila memungkinkan. Jika tidak, VP9 dicoba dahulu. Suaranya Opus atau Vorbis."
         },
         {
-          "text": "Jika browser tidak dapat mengodekan satu pun kodek audio yang didukung format baru, berkas disimpan tanpa suara dan pemberitahuan akan muncul."
+          "text": "Jika aplikasi tidak dapat menyalin atau mengodekan suara, berkas disimpan tanpa suara dan pemberitahuan akan muncul."
         },
         {
           "text": "Transparansi dalam WebM tidak dipertahankan."

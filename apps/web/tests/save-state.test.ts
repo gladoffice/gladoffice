@@ -186,6 +186,17 @@ it("an editor's revert to the tab's file marks the tab saved, but not a document
   expect(fresh.tab.dirty).toBe(true)
 })
 
+it('reverting to the saved file clears the discarded recovery copy', async () => {
+  const { tab, editor } = await mounted(file('prices', 'Prices.csv', [0]), { kind: 'sheets' })
+  editor.edit()
+  await workspace.autosave(tab)
+  const copy = tab.copy!.file
+  editor.context.onReverted!()
+  await vi.waitFor(() => expect(tab.copy).toBeUndefined())
+  expect(f.autosave.remove).toHaveBeenCalledWith('prices', copy)
+  expect(tab.dirty).toBe(false)
+})
+
 it('an edit made while a save writes keeps the tab unsaved', async () => {
   const { tab, editor } = await mounted(file('report', 'Report.docx'))
   editor.edit()

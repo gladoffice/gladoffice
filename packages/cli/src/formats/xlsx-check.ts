@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { cellStringText, sharedStringTexts } from '@gladoffice/ooxml-repair/shared-strings'
 import { unzipSync } from 'fflate'
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import {
@@ -10,7 +11,8 @@ import {
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
-import { createBufferEntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { workbookDate1904 } from '@gladoffice/xlsx-gateway/glad/xlsx-workbook-xml'
+import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
@@ -95,7 +97,7 @@ export async function checkWorkbook(
   // the gateway's own entries and its one resolver, as its reader and writer use them
   // (Codex reviews 13 and 14)
   // the entries it reads, without a CRC pass over every picture (Codex review 15)
-  const entries = await createBufferEntrySource(Buffer.from(bytes), { checkCRC32: false })
+  const entries = await lazyEntrySource(Buffer.from(bytes))
   const parts = await workbookParts(entries, { read: true })
   const text = async (path: string) => {
     const entry = parts.entry(path)
@@ -109,8 +111,8 @@ export async function checkWorkbook(
   }
   const names = sheets.map((s) => s.name)
   const styles = parseStyles(await text('xl/styles.xml'))
-  const shared = parseSharedStrings(await text('xl/sharedStrings.xml'))
-  const date1904 = /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/.test(workbook)
+  const shared = sharedStringTexts(await text('xl/sharedStrings.xml'), unescapeXml)
+  const date1904 = workbookDate1904(workbook)
   const issues: IssueDraft[] = []
 
   // a written workbook stores no formula results (spreadsheet.md, Formula results in the
@@ -201,14 +203,6 @@ function parseStyles(xml: string): Styles {
   return { numFmts, fontSizes, xfs }
 }
 
-function parseSharedStrings(xml: string): string[] {
-  return [...xml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map((m) => plainText(m[1]!))
-}
-
-function plainText(richXml: string): string {
-  return [...richXml.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((t) => unescapeXml(t[1]!)).join('')
-}
-
 function parseCells(xml: string): Cell[] {
   const cells: Cell[] = []
   const data = /<sheetData\b[^>]*>([\s\S]*?)<\/sheetData>/.exec(xml)?.[1] ?? ''
@@ -230,7 +224,7 @@ function parseCells(xml: string): Cell[] {
       formula: f?.[2] !== undefined ? unescapeXml(f[2]) : undefined,
       hasFormula: f !== null,
       value: v === undefined ? undefined : unescapeXml(v),
-      inline: is === undefined ? undefined : plainText(is),
+      inline: is === undefined ? undefined : cellStringText(is, unescapeXml),
     })
   }
   return cells

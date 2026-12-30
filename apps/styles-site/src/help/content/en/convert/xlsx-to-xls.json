@@ -25,10 +25,11 @@
     },
     {
       "title": "Save the file",
-      "text": "Pick where to save. The first time, the converter downloads (about 35 MB). The tab then works on the `.xls`, and Save keeps writing `.xls`.",
+      "text": "Pick where to save. The first time, the converter downloads (about 35 MB). Save As writes a copy. Save still updates the original XLSX.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › Through the office converter",
-        "docs/spec/architecture.md › Heavy files on use"
+        "docs/spec/architecture.md › Heavy files on use",
+        "apps/web/src/lib/workspace/save.ts isCopy"
       ]
     }
   ],

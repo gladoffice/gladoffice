@@ -3,6 +3,7 @@
 // be copied says so before the copy (docs/spec/editors/spreadsheet.md, duplicated sheets).
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
+import { parseRange } from '../src/domain/cell-address'
 import { applyCellEditsToXlsx } from '../src/gateway/xlsx-gateway'
 import { sheetCopyProblems } from '../src/glad/sheet-copy'
 
@@ -30,7 +31,7 @@ const DRAWING =
   '<c:chart r:id="rId1"/></xdr:wsDr>'
 const SPARKLINES =
   `<extLst><ext xmlns:x14="${X14}" uri="{05C60535-1F16-4fd2-B633-F4F36F0B64E0}">` +
-  `<x14:sparklineGroups xmlns:xm="${XM}"><x14:sparklineGroup><x14:sparklines><x14:sparkline>` +
+  `<x14:sparklineGroups xmlns:xm="${XM}"><x14:sparklineGroup markers="1" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xr2:uid="{00000000-0003-0000-0000-000001000000}"><x14:colorSeries rgb="FF112233"/><x14:sparklines><x14:sparkline>` +
   '<xm:f>Data!A1:A2</xm:f><xm:sqref>C1</xm:sqref></x14:sparkline></x14:sparklines>' +
   '</x14:sparklineGroup></x14:sparklineGroups></ext></extLst>'
 
@@ -75,6 +76,25 @@ const DRAWING_RELS = {
 }
 
 describe('a copied sheet', () => {
+  it("the save moves a copied sheet's sparkline and preserves group settings", async () => {
+    const saved = await copyData(await workbook(DRAWING_RELS))
+    const op = {
+      kind: 'move-range',
+      from: parseRange('C1'),
+      to: parseRange('B2'),
+      toSheet: 'Other',
+    } as const
+    const result = await applyCellEditsToXlsx(saved.buffer, [], [{ sheetName: 'Copy', ops: [op] }])
+    const zip = await JSZip.loadAsync(result.buffer)
+    const source = saved.addedEntries.find((path) => path.startsWith('xl/worksheets/'))!
+    expect(await zip.file(source)!.async('text')).not.toContain('<x14:sparklineGroup')
+    const other = await zip.file('xl/worksheets/Sheet2.xml')!.async('text')
+    expect(other).toContain('<extLst><ext ')
+    expect(other).toMatch(/<x14:sparklineGroup markers="1"[^>]*><x14:colorSeries rgb="FF112233"\/>/)
+    expect(other).not.toContain('xr2:uid')
+    expect(other).toContain('<xm:f>Copy!A1:A2</xm:f><xm:sqref>B2</xm:sqref>')
+  })
+
   it('draws its sparklines, linked text boxes and filtered charts from its own cells', async () => {
     const saved = await copyData(await workbook(DRAWING_RELS))
     const zip = await JSZip.loadAsync(saved.buffer)

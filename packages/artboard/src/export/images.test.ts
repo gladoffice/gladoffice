@@ -10,7 +10,8 @@ import { mountEditor, type ArtboardEditorContext } from '../mount'
 import { editor } from '../store/editorStore.svelte'
 import type { ImageElement } from '../types'
 import { svgArtworkOf } from '../media/artwork'
-import { importImageFile, importLottieFile, pictureName, zipPictures } from './images'
+import { pictureName } from '@gladoffice/platform/export-settings'
+import { importImageFile, importLottieFile, zipPictures } from './images'
 import { clearToast, lastToast } from '../../dev/src/toasts'
 
 describe('PNG and JPG export of several pages', () => {

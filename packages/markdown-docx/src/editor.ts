@@ -3,17 +3,12 @@
 // (markup-worker.ts) loads the editor without the Word exporter.
 import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap/core'
 import type { marked } from 'marked'
+import { footnoteReader, NOTE_MARK } from './footnotes'
 import { holdsEscapedPipe, matchHtmlCode, writtenHtmlCode } from './html-code'
+import { escapeLineStarts, writtenAddress } from './line-starts'
 import { writeAddresses } from './markdown-address'
 import { keepSource, withSource, writeBlocks, writeProven, type SourceBlock } from './source-blocks'
-import {
-  decodeAttr,
-  decodeReferences,
-  escapeLineStarts,
-  writtenAddress,
-  writtenAlt,
-  writtenTitle,
-} from './markdown-escape'
+import { decodeAttr, decodeReferences, writtenAlt, writtenTitle } from './markdown-escape'
 import {
   blockMathStart,
   containsMathSyntax,
@@ -28,9 +23,10 @@ type MarkWriter = (type: string, mark?: { attrs?: JSONContent['attrs'] }, mode?:
  * Markdown ↔ HTML ↔ Word through a headless Tiptap editor: StarterKit, GFM tables and
  * task lists, inline images and `$…$` / `$$…$$` math, with @tiptap/markdown as the
  * parser and serializer. Needs a DOM: a browser, or jsdom set up by the caller; parsing
- * Markdown into JSON needs none, so it also runs in a worker.
+ * Markdown into JSON needs none, so it also runs in a worker. Footnotes are read for Word only:
+ * elsewhere they stay the text they are.
  */
-async function modules() {
+async function modules(footnotes: boolean) {
   const [core, starter, code, table, list, image, math, markdown, { Lexer, Marked, Tokenizer }] =
     await Promise.all([
       import('@tiptap/core'),
@@ -56,14 +52,37 @@ async function modules() {
         if (token && this.lexer.tokens.links[token.tag]) token.tag += `\n${repeated++}`
         return token
       },
+      // a note's mark right after a bare address is no part of it
+      url(src) {
+        return Tokenizer.prototype.url.call(this, footnotes ? src.split('[^', 1)[0]! : src)
+      },
     },
+    extensions: footnotes ? [footnoteReader] : [],
   })
   const extensions = [
-    starter.StarterKit.configure({ underline: false, orderedList: false, codeBlock: false }),
+    starter.StarterKit.extend({
+      addExtensions() {
+        // HTML parsing would otherwise discard the link or emphasis around code.
+        return this.parent!().map((extension) =>
+          extension.name === 'code' && extension instanceof core.Mark
+            ? extension.extend({ excludes: 'code' })
+            : extension,
+        )
+      },
+    }).configure({ underline: false, orderedList: false, codeBlock: false }),
     // lists as marked reads them: upstream's readers split a wrapped task and indent code more
     list.OrderedList.extend({ markdownTokenizer: null as never }),
     code.CodeBlock.extend({ content: '(text | noteRef)*' }),
-    // a Word document's note mark (docs-export-lifecycle.md); Markdown is never read into one
+    // a note of Markdown, until ./footnotes makes it one of Word
+    core.Node.create({
+      name: 'footnote',
+      group: 'block',
+      content: 'block+',
+      addAttributes: () => ({ label: {} }),
+      parseMarkdown: ({ label, tokens = [] }, helpers) =>
+        helpers.createNode('footnote', { label }, helpers.parseChildren(tokens)),
+    }),
+    // a Word document's note mark (docs-export-lifecycle.md)
     core.Node.create({
       name: 'noteRef',
       group: 'inline',
@@ -75,6 +94,34 @@ async function modules() {
       parseHTML: () => [{ tag: 'sup[data-note]' }],
       renderHTML: ({ node }) => ['sup', { 'data-note': node.attrs.label }],
       renderMarkdown: ({ attrs }) => `[^${attrs?.label}]`,
+      parseMarkdown: ({ label }, helpers) => helpers.createNode('noteRef', { label }),
+      markdownTokenizer: {
+        name: 'noteRef',
+        level: 'inline',
+        start: '[^',
+        tokenize: (src: string) => {
+          const [raw, label] = (footnotes && NOTE_MARK.exec(src)) || []
+          return raw ? { type: 'noteRef', raw, label } : undefined
+        },
+      },
+    }),
+    core.Extension.create({
+      name: 'blockDirection',
+      addGlobalAttributes: () => [
+        {
+          types: [
+            'paragraph',
+            'heading',
+            'orderedList',
+            'bulletList',
+            'listItem',
+            'table',
+            'tableCell',
+            'tableHeader',
+          ],
+          attributes: { dir: { default: null } },
+        },
+      ],
     }),
     table.TableKit.configure({ table: false }),
     table.Table.extend({
@@ -82,6 +129,10 @@ async function modules() {
         ...tableReader,
         // asked at each paragraph: upstream splits all the rest of the file for two lines
         start: (src: string) => tableStart(src.split('\n', 2).join('\n')),
+      },
+      parseMarkdown: (token, helpers) => {
+        if (token.header?.every((cell: { text: string }) => !cell.text)) delete token.header
+        return table.Table.config.parseMarkdown!(token, helpers)
       },
       renderMarkdown: (node, helpers) =>
         table.renderTableToMarkdown(forTableRows(node), {
@@ -227,8 +278,7 @@ async function modules() {
         for (const half of ['getMarkOpening', 'getMarkClosing'] as const) {
           const write = manager[half].bind(manager)
           manager[half] = (type, mark, mode) => {
-            const { href, title, open, close } = mark?.attrs ?? {}
-            if (type === 'code' && open) return half === 'getMarkOpening' ? open : close
+            const { href, title } = mark?.attrs ?? {}
             if (type !== 'link' || !href) return write(type, mark, mode)
             const attrs = { href: writtenAddress(href), title: title && writtenTitle(title) }
             return write(type, { ...mark, attrs }, mode)
@@ -237,6 +287,8 @@ async function modules() {
         const renderNode = manager.renderNodeToMarkdown.bind(manager)
         manager.renderNodeToMarkdown = (node, parent, ...rest) => {
           const written = renderNode(node, parent, ...rest)
+          // a heading is one line
+          if (node.type === 'heading') return written.replace(/ *\n */g, ' ')
           // a table cell holds no blocks
           return node.type === 'paragraph' && !/^table/.test(parent?.type ?? '')
             ? escapeLineStarts(written)
@@ -254,7 +306,20 @@ async function modules() {
         const followed = new WeakSet<JSONContent>()
         const encode = manager.encodeTextForMarkdown.bind(manager)
         const reader = new Lexer().options.tokenizer!
+        // upstream lets a run of code go on through the bold or the link that ends beside it, and
+        // all signs in code are text: the code is written with its fence, inside its other marks
+        const fences = new WeakMap<JSONContent, string[]>()
+        const withoutCode = (node: JSONContent): JSONContent => {
+          const code = node.type === 'text' && node.marks?.find(isCode)
+          if (!code) return node
+          const bare = { ...node, marks: node.marks!.filter((mark) => mark !== code) }
+          fences.set(bare, code.attrs?.open ? [code.attrs.open, code.attrs.close] : ['`', '`'])
+          return bare
+        }
         manager.encodeTextForMarkdown = (text, node, parent) => {
+          const fence = fences.get(node)
+          // the space at an end stays outside, as with every mark
+          if (fence) return text.replace(/\S(?:[^]*\S)?/, (code) => fence.join(code))
           const marks = node.marks ?? []
           return parent?.type === 'codeBlock' || marks.some((m) => /^(?:code|link)$/.test(m.type))
             ? encode(text, node, parent)
@@ -263,8 +328,9 @@ async function modules() {
                 followed: followed.has(node),
               })
         }
-        manager.renderNodesWithMarkBoundaries = (content, ...rest) => {
-          const nodes = content.flatMap((node, i) => {
+        manager.renderNodesWithMarkBoundaries = (nodeList, ...rest) => {
+          const content = joinCode(nodeList)
+          const whole = content.flatMap((node, i) => {
             // a closing $ right before another $ or a digit closes nothing
             const after = content[i + 1]
             const apart =
@@ -272,11 +338,12 @@ async function modules() {
               (after?.type === 'inlineMath' || /^\d/.test(after?.text ?? ''))
             return apart ? [node, { type: 'text', text: ' ' }] : [withCodeFence(withOwnLink(node))]
           })
-          nodes.forEach((node, i) => {
-            const after = nodes[i + 1]
+          const nodes = whole.map(withoutCode)
+          whole.forEach((node, i) => {
+            const after = whole[i + 1]
             if (!after || after.type === 'hardBreak' || /^\s/.test(after.text ?? '')) return
             if (after.type !== 'text' || (after.marks?.length ?? 0) > (node.marks?.length ?? 0))
-              followed.add(node)
+              followed.add(nodes[i]!)
           })
           const outer = escapeAll
           escapeAll = containsMathSyntax(nodes.map(textOf).join(''))
@@ -348,6 +415,16 @@ function withOwnLink(node: JSONContent): JSONContent {
 
 const isCode = (mark: { type: string }) => mark.type === 'code'
 
+/** neighbouring code with the same marks as one: their fences would read as text between them */
+const joinCode = (nodes: JSONContent[]) =>
+  nodes.reduce<JSONContent[]>((made, node) => {
+    const last = made.at(-1)
+    if (node.marks?.some(isCode) && JSON.stringify(last?.marks) === JSON.stringify(node.marks))
+      made.splice(-1, 1, { ...last, text: `${last!.text}${node.text}` })
+    else made.push(node)
+    return made
+  }, [])
+
 /** the node with its code between `open` and `close` instead of single backquotes */
 const codeBetween = (node: JSONContent, open: string, close: string): JSONContent => ({
   ...node,
@@ -369,6 +446,23 @@ function withCodeFence(node: JSONContent): JSONContent {
  * `\Vert`, and code with one as `<code>` HTML (html-code.ts).
  */
 function forTableRows(node: JSONContent): JSONContent {
+  if (node.type === 'table') {
+    const until: number[] = []
+    const content = node.content!.map((row, r) => {
+      const cells: JSONContent[] = []
+      const empty = { type: 'tableCell' }
+      for (const cell of row.content ?? []) {
+        while (until[cells.length] > r) cells.push(empty)
+        const { colspan = 1, rowspan = 1 } = cell.attrs ?? {}
+        for (let i = 0; i < colspan; i++) {
+          until[cells.length] = r + rowspan
+          cells.push(i ? empty : forTableRows(cell))
+        }
+      }
+      return { ...row, content: cells }
+    })
+    return { ...node, content }
+  }
   if (node.type === 'text' && node.marks?.some(isCode) && holdsEscapedPipe(node.text ?? ''))
     return codeBetween({ ...node, text: writtenHtmlCode(node.text!) }, '<code>', '</code>')
   if (node.type === 'inlineMath') {
@@ -390,8 +484,9 @@ export async function withEditor<T>(
   content: string | JSONContent,
   contentType: 'markdown' | 'html',
   fn: (editor: TiptapEditor) => Promise<T> | T,
+  footnotes = false,
 ): Promise<T> {
-  const mods = await modules()
+  const mods = await modules(footnotes)
   // Parsing and serialization need the schema and state, never an image-loading view.
   const editor = new mods.Editor({
     // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)

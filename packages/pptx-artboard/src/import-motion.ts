@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX import: animations and slide transitions (import.ts).
+import { paragraphBuild } from '@gladoffice/artboard/model'
 import type {
   TransitionEffect,
   CanvasElement,
@@ -8,15 +9,15 @@ import type {
   Page,
 } from '@gladoffice/artboard/model'
 import {
+  animIdsOf,
   getSlideAnimations,
-  isMediaEffect,
-  getSlideTransition,
   type OpenedPptx,
   type Slide,
   type SlideAnimation,
+  isMediaEffect,
 } from '@gladoffice/pptx-engine'
-import { NATIVE_TRANSITIONS } from './transitions'
-import { SPLIT_DEFAULT, presetKey, splitParams, type PresetClass } from './anim-presets'
+import { NATIVE_TRANSITIONS, plainTransition } from './transitions'
+import { presetKey } from './anim-presets'
 import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note, round } from './import-context'
@@ -56,20 +57,7 @@ function animationParams(a: SlideAnimation): ElementAnimation['params'] {
   if (a.effect === 'wipe') return { from: a.direction ?? 'bottom' }
   if (a.effect === 'wipeDown') return { from: 'top' }
   if (a.effect === 'wipeOut' && a.direction !== 'left') return { to: a.direction ?? 'bottom' }
-  // the engine reports Split's subtype only where it is not its own default
-  if (a.effect === 'splitIn') return splitParams(a.preset?.sub ?? SPLIT_DEFAULT)
   return undefined
-}
-
-/**
- * Entrances the engine plays itself but GladOffice only approximates: their preset is kept
- * like a listed one's, with the subtype the engine read or its own default
- */
-const ENGINE_APPROX: Partial<Record<SlideAnimation['effect'], [PresetClass, number]>> = {
-  bounce: ['entr', 26],
-  flipIn: ['entr', 30],
-  // the engine's Shrink & Turn is LibreOffice's Float Out (anim-presets.ts)
-  shrink: ['exit', 30],
 }
 
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
@@ -99,8 +87,6 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
     case 'wipe':
     case 'wipeDown':
       return 'wipe'
-    case 'splitIn':
-      return 'barn-door'
     case 'pulse':
     case 'spin':
     case 'grow':
@@ -120,8 +106,6 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
     case 'motionPath':
       return 'path'
     default:
-      // any other effect is listed as lost
-      note(ctx, 'animation.effect', 'lost')
       return null
   }
 }
@@ -168,12 +152,13 @@ function importSequence(
   // each effect's sound, in the engine's reading order (docs/spec/sound-effects.md)
   const sounds = readEffectSounds(opened, readable)
   let at = -1
-  /** each text box's open By Paragraph build: its paragraph effects so far */
-  const builds = new Map<CanvasElement, ElementAnimation>()
+  const items = getSlideAnimations(readable)
+  let through = -1
   /** each chart's build by category (export's chartBuild): its chart-grow and its steps so far */
   const grows = new Map<CanvasElement, { grow: ElementAnimation; part: number; stagger: number }>()
-  for (const a of getSlideAnimations(readable)) {
+  for (const a of items) {
     at += 1
+    if (a.triggerSpid != null) continue
     const el = ctx.bySpid.get(a.spid)
     // the click on its object starts a sequence's first effect, whatever its own start says
     if (a.trigger === 'onClick' || (at === 0 && clickOn !== undefined)) {
@@ -205,13 +190,15 @@ function importSequence(
       prev = { start, end: start + duration }
       continue
     }
-    const charted = el?.type === 'chart' && a.chart?.step === 'gridLegend'
+    const next = items[at + 1]
+    const charted =
+      el?.type === 'chart' &&
+      a.chart?.step === 'gridLegend' &&
+      next?.spid === a.spid &&
+      next.chart?.step === 'category'
     const effect = charted ? 'chart-grow' : el ? animationEffect(a, ctx) : null
     if (!el) note(ctx, 'animation.target', 'lost')
-    // a later paragraph of a By Paragraph build is part of the effect its first one made
-    const build = el && a.paragraph != null ? builds.get(el) : undefined
-    if (el && effect && build && build.effect === effect && a.trigger !== 'withPrev') {
-      build.byParagraph = true
+    if (at <= through) {
       prev = { start, end: start + duration }
       continue
     }
@@ -229,11 +216,10 @@ function importSequence(
       const params = charted ? undefined : listed ? listed.params : animationParams(a)
       if (params) animation.params = { ...params }
       // the preset is written back while the effect stays (Animation presets)
-      if (a.preset && (listed || (a.preset.cls === 'path' && effect === 'path')))
-        animation.pptxPreset = presetKey(a.preset.cls, a.preset.id, a.preset.sub)
-      const approx = ENGINE_APPROX[a.effect]
-      if (approx && !a.presetXml)
-        animation.pptxPreset = presetKey(approx[0], approx[1], a.preset?.sub ?? 0)
+      const ids = charted ? undefined : animIdsOf(a)
+      // the engine's Shrink & Turn is LibreOffice's Float Out (anim-presets.ts)
+      if (ids && (listed || (ids.cls === 'path' && ids.id) || a.effect === 'shrink'))
+        animation.pptxPreset = presetKey(ids.cls, ids.id, ids.sub)
       const sound = sounds[at]
       if (sound !== undefined) animation.sound = sound
       if (charted) grows.set(el, { grow: animation, part: 0, stagger: 60 })
@@ -242,8 +228,36 @@ function importSequence(
       // a second effect on the same shape is one more of its effects (Add Animation)
       if (el.animation) el.animations = [...(el.animations ?? []), animation]
       else el.animation = animation
-      if (a.paragraph != null && el.type === 'text') builds.set(el, animation)
-      else builds.delete(el)
+      if (a.paragraph != null && el.type === 'text') {
+        const lines = paragraphBuild(el, { ...animation, byParagraph: true })
+        const later = order === 0 ? 'afterPrev' : 'onClick'
+        if (
+          lines.length &&
+          lines.every((line, i) => {
+            const part = items[at + i]
+            return (
+              part?.spid === a.spid &&
+              part.paragraph === line &&
+              part.effect === a.effect &&
+              part.direction === a.direction &&
+              part.variant === a.variant &&
+              part.durationMs === a.durationMs &&
+              (!i || (part.trigger === later && !part.delayMs && !sounds[at + i]))
+            )
+          })
+        ) {
+          animation.byParagraph = true
+          through = at + lines.length - 1
+        } else animation.params = { ...params, paragraph: a.paragraph }
+      }
+      if (a.chart && !charted)
+        animation.params = {
+          ...params,
+          chartStep: a.chart.step,
+          ...(a.chart.series !== undefined
+            ? { series: a.chart.series, category: a.chart.category! }
+            : {}),
+        }
     }
     prev = { start, end: start + duration }
   }
@@ -255,12 +269,12 @@ function importSequence(
 const SPEED: Record<string, number> = { fast: 500, med: 750, slow: 1000 }
 
 export function transition(slide: Slide): Page['transition'] | undefined {
-  const kind = getSlideTransition(slide)
+  const kind = plainTransition(slide)
   // PowerPoint 2010 and 2013 transitions GladOffice plays (docs/spec/motion.md, 2.11)
   const native = Object.keys(NATIVE_TRANSITIONS).find((id) =>
     NATIVE_TRANSITIONS[id]!.read.test(slide.bodySuffix),
   ) as TransitionEffect | undefined
-  if (kind === 'none' && !native) return undefined
+  if (!kind && !native) return undefined
   // PowerPoint's Uncover is its pull transition
   const effect: TransitionEffect =
     native ?? (kind === 'pull' ? 'uncover' : (kind as TransitionEffect))

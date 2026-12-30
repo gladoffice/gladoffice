@@ -24,6 +24,11 @@ Part of [editors.md](../editors.md).
     document controller and keep existing configured-provider behavior; this does
     not defer any ribbon, editing, panel or dialog migration outside that AI boundary.
 - **First open** (owner decision, 2026-11-10: fewer requests and bytes per first open).
+  The assistant's store access and its page setup, note and header tools load with the
+  agent surface on first use or while idle with a provider configured. The writer supplies
+  its own language directive. Find, section edits and undo use the shared document stores
+  synchronously. Acceptance (docs-lazy-panels.test.ts): `Docs first open keeps assistant
+tools out of the static imports`.
   Opening a document downloads the English dictionaries only. The `ai/`, `app/` and
   `ribbon/` dictionaries of any other UI language (three files, shared with the shell's
   agent dock) load on demand: before the editor mounts, and before a language switch
@@ -46,9 +51,11 @@ Part of [editors.md](../editors.md).
   table, font, paragraph, style, picture, field, zoom, equation and word count
   dialogs, Paste Special, Preferences, AutoCorrect, Shortcuts and protection; the
   password prompt of an encrypted file loads with its decryption. While a dialog loads
-  nothing shows; a failed load is reported. The side panels load when they first open
-  (`docs-panels.ts`): Navigation, Comments, Styles, Compare, and the Markdown tools of a
-  Markdown file; Find stays in the first open. The Ask AI popover loads the same way, and
+  nothing shows; a failed load is reported. The ruler and the side
+  panels load when first shown (`docs-panels.ts`); idle preload includes the ruler,
+  Navigation, Comments, Styles and Compare. The Markdown tools load for a Markdown file.
+  Find stays in the first open, as what is typed right after Ctrl+F would go into the
+  document while it loads. The Ask AI popover loads the same way, and
   only once an AI provider is configured. Acceptance:
   `a ribbon tab other than Home loads on first use and renders as before`,
   `the ribbon keeps its height while a tab loads`,
@@ -280,7 +287,11 @@ top-and-bottom card over the body keeps its page Y and the text flows around it`
   Closing during a read ignores its late result. A read-only or destroyed editor
   cannot accept a paste. Live language changes retain the chosen flavor and focus.
   All clipboard entry points recheck editor liveness and editability after an
-  asynchronous clipboard read or image decode. Late completion leaves a read-only
+  asynchronous clipboard read or image decode. Ribbon Paste and Paste Special keep
+  the original selection mapped through edits and Undo, never replacing newer text
+  (`ribbon paste follows the original caret through undo`,
+  `a picture paste keeps its place through file read and decode`,
+  `a pending paste leaves text restored by undo intact`). Late completion leaves a read-only
   or destroyed editor unchanged. Starting an action in that state does not read
   the clipboard or begin decoding an image.
   UI-started paste events preserve their supplied clipboard data on every browser,
@@ -321,7 +332,8 @@ whole-document actions and send the prompts the ribbon sent`.
   Reading mode hides the ribbon and Escape returns to editing. Split panes scroll
   independently. View-only changes do not dirty or rewrite document bytes.
   Zoom controls share the existing 10–500 percent limits and ten-point steps.
-  The Zoom dialog preserves presets, a custom percent and width/text/page fit modes;
+  The Zoom dialog preserves presets, a custom percent and width/text/page fit modes.
+  Whole Page fits both dimensions and rounds down to a whole percent.
   Cancel does not apply a draft. Language changes keep that draft and input focus.
   Track Changes cannot be toggled while protected or forced by protection. Page and
   word counts keep their Go To and statistics launchers. The Word Count dialog
@@ -429,6 +441,7 @@ parses as the placeholder, never its address`.
   - `Docs Svelte View preserves view, display and zoom commands across languages`
   - `Docs Svelte status bar preserves navigation, statistics and protected tracking`
   - `Docs Svelte Zoom preserves drafts, fit modes, limits and modal focus`
+  - `Whole Page rounds down to fit and returns after reading mode`
   - `Docs Svelte Word Count retains every statistic and modal focus across languages`
   - `Docs View switches layouts and exits reading mode without changing the document`
   - `Docs View toggles ruler, gridlines, navigation and independent split scrolling`

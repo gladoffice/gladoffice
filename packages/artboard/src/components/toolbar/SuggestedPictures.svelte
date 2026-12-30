@@ -81,9 +81,10 @@
   <p class="searching">{t('Searching…')}</p>
 {:else}
   <div class="pictures" data-suggested-pictures>
-    {#each list as choice (choice.name)}
+    {#each list as choice, i (choice.name)}
       <button
         type="button"
+        aria-label="{t('Suggested')} {i + 1}"
         class="picture"
         data-suggested-picture={choice.name}
         onclick={() => onPick(choice)}

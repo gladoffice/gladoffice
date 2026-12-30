@@ -36,12 +36,12 @@
       "text": "Fotografie složené z dlaždic, jak je ukládá iPhone, se správně sestaví."
     },
     {
-      "text": "Pixelové rozměry až do 4096 pixelů na delší straně. 12megapixelová fotografie z iPhone (4032 × 3024) zachová rozměry."
+      "text": "Pixelové rozměry v rámci níže uvedených limitů. 12megapixelová fotografie z iPhone (4032 × 3024) zachová rozměry."
     }
   ],
   "changes": [
     {
-      "text": "Fotografie přes 4096 pixelů na delší straně, například 48megapixelové snímky, se při otevření zmenší na 4096."
+      "text": "Velké obrázky se otevřou zmenšené. Chrome a Edge v počítači: 8192 px na stranu, celkem 50 megapixelů. Jinde: 4096 px na stranu."
     },
     {
       "text": "Barvy se uchovají s 8 bity na kanál. Vyšší hloubka 10bitové či HDR fotografie se nezachová."

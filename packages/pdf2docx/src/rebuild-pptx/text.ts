@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * TextBlock → pptx paragraph mapping (P25). One IR text block becomes ONE
  * text box with ONE paragraph whose source lines are kept as hard breaks
@@ -11,6 +13,7 @@ import { rectHeight } from '../geometry'
 import type { Span, TextBlock } from '../ir'
 import { isNoSpaceScript } from '../script'
 import type { Paragraph, TextRun } from '../../../pptx-engine/src/types'
+import { slideLink } from '../glad/slide-links'
 
 /** end-of-line hyphenation hyphens (plain, soft, unicode hyphen) */
 const TRAILING_HYPHEN = /[-­‐]$/
@@ -41,6 +44,7 @@ function runFromSpan(span: Span, scale: number): TextRun | null {
   if (span.charSpacingPt !== undefined && span.charSpacingPt !== 0) {
     run.letterSpacing = span.charSpacingPt * scale
   }
+  if (span.href !== undefined) run.hyperlink = slideLink(span.href)
   return run
 }
 
@@ -53,7 +57,8 @@ const sameRunStyle = (a: TextRun, b: TextRun): boolean =>
   a.fontFamily === b.fontFamily &&
   a.color === b.color &&
   a.highlight === b.highlight &&
-  a.letterSpacing === b.letterSpacing
+  a.letterSpacing === b.letterSpacing &&
+  a.hyperlink === b.hyperlink
 
 function pushRun(runs: TextRun[], run: TextRun): void {
   const last = runs[runs.length - 1]

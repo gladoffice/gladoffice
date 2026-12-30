@@ -54,7 +54,7 @@
     {
       "h2": "Cómo guarda GladOffice un CSV",
       "paragraphs": [
-        "Guardar escribe el archivo como CSV: los valores mostrados de la hoja activa, con el delimitador, el juego de caracteres y los finales de línea que tenía el archivo. Si un carácter nuevo no cabe en ese juego de caracteres, el archivo pasa a UTF-8 y un aviso lo indica. Un CSV nuevo creado a partir de otro formato es UTF-8 con marca de orden de bytes y finales de línea Windows, que Excel lee correctamente. Si el libro contiene algo más que valores (fórmulas, formato u otras hojas), la aplicación pregunta primero si conservar CSV o guardar como `.xlsx`.",
+        "Guardar escribe el archivo como CSV: las celdas sin cambios tal como estaban escritas y las celdas editadas tal como se muestran, con el delimitador, el juego de caracteres y los finales de línea que tenía el archivo. Si un carácter nuevo no cabe en ese juego de caracteres, el archivo pasa a UTF-8 y un aviso lo indica. Un CSV nuevo creado a partir de otro formato es UTF-8 con marca de orden de bytes y finales de línea Windows, que Excel lee correctamente. Si el libro contiene algo más que valores (fórmulas, formato u otras hojas), la aplicación pregunta primero si conservar CSV o guardar como `.xlsx`.",
         "Datos › Desde texto/CSV importa un CSV en la selección actual de otro libro, hasta 50,000 celdas."
       ]
     }
@@ -66,7 +66,7 @@
     },
     {
       "app": "text",
-      "text": "Mediante Archivo › Abrir con › Código y texto: edita el texto junto a una vista de tabla de las primeras 2,000 filas (también CSV con punto y coma), lee codificaciones antiguas como Windows-1252 o Shift-JIS y convierte a JSON, YAML o XML con Archivo › Guardar como…. Consulta [CSV a JSON](convert/csv-to-json)."
+      "text": "Mediante Archivo › Abrir con › Código y texto: edita el texto junto a una vista de tabla de hasta 2,000 filas o 100,000 celdas (también CSV con punto y coma), lee codificaciones antiguas como Windows-1252 o Shift-JIS y convierte a JSON, YAML o XML con Archivo › Guardar como…. Consulta [CSV a JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

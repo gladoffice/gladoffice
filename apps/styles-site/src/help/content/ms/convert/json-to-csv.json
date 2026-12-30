@@ -44,7 +44,7 @@
       "text": "Nombor, `true` dan `false` menjadi teks biasa, kerana CSV tiada jenis data."
     },
     {
-      "text": "Nombor bulat yang lebih panjang daripada 15 atau 16 digit kehilangan digit akhirnya, kerana JSON dibaca sebagai nombor JavaScript."
+      "text": "Nombor bulat dengan 16 digit atau lebih mungkin dibundarkan."
     },
     {
       "text": "Fail ialah UTF-8 tanpa tanda tertib bait, dengan koma dan penghujung baris LF."

@@ -37,7 +37,7 @@
       "text": "Outras taxas de amostragem, como 96 kHz ou 22.05 kHz, são reamostradas para 48 kHz."
     },
     {
-      "text": "Um WAV com mais de dois canais mantém apenas os dois primeiros."
+      "text": "O som surround é mixado para estéreo."
     },
     {
       "text": "A profundidade de bits do WAV não é transferida; AAC não tem uma própria."

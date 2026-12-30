@@ -138,7 +138,7 @@ describe('decideCjkHang', () => {
     return {
       natural: 616,
       avail: 643,
-      hungWidth: null,
+      hung: false,
       candWidths: [EM, EM],
       candEndsWithStop: true,
       ...over,
@@ -164,9 +164,9 @@ describe('decideCjkHang', () => {
     expect(decideCjkHang(hang({ natural: 602, candWidths: [EM, EM, EM] }))).toBe('pull')
   })
 
-  it('keeps a hung stop while the rest of the line fits', () => {
-    expect(decideCjkHang(hang({ natural: 644, hungWidth: EM }))).toBe('keep')
-    expect(decideCjkHang(hang({ natural: 658, hungWidth: EM }))).toBeNull()
+  it('keeps a hung stop until the line has room for it', () => {
+    expect(decideCjkHang(hang({ natural: 644, hung: true }))).toBe('keep')
+    expect(decideCjkHang(hang({ natural: 642, hung: true }))).toBeNull()
   })
 })
 
@@ -304,7 +304,7 @@ describe('mapTextNodes', () => {
     const node = fakePara([text('abcd'), hardBreak, text('ef')])
     const mapped = mapTextNodes(p, node, 100, ea)
     expect(mapped).not.toBeNull()
-    expect(mapped!.slots.map((s) => [s.dom.data, s.from])).toEqual([
+    expect(mapped!.slots.map((s) => [s.dom.textContent, s.from])).toEqual([
       ['ab', 101],
       ['c', 103],
       ['d', 104],
@@ -313,7 +313,7 @@ describe('mapTextNodes', () => {
     expect(mapped!.breaks).toEqual([105])
   })
 
-  it('refuses text the document does not have (widgets, cursor wrappers) and atoms', () => {
+  it('refuses text the document does not have (widgets, cursor wrappers) and unmeasured atoms', () => {
     const p = document.createElement('p')
     p.innerHTML = 'ab<span contenteditable="false">[1]</span>cd'
     expect(mapTextNodes(p, fakePara([text('abcd')]), 0, ea)).toBeNull()

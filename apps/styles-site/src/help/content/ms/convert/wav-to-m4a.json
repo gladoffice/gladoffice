@@ -37,7 +37,7 @@
       "text": "Kadar sampel lain seperti 96 kHz atau 22.05 kHz disampel semula kepada 48 kHz."
     },
     {
-      "text": "WAV dengan lebih daripada dua saluran hanya mengekalkan dua yang pertama."
+      "text": "Bunyi keliling diadun kepada stereo."
     },
     {
       "text": "Kedalaman bit WAV tidak dibawa; AAC tiada kedalaman bit sendiri."

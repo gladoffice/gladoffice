@@ -5,6 +5,7 @@ import { screen } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
+import { pageActions } from '@/app/document/pageActions';
 import PagesPanel from '@/app/components/panels/PagesPanel.svelte';
 import { makeFixture } from '../engine/helpers/fixtures';
 
@@ -109,4 +110,29 @@ it('PDF thumbnail releases its render when it leaves the viewport and renders ag
   await Promise.resolve();
   expect(queue.enqueueRender).toHaveBeenCalledTimes(2);
   expect(canvas.width).toBe(120);
+});
+
+it('PDF rotation updates the page shape without restarting offscreen thumbnails', async () => {
+  await documentStore.getState().openBytes({
+    name: 'two.pdf',
+    bytes: await makeFixture('two-pages'),
+  });
+  setup();
+  const first = screen.getByTestId('thumb-0');
+  const second = screen.getByTestId('thumb-1');
+  const canvas = second.querySelector('canvas')!;
+  const ratio = canvas.style.aspectRatio;
+  queue.cancelRender.mockClear();
+
+  await pageActions.rotate([0], 1);
+  flushSync();
+
+  expect(first.querySelector('canvas')!.style.aspectRatio).toBe('842 / 595');
+  expect(Number(first.style.getPropertyValue('--height-ratio'))).toBeCloseTo(595 / 842);
+  expect(screen.getByTestId('thumb-1')).toBe(second);
+  expect(second).toHaveAccessibleName('2');
+  expect(second.querySelector('canvas')).toBe(canvas);
+  expect(canvas.style.aspectRatio).toBe(ratio);
+  expect(queue.enqueueRender).not.toHaveBeenCalled();
+  expect(queue.cancelRender).not.toHaveBeenCalled();
 });

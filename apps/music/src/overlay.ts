@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { isComposing } from '@gladoffice/ui/composing'
+import { keepFocus } from '@gladoffice/ui/keep-focus'
 
 /** Place an opened music overlay inside the viewport, above its anchor when needed. */
 export function fitOverlay(node: HTMLElement, anchor: { x: number; y: number; gap?: number }) {
@@ -41,7 +42,7 @@ export function showPopover(node: HTMLElement) {
 /** A popover far from its button in the page: the keyboard goes in, and back when it goes. */
 export function holdFocus(node: HTMLElement) {
   const opener = document.activeElement
-  node.querySelector<HTMLElement>('input:checked')?.focus()
+  ;(node.querySelector<HTMLElement>('input:checked') ?? node).focus()
   return {
     destroy() {
       if (document.activeElement === document.body) (opener as HTMLElement | null)?.focus()
@@ -58,6 +59,8 @@ export function holdFocus(node: HTMLElement) {
  */
 export function closeInEditor(node: HTMLElement, options: { close: () => void; keep?: string }) {
   let { close, keep } = options
+  // Stop, Record again: the popover's next step takes the button away
+  const letGo = keepFocus(node)
   const editor = node.parentElement?.closest('.gladoffice-music') ?? document.documentElement
   const within = (event: Event, element: Node) =>
     event.target instanceof Node && element.contains(event.target)
@@ -82,6 +85,7 @@ export function closeInEditor(node: HTMLElement, options: { close: () => void; k
       ;({ close, keep } = next)
     },
     destroy() {
+      letGo()
       window.removeEventListener('pointerdown', press, true)
       window.removeEventListener('keydown', keyElsewhere)
       node.removeEventListener('keydown', keyInside)

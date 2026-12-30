@@ -241,11 +241,19 @@ export function createFormControl(
 }
 
 /** Deep-clone elements with fresh ids (for paste/duplicate) */
-export function cloneElements(els: CanvasElement[], offset = 0): CanvasElement[] {
+export function cloneElements(els: CanvasElement[], offset = 0, pasteInto?: Page): CanvasElement[] {
   const copies: CanvasElement[] = JSON.parse(JSON.stringify(els))
   const ids = new Map<string, string>()
   const reId = (e: CanvasElement) => {
     ids.set(e.id, (e.id = uid()))
+    // A cut box can reclaim its vacant place on paste.
+    if (
+      e.type === 'text' &&
+      e.footer &&
+      (!pasteInto ||
+        pasteInto.elements.some((box) => box.type === 'text' && box.footer === e.footer))
+    )
+      delete e.footer
     if (e.type !== 'group') return
     e.children.forEach(reId)
     // a SmartArt copy's parts name its own children

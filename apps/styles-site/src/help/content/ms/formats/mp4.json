@@ -101,7 +101,7 @@
   "faq": [
     {
       "q": "Mengapakah MP4 saya tidak boleh dimainkan dalam pelayar?",
-      "a": "MP4 itu mungkin menggunakan kodek yang tidak dapat dinyahkod oleh pelayar anda, seperti H.265 (HEVC) dalam sesetengah pelayar. Aplikasi Video kemudian menyatakan \"Video ini tidak dapat dimainkan dalam pelayar ini\". Cuba pelayar lain, atau tukar video pada peranti yang boleh memainkannya."
+      "a": "MP4 itu mungkin menggunakan kodek yang tidak dapat dinyahkod oleh pelayar anda, seperti H.265 (HEVC) dalam sesetengah pelayar. Anda mungkin mendengar bunyi tanpa gambar. Cuba pelayar lain, atau tukar video pada peranti yang boleh memainkannya."
     },
     {
       "q": "Adakah MP4 sama seperti MPEG-4?",

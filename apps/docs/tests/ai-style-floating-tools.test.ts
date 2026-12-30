@@ -500,7 +500,7 @@ describe('pictureNode', () => {
     expect(pictureNode({ ...base, width: 'wide' })).toHaveProperty('error')
   })
 
-  it('floating pictures carry the anchor into genImage and the display attrs', () => {
+  it('floating pictures carry their anchor on the picture node', () => {
     const r = pictureNode({
       ...base,
       width: '96px',
@@ -517,8 +517,6 @@ describe('pictureNode', () => {
     expect(r.node.attrs!.genImage).toMatchObject({
       widthPx: 96,
       heightPx: 72,
-      wrap: 'behind',
-      posOffsetEmu: { x: 914400, y: 457200, relativeTo: 'page' },
       altText: 'Logo',
     })
     const para = pictureNode({
@@ -526,9 +524,10 @@ describe('pictureNode', () => {
       float: { anchor: 'paragraph', xEmu: 0, yEmu: 0, wrap: 'square' },
     })
     if ('error' in para) throw new Error(para.error)
-    expect(para.node.attrs!.genImage).toMatchObject({
-      wrap: 'square-left',
-      posOffsetEmu: { x: 0, y: 0 },
+    expect(para.node.attrs).toMatchObject({
+      imageWrap: 'square-left',
+      imageOffsetXEmu: 0,
+      imageOffsetYEmu: 0,
     })
     expect(para.node.attrs!.imageRelV).toBeUndefined()
   })

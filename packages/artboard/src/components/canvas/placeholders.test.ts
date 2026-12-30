@@ -125,6 +125,31 @@ describe('a slot filled with a video', () => {
     expect(editor.doc).toBe(before)
   })
 
+  it('a video whose frame is gone, or filled, before it is read is a new video of that page', async () => {
+    const photo = 'data:image/png;base64,AA'
+    for (const change of [
+      () => editor.deleteElements(['slot']),
+      () => editor.setImageSource(['slot'], photo, 1),
+    ])
+      for (const at of [undefined, { x: 300, y: 200 }]) {
+        const doc = createDocument({ width: 800, height: 600 })
+        doc.pages[0]!.elements.push(createImage({ id: 'slot', src: '', slot: 'video' }))
+        editor.loadDoc(doc)
+        const clip = new File(['x'], 'clip.mp4', { type: 'video/mp4' })
+        const reading = fillImageFromFile('slot', clip, at)
+        change()
+        const left = editor.doc.pages[0]!.elements
+        editor.addPage()
+        await reading
+        const els = editor.doc.pages[0]!.elements
+        expect(els.slice(0, -1)).toEqual(left)
+        const added = els.at(-1)!
+        expect(added).toMatchObject({ type: 'media', kind: 'video', duration: 5000 })
+        if (at) expect([added.x + added.width / 2, added.y + added.height / 2]).toEqual([300, 200])
+        expect(editor.page.elements).toEqual([])
+      }
+  })
+
   it('a sample slot is replaced in place', async () => {
     const doc = createDocument({ width: 800, height: 600 })
     const sample = { src: 'data:image/png;base64,AA', slot: 'video' as const, picture: 'x.webp' }

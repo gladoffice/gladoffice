@@ -319,7 +319,8 @@ export function readScene(doc: SceneDoc, options: ReadOptions = {}): SceneRead {
     if (n.shape) out.shape = n.shape
     if (n.recipe !== undefined) out.recipe = n.recipe
     if (n.params) out.params = rounded(n.params)
-    if (n.material) out.material = material(n.material)
+    // a model's are in `materials`, by slot
+    if (n.material && n.kind === 'primitive') out.material = material(n.material)
     if (n.slots) out.slots = n.slots
     if (n.materials) out.materials = n.materials
     else if (n.kind === 'model' && objects.has(n.id))

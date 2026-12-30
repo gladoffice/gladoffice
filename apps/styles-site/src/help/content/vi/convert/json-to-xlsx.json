@@ -47,7 +47,7 @@
       "text": "Trang tính mang tên tệp, cắt còn 31 ký tự tối đa của tên trang tính."
     },
     {
-      "text": "Ngày và văn bản khác giữ nguyên dạng ô chữ như `2024-01-02`. Chỉ số thông thường thành ô số."
+      "text": "Ngày tháng như `2024-01-02` giữ nguyên dạng văn bản. Số đặt trong dấu nháy, như `\"42\"`, có thể thành ô số."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Tôi có thể sửa dữ liệu và lưu lại JSON không?",
-      "a": "Có. Khi thẻ hiện `.json` thành trang tính, Lưu ghi lại JSON: mảng đối tượng có khóa lấy từ hàng đầu."
+      "a": "Có. Lưu ghi một mảng đối tượng có khóa lấy từ hàng đầu. Nếu làm vậy sẽ đổi cấu trúc, Lưu mở Lưu dưới dạng."
     },
     {
       "q": "Làm sao cho JSON lại mở trong Mã và văn bản?",

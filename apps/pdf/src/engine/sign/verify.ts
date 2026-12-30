@@ -5,6 +5,8 @@ import type { PdfDocument } from '../pdfium/document';
 import { readI32, readUtf16, readUtf8, withAlloc } from '../pdfium/memory';
 import { decodeNames, displayName, fromBinary, toBinary } from './pkcs12';
 
+export { countSignatures } from '../pdfium/signatures';
+
 export interface SignatureReport {
   index: number;
   fieldName?: string;
@@ -255,31 +257,6 @@ function verifyCms(
   }
 }
 
-/**
- * Number of signed signature fields. PDFium counts every /Sig field,
- * including unsigned ones, so check for contents.
- */
-export function countSignatures(doc: PdfDocument): number {
-  const m = doc.m;
-  let n = 0;
-  const count = m.FPDF_GetSignatureCount(doc.handle);
-  for (let i = 0; i < count; i++) {
-    const sig = m.FPDF_GetSignatureObject(doc.handle, i);
-    if (sig && m.FPDFSignatureObj_GetContents(sig, 0, 0) > 0) n++;
-  }
-  return n;
-}
-
-/** A certification signature allows no changes (DocMDP P 1), so nothing may be signed. */
-export function certifiedWithoutChanges(doc: PdfDocument): boolean {
-  const m = doc.m;
-  for (let i = 0; i < m.FPDF_GetSignatureCount(doc.handle); i++) {
-    const sig = m.FPDF_GetSignatureObject(doc.handle, i);
-    if (sig && m.FPDFSignatureObj_GetDocMDPPermission(sig) === 1) return true;
-  }
-  return false;
-}
-
 /** Verify every signature in an open document against its bytes (unsigned fields are skipped). */
 export function verifySignatures(
   doc: PdfDocument,
@@ -389,15 +366,32 @@ export function verifySignatures(
   return out;
 }
 
-/** DER length-aware trim (the /Contents string is padded with zero bytes). */
+/**
+ * The first value of /Contents, without the zero bytes that pad it. LibreOffice writes BER, whose
+ * length byte 0x80 leaves a value open until two zero bytes end it.
+ */
 function trimDer(bytes: Uint8Array): Uint8Array {
   if (bytes.length < 2 || bytes[0] !== 0x30) return bytes;
-  let i = 1;
-  let len = bytes[i++]!;
-  if (len & 0x80) {
-    const n = len & 0x7f;
-    len = 0;
-    for (let k = 0; k < n; k++) len = (len << 8) | bytes[i++]!;
-  }
-  return bytes.subarray(0, Math.min(bytes.length, i + len));
+  let at = 0;
+  let open = 0;
+  do {
+    if (open && !bytes[at] && !bytes[at + 1]) {
+      at += 2;
+      open--;
+      continue;
+    }
+    let length = bytes[at + 1]!;
+    at += 2;
+    if (length === 0x80) {
+      open++;
+      continue;
+    }
+    if (length > 0x80) {
+      let size = 0;
+      for (const end = at + length - 0x80; at < end; at++) size = size * 256 + bytes[at]!;
+      length = size;
+    }
+    at += length;
+  } while (open && at < bytes.length);
+  return bytes.subarray(0, Math.min(bytes.length, at));
 }

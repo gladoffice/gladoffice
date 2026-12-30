@@ -289,23 +289,7 @@ pub(crate) fn chart_metadata(
         chart_area_fill,
         plot_area_fill,
         data_label_style,
-        data_table: chart_node
-            .and_then(|chart| direct_child(chart, "plotArea"))
-            .and_then(|plot| direct_child(plot, "dTable"))
-            .map(|table| {
-                // CT_Boolean: a flag without @val is on
-                let flag = |name| {
-                    direct_child(table, name).is_some_and(|node| {
-                        !matches!(node.attribute("val"), Some("0") | Some("false"))
-                    })
-                };
-                ChartDataTable {
-                    horz_border: flag("showHorzBorder"),
-                    vert_border: flag("showVertBorder"),
-                    outline: flag("showOutline"),
-                    keys: flag("showKeys"),
-                }
-            }),
+        data_table: data_table(chart_node),
         series,
     }
 }
@@ -784,12 +768,6 @@ pub(crate) fn parse_chart_series(
         .find(|node| node.has_tag_name("trendlineType"))
         .and_then(|node| node.attribute("val"))
         .map(ToOwned::to_owned);
-    let trendline_flag = |name| {
-        direct_child(series, "trendline")
-            .and_then(|node| direct_child(node, name))
-            .and_then(|node| node.attribute("val"))
-            .map(|value| value == "1" || value == "true")
-    };
     let explosion_pct = direct_child(series, "explosion")
         .and_then(|node| node.attribute("val"))
         .and_then(|value| value.parse::<u32>().ok());
@@ -859,8 +837,8 @@ pub(crate) fn parse_chart_series(
         category_format,
         color,
         trendline,
-        trendline_show_equation: trendline_flag("dispEq"),
-        trendline_show_r_squared: trendline_flag("dispRSqr"),
+        trendline_show_equation: trendline_flag(series, "dispEq"),
+        trendline_show_r_squared: trendline_flag(series, "dispRSqr"),
         values_ref,
         categories_ref,
         point_colors: (!point_colors.is_empty()).then_some(point_colors),

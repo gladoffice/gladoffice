@@ -47,7 +47,7 @@
       "text": "Il foglio prende il nome del file, troncato ai 31 caratteri ammessi per un nome di foglio."
     },
     {
-      "text": "Date e altro testo restano celle testuali come scritte, ad esempio `2024-01-02`. Solo i numeri semplici diventano celle numeriche."
+      "text": "Date come `2024-01-02` restano testo. Un numero tra virgolette, come `\"42\"`, può diventare una cella numerica."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Posso modificare i dati e salvarli di nuovo in JSON?",
-      "a": "Sì. Quando la scheda mostra il `.json` come foglio, Salva lo riscrive in JSON: un array di oggetti con chiavi dalla prima riga."
+      "a": "Sì. Salva scrive un array di oggetti con chiavi dalla prima riga. Se questo cambiasse la struttura, Salva apre Salva con nome."
     },
     {
       "q": "Come faccio a riaprire i JSON in Codice e testo?",

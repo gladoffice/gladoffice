@@ -203,7 +203,7 @@
           title={ctx.t('layerStyle')}
           onclick={async () => {
             onSelect(row.index, 'pixels')
-            await (await import('./style-dialog.svelte')).openLayerStyle(ctx)
+            await (await import('./style-dialog.svelte')).openLayerStyle(ctx, layer)
           }}
           data-pe-fx>fx</button
         >

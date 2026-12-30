@@ -358,8 +358,9 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread")]
     async fn the_endpoint_serves_ndjson_clients_and_removes_its_files_on_exit() {
+        // a short name: macOS takes at most 103 bytes for a socket, and its temp folder has 49
         let dir = std::env::temp_dir()
-            .join(format!("gladoffice-endpoint-{}", std::process::id()))
+            .join(format!("glad-ep-{}", std::process::id()))
             .join("gladoffice");
         let _ = std::fs::remove_dir_all(&dir);
         let notified = Arc::new(AtomicUsize::new(0));

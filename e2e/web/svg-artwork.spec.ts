@@ -585,7 +585,7 @@ test('Edit in the SVG Vector editor saves the artwork back into the design and u
   const svg = await editor(page, 'svg')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Mover.svg')
   await expect(page.locator('.editor-panel:not([hidden]) [data-linked-chip]')).toHaveText(
-    'Linked to Artwork',
+    'Linked to Artwork.glad',
   )
   await expect(svg.getByRole('img', { name: /artboard/ })).toBeVisible()
 

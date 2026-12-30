@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Largest materialized XML buffer; larger worksheet parts use streams
- * (`MAX_ENTRY_BYTES` in apps/sheets/native/xlsx-engine/src/browser.rs). */
+ * (`MAX_ENTRY_BYTES` in apps/sheets/native/xlsx-engine/src/glad/browser.rs). */
 export const MAX_ENTRY_BYTES = 64 * 1024 * 1024
 export interface CellRange {
   startRow: number

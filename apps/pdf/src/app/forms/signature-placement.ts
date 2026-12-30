@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { pageObject, pageIndexOf } from '@/engine/pdfdoc/page-labels';
 import type { ImageSource } from '@/engine/pdfium/objects';
 import {
   captureSignatureField,
@@ -17,13 +18,19 @@ import {
 /** A field of the open file, not of one document: an edit replaces that, and the field is still there. */
 export interface VisualSignatureTarget {
   sourceGeneration: number;
+  pageObject: number;
   field: SignatureFieldTarget;
 }
 
-/** Whether the document open now has the field as it was captured. */
-export function targetIsOpen({ sourceGeneration, field }: VisualSignatureTarget): boolean {
-  const { doc, sourceGeneration: open } = documentStore.getState();
-  return !!doc && open === sourceGeneration && signatureFieldMatches(doc, field);
+function currentField(target: VisualSignatureTarget): SignatureFieldTarget | null {
+  const { doc, sourceGeneration } = documentStore.getState();
+  if (!doc || sourceGeneration !== target.sourceGeneration) return null;
+  const field = { ...target.field, pageIndex: pageIndexOf(doc, target.pageObject) };
+  return signatureFieldMatches(doc, field) ? field : null;
+}
+
+export function targetIsOpen(target: VisualSignatureTarget): boolean {
+  return currentField(target) !== null;
 }
 
 export function captureVisualSignatureTarget(
@@ -31,8 +38,9 @@ export function captureVisualSignatureTarget(
   index: number,
 ): VisualSignatureTarget | null {
   const { doc, sourceGeneration } = documentStore.getState();
-  const field = doc && captureSignatureField(doc, pageIndex, index);
-  return field ? { sourceGeneration, field } : null;
+  if (!doc) return null;
+  const field = captureSignatureField(doc, pageIndex, index);
+  return field ? { sourceGeneration, pageObject: pageObject(doc, pageIndex), field } : null;
 }
 
 /** Image decoding is owned by the dialog; only the existing document pipeline mutates. */
@@ -42,14 +50,15 @@ export async function placeCapturedVisualSignature(
   canApply: () => boolean = () => true,
   guard: DocumentOpGuard = {},
 ): Promise<boolean> {
-  const isCurrent = () => canApply() && targetIsOpen(target);
-  if (!isCurrent()) return false;
+  const field = canApply() && currentField(target);
+  if (!field) return false;
   return runDocumentOp(
-    `sign: ${onPages([target.field.pageIndex])}`,
+    `sign: ${onPages([field.pageIndex])}`,
     (doc) => {
       if (
-        !isCurrent() ||
-        placeVisualSignature(doc, target.field, image, crypto.randomUUID()) === null
+        !canApply() ||
+        currentField(target)?.pageIndex !== field.pageIndex ||
+        placeVisualSignature(doc, field, image, crypto.randomUUID()) === null
       )
         throw new DocumentOpCancelled();
     },

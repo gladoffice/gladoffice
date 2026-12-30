@@ -3,7 +3,7 @@
 // picture the shell's image library chose for this tab, as a new layer. Loaded on first use.
 import type { LibraryApply, OfficeFile } from '@gladoffice/platform'
 import { decode } from '../codec'
-import { fitInto } from '../pixels'
+import { fitInto } from '../fit-into'
 import type { ToolContext } from '../tools/context'
 
 /**

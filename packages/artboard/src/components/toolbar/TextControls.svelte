@@ -67,6 +67,7 @@
   import {
     alignText,
     clearFormatting,
+    directText,
     formatText,
     indentText,
     shownParagraph,
@@ -147,14 +148,10 @@
   const spacingShown = (px: number | undefined) => Math.round(textLengthShown(px ?? 0, deck))
   const spacingMax = $derived(textLengthShown(144, deck))
 
-  const update = (fn: (el: TextElement) => void, transient = false) =>
-    editor.updateElements(
-      ids,
-      (el) => {
-        if (el.type === 'text') fn(el)
-      },
-      { transient },
-    )
+  const update = (fn: (el: TextElement) => void) =>
+    editor.updateElements(ids, (el) => {
+      if (el.type === 'text') fn(el)
+    })
   const set = (patch: Partial<TextElement>) =>
     editor.updateElements(ids, patch as Partial<CanvasElement>)
 </script>
@@ -224,7 +221,7 @@
   label="Text color"
   value={shown.color ?? tx.color}
   onChange={(fill) => {
-    if (typeof fill === 'string') styleText(ids, { color: fill }, { transient: true })
+    if (typeof fill === 'string') styleText(ids, { color: fill })
   }}
 />
 <!-- PowerPoint's Text Highlight Color: its fifteen colours, or none -->
@@ -301,7 +298,7 @@
         min={weightRange[0]!}
         max={weightRange[1]!}
         step={weightRange[0]! % 100 || weightRange[1]! % 100 ? 50 : 100}
-        onChange={(v) => styleText(ids, { fontWeight: v }, { transient: true })}
+        onChange={(v) => styleText(ids, { fontWeight: v })}
       />
       {#if widthRange}
         <SliderRow
@@ -312,7 +309,7 @@
           min={widthRange[0]}
           max={widthRange[1]}
           step={1}
-          onChange={(v) => styleText(ids, { fontStretch: v }, { transient: true })}
+          onChange={(v) => styleText(ids, { fontStretch: v })}
         />
       {:else}
         <p class="no-width-axis" data-no-width-axis>{t('This font has no width axis')}</p>
@@ -447,12 +444,7 @@
           aria-pressed={!!para.rtl === d.rtl}
           class="direction {!!para.rtl === d.rtl ? 'picked' : 'unpicked'}"
           onclick={() => {
-            formatText(ids, (p) => {
-              const next = { ...p }
-              if (d.rtl) next.rtl = true
-              else delete next.rtl
-              return next
-            })
+            directText(ids, d.rtl)
             close()
           }}>{d.label}</button
         >
@@ -498,7 +490,7 @@
           value={spacingShown(tx.columnGap)}
           min={0}
           max={spacingMax}
-          onChange={(v) => update((el) => (el.columnGap = textLengthPx(v, deck)), true)}
+          onChange={(v) => update((el) => (el.columnGap = textLengthPx(v, deck)))}
         />
       {/if}
     </div>
@@ -527,7 +519,7 @@
         min={0.7}
         max={3}
         step={0.05}
-        onChange={(v) => update((el) => (el.lineHeight = v), true)}
+        onChange={(v) => update((el) => (el.lineHeight = v))}
       />
       <SliderRow
         label={t('Letter spacing')}
@@ -537,7 +529,7 @@
         min={-0.05}
         max={0.5}
         step={0.005}
-        onChange={(v) => styleText(ids, { letterSpacing: v }, { transient: true })}
+        onChange={(v) => styleText(ids, { letterSpacing: v })}
       />
       <!-- PowerPoint's paragraph spacing: points in a deck (2 px a point), px elsewhere -->
       <SliderRow
@@ -547,10 +539,7 @@
         value={spacingShown(para.spaceBefore)}
         min={0}
         max={spacingMax}
-        onChange={(v) =>
-          formatText(ids, (p) => ({ ...p, spaceBefore: textLengthPx(v, deck) }), {
-            transient: true,
-          })}
+        onChange={(v) => formatText(ids, (p) => ({ ...p, spaceBefore: textLengthPx(v, deck) }))}
       />
       <SliderRow
         label={t('Space after')}
@@ -559,10 +548,7 @@
         value={spacingShown(para.spaceAfter)}
         min={0}
         max={spacingMax}
-        onChange={(v) =>
-          formatText(ids, (p) => ({ ...p, spaceAfter: textLengthPx(v, deck) }), {
-            transient: true,
-          })}
+        onChange={(v) => formatText(ids, (p) => ({ ...p, spaceAfter: textLengthPx(v, deck) }))}
       />
     </div>
   {/snippet}

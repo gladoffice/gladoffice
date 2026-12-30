@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { parseDocx, setAltChunkHtmlConverter } from '@gladoffice/docx-engine'
+import { buildBlankDocx, parseDocx, setAltChunkHtmlConverter } from '@gladoffice/docx-engine'
 import { refreshDataBindings } from '@gladoffice/docs-core/docx-data-binding'
-import type { ParseWorkerRequest, ParseWorkerResponse } from './parse-off-thread'
+import type { ParseSource, ParseWorkerRequest, ParseWorkerResponse } from './parse-off-thread'
 
 /** Worker entry: parse a .docx off the UI thread and hand the model back. */
 
@@ -24,9 +24,11 @@ export function createParseWorkerHandler(post: Post): (request: ParseWorkerReque
         post({ altChunk, html })
       }),
   )
-  const parse = async (id: number, bytes: ArrayBuffer, paper: { w: number; h: number }) => {
+  const parse = async (id: number, source: ParseSource, paper: { w: number; h: number }) => {
     try {
-      const parsed = await parseDocx(new Uint8Array(bytes), {
+      const bytes =
+        'blank' in source ? await buildBlankDocx(source.blank) : new Uint8Array(source.bytes)
+      const parsed = await parseDocx(bytes, {
         paper,
         documentPass: refreshDataBindings,
       })
@@ -36,8 +38,8 @@ export function createParseWorkerHandler(post: Post): (request: ParseWorkerReque
       for (const f of parsed.embeddedFonts ?? []) buffers.add(f.data.buffer as ArrayBuffer)
       post({ id, ok: true, parsed }, [...buffers])
     } catch (err) {
-      // the caller retries on the UI thread with the same bytes
-      post({ id, ok: false, error: String(err), bytes }, [bytes])
+      // the caller retries on the UI thread with the same source
+      post({ id, ok: false, error: String(err), source }, 'bytes' in source ? [source.bytes] : [])
     }
   }
   return (request) => {
@@ -46,7 +48,7 @@ export function createParseWorkerHandler(post: Post): (request: ParseWorkerReque
       conversions.delete(request.altChunk)
       return
     }
-    void parse(request.id, request.bytes, request.paper)
+    void parse(request.id, request.source, request.paper)
   }
 }
 

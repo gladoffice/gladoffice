@@ -19,7 +19,7 @@ import { musicIssueDrafts, parseMusic, refuseNewerInPlace } from '../formats/mus
 import { readInput, resolveInput, writeChecked } from '../fs'
 import { inPlaceOutput } from '../in-place-output'
 import type { OpFailure } from '../op-errors'
-import { readOpsInput } from '../ops-input'
+import { readOpsInput, warnUnknownFields } from '../ops-input'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
@@ -78,6 +78,7 @@ function readAnchors(args: ParsedArgs, ctx: CommandContext): ConformAnchor[] {
           'e.g. [{"t":1.5,"role":"hit"},{"t":11.9467,"role":"stop","silenceBefore":0.45}]',
       },
     )
+  if (!Array.isArray(parsed)) warnUnknownFields(ctx.warn, parsed as object, ['anchors'])
   return list as ConformAnchor[]
 }
 
@@ -132,11 +133,14 @@ export async function conform(
       { reason: 'invalid_argument' },
     )
   }
+  anchors.forEach((a, i) =>
+    warnUnknownFields(ctx.warn, a, ['t', 'role', 'silenceBefore'], `anchors[${i}]`),
+  )
   const detail = { ...plan }
   const head = `${plan.bars.length} bar(s) at ${plan.tempo} BPM (an eighth ${s3(plan.pulse)} s), ${plan.grid} of ${anchors.length} anchor(s) on its grid, largest error ${Math.max(...plan.anchors.map((a) => Math.abs(a.errorMs)))} ms`
   if (!apply || !doc || !path)
     return {
-      summary: `${head}\n${planText(plan)}\n${plan.ops.length} op(s) in detail.ops: send them with music_apply, or run again with --apply`,
+      summary: `${head}\n${planText(plan)}\n${plan.ops.length} op(s) in detail.ops: send them with music_apply, or run again with ${ctx.mcp ? '`apply`' : '--apply'}`,
       detail,
     }
   const result = applyMusicOps(doc, plan.ops)
@@ -170,7 +174,7 @@ export async function conform(
     detail: {
       ...detail,
       check: { errors, warnings: issues.length - errors },
-      hint: 'write the notes and chords per bar with music_apply; `music read --timeline` shows the bar times',
+      hint: 'write the notes and chords per bar with music_apply; `gladoffice music read <file> --timeline` shows the bar times',
     },
   }
 }

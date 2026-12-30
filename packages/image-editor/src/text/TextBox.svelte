@@ -2,8 +2,8 @@
 <!-- The Text tool's box (docs/spec/image-editor.md, Tools › Text): a contenteditable element
      whose spans show the runs. The runs (editing.svelte.ts) are authoritative: an input is
      read back as plain text and compared with the old text, then the spans are drawn again
-     and the selection put back by its offsets; nothing is redrawn while an input method
-     composes. Loaded when a box first opens. -->
+     and the selection put back by its offsets; a word an input method still composes is
+     taken before anything is drawn again. Loaded when a box first opens. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { EditorState } from '../editor/state.svelte'
@@ -132,6 +132,8 @@
   function draw() {
     const box = el
     if (!box) return
+    // drawn over, the word would be gone; taking it draws
+    if (composing) return editing.takeComposed()
     const zoom = ed.view.zoom
     const spans = editing.runs.map((run) => {
       const span = document.createElement('span')
@@ -209,7 +211,7 @@
     const type = e.inputType
     if (type === 'insertParagraph' || type === 'insertLineBreak') {
       e.preventDefault()
-      editing.replace(editing.from, editing.to, '\n', 'other')
+      editing.insert('\n')
     } else if (type === 'historyUndo' || type === 'historyRedo') {
       e.preventDefault()
       step(type === 'historyRedo')
@@ -256,7 +258,7 @@
     const plain = (e.clipboardData?.getData('text/plain') ?? '').replace(/\r\n?/g, '\n')
     // one line on a path
     const text = ed.text?.path ? plain.replace(/\n/g, ' ') : plain
-    if (text) editing.replace(editing.from, editing.to, text, 'other')
+    if (text) editing.insert(text)
   }
 
   $effect(() => {

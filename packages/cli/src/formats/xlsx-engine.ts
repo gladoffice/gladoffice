@@ -3,6 +3,12 @@ import { readFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import initXlsxWasm, { set_text_format, XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { textFunction } from '@gladoffice/sheets-core/display-text'
+import { readVisualIds } from '@gladoffice/xlsx-gateway/glad/visual-ids'
+import { readChartAxes } from '@gladoffice/sheets-core/chart-axes'
+import type { OpenedWorkbook } from './xlsx'
+import { MINIMAL_STYLESHEET_XML } from '@gladoffice/xlsx-gateway/gateway/xlsx-default-styles'
+import { nameOwnTable, namedFormulas } from '@gladoffice/xlsx-gateway/glad/table-references'
+import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import { at } from '@gladoffice/platform/zip-names'
 import { heldBytes } from '../fs'
 import { xlsxWasmPath } from '../resources'
@@ -46,13 +52,26 @@ interface RecalcInput {
   reads: readonly { sheet: string; range: CellRange }[]
 }
 
+/** IronCalc requires the optional stylesheet even for a workbook of plain numbers. */
+async function withStyles(engine: XlsxEngine, bytes: Uint8Array): Promise<Uint8Array> {
+  const source = await lazyEntrySource(
+    Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+  )
+  if (await source.has('xl/styles.xml')) return bytes
+  const styles = { name: 'xl/styles.xml', bytes: new TextEncoder().encode(MINIMAL_STYLESHEET_XML) }
+  return engine.save_archive(bytes, { replacements: [], additions: [styles] })
+}
+
 /** One engine instance per call; sessions are closed by `stop()`. */
 export class XlsxEngineClient {
   private engine: XlsxEngine | null = null
   /** what opening a CSV lost, once for each open */
   readonly warnings: Warning[] = []
   /** recalculation needs an open session; one per file for the client's lifetime */
-  private readonly recalcSessions = new Map<string, { id: string; date1904: boolean }>()
+  private readonly recalcSessions = new Map<
+    string,
+    { id: string; date1904: boolean; named: RecalcInput['edits'] }
+  >()
 
   private async instance(): Promise<XlsxEngine> {
     await loadEngine()
@@ -65,6 +84,7 @@ export class XlsxEngineClient {
     locale = 'en',
     shortDateFormat?: string,
     csv: CsvChoice = {},
+    forCalculation = false,
   ): Promise<unknown> {
     const engine = await this.instance()
     let bytes: Uint8Array = heldBytes(path) ?? readFileSync(path)
@@ -80,7 +100,14 @@ export class XlsxEngineClient {
       bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), warn, { ...csv, delimiter })
       name = `${stem}.xlsx`
     }
-    return engine.open(bytes, name, locale, shortDateFormat)
+    if (forCalculation) bytes = await withStyles(engine, bytes)
+    const wb = engine.open(bytes, name, locale, shortDateFormat) as OpenedWorkbook
+    if (wb.visuals) {
+      const read = async (paths: string[]) => engine.read_entries(bytes, paths)
+      await readVisualIds(wb.visuals, read)
+      await readChartAxes(wb.visuals, read)
+    }
+    return wb
   }
 
   /**
@@ -92,7 +119,7 @@ export class XlsxEngineClient {
     csv: Uint8Array,
     skeleton: Uint8Array,
     name: string,
-    region?: { marks: string; shortDate: string },
+    region?: { marks: string; shortDate: string | undefined },
     delimiter?: string,
   ): Promise<{ bytes: Uint8Array; truncatedRows: number; truncatedColumns: boolean }> {
     const engine = await this.instance()
@@ -151,15 +178,36 @@ export class XlsxEngineClient {
     const engine = await this.instance()
     let session = this.recalcSessions.get(input.path)
     if (!session) {
-      const opened = (await this.open(input.path)) as { sessionId: string; date1904?: boolean }
-      session = { id: opened.sessionId, date1904: opened.date1904 === true }
+      const opened = (await this.open(input.path, 'en', undefined, {}, true)) as OpenedWorkbook
+      const named: RecalcInput['edits'][number][] = []
+      const expand = namedFormulas(
+        opened.sheets.map((s) => s.name),
+        opened.definedNames ?? [],
+      )
+      for (const sheet of opened.sheets) {
+        if (!expand && !sheet.tables?.length) continue
+        const { cells } = engine.read_formula_cells(opened.sessionId, sheet.id) as {
+          cells: { row: number; column: number; formula: string }[]
+        }
+        for (const cell of cells) {
+          const formula = nameOwnTable(cell, sheet.tables ?? []) ?? cell.formula
+          const input = expand ? expand(formula, sheet.name) : formula
+          if (input && input !== cell.formula)
+            named.push({ sheet: sheet.name, row: cell.row, column: cell.column, input })
+        }
+      }
+      session = { id: opened.sessionId, date1904: opened.date1904 === true, named }
       this.recalcSessions.set(input.path, session)
     }
     const { date1904 } = session
     // TEXT as the editor computes it (IronCalc's own formatter misses Excel's elapsed time,
     // currency and grouping codes); the engine is shared, so per call, with this file's dates
     set_text_format((value: number | string, code: string) => textFunction(value, code, date1904))
-    return engine.recalc_cells(session.id, input.edits, input.reads) as unknown
+    return engine.recalc_cells(
+      session.id,
+      [...session.named, ...input.edits],
+      input.reads,
+    ) as unknown
   }
 
   stop(): void {

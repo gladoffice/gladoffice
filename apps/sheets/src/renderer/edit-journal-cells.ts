@@ -10,8 +10,10 @@ import {
   type CellRange,
   isSheetRemoved,
   sheetOpCount,
+  toSaveSparklineAdds,
 } from './edit-journal'
 import { unescapeCssLeadingDigit, toNeutralStyle } from './edit-journal-styles'
+import { isHeld } from './held-cells'
 
 /// Ingests a `sheet.mutation.set-range-values` payload. Returns the entries
 /// that were recorded. `resolveSharedFormula` materializes shared-formula
@@ -42,7 +44,7 @@ export function recordSetRangeValues(
           if (materialized) ingest = { ...cell, f: materialized }
         }
       }
-      const entry = mergeIntoJournal(journal, sheetId, row, column, ingest)
+      const entry = mergeIntoJournal(journal, sheetId, row, column, ingest, true)
       if (entry) recorded.push(entry)
     }
   }
@@ -107,14 +109,12 @@ export function recordRemoveNumfmt(
     if (entries) {
       for (const entry of journalEntriesInRange(journal, sheetId, range)) {
         if (entry.style?.numberFormat === undefined) continue
-        const { numberFormat: _, ...style } = entry.style
         const key = `${entry.row}:${entry.column}`
-        const next = { ...entry, style }
+        const next = editStyle(entry, (style) => withoutNumberFormat(style) ?? {})
+        if (next) entries.set(key, next)
+        else entries.delete(key)
         // Still reported when dropped, so the listener refreshes the pending-edit count.
-        if (!entry.hasValue && !entry.styleReset && Object.keys(style).length === 0) {
-          entries.delete(key)
-        } else entries.set(key, next)
-        recorded.push(next)
+        recorded.push(next ?? entry)
       }
     }
     const bounds = [range.startRow, range.endRow, range.startColumn, range.endColumn]
@@ -125,6 +125,16 @@ export function recordRemoveNumfmt(
     }
   }
   return recorded
+}
+
+/// The entry with another style; null when nothing is left.
+function editStyle(
+  entry: JournalEntry,
+  edit: (style: WorkbookStyleEdit) => WorkbookStyleEdit,
+): JournalEntry | null {
+  const style = edit(entry.style ?? {})
+  if (!entry.hasValue && !entry.styleReset && Object.keys(style).length === 0) return null
+  return { ...entry, style }
 }
 
 function withoutNumberFormat(style: WorkbookStyleEdit | undefined): WorkbookStyleEdit | undefined {
@@ -175,42 +185,89 @@ export function recordNeutralStyleRange(
       recordNeutralStyleEdit(journal, sheetId, row, column, delta)
     }
   }
-  // undo puts back only the delta's keys: Format Cells writes protection without an undo step,
-  // and a later write of another key must survive
+  // undo puts back only the delta's keys: a write of another key that is no step must survive
   return () => {
     const entries = journal.cells.get(sheetId)
     for (const [key, entry] of before) {
       const current = entries?.get(key)
       if (!current) continue
-      const style: WorkbookStyleEdit = { ...current.style }
-      for (const name of Object.keys(delta) as (keyof WorkbookStyleEdit)[]) {
-        if (entry?.style && name in entry.style) Object.assign(style, { [name]: entry.style[name] })
-        else delete style[name]
-      }
-      if (!entry && !current.hasValue && !current.styleReset && Object.keys(style).length === 0) {
-        entries?.delete(key)
-      } else entries?.set(key, { ...current, style })
+      const next = editStyle(current, (now) => {
+        const style: WorkbookStyleEdit = { ...now }
+        const had = entry?.style
+        for (const name of Object.keys(delta) as (keyof WorkbookStyleEdit)[]) {
+          if (had && name in had) Object.assign(style, { [name]: had[name] })
+          else delete style[name]
+        }
+        return style
+      })
+      if (next) entries?.set(key, next)
+      else entries?.delete(key)
     }
   }
 }
 
+/// Every write of a cell comes through here. A cell whose value the step an Undo takes back was the
+/// first to change is the file's again, with what the grid cannot hold, such as a picture in it.
 function mergeIntoJournal(
   journal: EditJournal,
   sheetId: string,
   row: number,
   column: number,
   cell: unknown,
+  rangeWrite = false,
 ): JournalEntry | null {
+  const { mutation, undone } = journal.step ?? {}
   let sheetEntries = journal.cells.get(sheetId)
-  const previous = sheetEntries?.get(`${row}:${column}`)
-  const entry = mergeCellIntoEntry(previous, row, column, cell)
-  if (!entry) return null
+  let previous = sheetEntries?.get(`${row}:${column}`)
+  const resets = (cell as { s?: unknown } | null | undefined)?.s === null
+  // Undo writes the grid's resolved colours even for a value edit. Before the first
+  // range write the file still has the theme references that those colours would replace.
+  const untouched = !previous?.hasValue && !previous?.style && !previous?.styleReset
+  let first: JournalEntry['reset']
+  for (let one = undone?.length ? previous?.reset : undefined; one; one = one.reset)
+    if (undone?.includes(one.by)) first = one
+  if (first) {
+    // Keep the first snapshot: one Undo may write the cell more than once.
+    const { style: _style, styleReset: _styleReset, ...kept } = previous!
+    const { by: _by, ...style } = first
+    previous = { ...kept, ...style, reset: first }
+    const { s: _s, ...content } = (cell ?? { v: null, f: null }) as {
+      s?: unknown
+      v?: unknown
+      f?: unknown
+    }
+    cell = content
+    sheetEntries!.set(`${row}:${column}`, previous)
+    if (Object.keys(content).length === 0) return previous
+  }
+  const reset =
+    (resets || (rangeWrite && untouched)) &&
+    mutation &&
+    !undone?.length &&
+    previous?.reset?.by !== mutation
+      ? {
+          by: mutation,
+          ...(previous?.style && { style: previous.style }),
+          ...(previous?.styleReset && { styleReset: true }),
+          ...(!untouched && previous?.reset && { reset: previous.reset }),
+        }
+      : previous?.reset
+  const merged = mergeCellIntoEntry(previous, row, column, cell)
+  if (!merged) {
+    if (previous && isHeld(cell)) sheetEntries!.delete(`${row}:${column}`)
+    return isHeld(cell) ? (previous ?? null) : null
+  }
+  const { text: _text, formula: _formula, rich: _rich, ...file } = merged
+  const by = previous?.hasValue || !mutation ? previous?.by : [...(previous?.by ?? []), mutation]
+  const back = by?.some((one) => undone?.includes(one))
   if (!sheetEntries) {
     sheetEntries = new Map()
     journal.cells.set(sheetId, sheetEntries)
   }
-  sheetEntries.set(`${row}:${column}`, entry)
-  return entry
+  const entry = back ? { ...file, hasValue: false, value: null } : merged
+  sheetEntries.set(`${row}:${column}`, { ...entry, ...(by && { by }), ...(reset && { reset }) })
+  // charts and formulas that read the cell follow an Undo too
+  return merged
 }
 
 function mergeCellIntoEntry(
@@ -236,7 +293,8 @@ function mergeCellIntoEntry(
   // and drop; later deltas stack on the default style.
   if ('s' in data && data.s === null) {
     styleReset = true
-    style = undefined
+    // a formula that stays would take a format over again (taken-format.ts)
+    style = previous?.formula && !('f' in data) ? { numberFormat: 'General' } : undefined
   }
   // Univer's undo of a format the cell lacked: the file's own format applies again
   if ((data.s as { n?: unknown } | undefined)?.n === null) style = withoutNumberFormat(style)
@@ -253,7 +311,13 @@ function mergeCellIntoEntry(
       : undefined
   let rich = previous?.rich
   const richText = extractRichText(data.p)
-  if (formulaText) {
+  if (isHeld(data)) {
+    // an undo brought the file's own cell back: of the content nothing is the user's
+    hasValue = false
+    value = null
+    formula = undefined
+    rich = undefined
+  } else if (formulaText) {
     hasValue = true
     value = null
     formula = formulaText
@@ -426,14 +490,15 @@ export function journalSize(journal: EditJournal): number {
   for (const table of journal.tableAdds) {
     if (!isSheetRemoved(journal, table.sheetId)) total += 1
   }
+  for (const [sheetId, steps] of journal.tableGrowth) {
+    if (!isSheetRemoved(journal, sheetId)) total += steps.length
+  }
   for (const pivot of journal.pivotAdds) {
     if (!isSheetRemoved(journal, pivot.sheetId) && !isSheetRemoved(journal, pivot.sourceSheetId)) {
       total += 1
     }
   }
-  for (const sparkline of journal.sparklineAdds) {
-    if (!isSheetRemoved(journal, sparkline.sheetId)) total += 1
-  }
+  total += toSaveSparklineAdds(journal).length
   for (const sheetId of journal.filterDirty) {
     if (!isSheetRemoved(journal, sheetId)) total += 1
   }
@@ -467,7 +532,8 @@ export function journalSize(journal: EditJournal): number {
     if (!isSheetRemoved(journal, sheetId)) total += ops.length
   }
   for (const [sheetId, sheetEntries] of journal.cells) {
-    if (!isSheetRemoved(journal, sheetId)) total += sheetEntries.size
+    if (isSheetRemoved(journal, sheetId)) continue
+    total += sheetEntries.size
   }
   for (const [sheetId, fills] of journal.bulkConstantFills) {
     if (!isSheetRemoved(journal, sheetId)) total += fills.length
@@ -493,6 +559,7 @@ export function toSaveEdits(journal: EditJournal): WorkbookCellEdit[] {
   for (const [sheetId, sheetEntries] of journal.cells) {
     if (isSheetRemoved(journal, sheetId)) continue
     for (const entry of sheetEntries.values()) {
+      if (!entry.hasValue && !entry.style && !entry.styleReset) continue
       edits.push({
         sheetId,
         row: entry.row,

@@ -63,5 +63,7 @@
   "a6437a853f9d5a3a": "Vetoriza uma camada de imagem em formas, como em Editar › Vetorizar imagem: cria um grupo por cor logo acima da camada e oculta a imagem, salvo com keepOriginal. A imagem deve estar no desenho antes do lote.",
   "5697eb75db551e4c": "Define a mistura ou a suavidade da própria IK.",
   "3c714b2f09147f99": "Insere quadros-chave para um movimento de um recurso com esqueleto ou em pixel art (motions de svg_read: walk, run…), como no menu Movimento; a duração aumenta conforme necessário. Em um esqueleto, os demais campos mesclam o movimento com os quadros-chave existentes.",
-  "05d5daed3b6dc20e": "Substitui o desenho por um arquivo Lottie (.json ou .lottie), como Arquivo › Importar Lottie; leia-o novamente para obter os IDs."
+  "05d5daed3b6dc20e": "Substitui o desenho por um arquivo Lottie (.json ou .lottie), como Arquivo › Importar Lottie; leia-o novamente para obter os IDs.",
+  "29bb4dfd2f0e3c0b": "tamanho e plano de fundo da prancheta, Informações, importação de Lottie, substituir por marcação",
+  "b06a2e9a979bea9d": "Substitui o desenho por marcação SVG, como o Aplicar do modo Código; leia-o novamente para obter os IDs"
 }

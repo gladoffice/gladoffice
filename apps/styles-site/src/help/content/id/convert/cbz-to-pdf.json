@@ -50,7 +50,7 @@
   "faq": [
     {
       "q": "Mengapa ada halaman yang hilang?",
-      "a": "Hanya gambar dengan ekstensi huruf kecil (`.jpg`, `.png`, `.webp`, dan seterusnya) yang dipakai, sehingga halaman bernama `PAGE01.JPG` dilewati. Ganti nama berkas tersebut di dalam ZIP, lalu coba lagi."
+      "a": "Pastikan setiap halaman berakhiran `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl`, atau `.avif`. Huruf besar juga bisa."
     },
     {
       "q": "Bisakah saya mengubah CBR ke PDF?",

@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX export: loading pictures, placement, fills and slide backgrounds (export.ts).
-import type { BackgroundImage, CanvasElement, Fill } from '@gladoffice/artboard/model'
+import type {
+  ArtboardDocument,
+  BackgroundImage,
+  CanvasElement,
+  Fill,
+} from '@gladoffice/artboard/model'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
   setElementImageFill,
   setSlideBackground,
@@ -13,10 +19,9 @@ import {
 import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { withSvgBlip } from './svg-blip'
 import { emu, hexColor, ooxmlAngle } from './units'
-import { fromBase64 } from '@gladoffice/platform/base64'
+import { EXTENSIONS, type LoadImage } from './load-data-url'
 
-/** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
-export type LoadImage = (src: string) => Promise<{ bytes: Uint8Array; ext: string } | null>
+export { EXTENSIONS, loadDataUrl, type LoadImage } from './load-data-url'
 
 export interface ExportNotice {
   page: number
@@ -36,7 +41,9 @@ export interface ExportNotice {
     | 'smartart-shapes'
     | 'show-setting'
     | 'scaled'
-  /** the element's name or id */
+    | 'ole'
+    | 'left-out'
+  /** the element's name or id; what it loses, when it is written without that */
   element: string
 }
 
@@ -54,8 +61,12 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   /** the 1-based slides whose SmartArt is in the file as shapes */
   smartArtAsShapes: number[]
   showSettings?: true
+  /** equations and embedded objects that are in the file as their pictures */
+  pictures: number
   /** the pages were scaled into the sizes PowerPoint opens */
   scaled: boolean
+  /** what elements that are in the file are there without */
+  leftOut: LeftOut[]
 } {
   const inFile = new Set<ExportNotice['kind']>([
     'animation-effect',
@@ -71,24 +82,53 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   const workbooks = notice.filter((n) => n.kind === 'workbook').length
   const scaled = notice.some((n) => n.kind === 'scaled')
   const smartArtAsShapes = notice.filter((n) => n.kind === 'smartart-shapes').map((n) => n.page + 1)
+  const pictures = notice.filter((n) => PICTURED.includes(n.kind)).length
+  const leftOut = notice.filter((n) => n.kind === 'left-out').map((n) => n.element as LeftOut)
   return {
     lost,
     effects: [...new Set(effects)],
     workbooks,
     smartArtAsShapes,
+    pictures,
     scaled,
+    leftOut,
     ...(notice.some((n) => n.kind === 'show-setting') ? { showSettings: true as const } : {}),
   }
 }
+const PICTURED: ExportNotice['kind'][] = ['equation', 'ole']
 
-export const EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tiff'])
+type LeftOut = 'Lock' | 'Weight' | 'Embed'
 
-/** `data:` URLs decode here; the host supplies everything else (no network by default). */
-export const loadDataUrl: LoadImage = async (src) => {
-  const m = /^data:image\/([a-z+]+);base64,([A-Za-z0-9+/=]+)$/i.exec(src)
-  const ext = m?.[1]!.toLowerCase().replace('jpeg', 'jpg')
-  if (!m || !ext || !EXTENSIONS.has(ext)) return null
-  return { bytes: fromBase64(m[2]!), ext }
+/** a font weight PowerPoint, which has regular and bold, does not know */
+const oddWeight = (value: unknown): boolean =>
+  !!value &&
+  typeof value === 'object' &&
+  Object.entries(value).some(([key, v]) =>
+    key === 'fontWeight' ? typeof v === 'number' && v !== 400 && v !== 700 : oddWeight(v),
+  )
+
+function leftOutOf(el: CanvasElement): LeftOut[] {
+  // a group's children are named by themselves
+  const own = el.type === 'group' ? null : el
+  return [
+    // a master's graphics are locked by the import
+    ...(el.locked && !el.master ? (['Lock'] as const) : []),
+    ...(oddWeight(own) ? (['Weight'] as const) : []),
+    ...(el.type === 'embed' ? (['Embed'] as const) : []),
+  ]
+}
+
+/** Names, each once, what the file has no place for in the elements of `doc`. */
+export function nameLeftOut(doc: ArtboardDocument, notice: ExportNotice[]): void {
+  const said = new Set<LeftOut>()
+  for (const [index, page] of doc.pages.entries())
+    forEachElement(page, (el) => {
+      for (const element of leftOutOf(el))
+        if (!said.has(element)) {
+          said.add(element)
+          notice.push({ page: index, kind: 'left-out', element })
+        }
+    })
 }
 
 export const offset = (el: CanvasElement) => ({
@@ -118,9 +158,9 @@ export function withOpacity(css: string, opacity: number): string | null {
           .toUpperCase()
 }
 
-export function gradient(fill: Exclude<Fill, string>): GradientFillPatch | null {
+export function gradient(fill: Exclude<Fill, string>, opacity: number): GradientFillPatch | null {
   const stops = fill.stops.flatMap((s) => {
-    const color = hexColor(s.color)
+    const color = withOpacity(s.color, opacity)
     return color ? [{ pos: s.offset, color }] : []
   })
   if (stops.length < 2) return null
@@ -170,7 +210,7 @@ export async function backgroundImage(
   image: BackgroundImage,
   load: LoadImage,
 ): Promise<boolean> {
-  const picture = await load(image.src).catch(() => null)
+  const picture = await load(image.src)
   if (!picture || !EXTENSIONS.has(picture.ext)) return false
   if (!setSlideBackgroundImage(opened, slide, picture, image.mode === 'tile')) return false
   const bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec(slide.bodyPrefix)?.[0]
@@ -217,7 +257,7 @@ export async function shapePicture(
   opacity: number,
   box: { width: number; height: number },
 ): Promise<boolean> {
-  const picture = await load(image.src).catch(() => null)
+  const picture = await load(image.src)
   if (!picture || !EXTENSIONS.has(picture.ext)) return false
   if (!setElementImageFill(opened, slide, id, picture, { tile: image.mode === 'tile' }))
     return false
@@ -244,6 +284,6 @@ export function background(opened: OpenedPptx, slide: Slide, fill: Fill): void {
     if (color) setSlideBackground(opened, slide, color)
     return
   }
-  const patch = gradient(fill)
+  const patch = gradient(fill, 1)
   if (patch) setSlideBackground(opened, slide, patch)
 }

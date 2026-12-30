@@ -15,6 +15,8 @@ import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { REFERENCE_TOOLS } from '@gladoffice/docs-core/ai/reference-tools'
 import { imageOps } from '@gladoffice/image-editor/agent'
 import { needsPictures } from '@gladoffice/artboard/agent/picture-ops'
+import { createBlankPptx, openPptx } from '@gladoffice/pptx-engine'
+import { runTxn } from '@gladoffice/pptx-ops'
 import { conversions } from '@gladoffice/platform/conversions'
 import { camelCase, snakeCase, type GuideDomain } from '@gladoffice/platform/op-catalog'
 import { allRoutes } from '../src/commands/convert'
@@ -44,6 +46,8 @@ interface Parity {
   appGaps: Record<string, string>
   /** `<coverage area>:<command id>` (`<prefix>*` for a group) offered by no AI surface → why */
   notOffered: Record<string, string>
+  /** `slides:<engine op>` that every surface refuses → why */
+  notRun: Record<string, string>
 }
 const parity = JSON.parse(
   readFileSync(join(import.meta.dirname, 'headless-parity.json'), 'utf8'),
@@ -75,7 +79,7 @@ const OWNER_ADDED = [
 /** owner decisions that added UI commands to notOffered, with how many keys each added; a new entry's reason ends with one */
 const OWNER_NOT_OFFERED: Record<string, number> = {
   // the 14 allowlist candidates of the parity recount (../tmp/parity-recount/GAPS.md)
-  '(owner decision, 2026-12-09)': 37,
+  '(owner decision, 2026-12-09)': 36,
 }
 
 const DOMAINS = ['docs', 'sheets', 'image', 'slides', 'pdf'] as const
@@ -325,6 +329,18 @@ describe('headless parity', () => {
     expect(listed.filter((key) => !refused.includes(key))).toEqual([])
   })
 
+  it('an engine op that no surface runs is in no catalogue, and its apply refuses it', async () => {
+    const offered = (await loadCatalog('slides')).ops.map((entry) => entry.op)
+    const opened = await openPptx(await createBlankPptx())
+    expect(Object.keys(parity.notRun)).toEqual(['slides:setRedaction'])
+    for (const op of Object.keys(parity.notRun).map((key) => key.slice('slides:'.length))) {
+      expect(offered).not.toContain(op)
+      const { applied, failures } = runTxn(opened, { ops: [{ op, target: { slide: 0 } }] })
+      expect(applied).toBe(false)
+      expect(failures![0]!.error).toContain(`op "${op}" is not offered`)
+    }
+  })
+
   it('every headless op is in the in-app assistant or a listed app gap', async () => {
     const only = await headlessOnly()
     expect(only.filter((key) => !parity.appGaps[key])).toEqual([])
@@ -368,7 +384,9 @@ describe('headless parity', () => {
       expect(Object.values(parity.notOffered).filter((r) => r.endsWith(decision))).toHaveLength(
         count,
       )
-    const reasons = [parity.gaps, parity.appGaps, parity.notOffered].flatMap(Object.values)
+    const reasons = [parity.gaps, parity.appGaps, parity.notOffered, parity.notRun].flatMap(
+      Object.values,
+    )
     expect(reasons.every((reason) => reason.trim().length > 0)).toBe(true)
     expect(Object.keys(parity.gaps).length).toBe(parity.max)
     // no gap the baseline does not have: a new gap needs the owner's reason, not a higher max

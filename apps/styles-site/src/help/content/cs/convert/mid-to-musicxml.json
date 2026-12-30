@@ -47,13 +47,13 @@
       "text": "Délky not se zapisují pomocí největších notových hodnot, podle potřeby spojených ligaturami přes doby a taktové čáry."
     },
     {
-      "text": "Soubor bez předznamenání se zapíše v C dur. Exportované MusicXML pojmenuje každou notu černé klávesy s křížkem, například ais místo b."
+      "text": "Soubor bez předznamenání se zapíše v C dur. Noty se pojmenují podle tóniny."
     },
     {
-      "text": "Velký buben, malý buben a hi-hat z bicího kanálu se zapíšou jako noty; ostatní bicí se nepřenesou."
+      "text": "Velký buben, malý buben, hi-hat, tomy, činely a další bicí se zapíšou jako noty."
     },
     {
-      "text": "Volba klíčů, trámců a směrů nožiček se ponechá notačnímu programu."
+      "text": "Soubor obsahuje klíče. Volba trámců a směrů nožiček se ponechá notačnímu programu."
     }
   ],
   "sections": [

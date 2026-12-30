@@ -62,7 +62,7 @@
       />
     </label>
     {#if mismatch && userConfirm}
-      <p class="error">{t('dialogs.protect.mismatch')}</p>
+      <p class="error" role="alert">{t('dialogs.protect.mismatch')}</p>
     {/if}
     <label class={field}>
       <span class="pdf-label">{t('dialogs.protect.ownerPassword')}</span>

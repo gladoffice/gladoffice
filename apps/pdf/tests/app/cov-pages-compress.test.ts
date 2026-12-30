@@ -34,7 +34,8 @@ async function heavyPdf(): Promise<Uint8Array> {
     for (let i = 0; i < size * size; i++) {
       rgba[i * 4] = 200;
       rgba[i * 4 + 1] = (i % size) & 255;
-      rgba[i * 4 + 2] = (i * 7) & 255;
+      // grain, as a photo has: an even pattern is stored in less than its JPEG takes
+      rgba[i * 4 + 2] = Math.imul(i, 0x9e3779b1) >>> 24;
       rgba[i * 4 + 3] = 255;
     }
     insertObject(
@@ -154,7 +155,7 @@ it('PDF Compress presets resample to their resolution and the options remove met
 it('PDF Compress dialog applies the chosen preset and option and reports both sizes', async () => {
   const onClose = vi.fn();
   const view = renderSvelte(CompressDialog, { onClose });
-  expect(view.getByText(/Current size: \d+ KB/)).toBeInTheDocument();
+  expect(view.getByText(/Current size: [\d.]+ [KM]B/)).toBeInTheDocument();
   fireEvent.click(command('dialog.compress.low'));
   fireEvent.click(command('dialog.compress.removeMetadata'));
   flushSync();
@@ -168,6 +169,6 @@ it('PDF Compress dialog applies the chosen preset and option and reports both si
   expect(result.image).toBe(192);
   expect(toasts.at(-1)).toMatchObject({
     kind: 'success',
-    text: expect.stringMatching(/^Compressed: \d+ KB → \d+ KB$/),
+    text: expect.stringMatching(/^Compressed: [\d.]+ MB → \d+ KB$/),
   });
 });

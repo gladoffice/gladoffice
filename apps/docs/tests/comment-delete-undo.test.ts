@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { createDocsAgentStores } from '../src/renderer/ai/store-access'
 // The body of a comment or note comes and goes in the undo step of its mark, and only a command
 // that deletes it takes it away: a missing mark is no deletion (docs/spec/docs-review-ui.md).
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -229,7 +230,7 @@ async function assistant(c: Controller, calls: Array<[string, Record<string, unk
     getSourceGeneration: () => currentDocGeneration(c.editor),
     editable: () => true,
     getNumIds: () => ({ bullet: null, ordered: null }),
-    stores: c.agentStores,
+    stores: createDocsAgentStores(c.agentStores),
   })
   await surface.inspect({})
   await surface.beginRun({ runId: 'run', attachmentIds: [] })
@@ -277,6 +278,17 @@ const EDITS: Array<[string, string, (c: Controller) => unknown]> = [
       selectText(c, 'teh')
       act(() => applyCase(c.editor, 'upper'))
     },
+  ],
+  [
+    "the assistant's Change Case",
+    ONE,
+    (c) =>
+      assistant(c, [
+        [
+          'apply_ops',
+          { ops: [{ op: 'changeCase', target: { blockIndexes: [0] }, mode: 'upper' }] },
+        ],
+      ]),
   ],
   [
     "the assistant's replacement",
@@ -451,7 +463,7 @@ describe('a comment stays in the list and in the file', () => {
     expect(await bodies(c)).toEqual(['Comment 1'])
     expect(await anchored(c)).toEqual(['1'])
     removeParagraph(c, 'Start')
-    expect(await bodies(c)).toEqual(['Comment 1'])
+    expect((await partsOf(c))('comments')).not.toContain('Comment 1')
     expect(await anchored(c)).toEqual([])
     expect(commentAnchors(c.editor.state.doc)).toEqual([])
     expect(c.comments).toHaveLength(1)

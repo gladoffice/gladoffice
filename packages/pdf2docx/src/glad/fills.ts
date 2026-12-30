@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { Rect } from '../geometry'
-import type { IrPage } from '../ir'
+import { bboxOfPoints, rectHeight, rectWidth, type Rect } from '../geometry'
+import type { IrPage, RawSubpath } from '../ir'
 
 type PageFill = NonNullable<NonNullable<IrPage['shapes']>['fills']>[number]
 
@@ -12,6 +12,19 @@ const sameBox = (a: Rect, b: Rect): boolean =>
 
 const overlaps = (a: Rect, b: Rect): boolean =>
   a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
+
+/** upstream's tolerance for one coordinate: a rectangle no thicker has no four corners for it */
+const HAIRLINE_MAX_PT = 0.5
+
+/**
+ * A straight fill too thin to be read as a rectangle. Word paints half-point table borders
+ * this way, 0.48 pt thick: they are ruled lines, not the strokes of a drawing.
+ */
+export function isFilledHairline(sub: RawSubpath): boolean {
+  if (sub.hasCurves || sub.points.length === 0) return false
+  const box = bboxOfPoints(sub.points)
+  return Math.min(rectWidth(box), rectHeight(box)) <= HAIRLINE_MAX_PT
+}
 
 /**
  * An opaque fill painted again over an identical earlier one (LibreOffice paints

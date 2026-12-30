@@ -123,6 +123,33 @@ describe('the text box', () => {
     expect(doc.layers[1]!.text?.spec.value).toBe('Summer party')
   })
 
+  it('the box drawn again takes the word a phone keyboard still composes: a turned phone, a style, an undo', async () => {
+    const { $, area } = await openBox('Summer ')
+    const compose = async (text: string) => {
+      await fireEvent.compositionStart(area)
+      ;(area.querySelector('span')!.firstChild as Text).data = text
+      await fireEvent.input(area, { isComposing: true })
+    }
+    await compose('Summer party')
+    // a turned phone shows the picture at another zoom, as the zoom key does
+    const drawn = area.querySelector('span')
+    await fireEvent.keyDown($('[data-pe-canvas]')!, { key: '=', code: 'Equal', ctrlKey: true })
+    await waitFor(() => expect(area.querySelector('span')).not.toBe(drawn))
+    expect(textOf(area)).toBe('Summer party')
+    await fireEvent.compositionEnd(area)
+    expect(textOf(area)).toBe('Summer party')
+    // a style for what is typed next
+    await compose('Summer party on')
+    await fireEvent.click($('[data-pe-text-style="italic"]')!)
+    expect(textOf(area)).toBe('Summer party on')
+    // an undo takes the word back with the typing it belongs to, and a redo brings it again
+    await compose('Summer party on 5 May')
+    await fireEvent.keyDown(area, { key: 'z', code: 'KeyZ', ctrlKey: true })
+    expect(textOf(area)).not.toContain('May')
+    await fireEvent.keyDown(area, { key: 'z', code: 'KeyZ', ctrlKey: true, shiftKey: true })
+    expect(textOf(area)).toBe('Summer party on 5 May')
+  })
+
   it('a font or size change applies to the open box', async () => {
     const { $, area } = await openBox()
     const size = $<HTMLInputElement>('[data-pe-font-size]')!
@@ -140,6 +167,15 @@ describe('the text box', () => {
     } as unknown as CanvasRenderingContext2D
     // a 10 px font in a 12.5 px line: 1.25 px of half-leading above the 8 px ascent
     expect(cssBaseline(c, 10)).toBeCloseTo(9.25)
+  })
+
+  it('Undo after two quick text pastes leaves the first insertion', async () => {
+    const { area } = await openBox()
+    for (const text of ['A', 'B'])
+      await fireEvent.paste(area, { clipboardData: { getData: () => text } })
+    expect(textOf(area)).toBe('HeABo')
+    await fireEvent.keyDown(area, { key: 'z', ctrlKey: true })
+    expect(textOf(area)).toBe('HeAo')
   })
 
   it('undo inside the box steps back a style change, then the typing', async () => {

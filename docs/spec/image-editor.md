@@ -76,7 +76,7 @@ hint and no way to choose its size.
   **Width** and **Height** (1 px to the editor's largest side, Document), a **Size** list of presets
   (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
   **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
-  blank picture that size and background and hides the card; it is the creation of the
+  blank picture that size and background, hides the card and gives the picture the focus; it is the creation of the
   picture, not an edit, so it records no undo step and the tab stays clean, unless a Save has already read the
   blank picture: then the new one is a change from that file (`tests/save-races.test.ts`:
   `a Save after Start drawing writes the new canvas, not the one saved before`). The card goes
@@ -161,9 +161,18 @@ down as the app does`; test depth, 2026-11-19).
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
   touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
-  256 MB, a buffer that several steps hold counted once; the newest two steps stay whatever
-  they weigh. A step counts the layers and masks it adds or takes away
-  (`tests/layers.test.ts`: `the history counts the layers and masks a step takes away or adds`). Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
+  256 MB, a buffer that several steps hold counted once (replacing the last step included, never
+  evicting that step itself; `tests/core.test.ts`:
+  `replaceLast evicts older steps past the byte ceiling without evicting the replaced step`);
+  the newest two steps stay whatever they weigh. A step counts the layers and masks it adds or
+  takes away (`tests/layers.test.ts`: `the history counts the layers and masks a step takes away or adds`).
+  So the newest steps have no ceiling of their own, and a run joined into one step must hold one
+  copy of the layer, not one per change (`tests/shape-layers.test.ts`: `a run of shape changes
+holds one copy of the layer, not one a change`; `tests/text-runs.test.ts`: `a layer-level restyle is one
+undo step`). Only changes of one kind to the same layer join (`src/shape/layer.ts`, `src/text/commit.ts`; `two shapes
+changed in turn within a second are two undo steps and keep both changes`, `two texts restyled
+in turn within a second are two undo steps and keep both changes`, `a shape deleted and brought
+back between two changes keeps the first as its own step`). Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
   panel lists them (History panel, below). While an operation is pending (a free
   transform, a crop frame, a warp, an outline), Ctrl/⌘+Z steps back inside it first and
   never undoes a step before it (Pending operations, below).
@@ -360,7 +369,8 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   is blank: no family on the font button, an empty size field, a mixed toggle, a striped
   swatch), else the style the box types next at its caret, else (Text tool, no box open,
   the active layer a text layer) the style common to all its characters, else the defaults
-  of the next text. A change applies to the selected characters only; with a caret only,
+  of the next text. Typing a size into a mixed selection sets it even when it matches
+  the default. A change applies to the selected characters only; with a caret only,
   to what is typed next (the pending typing style, dropped when the caret moves) and to
   the defaults; with the text layer selected and no box open, to all its characters,
   redrawn at once, one undo step (Text style) a change, a slider drag or a run of changes
@@ -372,10 +382,11 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   `contenteditable` element whose spans show the runs; the runs are authoritative: an
   input is read back as plain text and compared with the old text (common start and end)
   to find what was replaced, then the spans are drawn again and the selection is put back
-  by its offsets. Nothing is redrawn while an input method composes (Chinese, Japanese):
-  the composed text is taken when the composition ends, or when the text is committed first
-  (a phone keyboard keeps each word composed until a space or a suggestion; the tap on the
-  picture comes before that). Enter inserts a line break in the
+  by its offsets. The text an input method composes (Chinese, Japanese; a phone keyboard keeps
+  each word composed until a space or a suggestion) is taken when the composition ends, or
+  before the first thing that would lose it: the text is committed (a tap on the picture), the
+  spans are drawn again (a phone turned changes the zoom), a style, a line break, a paste or an
+  undo changes the runs. Enter inserts a line break in the
   runs; a paste inserts plain text only; a drop does nothing. The box does not wrap
   (`white-space: pre`, as the drawing), and an empty box or an empty last line keeps the
   caret's height (a zero-width character that is never part of the text, in the style
@@ -387,7 +398,8 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   editor). **Undo inside the box:** while it is open, Ctrl/⌘+Z, Ctrl/⌘+Shift+Z and Ctrl+Y
   (and Edit › Undo and Redo) step through the box's own changes, as a pending operation
   (Pending operations): each style change is one step, a burst of typing (inputs less
-  than a second apart) one step; with none left, Undo closes the box as Escape does.
+  than a second apart) one step, each paste its own step. With none left, Undo closes the
+  box as Escape does.
   **The box and the drawn text line up** (owner, 2026-11-23): the box has no border of its
   own in the layout (its dashed frame is an outline), and the text is laid out as CSS lays
   out the box, whose spans each carry their font and the unitless line height 1.25 inside
@@ -403,10 +415,11 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   Clicking into a text and committing it moves no letter.
   Acceptance (`tests/text-box.test.ts`): `a press on an options-bar control keeps the text
 box open with its selection`, `the text is committed when the focus leaves the box and the
-options bar`, `a tap on the picture commits the word a phone keyboard still composes`, `a font
+options bar`, `a tap on the picture commits the word a phone keyboard still composes`, `the box drawn
+again takes the word a phone keyboard still composes: a turned phone, a style, an undo`, `a font
 or size change applies to the open box`, `the drawn baseline is the CSS
 baseline: half the leading plus the ascent`, `the text options show no hint`, `undo inside
-the box steps back a style change, then the typing`; (`tests/text-runs.test.ts`): `runs
+the box steps back a style change, then the typing`, `Undo after two quick text pastes leaves the first insertion`; (`tests/text-runs.test.ts`): `runs
 model split and merge`, `a style applied to a range changes only that range`, `typing
 inherits the caret style and a pending typing style`, `the range style shows mixed fields
 as blank`, `two sizes on one line share one baseline`, `an empty line takes its newline's
@@ -494,8 +507,22 @@ colour and size and undo brings the text back`.
   with it. A text opened from a PSD goes back as the type layer it was, also when it was moved,
   scaled or turned (`textOverPsd`): it holds what the editor has no setting for (tracking, leading,
   justification, caps, strikethrough, baseline shift, horizontal scale, paragraph spacing,
-  anti-aliasing, the font's own face). Once its text or style is changed, or the picture is resized,
-  it is saved as the editor draws it, without them. Acceptance (`tests/text-edit.test.ts`): `a committed text keeps its source on its
+  anti-aliasing, the font's own face). In a picture resized by one factor, or scaled down on opening,
+  the type layer's transform is scaled, as Photoshop does. A text is the editor's own to draw only
+  when it holds every setting in the type layer with that value (`psdOnly`, `src/text/psd-only.ts`): what a run has here, or
+  the value the editor's drawing amounts to, which is Photoshop's default, or any value of a setting that does nothing
+  to what is drawn (the language, the hyphenation, the frame of a text on no path). Any other setting or value, known to us or
+  not, is Photoshop's own (superscript, a kerned pair, an indent, a Light face, a CMYK colour). With one of those
+  a scale, turn or flip keeps the transformed pixels, as drawing the text again
+  would lose its look. Closing any untouched text box keeps the pixels and text settings
+  with no undo step. Once its text or
+  style is changed or it is warped, it is drawn and saved as the editor draws it, without them. The
+  notice line says so at that moment (`lossTextSettings`), `editText` in its result, and undo brings
+  them back. Acceptance (`tests/psd-kept.test.ts`): `a text of a resized picture is scaled by its
+transform`; (`tests/text-edit.test.ts`): `a Photoshop text opened and closed as it was changes nothing`,
+  `a scaled Photoshop text keeps its letters as they were drawn`, `a Photoshop text drawn again loses its
+settings, which is told once, and undo brings them back`, `the notice line says what an edited Photoshop text
+loses`, `a committed text keeps its source on its
 layer`, `a click with the Text tool on a text layer reopens its text and settings`,
   `editing a text redraws its layer in one undo step that brings back the old text`, `Escape
 or an empty text leaves the text layer as it was`, `a moved text reopens where it is now`,
@@ -507,6 +534,8 @@ rasterized in its step`, `every drawing of a text applies its transform`, `editi
 transformed text keeps its transform and place`, `a transformed text is picked by its
 lettering`, `the box of a transformed text opens transformed`; (`tests/text.test.ts`):
   `a transformed text's shadow offset and blur follow its transform`; (`tests/text-psd.test.ts`):
+  `a text is the editor's own only where it holds every setting and its value, known or not`,
+  `a plain text of Photoshop's is the editor's own`,
   `PSD round trip of runs keeps the runs and the pixels`, `a Photoshop font name gives its
 family and style`, `PSD round trip keeps a text's transform`, `a Photoshop type layer's turn
 becomes its text's transform`. E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text
@@ -528,8 +557,8 @@ stays editable`.
 - **Move** (selection or, without one, the whole layer; owner, 2026-11-13): a drag moves
   the pixels and is applied on release as one undo step named Move; a click without a drag
   changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.
-  A move by whole pixels copies the pixels, and a transform samples each once: on 50 MP
-  sampling is what takes the seconds (`tests/transform-copy.test.ts`).
+  Whole-pixel moves and flips copy pixels directly. Other transforms sample each pixel
+  once (`a cropped layer flips pixel for pixel without sampling`, `tests/transform-copy.test.ts`).
   **Live pixels** (owner, 2026-12-04; Photoshop's and Photopea's): during a drag (a Move, an
   Alt-drag's duplicate, or a drag of the free transform's frame or handles: move, scale,
   rotate, distort) the moved pixels show at the pointer's position every frame, not only the
@@ -1646,8 +1675,7 @@ sections that open on demand. Every field of the panel is a field of the `brush`
   passes however often it crosses itself. The tooltips say this in one sentence each.
 - **Brush settings** (`data-pe-brush-settings`, a sliders icon, `aria-expanded`,
   `aria-controls`): opens and closes the Brush settings panel. It stays at the bar's end
-  edge when the bar scrolls sideways (the sticky place of a pending Cancel and Apply), so
-  it is never off screen on a phone.
+  edge with its own space while the fields scroll sideways on a phone.
 
 ### The preset picker
 
@@ -2151,6 +2179,8 @@ Keys act only in the visible editor and never while the focus is in a text field
 of the Ctrl+Z fix). On macOS Ctrl is ⌘ and Alt is Option; tooltips and the list show the
 form of the platform.
 
+The image editor leaves composition and AltGraph input alone (`Typing leaves layer opacity unchanged`).
+
 | Keys                                         | Action                                                                                                                                    |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | V M L W C I J B S E G R O T U H Z            | the group's tool used last; with Shift, the group's next tool (H and Z: the status bar's Hand and Zoom)                                   |
@@ -2212,7 +2242,7 @@ step: the second counts from the end of the last`.
 Following the owner's decision on rich Photoshop-like shortcuts.
 
 - **Ctrl/⌘+V** with a picture on the clipboard pastes it as a new layer above the active
-  one, one undo step named Paste. The picture keeps its size (scaled down only when it is
+  one. Each paste is one undo step named Paste. The picture keeps its size (scaled down only when it is
   larger than the canvas, as Add image as layer does). It is decoded by the editor's own
   decoder (`src/codec.ts`, loaded on the paste), like Add image as layer. **Where it lands**
   (owner decisions, 2026-11-23): a picture this editor copied or cut last (Copy or Cut,
@@ -2276,6 +2306,7 @@ Following the owner's decision on rich Photoshop-like shortcuts.
 Acceptance (`packages/image-editor/tests/clipboard.test.ts`):
 
 - `a pasted picture becomes a new layer centred on the canvas in one undo step`
+- `Undo after two quick pastes leaves the first picture`
 - `a pasted picture is centred in the selection's bounds`
 - `a copy pastes back where it was copied from in the same picture, in view or not`
 - `a copy pasted into another picture keeps its coordinates when it fits there`
@@ -2419,7 +2450,7 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
 - **Rename** (owner decision, 2026-11-14, #24; usability review I-N6): a double-click on a
   layer's name, in either Layers list, turns it into a text field with the name selected;
   Enter or leaving the field renames the layer (one undo step, Rename layer; an empty or
-  unchanged name changes nothing), Escape keeps the old name. On an adjustment layer a
+  unchanged name keeps even trailing spaces), Escape keeps the old name. On an adjustment layer a
   double-click on the name renames it and a double-click elsewhere on its row opens its
   dialog again, as before.
 - **Blend modes:** Normal, Multiply, Screen, Overlay, Darken, Lighten, Colour dodge, Colour
@@ -2441,13 +2472,16 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
 - **Adjustment layers:** New adjustment layer (a menu in the Layers panel) adds a layer
   without pixels that applies one adjustment (any of Adjustments above and More adjustments
   below) to what is under it in its group, through its own mask, at its opacity. Double-click
-  opens its dialog again with its values; changing them is one undo step.
+  opens its dialog again with its values. OK adds one undo step only if those values changed.
 - **PSD:** blend modes, masks, groups and the adjustment layers that PSD has (the ones
   ag-psd reads and writes) are kept both ways, and one opened from a PSD goes back as it was read
   with only what was changed since: Hue/Saturation's colour ranges and Colorize, a gradient map's
   middle colours, a photo filter's Lab colour, Use Legacy. Where these change the look, the notice
   says that they are not shown. The others are written as their result on
-  a pixel layer. The flattened picture is always written. Other formats save the visible
+  a pixel layer. After Save or Save As writes a PSD, even from another format, the shell
+  names those layers on the first such save and again when the set changes
+  (`tests/recovery-copy.test.ts`: `Save names the adjustments written as pixels in the PSD`).
+  The flattened picture is always written. Other formats save the visible
   result, as before. Known limit (owner decision, 2026-12-17): that pixel layer is
   drawn over what it was made from, so where the picture under such an adjustment is partly
   transparent (a soft cut-out edge, a half-transparent layer) a PSD reader shows it more
@@ -2636,7 +2670,8 @@ when a layer first gets a style or a file with styles opens.
 - **Layers panel:** a **Layer style…** button in the actions row, for a pixel layer;
   a styled layer's row shows a small "fx" button that opens the same dialog. The actions-row
   button shows the same italic "fx" mark as the row's badge, in the 14 px icon slot, never a
-  sparkle (which reads as AI). The button opens the **Layer style** dialog
+  sparkle (which reads as AI). Both buttons keep the layer chosen at the click
+  (`Layer style applies to the layer chosen before the dialog loads`). The button opens the **Layer style** dialog
   beside the canvas: the four effects, each a checkbox with its fields (colour, sliders with
   numbers, the stroke's Position select), Preview (on), Reset, Cancel and OK, as the
   adjustment dialogs. With Preview on the canvas follows the values; OK is one undo step
@@ -3651,9 +3686,10 @@ the direction: right to left, ArrowLeft goes to the next tile`
 Owner decision, 2026-11-11. Each is a module of its own under `src/formats/`, loaded when
 such a file is first opened or saved; the first bytes decide, not the name.
 
-- **TGA** in and out (our own small code): 24- and 32-bit true colour, 8-bit grey and
+- **TGA** in and out (our own small code): 16-, 24- and 32-bit true colour, 8-bit grey and
   colour-mapped, uncompressed and run-length encoded, either row order, in; 32-bit (24-bit
   without transparency) run-length encoded out. Save and Save As offer it.
+  `A 16-bit TGA keeps its declared alpha bit after an edit` (formats2.test.ts).
 - **A page of a PDF** in: the repository's existing PDF renderer draws the chosen page as
   the picture (150 dpi, at most the editor's largest side). A PDF with more than one page
   asks for the page first (a small dialog with the page number and its thumbnail). The
@@ -3680,7 +3716,7 @@ such a file is first opened or saved; the first bytes decide, not the name.
   Acceptance: `Save As in another format writes a copy and the picture keeps its name and
 format`. Acceptance: `Save As ICO writes the icon and leaves the picture and
 its tab as they were`. **BMP out:** 32-bit BGRA
-  (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
+  (`BITMAPV5HEADER`, which Safari opens too, unlike version 4 in sRGB), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
   or ICO file now saves in its own format, an ICO with the sizes it had, and the larger ones a
   picture enlarged since has, up to 256 px (its own drawing for each size is not kept: the notice
   says so). Acceptance: `an icon enlarged since it was opened also gets the sizes it now has`.
@@ -3714,8 +3750,9 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
     unasked (2026-12-24; `tests/open-notices.test.ts`: `a lossless WebP saves lossless, a lossy
 one as the canvas writes it`).
   - **PNG: Colors**, Full color (the default: lossless, as before), 256, 128, 64, 32 or 16,
-    and **Dithering** (off; Floyd–Steinberg). A palette is gifenc's quantizer (already used
-    for GIF), written by our own indexed PNG writer (`src/formats/png-indexed.ts`: PLTE, tRNS
+    and **Dithering** (off, Floyd–Steinberg). PNG and GIF keep exact colors when they fit,
+    counting transparency as one GIF entry per frame. Only overflow uses gifenc and optional
+    dithering. PNG uses our indexed writer (`src/formats/png-indexed.ts`, PLTE, tRNS
     for the palette's alpha, 1-, 2-, 4- or 8-bit indices, deflate through fflate).
   - **GIF: Colors** 256 (default), 128, 64, 32 or 16 a frame, **Dithering** (off), and for
     an animation the **Frame delay** in ms (default 100). A GIF opened with its frames keeps
@@ -3739,6 +3776,7 @@ second layer saves as one picture, until a Frame delay is chosen`), an AI's Save
     the CLI write PNG, PSD, TIFF, TGA and BMP at their defaults), so none is added.
     Acceptance (`tests/save-dialogs.test.ts`): `an AI Save As JPEG takes the last quality
 without the dialog`, `the save options are remembered per type and an AI save takes them`;
+    (`tests/gif-frames.test.ts`): `GIF keeps exact colors and transparency per frame`;
     (`tests/save-options.test.ts`): `an indexed PNG reads back with at most the chosen number
 of colors`, `fewer colors make a smaller PNG and GIF`, `dithering mixes palette colors`,
     `GIF frame delays survive open, save and open`, `a GIF without original timing takes the
@@ -3776,7 +3814,11 @@ second layer says so too`).
   width and height. It is one undo step, named as its row, through the same step that
   changes the picture's size (`doc.resize`, as Crop and Image size); undo and redo bring the
   pixels and the size back exactly. The selection turns or mirrors with the image, so it
-  still covers the same pixels; undo brings back the selection the step started with. A
+  still covers the same pixels; undo brings back the selection the step started with. A text
+  layer's source goes with its pixels in the same step, as it does through a crop, Fit canvas,
+  Canvas size and Rotate by angle…, so its next edit and a saved PSD's type layer stand where the
+  picture shows the lettering (`src/size/map-texts.ts`; `tests/map-texts.test.ts`: `… stands in the
+saved PSD where the picture shows it`). A
   pending edit (a Move frame, a text box, a crop, a mode) is applied first, as Enter would.
   The turn is lossless (whole pixels moved, no resampling) and loads on use
   (`src/size/turn.ts`); the AI's `flip` and `rotate` ops use the same code (`rotate`'s
@@ -4541,9 +4583,15 @@ with a permissive licence); load everything on use.
   loads. No chunk is added.
 - **Tab's on-use code leaves the first open** (2026-12-24, after a PSD's kept fields and the
   copied move grew it): Export frames, Batch convert, the notices said once on opening or saving
-  and the loaders of Save As' options card, a library picture and the two size dialogs join
-  `src/editor/on-use.ts`, which one loader reaches (`src/editor/load-on-use.ts`). No
+  and the loaders of a library picture and the two size dialogs join
+  `src/editor/on-use.ts`, which one loader reaches (`src/editor/load-on-use.ts`). Save As' options
+  card is loaded by the save itself (2026-12-25; shell.md, Idle preload). No
   chunk is added; the moves and transforms stay in the first open, as a drag runs them at once.
+- **Layers after first open** (2026-12-27): the editor reserves the desktop column's width
+  and requests the Layers column, layer names and blend selector with the long actions at
+  mount. The phone toggle keeps its state while they load. Command search waits for the
+  column before reading its controls. Acceptance: `the first open defers the Layers column`
+  (`tests/busy-lazy.test.ts`).
 - **The pixel filters are one chunk** (2026-12-24): `image-filters` (`imageFilters`,
   apps/web/config/shared-helpers.ts), loaded with the first filter chosen; 14 chunks of 0.3 to
   1.4 KB each compress worse apart, 3.5 KB Brotli in all. Test:
@@ -5365,13 +5413,29 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     format, the dots per inch of a PNG and of a JPEG into theirs, with a PSD's grid, global light and pixel shape. A PSD's layer colours, partial locks
     and empty layers stay too. Every Save of a tab carries from the file the tab opened, not from what its last
     Save wrote. The picture is saved upright, so the EXIF and XMP orientation is
-    set to 1 (the command line turns a PNG as its EXIF says); the thumbnails in them are
+    set to 1 (the command line turns a PNG as its EXIF says). When orientation 5–8 exchanges
+    the axes, the saved TIFF, PNG or JPEG exchanges its horizontal and vertical resolution too
+    (`An upright JPEG exchanges JFIF and EXIF resolution together`,
+    `an upright TIFF keeps the print size of a rotated scan`, `an upright PNG keeps the print size of a rotated scan`).
+    The thumbnails in them are
     removed, since they show the picture before the edit
     (a cropped-out face would stay in the file), and so is what else in the XMP repeats the
     picture's content: the words of Photoshop's type layers (`photoshop:TextLayers`), its log of
     the edits, and the documents and files placed in it (who made the picture and its rights
     stay). So is what the XMP says of a motion
-    photo's video and a gain map, which are not in the saved file. Where the browser converted
+    photo's video and a gain map, which are not in the saved file. The people named or marked
+    in the picture go once it was cropped, turned, flipped or given another canvas size
+    (`PictureDoc.moved`, which undo takes back), as someone cut out would still be named: every XMP
+    field of the one list in `src/formats/people.ts` (the regions of Lightroom, digiKam, Windows, ACDSee and
+    IPTC, and the lists of people), and the keywords in XMP, IPTC and EXIF that repeat the name of a
+    region. They are compared as the text they say (XML's entities, IPTC in UTF-8 or Windows-1252, IPTC's
+    cut at 64 bytes), and a path of keywords by its last part. A name that is only a keyword stays, as nothing says that it is a person's. Scaling
+    keeps them all, as the places are shares of the picture. The place of the subject
+    (`SubjectArea` and `SubjectLocation`, in the EXIF and the XMP), which is in pixels, goes too, and also
+    where the saved picture has the camera's turn in its pixels. The XMP and EXIF that ImageMagick
+    writes into a PNG's text chunks (`Raw profile type xmp`, `exif` and `APP1`) are read as the PNG's own,
+    and saved as such. Such a chunk that is not read (its `iptc` and `8bim` too, or a damaged one) is carried as it is,
+    and left out once the picture was cropped or turned, as it may name people too. Where the browser converted
     the pixels by a profile, the EXIF says sRGB.
   - **Colour profile:** where our reader hands on the samples as stored (TIFF, PSD, and the
     command line's PNG), an RGB profile goes into the saved JPEG, WebP, PNG, TIFF, PSD or `.gladimage` ([gladimage.md](gladimage.md),
@@ -5388,9 +5452,10 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     the EXIF and XMP of an AVIF, the EXIF of a TIFF, a GeoTIFF's position on the map (a cut or
     turned picture would lie elsewhere), a motion photo's video, and a PSD's smart
     objects, layer effects we do not draw, blend modes we do not have, clipping and vector
-    masks, a vector mask's density and feather, the Blend If of a file that is not RGB, what a layer shows outside the
+    masks (the notice says when clipping was applied to pixels), a vector mask's density and feather,
+    the Blend If of a file that is not RGB, what a layer shows outside the
     picture (not a shape layer's, whose outline is kept whole), adjustment and fill layers we do
-    not have, guides, alpha channels, saved paths and layer comps. The Image tab names them in its notice as the file
+    not have, alpha channels, saved paths and layer comps. The Image tab names them in its notice as the file
     opens, and its first Save asks where to save (`onSaveAsFirst`, as for a picture scaled
     down), so the original stays as it is until the user chooses to replace it. A linked tab
     says it and saves back into its host. The command line warns (`content_not_kept`, and
@@ -5399,9 +5464,10 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     picture inserted into another.
   - **Kept, not drawn:** a PSD layer's Fill opacity and Blend If and its mask's density and
     feather, a layer's knockout, effects we do not draw, settings of adjustment layers ours have no
-    place for, and artboards. What holds places is kept only until the picture is cropped, turned,
+    place for, artboards, and the guides with their colours. What holds places is kept only until the picture is cropped, turned,
     flipped or resized: that one step (`PictureDoc.resize`) marks it (`moved`), undo takes the mark
-    back, and a picture that opens scaled down loses its artboards at once. The notice says so, and
+    back, and a picture that opens scaled down loses its artboards and guides at once. The guides go from
+    the opened file into the saved one (`carry.ts`) while the picture is not `moved` and has the file's size. The notice says so, and
     the command line names them as not kept (`image apply` without `--out` refuses). An effect
     taken off a layer takes every shown one of its kind along, and an adjustment layer whose
     file values would not give what the editor shows is written as ours. The
@@ -5420,7 +5486,8 @@ Blend If and mask edges it cannot keep, and parts outside`, `a GeoTIFF is named`
 several drawings is named and its sizes are told`, `a wide-gamut profile is named, sRGB is not`; (`tests/psd-kept.test.ts`): a PSD's effects,
     type layers, structure and adjustment layers `go back as they were read`, and `a changed setting
 changes only itself`, `an artboard stays until the picture is turned, flipped or cut, and comes
-back on undo`, `an effect taken off takes every shown one of its kind with it`, `a channel mixer
+back on undo`, `the light, the grid, the pixel shape and the guides stay`, `the guides of a picture cut,
+turned or at another size are not kept`, `an effect taken off takes every shown one of its kind with it`, `a channel mixer
 no longer monochrome is saved as the editor shows it`; (`tests/carry.test.ts`): `a PNG and a JPEG keep their dots per inch`,
     `EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails`, `a TIFF keeps
 its text tags, XMP and RGB profile`, `a PSD keeps its RGB profile`, `a profile the browser
@@ -5428,10 +5495,16 @@ already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC
 editor's own XMP`, `a JPEG keeps its IPTC, without Photoshop's other data`, `a TIFF keeps its
 resolution in the saved file's byte order`, `XMP and EXIF say nothing of parts and colours the
 saved file has not`, `XMP keeps who made the picture and no words or pictures of its
-layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `the browser's own sRGB profile gives way to the carried one`;
-    (`tests/open-notices.test.ts`): `a PSD says what it keeps though the picture shows without it, and
+layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `the browser's own sRGB profile gives way to the carried one`,
+    `the place of the subject goes once the picture was cut or turned`;
+    (`tests/people.test.ts`): `a JPEG names nobody in it once it was cut or turned` (and a PNG, TIFF and
+    PSD), `IPTC and EXIF keywords go only where a region has their name`, `a PNG's XMP and EXIF in
+ImageMagick's text chunks are treated as its own`, `a PNG's ImageMagick chunks that are not read here stay as they are
+until the picture is cut or turned`, `a keyword is compared as the text it says, and a path by its last part`;
+    (`tests/open-notices.test.ts`): `clipped layers take the same base alpha and mask on opening`,
+    `a PSD says what it keeps though the picture shows without it, and
 saves in place`, `every Save of the tab carries what the opened file held,
-not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`), `a photo with an HDR gain map says so and saves in place, a
+not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`, `the people marked in a photo go once it is cut or turned, and stay when it is scaled`), `a photo with an HDR gain map says so and saves in place, a
 motion photo asks`, `a file with content a save
 drops says so and asks where its first Save goes`, `a linked tab says what a save drops and
 saves back into its host`, `a wide-gamut photo says its colours are converted and saves in
@@ -5440,14 +5513,14 @@ it, as the app does`, `image apply names the artboards a turn takes, and does no
 place`, `image apply does not turn artboards in place when a later op is rejected`, `image apply never writes a multi-page
 TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
 lacks it`, `image apply keeps a PSD's Fill opacity in place, and warns where another format shows
-none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
+none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`, `image apply keeps the people marked in a photo until it is turned`.
 - **`.gladimage`** (2026-11-24, Beta): the git-friendly layered format, a ZIP or an
   identical folder of one PNG per layer and a JSON layer stack ([gladimage.md](gladimage.md)),
   in Save As, the CLI and MCP.
 - **Recovery copies** (2026-12-24, `codec.recoveryBytes`): the shell's recovery copy (quality.md,
   Data safety) holds the picture as it is edited, not as its file's format would flatten it.
   - Where the file's own format holds the picture, the copy is what a Save would write: a `.gladimage`, a PSD
-    (unless an adjustment layer in it is one PSD has none of), and one plain layer (visible, at 100 %, nothing outside the canvas, no text, shape, mask, style or blend mode; in a JPEG also
+    (unless it has an adjustment or an exact layer opacity PSD cannot store), and one plain layer (visible, at 100 %, nothing outside the canvas, no text, shape, mask, style or blend mode; in a JPEG also
     without transparency). So a photo that was only cropped or painted on gets a copy as small as
     its file.
   - Any other picture's copy is a **PSD** with its layers. It keeps the **name and type of the
@@ -5468,10 +5541,13 @@ none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's co
   - An older version of GladOffice (the web app put back, or an older desktop app on the same
     profile) opens such a copy as a PSD under the picture's name: the layers are there, but a Save
     with no edit since writes the PSD's bytes under that name.
-  - Not kept, as in a PSD the user saves: an adjustment PSD has none of is its result as pixels
-    (Temperature and tint, Desaturate and others; Layer model → PSD, with its known limit), which the
-    restored tab says once in its notice, with the layers' names; a text's shadow stays
-    drawn but not editable, and the selection and the history are gone. A PSD that cannot be made
+  - Resource 4719 keeps each layer's exact opacity and, for adjustments PSD cannot represent,
+    the adjustment id and values. For these layers it also keeps the original mask when
+    clipping or painting would lose detail in PSD's opaque grey mask. Restore uses the PSD layer ids to recover the original order
+    across groups and makes the adjustments editable again. For an older copy without settings
+    or a newer adjustment the editor does not know, it keeps the PSD pixels and names those
+    layers once in the notice. A text's shadow stays drawn but not editable, and the selection
+    and the history are gone. A PSD that cannot be made
     (its memory) leaves a flat copy, as before.
   - Cost (Node, a loaded machine; the copy, its time, the peak memory against a flat copy's): 109 MB,
     5 s, 0.9 GB against 0.5 for two layers of 12 MP; 182 MB, 7 s, 1.4 GB against 0.7 for four; 255 MB,
@@ -5479,8 +5555,13 @@ none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's co
     (quality.md, Recovery copies).
   - Acceptance (`tests/recovery-copy.test.ts`): `shows the layers and saves in the format its name
 says, asking nothing`, `a plain Save that names its own format asks nothing and
-keeps the spelling of the name`, `says once which adjustment layers came
-back as pixels, as a PSD cannot hold them`, `keeps the layers and the name of a picture never saved`, `keeps texts,
+keeps the spelling of the name`, `reopens Temperature and tint with its saved values`,
+    `a grouped Background keeps its pixels under Desaturate` (a new layer joins the group of the
+    layer it is made above, so a group's layers always lie together),
+    `50% red over white stays white after Desaturate and Threshold at 166`,
+    `a PSD recovery copy keeps the exact layer opacity`,
+    `recovers a masked adjustment with clipping, blend and opacity without changing PSD export`,
+    `names the pixel layers from an older copy or an unknown adjustment`, `keeps the layers and the name of a picture never saved`, `keeps texts,
 masks, groups, blend modes, opacity, hidden and locked layers, and adjustments`, `a restored
 photo's Save keeps its camera data`, `a restored TIFF's Save keeps its text tags and profile, and
 nothing is told as lost`, `a restored PNG keeps the picture's Info and paper`, `a restored
@@ -5491,8 +5572,7 @@ hold it`, `an animation's copy keeps its frames, their delays, the loop and the 
 picture`, `a picture too large for a PSD gets a flat
 copy rather than none`, `a PSD of the user's, a cut one too, holds no such parts`; in the browser
     (`e2e/web/save-over-original.spec.ts`): `a layered photo comes back with its layers after a
-reload and saves over its file, unasked`, `a restored picture says once which adjustment layer came
-back as pixels`.
+reload and saves over its file, unasked`, `a restored picture keeps Desaturate as an adjustment layer`.
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for
@@ -5513,6 +5593,12 @@ mirrored as its irot and imir say, once`.
   effects other than ours (Layer styles), smart objects and vector masks are not (the layer's
   pixels are), and the tab says so (What a file holds beside the picture, above). It saves every
   layer the same way, with the flattened picture for programs that read only that.
+  Each run clipped to a pixel layer takes that layer's visible alpha, including its enabled
+  mask and opacity, on opening. This changes the clipped pixels (the mask pixels for a group,
+  adjustment, text or shape), with no live link to the base. Where the base has no pixel
+  surface or the required mask is disabled, the tab reports the clipping as lost.
+  A light or dark fringe can show at the soft edge of the base because the base and
+  the clipped layer are drawn separately.
 - **GIF out** (gifenc, MIT): one visible layer makes a still picture, and so does a plain
   Save of more (Full image editor → Formats, Save options); a Save As of more makes an
   animation, a frame for each visible layer from the bottom, each drawn over the frames
@@ -5521,8 +5607,10 @@ mirrored as its irot and imir say, once`.
   transparency (Full image editor → Formats, Save options). A picture with a Frames group
   writes its frames (each whole), delays and loop instead, with the same colours and
   dithering (Full image editor → Animation), and so do APNG and animated WebP.
-- **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs). UTIF.js
-  trusts a file's directories (it loops on a directory chain that points back, reads as
+- **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs).
+  `A greyscale TIFF keeps transparency and grey levels after an edit` (8 and 16 bits)
+  and `A TIFF with associated alpha keeps its colours after an edit` (carry.test.ts).
+  UTIF.js trusts a file's directories (it loops on a directory chain that points back, reads as
   many values as a tag claims, follows sub-IFDs without end), so a file reaches it only
   after our own check (`tiffWithinLimits`, `src/formats/ifd.ts`; Docs' copy
   `tiffStructureOk` in docx-engine): at most 64 directories reached once each, at most
@@ -5536,7 +5624,9 @@ refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (secu
 - TIFF, PSD, GIF out and AVIF out run in the format worker (`src/formats/formats.worker.ts`;
   a pool of up to four for a batch, native-compute.md, Multi-core batch), started on the first such file and loading each format on its first use: a large picture
   does not stop the page, and the libraries never share a chunk with an editor that uses
-  them too (UTIF.js in Docs), so no editor's first open grows.
+  them too (UTIF.js in Docs), so no editor's first open grows. A PSD's layers are held once
+  while it is read: acceptance `a PSD's layers are held once: a full one is not copied, a
+smaller one is let go once placed` (`tests/psd-buffers.test.ts`).
 - **HEIC in** (iPhone photos): libheif and its HEVC decoder libde265 are LGPL-3.0, and the
   project ships no GPL or LGPL code (music.md, editors.md Video export), so neither is
   used. Safari opens HEIC as an image. Elsewhere our own HEIF reader (Apache-2.0; ISO/IEC

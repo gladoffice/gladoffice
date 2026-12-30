@@ -17,8 +17,8 @@ provides the accounts). The releases come in this order: (1) the web app goes li
 waits for no desktop work; (2) the Linux desktop (`.deb` and AppImage) next, signed only
 with our own keys (the updater's minisign key and the apt key), and with it, since the
 decision 2026-12-23, the Windows installer, unsigned, as a test build until its signing is set
-up ([desktop.md](desktop.md), Unsigned Windows installer); (3) macOS when its signing and CI
-are ready. What each step still needs is in TODO.md (Alpha release checklist, "Desktop release
+up ([desktop.md](desktop.md), Unsigned Windows installer); (3) macOS, since the decision
+2026-12-27 also unsigned, as a test build for Apple silicon (desktop.md, Unsigned macOS app). What each step still needs is in TODO.md (Alpha release checklist, "Desktop release
 in the owner's order").
 
 This page is the design. It replaces the Tauri parts of [desktop.md](desktop.md),
@@ -167,7 +167,8 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
   page with `window.postMessage({ gladofficeComputePort: request }, location.origin, [port])`
   and the promise resolves once it is posted. `request` is the caller's own string, so a
   page and its frames asking at once each take their own port from the top window's
-  `message` events. Each call of `computePort` gives a new port; a page keeps the one it got.
+  `message` events. The preload rejects a non-string before asking for a port
+  (`a bad compute request rejects without waiting for a port`). Each call of `computePort` gives a new port; a page keeps the one it got.
 - **Calls.** On the port: `{ id, command, meta?, bytes? }` (`bytes` an `ArrayBuffer` or a
   view of one). **The page never puts a buffer in the transfer list:** Electron's
   `MessagePortMain` does not take Blink's transferred array buffers, and the whole message
@@ -660,8 +661,9 @@ menu; there is no page API for more).
   page draws no line of its own, and the only one is Chromium's, in the editor with the focus.
   Known limits there: text boxes never have a line, headers and footers only while they are
   edited; with only system-checked languages the menu's suggestions and Add to Dictionary never
-  show; with a mix they can show on a correct word (not proven: `spell.spec.ts` prints what a
-  Windows with English of its own and a Hunspell German answers).
+  show, nor with two or more languages: with English and a Hunspell German, `parcel` was offered
+  as `Marcel` (`spell.spec.ts` on Windows, 2026-12-26; Tests: `on Windows two languages offer no
+corrections, as they came for a right word`).
   Linux uses Chromium's Hunspell dictionaries from our own font site (Linux dictionaries,
   below): the language in use (at first the app language's, Chromium's own choice) is held
   until the no-network switch is read and the request guard is on (`resume()`), then
@@ -825,12 +827,12 @@ Owner decisions, 2026-12-10. The packages and `latest.json` stay on **GitHub Rel
 (`https://github.com/gladoffice/gladoffice/releases`); GitHub is the one exception to "our own
 domain" for this request, and AGENTS.md says so.
 
-- **Which packages update in the app.** The AppImage, the Windows NSIS installer and, once
-  signed, the macOS app. A `.deb` with our apt source (apt updates it) and the Microsoft Store
+- **Which packages update in the app.** The AppImage and the Windows NSIS installer; the macOS
+  app only once it is signed (decision 2026-12-27). A `.deb` with our apt source (apt updates it) and the Microsoft Store
   package (the Store updates it) have **no in-app updater**: no check, no first-run question,
   and Updates & storage says who updates them, as today; **Check for updates** there makes no
-  request either (`updatesSystemManaged`). A `.deb` without our apt source and an
-  `.rpm` get a notice with **Download** (the release page in the browser).
+  request either (`updatesSystemManaged`). A `.deb` without our apt source, an
+  `.rpm` and the unsigned macOS app get a notice with **Download** (the release page in the browser).
 - **Download and install: electron-updater** with its generic provider pointed at one
   GitHub release (Which release, below), in the main process (a runtime dependency; owner
   OK, 2026-12-10), run by `electron/updates.ts`. The download
@@ -848,8 +850,9 @@ domain" for this request, and AGENTS.md says so.
   GitHub provider's rule: a stable copy takes stable releases, a beta one beta or stable, an
   alpha one alpha, beta or stable), whether
   `releases/download/<tag>/<feed>` exists (`HEAD`), the feed being this system's
-  (`latest-linux.yml` for the AppImage, `latest.yml` for Windows, `latest-mac.yml` for
-  macOS). The first release that has it goes to electron-updater's generic provider as
+  (`latest-linux.yml` for the AppImage, `latest.yml` for Windows; for
+  macOS, which has no feed, the `.dmg` itself, whose release's version is the answer, without
+  electron-updater). The first release that has it goes to electron-updater's generic provider as
   `https://github.com/gladoffice/gladoffice/releases/download/<tag>/`, which reads that feed
   and downloads the package beside it (`useMultipleRangeRequest: false`, as GitHub serves
   assets); a feed whose version is not its release's fails the check, and the addon decides,
@@ -871,7 +874,7 @@ domain" for this request, and AGENTS.md says so.
   `<package URL>.minisig` and the addon checks the downloaded file against the public key
   compiled into it and the version the feed offered (`updatesVerify`, `minisign-verify`);
   only a valid signature leads to an install. A signature left from an earlier run is deleted
-  before the new one is fetched. A missing or bad signature deletes the download and its signature, logs it, shows
+  before the new one is fetched. A missing or bad signature deletes the checked file, the download it was copied from and its signature, logs it, shows
   the failure in the dialog and never installs. electron-updater's own SHA-512 check stays
   as a second check. A development run (not packaged) takes another public key from
   `GLADOFFICE_UPDATE_PUBLIC_KEY`, for the end-to-end test; a packaged app never does.
@@ -914,20 +917,25 @@ domain" for this request, and AGENTS.md says so.
   then moves the new one out of the cache, often from another disk: a full disk or a power cut
   in between leaves no app. So for an AppImage electron-updater only downloads, and
   `electron/appimage.ts` installs. The download is copied beside the installed file
-  (`.<its name>.<user id>.update`, as two accounts may share one AppImage), written to the disk, given the installed file's mode, and deleted
-  from the cache; the signature check reads that copy, the file that is installed. When the app
+  (`.<its name>.<user id>.update`, as two accounts may share one AppImage), written to the disk, and given the installed file's mode; the signature check reads that copy, the file that is installed. When the app
   quits, one rename puts it in the installed file's place, under the name the user gave it, and
   Update now starts it (the old version, if the rename failed), unpacked by its runtime
   (`APPIMAGE_EXTRACT_AND_RUN`) when the old one ran so, as without FUSE. The rename replaces
   only the file the app started from, known by its device and inode: one the user deleted,
   moved or replaced meanwhile is left as it is and the copy is deleted. A copy left by a run that did
-  not quit normally is deleted at the next start; a package cleaned away while it waited, on
+  not quit normally is deleted at the next start. The download itself stays in the cache until that
+  quit, so the next check copies it again and downloads nothing (electron-updater compares its
+  SHA-512 with the feed's): a computer shut down with the app open would else download the
+  whole package again every day. The quit deletes the cache folder, whether the rename
+  succeeded or not, and a copy that fails deletes the download. A check that finds nothing newer
+  deletes a download still in the cache, as after the user installed that version by hand (`a
+download left in the cache goes once a check finds nothing newer than the app`). A package cleaned away while it waited, on
   Windows too, is downloaded again by Update now.
 - **An AppImage that cannot be replaced.** Before the download and on Update now the app looks
   whether its folder takes a new file, whether the file is still the one the app started from,
   whether the folder is sticky and both belong to another account (the rename would be refused),
   and whether the disks have room for the download and its copy, each as large as the installed
-  file. When one of these says no, or the copy fails, nothing quits and nothing is installed. A
+  file, less what the cache already holds of a download. When one of these says no, or the copy fails, nothing quits and nothing is installed. A
   version whose copy or rename at quit failed is noted in the updater's cache folder
   (`not-installed`) and not downloaded again; a newer version is tried anew. In each case the
   status becomes `available` with the action `download`, and the notice and the dialog say
@@ -945,7 +953,7 @@ domain" for this request, and AGENTS.md says so.
   app package); a packaged Linux app whose electron-builder `package-type` file says `deb` is
   the `.deb`; one without that file is an AppImage when its runtime's `APPIMAGE` is set and the
   app runs from inside its `APPDIR` (GladOffice opened by another program's AppImage inherits
-  both variables, whose file must never be replaced); anything else, a development run included, is `other` and never checks by
+  both variables, whose file must never be replaced); a packaged macOS app is `dmg`; anything else, a development run included, is `other` and never checks by
   itself.
 - **No request before an answer.** Until the user has answered the first-run question, the
   app makes no update request, automatic or otherwise; **Check for updates** in Updates &
@@ -1038,7 +1046,9 @@ of FUSE, starts its new version unpacked too`, `an AppImage in a folder it canno
 the download page, before anything is downloaded`, `a new AppImage that cannot be put beside the installed one offers the download
 page and quits nothing`, `without room for the new AppImage, or in a sticky folder where another
 account owns the file, nothing is downloaded`, `a version that could not be installed is only
-offered by hand, after a restart too, and a newer one installs again`, `a verified package cleaned away meanwhile is downloaded again, and
+offered by hand, after a restart too, and a newer one installs again`, `a refused AppImage leaves
+the cache too, and never takes the installed one’s place`, `an update that waited when
+the computer was shut down is not downloaded again, and its download goes once installed`, `a verified package cleaned away meanwhile is downloaded again, and
 one a crash left is deleted at start`.
 Installer (`scripts/file-associations.test.mjs`): `the installer opens the app after a first
 install and Update now, not after an update at closing`, `the installer and the uninstaller ask an
@@ -1073,7 +1083,7 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
 | ------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Linux   | `.deb`, AppImage (x64; arm64 later); Beta: `.rpm`, Flatpak | update packages minisign-signed (`.minisig` assets); `.deb` through our signed apt repository, as today (debconf post-processing kept)                                      |
 | Windows | NSIS per-user installer (x64); MSIX for the Store          | the installer ships unsigned as a test build until SignPath or a certificate signs it (decision 2026-12-23); MSIX signed by the Store; `msix.mjs` copies the Electron build |
-| macOS   | `.dmg` (arm64; x64 Beta)                                   | ships signed (2026-12-14), once the Apple Developer account exists: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI                     |
+| macOS   | `.dmg` (arm64; x64 Beta)                                   | ships with the ad-hoc signature alone, as a test build (decision 2026-12-27); once the Apple Developer account exists: Developer ID, hardened runtime, notarization in CI   |
 
 - File associations keep their two groups. On Windows the NSIS hook
   (`windows/file-associations.nsh`) is ported to electron-builder's `customInstall` /
@@ -1165,18 +1175,17 @@ passes`, `an AppImage whose runtime loads system libraries is refused`, `a file 
 type 2 AppImage is refused`, `the AppImage is built with the static runtime its notices
 describe`.
 - **Update feeds.** With `publish` set to this repository's GitHub releases, a build writes
-  `latest-linux.yml` (AppImage), `latest.yml` (NSIS) and `latest-mac.yml` (the `.zip`
-  electron-updater installs on macOS) naming the versionless assets. The release workflow
-  signs each update package with minisign (`<asset>.minisig`); `release-assets.mjs` collects
+  `latest-linux.yml` (AppImage) and `latest.yml` (NSIS) naming the versionless assets, and none
+  for macOS (`dmg.writeUpdateInfo` off). The release workflow
+  signs each update package and the `.dmg` with minisign (`<asset>.minisig`); `release-assets.mjs` collects
   the assets, their `.minisig` and the feeds, and refuses a feed naming a file that is not an
-  asset. The `.dmg` (`GladOffice-macos-<arch>.dmg`) is built but not in
-  `release-assets.json` until the Install dialog links it (an owner decision).
+  asset.
 - **Store package.** `msix.mjs <win-unpacked> <layout>` copies the whole unpacked app into
   the layout beside `Assets/` and `AppxManifest.xml`; `Executable="gladoffice.exe"`.
 - **Where each is built.** Linux packages build on Linux;
   the Windows and macOS configurations are written and checked here but built only in CI
   (step 10: the Desktop suite's `desktop` job, `desktop-suite.yml`, builds all three systems, `desktop-release.yml`
-  the released Linux and Windows ones; docs/testing/ci.md). `verify-deb.mjs <deb>
+  the released ones; docs/testing/ci.md). `verify-deb.mjs <deb>
 --native-licenses <stage>/resources/licenses` checks electron-builder's layout: the app in
   `/opt/GladOffice`, `Exec=/opt/GladOffice/gladoffice %F`, and the native notices with
   Electron's and Chromium's licences beside them, byte for byte.
@@ -1240,7 +1249,7 @@ Done in step 9 (2026-12-11):
   `reqwest` and `sha2`, `Info.plist`, `gladoffice.desktop`, `windows/` and `locales/` (the
   Electron package has its own), the Tauri preflight (`scripts/preflight.mjs`) and the
   `tauri-driver` smoke test (`scripts/smoke.mjs`). `@tauri-apps/cli` stays: the mobile app
-  builds with it and `scripts/icons.mjs` derives the icons with `tauri icon`. The icons and
+  builds with it. The icons and
   the shared-MIME definition moved to `apps/desktop/icons/` and
   `apps/desktop/resources/` (`com.gladoffice.GladOffice.xml` since 2026-12-15); the staged native libraries default to
   `.cache/desktop-libraries/`, as in CI.
@@ -1421,7 +1430,7 @@ parallel with step 1.
 | 12   | Spelling in the documents editor as upstream had it (owner decision 8), then Linux dictionaries from our own domain                                                      | +400           | 6           |
 
 About 59 agent hours in total, plus the owner's steps (Apple account, SignPath). The Alpha update ships after step 10 passes on Linux and Windows;
-macOS follows its signing.
+macOS follows, unsigned (decision 2026-12-27).
 
 ### Step 1 probe (2026-12-10)
 

@@ -78,6 +78,29 @@ describe('schema 2 notation', () => {
       expect(melody(target).querySelectorAll('.vf-stavenote').length).toBeGreaterThanOrEqual(5),
     )
   })
+  it('lyrics stand below a triplet bracket under the staff', () => {
+    const sing = (text: string) => ({ lyric: [{ text, version: 'en' }] })
+    const doc = score([
+      bar([
+        n(74, 8, { tuplet: { n: 3, m: 2, unit: 8 }, ...sing('one') }),
+        n(76, 8, sing('two')),
+        n(77, 8, sing('three')),
+        ...rests(144),
+      ]),
+    ])
+    doc.lyrics = { default: 'en', versions: { en: { lang: 'en' } } }
+    both(doc, ({ target }) => {
+      const bracket = Math.max(
+        ...[...melody(target).querySelectorAll('.vf-tuplet rect')].map(
+          (r) => Number(r.getAttribute('y')) + Math.abs(Number(r.getAttribute('height'))),
+        ),
+      )
+      const words = [...target.querySelectorAll('.vf-music-lyrics text')]
+      expect(words).toHaveLength(3)
+      // the baseline is a capital's height or more below the bracket
+      for (const word of words) expect(Number(word.getAttribute('y'))).toBeGreaterThan(bracket + 8)
+    })
+  })
   it('music notation draws a bracketed triplet numbered 3', () => {
     both(
       score([

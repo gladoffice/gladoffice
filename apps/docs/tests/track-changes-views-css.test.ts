@@ -36,6 +36,19 @@ it('the final views hide deleted paragraphs and show inserted ones as plain text
   expect(declsFor('.doc-block-del')).toMatch(/line-through/)
 })
 
+it('a hidden row that merged cells go through keeps its place in the grid', () => {
+  for (const [view, kind] of [
+    ['rev-balloon', 'del'],
+    ['rev-display-simple', 'del'],
+    ['rev-display-none', 'del'],
+    ['rev-display-original', 'ins'],
+  ]) {
+    const row = `.${view} table:has([rowspan]) tr.row-rev-${kind}`
+    expect(declsFor(row)).toMatch(/display:\s*table-row;\s*visibility:\s*collapse/)
+    expect(declsFor(`${row} > * > *`)).toMatch(/display:\s*none/)
+  }
+})
+
 it('a paragraph with moved text is styled by its runs only, in every view', async () => {
   // redline-move: Simple Markup hid "baseline" with the "move it" that moved away
   const sheets = (css + readFileSync(join(here, '../src/renderer/styles.css'), 'utf8')).replace(

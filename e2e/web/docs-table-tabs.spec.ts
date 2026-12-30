@@ -1,9 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
 import { parseDocx } from '@gladoffice/docx-engine'
+import { strFromU8, unzipSync } from 'fflate'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
-import { clickRibbonButton, revealRibbonControl } from './docs-ribbon-helpers'
+import {
+  allowClipboard,
+  clipboardTestOptions,
+  dropFile,
+  editor,
+  fallbackFileApis,
+  saveDownload,
+} from './helpers'
+import { clipboardCarriesHtml } from './helpers/clipboard'
+import { caretKey } from './helpers/keyboard'
+import { clickRibbonButton, openRibbonTab, revealRibbonControl } from './docs-ribbon-helpers'
+
+test.use(clipboardTestOptions)
 
 async function openTable(page: Page) {
   await fallbackFileApis(page)
@@ -101,6 +113,49 @@ test('Docs Table Layout saves structure and restores dimensions with undo', asyn
   expect(model.rowHeightsTwips?.[0]).toBe(720)
   expect(model.repeatHeaderRows?.[0]).toBe(true)
 })
+test('Reject All restores both overwritten cells on screen and in the saved document', async ({
+  page,
+}, info) => {
+  test.skip(
+    !(await clipboardCarriesHtml(page)),
+    'this browser build drops text/html from its clipboard',
+  )
+  await allowClipboard(page.context())
+  const { frame, table } = await openTable(page)
+  await openRibbonTab(frame, 'review')
+  const tracking = frame.getByRole('button', { name: 'Track Changes', exact: true })
+  await tracking.click()
+  await expect(tracking).toHaveAttribute('aria-pressed', 'true')
+
+  const selectRow = async (row: string) => {
+    await table.getByText(row + '1', { exact: true }).hover()
+    await page.mouse.down()
+    await table.getByText(row + '2', { exact: true }).hover()
+    await page.mouse.up()
+    await expect(table.locator('.selectedCell')).toHaveText([row + '1', row + '2'])
+    await expect(frame.locator('.editor-scroll .tiptap')).toBeFocused()
+  }
+  await selectRow('A')
+  await page.keyboard.press('ControlOrMeta+c')
+  await selectRow('B')
+  await page.keyboard.press('ControlOrMeta+v')
+  const target = table.locator('tr').nth(1)
+  await expect(target.locator('.doc-ins')).toHaveText(['A1', 'A2'])
+  await expect(target.locator('.doc-del')).toHaveText(['B1', 'B2'])
+
+  await frame.getByRole('button', { name: 'Reject', exact: true }).click()
+  await frame.getByRole('button', { name: 'Reject All Changes', exact: true }).click()
+  const original = ['A1', 'A2', 'B1', 'B2']
+  await expect(table.locator('td, th')).toHaveText(original)
+  const saved = await saveDownload(page, info, 'rejected.docx')
+  const xml = strFromU8(unzipSync(saved.bytes)['word/document.xml']!)
+  expect(xml).not.toMatch(/<w:(ins|del|delText)[ />]/)
+  const cells = [...xml.matchAll(/<w:tc[ >].*?<\/w:tc>/gs)].map(([tc]) =>
+    tc.replace(/<[^>]+>/g, ''),
+  )
+  expect(cells).toEqual(original)
+})
+
 test('clicking the table handle highlights every cell', async ({ page }) => {
   const { frame, table } = await openTable(page)
   const cellOverlay = (cell: number) =>
@@ -126,4 +181,43 @@ test('clicking the table handle highlights every cell', async ({ page }) => {
   await expect(handle).toBeVisible()
   await handle.click()
   for (let cell = 0; cell < 4; cell++) await expect.poll(() => cellOverlay(cell)).toBe(dragged)
+})
+
+test('a line typed in a nested table is a paragraph of its own, and the comment stays on the line above', async ({
+  page,
+}, testInfo) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const run = (text: string) => `<w:r><w:t>${text}</w:t></w:r>`
+  const table = (cell: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="6000"/></w:tblGrid><w:tr><w:tc>${cell}</w:tc></w:tr></w:tbl>`
+  const commented = `<w:commentRangeStart w:id="0"/>${run('Mine')}<w:commentRangeEnd w:id="0"/>`
+  const bytes = await buildDocx({
+    bodyXml: table(table(`<w:p>${commented}</w:p><w:p>${run('Last')}</w:p>`) + '<w:p/>') + '<w:p/>',
+  })
+  await dropFile(
+    page,
+    'Nested.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const line = frame
+    .locator('.editor-scroll .tiptap table table')
+    .getByText('Mine', { exact: true })
+  await line.click()
+  await page.keyboard.press(caretKey('End'))
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('Typed')
+  await expect(frame.locator('.editor-scroll .tiptap table table')).toContainText('Typed')
+  const saved = await saveDownload(page, testInfo, 'nested.docx')
+  const xml = strFromU8(unzipSync(saved.bytes)['word/document.xml']!)
+  const lines = [...xml.matchAll(/<w:p[ >](?:(?!<\/w:p>).)*<\/w:p>/gs)].map(([p]) => p)
+  const holding = (text: string) => lines.filter((p) => p.includes(`>${text}<`))
+  expect(holding('Mine')).toHaveLength(1)
+  expect(holding('Mine')[0]).toMatch(/commentRangeStart.*Mine.*commentRangeEnd/s)
+  expect(holding('Typed')).toHaveLength(1)
+  expect(holding('Typed')[0]).not.toContain('comment')
+  expect(xml.indexOf('Mine')).toBeLessThan(xml.indexOf('Typed'))
+  expect(xml.indexOf('Typed')).toBeLessThan(xml.indexOf('Last'))
 })

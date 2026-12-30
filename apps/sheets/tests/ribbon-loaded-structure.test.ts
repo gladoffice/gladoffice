@@ -6,7 +6,7 @@
 // Undo must all agree (docs/spec/editors.md, Spreadsheet; sheets-agent.md, Editor
 // operations).
 import { afterEach, describe, expect, it } from 'vitest'
-import { toSaveStructuralOps } from '../src/renderer/edit-journal-structure'
+import { toSaveStructuralOps } from '../src/renderer/edit-journal-moves'
 import { toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
@@ -234,12 +234,8 @@ describe('merge and freeze on an opened file', () => {
     })
     await undo(f)
     expect(f.sheet().getFreeze()).toMatchObject({ ySplit: 0, xSplit: 0 })
-    expect(
-      toSavePageSetupStates(f.state.editJournal).find((entry) => entry.sheetId === 'data'),
-    ).toMatchObject({
-      frozenRows: 0,
-      frozenColumns: 0,
-    })
+    // the save writes nothing: the file keeps the panes it has
+    expect(toSavePageSetupStates(f.state.editJournal)).toEqual([])
   })
 
   it('unfreeze removes frozen panes for the grid and the save', async () => {

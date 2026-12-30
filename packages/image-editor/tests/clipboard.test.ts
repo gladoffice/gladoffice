@@ -119,6 +119,16 @@ describe('paste', () => {
     expect(doc.layers).toHaveLength(1)
   })
 
+  it('Undo after two quick pastes leaves the first picture', async () => {
+    const { doc, root } = mountEditor()
+    paste(root, [png(10, 6)])
+    paste(root, [png(4, 4)])
+    await waitFor(() => expect(doc.layers).toHaveLength(3))
+    await fireEvent.keyDown(root, { key: 'z', ctrlKey: true })
+    await waitFor(() => expect(doc.layers).toHaveLength(2))
+    expect(opaque(doc.layer.pixels)).toEqual([15, 12, 25, 18])
+  })
+
   it("a pasted picture is centred in the selection's bounds", async () => {
     const { edit, doc, root } = mountEditor()
     const mask = boxMask(40, 30, [0, 0, 10, 10])

@@ -24,6 +24,58 @@ const size = (svg: string) =>
     .join(' ')
 const saved = (project: Project) => size(serializeSvgFile(project))
 
+it('adding a rectangle keeps imported text in the saved drawing', () => {
+  const rich = [
+    '<text y="40">10<tspan baseline-shift="super">3</tspan> CFU</text>',
+    '<text y="40"><tspan text-decoration="line-through">€120</tspan> €80</text>',
+    '<text>A<tspan dy="-2" font-size="8">B</tspan></text>',
+    '<text>A<tspan font-size="8">B</tspan><tspan fill="red">C</tspan></text>',
+    '<text><tspan class="big">A</tspan></text>',
+    '<text><tspan style="font-style:italic">A</tspan></text>',
+    '<text><tspan><tspan x="1 2" y="3 4">AB</tspan></tspan></text>',
+    '<text><a href="#t">link</a></text>',
+    '<text><textPath href="#curve">curve</textPath></text>',
+  ]
+  const { project } = open(
+    'width="300" height="80"',
+    '<path id="curve" d="M0 0L100 0"/>' +
+      '<text x="20" y="40"><![CDATA[R&D < 5%]]></text>' +
+      '<text id="t" xml:space="preserve"><title>Name</title><desc>Hint</desc> A<!--gap-->  &amp; <tspan>&#66;</tspan> </text>' +
+      rich.join(''),
+  )
+  const edited = applySvgOpsWith(project, [{ op: 'addRect', x: 1, y: 1, width: 2, height: 2 }])
+  if (!('project' in edited)) throw new Error(JSON.stringify(edited))
+  const svg = serializeSvgFile(edited.project)
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml')
+  expect(doc.querySelector('rect')).toBeTruthy()
+  expect.soft(doc.querySelector('text')?.textContent).toBe('R&D < 5%')
+  const label = doc.querySelector('text#t')!
+  expect(label.getAttribute('xml:space')).toBe('preserve')
+  expect(label.querySelector('title')?.textContent).toBe('Name')
+  expect(label.querySelector('desc')?.textContent).toBe('Hint')
+  expect(label.lastChild?.nodeValue).toBe(' A  & B ')
+  for (const text of rich) expect(svg).toContain(text)
+})
+
+it('a text without a font keeps none until it gets one', () => {
+  const { project } = open('viewBox="0 0 9 9"', '<text id="t">Hi</text>')
+  // what the canvas, a PDF and the font picker have: a browser's own default
+  expect(project.nodes.t).toMatchObject({ fontFamily: 'serif' })
+  expect(exportStaticSvg(project)).not.toContain('font-family')
+  expect(readSvgFile(serializeSvgFile(project), 'a.svg').project.nodes.t).toEqual(project.nodes.t)
+  const edited = applySvgOpsWith(project, [{ op: 'update', id: 't', fontFamily: 'Inter' }])
+  if (!('project' in edited)) throw new Error(JSON.stringify(edited))
+  expect(exportStaticSvg(edited.project)).toContain('font-family="Inter"')
+  const named = open('viewBox="0 0 9 9"', '<text font-family="serif">Hi</text>')
+  expect(exportStaticSvg(named.project)).toContain('font-family="serif"')
+  // a group's font goes from the group onto its text, or the root's would show
+  const grouped = open(
+    'viewBox="0 0 9 9" font-family="Arial"',
+    '<g font-family="serif"><text>Hi</text></g>',
+  )
+  expect(exportStaticSvg(grouped.project)).toMatch(/<text[^>]* font-family="serif"/)
+})
+
 describe("a Save keeps the root's own size", () => {
   it.each([
     'width="100mm" height="50mm" viewBox="0 0 100 50"',
@@ -167,6 +219,30 @@ describe("a Save keeps a web picture's address", () => {
       expect(serializeSvgFile(again.project)).toBe(file)
       expect(serializeSvgFile(again.importMarkup().project)).toContain(` href="${web}"`)
     }
+  })
+
+  it.each([
+    ['a style', '<rect width="9" height="9" style="background:url(https://x.example/a.png)"/>'],
+    ['a rule', '<style>.a{mask:url(https://x.example/m.svg#m)}</style><rect class="a"/>'],
+    ['kept markup', '<switch><rect style="background:url(https://x.example/a.png)"/></switch>'],
+    [
+      'a picture in a label',
+      '<foreignObject><img xmlns="http://www.w3.org/1999/xhtml" src="https://x.example/a.png"/></foreignObject>',
+    ],
+    ['another drawing', '<use href="https://x.example/a.svg#b"/>'],
+  ])('%s that loads from outside says so, not that a script went', (_, content) => {
+    const { warnings } = open('viewBox="0 0 9 9"', content)
+    expect(warnings).toContainEqual({ key: 'io.svg.outsideStripped' })
+    expect(warnings).not.toContainEqual({ key: 'io.svg.scriptStripped' })
+  })
+
+  it.each([
+    'style="behavior:url(https://x.example/a.htc)"',
+    'style="zoom:expression(alert(1))"',
+    'onclick="alert(1)"',
+  ])('%s that runs is still named as a script', (attribute) => {
+    const { warnings } = open('viewBox="0 0 9 9"', `<rect ${attribute}/>`)
+    expect(warnings).toEqual([{ key: 'io.svg.scriptStripped' }])
   })
 
   it('an optimized export has the address of a picture in a pattern', async () => {

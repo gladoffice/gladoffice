@@ -21,6 +21,7 @@ const opNames = {
   clear_cell: 'clearCell',
   clear_conditional_formats: 'clearConditionalFormats',
   clear_filter: 'clearFilter',
+  reapply_filter: 'reapplyFilter',
   clear_range: 'clearRange',
   convert_to_values: 'convertToValues',
   copy_range: 'copyRange',

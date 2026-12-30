@@ -9,11 +9,16 @@
  */
 import { svgSamples, type SvgAsset } from '../host/capabilities'
 import { importImageFile } from '../export/images'
-import { editor, findElement } from '../store/editorStore.svelte'
+import { editor } from '../store/editorStore.svelte'
 import type { CanvasElement, GroupElement } from '../types'
 import { createImage } from '../utils/factory'
 import { insertElements, pictureWidth } from '../components/actions'
-import { selectedPlaceholderId } from '../components/canvas/placeholders'
+import { centredOn } from '../components/canvas/dropFiles'
+import {
+  pictureStart,
+  selectedPlaceholderId,
+  startedFrame,
+} from '../components/canvas/placeholders'
 import { libraryAssetText } from './artwork'
 import { assetElements } from './svg-asset-native'
 
@@ -84,11 +89,12 @@ function replaceIn(list: CanvasElement[], id: string, el: CanvasElement): boolea
 
 /**
  * A library asset's markup inserted as native elements (svg-asset-library.md, 11), one
- * undo step, the asset group selected: into the empty placeholder `placeholderId` (by
- * default the selected one), fitted and centred in its box, in its place in the stacking
- * order; else centred on `at` (a drop) or on the visible page, at a picture's width. `pack`:
- * the library pack it was read from, recorded on the group (section 13, Provenance). The
- * asset group's id.
+ * undo step of its own (a drag may go on while its file is read), the asset group selected:
+ * into the empty placeholder `placeholderId` (by default the selected one), fitted and
+ * centred in its box, in its place in the stacking order; else centred on `at` (a drop) or
+ * on the visible page, at a picture's width. `pack`: the library pack it was read from,
+ * recorded on the group (section 13, Provenance). On the page it was started on (`from`),
+ * selected when that page is shown. The asset group's id.
  */
 export function placeAssetMarkup(
   svg: string,
@@ -98,19 +104,19 @@ export function placeAssetMarkup(
     placeholderId?: string | null
     at?: { x: number; y: number }
   } = {},
+  from = pictureStart(),
 ): string {
-  const placeholderId =
-    where.placeholderId === undefined ? selectedPlaceholderId() : where.placeholderId
-  const frame = placeholderId ? findElement(editor.page, placeholderId) : undefined
-  if (placeholderId && frame) {
+  const pageIndex = editor.landing(from.page)
+  const { placeholderId = from.frame } = where
+  const frame = startedFrame({ ...from, frame: placeholderId })
+  if (frame) {
     const box = { width: frame.width, height: frame.height }
     const native = assetElements(svg, { box }, where.name)
     const group = withPack(native.group, where.pack)
     group.x = Math.round(frame.x + (box.width - native.frame.width) / 2 + group.x)
     group.y = Math.round(frame.y + (box.height - native.frame.height) / 2 + group.y)
-    const pageIndex = editor.pageIndex
-    editor.mapDocument((d) => void replaceIn(d.pages[pageIndex]!.elements, placeholderId, group))
-    editor.select([group.id])
+    editor.mapApart((d) => void replaceIn(d.pages[pageIndex]!.elements, frame.id, group))
+    if (pageIndex === editor.pageIndex) editor.select([group.id])
     return group.id
   }
   const group = withPack(
@@ -118,11 +124,10 @@ export function placeAssetMarkup(
     where.pack,
   )
   if (!where.at) {
-    insertElements([group])
+    editor.apart(() => insertElements([group], { from }))
     return group.id
   }
-  group.x = Math.round(where.at.x - group.width / 2)
-  group.y = Math.round(where.at.y - group.height / 2)
-  editor.addElements([group])
+  centredOn(group, where.at)
+  editor.apart(() => editor.addLate([group], from.page))
   return group.id
 }

@@ -82,7 +82,7 @@ function filledForm(name: string, amount: string, extra = ''): Uint8Array {
         num: 27,
         body: widget(
           500,
-          '/FT /Btn /T (Clear) /Ff 65536 /A << /S /ResetForm /Fields [(a)] /Next << /S /JavaScript /JS (app.alert\\("a, b"\\); f\\("a, c"\\); x == "a") >> >>',
+          '/FT /Btn /T (Clear) /Ff 65536 /A << /S /ResetForm /Fields [(a)] /Next << /S /JavaScript /JS (app.alert\\("a, b"\\); f\\("a, c"\\); x == "a" || "a" == x) >> >>',
         ),
       },
       { num: 28, body: widget(700, text('Secret', `Hidden-${name}`), 4) },
@@ -187,7 +187,23 @@ it('two filled copies of one form keep their own values, choices and calculation
   const hex = (s: string) => Buffer.from(s, 'latin1').toString('hex');
   expect(text.includes(`/Fields [<${hex('a_2')}>]`)).toBe(true);
   // a list of field names follows them; a text that names something else stays
-  expect(text.includes(hex('app.alert("a_2, b_2"); f("a, c"); x == "a"'))).toBe(true);
+  expect(text.includes(hex('app.alert("a_2, b_2"); f("a, c"); x == "a" || "a" == x'))).toBe(true);
+});
+
+it('PDF merge leaves the parts of a computed field name alone', async () => {
+  const script = 'getField("a" + i); getField(i + "b"); getField("a")';
+  const form = filledForm('Bob', '7');
+  const added = rewriteCanonicalPdf(form, {
+    mutate(pdf) {
+      pdf.object(12).stream = zlibSync(Buffer.from(script));
+    },
+  });
+  const merged = await buildPdf([pdf(form), pdf(added)]);
+  await using(merged, (doc) => {
+    expect(readFormScripts(doc).byName.get('Total_2')!.calculate).toBe(
+      'getField("a" + i); getField(i + "b"); getField("a_2")',
+    );
+  });
 });
 
 it('pdf apply gives the fields of inserted and replacing pages their own names at once', async () => {
@@ -402,6 +418,15 @@ it('a form added to a signed PDF shows its own answers, as fixed text', async ()
     await using(bytes, (back) => {
       expect(list(back)).toEqual(['0 Name=Signer', '0 Sig=']);
       expect(extractPageText(back, 1)).toContain('Bob');
+      // the window of the added note names that note, not what had its number here
+      const page = back.page(1);
+      const annots = Array.from({ length: back.m.FPDFPage_GetAnnotCount(page) }, (_, i) =>
+        back.m.FPDFPage_GetAnnot(page, i),
+      );
+      const kinds = annots.map((annot) => back.m.FPDFAnnot_GetSubtype(annot));
+      const parent = back.m.FPDFAnnot_GetLinkedAnnot(annots[kinds.indexOf(ANNOT.POPUP)]!, 'Parent');
+      expect(back.m.FPDFPage_GetAnnotIndex(page, parent)).toBe(kinds.indexOf(ANNOT.TEXT));
+      for (const annot of [...annots, parent]) back.m.FPDFPage_CloseAnnot(annot);
     });
   });
 });

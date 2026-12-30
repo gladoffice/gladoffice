@@ -8,6 +8,7 @@
  * Region (region-typing.ts).
  */
 import {
+  CellValueType,
   CommandType,
   ICommandService,
   IUndoRedoService,
@@ -39,6 +40,12 @@ export function typedText(text: string, pattern: string | undefined, date1904: b
   const read = cell.t ? null : getNumfmtParseValueFilter(text.trim())
   // a plain number needs no format: the grid reads it, and keeps a long one whole
   return read?.z ? numberCell(cell, { v: Number(read.v), z: read.z }, pattern, date1904) : cell
+}
+
+/** The number a text typed outside the grid means, as the file holds it; a text that is none. */
+export function plainNumber(text: string, date1904: boolean): string {
+  const cell = typedText(text, undefined, date1904)
+  return cell.t === CellValueType.NUMBER ? String(cell.v) : text
 }
 
 /** `typedText` for one cell of a sheet, by the format the cell shows. */

@@ -6,7 +6,7 @@
   "app": "audio",
   "why": {
     "h2": "Por qué convertir M4A a WAV",
-    "text": "Los editores de audio y vídeo, muestreadores y herramientas de transcripción suelen pedir WAV. Convertir a WAV también evita más pérdidas al editar, porque no vuelve a codificarse al guardarlo."
+    "text": "Los editores de audio y vídeo, muestreadores y herramientas de transcripción suelen pedir WAV. Puedes editar y guardar un WAV sin otra ronda de compresión con pérdida."
   },
   "steps": [
     {
@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "El sonido tal como se descodifica, sin eliminar nada más."
+      "text": "El sonido descodificado con la profundidad de bits que elijas."
     },
     {
       "text": "La frecuencia de muestreo registrada en el archivo."

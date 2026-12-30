@@ -24,7 +24,7 @@ export function shellKeydown(event: KeyboardEvent): void {
     tab.send({ type: 'print' })
   } else if (key === 'k') {
     event.preventDefault()
-    ui.paletteOpen = true
+    ui.paletteOpen = !ui.paletteOpen
   } else if (key === 'n' && !event.shiftKey && platform.app && tab) {
     // File › New's key, which only the app receives (docs/spec/shell.md, Keys a browser keeps)
     event.preventDefault()

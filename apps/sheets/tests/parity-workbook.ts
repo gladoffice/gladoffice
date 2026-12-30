@@ -68,6 +68,8 @@ export function parityWorkbook(
   const sheet = workbook.getActiveSheet()!
   const runtime = { univer, univerAPI } as UniverRuntime
   const state = {
+    file: { sheets: [] as LazyWorkbookState['file']['sheets'] },
+    formulaMode: true,
     editJournal: createEditJournal(),
     outline: new Map(),
     showFormulaSheets: new Set(),

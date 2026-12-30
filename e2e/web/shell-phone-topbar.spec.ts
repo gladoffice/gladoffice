@@ -64,6 +64,50 @@ test('on a phone with a document open the active tab and its close button fit be
   await expect(page.locator('header #bar-menu-button')).toBeVisible()
 })
 
+test('on a phone the active tab shows its name beside another tab', async ({ page }) => {
+  await startMobile(page, 'en')
+  for (const name of ['Household budget', 'Holiday packing list']) {
+    await dropFile(page, `${name}.txt`, Buffer.from(name), 'text/plain')
+    await editor(page, 'code')
+  }
+  await expect(page.locator('.tab')).toHaveCount(2)
+  const active = '.tab[aria-selected="true"]'
+  await expect(page.locator(active)).toContainText('Holiday')
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect
+      .poll(async () => {
+        const [strip, tab] = [await box(page, '.tab-strip'), await box(page, active)]
+        return tab.x >= strip.x - 0.5 && tab.x + tab.width <= strip.x + strip.width + 0.5
+      }, `${width}`)
+      .toBe(true)
+    // at 390 px a word or so; the narrowest strip has its 120 px only
+    const title = await box(page, `${active} .tab-title`)
+    expect(title.width, `${width}`).toBeGreaterThan(width === 390 ? 40 : 10)
+  }
+})
+
+for (const lang of ['en', 'ar'] as const)
+  test(`on a phone a tap on the middle of a tab behind brings it to the front, and one on its × closes it (${lang})`, async ({
+    page,
+  }) => {
+    await startMobile(page, lang)
+    for (const name of ['a', 'b']) {
+      await dropFile(page, `${name}.txt`, Buffer.from(name), 'text/plain')
+      await editor(page, 'code')
+    }
+    const first = page.locator('.tab', { hasText: 'a.txt' })
+    await expect(first).toHaveAttribute('aria-selected', 'false')
+    await first.tap()
+    await expect(first).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('.tab')).toHaveCount(2)
+    const second = page.locator('.tab', { hasText: 'b.txt' })
+    await expect(second).toHaveAttribute('aria-selected', 'false')
+    await second.locator('.tab-close').tap()
+    await expect(second).toHaveCount(0)
+    await expect(first).toHaveAttribute('aria-selected', 'true')
+  })
+
 test('on a phone with four documents open the tabs scroll and the "+" and Menu stay in the window', async ({
   page,
 }) => {

@@ -102,14 +102,19 @@ Alpha ships it on, with no Preview label. With it off:
   an embedded HTML layer's section, and Properties' Effects, font field and dropdowns (any
   selection; 2026-12-07, when those dropdowns became LazySelects: until the parts are there a
   dropdown's label stands alone); since build 34 also the box a text layer is typed in
-  on the canvas (`TextEditBox.svelte`, its own chunk). The Basic shapes flyout's thumbnails and a gallery shape's yellow
+  on the canvas (`TextEditBox.svelte`, its own chunk), and since 2026-12-24 Animate mode's
+  timeline (`components/Timeline`, the `svg-timeline` chunk with the number field the onion
+  skin's settings share, about 9 KB Brotli): a drawing without tracks opens in Design mode,
+  which shows none, and one that opens in Animate mode waits for it, so its timeline is there
+  from the start. The Basic shapes flyout's thumbnails and a gallery shape's yellow
   handles join the shape gallery's chunk, which they wait for anyway; the canvas's right-click
   layer menu the Layers panel's chunk, which shows it too; a selected bone's Properties section
   the Bones panel's chunk (`onUseAfterOpen`, so the offline copy holds them, the Layers panel
   too). Acceptance (`lazy-parts.test.ts`): `no first-use part is in the first open`, `a
 rectangle's handles and Properties section load with the first selected rectangle`, `the
-Node tool's points load with its first use`, `the canvas layer menu loads with the first
-right-click`.
+Node tool's points load with its first use`, `the timeline loads with the first Animate
+mode, never in Design mode`, `the canvas layer menu loads with the first right-click`;
+  `SVG first open holds no timeline` (`tools/tests/check-web-build.test.mjs`).
 - **Editor contract:** `mountEditor(container, context)` returns the `EditorHandle`. The
   shell owns the File menu, Quick access, the title bar, autosave and recovery, the close
   guard, theme and language. The editor reports dirty state and title through
@@ -332,7 +337,7 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   neither a `viewBox` nor a fixed size then gets the artboard's px. The model keeps them in
   `preserved.rootAttributes`, where `viewBox` is the artboard they were written for (two
   numbers in place of four when the file had none); older versions read past them. The CLI,
-  Code mode and SVG exports write the same; frames for PNG, video and PDF, and of an
+  Code mode and SVG exports write the same; frames for PNG and video, and of an
   animated drawing in a Design video (`artwork.test.ts`), have the artboard's px. Acceptance: `io/svg-save-keeps.test.ts`, `a Save keeps the root's own size`.
 - **Import safety** (2026-11-23 audit of opened files; owner decisions 2026-11-23 and
   2026-11-24). Everything an opened, pasted or library SVG brings that reaches the canvas
@@ -366,8 +371,8 @@ frame onto the page`). Dropping them is no stripping: no notice;
     `<image>` or `<feImage>` in a `<pattern>`, a `<symbol>` or other kept markup keeps it the
     same way (`a pattern keeps it too, and says the picture is not loaded`). A drawing with
     such pictures says on opening how many are not loaded, as they show empty. An `<img>`
-    inside a `<foreignObject>` and a `url(…)` in CSS still lose the address, with the notice
-    below;
+    inside a `<foreignObject>`, a `url(…)` in CSS and an address of any
+    other element (a `<use>` of another file) still go, with a notice of their own (below);
   - SMIL stays (`<animate>`, `<animateTransform>`, `<animateMotion>`, `<mpath>`,
     `<set>`), except an animation of `href`, `xlink:href`, `src`, `style` or an event
     attribute, or one whose `values`/`to`/`from`/`by` hold `javascript:` or a remote
@@ -392,7 +397,8 @@ no rule of the file outranks it`). A rule of a state (`:hover`, `:focus`…), on
     namespace or an escape, and every at-rule stay as written; of a list that mixes both, only
     the states stay (`keeps only the state of a list that holds one`). An edit changes the
     look at rest: a kept `:hover` or `@media` rule still shows in its own state, over the
-    edit too. A `font` shorthand is read as its longhands (`reads a font shorthand as its
+    edit too. Limit: a kept rule weaker than a resolved one (dark mode's `path{fill}` against
+    `.a{fill}`) wins over it after a save, as the resolved one is an attribute then. A `font` shorthand is read as its longhands (`reads a font shorthand as its
 longhands`); `font: caption` and other forms the model has no parts for stay CSS. A
     consumed rule writes onto the elements only the declarations that work as attributes: SVG 2's presentation attributes (but
     `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
@@ -424,7 +430,10 @@ same file`); a `<style>` inside a `<foreignObject>` stays in the file but is nev
     empty `<g>` before it is attached, so the RDF a file keeps and other programs' private
     elements never reach the editor's page (`an import with RDF metadata and a switch
 attaches no metadata or foreign element to the page`, `io/svg-import-safety.test.ts`);
-  - the import says "Scripts and event handlers were removed" when anything went.
+  - the import says "Scripts and event handlers were removed" when anything that runs went,
+    and "Parts of the drawing that load from outside the file, such as a picture named in a
+    style, were removed." for a style or an address that only loads (`that loads from outside
+says so, not that a script went`, `io/svg-save-keeps.test.ts`).
     `<script>` at the top level stays in the file's kept head, never run in the editor
     (owner, option A, 2026-11-24). **View › Run script preview** (enabled when the drawing
     has such a script) plays the saved drawing with its scripts in a dialog whose frame is
@@ -552,6 +561,8 @@ Undo brings it back`.
   Motion paths): ghosts of the frames around the playhead and the path of the selected
   bone or layers, drawn on the canvas only, never in the file or an export (svg-bones.md,
   Onion skin and motion paths).
+- Leaving Duration or Frame rate untouched keeps fractional milliseconds and fps from
+  an imported animation. Retyping the displayed number commits that number.
 - **Auto-key** writes a keyframe at the playhead for each changed animatable value. When it
   creates a track at a time after 0, it also writes a key at 0 with the value before the
   edit, so the change animates from the start (bones the same way, svg-bones.md).
@@ -566,7 +577,10 @@ Undo brings it back`.
   lock and hide; undo and redo per tab, after which layers and keys that are gone are no longer
   selected (`store/history.test.ts`: `undo and redo leave no layer selected that is gone`; Undo of a step that added or removed layers,
   such as Group, Ungroup, Delete or Duplicate, selects what was selected before it: `undo of a step
-that added or removed layers selects what was selected before it`), nor the points of a
+that added or removed layers selects what was selected before it`). Redo restores the layers
+  selected when Undo was pressed unless the user has since changed the selection
+  (`redo restores the layer selection through duplicate, group, ungroup and delete`).
+  Undo and Redo also drop the selected points of a
   path that has more or fewer; undo and redo never make a step, so with the Node tool a shape they
   leave selected becomes a path only when it or the tool is chosen again
   (`hooks/node-tool.test.ts`: `undo and redo drop the selected points of a path whose points
@@ -1008,7 +1022,7 @@ artboard into the view`.
   nothing to edit but None and Solid. A gradient stop's colour reads its own alpha
   (`rgba()`, `#rrggbbaa`) with its opacity, and a new colour keeps it. Every number field
   of Properties and the colour picker is one component (`NumberInput`): typing changes
-  nothing in the document; leaving the field or Enter sends the number as one undo step (with a tidy-up such as leaving out an `ry` equal to `rx` in the same step), and empty
+  nothing in the document; leaving the field or Enter sends only a typed number as one undo step (with a tidy-up such as leaving out an `ry` equal to `rx` in the same step), and empty
   or invalid text sends nothing and shows the value again. What is typed is for the document
   and the selection as they are: any change to either before the field is left (an AI
   edit, an undo or redo, another file, a layer or bone selected by a shortcut or the AI)
@@ -1132,9 +1146,11 @@ opening`).
   layer from outside while it is open (undo, redo, an agent; the layer replaced, even by
   one with the same id and text, moved, restyled, hidden, locked or deleted, or a parent
   hidden or locked; another document) ends the edit without keeping it, and a draft kept
-  in that moment goes nowhere; the box closes and the canvas takes the focus. One line only: a text with lines of its own (`tspan`s with `x`, `y`, `dx` or
-  `dy`) is kept as imported markup and is not
-  edited in place.
+  in that moment goes nowhere; the box closes and the canvas takes the focus. One line only.
+  CDATA contributes ordinary text. Only plain, attribute-free `<tspan>`s without child
+  elements are joined into the editable line. A span with attributes or child elements,
+  a link or a text path keeps the whole text as imported markup, outside in-place editing
+  (`io/svg-save-keeps.test.ts` › `adding a rectangle keeps imported text in the saved drawing`).
 - **Gradient direction:** the gradient editor has an **Angle** field (degrees, 0 runs left
   to right, 90 top to bottom) and presets every 45°, in place of From and To numbers. An
   angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
@@ -1198,6 +1214,31 @@ its layer`, `a diagonal gradient of the box keeps its angle`, `the canvas and th
     `moved, turned and scaled, its paint and references go along`, `a path made from it looks
 the same`, `resized from its right and bottom sides, its paint and references stay`, `the
 gradient spans the path itself`.
+- **Clones** (`io/svg-import-clones.ts`, `io/svg-clones.test.ts`): a `<use>` stays as written, a
+  kept layer, and shows the element with the id it names, on the canvas as in the file: there the
+  element with the id carries its layer's transform.
+  - A viewBox that does not start at 0 0 moves every layer at the root, by its transform. A clone
+    of such a layer would show that move once more, so its `x` and `y` take it back, wherever the
+    clone is (`a clone is where the source has it, whatever its viewBox`).
+  - Where they cannot (a clip, mask or filter of the clone's own, which is measured from its `x`
+    and `y`, an animation of these, or one in `em` or `ex`), the original is kept as it was
+    written, a kept layer.
+  - A clone's own fill or stroke shows where its original sets none. So in what a clone shows, a
+    paint nothing sets, from the element up to the root, stays unset, as in the groups around it
+    (`a black its group says stays when that group goes`): the model holds what the original
+    shows (black, no stroke), and a kept attribute (`fill` or `stroke`: `inherit`) leaves it out
+    of the file until the paint is edited, which drops it. A stroke that is said to be none is written there (`none`). A group's
+    paint is on its canvas element too, as in the file, for a clone in it (`a clone has the paint
+the source gives it`, `an unset fill the user sets reaches the original and its clones, as SVG
+has it`).
+  - An original stays as written, a kept layer, where a clone stands in another style than it
+    does: another paint, stroke or font around it (`an unrelated edit keeps each use’s inherited
+style`). Where both stand in the same style the original can be edited (`an original stays
+editable where its clone stands in the same style`).
+  - Limit: a clone's own gradient in user space starts at the original's `x` and `y`. A paint set on
+    a group reaches the unset layers of a clone's original in it, which the model does not show.
+  - Limit: the same move is not taken back in a `<textPath>` or `<mpath>` that names a path at the
+    root, nor for a root with a `transform`.
 - **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,
   `context-stroke`, `currentColor`) on the element itself stays verbatim in the layer's kept
   attributes, and the model's paint is none. A layer's own kept stroke paint is a normal
@@ -1225,7 +1266,9 @@ against the viewport`).
     the same way: a percentage of the viewport's width (x lengths), height (y lengths) or
     normalised diagonal (`r`), so a `width="100%"` background stays full size
     (`io/svg-import.test.ts` › `a shape sized in percent keeps the viewport's size`).
-    A `<text>`'s `x` and `y` too (`em` of its own size; of a list, the first). A
+    A `<text>` without a `font-family`, its own or inherited, draws in the browser's default,
+    `serif`, and is saved without one until it gets a font (`io/svg-save-keeps.test.ts` › `a text without a font keeps
+none until it gets one`). A `<text>`'s `x` and `y` too (`em` of its own size; of a list, the first). A
     `font-size` in `%`, `em` or `ex` is of the parent's size, in `pt` and the like it is
     converted, and an `opacity` or `stop-opacity` may be a percentage
     (`io/svg-import.test.ts` › `text sizes and places read their units`, `an opacity in percent
@@ -1281,8 +1324,8 @@ before`, `copy, paste, a keyed width, undo and redo keep the paint and the width
   last before Zoom out; `?` opens the list too. The Help menu, which held only this list,
   is gone. Test (`hooks/edit-commands.test.ts`): `the shortcuts button, File › Export and
 the mode switch open what they name`.
-- **Drawing tools:** while a shape, text or pen tool is active, one hint line at the
-  bottom of the canvas says how to use it. The pen draws a line from the last point to the
+- **Drawing tools:** while a shape, text or pen tool is active, a hint at the bottom of the
+  canvas says how to use it. On a phone it sits above the zoom controls. The pen draws a line from the last point to the
   pointer between clicks; while its draft has points, Ctrl/Cmd+Z and Backspace remove the
   last point instead of undoing the document.
 - **No Polygon tool** (owner decision, 2026-12-04): the tool rail has no Polygon tool and G
@@ -1444,12 +1487,17 @@ same bytes as the dialog`.
   SVG's), solid colours and their alpha, layer opacity (multiplied down the group tree),
   linear and radial gradients as PDF shadings (axial and radial, padded), the artboard
   background when it has one, and PNG and JPEG pictures (fitted as `xMidYMid meet`).
-  Text is drawn as outlines from the fonts the export carries (the Convert to outlines
+  PDF uses fixed root dimensions at 96 px per inch and fits the viewBox inside them.
+  Text keeps its fill and stroke even in Helvetica. Text is drawn as outlines from the fonts the export carries (the Convert to outlines
   code); text no carried font draws is written in Helvetica, and characters Helvetica
   cannot write are left out. What a PDF page cannot hold is left out or simplified, and
   each kind is said once (a notice in the app, a result warning with code `pdf_export` in
   the CLI): `export.pdf.keptMarkup` (clip paths, masks, filters and other kept SVG markup
-  are left out), `export.pdf.textFont` (text in {fonts} is drawn in Helvetica),
+  are left out), `export.pdf.textFont` (text in {fonts} is drawn in Helvetica; not said of
+  Helvetica itself),
+  `export.pdf.leftOut` (names the characters left out, once each, five at most, and is there
+  only when a character that shows was: `names five characters at most, no invisible one, and
+no font for text in Helvetica`),
   `export.pdf.pictures` (pictures other than PNG and JPEG are left out),
   `export.pdf.stopOpacity` (gradient stop transparency is drawn opaque). The PDF tab has
   the file name only (no scale or background: the page is the artboard and its ground);
@@ -1457,7 +1505,7 @@ same bytes as the dialog`.
   writes the PDF once when it opens (Preparing… until then) and Download saves those bytes.
   The notices are one toast above the open dialog (the shared toast, one notice per line;
   shell.md › One editor toast), so they can be read there.
-  - Acceptance (`io/pdf-export.test.ts`): `the page is the artboard in points`, `shapes
+  - Acceptance (`io/pdf-export.test.ts`): `PDF sizes the page from fixed SVG lengths and scales the viewBox`, `Helvetica keeps stroke alone and with fill`, `the page is the artboard in points`, `shapes
 are vector paths with their fill and stroke`, `a linear and a radial gradient become
 shadings`, `opacity and colour alpha become graphics states`, `the drawing is posed at
 the playhead`, `text without a carried font is Helvetica with a notice`, `kept markup and
@@ -1559,10 +1607,8 @@ fill`.
     the text's Left, Center or Right. An imported `letter-spacing` (the layer's own, else
     its nearest group's; `normal`, a number, `px` or `em`) adds its space after every
     character, as browsers do (ligatures off then); another unit keeps the layer as
-    `<text>`. Limits: an imported text's plain `<tspan>`s are joined into its text on
-    import (their own styling is not kept), so the outline draws that text; a text whose
-    `<tspan>`s carry their own positions is kept markup, not a text layer, and stays as
-    written; a text layer with kept child markup (a `<title>`, an animation) stays
+    `<text>`. Limits: outlines draw the joined plain spans described under Text.
+    Text kept as imported markup stays as written, and a text layer with kept child markup (a `<title>`, an animation) stays
     `<text>`.
   - **Font names only:** today's output, byte for byte: `font-family` names, smallest
     file, may draw in another font where the font is not installed.
@@ -1590,7 +1636,7 @@ list`, tools/check-web-build).
   plain icon, not a button. The easing name on a key segment is a button that opens the
   key's menu (Delete, Easing) as a right-click does. "No keyframes yet…" shows once, in the
   first layer row without keys. In Animate the shortcut hint (Space Play, `,` `.` Step
-  frame) sits in the transport bar, not on the canvas.
+  frame) sits in the transport bar. Shortened labels show an ellipsis and a tooltip.
 - **Curve editor** (owner, 2026-12-02; Beta): the transport bar's **Curves** button
   (`svg.timeline.curves`, pressed while on; editor UI state, not saved) shows a graph in place
   of the timeline's rows: the value of each number track of the selected layers and the
@@ -2386,7 +2432,8 @@ and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   are document content and are the same in both themes.
 - **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
   editor's own entries) above the editor, exactly as in Image and Code & Text
-  (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
+  (shell.md, Shared editor File menu). Save is on from the start in a tab that opens with
+  unsaved work (`a drawing restored with unsaved edits can be saved before the next edit`). The editor draws no title bar, File menu, theme
   switch or language picker of its own. Its menu buttons, menus and tool buttons are the
   reference for the SVG family (shell.md, Editor families) and are drawn by the shared
   pieces in `packages/ui` (`menu-bar.css`, `MenuBar.svelte`); its look is unchanged.

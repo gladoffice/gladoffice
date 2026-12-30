@@ -597,7 +597,8 @@ describe('Docs shared agent surface', () => {
   // the editor's Undo is undone by the fill again (docs/spec/docs-shared-agent.md).
   it('Undo run after a list conversion restores the paragraphs', async () => {
     const f = fixture()
-    disposers.push(installListNumIdFill(f.editor, (kind) => (kind === 'bullet' ? '7' : '8')))
+    const allocate = (kind: 'bullet' | 'ordered') => (kind === 'bullet' ? '7' : '8')
+    disposers.push(installListNumIdFill(f.editor, allocate, () => '9'))
     f.editor.commands.setContent({
       type: 'doc',
       content: [
@@ -672,8 +673,7 @@ describe('Docs shared agent surface', () => {
     })
     const repaginate = (page: string) => {
       const tr = f.editor.state.tr
-      const heading = { text: 'Gamma', level: 1, pos: 0 }
-      if (applyTocPageDisplays(f.editor.state.doc, tr, [heading], [page])) {
+      if (applyTocPageDisplays(tr, new Map([[0, 1]]), () => page)) {
         tr.setMeta('addToHistory', false).setMeta(NOBODYS, 'page numbers after layout')
         f.editor.view.dispatch(tr)
       }
@@ -932,7 +932,7 @@ describe('library pictures and SVG assets (agent-editors.md)', () => {
     value(await f.call('insert_picture', { asset: 'star', afterBlockIndex: 0 }))
     const attrs = f.editor.state.doc.child(1).attrs
     expect(attrs.imageSvg).toMatch(/^data:image\/svg\+xml;base64,/)
-    expect(attrs.genImage.svg).toBeTruthy()
+    expect(attrs.genImage.svgBase64).toBeTruthy()
     expect(attrs.imageDataUrl).toMatch(/^data:image\/png;base64,/)
     // review r6 P2: the menu's size (the asset's 40 × 20), never the fallback's pixels
     expect([attrs.imageWidthPx, attrs.imageHeightPx]).toEqual([40, 20])

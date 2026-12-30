@@ -31,7 +31,6 @@ import {
   type LoadImage,
   type PlaceholderSlot,
 } from './export'
-import { packPptx } from './hidden'
 import { writeTheme } from './theme'
 import { emu, hexColor, ptFromPx } from './units'
 
@@ -245,7 +244,7 @@ export async function masterPackage(
     await writeElements(opened, i + 1, graphics(mp), load, own)
     notice.push(...own.map((n) => ({ ...n, page: first })))
   }
-  const written = await openPptx(await packPptx(opened))
+  const written = await openPptx(await savePptx(opened))
 
   const { mt, mb } = masterRoles(master)
   const style = (el: TextElement | undefined, ref: 'mj' | 'mn', levels: number) => {

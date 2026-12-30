@@ -76,8 +76,8 @@
       "a": "Eksport wymaga wszystkich wierszy. Jeśli wybierzesz go przed zakończeniem wczytywania skoroszytu, na pasku stanu pojawi się informacja. Eksport uruchomi się automatycznie po wczytaniu."
     },
     {
-      "q": "Który arkusz zapisuje konwersja wsadowa?",
-      "a": "Po jednym na skoroszyt: arkusz aktywny po otwarciu pliku. Konwersja wsadowa zapisuje go jako CSV bez pytania o utratę formuł."
+      "q": "Który arkusz zapisuje konwersja zbiorcza?",
+      "a": "Po jednym na skoroszyt: arkusz aktywny po otwarciu pliku. Konwersja zbiorcza zapisuje go jako CSV bez pytania o utratę formuł."
     }
   ],
   "related": [

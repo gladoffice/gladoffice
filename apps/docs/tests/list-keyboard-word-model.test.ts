@@ -185,13 +185,46 @@ describe('Backspace at the start of a list item', () => {
     editor.destroy()
   })
 
-  it('a first-line indent alone is not a left indent: the paragraph joins', () => {
+  it('a first-line indent goes first, the next Backspace joins', () => {
     const editor = createEditor([para('above'), para('below', { indentFirstLine: 420 })])
     caretAtStart(editor, 1)
+    press(editor, 'Backspace')
+    expect(blocks(editor).map((b) => b.text)).toEqual(['above', 'below'])
+    expect(blocks(editor)[1]).toMatchObject({ indentLeft: null, indentFirstLine: null })
     press(editor, 'Backspace')
     expect(blocks(editor).map((b) => b.text)).toEqual(['abovebelow'])
     editor.destroy()
   })
+
+  it('a first-line indent goes before the left indent, also in the first paragraph', () => {
+    const editor = createEditor([para('first', { indentLeft: 720, indentFirstLine: 420 })])
+    caretAtStart(editor, 0)
+    press(editor, 'Backspace')
+    expect(blocks(editor)[0]).toMatchObject({ indentLeft: 720, indentFirstLine: null })
+    press(editor, 'Backspace')
+    expect(blocks(editor)[0]).toMatchObject({ indentLeft: null, indentFirstLine: null })
+    editor.destroy()
+  })
+
+  it.each([['Quote'], [null]])(
+    'the first-line indent of style %s becomes 0, and 0 joins',
+    (styleId) => {
+      const editor = createEditor([para('above'), para('below', { styleId })])
+      editor.storage.listNumbering.styles = new Map([
+        [
+          styleId ?? 'Normal',
+          { type: 'paragraph', isDefault: !styleId, display: { indentFirstLineTwips: 420 } },
+        ],
+      ]) as never
+      caretAtStart(editor, 1)
+      press(editor, 'Backspace')
+      expect(blocks(editor).map((b) => b.text)).toEqual(['above', 'below'])
+      expect(blocks(editor)[1]).toMatchObject({ indentFirstLine: 0 })
+      press(editor, 'Backspace')
+      expect(blocks(editor).map((b) => b.text)).toEqual(['abovebelow'])
+      editor.destroy()
+    },
+  )
 
   it('a hanging indent leaves together with the left indent', () => {
     const editor = createEditor([

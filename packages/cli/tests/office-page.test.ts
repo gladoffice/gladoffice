@@ -99,6 +99,11 @@ describe('office page modules', () => {
     expect(sources.some((p) => /sheets[\\/]src[\\/]web[\\/]part-case-task\.ts$/.test(p))).toBe(true)
   })
 
+  it('office pages parse the document without a worker', () => {
+    expect([...files.keys()].filter((name) => name.includes('parse-worker'))).toEqual([])
+    expect(inputs.filter((p) => /docs[\\/]src[\\/]renderer[\\/]parse-worker/.test(p))).toEqual([])
+  })
+
   it('office pages leave out the Docs .docx save worker and save serialization', () => {
     // the page never saves a .docx; a build asked for runs on the page (office-page.mjs)
     expect([...files.keys()].filter((name) => /docx-build\.worker/.test(name))).toEqual([])
@@ -139,6 +144,15 @@ describe('office page modules', () => {
     expect(shipped).toContain('/asset/Carlito-Regular.woff2')
     expect(shipped).toContain('/asset/LiberationSerif-BoldItalic.woff2')
     expect(shipped.filter((url) => !url.startsWith('/asset/'))).toEqual([])
+  })
+
+  it('office pages load the glyphless face that sizes CJK lines', () => {
+    // without it every line was as high as another face made it, and the columns of a
+    // vertical page moved when the load failed after they were measured
+    const scripts = [...files.values()].map((file) => file.text ?? '').join('\n')
+    expect(files.has('GladOfficePUABlank.woff2')).toBe(true)
+    expect(scripts).toContain('/asset/GladOfficePUABlank.woff2')
+    expect(scripts).not.toContain('./GladOfficePUABlank.woff2')
   })
 
   it("office pages' CJK and Arabic fallbacks lay out in the GladOffice fonts", () => {

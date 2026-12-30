@@ -57,7 +57,7 @@ import {
   type BatchMode,
 } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
-import { aliasedDetail, canonicalOps } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsJson } from '../ops-input'
 
 const FORMULAS_NOT_CACHED = (message: string): Warning => ({ code: 'formulas_not_cached', message })
 const FORMULA_ERRORS = (message: string): Warning => ({ code: 'formula_error', message })
@@ -326,22 +326,7 @@ function workbookBuffer(xlsx: string): Buffer {
 function readJsonList(spec: string, flag: string, ctx: CommandContext): unknown[] {
   const text =
     spec === '-' ? readFileSync(0, 'utf-8') : readFileSync(resolveInput(spec, ctx), 'utf-8')
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(text)
-  } catch (err) {
-    throw new CliError(
-      EXIT.usage,
-      `${flag}: not valid JSON (${(err as Error).message})`,
-      undefined,
-      { reason: 'invalid_json' },
-    )
-  }
-  const list = Array.isArray(parsed)
-    ? parsed
-    : parsed && typeof parsed === 'object' && Array.isArray((parsed as { ops?: unknown }).ops)
-      ? (parsed as { ops: unknown[] }).ops
-      : null
+  const list = parseOpsJson(text, flag, ctx.warn)
   if (!list?.length)
     throw new CliError(EXIT.usage, `${flag}: expected a non-empty JSON array`, undefined, {
       reason: 'invalid_argument',
@@ -363,7 +348,7 @@ async function applyOps(
   const info = docInfoPatch(ops)
   if (info) assertPackageWithinLimits(source, 'xlsx')
   const rich = info && patchedInfo(sheetInfo(input), info)
-  const counts = batchCounts(ops.length, applied, failures.length)
+  const counts = batchCounts(ops.length, applied, failures.length, r.noops.length)
   const detail: Record<string, unknown> = {
     ...aliasedDetail(aliased),
     plan: r.plan,
@@ -375,6 +360,8 @@ async function applyOps(
       : 0,
   }
   for (const message of r.warnings) ctx.warn({ code: 'op_warning', message })
+  for (const n of r.noops)
+    ctx.warn({ code: 'op_no_change', message: `op ${n.index} (${n.op}): ${n.output}` })
   if (flagBool(args, 'dry-run')) {
     return batchResult(
       { summary: `dry run: ${applied} of ${ops.length} ops validated, nothing written`, detail },
@@ -512,10 +499,11 @@ async function runBatch(
     // strict ran on as best-effort so every rejection is found; it writes nothing
     if (mode === 'strict' && failures.length)
       throw refusal(failures.length > 1 ? manyRejected() : '')
-    const applied = pending.length + infoApplied
-    if (!applied) throw refusal('no ops were applied: ')
+    const noops = outcome.noops.map((n) => ({ ...n, index: pending[n.index]!.index }))
+    const applied = pending.length - noops.length + infoApplied
+    if (!applied && failures.length) throw refusal('no ops were applied: ')
     failures.sort((a, b) => a.index - b.index)
-    return { outcome, failures, applied }
+    return { outcome: { ...outcome, noops }, failures, applied }
   }
 }
 
@@ -621,6 +609,9 @@ export const SHEET_WARNING_CODES = [
   'formula_error',
   'formulas_not_cached',
   'op_warning',
+  'op_no_change',
   // a read or CSV export of a workbook with array formulas (xlsx-formulas.ts)
   'array_formulas_not_recomputed',
+  // the same of a workbook the engine cannot load
+  'formula_not_evaluated',
 ] as const

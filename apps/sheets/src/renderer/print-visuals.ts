@@ -20,7 +20,8 @@ export interface PrintVisual {
   readonly heightPx: number
   /// the size `html` is laid out at, when hidden rows or columns made the frame smaller
   readonly drawn?: { readonly widthPx: number; readonly heightPx: number }
-  readonly keepsSize?: boolean
+  /// the frame leaves out hidden lines already, or keeps its size over them
+  readonly framed?: boolean
   readonly html: string
 }
 
@@ -41,15 +42,15 @@ const LOADING = '.xlsx-visual-loading'
 function laidOut(doc: Document, id: string): boolean {
   const node = visualNode(doc, id)
   // a picture mounted again reads its bytes again
-  if (node?.querySelector(LOADING)) return false
+  if (node?.querySelector(`${LOADING}, .xlsx-chart[aria-busy="true"]`)) return false
   const child = node?.firstElementChild
   return child !== undefined && child !== null && child.getBoundingClientRect().width > 0
 }
 
 /// Float DOM attaches a beat after install; wait for every frame's node to
 /// exist and lay out (charts that never paint, e.g. an empty figure, still
-/// have their frame). Gives up quietly: a missing node prints nothing. A picture whose bytes
-/// are on their way gets `loadingMs`.
+/// have their frame). Gives up quietly: a missing node prints nothing. Charts and pictures
+/// whose bytes are on their way get `loadingMs`.
 export async function settleVisualNodes(
   doc: Document,
   frames: readonly InstalledVisualFrame[],
@@ -57,14 +58,17 @@ export async function settleVisualNodes(
   loadingMs = 15_000,
 ): Promise<void> {
   const start = Date.now()
-  while (Date.now() - start < (doc.querySelector(LOADING) ? loadingMs : timeoutMs)) {
-    if (frames.every((frame) => laidOut(doc, frame.visual.id))) return
+  const charts = frames.filter(({ visual }) => visual.kind === 'chart')
+  while (Date.now() - start < loadingMs) {
+    const waitFor = Date.now() - start < timeoutMs || doc.querySelector(LOADING) ? frames : charts
+    if (waitFor.every(({ visual }) => laidOut(doc, visual.id))) return
     await new Promise((resolve) => setTimeout(resolve, SETTLE_POLL_MS))
   }
 }
 
-/// False for a picture that prints as its loading box.
-export const visualReady = (visual: PrintVisual): boolean => !visual.html.includes(LOADING.slice(1))
+/// False for a picture or chart still loading when printed.
+export const visualReady = (visual: PrintVisual): boolean =>
+  !visual.html.includes(LOADING.slice(1)) && !visual.html.includes('aria-busy="true"')
 
 export function snapshotPrintVisuals(
   doc: Document,
@@ -75,6 +79,7 @@ export function snapshotPrintVisuals(
   for (const frame of frames) {
     const node = visualNode(doc, frame.visual.id)
     if (!node) continue
+    const { anchor, rotation } = frame.visual
     roots.push(node)
     const clone = node.cloneNode(true) as HTMLElement
     stripInteractive(clone)
@@ -88,7 +93,7 @@ export function snapshotPrintVisuals(
       offsetYPx: frame.marginY,
       widthPx: frame.width,
       heightPx: frame.height,
-      keepsSize: frame.visual.anchor?.editAs !== undefined,
+      framed: anchor?.editAs !== undefined || (anchor?.explicitTo === true && !rotation),
       html: clone.outerHTML,
     })
   }

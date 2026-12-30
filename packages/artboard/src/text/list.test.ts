@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Bullets and numbering (docs/spec/editors.md, Bullets and numbering).
+import { decodeSymbolChar } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { romanNumeral } from '../utils/roman'
 import { createText } from '../utils/factory'
@@ -97,6 +98,22 @@ describe('imported markers', () => {
     ).toEqual(['(12)', 'xii)', 'L.', '12', '⓬', '１２.', '十二.'])
     expect(autoNumber(21, 'circleNumDbPlain')).toBe('21')
   })
+})
+
+it('Wingdings bullets draw as the symbols Docs draws, and stay Wingdings in the document', () => {
+  const at = { x: 0, indent: 40, width: 0, height: 0 }
+  const drawn = (text: string, fontFamily = 'Wingdings') =>
+    paragraphMarkers([{ runs: [{ text: 'one' }], marker: { text, fontFamily, ...at } }])[0]
+  for (const letter of 'lnuqvØ§ü') {
+    const code = letter.codePointAt(0)!
+    const symbol = decodeSymbolChar('Wingdings', code)
+    expect(drawn(letter), letter).toBe(symbol)
+    expect(drawn(String.fromCodePoint(0xf000 + code)), `F0xx ${letter}`).toBe(symbol)
+  }
+  expect(drawn('n')).toBe('■')
+  // another code, another font: as it is
+  expect(drawn('\uf04a')).toBe('\uf04a')
+  expect(drawn('n', 'Arial')).toBe('n')
 })
 
 it('the line after a soft break neither counts nor restarts', () => {

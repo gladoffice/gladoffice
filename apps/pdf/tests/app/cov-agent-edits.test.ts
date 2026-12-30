@@ -68,7 +68,9 @@ it('PDF agent pdf_compress makes a PDF with an oversized picture smaller and und
   const doc = await PdfDocument.open(await makeFixture('blank'));
   const size = 1200;
   const rgba = new Uint8Array(size * size * 4);
-  for (let i = 0; i < size * size; i++) rgba.set([200, (i * 7) & 255, 50, 255], i * 4);
+  // grain, as a photo has: an even pattern is stored in less than its JPEG takes
+  for (let i = 0; i < size * size; i++)
+    rgba.set([200, Math.imul(i, 0x9e3779b1) >>> 24, 50, 255], i * 4);
   // 1200 px drawn at 144 pt: 600 dpi, far above the medium preset's 150
   insertObject(
     doc,

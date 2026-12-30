@@ -32,7 +32,7 @@
     {
       "glyph": "presentation",
       "title": "Tampilan Penyaji",
-      "text": "Presentasikan menampilkan slide saat ini dan berikutnya, catatan Anda, nomor slide, serta waktu berlalu, sementara audiens melihat slide di jendela kedua."
+      "text": "Jendela baru menampilkan slide saat ini dan berikutnya, catatan Anda, nomor slide, serta waktu berlalu, sementara audiens melihat slide di jendela semula."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "message-square-text",
       "title": "Gambar, komentar, serta Cari dan Ganti",
-      "text": "Tambahkan komentar pada slide dan cari atau ganti teks di seluruh presentasi. Bilah alat gambar memiliki **Hapus latar belakang**, dengan opsi Hapus sekali klik yang memisahkan subjek melalui U²-Net. Model AI ini berjalan di perangkat Anda (sekitar 5 MB, diunduh sekali dari situs GladOffice sendiri). **Edit gambar** membuka [aplikasi Gambar](apps/image) di atas slide."
+      "text": "Tambahkan komentar pada slide dan cari atau ganti teks di seluruh presentasi. Bilah alat gambar memiliki **Hapus latar belakang**, dengan opsi Hapus sekali klik yang memisahkan subjek melalui U²-Net. Model AI ini berjalan di perangkat Anda (sekitar 5 atau 7 MB, diunduh sekali dari situs GladOffice sendiri). **Edit gambar** membuka [aplikasi Gambar](apps/image) di atas slide."
     },
     {
       "glyph": "shield-check",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Apakah tampilan penyaji memerlukan dua layar?",
-      "a": "Tidak, tetapi memang dirancang untuk itu. Tampilan audiens dibuka di jendela tersendiri; seret ke proyektor, lalu tekan F di sana untuk layar penuh."
+      "a": "Tidak, tetapi memang dirancang untuk itu. Catatan Anda dibuka di jendela baru. Pindahkan jendela semula ke proyektor, lalu tekan F di sana untuk layar penuh."
     },
     {
       "q": "Bisakah audiens mengetik angka pada slide?",

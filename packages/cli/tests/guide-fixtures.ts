@@ -107,12 +107,6 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
             offset: box(4572000, 2286000),
           },
           {
-            op: 'addElement',
-            target: { slide: 0 },
-            kind: 'line',
-            offset: box(914400, 4572000, 1828800, 0),
-          },
-          {
             op: 'addTable',
             target: { slide: 0 },
             rows: 3,
@@ -150,9 +144,16 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     const read = async () =>
       (await cli(['slides', 'read', 'deck.pptx', '--json'], dir)).json().detail.pages[0]
         .elements as El[]
-    const ellipses = (await read()).filter(
-      (e) => e.name?.startsWith('Shape') && e.name !== 'Shape 3',
-    )
+    const drawn = await read()
+    const ellipses = drawn.filter((e) => e.name?.startsWith('Shape') && e.name !== 'Shape 3')
+    const smartArt = (layout: string, items: unknown[], y: number) => ({
+      op: 'addSmartArt',
+      target: { slide: 0 },
+      layout,
+      items,
+      real: true,
+      offset: box(914400, y, 7315200),
+    })
     await ok(
       cli,
       [
@@ -160,7 +161,21 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
         'apply',
         'deck.pptx',
         '--ops',
-        ops(dir, [{ op: 'groupElements', target: { slide: 0 }, els: ellipses.map((e) => e.id) }]),
+        ops(dir, [
+          {
+            op: 'addConnector',
+            target: { slide: 0 },
+            from: drawn.find((e) => e.name === 'Shape 3')!.id,
+            to: drawn.find((e) => e.type === 'picture')!.id,
+          },
+          smartArt('process', ['Plan', 'Build'], 7000000),
+          smartArt(
+            'hierarchy',
+            [{ text: 'Head', children: [{ text: 'One' }, { text: 'Two' }] }],
+            8000000,
+          ),
+          { op: 'groupElements', target: { slide: 0 }, els: ellipses.map((e) => e.id) },
+        ]),
       ],
       dir,
     )
@@ -195,6 +210,15 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     const sectionId = /<p14:section [^>]*id="([^"]+)"/.exec(presentation)![1]!
     const by = (test: (e: El) => boolean) => els.find(test)!.id
     const group = els.find((e) => e.type === 'group')!
+    const [diagram, orgChart] = els.filter((e) => e.type === 'passthrough')
+    // formatting of the diagram's own, for resetSmartArt to take off
+    const fill = {
+      op: 'setFill',
+      target: { slide: 0, el: diagram!.id },
+
+      fill: '#C00000',
+    }
+    await ok(cli, ['slides', 'apply', 'deck.pptx', '--ops', ops(dir, [fill])], dir)
     const ids = {
       e_TEXT: by((e) => e.type === 'text'),
       e_SHAPE: by((e) => e.name === 'Shape 3'),
@@ -203,6 +227,8 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       e_TABLE: by((e) => e.type === 'table'),
       e_CHART: by((e) => e.type === 'chart'),
       e_GROUP: group.id,
+      e_DIAGRAM: diagram!.id,
+      e_ORGCHART: orgChart!.id,
       e_CHILD: group.children![0]!.id,
       SECTION_ID: sectionId,
     }

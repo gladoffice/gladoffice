@@ -20,7 +20,7 @@ vi.mock('../src/focus-guard', () => ({
   installFocusGuard: () => ({ handOver: (run: () => void) => run() }),
 }))
 
-it('an editor frame is told that its file opened unsaved', async () => {
+it('an editor frame is told that its file opened unsaved, or only to be converted', async () => {
   vi.stubGlobal('matchMedia', () => ({
     matches: false,
     addEventListener() {},
@@ -41,13 +41,14 @@ it('an editor frame is told that its file opened unsaved', async () => {
           theme: 'light',
           lang: 'en',
           unsaved: true,
+          conversion: true,
           ai: false,
           agentSessionId: 's',
         },
       }),
     )
     await vi.waitFor(() => expect(state.context).toBeDefined())
-    expect(state.context!.unsaved).toBe(true)
+    expect(state.context).toMatchObject({ unsaved: true, conversion: true })
   } finally {
     channel.port1.close()
     channel.port2.close()

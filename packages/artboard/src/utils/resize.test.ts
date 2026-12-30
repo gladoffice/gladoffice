@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { describe, expect, it } from 'vitest'
-import { createDocument, createImage, createPage, createShape, createText } from './factory'
-import { resizePageContent, resizedCopy, copyPages } from './resize'
+import {
+  createDocument,
+  createGroup,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from './factory'
+import { resizeDocument, resizePageContent, resizedCopy, copyPages } from './resize'
 import { elementAabb } from './geometry'
 import { styleRange } from '../text/runs'
+import { createChart } from '../chart/data'
 import { createTable } from './table'
 import type { GroupElement, TableElement } from '../types'
 
@@ -39,6 +47,82 @@ describe('layout-aware resize', () => {
     // title stays horizontally centered and scales type uniformly (s = 1)
     expect(title.x + title.width / 2).toBeCloseTo(540)
     expect(title.fontSize).toBe(48)
+  })
+
+  it("a deck's slides move as one piece, centred, and only a full-page background fills the new page", () => {
+    const from = { width: 1440, height: 1080 }
+    const doc = createDocument(from)
+    doc.kind = 'deck'
+    const bg = createImage({ x: 0, y: 0, width: 1440, height: 1080 })
+    const photo = createImage({ x: 0, y: 270, width: 1400, height: 540 })
+    const left = createShape({ shapeId: 'rect', x: 40, y: 900, width: 300, height: 100 })
+    const right = createShape({ shapeId: 'circle', x: 340, y: 900, width: 100, height: 100 })
+    const words = createText({ x: 0, y: 0, width: 1440, height: 1080, fontSize: 40 })
+    doc.pages[0].elements.push(bg, photo, left, right, words)
+    const at = (page: (typeof doc.pages)[number]) =>
+      page.elements.map((e) => [e.x, e.y, e.width, e.height])
+
+    const wide = structuredClone(doc)
+    resizeDocument(wide, 1920, 1080, true)
+    const moved = [
+      [0, 0, 1920, 1080],
+      [240, 270, 1400, 540],
+      [280, 900, 300, 100],
+      [580, 900, 100, 100],
+      [240, 0, 1440, 1080],
+    ]
+    expect(at(wide.pages[0])).toEqual(moved)
+    expect(at(resizedCopy(doc, 1920, 1080, 'Wide').pages[0])).toEqual(moved)
+
+    // back to 4:3: scaled by one factor to fit, the room above and below
+    resizeDocument(wide, 1440, 1080, true)
+    expect(at(wide.pages[0])[0]).toEqual([0, 0, 1440, 1080])
+    expect(at(wide.pages[0])[2]).toEqual([210, 810, 225, 75])
+
+    // a design keeps its objects at the edges
+    doc.kind = 'design'
+    resizeDocument(doc, 1920, 1080, true)
+    expect(at(doc.pages[0])[2]).toEqual([40, 900, 300, 100])
+  })
+
+  it("a deck's masters, layouts and guides move with its slides", () => {
+    const doc = createDocument({ width: 1440, height: 1080 })
+    doc.kind = 'deck'
+    const logo = () => createShape({ shapeId: 'circle', x: 60, y: 540, width: 80, height: 80 })
+    doc.pages[0].elements.push(logo())
+    const page = { ...createPage(), elements: [logo()] }
+    doc.masters = [{ id: 'm', name: 'Master', kind: 'master', page }]
+    const box = { role: 'title' as const, x: 60, y: 540, width: 800, height: 100, fontSize: 40 }
+    doc.layouts = [{ id: 'l', name: 'Layout', placeholders: [box] }]
+    doc.guides = [
+      { orient: 'v', pos: 60 },
+      { orient: 'h', pos: 540 },
+    ]
+    const places = () => [
+      doc.pages[0].elements[0],
+      doc.masters![0]!.page.elements[0]!,
+      doc.layouts![0]!.placeholders[0]!,
+      { x: doc.guides![0]!.pos, y: doc.guides![1]!.pos },
+    ]
+    const together = (x: number, y: number) => {
+      for (const at of places()) expect([at.x, at.y]).toEqual([x, y])
+    }
+    resizeDocument(doc, 1920, 1080, true)
+    together(300, 540)
+    resizeDocument(doc, 960, 1080, true)
+    together(150, 540)
+    expect(doc.layouts[0]!.placeholders[0]).toMatchObject({ width: 400, height: 50, fontSize: 20 })
+    // the size alone: nothing moves
+    resizeDocument(doc, 1920, 1080, false)
+    together(150, 540)
+  })
+
+  it('keeps the place of an object with no height', () => {
+    const doc = createDocument(square)
+    const rule = createShape({ shapeId: 'rect', x: 100, y: 200, width: 300, height: 0 })
+    doc.pages[0].elements.push(rule)
+    resizePageContent(doc.pages[0], square, { width: 2160, height: 2160 })
+    expect([rule.x, rule.y]).toEqual([200, 400])
   })
 
   it('scales type by the smaller ratio when shrinking', () => {
@@ -129,6 +213,34 @@ describe('copyPages (templates applied inside the editor)', () => {
   })
 })
 
+describe('resize with auto layout', () => {
+  it('scales the gaps, padding, margins and limits of a layout and the gap of a hive, but not the tablet and phone widths', () => {
+    const inner = createShape({ x: 0, y: 0, width: 100, height: 100 })
+    inner.layout = { width: 'fill', maxWidth: 300, margin: { t: 10, r: 0, b: 20, l: 0 } }
+    const stack = createGroup({ x: 100, y: 100, width: 400, height: 400, children: [inner] })
+    const padding = { t: 8, r: 12, b: 16, l: 20 }
+    const auto = { direction: 'row', gap: 24, padding, align: 'start', justify: 'start' } as const
+    stack.autoLayout = { ...auto, lineGap: 10 }
+    stack.responsive = { phone: { autoLayout: { gap: 12 } } }
+    const hive = createGroup({ x: 600, y: 100, width: 200, height: 200, children: [] })
+    hive.honeycomb = { columns: 3, gap: 8 }
+    const doc = createDocument(square)
+    const page = doc.pages[0]!
+    page.autoLayout = { ...auto, direction: 'column' }
+    page.elements.push(stack, hive)
+    resizePageContent(page, square, { width: 2160, height: 2160 })
+    const twice = { ...auto, gap: 48, padding: { t: 16, r: 24, b: 32, l: 40 } }
+    expect(page.autoLayout).toEqual({ ...twice, direction: 'column' })
+    expect(stack.autoLayout).toEqual({ ...twice, lineGap: 20 })
+    expect(stack.responsive).toEqual({ phone: { autoLayout: { gap: 12 } } })
+    expect(inner.layout).toEqual({
+      ...{ width: 'fill', maxWidth: 600 },
+      margin: { t: 20, r: 0, b: 40, l: 0 },
+    })
+    expect(hive.honeycomb).toEqual({ columns: 3, gap: 16 })
+  })
+})
+
 describe('resize with text runs', () => {
   it('scaling a text box scales run font sizes', () => {
     const doc = createDocument(square)
@@ -138,5 +250,48 @@ describe('resize with text runs', () => {
     resizePageContent(doc.pages[0], square, { width: 540, height: 540 })
     expect(el.fontSize).toBe(12)
     expect(el.paragraphs?.[0].runs[1].fontSize).toBe(24)
+  })
+
+  it("scales the space around paragraphs, imported list markers and a table cell's own text and borders", () => {
+    const page = createDocument(square).pages[0]
+    const text = createText({ text: 'One' })
+    const marker = { text: '•', fontSize: 20, x: 10, indent: 30, width: 12, height: 14 }
+    text.paragraphs = [{ spaceBefore: 6, spaceAfter: 8, marker, runs: [{ text: 'One' }] }]
+    const table = createTable({ rows: 1, cols: 2, width: 400, height: 100 })
+    const line = { color: '#ff0000', width: 5 }
+    const [cell] = table.rows[0]!.cells
+    cell!.paragraphs = [{ spaceAfter: 4, runs: [{ text: 'Ab', fontSize: 40 }] }]
+    cell!.borders = { top: line, bottom: line }
+    page.elements = [text, table]
+    resizePageContent(page, square, { width: 540, height: 540 })
+    expect(text.paragraphs).toMatchObject([
+      {
+        ...{ spaceBefore: 3, spaceAfter: 4 },
+        marker: { fontSize: 10, x: 5, indent: 15, width: 6, height: 7 },
+      },
+    ])
+    expect(table.rows[0]!.cells[0]).toMatchObject({
+      paragraphs: [{ spaceAfter: 2, runs: [{ fontSize: 20 }] }],
+      borders: { top: { width: 2.5 }, bottom: { width: 2.5 } },
+    })
+  })
+
+  it("scales an element's effects, a box's column gap and a chart's type and lines", () => {
+    const page = createDocument(square).pages[0]
+    page.elements = [
+      createText({ glow: { color: '#ff0000', size: 8 }, columns: 2, columnGap: 20 }),
+      createShape({
+        softEdge: 10,
+        reflection: { size: 0.5, distance: 6, transparency: 0.5 },
+        bevel: { width: 12, height: 6, preset: 'circle' },
+      }),
+      createChart({ type: 'line' }),
+    ]
+    resizePageContent(page, square, { width: 540, height: 540 })
+    expect(page.elements).toMatchObject([
+      { glow: { size: 4 }, columnGap: 10 },
+      { softEdge: 5, reflection: { size: 0.5, distance: 3 }, bevel: { width: 6, height: 3 } },
+      { chart: { fontSize: 10, lineWidth: 1.5 } },
+    ])
   })
 })

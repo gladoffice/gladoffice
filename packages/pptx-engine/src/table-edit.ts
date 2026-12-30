@@ -9,7 +9,7 @@
  * intact. Tables are "modeled" in this app (not passthrough), so editing is allowed.
  */
 import type { Slide } from './types'
-import { attrRe, escapeXmlAttr } from './xml-utils'
+import { escapeXmlAttr } from './xml-utils'
 
 /** Table style edit parameters (engine side of the IPC EditTableStyleOp) */
 export interface TableStyleEdit {
@@ -284,7 +284,8 @@ function replaceTblPr(xml: string, newTblPr: string): string {
 
 /** Set or remove key="value" in an XML attribute string (remove: value=undefined). */
 function setAttr(attrs: string, key: string, value: string | undefined): string {
-  const cleaned = attrs.replace(attrRe(key), '')
+  const re = new RegExp(`\\s${key}="[^"]*"`)
+  const cleaned = attrs.replace(re, '')
   if (value === undefined) return cleaned
   return `${cleaned} ${key}="${escapeXmlAttr(value)}"`
 }

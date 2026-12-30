@@ -48,18 +48,22 @@ function listControls({
   scope,
   within,
   prefix,
+  every = !within,
 }: {
   scope: string
   within: string | null
   prefix: string
+  /** a dialog's buttons and tabs too, not only a menu's items */
+  every?: boolean
 }): Omit<Found, 'key'>[] {
   const root = within
     ? document.querySelector(`[data-sweep-overlay="${within}"]`)
     : document.querySelector(scope)
   if (!root) return []
-  const selector = within
-    ? '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
-    : 'button, summary, a[href], [role="button"], [role="tab"], [aria-haspopup]:not([aria-haspopup="false"])'
+  const items = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
+  const controls =
+    'button, summary, a[href], [role="button"], [role="tab"], [aria-haspopup]:not([aria-haspopup="false"])'
+  const selector = !every ? items : within ? `${items}, ${controls}` : controls
   const found: Omit<Found, 'key'>[] = []
   // ids are never reused: an element marked earlier keeps its mark when it hides
   let n = Number(document.documentElement.getAttribute('data-sweep-ids') ?? 0)
@@ -166,6 +170,18 @@ export async function topControls(root: Root): Promise<Found[]> {
 export async function menuItems(overlay: Overlay): Promise<Found[]> {
   return withKeys(
     await overlay.frame.evaluate(listControls, { scope: '', within: overlay.id, prefix: 'm' }),
+  )
+}
+
+/** every control of an open menu, dialog or popover */
+export async function overlayControls(overlay: Overlay): Promise<Found[]> {
+  return withKeys(
+    await overlay.frame.evaluate(listControls, {
+      scope: '',
+      within: overlay.id,
+      prefix: 'd',
+      every: true,
+    }),
   )
 }
 

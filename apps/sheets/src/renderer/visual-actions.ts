@@ -11,7 +11,13 @@ import {
   recommendCharts,
   type ChartRecommendations,
 } from '@gladoffice/xlsx-gateway/domain/chart-recommend'
-import { buildChartVisual, chartDataFromValues } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import {
+  applyChartStateEdit,
+  buildChartVisual,
+  chartDataFromValues,
+  comboSeriesSetDefaults,
+  isComboChartTypes,
+} from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { buildPivotChartData } from '@gladoffice/xlsx-gateway/domain/pivot-chart'
 import { seriesDataEdit } from '@gladoffice/sheets-core/chart-series'
@@ -45,11 +51,13 @@ import {
   a1RangeRef,
   a1RowRangeRef,
   absRangeRef,
+  measureImage,
   pushVisualUndo,
   queueVisualInstall,
   readChartGridValues,
+  readChartRangeVector,
 } from './univer-sync'
-import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { activeSheetTarget, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from './WorkbookVisuals'
 import { clearVisualSelection } from './visual-state'
 import { blobToDataUrl } from '@gladoffice/platform/base64'
@@ -72,7 +80,7 @@ export interface VisualActionContext {
   refreshLazyVisuals: (state: LazyWorkbookState) => void
 }
 
-function queueCtxVisualInstall(ctx: VisualActionContext, runtime: UniverRuntime): void {
+export function queueCtxVisualInstall(ctx: VisualActionContext, runtime: UniverRuntime): void {
   queueVisualInstall(
     runtime,
     ctx.lazyWorkbookRef,
@@ -90,6 +98,8 @@ function pushVisualAddUndo(
   state: LazyWorkbookState,
   visual: WorkbookVisualObject,
 ): void {
+  if (visual.chart && isComboChartTypes(visual.chart.chartTypes))
+    visual.chart.series = comboSeriesSetDefaults(visual.chart.series)
   recordVisualAdd(state.editJournal, visual)
   ctx.setPendingEdits(
     journalSize(state.editJournal),
@@ -186,7 +196,6 @@ export async function handleInsertChart(
     return
   }
   const sheetId = worksheet.getSheetId()
-  if (isSheetRemoved(state.editJournal, sheetId)) return
   const startRow = range.getRow()
   const startColumn = range.getColumn()
   const endColumn = startColumn + range.getWidth() - 1
@@ -205,6 +214,7 @@ export async function handleInsertChart(
     ctx.setMessage(error instanceof Error ? error.message : t('appChartNeedsNumericColumn'))
     return
   }
+  if (ctx.lazyWorkbookRef.current !== state || isSheetRemoved(state.editJournal, sheetId)) return
   // Scatter reads its X values from the first data vector.
   let parsed = chartDataFromValues(
     values,
@@ -319,7 +329,6 @@ export async function handleInsertPivotChart(
     ctx.setMessage(t('appPivotDefNotLoaded'))
     return
   }
-  if (isSheetRemoved(state.editJournal, found.sheetId)) return
   const bounds = parseRange(found.pivot.outputRef)
   let outputValues: (string | number | boolean | null | undefined)[][]
   try {
@@ -328,6 +337,8 @@ export async function handleInsertPivotChart(
     ctx.setMessage(error instanceof Error ? error.message : t('appPivotNoChartData'))
     return
   }
+  if (ctx.lazyWorkbookRef.current !== state || isSheetRemoved(state.editJournal, found.sheetId))
+    return
   const chartData = buildPivotChartData(
     found.definition,
     worksheet.getSheetName(),
@@ -487,38 +498,24 @@ export async function buildAiChartEdit(
   workbook: ReturnType<UniverRuntime['univerAPI']['getActiveWorkbook']>,
   op: EditChartOperation,
 ): Promise<ChartEditData> {
-  const edit: ChartEditData = {
-    ...(op.title !== undefined ? { title: op.title } : {}),
-    ...(op.chartType !== undefined ? { chartType: op.chartType } : {}),
-    ...(op.seriesColors ? { seriesColors: op.seriesColors } : {}),
-    ...(op.legend !== undefined ? { legend: op.legend } : {}),
-    ...(op.dataLabels !== undefined ? { dataLabels: op.dataLabels } : {}),
-    ...(op.grouping !== undefined ? { grouping: op.grouping } : {}),
-    ...(op.axisTitles !== undefined ? { axisTitles: op.axisTitles } : {}),
-    ...(op.valueAxis !== undefined ? { valueAxis: op.valueAxis } : {}),
-    ...(op.seriesAxis !== undefined ? { seriesAxis: op.seriesAxis } : {}),
-    ...(op.trendlines !== undefined ? { trendlines: op.trendlines } : {}),
-  }
-  if (!op.seriesData || op.seriesData.length === 0) return edit
+  const { op: _, chartPath, seriesData, switchRowColumn, ...edit } = op
+  if (!seriesData && !switchRowColumn) return edit
   const runtime = ctx.univerRef.current
-  const chart = [...state.file.visuals, ...state.editJournal.visualAdds].find(
-    (candidate) => candidate.chartPath === op.chartPath || candidate.id === op.chartPath,
-  )
+  const visual = [...state.file.visuals, ...state.editJournal.visualAdds].find(
+    (candidate) => candidate.chartPath === chartPath || candidate.id === chartPath,
+  )!
+  const chart = applyChartStateEdit(visual.chart!, state.editJournal.chartEdits.get(chartPath))
   // renames and repoints, or the whole set when a series is added or removed (sheets-core)
   const seriesEdit = await seriesDataEdit(
-    chart?.chart?.series ?? [],
-    op.seriesData,
-    async (range, entrySheet) => {
-      const sheetId = entrySheet ?? chart?.sheetId
-      const target = sheetId === undefined ? null : workbook?.getSheetBySheetId(sheetId)
-      if (!target || !sheetId || !runtime) {
-        throw new Error(`Unknown sheet for the chart data: ${sheetId ?? '(none)'}`)
-      }
+    chart.series,
+    op,
+    (range, sheetId) => {
+      const ref =
+        sheetId === undefined
+          ? range
+          : absRangeRef(workbook!.getSheetBySheetId(sheetId)!.getSheetName(), range)
       // Sidecar-backed read: streamed-out cells read as empty from the grid.
-      return {
-        vector: (await readChartGridValues(state, runtime, sheetId, range)).flat(),
-        ref: absRangeRef(target.getSheetName(), range),
-      }
+      return readChartRangeVector(state, runtime!, chartPath, ref)
     },
     (n) => t('appSeriesN', { n }),
   )
@@ -668,62 +665,58 @@ export function insertAiShapeVisual(
   queueCtxVisualInstall(ctx, runtime)
 }
 
-export function handleInsertPicture(ctx: VisualActionContext): void {
-  if (!pictureTargetReady(ctx)) return
+function pictureTarget(ctx: VisualActionContext, anchor?: PictureAnchor | null) {
+  const state = ctx.lazyWorkbookRef.current
+  if (!state) {
+    ctx.setMessage(t('appPictureNeedsFile'))
+    return
+  }
+  const { sheet, range } = activeSheetTarget(ctx.univerRef.current)
+  if (!sheet || !range) {
+    ctx.setMessage(t('appSelectCellFirst'))
+    return
+  }
+  return {
+    state,
+    sheetId: sheet.getSheetId(),
+    ...(anchor ?? { row: range.getRow(), column: range.getColumn() }),
+  }
+}
+
+/// Shared by the file picker, clipboard paste and drag-and-drop: validates
+/// the file, measures it and anchors the picture at the chosen cell.
+export function handleInsertPicture(
+  ctx: VisualActionContext,
+  file?: File,
+  anchor?: PictureAnchor | null,
+) {
+  const target = pictureTarget(ctx, anchor)
+  if (!target) return
+  if (file) return read(file)
   const input = document.createElement('input')
   input.type = 'file'
   input.accept = 'image/png,image/jpeg,image/gif'
   input.onchange = () => {
-    const file = input.files?.[0]
-    if (file) handleInsertPictureFile(ctx, file)
+    if (input.files?.length) read(input.files[0]!)
   }
   input.click()
-}
 
-function pictureTargetReady(ctx: VisualActionContext): boolean {
-  if (!ctx.univerRef.current) return false
-  if (!ctx.lazyWorkbookRef.current) {
-    ctx.setMessage(t('appPictureNeedsFile'))
-    return false
+  function read(file: File) {
+    const problem = pictureFileProblem(file)
+    if (problem) {
+      ctx.setMessage(t(problem === 'too-large' ? 'appPictureTooLarge' : 'appPictureBadType'))
+      return
+    }
+    const mediaType = pictureMediaType(file.type)
+    // an unreadable file inserts nothing
+    void blobToDataUrl(file).then(
+      async (dataUrl) => {
+        const { width, height } = await measureImage(dataUrl)
+        insertPictureVisual(ctx, dataUrl, mediaType, file.name, width, height, target)
+      },
+      () => {},
+    )
   }
-  return true
-}
-
-/// Shared by the file picker, clipboard paste and drag-and-drop: validates
-/// the file, measures it and anchors the picture at `anchor` (or the active
-/// cell).
-export function handleInsertPictureFile(
-  ctx: VisualActionContext,
-  file: File,
-  anchor: PictureAnchor | null = null,
-): void {
-  if (!pictureTargetReady(ctx)) return
-  const problem = pictureFileProblem(file)
-  if (problem) {
-    ctx.setMessage(t(problem === 'too-large' ? 'appPictureTooLarge' : 'appPictureBadType'))
-    return
-  }
-  const mediaType = pictureMediaType(file.type)
-  // an unreadable file inserts nothing
-  void blobToDataUrl(file).then(
-    (dataUrl) => {
-      const image = new Image()
-      image.onload = () =>
-        insertPictureVisual(
-          ctx,
-          dataUrl,
-          mediaType,
-          file.name,
-          image.naturalWidth,
-          image.naturalHeight,
-          anchor,
-        )
-      image.onerror = () =>
-        insertPictureVisual(ctx, dataUrl, mediaType, file.name, 480, 320, anchor)
-      image.src = dataUrl
-    },
-    () => {},
-  )
 }
 
 /// Grid cell under a viewport point (drop target), mirroring Univer's own
@@ -805,7 +798,8 @@ export async function handleRecommendedCharts(
 /// build); one frame becomes a picture at the active cell. Closing the picker does
 /// nothing.
 export async function handleInsertScreenshot(ctx: VisualActionContext): Promise<void> {
-  if (!pictureTargetReady(ctx)) return
+  const target = pictureTarget(ctx)
+  if (!target) return
   try {
     const shot = await window.desktopApi.captureScreenSource({ id: 'screen' })
     if (!shot) return
@@ -816,6 +810,7 @@ export async function handleInsertScreenshot(ctx: VisualActionContext): Promise<
       'Screenshot.png',
       shot.width,
       shot.height,
+      target,
     )
   } catch {
     ctx.setMessage(t('dlgScreenshotFailed'))
@@ -847,23 +842,13 @@ function insertPictureVisual(
   fileName: string,
   naturalWidth: number,
   naturalHeight: number,
-  anchor: PictureAnchor | null = null,
+  target = pictureTarget(ctx),
 ): void {
   const runtime = ctx.univerRef.current
-  const state = ctx.lazyWorkbookRef.current
-  if (!runtime || !state) return
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  const worksheet = workbook?.getActiveSheet()
-  const range = workbook?.getActiveRange()
-  if (!workbook || !worksheet || !range) {
-    ctx.setMessage(t('appSelectCellFirst'))
-    return
-  }
-  const sheetId = worksheet.getSheetId()
+  if (!runtime || !target || ctx.lazyWorkbookRef.current !== target.state) return
+  const { state, sheetId, row, column } = target
   if (isSheetRemoved(state.editJournal, sheetId)) return
   const { columns, rows } = fitPictureFrame(naturalWidth, naturalHeight)
-  const row = anchor?.row ?? range.getRow()
-  const column = anchor?.column ?? range.getColumn()
   const visual: WorkbookVisualObject = {
     id: `added-image-${Date.now().toString(36)}-${state.editJournal.visualAdds.length + 1}`,
     sheetId,

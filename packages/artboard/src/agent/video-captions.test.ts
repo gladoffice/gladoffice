@@ -81,3 +81,13 @@ describe('word-timed caption ops', () => {
     expect(refused(doc, { op: 'setCaptionStyle', readColor: 'gold' })).not.toBeNull()
   })
 })
+
+it('repeating setCaptions keeps the cue addressable by its original id', () => {
+  const op = { op: 'setCaptions', cues: [{ start: 0, end: 1000, text: 'Hello world', words }] }
+  const first = apply(video(), [op])
+  const id = first.captions!.cues[0]!.id
+  const again = apply(first, [op])
+  expect(apply(again, [{ op: 'setCaption', id, text: 'Welcome' }]).captions!.cues[0]!.text).toBe(
+    'Welcome',
+  )
+})

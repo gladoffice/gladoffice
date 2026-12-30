@@ -4,11 +4,25 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
 import { ResponseTooLargeError, fetchRemoteImage, readBodyCapped } from '../remote-image'
-import { columnLabel, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { cellMover, holds, moveLocation } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
+import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import {
+  formatAddress,
+  parseAddress,
+  parseRange,
+  columnLabel,
+  type RangeBounds,
+} from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { cfScaleRule } from '@gladoffice/sheets-core/cf-scale-rules'
+import { displayText } from '@gladoffice/sheets-core/display-text'
 import { customFiltersMatch, type CustomFilters } from '@gladoffice/sheets-core/filter-conditions'
+import { criterionTest, type SheetFilter } from '@gladoffice/sheets-core/sheet-filters'
 import {
+  copySourceOffset,
+  copyTargetBounds,
   matchableCellText,
   type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -18,21 +32,44 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type { ChartAdd, DrawingAnchor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
-import type { SheetStructuralOps } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import type {
+  SheetHyperlinkEdits,
+  SheetStructuralOps,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { assertAllowed, type PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { imageSize } from './image-size'
+import type { FileFilter, SheetFileState } from './xlsx-gateway-payloads'
 import { officePicture } from './picture-convert'
 
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024
 
-export type FilterColumn = { values: string[] } | { customs: CustomFilters }
-export type FilterDraft = {
-  range: RangeBounds
+/** `file` is a criterion as the file writes it */
+export type FilterColumn = { values: string[] } | { customs: CustomFilters } | { file: string }
+export type FilterDraft = SheetFilter & {
   columns: Map<number, FilterColumn>
-  cleared: boolean
+  /** taken off in this batch */
+  off?: boolean
+  /** the last op of the batch that changes or reapplies it */
+  changedBy?: number
 }
+
+export const fileFilterDraft = ({ columns, ...filter }: FileFilter): FilterDraft => ({
+  ...filter,
+  columns: new Map(columns.map(({ colId, ...one }) => [colId, one])),
+})
+
+export const sharesRows = ({ range }: FilterDraft, { startRow, endRow }: RangeBounds): boolean =>
+  startRow <= range.endRow && range.startRow <= endRow
+
+/** Whether a criterion hides rows for a reason other than a value: a colour, an icon. */
+export const isUnread = ({ columns }: FilterDraft): boolean =>
+  [...columns.values()].some(
+    (one) =>
+      'file' in one &&
+      !/^\s*<(?:\w+:)?(?:filters|customFilters|dynamicFilter|top10)\b/.test(one.file),
+  )
 
 /** `Sheet!A1` for every cell whose value or formula differs between the snapshots */
 export function editedCells(
@@ -74,15 +111,6 @@ export function frame(row: number, column: number, rows: number, columns: number
   }
 }
 
-export function sameArea(a: RangeBounds, b: RangeBounds): boolean {
-  return (
-    a.startRow === b.startRow &&
-    a.endRow === b.endRow &&
-    a.startColumn === b.startColumn &&
-    a.endColumn === b.endColumn
-  )
-}
-
 /** Internal references ("Sheet1!A1") become '#'-anchors; anything with a scheme is an external URL. */
 export function linkTarget(target: string): string {
   if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#')) return target
@@ -98,17 +126,27 @@ export function copyName(source: string, taken: Set<string>): string {
 }
 
 /** Rows of the filter span whose text is not among a column's checked values; like Excel's re-filter, the span's earlier hidden state is recomputed. */
-export function filteredRows(draft: FilterDraft, sheet: WorksheetState | undefined): number[] {
+export function filteredRows(
+  draft: FilterDraft,
+  sheet: WorksheetState | undefined,
+  date1904: boolean,
+): number[] {
   const out = new Set<number>()
   for (const [colId, criteria] of draft.columns) {
     const wanted =
       'values' in criteria ? new Set(criteria.values.map((v) => matchableCellText(v))) : null
+    const test = 'file' in criteria ? criterionTest(criteria.file, date1904) : null
+    // the file lists texts as they are shown
+    const listed = 'file' in criteria && /^\s*<filters\b/.test(criteria.file)
     const column = draft.range.startColumn + colId
     for (let r = draft.range.startRow + 1; r <= draft.range.endRow; r++) {
-      const cell = sheet?.cells[`${columnLabel(column)}${r + 1}`]
+      const address = `${columnLabel(column)}${r + 1}`
+      const cell = sheet?.cells[address]
       const value = (cell?.value ?? null) as string | number | boolean | null
-      const kept =
-        'customs' in criteria
+      const shown = () => displayText(value, sheet?.styles?.[address]?.numberFormat, date1904)
+      const kept = test
+        ? test(value) || (listed && test(shown()))
+        : 'customs' in criteria
           ? customFiltersMatch(criteria.customs, value)
           : wanted!.has(matchableCellText(value))
       if (!kept) out.add(r)
@@ -292,4 +330,83 @@ function reject_(index: number, message: string): never {
     { failures: [classifyOpError(index, 'addImage', message)] },
     { reason: 'op_rejected' },
   )
+}
+
+type Link = SheetHyperlinkEdits['edits'][number]
+
+export function carryAnnotations(
+  op: Extract<SheetOperation, { op: 'moveRange' | 'copyRange' }>,
+  name: (id: string) => string,
+  file: (sheet: string) => SheetFileState,
+  notes: Map<string, SheetNote[]>,
+  edits: Map<string, Link[]>,
+  reject: (message: string) => never,
+) {
+  const copy = op.op === 'copyRange'
+  if (copy && (op.filterColumn !== undefined || (op.paste ?? 'all') !== 'all')) return
+  const source = name(op.sourceSheetId ?? op.sheetId)
+  const dest = name(op.sheetId)
+  const from = parseRange(op.source)
+  const to = copyTargetBounds({ ...op, op: copy ? 'copy_range' : 'move_range' })
+  const move = moveOf({ kind: 'move-range', from, to, toSheet: dest }, source)!
+  const sheets = [...new Set([source, dest])]
+  const arrived: SheetNote[] = []
+  const cleared: Link[] = []
+  const pending: Link[] = []
+  for (const sheet of sheets) {
+    const state = file(sheet)
+    const go = cellMover(sheet, move)
+    const list = notes.get(sheet) ?? state.notes
+    if (!copy && list.length) {
+      const left = list.flatMap((note) => {
+        const at = go(note.row, note.column)
+        if (!at) return []
+        if (at.sheet === sheet) return [{ ...note, row: at.row, column: at.column }]
+        if (note.author.startsWith('tc='))
+          reject(
+            `${sheet}!${formatAddress(note.row, note.column)} has a threaded comment. Move it within this sheet or use Excel to move it across sheets.`,
+          )
+        arrived.push({ ...note, row: at.row, column: at.column })
+        return []
+      })
+      if (left.length !== list.length || notes.has(sheet)) notes.set(sheet, left)
+      else state.notes = left
+    }
+
+    const links = new Map(state.links)
+    const changed = new Set<string>()
+    for (const edit of edits.get(sheet) ?? []) {
+      const ref = formatAddress(edit.row, edit.column)
+      changed.add(ref)
+      links.set(ref, edit.target)
+    }
+    const kept: Link[] = []
+    if (!copy) state.links.clear()
+    for (const [ref, value] of links) {
+      const { row, column } = parseAddress(ref)
+      const at = go(row, column)
+      if (copy) {
+        if (sheet === dest && holds(to, parseRange(ref)))
+          cleared.push({ row, column, target: null })
+        else if (sheet === source && holds(from, parseRange(ref))) {
+          const offset = copySourceOffset(op, row - from.startRow, column - from.startColumn)
+          pending.push({
+            row: to.startRow + offset.row,
+            column: to.startColumn + offset.column,
+            target: value,
+          })
+        }
+      } else if (at) {
+        const target = value?.startsWith('#') ? moveLocation(value, sheet, move) : value
+        const link = { row: at.row, column: at.column, target }
+        if (at.sheet !== sheet) pending.push(link)
+        else if (changed.has(ref)) kept.push(link)
+        else state.links.set(formatAddress(at.row, at.column), target)
+      }
+    }
+    if (!copy && edits.has(sheet)) edits.set(sheet, kept)
+  }
+  if (arrived.length) notes.set(dest, [...(notes.get(dest) ?? file(dest).notes), ...arrived])
+  if (cleared.length || pending.length)
+    edits.set(dest, [...(edits.get(dest) ?? []), ...cleared, ...pending])
 }

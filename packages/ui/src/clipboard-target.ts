@@ -35,11 +35,13 @@ export function markCopy(
  * not be read, `sayKeys` names the keys, which paste without asking: the editor's own last copy
  * may be older than what the clipboard holds. The mobile apps refuse every read and the desktop
  * app may (docs/spec/desktop-electron.md), so there that copy pastes (`pasteOwn`, false without one).
+ * The event carries `from`, where the editor was when Paste was chosen: the read can take long.
  */
 export async function pasteFromMenu(
   target: EventTarget,
   pasteOwn: () => boolean,
   sayKeys: () => void,
+  from?: object,
 ): Promise<void> {
   const data: Record<string, string> = {}
   const files: File[] = []
@@ -61,7 +63,7 @@ export async function pasteFromMenu(
     files,
   }
   const event = new Event('paste', { bubbles: true, cancelable: true })
-  target.dispatchEvent(Object.assign(event, { clipboardData }))
+  target.dispatchEvent(Object.assign(event, { clipboardData, from }))
 }
 
 /**

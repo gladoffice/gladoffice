@@ -7,6 +7,7 @@ import { loadFontPackage, serveOwnOrigin } from './helpers/ownOrigin';
 import { EmbeddedText, prepareText } from '@/engine/fonts/embedded-text';
 import { resetFallbackFonts } from '@/engine/fonts/fallback';
 import { appearanceText } from '@/engine/sign/appearance';
+import { get, readCanonicalPdf } from '@/engine/pdfdoc/compact';
 import { PdfDocument } from '@/engine/pdfium/document';
 import {
   allFields,
@@ -17,7 +18,7 @@ import {
 } from '@/engine/pdfium/forms';
 import { readUtf16 } from '@/engine/pdfium/memory';
 import { extractPageText } from '@/engine/pdfium/text';
-import { formattedNumber } from '@/engine/forms/number-format';
+import { formattedValue } from '@/engine/forms/number-format';
 import { runCalculations } from '@/engine/forms/scripts';
 import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import { drawUndrawnText } from '@/engine/pdfium/undrawn-text';
@@ -194,6 +195,62 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     doc.dispose();
   });
 
+  it('a fallback fill draws the drop-down and leaves an undrawn tick to the reader', async () => {
+    const source = form(
+      [
+        textField('50 700 300 720'),
+        widget('50 600 70 620', '/FT /Btn /T (Tick) /V /Yes /AS /N /AP << /N 40 0 R >>'),
+        widget(
+          '50 500 82 516',
+          '/FT /Ch /T (Choice) /Ff 131072 /Opt [(DDDDDDD)] /V (DDDDDDD) /DA (/Helv 12 Tf 0 g)',
+        ),
+      ],
+      '/NeedAppearances true',
+      '',
+      [
+        {
+          num: 40,
+          body: '<< /Type /XObject /Subtype /Form /BBox [0 0 20 20] /Length 0 >>\nstream\n\nendstream',
+        },
+      ],
+    );
+    const result = await applyPdfOps(
+      source,
+      [{ op: 'pdf_fields_set', page: 1, fieldIndex: 1, name: 'F', value: '王小明' }],
+      { readFile: readFileSync },
+    );
+    if (!result.ok) throw Error(result.failure.error);
+    const saved = await PdfDocument.open(result.bytes!);
+    expect(
+      readFields(saved, 0)
+        .slice(1)
+        .map((f) => f.value),
+    ).toEqual(['王小明', 'Yes', 'DDDDDDD']);
+    const pdf = readCanonicalPdf(result.bytes!);
+    expect(get(pdf.object(31).value, 'AP')).toBeUndefined();
+    expect(get(pdf.object(32).value, 'AP')).toBeDefined();
+    saved.dispose();
+  });
+
+  it('a ticked box with one drawing for every state can be cleared', async () => {
+    const body =
+      '<< /Type /XObject /Subtype /Form /BBox [0 0 20 20] /Length 14 >>\nstream\n0 0 20 20 re f\nendstream';
+    const source = form(
+      [widget('50 600 70 620', '/FT /Btn /T (Tick) /V /Yes /AS /N /AP << /N 40 0 R >>')],
+      '',
+      '',
+      [{ num: 40, body }],
+    );
+    const result = await applyPdfOps(
+      source,
+      [{ op: 'pdf_fields_set', page: 1, fieldIndex: 1, name: 'Tick', value: false }],
+      { readFile: readFileSync },
+    );
+    if (!result.ok) throw Error(result.failure.error);
+    const box = readCanonicalPdf(result.bytes!).object(30).value;
+    expect([get(box, 'V'), get(box, 'AS')]).toMatchObject([{ raw: '/Off' }, { raw: '/Off' }]);
+  });
+
   it('a form that has readers draw its fields again keeps the text drawn here', async () => {
     const outdated = widget(
       '50 600 300 620',
@@ -250,18 +307,66 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     doc.dispose();
   });
 
+  const field = (rect: string, name: string, value: string, script: string) =>
+    widget(
+      rect,
+      `/FT /Tx /T (${name}) /DA (/Helv 12 Tf 0 g) /V (${value}) /AA << /F << /S /JavaScript /JS (${script}) >> >>`,
+    );
+
+  it('a month and year field shows an ISO date as month and year', async () => {
+    const doc = await PdfDocument.open(
+      form([field('50 500 300 520', 'Day', '', 'AFDate_Format(3)')]),
+    );
+    setFieldValue(doc, 0, 1, '2026-01-03');
+    expect(appearance(doc, 0, 1)).toContain('(01/26)');
+    expect(readFields(doc, 0)[1]!.value).toBe('2026-01-03');
+    doc.dispose();
+  });
+
+  it('a fill shows Acrobat formats and literal text around the stored value', async () => {
+    const doc = await PdfDocument.open(
+      form([
+        field('50 600 300 620', 'Price', '', "AFNumber_Format(2, 0, 0, 0, '$', 1)"),
+        field('50 550 300 570', 'Rate', '', 'AFPercent_Format(1, 0, true)'),
+        field('50 500 300 520', 'Day', '', 'AFDate_Format(10)'),
+        field('50 450 300 470', 'Start', '', 'AFTime_Format(1)'),
+        field('50 400 300 420', 'End', '', 'AFTime_FormatEx("HH:MM:ss")'),
+        field('50 350 300 370', 'Weight', '', `event.value = "Net: " + event.value + ' kg';`),
+        field('50 300 300 320', 'Length', '', 'event.value += " cm";'),
+        field('50 250 300 270', 'Loss', '', 'AFPercent_Format(1, 0, true)'),
+      ]),
+    );
+    const values = ['1234.5', '0.075', '1/3/26', '14:05', '2:30:10 pm', '45', '80', '-0.125'];
+    values.forEach((value, i) => setFieldValue(doc, 0, i + 1, value));
+    const saved = await PdfDocument.open(doc.save());
+    expect(readFields(saved, 0).map((field) => field.value)).toEqual(['', ...values]);
+    await flattenForms(saved);
+    expect(extractPageText(saved, 0)).toBe(
+      '$1,234.50 %7.5 Jan 3, 2026 2:05 pm 14:30:10 Net: 45 kg 80 cm %-12.5',
+    );
+    saved.dispose();
+    doc.dispose();
+  });
+
+  it('Flatten bakes in the number and date formats in a form that has readers draw its fields', async () => {
+    const fields = [
+      field('50 600 300 620', 'A', '1234.5', 'AFNumber_Format\\(2, 0, 0, 0, "$", true\\);'),
+      field('50 500 300 520', 'D', '1/3/26', 'AFDate_FormatEx\\("dd-mmm-yyyy"\\);'),
+    ];
+    const doc = await PdfDocument.open(form(fields, '/NeedAppearances true'));
+    await flattenForms(doc);
+    expect(extractPageText(doc, 0)).toContain('$1,234.50');
+    expect(extractPageText(doc, 0)).toMatch(/01.Mar.2026/);
+    doc.dispose();
+  });
+
   it('a form whose fields are all drawn again keeps the number format of the others', async () => {
-    const amount = (name: string, value: string, script: string) =>
-      widget(
-        '50 600 300 620',
-        `/FT /Tx /T (${name}) /DA (/Helv 12 Tf 0 g) /V (${value}) /AA << /F << /S /JavaScript /JS (${script}) >> >>`,
-      );
     const source = form(
       [
         textField('50 700 300 720'),
-        amount('A', '1234.5', 'AFNumber_Format\\(2, 0, 0, 0, "$", true\\);'),
-        amount('B', '0.075', 'AFPercent_Format\\(1, 0\\);'),
-        amount('C', '1234.5', 'custom\\(\\);'),
+        field('50 600 300 620', 'A', '1234.5', 'AFNumber_Format\\(2, 0, 0, 0, "$", true\\);'),
+        field('50 600 300 620', 'B', '0.075', 'AFPercent_Format\\(1, 0\\);'),
+        field('50 600 300 620', 'C', '1234.5', 'custom\\(\\);'),
       ],
       '/NeedAppearances true',
     );
@@ -298,7 +403,46 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     ['about 5', '2, 0, 0, 0, "$", true', 'about 5'],
     ['', '2, 0, 0, 0, "$", true', ''],
   ])('the value %s with AFNumber_Format(%s) shows %s', (value, args, shown) => {
-    expect(formattedNumber(value, `AFNumber_Format(${args});`)).toBe(shown);
+    expect(formattedValue(value, `AFNumber_Format(${args});`)).toBe(shown);
+  });
+
+  it.each([
+    ['1/3/26', 'AFDate_FormatEx("dd.mm.yyyy")', '01.03.2026'],
+    ['1/3/26', "AFDate_FormatEx('mmm d, yyyy');", 'Jan 3, 2026'],
+    ['2026-01-03', 'AFDate_FormatEx("m/d/yy");', '1/3/26'],
+    ['3.1.1999', 'AFDate_FormatEx("dddd, d mmmm yyyy")', 'Sunday, 3 January 1999'],
+    ['03.01.2026', 'AFDate_FormatEx("dd.mm.yyyy")', '03.01.2026'],
+    ['1/3/26 14:05', 'AFDate_FormatEx("dd.mm.yyyy HH:MM")', '01.03.2026 14:05'],
+    ['1/3/26 2:05 PM', 'AFDate_FormatEx("m/d/yy h:MM tt")', '1/3/26 2:05 pm'],
+    ['1/3/26 00:05', 'AFDate_FormatEx("m/d/yy h:MM tt")', '1/3/26 12:05 am'],
+    ['1/3/26 25:05', 'AFDate_FormatEx("m/d/yy HH:MM")', '1/3/26 25:05'],
+    ['1/3/26 14:05', 'AFDate_FormatEx("dd.mm.yyyy")', '1/3/26 14:05'],
+    // no date in this order, a word, a part of a date, and a time only one of the two has
+    ['25/12/2026', 'AFDate_FormatEx("mm/dd/yyyy")', '25/12/2026'],
+    ['3 Jan 2026', 'AFDate_FormatEx("dd.mm.yyyy")', '3 Jan 2026'],
+    ['1/26', 'AFDate_FormatEx("mm/yy")', '1/26'],
+    ['1/3/26', 'AFDate_FormatEx("m/d/yy HH:MM")', '1/3/26'],
+    ['5551234567', 'AFSpecial_Format(2);', '(555) 123-4567'],
+    ['555.1234', 'AFSpecial_Format(2);', '555-1234'],
+    ['123456789', 'AFSpecial_Format(1);', '12345-6789'],
+    ['02108', 'AFSpecial_Format(0);', '02108'],
+    ['123456789', 'AFSpecial_Format(3);', '123-45-6789'],
+    ['-12345', 'AFSpecial_Format(0);', '-12345'],
+    ['+49 30 1234', 'AFSpecial_Format(2);', '+49 30 1234'],
+    ['12', 'AFSpecial_Format(3);', '12'],
+  ])('the value %s with %s shows %s', (value, script, shown) => {
+    expect(formattedValue(value, script)).toBe(shown);
+  });
+
+  it('a field without form resources replaces the drawing of its old value', async () => {
+    const original = await PdfDocument.open(form([textField('50 700 300 720')]));
+    setFieldValue(original, 0, 1, 'Old');
+    const bare = Buffer.from(original.save()).toString('latin1').replace('/DR', '/XR');
+    original.dispose();
+    const doc = await PdfDocument.open(Buffer.from(bare, 'latin1'));
+    setFieldValue(doc, 0, 1, 'New');
+    expect(await shown(doc.save())).toBe(letters('New'));
+    doc.dispose();
   });
 
   it('a field whose font the form does not define shows its text in any script', async () => {
@@ -437,6 +581,43 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
       failure: { error: expect.stringContaining('Connect to the internet') },
     });
   });
+});
+
+it('XFDF has the export value of every choice in a list, and fills by it', async () => {
+  const list = (more: string) =>
+    form([
+      widget('50 600 200 700', `/FT /Ch /Ff 2097152 /T (L) /DA (/Helv 12 Tf 0 g) ${more}`),
+      widget('50 400 200 500', '/FT /Ch /Ff 2097152 /T (P) /Opt [(x) (y) (z)]'),
+    ]);
+  const doc = await PdfDocument.open(
+    list('/Opt [[(DE) (Germany)] (Spain) [<FEFF67714EAC> (Tokyo)]]'),
+  );
+  const chosen = (index: number) =>
+    readFields(doc, 0)[index]!.options!.flatMap((o) => (o.selected ? [o.label] : []));
+  setFieldValue(doc, 0, 1, ['Germany', 'Tokyo']);
+  setFieldValue(doc, 0, 2, ['x', 'z']);
+  const xml = exportXfdf(doc);
+  expect(xml).toMatch(/<value>DE<\/value>\s*<value>東京<\/value>/);
+  expect(xml).toMatch(/<value>x<\/value>\s*<value>z<\/value>/);
+  setFieldValue(doc, 0, 1, []);
+  const none = exportXfdf(doc);
+  setFieldValue(doc, 0, 1, ['Spain']);
+  importXfdf(doc, xml);
+  expect([chosen(1), chosen(2)]).toEqual([
+    ['Germany', 'Tokyo'],
+    ['x', 'z'],
+  ]);
+  // a file with the labels, as earlier versions wrote it
+  importXfdf(doc, xml.replace('<value>DE<', '<value>Germany<').replace('東京', 'Spain'));
+  expect(chosen(1)).toEqual(['Germany', 'Spain']);
+  importXfdf(doc, none);
+  expect([chosen(1), chosen(2)]).toEqual([[], ['x', 'z']]);
+  doc.dispose();
+  // "Please choose" stores nothing, and a list without a choice does not take it
+  const ask = await PdfDocument.open(list('/Opt [[() (Please choose)] [(DE) (Germany)]]'));
+  importXfdf(ask, exportXfdf(ask));
+  expect(readFields(ask, 0)[1]!.options!.some((o) => o.selected)).toBe(false);
+  ask.dispose();
 });
 
 it('a drop-down stores the export value of its choice and shows the label', async () => {

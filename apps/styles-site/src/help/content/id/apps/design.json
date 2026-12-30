@@ -33,7 +33,7 @@
     {
       "glyph": "image-minus",
       "title": "Hapus latar gambar",
-      "text": "**Hapus latar belakang** pada bilah alat atau menu klik kanan gambar membuka dialog dengan dua metode. **Hapus sekali klik** mendeteksi subjek dengan model bawaan berukuran kecil (U²-Net) dan menjadikan bagian lain transparan. **Menurut warna** menghapus warna yang Anda klik, dengan toleransi yang dapat diatur. Saat pertama digunakan, Hapus sekali klik mengunduh model dan lingkungan eksekusinya, sekitar 5 MB, dari situs GladOffice sendiri. Setelah itu fitur ini berfungsi tanpa koneksi."
+      "text": "**Hapus latar belakang** pada bilah alat atau menu klik kanan gambar membuka dialog dengan dua metode. **Hapus sekali klik** mendeteksi subjek dengan model bawaan berukuran kecil (U²-Net) dan menjadikan bagian lain transparan. **Menurut warna** menghapus warna yang Anda klik, dengan toleransi yang dapat diatur. Saat pertama digunakan, Hapus sekali klik mengunduh model dan lingkungan eksekusinya, sekitar 5 atau 7 MB, dari situs GladOffice sendiri. Setelah itu fitur ini berfungsi tanpa koneksi."
     },
     {
       "glyph": "images",
@@ -80,8 +80,8 @@
     {
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
-        "Setiap halaman menjadi satu halaman PDF, dengan skala 96 piksel per inci, sehingga desain A4 atau US Letter menjadi halaman dengan ukuran A4 atau Letter yang sebenarnya. Teks tetap berupa teks asli yang dapat dipilih dalam font-nya jika font dapat disematkan; jika tidak, teks menjadi bagian gambar halaman dan pemberitahuan menyebut font tersebut. Tautan tetap dapat diklik.",
-        "Ekspor HTML dan SVG menyematkan berkas font yang diperlukan."
+        "Setiap halaman menjadi satu halaman PDF, dengan skala 96 piksel per inci, sehingga desain A4 atau US Letter menjadi halaman dengan ukuran A4 atau Letter yang sebenarnya. Teks dapat dipilih kecuali jika tertutup elemen lain atau font-nya tidak dapat disematkan. Pemberitahuan menyebut font yang tidak tersedia. Tautan tetap dapat diklik.",
+        "Ekspor HTML dan SVG menyematkan font yang bisa disematkan dan menyebutkan nama font lainnya."
       ]
     },
     {

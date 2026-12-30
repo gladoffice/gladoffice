@@ -63,5 +63,7 @@
   "a6437a853f9d5a3a": "Chuyển lớp ảnh thành hình vectơ bằng cách đồ lại như lệnh Chỉnh sửa › Đồ ảnh: mỗi màu thành một nhóm ngay phía trên lớp ảnh; ảnh được ẩn trừ khi dùng keepOriginal. Ảnh phải có sẵn trong bản vẽ trước khi chạy lô thao tác",
   "5697eb75db551e4c": "Đặt Mức pha trộn hoặc Độ mềm riêng của IK",
   "3c714b2f09147f99": "Đặt khung hình chính cho chuyển động của tài nguyên có bộ xương hoặc tài nguyên pixel (motions trong svg_read: walk, run…), như menu Chuyển động; thời lượng tự tăng để đủ chỗ; với tài nguyên có bộ xương, các trường khác hòa trộn chuyển động này với các khung hình chính hiện có",
-  "05d5daed3b6dc20e": "Thay bản vẽ bằng tệp Lottie (.json hoặc .lottie) như lệnh Tệp › Nhập Lottie; đọc lại bản vẽ để lấy ID"
+  "05d5daed3b6dc20e": "Thay bản vẽ bằng tệp Lottie (.json hoặc .lottie) như lệnh Tệp › Nhập Lottie; đọc lại bản vẽ để lấy ID",
+  "29bb4dfd2f0e3c0b": "kích thước và nền của bảng vẽ, Thông tin, nhập Lottie, thay bằng mã đánh dấu",
+  "b06a2e9a979bea9d": "Thay bản vẽ bằng mã đánh dấu SVG, như nút Áp dụng của chế độ Mã; đọc lại để lấy các mã định danh"
 }

@@ -301,8 +301,8 @@ test('the probe lists what the package’s libraries give on this system', async
       // Windows' own copy, as the package ships none
       const directml = existsSync(join(process.env.SystemRoot!, 'System32', 'DirectML.dll'))
       expect(providers).toEqual(directml ? ['directml', 'cpu'] : ['cpu'])
-    } else if (process.platform === 'darwin') expect(providers).toEqual(['coreml', 'cpu'])
-    // the package has the CPU build: no CUDA, whatever the machine has
+    }
+    // the package has the CPU build: no CUDA, whatever the machine has, and no Core ML
     else expect(providers).toEqual(['cpu'])
     expect(caps.ocr?.library).toBe('bundled')
   } finally {

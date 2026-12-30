@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -72,7 +73,7 @@ function state(
     sheetPageBreaks: new Map(),
     sheetProtectedRanges: new Map(),
     uninstalledDefinedNames: new Set(),
-    appliedCfSheets: new Set(),
+    appliedCfSheets: new Map(),
     appliedFilterSheets: new Set(),
     appliedDvSheets: new Set(),
     decorationsPendingSheets: new Set(),
@@ -80,7 +81,11 @@ function state(
     filterOrigins: new Map(),
     showFormulaSheets: new Set(),
     formulaMode: false,
-    editJournal: { cells: journalCells ?? new Map(), structuralOps: new Map() },
+    editJournal: {
+      ...createEditJournal(),
+      cells: journalCells ?? new Map(),
+      structuralOps: new Map(),
+    },
     flags: { preloadComplete: false },
     closure: { status: 'idle', pinned: new Map() },
     formulaText: new Map(),

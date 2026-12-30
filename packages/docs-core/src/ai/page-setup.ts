@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
-  applyPageNumType,
-  applySectionSettings,
-  applyTitlePg,
+  gutterSide,
   lineUnitTwips,
   type SectionInfo,
   type SectionSettings,
@@ -66,8 +64,9 @@ export interface AiPageSetupAccess {
   current(index: number): SectionInfo | undefined
   /** returns an error message, or null on success */
   set(index: number, resolved: ResolvedPageSetup): string | null
-  /** insert a section break after a top-level block (-1 = before the first block) */
-  insertBreak(type: SectionBreakType, afterBlockIndex: number): string | null
+  /** insert a section break after a top-level block (-1 = before the first block), or without
+   *  one where the selection ends */
+  insertBreak(type: SectionBreakType, afterBlockIndex?: number): string | null
 }
 
 export const PAPER_SIZES: ReadonlyArray<{ name: string; w: number; h: number }> = [
@@ -121,6 +120,13 @@ export function paperName(width: number, height: number): string {
   return hit ? hit.name : `${twipsToCm(width)} x ${twipsToCm(height)}`
 }
 
+/** what a gutter adds to each margin the section reads with */
+const gutterMargins = (s: SectionSettings, gutter: number) => {
+  const side = gutterSide(s)
+  const on = (at: typeof side) => (side === at ? gutter : 0)
+  return { top: on('top'), left: on('left'), right: on('right') }
+}
+
 export function describeSection(
   info: SectionInfo,
   index: number,
@@ -129,6 +135,7 @@ export function describeSection(
 ): AiSectionState {
   const s = info.settings
   const gutter = s.gutter ?? 0
+  const folded = gutterMargins(s, gutter)
   return {
     index,
     firstBlock,
@@ -138,10 +145,10 @@ export function describeSection(
     height: s.pageHeight,
     orientation: s.orientation,
     margins: {
-      top: s.marginTop - (s.gutterAtTop ? gutter : 0),
-      right: s.marginRight,
+      top: s.marginTop - folded.top,
+      right: s.marginRight - folded.right,
       bottom: s.marginBottom,
-      left: s.marginLeft - (s.gutterAtTop ? 0 : gutter),
+      left: s.marginLeft - folded.left,
       header: s.headerDist ?? 720,
       footer: s.footerDist ?? 720,
       gutter,
@@ -390,11 +397,12 @@ export function resolvePageSetup(
   }
 
   const gutter0 = cur.gutter ?? 0
+  const folded = gutterMargins(cur, gutter0)
   const margins = {
-    top: cur.marginTop - (cur.gutterAtTop ? gutter0 : 0),
-    right: cur.marginRight,
+    top: cur.marginTop - folded.top,
+    right: cur.marginRight - folded.right,
     bottom: cur.marginBottom,
-    left: cur.marginLeft - (cur.gutterAtTop ? 0 : gutter0),
+    left: cur.marginLeft - folded.left,
     header: cur.headerDist ?? 720,
     footer: cur.footerDist ?? 720,
     gutter: gutter0,
@@ -452,16 +460,17 @@ export function resolvePageSetup(
     touched = true
   }
 
+  const gutter = gutterMargins(cur, margins.gutter)
   const out: ResolvedPageSetup = {
     settings: {
       ...cur,
       pageWidth: width,
       pageHeight: height,
       orientation,
-      marginTop: margins.top + (cur.gutterAtTop ? margins.gutter : 0),
-      marginRight: margins.right,
+      marginTop: margins.top + gutter.top,
+      marginRight: margins.right + gutter.right,
       marginBottom: margins.bottom,
-      marginLeft: margins.left + (cur.gutterAtTop ? 0 : margins.gutter),
+      marginLeft: margins.left + gutter.left,
       marginTopFixed,
       marginBottomFixed,
       gutter: margins.gutter,
@@ -509,13 +518,7 @@ export function resolvePageSetup(
   return out
 }
 
-/** Rewrite one sectPr XML slice with a resolved page setup (headless store and section-break paragraphs). */
-export function applyResolvedPageSetup(sectPrXml: string, resolved: ResolvedPageSetup): string {
-  let xml = applySectionSettings(sectPrXml, resolved.settings)
-  if (resolved.titlePg !== undefined) xml = applyTitlePg(xml, resolved.titlePg)
-  if (resolved.pgNum) xml = applyPageNumType(xml, resolved.pgNum.fmt, resolved.pgNum.start)
-  return xml
-}
+export { applyResolvedPageSetup } from '../editor/apply-page-setup'
 
 export const SECTION_BREAK_TYPES: ReadonlyArray<SectionBreakType> = [
   'nextPage',
@@ -523,8 +526,3 @@ export const SECTION_BREAK_TYPES: ReadonlyArray<SectionBreakType> = [
   'evenPage',
   'oddPage',
 ]
-
-/** the sectPr a new section-break paragraph carries: the current section's, minus nothing (Word copies it whole) */
-export function sectionBreakParagraphXml(sectPrXml: string): string {
-  return `<w:p><w:pPr>${sectPrXml}</w:pPr></w:p>`
-}

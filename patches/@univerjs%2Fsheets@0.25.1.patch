@@ -1,0 +1,177 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+index 73d5e00..5b36a4c 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -1417,6 +1417,13 @@ let SheetRangeThemeModel = class SheetRangeThemeModel extends Disposable {
+ 				if (style) {
+ 					const newCell = !cell || cell === context.rawData ? { ...context.rawData } : cell;
+ 					newCell.themeStyle = style;
++					// Modified by GladOffice: a loaded cell holds "no fill" as an empty colour and the
++					// automatic font colour as black; a table's fill and font colour show over both
++					const own = context.workbook.getStyles().getStyleByCell(newCell);
++					if (style.bg && (own === null || own === void 0 ? void 0 : own.bg) && !own.bg.rgb) {
++						const { bg, cl, ...rest } = own;
++						newCell.s = cl && !(style.cl && cl.rgb === "#000000") ? { ...rest, cl } : rest;
++					}
+ 					return next(newCell);
+ 				}
+ 				return next(cell);
+@@ -1737,11 +1744,17 @@ const MoveColsMutation = {
+ 
+ //#endregion
+ //#region src/commands/mutations/remove-row-col.mutation.ts
++// Modified by GladOffice: a deleted line comes back at its own place with its size and hiding, also
++// when lines without any stood before it
++const linesByPlace = (info, start, end, lines) => {
++	for (let i = start; i <= end; i++) if (lines[i]) info[i - start] = lines[i];
++	return info;
++};
+ const RemoveRowsUndoMutationFactory = (params, worksheet) => {
+ 	const rowWrapper = worksheet.getRowManager().getRowData();
+ 	const rowInfo = {};
+ 	const range = params.range;
+-	const _rowInfo = concatMatrixArray(rowInfo, sliceMatrixArray(range.startRow, range.endRow, rowWrapper));
++	const _rowInfo = linesByPlace(rowInfo, range.startRow, range.endRow, rowWrapper);
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+@@ -1776,7 +1789,7 @@ const RemoveColMutationFactory = (accessor, params) => {
+ 	const columnWrapper = worksheet.getColumnManager().getColumnData();
+ 	const colInfo = {};
+ 	const range = params.range;
+-	const _colInfo = concatMatrixArray(colInfo, sliceMatrixArray(range.startColumn, range.endColumn, columnWrapper));
++	const _colInfo = linesByPlace(colInfo, range.startColumn, range.endColumn, columnWrapper);
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+@@ -1955,12 +1968,18 @@ const SetColDataMutation = {
+ 
+ //#endregion
+ //#region src/commands/mutations/set-col-visible.mutation.ts
++// Modified by GladOffice: Undo of "hide" shows, and of "show" hides, only the lines the edit
++// changed, never those of its ranges that were so before it
++const linesToUndo = (accessor, params, linesOf) => {
++	const sheet = accessor.get(IUniverInstanceService).getUniverSheetInstance(params.unitId).getSheetBySheetId(params.subUnitId);
++	return params.ranges.flatMap((range) => linesOf(sheet, range));
++};
+ const SetColHiddenUndoMutationFactory = (accessor, params) => {
+ 	if (accessor.get(IUniverInstanceService).getUniverSheetInstance(params.unitId) == null) throw new Error("universheet is null error!");
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+-		ranges: params.ranges
++		ranges: linesToUndo(accessor, params, (sheet, range) => sheet.getColumnManager().getVisibleCols(range.startColumn, range.endColumn).map(({ startColumn, endColumn }) => ({ ...range, startColumn, endColumn })))
+ 	};
+ };
+ const SetColHiddenMutation = {
+@@ -1985,7 +2004,7 @@ const SetColVisibleUndoMutationFactory = (accessor, params) => {
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+-		ranges: params.ranges
++		ranges: linesToUndo(accessor, params, (sheet, range) => sheet.getColumnManager().getHiddenCols(range.startColumn, range.endColumn).map(({ startColumn, endColumn }) => ({ ...range, startColumn, endColumn })))
+ 	};
+ };
+ const SetColVisibleMutation = {
+@@ -2462,7 +2481,7 @@ const SetRowVisibleUndoMutationFactory = (accessor, params) => {
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+-		ranges: params.ranges
++		ranges: linesToUndo(accessor, params, (sheet, range) => sheet.getRowManager().getHiddenRows(range.startRow, range.endRow).map(({ startRow, endRow }) => ({ ...range, startRow, endRow })))
+ 	};
+ };
+ const SetRowVisibleMutation = {
+@@ -2487,7 +2506,7 @@ const SetRowHiddenUndoMutationFactory = (accessor, params) => {
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+-		ranges: params.ranges
++		ranges: linesToUndo(accessor, params, (sheet, range) => sheet.getRowManager().getVisibleRows(range.startRow, range.endRow).map(({ startRow, endRow }) => ({ ...range, startRow, endRow })))
+ 	};
+ };
+ const SetRowHiddenMutation = {
+@@ -3086,12 +3105,8 @@ function validateDefinedName(name, options) {
+ 	const existingDefinedName = definedNamesService.getValueByName(unitId, name);
+ 	if (existingDefinedName && (id === null || id === void 0 || id.length === 0 || existingDefinedName.id !== id)) return "sheets.definedName.nameDuplicate";
+ 	if (superTableService.hasTable(unitId, name)) return "sheets.definedName.nameDuplicate";
+-	if (!Tools.isValidParameter(name) || isReferenceStringWithEffectiveColumn(name) || !Tools.isStartValidPosition(name) && !hasCJKText(name.substring(0, 1))) return "sheets.definedName.nameInvalid";
+-	const workbook = univerInstanceService.getUnit(unitId, UniverInstanceType.UNIVER_SHEET);
+-	if (!workbook) throw new Error(`Workbook not found for unitId: ${unitId}`);
+-	if (workbook.getSheets().some((sheet) => sheet.getName() === name)) return "sheets.definedName.nameSheetConflict";
++	if (/^([a-z]{1,3}\d+|r\d*c\d*|r|c|true|false)$/i.test(name) || !Tools.isValidParameter(name) || isReferenceStringWithEffectiveColumn(name) || !Tools.isStartValidPosition(name) && !hasCJKText(name.substring(0, 1))) return "sheets.definedName.nameInvalid";
+ 	if (formulaOrRefString.length === 0) return "sheets.definedName.formulaOrRefStringEmpty";
+-	if (functionService.hasExecutor(name.toUpperCase())) return "sheets.definedName.nameConflict";
+ 	return true;
+ }
+ 
+@@ -4960,7 +4975,6 @@ function createRangeIteratorWithSkipFilteredRows(sheet) {
+ 	}
+ 	return { forOperableEach };
+ }
+-const ignoreRangeThemeInterceptorFilter = (interceptor) => interceptor.id !== RangeThemeInterceptorId;
+ /**
+ * Copy the styles of a range of cells to another range. Used for insert row and insert column.
+ * @param worksheet
+@@ -4974,7 +4988,9 @@ const ignoreRangeThemeInterceptorFilter = (interceptor) => interceptor.id !== Ra
+ function copyRangeStyles(worksheet, startRow, endRow, startColumn, endColumn, isRow, sourceRangeIndex) {
+ 	const cellValue = {};
+ 	for (let row = startRow; row <= endRow; row++) for (let column = startColumn; column <= endColumn; column++) {
+-		const cell = isRow ? worksheet.getCellWithFilteredInterceptors(sourceRangeIndex, column, IgnoreRangeThemeInterceptorKey, ignoreRangeThemeInterceptorFilter) : worksheet.getCellWithFilteredInterceptors(row, sourceRangeIndex, IgnoreRangeThemeInterceptorKey, ignoreRangeThemeInterceptorFilter);
++		// Modified by GladOffice: an inserted row or column takes its neighbour's own format, not
++		// what a rule shows there
++		const cell = isRow ? worksheet.getCellRaw(sourceRangeIndex, column) : worksheet.getCellRaw(row, sourceRangeIndex);
+ 		if (!cell || !cell.s) continue;
+ 		if (!cellValue[row]) cellValue[row] = {};
+ 		cellValue[row][column] = { s: cell.s };
+@@ -17271,10 +17287,12 @@
+ 			const copyDataInType = copyDataPiece[type];
+ 			if (!copyDataInType) return;
+ 			copyDataInType.forEach((copySquad) => {
+-				const s = getLenS(copySquad.index, rsd);
++				// Modified by GladOffice: a partial repeat starts at the end of the block, across value types.
++				const index = rsd && (direction === Direction.UP || direction === Direction.LEFT) ? copySquad.index.map((i) => (i + rsd) % csLen).sort((a, b) => a - b) : copySquad.index;
++				const s = getLenS(index, rsd);
+ 				const len = copySquad.index.length * num + s;
+ 				const arrData = this._applyFunctions(copySquad, len, direction, applyType, customApplyFunctions, copyDataPiece, location);
+-				const arrIndex = getDataIndex(csLen, asLen, copySquad.index);
++				const arrIndex = getDataIndex(csLen, asLen, index);
+ 				applyDataInTypes[type].push({
+ 					data: arrData,
+ 					index: arrIndex
+@@ -17291,18 +17309,11 @@
+ 	_applyFunctions(copySquad, len, direction, applyType, customApplyFunctions, copyDataPiece, location) {
+ 		const { data } = copySquad;
+ 		const isReverse = direction === Direction.UP || direction === Direction.LEFT;
+-		if (applyType === "COPY") {
+-			const custom = customApplyFunctions === null || customApplyFunctions === void 0 ? void 0 : customApplyFunctions["COPY"];
+-			if (custom) return custom(copySquad, len, direction, copyDataPiece, location);
+-			isReverse && data.reverse();
+-			return fillCopy(data, len);
+-		}
+-		if (applyType === "SERIES") {
+-			const custom = customApplyFunctions === null || customApplyFunctions === void 0 ? void 0 : customApplyFunctions["SERIES"];
+-			if (custom) return custom(copySquad, len, direction, copyDataPiece);
+-			isReverse && data.reverse();
+-			if (customApplyFunctions === null || customApplyFunctions === void 0 ? void 0 : customApplyFunctions["COPY"]) return customApplyFunctions["COPY"](copySquad, len, direction, copyDataPiece, location);
+-			return fillCopy(data, len);
++		if (applyType === "COPY" || applyType === "SERIES") {
++			// Series rules reverse their input in place. Refill needs the original order.
++			if (applyType === "SERIES" && customApplyFunctions.SERIES) return customApplyFunctions.SERIES(isReverse ? { ...copySquad, data: data.slice() } : copySquad, len, direction, copyDataPiece);
++			if (customApplyFunctions.COPY) return customApplyFunctions.COPY(copySquad, len, direction, copyDataPiece, location);
++			return isReverse ? fillCopy(data.slice().reverse(), len).reverse() : fillCopy(data, len);
+ 		}
+ 		if (applyType === "ONLY_FORMAT") {
+ 			const custom = customApplyFunctions === null || customApplyFunctions === void 0 ? void 0 : customApplyFunctions["ONLY_FORMAT"];
+@@ -17337,1 +17348,1 @@
+-			bArray.forEach((b) => {
++			bArray.forEach((b, i) => {
+@@ -17346,1 +17357,1 @@
+-					last.index.push(b - bArray[0]);
++					last.index.push(i);
+@@ -17351,1 +17362,1 @@
+-						index: [b - bArray[0]]
++						index: [i]
+@@ -17355,1 +17366,1 @@
+-						index: [b - bArray[0]]
++						index: [i]

@@ -645,22 +645,23 @@ export function applySlideOp(
     }
     case 'applyHeaderFooter': {
       const pages = op.page === undefined ? doc.pages : [doc.pages[pageIndex(doc, op.page)]!]
-      // what the (first) slide shows is the dialog's starting point
-      const now = footerOf(pages[0]!)
-      const options: FooterOptions = {
-        date:
-          op.date === undefined
-            ? now.date
-            : op.date === false
-              ? false
-              : op.date === 'auto'
-                ? { auto: true }
-                : { auto: false, text: op.date },
-        number: op.slideNumber ?? now.number,
-        footer: op.footer ?? now.footer,
-        notOnTitle: op.notOnTitle ?? now.notOnTitle,
+      for (const page of pages) {
+        const now = footerOf(page)
+        const options: FooterOptions = {
+          date:
+            op.date === undefined
+              ? now.date
+              : op.date === false
+                ? false
+                : op.date === 'auto'
+                  ? { auto: true }
+                  : { auto: false, text: op.date },
+          number: op.slideNumber ?? now.number,
+          footer: op.footer ?? now.footer,
+          notOnTitle: op.notOnTitle ?? now.notOnTitle,
+        }
+        applyFooter(doc, [page], options)
       }
-      applyFooter(doc, pages, options)
       return { op: op.op, changed: pages.length }
     }
     case 'addSection': {

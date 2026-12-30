@@ -196,7 +196,9 @@ function numbers(text: string, decimal: Decimal = decimalOf(text)): Found[] {
   return out
 }
 
-const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ')
+const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(
+  ' ',
+)
 
 /** Common words that tell Latin-script languages apart. */
 const LATIN_WORDS: Record<string, string> = {
@@ -208,13 +210,27 @@ const LATIN_WORDS: Record<string, string> = {
   it: 'il gli della delle per che di sono nel alla anche',
   nl: 'het een van voor met op zijn wij niet ook',
 }
-const SCRIPTS = ['Latin', 'Han', 'Hiragana', 'Katakana', 'Hangul', 'Cyrillic', 'Arabic', 'Hebrew', 'Greek', 'Thai', 'Devanagari']
+const SCRIPTS = [
+  'Latin',
+  'Han',
+  'Hiragana',
+  'Katakana',
+  'Hangul',
+  'Cyrillic',
+  'Arabic',
+  'Hebrew',
+  'Greek',
+  'Thai',
+  'Devanagari',
+]
 /**
  * A cheap guess at a text's language: its dominant script, and for Latin script a vote of
  * common words ("Latin" alone when unsure).
  */
 function languageOf(text: string): string {
-  const counts = SCRIPTS.map((name) => (text.match(new RegExp(`\\p{Script=${name}}`, 'gu')) ?? []).length)
+  const counts = SCRIPTS.map(
+    (name) => (text.match(new RegExp(`\\p{Script=${name}}`, 'gu')) ?? []).length,
+  )
   const kana = counts[2]! + counts[3]!
   const top = SCRIPTS[counts.indexOf(Math.max(...counts))]!
   if (top !== 'Latin') return kana && (top === 'Han' || kana >= counts[1]!) ? 'Japanese' : top
@@ -235,7 +251,8 @@ function otherLanguage(a: string, b: string): boolean {
 
 /** The facts the user gave that the pages should show: prices, dates, URLs, quoted names, tiers, listed items. */
 function givenFacts(given: string, decimal: Decimal) {
-  const facts: { type: string; value: string; nums?: number[]; month?: number; year?: number }[] = []
+  const facts: { type: string; value: string; nums?: number[]; month?: number; year?: number }[] =
+    []
   for (const n of numbers(given, decimal))
     if (n.money) facts.push({ type: 'price', value: n.raw, nums: n.values })
   for (const m of given.matchAll(new RegExp(`${MONTH}\\s*,?\\s*(\\d{4})`, 'gi')))
@@ -344,7 +361,9 @@ export function factCheck(pages: readonly string[], given: string): FactCheck {
         (t) =>
           // month names are English: in another language the year stands for the date
           (foreign ||
-            [...t.matchAll(new RegExp(MONTH, 'gi'))].some((m) => monthIndex(m[1]!) === fact.month)) &&
+            [...t.matchAll(new RegExp(MONTH, 'gi'))].some(
+              (m) => monthIndex(m[1]!) === fact.month,
+            )) &&
           (t.includes(String(fact.year)) || t.includes(`'${String(fact.year).slice(2)}`)),
       )
     else if (fact.type === 'item') {
@@ -428,8 +447,8 @@ export function keepFixes(
 }
 
 /** a word's edges in any script (`\b` knows only ASCII letters: "método" ends in "todo") */
-const W0 = String.raw`(?<![\p{L}\p{N}_])`
-const W1 = String.raw`(?![\p{L}\p{N}_])`
+const W0 = String.raw`(?<![\p{L}\p{M}\p{N}_])`
+const W1 = String.raw`(?![\p{L}\p{M}\p{N}_])`
 
 /**
  * Visible text that is a note to the maker, not content (docs/spec/ai.md, Design review):
@@ -439,7 +458,7 @@ const W1 = String.raw`(?![\p{L}\p{N}_])`
  */
 export const LEFTOVER_TEXT = new RegExp(
   [
-    String.raw`${W0}insert\s+(?:[\p{L}\p{N}_]+\s+){0,2}(?:photos?|images?|pictures?|logos?|screenshots?|illustrations?|graphics?|videos?|icons?|maps?|charts?)${W1}`,
+    String.raw`${W0}insert\s+(?:[\p{L}\p{M}\p{N}_]+\s+){0,2}(?:photos?|images?|pictures?|logos?|screenshots?|illustrations?|graphics?|videos?|icons?|maps?|charts?)${W1}`,
     String.raw`${W0}(?:add|place|drop|put|paste|upload)\s+(?:an?\s+|the\s+|your\s+)?(?:photo|image|picture|logo|screenshot|illustration|graphic)\s+(?:here|of)${W1}`,
     String.raw`${W0}(?:photo|image|picture|logo|screenshot)\s+(?:frame|placeholder|goes\s+here|here)${W1}`,
     String.raw`${W0}placeholder${W1}`,

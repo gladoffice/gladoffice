@@ -19,21 +19,7 @@ import {
   subtotalFormula,
   subtotalGroups,
 } from '@gladoffice/sheets-core/outline-subtotal'
-import {
-  appendSymbol,
-  type AdvancedFilterColumn,
-  type AdvancedFilterCriteria,
-} from './dialog-models'
-import {
-  buildLabelMatrix,
-  type ConsolidateLabel,
-  buildPositionMatrix,
-  parseConsolidateReference,
-  targetOverlapsSource,
-  type ConsolidateArea,
-  type ConsolidateConfig,
-  type OutputCell,
-} from './consolidate'
+import { appendSymbol, type AdvancedFilterColumn } from './dialog-models'
 import {
   isSheetRemoved,
   journalSize,
@@ -41,16 +27,17 @@ import {
   removeStructuralOp,
   type StructuralJournalOp,
 } from './edit-journal'
-import { beginUndoBatch } from './undo-batch'
+import { beginUndoBatch, inOneStep } from './undo-batch'
+import { nameAtActiveCell, tableAndDefinedNames } from './workbook-names'
 import { resolveGoToRef, type GoToNameEntry } from './goto'
 import { getLang, t } from './i18n/locale'
 import { regionCsvCell } from './region-typing'
+import { subtotalFailure } from './sheet-gates'
 import { inferContinuousRegion } from './table-actions'
 import {
   a1RangeRef,
   a1RowRangeRef,
   advancedFilterColumnOptions,
-  applyFilterCriteria,
   columnLetter,
   loadVisibleRange,
   sheetOutline,
@@ -113,24 +100,21 @@ type CsvModule = typeof import('@gladoffice/xlsx-gateway/glad/csv-import')
  */
 export function csvImportValues(
   text: string,
-  { isNumericCell, parseCsv, parseCsvAuto }: CsvModule,
+  { parseCsv, parseCsvAuto }: CsvModule,
   date1904: boolean,
   { delimiter, decimal }: CsvChoice = {},
 ): ICellData[][] | null {
   const formats = regionCsvFormats(decimal)
   const rows =
     delimiter === undefined
-      ? parseCsvAuto(text, formats?.decimal === ',').rows
+      ? parseCsvAuto(text, formats.decimal === ',').rows
       : parseCsv(text, delimiter)
   const columns = rows.reduce((width, row) => Math.max(width, row.length), 0)
   if (rows.length * columns > CSV_IMPORT_MAX_CELLS) return null
   return rows.map((row) =>
     Array.from({ length: columns }, (_, index) => {
       const cell = row[index] ?? ''
-      return (
-        regionCsvCell(cell, date1904, formats) ??
-        (isNumericCell(cell.trim()) ? { v: Number(cell) } : { v: cell, t: CellValueType.STRING })
-      )
+      return regionCsvCell(cell.trim(), date1904, formats) ?? { v: cell, t: CellValueType.STRING }
     }),
   )
 }
@@ -246,7 +230,7 @@ export function goToReference(ctx: DataToolsContext, ref: string): string | null
 export function listDefinedNames(ctx: DataToolsContext): GoToNameEntry[] {
   return univerDefinedNames(ctx.univerRef.current).map((defined) => ({
     name: defined.getName(),
-    ref: defined.getFormulaOrRefString(),
+    ref: nameAtActiveCell(ctx.univerRef.current, defined.getFormulaOrRefString()),
   }))
 }
 
@@ -290,10 +274,12 @@ function definedNameFromLabel(label: string): string | null {
 /// the selection's top row) or per row (labels in its left column). The
 /// defined-name mutation listener journals each insert.
 export function handleCreateNamesFromSelection(ctx: DataToolsContext, mode: 'top' | 'left'): void {
-  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
+  const runtime = ctx.univerRef.current
+  const state = ctx.lazyWorkbookRef.current
+  const workbook = runtime?.univerAPI.getActiveWorkbook()
   const worksheet = workbook?.getActiveSheet()
   const selection = workbook?.getActiveRange()?.getRange()
-  if (!workbook || !worksheet || !selection) {
+  if (!runtime || !state || !workbook || !worksheet || !selection) {
     ctx.setMessage(t('appSelectCellFirst'))
     return
   }
@@ -342,9 +328,7 @@ export function handleCreateNamesFromSelection(ctx: DataToolsContext, mode: 'top
   // without error; a second entry with the same name fails the next save.
   // Dedupe here — against existing names and within the batch, both
   // case-insensitive like Excel.
-  const taken = new Set(
-    univerDefinedNames(ctx.univerRef.current).map((defined) => defined.getName().toLowerCase()),
-  )
+  const taken = new Set(tableAndDefinedNames(runtime, state).map((name) => name.toLowerCase()))
   let created = 0
   let skipped = 0
   for (const entry of entries) {
@@ -402,27 +386,6 @@ export function openAdvancedFilterDialog(ctx: DataToolsContext): void {
   ctx.openAdvancedFilter(advancedFilterColumnOptions(worksheet, filter))
 }
 
-/// The Advanced Filter dialog's OK: lands through the same
-/// applyFilterCriteria path as the AI op set_filter_criteria.
-export function handleApplyAdvancedFilter(
-  ctx: DataToolsContext,
-  criteria: AdvancedFilterCriteria,
-): string | null {
-  const worksheet = ctx.univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()
-  const filter = worksheet?.getFilter()
-  if (!worksheet || !filter) return t('appAdvFilterGone')
-  const startColumn = filter.getRange().getRange().startColumn
-  try {
-    applyFilterCriteria(worksheet, columnLabel(startColumn + criteria.colId), {
-      customs: { and: criteria.and, filters: criteria.filters },
-    })
-  } catch (error: unknown) {
-    return error instanceof Error ? error.message : t('appAdvFilterFailed')
-  }
-  ctx.setMessage(t('appAdvFilterApplied'))
-  return null
-}
-
 export function handleCreateSubtotal(
   ctx: DataToolsContext,
   config: {
@@ -437,6 +400,10 @@ export function handleCreateSubtotal(
   const worksheet = workbook?.getActiveSheet()
   const range = workbook?.getActiveRange()
   if (!workbook || !worksheet || !range) return t('appSelectSourceRangeFirst')
+  // a refused insert does not stop the total rows, which would go over the data
+  const state = ctx.lazyWorkbookRef.current
+  const refusal = state && subtotalFailure(state, worksheet.getSheetId())
+  if (refusal) return refusal.messageKey ? t(refusal.messageKey) : refusal.reason
   const result = insertSubtotals(
     runtime,
     worksheet,
@@ -528,96 +495,6 @@ export function insertSubtotals(
     undoBatch.settle()
   }
   return { ok: true, groups: groups.length }
-}
-
-export function consolidateDefaultReference(ctx: DataToolsContext): string {
-  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
-  const worksheet = workbook?.getActiveSheet()
-  const range = workbook?.getActiveRange()
-  if (!worksheet || !range || (range.getHeight() === 1 && range.getWidth() === 1)) return ''
-  const name = worksheet.getSheetName()
-  const prefix = /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : `'${name.replaceAll("'", "''")}'`
-  return `${prefix}!${range.getA1Notation()}`
-}
-
-export function handleCreateConsolidate(
-  ctx: DataToolsContext,
-  config: ConsolidateConfig,
-): string | null {
-  const runtime = ctx.univerRef.current
-  if (!runtime) return t('appWorkbookNotReady')
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  const worksheet = workbook?.getActiveSheet()
-  const active = workbook?.getActiveRange()
-  if (!workbook || !worksheet || !active) return t('appSelectTargetCellFirst')
-  const activeSheetName = worksheet.getSheetName()
-  const sheets = workbook.getSheets()
-  const areas: ConsolidateArea[] = []
-  const sources: UniverWorksheet[] = []
-  for (const reference of config.references) {
-    const parsed = parseConsolidateReference(reference)
-    if (!parsed) return t('appConsolidateBadRef', { ref: reference })
-    const name = parsed.sheetName ?? activeSheetName
-    const source = sheets.find((sheet) => sheet.getSheetName().toLowerCase() === name.toLowerCase())
-    if (!source) return t('appNoSheetNamed', { name })
-    sources.push(source)
-    areas.push({
-      sheetName: source.getSheetName(),
-      startRow: parsed.range.startRow,
-      startColumn: parsed.range.startColumn,
-      rows: parsed.range.endRow - parsed.range.startRow + 1,
-      columns: parsed.range.endColumn - parsed.range.startColumn + 1,
-    })
-  }
-  const target = { row: active.getRow(), column: active.getColumn() }
-  let matrix: OutputCell[][]
-  if (config.leftLabels) {
-    const areaLabels = areas.map((area, index) =>
-      (
-        sources[index]?.getRange(area.startRow, area.startColumn, area.rows, 1).getValues() ?? []
-      ).map((row) => row?.[0] as ConsolidateLabel),
-    )
-    const built = buildLabelMatrix(config.fn, areas, areaLabels, target)
-    if (typeof built === 'string') return built
-    matrix = built
-  } else {
-    matrix = buildPositionMatrix(config.fn, areas)
-  }
-  const columns = matrix[0]?.length ?? 0
-  if (matrix.length === 0 || columns === 0) return t('appConsolidateEmptySources')
-  if (
-    targetOverlapsSource(areas, activeSheetName, {
-      ...target,
-      rows: matrix.length,
-      columns,
-    })
-  ) {
-    return t('appConsolidateOverlap')
-  }
-  try {
-    worksheet
-      .getRange(target.row, target.column, matrix.length, columns)
-      .setValues(
-        matrix.map((line) =>
-          line.map((cell) =>
-            cell.f !== undefined
-              ? { f: cell.f }
-              : { v: cell.v ?? null, ...(cell.t !== undefined ? { t: cell.t } : {}) },
-          ),
-        ),
-      )
-  } catch (error: unknown) {
-    return error instanceof Error ? error.message : t('appConsolidateWriteFailed')
-  }
-  ctx.setMessage(
-    t('appConsolidateDone', {
-      count: areas.length,
-      cell: `${columnLetter(target.column)}${target.row + 1}`,
-      rows: matrix.length,
-      columns,
-    }),
-  )
-  return null
 }
 
 /// Outline groups: level edits journal directly (Univer has no outline
@@ -804,13 +681,15 @@ export function handleFormatAsTable(ctx: DataToolsContext, style: string): void 
     }
   }
   try {
-    applyAiTableAdd(runtime, state, {
-      op: 'add_table',
-      sheetId,
-      range: `${columnLabel(startColumn)}${startRow + 1}:${columnLabel(endColumn)}${endRow + 1}`,
-      style,
-      bandedRows: true,
-    })
+    inOneStep(runtime, state, () =>
+      applyAiTableAdd(runtime, state, {
+        op: 'add_table',
+        sheetId,
+        range: `${columnLabel(startColumn)}${startRow + 1}:${columnLabel(endColumn)}${endRow + 1}`,
+        style,
+        bandedRows: true,
+      }),
+    )
     ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} a new table`)
     ctx.setMessage(t('appTableCreated'))
   } catch (error: unknown) {

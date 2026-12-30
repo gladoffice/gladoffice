@@ -15,7 +15,7 @@ import ContactsView from './ContactsView.svelte'
 export async function openCalendar(file: OfficeFile, context: EditorContext): Promise<Viewer> {
   const source = await fileText(file.bytes)
   const isCalendar = /^BEGIN:VCALENDAR/im.test(source)
-  const events = isCalendar ? parseIcs(source).events : []
+  const { events, todos } = isCalendar ? parseIcs(source) : { events: [], todos: 0 }
   // a calendar that holds no event and never ends is not one (viewers.md, The viewer frame)
   const broken = isCalendar && !events.length && !/^END:VCALENDAR/im.test(source)
   if (broken || (!isCalendar && !/^BEGIN:VCARD/im.test(source))) {
@@ -55,6 +55,7 @@ export async function openCalendar(file: OfficeFile, context: EditorContext): Pr
             target,
             props: {
               events,
+              todos,
               get lang() {
                 return state.lang
               },
@@ -79,7 +80,9 @@ export async function openCalendar(file: OfficeFile, context: EditorContext): Pr
     },
     converters,
     reader: () =>
-      import('./reader').then((m) => m.calendarReader(isCalendar ? { events } : { contacts })),
+      import('./reader').then((m) =>
+        m.calendarReader(isCalendar ? { events, todos } : { contacts }),
+      ),
     setLang: (lang) => void setLang(lang),
   }
 }

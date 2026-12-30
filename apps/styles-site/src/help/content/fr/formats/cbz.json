@@ -37,7 +37,7 @@
           "text": "[L’application Livre numérique](apps/ebook) affiche une image par page, dans l’ordre des noms en interprétant les nombres comme nombres : `page2` précède donc `page10`."
         },
         {
-          "text": "Les pages peuvent être en JPEG, PNG, GIF, BMP, WebP, SVG ou AVIF. La recherche d’extensions se fait en minuscules : une image nommée `PAGE01.JPG` est donc ignorée."
+          "text": "Les pages peuvent être en JPEG, PNG, GIF, BMP, WebP, SVG, JPEG XL ou AVIF. Les extensions en majuscules comme `PAGE01.JPG` fonctionnent aussi."
         },
         {
           "text": "La première page est la couverture, et le nom de fichier est le titre. `ComicInfo.xml` n’est pas lu."

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Convert tab actions: PDF to images, text and Office files, image extraction, OCR. */
 import { isPlatformCancellation } from '@gladoffice/platform/errors';
+import { pictureName } from '@gladoffice/platform/export-settings';
 import { untilAborted } from '@gladoffice/platform/worker-task';
 import { showToast } from '@gladoffice/ui/toast-bus';
 import { zipSync } from 'fflate';
@@ -11,6 +12,7 @@ import {
   encodeRgbaAsPng,
   type ExtractImagesOptions,
 } from '@/engine/convert';
+import { droppedAnnotations } from '@/engine/convert/losses';
 import { getPlatform, type Platform } from '@/platform';
 import { onPages } from '@/app/document/edits';
 import { openDocumentWorker } from '@/app/render/pageMirror';
@@ -113,6 +115,17 @@ export function ocrDoneToast(result: OcrResult): { text: string; kind: 'success'
   };
 }
 
+/** 1, 2, 3, 5 as "1-3, 5" */
+function pageList(pages: number[]): string {
+  const runs: number[][] = [];
+  for (const page of pages) {
+    const run = runs.at(-1);
+    if (run?.at(-1) === page - 1) run[1] = page;
+    else runs.push([page]);
+  }
+  return runs.map((run) => run.join('-')).join(', ');
+}
+
 export const convertActions = {
   /** Rebuild the document as an editable Word, PowerPoint or Excel file, in the browser. */
   async toOffice(
@@ -122,13 +135,21 @@ export const convertActions = {
     const source = await captureCopySource();
     if (!source) return false;
     // An unencrypted copy: the converter never needs the document password.
-    const bytes = await readDocument('toOffice', (doc) => doc.saveWithoutSecurity());
-    if (!bytes || !source.isCurrent()) return false;
+    const read = await readDocument('toOffice', (doc) => ({
+      bytes: doc.saveWithoutSecurity(),
+      dropped: Object.values(droppedAnnotations(doc)).reduce((sum, count) => sum + count, 0),
+    }));
+    if (!read || !source.isCurrent()) return false;
+    const { bytes, dropped } = read;
     const result = await withCancellableBusy('toOffice', async (options) => {
       // Loaded on first use: the converter and its worker, and the OCR language map, stay out
       // of the editor's first download.
-      const [{ pdfToOffice }, { ocrLanguagesFor }] = await untilAborted(
-        Promise.all([import('@/engine/convert/office'), import('@gladoffice/i18n/ocr-languages')]),
+      // (each taken from its import: check:dead-code does not see a name taken from untilAborted)
+      const [pdfToOffice, { ocrLanguagesFor }] = await untilAborted(
+        Promise.all([
+          import('@/engine/convert/office').then((m) => m.pdfToOffice),
+          import('@gladoffice/i18n/ocr-languages'),
+        ]),
         options.signal,
       );
       return pdfToOffice(bytes, target, {
@@ -141,7 +162,14 @@ export const convertActions = {
       });
     });
     if (!result || !source.isCurrent()) return false;
-    if (result.scanned) showToast(t('convert.scannedNotice'), 'info');
+    const pages = pageList(result.asPictures);
+    const notes = [
+      // an Excel file holds no page images
+      result.scanned && target !== 'xlsx' && t('convert.scannedNotice'),
+      pages && t(target === 'xlsx' ? 'convert.pagesLeftOut' : 'convert.pagesAsImages', { pages }),
+      dropped && t('convert.commentsLeftOut', { count: dropped }),
+    ].filter(Boolean);
+    if (notes.length) showToast(notes.join('\n'), 'info');
     const label = target === 'docx' ? 'Word' : target === 'xlsx' ? 'Excel' : 'PowerPoint';
     return (
       await (dest.deliver ?? saveAs)(`${source.name}.${target}`, result.bytes, [
@@ -159,6 +187,7 @@ export const convertActions = {
     onProgress?: ExportProgress;
     /** every page in one zip `<name>-<zipSuffix>.zip`, even one page (conversions.md 10.7) */
     zipSuffix?: string;
+    batchPng?: boolean;
     /** JPEG or nothing: no PNG when the browser cannot encode JPEG */
     requireJpeg?: boolean;
   }): Promise<boolean> {
@@ -180,7 +209,11 @@ export const convertActions = {
             throw new Error('This browser cannot encode JPEG pictures.');
           const ext = bytes ? 'jpg' : 'png';
           if (!bytes) bytes = await encodeRgbaAsPng({ rgba, width: p.width, height: p.height });
-          out[`${source.name}-${p.pageIndex + 1}.${ext}`] = bytes;
+          const name =
+            opts.batchPng && opts.pages.length > 1
+              ? pictureName(source.name, ext, p.pageIndex, opts.pages.length)
+              : `${source.name}-${p.pageIndex + 1}.${ext}`;
+          out[name] = bytes;
         },
         (done, total) => {
           ui.setBusyDetail(`${done} / ${total}`);
@@ -306,7 +339,14 @@ export const convertActions = {
         // Loaded on first use, with tesseract.js.
         const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
           await untilAborted(
-            Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]),
+            Promise.all([
+              import('@/engine/ocr').then(({ ocrPages, createOcrRenderer, workerOcrRenderer }) => ({
+                ocrPages,
+                createOcrRenderer,
+                workerOcrRenderer,
+              })),
+              import('@gladoffice/ocr/browser-assets'),
+            ]),
             cancel.signal,
           );
         // the warm PDFium worker renders: its copy of the open document when that is the
@@ -345,7 +385,7 @@ export const convertActions = {
         nothing = result.pagesProcessed === 0;
         if (nothing) throw new DocumentOpCancelled();
       },
-      opts.guard,
+      { ...opts.guard, writesPages: true },
     );
     return ok || nothing ? result : null;
   },

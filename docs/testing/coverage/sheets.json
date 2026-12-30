@@ -237,7 +237,8 @@
     {
       "id": "sheet-ops",
       "files": [
-        "packages/xlsx-gateway/src/domain/workbook-dsl.ts"
+        "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+        "packages/xlsx-gateway/src/glad/dsl-schemas.ts"
       ],
       "pattern": "(?:op|type): z\\.literal\\('([a-z_]+)'\\)",
       "prefix": "op.",
@@ -822,7 +823,7 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name and delete_defined_name change the workbook names and mark the save",
-        "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name refuses a name that is a function name",
+        "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name refuses a name that is a cell and takes one spelled like a function",
         "apps/sheets/tests/editor-ops-layout.test.ts › Undo after add_defined_name removes the name from the workbook and the save"
       ],
       "status": "covered"
@@ -1192,6 +1193,17 @@
       "status": "covered"
     },
     {
+      "id": "editor-op.move_range",
+      "surface": "ai-op",
+      "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
+      "tests": [
+        "apps/sheets/tests/undo-delete-save.test.ts › assistant moves overlapping cells before replacing text and saves their references",
+        "apps/sheets/tests/undo-delete-save.test.ts › assistant moves a merge by one column",
+        "apps/sheets/tests/undo-delete-save.test.ts › assistant rolls back a move before a split merge"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-op.move_sheet",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
@@ -1205,7 +1217,8 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/ribbon-loaded-structure.test.ts › sheet-protect protects the ACTIVE sheet for the save and a second click takes it back"
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › sheet-protect protects the ACTIVE sheet for the save and a second click takes it back",
+        "apps/sheets/tests/protect-sheet-save.test.ts › a save writes the permissions of protectSheet beside those the dialog starts with"
       ],
       "status": "covered"
     },
@@ -1216,6 +1229,15 @@
       "tests": [
         "apps/sheets/tests/shared-agent-ops.test.ts › protectWorkbook records the structure lock for the save and undoes with the run",
         "e2e/web/sheets-agent-ops.spec.ts › editor operations an AI run applies survive Save As and reopening"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-op.reapply_filter",
+      "surface": "ai-op",
+      "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
+      "tests": [
+        "apps/sheets/tests/table-filters.test.ts › a filter that waits moves with an inserted row and hides anew when it is reapplied"
       ],
       "status": "covered"
     },
@@ -1691,16 +1713,6 @@
       "status": "covered"
     },
     {
-      "id": "key.cell-editor-undo",
-      "surface": "shortcut",
-      "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "tests": [
-        "e2e/web/sheets-focus.spec.ts › Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; Ctrl+Y redoes",
-        "apps/sheets/tests/excel-shortcuts.test.ts › undo stops at the text the cell was loaded with"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "key.delete-cells",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
@@ -1840,7 +1852,18 @@
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
       "tests": [
         "e2e/web/sheets-focus.spec.ts › Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; Ctrl+Y redoes",
-        "apps/sheets/tests/excel-shortcuts.test.ts › Shift redo works on the grid and in the cell editor, not outside the workbook"
+        "apps/sheets/tests/excel-shortcuts.test.ts › Shift redo works on the grid and while a cell is edited, not outside the workbook"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.univer.UndoCommand",
+      "surface": "shortcut",
+      "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
+      "tests": [
+        "e2e/web/sheets-focus.spec.ts › Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; Ctrl+Y redoes",
+        "e2e/web/sheets-focus.spec.ts › Sheets Undo pressed while the keyboard composes takes back that word, never the loading of the cell",
+        "apps/sheets/tests/excel-shortcuts.test.ts › Undo by any way ends the word being composed, and never takes back the loading of the cell"
       ],
       "status": "covered"
     },
@@ -1971,7 +1994,7 @@
     {
       "id": "op.apply_cell_style",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › applies a gallery cell style headless as its format patches"
       ],
@@ -1980,7 +2003,7 @@
     {
       "id": "op.autofit_col_width",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › refuses the autofit ops headless: only the editor measures text"
       ],
@@ -1990,7 +2013,7 @@
     {
       "id": "op.autofit_row_height",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › refuses the autofit ops headless: only the editor measures text"
       ],
@@ -2000,7 +2023,7 @@
     {
       "id": "op.calculate",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/guide.test.ts › lists every supported sheet op in exactly one group and every refused op as unavailable"
       ],
@@ -2072,7 +2095,7 @@
     {
       "id": "op.delete_cells",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › refuses editor-only ops with the reason and points to the app"
       ],
@@ -2181,7 +2204,7 @@
     {
       "id": "op.edit_pivot",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/guide.test.ts › lists every supported sheet op in exactly one group and every refused op as unavailable"
       ],
@@ -2240,7 +2263,7 @@
     {
       "id": "op.goal_seek",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/guide.test.ts › lists every supported sheet op in exactly one group and every refused op as unavailable"
       ],
@@ -2250,7 +2273,7 @@
     {
       "id": "op.group_cols",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/guide.test.ts › lists every supported sheet op in exactly one group and every refused op as unavailable"
       ],
@@ -2260,7 +2283,7 @@
     {
       "id": "op.group_rows",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › refuses editor-only ops with the reason and points to the app"
       ],
@@ -2270,7 +2293,7 @@
     {
       "id": "op.insert_cells",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › refuses editor-only ops with the reason and points to the app"
       ],
@@ -2330,16 +2353,26 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "packages/cli/tests/xlsx-gateway-ops.test.ts › manages defined names, protection and sheet tabs",
-        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protectSheet changes only the named Archive sheet and false removes saved protection"
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protectSheet changes only the named Archive sheet and false removes saved protection",
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protectSheet writes what stays permitted, and a later op without allow keeps it"
       ],
       "status": "covered"
     },
     {
       "id": "op.protect_workbook",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › protects and unprotects the workbook structure headless"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.reapply_filter",
+      "surface": "ai-op",
+      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "tests": [
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › two tables of a sheet keep their own filters: set with their table, changed, reapplied, cleared"
       ],
       "status": "covered"
     },
@@ -2356,7 +2389,7 @@
     {
       "id": "op.remove_duplicates",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › removes duplicate rows headless and moves the kept rows up"
       ],
@@ -2375,7 +2408,7 @@
     {
       "id": "op.set_allow_edit_ranges",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › refuses editor-only ops with the reason and points to the app"
       ],
@@ -2385,7 +2418,7 @@
     {
       "id": "op.set_calculation_mode",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/guide.test.ts › lists every supported sheet op in exactly one group and every refused op as unavailable"
       ],
@@ -2534,7 +2567,7 @@
     {
       "id": "op.set_tab_color",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › colors a sheet tab headless and removes the color"
       ],
@@ -2543,7 +2576,7 @@
     {
       "id": "op.set_theme",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/guide.test.ts › lists every supported sheet op in exactly one group and every refused op as unavailable"
       ],
@@ -2559,14 +2592,16 @@
         "apps/sheets/tests/workbook-transactions.test.ts › sorts a range into per-cell changes with CAS protection",
         "packages/xlsx-gateway/tests/sort-range.test.ts › sortRange sorts ties on byColumn by the thenBy keys in order",
         "packages/xlsx-gateway/tests/sort-range.test.ts › sortRange refuses a thenBy key outside the range or used twice",
-        "packages/cli/tests/xlsx.test.ts › sortRange with thenBy moves row-local formulas with their rows headless"
+        "packages/cli/tests/xlsx.test.ts › sortRange with thenBy moves row-local formulas with their rows headless",
+        "packages/cli/tests/xlsx-moved-cells.test.ts › sortRange takes the formats of the cells along, also those the batch gave before it",
+        "packages/cli/tests/xlsx-moved-cells.test.ts › sortRange takes notes and links along, and leaves rules where they are"
       ],
       "status": "covered"
     },
     {
       "id": "op.subtotal",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › refuses editor-only ops with the reason and points to the app"
       ],
@@ -2576,7 +2611,7 @@
     {
       "id": "op.text_to_columns",
       "surface": "ai-op",
-      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › refuses editor-only ops with the reason and points to the app"
       ],
@@ -5168,7 +5203,7 @@
       "tests": [
         "apps/sheets/tests/chrome-a11y.test.ts › the checklist still toggles the aggregates",
         "apps/sheets/tests/status-bar-stats.test.ts › toggles a function on and off, keeping canonical order",
-        "apps/sheets/tests/status-bar-stats.test.ts › filters upstream values to the ticked functions and keeps the pattern"
+        "apps/sheets/tests/status-bar-stats.test.ts › three numbers show the ticked statistics, whichever they are"
       ],
       "status": "covered"
     },

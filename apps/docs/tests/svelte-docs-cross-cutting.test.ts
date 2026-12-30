@@ -167,6 +167,17 @@ async function ui() {
   return { controller, props, target, key, content, dialog }
 }
 
+/** the parts of a save, without the time of the save */
+async function savedParts(controller: Awaited<ReturnType<typeof ui>>['controller']) {
+  const parts = unzipSync((await controller.serializeDocument()).bytes)
+  const core = new TextDecoder().decode(parts['docProps/core.xml'])
+  const modified = /(<dcterms:modified[^>]*>)[^<]*/
+  expect(core).toMatch(modified)
+  return Object.assign<Record<string, Uint8Array>, object>(parts, {
+    'docProps/core.xml': core.replace(modified, (_, tag: string) => tag),
+  })
+}
+
 it('Docs native theme switching preserves authored content and serialized document parts', async () => {
   const view = await ui()
   view.content()
@@ -174,7 +185,7 @@ it('Docs native theme switching preserves authored content and serialized docume
   const before = editor.state.doc
   const selection = editor.state.selection
   const history = undoDepth(editor.state)
-  const original = unzipSync((await view.controller.serializeDocument()).bytes)
+  const original = await savedParts(view.controller)
   const documentXml = new TextDecoder().decode(original['word/document.xml'])
   expect(documentXml).toContain('Authored document color')
   expect(documentXml).toContain('123456')
@@ -192,7 +203,7 @@ it('Docs native theme switching preserves authored content and serialized docume
     expect(editor.view.dom.querySelector('[style*="color"]')?.getAttribute('style')).toContain(
       'rgb(18, 52, 86)',
     )
-    expect(unzipSync((await view.controller.serializeDocument()).bytes)).toEqual(original)
+    expect(await savedParts(view.controller)).toEqual(original)
   }
 })
 
@@ -202,7 +213,7 @@ it('Docs native live languages preserve the focused link draft and document dire
   const editor = view.controller.editor
   const before = editor.state.doc
   const selection = editor.state.selection
-  const original = unzipSync((await view.controller.serializeDocument()).bytes)
+  const original = await savedParts(view.controller)
   expect(view.key('KeyK', 'k', { ctrlKey: true }).defaultPrevented).toBe(true)
   await settle()
   const dialog = view.dialog()!
@@ -230,7 +241,7 @@ it('Docs native live languages preserve the focused link draft and document dire
   await settle()
   expect(view.dialog()).toBeNull()
   expect(editor.state.doc.eq(before)).toBe(true)
-  expect(unzipSync((await view.controller.serializeDocument()).bytes)).toEqual(original)
+  expect(await savedParts(view.controller)).toEqual(original)
 })
 
 it.each([

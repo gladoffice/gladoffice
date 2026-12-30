@@ -15,7 +15,9 @@ import {
 import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
 import { FLY_THROUGH_GUIDE } from '@gladoffice/artboard/agent/fly-through-ops'
 import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
-import { run } from './helpers'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { run, tempDir } from './helpers'
 
 describe('op catalogs', () => {
   it('lists every supported sheet op in exactly one group and every refused op as unavailable', () => {
@@ -44,9 +46,19 @@ describe('op catalogs', () => {
     expect(group.stdout).toContain('### addPicture\n')
     expect(group.stdout).not.toContain('insert_web_image')
     expect(group.stdout).not.toContain('replace_image')
-    // a video or sound takes a local file too (SL6); a 3D model stays the app's
+    // a video or sound takes a local file too (SL6)
     expect(group.stdout).toContain('### addMedia\n')
-    expect(group.stdout).toContain('### addModel3d (not-ai-callable)')
+  })
+
+  it('a slides group guide has the ops its catalogue lists and no other', async () => {
+    const { groups } = (await run(['guide', 'slides', '--json'])).json().detail
+    for (const { name, ops } of groups as { name: string; ops: string[] }[]) {
+      const guide = (await run(['guide', 'slides', name])).stdout
+      const shown = [...guide.matchAll(/^### (.+)$/gm)].map((m) => m[1]!)
+      // these two are the CLI's own, with no block in the engine's guide
+      const documented = ops.filter((op) => !['importDesignMd', 'setDocumentInfo'].includes(op))
+      expect(shown.sort(), name).toEqual(documented.sort())
+    }
   })
 
   it("the paint bucket's coordinates show their lower bound in the compact signature", async () => {
@@ -221,9 +233,19 @@ describe('op catalogs', () => {
 })
 
 describe('guide navigation', () => {
+  it('guide help points to the installed topics and explains the bundled language', async () => {
+    const help = await run(['guide', '--help'])
+    expect(help.stdout).toContain('Run `gladoffice guide` for the topics')
+    expect(help.stdout).toContain('the package includes only English style data')
+    const index = await run(['guide'])
+    expect(index.stdout).toMatch(/^ {2}design: .*; also .*video-recipes.*keyframes/m)
+    expect((await run(['guide', 'design', 'keyframes'])).stdout).toContain(keyframesGuide())
+  })
+
   it('guide without a domain lists every domain with its groups', async () => {
     const r = await run(['guide'])
     expect(r.code).toBe(0)
+    expect(r.stdout).not.toMatch(/paged documents|CAD drawings/)
     expect(r.stdout).toContain('docs: block, content')
     expect(r.stdout).toContain(
       'audio: edit, sound, level, repair, time, space, channels, labels, tracks',
@@ -244,6 +266,18 @@ describe('guide navigation', () => {
 })
 
 describe('guides on the command line', () => {
+  it('the Music and Audio render examples turn a score into a WAV and then an MP3', async () => {
+    const cwd = tempDir()
+    expect((await run(['music', 'create', '--out', 'song.gladmusic'], { cwd })).code).toBe(0)
+    for (const domain of ['music', 'audio']) {
+      const guide = await run(['guide', domain])
+      const example = guide.stdout.match(/`gladoffice ((?:music|audio) render [^`]+)`/)![1]!
+      const rendered = await run(example.split(' '), { cwd })
+      expect(rendered.code, rendered.stderr).toBe(0)
+    }
+    expect(readFileSync(join(cwd, 'sound.mp3')).length).toBeGreaterThan(0)
+  })
+
   it('name only commands the CLI has (no capabilities, search or image)', async () => {
     const { defaultRegistry } = await import('../src/cli')
     const registry = defaultRegistry()

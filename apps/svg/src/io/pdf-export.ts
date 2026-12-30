@@ -14,7 +14,8 @@ import { clipShapeOf, drawnChildren, maskLayerOf } from '../model/clip'
 import { matrixForTransform, multiplyMatrices, type Matrix } from '../model/geometry'
 import type { Paint, Project, SceneNode, Stroke, TextNode, Vec2 } from '../model/types'
 import type { TranslationMessage } from '../i18n'
-import { keepsPreservedPaint, type SvgText } from './svg-serialization'
+import { keepsPreservedPaint, rootSize, type SvgText } from './svg-serialization'
+import { fixedLength } from './svg-arc'
 import { gradientPattern, rgbaOf, stopsHaveAlpha, type Rgba } from './pdf-paint'
 
 /** points per CSS px: 96 px to the inch */
@@ -31,6 +32,7 @@ export interface PdfExportOptions {
 
 export interface PdfExportResult {
   bytes: Uint8Array
+  pagePt: { width: number; height: number }
   /** what was left out or simplified, each kind once */
   notices: TranslationMessage[]
 }
@@ -56,6 +58,7 @@ interface Writer {
   images: Map<string, DrawnImage | null>
   notes: Set<string>
   textFamilies: Set<string>
+  leftOut: Set<string>
   patternCount: number
 }
 
@@ -74,10 +77,19 @@ export async function exportPdf(
   pdf.setTitle(project.name || 'Untitled SVG')
   pdf.setCreator('GladOffice')
   pdf.setProducer('GladOffice')
-  const width = Math.max(1, posed.width) * PT_PER_PX
-  const height = Math.max(1, posed.height) * PT_PER_PX
+  const size = rootSize(posed, posed.preserved?.rootAttributes)
+  const width = (fixedLength(size.width) || posed.width) * PT_PER_PX
+  const height = (fixedLength(size.height) || posed.height) * PT_PER_PX
   const page = pdf.addPage([width, height])
-  const pageMatrix: Matrix = { a: PT_PER_PX, b: 0, c: 0, d: -PT_PER_PX, e: 0, f: height }
+  const scale = Math.min(width / posed.width, height / posed.height)
+  const pageMatrix: Matrix = {
+    a: scale,
+    b: 0,
+    c: 0,
+    d: -scale,
+    e: (width - posed.width * scale) / 2,
+    f: (height + posed.height * scale) / 2,
+  }
   const w: Writer = {
     lib,
     pdf,
@@ -90,6 +102,7 @@ export async function exportPdf(
     images: new Map(),
     notes: new Set(),
     textFamilies: new Set(),
+    leftOut: new Set(),
     patternCount: 0,
   }
   const { a, b, c, d, e, f } = pageMatrix
@@ -120,7 +133,12 @@ export async function exportPdf(
           ? { key: 'export.pdf.textFont', vars: { fonts: [...w.textFamilies].sort().join(', ') } }
           : { key: `export.pdf.${note}` },
       )
-  return { bytes: await pdf.save(), notices }
+  if (w.leftOut.size) {
+    const characters = [...w.leftOut]
+    if (characters.length > 5) characters.splice(5, Infinity, '…')
+    notices.push({ key: 'export.pdf.leftOut', vars: { characters: characters.join(' ') } })
+  }
+  return { bytes: await pdf.save(), notices, pagePt: { width, height } }
 }
 
 async function drawNode(
@@ -163,7 +181,7 @@ async function drawNode(
   } else if (node.type === 'image') {
     await drawImage(w, node.href, node.width, node.height, node.attrs, opacity)
   } else if (node.type === 'text' && w.text?.outlines?.get(node.id) === undefined) {
-    await drawText(w, node, opacity)
+    await drawText(w, node, world, opacity)
   } else {
     drawShape(w, node, outlineOf(w, node)!, world, opacity)
   }
@@ -189,21 +207,28 @@ function clipTo(w: Writer, shape: NonNullable<ReturnType<typeof clipShapeOf>>): 
   w.ops.push(w.lib.PDFOperator.of(evenOdd ? N.ClipEvenOdd : N.ClipNonZero), w.lib.endPath())
 }
 
-/** The path's fill and stroke, in the node's own space. */
-function drawShape(w: Writer, node: SceneNode, d: string, world: Matrix, opacity: number): void {
-  const paths = pathDataToCubicPaths(d)
-  if (!paths?.length) return
+function applyPaint(w: Writer, node: SceneNode, world: Matrix, opacity: number) {
   const fill = keepsPreservedPaint(node, 'fill') ? keptPaint(w) : node.fill
   const strokePaint = keepsPreservedPaint(node, 'stroke') ? keptPaint(w) : node.stroke?.paint
   const stroke = node.stroke && strokePaint && strokePaint.kind !== 'none' ? node.stroke : null
   const filled = fill.kind !== 'none'
   if (!filled && !stroke) return
-  const { lib } = w
   // SVG defaults: the fill's own alpha and the stroke's apart
   const fillAlpha = filled ? setPaint(w, fill, false, world) : 1
   const strokeAlpha = stroke ? setPaint(w, strokePaint!, true, world) : 1
   setAlpha(w, opacity * fillAlpha, opacity * strokeAlpha)
   if (stroke) setStroke(w, stroke)
+  return { filled, stroke }
+}
+
+/** The path's fill and stroke, in the node's own space. */
+function drawShape(w: Writer, node: SceneNode, d: string, world: Matrix, opacity: number): void {
+  const paths = pathDataToCubicPaths(d)
+  if (!paths?.length) return
+  const paint = applyPaint(w, node, world, opacity)
+  if (!paint) return
+  const { filled, stroke } = paint
+  const { lib } = w
   tracePaths(w, paths)
   const evenOdd = (node.attrs?.['fill-rule'] ?? '').trim() === 'evenodd'
   const N = lib.PDFOperatorNames
@@ -303,17 +328,18 @@ function setAlpha(w: Writer, fill: number, stroke: number): void {
   w.ops.push(w.lib.setGraphicsState(name))
 }
 
-/** Text no carried font outlines: Helvetica (bold from 600), its fill colour; said once. */
-async function drawText(w: Writer, node: TextNode, opacity: number): Promise<void> {
+/** Text no carried font outlines: Helvetica (bold from 600); said once. */
+async function drawText(w: Writer, node: TextNode, world: Matrix, opacity: number): Promise<void> {
   const { lib } = w
   if (!node.text.trim()) return
-  w.notes.add('textFont')
-  w.textFamilies.add(
-    node.fontFamily
-      .split(',')[0]!
-      .trim()
-      .replace(/^["']|["']$/g, ''),
-  )
+  const family = node.fontFamily
+    .split(',')[0]!
+    .trim()
+    .replace(/^["']|["']$/g, '')
+  if (family.toLowerCase() !== 'helvetica') {
+    w.notes.add('textFont')
+    w.textFamilies.add(family)
+  }
   const bold = node.fontWeight >= 600
   const key = bold ? lib.StandardFonts.HelveticaBold : lib.StandardFonts.Helvetica
   let font = w.fonts.get(key)
@@ -321,34 +347,28 @@ async function drawText(w: Writer, node: TextNode, opacity: number): Promise<voi
     font = await w.pdf.embedFont(key)
     w.fonts.set(key, font)
   }
-  // characters WinAnsi cannot write are left out
-  const text = [...node.text]
-    .filter((char) => font.getCharacterSet().includes(char.codePointAt(0)!))
-    .join('')
+  // characters WinAnsi cannot write are left out, those that show named
+  const drawn = new Set(font.getCharacterSet())
+  let text = ''
+  for (const char of node.text)
+    if (drawn.has(char.codePointAt(0)!)) text += char
+    else if (/[^\p{C}\p{Z}\p{Default_Ignorable_Code_Point}]/u.test(char)) w.leftOut.add(char)
   if (!text) return
-  const paint =
-    node.fill.kind === 'solid'
-      ? node.fill
-      : node.fill.kind === 'none'
-        ? null
-        : { kind: 'solid' as const, color: node.fill.stops[0]?.color ?? '#000000' }
+  const paint = applyPaint(w, node, world, opacity)
   if (!paint) return
-  const color = rgbaOf(paint.color) ?? { r: 0, g: 0, b: 0, a: 1 }
   const width = font.widthOfTextAtSize(text, node.fontSize)
   const x = node.textAnchor === 'middle' ? -width / 2 : node.textAnchor === 'end' ? -width : 0
-  // pdf-lib's own text drawing, in order with the operators so far; the page space is
-  // y-down, so the text is drawn in a flipped space with its baseline at 0
-  w.ops.push(lib.pushGraphicsState(), lib.concatTransformationMatrix(1, 0, 0, -1, 0, 0))
-  w.page.pushOperators(...w.ops.splice(0))
-  w.page.drawText(text, {
-    x,
-    y: 0,
-    size: node.fontSize,
-    font,
-    color: lib.rgb(color.r, color.g, color.b),
-    opacity: clamp(opacity * color.a),
-  })
-  w.ops.push(lib.popGraphicsState())
+  const mode = lib.TextRenderingMode
+  w.ops.push(
+    lib.beginText(),
+    lib.setFontAndSize(w.page.node.newFontDictionary(font.name, font.ref), node.fontSize),
+    lib.setTextRenderingMode(
+      paint.stroke ? (paint.filled ? mode.FillAndOutline : mode.Outline) : mode.Fill,
+    ),
+    lib.setTextMatrix(1, 0, 0, -1, x, 0),
+    lib.showText(font.encodeText(text)),
+    lib.endText(),
+  )
 }
 
 /** A PNG or JPEG data URL fitted as `xMidYMid meet`; any other picture is left out. */

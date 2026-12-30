@@ -199,6 +199,8 @@ export function applyTablePreset(preset: TablePreset): Command {
           ...cell.attrs,
           fill,
           borders,
+          styleFill: null,
+          styleBorders: null,
         })
       })
     })

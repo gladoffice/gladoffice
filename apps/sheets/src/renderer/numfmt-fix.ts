@@ -24,6 +24,7 @@
 import {
   CellValueType,
   type ICellData,
+  type IStyleData,
   InterceptorEffectEnum,
   isDefaultFormat,
   numfmt,
@@ -289,6 +290,36 @@ export function overflowHashes(
   const limit = calibrated ? available - measure('0') * scale : available * 1.05
   if (measure(display) * scale <= limit) return null
   return hashFill(columnWidthPx, measure)
+}
+
+/**
+ * The column width at which a number typed into a column of `now` pixels shows; 0 where it does
+ * already, or no width helps. Under General only the whole part counts, in at most 11 characters:
+ * Excel rounds decimals to the column.
+ */
+export function widthToShow(
+  value: number,
+  pattern: string | undefined,
+  style: IStyleData | null | undefined,
+  now: number,
+  date1904: boolean,
+): number {
+  if (isDefaultFormat(pattern)) {
+    const whole = Math.trunc(value)
+    if (String(whole).length <= generalCharBudget(now)) return 0
+    return formatGeneral(whole, 11).length * getWorkbookMdw() + CELL_INSET_PX
+  }
+  const type = patternType(pattern!)
+  if (type === 'text' || type === 'unknown') return 0
+  if (value < 0 && !date1904 && /^(?:date|time)/.test(type)) return 0
+  const { fontString } = getFontStyleString(style ?? undefined)
+  const measure = (text: string) => FontCache.getMeasureText(text, fontString).width
+  const text = formatCellValue(pattern!, value, { date1904, nbsp: true })
+  const family = style?.ff ?? undefined
+  const scale = excelWidthScale(family, style?.fs ?? 11, () => measure('0'))
+  const calibrated = hasGdiDigitCalibration(family)
+  if (overflowHashes(text, now, measure, scale, calibrated) === null) return 0
+  return Math.ceil((measure(text) + (calibrated ? measure('0') : 0)) * scale) + CELL_INSET_PX
 }
 
 /// True for the faces whose GDI digit width is pinned em-exactly: when

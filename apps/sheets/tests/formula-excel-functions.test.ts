@@ -2,6 +2,7 @@
 // Functions whose live results differed from Excel's, fixed in the editor's Univer patch layer.
 // Fixture values are cells of the Sheets corpus with the results Excel cached
 // (tools/sheets-fidelity); each case names its file and cell.
+import { readFileSync } from 'node:fs'
 import {
   parsePivotDefinition,
   type PivotDefinition,
@@ -9,11 +10,26 @@ import {
 import { describe, expect, it } from 'vitest'
 
 import { FALLBACK_CATALOG } from '../src/chrome/function-fallback'
+import '../src/renderer/formula-null-result'
 import { installFormulaExcelFixes, roundToMultiple } from '../src/renderer/formula-excel-fixes'
 import { groupBy, installExtraFunctions } from '../src/renderer/formula-extra-functions'
 import { buildFunctionCatalog } from '../src/renderer/function-catalog'
 import { regexBudget, regexTest } from '../src/renderer/regex-subset'
 import cases from './regextest-cases.json'
+
+/** A table the headless engine's tests read too. */
+const shared = (name: string) =>
+  JSON.parse(
+    readFileSync(
+      new URL(`../../../packages/sheets-core/tests/${name}.json`, import.meta.url),
+      'utf8',
+    ),
+  )
+type Table = { cells: Record<string, unknown>; cases: Record<string, number | string | boolean> }
+const bonds: Table = shared('bonds-excel')
+const nested: Table = shared('nested-arrays')
+const everyday: Table = shared('everyday-excel')
+const fixedDollar = shared('fixed-dollar')
 
 const REGEXTEST_CASES = cases as {
   text?: string
@@ -32,7 +48,7 @@ async function results(
   options: {
     hiddenRows?: number[]
     date1904?: boolean
-    kept?: (sheetId: string, row: number, column: number) => string | undefined
+    kept?: Parameters<typeof installFormulaExcelFixes>[1]
     pivots?: readonly PivotDefinition[]
     path?: string
   } = {},
@@ -56,6 +72,58 @@ async function results(
     book.dispose()
   }
 }
+
+it('bonds_excel', async () => {
+  const actual = await results(Object.keys(bonds.cases), bonds.cells)
+  Object.entries(bonds.cases).forEach(([formula, expected], i) => {
+    expect.soft(actual[i], formula).toBe(expected)
+  })
+})
+
+it('keeps month-end coupons in a 1904 workbook', async () => {
+  const formulas = ['=COUPPCD(C1+1,C2,2)-C1', '=COUPNCD(C1,C2,2)-C2', '=COUPDAYS(C1,C2,2,1)']
+  expect(await results(formulas, bonds.cells, { date1904: true })).toEqual([0, 0, 182])
+})
+
+it('ADDRESS keeps the offsets of relative R1C1 references', async () => {
+  expect(await results(['=ADDRESS(-1,-2,4,FALSE)'], {})).toEqual(['R[-1]C[-2]'])
+})
+
+it('nested_arrays', async () => {
+  const actual = await results(Object.keys(nested.cases), nested.cells)
+  Object.entries(nested.cases).forEach(([formula, expected], i) => {
+    expect.soft(actual[i], formula).toBe(expected)
+  })
+})
+
+it('everyday_excel', async () => {
+  const actual = await results(Object.keys(everyday.cases), everyday.cells)
+  Object.entries(everyday.cases).forEach(([formula, expected], i) => {
+    if (typeof expected === 'number' && typeof actual[i] === 'number')
+      expect.soft(actual[i], formula).toBeCloseTo(expected, 10)
+    else expect.soft(actual[i], formula).toBe(expected)
+  })
+})
+
+it('fixed_and_dollar', async () => {
+  expect(await results(Object.keys(fixedDollar))).toEqual(Object.values(fixedDollar))
+})
+
+it('aggregates count comparisons and skip logical cells', async () => {
+  expect(
+    await results(
+      [
+        '=SUM(B2>5,5,A1)',
+        '=AVERAGE(B2>5,5,A1)',
+        '=MAX(B2>5,0)',
+        '=MIN(B2>5,5,A2)',
+        '=COUNT(B2>5,A1)',
+        '=PRODUCT(B2<5,5,A1)',
+      ],
+      { B2: 6, A1: true, A2: false },
+    ),
+  ).toEqual([6, 3, 1, 1, 1, 0])
+})
 
 describe('TEXT', () => {
   it('TEXT formats with the grid formatter in the workbook epoch', async () => {
@@ -630,4 +698,92 @@ describe('functions the headless engine adds', () => {
       syntax: 'REGEXTEST(text, pattern, [case_sensitivity])',
     })
   })
+})
+
+it('criteria and lookups distinguish a deleted range from an error in a cell', async () => {
+  const deleted = [
+    '=SUMIF(#REF!,">1")',
+    '=SUMIFS(A1:A2,#REF!,">1")',
+    '=COUNTIF(#REF!,">1")',
+    '=COUNTIFS(A1:A2,2,#REF!,">1")',
+    '=AVERAGEIF(#REF!,">1")',
+    '=AVERAGEIFS(#REF!,A1:A2,2)',
+    '=VLOOKUP(2,#REF!,1,FALSE)',
+    '=INDEX(#REF!,1)',
+    '=MATCH(2,#REF!,0)',
+  ]
+  expect(
+    await results(
+      [...deleted, '=COUNTIF(A1:A2,2)', '=INDEX(A1:A2,2)', '=IFERROR(SUMIF(#REF!,2),7)'],
+      { A1: '=#REF!', A2: 2 },
+    ),
+  ).toEqual([...deleted.map(() => '#REF!'), 1, 2, 7])
+})
+
+it('INTL workdays default an empty weekend before holidays', async () => {
+  expect(
+    await results(
+      [
+        '=WORKDAY.INTL(A1,24,,G44:G47)',
+        '=NETWORKDAYS.INTL(42430,42438,,D2:D5)',
+        '=WORKDAY.INTL(A1,24,0)',
+      ],
+      { A1: 41709, G44: 41714, G45: 41733, G46: 41718, G47: 41640, D4: 42437 },
+    ),
+  ).toEqual([41745, 6, '#NUM!'])
+})
+
+it('chi-square and normal tails keep small Excel probabilities', async () => {
+  const values = await results(
+    [
+      '=CHISQ.TEST(F2:F10,G2:G10)',
+      '=CHISQ.DIST.RT(100,2)',
+      '=NORM.S.DIST(4/3,1)',
+      '=NORM.S.DIST(-10,TRUE)',
+      '=NORM.DIST(-19,1,2,TRUE)',
+      '=Z.TEST({9,11},0,SQRT(2))',
+      '=LOGNORM.DIST(1,10,1,TRUE)',
+      '=NORMSDIST(-10)',
+      '=CHIDIST(1,2)',
+      '=F.DIST.RT(1E20,2,2)',
+      '=T.DIST.RT(1E20,1)',
+    ],
+    {
+      F2: 2,
+      F3: 1.5,
+      F4: 2,
+      F5: 2 / 15,
+      F6: 4 / 3,
+      F7: 2,
+      F8: 2,
+      F9: 4,
+      F10: 2,
+      G2: 44,
+      G3: 4 / 3,
+      G4: 5,
+      G5: 1,
+      G6: 2,
+      G7: 6,
+      G8: 6.6,
+      G9: 8,
+      G10: 1,
+    },
+  )
+  const tail = 7.619853024160525e-24
+  const expected = [
+    1.8744045912597986e-8,
+    Math.exp(-50),
+    0.9087887802741321,
+    tail,
+    tail,
+    tail,
+    tail,
+    tail,
+    Math.exp(-0.5),
+    1e-20,
+    1e-20 / Math.PI,
+  ]
+  expected.forEach((value, i) =>
+    expect.soft(Math.abs(Number(values[i]) / value - 1), String(values[i])).toBeLessThan(1.5e-14),
+  )
 })

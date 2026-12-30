@@ -37,7 +37,7 @@
       "text": "EXIF-Daten wie Aufnahmedatum, Kamera und Standort werden ins WebP kopiert. Damit sie nicht auf Ihre Website gelangen, erstellen Sie das WebP mit Datei › Stapelkonvertierung…."
     },
     {
-      "text": "Fotos über 4096 Pixel an der längeren Seite werden beim Öffnen auf 4096 verkleinert."
+      "text": "Große Bilder werden beim Öffnen verkleinert. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
     }
   ],
   "sections": [

@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve o arquivo",
-      "text": "Escolha onde salvar. Na primeira vez, o conversor é baixado (cerca de 35 MB). A aba passa a trabalhar no `.ods`, e Salvar continua gravando `.ods`."
+      "text": "Escolha onde salvar. Na primeira vez, o conversor é baixado (cerca de 35 MB). Salvar Como grava uma cópia. Salvar continua atualizando o XLSX original."
     }
   ],
   "kept": [

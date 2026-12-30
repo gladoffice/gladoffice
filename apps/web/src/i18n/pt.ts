@@ -307,6 +307,8 @@ export default {
   pickerFailedDownload:
     'A caixa de diálogo de salvamento do navegador não abriu, então “{name}” está sendo baixado em vez disso. Verifique os downloads do navegador.',
   savedName: '“{name}” salvo.',
+  savedWithoutFonts:
+    'Salvo. Outros dispositivos podem exibir fontes diferentes porque não foi possível incorporar {fonts}.',
   downloadedButNoRecovery:
     'O download começou, mas a cópia de recuperação do navegador não pôde ser atualizada: {error}',
   savedButNoRecovery:
@@ -336,6 +338,8 @@ export default {
   convertReasonTooLong: 'A conversão demorou demais',
   convertReasonNoVideo: 'Este navegador não pode exportar vídeos',
   storageUnavailable: 'O armazenamento do navegador não está disponível: {error}',
+  errorDiskFull:
+    'O disco está cheio. Libere espaço e tente novamente, ou salve um documento aberto em outro local com “Salvar Como”.',
   languageSaveFailed: 'Este navegador não permite salvar a escolha de idioma.',
   recoveryAvailable: 'Há uma cópia de recuperação local de “{name}”.',
   recoveryAvailableMany: 'Trabalho não salvo de uma sessão anterior: {n} documentos.',
@@ -343,11 +347,17 @@ export default {
   discardRecovery: 'Descartar',
   restored:
     'Arquivos restaurados da recuperação local: {n}. Salve uma cópia para manter seu trabalho fora deste navegador.',
+  openedWithoutChanges:
+    'Aberto sem as alterações mais recentes, porque nenhuma cópia de recuperação foi encontrada: {names}.',
   safariKeepsCopies:
     'O Safari mantém cópias não salvas por 7 dias; instale o aplicativo para mantê-las.',
   restoreTabsFailed: 'Não foi possível restaurar as abas abertas: {error}',
   tabsNotReopened:
     'Não reabertos: {names}. Abra em “Arquivos recentes”; o navegador pode pedir permissão.',
+  openedStoredCopy:
+    'Não foi possível ler: {names}. No lugar, foi aberta a cópia mantida pelo GladOffice; o arquivo pode ser mais recente.',
+  openedCutOffSave:
+    'O último salvamento foi interrompido: {names}. Algumas páginas ou planilhas podem estar faltando ou ser de antes dele. Verifique o conteúdo e salve novamente. As que faltam permanecem na pasta.',
   updateReady:
     'Uma nova versão do GladOffice está disponível. Recarregue a página para usar a nova versão.',
   newVersionReload:
@@ -551,6 +561,8 @@ export default {
     'AppImage: antes, permita a execução como programa nas propriedades do arquivo.',
   installWindowsNote:
     'Ainda sem assinatura: se o Windows exibir um aviso, escolha Mais informações › Executar assim mesmo.',
+  installMacNote:
+    'Ainda sem assinatura, somente para Apple Silicon: se o macOS o bloquear, feche o aviso e escolha Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim.',
   installMetered: 'Esta conexão pode gerar cobrança de dados. Baixar cerca de {size} agora?',
   installDownload: 'Baixar',
   installNotNow: 'Agora não',
@@ -632,6 +644,8 @@ export default {
     'Instalado a partir do pacote .deb: o atualizador de programas do seu sistema instala as novas versões.',
   appUpdatesDebManual:
     'Instalado a partir do pacote .deb: o GladOffice avisa sobre uma nova versão e mostra o link de download.',
+  appUpdatesDmgManual:
+    'Instalado a partir do arquivo .dmg: o GladOffice avisa sobre uma nova versão e mostra o link de download.',
   updateSettingTitle: 'Como o GladOffice deve ser atualizado?',
   updateSettingMode_auto: 'Verificar e instalar automaticamente (recomendado)',
   updateSettingMode_notify: 'Perguntar quando houver uma nova versão',
@@ -651,6 +665,7 @@ export default {
     'Windows: Configurações › Aplicativos › Aplicativos instalados e, em seguida, GladOffice › Desinstalar.',
   appUninstall_deb: 'Linux (.deb): execute {command} em um terminal.',
   appUninstall_appimage: 'Linux (AppImage): exclua o arquivo AppImage.',
+  appUninstall_dmg: 'macOS: encerre o GladOffice e mova-o da pasta Aplicativos para o Lixo.',
   guideTitle_chrome: 'Chrome no computador',
   guideSteps_chrome:
     'Clique no ícone de instalação no fim da barra de endereços ou abra o menu ⋮ › Transmitir, salvar e compartilhar › Instalar esta página como um app…',

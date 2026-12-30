@@ -48,5 +48,7 @@
   "0daa3c2a41795e1e": "Elimina columnas enteras de la hoja; la tabla conserva al menos una columna",
   "a72e5304fd5ce963": "Convierte la tabla en un rango normal sin modificar las celdas ni los formatos. Se rechaza mientras una fórmula, un nombre definido o una tabla dinámica la consulte por nombre",
   "0c814fa3d28dce05": "visualId: identificador de forma de sheet read (features.visuals). text reemplaza su texto (una línea por párrafo), fillColor su relleno y anchorCell la desplaza sin cambiar sus dimensiones",
-  "0bf4850b56ac00bd": "visualId: identificador de imagen o forma de sheet read (features.visuals), o identificador o parte de un gráfico (features.charts)"
+  "0bf4850b56ac00bd": "visualId: identificador de imagen o forma de sheet read (features.visuals), o identificador o parte de un gráfico (features.charts)",
+  "a149a14e2071bf7b": "copia el origen al destino como hace copyRange (las referencias relativas se desplazan y las fórmulas de otros lugares que leen el bloque no lo siguen) y después borra las celdas de origen, conservando sus formatos; sourceSheet para otra hoja; ambos no pueden solaparse",
+  "2c2f61ab4fd6835e": "La primera clave (byColumn y order) tiene prioridad. Las siguientes claves de thenBy resuelven los empates. Si coinciden todos los valores, se mantiene el orden original. Las filas completas del intervalo seleccionado se mueven juntas. hasHeader mantiene la primera fila en su sitio. Las fórmulas que solo hacen referencia a su propia fila (un total de fila =SUM(B2:D2)) se mueven con ella. Se rechaza una fórmula que haga referencia a otra fila del bloque. Los textos siguen el orden del idioma de la región de este equipo, «item 2» antes que «item 10»"
 }

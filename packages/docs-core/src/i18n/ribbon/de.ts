@@ -650,6 +650,8 @@ export const de = {
     'Keine Überschriften (Überschrift 1-6) im Dokument, Inhaltsverzeichnis kann nicht erstellt werden.',
   ribbonTocNotFound:
     'Kein aktualisierbares Inhaltsverzeichnisfeld gefunden; fügen Sie zuerst über die Schaltfläche „Inhaltsverzeichnis“ eines ein.',
+  ribbonTocFieldUnread:
+    'Das Verzeichnis wurde nicht aktualisiert: Die in seinem Feld genannte Textmarke oder die Ebenen konnten nicht gelesen werden.',
   ribbonTocFieldLabel: 'Inhaltsverzeichnisfeld',
   ribbonIndexFieldLabel: 'Indexfeld',
   ribbonFootnote: 'Fußnote einfügen',
@@ -824,6 +826,16 @@ export const de = {
   ribbonAcceptTip: 'Änderungen annehmen ({count} insgesamt)',
   ribbonAcceptOne: 'Diese Änderung annehmen',
   ribbonAcceptAll: 'Alle Änderungen annehmen',
+  ribbonAlsoIn: 'Außerdem in: {places}',
+  ribbonAlsoHeaders: 'Kopfzeilen',
+  ribbonAlsoFooters: 'Fußzeilen',
+  ribbonAlsoFootnotes: 'Fußnoten',
+  ribbonAlsoEndnotes: 'Endnoten',
+  ribbonAlsoComments: 'Kommentare',
+  ribbonAlsoBody: 'Textfelder, Tabellen und Abschnitte',
+  ribbonAlsoStyles: 'Formatvorlagen',
+  ribbonAlsoLists: 'Listendefinitionen',
+  ribbonAlsoBlocks: 'Bausteine',
   ribbonReject: 'Ablehnen',
   ribbonRejectTip: 'Änderungen ablehnen ({count} insgesamt)',
   ribbonRejectOne: 'Diese Änderung ablehnen',
@@ -961,6 +973,12 @@ export const de = {
   ribbonSelectCell: 'Zelle auswählen',
   ribbonRowHeightIs: 'Zeilenhöhe ist',
   ribbonReadOnlyEdit: 'Das Dokument ist schreibgeschützt; Tabellen können nicht geändert werden',
+  ribbonNestedUntracked:
+    '„Änderungen nachverfolgen“ zeichnet Bearbeitungen in verschachtelten Tabellen nicht auf.',
+  ribbonCellLocked:
+    'Diese Tabellenzelle kann hier nicht bearbeitet werden, weil sie eine weitere Tabelle oder nachverfolgte Änderungen enthält. Nachverfolgte Änderungen können zuerst angenommen oder abgelehnt werden.',
+  ribbonCellMarks:
+    'Diese Tabellenzelle kann hier nicht bearbeitet werden, weil sie ein Fußnotenzeichen, eine Formel oder eine Lautschrift enthält.',
   ribbonEditPictureInTab: 'Bild in neuem Tab bearbeiten',
   ribbonEditInSvgVector: 'Im SVG-Vektorgrafik-Editor bearbeiten',
   ribbonOpenInNewTab: 'In neuem Tab öffnen',

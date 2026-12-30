@@ -305,6 +305,8 @@ export default {
   pickerFailedDownload:
     'Hộp thoại lưu của trình duyệt không mở được, nên “{name}” đang được tải xuống thay thế. Kiểm tra mục tải xuống của trình duyệt.',
   savedName: 'Đã lưu “{name}”.',
+  savedWithoutFonts:
+    'Đã lưu. Thiết bị khác có thể hiển thị phông chữ khác vì không nhúng được {fonts}.',
   downloadedButNoRecovery:
     'Đã bắt đầu tải xuống nhưng không cập nhật được bản sao khôi phục trong trình duyệt: {error}',
   savedButNoRecovery:
@@ -334,6 +336,8 @@ export default {
   convertReasonTooLong: 'Quá trình chuyển đổi mất quá nhiều thời gian',
   convertReasonNoVideo: 'Trình duyệt này không thể xuất video',
   storageUnavailable: 'Không dùng được bộ nhớ trình duyệt: {error}',
+  errorDiskFull:
+    'Ổ đĩa đã đầy. Hãy giải phóng dung lượng rồi thử lại, hoặc dùng “Lưu dưới dạng” để lưu tài liệu đang mở vào nơi khác.',
   languageSaveFailed: 'Trình duyệt này không cho phép lưu lựa chọn ngôn ngữ.',
   recoveryAvailable: 'Có bản sao khôi phục cục bộ của “{name}”.',
   recoveryAvailableMany: 'Công việc chưa lưu từ phiên trước: {n} tài liệu.',
@@ -341,10 +345,16 @@ export default {
   discardRecovery: 'Xóa',
   restored:
     'Số tệp đã khôi phục từ bản cục bộ: {n}. Hãy lưu một bản sao để giữ công việc bên ngoài trình duyệt này.',
+  openedWithoutChanges:
+    'Đã mở mà không có các thay đổi mới nhất vì không tìm thấy bản sao khôi phục: {names}.',
   safariKeepsCopies: 'Safari giữ bản sao chưa lưu trong 7 ngày; hãy cài ứng dụng để giữ lâu hơn.',
   restoreTabsFailed: 'Không khôi phục được các thẻ đang mở: {error}',
   tabsNotReopened:
     'Chưa mở lại: {names}. Hãy mở từ “Tệp gần đây”; trình duyệt có thể yêu cầu quyền.',
+  openedStoredCopy:
+    'Không đọc được: {names}. Đã mở bản sao do GladOffice lưu giữ để thay thế; tệp có thể mới hơn.',
+  openedCutOffSave:
+    'Lần lưu gần nhất đã bị gián đoạn: {names}. Một số trang hoặc trang tính có thể bị thiếu hoặc vẫn là bản trước lần lưu đó. Hãy kiểm tra nội dung rồi lưu lại. Những phần bị thiếu vẫn nằm trong thư mục.',
   updateReady: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để dùng phiên bản mới.',
   newVersionReload: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để tiếp tục.',
   reload: 'Tải lại',
@@ -542,6 +552,8 @@ export default {
   installAppImageNote:
     'AppImage: trước tiên, hãy cho phép chạy tệp như một chương trình trong thuộc tính tệp.',
   installWindowsNote: 'Chưa được ký: nếu Windows cảnh báo, hãy chọn Thông tin khác › Vẫn chạy.',
+  installMacNote:
+    'Chưa được ký, chỉ dành cho Apple silicon: nếu macOS chặn, hãy đóng cảnh báo rồi chọn Cài đặt hệ thống › Quyền riêng tư & bảo mật › Vẫn mở.',
   installMetered: 'Kết nối này có thể bị tính phí dữ liệu. Tải xuống khoảng {size} ngay bây giờ?',
   installDownload: 'Tải xuống',
   installNotNow: 'Để sau',
@@ -619,6 +631,8 @@ export default {
     'Đã cài đặt từ gói .deb: trình cập nhật phần mềm của hệ thống sẽ cài đặt các phiên bản mới.',
   appUpdatesDebManual:
     'Đã cài đặt từ gói .deb: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
+  appUpdatesDmgManual:
+    'Đã cài đặt từ tệp .dmg: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
   updateSettingTitle: 'Bạn muốn cập nhật GladOffice theo cách nào?',
   updateSettingMode_auto: 'Tự động kiểm tra và cài đặt (khuyên dùng)',
   updateSettingMode_notify: 'Hỏi tôi khi có phiên bản mới',
@@ -638,6 +652,8 @@ export default {
     'Windows: Cài đặt › Ứng dụng › Ứng dụng đã cài đặt, rồi chọn GladOffice › Gỡ cài đặt.',
   appUninstall_deb: 'Linux (.deb): chạy {command} trong terminal.',
   appUninstall_appimage: 'Linux (AppImage): xóa tệp AppImage.',
+  appUninstall_dmg:
+    'macOS: thoát GladOffice, rồi chuyển ứng dụng từ thư mục Ứng dụng vào Thùng rác.',
   guideTitle_chrome: 'Chrome trên máy tính',
   guideSteps_chrome:
     'Nhấp vào biểu tượng cài đặt ở cuối thanh địa chỉ, hoặc mở menu ⋮ › Truyền, lưu và chia sẻ › Cài đặt trang dưới dạng ứng dụng…',

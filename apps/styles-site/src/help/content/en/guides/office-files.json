@@ -91,11 +91,14 @@
           "src": ["docs/spec/conversions.md › 11. Macro-enabled Office files"]
         },
         {
-          "text": "Saving in any other type, PDF included, leaves them out. The type list says **Macros are not saved in this format.** before anything is written.",
+          "text": "The `.gladdoc` and `.gladsheet` formats also keep macros. PDF leaves them out. The type list can say **Macros are not saved in this format.**",
           "src": [
             "docs/spec/conversions.md › 11 (A type without macros drops them and says so)",
             "apps/web/src/i18n/en.ts saveFormatNoticeMacros",
-            "apps/web/tests/components/save-format-labels.test.ts a type that also drops the macros shows the macros caution after its own"
+            "apps/web/tests/components/save-format-labels.test.ts a type that also drops the macros shows the macros caution after its own",
+            "apps/docs/src/web/save-as.ts gladdoc",
+            "packages/gladdoc/src/load.ts vbaProject",
+            "apps/sheets/src/web/sheets-converter.ts gladsheet"
           ]
         }
       ]

@@ -11,7 +11,7 @@
     },
     {
       "label": "Pustaka musik",
-      "text": "1.502 karya siap dibuka sebagai salinan: 1.270 karya orisinal dan 232 karya klasik dari partitur domain publik."
+      "text": "Lebih dari 3.400 karya siap dibuka sebagai salinan, termasuk karya klasik dari partitur domain publik."
     },
     {
       "label": "Perbesaran",
@@ -84,14 +84,14 @@
     {
       "h2": "Membuka berkas notasi lain",
       "paragraphs": [
-        "Saat Anda membuka berkas MusicXML, baik tanpa kompresi maupun terkompresi (`.mxl`), MIDI, atau ABC, aplikasi mengonversinya menjadi partitur dalam formatnya sendiri. **Laporan konversi** mencatat hal-hal yang tidak dapat dipertahankan persis, menurut bagian dan birama. Tidak ada not yang ditambahkan atau dikoreksi.",
+        "Saat Anda membuka berkas MusicXML, baik tanpa kompresi maupun terkompresi (`.mxl`), MIDI, atau ABC, aplikasi mengonversinya menjadi partitur dalam formatnya sendiri dan menampilkan **Laporan konversi** bila perlu, menurut bagian dan birama. Tidak ada not yang ditambahkan atau dikoreksi.",
         "Berkas `.xml` biasa dibuka di aplikasi Kode & Teks dari Beranda. Untuk membuka MusicXML yang disimpan sebagai `.xml`, gunakan File › Impor… di aplikasi Musik & partitur."
       ]
     },
     {
       "h2": "Batasan",
       "paragraphs": [
-        "Aplikasi tidak membuka berkas audio: MP3, WAV, dan format audio lain dibuka di [aplikasi Audio](apps/audio). Aplikasi tidak mengubah rekaman menjadi not.",
+        "MP3, WAV, dan berkas suara lain dibuka di [aplikasi Audio](apps/audio). Di Musik dan Partitur, gunakan Tambah audio referensi… untuk bermain mengiringinya, atau Rekam melodi atau Melodi dari file audio… untuk mengubah lagu menjadi not.",
         "Lirik dipertahankan dan dicetak, tetapi suara instrumen tidak menyanyikannya. Untuk berkas MuseScore `.mscz`, ekspor MusicXML dari MuseScore, lalu buka hasilnya."
       ]
     }

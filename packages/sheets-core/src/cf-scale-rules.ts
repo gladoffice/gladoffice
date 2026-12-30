@@ -68,23 +68,24 @@ function valueConfig(threshold: CfThreshold): CfValueConfig {
   return { type: threshold.type, value: Number(threshold.value ?? 0) }
 }
 
+/// The rating sets run worst-first in the editor's icon map.
+export const gridIconId = (iconType: string, fileIcon: number) =>
+  String(WORST_FIRST_ICON_SETS.has(iconType) ? fileIcon : iconCount(iconType) - 1 - fileIcon)
+
 /// The editor's icon-set chain: best icon first with descending thresholds, from the file's
-/// ascending thresholds (the first is the catch-all minimum) and its reverse flag. The rating
-/// sets run worst-first in the editor's icon map.
+/// ascending thresholds (the first is the catch-all minimum) and its reverse flag.
 export function iconSetConfigs(
   iconType: string,
   ascending: readonly { value: CfValueConfig; gte?: boolean | undefined }[],
   reverse: boolean,
 ): CfIconConfig[] {
   const count = ascending.length
-  const worstFirst = WORST_FIRST_ICON_SETS.has(iconType)
   const configs: CfIconConfig[] = []
   for (let index = count - 1; index >= 0; index -= 1) {
     const fileIcon = reverse ? count - 1 - index : index
-    const iconIndex = worstFirst ? fileIcon : count - 1 - fileIcon
     configs.push({
       iconType,
-      iconId: String(iconIndex),
+      iconId: gridIconId(iconType, fileIcon),
       operator: index > 0 && ascending[index]?.gte === false ? 'greaterThan' : 'greaterThanOrEqual',
       value: index === 0 ? { type: 'min' } : ascending[index]!.value,
     })

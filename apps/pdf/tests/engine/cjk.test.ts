@@ -14,6 +14,7 @@ import { openForEditing, readPage, serialize } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
 import { collectMemberPtrs, emitTextLine } from '@/engine/text/commands/editTextHelpers';
+import { objOriginX } from '@/engine/text/commands/partialEdit';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 import { addInvisibleText } from '@/engine/ocr/textLayer';
@@ -182,6 +183,31 @@ describe('Chinese/Japanese fonts', () => {
     reopened = await PdfDocument.open(await serialize(session.doc));
     expect(extractPageText(reopened, 0)).toContain('lazy 中文');
     reopened.dispose();
+    session.store.clearDocument();
+    session.pdf.dispose();
+  });
+
+  it('a full-width stop typed into a line takes its whole square, not only its ink', async () => {
+    const made = await openForEditing(await makeFixture('text'));
+    readPage(made.store, 0);
+    await ensureFontsForText('中文。日本');
+    made.store.dispatch(new InsertTextCommand({ pageIndex: 0, x: 50, y: 500, text: '中文。' }));
+    const bytes = await serialize(made.doc);
+    made.store.clearDocument();
+    made.pdf.dispose();
+
+    const session = await openForEditing(bytes);
+    const { id } = readPage(session.store, 0).runs.find((r) => r.text === '中文。')!;
+    const run = () => session.doc.page(0).runs.find((r) => r.id === id)!;
+    for (const ch of '日。本') {
+      const nextText = run().text + ch;
+      session.store.dispatch(new EditTextCommand({ pageIndex: 0, runId: id, nextText }));
+    }
+    const starts = collectMemberPtrs(run()).map((ptr) =>
+      Math.round(objOriginX(session.doc.module, ptr)!),
+    );
+    // 12 pt each
+    expect(starts).toEqual([50, 86, 98, 110]);
     session.store.clearDocument();
     session.pdf.dispose();
   });

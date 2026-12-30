@@ -63,5 +63,7 @@
   "a6437a853f9d5a3a": "Vettorializza un livello immagine in forme, come Modifica › Ricalca immagine: crea un gruppo per colore appena sopra il livello e nasconde l’immagine, salvo con keepOriginal. L’immagine deve essere presente nel disegno prima del lotto.",
   "5697eb75db551e4c": "Imposta l’influenza o la morbidezza della singola IK.",
   "3c714b2f09147f99": "Inserisce fotogrammi chiave per un movimento di una risorsa con scheletro o in pixel art (motions di svg_read: walk, run…), come nel menu Movimento; la durata aumenta se necessario. Su uno scheletro gli altri campi fondono il movimento con i fotogrammi chiave esistenti.",
-  "05d5daed3b6dc20e": "Sostituisce il disegno con un file Lottie (.json o .lottie), come File › Importa Lottie; rileggerlo per ottenere gli ID."
+  "05d5daed3b6dc20e": "Sostituisce il disegno con un file Lottie (.json o .lottie), come File › Importa Lottie; rileggerlo per ottenere gli ID.",
+  "29bb4dfd2f0e3c0b": "dimensioni e sfondo dell’area di lavoro, Informazioni, importazione Lottie, sostituzione con markup",
+  "b06a2e9a979bea9d": "Sostituisce il disegno con markup SVG, come Applica in modalità Codice; rileggilo per ottenere i suoi ID"
 }

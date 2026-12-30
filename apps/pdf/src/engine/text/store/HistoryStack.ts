@@ -64,6 +64,7 @@ export class HistoryStack {
     // idle time between edits.
     const startedAt = Date.now();
     cmd.apply(doc);
+    if (cmd.refused?.()) return;
     const key = cmd.coalesceKey?.() ?? null;
     const top = this.undoStack[this.undoStack.length - 1];
     // The command a merge would join. Unwrap a group to its most recent

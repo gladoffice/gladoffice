@@ -45,7 +45,7 @@ describe('picture edits', () => {
     `<a:blip r:embed="rId1" cstate="print"><a:extLst>${ext}</a:extLst></a:blip>` +
     '</xdr:blipFill></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>'
 
-  async function replaced(pictures: string): Promise<Map<string, string>> {
+  async function replaced(pictures: string, link = ''): Promise<Map<string, string>> {
     const entries = new Map([
       [
         '[Content_Types].xml',
@@ -59,7 +59,7 @@ describe('picture edits', () => {
         RELS,
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
           `<Relationship Id="rId1" Type="${REL}/image" Target="../media/image1.png"/>` +
-          `<Relationship Id="rId2" Type="${REL}/image" Target="../media/image2.svg"/></Relationships>`,
+          `<Relationship Id="rId2" Type="${REL}/image" Target="../media/image2.svg"/>${link}</Relationships>`,
       ],
       ['xl/media/image1.png', 'png'],
       ['xl/media/image2.svg', 'svg'],
@@ -81,6 +81,54 @@ describe('picture edits', () => {
     )
     return entries
   }
+
+  it('replacing a picture keeps a drawing hyperlink to a cell in the workbook', async () => {
+    const link = `<Relationship Id="rId3" Type="${REL}/hyperlink" Target="#Sheet1!A1"/>`
+    const linked = picture('').replace(
+      '<xdr:pic>',
+      '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Photo"><a:hlinkClick r:id="rId3"/></xdr:cNvPr></xdr:nvPicPr>',
+    )
+    const entries = await replaced(linked, link)
+    expect(entries.get(RELS)).toContain(link)
+    expect(entries.get(DRAWING)).toContain('<a:hlinkClick r:id="rId3"/>')
+    expect(entries.has('xl/media/image1.png')).toBe(false)
+  })
+
+  it('resizing a one-cell picture saves both corners and keeps its placement mode', async () => {
+    const from =
+      '<xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>'
+    const single = picture('')
+      .replaceAll('twoCellAnchor', 'oneCellAnchor')
+      .replace('<xdr:from/><xdr:to/>', from + '<xdr:ext cx="914400" cy="914400"/>')
+    const entries = new Map([[DRAWING, `<xdr:wsDr xmlns:a="${DML}">${single}${single}</xdr:wsDr>`]])
+    await applyVisualEdits(
+      packageOf(entries),
+      [
+        {
+          drawingPath: DRAWING,
+          drawingIndex: 0,
+          anchor: {
+            fromColumn: 1,
+            fromRow: 1,
+            fromRowOffset: 0,
+            fromColumnOffset: 0,
+            toColumn: 7,
+            toRow: 10,
+            toColumnOffset: 0,
+            toRowOffset: 9525,
+            explicitTo: true,
+          },
+        },
+      ],
+      new Set(),
+    )
+    const to =
+      '<xdr:to><xdr:col>7</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>10</xdr:row><xdr:rowOff>9525</xdr:rowOff></xdr:to>'
+    expect(entries.get(DRAWING)).toContain(
+      `<xdr:twoCellAnchor editAs="oneCell">${from}${to}<xdr:pic>`,
+    )
+    expect(entries.get(DRAWING)).toContain('</xdr:twoCellAnchor>' + single)
+  })
 
   it('a replaced picture loses the SVG version Excel would show instead', async () => {
     const entries = await replaced(picture(svgExt('rId2')))

@@ -33,11 +33,12 @@
   ],
   "kept": [
     {
-      "text": "The MP3's sound exactly as it decodes, with no further loss.",
+      "text": "Decoded sound at your chosen bit depth.",
       "src": [
         "packages/audio-core/src/flac.ts encodeFlacFile",
         "packages/music-core/src/flac.ts encodeFlac",
-        "packages/audio-core/tests/flac.test.ts a FLAC decodes to the same samples"
+        "packages/audio-core/tests/flac.test.ts a FLAC decodes to the same samples",
+        "packages/audio-core/src/flac.ts quantize"
       ]
     },
     {

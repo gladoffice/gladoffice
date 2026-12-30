@@ -44,13 +44,13 @@
       "text": "Rozvržení je nové: zalomení stránek a systémů, rozestupy, písma a barvy souboru se nepoužijí."
     },
     {
-      "text": "Klíče se vybírají podle not každé osnovy a nožičky i trámce kreslí aplikace."
+      "text": "Aplikace použije první klíč každé osnovy, nebo ho vybere podle not. Kreslí nožičky a trámce."
     },
     {
-      "text": "Noty se pojmenují podle tóniny, takže enharmonický zápis, například ges v tónině s křížky, se vytiskne jako fis."
+      "text": "Zápis not se řídí souborem nebo tóninou."
     },
     {
-      "text": "Prstoklad, glissando a některé vzácnější ozdoby se vynechají a zpráva uvede kde."
+      "text": "Prstoklad a glissando se uchovají pro export do MusicXML, ale v PDF se nezobrazí."
     }
   ],
   "sections": [

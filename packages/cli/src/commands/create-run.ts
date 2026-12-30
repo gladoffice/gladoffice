@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { readDataText } from '../exports/data'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import { flagBool, flagString } from '../args'
@@ -24,6 +25,7 @@ import {
   blankWorkbook,
   cellEditsFromTable,
   csvTable,
+  typedTable,
   writeWorkbook,
   type TableInput,
 } from '../formats/xlsx'
@@ -40,7 +42,7 @@ import { markdownToDocx } from '../formats/markdown'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { csvChoiceFlags, csvToXlsx, sheetNameFromStem } from '../formats/csv'
-import { aliasedDetail, canonicalOps, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, readOpsInput, warnUnknownFields } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { RESEND_ALL } from '../op-errors'
@@ -73,7 +75,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   if (out && extname(out).toLowerCase() !== `.${type}`)
     throw new CliError(
       EXIT.usage,
-      `--out ${basename(out)}: create --type ${type} writes a .${type} file`,
+      `--out ${basename(out)}: this command writes a .${type} file`,
       undefined,
       { reason: 'invalid_argument', suggestion: `name the output .${type}` },
     )
@@ -139,7 +141,7 @@ async function createPptx(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; slides: number; detail: CommandResult['detail'] }> {
   const { text, source } = readOpsInput(args, ctx)
-  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
+  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source, ctx.warn), 'slides')
   const { ops, errors: fieldErrors } = await inlineLocalFiles(
     parsed,
     ctx,
@@ -192,7 +194,7 @@ async function createPptxFromSpec(
       reason: 'invalid_argument',
     })
   const source = spec === '-' ? 'stdin' : resolveInput(spec, ctx)
-  const text = spec === '-' ? readFileSync(0, 'utf-8') : readFileSync(source, 'utf-8')
+  const text = spec === '-' ? readDataText(source, readFileSync(0)) : readDataText(source)
   const built = await buildDeckFromSpec(
     text,
     source,
@@ -232,7 +234,7 @@ async function createXlsx(
     extname(source).toLowerCase() === '.csv'
       ? csvTable(readFileSync(source), sheetName, choice)
       : undefined
-  const tables = csv ? [csv] : readTables(source, sheetName)
+  const tables = csv ? [csv] : readTables(source, sheetName, ctx.warn)
   const [first, ...rest] = tables
   if (!first)
     throw new CliError(EXIT.usage, `${from}: no sheets`, undefined, { reason: 'invalid_argument' })
@@ -307,10 +309,10 @@ function headerOps(table: TableInput): Record<string, unknown>[] {
 }
 
 /** a JSON table: a 2-D array (one sheet named `sheetName`) or `{ sheets: [{ name, rows }] }` */
-function readTables(source: string, sheetName: string): TableInput[] {
+function readTables(source: string, sheetName: string, warn: CommandContext['warn']): TableInput[] {
   let parsed: unknown
   try {
-    parsed = JSON.parse(readFileSync(source, 'utf-8'))
+    parsed = JSON.parse(readDataText(source))
   } catch (err) {
     throw new CliError(
       EXIT.usage,
@@ -319,7 +321,7 @@ function readTables(source: string, sheetName: string): TableInput[] {
       { reason: 'invalid_json' },
     )
   }
-  if (Array.isArray(parsed)) return [{ name: sheetName, rows: parsed as TableInput['rows'] }]
+  if (Array.isArray(parsed)) return [typedTable(sheetName, parsed, warn)]
   const sheets = (parsed as { sheets?: unknown })?.sheets
   if (!Array.isArray(sheets) || sheets.length === 0) {
     throw new CliError(
@@ -329,12 +331,18 @@ function readTables(source: string, sheetName: string): TableInput[] {
       { reason: 'invalid_argument' },
     )
   }
+  warnUnknownFields(warn, parsed as object, ['sheets'])
   return sheets.map((s, i) => {
     const t = s as Partial<TableInput>
     if (typeof t.name !== 'string' || !Array.isArray(t.rows)) {
       throw new CliError(EXIT.usage, `${source}: sheets[${i}] needs "name" and "rows"`)
     }
-    return { name: t.name, rows: t.rows }
+    const widths = 'use sheet_apply with setColWidth (column, widthPx)'
+    warnUnknownFields(warn, t, ['name', 'rows'], `sheets[${i}]`, {
+      colWidths: widths,
+      columnWidths: widths,
+    })
+    return typedTable(t.name, t.rows, warn)
   })
 }
 
@@ -348,7 +356,7 @@ async function createDocx(
       reason: 'missing_argument',
     })
   const source = resolveInput(from, ctx)
-  const text = readFileSync(source, 'utf-8')
+  const text = readDataText(source)
   const ext = extname(source).toLowerCase()
   if (ext === '.md' || ext === '.markdown') {
     return {

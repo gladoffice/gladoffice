@@ -194,6 +194,57 @@ describe('shape layers', () => {
     expect(at(doc.layer.pixels, 15, 10)[3]).toBe(0)
   })
 
+  it('a run of shape changes holds one copy of the layer, not one a change', () => {
+    const doc = withShape()
+    const tool = shape('shapeRect')(context(doc)) as ShapeHandler
+    vi.spyOn(performance, 'now').mockReturnValue(1e9)
+    tool.set({ fillColor: '#00ff00' })
+    const { bytes } = doc.history.last!
+    for (let blue = 10; blue < 40; blue++) tool.set({ fillColor: `#0000${blue}` })
+    tool.set({ fillColor: '#0000ff' })
+    expect(doc.history.last!.bytes).toBe(bytes)
+    doc.undo()
+    expect(doc.layer.shape!.fill).toBe('#ff0000')
+    expect(at(doc.layer.pixels, 15, 10)).toEqual(RED)
+    doc.redo()
+    expect(doc.layer.shape!.fill).toBe('#0000ff')
+    expect(at(doc.layer.pixels, 15, 10)).toEqual(BLUE)
+  })
+
+  it('two shapes changed in turn within a second are two undo steps and keep both changes', () => {
+    const doc = withShape()
+    addShapeLayer(doc, rect([25, 5, 35, 15]), 'Rectangle 2', 'shapeRect')
+    const tool = shape('shapeRect')(context(doc)) as ShapeHandler
+    const fills = () => doc.layers.slice(1).map((l) => l.shape!.fill)
+    vi.spyOn(performance, 'now').mockReturnValue(1e9)
+    doc.active = 1
+    tool.set({ fillColor: '#00ff00' })
+    doc.active = 2
+    tool.set({ fillColor: '#0000ff' })
+    expect(fills()).toEqual(['#00ff00', '#0000ff'])
+    expect(at(doc.layers[1]!.pixels, 15, 10)).toEqual([0, 255, 0, 255])
+    doc.undo()
+    expect(fills()).toEqual(['#00ff00', '#ff0000'])
+    doc.undo()
+    expect(fills()).toEqual(['#ff0000', '#ff0000'])
+  })
+
+  it('a shape deleted and brought back between two changes keeps the first as its own step', () => {
+    const doc = withShape()
+    const tool = shape('shapeRect')(context(doc)) as ShapeHandler
+    vi.spyOn(performance, 'now').mockReturnValue(1e9)
+    tool.set({ fillColor: '#00ff00' })
+    doc.removeLayer()
+    doc.undo()
+    tool.set({ fillColor: '#0000ff' })
+    expect(at(doc.layer.pixels, 15, 10)).toEqual(BLUE)
+    doc.undo()
+    expect(doc.layer.shape!.fill).toBe('#00ff00')
+    expect(at(doc.layer.pixels, 15, 10)).toEqual([0, 255, 0, 255])
+    doc.undo()
+    expect(doc.layer.shape!.fill).toBe('#ff0000')
+  })
+
   it("a stroke's caps, corners and dashes draw as Photoshop's", () => {
     const anchor = (x: number, y: number) => ({ x, y, in: null, out: null, smooth: false })
     const path = (stroke: NonNullable<ShapeSource['stroke']>, ...pts: [number, number][]) =>

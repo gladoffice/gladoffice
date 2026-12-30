@@ -112,6 +112,9 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/typed-number',
   // reads the styles of a node it is given, no global
   '@gladoffice/platform/text-case',
+  // which letters are written right to left: two patterns
+  '@gladoffice/platform/text-direction',
+  '@gladoffice/platform/text-order',
   '@gladoffice/platform/text-legacy',
   '@gladoffice/platform/composed-text',
   '@gladoffice/platform/escape',
@@ -133,6 +136,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/wall-time',
   // the byte comparison of the Word field guard (docs-core field-check): byte code only
   '@gladoffice/platform/same-bytes',
+  // whether an error says that a chunk did not load: one pattern over its message
+  '@gladoffice/platform/stale-chunk',
   '@gladoffice/platform/unzip-capped',
   '@gladoffice/platform/zip-head',
   // the format a file's first bytes name, and the encrypted-Office test: byte code only
@@ -325,6 +330,11 @@ const ALLOWED = {
       reason: `pagination: ${EDITOR_DOM}`,
     },
     {
+      path: 'src/pagination-vertical.ts',
+      names: ['getComputedStyle'],
+      reason: `pagination: ${EDITOR_DOM}`,
+    },
+    {
       path: 'src/phased-content.ts',
       names: ['requestAnimationFrame', 'cancelAnimationFrame'],
       reason: `waits for a painted frame, with a timer fallback: ${EDITOR_DOM}`,
@@ -453,7 +463,8 @@ function isTypePosition(node) {
   for (let n = node.parent; n; n = n.parent) {
     if (ts.isTypeNode(n) && !ts.isExpressionWithTypeArguments(n)) return true
     if (ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n)) return true
-    if (ts.isHeritageClause(n)) return n.token === ts.SyntaxKind.ImplementsKeyword
+    if (ts.isHeritageClause(n))
+      return n.token === ts.SyntaxKind.ImplementsKeyword || ts.isInterfaceDeclaration(n.parent)
     if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n) || ts.isImportEqualsDeclaration(n))
       return true
     if (ts.isStatement(n) || ts.isSourceFile(n)) return false

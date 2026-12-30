@@ -388,12 +388,9 @@ fn a_tensor_whose_length_does_not_match_its_dims_is_refused() {
 
 #[test]
 fn the_caps_list_gpus_first_and_cpu_always_last() {
-    assert_eq!(provider_list(false, false, false), ["cpu"]);
-    assert_eq!(provider_list(false, true, false), ["directml", "cpu"]);
-    assert_eq!(
-        provider_list(true, true, true),
-        ["cuda", "directml", "coreml", "cpu"]
-    );
+    assert_eq!(provider_list(false, false), ["cpu"]);
+    assert_eq!(provider_list(false, true), ["directml", "cpu"]);
+    assert_eq!(provider_list(true, true), ["cuda", "directml", "cpu"]);
     // a provider the runtime has but whose own library does not load is not listed
     #[cfg(not(windows))]
     assert!(!directml_present());

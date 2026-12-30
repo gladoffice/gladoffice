@@ -41,6 +41,67 @@ describe('image metadata parsing', () => {
   })
 })
 
+describe('alternative text', () => {
+  const PICTURE = IMAGE_PARAGRAPH_XML.replace(
+    '<a:graphic ',
+    '<wp:docPr id="1" name="Picture 1"/><a:graphic ',
+  )
+  const described = PICTURE.replace('name="Picture 1"', 'name="Picture 1" descr="A &amp; B"')
+
+  it('is read from the drawing', async () => {
+    const plain = await parseDocx(await buildDocx({ bodyXml: PICTURE, withImage: true }))
+    expect(plain.blocks[0].imageAlt).toBeUndefined()
+    const doc = await parseDocx(await buildDocx({ bodyXml: described, withImage: true }))
+    expect(doc.blocks[0].imageAlt).toBe('A & B')
+  })
+
+  it('is written, replaced and removed on the drawing, and nowhere else', () => {
+    const set = patchImageParagraphXml(PICTURE, { altText: 'a "red" <kite>' })
+    expect(set).toMatch(/<wp:docPr\b[^>]* descr="a &quot;red&quot; &lt;kite&gt;"/)
+    const again = patchImageParagraphXml(set, { altText: 'other' })
+    expect(again.match(/descr=/g)).toHaveLength(1)
+    expect(again).toMatch(/<wp:docPr\b[^>]* descr="other"/)
+    expect(patchImageParagraphXml(again, { altText: '' })).toBe(PICTURE)
+    expect(patchImageParagraphXml(described, { widthPx: 10, heightPx: 10 })).toContain(
+      'descr="A &amp; B"',
+    )
+  })
+})
+
+describe('source crop of unchanged bytes', () => {
+  const pic = (blipFill: string) =>
+    `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="914400"/><a:graphic><pic:pic><pic:blipFill>${blipFill}</pic:blipFill></pic:pic></a:graphic></wp:inline></w:drawing></w:r></w:p>`
+  const SVG_BLIP =
+    '<a:blip r:embed="rId10"><a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}"><asvg:svgBlip r:embed="rId11"/></a:ext></a:extLst></a:blip>'
+
+  it('is written after the blip, the blip and its SVG left as they are', () => {
+    const out = patchImageParagraphXml(pic(`${SVG_BLIP}<a:stretch><a:fillRect/></a:stretch>`), {
+      crop: { l: 0.25, t: 0.1, r: 0.125, b: 0 },
+    })
+    expect(out).toContain(
+      `${SVG_BLIP}<a:srcRect l="25000" t="10000" r="12500"/><a:stretch><a:fillRect/></a:stretch>`,
+    )
+  })
+
+  it('replaces the crop the file has, and a crop of nothing removes it', () => {
+    const had = pic('<a:blip r:embed="rId10"/><a:srcRect l="5000" b="5000"/><a:stretch/>')
+    const out = patchImageParagraphXml(had, { crop: { l: 0.5, t: 0, r: 0, b: 0.2 } })
+    expect(out).toContain('<a:blip r:embed="rId10"/><a:srcRect l="50000" b="20000"/><a:stretch/>')
+    expect(out.match(/<a:srcRect/g)).toHaveLength(1)
+    expect(patchImageParagraphXml(had, { crop: { l: 0, t: 0, r: 0, b: 0 } })).toContain(
+      '<a:blip r:embed="rId10"/><a:stretch/>',
+    )
+  })
+
+  it('is read back as the crop of the picture', async () => {
+    const xml = patchImageParagraphXml(IMAGE_PARAGRAPH_XML, {
+      crop: { l: 0.25, t: 0.1, r: 0.125, b: 0.05 },
+    })
+    const doc = await parseDocx(await buildDocx({ bodyXml: xml, withImage: true }))
+    expect(doc.blocks[0].imageCrop).toEqual({ l: 0.25, t: 0.1, r: 0.125, b: 0.05 })
+  })
+})
+
 describe('patchImageParagraphXml', () => {
   it('rewrites wp:extent and a:ext size', () => {
     const xml =
@@ -155,6 +216,36 @@ describe('image posOffset (free-position drag)', () => {
     // Original structure untouched
     expect(out).toContain('relativeHeight="251658240"')
   })
+
+  it('patchImageParagraphXml turns an alignment keyword into the dragged offset', () => {
+    const aligned = ANCHOR_IMAGE_XML.replace(
+      /(<wp:positionH[^>]*>)<wp:posOffset>-?\d+<\/wp:posOffset>/,
+      '$1<wp:align>left</wp:align>',
+    )
+    expect(aligned).toContain('<wp:align>left</wp:align>')
+    const out = patchImageParagraphXml(aligned, { posOffsetX: 1905000 })
+    expect(out).toContain(
+      '<wp:positionH relativeFrom="column"><wp:posOffset>1905000</wp:posOffset></wp:positionH>',
+    )
+    expect(out).not.toContain('<wp:align>')
+  })
+
+  it.each(['leftMargin', 'rightMargin'])(
+    'a moved %s strip picture is saved against the margin its offset counts from',
+    (strip) => {
+      const xml = ANCHOR_IMAGE_XML.replace('relativeFrom="column"', `relativeFrom="${strip}"`)
+      const out = patchImageParagraphXml(xml, { posOffsetX: -731520, posXFromMargin: true })
+      expect(out).toContain(
+        '<wp:positionH relativeFrom="margin"><wp:posOffset>-731520</wp:posOffset></wp:positionH>',
+      )
+      expect(patchImageParagraphXml(xml, { posOffsetY: 1, posXFromMargin: true })).toContain(
+        `<wp:positionH relativeFrom="${strip}"><wp:posOffset>914400</wp:posOffset>`,
+      )
+      expect(
+        patchImageParagraphXml(ANCHOR_IMAGE_XML, { posOffsetX: 5, posXFromMargin: true }),
+      ).toContain('<wp:positionH relativeFrom="column"><wp:posOffset>5</wp:posOffset>')
+    },
+  )
 
   it('patchImageParagraphXml leaves images without posOffset unchanged', () => {
     // IMAGE_PARAGRAPH_XML is inline (no posOffset) — no rewrite should happen

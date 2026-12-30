@@ -646,6 +646,8 @@ export const ms = {
     'Tiada tajuk (Tajuk 1-6) dalam dokumen; jadual kandungan tidak dapat dijana.',
   ribbonTocNotFound:
     'Tiada medan jadual kandungan untuk dikemas kini; sisipkan satu dahulu dengan butang "Jadual Kandungan".',
+  ribbonTocFieldUnread:
+    'Jadual tidak dikemas kini: penanda buku atau aras yang dinyatakan oleh medannya tidak dapat dibaca.',
   ribbonTocFieldLabel: 'Medan jadual kandungan',
   ribbonIndexFieldLabel: 'Medan indeks',
   ribbonFootnote: 'Sisipkan Nota Kaki',
@@ -821,6 +823,16 @@ export const ms = {
   ribbonAcceptTip: 'Terima perubahan ({count} kesemuanya)',
   ribbonAcceptOne: 'Terima Perubahan Ini',
   ribbonAcceptAll: 'Terima Semua Perubahan',
+  ribbonAlsoIn: 'Juga dalam: {places}',
+  ribbonAlsoHeaders: 'pengepala',
+  ribbonAlsoFooters: 'pengaki',
+  ribbonAlsoFootnotes: 'nota kaki',
+  ribbonAlsoEndnotes: 'nota hujung',
+  ribbonAlsoComments: 'komen',
+  ribbonAlsoBody: 'kotak teks, jadual dan seksyen',
+  ribbonAlsoStyles: 'gaya',
+  ribbonAlsoLists: 'takrifan senarai',
+  ribbonAlsoBlocks: 'blok binaan',
   ribbonReject: 'Tolak',
   ribbonRejectTip: 'Tolak perubahan ({count} kesemuanya)',
   ribbonRejectOne: 'Tolak Perubahan Ini',
@@ -954,6 +966,11 @@ export const ms = {
   ribbonSelectCell: 'Pilih Sel',
   ribbonRowHeightIs: 'Ketinggian baris ialah',
   ribbonReadOnlyEdit: 'Dokumen baca sahaja; jadual tidak boleh diubah',
+  ribbonNestedUntracked: 'Jejak Perubahan tidak merekodkan suntingan dalam jadual tersarang.',
+  ribbonCellLocked:
+    'Sel jadual ini tidak boleh diedit di sini kerana mengandungi jadual lain atau perubahan yang dijejak. Perubahan yang dijejak boleh diterima atau ditolak dahulu.',
+  ribbonCellMarks:
+    'Sel jadual ini tidak boleh diedit di sini kerana mengandungi tanda nota kaki, persamaan atau panduan fonetik.',
   ribbonEditPictureInTab: 'Sunting imej dalam tab baharu',
   ribbonEditInSvgVector: 'Sunting dalam editor vektor SVG',
   ribbonOpenInNewTab: 'Buka dalam tab baharu',

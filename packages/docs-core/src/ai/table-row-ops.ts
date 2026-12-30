@@ -58,7 +58,7 @@ function runSetTableRowHeight(op: Op, env: RunEnv): OpResult {
   }
   const before = env.tr.doc.nodeAt(pos)
   const rect = { left: 0, right: map.width, top: rows.from, bottom: rows.to + 1 }
-  runCellCommand(env, pos, rect, setRowProps(patch))
+  runCellCommand(env, pos, rect, setRowProps(patch, rect))
   const changed = !env.tr.doc.nodeAt(pos)!.eq(before!)
   if (changed) markChanged(env.tr, pos, env.ctx)
   return { op: op.op, matched: 1, changed: changed ? 1 : 0, skippedProtected: 0 }

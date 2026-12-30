@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** MusicXML 4.0 serialization; generated accompaniment is materialized from arrange(). */
-import { arrange } from '../arrange'
+import { arrange, playOrder } from '../arrange'
 import { rampBars } from '../arrange-tempo'
 import {
   DRUM_PRESETS,
@@ -77,6 +77,7 @@ export interface ExportBar {
   timeSig: TimeSig
   ticks: number
   sectionStart?: true
+  endingFrom?: Bar
 }
 function writtenBars(doc: MusicDoc, report: InterchangeNote[]): ExportBar[] {
   if (doc.sections.length !== 1 || doc.form.length !== 1 || doc.form[0] !== doc.sections[0]?.id)
@@ -88,11 +89,21 @@ function writtenBars(doc: MusicDoc, report: InterchangeNote[]): ExportBar[] {
     const section = doc.sections.find((s) => s.id === id)
     if (!section) throw new Error(`MusicXML: missing section ${id}`)
     const contexts = sectionContexts(doc, section)
-    return section.bars.map((bar, i) => ({
+    const written: ExportBar[] = section.bars.map((bar, i) => ({
       bar: structuredClone(bar),
       ...contexts[i]!,
       ...(i === 0 && { sectionStart: true as const }),
     }))
+    // Alternate endings share the tie from the last bar played before the fork.
+    if (section.bars.some((bar) => bar.ending)) {
+      let previous: Bar | undefined
+      for (const { index } of playOrder(section.bars)) {
+        const entry = written[index]!
+        if (entry.bar.ending && previous) entry.endingFrom = previous
+        previous = entry.bar
+      }
+    }
+    return written
   })
 }
 /** Materialize one written occurrence at a time so repeats remain written for notes tracks. */
@@ -271,7 +282,7 @@ function eventDirections(
       `<dynamics>${e.dyn === 'fzp' ? '<other-dynamics>fzp</other-dynamics>' : `<${e.dyn}/>`}</dynamics>`,
       v,
     )
-  if (e.soundLevel !== undefined && !e.dyn)
+  if (e.soundLevel !== undefined)
     out += direction('<words></words>', v + sound(`dynamics="${soundDynamics(e.soundLevel)}"`))
   if (e.hairpin === 'end' && end === 'dashes')
     out += direction('<dashes type="stop" number="1"/>', v)
@@ -314,11 +325,11 @@ const ACCIDENTAL_NAMES: Record<number, string> = {
 }
 const C_MAJOR = keyInfo('C major')
 /**
- * A sounding note as the key spells it, unless its ornament shows an accidental that stands
- * on a letter the key's spelling does not neighbour: then on the letter next to that one, so
- * the accidental reads back as written (interchange.md, MusicXML export).
+ * A sounding note as written or as the key spells it, unless its ornament shows an accidental
+ * that stands on a letter that spelling does not neighbour: then on the letter next to that
+ * one, so the accidental reads back as written (interchange.md, MusicXML export).
  */
-function noteSpelling(pitch: number, orn: NoteEvent['orn'], key: KeyInfo): Spelled {
+function noteSpelling({ orn, spelled }: NoteEvent, pitch: number, key: KeyInfo): Spelled {
   for (const [aux, acc, direction] of [
     [orn?.upper, orn?.accUpper, 1],
     [orn?.lower, orn?.accLower, -1],
@@ -332,7 +343,7 @@ function noteSpelling(pitch: number, orn: NoteEvent['orn'], key: KeyInfo): Spell
     const alt = pitch - midiOf({ letter, octave, alt: 0 })
     if (Math.abs(alt) <= 2) return { letter, octave, alt }
   }
-  return spell(pitch, key)
+  return spell(pitch, key, spelled)
 }
 /**
  * An ornament with its auxiliaries as accidental-marks against the letter above or below
@@ -567,7 +578,10 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
               ei > 0
                 ? ve[ei - 1]
                 : bi > 0
-                  ? voiceEvents(bars[bi - 1]!.bar.notes[track.id] ?? [], voice).at(-1)
+                  ? voiceEvents(
+                      (bars[bi]!.endingFrom ?? bars[bi - 1]!.bar).notes[track.id] ?? [],
+                      voice,
+                    ).at(-1)
                   : undefined
             const stopping = incoming ? tiedPitches(incoming) : []
             const starting = tiedPitches(e)
@@ -583,7 +597,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             for (const k of e.slur?.end ?? []) notations.push(`<slur type="stop" number="${k}"/>`)
             for (const k of e.slur?.start ?? [])
               notations.push(`<slur type="start" number="${k}"/>`)
-            const main = e.pitch === null ? undefined : noteSpelling(e.pitch, e.orn, spelling)
+            const main = e.pitch === null ? undefined : noteSpelling(e, e.pitch, spelling)
             const ornaments = main ? ornamentsXml(e, main, report) : ''
             const tremolo = e.trem
               ? `<tremolo type="${e.trem.pair ? 'start' : e.trem.unmeasured ? 'unmeasured' : 'single'}">${e.trem.marks}</tremolo>`
@@ -604,7 +618,10 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
                 content += `<grace slash="${e.grace === 'acciaccatura' ? 'yes' : 'no'}"/>`
               content += keptOn(pi, ['cue'])
               if (pi) content += '<chord/>'
-              content += pitch === null ? '<rest/>' : pitchXml(pi ? spell(pitch, spelling) : main!)
+              content +=
+                pitch === null
+                  ? '<rest/>'
+                  : pitchXml(pi ? spell(pitch, spelling, e.spelled) : main!)
               if (!e.grace) content += tag('duration', units(duration))
               const stops = pitch !== null && stopping.includes(pitch)
               const starts = pitch !== null && starting.includes(pitch)

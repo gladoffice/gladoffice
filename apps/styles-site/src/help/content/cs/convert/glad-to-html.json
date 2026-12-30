@@ -47,7 +47,7 @@
       "text": "**Přesné rozvržení** exportuje každou stránku pixel po pixelu místo responzivního rozložení."
     },
     {
-      "text": "Formuláře nemají odesílání ani validaci; připojíte je sám."
+      "text": "Aby mohli návštěvníci odesílat formuláře, nastavte v Nastavení webu… pole **Odesílat formuláře na**."
     }
   ],
   "sections": [
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "Používá se JavaScript pro rozložení?",
-      "a": "Ne. Velikost a měřítko každé stránky určuje čisté CSS od prvního vykreslení. Skript jen přehrává pohyb a zpětně čte měřítko."
+      "a": "Ne. Velikost a měřítko každé stránky určuje čisté CSS od prvního vykreslení. Skripty mohou přehrávat pohyb, číst měřítko, počítat výsledky a přepínat barevná schémata."
     },
     {
       "q": "Jaký jazyk stránka deklaruje?",

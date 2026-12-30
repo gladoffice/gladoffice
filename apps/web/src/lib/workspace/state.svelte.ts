@@ -80,6 +80,8 @@ export interface SessionTab extends SaveQuestions {
   ownId?: string
   title: string
   dirty: boolean
+  /** unsaved edits, which only a recovery copy holds, not the stored file (shell.md, Restore) */
+  edited?: boolean
   /** the user named the tab (`Tab.renamed`) */
   renamed?: boolean
 }
@@ -108,6 +110,7 @@ export class Tab {
   file = $state.raw<OfficeFile | undefined>()
   /** the fonts the opened file shows in another face (docs/spec/fonts.md, Font substitution notice) */
   fontReport = $state.raw<FontSubstitution[] | undefined>()
+  unembedded = ''
   get dirty(): boolean {
     return this.editRev > this.savedRev
   }
@@ -205,6 +208,8 @@ export class Tab {
   newerFormat = $state<NewerFormat | undefined>()
   agentSessionId = crypto.randomUUID()
   agentSession = $state<AgentSession | undefined>()
+  /** the session's code did not load: the dock shows the shell conversation instead */
+  agentFailed = $state(false)
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
   // docs/spec/shell.md, Save state: unsaved is only `editRev > savedRev`
@@ -212,6 +217,8 @@ export class Tab {
   editRev = $state(0)
   /** the revision the tab's own file holds; -1: the document exists in no file yet */
   savedRev = $state(0)
+  /** it was restored with unsaved edits, or without them: no `editRev` counts those */
+  edited = false
   /** pressed or typed in since its last recovery copy: an edit still open is in no revision yet */
   touched = false
   /** after a slow copy, no other before this time (`performance.now()`) */
@@ -236,6 +243,8 @@ export class Tab {
    * picked it, so nothing its editor reports as it opens makes a Save ask.
    */
   asks?: SaveQuestions | null | undefined
+  /** a save took it without what its first file has and its editor did not open: a duplicate says so */
+  lost = false
   /** the seed is a restored recovery copy: the start it was made from is gone (shell.md, Restore) */
   seedIsRecovery = false
   frame?: HTMLIFrameElement
@@ -563,6 +572,7 @@ function saveSession(): Promise<void> {
         ...(tab.file && tab.file.id !== tab.docId ? { ownId: tab.file.id } : {}),
         title: tab.title,
         dirty: tab.dirty,
+        ...(tab.dirty && (tab.edited || tab.editRev > 0) ? { edited: true } : {}),
         ...(tab.renamed ? { renamed: true } : {}),
         ...questionsOf(tab.asks ?? {}),
       })),
@@ -741,6 +751,7 @@ export async function restoredTab(
   // the name of a file, not only a recovery copy's (shell.md, Save as type)
   tab.named = !!original || !!old
   if (recovery) restoredFrom(tab, recovery)
+  tab.edited = !!(saved.edited || recovery)
   return tab
 }
 
@@ -811,7 +822,16 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     )
     let recovered = 0
+    /** opened from the stored copy, as the file could not be read */
+    const copies: string[] = []
+    /** folders whose last save was cut off (gladdoc.md) */
+    const cut: string[] = []
+    /** opened without the edits a lost recovery copy held */
+    const without: string[] = []
     const missing: string[] = []
+    // it stays in storage, and the others come back without it (shell.md, Recovery copies)
+    const unreadable = (id: string, error: unknown) =>
+      console.error(`GladOffice could not read the stored document ${id}`, error)
     const read = async (stored: SessionTab) => {
       // a tab an older version saved under a renamed kind id (shell.md, Stored data)
       const saved = { ...stored, kind: currentKind(stored.kind) }
@@ -830,9 +850,13 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       return { saved, ownId, recovery, original, older }
     }
     // read together, so that files on a drive that does not answer are waited for once
-    const reads = session.tabs.map(read)
-    // one that fails ends the loop below at its turn
-    for (const reading of reads) reading.catch(() => {})
+    const reads = session.tabs.map((stored) =>
+      read(stored).catch((error: unknown) => {
+        unreadable(stored.fileId, error)
+        missing.push(stored.title)
+        return undefined
+      }),
+    )
     for (const reading of reads) {
       const found = await reading
       if (!found) continue
@@ -848,7 +872,10 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       await restoredTab(saved.kind, original, recovery, { ...saved, dirty })
       if (older)
         notify(() => t('changedOnDiskOpen', { name: file.name }), false, [], { stay: true })
+      else if (dirty && saved.edited && !recovery) without.push(file.name)
       else if (dirty) recovered += 1
+      else if (platform.files.isUnreadCopy?.(file)) copies.push(file.name)
+      else if (platform.files.isCutOff?.(file)) cut.push(file.name)
     }
     for (const { blank, template, templateLang, ...tab } of session.empty ?? [])
       if (editorKinds.includes(tab.kind))
@@ -862,9 +889,12 @@ export async function restoreSession(startupRoute: string): Promise<void> {
           templateLang,
         )
     const unclaimed: Parameters<typeof offerRecovery>[0] = []
-    for (const recovery of await platform.autosave.list()) {
+    for (const recovery of await platform.autosave.list(unreadable)) {
       if (workspace.tabs.some((tab) => tab.docId === recovery.id)) continue
-      const original = await platform.files.get(recovery.id)
+      const original = await platform.files.get(recovery.id).catch((error: unknown) => {
+        unreadable(recovery.id, error)
+        return undefined
+      })
       await learnGladKind(recovery.bytes)
       const kind = kindForFile(recovery)
       if (!kind || !hasRecoveryChanges(original, recovery)) continue
@@ -876,7 +906,13 @@ export async function restoreSession(startupRoute: string): Promise<void> {
         findTab(startupRoute) || startupRoute === 'home' ? startupRoute : session.active,
         false,
       )
-    if (recovered) notify(() => withCopiesLimit(t('restored', { n: recovered })))
+    const parts: (() => string)[] = []
+    if (recovered) parts.push(() => withCopiesLimit(t('restored', { n: recovered })))
+    if (without.length) parts.push(() => t('openedWithoutChanges', { names: without.join(', ') }))
+    if (copies.length) parts.push(() => t('openedStoredCopy', { names: copies.join(', ') }))
+    if (cut.length) parts.push(() => t('openedCutOffSave', { names: cut.join(', ') }))
+    const stay = without.length + copies.length + cut.length > 0
+    if (parts.length) notify(() => parts.map((part) => part()).join(' '), false, [], { stay })
     if (missing.length)
       notify(() => t('tabsNotReopened', { names: missing.join(', ') }), false, [], { stay: true })
   } catch (error) {

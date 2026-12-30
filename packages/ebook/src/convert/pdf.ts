@@ -15,6 +15,7 @@ import carlito from '@gladoffice/ui/fonts/Carlito-Regular.ttf?url'
 import carlitoBold from '@gladoffice/ui/fonts/Carlito-Bold.ttf?url'
 import carlitoItalic from '@gladoffice/ui/fonts/Carlito-Italic.ttf?url'
 import carlitoBoldItalic from '@gladoffice/ui/fonts/Carlito-BoldItalic.ttf?url'
+import type { FaceSource } from '@gladoffice/pdf-text'
 import type { Book } from '../book'
 
 type Fonts = typeof import('@gladoffice/fonts')
@@ -25,28 +26,22 @@ type PdfText = typeof import('@gladoffice/pdf-text')
  * fallback's subsets (Noto Sans SC, JP, KR, Arabic, Thai, …), served to the face loader
  * from `memory` under URLs of their own.
  */
-async function fallbackFaces(
+export async function fallbackFaces(
   text: string,
   carlitoFace: { has(codePoint: number): boolean } | null,
   fonts: Fonts,
   memory: Map<string, Uint8Array>,
-): Promise<{ url: string; bold: boolean; italic: boolean }[]> {
+): Promise<FaceSource[]> {
   const missing = [...new Set(text)]
     .filter((char) => !/\s|\p{Cf}/u.test(char) && !carlitoFace?.has(char.codePointAt(0)!))
     .join('')
   if (!missing) return []
-  // the fallbacks a GladOffice family that draws only Latin, Greek and Cyrillic takes
-  const byFamily = new Map<string, string>()
-  for (const run of fonts.fallbackRuns(FALLBACK_BASE, missing))
-    for (const char of run.text) {
-      // CJK punctuation and fullwidth forms are of no one script: the CJK fallback draws
-      // them, as in Docs' PDF export
-      const family =
-        run.family === FALLBACK_BASE && char.codePointAt(0)! >= CJK_FROM ? CJK_FAMILY : run.family
-      byFamily.set(family, (byFamily.get(family) ?? '') + char)
-    }
+  // a joiner shapes the letters beside it (an eyelash ra), whichever face draws them
+  const joiners = [...new Set(text.match(/[\u200c\u200d]/g))].join('')
   const results = await Promise.all(
-    [...byFamily].map(([family, chars]) => fonts.sfntBytes(family, 400, chars)),
+    [...fonts.fallbackText(missing)].map(([family, chars]) =>
+      fonts.sfntBytes(family, 400, [...chars].join('') + joiners),
+    ),
   )
   const faces = []
   for (const result of results) {
@@ -54,17 +49,11 @@ async function fallbackFaces(
     for (const face of result.faces) {
       const url = `gladoffice-ebook-font:${memory.size}`
       memory.set(url, face.bytes)
-      faces.push({ url, bold: false, italic: false })
+      faces.push({ url, bold: false, italic: false, fallback: true })
     }
   }
   return faces
 }
-
-/** the GladOffice family whose fallbacks stand in for Carlito's missing scripts */
-const FALLBACK_BASE = 'Noto Sans'
-/** from here up (radicals, CJK punctuation, kana, ideographs, fullwidth forms) */
-const CJK_FROM = 0x2e80
-const CJK_FAMILY = 'Noto Sans SC'
 
 /** Whether one of `faces` draws a code point. */
 async function drawer(faces: { url: string }[], load: ReturnType<PdfText['faceLoader']>) {

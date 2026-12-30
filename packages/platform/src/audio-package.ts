@@ -11,7 +11,7 @@ import { inflateWithin, zipDirectory, type ZipDirectoryEntry } from './unzip-cap
  * The project version this build writes: audio-core's GLADAUDIO_SCHEMA and GLADAUDIO_MINOR
  * (whose table imports nothing, for the site build), kept equal by a test
  */
-export const GLADAUDIO_VERSION: readonly [schema: number, minor: number] = [1, 0]
+export const GLADAUDIO_VERSION: readonly [schema: number, minor: number] = [1, 1]
 
 export const AUDIO_PACKAGE_LIMITS = {
   entries: 20_000,

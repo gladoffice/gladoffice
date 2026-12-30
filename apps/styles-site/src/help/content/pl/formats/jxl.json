@@ -51,7 +51,7 @@
           "text": "GladOffice nie dołącza własnego dekodera JPEG XL, dzięki czemu aplikacja pozostaje niewielka."
         },
         {
-          "text": "Aplikacja nie zapisuje obrazów w formacie JPEG XL. Polecenie Zapisz tworzy plik PNG obok oryginału. Plik › Zapisz jako oferuje JPEG, AVIF i inne formaty obrazu, ale nie WebP, bo Safari nie potrafi zapisywać tego formatu."
+          "text": "Aplikacja nie zapisuje obrazów w formacie JPEG XL. Polecenie Zapisz tworzy plik PNG obok oryginału. Plik › Zapisz jako oferuje JPEG, AVIF i inne formaty obrazu. WebP jest dostępny, jeśli przeglądarka potrafi go zapisywać."
         },
         {
           "text": "Z animowanego pliku JPEG XL otwiera się tylko pierwsza klatka, z głębią 8 bitów na kanał."

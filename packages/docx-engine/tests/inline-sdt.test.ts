@@ -48,6 +48,7 @@ describe('inline content controls', () => {
           kind: 'generated',
           docxIndex: doc.blocks[0]!.docxIndex!,
           block: { type: 'paragraph', runs: [{ text: 'typed text' }] },
+          opened: { type: 'paragraph', runs: doc.blocks[0]!.runs! },
         },
       ])
       const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
@@ -74,6 +75,7 @@ describe('inline content controls', () => {
           type: 'paragraph' as const,
           runs: block.runs!.map((r) => ({ ...r, text: `${r.text}x` })),
         },
+        opened: { type: 'paragraph' as const, runs: block.runs! },
       })),
     )
     const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
@@ -117,14 +119,32 @@ describe('inline content controls', () => {
     expect(shell.closeXml.match(/<\/w:sdt>/g)).toHaveLength(2)
   })
 
-  it('a rebuilt cell paragraph stays in the content control around it', () => {
+  it('a rebuilt cell paragraph stays in the content control around it', async () => {
     const table =
       '<w:tbl><w:tr><w:tc><w:tcPr/>' +
       `<w:bookmarkStart w:id="0" w:name="b"/>${control(5, `<w:p>${run('in')}</w:p>`)}` +
       `<w:p>${run('out')}</w:p><w:bookmarkEnd w:id="0"/></w:tc></w:tr></w:tbl>`
-    const out = patchTableCellTexts(table, [
-      [[{ runs: [{ text: 'in', bold: true }] }, { runs: [{ text: 'out', bold: true }] }]],
-    ])
+    const opened = (await parseDocx(await buildDocx({ bodyXml: table }))).blocks[0]!.table
+    const [inner, outer] = ['in', 'out'].map((text) => ({ runs: [{ text }] }))
+    // one new to the cell, or moved before an earlier one, stands after the one before it
+    const placed = [{ ...inner!, source: 0 }, { runs: [{ text: 'new' }] }, { ...outer!, source: 1 }]
+    expect(patchTableCellTexts(table, [[placed]], opened)).toBe(
+      table.replace('</w:sdt><w:p>', `</w:sdt><w:p>${inlineRunsXml([{ text: 'new' }])}</w:p><w:p>`),
+    )
+    const moved = [
+      { ...outer!, source: 1 },
+      { ...inner!, source: 0 },
+    ]
+    expect(patchTableCellTexts(table, [[moved]], opened)).toBe(
+      table
+        .replace(/<w:sdt>.*<\/w:sdt>/, '')
+        .replace('<w:bookmarkEnd', `<w:p>${inlineRunsXml(inner!.runs)}</w:p><w:bookmarkEnd`),
+    )
+    const out = patchTableCellTexts(
+      table,
+      [[[{ runs: [{ text: 'in', bold: true }] }, { runs: [{ text: 'out', bold: true }] }]]],
+      opened,
+    )
     expect(out).toContain('<w:bookmarkStart w:id="0" w:name="b"/><w:sdt><w:sdtPr><w:id w:val="5"/>')
     expect(out).toMatch(
       /<w:sdtContent><w:p><w:r><w:rPr><w:b\/>[^]*>in<[^]*<\/w:p><\/w:sdtContent><\/w:sdt><w:p>/,

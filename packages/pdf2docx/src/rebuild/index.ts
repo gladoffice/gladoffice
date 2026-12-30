@@ -999,7 +999,7 @@ function tableToSave(
       return Math.max(1, Math.round(h * rowScale) - borderEat - rowShave)
     }),
   }
-  return { kind: 'xml', xml: generateTableModelXml(model) }
+  return { kind: 'render', render: (ctx) => generateTableModelXml(model, undefined, ctx) }
 }
 
 function imageAlign(block: ImageBlock, geo: PageGeometry, pageWidthPt: number): NewImage['align'] {
@@ -1574,8 +1574,8 @@ function cardToSave(
   // plate's height via the caller's budget bookkeeping, so a reflow above
   // shifts the neighbors, never the card.
   return {
-    kind: 'xml',
-    xml: buildAnchoredTextboxParagraphXml({
+    kind: 'render',
+    render: buildAnchoredTextboxParagraphXml.bind(null, {
       anchor: 'page',
       wrap: 'topAndBottom',
       xEmu: Math.round(card.box.x0 * EMU_PER_PT),

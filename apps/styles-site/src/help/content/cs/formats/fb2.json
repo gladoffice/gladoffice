@@ -44,7 +44,7 @@
           "text": "Ukládá ji jako EPUB, AZW3, PDF či DOCX přes Soubor › Uložit jako… s názvem, autory, jazykem a obrázky uloženými v souboru."
         },
         {
-          "text": "Otevírá jen soubory `.fb2`. Nejprve rozbalte `.fb2.zip` v [aplikaci Archiv](apps/archive); `.fbz` přejmenujte na příponu `.zip`, aby se v ní otevřel."
+          "text": "Otevírá soubory `.fb2` a `.fbz`. Soubor `.fb2.zip` nejprve rozbalte v [aplikaci Archiv](apps/archive)."
         },
         {
           "text": "GladOffice nezapisuje FB2."

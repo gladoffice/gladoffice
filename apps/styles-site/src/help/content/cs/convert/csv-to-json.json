@@ -55,7 +55,7 @@
       "h2": "Druhá možnost: Kód a text",
       "paragraphs": [
         "Můžete převést i samotný text. Zvolte Soubor › Otevřít v editoru › Kód a text, pak Soubor › Uložit jako… a **JSON (.json)**. Kód a text nabízí také YAML a XML.",
-        "Výsledek se drobně liší. Kód a text zapisuje prázdnou buňku jako `null` místo vynechání a čte `true` a `false` jako logické hodnoty JSON. Vyžaduje čárky jako oddělovač a každou buňku podobnou číslu čte jako číslo, takže dlouhý identifikátor od 16 číslic ztratí poslední číslice. Kódy s úvodními nulami zůstávají textem v obou aplikacích."
+        "Výsledek se drobně liší. Kód a text zapisuje prázdnou buňku jako `null` místo vynechání a čte `true` a `false` jako logické hodnoty JSON. Vyžaduje čárky jako oddělovač. Dlouhý identifikátor ponechá jako text, pokud by ho čtení jako čísla změnilo. Kódy s úvodními nulami zůstávají textem v obou aplikacích."
       ]
     }
   ],

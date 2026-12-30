@@ -63,6 +63,18 @@ it('format requests spread over several workers up to the limit', async () => {
   expect(FakeWorker.all[0]!.posted).toHaveLength(3)
 })
 
+it('a worker that could not load a part of its code is replaced for the next request', async () => {
+  const { runFormat } = await import('../src/formats/run')
+  const refused = runFormat(encode)
+  const [first] = FakeWorker.all
+  const error = 'Failed to fetch dynamically imported module: /assets/finish-a.js'
+  first!.onmessage?.({ data: { id: first!.posted[0]!.id, error } })
+  await expect(refused).rejects.toThrow(error)
+  expect(first!.terminated).toBe(true)
+  void runFormat(encode)
+  expect(FakeWorker.all).toHaveLength(2)
+})
+
 it('a crashed worker rejects only its own requests', async () => {
   const { runFormat } = await import('../src/formats/run')
   const first = runFormat(encode)

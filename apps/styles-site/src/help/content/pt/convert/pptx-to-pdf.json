@@ -41,7 +41,7 @@
       "text": "Cada página tem uma imagem do slide sob o texto. Qualidade 1x, 2x (o padrão) ou 3x define a resolução e o tamanho do arquivo."
     },
     {
-      "text": "Texto em fonte que não pode ser incorporada e texto coberto por elemento posterior permanecem na imagem. O aviso após exportar identifica essas fontes."
+      "text": "O texto permanece na imagem se outro elemento o cobrir ou se sua fonte não puder ser incorporada. O aviso identifica as fontes que faltam."
     },
     {
       "text": "Animações, transições e vídeo não reproduzem. Cada slide mostra a aparência do seu estado final."

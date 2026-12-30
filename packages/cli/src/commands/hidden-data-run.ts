@@ -160,11 +160,18 @@ export const clean: CommandDef['run'] = async (args, ctx) => {
   const present = new Set(inspectHiddenParts(parts, kind).map((f) => f.category))
   const removed = categories.filter((c) => present.has(c))
   const notFound = categories.filter((c) => !present.has(c))
-  const cleaned = await removeHiddenData(bytes, kind, removed, parts)
+  const missing: string[] = []
+  const pivots: string[] = []
+  const cleaned = await removeHiddenData(bytes, kind, removed, parts, missing, pivots)
+  let warning = missing.length ? ' — no saved value; cleared formulas in ' + missing.join(', ') : ''
+  if (pivots.length)
+    warning +=
+      ' — PivotTable caches may still contain cleared values. Check before sharing: ' +
+      pivots.join(', ')
   if (cleaned !== bytes || output !== path) await writeChecked(output, cleaned, { encrypt })
   return {
     summary: removed.length
-      ? `removed ${removed.join(', ')} from ${basename(output)}`
+      ? `removed ${removed.join(', ')} from ${basename(output)}${warning}${removed.includes('hidden-sheets') ? '; a formula that read a removed sheet now gives #REF!' : ''}`
       : `nothing to remove from ${basename(path)}`,
     outputPath: output,
     detail: { removed, not_found: notFound },

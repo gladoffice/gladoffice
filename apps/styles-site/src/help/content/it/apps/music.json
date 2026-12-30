@@ -11,7 +11,7 @@
     },
     {
       "label": "Libreria musicale",
-      "text": "1.502 brani pronti da aprire come copie: 1.270 originali e 232 opere classiche da spartiti di pubblico dominio."
+      "text": "Oltre 3.400 brani da aprire come copie, comprese opere classiche da spartiti di pubblico dominio."
     },
     {
       "label": "Zoom",
@@ -84,14 +84,14 @@
     {
       "h2": "Apertura di altri file di notazione",
       "paragraphs": [
-        "Quando apri un file MusicXML, compresso (`.mxl`) o no, un file MIDI o un file ABC, l’app lo converte nel proprio formato di spartito. Il **Rapporto di conversione** elenca per parte e battuta tutto ciò che non ha potuto conservare esattamente. Le note non vengono mai inventate o corrette.",
+        "Quando apri un file MusicXML, compresso o no (`.mxl`), un file MIDI o un file ABC, l’app lo converte nel proprio spartito e mostra quando serve un **Rapporto di conversione**, per parte e battuta. Le note non vengono mai inventate o corrette.",
         "Un semplice file `.xml` si apre nell'app Codice e testo dalla Home. Per aprire un MusicXML salvato come `.xml`, usa File › Importa… nell'app Musica e spartiti."
       ]
     },
     {
       "h2": "Limiti",
       "paragraphs": [
-        "L'app non apre file audio: MP3, WAV e altri formati audio si aprono nell'[app Audio](apps/audio). Non trasforma registrazioni in note.",
+        "MP3, WAV e altri file audio si aprono nell’[app Audio](apps/audio). In Musica e spartiti usa Aggiungi audio di riferimento… per suonarci insieme, oppure Registra melodia o Melodia da file audio… per trasformare un motivo in note.",
         "Il testo cantato viene conservato e stampato, ma le voci non lo cantano. Per un file MuseScore `.mscz`, esporta MusicXML da MuseScore e apri quello."
       ]
     }

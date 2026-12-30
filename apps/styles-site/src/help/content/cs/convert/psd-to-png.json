@@ -41,7 +41,7 @@
       "text": "16bitová a 32bitová PSD se omezí na 8 bitů na kanál."
     },
     {
-      "text": "Velké dokumenty se zmenší na 4096 pixelů na delší straně a s nimi i všechny vrstvy."
+      "text": "Velké obrázky se otevřou zmenšené. Chrome a Edge v počítači: 8192 px na stranu, celkem 50 megapixelů. Jinde: 4096 px na stranu."
     },
     {
       "text": "Samotné vrstvy se sloučí do jednoho obrázku; PNG vrstvy nemá."

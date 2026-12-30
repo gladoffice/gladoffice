@@ -306,6 +306,8 @@ export default {
   pickerFailedDownload:
     'Dialog simpan pelayar tidak dibuka, jadi “{name}” dimuat turun sebagai gantinya. Semak muat turun pelayar anda.',
   savedName: '“{name}” disimpan.',
+  savedWithoutFonts:
+    'Disimpan. Peranti lain mungkin memaparkan fon yang berbeza kerana {fonts} tidak dapat dibenamkan.',
   downloadedButNoRecovery:
     'Muat turun telah bermula, tetapi salinan pemulihan pelayar tidak dapat dikemas kini: {error}',
   savedButNoRecovery:
@@ -335,6 +337,8 @@ export default {
   convertReasonTooLong: 'Penukaran mengambil masa terlalu lama',
   convertReasonNoVideo: 'Pelayar ini tidak dapat mengeksport video',
   storageUnavailable: 'Storan pelayar tidak tersedia: {error}',
+  errorDiskFull:
+    'Cakera penuh. Kosongkan ruang dan cuba lagi, atau simpan dokumen yang dibuka di tempat lain dengan Simpan Sebagai.',
   languageSaveFailed: 'Pelayar ini tidak membenarkan pilihan bahasa disimpan.',
   recoveryAvailable: 'Salinan pemulihan setempat untuk “{name}” tersedia.',
   recoveryAvailableMany: 'Kerja yang belum disimpan daripada sesi terdahulu: {n} dokumen.',
@@ -342,11 +346,17 @@ export default {
   discardRecovery: 'Buang',
   restored:
     'Fail yang dipulihkan daripada pemulihan setempat: {n}. Simpan salinan untuk mengekalkan kerja anda di luar pelayar ini.',
+  openedWithoutChanges:
+    'Dibuka tanpa perubahan terkini kerana tiada salinan pemulihan ditemui: {names}.',
   safariKeepsCopies:
     'Safari menyimpan salinan yang belum disimpan selama 7 hari; pasang aplikasi untuk mengekalkannya.',
   restoreTabsFailed: 'Tab yang dibuka tidak dapat dipulihkan: {error}',
   tabsNotReopened:
     'Tidak dibuka semula: {names}. Buka daripada “Fail terkini”; pelayar mungkin meminta kebenaran.',
+  openedStoredCopy:
+    'Tidak dapat dibaca: {names}. Salinan yang disimpan oleh GladOffice dibuka sebagai ganti; fail itu mungkin lebih baharu.',
+  openedCutOffSave:
+    'Penyimpanan terakhir terputus: {names}. Sesetengah halaman atau helaian mungkin hilang atau daripada sebelum penyimpanan itu. Semak kandungan, kemudian simpan sekali lagi. Yang hilang kekal dalam folder.',
   updateReady: 'Versi baharu GladOffice tersedia. Muat semula untuk menggunakannya.',
   newVersionReload: 'Versi baharu GladOffice tersedia. Muat semula untuk meneruskan.',
   reload: 'Muat semula',
@@ -546,6 +556,8 @@ export default {
   installAppImageNote: 'AppImage: benarkan dahulu ia dijalankan sebagai program dalam sifat fail.',
   installWindowsNote:
     'Belum ditandatangani: jika Windows memberi amaran, pilih Maklumat lanjut › Jalankan juga.',
+  installMacNote:
+    'Belum ditandatangani, untuk Apple silicon sahaja: jika macOS menyekatnya, tutup amaran, kemudian pilih Seting Sistem › Privasi & Keselamatan › Buka Juga.',
   installMetered: 'Sambungan ini mungkin dikenakan caj data. Muat turun kira-kira {size} sekarang?',
   installDownload: 'Muat turun',
   installNotNow: 'Bukan sekarang',
@@ -625,6 +637,8 @@ export default {
     'Dipasang daripada pakej .deb: pengemas kini perisian sistem anda memasang versi baharu.',
   appUpdatesDebManual:
     'Dipasang daripada pakej .deb: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
+  appUpdatesDmgManual:
+    'Dipasang daripada .dmg: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
   updateSettingTitle: 'Bagaimanakah GladOffice patut dikemas kini?',
   updateSettingMode_auto: 'Semak dan pasang secara automatik (disyorkan)',
   updateSettingMode_notify: 'Tanya saya apabila ada versi baharu',
@@ -644,6 +658,8 @@ export default {
     'Windows: Tetapan › Apl › Apl yang dipasang, kemudian GladOffice › Nyahpasang.',
   appUninstall_deb: 'Linux (.deb): jalankan {command} dalam terminal.',
   appUninstall_appimage: 'Linux (AppImage): padamkan fail AppImage.',
+  appUninstall_dmg:
+    'macOS: keluar daripada GladOffice, kemudian alihkannya daripada folder Aplikasi ke Sampah.',
   guideTitle_chrome: 'Chrome pada komputer',
   guideSteps_chrome:
     'Klik ikon pasang di hujung bar alamat, atau buka menu ⋮ › Hantar, simpan dan kongsi › Pasang halaman sebagai apl…',

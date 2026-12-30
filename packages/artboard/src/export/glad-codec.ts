@@ -13,7 +13,6 @@ import {
   GLAD_MEDIA as MEDIA_PATH,
   listingOf,
   PACKAGE_ENTRY,
-  PackageOverLimits,
   type PackageFormat,
   type PackageListing,
 } from '@gladoffice/platform/package-entries'
@@ -141,8 +140,12 @@ function readableObject(doc: ArtboardDocument, notes = newNotes()): Record<strin
   const copyOf = (d: ArtboardDocument) => gladDocumentFromWorker(gladDocumentForWorker(d))
   try {
     const copy = copyOf(doc)
-    // what the reader tidies in a text (a run's weight equal to its text's) is no loss to tell
-    forEachDocumentElement(copy, (el) => el.type === 'text' && normalizeText(el))
+    // what the reader tidies in a text (a run's weight equal to its text's) is no loss to tell,
+    // nor SVG's name for the flat cap, which some library templates have
+    forEachDocumentElement(copy, (el) => {
+      if (el.type === 'text') normalizeText(el)
+      else if (el.type === 'shape' && (el.strokeCap as string) === 'butt') delete el.strokeCap
+    })
     const object = documentObject(copy)
     const resets: string[] = []
     const picture = 'data:image/png;base64,'
@@ -315,20 +318,24 @@ export function gladListedEntries(old: PackageFiles): Promise<Set<string> | null
 const STRUCTURE = (path: string) => path === 'document.json' || /^pages\/[^/]+\.json$/.test(path)
 const NO_BYTES = new Uint8Array()
 
+/** The listing's entries, only its JSON read: held to the limits by the listed sizes first. */
+async function structureOf(listing: PackageListing): Promise<PackageFiles> {
+  await assertWithin(listing, listing.names.filter(STRUCTURE), GLAD_MIMETYPE)
+  const entries: PackageFiles = new Map()
+  for (const path of listing.names)
+    entries.set(path, STRUCTURE(path) ? await listing.read(path) : NO_BYTES)
+  return entries
+}
+
 /**
  * The design as the reader reads it, from its JSON alone: every check of the reader (the
  * assembly, which refuses a page file the list does not name; the manifest's format, schema
  * and fields; every element) but the media hashes, since no medium is read. Then the entries
  * the package holds by its own names and the media its JSON names. Throws as the reader does.
  */
-async function gladStructure(listing: PackageListing): Promise<Set<string>> {
-  // the manifest and the pages, by their listed sizes, before any is read
-  await assertWithin(listing, listing.names.filter(STRUCTURE), GLAD_MIMETYPE)
-  const entries: PackageFiles = new Map()
-  for (const path of listing.names)
-    entries.set(path, STRUCTURE(path) ? await listing.read(path) : NO_BYTES)
+async function gladStructure(entries: PackageFiles): Promise<Set<string>> {
   const { used } = await readModel(entries, newNotes(), false)
-  return new Set(listing.names.filter((path) => used.has(path) || OWN.test(path)))
+  return new Set([...entries.keys()].filter((path) => used.has(path) || OWN.test(path)))
 }
 
 /** What a folder save asks the `.glad` format (the shell's table, `setPackageFormats`), from
@@ -337,19 +344,14 @@ async function gladStructure(listing: PackageListing): Promise<Set<string>> {
 export const gladFolderFormat: PackageFormat = {
   async listedEntries(listing) {
     if (!listing.names.includes('mimetype') || !listing.names.includes('document.json')) return null
-    try {
-      await assertWithin(listing, ['mimetype'], GLAD_MIMETYPE)
-      const mimetype = new TextDecoder().decode(await listing.read('mimetype')).trim()
-      return mimetype === GLAD_MIMETYPE ? await gladStructure(listing) : null
-    } catch (error) {
-      // over its limits: the save owns nothing and the open refuses it
-      if (error instanceof PackageOverLimits) throw error
-      return null
-    }
+    await assertWithin(listing, ['mimetype'], GLAD_MIMETYPE)
+    const mimetype = new TextDecoder().decode(await listing.read('mimetype')).trim()
+    if (mimetype !== GLAD_MIMETYPE) return null
+    return gladStructure(await structureOf(listing)).catch(() => null)
   },
   async refuses(listing) {
     try {
-      await gladStructure(listing)
+      await gladStructure(await structureOf(listing))
       return undefined
     } catch (error) {
       return error instanceof Error ? error.message : String(error)

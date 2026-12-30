@@ -13,7 +13,8 @@ import {
   type TableElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
-import { escapeXmlAttr, generateParagraphXml, type Paragraph } from '@gladoffice/pptx-engine'
+import type { Paragraph } from '@gladoffice/pptx-engine'
+import { commonEnds, escapeXmlAttr, generateParagraphXml } from '@gladoffice/pptx-engine'
 import { emu, hexColor } from './units'
 import { TABLE_FLAGS, tableProvenance, cellProvenance, tableStyleId } from './table-styles'
 
@@ -139,16 +140,7 @@ function tableTextXml(
     return source.textXml
   const oldText = source?.text.text ?? ''
   const newText = text.text
-  let prefix = 0
-  while (prefix < oldText.length && prefix < newText.length && oldText[prefix] === newText[prefix])
-    prefix++
-  let suffix = 0
-  while (
-    suffix < oldText.length - prefix &&
-    suffix < newText.length - prefix &&
-    oldText.at(-suffix - 1) === newText.at(-suffix - 1)
-  )
-    suffix++
+  const { prefix, suffix } = commonEnds(oldText, newText)
   const oldPosition = (at: number) =>
     at < prefix
       ? at

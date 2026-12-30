@@ -38,6 +38,7 @@ import {
 import { IActiveDirtyManagerService } from '@univerjs/engine-formula'
 import type { FRange } from '@univerjs/sheets/facade'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
+import { actsFor } from './edit-journal'
 import type { UniverRuntime } from './univer-state'
 
 const STYLE_REPLAY_MUTATION = 'gladoffice.mutation.replay-style'
@@ -68,6 +69,7 @@ function ensureStyleReplayMutation(runtime: UniverRuntime): void {
       type: CommandType.MUTATION,
       handler: (accessor, payload) => {
         const { runs, ...params } = payload as ReplayParams
+        actsFor(params, payload as object)
         const done = accessor
           .get(ICommandService)
           .syncExecuteCommand(SET_RANGE_VALUES_MUTATION, params, { onlyLocal: true })
@@ -122,6 +124,18 @@ export function preserveStyleReplay(runtime: UniverRuntime, mutations: IMutation
     ensureStyleReplayMutation(runtime)
     mutations[index] = { id: STYLE_REPLAY_MUTATION, params: mutation.params }
   }
+}
+
+/** The same for each new step: Clear Formats and the grid's own style commands are in no batch. */
+export function installStyleReplay(runtime: UniverRuntime): void {
+  const history = runtime.univer.__getInjector().get(IUndoRedoService)
+  history.undoRedoStatus$.subscribe(() => {
+    const step = history.pitchTopUndoElement()
+    if (!step || wrapped.has(step)) return
+    wrapped.add(step)
+    preserveStyleReplay(runtime, step.undoMutations)
+    preserveStyleReplay(runtime, step.redoMutations)
+  })
 }
 
 const replay = (params: ReplayParams): IMutationInfo => ({ id: STYLE_REPLAY_MUTATION, params })

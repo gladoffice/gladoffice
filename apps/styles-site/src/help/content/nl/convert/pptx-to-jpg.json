@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Kan ik de JPG-kwaliteit kiezen?",
-      "a": "Niet in het exportdialoogvenster. Dat gebruikt kwaliteit 92 van 100. De instelling Kwaliteit bepaalt daar de grootte, van 1x tot 3x. Bij **Instellingen** › **Pagina-afbeeldingen** in Batchconversie kun je de kwaliteit instellen op 1 tot 100 (92 als beginwaarde) en de schaal op 1×, 2× of 3× (2× als beginwaarde). Batchconversie maakt altijd een ZIP, ook bij een presentatie van één dia."
+      "a": "Niet in het exportdialoogvenster. Dat gebruikt kwaliteit 92 van 100. De instelling Kwaliteit bepaalt daar de grootte, van 1x tot 3x. Bij **Instellingen** › **Pagina-afbeeldingen** in Bulkconversie kun je de kwaliteit instellen op 1 tot 100 (92 als beginwaarde) en de schaal op 1×, 2× of 3× (2× als beginwaarde). Bulkconversie maakt altijd een ZIP, ook bij een presentatie van één dia."
     }
   ]
 }

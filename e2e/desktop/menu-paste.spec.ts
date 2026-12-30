@@ -52,8 +52,15 @@ test("the Sheets grid's right-click Paste pastes what another program copied", a
   const launched = await launchApp()
   try {
     const { page, app } = launched
+    // `api` reads the grid through the debug hooks, which must be on before a workbook opens; the
+    // app's window is already loading, and with it perhaps the spare Sheets frame: loaded again
+    await page.addInitScript(() => {
+      ;(window as Window & { __gladofficeDebugHooks?: boolean }).__gladofficeDebugHooks = true
+    })
+    await page.reload()
     const sheet = (await openNew(page, 'New Sheet', 'sheets')) as FrameLocator
-    await expect(sheet.locator('#univer-container [contenteditable="true"]').first()).toBeAttached()
+    // while the workbook opens the frame is inert and takes no clicks
+    await expect(sheet.locator('main.app-shell')).toHaveAttribute('aria-busy', 'false')
     await app.evaluate(({ clipboard }) => clipboard.writeText('From another program'))
     const cell = await gridPoint(sheet, { row: 1, column: 1 })
     await page.mouse.click(cell.x, cell.y)
@@ -84,11 +91,12 @@ test('SVG Vector’s Edit › Paste places the picture another program copied', 
         ]),
       PNG,
     )
-    const layers = svg.locator('.layer-row')
-    const before = await layers.count()
+    // on the drawing itself: the Layers tab is closed in a new one
+    const pictures = svg.locator('image[href^="data:image/png"]')
+    await expect(pictures).toHaveCount(0)
     await svg.getByRole('button', { name: 'Edit', exact: true }).click()
     await svg.locator('[data-command="svg.edit.paste"]').click()
-    await expect(layers).toHaveCount(before + 1)
+    await expect(pictures).toHaveCount(1)
   } finally {
     await launched.close()
   }

@@ -7,6 +7,7 @@ export const en = {
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   noEvents: 'No events',
+  todosLeftOut: 'To-dos in this file, which are not shown or exported: {count}',
   noContacts: 'No contacts',
   untitled: '(no title)',
   allDay: 'All day',

@@ -71,7 +71,8 @@
     {/each}
     {#if status.running}
       <div class="offline-progress" aria-live="polite">
-        <progress max={status.missing} value={status.received}></progress>
+        <progress max={status.missing} value={status.received} aria-labelledby="settings-offline"
+        ></progress>
         <span
           >{s('settingsOfflineProgress', {
             received: size(status.received),

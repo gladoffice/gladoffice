@@ -3,6 +3,7 @@
 // request and kept, more while a batch keeps them all busy (docs/spec/native-compute.md,
 // Multi-core batch). Pixels come back transferred (docs/spec/image-editor.md, Off the page).
 import { batchLimit } from '@gladoffice/platform/map-limited'
+import { isStaleChunkError } from '@gladoffice/platform/stale-chunk'
 import type { FormatReply, FormatRequest } from './formats.worker'
 
 interface Lane {
@@ -38,7 +39,8 @@ function start(): Lane {
     const done = waiting.get(id)
     waiting.delete(id)
     lane.jobs.delete(id)
-    if (lane.jobs.size === 0 && lane !== lanes[0])
+    if (lane.jobs.size === 0 && isStaleChunkError(event.data.error)) close(lane)
+    else if (lane.jobs.size === 0 && lane !== lanes[0])
       lane.idle = setTimeout(() => close(lane), IDLE_MS)
     if (event.data.reply) done?.resolve(event.data.reply)
     else done?.reject(new Error(event.data.error ?? 'the picture format failed'))

@@ -54,7 +54,7 @@
     {
       "h2": "O MOV precisa reproduzir primeiro",
       "paragraphs": [
-        "O app Vídeo converte o que o navegador pode reproduzir. Um MOV com codec que o navegador não decodifica, como H.265 em alguns navegadores ou Apple ProRes, mostra \"Este vídeo não pode ser reproduzido neste navegador\" e não pode ser convertido ali. Tente o mesmo arquivo em outro navegador ou no dispositivo que o gravou."
+        "O app Vídeo converte o que o navegador pode reproduzir. Um MOV com codec que o navegador não decodifica, como H.265 em alguns navegadores ou Apple ProRes, pode tocar o som sem a imagem ou não abrir. Tente o mesmo arquivo em outro navegador ou no dispositivo que o gravou."
       ]
     }
   ],

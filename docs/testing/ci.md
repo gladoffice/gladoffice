@@ -264,7 +264,7 @@ record new visual-diff baselines after an intended change:
   missing (`dist-usercontent/` on macOS and on Linux, 2026-12-21), so it checks every file the
   build job listed (`tools/ci/web-dist-files.mjs`), downloads once more, and fails by name when
   one is still missing.
-- `linux`: the `full` set (everything but the server and baseline specs) on Chromium,
+- `linux`: the `full` set (excluding server, baseline and manual measurement specs) on Chromium,
   Firefox and WebKit, in 6, 8 and 10 shards (Release suite times, below); `windows-shards`: the same three browsers on Windows
   against the Linux build; `report`: one HTML report per system, and its failed and flaky
   tests by name in the run's summary (`tools/ci/failed-tests.mjs`). The `full` set leaves out
@@ -302,7 +302,8 @@ record new visual-diff baselines after an intended change:
 - `ui-sweep`: `bun run sweep:ui` (`e2e/sweep/`) against the build on 4174 with
   `GLADOFFICE_SWEEP_OUT=ui-sweep`; the folder (its `REPORT.md` and screenshots) is the
   artifact `ui-sweep`. A report, not a gate: it fails only when the sweep crashes
-  ([`ui-sweep.md`](ui-sweep.md)).
+  ([`ui-sweep.md`](ui-sweep.md)). The overflow walk ([`overflow.md`](overflow.md)) is a report
+  as well, in no suite: `overflow.yml`, by hand or by a push to `check/overflow-*`.
 - `lighthouse`: the complete Lighthouse release check (`docs/spec/quality.md` › Release
   checks): `node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out lighthouse`
   with `--perf-report-only` on Home and every editor's first open that the default build
@@ -379,8 +380,8 @@ web build on Linux, as that build needs all the memory GitHub's macOS runner has
   entry's target, `package.mjs --out .cache/desktop-out <system> --cargo-target … --libraries
 .cache/desktop-libraries`): Linux `.deb` (with its debconf question, then inspected by
   `verify-deb.mjs`) and AppImage, Windows NSIS and the Store's MSIX (registered in developer
-  mode, then removed), macOS `.dmg` and `.zip` for Apple silicon (`--arch arm64`; unsigned, a
-  build-only check until Beta; ONNX Runtime publishes no Intel macOS build). `release-assets.mjs` collects the Linux and Windows assets
+  mode, then removed), macOS `.dmg` for Apple silicon (`--arch arm64`; unsigned;
+  ONNX Runtime publishes no Intel macOS build). `release-assets.mjs` collects the assets
   and refuses a feed naming anything else. The job fetches every pack (`packs: all`), but an
   optional one that its release lacks is only skipped with a line, so a green suite does not
   prove a complete package; the release's own pack check does (docs/spec/desktop.md, What the
@@ -403,7 +404,7 @@ web build on Linux, as that build needs all the memory GitHub's macOS runner has
   `windows-installer.spec.ts` runs the installer over an open GladOffice, with unsaved work and
   without (docs/spec/desktop-electron.md, An installer over the open app). A packaged
   app quits on Playwright's debugging switches, so the specs drive the development build.
-  The unsigned macOS app itself is started once by `launch-check.mjs`, as `package.mjs` starts
+  The unsigned macOS app has its ad-hoc signature checked and is started once by `launch-check.mjs`, as `package.mjs` starts
   the Linux one. Start the macOS run by hand; no release and no other run waits for it:
   `gh workflow run desktop-suite.yml --ref main -f systems=macos`.
   A step of several commands names its shell (`bash`, or `pwsh` that starts with
@@ -451,20 +452,22 @@ reports exist (7 days):
 node tools/ci/e2e-shard.mjs --measure <run id>   # rewrites tools/ci/e2e-times.json
 ```
 
-Release suite (lite), run 51378535232 of 2026-12-23 (148 min), in minutes a job, and what the
-changes of that day should make of it:
+Release suite (lite), runs 52195324061 and 52245186681 of 2026-12-28, in minutes a job. A whole
+run took 185 minutes with other runs beside it (the 9.9 GB build is uploaded as one artifact):
 
-| Job                                                      | Measured                 | Now (calculated) |
-| -------------------------------------------------------- | ------------------------ | ---------------- |
-| `build`, before every job that tests it                  | 21, 6 of them the upload | 16-21            |
-| `sites`, renders from nothing / kept                     | 120 / 27                 | 27               |
-| `linux` Chromium: 165 min of tests                       | 21-35 in 8 shards        | 34 in 6          |
-| `linux` Firefox: 249 min                                 | 29-52 in 8               | 37 in 8          |
-| `linux` WebKit: 317 min                                  | 26-72 in 8               | 38 in 10         |
-| `windows-shards` Chromium: 184 min                       | 25-48 in 8               | 35 in 8          |
-| of which setup and the build's download, Linux / Windows | 6 / 12                   | the same         |
-| `visual-diff`, `render-harness`, `os-build-windows`      | 39, 30, 39               | the same         |
-| `load-sensitive`, after the shards                       | 5-7                      | the same         |
+| Job                                               | Minutes |
+| ------------------------------------------------- | ------- |
+| `build`, before every job that tests it           | 18      |
+| `sites`, with the renders kept (120 from nothing) | 23-29   |
+| `linux` Chromium, 6 shards                        | 29-56   |
+| `linux` Firefox, 8 shards                         | 39-72   |
+| `linux` WebKit, 10 shards                         | 30-61   |
+| `windows-shards` Chromium, 8 shards               | 34-55   |
+| `visual-diff`                                     | 38-41   |
+| `render-harness`                                  | 36-51   |
+| `os-build-windows`                                | 19-35   |
+| `site-modes`                                      | 12-19   |
+| `load-sensitive`, after the shards                | 4-16    |
 
 The jobs after the build take about 1,240 minutes together: two waves on 20 runners, longer
 beside other runs (the push tier, the Desktop suite and the web release build share the 20).
@@ -572,15 +575,16 @@ by the owner for a local `bun run deploy`. The gate's output `skipped` is then `
 `desktop-release.yml` warns and writes "Release suite skipped by owner (the
 skip-release-suite input of this run)." into the release notes.
 
-`desktop-release.yml` is never started by a tag (the release order, decision 2026-12-23: web
-first, then Linux and the unsigned Windows installer, then macOS once signed): the owner runs
-it by hand on a tag with the input `systems` (`linux`, the default; `windows`;
-`linux,windows`). `plan` turns `systems` into the package matrix; `gate` (the reusable
-workflow); then `package` builds the chosen systems' packages, Linux (`.deb`, AppImage) and
+`desktop-release.yml` is never started by a tag (the release order, decisions 2026-12-23 and
+2026-12-27: web first, then Linux and the unsigned Windows installer, then the unsigned macOS
+app): the owner runs it by hand on a tag with the input `systems` (`linux`, the default;
+`windows`; `linux,windows`; `macos`, always a run of its own). `plan` turns `systems` into the
+package matrix; `gate` (the reusable workflow); for macOS `web` makes the web build on Linux;
+then `package` builds the chosen systems' packages, Linux (`.deb`, AppImage),
 Windows (NSIS, unsigned, and the Store's MSIX as a workflow artifact, none for a tester
-version), once with electron-builder, as the Desktop suite's `desktop` job
+version) or macOS (`.dmg`, Apple silicon, unsigned), once with electron-builder, as the Desktop suite's `desktop` job
 does but with the converter, and smoke-tests that output; it only reads the repository and
-keeps the packages as artifacts (macOS, the `.rpm` and a Flatpak are Beta):
+keeps the packages as artifacts (the `.rpm` and a Flatpak are Beta):
 
 1. the tag names the release's one version (`node tools/ci/release-check.mjs <tag> --previous
 <latest release>`: root, `apps/web` and `packages/cli` `package.json`, `tauri.conf.json`,
@@ -598,18 +602,19 @@ keeps the packages as artifacts (macOS, the `.rpm` and a Flatpak are Beta):
    the region the addon gave (`apps/desktop/scripts/launch-check.mjs /usr/bin/gladoffice`,
    desktop-electron.md, Launch check; a packaged app quits on
    Playwright's debugging switches, so the suite's `electron` project drives the development
-   build), and the AppImage starts the same way; the Windows installer was installed and uninstalled by the suite;
+   build), and the AppImage starts the same way; the Windows installer was installed and uninstalled by the suite; on
+   macOS the app inside the `.dmg` has a whole signature (`codesign --verify`) and starts;
 4. `updates`, the only job that writes to the release, runs in the Environment
    `desktop-release` (the owner approves it; the updater and apt keys are its secrets), one
    run at a time across tags (`desktop-release-publish`). Before anything goes up it signs
-   each package electron-updater's feeds (`latest*.yml`) name with the updater key
+   the `.dmg` and each package electron-updater's feeds (`latest*.yml`) name with the updater key
    (minisign, on Ubuntu 24.04: `<asset>.minisig`, each checked against the key's public
    half; a run without the key fails), checks the feeds of the systems built
    (`release-check.mjs <tag> --feeds release-assets --systems <systems>`: version, date,
    each feed naming its own system's update package, each package a release asset present
    with its `sha512` and `.minisig`) and checks the version again against GitHub's latest
    release. Then, on the tag's release (created with `--latest=false` if the web release has
-   not made it), it refuses a system whose feed is already there, fetches back an earlier
+   not made it), it refuses a system whose feed (macOS: the `.dmg`'s `.minisig`) is already there, fetches back an earlier
    run's system only after its files match that run's signed `SHA256SUMS`, and uploads the
    packages, their signatures and the feeds last, so no app sees a feed before its
    package's signature. With Linux among the systems the apt repository is built from the

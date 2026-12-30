@@ -71,7 +71,7 @@
       "h2": "Límites",
       "list": [
         {
-          "text": "Archivos RAR. La aplicación indica «Los archivos RAR no son compatibles.» Tampoco se abren cómics en RAR (`.cbr`)."
+          "text": "Los archivos RAR y los cómics en RAR (`.cbr`) no se pueden descomprimir."
         },
         {
           "text": "Paquetes cifrados: un ZIP con un archivo cifrado (cifrado ZIP clásico o WinZip AES) y un 7z con AES, tanto si sus nombres de archivo están ocultos como si no. No se pide contraseña; la aplicación indica «Este archivo comprimido está cifrado y no se puede abrir.»"
@@ -94,7 +94,7 @@
   "faq": [
     {
       "q": "¿Por qué algunos nombres de archivo muestran caracteres extraños?",
-      "a": "Un ZIP cuyos nombres no están marcados como UTF-8 se lee como UTF-8 si los bytes lo permiten, y como Latin-1 en caso contrario. Los nombres escritos con otra página de códigos, por ejemplo por herramientas antiguas de Windows en chino o ruso, pueden mostrar caracteres incorrectos."
+      "a": "En los ZIP cuyos nombres no indican la codificación, la aplicación prueba primero con UTF-8 y después intenta adivinarla. Los nombres escritos con otra página de códigos, por ejemplo por herramientas antiguas de Windows en chino o ruso, pueden mostrar caracteres incorrectos."
     },
     {
       "q": "¿Puedo añadir archivos a un paquete o eliminarlos de él?",

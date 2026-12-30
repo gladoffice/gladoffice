@@ -141,17 +141,21 @@ budget, MCP coverage below).
 - **Not offered** (`notOffered`, owner decision 2026-12-07): a UI command that an AI
   surface does not offer, as `<coverage area>:<command id>` (`<prefix>*` for a group) of
   `docs/testing/coverage/`, with its reason: secrets (Docs protection and passwords; PDF
-  passwords, signing and certificates), reading state the app keeps outside the file
+  passwords, signing and certificates; applies to Sheets too: no op takes a sheet's password),
+  reading state the app keeps outside the file
   (e-book highlights, notes and bookmarks), session or view state (PDF object lock, the
   Code syntax menu, Save with note, the history folder, rename), low value or composable
   from existing ops (Docs shapes and WordArt, Distribute Rows, Sheets Consolidate, the hex
   dump on the command line), and the switched-off 3D and Living Photo commands. Since the
-  owner decision of 2026-12-09 it also holds the parity recount's 14 UI-only commands (picture
-  editing in Docs and Sheets, Sheets chart Switch Row/Column, slicers, timelines, icons and
-  equations, the video poster frame, Image Reselect, Magnetic lasso, Liquify and Mesh warp,
+  owner decision of 2026-12-09 it also holds the remaining UI-only commands (picture
+  editing in Docs and Sheets, slicers, timelines, icons and equations, the video poster
+  frame, Image Reselect, Magnetic lasso, Liquify and Mesh warp,
   Music's reference mix, Code's encoding and line endings, the video viewer's Save frame and
   marks, Batch convert and hidden data in the in-app agent). Every key must name a command of
   its coverage map. The list only grows by an owner decision (Only shrinks, below).
+- **Not run** (`notRun`): an op of the PowerPoint engine that every surface refuses, with its
+  reason. `setRedaction` only marks a picture as hidden from GenOffice's assistant and leaves it
+  in the file, which people would take for a real redaction.
 - **Twins** (`same`): an in-app name mapped to the headless tool or op that does its job
   (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
   file (the user's selection, the editor's view, the app's web search). A twin that is an
@@ -182,6 +186,7 @@ Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every conversion-table target has a CLI route or is a listed gap`,
 `every twin is a headless tool or op, and every listed gap is still a gap`,
 `every op an apply refuses is a listed gap, and every listed one is still refused`,
+`an engine op that no surface runs is in no catalogue, and its apply refuses it`,
 `every headless op is in the in-app assistant or a listed app gap`,
 `every command no AI surface offers names a command of the coverage map`,
 `a twin is one of the domain's own tools or a shared one`,
@@ -352,7 +357,7 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
   `gladoffice …` command turned into its tool call, found from the tool table
   (`slides_check {"file":"deck/outline.json"}`; inline ops as `[…]` and deck specs as `{"pages":[…]}`), and the
   Docs assistant's `get_document_context` named `docs_read`. Document content (text,
-  cells, runs, HTML, Markdown) is never rewritten. A command tool's error names its
+  cells, runs, HTML, Markdown) is never rewritten. Errors and reading hints, including those from staged tools, name tool
   parameters, not the command's flags (`--force` → `` `force` ``), and the file the server
   wrote for an inline parameter by that parameter's name, never its scratch path
   (`words command errors in MCP terms: parameter names, never a scratch path`).
@@ -470,10 +475,10 @@ fraction)` (the range from the schema's bounds or the description's "a to b", th
   offsets and sizes (`pptx-ops` units). `"12pt"`, `"2.54cm"`, `"0.5in"`, `"80px"`. The
   guide index states the rule once. Design and SVG lengths stay page px numbers.
 - **Navigation.** `gladoffice guide` without a domain lists every domain with its groups
-  and extra topics (slides design|spec, design design|video-motion|check, 3d
-  recipe|gallery), the field notation and the length rule; the 3D domain is listed and
-  served only with the 3D switch on, the SVG domain only with the SVG switch on, as in
-  the MCP guide tool (docs/spec/scene3d.md, Feature switch). `guide <domain> <op>` prints
+  and extra topics, the field notation and the length rule. The command help directs
+  readers to this list for topic arguments. As with the MCP guide tool, the 3D domain is listed and
+  served only with the 3D switch on, the SVG domain only with the SVG switch on
+  (docs/spec/scene3d.md, Feature switch). `guide <domain> <op>` prints
   the op's typed signature, its field descriptions and examples (the JSON schema stays in
   `--json`). The Music and Sheets guides resolve former op names to their canonical
   entries. Every domain's guide shares one field-notation line and one examples renderer
@@ -553,6 +558,7 @@ Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/to
 - **Public text.** Tool descriptions, command help, guides and errors name no repository
   path, internal package or build step: a missing part is "not in this installation".
   "Atomic" is gone with the batch modes: a batch is strict by default, or best-effort.
+- **Deck output.** `deck_build` overwrites its default deck on rebuild. An explicit existing `out` requires `force: true` (`walks the deck stages in order and refuses to skip one`).
 - **Dry runs.** Besides every `*_apply`, the in-place writers `slides_replace`,
   `design_apply_template` and `design_write` take `dry_run` (CLI `--dry-run`): the same
   checks and report, `summary` starting "dry run:" and saying what it would do ("would
@@ -621,7 +627,13 @@ patch field`, `a dry run and an atomic batch report every rejected op with its i
 reads is a field the check allows`; `packages/cli/tests/design-batch.test.ts`: `design ops
 refuse unknown fields with a did you mean`, `a design dry run reports every rejected op
 with its index`).
-- **Slide footers.** `slides_apply` with `applyHeaderFooter` reports “nothing changed”
+- **Chart alternative text.** `addChart` writes only the supplied `descr`. Editing keeps
+  it. Earlier chart marks enable the same drawing without appearing as alternative text
+  (`addChart and setChart keep alternative text separate from chart editing`).
+- **Slide footers.** Only supplied settings change. A slide text box with the exact
+  Header and Footer name for its shape id counts as the corresponding placeholder
+  (`applyHeaderFooter updates only the requested Slides boxes`).
+  `slides_apply` with `applyHeaderFooter` reports “nothing changed”
   and leaves the file untouched when every slide already has the requested footer,
   slide-number visibility and date, including whether the date is fixed or automatic
   (`applyHeaderFooter refuses settings that are already in place`,
@@ -651,6 +663,10 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   its paragraph, upper case (a table, the id of its first paragraph). A block with none (a
   file no Word or GladOffice save wrote, a block added since the last save) has no `id`.
   Two blocks holding the same id (a paragraph split in the editor) give it to the first.
+  `docs read`, `docs check` and `convert` from `.docx` draw no page (2026-12-24): only an
+  edit opens the editor with one, whose drawing cost most of the time and memory of a long
+  document (`docs read, docs check and convert to text draw none of the paragraphs`,
+  `packages/cli/tests/docx-read-undrawn.test.ts`).
 - **Target.** Every op that takes a `target` takes `{ "id": "1A2B3C4D" }` or
   `{ "id": ["1A2B3C4D", "…"] }`, 8 hex digits in either case, next to `blockIndexes`,
   `nodeType`, `headingLevel`, `containsText` and `scope`; conditions are ANDed as before.
@@ -662,7 +678,7 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   (`OpContext.paraIdOf`, from the parsed blocks); a host without the file refuses an id
   target and says to use `blockIndexes`.
 - **Save.** A save that writes the body (any change; an unchanged document keeps its
-  bytes) gives every body paragraph without a `w14:paraId` one, as Word does on its first
+  bytes) in Docs, the CLI and the Markdown export (`SaveOptions.paraIds`) gives every body paragraph without a `w14:paraId` one, as Word does on its first
   save: 8 upper-case hex digits, above 0 and below 0x80000000, unique among the part's
   paragraph ids and the comments' ids. They are derived from the paragraph's place and
   XML (the same save gives the same bytes). The part's root declares `w14` (and `mc`,
@@ -682,16 +698,23 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   to the index the block has when the op runs; an unknown id is `target_not_found`.
 - **Read.** A picture block in `docs read` carries `picture: {widthPx, heightPx, wrap,
 alt?}` (`wrap` in insertPicture's names, `inline` when it is in line with the text).
+- **Fields.** `docs read --fields` (MCP `fields`) lists the body's fields by block. One that spans
+  blocks, such as a table of contents, is one entry with `blockIndex` and `lastBlockIndex` and
+  without `result`, which is the blocks between. `detail.headerFooterFields` lists those of the
+  headers and footers by their `part` (`footer1.xml`), as they have no block. A field in a text
+  box is listed once, without its fallback's copy; a field deleted as a tracked change and those
+  in footnotes and endnotes are not listed.
 - **Guide.** `guide docs` and the `docs_apply` description name the `id` target and say
   to prefer it to an index across reads. `guide docs` also says how to make tracked
-  changes (`--track --author`, MCP `track` and `author`) and that headings are numbered
+  changes (`--track --author`, MCP `track` and `author`; `author` also signs comments and replies whose op names none) and that headings are numbered
   with `defineList headings`; `guide docs track-changes` covers making, accepting and
   rejecting tracked changes and comments, and `guide search "track changes"` finds it first.
 
 Acceptance:
 
 - `docs read lists each block's w14:paraId as its id` (`packages/cli/tests/docx-block-ids.test.ts`)
-- `an op targets a block by id after earlier ops moved its index` (same file)
+- `docs read --fields lists a table of contents once and the fields of headers and footers`, `docs read --fields lists a field in a text box once and no deleted field` (`packages/cli/tests/docx.test.ts`)
+- `an op targets a block by id after earlier ops moved its index` (`packages/cli/tests/docx-block-ids.test.ts`)
 - `an unknown id is refused with target_not_found` (same file)
 - `a save gives every body paragraph without a paraId a unique one below 0x80000000` (same file)
 - `a new block gets a fresh id on save and keeps it on the next save` (same file)
@@ -881,6 +904,19 @@ Acceptance (`packages/platform/tests/op-alias.test.ts`, `packages/cli/tests/batc
 - `a unit is never read from a word in a description`
 - `image setLayer opacity below 1 warns opacity_scale`
 
+## Choices
+
+A field that takes one of a list of values refuses any other value, and the refusal names the
+values it takes; an op never falls back to a default (an unknown `tableStructure.kind` once
+deleted a column). Slides ops have no schemas: their choices are in `CHOICES`
+(`packages/pptx-ops/src/glad/choices.ts`), checked before the op runs. Only a value that may have
+several shapes (a colour, a fill) is refused without the names. Two tests send a nonsense value
+to every such field; they take the fields from the catalogs, so a new op is covered or fails:
+
+- `packages/cli/tests/op-choices.test.ts` (every domain but Slides):
+  `a field with a list of values refuses another value and names the choices`
+- `packages/pptx-ops/tests/glad/choices.test.ts` (Slides)
+
 ## Lifecycle
 
 Both editors build their surface with `createAgentSurface` from
@@ -998,6 +1034,15 @@ elements and scopes "this" to them`; "make this shorter" with the title selected
   footer nav when there is one) in the batch that adds it (`unlinked-page`, above;
   `the site prompt links a new page from the navigation`). One template per request was already a rule (`the prompt cites
 pages by their name, bounds checks and flags invented facts`).
+- **Refused or nothing to do:** every tool changes the design through one function (`edit` in
+  `agent/surface.ts`), so none reports as applied what the editor refused. An edit of a website's
+  generated pages alone, or one that lands once Slide Master view is open, is an error; beside
+  changes that land, also a restyle of the whole design, the answer's `generatedPages` says that
+  these pages follow the design when they are made again and an op on one alone was left out. An edit that finds
+  everything as asked answers `changed: false` and counts as no change. Acceptance
+  (`packages/artboard/src/agent/surface.test.ts`): `an edit the editor refuses is never reported as
+applied`, `a website's only generated page stays: removing it is refused, a restore keeps it`, `an edit that finds everything as asked says that nothing changed`, `an edit that lands
+once Slide Master view is open is refused` (`attachments.test.ts`).
 - `write_content`, `apply_template` and `design_check` name the template's sample
   content left: `sampleText` (texts), `templateContacts` (its e-mail and web addresses
   and phone numbers in a text or a link) and `templatePictures` (its pictures still in
@@ -1054,8 +1099,8 @@ that page`). `addPage` with `duplicate` returns `copies`, each original element 
   with its copy's id (`addPage with duplicate returns the ids of the copies`).
   `resizeDocument {width, height, scaleContent?}` is Resize › Resize this design: the
   document's page size, its content re-laid-out as the dialog does (`scaleContent`,
-  default true, uniform scale and edge anchoring); refused on a website or app, which
-  has no Resize (editors.md, Resize by kind). A deck takes any size, as Slide Size's
+  default true: uniform scale and edge anchoring, a deck's slides as one piece); refused on a
+  website or app, which has no Resize (editors.md, Resize by kind). A deck takes any size, as Slide Size's
   custom size does (`design_apply resizeDocument changes the document and undo run
 restores it`; asked for a vertical 1080×1920 video the model said its tools could not
   change the size, 2026-11-13).
@@ -1419,7 +1464,7 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     outside agent can recolour a design; parity recount, 2026-12-09). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
     rule, `isRunHref`) and `textTransform`, paragraphs `rtl` (also `formatParagraphs`), so a
     `design read` paragraph writes back as it is; text boxes `autofit` (`none`, `shrink`,
-    `resize`: Text box options' `setAutofit`); charts `threeD`, `axisTitles`, `palette`
+    `resize`: Text box options' `setAutofit`); charts `threeD`, `axisTitles`, `palette`, `dataLabelFmt`, `valAxisFmt`
     and series `pointColors`, `plot`, `secondary` (chart/data.ts `setAxisTitle`,
     `setChartPalette`); shapes `strokeCap`, `strokeJoin`, `strokeCompound`, `adjust` (the
     yellow handles, names checked against `data/adjust.ts`) and `fillPattern`
@@ -1447,7 +1492,12 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     read the copied inputs (`renameInputCopies`). `setRichText` takes back an imported
     paragraph `marker`; `design read` gives `autofit` `none` and `shrink` (absent:
     `resize`). The in-app agent installs the result without fitting the music again.
-    Tests: `an add… op's own index keeps its element where the op put it, after the footer
+    A resize to the current height keeps automatic text sizing. Moving a laid-out child
+    to its current position keeps its margins. Links within a page duplicated by
+    `addPage` follow its copies.
+    Tests: `resize to the current height keeps text growing`,
+    `move to the current position leaves layout margins alone`,
+    `addPage keeps an in-page link within the duplicate`, `an add… op's own index keeps its element where the op put it, after the footer
 too`, `an indexed insertion on a laid-out page is laid out in the CLI`, `a new element
 and its copy in one batch join the section together`, `a new element a later op moves
 joins the section it was moved into`, `an authored footer band stays a
@@ -1468,7 +1518,8 @@ imported numbered paragraph reads with`, `design read tells autofit resize from 
     graphics, Apply to All), `applyTheme` (a built-in theme and colour or font
     overrides; the app has no Themes button since 2026-11-21), `findReplace` (Replace All, optionally one page; case
     counts unless `matchCase: false`),
-    `applyHeaderFooter` (the dialog; unset fields keep what the slide shows),
+    `applyHeaderFooter` (the dialog; unset fields keep what each slide shows:
+    `applyHeaderFooter leaves the unset boxes of each slide when the title slide has none`),
     `addSection`, `renameSection`, `removeSection`, `moveSection`, `setShowSettings`
     (a deck's Set Up Slide Show: `loop`, Loop until Esc; unset fields keep the setting;
     a design, website or video is refused; owner request, 2026-12-03,
@@ -1865,6 +1916,12 @@ legend, data labels or a text size, that `setChart`'s patch was documented nowhe
 errors sent agents to an `edit_chart` tool the CLI and MCP do not have, and that `created`
 ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026-11-18):
 
+- A page's optional `notes` string becomes speaker notes. Unknown page and element fields
+  are named in the page warnings. Acceptance: `deck pages keep speaker notes and name unknown fields`.
+- Scatter categories are numeric x coordinates. Accept decimal numbers, grouped thousands
+  and percentages, and refuse unreadable labels. Full reads use the editable chart kind and
+  x values. Acceptance: `scatter coordinates survive the chart and workbook`,
+  `scatter refuses a nonnumeric coordinate`, `full reads return editable chart kinds and categories`.
 - **Native elements in the deck spec.** A page spec (`create --type pptx --spec`,
   `slides check`, `slides replace`, `deck_page`, `deck_build`, `deck_replace`) takes two more
   element types, built by running the slides ops `addChart`, `addTable`, `setTableStyle` and
@@ -1894,6 +1951,7 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
     `slides replace`); the merge (`mergeSlideFromPptx`, pptx-engine) carries the slide's
     chart parts with it, so a chart on any page lands (before, only media were carried and
     a chart after the first page was left without its part).
+- **Replacement.** `slides replace` and `deck replace` keep the slide part, id, order and incoming links, including custom shows. The old comments and notes go with the old content (`rebuilds one slide from its spec and leaves the others alone`).
 - **No silent drop.** An element of an unknown `type` (a `connector`, a `diagram`), or a
   chart or table that cannot be built as written (missing categories, a series of the
   wrong length, ragged rows, an unknown preset), is an error, not a dropped warning: the
@@ -1916,11 +1974,13 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
   Docs terms: numbered lists, tables, `insert_chart`, a picture with a numbered caption) and
   in `agents.md` under Chart. Guide text only; the guide name and wording tests cover it.
 - **`slides_apply addChart`** takes `legend` (`none`, `bottom`, `top`, `right`, `left`;
-  default `bottom`), `dataLabels` (default false) and `fontSize` (chart text, pt, 6 to 72;
+  default `bottom`), `dataLabels` (default false), `dataLabelFmt`, `valAxisFmt` (number format codes) and `fontSize` (chart text, pt, 6 to 72;
   default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
   and `fontFamily` (a deck on a dark ground needs light chart text). The engine writes the text
   size, colour and typeface as the chart space's `c:txPr` (`ChartStyleOptions`
-  `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them.
+  `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them, as it does whatever an earlier `setChart`
+  set: the chart is read again from its part after each edit. Acceptance
+  (`packages/pptx-engine/tests/glad/chart-text.test.ts`): `a second edit in a session keeps the first`.
 - **Bars and columns** (trial, 2026-12-11). `addChart` `kind: "bar"` is PowerPoint's and
   the design chart's bar chart: horizontal bars. `kind: "column"` draws vertical columns, and
   `barDir: "col"` keeps a `bar` upright. The page spec's `bar` stays columns (it passes
@@ -1933,8 +1993,13 @@ series: [{name, values}]}`), and a picture that is a clip or a 3D model says so
   (`media: "video" | "audio" | "model3d"`). Acceptance: `slides read --full gives chart
 data` (same file), `slides read --full says which pictures are clips or 3D models`
   (`packages/cli/tests/slides-ops-media.test.ts`).
+- **`slides read`** lists what the SmartArt ops and `setAction` name: a diagram's items
+  (`diagram: {edit: "all" | "text", items: [{node, id?, text, children?}]}`) and the deck's
+  `customShows` (`[{id, name, slideIndexes}]`, when it has any). Acceptance: `slides read lists
+a diagram's items as editSmartArtNode names them` (`packages/cli/tests/slides-ops-tables.test.ts`),
+  `slides read lists the custom shows an action links to` (same file).
 - **`setChart`** is a documented op of the table group with a validated patch: `kind`,
-  `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`,
+  `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`, `dataLabelFmt`, `valAxisFmt`,
   `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `gapWidthPct`, `holeSizePct`,
   `switchRowCol`, `pointColors`; a field it does not name is refused with the list. No
   CLI or MCP text names `edit_chart` for slides.

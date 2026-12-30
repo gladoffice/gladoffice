@@ -7,12 +7,13 @@ import { recordThemeColors, recordThemeFonts } from './edit-journal'
 import { rethemeStyles, type ThemeColorScheme, type ThemeFontScheme } from './themes'
 import { loadVisibleRange } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { inOneStep } from './undo-batch'
 
 /**
  * Page Layout › Themes / Colors / Fonts, shared by the ribbon and the AI op: records the
  * scheme(s) for the save (which rewrites the theme part) and re-resolves the styles that
  * carry theme provenance, so cells recolor now; charts and conditional formats follow on
- * the save's reopen. A workbook without a theme part cannot take one; fonts apply only
+ * the save's reopen. It is one undo step. A workbook without a theme part cannot take one; fonts apply only
  * where the theme has a rewritable font scheme.
  */
 export function applyWorkbookTheme(
@@ -28,15 +29,19 @@ export function applyWorkbookTheme(
   // A theme without a rewritable fontScheme keeps its fonts: journaling
   // one would poison every subsequent save.
   const fonts = state.file.themeFonts ? pick.fonts : undefined
-  if (colors !== undefined) {
-    recordThemeColors(state.editJournal, colors.name, colors.values)
-    state.file.themeColors = [...colors.values]
+  const restyle = () => restyleForTheme(runtime, lazyWorkbookRef, state)
+  const apply = () => {
+    if (colors !== undefined) {
+      recordThemeColors(state.editJournal, colors.name, colors.values)
+      state.file.themeColors = [...colors.values]
+    }
+    if (fonts !== undefined) {
+      recordThemeFonts(state.editJournal, fonts.name, fonts.major, fonts.minor)
+      state.file.themeFonts = { major: fonts.major, minor: fonts.minor }
+    }
+    restyle()
   }
-  if (fonts !== undefined) {
-    recordThemeFonts(state.editJournal, fonts.name, fonts.major, fonts.minor)
-    state.file.themeFonts = { major: fonts.major, minor: fonts.minor }
-  }
-  restyleForTheme(runtime, lazyWorkbookRef, state)
+  inOneStep(runtime, state, apply, restyle)
   return { name: (colors ?? fonts)?.name ?? '' }
 }
 

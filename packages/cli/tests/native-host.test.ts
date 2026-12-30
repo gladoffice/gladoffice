@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CHROME_DEV_EXTENSION_ID, FIREFOX_EXTENSION_ID } from '@gladoffice/bridge-protocol'
+import { chromeAllowedOrigins, FIREFOX_EXTENSION_ID } from '@gladoffice/bridge-protocol'
 import {
   hostLauncherPath,
   hostLauncherScript,
@@ -55,7 +55,7 @@ describe('native host registration', () => {
         description: expect.any(String),
         path: launcher,
         type: 'stdio',
-        allowed_origins: [`chrome-extension://${CHROME_DEV_EXTENSION_ID}/`],
+        allowed_origins: chromeAllowedOrigins(),
       })
       expect(
         readJson(
@@ -64,7 +64,7 @@ describe('native host registration', () => {
             '.config/BraveSoftware/Brave-Browser/NativeMessagingHosts/com.gladoffice.bridge.json',
           ),
         ).allowed_origins,
-      ).toEqual([`chrome-extension://${CHROME_DEV_EXTENSION_ID}/`])
+      ).toEqual(chromeAllowedOrigins())
       const firefox = readJson(
         join(home, '.mozilla/native-messaging-hosts/com.gladoffice.bridge.json'),
       )

@@ -4,9 +4,8 @@
 /// and password hash. Also: workbook structure protection
 /// (`<workbookProtection>`) and allow-edit ranges (`<protectedRanges>`).
 import type { SheetPasswordHash } from './xlsx-protection-hash'
-
-import { elementMarkup, setAttribute, withoutSpans } from '@gladoffice/ooxml-repair/opc'
-import { editOpenTag, insertWorkbookChild, workbookElements } from '../glad/xlsx-workbook-xml'
+import * as ours from '../glad/workbook-protection'
+import { GLAD } from '../glad/switch'
 
 export class SheetProtectionError extends Error {}
 
@@ -62,7 +61,8 @@ export const DEFAULT_SHEET_PROTECTION_ALLOW: SheetProtectionAllow = {
 export interface SheetProtectionWrite {
   readonly protected: boolean
   /// Absent together with `password`: keep the file's own flags (legacy toggle).
-  readonly allow?: SheetProtectionAllow | undefined
+  /// GladOffice: a permission it leaves out is as Excel's dialog starts.
+  readonly allow?: { readonly [K in SheetProtectionPermission]?: boolean | undefined } | undefined
   readonly password?: SheetPasswordHash | null | undefined
   /// The caller checked the file's password; unprotecting may drop the hash.
   readonly verified?: boolean | undefined
@@ -178,21 +178,26 @@ export function applySheetProtection(
   state: boolean | SheetProtectionWrite,
 ): string {
   const write: SheetProtectionWrite = typeof state === 'boolean' ? { protected: state } : state
+  if (GLAD) worksheetXml = ours.withoutIdlePassword(worksheetXml)
   const existing = ELEMENT_PATTERN.exec(worksheetXml)
-  if (!write.protected) {
-    if (!existing) return worksheetXml
-    if (!write.verified && /\b(?:password|hashValue)="/.test(existing[0])) {
-      throw new SheetProtectionError(
-        'This sheet is protected with a password — removing its protection is not ' + 'supported.',
-      )
-    }
-    return worksheetXml.replace(existing[0], '')
+  // GladOffice: either quote; new permissions would drop the password too
+  if (
+    existing &&
+    !write.verified &&
+    (!write.protected || (write.allow && !write.password)) &&
+    /\s(?:password|hashValue)\s*=/.test(existing[0])
+  ) {
+    throw new SheetProtectionError(
+      'This sheet is protected with a password — removing its protection or changing what it ' +
+        'permits is not supported.',
+    )
   }
+  if (!write.protected) return existing ? worksheetXml.replace(existing[0], '') : worksheetXml
   const element =
     write.allow === undefined && write.password === undefined
       ? null
       : sheetProtectionElement(
-          write.allow ?? DEFAULT_SHEET_PROTECTION_ALLOW,
+          { ...DEFAULT_SHEET_PROTECTION_ALLOW, ...write.allow } as SheetProtectionAllow,
           write.password ?? null,
         )
   if (existing) {
@@ -216,42 +221,48 @@ export function applySheetProtection(
   )
 }
 
-/// Workbook structure lock in workbook.xml, read and written by span (any prefix, either
-/// quote). Unlocking a password-protected structure fails closed; other workbookProtection
-/// attributes stay verbatim.
+const WORKBOOK_PROTECTION_PATTERN =
+  /<workbookProtection\b[^>]*\/>|<workbookProtection\b[^>]*>\s*<\/workbookProtection>/
+
+/// Workbook structure lock in workbook.xml. Unlocking a password-protected
+/// structure fails closed; other workbookProtection attributes stay verbatim.
 export function applyWorkbookProtection(workbookXml: string, lockStructure: boolean): string {
-  const existing = workbookElements(workbookXml, ['workbookProtection'])[0]
+  if (GLAD) return ours.applyWorkbookProtection(workbookXml, lockStructure)
+  const existing = WORKBOOK_PROTECTION_PATTERN.exec(workbookXml)
   if (!lockStructure) {
     if (!existing) return workbookXml
-    if (['workbookPassword', 'workbookHashValue'].some((name) => existing.attributes.has(name))) {
+    if (/\bworkbook(?:Password|HashValue)="/.test(existing[0])) {
       throw new SheetProtectionError(
         'The workbook structure is protected with a password — removing its protection ' +
           'is not supported.',
       )
     }
+    const stripped = existing[0].replace(/\s+lockStructure="[^"]*"/, '')
     // Drop the element entirely once no protection attribute remains.
-    const others = [...existing.attributes.keys()].filter((name) => name !== 'lockStructure')
-    if (others.every((name) => name.startsWith('xmlns'))) {
-      return withoutSpans(workbookXml, [existing])
-    }
-    return editOpenTag(workbookXml, existing, (tag) =>
-      setAttribute(tag, 'lockStructure', undefined),
+    const empty = /^<workbookProtection\s*(?:\/>|>\s*<\/workbookProtection>)$/.test(stripped)
+    return (
+      workbookXml.slice(0, existing.index) +
+      (empty ? '' : stripped) +
+      workbookXml.slice(existing.index + existing[0].length)
     )
   }
   if (existing) {
-    const lock = existing.attributes.get('lockStructure')
-    if (lock === '1' || lock === 'true') return workbookXml
-    return editOpenTag(workbookXml, existing, (tag) => setAttribute(tag, 'lockStructure', '1'))
+    if (/\blockStructure="(?:1|true)"/.test(existing[0])) return workbookXml
+    const updated = /\slockStructure="/.test(existing[0])
+      ? existing[0].replace(/(\s+lockStructure=)"[^"]*"/, '$1"1"')
+      : existing[0].replace(/<workbookProtection\b/, '<workbookProtection lockStructure="1"')
+    return (
+      workbookXml.slice(0, existing.index) +
+      updated +
+      workbookXml.slice(existing.index + existing[0].length)
+    )
   }
-  // Schema order: workbookProtection follows fileVersion/fileSharing/workbookPr and
-  // precedes bookViews/sheets; written with the workbook's prefix.
-  const added = insertWorkbookChild(workbookXml, 'workbookProtection', (prefix) =>
-    elementMarkup(prefix, 'workbookProtection', [['lockStructure', '1']]),
-  )
-  if (added === undefined || workbookElements(workbookXml, ['sheets']).length === 0) {
-    throw new SheetProtectionError('Workbook has no sheets element.')
-  }
-  return added
+  // Schema order: workbookProtection follows fileVersion/fileSharing/
+  // workbookPr/alternateContent and precedes bookViews/sheets.
+  const element = '<workbookProtection lockStructure="1"/>'
+  const anchor = /<bookViews\b|<sheets\b/.exec(workbookXml)
+  if (!anchor) throw new SheetProtectionError('Workbook has no sheets element.')
+  return workbookXml.slice(0, anchor.index) + element + workbookXml.slice(anchor.index)
 }
 
 export interface ProtectedRangeState {

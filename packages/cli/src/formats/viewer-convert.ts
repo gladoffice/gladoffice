@@ -6,6 +6,7 @@
  * Markdown and DOCX → EPUB, DXF → SVG, and one subtitle format into another. Each loads only on
  * its route.
  */
+import { readDataText } from '../exports/data'
 import { basename, extname } from 'node:path'
 import { FONT_FILES, SUBTITLES } from '../commands/convert'
 import { ensureDom } from '../dom'
@@ -111,15 +112,15 @@ async function produce(
       import('@gladoffice/viewer-calendar/locales/en'),
     ])
     const text = await fileText(bytes)
-    const rows =
-      from === 'ics'
-        ? table.eventRows(
-            (await import('@gladoffice/viewer-calendar/ics')).parseIcs(text).events,
-            en,
-            'en',
-          )
-        : table.contactRows((await import('@gladoffice/viewer-calendar/vcard')).parseVcf(text), en)
-    const detail = { rows: rows.length - 1 }
+    const calendar =
+      from === 'ics' && (await import('@gladoffice/viewer-calendar/ics')).parseIcs(text)
+    const rows = calendar
+      ? table.eventRows(calendar.events, en, 'en')
+      : table.contactRows((await import('@gladoffice/viewer-calendar/vcard')).parseVcf(text), en)
+    const detail = {
+      rows: rows.length - 1,
+      ...(calendar && calendar.todos ? { todos_left_out: calendar.todos } : {}),
+    }
     if (to === 'csv') return { bytes: table.writeCsv(rows), detail }
     const { writeXlsx } = await import('@gladoffice/viewer-calendar/xlsx')
     return { bytes: writeXlsx(rows, from === 'ics' ? en.events : en.contacts), detail }
@@ -148,7 +149,7 @@ async function produce(
   }
   if (from === 'ipynb') {
     const { parseNotebook } = await import('@gladoffice/viewer-notebook/nbformat')
-    const notebook = parseNotebook(new TextDecoder().decode(bytes))
+    const notebook = parseNotebook(bytes)
     const detail = { cells: notebook.cells.length }
     if (to === 'py') {
       const { notebookPy } = await import('@gladoffice/viewer-notebook/py')
@@ -238,7 +239,7 @@ async function toEpub(
   const language = (text: string) => documentLanguage(text, 'en').lang
   if (from === 'docx') {
     const { openDocument, closeDocument, documentHtml, notesInHtml } = await import('./docx')
-    const doc = await openDocument(readInput(input))
+    const doc = await openDocument(readInput(input), 'read')
     let html: string
     try {
       const exported = documentHtml(doc, ctx.warn, { images: true })
@@ -254,7 +255,7 @@ async function toEpub(
     })
     return { bytes: writeEpub(book), detail: { chapters: book.chapters.length } }
   }
-  const markdown = new TextDecoder().decode(readInput(input))
+  const markdown = readDataText(input)
   const { book, bytes } = await markdownToEpub(markdown, {
     title,
     language: language(markdown),

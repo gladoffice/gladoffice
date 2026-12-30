@@ -14,7 +14,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { readAudioFolder, writeAudioEntries } from './audio-folder'
 import { unzipAudioPackage } from './audio-package'
 import { PlatformCancelledError, PlatformError } from './errors'
-import { isLeftover, writeAll, type FolderWrite } from './folder-writes'
+import * as saving from './folder-writes'
 import { sameBytes } from './same-bytes'
 import { unzipCapped } from './unzip-capped'
 import { assertWritableTarget } from './write-guard'
@@ -31,7 +31,7 @@ import {
   type PackageFormat,
   type PackageListing,
 } from './package-entries'
-import { packageFormat } from './package-formats'
+import { folderWork, packageFormat, type FolderWork } from './package-formats'
 import { FOLDER_PACKAGES, GLADAUDIO_MIMETYPE, storedMimetype } from './zip-head'
 
 /** A package's entries by their `/` path, `mimetype` first. */
@@ -267,10 +267,17 @@ export async function writePackageFolder(
   files: PackageFiles,
   lineEnds?: ReadonlySet<string>,
   format?: PackageFormat,
+  /** the last look before the first write, at the files to be replaced or removed */
+  look?: (paths: string[]) => Promise<void>,
 ): Promise<{ written: string[]; removed: string[]; entries: PackageFiles }> {
   await assertSameKind(dir, files)
-  if (packageMimetype(files) === GLADAUDIO_MIMETYPE) return writeAudioFolder(dir, files)
-  return carryOut(dir, await planWrite(dir, files, lineEnds, format))
+  if (packageMimetype(files) === GLADAUDIO_MIMETYPE) {
+    await look?.(['project.json'])
+    return writeAudioFolder(dir, files)
+  }
+  const plan = await planWrite(dir, files, lineEnds, format)
+  await look?.([...plan.writes.filter((w) => !w.fresh).map((w) => w.path), ...plan.removals])
+  return carryOut(dir, plan)
 }
 
 /**
@@ -316,7 +323,7 @@ interface Found {
 }
 
 interface Plan {
-  writes: FolderWrite[]
+  writes: saving.FolderWrite[]
   /** the folders the writes make, parents first */
   made: string[]
   /** the owned files the document no longer has, by the paths the folder spells */
@@ -324,6 +331,7 @@ interface Plan {
   /** the folders that held them, deepest first: removed when they are left empty */
   emptied: string[]
   entries: PackageFiles
+  before: saving.Before
 }
 
 /** A name as every volume may compare it, in the platform and the CLI alike (`foldName`). */
@@ -337,7 +345,7 @@ const refusedAsLeft = (reason: string) => {
 }
 
 /** What a save could only make by moving an entry or changing its kind: refused. */
-const notInPlace = (path: string) => refusedAsLeft(`"${path}" is in the way`)
+const notInPlace = (path: string, wait = '') => refusedAsLeft(`"${path}" is in the way${wait}`)
 
 /**
  * What the folder's previous package lists (docs/spec/gladdoc.md, Ownership), as its own
@@ -348,16 +356,18 @@ async function previousOwner(
   listing: PackageListing,
   mimetype: string | undefined,
   format: PackageFormat | undefined,
+  stopped: saving.StoppedSave,
 ): Promise<(path: string) => boolean> {
   const none = () => false
   if (!format || !mimetype || !listing.names.includes('mimetype')) return none
   try {
     const own = await listing.read('mimetype')
     if (own.length > MIMETYPE_MAX || new TextDecoder().decode(own).trim() !== mimetype) return none
-    const listed = await format.listedEntries(listing)
+    const listed = await saving.listedDespite(stopped, format, listing)
     return listed ? (path) => listed.has(path) : none
-  } catch {
-    return none
+  } catch (error) {
+    if (error instanceof PackageOverLimits) return none
+    throw error
   }
 }
 
@@ -369,15 +379,6 @@ function filesOf(node: Found, prefix = '', out = new Map<string, Found>()): Map<
     else if (child.kind === 'file') out.set(path, child)
   }
   return out
-}
-
-/** the manifests a package's reader starts from: written after every file they name */
-const MANIFESTS = ['document.json', 'workbook.json', 'image.json']
-
-/** `mimetype` first, the manifests last, the rest by name */
-function writeOrder(files: PackageFiles): string[] {
-  const rank = (path: string) => (path === 'mimetype' ? 0 : MANIFESTS.includes(path) ? 2 : 1)
-  return [...files.keys()].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0))
 }
 
 /** The folder listed once, within the package limits, dot-entries counted and not entered. */
@@ -481,28 +482,32 @@ async function planWrite(
   // file the format reads held to the limit by its listed size before it is read; a package
   // its reader would refuse by the owned files' listed sizes owns nothing. A file beside it
   // is never read nor held to the limits.
-  const listedSize = async (path: string) => {
+  const size = async (path: string) => {
     const found = listed.get(path)
     return (found && (await sizeOf(path, found))) ?? 0
   }
   const read = async (path: string) => {
-    if ((await listedSize(path)) > limits.entry) throw tooLarge(path, limits)
+    if ((await size(path)) > limits.entry) throw tooLarge(path, limits)
     return readListed(path)
   }
-  const size = listedSize
-  let owns = await previousOwner({ names: [...listed.keys()], read, size }, mimetype, format)
-  const owned = [...listed.keys()].filter(owns)
+  const names = [...listed.keys()]
+  const stopped = await saving.stoppedSave(names, readListed)
+  const { left, unlisted, note, wait } = stopped
+  let owns = await previousOwner({ names, read, size }, mimetype, format, stopped)
+  const owned = names.filter(owns)
   let held = 0
   let readable = entryCount(owned) <= limits.count
   for (const path of owned) {
-    const size = await listedSize(path)
-    held += size
-    if (size > limits.entry || held > limits.total) readable = false
+    const bytes = await size(path)
+    held += bytes
+    if (bytes > limits.entry || held > limits.total) readable = false
   }
-  if (!readable) owns = () => false
-  const plan: Plan = { writes: [], made: [], removals: [], emptied: [], entries: new Map() }
+  const manifest = readable ? owns : () => false
+  owns = (path) => left.has(path) || manifest(path)
+  const before = { note, hidden: [...unlisted].filter((path) => !manifest(path)) }
+  const plan: Plan = { writes: [], made: [], removals: [], emptied: [], entries: new Map(), before }
   let total = 0
-  for (const path of writeOrder(files)) {
+  for (const path of saving.writeOrder(files.keys())) {
     const bytes = files.get(path)!
     const parts = path.split('/')
     const name = parts.pop()!
@@ -533,16 +538,13 @@ async function planWrite(
       // a file the previous package does not list is never written over nor made the
       // package's, even with the same bytes (the CLI's rule too), but for what a stopped save left
       if (!owns(path)) {
-        const size = await sizeOf(path, found)
-        const left = await isLeftover(path, size, out, () => readListed(path, size))
-        if (!left) {
+        const now = await sizeOf(path, found)
+        if (!(await saving.isLeftover(path, now, out, () => readListed(path, now)))) {
           // a leftover page makes the old package unreadable, so it owns nothing: name that
           // file, not the first one of the package's own
-          const reason =
-            !owned.length && listed.has('mimetype')
-              ? await format?.refuses({ names: [...listed.keys()], read, size: listedSize })
-              : undefined
-          throw reason ? refusedAsLeft(reason) : notInPlace(path)
+          const unread = !owned.length && listed.has('mimetype')
+          const reason = unread && (await format?.refuses({ names, read, size }))
+          throw reason ? refusedAsLeft(reason + wait) : notInPlace(path, wait)
         }
       }
       // a medium is named by its bytes' hash: the same name at the same listed size holds the
@@ -629,7 +631,7 @@ async function planWrite(
     read: async (path) => plan.entries.get(path) ?? readListed(path),
     size: (path) => plan.entries.get(path)?.length ?? size(path),
   })
-  if (reason) throw refusedAsLeft(reason)
+  if (reason) throw refusedAsLeft(reason + wait)
   return plan
 }
 
@@ -671,9 +673,10 @@ async function carryOut(
     })
     await folder?.remove(baseName(path), kind)
   }
-  await writeAll({ read, create, write, remove }, plan.writes, plan.made)
-  for (const path of plan.removals) await remove(path, 'file')
-  for (const path of plan.emptied) await remove(path, 'directory')
+  const files = { read, create, write, remove }
+  await saving.writeAll(files, plan.writes, plan.made, plan.removals, plan.before, dir.name)
+  // the save is whole by now: a folder another program has open stays
+  for (const path of plan.emptied) await remove(path, 'directory').catch(() => {})
   const removed = [...plan.removals, ...plan.emptied]
   return { written: plan.writes.map((w) => w.path), removed, entries: plan.entries }
 }
@@ -774,44 +777,35 @@ export async function folderMimetype(
 
 const MIMETYPE_MAX = 256
 
+const refusedName = (operation: string, message: string, detail: string) =>
+  new PlatformError(message, 'io-error', operation, { params: { detail } })
+
 const caseTwins = (a: string, b: string, operation: string) =>
-  new PlatformError(
-    `Two files differ only in letter case: "${a}" and "${b}". Rename one.`,
-    'io-error',
+  refusedName(
     operation,
-    { params: { detail: `two files differ only in letter case: "${a}" and "${b}" — rename one` } },
+    `Two files differ only in letter case: "${a}" and "${b}". Rename one.`,
+    `two files differ only in letter case: "${a}" and "${b}" — rename one`,
   )
 
 const notPackageFile = (path: string, operation: string) =>
-  new PlatformError(
-    `"${path}" is a link, a special file or has a name GladOffice can't read. Move it out of the folder.`,
-    'io-error',
+  refusedName(
     operation,
-    {
-      params: {
-        detail: `"${path}" is a link, a special file or has a name GladOffice can't read — move it out of the folder`,
-      },
-    },
+    `"${path}" is a link, a special file or has a name GladOffice can't read. Move it out of the folder.`,
+    `"${path}" is a link, a special file or has a name GladOffice can't read — move it out of the folder`,
   )
 
 const markedName = (path: string, operation: string) =>
-  new PlatformError(
-    `A name starts with an invisible mark (U+FEFF): "${path}". Rename it.`,
-    'io-error',
+  refusedName(
     operation,
-    {
-      params: {
-        detail: `a name that starts with an invisible mark (U+FEFF): "${path}" — rename it`,
-      },
-    },
+    `A name starts with an invisible mark (U+FEFF): "${path}". Rename it.`,
+    `a name that starts with an invisible mark (U+FEFF): "${path}" — rename it`,
   )
 
 const separatorName = (path: string, operation: string) =>
-  new PlatformError(
-    `A name reads as a path separator: "${path}". Rename it.`,
-    'io-error',
+  refusedName(
     operation,
-    { params: { detail: `a name that reads as a path separator: "${path}" — rename it` } },
+    `A name reads as a path separator: "${path}". Rename it.`,
+    `a name that reads as a path separator: "${path}" — rename it`,
   )
 
 const notAPackage = (name: string) =>
@@ -880,32 +874,38 @@ async function saveFolder(
 export async function openPackageFolder(
   dir: PackageDirectory,
   accept: readonly string[],
+  work?: FolderWork,
+  /** the last save into the folder was cut off, and the package read around it */
+  onCutOff?: () => void,
 ): Promise<PackageFiles> {
   const mimetype = await folderMimetype(dir)
   if (!mimetype || !accept.includes(mimetype)) throw notAPackage(dir.name)
-  const format = await packageFormat(mimetype)
+  const format = work ? work.format(mimetype) : await packageFormat(mimetype)
   if (!format) return readPackageFolder(dir)
   // listed once; the format reads only the text it needs, each file held to the package's
   // limit by its listed size before it is read; a file it does not own is never read
   const limits = limitsOf(mimetype)
   const { listed, readListed, sizeOf } = await listFolder(dir, 'Open file')
-  const sized = async (path: string) => {
-    const found = listed.get(path)
-    const size = found && (await sizeOf(path, found))
-    if (size !== undefined && size > limits.entry) throw tooLarge(path, limits)
-    return size ?? 0
-  }
-  const read = async (path: string) => {
-    await sized(path)
-    return readListed(path, limits.entry)
-  }
   const size = async (path: string) => {
     const found = listed.get(path)
     return found && sizeOf(path, found)
   }
+  const sized = async (path: string) => {
+    const bytes = (await size(path)) ?? 0
+    if (bytes > limits.entry) throw tooLarge(path, limits)
+    return bytes
+  }
+  // each file read once: a save that ends meanwhile never shows one opening two manifests
+  const had: PackageFiles = new Map()
+  const read = async (path: string) => {
+    await sized(path)
+    return had.get(path) ?? had.set(path, await readListed(path, limits.entry)).get(path)!
+  }
+  const listing = { names: [...listed.keys()], read, size }
+  const cut = await saving.stoppedSave(listing.names, read, true)
   let owned: ReadonlySet<string> | null
   try {
-    owned = await format.listedEntries({ names: [...listed.keys()], read, size })
+    owned = await saving.listedDespite(cut, format, listing)
   } catch (error) {
     // over its limits by the listed sizes: refused from the listing, nothing more read
     if (error instanceof PackageOverLimits) throw tooLarge(error.path || dir.name, limits)
@@ -913,13 +913,14 @@ export async function openPackageFolder(
   }
   // no package its reader reads: read as it is, for the reader to say why
   if (!owned) return readPackageFolder(dir)
-  const paths = [...listed.keys()].filter((path) => path === 'mimetype' || owned.has(path))
+  const paths = listing.names.filter((path) => path === 'mimetype' || owned.has(path))
   if (entryCount(paths) > limits.count) throw tooLarge(dir.name, limits)
   let total = 0
   for (const path of paths)
     if ((total += await sized(path)) > limits.total) throw tooLarge(path, limits)
   const files: PackageFiles = new Map()
   for (const path of paths) files.set(path, await read(path))
+  if (cut.note) onCutOff?.()
   return sortedEntries(files)
 }
 
@@ -929,22 +930,35 @@ const lineEndsRead = new WeakMap<object, Set<string>>()
 /** A package folder's handle read as the package's ZIP bytes and media type (the platform). */
 export async function readFolderHandle(
   handle: DirectoryHandleLike,
-): Promise<{ bytes: Uint8Array; mimeType: string }> {
-  const files = await openPackageFolder(fsaDirectory(handle), FOLDER_PACKAGES)
+  dir = fsaDirectory(handle),
+): Promise<{ bytes: Uint8Array; mimeType: string; cutOff: boolean }> {
+  const work = await folderWork()
+  let cutOff = false
+  const files = await openPackageFolder(dir, FOLDER_PACKAGES, work, () => (cutOff = true))
   lineEndsRead.set(handle, crlfEntries(files))
-  return { bytes: packPackage(files), mimeType: packageMimetype(files)! }
+  const mimeType = packageMimetype(files)!
+  if (!work) return { bytes: packPackage(files), mimeType, cutOff }
+  // the entries went with a worker that failed: read again
+  const again = async () => packPackage(await openPackageFolder(dir, FOLDER_PACKAGES))
+  return { bytes: await work.pack(files).catch(again), mimeType, cutOff }
 }
 
 /** The package's ZIP bytes written into a folder's handle, only the changed entries, each
- * text entry with the line ends the folder was read with. */
+ * text entry with the line ends the folder was read with; `check` may refuse the folder. */
 export async function writeFolderHandle(
   handle: DirectoryHandleLike,
   bytes: Uint8Array,
+  check?: () => Promise<((paths: string[]) => Promise<void>) | void>,
 ): Promise<PackageFiles> {
   const dir = fsaDirectory(handle)
+  // an audio project's sounds are only views of `bytes`: nothing to gain off the page
+  const work = storedMimetype(bytes) === GLADAUDIO_MIMETYPE ? undefined : await folderWork()
+  const files = (await work?.unpack(bytes).catch(() => undefined)) ?? unpackPackage(bytes)
   // the folder as it is now, which another program may have changed since it opened
+  const look = (await check?.()) || undefined
   await assertWritableTarget({ kind: 'folder', name: dir.name, dir })
-  const { entries } = await writePackageFolder(dir, unpackPackage(bytes), lineEndsRead.get(handle))
+  const format = work?.format(packageMimetype(files) ?? '')
+  const { entries } = await writePackageFolder(dir, files, lineEndsRead.get(handle), format, look)
   lineEndsRead.set(handle, crlfEntries(entries))
   return entries
 }
@@ -956,6 +970,6 @@ export async function saveFolderHandle(
   bytes: Uint8Array,
   replace?: (name: string) => Promise<boolean>,
 ): Promise<DirectoryHandleLike> {
-  const mimetype = packageMimetype(unpackPackage(bytes)) ?? ''
+  const mimetype = packageMimetype(unpackPackage(bytes, (path) => path === 'mimetype')) ?? ''
   return (await prepareSaveFolder(fsaDirectory(picked), name, mimetype, replace)).handle!
 }

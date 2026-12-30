@@ -79,7 +79,21 @@ pub(crate) fn parse_range(formula: &str) -> Result<(i32, i32, i32, i32), String>
     }
 }
 
+fn column_title(name: &str) -> std::borrow::Cow<'_, str> {
+    if !name.contains('\r') && !name.contains("_x000") {
+        return name.into();
+    }
+    name.replace("_x000a_", "\n")
+        .replace("_x000A_", "\n")
+        .replace("_x000d_", "\r")
+        .replace("_x000D_", "\r")
+        .replace("\r\n", "\n")
+        .replace('\r', "\n")
+        .into()
+}
+
 fn get_table_column_by_name(table_column_name: &str, table: &Table) -> Option<i32> {
+    let table_column_name = column_title(table_column_name);
     for (index, table_column) in table.columns.iter().enumerate() {
         if table_column.name == table_column_name {
             return Some(index as i32);
@@ -102,6 +116,7 @@ pub(crate) struct Reference<'a> {
 
 #[derive(PartialEq, Clone, Debug)]
 pub enum ArrayNode {
+    Empty,
     Boolean(bool),
     Number(f64),
     String(String),
@@ -232,10 +247,18 @@ impl<'a> Parser<'a> {
     pub fn new(
         worksheets: Vec<String>,
         defined_names: Vec<DefinedNameS>,
-        tables: HashMap<String, Table>,
+        mut tables: HashMap<String, Table>,
         locale: &'a Locale,
         language: &'a Language,
     ) -> Parser<'a> {
+        // Only the parser's copy changes, so the file keeps its column spelling.
+        for table in tables.values_mut() {
+            for column in &mut table.columns {
+                if let std::borrow::Cow::Owned(title) = column_title(&column.name) {
+                    column.name = title;
+                }
+            }
+        }
         let lexer = lexer::Lexer::new("", lexer::LexerMode::A1, locale, language);
         let context = CellReferenceRC {
             sheet: worksheets.first().map_or("", |v| v).to_string(),
@@ -276,6 +299,17 @@ impl<'a> Parser<'a> {
     }
 
     pub fn parse(&mut self, formula: &str, context: &CellReferenceRC) -> Node {
+        // A 3D span becomes a range with an invalid endpoint, which COUNT ignores.
+        if formula.contains(':') && formula.contains('!') {
+            static SHEETS: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+            #[allow(clippy::expect_used)]
+            let re = SHEETS.get_or_init(|| regex::Regex::new(
+                r#""(?:[^"]|"")*"|'(?:[^']|'')*'!|(?:^|[(,=+*/ -])[^ \t\n!,()+*/^&=<>:"']+:[^ \t\n!,()+*/^&=<>:"']+!"#
+            ).expect("sheet span"));
+            if re.find_iter(formula).any(|m| m.as_str().ends_with('!') && m.as_str().contains(':')) {
+                return Node::ParseErrorKind { formula: formula.into(), position: 0, message: "3D reference".into() };
+            }
+        }
         self.lexer.set_formula(formula);
         self.context = context.clone();
         self.parse_expr()
@@ -599,6 +633,12 @@ impl<'a> Parser<'a> {
                     return t;
                 }
 
+                if self.lexer.peek_token() == self.get_argument_separator_token() {
+                    return Node::ParseErrorKind {
+                        formula: self.lexer.get_formula(), position: self.lexer.get_position() as usize,
+                        message: "reference union".into(),
+                    };
+                }
                 if let Err(err) = self.lexer.expect(TokenType::RightParenthesis) {
                     return Node::ParseErrorKind {
                         formula: self.lexer.get_formula(),
@@ -820,9 +860,30 @@ impl<'a> Parser<'a> {
                     return Node::DefinedNameKind((name, scope, formula));
                 }
                 let name_lower = name.to_lowercase();
-                for table_name in self.tables.keys() {
+                for (table_name, table) in &self.tables {
                     if table_name.to_lowercase() == name_lower {
-                        return Node::TableNameKind(name);
+                        // GladOffice: a table's name alone is its data
+                        let Some(sheet_index) = self.get_sheet_index_by_name(&table.sheet_name)
+                        else {
+                            return Node::TableNameKind(name);
+                        };
+                        let Ok((column1, row1, column2, row2)) = parse_range(&table.reference)
+                        else {
+                            return Node::TableNameKind(name);
+                        };
+                        return Node::RangeKind {
+                            sheet_name: (sheet_index != context_sheet_index)
+                                .then(|| table.sheet_name.clone()),
+                            sheet_index,
+                            absolute_row1: true,
+                            absolute_column1: true,
+                            row1: row1 + table.header_row_count as i32,
+                            column1,
+                            absolute_row2: true,
+                            absolute_column2: true,
+                            row2: row2 - table.totals_row_count as i32,
+                            column2,
+                        };
                     }
                 }
                 Node::WrongVariableKind(name)

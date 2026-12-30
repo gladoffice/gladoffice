@@ -30,10 +30,10 @@
     onPattern?: (pattern: PatternFill | null) => void
     /** a procedural texture fill (ColorPicker) */
     texture?: BackgroundImage | null
-    onTexture?: (image: BackgroundImage | null, transient?: boolean) => void
+    onTexture?: (image: BackgroundImage | null) => void
     /** a shape's hand-drawn fill (ColorPicker's Sketch tab) */
     sketch?: SketchFill | null
-    onSketch?: (sketch: SketchFill | null, transient?: boolean, keep?: boolean) => void
+    onSketch?: (sketch: SketchFill | null, keep?: boolean) => void
     /** the coverage id, as `data-command` (docs/testing/coverage.md) */
     command?: string
   } = $props()

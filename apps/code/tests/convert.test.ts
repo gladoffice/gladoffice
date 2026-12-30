@@ -17,6 +17,31 @@ const value = {
 }
 
 describe('data conversions', () => {
+  it('JSON and YAML keep large integer IDs in both directions', async () => {
+    const json = '{"ids":[9007199254740993,-9223372036854775807]}'
+    const yaml = await convertText(json, 'json', 'yaml')
+    expect(yaml).toBe('ids:\n  - 9007199254740993\n  - -9223372036854775807\n')
+    expect((await convertText(yaml, 'yaml', 'json')).replace(/\s/g, '')).toBe(json)
+  })
+
+  it('CSV leaves missing constructor fields empty', async () => {
+    expect(await convertText('[{"constructor":"A"},{"id":1}]', 'json', 'csv')).toBe(
+      'constructor,id\nA,\n,1\n',
+    )
+  })
+
+  it('XML reads constructor as a child name', async () => {
+    expect(
+      JSON.parse(await convertText('<type><constructor>A</constructor></type>', 'xml', 'json')),
+    ).toEqual({ type: { constructor: 'A' } })
+  })
+
+  it('XML keeps line breaks and tabs of attributes and carriage returns of text', async () => {
+    const data = { row: { '@label': 'a\tb\nc\rd', cell: 'x\ry' } }
+    const xml = await convertText(JSON.stringify(data), 'json', 'xml')
+    expect(JSON.parse(await convertText(xml, 'xml', 'json'))).toEqual(data)
+  })
+
   it('JSON, YAML and TOML convert into each other and back', async () => {
     const json = `${JSON.stringify(value, null, 2)}\n`
     const yaml = await convertText(json, 'json', 'yaml')
@@ -143,6 +168,17 @@ describe('data conversions', () => {
     // a header-only file keeps its header
     expect(await convertText('a\tb\n', 'tsv', 'csv')).toBe('a,b\n')
     expect(await convertText('"a,b"\tc\n', 'tsv', 'csv')).toBe('"a,b",c\n')
+  })
+
+  it('CSV and TSV keep a final quoted empty record', async () => {
+    const source = 'label\r\n""'
+    expect(JSON.parse(await convertText(source, 'csv', 'json'))).toEqual([{ label: null }])
+    expect(await convertText(source, 'tsv', 'csv')).toBe('label\n\n')
+  })
+
+  it('swapping CSV and TSV leaves an empty file empty', async () => {
+    expect(await convertText('', 'csv', 'tsv')).toBe('')
+    expect(await convertText('\n', 'tsv', 'csv')).toBe('\n')
   })
 
   it('a header row naming a column twice is refused with the name', async () => {

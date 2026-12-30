@@ -32,15 +32,19 @@ export { CARET_SVG } from '../caret'
 /**
  * A `.gladoffice-menu`'s keys (a WAI-ARIA menu): ↑, ↓, Home and End move the focus through its
  * enabled rows, round at the ends; Escape closes it with the focus back on its button and goes
- * no further, so a dialog around the menu stays open; Tab closes it and moves on.
+ * no further, so a dialog around the menu stays open; Tab closes it and moves on. A menu drawn
+ * by another library names its `rows`.
  */
-export function menuRowsKey(event: KeyboardEvent, close: (refocus: boolean) => void): void {
-  const rows = [
+export function menuRowsKey(
+  event: KeyboardEvent,
+  close: (refocus: boolean) => void,
+  rows: HTMLElement[] = [
     ...(event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>(
       ':scope > button:not(:disabled), :scope > [role="group"] > button:not(:disabled)',
     ),
-  ]
-  const at = rows.indexOf(document.activeElement as HTMLButtonElement)
+  ],
+): void {
+  const at = rows.findIndex((row) => row.contains(document.activeElement))
   const index = {
     ArrowDown: at + 1,
     ArrowUp: at < 0 ? -1 : at - 1,

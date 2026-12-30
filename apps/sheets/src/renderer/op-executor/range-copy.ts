@@ -10,6 +10,11 @@ import {
   matchableCellText,
   copySourceOffset,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { copiedRule, type Rule } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { ruleMutations } from '../line-moves'
+import { rangeMutations } from './range-move'
+import { formulaCheck } from '../formula-cost'
 import { indexedFormulaText } from '../formula-view'
 import { carryCopyFormulasPlan } from '../plan-operations'
 import { replaceRangeStyles } from '../style-replay-undo'
@@ -176,6 +181,7 @@ export async function executeCopyRange(
   // formula, or a failed pin read) the copy falls back to the source
   // cells' current values and says so in the tool result.
   const carriedFormulas = new Map<string, string>()
+  const shifted: string[] = []
   // A transposed paste shifts each formula by its own cell's offset, which
   // the streamed precedent pinning below (one block offset) cannot cover.
   if (!filtered && pastesFormulas) {
@@ -201,7 +207,7 @@ export async function executeCopyRange(
         )
         carriedFormulas.clear()
       }
-      if (carriedFormulas.size > 0 && workbook) {
+      if (carriedFormulas.size > 0) {
         const freezeAll = (reason: string): void => {
           notices.push(
             `copy_range ${op.source}: ${carriedFormulas.size} formula cell(s) were ` +
@@ -231,20 +237,31 @@ export async function executeCopyRange(
         }
       }
     }
+    sourceCells.forEach((cells, row) => {
+      cells.forEach((cell, column) => {
+        const delta = op.transpose ? column - row : 0
+        cell.f = cell.f
+          ? offsetFormulaRefs(cell.f, rowDelta + delta, columnDelta - delta, {
+              transpose: op.transpose,
+              row: src.startRow + row,
+              column: src.startColumn + column,
+            })
+          : (carriedFormulas.get(`${src.startRow + row}:${src.startColumn + column}`) ?? null)
+        if (cell.f) shifted.push(cell.f)
+      })
+    })
+    const reason = formulaCheck(runtime)(op.sheetId, shifted)
+    if (reason) throw new Error(reason)
   }
   // Copied formulas need real neighbor values at the target to
   // compute against; value-only copies load just the target columns.
-  const copyWritesFormulas =
-    pastesFormulas &&
-    (carriedFormulas.size > 0 ||
-      (!filtered && sourceCells.some((row) => row?.some((cell) => cell.f !== null))))
+  const copyWritesFormulas = shifted.length > 0
   type PasteCell = {
     v?: string | number | boolean | null
     f?: string | null
     si?: null
     p?: null
     t?: number
-    s?: Record<string, unknown> | null
   }
   await applyRangeInLoadedChunks(
     runtime,
@@ -253,8 +270,10 @@ export async function executeCopyRange(
     writeBounds,
     guardedChunk(run, (chunk) => {
       const matrix: PasteCell[][] = []
+      const styles: (IStyleData | null)[][] = []
       for (let row = chunk.startRow; row <= chunk.endRow; row += 1) {
         const matrixRow: PasteCell[] = []
+        const styleRow: (IStyleData | null)[] = []
         for (let column = chunk.startColumn; column <= chunk.endColumn; column += 1) {
           // A filtered copy compacts its matched rows; any other copy maps
           // the target cell back through the (possibly transposed) offset.
@@ -264,25 +283,15 @@ export async function executeCopyRange(
                 column: column - dst.startColumn,
               }
             : copySourceOffset(op, row - dst.startRow, column - dst.startColumn)
-          const sourceRow = src.startRow + offset.row
-          const sourceColumn = src.startColumn + offset.column
           const cell = offset.row < 0 ? undefined : sourceCells[offset.row]?.[offset.column]
-          const style = pastesFormats && cell?.s ? { s: cell.s } : {}
-          if (!pastesContent) {
-            matrixRow.push(style)
-            continue
-          }
-          const formulaText =
-            !filtered && pastesFormulas && cell
-              ? (cell.f ?? carriedFormulas.get(`${sourceRow}:${sourceColumn}`) ?? null)
-              : null
-          if (formulaText && cell) {
+          if (pastesFormats) styleRow.push(cell?.s ?? null)
+          if (!pastesContent) continue
+          if (copyWritesFormulas && cell?.f) {
             matrixRow.push({
               v: null,
-              f: offsetFormulaRefs(formulaText, row - sourceRow, column - sourceColumn),
+              f: cell.f,
               si: null,
               ...(paste === 'all' ? {} : { p: null }),
-              ...style,
             })
           } else if (paste === 'values' && cell?.f) {
             matrixRow.push({ ...pastedFormulaValue(cell), f: null, si: null, p: null })
@@ -293,11 +302,11 @@ export async function executeCopyRange(
               si: null,
               ...(paste === 'all' ? {} : { p: null }),
               ...(cell?.t != null ? { t: cell.t } : {}),
-              ...style,
             })
           }
         }
         matrix.push(matrixRow)
+        styles.push(styleRow)
       }
       const target = targetSheet.getRange(
         chunk.startRow,
@@ -305,17 +314,28 @@ export async function executeCopyRange(
         chunk.endRow - chunk.startRow + 1,
         chunk.endColumn - chunk.startColumn + 1,
       )
-      // Paste Special › Formats replaces the target's formats and keeps its
-      // formulas (the journal records a style reset, then the source's).
-      if (paste === 'formats')
-        replaceRangeStyles(
-          runtime,
-          target,
-          matrix.map((cells) => cells.map((cell) => (cell.s as IStyleData | null) ?? null)),
-        )
-      else target.setValues(matrix)
+      if (pastesContent) target.setValues(matrix)
+      if (pastesFormats) replaceRangeStyles(runtime, target, styles)
     }),
     setMessage,
     { neighborColumns: copyWritesFormulas },
   )
+  if (pastesFormats && !filtered) {
+    const source = sourceSheet.getSheetId()
+    const same = source === op.sheetId
+    const step = (rule: Rule) =>
+      copiedRule(rule, { from: src, to: dst, transpose: !!op.transpose }, same)
+    const sheet = targetSheet.getSheet()
+    const { redos, undos } = ruleMutations(
+      runtime.univer.__getInjector(),
+      sheet.getUnitId(),
+      sheet,
+      same
+        ? [step]
+        : [moveOf({ kind: 'move-range', from: dst, to: dst, toSheet: sheet.getName() }, '')!],
+      same ? undefined : { source, step },
+      paste === 'all',
+    )
+    if (redos.length) run.write(() => rangeMutations(run, op.source, op.target)(redos, undos))
+  }
 }

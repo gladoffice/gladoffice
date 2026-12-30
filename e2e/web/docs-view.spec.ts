@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
 import { DOMParser } from '@xmldom/xmldom'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { openRibbonTab } from './docs-ribbon-helpers'
-import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+import { dropFile, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 
 async function openView(page: Page) {
   await fallbackFileApis(page)
@@ -139,6 +140,110 @@ test('Docs View and status bar share zoom presets, custom percent and fit modes'
   expect(text).toBeGreaterThan(width)
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
 })
+
+for (const { name, viewport } of [
+  { name: 'desktop', viewport: { width: 1280, height: 800 } },
+  { name: 'phone', viewport: { width: 390, height: 844 } },
+])
+  test(`Docs keeps its zoom, pages and reading place while another tab or Home is in front (${name})`, async ({
+    page,
+    browserName,
+  }) => {
+    await page.setViewportSize(viewport)
+    await fallbackFileApis(page)
+    await page.goto('/')
+    await openFile(page, resolve(repoRoot, 'fixtures/docs/27-long-document.docx'))
+    const frame = await editor(page, 'docs')
+    const scroller = frame.locator('.editor-scroll')
+    const percent = frame.locator('.status-bar [data-zoom-percent]')
+    /** the pages, and the first text in view with its distance from the top */
+    const place = () =>
+      scroller.evaluate((el) => {
+        const { top } = el.getBoundingClientRect()
+        const texts = [...el.querySelectorAll('.tiptap > :not([class*="page-gap"])')]
+        const at = texts.findIndex((text) => text.getBoundingClientRect().bottom > top)
+        return {
+          pages: el.querySelectorAll('.page-gap').length,
+          at,
+          offset: at < 0 ? 0 : texts[at]!.getBoundingClientRect().top - top,
+        }
+      })
+    const settled = () =>
+      expect
+        .poll(() =>
+          scroller.evaluate(
+            (el) =>
+              el.hasAttribute('data-layout-pending') ||
+              [...el.ownerDocument.fonts].some((face) => face.status === 'loading'),
+          ),
+        )
+        .toBe(false)
+    const expectSamePlace = async () => {
+      // WebKit puts every scroller of a frame that was hidden back to its top
+      if (browserName === 'webkit') return
+      await expect
+        .poll(async () => {
+          const now = await place()
+          const same = now.pages === reading.pages && now.at === reading.at
+          return same ? Math.abs(now.offset - reading.offset) : 'elsewhere'
+        })
+        .toBeLessThan(4)
+    }
+    const leaveAndReturn = async (whileAway?: () => Promise<unknown>) => {
+      await page.locator('.brand').click()
+      await expect(page.locator('.editor-panel:not([hidden])')).toHaveCount(0)
+      await whileAway?.()
+      await page.locator('.tab', { hasText: '27-long' }).click()
+      await expect(scroller).toBeVisible()
+      await settled()
+    }
+
+    await expect(scroller.locator('.tiptap')).toContainText('End of report')
+    await expect.poll(async () => (await place()).pages).toBeGreaterThan(30)
+    await settled()
+    if (name === 'desktop') await expect(percent).toHaveText('100%')
+    const zoom = await percent.innerText()
+    await scroller.evaluate((el) => (el.scrollTop = 6000))
+    const reading = await place()
+    expect(reading.at).toBeGreaterThan(0)
+    await leaveAndReturn()
+    await expect(percent).toHaveText(zoom)
+    await expectSamePlace()
+
+    // a font that arrives meanwhile has the pages laid out again, once they can be measured
+    await leaveAndReturn(() =>
+      scroller.evaluate((el) => {
+        new MutationObserver(() => {
+          if (el.clientWidth && !el.hasAttribute('data-layout-pending'))
+            el.setAttribute('data-test-laid-out', '')
+        }).observe(el, { attributeFilter: ['data-layout-pending'] })
+        el.ownerDocument.fonts.dispatchEvent(new Event('loadingdone'))
+      }),
+    )
+    await expect(scroller).toHaveAttribute('data-test-laid-out')
+    await expect(percent).toHaveText(zoom)
+    await expectSamePlace()
+
+    // Fit width follows a window made narrower meanwhile
+    const fit = frame.locator('.status-bar').getByRole('button', { name: 'Fit width', exact: true })
+    await fit.click()
+    const wide = await percent.innerText()
+    await leaveAndReturn(() =>
+      page.setViewportSize({ width: viewport.width - 60, height: viewport.height }),
+    )
+    await expect(percent).not.toHaveText(wide)
+    const narrow = await percent.innerText()
+    await fit.click()
+    await expect(percent).toHaveText(narrow)
+
+    // a zoom wider than the window is a choice too
+    await percent.click()
+    await frame.locator('.status-bar [data-zoom-percent-field]').fill('200')
+    await page.keyboard.press('Enter')
+    await expect(percent).toHaveText('200%')
+    await leaveAndReturn()
+    await expect(percent).toHaveText('200%')
+  })
 
 test('Docs status bar opens statistics and Go To and records tracked edits', async ({
   page,

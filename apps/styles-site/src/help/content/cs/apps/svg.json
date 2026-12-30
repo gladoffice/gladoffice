@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Režimy",
-      "text": "**Návrh** pro grafiku, **Animace** pro časovou osu"
+      "text": "**Návrh** pro grafiku, **Animace** pro časovou osu, Kód pro text SVG"
     },
     {
       "label": "Nová kresba",
@@ -42,7 +42,7 @@
     {
       "glyph": "clock",
       "title": "Animace klíčovými snímky",
-      "text": "V režimu Animace změna na pozici přehrávací hlavy zapíše klíčový snímek. Pohybovat se může pozice, otočení, měřítko, krytí, barva výplně a tahu, šířka tahu, kreslení čáry i samotný tvar cesty, každý s vlastním průběhem zrychlení."
+      "text": "V režimu Animace zaznamenává Automatické klíčování na pozici přehrávací hlavy změny animovaných vlastností. Pohybovat se může pozice, otočení, měřítko, krytí, barva výplně a tahu, šířka tahu, kreslení čáry i samotný tvar cesty, každý s vlastním průběhem zrychlení."
     },
     {
       "glyph": "bone",
@@ -52,7 +52,7 @@
     {
       "glyph": "library",
       "title": "Knihovna grafiky",
-      "text": "Soubor › Nový z grafiky… otevře knihovnu s více než 2 000 kresbami v pěti stylech: ploché papírové výstřižky, linky stejné tloušťky, zaoblený komiksový styl, stínovaná herní grafika a pixel art. Osm kategorií zahrnuje lidi, zvířata, předměty, vozidla, budovy, přírodu, symboly a dlaždice. Hledejte, filtrujte podle stylu nebo zobrazte pouze grafiku s označením **Animovaná nebo s kostrou**. Tlačítko **Grafika** vloží vybranou kresbu jako skupinu upravitelných tvarů. Lidé a zvířata mají připravenou kostru. Nabídka **Pohyb** na panelu Kostra od aktuální polohy přehrávací hlavy spustí chůzi, běh nebo posazení. Na kartě **Vzorník** změníte barvu všude, kde je v kresbě použita."
+      "text": "Soubor › Nový z grafiky… otevře knihovnu s více než 10 000 kresbami v 11 stylech a osmi kategoriích: lidé, zvířata, předměty, vozidla, budovy, příroda, symboly a dlaždice. Hledejte, filtrujte podle stylu nebo zobrazte pouze grafiku s označením **Animovaná nebo s kostrou**. Tlačítko **Grafika** vloží vybranou kresbu jako skupinu upravitelných tvarů. Někteří lidé a některá zvířata mají kostru, takže nabídka **Pohyb** na panelu Kostra od aktuální polohy přehrávací hlavy spustí chůzi, běh nebo posazení. Na kartě **Vzorník** změníte barvu všude, kde kresba daný vzorek používá."
     },
     {
       "glyph": "repeat",
@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Skripty zůstávají vypnuté",
-      "text": "Skript na nejvyšší úrovni souboru SVG se uchová s kresbou, ale v editoru se nikdy nespustí. Při ukládání nebo exportu vás na to editor upozorní. **Zobrazení › Spustit náhled se skriptem** přehraje kresbu i se skriptem v samostatném okně. Stejně jako náhled původní animace se toto okno načítá z odděleného webu GladOffice. Nemá přístup ke stránce editoru ani k síti a obrázky a písma načítá jen přímo ze souboru. Při otevření kresby editor odstraní obslužné rutiny událostí i skripty na jiných místech kresby a upozorní vás na to."
+      "text": "Skript na nejvyšší úrovni souboru SVG se uchová s kresbou, ale v editoru se nikdy nespustí. Při ukládání nebo exportu vás na to editor upozorní. **Zobrazení › Spustit náhled se skriptem** přehraje kresbu i se skriptem v dialogovém okně. Tento náhled se stejně jako náhled původní animace načítá z odděleného webu GladOffice. Nemá přístup ke stránce editoru ani k síti a obrázky a písma načítá jen přímo ze souboru. Při otevření kresby editor odstraní obslužné rutiny událostí i skripty na jiných místech kresby a upozorní vás na to."
     },
     {
       "glyph": "file-code",

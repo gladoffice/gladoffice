@@ -22,9 +22,13 @@ function wavChunk(b: Uint8Array, id: string): DataView | undefined {
   return undefined
 }
 
-/** a WAV's length in frames, by its header */
-export const wavFrames = (b: Uint8Array): number =>
-  (wavChunk(b, 'data')?.getUint32(4, true) ?? 0) / (wavChunk(b, 'fmt ')?.getUint16(20, true) || 1)
+/** a WAV's or a FLAC's length in frames, by its header */
+export const soundFrames = (b: Uint8Array): number =>
+  // a FLAC says it in 36 bits; no sound here needs the top four
+  ascii(b, 0) === 'fLaC'
+    ? new DataView(b.buffer, b.byteOffset).getUint32(22)
+    : (wavChunk(b, 'data')?.getUint32(4, true) ?? 0) /
+      (wavChunk(b, 'fmt ')?.getUint16(20, true) || 1)
 
 /**
  * The mask of `b` for the WAV or FLAC `made` from it, 0 where it names none or has another

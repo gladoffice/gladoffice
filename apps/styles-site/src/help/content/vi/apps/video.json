@@ -60,13 +60,13 @@
           "text": "WebM hoặc MP4 giữ kích thước khung hình gốc của video nếu bộ mã hóa của trình duyệt hỗ trợ. Nếu không, video được thu nhỏ cho vừa 1920 × 1080 và sẽ có thông báo sau khi lưu."
         },
         {
-          "text": "Khi đoạn lưu bắt đầu ngay từ đầu video, WebCodecs sao chép hình ảnh hoặc âm thanh đã được mã hóa theo kiểu tương thích với định dạng mới mà không mã hóa lại."
+          "text": "Với WebCodecs, lưu từ đầu video sẽ sao chép hình ảnh và âm thanh tương thích mà không mã hóa lại. Với MP4, âm thanh Opus thường thành AAC."
         },
         {
-          "text": "Nếu không, MP4 dùng video H.264 và âm thanh AAC, hoặc Opus nếu cả trình duyệt lẫn bộ mã hóa trong GladOffice đều không tạo được AAC. WebM dùng video VP9, hoặc VP8 nếu không mã hóa được VP9, và âm thanh Opus hoặc Vorbis."
+          "text": "Nếu không, MP4 dùng video H.264 và âm thanh AAC, hoặc Opus nếu cả trình duyệt lẫn bộ mã hóa trong GladOffice đều không tạo được AAC. WebM giữ VP8 hoặc VP9 khi có thể. Nếu không, nó thử VP9 trước. Âm thanh là Opus hoặc Vorbis."
         },
         {
-          "text": "Nếu trình duyệt không mã hóa được âm thanh theo bất kỳ kiểu nào mà định dạng mới hỗ trợ, tệp được ghi không có âm thanh và hiển thị thông báo."
+          "text": "Nếu ứng dụng không sao chép hay mã hóa được âm thanh, tệp được ghi không có âm thanh và hiển thị thông báo."
         },
         {
           "text": "Không giữ độ trong suốt trong WebM."

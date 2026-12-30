@@ -49,7 +49,7 @@
       "h2": "Co dělá aplikace Obrázek s HEIC",
       "list": [
         {
-          "text": "Otevře hlavní obrázek v plné velikosti, nejvýše 4096 px na delší straně, spojí dlaždice a použije otočení, zrcadlení a ořez fotky."
+          "text": "Otevře hlavní obrázek, spojí dlaždice a použije otočení, zrcadlení a ořez fotky. Limity velikosti v Chrome a Edge v počítači: 8192 px na stranu, celkem 50 megapixelů. Jinde: 4096 px na stranu."
         },
         {
           "text": "HEIC nezapisuje. Uložit zapíše PNG vedle originálu; Soubor › Uložit jako… nabízí JPEG a ostatní formáty."

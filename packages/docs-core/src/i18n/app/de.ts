@@ -57,8 +57,6 @@ export const de = {
   appNewFailed: 'Erstellen des Dokuments fehlgeschlagen: {error}',
   appSaveFailed: 'Speichern fehlgeschlagen: {error}',
   appSectionBreakInserted: 'Abschnittsumbruch eingefügt ({type})',
-  appSectionBreakPending:
-    'Abschnittsumbruch eingefügt; der neue Abschnitt wird nach dem Speichern wirksam',
   appBreakNextPage: 'Nächste Seite',
   appBreakContinuous: 'Fortlaufend',
   appBreakEvenPage: 'Gerade Seite',
@@ -466,6 +464,9 @@ export const de = {
   appReplacePlaceholder: 'Ersetzen durch',
   appReplace: 'Ersetzen',
   appReplaceAll: 'Alle ersetzen',
+  appReplaceLocked: 'Nicht ersetzte Treffer in gesperrten Inhaltssteuerelementen: {count}.',
+  appReplacedCount: '{count} ersetzt.',
+  appStillElsewhere: 'Noch an anderen Stellen: {places}.',
   appUseWildcards: 'Platzhalter verwenden (? * [ ] < >)',
   appUseRegex: 'Reguläre Ausdrücke verwenden',
   appMatchWidth: 'Halb-/Vollbreite unterscheiden',
@@ -552,6 +553,10 @@ export const de = {
   appDocsChangedWhileSaving:
     'Das Dokument wurde während des Speicherns geändert. Speichern Sie erneut.',
   appDocsSaveNotReady: 'Das Dokument ist noch nicht bereit zum Speichern.',
+  appControlContentLocked:
+    'Dieses Inhaltssteuerelement ist gesperrt, daher kann sein Inhalt nicht geändert werden.',
+  appControlDeleteLocked:
+    'Dieses Inhaltssteuerelement ist gesperrt und kann daher nicht gelöscht werden.',
   appDocsCellControlMoved:
     'Bei dieser Änderung an der Tabellenzelle ginge ihr Inhaltssteuerelement verloren. Das Dokument wurde deshalb nicht gespeichert. Machen Sie die Änderung rückgängig und speichern Sie erneut.',
   appDocsFieldLost:

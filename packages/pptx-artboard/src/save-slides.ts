@@ -2,12 +2,14 @@
 // Saving onto the original: slide order, layouts, placeholders, connectors, size, new pages and masters (save.ts).
 import {
   masterGraphicsFor,
+  routeConnectors,
   type ArtboardDocument,
   type CanvasElement,
   type Page,
 } from '@gladoffice/artboard/model'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
-  connectionXml,
+  patchConnectionXml,
   deleteElement,
   deleteSlide,
   duplicateSlide,
@@ -20,7 +22,6 @@ import {
   moveSlide,
   patchedElementXml,
   patchSlideXml,
-  removeRelationshipAndCollectOwnedTarget,
   reorderElement,
   setElementConnection,
   setSlideBgGraphicsHidden,
@@ -38,9 +39,12 @@ import {
   type PlaceholderSlot,
   type Written,
 } from './export'
+import type { ChartBooks } from './chart'
 import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
-import { canonical, cxnRef, moveFrame, placementOf, same, unframed } from './save-elements'
+import { canonical, graphic, originIn, same, unframed } from './save-compare'
+import { cxnRef, moveFrame, placementOf } from './save-elements'
+import { hideInPlace } from './hidden'
 import { masterOfOwnIds } from './shape-ids'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
@@ -114,37 +118,56 @@ export function seedSlide(opened: OpenedPptx): boolean {
 /** A page as it was, and where its slide has it. */
 type Origin = { from: PptxSource['pages'][string]; old: Page }
 
-/** `was` with the ids of the elements of the same type and name on `page`, its copy. */
-function withIdsOf(was: Page, page: Page): { ids: Map<string, string>; page: Page } {
-  const ids = new Map<string, string>()
-  const pair = (a: CanvasElement[], b: CanvasElement[]) => {
-    const left = [...b]
-    for (const e of a) {
-      const at = left.findIndex((x) => x.type === e.type && x.name === e.name)
-      if (at < 0) continue
-      const [x] = left.splice(at, 1)
-      ids.set(e.id, x!.id)
-      if (e.type === 'group') pair(e.children, (x as typeof e).children)
-    }
-  }
-  pair(was.elements, page.elements)
-  const text = JSON.stringify(was, (_key, v) => (typeof v === 'string' ? (ids.get(v) ?? v) : v))
-  return { ids, page: JSON.parse(text) as Page }
-}
-
 /**
  * The slide of the original a new page is a copy of (Duplicate, Paste), as if the page came
- * from it: the snapshot's page with the ids of the copy's elements of the same type and name.
- * A copy has the layout of its slide, and at least half of its elements but for their frame.
+ * from it: the snapshot's page with the ids of the copy's elements. `copied` says what each
+ * was copied from. A page it does not have, or a copy of such a page of `doc`, is a copy of a
+ * slide on its layout with at least half of its elements but for their frame, paired by type
+ * and name.
  */
-function copiedFrom(page: Page, base: PptxBase): Origin | null {
+function copiedFrom(
+  page: Page,
+  doc: ArtboardDocument,
+  base: PptxBase,
+  copied: ReadonlyMap<string, string>,
+): Origin | null {
+  const originOf = (id: string, known: Set<string>) => originIn(known, id, copied)
+  const idsOf = (pages: Page[]) => new Set(pages.map((p) => p.id))
+  const origin = originOf(page.id, idsOf(base.snapshot.pages))
+  const unrecorded = idsOf(doc.pages.filter((p) => !copied.has(p.id)))
+  const recorded = copied.has(page.id) && (!!origin || !originOf(page.id, unrecorded))
   const now = new Map(page.elements.map((e) => [e.id, e]))
   let best: Origin | null = null
   let most = 0
   for (const was of base.snapshot.pages) {
     const source = base.source.pages[was.id]
-    if (!source || was.layout !== page.layout) continue
-    const { ids, page: old } = withIdsOf(was, page)
+    if (!source || (recorded ? was.id !== origin : was.layout !== page.layout)) continue
+    const ids = new Map<string, string>()
+    const pair = (a: CanvasElement[], b: CanvasElement[]) => {
+      const left = [...b]
+      for (const e of a) {
+        const at = left.findIndex((x) => x.type === e.type && x.name === e.name)
+        if (at < 0) continue
+        const [x] = left.splice(at, 1)
+        ids.set(e.id, x!.id)
+        if (e.type === 'group') pair(e.children, (x as typeof e).children)
+      }
+    }
+    if (recorded) {
+      const known = new Set<string>()
+      forEachElement(was, (e) => known.add(e.id))
+      forEachElement(page, (e) => {
+        const old = originOf(e.id, known)
+        if (old) ids.set(old, e.id)
+      })
+    }
+    // on a recorded page only the layout's graphics that Paste brings have no record
+    const paired = new Set([...ids].flat())
+    const open = (e: CanvasElement) => !recorded || (e.master && !paired.has(e.id))
+    pair(was.elements.filter(open), page.elements.filter(open))
+    const old = JSON.parse(
+      JSON.stringify(was, (_key, v) => (typeof v === 'string' ? (ids.get(v) ?? v) : v)),
+    ) as Page
     // an unlocked master graphic is still the master's
     old.elements = old.elements.map((e) => {
       const x = now.get(e.id)
@@ -155,7 +178,7 @@ function copiedFrom(page: Page, base: PptxBase): Origin | null {
       const x = now.get(e.id)
       return x && same(unframed(e), unframed(x))
     }).length
-    if (equal < own.length / 2 || equal <= most) continue
+    if (!recorded && (equal < own.length / 2 || equal <= most)) continue
     const renamed = <T>(map: Record<string, T> = {}) =>
       Object.fromEntries(Object.entries(map).map(([id, v]) => [ids.get(id) ?? id, v]))
     most = equal
@@ -188,21 +211,13 @@ export function linkedTo<T>(value: T, pages: Set<string>): T {
 /** Copy the slide a new page is a copy of, with what the page does not hold (SmartArt, click
  * triggers, hover links, a chart's workbook), to the place of page `k`. */
 function insertCopy(opened: OpenedPptx, k: number, slide: string): boolean {
-  const { deck, archive } = opened
+  const { deck } = opened
   const copy = duplicateSlide(
     opened,
     deck.slides.findIndex((s) => s.path === slide),
+    { fromPage: true },
   )
   if (!copy) return false
-  for (const rel of archive.readRels(copy.path).values())
-    if (rel.type.endsWith('/comments'))
-      removeRelationshipAndCollectOwnedTarget(archive, copy.path, rel.id)
-  // PowerPoint 365 names its comments part in the slide too
-  const mark = /<p:ext\b[^>]*>\s*<\w+:commentRel\b[^>]*\/>\s*<\/p:ext>/
-  if (mark.test(copy.bodySuffix)) {
-    copy.bodySuffix = copy.bodySuffix.replace(mark, '')
-    copy.structureDirty = true
-  }
   const at = deck.slides.indexOf(copy)
   if (at !== k) moveSlide(opened, at, k)
   return true
@@ -217,6 +232,7 @@ export function arrangeSlides(
   doc: ArtboardDocument,
   base: PptxBase,
   layouts: Set<string>,
+  copied: ReadonlyMap<string, string> = new Map(),
 ): Map<string, Origin> {
   const copies = new Map<string, Origin>()
   doc.pages.forEach((page, k) => {
@@ -226,7 +242,7 @@ export function arrangeSlides(
       if (current !== k) moveSlide(opened, current, k)
       return
     }
-    const origin = copiedFrom(page, base)
+    const origin = copiedFrom(page, doc, base, copied)
     if (origin && insertCopy(opened, k, origin.from.slide)) {
       copies.set(page.id, origin)
       return
@@ -309,6 +325,39 @@ export function placeAbove(opened: OpenedPptx, index: number, spid: number, belo
     const target = below == null ? -1 : els.findIndex((e) => elementSpid(e) === below)
     if (at <= target + 1 || at <= 0) return
     if (!reorderElement(opened.deck.slides[index]!, els[at]!.id, 'backward')) return
+  }
+}
+
+/** The page with each connector that only followed a height the canvas measured (`canonical`)
+ * as it was: nobody moved it. */
+export function unrouted(page: Page, was: Page | undefined): Page {
+  const before = new Map(was?.elements.map((e) => [e.id, e]))
+  const moved = page.elements.filter(
+    (e) => e.type === 'line' && e.connector && before.has(e.id) && !same(e, before.get(e.id)),
+  )
+  if (!was || !moved.length) return page
+  const now = new Map(page.elements.map((e) => [e.id, e]))
+  // the page as it was, at the heights of now
+  const shown = was.elements.map((e) => {
+    if (e.type === 'line') return e.connector ? { ...e, connector: { ...e.connector } } : e
+    return same(now.get(e.id), e) ? now.get(e.id)! : e
+  })
+  routeConnectors({ ...was, elements: shown })
+  // a free end routed at one height after another comes back a rounding error away
+  const near = (e: CanvasElement, s: CanvasElement) =>
+    (['x', 'y', 'width', 'height'] as const).every((k) => Math.abs(e[k] - s[k]) < 0.01) &&
+    same(e, { ...s, x: e.x, y: e.y, width: e.width, height: e.height })
+  const only = new Set(
+    moved.filter((e) =>
+      near(
+        e,
+        shown.find((s) => s.id === e.id)!,
+      ),
+    ),
+  )
+  return {
+    ...page,
+    elements: page.elements.map((e) => (only.has(e) ? before.get(e.id)! : e)),
   }
 }
 
@@ -403,7 +452,7 @@ export function rebindConnectors(
         if (one != null && was?.id !== one) patch[which] = { id: one, idx: glued!.site }
         continue
       }
-      const was = live!.connection?.[which]
+      const was = cxnRef(live!.anchor.originalXml, which === 'end' ? 'end' : 'st')
       let next: { id: number; idx: number } | null | undefined
       if (one != null)
         // the file's own site stays while the glue still names that shape
@@ -424,7 +473,7 @@ export function rebindConnectors(
     else {
       // both branches of a markup-compatibility block carry the connector
       const every = new RegExp(cxnSp.source, 'g')
-      const xml = group!.anchor.originalXml.replace(every, (x) => connectionXml(x, patch) ?? x)
+      const xml = group!.anchor.originalXml.replace(every, (x) => patchConnectionXml(x, patch) ?? x)
       if (xml === group!.anchor.originalXml) continue
       group!.anchor.originalXml = xml
       slide.structureDirty = true
@@ -449,16 +498,6 @@ export function writeSlideSize(opened: OpenedPptx, cx: number, cy: number) {
     .replace(/\s+type=["'][^"']*["']/, '')
   opened.archive.entries.set(path, new TextEncoder().encode(xml.replace(tag, () => sized)))
   opened.deck.size = { cx, cy }
-}
-
-/** A master graphic as slides compare it: without its ids or what a .pptx does not hold
- * (an unlocked one is the same graphic), and a slide number or date without the number or
- * date it shows (each slide shows its own). */
-function graphic(el: CanvasElement): unknown {
-  const { id: _id, locked: _locked, role: _role, section: _section, ...rest } = el
-  if (el.type === 'group') return { ...rest, children: el.children.map(graphic) }
-  if (el.type === 'text' && el.field) return { ...rest, text: '', paragraphs: undefined }
-  return rest
 }
 
 /**
@@ -509,6 +548,7 @@ export async function writeNewPage(
   base: PptxBase,
   load: LoadImage,
   notice: ExportNotice[],
+  books: ChartBooks,
 ): Promise<{ written: Written; fits: boolean }> {
   // a new slide may bring its layout's empty placeholders: start empty, as the page says
   for (const el of [...opened.deck.slides[index]!.elements])
@@ -527,7 +567,7 @@ export async function writeNewPage(
     opened.deck.slides[index]!.layoutPath === page.layout
       ? placeholderSlots(opened, index, page)
       : undefined
-  const written = await writeElements(opened, index, own, load, notice, pages, slots)
+  const written = await writeElements(opened, index, own, load, notice, pages, slots, books)
   writeSlideSettings(opened, index, doc, page, written, notice)
   return { written, fits }
 }
@@ -543,8 +583,8 @@ export const named = (xml: string, name: string): string =>
 
 /**
  * Slide Master view's edits that PowerPoint's master and layout parts take back: the
- * background, and the moves, resizes and deletions of their own shapes. The rest reaches
- * PowerPoint through the slides (docs/spec/editors.md, Slide Master view).
+ * background, and the moves, resizes, deletions and hiding of their own shapes. The rest
+ * reaches PowerPoint through the slides (docs/spec/editors.md, Slide Master view).
  */
 export async function writeMasters(
   opened: OpenedPptx,
@@ -556,12 +596,14 @@ export async function writeMasters(
   if (!base.source.masters) return
   source.masters = {}
   const before = new Map((base.snapshot.masters ?? []).map((m) => [m.id, m]))
-  for (const mp of doc.masters ?? []) {
+  // the layouts before their master: a box without a place of its own is read at its master's,
+  // and would be moved twice once that is written
+  for (const mp of [...(doc.masters ?? [])].reverse()) {
     const from = base.source.masters[mp.id]
     const old = before.get(mp.id)
     if (!from || !old) continue
     const map: Record<string, number[]> = {}
-    source.masters[mp.id] = { part: from.part, elements: map }
+    source.masters[mp.id] = { ...from, elements: map }
     // a renamed layout (the agent's renameLayout): its `<p:cSld name>`
     const xml = mp.name !== old.name ? opened.archive.readText(from.part) : undefined
     if (xml) opened.archive.entries.set(from.part, new TextEncoder().encode(named(xml, mp.name)))
@@ -582,8 +624,9 @@ export async function writeMasters(
         continue
       }
       map[el.id] = spids
-      if (!same(placementOf(el), placementOf(was))) moveFrame(live, el, was)
+      if (!same(el, was) && !same(placementOf(el), placementOf(was))) moveFrame(live, el, was)
     }
+    hideInPlace(part, mp.page.elements, old.page.elements, from)
     if (
       !same(mp.page.background, old.page.background) ||
       !same(mp.page.backgroundImage, old.page.backgroundImage)

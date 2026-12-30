@@ -15,7 +15,7 @@
     },
     {
       "title": "Kiểm tra báo cáo",
-      "text": "**Báo cáo chuyển đổi** liệt kê nội dung không chuyển được, như ngón bấm."
+      "text": "**Báo cáo chuyển đổi** có thể liệt kê các ký hiệu được giữ để xuất, như ngón bấm."
     },
     {
       "title": "Xuất MusicXML",
@@ -41,16 +41,16 @@
       "text": "Tệp được ghi lại thành MusicXML 4.0, không chép nguyên ra khỏi kho."
     },
     {
-      "text": "Bố cục trang, ngắt hệ khuông, hướng đuôi nốt, nhóm móc, phông, màu và khóa nhạc gốc không ghi lại."
+      "text": "Bố cục trang, ngắt hệ khuông, hướng đuôi nốt, nhóm móc, phông và màu gốc không ghi lại."
     },
     {
       "text": "Phần nhiều khuông như piano trở thành mỗi khuông một phần."
     },
     {
-      "text": "Nốt phím đen viết bằng dấu thăng nên Si giáng thành La thăng."
+      "text": "Cách viết nốt theo tệp hoặc theo giọng."
     },
     {
-      "text": "Ngón bấm, vuốt nốt và ký hiệu ứng dụng không lưu được bị bỏ."
+      "text": "Ngón bấm và vuốt nốt được giữ để xuất MusicXML."
     },
     {
       "text": "Không giữ ảnh và tệp bổ sung khác trong kho."

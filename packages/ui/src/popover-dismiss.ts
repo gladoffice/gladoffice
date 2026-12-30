@@ -18,6 +18,7 @@
  * `gladoffice-popover-open` class — suspend the drag region with
  * `html.gladoffice-popover-open .your-drag-row { -webkit-app-region: no-drag; }`.
  */
+import { tick } from 'svelte'
 import { isComposing } from './composing'
 
 /** The elements a press may land in without closing: the panel, its trigger, … */
@@ -250,6 +251,25 @@ export function dismissPopover(
     offKey()
     teardown()
   }
+}
+
+/**
+ * A ribbon's click handler: a choice that closed its menu (a panel matching `panels`) leaves the
+ * focus on the menu's button, or nowhere when that went too, and typing would go nowhere with
+ * it. `toDocument` gives it to what the choice acted on. A dialog the choice opened keeps it.
+ */
+export async function leaveClosedMenu(
+  event: MouseEvent,
+  panels: string,
+  toDocument: () => void,
+): Promise<void> {
+  const ribbon = event.currentTarget as Element
+  const panel = (event.target as Element).closest(panels)
+  if (!panel) return
+  await tick()
+  const active = document.activeElement
+  const onButton = ribbon.contains(active) && !!active?.matches('[aria-haspopup]')
+  if (!panel.isConnected && (active === document.body || onButton)) toDocument()
 }
 
 /** the open popovers' Escape listeners, the last opened last */

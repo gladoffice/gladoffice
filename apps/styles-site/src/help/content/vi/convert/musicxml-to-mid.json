@@ -36,7 +36,7 @@
       "text": "Láy rền, láy vòng và vê nốt thành các nốt được chơi; pizzicato đổi rãnh sang tiếng Dây gảy cho những nốt đó."
     },
     {
-      "text": "Mỗi phần một rãnh MIDI với chương trình General MIDI cho nhạc cụ; trống vào kênh 10."
+      "text": "Mỗi rãnh trong bản nhạc thành một rãnh MIDI với chương trình General MIDI cho nhạc cụ; trống vào kênh 10."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
       "text": "Ký hiệu hợp âm và lời ca không ghi vào MIDI."
     },
     {
-      "text": "MIDI có 16 kênh, một dành cho trống nên bản nhạc hơn 15 phần có cao độ không xuất MIDI được."
+      "text": "MIDI có 16 kênh, một dành cho trống, nên bản nhạc có hơn 15 rãnh có cao độ không xuất MIDI được."
     },
     {
       "text": "Tệp MIDI loại 1 ở 480 nhịp đếm mỗi nốt đen."
@@ -60,7 +60,7 @@
     },
     {
       "q": "Xuất báo quá nhiều rãnh. Tôi làm gì?",
-      "a": "MIDI có 15 kênh cho nhạc cụ có cao độ. Xóa hoặc gộp phần ở thẻ **Rãnh** đến khi còn tối đa 15, hoặc xuất riêng từng nhóm phần."
+      "a": "MIDI có 15 kênh cho nhạc cụ có cao độ. Xóa hoặc gộp các rãnh có cao độ ở thẻ **Rãnh** đến khi còn tối đa 15, hoặc xuất riêng từng nhóm rãnh."
     }
   ],
   "related": [

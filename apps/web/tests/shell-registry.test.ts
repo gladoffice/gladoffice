@@ -227,6 +227,9 @@ it("editor-preload.json keeps a PSD's and a TIFF's readers, the picture encoders
     ).toBe(true)
   // the DjVu worker's decoder, which it loads with the first DjVu file
   expect(matches(kindBuild.paged.workerPartsOnUse, '/repo/packages/djvu/src/index.ts')).toBe(true)
+  // what the PDFium worker loads with its first operation and the assistant's first redaction
+  for (const id of ['app/document/operations', 'engine/pdfdoc/page-tools-redaction'])
+    expect(matches(kindBuild.pdf.workerPartsOnUse, `/repo/apps/pdf/src/${id}.ts`), id).toBe(true)
   // Save As' options card, which asks a JPEG's, a WebP's or an AVIF's quality first
   for (const id of ['layers/psd', 'formats/save-options', 'formats/ask-options'])
     expect(

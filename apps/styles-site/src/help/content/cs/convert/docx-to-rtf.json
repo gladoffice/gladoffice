@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Zapisuje Uložit po převodu dál RTF?",
-      "a": "Ano. Po Uložit jako karta upravuje RTF a každé Uložit jej znovu zapisuje přes konvertor."
+      "a": "Ne. Uložit jako zapíše kopii. Uložit dál aktualizuje původní DOCX."
     }
   ],
   "related": [

@@ -41,6 +41,15 @@ export function browserCandidates(
   ]
 }
 
+let missingNamed = false
+
 export function findBrowser(env: NodeJS.ProcessEnv = process.env): string | null {
+  // a mistyped path would otherwise run another browser, or none, without a word
+  if (env.CHROME_PATH && !missingNamed && !existsSync(env.CHROME_PATH)) {
+    missingNamed = true
+    process.stderr.write(
+      `gladoffice: CHROME_PATH ${env.CHROME_PATH} does not exist; looking in the usual places\n`,
+    )
+  }
   return browserCandidates(env).find((path) => existsSync(path)) ?? null
 }

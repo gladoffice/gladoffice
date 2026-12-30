@@ -98,4 +98,6 @@ export interface PlatformStorage {
     keysOf: StoreName[],
     plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
   ): Promise<void>
+  /** Remove the parts of values that a tab from before parts removed or stored whole. */
+  sweep?(): Promise<void>
 }

@@ -7,6 +7,7 @@ export default {
   previousMonth: '이전 달',
   nextMonth: '다음 달',
   noEvents: '일정 없음',
+  todosLeftOut: '이 파일의 할 일 (표시되거나 내보내지지 않음): {count}',
   noContacts: '연락처 없음',
   untitled: '(제목 없음)',
   allDay: '종일',

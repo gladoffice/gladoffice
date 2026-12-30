@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -93,7 +95,6 @@ describe('copySlide / pasteSlide across decks', () => {
     const source = await openPptx(fx('05_unicode_cjk_emoji.pptx'))
     const target = await openPptx(fx('01_standard_business.pptx'))
     const sourceRelIds = [...source.archive.readRels(source.deck.slides[0]!.path).values()]
-      .filter((rel) => !rel.type.endsWith('/notesSlide'))
       .map((rel) => rel.id)
       .sort()
 

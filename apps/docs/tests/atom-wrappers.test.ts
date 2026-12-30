@@ -27,6 +27,7 @@ import {
   buildDocx,
   IMAGE_PARAGRAPH_XML,
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { notesPart } from './helpers/notes'
 
 const text = (t: string) => `<w:r><w:t xml:space="preserve">${t}</w:t></w:r>`
 const MATH = '<m:oMath><m:r><m:t>E=mc</m:t></m:r></m:oMath>'
@@ -60,15 +61,20 @@ afterEach(() => {
 
 const open = (inner: string) => openBody(`<w:p>${text('A ')}${inner}${text(' B')}</w:p>`)
 
-async function openBody(first: string) {
+async function openBody(first: string, options: Partial<Parameters<typeof buildDocx>[0]> = {}) {
   const parsed = await parseDocx(
-    await buildDocx({ withImage: true, bodyXml: `${first}<w:p>${text('second')}</w:p>` }),
+    await buildDocx({
+      withImage: true,
+      bodyXml: `${first}<w:p>${text('second')}</w:p>`,
+      ...options,
+    }),
   )
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
     content: blocksToPmDoc(parsed.blocks) as never,
   })
+  editor.storage.noteNumbers.file = parsed
   editors.push(editor)
   const save = async (options?: SaveOptions) => {
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
@@ -85,9 +91,11 @@ describe('a tracked atom that goes', () => {
       const ref = (id: number) => `<w:r><w:${kind}Reference w:id="${id}"/></w:r>`
       const { editor } = await openBody(
         `<w:p>${WRAPPERS.ins!(ref(2))}${text(' and ')}${ref(3)}${WRAPPERS.del!(text('x'))}</w:p>`,
+        {
+          ...notesPart(kind as 'footnote' | 'endnote', [2, 3]),
+          sectPrExtra: `<w:${kind}Pr><w:numStart w:val="5"/></w:${kind}Pr>`,
+        },
       )
-      const setNumbers = editor.state.tr
-      let num = 4 // as read from a document whose notes start at 5
       const numbers = () => {
         const out: number[] = []
         editor.state.doc.descendants((n) => {
@@ -95,17 +103,12 @@ describe('a tracked atom that goes', () => {
         })
         return out
       }
-      editor.state.doc.descendants((n, pos) => {
-        if (n.type.name === 'docNoteRef')
-          setNumbers.setNodeMarkup(pos, undefined, { ...n.attrs, num: ++num })
-      })
-      editor.view.dispatch(setNumbers.setMeta('addToHistory', false))
       const before = editor.getJSON()
       acceptAllRevisions(editor)
       expect(numbers(), 'no note went: the numbers stay as read').toEqual([5, 6])
       editor.commands.undo()
       rejectAllRevisions(editor)
-      expect(numbers()).toEqual([1])
+      expect(numbers(), 'from the start number of the section').toEqual([5])
       editor.commands.undo()
       expect(editor.getJSON()).toEqual(before)
     }

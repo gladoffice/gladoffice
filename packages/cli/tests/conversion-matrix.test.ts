@@ -450,8 +450,8 @@ const ROWS: Row[] = [
     check: (out) => {
       const html = text(out)
       expect(html).toContain('Inline Pictures')
-      // the 3 pictures of their own and the 3 sharing a paragraph with text (test/depth-cli)
-      expect((html.match(/<img [^>]*src="data:image\//g) ?? []).length).toBe(6)
+      // 3 pictures of their own, 3 sharing a paragraph with text and 2 in table cells
+      expect((html.match(/<img [^>]*src="data:image\//g) ?? []).length).toBe(8)
       expect(html).toContain('<table')
     },
   },
@@ -461,7 +461,7 @@ const ROWS: Row[] = [
     check: (out) => {
       const e = epub(out)
       expect(e.text).toContain('Inline Pictures')
-      expect(e.pictures).toBe(6)
+      expect(e.pictures).toBe(8)
     },
   },
   {

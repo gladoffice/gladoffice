@@ -155,7 +155,9 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
       ['media/new.png', bytes('picture')],
     ])
     fullAt = 'picture'
-    await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow(/ENOSPC/)
+    await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow(
+      /no space left/,
+    )
     // the folder the save made goes with it
     expect(fs.readdirSync(dir)).toEqual(['mimetype'])
     await writePackageFolder(dir, next, undefined, everyFile)
@@ -177,7 +179,9 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
       ['new.txt', bytes('n')],
       ['z.txt', bytes('Z')],
     ])
-    await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow(/ENOSPC/)
+    await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow(
+      /no space left/,
+    )
     expect(fs.readdirSync(dir).sort()).toEqual(['a.txt', 'mimetype', 'z.txt'])
     expect(readPackageFolder(dir)).toEqual(before)
   })
@@ -199,7 +203,9 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
     // the copy of z.txt is written; z.txt itself is not, and a.txt is replaced by then
     fullAt = 'Z'
     fullSkip = 1
-    await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow(/ENOSPC/)
+    await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow(
+      /no space left/,
+    )
     expect(fs.readdirSync(dir).sort()).toEqual(['a.txt', 'mimetype', 'z.txt'])
     expect(readPackageFolder(dir)).toEqual(before)
     await writePackageFolder(dir, next, undefined, everyFile)

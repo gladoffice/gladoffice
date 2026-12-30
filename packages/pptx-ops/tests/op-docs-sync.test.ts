@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Op-docs sync inside pptx-ops: the markdown prompt docs (src/prompts/ops/*.md,
  * parsed into OP_DOCS) must track the executor registry exactly. A new op
@@ -56,7 +58,8 @@ describe('op-docs sync', () => {
       if (file === '_format.md') continue
       for (const name of headings(readFileSync(join(opsDir, file), 'utf8'))) seen.add(name)
     }
-    expect(opNames().filter((n) => !seen.has(n))).toEqual([])
+    const ours = readFileSync(join(here, '../src/glad/guide/layout-ops.md'), 'utf8')
+    expect(opNames().filter((n) => !seen.has(n) && !headings(ours).includes(n))).toEqual([])
   })
 
   it('every prompt-doc heading matches a registered op (or pending)', () => {

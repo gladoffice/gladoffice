@@ -108,23 +108,19 @@
       value={Math.round((image.transparency ?? 0) * 100)}
       min={0}
       max={100}
-      onChange={(v) =>
-        editor.setPageBackgroundImage({ ...image, transparency: v / 100 }, { transient: true })}
+      onChange={(v) => editor.setPageBackgroundImage({ ...image, transparency: v / 100 })}
     />
   {/if}
 
   <GrainControls
     grain={editor.page.grain}
     command="toolbar.background.Texture"
-    onChange={(grain, transient) =>
-      editor.mapDocument(
-        (d) => {
-          const page = d.pages[editor.pageIndex]!
-          if (grain) page.grain = grain
-          else delete page.grain
-        },
-        { transient },
-      )}
+    onChange={(grain) =>
+      editor.mapDocument((d) => {
+        const page = d.pages[editor.pageIndex]!
+        if (grain) page.grain = grain
+        else delete page.grain
+      })}
   />
 
   {#if deck && masters.length}

@@ -12,9 +12,10 @@ All operations below are **layout-class**: they can share a batch with content/f
 
 ## AutoFilter
 
-- `{op:"setFilter", sheetId, range:"A1:D100"}` — creates an AutoFilter on the range (an existing filter is replaced); the first row of range is the filter header.
-- `{op:"clearFilter", sheetId}` — removes the entire AutoFilter.
-- `{op:"setFilterCriteria", sheetId, column:"B", values:["East","South"]}` — checkbox-style column criteria: rows whose **displayed cell text** is in values stay visible, other rows are hidden. Requires an existing AutoFilter on the sheet. values:null clears the column's criteria.
+- `{op:"setFilter", sheetId, range:"A1:D100"}` — creates an AutoFilter on the range (the sheet's existing filter is replaced); the first row of range is the filter header. In a table it covers the whole table and clears its criteria.
+- `{op:"clearFilter", sheetId, tableName?}` — removes the sheet's AutoFilter; a table's filter stays on without criteria.
+- `{op:"reapplyFilter", sheetId, tableName?}` — filters again after cells changed (every filter of the sheet without tableName).
+- `{op:"setFilterCriteria", sheetId, column:"B", values:["East","South"], tableName?}` — tableName picks the table where several filters have the column; checkbox-style column criteria: rows whose **displayed cell text** is in values stay visible, other rows are hidden. Requires an existing AutoFilter on the sheet. values:null clears the column's criteria.
 - `{op:"setFilterCriteria", sheetId, column:"C", conditions:{filters:[{operator:"greaterThan", value:"100"}]}}` — Advanced Filter: rows meeting one or two conditions (equal (wildcards * ?), notEqual, greaterThan, greaterThanOrEqual, lessThan, lessThanOrEqual; comparisons need numbers) stay visible; and:true needs both, else either. Give values or conditions, not both.
 - read_range the column first to see which values actually exist before writing values; text must match verbatim.
 

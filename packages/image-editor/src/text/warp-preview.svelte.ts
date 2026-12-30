@@ -63,7 +63,7 @@ export class WarpPreview {
     await ctx.enqueue(async () => {
       if (!layer.text || !ctx.doc.layers.includes(layer)) return
       const { rewarpText } = await import('./commit')
-      await rewarpText(ctx.doc, layer, warp)
+      if (await rewarpText(ctx.doc, layer, warp)) (await import('./open')).tellPsdLoss(ctx)
     })
   }
   cancel(): void {

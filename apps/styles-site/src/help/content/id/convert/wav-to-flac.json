@@ -1,8 +1,8 @@
 {
   "title": "Konversi WAV ke FLAC gratis, lossless, tanpa unggah | GladOffice",
-  "description": "Kompresi WAV ke FLAC lossless di perangkat Anda, sekitar separuh ukuran, semua sampel utuh. 16 atau 24-bit, hingga 8 kanal. Gratis, tanpa unggah atau akun.",
+  "description": "Kompresi WAV 16-bit atau 24-bit ke FLAC lossless di perangkat Anda. Sekitar separuh ukuran, hingga 8 kanal. Gratis, tanpa unggah atau akun.",
   "h1": "Konversi WAV ke FLAC",
-  "lead": "Perkecil rekaman WAV menjadi sekitar separuh ukurannya tanpa kehilangan satu sampel pun.",
+  "lead": "Perkecil rekaman WAV 16-bit dan 24-bit menjadi sekitar separuh ukurannya tanpa kehilangan satu sampel pun.",
   "app": "audio",
   "why": {
     "h2": "Alasan mengonversi WAV ke FLAC",
@@ -15,15 +15,15 @@
     },
     {
       "title": "Simpan sebagai FLAC",
-      "text": "Pilih File › Simpan Sebagai…, pilih **Audio FLAC, 16-bit (.flac)** pada Simpan sebagai jenis, lalu simpan."
+      "text": "Pilih File › Simpan Sebagai…. Pada Simpan sebagai jenis, samakan dengan WAV: **Audio FLAC, 16-bit (.flac)** atau **Audio FLAC, 24-bit (.flac)**, lalu simpan."
     }
   ],
   "kept": [
     {
-      "text": "Setiap sampel WAV 16-bit atau 24-bit, secara persis."
+      "text": "Setiap sampel WAV 16-bit atau 24-bit, jika Anda menyamakan kedalaman bitnya."
     },
     {
-      "text": "Kedalaman bit: WAV 16-bit menghasilkan FLAC 16-bit, WAV 24-bit menghasilkan FLAC 24-bit."
+      "text": "Kedalaman bit pilihan Anda, 16 atau 24 bit."
     },
     {
       "text": "Laju sampel, berapa pun nilainya."
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "WAV 32-bit atau floating-point ditulis sebagai FLAC 24-bit, batas tertinggi yang ditulis encoder. Suara di atas skala penuh dipotong."
+      "text": "WAV 32-bit atau floating-point kehilangan presisi bahkan pada 24 bit. Suara di atas skala penuh dipotong."
     },
     {
       "text": "WAV 8-bit ditulis sebagai FLAC 16-bit."

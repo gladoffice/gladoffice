@@ -47,7 +47,7 @@
           "text": "Komentáře a instrukce pro zpracování se při převodu nezachovávají. Soubor, který není správně utvořený, se nepřevede a stavový řádek uvede důvod."
         },
         {
-          "text": "Soubory JSON, YAML, TOML, CSV a TSV lze uložit jako XML. Hodnota s jedním klíčem na nejvyšší úrovni se stane kořenovým prvkem; vše ostatní se obalí do `<root>`."
+          "text": "Soubory JSON, YAML, TOML, CSV a TSV lze uložit jako XML. Hodnota s jedním klíčem na nejvyšší úrovni, která neobsahuje seznam, se stane kořenovým prvkem; vše ostatní se obalí do `<root>`."
         }
       ]
     }

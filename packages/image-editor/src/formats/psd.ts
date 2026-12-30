@@ -13,11 +13,14 @@ import {
   type Layer as PsdLayer,
   type PixelData,
 } from 'ag-psd'
+import { fromBase64 } from '@gladoffice/platform/base64'
+import { unzlibSync } from 'fflate'
 import type { LayerData } from '../codec'
 import { fitScale } from '../doc'
 import { maskValue } from '../layers/mask-value'
 import { blank, type BlendMode, type Pixels } from '../pixels'
 import { splitWhole, wholeLayer } from '../whole'
+import { ownParts, type OwnParts } from './carry'
 import type { Loss } from './losses'
 import { effectsPatterned, effectsToPsd, effectsUndrawn, styleFromPsd } from './psd-effects'
 import {
@@ -49,10 +52,12 @@ function bytes(data: PixelData['data']): Uint8ClampedArray {
   return out
 }
 
-/** a layer's pixels placed on a picture-sized buffer */
+/** a layer's pixels placed on a picture-sized buffer: their own where they fill the picture */
 function place(image: PixelData, left: number, top: number, width: number, height: number): Pixels {
-  const out = blank(width, height)
   const src = bytes(image.data)
+  if (!left && !top && image.width === width && image.height === height)
+    return { width, height, data: src }
+  const out = blank(width, height)
   for (let y = 0; y < image.height; y++) {
     const ty = top + y
     if (ty < 0 || ty >= height) continue
@@ -169,13 +174,15 @@ export function decodePsd(file: Uint8Array): {
   width: number
   height: number
   layers: LayerData[]
+  own: OwnParts | undefined
   paper?: PaperId
   /** what the file holds that encodePsd cannot write back */
   loses: Loss[]
-  /** what encodePsd writes back as it was (`Layer.psdKept`), but no picture shows */
+  /** what a save writes back as it was (`Layer.psdKept`, the guides), but no picture shows */
   undrawn: Loss[]
 } {
   const psd = readPsd(file, { useImageData: true, skipThumbnail: true, skipLinkedFilesData: true })
+  const own = ownParts(file)
   const { width, height } = psd
   // the selected layer (Photoshop's layer selection ids) is the active one
   const selected = new Set(psd.imageResources?.layerSelectionIds?.slice(0, 1) ?? [])
@@ -188,7 +195,6 @@ export function decodePsd(file: Uint8Array): {
   if (psd.colorMode === 4) loses.add('cmyk')
   const { gridAndGuidesInformation, alphaChannelNames, savedPaths, workPath, layerComps } =
     psd.imageResources ?? {}
-  if (gridAndGuidesInformation?.guides?.length) loses.add('guides')
   // Photoshop lists the merged picture's transparency among its alpha channels
   if (alphaChannelNames?.some((name) => name !== 'Transparency')) loses.add('channels')
   if (savedPaths?.length || workPath) loses.add('paths')
@@ -196,10 +202,10 @@ export function decodePsd(file: Uint8Array): {
   let ids = 0
   let empty = 0
   const walk = (list: PsdLayer[], parent: number | undefined) => {
+    let base: LayerData | undefined
     for (const layer of list) {
       if (layer.placedLayer) loses.add('smartObjects')
       if (layer.blendMode && !FROM_PSD.has(layer.blendMode)) loses.add('blends')
-      if (layer.clipping) loses.add('masks')
       const kept: Partial<PsdLayer> = {}
       const { effects, knockout, layerColor, artboard } = layer
       if (effects) {
@@ -234,6 +240,7 @@ export function decodePsd(file: Uint8Array): {
         opacity: layer.opacity ?? 1,
         pixels: blank(0, 0),
       }
+      if (!layer.clipping) base = data
       if (parent !== undefined) data.parent = parent
       const blend = layer.blendMode && FROM_PSD.get(layer.blendMode)
       if (layer.mask?.imageData || layer.mask?.defaultColor !== undefined) {
@@ -260,8 +267,9 @@ export function decodePsd(file: Uint8Array): {
       if (lock && (lock.all || (lock.transparency && lock.composite && lock.position)))
         data.locked = true
       else if (lock && Object.values(lock).some(Boolean)) kept.protected = lock
+      if (own) Object.assign(data, own.timing[layer.id! - 1], { id: layer.id })
+      else if (layer.children) data.id = ++ids
       if (layer.children) {
-        data.id = ++ids
         data.kind = 'group'
         if (blend && blend !== 'passThrough') data.blend = blend
         if (!layer.opened) data.folded = true
@@ -308,17 +316,43 @@ export function decodePsd(file: Uint8Array): {
         const { imageData: image, left = 0, top = 0 } = layer
         if (image && !data.shape && reachesOutside(image, left, top, width, height))
           loses.add('outside')
+        // placed: a file of many layers would be held twice until the last one is read
+        delete layer.imageData
+        delete layer.mask?.imageData
         if (!data.pixels.width) continue
       } else {
         // a fill layer (a colour, gradient or pattern over the whole picture) has no pixels
         loses.add('adjustments')
         continue
       }
+      if (layer.clipping) {
+        const useMask = data.kind || data.text || data.shape
+        if (!base?.pixels.width || (useMask && data.mask?.visible === false)) loses.add('masks')
+        else {
+          loses.add('clipping')
+          if (!base.visible) data.visible = false
+          if (useMask)
+            data.mask ??= { visible: true, pixels: placeMask({ defaultColor: 255 }, width, height) }
+          const target = (useMask ? data.mask!.pixels : data.pixels).data
+          const mask = base.mask?.visible && base.mask.pixels.data
+          for (let i = 3; i < target.length; i += 4) {
+            const alpha = (base.pixels.data[i]! / 255) * base.opacity
+            target[i] = target[i]! * alpha * (mask ? maskValue(mask, i >> 2) : 1)
+          }
+        }
+      }
       if (Object.keys(kept).length) data.psdKept = kept
       layers.push(data)
     }
   }
   walk(psd.children ?? [], undefined)
+  for (const { index, mask } of own?.adjustments ?? []) {
+    const data = layers.find((layer) => layer.id === index + 1)?.mask?.pixels.data
+    if (!mask || !data) continue
+    unzlibSync(fromBase64(mask), {
+      out: new Uint8Array(data.buffer, data.byteOffset, data.byteLength),
+    })
+  }
   // nothing here draws the picture: its own one, not the fill layers' absence
   const drawn = layers.filter((l) => !l.kind).length > empty
   if (!drawn && psd.imageData && (layers.length === empty || loses.has('adjustments'))) {
@@ -331,11 +365,15 @@ export function decodePsd(file: Uint8Array): {
     })
   }
   if (!layers.some((l) => !l.kind)) throw new Error('the PSD has no pictures')
+  // a save carries them while the picture stays in its place (carry.ts)
+  if (gridAndGuidesInformation?.guides?.length)
+    (fitScale(width, height) < 1 ? loses : undrawn).add('guides')
   const paper = paperFromXmp(psd.imageResources?.xmpMetadata)
   return {
     width,
     height,
     layers,
+    own,
     loses: [...loses],
     undrawn: [...undrawn].filter((loss) => !loses.has(loss)),
     ...(paper ? { paper } : {}),

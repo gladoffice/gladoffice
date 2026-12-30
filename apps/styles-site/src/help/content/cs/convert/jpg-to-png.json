@@ -35,7 +35,7 @@
       "text": "PNG bývá několikanásobně větší než JPG. Převod neobnoví detaily odstraněné kompresí JPG."
     },
     {
-      "text": "Obrázky s delší stranou přes 4096 pixelů se při otevření zmenší na 4096."
+      "text": "Velké obrázky se otevřou zmenšené. Chrome a Edge v počítači: 8192 px na stranu, celkem 50 megapixelů. Jinde: 4096 px na stranu."
     },
     {
       "text": "Data EXIF fotografie (datum pořízení, fotoaparát, poloha) se do PNG zkopírují. PNG bez nich vytvoříte přes Soubor › Hromadný převod…."

@@ -48,7 +48,7 @@
     {
       "glyph": "file-output",
       "title": "Uložte jako SVG, PNG nebo PDF",
-      "text": "Uložit jako zapisuje viditelné vrstvy na vybraném pozadí se skutečnými barvami čar. PDF tvoří jedna vektorová stránka A3. PNG má na delší straně 4096 px."
+      "text": "Uložit jako zapisuje viditelné vrstvy na vybraném pozadí se skutečnými barvami čar. PDF tvoří jedna vektorová stránka dlouhá jako list A3. PNG má na delší straně 4096 px."
     }
   ],
   "sections": [

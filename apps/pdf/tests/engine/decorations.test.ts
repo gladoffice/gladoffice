@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { applyPdfOps } from '@/headless/apply';
+import { get } from '@/engine/pdfdoc/compact';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { encryptDocument, PERMISSION } from '@/engine/pdfium/security';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -165,6 +166,30 @@ describe('decorations', () => {
       if (bmp.data[i]! < 250) nonWhite++;
     }
     expect(nonWhite).toBeGreaterThan(0);
+    doc.dispose();
+  });
+
+  it('saves a watermark picture once, however often it is drawn', async () => {
+    const doc = await PdfDocument.open(await createBlankDocument(3));
+    // half transparent, so it has a mask too
+    const rgba = Uint8Array.from({ length: 40 * 40 * 4 }, (_, i) => (i % 4 === 3 ? 128 : i % 251));
+    await addWatermark(doc, {
+      kind: 'image',
+      image: { rgba, width: 40, height: 40 },
+      opacity: 0.5,
+      rotation: 0,
+      scale: 0.2,
+      position: 'tile',
+      pages: [0, 1, 2],
+    });
+    const drawn = renderPage(doc, 2, { scale: 0.5 }).data;
+    const saved = await PdfDocument.open(doc.save());
+    const pdf = saved.readForCopy();
+    const pictures = pdf.numbers.filter((num) => get(pdf.object(num).value, 'ColorSpace'));
+    expect(pictures).toHaveLength(2);
+    expect(saved.m.FPDFPage_CountObjects(saved.page(2))).toBe(12);
+    expect(renderPage(saved, 2, { scale: 0.5 }).data).toEqual(drawn);
+    saved.dispose();
     doc.dispose();
   });
 

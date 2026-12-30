@@ -56,8 +56,6 @@ export const it = {
   appNewFailed: 'Creazione del documento non riuscita: {error}',
   appSaveFailed: 'Salvataggio non riuscito: {error}',
   appSectionBreakInserted: 'Interruzione di sezione inserita ({type})',
-  appSectionBreakPending:
-    'Interruzione di sezione inserita; la nuova sezione avrà effetto dopo il salvataggio',
   appBreakNextPage: 'Pagina successiva',
   appBreakContinuous: 'Continua',
   appBreakEvenPage: 'Pagina pari',
@@ -461,6 +459,10 @@ export const it = {
   appReplacePlaceholder: 'Sostituisci con',
   appReplace: 'Sostituisci',
   appReplaceAll: 'Sostituisci tutto',
+  appReplaceLocked:
+    'Corrispondenze non sostituite perché in controlli contenuto bloccati: {count}.',
+  appReplacedCount: 'Sostituzioni: {count}.',
+  appStillElsewhere: 'Ancora presente altrove: {places}.',
   appUseWildcards: 'Usa caratteri jolly (? * [ ] < >)',
   appUseRegex: 'Usa espressioni regolari',
   appMatchWidth: 'Distingui caratteri a larghezza dimezzata e intera',
@@ -543,6 +545,9 @@ export const it = {
   appDocsSaveAsUnsupported: 'Docs non può salvare come {format}.',
   appDocsChangedWhileSaving: 'Il documento è cambiato durante il salvataggio. Salva di nuovo.',
   appDocsSaveNotReady: 'Il documento non è ancora pronto per il salvataggio.',
+  appControlContentLocked:
+    'Questo controllo contenuto è bloccato, quindi il suo contenuto non può essere modificato.',
+  appControlDeleteLocked: 'Questo controllo contenuto è bloccato, quindi non può essere eliminato.',
   appDocsCellControlMoved:
     'Questa modifica alla cella della tabella eliminerebbe il suo controllo contenuto, perciò il documento non è stato salvato. Annulla la modifica e salva di nuovo.',
   appDocsFieldLost:

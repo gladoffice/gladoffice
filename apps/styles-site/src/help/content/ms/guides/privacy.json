@@ -30,7 +30,7 @@
           "text": "Aplikasi desktop menyemak sama ada terdapat versi baharu di GitHub kira-kira sekali sehari dan hanya menghantar nombor versinya. Anda boleh mematikan semakan ini dalam **Kemas kini dan storan**."
         },
         {
-          "text": "Apabila berlaku ralat, **Lapor di GitHub** membuka halaman laporan yang sudah diisi dalam tab baharu dan menyalin teks yang sama. Laporan itu mengandungi versi aplikasi, jenis pelayar, bahasa dan ralat, tetapi tidak pernah mengandungi kandungan dokumen, nama fail atau kunci. Tiada maklumat dihantar sehingga anda menyerahkan laporan di halaman itu."
+          "text": "Apabila berlaku ralat, **Lapor di GitHub** membuka halaman laporan yang sudah diisi dalam tab baharu dan menyalin teks yang sama. Laporan itu mengandungi versi aplikasi, jenis pelayar, bahasa dan ralat, tetapi tidak pernah mengandungi kandungan dokumen, nama fail atau kunci. Membuka halaman itu menghantar laporan ke GitHub dalam alamatnya. Menyerahkannya menjadikannya umum."
         },
         {
           "text": "Apabila anda menggunakan ejen setempat atau arahan yang disalin, ejen atau alat AI anda berhubung dengan penyedianya sendiri mengikut terma penyedia tersebut. GladOffice tidak melihat data yang dihantar antara alat itu dengan penyedianya."

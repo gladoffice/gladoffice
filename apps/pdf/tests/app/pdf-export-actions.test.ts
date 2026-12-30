@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
+import { numberedPages } from '../engine/helpers/page-tools';
+import { exportPdfAs } from '@/web/control-export';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { setPlatform, type Platform } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
@@ -73,6 +75,25 @@ async function editText() {
   );
   return doc;
 }
+
+it('Batch PNG exports three PDF pages in order with page progress', async () => {
+  await documentStore.getState().openBytes({ name: 'book.pdf', bytes: await numberedPages(3) });
+  const onProgress = vi.fn();
+  const file = await exportPdfAs('png', { onProgress }, true);
+  expect(file.mimeType).toBe('application/zip');
+  const pages = unzipSync(file.bytes);
+  expect(Object.keys(pages)).toEqual(['book-01.png', 'book-02.png', 'book-03.png']);
+  for (const bytes of Object.values(pages))
+    expect([...bytes.slice(0, 4)]).toEqual([137, 80, 78, 71]);
+  expect(onProgress.mock.calls).toEqual([1, 2, 3].map((done) => [{ done, total: 3 }]));
+});
+
+it('Batch PNG exports one PDF page as a PNG', async () => {
+  await documentStore.getState().openBytes({ name: 'book.pdf', bytes: await numberedPages(1) });
+  const file = await exportPdfAs('png', undefined, true);
+  expect(file.mimeType).toBe('image/png');
+  expect([...file.bytes.slice(0, 4)]).toEqual([137, 80, 78, 71]);
+});
 
 describe('PDF export action audit', () => {
   it('dirty text exports include current edits while preserving source metadata and history', async () => {

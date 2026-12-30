@@ -13,7 +13,7 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { debianVersion } from './deb-version.mjs'
 import { gzipSync } from 'node:zlib'
@@ -118,12 +118,9 @@ export function buildRepository(deb, tag, out, { key, debUrl, copyDeb = false } 
     const target =
       debUrl ??
       `https://github.com/gladoffice/gladoffice/releases/download/${tag}/${RELEASE_ASSETS['linux-deb']}`
-    // apt asks for a pre-release's ~ as %7e, and Cloudflare Pages compares the path as sent
-    const paths = new Set([filename, filename.replaceAll('~', '%7e')])
-    writeFileSync(
-      join(out, '_redirects'),
-      [...paths].map((path) => `/${path} ${target} 302\n`).join(''),
-    )
+    // apt asks for a pre-release's ~ as %7e; Cloudflare Pages compares the path as sent, and
+    // reads a rule written with %7e as one with ~, so the rule takes any name
+    writeFileSync(join(out, '_redirects'), `/${posix.dirname(filename)}/:file ${target} 302\n`)
   }
   // as on every Pages site (NO_ERROR_REPORTS in apps/web/config/static-headers.ts)
   writeFileSync(join(out, '_headers'), '/*\n  ! NEL\n  ! Report-To\n')

@@ -71,7 +71,7 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "Arquivos RAR. O app informa \"Arquivos RAR não são compatíveis.\" Quadrinhos em RAR (`.cbr`) também não são abertos."
+          "text": "Arquivos RAR e quadrinhos em RAR (`.cbr`) não podem ser descompactados."
         },
         {
           "text": "Arquivos criptografados: um ZIP com um arquivo criptografado (criptografia ZIP clássica ou WinZip AES) e um 7z com AES, com ou sem nomes de arquivo ocultos. Não há solicitação de senha; o app informa \"Este arquivo está criptografado e não pode ser aberto.\""
@@ -94,7 +94,7 @@
   "faq": [
     {
       "q": "Por que alguns nomes de arquivo mostram caracteres estranhos?",
-      "a": "Um ZIP que não identifica os nomes como UTF-8 é lido como UTF-8 quando os bytes permitem e como Latin-1 nos demais casos. Nomes gravados em outra página de código, por exemplo por ferramentas antigas do Windows em chinês ou russo, podem mostrar caracteres incorretos."
+      "a": "Em ZIPs cujos nomes não indicam a codificação, o app tenta primeiro UTF-8 e depois tenta adivinhar a codificação. Nomes gravados em outra página de código, por exemplo por ferramentas antigas do Windows em chinês ou russo, podem mostrar caracteres incorretos."
     },
     {
       "q": "Posso adicionar arquivos a um pacote ou excluí-los dele?",

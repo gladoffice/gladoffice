@@ -1,13 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
+import { decodeImportText } from '@gladoffice/platform/text'
+import { effectiveBidi } from '@gladoffice/docs-core/editor/direction'
+import { safeLinkHref } from '@gladoffice/docs-core/editor/link-actions'
 import { t } from '@gladoffice/docs-core/i18n/locale'
+import { isCodeParagraph, isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
+import { writtenLevel } from '@gladoffice/docs-core/editor/headings'
 import {
   exportContent,
   type DocumentNotes,
   type ExportNote,
 } from '@gladoffice/docs-core/export-content'
+import {
+  withNumberedHeadings,
+  type HeadingNumbering,
+} from '@gladoffice/docs-core/numbered-headings'
 import type { JSONContent } from '@tiptap/core'
 import {
-  decodeText,
   encodeText,
   isUnicodeEncoding,
   type DecodedText,
@@ -128,13 +136,6 @@ function containsRawHtml(markdown: string): boolean {
   return /<!--|<![A-Z]|<\/?[a-z][\w-]*(?:\s|\/?>)/i.test(
     withoutHtmlCode(prose.join('\n').replace(/(`+)[\s\S]*?\1/g, '')),
   )
-}
-
-function orderedStarts(document: JSONContent): number[] {
-  return [
-    ...(document.type === 'orderedList' ? [Number(document.attrs?.start ?? 1)] : []),
-    ...(document.content ?? []).flatMap(orderedStarts),
-  ]
 }
 
 /** The only image decoder accepts embedded raster data; no URL is ever fetched. */
@@ -398,8 +399,11 @@ export async function encodeSource(
  * The text in a file: UTF-8 and UTF-16 with a BOM here, other encodings by the platform's
  * legacy reader, loaded only for such a file (docs/spec/conversions.md, Budgets).
  */
-export async function decodeAnyText(bytes: Uint8Array): Promise<DecodedText | null> {
-  return decodeText(bytes) ?? (await import('@gladoffice/platform/text-legacy')).decodeText(bytes)
+export async function decodeAnyText(bytes: Uint8Array, html = false): Promise<DecodedText | null> {
+  return (
+    decodeImportText(bytes, html) ??
+    (await import('@gladoffice/platform/text-legacy')).decodeText(bytes)
+  )
 }
 
 /** Import .md into the existing DOCX editing model, retaining the semantic document separately. */
@@ -435,17 +439,6 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
     const { mapDocToSaveBlocks, withSource } = await import('@gladoffice/markdown-docx')
     const blank = await parseDocx(await buildBlankDocx({ paperSize: defaultPaper() }))
     const mapping = await mapDocToSaveBlocks(document, blank, inlineImage)
-    // The shared DOCX exporter starts every ordered list at one. Preserve the authored
-    // start in its existing numbering options before writing the temporary document.
-    const starts = orderedStarts(document)
-    const restarts = mapping.options.numbering?.restartNums ?? []
-    if (starts.length !== restarts.length)
-      return failed([diagnostic('import-mapping', 'numbering')])
-    restarts.forEach((restart, index) => {
-      restart.startOverrides = Object.fromEntries(
-        Object.keys(restart.startOverrides).map((level) => [level, starts[index]]),
-      )
-    })
     const docxBytes = await saveDocx(blank, mapping.blocks, mapping.options)
     const parsed = await parseDocx(docxBytes)
     const editing = blocksToPmDoc(parsed.blocks, undefined, pmDocOptions(parsed))
@@ -501,9 +494,16 @@ interface MarkdownExportOptions {
   lossy?: boolean
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
+  /** the document's lists, for the numbers of its headings */
+  numbering?: HeadingNumbering
   /** the document's notes, whose marks notesMarkdown or notesInHtml writes; without them a mark
    * has no Markdown form */
   notes?: DocumentNotes
+}
+
+function pictureMarks(node: JSONContent) {
+  const href = safeLinkHref(node.attrs?.imageHref)
+  return href ? [{ type: 'link', attrs: { href } }] : undefined
 }
 
 function exportInline(
@@ -525,7 +525,7 @@ function exportInline(
         diagnostics.push(diagnostic('unsupported-image-source', path))
         return []
       }
-      return [{ type: 'image', attrs: { src, alt: '', title: null } }]
+      return [{ type: 'image', attrs: { src, alt: '', title: null }, marks: pictureMarks(node) }]
     }
     if (node.type !== 'text') {
       const formula = node.type === 'docInlineMath'
@@ -597,6 +597,7 @@ function exportBlock(
   if (node.type === 'docTable')
     return {
       type: 'table',
+      attrs: { dir: node.attrs?.bidiVisual ? 'rtl' : null },
       content: (node.content ?? []).map((row, r) => ({
         type: 'tableRow',
         content: (row.content ?? []).map((cell, c) => {
@@ -609,7 +610,12 @@ function exportBlock(
             diagnostics.push(diagnostic('unsupported-table', `${path}/${r}/${c}`))
           return {
             type: (cell.attrs?.markdown?.header ?? r === 0) ? 'tableHeader' : 'tableCell',
-            attrs: { align: cell.attrs?.markdown?.align },
+            attrs: {
+              align: cell.attrs?.markdown?.align,
+              colspan: cell.attrs?.colspan ?? 1,
+              rowspan: cell.attrs?.rowspan ?? 1,
+              dir: effectiveBidi(cell.content?.[0]?.attrs ?? {}) ? 'rtl' : null,
+            },
             content: [
               {
                 type: 'paragraph',
@@ -644,7 +650,7 @@ function exportBlock(
           alt: original?.alt ?? node.attrs.label ?? '',
           title: original?.title ?? null,
         },
-        marks: metadata?.marks,
+        marks: metadata?.marks ?? pictureMarks(node),
       }
     }
     const blockLatex = formulaLatex(node.attrs?.formulaDisplay)
@@ -671,11 +677,7 @@ function exportBlock(
       content: codeContent(node, options),
     }
   }
-  if (
-    !metadata &&
-    node.type === 'docParagraph' &&
-    builtInStyleId(node.attrs?.styleId, options.styles) === 'HTMLPreformatted'
-  )
+  if (!metadata && node.type === 'docParagraph' && isCodeParagraph(node, options.styles))
     return { type: 'codeBlock', content: codeContent(node, options) }
   // a block outside the LaTeX subset opened as its `$$…$$` source (markdown-docx docx.ts): a
   // formula for as long as its text is one and no more
@@ -700,7 +702,10 @@ function exportBlock(
   if (!metadata?.group && content[0]?.text === '\n') content.shift()
   return {
     type: node.type === 'docHeading' ? 'heading' : 'paragraph',
-    ...(node.type === 'docHeading' ? { attrs: { level: node.attrs?.level ?? 1 } } : {}),
+    attrs: {
+      ...(node.type === 'docHeading' ? { level: writtenLevel(node.attrs?.level) } : {}),
+      ...(effectiveBidi(node.attrs ?? {}) ? { dir: 'rtl' } : {}),
+    },
     content,
   }
 }
@@ -722,7 +727,12 @@ export async function exportMarkdownFile(
   if (hidden) diagnostics.push(diagnostic('unsupported-mark', 'doc'))
   if (!options.lossy && document.attrs?.markdownId !== source.id)
     return failed([diagnostic('missing-metadata', '')])
-  const root = markdownTree(document, diagnostics, options)
+  const { numbering } = options
+  const root = markdownTree(
+    numbering ? withNumberedHeadings(document, numbering) : document,
+    diagnostics,
+    options,
+  )
   if (options.lossy) {
     const seen = new Set<string>()
     const findings = diagnostics.filter((item) => {
@@ -813,7 +823,14 @@ function markdownTree(
       for (let depth = 0; depth <= level; depth++) {
         const at = depth * 2
         if (!inferred[at] || inferred[at].type !== type)
-          inferred[at] = { id: `list-${index}-${depth}`, type }
+          inferred[at] = {
+            id: `list-${index}-${depth}`,
+            type,
+            attrs:
+              depth === level && type === 'orderedList'
+                ? { start: node.attrs?.listValue ?? 1 }
+                : undefined,
+          }
         if (!inferred[at + 1] || depth === level)
           inferred[at + 1] = { id: `item-${index}-${depth}`, type: 'listItem' }
       }
@@ -837,12 +854,15 @@ function markdownTree(
     for (const container of containers.slice(common)) {
       const parent = stack.at(-1)?.node ?? root
       const next: JSONContent = { type: container.type, attrs: container.attrs, content: [] }
+      if (node.type === 'docListItem' && effectiveBidi(node.attrs ?? {}))
+        next.attrs = { ...next.attrs, dir: 'rtl' }
       parent.content!.push(next)
       stack.push({ id: container.id, node: next })
     }
     const parent = stack.at(-1)?.node ?? root
     const leaf = exportBlock(node, diagnostics, String(index), options)
-    const styledCode = !metadata && leaf.type === 'codeBlock'
+    const styledCode =
+      !metadata && leaf.type === 'codeBlock' && isCodeStyle(node.attrs?.styleId, options.styles)
     if (metadata?.group && lastGroup === metadata.group && lastLeaf) {
       if (metadata.gap) lastLeaf.content!.push({ type: 'text', text: metadata.gap })
       lastLeaf.content!.push(...(leaf.type === 'image' ? [leaf] : (leaf.content ?? [])))

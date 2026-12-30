@@ -39,27 +39,16 @@ export const smooth = (zoom: number): boolean => zoom <= 1
 /** the most a fit zooms a small picture in: 800 % */
 export const FIT_UP_TO = 8
 
+export const limitZoom = (zoom: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
+
 /** zoomed to `zoom` about the viewport point (px, py), which stays where it is */
 export function zoomAbout(view: View, zoom: number, px: number, py: number): View {
-  const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
+  const z = limitZoom(zoom)
   return {
     zoom: z,
     x: px - ((px - view.x) / view.zoom) * z,
     y: py - ((py - view.y) / view.zoom) * z,
   }
-}
-
-/** two fingers: their middle and their distance, in viewport pixels */
-export interface Fingers {
-  x: number
-  y: number
-  d: number
-}
-
-/** the view of a pinch that started at `start` with the fingers at `from` and now has them at `to` */
-export function pinch(start: View, from: Fingers, to: Fingers): View {
-  const v = zoomAbout(start, start.zoom * (to.d / Math.max(1, from.d)), from.x, from.y)
-  return { ...v, x: v.x + to.x - from.x, y: v.y + to.y - from.y }
 }
 
 /** the picture point under a viewport point */

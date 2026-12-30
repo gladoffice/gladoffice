@@ -34,9 +34,9 @@
     invalid = false
     // The markup goes straight onto the canvas, so it is sanitised like an import.
     const safe = sanitizeMarkup(markup)
-    if (safe.stripped) {
+    if (safe.stripped[0]) {
       markup = safe.markup
-      editor.showToast(msg('io.svg.scriptStripped'))
+      editor.showToast(msg(safe.stripped[0]))
     }
     const count = linkedInMarkup(safe.markup)
     if (count > linkedInMarkup(stored)) editor.showToast(msg('io.svg.linkedPictures', { count }))

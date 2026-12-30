@@ -3,6 +3,7 @@
 import type { CommandDef } from '../registry'
 import { FAIL_ON_OPTION } from '../check'
 import { BATCH_OPTIONS } from '../batch'
+import { FINGERPRINT_OPTION } from '../fingerprint'
 import { EMBED_FONTS_OPTION } from '../embed-fonts'
 
 export const docsCommand: CommandDef = {
@@ -47,7 +48,7 @@ export const docsCommand: CommandDef = {
     {
       name: 'fields',
       description:
-        'read: list every field (SEQ, REF, DATE, PAGE, TOC …) with its block index, instruction, cached result and whether Word recomputes it on open',
+        'read: list the fields (SEQ, REF, DATE, PAGE, TOC …) of the body with their block index (lastBlockIndex: where one over several blocks ends) and of headers and footers with their part, not those in notes: instruction, cached result and whether Word recomputes it on open',
     },
     {
       name: 'notes',
@@ -64,12 +65,18 @@ export const docsCommand: CommandDef = {
       description:
         'apply: record content edits as tracked changes (author: --author, default "AI Assistant"); an edit that cannot be recorded (headers, notes, page setup) says so in its answer',
     },
-    { name: 'author', value: 'name', description: 'apply --track: author of the tracked changes' },
+    {
+      name: 'author',
+      value: 'name',
+      description:
+        'apply: author of the tracked changes (--track), and of comments and replies whose op names none',
+    },
     {
       name: 'dry-run',
       description: 'apply: run the batch in memory and report each step without writing',
     },
     ...BATCH_OPTIONS,
+    FINGERPRINT_OPTION,
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
     { ...EMBED_FONTS_OPTION, description: `apply: ${EMBED_FONTS_OPTION.description}` },
     {

@@ -3,6 +3,7 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx, type SaveBlock } from '../src/index'
+import { referencedRelationshipIds } from '../src/resource-cleanup'
 import { IMAGE_PARAGRAPH_XML, TINY_PNG_BASE64, buildDocx } from './helpers/build-docx'
 
 const IMAGE_REL_TYPE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image'
@@ -34,6 +35,40 @@ describe('DOCX-owned resource cleanup', () => {
     const zip = await JSZip.loadAsync(await saveDocx(parsed, []))
     expect(zip.file('word/media/image1.png')).toBeNull()
     expect(await documentRels(zip)).not.toContain('media/image1.png')
+  })
+
+  it('keeps a part the source already did not reference (a pre-existing orphan)', async () => {
+    // the package carries an image part and its relationship, but nothing in
+    // the body references them: Word keeps what it was handed, so a save that
+    // regenerates some other block must not editorialize the orphan away
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: '<w:p><w:r><w:t>keep</w:t></w:r></w:p>',
+        withImage: true,
+      }),
+    )
+    const saved = await saveDocx(parsed, [
+      { kind: 'generated', block: { type: 'paragraph', runs: [{ text: 'rewritten' }] } },
+    ])
+    const zip = await JSZip.loadAsync(saved)
+    expect(zip.file('word/media/image1.png')).not.toBeNull()
+    expect(await documentRels(zip)).toContain('media/image1.png')
+  })
+
+  it('keeps an orphaned external hyperlink the source already did not reference', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: '<w:p><w:r><w:t>keep</w:t></w:r></w:p>',
+        extraRels:
+          '<Relationship Id="rId20" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/" TargetMode="External"/>',
+      }),
+    )
+    const saved = await saveDocx(parsed, [
+      { kind: 'generated', block: { type: 'paragraph', runs: [{ text: 'rewritten' }] } },
+    ])
+    const zip = await JSZip.loadAsync(saved)
+    expect(await documentRels(zip)).toContain('rId20')
+    expect(await documentRels(zip)).toContain('https://example.com/')
   })
 
   it('keeps only the newest media part across repeated image replacements', async () => {
@@ -277,5 +312,17 @@ describe('DOCX-owned resource cleanup', () => {
     expect(await documentRels(zip)).toContain('Target="diagrams/drawing1.xml"')
     const contentTypes = await zip.file('[Content_Types].xml')!.async('string')
     expect(contentTypes).toContain('/word/diagrams/drawing1.xml')
+  })
+
+  it('finds plain and entity-encoded relationship ids while skipping unrelated attributes', () => {
+    const xml =
+      '<w:document xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<w:p w:rsidR="00AA11BB"><w:r><w:drawing><a:blip r:embed="rId7"/></w:drawing>' +
+      '<v:imagedata o:relid="&#114;Id99" o:title="logo"/></w:r></w:p></w:document>'
+    const ids = referencedRelationshipIds(xml)
+    expect(ids.has('rId7')).toBe(true)
+    expect(ids.has('rId99')).toBe(true)
+    expect(ids.has('00AA11BB')).toBe(false)
+    expect(ids.has('logo')).toBe(false)
   })
 })

@@ -5,6 +5,7 @@ import type { Lang } from '@gladoffice/i18n'
 import type { DocsCommandRegistry } from '@gladoffice/docs-core/commands'
 import type { InkTool } from '@gladoffice/docs-core/editor/ink'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
+import type { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
 import type {
   Block,
@@ -66,8 +67,10 @@ export interface ReviewControlsProps {
   revisionDisplay: RevisionDisplayMode
   onRevisionDisplay: (mode: RevisionDisplayMode) => void
   revisionCount: number
-  onAcceptRevision: (all: boolean) => void
-  onRejectRevision: (all: boolean) => void
+  /** the changes Accept All and Reject All settle beside those, by place */
+  revisionsElsewhere: [place: string, count: number][]
+  onAcceptRevision: (all: boolean, check: typeof placesLeft) => void
+  onRejectRevision: (all: boolean, check: typeof placesLeft) => void
   onGotoRevision: (dir: 1 | -1) => void
   /** an editing restriction or write lock makes the body read-only */
   isProtected: boolean
@@ -193,16 +196,12 @@ export interface RibbonProps extends ReviewControlsProps {
   /** a copy drawn off screen for command search (ribbon-drawer.ts): full height, no own keys */
   drawOnly?: boolean
   header: HeaderFooter | null
-  onHeader: (next: HeaderFooter) => void
   onPageNumFormat: () => void
   onInsertField: (instr: string) => void
   footer: HeaderFooter | null
-  onFooter: (next: HeaderFooter) => void
   /** a header/footer strip is being edited: the contextual Header & Footer tab shows */
   hfEditing: HfEditingInfo | null
   onHfAction: (action: HfAction) => void
-  /** Insert → Header/Footer → Edit: open the strip's editor */
-  onHfEdit: (kind: 'header' | 'footer') => void
   showMarks: boolean
   onShowMarks: (v: boolean) => void
   showRuler: boolean

@@ -182,7 +182,7 @@ async function apply(
   assertOfficeOut(args, 'pptx', path)
   const mode = batchMode(args)
   const { text, source } = readOpsInput(args, ctx)
-  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
+  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source, ctx.warn), 'slides')
   // unknown fields are refused, not dropped: checked on the ops as written
   const { ops, errors: fieldErrors } = await inlineLocalFiles(
     parsed,
@@ -439,7 +439,6 @@ async function replace(
     detail: {
       ...(dry ? { dry_run: true } : {}),
       slide: index,
-      // the slide is a new part: its id changes, the other slides keep theirs
       id: slideDurableId(opened.deck.slides[index]!),
       replaced_id: was,
       issues: r.warnings,
@@ -449,7 +448,7 @@ async function replace(
         : null,
       offPalette: r.stage?.offPalette ?? [],
       notes: stage.notes,
-      hint: 'the rebuilt slide and its elements have new ids (detail.id): run `gladoffice slides read` before targeting them',
+      hint: 'element ids may have changed: run `gladoffice slides read` before targeting them',
     },
   }
 }

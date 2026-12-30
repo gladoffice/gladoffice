@@ -85,7 +85,7 @@
       "h2": "Menyimpan dan mengeksport",
       "list": [
         {
-          "text": "**WAV**: PCM tidak dimampatkan, 16 bit atau 24 bit, dengan semua saluran dan kadar pensampelan dokumen. Ini satu-satunya format bunyi yang mengekalkan label sebagai titik isyarat yang boleh dibaca oleh editor audio lain."
+          "text": "**WAV**: PCM tidak dimampatkan, 16 bit atau 24 bit, dengan semua saluran dan kadar pensampelan dokumen. WAV mengekalkan label sebagai titik isyarat. MP3, FLAC dan Ogg mengekalkannya sebagai bab."
         },
         {
           "text": "**FLAC**: tanpa kehilangan kualiti, 16 bit atau 24 bit. Simpan mengekalkan kedalaman bit fail yang dibuka, dan Simpan Sebagai menyenaraikan kedalaman itu dahulu."

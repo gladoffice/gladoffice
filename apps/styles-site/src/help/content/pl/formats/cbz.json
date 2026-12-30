@@ -37,7 +37,7 @@
           "text": "[Aplikacja E-book](apps/ebook) pokazuje jeden obraz na stronę, według nazw z liczbami traktowanymi jako liczby, więc `page2` występuje przed `page10`."
         },
         {
-          "text": "Strony mogą mieć format JPEG, PNG, GIF, BMP, WebP, SVG lub AVIF. Rozszerzenia są dopasowywane małymi literami, więc obraz o nazwie `PAGE01.JPG` jest pomijany."
+          "text": "Strony mogą mieć format JPEG, PNG, GIF, BMP, WebP, SVG, JPEG XL lub AVIF. Rozszerzenia wielkimi literami, np. `PAGE01.JPG`, też działają."
         },
         {
           "text": "Pierwsza strona jest okładką, a nazwa pliku tytułem. `ComicInfo.xml` nie jest odczytywany."

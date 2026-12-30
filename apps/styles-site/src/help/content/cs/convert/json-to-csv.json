@@ -44,7 +44,7 @@
       "text": "Čísla, `true` a `false` se změní na prostý text, protože CSV nemá datové typy."
     },
     {
-      "text": "Celá čísla delší než 15 nebo 16 číslic ztratí poslední číslice, protože se JSON načítá jako čísla JavaScriptu."
+      "text": "Celá čísla se 16 a více číslicemi se mohou zaokrouhlit."
     },
     {
       "text": "Soubor je v UTF-8 bez značky pořadí bajtů, s čárkami a konci řádků LF."

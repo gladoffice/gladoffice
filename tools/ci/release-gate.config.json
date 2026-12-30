@@ -18,6 +18,7 @@
     "apps/web/public/",
     "packages/pipelines/src/slides/guides/",
     "packages/pptx-ops/src/prompts/",
+    "packages/pptx-ops/src/glad/guide/",
     "packages/scene3d-core/src/recipe/"
   ],
   "rootProductExtensions": [

@@ -85,9 +85,12 @@ it('a chart sheet at a custom package path refuses cell edits and survives savin
     'xl/charts/sheet1.xml',
     'xl/charts/_rels/sheet1.xml.rels',
     'xl/drawings/drawing1.xml',
-    'xl/charts/chart1.xml',
   ])
     expect(after[part], part).toEqual(before[part])
+  // the chart's copy says what the edited cell says now (spreadsheet.md, Copies of cells)
+  expect(strFromU8(after['xl/charts/chart1.xml']!)).toBe(
+    strFromU8(before['xl/charts/chart1.xml']!).replace('<c:v>8</c:v>', '<c:v>12</c:v>'),
+  )
   const reopened = await open(saved, 'edited.xlsx')
   const result = await client.readRange<{ cells: { value: unknown }[] }>({
     sessionId: reopened.sessionId,
@@ -310,6 +313,23 @@ it('editing a large workbook returns recalculated values to the requested sheet'
   ])
 })
 
+it('AND and OR compare a one-cell range', async () => {
+  const { sessionId } = await open(await blankXlsxBuffer('S'), 'logical.xlsx')
+  const edits = ['4', '=AND(A1:A1>0,TRUE)', '=OR(0>A1:A1,FALSE)'].map((input, column) => ({
+    sheet: 'S',
+    row: 0,
+    column,
+    input,
+  }))
+  const range = { startRow: 0, endRow: 0, startColumn: 1, endColumn: 2 }
+  const { cells } = await client.recalcCells<{ cells: { formatted: string }[] }>({
+    sessionId,
+    edits,
+    reads: [{ sheet: 'S', range }],
+  })
+  expect(cells.map((cell) => cell.formatted)).toEqual(['TRUE', 'FALSE'])
+})
+
 it('an imported ods recalculates formulas after editing a precedent and saves the formula', async () => {
   const bytes = await client.convertWorkbook(await fixture('converted.ods'))
   const metadata = await open(bytes, 'converted.xlsx')
@@ -406,7 +426,7 @@ it('an imported ods keeps its formulas in Excel syntax, and they recalculate', a
 
 // calamine 0.39 returns an .xls array formula for every cell of its range; written so,
 // {=A1:A3*10} over B5:B7 was an ordinary formula over a range in each cell, #VALUE! once
-// computed (src/xls_arrays.rs). A legacy array formula keeps its stored values.
+// computed (src/glad/xls_arrays.rs). A legacy array formula keeps its stored values.
 it('an imported xls keeps its array formula over its range and its repeated formulas', async () => {
   const bytes = await client.convertWorkbook(await fixture('legacy-array-formula.xls'))
   const metadata = await open(bytes, 'converted.xlsx')

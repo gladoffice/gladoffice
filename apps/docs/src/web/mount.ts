@@ -68,7 +68,7 @@ import {
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import { FILE_TOO_COMPLEX, FILE_TOO_LARGE, INVALID_BYTES } from '../renderer/markdown-metadata'
 import { MARKUP_LIMITS } from '@gladoffice/markdown-docx/off-thread'
-import { readDocxPartBase64 } from '@gladoffice/docx-engine'
+import { docxPartBase64 } from '@gladoffice/docx-engine'
 import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
 import { isCompoundFile, isEncryptedPackage } from '@gladoffice/platform/compound-file'
 import { refusalIn } from '@gladoffice/office-convert'
@@ -120,9 +120,7 @@ export async function mountEditor(
     throw new Error(translate(currentLanguage, 'appDocsSourceUnsupported'))
   }
   const sourceFormat = detectedFormat
-  let sourceFile = context.file
-    ? { ...context.file, mimeType: docsMimeType(sourceFormat) }
-    : undefined
+  let sourceFile = context.file && { ...context.file, mimeType: docsMimeType(sourceFormat) }
   /** Format errors reach the shell in the UI language; others pass unchanged. */
   const localized = (error: unknown) =>
     error instanceof DocsFormatError
@@ -338,7 +336,7 @@ export async function mountEditor(
     const macros =
       !!editingBytes?.length &&
       (isDocsFamily(sourceFormat) || isDocsLegacy(sourceFormat) || sourceFormat === 'gladdoc') &&
-      !!(await readDocxPartBase64(editingBytes, 'word/vbaProject.bin'))
+      !!(await docxPartBase64(editingBytes, 'word/vbaProject.bin'))
     const previousWeb = document.documentElement.dataset.gladofficeWeb
     document.documentElement.dataset.gladofficeWeb = 'true'
     cleanups.push(() => {
@@ -395,7 +393,10 @@ export async function mountEditor(
               controller && !controller.editor.isDestroyed ? controller.editor.getJSON() : null,
           },
           sourceFormat === 'txt' || sourceFormat === 'html'
-            ? (await import('./text-format-adapter')).createTextFormatAdapter(sourceFormat)
+            ? (await import('./text-format-adapter')).createTextFormatAdapter(
+                sourceFormat,
+                context.conversion,
+              )
             : undefined,
         )
       : undefined
@@ -611,7 +612,7 @@ export async function mountEditor(
     const captures = new Map<string, Capture>()
     cleanups.push(() => captures.clear())
     const digest = digestOnce()
-    const remember = async (file: OfficeFile, capture: Capture) => {
+    const remember = async (file: EditorCapture, capture: Capture) => {
       const key = await digest(file.bytes)
       if (disposed) throw closedError()
       // The shell runs one user save at a time: an earlier capture that was never
@@ -756,7 +757,9 @@ export async function mountEditor(
         }
       }
       const owner = controller.doc?.parsed
+      const unembedded: string[] = []
       const result = await controller.serializeDocument({
+        left: unembedded,
         recovery: purpose === 'recovery',
         onSnapshot,
       })
@@ -794,11 +797,7 @@ export async function mountEditor(
       // the field guard skipped this copy: restored, it never replaces the file unasked
       // (docs-source-roundtrip.md, Every field written once)
       if (purpose === 'recovery') return { ...file, saveAsFirst: true }
-      return background
-        ? file
-        : remember(file, {
-            receipt: result.receipt,
-          })
+      return background ? file : remember({ ...file, unembedded }, { receipt: result.receipt })
     }
     // the font embedding (docs/spec/font-embedding.md, 2) for Save As and Document properties
     bindFontEmbedding({

@@ -8,7 +8,9 @@ import type { Key } from '../i18n'
 import { blank, type Pixels } from '../pixels'
 import { placedWhole, wholeBox } from '../outside'
 import { place } from '../size/canvas'
+import { resizeMapped } from '../size/map-texts'
 import { turnImage, type Turn } from '../size/turn'
+import { turnAbout } from '../text/affine'
 import { boxQuad, rotate, transformPixels, type Box, type Quad } from '../transform'
 
 /** the angle in degrees brought into (−180°, 180°] */
@@ -81,7 +83,8 @@ export function rotateByAngle(doc: PictureDoc, degrees: number, label: Key): voi
     if (!selection.some(Boolean)) selection = null
   }
   const { width: w, height: h } = doc
-  doc.resize(
+  resizeMapped(
+    doc,
     width,
     height,
     (p, layer) => {
@@ -95,6 +98,7 @@ export function rotateByAngle(doc: PictureDoc, degrees: number, label: Key): voi
       return placedWhole(layer, quad, width, height, white ? 255 : 0)
     },
     label,
+    turnAbout(a, [w, h], [width, height]),
     selection,
   )
 }

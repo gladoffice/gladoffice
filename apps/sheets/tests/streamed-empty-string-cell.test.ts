@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * The streamed patch pipeline must keep a real empty-string value (shared
  * string / inlineStr '') distinct from a style-only cell (`<c r="B3" s="170"/>`,
@@ -38,7 +40,7 @@ function patchedMatrix(cells: WorkbookRangeResult['cells']): ICellData[][] {
 describe('patchWorksheetRangeInner empty cells', () => {
   it('keeps a literal empty-string cell as an empty STRING', () => {
     const matrix = patchedMatrix([{ row: 0, column: 1, value: '' }])
-    expect(matrix[0]?.[1]).toEqual({ v: '', t: CellValueType.STRING })
+    expect(matrix[0]?.[1]).toEqual({ v: '', t: CellValueType.FORCE_STRING })
   })
 
   it('keeps style-only cells value-less so references return 0 like Excel', () => {

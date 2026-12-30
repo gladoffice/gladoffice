@@ -95,7 +95,7 @@
   }
 
   /** a side of the clip: with any side given, the others take the step's value there */
-  function setSide() {
+  function setSide(side: number) {
     if (!lane || !values || !node) return
     const fields = [...node.querySelectorAll<HTMLInputElement>('[data-kf-clip]')]
     const texts = fields.map((f) => f.value.trim())
@@ -103,11 +103,12 @@
       if (lane.keyframe.inset) editKeyframe(kfRef, { inset: null })
       return
     }
+    const was = lane.keyframe.inset
     const inset = texts.map((s, i) => {
+      if (was && i !== side) return was[i]!
       const n = s === '' ? NaN : Number(s)
       return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : values.inset[i]!
     }) as KeyframeValues['inset']
-    const was = lane.keyframe.inset
     if (was && was.every((n, i) => n === inset[i])) return
     editKeyframe(kfRef, { inset })
   }
@@ -121,7 +122,7 @@
   function setTime(input: HTMLInputElement) {
     if (!lane) return
     const ms = parseTime(input.value)
-    if (ms === null || Math.round(ms / 100) === Math.round(lane.t / 100)) {
+    if (ms === null || ms === lane.t) {
       input.value = clock(lane.t)
       return
     }
@@ -132,11 +133,14 @@
     if (id !== ease) editKeyframe(kfRef, { ease: id || null })
   }
 
+  let typed: EventTarget | null = null
+
   /** Enter commits the field as its change does (a second change of the same value is none) */
   function enter(e: KeyboardEvent, commit: () => void) {
     if (e.key !== 'Enter') return
     e.preventDefault()
-    commit()
+    if (typed === e.target) commit()
+    typed = null
   }
 
   let node = $state<HTMLElement>()
@@ -153,7 +157,9 @@
     )
     const key = (e: KeyboardEvent) => {
       // Escape in the open Easing list closes the list first (the next one the popover)
-      if (e.key !== 'Escape' || escapeIsInner(e)) return
+      if (e.key !== 'Escape') return
+      typed = null
+      if (escapeIsInner(e)) return
       e.stopPropagation()
       onClose('escape')
     }
@@ -175,6 +181,8 @@
     role="dialog"
     aria-label={t('Keyframe at {time}', { time: clock(lane.t) })}
     data-keyframe-popover
+    oninput={(e) => (typed = e.target)}
+    onfocusout={() => (typed = null)}
     onkeydown={(e) => {
       // the fields' keys are theirs, not the timeline's or the editor's
       if (e.key !== 'Escape') e.stopPropagation()
@@ -234,8 +242,8 @@
                 aria-describedby={unitId}
                 title={t(side)}
                 data-kf-clip={i}
-                onchange={() => setSide()}
-                onkeydown={(e) => enter(e, setSide)}
+                onchange={() => setSide(i)}
+                onkeydown={(e) => enter(e, () => setSide(i))}
               />
             {/snippet}
           </UnitBox>

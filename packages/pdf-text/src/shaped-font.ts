@@ -17,6 +17,39 @@ export interface EncodedShape extends ShapedText {
   outlines: Map<number, string>
 }
 
+/** Joined scripts, whose letters browsers never space apart. */
+const JOINED = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Mongolian}\p{Script=Nko}]/u
+
+/**
+ * CSS letter spacing after each character a reader sees, its marks kept on it. The gaps share
+ * what the browser's width has over the glyphs': digits and brackets beside Arabic have none,
+ * only the spaces there do.
+ */
+function spaceOut(shaped: ShapedText, { text, direction, size, width }: Word): void {
+  const starts = new Set(Array.from(new Intl.Segmenter().segment(text), (s) => s.index))
+  const rtl = direction === 'rtl'
+  const joined = JOINED.test(text)
+  let source = rtl ? text.length : 0
+  const spaced = shaped.glyphs.map((glyph) => {
+    if (rtl) source -= glyph.text.length
+    const first = !!glyph.text && starts.has(source)
+    if (!rtl) source += glyph.text.length
+    return { glyph, first, gap: first && (!joined || glyph.text === ' ') }
+  })
+  const gaps = spaced.filter(({ gap }) => gap).length
+  if (!gaps) return
+  const spacing = ((width / size) * shaped.unitsPerEm - shaped.advance) / gaps
+  let shift = 0
+  let total = 0
+  for (const { glyph, first, gap } of spaced) {
+    // marks follow their letter in LTR text and come before it in RTL text
+    if (first || rtl) shift = total
+    glyph.x += shift
+    if (gap) total += spacing
+  }
+  shaped.advance += total
+}
+
 /**
  * The Encoding CMap maps the `GlyphCodes` to glyph IDs, while ToUnicode preserves each
  * occurrence's text. This also works with CFF faces, where a TrueType-only CIDToGIDMap
@@ -34,11 +67,15 @@ export async function embedShapedFont(
   const blank = parsed.glyphForCodePoint(32).id
   for (const word of words) {
     const shaped = shapeText(parsed, word.text, word.direction ?? 'ltr')
+    if (word.letterSpacing && !word.spread) spaceOut(shaped, word)
     const outlines = new Map<number, string>()
     const text = PDFArray.withContext(pdf.context)
     let cursor = 0
     shaped.glyphs.forEach((glyph, i) => {
-      const outlined = !glyph.text || /\p{M}/u.test(glyph.text) || glyph.y !== 0
+      // a mark with a width of its own (a Hindi vowel sign) is drawn as text, or it would
+      // read back with a space after it
+      const mark = !glyph.xAdvance && /\p{M}/u.test(glyph.text)
+      const outlined = !glyph.text || mark || glyph.y !== 0
       if (outlined) {
         // PDF readers guess characters for unmapped glyphs, including empty ToUnicode
         // entries. Non-text components stay vector outlines, without invented Unicode.
@@ -50,18 +87,23 @@ export async function embedShapedFont(
       const x = outlined ? glyph.x - glyph.xOffset : glyph.x
       const adjustment = ((cursor - x) * 1000) / parsed.unitsPerEm
       if (adjustment) text.push(PDFNumber.of(adjustment))
-      const chars = [...glyph.text].map((char, part) => ({
+      // LTR: one code with all the glyph's characters. On codes of their own at its end, a
+      // virama there and the next glyph's own virama lay in one place, and readers dropped one.
+      const rtl = word.direction === 'rtl'
+      const chars = (rtl ? [...glyph.text] : [glyph.text]).map((char, part) => ({
         char,
         id: outlined || part ? blank : glyph.id,
       }))
-      if (word.direction === 'rtl') chars.reverse()
+      if (rtl) chars.reverse()
+      const unit = parsed.unitsPerEm / 1000
       let advance = 0
+      cursor = x
       for (const { char, id } of chars) {
-        if (advance) text.push(PDFNumber.of((advance * 1000) / parsed.unitsPerEm))
+        if (advance) text.push(PDFNumber.of(advance / unit))
         text.push(PDFHexString.of(codes.code(id, char)))
         // PDF.js drops the first half of a ligature across lines when its width is
         // exactly zero. One PDF font unit, cancelled by TJ, keeps it selectable.
-        advance = id === blank ? parsed.unitsPerEm / 1000 : parsed.getGlyph(id).advanceWidth
+        advance = id === blank ? unit : parsed.getGlyph(id).advanceWidth
       }
       cursor = x + advance
     })

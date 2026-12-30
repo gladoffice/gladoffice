@@ -290,9 +290,9 @@ not one either); the version must be one of `lyrics.versions`. A lyric syllable 
 the syllable over the following notes (`star_`). A syllable that starts with `-` or ends
 with `-` or `_` is braced.
 
-Pitches are written as the bar's key spells them (F# in D major, Gb in Db major); any
-spelling of a pitch reads. Numbers are written as JSON writes them, rounded to six
-decimals.
+Pitches are written as the bar's key spells them (F# in D major, Gb in Db major), and a note
+that was written another way keeps its spelling (F# in Bb major); any spelling of a pitch
+reads and sounds the same. Numbers are written as JSON writes them, rounded to six decimals.
 
 ### Event examples
 

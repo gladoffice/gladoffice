@@ -11,7 +11,7 @@
     },
     {
       "label": "Biblioteka muzyki",
-      "text": "1 502 utwory gotowe do otwarcia jako kopie: 1 270 oryginalnych kompozycji i 232 utwory klasyczne z partytur należących do domeny publicznej."
+      "text": "Ponad 3400 utworów do otwarcia jako kopie, w tym utwory klasyczne z partytur należących do domeny publicznej."
     },
     {
       "label": "Powiększenie",
@@ -84,14 +84,14 @@
     {
       "h2": "Otwieranie innych plików nutowych",
       "paragraphs": [
-        "Po otwarciu pliku MusicXML, w tym skompresowanego (`.mxl`), MIDI lub ABC aplikacja przekształca go w partyturę we własnym formacie. **Raport konwersji** pokazuje z podziałem na partie i takty, czego nie udało się przenieść dokładnie. Aplikacja nie dodaje ani nie poprawia nut na własną rękę.",
+        "Po otwarciu pliku MusicXML, w tym skompresowanego (`.mxl`), MIDI lub ABC aplikacja przekształca go w partyturę we własnym formacie i w razie potrzeby pokazuje **Raport konwersji** z podziałem na partie i takty. Aplikacja nie dodaje ani nie poprawia nut na własną rękę.",
         "Zwykły `.xml` ze strony głównej otwiera się w aplikacji Kod i tekst. Aby otworzyć MusicXML zapisany jako `.xml`, użyj Plik › Importuj… w aplikacji Muzyka i nuty."
       ]
     },
     {
       "h2": "Ograniczenia",
       "paragraphs": [
-        "Aplikacja nie otwiera plików audio: MP3, WAV i pozostałe formaty audio otwierają się w [aplikacji Audio](apps/audio). Nie zamienia nagrań na nuty.",
+        "Pliki MP3, WAV i inne pliki dźwiękowe otwierają się w [aplikacji Audio](apps/audio). W aplikacji Muzyka i nuty użyj Dodaj nagranie odniesienia…, aby grać razem z nim, albo Nagraj melodię lub Melodia z pliku audio…, aby zamienić melodię na nuty.",
         "Słowa utworu są zachowywane i drukowane, lecz instrumenty ich nie śpiewają. Dla pliku MuseScore `.mscz` wyeksportuj MusicXML z MuseScore i otwórz wynik."
       ]
     }

@@ -41,7 +41,7 @@
       "text": "Mỗi trang có ảnh thiết kế dưới chữ; Chất lượng 1x đến 3x đặt độ phân giải và dung lượng."
     },
     {
-      "text": "Chữ dùng phông PDF không nhúng được hoặc bị phần tử sau che vẫn ở trong ảnh; thông báo nêu tên phông."
+      "text": "Chữ vẫn nằm trong ảnh nếu bị thành phần khác che hoặc phông của nó không nhúng được. Thông báo nêu tên các phông bị thiếu."
     },
     {
       "text": "Không thêm dấu xén hay vùng tràn lề, màu vẫn RGB."

@@ -7,6 +7,7 @@ export default {
   previousMonth: '上个月',
   nextMonth: '下个月',
   noEvents: '没有日程',
+  todosLeftOut: '此文件中未显示、也不会导出的待办事项：{count}',
   noContacts: '没有联系人',
   untitled: '(无标题)',
   allDay: '全天',

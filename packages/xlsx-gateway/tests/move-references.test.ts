@@ -61,6 +61,13 @@ const EXCEL_RULES = [
 ] as const
 
 describe('moveFormula', () => {
+  it('a LET parameter hides a sheet name only after its value', () => {
+    const move = { ...block(area(1, 1, 0, 0), 2, 1, 'Other'), locals: ['rate'] }
+    expect(moveFormula('LET(rate,Rate+1,rate)', S, move, 'Other')).toBe(
+      'LET(rate,Data!Rate+1,rate)',
+    )
+  })
+
   it('follows inserted lines and keeps marks, letter case, spaces and everything it does not know', () => {
     const move = insertRows(3, 2)
     expect(on('SUM( A1:$B$10 , c5 )*a2', move)).toBe('SUM( A1:$B$12 , c7 )*a2')

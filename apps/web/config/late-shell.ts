@@ -29,7 +29,7 @@ const LEFT_OUT: Rule[] = [
   },
   {
     module:
-      /\/apps\/web\/src\/(?:quickbar\/|components\/(?:InstallDialog|AppUpdatesDialog|Update\w+Prompt)\.svelte|lib\/desktop-)|\/packages\/platform\/src\/desktop-/,
+      /\/apps\/web\/src\/(?:quickbar\/|git-folder\/|components\/(?:InstallDialog|AppUpdatesDialog|Update\w+Prompt)\.svelte|lib\/(?:desktop-|workspace\/close-window\.ts))|\/packages\/platform\/src\/desktop-/,
     why: 'the desktop app has its files on disk; installing needs the network',
   },
   {

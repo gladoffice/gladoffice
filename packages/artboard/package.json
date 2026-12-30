@@ -109,7 +109,7 @@
     "minisearch": "^7.2.0",
     "modern-screenshot": "^4.7.0",
     "qrcode-generator": "^1.5.2",
-    "svelte": "^5.57.1",
+    "svelte": "^5.61.1",
     "three": "0.187.0",
     "zod": "^4.6.7"
   },

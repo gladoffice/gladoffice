@@ -48,7 +48,7 @@
     {
       "h2": "Conserver le format ODS",
       "paragraphs": [
-        "Vous pouvez aussi modifier et enregistrer le `.ods` en `.ods` : Enregistrer réécrit ce format via le même convertisseur. Après Enregistrer sous `.xlsx`, l’onglet travaille sur le nouveau fichier et continue d’écrire du `.xlsx`."
+        "Vous pouvez aussi modifier le `.ods` et l’enregistrer en `.ods` : Enregistrer réécrit ce format via le même convertisseur. Enregistrer sous écrit une copie. Enregistrer continue de mettre à jour l’ODS d’origine."
       ]
     }
   ],

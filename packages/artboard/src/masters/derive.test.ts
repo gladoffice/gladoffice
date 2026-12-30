@@ -6,15 +6,10 @@ import { describe, expect, it } from 'vitest'
 import { pageToSvg } from '../export/svg'
 import { layoutElements, layoutsOf } from '../layouts/layouts'
 import { editor } from '../store/editorStore.svelte'
-import type {
-  CanvasElement,
-  Page,
-  PlaceholderRole,
-  Template,
-  TextElement,
-} from '../types'
+import type { CanvasElement, Page, PlaceholderRole, Template, TextElement } from '../types'
 import {
   createDocument,
+  createGroup,
   createPage,
   createShape,
   createText,
@@ -245,6 +240,56 @@ describe('an element on almost every slide becomes a master shape only when draw
         }
     const derived = withMasters(doc)
     expect(derived.pages.flatMap((p) => p.elements).some((e) => e.master)).toBe(false)
+  })
+
+  it('a button whose click starts an effect is never shared, alone or in a group', () => {
+    for (const grouped of [false, true]) {
+      const doc = deck(false)
+      for (const p of doc.pages.slice(0, 4)) {
+        const button = p.elements[1]!
+        if (grouped)
+          p.elements[1] = createGroup({
+            x: 1700,
+            y: 40,
+            width: 120,
+            height: 60,
+            children: [button],
+          })
+        p.elements.at(-1)!.animation = {
+          effect: 'fade',
+          duration: 400,
+          delay: 0,
+          trigger: 'click',
+          order: 1,
+          clickOn: button.id,
+        }
+      }
+      const derived = withMasters(doc)
+      expect(derived.pages.flatMap((p) => p.elements).some((e) => e.master)).toBe(false)
+    }
+  })
+
+  it('a button whose click starts an effect on one slide of many stays on that slide', () => {
+    const doc = deck(false)
+    const button = createShape({ x: 1700, y: 40, width: 120, height: 60, fill: '#224466' })
+    doc.pages = Array.from({ length: 6 }, (_, i) => ({
+      ...structuredClone(doc.pages[0]!),
+      id: `p${i}`,
+      elements: [
+        { ...structuredClone(button), id: `b${i}` },
+        createText({ id: `t${i}`, y: 500, text: `Slide ${i}` }),
+      ],
+    }))
+    doc.pages[5]!.elements[1]!.animation = {
+      effect: 'fade',
+      duration: 400,
+      delay: 0,
+      trigger: 'click',
+      order: 1,
+      clickOn: 'b5',
+    }
+    const derived = withMasters(doc)
+    expect(derived.pages[5]!.elements[0]!.master).toBeUndefined()
   })
 
   it('a template whose slides share a backdrop gets it as master shapes', () => {

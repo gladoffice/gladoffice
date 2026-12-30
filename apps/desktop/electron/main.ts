@@ -465,6 +465,8 @@ function electronUpdater(fetch: Fetch): Updater {
     checkForUpdates: async () => {
       const release = await releaseWithFeed(process.platform, __GLADOFFICE_VERSION__, fetch)
       if (!release) return null
+      // no feed to read (updates.ts, feedFile); the addon tells whether the version is newer
+      if (process.platform === 'darwin') return { isUpdateAvailable: true, updateInfo: release }
       // GitHub serves release assets without multi-range requests, as electron-updater's
       // GitHub provider knows
       autoUpdater.setFeedURL({

@@ -740,6 +740,11 @@ summary.bar-menu-button::-webkit-details-marker {
   .tab-strip:has(> .tab) {
     min-width: 120px;
   }
+  /* beside other tabs, too, it is wide enough for some of its name, where the strip is; a
+     playing tab has a width of its own (styles.css) */
+  .tab[aria-selected='true']:not(:has(.tab-playback-slot)) {
+    min-width: min(160px, 100%);
+  }
   /* the row holds that strip and the "+", never the whole width of the tabs: they scroll */
   .tab-row:has(.tab-strip > .tab) {
     min-width: calc(120px + var(--bar-open-size));

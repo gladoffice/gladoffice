@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import { runUiOps } from '@gladoffice/docs-core/ai/ops'
+import { runUiOps } from '@gladoffice/docs-core/ai/ui-ops'
 
 export function setParaAttrs(
   editor: Editor,

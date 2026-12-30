@@ -97,7 +97,7 @@ impl<'a> Model<'a> {
                                     // the evaluation of a cell should never return a range
                                     ArrayNode::Number(0.0)
                                 }
-                                CalcResult::EmptyCell => ArrayNode::Number(0.0),
+                                CalcResult::EmptyCell => ArrayNode::Empty,
                                 CalcResult::EmptyArg => ArrayNode::Number(0.0),
                                 CalcResult::Array(_) => {
                                     // if we do things right this can never happen.
@@ -227,7 +227,7 @@ impl<'a> Model<'a> {
         self.cast_to_bool(result, cell)
     }
 
-    fn cast_to_bool(
+    pub(crate) fn cast_to_bool(
         &mut self,
         result: CalcResult,
         cell: CellReferenceIndex,

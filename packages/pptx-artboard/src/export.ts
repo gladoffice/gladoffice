@@ -20,6 +20,7 @@ import {
   findElement,
   mastersForExport,
 } from '@gladoffice/artboard/model'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
   addElement,
   setElementConnection,
@@ -32,19 +33,21 @@ import {
   setSlideLayout,
   escapeXmlAttr,
   addChart,
+  chartExtension,
   addMedia,
   appendRawElements,
   elementSpid,
   ensureRunLinkRels,
+  footerBoxName,
   insertBlankSlide,
   nextCNvPrId,
   openPptx,
+  savePptx,
   setElementLink,
   setPictureOpacity,
   setSections,
   setSlideAdvanceTime,
   setSlideHidden,
-  setSlideNotes,
   setSlideSize,
   withParseMemo,
   type OpenedPptx,
@@ -56,11 +59,21 @@ import { isNumberField, numberInputGroup } from './form'
 import { tableXml } from './table'
 import { writeTableStyle } from './table-styles'
 import { writeTableImages } from './table-images'
-import { chartAreaXml, chartOptions, chartStyleXml, comboXml } from './chart'
+import {
+  chartAreaXml,
+  chartOptions,
+  chartStyleXml,
+  comboXml,
+  noChartBooks,
+  type ChartBooks,
+} from './chart'
+import { objectLost, putObject } from './carried'
+import { chartBooks } from './chart-books'
 import { urlBytes } from './media'
 import { patchMediaTimingXml } from './media-timing'
 import { writeComments } from './comments'
 import type { PptxSource } from './import'
+import { writeNotes } from './notes'
 import { recolorXml } from './recolor'
 import { FRAME_FILL, FRAME_LINE, frameDescr } from './frame'
 import { addSvgBlip } from './svg-blip'
@@ -70,7 +83,7 @@ import { triggerIds } from './triggers'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
-import { packPptx, setHidden } from './hidden'
+import { setHidden } from './hidden'
 import { SHOW_ACTIONS } from './show-links'
 import { writeShowAnimation, writeShowLoop } from './show-props'
 import { inSlideSize } from './slide-size'
@@ -83,6 +96,7 @@ import {
   background,
   backgroundImage,
   loadDataUrl,
+  nameLeftOut,
   offset,
   rotate,
   withOpacity,
@@ -129,7 +143,7 @@ async function picture(
   load: LoadImage,
   name?: string,
 ) {
-  const image = await load(el.src).catch(() => null)
+  const image = await load(el.src)
   if (!image || !EXTENSIONS.has(image.ext)) return false
   const box = offset(el)
   const added = addPicture(opened, slide, {
@@ -226,6 +240,13 @@ export function linkTarget(doc: ArtboardDocument, link: ElementLink | undefined)
   return slideIndex >= 0 ? { kind: 'slide' as const, slideIndex } : null
 }
 
+/** `xml` with its first shape named `name` */
+export const renamed = (xml: string, name = ''): string =>
+  xml.replace(
+    /(<p:cNvPr\b[^>]*?\sname=)("[^"]*"|'[^']*')/,
+    (_all, head: string) => `${head}"${escapeXmlAttr(name)}"`,
+  )
+
 /** What each written element became: its pptx shape id (ids change on a reparse) and the
  * top-level artboard element it came from (a group writes one shape per child). */
 export type Written = Array<{ spid: number; el: CanvasElement; top: string }>
@@ -241,6 +262,8 @@ export async function writeElements(
   pages: string[] = [],
   /** text boxes written as their slide layout's placeholders, by element id */
   placeholders?: Map<string, PlaceholderSlot>,
+  /** the workbooks of the charts that came from the file */
+  books: ChartBooks = noChartBooks,
 ): Promise<Written> {
   const written: Written = []
   for (const top of elements) {
@@ -293,7 +316,7 @@ export async function writeElements(
       else if (el.type === 'media') {
         const bytes = await urlBytes(el.src)
         const ext = mediaExtension(el.mimeType)
-        const loaded = el.poster ? await load(el.poster).catch(() => null) : null
+        const loaded = el.poster ? await load(el.poster) : null
         const poster = loaded && EXTENSIONS.has(loaded.ext) ? loaded : null
         if (el.poster && !poster) notice.push({ page: index, kind: 'image-source', element: name })
         const added =
@@ -342,6 +365,15 @@ export async function writeElements(
               path,
               new TextEncoder().encode(chartAreaXml(chartStyleXml(xml, el.chart), el.chart)),
             )
+            const { kept, descr } = books(el, path)
+            if (!kept) notice.push({ page: index, kind: 'workbook', element: name })
+            const { anchor } = opened.deck.slides[index]!.elements.at(-1)!
+            anchor.originalXml = anchor.originalXml.replace(chartExtension, '')
+            if (descr)
+              anchor.originalXml = anchor.originalXml.replace(
+                '><a:extLst>',
+                () => ` descr="${descr}"><a:extLst>`,
+              )
           }
       } else if (el.type === 'table') {
         let missingImage = false
@@ -366,6 +398,8 @@ export async function writeElements(
           ),
         ])
         if (missingImage) notice.push({ page: index, kind: 'image-source', element: name })
+      } else if (el.type === 'image' && putObject(opened, index, el)) {
+        // the object itself, which brought its parts from another deck
       } else if (el.type === 'image') {
         // a frame still waiting for its picture, or one whose picture cannot be written,
         // keeps its place as a frame
@@ -384,11 +418,11 @@ export async function writeElements(
         written.push({ spid, el, top: top.id })
         // a Morph name (`!!…`, docs/spec/fly-through.md 11.6) is the shape's own, so
         // PowerPoint's Morph pairs it with the same name on the next slide
-        if (added && el.name?.startsWith('!!'))
-          added.anchor.originalXml = added.anchor.originalXml.replace(
-            /(<p:cNvPr\b[^>]*?\sname=)("[^"]*"|'[^']*')/,
-            (_all, head: string) => `${head}"${escapeXmlAttr(el.name!)}"`,
-          )
+        const footer = top.type === 'text' && top.footer
+        const own = footer
+          ? el.name || footerBoxName(footer, spid)
+          : el.name?.startsWith('!!') && el.name
+        if (added && own) added.anchor.originalXml = renamed(added.anchor.originalXml, own)
         if (el.type === 'media' && (el.loop || el.volume !== undefined)) {
           live.bodySuffix = patchMediaTimingXml(live.bodySuffix, [
             {
@@ -473,9 +507,10 @@ export function writeSlideSettings(
     ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
   ]
   // a group in a group is its children's shapes, as a top one is
-  const spidOf = (id: string): number | undefined => {
+  const spidOf = (id: string): number | null | undefined => {
     const own = written.find((w) => w.el.id === id || w.top === id)?.spid
     const el = own === undefined ? findElement(page, id) : undefined
+    if (el?.master) return null
     if (el?.type !== 'group') return own
     return el.children.map((c) => spidOf(c.id)).find((spid) => spid !== undefined)
   }
@@ -485,7 +520,7 @@ export function writeSlideSettings(
   if (page.advanceAfter !== undefined)
     setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
   if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
-  if (page.notes) setSlideNotes(opened, index, page.notes)
+  if (page.notes) writeNotes(opened, index, page.notes)
 }
 
 // every slide re-reads its layout and master; one parse of each serves the whole export
@@ -532,6 +567,7 @@ async function exportDeck(
     for (let i = 1; i < doc.pages.length; i++) insertBlankSlide(opened, i - 1)
   }
 
+  const books = chartBooks(opened)
   for (const [index, raw] of (deck ?? doc).pages.entries()) {
     const page = chained(raw)
     background(opened, opened.deck.slides[index]!, page.background)
@@ -551,7 +587,11 @@ async function exportDeck(
       notice,
       doc.pages.map((p) => p.id),
       part && slotsFor(page.elements, part),
+      books,
     )
+    forEachElement(page, (el) => {
+      if (objectLost(el)) notice.push({ page: index, kind: 'ole', element: el.name ?? el.id })
+    })
     writeSlideSettings(opened, index, doc, page, written, notice)
     // where each element went, so the result can be the base of a save onto it
     const entry: PptxSource['pages'][string] = {
@@ -578,7 +618,8 @@ async function exportDeck(
   if (doc.motion?.policy === 'never' || doc.motion?.policy === 'hover-only')
     writeShowAnimation(opened, false)
   if (doc.show?.loop) writeShowLoop(opened, true)
-  return { bytes: await packPptx(opened), notice, source }
+  nameLeftOut(doc, notice)
+  return { bytes: await savePptx(opened), notice, source }
 }
 
 /** the deck's sections as PowerPoint's (p14:sectionLst) */

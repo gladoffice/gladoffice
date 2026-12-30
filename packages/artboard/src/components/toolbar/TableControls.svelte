@@ -171,6 +171,7 @@
   }}
 />
 <NumberField
+  ariaLabel={t('Line weight')}
   value={table.borderWidth}
   min={0}
   max={20}

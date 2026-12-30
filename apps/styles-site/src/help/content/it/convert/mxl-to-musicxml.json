@@ -15,7 +15,7 @@
     },
     {
       "title": "Controlla il rapporto",
-      "text": "Il **Rapporto di conversione** elenca ciò che l'app non ha potuto trasferire, come la diteggiatura."
+      "text": "Il **Rapporto di conversione** può elencare segni conservati per l’esportazione, come la diteggiatura."
     },
     {
       "title": "Esporta MusicXML",
@@ -41,16 +41,16 @@
       "text": "Il file viene riscritto come MusicXML 4.0, non copiato dall'archivio."
     },
     {
-      "text": "Impaginazione, interruzioni di sistema, direzione dei gambi, travature, font, colori e chiavi originali non vengono riscritti."
+      "text": "Impaginazione, interruzioni di sistema, direzione dei gambi, travature, font e colori originali non vengono riscritti."
     },
     {
       "text": "Una parte con più pentagrammi, come il pianoforte, ritorna come una parte per pentagramma."
     },
     {
-      "text": "Le note dei tasti neri vengono scritte come diesis, quindi si bemolle diventa la diesis."
+      "text": "La grafia delle note segue il file o la tonalità."
     },
     {
-      "text": "Diteggiatura, glissando e altri segni non contenuti dall'app vengono omessi."
+      "text": "Diteggiatura e glissando vengono conservati per l’esportazione MusicXML."
     },
     {
       "text": "Immagini e altri file aggiuntivi nell'archivio non vengono conservati."

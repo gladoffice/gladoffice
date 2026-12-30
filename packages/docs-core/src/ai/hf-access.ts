@@ -8,6 +8,7 @@ import {
   withHfLink,
   type HfKind,
   type HfSectionState,
+  type HfStrips,
   type HfView,
 } from '../editor/hf-sections'
 import {
@@ -18,7 +19,7 @@ import {
   type HfTextStyle,
 } from '../editor/hf-text'
 export { dateLang } from '../editor/hf-text'
-import type { FindPlace } from './ops'
+export { hfTexts } from './find-places'
 import type { AiHfState } from './protocol'
 
 export interface HfRequest {
@@ -59,8 +60,7 @@ export function hfPictureInput(value: unknown): HfPicture | undefined | null {
 /** A host's pending header/footer state: the app's file stores, or the CLI's side state. */
 export interface HfStore {
   state(): HfSectionState
-  setEdits(edits: Record<string, HeaderFooter>): void
-  setLinks(links: Record<string, true>): void
+  setStrips(next: HfStrips): void
   variantOn(view: 'first' | 'even'): boolean
   setVariant(view: 'first' | 'even', on: boolean): void
   /** the language of the dates written into a part (dateLang) */
@@ -92,23 +92,6 @@ export function readHf(store: HfStore): AiHfState {
   }
 }
 
-/** Every header and footer the document holds, each section's own, for findReplace's answer. */
-export function hfTexts(store: HfStore, numbers?: readonly number[]): FindPlace[] {
-  const state = store.state()
-  const count = Math.max(1, state.sections.length)
-  return Array.from({ length: count }, (_, si) =>
-    (['header', 'footer'] as const).flatMap((kind) =>
-      (['default', 'first', 'even'] as const).flatMap((view) => {
-        const { value, owner } = resolveHf(state, si, kind, view)
-        if (!value || owner !== si) return []
-        const name = view === 'default' ? kind : `${view}-page ${kind}`
-        const section = count > 1 ? ` of section ${numbers?.[si] ?? si}` : ''
-        return [{ name: name + section, text: hfEditText(value) }]
-      }),
-    ),
-  ).flat()
-}
-
 /** Applies one set_header_footer request; returns an error message, or null. */
 export function setHf(store: HfStore, req: HfRequest): string | null {
   const { kind, view } = req
@@ -126,17 +109,13 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   }
   // nothing reaches the store before the whole request is accepted
   let state = store.state()
-  const write = () => {
-    if (req.linkToPrevious !== undefined) store.setLinks(state.links)
-    store.setEdits(state.edits)
-  }
   if (req.linkToPrevious !== undefined) {
     const next = withHfLink(state, si, kind, view, req.linkToPrevious)
     if (!next) return 'linkToPrevious needs a section after the first'
     state = { ...state, ...next }
   }
   if (req.text === undefined && !req.picture) {
-    if (req.linkToPrevious !== undefined) write()
+    if (req.linkToPrevious !== undefined) store.setStrips(state)
     return null
   }
   const current = resolveHf(state, si, kind, view).value
@@ -144,16 +123,19 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
     req.text === undefined
       ? (current ?? { text: '' })
       : applyHfText(current, req.text, req.format, store.lang?.())
-  const locked = current?.paras?.find((p) => p.locked && !next.paras?.includes(p))
-  if (locked) {
-    const line = hfEditText({ text: '', paras: [locked] })
-    return `the line ${JSON.stringify(line)} holds a field or drawing an edit would lose: keep that line as it is, at its place, without format`
+  const tracked = (p: HfParagraph) => p.runs.some((r) => r.ins || r.del || r.rPrChange)
+  const lost = current?.paras?.find((p) => (p.locked || tracked(p)) && !next.paras?.includes(p))
+  if (lost) {
+    const line = JSON.stringify(hfEditText({ text: '', paras: [lost] }))
+    return tracked(lost)
+      ? `the line ${line} holds tracked changes an edit would lose: keep that line as it is, at its place, without format, or settle them first (accept_changes or reject_changes with all: true)`
+      : `the line ${line} holds a field or drawing an edit would lose: keep that line as it is, at its place, without format`
   }
   if (req.picture) next = withPicture(next, req.picture, req.format?.align)
   const commit = hfCommit(state, si, kind, view, next)
   if (!commit) return 'The header/footer section no longer exists.'
   state = { ...state, edits: commit(state.edits) }
-  write()
+  store.setStrips(state)
   if (view !== 'default' && ownsFlag && !store.variantOn(view)) store.setVariant(view, true)
   return null
 }

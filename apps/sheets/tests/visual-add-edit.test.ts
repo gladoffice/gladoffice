@@ -15,7 +15,8 @@ import {
   updateVisualAdd,
   toSaveVisualAdds,
 } from '../src/renderer/edit-journal'
-import { workbookVisualAddSchema, type WorkbookVisualObject } from '../src/shared/desktop-api'
+import { workbookVisualAddSchema } from '../src/shared/desktop-api/save-schema'
+import type { WorkbookVisualObject } from '../src/shared/desktop-api'
 import { workbookChartEditSchema } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 
 const textBox = (): WorkbookVisualObject => ({

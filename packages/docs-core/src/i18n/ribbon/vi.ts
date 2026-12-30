@@ -644,6 +644,8 @@ export const vi = {
   ribbonTocNoHeadings: 'Không có tiêu đề (Tiêu đề 1-6) nào trong tài liệu, không thể tạo mục lục.',
   ribbonTocNotFound:
     'Không tìm thấy trường mục lục để cập nhật; vui lòng chèn một mục lục bằng nút "Mục lục" trước.',
+  ribbonTocFieldUnread:
+    'Mục lục chưa được cập nhật: không đọc được dấu trang hoặc các cấp mà trường của mục lục chỉ định.',
   ribbonTocFieldLabel: 'Trường TOC',
   ribbonIndexFieldLabel: 'Trường chỉ mục',
   ribbonFootnote: 'Chèn chú thích cuối trang',
@@ -817,6 +819,16 @@ export const vi = {
   ribbonAcceptTip: 'Chấp nhận thay đổi (tổng cộng {count})',
   ribbonAcceptOne: 'Chấp nhận thay đổi này',
   ribbonAcceptAll: 'Chấp nhận tất cả thay đổi',
+  ribbonAlsoIn: 'Cũng có trong: {places}',
+  ribbonAlsoHeaders: 'đầu trang',
+  ribbonAlsoFooters: 'chân trang',
+  ribbonAlsoFootnotes: 'chú thích cuối trang',
+  ribbonAlsoEndnotes: 'chú thích cuối tài liệu',
+  ribbonAlsoComments: 'nhận xét',
+  ribbonAlsoBody: 'hộp văn bản, bảng và phần',
+  ribbonAlsoStyles: 'kiểu',
+  ribbonAlsoLists: 'định nghĩa danh sách',
+  ribbonAlsoBlocks: 'khối dựng sẵn',
   ribbonReject: 'Từ chối',
   ribbonRejectTip: 'Từ chối thay đổi (tổng cộng {count})',
   ribbonRejectOne: 'Từ chối thay đổi này',
@@ -949,6 +961,11 @@ export const vi = {
   ribbonSelectCell: 'Chọn ô',
   ribbonRowHeightIs: 'Chiều cao hàng là',
   ribbonReadOnlyEdit: 'Tài liệu ở chế độ chỉ đọc; không thể thay đổi bảng',
+  ribbonNestedUntracked: 'Theo dõi thay đổi không ghi lại các chỉnh sửa trong bảng lồng nhau.',
+  ribbonCellLocked:
+    'Không thể chỉnh sửa ô bảng này tại đây vì ô chứa một bảng khác hoặc các thay đổi được theo dõi. Bạn có thể chấp nhận hoặc từ chối các thay đổi được theo dõi trước.',
+  ribbonCellMarks:
+    'Không thể chỉnh sửa ô bảng này tại đây vì ô chứa dấu chú thích cuối trang, phương trình hoặc hướng dẫn ngữ âm.',
   ribbonEditPictureInTab: 'Chỉnh sửa hình ảnh trong thẻ mới',
   ribbonEditInSvgVector: 'Chỉnh sửa trong trình chỉnh sửa vector SVG',
   ribbonOpenInNewTab: 'Mở trong thẻ mới',

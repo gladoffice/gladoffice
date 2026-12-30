@@ -16,6 +16,7 @@
   import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { letterSearch } from '@gladoffice/ui/letter-key'
   import { sayPasteKeys } from './paste-keys'
 
   let { props }: { props: EditorContextMenuProps & { lang: Lang } } = $props()
@@ -32,7 +33,6 @@
   let closed = $state(false)
   let busy = $state(false)
   let disposed = false
-  let committed = false
   const rtl = $derived(htmlDir(props.lang) === 'rtl')
   function targetValid(edit = false) {
     return (
@@ -40,8 +40,8 @@
       !source.isDestroyed &&
       Object.is(documentKey, props.documentKey) &&
       (getActiveSubEditor() ?? source) === source &&
-      source.state.doc === initial.doc &&
-      source.state.selection.eq(initial.selection) &&
+      (closed ||
+        (source.state.doc === initial.doc && source.state.selection.eq(initial.selection))) &&
       (!edit || (props.canEdit !== false && !props.readOnly && source.isEditable))
     )
   }
@@ -94,9 +94,8 @@
   function restoreFocus() {
     if (!source.isDestroyed) (props.returnFocus ?? editorDom).focus({ preventScroll: true })
   }
-  function close(focus = false, action = false) {
+  function close(focus = false) {
     if (closed || disposed) return
-    committed = action
     closed = true
     if (focus) restoreFocus()
     props.onClose()
@@ -125,8 +124,7 @@
     submenu = null
     root.querySelector<HTMLButtonElement>(`[data-menu-id="${id}"]`)?.focus()
   }
-  let typed = ''
-  let lastTyped = 0
+  const search = letterSearch((row) => row.querySelector('.ctx-label')?.textContent ?? '')
   function keydown(event: KeyboardEvent) {
     if (isComposing(event) || closed || disposed) return
     const current = (event.target as HTMLElement).closest?.('[role="menu"]') as HTMLElement | null
@@ -175,20 +173,8 @@
     if (event.key === 'End') next = choices.length - 1
     if (event.key === 'ArrowDown') next = (at + 1) % choices.length
     if (event.key === 'ArrowUp') next = at <= 0 ? choices.length - 1 : at - 1
-    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      const now = Date.now()
-      typed = now - lastTyped < 700 ? typed + event.key : event.key
-      lastTyped = now
-      const query = [...typed].every((letter) => letter === typed[0]) ? typed[0] : typed
-      const order = [...choices.slice(at + 1), ...choices.slice(0, at + 1)]
-      const found = order.find((choice) =>
-        (choice.querySelector('.ctx-label')?.textContent ?? '')
-          .trim()
-          .toLocaleLowerCase(props.lang)
-          .startsWith(query.toLocaleLowerCase(props.lang)),
-      )
-      next = found ? choices.indexOf(found) : -1
-    }
+    const found = search(event, choices, props.lang)
+    if (found) next = choices.indexOf(found)
     if (next >= 0) {
       event.preventDefault()
       event.stopPropagation()
@@ -202,14 +188,11 @@
       try {
         const payload = await readClipboardPayload()
         if (disposed || closed || !targetValid(true)) return
-        close(true, true)
+        close(true)
         if (payload.refused) return sayPasteKeys(props.lang)
         source.view.dispatch(closeHistory(source.state.tr))
-        pastePayload(
-          source,
-          payload,
-          item.paste === 'text' ? 'text' : undefined,
-          () => committed && targetValid(true),
+        pastePayload(source, payload, item.paste === 'text' ? 'text' : undefined, () =>
+          targetValid(true),
         )
         if (!source.isDestroyed) source.view.dispatch(closeHistory(source.state.tr))
       } catch {
@@ -222,7 +205,7 @@
     // a header, footer or text box closes when the body takes the focus: give it back to the
     // editor that holds the misspelled word
     const holder = item.spelling ? props.menu.spell?.editor : undefined
-    close(!holder, true)
+    close(!holder)
     if (holder && !holder.isDestroyed) holder.view.focus()
     if (item.requiresAi && props.aiAvailable === false) return
     if (item.edit) source.view.dispatch(closeHistory(source.state.tr))
@@ -245,7 +228,8 @@
     const offPress = onPressOutside(
       () => root,
       () => close(),
-      { event: 'mousedown', capture: false, blur: true },
+      // the ribbon takes the mousedown off a press, to keep the focus in the document
+      { event: 'both', capture: false, blur: true },
     )
     window.addEventListener('keydown', keydown)
     // A mouse-opened menu holds the focus itself, so no entry looks keyboard-focused until

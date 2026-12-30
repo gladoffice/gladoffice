@@ -11,13 +11,11 @@ import { Buffer } from 'buffer'
 /// a layout in the destination, which is what PowerPoint's "use destination theme"
 /// paste does.
 
+import type { SlideSize } from './types'
+import { readAuthors } from './comments'
+import { renewCommentIds, slideTargets, type SlideLinks } from './glad/slide-copy'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
-import {
-  dq,
-  hasContentTypeDefault,
-  hasContentTypeOverride,
-  maxRelationshipIdNumber,
-} from './xml-utils'
+import { hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
 
 const LAYOUT_REL = '/slideLayout'
 const NOTES_REL = '/notesSlide'
@@ -43,6 +41,7 @@ export interface SlideBundleChain {
 }
 
 export interface SlideBundle {
+  readonly links?: SlideLinks
   readonly slideXml: string
   readonly rels: readonly SlideBundleRel[]
   /** every dependency part, base64 so the bundle survives IPC and JSON */
@@ -63,17 +62,17 @@ function extOf(path: string): string {
 
 function overrideContentType(ct: string | null, partPath: string): string | undefined {
   if (!ct) return undefined
-  const re = new RegExp(
-    `<Override[^>]*PartName=["']/${partPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["'][^>]*ContentType=["']([^"']+)["']`,
-  )
-  return re.exec(ct)?.[1]
+  const expected = `/${partPath}`
+  for (const m of ct.matchAll(/<Override\b[^>]*>/g)) {
+    if (/\bPartName\s*=\s*(["'])(.*?)\1/.exec(m[0])?.[2] !== expected) continue
+    return /\bContentType\s*=\s*(["'])(.*?)\1/.exec(m[0])?.[2]
+  }
+  return undefined
 }
 
 function defaultContentType(ct: string | null, ext: string): string | undefined {
   if (!ct) return undefined
-  return new RegExp(`<Default[^>]*Extension="${ext}"[^>]*ContentType="([^"]+)"`, 'i').exec(
-    dq(ct),
-  )?.[1]
+  return new RegExp(`<Default[^>]*Extension="${ext}"[^>]*ContentType="([^"]+)"`, 'i').exec(ct)?.[1]
 }
 
 /** Walks a part's rel graph, collecting bytes + content types for everything reachable. */
@@ -82,13 +81,15 @@ export function collectPart(
   partPath: string,
   parts: Record<string, string>,
   contentTypes: Record<string, string>,
+  links?: SlideLinks,
+  ct = archive.readText('[Content_Types].xml'),
 ): void {
+  if (links?.local && partPath.startsWith('ppt/media/')) return
   if (parts[partPath]) return
   const bytes = archive.readBytes(partPath)
   if (!bytes) return
   parts[partPath] = Buffer.from(bytes).toString('base64')
 
-  const ct = archive.readText('[Content_Types].xml')
   const override = overrideContentType(ct, partPath)
   if (override) contentTypes[partPath] = override
   else {
@@ -103,7 +104,10 @@ export function collectPart(
   parts[relsPath] = Buffer.from(relsXml, 'utf8').toString('base64')
   for (const rel of archive.readRels(partPath).values()) {
     if (rel.targetMode === 'External') continue
-    collectPart(archive, resolveTarget(partPath, rel.target), parts, contentTypes)
+    const path = resolveTarget(partPath, rel.target)
+    if (links && rel.type.endsWith('/slide')) continue
+    if (links && rel.type.endsWith('/notesMaster')) links.master = path
+    else collectPart(archive, path, parts, contentTypes, links, ct)
   }
 }
 
@@ -120,42 +124,51 @@ export function collectSlideBundle(
   archive: PackageArchive,
   slidePath: string,
   slideXml: string,
+  mode: 'duplicate' | 'page' | SlideSize,
 ): SlideBundle {
+  const local = typeof mode === 'string' && mode
+  const ct = archive.readText('[Content_Types].xml')
+  const links: SlideLinks = { local: !!local, slide: slidePath }
   const parts: Record<string, string> = {}
   const contentTypes: Record<string, string> = {}
   const rels: SlideBundleRel[] = []
   let layoutName: string | undefined
 
   for (const rel of archive.readRels(slidePath).values()) {
-    if (rel.type.endsWith(NOTES_REL)) continue
+    if (
+      local === 'page' &&
+      (rel.type.endsWith(NOTES_REL) || rel.type.endsWith('/2006/relationships/comments'))
+    )
+      continue
     if (rel.targetMode === 'External') {
       rels.push({ id: rel.id, type: rel.type, target: rel.target, external: true })
       continue
     }
+    if (!local && rel.type.endsWith('/comments')) {
+      if (rel.type.endsWith('/2018/10/relationships/comments'))
+        links.authors = archive.readText('ppt/authors.xml') ?? undefined
+      else links.classic = Object.fromEntries(readAuthors(archive))
+    }
     const absolute = resolveTarget(slidePath, rel.target)
     if (rel.type.endsWith(LAYOUT_REL)) {
-      layoutName = layoutNameOf(archive, absolute)
-      rels.push({ id: rel.id, type: rel.type, target: absolute, layout: true })
+      if (!local) layoutName = layoutNameOf(archive, absolute)
+      rels.push({ id: rel.id, type: rel.type, target: absolute, layout: !local })
       continue
     }
-    collectPart(archive, absolute, parts, contentTypes)
+    // another deck does not have the slide a link goes to
+    if (!rel.type.endsWith('/slide') || (!local && absolute !== slidePath))
+      collectPart(archive, absolute, parts, contentTypes, links, ct)
     rels.push({ id: rel.id, type: rel.type, target: absolute })
   }
 
-  let slideSize: { cx: number; cy: number } | undefined
-  try {
-    slideSize = archive.readPresentation().size
-  } catch {
-    /* malformed source presentation: the size is only used for a warning */
-  }
-
+  if (typeof mode === 'string') return { slideXml, rels, parts, contentTypes, links }
   let chain: SlideBundleChain | undefined
   const c = archive.resolveSlideChain(slidePath)
   if (c.layoutPath && c.masterPath) {
     const chainParts: Record<string, string> = {}
     const chainCT: Record<string, string> = {}
     // collectPart walks the rel graph: layout → master → theme + the master's other layouts + media
-    collectPart(archive, c.layoutPath, chainParts, chainCT)
+    collectPart(archive, c.layoutPath, chainParts, chainCT, undefined, ct)
     chain = {
       layoutPath: c.layoutPath,
       masterPath: c.masterPath,
@@ -167,11 +180,12 @@ export function collectSlideBundle(
 
   return {
     slideXml,
+    links,
     rels,
     parts,
     contentTypes,
     layoutName,
-    ...(slideSize ? { slideSize } : {}),
+    slideSize: { ...mode },
     ...(chain ? { chain } : {}),
   }
 }
@@ -231,9 +245,9 @@ function writeParts(
   parts: Readonly<Record<string, string>>,
   contentTypes: Readonly<Record<string, string>>,
   reusable?: ReadonlySet<string>,
+  pathMap = new Map<string, string>(),
 ): Map<string, string> {
   // rels parts follow their owner, so map the owners first
-  const pathMap = new Map<string, string>()
   const taken = new Set<string>()
   for (const sourcePath of Object.keys(parts)) {
     if (sourcePath.includes('/_rels/')) continue
@@ -259,12 +273,15 @@ function writeParts(
     if (!sourceRels) continue
     let relsXml = Buffer.from(sourceRels, 'base64').toString('utf8')
     // rewrite this part's own targets to wherever their parts landed
-    relsXml = relsXml.replaceAll(/Target="([^"]+)"/g, (whole, target: string) => {
-      if (/^[a-z]+:/i.test(target)) return whole
-      const absolute = resolveTarget(sourcePath, target)
-      const mapped = pathMap.get(absolute)
-      return mapped ? `Target="${escapeAttr(relative(targetPath, mapped))}"` : whole
-    })
+    relsXml = relsXml.replaceAll(
+      /Target=(["'])([^"']+)\1/g,
+      (whole, _q: string, target: string) => {
+        if (/^[a-z]+:/i.test(target)) return whole
+        const absolute = resolveTarget(sourcePath, target)
+        const mapped = pathMap.get(absolute)
+        return mapped ? `Target="${escapeAttr(relative(targetPath, mapped))}"` : whole
+      },
+    )
     archive.entries.set(relsPathFor(targetPath), new Uint8Array(Buffer.from(relsXml, 'utf8')))
   }
 
@@ -331,22 +348,46 @@ export function importClipboardParts(
   return writeParts(archive, parts, contentTypes, reusableParts(archive, parts))
 }
 
+/** Write dependency parts under free names (never sharing a part already in the target); source path → written path. */
+export function importSlideParts(
+  archive: PackageArchive,
+  parts: Readonly<Record<string, string>>,
+  contentTypes: Readonly<Record<string, string>>,
+  slidePath?: string,
+  links?: SlideLinks,
+): Map<string, string> {
+  return writeParts(
+    archive,
+    parts,
+    contentTypes,
+    undefined,
+    slidePath && links ? slideTargets(archive, links, slidePath) : undefined,
+  )
+}
+
 export function materializeSlideBundle(
   archive: PackageArchive,
   bundle: SlideBundle,
   slidePath: string,
-  layoutPath: string,
+  layoutPath?: string,
 ): string {
-  const pathMap = writeParts(archive, bundle.parts, bundle.contentTypes)
+  const pathMap = importSlideParts(
+    archive,
+    bundle.parts,
+    bundle.contentTypes,
+    slidePath,
+    bundle.links,
+  )
 
   const relLines = bundle.rels.map((rel) => {
     if (rel.layout) {
-      return `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${escapeAttr(relative(slidePath, layoutPath))}"/>`
+      return `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${escapeAttr(relative(slidePath, layoutPath!))}"/>`
     }
     if (rel.external) {
       return `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${escapeAttr(rel.target)}" TargetMode="External"/>`
     }
     const mapped = pathMap.get(rel.target) ?? rel.target
+    if (rel.type.endsWith('/comments')) renewCommentIds(archive, mapped, slidePath, bundle.links)
     return `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${escapeAttr(relative(slidePath, mapped))}"/>`
   })
   return (
@@ -371,10 +412,10 @@ function ensureContentTypes(
       const override = `<Override PartName="/${targetPath}" ContentType="${contentType}"/>`
       if (!hasContentTypeOverride(ct, targetPath))
         ct = ct.replace('</Types>', () => `${override}</Types>`)
-    } else if (!hasContentTypeDefault(ct, key)) {
+    } else if (!new RegExp(`<Default[^>]*Extension="${key}"`, 'i').test(ct)) {
       ct = ct.replace(
         '</Types>',
-        () => `<Default Extension="${key}" ContentType="${contentType}"/></Types>`,
+        `<Default Extension="${key}" ContentType="${contentType}"/></Types>`,
       )
     }
   }
@@ -432,8 +473,7 @@ function registerMaster(archive: PackageArchive, masterPath: string): boolean {
     Buffer.from(
       presRels.replace(
         '</Relationships>',
-        () =>
-          `<Relationship Id="${rid}" Type="${MASTER_REL_TYPE}" Target="${escapeAttr(relative(PRES_PATH, masterPath))}"/></Relationships>`,
+        `<Relationship Id="${rid}" Type="${MASTER_REL_TYPE}" Target="${escapeAttr(relative(PRES_PATH, masterPath))}"/></Relationships>`,
       ),
       'utf8',
     ),

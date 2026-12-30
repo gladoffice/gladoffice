@@ -18,7 +18,8 @@ export async function insertPieces(
     if (piece.type === 'blank') {
       for (let k = 0; k < piece.count; k++) insertBlankPage(doc, index++, piece.size);
     } else {
-      index += await importFilePages(doc, piece.bytes, index, piece.indices, piece.password);
+      const { bytes, indices, password, name } = piece;
+      index += await importFilePages(doc, bytes, index, indices, password, name);
     }
   }
   return index - at;

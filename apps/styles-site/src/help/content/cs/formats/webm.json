@@ -41,7 +41,7 @@
           "text": "Aplikace [Video](apps/video) přehrává WebM vlastním přehrávačem prohlížeče. WebM nahraný v prohlížeči často nemá v hlavičce délku; aplikace ji zjistí před přehráním."
         },
         {
-          "text": "Ukládá WebM s obrazem VP9, případně VP8, pokud prohlížeč neumí kódovat VP9, a zvukem Opus nebo Vorbis."
+          "text": "WebM pokud možno zachová VP8 nebo VP9. Jinak nejprve zkusí VP9. Zvuk je Opus nebo Vorbis."
         },
         {
           "text": "Při uložení jako MP4 se obraz WebM ve VP9, VP8 nebo AV1 znovu zakóduje jako H.264. Zvuk Opus se převede na AAC."

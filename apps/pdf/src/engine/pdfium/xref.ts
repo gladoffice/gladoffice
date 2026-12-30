@@ -11,6 +11,16 @@ import { concatBytes } from '../text/pdfdoc/bytes';
 const td = new TextDecoder('latin1');
 const te = new TextEncoder();
 
+/** Whether the newest cross-reference is a stream or, as Word writes it, names one. */
+export function hasPackedObjects(bytes: Uint8Array): boolean {
+  const tail = td.decode(bytes.subarray(-1024));
+  const start = /startxref\s+(\d+)\s(?![^]*startxref)/.exec(tail);
+  if (!start) return false;
+  if (/\/XRefStm\s+\d/.test(tail)) return true;
+  const at = Number(start[1]);
+  return /^\s*\d+\s+\d+\s+obj\b/.test(td.decode(bytes.subarray(at, at + 32)));
+}
+
 /**
  * Fill the holes of the only cross-reference table of a fully rewritten file
  * with free entries. Incremental updates (a trailer with /Prev), cross-reference
@@ -74,6 +84,12 @@ export function closeXrefGaps(bytes: Uint8Array): Uint8Array {
   out.set(te.encode(rebuilt), head.length);
   out.set(after, head.length + rebuilt.length);
   return out;
+}
+
+/** The trailer names an Info dictionary that is not in the file. */
+export function lacksInfo(bytes: Uint8Array): boolean {
+  const info = /\/Info (\d+) /.exec(td.decode(bytes.subarray(-1024)))?.[1];
+  return !!info && !td.decode(bytes).includes(`\n${info} 0 obj`);
 }
 
 /**

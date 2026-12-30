@@ -37,7 +37,7 @@
       "text": "Le titre, l’artiste et l’album des commentaires Vorbis sont copiés dans le MP3 ; une pochette ne l’est pas."
     },
     {
-      "text": "Un fichier mono devient un MP3 stéréo ; un fichier de plus de deux canaux ne garde que les deux premiers."
+      "text": "Un fichier mono devient un MP3 stéréo. Le son multicanal est mixé en stéréo."
     }
   ],
   "sections": [

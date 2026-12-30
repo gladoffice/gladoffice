@@ -91,7 +91,7 @@
     {
       "h2": "Zapisywanie i eksportowanie",
       "paragraphs": [
-        "**Do Worda** i **Do PowerPointa** najpierw rozpoznają tekst na tymczasowej kopii każdej strony bez tekstu w języku interfejsu i po angielsku, w 300 dpi. Rozpoznane słowa zastępują obrazy z tej strony w nowym pliku. Oryginalny PDF nie zmienia się. **Do Excela** zachowuje zeskanowane strony bez zmian.",
+        "**Do Worda** i **Do PowerPointa** najpierw rozpoznają tekst na tymczasowej kopii każdej strony, która ma obraz, ale nie ma tekstu, w języku interfejsu i po angielsku, w 300 dpi. W nowym pliku rozpoznane słowa zastępują obrazy i rysunki z tej strony. Oryginalny PDF nie zmienia się. **Do Excela** zachowuje zeskanowane strony bez zmian.",
         "Konwerter nie ma dostępu do czcionek zainstalowanych na urządzeniu. W nowym pliku wpisuje nazwy popularnych czcionek Windows i Mac, więc wiersze mogą się łamać w innych miejscach."
       ]
     },
@@ -131,7 +131,7 @@
     },
     {
       "q": "Czy usuwanie treści jest bezpieczne?",
-      "a": "Tak. Usuwanie treści trwale usuwa tekst i obrazy pod czarnym prostokątem z samego pliku, a nie tylko je zasłania. Możesz to sprawdzić, szukając usuniętych słów w zapisanym PDF. Zakładki, właściwości dokumentu i załączone pliki nie są zmieniane; po wybraniu **Zastosuj** komunikat wymienia miejsca, które nadal zawierają te słowa lub których nie dało się przeszukać. Strona, na której zaznaczenie dotyka czegoś więcej niż zwykłego tekstu i linii, jest zamieniana w obraz. Może pozostać jeden ślad: czcionka w pliku PDF zachowuje kształty wszystkich liter, które zawierała, więc ktoś, kto bada plik, może zobaczyć, jakich liter używał usunięty tekst, ale nie same słowa."
+      "a": "Tak. Usuwanie treści trwale usuwa tekst i obrazy pod czarnym prostokątem z samego pliku, a nie tylko je zasłania. Obejrzyj zapisany PDF. Samo wyszukiwanie nie znajdzie słów na obrazach. Zakładki, właściwości dokumentu i załączone pliki nie są zmieniane; po wybraniu **Zastosuj** komunikat wymienia trafienia i ostrzega o niektórych miejscach, których nie dało się przeszukać. Strona, na której zaznaczenie dotyka czegoś więcej niż zwykłego tekstu i linii, jest zamieniana w obraz. Może pozostać jeden ślad: czcionka w pliku PDF zachowuje kształty wszystkich liter, które zawierała, więc ktoś, kto bada plik, może zobaczyć, jakich liter używał usunięty tekst, ale nie same słowa."
     },
     {
       "q": "Czy polecenie Podpisz tworzy podpis cyfrowy?",

@@ -16,15 +16,20 @@
     },
     {
       "label": "Largest image",
-      "text": "4096 px on the longer side. A larger image is scaled down when it opens.",
-      "src": ["packages/image-editor/src/doc.ts MAX_SIDE", "docs/spec/image-editor.md › Document"]
+      "text": "Desktop Chrome and Edge allow up to 8192 px per side and 50 megapixels in all. Elsewhere the limit is 4096 px per side. Larger images open scaled down.",
+      "src": [
+        "docs/spec/image-editor.md › Document",
+        "packages/image-editor/src/doc.ts editorLimits, fitScale"
+      ]
     },
     {
       "label": "New image",
-      "text": "A start card sets the width and height (up to 4096 px, or one of five presets) and a white or transparent background.",
+      "text": "A start card sets the width and height (up to the limits above, or one of five presets) and a white or transparent background.",
       "src": [
         "docs/spec/image-editor.md › Start card and canvas size",
-        "packages/image-editor/src/locales/en.ts newImage startDrawing transparent"
+        "packages/image-editor/src/locales/en.ts newImage startDrawing transparent",
+        "packages/image-editor/src/doc.ts editorLimits, fitScale",
+        "packages/image-editor/src/StartCard.svelte MAX_SIDE"
       ]
     },
     {
@@ -313,7 +318,7 @@
           ]
         },
         {
-          "text": "AVIF and lossless WebP are written with GladOffice's own encoders in every browser; lossy WebP uses the browser's.",
+          "text": "AVIF and lossless WebP are written with built-in encoders in every browser; lossy WebP uses the browser's.",
           "src": [
             "packages/image-editor/src/formats/avif-encode.ts avifBytes",
             "packages/image-editor/src/formats/webp-lossless.ts",
@@ -321,7 +326,7 @@
           ]
         },
         {
-          "text": "[PSD](formats/psd) writes all of these back, text as Photoshop text layers and shapes as vector shape layers, with a flattened copy for other programs. A text's shadow is saved in its pixels only, so a reopened text no longer has it as a setting. Every other format but GIF saves the image as you see it, flattened.",
+          "text": "[PSD](formats/psd) writes all of these back, text as Photoshop text layers and shapes as vector shape layers, with a flattened copy for other programs. A text's shadow is saved in its pixels only, so a reopened text no longer has it as a setting. GIF, PNG and WebP can keep an animation. Other formats flatten the image.",
           "src": [
             "packages/image-editor/src/formats/psd.ts decodePsd encodePsd",
             "packages/image-editor/src/codec.ts encodeLayers",
@@ -330,17 +335,19 @@
             "docs/spec/image-editor.md › Tools Text (Saving: type layer; the shadow is saved in the pixels only)",
             "docs/spec/image-editor.md › Full image editor › Shape layers (PSD)",
             "packages/image-editor/src/formats/psd-text.ts",
-            "packages/image-editor/src/formats/psd-shape.ts"
+            "packages/image-editor/src/formats/psd-shape.ts",
+            "packages/image-editor/src/codec.ts encodeAnimation"
           ]
         },
         {
-          "text": "[GIF](formats/gif) keeps an animation's frame delays and loop count, with 16 to 256 colours a frame and optional dithering. A picture with plain layers becomes a looping GIF, one frame a visible layer. File › Export layers as images… saves every layer as a PNG in one ZIP.",
+          "text": "[GIF](formats/gif) keeps an animation's frame delays and loop count, with 16 to 256 colours a frame and optional dithering. Saving a still GIF flattens its layers unless you set a frame delay. File › Export layers as images… saves each image layer as a PNG in one ZIP.",
           "src": [
             "packages/image-editor/src/formats/gif.ts encodeGif",
             "docs/spec/image-editor.md › Animation (Formats out)",
             "docs/spec/image-editor.md › Full image editor › Formats (Save options: GIF; Export frames…)",
             "packages/image-editor/src/formats/frames.ts framesZip",
-            "packages/image-editor/src/locales/en.ts exportLayers originalTiming frameDelay"
+            "packages/image-editor/src/locales/en.ts exportLayers originalTiming frameDelay",
+            "packages/image-editor/src/codec.ts encodeAnimation"
           ]
         },
         {
@@ -352,12 +359,13 @@
           ]
         },
         {
-          "text": "[ICO](formats/ico) holds the image at 16, 32, 48 and 256 px, each fitted into a square. [BMP](formats/bmp) is 32-bit and uncompressed. TGA is 32-bit, or 24-bit without transparency, run-length encoded.",
+          "text": "By default, [ICO](formats/ico) holds the image at 16, 32, 48 and 256 px, each fitted into a square. [BMP](formats/bmp) is 32-bit and uncompressed. TGA is 32-bit, or 24-bit without transparency, run-length encoded.",
           "src": [
             "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
             "packages/image-editor/src/formats/bmp.ts encodeBmp",
             "packages/image-editor/src/formats/tga.ts",
-            "apps/web/src/i18n/en.ts saveFormat_tga saveFormat_bmp saveFormat_ico"
+            "apps/web/src/i18n/en.ts saveFormat_tga saveFormat_bmp saveFormat_ico",
+            "packages/image-editor/src/formats/losses.ts icoSizes"
           ]
         }
       ]
@@ -382,10 +390,11 @@
       "h2": "Browser support",
       "list": [
         {
-          "text": "HEIC opens in Safari, and in Chrome or Edge on Windows or macOS. Firefox and most Linux browsers cannot open it.",
+          "text": "HEIC opens in Safari, and in Chrome or Edge on Windows or macOS with HEVC support. Firefox and most Linux browsers cannot open it.",
           "src": [
             "docs/spec/image-editor.md › Formats HEIC in",
-            "packages/image-editor/src/locales/en.ts heicUnsupported"
+            "packages/image-editor/src/locales/en.ts heicUnsupported",
+            "packages/image-editor/src/formats/heic.ts HeicUnsupported"
           ]
         },
         {
@@ -470,14 +479,16 @@
   "faq": [
     {
       "q": "What do AI fill, Remove background and Recognize text download, and from where?",
-      "a": "Each downloads its own files once, from GladOffice's own site, the first time you use it, and then keeps them on your device so it works without a connection. One-click remove fetches about 5 MB (the 2.4 MB U²-Net model and its runtime), AI fill about 14 MB for the MI-GAN model and the same runtime, and Recognize text its engine and the file of the language you picked, about 0.4 to 3 MB each. A progress bar shows the download.",
+      "a": "Each downloads its own files once, from GladOffice's own site, the first time you use it, and then keeps them on your device so it works without a connection. One-click remove fetches about 5 or 7 MB (the 2.4 MB U²-Net model and its runtime), AI fill about 14 MB for the MI-GAN model and the same runtime. Recognize text downloads its engine and language files for English and the language you picked. A progress bar shows the download.",
       "src": [
         "docs/spec/architecture.md › Heavy files on use (cutout/<hash>/, ort/<hash>/, pdf/tessdata/)",
-        "docs/spec/editors/design-slide-tools.md › Remove Background (Downloads about 5 MB, once)",
         "packages/cutout/src/locales/en.ts firstUse downloading",
         "docs/spec/image-editor.md › Tools (Content-aware fill, AI mode: about 14 MB)",
         "docs/spec/image-editor.md › Recognize text (Engine)",
-        "apps/pdf/assets/tessdata/*.traineddata.gz (0.42 to 2.96 MB)"
+        "apps/pdf/assets/tessdata/*.traineddata.gz (0.42 to 2.96 MB)",
+        "packages/cutout/src/RemoveBackgroundDialog.svelte firstUseSize",
+        "packages/ocr/src/browser-assets.ts recognition core",
+        "packages/i18n/src/ocr-languages.ts ocrLanguagesWith"
       ]
     },
     {

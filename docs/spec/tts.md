@@ -371,7 +371,7 @@ the dialog changes nothing`, `insert speech loads the dialog on use only`; E2E
 - **Audio** (`packages/audio-core/src/ops.ts`, group `edit`): `tts { text, voice?, speed?,
 lang?, track?, at?, name? }` speaks `text` and inserts it as `insertSound` inserts a
   sound (at `at`, default the cursor; a document without tracks gets a track named `name`,
-  default "Speech"); `voice` is a voice id (the schema lists them), `speed` 0.5 to 2,
+  default "Speech"); `voice` is a voice id (the schema lists them; another is refused), `speed` 0.5 to 2,
   `lang` `zh` or `en` (default: from the text). The speech is made before the batch runs by
   the host's `speak` (`AudioOpEnv.speak`): in the app `@gladoffice/tts/client` (loaded with
   the first `tts` op; each chunk made is reported as the call's progress, agent-rpc.md, Long

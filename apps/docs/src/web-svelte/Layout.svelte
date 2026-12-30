@@ -7,7 +7,7 @@
   import type { SectionSettings, TextboxDisplay } from '@gladoffice/docx-engine'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { closeHistory } from '@tiptap/pm/history'
-  import { runUiOps } from '@gladoffice/docs-core/ai/ops'
+  import { runUiOps } from '@gladoffice/docs-core/ai/ui-ops'
   import {
     insertPageBreak,
     insertColumnBreak,

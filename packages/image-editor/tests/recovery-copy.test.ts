@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 // What a recovery copy holds and what a tab restored from it saves (docs/spec/image-editor.md,
 // Recovery copies).
+import { writePsdUint8Array } from 'ag-psd'
 import { fireEvent } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorCapture, EditorHandle, OfficeFile } from '@gladoffice/platform'
@@ -9,15 +10,19 @@ import { encodePng } from '@gladoffice/platform/png'
 import { adjustmentDef } from '../src/adjust/registry'
 import { decode, recoveryBytes, saveBytes, type SaveType } from '../src/codec'
 import { docFrom, makeLayer, PictureDoc } from '../src/doc'
-import { ownParts } from '../src/formats/carry'
+import { ownParts, withOwnParts } from '../src/formats/carry'
 import { gifFrames } from '../src/formats/gif-frames'
 import { readPngInfo } from '../src/formats/png-info'
+import { decodePsd } from '../src/formats/psd'
+import { composite } from '../src/layers/composite'
 import { decodeTga, encodeTga } from '../src/formats/tga'
 import { decodeTiff } from '../src/formats/tiff'
+import { addAdjustmentLayer, addMask, groupLayer } from '../src/layers/model'
 import type { Layer } from '../src/pixels'
+import { baseStyle } from '../src/text/runs'
 import { mountEditor } from '../src/shell.svelte'
 import { ascii, exifBlock, icc, jpegFile, page, tiffBlock, XMP_PACKET } from './file-parts'
-import { at, found, press, solid, stubBrowser } from './harness'
+import { at, clickMenu, found, press, solid, stubBrowser } from './harness'
 
 vi.mock('@gladoffice/fonts', () => ({ ensureFont: vi.fn() }))
 // the default tools, not Pixel art's, on a small picture
@@ -100,6 +105,69 @@ async function layered(file?: OfficeFile) {
 /** the copy as the shell stores it */
 const stored = ({ rev: _, ...file }: EditorCapture): OfficeFile => file
 
+it.each([
+  ['name', 'layer-rename'],
+  ['opacity', 'opacity-field'],
+  ['text', 'font-size'],
+  ['stroke', 'text-stroke'],
+  ['style', 'style-slider="dropShadow.distance"'],
+  ['adjustment', 'adjust-ok'],
+  ['imageSize', 'size-width'],
+  ['canvasSize', 'canvas-width'],
+])('confirming %s untouched keeps the opened PSD byte for byte', async (part, selector) => {
+  const { doc } = adjusted()
+  const layer = doc.layers[0]!
+  layer.name = 'Pier '
+  layer.opacity = 0.536
+  layer.style = { dropShadow: { color: '#102030', opacity: 65, angle: 73, distance: 3, size: 2 } }
+  const style = baseStyle({ font: 'Inter', size: 12.75, bold: false, color: '#123456' })
+  const runs = [
+    { text: 'Pi', style: { ...style, size: 48 } },
+    { text: 'er', style },
+  ]
+  layer.text = {
+    spec: { ...style, value: 'Pier', runs, x: 0, y: 0, box: { extra: {}, css: '' } },
+    box: [0, 0, 4, 4],
+  }
+  doc.layers[2]!.adjustment!.values.level = 91
+  const mimeType = 'image/vnd.adobe.photoshop'
+  const bytes = await saveBytes(doc, mimeType, undefined, undefined)
+  const { handle, $ } = await openTab({ ...picture(), name: 'pier.psd', mimeType, bytes })
+  const row = await found($, '[data-pe-layer="0"] .pe-layer-name')
+  await fireEvent.click(row)
+  if (part === 'name') await fireEvent.dblClick(row)
+  if (part === 'text' || part === 'stroke') await press('t')
+  if (part === 'stroke') {
+    const canvas = await found($, '[data-pe-canvas]')
+    const at = { clientX: 200, clientY: 150, button: 0, pointerId: 1 }
+    await fireEvent.pointerDown(canvas, { ...at, buttons: 1 })
+    await fireEvent.pointerUp(canvas, at)
+    await found($, '[data-pe-text]')
+  }
+  if (part === 'style') await fireEvent.click(await found($, '[data-pe-layer-style]'))
+  if (part === 'adjustment') await fireEvent.dblClick(await found($, '[data-pe-layer="2"]'))
+  if (part === 'imageSize' || part === 'canvasSize') {
+    await clickMenu($, 'image')
+    await fireEvent.click(await found($, `[data-pe-command-${part}]`))
+  }
+  const field = await found<HTMLInputElement>($, `[data-pe-${selector}]`)
+  if (part === 'text') expect(field.value).toBe('')
+  field.focus()
+  if (part === 'adjustment') await fireEvent.click(field)
+  else await press('Enter', {}, field)
+  field.blur()
+  await vi.dynamicImportSettled()
+  expect(await handle.save()).toMatchObject({ rev: 0, bytes })
+  if (part === 'text') {
+    await fireEvent.input(field, { target: { value: '48' } })
+    await fireEvent.change(field)
+    const changed = await handle.save()
+    const back = await decode(new Blob([changed.bytes.slice()]), { bytes: changed.bytes })
+    expect(back.layers![0]!.text!.spec.size).toBe(48)
+    expect(back.layers![0]!.text!.spec.runs).toBeUndefined()
+  }
+})
+
 describe('a tab restored from its recovery copy', () => {
   it('shows the layers and saves in the format its name says, asking nothing', async () => {
     const { copy } = await layered(picture())
@@ -138,26 +206,62 @@ describe('a tab restored from its recovery copy', () => {
     expect(at(decodeTga(copy.bytes), 20, 15)).toEqual(black)
   })
 
-  it('says once which adjustment layers came back as pixels, as a PSD cannot hold them', async () => {
+  it('reopens Temperature and tint with its saved values', async () => {
     const { doc, warm } = adjusted()
-    for (const [name, type] of [
-      ['picture.tga', 'image/x-tga'],
-      ['picture.psd', 'image/vnd.adobe.photoshop'],
-    ] as const) {
-      const bytes = await recoveryBytes(doc, type, undefined, undefined)
-      const tab = await openTab({ ...picture(), name, mimeType: type, bytes })
+    warm.adjustment!.values.temperature = 53
+    const mimeType = 'image/vnd.adobe.photoshop'
+    const bytes = await recoveryBytes(doc, mimeType, undefined, undefined)
+    const tab = await openTab({ ...picture(), name: 'picture.psd', mimeType, bytes })
+    await fireEvent.dblClick(await found(tab.$, '[data-pe-layer="1"]'))
+    const field = await found<HTMLInputElement>(tab.$, '[data-pe-slider="temperature"]')
+    expect(field.value).toBe('53')
+    // nothing to say where every layer came back
+    expect(tab.$('.pe-notice')!.hidden).toBe(true)
+    expect(tab.onSaveAsFirst).not.toHaveBeenCalled()
+  })
+
+  const pixels = 'These adjustment layers were saved as pixels in the PSD: '
+
+  it('Save As PSD names the adjustments written as pixels from a TGA', async () => {
+    noCanvas()
+    const { handle, $ } = await openTab(picture())
+    await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
+    await fireEvent.click(await found($, '[data-pe-adjustment-desaturate]'))
+    await found($, '[data-pe-layer="1"]')
+    const copy = await handle.save({ format: 'psd', copy: true })
+    expect(copy.notices).toEqual([pixels + 'Desaturate'])
+  })
+
+  it('Save names the adjustments written as pixels in the PSD', async () => {
+    const { doc } = adjusted()
+    const mimeType = 'image/vnd.adobe.photoshop'
+    const bytes = await recoveryBytes(doc, mimeType, undefined, undefined)
+    const { handle, $ } = await openTab({ ...picture(), name: 'picture.psd', mimeType, bytes })
+    const { notices, ...file } = await handle.save()
+    expect(notices).toEqual([pixels + 'Warm'])
+    handle.saved!(file)
+    expect((await handle.save({ format: 'psd' })).notices).toBeUndefined()
+    await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
+    await fireEvent.click(await found($, '[data-pe-adjustment-desaturate]'))
+    await found($, '[data-pe-layer="3"]')
+    expect((await handle.save()).notices).toEqual([pixels + 'Desaturate and Warm'])
+  })
+
+  it('names the pixel layers from an older copy or an unknown adjustment', async () => {
+    const { doc } = adjusted()
+    const psd = await saveBytes(doc, 'image/vnd.adobe.photoshop', undefined, undefined)
+    const old = { file: new Uint8Array(), chosen: [], timing: [], flattened: ['Warm'] }
+    const newer = { ...old, adjustments: [{ index: 1, adjustment: { id: 'future', values: {} } }] }
+    for (const own of [old, newer]) {
+      const tab = await openTab({ ...picture(), bytes: withOwnParts(psd, own) })
       await vi.waitFor(() =>
         expect(tab.$('.pe-notice')?.textContent).toContain(
           'Restored from a recovery copy. These adjustment layers are now pixels: Warm',
         ),
       )
-      expect(tab.onSaveAsFirst).not.toHaveBeenCalled()
       expect(tab.layers()).toBe(3)
+      expect(tab.$('[data-pe-layer="1"]')!.dataset.peLayerKind).toBe('pixels')
     }
-    // nothing to say where every layer came back
-    doc.layers.splice(doc.layers.indexOf(warm), 1)
-    const bytes = await recoveryBytes(doc, 'image/x-tga', undefined, undefined)
-    expect((await decode(new Blob([bytes.slice()]), { bytes })).flattened).toBeUndefined()
   })
 
   it('keeps the layers and the name of a picture never saved', async () => {
@@ -204,6 +308,90 @@ const holds = (b: Uint8Array, part: string) => Buffer.from(b).includes(part)
 const noCanvas = () => vi.stubGlobal('OffscreenCanvas', undefined)
 
 describe('recoveryBytes', () => {
+  it('recovers a masked adjustment with clipping, blend and opacity without changing PSD export', async () => {
+    noCanvas()
+    const psd = 'image/vnd.adobe.photoshop'
+    const clipped = writePsdUint8Array(
+      {
+        width: 4,
+        height: 4,
+        children: [
+          { imageData: solid(4, 4, [190, 70, 30, 128]) },
+          {
+            clipping: true,
+            adjustment: { type: 'invert' },
+            mask: { imageData: solid(4, 4, [133, 133, 133, 255]) },
+          },
+        ],
+      },
+      { noBackground: true },
+    )
+    const mask = decodePsd(clipped).layers[1]!.mask!
+    expect(at(mask.pixels, 0, 0)).toEqual([133, 133, 133, 128])
+    for (const id of ['temperatureTint', 'hslRanges', 'desaturate']) {
+      const doc = new PictureDoc(4, 4, solid(4, 4, [190, 70, 30, 255]))
+      const values = adjustmentDef(id)!.defaults({} as never)
+      if (id === 'temperatureTint') Object.assign(values, { temperature: 53, tint: -27 })
+      if (id === 'hslRanges') values.reds = { hue: 80, saturation: 15, lightness: -21 }
+      const layer = addAdjustmentLayer(doc, id, values, id)
+      layer.mask = makeLayer(mask.pixels, '')
+      layer.opacity = 0.53
+      layer.blend = 'multiply'
+      const before = composite(doc.layers, 4, 4)
+      const exported = await saveBytes(doc, psd, undefined, undefined)
+      expect(ownParts(exported)).toBeUndefined()
+      const { doc: back, decoded } = await restored(doc, psd)
+      expect(decoded.flattened).toBeUndefined()
+      expect(back.layers[1]).toMatchObject({
+        kind: 'adjustment',
+        adjustment: { id, values },
+        opacity: 0.53,
+        blend: 'multiply',
+      })
+      expect(back.layers[1]!.mask!.pixels).toEqual(mask.pixels)
+      expect(composite(back.layers, 4, 4)).toEqual(before)
+      expect(await saveBytes(back, psd, undefined, undefined)).toEqual(exported)
+    }
+  })
+
+  it('a PSD recovery copy keeps the exact layer opacity', async () => {
+    const doc = twoLayers()
+    doc.layers[1]!.opacity = 0.5
+    const { doc: back } = await restored(doc, 'image/vnd.adobe.photoshop')
+    expect(back.layers[1]!.opacity).toBe(0.5)
+  })
+
+  it('a grouped Background keeps its pixels under Desaturate', async () => {
+    noCanvas()
+    const doc = new PictureDoc(4, 4, solid(4, 4, white))
+    groupLayer(doc, 'Group')
+    doc.active = 0
+    doc.addLayer(solid(4, 4, black), 'Black')
+    addAdjustmentLayer(doc, 'desaturate', {}, 'Desaturate')
+    doc.addLayer(solid(4, 4, white), 'Top', 'newLayer', 4)
+    const { doc: back } = await restored(doc, 'image/x-tga')
+    expect(at(back.layers[0]!.pixels, 0, 0)).toEqual(white)
+    expect(back.layers[2]!.adjustment!.id).toBe('desaturate')
+    expect(back.layers.map((l) => l.parent === back.layers[3]!.id)).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+    ])
+  })
+
+  it('50% red over white stays white after Desaturate and Threshold at 166', async () => {
+    noCanvas()
+    const doc = twoLayers()
+    doc.layers[1]!.opacity = 0.5
+    addMask(doc, 1)
+    addAdjustmentLayer(doc, 'desaturate', {}, 'Desaturate')
+    addAdjustmentLayer(doc, 'threshold', { level: 166 }, 'Threshold')
+    const { decoded } = await restored(doc, 'image/x-tga')
+    expect(at(decoded.pixels, 0, 0)).toEqual(white)
+  })
+
   it('keeps texts, masks, groups, blend modes, opacity, hidden and locked layers, and adjustments', async () => {
     noCanvas()
     const doc = new PictureDoc(40, 30, solid(40, 30, white))
@@ -242,7 +430,7 @@ describe('recoveryBytes', () => {
     expect(written!.parent).toBe(folder!.id)
     expect(folder).toMatchObject({ kind: 'group', folded: true })
     expect(masked!.blend).toBe('multiply')
-    expect(masked!.opacity).toBeCloseTo(0.5, 2)
+    expect(masked!.opacity).toBe(0.5)
     expect(at(masked!.mask!.pixels, 3, 3)).toEqual(black)
     expect(hidden).toMatchObject({ visible: false, locked: true })
     expect(at(hidden!.pixels, 3, 3)).toEqual(red)

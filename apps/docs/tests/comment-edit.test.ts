@@ -131,6 +131,43 @@ describe('CommentsPanel editing', () => {
     editor.destroy()
   })
 
+  it('shows when a comment was written on the clock of its reader', () => {
+    const editor = makeEditor()
+    const zone = process.env.TZ
+    const shown = (TZ: string) => {
+      process.env.TZ = TZ
+      const written = { author: 'A', text: 'note', date: '2021-05-20T10:57:00Z' }
+      const { unmount, container } = render(CommentsPanel, {
+        comments: [
+          { ...written, id: 'c1', dateUtc: '2021-05-20T02:57:00Z' },
+          { ...written, id: 'c2' },
+        ] as CommentInfo[],
+        docNode: editor.state.doc,
+        composing: false,
+        onSubmitNew: noop,
+        onReply: noop,
+        onEdit: noop,
+        onResolve: noop,
+        onCancelNew: noop,
+        onDelete: noop,
+        onClose: noop,
+        lang: 'de',
+      })
+      const dates = [...container.querySelectorAll('.comment-date')].map((el) => el.textContent)
+      void unmount()
+      container.remove()
+      return dates
+    }
+    try {
+      expect(shown('Asia/Shanghai')).toEqual(['20.05.2021, 10:57', '20.05.2021, 10:57'])
+      expect(shown('America/New_York')).toEqual(['19.05.2021, 22:57', '20.05.2021, 10:57'])
+    } finally {
+      if (zone === undefined) delete process.env.TZ
+      else process.env.TZ = zone
+      editor.destroy()
+    }
+  })
+
   it('shows comment dates in the UI language', () => {
     const editor = makeEditor()
     const date = '2026-01-02T03:04:00Z'
@@ -147,15 +184,7 @@ describe('CommentsPanel editing', () => {
       onClose: noop,
       lang: 'de',
     })
-    expect(container.querySelector('.comment-date')!.textContent).toBe(
-      new Date(date).toLocaleString('de-DE', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-    )
+    expect(container.querySelector('.comment-date')!.textContent).toBe('02.01.2026, 03:04')
     void unmount()
     container.remove()
     editor.destroy()

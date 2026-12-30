@@ -7,6 +7,7 @@ export default {
   previousMonth: 'Předchozí měsíc',
   nextMonth: 'Další měsíc',
   noEvents: 'Žádné události',
+  todosLeftOut: 'Úkoly v tomto souboru, které se nezobrazují ani neexportují: {count}',
   noContacts: 'Žádné kontakty',
   untitled: '(bez názvu)',
   allDay: 'Celý den',

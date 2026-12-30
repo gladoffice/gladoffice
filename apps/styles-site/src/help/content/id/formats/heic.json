@@ -49,7 +49,7 @@
       "h2": "Cara aplikasi Gambar menangani HEIC",
       "list": [
         {
-          "text": "Membuka gambar utama dalam ukuran penuh hingga 4096 px pada sisi terpanjang, dengan ubin digabung serta rotasi, pencerminan, dan pemangkasan foto diterapkan."
+          "text": "Membuka gambar utama dengan ubin digabung serta rotasi, pencerminan, dan pemangkasan foto diterapkan. Batas ukuran di Chrome dan Edge desktop: 8192 px per sisi, total 50 megapiksel. Di tempat lain: 4096 px per sisi."
         },
         {
           "text": "Tidak menulis HEIC. Simpan menulis PNG di samping berkas asli; File › Simpan Sebagai… menawarkan JPEG dan format lain."

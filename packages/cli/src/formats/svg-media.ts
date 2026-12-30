@@ -24,12 +24,12 @@ export async function pdfFile(
   project: Project,
   time: number,
   env: NodeJS.ProcessEnv,
-): Promise<{ bytes: Uint8Array; warnings: Warning[] }> {
+): Promise<{ bytes: Uint8Array; warnings: Warning[]; pagePt: { width: number; height: number } }> {
   const [{ exportPdf }, { translate }] = await Promise.all([
     import('@gladoffice/svg/io/pdf-export'),
     import('@gladoffice/svg/i18n'),
   ])
-  const { bytes, notices } = await exportPdf(project, {
+  const { bytes, notices, pagePt } = await exportPdf(project, {
     timeMs: time,
     text: await svgTextOutlines(project, env),
   })
@@ -37,7 +37,7 @@ export async function pdfFile(
     code: 'pdf_export',
     message: translate('en', key, vars),
   }))
-  return { bytes, warnings }
+  return { bytes, warnings, pagePt }
 }
 
 /** Video, GIF and frames need something that moves, as the Export dialog says. */

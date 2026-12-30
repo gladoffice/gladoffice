@@ -53,7 +53,7 @@
           "text": "Macro trong tệp `.docm`, `.xlsm` và `.pptm` không bao giờ chạy. Lưu hoặc Lưu dưới dạng với cùng định dạng hỗ trợ macro sẽ giữ nguyên chúng."
         },
         {
-          "text": "Lưu ở bất kỳ định dạng nào khác, kể cả PDF, sẽ bỏ macro. Trước khi ghi tệp, danh sách định dạng hiển thị **Macro không được lưu trong định dạng này.**"
+          "text": "Các định dạng `.gladdoc` và `.gladsheet` cũng giữ macro. PDF thì bỏ macro. Danh sách loại tệp có thể hiển thị **Định dạng này không lưu macro.**"
         }
       ]
     },

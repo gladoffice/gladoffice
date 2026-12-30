@@ -14,15 +14,16 @@ import {
   type Page,
 } from '@gladoffice/artboard/model'
 import {
+  animOfIds,
   elementSpid,
   patchSlideTimingXml,
   setSlideAnimations,
-  setSlideTransition,
+  setSlideTransitionOptions,
   type OpenedPptx,
   type SlideAnimation,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
-import { NATIVE_TRANSITIONS, P14, P15 } from './transitions'
+import { NATIVE_TRANSITIONS, P14, P15, setPlainTransition } from './transitions'
 import { irisPreset, keptPreset, splitSub, wheelSub } from './anim-presets'
 import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { splitTriggers, withoutTriggers } from './triggers'
@@ -201,8 +202,12 @@ function timing(
     return ok
   })
   /** the shape whose click starts an effect; one that is gone leaves a plain click step */
-  const startedBy = ({ trigger, clickOn }: ElementAnimation) =>
-    trigger === 'click' && clickOn !== undefined ? spidOf(clickOn) : undefined
+  const startedBy = ({ trigger, clickOn }: ElementAnimation) => {
+    if (trigger !== 'click' || clickOn === undefined) return undefined
+    const spid = spidOf(clickOn)
+    if (spid === null) note('trigger')
+    return spid ?? undefined
+  }
   const items = played.map((item, index) => ({ ...item, index, on: startedBy(item.animation) }))
   const starters = [
     ...new Set(
@@ -295,13 +300,25 @@ function timing(
             shaped ??
             // the engine writes its shrink as id 30, Float Out in LibreOffice's table
             (animation.effect === 'shrink-turn' ? { cls: 'exit', id: 31, sub: 0 } : null))
-    if (named) effect.preset = named
+    const native = named && animOfIds(named)
+    if (native && named.cls !== 'path') delete effect.direction
+    // an effect the engine has no writer for is written as ours, under the preset's ids
+    else if (named) effect.preset = named
+    if (native) Object.assign(effect, native)
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
       const build = chartBuild(effect, chart, Number(animation.params?.stagger ?? 60) || 0)
       if (animation.sound !== undefined) sounds.set(build[0]!, animation.sound)
       out.push(...build)
       continue
     }
+    const step = animation.params?.chartStep
+    if (chart && step === 'gridLegend') effect.chart = { step }
+    if (chart && (step === 'ptInSeries' || step === 'ptInCategory'))
+      effect.chart = {
+        step,
+        series: Number(animation.params!.series),
+        category: Number(animation.params!.category),
+      }
     const [head, ...rest] = paragraphs ?? []
     const lead = head === undefined ? effect : { ...effect, paragraph: head }
     if (animation.sound !== undefined) sounds.set(lead, animation.sound)
@@ -325,8 +342,9 @@ function timing(
 /** PowerPoint's three transition speeds, nearest to the duration */
 const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
 
-/** the shape an element was written as, its first when it is several */
-type SpidOf = (id: string) => number | undefined
+/** The shape an element was written as, its first when it is several; null when the master
+ * draws it, as PowerPoint starts no effect by a click on that. */
+type SpidOf = (id: string) => number | null | undefined
 
 /**
  * The slide's main sequence, and those that clicks on objects start, from these animated
@@ -413,14 +431,9 @@ export function writeTransition(
   const nearest = effect ? TRANSITIONS[effect]?.pptx : undefined
   const native = effect ? NATIVE_TRANSITIONS[effect] : undefined
   if (effect && nearest?.lossy) note(effect)
-  type Kind = Parameters<typeof setSlideTransition>[1]
-  setSlideTransition(
+  setPlainTransition(
     live,
-    effect === 'uncover'
-      ? 'pull'
-      : nearest?.lossy || native
-        ? (nearest!.effect as Kind)
-        : ((effect ?? 'none') as Kind),
+    effect === 'uncover' ? 'pull' : nearest?.lossy || native ? nearest!.effect : effect,
   )
   // the effect options PowerPoint has: a side (its dir is the way the move goes, away from
   // the side the new page comes from) and a fade through black
@@ -430,9 +443,9 @@ export function writeTransition(
       /(<p:transition\b[^>]*>)<p:(fade|wipe|push|cover|pull)\b[^>]*\/>/,
       (_m, open: string, kind: string) => `${open}<p:${kind}${options}/>`,
     )
-  // p14:dur is an unsigned int of ms
-  const ms = transition ? Math.max(0, Math.round(transition.duration)) : 0
   if (native && transition) {
+    // p14:dur is an unsigned int of ms
+    const ms = Math.max(0, Math.round(transition.duration))
     const spd = speed(transition.duration)
     live.bodySuffix = live.bodySuffix.replace(
       /<p:transition\b([^>]*)>([\s\S]*?)<\/p:transition>/,
@@ -443,20 +456,15 @@ export function writeTransition(
         `</mc:Choice><mc:Fallback><p:transition${attrs} spd="${spd}">${inner}</p:transition></mc:Fallback>` +
         '</mc:AlternateContent>',
     )
-  }
-  if (effect === 'morph' && transition)
-    // PowerPoint's p159 namespace (2015/09), and the morph's own duration
-    live.bodySuffix = live.bodySuffix
-      .replace(
+  } else if (transition) {
+    // PowerPoint's p159 namespace (2015/09)
+    if (effect === 'morph')
+      live.bodySuffix = live.bodySuffix.replace(
         'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/main"',
         'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main"',
       )
-      .replace(/(<p:transition\b[^>]*\bp14:dur=")\d+"/, `$1${ms}"`)
-  if (transition)
-    live.bodySuffix = live.bodySuffix.replace(
-      /<p:transition\b(?![^>]*\bspd=)/,
-      `<p:transition spd="${speed(transition.duration)}"`,
-    )
+    setSlideTransitionOptions(live, { durationMs: transition.duration })
+  }
   // the page's sound, also without a transition (docs/spec/sound-effects.md)
   writeTransitionSound(opened, live, sound)
 }

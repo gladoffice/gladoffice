@@ -15,8 +15,8 @@ Both need one local program, the **agent connector**: the MCP server, the `live`
 commands, the file tools and the `bridge-host` native-messaging relay. Today it is the
 code in `packages/cli`. The `gladoffice` command line as a product of its own is
 optional; the connector is what users must be able to install. Target: ready for the
-Alpha release. The desktop app ships in the Alpha release for Linux and Windows (macOS in
-the Beta release; [desktop.md](desktop.md)), so its connector part ships with it
+Alpha release. The desktop app ships in the Alpha release
+([desktop.md](desktop.md)), so its connector part ships with it
 ([Alpha scope](#alpha-scope)).
 
 ## Why a local program
@@ -337,6 +337,8 @@ refused`, `packages/cli/tests/live.test.ts`).
 - **Reads are allowed.** Read tools read the file on disk; when that file is open with
   unsaved changes, the answer adds the warning `open_in_app_unsaved` (the disk copy is
   older than what the user sees; read the tab with `live_tab_inspect` instead).
+- **A package folder whose last save was cut off** is read with the warning `save_cut_off`
+  ([gladdoc.md](gladdoc.md), Opened after a cut-off save).
 - **Open in an Office program** (2026-12-24). A written file with the lock file of Word, Excel or
   PowerPoint (`~$` before the name; Word puts it in place of a long name's first two letters) or
   LibreOffice (`.~lock.<name>#`) beside it gives the warning `open_in_office`: the program shows
@@ -506,7 +508,14 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
 - **A folder that refuses the write.** An output, or a folder made for it, that the system
   refuses (read-only folder or drive, no permission) fails with `not_writable` (exit 2), naming
   the file asked for (`an output in a read-only folder is refused by its own name, not a temporary
-one`, `packages/cli/tests/fs-out.test.ts`).
+one`, `packages/cli/tests/fs-out.test.ts`). So does a file that is write-protected itself (no
+  write permission for anyone): the write is a rename, which asks the folder only (`a
+write-protected file is refused by name and stays as it was`, `packages/cli/tests/write-checked.test.ts`).
+- A folder used as a regular file fails with exit 2, `invalid_file` on input and
+  `not_writable` on forced output (`sheet refuses a folder as a regular file`).
+  Running out of space during a save gives `not_writable` (exit 2) and names the requested
+  path (`a full disk leaves the workbook intact and reports the output path`).
+  Both tests are in `packages/cli/tests/fs-atomic.test.ts`.
 - **A file changed since it was read** (2026-12-24). No write replaces a file the command read
   that another program has changed or deleted since: a second command, Word, a sync. The app does
   the same for its Save (shell.md, Saving). `read-files.ts` keeps the hash of the bytes each
@@ -524,7 +533,18 @@ one`, `packages/cli/tests/fs-out.test.ts`).
     may be from before that edit. It is no refusal, as parallel appends and cell edits are
     harmless and the server cannot tell which numbers a call means. A call the client cancelled
     while it waited is not run, as the client may send it again.
-  - Tests in `packages/cli/tests/stale-writes.test.ts`: `an edit of a file another program saved
+  - **Between two commands** nothing is remembered, so `read` of `docs`, `sheet`, `slides`, `pdf`
+    and `design` answers `detail.fingerprint`, the first 16 hex digits of the SHA-256 of the file it
+    read, and `apply` takes it back (`--fingerprint`, MCP `fingerprint`): a file that has changed
+    since is refused with the same `stale` before any op runs. Only the first time the command
+    reads the file counts: what it reads back after its own write is another version. It is
+    optional, and an edit makes another version of the file too, so the next edit that uses it
+    needs a new read. A package folder has none, as it is no one file: its read gives no fingerprint and an `apply` with one is refused
+    (`invalid_argument`). One wrapper does it for every command that lists the option
+    (`fingerprint.ts`).
+  - Tests in `packages/cli/tests/stale-writes.test.ts`: `<kind> apply takes the file its read named
+and refuses another version of it`, `names a .gladdoc and a .gladsheet file, and a folder has none`,
+    `is an argument of the five MCP tools that edit such a file`, `an edit of a file another program saved
 meanwhile is refused as stale and writes nothing`, `a docx, a cleaned file and a file deleted
 meanwhile are refused too`, `a file saved again unchanged, another --out and a second write are
 no conflict`, `a package folder one of whose files changed since it was read is not written at
@@ -553,6 +573,8 @@ cut-out ops, which the command line refuses`, apps/web/tests/control.test.ts). `
   exit 0 with their findings and `detail.counts`; a script gates on `counts.error`, or
   passes `--fail-on error|warning|info` and the checker exits 5 when a finding reaches
   that level, the output unchanged ([ai.md](ai.md#checks-for-scripts-and-ci-owner-decision-2026-11-24)).
+- SIGINT and SIGTERM wait for the save to finish (`a signal during a save leaves no temporary file`).
+- On Linux, EPIPE changes only success to 141 (128 + SIGPIPE, `a closed pipe ends quietly`).
 
 Every error code has exactly one exit code (`EXIT_CODES`, `packages/cli/src/result.ts`;
 a `CliError` takes its exit code from it, so a code never sits under two):

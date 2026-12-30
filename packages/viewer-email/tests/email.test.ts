@@ -38,6 +38,32 @@ test('encoded headers and a quoted-printable body decode', () => {
   expect(message.attachments).toEqual([])
 })
 
+test('multipart bodies and attachments keep their original line endings', () => {
+  const encode = new TextEncoder()
+  const file = 'one\ntwo\r\nthree\n'
+  const message = parseEml(
+    encode.encode(
+      [
+        'Content-Type: multipart/mixed; boundary=part',
+        '',
+        '--part',
+        'Content-Type: text/plain; charset=windows-1252',
+        'Content-Transfer-Encoding: quoted-printable',
+        '',
+        'Price\n=8010',
+        '--part',
+        'Content-Type: text/plain',
+        'Content-Disposition: attachment; filename=list.txt',
+        '',
+        file,
+        '--part--',
+      ].join('\n'),
+    ),
+  )
+  expect(message.text).toBe('Price\n€10')
+  expect([...message.attachments[0]!.bytes]).toEqual([...encode.encode(file)])
+})
+
 const multipart = crlf([
   'From: ann@example.com',
   'To: bob@example.com',

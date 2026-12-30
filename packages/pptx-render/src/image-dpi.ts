@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { Buffer } from 'buffer'
 /**
  * Image resolution tag (PNG pHYs / JPEG JFIF density, EXIF X/YResolution when JFIF
  * declares none) read from a base64 data URL or raw bytes.

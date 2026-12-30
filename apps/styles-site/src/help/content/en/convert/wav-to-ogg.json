@@ -68,8 +68,11 @@
       "src": ["packages/audio-core/src/encoders/opus.ts resampleStereo 48000"]
     },
     {
-      "text": "A mono WAV becomes stereo; a WAV with more than two channels keeps the first two.",
-      "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
+      "text": "A mono WAV becomes stereo. Surround sound is mixed to stereo.",
+      "src": [
+        "apps/audio/src/encode/stereo.ts stereo",
+        "packages/audio-core/src/resample.ts remap, WEIGHTS"
+      ]
     },
     {
       "text": "The sound inside is Opus, not Vorbis: check that your game engine or player plays Ogg Opus.",

@@ -20,6 +20,7 @@ import {
   widthPassGate,
   type BlockBox,
   type ColumnBlockPlacement,
+  type FloatBox,
   type FloatFlowPatch,
   type FloatSplitPatch,
   type FloatVShiftPatch,
@@ -29,6 +30,7 @@ import {
   type SectionHfHeights,
   type WidthPassState,
 } from '@gladoffice/docs-core/pagination'
+import { DOC_CSS_COMMITTED_EVENT } from '@gladoffice/docs-core/editor/cjk-punct-shrink'
 import { setColumnLayout } from '@gladoffice/docs-core/editor/column-layout'
 import type { ViewMode } from './doc-state'
 import {
@@ -171,8 +173,10 @@ export function applyBlockPatches(input: BlockPatchesInput): boolean {
 /** What the per-block layout specs read from mountPagination and its pass. */
 interface LayoutSpecsInput {
   blocks: BlockBox[]
+  floats: FloatBox[]
   slices: PageSlice[]
   secList: SectionInfo[] | null
+  ends: ReadonlySet<Node | null> | undefined
   hfHs: SectionHfHeights[] | null
   section: SectionSettings
   viewMode: ViewMode
@@ -193,8 +197,10 @@ interface LayoutSpecsInput {
 export function applyLayoutSpecs(input: LayoutSpecsInput) {
   const {
     blocks,
+    floats,
     slices,
     secList,
+    ends,
     hfHs,
     section,
     viewMode,
@@ -218,12 +224,12 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
   // sectPr w:vAlign pages ride the same visual-translate channel
   const vaSpecs =
     viewMode === 'print' && !readMode && secList && hfHs
-      ? vAlignShiftSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs))
+      ? vAlignShiftSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs), floats)
       : []
   // sections whose content width differs from the canvas section: per-block wrap widths
   const secWSpecs =
     viewMode === 'print' && !readMode && secList && hfHs
-      ? sectionWidthSpecs(blocks, secList, sectionGeoms(secList, hfHs), paperWPx)
+      ? sectionWidthSpecs(blocks, secList, sectionGeoms(secList, hfHs), paperWPx, ends)
       : []
   // sections disagreeing on the typed docGrid pitch: per-block pitch vars
   const gridSpecs =
@@ -248,8 +254,10 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
   // sectPr w:textDirection sections: writing-mode boxes placed sideways (width wins)
   const vertSpecs =
     viewMode === 'print' && !readMode && secList && hfHs
-      ? verticalTextSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs))
+      ? verticalTextSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs), floats)
       : []
+  // measured before it stood upright: measure again
+  const turned = vertSpecs.some((s) => s.vertical && !s.el.classList.contains('doc-vert-block'))
   // one spec per block: mixed-column placement wins the width, translates add up
   const specLists = [
     gridSpecs,
@@ -271,5 +279,7 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
     layoutSpecs = [...mergedSpecs.values()]
   }
   setColumnLayout(editor.view, layoutSpecs, layoutBatch)
-  return { colSpecs, colGranted, secWSpecs, vertSpecs, charSpecs }
+  // the punctuation at the line ends was measured for lines of another length
+  if (turned) layoutBatch.then(() => document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT)))
+  return { colSpecs, colGranted, secWSpecs, vertSpecs, turned, charSpecs }
 }

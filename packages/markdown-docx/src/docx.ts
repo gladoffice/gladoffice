@@ -12,7 +12,9 @@ import {
   parseDocx,
   readSectionSettings,
   saveDocx,
+  withRunSides,
 } from '@gladoffice/docx-engine'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { latexToOmml } from '@gladoffice/math-latex/parse'
 import type {
   GeneratedBlock,
@@ -89,6 +91,11 @@ function runsFromInline(content: JSONContent[] | undefined): Run[] {
       runs.push(altTextRun(child))
       continue
     }
+    if (child.type === 'noteRef') {
+      const id = String(child.attrs?.label)
+      runs.push({ text: id, noteRef: { kind: 'footnote', id } })
+      continue
+    }
     if (child.type !== 'text' || !child.text) continue
     // a line end of the source is white space
     const run: Run = { text: child.text.replace(/[ \t]*\n[ \t]*/g, ' ') }
@@ -112,6 +119,33 @@ function plainText(node: JSONContent): string {
   return (node.content ?? []).map(plainText).join('')
 }
 
+/**
+ * A note as the plain text a new note of Word has, a line a paragraph. What that cannot hold is
+ * written out: a list's numbers and signs, a heading's sign, a link's address.
+ */
+export function noteText(node: JSONContent): string {
+  const { type, attrs, content = [] } = node
+  const each = content.map(noteText)
+  if (type === 'blockMath') return `$$${attrs?.latex}$$`
+  if (type === 'horizontalRule') return '---'
+  if (type === 'codeBlock') return plainText({ content })
+  if (type === 'tableRow') return each.join(' | ')
+  if (type === 'taskItem') return `[${attrs?.checked ? 'x' : ' '}] ${each.join('\n')}`
+  if (type === 'orderedList')
+    return each.map((t, i) => `${(attrs?.start ?? 1) + i}. ${t}`).join('\n')
+  if (type === 'bulletList' || type === 'taskList') return each.map((t) => `- ${t}`).join('\n')
+  // a picture alone is a block of its own
+  const line = type === 'image' ? [node] : content
+  if (line === content && type !== 'paragraph' && type !== 'heading') return each.join('\n')
+  const words = runsFromInline(line).map(({ text, math, link, noteRef }) => {
+    if (math) return `$${text}$`
+    if (noteRef) return `[^${text}]`
+    const bare = [text, `http://${text}`, `mailto:${text}`]
+    return link?.href && !bare.includes(link.href) ? `${text} (${link.href})` : text
+  })
+  return (type === 'heading' ? `${'#'.repeat(attrs?.level)} ` : '') + words.join('').trim()
+}
+
 // ── mapping walker ──
 
 interface WalkContext {
@@ -123,14 +157,25 @@ interface WalkContext {
   pendingDiagrams: Array<{ index: number; lang: DiagramLang; source: string }>
   /** the section's text width (twips): a table's columns share it */
   textWidth: number
+  /** marks right-to-left text; the Markdown session, whose document holds no runs, does so at the save */
+  sides: boolean
 }
 
 function mergeFormat(base: ParaFormat | undefined, extra: ParaFormat): ParaFormat {
   return { ...base, ...extra, indentLeft: (base?.indentLeft ?? 0) + (extra.indentLeft ?? 0) }
 }
 
+/** the direction of a paragraph and its runs (docs/spec/docs-direction-controls-ui.md, Runs by script) */
+function sided({ sides }: WalkContext, runs: Run[]): { runs: Run[]; bidi?: true } {
+  if (!sides) return { runs }
+  const bidi = firstStrongDir(runs.map((run) => run.text).join('')) === 'rtl'
+  return { runs: withRunSides(runs, bidi), ...(bidi ? { bidi } : {}) }
+}
+
 function pushParagraph(ctx: WalkContext, block: GeneratedBlock): void {
-  ctx.blocks.push({ kind: 'generated', block })
+  const { runs, bidi } = sided(ctx, block.runs)
+  const format = bidi ? { ...block.format, bidi } : block.format
+  ctx.blocks.push({ kind: 'generated', block: { ...block, runs, format } })
 }
 
 function altTextRun(image: JSONContent): Run {
@@ -206,7 +251,7 @@ function walkList(
       } else if (child.type === 'bulletList' || child.type === 'taskList') {
         walkList(ctx, child, 'bullet', ilvl + 1, BLANK_BULLET_NUM_ID, base)
       } else if (child.type === 'orderedList') {
-        walkList(ctx, child, 'ordered', ilvl + 1, allocOrderedNumId(ctx), base)
+        walkList(ctx, child, 'ordered', ilvl + 1, allocOrderedNumId(ctx, child, ilvl + 1), base)
       } else {
         walkBlock(ctx, child, mergeFormat(base, { indentLeft: INDENT_STEP * (ilvl + 1) }))
       }
@@ -214,33 +259,34 @@ function walkList(
   }
 }
 
-function allocOrderedNumId(ctx: WalkContext): string {
+function allocOrderedNumId(ctx: WalkContext, node: JSONContent, level: number): string {
   const numId = String(ctx.nextOrderedNumId++)
   ctx.restartNums.push({
     numId,
     abstractNumId: DECIMAL_ABSTRACT_NUM_ID,
-    startOverrides: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1 },
+    startOverrides: { [Math.min(level, MAX_LIST_LEVEL)]: node.attrs?.start ?? 1 },
   })
   return numId
 }
 
-function tableParagraphs(cell: JSONContent): TableParagraph[] {
+function tableParagraphs(ctx: WalkContext, cell: JSONContent): TableParagraph[] {
   const paras: TableParagraph[] = []
   for (const child of cell.content ?? []) {
-    if (child.type === 'paragraph') paras.push({ runs: runsFromInline(child.content) })
+    if (child.type === 'paragraph') paras.push(sided(ctx, runsFromInline(child.content)))
   }
   return paras.length > 0 ? paras : [{ runs: [] }]
 }
 
-function mapTable(node: JSONContent, textWidth: number): TableModel {
+function mapTable(ctx: WalkContext, node: JSONContent): TableModel {
   const rows: TableCell[][] = []
+  const repeatHeaderRows: boolean[] = []
   for (const row of node.content ?? []) {
     if (row.type !== 'tableRow') continue
     const cells: TableCell[] = []
     for (const cell of row.content ?? []) {
       if (cell.type !== 'tableCell' && cell.type !== 'tableHeader') continue
       const isHeader = cell.type === 'tableHeader'
-      const rich = tableParagraphs(cell)
+      const rich = tableParagraphs(ctx, cell)
       // the engine's limit, so the widths below count the columns it writes
       const span = Math.min(Math.floor(Number(cell.attrs?.colspan)) || 1, 1000)
       cells.push({
@@ -250,7 +296,10 @@ function mapTable(node: JSONContent, textWidth: number): TableModel {
         ...(isHeader ? { bold: true, fill: TABLE_HEADER_FILL } : {}),
       })
     }
-    if (cells.length > 0) rows.push(cells)
+    if (cells.length > 0) {
+      rows.push(cells)
+      repeatHeaderRows.push(row.content!.every((cell) => cell.type === 'tableHeader'))
+    }
   }
   // the engine's own default grid is US Letter's 9,360 twips, wider than A4's text
   const columns = rows.reduce(
@@ -261,8 +310,8 @@ function mapTable(node: JSONContent, textWidth: number): TableModel {
       ),
     1,
   )
-  const width = Math.floor(textWidth / columns)
-  return { rows, colWidthsTwips: Array.from({ length: columns }, () => width) }
+  const width = Math.floor(ctx.textWidth / columns)
+  return { rows, repeatHeaderRows, colWidthsTwips: Array.from({ length: columns }, () => width) }
 }
 
 function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void {
@@ -283,7 +332,7 @@ function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void
       walkList(ctx, node, 'bullet', 0, BLANK_BULLET_NUM_ID, base)
       break
     case 'orderedList':
-      walkList(ctx, node, 'ordered', 0, allocOrderedNumId(ctx), base)
+      walkList(ctx, node, 'ordered', 0, allocOrderedNumId(ctx, node, 0), base)
       break
     case 'taskList':
       walkList(ctx, node, 'bullet', 0, BLANK_BULLET_NUM_ID, base)
@@ -327,9 +376,15 @@ function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void
         format: mergeFormat(base, { borders: 'b' }),
       })
       break
-    case 'table':
-      ctx.blocks.push({ kind: 'xml', xml: generateTableModelXml(mapTable(node, ctx.textWidth)) })
+    case 'table': {
+      const table = mapTable(ctx, node)
+      // Only the save context can allocate relationships for links in cells.
+      ctx.blocks.push({
+        kind: 'render',
+        render: (save) => generateTableModelXml(table, undefined, save),
+      })
       break
+    }
     case 'blockMath': {
       const latex = String(node.attrs?.latex ?? '')
       try {
@@ -361,6 +416,7 @@ export async function mapDocToSaveBlocks(
   into: ParsedDoc,
   loadImage: ImageLoader,
   drawDiagram?: DiagramRenderer,
+  sides = false,
 ): Promise<DocxMapping> {
   const section = readSectionSettings(into)
   const ctx: WalkContext = {
@@ -370,6 +426,7 @@ export async function mapDocToSaveBlocks(
     pendingImages: [],
     pendingDiagrams: [],
     textWidth: section.pageWidth - section.marginLeft - section.marginRight,
+    sides,
   }
   for (const node of doc.content ?? []) walkBlock(ctx, node)
 
@@ -396,8 +453,9 @@ export async function exportDocxBytes(
   doc: JSONContent,
   loadImage: ImageLoader,
   drawDiagram?: DiagramRenderer,
+  footnotes?: SaveOptions['footnotes'],
 ): Promise<Uint8Array> {
   const parsed = await parseDocx(await buildBlankDocx())
-  const mapping = await mapDocToSaveBlocks(doc, parsed, loadImage, drawDiagram)
-  return saveDocx(parsed, mapping.blocks, mapping.options)
+  const mapping = await mapDocToSaveBlocks(doc, parsed, loadImage, drawDiagram, true)
+  return saveDocx(parsed, mapping.blocks, { ...mapping.options, paraIds: true, footnotes })
 }

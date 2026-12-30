@@ -41,7 +41,7 @@
       "text": "Chaque page contient une image de la diapositive sous le texte. Qualité 1x, 2x par défaut ou 3x règle sa résolution et la taille du fichier."
     },
     {
-      "text": "Le texte utilisant une police non intégrable ou recouvert par un élément ultérieur reste dans l’image. L’avis d’exportation nomme ces polices."
+      "text": "Le texte reste dans l’image si un autre élément le recouvre ou si sa police ne peut pas être incorporée. L’avis nomme les polices manquantes."
     },
     {
       "text": "Animations, transitions et vidéos ne jouent pas. Chaque diapositive apparaît dans son état final."

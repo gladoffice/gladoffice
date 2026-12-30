@@ -63,5 +63,7 @@
   "a6437a853f9d5a3a": "Převede vrstvu obrázku na vektorové tvary jako příkaz Úpravy › Vektorizovat obrázek: těsně nad vrstvu umístí jednu skupinu pro každou barvu a obrázek skryje, pokud není nastaveno keepOriginal. Obrázek musí být ve výkresu už před zahájením dávky.",
   "5697eb75db551e4c": "Nastaví vliv nebo měkkost konkrétní vazby IK.",
   "3c714b2f09147f99": "Vloží klíčové snímky pohybu prostředku s kostrou nebo pixelového prostředku (motions ze svg_read: walk, run…) jako nabídka Pohyb. Doba trvání se podle potřeby prodlouží. U kostry určují další pole prolnutí pohybu se stávajícími klíčovými snímky.",
-  "05d5daed3b6dc20e": "Nahradí výkres obsahem souboru Lottie (.json nebo .lottie) jako příkaz Soubor › Importovat Lottie. Pro získání ID výkres znovu načtěte."
+  "05d5daed3b6dc20e": "Nahradí výkres obsahem souboru Lottie (.json nebo .lottie) jako příkaz Soubor › Importovat Lottie. Pro získání ID výkres znovu načtěte.",
+  "29bb4dfd2f0e3c0b": "velikost a pozadí kreslicí plochy, Informace, import Lottie, nahrazení značkovacím kódem",
+  "b06a2e9a979bea9d": "Nahradí kresbu značkovacím kódem SVG, stejně jako Použít v režimu kódu; identifikátory získáte novým přečtením"
 }

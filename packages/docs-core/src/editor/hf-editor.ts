@@ -22,11 +22,13 @@ import {
 } from '@gladoffice/docx-engine'
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from './active-editor'
 import { inlineToRuns, runsToInline, type PmNode } from './convert'
+import { ptabAlignment } from './decoration-extensions/tab-stops'
 import { TextboxParagraph, textboxSubExtensions } from './extensions'
 import { RunPictureExtension } from './extensions/run-picture-plugin'
 import { hfParasOf, hfPictureSize } from './hf-text'
 import { withHtmlInertAttributes } from './html-inert'
 import { namePastedMissing } from './paste-source'
+import { besideSelection, insertInline } from './place'
 import { isComposing } from '@gladoffice/ui/composing'
 
 export type HfFieldKind = 'PAGE' | 'NUMPAGES'
@@ -196,7 +198,7 @@ export function hfDocJson(value: HeaderFooter): PmNode {
     // a floating picture's wrap and place are read from its drawing, as a body run picture's
     const anchors = (para.anchors ?? []).map((r) => ({
       ...r,
-      image: drawingRunImage(r.image!.xml!, r.image!.dataUrl),
+      image: { ...r.image, ...drawingRunImage(r.image!.xml, r.image!.dataUrl) },
     }))
     content.push({
       type: 'docParagraph',
@@ -210,8 +212,13 @@ export function hfDocJson(value: HeaderFooter): PmNode {
 
 function paraFromNode(node: PmNode, template: HfParagraph): HfParagraph {
   const runs = inlineToRuns(fieldJoin(node.content ?? []))
-  const anchors = runs.filter(isAnchorRun)
-  const para: HfParagraph = { ...template, runs: runs.filter((r) => !isAnchorRun(r)) }
+  const anchor = (r: Run) => template.txbxIndex === undefined && isAnchorRun(r)
+  const anchors = runs.filter(anchor)
+  const para: HfParagraph = { ...template, runs: runs.filter((r) => !anchor(r)) }
+  if (template.ptabAligns || para.runs.some((run) => run.ptab))
+    para.ptabAligns = para.runs.flatMap(({ text, ptab }) =>
+      Array.from(text.matchAll(/\t/g), () => (ptab ? ptabAlignment(ptab) : undefined)),
+    )
   if (anchors.length) para.anchors = anchors
   else delete para.anchors
   delete para.cells
@@ -295,17 +302,13 @@ export function insertHfPicture(
   const dataUrl = `data:${picture.mime};base64,${picture.base64}`
   // its own Undo step, as in Word: neither the typing before nor after it joins it
   editor.view.dispatch(closeHistory(editor.state.tr))
-  const done = editor
-    .chain()
-    .focus()
-    .insertContent({ type: 'docInlineImage', attrs: { dataUrl, ...size } })
-    .run()
+  const done = insertInline(editor, { type: 'docInlineImage', attrs: { dataUrl, ...size } })
   editor.view.dispatch(closeHistory(editor.state.tr))
   return done
 }
 
 export function insertHfField(editor: Editor, kind: HfFieldKind): void {
-  editor.chain().focus().insertContent({ type: 'hfField', attrs: { kind } }).run()
+  insertInline(editor, { type: 'hfField', attrs: { kind } })
 }
 
 /** DATE / TIME / FILENAME: cached result text under the instrField mark, like the body */
@@ -313,6 +316,7 @@ export function insertHfInstrField(editor: Editor, instr: string, value: string)
   editor
     .chain()
     .focus()
+    .command(besideSelection)
     .insertContent({
       type: 'text',
       text: value || ' ',

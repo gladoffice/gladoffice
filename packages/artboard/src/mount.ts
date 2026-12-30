@@ -26,7 +26,7 @@ export type {
 } from './mount-context'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
-import { gladLossNotice, pptxLossNotice } from './export/pptx-notice'
+import { exportNotice, gladLossNotice, pptxLossNotice } from './export/pptx-notice'
 import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import {
@@ -46,6 +46,7 @@ import { htmlLang } from '@gladoffice/i18n'
 import { exportSettingsFor } from '@gladoffice/platform/export-settings'
 import { designEdits } from './store/edit-stamp'
 import { editor } from './store/editorStore.svelte'
+import { pictureStart } from './components/canvas/placeholders'
 import type { ArtboardDocument, AudioClip } from './types'
 import { templateApplied, templateMusic } from './utils/template-sound'
 import { startTemplateMusic } from './components/template-taken'
@@ -416,7 +417,10 @@ export async function mountEditor(
   const writePptx: EditorConfig['toPptx'] = source
     ? async (doc) => {
         const written = await source.save(doc)
-        return { ...written, bytes: await macroFree(written.bytes) }
+        // a slide show exports as a presentation (presentation.md, Save as type)
+        if (!macros && !/\.pps[xm]$/i.test(fileName ?? '')) return written
+        const { dropMacros } = await import('@gladoffice/ooxml-repair')
+        return { ...written, bytes: await dropMacros(written.bytes, { asDocument: true }) }
       }
     : context.toPptx
   // every PowerPoint write embeds the fonts and carries the Info (a write onto the opened
@@ -426,7 +430,14 @@ export async function mountEditor(
     : undefined
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
   const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
-  let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0, showSettings: false }
+  const nothingUnsaid = () => ({
+    skipped: 0,
+    effects: new Set<string>(),
+    workbooks: 0,
+    pictures: 0,
+    showSettings: false,
+  })
+  let unsaid = nothingUnsaid()
   type Say = (notice: string) => void
   /** a .glad file of `doc`; what it cannot hold is said */
   const gladFile = async (doc: ArtboardDocument, media?: GladMediaCache, say: Say = toast) => {
@@ -438,9 +449,9 @@ export async function mountEditor(
     return bytes
   }
   /** the document as a .glad file, with the faces its setting chooses */
-  const gladBytes = async (doc: ArtboardDocument, say?: Say) => {
-    const embedding = doc.fonts ? await import('./fonts/embedding') : undefined
-    return gladFile(embedding ? await embedding.gladWithFonts(doc) : doc, gladMedia, say)
+  const gladBytes = async (doc: ArtboardDocument, left: string[] | undefined, say: Say) => {
+    const fonts = doc.fonts ? await import('./fonts/embedding') : undefined
+    return gladFile(fonts ? await fonts.gladWithFonts(doc, left) : doc, gladMedia, say)
   }
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
@@ -520,10 +531,14 @@ export async function mountEditor(
       // a PowerPoint file keeps its extension in the tab, like every opened file
       if (pptx) title = `${title}${/\.\w+$/.exec(fileName ?? '')?.[0] ?? '.pptx'}`
       if (title === lastTitle) return
-      // an untitled document the user named in the editor has a real name now
-      if (lastTitle === editor.untitledName) context.onTitle(title, true)
-      else context.onTitle(title)
+      const first = lastTitle === null
       lastTitle = title
+      // a design file is called what it is called on disk, not the name kept inside it, which
+      // can still be "Untitled design"; a restored tab has its name already (shell.md, Names)
+      if (first && context.file && !pptx && !opened) return
+      // a name given later is a real one, also after a reload, when the tab's flag is gone
+      if (first || title === editor.untitledName) context.onTitle(title)
+      else context.onTitle(title, true)
     },
     onKind: (kind) => context.onDocKind?.(kind),
     // the dock sends an annotated page as the user's message (docs/spec/ai.md, Annotate for AI)
@@ -553,13 +568,18 @@ export async function mountEditor(
   editor.setDesignService(context.design ?? null)
   editor.setStylePicker(context.stylePicker ?? null)
   editor.setPictureLibrary(context.templates?.pictures ?? null)
+  editor.slideObjects = source?.objects ?? null
   linkHost.openLinked = context.openLinked
   model3dHost.pickLibraryModel = context.pickLibraryModel
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
-  // a template, a style or a converted deck is content no file holds yet (shell.md, Quick access)
+  // a template, a style or a converted deck is content no file holds yet, and the shell knows of a
+  // restored tab or a derived copy that its file does not hold it (shell.md, Quick access)
   editor.neverSaved =
-    !!context.template || !!context.blank?.style || (!!opened && opened.id !== context.file?.id)
+    !!context.unsaved ||
+    !!context.template ||
+    !!context.blank?.style ||
+    (!!opened && opened.id !== context.file?.id)
   // the shell's tab shows a speaker while the editor sounds (docs/spec/shell.md, Tabs › Playing)
   // and controls its clips (shell.md, Playback control on the tab)
   const sound = watchSound(container, context.onPlaying?.bind(context))
@@ -604,6 +624,7 @@ export async function mountEditor(
     editor.loadDoc(createDocument(DEFAULT_BLANK))
     editor.setDesignService(null)
     editor.setStylePicker(null)
+    editor.slideObjects = null
     linkHost.openLinked = undefined
     model3dHost.pickLibraryModel = undefined
     container.replaceChildren()
@@ -635,14 +656,16 @@ export async function mountEditor(
       const captured = editor.doc.updatedAt
       const capturedRev = edits().rev
       const background = !!options?.background
+      const unembedded: string[] | undefined = background ? undefined : []
       // a user save brings page 1's title, which the shell suggests while the document is
       // untitled (docs/spec/shell.md, First save suggests the first page's title)
       const titled =
         background || options?.agent ? {} : { firstTitle: firstPageTitle(editor.documentNow) }
       if (source) {
         // with the slides, also while Slide Master view is open
-        const saved = await savePptx!(plainCopy(editor.documentNow))
-        const { bytes, skipped, effects, workbooks } = saved
+        const deck = plainCopy(editor.documentNow)
+        const saved = await savePptx!(deck, unembedded)
+        const { bytes, skipped, effects, workbooks, pictures } = saved
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
@@ -654,12 +677,22 @@ export async function mountEditor(
         for (const e of effects ?? []) unsaid.effects.add(e)
         unsaid.workbooks += workbooks ?? 0
         if (saved.showSettings) unsaid.showSettings = true
+        unsaid.pictures += pictures ?? 0
         const say = () => {
           if (background) return
-          const { skipped, effects, workbooks, showSettings } = unsaid
-          const notice = pptxLossNotice(skipped, [...effects], workbooks, false, showSettings)
-          unsaid = { skipped: 0, effects: new Set(), workbooks: 0, showSettings: false }
-          if (notice) toast(notice)
+          const said = unsaid
+          unsaid = nothingUnsaid()
+          const [effects, books] = [[...said.effects], said.workbooks]
+          const losses = pptxLossNotice(
+            said.skipped,
+            effects,
+            books,
+            [],
+            false,
+            said.pictures,
+            said.showSettings,
+          )
+          if (losses) toast(losses)
         }
         if (format === 'ppt' || format === 'odp') {
           const written = await convertDeck(
@@ -689,16 +722,18 @@ export async function mountEditor(
           name,
           bytes: kept,
           mimeType: pptxType(name),
+          unembedded,
           lastModified: Date.now(),
           rev: capturedRev,
           ...titled,
         }
       }
-      const bytes = await gladBytes(editor.documentNow, background ? () => {} : toast)
+      const bytes = await gladBytes(editor.documentNow, unembedded, background ? () => {} : toast)
       settle(captured, background)
       return {
         id: fileId,
         name: fileName ?? gladofficeFileName(editor.doc.name),
+        unembedded,
         bytes,
         mimeType: GLADOFFICE_MIME,
         lastModified: Date.now(),
@@ -735,7 +770,7 @@ export async function mountEditor(
     ...(agent ? { agent } : {}),
     // the workspace control's history and navigation (docs/spec/agent-rpc.md)
     undo() {
-      if (!editor.past.length) return false
+      if (!editor.canUndo) return false
       editor.undo()
       return true
     },
@@ -778,8 +813,8 @@ export async function mountEditor(
       // the fonts an SVG, HTML or Astro export could not embed (the dialog's notice)
       let notEmbedded: string[] = []
       const onMissingFonts = (families: string[]) => (notEmbedded = families)
-      // what an export kept still, scaled or left out (the dialog's toast)
-      let motionNotice = ''
+      // what the file keeps still, scales, changes or leaves out (the dialog's toast)
+      let lossNotice = ''
       // the Project file and PowerPoint of a .pptm leave its macros out (conversions.md, 11)
       const macroNotice =
         ui.macros && (format === 'glad' || format === 'pptx')
@@ -854,7 +889,7 @@ export async function mountEditor(
             ext,
             format === 'mp4' ? 'mp4' : 'webm',
           )
-          if (text !== t('Exported')) motionNotice = text
+          if (text !== t('Exported')) lossNotice = text
         }
       } else if (format === 'hyperframes' && playsAsVideo(kind)) {
         // the Export dialog's HyperFrames (docs/spec/video.md, 5)
@@ -865,7 +900,7 @@ export async function mountEditor(
         notEmbedded = out.missingFonts
         const kept = [...new Set(out.lossy.map((l) => l.name))]
         if (kept.length)
-          motionNotice = t('Exported. Some motion stays at its end state: {elements}', {
+          lossNotice = t('Exported. Some motion stays at its end state: {elements}', {
             elements: kept.join(', '),
           })
       } else if (format === 'remotion' && exportsToRemotion(kind)) {
@@ -875,11 +910,13 @@ export async function mountEditor(
         notEmbedded = out.missingFonts
         const left = [...new Set(out.leftOut.map((l) => l.name))]
         if (left.length)
-          motionNotice = t('Exported. Some motion is left out: {elements}', {
+          lossNotice = t('Exported. Some motion is left out: {elements}', {
             elements: left.join(', '),
           })
       } else if (format === 'glad' && source) {
-        const bytes = await gladBytes(doc, (notice) => (motionNotice = notice))
+        const left: string[] = []
+        const bytes = await gladBytes(doc, left, (notice) => (lossNotice = notice))
+        lossNotice = exportNotice(left, lossNotice)
         blob = new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME })
       } else if (format === 'handouts' && kind === 'deck') {
         blob = await (
@@ -888,9 +925,14 @@ export async function mountEditor(
         file = `${name}-handouts.docx`
       } else if (format === 'pptx' && toPptx && toSlides(doc)) {
         const { pptxDocument } = await import('./export/pptx-pages')
-        const { bytes, skipped, effects, scaled } = await toPptx(pptxDocument(doc))
-        motionNotice = pptxLossNotice(skipped, effects, 0, scaled) ?? ''
-        blob = new Blob([bytes.slice()], { type: PPTX_MIME })
+        const left: string[] = []
+        const made = await toPptx(pptxDocument(doc), left)
+        const { effects, workbooks, flyThroughLosses, scaled, pictures } = made
+        lossNotice = exportNotice(
+          left,
+          pptxLossNotice(made.skipped, effects, workbooks, flyThroughLosses, scaled, pictures),
+        )
+        blob = new Blob([made.bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && kind === 'design') {
         // the document's fonts first (docs/spec/design-docx-export.md)
         await ensureDocumentFonts(doc)
@@ -902,7 +944,7 @@ export async function mountEditor(
         bytes: new Uint8Array(await blob.arrayBuffer()),
         mimeType: blob.type || 'application/octet-stream',
         lastModified: Date.now(),
-        ...(failedFonts.length || notEmbedded.length || motionNotice || macroNotice
+        ...(failedFonts.length || notEmbedded.length || lossNotice || macroNotice
           ? {
               notices: [
                 ...(failedFonts.length
@@ -920,7 +962,7 @@ export async function mountEditor(
                       }),
                     ]
                   : []),
-                ...(motionNotice ? [motionNotice] : []),
+                ...(lossNotice ? [lossNotice] : []),
                 ...(macroNotice ? [macroNotice] : []),
               ],
             }
@@ -929,8 +971,10 @@ export async function mountEditor(
     },
     dispose,
     // an item an insert-mode library chose (docs/spec/libraries.md, 5); loaded on first use
-    insertLibraryItem: (item) =>
-      import('./library-insert').then(({ insertLibraryItem }) => insertLibraryItem(item, config)),
+    insertLibraryItem: async (item) => {
+      const from = pictureStart()
+      return (await import('./library-insert')).insertLibraryItem(item, config, from)
+    },
     focus() {
       container.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
     },

@@ -193,6 +193,7 @@ async function editorStage({ editor, book, bytes, sheets, date1904, formulaCells
         return {
           name: sheet.name,
           hiddenRows: entry.hiddenRows ?? [],
+          tables: sheet.tables ?? [],
           pivots: pivotParts(bytes, sheet),
           cells: models.get(entry).map((cell) => ({
             ...cell,

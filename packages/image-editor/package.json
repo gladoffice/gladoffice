@@ -22,6 +22,7 @@
     "./text/svg": "./src/text/svg.ts",
     "./ocr-read": "./src/ocr/read.ts",
     "./pixels": "./src/pixels.ts",
+    "./formats/ico": "./src/formats/ico.ts",
     "./formats/tiff": "./src/formats/tiff.ts",
     "./formats/tga": "./src/formats/tga.ts",
     "./formats/psd": "./src/formats/psd.ts",
@@ -68,7 +69,7 @@
     "fflate": "^0.8.3",
     "gifenc": "1.0.3",
     "gifuct-js": "2.1.2",
-    "svelte": "^5.57.1",
+    "svelte": "^5.61.1",
     "utif2": "4.1.0"
   },
   "devDependencies": {

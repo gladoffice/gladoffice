@@ -51,7 +51,7 @@
           "text": "GladOffice levert geen eigen JPEG XL-decoder mee, zodat de app klein blijft."
         },
         {
-          "text": "De app kan geen JPEG XL schrijven. Met Opslaan krijg je een PNG naast het origineel. Bestand › Opslaan als biedt JPEG, AVIF en andere afbeeldingsformaten aan, maar geen WebP: dat kan Safari niet schrijven."
+          "text": "De app schrijft geen JPEG XL. Opslaan schrijft een PNG naast het origineel; Bestand › Opslaan als biedt JPEG, AVIF en de andere afbeeldingsformaten. WebP is beschikbaar als je browser het kan schrijven."
         },
         {
           "text": "Van een geanimeerde JPEG XL wordt alleen het eerste beeld geopend, met 8 bits per kanaal."

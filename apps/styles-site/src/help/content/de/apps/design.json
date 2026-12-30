@@ -33,7 +33,7 @@
     {
       "glyph": "image-minus",
       "title": "Bildhintergrund entfernen",
-      "text": "**Hintergrund entfernen** in der Bildsymbolleiste oder im Kontextmenü bietet zwei Methoden. **Mit einem Klick entfernen** erkennt das Motiv mit dem kleinen integrierten Modell U²-Net und macht den Rest transparent. **Nach Farbe** entfernt eine angeklickte Farbe mit einstellbarer Toleranz. Beim ersten Entfernen per Klick werden Modell und Laufzeitumgebung (etwa 5 MB) von der GladOffice-Website geladen. Danach funktioniert es offline."
+      "text": "**Hintergrund entfernen** in der Bildsymbolleiste oder im Kontextmenü eines Bildes öffnet einen Dialog mit zwei Methoden. **Mit einem Klick entfernen** erkennt das Motiv mit einem kleinen integrierten Modell (U²-Net) und macht den Rest transparent. **Nach Farbe** entfernt eine angeklickte Farbe mit einstellbarer Toleranz. Beim ersten Entfernen per Klick werden etwa 5 oder 7 MB, das Modell und seine Laufzeitumgebung, von der GladOffice-Website geladen. Danach funktioniert es ohne Verbindung."
     },
     {
       "glyph": "images",
@@ -80,8 +80,8 @@
     {
       "h2": "Speichern und exportieren",
       "paragraphs": [
-        "Jede Seite wird zu einer PDF-Seite mit 96 Pixeln pro Zoll, sodass ein Design in A4 oder US Letter eine Seite mit den tatsächlichen Maßen von A4 oder Letter ergibt. Text bleibt echter, auswählbarer Text in seiner Schrift, wenn diese eingebettet werden kann. Andernfalls wird er Teil des Seitenbildes, und ein Hinweis nennt die Schrift. Links bleiben anklickbar.",
-        "HTML- und SVG-Exporte betten die benötigten Schriftdateien ein."
+        "Jede Seite wird zu einer PDF-Seite mit 96 Pixeln pro Zoll, sodass ein Design in A4 oder US Letter eine echte Seite in A4 oder Letter ergibt. Text ist auswählbar, sofern ihn kein anderes Element überdeckt und sich seine Schrift einbetten lässt. Der Hinweis nennt fehlende Schriften. Links bleiben anklickbar.",
+        "HTML- und SVG-Exporte betten die Schriften ein, bei denen das möglich ist, und nennen die übrigen."
       ]
     },
     {

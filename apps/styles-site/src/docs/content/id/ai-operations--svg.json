@@ -63,5 +63,7 @@
   "a6437a853f9d5a3a": "Jiplak lapisan gambar menjadi bentuk vektor seperti Sunting › Jiplak gambar: satu grup per warna tepat di atasnya, dan gambar disembunyikan kecuali keepOriginal. Gambar harus sudah ada di dalam dokumen gambar sebelum rangkaian dimulai",
   "5697eb75db551e4c": "Atur bauran atau kelunakan IK",
   "3c714b2f09147f99": "Beri bingkai kunci pada gerakan aset bertulang atau aset piksel (motions dari svg_read: walk, run…), seperti menu Gerakan; durasinya bertambah agar gerakan muat; untuk aset bertulang, bidang lain memadukannya dengan bingkai kunci yang sudah ada",
-  "05d5daed3b6dc20e": "Ganti gambar dengan Lottie (.json atau .lottie), seperti Berkas › Impor Lottie; baca kembali untuk memperoleh ID-nya"
+  "05d5daed3b6dc20e": "Ganti gambar dengan Lottie (.json atau .lottie), seperti Berkas › Impor Lottie; baca kembali untuk memperoleh ID-nya",
+  "29bb4dfd2f0e3c0b": "ukuran dan latar papan seni, Info, impor Lottie, ganti dengan markup",
+  "b06a2e9a979bea9d": "Ganti gambar dengan markup SVG, seperti tombol Terapkan pada mode Kode; baca lagi untuk mendapatkan ID-nya"
 }

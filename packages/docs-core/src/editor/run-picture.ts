@@ -9,8 +9,10 @@ import {
   applyImageWrap,
   applyImageZOrder,
   drawingRunImage,
+  inlinePictureDrawingXml,
   patchImageParagraphXml,
   type ImageWrap,
+  type InlinePictureXmlOptions,
 } from '@gladoffice/docx-engine'
 
 export type Attrs = Record<string, unknown>
@@ -53,6 +55,14 @@ export function isEditableRunPicture(node: PmNode): boolean {
     /^<w:drawing[\s>]/.test(drawing) &&
     /<pic:pic[\s>]/.test(drawing)
   )
+}
+
+/** the drawing of a new run picture, whose bytes are in `replace` until the save embeds them */
+export function newRunPictureXml(
+  image: Pick<InlinePictureXmlOptions, 'widthPx' | 'heightPx' | 'altText'>,
+): string {
+  const docPrId = Math.floor(Math.random() * 900000) + 100000
+  return inlinePictureDrawingXml({ ...image, rId: '', docPrId })
 }
 
 /** a run picture in the block picture's attribute names, which the picture commands read */

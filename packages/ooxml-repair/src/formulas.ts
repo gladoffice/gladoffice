@@ -220,7 +220,7 @@ function inColumnRange(f: string, token: Token, tokens: readonly Token[]): boole
 }
 
 /** LET/LAMBDA get `_xlfn.`, their parameters `_xlpm.` within the call */
-function parameters(f: string): string {
+export function parameterPrefixes(f: string): Map<number, string> {
   const tokens = nameTokens(f)
   const inserts = new Map<number, string>()
   for (const token of tokens) {
@@ -259,6 +259,14 @@ function parameters(f: string): string {
       inserts.set(use.start, '_xlpm.')
     }
   }
+  return inserts
+}
+
+/** A formula (without its `=`) in Excel's file form; a formula already in it is unchanged. */
+export function fileFormula(formula: string): string {
+  if (!QUICK.test(formula)) return formula
+  const f = operators(formula)
+  const inserts = parameterPrefixes(f)
   if (inserts.size === 0) return f
   let out = ''
   let from = 0
@@ -267,12 +275,6 @@ function parameters(f: string): string {
     from = at
   }
   return out + f.slice(from)
-}
-
-/** A formula (without its `=`) in Excel's file form; a formula already in it is unchanged. */
-export function fileFormula(formula: string): string {
-  if (!QUICK.test(formula)) return formula
-  return parameters(operators(formula))
 }
 
 /** Every worksheet formula (`x:f`) and defined name (`x:definedName`) in file form. */

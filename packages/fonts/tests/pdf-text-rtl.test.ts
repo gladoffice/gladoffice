@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, PDFHexString } from 'pdf-lib'
 import { expect, it } from 'vitest'
 import {
   drawWords,
@@ -15,6 +15,9 @@ import {
   type Word,
 } from '@gladoffice/pdf-text'
 import { subsetWasmUrl } from '@gladoffice/pdf-text/subset'
+import type { HostedFaces } from '../src/hosted'
+import { facesForWeight } from '../src/loader'
+import { sliceText } from '../src/sfnt-bytes'
 import { woff2ToSfnt } from '../src/woff2'
 
 const repo = resolve(import.meta.dirname, '../../..')
@@ -23,6 +26,129 @@ const arabic = readFileSync(
 )
 const hebrew = readFileSync(resolve(repo, 'packages/fonts/hosted/heebo/f1f7cfaef59431c7.woff2'))
 const fontkit = await loadFontkit()
+
+it('Hindi and Thai words extract as their text, their glyphs where the font puts them', async () => {
+  const hosted = resolve(repo, 'packages/fonts/hosted')
+  const file = (path: string) => woff2ToSfnt(readFileSync(resolve(hosted, path)))
+  const bytes = new Map([
+    ['Hindi', await file('notosansdevanagari/3b3cae4d2600cb50.woff2')],
+    ['Thai', await file('notosansthai/1f5a173641bbcb3c.woff2')],
+  ])
+  const load = faceLoader(async (url) => bytes.get(url) ?? null)
+  const pdf = await PDFDocument.create()
+  pdf.registerFontkit(fontkit)
+  const page = pdf.addPage([600, 600])
+  const values = ['हिन्दी', 'कर्मों', 'वृद्धि', 'น้ำใจ', 'ที่ยิ่งใหญ่']
+  const words: Word[] = values.map((text, i) => ({
+    text,
+    x: 40,
+    top: 30 + i * 65,
+    width: 150,
+    height: 50,
+    size: 36,
+    color: [0, 0, 0, 1],
+    face: { url: i < 3 ? 'Hindi' : 'Thai', bold: false, italic: false },
+    fakeBold: false,
+    clip: null,
+  }))
+  const faces = await embedFaces(
+    pdf,
+    words,
+    load,
+    subsetter(async () => readFileSync(fileURLToPath(subsetWasmUrl))),
+  )
+  // the shaped path places each glyph; pdf-lib's own keeps the advances only
+  for (const word of words) expect(faces.get(word.face.url)?.shapes?.has(word)).toBe(true)
+  await drawWords(page, words, 1, faces)
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  const task = getDocument({ data: await pdf.save(), verbosity: 0 })
+  try {
+    const doc = await task.promise
+    const content = await (await doc.getPage(1)).getTextContent()
+    const text = content.items.map((item) => ('str' in item ? item.str : '')).join('')
+    expect(text.replace(/\s/g, '')).toBe(values.join(''))
+  } finally {
+    await task.destroy()
+  }
+}, 30_000)
+
+/** `texts` embedded in a hosted face, each a 36 px word as `extra` has it. */
+async function embedded(path: string, texts: string[], extra: Partial<Word> = {}) {
+  const bytes = await woff2ToSfnt(readFileSync(resolve(repo, 'packages/fonts/hosted', path)))
+  const pdf = await PDFDocument.create()
+  pdf.registerFontkit(fontkit)
+  const words = texts.map((text): Word => ({
+    text,
+    x: 40,
+    top: 40,
+    width: 150,
+    height: 50,
+    size: 36,
+    color: [0, 0, 0, 1],
+    face: { url: 'face', bold: false, italic: false },
+    fakeBold: false,
+    clip: null,
+    ...extra,
+  }))
+  const cut = subsetter(async () => readFileSync(fileURLToPath(subsetWasmUrl)))
+  const faces = await embedFaces(
+    pdf,
+    words,
+    faceLoader(async () => bytes),
+    cut,
+  )
+  return words.map((word) => faces.get('face')!.shapes!.get(word)!)
+}
+
+it('a Hindi glyph of several letters has one code for them, so no virama lies on the next', async () => {
+  const path = 'notosansdevanagari/3b3cae4d2600cb50.woff2'
+  for (const shape of await embedded(path, ['राष्ट्रीय', 'महाराष्ट्र'])) {
+    const codes = shape.text.asArray().filter((item) => item instanceof PDFHexString)
+    expect(codes).toHaveLength(shape.glyphs.filter((glyph) => glyph.text).length)
+  }
+})
+
+it('letter spacing moves Hindi and Thai letters apart, their marks with them; Arabic stays joined', async () => {
+  const cases = [
+    ['notosansdevanagari/3b3cae4d2600cb50.woff2', 'हिन्दी में', 'ltr', 4],
+    ['notosansthai/1f5a173641bbcb3c.woff2', 'น้ำที่', 'ltr', 2],
+    ['notosansarabic/ce85091f020920b6.woff2', 'سَلام', 'rtl', 0],
+    // a browser leaves the brackets and digits of an Arabic run unspaced too, but not its space
+    ['notosansarabic/ce85091f020920b6.woff2', '(سلام)', 'rtl', 0],
+    ['notosansarabic/ce85091f020920b6.woff2', 'سلام: ', 'rtl', 1],
+  ] as const
+  for (const [path, text, direction, spaces] of cases) {
+    const [plain] = await embedded(path, [text], { direction })
+    const natural = (plain!.advance / plain!.unitsPerEm) * 36
+    const [spaced] = await embedded(path, [text], {
+      direction,
+      letterSpacing: 3.6,
+      width: natural + spaces * 3.6,
+    })
+    const unit = plain!.unitsPerEm / 10
+    expect((spaced!.advance - plain!.advance) / unit).toBeCloseTo(spaces)
+    // each letter that follows another has moved by whole gaps, none squeezed
+    const moved = spaced!.glyphs.map((glyph, i) => (glyph.x - plain!.glyphs[i]!.x) / unit)
+    expect(moved.every((gaps) => Math.abs(gaps - Math.round(gaps)) < 1e-6)).toBe(true)
+    // the last gap is after the last letter, which a right-to-left line has at its left
+    expect(Math.max(...moved)).toBeCloseTo(direction === 'rtl' ? spaces : spaces - 1)
+    // a mark keeps its place over its letter
+    spaced!.glyphs.forEach((glyph, i) => {
+      if (direction === 'ltr' && i && !glyph.xAdvance)
+        expect(glyph.x - spaced!.glyphs[i - 1]!.x).toBeCloseTo(
+          plain!.glyphs[i]!.x - plain!.glyphs[i - 1]!.x,
+        )
+    })
+  }
+})
+
+it('a joiner goes into every slice of the text that has it, so Marathi keeps its eyelash ra', async () => {
+  const list = JSON.parse(
+    readFileSync(resolve(repo, 'packages/fonts/hosted/notosansdevanagari/faces.json'), 'utf8'),
+  ) as HostedFaces
+  const texts = [...sliceText(list, facesForWeight(list.faces, 400), 'a र्\u200dय').values()]
+  expect(texts.find((text) => text.includes('र'))).toContain('\u200d')
+})
 
 it('shaped RTL glyphs extract as the original Unicode text', async () => {
   const bytes = new Map([

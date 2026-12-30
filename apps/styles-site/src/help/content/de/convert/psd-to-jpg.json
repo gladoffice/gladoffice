@@ -40,7 +40,7 @@
       "text": "16- und 32-Bit-PSDs werden auf 8 Bit pro Kanal reduziert."
     },
     {
-      "text": "Große Dokumente werden auf 4096 Pixel an der längeren Seite verkleinert."
+      "text": "Große Bilder werden beim Öffnen verkleinert. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
     }
   ],
   "sections": [

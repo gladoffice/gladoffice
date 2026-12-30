@@ -35,7 +35,7 @@
       "text": "O PNG costuma ser várias vezes maior que o JPG. A conversão não recupera detalhes removidos pela compressão JPG."
     },
     {
-      "text": "Imagens com mais de 4096 pixels no lado maior são reduzidas a 4096 ao abrir."
+      "text": "Imagens grandes abrem reduzidas. Chrome e Edge para computador: 8192 px por lado, 50 megapixels no total. Nos demais casos: 4096 px por lado."
     },
     {
       "text": "Os dados EXIF da foto (data, câmera, localização) são copiados para o PNG. Para um PNG sem eles, use Arquivo › Conversão em lote…."

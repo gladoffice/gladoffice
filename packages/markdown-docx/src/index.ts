@@ -2,8 +2,9 @@
 // Modified by GladOffice.
 // The headless markdown editor of the CLI (packages/cli/src/formats/markdown.ts), shared
 // with Code & Text; reading local files stays in the CLI.
-import type { JSONContent } from '@tiptap/core'
+import type { Editor, JSONContent } from '@tiptap/core'
 import { withEditor, writtenMarkdown } from './editor'
+import { placeFootnotes } from './footnotes'
 import type { SourceBlock } from './source-blocks'
 import type { ImageLoader } from './docx'
 import type { DiagramRenderer } from './diagrams-core'
@@ -31,9 +32,12 @@ export function markdownToDocx(
   loadImage: ImageLoader = async () => null,
   drawDiagram?: DiagramRenderer,
 ): Promise<Uint8Array> {
-  return withEditor(markdown, 'markdown', async (editor) =>
-    (await import('./docx')).exportDocxBytes(editor.getJSON(), loadImage, drawDiagram),
-  )
+  const convert = async (editor: Editor) => {
+    const { exportDocxBytes, noteText } = await import('./docx')
+    const { doc, footnotes } = placeFootnotes(editor.getJSON(), noteText)
+    return exportDocxBytes(doc, loadImage, drawDiagram, footnotes)
+  }
+  return withEditor(markdown, 'markdown', convert, markdown.includes('[^'))
 }
 
 /** HTML (the docs editor's restricted subset or a plain page body) → GFM. */

@@ -188,8 +188,11 @@ async function exportFile(page: Page, dialog: Dialog, testInfo: TestInfo): Promi
   const next = page.waitForEvent('download', { timeout: 170_000 })
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   const download = await next
-  // the document's name and one extension
-  expect(download.suggestedFilename()).toMatch(/^[^.]+\.(mp4|webm|gif|png|webp)$/)
+  // the document's name and one extension; Firefox names our .png of type image/apng .apng
+  const firefox = page.context().browser()?.browserType().name() === 'firefox'
+  expect(download.suggestedFilename()).toMatch(
+    firefox ? /^[^.]+\.(mp4|webm|gif|apng|webp)$/ : /^[^.]+\.(mp4|webm|gif|png|webp)$/,
+  )
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
   return readFileSync(path)
@@ -790,7 +793,7 @@ async function readAudio(page: Page, bytes: Buffer) {
   }, bytes.toString('base64'))
 }
 
-test.describe(() => {
+test.describe('without native AAC', () => {
   // the routes that refuse AAC in Workers see each Worker script (helpers/without-native-aac.ts)
   test.use({ serviceWorkers: 'block' })
 

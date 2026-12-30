@@ -53,6 +53,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'setFilter',
     'setFilterCriteria',
     'clearFilter',
+    'reapplyFilter',
     'setPageSetup',
     'protectSheet',
     'protectWorkbook',
@@ -120,9 +121,11 @@ const NOTES: Record<string, string> = {
     "adds to the rules the sheet already has; on a range that has one it replaces it, null removes it; number, date and textLength take an operator, value2 only and always with between / notBetween; every kind takes ignoreBlank, inputTitle, inputMessage, errorStyle, errorTitle and errorMessage (the dialog's Input Message and Error Alert)",
   setFreeze: '0/0 unfreezes',
   setTabColor: 'null removes the color',
+  protectSheet:
+    "allow: what stays permitted; what it leaves out is as Excel's dialog starts (cells can be selected, the rest is locked), without allow a sheet keeps the permissions it has. No password: a sheet protected with one is refused",
   protectWorkbook: 'locks the sheet structure; no password',
   setFilterCriteria:
-    'needs a filter without criteria; values (null clears the column) or conditions, Advanced Filter: "> 100" = {filters: [{operator: greaterThan, value: "100"}]}, two joined by and (default: or)',
+    'needs a filter; other columns keep their criteria; tableName picks a table where several filters have the column (also in clearFilter and reapplyFilter); values (null clears the column) or conditions, Advanced Filter: "> 100" = {filters: [{operator: greaterThan, value: "100"}]}, two joined by and (default: or)',
   setPageSetup:
     'paperSize 9 = A4, 1 = Letter; scale and fitToWidth/fitToHeight are exclusive; margins normal|wide|narrow; printArea/printTitles/header/footer null clears; rowBreaks/colBreaks replace the manual breaks',
   addPivot:
@@ -140,7 +143,7 @@ const NOTES: Record<string, string> = {
   addChart:
     'header row and a leading category column are detected; the chart lands two columns right of the data unless anchorCell',
   editChart:
-    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange); valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
+    'chartPath: a chart id from sheet read (features.charts, v1-2) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange), following the previous plot and axis in a bar and line combo; switchRowColumn: true swaps series and categories (1–24) in a separate edit using current values without range links; valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
   addImage: 'path is a local file (absolute or relative) or an https URL',
   addShape: 'shapeType "textbox" for a text box',
   editShape:
@@ -156,7 +159,7 @@ const NOTES: Record<string, string> = {
   deleteTable:
     'turns the table back into a plain range (cells and formats stay); refused while a formula, defined name or pivot reads it by name',
   sortRange:
-    'The first key (byColumn and order) is primary. Later keys in thenBy break ties. Exact ties keep their original order. Entire rows in the selected range move together. hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused. Texts follow the language of this computer\'s region, "item 2" before "item 10"',
+    'The first key (byColumn and order) is primary. Later keys in thenBy break ties. Exact ties keep their original order. Entire rows in the selected range move together, with their formats, notes and links; validations and conditional formats stay where they are. hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused. Texts follow the language of this computer\'s region, "item 2" before "item 10"',
   removeDuplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
   textToColumns:
     'splits one column at the delimiter into the cells to its right (overwritten); numeric fields become numbers',
@@ -164,9 +167,10 @@ const NOTES: Record<string, string> = {
     'range starts with its header row; inserts a "<value> Total" row after each group and a Grand Total row, so later ops address the shifted grid',
   groupRows:
     'group/ungroup move the outline level by one (0-7); hide_detail/show_detail hide or show the span and mark the next row as its summary',
-  copyRange: 'paste values|formulas|formats and transpose are Paste Special; formats need the app',
+  copyRange:
+    'paste values|formulas|formats and transpose are Paste Special; formats need the app; refused over cells of an array formula or a data table, except paste values',
   moveRange:
-    'copies source to target as copyRange does (relative references shift, formulas elsewhere that read the block do not follow), then clears the source cells, keeping their formats; sourceSheet for another sheet; the two may not overlap',
+    'cuts source and pastes at target, which may overlap it; references follow the cells, and moved formulas keep what they read; sourceSheet for another sheet',
   duplicateSheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
 }
 
@@ -191,6 +195,9 @@ const EXAMPLES: Record<string, readonly string[]> = {
   setPageSetup: [
     '{"op":"setPageSetup","orientation":"landscape","paperSize":9,"fitToWidth":1,"fitToHeight":0}',
   ],
+  protectSheet: [
+    '{"op":"protectSheet","protected":true,"allow":{"sort":true,"autoFilter":true,"formatCells":true}}',
+  ],
   setNote: ['{"op":"setNote","address":"C1","text":"Unit price in EUR"}'],
   addTable: ['{"op":"addTable","range":"A1:C4","name":"Fruit"}'],
   addChart: ['{"op":"addChart","chartType":"column","dataRange":"A1:B4","title":"Quantity"}'],
@@ -202,6 +209,9 @@ const HEADER = [
   'Excel ops (`gladoffice sheet apply --ops`): a JSON array; every entry has "op". Address a worksheet with',
   '"sheet": "<name>" (omitted = the active sheet; `gladoffice sheet read` lists names). Ranges are A1:D9,',
   'rows are 1-based, columns are letters. Strings starting with "=" are formulas.',
+  'A date written as text stays text. A date is its day number with a number format: 2026-01-15 is 46037',
+  '(1462 less in a workbook with the 1904 date system), and formatRange gives the cell',
+  'format.numberFormat "yyyy-mm-dd".',
   FIELD_NOTATION,
 ]
 
@@ -223,7 +233,8 @@ const FOOTER = [
   'names, tables, pivots, filters or links leaves every formula without its stored result and sets fullCalcOnLoad;',
   'styles or metadata alone keep them. sheet read computes them. Formulas a batch writes are checked by the engine:',
   'functions it lacks are named (warning formulas_not_cached), one it cannot parse apart (warning formula_error);',
-  'a manually calculated workbook gets manual_calculation (README, Formula engine limits).',
+  'a manually calculated workbook gets manual_calculation (README, Formula engine limits). A formula over a whole',
+  'range such as =B2:B5*2 spills in Excel. Use =@B2:B5*2 for one value.',
   '',
   ...GLADSHEET_NOTE,
 ]

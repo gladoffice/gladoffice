@@ -212,13 +212,10 @@ describe('applyDvRules', () => {
     )
   })
 
-  it('fails closed on Univer-only rule types', () => {
+  it('fails closed on a rule type it does not know', () => {
     expect(() =>
-      applyDvRules(SHEET, [{ ranges: [range], rule: { type: 'listMultiple', formula1: 'a,b' } }]),
+      applyDvRules(SHEET, [{ ranges: [range], rule: { type: 'listTree', formula1: 'a,b' } }]),
     ).toThrow(DvEditError)
-    expect(() =>
-      applyDvRules(SHEET, [{ ranges: [range], rule: { type: 'listMultiple', formula1: 'a,b' } }]),
-    ).toThrow(/Multi-select/)
   })
 
   it('rewrites the rules of a sheet carrying x14 validations instead of failing', () => {

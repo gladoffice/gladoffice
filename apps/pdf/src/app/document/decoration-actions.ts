@@ -48,7 +48,7 @@ export const decorationActions = {
         await addWatermark(doc, spec);
         assertCurrent();
       },
-      { ...guard, assertCurrent },
+      { ...guard, assertCurrent, writesPages: true },
     );
   },
   headerFooter(spec: HeaderFooterSpec, guard: DecorationActionGuard = {}) {
@@ -59,7 +59,7 @@ export const decorationActions = {
         await addHeaderFooter(doc, spec);
         assertCurrent();
       },
-      { ...guard, assertCurrent },
+      { ...guard, assertCurrent, writesPages: true },
     );
   },
   pageNumbers(spec: PageNumberSpec, guard: DecorationActionGuard = {}) {
@@ -68,6 +68,7 @@ export const decorationActions = {
     return runDocumentOp(label, (doc) => addPageNumbers(doc, spec), {
       ...guard,
       assertCurrent,
+      writesPages: true,
     });
   },
   bates(spec: BatesOptions, guard: DecorationActionGuard = {}) {
@@ -77,7 +78,7 @@ export const decorationActions = {
       async (doc) => {
         await addBatesNumbers(doc, spec);
       },
-      { ...guard, assertCurrent },
+      { ...guard, assertCurrent, writesPages: true },
     );
   },
   background(spec: BackgroundSpec, guard: DecorationActionGuard = {}) {
@@ -85,6 +86,7 @@ export const decorationActions = {
     return runDocumentOp(`background: ${onPages(spec.pages)}`, (doc) => addBackground(doc, spec), {
       ...guard,
       assertCurrent,
+      writesPages: true,
     });
   },
   remove(groupId: string, guard: DecorationActionGuard = {}) {
@@ -93,7 +95,7 @@ export const decorationActions = {
       (doc) => {
         if (!removeDecorationGroup(doc, groupId)) throw new DocumentOpCancelled();
       },
-      { ...guard, assertCurrent: captureDecorationAction(guard) },
+      { ...guard, assertCurrent: captureDecorationAction(guard), writesPages: true },
     );
   },
 };

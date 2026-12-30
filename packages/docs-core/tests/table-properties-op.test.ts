@@ -7,6 +7,9 @@ import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
 import { loadMoreOps } from '../src/ai/more-op-catalog'
+import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import { buildDocx } from '../../docx-engine/tests/helpers/build-docx'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 
 beforeAll(() => loadMoreOps())
 
@@ -109,4 +112,54 @@ it('setTableProperties refuses unknown values and an empty change', () => {
       JSON.stringify(wrong),
     ).toBe(false)
   editor.destroy()
+})
+
+it('merging across a leading grid gap keeps the text after reopening', async () => {
+  const cell = (text: string) => `<w:tc><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`
+  const parsed = await parseDocx(
+    await buildDocx({
+      bodyXml:
+        '<w:tbl><w:tblGrid>' +
+        '<w:gridCol w:w="2000"/>'.repeat(3) +
+        '</w:tblGrid>' +
+        '<w:tr><w:trPr><w:gridBefore w:val="1"/></w:trPr>' +
+        cell('Plum') +
+        cell('Pear') +
+        '</w:tr>' +
+        '<w:tr>' +
+        cell('Red') +
+        cell('Blue') +
+        cell('Green') +
+        '</w:tr></w:tbl>',
+    }),
+  )
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+    content: blocksToPmDoc(parsed.blocks) as never,
+  })
+  try {
+    const before = editor.state.doc
+    expect(
+      executeOps(editor, [
+        {
+          op: 'mergeTableCells',
+          target: { nodeType: 'table' },
+          range: { row: 0, col: 0, colEnd: 1 },
+        },
+      ]).ok,
+    ).toBe(true)
+    const { saveBlocks } = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    const reopened = await parseDocx(await saveDocx(parsed, saveBlocks))
+    const doc = editor.schema.nodeFromJSON(blocksToPmDoc(reopened.blocks))
+    const row = doc.child(0).child(0)
+    expect(row.child(0).textContent).toBe('Plum')
+    expect(row.child(0).attrs.colspan).toBe(2)
+    expect(row.child(1).textContent).toBe('Pear')
+    expect(doc.child(0).child(1).textContent).toBe('RedBlueGreen')
+    editor.commands.undo()
+    expect(editor.state.doc.eq(before)).toBe(true)
+  } finally {
+    editor.destroy()
+  }
 })

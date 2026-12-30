@@ -55,7 +55,7 @@
       "h2": "L'alternativa: Codice e testo",
       "paragraphs": [
         "Puoi anche convertire il testo stesso. Scegli File › Apri con › Codice e testo, poi File › Salva con nome… e **JSON (.json)**. Codice e testo offre anche YAML e XML.",
-        "Il risultato differisce leggermente. Codice e testo scrive una cella vuota come `null` anziché ometterla e legge `true` e `false` come booleani JSON. Richiede virgole come delimitatori e legge ogni cella dall'aspetto numerico come numero, quindi un ID lungo 16 cifre o più perde le ultime cifre. I codici con zeri iniziali restano testo in entrambe le app."
+        "Il risultato differisce leggermente. Codice e testo scrive una cella vuota come `null` anziché ometterla e legge `true` e `false` come booleani JSON. Richiede virgole come delimitatori. Mantiene un ID lungo come testo se leggerlo come numero lo cambierebbe. I codici con zeri iniziali restano testo in entrambe le app."
       ]
     }
   ],

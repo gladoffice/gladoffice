@@ -11,7 +11,7 @@
     },
     {
       "label": "Pustaka muzik",
-      "text": "1,502 karya sedia dibuka sebagai salinan: 1,270 karya asli dan 232 karya klasik daripada skor dalam domain awam."
+      "text": "Lebih daripada 3,400 karya sedia dibuka sebagai salinan, termasuk karya klasik daripada skor dalam domain awam."
     },
     {
       "label": "Zum",
@@ -84,14 +84,14 @@
     {
       "h2": "Membuka fail notasi lain",
       "paragraphs": [
-        "Apabila anda membuka fail MusicXML, termampat (`.mxl`) atau tidak, atau fail MIDI atau ABC, apl menukarnya kepada format skornya sendiri. **Laporan penukaran** memaparkan semua perkara yang tidak dapat dibawa dengan tepat, mengikut bahagian dan bar. Apl tidak sekali-kali mereka atau membetulkan not.",
+        "Apabila anda membuka fail MusicXML, termampat (`.mxl`) atau tidak, atau fail MIDI atau ABC, apl menukarnya kepada format skornya sendiri dan memaparkan **Laporan penukaran** apabila perlu, mengikut bahagian dan bar. Apl tidak sekali-kali mereka atau membetulkan not.",
         "Fail `.xml` biasa dibuka dalam aplikasi Kod & Teks dari Laman utama. Untuk membuka MusicXML yang disimpan sebagai `.xml`, gunakan Fail › Import… dalam aplikasi Muzik & skor."
       ]
     },
     {
       "h2": "Had",
       "paragraphs": [
-        "Aplikasi tidak membuka fail audio: MP3, WAV dan format audio lain dibuka dalam [aplikasi Audio](apps/audio). Ia tidak menukar rakaman kepada not.",
+        "MP3, WAV dan fail bunyi lain dibuka dalam [aplikasi Audio](apps/audio). Dalam Muzik dan Skor, gunakan Tambah audio rujukan… untuk bermain mengiringinya, atau Rakam melodi atau Melodi daripada fail audio… untuk menukar lagu kepada not.",
         "Lirik dikekalkan dan dicetak, tetapi suara tidak menyanyikannya. Untuk fail MuseScore `.mscz`, eksport MusicXML daripada MuseScore dan buka fail itu."
       ]
     }

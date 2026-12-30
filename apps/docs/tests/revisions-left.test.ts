@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // What Accept All and Reject All say when the file keeps tracked changes (docs-word-fidelity.md, 10).
+import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { parseDocx } from '@gladoffice/docx-engine'
+import { applyRevisionSelection } from '@gladoffice/docs-core/ai/revision-ops'
+import { collectRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import type { Editor } from '@tiptap/core'
 import { expect, it } from 'vitest'
@@ -26,11 +29,28 @@ async function said(body: string, action: 'accept' | 'reject') {
         { editor, doc, setStatus, dirtyRef: { current: false } } as unknown as ReviewContext,
         action,
         true,
+        placesLeft,
       )
     }),
   )
-  return { status, left: /<w:(?:ins|del|tblPrChange|tcPrChange)\b/.test(xml) }
+  return { status, left: /<w:(?:ins|del|\w+Change)\b/.test(xml) }
 }
+
+it('a rejected change without a way back is not counted as rejected', async () => {
+  const body = table(
+    '',
+    `<w:gridSpan w:val="2"/><w:tcPrChange ${by}><w:tcPr><w:tcW w:w="900" w:type="dxa"/></w:tcPr></w:tcPrChange>`,
+  ).replace('<w:gridCol w:w="900"/>', '$&$&')
+  let answers: unknown[] = []
+  await editAndSave(body, (editor: Editor) => {
+    const reject = () => applyRevisionSelection(editor, { all: true }, 'reject')
+    answers = [collectRevisions(editor.state.doc).length, reject(), reject()]
+  })
+  const [listed, first, again] = answers
+  expect(listed).toBe(2)
+  expect(first).toMatchObject({ entries: [{ kind: 'ins' }] })
+  expect(again).toHaveProperty('error')
+})
 
 for (const action of ['accept', 'reject'] as const) {
   const all = action === 'accept' ? 'appAllRevisionsAccepted' : 'appAllRevisionsRejected'
@@ -39,17 +59,22 @@ for (const action of ['accept', 'reject'] as const) {
     for (const body of [
       PLAIN,
       table('', ''),
+      table(`<w:tblPrChange ${by}><w:tblPr/></w:tblPrChange>`, ''),
+      table('', `<w:tcPrChange ${by}><w:tcPr/></w:tcPrChange>`),
+      table('', '').replace('<w:p>', `<w:p>${mark}`),
       `<w:p>${mark}${inserted}</w:p><w:p>${run('Tail')}</w:p>`,
       `<w:p>${mark}${run('Text ')}${inserted}</w:p><w:p>${run('Tail')}</w:p>`,
     ])
       expect(await said(body, action)).toEqual({ status: t(all), left: false })
   })
 
-  it(`${action} all names what stays: marks in a cell, table and cell properties`, async () => {
+  it(`${action} all names what stays: a section's page setup and a table's grid`, async () => {
     for (const body of [
-      table('', '').replace('<w:p>', `<w:p>${mark}`),
-      table(`<w:tblPrChange ${by}><w:tblPr/></w:tblPrChange>`, ''),
-      table('', `<w:tcPrChange ${by}><w:tcPr/></w:tcPrChange>`),
+      `<w:p><w:pPr><w:sectPr><w:pgSz w:w="9000" w:h="12000"/><w:sectPrChange ${by}><w:sectPr/></w:sectPrChange></w:sectPr></w:pPr>${run('One')}</w:p><w:p>${run('Tail')}</w:p>`,
+      table('', '').replace(
+        '</w:tblGrid>',
+        '<w:tblGridChange w:id="9"><w:tblGrid/></w:tblGridChange></w:tblGrid>',
+      ),
     ])
       expect(await said(body, action)).toEqual({ status: t('appRevisionsLeft'), left: true })
   })

@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // The Word document as HTML and Markdown for export and preview, and filling it from HTML (docx.ts).
-import { exportContent, type ExportNote } from '@gladoffice/docs-core/export-content'
+import { linkedHtml, exportContent, type ExportNote } from '@gladoffice/docs-core/export-content'
+import { safeLinkHref } from '@gladoffice/docs-core/editor/link-actions'
+import { withNumberedHeadings } from '@gladoffice/docs-core/numbered-headings'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
 import type { FormulaDisplay } from '@gladoffice/docx-engine'
 import { CliError, EXIT, type Warning } from '../result'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { OpenDocument } from './docx'
+import { listsAccess } from './docx-access'
 import { formulaLatexOf } from './formula-latex'
 
 interface ExportHtml {
@@ -32,48 +35,38 @@ export function documentHtml(
   /** pictures as data: URLs (an HTML file); otherwise they are counted in skipped.images */
   opts: { images?: boolean } = {},
 ): ExportHtml {
-  const { document, notes, hidden } = exportContent(
+  const exported = exportContent(
     doc.editor.getJSON(),
     { footnote: doc.side.footnotes, endnote: doc.side.endnotes },
     doc.parsed.blocks,
   )
+  const { notes, hidden } = exported
+  const { numbering: defs, styles } = doc.parsed
+  const document = withNumberedHeadings(exported.document, { defs, styles })
   if (hidden) warnHiddenText(warn)
   const skipped = { images: 0, fields: 0 }
   let formulasAsText = 0
-  // a picture inside a paragraph (with its text, or a rule): a data: picture in an HTML
-  // file, otherwise counted as dropped, as a picture of its own is
   const inlineImage = (attrs: Record<string, unknown>): string => {
-    const picture = typeof attrs.dataUrl === 'string' ? attrs.dataUrl : ''
     if (attrs.rule) return ''
+    const picture = String(attrs.dataUrl ?? attrs.imageDataUrl ?? '')
+    const alt =
+      /<wp:docPr\b[^>]*\bdescr="([^"]*)"/.exec(String(attrs.xml ?? ''))?.[1] ??
+      escapeMarkup(String(attrs.previewText ?? ''))
     if (!opts.images || !picture.startsWith('data:image/')) {
       skipped.images++
-      return ''
+      const href = safeLinkHref(attrs.imageHref)
+      return href ? linkedHtml(alt || escapeMarkup(href), href) : ''
     }
-    const width = Number(attrs.widthPx) || 0
-    const height = Number(attrs.heightPx) || 0
-    // the picture's description (wp:docPr descr), as Word's Alt Text
-    const alt = /<wp:docPr\b[^>]*\bdescr="([^"]*)"/.exec(String(attrs.xml ?? ''))?.[1] ?? ''
-    return (
-      `<img src="${escapeMarkup(picture)}" alt="${alt}"` +
-      (width && height ? ` width="${Math.round(width)}" height="${Math.round(height)}"` : '') +
-      '>'
-    )
+    const width = Number(attrs.widthPx ?? attrs.imageWidthPx)
+    const height = Number(attrs.heightPx ?? attrs.imageHeightPx)
+    const size =
+      width && height ? ` width="${Math.round(width)}" height="${Math.round(height)}"` : ''
+    return linkedHtml(`<img src="${escapeMarkup(picture)}" alt="${alt}"${size}>`, attrs.imageHref)
   }
   const block = ({ attrs = {} }: { attrs?: Record<string, unknown> }): string => {
     if (attrs.blockType === 'image') {
-      const picture = String(attrs.imageDataUrl ?? '')
-      if (!opts.images || !picture.startsWith('data:image/')) {
-        skipped.images++
-        return ''
-      }
-      const width = Number(attrs.imageWidthPx) || 0
-      const height = Number(attrs.imageHeightPx) || 0
-      const alt = String(attrs.previewText ?? '')
-      return (
-        `<p><img src="${escapeMarkup(picture)}" alt="${escapeMarkup(alt)}"` +
-        (width && height ? ` width="${Math.round(width)}" height="${Math.round(height)}"` : '') +
-        '></p>'
-      )
+      const image = inlineImage(attrs)
+      return image && `<p>${image}</p>`
     }
     return doc.mods.equation
       .equationsOf(attrs.formulaDisplay as FormulaDisplay)
@@ -91,7 +84,7 @@ export function documentHtml(
     return !empty
   })
   const html = doc.mods.protocol
-    .blocksToHtml(shown as PmNode[], { inlineImage, block })
+    .blocksToHtml(shown as PmNode[], { inlineImage, block, styles })
     // the protocol escapes & < > in formula text but not quotes, which would end the attribute
     .replace(
       /<formula>([\s\S]*?)<\/formula>/g,
@@ -125,5 +118,6 @@ export function fillFromHtml(
   }
   const last = doc.editor.state.doc.childCount - 1
   doc.mods.protocol.replaceBlockRange(doc.editor, 0, last, nodes)
+  doc.mods.listOps.settlePendingNumbers(doc.editor, listsAccess(doc))
   return nodes.length
 }

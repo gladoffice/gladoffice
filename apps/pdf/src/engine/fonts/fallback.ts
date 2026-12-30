@@ -34,7 +34,7 @@ import {
   type FallbackFontSource,
 } from '../text/config';
 import { parseTrueTypeCmap } from '../text/charcode/CmapResolver';
-import { isBoldFamily, nearestStandardFont } from '../text/util/fontFamily';
+import { isBoldFamily, isItalicFamily, nearestStandardFont } from '../text/util/fontFamily';
 import { sha256Hex } from '@gladoffice/platform/sha256';
 
 /** The GladOffice families behind the regional CJK fallback. */
@@ -107,7 +107,7 @@ const gladofficeFonts = () => import('@gladoffice/fonts');
 
 /** Whether `family` is a GladOffice font (served from our origin). */
 export function isGladOfficeFamily(family: string): boolean {
-  return !!HOSTED[family];
+  return !!HOSTED[hostedName(family)];
 }
 
 let engineSubsetter: Promise<Subsetter> | null = null;
@@ -120,6 +120,8 @@ export async function subsetOf(
   engineSubsetter ??= import('@gladoffice/pdf-text/subset').then(({ fetchSubsetWasm, subsetter }) =>
     subsetter(() => (getSubsetWasmSource() ?? fetchSubsetWasm)()),
   );
+  // one that did not arrive is asked for again
+  engineSubsetter.catch(() => (engineSubsetter = null));
   return (await engineSubsetter).subset(bytes, chars, { glyphs });
 }
 
@@ -128,9 +130,9 @@ const oneFile: () => Promise<FileOf> = async () => () => '';
 /** A GladOffice family's files, chosen as `sfntBytes` and the browser choose them. */
 async function gladofficeFiles(family: string, weight: number): Promise<FileOf | null> {
   const { facesForWeight, familyFaces, inRange } = await gladofficeFonts();
-  const list = await familyFaces(family);
+  const list = await familyFaces(hostedName(family));
   if (!list) return null;
-  const faces = facesForWeight(list.faces, weight);
+  const faces = facesForWeight(list.faces, weight, isItalicFamily(family));
   const covers = faces.map((f) => (f.r === undefined ? () => true : inRange(list.ranges[f.r]!)));
   return (codePoint) => {
     for (let at = covers.length - 1; at >= 0; at--)
@@ -153,15 +155,22 @@ function newShelf(key: string, family: string, subsets: Subsets, files: Shelf['f
 
 const weightOf = (family: string) => (isBoldFamily(family) ? 700 : 400);
 
+/** A run's family names its style, "Calibri Bold Italic"; GladOffice and Office families have none. */
+const unstyled = (family: string) => family.replace(/(?: Bold)?(?: Italic)?$/, '');
+const hostedName = (family: string) => (HOSTED[unstyled(family)] ? unstyled(family) : family);
+
 /** The bundled metric-compatible face that draws an Office family (Calibri: Carlito). */
 function officeFace(family: string): FallbackFontSource | undefined {
-  const face = metricCompatible(family);
+  const face = metricCompatible(unstyled(family));
   return face ? getOfficeFaceSource(face, weightOf(family)) : undefined;
 }
 
 /** `family`'s subsets: its own face, else (an Office family) its metric-compatible face. */
 async function familySubsets(family: string, weight: number, chars: string): Promise<SfntResult> {
-  const own = await (await gladofficeFonts()).sfntBytes(family, weight, chars);
+  const { sfntBytes } = await gladofficeFonts();
+  const own = await sfntBytes(hostedName(family), weight, chars, {
+    italic: isItalicFamily(family),
+  });
   const face = own.ok || own.reason !== 'unavailable' ? undefined : officeFace(family);
   const bytes = face && (await loadFontProgram(face));
   if (!bytes) return own;
@@ -177,7 +186,7 @@ function familyShelf(family: string): Shelf {
       key,
       family,
       (chars) => familySubsets(family, weight, chars),
-      HOSTED[family] ? () => gladofficeFiles(family, weight) : oneFile,
+      isGladOfficeFamily(family) ? () => gladofficeFiles(family, weight) : oneFile,
     );
     familyShelves.set(key, shelf);
   }
@@ -422,7 +431,7 @@ export function familyFontReady(family: string): boolean {
  */
 export function canEmbedFamily(family: string): boolean {
   if (!family || nearestStandardFont(family) === family) return false;
-  if (HOSTED[family] || familyFontReady(family) || officeFace(family)) return true;
+  if (isGladOfficeFamily(family) || familyFontReady(family) || officeFace(family)) return true;
   const listed = deviceFonts();
   return !!listed && !!pickLocalFontFace(listed, family);
 }

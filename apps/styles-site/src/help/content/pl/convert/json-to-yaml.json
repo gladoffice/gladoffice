@@ -47,7 +47,7 @@
       "text": "Tekst taki jak `yes` i daty takie jak `2024-01-02` są bez cudzysłowów. Czytniki YAML 1.2 czytają je jako tekst, ale YAML 1.1, np. PyYAML, czyta `yes` jako prawdę, a datę jako datę."
     },
     {
-      "text": "Liczby całkowite dłuższe niż 15 lub 16 cyfr tracą końcowe cyfry, ponieważ JSON jest czytany jako liczby JavaScript."
+      "text": "Długie liczby całkowite zachowują swoje cyfry."
     },
     {
       "text": "Plik jest zapisany w UTF-8 z końcami wierszy LF."

@@ -5,6 +5,7 @@
  * NCX) and an FB2 reader, both on a small XML tree of our own, without a DOM. The EPUB
  * also becomes the e-book writers' `Book` for Save As AZW3.
  */
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { posix } from 'node:path'
 import JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
@@ -405,25 +406,36 @@ export function openFb2(xml: string): Ebook {
     },
     chapters,
     toc: chapters.map((label, i) => ({ label, chapter: i + 1 })),
-    async chapterText(index) {
-      return fb2Text(parts[index]!)
-        .replace(/\n{3,}/g, '\n\n')
-        .trim()
+    async chapterText(index, htmlToText) {
+      return (await fb2Text(parts[index]!, htmlToText)).replace(/\n{3,}/g, '\n\n').trim()
     },
   }
 }
 
 /** a section's text: titles as Markdown headings, one paragraph or verse line per line */
-function fb2Text(node: XmlNode, depth = 1): string {
+async function fb2Text(
+  node: XmlNode,
+  htmlToText: (html: string) => Promise<string>,
+  depth = 1,
+): Promise<string> {
   let out = ''
   for (const c of elements(node)) {
     if (c.name === 'title') out += `${'#'.repeat(Math.min(depth + 1, 6))} ${clean(textOf(c))}\n\n`
-    else if (c.name === 'section') out += fb2Text(c, depth + 1)
-    else if (c.name === 'binary' || c.name === 'image') continue
+    else if (c.name === 'section') out += await fb2Text(c, htmlToText, depth + 1)
+    else if (c.name === 'table') {
+      const rows = children(c, 'tr').map((row) => {
+        const cells = elements(row).map((cell) => {
+          const tag = cell.name === 'th' ? 'th' : 'td'
+          return '<' + tag + '>' + escapeMarkup(clean(textOf(cell))) + '</' + tag + '>'
+        })
+        return '<tr>' + cells.join('') + '</tr>'
+      })
+      out += (await htmlToText('<table>' + rows.join('') + '</table>')) + '\n\n'
+    } else if (c.name === 'binary' || c.name === 'image') continue
     else if (['p', 'v', 'subtitle', 'text-author'].includes(c.name))
       out += `${clean(textOf(c))}\n\n`
     else if (c.name === 'empty-line') out += '\n'
-    else out += fb2Text(c, depth)
+    else out += await fb2Text(c, htmlToText, depth)
   }
   return out
 }

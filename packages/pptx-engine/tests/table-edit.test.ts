@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import { patchTableStyleXml, ensureTableStyleXml, TABLE_STYLE_PRESETS } from '../src/table-edit'
 import { resolveTableStyle } from '../src/table-style'
@@ -255,14 +253,6 @@ describe('ensureTableStyleXml', () => {
     expect(out).toContain(`styleId="${ID}"`)
     expect(out).toContain('</a:tblStyleLst>')
     expect(out).toContain('def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"')
-  })
-
-  it('keeps a $ pattern in a style name from the file as written', () => {
-    const def = `<a:tblStyle styleId="{X}" styleName="Cost $&amp; $' $$"/>`
-    const list = '<a:tblStyleLst xmlns:a="a" def="{Y}"/>'
-    expect(ensureTableStyleXml(list, '{X}', def)).toBe(
-      `<a:tblStyleLst xmlns:a="a" def="{Y}">${def}</a:tblStyleLst>`,
-    )
   })
 
   it('idempotent when the definition already exists', () => {

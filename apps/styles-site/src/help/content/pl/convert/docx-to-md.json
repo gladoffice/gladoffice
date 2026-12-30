@@ -44,7 +44,7 @@
       "text": "Czcionki, kolory, rozmiary, układ strony, nagłówki i stopki nie są zachowywane: Markdown nie ma na nie miejsca."
     },
     {
-      "text": "Tabela ze scalonymi komórkami lub wieloma akapitami w komórce staje się prostą tabelą Markdown: komórki nie są już scalone i zostaje tylko pierwszy akapit każdej. Powiadomienie po zapisie wskazuje tabelę."
+      "text": "Tabela ze scalonymi komórkami lub wieloma akapitami w komórce staje się prostą tabelą Markdown: komórki nie są już scalone, a akapity każdej komórki są łączone spacjami. Powiadomienie po zapisie wskazuje tabelę."
     },
     {
       "text": "Obraz, którego Markdown nie może osadzić, staje się tekstem alternatywnym; uwagi o tym informują."
@@ -57,7 +57,7 @@
     {
       "h2": "Dalsza praca w Markdown",
       "paragraphs": [
-        "Zapisz jako pozostawia dokument Word w jego karcie; plik `.md` jest osobną kopią. Aby kontynuować pracę w Markdown, otwórz tę kopię przez Plik › Otwórz…: aplikacja Dokument edytuje ją jako formatowany dokument, a każde użycie Zapisz zapisuje Markdown. Aby zobaczyć i edytować źródło, otwórz tę kopię w aplikacji [Kod i tekst](apps/text)."
+        "Zapisz jako pozostawia dokument Word w jego karcie; plik `.md` jest osobną kopią. Aby kontynuować pracę w Markdown, otwórz tę kopię przez Plik › Otwórz w edytorze › Dokument. Edytuje ją jako formatowany dokument, a każde użycie Zapisz zapisuje Markdown. Aby zobaczyć i edytować źródło, otwórz tę kopię w aplikacji [Kod i tekst](apps/text)."
       ]
     }
   ],

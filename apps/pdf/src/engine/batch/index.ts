@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Sequential, isolated jobs; failed files never consume Bates numbers or produce partial PDFs. */
 import { zip, strToU8 } from 'fflate';
-import { PdfDocument } from '../pdfium/document';
+import type { PdfDocument } from '../pdfium/document';
+import { openToWrite } from '../text/pdfdoc/prepareForEditing';
 import { rotatePages } from '../pdfium/pages';
 import { flattenPage } from '../pdfium/annots';
 import { addBatesNumbers, type BatesOptions } from '../pdfium/bates';
 import { addWatermark } from '../pdfium/decorations';
 import { compressDocument, type JpegEncoder } from '../pdfium/compress';
-import { countSignatures } from '../sign/verify';
+import { countSignatures } from '../pdfium/signatures';
 import { isOwnerUnlocked, readPermissions } from '../pdfium/security';
 import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 
@@ -91,7 +92,7 @@ export async function processBatch(
     let doc: PdfDocument | undefined;
     options.onProgress?.([...result.records], i, inputs.length);
     try {
-      doc = await PdfDocument.open(input.bytes, input.password);
+      doc = await openToWrite(input.bytes, input.password);
       const signed = countSignatures(doc) > 0;
       if (signed && !options.allowSigned)
         throw new Error('Signed PDF skipped: enable signature invalidation to process it');

@@ -47,13 +47,13 @@
       "text": "Nootlengtes worden met de grootste notenwaarden geschreven, waar nodig overgebonden over tellen en maatstrepen."
     },
     {
-      "text": "Een bestand zonder toonsoort wordt in C-majeur geschreven. De MusicXML-export benoemt alle zwarte toetsen met kruisen, bijvoorbeeld ais voor bes."
+      "text": "Een bestand zonder toonsoortvoortekening wordt in C-majeur geschreven. Noten worden gespeld volgens de toonsoort."
     },
     {
-      "text": "Basdrum, snare en hi-hat van het drumkanaal worden als noten geschreven. Andere drums worden niet geïmporteerd."
+      "text": "Basdrum, snare, hi-hat, toms, bekkens en ander slagwerk worden als noten geschreven."
     },
     {
-      "text": "Sleutels, waardestrepen en stokrichtingen worden door het notatieprogramma gekozen."
+      "text": "Het bestand bevat sleutels. Waardestrepen en stokrichtingen kiest het notatieprogramma."
     }
   ],
   "sections": [

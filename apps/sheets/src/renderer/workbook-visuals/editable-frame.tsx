@@ -10,6 +10,7 @@ import { linkHost } from '../link-host'
 import { VisualDeleteButton } from '../VisualDeleteButton'
 import { shouldShowVisualDeleteButton } from '../visual-delete-button'
 import type { WorkbookVisualObject } from '../../shared/desktop-api'
+import type { StructuralJournalOp } from '../edit-journal'
 import { shapeTextScaleStyle } from '../shape-text-scale'
 import {
   subscribeVisualSelection,
@@ -17,6 +18,7 @@ import {
   type AnchorMarker,
   trackVisualDrag,
   keptSizes,
+  type KeptSize,
   markerFrom,
   walkMarker,
   EMU_PER_PIXEL,
@@ -137,6 +139,25 @@ const cornerNorth = (corner: ResizeCorner): boolean =>
 const cornerSouth = (corner: ResizeCorner): boolean =>
   corner === 'sw' || corner === 's' || corner === 'se'
 
+/// A picture's corner scales it, as in Excel; an edge stretches it.
+export function inProportion(
+  corner: ResizeCorner,
+  dx: number,
+  dy: number,
+  { width, height }: ShapeFrame,
+): { dx: number; dy: number } {
+  if (corner.length < 2) return { dx, dy }
+  const east = cornerEast(corner) ? 1 : -1
+  const south = cornerSouth(corner) ? 1 : -1
+  const byWidth = (east * dx) / width
+  const byHeight = (south * dy) / height
+  const grown = Math.max(
+    Math.abs(byWidth) > Math.abs(byHeight) ? byWidth : byHeight,
+    MIN_FRAME_PIXELS / Math.min(width, height) - 1,
+  )
+  return { dx: east * grown * width, dy: south * grown * height }
+}
+
 interface FloatDomLayout {
   readonly width: number
   readonly height: number
@@ -169,27 +190,67 @@ const XLSX_MAX_ROW = 1048575
 
 type Anchor = WorkbookVisualObject['anchor']
 
-/// An anchor's markers and the px each line counts between them: past the data-sized grid's
-/// edge the sheet's default, and nothing for a hidden one under an object that does not size
-/// with its cells, as Excel saves its `to` marker. Such an object ends where its kept size does.
-export function anchorMarkers(worksheet: UniverWorksheet, anchor: Anchor) {
-  const { editAs, explicitTo = false } = anchor
+/// The corner of the sheet.
+export const CORNER: AnchorMarker = { index: 0, offset: 0 }
+
+/// The px of a line; `upTo`: of all lines before one, added up once.
+type LineSize = ((index: number) => number) & { readonly upTo: (index: number) => number }
+type LineSizes = Record<'row' | 'column', LineSize>
+
+function lineSize(ask: (index: number) => number): LineSize {
+  const known: number[] = []
+  const sums = [0]
+  const size = (index: number) => (known[index] ??= ask(index))
+  const upTo = (index: number) => {
+    while (sums.length <= index) sums.push(sums.at(-1)! + size(sums.length - 1))
+    return sums[index]!
+  }
+  return Object.assign(size, { upTo })
+}
+
+/// What the lines count, each asked once: under a filter Univer takes its time over it.
+export function lineSizes(worksheet: UniverWorksheet): Record<'shown' | 'all', LineSizes> {
   const sheet = worksheet.getSheet()
-  const columnWidth = (index: number): number =>
-    editAs && !sheet.getColVisible(index) ? 0 : Math.max(worksheet.getColumnWidth(index), 1)
-  const rowHeight = (index: number): number =>
-    editAs && !sheet.getRowVisible(index) ? 0 : Math.max(worksheet.getRowHeight(index), 1)
+  const all = {
+    row: lineSize((index) => Math.max(worksheet.getRowHeight(index), 1)),
+    column: lineSize((index) => Math.max(worksheet.getColumnWidth(index), 1)),
+  }
+  return {
+    all,
+    shown: {
+      row: lineSize((index) => (sheet.getRowVisible(index) ? all.row(index) : 0)),
+      column: lineSize((index) => (sheet.getColVisible(index) ? all.column(index) : 0)),
+    },
+  }
+}
+
+/// An anchor's markers and the px each line counts between them: past the data-sized grid's
+/// edge the sheet's default, and nothing for a hidden one, as in Excel; only a made-up `to`
+/// marker, which holds a size, counts it. An object that does not size or move with its cells
+/// ends and starts where its kept size and place do.
+export function anchorMarkers(
+  worksheet: UniverWorksheet,
+  anchor: Anchor,
+  sizes: ReturnType<typeof lineSizes> = lineSizes(worksheet),
+  /** null: where its own ends are */
+  kept: KeptSize | null | undefined = keptSizes.get(anchor),
+) {
+  const { editAs, explicitTo = false } = anchor
+  const { row: rowHeight, column: columnWidth } =
+    sizes[explicitTo || editAs !== undefined ? 'shown' : 'all']
   const end = (from: AnchorMarker, own: AnchorMarker, px: typeof rowHeight, size?: number) => {
     const to = clampExplicitTo(own, explicitTo, px)
     if (size === undefined || Math.abs(markerSpan(from, to, px) - size) < 0.5) return to
     return walkMarker(from, size, px, px === rowHeight ? XLSX_MAX_ROW : XLSX_MAX_COLUMN)
   }
   // an offset in a hidden line is nothing either, in both markers of Excel's own files
-  const start = (index: number, offset: number, px: typeof rowHeight) =>
-    clampExplicitTo(markerFrom(index, Math.max(0, offset)), explicitTo, px)
-  const kept = keptSizes.get(anchor)
-  const fromX = start(anchor.fromColumn, anchor.fromColumnOffset, columnWidth)
-  const fromY = start(anchor.fromRow, anchor.fromRowOffset, rowHeight)
+  const start = (index: number, offset: number, px: typeof rowHeight, place?: number) => {
+    const from = clampExplicitTo(markerFrom(index, Math.max(0, offset)), explicitTo, px)
+    if (place === undefined || Math.abs(markerSpan(CORNER, from, px) - place) < 0.5) return from
+    return walkMarker(CORNER, place, px, px === rowHeight ? XLSX_MAX_ROW : XLSX_MAX_COLUMN)
+  }
+  const fromX = start(anchor.fromColumn, anchor.fromColumnOffset, columnWidth, kept?.left)
+  const fromY = start(anchor.fromRow, anchor.fromRowOffset, rowHeight, kept?.top)
   const ownX = markerFrom(anchor.toColumn, anchor.toColumnOffset)
   const ownY = markerFrom(anchor.toRow, anchor.toRowOffset)
   const toX = end(fromX, ownX, columnWidth, kept?.width)
@@ -198,8 +259,31 @@ export function anchorMarkers(worksheet: UniverWorksheet, anchor: Anchor) {
 }
 
 /// The anchor a save writes for an object whose kept size its own no longer gives, else null.
-export const keptAnchor = (worksheet: UniverWorksheet, anchor: Anchor): Anchor | null =>
-  keptSizes.has(anchor) ? movedAnchor(anchorMarkers(worksheet, anchor), anchor) : null
+export function keptAnchor(
+  worksheet: UniverWorksheet,
+  anchor: Anchor,
+  /** what changed the sheet's lines; without it anything may have */
+  ops?: readonly StructuralJournalOp[],
+): Anchor | null {
+  if (!keptSizes.has(anchor) || ops?.every((op) => !reaches(op, anchor))) return null
+  const sizes = lineSizes(worksheet)
+  const [now, own] = [keptSizes.get(anchor), null].map((kept) => {
+    const { fromX, fromY, toX, toY } = anchorMarkers(worksheet, anchor, sizes, kept)
+    return { fromX, fromY, toX, toY }
+  })
+  // its own ends still give the size, also one that the file has past its line
+  return JSON.stringify(now) === JSON.stringify(own) ? null : movedAnchor(now!, anchor)
+}
+
+/** Whether an operation can change what the lines under an object count, or before a fixed one. */
+function reaches(op: StructuralJournalOp, anchor: Anchor): boolean {
+  if ('index' in op) return true
+  if (!('start' in op)) return false
+  const isRow = /row/.test(op.kind)
+  const first = isRow ? anchor.fromRow : anchor.fromColumn
+  const last = isRow ? anchor.toRow : anchor.toColumn
+  return op.start <= last && (anchor.editAs === 'absolute' || op.end >= first)
+}
 
 /// The anchor at these markers in place of `was`; null when it is the same.
 function movedAnchor(
@@ -244,6 +328,10 @@ export function markerSpan(
   const span = to.offset - from.offset
   const low = Math.min(from.index, to.index)
   const high = Math.max(from.index, to.index)
+  if (low === 0 && 'upTo' in sizeOf) {
+    const before = (sizeOf as LineSize).upTo(high)
+    return span + (from.index <= to.index ? before : -before)
+  }
   let cells = 0
   for (let index = low; index < high; index += 1) cells += sizeOf(index)
   return span + (from.index <= to.index ? cells : -cells)
@@ -529,7 +617,13 @@ export function EditableShapeVisual({
         const dx = event.clientX - drag.startX
         const dy = event.clientY - drag.startY
         if (drag.mode === 'resize') {
-          setDrag({ ...drag, dx, dy })
+          const { offsetWidth: width, offsetHeight: height } = event.currentTarget
+          setDrag({
+            ...drag,
+            ...(visual.kind === 'image'
+              ? inProportion(drag.corner, dx, dy, { width, height })
+              : { dx, dy }),
+          })
           return
         }
         // Move: drive the body-level ghost directly, no re-render per event.

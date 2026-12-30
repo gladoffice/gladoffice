@@ -645,6 +645,8 @@ export const ru = {
   ribbonTocNoHeadings: 'В документе нет заголовков (Заголовок 1-6), оглавление создать нельзя.',
   ribbonTocNotFound:
     'Не найдено поле оглавления для обновления; сначала вставьте оглавление кнопкой «Оглавление».',
+  ribbonTocFieldUnread:
+    'Оглавление не обновлено: не удалось прочитать закладку или уровни, указанные в его поле.',
   ribbonTocFieldLabel: 'Поле оглавления',
   ribbonIndexFieldLabel: 'Поле указателя',
   ribbonFootnote: 'Вставить сноску',
@@ -819,6 +821,16 @@ export const ru = {
   ribbonAcceptTip: 'Принять исправления (всего {count})',
   ribbonAcceptOne: 'Принять это исправление',
   ribbonAcceptAll: 'Принять все исправления',
+  ribbonAlsoIn: 'Также в: {places}',
+  ribbonAlsoHeaders: 'верхние колонтитулы',
+  ribbonAlsoFooters: 'нижние колонтитулы',
+  ribbonAlsoFootnotes: 'сноски',
+  ribbonAlsoEndnotes: 'концевые сноски',
+  ribbonAlsoComments: 'примечания',
+  ribbonAlsoBody: 'надписи, таблицы и разделы',
+  ribbonAlsoStyles: 'стили',
+  ribbonAlsoLists: 'определения списков',
+  ribbonAlsoBlocks: 'стандартные блоки',
   ribbonReject: 'Отклонить',
   ribbonRejectTip: 'Отклонить исправления (всего {count})',
   ribbonRejectOne: 'Отклонить это исправление',
@@ -955,6 +967,11 @@ export const ru = {
   ribbonSelectCell: 'Выделить ячейку',
   ribbonRowHeightIs: 'Высота строки',
   ribbonReadOnlyEdit: 'Документ только для чтения; таблицы изменить нельзя',
+  ribbonNestedUntracked: 'Изменения во вложенных таблицах не записываются в исправления.',
+  ribbonCellLocked:
+    'Эту ячейку таблицы нельзя редактировать здесь, так как в ней есть другая таблица или исправления. Исправления можно сначала принять или отклонить.',
+  ribbonCellMarks:
+    'Эту ячейку таблицы нельзя редактировать здесь, так как в ней есть знак сноски, уравнение или фонетическое руководство.',
   ribbonEditPictureInTab: 'Редактировать изображение в новой вкладке',
   ribbonEditInSvgVector: 'Редактировать в редакторе векторной графики SVG',
   ribbonOpenInNewTab: 'Открыть в новой вкладке',

@@ -47,7 +47,7 @@
       "text": "**Exacte indeling** exporteert elke pagina pixel voor pixel in plaats van responsive."
     },
     {
-      "text": "Formulieren hebben geen verzending of validatie. Die koppel je zelf."
+      "text": "Stel **Formulieren verzenden naar** in bij Website-instellingen…, zodat bezoekers formulieren kunnen verzenden."
     }
   ],
   "sections": [
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "Wordt JavaScript gebruikt voor de indeling?",
-      "a": "Nee. Grootte en schaal van elke pagina zijn vanaf de eerste weergave volledig CSS. Het script speelt alleen beweging af en leest de schaal terug."
+      "a": "Nee. Grootte en schaal van elke pagina zijn vanaf de eerste weergave puur CSS. Scripts kunnen beweging afspelen, de schaal uitlezen, resultaten berekenen en van kleurenschema wisselen."
     },
     {
       "q": "Welke taal declareert de pagina?",

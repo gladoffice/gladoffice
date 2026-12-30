@@ -1,96 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, Cell writes: what closing the cell editor does to a cell a file
-// filled, through Univer's own commit. Whether the editor counts as edited is given here; the
-// browser test (sheets-csv-save.spec.ts) uses the real flag.
-import {
-  BooleanNumber,
-  CellValueType,
-  ICommandService,
-  IUniverInstanceService,
-  IUndoRedoService,
-  LocaleService,
-  type ICellData,
-  type IDocumentData,
-  type IRange,
-  type Workbook,
-} from '@univerjs/core'
-import { IFunctionService, LexerTreeBuilder } from '@univerjs/engine-formula'
-import { BEFORE_CELL_EDIT, SetRangeValuesMutation, SheetInterceptorService } from '@univerjs/sheets'
-import { EditingRenderController, IEditorBridgeService } from '@univerjs/sheets-ui'
+// filled, through Univer's own commit (helpers/enter-cell.ts); the browser test (sheets-csv-save.spec.ts) uses the real flag.
+import { BooleanNumber, CellValueType, type ICellData, type IRange } from '@univerjs/core'
+import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 import { afterEach, describe, expect, it } from 'vitest'
+import { enterCell as enter, text } from './helpers/enter-cell'
 import { disposeGrids, openedCsv } from './helpers/live-grid'
 
 afterEach(disposeGrids)
 
 type Grid = Awaited<ReturnType<typeof openedCsv>>
 
-/** A cell opened in the editor, changed by `type` and entered; `fill` as Ctrl+Enter does. */
-async function enter(
-  { runtime, sheet }: Grid,
-  {
-    row = 0,
-    type,
-    dirty = !!type,
-    fill,
-  }: { row?: number; type?: (doc: IDocumentData) => void; dirty?: boolean; fill?: IRange } = {},
-) {
-  const injector = runtime.univer.__getInjector()
-  const instances = injector.get(IUniverInstanceService)
-  const interceptors = injector.get(SheetInterceptorService)
-  const commands = injector.get(ICommandService)
-  const at = { unitId: 'book', subUnitId: sheet.getSheetId(), row, col: 0 }
-  if (!injector.has(IEditorBridgeService))
-    injector.add([IEditorBridgeService, { useValue: {} as IEditorBridgeService }])
-  const bridge = Object.assign(injector.get(IEditorBridgeService), {
-    getEditCellState: () => ({ unitId: at.unitId, sheetId: at.subUnitId, row, column: 0 }),
-    getEditorDirty: () => dirty,
-  })
-
-  const worksheet = sheet.getSheet()
-  const cell = interceptors.writeCellInterceptor.fetchThroughInterceptors(BEFORE_CELL_EDIT)(
-    worksheet.getCell(row, 0),
-    {
-      ...at,
-      workbook: instances.getUnit<Workbook>('book')!,
-      worksheet,
-      origin: worksheet.getCellRaw(row, 0),
-    },
-  )!
-  const model = worksheet.getCellDocumentModelWithFormula(cell, row, 0)!.documentModel!
-  const doc = structuredClone(model.getSnapshot())
-  const opened = doc.body!.dataStream
-  type?.(doc)
-
-  let writes = 0
-  const listener = commands.onCommandExecuted(({ id }) => {
-    if (id === SetRangeValuesMutation.id) writes += 1
-  })
-  const selections = { getCurrentLastSelection: () => ({ range: fill }) }
-  const inherited = Object.create(EditingRenderController.prototype, {
-    _workbookSelections: { value: selections },
-  })
-  const controller = Object.assign(inherited, {
-    _editorBridgeService: bridge,
-    _univerInstanceService: instances,
-    _sheetInterceptorService: interceptors,
-    _commandService: commands,
-    _undoRedoService: injector.get(IUndoRedoService),
-    _lexerTreeBuilder: injector.get(LexerTreeBuilder),
-    _localService: injector.get(LocaleService),
-    _functionService: injector.get(IFunctionService),
-  }) as { _submitEdit(doc: IDocumentData, wholeSelection: boolean): Promise<boolean> }
-  await controller._submitEdit(doc, !!fill)
-  listener.dispose()
-  return { opened, writes }
-}
-
-const text = (value: string) => (doc: IDocumentData) => {
-  doc.body = { dataStream: `${value.replace(/\n/g, '\r')}\r\n` }
-  doc.body.paragraphs = [...doc.body.dataStream.matchAll(/\r/g)].map(({ index }) => ({
-    startIndex: index,
-  }))
-}
 const column = (startRow: number, endRow: number): IRange => ({
   startRow,
   endRow,
@@ -130,6 +51,50 @@ describe('closing the cell editor without a change never changes the cell', () =
     expect(cell(grid, 2)?.f).toBeUndefined()
     // nothing to fill
     expect(await enter(grid, { fill: column(0, 0) })).toMatchObject({ writes: 0 })
+  })
+})
+
+describe('Ctrl+Enter over rows a filter hides', () => {
+  const filtered = async (text: string, hidden: number[]) => {
+    const grid = await openedCsv(text)
+    const interceptors = grid.runtime.univer.__getInjector().get(SheetInterceptorService)
+    interceptors.intercept(INTERCEPTOR_POINT.ROW_FILTERED, {
+      handler: (_filtered, { row }) => hidden.includes(row),
+    })
+    return grid
+  }
+
+  it('Ctrl+Enter offsets formulas from the active cell across visible selections in one Undo step', async () => {
+    const before = 'a,b,c\r\nd,e,f\r\ng,h,i\r\n'
+    const grid = await filtered(before, [1])
+    await enter(grid, {
+      row: 2,
+      column: 2,
+      type: text('=D3+$D3+D$3+$D$3'),
+      fill: [column(0, 2), { ...column(2, 2), startColumn: 1, endColumn: 2 }],
+    })
+    expect(cell(grid)?.f).toBe('=B1+$D1+B$3+$D$3')
+    expect(cell(grid, 1)?.v).toBe('d')
+    expect(grid.sheet.getRange('A3:C3').getFormulas()).toEqual([
+      ['=B3+$D3+B$3+$D$3', '=C3+$D3+C$3+$D$3', '=D3+$D3+D$3+$D$3'],
+    ])
+    await grid.runtime.univerAPI.undo()
+    expect(await grid.save()).toBe(before)
+  })
+
+  it('fills the rows that show and leaves the others, in one Undo step', async () => {
+    const before = 'a,end\r\nb,end\r\nc,end\r\nd,end\r\ne,end\r\n'
+    const grid = await filtered(before, [1, 2, 4])
+    await enter(grid, { type: text('99'), fill: column(0, 4) })
+    expect(await grid.save()).toBe('99,end\r\nb,end\r\nc,end\r\n99,end\r\ne,end\r\n')
+    await grid.runtime.univerAPI.undo()
+    expect(await grid.save()).toBe(before)
+  })
+
+  it('a write of a program over the range fills every row', async () => {
+    const grid = await filtered('a,end\r\nb,end\r\nc,end\r\n', [1])
+    grid.sheet.getRange('A1:A3').setValue('x')
+    expect(await grid.save()).toBe('x,end\r\nx,end\r\nx,end\r\n')
   })
 })
 

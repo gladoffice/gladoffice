@@ -1,0 +1,52 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -196,9 +196,11 @@
+ 	_fillCopyFormula(data, len, direction, index, copyDataPiece, location) {
+ 		const step = getDataLength(copyDataPiece);
+ 		const applyData = [];
++		// Modified by GladOffice: the first partial block uses the last formulas.
++		const start = direction === Direction.UP || direction === Direction.LEFT ? data.length - len % data.length : 0;
+ 		const formulaIdMap = /* @__PURE__ */ new Map();
+ 		for (let i = 1; i <= len; i++) {
+-			const dataIndex = (i - 1) % data.length;
++			const dataIndex = (start + i - 1) % data.length;
+ 			const sourceIndex = index[dataIndex];
+ 			const d = Tools.deepClone(data[dataIndex]);
+ 			if (d) {
+@@ -218,7 +220,7 @@
+ 					if (!formulaId) {
+ 						formulaId = generateRandomId(6);
+ 						formulaIdMap.set(dataIndex, formulaId);
+-						const { offsetX, offsetY } = directionToOffset(step, len, direction, location, sourceIndex);
++						const { offsetX, offsetY } = directionToOffset(step, direction, location, sourceIndex);
+ 						const shiftedFormula = this._lexerTreeBuilder.moveFormulaRefOffset(originalFormula, offsetX, offsetY);
+ 						d.si = formulaId;
+ 						d.f = shiftedFormula;
+@@ -240,7 +242,7 @@
+ 	}
+ };
+ FormulaAutoFillController = __decorate([__decorateParam(0, IAutoFillService), __decorateParam(1, Inject(LexerTreeBuilder))], FormulaAutoFillController);
+-function directionToOffset(step, len, direction, location, sourceIndex) {
++function directionToOffset(step, direction, location, sourceIndex) {
+ 	const { source, target } = location;
+ 	const { rows: targetRows } = target;
+ 	const { rows: sourceRows } = source;
+@@ -248,7 +250,7 @@
+ 	let offsetY = 0;
+ 	switch (direction) {
+ 		case Direction.UP:
+-			offsetY = targetRows[sourceIndex] - sourceRows[sourceIndex];
++			offsetY = targetRows[(sourceIndex + targetRows.length) % step] - sourceRows[sourceIndex];
+ 			break;
+ 		case Direction.RIGHT:
+ 			offsetX = step;
+@@ -257,7 +259,7 @@
+ 			offsetY = targetRows[sourceIndex] - sourceRows[sourceIndex];
+ 			break;
+ 		case Direction.LEFT:
+-			offsetX = -step * len;
++			offsetX = target.cols[(sourceIndex + target.cols.length) % step] - source.cols[sourceIndex];
+ 			break;
+ 	}
+ 	return {

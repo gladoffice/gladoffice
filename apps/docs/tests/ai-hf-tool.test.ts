@@ -110,8 +110,7 @@ describe('set_header_footer tool', () => {
     let state: HfSectionState = { sections: [section], edits: {}, links: {} }
     const store: HfStore = {
       state: () => state,
-      setEdits: (edits) => (state = { ...state, edits }),
-      setLinks: (links) => (state = { ...state, links }),
+      setStrips: ({ edits, links }) => (state = { ...state, edits, links }),
       variantOn: () => false,
       setVariant: () => {},
     }

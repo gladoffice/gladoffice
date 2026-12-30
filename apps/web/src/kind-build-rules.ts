@@ -86,11 +86,15 @@ export const artboardWorkers: WorkerOnUseRule[] = [
     why: 'reads and writes a .glad file, zips and repairs exports',
   },
 ]
-/** the .glad worker's own lazy part (`workerPartsOnUse`) */
+/** the .glad and the .pptx save worker's own lazy parts (`workerPartsOnUse`) */
 export const artboardWorkerParts: AfterOpenRule[] = [
   {
     module: /\/packages\/ooxml-repair\/src\//,
-    why: 'the Office repair of every .pptx save (glad-jobs.ts), so a first offline save finds it',
+    why: 'the Office repair and the document properties of every .pptx save (glad-jobs.ts), so a first offline save finds them',
+  },
+  {
+    module: /\/packages\/pptx-artboard\/src\/model3d(?:-element)?\.ts$/,
+    why: 'the 3D models of a .pptx, its import and its save (save-elements.ts, export.ts), so a first offline save finds them',
   },
 ]
 export const docsWorkers: WorkerOnUseRule[] = [
@@ -114,10 +118,10 @@ export const docsWorkerParts: AfterOpenRule[] = [
   {
     // the worker's own copy, not the page's: the page's sha2 chunk is a different file
     module: /\/node_modules\/@noble\/hashes\/sha2\.js$/,
-    why: "the SHA-256 the .docx build loads with every Save for paragraph ids and new picture names (docx-engine's sha256-hex.ts), so a first offline save finds it",
+    why: "the SHA-256 the .docx build loads with every Save for paragraph ids and new picture names (docx-engine's src/glad/sha256-hex.ts), so a first offline save finds it",
   },
   {
-    module: /\/packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding)\.ts$/,
+    module: /\/packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding(?:-write)?)\.ts$/,
     why: 'the chart patches and data bindings the .docx build loads for a document with an edited chart or bound content controls (docx-build-jobs.ts), so a first offline save of one finds them',
   },
   {
@@ -154,6 +158,12 @@ const fontEmbedding: AfterOpenRule = {
   why: "what every Save and recovery copy of a document with embedded fonts loads, which fails without it (Save As' Embed fonts row, the shell's, stays hidden without its own code)",
 }
 
+/** the page's last steps of an Office save (`onUseAfterOpen`; document-info.md, conversions.md) */
+export const officeLastSteps: AfterOpenRule = {
+  module: /\/packages\/ooxml-repair\/src\/(?:doc-info-write|index)\.ts$/,
+  why: 'the document properties of a workbook that has some, and the macros a .pptx or .xlsx leaves out: a save fails without them; for a deck also where the .glad worker cannot run',
+}
+
 /**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
  * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
@@ -165,13 +175,14 @@ export const artboardOnUse: AfterOpenRule[] = [
     why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the controls of a selected chart or diagram, the colour picker and the wheel pager',
   },
   {
-    module: /\/packages\/artboard\/src\/export\/glad-package\.ts$/,
-    why: 'the .glad worker every .glad and .pptx save goes through',
+    module: /\/packages\/artboard\/src\/export\/(?:glad-package|pptx-pages)\.ts$/,
+    why: 'the .glad worker every .glad and .pptx save goes through, and the one slide size of every export to PowerPoint',
   },
   {
     module: /\/packages\/artboard\/src\/export\/picture-metadata\.ts$/,
     why: "what cuts the camera data of a photo's PowerPoint save and export, which fail without it",
   },
+  officeLastSteps,
   fontEmbedding,
   colorField,
 ]
@@ -220,8 +231,8 @@ export const imageOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/packages\/image-editor\/src\/(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|save-options|ask-options|avif-native))\.ts$/,
-    why: "a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it does not keep, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
+      /\/packages\/image-editor\/src\/(?:(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|save-options|ask-options|avif-native|bmp|ico))\.ts|formats\/Notice\.svelte)$/,
+    why: "the BMP and ICO writers, a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it or a flat save does not keep, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
   },
   colorField,
 ]
@@ -234,8 +245,8 @@ export const imageOnUse: AfterOpenRule[] = [
 export const imageWorkerParts: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|tiff|png-info|finish|carry|losses|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
-    why: "the formats Worker's GIF, PSD and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
+      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|tga|tiff|png-info|finish|carry|losses|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
+    why: "the formats Worker's GIF, PSD, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
   },
 ]
 
@@ -264,6 +275,53 @@ export const pdfOutput: AfterOpenRule[] = [
   { module: /\/node_modules\/pdf-lib\//, why: 'writes the PDF of Print and Export as PDF' },
   { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
   { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
+]
+
+/** Sheets' parts likely needed soon after it opens (`likelyAfterOpen`) */
+export const sheetsLikely: AfterOpenRule[] = [
+  {
+    module:
+      /\/apps\/sheets\/src\/chrome\/dialogs\/(?:FormatCells|Sort|InsertFunction|GoTo|InsertDeleteCells)Dialog\.svelte/,
+    why: 'the Home tab and formula bar dialogs',
+  },
+  {
+    module:
+      /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/(?:find-feature|goal-seek|merge-workbooks|panel-numbers|region-paste|text-to-columns|validation-limits)\.ts$/,
+    why: "Find (⌘F): the panel, Univer's find plugins, the app's find bridges; reading a paste; Merge Workbooks, Goal Seek",
+  },
+  {
+    module:
+      /\/packages\/fonts\/src\/FontPicker\.svelte|\/apps\/sheets\/src\/renderer\/gladoffice-fonts\.ts$/,
+    why: 'the Home tab font list',
+  },
+  {
+    module:
+      /\/apps\/sheets\/src\/(?:web\/print-pages|web\/pdf-fonts|renderer\/print-html|renderer\/print-visuals|renderer\/page-layout-actions)\.ts$/,
+    why: 'Print and Export as PDF (File menu), the Page Layout commands',
+  },
+  {
+    module: /\/packages\/sheets-core\/src\/chart-axes\.ts$/,
+    why: 'opening a workbook that has charts',
+  },
+  {
+    module: /\/packages\/office-convert\/src\/index\.ts$/,
+    why: "the Save as types: the bridge asks the converter's client at mount which formats it writes",
+  },
+  ...pdfOutput,
+]
+
+/** the artboard editor's likely parts, for a deck and a design (`likelyAfterOpen`) */
+export const artboardLikely: AfterOpenRule[] = [
+  {
+    module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
+    why: 'Export as PDF or PNG, page thumbnails',
+  },
+  {
+    module: /\/packages\/pptx-artboard\/src\/index\.ts$/,
+    why: "the page's own PowerPoint code: its export, and a .pptx whose worker cannot run, so the first one offline finds it",
+  },
+  lazySelect("the context toolbar's fields, the font picker's script filter"),
+  ...pdfOutput,
 ]
 
 /**
@@ -353,6 +411,10 @@ export const svgLikely: AfterOpenRule[] = [
     module: /\/apps\/svg\/src\/components\/CanvasStage\/TextEditBox\.svelte$/,
     why: 'the box a text layer is typed in on the canvas (lazy-parts.ts, textEditBox)',
   },
+  {
+    module: /\/apps\/svg\/src\/components\/Timeline\/Timeline\.svelte$/,
+    why: "Animate mode's timeline (lazy-parts.ts, timeline)",
+  },
   lazySelect('Properties: stroke cap and join, bone, font weight, blend mode'),
 ]
 
@@ -395,6 +457,12 @@ export const shortcutListOnUse: AfterOpenRule = {
 export const codeDiffOnUse: AfterOpenRule = {
   module: /\/apps\/code\/src\/DiffView\.svelte$/,
   why: 'the diff view of Compare with current and Compare with file on disk, so a first offline use finds it',
+}
+
+export const codeSaveOnUse: AfterOpenRule = {
+  module:
+    /\/apps\/code\/src\/convert\/data\.ts$|\/packages\/platform\/src\/text-legacy\.ts$|\/node_modules\/(?:yaml|smol-toml)\//,
+  why: 'Save As between the data and subtitle formats, and a save in an encoding other than Unicode',
 }
 
 /** Audio's lazy parts very likely needed soon (`likelyAfterOpen`; audio.md, Budgets) */
@@ -473,14 +541,18 @@ export const audioWorkerParts: AfterOpenRule[] = [
     module: /\/packages\/audio-core\/src\/project-media\.ts$/,
     why: "the float WAV writer of a float WAV's faithful save (One save rule), so a first offline save finds it",
   },
+  {
+    module: /\/packages\/audio-core\/src\/project\.ts$/,
+    why: "the `.gladaudio` project's ZIP and its sounds' FLAC, which the encode Worker writes with every save of a project",
+  },
 ]
 
 /** Docs' parts likely needed soon after it opens (`likelyAfterOpen`) */
 export const docsLikely: AfterOpenRule[] = [
   {
     module:
-      /\/apps\/docs\/src\/web\/pdf-export\/|\/packages\/docs-core\/src\/editor\/protected-render\/chart-svg\.ts$|\/apps\/docs\/src\/renderer\/html-export\.ts$/,
-    why: 'Print and Export as PDF (`docs-print`); the reading of a paste, the chart drawing, text files, Save As Markdown and HTML export (`docs-text`)',
+      /\/apps\/docs\/src\/web\/pdf-export\/|\/packages\/docs-core\/src\/editor\/(?:protected-render\/chart-svg|convert\/save-plan)\.ts$|\/apps\/docs\/src\/renderer\/html-export\.ts$/,
+    why: 'Print and Export as PDF (`docs-print`); the save plan, the reading of a paste, the chart drawing, text files, Save As Markdown and HTML export (`docs-text`)',
   },
   {
     module: /\/packages\/pdf-text\/src\/subset\.ts$/,
@@ -508,6 +580,14 @@ export const docsLikely: AfterOpenRule[] = [
 /** Docs' parts loaded on first use and kept offline (`onUseAfterOpen`) */
 export const docsOnUse: AfterOpenRule[] = [
   {
+    module: /\/packages\/docx-engine\/src\/glad\/chart-workbook\.ts$/,
+    why: "a chart's own workbook, written by Edit Data and by a Save of a copied chart",
+  },
+  {
+    module: /\/packages\/ooxml-repair\/src\/old-content\.ts$/,
+    why: 'what drops the old content of a .docx, for a Save built on the page where the .docx worker cannot run (docx-engine patch.ts)',
+  },
+  {
     module:
       /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
     why: 'the ribbon tabs other than Home (Ribbon.svelte)',
@@ -519,8 +599,8 @@ export const docsOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
-    why: 'the side panels except Ask AI, which waits for a provider, and Markdown tools, which wait for a Markdown file',
+      /\/apps\/docs\/src\/web-svelte\/(?:Ruler|NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
+    why: 'the ruler and panels except Ask AI, which waits for a provider, and Markdown tools, which wait for a Markdown file',
   },
   {
     module: /\/node_modules\/marked\/lib\/marked\.esm\.js$/,
@@ -532,8 +612,13 @@ export const docsOnUse: AfterOpenRule[] = [
     why: "the agent's tools, guide, catalogue and executors with its first call or AI press, its render tool's drawing with the first render (docs-shared-agent.md, Browser adapter mount, Render)",
   },
   {
-    module: /\/apps\/docs\/src\/web\/capture-as\.ts$/,
-    why: 'Save As in another format (docs-format-entry.md), loaded with its first use',
+    module: /\/apps\/docs\/src\/web\/(?:capture-as|gladdoc-format)\.ts$/,
+    why: 'Save As in another format (docs-format-entry.md) and the .gladdoc writer',
+  },
+  {
+    module:
+      /\/packages\/markdown-docx\/src\/(?:index|editor|math-html)\.ts$|\/node_modules\/@tiptap\/(?:starter-kit|markdown|extension-(?:code-block|table|list|image|mathematics))\/|\/packages\/platform\/src\/text-legacy\.ts$|\/packages\/ooxml-repair\/src\/(?:index|hidden-data\/picture)\.ts$/,
+    why: 'what writes a Markdown or HTML file (editor.ts), also in an encoding other than Unicode, on every Save of one, and a .docx as .docm, .dotx or .dotm',
   },
   {
     module: /\/packages\/docs-core\/src\/model3d\/(?:docx|lazy)\.ts$/,

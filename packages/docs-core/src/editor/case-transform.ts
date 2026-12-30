@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { Editor, Storage } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { TextSelection, type Transaction } from '@tiptap/pm/state'
+import { TextSelection, type Selection, type Transaction } from '@tiptap/pm/state'
 import { replaceText } from './caret-marks'
 
 export type CaseMode =
@@ -104,7 +104,7 @@ function languageOf(node: PmNode, storage: Partial<Storage>): string | undefined
 
 /**
  * Rewrite every text run of `doc` (the document `tr` currently holds) in [from, to),
- * keeping its marks; `skip` leaves some runs alone. Returns how many runs changed.
+ * keeping its marks; tracked deletions stay as they were deleted. Returns how many runs changed.
  */
 export function rewriteCase(
   tr: Transaction,
@@ -113,42 +113,63 @@ export function rewriteCase(
   to: number,
   mode: CaseMode,
   storage: Partial<Storage>,
-  skip: (node: PmNode) => boolean = () => false,
 ): number {
   const mapFrom = tr.mapping.maps.length
   const map = (pos: number) => tr.mapping.slice(mapFrom).map(pos)
   let changed = 0
-  doc.nodesBetween(from, to, (node, pos) => {
-    if (!node.isText || !node.text || skip(node)) return
-    const start = Math.max(from, pos)
-    const end = Math.min(to, pos + node.nodeSize)
-    const slice = node.text.slice(start - pos, end - pos)
-    const next = transformCase(slice, mode, languageOf(node, storage))
-    if (next !== slice) {
-      replaceText(tr, map(start), map(end), next)
+  let line = ''
+  let runs: { node: PmNode; start: number; at: number; end: number }[] = []
+  const rewriteLine = () => {
+    for (const { node, start, at, end } of runs) {
+      // the line as a whole: a word, a sentence or a kana with its voiced mark can cross runs
+      const convert = (text: string) => transformCase(text, mode, languageOf(node, storage))
+      const next = convert(line).slice(
+        convert(line.slice(0, at)).length,
+        convert(line.slice(0, end)).length,
+      )
+      if (next === line.slice(at, end)) continue
+      replaceText(tr, map(start), map(start + end - at), next)
       changed++
     }
+    line = ''
+    runs = []
+  }
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (node.isTextblock || node.type.name === 'hardBreak') rewriteLine()
+    else if (node.isText) {
+      if (node.marks.some((mark) => mark.type.name === 'del')) return
+      const start = Math.max(from, pos)
+      const at = line.length
+      line += node.text!.slice(start - pos, to - pos)
+      runs.push({ node, start, at, end: line.length })
+      // a note's or an index entry's mark stands inside a word, a picture or a formula between two
+    } else if (node.isLeaf && !['docNoteRef', 'docXeMark'].includes(node.type.name)) line += ' '
   })
+  rewriteLine()
   return changed
 }
+
+const rangesOf = ({ ranges }: Selection) => [...ranges].sort((a, b) => a.$from.pos - b.$from.pos)
 
 /**
  * Rewrite every text run in the selection, keeping its marks. `main` is the document's editor,
  * which alone knows the document's language, when `editor` is a text box's or a header's.
  */
 export function applyCase(editor: Editor, mode: CaseMode, main = editor): boolean {
-  const { from, to } = editor.state.selection
-  if (from === to) return false
+  if (editor.state.selection.empty) return false
   return editor
     .chain()
     .focus()
     .command(({ state, tr }) => {
-      rewriteCase(tr, state.doc, from, to, mode, main.storage)
+      const { from, to } = state.selection
+      // selected cells are a range each: last first, so that the ones before keep their place
+      for (const range of rangesOf(state.selection).reverse())
+        rewriteCase(tr, state.doc, range.$from.pos, range.$to.pos, mode, main.storage)
       // Restore the range: without this, replacing the leading run pushes the
       // anchor to its end and the next Shift+F3 only sees the tail of the
       // phrase. Every rewrite happened inside the selection, so the document's
       // growth is the selection's growth (ß → SS and friends lengthen it).
-      if (tr.docChanged) {
+      if (tr.docChanged && state.selection instanceof TextSelection) {
         const grew = tr.doc.content.size - state.doc.content.size
         tr.setSelection(TextSelection.create(tr.doc, from, to + grew))
       }
@@ -159,6 +180,7 @@ export function applyCase(editor: Editor, mode: CaseMode, main = editor): boolea
 
 /** the selection's text, used to decide where the Shift+F3 ring resumes */
 export function selectionText(editor: Editor): string {
-  const { from, to } = editor.state.selection
-  return editor.state.doc.textBetween(from, to, '\n', '\n')
+  return rangesOf(editor.state.selection)
+    .map(({ $from, $to }) => editor.state.doc.textBetween($from.pos, $to.pos, '\n', '\n'))
+    .join('\n')
 }

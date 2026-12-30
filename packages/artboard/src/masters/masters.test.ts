@@ -33,6 +33,16 @@ describe('closing master view moves placeholders and replaces background graphic
     expect(layoutOfPage(tc)).toEqual(layoutsOf(doc).find((l) => l.id === 'title-content'))
   })
 
+  it('a box hidden on its layout is not a new slide’s', () => {
+    const doc = deck()
+    const before = structuredClone(doc.masters!)
+    const tc = doc.masters!.find((m) => m.layout === 'title-content')!
+    tc.page.elements.find((e) => (e as TextElement).placeholder === 'body')!.hidden = true
+    propagateMasters(doc, before)
+    const layout = doc.layouts!.find((l) => l.id === 'title-content')!
+    expect(layout.placeholders.map((p) => p.role)).toEqual(['title'])
+  })
+
   it('a moved title, a logo on the master and a new background reach the slides', () => {
     const doc = deck()
     const before = structuredClone(doc.masters!)

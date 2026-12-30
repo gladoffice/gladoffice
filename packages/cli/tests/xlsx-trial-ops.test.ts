@@ -51,6 +51,27 @@ const PIVOT = {
 }
 
 describe('sheet apply: the trial ops', () => {
+  const table = { op: 'addTable', sheet: 'Expenses', range: 'A1:C4' }
+  const move = { op: 'moveRange', sourceSheet: 'Expenses', sheet: 'Summary', target: 'A2' }
+
+  it('A batch cannot move a table after inserting a row', async () => {
+    const out = await budget()
+    expect((await apply(out, [{ ...table, name: 'Costs' }])).code).toBe(0)
+    const before = readFileSync(out)
+    const r = await apply(out, [
+      { op: 'insertRows', sheet: 'Expenses', row: 1, count: 1 },
+      { ...move, source: 'A2:C5' },
+    ])
+    expect(r.json().message).toMatch(/Costs.*copyRange/)
+    expect(readFileSync(out)).toEqual(before)
+  })
+
+  it('A batch cannot move the header of a table it just added', async () => {
+    const out = await budget()
+    const r = await apply(out, [table, { ...move, source: 'B1' }])
+    expect(r.json().message).toMatch(/Table1.*copyRange/)
+  })
+
   it('addPivot writes cells a refresh does not move', async () => {
     const out = await budget()
     const r = await apply(out, [PIVOT])
@@ -75,6 +96,113 @@ describe('sheet apply: the trial ops', () => {
     expect(await part(out, 'xl/pivotTables/pivotTable1.xml')).toContain(
       '<location ref="A14:D18" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>',
     )
+  })
+
+  it('addPivot puts its report filters above the body', async () => {
+    const out = await budget()
+    const { columnField: _, ...plain } = PIVOT
+    const r = await apply(out, [{ ...plain, pageFields: [{ field: 'Month', item: '2027-01' }] }])
+    expect(r.code, r.stdout).toBe(0)
+    const range = ['--sheet', 'Summary', '--range', 'A14:B19']
+    const read = await run(['sheet', 'read', out, ...range, '--formats', '--json'])
+    expect(read.json().detail.rows).toEqual([
+      ['Month', '2027-01'],
+      [null, null],
+      ['Category', 'Sum of Actual'],
+      ['Staff', 62300],
+      ['Goods', 17150],
+      ['Grand Total', 79450],
+    ])
+    expect(read.json().detail.formats.B17).toMatchObject({ numberFormat: '#,##0' })
+    expect(await part(out, 'xl/pivotTables/pivotTable1.xml')).toContain('<location ref="A16:B19"')
+  })
+
+  it('addPivot refuses to lie over the report filters of one before it in the batch', async () => {
+    const out = await budget()
+    const { columnField: _, ...plain } = PIVOT
+    const filtered = { ...plain, pageFields: [{ field: 'Month' }] }
+    const second = { ...plain, targetCell: 'B11', name: 'Second' }
+    const r = await apply(out, [filtered, second])
+    expect(r.code).not.toBe(0)
+    expect(r.json().message).toContain('overlap pivot "ExpensesByMonth"')
+    expect((await apply(out, [filtered, { ...second, targetCell: 'C11' }])).code).toBe(0)
+  })
+
+  it('sheet apply protects a report filter after inserting rows', async () => {
+    const out = await budget()
+    const pivot = { ...PIVOT, columnField: undefined, pageFields: [{ field: 'Month' }] }
+    expect((await apply(out, [pivot])).code).toBe(0)
+    const sheet = 'Summary'
+    const r = await apply(out, [
+      { op: 'insertRows', sheet, row: 14, count: 2 },
+      { op: 'deleteRows', sheet, row: 16, count: 1 },
+    ])
+    expect(r.json().message).toContain('PivotTable "ExpensesByMonth" stands at A16:B21')
+  })
+
+  it('rows go into the source of a pivot, a subtotal does not', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    const cache = 'xl/pivotCache/pivotCacheDefinition1.xml'
+    const sheet = 'Expenses'
+    const subtotal = { op: 'subtotal', sheet, range: 'A1:C4', groupBy: 'A', columns: ['C'] }
+    const refused = await apply(out, [{ ...subtotal, function: 'sum' }])
+    expect(refused.json().message).toContain('a pivot reads this sheet')
+    expect((await apply(out, [{ op: 'deleteRows', sheet, row: 2, count: 1 }])).code).not.toBe(0)
+    const inserted = await apply(out, [{ op: 'insertRows', sheet, row: 3, count: 2 }])
+    expect(inserted.code, inserted.stdout).toBe(0)
+    expect(await part(out, cache)).toContain('ref="A1:C6"')
+  })
+
+  it('inserting above a pivot on its source sheet moves both ranges', async () => {
+    const out = await budget()
+    const beside = { ...PIVOT, targetSheet: 'Expenses', targetCell: 'F1' }
+    expect((await apply(out, [beside])).code).toBe(0)
+    const r = await apply(out, [{ op: 'insertRows', sheet: 'Expenses', row: 1, count: 1 }])
+    expect(r.code, r.stdout).toBe(0)
+    expect(await part(out, 'xl/pivotTables/pivotTable1.xml')).toMatch(/<location\b[^>]*ref="F2:/)
+    expect(await part(out, 'xl/pivotCache/pivotCacheDefinition1.xml')).toContain('ref="A2:C5"')
+  })
+
+  it('rows and columns go in and out beside a pivot on another sheet than its source, not inside', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    const body = async () =>
+      /<location\b[^>]*\bref="([^"]+)"/.exec(await part(out, 'xl/pivotTables/pivotTable1.xml'))![1]!
+    const [first, last] = [...(await body()).matchAll(/\d+/g)].map(Number) as [number, number]
+    const sheet = 'Summary'
+    const above = { op: 'insertRows', sheet, row: 1, count: 2 }
+    for (const op of [
+      { op: 'insertRows', sheet, row: first + 3, count: 1 },
+      { op: 'deleteRows', sheet, row: last + 2, count: 1 },
+      { op: 'deleteRows', sheet, row: first + 2, count: last - first + 1 },
+      { op: 'insertCols', sheet, column: 'B', count: 1 },
+    ]) {
+      const refused = await apply(out, [above, op])
+      expect(refused.json().message).toContain('PivotTable "ExpensesByMonth" stands at A')
+    }
+    const beside = await apply(out, [above, { op: 'insertRows', sheet, row: last + 3, count: 1 }])
+    expect(beside.code, beside.stdout).toBe(0)
+    expect(await body()).toMatch(new RegExp(`^A${first + 2}:[A-Z]+${last + 2}$`))
+  })
+
+  it('a subtotal cannot insert rows inside a PivotTable on another sheet', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    const before = readFileSync(out)
+    const refused = await apply(out, [
+      {
+        op: 'subtotal',
+        sheet: 'Summary',
+        range: 'A15:D17',
+        groupBy: 'A',
+        columns: ['B'],
+        function: 'sum',
+      },
+    ])
+    expect(refused.code, refused.stdout).not.toBe(0)
+    expect(refused.json().message).toContain('no row or column goes in or out of it')
+    expect(readFileSync(out)).toEqual(before)
   })
 
   it('addPivot applies numFmt to every value cell', async () => {
@@ -142,11 +270,9 @@ describe('sheet apply: the trial ops', () => {
     expect(xml).toContain('sheet="Expenses"')
     expect(xml).toContain('ref="A1:C4"')
     expect(await part(out, 'xl/worksheets/sheet2.xml')).toContain(
-      "<formula1>'Cost centres'!A3:A4</formula1>",
+      "<xm:f>'Cost centres'!A3:A4</xm:f>",
     )
-    expect(await part(out, 'xl/worksheets/sheet3.xml')).toContain(
-      '<formula1>Expenses!B2:B4</formula1>',
-    )
+    expect(await part(out, 'xl/worksheets/sheet3.xml')).toContain('<xm:f>Expenses!B2:B4</xm:f>')
 
     const clash = await apply(out, [{ ...PIVOT, sheet: 'Summary', targetCell: 'H20' }])
     expect(clash.code).toBe(1)
@@ -255,7 +381,9 @@ describe('sheet apply: the trial ops', () => {
     ])
     expect(r.code, r.stdout).toBe(0)
     const read = await run(['sheet', 'read', out, '--sheet', 'Expenses', '--json'])
+    // the newest first, as in Excel
     expect(read.json().detail.features.conditionalFormats).toEqual([
+      expect.objectContaining({ range: 'C2:C4', type: 'dataBar', colors: ['#5B9BD5'] }),
       expect.objectContaining({
         range: 'C2:C4',
         type: 'cellIs',
@@ -263,7 +391,6 @@ describe('sheet apply: the trial ops', () => {
         formulas: ['0'],
         style: expect.objectContaining({ fillColor: '#FFC7CE', fontColor: '#9C0006' }),
       }),
-      expect.objectContaining({ range: 'C2:C4', type: 'dataBar', colors: ['#5B9BD5'] }),
     ])
   })
 

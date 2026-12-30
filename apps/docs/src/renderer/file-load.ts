@@ -4,7 +4,6 @@ import type { Editor } from '@tiptap/core'
 import { focusDocumentStart } from './document-initial-focus'
 import { history } from '@tiptap/pm/history'
 import {
-  buildBlankDocx,
   readPageColor,
   readSections,
   readSectionSettings,
@@ -12,11 +11,9 @@ import {
   type CommentInfo,
   type ParsedDocFull,
 } from '@gladoffice/docx-engine'
-import { defaultPaper } from '@gladoffice/platform/region-settings'
 import type { DocsOpenFile } from '../web/host'
-import { hfVariantsFromParsed } from './doc-state'
-import { trailingTitlePg } from '@gladoffice/docs-core/editor/hf-sections'
-import { parseDocxOffThread } from './parse-off-thread'
+import { hfDocStrips, trailingTitlePg } from '@gladoffice/docs-core/editor/hf-sections'
+import { parseBlankOffThread, parseDocxOffThread } from './parse-off-thread'
 import { withModel3d } from './model3d-open'
 import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { docTextLength, docWeight, openTierFor } from './large-document'
@@ -28,13 +25,12 @@ import { TABLE_TRAILING_SKIP, setLazyMediaHashes } from '@gladoffice/docs-core/e
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { setContentPhased, type PhasedContentHost } from '@gladoffice/docs-core/phased-content'
 import { annotationsFromParsed } from '@gladoffice/docs-core/editor/ink'
-import { t, getLang } from '@gladoffice/docs-core/i18n/locale'
+import { t } from '@gladoffice/docs-core/i18n/locale'
 import { resetCrossDocEditState } from './doc-dirty'
 import { checkMissingFonts, collectDocFonts } from '@gladoffice/docs-core/font-check'
 import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
 import { adoptEmbeddedFonts } from './embedded-fonts'
 import { loadGladOfficeFonts, gladofficeFamily } from './gladoffice-fonts'
-import { defaultEastAsiaFontFor } from '@gladoffice/docs-core/font-list'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import type { FileActionContext } from './file-actions'
 
@@ -81,6 +77,7 @@ export function resetEditorHistory(editor: Editor): void {
 /** doc-level layout inputs living outside CSS: default tab grid + hyphenation lang */
 export function applyDocLayoutSettings(editor: Editor, parsed: ParsedDocFull): void {
   setNoteNumFmts({ footnote: parsed.footnoteProps, endnote: parsed.endnoteProps })
+  editor.storage.noteNumbers.file = parsed
   editor.storage.tabStops.defaultTabStopTwips = parsed.defaultTabStopTwips ?? null
   editor.storage.listNumbering.defaultTabTwips = parsed.defaultTabStopTwips ?? 720
   editor.storage.listNumbering.indentNotTabStop = parsed.indentNotNumberingTabStop === true
@@ -198,9 +195,9 @@ export async function loadFile(
     // empty document: open the blank template under the file's own path
     const parsed =
       prepared?.parsed ??
-      (await parseDocxOffThread(bytes.byteLength === 0 ? await blankDocxBytes() : bytes, {
-        owned: true,
-      }))
+      (await (bytes.byteLength === 0
+        ? parseBlankOffThread()
+        : parseDocxOffThread(bytes, { owned: true })))
     if (!isCurrent() || ctx.editor.isDestroyed || generation !== lifecycle.openGeneration)
       return 'superseded'
     const tier = openTierFor(docWeight(parsed.blocks))
@@ -254,27 +251,12 @@ export async function loadFile(
     ctx.setSectionDirty(false)
     ctx.setPageColor(readPageColor(parsed))
     ctx.setPageColorDirty(false)
-    ctx.setHeader(
-      parsed.headerText || parsed.headerHasPageNumber || parsed.headerParas?.length
-        ? {
-            text: parsed.headerText ?? '',
-            pageNumber: parsed.headerHasPageNumber,
-            paras: parsed.headerParas ?? undefined,
-          }
-        : null,
-    )
+    const strips = hfDocStrips(parsed)
+    ctx.setHeader(strips.header)
     ctx.setHeaderDirty(false)
-    ctx.setFooter(
-      parsed.footerText || parsed.footerHasPageNumber || parsed.footerParas?.length
-        ? {
-            text: parsed.footerText ?? '',
-            pageNumber: parsed.footerHasPageNumber,
-            paras: parsed.footerParas ?? undefined,
-          }
-        : null,
-    )
+    ctx.setFooter(strips.footer)
     ctx.setFooterDirty(false)
-    ctx.setHfVariants(hfVariantsFromParsed(parsed))
+    ctx.setHfVariants(strips.variants)
     ctx.setHfVariantsDirty([])
     resetCrossDocEditState(ctx)
     ctx.setTitlePg(trailingTitlePg(parsed))
@@ -353,18 +335,20 @@ export async function loadFile(
   }
 }
 
-/** A new document is on the default paper, as Word's follows the regional settings. */
-export function blankDocxBytes(): Promise<Uint8Array> {
-  return buildBlankDocx({
-    eastAsiaFont: defaultEastAsiaFontFor(getLang()),
-    paperSize: defaultPaper(),
-  })
+/** Accept All, Reject All and their Undo: the document goes on from another of its sources. */
+export function showSource(ctx: FileActionContext, index: number): void {
+  const parsed = ctx.doc!.sources![index]!
+  ctx.editor!.storage.listNumbering.styles = parsed.styles
+  ctx.editor!.storage.noteNumbers.file = parsed
+  ctx.setDoc({ ...ctx.doc!, parsed })
+  ctx.setDocCss(docStyleCss(parsed))
 }
 
 /** A different document was loaded: work started for the previous one must not land. */
 export function noteDocumentSwapped(editor?: Editor | null): void {
   const lifecycle = fileLifecycle(editor)
   lifecycle.docGeneration++
+  if (editor?.storage?.trackChanges) editor.storage.trackChanges.warnedNested = false
 }
 
 export function currentDocGeneration(editor: Editor): number {

@@ -37,6 +37,7 @@
   import { Ellipsis } from 'lucide'
   import Icon from './Icon.svelte'
   import { menuBarStyles } from '../menu-bar-styles'
+  import { dropdownOf } from '../menu-position'
   import { onPressOutside } from '../popover-dismiss'
   import { focusFirstRow, menuRowsKey } from './menu'
 
@@ -74,19 +75,24 @@
     widths.length = elements.length
     const more = moreButton?.hidden ? 0 : (moreButton?.getBoundingClientRect().width ?? 0)
     if (more) moreWidth = more
+    const before = shown
     shown = fitGroups(
       widths.map((width) => width + gap),
       row.clientWidth,
       moreWidth,
     )
-    if (shown >= groups.length) open = false
+    // the menu would list other commands, beside a button that has moved
+    if (shown !== before) open = false
     // a control that hides drops the focus: More takes it from a group that folds, the last
     // group from More
     const focused = document.activeElement
     if ([...elements].findIndex((element) => element.contains(focused)) >= shown)
       void tick().then(() => moreButton?.focus())
-    else if (shown >= groups.length && moreButton?.parentElement?.contains(focused))
-      elements[groups.length - 1]?.querySelector<HTMLElement>('button:enabled')?.focus()
+    else if (shown !== before && moreButton?.parentElement?.contains(focused))
+      (shown < groups.length
+        ? moreButton
+        : elements[groups.length - 1]?.querySelector<HTMLElement>('button:enabled')
+      )?.focus()
   }
 
   // the row and every group are watched: a resized window or a group that grows (a meter
@@ -161,7 +167,13 @@
     >
     {#if open && folded.length}
       <!-- svelte-ignore a11y_interactive_supports_focus -->
-      <div class="gladoffice-menu" role="menu" aria-label={moreLabel} onkeydown={menuKey}>
+      <div
+        class="gladoffice-menu"
+        role="menu"
+        aria-label={moreLabel}
+        onkeydown={menuKey}
+        {@attach dropdownOf(moreButton)}
+      >
         {#each folded as group, index (group.id)}
           {#if index > 0}<div role="separator"></div>{/if}
           {#each group.items() as entry, row (entry === 'separator' ? `separator-${row}` : `${row}-${entry.label}`)}
@@ -212,9 +224,5 @@
     position: relative;
     display: flex;
     flex: none;
-  }
-  /* at the row's end, the menu opens towards the start so it stays in the window */
-  .gladoffice-toolbar-more-wrap > .gladoffice-menu.gladoffice-menu {
-    inset-inline: auto 0;
   }
 </style>

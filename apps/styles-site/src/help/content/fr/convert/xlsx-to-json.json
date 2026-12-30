@@ -44,7 +44,7 @@
       "text": "Les nombres sont enregistrés selon leur valeur, pas leur affichage : `95.5%` devient `0.955`, et `1,200` devient `1200`."
     },
     {
-      "text": "Une date est un nombre dans un tableur : elle est donc enregistrée comme ce nombre, le décompte de jours utilisé par Excel."
+      "text": "Une cellule au format date est enregistrée comme texte, par exemple `2024-01-02`. Un nombre simple reste un nombre."
     },
     {
       "text": "Les cellules vides sont omises de leur objet, et une ligne vide devient `{}`. Un en-tête vide reçoit la lettre de sa colonne, un en-tête répété est numéroté (`Name 2`)."

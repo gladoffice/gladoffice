@@ -272,22 +272,20 @@ describe('worksheets are the parts the relationships name', () => {
     expect(await zip.file('xl/WorkSheets/vendor.xml')!.async('text')).toBe(vendor)
   })
 
-  it('deleting a sheet a worksheet in a mis-cased folder references is refused', async () => {
+  it('deleting a sheet a worksheet in a mis-cased folder references leaves #REF! there', async () => {
     const source = await reshaped((parts) => moveOther(parts, 'WorkSheets/sheet2.xml'))
-    await expect(applyCellEditsToXlsx(source, [], [], [], removeData)).rejects.toThrow(
-      /reference "Data"/,
-    )
+    const { buffer } = await applyCellEditsToXlsx(source, [], [], [], removeData)
+    expect(await text(buffer, 'xl/WorkSheets/sheet2.xml')).toContain('<f>#REF!</f>')
   })
 
-  it('deleting a sheet a worksheet its relationship names in another letter case references is refused', async () => {
+  it('deleting a sheet a worksheet its relationship names in another letter case references leaves #REF! there', async () => {
     const source = await reshaped((parts) => {
       dropChain(parts)
       moveOther(parts, 'calcchain.xml')
       replaceIn(parts, RELS, 'Target="calcchain.xml"', 'Target="calcChain.xml"')
     })
-    await expect(applyCellEditsToXlsx(source, [], [], [], removeData)).rejects.toThrow(
-      /reference "Data"/,
-    )
+    const { buffer } = await applyCellEditsToXlsx(source, [], [], [], removeData)
+    expect(await text(buffer, 'xl/calcchain.xml')).toContain('<f>#REF!</f>')
   })
 
   it('a save parses the workbook relationships once', async () => {

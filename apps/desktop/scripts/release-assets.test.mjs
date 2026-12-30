@@ -30,6 +30,7 @@ test('release asset names carry no version so the latest download links stay the
     'linux-appimage': 'GladOffice-linux-x86_64.AppImage',
     'linux-deb': 'GladOffice-linux-amd64.deb',
     'windows-setup': 'GladOffice-windows-x64-setup.exe',
+    'macos-dmg': 'GladOffice-macos-arm64.dmg',
   })
   for (const name of Object.values(RELEASE_ASSETS)) assert.doesNotMatch(name, /\d+\.\d+\.\d+/)
 })
@@ -50,6 +51,24 @@ test('a build copies its packages and the update feeds', (t) => {
     [join(root, 'GladOffice-linux-amd64.deb'), '/out/GladOffice-linux-amd64.deb'],
     [join(root, 'latest-linux.yml'), '/out/latest-linux.yml'],
   ])
+})
+
+test('a macOS build gives its .dmg alone, never a feed or .zip, which an unsigned app cannot update from', (t) => {
+  const dmg = 'GladOffice-macos-arm64.dmg'
+  const root = bundles(t, [dmg, `${dmg}.blockmap`, 'GladOffice-1.0.0-arm64-mac.zip'])
+  writeFileSync(join(root, 'latest-mac.yml'), `path: ${dmg}\n`)
+  assert.deepEqual(releaseCopies(root, '/out'), [[join(root, dmg), `/out/${dmg}`]])
+  // nothing but our own key vouches for it, so it is signed as the update packages are
+  const key = readSecretKey(TEST_KEY, 'test-password')
+  assert.deepEqual(signUpdates(root, '1.1.0', key), [`${dmg}.minisig`])
+  const builder = JSON.parse(
+    readFileSync(new URL('../electron-builder.json', import.meta.url), 'utf8'),
+  )
+  assert.deepEqual(
+    builder.mac.target.map(({ target }) => target),
+    ['dmg'],
+  )
+  assert.equal(builder.dmg.writeUpdateInfo, false)
 })
 
 // made by the minisign crate (an encrypted key, as Tauri's signer made the updater key);

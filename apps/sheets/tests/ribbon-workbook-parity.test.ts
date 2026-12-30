@@ -250,7 +250,7 @@ describe('User-action batches inside an open undo batch', () => {
       b.select('A1:B1')
       const outer = beginUndoBatch(b.runtime)
       try {
-        expect(() => handleRibbonCommand(b.ribbon, command)).not.toThrow()
+        outer.own(() => expect(() => handleRibbonCommand(b.ribbon, command)).not.toThrow())
       } finally {
         outer.settle()
       }

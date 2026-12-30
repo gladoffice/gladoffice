@@ -5,6 +5,7 @@
 import { recomposite } from '../editor/canvas'
 import type { EditorState } from '../editor/state.svelte'
 import type { Layer } from '../pixels'
+import type { ToolContext } from '../tools/context'
 import type { PenHandler } from '../tools/pen'
 import type { Point } from '../transform'
 import { frameMin } from './layout'
@@ -54,6 +55,11 @@ export async function textClick(ed: EditorState, px: number, py: number) {
   if (!(await reopenText(ed, px, py))) startText(ed, px, py)
 }
 
+/** says that a Photoshop text was drawn without the settings only Photoshop has; after its turn, which a dialog would end with */
+export function tellPsdLoss(ctx: ToolContext): void {
+  void import('../formats/loss-text').then((m) => m.tellTextLoss(ctx))
+}
+
 /** the box's text (snapshots taken as it closed) into a new layer, or into the layer it was opened on */
 export async function commitBox(
   ed: EditorState,
@@ -71,8 +77,8 @@ export async function commitBox(
     ...(current.frame ? { frame: current.frame } : {}),
     ...(current.warp ? { warp: current.warp } : {}),
   }
-  if (layer) await commit.editText(ed.ctx, layer, spec)
-  else await commit.commitText(ed.ctx, spec)
+  if (!layer) await commit.commitText(ed.ctx, spec)
+  else if (await commit.editText(ed.ctx, layer, spec)) tellPsdLoss(ed.ctx)
 }
 
 /** opens the topmost visible text layer whose lettering is under the click again; false when there is none */

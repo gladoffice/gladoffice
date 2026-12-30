@@ -50,7 +50,7 @@
   "faq": [
     {
       "q": "Proč některé stránky chybí?",
-      "a": "Použijí se jen obrázky s příponou malými písmeny (`.jpg`, `.png`, `.webp` atd.), takže stránka `PAGE01.JPG` se vynechá. Přejmenujte takové soubory uvnitř ZIP a zkuste to znovu."
+      "a": "Zkontrolujte, že každá stránka končí na `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl` nebo `.avif`. Fungují i velká písmena."
     },
     {
       "q": "Mohu převést CBR na PDF?",

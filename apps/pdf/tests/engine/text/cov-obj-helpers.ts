@@ -4,7 +4,7 @@
 import '../helpers/pdfium';
 import { saveDocumentBytes } from '../helpers/fixtures';
 import { getPdfium } from '@/engine/pdfium/module';
-import { withUtf16 } from '@/engine/pdfium/memory';
+import { readF32, withAlloc, withUtf16 } from '@/engine/pdfium/memory';
 import { openForEditing, readPage, serialize, type EditSession } from '@/engine/text/session';
 import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
 import { renderPage } from '@/engine/pdfium/render';
@@ -118,4 +118,29 @@ export function objectOrder(session: EditSession): number[] {
   for (let i = 0; i < m.FPDFPage_CountObjects(page); i++)
     out.push(m.FPDFPageObj_GetType(m.FPDFPage_GetObject(page, i)));
   return out;
+}
+
+export type Line = { text: string; x?: number; centre?: number; size?: number; row?: number };
+
+/** Lines of 12 pt Helvetica, 15 pt apart, at a left edge or around a centre. */
+export async function linesPage(lines: Line[]) {
+  const m = await getPdfium();
+  const doc = m.FPDF_CreateNewDocument();
+  const sheet = m.FPDFPage_New(doc, 0, 595, 842);
+  const font = m.FPDFText_LoadStandardFont(doc, 'Helvetica');
+  lines.forEach(({ text, x, centre, size = 12, row }, i) => {
+    const object = m.FPDFPageObj_CreateTextObj(doc, font, size);
+    withUtf16(m, text, (ptr) => m.FPDFText_SetText(object, ptr));
+    const width = withAlloc(m, 16, (p) => {
+      m.FPDFPageObj_GetBounds(object, p, p + 4, p + 8, p + 12);
+      return readF32(m, p + 8);
+    });
+    m.FPDFPageObj_Transform(object, 1, 0, 0, 1, x ?? centre! - width / 2, 700 - (row ?? i) * 15);
+    m.FPDFPage_InsertObject(sheet, object);
+  });
+  m.FPDFPage_GenerateContent(sheet);
+  m.FPDF_ClosePage(sheet);
+  const bytes = saveDocumentBytes(m, doc);
+  m.FPDF_CloseDocument(doc);
+  return bytes;
 }

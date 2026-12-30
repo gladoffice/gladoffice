@@ -9,18 +9,20 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { nameOwnTables } from './own-table'
 import { exportFontsAgreed, loadReadFonts } from './range-fonts'
 import { createBrowserServices } from './browser-services'
-import { contentDigest } from '@gladoffice/platform/content-digest'
 import { documentEdits, type NobodysChange } from '@gladoffice/platform/document-edits'
 import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import { engineApart } from './engine-apart'
 import type { Repaired, TextOpened } from './engine-tasks'
 import { importable, isGladsheet, MIME, type CsvSource, type Source } from './importable'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { markRefused, readSaveRequest, saveFailure } from './save-refused'
 import { csvBytes } from './csv-bytes'
+import { workbookMetadata } from './workbook-metadata'
 import { captureDisplayFrame } from './screen-capture'
 import { showConversionProgress } from './convert-progress'
 import { showToast } from '@gladoffice/ui/toast-bus'
@@ -45,13 +47,14 @@ import {
   type OpenedFormat,
 } from './sheets-converter'
 import {
-  workbookFileSchema,
   type DesktopApi,
   type WorkbookExportCsvRequest,
   type WorkbookExportPdfRequest,
   type WorkbookFile,
+  type WorkbookRangeResult,
   type WorkbookSaveRequest,
 } from '../shared/desktop-api'
+import type { WorkbookFormulaCellsResult } from '../shared/desktop-api/range-schema'
 
 // Opening an xlsx needs only the engine. The CSV pipeline (with its zip writer), save
 // planning, PivotTable parsing and printing load on first use (editors.md, First open).
@@ -61,6 +64,7 @@ const printing = () => import('./print-pages')
 let printLoaded: typeof import('./print-pages') | undefined
 
 type Session = {
+  media: Map<string, string>
   officeInput: Uint8Array | null
   file: OfficeFile
   metadata: WorkbookFile
@@ -70,28 +74,8 @@ type Session = {
   /** the families of the cells read so far (font-embedding.md, 10) */
   cellFamilies: Set<string>
 }
-/**
- * The engine's open result plus what the browser knows about the file, checked strictly.
- * `sha256` is the file's hash when the worker computed it.
- */
-export async function workbookMetadata(
-  raw: Record<string, unknown>,
-  file: Pick<OfficeFile, 'id' | 'name' | 'bytes'>,
-  isNew = false,
-  sha256?: string,
-): Promise<WorkbookFile> {
-  return workbookFileSchema.parse({
-    ...raw,
-    name: file.name,
-    path: file.id,
-    sha256: sha256 ?? (await contentDigest(file.bytes)),
-    fileBytes: file.bytes.byteLength,
-    readOnly: false,
-    unsavedNew: isNew,
-  })
-}
 
-export { csvBytes }
+export { csvBytes, workbookMetadata }
 
 /** The text formats that hold the active sheet's values only. */
 type TextFormat = DelimitedFormat | 'json'
@@ -203,9 +187,10 @@ export async function createSheetsBridge(
       type: 'module',
       name: 'gladoffice-xlsx',
     })
+  // the engine with Sheets' own tasks (engine-tasks.ts)
+  const workerFactory = () => (nativeWorker ? nativeWorker(engineWorker) : engineWorker())
   const client = new XlsxWorkerClient({
-    // the engine with Sheets' own tasks (engine-tasks.ts)
-    workerFactory: () => (nativeWorker ? nativeWorker(engineWorker) : engineWorker()),
+    workerFactory,
     onFatalError: () => {
       for (const id of snapshotSessions) sessions.delete(id)
       snapshotSessions.clear()
@@ -214,6 +199,7 @@ export async function createSheetsBridge(
       services.emit('onSidecarCrashed')
     },
   })
+  const runApart = engineApart(client, workerFactory)
   let saveTail: Promise<unknown> = Promise.resolve()
   let useOriginal = false
   let queued = true
@@ -319,7 +305,16 @@ export async function createSheetsBridge(
     if (lasting?.length) raw = { ...raw, lastingCells: lasting }
     if (newer) raw = { ...raw, newerMinor: true }
     const metadata = await workbookMetadata(raw, file, isNew, sha256)
+    const { readVisualIds } = await import('@gladoffice/xlsx-gateway/glad/visual-ids')
+    const media = await readVisualIds(metadata.visuals, (paths) =>
+      client.readEntries(file.bytes, paths, saved),
+    )
+    if (metadata.visuals.some((visual) => visual.chart)) {
+      const { readChartAxes } = await import('@gladoffice/sheets-core/chart-axes')
+      await readChartAxes(metadata.visuals, (paths) => client.readEntries(file.bytes, paths, saved))
+    }
     const session = {
+      media,
       officeInput,
       file,
       metadata,
@@ -392,7 +387,7 @@ export async function createSheetsBridge(
   /** Applies a save request to its session's bytes; the shell writes the result. */
   const write = async (raw: WorkbookSaveRequest) => {
     const sourceSession = sessionFor(raw.sessionId)
-    const request = readSaveRequest(raw, sourceSession.sheetNames, recovering)
+    const request = await readSaveRequest(raw, sourceSession.sheetNames, recovering)
     const from = sourceSession.file.bytes
     const key = request.reopen ? undefined : JSON.stringify(request)
     let bytes: Uint8Array
@@ -402,7 +397,7 @@ export async function createSheetsBridge(
     } else {
       // planned and written in the engine worker, against the archive it holds
       // (spreadsheet.md, Off the page); each step reports
-      bytes = await client.run<Uint8Array>(
+      bytes = await runApart<Uint8Array>(
         'planSave',
         [
           client.hold(from),
@@ -524,16 +519,13 @@ export async function createSheetsBridge(
     },
     readWorkbookRange: async (request: Parameters<DesktopApi['readWorkbookRange']>[0]) => {
       const session = sessionFor(request.sessionId)
-      const result =
-        await client.readRange<Awaited<ReturnType<DesktopApi['readWorkbookRange']>>>(request)
+      const result = await client.readRange<WorkbookRangeResult>(request)
       await loadReadFonts(result, session.metadata.styles, session.cellFamilies)
-      return result
+      return nameOwnTables(result, session.metadata, request.sheetId)
     },
-    readWorkbookFormulas: (request: Parameters<DesktopApi['readWorkbookFormulas']>[0]) => {
-      sessionFor(request.sessionId)
-      return client.readFormulaCells<Awaited<ReturnType<DesktopApi['readWorkbookFormulas']>>>(
-        request,
-      )
+    readWorkbookFormulas: async (request: Parameters<DesktopApi['readWorkbookFormulas']>[0]) => {
+      const result = await client.readFormulaCells<WorkbookFormulaCellsResult>(request)
+      return nameOwnTables(result, sessionFor(request.sessionId).metadata, request.sheetId)
     },
     recalcWorkbook: async (request: Parameters<DesktopApi['recalcWorkbook']>[0]) => {
       const session = sessionFor(request.sessionId)
@@ -560,8 +552,11 @@ export async function createSheetsBridge(
       }
     },
     readWorkbookMedia: (request: Parameters<DesktopApi['readWorkbookMedia']>[0]) => {
-      sessionFor(request.sessionId)
-      return client.readMedia<Awaited<ReturnType<DesktopApi['readWorkbookMedia']>>>(request)
+      const { media } = sessionFor(request.sessionId)
+      return client.readMedia<Awaited<ReturnType<DesktopApi['readWorkbookMedia']>>>({
+        ...request,
+        visualId: media.get(request.visualId) ?? request.visualId,
+      })
     },
     readPivotDefinition: async (request: Parameters<DesktopApi['readPivotDefinition']>[0]) => {
       const s = sessionFor(request.sessionId)
@@ -587,7 +582,7 @@ export async function createSheetsBridge(
     },
     readSheetCopyProblems: async (id: string) => {
       const { file, sheetNames, officeInput } = sessionFor(id)
-      return client.run<Map<string, string>>('copyProblems', [
+      return runApart<Map<string, string>>('copyProblems', [
         client.hold(file.bytes),
         [...sheetNames],
         officeInput === null,
@@ -644,11 +639,13 @@ export async function createSheetsBridge(
       if (!(await fontsAgreed(true))) return { canceled: true as const }
       context.onBusy?.(t('appPdfRendering'))
       try {
-        const { bytes, substituted } = await renderPdf(request)
+        const { bytes, substituted, pictureTexts, layer } = await renderPdf(request)
+        const { absentFrom } = await import('@gladoffice/pdf-text/picture-sample')
         return (await saveExport(request.fileName, bytes, 'application/pdf'))
           ? {
               canceled: false as const,
               path: request.fileName,
+              pictureTexts: absentFrom(pictureTexts, layer),
               ...(substituted.length ? { substitutedFonts: substituted } : {}),
             }
           : { canceled: true as const }
@@ -870,7 +867,7 @@ export async function createSheetsBridge(
         // in the engine worker, on the bytes it already holds (spreadsheet.md, Off the page)
         lastRepair = {
           from,
-          changed: await client.run<Repaired | null>('repair', [
+          changed: await runApart<Repaired | null>('repair', [
             client.hold(from),
             current.officeInput ? client.hold(current.officeInput) : null,
           ]),
@@ -962,7 +959,7 @@ export async function createSheetsBridge(
         }
         const { readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
         // in the engine worker, with the session's own limits (a large CSV's package)
-        const parts = await client.run<{ name: string; bytes: Uint8Array }[]>('docInfoParts', [
+        const parts = await runApart<{ name: string; bytes: Uint8Array }[]>('docInfoParts', [
           client.hold(current.file.bytes),
           current.officeInput === null,
         ])

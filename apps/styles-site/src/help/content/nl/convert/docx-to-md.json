@@ -44,7 +44,7 @@
       "text": "Lettertypen, kleuren, groottes, pagina-indeling, kop- en voetteksten blijven niet behouden. Markdown heeft daar geen plaats voor."
     },
     {
-      "text": "Een tabel met samengevoegde cellen of meer dan één alinea per cel wordt een eenvoudige Markdown-tabel. Cellen zijn niet meer samengevoegd en alleen de eerste alinea van elke cel blijft behouden. De melding na het opslaan noemt de tabel."
+      "text": "Een tabel met samengevoegde cellen, of met meer dan één alinea in een cel, wordt een eenvoudige Markdown-tabel: de cellen zijn niet meer samengevoegd en de alinea's van elke cel worden met spaties aaneengevoegd. De melding na het opslaan noemt de tabel."
     },
     {
       "text": "Een afbeelding die Markdown niet kan inbedden, wordt haar alternatieve tekst. De meldingen geven dat aan."
@@ -57,7 +57,7 @@
     {
       "h2": "Verder werken in Markdown",
       "paragraphs": [
-        "Opslaan als laat je Word-document in zijn tabblad staan; het bestand `.md` is een aparte kopie. Om verder te werken in Markdown, open je die kopie via Bestand › Openen…: de app Document bewerkt die als opgemaakt document en elke keer dat je Opslaan kiest, schrijft de app Markdown. Open de kopie in [Code en tekst](apps/text) om de bron te zien en te bewerken."
+        "Opslaan als laat je Word-document in zijn tabblad staan; het bestand `.md` is een aparte kopie. Om verder te werken in Markdown, open je die kopie via Bestand › Openen met › Document. De app bewerkt die als opgemaakt document en elke keer Opslaan schrijft Markdown. Open die in [Code en tekst](apps/text) om de bron te zien en te bewerken."
       ]
     }
   ],

@@ -12,6 +12,7 @@ import {
   isLayoutOp,
   isStructuralOp,
   layoutOpLabel,
+  readerAfterMoves,
   removeDuplicatesOpLabel,
   sortOpLabel,
   structuralOpLabel,
@@ -37,8 +38,13 @@ export function buildLazyChangePlan(
   const sheetRenames: ChangePlan['sheetRenames'][number][] = []
   const structuralChanges: ChangePlan['structuralChanges'][number][] = []
   const formatChanges: ChangePlan['formatChanges'][number][] = []
-  for (const operation of expandToPrimitiveOps(batch.operations, readCell)) {
-    if (operation.op === 'fill_range') {
+  // single cells are written after every move (moveAfterWriteError)
+  const readMoved = readerAfterMoves(readCell, batch.operations)
+  for (const operation of expandToPrimitiveOps(batch.operations, readCell, true)) {
+    if (operation.op === 'move_range') {
+      const label = `Move ${operation.source} → ${operation.target}`
+      structuralChanges.push({ op: operation, label })
+    } else if (operation.op === 'fill_range') {
       // Range-level bulk op: no per-cell before-state (like layout ops);
       // the apply executor performs one setValues over the target.
       structuralChanges.push({ op: operation, label: fillOpLabel(operation) })
@@ -75,7 +81,7 @@ export function buildLazyChangePlan(
       cellChanges.push({
         sheetId: operation.sheetId,
         address: operation.address,
-        before: readCell(operation.address, operation.sheetId),
+        before: readMoved(operation.address, operation.sheetId),
         after: { value: operation.value },
         ...('typed' in operation && { typed: operation.typed }),
       })
@@ -83,14 +89,14 @@ export function buildLazyChangePlan(
       cellChanges.push({
         sheetId: operation.sheetId,
         address: operation.address,
-        before: readCell(operation.address, operation.sheetId),
+        before: readMoved(operation.address, operation.sheetId),
         after: { value: null, formula: operation.formula },
       })
     } else if (operation.op === 'clear_cell') {
       cellChanges.push({
         sheetId: operation.sheetId,
         address: operation.address,
-        before: readCell(operation.address, operation.sheetId),
+        before: readMoved(operation.address, operation.sheetId),
         after: { value: null },
       })
     } else {
@@ -116,8 +122,10 @@ export function buildLazyChangePlan(
 /// Structural changes have no per-cell before-state to verify; they rely on
 /// the sheet-existence check and Univer's own command gating at apply time.
 export function planStillMatches(plan: ChangePlan, readCell: CellReader): boolean {
+  const moves = plan.structuralChanges.map(({ op }) => op)
+  const readMoved: CellReader = readerAfterMoves(readCell, moves)
   return plan.cellChanges.every((change) => {
-    const current = readCell(change.address, change.sheetId)
+    const current = readMoved(change.address, change.sheetId)
     if ((current.formula ?? undefined) !== (change.before.formula ?? undefined)) return false
     // Formula cells only compare formula text: computed values fluctuate with
     // recalcs/dependency changes and are not user-edit conflicts

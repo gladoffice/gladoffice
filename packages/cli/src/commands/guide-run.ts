@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
+import { FEATURE_BETA_FORMATS } from '@gladoffice/platform/features'
 import { canonicalOpName, opAliasIndex } from '@gladoffice/platform/op-catalog'
 import type { CommandContext, CommandDef } from '../registry'
 import { designGuideText, designOpCatalog } from '../formats/design'
@@ -32,7 +33,7 @@ import { GUIDE_DOMAINS, STYLE_PROMPT_CHOICES } from './guide'
 import { createGuideSearch } from './guide-search'
 import { viewersGuide } from './viewers'
 import { createBriefs } from '@gladoffice/stylepick/picker/brief'
-import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
+import { FILE_OPS, isListed, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
 import { DOC_INFO_OP, docInfoEntry } from '../formats/doc-info'
@@ -264,7 +265,7 @@ async function guideIndex(json: boolean, env: NodeJS.ProcessEnv): Promise<Comman
     )
   }
   lines.push(
-    '  viewers: the read commands for e-books, email, notebooks, calendars and contacts, archives, fonts, paged documents and CAD drawings',
+    `  viewers: the read commands for e-books, email, notebooks, calendars and contacts, archives${FEATURE_BETA_FORMATS ? ', fonts, paged documents and CAD drawings' : ' and fonts'}`,
     '  export: what each file becomes (pdf, png, mp4, html, …) and which command makes it',
     "  style <style-id>: a visual style's brief (--prompt: its AI prompt)",
     '',
@@ -329,7 +330,7 @@ async function load(
   return {
     catalog,
     text: (group) => {
-      if (group) return withFileOps(docs.opGuide(group)!)
+      if (group) return withFileOps(docs.opGuide(group)!, docs.OP_DOCS)
       return [
         'Op groups (`gladoffice guide slides <group>` prints one; `gladoffice guide slides <op>` prints one op):',
         docs.opGuideCatalog(),
@@ -365,7 +366,7 @@ const SLIDES_FIELD_ALIASES: Record<string, Record<string, string>> = {
 
 function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
   const ops: OpEntry[] = Object.entries(docs.OP_DOCS)
-    .filter(([op, d]) => (d.aiCallable !== false || FILE_OPS[op]) && !d.pending)
+    .filter(([op, d]) => isListed(op, d))
     .map(([op, d]) => ({
       ...(FILE_OPS[op]
         ? { op, group: d.group, signature: FILE_OPS[op].sig, doc: FILE_OPS[op].body }
@@ -411,7 +412,7 @@ function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): s
     'Op names: camelCase; another casing (the same words joined by underscores) is read as the same op, and the answer names the op as listed here.',
     'Indexes in a batch are sequential: each op sees the document as the ops before it left it. An op that adds or removes blocks says how the later indexes moved (insertToc adds one block per heading); an insert between the lines of a table of contents (inside a field that spans blocks) is refused.',
     FIELD_NOTATION,
-    "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --design-md <file>`.",
+    "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --from doc.md --design-md DESIGN.md --out doc.docx`.",
     `Tracked changes: ${TRACK_HOW}; \`gladoffice guide docs track-changes\` covers accepting them and comments.`,
     'Heading numbering (1, 1.1, 1.1.1): {"op":"defineList","headings":true,"levels":[{"format":"decimal","text":"%1"},{"format":"decimal","text":"%1.%2"},{"format":"decimal","text":"%1.%2.%3"}]} numbers every Heading 1-3 through its style, as Word does; never type numbers into heading text.',
     GLADDOC_NOTE,

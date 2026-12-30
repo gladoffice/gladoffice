@@ -306,6 +306,8 @@ export default {
   pickerFailedDownload:
     'Dialog simpan browser tidak terbuka, jadi “{name}” diunduh sebagai gantinya. Periksa unduhan browser Anda.',
   savedName: '“{name}” disimpan.',
+  savedWithoutFonts:
+    'Disimpan. Perangkat lain mungkin menampilkan font yang berbeda karena {fonts} tidak dapat disematkan.',
   downloadedButNoRecovery:
     'Unduhan dimulai, tetapi salinan pemulihan di browser tidak dapat diperbarui: {error}',
   savedButNoRecovery:
@@ -335,6 +337,8 @@ export default {
   convertReasonTooLong: 'Konversi memakan waktu terlalu lama',
   convertReasonNoVideo: 'Browser ini tidak dapat mengekspor video',
   storageUnavailable: 'Penyimpanan browser tidak tersedia: {error}',
+  errorDiskFull:
+    'Disk penuh. Kosongkan ruang lalu coba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
   languageSaveFailed: 'Browser ini tidak mengizinkan penyimpanan pilihan bahasa.',
   recoveryAvailable: 'Ada salinan pemulihan lokal untuk “{name}”.',
   recoveryAvailableMany: 'Pekerjaan yang belum disimpan dari sesi sebelumnya: {n} dokumen.',
@@ -342,11 +346,17 @@ export default {
   discardRecovery: 'Buang',
   restored:
     'File yang dipulihkan dari pemulihan lokal: {n}. Simpan salinan untuk menjaga pekerjaan Anda di luar browser ini.',
+  openedWithoutChanges:
+    'Dibuka tanpa perubahan terbaru karena salinan pemulihan tidak ditemukan: {names}.',
   safariKeepsCopies:
     'Safari menyimpan salinan yang belum disimpan selama 7 hari; instal aplikasi agar salinan tetap tersimpan.',
   restoreTabsFailed: 'Tab yang terbuka tidak dapat dipulihkan: {error}',
   tabsNotReopened:
     'Tidak dibuka kembali: {names}. Buka dari “File terbaru”; browser mungkin meminta izin.',
+  openedStoredCopy:
+    'Tidak dapat dibaca: {names}. Sebagai gantinya, salinan yang disimpan GladOffice dibuka; file aslinya mungkin lebih baru.',
+  openedCutOffSave:
+    'Penyimpanan terakhir terputus: {names}. Beberapa halaman atau sheet mungkin hilang atau berasal dari sebelum penyimpanan tersebut. Periksa isinya, lalu simpan lagi. Yang hilang tetap ada di folder.',
   updateReady: 'Versi baru GladOffice tersedia. Muat ulang untuk menggunakannya.',
   newVersionReload: 'Versi baru GladOffice tersedia. Muat ulang untuk melanjutkan.',
   reload: 'Muat ulang',
@@ -547,6 +557,8 @@ export default {
     'AppImage: izinkan dulu berkasnya dijalankan sebagai program lewat properti berkas.',
   installWindowsNote:
     'Belum ditandatangani: jika Windows memberi peringatan, pilih Info selengkapnya › Tetap jalankan.',
+  installMacNote:
+    'Belum ditandatangani, hanya untuk Apple silicon: jika macOS memblokirnya, tutup peringatan, lalu pilih Pengaturan Sistem › Privasi & Keamanan › Tetap Buka.',
   installMetered: 'Koneksi ini mungkin dikenai biaya data. Unduh sekitar {size} sekarang?',
   installDownload: 'Unduh',
   installNotNow: 'Nanti saja',
@@ -625,6 +637,8 @@ export default {
     'Dipasang dari paket .deb: pemutakhir perangkat lunak di sistem Anda memasang versi baru.',
   appUpdatesDebManual:
     'Dipasang dari paket .deb: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
+  appUpdatesDmgManual:
+    'Dipasang dari .dmg: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
   updateSettingTitle: 'Bagaimana Anda ingin GladOffice diperbarui?',
   updateSettingMode_auto: 'Periksa dan pasang otomatis (disarankan)',
   updateSettingMode_notify: 'Tanya saya saat ada versi baru',
@@ -644,6 +658,8 @@ export default {
     'Windows: Pengaturan › Aplikasi › Aplikasi terinstal, lalu GladOffice › Uninstal.',
   appUninstall_deb: 'Linux (.deb): jalankan {command} di terminal.',
   appUninstall_appimage: 'Linux (AppImage): hapus berkas AppImage.',
+  appUninstall_dmg:
+    'macOS: keluar dari GladOffice, lalu pindahkan dari folder Aplikasi ke Tong Sampah.',
   guideTitle_chrome: 'Chrome di komputer',
   guideSteps_chrome:
     'Klik ikon instal di ujung kolom URL, atau buka menu ⋮ › Transmisikan, simpan, dan bagikan › Instal halaman sebagai aplikasi…',

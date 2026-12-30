@@ -97,10 +97,11 @@
     store: 'appUninstall_nsis',
     deb: 'appUninstall_deb',
     appimage: 'appUninstall_appimage',
+    dmg: 'appUninstall_dmg',
   }
   const uninstallSteps = (pkg: UpdatePackage) =>
     pkg === 'other'
-      ? (['nsis', 'deb', 'appimage'] as const)
+      ? (['nsis', 'deb', 'appimage', 'dmg'] as const)
       : ([pkg] as Exclude<UpdatePackage, 'other'>[])
   const DEB_REMOVE = 'sudo apt remove gladoffice'
   /** the text around the command, which is shown as code */
@@ -173,6 +174,8 @@
             <p class="app-updates-note" id="app-updates-deb">
               {t(info.aptSource ? 'appUpdatesDebApt' : 'appUpdatesDebManual')}
             </p>
+          {:else if info.package === 'dmg'}
+            <p class="app-updates-note" id="app-updates-dmg">{t('appUpdatesDmgManual')}</p>
           {/if}
         </fieldset>
       {/if}

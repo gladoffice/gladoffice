@@ -9,6 +9,25 @@ import { editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './he
 
 const cube = resolve(repoRoot, 'packages/scene3d-core/tests/fixtures/box-meshopt.glb')
 
+test('the Model library and its close button fit the window in Website and Slides', async ({
+  page,
+}) => {
+  for (const [route, kind, width, height] of [
+    ['/new/website', 'design', 390, 844],
+    ['/new/pptx', 'slides', 1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto(route)
+    const frame = await editor(page, kind)
+    await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+    await frame.locator('[data-insert-model3d-library]').click()
+    const dialog = frame.locator('[data-library]')
+    await expect(dialog.locator('[data-library-item]').first()).toBeVisible()
+    await expect(dialog).toBeInViewport({ ratio: 1 })
+    await expect(dialog.locator('[data-library-close]')).toBeInViewport({ ratio: 1 })
+  }
+})
+
 test('a GLB inserted on a slide turns, exports to pptx and opens again as a 3D model', async ({
   page,
 }, testInfo) => {

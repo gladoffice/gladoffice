@@ -55,7 +55,7 @@
     },
     {
       "q": "Bleiben Metadaten erhalten?",
-      "a": "Nein. Die Audio-App schreibt MP3-Dateien ohne Metadaten."
+      "a": "MP3 kann Tags wie Titel, Interpret und Album behalten."
     }
   ],
   "related": [

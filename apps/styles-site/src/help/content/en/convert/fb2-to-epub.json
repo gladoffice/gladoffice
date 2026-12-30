@@ -94,11 +94,13 @@
     },
     {
       "q": "Can I open .fbz or .fb2.zip files?",
-      "a": "Not directly. Open a `.fb2.zip` in the [Archive app](apps/archive) and double-click the `.fb2` inside; it opens in the E-book app, where you can save it as EPUB. A `.fbz` is a ZIP too, but GladOffice does not open that extension: rename a copy to end in `.zip` first.",
+      "a": "Open a `.fbz` directly. Open a `.fb2.zip` in the [Archive app](apps/archive) and double-click the `.fb2` inside. Save it as EPUB in the E-book app.",
       "src": [
         "apps/web/src/file-kind.ts ebook, archive",
         "docs/spec/viewers.md › Archive",
-        "docs/spec/viewers.md › Shell Routing"
+        "docs/spec/viewers.md › Shell Routing",
+        "packages/ebook/src/fbz.ts innerBook",
+        "packages/ebook/src/index.ts EXTENSIONS"
       ]
     }
   ],

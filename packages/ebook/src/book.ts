@@ -52,17 +52,19 @@ export interface Book {
   toc: TocEntry[]
   /** comic pages: each chapter is one picture */
   fixedLayout?: boolean
+  pageProgression?: 'rtl' | 'ltr'
 }
 
 /** a chapter document from its body markup (already XHTML) */
 export function xhtmlDocument(
   title: string,
   body: string,
-  options: { lang?: string; stylesheets?: string[] } = {},
+  options: { lang?: string; dir?: string; stylesheets?: string[] } = {},
 ): string {
   const lang = options.lang
     ? ` xml:lang="${escapeMarkup(options.lang)}" lang="${escapeMarkup(options.lang)}"`
     : ''
+  const dir = options.dir ? ` dir="${escapeMarkup(options.dir)}"` : ''
   const links = (options.stylesheets ?? [])
     .map((href) => `<link rel="stylesheet" type="text/css" href="${escapeMarkup(href)}"/>`)
     .join('')
@@ -70,7 +72,7 @@ export function xhtmlDocument(
     `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n` +
     `<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"${lang}>` +
     `<head><meta charset="utf-8"/><title>${escapeMarkup(title)}</title>${links}</head>` +
-    `<body>${body}</body></html>\n`
+    `<body${dir}>${body}</body></html>\n`
   )
 }
 

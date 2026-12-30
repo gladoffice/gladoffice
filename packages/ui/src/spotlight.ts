@@ -3,6 +3,7 @@
 // spotlight): a dark scrim over the app (the editor's frame and the tab bar around it) with a
 // rounded cut-out around the control and a ring that pulses twice. About 2 s, then it fades; any pointer down, key, wheel or touch scroll, or
 // resize ends it at once. It takes no pointer events, so the control can be clicked at once.
+import { hostOf } from './frame-host'
 import { stylesOnce } from './styles-once'
 import css from './spotlight.css?inline'
 
@@ -22,46 +23,13 @@ const reducedMotion = (view: Window) =>
   view.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
- * The outermost document of the same origin the target's frame sits in (the shell above an
- * editor's frame), so the scrim covers the app's tab bar too, and the target's frame offset in
- * it; the target's own document when it is no frame or its parent is another origin.
- */
-function hostOf(view: Window): { view: Window; offset: () => { x: number; y: number } } {
-  const frames: Element[] = []
-  let at = view
-  for (;;) {
-    let frame: Element | null = null
-    try {
-      frame = at.frameElement
-    } catch {
-      // a parent of another origin
-    }
-    if (!frame?.ownerDocument.defaultView) break
-    frames.push(frame)
-    at = frame.ownerDocument.defaultView
-  }
-  return {
-    view: at,
-    offset: () => {
-      let x = 0
-      let y = 0
-      for (const frame of frames) {
-        const box = frame.getBoundingClientRect()
-        x += box.left + frame.clientLeft
-        y += box.top + frame.clientTop
-      }
-      return { x, y }
-    },
-  }
-}
-
-/**
  * Spotlights `target` (the one spotlight in its document; an earlier one ends) and returns what
  * ends it at once.
  */
 export function spotlight(target: Element, duration = SPOTLIGHT_MS): () => void {
   current?.()
   const view = target.ownerDocument.defaultView ?? window
+  // the shell's document, so the scrim covers the app's tab bar too
   const host = hostOf(view)
   const document = host.view.document
   stylesOnce(document.body, 'data-gladoffice-spotlight', css)

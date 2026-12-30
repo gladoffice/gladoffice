@@ -10,6 +10,7 @@ export const REVISION_ATTRS = [
   'rowRevision',
   'cellRevision',
   'pPrChange',
+  'prChange',
   'paraMarkDel',
   'paraMarkIns',
 ]

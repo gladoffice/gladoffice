@@ -15,6 +15,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { unzipSync } from 'fflate'
 import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
 import { packProject, writeProject } from '@gladoffice/audio-core/project'
+import { infoItem, withTags } from '@gladoffice/audio-core/tags'
+import { projectTags } from '@gladoffice/audio-core/text-tags'
 import { readWav, writeWav } from '@gladoffice/audio-core/wav'
 import { sha256Hex } from '@gladoffice/platform/sha256'
 import { encodeSound } from '../src/formats/audio'
@@ -150,6 +152,26 @@ describe('audio projects in the CLI', () => {
     expect(text).toContain('INFOINAM')
     expect(text).toContain('Session')
     expect(peak(readWav(readFileSync(tagged)).channels)).toBeCloseTo(0.125, 2)
+  })
+
+  it('a project made from a sound file keeps its text tags, and a render has them again', async () => {
+    const dir = tempDir()
+    const tags = { TRACKNUMBER: '3', GENRE: 'Podcast' }
+    const items = [infoItem('ITRK', '3'), infoItem('IGNR', 'Podcast')]
+    const chunks = [Uint8Array.from('acid\x02\0\0\0\x01\x02', (c) => c.charCodeAt(0))]
+    const file = tone(dir, 'tagged.wav', 1, 0.25)
+    writeFileSync(file, withTags(new Uint8Array(readFileSync(file)), {}, { items, chunks }))
+    const project = join(dir, 'tagged.gladaudio')
+    const keep = ops(dir, 'keep.json', KEEP)
+    const made = await cli(['audio', 'apply', file, '--ops', keep, '--out', project], dir)
+    expect(made.code, made.stdout).toBe(0)
+    expect(made.stdout).toContain('a project cannot hold acid')
+    const read = await cli(['audio', 'read', project], dir)
+    expect(read.json().detail.project.tags).toEqual(tags)
+    const out = join(dir, 'tagged.flac')
+    const rendered = await cli(['audio', 'render', project, '--out', out], dir)
+    expect(rendered.code, rendered.stdout).toBe(0)
+    expect(projectTags(new Uint8Array(readFileSync(out)))).toEqual({ tags, left: [] })
   })
 
   it("audio check names a refused project's fault", async () => {
@@ -346,7 +368,7 @@ describe('audio projects in the CLI', () => {
     expect((await cli(make, dir)).code).toBe(0)
     const zip = unzipSync(readFileSync(newer))
     const json = JSON.parse(new TextDecoder().decode(zip['project.json']))
-    json.minor = 1
+    json.minor = 2
     json.automation = 'automation.json'
     zip['project.json'] = new TextEncoder().encode(JSON.stringify(json))
     zip['automation.json'] = new TextEncoder().encode('{"lanes":[]}')

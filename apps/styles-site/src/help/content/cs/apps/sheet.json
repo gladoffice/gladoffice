@@ -72,7 +72,7 @@
     {
       "glyph": "image-minus",
       "title": "Obrázky a odstranění pozadí",
-      "text": "Vložte obrázky, ikony, zaškrtávací políčka, textová pole, odkazy, rovnice a symboly. Klikněte pravým tlačítkem na obrázek a zvolte **Odstranit pozadí**. **Odstranit jedním kliknutím** najde motiv pomocí U²-Net, modelu AI běžícího na vašem zařízení; **Podle barvy** odstraní vybranou barvu. Model (asi 5 MB) se stáhne jednou z webu GladOffice a zůstane dostupný offline. **Upravit obrázek** otevře obrázek v [editoru obrázků](apps/image)."
+      "text": "Vložte obrázky, ikony, zaškrtávací políčka, textová pole, odkazy, rovnice a symboly. Klikněte pravým tlačítkem na obrázek a zvolte **Odstranit pozadí**. **Odstranit jedním kliknutím** najde motiv pomocí U²-Net, modelu AI běžícího na vašem zařízení; **Podle barvy** odstraní vybranou barvu. Nástroj jednou stáhne asi 5 nebo 7 MB z webu GladOffice a potom funguje offline. **Upravit obrázek** otevře obrázek v [editoru obrázků](apps/image)."
     },
     {
       "glyph": "sparkles",

@@ -111,6 +111,97 @@ describe('table headers', () => {
     expect(saved.workbook).toContain('>SUM(Sales[Net sales])</definedName>')
   })
 
+  it('what names a deleted column of a table reads #REF!, in cells, in the table and in names', async () => {
+    const ops = [{ sheetName: 'Data', ops: [{ kind: 'remove-cols', index: 1, count: 1 }] }] as Ops
+    const saved = await save(await book(), [], ops)
+    expect(saved.names).toEqual(['Item', 'Tax'])
+    expect(saved.sheet.match(/<f>#REF!\*0\.2<\/f>/g)).toHaveLength(2)
+    expect(saved.table).toContain('<calculatedColumnFormula>#REF!*0.2</calculatedColumnFormula>')
+    expect(saved.report).toContain('<f>SUM(#REF!)&amp;"Sales[Amount]"</f>')
+    expect(saved.workbook).toContain('>SUM(#REF!)</definedName>')
+    // its name typed over another column: the formulas read that one
+    const again = await save(await book(), [edit(1, 'Amount')], ops)
+    expect(again.names).toEqual(['Item', 'Amount'])
+    expect(again.report).toContain('SUM(Sales[Amount])')
+  })
+
+  async function ownReferences() {
+    const zip = await JSZip.loadAsync(
+      await book((xml) =>
+        xml
+          .replace('ref="A1:C3"', 'ref="A1:C3" totalsRowCount="1"')
+          .replace('Sales[[#This Row],[Amount]]*0.2', '[[#This Row],[Amount]]')
+          .replace(
+            '</tableColumn>',
+            '<totalsRowFormula>SUBTOTAL(109,[Amount])</totalsRowFormula></tableColumn>',
+          ),
+      ),
+    )
+    const path = 'xl/worksheets/sheet1.xml'
+    const sheet = await zip.file(path)!.async('string')
+    zip.file(
+      path,
+      sheet
+        .replace(
+          'Sales[[#This Row],[Amount]]*0.2',
+          '[@Amount]+SUM([[Item]:[Amount]])+N("[Amount]")+[1]Sheet1!A1',
+        )
+        .replace('Sales[[#This Row],[Amount]]*0.2', 'SUBTOTAL(109,[Amount])')
+        .replace('</sheetData>', '<row r="4"><c r="A4"><f>SUM([Amount])</f></c></row></sheetData>'),
+    )
+    return zip.generateAsync({ type: 'nodebuffer' })
+  }
+
+  it('a cut or sort names the original table only when the formula leaves it', async () => {
+    const source = await ownReferences()
+    const at = (column: number) => ({
+      startRow: 2,
+      endRow: 2,
+      startColumn: column,
+      endColumn: column,
+    })
+    const cut = (column: number) =>
+      save(
+        source,
+        [],
+        [{ sheetName: 'Data', ops: [{ kind: 'move-range', from: at(2), to: at(column) }] }],
+      )
+    expect((await cut(1)).sheet).toContain('<c r="B3"><f>SUBTOTAL(109,[Amount])</f>')
+    expect((await cut(4)).sheet).toContain('<c r="E3"><f>SUBTOTAL(109,Sales[Amount])</f>')
+    const sorted = await save(
+      source,
+      [],
+      [
+        {
+          sheetName: 'Data',
+          ops: [{ kind: 'sort-rows', area: { ...at(2), endRow: 3 }, rows: [3, 2] }],
+        },
+      ],
+    )
+    expect(sorted.sheet).toContain('<c r="C4"><f>SUBTOTAL(109,Sales[Amount])</f>')
+  })
+
+  it('unqualified references follow a renamed header only inside their table', async () => {
+    const { sheet, table } = await save(await ownReferences(), [edit(1, 'Qty')])
+    expect(sheet).toContain('<f>[@Qty]+SUM([[Item]:[Qty]])+N("[Amount]")+[1]Sheet1!A1</f>')
+    expect(sheet).toContain('<f>SUBTOTAL(109,[Qty])</f>')
+    expect(sheet).toContain('<f>SUM([Amount])</f>')
+    expect(table).toContain(
+      '<calculatedColumnFormula>[[#This Row],[Qty]]</calculatedColumnFormula>',
+    )
+    expect(table).toContain('<totalsRowFormula>SUBTOTAL(109,[Qty])</totalsRowFormula>')
+  })
+
+  it('unqualified references to a deleted column become #REF! only inside their table', async () => {
+    const ops = [{ sheetName: 'Data', ops: [{ kind: 'remove-cols', index: 1, count: 1 }] }] as Ops
+    const { sheet, table } = await save(await ownReferences(), [], ops)
+    expect(sheet).toContain('<f>#REF!+SUM(#REF!)+N("[Amount]")+[1]Sheet1!A1</f>')
+    expect(sheet).toContain('<f>SUBTOTAL(109,#REF!)</f>')
+    expect(sheet).toContain('<f>SUM([Amount])</f>')
+    expect(table).toContain('<calculatedColumnFormula>#REF!</calculatedColumnFormula>')
+    expect(table).toContain('<totalsRowFormula>SUBTOTAL(109,#REF!)</totalsRowFormula>')
+  })
+
   it('two headers that change places keep each formula on its own column', async () => {
     const saved = await save(await book(), [edit(0, 'Amount'), edit(1, 'Item')])
     expect(saved.names).toEqual(['Amount', 'Item', 'Tax'])
@@ -133,6 +224,23 @@ describe('table headers', () => {
     const again = await save(await book(), [edit(0, 'Amount'), edit(1, 'Net')], ops)
     expect(again.names).toEqual(['Amount', 'Net', 'Tax'])
     expect(again.report).toContain('SUM(Sales[Amount])')
+  })
+
+  it('a value dragged onto a header names the column, also when it was not typed', async () => {
+    const cell = (row: number, column: number) => ({
+      startRow: row,
+      endRow: row,
+      startColumn: column,
+      endColumn: column,
+    })
+    const saved = await save(
+      await book(),
+      [],
+      [{ sheetName: 'Data', ops: [{ kind: 'move-range', from: cell(1, 0), to: cell(0, 1) }] }],
+    )
+    expect(saved.names).toEqual(['Item', '1', 'Tax'])
+    expect(saved.header('B1')).toBe('1')
+    expect(saved.report).toContain('SUM(Sales[1])')
   })
 
   describe('a table on a dragged block', () => {
@@ -193,6 +301,20 @@ describe('table headers', () => {
       expect(saved.names).toEqual(['Item', 'Column1', 'Amount', 'Tax'])
       expect(saved.header('B5')).toBe('Column1')
       expect(saved.header('B1')).toBeUndefined()
+    })
+
+    it('has the header of a new column where it stands after all operations', async () => {
+      const saved = await save(
+        await book(),
+        [],
+        [
+          { sheetName: 'Data', ops: [{ kind: 'insert-cols', index: 1, count: 1 }] },
+          { sheetName: 'Report', ops: [{ kind: 'insert-rows', index: 0, count: 1 }] },
+          { sheetName: 'Data', ops: [{ kind: 'insert-rows', index: 0, count: 2 }] },
+        ],
+      )
+      expect(saved.names).toEqual(['Item', 'Column1', 'Amount', 'Tax'])
+      expect([saved.header('B1'), saved.header('B3')]).toEqual([undefined, 'Column1'])
     })
 
     it('is refused where another table stands', async () => {
@@ -257,6 +379,8 @@ describe('table headers', () => {
     const plan = (needle: boolean) => planCellEditsToXlsx(large(needle), [edit(1, 'Net')])
     await expect(plan(true)).rejects.toThrow('too large to rewrite')
     await expect(plan(false)).resolves.toBeDefined()
+    const ops = [{ sheetName: 'Data', ops: [{ kind: 'remove-cols', index: 0, count: 1 }] }] as Ops
+    await expect(planCellEditsToXlsx(large(true), [], ops)).resolves.toBeDefined()
   })
 
   it('a line break is written in the column name as Excel writes it', async () => {
@@ -273,6 +397,36 @@ describe('table headers', () => {
     const hidden = (xml: string) => xml.replace(' ref="A1:C3"', ' headerRowCount="0" ref="A1:C3"')
     expect((await save(await book(hidden), [edit(1, 'First')])).names[1]).toBe('Amount')
     expect((await save(await book(), [edit(1, 'First', {}, 1)])).names[1]).toBe('Amount')
+  })
+
+  it('a table made on a copied sheet takes its headers from the copy without a cell edit', async () => {
+    const source = await JSZip.loadAsync(await book())
+    const path = 'xl/worksheets/sheet2.xml'
+    const xml = await source.file(path)!.async('string')
+    source.file(path, xml.replace('</row>', `${text('B1', 'Town')}${text('C1', 'Country')}</row>`))
+    const plan = await planCellEditsToXlsx(
+      await createBufferEntrySource(await source.generateAsync({ type: 'nodebuffer' })),
+      [],
+      [],
+      [],
+      {
+        renames: [],
+        additions: [{ name: 'Copy', sourceSheetName: 'Report' }],
+        removals: [],
+        order: ['Data', 'Report', 'Copy'],
+      },
+      ...([[], [], [], [], [], null, [], [], []] as const),
+      [
+        {
+          sheetName: 'Copy',
+          area: { startRow: 0, startColumn: 1, endRow: 2, endColumn: 2 },
+          name: 'Places',
+          columnNames: ['City', 'Country'],
+          bandedRows: true,
+        },
+      ],
+    )
+    expect(plan.added.get('xl/tables/table2.xml')).toContain('name="Town"')
   })
 
   it('a header typed after the table was made in the same session names its column', async () => {
@@ -311,8 +465,17 @@ describe('table headers', () => {
     ['SUM(Sales[[Item]:[Amount]])', 'SUM(Sales[[Item]:[Net sales]])'],
     ["Other[Amount]&'Sales[Amount]'!A1&[1]!Sales[Amount]", undefined],
     ['Sales[#All]+Sales[@]+Sales', undefined],
+    ['Sales[@Old]+SUM(Sales[[Item]:[Old]])+Sales[Item]', '#REF!+SUM(#REF!)+Sales[Item]'],
   ])('reads %s', (formula, renamed) => {
-    const renames = new Map([['sales', new Map([['amount', 'Net sales']])]])
+    const renames = new Map([
+      [
+        'sales',
+        new Map([
+          ['amount', 'Net sales'],
+          ['old', null],
+        ]),
+      ],
+    ])
     expect(renameColumnsInFormula(formula, renames)).toBe(renamed ?? formula)
   })
 

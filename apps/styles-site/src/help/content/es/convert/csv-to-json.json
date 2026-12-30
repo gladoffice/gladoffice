@@ -55,7 +55,7 @@
       "h2": "La otra vía: Código y texto",
       "paragraphs": [
         "También puedes convertir el propio texto. Elige Archivo › Abrir con › Código y texto, después Archivo › Guardar como… y **JSON (.json)**. Código y texto también ofrece YAML y XML.",
-        "El resultado tiene pequeñas diferencias. Código y texto escribe una celda vacía como `null` en lugar de omitirla y lee `true` y `false` como booleanos JSON. Necesita comas como delimitador y lee como número toda celda que parezca numérica, por lo que un identificador largo de 16 dígitos o más pierde sus últimos dígitos. Los códigos con ceros iniciales siguen siendo texto en ambas aplicaciones."
+        "El resultado tiene pequeñas diferencias. Código y texto escribe una celda vacía como `null` en lugar de omitirla y lee `true` y `false` como booleanos JSON. Necesita comas como delimitador. Conserva como texto un identificador largo si leerlo como número lo cambiaría. Los códigos con ceros iniciales siguen siendo texto en ambas aplicaciones."
       ]
     }
   ],

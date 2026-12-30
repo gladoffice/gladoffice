@@ -7,13 +7,12 @@ import { onFontsLoaded } from '@gladoffice/platform/font-loads'
 import {
   appendEndnotesBlock,
   appendFloatSpillBlock,
-  assignSections,
   bumpLineSampleFontEpoch,
   carryStreamedSamples,
   endnotesAnchorY,
   createLineRectsCache,
-  liveSections,
   measureBlocks,
+  pageTextEnds,
   type LineAnchor,
   pageNumbers,
   sliceWithLineSplit,
@@ -26,6 +25,7 @@ import {
   paperWidthPx,
   pageLeftPx,
   sectionGeoms,
+  sectionVertical,
   effectiveTopPx,
   formatPageNumber,
   visiblePageCount,
@@ -56,7 +56,7 @@ import { syncLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
 import { syncMarginAnnotations } from '@gladoffice/docs-core/editor/margin-annotations'
 import { bumpHfProbeFontEpoch } from '@gladoffice/docs-core/editor/hf-dom'
 import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
-import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
+import { tocTargets } from '@gladoffice/docs-core/editor/toc-field'
 import { setBodyFieldResults } from '@gladoffice/docs-core/editor/layout-field-decos'
 import { NOBODYS, PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import type { NobodysChange } from '@gladoffice/platform/document-edits'
@@ -75,10 +75,10 @@ import {
 } from '@gladoffice/docs-core/editor/pagination-fast-path'
 import { twipsToPx } from './units'
 import { buildPrintPageGaps } from './pagination-print-gaps'
-import { lastPageFootnoteAreaOf } from './last-page-footnotes'
+import { lastPageFootnoteAreaOf, verticalEndnoteAreas } from './last-page-footnotes'
 import { applyBlockPatches, applyLayoutSpecs } from './pagination-block-patches'
 import { publishPageDebug } from './pagination-debug'
-import { editPassDelay, streamingPassDelay } from './pagination-schedule'
+import { editPassDelay, passesWhenShown, layouts, streamingPassDelay } from './pagination-schedule'
 import type { PaginationContext } from './pagination-context'
 
 /** consecutive follow-up passes a pass may schedule for itself */
@@ -103,7 +103,7 @@ export function mountPagination(context: PaginationContext): () => void {
     viewMode,
     hasVertical,
     measureSingleFlow,
-    delSectBreaks,
+    sectionEnds,
     endnoteItems,
     hfHeightsOf,
     colGeomsFor,
@@ -114,7 +114,6 @@ export function mountPagination(context: PaginationContext): () => void {
     dirtyRef,
     readMode,
     pageFootnotesOf,
-    hfSections,
     hfResolveAt,
     pendingWatermarkImage,
     watermarkDirty,
@@ -158,6 +157,10 @@ export function mountPagination(context: PaginationContext): () => void {
   const contentH = twipsToPx(section.pageHeight) - effTopSingle - effBottomSingle
   let slices: PageSlice[] = []
   let timer: number | null = null
+  let hfTimer: number | undefined
+  /** the page preview waits for the passes still to come */
+  const showPending = () =>
+    scroller.toggleAttribute('data-layout-pending', timer !== null || hfTimer !== undefined)
   let suppressSig = ''
   // passes a pass schedules for itself (widths / suppression applied late);
   // a document whose column widths never settle must not paginate forever
@@ -356,9 +359,12 @@ export function mountPagination(context: PaginationContext): () => void {
     }
     return blocksKeepSlicing(items, slices, factor) || reject('geometry')
   }
+  // headers and footers measured meanwhile had no size either
+  const whenShown = passesWhenShown(scroller, () => onFontsChanged(true))
   const remeasure = () => {
     if (disposed || editor?.isDestroyed) return
     timer = null
+    if (whenShown.hidden()) return showPending()
     lastPassAt = performance.now()
     const edited = fastEdits
     fastEdits = new Set()
@@ -380,6 +386,7 @@ export function mountPagination(context: PaginationContext): () => void {
       // a pass that threw between the add and the pre-setPageGaps remove
       // must not leave the gap widgets hidden
       if (pmEl() && editor) setMeasuringNatural(editor.view, false)
+      showPending()
     }
   }
   const remeasurePass = (dirty: number | null) => {
@@ -411,7 +418,9 @@ export function mountPagination(context: PaginationContext): () => void {
     const measured = measureSingleFlow(pm, () => {
       const t0 = performance.now()
       const origin = pm.getBoundingClientRect().top + mTopPx * factor
-      const { blocks, totalHeight, floats, sectBreaks } = measureBlocks(pm, origin, factor)
+      const secList = sections.length > 0 ? sections : null
+      const ends = secList ? sectionEnds(secList.length) : undefined
+      const { blocks, totalHeight, floats } = measureBlocks(pm, origin, factor, ends)
       if (hasVertical)
         for (const b of blocks) if (b.el && !b.floated) b.inlineExtraPx = blockInlineExtraPx(b.el)
       carryStreamedSamples(blocks, lastBlocks, {
@@ -420,21 +429,13 @@ export function mountPagination(context: PaginationContext): () => void {
         lastPassChildCount,
       })
       tMeasure = performance.now() - t0
-      // multi-section: assign blocks to sections by docxIndex; each section has its own content height / forced breaks.
-      // liveSections: when a section-break block is deleted, that section merges into the next in real time (effective before saving)
-      const secList =
-        sections.length > 0 ? liveSections(sections, blocks, sectBreaks, delSectBreaks) : null
-      if (secList) assignSections(blocks, secList)
-      // the endnote area takes part in page slicing (placed together at the document end; overflows continue on later pages)
       const withEndnotes = appendEndnotesBlock(
         blocks,
         totalHeight,
         endnoteItems,
         FOOTNOTE_SEPARATOR_H,
       )
-      // floating boxes below the flow end still need pages to land on; boxes
-      // reaching only into the last page's bottom margin stay there (Word
-      // draws anchored objects over the margin instead of opening a page)
+      // Word lets floats reach the bottom margin before opening a page.
       const lastSec = secList?.[secList.length - 1]?.settings ?? section
       const flowWithFloats = appendFloatSpillBlock(
         blocks,
@@ -496,9 +497,13 @@ export function mountPagination(context: PaginationContext): () => void {
       lastSecSig = secSig
       sliceIters = sliceOut.iterations ?? 0
       sliceSplit = `${Math.round(sliceOut.fillMs ?? 0)}+${Math.round(sliceOut.sliceRunMs ?? 0)}`
+      const beneath = hasVertical && doc.parsed.footnoteProps?.pos === 'beneathText'
       return {
         blocks,
+        endTop: withEndnotes?.top,
+        textEnds: beneath ? pageTextEnds(blocks, s) : [],
         secList,
+        ends,
         hfHs,
         s,
         floats,
@@ -512,6 +517,7 @@ export function mountPagination(context: PaginationContext): () => void {
     const {
       blocks,
       secList,
+      ends,
       hfHs,
       floats,
       rowFills,
@@ -547,18 +553,18 @@ export function mountPagination(context: PaginationContext): () => void {
     if (editor && dirtyRef.current && slices.length > 0) {
       const nums = secList ? pageNumbers(slices, secList) : slices.map((_, n) => n + 1)
       const byEl = new Map(blocks.filter((b) => b.el).map((b) => [b.el as HTMLElement, b.top]))
-      const headings = collectHeadings(editor.state.doc, editor.storage.listNumbering?.styles)
       // formatted with the owning section's pgNumType, like the header/footer numbers
-      const displays = headings.map((h) => {
-        const dom = editor.view.nodeDOM(h.pos) as HTMLElement | null
+      const displayAt = (pos: number) => {
+        const dom = editor.view.nodeDOM(pos) as HTMLElement | null
         const top = dom ? byEl.get(dom) : undefined
         if (top === undefined) return undefined
         const idx = Math.min(Math.max(pageAt(slices, top + 1), 1), nums.length)
         const fmt = secList?.[Math.min(slices[idx - 1].section, secList.length - 1)]?.pageNumberFmt
         return formatPageNumber(nums[idx - 1] ?? idx, fmt)
-      })
+      }
       const tr = editor.state.tr
-      if (applyTocPageDisplays(editor.state.doc, tr, headings, displays)) {
+      const opened = doc?.parsed.blocks ?? []
+      if (applyTocPageDisplays(tr, tocTargets(editor, opened), displayAt, opened)) {
         tr.setMeta('addToHistory', false)
         tr.setMeta(NOBODYS, 'page numbers after layout' satisfies NobodysChange)
         editor.view.dispatch(tr)
@@ -595,6 +601,8 @@ export function mountPagination(context: PaginationContext): () => void {
       const gapIds = new Set<string>()
       let firstPageFloats: { els: HTMLElement[]; key: string } | undefined
       if (viewMode === 'print' && !readMode) {
+        // a cut in vertical text is found among the lines as they were measured
+        if (hasVertical) pm.classList.add('measuring-columns')
         firstPageFloats = buildPrintPageGaps({
           doc,
           section,
@@ -602,9 +610,9 @@ export function mountPagination(context: PaginationContext): () => void {
           editNote,
           evenOddHf,
           hfResolveAt,
-          hfSections,
           mirrorMargins,
           pageFootnotesOf,
+          textEnds: measured.textEnds,
           pendingWatermarkImage,
           singleHfPx,
           titlePg,
@@ -627,6 +635,7 @@ export function mountPagination(context: PaginationContext): () => void {
           lineRectsOf,
           gapIds,
         })
+        if (hasVertical) pm.classList.remove('measuring-columns')
       }
       tGapsBuild = performance.now() - tGaps0
       const tSet0 = performance.now()
@@ -655,10 +664,12 @@ export function mountPagination(context: PaginationContext): () => void {
       setMeasuringNatural(editor.view, false)
       setPageGaps(editor.view, gaps, firstPageFloats, layoutBatch)
       stage('pageGaps')
-      const { colSpecs, colGranted, secWSpecs, vertSpecs, charSpecs } = applyLayoutSpecs({
+      const { colSpecs, colGranted, secWSpecs, vertSpecs, turned, charSpecs } = applyLayoutSpecs({
         blocks,
+        floats,
         slices,
         secList,
+        ends,
         hfHs,
         section,
         viewMode,
@@ -748,7 +759,7 @@ export function mountPagination(context: PaginationContext): () => void {
       const wSig = [...secWSpecs, ...colSpecs, ...vertSpecs]
         .map((s) => `${Math.round(s.widthPx ?? -1)}:${Math.round(s.contentWPx ?? -1)}`)
         .join(',')
-      if (wSig !== secWidthSig) {
+      if (wSig !== secWidthSig || turned) {
         secWidthSig = wSig
         followUp('width')
       }
@@ -762,8 +773,6 @@ export function mountPagination(context: PaginationContext): () => void {
         charSpaceSig = cSig
         followUp('charSpace')
       }
-      // the last page paints as a full sheet like the ones above it:
-      // extend the canvas to that page's paper bottom, measured from the last gap
       const gapEls = pm.querySelectorAll('.page-gap:not(.page-gap-carry)')
       const lastGapEl = gapEls[gapEls.length - 1]
       const last = slices[slices.length - 1]
@@ -774,6 +783,7 @@ export function mountPagination(context: PaginationContext): () => void {
         viewMode === 'print' &&
         !readMode &&
         last?.regions &&
+        !sectionVertical(secList![last.section].settings) &&
         colMode === 'mixed' &&
         last.physHeight !== undefined
           ? last.end - last.start + (last.repeatHeader?.height ?? 0) - last.physHeight
@@ -801,15 +811,15 @@ export function mountPagination(context: PaginationContext): () => void {
         pm.style.removeProperty('min-height')
         pm.style.removeProperty('height')
       }
-      // the last page's footnotes end at its bottom margin line (no gap below it)
       const lastPaperBottom =
         sheetBottom ?? (slices.length === 1 && lastSec ? twipsToPx(lastSec.pageHeight) : null)
       const pmBox = pm.getBoundingClientRect()
       const wrapBox = (pm.closest('.page-wrap') ?? pm).getBoundingClientRect()
-      setFootnotesArea?.(
+      const canvas =
         viewMode === 'print' && !readMode && lastSec && lastPaperBottom !== null
-          ? lastPageFootnoteAreaOf({
+          ? {
               pageNotes: pageFootnotesOf(blocks, slices),
+              textEnds: measured.textEnds,
               slices,
               secList,
               section,
@@ -821,19 +831,15 @@ export function mountPagination(context: PaginationContext): () => void {
                 lastPaperBottom -
                 twipsToPx(lastSec.pageHeight),
               paperLeft: (pmBox.left - wrapBox.left) / factor + pageLeftOf(lastSec),
-            })
-          : null,
-      )
-      // endnote area: Word puts it right after the last body line, not at the page
-      // bottom — anchor it to the flow end measured in the final display state
+            }
+          : null
+      setFootnotesArea?.(canvas ? lastPageFootnoteAreaOf(canvas) : null)
       setEndnotesAreaTop(
-        endnoteItems.length > 0
-          ? endnotesAnchorY(
-              pm,
-              (pm.closest('.page-wrap') ?? pm).getBoundingClientRect().top,
-              factor,
-            )
-          : null,
+        canvas && endnoteItems[0]?.flow
+          ? verticalEndnoteAreas(canvas, endnoteItems, measured.endTop!)
+          : endnoteItems.length > 0
+            ? endnotesAnchorY(pm, wrapBox.top, factor)
+            : null,
       )
       publishPageDebug({
         slices,
@@ -898,6 +904,7 @@ export function mountPagination(context: PaginationContext): () => void {
     selfScheduled ||= isFollowUp
     if (timer) window.clearTimeout(timer)
     timer = window.setTimeout(remeasure, editPassDelay(lastPassMs, isFollowUp))
+    showPending()
   }
   // while a phased open streams its tail, this effect re-runs as the section
   // state fills in: a synchronous whole-document pass per run made a long
@@ -909,14 +916,17 @@ export function mountPagination(context: PaginationContext): () => void {
   // must be remeasured, and cached line samples invalidated (block heights may not change)
   // header/footer strips probed under a fallback face re-measure too
   // (debounced: loadingdone fires per face, thousands of times on CJK documents)
-  let hfTimer: number | undefined
   const onFontsChanged = (reprobeHf: boolean) => {
     if (disposed || editor?.isDestroyed) return
     bumpLineSampleFontEpoch()
     if (reprobeHf) {
       bumpHfProbeFontEpoch()
       if (hfTimer) window.clearTimeout(hfTimer)
-      hfTimer = window.setTimeout(() => setHfMeasureEpoch((e) => e + 1), 300)
+      hfTimer = window.setTimeout(() => {
+        hfTimer = undefined
+        showPending()
+        if (!whenShown.hidden()) setHfMeasureEpoch((e) => e + 1)
+      }, 300)
     }
     onUpdate()
   }
@@ -964,24 +974,27 @@ export function mountPagination(context: PaginationContext): () => void {
     if (props.transaction.getMeta(floatFlowChangedMeta)) followUp('float-flow')
   }
   editor?.on('transaction', onShrinkTr)
-  // a streamed open settled: the due pass runs now, not at the streaming pace (runtime spec)
-  const onPhasedSettled = () => {
+  const runDuePass = () => {
     if (disposed || editor?.isDestroyed || isPhasedContentPending(editor?.view)) return
     if (!timer && dirtyFrom === Infinity) return
     if (timer) window.clearTimeout(timer)
     remeasure()
   }
-  document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, onPhasedSettled)
+  if (editor) layouts.set(editor, { scroller, runDuePass })
+  document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, runDuePass)
   return () => {
     disposed = true
     for (const frame of frames) cancelAnimationFrame(frame)
     frames.clear()
     if (timer) window.clearTimeout(timer)
     if (hfTimer) window.clearTimeout(hfTimer)
+    if (editor) layouts.delete(editor)
+    scroller.removeAttribute('data-layout-pending')
+    whenShown.stop()
     stopFonts()
     scroller.removeEventListener('scroll', locate)
     editor?.off('update', onDocUpdate)
     editor?.off('transaction', onShrinkTr)
-    document.removeEventListener(PHASED_CONTENT_SETTLED_EVENT, onPhasedSettled)
+    document.removeEventListener(PHASED_CONTENT_SETTLED_EVENT, runDuePass)
   }
 }

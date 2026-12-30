@@ -9,14 +9,18 @@
 /// instead, paired with nothing in the legacy section — the fallback shape
 /// Excel itself writes for those rules.
 
-import { placeSheetChild } from '../glad/sheet-children'
+import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
 import {
   escapeAttribute,
   escapeElementText,
   setAttribute,
   strictTagAttributes,
 } from '@gladoffice/ooxml-repair/opc'
-import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
+import { dvListText, fileListText } from '../glad/dv-list'
+import { remainingRefs } from '../glad/move-references'
+import { onFewerRanges } from '../glad/formula-locations'
+import { placeElement } from '../glad/sheet-children'
+import { GLAD } from '../glad/switch'
 import { insertRootExt } from './xlsx-root-tail'
 
 export class DvEditError extends Error {}
@@ -71,11 +75,9 @@ const X14_DV_EXT_OPEN_RE = new RegExp(
 const EXT_OPEN_RE = /<ext\b[^>]*>/g
 
 export interface DvApplyOptions {
-  /** keep the existing rules, replace those on the same ranges, drop `remove`, add the rest */
+  /** Existing rules keep only the cells outside the added and removed ranges. */
   readonly append?: boolean | undefined
   readonly remove?: readonly DvCellArea[] | undefined
-  /** GladOffice: no extended rules, which our reader does not show yet (glad/unread-parts.ts) */
-  readonly plainForm?: boolean | undefined
 }
 
 export function applyDvRules(
@@ -83,8 +85,8 @@ export function applyDvRules(
   rules: readonly DvWireRule[],
   options: DvApplyOptions = {},
 ): string {
-  if (options.append) return appendDvRules(worksheetXml, rules, options)
-  const prepared = prepareRules(rules, options)
+  if (options.append) return appendDvRules(worksheetXml, rules, options.remove ?? [])
+  const prepared = rules.map(prepareRule)
   const legacy = prepared.filter((rule) => !rule.needsX14)
   const x14 = prepared.filter((rule) => rule.needsX14)
   let xml = worksheetXml.replace(
@@ -105,22 +107,14 @@ const DV_SECTION_RE =
 const DV_ENTRY_RE =
   /<dataValidation\b(?:[^>"']|"[^"]*"|'[^']*')*?\/>|<dataValidation\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/dataValidation>/g
 
-function prepareRules(rules: readonly DvWireRule[], options: DvApplyOptions): PreparedRule[] {
-  const prepared = rules.map(prepareRule)
-  return options.plainForm ? prepared.map((rule) => ({ ...rule, needsX14: false })) : prepared
-}
-
 function appendDvRules(
   worksheetXml: string,
   rules: readonly DvWireRule[],
-  options: DvApplyOptions,
+  remove: readonly DvCellArea[],
 ): string {
-  const { remove = [] } = options
-  const prepared = prepareRules(rules, options)
+  const prepared = rules.map(prepareRule)
   const section = DV_SECTION_RE.exec(worksheetXml)
-  const replaced = new Set(
-    [...rules.flatMap((rule) => rule.ranges), ...remove].map((area) => normalizeRef(toRef(area))),
-  )
+  const replaced = [...rules.flatMap((rule) => rule.ranges), ...remove]
   // an existing rule loses the areas the batch takes over; a multi-area sqref keeps the rest
   const kept: string[] = []
   for (const entry of section?.[1] ? [...section[1].matchAll(DV_ENTRY_RE)].map((m) => m[0]) : []) {
@@ -133,12 +127,16 @@ function appendDvRules(
       continue
     }
     const areas = sqref.split(/\s+/).filter(Boolean)
-    const remaining = areas.filter((area) => !replaced.has(normalizeRef(area)))
+    const remaining = remainingRefs(areas, replaced)
     if (remaining.length === 0) continue
     kept.push(
-      remaining.length === areas.length
+      remaining.join(' ') === areas.join(' ')
         ? entry
-        : setAttribute(open, 'sqref', remaining.join(' ')) + entry.slice(open.length),
+        : onFewerRanges(
+            setAttribute(open, 'sqref', remaining.join(' ')) + entry.slice(open.length),
+            areas,
+            remaining,
+          ),
     )
   }
   const entries = [...kept, ...prepared.filter((rule) => !rule.needsX14).map(legacyEntry)]
@@ -158,19 +156,16 @@ function appendDvRules(
   return reconcileX14DataValidations(xml, x14Entries.join(''))
 }
 
-/** `A1:A1` and `$A$1` name the same cell as `A1`; `A:A` / `1:1` expand to the full grid. */
-function normalizeRef(ref: string): string {
-  const [a, b] = ref.replace(/\$/g, '').split(':')
-  if (b !== undefined) {
-    if (/^[A-Z]+$/.test(a!) && /^[A-Z]+$/.test(b)) return `${a}1:${b}${MAX_GRID_ROWS}`
-    if (/^\d+$/.test(a!) && /^\d+$/.test(b))
-      return `A${a}:${columnToLetters(MAX_GRID_COLUMNS - 1)}${b}`
-  }
-  return b === undefined || b === a ? a! : `${a}:${b}`
-}
-
 function insertDvSection(xml: string, section: string): string {
-  return placeSheetChild(xml, 'dataValidations', section)
+  if (GLAD) return placeElement(xml, section)
+  const anchor =
+    /<hyperlinks\b|<printOptions\b|<pageMargins\b|<pageSetup\b|<headerFooter\b|<rowBreaks\b|<colBreaks\b|<drawing\b|<legacyDrawing\b|<picture\b|<oleObjects\b|<tableParts\b|<extLst\b/.exec(
+      xml,
+    )
+  if (anchor) return xml.slice(0, anchor.index) + section + xml.slice(anchor.index)
+  const end = xml.lastIndexOf('</worksheet>')
+  if (end === -1) throw new DvEditError('Worksheet has no closing element.')
+  return xml.slice(0, end) + section + xml.slice(end)
 }
 
 /// One wire rule after validation and normalization, holding the OOXML-level
@@ -192,12 +187,6 @@ function prepareRule(wireRule: DvWireRule): PreparedRule {
   }
   let rule = wireRule.rule
   let rawType = String(rule.type ?? '')
-  if (rawType === 'listMultiple') {
-    throw new DvEditError(
-      'Multi-select list rules are Univer-only and cannot be saved to xlsx — ' +
-        'delete the rule before saving.',
-    )
-  }
   if (rawType === 'checkbox') {
     // Checkbox is Univer-only; degrade to a two-value list so Excel keeps the
     // constraint. The default 1/0 pair round-trips back to a checkbox on load.
@@ -213,6 +202,13 @@ function prepareRule(wireRule: DvWireRule): PreparedRule {
       formula2: undefined,
     }
     rawType = 'list'
+  } else if (rawType === 'list' || rawType === 'listMultiple') {
+    // Excel has neither several choices for a cell nor their colours, Univer's second formula.
+    // Choices Excel cannot hold leave the rule's messages alone (docs/spec/sheets-agent.md,
+    // Data validation)
+    const text = dvListText(String(rule.formula1 ?? ''))
+    rule = { ...rule, formula1: text && fileListText(text), formula2: undefined }
+    rawType = text ? 'list' : 'any'
   }
   // 'any' is the read-side mapping of OOXML type="none" (no constraint, just
   // messages); it round-trips back to the default, attribute-less form.
@@ -340,7 +336,12 @@ function x14Entry(prepared: PreparedRule): string {
 /// carries conditional formatting and whose validation rules Excel ignores.
 /// An extension left without elements and an extLst left without extensions
 /// go away so deleted rules leave no husks.
-function reconcileX14DataValidations(xml: string, entriesXml: string): string {
+export function reconcileX14DataValidations(
+  xml: string,
+  entriesXml: string,
+  append = false,
+): string {
+  if (append) entriesXml = (xml.match(X14_DV_ENTRY_RE) ?? []).join('') + entriesXml
   if (entriesXml === '' && !/<x14:dataValidations\b/.test(xml)) return xml
   xml = removeX14DvBlocks(xml)
   if (entriesXml === '') return dropEmptyX14DvExt(xml)
@@ -455,20 +456,20 @@ function dropEmptyX14DvExt(xml: string): string {
 /// The file's own x14 entries for append mode: each loses the areas the batch
 /// takes over (dropped when none remain, re-ranged otherwise) and keeps the
 /// rest of its bytes verbatim — the same discipline as the legacy section.
-function survivingX14Entries(xml: string, replaced: ReadonlySet<string>): string[] {
+function survivingX14Entries(xml: string, replaced: readonly DvCellArea[]): string[] {
   const kept: string[] = []
   for (const match of xml.matchAll(X14_DV_ENTRY_RE)) {
     const entry = match[0]
     const sqref = /<xm:sqref>([^<]*)<\/xm:sqref>/.exec(entry)?.[1] ?? ''
     const areas = sqref.split(/\s+/).filter(Boolean)
-    const remaining = areas.filter((area) => !replaced.has(normalizeRef(area)))
+    const remaining = remainingRefs(areas, replaced)
     if (remaining.length === 0) continue
     kept.push(
-      remaining.length === areas.length
+      remaining.join(' ') === areas.join(' ')
         ? entry
         : // function replacer: the surviving areas are document-controlled and
           // a string replacement would expand $& / $1 in them
-          entry.replace(
+          onFewerRanges(entry, areas, remaining).replace(
             /<xm:sqref>[^<]*<\/xm:sqref>/,
             () => `<xm:sqref>${remaining.join(' ')}</xm:sqref>`,
           ),
@@ -606,7 +607,17 @@ function columnToLetters(column: number): string {
   return letters
 }
 
-// formula text and attribute values through the package's escapers: a carriage return,
-// tab or line feed stays a character reference
-const escapeXmlText = escapeElementText
-const escapeXmlAttribute = escapeAttribute
+function escapeXmlText(input: string): string {
+  if (GLAD) return escapeElementText(input)
+  return input.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+}
+
+function escapeXmlAttribute(input: string): string {
+  if (GLAD) return escapeAttribute(input)
+  return input
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\n', '&#10;')
+}

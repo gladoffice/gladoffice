@@ -30,7 +30,7 @@
           "text": "Ứng dụng máy tính kiểm tra phiên bản mới trên GitHub khoảng một lần mỗi ngày và chỉ gửi số phiên bản. Bạn có thể tắt kiểm tra trong **Cập nhật và lưu trữ**."
         },
         {
-          "text": "Khi có lỗi, **Báo cáo trên GitHub** mở một trang báo cáo lỗi đã điền sẵn trong thẻ mới và sao chép cùng nội dung đó. Báo cáo có phiên bản ứng dụng, trình duyệt, ngôn ngữ và lỗi, nhưng không có nội dung tài liệu, tên tệp hay khóa. Không có thông tin nào được gửi đi cho đến khi bạn gửi báo cáo trên trang đó."
+          "text": "Khi có lỗi, **Báo lỗi trên GitHub** mở một trang báo cáo lỗi đã điền sẵn trong thẻ mới và sao chép cùng nội dung đó. Báo cáo có phiên bản ứng dụng, trình duyệt, ngôn ngữ và lỗi, không bao giờ có nội dung tài liệu, tên tệp hay khóa. Việc mở trang sẽ gửi báo cáo đến GitHub trong địa chỉ. Gửi báo cáo đi thì nó sẽ công khai."
         },
         {
           "text": "Khi bạn dùng tác nhân cục bộ hoặc câu lệnh đã sao chép, tác nhân hay công cụ AI của bạn liên lạc với nhà cung cấp riêng theo điều khoản của bên đó. GladOffice không thấy dữ liệu trao đổi này."

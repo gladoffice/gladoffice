@@ -659,6 +659,18 @@ describe('mcp server', () => {
     })
   })
 
+  it('names MCP parameters in reading hints without changing document text', async () => {
+    const file = join(dir, 'lines.txt')
+    writeFileSync(file, 'use --range here\nsecond')
+    const result = await call('text_read', { file, max_lines: 1 })
+    expect(result.json().summary).toContain('use --range here')
+    expect(result.json().summary).toContain('`range` 2-2')
+    const pdf = writeMinimalPdf(join(dir, 'many.pdf'), Array(21).fill('Page'))
+    expect((await call('pdf_read', { file: pdf })).json().detail.truncated).toContain(
+      '`range` 21-21',
+    )
+  })
+
   it('reads one PDF page headless through pdf_read', async () => {
     const pdf = writeMinimalPdf(join(dir, 'two.pdf'), ['First page', 'Second page'])
     const r = await call('pdf_read', { file: pdf, page: 2, max_chars: 6 })
@@ -1109,6 +1121,19 @@ describe('mcp server', () => {
     expect(built.json().output_path).toBe(join(deck, 'deck.pptx'))
     expect(readFileSync(join(deck, 'deck.pptx')).byteLength).toBeGreaterThan(1000)
 
+    const out = join(dir, 'existing.pptx')
+    writeFileSync(out, 'keep')
+    const refused = await call('deck_build', { dir: deck, out })
+    expect(refused.json().code).toBe('output_exists')
+    expect(readFileSync(out, 'utf8')).toBe('keep')
+    expect(refused.text).not.toContain('--force')
+    expect(refused.json().suggestion).toContain('`out`')
+    const wrongType = await call('deck_build', { dir: deck, out: join(dir, 'wrong.docx') })
+    expect(wrongType.json().message).not.toContain('--type')
+    expect(refused.json().suggestion).toContain('`force`')
+    expect((await call('deck_build', { dir: deck, out, force: true })).isError).toBe(false)
+    expect(readFileSync(out).byteLength).toBeGreaterThan(1000)
+
     const replaced = await call('deck_replace', {
       dir: deck,
       index: 1,
@@ -1117,7 +1142,7 @@ describe('mcp server', () => {
     expect(replaced.isError).toBe(false)
     expect(replaced.json().detail.slide).toBe(1)
     expect(replaced.json().detail.id).toMatch(/^s_\d+$/)
-    expect(replaced.json().detail.id).not.toBe(replaced.json().detail.replaced_id)
+    expect(replaced.json().detail.id).toBe(replaced.json().detail.replaced_id)
     const read = await call('slides_read', { file: join(deck, 'deck.pptx'), slide: 1, full: true })
     expect(read.text).toContain('Thanks')
 

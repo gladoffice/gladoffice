@@ -5,7 +5,7 @@
  * the words over it in subset embedded faces (`embedFaces`, `drawWords`).
  */
 export { faceLoader, fetchFace, loadFontkit } from './faces'
-export { drawWords, embedFaces, joinPdfs, type EmbeddedFace } from './pdf'
+export { addPdfLink, drawWords, embedFaces, joinPdfs, NO_LIGATURES, type EmbeddedFace } from './pdf'
 export { pagePicture } from './picture'
 export { embedShapedFont } from './shaped-font'
 export { bidiRuns } from './shaping'
@@ -18,8 +18,13 @@ export {
 } from './subset'
 export {
   HIDDEN_TEXT,
+  hideText,
   keepUndrawnInPicture,
+  lineShows,
+  notInTextLayer,
+  pictureTexts,
   readWords,
+  textLayer,
   type FaceChooser,
   type FaceLoader,
   type FaceSource,

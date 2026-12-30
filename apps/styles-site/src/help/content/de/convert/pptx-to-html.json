@@ -55,10 +55,10 @@
       "h2": "Die HTML-Datei vorführen",
       "list": [
         {
-          "text": "Nächste Folie: Pfeil nach rechts, Leertaste, Bild ab, Eingabetaste oder ein Klick auf die rechte Seite."
+          "text": "Nächste Animation oder Folie: Pfeil nach rechts, Leertaste, Bild ab, Eingabetaste oder ein Klick in die rechten 70 % der Seite."
         },
         {
-          "text": "Vorherige Folie: Pfeil nach links, Bild auf, Rücktaste oder ein Klick auf die linke Seite."
+          "text": "Vorherige Folie: Pfeil nach links, Bild auf, Rücktaste oder ein Klick in die linken 30 % der Seite."
         },
         {
           "text": "Erste und letzte Folie: Pos1 und Ende. Vollbild: F."

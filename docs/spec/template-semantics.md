@@ -752,6 +752,12 @@ Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Sch
   generator joined shapes of one colour without turning them) fails validation, naming the
   shape and `bun tools/fix-winding.ts --write <id>`; a delivery import repairs it first
   (svg-asset-library.md, 13, Templates refuse such joins).
+- **Shape `fillRule` and `path` data.** The validator (`scripts/validate-core.mjs`,
+  `shapePathProblems`) refuses any template element with a `fillRule` other than `"evenodd"`
+  (the `.glad` schema's only value) or a `path` with letters that are no path command, as in `NaN`,
+  naming the template's id, the element's id and the value. Acceptance
+  (`src/elements-validate.test.ts`): `refuses a template with a fillRule the .glad schema does
+not allow`, `refuses a template with NaN in a path`.
 - **Fields the reader keeps.** The schema above does not hold each element type's own fields,
   and the validator did not either, so a delivery's group around a picture, with the picture's
   `filters`, `naturalAspect`, `flipH`, `flipV`, `shadow` or `borderColor` copied onto it, passed
@@ -760,6 +766,13 @@ Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Sch
   The validator now asks the reader's own `strayField` for each template's pages
   (`tools/stray-fields-check.ts`, run by `scripts/validate.mjs`, Bun) and names each such
   field with its path; the fix is in the template (the picture inside keeps its own fields).
+  The same tool reads each template as a design made from it and refuses a value the reader
+  drops or resets (editors/design.md, Resets are named), which the person's first save would
+  report as lost: a `strokeCap` of `"butt"` (the format says `"flat"`), a margin with one side,
+  an override of an `autoLayout` the element has not got, a path with `NaN`. The correction
+  writes what the drawing shows. Acceptance (`src/stray-fields-check.test.ts`): `a value the
+format does not have is named with its path`, `library pictures and models are no dropped
+values`.
 - **Rows in the desktop range.** Between 1024 px and the design width the padding and gaps
   shrink but fixed sizes do not (auto-layout.md, The desktop range), so a row of fixed-width
   boxes that fills a 1440 design pushes its last box past the window at 1280 (TR26, 2026-11-29).
@@ -1974,7 +1987,8 @@ the template in the language the preview shows`
     any other page with no elements; never a page with speaker notes, comments, a
     background picture, a print texture (grain) or a background the user set, which would be
     lost, nor a generated
-    standard page) it replaces it, and takes its id, so links to that page still arrive. It
+    standard page) it replaces it, and the links, sections and custom shows of that page go to
+    the new one; it keeps an id of its own, which says that its notes are samples (Samples). It
     becomes the current page. The page it goes after is
     the one shown when the button was pressed, whichever page is shown when its pictures
     have loaded; only that template page's pictures are fetched and kept in the document
@@ -2015,7 +2029,8 @@ content in the chosen template page`, `an empty deck is one slide of empty place
 this layout keeps a website article as a post, so a draft stays out of the export`, `a
 link to another template page goes to the document's page of that name, else it is
 dropped`, `a background the user set is content: that slide is kept and the page goes after
-it`, `a replaced empty page keeps its id, so the links to it still arrive`, `a generated page
+it`, `links, sections and custom shows follow a replaced empty page to the new one`, `sample
+notes that came in place of an empty slide are still samples, and go with the next template`, `a generated page
 is never replaced nor redesigned`, `an empty draft article is not replaced: the page goes after
 it and the export still skips the draft` (a website article is never empty: its post holds
     the date, tags and draft mark), `every page Use this layout makes of a draft stays a
@@ -2197,13 +2212,18 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   once after every change of template: on the page, or on one page after it, never in the notes.
   - **Drawings travel as they are:** the user's shapes, lines, freehand drawings, icons,
     equations, sounds, fields, and groups with a turn, an opacity or an animation of their own
-    or with nothing in them that has a role. Whole, with their look and animation, and with the
-    words and pictures without a role that lie on them, in the same arrangement. A hidden element
+    or with nothing in them that has a role. An edited template title grouped with a drawing
+    still fills the new title slot (`a grouped template title replaces the sample title once`).
+    A group made entirely from elements the user created
+    keeps its name and members together even when a member has a role
+    (`a named group stays together when a member has a role`). Drawings keep their look,
+    animation and arrangement, including the words and pictures without a role on them. A hidden element
     stays hidden on the page. A filled shape or a texture over the whole page (the old
     background) is hidden: the template's shows. A frame drawn round the page is not.
   - **A link the user put on a group** that is taken apart, their own or a card of the template,
     goes to the words, pictures and other content in it that have none, which are the user's then.
-    Where all have one, the first of the template's, or with a link to a page, takes it.
+    Where all have one, the first of the template's, or with a link to a page, takes it. A group
+    with nothing but drawings leaves it to them.
   - **Content with no slot** is a text in the style of the template page's first body text
     (else its first text), or the picture, table, chart, video or collection as it was. A
     collection takes a slot only when every part of its cards finds a place in the new cards.

@@ -2,30 +2,33 @@
 // Modified by GladOffice.
 import {
   columnIndex,
+  formatAddress,
   parseAddress,
   parseRange,
   rangeAddresses,
+  rangeCellCount,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { splitsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { regionLocale } from '@gladoffice/platform/region'
 import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { SheetVisual } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import {
-  createBufferEntrySource,
-  readBasicWorkbook,
-  type CellEdit,
-  type SheetStructuralOps,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { lazyEntrySource, readWorkbook } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
+import type { CellEdit, SheetStructuralOps } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import {
+  copyTargetBounds,
+  MAX_RANGE_OP_CELLS,
   expandToPrimitiveOps,
   isLayoutOp,
   layoutOpLabel,
   structuralOpLabel,
   workbookOperationSchema,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { tableMoveError, tableRowCopies } from '@gladoffice/sheets-core/table-edits'
 import {
   sheetOpDiagnostic,
   toEngineSheetOp,
@@ -35,7 +38,7 @@ import type { PathContext } from '../fs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
-import { computedValues, fileVisuals, type FileChart, type FileVisual } from './xlsx'
+import { computedValues, fileVisuals, type FileVisual } from './xlsx'
 import { fileTables, findFileVisual, rowColumnOp, TABLE_OPS } from './xlsx-file-objects'
 import {
   assertDuplicateSourceUntouched,
@@ -43,12 +46,15 @@ import {
   BATCH_WORKBOOK,
   bindLinkTarget,
   bindPendingLinks,
+  cellAfter,
+  moveGiven,
   renamePendingReferences,
   REPLAYED_OPS,
   replayStructure,
   SHIFTING_OPS,
   resolveLinkTargets,
   shiftBounds,
+  pendingFormatCopies,
   shiftsAfter,
   type BatchOp,
 } from './xlsx-batch-order'
@@ -57,13 +63,16 @@ import {
   payloadFileSheets,
   chartOverFormulas,
   expandConvertToValues,
-  expandFormulaSort,
   expandMerge,
   idByName_,
+  lostByMove,
   mergePlans,
   type NormalizedOp,
   normalizeOp,
+  resolveSort,
 } from './xlsx-dsl-expand'
+import { validateCopyRange } from '@gladoffice/xlsx-gateway/glad/copy-range'
+import { isMoved, movePlan, isSorted, sortPlan } from './xlsx-sort'
 import { expandSubtotal, expandTextToColumns } from './xlsx-dsl-headless'
 import { valuesRead, withFormulaValues } from './xlsx-op-values'
 import {
@@ -81,59 +90,7 @@ export const OP_REJECTED: ErrorHints = {
   reason: 'op_rejected',
   suggestion: `fix the op against \`gladoffice guide sheets\`, ${RESEND}`,
 }
-/**
- * editChart takes the chart id sheet read lists (visual-1) as well as the chart's part
- * (xl/charts/chart1.xml): ids are turned into parts before the ops are checked. The file's
- * charts by part come back too when an editChart changes series (seriesData reads them), and
- * its visuals by id when editShape or deleteVisual address them.
- */
-async function resolveChartIds(
-  rawOps: unknown[],
-  sourcePath: string | undefined,
-): Promise<{
-  ops: unknown[]
-  charts: Map<string, FileChart>
-  visuals: Map<string, FileVisual>
-}> {
-  const editChart = (op: unknown): op is { op: 'editChart'; chartPath: string } =>
-    !!op &&
-    typeof op === 'object' &&
-    (op as { op?: unknown }).op === 'editChart' &&
-    typeof (op as { chartPath?: unknown }).chartPath === 'string'
-  const byId = (op: unknown): op is { op: 'editChart'; chartPath: string } =>
-    editChart(op) && /^visual-\d+$/.test(op.chartPath)
-  const needed = rawOps.some(
-    (op) =>
-      byId(op) ||
-      (editChart(op) && (op as { seriesData?: unknown }).seriesData) ||
-      VISUAL_OPS.has((op as { op?: string } | null)?.op ?? ''),
-  )
-  const visuals =
-    needed && sourcePath ? await fileVisuals(sourcePath) : new Map<string, FileVisual>()
-  const charts = new Map(
-    [...visuals.values()].flatMap((v) => (v.chart ? [[v.chart.chartPath, v.chart] as const] : [])),
-  )
-  const ops = rawOps.map((op, index) => {
-    if (!byId(op)) return op
-    const path = visuals.get(op.chartPath)?.chart?.chartPath
-    if (path) return { ...op, chartPath: path }
-    const known = [...visuals.values()].flatMap((v) => (v.chart ? [v.id] : []))
-    const message = `no chart "${op.chartPath}" in the file${known.length ? ` (charts: ${known.join(', ')})` : ''}`
-    throw new CliError(
-      EXIT.usage,
-      `ops[${index}] (editChart) rejected: ${message}`,
-      pinned(index, 'editChart', message, 'target_not_found', { charts: known }),
-      {
-        reason: 'target_not_found',
-        suggestion: 'sheet read lists the charts under features.charts',
-      },
-    )
-  })
-  return { ops, charts, visuals }
-}
-
-/** Ops that address a visual of the file by its id. */
-const VISUAL_OPS = new Set(['editShape', 'deleteVisual'])
+export const VISUAL_OPS = new Set(['editChart', 'editShape', 'deleteVisual'])
 
 /** Pins a rejection to one op so a non-atomic `sheet apply` can drop that op and rerun the rest. */
 export function pinned(
@@ -236,6 +193,14 @@ export const SUPPORTED_DSL_OPS = [...ADAPTER_DSL_OPS, ...GATEWAY_DSL_OPS] as con
 
 /** Gateway ops the adapter refuses to apply to its snapshot (validation still runs through plan()). */
 const ADAPTER_SKIPS = new Set<string>(GATEWAY_DSL_OPS.filter((op) => op !== 'addChart'))
+/** Ops that write values to other cells and leave behind what only the file's cell holds. */
+const MOVES_VALUES = new Set([
+  'sortRange',
+  'moveRange',
+  'copyRange',
+  'fillRange',
+  'removeDuplicates',
+])
 /** Ops that touch no cell address: they may ride in a structural batch. */
 const TAB_ONLY = new Set([
   'renameSheet',
@@ -249,6 +214,7 @@ const TAB_ONLY = new Set([
   'setPageSetup',
   'setFreeze',
   'clearFilter',
+  'reapplyFilter',
   'clearConditionalFormats',
   'editChart',
 ])
@@ -269,11 +235,7 @@ export const NO_SHEET = new Set([
   'addSheet',
   'addDefinedName',
   'deleteDefinedName',
-  'editChart',
   'protectWorkbook',
-  // the visual's sheet, from the file (xlsx-file-objects.ts)
-  'editShape',
-  'deleteVisual',
 ])
 
 const STRUCTURAL = new Set([...REPLAYED_OPS, 'duplicateSheet'])
@@ -294,6 +256,8 @@ export interface DslOutcome {
   gateway: GatewayPayloads
   plan: string[]
   warnings: string[]
+  /** ops that ran and changed nothing, by their index in the batch */
+  noops: { index: number; op: string; output: string }[]
 }
 
 export async function runWorkbookDsl(
@@ -303,12 +267,17 @@ export async function runWorkbookDsl(
   ctx?: PathContext,
   opts: { sourcePath?: string } = {},
 ): Promise<DslOutcome> {
-  const resolved = await resolveChartIds(rawOps, opts.sourcePath)
-  rawOps = resolved.ops
+  const visuals =
+    opts.sourcePath && rawOps.some((op) => VISUAL_OPS.has((op as { op: string })?.op))
+      ? await fileVisuals(opts.sourcePath)
+      : new Map<string, FileVisual>()
+  const charts = new Map(
+    [...visuals.values()].flatMap((v) => (v.chart ? [[v.chart.chartPath, v.chart] as const] : [])),
+  )
   // one opening of the package for the cells and the metadata (Codex review 15), checking
   // the CRC of only the entries it reads, as sheet check does (Codex review 16)
-  const entries = await createBufferEntrySource(source, { checkCRC32: false })
-  const imported = await readBasicWorkbook(source, entries)
+  const entries = await lazyEntrySource(source)
+  const imported = await readWorkbook(entries)
   const meta = await readWorkbookMeta(entries)
   // readBasicWorkbook stops at cell values; the adapter's merge-overlap check needs the file's merges
   const snapshot: WorkbookSnapshot = {
@@ -345,8 +314,9 @@ export async function runWorkbookDsl(
   // charts over formulas without a stored result, built from the engine's (chartOverFormulas)
   const formulaCharts: SheetVisual[] = []
   let live = idByName
+  const copies = new Map<object, ReturnType<typeof tableRowCopies>>()
   const tables = fileTables(meta.tables, idByName)
-  const addedTables = new Set<string>()
+  const noops: DslOutcome['noops'] = []
   const rejected = (index: number, op: string, err: unknown): never => {
     const message = describeError(err)
     throw new CliError(
@@ -362,13 +332,16 @@ export async function runWorkbookDsl(
     // sheet is a name too, so it follows a sheet recreated under it
     const fallbackId = fallback ? (live.get(fallback) ?? idByName.get(fallback)) : undefined
     const normalized = normalizeOp(raw, index, new Map([...idByName, ...live]), fallbackId)
-    if (normalized.op === 'addTable' && typeof normalized.name === 'string')
-      addedTables.add(normalized.name.toLowerCase())
     if (VISUAL_OPS.has(normalized.op)) {
-      const visual = findFileVisual(resolved.visuals, String(normalized.visualId))
-      if (!visual) {
-        const known = [...resolved.visuals.keys()]
-        const message = `no visual "${String(normalized.visualId)}" in the file`
+      const chart = normalized.op === 'editChart'
+      const id = String(chart ? normalized.chartPath : normalized.visualId)
+      const visual = findFileVisual(visuals, id)
+      const sheet = normalized.sheetId ?? (defaultSheet ? fallbackId : undefined)
+      const matches = (v: FileVisual) =>
+        (!sheet || idByName.get(v.sheetName) === sheet) && (!chart || v.chart)
+      if (!visual || !matches(visual)) {
+        const known = [...visuals.values()].filter(matches).map((v) => v.id)
+        const message = `no ${chart ? 'chart' : 'visual'} "${id}" here (ids: ${known.join(', ')})`
         throw new CliError(
           EXIT.usage,
           `ops[${index}] (${normalized.op}) rejected: ${message}`,
@@ -379,6 +352,7 @@ export async function runWorkbookDsl(
           },
         )
       }
+      if (chart) normalized.chartPath = visual.chartPath
       normalized.sheetId = idByName.get(visual.sheetName)
     }
     const read = valuesRead(normalized)
@@ -395,11 +369,48 @@ export async function runWorkbookDsl(
           (message) => rejected(index, normalized.op, message),
         )
       : undefined
+    const sheetName = imported.sheetNamesById[String(normalized.sheetId)] ?? ''
+    if (normalized.op === 'subtotal' && meta.sheets.get(sheetName)?.feedsPivot)
+      rejected(index, 'subtotal', 'a pivot reads this sheet and would count the totals as data')
+    if (MOVES_VALUES.has(normalized.op)) {
+      const own = String(normalized.sourceSheetId ?? normalized.sheetId)
+      const state = meta.sheets.get(imported.sheetNamesById[own] ?? '')
+      const shifts = shiftsAfter(ops as BatchOp[], -1, own)
+      const go = cellAfter(ops, -1, own)
+      const lost =
+        state &&
+        lostByMove(normalized, state, (area) => {
+          // a sort takes only an area of one cell elsewhere
+          if (rangeCellCount(area) > 1) return shiftBounds(area, shifts)
+          const at = go(area.startRow, area.startColumn)
+          return at && parseRange(formatAddress(at.row, at.column))
+        })
+      if (lost) rejected(index, normalized.op, lost)
+    }
+    if (normalized.op === 'sortRange') {
+      const names = imported.sheetNamesById
+      const current = adapter.getSnapshot()
+      const sorted = {
+        ...normalized,
+        sheetId: String(normalized.sheetId),
+        __sorted: await resolveSort(normalized, before, current, names, opts.sourcePath, meta, ops),
+      }
+      moveGiven(ops, sorted)
+      const plan = tables.carry(sortPlan(current, sorted), sorted)
+      adapter.apply(plan)
+      ops.push(sorted)
+      plans.push(plan)
+      const formulas = plan.cellChanges.some(({ after }) => after.formula)
+      labels.push(
+        `Sort ${String(normalized.range)} by ${String(normalized.byColumn)} (${String(normalized.order)})${formulas ? ', formulas moved with their rows' : ''}`,
+      )
+      continue
+    }
     // convertToValues expands into several ops that all pin the caller's index
     let expanded: NormalizedOp[] = []
     if (TABLE_OPS.has(normalized.op)) {
       try {
-        expanded = tables.expand(normalized, addedTables)
+        expanded = tables.expand(normalized, adapter.getSnapshot().sheets)
       } catch (err) {
         rejected(index, normalized.op, err)
       }
@@ -407,35 +418,41 @@ export async function runWorkbookDsl(
         labels.push(`delete table ${String(normalized.tableName)} (its cells stay)`)
     } else
       expanded =
-        normalized.op === 'sortRange'
-          ? await expandFormulaSort(
+        normalized.op === 'convertToValues'
+          ? await expandConvertToValues(
               normalized,
               before,
               adapter.getSnapshot(),
               imported.sheetNamesById,
               opts.sourcePath,
+              convertWarnings,
+              frozen,
             )
-          : normalized.op === 'convertToValues'
-            ? await expandConvertToValues(
-                normalized,
-                before,
-                adapter.getSnapshot(),
-                imported.sheetNamesById,
-                opts.sourcePath,
-                convertWarnings,
-                frozen,
-              )
-            : normalized.op === 'textToColumns'
-              ? expandTextToColumns(normalized, adapter.getSnapshot())
-              : normalized.op === 'subtotal'
-                ? expandSubtotal(normalized, valued ?? adapter.getSnapshot())
-                : normalized.op === 'mergeCells'
-                  ? expandMerge(normalized, adapter.getSnapshot(), convertWarnings)
-                  : [normalized]
-    // no await from here to the sort: a conversion running beside it sets its own region
+          : normalized.op === 'textToColumns'
+            ? expandTextToColumns(normalized, adapter.getSnapshot())
+            : normalized.op === 'subtotal'
+              ? expandSubtotal(normalized, valued ?? adapter.getSnapshot())
+              : normalized.op === 'mergeCells'
+                ? expandMerge(normalized, adapter.getSnapshot(), convertWarnings)
+                : [normalized]
+    // the filters of the save compare texts by it; a conversion running beside sets its own region
     setSortLocale(regionLocale())
     const labelsBefore = labels.length
     for (const op of expanded) {
+      // A subtotal can insert rows too. Check each line where the earlier ones left the pivot.
+      if (SHIFTING_OPS.has(op.op)) {
+        const name = imported.sheetNamesById[String(op.sheetId)]!
+        for (const pivot of meta.sheets.get(name)?.pivots ?? []) {
+          const now = shiftBounds(pivot.range, shiftsAfter(ops, -1, op.sheetId))!
+          const { axis, start, delta } = shiftsAfter([op], -1, op.sheetId)[0]!
+          if (splitsPivot(now, axis, start, delta))
+            rejected(
+              index,
+              normalized.op,
+              `PivotTable "${pivot.name}" stands at ${areaText(now)}; no row or column goes in or out of it`,
+            )
+        }
+      }
       ops.push(op)
       const position = ops.length - 1
       bindLinkTarget(op as BatchOp, live, position)
@@ -457,6 +474,7 @@ export async function runWorkbookDsl(
           )
         }
         const typed = parsed.data
+        if (typed.op === 'add_table') tables.add(typed, op)
         const { op: engineName, ...fields } = typed
         Object.assign(op, fields)
         // the checks the schema cannot express (pivot layout, rule thresholds)
@@ -485,11 +503,18 @@ export async function runWorkbookDsl(
         labels.push(sheetId ? label.replaceAll(sheetId, () => idByName_(live, sheetId)) : label)
         continue
       }
-      const chart = workbookOperationSchema.safeParse(engineOp)
-      if (chart.success && chart.data.op === 'add_chart') {
+      const { data } = workbookOperationSchema.safeParse(engineOp)
+      if (data?.op === 'move_range') {
+        const error = tableMoveError(data, tables.on, tables.added, [
+          ...meta.tableNames,
+          ...meta.definedNames.map((n) => n.name),
+        ])
+        if (error) rejected(index, op.op, error)
+      }
+      if (data?.op === 'add_chart') {
         const visual = await chartOverFormulas(
-          chart.data,
-          `demo-chart-${chart.data.sheetId}-f${formulaCharts.length + 1}`,
+          data,
+          `demo-chart-${data.sheetId}-f${formulaCharts.length + 1}`,
           before,
           adapter.getSnapshot(),
           ops.some(movesCells),
@@ -498,7 +523,7 @@ export async function runWorkbookDsl(
         )
         if (visual) {
           formulaCharts.push(visual)
-          labels.push(layoutOpLabel(chart.data))
+          labels.push(layoutOpLabel(data))
           continue
         }
       }
@@ -509,13 +534,25 @@ export async function runWorkbookDsl(
           valued && op === normalized
             ? new InMemoryWorkbookAdapter(valued, BATCH_WORKBOOK)
             : adapter
-        plan = planner.plan({
-          dslVersion: 1,
-          transactionId: `gladoffice-${Date.now()}-${position}`,
-          baseRevision: adapter.getSnapshot().revision,
-          summary: 'gladoffice sheet apply',
-          operations: [engineOp],
-        })
+        if (data?.op === 'move_range') {
+          validateCopyRange(data, MAX_RANGE_OP_CELLS)
+          const moved = Object.assign(op, {
+            sheetId: data.sheetId,
+            __move: {
+              kind: 'move-range' as const,
+              from: parseRange(data.source),
+              to: copyTargetBounds(data),
+            },
+          })
+          plan = movePlan(adapter.getSnapshot(), moved)
+        } else
+          plan = planner.plan({
+            dslVersion: 1,
+            transactionId: `gladoffice-${Date.now()}-${position}`,
+            baseRevision: adapter.getSnapshot().revision,
+            summary: 'gladoffice sheet apply',
+            operations: [engineOp],
+          })
       } catch (err) {
         const message = describeError(err)
         throw new CliError(
@@ -525,6 +562,28 @@ export async function runWorkbookDsl(
           OP_REJECTED,
         )
       }
+      if (data?.op === 'copy_range' || data?.op === 'move_range' || data?.op === 'fill_range')
+        plan = tables.carry(plan, data)
+      if (data?.op === 'insert_rows') {
+        const { sheetId, row, count } = data
+        const at = row - 1
+        const cells = adapter.getSnapshot().sheets.find((s) => s.id === sheetId)!.cells
+        const rows = tables.on(sheetId).flatMap((table) => {
+          const { area, headers } = table
+          if (at <= area.startRow || at > area.endRow) return []
+          if (op === normalized)
+            for (const fill of tables.calculatedFills(table, cells, { index: at, count }))
+              expanded.push({ ...fill, sheetId, __index: index })
+          return tableRowCopies(area, Math.max(at - 1, area.startRow + headers), at, count)
+        })
+        copies.set(plan.structuralChanges[0]!.op, rows)
+      }
+      if (op.op === 'findReplace' && !plan.cellChanges.length && !plan.structuralChanges.length)
+        noops.push({
+          index,
+          op: op.op,
+          output: `0 replaced: no text in ${String(op.range)} holds "${String(op.find)}", or it already reads "${String(op.replace)}" (formulas and numbers are not searched)`,
+        })
       try {
         adapter.apply(plan)
       } catch (err) {
@@ -536,6 +595,11 @@ export async function runWorkbookDsl(
           OP_REJECTED,
         )
       }
+      if (data?.op === 'copy_range' && !data.filterColumn && (data.paste ?? 'all') === 'all')
+        plan = {
+          ...plan,
+          structuralChanges: [...plan.structuralChanges, { op: data, label: 'Copy rules' }],
+        }
       plans.push(plan)
       try {
         tables.observe(op, op.sheetId as string | undefined, plan.structuralChanges)
@@ -559,14 +623,6 @@ export async function runWorkbookDsl(
     }
     // the cells a merge clears are its warning, not steps of the plan
     if (normalized.op === 'mergeCells') labels.splice(labelsBefore + 1)
-    // a sort expanded into cell writes is still one sort in the plan
-    if (normalized.op === 'sortRange' && expanded[0] !== normalized) {
-      labels.splice(
-        labelsBefore,
-        labels.length - labelsBefore,
-        `Sort ${String(normalized.range)} by ${String(normalized.byColumn)} (${String(normalized.order)}), formulas moved with their rows`,
-      )
-    }
   }
   const plan = mergePlans(plans)
   const built = adapter.getSnapshot()
@@ -619,18 +675,19 @@ export async function runWorkbookDsl(
       TWO_BATCHES,
     )
   }
-  // and a new table next to row/column changes on its own sheet
+  // and a new table next to moved lines or merges on its own sheet; a size moves no cell
   for (const table of ops.filter((op) => op.op === 'addTable')) {
     const clash = ops.find(
       (op) =>
         op !== table &&
-        (STRUCTURAL.has(op.op) || ROW_COL.has(op.op)) &&
+        tables.rowsFor.get(op) !== table &&
+        (STRUCTURAL.has(op.op) || op.op === 'mergeCells' || op.op === 'unmergeCells') &&
         (op.sheetId === undefined || op.sheetId === table.sheetId),
     )
     if (clash) {
       throw new CliError(
         EXIT.usage,
-        `ops rejected: addTable cannot share a batch with row/column, merge or size ops on the same sheet (${clash.op}); run them as two batches`,
+        `ops rejected: addTable cannot share a batch with row/column or merge ops on the same sheet (${clash.op}); run them as two batches`,
         undefined,
         TWO_BATCHES,
       )
@@ -651,26 +708,38 @@ export async function runWorkbookDsl(
   // the gateway replays row/column and sheet ops before it writes cells, so the
   // edits are diffed against that replayed state and carry post-shift addresses
   // (renames too: the formulas they rewrite in the file are the save's rename pass, not edits)
-  const base = ops.some((op) => REPLAYED_OPS.has(op.op) || op.op === 'renameSheet')
+  const base = ops.some(
+    (op) => REPLAYED_OPS.has(op.op) || op.op === 'renameSheet' || isSorted(op) || isMoved(op),
+  )
     ? replayStructure(before, ops)
     : before
   for (const e of diffCells(base, after, namesById)) edits.set(key(e), e)
+  const copyFormats = pendingFormatCopies(ops as BatchOp[], edits, (id) => namesById.get(id))
   for (const { position, change } of formatChanges) {
+    copyFormats(position)
     if (!namesById.has(change.sheetId)) continue
     const sheetName = namesById.get(change.sheetId) ?? change.sheetId
-    const bounds = shiftBounds(parseRange(change.range), shiftsAfter(ops, position, change.sheetId))
+    // the range is whole up to the next sort, then each cell goes by itself
+    const sort = ops.findIndex((op, at) => at > position && isSorted(op))
+    const until = sort < 0 ? ops.length : sort
+    const shifts = shiftsAfter(ops.slice(0, until), position, change.sheetId)
+    const bounds = shiftBounds(parseRange(change.range), shifts)
     if (!bounds) continue
+    const go = cellAfter(ops, until - 1, change.sheetId)
     const borderType = change.format.border?.type
     const edgesOnly = borderType !== undefined && borderType !== 'all' && borderType !== 'none'
     const whole = patchToStyleEdit(change.format)
     for (const address of rangeAddresses(bounds)) {
-      const { row, column } = parseAddress(address)
+      const from = parseAddress(address)
+      const at = go(from.row, from.column)
+      if (!at) continue
+      const { row, column } = at
       const style = edgesOnly
         ? patchToStyleEdit(change.format, {
-            Top: row === bounds.startRow,
-            Bottom: row === bounds.endRow,
-            Left: column === bounds.startColumn,
-            Right: column === bounds.endColumn,
+            Top: from.row === bounds.startRow,
+            Bottom: from.row === bounds.endRow,
+            Left: from.column === bounds.startColumn,
+            Right: from.column === bounds.endColumn,
           })
         : whole
       const k = `${sheetName}|${row}|${column}`
@@ -685,22 +754,53 @@ export async function runWorkbookDsl(
       )
     }
   }
+  copyFormats(ops.length)
 
   const structuralOps = new Map<string, StructuralOp[]>()
-  const push = (sheetName: string, op: StructuralOp) =>
-    structuralOps.set(sheetName, [...(structuralOps.get(sheetName) ?? []), op])
+  const push = (sheetName: string, op: StructuralOp) => {
+    const list = structuralOps.get(sheetName)
+    if (list) list.push(op)
+    else structuralOps.set(sheetName, [op])
+  }
   for (const { op } of plan.structuralChanges) {
     if ('sheetId' in op && typeof op.sheetId === 'string' && !namesById.has(op.sheetId)) continue
     const sheetName =
       'sheetId' in op && typeof op.sheetId === 'string'
         ? (namesById.get(op.sheetId) ?? imported.sheetNamesById[op.sheetId] ?? op.sheetId)
         : ''
+    if (isMoved(op)) {
+      const source = namesById.get(op.sourceSheetId ?? op.sheetId)!
+      push(
+        source,
+        source === sheetName ? op.__move : { ...op.__move, toSheet: sheetName, strict: true },
+      )
+      continue
+    }
+    if (isSorted(op)) {
+      push(sheetName, op.__sorted)
+      continue
+    }
     const rowColumn = rowColumnOp(op)
     if (rowColumn) {
       push(sheetName, rowColumn)
+      for (const copy of copies.get(op) ?? [])
+        push(sheetName, { kind: 'copy-rules', ...copy, toSheet: sheetName })
       continue
     }
     switch (op.op) {
+      case 'copy_range':
+        push(
+          namesById.get(op.sourceSheetId ?? op.sheetId) ??
+            beforeNames.get(op.sourceSheetId ?? op.sheetId)!,
+          {
+            kind: 'copy-rules',
+            from: parseRange(op.source),
+            to: copyTargetBounds(op),
+            toSheet: sheetName,
+            transpose: !!op.transpose,
+          },
+        )
+        break
       case 'merge_cells':
         push(sheetName, { kind: 'merge-cells', range: parseRange(op.range) })
         break
@@ -733,6 +833,16 @@ export async function runWorkbookDsl(
   }
 
   resolveLinkTargets(ops as BatchOp[], namesById)
+  const tableEdits = tables.edits(namesById)
+  const sheets = payloadFileSheets(
+    meta,
+    snapshot,
+    tableEdits.flatMap((edit) => (edit.remove ? edit.name : [])),
+    (sheet, row) => push(sheet, { kind: 'set-rows-hidden', start: row, end: row, hidden: false }),
+    ops,
+    namesById,
+    beforeNames,
+  )
   const gateway = await buildGatewayPayloads({
     ops: (ops as unknown as (SheetOperation & { __index: number })[]).filter(
       (op) => !onDeletedSheet(op as unknown as BatchOp),
@@ -752,10 +862,10 @@ export async function runWorkbookDsl(
     ]),
     before: snapshot,
     after,
-    file: { ...meta, sheets: payloadFileSheets(meta.sheets, ops, namesById, beforeNames) },
-    charts: resolved.charts,
-    visuals: resolved.visuals,
-    tableEdits: tables.edits(namesById),
+    file: { ...meta, sheets },
+    charts,
+    visuals,
+    tableEdits,
     ctx,
     ...(opts.sourcePath === undefined
       ? {}
@@ -817,9 +927,11 @@ export async function runWorkbookDsl(
     ...(sheetPlan ? { sheetPlan } : {}),
     gateway,
     plan: labels,
+    noops,
     warnings: [
       ...deletedSheetWarnings,
       ...convertWarnings,
+      ...tables.warnings(built.sheets),
       ...plan.warnings.map(sheetOpDiagnostic),
       ...gateway.warnings,
     ],

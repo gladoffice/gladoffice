@@ -24,7 +24,7 @@ import {
 import { textAlignDecl } from '../text-effects'
 import { hexColor } from '../text-color'
 import { t } from '../../i18n/locale'
-import type { TabStop, ParaFrame, TextFlowDirection } from '@gladoffice/docx-engine'
+import type { AutoSpace, TabStop, ParaFrame, TextFlowDirection } from '@gladoffice/docx-engine'
 import { paraBorderCss, paraBorderPadding, paraBorderPaddingDecls } from '../hf-dom'
 import { paraFrameCss } from '../para-frame'
 import { DK_SIDE, dkBackground, dkBorder } from '../dark-page'
@@ -92,8 +92,9 @@ export const anchorAttrs = {
   /** render-only RTL inferred from run w:rtl / RTL script when w:bidi is absent
       (HTML-converted docs); align is the visual value as-is, never saved */
   bidiInferred: { default: false },
-  /** CJK-Latin/digit auto spacing (w:autoSpaceDE/DN); null = Word default on */
-  autoSpace: { default: null as boolean | null },
+  /** CJK-Latin/digit auto spacing (w:autoSpaceDE/DN); null = Word default on. One of the two
+      alone ('latin', 'digits') shows as on */
+  autoSpace: { default: null as AutoSpace | null },
   /** w:wordWrap; false = hangul words may break between syllables (Word's allow-word-split option) */
   wordWrap: { default: null as boolean | null },
   /** w:overflowPunct; false = a line-end CJK stop never hangs into the margin */
@@ -133,6 +134,9 @@ export const anchorAttrs = {
   sdtShell: { default: null as string | null },
   /** JSON {author,date?,id?} when the paragraph has a pPrChange tracked format change */
   pPrChange: { default: null as string | null },
+  /** the file's own w:pPrChange was rejected: the save starts from its old properties, which also
+   *  hold what Docs has no field for */
+  pPrRejected: { default: null as true | null },
   /** JSON {author,date?,id?} when the paragraph mark is a tracked deletion (w:pPr/w:rPr/w:del) */
   paraMarkDel: { default: null as string | null },
   /** the same for a tracked insertion; a mark moved away or here has `move` as well */
@@ -429,6 +433,7 @@ const CLIPBOARD_PARA_ATTR_TYPES: Record<string, 'string' | 'number' | 'boolean'>
   // at another document's numbering table would dangle.
   kind: 'string',
   ilvl: 'number',
+  outlineLevel: 'number',
 }
 
 /** data-para payload for a block node, or null when everything is at defaults */

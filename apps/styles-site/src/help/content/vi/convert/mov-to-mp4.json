@@ -54,7 +54,7 @@
     {
       "h2": "MOV phải phát được trước",
       "paragraphs": [
-        "Ứng dụng Video chuyển nội dung trình duyệt phát được. MOV có codec không giải mã được, như H.265 ở một số trình duyệt hoặc Apple ProRes, báo \"Trình duyệt này không thể phát video này\" và không chuyển ở đó được. Thử cùng tệp trong trình duyệt khác hoặc thiết bị đã ghi."
+        "Ứng dụng Video chuyển nội dung trình duyệt phát được. MOV có codec trình duyệt không giải mã được, như H.265 ở một số trình duyệt hoặc Apple ProRes, có thể chỉ phát tiếng mà không có hình hoặc không mở được. Thử cùng tệp trong trình duyệt khác hoặc thiết bị đã ghi."
       ]
     }
   ],

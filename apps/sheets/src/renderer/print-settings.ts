@@ -6,12 +6,12 @@
  * pageMargins / printOptions / headerFooter plus the workbook-level
  * _xlnm.Print_Area / _xlnm.Print_Titles defined names).
  */
-import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { columnIndex, columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookPagePrintSettings } from '../shared/desktop-api'
 import type { HeaderFooterParts, PageSetupJournalState, StructuralJournalOp } from './edit-journal'
 import { regionPaperSize } from './paper-sizes'
 import type { LazyWorkbookState } from './univer-state'
-import { fileRangeToScreenRange, fileToScreen } from './view-transform'
+import { fileRangeToScreenRange, fileToScreen, spanEnvelope } from './view-transform'
 
 export interface PrintMargins {
   readonly left: number
@@ -35,7 +35,11 @@ export type HeaderFooterPictureSlot = NonNullable<
 >[number]
 
 /// Concrete values the print layout consumes; every field resolved.
-export interface EffectivePageSetup {
+export interface EffectivePageSetup extends Pick<
+  WorkbookPagePrintSettings,
+  'horizontalCentered' | 'verticalCentered' | 'overThenDown'
+> {
+  readonly titleColumns?: { start: number; end: number } | null
   readonly orientation: 'portrait' | 'landscape'
   /// OOXML paper-size code.
   readonly paperSize: number
@@ -82,6 +86,7 @@ const MARGIN_PRESETS: Record<'normal' | 'wide' | 'narrow', PrintMargins> = {
 const MAX_MARGIN_INCHES = 3
 
 interface FilePrintNames {
+  readonly chartSheet?: boolean | undefined
   readonly printArea?: string | undefined
   readonly printTitles?: string | undefined
 }
@@ -158,10 +163,6 @@ export function resolveEffectivePageSetup(
           }
         : MARGIN_PRESETS.normal
   const fitToPage = journal.fitToPage ?? file?.fitToPage ?? false
-  // OOXML default when fitToPage is on and fitToWidth/fitToHeight are
-  // absent is 1 page on that axis.
-  const fitToWidth = journal.fitToWidth ?? file?.fitToWidth ?? (file?.fitToPage === true ? 1 : 0)
-  const fitToHeight = journal.fitToHeight ?? file?.fitToHeight ?? (file?.fitToPage === true ? 1 : 0)
   const printArea =
     journal.printArea !== undefined
       ? journal.printArea === null
@@ -197,15 +198,23 @@ export function resolveEffectivePageSetup(
       ? { header: decodeOptional(file.evenHeader), footer: decodeOptional(file.evenFooter) }
       : null
   return {
-    orientation: journal.orientation ?? file?.orientation ?? 'portrait',
+    // Excel prints a chart sheet in landscape unless its page setup says otherwise.
+    orientation:
+      journal.orientation ?? file?.orientation ?? (names?.chartSheet ? 'landscape' : 'portrait'),
     paperSize: journal.paperSize ?? file?.paperSize ?? regionPaperSize(),
     scale: journal.scale ?? file?.scale ?? 100,
-    fitToWidth,
-    fitToHeight,
+    // OOXML default when fitToPage is on and fitToWidth/fitToHeight are
+    // absent is 1 page on that axis.
+    fitToWidth: fitToPage ? (journal.fitToWidth ?? file?.fitToWidth ?? 1) : 0,
+    fitToHeight: fitToPage ? (journal.fitToHeight ?? file?.fitToHeight ?? 1) : 0,
     fitToPage,
     margins,
     printGridlines: journal.printGridlines ?? file?.printGridlines ?? false,
     printHeadings: journal.printHeadings ?? file?.printHeadings ?? false,
+    horizontalCentered: file?.horizontalCentered,
+    verticalCentered: file?.verticalCentered,
+    overThenDown: file?.overThenDown,
+    titleColumns: journal.printTitles === null ? null : printTitleColumns(names?.printTitles, ops),
     printAreas: printArea,
     printTitles,
     header,
@@ -228,6 +237,16 @@ export function sheetPageSetup(
     state?.file.sheets.find((sheet) => sheet.id === sheetId) ?? null,
     state?.editJournal.structuralOps.get(sheetId) ?? [],
   )
+}
+
+export default function printLayout(state: LazyWorkbookState | null, sheetId: string) {
+  const setup = sheetPageSetup(state, sheetId)
+  const margins = (Object.keys(MARGIN_PRESETS) as (keyof typeof MARGIN_PRESETS)[]).find((key) =>
+    (Object.keys(setup.margins) as (keyof PrintMargins)[]).every(
+      (side) => MARGIN_PRESETS[key][side] === setup.margins[side],
+    ),
+  )
+  return { ...setup, margins, printArea: setup.printAreas.join(', ') }
 }
 
 /// Splits a defined-name formula on commas outside quoted sheet names.
@@ -283,7 +302,22 @@ export function printAreasFromFormula(formula: string | undefined): string[] {
   return areas
 }
 
-/// `'S'!$1:$2` → '1:2'; column-repeat parts are skipped (unsupported), spans
+function printTitleColumns(formula: string | undefined, ops: readonly StructuralJournalOp[]) {
+  if (!formula) return null
+  for (const part of splitAreas(formula)) {
+    const match = /^([A-Z]{1,3}):([A-Z]{1,3})$/i.exec(plainReference(part))
+    if (match)
+      return spanEnvelope(
+        ops,
+        'column',
+        { start: columnIndex(match[1]!), end: columnIndex(match[2]!) },
+        true,
+      )
+  }
+  return null
+}
+
+/// `'S'!$1:$2` → '1:2'; spans
 /// beyond the layout's 21-row title cap are dropped.
 export function printTitleRowsFromFormula(formula: string | undefined): string | null {
   if (formula === undefined || formula === '') return null

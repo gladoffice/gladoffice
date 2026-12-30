@@ -41,7 +41,7 @@
       "text": "El MP3 se codifica a la tasa de bits constante que elijas. El sonido del vídeo ya está comprimido, por lo que esta segunda compresión pierde algo más de detalle."
     },
     {
-      "text": "El sonido envolvente conserva solo los dos primeros canales, frontal izquierdo y derecho. Se pierde la voz del canal central de una película 5.1."
+      "text": "El sonido envolvente se mezcla a estéreo. La voz del canal central va a los dos altavoces."
     },
     {
       "text": "No se escriben título, artista ni portada en el MP3."

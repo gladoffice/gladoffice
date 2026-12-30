@@ -12,13 +12,14 @@ import { appIpc } from './desktop-window'
 import { PlatformError, UnsupportedCapabilityError } from './errors'
 
 /** How the native file commands start a refusal (apps/desktop/native/core/src/atomic_save.rs,
- * `PERMISSIONS_NOT_KEPT`, `FILE_IN_USE`, `PERMISSION_DENIED`; grants.rs, `FOLDER_MISSING`), by
+ * `PERMISSIONS_NOT_KEPT`, `FILE_IN_USE`, `PERMISSION_DENIED`, `DISK_FULL`; grants.rs, `FOLDER_MISSING`), by
  * the platform error code it is shown as. */
 const REFUSALS = [
   ['permissions-not-kept:', 'permissions-not-kept'],
   ['file-in-use:', 'file-in-use'],
   ['permission-denied:', 'permission-denied'],
   ['folder-missing:', 'folder-missing'],
+  ['disk-full:', 'disk-full'],
 ] as const
 import { IndexedDbStorage } from './storage'
 import type {
@@ -324,7 +325,7 @@ function documentHandle(uri: string, name: string, created = false): DocumentHan
         async write(bytes) {
           pending = bytes
         },
-        close: () => invoke<void>('write_document', { uri }, pending),
+        close: () => fileCommand<void>('write_document', { uri }, pending),
       }
     },
   }

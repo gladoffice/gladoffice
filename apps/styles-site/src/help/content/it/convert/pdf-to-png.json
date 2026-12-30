@@ -54,7 +54,7 @@
       "paragraphs": [
         "In immagini disegna pagine intere. Se vuoi solo foto e grafica inserite nel PDF, scegli Converti › Estrai immagini. Salva ogni immagine nel proprio formato (foto JPEG invariate, altre immagini in PNG), può saltare icone minuscole e conserva una copia delle immagini ripetute. Puoi anche scegliere lì **Converti tutto in PNG**.",
         "Per copiare una singola immagine, scegli lo strumento Seleziona, fai clic sull'immagine e scegli **Copia immagine** o **Salva immagine come…** dal suo menu.",
-        "La conversione in batch in PNG prende solo la prima pagina di ogni PDF, a 150 dpi. Per convertire tutte le pagine di un PDF, qui puoi usare Converti › In immagini."
+        "La conversione batch in PNG disegna tutte le pagine di ogni PDF a 150 dpi. Un PDF di più pagine produce un unico file ZIP. Per un'altra risoluzione o solo alcune pagine, qui usa Converti › In immagini."
       ]
     }
   ],

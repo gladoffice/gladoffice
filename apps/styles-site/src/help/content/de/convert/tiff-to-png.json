@@ -34,7 +34,7 @@
       "text": "Eine 16-Bit-TIFF wird zu einer 8-Bit-PNG. Die zusätzliche Tonwerttiefe für die Fotobearbeitung geht dadurch verloren."
     },
     {
-      "text": "Bilder mit mehr als 4096 Pixeln an der längeren Seite werden auf 4096 verkleinert."
+      "text": "Große Bilder werden beim Öffnen verkleinert. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
     },
     {
       "text": "TIFF-Tags wie Auflösung (dpi) und EXIF werden nicht übernommen; XMP-Daten und ein RGB-Farbprofil schon."

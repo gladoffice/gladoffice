@@ -49,7 +49,7 @@
     {
       "glyph": "image-minus",
       "title": "Quitar fondos y editar imágenes",
-      "text": "Selecciona una imagen y elige Formato de imagen › **Quitar fondo**. **Quitar con un clic** detecta el sujeto mediante U²-Net, un pequeño modelo de IA que se ejecuta en tu dispositivo, y vuelve transparente el resto. **Por color** elimina el color en el que hagas clic. El modelo se descarga una sola vez del sitio de GladOffice (unos 5 MB) y luego funciona sin conexión. **Editar imagen** abre la imagen en la [aplicación Imagen](apps/image) sobre la página."
+      "text": "Selecciona una imagen y elige Formato de imagen › **Quitar fondo**. **Quitar con un clic** detecta el sujeto mediante U²-Net, un pequeño modelo de IA que se ejecuta en tu dispositivo, y vuelve transparente el resto. **Por color** elimina el color en el que hagas clic. La herramienta descarga una sola vez unos 5 o 7 MB del sitio de GladOffice y luego funciona sin conexión. **Editar imagen** abre la imagen en la [aplicación Imagen](apps/image) sobre la página."
     },
     {
       "glyph": "highlighter",
@@ -82,13 +82,13 @@
       "h2": "Abrir archivos Word",
       "paragraphs": [
         "La aplicación Documento compone las páginas en tu navegador. Los saltos de página pueden aparecer en otro lugar que en Word, sobre todo si tu dispositivo no tiene alguna fuente indicada en el documento.",
-        "Si faltan Calibri, Cambria u otras fuentes de Office, se muestran fuentes de sustitución de la misma anchura. La lista incluye las fuentes propias de GladOffice, que se ven igual en todos los equipos, y las que tengas instaladas en tu dispositivo."
+        "Si faltan Calibri o Cambria, se usan fuentes de sustitución de la misma anchura. Otras fuentes sustitutas pueden tener una anchura distinta. La lista incluye las fuentes propias de GladOffice, que se ven igual en todos los equipos, y las que tengas instaladas en tu dispositivo."
       ]
     },
     {
       "h2": "Guardar y exportar",
       "paragraphs": [
-        "Archivo › Exportar PDF e Imprimir reproducen las páginas tal como se ven en la vista previa. Un documento de 38 páginas se exporta a PDF en unos cinco segundos en un ordenador sin otras tareas.",
+        "Archivo › Exportar PDF e Imprimir reproducen las páginas tal como se ven en la vista previa.",
         "Los marcadores del PDF corresponden a los títulos del 1 al 6, anidados por nivel, y se muestran al abrirlo. No se crean marcadores para los títulos situados dentro de tablas, cuadros de texto, encabezados o pies de página. Para desactivarlos en Conversión por lotes, ve a Configuración › **Marcadores a partir de títulos**.",
         "Las imágenes SVG se guardan como en Word: el dibujo junto con una copia PNG para programas antiguos. Los SVG animados se muestran como imágenes estáticas.",
         "Solo los formatos de Word conservan la contraseña. Si guardas un archivo protegido en otro formato, se guarda sin contraseña y la aplicación te avisa."

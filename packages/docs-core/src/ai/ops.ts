@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import type { Node as PmDocNode, Schema } from '@tiptap/pm/model'
-import { EditorState, type Transaction } from '@tiptap/pm/state'
-import type { Step } from '@tiptap/pm/transform'
-import { recordedChanges, UNTRACKED_NOTE } from './held-marks'
+import { executeBatch, uiOps } from './ui-ops'
+export { runUiOps } from './ui-ops'
+import type { Schema } from '@tiptap/pm/model'
+import type { Transaction } from '@tiptap/pm/state'
 import { isTrackedDeleted } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { tableOpDefs } from './table-ops'
@@ -40,11 +40,7 @@ import {
 import {
   runSetFont,
   runSetParagraphFormat,
-  runSetParagraphAttrs,
-  runStepIndent,
-  runStepHangingIndent,
   runSetHeadingLevel,
-  runSetOutlineLevel,
   runSetMatchedFont,
   runSetLink,
   runChangeCase,
@@ -55,9 +51,8 @@ import {
   runSetImageProperties,
   runInsertToc,
 } from './ops/runners'
-import { frozenSelectionRange, summarize, receipt, changedBlocksLine, failure } from './ops/report'
-import { atIndexes, carryNumbers } from './block-numbers'
-import { idTargetError, withIdIndexes, type ParaIdLookup } from './block-ids'
+import { atIndexes } from './block-numbers'
+import { withBlockIndexes, type ParaIdLookup } from './block-ids'
 export { MIN_FONT_SIZE_PT, MAX_FONT_SIZE_PT } from './ops/validate'
 export type { TopBlock } from './ops/targets'
 
@@ -131,6 +126,9 @@ export interface Op {
 /** text outside the body that findReplace does not change, named for the model */
 export interface FindPlace {
   name: string
+  /** the Find panel's name for it; null for what a person does not see as text (a description) */
+  kind:
+    'header' | 'footer' | 'footnote' | 'endnote' | 'comment' | 'textBox' | 'chart' | 'field' | null
   text: string
 }
 
@@ -166,8 +164,6 @@ export interface OpContext {
   contentWidthPx?: (blockIndex: number) => number | null
   /** the opened file's w14:paraId by docxIndex, for { id } targets (docs/spec/agent-editors.md, Docs block ids) */
   paraIdOf?: ParaIdLookup
-  /** headers, footers, notes and comments, for findReplace over the whole document */
-  outsideBody?: () => FindPlace[]
   /** twips of one line for "1line" in the section holding a top-level block (default 240) */
   lineUnitTwips?: (blockIndex: number) => number | null
   /** the Normal style's size, the unit of left and right characters (default: the run's) */
@@ -553,68 +549,7 @@ for (const def of tableOpDefs({
 // (docs/spec/docs-shared-agent.md, List numbering)
 for (const def of moreOpDefs()) register(def)
 
-// ---- UI-only ops (same executor, same target resolution, never offered to the model) ----
-
-const validDelta = (op: Op, where: string): string | null =>
-  op.delta === 1 || op.delta === -1 ? null : `${where}: delta must be 1 or -1`
-
-register({
-  name: 'setParagraphAttrs',
-  signature: '{ op: "setParagraphAttrs", target, attrs: Record<string, unknown> }',
-  keys: ['attrs'],
-  target: 'required',
-  hidden: true,
-  validate(op, where) {
-    const shape = validateShape(op, this, where)
-    if (shape) return shape
-    if (!op.attrs || typeof op.attrs !== 'object' || Object.keys(op.attrs).length === 0) {
-      return `${where}: attrs must be a non-empty object`
-    }
-    return null
-  },
-  apply: runSetParagraphAttrs,
-})
-
-register({
-  name: 'setOutlineLevel',
-  signature: '{ op: "setOutlineLevel", target, level: 0-9 }',
-  keys: ['level'],
-  target: 'required',
-  hidden: true,
-  validate(op, where) {
-    const shape = validateShape(op, this, where)
-    if (shape) return shape
-    if (!Number.isInteger(op.level) || Number(op.level) < 0 || Number(op.level) > 9) {
-      return `${where}: level must be an integer between 0 and 9`
-    }
-    return null
-  },
-  apply: runSetOutlineLevel,
-})
-
-register({
-  name: 'stepIndent',
-  signature: '{ op: "stepIndent", target, delta: 1|-1 }',
-  keys: ['delta'],
-  target: 'required',
-  hidden: true,
-  validate(op, where) {
-    return validateShape(op, this, where) ?? validDelta(op, where)
-  },
-  apply: runStepIndent,
-})
-
-register({
-  name: 'stepHangingIndent',
-  signature: '{ op: "stepHangingIndent", target, delta: 1|-1 }',
-  keys: ['delta'],
-  target: 'required',
-  hidden: true,
-  validate(op, where) {
-    return validateShape(op, this, where) ?? validDelta(op, where)
-  },
-  apply: runStepHangingIndent,
-})
+for (const def of uiOps.values()) register(def)
 
 for (const def of styleOpDefs({
   validateShape,
@@ -644,8 +579,10 @@ export function deletedBlockCount(editor: Editor, given: unknown, paraIdOf?: Par
   for (const raw of ops) {
     if (!raw || typeof raw !== 'object' || (raw as Op).op !== 'deleteBlocks') continue
     try {
-      const op = withIdIndexes(atIndexes(raw as Op, editor.state.doc), editor.state.doc, paraIdOf)
-      for (const block of matchTarget(editor.state.doc, targetOf(op), { from, to }))
+      const { doc } = editor.state
+      const styles = editor.storage.listNumbering?.styles
+      const op = withBlockIndexes(atIndexes(raw as Op, doc), doc, paraIdOf, styles)
+      for (const block of matchTarget(doc, targetOf(op), { from, to }))
         if (!isTrackedDeleted(block.node)) deleted.add(block.index)
     } catch {
       /* executeOps reports the op */
@@ -654,137 +591,8 @@ export function deletedBlockCount(editor: Editor, given: unknown, paraIdOf?: Par
   return deleted.size
 }
 
-type Edit = { name: string; before: PmDocNode; steps: Step[] }
-
-/** The recorder runs once, over the whole call; run on each op alone it tells which ones it covers. */
-function reportUnrecorded(editor: Editor, edits: Edit[], reports: string[]): void {
-  if (edits.length < 2 || !editor.storage.trackChanges?.enabled) return
-  const plugins = editor.state.plugins.filter((plugin) => plugin.spec.appendTransaction)
-  const missed = edits.filter(({ before, steps }) => {
-    const state = EditorState.create({ doc: before, plugins })
-    const tr = state.tr
-    for (const step of steps) tr.step(step)
-    return recordedChanges(state.applyTransaction(tr).state.doc) === recordedChanges(before)
-  })
-  if (missed.length) reports.push(`${missed.map(({ name }) => name).join(', ')}: ${UNTRACKED_NOTE}`)
-}
-
 export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}): ExecuteOutcome {
-  const ops = canonicalDocOps(given)
-  if (!Array.isArray(ops) || ops.length === 0) return failure('ops must be a non-empty array')
-  const plan: string[] = []
-  const errors: string[] = []
-  const planned: Array<[Op, OpDef]> = []
-  ops.forEach((raw, i) => {
-    const where = `op #${i}`
-    if (!raw || typeof raw !== 'object' || typeof (raw as Op).op !== 'string') {
-      errors.push(`${where}: must be an object with an "op" name field`)
-      return
-    }
-    const op = raw as Op
-    const def = REGISTRY.get(op.op)
-    if (!def || (!offered(def) && ctx.source !== 'ui')) {
-      errors.push(`${where}: unknown op "${op.op}". Supported ops: [${opNames().join(', ')}]`)
-      return
-    }
-    const error =
-      def.validate(op, `${where} ${op.op}`) ??
-      idTargetError(op, editor.state.doc, ctx.paraIdOf, where)
-    if (error) {
-      errors.push(`${error}\n  usage: ${def.signature}`)
-      return
-    }
-    planned.push([op, def])
-    plan.push(`#${i} ${op.op}${op.target ? ` ${JSON.stringify(op.target)}` : ''}`)
-  })
-  if (errors.length > 0) {
-    return failure(
-      `${errors.join('\n')}\nNothing was applied (atomic): fix the op(s) and resend the whole batch.`,
-    )
-  }
-  if (ctx.dryRun) return { ok: true, results: [], summary: '', plan }
-
-  const tr = editor.state.tr
-  const schema = editor.schema
-  const selection = frozenSelectionRange(editor, ctx.selection) ?? editor.state.selection
-  const cells = ctx.selection ? ctx.selection.cells : editor.state.selection.ranges.length > 1
-  const results: OpResult[] = []
-  const reports: string[] = []
-  const edits: Edit[] = []
-  try {
-    for (const [op, def] of planned) {
-      // selection positions mapped through the steps applied so far
-      const sel: SelRange = {
-        from: tr.mapping.map(selection.from),
-        to: tr.mapping.map(selection.to),
-        cells,
-      }
-      const before = tr.doc
-      const done = tr.steps.length
-      const resolved = withIdIndexes(atIndexes(op, tr.doc), tr.doc, ctx.paraIdOf)
-      const result = def.apply(resolved, { tr, schema, sel, ctx, editor })
-      carryNumbers(tr, done)
-      results.push(result)
-      if (tr.steps.length > done)
-        edits.push({ name: `op #${ops.indexOf(op)} ${op.op}`, before, steps: tr.steps.slice(done) })
-      if (result.report && ctx.source !== 'ui')
-        reports.push(
-          `op #${ops.indexOf(op)} ${op.op}: ${typeof result.report === 'string' ? result.report : result.report()}`,
-        )
-      else if (op.target !== undefined && ctx.source !== 'ui') {
-        const line = changedBlocksLine(before, tr.doc)
-        if (line) reports.push(`op #${ops.indexOf(op)} ${op.op} changed blocks ${line}`)
-      }
-    }
-  } catch (e) {
-    return failure(e instanceof Error ? e.message : String(e))
-  }
-
-  if (tr.steps.length > 0) {
-    // intent record for consumers downstream of the Step stream (journal, analytics)
-    tr.setMeta('docsOps', { source: ctx.source ?? 'ai', ops: planned.map(([op]) => op.op) })
-    // route through the TrackChanges recorder so AI format/text edits become
-    // reviewable revisions under the AI author (same pipeline as manual edits)
-    const storage = editor.storage.trackChanges as { enabled: boolean; author: string } | undefined
-    if (ctx.track && storage) {
-      const prev = { enabled: storage.enabled, author: storage.author }
-      storage.enabled = true
-      storage.author = ctx.track.author
-      try {
-        reportUnrecorded(editor, edits, reports)
-        editor.view.dispatch(tr)
-      } finally {
-        storage.enabled = prev.enabled
-        storage.author = prev.author
-      }
-    } else {
-      if (ctx.source !== 'ui') reportUnrecorded(editor, edits, reports)
-      editor.view.dispatch(tr)
-    }
-  }
-  const summary = summarize(results)
-  return {
-    ok: true,
-    results,
-    summary,
-    receipt: receipt(results, summary, tr.before, tr.doc),
-    plan,
-    ...(reports.length > 0 ? { blockReport: reports.join('\n') } : {}),
-  }
-}
-
-/**
- * The app's own UI (ribbon, shortcuts, dialogs) issues ops through here: no AI
- * highlight, UI-only ops allowed, focus restored like a tiptap chain would.
- * Returns true when something changed. A validation failure is a programming
- * error in the caller, so it is logged rather than surfaced.
- */
-export function runUiOps(editor: Editor, ops: Op[], opts: { focus?: boolean } = {}): boolean {
-  const outcome = executeOps(editor, ops, { source: 'ui' })
-  if (!outcome.ok) {
-    console.error('runUiOps rejected', outcome.error)
-    return false
-  }
-  if (opts.focus !== false) editor.commands.focus()
-  return outcome.results.some((r) => r.changed > 0)
+  const registry =
+    ctx.source === 'ui' ? REGISTRY : new Map(callable().map((def) => [def.name, def]))
+  return executeBatch(editor, canonicalDocOps(given), ctx, registry)
 }

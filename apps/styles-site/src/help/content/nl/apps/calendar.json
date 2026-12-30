@@ -82,7 +82,7 @@
           "text": "Deelnemers en herinneringen worden niet getoond. De organisator staat in de details maar wordt niet geëxporteerd."
         },
         {
-          "text": "Als een kalender een tijdzone noemt die de browser niet kent, wordt de standaardafwijking uit het bestand gebruikt, zonder zomertijd."
+          "text": "Als de browser een tijdzone niet herkent, controleert de app de Windows-tijdzones en de eigen regels van de agenda, inclusief zomertijd."
         },
         {
           "text": "Contactfoto's, telefoon- en e-mailtypen en websites worden niet geëxporteerd."

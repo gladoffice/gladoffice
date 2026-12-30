@@ -10,7 +10,9 @@
     "./subset": "./src/subset.ts",
     "./faces": "./src/faces.ts",
     "./shaping": "./src/shaping.ts",
-    "./page-svg": "./src/page-svg.ts"
+    "./page-svg": "./src/page-svg.ts",
+    "./picture-notice": "./src/picture-notice.ts",
+    "./picture-sample": "./src/picture-sample.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",
@@ -18,6 +20,7 @@
   },
   "dependencies": {
     "@gladoffice/platform": "*",
+    "@gladoffice/ui": "*",
     "@pdf-lib/fontkit": "^1.1.1",
     "bidi-js": "^1.1.0",
     "harfbuzzjs": "1.5.0",

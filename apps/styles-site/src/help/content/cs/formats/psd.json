@@ -83,7 +83,7 @@
           "text": "Ostatní vrstvy úprav, například Živost nebo Expozice, se při otevření souboru vynechají."
         },
         {
-          "text": "16bitové a 32bitové soubory se otevírají s 8 bity na kanál a obrázek větší než 4096 px na delší straně se zmenší."
+          "text": "16bitové a 32bitové soubory se otevírají s 8 bity na kanál. Větší obrázky se otevřou zmenšené. Chrome a Edge v počítači: 8192 px na stranu, celkem 50 megapixelů. Jinde: 4096 px na stranu."
         },
         {
           "text": "Soubory `.psb` (Large Document Format) nepatří mezi soubory, které aplikace Obrázek otevírá."

@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { expandToPrimitiveOps, workbookOperationSchema } from '../src/domain/workbook-dsl'
+import { expandToPrimitiveOps, workbookOperationSchema } from '../src/glad/workbook-dsl'
 
 function setRange(values: (string | number | null)[][]): unknown {
   return { op: 'set_range', sheetId: '1', start: 'A1', values }

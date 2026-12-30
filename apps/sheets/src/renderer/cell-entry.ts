@@ -2,7 +2,16 @@
 /// Whether the value just entered in a cell stays (docs/spec/editors/spreadsheet.md, An open
 /// cell edit). Univer enters it, asks the cell's validation, and takes a refused value back
 /// only when a rule that reads a cell or a formula has its result.
-import { SheetInterceptorService } from '@univerjs/sheets'
+import { ICommandService, ObjectMatrix, type ICellData } from '@univerjs/core'
+import {
+  getVisibleRanges,
+  SetRangeValuesCommand,
+  SheetInterceptorService,
+  SheetsSelectionsService,
+  type ISetRangeValuesCommandParams,
+} from '@univerjs/sheets'
+import { IEditorBridgeService } from '@univerjs/sheets-ui'
+import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { isManualCalculation } from './calc-options'
 import type { UniverRuntime } from './univer-state'
 
@@ -37,6 +46,61 @@ export function watchEntries(runtime: UniverRuntime): void {
     void Promise.resolve(verdict).then(given, given)
     return verdict
   }
+  fillShownRows(runtime)
+}
+
+/** Ctrl+Enter leaves the rows a filter hides as they are, as Delete, Ctrl+D and a paste do. */
+function fillShownRows(runtime: UniverRuntime): void {
+  const injector = runtime.univer.__getInjector()
+  injector.get(ICommandService).beforeCommandExecuted(({ id, params }) => {
+    if (id !== SetRangeValuesCommand.id) return
+    const entry = params as ISetRangeValuesCommandParams
+    const { range, value, unitId, subUnitId } = entry
+    // only the cell editor names its Undo step
+    if (!entry.redoUndoId || !range) return
+    // Ctrl+Enter passes the last selection's range itself. Enter creates a fresh range.
+    const selections = injector
+      .get(SheetsSelectionsService)
+      .getWorkbookSelections(unitId!)
+      .getCurrentSelections()
+    if (range !== selections.at(-1)?.range) return
+    if (
+      selections.length === 1 &&
+      range.startRow === range.endRow &&
+      range.startColumn === range.endColumn
+    )
+      return
+    const cell = value as ICellData
+    const origin = injector.get(IEditorBridgeService).getEditCellState()!
+    const shown = injector.invoke((get) =>
+      getVisibleRanges(
+        selections.map((s) => s.range),
+        get,
+        unitId,
+        subUnitId,
+      ),
+    )
+    if (
+      !cell.f &&
+      selections.length === 1 &&
+      shown.length === 1 &&
+      shown[0]!.startRow === range.startRow &&
+      shown[0]!.endRow === range.endRow
+    )
+      return
+    const cells = new ObjectMatrix<ICellData>()
+    for (const { startRow, endRow, startColumn, endColumn } of shown)
+      for (let row = startRow; row <= endRow; row += 1)
+        for (let column = startColumn; column <= endColumn; column += 1)
+          cells.setValue(
+            row,
+            column,
+            cell.f
+              ? { ...cell, f: offsetFormula(cell.f, row - origin.row, column - origin.column) }
+              : cell,
+          )
+    entry.value = cells.getMatrix()
+  })
 }
 
 /** Whether a cell is being edited, or a value entered has no answer yet. */

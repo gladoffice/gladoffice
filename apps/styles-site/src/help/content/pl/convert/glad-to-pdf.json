@@ -41,7 +41,7 @@
       "text": "Każda strona ma obraz projektu pod tekstem; Jakość od 1x do 3x ustala jego rozdzielczość i rozmiar pliku."
     },
     {
-      "text": "Tekst w czcionce niemożliwej do osadzenia w PDF lub przykryty późniejszym elementem pozostaje w obrazie; powiadomienie wskazuje czcionkę."
+      "text": "Tekst pozostaje w obrazie, jeśli zakrywa go inny element lub jego czcionki nie da się osadzić. Powiadomienie wymienia brakujące czcionki."
     },
     {
       "text": "Nie są dodawane znaczniki cięcia ani spady, a kolory pozostają RGB."

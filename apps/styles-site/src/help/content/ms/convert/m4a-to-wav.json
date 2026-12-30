@@ -6,7 +6,7 @@
   "app": "audio",
   "why": {
     "h2": "Mengapa menukar M4A kepada WAV",
-    "text": "Penyunting audio dan video, pensampel serta alat transkripsi sering meminta WAV. Menukar kepada WAV juga menghentikan kehilangan lanjut semasa menyunting, kerana WAV tidak dikodkan semula apabila anda menyimpannya."
+    "text": "Penyunting audio dan video, pensampel serta alat transkripsi sering meminta WAV. Anda boleh menyunting dan menyimpan WAV tanpa satu lagi pusingan pemampatan dengan kehilangan."
   },
   "steps": [
     {
@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Bunyi sebagaimana dinyahkod, tanpa apa-apa lagi dibuang."
+      "text": "Bunyi yang dinyahkod pada kedalaman bit pilihan anda."
     },
     {
       "text": "Kadar sampel yang ditulis dalam fail."

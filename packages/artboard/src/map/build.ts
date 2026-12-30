@@ -309,12 +309,11 @@ export function clearRouteTiming(
   const part = [...group.children, ...group.children.flatMap(viewChildren)].find(
     (c) => c.name === routeName(r),
   )
-  if (part?.animation?.effect !== 'route-draw') return
-  part.animation = {
-    ...part.animation,
-    ...(keys.includes('duration') ? { duration: drawTime(part) } : {}),
-    ...(keys.includes('delay') ? { delay: ROUTE_GAP } : {}),
-  }
+  if (part?.animation?.effect !== 'route-draw') return false
+  const { duration, delay } = part.animation
+  if (keys.includes('duration')) part.animation.duration = drawTime(part)
+  if (keys.includes('delay')) part.animation.delay = ROUTE_GAP
+  return duration !== part.animation.duration || delay !== part.animation.delay
 }
 
 function routeLines(f: Frame, spec: MapSpec, r: NonNullable<MapSpec['routes']>[number]): Pt[][] {

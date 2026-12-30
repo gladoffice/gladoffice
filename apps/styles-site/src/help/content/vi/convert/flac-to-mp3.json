@@ -44,17 +44,17 @@
       "text": "Âm thanh 24-bit được mã hóa như loại khác: MP3 không có độ sâu bit để giữ."
     },
     {
-      "text": "Tiêu đề, nghệ sĩ và album được sao chép vào MP3; số bài và ảnh bìa thì không, và có thông báo cho biết."
+      "text": "Tiêu đề, nghệ sĩ, album và số bài được sao chép vào MP3. Một thông báo cho biết ảnh bìa đã bị bỏ."
     },
     {
-      "text": "FLAC âm thanh vòm chỉ giữ hai kênh đầu."
+      "text": "Âm thanh vòm được trộn thành stereo."
     }
   ],
   "sections": [
     {
       "h2": "Thư viện nhạc của bạn",
       "paragraphs": [
-        "Ứng dụng thư viện nhạc liệt kê MP3 mới theo tiêu đề, nghệ sĩ và album, nhưng không có bìa và số bài. Hãy thêm lại hai mục này trong ứng dụng đó."
+        "Ứng dụng thư viện nhạc liệt kê MP3 mới theo tiêu đề, nghệ sĩ, album và số bài, nhưng không có bìa. Hãy thêm lại bìa trong ứng dụng đó."
       ]
     }
   ],

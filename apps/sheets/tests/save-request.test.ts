@@ -30,6 +30,7 @@ describe('handleSave', () => {
           editJournal: journal,
           recalc: { timer: null, generation: 0, failed: false, formulaCells: new Map(), overlay },
           file: { sessionId: '11111111-1111-4111-8111-111111111111' },
+          formulaText: new Map(),
         },
       } as never,
       setMessage: () => {},
@@ -54,9 +55,15 @@ describe('handleSave', () => {
       col: 0,
       note: `tc={${row}}:\nwords`,
     }))
-    const workbook = { getSheetBySheetId: () => ({ getNotes: () => live }) }
+    const workbook = { getId: () => 'b', getSheetBySheetId: () => ({ getNotes: () => live }) }
+    const injector = { get: () => ({ getArrayFormulaRange: () => ({}) }) }
     const ctx: SaveContext = {
-      univerRef: { current: { univerAPI: { getActiveWorkbook: () => workbook } } },
+      univerRef: {
+        current: {
+          univer: { __getInjector: () => injector },
+          univerAPI: { getActiveWorkbook: () => workbook },
+        },
+      },
       lazyWorkbookRef: {
         current: {
           editJournal: journal,

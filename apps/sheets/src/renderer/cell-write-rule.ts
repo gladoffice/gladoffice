@@ -2,7 +2,8 @@
 // What a cell write may change (docs/spec/editors/spreadsheet.md, Cell writes). Every write,
 // undo and redo ends in Univer's set-range-values mutation, which derives the type again when a
 // write names no value (a bold text "007" became the number 7) and keeps the old rich text under
-// a new plain value (the old text stayed on show and was saved).
+// a new plain value (the old text stayed on show and was saved). A cell that gets a content without
+// being brought back whole no longer has the file's (held-cells.ts).
 import {
   IUniverInstanceService,
   type ICellData,
@@ -10,10 +11,15 @@ import {
   type Workbook,
 } from '@univerjs/core'
 import { SetRangeValuesMutation, type ISetRangeValuesMutationParams } from '@univerjs/sheets'
+import { isHeld, withoutHold } from './held-cells'
 
 const univerWrite = SetRangeValuesMutation.handler
 
 function ruled(cell: ICellData, old: Nullable<ICellData>): ICellData {
+  // a formula that moved is taken out of its old place, where a held cell may stand by then
+  const says = cell.v !== undefined || cell.p !== undefined || Boolean(cell.f ?? cell.si)
+  if (old && says && cell.custom === undefined && isHeld(old))
+    return ruled({ ...cell, custom: withoutHold(old) }, old)
   if (cell.v === undefined) return old?.t && cell.t !== old.t ? { ...cell, t: old.t } : cell
   return old?.p && cell.p === undefined ? { ...cell, p: null } : cell
 }

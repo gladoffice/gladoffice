@@ -14,7 +14,7 @@ export interface SheetsExportWriter {
   renderPdf(
     request: WorkbookExportPdfRequest,
     onPage?: (done: number, total: number) => void,
-  ): Promise<{ bytes: Uint8Array }>
+  ): Promise<{ bytes: Uint8Array; pictureTexts: string[]; layer: string }>
   csvBytes(content: string): Uint8Array
 }
 
@@ -47,6 +47,14 @@ export function sheetsControlHooks(
     mimeType,
     lastModified: Date.now(),
   })
+  const checkExport = () => {
+    if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
+    if (actions().hasOpenEntry())
+      throw new AgentSurfaceError(
+        'busy',
+        'The workbook is busy. Try again after the cell entry is finished.',
+      )
+  }
   return {
     // before the controller connects its actions answer null: nothing was undone
     undo: async () => !closed() && (await actions().undo()) === true,
@@ -54,11 +62,11 @@ export function sheetsControlHooks(
     exportFormats: () =>
       SHEETS_EXPORT_FORMATS.map((format) => ({ ...format, extensions: [...format.extensions] })),
     async exportAs(format, options) {
-      if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
+      checkExport()
       // asked by an AI or a batch: a partly loaded workbook loads in full first, as the
       // File menu's exports wait for a running full load (spreadsheet.md, Formats and output)
       await actions().fullLoad()
-      if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
+      checkExport()
       if (format === 'pdf') {
         const book = options?.settings?.workbook ? await actions().pdfSheets() : undefined
         if (book === null) throw opening()
@@ -67,6 +75,8 @@ export function sheetsControlHooks(
         const parts: Uint8Array[] = []
         const notices = new Set<string>()
         let name = ''
+        const inPicture: string[] = []
+        let text = ''
         for (const sheet of sheets) {
           const request = await actions().pdfExportRequest(sheet)
           if (!request) throw opening()
@@ -80,17 +90,24 @@ export function sheetsControlHooks(
           if ('loading' in request) throw new AgentSurfaceError('stale', request.loading)
           name ||= request.fileName
           // a long sheet reports each page, which keeps the control's request alive
-          const { bytes } = await writer.renderPdf(request, (done, total) =>
+          const { bytes, pictureTexts, layer } = await writer.renderPdf(request, (done, total) =>
             options?.onProgress?.({ done, total }),
           )
           parts.push(bytes)
+          inPicture.push(...pictureTexts)
+          text += ' ' + layer
           if (request.formulasPending) notices.add(FORMULAS_PENDING)
           if (request.visualsMissing) notices.add(VISUALS_MISSING)
         }
         if (book?.hidden.length)
           notices.add(`Hidden sheets are not in the PDF: ${book.hidden.join(', ')}`)
         const { joinPdfs } = await import('@gladoffice/pdf-text')
-        const pdf = file(name, await joinPdfs(parts), 'application/pdf')
+        const { absentFrom } = await import('@gladoffice/pdf-text/picture-sample')
+        const pictureTexts = absentFrom(inPicture, text)
+        const pdf = {
+          ...file(name, await joinPdfs(parts), 'application/pdf'),
+          ...(pictureTexts.length ? { pictureTexts } : {}),
+        }
         return notices.size ? { ...pdf, notices: [...notices] } : pdf
       }
       if (format === 'csv' || format === 'tsv') {

@@ -718,16 +718,8 @@ export class World {
   readonly unrecorded = new Set<string>()
   /** the tab that wrote each file last: another one on that file asks at its next Save */
   private readonly writer = new Map<string, string | undefined>()
-  /**
-   * A known fault: the session is stored 0.25 s after a Save As, so one the app went right after
-   * still asks where. These tabs' ids.
-   */
-  private readonly sessionBehind = new Set<string>()
   /** the files that were newer or signed at first */
   readonly marked = new Set<string>()
-  /** tabs restored from the start's notice: in this step, and in the last without its lock yet */
-  restoredNow: Tab[] = []
-  private restoredBefore: Tab[] = []
   /** the digests of files a crash left without a record */
   private readonly neverRecorded = new Set<string>()
   /** typed in the step under way */
@@ -769,8 +761,6 @@ export class World {
     this.typed = 0
     this.writes = 0
     this.replaced = []
-    this.restoredBefore = this.restoredNow.filter((tab) => !tab.openElsewhere)
-    this.restoredNow = []
     this.storageFailed = false
   }
   endStep() {
@@ -795,12 +785,6 @@ export class World {
   /** the app is gone: work no copy held yet is lost with it, work a copy held never is */
   afterCrash() {
     this.forgiveDiscarded(true)
-    const stored = this.storage.stores.get('settings')?.get('shell.session')
-    type Session = { value: { tabs: { fileId: string; saveAsFirst?: unknown }[] } } | undefined
-    for (const { fileId, saveAsFirst } of (stored as Session)?.value.tabs ?? []) {
-      const live = this.process.shell.workspace.tabs.find(({ docId }) => docId === fileId)
-      if (saveAsFirst && !live?.asks?.saveAsFirst) this.sessionBehind.add(fileId)
-    }
     // a version is written after the file: one a crash cut off is not asked for
     this.replaced = []
     // a file written as the app went, before its record: as if another program had written it
@@ -882,8 +866,8 @@ export class World {
       if (!asked && old.marks.length)
         this.fault(`a ${old.marks.join(' ')} file was replaced unasked`)
       const { type, saveAs, agent } = this.asked
-      // a duplicate has no file of its own yet: the person picked this one by hand
-      const own = saving[0]?.file && name.endsWith('.odt')
+      // a new document put in the place of an .odt by hand says nothing about what that one held
+      const own = (saving[0]?.file || known) && name.endsWith('.odt')
       if (own && old.marks.length && !type && !saveAs && !agent)
         this.fault('an .odt that lost something was replaced with no word about it')
       if (this.asked.replace) this.replaced.push(before)
@@ -985,7 +969,6 @@ export class World {
       this.neverRecorded.size ||
       this.marked.has(path ?? '') ||
       docOf(this.disk.get(path ?? '') ?? '').marks.length ||
-      this.sessionBehind.has(tab.docId ?? '') ||
       !path
     if (!reason) this.fault('a Save asked where to save the file its tab shows')
   }
@@ -1078,19 +1061,6 @@ export class World {
     return process
   }
 
-  /**
-   * A known fault (TODO.md, Shell: Save right after Restore): the tab restored a moment ago has
-   * learned that another window edits its file, and what a Save copied replaced that window's copy.
-   */
-  private savedRightAfterRestore(copy: string[]): boolean {
-    const step = this.trace.filter((line) => !line.startsWith(' ')).at(-1) ?? ''
-    if (!/save/i.test(step)) return false
-    return this.restoredBefore.some((tab) => {
-      const editor = this.process.editors.get(tab)
-      return !!editor && tab.docId === this.other!.id && same(copy, editor.doc.words)
-    })
-  }
-
   /** what must hold whenever the shell rests */
   check(restarted: boolean) {
     const { process } = this
@@ -1105,8 +1075,7 @@ export class World {
       // a tab may still copy an edit of its own, made before it knew of the other window: a file
       // has one copy, so the other window's is gone until its next edit
       const copy = docOf(read(other.copy()) ?? '').words
-      if (copy.some((word) => !other.words.includes(word)) || this.savedRightAfterRestore(copy))
-        other.copied = undefined
+      if (copy.some((word) => !other.words.includes(word))) other.copied = undefined
       else if (read(other.copy()) !== other.copied)
         this.fault("a read-only window replaced or removed the editing window's recovery copy")
     }

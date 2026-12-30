@@ -131,6 +131,12 @@ const UNSHIPPED_WORKER =
   /[\\/](markdown-docx[\\/]src[\\/]markup-worker|docs[\\/]src[\\/]renderer[\\/]docx-build\.worker)\.ts$/
 
 /**
+ * Docs' parse worker holds the whole Word engine a second time. Its address throws, so
+ * parse-off-thread.ts parses on the page at once, as in a browser without workers.
+ */
+const PARSE_WORKER = /[\\/]docs[\\/]src[\\/]renderer[\\/]parse-worker\.ts$/
+
+/**
  * The page expands each face list into a rule per slice at run time (office-script-faces.ts):
  * written out here, those rules would add about 400 KB to the office-page bundle.
  */
@@ -140,6 +146,12 @@ const SCRIPT_FACES = {
   'NotoSansArabic-Regular-subset.woff2': 'notosansarabic',
   'NotoNaskhArabic-Regular-subset.woff2': 'notonaskharabic',
 }
+
+/**
+ * The glyphless face (324 bytes) Docs sizes its CJK lines with (docs-layout-fields.md, East
+ * Asian line boxes): failing to load, it changed the height of lines already measured.
+ */
+const STRUT_FACE = /[\\/]GladOfficePUABlank\.woff2$/
 
 /** the page module of `kind`'s editor, under ASSET (exports/office.ts) */
 const officeEntry = (kind) => `office-page-${kind}.js`
@@ -168,7 +180,7 @@ function bundle(entry, files, format) {
         if (hosted) return { path: `/fonts/${hosted}/faces.json`, external: true }
         // a metric face: the PDF embeds its TrueType sibling, so the page ships it anyway
         const metric = dirname(path) === UI_FONTS && existsSync(path.replace(/\.woff2$/, '.ttf'))
-        return { path: metric ? serve(path) : args.path, external: true }
+        return { path: metric || STRUT_FACE.test(path) ? serve(path) : args.path, external: true }
       })
     },
   }
@@ -270,6 +282,7 @@ function bundle(entry, files, format) {
           // a worker left out: the page's fetch of it fails and its jobs run on the page
           if (UNSHIPPED_WORKER.test(path))
             return `new URL(${JSON.stringify(ASSET + 'none')}, location.href)`
+          if (PARSE_WORKER.test(path)) return `new URL('none')`
           if (!/\.(ts|js|mjs)$/.test(relative))
             return `new URL(${JSON.stringify(serve(path))}, location.href)`
           const name = `worker-${basename(dirname(dirname(path)))}-${basename(path).replace(/\.ts$/, '.js')}`

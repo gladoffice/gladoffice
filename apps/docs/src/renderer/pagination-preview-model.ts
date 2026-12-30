@@ -6,10 +6,16 @@ import {
   outerTableRows,
   sectionVertical,
   verticalBlockShift,
+  verticalExtentPx,
+  verticalFloatCarriers,
+  verticalTextSpecs,
+  besideBoxes,
   type BlockBox,
+  type FloatBox,
   type PageSlice,
   type SectionGeom,
 } from '@gladoffice/docs-core/pagination'
+import { flowRects } from '@gladoffice/docs-core/upright-rects'
 
 import type { EditorView } from '@tiptap/pm/view'
 import {
@@ -150,6 +156,7 @@ export function measureCommentSpots(
     balloon: boolean
   }
   const measured: Measured[] = []
+  const read = flowRects(pm)
   for (const c of comments) {
     if (c.parentId || c.done) continue
     const mk = markers.get(c.id)
@@ -171,8 +178,8 @@ export function measureCommentSpots(
     const rects = [...el.getClientRects()].filter((r) => r.height > 0)
     if (rects.length === 0) continue
     const endRects = [...(endEl?.getClientRects() ?? [])].filter((r) => r.height > 0)
-    const first = rects[0]
-    const last = endRects[endRects.length - 1] ?? rects[rects.length - 1]
+    const first = read(rects[0])
+    const last = read(endRects[endRects.length - 1] ?? rects[rects.length - 1])
     // order key = owning block + range-start offset in its XML (exact document
     // order); session threads have no marker and group under their span's block
     const orderEl =
@@ -255,9 +262,12 @@ export function measureRevisionSpots(
   pmContentLeft: number,
 ): RevSpot[] {
   const spots: RevSpot[] = []
+  const read = flowRects(pm)
+  const inFlow = (p: AnchorPoint | null) =>
+    p && read({ ...p, right: p.left, width: 0, height: p.bottom - p.top } as DOMRect)
   if (view) {
     for (const g of revGroupsOf(view.state.doc)) {
-      const p = anchorPointFor(view, pm, g.from)
+      const p = inFlow(anchorPointFor(view, pm, g.from))
       if (!p) continue
       spots.push({
         key: `m${g.from}`,
@@ -276,14 +286,15 @@ export function measureRevisionSpots(
     if (!el) continue
     const rects = [...el.getClientRects()].filter((r) => r.height > 0)
     // a collapsed (fully deleted) block anchors where it sat, like a deleted paragraph
-    const p: AnchorPoint | null =
+    const p = inFlow(
       rects.length > 0
         ? {
             top: rects[0].top,
             bottom: rects[rects.length - 1].bottom,
             left: rects[rects.length - 1].right,
           }
-        : visiblePointNear(el, pm)
+        : visiblePointNear(el, pm),
+    )
     if (!p) continue
     const text = Array.from(
       b.originalXml.matchAll(/<w:delText(?:\s[^>]*)?>([\s\S]*?)<\/w:delText>|<w:tab\/>/g),
@@ -436,6 +447,21 @@ export interface CloneChild {
   mb: number
   /** zero-height marker (hidden bookmarks etc.): always kept, never worth pruning */
   zero: boolean
+  vertical?: boolean
+}
+
+/** On a sheet a vertical block reaches as far as its room (verticalPageCss), whatever its margins. */
+export function extendVerticalClones(kids: CloneChild[]): void {
+  let last = -1
+  kids.forEach((kid, i) => {
+    if (kid.zero) return
+    const end = kid.vTop - kid.mt
+    if (last >= 0) Object.assign(kids[last], { vBottom: end, mb: 0 })
+    if (last >= 0)
+      for (const marker of kids.slice(last + 1, i))
+        Object.assign(marker, { vTop: end, vBottom: end, mt: 0, mb: 0 })
+    last = kid.vertical ? i : -1
+  })
 }
 
 /**
@@ -559,51 +585,96 @@ export function hoistSlotOf(f: { el: HTMLElement }): 'left' | 'center' | 'right'
   return null
 }
 
+const idxSel = (el: HTMLElement) => `[data-idx="${el.dataset.idx}"]`
+
 /**
  * Vertical-text pages: every window clone carries the canvas' own-page translate
  * (--col-dx/dy), so per-page rules re-place each block against THIS page's
  * start (a paragraph continued from the previous page gets a negative offset and
- * its already-shown lines fall outside the clip) and hide the ride-along copies
- * that belong to other pages. The measured horizontal height stands in for the
- * sideways extent (same line count, same line pitch).
+ * its already-shown lines are clipped away, like those that run on past this page)
+ * and hide the ride-along copies that belong to other pages, on horizontal pages too:
+ * a box is taller than its room in the flow.
  */
 export function verticalPageCss(
   blocks: BlockBox[],
   slices: PageSlice[],
   sections: SectionInfo[],
   geoms: SectionGeom[],
+  floats: FloatBox[] = [],
 ): string {
   const rules: string[] = []
-  slices.forEach((slice, i) => {
+  const carriers = verticalFloatCarriers(floats, slices, geoms)
+  // the canvas measured its rooms with the page gaps between the blocks: a sheet has none
+  for (const { el, vertical } of verticalTextSpecs(blocks, slices, sections, geoms, floats))
+    if (vertical)
+      rules.push(
+        `.pv-content > ${idxSel(el)}{--vert-mb:${vertical.marginBottomPx.toFixed(2)}px !important;}`,
+      )
+  const others = ['.doc-vert-block', ...Array.from(carriers.keys(), idxSel)].join(',')
+  const draw = (slice: PageSlice, i: number, header: boolean, band = '') => {
     const si = Math.max(0, Math.min(slice.section, sections.length - 1))
     const mode = sectionVertical(sections[si]?.settings)
     const g = geoms[Math.min(si, geoms.length - 1)]
-    if (!mode || !g || slice.regions) return
-    const page = `.pv-page[data-pv-page="${i}"]`
+    const page = `.pv-page[data-pv-page="${i}"]${band}`
+    if (!mode || !g || slice.regions) {
+      rules.push(`${page} .pv-content > :is(${others}){visibility:hidden;}`)
+      return
+    }
     // the clip is the full body height (lines span it), so the window pad's
     // ride-along neighbours must not show: hide the addressable blocks and
     // reveal those intersecting this page (floated frames and other
     // horizontal blocks included; blocks without an index stay visible).
     // Canvas gap chrome (page / hf / notes gaps, cut marks, float hosts) has
     // no index and would paint inside the sheet: hide it too.
+    const shift = slice.repeatHeader?.height ?? 0
+    const content = `${page} .pv-content${header ? '.pv-repeat' : shift ? ':not(.pv-repeat)' : ''}`
     rules.push(
-      `${page} .pv-content > [data-idx],` +
-        `${page} .pv-content > :is([class*="page-gap"],.page-float-host){visibility:hidden;}`,
+      `${content} > [data-idx],` +
+        `${content} > :is([class*="page-gap"],.page-float-host){visibility:hidden;}`,
     )
     for (const b of blocks) {
-      if (!b.el || b.top >= slice.end - 0.5 || b.top + b.height <= slice.start + 0.5) continue
+      const bottom = b.top + b.height - (b.footnoteExtraPx ?? 0)
+      if (!b.el || b.top >= slice.end - 0.5 || bottom <= slice.start + 0.5) continue
       const idx = b.el.dataset.idx
-      if (idx === undefined) continue
-      const sel = `${page} .pv-content > [data-idx="${idx}"]`
+      if (idx === undefined || carriers.has(b.el)) continue
+      const sel = `${content} > [data-idx="${idx}"]`
       if (!b.el.classList.contains('doc-vert-block')) {
         rules.push(`${sel}{visibility:visible;}`)
         continue
       }
-      const { dx, dy } = verticalBlockShift(mode, g.contentHeight, b.top - slice.start, b.height)
+      const { dx, dy } = verticalBlockShift(mode, g.contentHeight, b.top - slice.start, b)
+      const x = mode === 'btLr' ? dx + shift : dx - shift
+      // the lines of the pages before and after this one, at the box's start and end
+      const from = b.top + (b.leadFoldPx ?? 0)
+      const cut = [slice.start - from, from + verticalExtentPx(b) - slice.end].map((px) =>
+        Math.max(0, px).toFixed(2),
+      )
+      if (mode === 'btLr') cut.reverse()
+      const words = besideBoxes(b.el) ? `${sel} > .doc-textbox-stray` : sel
+      // open along the lines, where a stop may hang at the end
+      if (cut.some(Number))
+        rules.push(`${words}{clip-path:inset(-1in ${cut[0]}px -1in ${cut[1]}px);}`)
+      if (from < slice.start - 0.5) rules.push(`${sel} > .doc-textbox{visibility:hidden;}`)
       rules.push(
-        `${sel}{visibility:visible;--pv-vdx:${dx.toFixed(2)}px;--pv-vdy:${dy.toFixed(2)}px;}`,
+        `${sel}{visibility:visible;--pv-vdx:${x.toFixed(2)}px;--pv-vdy:${dy.toFixed(2)}px;}`,
       )
     }
+    if (header) return
+    for (const [el, carrier] of carriers)
+      if (carrier.page === i)
+        rules.push(`${content} > ${idxSel(el)}{visibility:visible;top:${carrier.dy.toFixed(2)}px;}`)
+  }
+  slices.forEach((slice, i) => {
+    if (slice.regions && geoms[slice.section].vertical) {
+      slice.regions[0].columns.forEach((col, c) =>
+        draw({ ...col, section: slice.section }, i, false, ` .pv-col:nth-child(${c + 1})`),
+      )
+      return
+    }
+    const h = slice.repeatHeader
+    if (h && geoms[slice.section].vertical)
+      draw({ start: h.top, end: h.top + h.height, section: slice.section }, i, true)
+    draw(slice, i, false)
   })
   return rules.join('\n')
 }

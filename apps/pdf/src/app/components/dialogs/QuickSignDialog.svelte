@@ -16,6 +16,7 @@
   import { decodeToRgba, pickImageFile } from '@/engine/text/util/imagePicking';
   import { annotationStore } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
+  import { tabList } from '@gladoffice/ui/tab-keys';
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
@@ -256,10 +257,12 @@
   width="md"
   testId="quicksign-dialog"
 >
-  <div class="tabs">
+  <div class="tabs" role="tablist" aria-label={t('quickSign.title')} {@attach tabList}>
     {#each ['draw', 'type', 'image'] as id}
       <button
         type="button"
+        role="tab"
+        aria-selected={tab === id}
         onclick={() => {
           tab = id as typeof tab;
         }}
@@ -568,6 +571,10 @@
     font-size: 10px;
     line-height: 1rem;
     color: var(--surface);
+  }
+
+  .saved-item:focus-within .remove {
+    display: block;
   }
 
   @media (hover: hover) {

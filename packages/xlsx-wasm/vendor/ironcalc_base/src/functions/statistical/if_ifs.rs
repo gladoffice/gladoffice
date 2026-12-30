@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::constants::{LAST_COLUMN, LAST_ROW};
 use crate::expressions::types::CellReferenceIndex;
 use crate::functions::util::build_criteria;
@@ -7,6 +9,12 @@ use crate::{
     expressions::token::Error,
     model::Model,
 };
+
+impl Range {
+    fn size(&self) -> (i32, i32) {
+        (self.right.row - self.left.row + 1, self.right.column - self.left.column + 1)
+    }
+}
 
 impl<'a> Model<'a> {
     pub(crate) fn fn_countif(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
@@ -23,10 +31,10 @@ impl<'a> Model<'a> {
     pub(crate) fn fn_averageif(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         if args.len() == 2 {
             let arguments = vec![args[0].clone(), args[0].clone(), args[1].clone()];
-            self.fn_averageifs(&arguments, cell)
+            self.fn_averageifs(&arguments, cell, true)
         } else if args.len() == 3 {
             let arguments = vec![args[2].clone(), args[0].clone(), args[1].clone()];
-            self.fn_averageifs(&arguments, cell)
+            self.fn_averageifs(&arguments, cell, true)
         } else {
             CalcResult::new_args_number_error(cell)
         }
@@ -47,11 +55,14 @@ impl<'a> Model<'a> {
         let ranges = &mut Vec::new();
         for case_index in 0..case_count {
             let criterion = self.evaluate_node_in_context(&args[case_index * 2 + 1], cell);
+            if matches!(criterion, CalcResult::Array(_)) {
+                return crate::functions::gladoffice::not_computed(cell, "Array criterion");
+            }
             criteria.push(criterion);
             // NB: We cannot do:
             // fn_criteria.push(build_criteria(&criterion));
             // because criterion doesn't live long enough
-            let result = self.evaluate_node_in_context(&args[case_index * 2], cell);
+            let result = self.evaluate_node_with_reference(&args[case_index * 2], cell);
             if result.is_error() {
                 return result;
             }
@@ -63,7 +74,6 @@ impl<'a> Model<'a> {
                         "Ranges are in different sheets".to_string(),
                     );
                 }
-                // TODO test ranges are of the same size as sum_range
                 ranges.push(Range { left, right });
             } else {
                 return CalcResult::new_error(Error::VALUE, cell, "Expected a range".to_string());
@@ -75,6 +85,9 @@ impl<'a> Model<'a> {
 
         let mut total = 0.0;
         let first_range = &ranges[0];
+        if ranges.iter().any(|r| r.size() != first_range.size()) {
+            return CalcResult::new_error(Error::VALUE, cell, "Unequal ranges".into());
+        }
         let left_row = first_range.left.row;
         let left_column = first_range.left.column;
         let right_row = first_range.right.row;
@@ -155,6 +168,7 @@ impl<'a> Model<'a> {
         &mut self,
         args: &[Node],
         cell: CellReferenceIndex,
+        resize: bool,
         mut apply: F,
     ) -> Result<(), CalcResult>
     where
@@ -164,11 +178,11 @@ impl<'a> Model<'a> {
         if args_count < 3 || args_count.is_multiple_of(2) {
             return Err(CalcResult::new_args_number_error(cell));
         }
-        let arg_0 = self.evaluate_node_in_context(&args[0], cell);
+        let arg_0 = self.evaluate_node_with_reference(&args[0], cell);
         if arg_0.is_error() {
             return Err(arg_0);
         }
-        let sum_range = if let CalcResult::Range { left, right } = arg_0 {
+        let mut sum_range = if let CalcResult::Range { left, right } = arg_0 {
             if left.sheet != right.sheet {
                 return Err(CalcResult::new_error(
                     Error::VALUE,
@@ -194,11 +208,14 @@ impl<'a> Model<'a> {
         for case_index in 1..=case_count {
             let criterion = self.evaluate_node_in_context(&args[case_index * 2], cell);
             // NB: criterion might be an error. That's ok
+            if matches!(criterion, CalcResult::Array(_)) {
+                return Err(crate::functions::gladoffice::not_computed(cell, "Array criterion"));
+            }
             criteria.push(criterion);
             // NB: We cannot do:
             // fn_criteria.push(build_criteria(&criterion));
             // because criterion doesn't live long enough
-            let result = self.evaluate_node_in_context(&args[case_index * 2 - 1], cell);
+            let result = self.evaluate_node_with_reference(&args[case_index * 2 - 1], cell);
             if result.is_error() {
                 return Err(result);
             }
@@ -210,7 +227,6 @@ impl<'a> Model<'a> {
                         "Ranges are in different sheets".to_string(),
                     ));
                 }
-                // TODO test ranges are of the same size as sum_range
                 ranges.push(Range { left, right });
             } else {
                 return Err(CalcResult::new_error(
@@ -224,12 +240,19 @@ impl<'a> Model<'a> {
             fn_criteria.push(build_criteria(criterion));
         }
 
+        if resize {
+            let (rows, cols) = ranges[0].size();
+            sum_range.right.row = sum_range.left.row + rows - 1;
+            sum_range.right.column = sum_range.left.column + cols - 1;
+        } else if ranges.iter().any(|r| r.size() != sum_range.size()) {
+            return Err(CalcResult::new_error(Error::VALUE, cell, "Unequal ranges".into()));
+        }
         let left_row = sum_range.left.row;
         let left_column = sum_range.left.column;
         let mut right_row = sum_range.right.row;
         let mut right_column = sum_range.right.column;
 
-        if left_row == 1 && right_row == LAST_ROW {
+        if right_row >= LAST_ROW {
             right_row = match self.workbook.worksheet(sum_range.left.sheet) {
                 Ok(s) => s.dimension().max_row,
                 Err(_) => {
@@ -241,7 +264,7 @@ impl<'a> Model<'a> {
                 }
             };
         }
-        if left_column == 1 && right_column == LAST_COLUMN {
+        if right_column >= LAST_COLUMN {
             right_column = match self.workbook.worksheet(sum_range.left.sheet) {
                 Ok(s) => s.dimension().max_column,
                 Err(_) => {
@@ -288,7 +311,7 @@ impl<'a> Model<'a> {
         Ok(())
     }
 
-    pub(crate) fn fn_averageifs(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
+    pub(crate) fn fn_averageifs(&mut self, args: &[Node], cell: CellReferenceIndex, resize: bool) -> CalcResult {
         let mut total = 0.0;
         let mut count = 0.0;
 
@@ -296,7 +319,7 @@ impl<'a> Model<'a> {
             total += value;
             count += 1.0;
         };
-        if let Err(e) = self.apply_ifs(args, cell, average) {
+        if let Err(e) = self.apply_ifs(args, cell, resize, average) {
             return e;
         }
 
@@ -313,7 +336,7 @@ impl<'a> Model<'a> {
     pub(crate) fn fn_minifs(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let mut min = f64::INFINITY;
         let apply_min = |value: f64| min = value.min(min);
-        if let Err(e) = self.apply_ifs(args, cell, apply_min) {
+        if let Err(e) = self.apply_ifs(args, cell, false, apply_min) {
             return e;
         }
 
@@ -326,7 +349,7 @@ impl<'a> Model<'a> {
     pub(crate) fn fn_maxifs(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let mut max = -f64::INFINITY;
         let apply_max = |value: f64| max = value.max(max);
-        if let Err(e) = self.apply_ifs(args, cell, apply_max) {
+        if let Err(e) = self.apply_ifs(args, cell, false, apply_max) {
             return e;
         }
         if max.is_infinite() {

@@ -41,7 +41,7 @@
       "text": "Ogni pagina contiene un'immagine della diapositiva sotto il testo. Qualità 1x, 2x (predefinito) o 3x ne imposta risoluzione e dimensioni del file."
     },
     {
-      "text": "Il testo in font non incorporabili e quello coperto da un elemento successivo resta parte dell'immagine. L'avviso dopo l'esportazione indica quei font."
+      "text": "Il testo resta nell’immagine se un altro elemento lo copre o il suo font non può essere incorporato. L’avviso indica i font mancanti."
     },
     {
       "text": "Animazioni, transizioni e video non si riproducono. Ogni diapositiva appare nel suo stato finale."

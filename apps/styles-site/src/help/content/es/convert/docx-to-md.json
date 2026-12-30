@@ -44,7 +44,7 @@
       "text": "No se conservan fuentes, colores, tamaños, diseño de página, encabezados ni pies: Markdown no tiene dónde representarlos."
     },
     {
-      "text": "Una tabla con celdas combinadas o con más de un párrafo por celda pasa a ser una tabla Markdown sencilla: las celdas dejan de estar combinadas y solo se conserva el primer párrafo de cada una. El aviso posterior al guardado identifica la tabla."
+      "text": "Una tabla con celdas combinadas o con más de un párrafo por celda pasa a ser una tabla Markdown sencilla: las celdas dejan de estar combinadas y los párrafos de cada celda se unen con espacios. El aviso posterior al guardado identifica la tabla."
     },
     {
       "text": "Una imagen que Markdown no puede incrustar se convierte en su texto alternativo y las notas lo indican."
@@ -57,7 +57,7 @@
     {
       "h2": "Sigue trabajando en Markdown",
       "paragraphs": [
-        "Guardar como deja tu documento Word en su pestaña; el archivo `.md` es una copia independiente. Para seguir trabajando en Markdown, abre esa copia con Archivo › Abrir…: la aplicación Documento la edita como un documento con formato y cada Guardar escribe Markdown. Para ver y editar el código fuente, ábrela en [Código y texto](apps/text)."
+        "Guardar como deja tu documento Word en su pestaña; el archivo `.md` es una copia independiente. Para seguir trabajando en Markdown, abre esa copia con Archivo › Abrir con › Documento. La edita como un documento con formato y cada Guardar escribe Markdown. Para ver y editar el código fuente, ábrela en [Código y texto](apps/text)."
       ]
     }
   ],

@@ -37,7 +37,8 @@ test('a delayed template dictionary leaves Home usable and never flashes English
     })
   })
   try {
-    await page.goto('/')
+    // Firefox may count the held dictionary towards the load event, which then never comes.
+    await page.goto('/', { waitUntil: 'commit' })
     await requested
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr-FR')
     await expect(page.locator('#home-panel h1')).toBeVisible()

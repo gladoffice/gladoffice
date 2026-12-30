@@ -43,7 +43,7 @@
       "text": "Een mono-WAV wordt een stereo-MP3 met hetzelfde geluid in beide kanalen."
     },
     {
-      "text": "Een WAV met meer dan twee kanalen behoudt alleen de eerste twee."
+      "text": "Surroundgeluid wordt naar stereo gemixt."
     },
     {
       "text": "De bitdiepte van een 24-bits of floating-point-WAV wordt niet overgenomen: MP3 heeft geen eigen bitdiepte."

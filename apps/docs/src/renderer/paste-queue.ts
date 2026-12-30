@@ -5,10 +5,16 @@
  * it lands, and the document counts as incomplete until then
  * (docs/spec/docs-native-clipboard.md, Loading).
  */
-import { pasteReader, textOnlyPaste } from '@gladoffice/docs-core/editor/paste-source'
+import {
+  insertAt,
+  moved,
+  pasteReader,
+  textOnlyPaste,
+  type Place,
+} from '@gladoffice/docs-core/editor/paste-source'
 import { holdContent, isContentHeld } from '@gladoffice/docs-core/phased-content'
 import { closeHistory } from '@tiptap/pm/history'
-import type { SelectionBookmark, Transaction } from '@tiptap/pm/state'
+import type { Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import type { StoreUndo } from './document-controller.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
@@ -24,14 +30,6 @@ export const pasteCode = {
 }
 pasteReader.ready = () => pasteCode.load()
 
-/** A place in the document; text put there later goes after it (`side` -1) or before it (1). */
-interface Place {
-  at: SelectionBookmark
-  side: number
-  /** at the limit of a save that waits; null once it holds no save */
-  late?: (() => void) | null
-}
-
 /** Inserts `ready`'s value where the selection is now; without `late`, null at a save's limit. */
 export type Hold = <T>(
   view: EditorView,
@@ -39,17 +37,6 @@ export type Hold = <T>(
   late: (() => void) | null,
   insert: (value: T | null) => void,
 ) => void
-
-/** A place after a change; when its selection was typed over, before the new text. */
-function moved({ at, side }: Place, { before, mapping }: Transaction): SelectionBookmark {
-  const { from } = at.resolve(before)
-  const over = (pos: number) =>
-    side < 0 && pos > from && mapping.mapResult(pos, -1).deletedBefore ? from : pos
-  return at.map({
-    map: (pos) => mapping.map(over(pos), side),
-    mapResult: (pos) => mapping.mapResult(pos, side),
-  } as typeof mapping)
-}
 
 /** What a paste reads of its event, which is empty once the event is over. */
 function keep(source: DataTransfer) {
@@ -106,26 +93,12 @@ export function createPasteQueue(
     if (view.isDestroyed) return drop(paste)
     // ProseMirror takes no paste while an input method composes
     if (view.composing) return void setTimeout(land, 50, view, paste, insert)
-    const { state } = view
-    const target = paste.at.resolve(state.doc)
-    const user = { at: state.selection.getBookmark(), side: 1 }
-    const here = target.eq(state.selection)
-    const next = places
-      .slice(places.indexOf(paste) + 1)
-      .filter(({ at }) => at.resolve(state.doc).eq(target))
-    // each paste is one Undo step
-    view.dispatch(closeHistory(here ? state.tr : state.tr.setSelection(target)))
     landing = paste
-    places.push(user)
     try {
-      insert()
+      insertAt(view, places, paste, paste.at.resolve(view.state.doc), insert)
     } finally {
       landing = null
-      for (const place of next) place.at = view.state.selection.getBookmark()
-      const { tr } = view.state
-      if (!here && places.includes(user))
-        view.dispatch(tr.setSelection(user.at.resolve(tr.doc)).setStoredMarks(state.storedMarks))
-      drop(paste, user)
+      drop(paste)
     }
   }
 
@@ -133,8 +106,10 @@ export function createPasteQueue(
     now,
     paste(view: EditorView, event: ClipboardEvent): boolean {
       const { clipboardData } = event
-      if (pasteCode.now || !clipboardData || !view.editable) {
-        now()?.arrives(event)
+      if (!clipboardData || !view.editable) return false
+      if (pasteCode.now) {
+        view.dispatch(closeHistory(view.state.tr))
+        now()!.arrives(event)
         return false
       }
       event.preventDefault()
@@ -159,7 +134,7 @@ export function createPasteQueue(
       for (const tr of transactions) {
         // another document in this editor
         if (places.length && tr.getMeta('preventUpdate') !== undefined) drop(...places)
-        for (const place of tr.docChanged ? places : []) place.at = moved(place, tr)
+        for (const place of tr.docChanged ? places : []) place.at = moved(place.at, place.side, tr)
       }
     },
   }

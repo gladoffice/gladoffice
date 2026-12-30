@@ -7,7 +7,11 @@ import {
   recordStructuralOp,
   type StructuralJournalOp,
 } from '../src/renderer/edit-journal'
-import { mapFilterRange, mapProtectedRanges, rulesNow } from '../src/renderer/moved-file-state'
+import {
+  mapFilterRange,
+  mapProtectedRanges,
+  validationsNow,
+} from '../src/renderer/moved-file-state'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 
 const range = (name: string, sqref: string) => ({ name, sqref, hasPassword: false })
@@ -75,7 +79,7 @@ it('rules read after rows moved stand where the save will have them', () => {
   const area = { startRow: 1, endRow: 4, startColumn: 0, endColumn: 0 }
   const rule = { ranges: [area], formulas: ['$A2>Other!$B$1'], priority: 3 }
   const state = { file, editJournal } as unknown as LazyWorkbookState
-  expect(rulesNow(state, 'a', 'format', [rule])).toEqual([
+  expect(validationsNow(state, 'a', [rule])).toEqual([
     { ranges: [{ ...area, startRow: 2 }], formulas: ['$A3>Other!$C$1'], priority: 3 },
   ])
 })

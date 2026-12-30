@@ -264,6 +264,7 @@ export default {
   lossEffects: 'một số hiệu ứng lớp',
   lossBlends: 'một số chế độ hòa trộn',
   lossMasks: 'mặt nạ xén và mặt nạ vector',
+  lossClipping: 'mặt nạ xén (đã áp vào điểm ảnh khi mở)',
   lossFill: 'độ mờ đục của vùng tô',
   lossBlendIf: 'tùy chọn Blend If',
   lossMaskEdges: 'mật độ và độ mờ viền của mặt nạ',
@@ -274,6 +275,7 @@ export default {
   lossArtboards: 'bảng vẽ',
   lossArtboardsMoved: 'Cắt, xoay, lật hoặc đổi kích thước ảnh sẽ xóa các bảng vẽ.',
   lossGuides: 'đường dẫn hướng',
+  lossGuidesMoved: 'Cắt, xoay, lật hoặc đổi kích thước ảnh sẽ xóa các đường dẫn hướng.',
   lossChannels: 'kênh alpha',
   lossPaths: 'đường path đã lưu',
   lossComps: 'tổ hợp lớp',
@@ -281,6 +283,8 @@ export default {
   lossMotion: 'video của ảnh động',
   lossUndrawn:
     'Ảnh hiển thị không có những nội dung sau, nhưng lưu dưới dạng PSD sẽ giữ lại: {items}.',
+  lossTextSettings:
+    'Văn bản này đã mất các thiết lập Photoshop mà trình chỉnh sửa này không có, chẳng hạn như khoảng cách chữ, khoảng cách dòng và căn lề. Hoàn tác sẽ khôi phục chúng.',
   lossHdr: 'Khi lưu, bản đồ độ lợi HDR bị bỏ đi, nên ảnh trông kém sáng hơn trên màn hình HDR.',
   restoredFlat:
     'Đã khôi phục từ bản sao khôi phục. Các lớp điều chỉnh này giờ là điểm ảnh: {layers}',

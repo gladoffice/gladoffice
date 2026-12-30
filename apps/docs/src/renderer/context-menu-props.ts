@@ -9,6 +9,8 @@ import type { SpellTarget } from './desktop-spelling'
 export interface ContextMenuState {
   x: number
   y: number
+  /** position of the table in a table cell under the pointer; -1 for one inside such a table */
+  nestedTable?: number
   /** src of the picture under the pointer, when the click landed on one */
   imageSrc?: string | null
   /** which opening this menu answers: a new right-click or menu key starts a new session */

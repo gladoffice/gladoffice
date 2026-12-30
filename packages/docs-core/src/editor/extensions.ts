@@ -4,6 +4,7 @@ import { SmartArtPickExtension } from './smartart-pick'
 import { ScriptFonts } from './script-fonts'
 import { PressSelectionSync } from './press-selection'
 import { Extension } from '@tiptap/core'
+import { ControlLocks } from './control-locks'
 import { StreamingTailGuardExtension } from './streaming-tail-guard'
 import { Gapcursor } from '@tiptap/extensions'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
@@ -28,7 +29,6 @@ import {
   CtrlCheckboxMark,
   InlineSdtMark,
   DocPtabMark,
-  FormatOffClearExtension,
   InstrFieldMark,
   SymMark,
   ItalicMark,
@@ -40,6 +40,7 @@ import {
   TextStyleMark,
   UnderlineMark,
 } from './marks'
+import { FormatOffClearExtension } from './format-off-clear'
 import {
   DropCapExtension,
   EaHintQuotesExtension,
@@ -69,6 +70,7 @@ import {
   DocNoteRef,
   DocXeMark,
   DocRuby,
+  DocEqLayout,
   DocInlineImage,
   DocInlineMath,
   DocHardBreak,
@@ -95,6 +97,7 @@ import {
 } from './extensions/tables'
 import { ImageCopyExtension } from './extensions/pictures'
 import { DocProtected } from './extensions/protected-node'
+import { NoteNumbers } from './extensions/note-numbers'
 import { SectionBreakKeeper } from './extensions/section-breaks'
 export { clipboardParaAttrs } from './extensions/block-attrs'
 export type { DomSpec } from './extensions/block-attrs'
@@ -232,6 +235,7 @@ export const AutoLinkOnDelimiter = Extension.create({
 // pasted HTML fills no attribute unless its parseHTML validates it (html-inert.ts)
 export const editorExtensions = withHtmlInertAttributes([
   StreamingTailGuardExtension,
+  ControlLocks,
   ScriptFonts,
   DocDocument,
   DocText,
@@ -239,6 +243,7 @@ export const editorExtensions = withHtmlInertAttributes([
   DocNoteRef,
   DocXeMark,
   DocRuby,
+  DocEqLayout,
   DocInlineImage,
   DocInlineMath,
   DocParagraph,
@@ -278,6 +283,7 @@ export const editorExtensions = withHtmlInertAttributes([
   TableHandle,
   TrackChangesExtension,
   SectionBreakKeeper,
+  NoteNumbers,
   LineFactorExtension,
   ListNumberingExtension,
   AnchorLineExtension,

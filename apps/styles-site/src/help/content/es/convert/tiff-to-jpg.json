@@ -31,7 +31,7 @@
       "text": "Un TIFF de varias páginas solo abre la mayor. Las demás no se convierten."
     },
     {
-      "text": "Los escaneos grandes se reducen a 4096 píxeles en el lado mayor al abrirse."
+      "text": "Las imágenes grandes se abren reducidas. Chrome y Edge de escritorio: 8192 px por lado, 50 megapíxeles en total. En los demás casos: 4096 px por lado."
     },
     {
       "text": "Un TIFF de 16 bits se reduce a 8 bits por canal."

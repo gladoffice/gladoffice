@@ -231,7 +231,8 @@ and the types `SceneOp`, `SceneNode`, `NodeSpec`, `NodeData`, `NodeKind`,
 position, rotation, scale, children }` plus, by kind, `shape` and `params` (with the
 defaults filled in) and `material` (primitive), `recipe` (the recipe's name), `params`,
 `slots` (the recipe's material names) and `materials` (its material overrides, when it
-has any) (recipe), `slots` (a model's material names), `light` (`{ light, color, intensity, range,
+has any) (recipe), `slots` (a model's material names) and `material` (a model with one material,
+such as a Boolean's result, so the panel shows its Material section), `light` (`{ light, color, intensity, range,
 angle, penumbra, castShadow }`) or `camera` (`{ camera, fov, size, near, far }`); only a
 group has `children` that are not empty. New ids are `n1`, `n2`, …; asset ids `a1`, `a2`, …. A recipe node
 is a group whose one child is the built object; a model node is the model's own object
@@ -744,7 +745,8 @@ two panels become drawers opened from the toolbar.
   from the model library) the new object is selected and the view frames it exactly as
   Frame selection does (leaving a camera's view), so a small object such as the 8 cm Mug
   is not tiny. Undo removes the object and leaves the view where it is. A light or a
-  camera is framed at its place. Add in edit mode leaves edit mode first, so there is one
+  camera is framed at its place. An object added without a place that would stand inside others
+  goes beside them, to their right (2026-12-24); one it only touches, such as the floor it stands on, moves it nowhere. Add in edit mode leaves edit mode first, so there is one
   selection.
 - **Viewport:** click selects, Shift+click adds to the selection, a click on nothing
   clears it; the gizmo follows the tool; orbit, pan and zoom as in the viewer; Delete
@@ -824,6 +826,8 @@ Acceptance (`apps/scene3d/tests/`):
 - `Ctrl+A selects every node, Escape clears the selection, Shift+arrow nudges 1 m`
 - `Escape leaves the camera view before it clears the selection`
 - `adding an object frames it as Frame selection does, and undo leaves the view`
+- `a new object that would stand inside another goes beside it, one undo step`,
+  `a new object inside others goes beside them, right of every one it meets`
 - `the outliner lists the scene and renames, hides, reorders and reparents through operations`
 - `the properties panel edits transform, sizes and material as operations`
 - `a recipe's parameters show as sliders within their limits and rebuild the object`
@@ -1867,7 +1871,8 @@ and back to twelve triangles`, `extruding a face adds its side faces and keeps t
 closed`, `a bevel of one cube edge gives the expected vertex and face counts`, `a loop
 cut through a cube ring adds four vertices per cut`, `merge by distance welds a seam`,
 `dissolving an edge joins its two faces`, `every tool undoes to the same geometry`,
-`a boolean subtract of two boxes is one closed mesh`, `a mesh past the limit is refused`.
+`a boolean subtract of two boxes is one closed mesh`, `a boolean result keeps the first
+object’s material, and it can be changed`, `a mesh past the limit is refused`.
 
 Acceptance (`apps/scene3d/tests/editmode.test.ts`, the real `SceneDoc` and a view without
 WebGL): `tab enters and leaves edit mode`, `extrude from the tool strip is one undo step`,

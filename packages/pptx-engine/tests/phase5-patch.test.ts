@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -92,6 +94,23 @@ describe('replacePictureBytes', () => {
     const pic = slide.elements.find((e) => e.type === 'picture') as PictureElement
     return { opened, slide, pic }
   }
+
+  it('replacing a section zoom picture updates its fallback on reopen', async () => {
+    const { opened, slide, pic } = await openWithPicture()
+    const own = pic.anchor.originalXml
+    const blip = own.match(/<a:blip\b[^>]*\/>/)![0]
+    const zoom =
+      '<p:graphicFrame><a:graphic><a:graphicData><psez:sectionZm><psez:sectionZmObj><psez:zmPr><p166:blipFill>' +
+      blip +
+      '</p166:blipFill></psez:zmPr></psez:sectionZmObj></psez:sectionZm></a:graphicData></a:graphic></p:graphicFrame>'
+    pic.anchor.originalXml = `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:psez="http://schemas.microsoft.com/office/powerpoint/2016/sectionzoom" xmlns:p166="http://schemas.microsoft.com/office/powerpoint/2016/6/main"><mc:Choice Requires="psez">${zoom}</mc:Choice><mc:Fallback>${own}</mc:Fallback></mc:AlternateContent>`
+    expect(replacePictureBytes(opened, slide, pic.id, GIF_1PX, 'gif')).toBe(true)
+    const back = await openPptx(await savePptx(opened))
+    const saved = back.deck.slides[0]!.elements.find((e) => e.type === 'picture') as PictureElement
+    expect(saved.mediaRef).toBe(pic.mediaRef)
+    expect(saved.anchor.originalXml).not.toContain(blip)
+    expect(saved.anchor.originalXml).toContain('<psez:sectionZm>')
+  })
 
   it('swaps media in place, keeps frame + crop when asked, survives save → reopen', async () => {
     const { opened, slide, pic } = await openWithPicture()

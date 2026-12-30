@@ -8,6 +8,7 @@
   import type { TemplateMeta } from '../types'
   import TemplateCard from './TemplateCard.svelte'
   import { galleryHref } from './galleryUrl'
+  import { ROW_HEIGHT } from '../utils/card-ratio'
 
   /**
    * A titled, scrolling row of equal-height template cards (the Home template strip).
@@ -24,7 +25,7 @@
     onSeeAll,
     onCategory,
     badges,
-    rowHeight = 168,
+    rowHeight = ROW_HEIGHT,
     chips = [],
     headingTools,
     titleTools,
@@ -262,6 +263,21 @@
     gap: 1rem;
   }
 
+  /* the host's search takes a row of its own on a phone (docs/spec/shell.md, Home, Layout) */
+  @media (max-width: 650px) {
+    .strip-tools {
+      flex-wrap: wrap;
+      width: 100%;
+      row-gap: 0.5rem;
+    }
+
+    /* two lines' room, as Home keeps the strip's place before its language's text can be
+       measured, and long languages wrap */
+    .see-all {
+      min-height: 2.5rem;
+    }
+  }
+
   .see-all {
     display: inline-flex;
     max-width: 100%;
@@ -334,11 +350,5 @@
   .strip-item {
     flex-shrink: 0;
     scroll-snap-align: start;
-  }
-
-  @media (max-width: 340px) {
-    .strip-tools {
-      flex-wrap: wrap;
-    }
   }
 </style>

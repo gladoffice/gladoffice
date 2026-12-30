@@ -117,6 +117,21 @@ describe('3D pictures in docx', () => {
     editor.destroy()
   })
 
+  it('a deleted model takes its pictures with it, also the one that only its am3d block named', async () => {
+    const { editor, parsed } = await editorWith([pictureNode(), pictureNode(model3d(), PNG_B)])
+    const files = unzipSync(await save(editor, parsed))
+    const doc = strFromU8(files['word/document.xml']!)
+    const [first, second] = [...doc.matchAll(/<a:blip\b[^>]*r:embed="([^"]*)"/g)].map((m) => m[1]!)
+    // the second model's block has a picture of its own, its fallback the first one's
+    files['word/document.xml'] = strToU8(
+      doc.replaceAll(`<a:blip r:embed="${second}"`, `<a:blip r:embed="${first}"`),
+    )
+    const { parsed: opened } = await open(zipSync(files))
+    const saved = unzipSync(await saveDocx(opened, [], {}))
+    expect(Object.keys(saved).filter((path) => path.startsWith('word/media/'))).toEqual([])
+    editor.destroy()
+  })
+
   it('a plain picture naming the same picture relationship as a model stays a plain picture', async () => {
     const { editor, parsed } = await editorWith([pictureNode(model3d())])
     const files = unzipSync(await save(editor, parsed))

@@ -16,6 +16,7 @@ import {
   durationTicks,
   fillTicks,
   parseKey,
+  parsePitchName,
   rests,
   sectionContexts,
   staffPitch,
@@ -31,6 +32,7 @@ import {
   type VoiceNo,
 } from '@gladoffice/music-core'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
+import { isComposing } from '@gladoffice/ui/composing'
 import { letterKey } from '@gladoffice/ui/letter-key'
 import type { Address } from './controller.svelte'
 
@@ -189,6 +191,11 @@ interface Content {
   pitch: number | null
   chord?: number[]
 }
+/** An event's pitches as an op gives them to another note: by the name it keeps, else by number. */
+function namedPitches({ pitch, chord, spelled }: NoteEvent) {
+  const named = (p: number) => spelled?.find((name) => parsePitchName(name) === p) ?? p
+  return { pitch: pitch === null ? null : named(pitch), chord: chord?.map(named) }
+}
 
 /** Ops tried one by one on a scratch copy of the score. */
 class Draft {
@@ -319,7 +326,7 @@ function writeSpan(
   d: Draft,
   from: Place,
   total: number,
-  content: Content,
+  content: Content | ReturnType<typeof namedPitches>,
   dur: Duration | undefined,
   lastTie = false,
 ): Place {
@@ -457,7 +464,7 @@ export function setValue(
       d,
       { section: address.section, bar: address.bar, tick: target.start },
       durationTicks(dur),
-      { pitch: target.event.pitch, chord: target.event.chord },
+      namedPitches(target.event),
       undefined,
       !!target.event.tie,
     )
@@ -512,7 +519,7 @@ export function setValues(
         d,
         place,
         durationTicks(dur),
-        { pitch: timed.event.pitch, chord: timed.event.chord },
+        namedPitches(timed.event),
         undefined,
         !!timed.event.tie,
       )
@@ -608,7 +615,9 @@ export function movePitch(
   if (!view || !event || event.pitch === null || !steps) return null
   const all = [event.pitch, ...(event.chord ?? [])]
   const one = pitch !== undefined && all.length > 1 && all.includes(pitch) ? pitch : undefined
-  const moved = (one === undefined ? all : [one]).map((p) => diatonicStep(p, steps, view.key))
+  const moved = (one === undefined ? all : [one]).map((p) =>
+    diatonicStep(p, steps, view.key, event.spelled),
+  )
   if (moved.some((p) => p < 0 || p > 127)) return null
   return {
     ops: [moveOp(address, track, { steps }, one)],
@@ -635,14 +644,20 @@ export function moveChordNote(
   const all = [event.pitch, ...(event.chord ?? [])]
   if (!all.includes(pitch)) return null
   const others = all.filter((p) => p !== pitch)
-  let to = pitch
+  let to: number
+  let move: typeof by
   let times = 0
-  do to = nudgePitch(to, by, view.key)
-  while (others.includes(to) && ++times < 128)
+  do {
+    times++
+    move =
+      by.steps !== undefined
+        ? { steps: by.steps * times }
+        : { semitones: (by.semitones ?? 0) * times }
+    to = nudgePitch(pitch, move, view.key, event.spelled)
+  } while (others.includes(to) && times < 128)
   if (to < 0 || to > 127 || to === pitch) return null
-  // pitches are MIDI numbers spelled by the key: the move is the semitones it came to
   return {
-    ops: [moveOp(address, track, { semitones: to - pitch }, pitch)],
+    ops: [moveOp(address, track, move, pitch)],
     select: address,
     chordNote: to,
     pitches: [to],
@@ -700,13 +715,7 @@ export function toggleTie(doc: MusicDoc, track: string, address: Address): EditR
     return {
       ops: [
         { ...self, tie: true },
-        {
-          op: 'setNote',
-          ...next,
-          track,
-          pitch: event.pitch,
-          chord: event.chord ?? null,
-        },
+        { op: 'setNote', ...next, track, ...namedPitches(event) },
       ],
       select: next,
       pitches: [event.pitch, ...(event.chord ?? [])],
@@ -805,6 +814,9 @@ type EntryAction =
   | { kind: 'chordWalk'; by: -1 | 1 }
 
 interface KeyLike {
+  isComposing?: boolean
+  keyCode?: number
+  getModifierState?: KeyboardEvent['getModifierState']
   key: string
   code?: string
   shiftKey?: boolean
@@ -815,6 +827,7 @@ interface KeyLike {
 
 /** The note-entry action of a key press, or undefined (docs/spec/music.md, Note entry and editing). */
 export function entryAction(event: KeyLike): EntryAction | undefined {
+  if (isComposing(event) || event.getModifierState?.('AltGraph')) return undefined
   const mod = event.ctrlKey || event.metaKey
   const { key } = event
   if (key === 'ArrowUp' || key === 'ArrowDown') {

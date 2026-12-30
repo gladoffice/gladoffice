@@ -195,8 +195,7 @@ export const id = {
   appWorkbookNotReady: 'Buku kerja belum siap.',
   appOpenWorkbookFirst: 'Buka buku kerja dahulu.',
   appOpenXlsxFirst: 'Buka file XLSX dahulu.',
-  appPivotCreated:
-    'PivotTable dibuat di {cell} — ditulis ke file saat disimpan. Setelah disimpan, pemotong, garis waktu, dan penyegaran dapat digunakan.',
+  appPivotCreated: 'PivotTable dibuat di {cell}.',
   appPivotCreateFailed: 'Gagal membuat PivotTable.',
   appPutCursorInPivot: 'Letakkan kursor di dalam area keluaran PivotTable yang ingin diedit.',
   appPivotNoCacheDef: 'PivotTable ini tidak memiliki definisi cache dan tidak dapat diedit.',
@@ -295,9 +294,10 @@ export const id = {
     'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Urungkan untuk mengembalikan nilainya.',
   appMergeClearedNoUndo:
     'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk diurungkan.',
-  appPivotSheetNoStructural: 'Lembar ini berisi PivotTable — perubahan struktur belum didukung.',
+  appPivotSheetNoStructural:
+    'PivotTable di lembar ini tidak akan ikut berpindah bersama selnya — baris dan kolom tidak dapat disisipkan atau dihapus di sini, dan sel tidak dapat digabungkan. Lakukan perubahan di lembar tanpa PivotTable, misalnya pada salinan data.',
   appPivotSourceNoStructural:
-    'PivotTable membaca datanya dari lembar ini — baris, kolom, dan sel tidak dapat disisipkan atau dihapus di sini. Ubah nilai langsung di tempat, atau kerjakan salinannya di lembar lain.',
+    'PivotTable membaca datanya dari lembar ini — baris dapat disisipkan di sini, tetapi kolom atau sel tidak, dan tidak ada yang dapat dihapus. Ubah nilai langsung di tempat, atau kerjakan salinannya di lembar lain.',
   appSaveErrPivotSourceShift:
     'PivotTable membaca datanya dari lembar yang baris atau kolomnya telah disisipkan atau dihapus — hal ini tidak dapat disimpan. Urungkan perubahan tersebut, lalu simpan.',
   appSaveSerializeFailed:
@@ -316,7 +316,7 @@ export const id = {
   appPivotSheetNoMove: 'Lembar ini berisi PivotTable — memindahkan rentang belum didukung.',
   appMergeOverTable:
     'Pilihan tumpang tindih dengan tabel Excel — menggabungkan sel di dalam tabel belum didukung.',
-  appTableFilterNoEdit: 'Filter lembar ini milik tabel Excel — pengeditannya belum dapat disimpan.',
+  appTableFilterNoEdit: 'Filter ini milik tabel Excel — perubahan ini belum dapat disimpan.',
   appAutofillStreaming: 'Isi Otomatis ke area yang masih dimuat secara streaming belum diizinkan.',
   appDvNeedsIndexed:
     'Mengedit validasi data memerlukan lembar ini terindeks penuh dahulu — coba lagi sebentar lagi.',
@@ -327,6 +327,8 @@ export const id = {
     'Salinan akan menampilkan bagan, gambar, dan bentuknya setelah buku kerja disimpan dan dibuka kembali, sebagaimana yang ada di file saat ini.',
   appDuplicateScopedNames:
     'Lembar ini memiliki nama terdefinisi berlingkup lembar — menduplikasinya belum didukung.',
+  appDuplicateNeedsFullLoad:
+    'Menduplikasi lembar memerlukan mode muat penuh — buku kerja ini terlalu besar dan dimuat sebagian secara streaming.',
   appMoveRowsColsUnsaved:
     'Memindahkan seluruh kolom belum dapat disimpan pada buku kerja yang diimpor — memindahkan seluruh baris sudah didukung.',
   appNoWorkbookOpen: 'Tidak ada buku kerja yang terbuka.',
@@ -334,6 +336,12 @@ export const id = {
   appDvListFromRange: 'Daftar (dari rentang {range})',
   appDvListTooLong:
     'Jumlah karakter semua pilihan melebihi {max}, dan Excel tidak dapat membukanya. Masukkan pilihan ke dalam sel lalu pilih rentang tersebut.',
+  appDvListChoice:
+    'Dalam daftar Excel, pilihan tidak boleh memuat koma atau diawali =. Masukkan pilihan ke dalam sel lalu pilih rentang tersebut.',
+  appDvListLeftOut:
+    'Excel tidak dapat memuat pilihan dari daftar drop-down ini, sehingga file yang disimpan tidak memiliki daftar di: {places}. Masukkan pilihan ke dalam sel lalu pilih rentang tersebut.',
+  appDvMultipleSaved:
+    'Daftar Excel hanya menerima satu pilihan per sel, sehingga daftar berikut disimpan sebagai daftar drop-down biasa: {places}.',
   appDvMessageTooLong:
     'Pesan dapat memuat {max} karakter, seperti di Excel. Sisanya tidak disimpan.',
   appRuleBrokenRef: 'Referensi rusak (#REF!) — aturan ini tidak akan pernah berlaku',
@@ -363,8 +371,11 @@ export const id = {
   appPictureBadType: 'Hanya gambar PNG, JPEG, atau GIF yang didukung.',
   appPictureInserted: 'Gambar disisipkan — ditulis ke file saat disimpan (⌘S).',
   appTableNeedsRows: 'Tabel memerlukan satu baris header plus setidaknya satu baris data.',
+  appTableTotalsRow: 'Baris total tabel tidak dapat dihapus atau dipindahkan.',
+  appTableMoveAcrossSheets:
+    'Sheets tidak dapat memindahkan tabel ini ke sheet lain. Gunakan Salin untuk mempertahankan tabel asli.',
   appTableTooWide: 'Tabel paling banyak mencakup 1.000 kolom.',
-  appTableNameUsed: 'Nama tabel "{name}" sudah dipakai pada sesi ini.',
+  appTableNameUsed: 'Sudah ada tabel atau nama "{name}" di buku kerja ini.',
   appTableOverlapsSession:
     'Rentang tumpang-tindih dengan tabel "{name}" yang dibuat pada sesi ini.',
   appTableOverlapsFilter:
@@ -392,7 +403,7 @@ export const id = {
     'Keluaran PivotTable akan tumpang-tindih dengan PivotTable yang ada di lembar target.',
   appPivotOverlapSession:
     'Keluaran PivotTable akan tumpang-tindih dengan PivotTable "{name}" yang dibuat pada sesi ini.',
-  appPivotNameUsed: 'Nama PivotTable "{name}" sudah dipakai pada sesi ini.',
+  appPivotNameUsed: 'Sudah ada PivotTable bernama "{name}" di buku kerja ini.',
   appActiveCellFallback: 'sel aktif',
   appFormulaStartsEquals: 'Rumus dimulai dengan "=".',
   appUnbalancedParens: 'Tanda kurung tidak seimbang — lengkapi argumennya.',
@@ -483,6 +494,10 @@ export const id = {
   appSortedCustom: 'Diurutkan menurut level kustom Anda.',
   appDedupeNeedsFullLoad:
     'Menghapus duplikat memerlukan mode muat penuh — buku kerja ini terlalu besar dan dimuat sebagian secara streaming.',
+  appCellPicturesNoMove:
+    'Tindakan ini hanya memindahkan nilai dan akan menghilangkan gambar yang ditempatkan di dalam sel. Pilih rentang yang tidak berisi gambar tersebut.',
+  appCellPicturesNoCopy:
+    'Gambar di dalam sel tidak disalin. Gunakan Potong dan Tempel untuk memindahkannya.',
   appDedupeSelectRows: 'Pilih dahulu baris yang akan diperiksa duplikatnya.',
   appNoDuplicates: 'Tidak ada baris duplikat pada pilihan.',
   appDuplicatesRemoved: '{count} baris duplikat dihapus.',
@@ -597,6 +612,8 @@ export const id = {
     'Utas komentar yang diedit disimpan sebagai catatan, tanpa tanggal dan tanda “terselesaikan”: {count}',
   appFormulaTooLong:
     'Excel menerima paling banyak 8.192 karakter dalam rumus. Rumus ini tidak dimasukkan.',
+  appFormulaNoTable:
+    'Kolom dalam [ ] memerlukan nama tabelnya di sini, seperti pada Items[@Cost]. Rumus dimasukkan sebagai teks.',
   appCellTextCut:
     'Excel menampung paling banyak 32.767 karakter dalam satu sel. Teks dipotong di situ, dan format di dalamnya tidak disertakan.',
   appHfTooLong:
@@ -606,12 +623,6 @@ export const id = {
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Aturan pemformatan bersyarat ini tidak dapat disimpan ke xlsx — gunakan jenis aturan lain.',
-  appSaveErrX14Dv:
-    'Lembar ini memiliki validasi data yang diperluas (x14); mengedit aturan validasinya belum didukung.',
-  appSaveErrMultiSelectList:
-    'Validasi daftar pilihan ganda tidak dapat disimpan ke xlsx — hapus aturan tersebut sebelum menyimpan.',
-  appSaveErrX14Cf:
-    'Rentang ini memiliki pemformatan bersyarat yang diperluas (x14) dan untuk saat ini tidak dapat diubah.',
   appSaveErrPivotWithSheetOps:
     'PivotTable yang baru dibuat tidak dapat disimpan bersama perubahan pengelolaan lembar — simpan PivotTable terlebih dahulu.',
   appSaveErrPivotWithRowCol:
@@ -670,6 +681,8 @@ export const id = {
     '{count} rumus dihitung ulang secara langsung (mode klosur); sisa buku kerja dimuat secara streaming sesuai kebutuhan.',
   appRecalcPartial:
     'Rumus dihitung ulang dari pengeditan Anda — {count} mempertahankan nilai cache (fungsi yang tidak ada di mesin cadangan).',
+  appHeldValues:
+    'Beberapa rumus menampilkan nilai dari penghitungan terakhir di Excel. Excel menghitungnya lagi saat membuka file yang disimpan.',
   appRecalcDone: 'Rumus dihitung ulang dari pengeditan Anda ({count} sel, mesin cadangan).',
   appIndexing: 'Mengindeks {name}: {rows} baris siap.',
   appStreamingRows: 'Memuat {name} secara streaming: {rows} baris tersedia.',
@@ -714,6 +727,7 @@ export const id = {
   appTabFormulas: 'Rumus',
   appTabData: 'Data',
   appTabReview: 'Tinjau',
+  appRibbonTabs: 'Tab pita',
   appRibbonCollapse: 'Ciutkan Pita',
   appRibbonExpand: 'Perluas Pita',
   appTabView: 'Tampilan',

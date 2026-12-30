@@ -269,14 +269,15 @@ describe('text pack', () => {
   it("a transformed text's shadow offset and blur follow its transform", async () => {
     const doc = new PictureDoc(60, 60, solid(60, 60, [255, 255, 255, 255]))
     const ctx = context(doc)
-    const text = spec('Hi', { shadow: true, shadowX: 3, shadowY: 5, shadowBlur: 2 })
-    await commitText(ctx, text)
+    const text = (letters: string) =>
+      spec(letters, { shadow: true, shadowX: 3, shadowY: 5, shadowBlur: 2 })
+    await commitText(ctx, text('Hi'))
 
     const layer = doc.layer
     layer.text!.transform = [0, 1, -1, 0, 30, 0]
-    await editText(ctx, layer, text)
+    await editText(ctx, layer, text('Ho'))
     layer.text!.transform = [-4, 0, 0, 1, 160, 0]
-    await editText(ctx, layer, text)
+    await editText(ctx, layer, text('Hu'))
 
     const shadows = log
       .filter((call) => call.op === 'image')

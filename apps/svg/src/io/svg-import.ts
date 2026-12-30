@@ -44,8 +44,9 @@ import {
 } from './svg-css'
 import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
-import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
+import { BACKGROUND_ATTRIBUTE, fallbackLayerName, UNSET } from './svg-serialization'
 import { arcFromPath } from './svg-arc'
+import { readClones } from './svg-import-clones'
 import { paintAndStroke, readGradients } from './svg-import-paint'
 import {
   SVG_NAMESPACE,
@@ -63,13 +64,13 @@ import {
   isUnsafeAttribute,
   preserveHeadElement,
   preservedChildrenOf,
+  strippedKey,
 } from './svg-preserve'
 import {
   SUPPORTED_ELEMENTS,
   MAPPED_PROPERTIES,
   ELEMENT_ATTRIBUTES,
   GEOMETRY_PROPERTIES,
-  COMPLEX_TSPAN_ATTRIBUTES,
   NUMBER_PATTERN,
   XML_NAME,
   type SvgImportOptions,
@@ -85,6 +86,7 @@ import {
   exportedTransform,
   transformFromMatrix,
   lengthValue,
+  isSet,
   preservedPaint,
   inlineDeclarations,
   elementDeclarations,
@@ -109,7 +111,7 @@ function collectAttrs(
   // `attrs` is spread onto the canvas element, so it is sanitised like markup.
   const keep = (name: string, value: string) => {
     if (isUnsafeAttribute(name, value, element.localName))
-      context.preservation.scriptStripped = true
+      context.preservation.stripped.add(strippedKey(name, value))
     else attrs[name] = value
   }
   for (const attribute of Array.from(element.attributes)) {
@@ -138,15 +140,30 @@ function collectAttrs(
   }
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') keep('display', display)
+  if (element.localName === 'g' && context.cloned.has(element)) {
+    // Kept originals need the group's own typography and stroke parts to inherit.
+    for (const name of MAPPED_PROPERTIES) {
+      if (!/^(font-|text-anchor|stroke-)/.test(name)) continue
+      const value = propertyValue(element, declarations, name)
+      if (value !== null) keep(name, value)
+    }
+  }
   const setsCustom = [...declarations.keys()].some((property) => property.startsWith('--'))
   for (const name of ['fill', 'stroke'] as const) {
     // a var() computes where it is declared: an inherited one is not copied where it would
     // read this layer's own custom properties
     const inherited = propertyValue(element, declarations, name) === null
     if (inherited && setsCustom && resolved[name].includes('var(')) continue
-    const paint = preservedPaint(resolved[name], context)
+    let paint = preservedPaint(resolved[name], context)
+    if (context.cloned.has(element)) {
+      // a clone's own paint shows where nothing sets one here, and not where a stroke is none
+      if (!isSet(element, name, context)) paint = UNSET
+      else if (name === 'stroke' && resolved.stroke.toLowerCase() === 'none') paint = 'none'
+    }
     if (paint !== null) keep(name, paint)
   }
+  if (element.localName === 'text' && !isSet(element, 'font-family', context))
+    keep('font-family', UNSET)
   if (style.length > 0) keep('style', style.join(';'))
   return Object.keys(attrs).length > 0 ? attrs : undefined
 }
@@ -225,23 +242,20 @@ function keepOrigins(context: ImportContext): void {
   }
 }
 
-/** `<text>` is modelled only when its children carry no own positioning. */
 function isSimpleText(element: Element): boolean {
-  return Array.from(element.childNodes).every((child) => {
-    if (child.nodeType !== 1) return true
-    const candidate = child as Element
-    if (isNonRenderingChild(candidate)) return true
-    return (
-      isSvgElement(candidate, 'tspan') &&
-      !COMPLEX_TSPAN_ATTRIBUTES.some((name) => candidate.hasAttribute(name))
-    )
-  })
+  return Array.from(element.children).every(
+    (child) =>
+      isNonRenderingChild(child) ||
+      (isSvgElement(child, 'tspan') &&
+        child.attributes.length === 0 &&
+        child.children.length === 0),
+  )
 }
 
 function simpleTextContent(element: Element): string {
   return Array.from(element.childNodes)
     .map((child) => {
-      if (child.nodeType === 3) return child.nodeValue ?? ''
+      if (child.nodeType === 3 || child.nodeType === 4) return child.nodeValue ?? ''
       if (child.nodeType === 1 && !isNonRenderingChild(child as Element))
         return child.textContent ?? ''
       return ''
@@ -337,7 +351,6 @@ function reportUnsupportedChildren(element: Element, context: ImportContext): vo
 /** Attributes that identify an element; no CSS declaration may overwrite them. */
 const NEVER_BAKED = new Set(['id', 'class'])
 
-/** `<text>` is modelled only when its children carry no own positioning (see `isSimpleText`). */
 function isModelledElement(element: Element): boolean {
   const tag = element.localName
   return (
@@ -374,7 +387,8 @@ function bakeElementStyle(element: Element, context: ImportContext, quiet: Warni
   for (const [property, value] of Object.entries(matched)) {
     if (property in inline || NEVER_BAKED.has(property)) continue
     if (geometry && (geometry.has(property) || GEOMETRY_PROPERTIES.has(property))) continue
-    if (isUnsafeAttribute(property, value)) context.preservation.scriptStripped = true
+    if (isUnsafeAttribute(property, value))
+      context.preservation.stripped.add(strippedKey(property, value))
     else if (XML_NAME.test(property)) element.setAttribute(property, value)
     else remainder.push(`${property}:${value}`)
   }
@@ -442,7 +456,7 @@ function* importElement(
 ): Generator<void, string | null> {
   // Namespace-agnostic: an `<h:script>` in the content tree is dropped like an SVG one.
   if (element.localName === 'script') {
-    context.preservation.scriptStripped = true
+    context.preservation.stripped.add('io.svg.scriptStripped')
     return null
   }
   if (isDefinitionElement(element)) {
@@ -451,7 +465,7 @@ function* importElement(
   }
 
   const tag = element.localName
-  const modelled = isModelledElement(element)
+  const modelled = isModelledElement(element) && !context.keptOriginals.has(element)
   const id = nodeId(element, context)
   if (!modelled) {
     const foreign = foreignNodeFromElement(context.preservation, element, id)
@@ -643,7 +657,7 @@ function* importElement(
     const source = element.getAttribute('href') ?? element.getAttribute('xlink:href') ?? ''
     const href = isSafeImageHref(source) ? source : ''
     const web = href !== source && isWebAddress(source)
-    if (href !== source && !web) context.preservation.scriptStripped = true
+    if (href !== source && !web) context.preservation.stripped.add('io.svg.scriptStripped')
     node = createImage({
       ...common,
       ...(web ? { attrs: { ...attrs, [WEB_ADDRESS]: source } } : {}),
@@ -745,6 +759,8 @@ export function* importSvgSteps(
     offsets: new Map(),
     definitions: [],
     takenOver: new Set(),
+    cloned: new Set(),
+    keptOriginals: new Set(),
     documentIds: collectDocumentIds(root),
     nextLayerId: 0,
     matched: stylesheet.matched,
@@ -761,6 +777,7 @@ export function* importSvgSteps(
   readGradients(root, context)
   yield
   yield* bakeStyleSheet(context)
+  readClones(context, { x: size.minX, y: size.minY }, isModelledElement)
 
   const rootAttributes = collectRootAttributes(root)
   const rootStyle = readStyle(
@@ -867,11 +884,18 @@ export function* importSvgSteps(
       { count: context.hoistedCount },
     )
   }
-  if (preservation.scriptStripped) {
+  if (preservation.stripped.has('io.svg.scriptStripped')) {
     pushWarning(
       warnings,
       'Scripts and event handlers were removed from the imported markup.',
       'io.svg.scriptStripped',
+    )
+  }
+  if (preservation.stripped.has('io.svg.outsideStripped')) {
+    pushWarning(
+      warnings,
+      'Parts of the drawing that load from outside the file, such as a picture named in a style, were removed.',
+      'io.svg.outsideStripped',
     )
   }
   if (preservation.scriptPreserved) {

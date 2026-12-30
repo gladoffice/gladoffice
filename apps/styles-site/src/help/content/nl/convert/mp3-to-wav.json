@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Het geluid zoals de MP3 decodeert, zonder extra verlies."
+      "text": "Het gedecodeerde geluid in de gekozen bitdiepte."
     },
     {
       "text": "De samplefrequentie van de MP3, zoals 44.1 of 48 kHz."

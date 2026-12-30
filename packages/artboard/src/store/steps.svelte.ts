@@ -233,6 +233,11 @@ export class Steps {
   gestureChanged = (start = this.gestureStart) =>
     !!start && !sameTree({ ...this.doc, updatedAt: start.updatedAt }, start)
 
+  /** Undo has something to take back; `doc` is read first, as the gesture's start is no state */
+  get canUndo(): boolean {
+    return this.past.length > 0 || (this.doc !== this.gestureStart && this.gestureChanged())
+  }
+
   undo() {
     if (this.#textHistory(false)) return
     // what is open is the step to take back

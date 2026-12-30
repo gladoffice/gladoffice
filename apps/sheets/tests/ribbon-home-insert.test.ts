@@ -17,7 +17,11 @@ import {
 import { buildEditFixture } from './fixture-builder'
 import { toSaveVisualAdds } from '../src/renderer/edit-journal-visuals'
 import { runCellsChoice } from '../src/renderer/insert-delete-cells'
-import type { VisualActionContext } from '../src/renderer/visual-actions'
+import {
+  handleInsertChart,
+  handleInsertPivotChart,
+  type VisualActionContext,
+} from '../src/renderer/visual-actions'
 import type { DataToolsContext } from '../src/renderer/data-tools-actions'
 import { handleRibbonCommand, type RibbonCommandContext } from '../src/renderer/ribbon-actions'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
@@ -168,6 +172,17 @@ describe('Insert › Charts', () => {
         ['Q3', 7, 8],
       ])
 
+  it('a chart read that outlives its workbook adds nothing', async () => {
+    const f = fixture()
+    data(f)
+    f.select('A1:C4')
+    const ctx = f.ribbon.visualContext()
+    const pending = handleInsertChart(ctx, 'column')
+    ctx.lazyWorkbookRef.current = null
+    await pending
+    expect(f.state.editJournal.visualAdds).toHaveLength(0)
+  })
+
   it.each([
     ['column', ['barChart'], 'col'],
     ['bar', ['barChart'], 'bar'],
@@ -274,6 +289,17 @@ describe('Insert › PivotChart', () => {
     })
     f.state.pivotDefinitions.set(PIVOT_PATH, parsePivotDefinition(PIVOT_XML, CACHE_XML) as never)
   }
+
+  it('a PivotChart read that outlives its workbook adds nothing', async () => {
+    const f = fixture()
+    withPivot(f)
+    f.select('E2')
+    const ctx = f.ribbon.visualContext()
+    const pending = handleInsertPivotChart(ctx, 'column')
+    ctx.lazyWorkbookRef.current = null
+    await pending
+    expect(f.state.editJournal.visualAdds).toHaveLength(0)
+  })
 
   it.each([
     ['column', ['barChart'], 'col'],

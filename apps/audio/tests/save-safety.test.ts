@@ -8,6 +8,8 @@ import { unzipSync } from 'fflate'
 import { flushSync } from 'svelte'
 import type { OfficeFile } from '@gladoffice/platform'
 import { AudioDoc, readWav } from '@gladoffice/audio-core'
+import { writeSoundInfo } from '@gladoffice/audio-core/sound-write'
+import { soundInfo } from '@gladoffice/audio-core/tags-file'
 import {
   RATE,
   applyEffect,
@@ -171,9 +173,30 @@ describe('saves that must not be lost', () => {
     const saved = await ui.handle!.save()
     expect(saved.bytes).toBe(file.bytes)
     expect(saved.notices).toContain(
-      'Labels are kept only in WAV files; this file was saved without them.',
+      'The labels as they are now are not in this file. To keep them, save it as WAV, FLAC or a .gladaudio project.',
     )
     expect(encodeMp3).not.toHaveBeenCalled()
+  })
+
+  it("an MP3's chapters are its labels, and a sound edit saves them where they are now", async () => {
+    const file = mp3File()
+    const labels = [
+      { id: 'l1', at: 0, end: 4000, text: 'One' },
+      { id: 'l2', at: 4000, end: 8000, text: 'Two' },
+    ]
+    const marked = { labels, sampleRate: 8000, length: 8000 }
+    const { bytes } = writeSoundInfo(file.bytes, {}, { toSource: false, marked })
+    await open({ ...file, bytes })
+    // as they were: the file as it is, and nothing to say
+    expect(await ui.handle!.save()).not.toHaveProperty('notices')
+    // the encoder's file: a whole frame, as four bytes alone are no MP3 to tag
+    encodeMp3.mockResolvedValueOnce(file.bytes.slice())
+    click('toolbar.addTrack')
+    const saved = await ui.handle!.save()
+    expect(soundInfo(saved.bytes).chapters).toEqual([
+      { at: 0, end: 0.5, text: 'One' },
+      { at: 0.5, end: 1, text: 'Two' },
+    ])
   })
 
   it('a sound edit saved into an MP3 keeps its bitrate', async () => {

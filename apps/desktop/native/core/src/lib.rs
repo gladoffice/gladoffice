@@ -28,6 +28,8 @@ pub mod start_folder;
 pub mod user_path;
 #[cfg(feature = "shell")]
 pub mod atomic_save;
+#[cfg(all(feature = "shell", unix))]
+mod atomic_save_unix;
 #[cfg(feature = "shell")]
 pub use atomic_save::write_atomically;
 

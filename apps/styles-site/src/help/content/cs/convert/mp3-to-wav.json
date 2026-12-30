@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Zvuk tak, jak se dekóduje z MP3, bez dalších ztrát."
+      "text": "Dekódovaný zvuk ve zvolené bitové hloubce."
     },
     {
       "text": "Vzorkovací frekvence MP3, například 44,1 nebo 48 kHz."

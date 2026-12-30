@@ -391,7 +391,7 @@ impl<'a> Model<'a> {
                     }
                 }
             };
-            return CalcResult::String(s.trim().to_owned());
+            return CalcResult::String(s.split(' ').filter(|word| !word.is_empty()).collect::<Vec<_>>().join(" "));
         }
         CalcResult::new_args_number_error(cell)
     }
@@ -572,12 +572,12 @@ impl<'a> Model<'a> {
                     }
                     v.floor() as usize
                 }
-                CalcResult::Boolean(_) | CalcResult::String(_) => {
-                    return CalcResult::Error {
-                        error: Error::VALUE,
-                        origin: cell,
-                        message: "Expecting number".to_string(),
-                    };
+                value @ (CalcResult::Boolean(_) | CalcResult::String(_)) => {
+                    match self.cast_to_number(value, cell) {
+                        Ok(n) if n >= 0.0 => n as usize,
+                        Ok(_) => return CalcResult::new_error(Error::VALUE, cell, "Negative length".into()),
+                        Err(e) => return e,
+                    }
                 }
                 error @ CalcResult::Error { .. } => return error,
                 CalcResult::Range { .. } => {
@@ -654,12 +654,12 @@ impl<'a> Model<'a> {
                     }
                     v.floor() as usize
                 }
-                CalcResult::Boolean(_) | CalcResult::String(_) => {
-                    return CalcResult::Error {
-                        error: Error::VALUE,
-                        origin: cell,
-                        message: "Expecting number".to_string(),
-                    };
+                value @ (CalcResult::Boolean(_) | CalcResult::String(_)) => {
+                    match self.cast_to_number(value, cell) {
+                        Ok(n) if n >= 0.0 => n as usize,
+                        Ok(_) => return CalcResult::new_error(Error::VALUE, cell, "Negative length".into()),
+                        Err(e) => return e,
+                    }
                 }
                 error @ CalcResult::Error { .. } => return error,
                 CalcResult::Range { .. } => {
@@ -1059,7 +1059,7 @@ impl<'a> Model<'a> {
         node: &Node,
         cell: CellReferenceIndex,
     ) -> Result<Delimiters, CalcResult> {
-        match self.evaluate_node_in_context(node, cell) {
+        match self.array_argument(node, cell) {
             CalcResult::Range { left, right } => {
                 let count =
                     (right.row - left.row + 1) as i64 * (right.column - left.column + 1) as i64;
@@ -1080,6 +1080,7 @@ impl<'a> Model<'a> {
                 let mut list = Vec::new();
                 for value in rows.into_iter().flatten() {
                     list.push(match value {
+                        ArrayNode::Empty => String::new(),
                         ArrayNode::String(s) => s,
                         ArrayNode::Number(f) => format!("{f}"),
                         ArrayNode::Boolean(b) => if b { "TRUE" } else { "FALSE" }.to_string(),
@@ -1161,7 +1162,7 @@ impl<'a> Model<'a> {
         // ignore_empty is TRUE (`TEXTJOIN({",","/"},TRUE,"a","","b")` is `a,b`)
         let mut joined = Joined::default();
         for arg in &args[2..] {
-            let piece = match self.evaluate_node_in_context(arg, cell) {
+            let piece = match self.array_argument(arg, cell) {
                 CalcResult::Number(value) => Some(format!("{value}")),
                 CalcResult::Range { left, right } => {
                     if left.sheet != right.sheet {
@@ -1241,12 +1242,22 @@ impl<'a> Model<'a> {
                 }
                 CalcResult::EmptyCell => Some(String::new()),
                 CalcResult::EmptyArg => None,
-                CalcResult::Array(_) => {
-                    return CalcResult::Error {
-                        error: Error::NIMPL,
-                        origin: cell,
-                        message: "Arrays not supported yet".to_string(),
+                array @ CalcResult::Array(_) => {
+                    let grid = match self.grid_of(&array, cell) {
+                        Ok(grid) => grid,
+                        Err(e) => return e,
+                    };
+                    for value in grid.into_iter().flatten() {
+                        let piece = match self.cast_to_string(value, cell) {
+                            Ok(s) => s,
+                            Err(e) => return e,
+                        };
+                        if ignore_empty && piece.is_empty() { continue; }
+                        if let Err(e) = self.textjoin_push(&mut joined, &delimiters, &piece, cell) {
+                            return e;
+                        }
                     }
+                    None
                 }
             };
             let Some(piece) = piece else { continue };

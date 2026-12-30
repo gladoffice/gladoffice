@@ -17,6 +17,7 @@ import {
   appendRawElements,
   buildTableGridXml,
   createBlankPptx,
+  ensureRunLinkRels,
   insertBlankSlide,
   openPptx,
   savePptx,
@@ -91,8 +92,16 @@ function addFullPageImage(
   })
 }
 
-function addTextBlock(slide: Slide, block: TextBlock, m: PageMapper): void {
+function addTextBlock(
+  opened: OpenedPptx,
+  slideIndex: number,
+  block: TextBlock,
+  m: PageMapper,
+): void {
+  const slide = opened.deck.slides[slideIndex]!
   if (block.lines.length > 0) {
+    const paragraphs = [textBlockParagraph(block, m.scale)]
+    ensureRunLinkRels(opened, slideIndex, paragraphs)
     const widthPt = Math.max(1, rectWidth(block.box)) * m.scale
     const padPt = Math.max(WRAP_PAD_MIN_PT, widthPt * WRAP_PAD_RATIO)
     const offset = m.rect(block.box)
@@ -103,7 +112,7 @@ function addTextBlock(slide: Slide, block: TextBlock, m: PageMapper): void {
     addElement(slide, {
       kind: 'textbox',
       offset,
-      paragraphs: [textBlockParagraph(block, m.scale)],
+      paragraphs,
       bodyPr: { wrap: 'none', anchor: 't', insetsEmu: { l: 0, t: 0, r: 0, b: 0 } },
     })
   }
@@ -248,15 +257,17 @@ function emitPage(
     if (block.kind === 'image') {
       if (!isBehind(block)) addImageAt(opened, slideAt(), block, m.rect(block.box))
     } else if (block.kind === 'table') {
-      const xml = buildTableGridXml(slideAt(), tableGridOptions(block, m))
-      appendRawElements(opened, slideIndex, [xml])
+      const grid = tableGridOptions(block, m)
+      const paragraphs = grid.cells.flat().flatMap((cell) => cell.paragraphs ?? [])
+      ensureRunLinkRels(opened, slideIndex, paragraphs)
+      appendRawElements(opened, slideIndex, [buildTableGridXml(slideAt(), grid)])
     } else {
-      addTextBlock(slideAt(), block, m)
+      addTextBlock(opened, slideIndex, block, m)
     }
   }
 
   for (const note of page.footnotes ?? []) {
-    for (const block of note.blocks) addTextBlock(slideAt(), block, m)
+    for (const block of note.blocks) addTextBlock(opened, slideIndex, block, m)
   }
 }
 

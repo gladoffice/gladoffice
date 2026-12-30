@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /**
  * PDF link annotations → docx hyperlinks (genoffice#1096): URI actions become
  * external relationships, in-document GoTo destinations become anchors on a
@@ -178,14 +176,14 @@ describe('link annotations', () => {
     const zip = await JSZip.loadAsync(result.docx)
     const xml = await zip.file('word/document.xml')!.async('string')
     expect(xml).toContain('<w:hyperlink w:anchor="_pdfpage2"')
-    const paras = xml.split(/<w:p[ >]/).filter((p) => p.includes('w:name="_pdfpage2"'))
+    const paras = xml.split('<w:p>').filter((p) => p.includes('w:name="_pdfpage2"'))
     expect(paras).toHaveLength(1)
     expect(paras[0]).toContain('<w:pageBreakBefore/>')
     expect(paras[0]).not.toContain('Third page body')
     const bookmarkAt = xml.indexOf('w:name="_pdfpage2"')
     expect(bookmarkAt).toBeGreaterThan(xml.indexOf('See the blank landscape page'))
     expect(bookmarkAt).toBeLessThan(xml.indexOf('Third page body'))
-    const third = xml.split(/<w:p[ >]/).find((p) => p.includes('Third page body'))!
+    const third = xml.split('<w:p>').find((p) => p.includes('Third page body'))!
     expect(third).toContain('<w:pageBreakBefore/>')
   })
 })

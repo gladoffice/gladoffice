@@ -6,7 +6,9 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
+import { isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
+import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
+import { linkedHtml, notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
 import { hasWords, isWritten, type LeftOut } from './page-words'
 
 /** The same serialized document and resources, inline or laid out as a website folder. */
@@ -113,6 +115,8 @@ const UNWRAP_CLASSES = new Set([
   'doc-comment-flash',
   // Toggle Field Codes: the export has the result, not the code
   'doc-field-result-hidden',
+  // a stop without width fits the lines of our page only
+  'doc-cjkhang',
 ])
 
 const KEEP_ATTRS = ['href', 'src', 'alt', 'title', 'colspan', 'rowspan', 'dir', 'lang', 'target']
@@ -295,6 +299,7 @@ const STYLE_ELEMENTS: Record<string, { from: string; tag: string; className?: st
 
 function emitTag(el: Element, cs: CSSStyleDeclaration): string {
   const tag = el.tagName.toLowerCase()
+  if (tag === 'td' && el.parentElement?.dataset.repeatHeader === '1') return 'th'
   if (tag in TAG_DISPLAY) return tag
   const d = cs.display
   return d.startsWith('inline') || d === 'contents' ? 'span' : 'div'
@@ -324,6 +329,11 @@ function styleDecls(cs: CSSStyleDeclaration, o: StyleOpts): string[] {
     if (o.parent ? o.parent.getPropertyValue(p) === v : INITIAL[p] === v) continue
     if (p === 'font-family') v = v.replace(INTERNAL_FONTS, '')
     out.push(`${p}:${v}`)
+  }
+  if (o.tag === 'th') {
+    // A browser centres and bolds headers even when the source cell inherits both properties.
+    if (cs.fontWeight === o.parent?.fontWeight) out.push('font-weight:inherit')
+    if (cs.textAlign === o.parent?.textAlign) out.push('text-align:inherit')
   }
   const bidi = cs.unicodeBidi
   if (BIDI_KEEP.has(bidi) && o.parent?.unicodeBidi !== bidi) out.push(`unicode-bidi:${bidi}`)
@@ -470,7 +480,9 @@ function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean
   const win = root.ownerDocument.defaultView
   if (!win) return ''
   const styleElement = (el: Element) => {
-    const id = builtInStyleId(el.getAttribute('data-style'), opts.styles)
+    const style = el.getAttribute('data-style')
+    const code = isCodeStyle(style, opts.styles)
+    const id = code ? 'HTMLPreformatted' : builtInStyleId(style, opts.styles)
     const element = id ? STYLE_ELEMENTS[id] : undefined
     return element && element.from === el.tagName.toLowerCase() ? element : undefined
   }
@@ -591,7 +603,8 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
     return
   }
   const semantic = styleElement(el)
-  const tag = semantic?.tag ?? emitTag(el, cs)
+  const level = shownHeadingLevel(el)
+  const tag = level ? `h${level}` : (semantic?.tag ?? emitTag(el, cs))
   const positioned = cs.position === 'absolute' || cs.position === 'fixed'
   let decls = styleDecls(cs, {
     parent: parentCs,
@@ -652,7 +665,12 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   }
   const style = decls.length ? ` style="${escapeMarkup(decls.join(';'))}"` : ''
   if (VOID_TAGS.has(tag)) {
-    out.push(`<${tag}${attrs.join('')}${style}>`)
+    const html = `<${tag}${attrs.join('')}${style}>`
+    out.push(
+      tag === 'img'
+        ? linkedHtml(html, el.closest<HTMLElement>('[data-image-href]')?.dataset.imageHref)
+        : html,
+    )
     return
   }
   // the bookmarks starting here, for the links to them
@@ -697,5 +715,7 @@ function pseudo(
   })
   const decls = walk.book ? bookDecls(own, elCs) : own
   const style = decls.length ? ` style="${escapeMarkup(decls.join(';'))}"` : ''
-  return `<span${style}>${escapeMarkup(text)}</span>`
+  // only the look sets a heading's number apart from its words, which a book's contents lack
+  const gap = shownHeadingLevel(el) && !/\s$/.test(text) ? ' ' : ''
+  return `<span${style}>${escapeMarkup(text)}${gap}</span>`
 }

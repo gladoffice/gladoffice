@@ -56,12 +56,13 @@
     {
       "glyph": "image-minus",
       "title": "Remove an image's background",
-      "text": "**Remove background** on an image's toolbar or right-click menu opens a dialog with two methods. **One-click remove** finds the subject with a small built-in model (U²-Net) and makes the rest transparent; **By color** clears a colour you click, with a tolerance. The first one-click remove downloads about 5 MB, the model and its runtime, from GladOffice's own site, and later ones work without a connection.",
+      "text": "**Remove background** on an image's toolbar or right-click menu opens a dialog with two methods. **One-click remove** finds the subject with a small built-in model (U²-Net) and makes the rest transparent; **By color** clears a colour you click, with a tolerance. The first one-click remove downloads about 5 or 7 MB, the model and its runtime, from GladOffice's own site, and later ones work without a connection.",
       "src": [
         "docs/spec/editors/design-slide-tools.md › Remove Background (Slides P3)",
         "packages/cutout/src/locales/en.ts oneClick byColor tolerance firstUse",
         "packages/artboard/src/components/toolbar/ImageControls.svelte",
-        "docs/spec/architecture.md › Heavy files on use (cutout/<hash>/, ort/<hash>/)"
+        "docs/spec/architecture.md › Heavy files on use (cutout/<hash>/, ort/<hash>/)",
+        "packages/cutout/src/RemoveBackgroundDialog.svelte firstUseSize"
       ]
     },
     {
@@ -140,14 +141,17 @@
     {
       "h2": "Saving and exporting",
       "paragraphs": [
-        "Each page becomes one PDF page, sized at 96 pixels to the inch, so an A4 or US Letter design is a real A4 or Letter page. Text is real, selectable text in its own font when the font can be embedded; otherwise it is part of the page image, and the notice names the font. Links stay clickable.",
-        "HTML and SVG exports embed the font files they need."
+        "Each page becomes one PDF page, sized at 96 pixels to the inch, so an A4 or US Letter design is a real A4 or Letter page. Text is selectable unless another element covers it or its font cannot be embedded. The notice names missing fonts. Links stay clickable.",
+        "HTML and SVG exports embed the fonts they can and name the others."
       ],
       "src": [
         "packages/artboard/src/export/pdf.ts exportPdf, PX_TO_PT",
         "docs/spec/editors/design.md › PDF and print page size",
         "docs/spec/editors.md › Design › Fonts",
-        "docs/spec/fonts.md › Exports"
+        "docs/spec/fonts.md › Exports",
+        "packages/artboard/src/export/pdf.ts coveredLeaves, onMissingFonts",
+        "packages/artboard/src/export/html/bundle.ts onMissingFonts",
+        "packages/artboard/src/export/svg.ts onMissingFonts"
       ]
     },
     {

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Op documentation, parsed from `prompts/ops/*.md` — the single source every
  * AI surface consumes, kept out of both prompt and handler so it cannot
@@ -22,6 +24,7 @@
  * The files are inlined at build time (`?raw`); nothing is read from disk at
  * runtime, in the main process or the renderer.
  */
+import { withOurGuide } from './glad/guide'
 import textMd from './prompts/ops/text.md?raw'
 import elementMd from './prompts/ops/element.md?raw'
 import insertMd from './prompts/ops/insert.md?raw'
@@ -154,7 +157,7 @@ function parseGroup(group: OpGroup, md: string): { docs: Record<string, OpDoc>; 
   return { docs, guide: { group, title, summary, content: md } }
 }
 
-const parsed = GROUP_ORDER.map((g) => parseGroup(g, SOURCES[g]))
+const parsed = GROUP_ORDER.map((g) => parseGroup(g, withOurGuide(g, SOURCES[g])))
 
 export const OP_DOCS: Record<string, OpDoc> = Object.assign({}, ...parsed.map((p) => p.docs))
 

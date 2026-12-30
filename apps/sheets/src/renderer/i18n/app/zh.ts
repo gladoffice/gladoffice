@@ -181,7 +181,7 @@ export const zh = {
   appWorkbookNotReady: '工作簿未就绪。',
   appOpenWorkbookFirst: '请先打开工作簿。',
   appOpenXlsxFirst: '请先打开XLSX文件。',
-  appPivotCreated: '已在{cell}创建透视表——保存时写入文件，保存后即可使用切片器、日程表和刷新。',
+  appPivotCreated: '已在{cell}创建数据透视表。',
   appPivotCreateFailed: '创建数据透视表失败。',
   appPutCursorInPivot: '请先把光标放在要编辑的透视表输出区内。',
   appPivotNoCacheDef: '该透视表缺少缓存定义，无法编辑。',
@@ -264,9 +264,10 @@ export const zh = {
     '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。可通过撤销恢复这些值。',
   appMergeClearedNoUndo:
     '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。此操作规模过大，无法撤销。',
-  appPivotSheetNoStructural: '该工作表含数据透视表——暂不支持结构变更。',
+  appPivotSheetNoStructural:
+    '该工作表上的数据透视表不会随其单元格一起移动——这里不能插入或删除行和列，也不能合并单元格。请在没有数据透视表的工作表上进行更改，例如在数据的副本上。',
   appPivotSourceNoStructural:
-    '数据透视表的数据来自该工作表——这里不能插入或删除行、列和单元格。请直接修改单元格里的值，或在另一个工作表里处理副本。',
+    '数据透视表的数据来自该工作表——这里可以插入行，但不能插入列和单元格，也不能删除任何内容。请直接修改单元格里的值，或在另一个工作表里处理副本。',
   appSaveErrPivotSourceShift:
     '数据透视表的数据来自一个行或列被插入或删除过的工作表——这样无法保存。请先撤销这些改动，再保存。',
   appSaveSerializeFailed: '无法保存工作簿；你的改动仍保留在打开的文档中',
@@ -282,7 +283,7 @@ export const zh = {
   appDialogCancel: '取消',
   appPivotSheetNoMove: '该工作表含数据透视表——暂不支持移动区域。',
   appMergeOverTable: '所选区域位于Excel表格内——暂不支持合并表格中的单元格。',
-  appTableFilterNoEdit: '该工作表的筛选属于Excel表格——编辑后暂时无法保存。',
+  appTableFilterNoEdit: '该筛选属于Excel表格——对它的这项更改暂时无法保存。',
   appAutofillStreaming: '暂不允许向仍在流式加载的区域自动填充。',
   appDvNeedsIndexed: '编辑数据验证需要该工作表先完成索引——稍后再试。',
   appPivotSheetNoDuplicate: '该工作表含数据透视表——暂不支持复制该表。',
@@ -290,6 +291,7 @@ export const zh = {
   appDuplicateVisuals:
     '保存工作簿并重新打开后，副本会显示其图表、图片和形状，内容与文件中现有的一致。',
   appDuplicateScopedNames: '该工作表含表级定义名称——暂不支持复制该表。',
+  appDuplicateNeedsFullLoad: '复制工作表需要完整加载模式——这个工作簿太大，只做了流式加载。',
   appMoveRowsColsUnsaved: '整列移动暂时无法保存到导入的工作簿——整行移动已支持。',
   // Preview / apply / undo
   appNoWorkbookOpen: '当前没有打开的工作簿。',
@@ -297,6 +299,12 @@ export const zh = {
   appDvListFromRange: '列表（来自区域{range}）',
   appDvListTooLong:
     '各选项合计超过{max}个字符，Excel无法打开这样的文件。请将选项填入单元格，然后选择该区域。',
+  appDvListChoice:
+    '在Excel列表中，选项不能包含逗号，也不能以=开头。请将选项填入单元格，然后选择该区域。',
+  appDvListLeftOut:
+    'Excel无法保存这些下拉列表的选项，因此保存的文件在以下位置没有下拉列表：{places}。请将选项填入单元格，然后选择该区域。',
+  appDvMultipleSaved:
+    'Excel列表的每个单元格只能选择一项，因此以下位置已保存为普通下拉列表：{places}。',
   appDvMessageTooLong: '消息最多可包含{max}个字符，与Excel相同。超出部分不会保留。',
   appRuleBrokenRef: '引用已失效（#REF!），此规则永不生效',
   appApplyTxFailed: '无法应用该事务。',
@@ -326,8 +334,10 @@ export const zh = {
   appPictureInserted: '图片已插入——保存时写入文件（⌘S）。',
   // Tables
   appTableNeedsRows: '表格需要一行表头加至少一行数据。',
+  appTableTotalsRow: '不能删除或移动表格的汇总行。',
+  appTableMoveAcrossSheets: 'Sheets无法将此表格移到其他工作表。请使用“复制”，以保留原表格。',
   appTableTooWide: '表格最多1,000列。',
-  appTableNameUsed: '表名“{name}”本次会话已使用过。',
+  appTableNameUsed: '此工作簿中已有名为“{name}”的表格或名称。',
   appTableOverlapsSession: '该区域与本次会话创建的表格“{name}”重叠。',
   appTableOverlapsFilter:
     '该区域与工作表的自动筛选（{range}）重叠——请先关闭筛选；表格自带筛选按钮。',
@@ -351,7 +361,7 @@ export const zh = {
   appPivotOverlapSource: '数据透视表会与其源数据重叠。请选择其他目标单元格。',
   appPivotOverlapExisting: '透视表输出区会与目标工作表上已有的透视表重叠。',
   appPivotOverlapSession: '透视表输出区会与本次会话创建的透视表“{name}”重叠。',
-  appPivotNameUsed: '透视表名“{name}”本次会话已使用过。',
+  appPivotNameUsed: '此工作簿中已有名为“{name}”的数据透视表。',
   // Formulas / subtotal / consolidate
   appActiveCellFallback: '活动单元格',
   appFormulaStartsEquals: '公式要以“=”开头。',
@@ -434,6 +444,8 @@ export const zh = {
   appAutofnInserted: '已在选区下方插入{fn}。',
   appSortedCustom: '已按自定义级别排序。',
   appDedupeNeedsFullLoad: '删除重复项需要完整加载模式——这个工作簿太大，只做了流式加载。',
+  appCellPicturesNoMove: '此操作只移动值，放置在单元格中的图片会丢失。请选择不含这些图片的区域。',
+  appCellPicturesNoCopy: '单元格中的图片不会被复制。请使用剪切和粘贴来移动它们。',
   appDedupeSelectRows: '请先选中要查重的行。',
   appNoDuplicates: '所选范围没有重复行。',
   appDuplicatesRemoved: '已删除{count}个重复行。',
@@ -535,15 +547,13 @@ export const zh = {
   appSavingAs: '正在保存为{format}…',
   appThreadsBecameNotes: '已编辑的对话式批注已另存为注释，不含日期和“已解决”标记：{count}',
   appFormulaTooLong: 'Excel的公式最多包含8,192个字符。此公式未输入。',
+  appFormulaNoTable: '此处[ ]中的列需要写明所属表格的名称，例如Items[@Cost]。公式已作为文本输入。',
   appCellTextCut: 'Excel的一个单元格最多容纳32,767个字符。文本已在此处截断，其内部的格式未保留。',
   appHfTooLong: '左、中、右三部分连同域代码合计最多255个字符。请缩短其中一部分。',
   appSaveErrAt:
     '工作簿未保存，因为Excel文件无法容纳{place}处的内容。请修改或撤销该内容，然后重新保存。',
   appSaveFailed: '无法保存工作簿。',
   appCfRuleUnsaveable: '这种条件格式规则无法保存到xlsx——请换用其他规则类型。',
-  appSaveErrX14Dv: '这个工作表带有扩展(x14)数据验证，暂不支持编辑它的验证规则。',
-  appSaveErrMultiSelectList: '多选列表验证无法保存到xlsx——请先删除该规则再保存。',
-  appSaveErrX14Cf: '该区域带有扩展(x14)条件格式，暂时无法修改。',
   appSaveErrPivotWithSheetOps: '新建的透视表不能和工作表管理改动一起保存——请先保存透视表。',
   appSaveErrPivotWithRowCol: '新建的透视表不能和所在工作表的行列改动一起保存——请先保存透视表。',
   appSaveErrTableWithRowCol: '新建的表格不能和所在工作表的行列改动一起保存——请先保存表格。',
@@ -593,6 +603,7 @@ export const zh = {
   // Loading / recalc status
   appClosureActive: '{count}个公式实时重算（闭包模式）；其余部分按需流式加载。',
   appRecalcPartial: '公式已按你的编辑重算——{count}个保留了缓存值（回退引擎不支持的函数）。',
+  appHeldValues: '部分公式显示的是Excel上次计算的值。Excel打开保存的文件时会重新计算这些公式。',
   appRecalcDone: '公式已按你的编辑重算（{count}个单元格，引擎回退）。',
   appIndexing: '正在索引{name}：{rows}行就绪。',
   appStreamingRows: '正在流式加载{name}：{rows}行可用。',
@@ -635,6 +646,7 @@ export const zh = {
   appTabFormulas: '公式',
   appTabData: '数据',
   appTabReview: '审阅',
+  appRibbonTabs: '功能区选项卡',
   appRibbonCollapse: '折叠功能区',
   appRibbonExpand: '展开功能区',
   appTabView: '视图',

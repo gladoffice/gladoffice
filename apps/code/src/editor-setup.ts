@@ -14,6 +14,7 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search'
 import { bracketMatching, indentOnInput, syntaxHighlighting } from '@codemirror/language'
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
+import { literalSearch } from './literal-search'
 import { codeHighlight, codeTheme } from './theme'
 
 /** `before`: keys that win over the shared ones (a caller's Print or Save). */
@@ -33,6 +34,7 @@ export function editorSetup(before: Parameters<typeof keymap.of>[0] = []): Exten
     highlightActiveLine(),
     highlightSelectionMatches(),
     search({ top: true }),
+    literalSearch,
     syntaxHighlighting(codeHighlight),
     codeTheme,
     keymap.of([

@@ -11,11 +11,11 @@
     },
     {
       "label": "Gambar terbesar",
-      "text": "4096 px pada sisi terpanjang. Gambar yang lebih besar diperkecil saat dibuka."
+      "text": "Chrome dan Edge desktop mendukung hingga 8192 px per sisi dan total 50 megapiksel. Di tempat lain batasnya 4096 px per sisi. Gambar yang lebih besar diperkecil saat dibuka."
     },
     {
       "label": "Gambar baru",
-      "text": "Di kartu awal, atur lebar dan tinggi (hingga 4096 px atau pilih salah satu dari lima preset) dan gunakan latar putih atau transparan."
+      "text": "Di kartu awal, atur lebar dan tinggi (hingga batas di atas, atau pilih salah satu dari lima preset) dan gunakan latar putih atau transparan."
     },
     {
       "label": "Pembesaran",
@@ -134,19 +134,19 @@
           "text": "Untuk [JPEG](formats/jpg), [WebP](formats/webp), dan [AVIF](formats/avif), kualitas dapat diatur dari 1 hingga 100. Nilai awalnya 90, atau 60 untuk AVIF. JPEG disimpan dengan latar putih karena tidak mendukung transparansi. WebP juga memiliki opsi **Tanpa kehilangan kualitas**."
         },
         {
-          "text": "GladOffice menggunakan pengode miliknya sendiri untuk menyimpan AVIF dan WebP tanpa kehilangan kualitas di semua browser. Untuk WebP dengan kehilangan kualitas, GladOffice menggunakan pengode browser."
+          "text": "AVIF dan WebP tanpa kehilangan kualitas ditulis dengan pengode bawaan di semua browser. WebP dengan kehilangan kualitas memakai pengode browser."
         },
         {
-          "text": "Saat Anda menyimpan sebagai [PSD](formats/psd), semua elemen ini disimpan kembali: teks sebagai lapisan teks Photoshop dan bentuk sebagai lapisan bentuk vektor, disertai salinan dengan semua lapisan digabung menjadi satu untuk program lain. Bayangan teks hanya disimpan dalam pikselnya. Saat teks dibuka kembali, bayangan itu tidak lagi tersedia sebagai pengaturan. Selain PSD dan GIF, semua format menyimpan gambar sesuai tampilannya dengan menggabungkan semua lapisan menjadi satu."
+          "text": "Saat Anda menyimpan sebagai [PSD](formats/psd), semua elemen ini disimpan kembali: teks sebagai lapisan teks Photoshop dan bentuk sebagai lapisan bentuk vektor, disertai salinan dengan semua lapisan digabung menjadi satu untuk program lain. Bayangan teks hanya disimpan dalam pikselnya. Saat teks dibuka kembali, bayangan itu tidak lagi tersedia sebagai pengaturan. GIF, PNG, dan WebP dapat menyimpan animasi. Format lain menggabungkan semua lapisan gambar."
         },
         {
-          "text": "[GIF](formats/gif) mempertahankan durasi setiap frame dan jumlah pengulangan. Tiap frame dapat memuat 16 hingga 256 warna dengan opsi dithering. Jika gambar hanya berisi lapisan biasa, hasilnya adalah GIF berulang dengan satu frame untuk setiap lapisan yang terlihat. Berkas › Ekspor lapisan sebagai gambar… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."
+          "text": "[GIF](formats/gif) mempertahankan durasi setiap frame dan jumlah pengulangan. Tiap frame dapat memuat 16 hingga 256 warna dengan opsi dithering. Menyimpan GIF diam menggabungkan lapisannya kecuali Anda mengatur durasi frame. File › Ekspor lapisan sebagai gambar… menyimpan setiap lapisan gambar sebagai PNG dalam satu ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) tidak dikompresi kecuali Anda memilih LZW atau Deflate di opsi **Kompresi**."
         },
         {
-          "text": "[ICO](formats/ico) memuat gambar pada 16, 32, 48, dan 256 px, masing-masing disesuaikan dalam persegi. [BMP](formats/bmp) memakai 32-bit tanpa kompresi. TGA memakai 32-bit, atau 24-bit tanpa transparansi, dengan pengodean panjang runtun."
+          "text": "Secara bawaan, [ICO](formats/ico) memuat gambar pada 16, 32, 48, dan 256 px, masing-masing disesuaikan dalam persegi. [BMP](formats/bmp) memakai 32-bit tanpa kompresi. TGA memakai 32-bit, atau 24-bit tanpa transparansi, dengan pengodean panjang runtun."
         }
       ]
     },
@@ -162,7 +162,7 @@
       "h2": "Dukungan browser",
       "list": [
         {
-          "text": "HEIC dapat dibuka di Safari, serta Chrome atau Edge pada Windows atau macOS. Firefox dan sebagian besar browser Linux tidak dapat membukanya."
+          "text": "HEIC dapat dibuka di Safari, serta Chrome atau Edge pada Windows atau macOS yang mendukung HEVC. Firefox dan sebagian besar browser Linux tidak dapat membukanya."
         },
         {
           "text": "Safari tidak memiliki pengode WebP, jadi WebP tidak tercantum di Simpan sebagai. WebP yang Anda edit disimpan sebagai PNG di folder yang sama dengan berkas asli."
@@ -205,7 +205,7 @@
   "faq": [
     {
       "q": "Apa yang diunduh oleh Pengisian dengan AI, Hapus latar belakang, dan Kenali teks? Dari mana unduhannya?",
-      "a": "Setiap alat mengunduh berkasnya sendiri dari situs GladOffice pada penggunaan pertama dan menyimpannya di perangkat agar bisa dipakai tanpa koneksi. Hapus sekali klik mengunduh sekitar 5 MB (model U²-Net sebesar 2,4 MB dan lingkungan eksekusinya). Pengisian dengan AI mengunduh sekitar 14 MB untuk model MI-GAN dan lingkungan eksekusi yang sama. Kenali teks mengunduh mesin pengenal dan berkas bahasa pilihan Anda, masing-masing sekitar 0,4 hingga 3 MB. Bilah kemajuan menunjukkan proses unduhan."
+      "a": "Setiap alat mengunduh berkasnya sendiri dari situs GladOffice pada penggunaan pertama dan menyimpannya di perangkat agar bisa dipakai tanpa koneksi. Hapus sekali klik mengunduh sekitar 5 atau 7 MB (model U²-Net sebesar 2,4 MB dan lingkungan eksekusinya). Pengisian dengan AI mengunduh sekitar 14 MB untuk model MI-GAN dan lingkungan eksekusi yang sama. Kenali teks mengunduh mesin pengenal serta berkas bahasa untuk bahasa Inggris dan bahasa pilihan Anda. Bilah kemajuan menunjukkan proses unduhan."
     },
     {
       "q": "Apakah alat AI memerlukan kunci dari penyedia AI?",

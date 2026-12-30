@@ -128,7 +128,11 @@ export class DraftLanding {
     let next: ProseMirrorNode[]
     try {
       next = withHeadingStyles(this.editor, parseHtmlFragment(html, this.numIds)).map((n) =>
-        this.editor.schema.nodeFromJSON({ ...n, attrs: { ...n.attrs, aiChanged: false } }),
+        // no list restarts for a draft: the final fragment sets its numbers when it lands
+        this.editor.schema.nodeFromJSON({
+          ...n,
+          attrs: { ...n.attrs, aiChanged: false, setNumber: null },
+        }),
       )
     } catch {
       return // a half-received formula or table is retried on the next tick

@@ -87,7 +87,7 @@ describe('sheet apply: renames in a batch', () => {
     const other = await part(out, 'xl/worksheets/sheet2.xml')
     expect(other).toContain('location="Archive!B2"')
     expect(other).toMatch(/<formula>Archive!\$B\$2&gt;0<\/formula>/)
-    expect(other).toMatch(/<formula1>Archive!\$B\$2&gt;0<\/formula1>/)
+    expect(other).toMatch(/<xm:f>Archive!\$B\$2&gt;0<\/xm:f>/)
     expect(other).not.toMatch(/table!/)
     const chart = await part(out, 'xl/charts/chart1.xml')
     expect(chart).toMatch(/<c:f>'?Archive'?!\$B\$2:\$B\$3<\/c:f>/)

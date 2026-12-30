@@ -498,7 +498,7 @@ describe('slides animations and equations', () => {
     expect(slideXml).toContain('<p:timing>')
     expect(slideXml).toContain('presetClass="entr" presetSubtype="8"')
     expect(slideXml).toContain('<a14:m><m:oMathPara')
-    expect(slideXml).toMatch(/<mc:Fallback><a:r>[\s\S]*<a:t>a\/b<\/a:t>/)
+    expect(slideXml).toMatch(/<mc:Fallback><p:sp>[\s\S]*<a:t>a\/b<\/a:t>/)
 
     const remove = opsFile(dir, 'remove.json', [
       { op: 'removeAnimation', target: { slide: 0 }, seq: 0 },

@@ -302,6 +302,7 @@ export const PDF_APPLY_WARNING_CODES = [
   'redacted_fields_and_notes',
   'redacted_page_became_picture',
   'redacted_text_elsewhere',
+  'save_notice',
 ] as const
 
 const OCR_ROUTE =

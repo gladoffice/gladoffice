@@ -31,12 +31,12 @@
     {
       "glyph": "layout-grid",
       "title": "Tataletak automatik dan titik putus",
-      "text": "Kumpulan dengan tataletak automatik menyusun semula kandungan seperti di web. Apabila anda mengubah elemen pada lebar skrin tablet atau telefon, perubahan itu hanya terpakai pada lebar tersebut. Sembunyikan elemen, ubah susunannya atau tukarkan baris kepada **Baris boleh leret** atau **Akordion**."
+      "text": "Kumpulan dengan tataletak automatik menyusun semula kandungan seperti di web. Pada laman web, perubahan tataletak pada tablet turut terpakai pada telefon kecuali anda mengubahnya di situ. Anda boleh menyembunyikan elemen, mengubah susunannya atau menukar baris kepada **Baris boleh leret** atau **Akordion**."
     },
     {
       "glyph": "scaling",
       "title": "Jadikan halaman responsif",
-      "text": "Satu arahan menukar halaman tetap kepada tataletak automatik. Jika halaman tidak dapat ditukar tanpa mengalihkan reka bentuknya, ia kekal seperti asal dan mesej menyatakannya."
+      "text": "Pada lebar desktop, nyahpilih semuanya dan pilih Jadikan halaman responsif untuk menukar halaman laman web tetap kepada tataletak automatik. Jika halaman tidak dapat ditukar tanpa mengalihkan reka bentuknya, ia kekal seperti asal dan mesej menyatakannya."
     },
     {
       "glyph": "rows-3",
@@ -51,7 +51,7 @@
     {
       "glyph": "file-cog",
       "title": "Tetapan laman web",
-      "text": "Fail › Tetapan laman web… menetapkan **Tajuk laman**, alamat, perihalan, **Imej perkongsian** untuk pratonton pautan, **Favicon** dan bahasa. Eksport menulisnya ke setiap halaman supaya laman anda dipaparkan dengan betul dalam hasil carian dan pautan yang dikongsi. **Hantar borang ke** menentukan destinasi borang melalui POST atau GET."
+      "text": "Fail › Tetapan laman web… menetapkan **Tajuk laman**, alamat, perihalan, **Imej perkongsian** untuk pratonton pautan, **Favicon** dan bahasa. Eksport menulisnya ke setiap halaman supaya laman anda dipaparkan dengan betul dalam hasil carian dan pautan yang dikongsi. **Hantar borang ke** menentukan destinasi borang. Untuk alamat web, pilih POST atau GET."
     },
     {
       "glyph": "sun-moon",
@@ -78,8 +78,8 @@
     {
       "h2": "Menyimpan dan mengeksport",
       "paragraphs": [
-        "Folder laman web ialah ZIP dengan `index.html`, halaman lain, CSS dan JavaScript dikongsi, token reka bentuk serta fon dan imej yang digunakan halaman. Pautan antara fail adalah relatif, jadi laman berfungsi selepas diekstrak. README menerangkan halaman untuk pembangun atau ejen AI.",
-        "Fail HTML tunggal membawa setiap gaya, skrip, fon dan imej dalam satu fail. Setiap halaman menjadi seksyen, dan pautan antara halaman menjadi pautan dalam fail.",
+        "Folder laman web ialah ZIP dengan `index.html`, halaman lain, CSS dan JavaScript dikongsi, token reka bentuk serta imej dan fon yang dapat disertakan. Pautan antara fail adalah relatif, jadi laman berfungsi selepas diekstrak. README menerangkan halaman untuk pembangun atau ejen AI.",
+        "Fail HTML tunggal mengandungi gaya, skrip, imej dan fon yang boleh dibenamkannya. Sesetengah fon mungkin perlu dipasang. Setiap halaman menjadi seksyen, dan pautan antara halaman menjadi pautan dalam fail.",
         "Pilihan **Projek Astro** (di bawah Untuk pembangun) mengeksport laman web yang sama sebagai projek Astro: setiap halaman mempunyai satu fail `.astro`, teks setiap halaman boleh disunting dalam fail JSON, CSS berada dalam `src/styles/`, manakala gambar, fon dan skrip berada dalam `public/`. Jalankan `npm install` dan `npm run dev` untuk membangunkan laman itu, atau `npm run build` untuk membina laman statik.",
         "Saiz halaman dieksport ditentukan oleh CSS sejak paparan pertama, jadi ia tidak melompat apabila skrip berjalan. Halaman dengan tataletak automatik mengalir semula; halaman tanpanya diskalakan mengikut tetingkap. Tandakan **Susun atur tepat** untuk mengeksport setiap halaman piksel demi piksel."
       ]
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "Adakah borang menghantar data ke mana-mana?",
-      "a": "Hanya ke destinasi yang anda tetapkan. Dalam Fail › Tetapan laman web…, masukkan alamat web atau alamat `mailto:` serta kaedah POST atau GET pada **Hantar borang ke**. Borang yang dieksport menghantar data ke alamat itu. Tanpa alamat, tiada apa-apa dihantar. GladOffice tidak menyediakan perkhidmatan borang dan editor tidak pernah menghantar borang."
+      "a": "Hanya ke destinasi yang anda tetapkan. Dalam Fail › Tetapan laman web…, **Hantar borang ke** menerima alamat web (POST atau GET) atau alamat `mailto:` (POST sahaja). Tanpa alamat, borang tidak menghantar apa-apa. GladOffice tidak menyediakan perkhidmatan borang dan editor tidak pernah menghantar borang."
     },
     {
       "q": "Bolehkah saya mereka skrin aplikasi mudah alih?",

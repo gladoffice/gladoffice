@@ -48,7 +48,7 @@
       "text": "Hanya imej yang disimpan dalam Markdown sebagai alamat `data:` dimasukkan ke dalam buku. Imej yang dipautkan melalui laluan fail atau alamat web menjadi teks alternatifnya."
     },
     {
-      "text": "Apabila menggunakan menu Fail, judul buku ialah nama fail. Penukaran kelompok menggunakan tajuk pertama sebagai judul atau menggunakan nama fail apabila tiada tajuk. Tiada pengarang ditetapkan."
+      "text": "Apabila menggunakan menu Fail, judul buku ialah nama fail. Tukar kelompok menggunakan tajuk pertama sebagai judul atau menggunakan nama fail apabila tiada tajuk. Tiada pengarang ditetapkan."
     },
     {
       "text": "Bahasa buku ditetapkan kepada bahasa antara muka GladOffice anda."
@@ -73,7 +73,7 @@
     },
     {
       "q": "Bolehkah saya mengecualikan jadual kandungan?",
-      "a": "Tidak melalui menu Fail. Buku yang dibuat melalui menu itu sentiasa menyenaraikan Tajuk 1 dan 2. Dalam Penukaran kelompok, matikan **Jadual kandungan** di bawah Tetapan › EPUB. Navigasi buku hanya menyenaraikan babnya."
+      "a": "Tidak melalui menu Fail. Buku yang dibuat melalui menu itu sentiasa menyenaraikan Tajuk 1 dan 2. Dalam Tukar kelompok, matikan **Jadual kandungan** di bawah Tetapan › EPUB. Navigasi buku hanya menyenaraikan babnya."
     }
   ],
   "related": [

@@ -475,6 +475,14 @@ describe('Ribbon zoom results', () => {
     expect(f.messages.at(-1)).toBe(t('appZoom', { percent: ratio! * 100 }))
   })
 
+  it('returning to the original zoom leaves no unsaved change', async () => {
+    const { f } = zoomFixture()
+    f.sheet().zoom(1.5)
+    await vi.waitFor(() => expect(f.pending.count).toBe(1))
+    f.sheet().zoom(1)
+    await vi.waitFor(() => expect(f.pending.count).toBe(0))
+  })
+
   it('zoom-to-selection fits a selection away from A1 using its width and height', async () => {
     const { f, scale } = zoomFixture()
     f.select('B3:F12')

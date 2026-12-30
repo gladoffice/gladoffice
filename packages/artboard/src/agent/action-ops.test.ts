@@ -90,6 +90,26 @@ function laidOutSite(): ArtboardDocument {
 }
 
 describe('editor actions', () => {
+  it('resize to the current height keeps text growing', () => {
+    const d = deck()
+    const { height } = el<TextElement>(d, 'title')
+    expect(run([{ op: 'resize', id: 'title', height }], d)).toEqual(d)
+  })
+
+  it('move to the current position leaves layout margins alone', () => {
+    const d = deck()
+    const child = createShape({ id: 'child', x: 0, y: 0 })
+    d.pages[0]!.elements = [createGroup({ children: [child], autoLayout: column })]
+    expect(run([{ op: 'move', id: 'child', dx: 0 }], d)).toEqual(run([], d))
+  })
+
+  it('addPage keeps an in-page link within the duplicate', () => {
+    const d = deck()
+    el<TextElement>(d, 'title').link = { page: d.pages[0]!.id, element: 'box' }
+    const copy = run([{ op: 'addPage', duplicate: 0 }], d).pages[1]!
+    expect(copy.elements[1]!.link).toEqual({ page: copy.id, element: copy.elements[0]!.id })
+  })
+
   it('duplicateElement copies an element with its animation just above it', () => {
     const doc = run([{ op: 'duplicateElement', id: 'box', dx: 40 }])
     const [box, copy] = doc.pages[0]!.elements as ShapeElement[]
@@ -275,6 +295,13 @@ describe('fields the editor sets', () => {
     ).toMatch(/href/)
     const ltr = run([{ op: 'formatParagraphs', id: 'title', rtl: null }], doc)
     expect(el<TextElement>(ltr, 'title').paragraphs![0]!.rtl).toBeUndefined()
+    // the text goes along to the side it starts at, unless the op says where it stands
+    const turned = (align?: 'left') => {
+      const op = { op: 'formatParagraphs', id: 'title', rtl: true, align }
+      const title = el<TextElement>(run([op], ltr), 'title')
+      return title.paragraphs![0]!.align ?? title.align
+    }
+    expect([turned(), turned('left')]).toEqual(['right', 'left'])
   })
 
   it('autofit shrinks text on overflow or lets the box follow its text', () => {
@@ -292,12 +319,16 @@ describe('fields the editor sets', () => {
         id: 'chart',
         threeD: true,
         axisTitles: { value: 'Sales' },
+        dataLabelFmt: '0%',
+        valAxisFmt: '0.0%',
         palette: 'warm',
       },
     ])
     expect(el<ChartElement>(doc, 'chart').chart).toMatchObject({
       threeD: true,
       axisTitles: { value: 'Sales' },
+      dataLabelFmt: '0%',
+      valAxisFmt: '0.0%',
       palette: 'warm',
     })
     const combo = run([

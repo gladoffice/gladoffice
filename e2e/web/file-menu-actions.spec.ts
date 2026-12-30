@@ -717,6 +717,10 @@ async function menuEntries(s: Session): Promise<Map<string, boolean>> {
     .locator('.gladoffice-file-menu-panel[role=menu]')
     .first()
     .locator('[role^=menuitem]')
+  await expect(items.first()).toBeVisible()
+  // the entries that need the document, a submenu's among them, are off until it is there
+  for (const parent of await items.and(s.frame.locator('[aria-haspopup=menu]')).all())
+    await expect(parent).toBeEnabled()
   for (let i = 0; i < (await items.count()); i++) {
     const item = items.nth(i)
     const label = await labelOf(item)

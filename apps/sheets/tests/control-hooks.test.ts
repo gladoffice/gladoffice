@@ -5,6 +5,7 @@
 import { PDFDocument } from 'pdf-lib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { hasOpenEntry } from '../src/renderer/cell-entry'
 import { toSaveEdits } from '../src/renderer/edit-journal'
 import { activeSheetCsvRequest } from '../src/renderer/csv-export'
 import { activeSheetJsonRequest, workbookHtmlRequest } from '../src/renderer/table-export'
@@ -40,6 +41,7 @@ afterEach(() => {
 })
 function fixture(full = true) {
   const result = workbookFixture(full)
+  Object.assign(result.workbook, { isCellEditing: () => false })
   fixtures.push(result)
   return result
 }
@@ -62,13 +64,14 @@ function appActions(f: ReturnType<typeof workbookFixture>): ChromeActions {
     htmlExportRequest: async () => workbookHtmlRequest(f.refs),
     // the fixture is loaded or not as it was made; a test may load it in full
     fullLoad: async () => {},
+    hasOpenEntry: () => hasOpenEntry(f.workbook, f.runtime),
   } as ChromeActions
 }
 const writer: SheetsExportWriter = {
   renderPdf: async (_request, onPage) => {
     onPage?.(1, 2)
     onPage?.(2, 2)
-    return { bytes: new TextEncoder().encode('%PDF-') }
+    return { bytes: new TextEncoder().encode('%PDF-'), pictureTexts: [], layer: '' }
   },
   csvBytes,
 }
@@ -228,7 +231,11 @@ describe('Sheets workspace control hooks', () => {
       const total = html.includes('grand')
       for (let at = 0; at < (total ? 1 : 2); at++) pdf.addPage([total ? 300 : 200, 400])
       onPage?.(1, pdf.getPageCount())
-      return { bytes: await pdf.save() }
+      return {
+        bytes: await pdf.save(),
+        pictureTexts: total ? ['Total', 'West'] : ['North', 'Grand'],
+        layer: total ? 'grand' : 'West',
+      }
     }
     const hooks = sheetsControlHooks(
       () => appActions(f),
@@ -243,6 +250,8 @@ describe('Sheets workspace control hooks', () => {
     const onProgress = vi.fn()
     f.workbook.setActiveSheet(sheet('total'))
     expect(await widths()).toEqual([undefined, 200, 200, 300])
+    const whole = await hooks.exportAs('pdf', { settings: { workbook: true } })
+    expect(whole.pictureTexts).toEqual(['North', 'Total'])
     expect(onProgress).toHaveBeenLastCalledWith({ done: 1, total: 1 })
     // the user is left on their own sheet
     expect(f.workbook.getActiveSheet().getSheetName()).toBe('Total')
@@ -386,6 +395,22 @@ describe('Sheets workspace control hooks', () => {
       expect(failure).toMatchObject({ code: format === 'pdf' ? 'stale' : 'invalid' })
       expect((failure as Error).message).toMatch(/load/i)
     }
+  })
+
+  it('the workspace control refuses export during a cell entry', async () => {
+    const f = fixture()
+    const editing = vi.spyOn(f.workbook, 'isCellEditing').mockReturnValue(true)
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    await expect(hooks.exportAs('csv')).rejects.toMatchObject({
+      code: 'busy',
+      message: expect.stringMatching(/try again/i),
+    })
+    editing.mockReturnValue(false)
+    expect((await hooks.exportAs('csv')).name).toBe('Test.csv')
   })
 
   it('an export through the workspace control waits for the full load', async () => {

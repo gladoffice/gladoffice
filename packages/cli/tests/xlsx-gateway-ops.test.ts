@@ -197,8 +197,11 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     const criteriaOnExisting = await apply(out, [
       { op: 'setFilterCriteria', column: 'B', values: ['120'] },
     ])
-    expect(criteriaOnExisting.code).toBe(1)
-    expect(criteriaOnExisting.json().message).toContain('already has criteria')
+    // column A's own criterion stays: only North (120) meets both
+    expect(criteriaOnExisting.code).toBe(0)
+    sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
+    expect(sheet).toContain('<filter val="West"/></filters></filterColumn><filterColumn colId="1">')
+    expect(sheet).toMatch(/<row r="4"[^>]*hidden="1"/)
 
     // a fresh filter over the same range shows every row again, so new criteria can be set
     const refilter = await apply(out, [
@@ -216,13 +219,231 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       { op: 'setFilterCriteria', column: 'A', values: ['North'] },
     ])
     expect(clearedThenCriteria.code).toBe(1)
-    expect(clearedThenCriteria.json().message).toContain('cleared earlier in this batch')
+    expect(clearedThenCriteria.json().message).toContain('has no filter; run setFilter first')
 
     const cleared = await apply(out, [{ op: 'clearFilter' }])
     expect(cleared.code).toBe(0)
     sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
     expect(sheet).not.toContain('<autoFilter')
     expect(sheet).not.toMatch(/hidden="1"/)
+  })
+
+  const TABLES = [
+    ['a', 'n', '', 'b', 'm'],
+    ['x', 1, '', 'p', 10],
+    ['y', 2, '', 'q', 20],
+    ['x', 3, '', 'p', 30],
+    ['z', 4, '', 'r', 40],
+  ]
+  const [LEFT, RIGHT] = ['A1:B5', 'D1:E5'].map((range, at) => ({
+    op: 'addTable',
+    range,
+    name: ['Left', 'Right'][at],
+  }))
+  const criteria = (tableName: string, column: string, ...values: string[]) => ({
+    op: 'setFilterCriteria',
+    tableName,
+    column,
+    values,
+  })
+  const state = async (path: string) => {
+    const saved = await parts(path)
+    return {
+      left: saved.get('xl/tables/table1.xml')!,
+      right: saved.get('xl/tables/table2.xml')!,
+      sheet: saved.get('xl/worksheets/sheet1.xml')!,
+      hidden: [...saved.get('xl/worksheets/sheet1.xml')!.matchAll(/<row [^>]*hidden="1"/g)].map(
+        ([row]) => Number(/\br="(\d+)"/.exec(row)?.[1]),
+      ),
+    }
+  }
+  const tableFilters = async (path: string) =>
+    (await run(['sheet', 'read', path, '--json']))
+      .json()
+      .detail.features.tables.map(({ filter }: { filter: string }) => filter)
+  const done = async (path: string, ops: unknown[]) => {
+    const result = await apply(path, ops)
+    expect(result.json().message).toBeUndefined()
+    expect(result.code).toBe(0)
+    return state(path)
+  }
+
+  it.each([
+    ['a table column', LEFT, { op: 'deleteCols', column: 'A', count: 1 }],
+    ['a table', LEFT, { op: 'deleteTable', tableName: 'Left' }],
+    [
+      'a sheet column',
+      { op: 'setFilter', range: 'A1:B5' },
+      { op: 'deleteCols', column: 'A', count: 1 },
+    ],
+    ['a sheet filter', { op: 'setFilter', range: 'A1:B5' }, { op: 'clearFilter' }],
+  ] as const)('removing %s releases only rows it alone hid', async (_, filter, remove) => {
+    const out = await book(tempDir(), TABLES)
+    const table = filter === LEFT
+    await done(out, [
+      filter,
+      ...(table ? [RIGHT, criteria('Right', 'D', 'p', 'q')] : []),
+      { op: 'setFilterCriteria', column: 'A', values: ['x'] },
+    ])
+    await done(out, [{ op: 'setRowsHidden', row: 4, hidden: true }])
+    expect((await state(out)).hidden).toEqual([3, 4, 5])
+    expect((await done(out, [remove])).hidden).toEqual(table ? [4, 5] : [4])
+  })
+
+  it('partial validation edits split ordinary and x14 ranges', async () => {
+    const out = await book(tempDir(), TABLES)
+    const set = (range: string, validation: unknown) => ({
+      op: 'setDataValidation',
+      sheet: 'sales',
+      range,
+      validation,
+    })
+    await done(out, [
+      { op: 'addSheet', name: 'Lists' },
+      set('A1:A5', { kind: 'checkbox' }),
+      set('B1:B5', { kind: 'listRef', range: 'Lists!A1:A3' }),
+    ])
+    const saved = await done(out, [
+      set('A3', { kind: 'list', values: ['Yes', 'No'] }),
+      set('B1:B2', null),
+    ])
+    expect(saved.sheet).toContain('sqref="A1:A2 A4:A5"')
+    expect(saved.sheet).toContain('sqref="A3"')
+    expect(saved.sheet).toContain('<xm:sqref>B3:B5</xm:sqref>')
+  })
+
+  it('two tables of a sheet keep their own filters: set with their table, changed, reapplied, cleared', async () => {
+    const out = await book(tempDir(), TABLES)
+    let now = await done(out, [
+      LEFT,
+      RIGHT,
+      criteria('Left', 'A', 'x'),
+      criteria('Right', 'D', 'p'),
+    ])
+    expect(now.left).toContain('<filterColumn colId="0"><filters><filter val="x"/>')
+    expect(now.right).toContain('<filterColumn colId="0"><filters><filter val="p"/>')
+    expect(await tableFilters(out)).toEqual(['active', 'active'])
+    expect(now.sheet).not.toContain('<autoFilter')
+    expect(now.hidden).toEqual([3, 5])
+
+    // one more column in one table; the rows the other hides stay hidden
+    now = await done(out, [criteria('Left', 'B', '1', '2')])
+    expect(now.left).toMatch(/colId="0".*val="x".*colId="1".*val="2"/)
+    expect(now.right).toContain('val="p"')
+    expect(now.hidden).toEqual([3, 4, 5])
+
+    now = await done(out, [{ op: 'clearFilter', tableName: 'left' }])
+    expect(now.left).toContain('<autoFilter ref="A1:B5"/>')
+    expect(await tableFilters(out)).toEqual(['on', 'active'])
+    expect(now.right).toContain('val="p"')
+    expect(now.hidden).toEqual([3, 5])
+
+    await done(out, [{ op: 'setCell', address: 'D3', value: 'p' }])
+    now = await done(out, [{ op: 'reapplyFilter' }])
+    expect(now.hidden).toEqual([5])
+
+    // rows and columns that move take the criteria along
+    now = await done(out, [
+      { op: 'insertCols', column: 'E', count: 1 },
+      criteria('Right', 'F', '10'),
+    ])
+    expect(now.right).toMatch(/ref="D1:F5".*colId="0".*val="p".*colId="2".*val="10"/)
+    expect(now.hidden).toEqual([3, 4, 5])
+  })
+
+  it('an op that several tables fit is refused with their names, and an unknown table too', async () => {
+    const out = await book(tempDir(), TABLES)
+    await done(out, [LEFT, RIGHT])
+    for (const [op, message] of [
+      [{ op: 'clearFilter' }, /give tableName: "Left", "Right"/],
+      [criteria('Nope', 'A', 'x'), /no table "Nope".*"Left", "Right"/],
+      [criteria('Left', 'D', 'x'), /column D is outside/],
+    ] as const) {
+      const refused = await apply(out, [op])
+      expect(refused.code).toBe(1)
+      expect(refused.json().message).toMatch(message)
+    }
+    // the column alone says which
+    const { op, column, values } = criteria('', 'E', '10')
+    expect((await done(out, [{ op, column, values }])).right).toContain('colId="1"')
+  })
+
+  it('a colour, dynamic or date criterion stays in the file until its column is changed', async () => {
+    const out = await book(tempDir(), TABLES)
+    await done(out, [LEFT])
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const path = 'xl/tables/table1.xml'
+    const colour = '<filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn>'
+    const above =
+      '<filterColumn colId="1"><dynamicFilter type="aboveAverage" val="2.5"/></filterColumn>'
+    const xml = await zip.file(path)!.async('string')
+    const old = xml.replace(
+      /<autoFilter[^>]*>/,
+      `<autoFilter ref="A1:B5">${colour}${above}</autoFilter>`,
+    )
+    zip.file(path, old)
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+
+    let now = await done(out, [{ op: 'reapplyFilter' }])
+    expect(now.left).toBe(old)
+    expect(now.hidden).toEqual([2, 3])
+    now = await done(out, [{ op: 'setFilterCriteria', column: 'A', values: ['x'] }])
+    expect(now.left).not.toContain('colorFilter')
+    expect(now.left).toContain(above)
+    expect(now.hidden).toEqual([2, 3, 5])
+  })
+
+  it("side by side, a choice or Clear in one table leaves the rows the other's colour hides", async () => {
+    const out = await book(tempDir(), TABLES)
+    await done(out, [LEFT, RIGHT, criteria('Left', 'A', 'x')])
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const edit = async (path: string, from: RegExp, to: string) =>
+      zip.file(path, (await zip.file(path)!.async('string')).replace(from, to))
+    const colour = '<filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn>'
+    await edit(
+      'xl/tables/table2.xml',
+      /<autoFilter[^>]*>/,
+      `<autoFilter ref="D1:E5">${colour}</autoFilter>`,
+    )
+    // rows 3 and 5 are hidden by the left table; row 4 only by the colour
+    await edit('xl/worksheets/sheet1.xml', /<row r="4"/, '<row r="4" hidden="1"')
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+
+    expect((await state(out)).hidden).toEqual([3, 4, 5])
+    expect((await done(out, [criteria('Left', 'A', 'x', 'y')])).hidden).toEqual([4, 5])
+    const now = await done(out, [{ op: 'clearFilter', tableName: 'Left' }])
+    expect(now.hidden).toEqual([4])
+    expect(now.right).toContain(colour)
+    // once the colour is no criterion any more, nothing keeps the row
+    expect((await done(out, [criteria('Right', 'D', 'p', 'q', 'r')])).hidden).toEqual([])
+  })
+
+  it('setFilter on a table takes all its rows and never its totals row', async () => {
+    const out = await book(tempDir())
+    expect((await apply(out, [{ op: 'addTable', range: 'A1:B4', name: 'Sales' }])).code).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const path = 'xl/tables/table1.xml'
+    const xml = await zip.file(path)!.async('string')
+    zip.file(
+      path,
+      xml
+        .replace(/ totalsRow(?:Count|Shown)="\d"/g, '')
+        .replace(/(<table\b[^>]*)>/, '$1 totalsRowCount="1">')
+        .replace('<autoFilter ref="A1:B4"', '<autoFilter ref="A1:B3"'),
+    )
+    const totals = await zip.generateAsync({ type: 'nodebuffer' })
+    for (const range of ['A1:B4', 'A1:A2']) {
+      writeFileSync(out, totals)
+      const ops = [
+        { op: 'setFilter', range },
+        { op: 'setFilterCriteria', column: 'A', values: ['North'] },
+      ]
+      expect((await apply(out, ops)).code).toBe(0)
+      const saved = await parts(out)
+      expect(saved.get(path)).toContain('<autoFilter ref="A1:B3">')
+      const hidden = saved.get('xl/worksheets/sheet1.xml')!.match(/<row [^>]*hidden="1"/g)
+      expect(hidden?.map((row) => /\br="(\d+)"/.exec(row)?.[1])).toEqual(['3'])
+    }
   })
 
   it('filters by condition: amount > 100 hides the other rows and saves the custom filter', async () => {
@@ -344,6 +565,51 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     ])
   })
 
+  it('a list value that looks like JSON is written and read as that text; one that starts with = after a space is refused', async () => {
+    const out = await book(tempDir())
+    const list = (range: string, ...values: string[]) => ({
+      op: 'setDataValidation',
+      range,
+      validation: { kind: 'list', values },
+    })
+    const r = await apply(out, [list('A2', '[]'), list('B2', '["a"]')])
+    expect(r.code, r.stdout).toBe(0)
+    const read = await run(['sheet', 'read', out, '--json'])
+    expect(read.json().detail.features.dataValidations).toEqual(['A2: list []', 'B2: list ["a"]'])
+    const refused = await apply(out, [list('A2', ' =x', 'y')])
+    expect(refused.code).toBe(1)
+    expect(refused.stdout).toContain('start with =')
+  })
+
+  it('repairs a list an older version saved as JSON on every sheet it writes', async () => {
+    const out = await book(tempDir())
+    const path = 'xl/worksheets/sheet1.xml'
+    const entry = (list: string) =>
+      `<dataValidation type="list" sqref="E2:E4"><formula1>"${list}"</formula1></dataValidation>`
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const sheet = await zip.file(path)!.async('string')
+    const rules = `<dataValidations count="1">${entry('[""Pen"",""Ink""]')}</dataValidations>`
+    zip.file(
+      path,
+      sheet.replace('</sheetData>', () => `</sheetData>${rules}`),
+    )
+    const old = await zip.generateAsync({ type: 'nodebuffer' })
+    const rule = { kind: 'number', operator: 'greaterThan', value: 0 }
+    for (const ops of [
+      [{ op: 'addSheet', name: 'Other' }],
+      [{ op: 'duplicateSheet', sheetId: 'sales', name: 'Copy' }],
+      [{ op: 'renameSheet', sheetId: 'sales', name: 'Sold' }],
+      [{ op: 'setDataValidation', range: 'B2', validation: rule }],
+    ]) {
+      writeFileSync(out, old)
+      const r = await apply(out, ops)
+      expect(r.code, r.stdout).toBe(0)
+      const texts = [...(await parts(out)).values()].join('')
+      expect(texts).toContain(entry('Pen,Ink'))
+      expect(texts).not.toContain('[""')
+    }
+  })
+
   it("sheet read lists a list rule naming a table column as the column's cells", async () => {
     const out = await book(tempDir())
     expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'tblStaff' }])).code).toBe(0)
@@ -463,7 +729,8 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(more.code).toBe(0)
     const appended = (await parts(out)).get('xl/worksheets/sheet1.xml')!
     expect(appended.match(/<conditionalFormatting\b/g)).toHaveLength(5)
-    expect(appended).toMatch(/type="containsBlanks"[^>]*priority="5"/)
+    // the newest is asked first, as in Excel
+    expect(appended).toMatch(/type="containsBlanks"[^>]*priority="1"/)
 
     const reset = await apply(out, [
       { op: 'clearConditionalFormats' },
@@ -493,16 +760,39 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       { op: 'setDataValidation', range: 'A6', validation: null },
     ])
     expect(inBatch.code).toBe(0)
-    const removals = (inBatch.json().warnings ?? [])
-      .map((w: { message: string }) => w.message)
-      .filter((m: string) => m.includes('nothing to remove'))
-    expect(removals).toHaveLength(1)
-    expect(removals[0]).toContain('A6')
+    expect((await parts(fresh)).get('xl/worksheets/sheet1.xml')!).not.toContain('dataValidation')
     const dvDrop = await apply(out, [{ op: 'setDataValidation', range: 'B2:C4', validation: null }])
     expect(dvDrop.code).toBe(0)
     const sheet4 = (await parts(out)).get('xl/worksheets/sheet1.xml')!
     expect(sheet4).toContain('<dataValidations count="2">')
     expect(sheet4).not.toContain('sqref="B2:C4"')
+  })
+
+  it('a new validation keeps the lists that name another sheet, and a removal takes only its own', async () => {
+    const out = await book(tempDir())
+    const areas = async () => {
+      const sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
+      return [...sheet.matchAll(/<xm:sqref>([^<]*)|<dataValidation [^>]*sqref="([^"]*)"/g)]
+        .map((m) => m[1] ?? m[2])
+        .sort()
+    }
+    const list = (range: string) => ({ kind: 'listRef', range })
+    const set = (range: string, validation: unknown) => ({
+      op: 'setDataValidation',
+      sheet: 'sales',
+      range,
+      validation,
+    })
+    const none = await apply(out, [set('B2:B9', null), { op: 'addSheet', name: 'Lists' }])
+    expect(none.json().warnings).toHaveLength(1)
+    expect(none.json().warnings[0].message).toContain('nothing to remove')
+    expect((await apply(out, [set('A2:A9', list('Lists!A1:A3'))])).code).toBe(0)
+    expect(await areas()).toEqual(['A2:A9'])
+    expect((await apply(out, [set('B2:B9', list('Lists!B1:B3'))])).code).toBe(0)
+    expect((await apply(out, [set('C2:C9', { kind: 'checkbox' })])).code).toBe(0)
+    expect(await areas()).toEqual(['A2:A9', 'B2:B9', 'C2:C9'])
+    expect((await apply(out, [set('B2:B9', null)])).json().warnings ?? []).toEqual([])
+    expect(await areas()).toEqual(['A2:A9', 'C2:C9'])
   })
 
   it('adds a chart, a picture, a shape and an Excel table', async () => {
@@ -560,13 +850,16 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
         ])
       ).code,
     ).toBe(0)
-    const tableWithWidth = await apply(out, [
-      { op: 'setColWidth', sheet: 'More', column: 'A', widthPx: 120 },
-      { op: 'addTable', sheet: 'More', range: 'A1:B3' },
+    const addTable = { op: 'addTable', sheet: 'More', range: 'A1:B3' }
+    const tableWithMerge = await apply(out, [
+      { op: 'mergeCells', sheet: 'More', range: 'D1:E1' },
+      addTable,
     ])
-    expect(tableWithWidth.code).toBe(1)
-    expect(tableWithWidth.json().message).toContain('addTable cannot share a batch')
-    expect((await apply(out, [{ op: 'addTable', sheet: 'More', range: 'A1:B3' }])).code).toBe(0)
+    expect(tableWithMerge.code).toBe(1)
+    expect(tableWithMerge.json().message).toContain('addTable cannot share a batch')
+    // a size moves no cell
+    const width = { op: 'setColWidth', sheet: 'More', column: 'A', widthPx: 120 }
+    expect((await apply(out, [width, addTable])).code).toBe(0)
     expect(
       (await apply(out, [{ op: 'addTable', sheet: 'sales', range: 'A1:C4', name: 'Sales' }])).code,
     ).toBe(1)
@@ -576,6 +869,24 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       .map(([, v]) => /displayName="([^"]+)"/.exec(v)![1])
       .sort()
     expect(names).toEqual(['Sales', 'Table1'])
+  })
+
+  it('a table gets a name that no table and no defined name has, in any case', async () => {
+    const out = await book(tempDir())
+    const define = (name: string) => ({ op: 'addDefinedName', name, ref: 'sales!$A$1:$A$4' })
+    expect((await apply(out, [define('TABLE1')])).code).toBe(0)
+    expect((await apply(out, [{ op: 'addTable', range: 'A1:B4' }])).code).toBe(0)
+    const tables = [...(await parts(out)).entries()].filter(([k]) => k.startsWith('xl/tables/'))
+    expect(tables.map(([, v]) => /displayName="([^"]+)"/.exec(v)![1])).toEqual(['Table2'])
+    for (const op of [
+      { op: 'addTable', range: 'C1:C4', name: 'table2' },
+      { op: 'addTable', range: 'C1:C4', name: 'table1' },
+      define('table2'),
+    ]) {
+      const refused = await apply(out, [op])
+      expect(refused.code).toBe(1)
+      expect(refused.json().message).toContain('already exists')
+    }
   })
 
   it('manages defined names, protection and sheet tabs', async () => {
@@ -669,7 +980,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(pivot.json().detail.not_available).toContain('refreshPivot')
     const demo = await apply(out, [{ op: 'editChart', chartPath: 'added-chart-1', title: 'x' }])
     expect(demo.code).toBe(1)
-    expect(demo.json().message).toContain('xl/charts/chartN.xml')
+    expect(demo.json().message).toContain('no chart')
 
     expect(
       (await apply(out, [{ op: 'addChart', chartType: 'pie', dataRange: 'A1:B4' }])).code,
@@ -696,16 +1007,19 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     ).toBe(0)
     const read = await run(['sheet', 'read', out, '--json'])
     const listed = read.json().detail.features.charts[0]
-    expect(listed).toMatchObject({ id: 'visual-1', path: 'xl/charts/chart1.xml' })
+    expect(listed).toMatchObject({
+      id: expect.stringMatching(/^v1-/),
+      path: 'xl/charts/chart1.xml',
+    })
     const byId = await apply(out, [
       { op: 'editChart', chartPath: listed.id, title: 'By id', dataLabels: 'value' },
     ])
     expect(byId.code).toBe(0)
     expect(byId.json().detail.plan.join('\n')).toContain('data labels value')
     expect((await parts(out)).get('xl/charts/chart1.xml')!).toContain('By id')
-    const unknown = await apply(out, [{ op: 'editChart', chartPath: 'visual-9', title: 'x' }])
+    const unknown = await apply(out, [{ op: 'editChart', chartPath: 'v1-9', title: 'x' }])
     expect(unknown.code).toBe(1)
-    expect(unknown.json().message).toContain('visual-1')
+    expect(unknown.json().message).toContain(listed.id)
   })
 
   // docs/spec/sheets-agent.md, Chart axes
@@ -715,21 +1029,21 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       (await apply(out, [{ op: 'addChart', chartType: 'line', dataRange: 'A1:C4' }])).code,
     ).toBe(0)
     const set = await apply(out, [
-      { op: 'editChart', chartPath: 'visual-1', valueAxis: { min: 0, max: 250 } },
+      { op: 'editChart', chartPath: 'xl/charts/chart1.xml', valueAxis: { min: 0, max: 250 } },
     ])
     expect(set.code, set.stdout).toBe(0)
     expect(set.json().detail.plan.join('\n')).toContain('value axis min 0, max 250')
     let chart = (await parts(out)).get('xl/charts/chart1.xml')!
     expect(chart).toMatch(/<c:valAx>[\s\S]*<c:scaling>[\s\S]*<c:max val="250"\/><c:min val="0"\/>/)
     const reset = await apply(out, [
-      { op: 'editChart', chartPath: 'visual-1', valueAxis: { max: null } },
+      { op: 'editChart', chartPath: 'xl/charts/chart1.xml', valueAxis: { max: null } },
     ])
     expect(reset.code, reset.stdout).toBe(0)
     chart = (await parts(out)).get('xl/charts/chart1.xml')!
     expect(chart).not.toContain('<c:max val=')
     expect(chart).toContain('<c:min val="0"/>')
     const bad = await apply(out, [
-      { op: 'editChart', chartPath: 'visual-1', valueAxis: { min: 5, max: 1 } },
+      { op: 'editChart', chartPath: 'xl/charts/chart1.xml', valueAxis: { min: 5, max: 1 } },
     ])
     expect(bad.code).toBe(1)
     expect(bad.json().message).toContain('min below max')
@@ -743,7 +1057,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     const edited = await apply(out, [
       {
         op: 'editChart',
-        chartPath: 'visual-1',
+        chartPath: 'xl/charts/chart1.xml',
         valueAxis: { majorUnit: 50 },
         seriesAxis: { '1': 'secondary' },
         trendlines: { '0': 'linear' },
@@ -759,7 +1073,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     const removed = await apply(out, [
       {
         op: 'editChart',
-        chartPath: 'visual-1',
+        chartPath: 'xl/charts/chart1.xml',
         seriesAxis: { '1': 'primary' },
         trendlines: { '0': 'none' },
       },
@@ -769,7 +1083,12 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(back.match(/<c:lineChart>/g)).toHaveLength(1)
     expect(back).not.toContain('<c:trendline>')
     const pie = await apply(out, [
-      { op: 'editChart', chartPath: 'visual-1', chartType: 'pie', trendlines: { '0': 'linear' } },
+      {
+        op: 'editChart',
+        chartPath: 'xl/charts/chart1.xml',
+        chartType: 'pie',
+        trendlines: { '0': 'linear' },
+      },
     ])
     expect(pie.code).not.toBe(0)
   })

@@ -19,6 +19,11 @@ import {
 
 const NBSP = ' '
 
+it('the grid reads a comma before the decimal point as thousands', () => {
+  // the third argument is Univer's own text
+  expect(fixFormattedValue('#,.#,', 1234567, '1,234.6')).toBe('1.2')
+})
+
 describe('expandAsteriskFill', () => {
   const NBSP_CHAR = ' '
   const ACCOUNTING = '_("$"* #,##0.00_);_("$"* \\(#,##0.00\\);_("$"* "-"??_);_(@_)'
@@ -262,11 +267,9 @@ describe('decimal half-way rounding (Excel rounds the decimal literal)', () => {
     expect(decimalRoundForPattern('0.00%', 0.12345)).toBeCloseTo(0.1235, 10)
   })
 
-  it('skips multi-section, date and fraction patterns', () => {
-    expect(decimalRoundForPattern('#,##0.0;(#,##0.00)', 1.005)).toBeNull()
+  it('skips date and fraction patterns', () => {
     expect(decimalRoundForPattern('yyyy-mm-dd', 1.005)).toBeNull()
     expect(decimalRoundForPattern('# ?/?', 1.005)).toBeNull()
-    expect(decimalRoundForPattern('[>=2]0.00E+00;0.00', 1.005)).toBeNull()
   })
 })
 

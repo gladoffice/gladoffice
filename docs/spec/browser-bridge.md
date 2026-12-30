@@ -289,6 +289,12 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
 
 ## CLI (W2b)
 
+The CLI and MCP client skip calls cancelled before dispatch (`an already cancelled live call never reaches the page`).
+On cancellation they send one cancel and return stale without waiting for the page (`a sleeping page cannot hold a cancelled live call open`).
+Requests without a shorter deadline time out after an hour, allowing for the longest editor operations.
+The client cancels timed-out calls and ignores late replies (`a late live result cannot answer the next call`).
+A timeout does not guarantee that an edit was undone.
+
 - **MCP tools** mirror the control tools 1:1 as `live_<tool>` (`live_tabs_list`,
   `live_tab_execute`, `live_find_control` and `live_show_control` for "where is X?",
   [command-search.md](command-search.md), The assistant asks where, …), plus `live_status`
@@ -463,7 +469,8 @@ remove).
   `CHROME_DEV_EXTENSION_KEY` (id `CHROME_DEV_EXTENSION_ID`); store ids are added to
   `CHROME_STORE_EXTENSION_IDS` after the first upload (owner), which updates
   `allowed_origins`. Firefox: `browser_specific_settings.gecko.id` =
-  `FIREFOX_EXTENSION_ID` and `data_collection_permissions: { required: ["none"] }`.
+  `FIREFOX_EXTENSION_ID` and `data_collection_permissions: { required: ["websiteContent"] }` (Mozilla counts data
+  handed to a native program as transmitted).
 - **Background** (Chrome service worker, Firefox background script; `src/background.ts`,
   `createBackground` over an injected API so it is tested with fakes): keeps the
   GladOffice tabs that announced `page_ready` (with their focus order), the native port,
@@ -527,8 +534,8 @@ client a page's title`); the extension's own popup shows it; `focused` marks the
   `dist/firefox/`, the store zips `gladoffice-bridge-{chrome,firefox}-<version>.zip`
   (sorted entries, fixed dates: reproducible) and the development builds
   `dist/dev-chrome/` and `dist/dev-firefox/`, which never go into a zip. Firefox needs
-  140 or later (`data_collection_permissions`). Icons are the app icon scaled to
-  16/32/48/128.
+  140 or later (`data_collection_permissions`). Icons use the transparent mark at
+  16/32/48/128 px (shell.md, Brand mark).
 - **Languages.** The popup, the options page and the description use `chrome.i18n` (`_locales/<locale>/
 messages.json`, English the source and default): Chrome's folder names for the 21
   languages (`zh_CN`, `pt_BR`, …). `zh_TW` is generated at build time from `zh_CN`
@@ -537,8 +544,10 @@ messages.json`, English the source and default): Chrome's folder names for the 2
 - **Store listing** text and answers: `apps/extension/STORE.md`.
 - **Store checklist** (Chrome Web Store, Edge Add-ons, Firefox AMO): single purpose
   ("lets AI tools on this computer work in GladOffice tabs"); `nativeMessaging` and
-  `storage` justifications; no remote code; no data collected (the disclosure forms say so);
-  privacy policy URL `https://gladoffice.com/privacy` with an extension section (P7);
+  `storage` justifications; no remote code; the data forms declare website content, which
+  goes only to the local connector; the privacy page states the Limited Use requirements (`extensionLimitedUse`), which Google
+  asks for; privacy policy URL `https://gladoffice.com/privacy` with an
+  extension section (P7);
   icons 16/32/48/128 and screenshots; AMO also gets the source and build instructions
   for the bundled code.
 

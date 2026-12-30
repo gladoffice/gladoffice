@@ -9,6 +9,8 @@
  */
 import { IUniverInstanceService, UniverInstanceType, type Workbook } from '@univerjs/core'
 import {
+  deserializeRangeWithSheet,
+  serializeRange,
   IFormulaCurrentConfigService,
   Lexer,
   needsQuoting,
@@ -115,10 +117,26 @@ function unionParts(argument: string): string[] | null {
   return flat
 }
 
+const cells = new RegExp(String.raw`^((?:'(?:[^']|'')+'|${NAME})!)?(${CELL}(?::${CELL})?)$`, 'iu')
+
+/// The dependency tree must include even the cells past the written sum range.
+function sizeFromCriteria(args: string[]) {
+  const criteria = cells.exec(args[0]!.trim())
+  const target = cells.exec(args[2]!.trim())
+  if (!criteria || !target) return
+  const area = deserializeRangeWithSheet(criteria[2]!).range
+  // with its $, as Univer moves the parsed formula for the cells that share it
+  const { range } = deserializeRangeWithSheet(target[2]!)
+  const endRow = range.startRow + area.endRow - area.startRow
+  const endColumn = range.startColumn + area.endColumn - area.startColumn
+  if (endRow === range.endRow && endColumn === range.endColumn) return
+  args[2] = (target[1] ?? '') + serializeRange({ ...range, endRow, endColumn })
+}
+
 /// `SUM((B2:B3,C4:C5))` reads as `SUM(B2:B3,C4:C5)`: a union argument of a function that reads
 /// all its references alike becomes one argument per part. Anything else is left to the engine.
 export function flattenUnionArguments(formula: string): string {
-  if (!formula.includes('((') && !/,\s*\(/.test(formula)) return formula
+  if (!formula.includes('((') && !/,\s*\(|(?:SUM|AVERAGE)IF\(/i.test(formula)) return formula
   const call = /([A-Za-z][A-Za-z0-9.]*)\(/g
   let out = ''
   let copied = 0
@@ -127,12 +145,15 @@ export function flattenUnionArguments(formula: string): string {
     if (open < copied) continue
     const before = formula.slice(copied, match.index)
     if ((before.match(/"/g)?.length ?? 0) % 2 === 1) continue
-    if (!UNION_READERS.has(match[1]!.toUpperCase())) continue
+    const name = match[1]!.toUpperCase()
+    const conditional = name === 'SUMIF' || name === 'AVERAGEIF'
+    if (!conditional && !UNION_READERS.has(name)) continue
     const end = closing(formula, open)
     if (end === -1) continue
     const args = topLevelParts(formula.slice(open + 1, end - 1))
+    if (conditional && args.length === 3) sizeFromCriteria(args)
     const flattened = args.map((arg) => {
-      const parts = unionParts(arg)
+      const parts = !conditional && unionParts(arg)
       return parts && parts.length > 1 ? parts.join(',') : flattenUnionArguments(arg)
     })
     out += formula.slice(copied, open + 1) + flattened.join(',') + ')'

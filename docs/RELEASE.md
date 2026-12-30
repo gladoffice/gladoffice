@@ -72,8 +72,8 @@ a Windows release of `alpha.0` or an `alpha.0.dev.N` has the installer and no St
    or sooner when the repository's caches pass 10 GB; `gh cache list --key styles-renders-`
    shows whether it is there.
 5. **Push the tag** that step 1 made (`git push origin v1.0.0-alpha.1`). The tag
-   starts `release-web.yml` only: the order (decision 2026-12-23) is web first, then Linux and
-   the unsigned Windows installer, then macOS once signed, so a desktop release is a separate run started by
+   starts `release-web.yml` only: the order (decisions 2026-12-23 and 2026-12-27) is web first, then Linux and
+   the unsigned Windows installer, then the unsigned macOS app, so a desktop release is a separate run started by
    hand on a tag (step 7). Its first job is the release gate: it
    looks the record up and fails, saying what to trigger, when none covers the commit.
    Nothing reruns. Check it yourself first with the command
@@ -128,20 +128,23 @@ a Windows release of `alpha.0` or an `alpha.0.dev.N` has the installer and no St
    ```
 
    (`systems`: `linux`, the default; `windows`, the unsigned installer; `linux,windows` for
-   both; no macOS job before it is signed; each system once per tag, a fix is a new tag). The run passes the release gate (which here also needs a green Desktop suite
+   both; `macos`, the unsigned Apple silicon `.dmg`, always a run of its own; each system once
+   per tag, a fix is a new tag). Approve or reject a macOS run soon: one publishing run waits at
+   a time, whatever its system. The run passes the release gate (which here also needs a green Desktop suite
    run on the tag's commit that built those systems, step 3), builds the chosen systems'
    packages once and smoke-tests them; its `updates` job then waits for your approval (the
    Environment `desktop-release`, [spec/desktop.md](spec/desktop.md), Owner steps for
    updates): check the tag and the systems, and approve. It attests the packages (GitHub
-   build provenance), attaches them to the tag's release, adds the AppImage's and the
-   installer's `.minisig`, electron-updater's feeds (`latest-linux.yml`, `latest.yml`),
+   build provenance), attaches them to the tag's release, adds the AppImage's, the
+   installer's and the `.dmg`'s `.minisig`, electron-updater's feeds (`latest-linux.yml`, `latest.yml`),
    `SHA256SUMS` over the release's desktop assets with its `SHA256SUMS.minisig` (signed with
    the updater key), marks the release **latest** once its feeds are up (a web release
    never is; nor a release missing a system GitHub's latest carries) and, with Linux, builds the apt repository; upload that to `apt.gladoffice.com`
    ([deploy-cloudflare.md](deploy-cloudflare.md), step 9). After a system's first desktop
    release (or to point the Install dialog at a newer one) set its tag in
    `apps/web/src/desktop-releases.json` and commit it: the next web deploy's Install dialog
-   offers that system ([spec/shell.md](spec/shell.md), Install). With the first one, the desktop
+   offers that system ([spec/shell.md](spec/shell.md), Install). macOS only once the dialog has
+   its note on Open Anyway (TODO.md, "The macOS app's words"). With the first one, the desktop
    guide goes live ([spec/help-site.md](spec/help-site.md), Guide pages). **Before the app packages are
    published**, with the web release deployed: `node tools/check-app-models.mjs <the app
 build's dist>` must say every model piece is on gladoffice.com (the apps download Colorize's

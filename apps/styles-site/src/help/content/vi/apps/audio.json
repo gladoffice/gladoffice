@@ -85,7 +85,7 @@
       "h2": "Lưu và xuất",
       "list": [
         {
-          "text": "**WAV**: PCM không nén, 16 hoặc 24 bit, giữ mọi kênh và tần số lấy mẫu của tài liệu. Đây là định dạng âm thanh duy nhất giữ các nhãn dưới dạng điểm đánh dấu mà trình chỉnh sửa âm thanh khác có thể đọc."
+          "text": "**WAV**: PCM không nén, 16 hoặc 24 bit, giữ mọi kênh và tần số lấy mẫu của tài liệu. WAV giữ các nhãn dưới dạng điểm đánh dấu. MP3, FLAC và Ogg giữ chúng dưới dạng chương."
         },
         {
           "text": "**FLAC**: không mất dữ liệu, 16 hoặc 24 bit. Lưu giữ nguyên độ sâu bit của tệp đã mở. Lưu dưới dạng đưa độ sâu đó lên đầu danh sách."

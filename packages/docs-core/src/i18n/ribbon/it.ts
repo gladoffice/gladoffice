@@ -651,6 +651,8 @@ export const it = {
     'Nessun titolo (Titolo 1-6) nel documento: impossibile generare un sommario.',
   ribbonTocNotFound:
     'Nessun campo sommario da aggiornare; inseriscine uno prima con il pulsante "Sommario".',
+  ribbonTocFieldUnread:
+    'Il sommario non è stato aggiornato: impossibile leggere il segnalibro o i livelli indicati nel suo campo.',
   ribbonTocFieldLabel: 'Campo sommario',
   ribbonIndexFieldLabel: 'Campo indice',
   ribbonFootnote: 'Inserisci nota a piè di pagina',
@@ -825,6 +827,16 @@ export const it = {
   ribbonAcceptTip: 'Accetta revisioni ({count} in totale)',
   ribbonAcceptOne: 'Accetta questa revisione',
   ribbonAcceptAll: 'Accetta tutte le revisioni',
+  ribbonAlsoIn: 'Anche in: {places}',
+  ribbonAlsoHeaders: 'intestazioni',
+  ribbonAlsoFooters: 'piè di pagina',
+  ribbonAlsoFootnotes: 'note a piè di pagina',
+  ribbonAlsoEndnotes: 'note di chiusura',
+  ribbonAlsoComments: 'commenti',
+  ribbonAlsoBody: 'caselle di testo, tabelle e sezioni',
+  ribbonAlsoStyles: 'stili',
+  ribbonAlsoLists: 'definizioni di elenco',
+  ribbonAlsoBlocks: 'blocchi predefiniti',
   ribbonReject: 'Rifiuta',
   ribbonRejectTip: 'Rifiuta revisioni ({count} in totale)',
   ribbonRejectOne: 'Rifiuta questa revisione',
@@ -963,6 +975,11 @@ export const it = {
   ribbonSelectCell: 'Seleziona cella',
   ribbonRowHeightIs: 'L’altezza della riga è',
   ribbonReadOnlyEdit: 'Il documento è di sola lettura; le tabelle non possono essere modificate',
+  ribbonNestedUntracked: 'Le revisioni non registrano le modifiche nelle tabelle nidificate.',
+  ribbonCellLocked:
+    'Questa cella di tabella non può essere modificata qui perché contiene un’altra tabella o revisioni. Le revisioni possono prima essere accettate o rifiutate.',
+  ribbonCellMarks:
+    'Questa cella di tabella non può essere modificata qui perché contiene un riferimento a una nota a piè di pagina, un’equazione o una guida fonetica.',
   ribbonEditPictureInTab: 'Modifica immagine in una nuova scheda',
   ribbonEditInSvgVector: 'Modifica nell’editor SVG vettoriale',
   ribbonOpenInNewTab: 'Apri in una nuova scheda',

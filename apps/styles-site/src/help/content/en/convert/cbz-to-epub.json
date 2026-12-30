@@ -71,8 +71,8 @@
   "faq": [
     {
       "q": "Why are some pages missing?",
-      "a": "Only images whose extension is in lower case are used: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` and `.avif`. A page named `PAGE01.JPG` is skipped.",
-      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js exts"]
+      "a": "Check that each page ends in `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl` or `.avif`. Upper-case letters work too.",
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js exts, toLowerCase"]
     },
     {
       "q": "Can I convert a CBR?",

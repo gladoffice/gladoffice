@@ -44,7 +44,7 @@
       "text": "Getallen, `true` en `false` worden platte tekst, omdat CSV geen typen heeft."
     },
     {
-      "text": "Gehele getallen met meer dan 15 of 16 cijfers verliezen hun laatste cijfers, omdat JSON als JavaScript-getallen wordt gelezen."
+      "text": "Gehele getallen met 16 of meer cijfers kunnen worden afgerond."
     },
     {
       "text": "Het bestand is UTF-8 zonder bytevolgordemarkering, met komma's en LF-regeleinden."

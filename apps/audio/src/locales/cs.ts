@@ -126,6 +126,8 @@ export default {
   mix: 'Podíl efektu',
   delay: 'Zpoždění',
   decay: 'Útlum',
+  labelsGone:
+    'Spolu se zvukem {count, plural, one {byl odstraněn # štítek} few {byly odstraněny # štítky} many {bylo odstraněno # štítku} other {bylo odstraněno # štítků}}: {names}. Příkaz Zpět je obnoví.',
   tailNote:
     'Efekt končí s výběrem. Chcete-li slyšet jeho doznění, zahrňte do výběru i trochu ticha za zvukem.',
   highPass: 'Horní propust',
@@ -150,7 +152,8 @@ export default {
   exportLabels: 'Exportovat označené úseky',
   labelsExported:
     '{count, plural, one {Exportován # označený úsek.} few {Exportovány # označené úseky.} many {Exportováno # označeného úseku.} other {Exportováno # označených úseků.}}',
-  labelsNotKept: 'Štítky lze zachovat jen v souborech WAV. Tento soubor byl uložen bez nich.',
+  labelsNotKept:
+    'Štítky v současné podobě v tomto souboru nejsou. Chcete-li je zachovat, uložte ho jako WAV, FLAC nebo projekt .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {V projektu je # zvuk, který žádný klip nepřehrává. Při příštím uložení bude vynechán.} few {V projektu jsou # zvuky, které žádný klip nepřehrává. Při příštím uložení budou vynechány.} many {Počet zvuků v projektu, které žádný klip nepřehrává: #. Při příštím uložení budou vynechány.} other {V projektu je # zvuků, které žádný klip nepřehrává. Při příštím uložení budou vynechány.}}',
@@ -162,7 +165,7 @@ export default {
     '{count, plural, one {Tato verze neumí přehrát # zvuk v projektu. Jeho klipy zde zůstávají tiché.} few {Tato verze neumí přehrát # zvuky v projektu. Jejich klipy zde zůstávají tiché.} many {Počet zvuků v projektu, které tato verze neumí přehrát: #. Jejich klipy zde zůstávají tiché.} other {Tato verze neumí přehrát # zvuků v projektu. Jejich klipy zde zůstávají tiché.}}',
   mixTooLong: 'Tento projekt je příliš dlouhý na smíchání v paměti.',
   infoNotWritten: 'Informace o dokumentu nelze do tohoto souboru zapsat: {reason}',
-  infoDropped: 'Tento formát nepodporuje následující pole: {fields}. Soubor byl uložen bez nich.',
+  infoDropped: 'Do souboru nebylo zapsáno: {fields}.',
   shortcuts: 'Klávesové zkratky',
   scPlayPause: 'Přehrát nebo pozastavit',
   scMoveCursor: 'Posunout kurzor',

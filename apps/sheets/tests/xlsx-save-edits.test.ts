@@ -34,15 +34,18 @@ describe('applyCellEditsToXlsx', () => {
     expect(worksheet).not.toContain('t="s"')
   })
 
-  it('leaves sharedStrings and unrelated parts byte-identical', async () => {
+  it('empties the shared string it replaced and leaves unrelated parts byte-identical', async () => {
     const mutation = await applyCellEditsToXlsx(await buildEditFixture(), [
       edit(0, 0, { value: 'World' }),
     ])
-    expect(mutation.touchedEntries).toEqual(['xl/workbook.xml', 'xl/worksheets/sheet1.xml'])
+    expect(mutation.touchedEntries).toEqual([
+      'xl/sharedStrings.xml',
+      'xl/workbook.xml',
+      'xl/worksheets/sheet1.xml',
+    ])
     expect(() => assertOnlyTouchedEntriesChanged(mutation)).not.toThrow()
     const before = new Map(mutation.beforeEntries.map((entry) => [entry.path, entry.sha256]))
     const after = new Map(mutation.afterEntries.map((entry) => [entry.path, entry.sha256]))
-    expect(after.get('xl/sharedStrings.xml')).toBe(before.get('xl/sharedStrings.xml'))
     expect(after.get('customXml/item1.xml')).toBe(before.get('customXml/item1.xml'))
     expect(after.get('xl/charts/chart1.xml')).toBe(before.get('xl/charts/chart1.xml'))
   })

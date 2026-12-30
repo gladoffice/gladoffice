@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { finishSave, type RawSave } from '../../engine/pdfdoc/finish-save';
 import type { PdfDocument } from '../../engine/pdfium/document';
-import { countSignatures } from '../../engine/sign/verify';
+import { countSignatures } from '../../engine/pdfium/signatures';
 
 /** True when the document carries at least one digital signature. */
 export function isSigned(doc: PdfDocument): boolean {

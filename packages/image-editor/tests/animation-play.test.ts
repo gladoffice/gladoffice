@@ -65,14 +65,17 @@ const shown = (root: HTMLElement) =>
 const strip = (root: HTMLElement) =>
   found((selector) => root.querySelector(selector), '[data-pe-frames]', 10_000)
 const animationButton = (root: HTMLElement) =>
-  root.querySelector<HTMLButtonElement>('[data-command="image.layers.animation"]')!
+  found<HTMLButtonElement>(
+    (selector) => root.querySelector(selector),
+    '[data-command="image.layers.animation"]',
+  )
 
 describe('animation playback', () => {
   it('playback shows each frame for its delay over the speed and stops at the first edit', async () => {
     reducedMotion(true)
     const doc = threeLayers()
     const { edit, root } = mountEditor({ doc })
-    await fireEvent.click(animationButton(root))
+    await fireEvent.click(await animationButton(root))
     await strip(root)
     const [one, two, three] = framesOf(doc.layers)
     await edit(() => setFrameDelay(doc, [one!], 100))
@@ -242,7 +245,7 @@ describe('the frame strip', () => {
     reducedMotion(true)
     const doc = threeLayers()
     const { root } = mountEditor({ doc })
-    const button = animationButton(root)
+    const button = await animationButton(root)
     expect(button.getAttribute('aria-pressed')).toBeNull()
     expect(root.querySelector('[data-pe-frames]')).toBeNull()
     await fireEvent.click(button)

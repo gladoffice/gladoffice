@@ -312,7 +312,7 @@ the file.
   `email_read`, `notebook_read`, `calendar_read`, `archive_read` and `font_read`, each on a
   file path, using the viewers' DOM-free parsers (subpath exports of their packages); the
   e-book reader in Node reads EPUB (our own minimal reader on the zip library: metadata,
-  spine, chapter text), FB2 and FBZ; MOBI/AZW3 are read where foliate-js's MOBI module runs
+  spine, chapter text), FB2 and FBZ; FB2 tables follow EPUB table reading order (`FB2 chapter text keeps table rows and cells`); MOBI/AZW3 are read where foliate-js's MOBI module runs
   without a DOM, else the tool says the format needs the app. `convert` gains the
   viewers' DOM-free conversions: EPUB → AZW3, EML/MSG → EML, ICS/VCF → CSV, IPYNB → PY and
   HTML, archives → ZIP (an entry that cannot be unpacked is left out with an
@@ -473,7 +473,8 @@ tab closed, reloaded or hidden right after a page turn keeps that place`).
 - **Save As**:
   - **EPUB**: our own writer (`packages/ebook/src/epub-write.ts`, DOM-free, on `fflate`):
     EPUB 3 with an EPUB 2 `toc.ncx`, `mimetype` first and stored, the cover, the table of
-    contents, a file per chapter. Passes `epubcheck`'s structural rules we test for
+    contents, a file per chapter. Page progression and chapter text direction survive
+    conversion (`EPUB keeps page progression and chapter text direction`). Passes `epubcheck`'s structural rules we test for
     (mimetype entry, container, package metadata, manifest and spine agreement, nav).
   - **AZW3**: our own KF8 writer (`packages/ebook/src/kf8-write.ts`, DOM-free), loaded
     only on Save As AZW3: PalmDB header, MOBI and EXTH headers (title, author, language,
@@ -488,7 +489,9 @@ tab closed, reloaded or hidden right after a page turn keeps that place`).
     `packages/pdf-text`: a page picture under real text, loaded on use). Text Carlito
     lacks (Chinese, Japanese, Korean, Arabic, Thai, …) is real text in the GladOffice
     script fallbacks (`fallbackRuns` from Noto Sans, subset by `sfntBytes`, as the
-    viewers' text PDFs do; fetched only on Save As PDF). A character no embedded face
+    viewers' text PDFs do; fetched only on Save As PDF). Each fallback also gets the text's
+    joiners, which shape the letters beside them (`a joiner goes to every face that draws the
+text, so Marathi keeps its eyelash ra`). A character no embedded face
     draws (an emoji: GladOffice hosts no emoji font) stays in the page picture on its own;
     the rest of its paragraph is still real text (E2E `Save As PDF keeps CJK text and the
 words around an emoji as real text`). The chapters keep no legacy `background`
@@ -501,8 +504,7 @@ fetched for Save As PDF`).
     which a viewer package cannot load).
   - CBZ converts to EPUB, AZW3 and PDF as one picture per page.
 - **Docs and Markdown export to EPUB**: Docs' File › Export and Code & Text's Markdown
-  export gain "EPUB (.epub)": the cover is the first picture if it stands before any
-  text, chapters split at Heading 1, the table of contents lists Heading 1 and 2. They
+  export gain "EPUB (.epub)": a first picture before any text becomes the cover unless it carries a link. Linked pictures stay in the chapter. Chapters split at Heading 1, the table of contents lists Heading 1 and 2. They
   use `@gladoffice/ebook/html-epub` (the HTML as a book, then `epub-write`) loaded on use.
   Code & Text's item is **Export as EPUB…**, beside Export as Word. Docs hands it the
   content its HTML export writes
@@ -665,6 +667,8 @@ Outlook stores beside it shows).
 - Headers (From, To, Cc, Date, Subject), the body (HTML sanitized and without remote
   content, in a sandboxed frame on the content origin; else plain text), and the
   attachments as a list.
+- Multipart parsing preserves line endings inside each part
+  (`multipart bodies and attachments keep their original line endings`).
 - **Bodies and parts** (2026-12-16 review): inside a `multipart/alternative` the first
   plain and the first HTML body are the two versions of one text (a blank plain version
   counts as none); outside one (a `multipart/mixed` with text before and after a photo)
@@ -685,7 +689,11 @@ says why, until the next Save`).
   `@gladoffice/fonts`, the standard PDF faces where the fonts cannot be read), loaded only
   on Save As PDF: the subject, the headers, the attachments' names and the plain body (or
   the text of the HTML body when the plain one is missing or blank; a table's cells
-  separated by a tab), not a picture of the HTML layout. A word wider than the line breaks
+  separated by a tab), not a picture of the HTML layout.
+  `Email PDF keeps ligature-forming words searchable`. The shared writer shapes text with
+  `@gladoffice/pdf-text` and aligns right-to-left paragraphs to the right margin
+  (`Email PDF preserves Arabic reading order, combining marks and emoji`,
+  `packages/viewer-email/tests/text-pdf.test.ts`). A word wider than the line breaks
   between its characters wherever it falls in the paragraph (`the PDF of an HTML-only
 table keeps its cells apart`, `a long address after other text wraps inside the page`,
   `packages/viewer-email/tests/email.test.ts`).
@@ -706,7 +714,11 @@ expanded for the visible range for daily, weekly, monthly and yearly rules) and 
 (vCard 2.1, 3.0, 4.0: names, phones, emails, addresses, organisations, photos). Our own
 parsers.
 
-- ics: a list by date and a month view; clicking an event shows its details.
+- ics: a list by date and a month view; clicking an event shows its details. To-dos (`VTODO`) are
+  neither shown nor exported: a line above both views gives their number, as do the assistant's
+  reader (`todosLeftOut`) and the CLI's `calendar read` and `convert` (`todos_left_out`), so a file
+  of tasks never looks empty (`the to-dos of an ics are said to be left out, to the reader and the
+agent`).
 - **Time zones** (2026-12-17 review): a `TZID` is an IANA zone the browser's `Intl` knows,
   or a Windows zone name (Outlook, Exchange and Outlook.com write `W. Europe Standard Time`,
   `Pacific Standard Time`…), which becomes its main IANA zone through a table taken once from
@@ -721,16 +733,23 @@ daylight saving time`, `a file's own time zone keeps daylight saving time`). A t
 unordered BYMONTH keeps every occurrence`). A rule with another `BY` part (`BYSETPOS`,
   `BYWEEKNO`, `BYYEARDAY`, `BYHOUR`…) shows its first occurrence only, its text still
   saying it repeats, never a wrong series (`a rule with BYSETPOS shows its first occurrence
-only`).
+only`). The description applies a monthly position to the whole weekday list
+  or gives the original rule when the wording cannot express it
+  (`repeat text keeps the position or the complete rule`).
 - **Text**: UTF-8 (a byte-order mark dropped), also when its lines are folded by bytes, inside a
   character (RFC 5545, 3.1; `a UTF-8 file folded inside a character reads whole`); a file that
   is not UTF-8 either way (vCard 2.1 from older
   Outlook and phones writes the system code page) is read through the platform's legacy text
   reader, loaded only then (`a vCard in Windows-1252 keeps its accents`).
-- vcf: a list of contacts with a details pane.
-- **Save As** CSV and XLSX (one row per event or contact, a heading row in the UI
-  language; a repeating event is one row with its rule as text; times in the reader's
-  time zone, which the Start and End headings name, all-day events as dates with their last day). CSV is UTF-8 with a byte-order
+- The month view includes RDATE dates and date-times once, subject to exclusions and moves
+  (`RDATE keeps additions, exclusions and moves`).
+- vcf: a list of contacts with a details pane. A 2.1 photo can continue on unindented
+  base64 lines (`vCard 2.1 keeps a multiline photo`).
+- **Save As** CSV and XLSX write one row per event or contact and a heading row in the UI
+  language. A repeating event has one row with its rule as text. The Repeats cell
+  includes iCalendar exclusions, added dates and moved
+  occurrence identifiers (`calendar rows keep excluded, added and moved dates`).
+  The Start and End headings name the reader's time zone. All-day dates include the last day. CSV is UTF-8 with a byte-order
   mark, RFC 4180 quoting, and a value a spreadsheet would run as a formula written as
   text: one starting with `=`, `@`, a tab or CR, or with `+` or `-` unless the rest is only
   digits, spaces, dashes, dots and parentheses, as in a number or a phone number (`a value
@@ -754,7 +773,8 @@ Opens ipynb (nbformat 4; 3 is upgraded on reading). Read only.
   errors with their ANSI colours, `image/png`, `image/jpeg` and `image/svg+xml` pictures,
   `text/html` sanitized in a sandboxed frame on the content origin, `text/markdown`,
   `text/latex` as source.
-  JavaScript and widget outputs are never run.
+  JavaScript and widget outputs are never run. The assistant reads JSON arrays as JSON
+  (`JSON output keeps array elements`).
 - **Save As** HTML (one self-contained page; its policy loads nothing from outside and
   runs no script; HTML outputs inline after sanitizing), PDF (the cells laid out as text
   by the Email viewer's small PDF writer, with PNG and JPEG output pictures, loaded only on

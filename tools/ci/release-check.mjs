@@ -131,15 +131,16 @@ export function versionProblems(tag, { previous, readFile = read } = {}) {
   return problems
 }
 
-/** electron-updater's feed for each system: Linux the AppImage's, Windows NSIS's, macOS the .zip's. */
-const SYSTEM_FEEDS = { linux: 'latest-linux.yml', windows: 'latest.yml', macos: 'latest-mac.yml' }
+/** electron-updater's feed for each system: Linux the AppImage's, Windows NSIS's. macOS, unsigned, has none. */
+const SYSTEM_FEEDS = { linux: 'latest-linux.yml', windows: 'latest.yml' }
 
 /**
  * What is wrong with electron-updater's feeds (`{ 'latest.yml': text, … }`) for `tag`; `has(file)`
  * says whether the assets folder holds a file, `digest(file)` its SHA-512 in base64. Each
  * package a feed names must be a release asset with the feed's sha512, and each the app installs
  * itself its minisign signature beside it (docs/spec/desktop-electron.md, Updates); each of
- * `systems`, the systems this run released, needs its feed. Empty when nothing.
+ * `systems`, the systems this run released, needs its feed, macOS its signed .dmg instead.
+ * Empty when nothing.
  */
 export function feedProblems(feeds, tag, has, digest, systems = ['linux', 'windows']) {
   const version = tag.replace(/^v/, '')
@@ -151,11 +152,15 @@ export function feedProblems(feeds, tag, has, digest, systems = ['linux', 'windo
     .filter(([key]) => ['linux-appimage', 'windows-setup'].includes(key))
     .map(([, name]) => name)
   const entries = Object.entries(feeds)
-  if (!entries.length) return ['no update feed (latest*.yml)']
+  if (!entries.length && systems.some((system) => system !== 'macos'))
+    return ['no update feed (latest*.yml)']
   const problems = []
   for (const system of systems) {
     const feed = SYSTEM_FEEDS[system]
-    if (!feed) problems.push(`unknown system ${system}`)
+    if (system === 'macos') {
+      for (const [, dmg] of listed.filter(([key]) => key === 'macos-dmg'))
+        for (const file of [dmg, `${dmg}.minisig`]) if (!has(file)) problems.push(`no ${file}`)
+    } else if (!feed) problems.push(`unknown system ${system}`)
     else if (!(feed in feeds))
       problems.push(`no ${feed}: that system's apps would not hear of the release`)
   }
@@ -169,6 +174,7 @@ export function feedProblems(feeds, tag, has, digest, systems = ['linux', 'windo
     if (!named.size) problems.push(`${feed}: names no package`)
     // a feed names its own system's packages, the one the app installs among them
     const system = Object.keys(SYSTEM_FEEDS).find((key) => SYSTEM_FEEDS[key] === feed)
+    if (!system) problems.push(`unknown feed ${feed}`)
     const own = listed.filter(([key]) => key.startsWith(`${system}-`)).map(([, name]) => name)
     const update = own.find((name) => installed.includes(name))
     if (update && !named.has(update)) problems.push(`${feed}: names no ${update}`)

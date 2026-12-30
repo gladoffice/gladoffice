@@ -86,8 +86,8 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
 ### Decided by the user (2026-10-08)
 
 1. Prune this repository in place and keep its history and the `upstream` remote.
-   Engine packages stay as close to GenOffice as possible, so upstream engine fixes can
-   be cherry-picked.
+   Engine packages stay as close to GenOffice as possible, so its updates merge
+   (`UPSTREAM.md`).
 2. The owner's PDF editor and design editor are imported with their history. GladOffice
    becomes their only source. The owner's vector editor is not merged in the Alpha release. No code is taken from bento.
 3. **PDF** is the owner's PDF editor. GenOffice PDF strengths (for example the browser PDF-to-DOCX
@@ -115,7 +115,7 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
 11. Fonts and OCR data are self-hosted. There are no third-party requests.
 12. Packaging: web and PWA first; the first Alpha release is the web app only. The Electron
     desktop comes as Alpha updates, Linux first (`deb` and AppImage), then Windows NSIS (and
-    MSIX for the Store) and macOS `dmg` once signed (owner decisions, 2026-12-14). The `rpm`
+    MSIX for the Store) and the macOS `dmg`, unsigned at first (decision 2026-12-27). The `rpm`
     and a Flatpak come in Beta.
 13. Spec-driven and test-driven work. KISS. Reuse code and delete what is not needed.
 14. Testing ran on one Linux machine until the first push; the GitHub CI jobs, macOS and
@@ -382,6 +382,7 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 - [Reusable Docs writer controller](docs-writer-controller.md)
 - [Docs line boxes and layout-time fields](docs-layout-fields.md)
 - [Docs: showing Word files faithfully](docs-word-fidelity.md)
+- [Docs: vertical text](docs-vertical-text.md)
 - [Docs: reference-manager citations](docs-citation-fields.md)
 - [Phone dialogs](narrow-editor-dialogs.md)
 - [Sheets agent](sheets-agent.md)

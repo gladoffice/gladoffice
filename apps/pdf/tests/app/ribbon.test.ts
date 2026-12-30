@@ -59,6 +59,7 @@ describe('Ribbon', () => {
       for (let i = 0; i < 10; i++) await tick();
     };
     await settle();
+    expect(screen.getByText('Home')).toHaveAttribute('title', 'Home');
     const fold = () => screen.getByTestId('group-menu-Pages');
     const before = fold();
     before.focus();

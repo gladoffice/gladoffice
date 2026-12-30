@@ -108,6 +108,39 @@ it('a dropped asset file goes in natively where it is dropped; another SVG does 
   expect(editor.doc.pages[0]!.elements).toHaveLength(1)
 })
 
+it('an asset that comes in while something is dragged is an undo step of its own', async () => {
+  const { placeAssetFile } = await import('../components/canvas/placeholders')
+  const dragged = createImage({ src: 'data:image/png;base64,AA', x: 0, y: 0 })
+  const slot = createImage({ src: '', x: 500, y: 0, width: 300, height: 300 })
+  const drop = { at: { x: 300, y: 200 }, placeholderId: null }
+  for (const where of [drop, { placeholderId: slot.id }]) {
+    editor.loadDoc(createDocument({ width: 1000, height: 800 }))
+    editor.addElements([dragged, slot])
+    const file = new File([WALKER], 'walker.svg', { type: 'image/svg+xml' })
+    const move = (x: number) => editor.updateElements([dragged.id], { x })
+    editor.beginGesture()
+    move(20)
+    await placeAssetFile(file, where)
+    move(40)
+    editor.endGesture()
+    const state = () => {
+      const { elements } = editor.doc.pages[0]!
+      return [
+        elements.find((e) => e.id === dragged.id)?.x,
+        elements.some((e) => e.type === 'group'),
+      ]
+    }
+    const states = [state()]
+    for (let i = 0; i < 3; i++) states.push((editor.undo(), state()))
+    expect(states).toEqual([
+      [40, true],
+      [20, true],
+      [20, false],
+      [0, false],
+    ])
+  }
+})
+
 // provenance (docs/spec/svg-asset-library.md, 13)
 it('a library asset chosen from the source records its id and pack', async () => {
   const pack = 'svg-library-20261117s-06'

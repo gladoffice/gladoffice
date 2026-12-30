@@ -12,12 +12,19 @@ import {
   isCalendarDatePattern,
 } from '../src/number-format'
 
+it('reads a comma before the decimal point as thousands', () => {
+  expect(formatCellValue('#,.#,', 1234567)).toBe('1.2')
+  expect(formatCellValue('#,##0,.0;(#,##0,.0)', -1234567)).toBe('(1,234.6)')
+  expect(formatCellValue('0,.00"k0,.0"', 1500)).toBe('1.50k0,.0')
+  expect(formatCellValue('#,##0.0', 1234.5)).toBe('1,234.5')
+})
+
 describe('fixedDecimalText', () => {
   it('rebuilds tiny values numfmt prints in exponent form', () => {
     // functions-excel-2010.xlsx: numfmt prints 0.87e-800000
     expect(formatCellValue('0.0000000000', 1.8744045912597986e-8)).toBe('0.0000000187')
-    expect(fixedDecimalText('0.0000000000', 1e-7, '')).toBe('0.0000001000')
-    expect(fixedDecimalText('0.0000000000', -9.99e-7, '-0')).toBe('-0.0000009990')
+    expect(fixedDecimalText('0.0000000000', 1e-7)).toBe('0.0000001000')
+    expect(fixedDecimalText('0.0000000000', -9.99e-7)).toBe('-0.0000009990')
   })
 
   it('keeps 15 significant digits and pads the rest with zeros', () => {
@@ -36,8 +43,8 @@ describe('fixedDecimalText', () => {
   })
 
   it('handles grouping, minimum integer digits, percent and huge values', () => {
-    expect(fixedDecimalText('#,##0.00', 1.23e21, '')).toBe('1,230,000,000,000,000,000,000.00')
-    expect(fixedDecimalText('0.00000000%', 1.87e-8, '')).toBe('0.00000187%')
+    expect(fixedDecimalText('#,##0.00', 1.23e21)).toBe('1,230,000,000,000,000,000,000.00')
+    expect(fixedDecimalText('0.00000000%', 1.87e-8)).toBe('0.00000187%')
     expect(formatCellValue('#,##0', 1234567.5)).toBe('1,234,568')
     expect(formatCellValue('000.0', 1.25)).toBe('001.3')
     expect(formatCellValue('#.00', 0.5)).toBe('.50')
@@ -55,13 +62,13 @@ describe('fixedDecimalText', () => {
   })
 
   it('leaves other patterns to numfmt', () => {
-    expect(fixedDecimalText('0.00E+00', 1.87e-8, '')).toBeNull()
-    expect(fixedDecimalText('"$"0.0000000000', 1.87e-8, '')).toBeNull()
-    expect(fixedDecimalText('0.#0', 1.87e-8, '')).toBeNull()
-    expect(fixedDecimalText('0,.00', 1.23e21, '')).toBeNull()
-    expect(fixedDecimalText('#,##0,.00', 1.23e21, '')).toBeNull()
-    expect(fixedDecimalText('0,000.00', 1.23e21, '')).toBeNull()
-    expect(fixedDecimalText('General', 1, '')).toBeNull()
+    expect(fixedDecimalText('0.00E+00', 1.87e-8)).toBeNull()
+    expect(fixedDecimalText('"$"0.0000000000', 1.87e-8)).toBeNull()
+    expect(fixedDecimalText('0.#0', 1.87e-8)).toBeNull()
+    expect(fixedDecimalText('0,.00', 1.23e21)).toBeNull()
+    expect(fixedDecimalText('#,##0,.00', 1.23e21)).toBeNull()
+    expect(fixedDecimalText('0,000.00', 1.23e21)).toBeNull()
+    expect(fixedDecimalText('General', 1)).toBeNull()
   })
 })
 
@@ -147,15 +154,28 @@ describe('excelNumberText', () => {
     expect(formatCellValue('0.00E+00', 1.797e308)).toBe('1.80E+308')
   })
 
+  it('scales by every percent sign, and by thousands beside them', () => {
+    expect(formatCellValue('0%%', 0.5)).toBe('5000%%')
+    expect(formatCellValue('0,.0%', 1234)).toBe('123.4%')
+    expect(formatCellValue('0.0%', 0.125)).toBe('12.5%')
+  })
+
+  it('carries a fraction that rounds to one into the integer before it', () => {
+    expect(formatCellValue('# ?/?', 0.96).trim()).toBe('1')
+    expect(formatCellValue('# ??/??', 2.96)).toBe('2 24/25')
+    expect(formatCellValue('# ??/100', 0.98).trim()).toBe('98/100')
+    expect(formatCellValue('# ?/?', 1.5)).toBe('1 1/2')
+  })
+
   it('applies the 1904 shift before the corrections', () => {
     expect(formatCellValue('[$-411]ggge', 45440 - 1462, { date1904: true })).toBe('令和6')
   })
 })
 
 describe('shared pattern helpers', () => {
-  it('rounds half-way values the decimal way for other single-section patterns', () => {
+  it('rounds half-way values within the original section', () => {
     expect(decimalRoundForPattern('0.00', -1.005)).toBe(-1.01)
-    expect(decimalRoundForPattern('#,##0.0;(#,##0.00)', 1.005)).toBeNull()
+    expect(decimalRoundForPattern('[<1]0.00;0.0', 0.995)).toBeNull()
   })
 
   it('keeps the host separators for [$sym-LCID] tags', () => {

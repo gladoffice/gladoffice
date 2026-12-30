@@ -3,12 +3,15 @@
 // each table cell, is a flow of inline content, paragraph marks (a paragraph's closing token) and
 // whole blocks. What the edit's steps left of the old flow stays; what they took is put back struck,
 // what they added is marked inserted.
-import { Fragment, Slice, type Mark, type Node as PmNode, type ResolvedPos } from '@tiptap/pm/model'
+import { Fragment, Slice, type Mark, type Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
-import { ReplaceAroundStep, ReplaceStep, type Step } from '@tiptap/pm/transform'
+import { cellAround, colCount, TableMap } from '@tiptap/pm/tables'
+import { ReplaceAroundStep, ReplaceStep, StepMap, Transform, type Step } from '@tiptap/pm/transform'
+import { formatXml } from './convert/generated-blocks'
 import {
   formatSnapshot,
   isParagraph,
+  isFromFile,
   joinedAnchors,
   markRevision,
   PARAGRAPH_ANCHORS,
@@ -16,10 +19,11 @@ import {
   PARAGRAPH_STRUCTURE_FIELDS,
   paragraphPropertiesChanged,
   paragraphSnapshot,
+  takeRow,
   takesFormat,
   isIgnored,
   TRACK_IGNORE,
-  trackMarker,
+  withTrackMarker,
 } from './revision-fields'
 
 export interface TrackedStep {
@@ -69,6 +73,8 @@ interface Item {
   own?: Item
   /** made by this edit */
   fresh?: boolean
+  /** an own mark whose anchors went to the old one it was put in front of */
+  bare?: boolean
 }
 
 interface Flow {
@@ -79,12 +85,32 @@ interface Flow {
   to: number
 }
 
+interface Row {
+  node: PmNode
+  pos: number
+  match?: PmNode
+  /** where the matched row stood */
+  was?: number
+}
+
+/** a cell of the new table at `pos`, and what it was at `at`, null: its text is not compared */
+interface Cell {
+  old: PmNode | null
+  at: number
+  cell: PmNode
+  pos: number
+  /** the rows it no longer spans, as they are struck */
+  lost: number
+  /** the place it moved down from */
+  home?: string
+}
+
 type Attrs = Record<string, unknown>
 
 /** what belongs to a paragraph's mark, whatever a command makes of the paragraph */
-const MARK_ATTRS = ['docxIndex', 'sectionBreak', 'paraMarkIns', 'paraMarkDel', 'pPrChange']
+const MARK_ATTRS = 'docxIndex sectionBreak paraMarkIns paraMarkDel pPrChange pPrRejected'.split(' ')
 /** the properties a paragraph takes on when its end is joined to another's start */
-const PROPERTIES = [...PARAGRAPH_FORMAT_FIELDS, ...PARAGRAPH_STRUCTURE_FIELDS, 'outlineOnly']
+const PROPERTIES = [...PARAGRAPH_FORMAT_FIELDS, ...PARAGRAPH_STRUCTURE_FIELDS]
 
 /** a step that gives nodes other attributes or another type, and moves nothing */
 function restyles(step: Step): boolean {
@@ -110,26 +136,78 @@ function restylesBlock({ step, docBefore }: TrackedStep): boolean {
   )
 }
 
-const cellAt = ($pos: ResolvedPos) => {
-  for (let depth = $pos.depth; depth > 0; depth--)
-    if (/^docTable(Cell|Header)$/.test($pos.node(depth).type.name)) return $pos.before(depth)
-  return null
+/**
+ * A deletion of a cell's first paragraph takes the openings of the table, row and cell too, and puts
+ * them in again (deleteRange): the step without them.
+ */
+export function withoutReopened(step: Step, doc: PmNode): Step {
+  if (!(step instanceof ReplaceStep) || step.slice.openStart) return step
+  let { from } = step
+  let { content } = step.slice
+  while (
+    content.childCount === 1 &&
+    doc.nodeAt(from)?.hasMarkup(content.firstChild!.type, content.firstChild!.attrs)
+  ) {
+    content = content.firstChild!.content
+    from++
+  }
+  const reopened = !content.size && from - step.from === step.slice.openEnd && from <= step.to
+  return reopened ? new ReplaceStep(from, step.to, Slice.empty) : step
 }
 
-/** false: a deletion from text into a table cell, out of one or between two, which no revision holds */
+/** false: a deletion from text into a table cell, out of one or between two, or a paste that splits
+ *  the cell, which no revision holds */
 export const recordable = (tr: Transaction): boolean =>
   isIgnored(tr) ||
-  !tr.steps.some((step, i) => {
+  !tr.steps.some((taken, i) => {
+    const doc = tr.docs[i]!
+    const step = withoutReopened(taken, doc)
     if (!(step instanceof ReplaceStep || step instanceof ReplaceAroundStep)) return false
+    const from = doc.resolve(step.from)
+    const cell = cellAround(from)
+    if (cell && from.depth - step.slice.openStart <= cell.depth) return true
     const to = step instanceof ReplaceStep ? step.to : step.gapFrom
     // one token: a cell's own properties
-    if (to - step.from < 2) return false
-    const doc = tr.docs[i]!
-    return cellAt(doc.resolve(step.from)) !== cellAt(doc.resolve(to))
+    return to - step.from >= 2 && cell?.pos !== cellAround(doc.resolve(to))?.pos
   })
 
+// prosemirror-tables pastes whole cells. On the same grid only their contents were replaced.
+function cellMap({ step, docBefore, ignored }: TrackedStep) {
+  if (ignored || !(step instanceof ReplaceStep) || step.slice.openStart) return
+  const { content } = step.slice
+  const from = docBefore.resolve(step.from)
+  if (from.parent.type.spec.tableRole !== 'row') return
+  const to = docBefore.resolve(step.to)
+  if (!from.sameParent(to) || to.index() - from.index() !== content.childCount) return
+  const ranges: number[] = []
+  let at = step.from
+  for (let i = 0; i < content.childCount; i++) {
+    const old = from.parent.child(from.index() + i)
+    ranges.push(at + 1, old.content.size, content.child(i).content.size)
+    at += old.nodeSize
+  }
+  return new StepMap(ranges)
+}
+
 function keptBy(edit: TrackedEdit, after: PmNode) {
-  let kept: Kept[] = [{ old: 0, at: 0, size: edit.before.content.size }]
+  // what is kept, before and after the place of the last step: a Replace All goes from hit to hit, and
+  // none of its thousands of steps may move all the stretches behind it. The nearest are at the ends,
+  // and those behind stand `shift` further than they say.
+  const left: Kept[] = []
+  const right: Kept[] = [{ old: 0, at: 0, size: edit.before.content.size }]
+  let shift = 0
+  /** the last stretch that opens before `at`, all those before it on the left */
+  const upTo = (at: number): Kept | undefined => {
+    while (right.length && right.at(-1)!.at + shift < at) {
+      const range = right.pop()!
+      left.push({ ...range, at: range.at + shift })
+    }
+    while (left.length && left.at(-1)!.at >= at) {
+      const range = left.pop()!
+      right.push({ ...range, at: range.at - shift })
+    }
+    return left.at(-1)
+  }
   /** of the old document, what an ignored step took; of the new one, what it put in */
   const taken: Range[] = []
   let given: Range[] = []
@@ -138,36 +216,30 @@ function keptBy(edit: TrackedEdit, after: PmNode) {
   for (const tracked of edit.steps) {
     if (restyles(tracked.step) || restylesBlock(tracked)) {
       const mark = (tracked.step as ReplaceAroundStep).to - 1
-      const range = kept.find(({ at, size }) => at <= mark && mark < at + size)
-      if (range && !tracked.ignored) restyled.add(range.old + mark - range.at)
+      const range = upTo(mark + 1)
+      if (range && mark < range.at + range.size && !tracked.ignored)
+        restyled.add(range.old + mark - range.at)
       continue
     }
-    const map = tracked.step.getMap()
-    const cuts: Range[] = []
+    const map = cellMap(tracked) ?? tracked.step.getMap()
     given = given.map(({ from, to }) => ({ from: map.map(from, 1), to: map.map(to, -1) }))
-    map.forEach((from, to, newFrom, newTo) => {
-      cuts.push({ from, to })
-      if (tracked.ignored) given.push({ from: newFrom, to: newTo })
-    })
-    kept = kept.flatMap((range) => {
-      const out: Kept[] = []
-      const end = range.at + range.size
-      let at = range.at
-      const keep = (to: number) => {
-        if (to > at) out.push({ old: range.old + at - range.at, at: map.map(at, 1), size: to - at })
+    // a step's ranges come from the first to the last: `from` counts what those before it did
+    map.forEach((start, end, from, newTo) => {
+      const to = from + end - start
+      if (tracked.ignored) given.push({ from, to: newTo })
+      for (let range = upTo(to); range && range.at + range.size > from; range = left.at(-1)) {
+        const { old, at, size } = range
+        const [head, tail] = [Math.max(from - at, 0), Math.min(to - at, size)]
+        if (tracked.ignored && head < tail) taken.push({ from: old + head, to: old + tail })
+        left.pop()
+        if (head) left.push({ old, at, size: head })
+        // only the last can go on behind what was taken
+        if (tail < size) right.push({ old: old + tail, at: to - shift, size: size - tail })
       }
-      for (const { from, to } of cuts) {
-        if (to < at || from >= end) continue
-        keep(from)
-        const next = Math.min(Math.max(at, to), end)
-        const [oldFrom, oldTo] = [Math.max(at, from), next].map((p) => range.old + p - range.at)
-        if (tracked.ignored && oldFrom! < oldTo!) taken.push({ from: oldFrom!, to: oldTo! })
-        at = next
-      }
-      keep(end)
-      return out
+      shift += newTo - to
     })
   }
+  const kept = [...left, ...right.reverse().map((range) => ({ ...range, at: range.at + shift }))]
   return {
     kept: edit.composed ? readAgain(kept, edit.before, after) : kept,
     taken,
@@ -253,12 +325,16 @@ function itemsOf({ container, start, from, to }: Flow): Item[] {
   return out
 }
 
+/** `items` in their order, the texts parted at the places `at` */
 function cut(items: Item[], at: number[]): Item[] {
   const places = [...new Set(at)].sort((a, b) => a - b)
+  let next = 0
   return items.flatMap((item) => {
     if (!item.node.isText) return item
     const end = item.pos + item.size
-    const inside = places.filter((p) => p > item.pos && p < end)
+    while (places[next]! <= item.pos) next++
+    const inside: number[] = []
+    while (places[next]! < end) inside.push(places[next++]!)
     if (!inside.length) return item
     return [item.pos, ...inside].map((pos, i) => {
       const size = (inside[i] ?? end) - pos
@@ -279,19 +355,37 @@ export function recordChanges(
   const flows = touched(edit.before, state.doc, kept)
   if (!flows) return null
   const tr = state.tr.setMeta(TRACK_IGNORE, true)
-  const { ins, del, rprChange } = state.schema.marks
+  const { ins, del, rprChange, comment } = state.schema.marks
   const json = (more = {}) => JSON.stringify({ author, date, ...more })
   const caret = state.selection.empty ? state.selection.from : null
 
-  const stretch = (old: number) => kept.find((k) => k.old <= old && old < k.old + k.size)
+  /** how many stretches open at or before a place; they stand in the same order in both documents */
+  const opened = (side: 'old' | 'at', place: number) => {
+    let [low, high] = [0, kept.length]
+    while (low < high) {
+      const middle = (low + high) >> 1
+      if (kept[middle]![side] <= place) low = middle + 1
+      else high = middle
+    }
+    return low
+  }
+  const holding = (side: 'old' | 'at', place: number) => {
+    const range = kept[opened(side, place) - 1]
+    return range && place < range[side] + range.size ? range : undefined
+  }
   const placeOf = (old: number) => {
-    const range = stretch(old)
+    const range = holding('old', old)
     return range && range.at + old - range.old
   }
   const cameFrom = (at: number) => {
-    const range = kept.find((k) => k.at <= at && at < k.at + k.size)
+    const range = holding('at', at)
     return range && range.old + at - range.at
   }
+  /** the edges of the stretches in a flow, which may be one cell of thousands */
+  const edgesIn = (side: 'old' | 'at', { from, to }: Flow) =>
+    kept
+      .slice(Math.max(opened(side, from) - 1, 0), opened(side, to))
+      .flatMap((range) => [range[side], range[side] + range.size])
   const within = (ranges: Range[], pos: number) => ranges.some((r) => r.from <= pos && pos < r.to)
   const isOwn = ({ kind, node }: Item) => {
     const change =
@@ -304,16 +398,16 @@ export function recordChanges(
   }
 
   /** Both flows, each item with its counterpart, the author's own pending insertions left out of the old. */
-  function align(old: Flow, now: Flow, inCell: boolean): [Item[], Item[]] {
+  function align(old: Flow, now: Flow): [Item[], Item[]] {
     const [oldRaw, newRaw] = [itemsOf(old), itemsOf(now)]
     const edges = (items: Item[]) => items.flatMap(({ pos, size }) => [pos, pos + size])
     const has = (place: number | undefined) => (place === undefined ? [] : [place])
     const was = cut(oldRaw, [
-      ...kept.flatMap((k) => [k.old, k.old + k.size]),
+      ...edgesIn('old', old),
       ...edges(newRaw).flatMap((at) => has(cameFrom(at))),
     ])
     const is = cut(newRaw, [
-      ...kept.flatMap((k) => [k.at, k.at + k.size]),
+      ...edgesIn('at', now),
       ...edges(oldRaw).flatMap((at) => has(placeOf(at))),
       ...given.flatMap(({ from, to }) => [from, to]),
     ])
@@ -325,17 +419,17 @@ export function recordChanges(
       else if (isOwn(source)) item.own = source
       else pair(source, item)
     }
-    keepAnchors(was, is)
     const olds = was.filter((item) => !isOwn(item) && !within(taken, item.pos))
     if (now.to === now.start + now.container.content.size) pairLast(olds, is)
     pairInGaps(olds, is)
-    if (!inCell) slide(olds, is, now.to === now.start + now.container.content.size)
+    slide(olds, is, now.to === now.start + now.container.content.size)
+    keepAnchors(was, is)
     return [olds, is]
   }
 
   /** The anchors of an own mark that is gone pass to the next mark, as in a join. */
   function keepAnchors(was: Item[], is: Item[]) {
-    const left = new Set(is.map(({ own }) => own))
+    const left = new Set(is.map(({ match, own }) => match ?? own))
     let gone: PmNode | null = null
     for (const item of was) {
       if (item.kind === 'block') gone = null
@@ -438,8 +532,30 @@ export function recordChanges(
     }
   }
 
+  /** An own mark, rejected, joins the next old one: the anchors it holds are that one's. When this
+   *  edit puts another between the two, they go to it now. */
+  function passAnchors(olds: Item[], news: Item[], struck: Map<Item | null, Item[]>) {
+    const nextOf = (items: Item[]) => {
+      const next = items.find(({ kind }) => kind !== 'inline')
+      return next?.kind === 'mark' ? next : undefined
+    }
+    news.forEach((item, i) => {
+      const own = item.kind === 'mark' && item.own
+      if (!own || !PARAGRAPH_ANCHORS.some((name) => own.node.attrs[name]?.length)) return
+      const was = nextOf(olds.filter(({ pos }) => pos > own.pos))
+      const behind = [...news.slice(i + 1), null].flatMap((now) => [
+        ...(struck.get(now) ?? []),
+        ...(now?.match ? [now.match] : now?.kind === 'block' ? [now] : []),
+      ])
+      if (!was || nextOf(behind) === was) return
+      const attrs = { ...was.node.attrs, ...joinedAnchors(own.node, was.node) }
+      was.node = was.node.type.create(attrs, was.node.content)
+      item.bare = true
+    })
+  }
+
   function recordFlow(old: Flow, now: Flow, inCell: boolean) {
-    const [olds, news] = align(old, now, inCell)
+    const [olds, news] = align(old, now)
     /** what goes back in front of an item, or at the end */
     const struck = new Map<Item | null, Item[]>()
     let gap: Item[] = []
@@ -448,11 +564,12 @@ export function recordChanges(
         gap.push(item)
         continue
       }
-      // a cell cannot save a deleted mark or block yet: its marks come back with their text only
-      if (inCell && !gap.some(({ kind }) => kind === 'inline')) gap = []
-      if (gap.length) struck.set(item?.match ?? null, inCell ? gap.filter(notBlock) : gap)
+      // a cell cannot save a deleted block: a table in it goes for good
+      if (inCell) gap = gap.filter(({ kind }) => kind !== 'block')
+      if (gap.length) struck.set(item?.match ?? null, gap)
       gap = []
     }
+    passAnchors(olds, news, struck)
     const anchorsOf = anchorKeeper([...struck.values()].flat(), news)
 
     /** the paragraphs and blocks of what goes back, and the text after its last mark */
@@ -461,12 +578,14 @@ export function recordChanges(
       let text: PmNode[] = []
       for (const { kind, node } of items) {
         if (kind === 'inline') text.push(strike(node, { author, date }))
-        else if (kind === 'block') nodes.push(struckBlock(node, { author, date })!)
+        else if (kind === 'block') nodes.push(struckBlock(node, { author, date }))
         else {
-          const attrs = inCell
-            ? node.attrs
-            : { ...node.attrs, paraMarkDel: node.attrs.paraMarkDel ?? json() }
-          nodes.push(node.type.create(attrs, text))
+          nodes.push(
+            node.type.create(
+              { ...node.attrs, paraMarkDel: node.attrs.paraMarkDel ?? json() },
+              text,
+            ),
+          )
           text = []
         }
       }
@@ -504,13 +623,21 @@ export function recordChanges(
       let first = end - 1
       while (first > 0 && news[first - 1]!.kind === 'inline') first--
       const paragraph = news.slice(first, end)
-      let { type, attrs } = markAttrs(last, inCell, struck, paragraph, anchorsOf(last))
+      let { type, attrs } = markAttrs(last, anchorsOf(last))
       let lead: ReturnType<typeof parts> | null = null
       for (let i = paragraph.length - 1; i >= 0; i--) {
         const item = paragraph[i]!
         recordInline(item)
         const before = struck.get(item)
         if (!before) continue
+        // Replace carries every touched comment. A range starting inside the struck text
+        // cannot also cover the replacement before it without spanning the intervening words.
+        const replacement = paragraph[i - 1]
+        if (replacement?.fresh && comment!.isInSet(replacement.node.marks)) {
+          const start = comment!.isInSet(before[0]!.node.marks)
+          tr.removeMark(replacement.pos, item.pos, comment)
+          if (start) tr.addMark(replacement.pos, item.pos, start)
+        }
         const { nodes, text } = parts(before)
         if (!nodes.length) putBack(item.pos, text)
         else if (paragraph.slice(0, i).every(({ match }) => !match)) lead = { nodes, text }
@@ -532,28 +659,20 @@ export function recordChanges(
   }
 
   /** What the paragraph that `now` ends becomes. */
-  function markAttrs(
-    now: Item,
-    inCell: boolean,
-    struck: Map<Item | null, Item[]>,
-    paragraph: Item[],
-    anchors: Attrs,
-  ): Pick<PmNode, 'type' | 'attrs'> {
+  function markAttrs(now: Item, anchors: Attrs): Pick<PmNode, 'type' | 'attrs'> {
     const { type, attrs } = now.node
     if (now.fresh)
-      return inCell
-        ? now.node
-        : {
-            type,
-            attrs: {
-              ...attrs,
-              ...anchors,
-              sectionBreak: false,
-              paraMarkIns: json(),
-              paraMarkDel: null,
-              pPrChange: null,
-            },
-          }
+      return {
+        type,
+        attrs: {
+          ...attrs,
+          ...anchors,
+          sectionBreak: false,
+          paraMarkIns: json(),
+          paraMarkDel: null,
+          pPrChange: null,
+        },
+      }
     const old = now.match ?? now.own
     // put in by an ignored step
     if (!old) return now.node
@@ -565,7 +684,6 @@ export function recordChanges(
         type: old.node.type,
         attrs: { ...old.node.attrs, ...anchors, aiChanged: attrs.aiChanged },
       }
-    if (inCell && !itself) return paragraph.some((item) => struck.has(item)) ? old.node : now.node
     const pick = (from: Attrs, names: string[]) =>
       Object.fromEntries(names.map((name) => [name, from[name]]))
     const next: { type: PmNode['type']; attrs: Attrs } = {
@@ -578,11 +696,25 @@ export function recordChanges(
     const result = type.create(next.attrs)
     if (!paragraphPropertiesChanged(old.node, result)) return next
     // the last author's, with the properties before the first change
-    const record = held
-      ? { ...held, author, date, id: undefined }
-      : { old: paragraphSnapshot(old.node) }
-    const back = JSON.stringify(record.old) === JSON.stringify(paragraphSnapshot(result))
-    next.attrs.pPrChange = back ? null : json(record)
+    const before = paragraphSnapshot(old.node)
+    const record = !held
+      ? { old: before }
+      : {
+          ...held,
+          author,
+          date,
+          id: undefined,
+          dateUtc: undefined,
+          ofFile: isFromFile(held) || undefined,
+          over: held.author === author ? held.over : { change: held, now: before },
+        }
+    const isBack = (to: unknown) => JSON.stringify(to) === JSON.stringify(paragraphSnapshot(result))
+    const { over } = record
+    if (over) next.attrs.pPrChange = isBack(over.now) ? JSON.stringify(over.change) : json(record)
+    else if (isBack(record.old)) {
+      next.attrs.pPrChange = null
+      next.attrs.pPrRejected ||= isFromFile(held) || null
+    } else next.attrs.pPrChange = json(record)
     return next
   }
 
@@ -602,29 +734,33 @@ export function recordChanges(
     for (const mark of source.node.marks)
       if ((mark.type === ins || mark.type === del) && !mark.type.isInSet(node.marks))
         tr.addMark(pos, to, mark)
-    if (!match || !takesFormat(node) || stretch(match.pos)?.read) return
+    if (!match || !takesFormat(node) || holding('old', match.pos)?.read) return
     const old = formatSnapshot(match.node)
     const [was, is] = [old, formatSnapshot(node)].map((format) => JSON.stringify(format))
     if (was === is) return
-    const held = rprChange!.isInSet(node.marks) as Mark | undefined
+    const held = rprChange!.isInSet(match.node.marks) as Mark | undefined
     if (!held) tr.addMark(pos, to, rprChange!.create({ author, date, old }))
-    else if (held.attrs.author === author && JSON.stringify(held.attrs.old) === is) {
-      // a change the file holds stays in the run's properties until it is settled
-      const style = node.marks.find((mark) => mark.type.name === 'docTextStyle')
-      if (!String(style?.attrs.rawRPr ?? '').includes('<w:rPrChange')) tr.removeMark(pos, to, held)
-    }
+    else if (held.attrs.author !== author) {
+      const over = { change: held.attrs, now: old }
+      tr.addMark(pos, to, rprChange!.create({ author, date, old: held.attrs.old, over }))
+    } else if (held.attrs.over) {
+      const { change, now } = held.attrs.over
+      if (JSON.stringify(now) === is) tr.addMark(pos, to, rprChange!.create(change))
+    } else if (formatXml(held.attrs.old ?? {}) === formatXml(formatSnapshot(node)))
+      tr.removeMark(pos, to, held)
   }
 
-  /** The rows that came or went, and the text of the cells that stayed. */
+  /** The rows that came or went, and the text of the cells that stayed. The rows are struck in the
+   *  table as it was: a merged cell gets back its height, or its place in a row that went. */
   function recordTable(old: Item, now: Item) {
     if (old.node === now.node || !now.node.type.spec.tableRole) return
     const rowsOf = ({ node, pos }: Item) => {
-      const rows: Array<{ node: PmNode; pos: number; match?: PmNode; was?: number }> = []
+      const rows: Row[] = []
       node.forEach((row, offset) => rows.push({ node: row, pos: pos + 1 + offset }))
       return rows
     }
     const [olds, news] = [rowsOf(old), rowsOf(now)]
-    const join = (a: (typeof olds)[0] | undefined, b: (typeof news)[0] | undefined) => {
+    const join = (a: Row | undefined, b: Row | undefined) => {
       if (!a || !b) return
       a.match = b.node
       b.match = a.node
@@ -650,59 +786,126 @@ export function recordChanges(
       }
       if (olds.some(({ match }) => !match) && news.some(({ match }) => !match)) return
     }
-    const marked = (row: PmNode, kind: 'ins' | 'del') => ({
-      ...row.attrs,
-      rowRevision: { kind, author, date },
-      rawTrPr: `<w:trPr>${trackMarker(kind, { author, date })}</w:trPr>`,
+    // the table of before without the author's own rows that went, which go for good
+    const base = new Transform(edit.before)
+    const stay = olds.filter(({ node: { attrs }, match }) => {
+      return match || attrs.rowRevision?.kind !== 'ins' || attrs.rowRevision.author !== author
     })
-    const goneBefore = (match: PmNode | undefined) => {
-      const end = match ? olds.findIndex(({ node }) => node === match) : olds.length
-      const gone: PmNode[] = []
-      for (let i = end - 1; i >= 0 && !olds[i]!.match; i--) {
-        const row = olds[i]!.node
-        const { kind, author: by } = row.attrs.rowRevision ?? {}
-        if (kind === 'ins' && by === author) continue
-        gone.unshift(kind === 'del' ? row : row.type.create(marked(row, 'del'), row.content))
+    const lasting = new Set(stay)
+    if (stay.length)
+      for (const row of [...olds].reverse()) if (!lasting.has(row)) takeRow(base, row.pos)
+    const table = base.doc.nodeAt(old.pos)!
+    const struck = stay.filter(({ match }) => !match)
+    /** the cells that go back into struck rows, by row and place in it */
+    const moved = new Map<string, PmNode>()
+    const marked = ({ attrs }: PmNode, kind: 'ins' | 'del') => {
+      // a new row may be a copy with the changes of the row it was made from
+      const [raw, over] = kind === 'del' ? [attrs.rawTrPr, attrs.rowRevision] : []
+      return {
+        ...attrs,
+        rowRevision: { kind, author, date, ...(over ? { over } : {}) },
+        rawTrPr: withTrackMarker(raw ?? null, kind, { author, date }),
       }
-      return gone
     }
-    const tail = goneBefore(undefined)
-    if (tail.length) tr.insert(now.pos + now.size - 1, tail)
-    for (const row of news.reverse()) {
-      if (!row.match) {
-        tr.setNodeMarkup(row.pos, undefined, marked(row.node, 'ins'))
+    const strikeRows = (pos: number, from: number, to: number) => {
+      const rows = table.children.slice(from, to).map((row, i) => {
+        const cells = row.children.map((cell, at) => moved.get(`${from + i} ${at}`) ?? cell)
+        const isStruck = row.attrs.rowRevision?.kind === 'del'
+        return row.type.create(isStruck ? row.attrs : marked(row, 'del'), cells)
+      })
+      if (rows.length) tr.insert(pos, rows)
+    }
+    const wentAt = ({ pos }: Row) => edit.steps.reduce((at, { step }) => step.getMap().map(at), pos)
+    // the struck rows in front of each, as a range of `stay`
+    let next = 0
+    const places = [...news, undefined].map((row) => {
+      const from = next
+      while (stay[next] && !stay[next]!.match) {
+        if (row && !row.match && wentAt(stay[next]!) > row.pos) break
+        next++
+      }
+      return { row, from, to: row?.match ? next++ : next }
+    })
+    for (const { row, from, to } of places.reverse()) {
+      if (!row) {
+        strikeRows(now.pos + now.size - 1, from, to)
         continue
       }
-      recordCells(row.match, row.was!, row.node, row.pos)
-      const gone = goneBefore(row.match)
-      if (gone.length) tr.insert(row.pos, gone)
+      if (!row.match) tr.setNodeMarkup(row.pos, undefined, marked(row.node, 'ins'))
+      const cells = [...cellsThatStayed(row), ...cellsMovedInto(row, to)]
+      for (const { old, at, cell, pos, home, lost } of cells.sort((a, b) => b.pos - a.pos)) {
+        const flow = (container: PmNode, start: number): Flow => {
+          return { container, start, from: start, to: start + container.content.size }
+        }
+        if (old && !cell.content.eq(old.content))
+          recordFlow(flow(old, at + 1), flow(cell, pos + 1), true)
+        const { type, attrs, content, nodeSize } = tr.doc.nodeAt(pos)!
+        const taller = { ...attrs, rowspan: attrs.rowspan + lost }
+        if (home) {
+          moved.set(home, type.create(taller, content))
+          tr.delete(pos, pos + nodeSize)
+        } else if (lost) tr.setNodeMarkup(pos, undefined, taller)
+      }
+      strikeRows(row.pos, from, to)
     }
-  }
 
-  function recordCells(oldRow: PmNode, oldPos: number, row: PmNode, pos: number) {
-    if (oldRow === row) return
-    const cells: Array<[Flow, Flow]> = []
-    oldRow.forEach((old, offset) => {
-      const at = oldPos + 1 + offset
-      const place = placeOf(at)
-      const now = place !== undefined && place > pos ? row.nodeAt(place - pos - 1) : null
-      if (!now || now.content.eq(old.content)) return
-      const flow = (cell: PmNode, start: number) => ({
-        container: cell,
-        start,
-        from: start,
-        to: start + cell.content.size,
+    function cellsThatStayed(row: Row): Cell[] {
+      if (!row.match || row.match === row.node) return []
+      const cells: Cell[] = []
+      const top = olds.findIndex(({ pos }) => pos === row.was)
+      row.match.forEach((old, offset) => {
+        const at = row.was! + 1 + offset
+        const pos = placeOf(at)
+        const cell = pos !== undefined && pos > row.pos ? row.node.nodeAt(pos - row.pos - 1) : null
+        if (!cell) return
+        const { colspan, rowspan } = old.attrs
+        const gone = olds.slice(top + 1, top + rowspan).filter(({ match }) => !match)
+        const isSame =
+          // a merge is no tracked change, as in Word: the text it moves here has left its own cell for good
+          cell.attrs.colspan === colspan &&
+          cell.attrs.rowspan + gone.length === rowspan &&
+          // A vertical merge in a row above can shift the paste to another column.
+          (placeOf(at + 1) !== undefined ||
+            colCount(edit.before.resolve(at)) === colCount(state.doc.resolve(pos!)))
+        const lost = gone.filter((row) => lasting.has(row)).length
+        if (lost || !cell.content.eq(old.content))
+          cells.push({ old: isSame ? old : null, at, cell, pos: pos!, lost })
       })
-      cells.push([flow(old, at + 1), flow(now, place! + 1)])
-    })
-    for (const [old, now] of cells.reverse()) recordFlow(old, now, true)
+      return cells
+    }
+
+    /** the merged cells whose own row went, with that row as their `home`; `to`: the place of `row` */
+    function cellsMovedInto(row: Row, to: number): Cell[] {
+      const [index, beside] = row.match ? [to, to - 1] : [to - 1, to]
+      if (!struck.length || !stay[index] || !stay[beside]) return []
+      const [map, grid] = [TableMap.get(table), TableMap.get(now.node)]
+      const rowOf = (at: number) => map.map.slice(at * map.width, (at + 1) * map.width)
+      const other = rowOf(beside)
+      const cells: Cell[] = []
+      for (const at of new Set(rowOf(index).filter((pos, col) => pos === other[col]))) {
+        const { left, top, bottom } = map.findCell(at)
+        if (stay[top]!.match) continue
+        const was = table.nodeAt(at)!
+        row.node.forEach((cell, offset) => {
+          const pos = row.pos + 1 + offset
+          if (cameFrom(pos) !== undefined) return
+          const isIt =
+            map.width === grid.width
+              ? grid.colCount(pos - now.pos - 1) === left
+              : cell.content.eq(was.content)
+          if (!isIt) return
+          const lost = stay.slice(top, bottom).filter(({ match }) => !match).length
+          const home = `${top} ${table.resolve(at).index()}`
+          cells.push({ old: was, at: old.pos + 1 + at, cell, pos, home, lost })
+        })
+      }
+      return cells
+    }
   }
 
   recordFlow(...flows, false)
   return tr.docChanged ? tr : null
 }
-
-const notBlock = ({ kind }: Item) => kind !== 'block'
 
 /**
  * Bookmarks and the ends of comments stay once: with a paragraph that is put back, else with the
@@ -721,11 +924,10 @@ function anchorKeeper(gone: Item[], news: Item[]) {
     const marks = news.filter(({ kind }) => kind === 'mark')
     // the paragraphs' own first: a copy a split made comes after them
     const source = (item: Item) => (item.match ?? item.own)?.node.attrs[name] ?? []
-    for (const item of marks)
-      held.set(item, {
-        ...held.get(item),
-        [name]: place([...new Set([...(item.node.attrs[name] ?? []), ...source(item)])]),
-      })
+    for (const item of marks) {
+      const names = item.bare ? [] : [...(item.node.attrs[name] ?? []), ...source(item)]
+      held.set(item, { ...held.get(item), [name]: place([...new Set(names)]) })
+    }
   }
   return (item: Item): Attrs => held.get(item) ?? {}
 }
@@ -738,34 +940,11 @@ function strike(node: PmNode, { author, date }: Reviewer): PmNode {
     : node.mark(del!.create({ author, date }).addToSet(node.marks))
 }
 
-/** The block tracked as inserted: a paragraph on its text and its mark, another block as a whole. */
-export function insertedBlock(node: PmNode, { author, date }: Reviewer): PmNode {
-  if (!isParagraph(node)) {
-    const attrs = { ...node.attrs, blockRevision: { kind: 'ins', author, date } }
-    return node.type.create(attrs, node.content, node.marks)
-  }
-  const ins = node.type.schema.marks.ins!.create({ author, date })
-  return node.type.create(
-    { ...node.attrs, paraMarkIns: JSON.stringify({ author, date }) },
-    node.children.map((child) => child.mark(ins.addToSet(child.marks))),
-  )
-}
-
-/** The block tracked as deleted; null: it was the author's own insertion and is gone. Another's
- *  pending insertion of it stays pending under the deletion (`over`), so that rejecting that does
- *  not accept the block; a deletion stays its author's. */
-export function struckBlock(node: PmNode, { author, date }: Reviewer): PmNode | null {
-  if (isParagraph(node)) {
-    const ins = node.type.schema.marks.ins!
-    const content = node.children
-      .filter((child) => ins.isInSet(child.marks)?.attrs.author !== author)
-      .map((child) => strike(child, { author, date }))
-    if (!content.length && markRevision(node, 'ins')?.author === author) return null
-    const paraMarkDel = node.attrs.paraMarkDel ?? JSON.stringify({ author, date })
-    return node.type.create({ ...node.attrs, paraMarkDel }, content)
-  }
+/** The table or protected block tracked as deleted. Another author's pending insertion of it stays
+ *  pending under the deletion (`over`), so that rejecting that does not accept the block; a deletion
+ *  stays its author's. */
+function struckBlock(node: PmNode, { author, date }: Reviewer): PmNode {
   const held = node.attrs.blockRevision
-  if (held?.kind === 'ins' && held.author === author) return null
   const revision = { kind: 'del', author, date, ...(held?.kind === 'ins' ? { over: held } : {}) }
   return node.type.create(
     { ...node.attrs, blockRevision: held?.kind === 'del' ? held : revision },

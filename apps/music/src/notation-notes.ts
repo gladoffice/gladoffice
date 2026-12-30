@@ -69,10 +69,10 @@ const REST_KEYS: Record<Clef, { whole: string; other: string }> = {
   percussion: { whole: 'd/5', other: 'b/4' },
 }
 
-function keyOf(midi: number, key: KeyInfo): string {
-  const s = spell(midi, key)
+function keyOf(midi: number, key: KeyInfo, shift: number, written?: string[]): string {
+  const s = spell(midi, key, written)
   const accidental = s.alt > 0 ? '#'.repeat(s.alt) : s.alt < 0 ? 'b'.repeat(-s.alt) : ''
-  return `${'cdefgab'[s.letter]}${accidental}/${s.octave}`
+  return `${'cdefgab'[s.letter]}${accidental}/${s.octave + shift / 12}`
 }
 
 /**
@@ -145,7 +145,7 @@ export function staveNotes(
         ? [event.dur.base === 1 ? REST_KEYS[clef].whole : REST_KEYS[clef].other]
         : event.perc?.length
           ? event.perc
-          : event.pitches!.map((p) => keyOf(p + (shifts[i] ?? 0), key))
+          : event.pitches!.map((p) => keyOf(p, key, shifts[i] ?? 0, event.spelled))
     const options = {
       autoStem: true,
       keys,

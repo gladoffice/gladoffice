@@ -391,7 +391,8 @@ export async function encodePicture(
 ): Promise<Uint8Array> {
   const bytes = await encoded(doc, target, flags, browser, source)
   if (!CARRIES.has(target)) return bytes
-  return (await import('@gladoffice/image-editor/formats/carry')).carried(bytes, source, true)
+  const { carried } = await import('@gladoffice/image-editor/formats/carry')
+  return carried(bytes, source, true, doc.moved)
 }
 
 async function encoded(
@@ -419,7 +420,7 @@ async function encoded(
       // goes with `carried`, which drops a grey profile: this PNG is RGB)
       const coloured = withPngChunks(png, source, new Set(['gAMA', 'cHRM', 'sRGB']))
       try {
-        return withPngPaper(withPngInfo(coloured, doc.info, source), doc.paper)
+        return withPngPaper(withPngInfo(coloured, doc.info, source, doc.moved), doc.paper)
       } catch (err) {
         // a damaged text chunk of the source is never carried into a new file
         if (!(err instanceof PngTextError)) throw err

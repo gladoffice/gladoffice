@@ -85,12 +85,18 @@
       "h2": "Presenting the HTML file",
       "list": [
         {
-          "text": "Next slide: Right arrow, Space, Page Down, Enter, or a click on the right of the page.",
-          "src": ["packages/artboard/src/export/html/shells.ts DECK_RUNTIME keydown, click"]
+          "text": "Next animation or slide: Right arrow, Space, Page Down, Enter, or a click in the right 70% of the page.",
+          "src": [
+            "packages/artboard/src/export/html/shells.ts DECK_RUNTIME keydown, click",
+            "packages/artboard/src/export/html/shells.ts next"
+          ]
         },
         {
-          "text": "Previous slide: Left arrow, Page Up, Backspace, or a click on the left side of the page.",
-          "src": ["packages/artboard/src/export/html/shells.ts DECK_RUNTIME keydown, click"]
+          "text": "Previous slide: Left arrow, Page Up, Backspace, or a click in the left 30% of the page.",
+          "src": [
+            "packages/artboard/src/export/html/shells.ts DECK_RUNTIME keydown, click",
+            "packages/artboard/src/export/html/shells.ts prev, clientX"
+          ]
         },
         {
           "text": "First and last slide: Home and End. Full screen: F.",

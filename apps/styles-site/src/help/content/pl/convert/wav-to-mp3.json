@@ -43,7 +43,7 @@
       "text": "Monofoniczny WAV staje się MP3 stereo z tym samym dźwiękiem w obu kanałach."
     },
     {
-      "text": "WAV z więcej niż dwoma kanałami zachowuje tylko dwa pierwsze."
+      "text": "Dźwięk przestrzenny jest miksowany do stereo."
     },
     {
       "text": "Głębia bitowa 24-bitowego lub zmiennoprzecinkowego WAV nie jest przenoszona: MP3 nie ma własnej głębi bitowej."

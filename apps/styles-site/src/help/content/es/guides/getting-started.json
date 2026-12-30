@@ -15,7 +15,7 @@
           "text": "También pueden indicar un formato en la dirección. Las rutas `/new/docx`, `/new/xlsx` y `/new/pptx` crean un documento y proponen ese formato al guardarlo por primera vez. La ruta `/new/md` crea un archivo Markdown en Código y texto."
         },
         {
-          "text": "Abran un archivo con Ctrl+O (⌘O en Mac) o suéltenlo en cualquier parte de la ventana. Se abre en su propia pestaña, en la aplicación correspondiente a su extensión. Si ocultan el título de la página de inicio, el botón **+** que aparece después de las pestañas también permite abrir archivos."
+          "text": "Abran un archivo con Ctrl+O (⌘O en Mac) o suéltenlo en cualquier parte de la ventana. Se abre en su propia pestaña, en la aplicación correspondiente a su extensión. También pueden abrir un archivo desde el menú **+** que aparece después de las pestañas."
         },
         {
           "text": "Ctrl+K (⌘K) abre **Comandos**. Desde allí pueden crear documentos de cada tipo, convertir archivos por lotes, abrirlos o guardarlos, y cambiar de pestaña, tema o idioma. En las aplicaciones Documento y Hoja de cálculo, Ctrl+K inserta un enlace. En la aplicación Diseño, abre los comandos propios de esa aplicación."

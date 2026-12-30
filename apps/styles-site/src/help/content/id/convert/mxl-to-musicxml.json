@@ -15,7 +15,7 @@
     },
     {
       "title": "Periksa laporan",
-      "text": "**Laporan konversi** mencantumkan hal yang tidak bisa dibawa aplikasi, seperti penjarian."
+      "text": "**Laporan konversi** dapat mencantumkan tanda yang disimpan untuk ekspor, seperti penjarian."
     },
     {
       "title": "Ekspor MusicXML",
@@ -41,16 +41,16 @@
       "text": "Berkas ditulis ulang sebagai MusicXML 4.0, bukan disalin keluar dari arsip."
     },
     {
-      "text": "Tata letak halaman, pemisah sistem, arah tangkai, balok penghubung, font, warna, dan tanda kunci asli tidak ditulis kembali."
+      "text": "Tata letak halaman, pemisah sistem, arah tangkai, balok penghubung, font, dan warna asli tidak ditulis kembali."
     },
     {
       "text": "Bagian dengan beberapa paranada, seperti piano, kembali sebagai satu bagian per paranada."
     },
     {
-      "text": "Not tuts hitam ditulis sebagai kres, sehingga B mol menjadi A kres."
+      "text": "Ejaan not mengikuti berkas atau tangga nada."
     },
     {
-      "text": "Penjarian, glissando, dan tanda lain yang tidak dimuat aplikasi dihilangkan."
+      "text": "Penjarian dan glissando disimpan untuk ekspor MusicXML."
     },
     {
       "text": "Gambar dan berkas tambahan lain dalam arsip tidak dipertahankan."

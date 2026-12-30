@@ -3,6 +3,7 @@
 import type { CommandDef } from '../registry'
 import { FAIL_ON_OPTION } from '../check'
 import { BATCH_OPTIONS } from '../batch'
+import { FINGERPRINT_OPTION } from '../fingerprint'
 
 export type ReadWhere = 'formula' | 'error' | 'empty' | 'number' | 'text'
 export const READ_WHERE: readonly ReadWhere[] = ['formula', 'error', 'empty', 'number', 'text']
@@ -61,6 +62,7 @@ export const sheetCommand: CommandDef = {
     },
     { name: 'dry-run', description: 'apply --ops: validate and print the plan without writing' },
     ...BATCH_OPTIONS,
+    FINGERPRINT_OPTION,
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
     {
       name: 'force',

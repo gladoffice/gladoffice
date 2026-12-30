@@ -22,12 +22,14 @@ import { isDocDirty } from './doc-dirty'
 import { isContentHeld, waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { cachedByDoc } from './doc-cache'
 import { revisionCount } from '@gladoffice/docs-core/editor/revisions'
+import { changesElsewhere } from '@gladoffice/docs-core/editor/settle-elsewhere'
 import { platform, type OfficeFile } from '@gladoffice/platform'
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import type { JSONContent } from '@tiptap/core'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentState } from './document-state.svelte'
 import { saveError } from './save-error'
+import { finishLayoutForSave } from './pagination-schedule'
 import { startRecoveryBuild } from './recovery-stop'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentFile } from './document-file.svelte'
@@ -69,6 +71,8 @@ export function createDocumentLifecycle(
         : value
   }
 
+  const parsed = $derived(st.doc?.parsed)
+  const revisionsElsewhere = $derived(parsed ? changesElsewhere(parsed) : [])
   let revisionCount = $state.raw(0)
   const setRevisionCount = (
     value: typeof revisionCount | ((previous: typeof revisionCount) => typeof revisionCount),
@@ -275,6 +279,7 @@ export function createDocumentLifecycle(
    */
   async function serializeDocument(options?: {
     embedFonts?: boolean
+    left?: string[]
     recovery?: boolean
     /** called in the same step as the document is read, for the shell's revision */
     onSnapshot?: () => void
@@ -285,9 +290,12 @@ export function createDocumentLifecycle(
     await waitForFullContent(editor.view)
     window.dispatchEvent(new Event('ai-docs-commit-tables'))
     const current = fileCtxRef.current
-    const context = current.settleFontSettings ? await current.settleFontSettings() : current
+    if (current.settleFontSettings) await current.settleFontSettings()
     // awaited before the snapshot, which must be taken in the step that reads the document
     const { buildDocBytes } = await saving
+    const pending = finishLayoutForSave(editor, options?.recovery)
+    if (pending) await pending
+    const context = fileCtxRef.current
     if (st.disposed || editor.isDestroyed || !context.doc) throw new Error(t('appDocsClosed'))
     // typing in a text box during those waits is committed in the step that reads the
     // document: otherwise the snapshot holds it and the bytes do not (shell.md, Save state)
@@ -345,6 +353,9 @@ export function createDocumentLifecycle(
     },
     get revisionCount() {
       return revisionCount
+    },
+    get revisionsElsewhere() {
+      return revisionsElsewhere
     },
     get openStats() {
       return openStats

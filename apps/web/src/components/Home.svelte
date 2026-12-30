@@ -58,7 +58,7 @@
     openRecent,
   } from '../lib/workspace.svelte'
   import FormatBubble from './FormatBubble.svelte'
-  import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
+  import type { TabMenuItem } from './TabMenu.svelte'
   import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
   import { createNew, createNewFrom, openSceneList } from '../lib/new-link.svelte'
   import { INSTALL_ROUTE } from '../install'
@@ -490,16 +490,18 @@
     </div>{/if}
   {#if painted}{@render belowHeading()}{/if}
   {#if recentMenu}
-    <TabMenu
-      label={recentMenu.file.name}
-      items={recentMenuItems(recentMenu.file)}
-      at={recentMenu.at}
-      onClose={(refocus) => {
-        const from = recentMenu?.from
-        recentMenu = undefined
-        if (refocus) from?.focus()
-      }}
-    />
+    {#await import('./TabMenu.svelte') then context}
+      <context.default
+        label={recentMenu.file.name}
+        items={recentMenuItems(recentMenu.file)}
+        at={recentMenu.at}
+        onClose={(refocus) => {
+          const from = recentMenu?.from
+          recentMenu = undefined
+          if (refocus) from?.focus()
+        }}
+      />
+    {/await}
   {/if}
 </section>
 

@@ -154,6 +154,8 @@ export interface NoteEvent {
   pitch: number | null
   /** more pitches struck with `pitch` on the same stem, lowest first */
   chord?: number[]
+  /** names of its pitches written otherwise than the bar's key spells them, as "F#4" (format-ops.md, Event strings) */
+  spelled?: string[]
   dur: Duration
   /** tied to the next event of its voice, each pitch to the same pitch: all, or the listed pitches */
   tie?: true | number[]

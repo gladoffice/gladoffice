@@ -53,13 +53,13 @@
       "text": "Điệu thức như Rê Dorian được ghi với hóa biểu của giọng trưởng hoặc thứ tương ứng. Các nốt giữ nguyên."
     },
     {
-      "text": "Nốt phím đen được ghi bằng dấu thăng trong MusicXML nên Si giáng thành La thăng. Chương trình soạn nhạc có thể đổi cách viết đồng âm."
+      "text": "Cách viết nốt theo tệp hoặc theo giọng."
     },
     {
       "text": "Ký hiệu hợp âm được đặt ở phách nguyên, văn bản ký hiệu giữ đúng như đã viết."
     },
     {
-      "text": "Chỉ thị định dạng, từ chỉ khóa nhạc, trường thông tin như `O:` và `R:`, ngón bấm, nốt láy cuộn (`~`) và dấu kéo vĩ bị bỏ."
+      "text": "Chỉ thị định dạng, trường thông tin như `O:` và `R:`, ngón bấm, nốt láy cuộn (`~`) và dấu kéo vĩ bị bỏ."
     }
   ],
   "faq": [

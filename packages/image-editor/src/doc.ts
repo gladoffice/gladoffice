@@ -221,6 +221,8 @@ export class PictureDoc {
   openedAs?: string
   /** the picture came from a file (`docFrom`), so newImage never replaces it */
   fromFile = false
+  /** cropped, turned or given another canvas: a Save leaves out the people its file marks by place */
+  moved = false
 
   /** the picture's size; every layer has it (`resize` changes it as one step) */
   width: number
@@ -567,9 +569,14 @@ export class PictureDoc {
     })
   }
 
-  /** a new layer above the active one (or at `at`), one step named `label` */
+  /** a new layer above the active one (or at `at`), in its group, one step named `label`;
+   * one made above a frame of an animation is shared by all frames */
   addLayer(pixels: Pixels, name: string, label: Key = 'newLayer', at = this.active + 1): Layer {
     const layer = makeLayer(pixels, name)
+    const parent = this.layers[at - 1]?.parent
+    const group = this.layers.findIndex(({ id }) => id === parent)
+    if (this.layers[group]?.anim && label !== 'duplicateLayer') at = group + 1
+    else if (parent !== undefined) layer.parent = parent
     const previous = this.active
     this.structural(
       label,
@@ -702,6 +709,7 @@ export class PictureDoc {
    * null: Rotate and flip, Fit canvas) and comes back on undo; undo brings back the size and
    * every layer's pixels. The function may also give a buffer's new outside (Pixels outside
    * the canvas); a buffer it gives none, and every buffer of a list, keeps none.
+   * `scaled`: the whole picture at another size, nothing cut or turned.
    */
   resize(
     width: number,
@@ -711,6 +719,7 @@ export class PictureDoc {
       | ((p: Pixels, layer: Layer) => Pixels | { pixels: Pixels; outside?: Outside | undefined }),
     label: Key,
     selection?: Uint8Array | null,
+    scaled = false,
   ): void {
     if (!this.mayWrite()) return
     this.settle()
@@ -736,6 +745,7 @@ export class PictureDoc {
       height: this.height,
       layers: layers.map(({ pixels, outside }) => ({ pixels, outside })),
       selection: this.selection,
+      moved: this.moved,
     }
     // the shape layers are rasterized in the step (Layer model › Shape layers), and what a PSD
     // says of places is marked as no longer true (`Layer.psdKept`)
@@ -749,8 +759,9 @@ export class PictureDoc {
         layer.outside = list[i]!.outside
       })
       this.selection = mask
+      const back = list === before.layers
+      this.moved = before.moved || !(back || scaled)
       for (const [l, shape, psdKept] of were) {
-        const back = list === before.layers
         l.shape = back ? shape : undefined
         l.psdKept = back ? psdKept : psdKept && { ...psdKept, moved: true }
       }

@@ -51,11 +51,9 @@ function ui() {
     },
     header: null,
     footer: null,
-    onHeader: vi.fn(),
-    onFooter: vi.fn(),
     onPageNumFormat: vi.fn(),
     onInsertField: vi.fn(),
-    onHfEdit: vi.fn(),
+    onHfAction: vi.fn(),
     canComment: true,
     onNewComment: vi.fn(),
     isProtected: false,
@@ -147,27 +145,6 @@ it('Docs Svelte Insert applies and removes Drop Cap with undo and redo', async (
   )
   view.props.editor.commands.redo()
   expect(view.props.editor.state.doc.firstChild!.attrs.dropCap).toBeNull()
-})
-it('Docs Svelte Insert removes page fields while retaining header and footer text', async () => {
-  const view = ui()
-  view.props.header = {
-    text: 'Heading #',
-    pageNumber: true,
-    paras: [{ runs: [{ text: 'Heading ' }, { text: '#' }] }],
-  }
-  view.props.footer = {
-    text: 'Footer #',
-    pageNumber: true,
-    paras: [{ runs: [{ text: 'Footer ' }, { text: '#' }] }],
-  }
-  await view.click('ribbonPageNumber')
-  await view.click('ribbonPnRemove')
-  expect(view.props.onHeader).toHaveBeenCalledWith(
-    expect.objectContaining({ text: 'Heading ', pageNumber: false }),
-  )
-  expect(view.props.onFooter).toHaveBeenCalledWith(
-    expect.objectContaining({ text: 'Footer ', pageNumber: false }),
-  )
 })
 it('Docs Svelte Insert inserts every symbol into the active editor with undo', async () => {
   const view = ui()
@@ -278,12 +255,10 @@ it('Docs Svelte Insert routes fields headers and comments with live permissions'
   ] as const) {
     await view.click(menu)
     await view.click(edit)
-    expect(view.props.onHfEdit).toHaveBeenLastCalledWith(kind)
+    expect(view.props.onHfAction).toHaveBeenLastCalledWith({ type: 'edit', kind })
     await view.click(menu)
     await view.click(remove)
-    expect(kind === 'header' ? view.props.onHeader : view.props.onFooter).toHaveBeenLastCalledWith({
-      text: '',
-    })
+    expect(view.props.onHfAction).toHaveBeenLastCalledWith({ type: 'remove', kind })
   }
   for (const [key, kind, align] of [
     ['ribbonPnTopLeft', 'header', 'left'],
@@ -295,12 +270,11 @@ it('Docs Svelte Insert routes fields headers and comments with live permissions'
   ] as const) {
     await view.click('ribbonPageNumber')
     await view.click(key)
-    expect(kind === 'header' ? view.props.onHeader : view.props.onFooter).toHaveBeenLastCalledWith({
-      text: '#',
-      pageNumber: true,
-      paras: [{ align, runs: [{ text: '#' }] }],
-    })
+    expect(view.props.onHfAction).toHaveBeenLastCalledWith({ type: 'pageNumber', kind, align })
   }
+  await view.click('ribbonPageNumber')
+  await view.click('ribbonPnRemove')
+  expect(view.props.onHfAction).toHaveBeenLastCalledWith({ type: 'removePageNumbers' })
   await view.click('ribbonPageNumber')
   await view.click('ribbonPnFormat')
   expect(view.props.onPageNumFormat).toHaveBeenCalledOnce()

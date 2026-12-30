@@ -76,10 +76,20 @@ frame`);
    placeholders import as Header and Footer boxes (`footer: 'date' | 'text' | 'number'`;
    `a slide’s date, footer and slide number boxes import as Header and Footer boxes`). On export they become ordinary slide shapes; the
    master linkage is lost.
+   **Header and Footer boxes:** each is written as an ordinary text box whose name says which
+   it is (`Header and Footer Date 4`, `… Text 5`, `… Slide Number 6`; `src/glad/footer-boxes.ts` of
+   the engine), and a text box of the slide with such a name opens as that box, so the dialog finds
+   it (`Header and Footer finds and changes its boxes in a reopened file`). They are not written
+   as placeholders: a slide's placeholder replaces the one its master or layout draws, which then
+   goes from the slide (`a PowerPoint master's own footer, date and number stay beside the Header
+and Footer boxes`). For PowerPoint's own dialog they are ordinary boxes. A box
+   with another name (the user's, a Morph name, a PowerPoint placeholder's) is written under that name and reopens
+   as an ordinary box (`a Header and Footer box named %s by the user stays when the dialog changes the footer`). A box in a group has no such name (`a Header and Footer box in a group is none of the dialog’s, before a save and after`).
 5. **Theme colours and fonts are baked** into literal values on import. Export writes
    explicit values only. The theme itself (colour scheme and Latin major/minor fonts)
    round-trips as `doc.theme`, and it follows Colors (editors/design-formatting.md › Themes), so
-   the slides and PowerPoint's theme agree.
+   the slides and PowerPoint's theme agree. The Slides op trims each colour before writing it
+   (`setThemeColors saves pasted colours without surrounding spaces`).
 6. **Shapes with text become two elements.** An artboard `ShapeElement` has no text
    (A/types.ts:203). A pptx `sp` with both geometry and text imports as a group of the
    shape and a text element. Export does not merge them back.
@@ -106,7 +116,7 @@ Text box insets default to 91440 / 45720 EMU, which is 14.4 / 7.2 px
 
 ## Import (pptx → artboard)
 
-Entry point: `openPptx(bytes)` (E/core.ts:647) returns `{ deck: SlideDeck, archive }`.
+Entry point: `openPptx(bytes)` (E/index.ts) returns `{ deck: SlideDeck, archive }`.
 `SlideDeck` is at E/types.ts:722 and `Slide` at E/types.ts:689. Then, for each slide,
 `buildRenderSlide` (decision 2).
 
@@ -117,11 +127,11 @@ Entry point: `openPptx(bytes)` (E/core.ts:647) returns `{ deck: SlideDeck, archi
 | Slide size     | `deck.size` cx, cy (E/types.ts:726)                                                                                      | `doc.width`, `doc.height`                                             | (a) Decision 1.                                                                                                                                                                                                                                                                                                                        |
 | Slide order    | `deck.slides` order = `sldIdLst` (`archive.readPresentation()`, E/zip.ts:135)                                            | `doc.pages` order                                                     | (a)                                                                                                                                                                                                                                                                                                                                    |
 | Document kind  | n/a                                                                                                                      | `doc.kind = 'deck'`, `schema` current, `name` from the file name      | (a)                                                                                                                                                                                                                                                                                                                                    |
-| Hidden slide   | `getSlideHidden(slide)` (E/core.ts:4178)                                                                                 | `Page.hidden`                                                         | (a) Written back with `setSlideHidden`.                                                                                                                                                                                                                                                                                                |
+| Hidden slide   | `getSlideHidden(slide)` (E/index.ts)                                                                                     | `Page.hidden`                                                         | (a) Written back with `setSlideHidden`.                                                                                                                                                                                                                                                                                                |
 | Sections       | `getSections(opened)` (E/sections.ts:86)                                                                                 | `doc.sections` (each starts at its first slide's page)                | (a) Written with `setSections`; saving onto the original rewrites them only when they changed.                                                                                                                                                                                                                                         |
-| Speaker notes  | `getSlideNotes(archive, slide.path)` (E/notes.ts:73), plain text                                                         | `Page.notes`                                                          | (a)                                                                                                                                                                                                                                                                                                                                    |
+| Speaker notes  | `readNotes(archive, slide.path)` and `writeNotes` (src/notes.ts)                                                         | `Page.notes`                                                          | (a)                                                                                                                                                                                                                                                                                                                                    |
 | Comments       | the slide's comments part, read by `readComments` (src/comments.ts)                                                      | `Page.comments`, each one's place in `PptxSource`                     | (a) Written back by `writeComments` (src/comments.ts).                                                                                                                                                                                                                                                                                 |
-| Transition     | `getSlideTransition(slide)` (E/core.ts:4154); auto-advance `getSlideAdvanceTime` (E/core.ts:4165)                        | `Page.transition { effect, duration }` (A/types.ts:52)                | (a) for `fade`, `push` and `zoom`. Other kinds map to `fade` (approx). `morph` is `'morph'` (written with PowerPoint's `p159` 2015/09 namespace and `p14:dur`). The engine reads no duration: import parses `spd` / `p14:dur` from `slide.bodySuffix` itself (fast 500, med 750, slow 1000 ms). Auto-advance: `Page.advanceAfter` (a). |
+| Transition     | `getSlideTransition(slide)` (E/index.ts); auto-advance `getSlideAdvanceTime` (E/index.ts)                                | `Page.transition { effect, duration }` (A/types.ts:52)                | (a) for `fade`, `push` and `zoom`. Other kinds map to `fade` (approx). `morph` is `'morph'` (written with PowerPoint's `p159` 2015/09 namespace and `p14:dur`). The engine reads no duration: import parses `spd` / `p14:dur` from `slide.bodySuffix` itself (fast 500, med 750, slow 1000 ms). Auto-advance: `Page.advanceAfter` (a). |
 | Embedded fonts | `readEmbeddedFonts(archive)` (src/embedded-fonts.ts)                                                                     | `fonts` returned next to the document, registered as the deck's faces | (a) [pptx-embedded-fonts.md](pptx-embedded-fonts.md). Not added to the model or to a fresh export; saving onto the original keeps them.                                                                                                                                                                                                |
 | Default shape  | theme `<a:objectDefaults><a:spDef><a:spPr>` (solid fill, `a:ln` colour and width), read and written by `src/defaults.ts` | `doc.defaultShape`                                                    | (a) written only when it changed: only spDef's own `a:spPr` is read (`<a:spPr/>` is no default) and replaced, so its `a:style` and the other object defaults stay.                                                                                                                                                                     |
 
@@ -173,7 +183,12 @@ That drops overrides equal to the base and merges runs.
 | Run shadow, glow, reflection | `shadow`, `glow`, `reflection`                                                     | element `shadow`, `glow`               | (a) shadow and glow when uniform (the glow on every run's `rPr`); reflection approx.                                                                     |
 | Hyperlink                    | `hyperlink` url or `slide:N` (E/types.ts:250); `getRunLinks` (E/hyperlink.ts:197)  | element `link`                         | (a) when one link covers all the text. Otherwise (b) a run `link`, or (c) info.                                                                          |
 | Field                        | `field` (slidenum, datetime)                                                       | baked `text`                           | (c) info (no longer updates).                                                                                                                            |
-| Math                         | `rawXml` (E/types.ts:171)                                                          | fallback `text`                        | (c) hard trigger.                                                                                                                                        |
+| Math                         | `rawXml` (E/types.ts:171)                                                          | a picture, or a line of the `text`     | (c) approx, below.                                                                                                                                       |
+
+PowerPoint keeps a picture of a box with an equation beside the box itself, in its
+`mc:Fallback`. A box with nothing but an equation is a shape filled with that picture; one
+with words too, or without the picture, is text with the equation on one line (`a box with
+nothing but an equation shows PowerPoint’s picture of it`).
 
 PowerPoint's time fields use their format for the displayed value and exported
 cached text. In particular, `datetime10` and `datetime11` use a 24-hour clock, while
@@ -183,7 +198,8 @@ with seconds in `datetime9`. `datetime2` to `datetime7` are the long and short
 month forms. The Region supplies names, order and punctuation (`writtenDate`);
 a worker cannot read it, so each save hands it over (`the save worker writes a date in the page's
 Region`; `every worker that reaches the Region is handed it`, `tools/tests/worker-region.test.mjs`). The field type
-remains in the saved file. Acceptance: `a moved time field shows and saves its time format`,
+remains in the saved file, and a field in a box saved in place keeps its cached text, which PowerPoint
+renews when it opens the file. Acceptance: `a moved time field shows and saves its time format`,
 `a date field shows its own format in the Region's language`.
 The format meanings follow the [DrawingML field documentation](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.drawing.field).
 
@@ -196,7 +212,7 @@ paragraph 0, and the report lists boxes whose paragraphs differ. Later, the (b) 
 | Alignment              | `align` (E/types.ts:301)                                            | `align`; per paragraph `TextParagraph.align`                                                 | (a) when uniform, else (b).                                                                                   |
 | Bullets                | `bullet {type:'char', char, font, color, sizePct}` (E/types.ts:322) | `listStyle: 'bullet'` (artboard always draws "•")                                            | (a) for any char bullet. A custom glyph, font, colour or size is approx. `type:'blip'` is approx.             |
 | Numbering              | `bullet {type:'number', numType, startAt}`                          | `listStyle: 'number'` (artboard draws "1.")                                                  | (a) for `arabicPeriod`. Other `numType` values (`arabicParenR`, roman, alpha…) and `startAt != 1` are approx. |
-| Level, indent          | `level`, `marL`, `indent` (E/types.ts:313, :345, :349)              | the list indent is fixed at 1.4 em (A/components/canvas/bridge.ts:30); `TextParagraph.level` | (b). Without it: approx.                                                                                      |
+| Level, indent          | `level`, `marL`, `indent` (E/types.ts:313, :345, :349)              | the list indent is fixed at 1.4 em (A/text/list.ts, as `LIST_INDENT`); `TextParagraph.level` | (b). Without it: approx.                                                                                      |
 | Line spacing           | `lineHeight`, `lineExact`                                           | `lineHeight` (see [Units](#units))                                                           | (a) when uniform, else (b) `TextParagraph.lineHeight`.                                                        |
 | Space before and after | `spaceBefore`/`After` (pt), `*Pct` (E/types.ts:318-321)             | `TextParagraph.spaceBefore`/`spaceAfter` (px)                                                | (b). Without it: approx.                                                                                      |
 | Tabs                   | `tabStops`, `defTabSz`                                              | none                                                                                         | (c) approx.                                                                                                   |
@@ -250,8 +266,10 @@ The Office fixture `03-shapes-fills-lines.pptx` keeps its EMU line widths and
 compound outlines. Import retains each preset's dash lengths and arrow-end type and
 size; SVG drawing and PPTX saving use those values. Axis-aligned connectors use a
 nonzero SVG viewport without moving their endpoints. A transparent freeform retains
-all stroked subpaths. Acceptance:
+all stroked subpaths. What a shape's own `a:ln` does not say (its colour, width, dash, corners)
+it takes from the line its style refers to, as in PowerPoint. Acceptance:
 
+- `an outline with only a width, a dash or a colour takes the rest from the style`
 - `PowerPoint line fixture keeps widths, dash presets and sized arrowheads`
 - `PowerPoint freeform keeps both wave paths`
 - `axis-aligned connectors have a nonzero SVG viewport`
@@ -268,10 +286,14 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
   not the raster fallback: the engine's `blipMediaRef` (E/parse.ts) points `mediaRef` at the
   SVG part, so `src` is an `image/svg+xml` data URL. Acceptance: `export then import gives
 back the SVG, not the PNG`.
+- Replacing a section zoom picture changes the zoom and the fallback that Slides opens
+  (`replacing a section zoom picture updates its fallback on reopen`).
 - **Alternative text:** `p:cNvPr descr` ↔ `alt`, both ways, so a picture written again (replaced,
   or on a slide written afresh) keeps it. An equation's is its LaTeX (`equation`), and the
-  engine's own marks (`aislides-…`) are not text. A picture marked as decorative has an empty
-  `alt`, and an empty one is written with that mark. A line break is written as `&#10;`, as an
+  engine's own marks (`aislides-…`) are not text. A chart written again in Slides or Design keeps
+  the text it had in the file, and a new one has none, not the engine's mark (`a chart written
+again keeps its alternative text, and a new one has none`, `tests/chart-books.test.ts`). A picture
+  marked as decorative has an empty `alt`, and an empty one is written with that mark. A line break is written as `&#10;`, as an
   attribute keeps no other (`line breaks in alt text open as such and are written as
 references, and a decorative picture stays one`, `a picture's description is its alt text,
 kept when it is replaced or its slide is duplicated`).
@@ -385,6 +407,16 @@ Target: `GroupElement` (A/types.ts:229).
 
 - Children are group-local px with the scaling already applied, which is exactly the
   artboard convention. (a)
+- Each child reads its own XML as it would on the slide. Saving, reopening and
+  ungrouping keep names, picture effects, decorative marks, picture fill crops, visibility,
+  connector ends and links. A hidden child never shifts another child's link in
+  `slides read` (`group children keep the same properties as on the slide through an edit and ungroup`;
+  every property of every kind of child, `tests/group-leaves.test.ts`: `is read as on the slide,
+whatever it has, and keeps it through a later edit`, `is saved as on the slide, whatever it is
+given`).
+- A table that leaves a scaled group takes the scale into its columns and rows, not only its
+  frame (`packages/pptx-engine/tests/ungroup-table.test.ts`; `a table of a scaled group keeps its
+drawn columns and rows through Ungroup and a save`).
 - Group rotation → `rotation`. (a)
 - Group flips mirror child positions and geometry recursively, including the subgroups
   that hold a shape and its text; text stays readable
@@ -504,16 +536,25 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 | A second effect on the same shape                                                   | one more of the element's `animations` (Add Animation)                                                                                                                      | (a)                                                               |
 | Media commands on a clip the browser plays                                          | `'play'`, `'pause'`, `'stop'`                                                                                                                                               | (a)                                                               |
 | `motionPath`                                                                        | `'path'` with `path` in page px                                                                                                                                             | (a)                                                               |
-| An unmodelled preset (`presetXml`)                                                  | its effect in [Animation presets](#animation-presets) (not exact: `animation.effect` approx), with `pptxPreset`; an id not listed: the nearest effect of its class (approx) | approx                                                            |
+| Any other preset of PowerPoint's gallery                                            | its effect in [Animation presets](#animation-presets) (not exact: `animation.effect` approx), with `pptxPreset`; an id not listed: the nearest effect of its class (approx) | approx                                                            |
 | Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx)                                                          | (a)                                                               |
 | Other media commands                                                                | none                                                                                                                                                                        | (c) hard trigger                                                  |
 
-PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) is unmodelled, and its
-nearest effect is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written again
-has that effect under preset 53 (Animation presets, Round trip). A save that writes the slide's timing again names, as animation effects played
-as others (Lossy on export), the effects it wrote in place of such presets and of `splitIn`,
-`bounce` and `flipIn`. Acceptance: `a Zoom stays a Zoom when another shape of its slide is written
-again`, `a save names no replaced preset that the user took off or left on an untouched slide` (`packages/pptx-artboard/tests/motion.test.ts`).
+Only a complete run in text order with the same effect and one start per paragraph
+becomes By Paragraph. Partial builds and paragraphs sharing clicks keep individual
+targets and click groups. Acceptance in `compat.test.ts` includes
+`editing a partial build keeps its paragraphs and shared clicks` and
+`deleting the middle shape and copying an animated shape keep the surviving targets`.
+
+PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) has no effect of its
+own here, and its nearest is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written
+again has PowerPoint's Zoom (Animation presets, Round trip). A save that writes the slide's timing
+again names, as animation effects played as others (Lossy on export), the effects it wrote in
+place of presets the engine has no writer for. Acceptance: `a Zoom stays a Zoom when another shape
+of its slide is written again`, `a save names no replaced preset that the user took off or left on
+an untouched slide` and, for the gallery's other effects and transitions, `an animation of its
+gallery plays as the nearest of its class`, `a transition of its gallery plays as the one it names
+for older versions` (`packages/pptx-artboard/tests/motion.test.ts`).
 
 The play order follows the main sequence:
 
@@ -528,7 +569,11 @@ The play order follows the main sequence:
 sequence does, each effect with trigger `click` and `clickOn`, the object's element
 ([editors/design-slide-tools.md](editors/design-slide-tools.md), Effects started by a click on an
 object). A slide's timing written again writes them from the model, one sequence per object, after
-the main one; an object written as several shapes, a group in a group too, is clicked on its first. Two kinds are not
+the main one; an object written as several shapes, a group in a group too, is clicked on its first.
+PowerPoint starts no effect of a slide by a click on a shape of its master: the derived master never
+takes such an object (editors/design-editing.md), and where the deck's own master draws it, its
+effects are plain click steps and the notice has the animation effect `trigger` (`the same button on
+every slide keeps its effects, and one the master draws is named`). Two kinds are not
 imported and are kept in the file: the sequence PowerPoint writes for every clip, a click
 on the clip that plays or pauses it, which the clip's own player does; and one that starts
 otherwise (a bookmark in a clip), on an object the import skipped, or with an effect that would be
@@ -546,7 +591,8 @@ export), as when an element became several shapes; a clip's own click to play go
 without one.
 
 A timing PowerPoint 2010 wrote in two versions (`mc:AlternateContent`) is read from the first; written again, one version is
-left unless something kept in it needs the newer PowerPoint. Acceptance
+left unless something kept in it needs the newer PowerPoint. An effect that goes takes its build
+entry (`p:bldP`) along. Acceptance
 (`packages/pptx-artboard/tests/triggers.test.ts`): `effects started by a click on an object import
 with it`, `a save writes the sequences again when a shape in them is written again, and keeps their
 bytes otherwise`, `an exported deck has a sequence for each object, with its sounds, paragraphs and
@@ -595,18 +641,18 @@ writes for every video, is no trigger`.
   `fade-out`, `zoom-out`, `wipe-out`, `fly-out-*` or `shrink-turn`). The import report
   says `animation.effect` approx, as before; no new strings.
 - **Round trip:** the import keeps the preset as `ElementAnimation.pptxPreset`
-  (`class:id:subtype`, e.g. `entr:3:10`). The export writes those ids on the effect's
-  `p:cTn`, with the nearest effect's behaviours, while the element's effect is still the
-  preset's (a fly or a wipe may change side); another effect drops it and is written with
-  its own preset. PowerPoint then names the preset but plays the behaviours written, so a
-  nearest effect still plays as the nearest effect there too. A changed side or axis is
+  (`class:id:subtype`, e.g. `entr:3:10`). While the element's effect is
+  still the preset's (a fly or a wipe may change side), the export writes PowerPoint's own
+  effect of those ids, which the engine has for its whole gallery (`animOfIds`), so PowerPoint
+  plays it as before; for ids the engine has none for it writes them on the nearest effect's
+  `p:cTn`, and PowerPoint names the preset but plays the nearest effect. Another effect drops
+  the preset and is written with its own. A changed side or axis is
   written as the subtype that names it (Crawl Out turned to the left saves subtype 8). The engine writes a caller's preset of the effect's own class
   (`SlideAnimation.preset`) and reads a motion path's preset ids (an unavoidable engine
   edit, marked `Modified by GladOffice.`).
 - Bounce and Float entrances (`entr:26`, `entr:30`) and Float Out (`exit:30`), which the
   engine models itself, import as `fade` or `shrink-turn` (approx) and keep their preset
-  too: the engine reads back a subtype its effect does not model, and the import falls
-  back to the engine's own default subtype (0). A `shrink-turn` not from a file is written
+  too, and are written as the engine's own. A `shrink-turn` not from a file is written
   as Shrink & Turn (`exit:31`), as LibreOffice's table has it. The engine names `entr:30`/`exit:30`
   Grow & Turn and Shrink & Turn while LibreOffice's table has Float there and Grow & Turn
   at 31; reference recordings in PowerPoint settle it (TODO.md).
@@ -636,6 +682,11 @@ Sounds: an effect's `p:subTnLst` sound (`p:sndTgt`) and a transition's `p:sndAc`
 `ElementAnimation.sound` and `Page.transitionSound` and export the same way
 ([sound-effects.md](sound-effects.md), PowerPoint).
 
+Point builds keep their series and category indices and click groups in PowerPoint.
+Slides approximates their appearance on the whole chart. Only a background followed by
+category steps starts chart-grow. Acceptance in `compat.test.ts` includes
+`editing a point build keeps each chart point on its own click`.
+
 Chart builds: a slide's timing written again holds one `p:bldGraphic` per build of a chart by
 category or series. A build whose chart background is not animated starts at its first category
 or series and says `animBg="0"`. A `p:bldGraphic` goes when nothing in the timing animates its
@@ -653,10 +704,15 @@ They are not shown yet: the import report counts a slide's comments and replies
 a save keeps the part. Acceptance: `the import report counts a slide's threaded comments of
 PowerPoint 365, and a save keeps them` (`packages/pptx-artboard/tests/comments.test.ts`).
 
+A person whose last comment goes, with it or with its slide, leaves the deck's author tables
+too, account included (`an author goes with the last comment of theirs, and the others stay`,
+`a deleted slide takes the authors only its comments had, PowerPoint 365's too`,
+`packages/pptx-engine/tests/glad/deleted-content.test.ts`).
+
 ### Hyperlinks
 
-Element links come from `getElementLink(opened, slideIndex, elementId)`
-(E/hyperlink.ts:265), which returns a `LinkTarget` (E/hyperlink.ts:31):
+Element links come from `getSlideLinks(opened, slideIndex)` (E/hyperlink.ts),
+which pairs each linked element with its `LinkTarget`:
 
 - `{kind:'url'}` → `{ url }`, kept only if `safeLinkUrl` (A/utils/links.ts) accepts it;
 - `{kind:'slide', slideIndex}` → `{ page: pages[slideIndex].id }`;
@@ -687,7 +743,9 @@ and the editor all have to honour them. They are listed by visible impact.
 ## Saving onto the original
 
 A deck opened from a `.pptx` saves onto that package instead of a blank one, so
-everything Slides does not change keeps its bytes. Every attribute the engine reads or
+everything Slides does not change keeps its bytes. With no edits the saver returns the
+original package byte for byte (`untouched slide settings`, `untouched inspector fields`).
+Every attribute the engine reads or
 patches is found in either quote style (XML allows both): comments, animations, layout
 and master names, placeholders, header and footer switches, colours, pasted relationships
 and offsets, content types. Acceptance: `comments, animations, layout and master names,
@@ -760,12 +818,16 @@ a layout cannot keep, or whose change it cannot take, is in the notice`.
   engine element, or `decoration` for master and layout shapes. One engine element is one top-level artboard element (a shape with
   text is one group; a table is one table; a chart is one picture). Each element in a
   top-level PowerPoint group, in nested groups too, also gets the spid it has in its group
-  (`children`); a child a save wrote again maps to the shapes it became.
+  (`children`); a child a save wrote again maps to the shapes it became. On Ungroup,
+  the save lifts the original children onto the slide and patches them there by those ids.
 - **Shapes that share an id.** A file may give several shapes of a slide one id (pandoc does).
   Import and save then see each with an id of its own (`shape-ids.ts`): the first in document
   order keeps it, since animations, connectors and comments name that one; each other gets a
   free id, children of groups too, and so on masters and layouts. The two branches of a
-  markup-compatibility block are one shape. The save writes the new ids only on a slide that
+  markup-compatibility block are one shape. On an edited slide the first shape with a given
+  `a16:creationId` keeps it and each other shape with it gets a fresh GUID
+  (`a group and its child keep separate creation ids after an edit`, `save-in-place.test.ts`).
+  The save writes the new ids only on a slide that
   it writes; on the others the Office repair of the finished file separates them. The command line and MCP server use the same
   function before they list or edit, so `slides read`, `slides audit` and `slides apply` name every
   shape apart. Acceptance (`packages/pptx-artboard/tests/shape-ids.test.ts`): `moving or deleting
@@ -778,17 +840,95 @@ them`, `a master shape is moved or deleted alone`; (`packages/cli/tests/slides-s
   `a dry run and a refused batch write nothing`, `a layout's shapes too`, `the audit names the same shapes`.
   `runTxn` itself refuses an id that several shapes have (a copy can also share its original's
   creation id) and names each of them, so no op changes the first one unasked
-  (`packages/pptx-ops/tests/repeated-ids.test.ts`: `an op on an id that several shapes have is
+  (`packages/pptx-ops/tests/glad/repeated-ids.test.ts`: `an op on an id that several shapes have is
 refused, with the id of each`).
+- **Chart workbooks.** A chart of the file has a workbook, which PowerPoint's Edit Data opens;
+  it may hold formulas, formats, other sheets and macros. One rule for Slides and Design, the
+  CLI and MCP (`packages/pptx-engine/src/glad/chart-book.ts`), whenever a chart is written again:
+  - A change that is not of its data (title, colours, type, axes) leaves the workbook as it is,
+    byte for byte, and the chart keeps its references and the values stored with them.
+  - A blank series value is null. Its index has no cache point and its workbook cell is empty.
+    Acceptance: `setChart keeps gaps distinct from zero when rebuilding a chart`.
+  - Changed data go into the cells the chart refers to, in an `.xlsx` or `.xlsm`, when every
+    changed part refers to one plain row or column. Only cells whose value changed are written; a
+    changed one that held a formula holds the value. New categories and series take the cells
+    next to the others when those are empty; the cells of removed ones are emptied; the table
+    around the data follows. The stored results of the workbook's formulas are removed, and
+    Excel works them out when it opens; a text no cell shows any more goes too.
+  - Otherwise (an `.xls` or `.xlsb`, a linked file, a shared or array formula or other content in
+    the way) a new `.xlsx` with only the chart's values replaces it. The app's notice counts
+    it (Lossy on export), and `setChart` answers with a `warning`.
+  - A rebuilt chart writes the label and primary value axis formats separately with
+    `sourceLinked="0"` so the workbook cannot override the displayed codes.
+    Acceptance in `chart-books.test.ts` includes `a title edit keeps percent labels and value ticks`
+    and `a chart without formats keeps plain values`.
+  - When only values, names and category names changed, as many as before, the chart part stays too,
+    but for them (`setChartData`, `glad/chart-text.ts`): label formats, gap widths, tick marks and
+    whatever else the model has not, also beside a new workbook. Any other change writes the part
+    from the model, as do a bubble chart and categories in several levels. A cleared name or category
+    is an empty cell and no point in the chart, which keeps its reference; a cleared heading of a
+    table, which Excel needs, means a new workbook. A chart without any value stays a chart on import.
+
+  A ChartEx title or legend edit changes only that element. Values without category labels
+  need no category dimension. Replacement data keep waterfall subtotals at surviving indices.
+  Acceptance: `setChart edits only the ChartEx title or legend`, `setChart keeps unlabelled observations`,
+  `setChart keeps waterfall subtotals that still have points`, `moving a ChartEx picture keeps its chart part`.
+
+  Another chart that uses the same workbook keeps it as it was, and a workbook whose part name
+  another chart has been given meanwhile takes a free one.
+
+  In the app the workbook belongs to the chart, not to its place: an imported chart element
+  carries a mark (`extensions["com.gladoffice.pptx"].chart`), which every copy of it has too.
+  Written again on its slide or another, in or out of a group, a chart starts from the workbook of
+  the element with its id in the deck it is saved onto, a copy from that of the element it is a copy
+  of (`packages/pptx-artboard/src/chart-books.ts`), and has a part of its own. A marked chart whose
+  file is not at hand (exported from a `.glad`, or pasted without its parts: Objects of a pasted
+  slide, below) gets a new workbook, and the notice counts it; a chart made in the app has no other to lose. A chart of a slide master or
+  layout is no element, on slides or in Slide Master view: a save keeps its parts as they are.
+  Acceptance
+  (`packages/pptx-engine/tests/glad/chart-book.test.ts`): `stays byte for byte, with its
+references, when the title, colours, type or axes change`, `gets the changed values in its cells;
+its other sheets, formulas and formats stay`, `takes new names, a new category and a new series,
+its table with them`, `has empty cells for cleared names and categories, as the chart has, and takes
+new ones`, `is replaced for a cleared name, as a column of a table has one, and shows nothing old`,
+  `is replaced, and that is said, when new data would need %s`, `of a copied
+slide's chart is edited apart from the original's`; (`tests/save.test.ts`) `a chart whose data
+changed gets them in the cells of its workbook, save after save`, `a chart whose title changed
+keeps its workbook, and an .xlsb is replaced, and that said, only for data`; (`tests/save-group.test.ts`)
+  `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `new values and
+names leave all else of a chart as the file has it, with its workbook or without`, `cleared %s of a
+chart stay cleared, and typed again keep its look`, `whatever is moved,
+grouped, copied or undone, each chart has its own workbook`, `a chart of a layout is no element, so
+its part and its workbook stay`, `a chart pasted from another deck has a
+new workbook, and the save says so once`; (`packages/pptx-ops/tests/glad/ops.test.ts`)
+  `setChart takes a chart in a group, and warns when its workbook could not be kept`.
+
+- **Plain edits in slides apply.** Sending the same speaker notes, box coordinates or
+  plain paragraphs of a shape or table cell leaves the original parts alone. A plain
+  paragraph with a word changed inside a run keeps the surrounding runs and their
+  formatting. Explicit formatting still applies. Acceptance in
+  `packages/pptx-ops/tests/glad/retain-format.test.ts`: `the same notes keep their formatting`,
+  `the same box keeps its rotation and original XML`, `%s leaves identical text untouched`,
+  `%s keeps the runs around a changed word`.
+- **findReplace in one element.** The op's `elementId` is an id `slides read` gives, on the slide
+  `slideIndex` names, which it needs; one that is not there, or that several shapes have, is refused
+  as in every op (`packages/pptx-ops/tests/glad/ops.test.ts`: `findReplace takes the id that slides
+read gives, on its slide only`).
+  Across links, common ends stay in their runs. Skip a change whose middle spans different
+  targets. Acceptance: `findReplace keeps linked words on their own targets`.
 - **Hidden objects.** `hidden="1"` on `p:cNvPr` (PowerPoint's Selection pane), and on the
   `p14:cNvPr` of ink, is the element's
   `hidden` (Layers, Hide), on groups and on objects in them, both ways (`hidden.ts`). Hiding or
   showing an object of the file changes that attribute alone, so a chart keeps its workbook; a new
-  hidden object is written, hidden. Pictures, PDF and the show leave it out as before. The engine
-  reads a hidden shape as bytes only, so while a slide is read or saved the attribute has another
-  name (an engine option to read hidden shapes like the others would replace that). PowerPoint cannot hide a group a save wrote as its children: they are hidden each. Master
+  hidden object is written, hidden. Pictures, PDF and the show leave it out as before. The editor
+  opens the deck with `includeHidden` so slides, masters and layouts have editable hidden shapes
+  with their original XML. By default the engine skips them when rendering
+  (`tests/hidden.test.ts`: `includeHidden reads a hidden group and its child without changing their XML`).
+  PowerPoint cannot hide a group a save wrote as its children: they are hidden each. Master
   graphics hidden by Hide background graphics are not written, and hidden shapes of a master
-  or layout keep their bytes and are not shown in Slide Master view. Acceptance
+  or layout are listed in Slide Master view as hidden, where they can be shown again, and are on no
+  slide (`tests/masters.test.ts`: `are listed in Slide Master view as hidden, and drawn on no
+slide`, `are kept byte for byte, and one shown and moved is shown there and on the slides`). Acceptance
   (`tests/hidden.test.ts`): `hiding an object keeps it in the file, hidden, and changes nothing
 else of it`, `new hidden objects are written hidden, on a save and in an export`, `the file's own
 hidden objects open hidden, and an edit keeps their bytes`, `hiding or changing one object of a
@@ -797,6 +937,43 @@ its picture`, `locking an object does not write it again`.
 - **Snapshot.** The editor keeps the document as loaded (after the store normalised it)
   and compares pages and top-level elements with a canonical deep equality (key order
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
+  Showing a slide is no edit either: the comparison (`canonical`) leaves out what the canvas
+  measures and stores in an element (a picture's natural aspect, the height of a text box that
+  fits its text, the scale of one that shrinks it (`text typed and taken back in a box that shrinks
+it leaves the scale it had`), a 3D model's drawn poster), wherever the element is: on a slide, in a group,
+  among the layout's graphics, on a master, in a copied slide. A glued connector that only
+  followed such a height is as it was, a hundredth of a pixel aside, as each routing rounds its
+  free end anew (`unrouted`; `a connector with a free end that followed a box shown at several
+heights is not edited`). Typing that makes a box grow is an edit: the
+  box's frame takes the new height in place. Acceptance (`tests/save-looked.test.ts`): `showing a
+slide changes nothing of it in the file`, `text typed on a slide that was shown leaves its embedded
+object, and its box takes the new height`, `an embedded object moved after it was shown stays an
+object`, `a slide duplicated after it was shown keeps its embedded object`;
+  (`tests/save-group.test.ts`) `a group that was shown and scaled keeps its objects, nested ones too`.
+  An embedded Excel or Word object whose picture is changed in more than its frame, or copied, is
+  a picture in the file, and counts in the notice among those saved as pictures (`an embedded object changed in
+more, or copied, is a picture, and the save says so`).
+- **Objects of a pasted slide** (`packages/pptx-artboard/src/carried.ts`). A slide pasted where its
+  file does not have it (another deck, or its own after a cut) takes along the parts of its
+  embedded objects, of the charts only drawn as a picture, and the workbooks of its editable
+  charts: only what these objects need, never the deck. On Copy the save worker reads them from the
+  file with the engine's `copyElementData`, and they follow the copied slides to the other tabs
+  under the same copy id. The pasted element keeps them in `extensions["com.gladoffice.pptx"]`, as
+  bytes that no page reads, so they are there after Undo and in a saved `.glad`. A save or an
+  export writes such an object with `pasteElements`, in the element's place and size, while its
+  picture is unchanged, and gives an editable chart its workbook. An object with a drawing for old
+  versions (VML) goes by its fallback markup. When the objects of one slide have over 20 MB, none
+  of that slide's goes along. Without its parts (over that limit, pasted before they were read,
+  copied from a tab closed meanwhile or in a browser without workers) an object is its picture and
+  a chart gets a new workbook, and the notice counts both. So that the save knows such a picture,
+  the import marks it (`object` in the same extension). Acceptance (`tests/carried.test.ts`): `a
+slide pasted into another deck keeps its embedded workbook, its drawn chart and the workbook of its
+editable chart`, `a pasted chart whose value was changed has it in the cells of its own workbook`,
+  `a slide cut, saved and pasted back keeps its objects`, `an object pasted into a new design is in
+its PowerPoint export`, `an object is written by its fallback markup, without the drawing of old
+versions`, `an object pasted without its parts, or changed since, is a picture, and the save says
+so`, `a slide whose objects have over 20 MB takes none along`; (`pptxSaver.test.ts`) `reads what the
+charts of copied slides take along, in the worker only`.
 - **Save** (`savePptxOnto(doc, base)`), on the parsed base package:
   1. Slides no page comes from are deleted; slides are moved into page order
      (`deleteSlide`, `moveSlide`). What pointed at a deleted slide goes with it, since
@@ -809,17 +986,37 @@ pictures`, `removes the links to the slide from SmartArt and its place in the ou
      So a link counts as part of the snapshot only when the snapshot has its page: a slide
      deleted, saved and brought back by Undo has its links written again (`a slide deleted,
 saved and brought back has the links to it again`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
-     same deck) starts as a copy of that slide (`duplicateSlide`, without its notes and
-     comments), and the page's changes are saved onto it as onto any slide: what the page
+     same deck) starts as a copy of that slide. The editor asks `duplicateSlide` to leave
+     notes and classic comments to the page saver. The engine copies threaded comments with the slide.
+     Each copy advances its author's lastIdx and gives modern comments and their nested
+     replies fresh GUIDs (`copied comments advance each author's index`,
+     `copied threads keep replies under fresh comment ids`).
+     Editable parts, including embedded files, belong to each copy. Acceptance
+     (`pptx-engine/tests/glad/slide-copy.test.ts`) includes `deleting a copied comment leaves the original`,
+     `a duplicate keeps its notes and links them to the copy and the same master` and
+     `a duplicate follows its original in the section`. Slide numbers start at the presentation's
+     `firstSlideNum` (`slide numbers start at firstSlideNum`, `pptx-ops/tests/glad/ops.test.ts`).
+     The slide retains its layout, and the page's changes are saved onto it as onto any slide: what the page
      does not hold stays (SmartArt, click triggers, hover links, End Show actions, a chart's
-     workbook). A page does not say what it was copied from: its elements are paired with
+     workbook). The editor records what each page and element was copied from, beside the
+     document and until the editor closes (`copiedIds`, `packages/artboard/src/utils/resize.ts`;
+     the saver hands it over with each save), so a copy starts from its slide however much of it
+     was changed since, after Undo and Redo, when it is the copy of a copy, and when the slide it
+     came from is deleted before the save; a page recorded as another deck's is never taken for a
+     copy of a slide here (`a duplicated slide changed almost wholly keeps its SmartArt, workbook
+and hover link`, `a copy of a copy keeps its SmartArt when both slides it came from are deleted`,
+     `a slide pasted from another deck is not taken for a slide of this one`; `pptxSaver.test.ts`:
+     `a slide duplicated in the editor keeps its SmartArt, after Undo and Redo too`). A page
+     without a record (duplicated before a reload), and a copy of such a page (`a copy of a copy
+made before a reload keeps its SmartArt`), does not say what it was copied from: its
+     elements are paired with
      those of each slide on its layout by type and name, and it is a copy of the slide with
      the most pairs that differ at most in their frame, when these are at least half of the
      slide's own elements (`copiedFrom`); one changed more is written as a new page, and
      loses those parts, as a renamed element of a copy loses its own (`a duplicated slide keeps
-them when an element was added, one removed and others moved before the save`, `a duplicated slide keeps its SmartArt, triggers, hover links, show
+them when an element was added, one removed and others moved before the save`, `a duplicated slide has a creation id of its own`, `a duplicated slide keeps its SmartArt, triggers, hover links, show
 actions and workbooks`, `a duplicated slide keeps its comments apart from those of its
-original`, `a duplicated slide names no comments part of PowerPoint 365 it has not got`, `a new
+original`, `a duplicated slide keeps an independent PowerPoint 365 thread`, `a new
 slide with the elements of another by type and name, their content changed, is written afresh`). Another page without a source (new, or pasted from another deck)
      becomes a new slide after the previous one, on the layout `Page.layout` names when
      the package has that layout (`insertSlideWithLayout`; the layout's empty
@@ -859,45 +1056,31 @@ it`, `a macro-enabled deck with no slides keeps its VBA project when slides are 
      their stacking position (`reorderElement`). New shapes take the next free
      `p:cNvPr id` of the slide, group children included (`nextCNvPrId`; `an added
 table gets a shape id no shape on the slide has, group children included`). Background, notes, transition and
-     hidden are written only when they differ from the snapshot. A picture or a chart
-     changed only in its frame (moved, resized, turned) or its animations is not written
-     again: its original shape's `xfrm` moves by the change in place, so a chart keeps its
+     hidden are written only when they differ from the snapshot. What changed of an element is
+     written into the XML its shape has (A changed shape keeps its own XML, below), and only
+     what has no sure place there is written again. So a chart moved, resized or turned keeps its
      embedded workbook, style and colour parts, and an OLE object or an SVG picture stays
      what it is (`a moved or resized chart keeps its chart, only its frame
 changes`, `a moved, resized or animated Office chart keeps its workbook and its chart part`,
-     `a moved object without a picture stays on its slide`). A chart changed in more (its
-     data, its look) is written again without a workbook: the old one would contradict it.
-     The save's notice says so when it had one (`a chart whose data changed is written without
-its old workbook, and the save says so`). A shape that holds a PowerPoint equation (its
+     `a moved object without a picture stays on its slide`). A chart whose values
+     or names changed gets them in its own part (Chart workbooks, below); one changed in more
+     is written again. A shape that holds a PowerPoint equation (its
      XML has an `m:oMath`: PowerPoint wraps the box in an `mc:AlternateContent` with the
      equation in the Choice and a picture of it in the Fallback) is patched the same way
      when only its frame or animations changed: the frame moves in both branches, the
      equation keeps its bytes (`a moved, resized or turned equation box stays an equation,
 its frame changed in both branches`), and so are its name and its link (`a renamed, linked
 and unlinked equation box stays an equation, in both branches`). Any other change (fill, opacity, outline) writes the
-     box again as its picture, and the save's notice counts it as an element PowerPoint did
-     not get (`an equation box changed in more is written as its picture, and the save says
+     box again as its picture, and the save's notice counts it among those saved as pictures
+     (`an equation box changed in more is written as its picture, and the save says
 so`), as it does a copy of the box, on its slide or another (`a copied equation box is a
 picture in PowerPoint, and the save says so`; `an equation box with the id of another shape
 is still the one moved, hidden or copied`). A SmartArt diagram changed in one of its
      shapes, hidden ones too, is written as loose shapes, and counts in the notice as not
      exported (`SmartArt child
-bullets are markers, saved as PowerPoint bullets`). A text box on the
-     slide whose only change is typed text (the same paragraphs, each run formatted as
-     before, in its frame) is not written again either, when its original shape's runs
-     spell the text it had and the typing in each paragraph falls inside one of them, inside
-     the model's run typed into (the import joins runs that look alike): only that run's
-     `a:t` changes, so what the model does not hold stays (letters filled with a picture
-     and their part, a placeholder link, autofit, the animation on the shape) (found by
-     the real-file round trip, `tools/roundtrip`; `typing into a text box keeps its
-picture-filled letters, its animation and every other shape byte for byte`, `typing into
-a text box keeps a title placeholder and its runs when the import joined them`, `typing
-into a text box types into the run typed into when the next run starts with the same
-letters`, `typing into a text box writes a box again when a paragraph keeps its text but not
-its runs`). The parsed runs get the typed text too, so a kept embedded font subset covers
-     it. Not yet patched (the box is written again, with its slide's timing): a box whose
-     autofit scale the editor recomputed, and a box with a line break or field in any
-     paragraph. A group only moved
+bullets are markers, saved as PowerPoint bullets`), as do its copies: grouped with something
+     else, cut and pasted, on a new slide (`SmartArt grouped with another shape is loose shapes,
+and the save says so`; `lostInCopies` finds a copy by what it draws). A group only moved
      or turned (its children unchanged) is patched the same way: its `grpSpPr` frame moves,
      `chOff`/`chExt` and every child stay byte for byte (`a moved or turned group keeps its
 children, only its frame changes`). Any other change to a group keeps the group and
@@ -906,8 +1089,8 @@ children, only its frame changes`). Any other change to a group keeps the group 
      change; a child that a resized group scales along with it keeps its XML byte for
      byte, because the group's `a:ext` against its unchanged `chOff`/`chExt` scales it;
      a child moved, resized or turned on its own gets only its `xfrm` moved, in the
-     group's child space. Only changed children are written again, as in Export, in
-     their place in the group: written as if the group's box were the slide, their
+     group's child space. A changed child keeps its own XML too (below); one written again,
+     as in Export, stays in its place in the group: written as if the group's box were the slide, their
      frames are mapped into child space (`chOff + offset × chExt / ext`). Resizing a
      group scales its text sizes too, so its text children are written again with the
      new sizes (PowerPoint does not scale text with a group). The replaced child's
@@ -931,7 +1114,7 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      keeps its playback options (mute, volume and the rest of its timing node), as on
      the slide. A group's lock and roles are not in a `.pptx`, so they change nothing
      there; a child is hidden in place (Hidden objects). Whenever a
-     kept group's child is written again, the slide's timing is
+     kept group's child that has animations is written again, the slide's timing is
      rebuilt so its animations follow it. A group flattened by an earlier save has its own
      effects on each of its shapes, as in Export, whenever the timing is written again (`a group
 written in one save keeps its own animation on every shape in the next`). A group written
@@ -939,7 +1122,7 @@ written in one save keeps its own animation on every shape in the next`). A grou
      properties changed, one whose kept children changed order, or
      one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
-keeps the others, only that child is written again`, `a child moved in its group keeps
+keeps the others, only that child changes`, `a child moved in its group keeps
 its object, only its frame changes`, `a group changed again after a save keeps its
 objects`, `a flipped group keeps its objects, a child moved in it moves in mirrored child
 space`, `a changed child of a flipped group is written mirrored back`, `renaming a group
@@ -996,23 +1179,28 @@ placeholder where it was`. A text box with a placeholder role (`TextElement.plac
      spacing; anchored at the top), so it looks as on the page and PowerPoint, Reset
      Slide and a reopen still see the placeholder. An empty one is written with no text,
      so PowerPoint shows its prompt. A role the layout has not got is written as a text
-     box. Acceptance: `Change Layout writes the placeholders as the new layout's, an empty
+     box. A rewritten box stores its formats as its own in the .pptx. After reopening,
+     Change Layout leaves those values in place. Acceptance: `Change Layout writes the placeholders as the new layout's, an empty
 one included`, `a new slide is saved on its layout, not on the layout of the slide
 before it`, `an edited placeholder, an empty one typed into included, is saved as its
 layout's placeholder`.
   5. A changed slide size is written to `p:sldSz` whether or not any page changed.
      Only the size: the document already holds the geometry the user chose (content
-     scaled or not), so slides and masters are not rescaled again. Acceptance: `a new
+     scaled or not), so slides and masters are not rescaled again. Layouts are written before their
+     master, as their boxes may take their place from it. Acceptance: `a new
 slide size is saved, whether or not the content was scaled`.
-  6. If any element of a slide was replaced or its animations changed, the slide's
-     timing is rewritten from the model (`setSlideAnimations`), so no animation points
-     at a shape that is gone; otherwise the timing is left as it was.
+  6. If the slide's animations changed, or an element that has some was written again (on a
+     slide with a camera: any element), the slide's timing is rewritten from the model
+     (`setSlideAnimations`), so no animation points at a shape that is gone; otherwise it is
+     left as it was, with the presets, build levels and repeats the model has not, but for the
+     effects of deleted shapes (`a box added, taken off or written again without effects leaves
+the slide's timing byte for byte`, `packages/pptx-artboard/tests/motion.test.ts`).
   7. Connector glue (`a:stCxn`/`a:endCxn`) names shape ids, and every element written
      again has new ones, so once a changed page's elements are written the glue is set
      against the slide's final shape ids, whichever of the connector and its shapes
      changed. An end the document glues goes to its element's shape. An end glued only
-     in the file (the import leaves out glue whose site is not ours, and glue in a
-     group) follows its shape's original id to the new one, or comes unglued when that
+     in the file (the import leaves out glue whose site is not ours) follows its
+     shape's original id to the new one, or comes unglued when that
      shape went (a new shape may take a removed one's id). Glue that does not change
      leaves the connector's XML as it was. Acceptance: `saving onto the original keeps
 the glue when only the connector changed`, `… when only a shape it is glued to
@@ -1042,7 +1230,17 @@ written again in the next`).
      ampersand that starts no reference (outside comments and CDATA). Acceptance:
      `a slide that would be written as malformed XML stops the save`, `a slide rewritten
 before the save as malformed XML stops the save`, `a slide pasted as malformed XML stops
-the save`, `a slide with a bare ampersand stops the save, a reference does not`.
+the save`, `a slide with a bare ampersand stops the save, a reference does not`, `a slide that
+lost an end tag is refused; the order of its parts is not looked for`.
+  9. A part nobody edited is written from its original bytes, also one with another program's
+     namespace prefixes, GenOffice's SmartArt names, or a content type for a part that is not
+     there. The engine repairs those when it reads a part's text, so the repair reaches the
+     file with an edit of that part only. Acceptance: `a part another program wrote its own
+way keeps its bytes until it is edited`.
+  10. A changed slide has `p:clrMapOvr`, `p:transition` and `p:timing` where the schema has
+      them, whatever wrote them (`slideInOrder` in `packages/pptx-engine/src/glad/slide-order.ts`,
+      run on every changed slide). Acceptance, on every deck of `fixtures/slides` and
+      `CORPUS_DIRS`: `a save writes back what nobody edited, and a written slide is in order`.
 - **Rebase.** Each save returns the new bytes and source map; they become the base and
   the snapshot becomes the saved document, so a slide changed once is not rewritten
   again by later saves.
@@ -1051,8 +1249,15 @@ the save`, `a slide with a bare ampersand stops the save, a reference does not`.
   with the first save, so a deck only read never loads it. Pictures are drawn by the
   page on request (SVG and WebP become PNG; a worker has no `Image`). Where workers are
   missing, or the worker fails, saves run on the page from the base the page also
-  keeps. Acceptance: `saves in the worker and falls back to the page when it fails`
-  (unit), and every Slides save E2E runs through the worker. The page sends a plain copy of
+  keeps. Where the page's own code does not load either, as with the connection gone, that
+  save is refused and the next one starts a new worker: a browser asks the network again for
+  a worker, never for an `import()` that failed once, nor for a file such an import shares. So
+  the steps after it, the Office repair and the document properties, run in the `.glad` worker,
+  whose modules are its own. Acceptance: `saves in the worker and
+falls back to the page when it fails`, `a save whose worker failed while the page's own copy
+cannot load is refused, and the next save works` (unit), `a save that lost the connection
+before its code came says so, keeps the work, and saves it once back`
+  (`e2e/web/bad-networks.spec.ts`), and every Slides save E2E runs through the worker. The page sends a plain copy of
   the document made in one step (`plainCopy`): the same data as a JSON copy, but never the
   JSON text, which took over a second for a deck with tens of MB of pictures. Acceptance:
   `a Slides open and save copy the deck without writing it as JSON` (`mount.test.ts`), `a
@@ -1067,6 +1272,103 @@ plain copy holds what a JSON copy holds, in the same order, without making the t
   (`pptx corpus stays schema-valid after every element moves by 1 px`; needs
   `xmllint`).
 
+### A changed shape keeps its own XML
+
+Slides holds less of a shape than PowerPoint does: no theme colour, shape style, alternative
+text, proofing language, lock, or animation effect it cannot show. A shape written again loses
+them, so it is not (`save-in-place.ts`, `carry.ts`, `carry-text.ts`; tests in
+`save-in-place.test.ts`).
+
+**The rule.** The element as opened and as it is now are both written by the export's own
+writers. What differs between the two, attribute by attribute and child by child, is written into
+the XML the shape has; what does not differ stays as the file has it. One function does this
+(`carry`), for shapes, lines, connectors, text, table cells, a group's children and the notes. The
+place of a child is its rank in the schema's order (`order.json`), so a gradient takes the place
+of the theme colour; one table (`NONE`) says what is written where a property goes that the
+shape's placeholder, list level or style would give back. What has no sure place is written
+again as in Export: another number of rows, columns or merged cells, a drawn line or fill, a shape
+and its text pulled apart, SmartArt, an equation's picture, a changed shape in a compatibility block
+that is no equation (its fallback is what shows; `a shape in a compatibility block shows what was
+typed when it is opened again`). A shape of ours that PowerPoint does not
+have (a pill) gets its outline anew at another size. A picture (`p:pic`) is moved in place; any other
+change of it, such as its opacity, flip or corners, writes it again. The two written versions are only
+compared: a picture or link they put on the slide goes unless the shape names it (`a shape filled with a
+picture, given %s, leaves none that is not shown`).
+
+- **Frame.** `a:xfrm` moves by the element's change, so what the file rounds otherwise stays. A
+  line's goes from end to end, a connector's says its flips too; a line that is the diagonal of a
+  turned box keeps its slope (`a turned line made longer keeps its direction`). An upright or level
+  line does not show that the file flips it across itself: the flip it had is taken from the way it runs (`%s line with%s,
+turned or longer, opens where it was left`). In a group stretched unevenly the change is worked out on the
+  slide and taken back to the group's space; a child turned a quarter has its own width along the
+  group's height there, as when it is opened (`a line or shape with "%s" in a group stretched unevenly
+opens where it was left`). A text box that fits its text and
+  was only moved keeps its height. Acceptance: `moving %s changes only its place`, `a wider text
+box, and a taller shape, get only a new size`, `a connector follows the shape moved, and keeps its
+style and glue`.
+- **Look.** Acceptance: `a new fill of %s changes only its fill`, `a new outline width keeps the
+outline's theme colour`, `a new opacity changes only the fill and outline alpha`, `a new name or link of %s
+leaves the rest`, `a shape moved, typed into and filled before one save keeps the rest`.
+- **Text.** The two texts are compared letter by letter, by words first, and each letter of the new
+  one has a letter of the file: itself, or for a typed one the letter it takes its formatting
+  from. That is a letter it replaced, else the one before it, else, at the start of a paragraph,
+  the one after it; among these the first that looks as the typed letter does in Slides. So at the
+  border of two runs typing goes on in the run before, unless it looks like the one after. Text in a
+  paragraph that was emptied takes what it replaced; text in one that was empty in the file takes
+  its `a:endParaRPr`. A paragraph split in two gives both its properties, and one added goes on
+  like the end of the one before it, as after Enter in PowerPoint. Letters next to each other with
+  one run and one look are one run; a run whose letters did not change is not touched, and in a
+  changed one only what looks otherwise is written. An equation, a field and a line break stay or go
+  as a whole, and what is typed beside a field is a run of its own; typing into an equation writes
+  the box again. A line break the model shows as a new
+  line stays a break while a line of its paragraph follows it and the lines on both sides are as they were or alike (`a word typed before
+a line break leaves it, in a paragraph with space before it`, `lines joined at a break, and a break or a
+line after one made a paragraph, leave the next paragraph`).
+
+  Acceptance: `a word typed into a shape with text goes into
+its run`, `a word typed into a text with a line break and a field leaves both`, `typing before and after two
+fields leaves both`, `a word made bold
+keeps its other formatting, and the other words theirs`, `text typed at the border of two runs
+goes on in the one before`, `a paragraph emptied and refilled keeps the formatting it had`, `Enter in a
+paragraph makes two of its own properties and runs`, `a paragraph added or removed leaves the
+others`, `typing at two places of a paragraph, or into an empty one, takes the looks there`; from
+  the real-file round trip, `typing into a text box keeps its picture-filled letters, its
+animation and every other shape byte for byte`, `typing into a text box keeps a title
+placeholder and its runs when the import joined them`, `typing into a text box types into the
+run typed into when the next run starts with the same letters`, `gives a letter that went from one
+run to the next the look it has there`; `a box with words and an equation
+is text, and typing into it keeps the equation`.
+
+- **Read back.** Before a kept shape goes into the file, the engine reads four shapes: this one, the
+  one opened, and the export's two (`read-back.ts`). A property the user changed must read as in the
+  new export, and any other as it was opened; what the file says of an outline or fill that was
+  "none", such as its corners, may show up with the new one. The text must read as the text asked
+  for, with the run properties it was opened with on every letter that did not change. Else the shape is written again
+  as a whole, never half (`a shape that misses the edit, or lost something else, does not read back`).
+  The layout, master and theme it is read with are parsed once for the whole save (`a save after every
+shape changed parses the master and the theme once`).
+- **Table.** Cells, column widths and row heights take their changes one by one (`a word typed into
+a table cell changes only that cell`, `a wider column and a filled cell leave the other cells`).
+- **Group.** A child is written the same way (`a shape in a group typed into, filled and moved
+keeps the rest`).
+- Its shape id stays, so its animations, those of the other shapes and the glue of connectors do
+  too, and an edit that is undone writes the bytes that were opened (`an edit that is undone saves
+the slide as it was opened`). A paragraph added to a list that builds by paragraph has no effect, also
+  one brought back after a save without it; the notice counts it among the effects left out (`a paragraph added to a list that builds by
+paragraph leaves the timing as it was, and the save says it is not in the build`, `a paragraph brought back
+after a save without it has no effect, and the save says so`, `a list that lost its only effect with a
+paragraph says so when the paragraph is back`, `a paragraph added to a list a kept click sequence builds
+is named also when the rest is written again`).
+  An effect follows its paragraph, known by its words, else by its place among the others (`paragraphs in
+another order or typed again keep their effects`). When paragraphs went and others were typed anew, only the place
+  tells which is which, and the notice counts it when one of them has an effect (`a save says so when it cannot tell which paragraph an effect belongs to`); one whose paragraph is gone goes, whole, in kept click
+  sequences too (`a paragraph removed from a list that builds by paragraph takes its own effect, the others go on with theirs`, `an effect goes with its paragraph as a whole: what it does to the
+whole shape after, its sound, and in a click sequence`), and what holds nothing without them goes too
+  (`the main sequence goes with its only effect when a sound keeps the timing`, `a click sequence that loses
+its only effect leaves the effects of other shapes as they were`, `a build entry goes with
+the last effect of its group`). The slide is parsed again after the edits, so a kept embedded font
+  subset covers what was typed.
+
 ## Export (artboard → pptx)
 
 ### API path
@@ -1077,55 +1379,67 @@ clean.
 1. Create the deck:
    - `bytes = await createBlankPptx()` (E/blank.ts:138): one blank 16:9 slide, an empty
      layout and master, and theme fonts Calibri and Microsoft YaHei;
-   - `opened = await openPptx(bytes)` (E/core.ts:647);
-   - `setSlideSize(opened, doc.width * 6350, doc.height * 6350)` (E/core.ts:2540). The
+   - `opened = await openPptx(bytes)` (E/index.ts);
+   - `setSlideSize(opened, doc.width * 6350, doc.height * 6350)` (E/index.ts). The
      blank deck is fixed at 16:9 (E/blank.ts:37), so do this before adding content.
 2. Add the other slides: `insertBlankSlide(opened, i - 1)` for each page `i ≥ 1`
-   (E/core.ts:1981). It inserts after the given index and reuses that slide's layout.
+   (E/index.ts). It inserts after the given index and reuses that slide's layout.
 3. Per slide `i` (always re-read `slide = opened.deck.slides[i]`; see the pitfalls):
    - **Background:**
-     - a colour: `setSlideBackground(opened, slide, '#RRGGBB(AA)')` (E/core.ts:909);
+     - a colour: `setSlideBackground(opened, slide, '#RRGGBB(AA)')` (E/index.ts);
      - a gradient: `setSlideBackground(opened, slide, { stops: [{pos, color}], angle, radial })`;
        `GradientFillPatch` is at E/generate.ts:1051;
      - a background picture (`Page.backgroundImage`):
-       `setSlideBackgroundImage(opened, slide, { bytes, ext }, tile)` (E/core.ts:935), then
+       `setSlideBackgroundImage(opened, slide, { bytes, ext }, tile)` (E/index.ts), then
        the `<p:bg>` gets the tile's `sx`/`sy` and an `alphaModFix` for transparency.
    - **Elements, in z-order** (mapping below). Each insert returns the live element.
      Straight after inserting, record `spid = elementSpid(el)` (E/animation.ts:128), because
      element ids do not survive a reparse.
    - **Per-element patches that do not reparse** (they set dirty flags that `savePptx`
-     applies, E/core.ts:848-905):
+     applies, E/index.ts):
      - rotation and flips: `el.transform.rot`, `flipH`, `flipV`, then
        `el.dirtyTransform = true`;
      - stroke and dash: `el.stroke = { fill:{type:'solid',color}, width, dash }`, then
        `el.dirtyStroke = true`;
-     - crop: `editPictureSrcRect(slide, el.id, {l,t,r,b})` (E/core.ts:1090);
+     - crop: `editPictureSrcRect(slide, el.id, {l,t,r,b})` (E/index.ts);
      - autofit: `setElementTextBodyProps(slide, el.id, { autofit: 'none' })`
-       (E/core.ts:1300);
-     - shadow: `setElementEffects(slide, el.id, { shadow })` (E/core.ts:1433);
-     - picture opacity: `setPictureOpacity(slide, el.id, opacity)` (E/core.ts:1735);
+       (E/index.ts);
+     - shadow: `setElementEffects(slide, el.id, { shadow })` (E/index.ts);
+     - picture opacity: `setPictureOpacity(slide, el.id, opacity)` (E/index.ts);
      - shapes from a path: `setShapeCustomGeometry(slide, el.id, { w, h, cmds })`
-       (E/core.ts:1136, `CustGeomPath` at E/custgeom.ts:438).
-   - **Groups:** call `groupElements(opened, i, childIds)` (E/core.ts:4209) straight after
+       (E/index.ts, `CustGeomPath` at E/custgeom.ts:438).
+   - **Groups:** call `groupElements(opened, i, childIds)` (E/index.ts) straight after
      inserting the group's children, so that the group, which is appended at the end,
      keeps its z-position. Then find the new group by `spid` and set its rotation through
      `dirtyTransform`; the `chOff`/`chExt` are kept (E/generate.ts:1645).
    - **Links:** `setElementLink(opened, i, elementId, { kind:'url', url } | { kind:'slide', slideIndex })`
      (E/hyperlink.ts:74). Resolve the element by `spid` first.
-   - **Hidden:** `setSlideHidden(slide, true)` (E/core.ts:4172).
-   - **Transition:** `setSlideTransition(slide, 'fade' | 'push' | 'zoom')` (E/core.ts:4148).
+   - **Hidden:** `setSlideHidden(slide, true)` (E/index.ts).
+   - **Transition:** `setSlideTransition(slide, 'fade' | 'push' | 'zoom')` (E/index.ts).
    - **Animations, last:** `setSlideAnimations(slide, SlideAnimation[])` (E/animation.ts:1102),
      with each item `{ spid, effect, trigger, durationMs, delayMs, direction? }`.
-   - **Notes:** `setSlideNotes(opened, i, text)` (E/notes.ts:116). It creates the
+   - **Notes** (`notes.ts`): notes the slide has are typed into like a text box (A changed shape
+     keeps its own XML), so bold words, links and line breaks stay (`a word typed into the notes
+keeps their formatting, breaks and language`, `a line added to the notes leaves the others`); a
+     soft break reads as a new line (`a soft break in the notes is a new line`). New ones:
+     `setSlideNotes(opened, i, text)` (E/notes.ts:116), without the language it names, Chinese
+     (`new notes name no language`). It creates the
      notesSlide and the notesMaster when missing.
-4. Save: `await savePptx(opened)` (E/core.ts:689).
+4. Save: `await savePptx(opened)` (E/index.ts).
 
 Image bytes come through `exportPptx(doc, { loadImage })`, where
 `loadImage(src) → Promise<{ bytes, ext } | null>`. This mirrors the metafile callback on
 import:
 
-- the browser host decodes `data:` URLs, reads `blob:` URLs, fetches same-origin URLs and
-  returns `null` for cross-origin ones;
+- the browser host decodes `data:` URLs and fetches nothing;
+- `null` is a picture that cannot be exported (another scheme, data no decoder reads): it is
+  left out and named in the notice. A rejection is a picture that could not be loaded now, as
+  when the connection was lost before its code came: the save or export fails, so the picture
+  never counts as saved, and the next one writes it. Acceptance: `a save whose picture could not
+be loaded is refused, and the next one writes the picture`
+  (`packages/artboard/src/pptx/pptxSaver.test.ts`), `a picture whose code cannot be loaded is a
+failure; one that cannot be drawn is left out` and `an export whose picture could not be loaded
+is refused, and the next one has the picture` (`packages/artboard/src/export/pptx-picture.test.ts`);
 - Node tests resolve template images from `packages/templates/assets`.
 
 The templates' images are `.webp`. `addPicture` accepts webp (E/insert.ts:495), but
@@ -1166,12 +1480,12 @@ for the same SVG`.
 
 Pitfalls the probe hit:
 
-- `materializeSlide` (E/core.ts:2288) reparses the slide and **renews every element id**.
-  So do `appendRawElements` (E/core.ts:2600), `setElementLink` and `groupElements`.
+- `materializeSlide` (E/index.ts) reparses the slide and **renews every element id**.
+  So do `appendRawElements` (E/index.ts), `setElementLink` and `groupElements`.
   Always re-read `opened.deck.slides[i]` and find elements by `spid`; `matchesElementRef`
   (E/identity.ts:68) also accepts `e_<cNvPr id>`.
 - `groupElements` accepts only text, shape and picture elements, and at least two of them
-  (E/core.ts:4220-4229). A nested group needs `buildGrpSpXml(slide, bbox, childrenXml)`
+  (E/index.ts). A nested group needs `buildGrpSpXml(slide, bbox, childrenXml)`
   (E/insert.ts:677) plus `appendRawElements`. Defer nested groups.
 - A `'textbox'` always gets `spAutoFit`: `NewElementBodyPr.autoFit` has no `'none'`
   (E/insert.ts:43, :84-89). For fixed-height boxes, clear it afterwards (step 3).
@@ -1235,6 +1549,9 @@ same slides`.
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
 | `TextElement` | `addElement(slide, { kind:'textbox', offset, paragraphs, bodyPr:{ insetsEmu: insets or 0, wrap: 'none' or 'square', anchor } })` (E/insert.ts:207, options at :46) |       |
 
+Formatting a selection preserves both the letters and the extent of the change
+(`only the selected words reopen with their text effects`).
+
 Details for text elements:
 
 - **Paragraphs:** one engine `Paragraph` per `textParagraphs(el)` paragraph
@@ -1243,7 +1560,10 @@ Details for text elements:
   - `lineHeight = el.lineHeight / 1.2 * 100`;
   - `bullet`: `{type:'char', char:'•'}` for `'bullet'`, or
     `{type:'number', numType:'arabicPeriod'}` for `'number'`;
-  - for lists, `marL = 1.4 * fontSizePt * 12700` and `indent = -marL`.
+  - each level indents by 1.4 em. A new list reserves another 1.4 em at the marker's
+    size for its hanging indent (`a new list keeps the space for its bullets at each level`).
+    A new numbered list counts across levels as on the canvas
+    (`indenting an item keeps the numbers shown on the slide`).
 - **Runs:** each run's resolved style comes from `resolveStyle(el, run)` (A/text/runs.ts:52)
   and becomes an engine `TextRun`:
   - `fontSize = px / 2`;
@@ -1257,22 +1577,23 @@ Details for text elements:
   - a run's resolved `textTransform: 'uppercase'` → `capExplicit: 'all'`, the letters as
     typed (`all-caps text saves as PowerPoint caps, not as capital letters`).
 - **Element styles:**
-  - `backgroundColor` → run `highlight`;
+  - `backgroundColor` → run `highlight`, a run's own highlight over it
+    (`tests/script.test.ts`: `a text box's Highlight is written on its runs, a run's own over it`);
   - `strokeColor`/`strokeWidth` → run `outline`;
   - `shadow` → `setElementEffects` on the box (PowerPoint draws a no-fill box's shadow on
     the glyphs);
   - `autoHeight: false` → autofit `'none'`; `autofit: 'shrink'` → `<a:normAutofit>` with
     its `fontScale` and `lnSpcReduction`.
 
-| Artboard           | Engine call                                                                                                                                         | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ShapeElement`     | `addElement(slide, { kind: prst, offset, fillColor, stroke:{color, widthEmu}, adjustments })`                                                       | Rule: only stretch-invariant shapes map to presets: `rect`→`rect`, `circle`→`ellipse`, `triangle`, `right-triangle`→`rtTriangle`, `diamond`, `pill`→`roundRect` with `{adj: 50000}`, a plain `rounded-rect` (no `adjust`)→`roundRect` with `{adj: 12000}` (its corners are 12 % of the shorter side; docs/spec/editors.md, Rounded corners stay circular). Every other library shape, and (b) `path`, becomes `addElement({ kind:'rect' })` followed by `setShapeCustomGeometry` with the shape's path (`pathFor(w,h)` when it has one) converted to absolute M/L/C/Q/Z in EMU (`custGeomXml`, E/custgeom.ts:476). Arcs become cubics; that needs a small SVG path parser in the new package. A gradient `fill` uses `setElementFill(opened, slide, id, GradientFillPatch)` (E/core.ts:1590). Flips and rotation go through `dirtyTransform`. `strokeStyle` → `dash` `'dash'` or `'sysDot'`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `LineElement`      | `addElement(slide, { kind:'line' \| 'lineArrow' \| 'lineArrowDouble', offset:{ x: cx - L/2, y: cy, cx: L, cy: 0 }, stroke })` (E/insert.ts:117-123) | Then `rot = rotation * 60000`. Caps other than "both triangle" are a string edit of `<a:headEnd>`/`<a:tailEnd>` in the new fragment's `anchor.originalXml` before the slide reparses: `arrow`→`arrow`, `circle`→`oval`. `square` and `bar` are lossy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `ImageElement`     | `addPicture(opened, slide, { bytes, ext, offset, name })` (E/insert.ts:591)                                                                         | `ext` must be png, jpg, gif, bmp, webp or tiff (E/insert.ts:489-498; no SVG). SVG, AVIF, `generated` icons and QR codes are rasterised to PNG at 2× (A/export/rasterize.ts). Crop: `l = -left / imgW`, `t = -top / imgH`, `r = 1 - (width - left) / imgW`, `b = 1 - (height - top) / imgH` from `cropGeometry` (A/utils/crop.ts:6), then `editPictureSrcRect`. Geometry (`pictureGeometryXml`): string-edit `prstGeom` in the fragment to `ellipse` for `radius: 'circle'`, to `roundRect` with `adj = min(50000, radius / min(w,h) * 100000)` for a radius, and for a `mask` to the geometry a shape with that id writes (its preset, else `a:custGeom`; mirrored `a:custGeom` on a flipped picture unless the preset is symmetric). `setShapePresetGeometry` and `setShapeCustomGeometry` refuse pictures (E/core.ts:1115, 1151). Border → `stroke` + `dirtyStroke`. Non-neutral `filters` are baked into the exported bitmap with a canvas filter: before the export the browser draws each filtered picture with the canvas's own `filter` (the CSS filter the editor shows) into a PNG of at most 4,096 px a side, and the picture goes with neutral filters (`withBakedFilters`, A/export/filter-bake.ts; `a filtered picture goes with its filters drawn in, the document unchanged`). A browser without canvas filters, or a picture it cannot draw, keeps the picture unfiltered. A picture's `grain` is drawn over it the same way, at its size on the slide (`a picture with grain goes with its grain drawn in`); a page's grain is not written (PowerPoint has no texture over a slide). A `pixelated` picture (pixel art) goes first pre-scaled by a whole factor with nearest-neighbour pixels so PowerPoint shows it sharp (`withPixelScaled`, A/export/pixel-scale.ts; the factor rule: editors/design-styles.md, Pixel-art pictures); the flag itself is not written. |
-| `GroupElement`     | children inserted with absolute coordinates, then `groupElements`                                                                                   | One level now; nested groups later via `buildGrpSpXml`. A group's `opacity` is multiplied into the children.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Page               | `setSlideBackground`, `setSlideTransition`, `setSlideHidden` (b), `setSlideNotes` (b)                                                               | `Page.height` (long pages) does not apply to decks; `Page.name` is dropped.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `ElementAnimation` | `SlideAnimation`                                                                                                                                    | Reverse of the import table; each effect's preset comes from the motion engine's registry (`effectOf(id).pptx`, docs/spec/motion/build-foundation.md, 9.6). `typewriter` → `wipe` and `count-up` → `fade` (lossy); a `wipe` with `params.from` keeps its side; `loop`, `hover` and `scroll` steps and effects without a preset (`scroll-parallax`) are left out and listed. A flattened group's effects come after each child's own (an exit leaves every child, one with an entrance of its own too): the group's one step is written for each child, the first with its delay and the others with it (delay 0); a group's wipe then clips each child on its own and is listed as approximate. A page camera (`drift`) is one motion path per depth layer, with the slide, three layers at most (motion/camera-and-web.md, 5.4). Pages are walked in `buildTimeline` order (A/animation/timeline.ts). `auto` steps: the first is `afterPrev`, later ones `withPrev`. In each click step, the first is `onClick` and later ones are `withPrev`. `delayMs` is the step's own delay, from the start of the step before, as the engine's `withPrev` reads it (the engine writes each start from the click); import reads it back the same way. A `byParagraph` effect writes one effect per non-empty paragraph (`paragraph` = its index; the engine adds `bldP build="p"`): the first where the effect stands, the others after its group, each `onClick` (click) or `afterPrev` (auto).                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `ElementLink`      | `setElementLink`                                                                                                                                    | `{page}` → `{kind:'slide', slideIndex}`. Links on group children are lost (the engine only links top-level elements).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Artboard           | Engine call                                                                                                                                         | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ShapeElement`     | `addElement(slide, { kind: prst, offset, fillColor, stroke:{color, widthEmu}, adjustments })`                                                       | Rule: only stretch-invariant shapes map to presets: `rect`→`rect`, `circle`→`ellipse`, `triangle`, `right-triangle`→`rtTriangle`, `diamond`, `pill`→`roundRect` with `{adj: 50000}`, a plain `rounded-rect` (no `adjust`)→`roundRect` with `{adj: 12000}` (its corners are 12 % of the shorter side; docs/spec/editors.md, Rounded corners stay circular). Every other library shape, and (b) `path`, becomes `addElement({ kind:'rect' })` followed by `setShapeCustomGeometry` with the shape's path (`pathFor(w,h)` when it has one) converted to absolute M/L/C/Q/Z in EMU (`custGeomXml`, E/custgeom.ts:476). Arcs become cubics; that needs a small SVG path parser in the new package. A gradient `fill` uses `setElementFill(opened, slide, id, GradientFillPatch)` (E/index.ts). Flips and rotation go through `dirtyTransform`. `strokeStyle` → `dash` `'dash'` or `'sysDot'`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `LineElement`      | `addElement(slide, { kind:'line' \| 'lineArrow' \| 'lineArrowDouble', offset:{ x: cx - L/2, y: cy, cx: L, cy: 0 }, stroke })` (E/insert.ts:117-123) | Then `rot = rotation * 60000`. Caps other than "both triangle" are a string edit of `<a:headEnd>`/`<a:tailEnd>` in the new fragment's `anchor.originalXml` before the slide reparses: `arrow`→`arrow`, `circle`→`oval`. `square` and `bar` are lossy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `ImageElement`     | `addPicture(opened, slide, { bytes, ext, offset, name })` (E/insert.ts:591)                                                                         | `ext` must be png, jpg, gif, bmp, webp or tiff (E/insert.ts:489-498; no SVG). SVG, AVIF, `generated` icons and QR codes are rasterised to PNG at 2× (A/export/rasterize.ts). Crop: `l = -left / imgW`, `t = -top / imgH`, `r = 1 - (width - left) / imgW`, `b = 1 - (height - top) / imgH` from `cropGeometry` (A/utils/crop.ts:6), then `editPictureSrcRect`. Geometry (`pictureGeometryXml`): string-edit `prstGeom` in the fragment to `ellipse` for `radius: 'circle'`, to `roundRect` with `adj = min(50000, radius / min(w,h) * 100000)` for a radius, and for a `mask` to the geometry a shape with that id writes (its preset, else `a:custGeom`; mirrored `a:custGeom` on a flipped picture unless the preset is symmetric). `setShapePresetGeometry` and `setShapeCustomGeometry` refuse pictures (E/index.ts, 1151). Border → `stroke` + `dirtyStroke`. Non-neutral `filters` are baked into the exported bitmap with a canvas filter: before the export the browser draws each filtered picture with the canvas's own `filter` (the CSS filter the editor shows) into a PNG of at most 4,096 px a side, and the picture goes with neutral filters (`withBakedFilters`, A/export/filter-bake.ts; `a filtered picture goes with its filters drawn in, the document unchanged`). A browser without canvas filters, or a picture it cannot draw, keeps the picture unfiltered. A picture's `grain` is drawn over it the same way, at its size on the slide (`a picture with grain goes with its grain drawn in`); a page's grain is not written (PowerPoint has no texture over a slide). A `pixelated` picture (pixel art) goes first pre-scaled by a whole factor with nearest-neighbour pixels so PowerPoint shows it sharp (`withPixelScaled`, A/export/pixel-scale.ts; the factor rule: editors/design-styles.md, Pixel-art pictures); the flag itself is not written. |
+| `GroupElement`     | children inserted with absolute coordinates, then `groupElements`                                                                                   | One level now; nested groups later via `buildGrpSpXml`. A group's `opacity` is multiplied into the children.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Page               | `setSlideBackground`, `setSlideTransition`, `setSlideHidden` (b), `setSlideNotes` (b)                                                               | `Page.height` (long pages) does not apply to decks; `Page.name` is dropped.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `ElementAnimation` | `SlideAnimation`                                                                                                                                    | Reverse of the import table; each effect's preset comes from the motion engine's registry (`effectOf(id).pptx`, docs/spec/motion/build-foundation.md, 9.6). `typewriter` → `wipe` and `count-up` → `fade` (lossy); a `wipe` with `params.from` keeps its side; `loop`, `hover` and `scroll` steps and effects without a preset (`scroll-parallax`) are left out and listed. A flattened group's effects come after each child's own (an exit leaves every child, one with an entrance of its own too): the group's one step is written for each child, the first with its delay and the others with it (delay 0); a group's wipe then clips each child on its own and is listed as approximate. A page camera (`drift`) is one motion path per depth layer, with the slide, three layers at most (motion/camera-and-web.md, 5.4). Pages are walked in `buildTimeline` order (A/animation/timeline.ts). `auto` steps: the first is `afterPrev`, later ones `withPrev`. In each click step, the first is `onClick` and later ones are `withPrev`. `delayMs` is the step's own delay, from the start of the step before, as the engine's `withPrev` reads it (the engine writes each start from the click); import reads it back the same way. A `byParagraph` effect writes one effect per non-empty paragraph (`paragraph` = its index; the engine adds `bldP build="p"`): the first where the effect stands, the others after its group, each `onClick` (click) or `afterPrev` (auto).                                                                                                                                                                                                                                                                                                                                                                                              |
+| `ElementLink`      | `setElementLink`                                                                                                                                    | `{page}` → `{kind:'slide', slideIndex}`. Links on group children are lost (the engine only links top-level elements).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ### Lossy on export (kept only in `.glad`)
 
@@ -1288,8 +1609,15 @@ file. The editor's toast (Export › PowerPoint, where it is the closing toast i
 "Exported", and a save onto a .pptx, the save worker's included) says both in one:
 `{count} elements could not be exported to PowerPoint` and `PowerPoint plays {count}
 animation effects as others or leaves them out` (each effect counted once, as
-`exportLosses` lists them; `export/pptx-notice.ts`), and, on a save onto a .pptx,
-`Changed charts saved without their Excel data: {count}` (Saving onto the original). A recovery capture says nothing, and
+`exportLosses` lists them; `export/pptx-notice.ts`),
+`Saved to PowerPoint as pictures, no longer editable there: {count}` (an equation, an embedded
+object: in the file, so not among the elements left out), and
+`Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Chart workbooks). The CLI and MCP warning
+`settings_left_out` names a locked element (`Lock`), a font weight other than 400 and 700 (`Weight`) and an embed,
+now a linked box (`Embed`), each once (`a lock and a weight PowerPoint does not have are named, once, and not as
+elements left out`). The app does not say these: nobody loses content by the first two, a notice that most
+design exports show teaches people to ignore it, and it has no word for an embed that fits a list. Export › PowerPoint outside the dialog (Save As)
+has the same text as a notice, and the CLI the warning `chart_workbooks_replaced`. A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
 already wrote those slides). A save as .ppt or .odp says the same, once the converter has made
 the file: `saving as .ppt or .odp says what PowerPoint cannot hold, once the file is made`,
@@ -1300,7 +1628,7 @@ counted as elements left out` (`tests/export.test.ts`), `an unnamed clip is writ
 PowerPoint's name, not its id` (`tests/media.test.ts`), `the PowerPoint warning names each
 element left out and counts no animation` (`packages/cli/tests/design-exports.test.ts`).
 
-- **Font weights** other than 400 and 700 become bold or not bold.
+- **Font weights** other than 400 and 700 become bold or not bold, named by the CLI and MCP only.
 - **One family per run.** The engine writes it into the latin, ea and cs slots. Fonts are
   not embedded.
 - **Run-level shadow** is not written by `generateRunXml` (E/generate.ts:878); only the box shadow is.
@@ -1313,8 +1641,8 @@ element left out and counts no animation` (`packages/cli/tests/design-exports.te
   same. A group's opacity is multiplied into its children first. A text box's opacity goes into
   its letters' colour (`a:alpha`), as does a run's own translucent colour, and comes back as
   that colour (`a translucent text box fades its letters, and a run's own translucent colour
-stays`). Opacity is lost on gradient fills, on outlines, and on plain lines and connectors (a drawn line
-  keeps it in its layers' alpha). Acceptance (`tests/opacity.test.ts`): `a translucent
+stays`). A shape's gradient stops and outline and a line's stroke include the element opacity
+  (`opacity fades both the gradient and its outline`, `a translucent arrow stays translucent`). Acceptance (`tests/opacity.test.ts`): `a translucent
 picture writes its opacity as alphaModFix in its blip`, `an opaque picture writes no
 alphaModFix`, `a translucent recoloured SVG picture keeps its effects before
 a:extLst`, `a translucent picture comes back with its opacity, an SVG one as its SVG`,
@@ -1330,11 +1658,8 @@ validates`.
 - **Gradient angle** is written with `scaled="1"` (E/generate.ts:1097): an angle that is not
   a multiple of 90° on a non-square box draws differently. Shapes can pass `rawFillXml` to
   `setElementFill` to write `scaled="0"`; backgrounds cannot.
-- **Transition duration:** the engine writes no `spd`/`p14:dur` (E/generate.ts:1536), but
-  for a morph its own `spd="slow" p14:dur="800"`. Patching `slide.bodySuffix` in the new
-  package can add `spd`. The slides op `setTransition` takes `duration` (ms) and writes it as
-  that `spd` (fast up to 600 ms, med up to 875 ms, slow above), as the export does, over
-  the engine's own; where the engine wrote a `p14:dur` (a morph), the exact ms too.
+- **Transition duration:** Slides writes the exact milliseconds in `p14:dur` and a speed
+  for older readers (`a fade keeps its duration and advance time`).
 - **Animation effects** `typewriter` and `count-up` (played as wipe and fade), `loop`,
   `hover` and `scroll` steps and `scroll-parallax` (left out), the page camera when it has
   more than three depth layers or moves an element touching the slide's edge (`drift`).
@@ -1346,7 +1671,7 @@ validates`.
     the notice.
 - **Editable shape presets** become freeforms for library shapes outside the preset rule.
 - **Group nesting** beyond one level (until `buildGrpSpXml` support lands).
-- **`locked`.**
+- **`locked`**, named by the CLI and MCP only.
 - **Empty-paragraph height:** `generateParagraphXml` writes no `endParaRPr`
   (E/generate.ts:795-856), so empty lines take the 18 pt default.
 
@@ -1557,7 +1882,8 @@ markers draw on the canvas and in SVG exports`.
   show nothing and change nothing). Adding, deleting or reordering paragraphs renumbers
   the list (2026-11-06). A changed box is saved with each paragraph's own marker
   (`buAutoNum` with its scheme and `startAt`, or `buChar`, with its font, colour, size and
-  hanging indent); a picture marker is saved as a `•` in its colour. Acceptance:
+  hanging indent); a picture marker stays a picture in a box that keeps its XML, and is saved as a `•`
+  in its colour in one written again. Acceptance:
   `imported numbering renumbers after paragraphs are added, deleted or reordered`,
   `an edited imported list saves each paragraph's marker`, and `markers are counted as
 PowerPoint counts them`.

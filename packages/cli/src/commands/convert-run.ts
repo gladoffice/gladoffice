@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { readDataText } from '../exports/data'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
@@ -8,6 +9,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { csvChoiceFlags, csvToXlsx, sheetNameFromStem } from '../formats/csv'
 import { convertPdf, pdfLoadCliError, pdfLossWarnings, type PdfTarget } from '../formats/pdf'
 import { ocrForConversion } from '../formats/ocr-node'
+import { legacySheetLoss } from '../formats/legacy-sheet'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
 import {
   htmlToMarkdown,
@@ -217,7 +219,7 @@ let regionTurn: Promise<unknown> = Promise.resolve()
  */
 function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promise<T> {
   const turn = regionTurn.then(async () => {
-    useRegionFormats(region)
+    useRegionFormats(region, true)
     try {
       return await work()
     } finally {
@@ -228,7 +230,7 @@ function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promis
   return turn
 }
 
-/** `--region XX` (spreadsheet.md, Region formats); none means en-US */
+/** `--region XX` (spreadsheet.md, Region formats); none is en-US with a CSV's dates left text */
 function regionFlag(args: ParsedArgs): string | undefined {
   const code = flagString(args, 'region')?.toUpperCase()
   if (code !== undefined && !isRegion(code))
@@ -483,7 +485,7 @@ async function produce(
     }
   }
   if (from === 'md' || from === 'markdown') {
-    const text = Buffer.from(readInput(input)).toString('utf-8')
+    const text = readDataText(input)
     const title = basename(input, extname(input))
     if (to === 'html') {
       const html = await renderMathInHtml(await markdownToHtml(text, title))
@@ -526,7 +528,7 @@ async function produce(
     return { bytes: await documentAsTemplate(readInput(input)), detail: {} }
   }
   if (from === 'docx' && to === 'html') {
-    const doc = await openDocument(readInput(input))
+    const doc = await openDocument(readInput(input), 'read')
     try {
       const exported = documentHtml(doc, ctx.warn, { images: true })
       const title = basename(input, extname(input))
@@ -555,7 +557,7 @@ async function produce(
     }
   }
   if (from === 'docx' && to === 'txt') {
-    const doc = await openDocument(readInput(input))
+    const doc = await openDocument(readInput(input), 'read')
     try {
       const { documentPlainText } = await import('@gladoffice/docs-core/plain-text')
       const { text, formatted, hidden } = documentPlainText(doc.editor.getJSON(), {
@@ -577,7 +579,7 @@ async function produce(
     }
   }
   if (to === 'md') {
-    const doc = await openDocument(readInput(input))
+    const doc = await openDocument(readInput(input), 'read')
     try {
       const exported = documentHtml(doc, ctx.warn)
       const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
@@ -589,7 +591,7 @@ async function produce(
         })
       }
       return {
-        bytes: Buffer.from(markdown.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n', 'utf-8'),
+        bytes: Buffer.from(markdown.trimEnd() + '\n', 'utf-8'),
         detail: {
           blocks: doc.editor.state.doc.childCount,
           skipped: exported.skipped,
@@ -602,7 +604,11 @@ async function produce(
     }
   }
   const r = await convertLegacyWorkbook(input, output)
-  const macros = hasLegacyMacros(readInput(input))
+  const source = readInput(input)
+  const lost = legacySheetLoss(source)
+  if (lost.length)
+    ctx.warn({ code: 'legacy_sheet_loss', message: `The XLSX copy omits: ${lost.join(', ')}.` })
+  const macros = hasLegacyMacros(source)
   return {
     detail: {
       sheets: r.sheets,
@@ -671,6 +677,7 @@ async function convertMusic(
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const CONVERT_WARNING_CODES = [
+  'legacy_sheet_loss',
   'formatting_dropped',
   'macros_removed',
   'music_deviations',

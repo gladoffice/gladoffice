@@ -45,7 +45,8 @@
   }
   function submit() {
     if (!canEdit || tooLarge) return
-    onApply({ ...next }, mirror)
+    if (mirror !== initialMirror || rows.flat().some(([side]) => next[side] !== margins[side]))
+      onApply({ ...next }, mirror)
     onClose()
   }
 </script>

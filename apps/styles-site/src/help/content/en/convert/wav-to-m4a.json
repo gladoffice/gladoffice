@@ -71,11 +71,8 @@
       ]
     },
     {
-      "text": "A WAV with more than two channels keeps only the first two.",
-      "src": [
-        "apps/audio/src/formats.ts aacConfig Math.min(2, channels)",
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "text": "Surround sound is mixed to stereo.",
+      "src": ["packages/audio-core/src/resample.ts remap, WEIGHTS"]
     },
     {
       "text": "The bit depth of the WAV does not carry over; AAC has none of its own.",

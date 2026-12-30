@@ -37,7 +37,7 @@
           "text": "[Aplikace E-kniha](apps/ebook) zobrazuje jeden obrázek na stránku v pořadí názvů, přičemž čísla řadí jako čísla, takže `page2` předchází `page10`."
         },
         {
-          "text": "Stránky mohou být JPEG, PNG, GIF, BMP, WebP, SVG nebo AVIF. Přípony se porovnávají s malými písmeny, takže obrázek pojmenovaný `PAGE01.JPG` se přeskočí."
+          "text": "Stránky mohou být JPEG, PNG, GIF, BMP, WebP, SVG, JPEG XL nebo AVIF. Fungují i přípony velkými písmeny, například `PAGE01.JPG`."
         },
         {
           "text": "První stránka je obálka a název souboru je název knihy. `ComicInfo.xml` se nečte."

@@ -11,7 +11,13 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { unzipSync } from 'fflate'
+import { strFromU8, unzipSync } from 'fflate'
+import {
+  routeConnectors,
+  type CanvasElement,
+  type ImageElement,
+  type Page,
+} from '@gladoffice/artboard/model'
 import { importPptx, savePptxOnto } from '../src/index'
 import { digest } from './helpers/corpus-digest'
 import {
@@ -178,4 +184,138 @@ describe.skipIf(!dirs.length)('pptx corpus', () => {
       expect(changedContent).toEqual([])
     },
   )
+
+  it(
+    'pptx corpus keeps every embedded object of a slide that was shown, moved, resized, duplicated or undone',
+    { timeout: 0 },
+    async () => {
+      const lost: string[] = []
+      let objects = 0
+      for (const file of dirs.flatMap(decks)) {
+        const bytes = new Uint8Array(readFileSync(file))
+        const opened = await importPptx(bytes).catch(() => null)
+        if (!opened) continue
+        const { doc, source } = opened
+        const was = embedded(bytes)
+        objects += was.frames.length
+        // the page draws metafiles, which Node cannot: any picture stands for them
+        for (const page of doc.pages)
+          eachElement(page.elements, (el) => {
+            if (el.type === 'image' && !el.src) el.src = PIXEL
+          })
+        const snapshot = structuredClone(doc)
+        for (const page of doc.pages) {
+          show(page)
+          page.notes = `${page.notes ?? ''} a note`
+        }
+        const save = async (step: string, edit?: (shown: typeof doc) => void) => {
+          const shown = structuredClone(doc)
+          edit?.(shown)
+          const saved = await savePptxOnto(shown, { bytes, source, snapshot })
+          const now = embedded(saved.bytes)
+          const say = (what: string) => lost.push(`${file}: ${step}: ${what}`)
+          for (const [name, part] of was.parts) if (now.parts.get(name) !== part) say(name)
+          const named = saved.notice.filter((n) => n.kind === 'ole').length
+          return { now, named, say }
+        }
+        const pictures = (shown: typeof doc, change: (el: ImageElement) => void) =>
+          shown.pages.forEach((page) =>
+            page.elements.forEach((el) => el.type === 'image' && !el.master && change(el)),
+          )
+
+        const shown = await save('shown')
+        for (const [name, xml] of was.slides)
+          if (shown.now.slides.get(name) !== xml) shown.say(name)
+        if (shown.named) shown.say('a notice')
+
+        const undone = await save('undone', (d) => {
+          pictures(d, (el) => (el.x += 5))
+          pictures(d, (el) => (el.x -= 5))
+        })
+        if (undone.now.frames.join() !== was.frames.join()) undone.say('frames')
+
+        const moved = await save('moved and resized', (d) =>
+          pictures(d, (el) => {
+            el.x += 10
+            el.width *= 1.25
+            el.height *= 1.25
+          }),
+        )
+        if (moved.now.frames.join() !== was.frames.join()) moved.say('frames')
+        if (moved.named) moved.say('a notice')
+
+        const copied = await save('copied', (d) =>
+          d.pages.forEach((page) =>
+            page.elements.push(
+              ...page.elements
+                .filter((el) => el.type === 'image' && !el.master)
+                .map((el) => ({ ...structuredClone(el), id: `${el.id}-copy`, x: el.x + 20 })),
+            ),
+          ),
+        )
+        if (copied.now.frames.join() !== was.frames.join()) copied.say('frames')
+        if (copied.named < was.single) copied.say('no notice')
+
+        const twice = await save('slides duplicated', (d) => {
+          d.pages = d.pages.flatMap((page) => {
+            const ids = new Set([page.id])
+            eachElement(page.elements, (el) => ids.add(el.id))
+            const copy = JSON.stringify(page, (_key, v) => (ids.has(v) ? `${v}-copy` : v))
+            return [page, JSON.parse(copy) as typeof page]
+          })
+        })
+        if (twice.now.frames.length !== 2 * was.frames.length) twice.say('frames')
+      }
+      if (process.env.CORPUS_OBJECT_REPORT)
+        writeFileSync(process.env.CORPUS_OBJECT_REPORT, JSON.stringify({ objects, lost }, null, 2))
+      expect(lost).toEqual([])
+    },
+  )
 })
+
+const PIXEL = `data:image/png;base64,${readFileSync(join(import.meta.dirname, '../../../apps/web/public/icon-192.png')).toString('base64')}`
+
+function eachElement(els: CanvasElement[], fn: (el: CanvasElement) => void) {
+  for (const el of els) {
+    fn(el)
+    if (el.type === 'group') eachElement(el.children, fn)
+  }
+}
+
+/** the canvas shows `page`: it stores the aspects and heights it measures */
+function show(page: Page) {
+  eachElement(page.elements, (el) => {
+    if (el.type === 'image') el.naturalAspect = 1
+    if (el.type === 'text' && el.autoHeight !== false) el.height += 3
+  })
+  routeConnectors(page)
+}
+
+/** a deck's slides, its embedded parts, and the frames of its embedded and linked objects,
+ * without what a move writes to a frame; `single`: those in no group */
+function embedded(bytes: Uint8Array) {
+  const zip = unzipSync(bytes)
+  const pick = (pattern: RegExp) =>
+    new Map(
+      Object.entries(zip)
+        .filter(([name]) => pattern.test(name))
+        .map(([name, data]) => [name, strFromU8(data, true)]),
+    )
+  const slides = pick(/^ppt\/slides\/[^/]+\.xml$/)
+  const objects = (xml: string) =>
+    [...xml.matchAll(/<p:graphicFrame\b[\s\S]*?<\/p:graphicFrame>/g)]
+      .map(([frame]) => frame)
+      .filter((frame) => frame.includes('<p:oleObj'))
+  const still = (frame: string) =>
+    frame
+      .replace(/<p:xfrm\b[\s\S]*?<\/p:xfrm>/, '')
+      .replace(/<p:cNvPr\b[\s\S]*?<p:cNvGraphicFramePr/, '<p:cNvGraphicFramePr')
+  return {
+    slides,
+    parts: pick(/^ppt\/embeddings\/./),
+    frames: [...slides.values()].flatMap(objects).map(still),
+    single: [...slides.values()].flatMap((xml) =>
+      objects(xml.replace(/<p:grpSp>[\s\S]*<\/p:grpSp>/g, '')),
+    ).length,
+  }
+}

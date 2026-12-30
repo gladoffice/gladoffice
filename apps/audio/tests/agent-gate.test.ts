@@ -36,6 +36,12 @@ agentGateContract('Audio', () => {
         await controller.apply([{ op: 'setTrack', track, volume: ++n % 2 ? 0.5 : 0.75 }])
         return '/tracks/0'
       },
+      // everything after it has another time
+      'seconds cut out': async () => {
+        const track = controller.doc.tracks[0]!.id
+        await controller.apply([{ op: 'delete', track, from: 0.3, to: 0.31 }])
+        return '/tracks/0'
+      },
     },
     slow: {
       name: 'audio_apply',

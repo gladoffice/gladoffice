@@ -27,12 +27,12 @@ const SIMPLIFIED_LCIDS = new Set([0x804, 0x4, 0x1004])
 const TRADITIONAL_LCIDS = new Set([0x404, 0xc04, 0x1404, 0x7c04])
 
 /** The pattern with quoted literals and `\x` escapes removed. */
-function bare(pattern: string): string {
-  return pattern.replace(/"[^"]*"/g, '').replace(/\\./g, '')
+export function bareFormat(pattern: string): string {
+  return pattern.replace(/"[^"]*"|\\./g, '')
 }
 
 function numeralsFor(pattern: string): Numerals | null {
-  const code = bare(pattern)
+  const code = bareFormat(pattern)
   const kind = /\[DBNum([12])\]/i.exec(code)?.[1]
   if (kind === undefined) return null
   // every section General, with no digit placeholders or date codes beside it

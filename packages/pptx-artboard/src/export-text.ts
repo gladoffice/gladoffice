@@ -2,6 +2,7 @@
 // PPTX export: text boxes and their paragraphs (export.ts).
 import {
   hrefLink,
+  LIST_INDENT,
   withPageNumber,
   resolveStyle,
   textParagraphs,
@@ -72,13 +73,23 @@ function ownMarker(m: NonNullable<TextParagraph['marker']>): Partial<Paragraph> 
 export function paragraphs(
   el: TextElement,
   hyperlink: (href: string) => string | undefined = () => undefined,
+  /** a run is split where its script fallback changes (docs/spec/fonts.md, Script fallback) */
+  fallback = true,
 ): Paragraph[] {
   const out: Paragraph[] = []
-  for (const [i, p] of textParagraphs(el).entries()) {
-    const written = writtenParagraph(el, p, hyperlink)
-    // the line after a soft break goes back into its paragraph, after an <a:br/>
+  let next = el.numberStart ?? 1
+  let startAt = next
+  for (const p of textParagraphs(el)) {
+    const written = writtenParagraph(el, p, hyperlink, fallback)
     const prev = out[out.length - 1]
-    if (p.marker?.soft && prev && i > 0) prev.runs.push({ text: '\n' }, ...written.runs)
+    // Slides counts across levels. PowerPoint starts a separate sequence at each level.
+    if (!p.marker && written.bullet?.type === 'number') {
+      if (written.level !== prev?.level) startAt = next
+      if (startAt > 1) written.bullet.startAt = startAt
+      if (p.runs.some((r) => r.text.trim())) next++
+    }
+    // the line after a soft break goes back into its paragraph, after an <a:br/>
+    if (p.marker?.soft && prev) prev.runs.push({ text: '\n' }, ...written.runs)
     else out.push(written)
   }
   return out
@@ -88,18 +99,20 @@ function writtenParagraph(
   el: TextElement,
   paragraph: TextParagraph,
   hyperlink: (href: string) => string | undefined,
+  fallback: boolean,
 ): Paragraph {
+  const level = paragraph.level ?? 0
+  const step = LIST_INDENT * el.fontSize
+  const hanging =
+    el.listStyle && el.listStyle !== 'none' ? (step * (el.bulletSize ?? 100)) / 100 : 0
   return {
     align: paragraph.align ?? el.align,
     // a paragraph's own spacing (px) and list level (schema 3)
     ...(paragraph.spaceBefore ? { spaceBefore: ptFromPx(paragraph.spaceBefore) } : {}),
     ...(paragraph.spaceAfter ? { spaceAfter: ptFromPx(paragraph.spaceAfter) } : {}),
-    ...(paragraph.level
-      ? {
-          level: paragraph.level,
-          marL: Math.round(paragraph.level * 1.4 * ptFromPx(el.fontSize) * 12700),
-        }
-      : {}),
+    ...(level ? { level } : {}),
+    ...(level || hanging ? { marL: emu(level * step + hanging) } : {}),
+    ...(hanging ? { indent: -emu(hanging) } : {}),
     // a right-to-left paragraph (PowerPoint's paragraph direction)
     ...(paragraph.rtl ? { rtl: true } : {}),
     lineHeight: Math.round((el.lineHeight / 1.2) * 100),
@@ -111,18 +124,18 @@ function writtenParagraph(
           bullet: {
             type: 'number' as const,
             numType: el.numberStyle ?? 'arabicPeriod',
-            ...(el.numberStart && el.numberStart > 1 ? { startAt: el.numberStart } : {}),
             ...markerLook(el),
           },
         }
       : {}),
     ...(paragraph.marker ? ownMarker(paragraph.marker) : {}),
-    // a run is split where its script fallback changes (docs/spec/fonts.md, Script fallback)
     runs: paragraph.runs.flatMap((run): TextRun[] => {
       const style = resolveStyle(el, run)
       const pt = ptFromPx(style.fontSize)
       // PowerPoint fades a text box in its letters' colour
       const color = withOpacity(style.color, el.opacity ?? 1)
+      // the box's Highlight lies under every run without its own; a clear colour marks nothing
+      const highlight = hexColor(style.highlight || el.backgroundColor || '')
       const written: TextRun = {
         text: run.text,
         // all caps is a run property in PowerPoint: the letters stay as typed
@@ -140,9 +153,7 @@ function writtenParagraph(
         // PowerPoint's own superscript and subscript offsets
         ...(style.baseline === 'super' ? { baseline: 30 } : {}),
         ...(style.baseline === 'sub' ? { baseline: -25 } : {}),
-        ...(style.highlight && hexColor(style.highlight)
-          ? { highlight: hexColor(style.highlight)!.slice(0, 7) }
-          : {}),
+        ...(highlight && highlight.slice(7) !== '00' ? { highlight: highlight.slice(0, 7) } : {}),
         // the box's text outline (WordArt) on every run
         ...(el.strokeWidth && el.strokeColor && hexColor(el.strokeColor)
           ? {
@@ -154,6 +165,7 @@ function writtenParagraph(
           : {}),
         ...(style.href && hyperlink(style.href) ? { hyperlink: hyperlink(style.href) } : {}),
       }
+      if (!fallback) return [written]
       return fallbackRuns(written.fontFamily!, run.text).map((piece) => ({
         ...written,
         text: piece.text,
@@ -313,7 +325,7 @@ const AFTER_EFFECTS =
   /<a:(highlight|uLnTx|uLn|uFillTx|uFill|latin|ea|cs|sym|hlinkClick|hlinkMouseOver|rtl|extLst)\b/
 
 /** every run's `<a:rPr>` with `<a:effectLst>` holding `effects`, in schema order */
-function withRunEffects(xml: string, effects: string): string {
+export function withRunEffects(xml: string, effects: string): string {
   const list = `<a:effectLst>${effects}</a:effectLst>`
   return xml.replace(
     /<a:rPr\b([^>]*?)(\/>|>([\s\S]*?)<\/a:rPr>)/g,

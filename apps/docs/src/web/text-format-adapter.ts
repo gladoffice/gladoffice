@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { JSONContent } from '@tiptap/core'
 import { encodeText } from '@gladoffice/platform'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import {
   decodeAnyText,
   encodeSource,
@@ -19,14 +20,18 @@ const error = (code: string, path = 'doc'): MarkdownDiagnostic => ({
   severity: 'error',
 })
 /** Reuse the native source session and shared converter; source bytes stay separate from DOCX. */
-export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSessionAdapter {
+export function createTextFormatAdapter(
+  format: 'txt' | 'html',
+  /** the file is only converted: an edited page saved in place would lose what it hides */
+  conversion = false,
+): MarkdownSessionAdapter {
   return {
     async importFile(bytes) {
-      const decoded = await decodeAnyText(bytes)
+      const decoded = await decodeAnyText(bytes, format === 'html')
       if (!decoded) return { ok: false, diagnostics: [error('invalid-text-encoding')] }
       const imported =
         format === 'html'
-          ? await importHtml(decoded.text)
+          ? await importHtml(decoded.text, { dropHidden: conversion })
           : await importMarkdownFile(encodeText('', 'utf-8', false))
       if (!imported.ok) return imported
       if (decoded.lossy)
@@ -38,6 +43,7 @@ export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSession
       if (format === 'txt') {
         imported.document.content = decoded.text.split(/\r\n|\r|\n/).map((text) => ({
           type: 'docParagraph',
+          attrs: { bidiInferred: firstStrongDir(text) === 'rtl' },
           content: text ? [{ type: 'text', text }] : [],
         }))
       }

@@ -69,6 +69,14 @@ describe('latexToOmml', () => {
     expect(ommlToLatex(`<m:oMath>${omml(String.raw`a \& b`)}</m:oMath>`)).toBe(String.raw`a\&b`)
   })
 
+  it('aligned text keeps its ampersand in one cell', () => {
+    const xml = omml(String.raw`\begin{aligned}\text{R\&D}&=x\\y&=2\end{aligned}`)
+    const mathml = ommlToMathML(xml)
+    expect(mathml).toContain('<mtext>R&amp;D</mtext>')
+    expect(mathml.match(/<mtd/g)).toHaveLength(4)
+    expect(omml(ommlToLatex(xml)!)).toBe(xml)
+  })
+
   it('aligned rows keep their & marks in an equation array', () => {
     const xml = omml(String.raw`\begin{aligned} a &= b \\ &= c \end{aligned}`)
     expect(xml).toBe(

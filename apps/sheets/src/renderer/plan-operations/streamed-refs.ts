@@ -4,10 +4,14 @@
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
-import { qualifierMatches } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { qualifierMatches } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { parseFormulaReferences, cellKey } from '../formula-closure'
-import { quadraticFormulaError, type FormulaCostSheet } from '../formula-cost'
-import { type LazyWorkbookState, CLOSURE_MAX_CELLS } from '../univer-state'
+import {
+  lazyFormulaCostSheets,
+  quadraticFormulaError,
+  type FormulaCostSheet,
+} from '../formula-cost'
+import { type LazyWorkbookState, type ActiveWorkbook, CLOSURE_MAX_CELLS } from '../univer-state'
 
 export interface StreamedRefSheet {
   readonly id: string
@@ -106,9 +110,8 @@ export function collectStreamedFormulaPrecedents(
 /**
  * Whether an unfiltered streamed copy can carry its source formulas live at
  * the target. `carried` maps 'row:col' (source screen coordinates) to the
- * harvested formula text; the copy shifts every text by one uniform block
- * delta, so guards run per distinct text. Same discipline as any streamed
- * formula write — quadratic-cost formulas and reference sets past the shared
+ * formula text, shifted here for the write. Guards run per distinct text.
+ * As for any streamed formula write, quadratic-cost formulas and reference sets past the shared
  * session pin budget refuse, and the caller falls back to the frozen-values
  * copy with a notice instead of failing the batch. References inside the
  * copy's own write rectangle are pinned like any other precedent: the copied
@@ -118,18 +121,16 @@ export function collectStreamedFormulaPrecedents(
  */
 export function carryCopyFormulasPlan(
   state: LazyWorkbookState,
-  workbook: { getSheets(): { getSheetId(): string; getSheetName(): string }[] },
+  workbook: ActiveWorkbook,
   targetSheetId: string,
   targetSheetName: string,
-  carried: ReadonlyMap<string, string>,
+  carried: Map<string, string>,
   rowDelta: number,
   columnDelta: number,
 ): { ok: true; needs: Map<string, Set<number>> } | { ok: false; reason: string } {
-  const offsetTexts = new Set<string>()
-  for (const text of carried.values()) {
-    offsetTexts.add(offsetFormulaRefs(text, rowDelta, columnDelta))
-  }
-  const costSheets = lazyFormulaCostSheets(state)
+  for (const [at, text] of carried) carried.set(at, offsetFormulaRefs(text, rowDelta, columnDelta))
+  const offsetTexts = new Set(carried.values())
+  const costSheets = lazyFormulaCostSheets(workbook)
   for (const text of offsetTexts) {
     if (quadraticFormulaError(text, targetSheetName, costSheets) !== null) {
       return {
@@ -199,14 +200,6 @@ export function* formulaOperations(
       }
     }
   }
-}
-
-export function lazyFormulaCostSheets(state: LazyWorkbookState): FormulaCostSheet[] {
-  return state.file.sheets.map((sheet) => ({
-    name: sheet.name,
-    rows: sheet.rowCount,
-    columns: sheet.columnCount,
-  }))
 }
 
 /** Demo sheets carry no extent metadata; derive it from the populated cells. */

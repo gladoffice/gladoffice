@@ -7,11 +7,14 @@ import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { errorMessage } from '@/app/error-message';
 
-/**
- * Files at least this big get a "may be slow" notice: the whole file lives in the
- * PDFium heap (4 GB at most) next to the editor's copies.
- */
+/** Warn on open because page operations and saves can take several times the file size. */
 export const LARGE_FILE_BYTES = 200 * 1024 * 1024;
+/** On a phone or tablet, where a tab has less memory. */
+const LARGE_FILE_BYTES_TOUCH = 100 * 1024 * 1024;
+const largeFileBytes = () =>
+  globalThis.matchMedia?.('(pointer: coarse) and (hover: none)').matches
+    ? LARGE_FILE_BYTES_TOUCH
+    : LARGE_FILE_BYTES;
 
 /** Ask the host (the GladOffice shell) to save the document or to open another file in a new tab. */
 function requestSave(saveAs = false): void {
@@ -25,7 +28,7 @@ export function requestOpen(): void {
 /** Load the host's source file, including a retry after its password prompt. */
 export async function openFile(file: OpenedFile, password?: string): Promise<void> {
   const ui = uiStore.getState();
-  if (password === undefined && file.bytes.length >= LARGE_FILE_BYTES) {
+  if (password === undefined && file.bytes.length >= largeFileBytes()) {
     showToast(
       t('app.largeFile', { name: file.name, size: Math.round(file.bytes.length / 2 ** 20) }),
       'info',

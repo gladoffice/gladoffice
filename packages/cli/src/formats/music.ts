@@ -174,7 +174,7 @@ export function musicGuideText(group?: string): string {
     ...renderGroups(typed, group),
     ...groupExamples(catalog, group),
     '',
-    '`gladoffice music check` lists what is still wrong; `gladoffice music check --sound` also renders the score and measures it, to judge the mix without hearing it: loudness (LUFS), true peak (dBTP), and per section its loudness, the level of each track that plays (LU against the mix of the tracks) and silences of a second or more. `gladoffice music render --out song.wav` lets you hear it.',
+    '`gladoffice music check song.gladmusic` lists what is still wrong; `gladoffice music check song.gladmusic --sound` also renders the score and measures it, to judge the mix without hearing it: loudness (LUFS), true peak (dBTP), and per section its loudness, the level of each track that plays (LU against the mix of the tracks) and silences of a second or more. `gladoffice music render song.gladmusic --out song.wav` lets you hear it.',
   ].join('\n')
   // the instrument presets once, not in every field that takes one
   const presets = PRESET_NAMES.join('|')

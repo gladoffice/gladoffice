@@ -9,4 +9,6 @@ export const en = {
   encryptedDamaged: 'This password-protected file is damaged.',
   savedWithoutPassword:
     'The {format} file was saved without a password: only Word, Excel and PowerPoint files can keep one.',
+  textInPdfPicture:
+    'Search and copy do not find this text in the PDF, as it is part of the page image: {texts}',
 }

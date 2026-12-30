@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 use std::collections::HashMap;
 
 use crate::expressions::parser::move_formula::{move_formula as mf, MoveContext};
@@ -424,7 +425,7 @@ fn test_move_formula_misc() {
             column_delta: 10,
         },
     );
-    assert_eq!(t, "P15*(-N15)*SUM(A1,X9,$N$15)");
+    assert_eq!(t, "P15*-N15*SUM(A1,X9,$N$15)");
 
     let node = parser.parse("IF(F5 < -D5, X9 & F5, FALSE)", context);
     let t = move_formula(

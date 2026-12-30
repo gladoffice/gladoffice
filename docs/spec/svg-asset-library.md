@@ -1292,7 +1292,9 @@ Website & App or Video tab, as below there and as the Assets button in the SVG V
   inside its box and centred; the group takes the placeholder's place in the stacking
   order), else centred on the visible page at the source's width; a drop on the canvas
   goes where it is dropped, or into the empty placeholder under the pointer. The whole
-  insert is one undo step and selects the asset group. An uploaded asset file is kept in
+  insert is one undo step and selects the asset group; it stays a step of its own when
+  something is dragged while the file is read (`an asset that comes in while something is
+dragged is an undo step of its own`). An uploaded asset file is kept in
   Uploads as every picture is, and clicking it inserts it natively. The SVG assets that
   are the SVG Vector editor's own files (the current samples, without the metadata) are
   still placed as SVG pictures, as today (svg-editor.md, SVG assets); so is the AI's

@@ -55,7 +55,7 @@
       "h2": "Autre méthode : Code et texte",
       "paragraphs": [
         "Vous pouvez aussi convertir directement le texte. Choisissez Fichier › Ouvrir avec › Code et texte, puis Fichier › Enregistrer sous… et **JSON (.json)**. Code et texte propose aussi YAML et XML.",
-        "Le résultat diffère légèrement. Code et texte écrit une cellule vide comme `null` au lieu de l’omettre, et lit `true` et `false` comme des booléens JSON. Il exige des virgules comme séparateur et interprète toute cellule d’apparence numérique comme un nombre : un identifiant de 16 chiffres ou plus perd donc ses derniers chiffres. Les codes avec des zéros initiaux restent du texte dans les deux applications."
+        "Le résultat diffère légèrement. Code et texte écrit une cellule vide comme `null` au lieu de l’omettre, et lit `true` et `false` comme des booléens JSON. Il exige des virgules comme séparateur. Il garde un identifiant long comme texte si sa lecture comme nombre devait le modifier. Les codes avec des zéros initiaux restent du texte dans les deux applications."
       ]
     }
   ],

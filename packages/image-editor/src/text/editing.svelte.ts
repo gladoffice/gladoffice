@@ -43,7 +43,10 @@ export class TextEditing {
   typing = $state.raw<StylePatch | null>(null)
   /** set by the box: draws the runs again and puts the selection back */
   redraw: () => void = () => {}
-  /** set by the box: takes the word an input method still composes, before the box closes */
+  /**
+   * set by the box: takes the word an input method still composes, before the box closes, is
+   * drawn again, or has its runs changed by anything but typing
+   */
   takeComposed: () => void = () => {}
 
   private readonly steps: Adjustments<Snapshot>
@@ -112,6 +115,11 @@ export class TextEditing {
     this.typing = null
     this.push(kind)
   }
+  /** a line break or a paste at the selection, a step of its own */
+  insert(text: string): void {
+    this.takeComposed()
+    this.replace(this.from, this.to, text, 'other')
+  }
 
   /**
    * An options-bar change: the selected characters take it; with a caret only it is the
@@ -119,6 +127,7 @@ export class TextEditing {
    * the defaults of the next text take it too).
    */
   apply(patch: StylePatch): boolean {
+    this.takeComposed()
     if (this.from < this.to) {
       this.runs = applyStyle(this.runs, this.from, this.to, patch)
       this.push(`style:${Object.keys(patch).sort().join()}`)
@@ -134,10 +143,12 @@ export class TextEditing {
   pending(): Pending {
     return {
       undo: () => {
+        this.takeComposed()
         if (!this.steps.undo()) return dropText(this.ed)
         this.restore()
       },
       redo: () => {
+        this.takeComposed()
         if (this.steps.redo()) this.restore()
       },
       canRedo: this.steps.canRedo,

@@ -1,176 +1,98 @@
-// SPDX-License-Identifier: Apache-2.0
+/** Insert > File with a range: the content a bookmark covers, as a document of its own. */
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { generateParagraphXml, type GenerateContext } from '../src/index'
+import { docxBookmarkNames, docxBookmarkRange, parseDocx } from '../src/index'
+import { buildDocx, TABLE_XML } from './helpers/build-docx'
 
-const CTX: GenerateContext = {
-  headingStyleIds: new Map([[1, 'Heading1']]),
-  allocateHyperlinkRel: () => 'rId999',
+const run = (text: string) => `<w:r><w:t xml:space="preserve">${text}</w:t></w:r>`
+const para = (inner: string) => `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${inner}</w:p>`
+const start = (id: number, name: string) => `<w:bookmarkStart w:id="${id}" w:name="${name}"/>`
+const end = (id: number) => `<w:bookmarkEnd w:id="${id}"/>`
+
+async function textsOf(bytes: Uint8Array): Promise<string[]> {
+  const parsed = await parseDocx(bytes)
+  return parsed.blocks
+    .filter((b) => !b.hidden)
+    .map((b) => (b.type === 'table' ? '[table]' : (b.runs ?? []).map((r) => r.text).join('')))
 }
 
-/** the text Word's REF returns: w:t between the bookmark's start and its end */
-function enclosed(xml: string, name: string): string {
-  const id = new RegExp(`<w:bookmarkStart w:id="(\\d+)" w:name="${name}"/>`).exec(xml)?.[1]
-  const start = xml.indexOf(`w:name="${name}"`)
-  const end = xml.indexOf(`<w:bookmarkEnd w:id="${id}"/>`)
-  expect(start).toBeGreaterThan(-1)
-  expect(end).toBeGreaterThan(start)
-  return [...xml.slice(start, end).matchAll(/<w:t\b[^>]*>([^<]*)<\/w:t>/g)]
-    .map((m) => m[1])
-    .join('')
-}
-
-describe('bookmark range', () => {
-  it("a bookmark encloses its paragraph's runs", () => {
-    const xml = generateParagraphXml(
-      {
-        type: 'heading',
-        level: 1,
-        bookmarks: ['sec_costs'],
-        runs: [{ text: 'Costs and ' }, { text: 'benefits', bold: true }],
-      },
-      CTX,
-    )
-    expect(enclosed(xml, 'sec_costs')).toBe('Costs and benefits')
+describe('the range of a bookmark', () => {
+  it('lists the bookmarks a user made, not the ones Word keeps for itself', async () => {
+    const docx = await buildDocx({
+      bodyXml:
+        para(start(1, 'Intro') + run('one') + end(1)) +
+        para(start(2, '_Toc123') + run('two') + end(2)) +
+        para(start(3, 'Terms &amp; Conditions') + run('three') + end(3)),
+    })
+    expect(await docxBookmarkNames(docx)).toEqual(['Intro', 'Terms & Conditions'])
   })
 
-  it("a caption's bookmark encloses its label and number", () => {
-    const xml = generateParagraphXml(
-      {
-        type: 'paragraph',
-        bookmarks: ['tbl_costs'],
-        runs: [
-          { text: 'Table ' },
-          { text: '1', instrField: 'SEQ Table \\* ARABIC', fldDirty: true },
-          { text: '. Five-year cost of each option.' },
-        ],
-      },
-      CTX,
+  it('takes the part of one paragraph the bookmark covers, without its paragraph mark', async () => {
+    const docx = await buildDocx({
+      bodyXml:
+        para(run('before ') + start(1, 'Mid') + run('inside') + end(1) + run(' after')) +
+        para(run('next')),
+    })
+    const range = await docxBookmarkRange(docx, 'Mid')
+    expect(range?.inline).toBe(true)
+    expect(await textsOf(range!.bytes)).toEqual(['inside'])
+    const xml = await (
+      await JSZip.loadAsync(range!.bytes)
     )
-    expect(enclosed(xml, 'tbl_costs')).toBe('Table 1')
-    expect(xml).toContain('Five-year cost')
+      .file('word/document.xml')!
+      .async('string')
+    expect(xml).toContain('<w:jc w:val="center"/>')
+    expect(xml).toContain('<w:sectPr')
   })
 
-  it('a caption under a comment keeps one comment range', () => {
-    const xml = generateParagraphXml(
-      {
-        type: 'paragraph',
-        bookmarks: ['tbl_costs'],
-        runs: [
-          { text: 'Table ', commentIds: ['7'] },
-          { text: '1', instrField: 'SEQ Table \\* ARABIC', commentIds: ['7'] },
-          { text: '. Costs.', commentIds: ['7'] },
-        ],
-      },
-      CTX,
-    )
-    expect(enclosed(xml, 'tbl_costs')).toBe('Table 1')
-    expect(xml.match(/<w:commentRangeStart w:id="7"\/>/g)).toHaveLength(1)
-    expect(xml.match(/<w:commentRangeEnd w:id="7"\/>/g)).toHaveLength(1)
+  it('takes whole paragraphs and a table between the two markers', async () => {
+    const docx = await buildDocx({
+      bodyXml:
+        para(run('zero')) +
+        para(run('skipped ') + start(4, 'Span') + run('first')) +
+        TABLE_XML +
+        para(run('second')) +
+        para(end(4) + run('past the end')) +
+        para(run('tail')),
+    })
+    const range = await docxBookmarkRange(docx, 'Span')
+    expect(range?.inline).toBe(false)
+    expect(await textsOf(range!.bytes)).toEqual(['first', '[table]', 'second'])
   })
 
-  it("Word's heading bookmarks enclose the whole heading, past a hidden SEQ", () => {
-    const xml = generateParagraphXml(
-      {
-        type: 'heading',
-        level: 1,
-        hiddenBookmarks: ['_Toc123'],
-        runs: [{ text: '', instrField: 'SEQ Figure \\h \\r 0' }, { text: 'Results' }],
-      },
-      CTX,
-    )
-    expect(enclosed(xml, '_Toc123')).toBe('Results')
+  it('ends inside the last paragraph when the end marker sits there', async () => {
+    const docx = await buildDocx({
+      bodyXml: para(start(1, 'Two') + run('alpha')) + para(run('beta') + end(1) + run(' gamma')),
+    })
+    const range = await docxBookmarkRange(docx, 'Two')
+    expect(range?.inline).toBe(false)
+    expect(await textsOf(range!.bytes)).toEqual(['alpha', 'beta'])
   })
 
-  it("Word's _Toc bookmark encloses the whole caption", () => {
-    const xml = generateParagraphXml(
-      {
-        type: 'paragraph',
-        hiddenBookmarks: ['_Toc9'],
-        runs: [
-          { text: 'Table ' },
-          { text: '1', instrField: 'SEQ Table \\* ARABIC' },
-          { text: '. Costs.' },
-        ],
-      },
-      CTX,
-    )
-    expect(enclosed(xml, '_Toc9')).toBe('Table 1. Costs.')
+  it('takes the whole table a bookmark starts in', async () => {
+    const cell = `<w:tbl><w:tr><w:tc><w:p>${start(9, 'Cell')}${run('in a cell')}${end(9)}</w:p></w:tc></w:tr></w:tbl>`
+    const docx = await buildDocx({ bodyXml: para(run('top')) + cell + para(run('bottom')) })
+    expect(await textsOf((await docxBookmarkRange(docx, 'Cell'))!.bytes)).toEqual(['[table]'])
   })
 
-  it('a hidden SEQ does not end a bookmark', () => {
-    const xml = generateParagraphXml(
-      {
-        type: 'paragraph',
-        bookmarks: ['sec_results'],
-        runs: [{ text: '', instrField: 'SEQ Figure \\h \\r 0' }, { text: 'Results' }],
-      },
-      CTX,
-    )
-    expect(enclosed(xml, 'sec_results')).toBe('Results')
+  it('has nothing for a bookmark that is not there or covers nothing', async () => {
+    const docx = await buildDocx({
+      bodyXml: para(run('a') + start(1, 'Empty') + end(1) + run('b')),
+    })
+    expect(await docxBookmarkRange(docx, 'Missing')).toBeNull()
+    expect(await docxBookmarkRange(docx, 'Empty')).toBeNull()
   })
 
-  it("a caption's bookmark ends inside its tracked move, which stays whole", () => {
-    const move = {
-      author: 'Ann',
-      id: '5',
-      move: {
-        rangeStart: '<w:moveToRangeStart w:id="4" w:author="Ann" w:name="move1"/>',
-        rangeEnd: '<w:moveToRangeEnd w:id="4"/>',
-      },
-    }
-    const xml = generateParagraphXml(
-      {
-        type: 'paragraph',
-        bookmarks: ['tbl_costs'],
-        runs: [
-          { text: 'Table ', ins: move },
-          { text: '1', instrField: 'SEQ Table \\* ARABIC', ins: move },
-          { text: '. Costs.', ins: move },
-        ],
-      },
-      CTX,
-    )
-    expect(enclosed(xml, 'tbl_costs')).toBe('Table 1')
-    expect(xml.match(/<w:moveTo\b/g)).toHaveLength(1)
-    expect(xml.match(/<w:moveToRangeStart\b/g)).toHaveLength(1)
-    expect(xml.match(/<w:moveToRangeEnd\b/g)).toHaveLength(1)
-    const rangeStart = xml.indexOf('<w:moveToRangeStart')
-    const moveStart = xml.indexOf('<w:moveTo ')
-    const moveEnd = xml.indexOf('</w:moveTo>')
-    const end = xml.indexOf('<w:bookmarkEnd')
-    expect(rangeStart).toBeLessThan(moveStart)
-    expect(end).toBeGreaterThan(moveStart)
-    expect(end).toBeLessThan(moveEnd)
-    expect(xml.indexOf('. Costs.')).toBeLessThan(moveEnd)
-    expect(xml.indexOf('<w:moveToRangeEnd')).toBeGreaterThan(moveEnd)
-  })
-
-  it("a caption's bookmark ends inside its nested content controls, which stay whole", () => {
-    const outer = { key: 1, pr: '<w:sdtPr><w:id w:val="10"/></w:sdtPr>', text: 'Table 1. Costs.' }
-    const inner = {
-      key: 2,
-      pr: '<w:sdtPr><w:id w:val="11"/></w:sdtPr>',
-      text: 'Table 1',
-      parent: outer,
-    }
-    const xml = generateParagraphXml(
-      {
-        type: 'paragraph',
-        bookmarks: ['tbl_costs'],
-        runs: [
-          { text: 'Table ', sdt: inner },
-          { text: '1', instrField: 'SEQ Table \\* ARABIC', sdt: inner },
-          { text: '. Costs.', sdt: outer },
-        ],
-      },
-      CTX,
-    )
-    expect(enclosed(xml, 'tbl_costs')).toBe('Table 1')
-    expect(xml.match(/<w:sdt>/g)).toHaveLength(2)
-    expect(xml.match(/<\/w:sdt>/g)).toHaveLength(2)
-    const end = xml.indexOf('<w:bookmarkEnd')
-    expect(end).toBeGreaterThan(xml.indexOf('<w:id w:val="11"/>'))
-    expect(end).toBeLessThan(xml.indexOf('</w:sdt>'))
-    expect(xml.indexOf('. Costs.')).toBeLessThan(xml.lastIndexOf('</w:sdt>'))
+  it('reads an id as text, whatever characters the file put in it', async () => {
+    const id = '(x+x+)+y'
+    const docx = await buildDocx({
+      bodyXml: para(
+        `<w:bookmarkStart w:id="${id}" w:name="Odd"/>` +
+          run('kept') +
+          `<w:bookmarkEnd w:id="${id}"/>`,
+      ),
+    })
+    const range = await docxBookmarkRange(docx, 'Odd')
+    expect(await textsOf(range!.bytes)).toEqual(['kept'])
   })
 })

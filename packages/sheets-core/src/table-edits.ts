@@ -2,7 +2,43 @@
 /// Where a table row or column edit lands (docs/spec/sheets-agent.md, A file's own tables,
 /// shapes and visuals): the editor's assistant and the CLI insert or delete whole sheet rows
 /// and columns at the index placed here, and keep the table's new area.
-import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { parseRange, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import type {
+  MoveRangeOperation,
+  WorkbookOperation,
+} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { holds } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { freeName } from './free-name'
+
+export function tableMoveError(
+  move: MoveRangeOperation,
+  tablesOn: (
+    sheet: string,
+  ) => { name: string; area: RangeBounds | undefined; headers: number; totals: number }[],
+  before: readonly WorkbookOperation[],
+  names: string[],
+) {
+  if (!move.sourceSheetId || move.sourceSheetId === move.sheetId) return
+  let tables = tablesOn(move.sourceSheetId)
+  const from = parseRange(move.source)
+  for (const op of before) {
+    if (op.op === 'delete_table' && op.sheetId === move.sourceSheetId)
+      tables = tables.filter((t) => t.name.toLowerCase() !== op.tableName.toLowerCase())
+    if (op.op !== 'add_table') continue
+    const name = op.name ?? freeName('Table', names)
+    names.push(name)
+    if (op.sheetId === move.sourceSheetId)
+      tables.push({ name, area: parseRange(op.range), headers: 1, totals: 0 })
+  }
+  for (const { name, area, headers, totals } of tables) {
+    if (!area || !areasOverlap(from, area)) continue
+    const header = headers && from.startRow < area.startRow + headers
+    const total = totals && from.endRow > area.endRow - totals
+    if (header || total || holds(from, area))
+      return `Moving these cells to another sheet would leave table "${name}" behind. Use copyRange to keep the original table.`
+  }
+}
 
 /// A table's area with its header and totals rows (Excel's defaults: one header, no totals).
 export interface TableArea extends RangeBounds {
@@ -32,6 +68,24 @@ const areaOf = (table: TableArea): RangeBounds => ({
 function dataRows(table: TableArea): { first: number; count: number } {
   const first = table.startRow + (table.headerRows ?? 1)
   return { first, count: table.endRow - (table.totalsRows ?? 0) - first + 1 }
+}
+
+/// The row whose formula a calculated column gets in rows added before sheet row `index`, numbered
+/// as before they were added: the data row above them, else the one below. One further away may be
+/// an exception.
+export function calculatedSource(
+  table: TableArea,
+  index: number,
+  hasFormula: (row: number) => boolean,
+): number | undefined {
+  const { first, count } = dataRows(table)
+  return [index - 1, index].find((row) => row >= first && row < first + count && hasFormula(row))
+}
+
+export function tableRowCopies(area: RangeBounds, source: number, at: number, count: number) {
+  const row = (r: number) => ({ ...areaOf(area), startRow: r, endRow: r })
+  const from = row(source < at ? source : source + count)
+  return Array.from({ length: count }, (_, i) => ({ from, to: row(at + i), transpose: false }))
 }
 
 /// addTableRow: `row` is 1-based in the data area; omitted, after the last data row.

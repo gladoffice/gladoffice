@@ -23,23 +23,20 @@ import {
   takeTextReroute,
   lastForeignPasteMode,
 } from '@gladoffice/docs-core/editor/paste-options'
-import { Slice as PmSlice, DOMParser as PmDOMParser } from '@tiptap/pm/model'
+import { Fragment, Slice as PmSlice, DOMParser as PmDOMParser } from '@tiptap/pm/model'
 import {
   caretFontSlots,
   fillMissingRunFonts,
   isForeignPasteHtml,
 } from '@gladoffice/docs-core/editor/paste-web-html'
-import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { pictureAttrsOf, placePicture } from '@gladoffice/docs-core/editor/image-actions'
+import { pastedPicture, placePicture } from '@gladoffice/docs-core/editor/image-actions'
 import {
   looksLikeMarkdown,
   markdownPasteHtmlOffThread,
 } from '@gladoffice/docs-core/editor/markdown-paste'
 import { addBodies, copyBody, type CopiedBody } from './review-actions'
 import { moveBookmarks, ownCopy } from '@gladoffice/docs-core/editor/own-copy'
-import { renumber } from '@gladoffice/docs-core/ai/note-ops'
-import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { isInTable } from '@tiptap/pm/tables'
 import type { EditorProps, EditorView } from '@tiptap/pm/view'
 import { freshDragCopy } from '@gladoffice/docs-core/editor/drag-copy'
@@ -53,11 +50,10 @@ import type { Hold } from './paste-queue'
 Object.assign(pasteReader, {
   cellBorders: pastedCellBorders,
   control: pastedControl,
-  // ProseMirror hands over the HTML only; a text box has no part to put a picture in
-  pictures: (source: string, view: EditorView) => {
+  // ProseMirror hands over the HTML only.
+  pictures: (source: string) => {
     const event = window.event as ClipboardEvent | undefined
-    const header = view.dom.classList.contains('page-hf-editor')
-    const rtf = header && event?.clipboardData?.getData('text/rtf')
+    const rtf = event?.clipboardData?.getData('text/rtf')
     const { html, missing } = withRtfPictures(source, rtf || '')
     if (missing) noteMissingPictures()
     return html
@@ -66,8 +62,19 @@ Object.assign(pasteReader, {
 
 const NOTHING_READ = { source: '', html: '', missing: 0 }
 
+// Cells hold headings as paragraphs. A body heading would split the table to fit outside it.
+function cellParagraphs(view: EditorView, slice: PmSlice) {
+  if (!isInTable(view.state)) return slice
+  const { docHeading, docParagraph } = view.state.schema.nodes
+  const blocks = slice.content.content.map((node) =>
+    node.type === docHeading ? docParagraph.create(node.attrs, node.content) : node,
+  )
+  return new PmSlice(Fragment.from(blocks), slice.openStart, slice.openEnd)
+}
+
 /** Paste this document's own copy: whole blocks take the place of an empty paragraph. */
-function pasteOwn(view: EditorView, { content, openStart, openEnd }: PmSlice): boolean {
+function pasteOwn(view: EditorView, slice: PmSlice): boolean {
+  const { content } = slice
   const { tr, doc, selection } = view.state
   const from = selection.$from
   // rows, and a table inside a table, are the table editing's to paste
@@ -76,16 +83,9 @@ function pasteOwn(view: EditorView, { content, openStart, openEnd }: PmSlice): b
   const empty = selection.empty && from.depth === 1 && !from.parent.content.size
   if (empty && doc.type.validContent(content))
     tr.replaceWith(from.before(1), from.after(1), content)
-  else tr.replaceSelection(new PmSlice(content, openStart, openEnd))
+  else tr.replaceSelection(cellParagraphs(view, slice))
   moveBookmarks(tr, content, tr.mapping.map(selection.from, -1))
-  let notes = false
-  content.descendants((node) => void (notes ||= node.type.name === 'docNoteRef'))
   view.dispatch(tr.scrollIntoView().setMeta('paste', true).setMeta('uiEvent', 'paste'))
-  if (!notes) return true
-  // new numbers are no tracked change, and one Undo takes them back with the paste
-  const numbers = view.state.tr.setMeta(TRACK_IGNORE, true).setMeta('appendedTransaction', tr)
-  for (const kind of ['footnote', 'endnote'] as const) renumber(numbers, kind)
-  if (numbers.docChanged) view.dispatch(numbers)
   return true
 }
 
@@ -111,6 +111,8 @@ export function createPasteHandling(
   let copied: CopiedBody[] = []
   /** the HTML of the paste in hand, with the pictures its RTF holds */
   let read = NOTHING_READ
+  /** a paste is on its way; a drop asks transformPasted too, but lands elsewhere than the caret */
+  let pasting = false
   const readPasted = (source: string, rtf = '') => {
     if (read.source !== source) read = { source, ...withRtfPictures(source, rtf) }
     return read
@@ -143,7 +145,8 @@ export function createPasteHandling(
           view.state.tr.replaceWith(fromPosition.before(1), fromPosition.after(1), parsed.content),
         )
       } else {
-        view.dispatch(view.state.tr.replaceSelection(parser.parseSlice(dom.body)).scrollIntoView())
+        const slice = cellParagraphs(view, parser.parseSlice(dom.body))
+        view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView())
       }
       noteLinkedPictures(pictures.linked)
       return true
@@ -166,6 +169,7 @@ export function createPasteHandling(
       linkedPictures = 0
       missingPictures = 0
       read = NOTHING_READ
+      pasting = true
       const of = (type: string) => event.clipboardData?.getData(type) ?? ''
       const { html } = readPasted(of('text/html'), of('text/rtf'))
       const armed = beginForeignPaste(html)
@@ -182,10 +186,12 @@ export function createPasteHandling(
     clipboardTextParser: (text, pasteContext, _plain, view) =>
       pasteTextSlice(text, pasteContext, view),
     transformPasted: (dropped, view) => {
+      const tracked = !!editorRef.current?.storage.trackChanges.enabled
       copied = []
-      own = ownCopy(view, (...named) => copyBody(panels, copied, ...named))
+      own = ownCopy(view, (...named) => copyBody(panels, copied, ...named), tracked)
       if (own) return own
-      const slice = freshDragCopy(dropped, view)
+      const fresh = freshDragCopy(dropped, view)
+      const slice = pasting ? cellParagraphs(view, fresh) : fresh
       const mode = consumeForeignPaste()
       if (!mode || mode === 'text') return slice
       const schema = view.state.schema
@@ -213,6 +219,7 @@ export function createPasteHandling(
       )
     },
     handlePaste: (view, event, slice) => {
+      pasting = false
       const data = event.clipboardData
       if (!data) return false
       if (own && slice === own) {
@@ -324,12 +331,9 @@ export function createPasteHandling(
       // image-only copies keep the bitmap even when text/plain carries the
       // source URL (browser "Copy image" does that) — Word pastes the picture
       if (imageFile && (!text.trim() || imageOnlyHtml)) {
-        // an unreadable picture pastes nothing
-        const picture = blobToDataUrl(imageFile)
-          .then((dataUrl) => pictureAttrsOf(dataUrl, 'Image (pasted)'))
-          .catch(() => null)
-        hold(view, picture, noteMissingPictures, (attrs) => {
-          if (attrs && editorRef.current) placePicture(editorRef.current, attrs, false)
+        hold(view, pastedPicture(imageFile), noteMissingPictures, (attrs) => {
+          if (attrs && editorRef.current)
+            placePicture(editorRef.current, attrs, { over: true, focus: false })
         })
         return true
       }

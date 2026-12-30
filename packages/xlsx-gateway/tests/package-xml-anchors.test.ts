@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { withoutIdle } from '../../../tools/check-replacements.mjs'
 
 const FOLDERS = ['gateway', 'glad'].map((name) => join(import.meta.dirname, '..', 'src', name))
 /** files that build a whole new package from a template, not edit an existing part */
@@ -21,8 +22,9 @@ const UPSTREAM = new Set([
   'xlsx-table-edit.ts',
   'xlsx-threaded-comments.ts',
 ])
-/** upstream's `appendDefinedNames`, which only those call */
-const UNUSED = /^export function appendDefinedNames\b[\s\S]*?^}\n/m
+/** upstream's functions that only those call, or nothing since ours replaced their callers */
+const UNUSED =
+  /^export function (?:appendDefinedNames|definedNamesUseToken|renameSheetReferencesInDefinedNames)\b[\s\S]*?^}\n/gm
 /** tags of the package's own XML a text anchor would miss in a prefixed part */
 const ANCHOR =
   /<\/?(?:sheets|workbook|definedNames|definedName|Relationships|Relationship|Types|Override|Default|pivotCaches|pivotCache|workbookProtection|bookViews|workbookView|calcPr)(?=[\s>/\\[(]|$)/
@@ -34,8 +36,13 @@ it('no gateway writer anchors on a literal workbook, relationships or content-ty
   )
   for (const { file, path } of files) {
     if (!file.endsWith('.ts') || TEMPLATES.has(file) || UPSTREAM.has(file)) continue
-    readFileSync(path, 'utf8')
+    // upstream's text that a hook of ours leaves idle never runs
+    withoutIdle(readFileSync(path, 'utf8'))
       .replace(UNUSED, '')
+      // nor does a constant that only such text uses; EMPTY_RELS is a new part's whole text
+      .replace(/^const (\w+) =[\s\S]*?\n(?=\n)/gm, (text, name: string, _at, live: string) =>
+        name === 'EMPTY_RELS' || live.split(name).length === 2 ? '' : text,
+      )
       .split('\n')
       .forEach((line, index) => {
         const code = line.trim()

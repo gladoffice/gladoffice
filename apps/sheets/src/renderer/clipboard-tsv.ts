@@ -9,16 +9,27 @@
  * tabs/newlines/quotes, newlines normalized to \n.
  */
 import {
+  CanceledError,
   CellModeEnum,
   CellValueType,
+  Direction,
   IUniverInstanceService,
   extractPureTextFromCell,
   type ICellData,
+  type IMutationInfo,
 } from '@univerjs/core'
+import {
+  IAutoFillService,
+  type IMoveRangeMutationParams,
+  type ISetRangeValuesMutationParams,
+} from '@univerjs/sheets'
 import { ISheetClipboardService } from '@univerjs/preset-sheets-core'
 
 import { displayText } from '@gladoffice/sheets-core/display-text'
-import type { UniverRuntime } from './univer-state'
+import { MOVE_RANGE_MUTATION, SET_RANGE_VALUES_MUTATION } from './app-constants'
+import { t } from './i18n/locale'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { loadedWorkbookVisuals } from './visuals-loader'
 
 type ClipboardCell = ICellData & { displayV?: string }
 
@@ -77,21 +88,41 @@ export function plainTextFromCells(
     .join('\n')
 }
 
-interface CopyContent {
-  plain: string
-  discreteRange: { rows: number[]; cols: number[] }
-}
-
-export function installTsvClipboardFix(runtime: UniverRuntime): { dispose(): void } {
+export function installCellClipboard(
+  runtime: UniverRuntime,
+  stateRef: { readonly current: LazyWorkbookState | null },
+  setMessage: (text: string) => void,
+): { dispose(): void } {
   const injector = runtime.univer.__getInjector()
   const instanceService = injector.get(IUniverInstanceService)
-  const clipboardService = injector.get(ISheetClipboardService) as {
-    generateCopyContent(
-      workbookId: string,
-      worksheetId: string,
-      range: unknown,
-      options?: { copyHookType?: string },
-    ): CopyContent | null | undefined
+  const clipboardService = injector.get(ISheetClipboardService)
+  const pictures = (sheetId: string) => {
+    const state = stateRef.current
+    if (!state?.file.sheets.some((s) => s.cellImages.length)) return []
+    // until the visuals' code is in, the pictures stand where the file has them
+    return (
+      loadedWorkbookVisuals()?.cellImagesNow(state, sheetId) ??
+      state.file.sheets.find((s) => s.id === sheetId)?.cellImages ??
+      []
+    )
+  }
+  const refuse = (images: readonly { row: number; column: number }[], changes: IMutationInfo[]) => {
+    for (const { id, params } of changes) {
+      const move = id === MOVE_RANGE_MUTATION
+      if (!move && id !== SET_RANGE_VALUES_MUTATION) continue
+      const { from, to } = params as IMoveRangeMutationParams
+      const cellValue = move ? to.value : (params as ISetRangeValuesMutationParams).cellValue!
+      const leaving = move && from.subUnitId === to.subUnitId ? from.value : {}
+      for (const { row, column } of images) {
+        const cell = cellValue[row]?.[column]
+        if (move ? cell === undefined : !cell || !('v' in cell)) continue
+        // a picture that is itself cut goes along
+        if (leaving[row]?.[column] !== undefined) continue
+        setMessage(t('appCellPicturesNoMove'))
+        return true
+      }
+    }
+    return false
   }
   const original = clipboardService.generateCopyContent.bind(clipboardService)
   clipboardService.generateCopyContent = (workbookId, worksheetId, range, options) => {
@@ -100,12 +131,18 @@ export function installTsvClipboardFix(runtime: UniverRuntime): { dispose(): voi
     if (!content || (options?.copyHookType && options.copyHookType !== 'default-copy')) {
       return content
     }
+    const { rows, cols } = content.discreteRange
+    if (options?.copyType === 'COPY') {
+      for (const { row, column } of pictures(worksheetId)) {
+        const cell = content.matrixFragment.getValue(rows.indexOf(row), cols.indexOf(column))
+        if (cell) cell.custom = { cellPicture: true }
+      }
+    }
     try {
       const workbook = instanceService.getUniverSheetInstance(workbookId)
       const worksheet = workbook?.getSheetBySheetId(worksheetId)
       if (!workbook || !worksheet) return content
       const styles = workbook.getStyles()
-      const { rows, cols } = content.discreteRange
       const bounds = {
         startRow: Math.min(...rows),
         endRow: Math.max(...rows),
@@ -128,8 +165,64 @@ export function installTsvClipboardFix(runtime: UniverRuntime): { dispose(): voi
       return content
     }
   }
+  const fill = injector
+    .get(IAutoFillService)
+    .getAllHooks()
+    .find((h) => h.id === 'default')!
+  const apply = fill.onFillData!
+  fill.onFillData = (location, direction, type) => {
+    const changes = apply(location, direction, type)
+    const { source, target, subUnitId } = location
+    const images = pictures(subUnitId)
+    if (!images.length) return changes
+    const backward = direction === Direction.UP || direction === Direction.LEFT
+    const targets = (from: number[], to: number[], at: number) => {
+      if (!from.includes(at)) return []
+      const offset = backward ? from.length - (to.length % from.length) : 0
+      return to.filter((_, i) => from[(i + offset) % from.length] === at)
+    }
+    let skipped = false
+    // Univer clears the target before writing the fill, with a separate undo for each.
+    const writes = [...changes.redos, ...changes.undos].filter(
+      (m) => m.id === SET_RANGE_VALUES_MUTATION,
+    )
+    for (const { row, column } of images) {
+      for (const r of targets(source.rows, target.rows, row)) {
+        for (const c of targets(source.cols, target.cols, column)) {
+          for (const { params } of writes)
+            delete (params as ISetRangeValuesMutationParams).cellValue![r]![c]
+          skipped = true
+        }
+      }
+    }
+    if (refuse(images, changes.redos)) throw new CanceledError()
+    if (skipped) setMessage(t('appCellPicturesNoCopy'))
+    return changes
+  }
+  const gate = {
+    id: 'gladoffice-cell-pictures',
+    refusePaste: (sheetId: string, changes: IMutationInfo[]) => refuse(pictures(sheetId), changes),
+  }
+  const hook = clipboardService.addClipboardHook({
+    ...gate,
+    priority: -1, // before Univer clears the cells, after it tiles the copy
+    onPasteCells(from, _to, data) {
+      let skipped = false
+      if (from)
+        data.forValue((row, col, cell) => {
+          if (cell.custom?.cellPicture) {
+            data.deleteValue(row, col)
+            skipped = true
+          }
+        })
+      if (skipped) setMessage(t('appCellPicturesNoCopy'))
+      return { redos: [], undos: [] }
+    },
+  })
   return {
     dispose: () => {
+      fill.onFillData = apply
+      hook.dispose()
       clipboardService.generateCopyContent = original
     },
   }

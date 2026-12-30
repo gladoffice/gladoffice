@@ -68,10 +68,8 @@ export type LayeredReply = {
   newer?: true
   /** what it holds that is kept, but not drawn */
   undrawn?: Loss[]
-  /** a recovery copy's `Decoded.own`, `flattened` and `chosen` */
-  own?: Uint8Array
-  flattened?: OwnParts['flattened']
-  chosen?: OwnParts['chosen']
+  /** what a recovery copy keeps beside its PSD */
+  own?: OwnParts | undefined
 } & From
 
 /** a camera RAW's embedded JPEG and how it is turned; no `bytes` for a RAW without one */
@@ -100,17 +98,12 @@ async function fitted(pixels: Pixels): Promise<{ pixels: Pixels } & From> {
 }
 
 /** a layered file's layers scaled down to the editor's size, and flattened when they are all Normal */
-async function fittedLayers(file: {
-  width: number
-  height: number
-  layers: LayerData[]
-  plays?: number
-}): Promise<LayeredReply> {
+async function fittedLayers(file: Omit<LayeredReply, 'from'>): Promise<LayeredReply> {
   const { fitLayersToEditor } = await import('../size/fit-editor')
   const { width, height, layers } = fitLayersToEditor(file.width, file.height, file.layers)
   const list = layers as unknown as Layer[]
   // PSD's own adjustment layers become ours on the page, which composites them there
-  const flat = !isAdvanced(list) && !layers.some((l) => l.psd)
+  const flat = !file.own?.adjustments?.length && !isAdvanced(list)
   return {
     ...file,
     width,
@@ -142,13 +135,8 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
   switch (request.op) {
     case 'decode-tiff':
       return fitted((await import('./tiff')).decodeTiff(request.bytes))
-    case 'decode-psd': {
-      const own = (await import('./carry')).ownParts(request.bytes)
-      const psd = (await import('./psd')).decodePsd(request.bytes)
-      own?.timing.forEach((timing, i) => psd.layers[i] && Object.assign(psd.layers[i], timing))
-      const file = await fittedLayers(psd)
-      return own ? { ...file, own: own.file, chosen: own.chosen, flattened: own.flattened } : file
-    }
+    case 'decode-psd':
+      return fittedLayers((await import('./psd')).decodePsd(request.bytes))
     case 'decode-gladimage': {
       const { readGladImage, unpackGladImage } = await import('./gladimage')
       try {

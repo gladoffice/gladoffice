@@ -43,7 +43,7 @@
       "text": "Un WAV mono diventa MP3 stereo con lo stesso suono in entrambi i canali."
     },
     {
-      "text": "Un WAV con più di due canali conserva solo i primi due."
+      "text": "L’audio surround viene mixato in stereo."
     },
     {
       "text": "La profondità in bit di un WAV a 24 bit o in virgola mobile non viene trasferita: MP3 non ne ha una propria."

@@ -4,15 +4,16 @@ import {
   dvRuleModel,
   dvRuleSummary,
   fileDvRuleModel,
-  iso1904,
+  validationDate,
   serial1904,
 } from '../src/data-validation'
 
-describe('iso1904', () => {
+describe('validationDate', () => {
   it('reads back what serial1904 writes, and leaves other text as it is', () => {
     for (const iso of ['1904-01-01', '2026-01-01', '2026-12-31 12:00:07', '9999-12-31'])
-      expect(iso1904(serial1904(iso))).toBe(iso)
-    for (const text of ['', ' ', '=B1', '2026-01-01', '-1', '1e9']) expect(iso1904(text)).toBe(text)
+      expect(validationDate(serial1904(iso), true)).toBe(iso)
+    for (const text of ['', ' ', '=B1', '2026-01-01', '-1', '1e9'])
+      expect(validationDate(text, true)).toBe(text)
   })
 })
 
@@ -32,6 +33,22 @@ describe('fileDvRuleModel', () => {
     const model = fileDvRuleModel(rule)!
     expect(model).toMatchObject({ type: 'list', formula1: '1,0', showDropDown: true })
     expect(dvRuleSummary(model)).toBe('list 1,0; input "Done": "1 or 0"')
+  })
+
+  it('says a list typed in the panel, live or as an older version saved it, by its choices', () => {
+    expect(dvRuleSummary({ type: 'list', formula1: '["Pen","Ink"]', formula2: ',' })).toBe(
+      'list Pen,Ink',
+    )
+    const file = fileDvRuleModel({
+      ranges: [{ startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 }],
+      ruleType: 'list',
+      formulas: ['"[""Pen"",""Ink""]"', '","'],
+      allowBlank: true,
+      suppressDropdown: false,
+      showInputMessage: false,
+      showErrorMessage: false,
+    })!
+    expect(dvRuleSummary(file)).toBe('list Pen,Ink')
   })
 
   it('reads a limit that is a cell or a formula as one, and a number as it is', () => {

@@ -14,7 +14,7 @@ function dialog() {
   const onApply = vi.fn()
   const props = createComponentProps<ComponentProps<typeof PageNumberFormat>>({
     lang: 'en',
-    initial: { fmt: 'decimal', start: '' },
+    initial: { fmt: 'decimal', start: '3' },
     documentKey: {},
     sectionIndex: 1,
     sectionCount: 3,
@@ -54,13 +54,12 @@ it('Docs page-number format exposes every existing number format', () => {
     options[index].click()
     flushSync()
     apply()
-    expect(onApply).toHaveBeenLastCalledWith({ fmt, start: '' })
+    if (fmt === 'decimal') expect(onApply).not.toHaveBeenCalled()
+    else expect(onApply).toHaveBeenLastCalledWith({ fmt, start: '3' })
   }
 })
 it('Docs page-number format applies continue and restart without changing draft on language switch', () => {
   const { target, props, onApply, apply } = dialog()
-  apply()
-  expect(onApply).toHaveBeenLastCalledWith({ fmt: 'decimal', start: '' })
   const input = target.querySelector('input')!
   input.value = '7'
   input.dispatchEvent(new Event('input', { bubbles: true }))
@@ -73,6 +72,11 @@ it('Docs page-number format applies continue and restart without changing draft 
   expect(document.activeElement).toBe(input)
   apply()
   expect(onApply).toHaveBeenLastCalledWith({ fmt: 'decimal', start: '7' })
+  input.value = ''
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  flushSync()
+  apply()
+  expect(onApply).toHaveBeenLastCalledWith({ fmt: 'decimal', start: '' })
 })
 it('Docs page-number format rejects invalid starts and stale document or section ownership', () => {
   const { target, props, onApply, apply } = dialog()

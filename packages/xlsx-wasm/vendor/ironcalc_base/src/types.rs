@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use bitcode::{Decode, Encode};
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, fmt::Display};
@@ -24,6 +26,7 @@ pub struct Metadata {
 
 #[derive(Encode, Decode, Debug, PartialEq, Eq, Clone)]
 pub struct WorkbookSettings {
+    pub date1904: bool,
     pub tz: String,
     pub locale: String,
 }
@@ -104,6 +107,7 @@ pub struct Worksheet {
     pub dimension: String,
     pub cols: Vec<Col>,
     pub rows: Vec<Row>,
+    pub filtered_rows: Option<(i32, i32)>,
     pub name: String,
     pub sheet_data: SheetData,
     pub shared_formulas: Vec<String>,

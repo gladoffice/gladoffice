@@ -90,6 +90,8 @@ export function writeBlocks(
   was: SourceBlock | undefined,
   leaf: (node: JSONContent) => string,
 ): string {
+  /** numbered lists right after another, which only the other sign (`1)`) parts from it */
+  const second = new Set<JSONContent>()
   /**
    * For each node the block `i` it was, or -1: the `same` one, wherever it went, or else the changed
    * one in its place.
@@ -145,6 +147,9 @@ export function writeBlocks(
       const before = j ? at[j - 1]!.i : -1
       const kept = !!block && i === before + 1 && (!j || before >= 0)
       const asIs = same ? block!.raw! : undefined
+      const above = nodes[j - 1]
+      if (!was && node.type === 'orderedList' && above?.type === node.type && !second.has(above))
+        second.add(node)
       const text = list ? writeItem(parent, j, blocks, i, asIs) : (asIs ?? write(node, block))
       const afterText = nodes[j - 1]?.type === 'paragraph' && !isEmpty(nodes[j - 1])
       // definitions stay between the blocks that are new neighbours
@@ -170,7 +175,8 @@ export function writeBlocks(
   function writeItem(list: JSONContent, j: number, was: SourceBlock[], i: number, asIs?: string) {
     const node = list.content![j]!
     const raw = (was[i] ?? was[0])?.raw ?? ''
-    const [, indent = '', own, dot = '.', space = ''] = MARKER.exec(raw) ?? []
+    const sign = second.has(list) ? ')' : '.'
+    const [, indent = '', own, dot = sign, space = ''] = MARKER.exec(raw) ?? []
     let marker = MARKER.exec(raw)?.[0].trim() || '-'
     if (list.type === 'orderedList') {
       const [first, second] = [0, 1].map((n) => MARKER.exec(was[n]?.raw ?? '')?.[2])

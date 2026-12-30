@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { EditorView, runScopeHandlers } from '@codemirror/view'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { saveWhenUnsaved } from '../../../tools/testing/save-when-unsaved.mjs'
 import { mountEditor } from '../src/index'
 import { loadSyntax } from '../src/languages'
 
@@ -17,7 +18,7 @@ const file = (name: string, text: string): OfficeFile => ({
   lastModified: 1,
 })
 
-async function open(name: string, contents: string) {
+async function open(name: string, contents: string, extra: Partial<EditorContext> = {}) {
   const host = document.body.appendChild(document.createElement('div'))
   const context = {
     file: file(name, contents),
@@ -27,6 +28,7 @@ async function open(name: string, contents: string) {
     onTitle: vi.fn(),
     request: vi.fn(),
     exportFile: vi.fn(async () => true),
+    ...extra,
   } as unknown as EditorContext
   const handle = await mountEditor(host, context)
   const view = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
@@ -128,6 +130,13 @@ describe('Code & Text keys', () => {
     expect(text()).toMatch(/^\s+line$/)
     press('Tab', { shiftKey: true })
     expect(text()).toBe('line')
+    handle.dispose()
+  })
+
+  it('Save is on for a document the shell counts as unsaved, as one restored after a reload', async () => {
+    const { host, view, handle } = await open('a.txt', 'one', { unsaved: true })
+    const edit = () => view.dispatch({ changes: { from: 3, insert: ' two' } })
+    await saveWhenUnsaved({ host, handle, edit })
     handle.dispose()
   })
 

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Marks a MusicXML export must carry back unchanged (docs/spec/music/interchange.md, MusicXML).
 import { describe, expect, it } from 'vitest'
+import { arrange } from '../src/arrange'
+import { parseMusicFile, serialize } from '../src/file'
+import { readFile } from 'node:fs/promises'
 import { exportMusicXml, importMusicXml as importWithMix } from '../src/interchange/musicxml'
 import { defaultParams, newScore, type MusicDoc, type NoteEvent } from '../src/model'
 
@@ -49,7 +52,11 @@ describe('MusicXML export marks', () => {
       orn: { type: 'turn', upper: 72, lower: 69, accUpper: 0 },
     })
     bars(doc)[0]!.notes.track1![1] = q(63, { orn: { type: 'mordent', lower: 61, accLower: -1 } })
-    expect(bars(await back(doc))).toEqual(bars(doc))
+    const read = await back(doc)
+    // and the file's names stay the notes'
+    bars(doc)[0]!.notes.track1![0]!.spelled = ['Bb4']
+    bars(doc)[0]!.notes.track1![1]!.spelled = ['Eb4']
+    expect(bars(read)).toEqual(bars(doc))
   })
 
   it('musicxml keeps the voice numbers our export writes', async () => {
@@ -94,4 +101,17 @@ describe('MusicXML export marks', () => {
     expect(event).toMatchObject({ pitch: 81, orn: { type: 'trill', upper: 81, line: true } })
     expect(bars(await back(doc))).toEqual(bars(doc))
   })
+})
+
+it('musicxml keeps a tie into both endings through gladmusic and playback', async () => {
+  const { doc } = await importMusicXml(
+    await readFile(new URL('./fixtures/musicxml/volta.musicxml', import.meta.url)),
+  )
+  const saved = parseMusicFile(serialize(doc))
+  for (const score of [doc, saved, await back(saved)]) {
+    expect(arrange(score).tracks[0]!.events.map((e) => e.start)).toEqual([0, 8])
+    const xml = exportMusicXml(score).text
+    expect(xml.match(/<tie type="stop"/g)).toHaveLength(2)
+    expect(xml.match(/<tied type="stop"/g)).toHaveLength(2)
+  }
 })

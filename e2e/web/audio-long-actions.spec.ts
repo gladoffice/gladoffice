@@ -66,7 +66,8 @@ test('an audio effect shows its share done and Cancel leaves the sound and undo 
     await expect(dialog.locator('.gladoffice-dialog-primary')).toHaveText(
       /^Applying Tempo… \d+\s?%$/,
     )
-    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+    // the growing share moves the button: a click would wait for it to rest until the effect is done
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).press('Enter')
     await expect(dialog).toHaveCount(0)
     await expect(status).toHaveCount(0)
   } finally {

@@ -56,10 +56,12 @@
   let input = $state<HTMLInputElement>()
   const replace = async (file: File) => {
     stopOrbit()
+    // the selection can change while the file is read
+    const target = el
     try {
       const { replacedModel } = await import('./insert')
-      const next = await replacedModel(el, file)
-      editor.updateElements([el.id], (e) => {
+      const next = await replacedModel(target, file)
+      editor.updateElements([target.id], (e) => {
         if (e.type !== 'model3d') return
         Object.assign(e, next)
         if (!next.poster) delete e.poster

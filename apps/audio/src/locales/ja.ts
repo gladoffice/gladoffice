@@ -128,6 +128,8 @@ export default {
   mix: 'ミックス',
   delay: 'ディレイ',
   decay: '減衰率',
+  labelsGone:
+    '{count, plural, other {#件のラベル}}が音声と一緒に削除されました：{names}。「元に戻す」で復元できます。',
   tailNote:
     'エフェクトは選択範囲の末尾で途切れます。余韻を聴くには、音の後の無音部分も選択してください。',
   highPass: 'ハイパスフィルター',
@@ -152,7 +154,7 @@ export default {
   exportLabels: 'ラベルの範囲を書き出し',
   labelsExported: '{count, plural, other {#件のラベル範囲を書き出しました。}}',
   labelsNotKept:
-    'ラベルを保存できるのはWAVファイルのみです。このファイルはラベルなしで保存しました。',
+    '現在のラベルはこのファイルに含まれていません。ラベルを残すには、WAV、FLAC、または.gladaudioプロジェクトとして保存してください。',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, other {どのクリップでも使われていない音声が#件あります。次回の保存時にプロジェクトから除外されます。}}',
@@ -164,7 +166,7 @@ export default {
     '{count, plural, other {このバージョンで再生できない音声が#件あります。それらを使うクリップはここでは無音になります。}}',
   mixTooLong: 'プロジェクトが長すぎるため、メモリ内でミックスできません。',
   infoNotWritten: 'このファイルに文書情報を書き込めませんでした：{reason}',
-  infoDropped: 'この形式では{fields}を保持できないため、それらを除いてファイルに書き込みました。',
+  infoDropped: '次の項目はファイルに書き込まれませんでした：{fields}。',
   shortcuts: 'キーボードショートカット',
   scPlayPause: '再生または一時停止',
   scMoveCursor: 'カーソルを移動',

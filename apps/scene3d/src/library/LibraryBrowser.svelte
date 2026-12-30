@@ -354,7 +354,7 @@
             percent: Math.round(adding.progress * 100),
           })}</span
         >
-        <progress max="1" value={adding.progress}></progress>
+        <progress max="1" value={adding.progress} aria-label={adding.entry.name}></progress>
       {:else if failure}
         <span class="l3-failure" role="alert">{failure}</span>
       {/if}
@@ -367,6 +367,7 @@
     position: absolute;
     inset: 0;
     display: grid;
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
     background: var(--color-bg-overlay);
     z-index: 20;

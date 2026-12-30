@@ -4,10 +4,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   getSourceRange,
-  handleCreatePivot,
   pivotFieldOptions,
   type PivotActionContext,
 } from '../src/renderer/pivot-actions'
+import { handleCreatePivot } from '../src/renderer/pivot-dialog-actions'
 import type { OoXmlPivotConfig } from '../src/renderer/dialog-models'
 import { applyAiPivotAdd } from '../src/renderer/workbook-ops'
 import { createEditJournal } from '../src/renderer/edit-journal'
@@ -16,6 +16,10 @@ import type { LazyWorkbookState } from '../src/renderer/univer-state'
 vi.mock('../src/renderer/workbook-ops', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/renderer/workbook-ops')>()),
   applyAiPivotAdd: vi.fn(),
+}))
+// the stand-in workbook has no history to put a step in
+vi.mock('../src/renderer/undo-batch', () => ({
+  inOneStep: (_runtime: unknown, _state: unknown, edit: () => unknown) => edit(),
 }))
 
 type TestRange = {

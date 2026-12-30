@@ -3,6 +3,7 @@
 // the custom filters the Advanced Filter dialog applies and the gateway saves, and a row's
 // visibility under them as the editor's filter decides it.
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { compareText } from '@gladoffice/xlsx-gateway/glad/text-order'
 
 export type FilterConditions = NonNullable<
   Extract<WorkbookOperation, { op: 'set_filter_criteria' }>['conditions']
@@ -50,6 +51,11 @@ function conditionMatches(
     if (numeric) return typeof value !== 'number' || value !== Number(val)
     if (text === null) return true
     return /[*?]/.test(val) ? !wildcard(val).test(text) : text !== val
+  }
+  // Univer lets no text through these; Excel compares texts, in the order Sort has
+  if (Number.isNaN(Number(val)) && typeof value === 'string' && value !== '') {
+    const order = compareText(value, val)
+    return order ? operator[0] === (order < 0 ? 'l' : 'g') : operator.endsWith('Equal')
   }
   if (!numeric || typeof value !== 'number') return false
   const bound = Number(val)

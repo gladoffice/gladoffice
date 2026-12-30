@@ -82,7 +82,7 @@
           "text": "Účastníci a připomenutí se nezobrazují. Organizátor je v podrobnostech, ale neexportuje se."
         },
         {
-          "text": "Když kalendář uvádí časové pásmo, které prohlížeč nezná, použije se standardní posun pásma ze souboru bez letního času."
+          "text": "Pokud prohlížeč časové pásmo nerozpozná, aplikace prověří časová pásma Windows a pravidla samotného kalendáře včetně letního času."
         },
         {
           "text": "Fotografie kontaktů, typy telefonů a e-mailů a weby se neexportují."

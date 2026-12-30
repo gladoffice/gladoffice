@@ -4,10 +4,12 @@ import { withOpenScope } from './open-files'
 import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 import { flagBool, parseArgs, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
 import { withWrites } from './fs'
 import { failOnExit, failOnLevel } from './check'
+import { runFingerprinted } from './fingerprint'
 import { convertCommand } from './commands/convert'
 import { docsCommand } from './commands/docs'
 import { gladdocCommand } from './commands/gladdoc'
@@ -250,7 +252,8 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
       (json
         ? (unit, done, total) => io.stdout(JSON.stringify({ event: 'progress', unit, done, total }))
         : (unit, done, total) => io.stderr(`${unit} ${done}/${total}`)),
-    warn: (w) => warnings.push(w),
+    // once: a command may read its input more than once
+    warn: (w) => void (warnings.some((had) => isDeepStrictEqual(had, w)) || warnings.push(w)),
   }
   const started = Date.now()
   const audit = (status: 'ok' | 'error', code: ExitCode, outputPath?: string) =>
@@ -265,7 +268,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     })
   try {
     const failOn = failOnLevel(args, tool)
-    const run = await withWrites(() => withOpenScope(ctx, () => def.run(args, ctx)))
+    const run = await withWrites(() => withOpenScope(ctx, () => runFingerprinted(def, args, ctx)))
     const result = warnings.length
       ? { ...run, warnings: [...(run.warnings ?? []), ...warnings] }
       : run
@@ -405,7 +408,10 @@ function globalHelp(registry: CommandRegistry): string {
 export function main(argv: readonly string[]): void {
   // stdout is async on a pipe: exiting right after write() drops everything past the
   // 64 KiB pipe buffer, so a `--json` consumer would see a cut JSON object
-  const exit = (code: number) => process.stdout.write('', () => process.exit(code))
+  const exit = (code: number) =>
+    process.stdout.write('', (err) =>
+      process.exit(code || (err && 'code' in err && err.code === 'EPIPE' ? 141 : 0)),
+    )
   runCli(argv).then(exit, (err) => {
     process.stderr.write(
       `gladoffice: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}\n`,

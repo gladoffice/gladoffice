@@ -6,12 +6,15 @@ import type { ChartDisplay, NewChart, NoteInfo } from '@gladoffice/docx-engine'
 import { runSmartArtTool } from './smartart-tool'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
-import { blockNumber, sectionNumbers, tornRange } from '../block-numbers'
+import { blockNumber, tornRange } from '../block-numbers'
 import { executeOps } from '../ops'
 import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
+import { insertBlock } from '../../editor/place'
+import { placesLeft } from '../../editor/unsettled-changes'
+import { withTrackRecorder } from '../../editor/revisions'
 import { hfPictureInput } from '../hf-access'
-import { findText, textOutsideBody } from '../find-tool'
+import { findText } from '../find-tool'
 import { rewriteRefusal, selectionRefusal } from '../held-marks'
 import { BREAK_KINDS, runBreakCommand, type BreakKind } from '../break-tool'
 import { setDesign } from '../design-tool'
@@ -44,7 +47,6 @@ import {
   type NoteKind,
 } from '../note-ops'
 import {
-  blockRangePositions,
   buildCommentsContext,
   buildDocumentContext,
   buildRevisionsContext,
@@ -68,6 +70,8 @@ import type {
   CommentAuthorMeta,
   ToolExecution,
 } from '../tools'
+import type { KeptInline } from '../protocol/serialize'
+import { editChart } from './edit-chart'
 import {
   fail,
   getCursorBlockIndex,
@@ -148,7 +152,7 @@ export function executeSyncTool(
         output: slice ? slice + note : empty,
         mutated: false,
         summary: placeSummary(
-          editor.state.doc,
+          editor,
           range.start,
           range.end - range.start + 1,
           'aiSumReadParagraphs',
@@ -163,7 +167,9 @@ export function executeSyncTool(
     }
 
     case 'insert_content': {
-      const html = String(call.input.html ?? '')
+      const html = call.input.html
+      if (typeof html !== 'string')
+        return fail(t('aiSumInsertContent'), 'html did not parse into any content blocks')
       const echo = toolEchoError(html) ?? contextMarkerError(html)
       if (echo) return fail(t('aiSumInsertContent'), echo)
       let nodes: ReturnType<typeof parseHtmlFragment>
@@ -174,6 +180,12 @@ export function executeSyncTool(
       }
       if (nodes.length === 0)
         return fail(t('aiSumInsertContent'), 'html did not parse into any content blocks')
+      const index = call.input.afterBlockIndex
+      if (index !== undefined && typeof index !== 'number')
+        return fail(t('aiSumInsertContent'), 'invalid afterBlockIndex')
+      const at = insertPosition(editor, index ?? getCursorBlockIndex(editor, scope))
+      if ('error' in at) return fail(t('aiSumInsertContent'), at.error)
+      const { after } = at
       const count = editor.state.doc.childCount
       if (isBlankDocument(editor)) {
         // the blank template's single empty paragraph gets replaced
@@ -184,22 +196,11 @@ export function executeSyncTool(
           summary: t('aiSumInsertedParagraphs', { count: nodes.length }),
         }
       }
-      const cursorScope = call.input.afterBlockIndex === undefined
-      const after = cursorScope
-        ? getCursorBlockIndex(editor, scope)
-        : Math.min(Math.max(Number(call.input.afterBlockIndex), -1), count - 1)
-      if (!Number.isInteger(after)) return fail(t('aiSumInsertContent'), 'invalid afterBlockIndex')
-      // -1 hits blockRangePositions' 0/0 default, i.e. insert at doc start
       insertBlocksAfter(editor, after, nodes, track)
       return {
         output: `Inserted ${nodes.length} block(s) after block ${blockNumber(editor.state.doc, after)}.`,
         mutated: true,
-        summary: placeSummary(
-          editor.state.doc,
-          Math.max(after, 0),
-          nodes.length,
-          'aiSumInsertedParagraphs',
-        ),
+        summary: placeSummary(editor, Math.max(after, 0), nodes.length, 'aiSumInsertedParagraphs'),
       }
     }
 
@@ -208,12 +209,16 @@ export function executeSyncTool(
       if (!range) return fail(t('aiSumReplaceContent'), rangeError(editor))
       if (tornRange(editor.state.doc, range.start, range.end))
         return fail(t('aiSumReplaceContent'), 'These blocks no longer stand side by side.')
-      const html = String(call.input.html ?? '')
+      const html = call.input.html
+      if (typeof html !== 'string')
+        return fail(t('aiSumReplaceContent'), 'html did not parse into any content blocks')
       const echo = toolEchoError(html) ?? contextMarkerError(html)
       if (echo) return fail(t('aiSumReplaceContent'), echo)
       let nodes: ReturnType<typeof parseHtmlFragment>
+      const originals: KeptInline = new Map()
+      serializeRangeToHtml(editor, range.start, range.end, null, originals)
       try {
-        nodes = parseHtmlFragment(html, numIds)
+        nodes = parseHtmlFragment(html, numIds, undefined, originals)
       } catch (e) {
         return fail(t('aiSumReplaceContent'), e instanceof Error ? e.message : String(e))
       }
@@ -225,22 +230,38 @@ export function executeSyncTool(
       if (refusal) return fail(t('aiSumReplaceContent'), refusal)
       // named before the edit: the heading the replaced range starts with, or sits under
       const summary = placeSummary(
-        editor.state.doc,
+        editor,
         range.start,
         range.end - range.start + 1,
         'aiSumReplacedParagraphs',
       )
       const replaced = [range.start, range.end].map((i) => blockNumber(editor.state.doc, i))
       replaceBlockRange(editor, range.start, range.end, nodes, track)
+      const omitted = new Map<string, number>()
+      for (const { type } of [...originals.values()].flat()) {
+        const name =
+          type === 'docInlineImage'
+            ? 'picture'
+            : type === 'docNoteRef'
+              ? 'note mark'
+              : 'inline object'
+        omitted.set(name, (omitted.get(name) ?? 0) + 1)
+      }
+      const warning = Array.from(
+        omitted,
+        ([name, n]) => ` ${n} ${name}${n === 1 ? ' was' : 's were'} left out.`,
+      ).join('')
       return {
-        output: `Replaced blocks ${replaced.join('-')} with ${nodes.length} block(s); the new blocks kept the replaced blocks' formatting.`,
+        output: `Replaced blocks ${replaced.join('-')} with ${nodes.length} block(s); the new blocks kept the replaced blocks' formatting.${warning}`,
         mutated: true,
         summary,
       }
     }
 
     case 'replace_selection': {
-      const html = String(call.input.html ?? '')
+      const html = call.input.html
+      if (typeof html !== 'string')
+        return fail(t('aiSumReplaceSelection'), 'html did not parse into any text')
       const echo = toolEchoError(html) ?? contextMarkerError(html)
       if (echo) return fail(t('aiSumReplaceSelection'), echo)
       const range = selectionRange(editor, scope)
@@ -321,26 +342,24 @@ export function executeSyncTool(
       const title = String(call.input.title ?? '').trim() || 'Chart title'
       const spec: NewChart = { kind, title, categories, series }
       const display: ChartDisplay = { partPath: '', kind, title, categories, series }
-      const count = editor.state.doc.childCount
-      const after =
-        call.input.afterBlockIndex === undefined
-          ? getCursorBlockIndex(editor, scope)
-          : Math.min(Math.max(Number(call.input.afterBlockIndex), -1), count - 1)
-      if (!Number.isInteger(after)) return fail(t('aiSumInsertChart'), 'invalid afterBlockIndex')
-      const { to } = blockRangePositions(editor, after, after)
-      editor
-        .chain()
-        .insertContentAt(to, {
-          type: 'docProtected',
-          attrs: {
-            docxIndex: null,
-            blockType: 'chart',
-            label: 'Chart',
-            genChart: spec,
-            chartDisplay: display,
-          },
-        })
-        .run()
+      const index = call.input.afterBlockIndex
+      if (index !== undefined && typeof index !== 'number')
+        return fail(t('aiSumInsertChart'), 'invalid afterBlockIndex')
+      const at = insertPosition(editor, index ?? getCursorBlockIndex(editor, scope))
+      if ('error' in at) return fail(t('aiSumInsertChart'), at.error)
+      const chart = {
+        type: 'docProtected',
+        attrs: {
+          docxIndex: null,
+          blockType: 'chart',
+          label: 'Chart',
+          genChart: spec,
+          chartDisplay: display,
+        },
+      }
+      // one inserted at the caret takes it along, so that the next goes after it
+      if (index === undefined) insertBlock(editor, chart, at.pos, editor.chain())
+      else editor.commands.insertContentAt(at.pos, chart, { updateSelection: false })
       return {
         output: `Inserted a ${kind} chart "${title}" (${categories.length} categories × ${series.length} series).`,
         mutated: true,
@@ -348,103 +367,8 @@ export function executeSyncTool(
       }
     }
 
-    case 'edit_chart': {
-      const idx = Number(call.input.blockIndex)
-      if (!Number.isInteger(idx) || idx < 0 || idx >= editor.state.doc.childCount) {
-        return fail(t('aiSumEditChart'), 'blockIndex invalid or out of range')
-      }
-      const node = editor.state.doc.child(idx)
-      // native docx charts are passthrough blocks + chartDisplay; AI/UI-created ones are blockType 'chart'
-      const display =
-        node.type.name === 'docProtected' ? (node.attrs.chartDisplay as ChartDisplay | null) : null
-      if (!display)
-        return fail(
-          t('aiSumEditChart'),
-          `block ${blockNumber(editor.state.doc, idx)} is not a chart (or the chart has no editable data cache)`,
-        )
-      const isNative = display.partPath !== '' // native chart part from docx: data-point structure is immutable
-      const next: ChartDisplay = {
-        ...display,
-        categories: [...display.categories],
-        series: display.series.map((s) => ({ ...s, values: [...s.values] })),
-      }
-      if (call.input.title !== undefined) next.title = String(call.input.title)
-      if (call.input.categories !== undefined) {
-        const cats = call.input.categories
-        if (!Array.isArray(cats) || cats.length !== display.categories.length) {
-          return fail(
-            t('aiSumEditChart'),
-            `categories must match the original category count (${display.categories.length})`,
-          )
-        }
-        cats.forEach((c, i) => {
-          if (c != null) next.categories[i] = String(c)
-        })
-      }
-      const serIn = Array.isArray(call.input.series)
-        ? (call.input.series as ReadonlyArray<{
-            index?: unknown
-            name?: unknown
-            values?: unknown
-          } | null>)
-        : []
-      for (const s of serIn) {
-        const si = Number(s?.index)
-        const orig = display.series[si]
-        if (!Number.isInteger(si) || !orig)
-          return fail(
-            t('aiSumEditChart'),
-            `series index ${s?.index} is invalid (${display.series.length} series in total)`,
-          )
-        if (s?.name !== undefined) next.series[si]!.name = String(s.name)
-        if (s?.values !== undefined) {
-          const values: unknown[] | null = Array.isArray(s.values) ? s.values : null
-          if (!values || values.length !== orig.values.length) {
-            return fail(
-              t('aiSumEditChart'),
-              `values of series ${si} must match the original series length (${orig.values.length})`,
-            )
-          }
-          for (let j = 0; j < values.length; j++) {
-            const v = values[j]
-            if (v == null) continue
-            const n = Number(v)
-            if (!Number.isFinite(n))
-              return fail(t('aiSumEditChart'), `value ${j} of series ${si} is not a number`)
-            if (isNative && orig.values[j] == null) {
-              return fail(
-                t('aiSumEditChart'),
-                `data point ${j} of series ${si} is empty in the original chart; empty points of a native chart cannot be written`,
-              )
-            }
-            next.series[si]!.values[j] = n
-          }
-        }
-      }
-      // generated charts (genChart) update the spec in sync; the chart part is rebuilt from the new data on save
-      const gen = node.attrs.genChart as NewChart | null
-      const nextGen: NewChart | null = gen
-        ? {
-            ...gen,
-            title: next.title ?? gen.title,
-            categories: [...next.categories],
-            series: next.series.map((s) => ({ name: s.name ?? '', values: [...s.values] })),
-          }
-        : null
-      const { from } = blockRangePositions(editor, idx, idx)
-      editor.view.dispatch(
-        editor.state.tr.setNodeMarkup(from, undefined, {
-          ...node.attrs,
-          chartDisplay: next,
-          genChart: nextGen,
-        }),
-      )
-      return {
-        output: `Updated the data of chart "${next.title ?? ''}" (changes are written back to the chart on save).`,
-        mutated: true,
-        summary: t('aiSumEditedChartData'),
-      }
-    }
+    case 'edit_chart':
+      return editChart(editor, call.input)
 
     case 'insert_smart_art':
     case 'edit_smart_art':
@@ -452,7 +376,7 @@ export function executeSyncTool(
 
     case 'read_revisions':
       return {
-        output: buildRevisionsContext(editor),
+        output: buildRevisionsContext(editor) + leftNote(editor, extras),
         mutated: false,
         summary: t('aiSumReadRevisions'),
       }
@@ -464,11 +388,12 @@ export function executeSyncTool(
       const sel = validateSelector(call.input)
       if ('error' in sel) return fail(summary, sel.error)
       const r = applyRevisionSelection(editor, sel, mode)
-      if ('error' in r) return fail(summary, r.error)
+      if ('error' in r) return fail(summary, `${r.error}.${leftNote(editor, extras, sel.all)}`)
       const left = listRevisionEntries(editor.state.doc)
+      const note = leftNote(editor, extras, sel.all)
       const verb = mode === 'accept' ? 'Accepted' : 'Rejected'
       return {
-        output: `${verb} ${r.entries.length} tracked change(s) (${r.entries.map((e) => e.id).join(', ')}). ${left.length ? `Still ${describePending(left)}.` : 'No tracked changes remain.'}`,
+        output: `${verb} ${r.entries.length} tracked change(s) (${r.entries.map((e) => e.id).join(', ')}). ${left.length ? `Still ${describePending(left)}.` : note ? 'No listed change remains.' : 'No tracked changes remain.'}${note}`,
         mutated: true,
         summary,
       }
@@ -905,7 +830,8 @@ export function executeSyncTool(
       if ('error' in at) return fail(summary, at.error)
       const built = textBoxNode(call.input)
       if ('error' in built) return fail(summary, built.error)
-      editor.chain().insertContentAt(at.pos, built.node).run()
+      // at the place asked for, the person's caret staying theirs (docs-insert-ui.md, Place)
+      editor.commands.insertContentAt(at.pos, built.node, { updateSelection: false })
       return {
         output: `Inserted a ${built.widthPx}x${built.heightPx}px text box after block ${blockNumber(editor.state.doc, at.after)} (it is block ${blockNumber(editor.state.doc, at.after + 1)}).`,
         mutated: true,
@@ -923,8 +849,6 @@ export function executeSyncTool(
         styles: extras?.styles,
         lists: extras?.lists,
         paraIdOf: extras?.paraIdOf,
-        outsideBody: () =>
-          textOutsideBody(hf, notes, comments, sectionNumbers(editor.state.doc, pageSetup?.list())),
         ...(pageSetup
           ? {
               contentWidthPx: (blockIndex: number) => {
@@ -972,21 +896,10 @@ export function executeSyncTool(
   }
 }
 
-/** Runs an editor command with the Track Changes recorder on when the run tracks AI edits, as executeOps does. */
-function withTrackRecorder(
-  editor: Editor,
-  track: AiTrack | undefined,
-  run: () => boolean,
-): boolean {
-  const storage = editor.storage.trackChanges as { enabled: boolean; author: string } | undefined
-  if (!track || !storage) return run()
-  const prev = { enabled: storage.enabled, author: storage.author }
-  storage.enabled = true
-  storage.author = track.author
-  try {
-    return run()
-  } finally {
-    storage.enabled = prev.enabled
-    storage.author = prev.author
-  }
+function leftNote(editor: Editor, extras: AiDocExtras | undefined, all = false): string {
+  const source = extras?.revisionSource?.()
+  const places = source ? placesLeft(editor.state.doc, source) : []
+  return places.length
+    ? ` Tracked changes also stay in: ${places.join(', ')}. ${all ? 'These tools cannot settle them; Word can.' : 'accept_changes or reject_changes with all: true settles them.'}`
+    : ''
 }

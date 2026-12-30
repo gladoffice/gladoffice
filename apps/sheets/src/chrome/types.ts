@@ -25,7 +25,7 @@ import type {
   PivotField,
   SubtotalConfig,
 } from '../renderer/dialog-models'
-import type { HeaderFooterParts } from '../renderer/edit-journal'
+import type { HeaderFooterPair } from '../renderer/print-settings'
 import type { GoalSeekResult } from '../renderer/goal-seek'
 import type { CellsChoice, CellsMode } from '../renderer/insert-delete-cells'
 import type {
@@ -55,7 +55,7 @@ export interface SelectedChartRibbon {
   /// Whether the save pipeline can write plot-level data labels for this
   /// chart family (scatter/radar cannot).
   readonly canLabel: boolean
-  /// A combo chart: Switch Row/Column would redraw its lines as bars.
+  /// Switch Row/Column would lose details of this chart.
   readonly seriesFixed?: boolean | undefined
   readonly seriesCount: number
   readonly categoryCount: number
@@ -72,7 +72,7 @@ export interface SelectedChartRibbon {
   readonly grouping?: string | undefined
 }
 
-/** Session page-layout settings of the active sheet (untouched fields show the default). */
+/** View settings and, on Page Layout, the settings Print uses. */
 export interface PageLayoutEcho {
   readonly orientation?: 'portrait' | 'landscape' | undefined
   readonly paperSize?: number | undefined
@@ -86,8 +86,6 @@ export interface PageLayoutEcho {
   readonly showHeadings: boolean
   readonly printArea?: string | null | undefined
   readonly printTitles?: string | null | undefined
-  readonly header?: HeaderFooterParts | null | undefined
-  readonly footer?: HeaderFooterParts | null | undefined
   /// Page Break Preview overlay on for the active sheet (View tab echo).
   readonly pageBreakPreview?: boolean | undefined
 }
@@ -193,6 +191,7 @@ export interface ChromeActions {
   toggleStatusBarFunc(func: StatusBarFunc): void
   /// Univer's in-cell editor is open (Backspace edits text then).
   isCellEditing(): boolean
+  hasOpenEntry(): boolean
   /// A Ctrl/⌘ chord pressed on the chrome, handed to the grid: true when Univer ran it.
   routeShortcut(event: KeyboardEvent): boolean
   /// Open the shell agent dock and send this trusted preset (agent-panel-sheets-presets).
@@ -206,6 +205,9 @@ export interface ChromeActions {
   definedNameAction(action: DefinedNameAction): string | null
   pivotFields(sourceRange?: string): PivotField[]
   sourceRange(): string
+  /** fetches what the PivotTable, Consolidate, Advanced Filter and Header & Footer dialogs do,
+   * with the dialog */
+  loadDialogActions(): Promise<void>
   createPivot(config: OoXmlPivotConfig): string | null
   /// null when the selection is not an editable pivot (the controller says why).
   pivotEditSeed(): PivotEditSeed | null
@@ -223,6 +225,7 @@ export interface ChromeActions {
   createSubtotal(config: SubtotalConfig): string | null
   createConsolidate(config: ConsolidateConfig): string | null
   consolidateDefault(): string
+  headerFooter(): HeaderFooterPair & { readonly error: string | null }
   applyHeaderFooter(result: HeaderFooterResult): string | null
   goalSeek(setCell: string, toValue: number, byCell: string): Promise<GoalSeekResult>
   protectedRanges(): {
@@ -286,7 +289,7 @@ export type ChromeDialog =
   | { kind: 'axis-size'; axis: 'row' | 'col' }
   | { kind: 'link' }
   | { kind: 'sort' }
-  | { kind: 'remove-duplicates' }
+  | { kind: 'remove-duplicates'; hasHeader: boolean }
   /// Data › From Text/CSV, or Reopen as… a CSV tab: the delimiter (spreadsheet.md, CSV delimiter)
   | { kind: 'csv-delimiter'; reopen: boolean }
   | { kind: 'name-manager' }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Excel's categories (docs/spec/office-hidden-data.md): notes and threaded comments,
 // hidden sheets, hidden rows and columns, linked workbooks.
-import { shiftFormula } from '../formula-shift'
+import { outsideStrings, renameColumns, shiftFormula, type Renamed } from '../formula-shift'
 import { dropSavedFolders, savedFolders } from '../old-content'
 import { attr, children, make, removeAttr, serialize, setAttr, touch, type El } from '../xml'
 import { dropUnnamedPeople, externalRels, found, named, type Handler } from './common'
@@ -73,13 +73,6 @@ function rewrite(el: El, change: (formula: string) => string): void {
   el.kids = [xmlText(after)]
   touch(el)
 }
-
-/** Apply `change` outside the formula's string literals. */
-const outsideStrings = (formula: string, change: (part: string) => string) =>
-  formula
-    .split(/("(?:[^"]|"")*")/)
-    .map((part, i) => (i % 2 ? part : change(part)))
-    .join('')
 
 const NAME = '[A-Za-z_À-￿][\\w.À-￿]*'
 /** a whole reference or name: `Hidden!FY2025_Total` is the name, never the cell FY2025 */
@@ -352,9 +345,6 @@ function hiddenCells(pkg: Pkg): { sheet: Sheet; root: El; cells: { el: El; ref: 
 }
 
 const TABLE_FORMULAS = ['calculatedColumnFormula', 'totalsRowFormula']
-/** a table's old column names (lower case) to their new ones */
-type Renamed = { table: string; names: Map<string, string> }
-
 const letters = (n: number): string =>
   (n > 26 ? letters(Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + ((n - 1) % 26))
 
@@ -400,40 +390,35 @@ function renameHeaders(
   return headers
 }
 
-/** The end of the bracket opened at `at`, past `'`-escaped characters; -1 when it never closes. */
-function closing(s: string, at: number): number {
-  let depth = 0
-  for (let i = at; i < s.length; i++) {
-    if (s[i] === "'") i++
-    else if (s[i] === '[') depth++
-    else if (s[i] === ']' && --depth === 0) return i
+// Pivot fields index shared items in the cache. Removing records alone leaves the
+// values behind, and removing shared items breaks the table.
+function cachedBy(pkg: Pkg, sheet: Sheet, cleared: At[], pivots: string[]) {
+  if (!cleared.length) return
+  const ranges = new Map<string, string>()
+  for (const part of pkg.targets(sheet.part, 'table')) {
+    const table = pkg.xml(part)!
+    ranges.set(decode(attr(table, 'displayName') ?? ''), attr(table, 'ref') ?? '')
   }
-  return -1
-}
-
-/** Structured references to the renamed columns (`Staff[Salary]`, `Staff[[#This Row],[Salary]]`). */
-function renameColumns(formula: string, { table, names }: Renamed): string {
-  const escaped = table.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const swap = (name: string) => names.get(name.replace(/'(.)/g, '$1').toLowerCase()) ?? name
-  return outsideStrings(formula, (part) => {
-    const start = new RegExp(`(?<![\\w.À-￿])${escaped}\\[`, 'gi')
-    let out = ''
-    let from = 0
-    for (let m; (m = start.exec(part));) {
-      const open = m.index + m[0].length - 1
-      const end = closing(part, open)
-      if (end < 0) break
-      const inner = part.slice(open + 1, end)
-      out +=
-        part.slice(from, open + 1) +
-        (inner.startsWith('[')
-          ? inner.replace(/\[((?:'.|[^\]'])*)\]/g, (_, name: string) => `[${swap(name)}]`)
-          : swap(inner)) +
-        ']'
-      from = start.lastIndex = end + 1
-    }
-    return out + part.slice(from)
-  })
+  for (const name of named(pkg.xml(pkg.main), 'definedName')) {
+    const formula = textOf(name)
+    const at = formula.lastIndexOf('!')
+    if (formula.slice(0, at).replace(/^'|'$/g, '').replaceAll("''", "'") === sheet.name)
+      ranges.set(decode(attr(name, 'name') ?? ''), formula.slice(at + 1))
+  }
+  for (const s of present(pkg))
+    for (const part of pkg.targets(s.part, 'pivotTable'))
+      for (const cache of pkg.targets(part, 'pivotCacheDefinition')) {
+        const source = named(pkg.xml(cache), 'worksheetSource')[0]
+        if (!source || attr(source, 'r:id')) continue
+        const range =
+          (decode(attr(source, 'sheet') ?? '') === sheet.name && attr(source, 'ref')) ||
+          ranges.get(decode(attr(source, 'name') ?? ''))
+        if (!range) continue
+        const [a, b = a] = range.replaceAll('$', '').split(':').map(cellAt)
+        // whole columns or a formula: it may read the cleared cells
+        if (!a || !b || cleared.some((c) => inside(c, a, b)))
+          pivots.push(decode(attr(pkg.xml(part)!, 'name')!))
+      }
 }
 
 export const hiddenRowsColumns: Handler = {
@@ -442,7 +427,7 @@ export const hiddenRowsColumns: Handler = {
       hiddenCells(pkg).flatMap(({ sheet, cells }) => cells.map((c) => `${sheet.name}!${c.ref}`)),
     )
   },
-  remove(pkg) {
+  remove(pkg, _missing, pivots) {
     const strings = usedStrings(pkg)
     const tables: Renamed[] = []
     for (const { sheet, root, cells } of hiddenCells(pkg)) {
@@ -454,6 +439,7 @@ export const hiddenRowsColumns: Handler = {
       )
       // a hyperlink on a cleared cell can hold what it showed (a mailto: address)
       const cleared = cells.map(({ el }) => cellAt(attr(el, 'r'))).filter((c) => c !== undefined)
+      cachedBy(pkg, sheet, cleared, pivots)
       for (const link of named(root, 'hyperlink')) {
         const [a, b = a] = (attr(link, 'ref') ?? '').split(':').map(cellAt)
         if (!a || !b) continue
@@ -503,15 +489,49 @@ export const sheetExternalLinks: Handler = {
       ...externalRels(pkg, (source) => books.has(source)).map(([, r]) => r.target),
     ])
   },
-  remove(pkg) {
+  remove(pkg, missing) {
     const books = linkedBooks(pkg)
     if (books.length) {
+      const refs = named(pkg.xml(pkg.main), 'externalReference')
+      const links = refs.map(
+        (ref) => pkg.rels(pkg.main).find((r) => r.id === attr(ref, 'r:id'))?.part,
+      )
       for (const s of present(pkg)) {
         const root = pkg.xml(s.part)!
-        dropFormulas(
-          root,
-          named(root, 'f').filter((f) => hasExternal(textOf(f))),
-        )
+        const linked = () => named(root, 'f').filter((f) => hasExternal(textOf(f)))
+        const formulas = linked()
+        dropFormulas(root, formulas, true)
+        const followers = formulas.some((f) => attr(f, 't') === 'shared') ? linked() : []
+        for (const f of [...formulas, ...followers]) {
+          const cell = f.parent!
+          const old = named(cell, 'v')[0]
+          if (old && textOf(old) !== '') continue
+          const m = /^'?\[(\d+)\]((?:[^']|'')+?)'?!\$?([A-Z]+)\$?(\d+)$/i.exec(textOf(f).trim())
+          const link = m && links[Number(m[1]) - 1]
+          if (m && link) {
+            const book = pkg.xml(link)
+            const index = named(book, 'sheetName').findIndex(
+              (n) =>
+                decode(attr(n, 'val') ?? '').toLowerCase() ===
+                m[2]!.replaceAll("''", "'").toLowerCase(),
+            )
+            const sheet = named(book, 'sheetData').find((n) => attr(n, 'sheetId') === String(index))
+            const source = named(sheet ?? null, 'cell').find(
+              (n) => attr(n, 'r') === (m[3]! + m[4]).toUpperCase(),
+            )
+            const value = named(source ?? null, 'v')[0]
+            if (source && value && textOf(value) !== '') {
+              if (old) removeEl(old)
+              const type = attr(source, 't')
+              if (type) setAttr(cell, 't', type)
+              else removeAttr(cell, 't')
+              cell.kids.push(make(cell, '<x:v>' + xmlText(textOf(value)) + '</x:v>'))
+              continue
+            }
+          }
+          missing.push(s.name + '!' + attr(cell, 'r'))
+        }
+        dropFormulas(root, followers)
       }
       for (const name of named(pkg.xml(pkg.main), 'definedName'))
         if (hasExternal(textOf(name))) removeEl(name)

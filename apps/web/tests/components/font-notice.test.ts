@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The font substitution notice above an editor (docs/spec/fonts.md, Font substitution notice).
+// The font substitution notice below an editor (docs/spec/fonts.md, Font substitution notice).
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import type { FontSubstitution } from '@gladoffice/platform'

@@ -14,7 +14,11 @@ vi.mock('./dialogs/BackgroundMusicDialog.svelte', offline)
 vi.mock('./dialogs/DocumentPropertiesDialog.svelte', offline)
 vi.mock('./dialogs/SiteSettingsDialog.svelte', offline)
 vi.mock('./dialogs/PresentMode.svelte', offline)
+vi.mock('./video/audio/open', offline)
 
+import { render } from '@testing-library/svelte'
+import AddClipMenu from './video/audio/AddClipMenu.svelte'
+import { addClipMenu } from './video/addClip'
 import { editor } from '../store/editorStore.svelte'
 import { createText } from '../utils/factory'
 import { closeEditor, elements, openEditor, stubBrowser } from './test-editor'
@@ -69,6 +73,18 @@ it('a show whose code cannot load ends, and the shortcuts work', async () => {
   expect(ui.presenting).toBe(false)
   expect(deletes()).toBe(true)
 }, 30_000)
+
+it('an audio lane’s + whose picker or menu cannot load says so and closes', async () => {
+  await open()
+  const onclose = vi.fn()
+  const menu = render(AddClipMenu, { lane: 'music', at: 0, add: vi.fn(), onclose })
+  await vi.waitFor(() => expect(lastToast()?.kind).toBe('error'), 20_000)
+  expect(onclose).toHaveBeenCalledOnce()
+  menu.unmount()
+  clearToast()
+  addClipMenu('sfx')
+  await vi.waitFor(() => expect(lastToast()?.kind).toBe('error'), 20_000)
+}, 60_000)
 
 it('a dialog that cannot load leaves the one opened since alone', async () => {
   await open()

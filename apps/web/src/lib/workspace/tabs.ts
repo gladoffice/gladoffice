@@ -285,7 +285,7 @@ export async function reopenUnsaved(
   // its unsaved work would take the place of the editing window's recovery copy (shell.md, Same
   // file in several windows)
   if (tab.openElsewhere) {
-    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), true)
+    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), { input: true })
     return
   }
   let copy: OfficeFile | undefined
@@ -301,7 +301,7 @@ export async function reopenUnsaved(
     const { id, name } = tab.file!
     const next = createTab(tab.kind, { ...file, id, name }, undefined, front())
     goOn(tab, next, options.carried ? 'work' : 'version')
-    next.dirty = true
+    next.dirty = next.edited = true
     if (copy) next.copy = { file: copy, rev: next.editRev }
     return next
   })
@@ -522,6 +522,9 @@ export async function duplicateTab(tab: Tab): Promise<Tab | undefined> {
   copy.dirty = true
   // never saved: its first save asks where and, in another format, makes the file its own
   copy.seedFromFile()
+  // it lacks what the document lost as it opened, and may be saved over that file by hand
+  const saveAsFirst = tab.lost ? 'opened' : tab.asks?.saveAsFirst
+  if (saveAsFirst) copy.asks = { saveAsFirst }
   copy.fromFile = tab.fromFile
   copy.docKind = tab.docKind
   copy.openedAs = undefined
@@ -560,6 +563,7 @@ export function retryTab(tab: Tab): void {
     goOn(tab, next, 'work')
     if (copy) next.copy = { file: copy.file, rev: next.editRev }
     next.dirty = dirty
+    next.edited = tab.edited || tab.editRev > 0
     return next
   })
 }

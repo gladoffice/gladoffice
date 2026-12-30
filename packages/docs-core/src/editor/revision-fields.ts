@@ -5,6 +5,8 @@ import type { RevisionInfo } from '@gladoffice/docx-engine'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
+import { TableMap } from '@tiptap/pm/tables'
+import type { Transform } from '@tiptap/pm/transform'
 
 /** transactions carrying this meta are never recorded as revisions */
 export const TRACK_IGNORE = 'trackIgnore'
@@ -15,7 +17,55 @@ export const isIgnored = (tr: Transaction): boolean =>
     (from) => !!from?.getMeta(TRACK_IGNORE) || !!from?.getMeta('history$'),
   )
 
+/** Takes out a row of the table whose content starts at `tableStart`: a cell merged with a row above
+ *  is one row shorter, and one merged only with rows below moves down. The library's own
+ *  `removeRow` loses merged cells to the right of one merged both across and down. */
+export function removeRow(tr: Transform, tableStart: number, row: number): void {
+  const table = tr.doc.nodeAt(tableStart - 1)!
+  const map = TableMap.get(table)
+  let from = tableStart
+  for (let i = 0; i < row; i++) from += table.child(i).nodeSize
+  const start = tr.mapping.maps.length
+  tr.delete(from, from + table.child(row).nodeSize)
+  const mapped = (pos: number) => tr.mapping.slice(start).map(tableStart + pos)
+
+  // Derive the map index from the column so a wide merge cannot skip later cells.
+  for (let col = 0; col < map.width;) {
+    const index = row * map.width + col
+    const pos = map.map[index]
+    const cell = table.nodeAt(pos)!
+    const { colspan, rowspan } = cell.attrs
+    if (rowspan > 1) {
+      const attrs = { ...cell.attrs, rowspan: rowspan - 1 }
+      if (pos === map.map[index - map.width]) {
+        tr.setNodeMarkup(mapped(pos), null, attrs)
+      } else {
+        const next = map.positionAt(row + 1, col, table)
+        tr.insert(mapped(next), cell.type.create(attrs, cell.content, cell.marks))
+      }
+    }
+    col += colspan
+  }
+}
+
+export function takeRow(tr: Transform, pos: number): void {
+  const $row = tr.doc.resolve(pos)
+  removeRow(tr, $row.start(), $row.index())
+}
+
+/** Whether a cell of the inserted or deleted row `index` is merged with a row that has not this
+ *  change: it outlives its own row, and changes in it are not the row's. */
+export function outlivesRow(table: PmNode, index: number, { attrs: { rowspan } }: PmNode): boolean {
+  const { kind, author } = table.child(index).attrs.rowRevision
+  return table.children.slice(index + 1, index + rowspan).some(({ attrs: { rowRevision } }) => {
+    return rowRevision?.kind !== kind || (rowRevision.author ?? '') !== (author ?? '')
+  })
+}
+
 export interface RevisionRange {
+  insertedBy?: string
+  move?: string
+  partner?: RevisionRange
   from: number
   to: number
   kind:
@@ -23,6 +73,7 @@ export interface RevisionRange {
     | 'del'
     | 'both'
     | 'pPrChange'
+    | 'tablePrChange'
     | 'moveFrom'
     | 'moveTo'
     | 'rPrChange'
@@ -36,20 +87,30 @@ export interface RevisionRange {
   date?: string
 }
 
+/** what a list of changes names of a text's format */
 export const TEXT_STYLE_FIELDS = [
   'color',
   'sizeHalfPoints',
   'font',
   'fontAscii',
   'charSpacingTwips',
-  'charScaleEm',
+  'charScalePct',
+  'kernHalfPoints',
+  'positionHalfPoints',
   'highlight',
+  'shading',
   'vertAlign',
+  'caps',
+  'dstrike',
   'styleId',
 ] as const
 
-/** the font of Chinese, Japanese and Korean text, which `font` gives to a reader as well */
-export const EAST_ASIAN_FIELDS = ['eastAsiaFont', 'eaSlotEmpty'] as const
+/** the format that is a mark of its own; the rest is the attributes of `docTextStyle` */
+export const FLAG_MARKS = ['bold', 'italic', 'underline', 'strike'] as const
+
+/** a run's w:rPr without the file's record of a tracked format change */
+export const withoutFormatRecord = (rPr: string | undefined) =>
+  rPr?.replace(/<w:rPrChange\b(?:[^>]*\/>|[^>]*>[\s\S]*?<\/w:rPrChange>)/, '')
 
 /** text, or a line break, which has a run's format too */
 export const takesFormat = (node: PmNode): boolean => node.isText || node.type.name === 'hardBreak'
@@ -80,7 +141,14 @@ export const PARAGRAPH_FORMAT_FIELDS = [
   'dropCap',
   'bidi',
 ] as const
-export const PARAGRAPH_STRUCTURE_FIELDS = ['styleId', 'level', 'kind', 'numId', 'ilvl'] as const
+export const PARAGRAPH_STRUCTURE_FIELDS = [
+  'styleId',
+  'level',
+  'outlineOnly',
+  'kind',
+  'numId',
+  'ilvl',
+] as const
 /** what stands at a paragraph's ends: a join keeps those of both */
 export const PARAGRAPH_ANCHORS = [
   'bookmarks',
@@ -92,7 +160,7 @@ export const PARAGRAPH_ANCHORS = [
 /** fields the editor holds as JSON text */
 const JSON_FIELDS = new Set<string>(['borderLines', 'tabStops', 'dropCap'])
 
-function parsed(json: string): unknown {
+export function parsed(json: string): unknown {
   try {
     return JSON.parse(json)
   } catch {
@@ -105,6 +173,7 @@ interface ParagraphSnapshot {
   format: Record<string, unknown>
   styleId: unknown
   level: unknown
+  outlineOnly: unknown
   kind: unknown
   numId: unknown
   ilvl: unknown
@@ -122,9 +191,39 @@ export function paragraphSnapshot(node: PmNode): ParagraphSnapshot {
     format,
     styleId: node.attrs.styleId ?? null,
     level: node.attrs.level ?? null,
+    outlineOnly: node.attrs.outlineOnly ?? null,
     kind: node.attrs.kind ?? null,
     numId: node.attrs.numId ?? null,
     ilvl: node.attrs.ilvl ?? null,
+  }
+}
+
+/** a format change the file holds, also when a further change stands in its place */
+export const isFromFile = (change?: Pick<FormatChange, 'id' | 'ofFile'>) =>
+  !!(change?.ofFile || change?.id)
+
+type Props = Record<string, unknown>
+export interface FormatChange extends Props {
+  old?: Props | null
+  id?: string
+  ofFile?: true
+  over?: { change: FormatChange; now: Props } | null
+}
+
+/** `change`, under one accepted now that took the properties `now` to `is`: with what that one
+ *  changed in the old properties too, so that rejecting it leaves the accepted one */
+export function underAccepted(change: FormatChange, now: Props, is: Props): FormatChange {
+  const flat = ({ format, ...rest }: Props = {}): Props => ({ ...rest, ...(format as Props) })
+  const [was, got] = [flat(now), flat(is)]
+  const given = Object.keys({ ...was, ...got })
+    .filter((key) => JSON.stringify(was[key] ?? null) !== JSON.stringify(got[key] ?? null))
+    .map((key) => [key, got[key] ?? null])
+  const onto = (props: Props) => ({ ...flat(props), ...Object.fromEntries(given) })
+  const { old, over } = change
+  return {
+    ...change,
+    old: onto(old ?? {}),
+    ...(over && { over: { change: underAccepted(over.change, now, is), now: onto(over.now) } }),
   }
 }
 
@@ -144,11 +243,17 @@ export function joinedAnchors(first: PmNode, last: PmNode): Record<string, strin
   )
 }
 
-/** the marker of a tracked row, for its raw trPr */
-export const trackMarker = (
+/** a row's raw trPr with the marker of a tracked change behind its own properties */
+export function withTrackMarker(
+  rawTrPr: string | null,
   kind: 'ins' | 'del',
   { author, date }: { author: string; date: string },
-): string => `<w:${kind} w:author="${escapeMarkup(author)}" w:date="${date}"/>`
+): string {
+  const marker = `<w:${kind} w:id="" w:author="${escapeMarkup(author)}" w:date="${date}"/>`
+  const raw = rawTrPr?.endsWith('</w:trPr>') ? rawTrPr : '<w:trPr></w:trPr>'
+  const at = raw.search(/<w:trPrChange\b|<\/w:trPr>$/)
+  return raw.slice(0, at) + marker + raw.slice(at)
+}
 
 /** strip a tracked-change marker element from raw trPr/tcPr bytes; empty container → null */
 export function stripTrackMarker(
@@ -195,17 +300,12 @@ export function joinDeletedMarks<
   return out
 }
 
+/** the whole format of a text, with the run properties it was opened with */
 export function formatSnapshot(node: PmNode): Record<string, unknown> {
-  const textStyle = node.marks.find((m) => m.type.name === 'docTextStyle')
-  const snapshot: Record<string, unknown> = {
-    bold: node.marks.some((m) => m.type.name === 'bold'),
-    italic: node.marks.some((m) => m.type.name === 'italic'),
-    underline: node.marks.some((m) => m.type.name === 'underline'),
-    strike: node.marks.some((m) => m.type.name === 'strike'),
+  const has = (name: string) => node.marks.find((mark) => mark.type.name === name)
+  const style = Object.entries(has('docTextStyle')?.attrs ?? {})
+  return {
+    ...Object.fromEntries(FLAG_MARKS.map((flag) => [flag, !!has(flag)])),
+    ...Object.fromEntries(style.filter(([, value]) => value !== null)),
   }
-  for (const field of [...TEXT_STYLE_FIELDS, ...EAST_ASIAN_FIELDS]) {
-    const value = textStyle?.attrs[field]
-    if (value !== null && value !== undefined) snapshot[field] = value
-  }
-  return snapshot
 }

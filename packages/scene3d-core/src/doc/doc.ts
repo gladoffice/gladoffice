@@ -51,6 +51,7 @@ import {
   nodeChildren,
   setCamera,
   setLight,
+  materialsOf,
   slotsOf,
 } from './nodes'
 import { SHAPES, primitiveDefaults, primitiveError, primitiveGeometry } from './primitives'
@@ -241,11 +242,12 @@ export class SceneDoc {
     if (gd.kind === 'recipe') {
       node.recipe = gd.recipe?.name
       node.params = { ...gd.params }
-      node.slots = slotsOf(o)
       if (gd.materials) node.materials = structuredClone(gd.materials)
     }
+    if (gd.kind === 'recipe' || gd.kind === 'model') node.slots = slotsOf(o)
     if (gd.kind === 'model') {
-      node.slots = slotsOf(o)
+      const [material, more] = materialsOf(o)
+      if (material && !more) node.material = specOf(material, (t) => this.assetOf(t))
       const clips = this.anim.clipsOf(gd.id)
       if (clips.length) node.clips = clips
     }

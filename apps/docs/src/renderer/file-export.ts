@@ -5,7 +5,7 @@ import type { Editor } from '@tiptap/core'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import type { ExportedFile } from '../web/host'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
-import { t } from '@gladoffice/docs-core/i18n/locale'
+import { getLang, t } from '@gladoffice/docs-core/i18n/locale'
 import { documentFonts } from './gladoffice-fonts'
 import type {
   PdfTake,
@@ -55,7 +55,7 @@ async function exportPreviewPdf(
   try {
     const { renderSheets } = await import('../web/pdf-export/render')
     const fonts = ctx.editor ? documentFonts(ctx.editor) : []
-    const { bytes, substituted } = await renderSheets(
+    const { bytes, substituted, pictureTexts } = await renderSheets(
       sheets,
       isCurrent,
       fonts,
@@ -77,19 +77,26 @@ async function exportPreviewPdf(
       return false
     }
     if (take) {
-      take(bytes)
+      take(bytes, pictureTexts)
       return true
     }
-    const ok = await ctx.host.exportFile({ name, bytes, mimeType: 'application/pdf' })
+    if (!(await ctx.host.exportFile({ name, bytes, mimeType: 'application/pdf' }))) {
+      if (owned()) ctx.setStatus(t('appExportPdfCanceled'))
+      return false
+    }
+    // the file is written: a notice that fails to load changes nothing
+    const unfound = await import('@gladoffice/pdf-text/picture-notice')
+      .then((m) => m.pictureNotice(getLang(), pictureTexts))
+      .catch(() => '')
     if (!owned()) return false
     ctx.setStatus(
-      ok
-        ? (groups > 1
-            ? t('appExportedPdfMixed', { path: name, n: groups })
-            : t('appExportedPdf', { path: name })) + notice
-        : t('appExportPdfCanceled'),
+      (groups > 1
+        ? t('appExportedPdfMixed', { path: name, n: groups })
+        : t('appExportedPdf', { path: name })) +
+        notice +
+        (unfound && ` ${unfound}`),
     )
-    return ok
+    return true
   } catch (error) {
     if (!owned()) return false
     const cancelled =

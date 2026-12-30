@@ -48,7 +48,7 @@
     {
       "h2": "Mempertahankan sebagai ODS",
       "paragraphs": [
-        "Anda juga bisa mengedit `.ods` dan menyimpannya sebagai `.ods`: Simpan menulis formatnya kembali melalui konverter yang sama. Setelah Simpan Sebagai `.xlsx`, tab bekerja pada berkas baru dan terus menyimpan `.xlsx`."
+        "Anda juga bisa mengedit `.ods` dan menyimpannya sebagai `.ods`: Simpan menulis formatnya kembali melalui konverter yang sama. Simpan Sebagai menulis salinan. Simpan tetap memperbarui ODS asli."
       ]
     }
   ],

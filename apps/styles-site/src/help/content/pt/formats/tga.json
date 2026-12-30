@@ -51,7 +51,7 @@
           "text": "Salvar mantém o arquivo em TGA. Salvar como oferece TGA para qualquer imagem. O arquivo é gravado com codificação por comprimento de sequência em 32 bits, ou em 24 bits quando não há transparência na imagem."
         },
         {
-          "text": "O TGA comporta uma única camada. Ao salvar uma imagem com várias camadas, elas são combinadas em uma só. Se o lado maior da imagem passar de 4096 px, ela é aberta em tamanho reduzido."
+          "text": "O TGA comporta uma única camada, então uma imagem com várias camadas é achatada no arquivo. Imagens grandes abrem reduzidas. Chrome e Edge para computador: 8192 px por lado, 50 megapixels no total. Nos demais casos: 4096 px por lado."
         },
         {
           "text": "O app não lê os dados extras que um arquivo da versão 2.0 pode conter, como o nome do autor e uma miniatura, nem os inclui ao salvar."

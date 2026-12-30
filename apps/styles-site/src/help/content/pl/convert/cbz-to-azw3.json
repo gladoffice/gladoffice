@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Dlaczego brakuje niektórych stron?",
-      "a": "Używane są tylko obrazy z rozszerzeniem małymi literami. Strona `PAGE01.JPG` jest pomijana."
+      "a": "Sprawdź, czy każda strona kończy się na `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl` lub `.avif`. Wielkie litery też działają."
     },
     {
       "q": "Czy mogę skonwertować CBR dla Kindle?",

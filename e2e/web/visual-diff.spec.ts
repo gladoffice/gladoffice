@@ -420,7 +420,13 @@ const loadedOnUse: [string, (frame: FrameLocator) => Promise<void>][] = [
     'dialog equation',
     async (frame) => {
       await railPanel(frame, 'Elements')
-      await frame.getByRole('button', { name: 'Equation', exact: true }).click()
+      const equation = frame.getByRole('button', { name: 'Equation', exact: true })
+      // this section above it loads by itself and moves the rest of the panel down
+      await expect(frame.getByRole('button', { name: 'Insert 3D model' })).toBeAttached()
+      await equation.evaluate((button) =>
+        button.scrollIntoView({ block: 'center', behavior: 'instant' }),
+      )
+      await equation.click()
       await expect(frame.getByRole('dialog', { name: 'Equation' })).toBeVisible()
     },
   ],

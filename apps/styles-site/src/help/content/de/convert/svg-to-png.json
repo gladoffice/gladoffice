@@ -30,7 +30,7 @@
       "text": "Das Aussehen der Zeichnung, wie Ihr Browser sie rendert: Formen, Farben, Verläufe und eingebettete Bilder."
     },
     {
-      "text": "Die in der SVG angegebene Breite und Höhe, bis zu 4096 Pixel an der längeren Seite."
+      "text": "Die Größe der SVG, bis zu diesen Grenzen. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
     }
   ],
   "changes": [

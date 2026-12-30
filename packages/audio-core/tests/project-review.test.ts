@@ -258,15 +258,24 @@ describe('.gladaudio review decisions', () => {
     )
   })
 
-  it("a project's sounds are views into its file, and after a save into the new file", async () => {
-    const doc = twoTracks()
-    const zip = await projectBytes(doc, INFO)
+  it("a project's sounds are views into its file, and no sound holds a saved copy", async () => {
+    const zip = await projectBytes(twoTracks(), INFO)
     const pkg = await readProject(zip)
     for (const bytes of pkg.media.values()) expect(bytes.buffer).toBe(zip.buffer)
-    const { doc: opened, info } = await decodeProject(pkg)
-    const saved = await projectBytes(opened, info)
-    const notes = opened.tracks.flatMap((t) => t.clips.map((c) => sourceMediaOf(c.source)!))
-    for (const note of notes) expect(note.bytes.buffer).toBe(saved.buffer)
+    const { doc, info } = await decodeProject(pkg)
+    const sounds = () => doc.tracks.flatMap((t) => t.clips.map((c) => c.source))
+    // each edit leaves a sound only the undo history has, and each save is a copy of them all
+    const undoable = new Set(sounds())
+    const saves = new Set<ArrayBufferLike>()
+    for (let i = 0; i < 4; i++) {
+      saves.add((await projectBytes(doc, info)).buffer)
+      const done = applyAudioOpsSync(doc, [{ op: 'gain', track: 't1', db: -1 }])
+      expect(done).not.toHaveProperty('failure')
+      for (const sound of sounds()) undoable.add(sound)
+    }
+    const held = [...undoable].flatMap((sound) => sourceMediaOf(sound)?.bytes.buffer ?? [])
+    expect(held.length).toBeGreaterThan(4)
+    expect(held.filter((buffer) => saves.has(buffer)).length).toBe(0)
   })
 
   it('the platform owns the sounds the reader takes, of any version, and writes this version', () => {

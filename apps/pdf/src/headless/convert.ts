@@ -4,9 +4,9 @@
  * editor (docs/spec/conversions.md, Headless exports, PDF editor): the engine functions its
  * buttons run (`renderPages`, `documentText`, `imagesToPdf`).
  */
+import { droppedAnnotations } from '../engine/convert/losses';
 import { renderPages } from '../engine/convert/pdfToImages';
 import { documentText } from '../engine/convert/text';
-import { annotTypeName, readAnnotations } from '../engine/pdfium/annots';
 import { PdfDocument } from '../engine/pdfium/document';
 import { allFields, FIELD } from '../engine/pdfium/forms';
 import { scannedPages } from '../engine/pdfium/page-content';
@@ -86,12 +86,7 @@ export function pdfConversionLosses(
   password?: string,
 ): Promise<{ annotations: Record<string, number>; fields: number }> {
   return withDocument(bytes, password, (doc) => {
-    const annotations: Record<string, number> = {};
-    for (let index = 0; index < doc.pageCount; index++)
-      for (const { subtype } of readAnnotations(doc, index)) {
-        const name = annotTypeName(subtype);
-        annotations[name] = (annotations[name] ?? 0) + 1;
-      }
+    const annotations = droppedAnnotations(doc);
     // buttons and signatures hold no value to keep
     const none: number[] = [FIELD.PUSHBUTTON, FIELD.SIGNATURE];
     const all = allFields(doc).filter(({ field }) => !none.includes(field.type));

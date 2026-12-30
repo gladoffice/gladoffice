@@ -3141,7 +3141,8 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/Insert.svelte:843",
       "tests": [
-        "apps/docs/tests/svelte-insert.test.ts › removes page fields while retaining header and footer text",
+        "apps/docs/tests/svelte-insert.test.ts › routes fields headers and comments with live permissions",
+        "apps/docs/tests/hf-at-caret.test.ts › a page number goes above what the header of the caret's section holds, in its section only",
         "e2e/web/docs-insert.spec.ts › Docs Insert removes page numbers without removing header and footer text"
       ],
       "status": "covered"
@@ -5270,7 +5271,7 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:206",
       "tests": [
-        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu merges and splits cells through existing table commands"
+        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu merges cells through the existing table command"
       ],
       "status": "covered"
     },
@@ -5280,12 +5281,11 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:210",
       "tests": [
-        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu merges and splits cells through existing table commands",
         "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves every table dialog route",
         "apps/docs/tests/svelte-table-dialogs.test.ts › Svelte split cells preserves dimensions, merge choice and undo"
       ],
       "status": "covered",
-      "note": "With a host dialog it opens dialog.table-split-cells; without one it runs splitCell (both checked)."
+      "note": "It opens dialog.table-split-cells."
     },
     {
       "id": "context.splitTable",
@@ -7316,7 +7316,7 @@
       "defined": "packages/docs-core/src/ai/floating-ops.ts:189",
       "tests": [
         "apps/docs/tests/shared-agent-mount.test.ts › the dock-hosted Docs inserts a picture attached to the run through the shell host",
-        "apps/docs/tests/ai-style-floating-tools.test.ts › floating pictures carry the anchor into genImage and the display attrs",
+        "apps/docs/tests/ai-style-floating-tools.test.ts › floating pictures carry their anchor on the picture node",
         "packages/cli/tests/docx.test.ts › defines and applies styles, sets a watermark, floats a text box and a picture"
       ],
       "status": "covered",

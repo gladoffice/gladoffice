@@ -19,3 +19,11 @@ export function chartHolds(chart: ChartData, categories: number, series: number)
   if (!fits) toast(t(full))
   return fits
 }
+
+/** Whether these titles and names fit the `.glad` file, which cuts longer ones; a toast says when
+ * not. Those the chart `had` may stay, and a PowerPoint deck keeps any length. */
+export function chartTextFits(texts: string[], had: string[] = []): boolean {
+  const fits = ui.pptx || texts.every((s) => s.length <= LIMITS.name || had.includes(s))
+  if (!fits) toast(t('Titles and names in a chart hold at most 500 characters'))
+  return fits
+}

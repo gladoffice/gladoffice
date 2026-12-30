@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { BATCH_OPTIONS } from '../batch'
+import { FINGERPRINT_OPTION } from '../fingerprint'
 import type { CommandDef } from '../registry'
 import { FAIL_ON_OPTION } from '../check'
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
@@ -48,6 +49,7 @@ export const designCommand: CommandDef = {
         'apply, apply-template, write: validate and list what would change without writing',
     },
     ...BATCH_OPTIONS,
+    FINGERPRINT_OPTION,
     {
       name: 'out',
       value: 'path',

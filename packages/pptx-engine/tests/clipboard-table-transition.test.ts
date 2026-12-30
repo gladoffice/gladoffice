@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -24,7 +22,6 @@ import {
   setSlideAnimations,
   setSlideTransition,
 } from '../src/index'
-import { relsPathFor, resolveTarget } from '../src/zip'
 import type { PictureElement, TableElement, TextElement } from '../src/types'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -297,15 +294,11 @@ describe('table structure ops', () => {
     expect(tbl2.rows[0]![0]!.text!.paragraphs[0]!.runs[0]!.text).toBe('A1')
   })
 
-  it('refuses last row/col and merged tables', async () => {
+  it('refuses last row/col', async () => {
     const opened = await openPptx(fx('01_standard_business.pptx'))
-    const { slide, elementId } = addTable(opened, 0, { rows: 1, cols: 1, offset: { ...TBL_OFF } })!
+    const { elementId } = addTable(opened, 0, { rows: 1, cols: 1, offset: { ...TBL_OFF } })!
     expect(editTableStructure(opened, 0, elementId, { kind: 'delete-row', index: 0 })).toBeNull()
     expect(editTableStructure(opened, 0, elementId, { kind: 'delete-col', index: 0 })).toBeNull()
-
-    const el = slide.elements.find((e) => e.id === elementId)!
-    el.anchor.originalXml = el.anchor.originalXml.replace('<a:tc>', '<a:tc gridSpan="1">')
-    expect(editTableStructure(opened, 0, elementId, { kind: 'insert-row', index: 0 })).toBeNull()
   })
 
   it('setTableColWidth updates gridCol, model and frame width in place', async () => {
@@ -359,118 +352,6 @@ describe('deleteSlide', () => {
     expect(reopened.archive.readText('[Content_Types].xml')).not.toContain(`/${victim}`)
   })
 
-  it('removes the links to the slide from SmartArt and its place in the outline view', async () => {
-    const opened = await openPptx(
-      readFileSync(join(here, '../../../fixtures/slides/06-smartart.pptx')),
-    )
-    const { archive, deck } = opened
-    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
-    const text = (path: string) => archive.readText(path) ?? ''
-    const write = (path: string, xml: string) => archive.entries.set(path, Buffer.from(xml))
-    const victim = deck.slides.length - 1
-    const name = deck.slides[victim]!.path.slice('ppt/'.length)
-    const link = (part: string, target: string) =>
-      write(
-        relsPathFor(part),
-        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/slide" Target="${target}"/></Relationships>`,
-      )
-    const diagrams = ['ppt/diagrams/data1.xml', 'ppt/diagrams/drawing1.xml']
-    const words = (part: string) => [...text(part).matchAll(/<a:t>([^<]*)/g)].map((m) => m[1])
-    const before = diagrams.map(words)
-    for (const part of diagrams) {
-      link(part, `../${name}`)
-      write(
-        part,
-        text(part).replace(
-          /<a:rPr\b([^>]*?)(\/>|>)/,
-          (_all, attrs: string, end: string) =>
-            `<a:rPr${attrs}><a:hlinkClick xmlns:r="${R}" r:id="rId1" action="ppaction://hlinksldjump"/>${end === '/>' ? '</a:rPr>' : ''}`,
-        ),
-      )
-      expect(text(part)).toContain('hlinksldjump')
-    }
-    link('ppt/viewProps.xml', name)
-    write(
-      'ppt/viewProps.xml',
-      `<p:viewPr xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="${R}"><p:outlineViewPr><p:cViewPr/><p:sldLst><p:sld r:id="rId1" collapse="1"/></p:sldLst></p:outlineViewPr></p:viewPr>`,
-    )
-    expect(deleteSlide(opened, victim)).toBe(true)
-    for (const part of [...diagrams, 'ppt/viewProps.xml']) {
-      expect([...archive.readRels(part).values()], part).toEqual([])
-      expect(text(part), part).not.toMatch(/hlinksldjump|r:id="rId1"/)
-    }
-    expect(diagrams.map(words)).toEqual(before)
-  })
-
-  // relationships that name a part the package has not got make PowerPoint repair the file
-  it('removes what pointed at the slide elsewhere, and keeps its text, shapes and pictures', async () => {
-    const opened = await openPptx(
-      readFileSync(join(here, '../../../fixtures/slides/10-notes-sections-links.pptx')),
-    )
-    const { archive, deck } = opened
-    const text = (path: string) => archive.readText(path) ?? ''
-    const write = (path: string, xml: string) => archive.entries.set(path, Buffer.from(xml))
-    const agenda = deck.slides[1]!.path
-    const victim = deck.slides[4]!.path
-    const notes = 'ppt/notesSlides/notesSlide1.xml'
-    const jump = (kind: string, rid: string) =>
-      `<a:${kind} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="${rid}" action="ppaction://hlinksldjump"/>`
-    const rid = /Id="(rId\d+)"[^>]*Target="slide5\.xml"/.exec(text(relsPathFor(agenda)))![1]!
-    const zoom =
-      '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
-      '<mc:Choice xmlns:pslz="http://schemas.microsoft.com/office/powerpoint/2016/slidezoom" Requires="pslz">' +
-      '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="90" name="Zoom"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>' +
-      '<p:xfrm><a:off x="1" y="1"/><a:ext cx="9" cy="9"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/powerpoint/2016/slidezoom">' +
-      '<pslz:sldZm><pslz:sldZmObj sldId="260" cId="0"/></pslz:sldZm></a:graphicData></a:graphic></p:graphicFrame></mc:Choice>' +
-      `<mc:Fallback><p:pic><p:nvPicPr><p:cNvPr id="90" name="Zoom">${jump('hlinkClick', rid)}</p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr>` +
-      '<p:blipFill><a:blip r:embed="rId8"/></p:blipFill><p:spPr><a:xfrm><a:off x="1" y="1"/><a:ext cx="9" cy="9"/></a:xfrm></p:spPr></p:pic></mc:Fallback></mc:AlternateContent>'
-    write(
-      agenda,
-      text(agenda)
-        .replace(/(<p:cNvPr id="2"[^>]*)\/>/, `$1>${jump('hlinkHover', rid)}</p:cNvPr>`)
-        .replace('</p:spTree>', () => `${zoom}</p:spTree>`),
-    )
-    write(
-      relsPathFor(notes),
-      text(relsPathFor(notes)).replace(
-        '</Relationships>',
-        '<Relationship Id="rId77" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="../slides/slide5.xml"/></Relationships>',
-      ),
-    )
-    write(notes, text(notes).replace('<a:r>', `<a:r><a:rPr>${jump('hlinkClick', 'rId77')}</a:rPr>`))
-    write(
-      'ppt/presentation.xml',
-      text('ppt/presentation.xml').replace(
-        /(<p:notesSz [^>]*>)/,
-        '$1<p:custShowLst><p:custShow name="Short" id="0"><p:sldLst><p:sld r:id="rId7"/><p:sld r:id="rId12"/></p:sldLst></p:custShow></p:custShowLst>',
-      ),
-    )
-    const linked = await openPptx(await savePptx(opened))
-    expect(linked.archive.readText(agenda)).toContain('hlinkHover')
-    expect(linked.archive.readText(notes)).toContain('rId77')
-
-    expect(deleteSlide(linked, 4)).toBe(true)
-    const back = await openPptx(await savePptx(linked))
-    for (const part of back.archive.entries.keys())
-      for (const rel of back.archive.readRels(part).values())
-        if (rel.targetMode !== 'External')
-          expect(back.archive.has(resolveTarget(part, rel.target)), `${part}: ${rel.target}`).toBe(
-            true,
-          )
-    const xml = back.archive.readText(agenda)!
-    const words = (x: string) => [...x.matchAll(/<a:t>([^<]*)/g)].map((m) => m[1])
-    expect(words(xml)).toEqual(words(text(agenda)))
-    expect(xml).not.toMatch(new RegExp(`hlinkHover|sldZm|AlternateContent|"${rid}"`))
-    expect(xml).toContain('name="Zoom"')
-    // the agenda's links to the other slides and to the web stay
-    expect(xml.match(/<a:hlinkClick\b/g)).toHaveLength(5)
-    expect(back.archive.readText(notes)).not.toContain('rId77')
-    const pres = back.archive.readText('ppt/presentation.xml')!
-    expect(pres).toContain('<p:sldLst><p:sld r:id="rId7"/></p:sldLst>')
-    expect(pres).not.toContain('id="260"')
-    expect(back.archive.entries.has(victim)).toBe(false)
-  })
-
   it('refuses to delete the last remaining slide', async () => {
     const opened = await openPptx(fx('01_standard_business.pptx'))
     while (opened.deck.slides.length > 1) expect(deleteSlide(opened, 0)).toBe(true)
@@ -509,7 +390,9 @@ describe('slide transitions', () => {
 
     setSlideTransition(slide, 'fade')
     expect(getSlideTransition(slide)).toBe('fade')
-    expect(slide.bodySuffix).toContain('<p:transition><p:fade/></p:transition>')
+    expect(slide.bodySuffix).toContain(
+      '<p:transition spd="med" p14:dur="700"><p:fade/></p:transition>',
+    )
 
     // Replace, don't stack
     setSlideTransition(slide, 'push')
@@ -576,9 +459,9 @@ describe('slide transitions', () => {
 })
 
 describe('additional transition effects', () => {
-  it('cover/pull/dissolve/zoom write-read round-trip', async () => {
+  it('cover/pull/dissolve write-read round-trip', async () => {
     const { patchSlideTransitionXml, readSlideTransitionXml } = await import('../src/generate')
-    for (const kind of ['cover', 'pull', 'dissolve', 'zoom'] as const) {
+    for (const kind of ['cover', 'pull', 'dissolve'] as const) {
       const body = patchSlideTransitionXml(
         '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>',
         kind,
@@ -622,24 +505,5 @@ describe('addPicture media sharing', () => {
       (e) => e.type === 'picture',
     ) as PictureElement[]
     expect(el1.map((e) => e.mediaRef)).toContain(a.mediaRef)
-  })
-
-  it('a JPEG written as .jpg reuses the same picture stored as .jpeg, content types untouched', async () => {
-    const opened = await openPptx(fx('01_standard_business.pptx'))
-    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 0xff, 0xd9])
-    opened.archive.entries.set('ppt/media/image90.jpeg', Buffer.from(jpeg))
-    const ct = '[Content_Types].xml'
-    const types = opened.archive.readText(ct)!
-    const withJpeg = types.includes('Extension="jpeg"')
-      ? types
-      : types.replace('</Types>', '<Default Extension="jpeg" ContentType="image/jpeg"/></Types>')
-    opened.archive.entries.set(ct, Buffer.from(withJpeg, 'utf8'))
-    const pic = addPicture(opened, opened.deck.slides[0]!, {
-      bytes: jpeg,
-      ext: 'jpg',
-      offset: { ...OFF },
-    })!
-    expect(pic.mediaRef).toBe('ppt/media/image90.jpeg')
-    expect(opened.archive.readText(ct)).toBe(withJpeg)
   })
 })

@@ -35,7 +35,7 @@
       "text": "Le fichier devient généralement beaucoup plus petit."
     },
     {
-      "text": "Les images dont le grand côté dépasse 4096 pixels sont réduites à 4096."
+      "text": "Les grandes images sont réduites à l’ouverture. Chrome et Edge sur ordinateur : 8192 px par côté, 50 mégapixels au total. Ailleurs : 4096 px par côté."
     }
   ],
   "sections": [

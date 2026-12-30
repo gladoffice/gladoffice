@@ -53,10 +53,16 @@ describe('Install dialog', () => {
       },
     ])
     // the names carry no version: only the tag differs between releases
-    for (const { asset } of [...DESKTOP_DOWNLOADS.linux, ...DESKTOP_DOWNLOADS.windows])
-      expect(asset).not.toMatch(/\d+\.\d+\.\d+/)
-    // macOS has no package yet, even with a tag
-    expect(desktopLinks('macos', { ...shipped, macos: 'v1.0.0-alpha.3' })).toEqual([])
+    for (const system of ['linux', 'windows', 'macos'] as const)
+      for (const { asset } of DESKTOP_DOWNLOADS[system]) expect(asset).not.toMatch(/\d+\.\d+\.\d+/)
+    // macOS only once a release carries it
+    expect(desktopLinks('macos', shipped)).toEqual([])
+    expect(desktopLinks('macos', { ...shipped, macos: 'v1.0.0-alpha.3' })).toEqual([
+      {
+        format: '.dmg',
+        href: 'https://github.com/gladoffice/gladoffice/releases/download/v1.0.0-alpha.3/GladOffice-macos-arm64.dmg',
+      },
+    ])
   })
 
   it('the dialog offers only the desktop systems that have shipped, and no Desktop column before any', () => {

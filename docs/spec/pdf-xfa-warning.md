@@ -50,7 +50,7 @@ Acceptance criteria:
 - `PDF stale XFA confirmations cannot approve saving`
 - `PDF restored with unsaved edits asks before an XFA save, and no more once it is saved`
   (`apps/pdf/tests/app/pdf-host-lifecycle.test.ts`)
-- `an editor frame is told that its file opened unsaved`
+- `an editor frame is told that its file opened unsaved, or only to be converted`
   (`apps/web/tests/editor-runtime-unsaved.test.ts`)
 - `PDF restored after a reload asks before it saves an edited XFA form` (E2E)
 - `superseded and detached responses cannot approve the current save`

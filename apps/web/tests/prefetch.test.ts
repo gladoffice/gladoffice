@@ -11,6 +11,7 @@ function installBrowser(
   body: (url: string) => BodyInit = () => 'abcd',
   likely?: Record<string, string[]>,
   onUse?: Record<string, string[]>,
+  save?: Record<string, string[]>,
 ) {
   const fetched: string[] = []
   const requested: string[] = []
@@ -24,7 +25,7 @@ function installBrowser(
     const url = String(input)
     requested.push(url)
     if (url.endsWith('editor-preload.json'))
-      return new Response(JSON.stringify({ editors, opening, sizes, likely, onUse }))
+      return new Response(JSON.stringify({ editors, opening, sizes, likely, onUse, save }))
     // each kind's opening list, as config/editor-preload.ts writes it
     const kind = /editor-opening\/(\w+)\.json$/.exec(url)?.[1]
     if (kind) {
@@ -189,6 +190,26 @@ describe('editor prefetch', () => {
     vi.stubGlobal('fetch', working)
     await downloadEditor('code', () => {})
     expect(browser.fetched).toEqual([`${base}assets/code-a.js`])
+  })
+
+  it('a file that did not arrive for an opening is not counted as there, so its import asks again', async () => {
+    installBrowser({ code: ['assets/code-a.js', 'assets/code-b.js'] })
+    const working = globalThis.fetch
+    vi.stubGlobal('fetch', async (input: URL | string) => {
+      if (String(input).endsWith('code-b.js')) throw new TypeError('Failed to fetch')
+      return working(input)
+    })
+    vi.stubGlobal('gladofficeArrived', undefined)
+    const arrived = () => (globalThis as { gladofficeArrived?: Set<string> }).gladofficeArrived
+    const { downloadEditor } = await import('../src/prefetch')
+    const lost = downloadEditor('code', () => {})
+    // from its first moment: the tab's own code is imported while the editor's downloads
+    expect(arrived()).toEqual(new Set())
+    await lost
+    expect(arrived()).toEqual(new Set([`${base}assets/code-a.js`]))
+    vi.stubGlobal('fetch', working)
+    await downloadEditor('code', () => {})
+    expect(arrived()).toEqual(new Set([`${base}assets/code-a.js`, `${base}assets/code-b.js`]))
   })
 
   it('an opening download without a preload list resolves at once', async () => {
@@ -560,14 +581,21 @@ describe('no editor before the first open', () => {
     )
   })
 
-  it("the first edit fetches the open editor's save and recovery code at once, unless metered", async () => {
-    const editors = { ...openings, code: ['assets/code.js', 'assets/code-save.js'] }
+  it("an opened editor's save code is fetched while idle, on a metered connection with the first edit and nothing else", async () => {
+    const files = (names: string[]) => names.map((name) => `assets/${name}.js`)
+    const editors = { ...openings, code: files(['code', 'save', 'menu', 'print']) }
     for (const metered of [false, true]) {
-      const browser = installBrowser(editors, openings)
+      const lists = [{ code: files(['save', 'menu']) }, undefined, { code: files(['save']) }]
+      const browser = installBrowser(editors, openings, undefined, undefined, ...lists)
       const tab = await startTab(metered ? { connection: { saveData: true } } : {})
-      await tab.prefetch.prefetchEditor('code', 'work')
-      await vi.advanceTimersByTimeAsync(1000)
-      expect(browser.fetched.includes(`${base}assets/code-save.js`)).toBe(!metered)
+      const fetched = async (part?: 'work') => {
+        browser.fetched.length = 0
+        await tab.prefetch.prefetchEditor('code', part)
+        await vi.advanceTimersByTimeAsync(1000)
+        return browser.fetched.map((href) => href.slice(base.length))
+      }
+      expect(await fetched()).toEqual(files(metered ? ['menu'] : ['save', 'menu']))
+      expect(await fetched('work')).toEqual(files(metered ? ['save'] : ['code', 'print']))
       vi.useRealTimers()
       vi.unstubAllGlobals()
       vi.resetModules()

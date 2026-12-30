@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { Editor } from '@tiptap/core'
-import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import type { PickImageResult } from '../shared/ipc'
+import { withPlace } from './paste-source'
+import type { NewImage } from '@gladoffice/docx-engine'
+import type { Editor, JSONContent } from '@tiptap/core'
+import type { Node as PmNode } from '@tiptap/pm/model'
+import { blobToDataUrl, fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { t } from '../i18n/locale'
+import { cellOf, insertBlock, insertInline } from './place'
+import { newRunPictureXml } from './run-picture'
 import {
   svgBase64,
   svgDataUrl,
@@ -43,11 +49,12 @@ export function replacedPictureAttrs(
   const currentW = Number(attrs.imageWidthPx) || Math.min(natural.width, MAX_IMAGE_WIDTH_PX)
   const width = Math.max(1, Math.round(currentW))
   const height = Math.max(1, Math.round((currentW * natural.height) / natural.width))
+  const altText = (attrs.genImage as NewImage | null)?.altText
   const isOriginal = attrs.docxIndex !== null && attrs.docxIndex !== undefined
   const bytes = {
     base64: image.base64,
     mime: image.mime,
-    ...(image.svg !== undefined ? { svg: svgBase64(image.svg) } : {}),
+    ...(image.svg !== undefined ? { svgBase64: svgBase64(image.svg) } : {}),
   }
   return {
     imageDataUrl: `data:${image.mime};base64,${image.base64}`,
@@ -59,7 +66,7 @@ export function replacedPictureAttrs(
     ...(isOriginal
       ? { imageReplace: bytes }
       : // a fresh genImage: an SVG twin or other payload of the old bytes must not survive
-        { genImage: { ...bytes, widthPx: width, heightPx: height } }),
+        { genImage: { ...bytes, widthPx: width, heightPx: height, altText } }),
   }
 }
 
@@ -132,37 +139,59 @@ async function uprightJpeg(base64: string, natural: { width: number; height: num
   return drawnPicture(await browserConvertPicture()?.(bytes, 'image/jpeg', 'scan', natural))
 }
 
-/** Insert an inline image from a dataURL at the cursor (shared by paste/dialog; size scaled to content width) */
+/** an unreadable picture pastes nothing */
+export function pastedPicture(blob: Blob) {
+  return blobToDataUrl(blob)
+    .then((url) => pictureAttrsOf(url, 'Image (pasted)'))
+    .catch(() => null)
+}
+
+export function pickedPicture(picked: PickImageResult | null) {
+  if (!picked) return null
+  const url = `data:${picked.mime};base64,${picked.base64}`
+  return pictureAttrsOf(url, t('ribbonPictureLabel', { name: picked.name })).catch(() => null)
+}
+
+export function insertImageViaDialog(
+  editor: Editor,
+  isCurrent: () => boolean,
+  pickImage: () => Promise<PickImageResult | null>,
+) {
+  return withPlace(editor, 'picture', async (insert) => {
+    const attrs = await pickedPicture(await pickImage())
+    return !!attrs && isCurrent() && insert(() => placePicture(editor, attrs))
+  })
+}
+
+/** Insert an image from a data URL at the cursor, scaled to the content width. */
 export async function insertImageFromDataUrl(
   editor: Editor,
   dataUrl: string,
   label = t('ribbonPicture'),
   isCurrent: () => boolean = () => true,
-  /** a picture of a given display size with more attributes (a 3D picture, docs-model3d.md) */
-  extra?: { widthPx: number; heightPx: number; attrs: Record<string, unknown> },
+  {
+    size,
+    attrs: more,
+  }: {
+    /** the display size of a 3D picture, and its attributes (docs-model3d.md) */
+    size?: { width: number; height: number }
+    attrs?: Record<string, unknown>
+  } = {},
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
-  if (/^data:image\/svg\+xml[;,]/.test(dataUrl)) {
-    const text = svgTextOf(dataUrl)
-    return text !== null && insertSvgPicture(editor, text, label, isCurrent)
-  }
-  try {
-    const size = extra && { width: extra.widthPx, height: extra.heightPx }
-    const attrs = await rasterPictureAttrs(dataUrl, label, size)
-    if (!attrs || editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
-    placePicture(editor, { ...attrs, ...extra?.attrs })
-    return true
-  } catch {
-    return false
-  }
+  return withPlace(editor, 'picture', async (insert) => {
+    const attrs = await pictureAttrsOf(dataUrl, label, size).catch(() => null)
+    return !!attrs && isCurrent() && insert(() => placePicture(editor, { ...attrs, ...more }))
+  })
 }
 
 /** A picture's attributes from a data URL, SVG or raster; null when it is no picture Word holds. */
 export async function pictureAttrsOf(
   dataUrl: string,
   label: string,
+  size?: { width: number; height: number },
 ): Promise<Record<string, unknown> | null> {
-  if (!/^data:image\/svg\+xml[;,]/.test(dataUrl)) return rasterPictureAttrs(dataUrl, label)
+  if (!/^data:image\/svg\+xml[;,]/.test(dataUrl)) return rasterPictureAttrs(dataUrl, label, size)
   const text = svgTextOf(dataUrl)
   return text === null ? null : svgPictureAttrsFor(text, label)
 }
@@ -232,51 +261,49 @@ export async function wordPictureSrc(
 }
 
 /**
- * Insert an SVG picture at the cursor (docs/spec/docs-insert-ui.md, SVG pictures): the SVG
- * kept as it is beside a PNG fallback drawn from its still, sized to the text column.
+ * A new picture beside the selection (docs-insert-ui.md, Place), or `over` it as a paste goes:
+ * inline in a cell, header, footer or text box, else a block of its own.
  */
-export async function insertSvgPicture(
+export function placePicture(
   editor: Editor,
-  text: string,
-  label = t('ribbonPicture'),
-  isCurrent: () => boolean = () => true,
-  rasterize: SvgRasterizer = svgPng,
-): Promise<boolean> {
-  if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
-  try {
-    const attrs = await svgPictureAttrsFor(text, label, rasterize)
-    if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
-    placePicture(editor, attrs)
-    return true
-  } catch {
-    return false
+  attrs: Record<string, unknown>,
+  { over = false, focus = true } = {},
+) {
+  const chain = focus ? editor.chain().focus() : editor.chain()
+  const cell = cellOf(editor.state)
+  // a line of text cannot hold a 3D picture
+  if ((cell || !editor.schema.nodes.docProtected) && !attrs.model3d) {
+    const image = inlineImage(attrs, cell)
+    if (over) chain.insertContent(image).run()
+    else insertInline(editor, image, chain)
+    return
   }
+  const { from, to } = editor.state.selection
+  const picture = {
+    type: 'docProtected',
+    attrs: { docxIndex: null, blockType: 'image', ...attrs },
+  }
+  insertBlock(editor, picture, over && !cell ? { from, to } : undefined, chain)
 }
 
-/** a new picture block at the cursor, then a text caret after it; `focus` moves to the document */
-export function placePicture(editor: Editor, attrs: Record<string, unknown>, focus = true) {
-  const chain = editor.chain()
-  if (focus) chain.focus()
-  chain
-    .insertContent({
-      type: 'docProtected',
-      attrs: { docxIndex: null, blockType: 'image', ...attrs },
-    })
-    .run()
-  // Pasting into an empty document leaves the image as the ONLY node with a
-  // node-selection on it: there is no text position to type at, and the
-  // next keystroke REPLACES the picture. Ensure a
-  // paragraph follows the image and put a text caret there — also what
-  // Word does after inserting a picture.
-  // A mid-paragraph insert already leaves the caret in the split-off rest
-  // of the paragraph; only a doc-level landing needs the paragraph check.
-  const { doc, selection, schema } = editor.state
-  const $after = doc.resolve(Math.min(selection.to, doc.content.size))
-  if (!$after.parent.isTextblock) {
-    const chain = editor.chain()
-    if ($after.nodeAfter?.isTextblock !== true && schema.nodes.docParagraph) {
-      chain.insertContentAt($after.pos, { type: 'docParagraph' })
-    }
-    chain.setTextSelection($after.pos + 1).run()
+/** a new picture in a line, no wider than its cell */
+function inlineImage(attrs: Record<string, unknown>, cell: PmNode | null): JSONContent {
+  const columns = (cell?.attrs.colwidth as number[] | null) ?? []
+  // Word's cell margins: 108 twips on each side
+  const room = columns.reduce((sum, width) => sum + width, 0) - 15
+  const [width, height] = [Number(attrs.imageWidthPx), Number(attrs.imageHeightPx)]
+  const scale = room > 0 ? Math.min(1, room / width) : 1
+  const widthPx = Math.max(1, Math.round(width * scale))
+  const heightPx = Math.max(1, Math.round(height * scale))
+  return {
+    type: 'docInlineImage',
+    attrs: {
+      dataUrl: attrs.imageDataUrl,
+      widthPx,
+      heightPx,
+      replace: attrs.genImage,
+      // the Picture tab edits a drawing; the save writes an SVG only into a drawing of its own
+      xml: attrs.imageSvg ? '' : newRunPictureXml({ widthPx, heightPx }),
+    },
   }
 }

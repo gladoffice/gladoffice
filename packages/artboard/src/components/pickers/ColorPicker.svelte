@@ -52,11 +52,11 @@
     onPattern?: (pattern: PatternFill | null) => void
     /** a procedural texture fill; with `onTexture` the picker offers the Texture tab */
     texture?: BackgroundImage | null
-    onTexture?: (image: BackgroundImage | null, transient?: boolean) => void
+    onTexture?: (image: BackgroundImage | null) => void
     /** a hand-drawn fill; with `onSketch` the picker offers the Sketch tab */
     sketch?: SketchFill | null
     /** `keep`: a shape that already has a hand-drawn fill keeps its own */
-    onSketch?: (sketch: SketchFill | null, transient?: boolean, keep?: boolean) => void
+    onSketch?: (sketch: SketchFill | null, keep?: boolean) => void
   } = $props()
 
   const gradient = $derived(isGradient(value) ? value : null)
@@ -212,6 +212,7 @@
           data-fill-tab={mode}
           class="tab"
           class:on={tab === mode}
+          aria-pressed={tab === mode}
           onclick={() => {
             // another kind of fill replaces the texture or the hand-drawn fill
             if (mode !== 'texture' && texture?.texture) onTexture?.(null)
@@ -221,7 +222,7 @@
               // a hachure fill with the defaults (or the one shown) for every selected shape
               // without one; the owner gives each a solid colour of its own so it draws
               // (utils/sketchFill.ts, sketchInk), and a shape that has one keeps it
-              onSketch?.(sketch ?? { style: 'hachure' }, false, true)
+              onSketch?.(sketch ?? { style: 'hachure' }, true)
             } else if (mode === 'texture') void switchToTexture()
             else if (mode === 'gradient') switchToGradient()
             else if (mode === 'pattern') switchToPattern()
@@ -282,6 +283,7 @@
           data-pattern-side={which}
           class="side"
           class:on={side === which}
+          aria-pressed={side === which}
           onclick={() => (side = which)}
         >
           <span class="chip" style:background={pattern[which]}></span>
@@ -353,6 +355,7 @@
           type="button"
           class="stop"
           class:on={i === stopIndex}
+          aria-pressed={i === stopIndex}
           style:background={s.color}
           onclick={() => (stopIndex = i)}
           title={t('Stop {n}', { n: i + 1 })}
@@ -405,6 +408,7 @@
         type="range"
         min="0"
         max="100"
+        aria-label={t('Position')}
         value={Math.round((gradient.stops[stopIndex]?.offset ?? 0) * 100)}
         class="slider artboard-range"
         oninput={(e) =>
@@ -418,6 +422,7 @@
         type="range"
         min="0"
         max="360"
+        aria-label={t('Angle')}
         value={gradient.angle}
         disabled={gradient.type === 'radial'}
         class="slider artboard-range"
@@ -428,6 +433,7 @@
         class="radial-toggle"
         data-command="picker.color.Radial"
         class:on={gradient.type === 'radial'}
+        aria-pressed={gradient.type === 'radial'}
         onclick={() => updateGradient({ type: gradient.type === 'radial' ? 'linear' : 'radial' })}
       >
         {t('Radial')}

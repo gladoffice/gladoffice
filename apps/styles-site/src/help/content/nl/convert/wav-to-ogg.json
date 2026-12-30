@@ -41,7 +41,7 @@
       "text": "Het geluid wordt geresampled naar 48 kHz."
     },
     {
-      "text": "Een mono-WAV wordt stereo; een WAV met meer dan twee kanalen behoudt de eerste twee."
+      "text": "Een mono-WAV wordt stereo. Surroundgeluid wordt naar stereo gemixt."
     },
     {
       "text": "Het geluid erin is Opus, niet Vorbis: controleer of je game-engine of speler Ogg Opus afspeelt."

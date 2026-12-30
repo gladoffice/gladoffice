@@ -569,7 +569,8 @@ export function executeWorkbookTool(
     case 'propose_operations': {
       let rawOps: unknown
       try {
-        rawOps = sheetOperationsForEngine(call.input.operations, deps.getActiveSheetInfo().sheets)
+        const info = deps.getActiveSheetInfo()
+        rawOps = sheetOperationsForEngine(call.input.operations, info.sheets, info.visuals)
       } catch (error) {
         return fail(t('aiToolPropose'), (error as Error).message)
       }

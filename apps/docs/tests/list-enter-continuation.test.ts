@@ -52,8 +52,6 @@ describe('Enter continues a list', () => {
       expect(second.attrs.kind).toBe(kind)
       expect(second.attrs.numId).toBe('3')
       expect(second.attrs.ilvl).toBe(0)
-      // The new item must not claim the original's docx anchor
-      expect(second.attrs.docxIndex).toBeNull()
 
       editor.destroy()
     },

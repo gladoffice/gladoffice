@@ -55,10 +55,10 @@
       "h2": "HTMLで発表する",
       "list": [
         {
-          "text": "次のスライド: Right arrow、Space、Page Down、Enter、またはページ右側をクリック。"
+          "text": "次のアニメーションまたはスライド: Right arrow、Space、Page Down、Enter、またはページの右側70%をクリック。"
         },
         {
-          "text": "前のスライド: Left arrow、Page Up、Backspace、またはページ左側をクリック。"
+          "text": "前のスライド: Left arrow、Page Up、Backspace、またはページの左側30%をクリック。"
         },
         {
           "text": "最初と最後のスライド: HomeとEnd。全画面: F。"

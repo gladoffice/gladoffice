@@ -131,13 +131,16 @@ export function docCharSpacePt(sections: SectionInfo[]): number | null {
 
 /** Column count of a section (w:cols w:num; covers equal and explicit-width columns) */
 export function sectionColumns(s: SectionInfo): number {
-  return Math.max(1, s.settings.columns ?? 1)
+  return s.oneColumn ? 1 : Math.max(1, s.settings.columns ?? 1)
 }
 
 /** Section column geometry (px). Equal-width columns divide evenly per w:cols
  *  w:space (default 720 twips); w:equalWidth="0" reads the explicit w:col
  *  width/space list (falling back to even division when the list is absent). */
-export function sectionColGeom(s: SectionInfo): {
+export function sectionColGeom(
+  s: SectionInfo,
+  bodyHeight?: number,
+): {
   cols: number
   /** first column's width — the uniform width when equalWidth */
   colWidthPx: number
@@ -149,14 +152,17 @@ export function sectionColGeom(s: SectionInfo): {
   gaps: number[]
 } {
   const set = s.settings
-  const contentW = twipsToPx(set.pageWidth - set.marginLeft - set.marginRight)
+  const vertical = sectionVertical(set)
+  const contentW = vertical
+    ? (bodyHeight ?? twipsToPx(set.pageHeight - set.marginTop - set.marginBottom))
+    : twipsToPx(set.pageWidth - set.marginLeft - set.marginRight)
   const cols = sectionColumns(s)
   const gapPx = twipsToPx(set.colSpace ?? 720)
   const even = cols > 1 ? (contentW - gapPx * (cols - 1)) / cols : contentW
   let equalWidth = true
   let widths = Array.from({ length: cols }, () => even)
   let gaps = Array.from({ length: Math.max(cols - 1, 0) }, () => gapPx)
-  if (cols > 1 && /<w:cols[^>]*w:equalWidth="(?:0|false)"/.test(s.sectPrXml ?? '')) {
+  if (!vertical && cols > 1 && /<w:cols[^>]*w:equalWidth="(?:0|false)"/.test(s.sectPrXml ?? '')) {
     const colsXml = /<w:cols\b[^>]*>([\s\S]*?)<\/w:cols>/.exec(s.sectPrXml ?? '')?.[1] ?? ''
     const list = Array.from(colsXml.matchAll(/<w:col\b([^>]*)\/?>/g), (m) => ({
       w: twipsToPx(parseInt(/w:w="(\d+)"/.exec(m[1])?.[1] ?? '0', 10)),
@@ -178,23 +184,38 @@ export function sectionBidi(s: SectionInfo): boolean {
   return /<w:bidi(?:\s*\/>|\s*>[\s\S]*?<\/w:bidi\s*>|\s+w:val="(?:1|true|on)"[^>]*\/?>)/i.test(xml)
 }
 
+/** Where a page's first column starts: at the right in a right-to-left section. */
+export function firstColumnDx(s: SectionInfo): number {
+  const { cols, widths, gaps } = sectionColGeom(s)
+  if (cols < 2 || !sectionBidi(s)) return 0
+  return [...widths, ...gaps].reduce((sum, w) => sum + w, 0) - widths[0]
+}
+
 /** Word's 0.5pt column rules, in page coordinates; shared by canvas and PDF preview. */
 export function columnSeparatorStyles(
   slice: PageSlice,
   sections: SectionInfo[],
   bodyTop: number,
+  bodyHeight?: number,
 ): string[] {
   const styles: string[] = []
   for (const [i, region] of (slice.regions ?? []).entries()) {
     const sec = sections[region.section]
     if (!sec || !/<w:cols\b[^>]*\bw:sep="(?:1|true)"/.test(sec.sectPrXml)) continue
-    const geom = sectionColGeom(sec)
+    const geom = sectionColGeom(sec, bodyHeight)
     const height = Math.min(region.height, (slice.regions?.[i + 1]?.top ?? Infinity) - region.top)
     const contentW = sectionPageBox(sec.settings).contentWidth
     let x = 0
     for (let c = 0; c < geom.cols - 1; c++) {
       x += geom.widths[c]
       const middle = x + geom.gaps[c] / 2
+      if (sectionVertical(sec.settings)) {
+        styles.push(
+          `position:absolute;pointer-events:none;left:${twipsToPx(sec.settings.marginLeft)}px;top:${bodyTop + middle}px;width:${contentW}px;border-top:0.5pt solid #000`,
+        )
+        x += geom.gaps[c]
+        continue
+      }
       const left =
         twipsToPx(sec.settings.marginLeft) + (sectionBidi(sec) ? contentW - middle : middle)
       styles.push(
@@ -229,7 +250,7 @@ export function columnLayoutSpecs(
   const splitOf = new Map<number, ColumnSplitShape & { widthPx: number }>()
   const colWidthsOf = (si: number) => {
     const sec = sections[Math.max(0, Math.min(si, sections.length - 1))]
-    if (!sec) return undefined
+    if (!sec || sectionVertical(sec.settings)) return undefined
     const geom = sectionColGeom(sec)
     return geom.cols > 1 ? geom.widths : undefined
   }
@@ -277,7 +298,7 @@ export function columnLayoutSpecs(
     }
     for (const region of slice.regions) {
       const sec = sections[Math.max(0, Math.min(region.section, sections.length - 1))]
-      if (!sec) continue
+      if (!sec || sectionVertical(sec.settings)) continue
       const geom = sectionColGeom(sec)
       const rtl = geom.cols > 1 && sectionBidi(sec)
       // left edge of each column (LTR): cumulative widths + gaps
@@ -468,6 +489,22 @@ export function blockInlineExtraPx(el: HTMLElement): number {
   return extra
 }
 
+/** The measured blocks and the ones the measuring skips as they have no height, such as
+ *  a picture in front of the text: those stand in a section all the same */
+function topLevelBlocks(blocks: BlockBox[], ends: ReadonlySet<Node | null>): BlockBox[] {
+  const measured = new Set(blocks.map((b) => b.el))
+  const flat: BlockBox[] = []
+  let ended = 0
+  for (const child of blocks.find((b) => b.el)?.el?.parentElement?.children ?? []) {
+    const el = child as HTMLElement
+    const section = ended
+    if (ends.has(el)) ended++
+    if (measured.has(el) || el.matches('.page-gap, .page-float-host, .page-float-carry')) continue
+    flat.push({ el, section, top: 0, height: 0 })
+  }
+  return [...blocks, ...flat]
+}
+
 /**
  * Per-block wrap widths and horizontal placement for documents whose sections
  * disagree on content width or side margins, e.g. a landscape section in a
@@ -476,10 +513,10 @@ export function blockInlineExtraPx(el: HTMLElement): number {
  * width and pads it by the FIRST section's margins (--page-pad), so a section
  * that disagrees needs both its own wrap width and an x offset back onto its
  * own left margin — otherwise every later page keeps the cover's margin-less
- * text column. Every block gets an explicit width (not just the differing
- * sections'): preview clones render into per-section wrap widths, so any
- * container-relative block would reflow there. Tables keep their inline min()
- * width and get the section geometry via --doc-content-w / --doc-margin-* instead.
+ * text column. Every top-level block, one of no height too, gets an explicit width
+ * (not just the differing sections'), as the canvas and every preview clone share one
+ * width, that of no section in particular. Tables and floats keep their own width and
+ * get the section geometry via --doc-content-w / --doc-margin-* instead.
  * Pages narrower than the shared paper (the widest section) are centered on it
  * like Word: their blocks carry that page offset as pageDx.
  */
@@ -488,6 +525,8 @@ export function sectionWidthSpecs(
   sections: SectionInfo[],
   geoms: SectionGeom[],
   paperW = paperWidthPx(sections),
+  /** as `measureBlocks` takes them */
+  ends: ReadonlySet<Node | null> = new Set(),
 ): ColumnBlockPlacement[] {
   const canvasW = geoms[0]?.contentWidth
   // the canvas pads by sections[0] (App.tsx's canvasSection): placement offsets
@@ -504,8 +543,8 @@ export function sectionWidthSpecs(
   }
   if (canvasW === undefined || !geoms.some((_, i) => differsAt(i))) return []
   const specs: ColumnBlockPlacement[] = []
-  for (const b of blocks) {
-    if (!b.el || b.floated) continue
+  for (const b of topLevelBlocks(blocks, ends)) {
+    if (!b.el) continue
     const si = Math.max(0, Math.min(b.section ?? 0, geoms.length - 1))
     const w = geoms[si]?.contentWidth
     if (w === undefined) continue
@@ -521,9 +560,9 @@ export function sectionWidthSpecs(
       marginLeftPx: set ? twipsToPx(set.marginLeft) : 0,
       marginRightPx: set ? twipsToPx(set.marginRight) : 0,
     }
-    // blocks with an own inline width (tables, textboxes) size themselves;
+    // floats and blocks with an own inline width (tables, textboxes) size themselves;
     // paragraphs get the section width minus their indent margins
-    if (!isTableBlock(b.el) && !b.el.style.width) {
+    if (!b.floated && !isTableBlock(b.el) && !b.el.style.width) {
       const cs = getComputedStyle(b.el)
       spec.widthPx = w - (parseFloat(cs.marginLeft) || 0) - (parseFloat(cs.marginRight) || 0)
     }
@@ -611,50 +650,6 @@ export function sectionCharSpaceSpecs(
 }
 
 /**
- * sectPr w:vAlign (center/bottom) page shifts: blocks of a vertically aligned
- * page translate down into the page's free space — purely visual, through the
- * same decoration channel as column placement (the page band already spans the
- * full page height, so shifted blocks stay inside their page). 'both'
- * (justified) keeps top alignment, as does a page where a block crosses either
- * boundary (shifting one half of a split block would tear it) and multi-column
- * pages.
- */
-export function vAlignShiftSpecs(
-  blocks: BlockBox[],
-  slices: PageSlice[],
-  sections: SectionInfo[],
-  geoms: SectionGeom[],
-): ColumnBlockPlacement[] {
-  const specs: ColumnBlockPlacement[] = []
-  if (!sections.some((s) => s.settings.vAlign === 'center' || s.settings.vAlign === 'bottom'))
-    return specs
-  for (const slice of slices) {
-    const va = sections[slice.section]?.settings.vAlign
-    if (va !== 'center' && va !== 'bottom') continue
-    // vertical-text pages: contentHeight is the sideways fill, not free vertical space
-    if (slice.regions || geoms[slice.section]?.vertical) continue
-    const colH = geoms[slice.section]?.contentHeight ?? 0
-    const free = colH - (slice.end - slice.start)
-    if (free < 1) continue
-    const dy = va === 'center' ? free / 2 : free
-    const page: ColumnBlockPlacement[] = []
-    let whole = true
-    for (const b of blocks) {
-      if (b.top + b.height <= slice.start + 0.5) continue
-      if (b.top >= slice.end - 0.5) break
-      if (b.top < slice.start - 0.5 || b.top + b.height > slice.end + 2) {
-        whole = false
-        break
-      }
-      if (!b.el || b.floated) continue
-      page.push({ el: b.el, dx: 0, dy })
-    }
-    if (whole) specs.push(...page)
-  }
-  return specs
-}
-
-/**
  * w:mirrorMargins: the canvas pads every page by the first section's odd-page
  * margins, so the blocks of even-numbered pages (displayed numbers, `nums`)
  * translate by outside − inside onto the swapped text column. Same visual
@@ -686,73 +681,6 @@ export function mirrorMarginSpecs(
 export function sectionVertical(set: SectionSettings | undefined): TextFlowDirection | undefined {
   const d = set?.textDirection
   return d === 'tbRl' || d === 'tbRlV' || d === 'btLr' ? d : undefined
-}
-
-/**
- * Where a block of a vertical-text page paints: `off` is its flow offset from
- * the page start (negative for a paragraph continued from the previous page),
- * `extentPx` its block-axis size. tbRl/tbRlV fill from the right edge, btLr from
- * the left; the translate lifts the block's flow position back to the page top.
- */
-export function verticalBlockShift(
-  mode: TextFlowDirection,
-  fillWidthPx: number,
-  off: number,
-  extentPx: number,
-): { dx: number; dy: number } {
-  return { dx: mode === 'btLr' ? off : fillWidthPx - off - extentPx, dy: 0 - off }
-}
-
-/**
- * Per-block placement for pages of vertical-text sections. Blocks are measured
- * horizontally at the line length (contentWidth) and paginated against the
- * sideways fill extent (contentHeight); on display each becomes a writing-mode
- * box as tall as the line length, translated to its sideways slot. The box's
- * flow footprint is trimmed back to the measured one via margin-bottom so the
- * page gap math stays that of a horizontal page (the last block also absorbs
- * the flow beyond the physical body height).
- */
-export function verticalTextSpecs(
-  blocks: BlockBox[],
-  slices: PageSlice[],
-  sections: SectionInfo[],
-  geoms: SectionGeom[],
-): ColumnBlockPlacement[] {
-  const specs: ColumnBlockPlacement[] = []
-  if (!sections.some((s) => sectionVertical(s.settings))) return specs
-  let bi = 0
-  for (const slice of slices) {
-    const si = Math.max(0, Math.min(slice.section, sections.length - 1))
-    const mode = sectionVertical(sections[si]?.settings)
-    const g = geoms[Math.min(si, geoms.length - 1)]
-    const lineLen = g?.contentWidth
-    if (!mode || !g || slice.regions || lineLen === undefined) {
-      while (bi < blocks.length && blocks[bi].top < slice.end - 0.5) bi++
-      continue
-    }
-    const page: BlockBox[] = []
-    while (bi < blocks.length && blocks[bi].top < slice.end - 0.5) {
-      const b = blocks[bi++]
-      if (b.el && !b.floated && b.top >= slice.start - 0.5) page.push(b)
-    }
-    const used = slice.end - slice.start
-    page.forEach((b, i) => {
-      const off = b.top - slice.start
-      const next = page[i + 1]
-      const marginBottomPx = next
-        ? next.top - b.top - lineLen
-        : Math.min(used, lineLen) - off - lineLen
-      specs.push({
-        el: b.el!,
-        // extras captured during measurement: with the writing-mode decoration
-        // applied, the physical margins no longer hold the indents
-        widthPx: Math.max(0, lineLen - (b.inlineExtraPx ?? blockInlineExtraPx(b.el!))),
-        ...verticalBlockShift(mode, g.contentHeight, off, b.height),
-        vertical: { mode, marginBottomPx, firstOnPage: i === 0 },
-      })
-    })
-  }
-  return specs
 }
 
 /**
@@ -803,7 +731,14 @@ export function sectionGeoms(
         // continuous section: force a page break if the page size differs from the previous section (e.g. landscape → portrait)
         const prev = sections[i - 1].settings
         const cur = s.settings
-        if (prev.pageWidth !== cur.pageWidth || prev.pageHeight !== cur.pageHeight) {
+        if (
+          prev.pageWidth !== cur.pageWidth ||
+          prev.pageHeight !== cur.pageHeight ||
+          sectionVertical(prev) !== sectionVertical(cur) ||
+          (sectionVertical(cur) &&
+            !colBreakStart &&
+            (cols > 1 || sectionColumns(sections[i - 1]) > 1))
+        ) {
           forceBreak = true
         }
       }
@@ -846,43 +781,8 @@ export function sectionGeoms(
 }
 
 /**
- * Live section list: when a non-final section's break paragraph (the block at
- * lastBlockIndex) has been deleted from the canvas, that section merges into the
- * next (content before a section break takes the following section's
- * page setup). This is derived and doesn't mutate the authoritative sections state,
- * so undoing the deletion restores naturally; readSections rebuilds after saving.
- */
-export function liveSections(
-  sections: SectionInfo[],
-  blocks: BlockBox[],
-  /** boundaries in the DOM but not in the block list (zero-height section-break chips) */
-  extraPresent?: Set<number>,
-  /** break paragraphs whose mark is a tracked deletion: Word's markup view drops the break */
-  trackedDeleted?: Set<number>,
-): SectionInfo[] {
-  if (sections.length <= 1) return sections
-  const present = new Set<number>(extraPresent)
-  for (const b of blocks) if (b.docxIndex !== undefined) present.add(b.docxIndex)
-  if (trackedDeleted) for (const i of trackedDeleted) present.delete(i)
-  const out: SectionInfo[] = []
-  let carryFirst: number | null = null
-  let changed = false
-  sections.forEach((s, i) => {
-    const first = carryFirst ?? s.firstBlockIndex
-    carryFirst = null
-    if (i < sections.length - 1 && !present.has(s.lastBlockIndex)) {
-      changed = true
-      carryFirst = first
-      return
-    }
-    out.push(first === s.firstBlockIndex ? s : { ...s, firstBlockIndex: first })
-  })
-  return changed ? out : sections
-}
-
-/**
- * Same section list by content: entries are identical objects, or (the merged
- * ones liveSections re-creates) objects whose own fields are all identical.
+ * Same section list by content: entries are identical objects, or (the new
+ * ones sectionsInText re-creates) objects whose own fields are all identical.
  * Lets a per-transaction memo keep its identity while a document streams in.
  */
 export function sameSectionInfos(a: readonly SectionInfo[], b: readonly SectionInfo[]): boolean {
@@ -897,19 +797,4 @@ export function sameSectionInfos(a: readonly SectionInfo[], b: readonly SectionI
     for (const k of keys) if (x[k] !== y[k]) return false
   }
   return true
-}
-
-/** Tag each block's owning section by the sections' block ranges (lastBlockIndex); new blocks without docxIndex inherit from the previous block */
-export function assignSections(blocks: BlockBox[], sections: SectionInfo[]): void {
-  const ends = sections.map((s) => s.lastBlockIndex)
-  let prev = 0
-  for (const block of blocks) {
-    let s = prev
-    if (block.docxIndex !== undefined) {
-      const i = ends.findIndex((end) => block.docxIndex! <= end)
-      s = i >= 0 ? i : ends.length - 1
-    }
-    block.section = s
-    prev = s
-  }
 }

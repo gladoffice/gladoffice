@@ -163,26 +163,6 @@ export const shownLyrics = (
 ): Lyric[] => (event.lyric ?? []).filter((l) => l.version === doc.lyrics?.default)
 
 /**
- * A copy of the score whose notes keep the default version's syllables alone: what an export
- * that writes one set of words (ABC) writes.
- */
-export function defaultLyricsOnly(doc: MusicDoc): MusicDoc {
-  if (!doc.lyrics) return doc
-  const copy = structuredClone(doc)
-  for (const event of scoreEvents(copy)) {
-    if (!event.lyric) continue
-    const shown = shownLyrics(event, copy)
-    if (shown.length) event.lyric = shown
-    else delete event.lyric
-  }
-  copy.lyrics = {
-    default: doc.lyrics.default,
-    versions: { [doc.lyrics.default]: doc.lyrics.versions[doc.lyrics.default]! },
-  }
-  return copy
-}
-
-/**
  * Gives a score made from loose events (a clipboard's) the versions its syllables name: those
  * of `from` (the song the events were copied from) as that song has them, its default the
  * default; any other of an unknown language; else the first one the default.
@@ -200,13 +180,12 @@ export function declareLyricVersions(doc: MusicDoc, from?: LyricVersions): void 
  * After an import that wrote each syllable's language tag as its `version` (`und` without
  * one) and its line number as its `verse`: one version per tag, case-insensitively (`DE` is
  * `de`), in the order they first appear; a tag this format does not take (`de-1901`) is a
- * version of its own in `und`, so its lines stay apart. With `renumber` (MusicXML) a
- * version's lines are its verses 1, 2 … in the order of their numbers; without (ABC, whose
- * `w:` lines are the verses already) they keep their numbers. A note's second syllable of a
+ * version of its own in `und`, so its lines stay apart. MusicXML line numbers become verses 1, 2 … in order.
+ * A note's second syllable of a
  * version and verse is dropped. The first version is the default; a score without syllables
  * gets no `lyrics`.
  */
-export function finishImportedLyrics(doc: MusicDoc, renumber = true): void {
+export function finishImportedLyrics(doc: MusicDoc): void {
   const lines = new Map<string, { lang: string; numbers: Set<number> }>()
   for (const event of scoreEvents(doc))
     for (const l of event.lyric ?? []) {
@@ -232,7 +211,7 @@ export function finishImportedLyrics(doc: MusicDoc, renumber = true): void {
   const verses = new Map(
     [...lines].map(([key, { numbers }]) => [
       key,
-      new Map([...numbers].sort((a, b) => a - b).map((n, i) => [n, renumber ? i + 1 : n])),
+      new Map([...numbers].sort((a, b) => a - b).map((n, i) => [n, i + 1])),
     ]),
   )
   for (const event of scoreEvents(doc)) {

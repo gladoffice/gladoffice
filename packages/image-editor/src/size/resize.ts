@@ -7,6 +7,7 @@ import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { blank, sample, type Layer, type Pixels } from '../pixels'
 import { keptBox, splitWhole, wholeBox, wholeLayer, type Fill, type Outside } from '../outside'
+import { resizeWith } from './map-texts'
 import { scaleShape, scaleSource } from './scale-sources'
 import { resizeNearest } from '../pixel/stroke'
 
@@ -79,9 +80,8 @@ export function resizeUniform(
   const sources = doc.layers.flatMap((layer) =>
     layer.text || layer.shape ? [{ layer, text: layer.text, shape: layer.shape }] : [],
   )
-  const last = doc.history.last
-  doc.resize(width, height, pixels, label)
-  if (!sources.length) return
+  const resize = () => doc.resize(width, height, pixels, label, undefined, true)
+  if (!sources.length) return resize()
   const scaled = sources.map(({ layer, text, shape }) => ({
     layer,
     text: text && scaleSource(text, k),
@@ -94,30 +94,9 @@ export function resizeUniform(
       else delete layer.shape
     }
   }
-  put(scaled)
   // back to the resize's own state: the texts as they were, the shapes rasterized
-  const sourcesStep = {
-    label,
-    bytes: 0,
-    undo: () => put(sources.map(({ layer, text }) => ({ layer, text, shape: undefined }))),
-    redo: () => put(scaled),
-  }
-  const resized = doc.history.last
-  // in a group (Smart Upscale, an AI batch) the group makes the steps one; else the resize's step
-  // takes the sources' change
-  if (!resized || resized === last) doc.record(sourcesStep)
-  else
-    doc.history.replaceLast({
-      ...resized,
-      undo: () => {
-        sourcesStep.undo()
-        resized.undo()
-      },
-      redo: () => {
-        resized.redo()
-        sourcesStep.redo()
-      },
-    })
+  const back = () => put(sources.map(({ layer, text }) => ({ layer, text, shape: undefined })))
+  resizeWith(doc, label, resize, () => put(scaled), back)
 }
 
 /**
@@ -198,5 +177,5 @@ export function imageSize(
   const resize = scaling(doc, width, height, resample)
   if (ofRatio(doc.width, ratio) === width && ofRatio(doc.height, ratio) === height)
     resizeUniform(doc, width, height, resize, 'imageSize', ratio[0] / ratio[1])
-  else doc.resize(width, height, resize, 'imageSize')
+  else doc.resize(width, height, resize, 'imageSize', undefined, true)
 }

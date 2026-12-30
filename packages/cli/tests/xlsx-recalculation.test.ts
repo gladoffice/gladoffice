@@ -27,6 +27,44 @@ const FULL_CALC = /<calcPr\b[^>]*\bfullCalcOnLoad="1"/
 const formulaCellsOf = (xml: string) =>
   (xml.match(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g) ?? []).filter((c) => /<f[\s/>]/.test(c))
 
+it('aggregates count comparisons and skip logical cells', async () => {
+  const file = await book(tempDir(), [
+    [
+      true,
+      '=SUM(B2>5,5,A1)',
+      '=AVERAGE(B2>5,5,A1)',
+      '=MAX(B2>5,0)',
+      '=MIN(B2>5,5,A2)',
+      '=COUNT(B2>5,A1)',
+      '=PRODUCT(B2<5,5,A1)',
+    ],
+    [false, 6],
+  ])
+  const read = await run(['sheet', 'read', file, '--range', 'B1:G1', '--json'])
+  expect(read.json().detail.rows).toEqual([[6, 3, 1, 1, 1, 0]])
+})
+
+it('sheet read sums a range that names the same sheet at both ends', async () => {
+  const file = await book(tempDir(), [[1, '=SUM(table!A1:table!A3)'], [2], [3]])
+  const read = await run(['sheet', 'read', file, '--range', 'B1:B1', '--json'])
+  expect(read.json().detail.rows).toEqual([[6]])
+})
+
+it('sheet read computes formulas without a styles part', async () => {
+  const file = await book(tempDir(), [[4, '=A1*3']])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  zip.remove('xl/styles.xml')
+  for (const part of ['[Content_Types].xml', 'xl/_rels/workbook.xml.rels']) {
+    const xml = await zip.file(part)!.async('string')
+    zip.file(part, xml.replace(/<(?:Override|Relationship) [^>]*styles\.xml"[^>]*\/>/, ''))
+  }
+  const bytes = await zip.generateAsync({ type: 'nodebuffer' })
+  writeFileSync(file, bytes)
+  const read = await run(['sheet', 'read', file, '--range', 'A1:B1', '--json'])
+  expect(read.json().detail.rows, read.stdout).toEqual([[4, 12]])
+  expect(readFileSync(file)).toEqual(bytes)
+})
+
 // docs/spec/editors/spreadsheet.md, Formula results in the saved file: no engine value is
 // ever written into <v>; a batch that changes values leaves every formula without one
 it('sheet apply leaves every formula without a value and sets fullCalcOnLoad', async () => {
@@ -200,6 +238,26 @@ it('a style-only apply keeps every stored value', async () => {
   expect(detail.cached_values).toBe(true)
   expect(formulaCellsOf(await part(file, name))).toEqual(before)
   expect((await cells(file, name)).get('D1')).toEqual({ formula: 'A1+1', value: 99 })
+})
+
+const set = (address: string, value: string) => ({
+  op: 'setCell',
+  sheet: 'table',
+  address,
+  value,
+})
+
+it('a written formula that fills more cells is saved as a dynamic array', async () => {
+  const file = await book(tempDir(), [[2], [3]])
+  await apply(file, [
+    set('C1', '=A1:A2*2'),
+    set('D1', '=SUM(A1:A2)*2'),
+    set('E1', '=LAMBDA(a,SUM(a))(A1:A3)'),
+  ])
+  const xml = await part(file, 'xl/worksheets/sheet1.xml')
+  expect(xml).toContain('<c r="C1" cm="1"><f t="array" ref="C1">A1:A2*2</f>')
+  expect(xml).toContain('<f>SUM(A1:A2)*2</f>')
+  expect(xml).not.toContain('r="E1" cm=')
 })
 
 it('a manual-calculation workbook gets the manual_calculation note', async () => {
@@ -545,7 +603,7 @@ async function engineGapBook(): Promise<string> {
             [
               '=SUM(Jan:Feb!A2)',
               '=SUM(OFFSET(A5,0,0,-2,1))',
-              '=AGGREGATE(9,0,A4:A5)',
+              '=AGGREGATE(14,0,A4:A5*1,1)',
               '=A1*2',
               '=E4+1',
             ],
@@ -559,7 +617,7 @@ async function engineGapBook(): Promise<string> {
     }),
   )
   expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
-  await storeResults(file, SUMMARY, { A1: 10, B1: 60, C1: 60, D1: 20, E1: 2 })
+  await storeResults(file, SUMMARY, { A1: 10, B1: 60, C1: 40, D1: 20, E1: 2 })
   return file
 }
 const SUMMARY = 'xl/worksheets/sheet3.xml'
@@ -569,7 +627,7 @@ it("an unrelated apply never turns Excel's stored result into an engine value", 
   const grid = await cells(file, SUMMARY)
   expect(grid.get('A1')).toEqual({ formula: 'SUM(Jan:Feb!A2)', value: null })
   expect(grid.get('B1')).toEqual({ formula: 'SUM(OFFSET(A5,0,0,-2,1))', value: null })
-  expect(grid.get('C1')).toEqual({ formula: '_xlfn.AGGREGATE(9,0,A4:A5)', value: null })
+  expect(grid.get('C1')).toEqual({ formula: '_xlfn.AGGREGATE(14,0,A4:A5*1,1)', value: null })
   expect(grid.get('D1')).toEqual({ formula: 'A1*2', value: null })
   expect(grid.get('E1')).toEqual({ formula: 'E4+1', value: null })
   expect(detail.warnings ?? []).toEqual([])
@@ -657,8 +715,8 @@ it('sheet check warns, not errs, on an error only the local engine computes', as
 it('sheet check does not take a result that hides what the engine cannot compute', async () => {
   const file = await book(tempDir(), [[1], [2]])
   const formulas = {
-    C1: '=IFERROR(AGGREGATE(9,0,A1:A2),0)',
-    C2: '=1/IFERROR(AGGREGATE(9,0,A1:A2),0)',
+    C1: '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
+    C2: '=1/IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
     C3: '=1/COUNT(FOOBARFN(A1))',
     C4: '=1/IFERROR(SUM(table:table!A9),0)',
     C5: '=IFERROR(1/A9,0)',
@@ -682,7 +740,27 @@ it('sheet check does not take a result that hides what the engine cannot compute
   expect(of('formula_error').map((i) => i.path)).toEqual(['table!C6'])
 })
 
-it('sheet check reads only the cells of formulas without a stored result', async () => {
+it('sheet check does not take the result of a formula that reads one the engine cannot compute', async () => {
+  const file = await book(tempDir(), [
+    [
+      1,
+      '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
+      '=1/B1',
+      '=IF(B1=5,1,2)',
+      '=1/A9',
+      '=IF(TRUE,1,B1)',
+      '=SUM(A:A)',
+    ],
+  ])
+  const { issues } = (await run(['sheet', 'check', file, '--json'])).json().detail as {
+    issues: { code: string; path: string; context?: string }[]
+  }
+  const of = (code: string) => issues.filter((i) => i.code === code)
+  expect(of('formula_not_evaluated').map((i) => i.context)).toEqual(['B1, C1, D1, F1'])
+  expect(of('formula_error').map((i) => i.path)).toEqual(['table!E1'])
+})
+
+it('sheet check reads runs of adjacent cells, never the rectangle around them', async () => {
   const { rowRuns } = await import('../src/formats/xlsx-formulas')
   expect(
     rowRuns([
@@ -870,4 +948,113 @@ it("a gladsheet with a stale cache sidecar converts with the engine's values", a
     formula: 'A1*2',
     value: 10,
   })
+})
+
+it('CSV keeps 1904 dates through an extension and an edit', async () => {
+  const dir = tempDir()
+  const file = await book(dir, [[42735]])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const xml = await part(file, 'xl/workbook.xml')
+  zip.file(
+    'xl/workbook.xml',
+    xml
+      .replace(/<workbookPr\b[^>]*\/>/, '')
+      .replace('<sheets>', '<workbookPr date1904="true"/><sheets>')
+      .replace(
+        '</workbook>',
+        '<extLst><ext uri="test" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:workbookPr chartTrackingRefBase="1"/></ext></extLst></workbook>',
+      ),
+  )
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  await apply(file, [
+    { op: 'formatRange', range: 'A1:A2', format: { numberFormat: 'yyyy-mm-dd' } },
+    { op: 'setCell', address: 'A2', value: 42736 },
+  ])
+  const out = join(dir, 'dates.csv')
+  expect((await run(['convert', file, '--to', 'csv', '--out', out])).code).toBe(0)
+  expect(readFileSync(out, 'utf8').trim().split(/\r?\n/)).toEqual(['2021-01-01', '2021-01-02'])
+})
+
+it('an edit computes named table totals and leaves no old result of other names', async () => {
+  const file = await book(tempDir(), [['Amount', '=Revenue*2', '=OtherTotal'], [10], [15]])
+  await apply(file, [
+    { op: 'addTable', range: 'A1:A3', name: 'Sales' },
+    { op: 'addDefinedName', name: 'Revenue', ref: 'SUM(Sales[Amount])' },
+    { op: 'addDefinedName', name: 'OtherTotal', ref: 'AGGREGATE(9,0,Sales[Amount])' },
+  ])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const workbook = 'xl/workbook.xml'
+  zip.file(
+    workbook,
+    (await part(file, workbook)).replace(
+      '<definedName name="Revenue"',
+      '<definedName name="Revenue">table!$A$2</definedName><definedName localSheetId="0" name="Revenue"',
+    ),
+  )
+  const path = 'xl/worksheets/sheet1.xml'
+  zip.file(
+    path,
+    (await part(file, path))
+      .replace('<f>Revenue*2</f>', '$&<v>50</v>')
+      .replace('<f>OtherTotal</f>', '$&<v>25</v>'),
+  )
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  await apply(file, [{ op: 'setCell', address: 'A2', value: 20 }])
+  const saved = await cells(file, path)
+  expect.soft(saved.get('B1')).toEqual({ formula: 'Revenue*2', value: null })
+  expect.soft(saved.get('C1')).toEqual({ formula: 'OtherTotal', value: null })
+  const read = await run(['sheet', 'read', file, '--range', 'B1:C1', '--json'])
+  expect(read.json().detail.rows).toEqual([[70, '#NAME?']])
+})
+
+it('sheet read names held 3D cells and keeps stored results', async () => {
+  const file = await book(tempDir(), [
+    [1, '=COUNT(table:Last!A1)', '=SUM(table:Last!A1)', '=STDEV(A1:A2)'],
+    [2],
+  ])
+  await apply(file, [
+    { op: 'addSheet', name: 'Middle' },
+    { op: 'addSheet', name: 'Last' },
+    { op: 'setCell', sheet: 'Middle', address: 'A1', value: 25 },
+    { op: 'setCell', sheet: 'Last', address: 'A1', value: 5 },
+  ])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const path = 'xl/worksheets/sheet1.xml'
+  const xml = await zip.file(path)!.async('string')
+  zip.file(path, xml.replace('COUNT(table:Last!A1)</f>', 'COUNT(table:Last!A1)</f><v>3</v>'))
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  const read = await run(['sheet', 'read', file, '--range', 'B1:C1', '--json'])
+  expect(read.json().detail.rows).toEqual([[3, null]])
+  expect(messages(read.json().warnings, 'formula_not_evaluated')).toMatch(/B1.*C1/)
+  await apply(file, [{ op: 'setCell', address: 'A2', value: 3 }])
+  expect((await cells(file, path)).get('D1')?.formula).toBe('STDEV(A1:A2)')
+})
+
+it('sheet read leaves a formula the engine cannot read blank and names it', async () => {
+  const file = await book(tempDir(), [[1, 2, '=SUM((A1,B1))', '=A1+B1']])
+  const read = await run(['sheet', 'read', file, '--range', 'C1:D1', '--json'])
+  expect(read.json().detail.rows).toEqual([[null, 3]])
+  expect(messages(read.json().warnings, 'formula_not_evaluated')).toMatch(/^C1:/)
+})
+
+it('sheet check accepts a relative name in a calculated workbook', async () => {
+  const file = await book(tempDir(), [[7.5], [8, '=HOURS_PER_DAY*7.5']])
+  await apply(file, [{ op: 'addDefinedName', name: 'HOURS_PER_DAY', ref: 'table!$A1' }])
+  const result = await run(['sheet', 'check', file, '--json'])
+  expect(result.json().detail.issues.map((issue: { code: string }) => issue.code)).not.toContain(
+    'formula_not_evaluated',
+  )
+})
+
+it('convertToValues freezes YEAR in a 1904 workbook', async () => {
+  const file = join(tempDir(), 'timesheet.xlsx')
+  writeFileSync(
+    file,
+    readFileSync(new URL('../../../fixtures/sheets/30-date-system-1904.xlsx', import.meta.url)),
+  )
+  await apply(file, [
+    { op: 'setFormula', sheet: 'Timesheet', address: 'H1', formula: '=YEAR(43100)' },
+  ])
+  await apply(file, [{ op: 'convertToValues', sheet: 'Timesheet', range: 'H1' }])
+  expect((await cells(file, 'xl/worksheets/sheet1.xml')).get('H1')).toEqual({ value: 2022 })
 })

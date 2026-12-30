@@ -134,7 +134,7 @@ describe('Sheets over MCP', () => {
     expect(read.rows[6][0]).toBe('=not a formula')
     expect(read.formats.A1).toMatchObject({ bold: true })
     const chart = read.features.charts[0]
-    expect(chart).toMatchObject({ id: 'visual-1', title: 'By quarter' })
+    expect(chart).toMatchObject({ id: expect.stringMatching(/^v1-/), title: 'By quarter' })
 
     // the chart id sheet_read lists is what editChart takes
     await ok('sheet_apply', {
@@ -241,7 +241,7 @@ describe('Slides over MCP', () => {
       ops: [{ op: 'setTransition', target: { slide: 0 }, kind: 'slide' }],
     })
     expect(slide.isError).toBe(true)
-    expect(slide.text).toContain('unknown kind \\"slide\\"')
+    expect(slide.text).toContain('needs \\"kind\\": one of [')
 
     const audit = (await ok('slides_audit', { file: pptx })).detail
     expect(audit.counts.error).toBe(0)

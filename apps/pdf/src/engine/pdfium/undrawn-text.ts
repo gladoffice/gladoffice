@@ -6,8 +6,11 @@
  */
 import type { PdfDocument } from './document';
 import { readUtf16 } from './memory';
+import type { RGB } from './annot-fields';
 
-export interface UndrawnText {
+export type UndrawnText =
+  FieldText | { pageIndex: number; text: string; layout: 'stamp'; color: RGB; typed: true };
+interface FieldText {
   pageIndex: number;
   /** The text shown; for `rows` a list's labels, from the first one in view. */
   text: string | string[];

@@ -198,18 +198,18 @@ function bodyBytes(part: Part): Uint8Array {
 
 function children(part: Part, boundary: string): Part[] {
   const parts: Part[] = []
-  const lines = part.body.split(/\r?\n/)
   const sep = `--${boundary}`
-  let current: string[] | null = null
-  for (const line of lines) {
-    const trimmed = line.trimEnd()
-    if (trimmed === sep || trimmed === `${sep}--`) {
-      if (current) parts.push(splitPart(current.join('\r\n')))
-      if (trimmed !== sep) return parts
-      current = []
-    } else current?.push(line)
+  let start: number | undefined
+  for (const match of part.body.matchAll(/^--[^\n]*\n?/gm)) {
+    const line = match[0].trimEnd()
+    if (line !== sep && line !== `${sep}--`) continue
+    // Only the line break before the delimiter belongs to it (RFC 2046, 5.1.1).
+    if (start !== undefined)
+      parts.push(splitPart(part.body.slice(start, match.index).replace(/\r?\n$/, '')))
+    if (line !== sep) return parts
+    start = match.index + match[0].length
   }
-  if (current) parts.push(splitPart(current.join('\r\n')))
+  if (start !== undefined) parts.push(splitPart(part.body.slice(start)))
   return parts
 }
 

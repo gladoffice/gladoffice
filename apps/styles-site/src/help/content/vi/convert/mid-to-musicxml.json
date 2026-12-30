@@ -47,13 +47,13 @@
       "text": "Trường độ được viết bằng giá trị lớn nhất có thể, nối qua phách và vạch nhịp khi cần."
     },
     {
-      "text": "Tệp không có hóa biểu được viết ở Đô trưởng. MusicXML xuất gọi mọi nốt phím đen bằng dấu thăng, ví dụ La thăng thay Si giáng."
+      "text": "Tệp không có hóa biểu được viết ở Đô trưởng. Nốt được viết theo giọng."
     },
     {
-      "text": "Trống bass, snare và hi-hat từ kênh trống được viết thành nốt; trống khác không nhập."
+      "text": "Trống bass, snare, hi-hat, tom, chũm chọe và các bộ gõ khác được viết thành nốt."
     },
     {
-      "text": "Khóa nhạc, nhóm móc và hướng đuôi nốt để chương trình soạn nhạc chọn."
+      "text": "Tệp có kèm khóa nhạc. Nhóm móc và hướng đuôi nốt để chương trình soạn nhạc chọn."
     }
   ],
   "sections": [

@@ -22,6 +22,7 @@ import {
   createImageObject,
   createRectObject,
   createTextObjects,
+  isLatin1,
   objectsBounds,
   type Base14,
   type ImageSource,
@@ -509,7 +510,6 @@ function applyQuads(doc: PdfDocument, annot: number, quads: Rect[]): void {
   });
 }
 
-/** Built-in stamp look: rounded frame + bold text in the stamp colour. */
 function buildTextStamp(
   doc: PdfDocument,
   pageIndex: number,
@@ -529,30 +529,33 @@ function buildTextStamp(
   });
   if (!m.FPDFAnnot_AppendObject(annot, frame))
     throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
-  // Size the text to fit the frame with some padding.
-  let size = h * 0.55;
-  let objects = createTextObjects(
-    doc,
-    text,
-    { font, size, color: stroke },
-    { x: 0, y: 0, anchor: 'left' },
-  );
+  if (!isLatin1(text)) {
+    doc.undrawnText.set(m.EPDFAnnot_GetObjectNumber(annot), {
+      pageIndex,
+      text,
+      layout: 'stamp',
+      color,
+      typed: true,
+    });
+    return;
+  }
+  const style = { font, size: h * 0.55, color: stroke };
+  let objects = createTextObjects(doc, text, style, { x: 0, y: 0, anchor: 'left' });
   if (objects.length) {
     const bounds = objectsBounds(doc, objects);
     const width = bounds.right - bounds.left;
     for (const obj of objects) m.FPDFPageObj_Destroy(obj);
-    if (width > 0) size = Math.min(size, (size * (w - 16)) / width);
-    objects = createTextObjects(
-      doc,
-      text,
-      { font, size, color: stroke },
-      { x: rect.left + w / 2, y: rect.bottom + h / 2, anchor: 'center', vertical: 'middle' },
-    );
+    if (width > 0) style.size *= Math.min(1, (w - 16) / width);
+    objects = createTextObjects(doc, text, style, {
+      x: rect.left + w / 2,
+      y: rect.bottom + h / 2,
+      anchor: 'center',
+      vertical: 'middle',
+    });
     for (const obj of objects)
       if (!m.FPDFAnnot_AppendObject(annot, obj))
         throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
   }
-  void pageIndex;
 }
 
 /** Create an annotation on a page. Returns its index. */
@@ -705,15 +708,8 @@ export function createAnnotation(
           if (spec.name === undefined) setStr(doc, annot, 'Name', '#Image');
         } else {
           const text = spec.text ?? 'DRAFT';
-          buildTextStamp(
-            doc,
-            pageIndex,
-            annot,
-            r,
-            text,
-            spec.stampColor ?? { r: 200, g: 0, b: 0 },
-            spec.font ?? 'Helvetica-Bold',
-          );
+          const color = spec.stampColor ?? { r: 200, g: 0, b: 0 };
+          buildTextStamp(doc, pageIndex, annot, r, text, color, spec.font ?? 'Helvetica-Bold');
           setStr(doc, annot, 'Name', `#${text.replace(/\s+/g, '')}`);
         }
         break;

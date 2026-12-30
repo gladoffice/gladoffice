@@ -25,6 +25,20 @@ const texts = (editor: Editor) => {
   return out
 }
 
+it('whole words include combining marks on either side of a match', () => {
+  for (const [prefix, mark] of [
+    ['ق', 'ِ'],
+    ['ב', 'ְ'],
+    ['ก', 'ิ'],
+    ['क', 'ि'],
+  ] as const) {
+    const editor = editorWith(`<p>${prefix}${mark}بل بل${mark} بل</p>`)
+    executeOps(editor, [{ op: 'findReplace', find: 'بل', replace: 'لكن', wholeWord: true }])
+    expect(texts(editor)).toEqual([`${prefix}${mark}بل بل${mark} لكن`])
+    editor.destroy()
+  }
+})
+
 it('findReplace wholeWord replaces only whole words', () => {
   const editor = editorWith('<p>cat catalog cat.</p>')
   const done = executeOps(editor, [
@@ -33,6 +47,24 @@ it('findReplace wholeWord replaces only whole words', () => {
   expect(done.ok, JSON.stringify(done)).toBe(true)
   expect(texts(editor)).toEqual(['dog catalog dog.'])
   editor.destroy()
+})
+
+it('findReplace keeps a comment that starts inside its match', () => {
+  for (const [replace, commented] of [
+    ['dog', 'dog sat'],
+    ['', ' sat'],
+  ] as const) {
+    const editor = editorWith('<p>A big cat sat down</p>')
+    const { comment } = editor.schema.marks
+    editor.view.dispatch(editor.state.tr.addMark(7, 14, comment!.create({ ids: '1' })))
+    executeOps(editor, [{ op: 'findReplace', find: 'big cat', replace }])
+    const held: string[] = []
+    editor.state.doc.descendants((node) => {
+      if (node.marks.some((mark) => mark.type === comment)) held.push(node.text!)
+    })
+    expect(held.join('')).toBe(commented)
+    editor.destroy()
+  }
 })
 
 it('findReplace on a selection inside a table cell changes that cell only', () => {
@@ -55,7 +87,10 @@ it('findReplace on a selection inside a table cell changes that cell only', () =
   }
 })
 
-it('findReplace refuses a selection of several table cells and changes nothing', () => {
+it.each([
+  { op: 'findReplace', find: 'TBD', replace: 'done' },
+  { op: 'changeCase', mode: 'lower' },
+])('$op refuses a selection of several table cells and changes nothing', (op) => {
   const editor = editorWith(
     '<table><tbody><tr><td><p>TBD</p></td><td><p>TBD</p></td></tr></tbody></table>',
   )
@@ -66,9 +101,7 @@ it('findReplace refuses a selection of several table cells and changes nothing',
   editor.view.dispatch(
     editor.state.tr.setSelection(CellSelection.create(editor.state.doc, cells[0]!, cells[1]!)),
   )
-  const done = executeOps(editor, [
-    { op: 'findReplace', find: 'TBD', replace: 'done', target: { scope: 'selection' } },
-  ])
+  const done = executeOps(editor, [{ ...op, target: { scope: 'selection' } }])
   expect(done.ok).toBe(false)
   expect(JSON.stringify(done)).toContain('several table cells')
   expect(editor.state.doc.textContent).toBe('TBDTBD')

@@ -27,7 +27,7 @@
       "text": "L’aspect du dessin tel que votre navigateur le rend."
     },
     {
-      "text": "Les dimensions indiquées par la largeur et la hauteur du SVG, jusqu’à 4096 pixels sur le côté le plus long."
+      "text": "Les dimensions du SVG, jusqu’à ces limites. Chrome et Edge sur ordinateur : 8192 px par côté, 50 mégapixels au total. Ailleurs : 4096 px par côté."
     },
     {
       "text": "Les modifications ajoutées dans l’application Image, comme un calque de fond coloré."
@@ -62,7 +62,7 @@
     },
     {
       "q": "Quelles seront les dimensions du JPG ?",
-      "a": "La largeur et la hauteur indiquées dans le SVG, jusqu’à 4096 pixels sur le côté le plus long. Image › Taille de l’image… permet de les modifier après l’ouverture du SVG, mais les pixels agrandis perdent leur netteté ; pour un grand JPG net, augmentez d’abord la largeur et la hauteur dans le SVG."
+      "a": "La taille définie dans le SVG, dans les limites ci-dessus. Image › Taille de l’image… permet de la modifier après l’ouverture du SVG, mais les pixels agrandis perdent leur netteté ; pour un grand JPG net, augmentez d’abord la largeur et la hauteur dans le SVG."
     }
   ],
   "related": [

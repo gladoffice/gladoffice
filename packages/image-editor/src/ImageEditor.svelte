@@ -1,5 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts" module>
+  import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
+
+  const column = lazyPart(() => import('./editor/LayersColumn.svelte'))
   type InertWalk = typeof import('./editor/inert-except').inertExcept
   let inertWalk: InertWalk | undefined
 </script>
@@ -28,7 +31,6 @@
   } from './editor/commands'
   import { closeDialog, makeContext, runCommand } from './editor/context'
   import { escape as escapeNow, keyHandlers } from './editor/keys'
-  import LayersColumn from './editor/LayersColumn.svelte'
   import OptionsBar from './editor/OptionsBar.svelte'
   import {
     onContextMenu,
@@ -355,7 +357,11 @@
   })
 
   /** the command search's adapter (docs/spec/command-search.md), loaded on use */
-  export const search = async () => (await (await loadOnUse()).commandSearch()).source(ed)
+  export const search = async () => {
+    // Search reads layer commands from the rendered column.
+    const [adapter] = await Promise.all([loadOnUse().then((m) => m.commandSearch()), column.load()])
+    return adapter.source(ed)
+  }
 
   /** runs a menu command by its id, as its menu row does (the tab's library button: libraryInsert) */
   export function command(id: string) {
@@ -368,6 +374,7 @@
     return ed.queue.input(() => escapeNow(ed))
   }
 
+  const LayersColumn = $derived(column.need())
   const layersId = $props.id()
 
   // the popup takes the focus: its current row, else its first
@@ -564,7 +571,11 @@
           />{/await}
       {/if}
     </div>
-    <LayersColumn {ed} id={layersId} hasOpenPicture={Boolean(openPicture)} />
+    {#if LayersColumn}
+      <LayersColumn {ed} id={layersId} hasOpenPicture={Boolean(openPicture)} />
+    {:else}
+      <div class="pe-column-space"></div>
+    {/if}
   </div>
   <StatusBar {ed} {layersId} />
 
@@ -732,7 +743,14 @@
   .pe-root :global(.pe-primary:hover:not(:disabled)) {
     background: var(--accent-dark);
   }
+  /* Fit the picture to the final viewport before Layers arrives. */
+  @media (width > 640px) {
+    .pe-column-space {
+      flex: 0 0 var(--pe-column-width);
+    }
+  }
   .pe-body {
+    --pe-column-width: 224px;
     flex: 1;
     min-height: 0;
     display: flex;
@@ -793,7 +811,8 @@
   }
   .pe-notices {
     position: absolute;
-    inset-inline-start: 50%;
+    /* not inset-inline-start: the translate below has one direction in every language */
+    left: 50%;
     bottom: 12px;
     transform: translateX(-50%);
     display: flex;

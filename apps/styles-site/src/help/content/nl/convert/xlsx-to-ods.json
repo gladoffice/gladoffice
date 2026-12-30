@@ -19,7 +19,7 @@
     },
     {
       "title": "Het bestand opslaan",
-      "text": "Kies waar je wilt opslaan. De eerste keer wordt de converter gedownload (ongeveer 35 MB). Het tabblad werkt vervolgens aan de `.ods` en Opslaan blijft `.ods` schrijven."
+      "text": "Kies waar je wilt opslaan. De eerste keer wordt de converter gedownload (ongeveer 35 MB). Opslaan als schrijft een kopie. Opslaan werkt nog steeds de oorspronkelijke XLSX bij."
     }
   ],
   "kept": [

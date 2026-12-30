@@ -49,7 +49,7 @@
     {
       "glyph": "image-minus",
       "title": "Supprimer les arrière-plans et modifier les images",
-      "text": "Sélectionnez une image et choisissez Format de l’image › **Supprimer l’arrière-plan**. **Supprimer en un clic** repère le sujet avec U²-Net, un petit modèle d’IA exécuté sur votre appareil, et rend le reste transparent. **Par couleur** supprime la couleur sur laquelle vous cliquez. Le modèle (environ 5 Mo) se télécharge une fois depuis le site de GladOffice et fonctionne ensuite hors ligne. **Modifier l’image** ouvre l’image dans l’[application Image](apps/image) par-dessus la page."
+      "text": "Sélectionnez une image et choisissez Format de l’image › **Supprimer l’arrière-plan** : **Supprimer en un clic** repère le sujet avec U²-Net, un petit modèle d’IA exécuté sur votre appareil, et rend le reste transparent ; **Par couleur** supprime la couleur sur laquelle vous cliquez. L’outil télécharge une fois environ 5 ou 7 Mo depuis le site de GladOffice, puis fonctionne hors ligne. **Modifier l’image** ouvre l’image dans l’[application Image](apps/image) par-dessus la page."
     },
     {
       "glyph": "highlighter",
@@ -82,13 +82,13 @@
       "h2": "Ouverture des fichiers Word",
       "paragraphs": [
         "L’application Document effectue elle-même la mise en page dans votre navigateur. Les sauts de page peuvent différer de Word, surtout si une police du document manque sur votre appareil.",
-        "Les polices Office manquantes, dont Calibri et Cambria, sont remplacées à l’affichage par des polices de même largeur. La liste propose les polices de GladOffice, au rendu identique sur tous les ordinateurs, ainsi que celles installées sur votre appareil."
+        "Les polices Calibri et Cambria manquantes ont des substituts de même largeur. D’autres substituts peuvent avoir une largeur différente. La liste propose les polices de GladOffice, au rendu identique sur tous les ordinateurs, ainsi que les polices installées sur votre appareil."
       ]
     },
     {
       "h2": "Enregistrement et exportation",
       "paragraphs": [
-        "Fichier › Exporter en PDF et Imprimer écrivent les pages exactement comme dans l’aperçu. Un document de 38 pages s’exporte en PDF en environ cinq secondes sur un ordinateur au repos.",
+        "Fichier › Exporter en PDF et Imprimer écrivent les pages exactement comme dans l’aperçu.",
         "Les titres de niveaux 1 à 6 deviennent des signets imbriqués par niveau et visibles à l’ouverture du PDF. Les titres des tableaux, zones de texte, en-têtes et pieds de page ne créent pas de signets. En conversion par lots, désactivez-les dans Paramètres › **Signets à partir des titres**.",
         "Une image SVG est enregistrée comme dans Word : le dessin est accompagné d’une copie PNG pour les anciens logiciels. Un SVG animé s’affiche comme une image fixe.",
         "Seuls les formats Word conservent le mot de passe. Si vous enregistrez un fichier protégé dans un autre format, sa copie ne sera pas protégée ; l’application vous en avertit."

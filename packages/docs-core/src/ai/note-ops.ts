@@ -2,7 +2,6 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import type { Transaction } from '@tiptap/pm/state'
 import type { NoteInfo, NoteRun } from '@gladoffice/docx-engine'
 import { findComposed } from '@gladoffice/platform/composed-text'
 import { posAfterText } from './after-text'
@@ -104,17 +103,15 @@ export interface NoteAnchor {
 /** in-text reference marks keyed "kind:id", in document order */
 export function noteAnchors(doc: PmNode): Map<string, NoteAnchor> {
   const out = new Map<string, NoteAnchor>()
-  const count: Record<NoteKind, number> = { footnote: 0, endnote: 0 }
   let index = 0
   doc.forEach((block, offset) => {
     block.descendants((node, pos) => {
       if (node.type.name !== 'docNoteRef') return true
       const kind = node.attrs.kind as NoteKind
-      count[kind]++
       out.set(`${kind}:${node.attrs.id}`, {
         blockIndex: index,
         pos: offset + 1 + pos,
-        num: count[kind],
+        num: Number(node.attrs.num),
       })
       return false
     })
@@ -158,38 +155,10 @@ export function noteInsertPos(
   return posAfterText(block, start + 1, afterText, `block ${blockNumber(doc, blockIndex)}`)
 }
 
-/** Rewrite every reference mark of `kind` in `tr` to its 1-based document-order number. */
-export function renumber(tr: Transaction, kind: NoteKind): void {
-  let num = 0
-  tr.doc.descendants((node, pos) => {
-    if (node.type.name !== 'docNoteRef' || node.attrs.kind !== kind) return true
-    if (node.attrs.mark !== null) return false
-    num++
-    if (node.attrs.num !== num) tr.setNodeMarkup(pos, undefined, { ...node.attrs, num })
-    return false
-  })
-}
-
-/** Renumber a kind when `tr` took one of its references away; else its numbers stay as read
- * (a document can start at another number or anew in each section). */
-export function renumberAfterLoss(tr: Transaction): void {
-  const count = (doc: PmNode, kind: NoteKind) => {
-    let n = 0
-    doc.descendants((node) => {
-      if (node.type.name === 'docNoteRef' && node.attrs.kind === kind) n++
-    })
-    return n
-  }
-  for (const kind of ['footnote', 'endnote'] as const)
-    if (count(tr.doc, kind) < count(tr.before, kind)) renumber(tr, kind)
-}
-
-/** insert the reference mark and renumber the marks of that kind in document order */
+/** insert the reference mark; its number comes with it (note-numbers.ts) */
 export function insertNoteRef(editor: Editor, kind: NoteKind, id: string, pos: number): void {
   const type = editor.schema.nodes.docNoteRef!
-  const tr = editor.state.tr.insert(pos, type.create({ kind, id, num: 1 }))
-  renumber(tr, kind)
-  editor.view.dispatch(tr)
+  editor.view.dispatch(editor.state.tr.insert(pos, type.create({ kind, id })))
 }
 
 /** remove every reference mark of that note; returns how many were removed */
@@ -203,7 +172,6 @@ export function removeNoteRefs(editor: Editor, kind: NoteKind, id: string): numb
     return false
   })
   for (const hit of hits.reverse()) tr.delete(hit.pos, hit.pos + hit.size)
-  renumber(tr, kind)
   if (tr.steps.length > 0) editor.view.dispatch(tr)
   return hits.length
 }

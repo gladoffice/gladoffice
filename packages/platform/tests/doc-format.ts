@@ -12,8 +12,9 @@ export const refusing = new Set<string>()
 const docFormat: PackageFormat = {
   async listedEntries(listing) {
     if (!listing.names.includes('document.json')) return null
+    const text = new TextDecoder().decode(await listing.read('document.json'))
     try {
-      const doc: unknown = JSON.parse(new TextDecoder().decode(await listing.read('document.json')))
+      const doc: unknown = JSON.parse(text)
       if (!doc || typeof doc !== 'object' || !Array.isArray((doc as { parts?: unknown }).parts))
         return null
       return new Set(listing.names.filter(readerReads(GLADDOC_MIMETYPE, doc)))

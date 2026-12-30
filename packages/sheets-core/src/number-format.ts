@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-import { chineseNumerals } from '@gladoffice/sheets-core/numfmt-dbnum'
+import { bareFormat, chineseNumerals } from '@gladoffice/sheets-core/numfmt-dbnum'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 
 /// The number-format rules the Sheets grid and `displayText` share: `numfmt` (the library under
@@ -17,10 +17,13 @@ export const DATE_1904_OFFSET = 1462
 const CURRENCY_LCID_TAG = /\[\$([^\]-]+)-[^\]]*\]/g
 const EMPTY_CURRENCY_TAG = /\[\$\]/g
 
+/// The commas between a digit and the decimal point (`#,.#`), outside quotes.
+const COMMAS_BEFORE_POINT = /([0#?])(,+)(\.[0#?]*)(?=(?:[^"]*"[^"]*")*[^"]*$)/g
+
 /// Excel accepts `[$]` (no symbol, no locale) as a token that prints nothing; numfmt rejects
-/// the pattern and returns its `######` error text.
+/// the pattern and returns its `######` error text. It scales by a comma only after the last digit.
 export function dropEmptyCurrency(pattern: string): string {
-  return pattern.replace(EMPTY_CURRENCY_TAG, '')
+  return pattern.replace(EMPTY_CURRENCY_TAG, '').replace(COMMAS_BEFORE_POINT, '$1$3$2')
 }
 
 const patternTypeCache = new Map<string, string>()
@@ -35,9 +38,11 @@ export function patternType(pattern: string): string {
     } catch {
       type = 'unknown'
     }
-    // numfmt types elapsed seconds ([s], [ss].000) as a date; like [h] and [m] they are a
-    // duration, whose magnitude the 1904 shift must not touch
-    if (type === 'date' && /\[s+\]/i.test(pattern.replace(/"[^"]*"/g, ''))) type = 'time'
+    // numfmt types a lone elapsed unit ([h], [mm], [ss].000) as a date; without a calendar code
+    // beside it, it is a duration, whose magnitude the 1904 shift must not touch
+    const code = bareFormat(pattern)
+    if (type === 'date' && /\[(?:h+|m+|s+)\]/i.test(code))
+      if (!/[abdegmy]/i.test(code.replace(/\[[^\]]*\]/g, ''))) type = 'time'
     if (patternTypeCache.size > 5_000) patternTypeCache.clear()
     patternTypeCache.set(pattern, type)
   }
@@ -198,7 +203,7 @@ function singleLetterMeridiem(
 }
 
 /** a scientific format's integer places; its exponent is a multiple of their number (`##0.0E+0`) */
-const MANTISSA = /([0#?][0#?,]*)(?:\.[0#?]*)?E[+-]/i
+const MANTISSA = /([0#?][0#?,]*)(?:\.[0#?]*)?%*E[+-]/i
 
 /** The value with its mantissa rounded to the digits a scientific pattern shows. */
 function roundedMantissa(pattern: string, value: number, decimals: number): number | null {
@@ -221,7 +226,7 @@ const CONDITION = /\[(<>|[<>]=?|=)\s*(-?[\d.]+(?:E[+-]?\d+)?)\]/i
 /** The section that shows the value: the one of its sign, or the first whose condition holds. */
 function sectionFor(sections: string[], value: number): string | undefined {
   if (!sections.some((section) => CONDITION.test(section)))
-    return sections[value < 0 ? 1 : 0] ?? sections[0]
+    return sections[value === 0 ? 2 : value < 0 ? 1 : 0] ?? sections[0]
   return sections.slice(0, 3).find((section, index) => {
     const [, sign = index ? '<=>' : '>', operand = 0] = CONDITION.exec(section) ?? []
     const above = value - Number(operand)
@@ -233,14 +238,17 @@ function sectionFor(sections: string[], value: number): string | undefined {
  * Excel rounds the value's 15-significant-digit decimal literal half away from zero; numfmt
  * rounds the binary double (`Math.round(v * 10^d)`), so 1.005 → "1.00" and -2.5 under `0` →
  * "-2", 1035 under `0.00E+00` → "1.03E+03". Returns the decimal-rounded value when the two
- * disagree, else null. Of a pattern with sections only a scientific one qualifies: a fixed one
- * rounded to 0 would show as zero's.
+ * disagree, else null. Rounding must not choose another section, such as zero's.
  */
 export function decimalRoundForPattern(pattern: string, value: number): number | null {
   const sections = patternSections(pattern)
   const section = sectionFor(sections, value)
   if (!Number.isFinite(value) || section === undefined) return null
-  pattern = section
+  const rounded = roundedForSection(section, value)
+  return rounded !== null && sectionFor(sections, rounded) === section ? rounded : null
+}
+
+function roundedForSection(pattern: string, value: number): number | null {
   let info = formatInfoCache.get(pattern)
   if (!info) {
     try {
@@ -251,11 +259,13 @@ export function decimalRoundForPattern(pattern: string, value: number): number |
     if (formatInfoCache.size > 5_000) formatInfoCache.clear()
     formatInfoCache.set(pattern, info)
   }
-  if (info.type === 'scientific') {
-    const rounded = roundedMantissa(pattern, value, info.maxDecimals)
-    return rounded !== null && sectionFor(sections, rounded) === section ? rounded : null
+  if (info.type === 'scientific') return roundedMantissa(pattern, value, info.maxDecimals)
+  if (info.type === 'time' || info.type === 'datetime') {
+    const fraction = /s\]?\.(0+)/i.exec(bareFormat(pattern))
+    return numfmt.round(value * 86_400, fraction ? fraction[1]!.length : 0) / 86_400
   }
-  if (sections.length > 1 || !/^(?:number|grouped|percent)$/.test(info.type)) return null
+  if (!/^(?:number|grouped|percent|currency)$/.test(info.type)) return null
+  if (info.type === 'currency' && /\/|e[+-]/i.test(bareFormat(pattern))) return null
   const decimals = info.maxDecimals
   if (!Number.isInteger(decimals) || decimals < 0 || decimals > 14) return null
   const scaled = value * (info.scale || 1)
@@ -269,8 +279,7 @@ export function decimalRoundForPattern(pattern: string, value: number): number |
   if (digit < 0 || digit > 9) return null
   const truncated = Number(text.slice(0, cut).replace(/\.$/, ''))
   const step = (scaled < 0 ? -1 : 1) * 10 ** -decimals
-  const rounded = digit >= 5 ? truncated + step : truncated
-  return rounded / (info.scale || 1)
+  return (digit >= 5 ? truncated + step : truncated) / (info.scale || 1)
 }
 
 // Plain digit patterns: an optional canonical grouping prefix, integer placeholders, decimals
@@ -296,10 +305,9 @@ function incrementDigits(digits: string): string {
  * the value's 15-significant-digit decimal literal (Excel's precision: 347.99232604148267
  * under 15 decimals is 347.992326041483000), rounded half away from zero on the decimal digits
  * (0.0595 under `0.0%` is 6.0%), never in exponent form (numfmt prints 1.87e-8 under
- * `0.0000000000` as 0.87e-800000). `plain` is numfmt's own text, whose sign it keeps. Null
- * for any other pattern.
+ * `0.0000000000` as 0.87e-800000). Null for any other pattern.
  */
-export function fixedDecimalText(pattern: string, value: number, plain: string): string | null {
+export function fixedDecimalText(pattern: string, value: number): string | null {
   if (!Number.isFinite(value)) return null
   const match = FIXED_DECIMAL_PATTERN.exec(pattern)
   if (!match) return null
@@ -334,7 +342,7 @@ export function fixedDecimalText(pattern: string, value: number, plain: string):
   whole = whole.padStart((integerPattern.match(/0/g) ?? []).length, '0')
   const marks = regionFormats()
   if (group) whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, marks.group)
-  const sign = plain.startsWith('-') ? '-' : ''
+  const sign = value < 0 && /[1-9]/.test(kept) ? '-' : ''
   return `${sign}${whole}${dot === undefined ? '' : `${marks.decimal}${decimalsText}`}${percent}`
 }
 
@@ -459,7 +467,7 @@ function numeralShapeText(pattern: string, text: string): string | null {
  * numfmt's own text (`formatPattern`) is already Excel's. The cases: an empty section
  * (Excel shows nothing), `[DBNum1]`/`[DBNum2]` Chinese numerals, the system date and time
  * codes, Japanese eras, plain digit patterns (15 significant digits, decimal rounding, no
- * exponent form), half-way rounding under other single-section patterns, and numeral shapes.
+ * exponent form), half-way rounding within a section, and numeral shapes.
  */
 export function excelNumberText(
   rawPattern: string,
@@ -478,7 +486,7 @@ export function excelNumberText(
     const serial =
       options.date1904 && isCalendarDatePattern(pattern) ? value + DATE_1904_OFFSET : value
     const era = japaneseEraPattern(pattern, serial)
-    const fixed = era === null ? fixedDecimalText(pattern, value, plain) : null
+    const fixed = era === null ? fixedDecimalText(pattern, value) : null
     if (era !== null) text = formatPattern(era, value, options) ?? plain
     else if (fixed !== null) text = fixed
     else {

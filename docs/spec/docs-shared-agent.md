@@ -100,12 +100,22 @@ harness call the same tools. Each addition runs the UI's own command or store se
 repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirection` and
   `margins` run the Layout tab's commands (`setTableAutoFit`,
   `distributeSelectedColumns`, `setRowProps`, `splitTableAtSelection`, `setCellProps`)
-  on a cell selection of the batch document. AutoFit and Distribute use the text width of
+  on the requested grid range of the batch document. A merged corner does not expand the range.
+  Split Table cuts crossing merges above the requested row, keeping their text above. AutoFit and Distribute use the text width of
   the table's section. Distribute Rows measures rendered rows and is not offered.
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
   with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
   Azeri text (the run's `w:lang`, else the document's, in text boxes and headers too) keeps
-  its own i and ı.
+  its own i and ı. A line is read as a whole, so a word or a sentence that crosses runs of
+  different formatting keeps its form (`reads a sentence across the runs it is in`). Notes,
+  comments and bookmarks stay, and Track Changes records it:
+  `keeps notes, comments, bookmarks and struck text, and with tracking can be rejected`
+  (`docx-track-ops.test.ts`). Slides and Design have no such command: their Uppercase button
+  is a style, `textTransform` in the design ops. Shift+F3 and
+  the menu change every selected cell of a table and keep the cells selected; the op, which knows
+  a cell selection by its first cell only, refuses one, as `findReplace` does:
+  `changes every cell of a selected table column, and keeps the cells selected`,
+  `changeCase refuses a selection of several table cells and changes nothing`.
 - `insert_break {blockIndex, kind, afterText?}`: Layout › Breaks (page, column, text
   wrapping) and Shift+Enter (line) at the spot `insert_footnote` also uses, with the
   Track Changes recorder on for tracked runs.
@@ -182,6 +192,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   as stored. Also refused is `^p` in the replacement
   (a paragraph mark: the op edits within one paragraph). The replacement takes the
   formatting of the run the match starts in; tracked deletions are skipped.
+  Whole words include combining marks. Docs read shows a ruby's base. A literal
+  find cannot cross the ruby atom, which occupies one editor position.
+  Acceptance: `docs read shows ruby bases and edits after them keep the reading`.
   Acceptance (`packages/docs-core/tests/find-replace-op.test.ts`):
   `findReplace wholeWord replaces only whole words`,
   `findReplace runs Word wildcards and regular expressions with their groups`,
@@ -191,6 +204,24 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply findReplace takes whole words and regular expressions`.
 
+- Numbered headings (2026-12-24). A heading that has its number from its style is a list item
+  in the editor's document (`docListItem`), as Word numbers it like one. Whoever asks whether a
+  block is a heading, and of which level, asks `headingLevelOf` (`editor/headings.ts`), which
+  knows the styles; no other code compares node types for it. A numbered paragraph's own outline
+  level (`w:outlineLvl`, the list item's `outlineLevel`) wins over its style's, and 9 there is body
+  text; it stays with the paragraph in a save, and so do the paragraph's other properties
+  (`with an own outline level keeps its other properties when it is centred or split`). Promote and
+  Demote replace it by the style of the new level (`takes the level Promote and Demote give it, also
+over one of its own`). So such a block is a heading in
+  the assistant's reads (`<h2>`, without its number, which comes from the style), in targets
+  (`nodeType: 'docHeading'` and `headingLevel` match it, `docListItem` does not; `withBlockIndexes`
+  resolves both), in `insertToc`, in `docs read` (`type: "heading"` with `level`, and `list`
+  besides) and in `docs check`. List ops leave it alone, as every heading, and a rewrite of the
+  block keeps its node, style and number. On the page it has `role="heading"` and `aria-level`,
+  by which the PDF finds its bookmarks.
+  Acceptance: `apps/docs/tests/numbered-headings.test.ts` (`takes the paragraph's own outline level
+before the style's, also after an edit and a save`) and
+  `packages/cli/tests/docx-numbered-headings.test.ts`.
 - Lists (apply_ops, 2026-12-01; see List numbering below). Levels are 0-based (0 = the
   top level), as `docs read` shows `list.level`:
   - `setListLevel {target, level}`: Home › Change List Level and Tab / Shift+Tab on list
@@ -206,8 +237,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
     numbering (1, 1.1, 1.1.1), as Word's Define New Multilevel List with "Link level to
     style": level n of the new definition is linked to the style of heading level n + 1
     (`w:lvl/w:pStyle`, for the given levels only) and that style gets the list
-    (`w:numPr`, through `defineStyle`'s store), so every heading in that style is numbered,
-    later ones too. A definition a style links to is saved even when no list item uses it.
+    (`w:numPr`, through `defineStyle`'s store) and its outline level (`w:outlineLvl` n for
+    level n + 1), so every heading in that style is numbered, later ones too. A definition a
+    style links to is saved even when no list item uses it.
     There is one such list per set of heading styles: when a list is already linked to the
     Heading 1 style (the file's own heading numbering, or an earlier `defineList headings`),
     its levels are rewritten instead of a second list being made: all nine, the ones not
@@ -251,6 +283,11 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   `setTableProperties refuses unknown values and an empty change`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply setTableProperties and deleteTableCells write the table dialogs`.
+- `deleteTableRow` and Delete Row preserve the grid outside the deleted rows. A merge
+  from above shrinks. A cell starting in a deleted row that extends below the selection
+  keeps its content in the same column of the next surviving row.
+  Acceptance (`apps/docs/tests/table-ops.test.ts`):
+  `deleting rows preserves every surviving grid position and one Undo restores the table`.
 - `deleteTableCells {target, range, shift}` (apply_ops, 2026-12-07): Delete Cells › Shift
   cells left (`left`: the row ends short, as Word writes `w:gridAfter`) or Shift cells up
   (`up`: empty cells fill the bottom), the dialog's `deleteCells` on the cells of `range`
@@ -278,13 +315,20 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   paragraph's text, and a cross-reference went blank when Word updated its fields. `docs
 check` finds a bookmark in a caption kept as a passthrough block by its original XML
   (it reported `broken_ref` for it). Acceptance
-  (`packages/docx-engine/tests/bookmark-range.test.ts`): `a bookmark encloses its
+  (`packages/docx-engine/tests/glad/caption-bookmarks.test.ts`): `a bookmark encloses its
 paragraph's runs`, `a caption's bookmark encloses its label and number`, `Word's _Toc
 bookmark encloses the whole caption`, `a hidden SEQ does not end a bookmark`, `a caption's
 bookmark ends inside its tracked move, which stays whole`, `a caption's bookmark ends inside
 its nested content controls, which stay whole`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`): `insertBookmark on a caption saves a
 bookmark around its label and number, and check finds it`.
+- Inserting a SEQ follows earlier restarts and repeats of that sequence. Update Fields
+  refreshes caption numbers before reading their bookmarks, even for a REF above the caption.
+  In a batch, field positions include all preceding edits.
+  Acceptance (`packages/docs-core/tests/caption-fields.test.ts`):
+  `updateFields uses the positions after earlier inserts in the batch`,
+  `insertField repeats and continues a restarted caption number`,
+  `updateFields refreshes a forward reference in the same pass as its caption`.
 - `deleteBookmark {name}` (apply_ops, 2026-12-07): Insert › Bookmark › Delete: the name
   leaves its paragraph's `bookmarks`, as the dialog removes it; a REF or PAGEREF field
   that points at it keeps its last text, as in Word. An unknown name is refused with the
@@ -307,11 +351,13 @@ bookmark around its label and number, and check finds it`.
   Cover Page with one of the gallery's 12 presets by id (`COVER_PRESETS`,
   `editor/cover-pages.ts`), at the start of the document and replacing an earlier gallery
   cover, as the gallery does (`setCoverPageTr`, shared with it); `title`, `subtitle` and
-  `author` replace the preset's placeholder text where it has that line. `preset: null` is
+  `author` replace the preset's placeholder text where it has that line, and `""` leaves it
+  out; the answer names the fields whose sample text is left on the cover. `preset: null` is
   Remove Current Cover Page; without a gallery cover it is refused. The ops guide sends a
   cover request to `setCoverPage`, never to plain paragraphs and a page break, which it
   could not remove. Acceptance (`packages/docs-core/tests/cover-page-op.test.ts`):
   `setCoverPage inserts a gallery cover with the given texts, replaces it and removes it`,
+  `setCoverPage names the sample text it leaves on the cover, and an empty text leaves it out`,
   `setCoverPage refuses an unknown preset and a removal without a cover`,
   `the Docs guide's cover advice goes through setCoverPage, never plain paragraphs`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
@@ -392,6 +438,33 @@ The agent reaches the pending state through `AiDocExtras.lists`, a `PendingNumbe
 the controller's store (a draft copy while a call prepares), the command line over its own
 copy, which also holds the new list ids `setList` and inserted lists take; its save writes
 the definitions some list item uses.
+
+Numbers of an HTML list (2026-12-27): `<ol start>` and `<li value>` keep their numbers in a
+paste, in the HTML of `insert_content`, `replace_blocks`, `write_document`, `docs apply` and
+`create`, and in an imported HTML file. No list gets a definition of its own for this. The
+parser notes on each new item the number its list sets (`setNumber`), the item joins the
+list it would join anyway, and `settleListNumbers` (`docs-core/editor/list-starts.ts`) then
+takes the note off: where the item shows another number, its list restarts there, as with
+Set Numbering Value, and the later items of that list go along. A number the item has anyway
+makes no restart, so an item rewritten, split or joined stays in its list. The app settles
+them in its list fill (`installListNumIdFill`), in the undo step of the edit; the command
+line after each op. The live draft of `write_document` shows no set numbers until it lands.
+A `start` of 1 counts as none, as Word writes it on every list it copies; `<li value="1">`
+restarts. Numbers over 32,767 or below 0 are left out, and `reversed` is not read. The HTML
+file import goes through Markdown, which numbers only a list's first item: a list whose
+numbers jump is split there, and of two neighbouring numbered lists the second is written
+with `1)`, without which Markdown reads them as one. Acceptance
+(`apps/docs/tests/shared-agent-lists.test.ts`, `apps/docs/tests/markdown-files.test.ts`,
+`packages/cli/tests/docx-list-ops.test.ts`, `packages/markdown-docx/tests/source-blocks.test.ts`):
+
+- `a list written with its start keeps 5, 6, 7 through a rewrite, a split and a join`
+- `the number an item has anyway makes no restart, another one does`
+- `a nested list keeps its own start`
+- `a pasted list keeps its start and item values, also pasted into text`
+- `a pasted list that starts at 1 goes on with the list around it, as before`
+- `HTML import keeps the values of list items in Word`
+- `docs apply and create keep the start and the item values of an HTML list`
+- `neighbouring numbered lists of an HTML page stay lists of their own`
 
 Laziness and budget (2026-12-01, follow-up): none of this is in Docs' first open beyond
 the names. `ai/more-op-catalog.ts` lists the ops' names and keys (the op list and the
@@ -529,6 +602,9 @@ opens as a heading. To leave the title out, the model combines the nodeType with
 out (`nodeType docParagraph targets body paragraphs and the title, not headings or list
 items`, `the ops guide steers all body text to nodeType docParagraph`).
 
+HTML list items keep text, paragraphs, nested lists and tables in source order.
+Only the first paragraph carries the item number.
+
 A heading the AI makes (an `<h1>`–`<h6>` in inserted or replacing HTML, the streamed
 draft, or `setHeadingLevel`) takes the open document's own style for its level at once,
 the one the save writes (the first style with that heading level), so it shows the
@@ -627,6 +703,29 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   measured on the document before and after, not kept as a list of ops:
   `an edit Track Changes cannot record says so`. When one call holds several ops, the
   answer names the ops concerned: `in one call, only the ops Track Changes cannot record are named`.
+- In an untracked HTML rewrite, a protected block or paragraph returned unchanged at
+  the same position keeps its original content. Explicit blank paragraphs, spaces and
+  cell breaks survive a change to nearby text.
+  `a protected picture stays a picture beside a rewritten word`,
+  `a blank paragraph keeps its page break between rewritten paragraphs`,
+  `an unchanged paragraph keeps its inline control beside a rewritten word`,
+  `a rewritten paragraph keeps tabs and nonbreaking spaces`,
+  `a changed cell keeps its leading and trailing blank paragraphs`,
+  `a changed cell keeps its text spacing`.
+- In restricted HTML, `<img data-keep="…">` stands for an inline object, in cells too. Its
+  mark is made from the object, so it is the same whichever blocks are read. Plain and
+  tracked replacements take each original of the replaced blocks once, ignore unknown marks
+  and report omissions. A partial control
+  stays on its unchanged text.
+  `a word change keeps a picture in a paragraph and a cell`,
+  `a picture read with the whole document stays when its block alone is rewritten`,
+  `two pictures can trade places without changing text`,
+  `leaving out a picture deletes it and reports it`,
+  `Reject All restores the word and picture after a tracked rewrite`,
+  `a partial control stays on its text beside a changed word`.
+- A tracked rewrite, insertion or replacement is a plain edit under Track Changes with the agent's
+  name, so it looks and settles as the same edit of a user (docs-word-fidelity.md, 10):
+  `that writes in an empty paragraph leaves nothing after Reject All`.
 - A tracked rewrite of a table (or another block marked as a whole) strikes the old block and
   adds the new one without the comments and tracked changes of the old, which stay with it; a
   block the same author's pending insertion added is replaced, not struck. A paragraph that
@@ -637,6 +736,9 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
 - `reject_changes` with a selector takes back only the deletion when one author deleted text
   another inserted; the insertion stays pending. `all` rejects both:
   `rejecting one author's deletion of another's inserted text leaves the insertion pending`.
+- `a flat same-kind list rewrite keeps each level and repeats the last for extra items`.
+  Items nested in the new HTML count their levels from the first replaced item.
+  A different list kind starts its own numbering.
 - Marks a rewrite would lose: `docs read` names a block's footnotes, endnotes, comments
   and tracked changes in `holds` (a note mark also reads as `[footnote 2]`).
   Without tracking, `replace_blocks` refuses a range whose marks the new blocks do not
@@ -645,15 +747,18 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   `replace_selection` refuses in the same words; a comment that also covers words beside the
   selection, or the first of the replaced ones, stays:
   `replace_selection refuses to drop a note, a comment or a tracked change inside the selection, and names them`.
+  `write_document` with `replaceDocument` replaces all, as the user asked for that.
   With tracking the old blocks stay, struck through, with all they hold, and text another
   author deleted stays their deletion: `docs read names what a block holds`,
   `replaceBlocks refuses to drop a note, a comment or a tracked change, and names them`,
   `a tracked rewrite leaves another author's deletion theirs`,
   `an untracked table rewrite refuses when one of two changes by one author would go`.
-- `findReplace` without a target changes body text only. Its answer (and its refusal, when
-  the body holds no match) names the headers, footers, notes, comments and protected blocks
-  where the text is still found:
-  `findReplace over the whole document names where matches remain`.
+- `findReplace` without a target also changes headers, footers, notes and text boxes, by the
+  code of the panel's Replace All (docs-navigation-ui.md); one with a target changes the body
+  only. Its answer (and its refusal, when nothing matched) names the comments, protected blocks
+  and other places where the text is still found:
+  `findReplace over the whole document also changes headers, notes and text boxes, and names what stays`,
+  `the assistant's findReplace without a target does the same, and says where the text stays`.
   In a deck, `remaining` names speaker notes, charts and SmartArt
   (`packages/cli/tests/slides-ops-core.test.ts`):
   `findReplace names the notes and charts where the text is still found`.
@@ -718,7 +823,11 @@ Acceptance:
   status stays `ok` and the file is written. `batchCounts` takes the no-op count for any
   `*_apply` with that notion; `sheet apply` already words its no-ops (`clearFilter` on
   a sheet without a filter) as `op_warning`s with their index, and `slides apply`
-  rejects them (`applyHeaderFooter`: nothing changed).
+  rejects them (`applyHeaderFooter`: nothing changed). A `findReplace` that finds nothing is
+  rejected in documents and slides, where one op reads the whole file. In a sheet it is an
+  `op_no_change` with "0 replaced": an op there covers at most 2,000 cells, so a large sheet
+  takes several, and a part without a match is normal (`a replace that finds nothing warns, and
+the batch goes on`, `packages/cli/tests/xlsx.test.ts`).
 - **Track Changes switched on.** `docs apply` without `--track` on a document whose settings
   switch Track Changes on (`w:trackRevisions`) makes the edits untracked, as asked, and
   gives the warning `track_changes_on`, with `--dry-run` too. Comment ops, accepting or
@@ -733,6 +842,11 @@ changed blocks …`).
   `` `gladoffice docs read` `` (surface.ts `outsideApp`), which the MCP wording turns
   into `docs_read`. The in-app text is unchanged.
 
+- Content edits require string HTML. Content and chart insertions reject an explicit
+  index outside the current document, including on a blank document. Index -1
+  still means the start. Tests in `packages/docs-core/tests/content-tools.test.ts`
+  include `non-string html leaves the document intact` and
+  `insertions reject a missing block without appending`.
 - **Block indexes in a batch are sequential** (decision, 2026-11-18): each op sees the
   document as the ops before it left it, as the app's `apply_ops` does and as the
   command line always has (a dry run executes the batch for that reason). A stable
@@ -765,6 +879,10 @@ The parity recount (`../tmp/parity-recount/GAPS.md`) found two Docs dialogs with
 CLI or MCP route. Both close in docs-core; the app, `docs apply` and MCP `docs_apply` call
 the same code.
 
+- **Tracked changes** in a header or a note: struck words are no text to read, as in the body
+  (`struck words of a header and a note are no text to read, and an edit keeps the tracked changes`).
+  `set_header_footer` leaves a line that stays the same as it is, and refuses to rewrite one that
+  holds tracked changes; `accept_changes` or `reject_changes` with `all: true` settles them first.
 - **`set_header_footer`** takes, besides `text`, `align` (left, center, right: every text
   line) and `font` (`bold`, `italic`, `underline`, `fontSize` in points, `fontFamily`,
   `color` `#RRGGBB`: every run of the written lines). Besides `{PAGE}` and `{NUMPAGES}`,
@@ -776,7 +894,8 @@ the same code.
   (`a page number taken out of the footer text is gone after the save`, CLI).
 - **Sections** (2026-12-09, second step). `set_header_footer` takes `section` (0-based,
   as `set_page_setup`); without it a header goes to the first section and a footer to the
-  last, as before. An edit on a linked section writes the part it shows, as Word does.
+  last, as before. An edit on a linked section writes the part it shows, as Word does; when no
+  section before it has one, the first section's.
   `linkToPrevious` (sections after the first) switches Word's Link to Previous: on drops
   the section's own part, off copies the inherited one into an own part; `text` is then
   optional. Unlinking, from the agent or the app's Link to Previous button, copies the
@@ -810,6 +929,24 @@ already has its own part changes nothing`; all three in
   from the last section's first-page flag, the one `off` and the save switch, as Word's
   Header & Footer tab shows the current section's (not the first flag anywhere in the
   document; `hf-sections.ts` `trailingTitlePg`).
+  The part before a new section break shows the header and footer of the part after it, as both
+  were one section (`hf-sections.ts`, `homeOf`), and an edit of either is kept with the section
+  that stays, so it outlives the break. The save writes what Word writes: the first part names
+  the header, the next is linked to it, and an untouched header part keeps its bytes. Link to
+  Previous off tells the two parts apart: the break then holds the header of the part before it
+  (`cut.strips`), so it goes with the break when that is moved or deleted; on again, the part
+  after takes the header of the part before. Tests:
+  `apps/docs/tests/section-break-header.test.ts`
+  (`a header typed before or after the break was made is in both parts and in the file`,
+  `a break in a relinked section brings no old header back`,
+  `the header typed in a new document stays when the break is deleted`,
+  `an untouched header part keeps its bytes when its section is cut`,
+  `a watermark set beside a new break stands in both parts`,
+  `Link to Previous off after a new break keeps both headers and later typing changes one`,
+  `Link to Previous on again takes the header of the part before, in one Undo step`,
+  `a break with its own header takes it along when moved`,
+  `headers, links and page setup are the same after save and reopen`) and, for the CLI,
+  `a batch inserts a break and sets a different header on each side`.
 - **Pictures** (2026-12-09, third step). `set_header_footer` takes `image` (an http(s) or
   data: URL in the app; also a local path in `docs apply`): the picture is added as its
   own line at the end of the strip (`align` places it), scaled to at most 48 pt high
@@ -826,8 +963,10 @@ already has its own part changes nothing`; all three in
   model with its pictures as runs (`parse.ts`, `hfPictureLineRanges`), so it is drawn
   inline where Word draws it, selects and deletes in the strip, and an edited part writes
   it back from the model with its drawing as it was (its relationship stays). The agent's
-  text keeps such a line as it keeps an added one. Anchored and VML pictures, and
-  pictures sharing a line with text, stay part pictures. Gate: the fidelity harness over
+  text keeps such a line as it keeps an added one. An inline picture that shares its line
+  with text is a run of that line too (beside the text or after a tab), so the strip draws it
+  there on the text's baseline, a text edit keeps it, and Remove Page Numbers takes the field
+  and leaves it. Anchored and VML pictures stay part pictures. Gate: the fidelity harness over
   the corpus files that have such a paragraph, before and after (2026-12-09).
   The save lands the picture's media once and gives
   the header or footer part its own image relationship in its own rels file
@@ -853,7 +992,7 @@ Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 `unlinking copies the inherited header whole, logo included, and reads the last section's first-page flag`;
 and in `packages/docx-engine/tests/hf-unlink-copy.test.ts`,
 `a section unlinked from a header with a logo gets a copy with the picture's relationship`,
-`a section unlinked from a header with a picture watermark keeps, drops or replaces it in its copy only`,
+`a section unlinked from a header with a picture watermark keeps, drops or replaces it in both parts`,
 in `apps/docs/tests/hf-sections.test.ts`,
 `a strip edited after an unlink keeps naming the part it was copied from`,
 `a chained unlink copies the part the unsaved copy came from`,
@@ -866,7 +1005,10 @@ in `packages/docx-engine/tests/hf-new-picture.test.ts`,
 and `a logo in a paragraph of its own is a strip line: drawn inline, kept once on a text edit, gone when deleted`;
 in `apps/docs/tests/hf-editor.test.ts`,
 `a picture goes in at the strip's caret, capped at 48 pt, and deleting it removes it`
-and `the strip preview draws an added picture inline in its own line`;
+, `the strip preview draws an added picture inline in its own line`
+and, under `a file's picture on a line of text`, `is drawn once, at its place in the line`,
+`is drawn before and after a tab, and the line is as tall as it`
+and `stays when the text is edited and when the page numbers go`;
 in `apps/docs/tests/svg-picture.test.ts`,
 `an open header strip takes a library picture, an SVG as its PNG form`;
 and in `e2e/web/docs-header-footer.spec.ts`,
@@ -919,6 +1061,9 @@ and in `e2e/web/docs-header-footer.spec.ts`,
 - `setTableLayout runs AutoFit, Distribute Columns and Repeat Header Rows, and Undo run restores`
 - `setTableCellFormat sets text direction and cell margins with the Layout tab commands`
 - `splitTable splits like Layout › Split Table`
+- `splitTable cuts a first-column merge at the requested row before the next write`
+- `row height, headers and cell formatting stay within the requested grid range`
+- `distributeColumns leaves a column outside the range alone across a merge`
 - `rewrites case like Home › Change Case, keeping formatting, and Undo run restores`,
   `a partial selection changes only the selected characters`
 - `runs the Breaks commands at a spot in a paragraph, and Undo run restores`
@@ -975,8 +1120,14 @@ Loading (2026-12-08): the surface (`renderer/ai/agent-surface.ts`, with its tool
 op catalogue, reference and library tools) loads with the mount's first agent call, AI
 press or queue send, through `lazyAgentSurface` ([agent-editors.md](agent-editors.md),
 Lifecycle). Docs' first open carries only the mount: its launch, queue (Locate included)
-and track ports; the op registry, validators and runners stay in it, since the paragraph
-controls run their edits through them (`runUiOps`). The surface is a chunk of its own, about
+and track ports. Paragraph formatting, outline level and both indent shortcuts keep their
+four UI operations and the synchronous transaction executor. The full command registry
+loads with the agent surface (`Docs first open keeps assistant tools out of the static imports`). Of the writer it holds the state its card
+shows and Stop, Keep and Discard; the protocol (the context, the HTML reader and writer) and the
+live draft (`renderer/ai/document-writing.ts`) come with the surface that runs the call, about
+17 KB Brotli out of the first open since 2026-12-24 (`Docs fails the build when its navigation
+pane, text-file, chart, shape-gallery or Ask AI parts enter the opening`,
+`tools/tests/check-web-build-lazy.test.mjs`). The surface is a chunk of its own, about
 18 KB Brotli, like the other editors' surfaces, with the small shared attachment and
 library-search helpers it imports. Execution passes its call options (progress) through.
 Nothing needs following before the load: a run, a captured selection or a queued batch

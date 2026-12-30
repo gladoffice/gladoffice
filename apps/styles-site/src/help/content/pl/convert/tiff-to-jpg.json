@@ -31,7 +31,7 @@
       "text": "TIFF z kilkoma stronami otwiera się tylko jako największa strona. Pozostałe strony nie są konwertowane."
     },
     {
-      "text": "Duże skany są zmniejszane przy otwarciu do 4096 pikseli na dłuższym boku."
+      "text": "Duże obrazy otwierają się pomniejszone. Chrome i Edge na komputerze: 8192 px na bok, łącznie 50 megapikseli. W pozostałych przypadkach: 4096 px na bok."
     },
     {
       "text": "16-bitowy TIFF jest redukowany do 8 bitów na kanał."

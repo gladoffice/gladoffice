@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Modi",
-      "text": "**Gestaltung** für die Grafik, **Animation** für die Zeitleiste"
+      "text": "**Gestaltung** für die Grafik, **Animation** für die Zeitleiste, Code für den SVG-Text"
     },
     {
       "label": "Neue Zeichnung",
@@ -42,7 +42,7 @@
     {
       "glyph": "clock",
       "title": "Keyframe-Animation",
-      "text": "Im Modus Animation schreibt eine Änderung am Abspielkopf einen Keyframe. Position, Drehung, Skalierung, Deckkraft, Füll- und Konturfarbe, Konturbreite, Linienzeichnung und die Pfadform selbst können sich bewegen, jeweils mit eigener Beschleunigungskurve."
+      "text": "Im Modus Animation zeichnet Auto-Keyframe Änderungen an animierten Eigenschaften am Abspielkopf auf. Position, Drehung, Skalierung, Deckkraft, Füll- und Konturfarbe, Konturbreite, Linienzeichnung und die Pfadform selbst können sich bewegen, jeweils mit eigener Beschleunigungskurve."
     },
     {
       "glyph": "bone",
@@ -52,7 +52,7 @@
     {
       "glyph": "library",
       "title": "Asset-Bibliothek",
-      "text": "Datei › Neu aus Grafik… öffnet eine Bibliothek mit über 2.000 Zeichnungen in fünf Stilen: flacher Scherenschnitt, einheitliche Strichstärke, abgerundeter Cartoon, schattierte Spielgrafik und Pixelkunst. Es gibt acht Kategorien: Menschen, Tiere, Gegenstände, Fahrzeuge, Gebäude, Natur, Symbole und Kacheln. Durchsuchen Sie die Bibliothek, filtern Sie nach Stil oder zeigen Sie nur **Animierte Grafiken oder Grafiken mit Skelett** an. **Grafiken** fügt eine Zeichnung als Gruppe bearbeitbarer Formen ein. Menschen und Tiere besitzen ein fertiges Skelett. Über **Bewegung** im Skelettbereich lassen Sie sie ab dem Abspielkopf gehen, laufen oder sich setzen. Unter **Farbfelder** ändern Sie eine Farbe überall, wo sie in der Zeichnung vorkommt."
+      "text": "Datei › Neu aus Asset… öffnet eine Bibliothek mit mehr als 10.000 Zeichnungen in 11 Stilen und acht Kategorien: Menschen, Tiere, Gegenstände, Fahrzeuge, Gebäude, Natur, Symbole und Kacheln. Durchsuchen Sie die Bibliothek, filtern Sie nach Stil oder zeigen Sie nur die Grafiken an, die **Animiert oder mit Skelett** sind. Die Schaltfläche **Grafikelemente** fügt eine davon als Gruppe bearbeitbarer Formen in die geöffnete Zeichnung ein. Manche Menschen und Tiere haben ein Skelett, sodass das Menü **Bewegung** im Bereich Knochen sie ab dem Abspielkopf gehen, laufen oder sich setzen lässt. Der Reiter **Farbfelder** ändert eine Farbe überall, wo die Zeichnung dieses Farbfeld verwendet."
     },
     {
       "glyph": "repeat",
@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Skripte bleiben deaktiviert",
-      "text": "Ein Skript auf der obersten Ebene einer SVG-Datei bleibt mit der Zeichnung erhalten, wird im Editor aber nie ausgeführt. Darauf weist der Editor beim Speichern und Exportieren hin. **Ansicht › Skriptvorschau ausführen** spielt die Zeichnung samt Skript in einem eigenen Fenster ab. Wie bei der Vorschau der Originalanimation stammt dieses Fenster von einer separaten GladOffice-Website. Es hat weder Zugriff auf die Editorseite noch auf das Netzwerk und lädt Bilder und Schriften nur aus der Datei selbst. Ereignishandler und Skripte an anderen Stellen in der Zeichnung werden beim Öffnen entfernt. Der Editor weist darauf hin."
+      "text": "Ein Skript auf der obersten Ebene einer SVG-Datei bleibt mit der Zeichnung erhalten, wird im Editor aber nie ausgeführt, und beim Speichern oder Exportieren wird darauf hingewiesen. **Ansicht › Skriptvorschau ausführen** spielt die Zeichnung samt Skript in einem Dialog ab. Wie die Vorschau der Originalanimation stammt diese Vorschau von einer separaten GladOffice-Website: Sie hat weder Zugriff auf die Editorseite noch auf das Netzwerk und lädt Bilder und Schriften nur aus der Datei selbst. Ereignishandler und Skripte an anderen Stellen einer Zeichnung werden beim Öffnen entfernt, und der Editor weist darauf hin."
     },
     {
       "glyph": "file-code",

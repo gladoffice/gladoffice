@@ -201,7 +201,16 @@ describe('relationshipTargets', () => {
     ).toEqual(['xl/worksheets/sheet1.xml'])
   })
 
-  it('refuses a duplicate Id, an undecodable target and two workbooks', () => {
+  it('a target that names no part names none, and is no refusal', () => {
+    expect(
+      relationshipTargets(
+        rels(rel('rId1', 'customXml', '../customXml/item1.xml') + rel('rId2', 'x', 'a/%ZZ.xml')),
+        '_rels/.rels',
+      ).map((r) => r.part),
+    ).toEqual(['customXml/item1.xml', undefined])
+  })
+
+  it('refuses a duplicate Id and two workbooks', () => {
     const path = 'xl/_rels/workbook.xml.rels'
     expect(() =>
       relationshipTargets(
@@ -209,9 +218,6 @@ describe('relationshipTargets', () => {
         path,
       ),
     ).toThrow('two relationships with Id rId1')
-    expect(() =>
-      relationshipTargets(rels(rel('rId1', 'worksheet', 'worksheets/%ZZ.xml')), path),
-    ).toThrow('a target that does not name a part')
     expect(() =>
       relationshipTargets(
         rels(

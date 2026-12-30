@@ -102,6 +102,50 @@ describe('SmartArt', () => {
     expect(paragraphMarkers(again.paragraphs!)).toEqual(['', '•', '•'])
   })
 
+  it.each([
+    ['grouped with another shape is its shapes, and the save says so', false],
+    ['cut and pasted on another slide is SmartArt there', true],
+  ])('SmartArt %s', async (_name, pasted) => {
+    const bytes = new Uint8Array(
+      readFileSync(resolve(import.meta.dirname, '../../../fixtures/slides/06-smartart.pptx')),
+    )
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    const [first, page] = [doc.pages[0]!, doc.pages[1]!]
+    const at = page.elements.findIndex((el) => el.type === 'group')
+    const [diagram] = page.elements.splice(at, 1) as [GroupElement]
+    if (pasted) {
+      const again = structuredClone(diagram)
+      const rename = (el: GroupElement['children'][number]) => {
+        el.id += '-2'
+        if (el.type === 'group') el.children.forEach(rename)
+      }
+      rename(again)
+      first.elements.push({ ...again, x: again.x + 20 })
+    } else
+      page.elements.push({
+        ...diagram,
+        id: 'both',
+        x: 0,
+        y: 0,
+        width: doc.width,
+        height: doc.height,
+        children: [diagram, ...page.elements.splice(0, 1)],
+      })
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    expect(exportLosses(saved.notice)).toMatchObject({
+      lost: [],
+      smartArtAsShapes: pasted ? [] : [2],
+    })
+    const frames = [1, 2].map(
+      (n) =>
+        strFromU8(unzipSync(saved.bytes)[`ppt/slides/slide${n}.xml`]!).split('<dgm:relIds').length -
+        1,
+    )
+    // the first slide has one of its own
+    expect(frames).toEqual([pasted ? 2 : 1, 0])
+  })
+
   // as SmartArt now: its drawing is the shapes and text (docs/spec/smartart.md, PowerPoint files)
   it('inserted SmartArt round-trips through PowerPoint as its shapes and text', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'SmartArt' })

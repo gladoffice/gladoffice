@@ -251,7 +251,7 @@ function violation(value: unknown, schema: Schema, path: string): string | undef
       return `${path} is outside the allowed range`;
   } else if (typeof value !== schema.type) return `${path} must be a ${schema.type}`;
   if (schema.enum && !schema.enum.some((option) => option === value))
-    return `${path} is not an allowed value`;
+    return `${path} must be one of ${schema.enum.join(', ')}`;
 }
 
 /** Pure decode: no selection/store access, engine mutation, provider or file I/O. */

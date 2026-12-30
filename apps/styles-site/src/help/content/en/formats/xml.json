@@ -65,7 +65,7 @@
           ]
         },
         {
-          "text": "JSON, YAML, TOML, CSV and TSV files can be saved as XML. A value with one top-level key becomes the root element; anything else is wrapped in `<root>`.",
+          "text": "JSON, YAML, TOML, CSV and TSV files can be saved as XML. A value with one top-level key that does not hold a list becomes the root element; anything else is wrapped in `<root>`.",
           "src": [
             "docs/spec/conversions.md §5 XML mapping",
             "apps/code/src/convert/xml.ts valueToXml"

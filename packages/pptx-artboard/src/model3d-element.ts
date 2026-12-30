@@ -199,7 +199,7 @@ export async function writeModel3dElement(
   const slide = opened.deck.slides[index]!
   const glb = glbBytes(el.src)
   if (!glb) return { written: false, poster: false }
-  const loaded = el.poster ? await load(el.poster).catch(() => null) : null
+  const loaded = el.poster ? await load(el.poster) : null
   const png = loaded?.ext === 'png' ? loaded.bytes : null
   const frame = {
     x: emu(el.x),

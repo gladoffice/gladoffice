@@ -44,7 +44,7 @@
       "text": "Fon, warna, saiz, susun atur halaman, pengepala dan pengaki tidak dikekalkan: Markdown tiada tempat untuknya."
     },
     {
-      "text": "Jadual dengan sel bercantum atau lebih daripada satu perenggan dalam sel menjadi jadual Markdown ringkas: sel tidak lagi bercantum dan hanya perenggan pertama setiap sel dikekalkan. Notis selepas menyimpan menamakan jadual itu."
+      "text": "Jadual dengan sel bercantum atau lebih daripada satu perenggan dalam sel menjadi jadual Markdown ringkas: sel tidak lagi bercantum dan perenggan setiap sel digabungkan dengan ruang. Notis selepas menyimpan menamakan jadual itu."
     },
     {
       "text": "Imej yang tidak dapat dibenamkan dalam Markdown menjadi teks alternatifnya; nota memaklumkannya."
@@ -57,7 +57,7 @@
     {
       "h2": "Terus bekerja dalam Markdown",
       "paragraphs": [
-        "Simpan Sebagai mengekalkan dokumen Word dalam tabnya; fail `.md` ialah salinan berasingan. Untuk terus bekerja dalam Markdown, buka salinan itu melalui Fail › Buka…: aplikasi Dokumen menyuntingnya sebagai dokumen berformat dan setiap Simpan menulis Markdown. Untuk melihat dan menyunting sumber, buka salinan itu dalam [Kod & Teks](apps/text)."
+        "Simpan Sebagai mengekalkan dokumen Word dalam tabnya; fail `.md` ialah salinan berasingan. Untuk terus bekerja dalam Markdown, buka salinan itu melalui Fail › Buka dengan › Dokumen. Ia menyuntingnya sebagai dokumen berformat dan setiap Simpan menulis Markdown. Untuk melihat dan menyunting sumber, buka salinan itu dalam [Kod & Teks](apps/text)."
       ]
     }
   ],

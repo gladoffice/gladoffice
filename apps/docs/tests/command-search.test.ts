@@ -113,6 +113,7 @@ function mountDocs(editor: Editor, overrides: Partial<RibbonProps> = {}) {
     resolvedCommentCount: 1,
     commentAtCaret: true,
     revisionCount: 2,
+    revisionsElsewhere: [],
     sources: [],
     documentCommands,
     pickImage: async () => null,

@@ -53,7 +53,6 @@ export const ar = {
   appNewFailed: 'فشل إنشاء المستند: {error}',
   appSaveFailed: 'فشل الحفظ: {error}',
   appSectionBreakInserted: 'تم إدراج فاصل مقطعي ({type})',
-  appSectionBreakPending: 'تم إدراج فاصل مقطعي؛ يسري المقطع الجديد بعد الحفظ',
   appBreakNextPage: 'الصفحة التالية',
   appBreakContinuous: 'مستمر',
   appBreakEvenPage: 'صفحة زوجية',
@@ -449,6 +448,9 @@ export const ar = {
   appReplacePlaceholder: 'استبدال بـ',
   appReplace: 'استبدال',
   appReplaceAll: 'استبدال الكل',
+  appReplaceLocked: 'عدد التطابقات التي لم تُستبدل لوجودها في عناصر تحكم بالمحتوى مقفلة: {count}.',
+  appReplacedCount: 'عدد الاستبدالات: {count}.',
+  appStillElsewhere: 'لا يزال موجودًا في أماكن أخرى: {places}.',
   appUseWildcards: 'استخدام أحرف البدل (? * [ ] < >)',
   appUseRegex: 'استخدام التعبيرات النمطية',
   appMatchWidth: 'التمييز بين نصف العرض والعرض الكامل',
@@ -525,6 +527,8 @@ export const ar = {
   appDocsSaveAsUnsupported: 'لا يستطيع محرر المستندات الحفظ بصيغة {format}.',
   appDocsChangedWhileSaving: 'تغيّر المستند أثناء الحفظ. احفظه مرة أخرى.',
   appDocsSaveNotReady: 'المستند ليس جاهزًا للحفظ بعد.',
+  appControlContentLocked: 'عنصر التحكم بالمحتوى هذا مقفل، لذا لا يمكن تغيير محتواه.',
+  appControlDeleteLocked: 'عنصر التحكم بالمحتوى هذا مقفل، لذا لا يمكن حذفه.',
   appDocsCellControlMoved:
     'لم يُحفظ المستند لأن هذا التغيير في خلية الجدول سيؤدي إلى فقدان عنصر التحكم بالمحتوى الموجود فيها. تراجع عن التغيير واحفظ المستند مجددًا.',
   appDocsFieldLost:

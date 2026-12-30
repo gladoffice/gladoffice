@@ -202,8 +202,7 @@ export const nl = {
   appWorkbookNotReady: 'De werkmap is niet gereed.',
   appOpenWorkbookFirst: 'Open eerst een werkmap.',
   appOpenXlsxFirst: 'Open eerst een XLSX-bestand.',
-  appPivotCreated:
-    'Draaitabel gemaakt op {cell} — wordt bij het opslaan in het bestand geschreven. Na het opslaan kunt u slicers, tijdlijnen en vernieuwen gebruiken.',
+  appPivotCreated: 'Draaitabel gemaakt op {cell}.',
   appPivotCreateFailed: 'Kan de draaitabel niet maken.',
   appPutCursorInPivot: 'Plaats de cursor in de uitvoer van de draaitabel die u wilt bewerken.',
   appPivotNoCacheDef: 'Deze draaitabel heeft geen cachedefinitie en kan niet worden bewerkt.',
@@ -308,9 +307,9 @@ export const nl = {
   appMergeClearedNoUndo:
     'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Dit is te groot om ongedaan te maken.',
   appPivotSheetNoStructural:
-    'Dit werkblad bevat een draaitabel — structuurwijzigingen worden nog niet ondersteund.',
+    'Een draaitabel op dit werkblad zou niet met zijn cellen meeschuiven — rijen en kolommen kunnen hier niet worden ingevoegd of verwijderd en cellen niet worden samengevoegd. Breng de wijziging aan op een werkblad zonder draaitabel, bijvoorbeeld in een kopie van de gegevens.',
   appPivotSourceNoStructural:
-    'Een draaitabel haalt zijn gegevens uit dit werkblad — rijen, kolommen en cellen kunnen hier niet worden ingevoegd of verwijderd. Wijzig waarden ter plekke, of werk met een kopie op een ander werkblad.',
+    'Een draaitabel haalt zijn gegevens uit dit werkblad — hier kunnen wel rijen worden ingevoegd, maar geen kolommen of cellen, en niets kan worden verwijderd. Wijzig waarden ter plekke, of werk met een kopie op een ander werkblad.',
   appSaveErrPivotSourceShift:
     'Een draaitabel haalt zijn gegevens uit een werkblad waarin rijen of kolommen zijn ingevoegd of verwijderd — dit kan niet worden opgeslagen. Maak die wijzigingen ongedaan en sla daarna op.',
   appSaveSerializeFailed:
@@ -332,7 +331,7 @@ export const nl = {
   appMergeOverTable:
     'De selectie overlapt een Excel-tabel — cellen samenvoegen in een tabel wordt nog niet ondersteund.',
   appTableFilterNoEdit:
-    'Het filter van dit werkblad hoort bij een Excel-tabel — de bewerking kan nog niet worden opgeslagen.',
+    'Dit filter hoort bij een Excel-tabel — deze wijziging kan nog niet worden opgeslagen.',
   appAutofillStreaming:
     'Automatisch doorvoeren naar een gebied dat nog streamend wordt geladen, is nog niet toegestaan.',
   appDvNeedsIndexed:
@@ -345,6 +344,8 @@ export const nl = {
     'De kopie toont de grafieken, afbeeldingen en vormen nadat de werkmap is opgeslagen en opnieuw is geopend, zoals ze nu in het bestand staan.',
   appDuplicateScopedNames:
     'Dit blad bevat gedefinieerde namen op bladniveau — dupliceren wordt nog niet ondersteund.',
+  appDuplicateNeedsFullLoad:
+    'Een werkblad dupliceren vereist de volledig geladen modus — deze werkmap is te groot en wordt gedeeltelijk streamend geladen.',
   appMoveRowsColsUnsaved:
     'Het verplaatsen van hele kolommen kan nog niet worden opgeslagen in geïmporteerde werkmappen — het verplaatsen van hele rijen wordt wel ondersteund.',
   appNoWorkbookOpen: 'Er is geen werkmap geopend.',
@@ -352,6 +353,12 @@ export const nl = {
   appDvListFromRange: 'Lijst (uit bereik {range})',
   appDvListTooLong:
     'De keuzes bevatten samen meer dan {max} tekens, en dat opent Excel niet. Zet ze in cellen en kies dat bereik.',
+  appDvListChoice:
+    'In een Excel-lijst mag een keuze geen komma bevatten en niet met = beginnen. Zet de keuzes in cellen en kies dat bereik.',
+  appDvListLeftOut:
+    'Excel kan de keuzes van deze vervolgkeuzelijsten niet bevatten, dus het opgeslagen bestand heeft er daar geen: {places}. Zet de keuzes in cellen en kies dat bereik.',
+  appDvMultipleSaved:
+    'Een Excel-lijst staat één keuze per cel toe, dus deze zijn als gewone vervolgkeuzelijsten opgeslagen: {places}.',
   appDvMessageTooLong:
     'Het bericht kan {max} tekens bevatten, net als in Excel. De rest wordt niet bewaard.',
   appRuleBrokenRef: 'Verbroken verwijzing (#REF!) — deze regel wordt nooit toegepast',
@@ -388,8 +395,12 @@ export const nl = {
   appPictureInserted:
     'Afbeelding ingevoegd — wordt bij het opslaan in het bestand geschreven (⌘S).',
   appTableNeedsRows: 'Een tabel heeft een veldnamenrij plus ten minste één gegevensrij nodig.',
+  appTableTotalsRow: 'De totaalrij van een tabel kan niet worden verwijderd of verplaatst.',
+  appTableMoveAcrossSheets:
+    'Sheets kan deze tabel niet naar een ander blad verplaatsen. Gebruik Kopiëren om de oorspronkelijke tabel te behouden.',
   appTableTooWide: 'Een tabel kan maximaal 1.000 kolommen beslaan.',
-  appTableNameUsed: 'Tabelnaam "{name}" is in deze sessie al gebruikt.',
+  appTableNameUsed:
+    'Er is in deze werkmap al een tabel of gedefinieerde naam met de naam "{name}".',
   appTableOverlapsSession: 'Het bereik overlapt tabel "{name}" die in deze sessie is gemaakt.',
   appTableOverlapsFilter:
     'Het bereik overlapt het AutoFilter van het werkblad ({range}) — schakel het filter eerst uit; de tabel heeft zijn eigen filterknoppen.',
@@ -416,7 +427,7 @@ export const nl = {
     'De uitvoer van de draaitabel zou een bestaande draaitabel op het doelwerkblad overlappen.',
   appPivotOverlapSession:
     'De uitvoer van de draaitabel zou draaitabel "{name}" overlappen die in deze sessie is gemaakt.',
-  appPivotNameUsed: 'Draaitabelnaam "{name}" is in deze sessie al gebruikt.',
+  appPivotNameUsed: 'Er is in deze werkmap al een draaitabel met de naam "{name}".',
   appActiveCellFallback: 'de actieve cel',
   appFormulaStartsEquals: 'Een formule begint met "=".',
   appUnbalancedParens: 'Haakjes niet in evenwicht — maak de argumenten af.',
@@ -510,6 +521,10 @@ export const nl = {
   appSortedCustom: 'Gesorteerd op uw aangepaste niveaus.',
   appDedupeNeedsFullLoad:
     'Het verwijderen van dubbele waarden vereist de volledig geladen modus — deze werkmap is te groot en wordt gedeeltelijk streamend geladen.',
+  appCellPicturesNoMove:
+    'Hierbij worden alleen waarden verplaatst en zouden de in cellen geplaatste afbeeldingen verloren gaan. Selecteer een bereik zonder deze afbeeldingen.',
+  appCellPicturesNoCopy:
+    'Afbeeldingen in cellen worden niet gekopieerd. Gebruik Knippen en Plakken om ze te verplaatsen.',
   appDedupeSelectRows: 'Selecteer eerst de rijen die u op dubbele waarden wilt controleren.',
   appNoDuplicates: 'Geen dubbele rijen gevonden in de selectie.',
   appDuplicatesRemoved: '{count} dubbele rij(en) verwijderd.',
@@ -628,6 +643,8 @@ export const nl = {
     'Bewerkte opmerkingenthreads zijn opgeslagen als notities, zonder datums en de markering ‘opgelost’: {count}',
   appFormulaTooLong:
     'Excel staat maximaal 8.192 tekens in een formule toe. Deze is niet ingevoerd.',
+  appFormulaNoTable:
+    'Een kolom tussen [ ] heeft hier de naam van de tabel nodig, zoals in Items[@Cost]. De formule is als tekst ingevoerd.',
   appCellTextCut:
     'Excel kan maximaal 32.767 tekens in een cel bevatten. De tekst is daar afgekapt en de opmaak binnen de tekst is weggelaten.',
   appHfTooLong:
@@ -637,12 +654,6 @@ export const nl = {
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
     'Deze regel voor voorwaardelijke opmaak kan niet in xlsx worden opgeslagen — gebruik een ander regeltype.',
-  appSaveErrX14Dv:
-    'Dit blad heeft uitgebreide (x14) gegevensvalidatie; het bewerken van de validatieregels wordt nog niet ondersteund.',
-  appSaveErrMultiSelectList:
-    'Validatie met een meerkeuzelijst kan niet in xlsx worden opgeslagen — verwijder de regel voordat u opslaat.',
-  appSaveErrX14Cf:
-    'Dit bereik heeft uitgebreide (x14) voorwaardelijke opmaak en kan voorlopig niet worden gewijzigd.',
   appSaveErrPivotWithSheetOps:
     'Een nieuw gemaakte draaitabel kan niet samen met bladbeheerwijzigingen worden opgeslagen — sla eerst de draaitabel op.',
   appSaveErrPivotWithRowCol:
@@ -703,6 +714,8 @@ export const nl = {
     '{count} formules worden live opnieuw berekend (afhankelijkheidsmodus); de rest van de werkmap wordt op aanvraag streamend geladen.',
   appRecalcPartial:
     'Formules opnieuw berekend op basis van uw bewerkingen — {count} behielden waarden uit de cache (functies die de terugvalengine mist).',
+  appHeldValues:
+    'Sommige formules tonen hun waarde van de laatste berekening in Excel. Excel berekent ze opnieuw wanneer het het opgeslagen bestand opent.',
   appRecalcDone:
     'Formules opnieuw berekend op basis van uw bewerkingen ({count} cellen, terugvalengine).',
   appIndexing: '{name} wordt geïndexeerd: {rows} rijen gereed.',
@@ -748,6 +761,7 @@ export const nl = {
   appTabFormulas: 'Formules',
   appTabData: 'Gegevens',
   appTabReview: 'Controleren',
+  appRibbonTabs: 'Linttabbladen',
   appRibbonCollapse: 'Het lint samenvouwen',
   appRibbonExpand: 'Het lint uitvouwen',
   appTabView: 'Beeld',

@@ -1,6 +1,6 @@
 {
   "title": "Convertir MIDI en notation ABC gratuitement | GladOffice",
-  "description": "Transformez un MIDI en notation ABC. Notes quantifiées sur une grille de doubles croches, chaque déplacement signalé. Dans votre navigateur, sans envoi.",
+  "description": "Transformez un fichier MIDI en notation ABC. Les notes sont arrondies à la double croche ou au triolet de doubles croches. Gratuit, sans envoi.",
   "h1": "Convertir MIDI en ABC",
   "lead": "Transformez les notes d’un MIDI en notation ABC, partition textuelle à lire, modifier et partager. Chaque note déplacée par la conversion est signalée.",
   "app": "music",
@@ -50,7 +50,7 @@
       "text": "Un fichier sans armure est écrit en `K:C`, et l’orthographe des notes suit la tonalité."
     },
     {
-      "text": "Grosse caisse, caisse claire et charleston du canal de percussion sont écrits comme voix sur `%%MIDI channel 10` ; les autres percussions ne sont pas importées."
+      "text": "La grosse caisse, la caisse claire, le charleston, les toms, les cymbales et les autres percussions sont écrits sur `%%MIDI channel 10`."
     },
     {
       "text": "Les changements de programme après la première note, les autres contrôleurs et variations de hauteur sont omis et signalés."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Pourquoi l’ABC semble-t-il plus compliqué que l’air joué ?",
-      "a": "Les notes jouées durent rarement exactement une noire ou une croche. L’importateur les cale sur une grille de doubles croches et écrit des notes liées et silences si nécessaire. Corrigez le rythme sur la portée avant d’exporter pour obtenir un résultat plus lisible."
+      "a": "Les notes jouées durent rarement exactement une noire ou une croche. L’importateur les cale sur des doubles croches ou des triolets de doubles croches et écrit le résultat avec des notes liées et des silences si nécessaire. Corrigez le rythme sur la portée avant d’exporter pour obtenir un résultat plus propre."
     },
     {
       "q": "Les reprises apparaissent-elles comme signes de reprise ?",

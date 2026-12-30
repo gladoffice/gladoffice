@@ -773,3 +773,212 @@ fn isref_of_a_computed_let_value_answers_as_its_expression() {
     assert_eq!(model._get_text("A1"), *"TRUE");
     assert_eq!(model._get_text("A2"), *"FALSE");
 }
+
+#[test]
+fn excel_saved_pairs() {
+    let mut m = new_empty_model();
+    m._set("B1", "7");
+    m._set("B2", "skip");
+    m._set("A1", "=SUMX2MY2(B1:B2,{3,8})");
+    m._set("A2", "=SUMX2PY2({1,2;3,4},{4,3,2,1})");
+    m._set("A3", "=SUMXMY2(11,5)");
+    m._set("A4", "=SUMXMY2(B2:B3,{4,5})");
+    m._set("A5", "=SUMX2MY2(B1:B3,B1:B2)");
+    m.evaluate();
+    for (i, expected) in ["40", "60", "36", "#DIV/0!", "#N/A"].iter().enumerate() {
+        assert_eq!(m._get_text(&format!("A{}", i + 1)), *expected);
+    }
+}
+
+#[test]
+fn excel_saved_lengths() {
+    let mut m = new_empty_model();
+    m._set("A1", r#"=LEFT("map","2")&RIGHT("box",TRUE)"#);
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "max");
+}
+
+#[test]
+fn excel_saved_arguments() {
+    let mut m = new_empty_model();
+    m._set("A1", r#"=SUMSQ("5",TRUE,FALSE)"#);
+    m._set("A2", "=VARP(FALSE,TRUE)");
+    m._set("A3", "=AVEDEV(FALSE,TRUE,TRUE,FALSE)");
+    m._set("A4", "=STDEV(TRUE,FALSE,2)");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "26");
+    assert_eq!(m._get_text("A2"), "0.25");
+    assert_eq!(m._get_text("A3"), "0.5");
+    assert_eq!(m._get_text("A4"), "1");
+}
+
+#[test]
+fn excel_saved_empty_devsq() {
+    let mut m = new_empty_model();
+    m._set("A1", "=DEVSQ(C1:C2)");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "#NUM!");
+}
+
+#[test]
+fn excel_saved_mode_text() {
+    let mut m = new_empty_model();
+    m._set("A1", r#"=MODE(7,"7",9)"#);
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "#VALUE!");
+}
+
+#[test]
+fn excel_short_years() {
+    let mut m = new_empty_model();
+    m._set("A1", "=YEAR(DATE(83,7,9))");
+    m._set("A2", "=YEAR(DATE(1899,6,8))");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "1983");
+    assert_eq!(m._get_text("A2"), "3799");
+}
+
+#[test]
+fn excel_range_aggregate() {
+    let mut m = new_empty_model();
+    for (i, n) in ["2", "2", "5"].iter().enumerate() {
+        m._set(&format!("B{}", i + 1), n);
+    }
+    for i in 1..=19 {
+        let k = match i { 14 | 15 | 17 | 19 => ",2", 16 | 18 => ",0.5", _ => "" };
+        m._set(&format!("A{i}"), &format!("=_xlfn.AGGREGATE({i},0,B1:B3{k})"));
+    }
+    m._set("C1", "=ROUND(A7,4)=ROUND(SQRT(3),4)");
+    m._set("C2", "=ROUND(A8,4)=ROUND(SQRT(2),4)");
+    m.evaluate();
+    for (i, n) in ["3","3","3","5","2","20","TRUE","TRUE","9","3","2","2","2","2","2","2","2","2","2"].iter().enumerate() {
+        let addr = match i { 6 => "C1".into(), 7 => "C2".into(), _ => format!("A{}", i + 1) };
+        assert_eq!(m._get_text(&addr), *n, "{addr}");
+    }
+}
+
+#[test]
+fn excel_range_options() {
+    let mut m = new_empty_model();
+    m._set("B1", "3");
+    m._set("B2", "7");
+    m._set("B3", "=SUBTOTAL(9,B1:B2)");
+    m._set("B4", "=AGGREGATE(9,0,B1:B2)");
+    m._set("B5", "=1/0");
+    let sheet = m.workbook.worksheet_mut(0).unwrap();
+    sheet.set_row_height(2, 24.0).unwrap();
+    sheet.rows[0].hidden = true;
+    for i in 0..8 {
+        m._set(&format!("A{}", i + 1), &format!("=AGGREGATE(9,{i},B1:B{})", if i & 2 == 0 { 4 } else { 5 }));
+    }
+    m._set("A9", "=AGGREGATE(3,2,B1:B5)");
+    m._set("A10", "=AGGREGATE(9,0,B1:B5)");
+    m._set("A11", "=AGGREGATE(9,0,B1:B2*2)");
+    m.evaluate();
+    for (i, n) in ["10","3","10","3","30","23","30","23","2","#DIV/0!",NOT_COMPUTED].iter().enumerate() {
+        assert_eq!(m._get_text(&format!("A{}", i + 1)), *n);
+    }
+}
+
+#[test]
+fn excel_qualified_error() {
+    let mut m = new_empty_model();
+    m._set("A1", "=Sheet1!#REF!");
+    m._set("A2", "=IFERROR('Sheet1'!#REF!,17)");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "#REF!");
+    assert_eq!(m._get_text("A2"), "17");
+}
+
+#[test]
+fn excel_scalar_lookup() {
+    let mut m = new_empty_model();
+    for (i, n) in ["4", "8", "8", "1", "3"].iter().enumerate() {
+        m._set(&format!("B{}", i + 1), n);
+        m._set(&format!("C{}", i + 1), &i.to_string());
+    }
+    m._set("A1", "=LOOKUP(8,B1:B5,C1:C5)");
+    m._set("A2", "=LOOKUP(8,B1:B3,C1:C3)");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "2");
+    assert_eq!(m._get_text("A2"), "2");
+}
+
+#[test]
+fn excel_scalar_rank() {
+    let mut m = new_empty_model();
+    m._set("B1", "9");
+    m._set("A1", "=RANK.EQ(9,B1)");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "1");
+}
+
+#[test]
+fn excel_scalar_extrema() {
+    let mut m = new_empty_model();
+    m._set("B1", "TRUE");
+    m._set("B2", "stone");
+    m._set("A1", "=MINA(B1,8)");
+    m._set("A2", "=MAXA(B2)");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "1");
+    assert_eq!(m._get_text("A2"), "0");
+}
+
+#[test]
+fn excel_scalar_month() {
+    let mut m = new_empty_model();
+    m._set("A1", "=EDATE(0,0)=0");
+    m._set("A2", "=EDATE(0,3)=91");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "TRUE");
+    assert_eq!(m._get_text("A2"), "TRUE");
+}
+
+#[test]
+fn excel_scalar_week() {
+    let mut m = new_empty_model();
+    m._set("A1", "=ISOWEEKNUM(8)");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "1");
+}
+
+#[test]
+fn excel_scalar_currency() {
+    let mut m = new_empty_model();
+    m._set("B1", "12");
+    m._set("B3", "=DOLLAR(A1:C1)");
+    m._set("C3", "=DOLLAR(A1:B2)");
+    m.evaluate();
+    assert_eq!(m._get_text("B3"), "$12.00");
+    assert_eq!(m._get_text("C3"), "#VALUE!");
+}
+
+#[test]
+fn excel_aggregate_probe() {
+    let mut m = new_empty_model();
+    m._set("A1", "=AGGREGATE()");
+    m._set("A2", "=IFERROR(AGGREGATE(14,0,B1:B2*1,1),0)");
+    let empty = [(1, "#DIV/0!"), (2, "0"), (3, "0"), (4, "0"), (6, "0"), (7, "#DIV/0!"), (8, "#DIV/0!"), (9, "0"), (12, "#NUM!"), (13, "#N/A"), (14, "#NUM!")];
+    for (id, _) in empty {
+        m._set(&format!("C{id}"), &format!("=AGGREGATE({id},0,F1:F3{})", if id == 14 { ",1" } else { "" }));
+    }
+    m.evaluate();
+    for (id, answer) in empty {
+        assert_eq!(m._get_text(&format!("C{id}")), answer, "{id}");
+    }
+    assert_eq!(m._get_text("A1"), "#ERROR!");
+    assert_eq!(m._get_text("A2"), NOT_COMPUTED);
+}
+
+#[test]
+fn sumproduct_single_text_range() {
+    let mut m = new_empty_model();
+    m._set("B1", r#"="6""#);
+    m._set("C1", "4");
+    m._set("A1", "=SUMPRODUCT(B1:B1,C1:C1)");
+    m._set("A2", "=SUMPRODUCT(B1:B2,C1:C2)");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), NOT_COMPUTED);
+    assert_eq!(m._get_text("A2"), "0");
+}

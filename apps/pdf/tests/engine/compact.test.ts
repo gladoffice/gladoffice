@@ -53,6 +53,45 @@ describe('redaction compaction', () => {
     ).toThrow('Cannot safely rewrite');
   });
 
+  it('a rewrite writes the same picture or font program once, and nothing that differs', async () => {
+    const picture = (dict: string, data = 'PIXELS') =>
+      streamBody(`/Type /XObject /Subtype /Image /Width 2 /Height 3 ${dict}`, data);
+    const page = (names: string) =>
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 9 9] /Resources << /XObject << ${names} >> >> >>`;
+    const bytes = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Fonts [20 0 R 21 0 R 22 0 R 23 0 R] >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>' },
+        { num: 3, body: page('/A 10 0 R /B 12 0 R /C 14 0 R') },
+        { num: 4, body: page('/A 11 0 R /B 13 0 R /C 15 0 R') },
+        // alike with their masks, alike but for the pixels, alike but for the mask
+        { num: 10, body: picture('/SMask 16 0 R') },
+        { num: 11, body: picture('/SMask 17 0 R') },
+        { num: 12, body: picture('') },
+        { num: 13, body: picture('', 'OTHERS') },
+        { num: 14, body: picture('/SMask 16 0 R') },
+        { num: 15, body: picture('/SMask 13 0 R') },
+        { num: 16, body: picture('', 'MASK') },
+        { num: 17, body: picture('', 'MASK') },
+        { num: 20, body: streamBody('/Length1 4', 'FONT') },
+        { num: 21, body: streamBody('/Length1 4', 'FONT') },
+        { num: 22, body: streamBody('', 'q Q') },
+        { num: 23, body: streamBody('', 'q Q') },
+      ],
+      1,
+    );
+    const text = toLatin1(rewriteCanonicalPdf(bytes, {}));
+    expect(text).toContain('/A 10 0 R /B 12 0 R /C 10 0 R');
+    expect(text).toContain('/A 10 0 R /B 13 0 R /C 15 0 R');
+    expect(text).toContain('/Fonts [20 0 R 20 0 R 22 0 R 23 0 R]');
+    expect(text.match(/\nstream\n/g)).toHaveLength(8);
+
+    // a picture that is taken out leaves the other its own
+    const removed = toLatin1(rewriteCanonicalPdf(bytes, { removed: new Set([10]) }));
+    expect(removed).toContain('/A 14 0 R /B 13 0 R');
+    expect(removed).not.toContain('10 0 R');
+  });
+
   it('a rewrite writes an added object only when something refers to it', async () => {
     const bytes = buildClassicPdf(
       [

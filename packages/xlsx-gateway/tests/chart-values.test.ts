@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { chartDataFromValues } from '../src/domain/chart-visual'
 import { applyChartEdit } from '../src/gateway/xlsx-chart'
 import { buildChartXml } from '../src/gateway/xlsx-drawing-add'
+import { blanksOf } from '../src/glad/chart-values'
 
 const chart = (chartType: 'line' | 'scatter') =>
   buildChartXml({
@@ -33,6 +34,11 @@ describe('a blank cell of a chart', () => {
       ['Apr', 6],
     ])!.series
     expect(series).toMatchObject({ values: [4, 0, 0, 6], blanks: [1] })
+  })
+
+  it('is a formula error too, but no other text with a number sign', () => {
+    const cells = ['#N/A', '#DIV/0!', '#NAME?', '#1', '#NA', 0, '']
+    expect(blanksOf(cells)).toEqual({ blanks: [0, 1, 2] })
   })
 
   it.each(['line', 'scatter'] as const)('has no point in the file of a new %s chart', (type) => {

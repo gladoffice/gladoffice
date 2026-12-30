@@ -17,13 +17,19 @@ PDF's pages, extracts and splits into files with the same engine functions
 - `PDF Reverse reverses every page once while retaining bookmark and link targets`
 - `PDF Reverse undo restores the original order and flushed text edits`
 - `PDF Reverse works in a protected PDF, whose password, bookmarks and links stay`
+- `a file cut off in a long last revision is reordered as readers show it`
+- `a file whose last revision breaks off keeps the text PDFium shows of it`
 - `PDF Reverse leaves a one-page document and empty history unchanged`
 
 Reverse uses the existing page-tree permutation implementation, preserving page
 object identities. It applies to the whole document, independent of the selected
 thumbnails. In a protected document, whose bytes that implementation cannot read,
 Reverse and moving pages use PDFium's own move (`movePages`), which keeps the objects too;
-`pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one.
+`pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one. In a file whose
+last revision breaks off, a `startxref` before the last 4,096 bytes is an older revision's: as PDFium
+does, the objects are then looked for in the whole file, so the newest text stays. An appended page
+tree would refer to the older revision, so PDFium's own move writes the file anew, and one without
+any cross-reference section too. A signed one keeps its bytes: PDFium appends all it found.
 
 ## Scale to paper
 
@@ -47,6 +53,7 @@ choices are retained. A successful edit creates one undo entry.
 - `PDF N-up preserves visible annotation and widget appearances as vector content`
 - `PDF N-up keeps selected button appearances and excludes invisible, hidden and non-viewable widgets`
 - `PDF N-up separators survive saving as document vector strokes`
+- `PDF N-up keeps one copy of a picture that several pages share`
 - `PDF N-up opens a generated result while retaining the edited source document`
 
 The first displayed source page determines output sheet size; 2-up swaps its
@@ -64,6 +71,9 @@ interactive fields remain available in the untouched source document.
 - `PDF grid split maps rotated offset crop boxes without losing vector text`
 - `PDF grid split opens its result while retaining the edited source document`
 - `PDF grid split preserves selected button appearances and excludes hidden widgets`
+- `PDF grid split keeps page links: each opens the cell that shows its place`
+- `PDF grid split: a link opens the part of its page that has the place`
+- `PDF grid split keeps one copy of a picture that several pages share`
 - `PDF generated page tools remain cancellable through the busy overlay`
 - `PDF generated page tools retain source history and flush pending text into both output modes`
 
@@ -76,7 +86,9 @@ Derived grid output keeps normal annotations. Widget appearances become vector
 page content before import, because PDFium page imports do not register their
 AcroForm field tree. It does not promise editable result fields. The dialog
 explains this boundary; the source retains its editable fields and exact bytes.
-Hidden and non-viewable fields do not become visible page content.
+Hidden and non-viewable fields do not become visible page content. A link to a place on a page
+opens the cell that shows it, one that names only a height the cell at the page's left edge; one to a
+whole page or only to its left edge (/FitV) opens its first cell.
 
 ## Form fields on duplicated pages
 
@@ -96,13 +108,30 @@ strings are encrypted for its own object) the copies keep sharing the original's
 
 - `PDF Duplicate gives the copied form fields their own names and values`
 
+The copy of a page keeps its links: one to a page copied with it opens that copy, any other the
+page itself (`mendLinks`; before, PDFium's copy of a contents page had lost its links to other
+pages).
+
+- `the copy of a contents page keeps its links, to pages copied with it and to others`
+- `the copy of a contents page keeps its links, to the copies of the pages copied with it`
+
 ## What extracted pages leave behind
 
-Extract and Split copy pages, not what belongs to the whole document. The bookmarks that open a
+Extract and Split copy pages, not what belongs to the whole document. Pages of one file often
+share a table of resources that names the pictures of all of them; what the taken pages do not
+draw goes, here and where some pages of a file are added to another. For a signed destination,
+the selected pages lose those resources before import so the signed bytes stay untouched
+(`pages taken out of a file or into another leave the pictures of the other pages behind`,
+`redaction-shared.test.ts`). A note's window stays with its note
+(`a page taken out of a file keeps the window of its note`). The bookmarks that open a
 page go with it (2026-12-24), at the same height; a title above them whose own page is left out
 stays without a target. So do the page labels, and the links between the copied pages, to
 a named place too (`mendLinks`: PDFium's import drops the target of a link to a page that comes
-later; pages inserted from another PDF get theirs back as well). Split writes a file for each
+later; pages inserted from another PDF get theirs back as well, also where both files have a place
+of the same name, and a link to a page that was not inserted opens nothing). A link with a `/Dest`,
+which PDFium can only make a name, gets an action too, and a full save takes the name out: beside
+the old `/Dests` that Chrome writes, Poppler does not find it. A signed or protected file, and a link
+written inside its page's list, keep the name. Split writes a file for each
 range: two that would have one name are numbered. After the save, a notice
 names what the document has of these and the new files do not: tags, attached files, password protection, and bookmarks where one opens a link or another file or the
 outline is too large to be read whole (`notCopied`). The assistant's answer to
@@ -113,6 +142,9 @@ document properties are left out as well and not named, since nearly every PDF h
 - `PDF agent says what extracted and split pages leave behind`
 - `extracted pages keep their bookmarks, under the titles above them`
 - `extracted and inserted pages keep their links to each other, to later pages and named places too`
+- `a link to a page that was not added opens nothing, also where the file has a place of that name`
+- `a link to a page left out of an extract stays dead in an extract of that one`
+- `a mended link has its page and no name, which Poppler does not find beside old /Dests`
 - `Split saves a file of each range, of two equal ones too`
 
 ## Form fields in extracted pages
@@ -136,6 +168,26 @@ be rewritten gives the pages as before, without the form.
 - `PDF Extract keeps the form fields of the extracted pages fillable`
 - `PDF Split gives each part only the fields of its own pages`
 
+## Bookmarks of added pages
+
+Insert and Combine (`insertPieces`, also `pdf_pages_insert_file`) bring the bookmarks of an added
+file, as Acrobat does: under one bookmark with the file's name, which opens its first added page,
+and before the first top-level bookmark of a later page. They open the added pages at the same
+height; a title whose own page was not added stays without a target, as in Extract. Web and mail
+links come only with a whole file; one that starts a program or opens another file comes as a mere
+title. A file without bookmarks adds none, and neither does one that would take the outline past the
+read limits. Replace adds none: the document's own bookmarks open the new pages.
+
+- `combined files keep their bookmarks, each file's under its name`
+- `inserted pages bring their bookmarks, to the place of the pages, and the others stay`
+- `bookmarks of added files start no program, a range brings no web link, and one that fits a width keeps its height`
+- `pdf apply inserts pages with their bookmarks, under the name of their file`
+
+## Document properties when adding pages
+
+Importing or duplicating pages keeps the destination's Producer, including when it was
+absent (`adding pages keeps the original producer`, `pages.test.ts`).
+
 ## Form fields in added pages
 
 Insert, Combine and Replace (`importFilePages`, also `pdf_pages_insert_file` and
@@ -143,7 +195,7 @@ Insert, Combine and Replace (`importFilePages`, also `pdf_pages_insert_file` and
 the added pages get their fields as extracted pages do (`withCopiedFields`), at each full
 save. They join the form the file already has: its `/Fields`, its calculation order (`/CO`)
 and, where a name is free, its `/DR`; the other form's `/DA` and `/Q` go on the added fields. A
-comment's pop-up names its comment in the new file. The added PDF stays open until the document
+comment's pop-up names its comment in the new file, a signed one too (`linkPopups`). The added PDF stays open until the document
 closes, since PDFium's copies of its annotations refer to it; one whose pages have no
 annotations (scans, plain pages) is closed at once, so combining many of them holds none. A
 signed document is saved as an incremental update, which cannot take fields in, and the strings of
@@ -155,6 +207,11 @@ added files are served by one rewrite of the output.
 - `PDF merge into a protected PDF leaves no field pointing at an unrelated object`
 - `a form added to a signed PDF shows its own answers, as fixed text`
 - `combining many PDFs with annotations rewrites the output once`
+  Replace keeps the way to the page: bookmarks and links that opened a replaced page open the one in
+  its place, the last of the new ones where there are fewer.
+
+- `bookmarks and links to a replaced page open the page in its place`
+- `links as Word writes them, with /Dest, open the page in the place of a replaced one`
 - `a page that replaces one of a smaller form keeps its fields`
 - `replacing every page of a form leaves none of the old answers`
 
@@ -163,13 +220,16 @@ first free `_2`, `_3`… as Duplicate gives it (`Name` → `Name_2`; `address.ci
 `address_2.city`, so a whole branch moves together), and a radio group stays one group. The
 added copy's own scripts and Reset, Submit and Hide actions follow (`form-rename.ts`): a
 string that is a renamed field's name, or a comma-separated list of the copy's fields, gets
-the new names; a value a script compares with, or assigns to `value`, is an answer and stays.
-A name a script puts together (`"row" + i`) and the document's own scripts are not changed.
+the new names; a value a script compares with, on either side, or assigns to `value`, is an answer and stays.
+A string joined with `+` stays as written, even when it is also a field name
+(`"row" + i`). The open document keeps its own scripts. A page import does not bring
+the other document's catalog scripts.
 The command line and MCP reopen the document after an insert or a replace, so the next op of
 the batch sees the new names.
 
 - `PDF merge keeps the other pages of an open form apart and undamaged on a second save`
 - `two filled copies of one form keep their own values, choices and calculations`
+- `PDF merge leaves the parts of a computed field name alone`
 - `pdf apply gives the fields of inserted and replacing pages their own names at once`
 
 ## Page labels
@@ -183,7 +243,8 @@ writes the same ones.
 
 - Extracted and split-off pages take their labels along.
 - Pages from another PDF bring their labels. A page of a file without labels brings the number it
-  had there, which is what readers show for it; a copied page has the label of its original. An empty page
+  had there, which is what readers show for it; a document without labels gives its own pages the
+  numbers they have when labelled pages first come in. A copied page has the label of its original. An empty page
   has no label. Adobe's PDF Library merges the label trees of both files on insert; what
   Acrobat itself writes for an empty page or a file without labels has not been compared.
 - Where no file has labels, none are written. Labels that all only repeat the page numbers, as

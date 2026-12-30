@@ -2159,7 +2159,7 @@ path goes into a deck with addPicture and into a design as an image src`).
     Operations carry those terminators with their lines, including long deletions,
     repeated text and unchanged context in a unified diff; saving never guesses line
     identity from a search window.
-    Only UTF-8 is read, with the editor's strict decoder (`@gladoffice/platform`
+    CSV and TSV read and diff use the workbook decoder. Other reads and all edits require UTF-8, with the editor's strict decoder (`@gladoffice/platform`
     `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
     file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The
@@ -2225,7 +2225,7 @@ command-line mistakes`, `packages/cli/tests/errors.test.ts`).
   brand-new CLI workbook gets the engine's values). A workbook calculated by hand (`calcMode="manual"`) gets a
   `manual_calculation` note.
   `sheet check` reads stored results, and has the engine compute formulas the file
-  stores none for, reading only those cells (runs of adjacent cells in a row, never the
+  stores none for, reading formula cells only (runs of adjacent cells in a row, never the
   sheet's whole rectangle). A stored error result is `formula_error` at level error, and
   so is an error of arithmetic on literals alone (`=1/0`); an error the local engine
   computes from cells, names or functions is `formula_error` at level warning, as the
@@ -2233,24 +2233,36 @@ command-line mistakes`, `packages/cli/tests/errors.test.ts`).
   of its own. Only a formula the engine cannot compute (a
   function it lacks, a reference over several sheets or into another workbook, a formula it
   cannot parse, any formula of a workbook with array formulas) is `formula_not_evaluated`, also
-  where the formula hides it: `=IFERROR(AGGREGATE(9,0,A1:A2),0)` answers 0 there. The engine
-  itself is asked which functions it knows (`=NAME()` answers `#NAME?`). A formula that only
-  reads such a cell keeps the engine's answer (an error is a warning). Acceptance
+  where the formula hides it: `=IFERROR(NOSUCHFUNCTION(A1:A2),0)` answers 0 there. The engine
+  itself is asked which functions it knows (`=NAME()` answers `#NAME?`). A formula that reads such
+  a cell, straight or through others, is not evaluated either, whatever its result would be: its
+  references are followed through ranges, whole columns, names, tables and other sheets
+  (`formulaReads`), so `=IFERROR(VLOOKUP(C2,…),"none")` and `=IF(TRUE,1,C2)` are both left out.
+  `ROW`, `COLUMN`, `ROWS`, `COLUMNS` and `ISFORMULA` ask nothing of a cell's value and are
+  kept, as are `RAND` and `NOW`. `INDIRECT`, `OFFSET` and a range whose end a function gives
+  (`A1:INDEX(…)`) may read any cell: not evaluated once the workbook has one cell the engine
+  cannot compute. Acceptance
   (`packages/cli/tests/mcp-workflows-office.test.ts`) `sheet_check over MCP names a
 broken formula and a missing sheet with their cells`; (`packages/cli/tests/xlsx-recalculation.test.ts`)
   `sheet check warns, not errs, on an error only the local engine computes`, `sheet check does
-not take a result that hides what the engine cannot compute`, `sheet check
-reads only the cells of formulas without a stored result`.
+not take a result that hides what the engine cannot compute`, `sheet check does not take the
+result of a formula that reads one the engine cannot compute`, `sheet check
+reads runs of adjacent cells, never the rectangle around them`;
+  (`packages/cli/tests/xlsx-engine-gaps.test.ts`) `a result counts unless its formula reads a cell
+the engine cannot compute`, `a formula the engine cannot parse and a name it does not know are
+cells it cannot compute`, `the cells a gap reaches are followed through names, tables, other sheets
+and long chains`.
 - **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
   objects such as `format`, with the closest field (`did_you_mean`), as `design apply`
   does; `cells` entries and their `style` too. A `cells` style takes the style
   delta's fields and formatRange's `horizontalAlign`, `verticalAlign` and `border`;
   `type: "text"` writes a value starting with "=" as text. `editChart` takes the
-  chart id `sheet read` lists under `features.charts` (`visual-1`; the entry also
+  chart id `sheet read` lists under `features.charts` (`v1-2`; the entry also
   gives the part as `path`) or the chart part (`xl/charts/chart1.xml`). `sortRange`
   over rows with formulas moves the formulas whose references stay in their own row
   (a row total `=SUM(B2:D2)`, absolute references outside the sorted rows) with their
-  rows, shifted as Excel shifts them; a formula that refers to another row of the
+  rows, shifted as Excel shifts them (formats, notes and links go along:
+  `sheets-agent.md`, sortRange); a formula that refers to another row of the
   block, or to a row of another sheet, is refused. A formula the batch wrote that
   evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_error`), and so
   is one that evaluates to another error value (`#DIV/0!`, `#VALUE!`, `#N/A`…) with the
@@ -2262,7 +2274,12 @@ reads only the cells of formulas without a stored result`.
   `cells` and `create` tables (`invalid_argument`); everything else, including functions
   the local engine does not know, goes to the engine
   (`refuses an unparseable formula and writes nothing, in ops, cells and new workbooks`).
-  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `create` refuses an
+  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. Unknown fields on the workbook, sheet or date cell are ignored
+  with an `unknown_field` warning (`names ignored workbook, sheet and date fields`).
+  The same applies to extra fields beside `ops`, `pages` or `anchors` and in film anchors.
+  Design also checks the top level of a supplied template against the template schema
+  (`design create names ignored template fields`).
+  `create` refuses an
   `--out` whose extension is not the type's (`.txt` for a docx), and `--ops` together
   with `--spec`; over MCP two parameters that give one option (`markdown` and `html`)
   are refused (`refuses two ways of giving the same content, and an output of another type`). `convert --to csv`
@@ -2522,6 +2539,7 @@ The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
 - `sheet apply rejects an unknown op field with the closest one`
 - `cells write literal text with type text and refuse unknown fields`
 - `lists the picture ops with a local file path for bytes`
+- `a slides group guide has the ops its catalogue lists and no other`
 - MCP workflows (`packages/cli/tests/mcp-workflows-office.test.ts`): `creates a workbook,
 edits values, formulas and formats, checks it and round-trips CSV`, `creates a short
 deck, adds a picture to it and reads transitions back`, `builds a staged deck page by

@@ -51,7 +51,7 @@
           "text": "GladOffice n’intègre pas de décodeur JPEG XL, ce qui limite la taille de l’application."
         },
         {
-          "text": "L’application n’écrit pas de JPEG XL. Enregistrer crée un PNG à côté de l’original. Fichier › Enregistrer sous propose le JPEG, l’AVIF et les autres formats d’image, mais pas le WebP, que Safari ne sait pas écrire."
+          "text": "L’application n’écrit pas de JPEG XL. Enregistrer crée un PNG à côté de l’original ; Fichier › Enregistrer sous propose le JPEG, l’AVIF et les autres formats d’image. Le WebP est disponible si votre navigateur sait l’écrire."
         },
         {
           "text": "Seule la première image d’un JPEG XL animé s’ouvre, à 8 bits par canal."

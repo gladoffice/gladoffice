@@ -267,11 +267,20 @@ test('slides: an imported PowerPoint deck with an unsaved edit survives a browse
   const stored = (await recoveryBytes(page, name))!
   const copy = await JSZip.loadAsync(stored)
   expect(await slide1(copy)).not.toBe(before)
+  // the picture and the titles of the deck as last saved go with any change
+  // (docs/spec/office-hidden-data.md, Every changed save)
+  const old: Record<string, RegExp> = {
+    '_rels/.rels': /<Relationship [^>]*\/metadata\/thumbnail"[^>]*\/>/,
+    'docProps/app.xml': /<HeadingPairs>.*<\/TitlesOfParts>/s,
+  }
+  expect(copy.file('docProps/thumbnail.jpeg')).toBeNull()
   for (const entry of Object.values(original.files)) {
-    if (entry.dir || entry.name === 'ppt/slides/slide1.xml') continue
-    expect(await copy.file(entry.name)?.async('base64'), entry.name).toBe(
-      await entry.async('base64'),
-    )
+    const { name: part } = entry
+    if (entry.dir || part === 'ppt/slides/slide1.xml' || part === 'docProps/thumbnail.jpeg')
+      continue
+    const bytes = await entry.async('nodebuffer')
+    const kept = old[part] ? Buffer.from(bytes.toString('utf8').replace(old[part], '')) : bytes
+    expect(await copy.file(part)?.async('base64'), part).toBe(kept.toString('base64'))
   }
   const tabTitle = (await page.locator('.tab[aria-selected="true"] .tab-title').textContent())!
   const next = await crash(page, context, browserName)

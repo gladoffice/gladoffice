@@ -60,8 +60,8 @@ describe('slides apply batches', () => {
           categories: ['Q1'],
           series: [{ name: 'x', values: [1] }],
           offset: box,
-          // addChart takes legend, dataLabels and fontSize itself (agent Alpha pack); the
-          // gridlines and axis titles only setChart's patch sets
+          // addChart takes legend, gridlines and fontSize itself; the axis titles only setChart's
+          // patch sets
           legend: 'none',
           gridlines: true,
           catAxisTitle: 'Quarter',
@@ -82,13 +82,10 @@ describe('slides apply batches', () => {
       const [chart, transition, misspelt] = r.json.detail.failures
       expect(chart.index).toBe(0)
       expect(chart.message).toContain(
-        '"gridlines" (set it after adding with setChart patch.gridlines)',
-      )
-      expect(chart.message).toContain(
         '"catAxisTitle" (set it after adding with setChart patch.catAxisTitle)',
       )
       expect(chart.message).toContain('"fontSise" (did you mean "fontSize"?)')
-      expect(chart.message).not.toContain('"legend"')
+      expect(chart.message).not.toMatch(/"(?:legend|gridlines)"/)
       expect(transition).toMatchObject({ index: 1 })
       expect(transition.message).toMatch(/unknown field "durationMs"/)
       expect(misspelt.message).toContain('"colorSheme" (did you mean "colorScheme"?)')
@@ -98,9 +95,12 @@ describe('slides apply batches', () => {
   )
 
   it(
-    'a setChart patch with an unknown field is refused with the closest patch field',
+    'a setChart patch with an unknown field is refused with the closest patch field, and its group is known',
     async () => {
       const { file } = businessDeck()
+      const inGroup = { target: { slide: 4, el: 'e_2' }, group: 'e_1', patch: { title: 'T' } }
+      const grouped = await applyOps(file, [{ op: 'setChart', ...inGroup }])
+      expect(grouped.json.detail.failures[0].message).not.toContain('unknown field')
       const r = await applyOps(file, [
         { op: 'setChart', target: { slide: 4, el: 'e_2' }, patch: { legnd: 'none' } },
       ])
@@ -145,6 +145,11 @@ describe('slides apply batches', () => {
 
   it('every field a slides op handler reads is a field the check allows', () => {
     const fields = slidesOpFields(OP_DOCS)
+    // an op that every surface refuses has no fields to allow (headless-parity.test.ts checks
+    // that each one listed is refused)
+    const { notRun } = JSON.parse(
+      readFileSync(join(import.meta.dirname, 'headless-parity.json'), 'utf8'),
+    ) as { notRun: Record<string, string> }
     const dir = join(REPO, 'packages/pptx-ops/src/ops')
     const missing: string[] = []
     for (const file of readdirSync(dir).filter((f) => f.endsWith('.ts'))) {
@@ -159,6 +164,7 @@ describe('slides apply batches', () => {
         }
         const body = source.slice(start.index, end)
         const name = start[1]!
+        if (Object.hasOwn(notRun, `slides:${name}`)) continue
         const allowed = fields.get(name) ?? []
         for (const [, field] of body.matchAll(/\bop\.(\w+)\b/g))
           if (field !== 'op' && !allowed.includes(field!)) missing.push(`${name}.${field}`)

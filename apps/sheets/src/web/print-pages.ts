@@ -120,7 +120,7 @@ interface ColumnBand {
 
 /**
  * The area's columns cut into pages across (whole columns; a column wider than the page
- * gets a page of its own), and the width of the row headings that repeat on each.
+ * gets a page of its own), and the width of the row headings and title columns that repeat on each.
  */
 function columnBands(
   table: HTMLTableElement,
@@ -171,12 +171,13 @@ function acrossSpan(visual: HTMLElement): Span {
   return { start, end: start + stylePx(visual, 'width') }
 }
 
-/** One print area cut into the contents of its pages: down, then over. */
+/** One print area cut into the contents of its pages. */
 function areaPages(
   area: HTMLElement,
   metrics: AreaMetrics,
   capacityPx: number,
   widthPx: number,
+  request: PrintRequest,
 ): string[] {
   const table = area.querySelector('table')
   if (!table) return []
@@ -238,25 +239,31 @@ function areaPages(
     return { content, height }
   })
   const { headPx, bands } = columnBands(table, widthPx, visuals.map(acrossSpan))
-  if (bands.length === 1) return down.map((page) => page.content)
-  // Each page across shows the row headings, then its own columns beside them: two
-  // windows onto the same layout, so nothing is drawn under anything else.
-  return bands.flatMap((band) =>
-    down.map(({ content, height }) => {
-      const window = (left: number, width: number, from: number) =>
-        `<div class="sheet-page-window" style="left:${round(left)}px;width:${round(width)}px">` +
-        (from > 0
-          ? `<div class="sheet-page-shift" style="margin-left:${round(-from)}px">${content}</div>`
-          : content) +
-        `</div>`
-      return (
-        `<div class="sheet-page-band" style="height:${height}px">` +
-        (headPx > 0 ? window(0, headPx, 0) : '') +
-        window(headPx, band.width, band.left) +
-        `</div>`
-      )
-    }),
-  )
+  const pageAt = (band: ColumnBand, { content, height }: (typeof down)[number]) => {
+    const left = request.horizontalCentered ? Math.max(0, (widthPx - headPx - band.width) / 2) : 0
+    const top = request.verticalCentered ? Math.max(0, (capacityPx - height) / 2) : 0
+    const offset = `left:${round(left)}px;top:${round(top)}px`
+    if (bands.length === 1)
+      return left || top
+        ? `<div class="sheet-page-band" style="${offset}">${content}</div>`
+        : content
+    // Two windows onto the same layout keep the repeated strip clear of the body.
+    const window = (left: number, width: number, from: number) =>
+      `<div class="sheet-page-window" style="left:${round(left)}px;width:${round(width)}px">` +
+      (from > 0
+        ? `<div class="sheet-page-shift" style="margin-left:${round(-from)}px">${content}</div>`
+        : content) +
+      `</div>`
+    return (
+      `<div class="sheet-page-band" style="height:${height}px;${offset}">` +
+      (headPx > 0 ? window(0, headPx, 0) : '') +
+      window(headPx, band.width, band.left) +
+      `</div>`
+    )
+  }
+  return request.overThenDown
+    ? down.flatMap((row) => bands.map((band) => pageAt(band, row)))
+    : bands.flatMap((band) => down.map((row) => pageAt(band, row)))
 }
 
 /**
@@ -270,7 +277,7 @@ export function buildPrintPages(
 ): string {
   const { paper, bodyWidthIn, bodyHeightIn, contentWidthPx, capacityPx } = geometry(request)
   const contents = Array.from(source.querySelectorAll<HTMLElement>('body > .area')).flatMap(
-    (area) => areaPages(area, measure(area), capacityPx, contentWidthPx),
+    (area) => areaPages(area, measure(area), capacityPx, contentWidthPx, request),
   )
   if (contents.length === 0) contents.push('')
   const margins = request.margins
@@ -501,7 +508,7 @@ export async function pagesToPdf(
   request: PrintRequest,
   /** each page drawn: a long export reports per page, which keeps the workspace control's call alive */
   onPage?: (done: number, total: number) => void,
-): Promise<{ bytes: Uint8Array; substituted: string[] }> {
+): Promise<{ bytes: Uint8Array; substituted: string[]; pictureTexts: string[]; layer: string }> {
   const frame = await preparePrintFrame(request)
   try {
     // loaded only when someone exports
@@ -531,9 +538,11 @@ export async function pagesToPdf(
     const font = await pictureFonts()(doc.body)
     const pictures = pagePictures(doc.body, font ? font.cssText : '', ownOriginDataUrl)
     const drawn = []
+    const pictureTexts: string[] = []
     for (const page of pages) {
       let hidden: Text[] = []
       const words = await text.readWords(page, choose, load, (nodes) => (hidden = nodes))
+      pictureTexts.push(...text.pictureTexts(page, new Set(hidden)))
       const svg = await pictures.svg(page, hidden)
       const jpeg = await pdf.embedJpg(await text.pagePicture(page, svg))
       const out = pdf.addPage(size)
@@ -545,7 +554,7 @@ export async function pagesToPdf(
     const all = drawn.flatMap((page) => page.words)
     const faces = await text.embedFaces(pdf, all, load, text.subsetter(text.fetchSubsetWasm))
     for (const { out, words, pxToPt } of drawn) await text.drawWords(out, words, pxToPt, faces)
-    return { bytes: await pdf.save(), substituted }
+    return { bytes: await pdf.save(), substituted, pictureTexts, layer: text.textLayer(all) }
   } finally {
     frame.remove()
   }

@@ -91,7 +91,13 @@ export function agentGateContract(
       let run = ''
       return {
         ...doc,
-        look: async (reader?: string) => value(await surface.inspect(reader ? { reader } : {})),
+        look: async (reader?: string, turn?: number) =>
+          value(
+            await surface.inspect({
+              ...(reader ? { reader } : {}),
+              ...(turn === undefined ? {} : { turn }),
+            }),
+          ),
         async begin(reader?: string) {
           run = `run-${++runs}`
           value(
@@ -400,6 +406,12 @@ export function agentGateContract(
       expect(await t.call(t.edit(1), 1)).toMatchObject({ ok: false, code: 'stale' })
       expect(await t.content()).toEqual(before)
       done(await t.call(t.edit(1), 2))
+      // nor does a look at the whole document from another tab
+      await t.end()
+      await t.look('dock', 1)
+      await t.begin('dock')
+      expect(await t.call(t.edit(2), 1)).toMatchObject({ ok: false, code: 'stale' })
+      done(await t.call(t.edit(2), 2))
     })
 
     it("what is nobody's edit refuses nothing", async () => {

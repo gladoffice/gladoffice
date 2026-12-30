@@ -51,6 +51,17 @@ describe('boolean', () => {
     expect(doc.describe()).toHaveLength(1)
   })
 
+  test('a boolean result keeps the first object’s material, and it can be changed', async () => {
+    const doc = await twoBoxes()
+    await doc.apply([
+      { op: 'material', id: 'a', material: { color: '#ff0000' } },
+      { op: 'boolean', a: 'a', b: 'b', mode: 'subtract' },
+    ])
+    expect(doc.describe()[0]!.material).toMatchObject({ color: '#ff0000', opacity: 1 })
+    await doc.apply([{ op: 'material', id: 'a', material: { color: '#00ff00' } }])
+    expect(doc.describe()[0]!.material).toMatchObject({ color: '#00ff00' })
+  })
+
   test('union and intersect follow the nodes’ transforms', async () => {
     const doc = await twoBoxes()
     await doc.apply([{ op: 'transform', id: 'a', position: [1, 0, 0], scale: [2, 1, 1] }])

@@ -34,7 +34,6 @@ import {
 } from '@gladoffice/pptx-engine'
 import {
   imageSizeFromBytes,
-  type ChartRenderNode,
   type GroupRenderNode,
   type PictureRenderNode,
   type RenderFill,
@@ -44,7 +43,7 @@ import {
   type TableRenderNode,
 } from '@gladoffice/pptx-render'
 import { chartSvg } from './chart-svg'
-import { chartData, chartRepresentable } from './chart'
+import { chartData, chartRepresentable, fileChartMark, fileObjectMark } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart } from './media'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
@@ -334,17 +333,17 @@ function pick(
 }
 
 /**
- * Glues imported connectors to the slide's top-level elements they name. An end is glued
+ * Glues imported connectors to the elements they name. An end is glued
  * only where our connection site is where PowerPoint drew it, so a later edit never jumps
  * the line (PowerPoint's sites differ from ours on some shapes).
  */
-export function glueConnectors(ctx: SlideContext, elements: CanvasElement[]): void {
+export function glueConnectors(ctx: SlideContext): void {
   for (const { line, connection } of ctx.glue ?? []) {
     const ends = connectorEnds(line)
     for (const which of ['start', 'end'] as const) {
       const ref = connection[which]
       const target = ref ? ctx.bySpid.get(ref.id) : undefined
-      if (!ref || !target || !elements.includes(target)) continue
+      if (!ref || !target) continue
       const sites = connectionSites(target)
       const site = ref.idx % sites.length
       const at = sites[site]!
@@ -473,6 +472,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     flipV: node.box.flipV,
     opacity: node.opacity ?? 1,
     ...(recolor ? { recolor } : {}),
+    ...(ole ? { extensions: fileObjectMark() } : {}),
     ...(name ? { name } : {}),
   })
   const mediaRef = src?.mediaRef
@@ -662,8 +662,7 @@ export function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement 
   const el =
     (src?.anchor?.originalXml.includes('<cx:chart') ? chartExElement(node, src, ctx) : null) ??
     nodeElementInner(node, ctx)
-  // a group child has no XML of its own in the engine, only its shape id
-  const spid = el && src ? (elementSpid(src) ?? (Number(src.nvId) || null)) : null
+  const spid = el && src ? elementSpid(src) : null
   if (spid != null) ctx.bySpid.set(spid, el!)
   const link = ctx.links.get(node.sourceId)
   if (el && link) {
@@ -749,6 +748,8 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
       return groupNode(node as GroupRenderNode, ctx)
     case 'table':
       return tableNode(node as TableRenderNode, ctx)
+    // the renderer has no chart node for a chart without a value
+    case 'placeholder-chip':
     case 'chart': {
       const src = ctx.byId.get(node.sourceId)
       const name = src?.name
@@ -767,19 +768,25 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
           rotation: round(node.box.rotationDeg),
           opacity: 1,
           chart: chartData(src.chart),
+          extensions: fileChartMark(),
           ...(name ? { name } : {}),
         }
+      }
+      if (node.type !== 'chart') {
+        note(ctx, 'object.unsupported', 'lost')
+        return null
       }
       // otherwise drawn as a picture; the chart part is saved as it was
       note(ctx, 'object.chart', 'approx')
       const { x, y, w, h } = node.box
       return createImage({
-        src: `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(chartSvg(node as ChartRenderNode)))}`,
+        src: `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(chartSvg(node)))}`,
         x: round(x),
         y: round(y),
         width: round(w),
         height: round(h),
         naturalAspect: h > 0 ? round((w / h) * 10000) / 10000 : 0,
+        extensions: fileObjectMark(),
         ...(name ? { name } : {}),
       })
     }
@@ -807,6 +814,7 @@ function chartExElement(
     width: round(w),
     height: round(h),
     naturalAspect: h > 0 ? round((w / h) * 10000) / 10000 : 0,
+    extensions: fileObjectMark(),
     ...(src.name ? { name: src.name } : {}),
   })
 }

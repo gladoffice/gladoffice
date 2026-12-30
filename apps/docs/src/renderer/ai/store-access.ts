@@ -1,20 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
 import { normalSizeOf } from '@gladoffice/docs-core/editor/para-units'
-import {
-  type StyleUpsert,
-  applyPageNumType,
-  applySectionSettings,
-  applySectionStartType,
-  applyTitlePg,
-  nextNoteId,
-  pendingHeadingLevel,
-  type SectionInfo,
-} from '@gladoffice/docx-engine'
-import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
-import { hfTexts, readHf, setHf, type HfStore } from '@gladoffice/docs-core/ai/hf-access'
-import { applyResolvedPageSetup, describeSection } from '@gladoffice/docs-core/ai/page-setup'
-import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
+import { type StyleUpsert, nextNoteId, pendingHeadingLevel } from '@gladoffice/docx-engine'
+import { readHf, setHf } from '@gladoffice/docs-core/ai/hf-access'
+import { describeSection } from '@gladoffice/docs-core/ai/page-setup'
+import type { DocumentStores } from './document-access'
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
 import { paraIdLookup, type ParaIdLookup } from '@gladoffice/docs-core/ai/block-ids'
@@ -31,11 +21,11 @@ import {
   type ReviewContext,
 } from '../review-actions'
 import type { FileActionContext } from '../file-actions'
+import type { FindPanelProps } from '../find-panel-actions'
+import { settleElsewhere, sourceOf } from '../settle-elsewhere'
 import type { DocsAgentReads } from './agent-surface'
 import {
-  captureDocsStores,
   draftDocsContext,
-  installDocsStores,
   type DocsStoreAuthority,
   type DocsStoreSnapshot,
 } from './document-stores'
@@ -56,6 +46,7 @@ export interface DocsAgentStorePort extends DocsStoreAuthority {
   read(): DocsAgentReads
   /** The Info chosen in this session (File › Document properties), if any. */
   info?(): unknown
+  replaceElsewhere: NonNullable<FindPanelProps['replaceElsewhere']>
   prepare(editor: Editor): {
     accesses: DocsAgentReads
     before: DocsStoreSnapshot
@@ -64,28 +55,17 @@ export interface DocsAgentStorePort extends DocsStoreAuthority {
 }
 
 /** Shared controller setters and core tools, without UI focus/save side effects. */
-export function createDocsAgentStores(
-  getFile: () => FileActionContext,
-  getReview: () => ReviewContext,
-  getHeaderSections?: () => SectionInfo[],
-  getTrackMode?: () => { on: boolean; forced: boolean },
-): DocsAgentStorePort {
+export function createDocsAgentStores(stores: DocumentStores): DocsAgentStorePort {
+  const { getFile } = stores
   return {
-    capture: () => captureDocsStores(getFile()),
-    install: (next) => installDocsStores(getFile(), next),
-    read: () => accesses(getFile(), getReview(), false, getHeaderSections?.(), getTrackMode),
+    ...stores,
+    read: () => accesses(stores, getFile(), false),
     info: () => getFile().docInfo,
     prepare(editor) {
-      const before = captureDocsStores(getFile())
+      const before = stores.capture()
       const draft = draftDocsContext(getFile(), editor)
       return {
-        accesses: accesses(
-          draft.context,
-          getReview(),
-          true,
-          getHeaderSections ? structuredClone(getHeaderSections()) : undefined,
-          getTrackMode,
-        ),
+        accesses: accesses(stores, draft.context, true),
         before,
         after: draft.snapshot,
       }
@@ -116,16 +96,14 @@ function infoAccess(file: FileActionContext): AiInfoAccess {
 }
 
 function accesses(
+  stores: DocumentStores,
   file: FileActionContext,
-  review: ReviewContext,
-  isolated = false,
-  headerSections?: SectionInfo[],
-  getTrackMode?: () => { on: boolean; forced: boolean },
+  isolated: boolean,
 ): DocsAgentReads {
   const editor = file.editor!
   const quiet = () => {}
   const reviewContext: ReviewContext = {
-    ...review,
+    ...stores.getReview(),
     editor,
     doc: file.doc,
     dirtyRef: file.dirtyRef,
@@ -155,29 +133,7 @@ function accesses(
         }
       : {}),
   }
-  const lang = () => dateLang(file.doc?.parsed.docDefaults, editor.state.doc)
-  const hfStore: HfStore = {
-    lang,
-    state: () => ({
-      sections: headerSections ?? file.sections,
-      edits: file.sectionHfEdits,
-      links: file.hfLinks,
-      docStrips: { header: file.header, footer: file.footer, variants: file.hfVariants },
-      parsed: file.doc?.parsed,
-    }),
-    setEdits: file.setSectionHfEdits,
-    setLinks: file.setHfLinks,
-    variantOn: (view) => (view === 'first' ? file.titlePg : file.evenOddHf),
-    setVariant(view, on) {
-      if (view === 'first') {
-        file.setTitlePg(on)
-        file.setTitlePgDirty(true)
-      } else {
-        file.setEvenOddHf(on)
-        file.setEvenOddHfDirty(true)
-      }
-    },
-  }
+  const { sections, pageSetup, hfStore, lang, texts, notes, comments } = stores.read(file)
   /** a style definition over the pending one, as define_style and the Styles pane write it */
   const upsertStyle = (up: StyleUpsert) => {
     const previous = file.styleUpserts[up.styleId]
@@ -193,25 +149,10 @@ function accesses(
         : up,
     })
   }
-  const effective = (index: number): string => {
-    const sec = file.sections[index]
-    if (sec.pendingBreak) return sec.sectPrXml
-    const last = index === file.sections.length - 1
-    let xml = sec.sectPrXml
-    if (last ? file.sectionDirty : file.sectionsDirty.includes(index)) {
-      xml = applySectionSettings(xml, (last && file.section) || sec.settings)
-      xml = applyTitlePg(xml, last ? file.titlePg : sec.titlePg)
-    } else if (last && file.titlePgDirty) xml = applyTitlePg(xml, file.titlePg)
-    if (last ? file.pgNumEdit !== null : file.pgNumDirtySections.includes(index)) {
-      const pg = last ? file.pgNumEdit : { fmt: sec.pageNumberFmt, start: sec.pageNumberStart }
-      xml = applyPageNumType(xml, pg?.fmt, pg?.start)
-    }
-    return xml
-  }
   return {
     references: file,
     comments: {
-      list: () => file.comments,
+      list: comments,
       add: (range, text, meta) =>
         addCommentAt(reviewContext, range, text, meta.author ?? 'AI Assistant', meta.initials),
       reply: (parent, text) => replyToComment(reviewContext, parent, text, 'AI Assistant'),
@@ -232,10 +173,10 @@ function accesses(
       },
     },
     notes: {
-      list: (kind) => (kind === 'footnote' ? file.footnotes : file.endnotes),
+      list: notes,
       add(kind, text) {
         const list = kind === 'footnote' ? file.footnotes : file.endnotes
-        const id = nextNoteId(list)
+        const id = nextNoteId(list, file.doc?.parsed.separatorIds?.[kind])
         ;(kind === 'footnote' ? file.setFootnotes : file.setEndnotes)([...list, { id, text }])
         file.setNotesDirty(true)
         return id
@@ -273,7 +214,7 @@ function accesses(
     },
     headerFooter: {
       read: () => readHf(hfStore),
-      texts: (numbers) => hfTexts(hfStore, numbers),
+      texts,
       set: (req) => setHf(hfStore, req),
     },
     extras: {
@@ -281,6 +222,18 @@ function accesses(
       paraIdOf: (docxIndex) => paraIdsOf(file.doc?.parsed.blocks)(docxIndex),
       get normalSizeHalfPoints() {
         return file.doc ? normalSizeOf(file.doc.parsed) : undefined
+      },
+      revisionSource: () => sourceOf(file),
+      settleElsewhere: async (mode) => {
+        const tr = await settleElsewhere(file, mode)
+        if (tr) editor.view.dispatch(tr)
+        return !!tr
+      },
+      replaceElsewhere: async (hits, author) => {
+        const { replaceElsewhere } = await import('../replace-elsewhere')
+        const done = await replaceElsewhere(file, hits, author)
+        if (done) editor.view.dispatch(done.tr)
+        return done?.count ?? 0
       },
       // pending list numbering, carried by the run's store step (docs-shared-agent.md, List numbering)
       lists: {
@@ -290,11 +243,7 @@ function accesses(
       },
       // A mode of the editor, not a document store: it switches at once, outside the
       // run's undo group, like Review › Track Changes (docs/spec/docs-shared-agent.md).
-      ...(getTrackMode
-        ? {
-            trackChanges: { current: getTrackMode, set: (on: boolean) => file.setTrackChanges(on) },
-          }
-        : {}),
+      trackChanges: { current: stores.getTrackMode, set: (on) => file.setTrackChanges(on) },
       // File › Document properties' Info, read and stored as the dialog does
       // (DocumentProperties.svelte; docs/spec/document-info.md, Agents)
       // (live only: a staged draft never stores it; the surface runs the op on the live document)
@@ -420,102 +369,9 @@ function accesses(
       },
     },
     pageSetup: {
-      list() {
-        const ranges = file.sections.map(() => ({ first: -1, last: -1 }))
-        for (let i = 0; i < editor.state.doc.childCount && file.sections.length; i++) {
-          const range = ranges[sectionIndexAtBlock(editor.state.doc, file.sections, i)]
-          if (range.first < 0) range.first = i
-          range.last = i
-        }
-        return file.sections.map((section, i) =>
-          describeSection(section, i, Math.max(ranges[i].first, 0), Math.max(ranges[i].last, 0)),
-        )
-      },
-      current: (index) => file.sections[index],
-      set(index, resolved) {
-        const sec = file.sections[index]
-        if (!sec) return `Section ${index} no longer exists.`
-        const nextXml = applyResolvedPageSetup(effective(index), resolved)
-        const next: SectionInfo = {
-          ...sec,
-          settings: resolved.settings,
-          titlePg: resolved.titlePg ?? sec.titlePg,
-          ...(resolved.pgNum
-            ? { pageNumberStart: resolved.pgNum.start, pageNumberFmt: resolved.pgNum.fmt }
-            : {}),
-        }
-        if (sec.pendingBreak) {
-          if (!patchPendingSectPr(editor, file.sections, index, nextXml))
-            return `Section ${index} no longer exists.`
-          next.sectPrXml = nextXml
-        }
-        file.setSections(file.sections.map((entry, i) => (i === index ? next : entry)))
-        if (sec.pendingBreak) return null
-        if (file.sections.length <= 1 || index === file.sections.length - 1) {
-          file.setSection(resolved.settings)
-          file.setSectionDirty(true)
-          if (resolved.titlePg !== undefined) {
-            file.setTitlePg(resolved.titlePg)
-            file.setTitlePgDirty(true)
-          }
-          if (resolved.pgNum) file.setPgNumEdit(resolved.pgNum)
-        } else {
-          file.setSectionsDirty([...new Set([...file.sectionsDirty, index])])
-          if (resolved.pgNum)
-            file.setPgNumDirtySections([...new Set([...file.pgNumDirtySections, index])])
-        }
-        return null
-      },
-      insertBreak(type, afterBlockIndex) {
-        const doc = editor.state.doc
-        const index = sectionIndexAtBlock(doc, file.sections, Math.max(afterBlockIndex, 0))
-        const owner = file.sections[index]
-        if (!owner) return 'No section is available.'
-        const xml = effective(index)
-        const remainder = applySectionStartType(xml, type)
-        if (owner.pendingBreak && !patchPendingSectPr(editor, file.sections, index, remainder))
-          return 'The section break no longer exists.'
-        let pos = 0
-        for (let i = 0; i <= afterBlockIndex && i < doc.childCount; i++)
-          pos += doc.child(i).nodeSize
-        editor.commands.insertContentAt(pos, {
-          type: 'docProtected',
-          attrs: {
-            blockType: 'passthrough',
-            label: 'Section break paragraph',
-            previewText: '',
-            genXml: `<w:p><w:pPr>${xml}</w:pPr></w:p>`,
-          },
-        })
-        let last: number | null = null
-        for (let i = Math.min(afterBlockIndex, doc.childCount - 1); i >= 0; i--)
-          if (typeof doc.child(i).attrs.docxIndex === 'number') {
-            last = doc.child(i).attrs.docxIndex
-            break
-          }
-        const created: SectionInfo = {
-          ...owner,
-          pendingBreak: true,
-          sectPrXml: xml,
-          lastBlockIndex: last ?? owner.firstBlockIndex - 1,
-        }
-        const next = [...file.sections]
-        next.splice(index, 1, created, {
-          ...owner,
-          firstBlockIndex: created.lastBlockIndex + 1,
-          startType: type,
-          ...(owner.pendingBreak ? { sectPrXml: remainder } : {}),
-        })
-        const shift = (list: number[]) => list.map((i) => (i >= index ? i + 1 : i))
-        file.setSections(next)
-        file.setSectionsDirty(shift(file.sectionsDirty))
-        file.setPgNumDirtySections(shift(file.pgNumDirtySections))
-        if (!owner.pendingBreak) {
-          if (index === next.length - 2) file.setTrailingStartType(type)
-          else file.setSectionsDirty([...new Set([...file.sectionsDirty, index + 1])])
-        }
-        return null
-      },
+      list: () =>
+        sections().map(({ info, first, last }, i) => describeSection(info, i, first, last)),
+      ...pageSetup,
     },
   }
 }

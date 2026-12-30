@@ -54,7 +54,7 @@
     {
       "h2": "GladOffice lưu CSV thế nào",
       "paragraphs": [
-        "Lưu ghi lại CSV: giá trị đang hiển thị của trang tính hiện tại, với dấu phân cách, bộ ký tự và kết thúc dòng mà tệp vốn có. Nếu một ký tự mới không nằm trong bộ ký tự đó, tệp chuyển thành UTF-8 và có thông báo. CSV mới tạo từ định dạng khác là UTF-8 có dấu thứ tự byte và kết thúc dòng Windows để Excel đọc đúng. Nếu sổ làm việc có nhiều hơn giá trị thuần (công thức, định dạng, thêm trang tính), ứng dụng hỏi giữ CSV hay lưu thành `.xlsx` trước.",
+        "Lưu ghi lại tệp CSV: ô không đổi giữ nguyên như đã viết, ô đã sửa ghi như đang hiển thị, với dấu phân cách, bộ ký tự và kết thúc dòng mà tệp vốn có. Nếu một ký tự mới không nằm trong bộ ký tự đó, tệp chuyển thành UTF-8 và có thông báo. CSV mới tạo từ định dạng khác là UTF-8 có dấu thứ tự byte và kết thúc dòng Windows để Excel đọc đúng. Nếu sổ làm việc có nhiều hơn giá trị thuần (công thức, định dạng, thêm trang tính), ứng dụng hỏi giữ CSV hay lưu thành `.xlsx` trước.",
         "Dữ liệu › Từ văn bản/CSV nhập CSV vào vùng chọn hiện tại của sổ làm việc khác, tối đa 50,000 ô."
       ]
     }
@@ -66,7 +66,7 @@
     },
     {
       "app": "text",
-      "text": "Qua Tệp › Mở bằng › Mã và văn bản: sửa văn bản thô cạnh bản xem trước dạng bảng của 2,000 hàng đầu (kể cả CSV chấm phẩy), đọc bảng mã cũ như Windows-1252 hoặc Shift-JIS, chuyển sang JSON, YAML hoặc XML bằng Tệp › Lưu dưới dạng…. Xem [CSV sang JSON](convert/csv-to-json)."
+      "text": "Qua Tệp › Mở bằng › Mã và văn bản: sửa văn bản thô cạnh bản xem trước dạng bảng tối đa 2.000 hàng hoặc 100.000 ô (kể cả CSV chấm phẩy), đọc bảng mã cũ như Windows-1252 hoặc Shift-JIS, chuyển sang JSON, YAML hoặc XML bằng Tệp › Lưu dưới dạng…. Xem [CSV sang JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

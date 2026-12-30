@@ -8,6 +8,7 @@ import {
   readSections,
   readSectionSettings,
   saveDocx,
+  textWatermarkPreviewImage,
 } from '../src/index'
 import { TINY_PNG_BASE64, buildDocx } from './helpers/build-docx'
 
@@ -56,6 +57,67 @@ describe('watermark spec', () => {
       bold: true,
     })
     expect(wm?.rotationDeg ?? 0).toBe(0)
+  })
+
+  it('an explicit box (Size != Auto) sizes the shape and the pending preview alike', async () => {
+    const doc = await parseDocx(await buildDocx({ bodyXml: BODY }))
+    const spec = { text: 'DRAFT', boxPt: { widthPt: 200, heightPt: 52.5 } }
+    const xml = await headerXml(await saveDocx(doc, originalOrder(doc), { watermark: spec }))
+    expect(xml).toContain('width:200pt;height:52.5pt;rotation:315;')
+
+    const preview = textWatermarkPreviewImage(spec)
+    expect(preview).toMatchObject({
+      widthPx: 267,
+      heightPx: 70,
+      floating: true,
+      behind: true,
+      rotationDeg: 315,
+      posH: 'center',
+      posVRel: 'margin',
+      wordArt: { text: 'DRAFT', colorHex: 'C0C0C0', opacity: 0.5 },
+    })
+    const flat = textWatermarkPreviewImage({ text: 'X', diagonal: false, colorHex: '#ff0000' })
+    expect(flat.rotationDeg).toBeUndefined()
+    expect(flat.widthPx).toBe(704)
+    expect(flat.wordArt?.colorHex).toBe('FF0000')
+  })
+
+  it('lands on every page: each section, first and even headers included, gets the shape', async () => {
+    const twoSections =
+      '<w:p><w:pPr><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:pPr>' +
+      '<w:r><w:t>section one</w:t></w:r></w:p>' +
+      BODY
+    const doc = await parseDocx(
+      await buildDocx({ bodyXml: twoSections, sectPrExtra: '<w:titlePg/>' }),
+    )
+    const saved = await saveDocx(doc, originalOrder(doc), {
+      watermark: 'DRAFT',
+      evenAndOddHeaders: true,
+    })
+    const zip = await JSZip.loadAsync(saved)
+    const docXml = await zip.file('word/document.xml')!.async('string')
+    const sectPrs = [...docXml.matchAll(/<w:sectPr\b[\s\S]*?<\/w:sectPr>/g)].map((m) => m[0])
+    expect(sectPrs).toHaveLength(2)
+    const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+    const typesOf = (sect: string) =>
+      [...sect.matchAll(/<w:headerReference w:type="(\w+)" r:id="(rId\d+)"/g)].map((m) => ({
+        type: m[1],
+        rId: m[2],
+      }))
+    expect(
+      typesOf(sectPrs[0]!)
+        .map((r) => r.type)
+        .sort(),
+    ).toEqual(['default', 'even'])
+    // default/even of the last section inherit the first section's parts (OOXML)
+    expect(typesOf(sectPrs[1]!).map((r) => r.type)).toEqual(['first'])
+    for (const sect of sectPrs) {
+      for (const { rId } of typesOf(sect)) {
+        const target = new RegExp(`Id="${rId}"[^>]*Target="([^"]+)"`).exec(rels)?.[1]
+        const xml = await zip.file(`word/${target}`)!.async('string')
+        expect(xml).toContain('string="DRAFT"')
+      }
+    }
   })
 
   it('replaces the sdt-wrapped watermark on re-set and drops it on null', async () => {
@@ -129,22 +191,19 @@ describe('watermark spec', () => {
     }
     const part = (n: number, ...marks: string[]) => ({ marks, rest: HEADER(`Chapter ${n}`) })
 
-    it('sets, changes and removes it in the header the last section shows, its lines untouched', async () => {
-      for (const [heads, shown] of [
-        [[1, 2], 2],
-        [[1, 1], 1],
-        [[1, 2, null], 2],
-      ] as const) {
-        let doc = await sections([...heads])
-        const others = Object.fromEntries(
-          [1, 2].filter((n) => heads.includes(n as 1)).map((n) => [n, part(n)]),
-        )
+    it("sets, changes and removes it in every section's header, its lines untouched", async () => {
+      for (const heads of [
+        [1, 2],
+        [1, 1],
+        [1, 2, null],
+      ]) {
+        let doc = await sections(heads)
         for (const watermark of ['DRAFT', 'FINAL', null]) {
           const saved = await saveDocx(doc, originalOrder(doc), { watermark })
-          expect(await headers(saved)).toEqual({
-            ...others,
-            [shown]: part(shown, ...(watermark ? [watermark] : [])),
-          })
+          const marks = watermark ? [watermark] : []
+          expect(await headers(saved)).toEqual(
+            Object.fromEntries(heads.flatMap((n) => (n ? [[n, part(n, ...marks)]] : []))),
+          )
           doc = await parseDocx(saved)
         }
       }

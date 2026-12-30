@@ -1,6 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
-import { withoutParaIds } from './helpers/para-ids'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
@@ -46,7 +43,7 @@ describe('ink save (wp:anchor floating picture)', () => {
   it('writes an anchored in-front-of-text picture into the anchor paragraph', async () => {
     const doc = await parseDocx(await buildDocx({ bodyXml: TWO_PARAS }))
     const saved = await saveDocx(doc, asOriginal(doc), { inks: [makeInk(1)] })
-    const xml = withoutParaIds(await docXmlOf(saved))
+    const xml = await docXmlOf(saved)
 
     // second paragraph carries the anchored run; the first is untouched
     expect(xml).toContain('<w:p><w:r><w:t>第一段</w:t></w:r></w:p>')

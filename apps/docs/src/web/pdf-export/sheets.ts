@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The pagination preview's sheets as PDF pages (docs/spec/docs-pdf-export.md, Pages):
- * each sheet's paper size, an invisible copy to read and picture, and its links.
+ * each sheet's paper size and an invisible copy to read and picture.
  */
 
 import { CLONE_PRUNE_PAD, type CloneChild } from '../../renderer/pagination-preview-model'
@@ -75,8 +75,15 @@ export function createHolder(preview: HTMLElement): HTMLElement {
   return holder
 }
 
-/** A copy of `sheet` in `holder`, its pictures decoded and its on-screen page number removed. */
-export async function copySheet(sheet: HTMLElement, holder: HTMLElement): Promise<HTMLElement> {
+/**
+ * A copy of `sheet` in `holder`, its pictures decoded and its on-screen page number removed.
+ * `late` holds the faces an earlier page of the same export has waited for in vain.
+ */
+export async function copySheet(
+  sheet: HTMLElement,
+  holder: HTMLElement,
+  late?: Set<FontFace>,
+): Promise<HTMLElement> {
   for (const old of holder.querySelectorAll(':scope > .pv-page')) old.remove()
   // measured on the sheet, which the preview has laid out already: measured on the copy,
   // the whole document it holds was laid out again for every page
@@ -93,7 +100,7 @@ export async function copySheet(sheet: HTMLElement, holder: HTMLElement): Promis
   )
   // laying the copy out starts loading the faces it draws
   copy.getBoundingClientRect()
-  await facesLoaded(copy.ownerDocument)
+  await facesLoaded(copy.ownerDocument, FACES_WAIT_MS, late)
   return copy
 }
 
@@ -135,23 +142,31 @@ const FACES_WAIT_MS = 10_000
 
 /**
  * Once no font face in `doc` is loading any more (each loaded or failed), at most
- * `limit` ms. Not `document.fonts.ready`: WebKit keeps the editor frame's font set
- * "loading" with no face loading, for 30 s to minutes, which held a one-page render
- * past the AI step's deadline (docs/spec/docs-pdf-export.md, Pages). The faces' status
+ * `limit` ms; those still loading then join `late`, which no later page waits for. Not
+ * `document.fonts.ready`: WebKit keeps the editor frame's font set "loading" with no face
+ * loading, for 30 s to minutes, which held a one-page render past the AI step's deadline
+ * (docs/spec/docs-pdf-export.md, Pages). The faces' status
  * is polled as well: there a face's `loaded` can stay pending after it has loaded. And
  * WebKit reads a face it is still fetching as "error" (at once with `font-display: swap`,
  * after 3 s with `block`): only a rejected `loaded` tells that it failed.
  */
-export async function facesLoaded(doc: Document, limit = FACES_WAIT_MS): Promise<void> {
+export async function facesLoaded(
+  doc: Document,
+  limit = FACES_WAIT_MS,
+  late = new Set<FontFace>(),
+): Promise<void> {
   const faces = doc.fonts as (FontFaceSet & Iterable<FontFace>) | undefined
   if (!faces) return
   const deadline = Date.now() + limit
   const failed = new Set<FontFace>()
   for (;;) {
     const loading = Array.from(faces).filter(
-      (face) => face.status === 'loading' || (face.status === 'error' && !failed.has(face)),
+      (face) =>
+        !late.has(face) &&
+        (face.status === 'loading' || (face.status === 'error' && !failed.has(face))),
     )
     const left = deadline - Date.now()
+    if (left <= 0) for (const face of loading) late.add(face)
     if (loading.length === 0 || left <= 0) return
     await Promise.race([
       Promise.all(loading.map((face) => face.loaded.catch(() => failed.add(face)))),
@@ -301,34 +316,4 @@ function settleSpacers(content: HTMLElement): void {
     .map(top)
   if (after.length !== before.length || after.some((y, i) => Math.abs(y - before[i]!) > 0.5))
     content.replaceChildren(...children)
-}
-
-/** A link of the page, in page px. */
-export interface SheetLink {
-  url: string
-  left: number
-  top: number
-  right: number
-  bottom: number
-}
-
-/** The web and mail links of a laid-out sheet, one rectangle per line box. */
-export function sheetLinks(sheet: HTMLElement): SheetLink[] {
-  const origin = sheet.getBoundingClientRect()
-  const links: SheetLink[] = []
-  for (const anchor of sheet.querySelectorAll<HTMLAnchorElement>('a[href]')) {
-    const url = anchor.getAttribute('href')?.trim() ?? ''
-    if (!/^(https?:|mailto:)/i.test(url)) continue
-    for (const rect of anchor.getClientRects()) {
-      if (rect.width <= 0 || rect.height <= 0) continue
-      links.push({
-        url,
-        left: rect.left - origin.left,
-        top: rect.top - origin.top,
-        right: rect.right - origin.left,
-        bottom: rect.bottom - origin.top,
-      })
-    }
-  }
-  return links
 }

@@ -30,7 +30,7 @@
           "text": "Mniej więcej raz dziennie aplikacja komputerowa sprawdza w serwisie GitHub, czy jest nowa wersja. Wysyła przy tym tylko numer swojej wersji. Sprawdzanie możesz wyłączyć w sekcji **Aktualizacje i miejsce na dysku**."
         },
         {
-          "text": "Po wystąpieniu błędu przycisk **Zgłoś w serwisie GitHub** otwiera w nowej karcie wypełniony formularz zgłoszenia i kopiuje tę samą treść. Zgłoszenie zawiera wersję aplikacji, przeglądarkę, język i informacje o błędzie. Nie zawiera treści dokumentów, nazw plików ani kluczy. Nic nie jest wysyłane, dopóki nie wyślesz zgłoszenia w serwisie GitHub."
+          "text": "Po wystąpieniu błędu przycisk **Zgłoś w serwisie GitHub** otwiera w nowej karcie wypełniony formularz zgłoszenia i kopiuje tę samą treść. Zgłoszenie zawiera wersję aplikacji, przeglądarkę, język i informacje o błędzie, nigdy treści dokumentów, nazw plików ani kluczy. Otwarcie strony wysyła zgłoszenie do GitHub w adresie. Po jego przesłaniu staje się ono publiczne."
         },
         {
           "text": "Gdy korzystasz z lokalnego agenta lub skopiowanego polecenia, agent lub narzędzie AI łączy się ze swoim dostawcą na warunkach tego dostawcy. GladOffice nie widzi tej komunikacji."

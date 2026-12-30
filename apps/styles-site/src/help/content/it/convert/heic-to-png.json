@@ -36,12 +36,12 @@
       "text": "Le foto composte da riquadri, come le memorizza iPhone, vengono ricomposte nell'ordine corretto."
     },
     {
-      "text": "Le dimensioni in pixel, fino a 4096 pixel sul lato maggiore. Una foto iPhone da 12 megapixel (4032 × 3024) mantiene le dimensioni."
+      "text": "Le dimensioni in pixel, entro i limiti indicati sotto. Una foto iPhone da 12 megapixel (4032 × 3024) mantiene le dimensioni."
     }
   ],
   "changes": [
     {
-      "text": "Le foto con il lato maggiore oltre 4096 pixel, come gli scatti da 48 megapixel, vengono ridimensionate a 4096 all'apertura."
+      "text": "Le immagini grandi si aprono ridotte. Chrome ed Edge su computer: 8192 px per lato, 50 megapixel in totale. Altrove: 4096 px per lato."
     },
     {
       "text": "I colori vengono conservati a 8 bit per canale. La profondità aggiuntiva di una foto a 10 bit o HDR non viene mantenuta."

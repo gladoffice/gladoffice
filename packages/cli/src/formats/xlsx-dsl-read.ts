@@ -17,20 +17,25 @@ import {
   type FillSpec,
   type StyleColor,
 } from '@gladoffice/xlsx-gateway/domain/style-color'
-import {
-  createBufferEntrySource,
-  type CellEdit,
-  type EntrySource,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { workbookDate1904 } from '@gladoffice/xlsx-gateway/glad/xlsx-workbook-xml'
+import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
+import type { CellEdit, EntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   parseRelationships,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { columnsOf } from '@gladoffice/xlsx-gateway/glad/filter-parts'
+import { pivotBlock } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import {
+  pivotCacheReadsFromTable,
+  sourcesOnSheet,
+} from '@gladoffice/xlsx-gateway/glad/pivot-sources'
 import { sheetChild } from '@gladoffice/xlsx-gateway/glad/sheet-children'
+import { spillsDynamicArray } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
-import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import { xmlTags } from '@gladoffice/platform/xml-tag'
 import { parseLegacyComments } from '@gladoffice/xlsx-gateway/gateway/xlsx-threaded-comments'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { sheetOpDiagnostic } from '@gladoffice/sheets-core/op-catalog'
@@ -51,9 +56,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   // GladOffice: the gateway's own entries (names normalised as its reader and writer see
   // them) and its one resolver, so the metadata describes the parts the save edits
   // (Codex reviews 13 and 14)
-  const entries = Buffer.isBuffer(source)
-    ? await createBufferEntrySource(source, { checkCRC32: false })
-    : source
+  const entries = Buffer.isBuffer(source) ? await lazyEntrySource(source) : source
   const parts = await workbookParts(entries, { read: true })
   const file: PartFile = async (path) => {
     const entry = parts.entry(path)
@@ -65,34 +68,69 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   const merges = new Map<string, string[]>()
   const states = new Map<string, SheetFileState>()
   const tables: FileTable[] = []
+  const caches = await Promise.all(
+    (await entries.paths())
+      .filter((path) => /\/pivotCacheDefinition[^/]*\.xml$/i.test(path))
+      .map((path) => entries.readText(path)),
+  )
   for (const sheet of sheets) {
     if (!sheet.path) continue
     const xml = await file(sheet.path)
     if (!xml) continue
-    tables.push(...(await readTables(file, sheet.name, sheet.path)))
+    const own = await readTables(file, sheet.name, sheet.path)
+    tables.push(...own)
     const refs = [...xml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)].map((m) => m[1]!)
     if (refs.length) merges.set(sheet.name, refs)
     const filter = sheetChild(xml, 'autoFilter')
-    const filtered = /\bref="([^"]+)"/.exec(filter ?? '')?.[1]
     states.set(sheet.name, {
       conditionalFormats: (xml.match(/<conditionalFormatting\b/g) ?? []).length,
-      dataValidations: (xml.match(/<dataValidation\b/g) ?? []).length,
-      autoFilter: filtered
-        ? { range: parseRange(filtered), hasCriteria: /<filterColumn\b/.test(filter!) }
-        : null,
+      validated: /dataValidation\b/.test(xml),
+      filters: [
+        { filterXml: filter },
+        ...own.map(({ name, filterXml }) => ({ table: name, filterXml })),
+      ].flatMap(({ filterXml, ...table }) => {
+        const ref = /\bref="([^"]+)"/.exec(filterXml ?? '')?.[1]
+        const columns = columnsOf(filterXml ?? '').filter(({ criteria }) => criteria !== '')
+        return ref
+          ? {
+              ...table,
+              range: parseRange(ref),
+              columns: columns.map(({ id, criteria }) => ({ colId: id, file: criteria })),
+            }
+          : []
+      }),
+      tables: own.map((table) => ({ ...table, range: table.area })),
       hiddenRows: [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*\bhidden="(?:1|true)"/g)].map(
         (m) => Number(m[1]) - 1,
       ),
       ...outlineLevels(xml),
-      notes: await readNotes(file, sheet.path),
+      // a password beside protection that is off guards nothing
+      passwordProtected:
+        /<(?:[\w.-]+:)?sheetProtection\b(?=[^>]*\ssheet=["'](?:1|true)["'])[^>]*\s(?:password|hashValue)\s*=/.test(
+          xml,
+        ),
+      ...(await readAnnotations(file, sheet.path, sheetChild(xml, 'hyperlinks'))),
+      // a formula's #SPILL! has a number too: its cell makes it again
+      richCells: (xml.match(/<c\b[^>]*\svm="\d+"[^>]*>(?!<f\b)/g) ?? []).map((cell) =>
+        parseRange(/\sr="([A-Z]+\d+)"/.exec(cell)?.[1] ?? 'A1'),
+      ),
+      arrays: [
+        ...xml.matchAll(/<f\b(?=[^>]*\st="(?:array|dataTable)")[^>]*\sref="([^"]+)"[^>]*>([^<]*)/g),
+      ].map(([, ref, text]) => ({ range: parseRange(ref!), spills: spillsDynamicArray(text!) })),
       pivots: await readPivots(file, sheet.path),
+      feedsPivot: caches.some(
+        (cache) =>
+          sourcesOnSheet(cache, sheet.name).length > 0 ||
+          pivotCacheReadsFromTable(cache, new Set(own.map(({ name }) => name.toLowerCase()))),
+      ),
     })
   }
   const tableNames: string[] = []
   for (const path of (await entries.paths()).filter((f) => /^xl\/tables\/[^/]+\.xml$/.test(f))) {
     const xml = await entries.readText(path)
-    const name = /<table\b[^>]*\b(?:displayName|name)="([^"]+)"/.exec(xml)?.[1]
-    if (name) tableNames.push(unescapeXml(name))
+    const root = /<table\b[^>]*>/.exec(xml)?.[0] ?? ''
+    for (const [, name] of root.matchAll(/\s(?:displayName|name)="([^"]+)"/g))
+      tableNames.push(unescapeXml(name!))
   }
   return {
     activeSheet: sheets[active]?.name ?? sheets[0]?.name ?? null,
@@ -102,7 +140,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
     tableNames,
     tables,
     sheets: states,
-    date1904: /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/.test(workbook),
+    date1904: workbookDate1904(workbook),
   }
 }
 
@@ -147,15 +185,21 @@ async function readTables(
     const name = open && /\b(?:displayName|name)="([^"]+)"/.exec(open)?.[1]
     const ref = open && /\bref="([^"]+)"/.exec(open)?.[1]
     if (!xml || !open || !name || !ref) continue
+    const area = parseRange(ref)
+    const columns = [...xml.matchAll(/<tableColumn\b[^>]*?(?:\/>|>[\s\S]*?<\/tableColumn>)/g)]
     out.push({
       sheetName,
       name: unescapeXml(name),
-      area: parseRange(ref),
+      area,
+      calculated: columns.flatMap(([column], i) =>
+        column.includes('<calculatedColumnFormula') ? [area.startColumn + i] : [],
+      ),
       headerRows: Number(/\bheaderRowCount="(\d+)"/.exec(open)?.[1] ?? 1),
       totalsRows: Number(/\btotalsRowCount="(\d+)"/.exec(open)?.[1] ?? 0),
       columns: [...xml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)].map((m) =>
         unescapeXml(m[1]!),
       ),
+      filterXml: sheetChild(xml, 'autoFilter'),
     })
   }
   return out
@@ -177,21 +221,33 @@ async function readPivots(
     if (!xml) continue
     const name = /<pivotTableDefinition\b[^>]*\bname="([^"]*)"/.exec(xml)?.[1]
     const ref = /<location\b[^>]*\bref="([^"]+)"/.exec(xml)?.[1]
-    if (name && ref) out.push({ name: unescapeXml(name), range: parseRange(ref) })
+    if (name && ref) out.push({ name: unescapeXml(name), range: pivotBlock(ref, xml) })
   }
   return out
 }
 
-/** The comments part of a worksheet as gateway notes (the whole set is rewritten on save). */
-async function readNotes(file: PartFile, sheetPath: string): Promise<SheetNote[]> {
+async function readAnnotations(file: PartFile, sheetPath: string, xml: string | undefined) {
   const relsPath = sheetPath.replace(/([^/]+)$/, '_rels/$1.rels')
-  const rels = await file(relsPath)
-  if (!rels) return []
-  const rel = parseRelationships(rels).find((r) => /\/comments$/.test(r.type))
-  if (!rel) return []
-  const xml = await file(resolveRelTarget(sheetPath, rel.target))
-  if (!xml) return []
-  return [...parseLegacyComments(xml)].map(([ref, note]) => ({ ...parseAddress(ref), ...note }))
+  const rels = parseRelationships((await file(relsPath)) ?? '')
+  const links = new Map<string, string>()
+  if (xml) {
+    const urls = new Map(rels.filter((r) => r.external).map((r) => [r.id, r.target]))
+    for (const tag of xmlTags(xml)) {
+      if (tag.local !== 'hyperlink' || tag.kind !== 'start') continue
+      const attrs = new Map(tag.attributes.map((a) => [a.name, a.value]))
+      const ref = attrs.get('ref')!
+      const location = attrs.get('location')
+      const target = urls.get(attrs.get('r:id')) ?? (location && '#' + location)
+      if (target && !ref.includes(':')) links.set(ref, target)
+    }
+  }
+  const rel = rels.find((r) => /\/comments$/.test(r.type))
+  const comments = rel && (await file(resolveRelTarget(sheetPath, rel.target)))
+  const notes = [...parseLegacyComments(comments ?? '')].map(([ref, note]) => ({
+    ...parseAddress(ref),
+    ...note,
+  }))
+  return { links, notes }
 }
 
 /** Modeled names only: Excel's `_xlnm.*` built-ins and hidden names stay in the file untouched. */

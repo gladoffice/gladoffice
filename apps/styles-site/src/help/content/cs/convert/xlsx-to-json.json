@@ -44,7 +44,7 @@
       "text": "Čísla se ukládají jako hodnoty, ne podle zobrazení buňky: `95.5%` se změní na `0.955` a `1,200` na `1200`."
     },
     {
-      "text": "Datum je v tabulce číslo, takže se uloží jako toto číslo, počet dnů používaný Excelem."
+      "text": "Buňka formátovaná jako datum se uloží jako text, například `2024-01-02`. Prosté číslo zůstane číslem."
     },
     {
       "text": "Prázdné buňky se z objektu vynechají a prázdný řádek se změní na `{}`. Prázdné záhlaví dostane písmeno sloupce, opakované se očísluje (`Name 2`)."

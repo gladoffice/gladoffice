@@ -1,6 +1,6 @@
 {
   "title": "Đổi MIDI sang ký âm ABC miễn phí trong trình duyệt | GladOffice",
-  "description": "Chuyển MIDI thành ký âm ABC. Nốt được căn theo lưới móc kép, mọi nốt bị dịch được báo cáo. Miễn phí, không tải lên.",
+  "description": "Chuyển MIDI thành ký âm ABC. Nốt được làm tròn về móc kép hoặc liên ba móc kép. Miễn phí, không tải lên.",
   "h1": "Đổi MIDI sang ABC",
   "lead": "Chuyển nốt MIDI thành ký âm ABC, bản nhạc văn bản thuần để đọc, sửa và chia sẻ. Quá trình báo mọi nốt phải dịch chuyển.",
   "app": "music",
@@ -50,7 +50,7 @@
       "text": "Tệp không có hóa biểu được ghi `K:C`, nốt được viết theo giọng."
     },
     {
-      "text": "Trống bass, snare và hi-hat trên kênh trống được ghi thành bè trống ở `%%MIDI channel 10`; trống khác không nhập."
+      "text": "Trống bass, snare, hi-hat, tom, chũm chọe và các bộ gõ khác được ghi ở `%%MIDI channel 10`."
     },
     {
       "text": "Đổi chương trình sau nốt đầu rãnh, bộ điều khiển khác và uốn cao độ bị bỏ, có báo cáo."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Vì sao ABC phức tạp hơn giai điệu tôi chơi?",
-      "a": "Nốt chơi thật hiếm kéo dài đúng một nốt đen hoặc móc đơn. Bộ nhập căn theo lưới móc kép rồi viết dấu nối, dấu lặng khi cần. Sửa nhịp trên khuông trước khi xuất để kết quả gọn hơn."
+      "a": "Nốt chơi thật hiếm kéo dài đúng một nốt đen hoặc móc đơn. Bộ nhập căn về móc kép hoặc liên ba móc kép rồi viết dấu nối, dấu lặng khi cần. Sửa nhịp trên khuông trước khi xuất để kết quả gọn hơn."
     },
     {
       "q": "Đoạn lặp có thành dấu lặp không?",

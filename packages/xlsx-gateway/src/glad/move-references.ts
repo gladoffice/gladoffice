@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// What a formula, a rule, a range or a link says after cells moved, and where a cell went: the
 /// one answer for the app, the CLI and MCP (docs/spec/editors/spreadsheet.md, Moved references).
 /// Text in, text out. References are read by sheet-references.ts; everything that is not a
 /// reference is copied as written, and a text with nothing to change comes back as it was.
+import { parameterPrefixes } from '@gladoffice/ooxml-repair/formulas'
+import { offsetFormulaRefs } from '../domain/formula-shift'
+import { copySourceOffset } from './copy-range'
 import { columnIndex, columnLabel } from '../domain/cell-address'
 import {
   formatSheetQualifier,
@@ -51,9 +55,12 @@ export type Move =
   /** a block cut and pasted or dragged; what it lands on is overwritten */
   | {
       readonly kind: 'block'
+      /** refuse the move rather than leave a rule behind; the app's cut is done by its save */
+      readonly strict?: boolean | undefined
       readonly sheet: string
       readonly from: Area
       readonly toSheet: string
+      readonly locals?: readonly string[] | undefined
       readonly toRow: number
       readonly toColumn: number
     }
@@ -78,7 +85,7 @@ export type Move =
       readonly lambda?: boolean | undefined
     }
 
-const LIMIT = { row: 1_048_576, column: 16_384 }
+export const LIMIT = { row: 1_048_576, column: 16_384 }
 const AXES = ['row', 'column'] as const
 type Span = readonly [start: number, end: number]
 type Lines =
@@ -311,8 +318,7 @@ function rewrite<T extends { readonly start: number; readonly end: number }>(
 /**
  * A formula that stands on `home` (name before the change; '' for a name or chart of the
  * workbook), rewritten. `movedTo`: the formula itself goes to that sheet with the block, so what
- * it reads unqualified on `home` gets its name; which names belong to `home` alone it cannot
- * know, and leaves them. A sorted formula is a copy: offsetFormula.
+ * it reads unqualified on `home` gets its name. A sorted formula is a copy: offsetFormula.
  */
 export function moveFormula(formula: string, home: string, move: Move, movedTo = home): string {
   if (move.kind === 'rename') return renameSheetInFormula(formula, move.sheet, move.newName)
@@ -322,8 +328,18 @@ export function moveFormula(formula: string, home: string, move: Move, movedTo =
   if (!sameSheetName(home, move.sheet) && !formula.includes('!')) return formula
   const leaves = !sameSheetName(movedTo, home)
   const target = move.kind === 'block' ? move.toSheet : move.sheet
-  return rewrite(formula, scanSheetRanges(formula), ({ first, second, separator }) => {
-    const { qualifier } = first
+  const locals = leaves && move.kind === 'block' && move.locals?.length ? move.locals : undefined
+  const parameters = locals && parameterPrefixes(formula)
+  return rewrite(formula, scanSheetRanges(formula, !!locals), ({ first, second, separator }) => {
+    const { qualifier, name, end } = first
+    if (
+      locals &&
+      !qualifier &&
+      locals.includes(name.toLowerCase()) &&
+      !parameters!.has(first.start) &&
+      !/^\s*\(/.test(formula.slice(end))
+    )
+      return `${formatSheetQualifier(home)}!${name}`
     if (first.address === '' || qualifier?.last !== undefined) return undefined
     if (!sameSheetName(qualifier?.first ?? home, move.sheet)) return undefined
     const token = second ? `${first.address}:${second.address}` : first.address
@@ -409,13 +425,18 @@ export interface Rule {
  * ranges of a format, also when it lies in none of them: B1 for `B3:C6 F1:G2`. No workbook we have
  * tells which cell it takes for a validation of several ranges; the grid takes the first range's.
  */
-function ownCell(kind: Rule['kind'], areas: readonly Area[]): Area {
+export function ownCell(kind: Rule['kind'], areas: readonly Area[]): Area {
   const counted = kind === 'format' ? areas : areas.slice(0, 1)
   return cellAt(
     counted.reduce((row, { startRow }) => Math.min(row, startRow), LIMIT.row),
     counted.reduce((column, { startColumn }) => Math.min(column, startColumn), LIMIT.column),
   )
 }
+
+export const qualified = (f: string) => scanSheetReferences(f).some((ref) => ref.qualifier)
+
+export const needsSheetReference = (before: Rule, after: Rule) =>
+  after.formulas.some((text, i) => qualified(text) && !qualified(before.formulas[i]!))
 
 /** `area` in rectangles that lie inside `block` or outside it. */
 function cutOut(area: Area, block: Area): Area[] {
@@ -430,6 +451,81 @@ function cutOut(area: Area, block: Area): Area[] {
     return cutSpan(spanOf(area, 'column'), lines).map((span) => withSpan(strip, 'column', span))
   })
 }
+
+export function outside(area: Area, block: Area): Area[] {
+  return cutOut(area, block).filter((part) => !holds(block, part))
+}
+
+const subtract = (areas: Area[], blocks: readonly Area[]) =>
+  blocks.reduce((left, block) => left.flatMap((one) => outside(one, block)), areas)
+
+export function remainingRefs(refs: string[], blocks: readonly Area[]): string[] {
+  return refs.flatMap((ref) => {
+    if (!ref.includes(':') && !/[a-z]\$?\d/i.test(ref)) return ref
+    const [area] = areasOf(ref)
+    if (!area) return ref
+    const parts = subtract([area], blocks)
+    return parts[0] === area ? ref : parts.map(areaText)
+  })
+}
+
+const taken = (areas: readonly Area[], from: Area) =>
+  areas.flatMap((area) => cutOut(area, from)).filter((area) => holds(from, area))
+
+type Copy = { from: Area; to: Area; transpose: boolean }
+export function copiedRule(rule: Rule, { from, to, transpose }: Copy, same: boolean): Rule[] {
+  const areas = areasOf(rule.ranges)
+  const place = (r: number, c: number) => {
+    const { row, column } = copySourceOffset({ transpose }, r - from.startRow, c - from.startColumn)
+    return cellAt(to.startRow + row, to.startColumn + column)
+  }
+  const parts = taken(areas, from).map((a) => ({
+    ...place(a.startRow, a.startColumn),
+    endRow: place(a.endRow, a.endColumn).endRow,
+    endColumn: place(a.endRow, a.endColumn).endColumn,
+  }))
+  const turn =
+    transpose &&
+    parts.length > 0 &&
+    rule.formulas.some((formula) =>
+      scanSheetReferences(formula, true).some(({ address }) => {
+        const ref = readAddress(address)
+        return ref && AXES.some((axis) => !staysWhole(ref, axis) && ref.marks[axis].includes(''))
+      }),
+    )
+  const base = ownCell(rule.kind, areas)
+  const rebase = (ranges: Area[], rotate: boolean): Rule[] => {
+    if (!ranges.length) return []
+    const now = ownCell(rule.kind, ranges)
+    const rows = now.startRow - base.startRow
+    const columns = now.startColumn - base.startColumn
+    const formulas = rule.formulas.map((f) =>
+      rotate
+        ? offsetFormulaRefs(f, rows, columns, {
+            transpose: true,
+            row: base.startRow,
+            column: base.startColumn,
+          })
+        : offsetInRule(f, rows, columns),
+    )
+    return [{ ...rule, ranges: ranges.map(areaText).join(' '), formulas }]
+  }
+  if (!same) return rebase(parts, turn)
+  if (turn) return [...rebase(subtract(areas, [to]), false), ...rebase(parts, true)]
+  const old = taken(areas, to)
+  if (!subtract(old, parts).length && !subtract(parts, old).length) return [rule]
+  const rest = subtract(areas, [to])
+  // a table typed longer row by row keeps one range, not one for each row
+  const above = parts.length === 1 && rest.findIndex((a) => endsAbove(a, parts[0]!))
+  if (above !== false && above >= 0) {
+    rest[above] = { ...rest[above]!, endRow: parts[0]!.endRow }
+    return rebase(rest, false)
+  }
+  return rebase([...rest, ...parts], false)
+}
+
+const endsAbove = (a: Area, b: Area): boolean =>
+  a.endRow + 1 === b.startRow && a.startColumn === b.startColumn && a.endColumn === b.endColumn
 
 /** A rule belongs to its cells: its ranges, cut where a move takes or covers only some of them. */
 function cutForMove(areas: readonly Area[], sheet: string, move: Move): readonly Area[] {
@@ -455,16 +551,21 @@ function cutForMove(areas: readonly Area[], sheet: string, move: Move): readonly
  * relative to its cells (scales, bars, duplicates) is never split. New cells inside a range go with
  * the ones above them.
  */
-export function moveRule(rule: Rule, sheet: string, move: Move): Rule[] {
+export function moveRule(rule: Rule, sheet: string, move: Move, carry = false): Rule[] {
+  const dest = carry && move.kind === 'block' ? move.toSheet : sheet
   const moved = (formulas: readonly string[]) =>
-    formulas.map((formula) => moveFormula(formula, sheet, move))
+    formulas.map((formula) => moveFormula(formula, sheet, move, dest))
   // a sort leaves the rules where they are
   if (move.kind === 'sort' || move.kind === 'rename' || move.kind === 'rename-name')
     return [{ ...rule, formulas: moved(rule.formulas) }]
   const own = areasOf(rule.ranges)
-  const old = cutForMove(own, sheet, move)
+  const old = carry && move.kind === 'block' ? taken(own, move.from) : cutForMove(own, sheet, move)
+  if (carry && !old.length) return []
   const cut = old.length === own.length ? rule.ranges : old.map(areaText).join(' ')
-  const ranges = moveRanges(cut, sheet, move)
+  const ranges =
+    carry && move.kind === 'block'
+      ? old.map((area) => areaText(areaAfter(area, move)!)).join(' ')
+      : moveRanges(cut, sheet, move)
   if (ranges === null) return []
   const now = areasOf(ranges)
   if (old.length === 0) return [{ ...rule, ranges }]
@@ -486,7 +587,7 @@ export function moveRule(rule: Rule, sheet: string, move: Move): Rule[] {
         const [fromRow, toRow] = rows.samples([startRow, endRow])
         const [fromColumn, toColumn] = columns.samples([startColumn, endColumn])
         const to = go(fromRow, fromColumn)
-        if (!to || !sameSheetName(to.sheet, sheet)) continue
+        if (!to || !sameSheetName(to.sheet, dest)) continue
         const { row, column } = to
         const was = inCell(fromRow, fromColumn)
         const own = moved(was)
@@ -562,10 +663,11 @@ function relativeTo({ row, column }: Part, formula: string): string {
   })
 }
 
-const areasOf = (ranges: string): Area[] =>
+/** The areas a list of addresses names (`A1:B2 D:D`). */
+export const areasOf = (ranges: string): Area[] =>
   ranges.split(/\s+/).flatMap((ref) => readAddress(ref)?.area ?? [])
 
-const areaText = ({ startRow, endRow, startColumn, endColumn }: Area): string => {
+export const areaText = ({ startRow, endRow, startColumn, endColumn }: Area): string => {
   const first = columnLabel(startColumn) + String(startRow + 1)
   const last = columnLabel(endColumn) + String(endRow + 1)
   return first === last ? first : `${first}:${last}`
@@ -773,7 +875,7 @@ export function offsetSharedFormula(formula: string, rows: number, columns: numb
 }
 
 /** The same in a rule, where the sheet goes round. */
-const offsetInRule = (formula: string, rows: number, columns: number): string =>
+export const offsetInRule = (formula: string, rows: number, columns: number): string =>
   offsetReferences(formula, (token) => offsetAddress(token, rows, columns, false, true))
 
 // a copy moves references into other workbooks and sheet spans too

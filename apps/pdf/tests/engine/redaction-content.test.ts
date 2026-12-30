@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { applyRedactions, markAreaRedaction, markTextRedaction } from '@/engine/pdfium/redact';
 import { createAnnotation, readAnnotations, ANNOT, addReply } from '@/engine/pdfium/annots';
@@ -11,6 +11,25 @@ import { extractPageText } from '@/engine/pdfium/text';
 import { encryptDocument, isEncrypted } from '@/engine/pdfium/security';
 import { buildClassicPdf } from './text/pdfFixtures';
 import { RawPdf } from '@/engine/text/pdfdoc/raw';
+
+it('a redacted page is written whole once', async () => {
+  const doc = await PdfDocument.open(await makeFixture('text'));
+  markTextRedaction(doc, 0, searchPage(doc, 0, 'True')[0]!.rects);
+  const kept = extractPageText(doc, 0).replace('True', '');
+  // the pdfium module is shared by the documents of a test run
+  const write = vi.spyOn(doc.m, 'FPDFPage_GenerateContent');
+  try {
+    expect((await applyRedactions(doc)).pictures).toEqual([]);
+    // the first writes only what the mark touches
+    expect(write).toHaveBeenCalledTimes(2);
+  } finally {
+    write.mockRestore();
+  }
+  const saved = await PdfDocument.open(doc.save());
+  expect(extractPageText(saved, 0).replace(/\s/g, '')).toBe(kept.replace(/\s/g, ''));
+  saved.dispose();
+  doc.dispose();
+});
 
 describe('redaction of non-page content', () => {
   it('removes covered annotations and field values from saved bytes', async () => {

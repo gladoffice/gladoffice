@@ -36,12 +36,12 @@
       "text": "Las fotos formadas por mosaicos, como las guarda iPhone, se recomponen en orden."
     },
     {
-      "text": "Las dimensiones en píxeles, hasta 4096 en el lado mayor. Una foto de iPhone de 12 megapíxeles (4032 × 3024) conserva su tamaño."
+      "text": "Las dimensiones en píxeles, dentro de los límites que se indican más abajo. Una foto de iPhone de 12 megapíxeles (4032 × 3024) conserva su tamaño."
     }
   ],
   "changes": [
     {
-      "text": "Las fotos de más de 4096 píxeles en el lado mayor, como las de 48 megapíxeles, se reducen a 4096 al abrirse."
+      "text": "Las imágenes grandes se abren reducidas. Chrome y Edge de escritorio: 8192 px por lado, 50 megapíxeles en total. En los demás casos: 4096 px por lado."
     },
     {
       "text": "Los colores se conservan a 8 bits por canal. No se conserva la profundidad adicional de una foto de 10 bits o HDR."

@@ -76,11 +76,11 @@
           ]
         },
         {
-          "text": "A TGA holds one layer, so a picture with layers is flattened into the file; a picture larger than 4096 px on its longer side opens scaled down.",
+          "text": "A TGA holds one layer, so a picture with layers is flattened into the file. Large pictures open scaled down. Desktop Chrome and Edge: 8192 px per side, 50 megapixels total. Elsewhere: 4096 px per side.",
           "src": [
             "packages/image-editor/src/codec.ts encodeLayers (TGA from the flattened picture)",
             "packages/image-editor/src/codec.ts decode fitToEditor",
-            "packages/image-editor/src/doc.ts MAX_SIDE"
+            "packages/image-editor/src/doc.ts editorLimits, fitScale"
           ]
         },
         {

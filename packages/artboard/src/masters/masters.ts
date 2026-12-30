@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slide Master view (docs/spec/editors.md, Slide Master view): the master and its layouts
 // as pages, and what closing the view does to the slides.
-import { applyLayout, asPlaceholder, layoutsOf, placeholderBox, promptOf } from '../layouts/layouts'
+import {
+  inheritLayoutText,
+  applyLayout,
+  asPlaceholder,
+  layoutsOf,
+  placeholderBox,
+  promptOf,
+} from '../layouts/layouts'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -10,6 +17,7 @@ import type {
   SlideLayout,
   TextElement,
 } from '../types'
+import { contrastRatio, firstColour } from '../utils/color'
 import { cloneElement } from '../utils/factory'
 
 const isPlaceholder = (el: CanvasElement): el is TextElement =>
@@ -57,24 +65,28 @@ export function layoutOfPage(mp: MasterPage): SlideLayout {
   return {
     id: mp.layout ?? mp.id,
     name: mp.name,
-    placeholders: mp.page.elements.filter(isPlaceholder).map((el) =>
-      asPlaceholder(
-        {
-          role: el.placeholder!,
-          x: el.x,
-          y: el.y,
-          width: el.width,
-          height: el.height,
-          fontSize: el.fontSize,
-          ...(el.fontWeight !== 400 ? { fontWeight: el.fontWeight } : {}),
-          ...(el.align !== 'left' ? { align: el.align } : {}),
-          ...(el.verticalAlign && el.verticalAlign !== 'top'
-            ? { verticalAlign: el.verticalAlign }
-            : {}),
-        },
-        el,
+    // a hidden box is not a new slide's
+    placeholders: mp.page.elements
+      .filter(isPlaceholder)
+      .filter((el) => !el.hidden)
+      .map((el) =>
+        asPlaceholder(
+          {
+            role: el.placeholder!,
+            x: el.x,
+            y: el.y,
+            width: el.width,
+            height: el.height,
+            fontSize: el.fontSize,
+            ...(el.fontWeight !== 400 ? { fontWeight: el.fontWeight } : {}),
+            ...(el.align !== 'left' ? { align: el.align } : {}),
+            ...(el.verticalAlign && el.verticalAlign !== 'top'
+              ? { verticalAlign: el.verticalAlign }
+              : {}),
+          },
+          el,
+        ),
       ),
-    ),
   }
 }
 
@@ -179,11 +191,14 @@ export function placeOnLayout(doc: ArtboardDocument, page: Page, layout: SlideLa
   applyLayout(page, layout)
   const lp = doc.masters?.find((m) => m.kind === 'layout' && m.layout === layout.id)
   for (const el of page.elements) {
-    if (had.has(el) || !isPlaceholder(el)) continue
+    if (!isPlaceholder(el)) continue
     const box = lp?.page.elements.find(
       (b): b is TextElement => isPlaceholder(b) && b.placeholder === el.placeholder,
     )
+    if (box && !box.hidden) inheritLayoutText(el, box, !had.has(el))
+    if (had.has(el) || el.paragraphs) continue
     if (box) Object.assign(el, { fontFamily: box.fontFamily, color: box.color, italic: box.italic })
+    else if (contrastRatio(el.color, firstColour(page.background)) < 3) el.color = '#ffffff'
   }
   if (!copies) return
   const hidden = page.elements.some((el) => el.master && el.hidden)

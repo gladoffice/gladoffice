@@ -44,7 +44,7 @@
           "text": "Slaat het via Bestand › Opslaan als… op als EPUB, AZW3, PDF of DOCX, met titel, auteurs, taal en de afbeeldingen die in het bestand zijn opgeslagen."
         },
         {
-          "text": "Opent alleen `.fb2`-bestanden. Pak een `.fb2.zip` eerst uit in de [Archief-app](apps/archive); hernoem een `.fbz` zodat die eindigt op `.zip` om die daar te openen."
+          "text": "Opent `.fb2`- en `.fbz`-bestanden. Pak een `.fb2.zip` eerst uit in de [Archief-app](apps/archive)."
         },
         {
           "text": "GladOffice schrijft geen FB2."

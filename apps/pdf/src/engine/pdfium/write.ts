@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { PdfError } from '../errors';
+import { withSpaces } from '../pdfdoc/scrub';
 import { heapU8, withAlloc, writeI32 } from './memory';
 import type { Pdfium } from './module';
 
@@ -39,7 +40,7 @@ export function writeDocument(m: Pdfium, handle: number, flags: number, size = 0
       writeI32(m, writer + 4, block);
       if (!m.FPDF_SaveAsCopy(handle, writer, flags))
         throw new PdfError('SAVE', 'PDFium could not serialise the document');
-      return out.subarray(0, used);
+      return withSpaces(out.subarray(0, used));
     });
   } finally {
     removeFunction(block);

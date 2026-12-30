@@ -44,7 +44,8 @@
   }
 
   function apply(): void {
-    const failed = snapshot.error ?? chrome.actions.applyProtectedRanges(working)
+    const failed =
+      snapshot.error ?? (working === initial ? null : chrome.actions.applyProtectedRanges(working))
     if (failed !== null) error = failed
     else chrome.closeDialog()
   }

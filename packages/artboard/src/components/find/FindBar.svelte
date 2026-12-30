@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { onDestroy, tick, untrack } from 'svelte'
   import { ChevronDown, ChevronUp, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -45,6 +45,14 @@
     input?.focus()
     input?.select()
   })
+  // the canvas, where the match found is selected, takes the keys of the closed bar
+  onDestroy(
+    () =>
+      void tick().then(() => {
+        if (document.activeElement === document.body)
+          document.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
+      }),
+  )
 
   function show(i: number) {
     const m = matches[i]
@@ -111,7 +119,7 @@
       data-command="find.Find"
       class={FIELD}
     />
-    <span class="find-count" data-find-count>
+    <span class="find-count" role="status" data-find-count>
       {query ? `${at >= 0 ? at + 1 : 0} / ${matches.length}` : ''}
     </span>
     <IconBtn

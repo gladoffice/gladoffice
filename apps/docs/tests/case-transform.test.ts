@@ -4,7 +4,12 @@ import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { applyCase, nextCaseMode, transformCase } from '@gladoffice/docs-core/editor/case-transform'
+import {
+  applyCase,
+  nextCaseMode,
+  transformCase,
+  type CaseMode,
+} from '@gladoffice/docs-core/editor/case-transform'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 import { editorEdits } from './helpers/editor-edits'
@@ -127,6 +132,71 @@ describe('applyCase', () => {
     expect(change('lower')).toBe('istanbul ilk ılık')
     expect(change('title')).toBe('İstanbul Ilk Ilık')
     expect(change('toggle')).toBe('iSTANBUL iLK ıLIK')
+    editor.destroy()
+  })
+
+  it.each<[string, CaseMode, string[], string]>([
+    [
+      'a sentence',
+      'sentence',
+      ['this is ', 'bold', ' text. and', ' on'],
+      'This is bold text. And on',
+    ],
+    ['a word', 'title', ['h', 'ello wo', 'rld'], 'Hello World'],
+    ['the last letter', 'lower', ['ΟΔΟ', 'Σ ', 'ΟΔΟΣ'], 'οδος οδος'],
+    ['a letter that grows', 'title', ['ßa', 'b ', 'ßa'], 'SSab SSa'],
+    ['a kana and its mark', 'fullWidth', ['ｶ', 'ﾞ', 'ｱ'], 'ガア'],
+  ])('reads %s across the runs it is in', (_, mode, texts, expected) => {
+    // every other run bold, a footnote's mark after the first
+    const runs = texts.map((text, i) => ({
+      type: 'text',
+      text,
+      marks: i % 2 ? [{ type: 'bold' }] : [],
+    }))
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'docParagraph',
+            content: [runs[0]!, { type: 'docNoteRef', attrs: { id: '2' } }, ...runs.slice(1)],
+          },
+        ],
+      },
+    })
+    editor.commands.selectAll()
+    applyCase(editor, mode)
+    expect(editor.state.doc.textContent).toBe(expected)
+    editor.destroy()
+  })
+
+  it('starts again after a line break and leaves tracked deletions as they were deleted', () => {
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'docParagraph',
+            content: [
+              { type: 'text', text: 'one ' },
+              { type: 'text', text: 'struck. ', marks: [{ type: 'del', attrs: { author: 'A' } }] },
+              { type: 'text', text: 'two' },
+              { type: 'hardBreak' },
+              { type: 'text', text: 'three' },
+            ],
+          },
+        ],
+      },
+    })
+    editor.commands.selectAll()
+    applyCase(editor, 'sentence')
+    expect(editor.state.doc.textBetween(0, editor.state.doc.content.size, '', '|')).toBe(
+      'One struck. two|Three',
+    )
     editor.destroy()
   })
 

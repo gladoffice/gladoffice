@@ -463,11 +463,11 @@ it.each(cfCases)(
       expect(iconSetSaveable((detail as { config: unknown }).config)).toBe(true)
     }
     expect(collectCfStates(f.runtime, f.state)).toEqual([
-      { sheetId: 'data', rules: [{ ranges: [area], stopIfTrue: false, rule: detail }] },
+      { sheetId: 'data', rules: [{ ranges: [area], stopIfTrue: false, rule: detail }], shown: [] },
     ])
     await undo(f)
     expect(f.sheet().getConditionalFormattingRules()).toEqual([])
-    expect(collectCfStates(f.runtime, f.state)).toEqual([{ sheetId: 'data', rules: [] }])
+    expect(collectCfStates(f.runtime, f.state)).toEqual([{ sheetId: 'data', rules: [], shown: [] }])
   },
 )
 
@@ -485,7 +485,7 @@ it('clear_conditional_formats removes every rule from grid and save and undo res
   const before = collectCfStates(f.runtime, f.state)
   await apply(f, { op: 'clear_conditional_formats', sheetId: 'data' })
   expect(f.sheet().getConditionalFormattingRules()).toEqual([])
-  expect(collectCfStates(f.runtime, f.state)).toEqual([{ sheetId: 'data', rules: [] }])
+  expect(collectCfStates(f.runtime, f.state)).toEqual([{ sheetId: 'data', rules: [], shown: [] }])
   await undo(f)
   expect(f.sheet().getConditionalFormattingRules()).toHaveLength(cfCases.length)
   expect(collectCfStates(f.runtime, f.state)).toEqual(before)
@@ -564,7 +564,7 @@ it('set_note adds updates and removes the cell note in the grid and save', async
     await apply(f, { op: 'set_note', sheetId: 'data', address: 'B2', text })
     expect(f.sheet().getNotes()).toEqual([expect.objectContaining({ row: 1, col: 1, note: text })])
     expect(collectNoteStates(f.runtime, f.state)).toEqual([
-      { sheetId: 'data', notes: [{ row: 1, column: 1, author: '', text }] },
+      { sheetId: 'data', notes: [{ row: 1, column: 1, author: '', text, picture: null }] },
     ])
   }
   await apply(f, { op: 'set_note', sheetId: 'data', address: 'B2', text: null })
@@ -582,7 +582,7 @@ it('set_note undo restores the previous note in the grid and save', async () => 
     expect.objectContaining({ row: 1, col: 1, note: 'Keep this note' }),
   ])
   expect(collectNoteStates(f.runtime, f.state)[0]?.notes).toEqual([
-    { row: 1, column: 1, author: '', text: 'Keep this note' },
+    { row: 1, column: 1, author: '', text: 'Keep this note', picture: null },
   ])
 })
 

@@ -7,12 +7,14 @@
  * AI proposes; every function receives its App-scope context explicitly.
  * The ops themselves live in op-executor/.
  */
-import { beginUndoBatch, undoLastStep } from './undo-batch'
-import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { keepOperations, lastOperation } from './edit-journal-moves'
+import { beginUndoBatch, inOneStep, undoLastStep } from './undo-batch'
+import { parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { ChangePlan, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { journalSize, recordNeutralStyleRange } from './edit-journal'
 import type { WorkbookStyleEdit } from '../shared/desktop-api'
+import { formulaCheck } from './formula-cost'
 import { textCuts } from './excel-limits'
 import { buildLazyChangePlan } from './lazy-plan'
 import { t } from './i18n/locale'
@@ -38,6 +40,7 @@ import type {
   ApplyPlanOptions,
   OpRun,
 } from './op-executor/types'
+import { loadWorkbookVisuals } from './visuals-loader'
 import { executeOp } from './op-executor/execute-op'
 
 const SHEET_LIFECYCLE_OPS = new Set([
@@ -145,6 +148,8 @@ async function applyChangePlanNow(
   const notices: string[] = []
   let imageData: Map<string, LoadedImage>
   try {
+    if (plannedOps.length && state.file.visuals.some(({ anchor }) => anchor.editAs))
+      await loadWorkbookVisuals()
     imageData = await prefetchOpImages(plannedOps, options.images)
   } catch (error: unknown) {
     const reason = error instanceof Error ? error.message : t('appCannotReadImage')
@@ -159,9 +164,16 @@ async function applyChangePlanNow(
   const stale = options.verifyBeforeApply?.()
   if (stale) return stale
   const undoBatch = beginUndoBatch(runtime)
+  const before = lastOperation()
   let anyApplied = false
   const { agentGuard } = options
-  const commit = agentGuard?.commit ?? ((write: () => void) => write())
+  // inside the run's own check: a person's edit in a wait is no part of the step
+  const commit = (write: () => void) => {
+    // what it returns goes to the guard, which refuses a write that waits
+    const own = () => undoBatch.own(write)
+    if (agentGuard) agentGuard.commit(own)
+    else own()
+  }
   // what a part writes beside the grid has no other report than this
   let part: object = {}
   const cutsBefore = textCuts.count
@@ -184,13 +196,13 @@ async function applyChangePlanNow(
       string,
       { value: string | number | boolean | null; formula: string | null }
     >()
-    for (const change of plan.cellChanges) {
-      const cell = parseRange(change.address)
-      if (cell.startRow !== cell.endRow || cell.startColumn !== cell.endColumn) continue
-      plannedCellContents.set(`${change.sheetId}:${cell.startRow}:${cell.startColumn}`, {
-        value: change.after.value,
-        formula: change.after.formula ?? null,
-      })
+    const check = formulaCheck(runtime)
+    for (const { sheetId, address, after } of plan.cellChanges) {
+      const { value, formula = null } = after
+      const reason = formula && check(sheetId, [formula])
+      if (reason) throw new Error(reason)
+      const { row, column } = parseAddress(address)
+      plannedCellContents.set(`${sheetId}:${row}:${column}`, { value, formula })
     }
     const run: OpRun = {
       ctx,
@@ -211,7 +223,10 @@ async function applyChangePlanNow(
           run.markApplied()
           return result
         }),
-      ifAlone: agentGuard?.ifAlone ?? ((write) => (write(), true)),
+      takeBack: (write) => {
+        const own = () => undoBatch.own(write, true)
+        if (!agentGuard?.ifAlone(own)) own()
+      },
       userFacing: options.userFacing ?? false,
     }
     // Checked for the whole batch BEFORE anything applies — a mid-loop
@@ -222,7 +237,7 @@ async function applyChangePlanNow(
     for (const op of plannedOps) {
       part = op
       let ended: Promise<void> | undefined
-      commit(() => void (ended = executeOp(op, run)))
+      commit(() => void (ended = inOneStep(runtime, state, () => executeOp(op, run))))
       await ended
     }
     // Streaming mode: formulas in this batch may reference file cells the
@@ -295,9 +310,9 @@ async function applyChangePlanNow(
       run.write(() => sheetById(rename.sheetId).setName(rename.after))
     }
     const cut = textCuts.count > cutsBefore
-    if (cut) notices.push('a text over 32,767 characters, the most Excel holds in a cell, was cut')
+    if (cut) notices.push(textCuts.said)
     if (options.successMessage !== null) {
-      setMessage(cut ? t('appCellTextCut') : (options.successMessage ?? t('appAppliedJournaled')))
+      setMessage(cut ? textCuts.said : (options.successMessage ?? t('appAppliedJournaled')))
     }
     undoBatch.settle()
     if (aiBulkUndoGate.dropped) {
@@ -313,11 +328,18 @@ async function applyChangePlanNow(
     // and a budget-dropped batch must not advertise the ⌘Z rollback.
     undoBatch.settle()
     // An AI plan is all or nothing: undo the part that landed, so the model never
-    // works on a half-applied batch (docs/spec/sheets-agent.md, Edits and undo); not over an
-    // edit of the person's, which joined the batch.
-    if (anyApplied && agentGuard && undoBatch.step()) {
+    // works on a half-applied batch (docs/spec/sheets-agent.md, Edits and undo); not under a
+    // newer edit of the person's.
+    const step = undoBatch.step()
+    if (anyApplied && agentGuard && step) {
       try {
-        await undoLastStep(runtime, workbook.getId(), agentGuard.ifAlone)
+        await undoLastStep(runtime, workbook.getId(), (undo) =>
+          agentGuard.ifAlone(() => {
+            // Univer only puts a step with redo mutations on the redo stack.
+            step.redoMutations.length = 0
+            undo()
+          }),
+        )
         if (!undoBatch.step()) return { ok: false, reason }
       } catch {
         // fall through: report the partial apply
@@ -328,6 +350,7 @@ async function applyChangePlanNow(
       : { ok: false, reason }
   } finally {
     undoBatch.settle()
+    if (aiBulkUndoGate.dropped) keepOperations(state.editJournal, before)
     agentGuard?.landed(undoBatch.step())
   }
 }

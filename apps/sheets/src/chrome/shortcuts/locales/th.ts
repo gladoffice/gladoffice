@@ -58,5 +58,6 @@ export default {
   scNote: 'บันทึกย่อ',
   scSheet: 'แผ่นงานใหม่',
   scCommandSearch: 'ค้นหาคำสั่ง',
+  scOpenMenu: 'เปิดเมนู',
   scRegions: 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
 } satisfies Record<keyof typeof en, string>

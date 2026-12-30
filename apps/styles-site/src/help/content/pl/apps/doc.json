@@ -49,7 +49,7 @@
     {
       "glyph": "image-minus",
       "title": "Usuwanie tła i edycja obrazów",
-      "text": "Zaznacz obraz i wybierz Format obrazu › **Usuń tło**. **Usuń jednym kliknięciem** wykrywa obiekt za pomocą małego modelu AI U²-Net, który działa na urządzeniu, i zamienia resztę obrazu w przezroczyste tło. **Według koloru** usuwa kliknięty kolor. Model (około 5 MB) pobiera się raz z witryny GladOffice, a później działa offline. **Edytuj obraz** otwiera obraz w [aplikacji Obraz](apps/image) nad stroną."
+      "text": "Zaznacz obraz i wybierz Format obrazu › **Usuń tło**. **Usuń jednym kliknięciem** wykrywa obiekt za pomocą małego modelu AI U²-Net, który działa na urządzeniu, i zamienia resztę obrazu w przezroczyste tło. **Według koloru** usuwa kliknięty kolor. Narzędzie pobiera raz około 5 lub 7 MB z witryny GladOffice, a później działa offline. **Edytuj obraz** otwiera obraz w [aplikacji Obraz](apps/image) nad stroną."
     },
     {
       "glyph": "highlighter",
@@ -82,14 +82,14 @@
       "h2": "Otwieranie plików programie Word",
       "paragraphs": [
         "Aplikacja Dokument sama układa strony w przeglądarce. Podziały stron mogą wypadać inaczej niż w programie Word, najczęściej gdy na urządzeniu brakuje czcionki wskazanej przez dokument.",
-        "Brakujące czcionki Office, np. Calibri lub Cambria, są zastępowane czcionkami o tej samej szerokości. Lista zawiera czcionki GladOffice, które wyglądają tak samo na każdym komputerze, oraz czcionki zainstalowane na twoim urządzeniu."
+        "Brakujące czcionki Calibri i Cambria są zastępowane czcionkami o tej samej szerokości. Inne zamienniki mogą mieć inną szerokość. Lista zawiera czcionki GladOffice, które wyglądają tak samo na każdym komputerze, oraz czcionki zainstalowane na twoim urządzeniu."
       ]
     },
     {
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
-        "Plik › Eksportuj PDF i Drukuj zapisują strony dokładnie jak na podglądzie. Eksport 38-stronicowego dokumentu do PDF zajmuje około pięciu sekund na nieobciążonym komputerze.",
-        "Zakładki PDF odpowiadają nagłówkom od poziomu 1 do 6 i są zagnieżdżone według poziomu. Widać je po otwarciu PDF. Nagłówki w tabelach, polach tekstowych, nagłówkach stron i stopkach nie mają zakładek. W konwersji wsadowej wyłączysz je w Ustawienia › **Zakładki z nagłówków**.",
+        "Plik › Eksportuj PDF i Drukuj zapisują strony dokładnie jak na podglądzie.",
+        "Zakładki PDF odpowiadają nagłówkom od poziomu 1 do 6 i są zagnieżdżone według poziomu. Widać je po otwarciu PDF. Nagłówki w tabelach, polach tekstowych, nagłówkach stron i stopkach nie mają zakładek. W konwersji zbiorczej wyłączysz je w Ustawienia › **Zakładki z nagłówków**.",
         "Obraz SVG jest zapisywany tak jak w Word: jako rysunek z kopią PNG dla starszych programów. Animowany SVG wyświetla się jako obraz statyczny.",
         "Tylko formaty Word zachowują hasło. Gdy zapiszesz chroniony plik w innym formacie, kopia zostanie zapisana bez hasła. Aplikacja poinformuje cię o tym."
       ]

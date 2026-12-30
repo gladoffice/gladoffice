@@ -1,6 +1,6 @@
 {
   "title": "MIDI kostenlos in ABC-Notation umwandeln | GladOffice",
-  "description": "Wandeln Sie MIDI in ABC-Notentext um. Noten werden auf Sechzehntel quantisiert, jede Verschiebung wird gemeldet. Kostenlos im Browser, ohne Upload.",
+  "description": "Wandeln Sie eine MIDI-Datei in ABC-Notentext um. Noten werden auf Sechzehntel oder Sechzehnteltriolen gerundet. Kostenlos, ohne Upload.",
   "h1": "MIDI in ABC umwandeln",
   "lead": "Wandeln Sie MIDI-Noten in ABC-Notation um, eine Klartextpartitur zum Lesen, Bearbeiten und Teilen. Die Umwandlung meldet jede nötige Notenverschiebung.",
   "app": "music",
@@ -50,7 +50,7 @@
       "text": "Eine Datei ohne Tonart wird in `K:C` geschrieben; die Notenschreibweise folgt der Tonart."
     },
     {
-      "text": "Bassdrum, Snare und Hi-Hat aus dem Schlagzeugkanal werden als Schlagzeugstimmen auf `%%MIDI channel 10` geschrieben; andere Schlaginstrumente werden nicht übernommen."
+      "text": "Bassdrum, Snare, Hi-Hat, Toms, Becken und andere Schlaginstrumente werden auf `%%MIDI channel 10` geschrieben."
     },
     {
       "text": "Programmwechsel nach der ersten Note einer Spur, andere Controller und Pitchbend entfallen und werden gemeldet."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Warum sieht ABC komplizierter aus als mein gespieltes Stück?",
-      "a": "Gespielte Noten dauern selten exakt ein Viertel oder Achtel. Der Import richtet sie am Sechzehntelraster aus und schreibt bei Bedarf gebundene Noten und Pausen. Korrigieren Sie den Rhythmus vor dem Export für ein übersichtlicheres Ergebnis."
+      "a": "Gespielte Noten dauern selten exakt ein Viertel oder Achtel. Der Import richtet sie an Sechzehnteln oder Sechzehnteltriolen aus und schreibt das Ergebnis bei Bedarf als gebundene Noten und Pausen. Korrigieren Sie den Rhythmus vor dem Export im Notensystem für ein saubereres Ergebnis."
     },
     {
       "q": "Werden Wiederholungszeichen geschrieben?",

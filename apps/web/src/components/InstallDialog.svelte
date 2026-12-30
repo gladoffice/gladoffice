@@ -216,6 +216,8 @@
                         <small class="install-note">{t('installAppImageNote')}</small>
                       {:else if system === 'windows'}
                         <small class="install-note">{t('installWindowsNote')}</small>
+                      {:else if system === 'macos'}
+                        <small class="install-note">{t('installMacNote')}</small>
                       {/if}
                     </div>
                   {/each}
@@ -308,7 +310,8 @@
       </div>
     {:else if offline.mode === 'full' && offline.status === 'downloading'}
       <div class="install-panel" id="install-progress">
-        <progress max={offline.total} value={offline.received}></progress>
+        <progress max={offline.total} value={offline.received} aria-labelledby="install-title"
+        ></progress>
         <p aria-live="polite">
           {t('installDownloading', {
             received: exactMegabytes(offline.received),
@@ -441,6 +444,8 @@
     color: var(--text);
     font-weight: 500;
     text-align: start;
+    /* a word wider than the column breaks (Dutch: afbeeldingenbibliotheek) */
+    overflow-wrap: break-word;
   }
   .install-actions td {
     vertical-align: top;

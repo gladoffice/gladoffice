@@ -18,6 +18,13 @@ Delete Cells/Columns/Rows/Table, four insertion directions and Insert Cells,
 Merge Cells, Split Cells and Split Table, row height and column width with exact
 twips/unit parsing, all three AutoFit modes, row/column distribution, all nine
 alignments, three text directions, cell margins and repeating header rows.
+A merge starting in a leading grid gap creates a Word cell across the selected columns.
+Its text survives saving and reopening, including through `mergeTableCells`
+(`packages/docs-core/tests/table-properties-op.test.ts`: `merging across a leading grid gap keeps the text after reopening`).
+Split Table leaves the lower table the upper one's lines, or none where it has none, also in the
+file (`apps/docs/tests/table-ops-wave.test.ts`: `leaves %s on the lower table too`).
+In Table Properties, Next Row and Next Column move past the selected span
+(`Table Properties moves past a merged selection before splitting at the caret`).
 Whole-table node selections act on all cells. Dialogs keep the exact selection
 and return focus to a stable launcher. Gridlines and selection are navigation;
 all document changes require current editing permission.

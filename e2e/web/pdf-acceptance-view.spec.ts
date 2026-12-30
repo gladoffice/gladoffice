@@ -30,6 +30,21 @@ async function cjkDialog(frame: FrameLocator) {
   return frame.getByRole('dialog')
 }
 
+test('PDF ribbon shows the label Attachments on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 })
+  const frame = await openPdf(page)
+  await frame.getByTestId('tab-pages').click()
+  const button = frame.locator('[data-command="ribbon.layout.attachments"]')
+  await expect(button).toBeVisible()
+  await button.evaluate(() => document.fonts.ready)
+  const lines = await button.evaluate((element) => {
+    const range = document.createRange()
+    range.selectNodeContents(element.querySelector('.caption-wrap')!)
+    return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size
+  })
+  expect(lines).toBe(1)
+})
+
 test('PDF File New opens a blank tab beside a dirty PDF and its saved page reopens', async ({
   page,
 }, info) => {

@@ -44,7 +44,7 @@
       "text": "Le convertisseur ne répertorie pas encore les éléments non conservés : vérifiez le document avant de l’envoyer."
     },
     {
-      "text": "Les macros ne sont pas reprises, car un DOCX ne peut pas en contenir. Enregistrez comme Document Word prenant en charge les macros (.docm) si vous avez besoin d’un format qui le permette."
+      "text": "Les macros sont perdues à l’ouverture du DOC. L’enregistrement comme Document Word prenant en charge les macros (.docm) ne les rétablit pas."
     },
     {
       "text": "L’onglet du `.doc` conserve son historique d’annulation. Le `.docx` s’ouvre sans historique."

@@ -29,7 +29,16 @@ async function planWith(
   const source = await createBufferEntrySource(buffer ?? (await buildEditFixture()))
   return planCellEditsToXlsx(
     source,
-    [],
+    // a saved table is named after its header cells
+    tables.flatMap(({ area, columnNames, sheetName }) =>
+      columnNames.map((value, i) => ({
+        sheetName,
+        row: area.startRow,
+        column: area.startColumn + i,
+        writeValue: true,
+        cell: { value },
+      })),
+    ),
     structuralOps,
     [],
     undefined,
@@ -225,4 +234,30 @@ describe('table additions', () => {
       ]),
     ).rejects.toThrow(/save the table first/)
   })
+
+  it('goes with a column width set on its sheet in the same save', async () => {
+    const width = { kind: 'set-col-size', start: 1, end: 1, size: 12 } as const
+    const plan = await planWith([tableAddition()], undefined, [{ sheetName: 'Data', ops: [width] }])
+    expect(plan.added.get('xl/tables/table1.xml')).toContain('ref="A1:B4"')
+    const sheet = String(plan.replaced.get('xl/worksheets/sheet1.xml'))
+    expect(sheet).toContain('<col min="2" max="2" width="12" customWidth="1"')
+    expect(sheet).toContain('<tablePart ')
+  })
+})
+
+it('writes only complete row-relative formulas into the table', async () => {
+  const zip = await JSZip.loadAsync(await buildEditFixture())
+  zip.file(
+    'xl/worksheets/sheet1.xml',
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>
+ <row r="1"/>
+ <row r="2"><c r="A2"><f>D2&lt;1</f></c><c r="B2"><f>D2</f></c></row>
+ <row r="3"><c r="A3"><f>D3&lt;1</f></c></row>
+ <row r="4"><c r="A4"><f>D4&lt;1</f></c><c r="B4"><f>D4</f></c></row>
+ </sheetData></worksheet>`,
+  )
+  const plan = await planWith([tableAddition()], await zip.generateAsync({ type: 'nodebuffer' }))
+  const xml = plan.added.get('xl/tables/table1.xml')
+  expect(xml).toContain('<calculatedColumnFormula>D2&lt;1</calculatedColumnFormula>')
+  expect(xml).toContain('name="Users"/>')
 })

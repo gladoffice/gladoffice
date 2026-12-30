@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "O som como o MP3 é decodificado, sem remover mais nada."
+      "text": "Som decodificado com a profundidade de bits que você escolher."
     },
     {
       "text": "A taxa de amostragem do MP3, como 44.1 ou 48 kHz."

@@ -34,9 +34,19 @@ Part of [editors.md](../editors.md).
   bar button, File › Resize design and the canvas menu) offers every
   design size, never a video size; in Slides it offers only slide sizes (16:9, 4:3 and a
   custom size); in Video only the video sizes; Website & App have no Resize at all, since
-  the width preview shows other screens and a resize would only scale the page (`resize
-offers design sizes in a design, slide sizes in a deck and nothing on a website or app`,
+  the width preview shows other screens and a resize would only scale the page. Confirming
+  the current size closes Resize without a change or a success notice (`untouched slide settings`,
+  `resize offers design sizes in a design, slide sizes in a deck and nothing on a website or app`,
   `a design never offers a video size`).
+  "Scale content" lays a design out again: each object keeps its edge or the middle. A deck's
+  slides follow PowerPoint's Ensure Fit instead (2026-12-26): the content is one piece,
+  scaled by one factor to fit and centred, and only a full-page background picture or box fills
+  the new page. The same holds for a resized copy of a deck and a slide pasted into a deck of
+  another size (`a deck's slides move as one piece, centred, and only a full-page background
+fills the new page`; the deck's masters, layouts and guides move with its slides, on the canvas
+  and in the saved file: `a deck's masters, layouts and guides move with its slides`, `a resized
+deck saves its master and layouts where its slides have them`; `a 4:3 slide pastes into a 16:9 deck as one piece, centred`). A template's
+  page added to a deck of another size keeps the design rule.
 - **Size presets** (owner decision, 2026-11-17; `data/presets.ts`). One catalogue, each
   size once, filtered by the document's kind (category `video` only in a video,
   `presentation` alone in a deck):
@@ -111,7 +121,15 @@ video sizes`.
     `a design keeps its remembered page strip after a deck opens`);
   - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable on its
     top edge (Resizable panes) and collapsible; notes are `Page.notes` (plain text) and
-    travel in `.glad`;
+    travel in `.glad`. While a text is typed and at most 560 px of the window's height
+    can be seen (a phone with its keyboard open, or on its side) the notes and a phone's slide
+    strip, status bar and panel tabs make room for the slide (a design's page strip too), and
+    the editor ends where the keyboard begins. iOS and
+    Android lay the keyboard over the page without a change of the window's height, so what is
+    seen comes from the visual viewport of the page that holds the editor's frame, as the
+    frame's own never changes (`components/seen.svelte.ts`; the frame's own where that page is
+    of another origin) (`typing on a phone with its keyboard open hides the slide strip and the notes`,
+    `packages/artboard/src/components/canvas/habits-text.test.ts`);
   - the asset panels (templates, elements, text…) stay on the far left, closed when a
     deck opens;
   - Present shows the notes in a presenter view: current and next slide, notes, slide
@@ -399,6 +417,18 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     objects, clips the browser cannot play, bevelled or vertical table cells) shows as
     its stored picture or a placeholder, and saving keeps it byte for byte while it is
     left alone. Layout and master placeholders are flattened on import.
+  - PowerPoint operations preserve placement and references across structural edits.
+    Ungroup composes the group transform and fill with each member (`Ungroup mirrors and turns a scaled member near a quarter turn`).
+    Copy and paste use the open deck's size and order. Only the default text style goes
+    into the style parser as the slide list grows
+    (`copying slides reuses the deck size and order without parsing changing slide lists`).
+    A linked slide outside the destination's slide list leaves with its last link
+    (`deleting a pasted slide removes its private link target and layout chain`).
+    Slide copies keep independent threads (`duplicate points the thread at the copy`),
+    merging reviewers by account or, without one, name (`paste merges reviewers and renews thread ids`,
+    `paste advances classic indexes by reviewer`). Removed shapes leave their threads on the slide
+    (`deleting a group moves member comments to the slide`). Text changes preserve only existing
+    paragraph effects (`setText keeps builds only for surviving paragraphs`).
   - The import gives the page back between slides (`yieldToMain`), both while the engine
     parses them (`openPptx`'s `betweenSlides`) and while they become pages, so a large deck
     never holds the window in one long task, and reports each slide done (`importPptx`'s
@@ -411,13 +441,15 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     (`packages/pptx-artboard/tests/import.test.ts`), `a long PowerPoint import shows the
 slide it is on over the loading screen` (`packages/artboard/src/mount.test.ts`).
   - Every slide reads its layout and master again (placeholders, text styles, decoration
-    shapes). Within one import, export or `openPptx`, the engine parses each such part once
-    (`withParseMemo`, `packages/pptx-engine/src/parse-memo.ts`, a GladOffice addition) and
+    shapes). Within one import, export, save or `openPptx`, the engine parses each such part once
+    (`withParseMemo`, `packages/pptx-engine/src/glad/parse-memo.ts`, a GladOffice addition) and
     drops the trees when it ends: the akoka template, whose master carries large custom
     geometry, imported in 23 s and exported in 51 s at load 28, now 6.5 s and 6.1 s at load
     31 (2026-12-09).
+    During a full read, slide numbers and internal links use the same presentation order
+    (`opening a deck reads slide order once`).
     Acceptance: `a deck's layout and master are parsed once, not once per slide` and `the
-memo keeps no tree after the read ends` (`packages/pptx-engine/tests/parse-memo.test.ts`).
+memo keeps no tree after the read ends` (`packages/pptx-engine/tests/glad/parse-memo.test.ts`).
   - The shell draws a strip above the editor when the import changed how something
     looks: "Imported from PowerPoint. Some things look a little different." with
     **Details** (the report grouped by kind, with slide numbers; what the editor cannot
@@ -492,8 +524,11 @@ converter`, `a .ppt edited and saved stays a .ppt and reopens with the edit`.
     unchanged package as `.pptx`. A `.pptm` also lists `.pptx`, written without the VBA
     project (`dropMacros`), with the macros notice when the deck holds macros; `.ppt` and
     `.odp` then add the macros caution, and Export › Project file (.glad) says the macros
-    are not saved ([conversions.md](../conversions.md), 11). Acceptance: `a PowerPoint tab and Save As keep the
-extension of its own file`, `a ppsx keeps its slideshow type when edited`,
+    are not saved ([conversions.md](../conversions.md), 11). Export › PowerPoint of a slide show
+    (`.ppsx`, `.ppsm`) is a presentation: its main part takes the presentation's content type.
+    Acceptance: `a PowerPoint tab and Save As keep the
+extension of its own file`, `a ppsx keeps its slideshow type when edited`, `a slide show exported
+as PowerPoint is a presentation`,
     `Save as type offers .ppt and .odp only when the converter can
 write them`, `saving as .ppt converts the deck and later saves keep .ppt`, `a .ppt
 saved as .pptx keeps saving .pptx`, `a deck saved as .ppt reopens as a .ppt that keeps saving

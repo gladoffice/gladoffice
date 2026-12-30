@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda el archivo",
-      "text": "Elige dónde guardarlo. La primera vez se descarga el conversor (unos 35 MB). La pestaña pasa a trabajar en el `.xls` y Guardar sigue escribiendo `.xls`."
+      "text": "Elige dónde guardarlo. La primera vez se descarga el conversor (unos 35 MB). Guardar como escribe una copia. Guardar sigue actualizando el XLSX original."
     }
   ],
   "kept": [

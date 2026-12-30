@@ -88,14 +88,14 @@ export function rowFillAttrs(
   return { style: `height:${h}px`, ...(extra > 0 ? { 'data-split-extra': extra.toFixed(1) } : {}) }
 }
 
-/** vertical border-spacing of the row's table (w:tblCellSpacing tables), else 0 */
+/** border-spacing of the row's table between its rows (w:tblCellSpacing tables), else 0 */
 function rowGapPx(tr: Element): number {
   const table = tr.closest('table')
   if (!table) return 0
   const cs = getComputedStyle(table)
   if (cs.borderCollapse !== 'separate') return 0
   const parts = cs.borderSpacing.split(' ')
-  return parseFloat(parts[1] ?? parts[0]) || 0
+  return parseFloat(table.closest('.doc-vert-block') ? parts[0] : (parts[1] ?? parts[0])) || 0
 }
 
 /** Apply/replace the split-row height patches (an empty list clears them). */
@@ -107,6 +107,7 @@ export function setRowFills(
   const decos: Decoration[] = []
   for (const [i, fill] of fills.entries()) {
     const attrs = rowFillAttrs(fill.targetPx, fill.extraPx, rowGapPx(fill.el))
+    if (fill.el.closest('.doc-vert-block')) attrs.style = attrs.style.replace('height', 'width')
     try {
       const $inside = view.state.doc.resolve(view.posAtDOM(fill.el, 0))
       for (let d = $inside.depth; d > 0; d--) {

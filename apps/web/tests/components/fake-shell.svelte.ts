@@ -7,9 +7,12 @@ export class FakeTab {
   agentSession = $state<AgentSession | undefined>()
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   mounted = $state(true)
+  failure = $state<string | true | undefined>()
+  agentFailed = $state(false)
   agentMount:
     | {
         surface?: unknown
+        available?: boolean
         attachments?: unknown
         editQueue?: unknown
         releaseSelection?(id: string): void

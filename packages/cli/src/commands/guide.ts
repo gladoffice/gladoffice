@@ -28,7 +28,7 @@ export const STYLE_PROMPT_CHOICES = [...STYLE_PROMPT_KINDS, 'designmd', 'video']
 
 export const guideCommand: CommandDef = {
   name: 'guide',
-  summary: `Print the op reference and design guides an agent needs before writing ops or specs; \`guide\` alone lists every domain with its groups. Use \`guide search "<words>"\` to find ops and topics or \`guide style <style-id>\` to read a visual style's brief or AI prompt. Topics beyond the groups: slides design|spec, design design|write-content|video-motion|fly-through-recipes|check|fonts${FEATURE_3D ? ', 3d recipe|gallery' : ''}.`,
+  summary: `Print the op reference and design guides an agent needs before writing ops or specs; \`guide\` alone lists every domain with its groups. Use \`guide search "<words>"\` to find ops and topics or \`guide style <style-id>\` to read a visual style's brief or AI prompt. Run \`gladoffice guide\` for the topics available in each domain.`,
   usage: `guide [<${[...GUIDE_DOMAINS, 'viewers', 'export'].join('|')}> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide search "<words>" | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]`,
   options: [
     {
@@ -63,7 +63,7 @@ export const guideCommand: CommandDef = {
       name: 'lang',
       value: 'lang',
       description:
-        "guide style: the user's language (default en); briefs are written in en, zh, fr, es, ja and ko, other languages get English with an answer-in-the-user's-language line",
+        "guide style: the user's language (default en). Missing briefs and prompt text use English, as the package includes only English style data",
     },
   ],
   run: (args, ctx) => import('./guide-run').then((m) => m.run(args, ctx)),

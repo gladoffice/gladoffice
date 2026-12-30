@@ -24,10 +24,11 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
  *   the right page margin instead of the bubble column; click focuses the
  *   thread in the Comments panel.
  */
-import type { CommentInfo, FormulaDisplay } from '@gladoffice/docx-engine'
+import { emptyFieldLabel, type CommentInfo, type FormulaDisplay } from '@gladoffice/docx-engine'
 import type { EditorView } from '@tiptap/pm/view'
 import type { Mark as PmMark, Node as PmNode } from '@tiptap/pm/model'
 import { t } from '../i18n/locale'
+import { keptRun } from './convert/run-kept'
 import { collectRevisions } from './revisions'
 import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
 
@@ -163,13 +164,16 @@ function deletedText(node: PmNode): string {
     case 'docInlineMath':
       return String(attrs.text)
     case 'docRuby':
+    case 'docEqLayout':
       return String(attrs.base)
     case 'docInlineImage':
       return `[${t('ribbonPicture')}]`
     case 'docNoteRef':
       return `[${t(attrs.kind === 'endnote' ? 'editorEndnote' : 'editorFootnote')}]`
     case 'docXeMark':
-      return `[${t('editorIndexEntry', { term: String(attrs.term) })}]`
+      return attrs.term
+        ? `[${t('editorIndexEntry', { term: String(attrs.term) })}]`
+        : emptyFieldLabel(keptRun(attrs))
     case 'hardBreak':
       return '↵'
     // the page preview reads the other protected blocks' deleted runs from their XML

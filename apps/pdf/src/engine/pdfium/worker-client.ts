@@ -4,6 +4,7 @@
  * bitmaps and pictures transferred back, every waiting call refused when the worker fails.
  * No timeout: a render or a search ends, and the page never waits on one.
  */
+import { isStaleChunkError } from '@gladoffice/platform/stale-chunk';
 import { PdfError } from '../errors';
 import type { MirrorRequest, MirrorResult } from './mirror';
 
@@ -13,6 +14,8 @@ export interface PdfiumWorker {
   readonly alive: boolean;
   /** Its script has run: when it fails now, it is not for want of workers. */
   readonly started: boolean;
+  /** Told when its script runs and at each page of a redaction. */
+  onProgress: (() => void) | null;
   dispose(): void;
 }
 
@@ -33,18 +36,25 @@ export function createPdfiumWorker(): PdfiumWorker | null {
   type Answer = { id: number; value?: unknown; error?: string; code: PdfError['code'] };
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
     started = true;
+    if (!data.id) client.onProgress?.();
     const entry = waiting.get(data.id);
     if (!entry) return;
     waiting.delete(data.id);
-    if (data.error !== undefined) entry.reject(new PdfError(data.code, data.error));
-    else entry.resolve(data.value ?? null);
+    if (data.error === undefined) {
+      entry.resolve(data.value ?? null);
+      return;
+    }
+    // it keeps a failed import() failed: only a new worker asks the network again
+    if (!waiting.size && isStaleChunkError(data.error)) fail(new Error(data.error));
+    entry.reject(new PdfError(data.code, data.error));
   };
   worker.onerror = (event) => {
     event.preventDefault();
     fail(new Error(event.message || 'The PDFium worker failed'));
   };
   worker.onmessageerror = () => fail(new Error('Cannot read the PDFium worker reply'));
-  return {
+  const client: PdfiumWorker = {
+    onProgress: null,
     get alive() {
       return alive;
     },
@@ -71,4 +81,5 @@ export function createPdfiumWorker(): PdfiumWorker | null {
       if (alive) fail(new Error('The PDFium worker was stopped'));
     },
   };
+  return client;
 }

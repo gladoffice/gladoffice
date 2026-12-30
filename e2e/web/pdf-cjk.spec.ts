@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { extractPageText, pageTextObjectFonts } from '../../apps/pdf/src/engine/pdfium/text'
 import { fallbackFileApis, saveDownload } from './helpers'
+import { caretKey } from './helpers/keyboard'
 import { inspectPdf, openPdf, subsetPdf } from './pdf-helpers'
 
 // Route failures must reach the font loader rather than the shell service worker.
@@ -14,7 +15,7 @@ async function openForEditing(page: Page) {
   const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
   await expect(run).toContainText('quick brown fox')
   await run.click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   return frame
 }
 
@@ -53,12 +54,36 @@ test('pdf CJK edits embed subsets of the GladOffice Noto font from our origin', 
   })
 })
 
+// docs/spec/pdf-reading-ui.md: typing never stops for a font.
+test('letters typed while a fallback font loads are all saved', async ({ page }, info) => {
+  let release = () => {}
+  const allTyped = new Promise<void>((resolve) => (release = resolve))
+  await page.route(/NotoSans-Regular[^/]*\.ttf(\?|$)/, async (route) => {
+    await allTyped
+    await route.continue()
+  })
+  const frame = await openForEditing(page)
+  await page.keyboard.type(' Wiś')
+  await expect(frame.getByTestId('busy')).toBeVisible()
+  await page.keyboard.type('niewskx')
+  await page.keyboard.press('Backspace')
+  await page.keyboard.type('a')
+  const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
+  await expect(run).toContainText('dog. Wiśniewska')
+  release()
+  await expect(frame.getByTestId('busy')).toHaveCount(0)
+  await expect(run).toContainText('dog. Wiśniewska')
+  const saved = await saveDownload(page, info, 'name.pdf')
+  await inspectPdf(saved.bytes, (doc) => {
+    expect(extractPageText(doc, 0)).toContain('dog. Wiśniewska')
+  })
+})
+
 test('pdf failed CJK font download keeps the original text', async ({ page }) => {
   await page.route(/\.woff2(\?|$)/, (route) => route.abort())
   const frame = await openForEditing(page)
   await page.keyboard.insertText(' 中文测试')
   await expect(frame.getByTestId('error-dialog')).toBeVisible()
-  await expect(frame.getByTestId('error-dialog')).toContainText('The edit was not applied')
-  await expect(frame.getByTestId('status-bar')).not.toContainText('Modified')
+  await expect(frame.getByTestId('error-dialog')).toContainText('left out: 中 文 测 试')
   await expect(frame.locator('[data-testid^="pdf-editor-run-"]').first()).toContainText('lazy dog.')
 })

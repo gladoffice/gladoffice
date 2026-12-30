@@ -55,7 +55,6 @@ export const zh = {
   appSaveFailed: '保存失败：{error}',
   // Section breaks
   appSectionBreakInserted: '已插入分节符({type})',
-  appSectionBreakPending: '已插入分节符，保存后新节生效',
   appBreakNextPage: '下一页',
   appBreakContinuous: '连续',
   appBreakEvenPage: '偶数页',
@@ -466,6 +465,9 @@ export const zh = {
   appReplacePlaceholder: '替换为',
   appReplace: '替换',
   appReplaceAll: '全部替换',
+  appReplaceLocked: '有{count}处匹配在锁定的内容控件中，未替换。',
+  appReplacedCount: '已替换{count}处。',
+  appStillElsewhere: '其他位置仍有匹配项：{places}。',
   appUseWildcards: '使用通配符（? * [ ] < >）',
   appUseRegex: '使用正则表达式',
   appMatchWidth: '区分全/半角',
@@ -540,6 +542,8 @@ export const zh = {
   appDocsSaveAsUnsupported: '“文档”编辑器无法另存为{format}。',
   appDocsChangedWhileSaving: '保存时文档已更改。请重新保存。',
   appDocsSaveNotReady: '文档尚未准备好保存。',
+  appControlContentLocked: '此内容控件已锁定，内容不能更改。',
+  appControlDeleteLocked: '此内容控件已锁定，不能删除。',
   appDocsCellControlMoved:
     '这项更改会导致表格单元格中的内容控件丢失，因此未保存文档。请撤销更改后重新保存。',
   appDocsFieldLost:

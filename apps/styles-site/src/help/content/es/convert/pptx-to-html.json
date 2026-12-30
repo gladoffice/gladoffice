@@ -55,10 +55,10 @@
       "h2": "Presentar el HTML",
       "list": [
         {
-          "text": "Diapositiva siguiente: Right arrow, Barra espaciadora, Av Pág, Entrar o clic en la parte derecha de la página."
+          "text": "Animación o diapositiva siguiente: Right arrow, Barra espaciadora, Av Pág, Entrar o clic en el 70% derecho de la página."
         },
         {
-          "text": "Diapositiva anterior: Left arrow, Re Pág, Backspace o clic en la parte izquierda."
+          "text": "Diapositiva anterior: Left arrow, Re Pág, Backspace o clic en el 30% izquierdo de la página."
         },
         {
           "text": "Primera y última diapositiva: Inicio y Fin. Pantalla completa: F."

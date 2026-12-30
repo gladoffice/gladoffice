@@ -3,7 +3,7 @@
 // docs/spec/desktop-electron.md, Updates): the packages electron-builder wrote under the names
 // in release-assets.json (its artifactName) and electron-updater's feeds, which must name only
 // those assets; then, in the release's `updates` job, a `.minisig` for each package the app
-// installs itself, and one for SHA256SUMS. The names carry no version, so
+// installs itself, the macOS .dmg and SHA256SUMS. The names carry no version, so
 // .../releases/latest/download/<name> never changes.
 //
 //   node scripts/release-assets.mjs <electron-builder output dir> <out dir>
@@ -29,11 +29,17 @@ export const RELEASE_ASSETS = Object.freeze(
   ),
 )
 
-/** The packages the app downloads and installs itself, so each needs a signature. */
-export const UPDATE_PACKAGES = ['linux-appimage', 'windows-setup']
+/**
+ * The packages with a signature of their own: those the app downloads and installs itself, and
+ * the macOS .dmg, which nothing else signs.
+ */
+const SIGNED_PACKAGES = ['linux-appimage', 'windows-setup', 'macos-dmg']
 
-/** electron-updater's feed files, one per system; a prerelease's channel has its own. */
-const FEEDS = /^(?:latest|alpha|beta)(?:-linux|-mac)?\.yml$/
+/**
+ * electron-updater's feed files, one per system; a prerelease's channel has its own. None for
+ * macOS: an unsigned app cannot update itself (docs/spec/desktop.md, Unsigned macOS app).
+ */
+const FEEDS = /^(?:latest|alpha|beta)(?:-linux)?\.yml$/
 
 /** [from, to] pairs for the assets present in `dir`. */
 export function releaseCopies(dir, outDir) {
@@ -157,7 +163,7 @@ export function signRelease(dir, secret, password, version, trusted = APP_PUBLIC
 export function signUpdates(dir, version, key, names) {
   const files =
     names ??
-    UPDATE_PACKAGES.map((kind) => RELEASE_ASSETS[kind]).filter((name) =>
+    SIGNED_PACKAGES.map((kind) => RELEASE_ASSETS[kind]).filter((name) =>
       existsSync(join(dir, name)),
     )
   return files.map((name) => {

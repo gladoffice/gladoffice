@@ -72,7 +72,7 @@
     {
       "glyph": "image-minus",
       "title": "Gambar dan penghapusan latar belakang",
-      "text": "Sisipkan gambar, ikon, kotak centang, kotak teks, tautan, persamaan, dan simbol. Klik kanan gambar lalu pilih **Hapus latar belakang**. **Hapus sekali klik** mendeteksi subjek dengan U²-Net, model AI yang berjalan di perangkat Anda; **Menurut warna** menghapus warna yang Anda pilih. Model berukuran sekitar 5 MB diunduh sekali dari situs GladOffice sendiri, lalu disimpan untuk penggunaan luring. **Edit gambar** membuka gambar di [aplikasi Gambar](apps/image)."
+      "text": "Sisipkan gambar, ikon, kotak centang, kotak teks, tautan, persamaan, dan simbol. Klik kanan gambar lalu pilih **Hapus latar belakang**. **Hapus sekali klik** mendeteksi subjek dengan U²-Net, model AI yang berjalan di perangkat Anda; **Menurut warna** menghapus warna yang Anda pilih. Fitur ini mengunduh sekitar 5 atau 7 MB satu kali dari situs GladOffice sendiri, lalu berfungsi secara luring. **Edit gambar** membuka gambar di [aplikasi Gambar](apps/image)."
     },
     {
       "glyph": "sparkles",

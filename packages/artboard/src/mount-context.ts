@@ -10,6 +10,7 @@ import type { EditorConfig, TemplateLibrary } from './components/config'
 import type { DesignService } from './restyle/service'
 import type { StylePickerService } from './stylepicker/types'
 import type { SemanticAsk } from './export/semantic'
+import type { ReadObjects } from './store/slideClipboard'
 import type { ArtboardDocument, DocKind } from './types'
 import type { ConvertedFormat } from './export/formats'
 import type { ConversionProgress } from './pptx/conversionProgress'
@@ -26,15 +27,19 @@ export interface PptxImport {
   /** the deck as .pptx bytes, written onto the last saved package; `skipped` counts
    * the objects or changes the file could not hold, `effects` names the elements whose
    * animations PowerPoint plays as others or leaves out, `workbooks` counts the changed
-   * charts written without their old workbook; `showSettings`: a Set Up Slide Show setting
+   * charts written without their old workbook, `pictures` the equations and embedded
+   * objects that are now pictures in the file; `showSettings`: a Set Up Slide Show setting
    * (Loop until Esc, Show without animation) its presProps part could not take */
   save(doc: ArtboardDocument): Promise<{
     bytes: Uint8Array
     skipped: number
     effects?: string[]
     workbooks?: number
+    pictures?: number
     showSettings?: true
   }>
+  /** what the objects on copied slides take along to another deck */
+  objects?: ReadObjects
 }
 
 /**

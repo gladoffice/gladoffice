@@ -41,7 +41,7 @@
       "text": "Cada página contém uma imagem do design sob o texto; Qualidade de 1x a 3x define sua resolução e o tamanho do arquivo."
     },
     {
-      "text": "Texto em uma fonte que o PDF não consegue incorporar, ou coberto por um elemento posterior, permanece na imagem, e o aviso identifica a fonte."
+      "text": "O texto permanece na imagem se outro elemento o cobrir ou se sua fonte não puder ser incorporada. O aviso identifica as fontes que faltam."
     },
     {
       "text": "Não são adicionadas marcas de corte nem sangria, e as cores continuam RGB."

@@ -37,7 +37,7 @@
       "text": "Los datos EXIF de la foto (fecha, cámara, ubicación) se copian al WebP. Para no publicarlos en tu web, crea el WebP con Archivo › Conversión por lotes…."
     },
     {
-      "text": "Las fotos cuyo lado mayor supera los 4096 píxeles se reducen a 4096 al abrirse."
+      "text": "Las imágenes grandes se abren reducidas. Chrome y Edge de escritorio: 8192 px por lado, 50 megapíxeles en total. En los demás casos: 4096 px por lado."
     }
   ],
   "sections": [

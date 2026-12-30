@@ -4,6 +4,7 @@
 // target ({ id }), resolved against the document as the earlier ops left it.
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { paraIdOf, type Block } from '@gladoffice/docx-engine'
+import { headingLevelOf, type HeadingStyles } from '../editor/headings'
 import type { Op, Target } from './ops'
 
 /** the w14:paraId (upper case) of the opened file's element `docxIndex` */
@@ -45,22 +46,32 @@ export function targetIdList(id: unknown): string[] | { error: string } {
 }
 
 /**
- * An { id } target as the blocks the ids name now: the ids become blockIndexes in `doc`,
- * ANDed with any blockIndexes the target has.
+ * A target by { id }, kind of paragraph or heading level as the blocks it names now: these become
+ * blockIndexes in `doc`, ANDed with any blockIndexes the target has. A heading numbered through
+ * its style is a heading, not a list item.
  */
-export function withIdIndexes(op: Op, doc: PmNode, idOf?: ParaIdLookup): Op {
+export function withBlockIndexes(
+  op: Op,
+  doc: PmNode,
+  idOf: ParaIdLookup | undefined,
+  styles: HeadingStyles | undefined,
+): Op {
   const target = op.target as Target | undefined
-  if (target?.id === undefined) return op
-  const { id, ...rest } = target
-  const ids = targetIdList(id)
-  const want = new Set('error' in ids || !idOf ? [] : ids)
+  if (!target) return op
+  const { id, headingLevel, nodeType, ...rest } = target
+  const kind = nodeType?.startsWith('doc') ? nodeType : undefined
+  if (id === undefined && headingLevel === undefined && !kind) return op
+  const wanted = targetIdList(id)
+  const ids = id !== undefined && idOf && !('error' in wanted) ? blockIds(doc, idOf) : []
   const indexes: number[] = []
-  if (idOf)
-    blockIds(doc, idOf).forEach((blockId, index) => {
-      if (blockId && want.has(blockId) && (!rest.blockIndexes || rest.blockIndexes.includes(index)))
-        indexes.push(index)
-    })
-  return { ...op, target: { ...rest, blockIndexes: indexes } }
+  doc.forEach((node, _offset, index) => {
+    if (id !== undefined && !(ids[index] && (wanted as string[]).includes(ids[index]))) return
+    const level = headingLevelOf(node.type.name, node.attrs, styles)
+    if (kind && kind !== (level ? 'docHeading' : node.type.name)) return
+    if (headingLevel !== undefined && headingLevel !== level) return
+    if (!rest.blockIndexes || rest.blockIndexes.includes(index)) indexes.push(index)
+  })
+  return { ...op, target: { ...rest, ...(kind ? {} : { nodeType }), blockIndexes: indexes } }
 }
 
 /** an id target needs the file's ids, and every id it names must be a block's */

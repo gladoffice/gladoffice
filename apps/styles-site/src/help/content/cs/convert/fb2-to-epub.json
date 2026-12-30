@@ -57,7 +57,7 @@
     },
     {
       "q": "Mohu otevřít .fbz nebo .fb2.zip?",
-      "a": "Ne přímo. Otevřete `.fb2.zip` v [aplikaci Archiv](apps/archive) a dvojklikem otevřete `.fb2` uvnitř; otevře se v aplikaci E-kniha, kde jej uložíte jako EPUB. `.fbz` je také ZIP, ale GladOffice tuto příponu neotevírá: nejprve přejmenujte kopii na `.zip`."
+      "a": "Soubor `.fbz` otevřete přímo. Otevřete `.fb2.zip` v [aplikaci Archiv](apps/archive) a dvojklikem otevřete `.fb2` uvnitř. V aplikaci E-kniha ho uložte jako EPUB."
     }
   ],
   "related": [

@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 use std::io::Read;
 
 use ironcalc_base::types::{DefinedName, SheetState};
@@ -73,6 +74,11 @@ pub(super) fn load_workbook<R: Read + std::io::Seek>(
     }
     // read the relationships file
     Ok(WorkbookXML {
+        date1904: doc
+            .root_element()
+            .children()
+            .find(|n| n.has_tag_name("workbookPr"))
+            .is_some_and(|n| matches!(n.attribute("date1904"), Some("1" | "true"))),
         worksheets: sheets,
         defined_names,
     })

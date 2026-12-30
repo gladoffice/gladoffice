@@ -15,7 +15,7 @@
     },
     {
       "title": "Zkontrolujte zprávu",
-      "text": "**Zpráva o převodu** vypíše vše, co aplikace nedokázala přenést, například prstoklad."
+      "text": "**Zpráva o převodu** může vypsat značky uchované pro export, například prstoklad."
     },
     {
       "title": "Exportujte MusicXML",
@@ -41,16 +41,16 @@
       "text": "Soubor se znovu zapíše jako MusicXML 4.0, nezkopíruje se z archivu."
     },
     {
-      "text": "Rozvržení stránek, zalomení systémů, směry nožiček, trámce, písma, barvy a klíče originálu se zpět nezapisují."
+      "text": "Rozvržení stránek, zalomení systémů, směry nožiček, trámce, písma a barvy originálu se zpět nezapisují."
     },
     {
       "text": "Part s více osnovami, například klavír, se vrátí jako jeden part pro každou osnovu."
     },
     {
-      "text": "Noty černých kláves se zapisují s křížky, takže b vyjde jako ais."
+      "text": "Zápis not se řídí souborem nebo tóninou."
     },
     {
-      "text": "Prstoklad, glissando a další značky, které aplikace neuchovává, se vynechají."
+      "text": "Prstoklad a glissando se uchovají pro export do MusicXML."
     },
     {
       "text": "Obrázky a další přídavné soubory v archivu se nezachovají."

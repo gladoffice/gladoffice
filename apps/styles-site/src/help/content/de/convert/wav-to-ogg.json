@@ -41,7 +41,7 @@
       "text": "Der Ton wird auf 48 kHz umgerechnet."
     },
     {
-      "text": "Eine Mono-WAV wird Stereo; eine WAV mit mehr als zwei Kanälen behält die ersten beiden."
+      "text": "Eine Mono-WAV wird zu Stereo. Surround-Ton wird auf Stereo heruntergemischt."
     },
     {
       "text": "Der enthaltene Ton ist Opus, nicht Vorbis: Prüfen Sie, ob Ihre Spiele-Engine oder Ihr Player Ogg Opus abspielt."

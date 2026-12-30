@@ -75,10 +75,32 @@ export function formatFieldDate(date: Date, picture: string, lang?: string): str
   })
 }
 
+/** letters that are codes of Word's we do not write (eras, Chinese digits: `ggge`, `EEEE`) or
+ *  may be one, and the German and Dutch day and year (`TT.MM.JJJJ`, `jjjj`); any other letter that is no code is text, as the T of `yyyy-MM-ddTHH:mm` */
+const UNKNOWN = /[abdeghmoprswy]|tt|jj/i
+
 /** a DATE or TIME field's result, in its own picture (`\@`) where it has one; empty for a
- *  picture with letters we do not know (Word's eras and Chinese digits: `ggge`, `EEEE`) */
+ *  picture with a letter we do not know */
 export function dateResult(type: string, args: string, now: Date, lang?: string): string {
   const picture = switchOf(args, '@')
   if (picture === undefined) return dateFieldResult(type, lang, now)
-  return /[a-z]/i.test(picture.replace(PICTURE, '')) ? '' : formatFieldDate(now, picture, lang)
+  return UNKNOWN.test(picture.replace(PICTURE, '')) ? '' : formatFieldDate(now, picture, lang)
+}
+
+/** Round-trip through the picture to check month and weekday names and reject rolled dates. */
+export function readFieldDate(text: string, picture: string, lang: string): Date | undefined {
+  const numbers = text.match(/\d+/g) ?? []
+  const fields = picture.match(PICTURE)?.filter((t) => /^(yyyy|yy|MM?|dd?)$/.test(t)) ?? []
+  const part = (letter: string) => Number(numbers[fields.findIndex((t) => t.startsWith(letter))])
+  const written = part('y')
+  // two digits as Windows reads them: 1950 to 2049
+  const year = written + (!fields.includes('yy') ? 0 : written < 50 ? 2000 : 1900)
+  const day = part('d')
+  if (!(year >= 1000 && year <= 9999 && day >= 1 && day <= 31)) return
+  const month = part('M')
+  for (let m = 1; m <= 12; m++) {
+    if (month && month !== m) continue
+    const date = new Date(year, m - 1, day)
+    if (formatFieldDate(date, picture, lang) === text) return date
+  }
 }

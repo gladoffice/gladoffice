@@ -389,7 +389,9 @@ describe('settings transfer', () => {
     const from = host()
     from.local.setItem('gladoffice.ui.theme', 'dark')
     from.files.push(doc('report', 'report.docx', 'one'), doc('notes', 'notes', 'two'))
-    from.recovery.push(doc('draft', 'draft.txt', 'unsaved'))
+    // what a copy says of its file, and of the questions its next Save asks
+    const said = { base: 'digest', saveAsFirst: 'opened' as const }
+    from.recovery.push({ ...doc('draft', 'draft.txt', 'unsaved'), ...said })
     expect(await documentsSize(from.host)).toBe(3 + 3 + 7)
     const settings = await collectSettings(from.host, { version: '1' })
     const { bytes: zip, leftOut } = await backupZip(settings, from.host)
@@ -415,6 +417,7 @@ describe('settings transfer', () => {
     expect(to.recovery.map((file) => [file.id, new TextDecoder().decode(file.bytes)])).toEqual([
       ['draft', 'unsaved'],
     ])
+    expect(to.recovery[0]).toMatchObject(said)
     expect(restoredName('notes')).toBe('notes (restored)')
   })
 

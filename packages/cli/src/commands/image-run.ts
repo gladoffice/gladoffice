@@ -17,7 +17,7 @@ import { runApplyBatch } from '../batch'
 import { RESEND_IN_ORDER as RESEND, type OpFailure } from '../op-errors'
 import { createsFile, extension, resolveInput, resolveOutput, sameFile, writeChecked } from '../fs'
 import { INFO_OP } from '@gladoffice/gladformat/metadata-op'
-import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsJson, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
 import type { Need } from '@gladoffice/image-editor/agent'
@@ -211,6 +211,7 @@ async function apply(
   }
   const source = creating ? new Uint8Array() : pictureInput(path)
   const { doc, format, scaled, animation, loses, undrawn, newer, bytes: opened } = await load()
+  const { width, height } = doc
   const target = wanted ?? format
   const flags = saveFlags(args, target, source)
   // the Info is written into a PNG or .gladimage only (image-editor.md, Formats › Info): refused
@@ -362,6 +363,8 @@ async function apply(
     ran.every((op) => (op as { op?: string } | null)?.op === INFO_OP || reads(op))
   // a crop, a turn or a new size took them (image-editor.md, Kept, not drawn)
   if (picture.layers.some((l) => l.psdKept?.artboard && l.psdKept.moved)) loses.push('artboards')
+  const placed = !picture.moved && picture.width === width && picture.height === height
+  if (undrawn.includes('guides') && !placed) loses.push('guides')
   if (!infoOnly && !readsOnly)
     warnLosses(ctx, path, target === 'psd' ? loses : [...new Set([...loses, ...undrawn])])
   if (flagBool(args, 'dry-run'))
@@ -433,20 +436,15 @@ async function apply(
 /** the batch; an empty one only with --out (a plain conversion) */
 function opsOf(args: ParsedArgs, ctx: CommandContext, converting: boolean): unknown[] {
   const { text, source } = readOpsInput(args, ctx)
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(text)
-  } catch {
-    return parseOpsArray(text, source)
-  }
-  const empty = (Array.isArray(parsed) && !parsed.length) || (isOps(parsed) && !parsed.ops.length)
-  if (!empty) return parseOpsArray(text, source)
+  const ops = parseOpsJson(text, source, ctx.warn)
+  if (!ops)
+    throw new CliError(EXIT.usage, `${source}: expected a non-empty array of ops`, undefined, {
+      reason: 'invalid_argument',
+    })
+  if (ops.length) return ops
   if (converting) return []
   throw new CliError(EXIT.usage, `${source}: an empty batch changes nothing`, undefined, {
     reason: 'invalid_argument',
     suggestion: 'give ops, or --out <file> to write the picture in another format',
   })
 }
-
-const isOps = (v: unknown): v is { ops: unknown[] } =>
-  !!v && typeof v === 'object' && Array.isArray((v as { ops?: unknown }).ops)

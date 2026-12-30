@@ -7,6 +7,7 @@ export default {
   previousMonth: 'الشهر السابق',
   nextMonth: 'الشهر التالي',
   noEvents: 'لا توجد أحداث',
+  todosLeftOut: 'المهام في هذا الملف، وهي لا تُعرض ولا تُصدَّر: {count}',
   noContacts: 'لا توجد جهات اتصال',
   untitled: '(بلا عنوان)',
   allDay: 'طوال اليوم',

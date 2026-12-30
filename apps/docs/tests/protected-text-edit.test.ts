@@ -68,6 +68,118 @@ describe('protected field and formula editing', () => {
     editor.destroy()
   })
 
+  it('double-click puts the caret into a text of several formatted runs, so typing edits it', async () => {
+    const text = (words: string, props = '') =>
+      `<w:r>${props}<w:t xml:space="preserve">${words}</w:t></w:r>`
+    const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml:
+          `<w:p>${text('Table ')}${mark('begin')}<w:r><w:instrText> SEQ Table </w:instrText></w:r>` +
+          `${mark('separate')}${text('2', '<w:rPr><w:b/></w:rPr>')}${mark('end')}${text('. Headcount')}</w:p>`,
+      }),
+    )
+    const element = document.body.appendChild(document.createElement('div'))
+    const editor = new Editor({
+      element,
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    try {
+      const field = editor.view.dom.querySelector<HTMLElement>('.doc-field-text')!
+      const bold = [...field.querySelectorAll('span')].find((span) => span.textContent === '2')!
+      bold.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
+      bold.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, button: 0 }))
+      expect(field.getAttribute('contenteditable')).toBe('true')
+      expect(document.activeElement).toBe(field)
+    } finally {
+      editor.destroy()
+      element.remove()
+    }
+  })
+
+  const CAPTION =
+    '<w:p><w:r><w:t xml:space="preserve">Table </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+    '<w:r><w:instrText> SEQ Table </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
+    '<w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r><w:r><w:t>. Budget</w:t></w:r></w:p>'
+  const BOX =
+    '<w:p><w:r><w:t>Beside the box</w:t></w:r><w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
+    '<mc:Choice Requires="wps"><w:drawing><wp:anchor><wp:extent cx="3000000" cy="1000000"/>' +
+    '<a:graphic><a:graphicData><wps:wsp xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">' +
+    '<wps:spPr><a:xfrm><a:ext cx="3000000" cy="1000000"/></a:xfrm></wps:spPr>' +
+    '<wps:txbx><w:txbxContent><w:p><w:r><w:t>In the box</w:t></w:r></w:p></w:txbxContent></wps:txbx>' +
+    '</wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice><mc:Fallback/></mc:AlternateContent></w:r></w:p>'
+  const AFTER = '<w:p><w:r><w:t>After</w:t></w:r></w:p>'
+  async function onPage(bodyXml: string, act: (editor: Editor) => void) {
+    const { blocks } = await parseDocx(await buildDocx({ bodyXml }))
+    const element = document.body.appendChild(document.createElement('div'))
+    const editor = new Editor({
+      element,
+      extensions: editorExtensions,
+      content: blocksToPmDoc(blocks) as never,
+    })
+    try {
+      act(editor)
+    } finally {
+      editor.destroy()
+      element.remove()
+    }
+  }
+  const press = (target: Element, ...types: string[]) => {
+    for (const type of types)
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }))
+  }
+  const keyOn = (target: Element, type: string, key: string) => {
+    const charCode = type === 'keypress' ? key.charCodeAt(0) : 0
+    const init = { key, charCode, keyCode: key === 'Enter' ? 13 : charCode }
+    target.dispatchEvent(new KeyboardEvent(type, { bubbles: true, cancelable: true, ...init }))
+  }
+  const kinds = (editor: Editor) => editor.state.doc.children.map((node) => node.type.name)
+
+  it('a double-click on the text of a text box puts the focus into the box', () =>
+    onPage(BOX, (editor) => {
+      const box = editor.view.dom.querySelector('.doc-textbox')!
+      press(box, 'mousedown', 'dblclick')
+      expect(document.activeElement).toBe(box.querySelector('.doc-textbox-editor'))
+    }))
+
+  it('one click puts the caret into the text of a caption, and Enter there starts a line below it', () =>
+    onPage(CAPTION + AFTER, (editor) => {
+      const text = editor.view.dom.querySelector<HTMLElement>('.doc-field-text')!
+      press(text, 'mousedown', 'mouseup', 'click')
+      expect(document.activeElement).toBe(text)
+      text.textContent = 'Table 2. Budgets'
+      text.dispatchEvent(new Event('input', { bubbles: true }))
+      keyOn(text, 'keydown', 'Enter')
+      expect(kinds(editor)).toEqual(['docProtected', 'docParagraph', 'docParagraph'])
+      expect(editor.state.doc.child(0).attrs.fieldDisplay.left).toBe('Table 2. Budgets')
+      expect(editor.state.selection.$from.index(0)).toBe(1)
+      expect(document.activeElement).toBe(editor.view.dom)
+    }))
+
+  it('one click leaves the text alone where the document cannot be edited', () =>
+    onPage(CAPTION, (editor) => {
+      editor.setEditable(false)
+      const text = editor.view.dom.querySelector<HTMLElement>('.doc-field-text')!
+      press(text, 'mousedown', 'mouseup', 'click', 'dblclick')
+      expect(text.getAttribute('contenteditable')).toBe('false')
+    }))
+
+  it('typing while a block with text is selected goes on a line of its own, typed or composed', async () => {
+    for (const block of [BOX, CAPTION, TOC])
+      for (const type of ['keypress', 'compositionstart'])
+        await onPage(block + AFTER, (editor) => {
+          const before = editor.state.doc.child(0)
+          editor.commands.setNodeSelection(0)
+          if (type === 'keypress') keyOn(editor.view.dom, type, 'n')
+          else editor.view.dom.dispatchEvent(new CompositionEvent(type, { bubbles: true }))
+          expect(kinds(editor)).toEqual(['docProtected', 'docParagraph', 'docParagraph'])
+          expect(editor.state.doc.child(0).eq(before)).toBe(true)
+          expect(editor.state.doc.child(1).textContent).toBe(type === 'keypress' ? 'n' : '')
+          expect(editor.state.selection.$from.index(0)).toBe(1)
+        })
+  })
+
   it('saving commits a field only after input and releases its old key handler', async () => {
     const parsed = await parseDocx(await buildDocx({ bodyXml: TOC }))
     const editor = new Editor({

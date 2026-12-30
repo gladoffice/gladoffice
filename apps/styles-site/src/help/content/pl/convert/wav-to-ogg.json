@@ -41,7 +41,7 @@
       "text": "Częstotliwość próbkowania dźwięku jest zmieniana na 48 kHz."
     },
     {
-      "text": "Monofoniczny WAV staje się stereo; WAV z więcej niż dwoma kanałami zachowuje dwa pierwsze."
+      "text": "Monofoniczny WAV staje się stereo. Dźwięk przestrzenny jest miksowany do stereo."
     },
     {
       "text": "Dźwięk wewnątrz to Opus, nie Vorbis: sprawdź, czy silnik gry lub odtwarzacz obsługuje Ogg Opus."

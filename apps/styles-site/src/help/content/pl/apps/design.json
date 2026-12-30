@@ -33,7 +33,7 @@
     {
       "glyph": "image-minus",
       "title": "Usuwanie tła obrazu",
-      "text": "**Usuń tło** na pasku narzędzi obrazu lub w menu kontekstowym otwiera okno z dwiema metodami. **Usuń jednym kliknięciem** znajduje obiekt za pomocą małego wbudowanego modelu U²-Net i zamienia resztę obrazu w przezroczyste tło. **Według koloru** usuwa wskazany kolor z wybraną tolerancją. Przy pierwszym użyciu usuwania jednym kliknięciem aplikacja pobiera model i środowisko uruchomieniowe z witryny GladOffice (około 5 MB). Później działa bez połączenia."
+      "text": "**Usuń tło** na pasku narzędzi obrazu lub w menu kontekstowym otwiera okno z dwiema metodami. **Usuń jednym kliknięciem** znajduje obiekt za pomocą małego wbudowanego modelu U²-Net i zamienia resztę obrazu w przezroczyste tło. **Według koloru** usuwa wskazany kolor z wybraną tolerancją. Przy pierwszym użyciu usuwania jednym kliknięciem aplikacja pobiera model i środowisko uruchomieniowe z witryny GladOffice (około 5 lub 7 MB). Później działa bez połączenia."
     },
     {
       "glyph": "images",
@@ -80,8 +80,8 @@
     {
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
-        "Każda strona staje się jedną stroną PDF, w skali 96 pikseli na cal, dzięki czemu projekt A4 lub US Letter daje stronę o rzeczywistych wymiarach A4 lub Letter. Tekst pozostaje zaznaczalny i we własnej czcionce, jeśli można ją osadzić; w przeciwnym razie staje się częścią obrazu strony, a powiadomienie wskazuje czcionkę. Linki pozostają klikalne.",
-        "Eksport HTML i SVG osadza potrzebne pliki czcionek."
+        "Każda strona staje się jedną stroną PDF, w skali 96 pikseli na cal, dzięki czemu projekt A4 lub US Letter daje stronę o rzeczywistych wymiarach A4 lub Letter. Tekst można zaznaczyć, chyba że zakrywa go inny element lub jego czcionki nie da się osadzić. Powiadomienie wymienia brakujące czcionki. Linki pozostają klikalne.",
+        "Eksport HTML i SVG osadza te czcionki, które może, i wymienia pozostałe."
       ]
     },
     {

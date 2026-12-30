@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
+import { rotatePages } from '@/engine/pdfium/pages';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { clearMetadata, fromPdfDate, readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
 import { readPdfInfo, writePdfInfo } from '@/engine/pdfium/info';
@@ -8,6 +9,32 @@ import { makeFixture } from './helpers/fixtures';
 import { buildClassicPdf, buildXrefStreamPdf } from './text/pdfFixtures';
 
 describe('metadata', () => {
+  it('rotation keeps the Info after cross-reference repair', async () => {
+    const source = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+        { num: 3, body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>' },
+        { num: 4, body: '<< /Title (Lease) /Author (Jane) /CreationDate (D:20260101) >>' },
+      ],
+      1,
+    );
+    const damaged = Buffer.from(source)
+      .toString('latin1')
+      .replace('/Root', '/Info 4 0 R /Root')
+      .replace(/startxref\s+\d+/, 'startxref 12');
+    const doc = await PdfDocument.open(Buffer.from(damaged, 'latin1'));
+    rotatePages(doc, [0], 1);
+    const saved = await PdfDocument.open(doc.save());
+    expect(readMetadata(saved)).toMatchObject({
+      title: 'Lease',
+      author: 'Jane',
+      creationDate: 'D:20260101',
+    });
+    saved.dispose();
+    doc.dispose();
+  });
+
   it('writes, reads and clears the info dictionary', async () => {
     const doc = await PdfDocument.open(await makeFixture('blank'));
     writeMetadata(doc, {

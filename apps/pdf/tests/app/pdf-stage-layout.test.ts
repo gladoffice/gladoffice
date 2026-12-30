@@ -7,11 +7,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import PageStage from '@/app/components/stage/PageStage.svelte';
 import CommentedPageStage from '@/app/components/stage/CommentedPageStage.svelte';
 import StatusBar from '@/app/components/StatusBar.svelte';
+import { attachToCurrentDocument, detachEditor, editorStore } from '@/app/editor/editorSession';
+import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
-import { rotatePages } from '@/engine/pdfium/pages';
+import { deletePages, rotatePages } from '@/engine/pdfium/pages';
 import { deviceRectToPage } from '@/engine/pdfium/coords';
 import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 
@@ -107,6 +109,78 @@ it('PDF facing controls keep second-page rectangle tools and navigation on their
   );
 });
 
+it('PDF stage has frames only for the pages near the screen, and lets their pictures go', async () => {
+  const bytes = await createBlankDocument(60, { width: 200, height: 400 });
+  await documentStore.getState().openBytes({ name: 'long.pdf', bytes });
+  viewStore.setState({ zoom: 1, zoomMode: 'custom' });
+  const { container } = renderSvelte(PageStage, {});
+  const frames = () =>
+    [...container.querySelectorAll('[data-testid^="page-"].page')].map((el) =>
+      Number((el as HTMLElement).dataset.page),
+    );
+  expect(frames()).toEqual([0, 1, 2]);
+  const height = container.querySelector<HTMLElement>('.pages')!.style.height;
+  const canvas = container.querySelector('canvas')!;
+  canvas.width = 200;
+
+  flushSync(() => viewStore.getState().goToPage(30));
+  expect(frames()).toEqual([28, 29, 30, 31, 32]);
+  expect(canvas.width).toBe(0);
+  expect(container.querySelector<HTMLElement>('.pages')!.style.height).toBe(height);
+
+  // the pages on the screen are deleted
+  flushSync(() => {
+    deletePages(
+      documentStore.getState().doc!,
+      Array.from({ length: 58 }, (_, i) => i + 2),
+    );
+    documentStore.getState().refreshPages();
+  });
+  await waitFor(() => expect(frames()).toEqual([0, 1]));
+});
+
+it('PDF page being typed on stays when the zoom or the scroll takes it away', async () => {
+  const bytes = await createBlankDocument(60, { width: 200, height: 400 });
+  await documentStore.getState().openBytes({ name: 'typed.pdf', bytes });
+  await attachToCurrentDocument();
+  viewStore.setState({ zoom: 1, zoomMode: 'custom', tool: 'edit' });
+  const { container, getByTestId } = renderSvelte(PageStage, {});
+  const seen = new Set<string>();
+  const watching = new MutationObserver((changes) => {
+    for (const node of changes.flatMap((change) => [...change.addedNodes]))
+      for (const page of (node as Element).querySelectorAll?.('.page') ?? [])
+        seen.add((page as HTMLElement).dataset.page!);
+  });
+  flushSync(() => viewStore.getState().goToPage(30));
+  editorStore.dispatch(new InsertTextCommand({ pageIndex: 30, x: 20, y: 200, text: 'Typed' }));
+  flushSync();
+  const box = container.querySelector<HTMLElement>('[contenteditable="true"]')!;
+  box.focus();
+  expect(document.activeElement).toBe(box);
+
+  watching.observe(container, { childList: true, subtree: true });
+  flushSync(() => viewStore.getState().setZoom(0.5));
+  expect(document.activeElement).toBe(box);
+  await Promise.resolve();
+  watching.disconnect();
+  // no page of the old scroll position is made on the way
+  expect([...seen].map(Number).filter((page) => page > 35)).toEqual([]);
+
+  // read on elsewhere and come back
+  const stage = getByTestId('page-stage');
+  const at = stage.scrollTop;
+  stage.scrollTop = 0;
+  fireEvent.scroll(stage);
+  flushSync();
+  expect(document.activeElement).toBe(box);
+  expect(container.querySelector('[data-testid="page-28"]')).toBeNull();
+  box.blur();
+  flushSync();
+  expect(box.isConnected).toBe(false);
+  expect(at).toBeGreaterThan(0);
+  detachEditor();
+});
+
 it('PDF reading position restores a stable identity and flushes the final scroll without dirtying content', async () => {
   const { captureReadingPosition, readReadingPosition } =
     await import('@/app/view/reading-position');
@@ -139,7 +213,6 @@ it('PDF reading position restores a stable identity and flushes the final scroll
 it('PDF reading fit mode restores after measurement and survives byte replacement and page deletion', async () => {
   const { captureReadingPosition, readReadingPosition } =
     await import('@/app/view/reading-position');
-  const { deletePages } = await import('@/engine/pdfium/pages');
   captureReadingPosition('office-fit-test', {
     page: 2,
     fraction: 0.25,

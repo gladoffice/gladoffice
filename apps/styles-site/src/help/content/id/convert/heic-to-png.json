@@ -36,12 +36,12 @@
       "text": "Foto yang tersusun dari ubin, seperti penyimpanan oleh iPhone, dirangkai kembali secara berurutan."
     },
     {
-      "text": "Ukuran piksel, hingga 4096 piksel pada sisi panjang. Foto iPhone 12 megapiksel (4032 × 3024) mempertahankan ukurannya."
+      "text": "Ukuran piksel, dalam batas di bawah. Foto iPhone 12 megapiksel (4032 × 3024) mempertahankan ukurannya."
     }
   ],
   "changes": [
     {
-      "text": "Foto dengan sisi panjang lebih dari 4096 piksel, seperti foto 48 megapiksel, diperkecil ke 4096 saat dibuka."
+      "text": "Gambar besar diperkecil saat dibuka. Chrome dan Edge desktop: 8192 px per sisi, total 50 megapiksel. Di tempat lain: 4096 px per sisi."
     },
     {
       "text": "Warna dipertahankan pada 8 bit per kanal. Kedalaman tambahan foto 10-bit atau HDR tidak dipertahankan."

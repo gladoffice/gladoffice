@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Explicit, local certificate trust. Certificates in a document never enter this store. */
 import { createStore } from '@/app/stores/store.svelte';
-import forge from 'node-forge';
 import { t } from '@/app/i18n.svelte';
 import { UserFacingError } from '@/app/error-message';
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64';
 import { sha256Hex } from '@gladoffice/platform/sha256';
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref';
 
@@ -57,9 +57,7 @@ export const trustStore = createStore<{
   },
 }));
 export function trustedCertificateBytes(): Uint8Array[] {
-  return trustStore
-    .getState()
-    .certificates.map((c) => Uint8Array.from(forge.util.decode64(c.der), (ch) => ch.charCodeAt(0)));
+  return trustStore.getState().certificates.map((c) => fromBase64(c.der));
 }
 export async function inspectCertificates(bytes: Uint8Array): Promise<TrustedCertificate[]> {
   if (bytes.length > 2_000_000) throw new UserFacingError(t('signatures.certificateTooLarge'));
@@ -69,15 +67,13 @@ export async function inspectCertificates(bytes: Uint8Array): Promise<TrustedCer
   const blocks = [
     ...text.matchAll(/-----BEGIN CERTIFICATE-----([\s\S]*?)-----END CERTIFICATE-----/g),
   ];
-  const entries = blocks.length
-    ? blocks.map((m) =>
-        Uint8Array.from(forge.util.decode64(m[1]!.replace(/\s/g, '')), (c) => c.charCodeAt(0)),
-      )
-    : [bytes];
+  const entries = blocks.length ? blocks.map((m) => m[1]!.replace(/\s/g, '')) : [bytes];
   if (entries.length > 100) throw new UserFacingError(t('signatures.tooManyCertificates'));
-  return entries.map((der) => {
+  return entries.map((entry) => {
+    let der: Uint8Array;
     let cert: InstanceType<typeof Certificate>;
     try {
+      der = typeof entry === 'string' ? fromBase64(entry) : entry;
       cert = Certificate.fromBER(asBuffer(der));
     } catch {
       throw new UserFacingError(t('signatures.certificateUnreadable'));
@@ -86,11 +82,7 @@ export async function inspectCertificates(bytes: Uint8Array): Promise<TrustedCer
       fingerprint: sha256Hex(der),
       name: certName(cert),
       expires: cert.notAfter.value.toISOString(),
-      der: forge.util.encode64(
-        Array.from({ length: Math.ceil(der.length / 32768) }, (_, i) =>
-          String.fromCharCode(...der.subarray(i * 32768, (i + 1) * 32768)),
-        ).join(''),
-      ),
+      der: toBase64(der),
     };
   });
 }

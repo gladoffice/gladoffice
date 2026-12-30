@@ -16,6 +16,15 @@ const alignRange = rangeSlot()
 
 const tabStopPluginKey = new PluginKey<DecorationSet>('tabStops')
 
+export function ptabAlignment(xml: string) {
+  if (xml.includes('w:alignment="right"')) return 'right'
+  return xml.includes('w:alignment="center"') ? 'center' : 'left'
+}
+
+export function ptabLeader(xml: string | undefined) {
+  return xml?.match(/w:leader="(dot|hyphen|underscore|middleDot|heavy)"/)?.[1]
+}
+
 const TWIPS_PER_PX = 15
 /** fallback when the document's settings.xml declares no w:defaultTabStop (Word: 0.5") */
 const DEFAULT_TAB_TWIPS = 720
@@ -581,13 +590,20 @@ class TabLayoutView {
       const gridTwips = this.storage.defaultTabStopTwips ?? DEFAULT_TAB_TWIPS
       // first-line tab inside the hanging area (negative text-indent)
       const inHang = textIndent < 0 && x < contentEdge
+      const mark = node.nodeAt(tabPos - pos - 1)!.marks.find((m) => m.type.name === 'docPtab')
+      let targets: TabTargetInput['stops'] = stopsPx
+      if (mark && node.attrs.hfIndex != null) {
+        const val = ptabAlignment(mark.attrs.xml)
+        const x = val === 'center' ? paraW / 2 : val === 'right' ? paraW : 0
+        targets = [{ x, val, leader: ptabLeader(mark.attrs.xml) }]
+      }
       const { target, leader, collapsed, glue } = resolveTabTarget({
         x,
         minAdv,
         segWidth,
         restWidth: restWidths[i],
         paraW,
-        stops: stopsPx,
+        stops: targets,
         gridPx: gridTwips > 0 ? gridTwips / TWIPS_PER_PX : 0,
         hangingX: inHang ? contentEdge : undefined,
         segBreakable: segBreakable[i],

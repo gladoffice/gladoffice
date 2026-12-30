@@ -2,11 +2,9 @@
 // Modified by GladOffice.
 /**
  * Excel-style status bar statistics preferences: which of the six aggregates
- * the footer shows. Univer's IStatusBarService has no visibility filter, so
- * the installed hook wraps its setState and drops unticked functions before
- * the React footer sees them (an item missing from the values list renders
- * as disabled, i.e. hidden). Click-to-copy and the streamed-file recompute
- * are untouched: both go through the same wrapped setState.
+ * the footer shows. The service asks each function whether to show it, given
+ * every value; the installed hook adds the tick to that question. The values
+ * all reach the service, as Univer shows a sum only when it is told the counts.
  */
 import { IStatusBarService } from '@univerjs/sheets-ui'
 
@@ -56,27 +54,6 @@ export function toggleStatusBarFunc(
   return STATUS_BAR_FUNCS.filter((item) => next.includes(item))
 }
 
-interface StatusBarValue {
-  func: string
-  value: number
-}
-
-interface StatusBarState {
-  values: StatusBarValue[]
-  pattern: string | null
-}
-
-export function filterStatusBarState(
-  state: StatusBarState | null,
-  enabled: readonly StatusBarFunc[],
-): StatusBarState | null {
-  if (!state) return null
-  return {
-    values: state.values.filter((item) => (enabled as readonly string[]).includes(item.func)),
-    pattern: state.pattern,
-  }
-}
-
 export interface StatusBarStatsFilter {
   /** Re-applies the last upstream state after the preference changes. */
   refresh(): void
@@ -87,21 +64,26 @@ export function installStatusBarStatsFilter(
   runtime: UniverRuntime,
   getEnabled: () => readonly StatusBarFunc[],
 ): StatusBarStatsFilter {
-  const service = runtime.univer.__getInjector().get(IStatusBarService) as {
-    setState(state: StatusBarState | null): void
-  }
-  const upstreamSetState = service.setState.bind(service)
-  let lastState: StatusBarState | null = null
+  const service = runtime.univer.__getInjector().get(IStatusBarService)
+  const functions = service.getFunctions()
+  const own = functions.map((item) => item.filter ?? (() => true))
+  functions.forEach((item, index) => {
+    item.filter = (state) =>
+      (getEnabled() as readonly string[]).includes(String(item.func)) && own[index]!(state)
+  })
+  const setState = service.setState.bind(service)
+  let last: Parameters<typeof setState>[0] = null
   service.setState = (state) => {
-    lastState = state
-    upstreamSetState(filterStatusBarState(state, getEnabled()))
+    last = state
+    setState(state)
   }
   return {
-    refresh() {
-      upstreamSetState(filterStatusBarState(lastState, getEnabled()))
-    },
+    refresh: () => setState(last),
     dispose() {
-      service.setState = upstreamSetState
+      service.setState = setState
+      functions.forEach((item, index) => {
+        item.filter = own[index]!
+      })
     },
   }
 }

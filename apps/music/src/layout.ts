@@ -220,7 +220,7 @@ function signedBeats(bar: FlowBar): number {
       const at = `${beatKey(start)}/${e.grace ? i : ''}`
       let count = signs.get(at) ?? 0
       for (const p of e.perc ? [] : (e.pitches ?? [])) {
-        const { letter, octave, alt } = spell(p, key)
+        const { letter, octave, alt } = spell(p, key, e.spelled)
         const name = 'CDEFGAB'[letter] + (alt < 0 ? 'b' : '#').repeat(Math.abs(alt))
         const place = `${letter}/${octave}`
         if ((held.get(place) ?? key.scale.find((n) => n[0] === name[0])) !== name) count++
@@ -470,8 +470,8 @@ function headYs(e: StaffEvent, clef: Clef, key: KeyInfo, shift: number): number[
       return headY('treble', Math.max(0, LETTERS.indexOf(name[0]!)), Number(octave))
     })
   return (e.pitches ?? []).map((p) => {
-    const s = spell(p + shift, key)
-    return headY(clef, s.letter, s.octave)
+    const s = spell(p, key, e.spelled)
+    return headY(clef, s.letter, s.octave + shift / 12)
   })
 }
 

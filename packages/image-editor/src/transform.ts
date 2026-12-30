@@ -210,12 +210,17 @@ export function placePixels(
   const { width, height, data } = p
   const { width: bw, height: bh } = lifted
   const back = inverse(homography([0, 0, bw, bh], quad))
-  // moved by whole pixels: copied, which gives what sampling does at a fraction of its time
-  const [mx, my] = quad[0]
+  // Whole-pixel moves and flips need no interpolation.
+  const [[mx, my], [x1, y1], [ex, ey], [x3, y3]] = quad
   const whole =
     Number.isInteger(mx) &&
     Number.isInteger(my) &&
-    boxQuad([mx, my, mx + bw, my + bh]).every(([x, y], i) => x === quad[i]![0] && y === quad[i]![1])
+    Math.abs(ex - mx) === bw &&
+    Math.abs(ey - my) === bh &&
+    x1 === ex &&
+    y1 === my &&
+    x3 === mx &&
+    y3 === ey
   const xs = quad.map((c) => c[0])
   const ys = quad.map((c) => c[1])
   const dx0 = Math.max(0, clip[0], Math.floor(Math.min(...xs)))
@@ -227,8 +232,9 @@ export function placePixels(
     for (let x = dx0; x < dx1; x++) {
       const q = y * width + x
       let s: ArrayLike<number> = lifted.data
-      let k = ((y - my) * bw + x - mx) * 4
+      let k = 0
       if (whole) {
+        k = ((ey < my ? my - y - 1 : y - my) * bw + (ex < mx ? mx - x - 1 : x - mx)) * 4
         if (moved) moved[q] = liftedMask!.data[k + 3]!
       } else {
         const [sx, sy] = apply(back, x + 0.5, y + 0.5)
@@ -239,7 +245,6 @@ export function placePixels(
         const cy = Math.min(bh - 1, Math.max(0, nearest ? Math.floor(sy) : sy - 0.5))
         if (moved) moved[q] = sample(liftedMask!, cx, cy)[3]!
         s = sample(lifted, cx, cy)
-        k = 0
       }
       const sa = s[k + 3]! / 255
       if (sa <= 0) continue

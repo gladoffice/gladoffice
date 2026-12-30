@@ -3,7 +3,7 @@
 // PDF): the Docs and Sheets editors' own Export PDF, run in a local browser. The tests that
 // need the browser skip without one, as tests/render.test.ts does.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import JSZip from 'jszip'
@@ -498,6 +498,91 @@ describe('Word and Excel to PDF', () => {
   )
 
   it.skipIf(!browser)(
+    'an Excel PDF has the charts of every sheet and no notice',
+    async () => {
+      const dir = tempDir()
+      /** The coloured pixels of each page; the cells of these workbooks are black on white. */
+      const coloured = async (fixture: string) => {
+        const book = resolve(__dirname, '../../../fixtures/sheets', `${fixture}.xlsx`)
+        const pdf = join(dir, `${fixture}.pdf`)
+        const r = await run(['convert', book, '--to', 'pdf', '--out', pdf, '--json'])
+        expect(r.code, r.stdout + r.stderr).toBe(0)
+        const warnings = (r.json().warnings ?? []) as { code: string }[]
+        expect(warnings.filter(({ code }) => code !== 'text_in_picture')).toEqual([])
+        const drawn = await run(['render', pdf, '--out', join(dir, fixture), '--json'])
+        expect(drawn.code, drawn.stdout + drawn.stderr).toBe(0)
+        return (drawn.json().detail.files as { path: string }[]).map(({ path }) => {
+          const { data } = PNG.sync.read(readFileSync(path))
+          let count = 0
+          for (let at = 0; at < data.length; at += 4) {
+            const rgb = data.subarray(at, at + 3)
+            if (Math.max(...rgb) - Math.min(...rgb) > 60) count++
+          }
+          return count
+        })
+      }
+      const sum = (counts: number[]) => counts.reduce((a, b) => a + b, 0)
+      // five column and bar charts on the only sheet
+      expect(sum(await coloured('19-charts-column-bar'))).toBeGreaterThan(20_000)
+      // a chart beside the table of Data (two pages), then one on Daily
+      const pages = await coloured('21-charts-combo-chartsheet')
+      expect(sum(pages.slice(0, 2))).toBeGreaterThan(2000)
+      expect(sum(pages.slice(2))).toBeGreaterThan(200)
+    },
+    SLOW * 2,
+  )
+
+  it.skipIf(!browser)(
+    "the words of a chart that another sheet's cells have are not named as missing",
+    async () => {
+      const dir = tempDir()
+      const table = join(dir, 'table.json')
+      const sheets = [
+        {
+          name: 'Goals',
+          rows: [
+            ['kind', 'goal'],
+            ...[
+              ['Plum', 4],
+              ['Fig', 2],
+            ],
+          ],
+        },
+        {
+          name: 'Sales',
+          rows: [
+            ['item', 'qty'],
+            ...[
+              ['Plum', 3],
+              ['Pear', 5],
+            ],
+          ],
+        },
+      ]
+      writeFileSync(table, JSON.stringify({ sheets }))
+      const book = join(dir, 'book.xlsx')
+      expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', book])).code).toBe(0)
+      const ops = join(dir, 'ops.json')
+      const chart = { chartType: 'bar', dataRange: 'A1:B3', anchorCell: 'A5' }
+      // the chart prints without the cells it is made from
+      const list = [
+        { op: 'addChart', sheet: 'Goals', ...chart },
+        { op: 'setPageSetup', sheet: 'Goals', printArea: 'A5:H30' },
+      ]
+      writeFileSync(ops, JSON.stringify(list))
+      const set = await run(['sheet', 'apply', book, '--ops', ops])
+      expect(set.code, set.stdout + set.stderr).toBe(0)
+      const r = await run(['convert', book, '--to', 'pdf', '--json'])
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      const warnings = r.json().warnings as { code: string; message: string }[]
+      const { message } = warnings.find(({ code }) => code === 'text_in_picture')!
+      expect(message).toContain('"Fig"')
+      expect(message).not.toContain('Plum')
+    },
+    SLOW,
+  )
+
+  it.skipIf(!browser)(
     'an Excel PDF exported twice prints the same formula results',
     async () => {
       const dir = tempDir()
@@ -779,5 +864,27 @@ describe('Word and Excel to PDF', () => {
     const full = join(dir, 'full.xlsx')
     writeFileSync(full, printed)
     expect(await withEngineValues(full, printed)).toBe(printed)
+  })
+
+  // The engine leaves calculated arrays in AGGREGATE to Excel.
+  it('a formula the engine cannot compute, and what rests on it, prints without a value', async () => {
+    const dir = tempDir()
+    const table = join(dir, 'table.json')
+    const book = join(dir, 'gap.xlsx')
+    const rows = [
+      ['Apple', 3],
+      ['Pear', 5],
+      ['gap', '=IFERROR(AGGREGATE(14,0,B1:B2*1,1),0)'],
+      ['rests on it', '=B3+1'],
+      ['total', '=SUM(B1:B2)'],
+    ]
+    writeFileSync(table, JSON.stringify({ sheets: [{ name: 'Sales', rows }] }))
+    const made = await run(['create', '--type', 'xlsx', '--from', table, '--out', book])
+    expect(made.code, made.stderr).toBe(0)
+    const zip = await JSZip.loadAsync(await withEngineValues(book, readFileSync(book)))
+    const sheet = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
+    expect(sheet).toContain('<f>B3+1</f></c>')
+    expect(sheet).toMatch(/AGGREGATE\(14,0,B1:B2\*1,1\),0\)<\/f><\/c>/)
+    expect(sheet).toContain('<f>SUM(B1:B2)</f><v>8</v></c>')
   })
 })

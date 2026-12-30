@@ -3,6 +3,7 @@
 @import '@gladoffice/ui/form-controls.css';
 @import '@gladoffice/ui/dialog-frame.css';
 @import './password-form.css';
+@import './styles-vertical-text.css';
 /* Per-app accent (word-blue family) + docs-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */
@@ -1707,8 +1708,9 @@ th.cell-rev-del {
 }
 
 .layout-num > span:first-child {
-  width: 44px;
-  text-align: right;
+  min-inline-size: 44px;
+  flex: auto;
+  text-align: end;
   color: var(--text-dim);
 }
 
@@ -2084,7 +2086,7 @@ th.cell-rev-del {
   /* classic (non-overlay) scrollbars change clientWidth as they come and go,
      which would make the zoom auto-refit oscillate — reserve the gutter */
   scrollbar-gutter: stable;
-  padding: 26px 24px min(140px, 25%); /* capped: a short phone (docs-status-responsive-ui.md) */
+  padding: 26px 24px min(140px, 25%, 15vh); /* capped: a short phone (docs-status-responsive-ui.md) */
 }
 
 .editor-scroll.image-drop-target .doc-page {
@@ -2222,34 +2224,6 @@ th.cell-rev-del {
   transform: translateX(calc(-1 * var(--col-dx, 0px)));
 }
 
-/* sectPr w:textDirection sections (verticalTextSpecs): blocks are measured as
-   horizontal paragraphs wrapping at the line length (--col-w) and shown as
-   writing-mode boxes of that height, translated to their sideways slot. The
-   negative --vert-mb trims each box's flow footprint back to the measured one
-   so gaps and paper heights stay those of a horizontal page; only the
-   page-leading block keeps its space-before (it defines the flow start).
-   Not gated on .editor-scroll: preview clones position the same way, with
-   --pv-vdx/--pv-vdy overriding per page (verticalPageCss). */
-.doc-page:not(.measuring-columns) .doc-vert-block {
-  writing-mode: vertical-rl;
-  height: var(--col-w);
-  width: fit-content;
-  margin-bottom: var(--vert-mb, 0px) !important;
-  transform: translate(
-    var(--pv-vdx, calc(var(--col-dx, 0px) + var(--page-cx, 0px))),
-    var(--pv-vdy, var(--col-dy, 0px))
-  );
-}
-.doc-page:not(.measuring-columns) .doc-vert-block:not(.doc-vert-first) {
-  margin-top: 0 !important;
-}
-.doc-page:not(.measuring-columns) .doc-vert-tbRlV {
-  text-orientation: sideways;
-}
-.doc-page:not(.measuring-columns) .doc-vert-btLr {
-  writing-mode: sideways-lr;
-}
-
 /* w:framePr paragraph frame: fixed box beside which body text wraps (see para-frame.ts) */
 .doc-page .doc-para-frame {
   position: relative;
@@ -2271,6 +2245,16 @@ th.cell-rev-del {
    instead of by arithmetic. */
 .editor-scroll .doc-page.measuring-natural .page-gap-inline {
   display: none !important;
+}
+
+/* a page end inside a paragraph that stands in a column (PageGapSpec.after) */
+.editor-scroll .doc-page:not(.measuring-natural) .page-gap {
+  top: calc(-1 * var(--gap-raise, 0px));
+}
+.editor-scroll .doc-page:not(.measuring-natural) .page-gap-tail {
+  position: relative;
+  left: var(--tail-dx);
+  top: var(--tail-dy);
 }
 
 /* page border (w:pgBorders): per-page overlay boxes (see syncPageBorders);
@@ -2601,8 +2585,8 @@ th.cell-rev-del {
   pointer-events: none;
 }
 
-/* a picture in a strip line: the line is as tall as the picture, with no descender gap
-   below it (as the height estimate and LibreOffice have it) */
+/* a line of pictures only is as tall as the picture, with no descender gap below it (as the
+   height estimate and LibreOffice have it); beside text a picture is on the baseline */
 .page-hf-line-img {
   vertical-align: bottom;
 }
@@ -3664,6 +3648,19 @@ th.cell-rev-del {
   margin-inline-start: var(--doc-autospace-pad, 0.125em);
 }
 
+/* A hung stop has no advance (cjk-punct-shrink.ts); this space has the stop's. At the end
+   of a line it hangs, elsewhere it keeps the next character off the stop. Not font-size 0:
+   Firefox then does not let the space hang. line-height 0: an exact one made the line taller. */
+.doc-cjkhang::after {
+  content: ' ';
+  font-size: 1px;
+  line-height: 0;
+  letter-spacing: 0;
+  word-spacing: calc(var(--doc-hang) - 0.25px);
+  --not-exported: 1;
+  white-space: pre-wrap;
+}
+
 /* a space with a hangul neighbour advances 0.5em in Word whatever the run font
    (line-metrics hangulSpaceOffsets); the half-width space face supplies that
    advance. Keep it a plain baseline inline: line-height:0 or vertical-align:top
@@ -4483,8 +4480,8 @@ th.cell-rev-del {
   font-size: inherit;
 }
 
-/* text of a w:bidi paragraph whose runs carry no w:rtl: one LTR item on an RTL line (Word) */
-.doc-ltr-runs {
+/* a w:bidi paragraph's text without w:rtl runs: one LTR item on an RTL line (Word); :has, as it is drawn once */
+.doc-ltr-runs:not(:has([data-rtl])) {
   direction: ltr;
   unicode-bidi: isolate;
 }
@@ -5159,13 +5156,14 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 }
 
 .table-autofit-menu {
-  width: 238px;
+  inline-size: max-content;
   padding: 6px;
 }
 
 .layout-menu.table-autofit-menu button {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) 12px;
+  white-space: normal;
   min-height: 36px;
   padding: 6px 8px;
   align-items: center;
@@ -6523,7 +6521,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   float: right;
   width: fit-content;
   max-width: 60%;
-  margin: 0 0 0 12px;
+  margin: 0 calc(100% - var(--doc-content-w, 100%)) 0 12px; /* PAST_SECTION, para-frame.ts */
   /* above the following positioned paragraphs, so a click on the picture selects it */
   z-index: 1;
 }
@@ -6540,7 +6538,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 .doc-table.doc-table-float-right {
   float: right;
-  margin: 2px 0 6px 12px;
+  margin: 2px calc(100% - var(--doc-content-w, 100%)) 6px 12px;
 }
 
 /* floating table with an over-page row: the engine flows it so the row page-breaks */
@@ -7166,7 +7164,7 @@ body.docs-crop-active
 }
 
 .table-border-opts .gs-dd {
-  width: 72px;
+  inline-size: 84px;
 }
 
 .table-border-opts .gs-dd-btn {
@@ -8804,7 +8802,7 @@ ruby.doc-ruby rt {
   justify-content: space-between;
   gap: 4px;
   box-sizing: border-box;
-  width: 72px;
+  inline-size: 100%;
   height: 20px;
   min-height: 20px;
   padding: 0 6px;

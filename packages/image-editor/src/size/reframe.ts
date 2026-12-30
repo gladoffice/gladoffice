@@ -14,8 +14,10 @@ import {
   wholeLayer,
   type Fill,
 } from '../outside'
+import { compose, translate, turnAbout } from '../text/affine'
 import { cropPixels } from '../tools/select/crop-frame'
 import { boxQuad, rotate, type Box, type Quad } from '../transform'
+import { resizeMapped } from './map-texts'
 
 /**
  * A straightened crop (Crop's Straighten, the AI's crop with an angle): every layer turned by
@@ -32,7 +34,8 @@ export function cropTurned(
   const h = y1 - y0
   const { width, height } = doc
   const masks = new Set(doc.layers.flatMap((l) => (l.mask ? [l.mask] : [])))
-  doc.resize(
+  resizeMapped(
+    doc,
     w,
     h,
     (p, layer: Layer) => {
@@ -47,6 +50,7 @@ export function cropTurned(
       return placed.outside ? { pixels, outside: placed.outside } : pixels
     },
     'crop',
+    compose(translate(-x0, -y0), turnAbout(degrees, [width, height])),
   )
 }
 
@@ -79,7 +83,8 @@ export function reframe(doc: PictureDoc, box: Box, label: Key, options: Reframe 
   const masks = new Set(doc.layers.flatMap((l) => (l.mask ? [l.mask] : [])))
   const bottom = doc.layers.find((l) => !l.kind)
   const { width, height } = doc
-  doc.resize(
+  resizeMapped(
+    doc,
     w,
     h,
     (p, layer: Layer) => {
@@ -92,6 +97,7 @@ export function reframe(doc: PictureDoc, box: Box, label: Key, options: Reframe 
       return split
     },
     label,
+    translate(-x0, -y0),
     options.dropSelection ? null : cutSelection(doc, box),
   )
 }

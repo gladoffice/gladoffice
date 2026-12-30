@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Paragraph controls (docs/spec/editors.md, Paragraph controls).
 import { describe, expect, it } from 'vitest'
+import type { ParagraphProps, TextAlign } from '../types'
 import { createText } from '../utils/factory'
-import { formatParagraphs, paragraphsIn, textParagraphs } from './runs'
+import { directed, formatParagraphs, paragraphsIn, textParagraphs } from './runs'
 
 describe('paragraph commands touch the selected paragraphs only', () => {
   const box = () => createText({ text: 'One\nTwo\nThree', align: 'left' })
@@ -42,5 +43,19 @@ describe("a paragraph's direction keeps in the model and the editor", () => {
     expect(JSON.parse(paragraphData(two!)!)).toEqual({ rtl: true })
     formatParagraphs(el, null, (p) => ({ ...p, rtl: undefined }))
     expect(el.paragraphs).toBeUndefined()
+  })
+
+  it('a paragraph that turns keeps to the edge it starts at; centred and justified text stays', () => {
+    const turn = (align: TextAlign, rtl: boolean, p: ParagraphProps = {}) =>
+      directed(p, rtl, { align })
+    expect(turn('left', true)).toEqual({ rtl: true, align: 'right' })
+    expect(turn('right', true).align).toBeUndefined()
+    expect(turn('center', true).align).toBeUndefined()
+    expect(turn('left', true, { align: 'justify' }).align).toBe('justify')
+    expect(turn('right', true, { align: 'left' }).align).toBe('right')
+    // and back; one already in that direction stays as it is, as an opened one may
+    expect(turn('right', false, { rtl: true })).toEqual({ align: 'left' })
+    expect(turn('left', true, { rtl: true })).toEqual({ rtl: true })
+    expect(turn('right', false)).toEqual({})
   })
 })

@@ -53,7 +53,7 @@
           "text": "As macros em arquivos `.docm`, `.xlsm` e `.pptm` nunca são executadas. Salvar e Salvar Como no mesmo formato habilitado para macros as mantêm sem alterações."
         },
         {
-          "text": "Ao salvar em outro formato, inclusive PDF, as macros não são incluídas. Antes de gravar o arquivo, a lista de formatos informa: **As macros não são salvas neste formato.**"
+          "text": "Os formatos `.gladdoc` e `.gladsheet` também preservam as macros. O PDF não as inclui. A lista de formatos pode informar: **As macros não são salvas neste formato.**"
         }
       ]
     },

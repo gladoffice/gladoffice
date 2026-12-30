@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 #![allow(clippy::unwrap_used)]
 
 use std::collections::HashMap;
@@ -89,6 +91,13 @@ fn simple_table() {
         "SUBTOTAL(109,$A$2:$A$3)"
     );
 
+    // GladOffice: the name alone is the data
+    let t = parser.parse("SUM(TBLINCOME)", &cell_reference);
+    assert_eq!(
+        to_english_localized_string(&t, &cell_reference),
+        "SUM($A$2:$G$3)"
+    );
+
     // Cell A3 in 'Second Sheet'
     let cell_reference = CellReferenceRC {
         sheet: "Second Sheet".to_string(),
@@ -101,4 +110,29 @@ fn simple_table() {
         to_english_localized_string(&t, &cell_reference),
         "SUBTOTAL(109,'Sheet One'!$A$2:$A$3)"
     );
+}
+
+#[test]
+fn multiline_table_column() {
+    let cell = CellReferenceRC {
+        sheet: "Sheet One".to_string(),
+        row: 1,
+        column: 6,
+    };
+    for header in ["_x000a_", "_x000D_", "\r\n", "\r", "\n"] {
+        let title = format!("Unit{header}Price");
+        let tables = create_test_table("Sales", &[&title], "A1", 3);
+        let mut parser = new_parser(vec![cell.sheet.clone()], vec![], tables);
+        for line in [
+            "\r\n", "\r", "\n", "'\n", "'\r\n", "_x000A_", "_x000d_", "_x000D_\n",
+        ] {
+            let formula = format!("SUM(Sales[Unit{line}Price])");
+            let parsed = parser.parse(&formula, &cell);
+            assert_eq!(
+                to_english_localized_string(&parsed, &cell),
+                "SUM($A$2:$A$3)",
+                "{header:?} in {formula:?}"
+            );
+        }
+    }
 }

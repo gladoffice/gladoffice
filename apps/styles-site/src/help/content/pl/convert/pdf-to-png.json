@@ -54,7 +54,7 @@
       "paragraphs": [
         "Do obrazów rysuje całe strony. Jeśli chcesz tylko zdjęcia i grafiki umieszczone w PDF, wybierz Konwertuj › Wyodrębnij obrazy. Zapisuje każdy obraz w jego formacie (zdjęcia JPEG bez zmian, pozostałe jako PNG), może pominąć drobne ikony i zachowuje jedną kopię powtarzających się obrazów. Możesz tam też wybrać **Konwertuj wszystko na PNG**.",
         "Aby skopiować pojedynczy obraz, wybierz narzędzie Zaznacz, kliknij obraz i wybierz z jego menu **Kopiuj obraz** lub **Zapisz obraz jako…**.",
-        "Konwersja wsadowa na PNG zapisuje tylko pierwszą stronę każdego PDF-a w 150 dpi. Aby zapisać wszystkie strony danego PDF-a, użyj tutaj Konwertuj › Na obrazy."
+        "Konwersja zbiorcza na PNG rysuje każdą stronę każdego PDF-a w 150 dpi. PDF o kilku stronach daje jeden plik ZIP. Aby uzyskać inną rozdzielczość lub tylko niektóre strony, użyj tutaj Konwertuj › Do obrazów."
       ]
     }
   ],

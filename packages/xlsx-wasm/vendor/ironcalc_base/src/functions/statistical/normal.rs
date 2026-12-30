@@ -1,9 +1,18 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use statrs::distribution::{Continuous, ContinuousCDF, Normal, StudentsT};
 
 use crate::expressions::types::CellReferenceIndex;
 use crate::{
     calc_result::CalcResult, expressions::parser::Node, expressions::token::Error, model::Model,
 };
+
+// Cephes incomplete gamma series and continued fraction in statrs avoid the rounded erf coefficients.
+pub(super) fn normal_cdf(z: f64) -> f64 {
+    if z.abs() < 1e-7 { return 0.5 + z / (2.0 * std::f64::consts::PI).sqrt(); }
+    let tail = if z.abs() > 38.5 { 0.0 } else { statrs::function::gamma::gamma_ur(0.5, 0.5 * z * z) / 2.0 };
+    if z < 0.0 { tail } else { 1.0 - tail }
+}
 
 impl<'a> Model<'a> {
     // NORM.DIST(x, mean, standard_dev, cumulative)
@@ -49,7 +58,7 @@ impl<'a> Model<'a> {
             }
         };
 
-        let result = if cumulative { dist.cdf(x) } else { dist.pdf(x) };
+        let result = if cumulative { normal_cdf((x - mean) / std_dev) } else { dist.pdf(x) };
 
         if !result.is_finite() {
             return CalcResult::Error {
@@ -139,7 +148,7 @@ impl<'a> Model<'a> {
             }
         };
 
-        let result = if cumulative { dist.cdf(z) } else { dist.pdf(z) };
+        let result = if cumulative { normal_cdf(z) } else { dist.pdf(z) };
 
         if !result.is_finite() {
             return CalcResult::Error {
@@ -243,7 +252,7 @@ impl<'a> Model<'a> {
             }
         };
 
-        let quantile = normal.inverse_cdf(1.0 - alpha / 2.0);
+        let quantile = -normal.inverse_cdf(alpha / 2.0);
         if !quantile.is_finite() {
             return CalcResult::Error {
                 error: Error::NUM,

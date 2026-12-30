@@ -26,6 +26,7 @@ import {
 import { runAttachmentId } from '@gladoffice/platform/agent-attachment'
 import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { NOTE_NUMBERS } from '@gladoffice/docs-core/editor/extensions/note-numbers'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import {
   AGENT_SYSTEM_PROMPT,
@@ -67,6 +68,7 @@ import {
   EDIT_INSTRUCTION_MAX,
   type DocsEditQueueItem,
 } from '@gladoffice/docs-core/ai/edit-queue'
+export { createDocsAgentStores } from './store-access'
 import type { DocsAgentStorePort } from './store-access'
 import {
   atIndexes,
@@ -77,6 +79,7 @@ import {
   numberBlocks,
 } from '@gladoffice/docs-core/ai/block-numbers'
 import { remap, whileActive, withinBatch } from './agent-steps'
+export { documentNumIds, openDraft } from './document-writing'
 import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { DOCS_RENDER, type DocsPagePreview } from './render-tool'
@@ -649,6 +652,8 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       stage.on('transaction', ({ transaction, appendedTransactions = [] }) => {
         for (const tr of [transaction, ...appendedTransactions]) {
           carryNumbers(tr)
+          // the document's own editor numbers its notes, also outside the captured ranges
+          if (tr.getMeta(NOTE_NUMBERS)) continue
           steps.push(...tr.steps)
         }
       })

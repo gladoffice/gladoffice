@@ -15,6 +15,7 @@
   import {
     IMAGE_DRAG_MIME,
     fillWithVideo,
+    pictureStart,
     placePicture,
     selectedPlaceholderId,
   } from '../canvas/placeholders'
@@ -156,10 +157,13 @@
 
   /** an uploaded library asset (its file as a data URL) inserted as native elements */
   const placeUpload = async (item: UploadItem) => {
+    const from = pictureStart()
     try {
       const { placeAssetMarkup } = await import('../../media/svgAssets')
       placeAssetMarkup(
         new TextDecoder().decode(fromBase64(item.src.slice(item.src.indexOf(',') + 1))),
+        {},
+        from,
       )
     } catch (error) {
       errorToast(t('Could not import {name}', { name: '' }), error)
@@ -234,7 +238,7 @@
     </div>
   {:else}
     <div class="uploads">
-      {#each items as item (item.id)}
+      {#each items as item, index (item.id)}
         <div
           role="button"
           tabindex="0"
@@ -243,7 +247,7 @@
           data-command="panel.uploads.insert"
           aria-label={item.media
             ? `${item.media.kind === 'video' ? t('Video') : t('Audio')}${item.media.name ? `: ${item.media.name}` : ''}`
-            : undefined}
+            : `${t('Image')} ${index + 1}`}
           draggable={!item.media && !item.asset}
           ondragstart={(e) => {
             // a clip, or a library asset (it goes in natively on a click)
@@ -258,7 +262,10 @@
           }}
           onclick={() => placeImage(item)}
           onkeydown={(e) => {
-            if (e.key === 'Enter') placeImage(item)
+            // not a key of the Remove button inside
+            if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
+            e.preventDefault()
+            placeImage(item)
           }}
         >
           {#if !item.media || item.media.poster}
@@ -464,6 +471,10 @@
     transition-property: opacity;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
+  }
+
+  .remove:focus-visible {
+    opacity: 100%;
   }
 
   @media (hover: hover) {

@@ -31,12 +31,12 @@
     {
       "glyph": "layout-grid",
       "title": "Mise en page automatique et points de rupture",
-      "text": "Les groupes à disposition automatique se réorganisent comme sur une page web. Si vous modifiez un élément à la largeur d’une tablette ou d’un téléphone, la modification ne s’applique qu’à cette largeur : masquez-y l’élément, déplacez-le dans l’ordre d’affichage, ou transformez une rangée en **Rangée à balayage** ou en **Accordéon**."
+      "text": "Les groupes à disposition automatique se réorganisent comme sur une page web. Sur les sites web, les changements de mise en page pour tablette s’appliquent aussi aux téléphones, sauf si vous les y modifiez. Vous pouvez masquer un élément, l’avancer ou le reculer, ou transformer une rangée en **Défilement horizontal** ou en **Accordéon**."
     },
     {
       "glyph": "scaling",
       "title": "Rendre la page adaptative",
-      "text": "Une commande transforme une page fixe en mise en page automatique. Si la conversion déplacerait sa composition, la page reste intacte et un message le signale."
+      "text": "À la largeur d’ordinateur, désélectionnez tout et choisissez Rendre la page adaptative pour passer une page de site fixe en mise en page automatique. Si la page ne peut pas être convertie sans déplacer sa composition, elle reste telle quelle et un message le signale."
     },
     {
       "glyph": "rows-3",
@@ -51,7 +51,7 @@
     {
       "glyph": "file-cog",
       "title": "Paramètres du site web",
-      "text": "Fichier › Paramètres du site web… définit le **Titre du site**, son adresse, sa description, l’**Image de partage** pour l’aperçu des liens, le **Favicon** et la langue. Ces données figurent dans chaque page exportée pour que le site s’affiche correctement dans les résultats de recherche et les liens partagés. **Envoyer les formulaires à** fixe l’adresse de destination et la méthode, POST ou GET."
+      "text": "Fichier › Paramètres du site web… définit le **Titre du site**, l’adresse du site, une description, l’**Image d’aperçu pour le partage** des liens, l’**Icône du site** et la langue. L’exportation les écrit dans chaque page, pour que votre site s’affiche correctement dans les résultats de recherche et les liens partagés. **Envoyer les formulaires à** définit leur destination. Pour une adresse web, choisissez POST ou GET."
     },
     {
       "glyph": "sun-moon",
@@ -78,8 +78,8 @@
     {
       "h2": "Enregistrement et exportation",
       "paragraphs": [
-        "Le dossier du site est un ZIP avec `index.html`, les autres pages, CSS et JavaScript partagés, variables de design, polices et images utilisées. Les liens entre fichiers sont relatifs : le site fonctionne après extraction. Un README décrit les pages pour un développeur ou un agent IA.",
-        "Le fichier HTML unique contient tous les styles, scripts, polices et images. Chaque page devient une section, et les liens entre pages des liens internes au fichier.",
+        "Le dossier du site est un ZIP avec `index.html`, les autres pages, les CSS et JavaScript partagés, les variables de design, ainsi que les images et les polices qu’il peut inclure. Les liens entre fichiers sont relatifs : le site fonctionne après extraction. Un README décrit les pages pour un développeur ou un agent IA.",
+        "Le fichier HTML unique contient les styles, les scripts, les images et les polices qu’il peut incorporer. Certaines polices devront peut-être être installées. Chaque page devient une section, et les liens entre pages deviennent des liens internes au fichier.",
         "L’option **Projet Astro** (sous Pour les développeurs) exporte le même site sous forme de projet Astro : un fichier `.astro` par page, un fichier JSON par page pour en modifier les textes, le CSS dans `src/styles/` et les images, polices et scripts dans `public/`. Exécutez `npm install` puis `npm run dev` pour travailler sur le projet, et `npm run build` pour générer un site statique.",
         "Une page exportée est dimensionnée par CSS dès le premier affichage : elle ne saute pas à l’exécution d’un script. Les pages en mise en page automatique se réorganisent ; les autres s’adaptent à la fenêtre par mise à l’échelle. Cochez **Disposition exacte** pour une exportation pixel pour pixel."
       ]
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "Les formulaires envoient-ils des données quelque part ?",
-      "a": "Uniquement à l’adresse que vous choisissez. Dans Fichier › Paramètres du site web…, **Envoyer les formulaires à** accepte une adresse web ou une adresse `mailto:` et une méthode, POST ou GET. Les formulaires exportés envoient les données à cette adresse. Sans adresse, rien n’est envoyé. GladOffice n’exploite pas de service de formulaires et l’éditeur lui-même n’envoie jamais de formulaire."
+      "a": "Uniquement là où vous les envoyez. Dans Fichier › Paramètres du site web…, **Envoyer les formulaires à** accepte une adresse web (POST ou GET) ou une adresse `mailto:` (POST uniquement). Sans adresse, les formulaires n’envoient rien. GladOffice n’exploite pas de service de formulaires et l’éditeur lui-même n’envoie jamais de formulaire."
     },
     {
       "q": "Puis-je concevoir des écrans d’application mobile ?",

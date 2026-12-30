@@ -4,13 +4,15 @@
 // fits the width and Ctrl/⌘+Alt+1 is 100 %, by key or key code so they work on any
 // layout; a field keeps them. Music, the image editor and SVG share it, loaded with the
 // zoom group (svelte/ZoomGroup.svelte re-exports it), so no editor's first open grows.
+import { isComposing } from './composing'
 import { isEditableTarget } from './editable-target'
 
 export type ZoomKey = 'in' | 'out' | 'fit' | 'fitWidth' | 'actual'
 
 /** the zoom a key press asks for, or undefined (not a zoom key, or pressed in a field) */
 export function zoomKey(event: KeyboardEvent): ZoomKey | undefined {
-  if (!(event.ctrlKey || event.metaKey) || isEditableTarget(event.target)) return undefined
+  if (!(event.ctrlKey || event.metaKey) || isComposing(event) || isEditableTarget(event.target))
+    return undefined
   const { key, code } = event
   if (event.altKey) {
     if (code === 'Digit1' || code === 'Numpad1') return 'actual'

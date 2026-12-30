@@ -888,6 +888,19 @@ describe('browser platform', () => {
     expect(await platform.autosave.get(file().id)).toEqual(file())
   })
 
+  it('says that a file the browser cannot lock is in use', async () => {
+    const { handle } = mockHandle()
+    const locked = new DOMException('Failed to create swap file', 'NoModificationAllowedError')
+    handle.createWritable = vi.fn().mockRejectedValue(locked)
+    const platform = createPlatform({
+      storage: fixture().storage,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    await expect(platform.files.save(file(), { saveAs: true })).rejects.toMatchObject({
+      code: 'file-in-use',
+    })
+  })
+
   it('does not misreport interrupted writes or storage aborts as user cancellation', async () => {
     const { storage } = fixture()
     const { handle, writer } = mockHandle()

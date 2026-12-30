@@ -89,7 +89,7 @@ export async function solveGoalSeek(
   /** the sheet both cells are on; the active sheet when omitted (the dialog) */
   sheet?: UniverWorksheet,
   /** an AI plan's: `write` throws once the user edited the workbook during a recalculation */
-  run?: { write(apply: () => void): void; ifAlone(write: () => void): boolean },
+  run?: { write(apply: () => void): void; takeBack(write: () => void): void },
 ): Promise<GoalSeekResult> {
   const worksheet = sheet ?? runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
   if (!worksheet) throw new Error(t('appNoActiveSheet'))
@@ -117,7 +117,7 @@ export async function solveGoalSeek(
   const restore = async (): Promise<void> => {
     if (changingRange.getValue() !== guess) return
     const back = put(originalRaw == null ? { v: null } : original)
-    await mutateAndAwaitRecalc(runtime, () => void (run?.ifAlone(back) || back()))
+    await mutateAndAwaitRecalc(runtime, () => (run ? run.takeBack(back) : back()))
   }
 
   /// NaN when the formula errors for this guess (#DIV/0! mid-solve is

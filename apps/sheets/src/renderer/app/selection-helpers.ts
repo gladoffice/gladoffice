@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { RefObject, Dispatch, SetStateAction } from 'react'
+import { lazySheetScreenExtent } from '../file-cells'
 import {
   type ActiveWorkbook,
   type UniverWorksheet,
-  lazySheetScreenExtent,
   type UniverRuntime,
   type LazyWorkbookState,
 } from '../univer-state'

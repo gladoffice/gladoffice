@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { UTCTime } from 'asn1js';
 import * as pki from 'pkijs';
 import type { PdfDocument } from '../pdfium/document';
 import { verifySignatures, type SignatureReport } from './verify';
@@ -14,6 +15,7 @@ import {
 import { readValidationData } from './ltv';
 import { sameBytes as equalBytes } from '@gladoffice/platform/same-bytes';
 
+const SIGNING_TIME = '1.2.840.113549.1.9.5';
 // Any purpose, email protection, document signing, Microsoft document signing, Adobe
 // Authentic Documents Trust: the purposes PDF readers accept for a document signature.
 const DOCUMENT_PURPOSES = [
@@ -95,6 +97,9 @@ export async function verifySignaturesDetailed(
       let date = new Date();
       let tsa: Awaited<ReturnType<typeof verifyTimestamp>> | undefined;
       const signer = cms.signerInfos[0]!;
+      const claimed = signer.signedAttrs?.attributes.find((a) => a.type === SIGNING_TIME);
+      // the quick check reads it for RSA only
+      report.signingTime ??= (claimed?.values[0] as UTCTime | undefined)?.toDate();
       const stamps =
         signer.unsignedAttrs?.attributes.filter((a) => a.type === TIMESTAMP_ATTRIBUTE) ?? [];
       if (stamps.length) {

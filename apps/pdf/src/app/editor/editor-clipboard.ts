@@ -8,9 +8,7 @@ interface EditorClipboardCallbacks {
   /** Cut the picture chosen without any text. */
   cutPicture: () => Promise<void>;
   /** Text of the selected runs, or null when the selection carries none. */
-  getSelectedText: () => string | null;
-  /** Delete the selected runs: their text is on the clipboard, a picture beside them is not. */
-  deleteText: () => void;
+  getSelectedText: () => { text: string; deleteText: () => void } | null;
   insertPastedText: (text: string, stripFormatting: boolean) => void;
 }
 
@@ -132,18 +130,18 @@ export function listenEditorClipboard(cbs: EditorClipboardCallbacks): () => void
     // A caret inside a run (or in Find/Replace/password) keeps native
     // copy/cut over its own text.
     if (isFocusInContentEditable()) return;
-    const text = cbs.getSelectedText();
-    if (text === null) {
+    flushPending();
+    const copy = cbs.getSelectedText();
+    if (!copy) {
       if (key === 'x') void cbs.cutPicture();
       return;
     }
-    flushPending();
     const restoreTo = document.activeElement as HTMLElement | null;
     sinkCutObserved = false;
     // Deliberately NOT preventDefault: the browser's own copy/cut of the
     // sink's selection is what reaches the system clipboard.
     const sink = ensureSink();
-    sink.value = text;
+    sink.value = copy.text;
     sink.focus({ preventScroll: true });
     sink.select();
     scheduleRelease(() => {
@@ -152,7 +150,7 @@ export function listenEditorClipboard(cbs: EditorClipboardCallbacks): () => void
       releaseSink(restoreTo);
       window.getSelection()?.removeAllRanges();
       // Only destroy the selection once the text is safely on the clipboard.
-      if (key === 'x' && clipboardWritten) cbs.deleteText();
+      if (key === 'x' && clipboardWritten) copy.deleteText();
     });
   }
 

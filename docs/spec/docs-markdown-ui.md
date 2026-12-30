@@ -15,8 +15,10 @@ equations. No second Markdown parser or second DOCX converter is introduced.
 
 Supported edited round trips retain heading levels, bold/italic/strike/inline code,
 links, bullet and ordered lists, nested list items and continuation paragraphs, ordered starts,
+including Word exports (`Word keeps separate ordered starts and nested starts`),
 blockquote content, fenced code and its language, dividers, GFM tables, image
-references, embedded raster images and supported LaTeX formulas. Every path through the
+references, embedded raster images and supported LaTeX formulas. Code keeps its fence inside the bold,
+italic or link around it (`code keeps its fence inside the marks beside it`). Every path through the
 shared editor (Docs, Code & Text's Word export, the CLI, e-book to Word) finds `$…$` with
 the strict rule of `math-syntax.ts` that the Code & Text preview uses, so `$5 and $10` and
 `Save $5 (20% off), now $20` stay text; text that would read as a formula when written
@@ -48,7 +50,8 @@ relative image references remain inert and are never fetched. The editor shows
 their existing alt-text fallback; saving retains the authored reference. A link around a
 picture (`[![Build](badge.svg)](https://…)`, most READMEs' badges) stays on the picture, as a mark
 of its node, in every conversion of the shared parser: a save writes it back, HTML has it, and in
-Word the alt text of a picture that is not embedded carries it. Text and a picture in one link
+Word the alt text of a picture that is not embedded carries it.
+This includes table cells (`table links and badge destinations survive Word`). Text and a picture in one link
 save as links beside each other with the same address. Embedded
 PNG/JPEG/GIF images use a data-only loader. New image bytes export as data URLs.
 

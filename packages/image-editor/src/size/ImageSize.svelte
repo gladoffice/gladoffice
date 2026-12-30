@@ -153,5 +153,7 @@
   .pe-size :is(label, .pe-field) span {
     flex: 1;
     min-width: 72px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 </style>

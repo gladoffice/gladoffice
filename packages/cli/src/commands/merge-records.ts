@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Mail merge over records (docs/spec/cli-merge.md): repeating table rows over an array
 // field, one Word document of a section per record, and the file names of --split.
+import { MERGE_FIELD as PLACEHOLDER } from '@gladoffice/platform/text'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { tagAttributes } from '@gladoffice/ooxml-repair/opc'
+import { tagAttributes, withoutFallbacks } from '@gladoffice/ooxml-repair/opc'
 import { CliError, EXIT } from '../result'
 
 /** a record's array fields by their dotted key (`items`, `order.lines`) */
@@ -29,26 +30,33 @@ function entryText(entry: unknown, field: string): string {
   return String(v).replace(/\0/g, '')
 }
 
-const PLACEHOLDER = /\{\{\s*([\w.-]+)\s*\}\}/g
 const ROW = /<tr\b[^>]*>[\s\S]*?<\/tr>/g
 
 /**
  * A table's HTML with every row that names an array field (`{{items.name}}`) repeated once
  * per entry of the longest array it names, each copy filled from its entry; an empty array
- * removes the row. Other placeholders are left for the ordinary fill.
+ * removes the row. Fill scalar fields in the same pass so entry text stays literal.
  */
-export function expandRows(html: string, arrays: Arrays): string {
-  if (!arrays.size) return html
+export function expandRows(
+  html: string,
+  arrays: Arrays,
+  scalar: (match: string, key: string) => string,
+  expanded: Map<string, number>,
+): string {
   return html.replace(ROW, (row) => {
-    const named = [...row.matchAll(PLACEHOLDER)]
-      .map((m) => arrayField(m[1]!, arrays)?.array)
-      .filter((a): a is string => !!a)
-    if (!named.length) return row
+    const named: string[] = []
+    for (const [match, key] of row.matchAll(PLACEHOLDER)) {
+      const field = arrayField(key!, arrays)
+      if (!field) continue
+      named.push(field.array)
+      expanded.set(match, (expanded.get(match) ?? 0) + 1)
+    }
+    if (!named.length) return row.replace(PLACEHOLDER, scalar)
     const count = Math.max(...named.map((a) => arrays.get(a)!.length))
     return Array.from({ length: count }, (_, i) =>
       row.replace(PLACEHOLDER, (m, key: string) => {
         const at = arrayField(key, arrays)
-        if (!at) return m
+        if (!at) return scalar(m, key)
         return escapeMarkup(entryText(arrays.get(at.array)![i], at.field)).replace(/\n/g, '<br>')
       }),
     ).join('')
@@ -81,11 +89,58 @@ function splitSection(body: string): [content: string, section: string] {
 export function joinDocx(copies: readonly Uint8Array[]): Uint8Array {
   const parts = unzipSync(copies[0]!)
   const xml = strFromU8(parts['word/document.xml']!)
+  const extras = Object.keys(parts).filter((path) =>
+    /^word\/(?:footnotes|endnotes|comments(?:Extended|Ids|Extensible)?)\.xml$/.test(path),
+  )
+  const additions = new Map(extras.map((path) => [path, [] as string[]]))
+  const used = new Set<number>()
+  const decimal =
+    /(<w:(?:footnote|endnote|comment)(?:Reference|RangeStart|RangeEnd)?\b[^>]*?\bw:id=["']|<w:id\b[^>]*?\bw:val=["'])(-?\d+)/g
+  const hex = /(\b(?:w14|w15|w16cid|w16cex):(?:paraId(?:Parent)?|durableId)=["'])([\da-f]+)/gi
+  for (const source of [xml, ...extras.map((path) => strFromU8(parts[path]!))]) {
+    for (const m of source.matchAll(decimal)) used.add(Number(m[2]))
+    for (const m of source.matchAll(hex)) used.add(parseInt(m[2]!, 16))
+  }
+  let next = 1
   const bodies = copies.map((bytes, i) => {
-    const doc = i === 0 ? xml : strFromU8(unzipSync(bytes)['word/document.xml']!)
-    const body = BODY.exec(doc)?.[1] ?? ''
-    return i === 0 ? body : ownIds(body, i)
+    if (!i) return BODY.exec(xml)?.[1] ?? ''
+    const files = unzipSync(bytes)
+    const ids = new Map<string, string>()
+    function replace(head: string, id: string, base: number) {
+      const key = base + ':' + id.toUpperCase()
+      if (!ids.has(key)) {
+        while (used.has(next)) next++
+        ids.set(
+          key,
+          (next++)
+            .toString(base)
+            .toUpperCase()
+            .padStart(base === 16 ? 8 : 1, '0'),
+        )
+      }
+      return head + ids.get(key)
+    }
+    const remap = (text: string) =>
+      text
+        .replace(decimal, (_, head, id) => replace(head, id, 10))
+        .replace(hex, (_, head, id) => replace(head, id, 16))
+    for (const path of extras) {
+      const source = strFromU8(files[path]!)
+      const entries = /<[\w:]+\b[^>]*>([\s\S]*)<\//.exec(source)?.[1] ?? ''
+      // Word keeps one separator and continuation separator for the whole document.
+      const content = entries.replace(
+        /<w:(footnote|endnote)\b[^>]*\bw:type=["'](?:separator|continuationSeparator|continuationNotice)["'][^>]*?(?:\/>|>[\s\S]*?<\/w:\1>)/g,
+        '',
+      )
+      additions.get(path)!.push(remap(content))
+    }
+    return remap(ownIds(BODY.exec(strFromU8(files['word/document.xml']!))?.[1] ?? '', i))
   })
+  for (const [path, entries] of additions) {
+    const original = strFromU8(parts[path]!)
+    const end = original.lastIndexOf('</')
+    parts[path] = strToU8(original.slice(0, end) + entries.join('') + original.slice(end))
+  }
   // a template section that runs on (continuous, next column) would not start the next
   // record on a new page; no type is Word's next page
   const section = (splitSection(bodies[0]!)[1] || '<w:sectPr/>').replace(
@@ -113,10 +168,8 @@ export function joinDocx(copies: readonly Uint8Array[]): Uint8Array {
 function sharedBookmark(body: string): void {
   const names = new Set<string>()
   const ids = new Set<string>()
-  // a text box's VML fallback repeats its choice's bookmarks; Word reads one of the two
-  // (an empty one, `<mc:Fallback/>`, skipped at once: no search for a close tag)
-  const read = body.replace(/<mc:Fallback\b(?:[^>]*\/>|[\s\S]*?<\/mc:Fallback>)/g, '')
-  for (const [tag] of read.matchAll(/<w:bookmarkStart\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
+  const starts = /<w:bookmarkStart\b(?:[^>"']|"[^"]*"|'[^']*')*>/g
+  for (const [tag] of withoutFallbacks(body).matchAll(starts)) {
     const attributes = tagAttributes(tag)
     const name = attributes.get('w:name') ?? ''
     const id = attributes.get('w:id') ?? ''
@@ -149,7 +202,7 @@ function ownIds(body: string, copy: number): string {
  * before its extension.
  */
 export function splitName(pattern: string, n: number, field: (key: string) => string): string {
-  const named = /\{n\}|\{\{\s*[\w.-]+\s*\}\}/.test(pattern)
+  const named = pattern.includes('{n}') || pattern.search(PLACEHOLDER) >= 0
   if (!named) return pattern.replace(/(\.[^./\\]+)?$/, (ext) => `-${n}${ext}`)
   return pattern.replace(/\{n\}/g, String(n)).replace(
     PLACEHOLDER,

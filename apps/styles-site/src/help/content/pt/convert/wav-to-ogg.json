@@ -41,7 +41,7 @@
       "text": "O som é reamostrado para 48 kHz."
     },
     {
-      "text": "WAV mono vira estéreo; WAV com mais de dois canais mantém os dois primeiros."
+      "text": "WAV mono vira estéreo. O som surround é mixado para estéreo."
     },
     {
       "text": "O som interno é Opus, não Vorbis: confira se o motor de jogos ou reprodutor reproduz Ogg Opus."

@@ -2,6 +2,7 @@
 // The sequences of effects a click on an object starts (docs/spec/pptx-mapping.md, Animations,
 // Triggers). The engine reads and writes the main sequence only: one is read as if it were the
 // main one, and written at the end of the main one, then moved out of it.
+import { lcs } from '@gladoffice/platform/lcs'
 import { pruneTimingForSpids, type Slide } from '@gladoffice/pptx-engine'
 import { normalizedTimingXml, slideTiming, span, type Span } from './media-timing'
 
@@ -78,10 +79,109 @@ function rewritten(
   return out
 }
 
-/** marks a held sequence's shape ids, which the engine's clean-up after a deletion then passes by */
-const HELD = '<p:spTgt kept="" spid="'
+/** a held sequence's shape ids by another name: the engine then neither cleans the sequence up
+ * after a deletion nor takes it for one of its own, which it would write again or drop */
+const HELD = '<p:spTgt held="'
 /** no shape's id: an effect on a shape that is gone has it until it goes too */
 const GONE = 2 ** 32 - 1
+
+const paragraphs = (xml: string) => xml.split(/<a:p[\s/>]/).slice(1)
+
+/** How many paragraphs with words the shape `spid`, whose XML is `xml`, has that no effect names;
+ * 0 when it does not build by paragraph. One `animated` in the model and by nothing here lost its
+ * effects with its paragraphs, in an earlier save. */
+export function unplayedParagraphs(
+  { bodySuffix }: Slide,
+  spid: number,
+  xml: string,
+  animated: boolean,
+): number {
+  const target = new RegExp(
+    `<p:spTgt (?:spid|held)="${spid}"\\s*>\\s*<p:txEl>\\s*<p:pRg st="(\\d+)" end="(\\d+)"`,
+    'g',
+  )
+  const played = [...bodySuffix.matchAll(target)].map((m) => [Number(m[1]), Number(m[2])] as const)
+  const lost = animated && !bodySuffix.includes(`<p:spTgt spid="${spid}"`)
+  if (!played.length && !lost) return 0
+  return paragraphs(xml).filter(
+    (p, i) => /<a:t>[^<]/.test(p) && !played.some(([st, end]) => st <= i && i <= end),
+  ).length
+}
+
+/** Which paragraph of `now` each one of `was` is: the one with its words, also moved, else the
+ * one typed in its place; none when it is gone. `guessed`: those of which some are gone and the
+ * others typed anew, which only their places tell apart. */
+function paragraphsNow(
+  was: string,
+  now: string,
+): { to: (number | undefined)[]; guessed: number[] } {
+  const [before, after] = [was, now].map((xml) =>
+    paragraphs(xml).map((p) => [...p.matchAll(/<a:t>([^<]*)/g)].map((m) => m[1]).join('')),
+  ) as [string[], string[]]
+  const to = before.map((): number | undefined => undefined)
+  const free = new Set(after.keys())
+  const pair = (i: number, j: number | undefined) => {
+    if (j !== undefined && free.delete(j)) to[i] = j
+  }
+  for (const [i, j] of lcs(before, after)) pair(i, j)
+  for (const [i, words] of before.entries())
+    if (words && to[i] === undefined)
+      pair(
+        i,
+        [...free].find((j) => after[j] === words),
+      )
+  const open = [...before.keys()].filter((i) => before[i] && to[i] === undefined)
+  const typed = [...free].filter((j) => after[j]).length
+  const guessed = typed && typed < open.length ? open : []
+  let last = -1
+  for (const i of before.keys()) {
+    // its neighbours may have changed places around it
+    if (to[i] === undefined) pair(i, free.has(last + 1) ? last + 1 : i)
+    last = to[i] ?? last
+  }
+  return { to, guessed }
+}
+
+/** The effects on paragraphs of shape `spid`, from `was` to `now`, go with their paragraphs.
+ * Returns whether it is sure whose each effect is. */
+export function moveParagraphEffects(
+  slide: Slide,
+  spid: number,
+  [was, now]: [string, string],
+): boolean {
+  const { to, guessed } = paragraphsNow(was, now)
+  const own = `(<p:spTgt (?:spid|held)=")${spid}"`
+  const target = new RegExp(`${own}(\\s*>\\s*<p:txEl>\\s*<p:pRg )st="(\\d+)" end="(\\d+)"`, 'g')
+  const sure = ![...slide.bodySuffix.matchAll(target)].some(([, , , st, end]) =>
+    guessed.some((i) => Number(st) <= i && i <= Number(end)),
+  )
+  const body = slide.bodySuffix.replace(/<p:timing>.*?<\/p:timing>/gs, (timing) => {
+    const marked = timing.replace(target, (_, head: string, rest: string, st, end) => {
+      const there = to.slice(Number(st), Number(end) + 1).filter((at) => at !== undefined)
+      return there.length
+        ? `${head}${spid}"${rest}st="${Math.min(...there)}" end="${Math.max(...there)}"`
+        : `${head}${GONE}"${rest}st="${st}" end="${end}"`
+    })
+    if (marked === timing) return timing
+    // an effect goes whole, with what it does to the shape around its paragraph (dim after)
+    const bodySuffix = marked
+      .split(/(?=<p:cTn\b[^>]*\bpresetClass=|<p:(?:next|prev)CondLst\b|<p:seq\b)/)
+      .map((effect) =>
+        effect.includes(`="${GONE}"`)
+          ? effect.replace(new RegExp(own, 'g'), (_, head) => `${head}${GONE}"`)
+          : effect,
+      )
+      .join('')
+    const one = { ...slide, bodySuffix }
+    pruneTimingForSpids(one, new Set([GONE]))
+    // with the last effect of its group, a build entry goes too
+    const keys = (xml: string) => new Set(effectKeys(xml.replaceAll(HELD, '<p:spTgt spid="')))
+    const [before, left] = [keys(timing), keys(one.bodySuffix)]
+    return withoutBuilds(one.bodySuffix, (key) => before.has(key) && !left.has(key))
+  })
+  if (body !== slide.bodySuffix) slide.bodySuffix = settledTiming(body, 'mainSeq')
+  return sure
+}
 
 /** the slide's sequences that are not held: those of the model */
 const notHeld = (body: string) => triggerSequences(body).filter((s) => !s.xml.includes(HELD))
@@ -110,26 +210,36 @@ const BUILDS = /<p:(bldP|bldGraphic)\b(?:[^>]*\/>|[^>]*>[\s\S]*?<\/p:\1>)/g
 const buildKey = (xml: string, spid = /\bspid="(\d+)"/.exec(xml)?.[1]) =>
   `${spid} ${/\bgrpId="(\d+)"/.exec(xml)?.[1]}`
 
-/** `body` with the build entries its kept sequences had in `before`: a timing written again has
- * only those of the model's effects */
+/** the keys of the effects in `xml` */
+const effectKeys = (xml: string) =>
+  xml
+    .split(/(?=<p:cTn\b[^>]*\bpresetClass=)/)
+    .slice(1)
+    .map((effect) => buildKey(effect))
+
+const withoutBuilds = (xml: string, gone: (key: string) => boolean) =>
+  xml
+    .replace(BUILDS, (entry) => (gone(buildKey(entry)) ? '' : entry))
+    .replace(/<p:bldLst>\s*<\/p:bldLst>/, '')
+
+/** `body` with the build entries its kept sequences had in `was`, for the effects still there: a
+ * timing written again has only those of the model's effects, one not written again has all */
 function withBuilds(
   body: string,
-  before: string,
+  was: { body: string; ours: readonly number[] },
   ours: readonly number[],
   shapesOf: (spid: number) => readonly number[],
 ): string {
+  const before = was.body
   const timing = slideTiming(body)
   const old = slideTiming(before)
   if (!timing || !old) return body
-  const xml = body.slice(timing.start, timing.end)
-  const played = new Set(
-    keptIn(body, ours).flatMap((s) =>
-      s.xml
-        .split(/(?=<p:cTn\b[^>]*\bpresetClass=)/)
-        .slice(1)
-        .map((effect) => buildKey(effect)),
-    ),
+  const there = new Set(effectKeys(body))
+  const gone = new Set(
+    keptIn(before, was.ours).flatMap((s) => effectKeys(s.xml).filter((key) => !there.has(key))),
   )
+  const xml = withoutBuilds(body.slice(timing.start, timing.end), (key) => gone.has(key))
+  const played = new Set(keptIn(body, ours).flatMap((s) => effectKeys(s.xml)))
   for (const [entry] of xml.matchAll(BUILDS)) played.delete(buildKey(entry))
   const missing = [...before.slice(old.start, old.end).matchAll(BUILDS)].flatMap(([entry]) => {
     const spid = String(shapesOf(Number(/\bspid="(\d+)"/.exec(entry)?.[1]))[0])
@@ -137,10 +247,11 @@ function withBuilds(
       ? entry.replace(/\bspid="\d+"/, () => `spid="${spid}"`)
       : []
   })
-  if (!missing.length) return body
-  const added = xml.includes('</p:bldLst>')
-    ? xml.replace('</p:bldLst>', (end) => missing.join('') + end)
-    : xml.replace('</p:tnLst>', (end) => `${end}<p:bldLst>${missing.join('')}</p:bldLst>`)
+  const added = !missing.length
+    ? xml
+    : xml.includes('</p:bldLst>')
+      ? xml.replace('</p:bldLst>', (end) => missing.join('') + end)
+      : xml.replace('</p:tnLst>', (end) => `${end}<p:bldLst>${missing.join('')}</p:bldLst>`)
   return body.slice(0, timing.start) + added + body.slice(timing.end)
 }
 
@@ -158,7 +269,7 @@ export function releaseSequences(
   const ours = triggerIds(slide)
   const before = normalizedTimingXml(was.body)
   let split = false
-  slide.bodySuffix = slide.bodySuffix.replace(/<p:spTgt kept="" spid="(\d+)/g, (_, spid) => {
+  slide.bodySuffix = slide.bodySuffix.replace(/<p:spTgt held="(\d+)/g, (_, spid) => {
     const shapes = shapesOf(Number(spid))
     split ||= shapes.length > 1
     return `<p:spTgt spid="${shapes[0] ?? GONE}`
@@ -167,17 +278,17 @@ export function releaseSequences(
   const same = slide.bodySuffix === before
   slide.bodySuffix = same
     ? was.body
-    : withBuilds(settledTiming(slide.bodySuffix), before, ours, shapesOf)
+    : withBuilds(settledTiming(slide.bodySuffix), { ...was, body: before }, ours, shapesOf)
   slide.structureDirty = true
   return !same && (split || effectsIn(slide.bodySuffix, ours) < effectsIn(before, was.ours))
 }
 
 /**
- * The body once its timing is written: no sequence and no timing that holds nothing, and one
- * version of it where the file had two (`mc:AlternateContent`) and nothing left in it needs a
- * newer PowerPoint.
+ * The body once its timing is written: no sequence (of the kind `node`) and no timing that holds
+ * nothing, and one version of it where the file had two (`mc:AlternateContent`) and nothing left
+ * in it needs a newer PowerPoint.
  */
-function settledTiming(body: string): string {
+function settledTiming(body: string, node = 'Seq'): string {
   const timing = slideTiming(body)
   if (!timing) return body
   const versions = [
@@ -191,7 +302,7 @@ function settledTiming(body: string): string {
   const xml = body
     .slice(timing.start, timing.end)
     .replace(/<p:seq\b(?:(?!<\/p:seq>).)*<\/p:seq>/gs, (seq) =>
-      /<p:childTnLst>\s*<\/p:childTnLst>|<p:childTnLst\/>/.test(seq) ? '' : seq,
+      seq.includes(`${node}"`) && /<p:childTnLst(?:>\s*<\/p:childTnLst|\/)>/.test(seq) ? '' : seq,
     )
   // the first version is gone with its last effect: the one for older versions goes too
   const stale = versions && body.slice(versions.start, timing.start).includes('<mc:Fallback')

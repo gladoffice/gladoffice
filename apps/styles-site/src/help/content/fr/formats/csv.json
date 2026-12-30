@@ -54,7 +54,7 @@
     {
       "h2": "Comment GladOffice enregistre un CSV",
       "paragraphs": [
-        "Enregistrer réécrit le fichier en CSV : les valeurs affichées de la feuille active, avec le séparateur, le jeu de caractères et les fins de ligne qu’avait le fichier. Si un nouveau caractère n’entre pas dans ce jeu de caractères, le fichier passe en UTF-8 et un avis le signale. Un nouveau CSV créé depuis un autre format est en UTF-8 avec marque d’ordre des octets et fins de ligne Windows, correctement lues par Excel. Si le classeur contient plus que des valeurs simples (formules, mise en forme, autres feuilles), l’application demande d’abord s’il faut garder CSV ou enregistrer en `.xlsx`.",
+        "Enregistrer réécrit le fichier en CSV : les cellules inchangées comme elles étaient écrites et les cellules modifiées comme elles s’affichent, avec le séparateur, le jeu de caractères et les fins de ligne qu’avait le fichier. Si un nouveau caractère n’entre pas dans ce jeu de caractères, le fichier passe en UTF-8 et un avis le signale. Un nouveau CSV créé depuis un autre format est en UTF-8 avec marque d’ordre des octets et fins de ligne Windows, correctement lues par Excel. Si le classeur contient plus que des valeurs simples (formules, mise en forme, autres feuilles), l’application demande d’abord s’il faut garder CSV ou enregistrer en `.xlsx`.",
         "Données › À partir d’un fichier texte/CSV importe un CSV dans la sélection active d’un autre classeur, jusqu’à 50,000 cellules."
       ]
     }
@@ -66,7 +66,7 @@
     },
     {
       "app": "text",
-      "text": "Via Fichier › Ouvrir avec › Code et texte : modifie le texte brut à côté d’un aperçu tabulaire des 2,000 premières lignes (CSV à points-virgules compris), lit les anciens encodages comme Windows-1252 ou Shift-JIS et convertit en JSON, YAML ou XML avec Fichier › Enregistrer sous…. Voir [CSV en JSON](convert/csv-to-json)."
+      "text": "Via Fichier › Ouvrir avec › Code et texte : modifie le texte brut à côté d’un aperçu tabulaire de 2 000 lignes ou 100 000 cellules au maximum (CSV à points-virgules compris), lit les anciens encodages comme Windows-1252 ou Shift-JIS et convertit en JSON, YAML ou XML avec Fichier › Enregistrer sous…. Voir [CSV en JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

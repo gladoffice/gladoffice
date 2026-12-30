@@ -51,7 +51,7 @@
           "text": "为了让应用保持小巧，GladOffice没有内置JPEG XL解码器。"
         },
         {
-          "text": "应用不能写入JPEG XL。点“保存”会在原文件旁生成PNG文件；“文件 › 另存为”还提供JPEG、AVIF等图像格式，但不包括WebP，因为Safari不能写入WebP。"
+          "text": "应用不能写入JPEG XL。点“保存”会在原文件旁生成PNG文件；“文件 › 另存为”提供JPEG、AVIF等图像格式。如果浏览器能写入WebP，也可选择WebP。"
         },
         {
           "text": "对于JPEG XL动画，应用只打开第一帧，每个通道为8位。"

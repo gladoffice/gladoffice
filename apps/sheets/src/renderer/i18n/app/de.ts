@@ -203,8 +203,7 @@ export const de = {
   appWorkbookNotReady: 'Die Arbeitsmappe ist nicht bereit.',
   appOpenWorkbookFirst: 'Öffnen Sie zuerst eine Arbeitsmappe.',
   appOpenXlsxFirst: 'Öffnen Sie zuerst eine XLSX-Datei.',
-  appPivotCreated:
-    'PivotTable in {cell} erstellt — wird beim Speichern in die Datei geschrieben. Nach dem Speichern stehen Datenschnitte, Zeitachsen und Aktualisieren zur Verfügung.',
+  appPivotCreated: 'PivotTable in {cell} erstellt.',
   appPivotCreateFailed: 'PivotTable konnte nicht erstellt werden.',
   appPutCursorInPivot:
     'Setzen Sie den Cursor in den Ausgabebereich der zu bearbeitenden PivotTable.',
@@ -313,9 +312,9 @@ export const de = {
   appMergeClearedNoUndo:
     'Beim Verbinden bleibt nur der erste Wert erhalten. {count, plural, one {# Zelle} other {# Zellen}} geleert. Dieser Vorgang ist zu groß, um ihn rückgängig zu machen.',
   appPivotSheetNoStructural:
-    'Dieses Blatt enthält eine PivotTable — Strukturänderungen werden noch nicht unterstützt.',
+    'Eine PivotTable auf diesem Blatt würde nicht mit ihren Zellen mitwandern — hier können keine Zeilen und Spalten eingefügt oder gelöscht und keine Zellen verbunden werden. Nehmen Sie die Änderung auf einem Blatt ohne PivotTable vor, zum Beispiel in einer Kopie der Daten.',
   appPivotSourceNoStructural:
-    'Eine PivotTable liest ihre Daten aus diesem Blatt — Zeilen, Spalten und Zellen können hier nicht eingefügt oder gelöscht werden. Ändern Sie Werte direkt oder arbeiten Sie mit einer Kopie auf einem anderen Blatt.',
+    'Eine PivotTable liest ihre Daten aus diesem Blatt — Zeilen können hier eingefügt werden, Spalten und Zellen jedoch nicht, und gelöscht werden kann nichts. Ändern Sie Werte direkt oder arbeiten Sie mit einer Kopie auf einem anderen Blatt.',
   appSaveErrPivotSourceShift:
     'Eine PivotTable liest ihre Daten aus einem Blatt, in dem Zeilen oder Spalten eingefügt oder gelöscht wurden — das lässt sich nicht speichern. Machen Sie diese Änderungen rückgängig und speichern Sie dann.',
   appSaveSerializeFailed:
@@ -337,7 +336,7 @@ export const de = {
   appMergeOverTable:
     'Die Auswahl überschneidet sich mit einer Excel-Tabelle — das Verbinden von Zellen in einer Tabelle wird noch nicht unterstützt.',
   appTableFilterNoEdit:
-    'Der Filter dieses Blatts gehört zu einer Excel-Tabelle — seine Bearbeitung kann noch nicht gespeichert werden.',
+    'Dieser Filter gehört zu einer Excel-Tabelle — diese Änderung daran kann noch nicht gespeichert werden.',
   appAutofillStreaming:
     'Automatisches Ausfüllen in einen noch per Streaming geladenen Bereich ist noch nicht erlaubt.',
   appDvNeedsIndexed:
@@ -350,6 +349,8 @@ export const de = {
     'Die Kopie zeigt ihre Diagramme, Bilder und Formen erst, nachdem die Arbeitsmappe gespeichert und erneut geöffnet wurde, und zwar so, wie sie jetzt in der Datei sind.',
   appDuplicateScopedNames:
     'Dieses Blatt enthält blattbezogene definierte Namen — das Duplizieren wird noch nicht unterstützt.',
+  appDuplicateNeedsFullLoad:
+    'Das Duplizieren eines Blatts erfordert den Volllademodus — diese Arbeitsmappe ist zu groß und wird teilweise per Streaming geladen.',
   appMoveRowsColsUnsaved:
     'Das Verschieben ganzer Spalten kann bei importierten Arbeitsmappen noch nicht gespeichert werden — das Verschieben ganzer Zeilen wird unterstützt.',
   appNoWorkbookOpen: 'Keine Arbeitsmappe geöffnet.',
@@ -357,6 +358,12 @@ export const de = {
   appDvListFromRange: 'Liste (aus Bereich {range})',
   appDvListTooLong:
     'Die Auswahlmöglichkeiten umfassen zusammen mehr als {max} Zeichen, was Excel nicht öffnen kann. Tragen Sie sie in Zellen ein und wählen Sie diesen Bereich.',
+  appDvListChoice:
+    'In einer Excel-Liste darf eine Auswahlmöglichkeit kein Komma enthalten und nicht mit = beginnen. Tragen Sie die Auswahlmöglichkeiten in Zellen ein und wählen Sie diesen Bereich.',
+  appDvListLeftOut:
+    'Excel kann die Auswahlmöglichkeiten dieser Dropdownlisten nicht speichern, daher enthält die gespeicherte Datei dort keine: {places}. Tragen Sie die Auswahlmöglichkeiten in Zellen ein und wählen Sie diesen Bereich.',
+  appDvMultipleSaved:
+    'Eine Excel-Liste erlaubt nur eine Auswahl pro Zelle, daher wurden diese als gewöhnliche Dropdownlisten gespeichert: {places}.',
   appDvMessageTooLong:
     'Die Meldung kann wie in Excel {max} Zeichen enthalten. Der Rest wird nicht übernommen.',
   appRuleBrokenRef: 'Ungültiger Bezug (#REF!) — diese Regel kann nie greifen',
@@ -391,8 +398,12 @@ export const de = {
   appPictureBadType: 'Nur PNG-, JPEG- oder GIF-Bilder werden unterstützt.',
   appPictureInserted: 'Bild eingefügt — wird beim Speichern in die Datei geschrieben (⌘S).',
   appTableNeedsRows: 'Eine Tabelle benötigt eine Kopfzeile plus mindestens eine Datenzeile.',
+  appTableTotalsRow: 'Die Ergebniszeile einer Tabelle kann nicht gelöscht oder verschoben werden.',
+  appTableMoveAcrossSheets:
+    'Sheets kann diese Tabelle nicht auf ein anderes Blatt verschieben. Verwenden Sie „Kopieren“, um die ursprüngliche Tabelle zu behalten.',
   appTableTooWide: 'Eine Tabelle kann höchstens 1.000 Spalten umfassen.',
-  appTableNameUsed: 'Der Tabellenname „{name}“ wurde in dieser Sitzung bereits verwendet.',
+  appTableNameUsed:
+    'In dieser Arbeitsmappe gibt es bereits eine Tabelle oder einen Namen „{name}“.',
   appTableOverlapsSession:
     'Der Bereich überschneidet sich mit der in dieser Sitzung erstellten Tabelle „{name}“.',
   appTableOverlapsFilter:
@@ -422,7 +433,7 @@ export const de = {
     'Die PivotTable-Ausgabe würde sich mit einer vorhandenen PivotTable auf dem Zielblatt überschneiden.',
   appPivotOverlapSession:
     'Die PivotTable-Ausgabe würde sich mit der in dieser Sitzung erstellten PivotTable „{name}“ überschneiden.',
-  appPivotNameUsed: 'Der PivotTable-Name „{name}“ wurde in dieser Sitzung bereits verwendet.',
+  appPivotNameUsed: 'In dieser Arbeitsmappe gibt es bereits eine PivotTable „{name}“.',
   appActiveCellFallback: 'die aktive Zelle',
   appFormulaStartsEquals: 'Eine Formel beginnt mit „=“.',
   appUnbalancedParens: 'Klammern nicht paarweise geschlossen — vervollständigen Sie die Argumente.',
@@ -520,6 +531,10 @@ export const de = {
   appSortedCustom: 'Nach Ihren benutzerdefinierten Ebenen sortiert.',
   appDedupeNeedsFullLoad:
     'Das Entfernen von Duplikaten erfordert den Volllademodus — diese Arbeitsmappe ist zu groß und wird teilweise per Streaming geladen.',
+  appCellPicturesNoMove:
+    'Dabei werden nur Werte verschoben, und die in Zellen platzierten Bilder gingen verloren. Wählen Sie einen Bereich ohne diese Bilder aus.',
+  appCellPicturesNoCopy:
+    'Bilder in Zellen werden nicht kopiert. Verwenden Sie „Ausschneiden“ und „Einfügen“, um sie zu verschieben.',
   appDedupeSelectRows: 'Wählen Sie zuerst die auf Duplikate zu prüfenden Zeilen aus.',
   appNoDuplicates: 'Keine doppelten Zeilen in der Auswahl gefunden.',
   appDuplicatesRemoved: '{count} doppelte Zeile(n) entfernt.',
@@ -639,6 +654,8 @@ export const de = {
     'Bearbeitete Kommentarthreads wurden als Notizen gespeichert, ohne Datumsangaben und die Markierung „Erledigt“: {count}',
   appFormulaTooLong:
     'Excel erlaubt höchstens 8.192 Zeichen in einer Formel. Diese wurde nicht eingegeben.',
+  appFormulaNoTable:
+    'Eine Spalte in [ ] braucht hier den Namen ihrer Tabelle, wie in Items[@Cost]. Die Formel wurde als Text eingegeben.',
   appCellTextCut:
     'Excel fasst höchstens 32.767 Zeichen in einer Zelle. Der Text wurde dort abgeschnitten, und Formatierungen innerhalb des Textes wurden weggelassen.',
   appHfTooLong:
@@ -648,12 +665,6 @@ export const de = {
   appSaveFailed: 'Die Arbeitsmappe kann nicht gespeichert werden.',
   appCfRuleUnsaveable:
     'Diese Regel für bedingte Formatierung kann nicht in xlsx gespeichert werden — verwenden Sie einen anderen Regeltyp.',
-  appSaveErrX14Dv:
-    'Dieses Blatt enthält erweiterte (x14) Datenüberprüfung; das Bearbeiten ihrer Überprüfungsregeln wird noch nicht unterstützt.',
-  appSaveErrMultiSelectList:
-    'Mehrfachauswahl-Listenüberprüfung kann nicht in xlsx gespeichert werden — löschen Sie die Regel vor dem Speichern.',
-  appSaveErrX14Cf:
-    'Dieser Bereich enthält erweiterte (x14) bedingte Formatierung und kann vorerst nicht geändert werden.',
   appSaveErrPivotWithSheetOps:
     'Eine neu erstellte PivotTable kann nicht zusammen mit Blattverwaltungsänderungen gespeichert werden — speichern Sie zuerst die PivotTable.',
   appSaveErrPivotWithRowCol:
@@ -716,6 +727,8 @@ export const de = {
     '{count} Formeln werden live neu berechnet (Closure-Modus); der Rest der Arbeitsmappe wird bei Bedarf per Streaming geladen.',
   appRecalcPartial:
     'Formeln anhand Ihrer Bearbeitungen neu berechnet — {count} behielten zwischengespeicherte Werte (Funktionen, die dem Ersatzmodul fehlen).',
+  appHeldValues:
+    'Einige Formeln zeigen ihren Wert aus der letzten Berechnung in Excel. Excel berechnet sie neu, wenn es die gespeicherte Datei öffnet.',
   appRecalcDone: 'Formeln anhand Ihrer Bearbeitungen neu berechnet ({count} Zellen, Ersatzmodul).',
   appIndexing: '{name} wird indiziert: {rows} Zeilen bereit.',
   appStreamingRows: '{name} wird gestreamt: {rows} Zeilen verfügbar.',
@@ -760,6 +773,7 @@ export const de = {
   appTabFormulas: 'Formeln',
   appTabData: 'Daten',
   appTabReview: 'Überprüfen',
+  appRibbonTabs: 'Menübandregisterkarten',
   appRibbonCollapse: 'Menüband reduzieren',
   appRibbonExpand: 'Menüband erweitern',
   appTabView: 'Ansicht',

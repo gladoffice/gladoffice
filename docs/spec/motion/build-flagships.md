@@ -322,6 +322,8 @@ tab bar's links carry `fade-through` while the Send button's carries `shared-axi
 The `.glad` parser drops a malformed link transition and keeps the link; the validator
 reports it (an id that is not a transition, a duration outside 100–3000 ms, malformed
 params, or a transition on a web link). Run links (in a text's runs) have no transition.
+It stays on the link when the pages get new ids: a template opened or added, a page
+duplicated (`a page link keeps its transition when its page gets a new id`, `utils/pages.test.ts`).
 Decks, websites (9.5, 5) and PowerPoint ignore it. Not built: setting it in the link
 popover (it needs new UI text); templates write it.
 

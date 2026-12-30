@@ -68,6 +68,21 @@ describe('delimited save loss check on the live workbook', () => {
     expect(liveDelimitedSaveWouldLose(f.workbook, f.state)).toBe(false)
   })
 
+  it('a format the CSV opened with needs no warning, one set since does', async () => {
+    const f = await plainBook()
+    const pattern = '"£"#,##0.00'
+    Object.assign(f.state.file, { styles: [{}, { numberFormat: pattern }], textDelimiter: ',' })
+    const cell = f.workbook.getActiveSheet().getRange('A1')
+    cell.setValue({ v: 5.5, s: { n: { pattern } } })
+    expect(liveDelimitedSaveWouldLose(f.workbook, f.state)).toBe(false)
+    // a workbook saved as CSV loses its formats
+    Object.assign(f.state.file, { textDelimiter: undefined })
+    expect(liveDelimitedSaveWouldLose(f.workbook, f.state)).toBe(true)
+    Object.assign(f.state.file, { textDelimiter: ',' })
+    cell.setValue({ v: 5.5, s: { n: { pattern: '0.0000' } } })
+    expect(liveDelimitedSaveWouldLose(f.workbook, f.state)).toBe(true)
+  })
+
   it.each(features)('%s added to a plain sheet needs a delimited warning', async (_, op) => {
     const f = await plainBook()
     expect(liveDelimitedSaveWouldLose(f.workbook, f.state)).toBe(false)

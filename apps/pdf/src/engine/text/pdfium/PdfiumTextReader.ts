@@ -8,13 +8,14 @@ import type { Page } from '@/engine/text/model/Page';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import { LineGrouper } from '@/engine/text/pdfium/LineGrouper';
 import { ParagraphGrouper } from '@/engine/text/pdfium/ParagraphGrouper';
+import { byObject, markSoftStarts } from '@/engine/text/pdfium/lineWords';
 import { PdfiumAnnotationReader } from '@/engine/text/pdfium/PdfiumAnnotationReader';
 import { primeFontGlyphMap } from '@/engine/text/charcode/CmapResolver';
 import type { Affine, GroupingMode, PageRect, RGBA } from '@/engine/text/types';
 import { readUtf16 } from '@/engine/text/pdfiumShim';
 import { composeAffine, transformRectAABB } from '@/engine/text/model/affine';
 import { registerEmbeddedFace } from '@/engine/text/util/embeddedFace';
-import { isStandardFontName } from '@/engine/text/util/fontFamily';
+import { isBoldFamily, isItalicFamily, isStandardFontName } from '@/engine/text/util/fontFamily';
 
 /** PDFium page-object type constants - mirrors `public/fpdf_edit.h`. */
 const FPDF_PAGEOBJ_TEXT = 1;
@@ -56,6 +57,16 @@ export class PdfiumTextReader {
       if (geometry) {
         inferRunCharSpacing(page, geometry);
         captureCharPositions(geometry);
+        const letters = byObject(
+          geometry.map(({ cp, ptr, originX, right }) => ({
+            text: String.fromCodePoint(cp),
+            ptr,
+            x: originX,
+            right,
+          })),
+        );
+        for (const run of page.runs)
+          if (Math.abs(run.matrix.b) < 1e-3) markSoftStarts(run, letters);
       }
     } finally {
       m.FPDFText_ClosePage(textPagePtr);
@@ -101,6 +112,7 @@ function indexRunsByObjectPtr(runs: TextRun[]): Map<number, TextRun> {
 // consecutive text-page chars inside one run, `extra = nextOrigin.x - origin.x.
 interface CharGeometry {
   cp: number;
+  ptr: number;
   run: TextRun | null;
   /** False when the engine could not give this character a box. */
   ok: boolean;
@@ -146,6 +158,7 @@ function collectCharGeometry(
       }
       out.push({
         cp,
+        ptr: objPtr,
         run,
         ok: boxed,
         left: boxed ? f[0] : Number.NaN,
@@ -586,7 +599,10 @@ function readFontFamily(
   const nameRaw = familyRaw ?? baseRaw;
   if (nameRaw == null) return { family: 'Unknown', subset: false };
   const tagged = SUBSET_TAG_RE.test(nameRaw);
-  const family = tagged ? nameRaw.slice(7) : nameRaw;
+  let family = tagged ? nameRaw.slice(7) : nameRaw;
+  // An embedded face often calls itself "Calibri" and leaves the style to /BaseFont.
+  if (isBoldFamily(baseRaw ?? '') && !isBoldFamily(family)) family += ' Bold';
+  if (isItalicFamily(baseRaw ?? '') && !isItalicFamily(family)) family += ' Italic';
   if (tagged) return { family, subset: true };
   return { family, subset: baseRaw != null && SUBSET_TAG_RE.test(baseRaw) };
 }

@@ -286,11 +286,20 @@ export function warnCellTextCut(path: string): void {
   })
 }
 
+/** The package folder was read around what a save left unfinished (docs/spec/gladdoc.md). */
+export function warnSaveCutOff(path: string): void {
+  warnRunning({
+    code: 'save_cut_off',
+    message: `${path}: the last save into this folder was cut off, so some pages or sheets may be missing or from before it; check the content, then save again (a missing one the save replaces or removes is kept in the folder as unsaved-…)`,
+  })
+}
+
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const OPEN_FILE_WARNING_CODES = [
   'cell_text_cut',
   'open_check_unanswered',
   'open_in_app_unsaved',
   'open_in_office',
+  'save_cut_off',
   'signature_removed',
 ] as const

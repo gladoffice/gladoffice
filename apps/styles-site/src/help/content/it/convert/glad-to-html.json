@@ -47,7 +47,7 @@
       "text": "**Layout esatto** esporta ogni pagina pixel per pixel anziché renderla adattabile."
     },
     {
-      "text": "I moduli non hanno invio né convalida; li colleghi tu."
+      "text": "Imposta **Invia i moduli a** in Impostazioni sito web… per consentire ai visitatori di inviare i moduli."
     }
   ],
   "sections": [
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "Viene usato JavaScript per il layout?",
-      "a": "No. Dimensioni e scala di ogni pagina sono puro CSS fin dalla prima visualizzazione. Lo script esegue solo il movimento e legge la scala risultante."
+      "a": "No. Dimensioni e scala di ogni pagina sono puro CSS fin dalla prima visualizzazione. Gli script possono eseguire il movimento, leggere la scala, calcolare risultati e cambiare schema di colori."
     },
     {
       "q": "Quale lingua dichiara la pagina?",

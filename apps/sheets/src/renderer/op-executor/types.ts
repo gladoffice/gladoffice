@@ -64,8 +64,8 @@ export interface OpRun {
   readonly assertCurrent: () => void
   /** A part an op makes after a wait: `apply` changes the workbook before it returns. */
   readonly write: (apply: () => void) => void
-  /** Runs `write` as the agent's own unless the user changed the workbook meanwhile: then false. */
-  readonly ifAlone: (write: () => void) => boolean
+  /** Takes a part back whatever the user changed meanwhile, in the step of that part. */
+  readonly takeBack: (write: () => void) => void
 }
 
 export interface ApplyPlanOptions {

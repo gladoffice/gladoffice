@@ -22,7 +22,13 @@ test('a recording asks before the page closes, and a lost microphone keeps the t
           tone.connect(out)
           tone.start()
           await context.resume()
-          Object.assign(window, { loseMicrophone: () => out.stream.getTracks()[0]!.stop() })
+          Object.assign(window, {
+            async loseMicrophone() {
+              // WebKit suspends the tone while the beforeunload dialog is open.
+              await context.resume()
+              out.stream.getTracks()[0]!.stop()
+            },
+          })
           return out.stream
         },
       },
@@ -46,7 +52,9 @@ test('a recording asks before the page closes, and a lost microphone keeps the t
   expect(question.type()).toBe('beforeunload')
   await question.dismiss()
 
-  await page.evaluate(() => (window as unknown as { loseMicrophone(): void }).loseMicrophone())
+  await page.evaluate(() =>
+    (window as unknown as { loseMicrophone(): Promise<void> }).loseMicrophone(),
+  )
   await expect(root.locator('.au-track')).toContainText('Recording 1', { timeout: 30_000 })
   await expect(root.locator('meter')).toHaveCount(0)
   await expect(record).toBeEnabled()

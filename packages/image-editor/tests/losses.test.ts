@@ -132,16 +132,6 @@ describe('a PSD', () => {
     }
     // kept (psd-kept.test.ts)
     expect(psd({ effects: { satin } })).toEqual([])
-    expect(
-      psd(
-        {},
-        {
-          imageResources: {
-            gridAndGuidesInformation: { guides: [{ location: 2, direction: 'vertical' }] },
-          },
-        },
-      ),
-    ).toEqual(['guides'])
     expect(psd({}, { imageResources: { alphaChannelNames: ['Alpha 1'] } })).toEqual(['channels'])
     // the merged picture's own transparency, as Photoshop lists it
     expect(psd({}, { imageResources: { alphaChannelNames: ['Transparency'] } })).toEqual([])

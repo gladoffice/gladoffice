@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
-import { applyCfRules, CfEditError, type DxfSink } from '../src/gateway/xlsx-cf'
+import { CfEditError, type DxfSink } from '../src/gateway/xlsx-cf'
+import { applyCfRules } from '../src/glad/cf-rules'
 
 const SHEET = '<worksheet><sheetData/></worksheet>'
 

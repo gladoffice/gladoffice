@@ -154,3 +154,16 @@ it('create --design-md starts in the theme', async () => {
       name,
     ).toBe(true)
 }, 240_000)
+
+it.each(['docs', 'design'])('the %s guide creates a themed file from DESIGN.md', async (domain) => {
+  const cwd = tempDir()
+  writeFileSync(join(cwd, 'DESIGN.md'), MD)
+  writeFileSync(join(cwd, 'doc.md'), '# Title')
+  const guide = await run(['guide', domain])
+  const example = guide.stdout.match(/`([^`]+--design-md [^`]+)`/)![1]!
+  const made = await run(example.split(' '), { cwd })
+  expect(made.code, made.stderr).toBe(0)
+  if (domain === 'docs') expect(await themeXml(join(cwd, 'doc.docx'))).toContain('E4572E')
+  else
+    expect((await readGladFile(join(cwd, 'start.glad'))).design.items.colour).toMatch(/^designmd:/)
+})

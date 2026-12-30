@@ -31,7 +31,12 @@
     {#if text === null}
       <PageScopeField bind:value={scope} />
     {:else}
-      <textarea readonly value={text} data-testid="extract-text-output" class="output"></textarea>
+      <textarea
+        readonly
+        value={text}
+        aria-label={t('dialogs.extractText.title')}
+        data-testid="extract-text-output"
+        class="output"></textarea>
     {/if}
   </div>
   <div class="gladoffice-dialog-actions">

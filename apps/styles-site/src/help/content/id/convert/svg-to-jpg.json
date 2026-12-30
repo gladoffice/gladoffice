@@ -27,7 +27,7 @@
       "text": "Tampilan gambar sesuai hasil render browser."
     },
     {
-      "text": "Ukuran yang dinyatakan SVG pada lebar dan tingginya, hingga 4096 piksel pada sisi panjang."
+      "text": "Ukuran SVG, hingga batas berikut. Chrome dan Edge desktop: 8192 px per sisi, total 50 megapiksel. Di tempat lain: 4096 px per sisi."
     },
     {
       "text": "Edit yang Anda tambahkan di aplikasi Gambar, seperti lapisan latar berwarna."
@@ -62,7 +62,7 @@
     },
     {
       "q": "Berapa ukuran JPG nantinya?",
-      "a": "Lebar dan tinggi yang dinyatakan SVG, hingga 4096 piksel pada sisi panjang. Gambar › Ukuran gambar… bisa mengubahnya setelah SVG dibuka, tetapi piksel yang diperbesar terlihat lembut; untuk JPG lebih besar yang tajam, naikkan lebar dan tinggi dalam SVG dahulu."
+      "a": "Ukuran yang ditetapkan dalam SVG, dalam batas di atas. Gambar › Ukuran gambar… bisa mengubahnya setelah SVG dibuka, tetapi piksel yang diperbesar terlihat lembut; untuk JPG lebih besar yang tajam, naikkan lebar dan tinggi dalam SVG dahulu."
     }
   ],
   "related": [

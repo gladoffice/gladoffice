@@ -11,11 +11,11 @@
     },
     {
       "label": "Immagine massima",
-      "text": "4096 px sul lato più lungo. Un'immagine più grande viene ridotta all'apertura."
+      "text": "Chrome ed Edge su computer consentono fino a 8192 px per lato e 50 megapixel in totale. Altrove il limite è di 4096 px per lato. Le immagini più grandi si aprono ridotte."
     },
     {
       "label": "Nuova immagine",
-      "text": "Una scheda iniziale permette di impostare larghezza e altezza (fino a 4096 px, oppure con una delle cinque preimpostazioni) e uno sfondo bianco o trasparente."
+      "text": "Una scheda iniziale permette di impostare larghezza e altezza (fino ai limiti sopra indicati, oppure con una delle cinque preimpostazioni) e uno sfondo bianco o trasparente."
     },
     {
       "label": "Zoom",
@@ -134,19 +134,19 @@
           "text": "[JPEG](formats/jpg), [WebP](formats/webp) e [AVIF](formats/avif) hanno un’impostazione Qualità da 1 a 100. Il valore iniziale è 90, o 60 per AVIF. JPEG viene salvato su sfondo bianco perché non supporta la trasparenza. WebP ha anche l’opzione **Senza perdita**."
         },
         {
-          "text": "AVIF e WebP senza perdita si salvano con i codificatori di GladOffice in tutti i browser. Per WebP con perdita si usa il codificatore del browser."
+          "text": "AVIF e WebP senza perdita si salvano con codificatori integrati in tutti i browser; WebP con perdita usa quello del browser."
         },
         {
-          "text": "Il formato [PSD](formats/psd) salva di nuovo tutti questi elementi, il testo come livelli di testo di Photoshop e le forme come livelli forma vettoriali. Include una copia a livelli uniti per gli altri programmi. L’ombra del testo viene salvata solo nei pixel, quindi quando riapri il testo non puoi più regolarla come impostazione. Tutti gli altri formati, tranne GIF, salvano l’immagine come la vedi, a livelli uniti."
+          "text": "Il formato [PSD](formats/psd) salva di nuovo tutti questi elementi, il testo come livelli di testo di Photoshop e le forme come livelli forma vettoriali, con una copia a livelli uniti per gli altri programmi. L’ombra del testo viene salvata solo nei pixel, quindi un testo riaperto non l’ha più come impostazione. GIF, PNG e WebP possono conservare un’animazione. Gli altri formati uniscono i livelli dell’immagine."
         },
         {
-          "text": "[GIF](formats/gif) mantiene la durata dei fotogrammi e il numero di ripetizioni, con 16–256 colori per fotogramma e dithering facoltativo. Un’immagine con livelli normali diventa una GIF in ripetizione, con un fotogramma per ogni livello visibile. File › Esporta livelli come immagini… salva ogni livello come PNG in un unico ZIP."
+          "text": "[GIF](formats/gif) mantiene la durata dei fotogrammi e il numero di ripetizioni di un’animazione, con 16–256 colori per fotogramma e dithering facoltativo. Il salvataggio di una GIF fissa ne unisce i livelli, a meno che non imposti una durata del fotogramma. File › Esporta livelli come immagini… salva ogni livello immagine come PNG in un unico ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) non viene compresso, a meno che tu non scelga LZW o Deflate in **Compressione**."
         },
         {
-          "text": "[ICO](formats/ico) contiene l'immagine a 16, 32, 48 e 256 px, ogni volta adattata a un quadrato. [BMP](formats/bmp) è a 32 bit e non compresso. TGA è a 32 bit, o 24 bit senza trasparenza, con codifica run-length."
+          "text": "Per impostazione predefinita, [ICO](formats/ico) contiene l’immagine a 16, 32, 48 e 256 px, ogni volta adattata a un quadrato. [BMP](formats/bmp) è a 32 bit e non compresso. TGA è a 32 bit, o 24 bit senza trasparenza, con codifica run-length."
         }
       ]
     },
@@ -162,7 +162,7 @@
       "h2": "Supporto del browser",
       "list": [
         {
-          "text": "HEIC si apre in Safari e in Chrome o Edge su Windows o macOS. Firefox e la maggior parte dei browser Linux non possono aprirlo."
+          "text": "HEIC si apre in Safari e in Chrome o Edge su Windows o macOS con supporto HEVC. Firefox e la maggior parte dei browser Linux non possono aprirlo."
         },
         {
           "text": "Safari non ha un codificatore WebP, quindi Salva con nome non propone WebP. Se modifichi un WebP, viene salvato come PNG accanto al file originale."
@@ -205,7 +205,7 @@
   "faq": [
     {
       "q": "Che cosa scaricano Riempimento con IA, Rimuovi sfondo e Riconosci testo, e da dove?",
-      "a": "Al primo utilizzo ogni strumento scarica una sola volta i propri file dal sito di GladOffice e li conserva sul dispositivo per funzionare senza connessione. Rimuovi con un clic scarica circa 5 MB, tra cui il modello U²-Net da 2,4 MB e il relativo ambiente di esecuzione. Riempimento con IA scarica circa 14 MB per il modello MI-GAN e lo stesso ambiente di esecuzione. Riconosci testo scarica il motore e il file della lingua scelta, circa 0,4–3 MB ciascuno. Una barra mostra l’avanzamento del download."
+      "a": "Al primo utilizzo ogni strumento scarica una sola volta i propri file dal sito di GladOffice e li conserva sul dispositivo per funzionare senza connessione. Rimuovi con un clic scarica circa 5 o 7 MB (il modello U²-Net da 2,4 MB e il relativo ambiente di esecuzione), Riempimento con IA circa 14 MB per il modello MI-GAN e lo stesso ambiente di esecuzione. Riconosci testo scarica il motore e i file di lingua per l’inglese e per la lingua scelta. Una barra mostra l’avanzamento del download."
     },
     {
       "q": "Per gli strumenti di IA serve una chiave del fornitore?",

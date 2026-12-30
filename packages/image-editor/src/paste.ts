@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Where a pasted picture lands and the view that shows it (docs/spec/image-editor.md, Cut,
 // copy and paste: Where it lands, After a paste); loaded on the first paste.
-import { decode } from './codec'
 import { lastCopy } from './clipboard'
 import type { PictureDoc } from './doc'
-import { blank, fitInto, type Pixels } from './pixels'
+import { fitInto } from './fit-into'
+import { blank, type Pixels } from './pixels'
 import { bounds } from './selection'
 import { contentBox } from './transform'
 import { MIN_ZOOM, type View } from './view'
@@ -115,6 +115,8 @@ export async function pastePicture(
   geometry: number,
   selection: Uint8Array | null,
 ): Promise<View | null> {
+  // not a static import: the Layers column shares this chunk and must open without the codec
+  const { decode } = await import('./codec')
   let picture: Pixels
   try {
     picture = (await decode(input.blob, { bytes: input.bytes })).pixels

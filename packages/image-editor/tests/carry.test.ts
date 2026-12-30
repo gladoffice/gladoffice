@@ -16,6 +16,7 @@ import {
   unpackGladImage,
 } from '../src/formats/gladimage'
 import { pngParts, withChunksAfterHead } from '../src/formats/png-info'
+import { tiffAt } from '../src/formats/ifd'
 import { finish } from '../src/formats/finish'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { decodeTiff, encodeTiff } from '../src/formats/tiff'
@@ -46,6 +47,38 @@ const webp = webpLossless(picture)
 const photo = jpegFile({ exif: exifBlock(), xmp: XMP_PACKET, icc: icc('p3') })
 
 describe('carried', () => {
+  it('the place of the subject goes once the picture was cut or turned', () => {
+    const area = Uint8Array.of(9, 0, 8, 0, 7, 0, 6, 0)
+    // the directories start at 8 and 38
+    const exif = (orientation: number) =>
+      tiffBlock([
+        [
+          [0x112, 3, orientation],
+          [0x8769, 4, 38],
+        ],
+        [
+          [0x9209, 3, 16],
+          [0x9214, 3, area],
+          [0xa214, 3, 5],
+          [0xa402, 3, 1],
+        ],
+      ])
+    const xmp =
+      '<x:xmpmeta><rdf:Description dc:title="Harbour"><exif:SubjectArea><rdf:Seq><rdf:li>9</rdf:li>' +
+      '</rdf:Seq></exif:SubjectArea></rdf:Description></x:xmpmeta>'
+    const tags = (orientation: number, moved: boolean) => {
+      const saved = carried(jpegFile(), jpegFile({ exif: exif(orientation), xmp }), false, moved)
+      expect(holds(saved, 'Harbour')).toBe(true)
+      const { tiff, first } = tiffAt(saved, Buffer.from(saved).indexOf('II*'))!
+      const sub = tiff.nums(tiff.ifd(first)!.entries.get(0x8769))[0]!
+      return [[...tiff.ifd(tiff.base + sub)!.entries.keys()], holds(saved, 'exif:SubjectArea')]
+    }
+    expect(tags(1, false)).toEqual([[0x9209, 0x9214, 0xa214, 0xa402], true])
+    expect(tags(1, true)).toEqual([[0x9209, 0xa402], false])
+    // the camera's own turn, which the saved picture has in its pixels
+    expect(tags(6, false)).toEqual([[0x9209, 0xa402], false])
+  })
+
   it('EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails', () => {
     expect(holds(photo, THUMBNAIL)).toBe(true)
     // from a JPEG into each, then from each into a JPEG again
@@ -172,6 +205,88 @@ describe('carried', () => {
       expect(decodePsd(file).paper).toBe(paper)
       expect(r.xmpMetadata!.match(/gladoffice:paper>/g) ?? []).toHaveLength(paper ? 2 : 0)
     }
+  })
+
+  it('A greyscale TIFF keeps transparency and grey levels after an edit', () => {
+    for (const bits of [8, 16]) {
+      const strip = Uint8Array.from(
+        [20, 255, 64, 128, 12, 0].flatMap((v) => (bits === 8 ? [v] : [v, v])),
+      )
+      const source = new Uint8Array(1000 + strip.length)
+      source.set(
+        new Uint8Array(
+          UTIF.encode([
+            {
+              t256: [3],
+              t257: [1],
+              t258: [bits, bits],
+              t259: [1],
+              t262: [1],
+              t273: [1000],
+              t277: [2],
+              t278: [1],
+              t279: [strip.length],
+              t284: [1],
+              t338: [2],
+            } as never,
+          ]),
+        ),
+      )
+      source.set(strip, 1000)
+      const pixels = decodeTiff(source)
+      pixels.data.set([250, 0, 0, 255])
+      expect([...decodeTiff(encodeTiff(pixels)).data]).toEqual([
+        250, 0, 0, 255, 64, 64, 64, 128, 12, 12, 12, 0,
+      ])
+    }
+  })
+
+  it('A TIFF with associated alpha keeps its colours after an edit', () => {
+    const source = UTIF.encodeImage(Uint8Array.of(60, 30, 10, 128, 0, 0, 0, 255), 2, 1, {
+      t338: [1],
+    } as never)
+    const pixels = decodeTiff(new Uint8Array(source))
+    pixels.data.set([255, 0, 0, 255], 4)
+    expect([...decodeTiff(encodeTiff(pixels)).data]).toEqual([120, 60, 20, 128, 255, 0, 0, 255])
+  })
+
+  it('An upright JPEG exchanges JFIF and EXIF resolution together', () => {
+    const exif = new Uint8Array(
+      UTIF.encode([{ t274: [6], t282: [[200, 1]], t283: [[100, 1]], t296: [2] } as never]),
+    )
+    const source = jpegFile({ exif })
+    source.set([1, 0, 200, 0, 100], 13)
+    const saved = carried(jpegFile(), source)
+    expect([...saved.subarray(13, 18)]).toEqual([1, 0, 100, 0, 200])
+    const [read] = UTIF.decode(saved.slice(Buffer.from(saved).indexOf('MM')).buffer)
+    expect([read!.t274, read!.t282, read!.t283]).toEqual([[1], [[100, 1]], [[200, 1]]])
+    expect(carried(jpegFile(), saved)).toEqual(saved)
+  })
+
+  it('an upright TIFF keeps the print size of a rotated scan', () => {
+    const source = new Uint8Array(
+      UTIF.encodeImage(new Uint8Array(picture.data), picture.width, picture.height, {
+        t274: [6],
+        t282: [[200, 1]],
+        t283: [[100, 1]],
+        t296: [2],
+      } as unknown as Parameters<typeof UTIF.encodeImage>[3]),
+    )
+    const upright = decodeTiff(source)
+    const saved = carried(encodeTiff(upright), source)
+    const [read] = UTIF.decode(saved.slice().buffer)
+    expect([read!.t282, read!.t283, read!.t296]).toEqual([[[100, 1]], [[200, 1]], [2]])
+    expect(decodeTiff(saved)).toEqual(upright)
+  })
+
+  it('an upright PNG keeps the print size of a rotated scan', () => {
+    const source = withChunksAfterHead(png, [
+      pngChunk('eXIf', exifBlock()),
+      pngChunk('pHYs', [0, 0, 30, 194, 0, 0, 15, 97, 1]),
+    ])
+    const upright = encodePng(3, 5, new Uint8Array(picture.data))
+    const saved = carried(upright, source, true)
+    expect(pngParts(saved).density).toEqual(Uint8Array.of(0, 0, 15, 97, 0, 0, 30, 194, 1))
   })
 
   it('a PNG and a JPEG keep their dots per inch', () => {

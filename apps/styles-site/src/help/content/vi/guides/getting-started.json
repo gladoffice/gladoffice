@@ -15,7 +15,7 @@
           "text": "Bạn cũng có thể dùng tên định dạng trong địa chỉ: `/new/docx`, `/new/xlsx` và `/new/pptx` tạo tài liệu được gợi ý lưu ở định dạng tương ứng trong lần lưu đầu tiên. `/new/md` tạo tệp Markdown trong Mã và văn bản."
         },
         {
-          "text": "Mở tệp bằng Ctrl+O (⌘O trên Mac) hoặc thả tệp vào bất kỳ đâu trong cửa sổ. Tệp mở trong một thẻ riêng ở ứng dụng phù hợp với phần mở rộng của nó. Khi bạn ẩn tiêu đề Trang chủ, nút **+** sau dãy thẻ cũng mở tệp như vậy."
+          "text": "Mở tệp bằng Ctrl+O (⌘O trên Mac) hoặc thả tệp vào bất kỳ đâu trong cửa sổ. Tệp mở trong một thẻ riêng ở ứng dụng phù hợp với phần mở rộng của nó. Bạn cũng có thể mở tệp từ menu **+** sau dãy thẻ."
         },
         {
           "text": "Ctrl+K (⌘K) mở **Lệnh**. Tại đây bạn có thể tạo tài liệu mới theo loại, Chuyển đổi hàng loạt, mở, lưu, chuyển thẻ, đổi chủ đề giao diện hoặc đổi ngôn ngữ. Trong Tài liệu và Bảng tính, Ctrl+K chèn liên kết. Trong Thiết kế, tổ hợp phím này mở các lệnh riêng của Thiết kế."

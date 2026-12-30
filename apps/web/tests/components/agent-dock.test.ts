@@ -297,6 +297,42 @@ describe('AgentDock', () => {
     expect(a.fake.session.send).not.toHaveBeenCalled()
   })
 
+  it('a tab still opening waits for its own conversation, never the shell one', async () => {
+    const tab = new FakeTab('d', 'sheets', 's-d')
+    tab.mounted = false
+    workspace.tabs.push(tab)
+    const live = workspace.tabs.at(-1)!
+    workspace.active = 'd'
+    agentDock.open = true
+    shell.current = undefined
+    render()
+    await vi.waitFor(() => expect(shell.current).toBeTruthy())
+    flushSync()
+    const waits = () => within(dock()).queryByText('shell:openingWorkspace')
+    expect(composer()).toBeNull()
+    expect(waits()).toBeTruthy()
+    // the editor offers its tools; its session's code is still on the way
+    live.agentMount = { available: true }
+    live.mounted = true
+    flushSync()
+    expect(composer()).toBeNull()
+    live.agentSession = fakeSession('s-d').session
+    flushSync()
+    expect(composer()).toBeTruthy()
+    // a session or an editor that did not load leaves the shell conversation
+    live.agentSession = undefined
+    live.agentFailed = true
+    flushSync()
+    expect(composer()).toBeTruthy()
+    live.agentFailed = false
+    live.mounted = false
+    flushSync()
+    expect(waits()).toBeTruthy()
+    live.failure = 'broken file'
+    flushSync()
+    expect(composer()).toBeTruthy()
+  })
+
   it('New chat in the dock footer clears the transcript and keeps the draft', async () => {
     const a = addTab('a')
     const releaseSelection = vi.fn()

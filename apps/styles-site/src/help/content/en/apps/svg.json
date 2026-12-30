@@ -7,10 +7,12 @@
   "glance": [
     {
       "label": "Modes",
-      "text": "**Design** for the artwork, **Animate** for the timeline",
+      "text": "**Design** for the artwork, **Animate** for the timeline, Code for the SVG text",
       "src": [
         "docs/spec/svg-editor.md › Editing and animation",
-        "apps/svg/src/i18n/en.ts mode.design, mode.animate"
+        "apps/svg/src/i18n/en.ts mode.design, mode.animate",
+        "apps/svg/src/store/mode.ts VIEW_MODES",
+        "apps/svg/src/i18n/en.ts code.region"
       ]
     },
     {
@@ -71,8 +73,11 @@
     {
       "glyph": "clock",
       "title": "Keyframe animation",
-      "text": "In Animate, a change at the playhead writes a keyframe. Position, rotation, scale, opacity, fill and stroke colour, stroke width, line drawing and the path's shape itself can move, each with its own easing.",
-      "src": ["docs/spec/svg-editor.md › Editing and animation (Auto-key, Animated properties)"]
+      "text": "In Animate, Auto-key records changes to animated properties at the playhead. Position, rotation, scale, opacity, fill and stroke colour, stroke width, line drawing and the path's shape itself can move, each with its own easing.",
+      "src": [
+        "docs/spec/svg-editor.md › Editing and animation (Auto-key, Animated properties)",
+        "apps/svg/src/store/animation-interceptor.ts autoKey"
+      ]
     },
     {
       "glyph": "bone",
@@ -86,14 +91,15 @@
     {
       "glyph": "library",
       "title": "Asset library",
-      "text": "File › New from asset… opens a library of more than 2,000 drawings in five styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game and Pixel art, and eight categories: people, animals, objects, vehicles, buildings, nature, symbols and tiles. Search it, filter by Style, or show only the assets that are **Animated or rigged**. The **Assets** button puts one into the open drawing as a group of editable shapes. People and animals stand on a ready skeleton, so the Bones panel's **Motion** menu makes them walk, run or sit from the playhead. The **Swatches** tab changes a colour everywhere the drawing uses it.",
+      "text": "File › New from asset… opens a library of more than 10,000 drawings in 11 styles and eight categories: people, animals, objects, vehicles, buildings, nature, symbols and tiles. Search it, filter by Style, or show only the assets that are **Animated or rigged**. The **Assets** button puts one into the open drawing as a group of editable shapes. Some people and animals have a skeleton, so the Bones panel's **Motion** menu makes them walk, run or sit from the playhead. The **Swatches** tab changes a colour wherever the drawing uses that swatch.",
       "src": [
         "docs/spec/svg-editor.md › SVG assets",
         "docs/spec/svg-asset-library.md › 4, 12, 15",
         "docs/spec/libraries.md › 1–3",
         "apps/web/src/i18n/en.ts svgAssetsStyle* svgAssetsCategory* svgAssetsMoving svgAssetsSearch",
         "apps/svg/src/i18n/en.ts menu.assets menu.assetsTip",
-        "packs.json svg-library-20261117s-21 (2,043 library assets)"
+        "apps/svg/library/index.json assets, style, rig",
+        "apps/svg/src/store/swatch-commands.ts SetSwatchCommand"
       ]
     },
     {
@@ -117,13 +123,14 @@
     {
       "glyph": "shield-check",
       "title": "Scripts stay switched off",
-      "text": "A script at the top of an SVG file is kept with the drawing but never runs in the editor, and saving or exporting says so. **View › Run script preview** plays the drawing with its script in a window of its own. That window, like Preview original animation, comes from a separate GladOffice site: it cannot reach the editor's page or the network, and loads pictures and fonts only from inside the file. Event handlers and scripts elsewhere in a drawing are removed when it opens, and the editor says so.",
+      "text": "A script at the top of an SVG file is kept with the drawing but never runs in the editor, and saving or exporting says so. **View › Run script preview** plays the drawing with its script in a dialog. The preview, like Preview original animation, comes from a separate GladOffice site: it cannot reach the editor's page or the network, and loads pictures and fonts only from inside the file. Event handlers and scripts elsewhere in a drawing are removed when it opens, and the editor says so.",
       "src": [
         "docs/spec/svg-editor.md › Shell (import allowlist, <script> at the top level, Run script preview)",
         "docs/spec/architecture.md › Outside content (The content origin: svg-run and lottie pages, connect-src 'none', data: and blob: only)",
         "apps/svg/src/i18n/en.ts menu.view.runScriptPreview io.svg.scriptSaved",
         "apps/svg/src/io/svg-import-safety.test.ts",
-        "e2e/web/outside-content.spec.ts Run script preview plays the drawing's script on the content origin only"
+        "e2e/web/outside-content.spec.ts Run script preview plays the drawing's script on the content origin only",
+        "apps/svg/src/components/MenuBar/menus.ts openContentPreview"
       ]
     },
     {

@@ -14,7 +14,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { LOAD_SENSITIVE, NEEDS_BASELINES, NEEDS_SERVERS } from '../../../e2e/web/ci-specs.ts'
+import {
+  LOAD_SENSITIVE,
+  MANUAL,
+  NEEDS_BASELINES,
+  NEEDS_SERVERS,
+} from '../../../e2e/web/ci-specs.ts'
 import {
   rerunFailedFiles,
   runCommand,
@@ -133,7 +138,7 @@ test('the browser shards run every spec file of their set once, also one without
   // what the set leaves out is what e2e/web/ci-specs.ts lists, no more
   assert.deepEqual(
     all.filter((file) => !files.includes(file)),
-    [...NEEDS_SERVERS, ...NEEDS_BASELINES, ...LOAD_SENSITIVE].sort(),
+    [...NEEDS_SERVERS, ...NEEDS_BASELINES, ...LOAD_SENSITIVE, ...MANUAL].sort(),
   )
   assert.ok(!specFiles('push').some((file) => file.endsWith('.nightly.spec.ts')))
   for (const [system, browser, total] of [

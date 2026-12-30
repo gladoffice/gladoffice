@@ -41,7 +41,7 @@
       "text": "Jede Seite enthält unter dem Text ein Bild des Designs. Qualität 1x bis 3x bestimmt dessen Auflösung und die Dateigröße."
     },
     {
-      "text": "Text in nicht einbettbaren Schriften oder unter einem späteren Element bleibt im Bild; der Hinweis nennt die Schrift."
+      "text": "Text bleibt im Bild, wenn ihn ein anderes Element überdeckt oder sich seine Schrift nicht einbetten lässt. Der Hinweis nennt fehlende Schriften."
     },
     {
       "text": "Keine Schnittmarken oder Beschnittzugabe; Farben bleiben RGB."

@@ -41,7 +41,7 @@
           "text": "Fail `.tsv` sentiasa dibuka dengan tab sebagai pembatas. Set aksara dikesan seperti CSV."
         },
         {
-          "text": "Simpan menulis fail semula sebagai TSV: nilai yang dipaparkan pada helaian aktif, dalam set aksara dan dengan pengakhiran baris yang dimiliki fail itu. TSV baharu ialah UTF-8 dengan tanda tertib bait."
+          "text": "Simpan menulis fail semula sebagai TSV: sel yang tidak diubah seperti asalnya dan sel yang disunting seperti yang dipaparkan, dalam set aksara dan dengan pengakhiran baris yang dimiliki fail itu. TSV baharu ialah UTF-8 dengan tanda tertib bait."
         },
         {
           "text": "Medan yang mengandungi tab, pemisah baris atau tanda petikan diapit tanda petikan berganda, seperti dalam CSV."
@@ -59,7 +59,7 @@
     },
     {
       "app": "text",
-      "text": "Melalui Fail › Buka dengan › Kod & Teks: menyunting teks mentah di sebelah pratonton jadual 2,000 baris pertama, membaca pengekodan lama seperti Windows-1252 atau Shift-JIS, serta menukarnya kepada JSON, YAML atau XML melalui Fail › Simpan Sebagai…."
+      "text": "Melalui Fail › Buka dengan › Kod & Teks: menyunting teks mentah di sebelah pratonton jadual sehingga 2,000 baris atau 100,000 sel, membaca pengekodan lama seperti Windows-1252 atau Shift-JIS, serta menukarnya kepada JSON, YAML atau XML melalui Fail › Simpan Sebagai…."
     }
   ],
   "compare": {

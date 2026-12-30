@@ -520,7 +520,7 @@ describe('audio editor', () => {
     const saved = await saveAs('ogg')
     // the stand-in's one page has no valid checksum, so its tags do not read
     const unread =
-      'This format cannot hold any tags of the original (an Ogg page checksum is wrong), so the file was written without them.'
+      'The file was written without any tags of the original (an Ogg page checksum is wrong).'
     expect(saved).toMatchObject({
       name: 'song.ogg',
       mimeType: 'audio/ogg',
@@ -1916,6 +1916,7 @@ describe('audio sound effects', () => {
     const pop = await openSounds()
     const arrow = pop.querySelector<HTMLElement>('[data-sfx="arrow"]')!
     expect(arrow.textContent).toContain('Arrow')
+    expect(arrow.querySelector('[data-sfx-name]')!.getAttribute('title')).toBe('Arrow')
     expect(arrow.textContent).toContain('0.6')
     expect(arrow.querySelector('button[aria-label="Play Arrow"]')).not.toBeNull()
     // sorted by name in the UI language

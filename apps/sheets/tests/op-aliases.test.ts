@@ -88,3 +88,28 @@ it('the in-app sheets apply resolves sheet-qualified ranges as the CLI does', as
   expect(result.output).toContain('sheet not found: Totl (did you mean "Total"?)')
   await f.end()
 })
+
+it('resolves a chart id on its sheet and reports local ids for a wrong-sheet deletion', () => {
+  const sheets = [
+    { id: 'a', name: 'A' },
+    { id: 'b', name: 'B' },
+  ]
+  const visuals = [
+    { id: 'v1-3', sheetId: 'a', chartPath: 'xl/charts/chart1.xml' },
+    { id: 'v2-4', sheetId: 'b' },
+  ]
+  expect(
+    sheetOperationsForEngine(
+      [{ op: 'editChart', chartPath: 'v1-3', title: 'New' }],
+      sheets,
+      visuals,
+    ),
+  ).toEqual([{ op: 'edit_chart', chartPath: 'xl/charts/chart1.xml', title: 'New' }])
+  expect(() =>
+    sheetOperationsForEngine(
+      [{ op: 'deleteVisual', visualId: 'v1-3', sheet: 'B' }],
+      sheets,
+      visuals,
+    ),
+  ).toThrow('ids: v2-4')
+})

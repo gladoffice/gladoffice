@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { fileURLToPath } from 'node:url'
-import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig } from 'vitest/config'
 
@@ -10,17 +8,12 @@ import { defineConfig } from 'vitest/config'
 // worktree whose node_modules is linked to another checkout still tests
 // against this checkout's edits (same convention as packages/pdf2docx)
 const local = (rel: string) => fileURLToPath(new URL(rel, import.meta.url))
-const svelteRoot = dirname(createRequire(import.meta.url).resolve('svelte/package.json'))
 
 export default defineConfig({
   plugins: [svelte()],
   resolve: {
+    conditions: ['browser'],
     alias: [
-      { find: /^svelte$/, replacement: join(svelteRoot, 'src/index-client.js') },
-      {
-        find: /^svelte\/reactivity$/,
-        replacement: join(svelteRoot, 'src/reactivity/index-client.js'),
-      },
       {
         find: /^@gladoffice\/ui\/fonts\/(.+)$/,
         replacement: local('../../packages/ui/src/fonts/$1'),
@@ -76,6 +69,13 @@ export default defineConfig({
           '../../packages/ooxml-repair/src/old-content.ts',
         ),
         '@gladoffice/ooxml-repair/opc': local('../../packages/ooxml-repair/src/opc.ts'),
+        '@gladoffice/ooxml-repair/formulas': local('../../packages/ooxml-repair/src/formulas.ts'),
+        '@gladoffice/ooxml-repair/formula-shift': local(
+          '../../packages/ooxml-repair/src/formula-shift.ts',
+        ),
+        '@gladoffice/ooxml-repair/shared-strings': local(
+          '../../packages/ooxml-repair/src/shared-strings.ts',
+        ),
         '@gladoffice/ooxml-repair/main-part': local('../../packages/ooxml-repair/src/main-part.ts'),
         '@gladoffice/ooxml-repair/xml': local('../../packages/ooxml-repair/src/xml.ts'),
         '@gladoffice/ooxml-repair/picture': local(
@@ -87,6 +87,9 @@ export default defineConfig({
         '@gladoffice/ooxml-repair': local('../../packages/ooxml-repair/src/index.ts'),
         '@gladoffice/pdf-text/subset': local('../../packages/pdf-text/src/subset.ts'),
         '@gladoffice/pdf-text/page-svg': local('../../packages/pdf-text/src/page-svg.ts'),
+        '@gladoffice/pdf-text/picture-notice': local(
+          '../../packages/pdf-text/src/picture-notice.ts',
+        ),
         '@gladoffice/pdf-text': local('../../packages/pdf-text/src/index.ts'),
         // the framework-free Docs core (packages/docs-core), by subpath
         '@gladoffice/docs-core': local('../../packages/docs-core/src'),

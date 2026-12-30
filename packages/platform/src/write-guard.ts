@@ -56,19 +56,31 @@ const newer = (target: WriteTarget) =>
     { params: { name: target.name } },
   )
 
-/** `cause` itself, or what it says when the drive or folder of `name` is not there. */
-export const folderMissing = (name: string, cause: unknown): unknown =>
-  (cause as { name?: unknown } | null)?.name === 'NotFoundError'
-    ? new PlatformError(
-        `The drive or folder of ${name} cannot be found.`,
-        'folder-missing',
-        'Save file',
-        { cause },
-      )
-    : cause
+/**
+ * `cause` itself, or what it says when the drive or folder of `name` is not there or has no room
+ * (browser storage throws the same QuotaExceededError when it is full itself).
+ */
+export function diskFault(name: string, cause: unknown): unknown {
+  const fault = (cause as { name?: unknown } | null)?.name
+  if (fault === 'NotFoundError')
+    return new PlatformError(
+      `The drive or folder of ${name} cannot be found.`,
+      'folder-missing',
+      'Save file',
+      { cause },
+    )
+  if (fault === 'QuotaExceededError')
+    return new PlatformError(
+      `There is not enough space on the disk for ${name}.`,
+      'disk-full',
+      'Save file',
+      { cause },
+    )
+  return cause
+}
 
 const unchecked = (target: WriteTarget, cause?: unknown) => {
-  const known = folderMissing(target.name, cause)
+  const known = diskFault(target.name, cause)
   if ((known as { code?: unknown } | undefined)?.code === 'folder-missing') return known
   return new PlatformError(
     `${target.name} could not be read to check that it is not a newer GladOffice project; save it under another name.`,

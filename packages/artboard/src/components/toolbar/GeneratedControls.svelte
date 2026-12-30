@@ -24,19 +24,15 @@
 
   const g = $derived(el.generated!)
 
-  const edit = (patch: Partial<GeneratedImage>, transient = false, id = el.id) =>
-    editor.updateElements(
-      [id],
-      (d) => {
-        if (d.type !== 'image' || !d.generated) return
-        d.generated = { ...d.generated, ...patch } as GeneratedImage
-        refreshGenerated(d)
-      },
-      { transient },
-    )
+  const edit = (patch: Partial<GeneratedImage>, id = el.id) =>
+    editor.updateElements([id], (d) => {
+      if (d.type !== 'image' || !d.generated) return
+      d.generated = { ...d.generated, ...patch } as GeneratedImage
+      refreshGenerated(d)
+    })
 
   const color = (key: 'color' | 'background' | 'accent') => (fill: unknown) => {
-    if (typeof fill === 'string') edit({ [key]: fill }, true)
+    if (typeof fill === 'string') edit({ [key]: fill })
   }
 
   /** a Phosphor icon in another weight: its geometry is loaded, then one undo step */
@@ -45,7 +41,7 @@
     // the selection can change before the geometry arrives
     const { id } = el
     const geometry = await iconMarkup('phosphor', g.name, weight)
-    if (geometry) edit({ weight, ...geometry }, false, id)
+    if (geometry) edit({ weight, ...geometry }, id)
   }
 
   const qrText = $derived(g.kind === 'qr' ? g.text : '')
@@ -105,7 +101,7 @@
           step={0.25}
           label={t('Line weight')}
           command="toolbar.generated.Line weight"
-          onChange={(v) => edit({ strokeWidth: v }, true)}
+          onChange={(v) => edit({ strokeWidth: v })}
         />
       </div>
     {/snippet}

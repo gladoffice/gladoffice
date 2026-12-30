@@ -8,7 +8,7 @@ import {
   parseEmbedCode,
 } from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
-import { exportPptx } from '../src/index'
+import { exportLosses, exportPptx } from '../src/index'
 
 const code = (text: string) => {
   const parsed = parseEmbedCode(text)
@@ -27,7 +27,7 @@ describe('embeds in pptx', () => {
     )
     doc.pages[0]!.elements.push(embed)
     const { bytes, notice } = await exportPptx(doc)
-    expect(notice).toEqual([])
+    expect(exportLosses(notice)).toMatchObject({ lost: [], leftOut: ['Embed'] })
     const opened = await openPptx(bytes)
     const xml = new TextDecoder().decode(opened.archive.entries.get('ppt/slides/slide1.xml')!)
     expect(xml).toContain('youtube-nocookie.com')

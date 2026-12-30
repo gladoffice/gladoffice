@@ -53,7 +53,7 @@
           "text": "Makro dalam fail `.docm`, `.xlsm` dan `.pptm` tidak pernah dijalankan. Simpan dan Simpan Sebagai dalam jenis fail berdaya makro yang sama mengekalkan makro tanpa perubahan."
         },
         {
-          "text": "Menyimpan dalam jenis fail lain, termasuk PDF, tidak menyertakan makro. Senarai jenis fail menunjukkan **Makro tidak disimpan dalam format ini.** sebelum fail ditulis."
+          "text": "Format `.gladdoc` dan `.gladsheet` turut mengekalkan makro. PDF tidak menyertakannya. Senarai jenis fail boleh menunjukkan **Makro tidak disimpan dalam format ini.**"
         }
       ]
     },

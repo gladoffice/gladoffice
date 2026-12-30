@@ -8,6 +8,7 @@
  * the wording of a codec's typed error.
  */
 import {
+  chmodSync,
   closeSync,
   constants as fsConstants,
   existsSync,
@@ -34,7 +35,14 @@ import {
   type ListedName,
   type PackageFormat,
 } from '@gladoffice/platform/package-entries'
-import { isLeftover, writeAll } from '@gladoffice/platform/folder-writes'
+import {
+  isLeftover,
+  listedDespite,
+  SAVE_NOTE,
+  stoppedSave,
+  writeAll,
+  writeOrder,
+} from '@gladoffice/platform/folder-writes'
 import type { FolderFiles, FolderWrite } from '@gladoffice/platform/folder-writes'
 import {
   assertSameKind,
@@ -44,12 +52,13 @@ import {
   TEXT_ENTRY,
   writeAudioFolder,
 } from '@gladoffice/platform/package-folder'
+import { isChangedOnDisk } from '@gladoffice/platform/errors'
 import { GLAD_MIMETYPE, GLADAUDIO_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { DEFAULT_ZIP_LIMITS, type ZipLimits } from '@gladoffice/zip-gate'
-import { assertNotOpen, scopeEnv } from './open-files'
+import { assertNotOpen, scopeEnv, warnSaveCutOff } from './open-files'
 import { assertAllowed, readInput, realizedPath, writeChecked, writeOutput } from './fs'
 import { nodeDirectory } from './node-directory'
-import { assertFolderUnchanged, noteRead } from './read-files'
+import { assertFolderUnchanged, CHANGED, noteRead, stale } from './read-files'
 import { CliError, EXIT } from './result'
 import { assertWritable } from './write-guard'
 import type { PackageForm } from './sniff'
@@ -263,15 +272,11 @@ export async function readOwnedFolder(
   // listed, nothing read; only the files the format reads or owns are held to the limits (an
   // oversized backup beside the package is not its), by their listed sizes before any read
   const listing = listStamps(root, limits)
-  const read = async (name: string): Promise<Uint8Array> => {
-    assertSizes(root, listing, [name], limits)
-    const { data, stamp } = readEntry(root, join(root, ...name.split('/')), limits.maxPartBytes)
-    if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
-    return data
-  }
+  const read = listedReader(root, listing, limits)
+  const stopped = await stoppedSave(listing.files, read, true)
   let owned: ReadonlySet<string> | null
   try {
-    owned = await format.listedEntries(formatListing(listing, read))
+    owned = await listedDespite(stopped, format, formatListing(listing, read))
   } catch (error) {
     // over its limits by the listed sizes: refused from the listing, nothing more read
     if (error instanceof PackageOverLimits) throw notPackage(root, error.message)
@@ -285,8 +290,22 @@ export async function readOwnedFolder(
   // only its text; a save never reads a medium: its name is its hash)
   for (const name of names)
     entries.set(name, options.unreadMedia && MEDIA.test(name) ? new Uint8Array() : await read(name))
+  cutLeft.set(entries, stopped.unlisted)
+  if (stopped.note && !options.unreadMedia) warnSaveCutOff(root)
   return entries
 }
+
+/** Reads a listed file as the listing found it, and a save's note, a dot-file no listing holds. */
+const listedReader =
+  (root: string, listing: Listing, limits: FolderLimits) => async (name: string) => {
+    if (name !== SAVE_NOTE) assertSizes(root, listing, [name], limits)
+    const { data, stamp } = readEntry(root, join(root, ...name.split('/')), limits.maxPartBytes)
+    if (name !== SAVE_NOTE && !sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
+    return data
+  }
+
+/** what a cut-off save left beside the entries read, which their manifest does not list */
+const cutLeft = new WeakMap<PackageEntries, ReadonlySet<string>>()
 
 const MEDIA = /^media\//
 
@@ -299,7 +318,8 @@ const MEDIA = /^media\//
 export function withUnreadNames(dir: string, entries: PackageEntries): PackageEntries {
   const all = new Map(entries)
   for (const name of listStamps(realpathSync(dir)).files)
-    if (!all.has(name) && !MEDIA.test(name)) all.set(name, new Uint8Array())
+    if (!all.has(name) && !MEDIA.test(name) && !cutLeft.get(entries)?.has(name))
+      all.set(name, new Uint8Array())
   return all
 }
 
@@ -450,17 +470,16 @@ function assertNoLink(dir: string, name: string): void {
 
 /**
  * Remove `dir` and its parents up to `root` while they are empty: never recursive. A folder
- * that is not empty is left without an error, never tried; one that is empty but cannot be
- * removed fails the save, named: the save counted it gone (`finalListing`).
+ * that is not empty is left without an error, never tried. One that is empty but cannot be
+ * removed stays, named on stderr: every file is saved by then.
  */
 function pruneEmpty(folders: Iterable<string>, root: string): void {
-  const failed = (folder: string, error: unknown, what: string) =>
-    new CliError(
-      EXIT.file,
-      `${folder}: the folder the save emptied could not be ${what} (${(error as NodeJS.ErrnoException).code ?? 'error'})`,
-      undefined,
-      { reason: 'conversion_failed', suggestion: 'check the folder permissions, then save again' },
+  const stays = (folder: string, error: unknown, what: string) => {
+    const code = (error as NodeJS.ErrnoException).code ?? 'error'
+    process.stderr.write(
+      `gladoffice: ${folder}: the folder the save emptied could not be ${what} (${code}); it stays\n`,
     )
+  }
   const inside = (dir: string) => dir.length > root.length && dir.startsWith(root + sep)
   // each folder looked at once, deepest first, after everything below it was
   const pending = new Set([...folders].filter(inside))
@@ -468,22 +487,23 @@ function pruneEmpty(folders: Iterable<string>, root: string): void {
     const dir = [...pending].reduce((a, b) => (b.length > a.length ? b : a))
     pending.delete(dir)
     // only a folder seen empty is removed: one that is not (the plan kept it, or something
-    // appeared in it) is left alone, whatever its parent's permissions; one that cannot be
-    // listed fails the save, named
+    // appeared in it) is left alone, whatever its parent's permissions
     let left: string[]
     try {
       left = readdirSync(dir)
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue
-      throw failed(dir, error, 'listed')
+      stays(dir, error, 'listed')
+      continue
     }
     if (left.length) continue
     try {
       rmdirSync(dir)
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code
-      if (code === 'ENOTEMPTY' || code === 'EEXIST' || code === 'ENOENT') continue
-      throw failed(dir, error, 'removed')
+      if (code !== 'ENOTEMPTY' && code !== 'EEXIST' && code !== 'ENOENT')
+        stays(dir, error, 'removed')
+      continue
     }
     if (inside(dirname(dir))) pending.add(dirname(dir))
   }
@@ -492,15 +512,6 @@ function pruneEmpty(folders: Iterable<string>, root: string): void {
 /** A name folded as a case-insensitive or normalising volume may see it (`foldName`, the
  * platform's): names that fold equal are one file there. */
 const fold = foldName
-
-/** the manifests a package's reader starts from: written after every file they name */
-const MANIFESTS = ['document.json', 'workbook.json', 'image.json']
-
-/** `mimetype` first, the manifests last, the rest by name (as the app's folder save) */
-function writeOrder(names: Iterable<string>): string[] {
-  const rank = (path: string) => (path === 'mimetype' ? 0 : MANIFESTS.includes(path) ? 2 : 1)
-  return [...names].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0))
-}
 
 const conflict = (path: string, why: string) =>
   new CliError(EXIT.file, `${path}: ${why}; the package is not written`, undefined, {
@@ -636,15 +647,13 @@ export async function writePackageFolder(
   // read only when the format asks for its text or a write over it compares, never retained,
   // and only while it is still the file the listing found
   const listing = listStamps(root, limits, entries.keys())
-  const read = async (name: string): Promise<Uint8Array> => {
-    assertSizes(root, listing, [name], limits)
-    const { data, stamp } = readEntry(root, at(name), limits.maxPartBytes)
-    if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
-    return data
-  }
+  const read = listedReader(root, listing, limits)
+  assertNoLink(root, SAVE_NOTE)
+  const stopped = await stoppedSave(listing.files, read)
+  const { left, note, wait } = stopped
   let listed: ReadonlySet<string> | null = null
   try {
-    if (format) listed = await format.listedEntries(formatListing(listing, read))
+    if (format) listed = await listedDespite(stopped, format, formatListing(listing, read))
   } catch (error) {
     // over its limits by the listed sizes: it owns nothing (below)
     if (!(error instanceof PackageOverLimits)) throw error
@@ -664,7 +673,7 @@ export async function writePackageFolder(
       listed = null
     }
   }
-  const owns = (name: string) => !!listed?.has(name)
+  const owns = (name: string) => left.has(name) || !!listed?.has(name)
   // the folder as listed, by folded name
   const named = new Map<string, string[]>()
   for (const path of listing.kinds.keys())
@@ -701,7 +710,10 @@ export async function writePackageFolder(
     // a file the previous manifest does not list is never written over nor made the
     // package's, even with the same bytes, but for what a stopped save left
     if (there && !owns(name) && !(await isLeftover(name, there.size, given, () => read(name))))
-      throw anotherName(name, "a file the folder's previous manifest does not list is in its place")
+      throw anotherName(
+        name,
+        `a file the folder's previous manifest does not list is in its place${wait}`,
+      )
     // a medium is named by its bytes' hash: the same name at the same listed size holds the
     // same bytes, never read; at another size it is written again (a damaged one repaired);
     // a text file a checkout gave CRLF line ends keeps them, and is not written for them
@@ -740,11 +752,14 @@ export async function writePackageFolder(
   const reason = await format?.refuses(
     formatListing(listing, read, [...sizes.keys(), ...others], entries),
   )
-  if (reason) throw notPackage(root, `its reader would refuse it as the save leaves it (${reason})`)
+  if (reason)
+    throw notPackage(root, `its reader would refuse it as the save leaves it (${reason})${wait}`)
 
   // the last look before the writes: past it, another program changing the folder is out of
   // scope (docs/spec/gladdoc.md, Known limits)
   assertFolderUnchanged(root)
+  // a text removed and put back again is a new file: it keeps the permissions it had
+  const modes = new Map<string, number>()
   const files: FolderFiles = {
     read,
     create: async (name, bytes) => {
@@ -755,18 +770,29 @@ export async function writePackageFolder(
         anotherName(name, 'a file the folder listing did not show is in its place'),
       )
     },
-    write: async (name, bytes) => writeOutput(at(name), bytes),
+    write: async (name, bytes) => {
+      writeOutput(at(name), bytes)
+      const mode = modes.get(name)
+      if (mode !== undefined) chmodSync(at(name), mode)
+    },
     // a folder that is not empty, or gone, is left: the failure stays quiet
-    remove: async (name, kind) =>
-      kind === 'file' ? rmSync(at(name), { force: true }) : rmdirSync(at(name)),
+    remove: async (name, kind) => {
+      if (kind === 'directory') return rmdirSync(at(name))
+      const mode = lstatSync(at(name), { throwIfNoEntry: false })?.mode
+      rmSync(at(name), { force: true })
+      if (mode !== undefined) modes.set(name, mode & 0o7777)
+    },
   }
   await writeAll(
     files,
     writes,
     [...folders].filter((f) => !listing.kinds.has(f)).sort((x, y) => x.length - y.length),
-  )
-  // then the removals, one by one, never recursive
-  for (const name of removals) await files.remove(name, 'file')
+    removals,
+    { note, hidden: [...stopped.unlisted].filter((name) => !listed?.has(name)) },
+    basename(root),
+  ).catch((error: unknown) => {
+    throw isChangedOnDisk(error) ? stale(root, CHANGED) : error
+  })
   // then each folder a removal touched, once, deepest first, only when left empty
   pruneEmpty(new Set(removals.map((name) => dirname(at(name)))), root)
   return { written: writes.map((w) => w.path), removed: removals }

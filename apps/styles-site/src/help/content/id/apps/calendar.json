@@ -82,7 +82,7 @@
           "text": "Peserta dan pengingat tidak ditampilkan. Penyelenggara ditampilkan dalam detail, tetapi tidak diekspor."
         },
         {
-          "text": "Jika kalender menyebut zona waktu yang tidak dikenali browser, selisih waktu standarnya dari berkas digunakan, tanpa waktu musim panas."
+          "text": "Jika browser tidak mengenali suatu zona waktu, aplikasi memeriksa zona waktu Windows dan aturan milik kalender itu sendiri, termasuk waktu musim panas."
         },
         {
           "text": "Foto kontak, jenis telepon dan email, serta situs web tidak diekspor."

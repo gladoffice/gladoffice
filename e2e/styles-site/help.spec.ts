@@ -311,27 +311,30 @@ test("the intro's logo sits on its name like the top bar's logo, scaled to the t
     const m = await page.evaluate(async () => {
       await document.fonts.load('700 100px "GladOffice Wordmark"')
       await document.fonts.load('400 100px "GladOffice Wordmark"')
-      const num = (el: Element, name: string) => parseFloat(el.getAttribute(name) ?? '0')
-      // the top bar's logo, in its own units: the ring, and the name's outline
+      const bounds = (logo: Element) => {
+        const ring = logo.querySelector<SVGCircleElement>('.gladoffice-logo-ring')!
+        const box = ring.getBoundingClientRect()
+        const stroke = Number(ring.getAttribute('stroke-width')) * ring.getScreenCTM()!.a
+        return {
+          centre: box.y + box.height / 2,
+          right: box.right + stroke / 2,
+          diameter: box.width + stroke,
+        }
+      }
+      // the top bar's logo, in screen pixels: the ring, and the name's outline
       const logo = document.querySelector('.shell-bar .gladoffice-logo')!
-      const ring = logo.querySelector('.gladoffice-logo-ring')!
-      const outline = logo.querySelector('.gladoffice-logo-word')!
-      const [tx, ty] = /translate\(([\d.]+) ([\d.]+)\)/
-        .exec(outline.getAttribute('transform')!)!
-        .slice(1)
-        .map(Number)
-      const box = (outline as SVGGraphicsElement).getBBox()
-      const reach = num(ring, 'r') + num(ring, 'stroke-width') / 2
+      const ring = bounds(logo)
+      const box = logo.querySelector('.gladoffice-logo-word')!.getBoundingClientRect()
       const bar = {
-        centre: num(ring, 'cy'),
-        wordCentre: ty! + box.y + box.height / 2,
+        centre: ring.centre,
+        wordCentre: box.y + box.height / 2,
         wordHeight: box.height,
-        diameter: 2 * reach,
-        gap: tx! + box.x - (num(ring, 'cx') + reach),
+        diameter: ring.diameter,
+        gap: box.left - ring.right,
       }
       // the intro's: the mark's ring on the page, the name's ink from its font
       const link = document.querySelector('.glad-brand')!
-      const mark = link.querySelector('svg')!
+      const mark = bounds(link)
       const word = link.querySelector('.gladoffice-wordmark')!
       const size = parseFloat(getComputedStyle(word).fontSize)
       const probe = document.createElement('span')
@@ -353,18 +356,15 @@ test("the intro's logo sits on its name like the top bar's logo, scaled to the t
       const office = ink(400, 'Office')
       const above = Math.max(glad.above, office.above)
       const below = Math.max(glad.below, office.below)
-      const [vx, vy, vw, vh] = mark.getAttribute('viewBox')!.split(' ').map(Number)
-      const at = mark.getBoundingClientRect()
-      const cx = num(ring, 'cx')
       const wordBox = word.getBoundingClientRect()
       const line = document.querySelector('.glad-line')!
       return {
         bar,
         scale: (above + below) / bar.wordHeight,
-        markCentre: at.top + ((num(ring, 'cy') - vy!) / vh!) * at.height,
+        markCentre: mark.centre,
         wordCentre: baseline - (above - below) / 2,
-        diameter: ((2 * reach) / vw!) * at.width,
-        gap: wordBox.left + glad.left - (at.left + ((cx + reach - vx!) / vw!) * at.width),
+        diameter: mark.diameter,
+        gap: wordBox.left + glad.left - mark.right,
         line: {
           height: line.getBoundingClientRect().height,
           lineHeight: parseFloat(getComputedStyle(line).lineHeight),

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { parseDocx } from '../src/index'
+import { parseDocx, type Block } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
 function field(instr: string, result: string | null, rPr = ''): string {
@@ -17,19 +17,23 @@ async function firstBlock(bodyXml: string) {
   return doc.blocks[0]
 }
 
+/** the paragraph's visible text (a field without a result holds a zero-width space) */
+const shown = (block: Block) => block.runs?.map((r) => r.text.replace(/\u200b/g, '')).join('')
+
 describe('docs-word-fidelity: SET and SYMBOL fields', () => {
   it('SET field shows no result', async () => {
     // corpus 105975: Word and LibreOffice draw nothing for SET; its cached "99" is not shown
     const alone = await firstBlock(
       `<w:p>${field(' SET TEST_VAR 99 ', '<w:bookmarkStart w:id="0" w:name="TEST_VAR"/><w:r><w:t>99</w:t></w:r><w:bookmarkEnd w:id="0"/>')}</w:p>`,
     )
-    expect(alone.fieldDisplay).toMatchObject({ kind: 'text', left: '' })
-    expect(alone.fieldDisplay?.runs).toBeUndefined()
+    // an editable paragraph: the field is a run without visible text that keeps what it sets
+    expect(shown(alone)).toBe('')
+    expect(alone.runs?.[0]).toMatchObject({ instrField: 'SET TEST_VAR 99', fldBookmarkText: '99' })
 
     const withText = await firstBlock(
       `<w:p><w:r><w:t xml:space="preserve">Value </w:t></w:r>${field(' SET X 42 ', '<w:r><w:t>42</w:t></w:r>')}<w:r><w:t>set.</w:t></w:r></w:p>`,
     )
-    expect(withText.fieldDisplay).toMatchObject({ kind: 'text', left: 'Value set.' })
+    expect(shown(withText)).toBe('Value set.')
 
     const simple = await firstBlock(
       '<w:p><w:r><w:t>Before</w:t></w:r><w:fldSimple w:instr=" SET Y 7 "><w:r><w:t>7</w:t></w:r></w:fldSimple></w:p>',

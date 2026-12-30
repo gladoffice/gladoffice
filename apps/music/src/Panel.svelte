@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ArrowDown, ArrowUp, Copy, Trash2, User, VolumeOff } from 'lucide'
-  import { refocusMoved } from '@gladoffice/ui/keep-focus'
+  import { keepFocus, refocusMoved } from '@gladoffice/ui/keep-focus'
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
@@ -163,7 +163,8 @@
   let renaming = $state<string | null>(null)
   function rename(track: Track, value: string): void {
     const name = value.trim()
-    if (name && name !== trackName(track, strings))
+    const shown = trackName(track, strings)
+    if (value !== shown && name && name !== shown)
       apply([{ op: 'setTrackName', track: track.id, name }])
   }
   function commitRename(track: Track, input: HTMLInputElement): void {
@@ -249,7 +250,12 @@
   }
 </script>
 
-<aside class="music-panel" class:sheet-open={sheet} aria-label={t('panel')}>
+<aside
+  class="music-panel"
+  class:sheet-open={sheet}
+  aria-label={t('panel')}
+  {@attach (node) => keepFocus(node)}
+>
   <div class="music-tabs">
     <button
       type="button"
@@ -268,6 +274,7 @@
       class="music-tablist"
       role="tablist"
       tabindex="-1"
+      aria-label={t('panel')}
       onkeydown={(event) =>
         tabListKeydown(
           event,

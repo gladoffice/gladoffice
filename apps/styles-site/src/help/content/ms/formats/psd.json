@@ -83,7 +83,7 @@
           "text": "Lapisan pelarasan lain seperti Keceriaan warna atau Dedahan tidak disertakan apabila fail dibuka."
         },
         {
-          "text": "Fail 16 bit dan 32 bit dibuka pada 8 bit setiap saluran, dan imej dengan sisi panjang melebihi 4096 px dikecilkan."
+          "text": "Fail 16 bit dan 32 bit dibuka pada 8 bit setiap saluran. Imej yang lebih besar dikecilkan apabila dibuka. Chrome dan Edge desktop: 8192 px setiap sisi, jumlah 50 megapiksel. Di tempat lain: 4096 px setiap sisi."
         },
         {
           "text": "Fail `.psb` (Large Document Format) tidak termasuk dalam fail yang boleh dibuka oleh aplikasi Imej."

@@ -250,6 +250,8 @@ export async function repairPackage(
   for (const n of names) parts[n] = xml[n] ?? new Uint8Array(0)
   const changed = repair(kind, parts, options.textCut)
   if (!signed && Object.keys(changed).length === 0 && written.size === 0) return bytes
+  const manifest = '[Content_Types].xml'
+  if (changed[manifest] && !parts[manifest]) names.unshift(manifest)
   all ??= unzipSync(bytes)
   const times = entryTimes(bytes)
   const fallback = times.values().next().value ?? new Date(1980, 0, 1)

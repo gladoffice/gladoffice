@@ -37,7 +37,7 @@
       "text": "El conversor aún no enumera lo que no se conservó."
     },
     {
-      "text": "Tras Guardar como, la pestaña edita el DOCX y el historial de deshacer vuelve a empezar."
+      "text": "Guardar como escribe una copia. Guardar sigue actualizando el RTF original."
     }
   ],
   "sections": [

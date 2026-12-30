@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Blijft Opslaan na de omzetting RTF schrijven?",
-      "a": "Ja. Na Opslaan als bewerkt het tabblad het RTF-bestand. Elke keer Opslaan schrijft opnieuw RTF via de converter."
+      "a": "Nee. Opslaan als schrijft een kopie. Opslaan werkt nog steeds de oorspronkelijke DOCX bij."
     }
   ],
   "related": [

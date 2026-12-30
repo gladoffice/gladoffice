@@ -6,13 +6,7 @@ import type {
   AgentWriterPort,
   AgentWriterSpec,
 } from '@gladoffice/platform'
-import {
-  DraftLanding,
-  type AiDocWriter,
-  type DocWriteResult,
-} from '@gladoffice/docs-core/ai/doc-writer'
-import type { NumIds } from '@gladoffice/docs-core/ai/protocol'
-import { resolveWritePosition } from '@gladoffice/docs-core/ai/tools/tool-helpers'
+import type { AiDocWriter, DocWriteResult, DraftLanding } from '@gladoffice/docs-core/ai/doc-writer'
 
 export type DocsWriterView =
   | { readonly status: 'idle' }
@@ -29,7 +23,8 @@ export interface DocsAgentWriter {
   decide(keep: boolean): Promise<boolean>
   /** Hard cancel (permission loss, closing): no Keep is offered. */
   cancel(): void
-  forRun(run: WriterRun): AiDocWriter
+  /** `openDraft` comes from the surface that runs the call: this file is in Docs' first open. */
+  forRun(run: WriterRun, openDraft: OpenDraft): AiDocWriter
   dispose(): void
 }
 export interface WriterRun {
@@ -38,6 +33,11 @@ export interface WriterRun {
   /** The tool call's progress (blocks written), which keeps the call alive. */
   progress?(progress: AgentProgress): void
 }
+/** The live draft where the call's input puts it, or why it cannot go there (document-writing.ts). */
+export type OpenDraft = (
+  editor: Editor,
+  input: Record<string, unknown>,
+) => Pick<DraftLanding, 'update' | 'finish'> | { error: string }
 /**
  * How often an open write reports that it is still working when the stream is quiet
  * or a Keep/Discard choice is open; well inside the RPC's 30-second deadline.
@@ -58,7 +58,6 @@ const IDLE: DocsWriterView = { status: 'idle' }
 export function createDocsAgentWriter(options: {
   port: AgentWriterPort
   getEditor(): Editor
-  getNumIds(): NumIds
 }): DocsAgentWriter {
   let view = $state.raw<DocsWriterView>(IDLE)
   let active: Active | undefined
@@ -78,16 +77,14 @@ export function createDocsAgentWriter(options: {
       return write.handle.decide(write.writeId, keep)
     },
     cancel,
-    forRun(run) {
+    forRun(run, openDraft) {
       return {
         async write(spec, onProgress, signal) {
           if (disposed) return failed('The writer was disposed.')
           if (active) return failed('A document write is already active.')
           if (signal?.aborted) return failed('The writer was canceled.')
-          const editor = options.getEditor()
-          const resolved = resolveWritePosition(editor, run.input)
-          if ('error' in resolved) return failed(resolved.error)
-          const draft = new DraftLanding(editor, options.getNumIds(), resolved.position)
+          const draft = openDraft(options.getEditor(), run.input)
+          if ('error' in draft) return failed(draft.error)
           const write: Active = { abort: new AbortController() }
           const settle = () => {
             draft.finish()

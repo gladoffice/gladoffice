@@ -9,15 +9,31 @@ Part of [editors.md](../editors.md).
 - **Insert › Header & Footer** (the Text panel): Date and time, updating automatically
   (today, in the Region's format) or fixed (text as typed); Slide number; Footer (text);
   Don't show on title slide. **Apply** sets the current slide, **Apply to All** every
-  slide; a box switched off is removed.
+  slide; a box switched off is removed. A slide whose settings already match keeps
+  its original boxes, formatting and fields. Each opening starts with Don't show on
+  title slide off (`untouched slide settings`).
 - **Model:** the three boxes are text elements with `footer` (date, text, number) at
   PowerPoint's bottom row (date left, footer centre, number right). An updating date is
   `field: 'date'` (schema 3), drawn as today's date wherever the slide shows.
+- Duplicate and Alt-drag make ordinary boxes. Paste keeps a footer mark only if
+  that kind of box is missing on the destination slide. Copying a whole slide
+  keeps its footer boxes (`changing the footer leaves a duplicate alone`,
+  `changing the footer leaves a pasted copy alone`, `changing the footer updates
+a cut box pasted on the same page`, `changing the footer updates a cut box
+pasted on another page`, `changing the footer updates a duplicated page`,
+  `changing the footer updates a page pasted into another document`).
 - **PowerPoint:** an updating date writes `<a:fld type="datetime1">`; datetime fields
   import as `field: 'date'`. A box opened with another format (`datetime2` to
   `datetime13`: a long date, a time) keeps it in `fieldType` and writes it back, so a
   saved time field stays a time (found by the corpus sweep).
-- **Acceptance:** `header and footer boxes go on every slide but the title`, `a date field
+- **Colour:** PowerPoint's grey (`#7f7f7f`); on a slide whose own background is one plain
+  dark colour (no gradient, no picture), the theme's text colour that shows on it, with 30 % of
+  the background mixed in (`header and footer boxes are
+readable on a dark slide, grey on a light one`). Insert › Slide number takes the same.
+- **The title slide** is one on a title layout (a subtitle placeholder, or named Title Slide), or
+  a template's page whose role is `title`, which the export writes on the layout "Title Slide".
+- **Acceptance:** `header and footer boxes go on every slide but the title`, `a template's title
+slide has no footer boxes when they are not on the title slide, before a save and after`, `a date field
 round-trips through PowerPoint`, `a date field keeps its PowerPoint format when its box is
 saved`.
 

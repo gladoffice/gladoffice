@@ -119,7 +119,6 @@ export class StylesheetEditor {
     let fillId = Number(readAttribute(baseXf, 'fillId') ?? 0)
     let numFmtId = Number(readAttribute(baseXf, 'numFmtId') ?? 0)
     let borderId = Number(readAttribute(baseXf, 'borderId') ?? 0)
-    const xfId = readAttribute(baseXf, 'xfId')
 
     if (hasFontDelta(delta)) {
       fontId = this.internFont(
@@ -149,7 +148,7 @@ export class StylesheetEditor {
       `fontId="${fontId}"`,
       `fillId="${fillId}"`,
       `borderId="${borderId}"`,
-      ...(xfId === undefined ? [] : [`xfId="${xfId}"`]),
+      ...carriedAttributes(baseXf, ['xfId', 'quotePrefix']),
       ...(numFmtId !== 0 ? ['applyNumberFormat="1"'] : []),
       ...(fontId !== 0 ? ['applyFont="1"'] : []),
       ...(fillId !== 0 ? ['applyFill="1"'] : []),

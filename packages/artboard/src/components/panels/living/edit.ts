@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Living Photo panel's edits (docs/spec/living-photo.md, 2 and 4.2): each is one
-// `updateElements` on the picture, so one undo step, or a transient step of a slider's
+// `updateElements` on the picture, so one undo step, or part of a slider's
 // gesture. The picture's `living` and its `living-photo` clock step change together.
 import {
   DEFAULT_LAYERS,
@@ -65,20 +65,16 @@ function ensureStep(el: ImageElement, order: number) {
 
 /**
  * Change the picture's Living Photo (created with `sea` when it has none, and its clock step
- * added): one undo step, or part of an open gesture when `transient`.
+ * added): one undo step, or part of the open gesture.
  */
-export function editLiving(id: string, fn: (living: LivingPhoto) => void, transient = false) {
+export function editLiving(id: string, fn: (living: LivingPhoto) => void) {
   const order = nextOrder(editor.page.elements)
-  editor.updateElements(
-    [id],
-    (el) => {
-      if (el.type !== 'image') return
-      el.living ??= freshLiving(el.id)
-      fn(el.living)
-      ensureStep(el, order)
-    },
-    { transient },
-  )
+  editor.updateElements([id], (el) => {
+    if (el.type !== 'image') return
+    el.living ??= freshLiving(el.id)
+    fn(el.living)
+    ensureStep(el, order)
+  })
 }
 
 /** a preset's layers; Custom keeps what is there */
@@ -95,23 +91,12 @@ export function toggleLayer(id: string, kind: LayerKind, on: boolean) {
   })
 }
 
-/** one value of a layer; a slider's drag passes `transient` (GestureSlider holds the gesture) */
-export function setLayerValue(
-  id: string,
-  kind: LayerKind,
-  key: string,
-  value: number | string,
-  transient = false,
-) {
-  editLiving(
-    id,
-    (living) => {
-      const layer = living.layers.find((l) => l.kind === kind) as
-        Record<string, unknown> | undefined
-      if (layer) layer[key] = value
-    },
-    transient,
-  )
+/** one value of a layer; GestureSlider holds a slider's gesture */
+export function setLayerValue(id: string, kind: LayerKind, key: string, value: number | string) {
+  editLiving(id, (living) => {
+    const layer = living.layers.find((l) => l.kind === kind) as Record<string, unknown> | undefined
+    if (layer) layer[key] = value
+  })
 }
 
 /** the loop's length: the clock step's duration */

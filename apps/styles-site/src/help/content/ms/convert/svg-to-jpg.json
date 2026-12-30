@@ -27,7 +27,7 @@
       "text": "Rupa lukisan seperti yang dirender oleh pelayar anda."
     },
     {
-      "text": "Saiz yang dinyatakan oleh lebar dan tinggi SVG, sehingga 4096 piksel pada sisi panjang."
+      "text": "Saiz SVG, sehingga had berikut. Chrome dan Edge desktop: 8192 px setiap sisi, jumlah 50 megapiksel. Di tempat lain: 4096 px setiap sisi."
     },
     {
       "text": "Suntingan yang anda tambah dalam aplikasi Imej, seperti lapisan latar berwarna."
@@ -62,7 +62,7 @@
     },
     {
       "q": "Apakah saiz JPG yang terhasil?",
-      "a": "Lebar dan tinggi yang dinyatakan SVG, sehingga 4096 piksel pada sisi panjang. Imej › Saiz gambar… boleh mengubahnya selepas SVG dibuka, tetapi piksel yang dibesarkan kelihatan lembut; untuk JPG lebih besar yang tajam, tingkatkan lebar dan tinggi dalam SVG dahulu."
+      "a": "Saiz yang ditetapkan dalam SVG, dalam had di atas. Imej › Saiz gambar… boleh mengubahnya selepas SVG dibuka, tetapi piksel yang dibesarkan kelihatan lembut; untuk JPG lebih besar yang tajam, tingkatkan lebar dan tinggi dalam SVG dahulu."
     }
   ],
   "related": [

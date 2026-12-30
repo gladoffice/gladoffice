@@ -13,7 +13,7 @@ import {
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
-import { applySectPrRewrites } from '../src/renderer/sectpr-rewrite'
+import { applySectPrRewrites } from '@gladoffice/docs-core/editor/section-save'
 import type { Diagram } from '@gladoffice/diagram-core'
 import { relIdsXml, SMARTART_PARTS, smartArtPartXmls } from '@gladoffice/diagram-core/ooxml'
 

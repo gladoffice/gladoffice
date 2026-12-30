@@ -14,7 +14,7 @@ async function openDraw(page: Page) {
   await page.goto('/')
   const bytes = await buildDocx({
     bodyXml: '<w:p><w:r><w:t>Drawing anchor</w:t></w:r></w:p>',
-    // no default font, so no missing-font strip arrives late and moves the page under the pen
+    // no default font, so no missing-font strip arrives late and resizes the editor under the pen
     extraStylesXml: '<w:docDefaults><w:rPrDefault><w:rPr/></w:rPrDefault></w:docDefaults>',
   })
   await dropFile(page, 'Drawing.docx', Buffer.from(bytes), MIME)

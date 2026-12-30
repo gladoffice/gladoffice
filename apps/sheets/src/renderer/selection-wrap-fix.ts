@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Selection edge-wrap guard. Univer's MoveSelectionCommand calls
  * findNextRange with its default isGoBack=true, so an arrow key at the
@@ -7,7 +9,24 @@
  * visible cell exists in the pressed direction. Ctrl+arrow (jumpOver)
  * never wraps upstream, so the same cancel is a no-op for it.
  */
-import { Direction } from '@univerjs/core'
+import {
+  Direction,
+  ICommandService,
+  IUniverInstanceService,
+  UniverInstanceType,
+  type IRange,
+  type Workbook,
+} from '@univerjs/core'
+import {
+  alignToMergedCellsBorders,
+  getPrimaryForRange,
+  InsertColMutation,
+  InsertRowMutation,
+  RemoveColMutation,
+  RemoveRowMutation,
+  SetSelectionsOperation,
+  SheetsSelectionsService,
+} from '@univerjs/sheets'
 
 import type { UniverRuntime } from './univer-state'
 
@@ -68,5 +87,57 @@ export function installSelectionWrapGuard(runtime: UniverRuntime): { dispose(): 
     const sheet = workbook?.getActiveSheet()?.getSheet()
     if (!range || !sheet) return
     if (moveWouldWrap(direction, range, sheet)) event.cancel = true
+  })
+}
+
+/**
+ * Brings a selection back into a sheet that lost rows or columns, as an Undo of an insertion
+ * leaves it: `getActiveRange()` throws for a range past the edge, in the App's render too.
+ */
+export function installSelectionBounds(runtime: UniverRuntime): { dispose(): void } {
+  const injector = runtime.univer.__getInjector()
+  const commands = injector.get(ICommandService)
+  return commands.onCommandExecuted(({ id, params }) => {
+    const inserted = id === InsertRowMutation.id || id === InsertColMutation.id
+    if (!inserted && id !== RemoveRowMutation.id && id !== RemoveColMutation.id) return
+    const { unitId, subUnitId } = params as { unitId: string; subUnitId: string }
+    const workbook = injector
+      .get(IUniverInstanceService)
+      .getUnit<Workbook>(unitId, UniverInstanceType.UNIVER_SHEET)
+    const sheet = workbook?.getSheetBySheetId(subUnitId)
+    if (!sheet) return
+    const [row, column] = [sheet.getRowCount() - 1, sheet.getColumnCount() - 1]
+    const inside = (range: IRange): IRange => {
+      const kept = {
+        ...range,
+        startRow: Math.min(range.startRow, row),
+        endRow: Math.min(range.endRow, row),
+        startColumn: Math.min(range.startColumn, column),
+        endColumn: Math.min(range.endColumn, column),
+      }
+      // a merged cell moved back with the lines is selected whole; whole lines cut merges anyway
+      return range.rangeType ? kept : alignToMergedCellsBorders(kept, sheet)
+    }
+    const stored = injector.get(SheetsSelectionsService).getWorkbookSelections(unitId)
+    const old = stored.getSelectionsOfWorksheet(subUnitId)
+    if (inserted || old.every(({ range }) => range.endRow <= row && range.endColumn <= column)) {
+      // Undo restores values after inserting the lines. The bar reads on selection changes.
+      queueMicrotask(() => {
+        if (workbook!.getActiveSheet(true) === sheet)
+          injector
+            .get(SheetsSelectionsService)
+            .setSelections(unitId, subUnitId, stored.getSelectionsOfWorksheet(subUnitId))
+      })
+      return
+    }
+    const selections = old.map(({ range, primary, ...rest }) => ({
+      ...rest,
+      range: inside(range),
+      primary: primary && getPrimaryForRange(inside(primary), sheet),
+    }))
+    // the operation shows the sheet it selects cells of
+    if (workbook!.getActiveSheet(true) === sheet)
+      commands.syncExecuteCommand(SetSelectionsOperation.id, { unitId, subUnitId, selections })
+    else stored.setSelectionsOfWorksheet(subUnitId, selections)
   })
 }

@@ -17,13 +17,10 @@
     if (typeof fill !== 'string') return
     const id = group.id
     const pageIndex = editor.pageIndex
-    editor.mapDocument(
-      (d) => {
-        const g = findElement(d.pages[pageIndex]!, id)
-        if (g?.type === 'group') setAssetSwatch(g, ref, fill)
-      },
-      { transient: true },
-    )
+    editor.mapDocument((d) => {
+      const g = findElement(d.pages[pageIndex]!, id)
+      if (g?.type === 'group') setAssetSwatch(g, ref, fill)
+    })
   }
 </script>
 

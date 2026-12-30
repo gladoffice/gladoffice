@@ -47,7 +47,7 @@
       "text": "Se omiten los cambios de programa posteriores a la primera nota de una pista, la inflexión de tono, la presión posterior y los controladores distintos del pedal de resonancia."
     },
     {
-      "text": "No se importan instrumentos de percusión distintos de bombo, caja y charles, como toms y platos, y los golpes se sitúan en una cuadrícula de semicorcheas."
+      "text": "Se importan bombo, caja, charles, toms, platillos y otros instrumentos de percusión. Los golpes se sitúan en una cuadrícula de semicorcheas."
     },
     {
       "text": "Las pistas se distribuyen a izquierda y derecha como un conjunto en un escenario, con algo de reverberación. El MP3 es estéreo a 192 kbit/s."

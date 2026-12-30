@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { parseDocx } from '../src/index'
+import { effectiveCellBorders, effectiveCellFill, parseDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
 // Rec2013_005's "Table Style GA Header Row": 1 pt white rules around every banded row
@@ -28,7 +28,14 @@ const table = (rows: string[]) =>
 
 async function rows(body: string) {
   const parsed = await parseDocx(await buildDocx({ extraStylesXml: STYLES, bodyXml: body }))
-  return parsed.blocks.find((b) => b.type === 'table')!.table!.rows
+  return parsed.blocks
+    .find((b) => b.type === 'table')!
+    .table!.rows.map((cells) =>
+      cells.map((cell) => ({
+        borders: effectiveCellBorders(cell),
+        fill: effectiveCellFill(cell),
+      })),
+    )
 }
 
 describe('conditional cell borders of a table style (docs-word-fidelity 9)', () => {
@@ -47,12 +54,12 @@ describe('conditional cell borders of a table style (docs-word-fidelity 9)', () 
     expect(odd[0].fill).toBe('ECECEC')
   })
 
-  it('a band inside rule parts its cells; first-row borders are not applied yet', async () => {
+  it('a band inside rule parts its cells and the first row takes its own borders', async () => {
     const [header, odd] = await rows(
       table([row(cellXml('H1'), cellXml('H2')), row(cellXml('a'), cellXml('b'))]),
     )
     expect(odd[0].borders?.right?.color).toBe('AAAAAA')
-    expect(header[0].borders).toBeUndefined()
+    expect(header[0].borders?.bottom?.color).toBe('FFFFFF')
   })
 
   it('a band row with its own height takes no band border', async () => {

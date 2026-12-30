@@ -7,12 +7,13 @@ import type { EditorView } from '@tiptap/pm/view'
 import {
   CellSelection,
   TableMap,
+  type Rect,
   deleteColumn,
-  deleteRow,
   isInTable,
-  mergeCells,
   selectedRect,
 } from '@tiptap/pm/tables'
+import { removeRow } from './revision-fields'
+import { mergeCells } from './merged-cells'
 import { alignAttrFor, effectiveBidi } from './direction'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n/locale'
@@ -104,6 +105,13 @@ function blankCellContent(schema: Schema, like: PmNode): Fragment | PmNode {
   return schema.nodes.docParagraph.create(attrs)
 }
 
+/** an empty cell that looks like `like`; what that one holds in the file is not its own */
+const emptyCell = (like: PmNode, attrs: Record<string, unknown> = {}): PmNode =>
+  like.type.create(
+    { ...like.attrs, cellPlace: '', cellMerged: null, ...attrs },
+    blankCellContent(like.type.schema, like),
+  )
+
 function cellWidths(cell: GridCell): number[] | null {
   const w = cell.node.attrs.colwidth as number[] | null
   return Array.isArray(w) && w.length === cell.colspan && w.every((v) => v > 0) ? w : null
@@ -119,6 +127,8 @@ const blankRowAttrs = (row: PmNode): Record<string, unknown> => ({
   cantSplitEdited: true,
   rawTrPr: null,
   rowRevision: null,
+  rowSource: null,
+  prChange: null,
 })
 
 /**
@@ -196,7 +206,6 @@ export function splitGridCell(
   const regionWidths = tW
     ? k.flatMap((kk, i) => Array.from({ length: kk }, () => tW[i] / kk))
     : null
-  const blank = blankCellContent(table.type.schema, T.node)
   let top = T.top
   for (let ri = 0; ri < R; ri++) {
     let left = T.left
@@ -204,10 +213,10 @@ export function splitGridCell(
     for (let ci = 0; ci < C; ci++) {
       const span = spans[ci]
       const colwidth = regionWidths ? regionWidths.slice(cursor, cursor + span) : null
-      const node = T.node.type.create(
-        { ...T.node.attrs, colwidth },
-        ri === 0 && ci === 0 ? T.node.content : blank,
-      )
+      const node =
+        ri === 0 && ci === 0
+          ? T.node.type.create({ ...T.node.attrs, colwidth }, T.node.content)
+          : emptyCell(T.node, { colwidth })
       placed.push({ node, top, left, rowspan: heights[ri], colspan: span })
       left += span
       cursor += span
@@ -292,11 +301,11 @@ export function splitCellsInto(rows: number, cols: number, mergeFirst: boolean):
 }
 
 /** Split Table: the selection's first row starts a new table, an empty paragraph between */
-export function splitTableAtSelection(): Command {
+export function splitTableAtSelection(atRow?: number): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false
     const rect = selectedRect(state)
-    const row = rect.top
+    const row = atRow ?? rect.top
     if (row <= 0) return false
     const { table } = rect
     const tablePos = rect.tableStart - 1
@@ -312,7 +321,7 @@ export function splitTableAtSelection(): Command {
         // a merge crossing the cut: the lower part becomes an empty cell
         upper.push({ ...c, rowspan: row - c.top })
         lower.push({
-          node: c.node.type.create(c.node.attrs, blankCellContent(schema, c.node)),
+          node: emptyCell(c.node),
           top: 0,
           left: c.left,
           rowspan: bottom - row,
@@ -469,6 +478,18 @@ export function canShiftCells(state: EditorState): boolean {
   return gridOf(rect.table).cells.every((c) => c.colspan === 1 && c.rowspan === 1)
 }
 
+export const deleteRow: Command = (state, dispatch) => {
+  if (!isInTable(state)) return false
+  const { top, bottom, tableStart, map } = selectedRect(state)
+  if (top === 0 && bottom === map.height) return false
+  if (dispatch) {
+    const tr = state.tr
+    for (let row = bottom - 1; row >= top; row--) removeRow(tr, tableStart, row)
+    dispatch(tr)
+  }
+  return true
+}
+
 /** Delete Cells… dialog */
 export function deleteCells(mode: DeleteCellsMode): Command {
   return (state, dispatch) => {
@@ -501,10 +522,13 @@ export function deleteCells(mode: DeleteCellsMode): Command {
         for (let i = 0; i < width; i++) {
           const gone = [...doomed].find((c) => c.top === r && c.left === rect.left + i)!
           placed.push({
-            node: gone.node.type.create(
-              { ...gone.node.attrs, gridGap: true, fill: null, borders: null },
-              blankCellContent(schema, gone.node),
-            ),
+            node: emptyCell(gone.node, {
+              gridGap: true,
+              fill: null,
+              borders: null,
+              styleFill: null,
+              styleBorders: null,
+            }),
             top: r,
             left: g.map.width - width + i,
             rowspan: 1,
@@ -522,7 +546,7 @@ export function deleteCells(mode: DeleteCellsMode): Command {
         for (let i = 0; i < height; i++) {
           const last = g.cells.find((c) => c.left === col && c.top === g.map.height - 1)!
           placed.push({
-            node: last.node.type.create(last.node.attrs, blankCellContent(schema, last.node)),
+            node: emptyCell(last.node),
             top: g.map.height - height + i,
             left: col,
             rowspan: 1,
@@ -568,8 +592,8 @@ export function deleteCells(mode: DeleteCellsMode): Command {
 }
 
 /** every distinct cell in the selection rect: [pos of the cell node, node] */
-function selectedCells(state: EditorState): Array<[number, PmNode]> {
-  const rect = selectedRect(state)
+function selectedCells(state: EditorState, range?: Rect): Array<[number, PmNode]> {
+  const rect = { ...selectedRect(state), ...range }
   const out: Array<[number, PmNode]> = []
   const seen = new Set<number>()
   for (let row = rect.top; row < rect.bottom; row++) {
@@ -609,16 +633,16 @@ export function setCellAlignment(v: CellVAlign, h: CellHAlign): Command {
 
 export type CellTextDirection = 'lrTb' | 'tbRl' | 'btLr'
 
-export function setCellTextDirection(dir: CellTextDirection): Command {
-  return setCellProps({ textDirection: dir === 'lrTb' ? null : dir })
+export function setCellTextDirection(dir: CellTextDirection, range?: Rect): Command {
+  return setCellProps({ textDirection: dir === 'lrTb' ? null : dir }, range)
 }
 
 /** cell-level tcPr edits (direction / margins / noWrap / vAlign) on every selected cell */
-export function setCellProps(patch: Record<string, unknown>): Command {
+export function setCellProps(patch: Record<string, unknown>, range?: Rect): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false
     let tr = state.tr
-    for (const [pos, cell] of selectedCells(state)) {
+    for (const [pos, cell] of selectedCells(state, range)) {
       tr = tr.setNodeMarkup(pos, undefined, { ...cell.attrs, ...patch, tcPrEdited: true })
     }
     dispatch?.(tr)
@@ -627,10 +651,10 @@ export function setCellProps(patch: Record<string, unknown>): Command {
 }
 
 /** trPr edits on the selected rows */
-export function setRowProps(patch: Record<string, unknown>): Command {
+export function setRowProps(patch: Record<string, unknown>, range?: Rect): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false
-    const rect = selectedRect(state)
+    const rect = { ...selectedRect(state), ...range }
     let tr = state.tr
     rect.table.forEach((row, offset, index) => {
       if (index < rect.top || index >= rect.bottom) return
@@ -646,8 +670,8 @@ export function moveCaretInTable(dRow: number, dCol: number): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false
     const rect = selectedRect(state)
-    const row = rect.top + dRow
-    const col = rect.left + dCol
+    const row = dRow > 0 ? rect.bottom : rect.top + dRow
+    const col = dCol > 0 ? rect.right : rect.left + dCol
     if (row < 0 || row >= rect.map.height || col < 0 || col >= rect.map.width) return false
     const tr = state.tr
     caretIntoCell(tr, rect.tableStart - 1, rect.table, row, col)

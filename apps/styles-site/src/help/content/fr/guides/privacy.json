@@ -30,7 +30,7 @@
           "text": "L’application de bureau vérifie environ une fois par jour si une nouvelle version est disponible sur GitHub. Elle n’envoie que son numéro de version. Vous pouvez désactiver cette vérification dans **Mises à jour et stockage**."
         },
         {
-          "text": "Après une erreur, **Signaler sur GitHub** ouvre dans un nouvel onglet une page de signalement préremplie et copie le même texte. Ce texte indique la version de l’application, le navigateur, la langue et l’erreur. Il ne contient jamais le contenu des documents, les noms des fichiers ni les clés. Rien n’est envoyé tant que vous ne soumettez pas le signalement sur GitHub."
+          "text": "Après une erreur, **Signaler sur GitHub** ouvre dans un nouvel onglet une page de signalement préremplie et copie le même texte. Il indique la version de l’application, le navigateur, la langue et l’erreur, jamais le contenu des documents, les noms de fichiers ni les clés. L’ouverture de la page envoie le rapport à GitHub dans l’adresse. Le soumettre le rend public."
         },
         {
           "text": "Si vous utilisez un agent local ou l’invite copiée, votre agent ou votre outil d’IA communique avec son propre fournisseur selon les conditions de celui-ci. GladOffice n’a pas accès à ces échanges."

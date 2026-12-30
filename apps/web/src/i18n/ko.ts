@@ -304,6 +304,8 @@ export default {
   pickerFailedDownload:
     '브라우저의 저장 대화상자를 열지 못해 “{name}”을(를) 대신 다운로드하고 있습니다. 브라우저의 다운로드를 확인하세요.',
   savedName: '“{name}”을(를) 저장했습니다.',
+  savedWithoutFonts:
+    '저장했습니다. {fonts} 글꼴을 포함할 수 없어 다른 기기에서는 다른 글꼴로 표시될 수 있습니다.',
   downloadedButNoRecovery:
     '다운로드는 시작했지만 브라우저의 복구 사본을 업데이트할 수 없습니다: {error}',
   savedButNoRecovery: '파일은 저장했지만 브라우저의 복구 사본을 업데이트할 수 없습니다: {error}',
@@ -332,6 +334,8 @@ export default {
   convertReasonTooLong: '변환하는 데 너무 오래 걸렸습니다',
   convertReasonNoVideo: '이 브라우저에서는 동영상을 내보낼 수 없습니다',
   storageUnavailable: '브라우저 저장소를 사용할 수 없습니다: {error}',
+  errorDiskFull:
+    '디스크가 가득 찼습니다. 공간을 확보한 후 다시 시도하거나, 열려 있는 문서를 ‘다른 이름으로 저장’으로 다른 위치에 저장하세요.',
   languageSaveFailed: '이 브라우저에서는 언어 선택을 저장할 수 없습니다.',
   recoveryAvailable: '“{name}”의 로컬 복구 사본이 있습니다.',
   recoveryAvailableMany: '이전 세션의 저장되지 않은 작업: 문서 {n}개.',
@@ -339,11 +343,16 @@ export default {
   discardRecovery: '버리기',
   restored:
     '로컬 복구에서 파일 {n}개를 복원했습니다. 이 브라우저 밖에도 작업을 보존하려면 사본을 저장하세요.',
+  openedWithoutChanges: '복구 사본을 찾지 못해 최신 변경 사항 없이 열었습니다: {names}.',
   safariKeepsCopies:
     'Safari는 저장하지 않은 사본을 7일간 보관합니다. 계속 보관하려면 앱을 설치하세요.',
   restoreTabsFailed: '열린 탭을 복원할 수 없습니다: {error}',
   tabsNotReopened:
     '다시 열지 못함: {names}. “최근 파일”에서 여세요. 브라우저에서 권한을 요청할 수 있습니다.',
+  openedStoredCopy:
+    '읽을 수 없음: {names}. 대신 GladOffice가 보관한 사본을 열었습니다. 원본 파일이 더 최신일 수 있습니다.',
+  openedCutOffSave:
+    '마지막 저장이 중간에 끊겼습니다: {names}. 일부 페이지나 시트가 누락되었거나 저장 이전 상태일 수 있습니다. 내용을 확인한 후 다시 저장하세요. 누락된 항목은 폴더에 남아 있습니다.',
   updateReady: 'GladOffice 새 버전을 사용할 수 있습니다. 새 버전을 사용하려면 새로고침하세요.',
   newVersionReload: 'GladOffice 새 버전을 사용할 수 있습니다. 계속하려면 새로고침하세요.',
   reload: '새로고침',
@@ -540,6 +549,8 @@ export default {
   installAppImageNote: 'AppImage: 먼저 파일 속성에서 프로그램으로 실행할 수 있도록 허용하세요.',
   installWindowsNote:
     '아직 서명되지 않았습니다. Windows에서 경고가 표시되면 추가 정보 › 실행을 선택하세요.',
+  installMacNote:
+    '아직 서명되지 않았으며 Apple Silicon 전용입니다. macOS에서 차단되면 경고를 닫은 다음 시스템 설정 › 개인정보 보호 및 보안 › 그래도 열기를 선택하세요.',
   installMetered: '이 연결은 데이터 요금이 부과될 수 있습니다. 지금 약 {size}를 다운로드할까요?',
   installDownload: '다운로드',
   installNotNow: '나중에',
@@ -613,6 +624,8 @@ export default {
   appUpdatesDebApt: '.deb 패키지로 설치됨: 새 버전은 시스템의 소프트웨어 업데이터가 설치합니다.',
   appUpdatesDebManual:
     '.deb 패키지로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
+  appUpdatesDmgManual:
+    '.dmg로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
   updateSettingTitle: 'GladOffice를 어떻게 업데이트할까요?',
   updateSettingMode_auto: '자동으로 확인하고 설치(권장)',
   updateSettingMode_notify: '새 버전이 있으면 확인 요청',
@@ -630,6 +643,7 @@ export default {
   appUninstall_nsis: 'Windows: 설정 › 앱 › 설치된 앱에서 GladOffice › 제거를 선택하세요.',
   appUninstall_deb: 'Linux(.deb): 터미널에서 {command} 명령을 실행하세요.',
   appUninstall_appimage: 'Linux(AppImage): AppImage 파일을 삭제하세요.',
+  appUninstall_dmg: 'macOS: GladOffice를 종료한 다음 응용 프로그램에서 휴지통으로 이동하세요.',
   guideTitle_chrome: '컴퓨터의 Chrome',
   guideSteps_chrome:
     '주소 표시줄 끝의 설치 아이콘을 클릭하거나 ⋮ 메뉴 › 전송, 저장 및 공유 › 페이지를 앱으로 설치…를 선택하세요.',

@@ -294,6 +294,12 @@ describe('createI18n', () => {
   }
   const t = createI18n(dicts)
 
+  it('dictionary plurals use the selected language', () => {
+    const entry = { ...dicts.en, plain: '{n, plural, few {# A} other {# B}}' }
+    const label = createI18n({ ...dicts, ru: entry, pl: entry })
+    for (const lang of ['ru', 'pl'] as const) expect(label(lang, 'plain', { n: 2 })).toBe('2 A')
+  })
+
   it('translates per language with interpolation', () => {
     expect(t('zh', 'hello', { name: '世界' })).toBe('你好 世界')
     expect(t('en', 'hello', { name: 'world' })).toBe('Hello world')

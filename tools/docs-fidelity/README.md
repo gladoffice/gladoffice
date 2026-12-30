@@ -331,6 +331,30 @@ bar's count.
 - The reference is LibreOffice, not Word. Where a file has Word pages (`wordPages`), they are
   the third opinion: where ours and LibreOffice disagree, Word is right.
 
+## Printed text
+
+`print-text.mjs` asks one question of each file: is every word on a printed page, once? It
+opens the print preview, whose sheets Print and Export PDF write, and compares the words to be
+seen on the sheets with the words of the document (body, table cells, text boxes; footnotes by
+their number). It needs no soffice, takes the same selection options, and is resumable.
+
+```bash
+node tools/docs-fidelity/print-text.mjs --out print-text --sample 300
+```
+
+`results.jsonl` has a line per file, `summary.json` the files with a finding:
+
+- `missing`: words on no sheet, with the sheet of the last word before them (`after`);
+- `cut`: words shown to less than three quarters of their height, or without one of their lines;
+- `doubled`: words, or lines of a word, on two sheets (a table's repeated header rows are left out);
+- `notes` and `notesPrinted`: the footnote references and the footnotes at the page feet.
+
+East Asian text has no spaces, so each of its characters counts as a word. The words are read from
+the editor's canvas, not from the file: what the canvas hides is never missed.
+
+The reader is `printed-text.mjs`; `e2e/web/docs-print-text.spec.ts` runs it over small
+documents.
+
 ## Tests
 
 `node --test tools/docs-fidelity/tests/*.test.mjs` (the scoring, the alignment, the sampling,

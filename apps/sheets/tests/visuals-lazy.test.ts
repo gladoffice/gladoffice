@@ -50,6 +50,7 @@ function harness(visuals: WorkbookVisualObject[]) {
     getRowHeight: () => 20,
     getRange: () => ({}),
     getSheet: () => ({ getConfig: () => ({}) }),
+    getSkeleton: () => undefined,
     addFloatDomToRange: () => ({ dispose() {} }),
   }
   const runtime = {
@@ -78,7 +79,7 @@ function harness(visuals: WorkbookVisualObject[]) {
     },
   } as unknown as UniverRuntime
   const state = {
-    file: { sessionId: 'test', visuals, sheets: [{ id: 'sheet-1' }] },
+    file: { sessionId: 'test', visuals, sheets: [{ id: 'sheet-1', cellImages: [] }] },
     editJournal: createEditJournal(),
   } as unknown as LazyWorkbookState
   const disposables = { current: [] as { dispose(): void }[] }

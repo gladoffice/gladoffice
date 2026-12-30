@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { Editor } from '@tiptap/core'
-import { parseDocx } from '@gladoffice/docx-engine'
+import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { buildChartDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
@@ -172,6 +172,36 @@ describe('edit_chart tool', () => {
     }
     expect(gen.categories).toEqual(['January', 'February'])
     expect(gen.series[0]!.values).toEqual([3, 2]) // null = unchanged, keep original value
+    editor.destroy()
+  })
+
+  it('a chart of the 2014 extension in the file offers no data to edit, and edit_chart says why', async () => {
+    const chart = {
+      kind: 'bar' as const,
+      layout: 'waterfall' as const,
+      title: 'Cash flow',
+      categories: ['Start', 'Costs'],
+      series: [{ name: 'Amount', values: [100, -40] }],
+    }
+    const start = await parseDocx(await buildChartDocx())
+    const { blocks } = await parseDocx(await saveDocx(start, [{ kind: 'chart', chart }]))
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(blocks) as never,
+    })
+    const value = editor.view.dom.querySelector('.doc-chart-val')!
+    value.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, button: 0 }))
+    expect(value.getAttribute('contenteditable')).toBe('false')
+    const before = editor.getJSON()
+    const exec = await executeTool(
+      editor,
+      call('edit_chart', { blockIndex: 0, series: [{ index: 0, values: [120, null] }] }),
+      NUM_IDS,
+    )
+    expect(exec.isError).toBe(true)
+    expect(exec.output).toContain('waterfall')
+    expect(editor.getJSON()).toEqual(before)
     editor.destroy()
   })
 })

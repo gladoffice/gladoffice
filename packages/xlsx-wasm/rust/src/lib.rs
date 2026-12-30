@@ -188,7 +188,7 @@ impl XlsxEngine {
         to_js(
             &self
                 .sessions
-                .read_formula_cells(session_id, sheet_id)
+                .read_all_formula_cells(session_id, sheet_id)
                 .map_err(error)?,
         )
     }
@@ -212,7 +212,7 @@ impl XlsxEngine {
         to_js(
             &self
                 .recalc
-                .recalc(session_id, bytes, name, &edits, &reads)
+                .recalc(session_id, &bytes, &name, &edits, &reads)
                 .map_err(error)?,
         )
     }

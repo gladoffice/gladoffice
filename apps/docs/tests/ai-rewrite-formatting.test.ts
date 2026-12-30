@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
+import { rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
 import {
   BLANK_BULLET_NUM_ID,
@@ -11,7 +13,11 @@ import {
   saveDocx,
 } from '@gladoffice/docx-engine'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
-import { buildDocContext, getSelectionScope } from '@gladoffice/docs-core/ai/protocol'
+import {
+  serializeRangeToHtml,
+  buildDocContext,
+  getSelectionScope,
+} from '@gladoffice/docs-core/ai/protocol'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 /**
@@ -253,6 +259,17 @@ describe('replace_blocks keeps the replaced blocks formatting (issue #175)', () 
     expect(textStyle(quote)).toMatchObject({ ...BODY_STYLE, color: '666666' })
   })
 
+  it('a rewritten paragraph of a code style keeps the look of its style', async () => {
+    const { editor } = await createEditor([para('x = 1', { styleId: 'HTMLPreformatted' }, {}, 0)])
+    await replaceBlocks(editor, 0, 0, '<pre>x = 2</pre>')
+    const [pre] = blocks(editor)
+    expect(pre.attrs).toMatchObject({
+      styleId: 'HTMLPreformatted',
+      shadingFill: null,
+      borders: null,
+    })
+  })
+
   it('the run style comes from the run with the most text, not the first run', async () => {
     const { editor } = await createEditor([
       {
@@ -281,11 +298,14 @@ describe('replace_blocks keeps the replaced blocks formatting (issue #175)', () 
   })
 
   it('a tracked rewrite gives the inserted (ins) blocks the same inheritance', async () => {
-    const { editor } = await createEditor([para('Tracked original.', BODY_ATTRS, BODY_STYLE, 4)])
+    const { editor } = await createEditor([
+      para('Tracked original.', BODY_ATTRS, BODY_STYLE, 4),
+      para('Next.', BODY_ATTRS, BODY_STYLE, 5),
+    ])
     await replaceBlocks(editor, 0, 0, '<p>Tracked rewrite.</p>', TRACK)
     const all = blocks(editor)
-    expect(all).toHaveLength(2)
-    const [old, fresh] = all
+    expect(all).toHaveLength(3)
+    const [fresh, old] = all
     expect(old.content?.[0].marks?.some((m) => m.type === 'del')).toBe(true)
     expect(fresh.content?.[0].marks?.some((m) => m.type === 'ins')).toBe(true)
     // the struck-through original stays in the document and keeps its anchor
@@ -387,5 +407,168 @@ describe('replace_blocks keeps the replaced blocks formatting (issue #175)', () 
       sizeHalfPoints: 24,
       color: '333333',
     })
+  })
+})
+
+it('a protected picture stays a picture beside a rewritten word', async () => {
+  const { editor } = await createEditor([
+    para('First'),
+    { type: 'docProtected', attrs: { blockType: 'image', label: 'Map', docxIndex: 1 } },
+    para('Last'),
+  ])
+  editor.view.dispatch(closeHistory(editor.state.tr))
+  const before = editor.state.doc
+  await replaceBlocks(editor, 0, 2, serializeRangeToHtml(editor, 0, 2).replace('First', 'Start'))
+  expect(editor.state.doc.child(1).eq(before.child(1))).toBe(true)
+  expect(editor.state.doc.textContent).toBe('StartLast')
+  editor.commands.undo()
+  expect(editor.state.doc.eq(before)).toBe(true)
+})
+
+it('a blank paragraph keeps its page break between rewritten paragraphs', async () => {
+  const { editor } = await createEditor([
+    para('First'),
+    { type: 'docParagraph', attrs: { pageBreakBefore: true } },
+    para('Last'),
+  ])
+  await replaceBlocks(editor, 0, 2, serializeRangeToHtml(editor, 0, 2).replace('Last', 'End'))
+  expect(
+    blocks(editor).map((b) => [b.content?.[0]?.text, b.attrs.pageBreakBefore === true]),
+  ).toEqual([
+    ['First', false],
+    [undefined, true],
+    ['End', false],
+  ])
+})
+
+it('an unchanged paragraph keeps its inline control beside a rewritten word', async () => {
+  const { editor } = await createEditor([
+    {
+      type: 'docParagraph',
+      content: [
+        { type: 'text', text: 'By ' },
+        {
+          type: 'text',
+          text: 'Lily',
+          marks: [{ type: 'inlineSdt', attrs: { key: 3, pr: '<w:sdtPr/>' } }],
+        },
+      ],
+    },
+    para('Spring'),
+  ])
+  await replaceBlocks(editor, 0, 1, serializeRangeToHtml(editor, 0, 1).replace('Spring', 'Winter'))
+  expect(editor.state.doc.textContent).toBe('By LilyWinter')
+  expect(blocks(editor)[0].content?.[1]?.marks).toContainEqual(
+    expect.objectContaining({ type: 'inlineSdt' }),
+  )
+})
+
+it('a rewritten paragraph keeps tabs and nonbreaking spaces', async () => {
+  const { editor } = await createEditor([para('Red\t12\u00a0kg  net')])
+  await replaceBlocks(editor, 0, 0, serializeRangeToHtml(editor, 0, 0).replace('Red', 'Blue'))
+  expect(editor.state.doc.textContent).toBe('Blue\t12\u00a0kg  net')
+})
+
+const picture = (widthPx: number): PmNode => ({
+  type: 'docInlineImage',
+  attrs: { widthPx, heightPx: 12, xml: '<w:drawing/>' },
+})
+const illustrated = (...images: PmNode[]): PmNode => ({
+  type: 'docParagraph',
+  content: [{ type: 'text', text: 'Red' }, ...images],
+})
+const inCell = (p: PmNode): PmNode => ({
+  type: 'docTable',
+  content: [{ type: 'docTableRow', content: [{ type: 'docTableCell', content: [p] }] }],
+})
+function pictures(editor: Editor) {
+  const widths: number[] = []
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === 'docInlineImage' && !node.marks.some((m) => m.type.name === 'del'))
+      widths.push(node.attrs.widthPx)
+  })
+  return widths
+}
+
+it('a word change keeps a picture in a paragraph and a cell', async () => {
+  const { editor } = await createEditor([
+    illustrated(picture(11)),
+    inCell(illustrated(picture(22))),
+  ])
+  const read = await executeTool(
+    editor,
+    { id: 'r', name: 'read_blocks', input: { startBlockIndex: 0, endBlockIndex: 1 } },
+    NUM_IDS,
+  )
+  await replaceBlocks(editor, 0, 1, read.output.replaceAll('Red', 'Blue'))
+  expect(editor.state.doc.textContent).toBe('BlueBlue')
+  expect(pictures(editor)).toEqual([11, 22])
+})
+
+const marks = (editor: Editor) =>
+  serializeRangeToHtml(editor, 0, editor.state.doc.childCount - 1).match(/<img [^>]*>/g)!
+
+it('a picture read with the whole document stays when its block alone is rewritten', async () => {
+  const { editor } = await createEditor([
+    illustrated(picture(11)),
+    illustrated(picture(22), picture(22)),
+    inCell(illustrated(picture(33), picture(44))),
+  ])
+  const [, same, , third, fourth] = marks(editor)
+  await replaceBlocks(editor, 1, 1, `<p>Blue${same}${same}</p>`)
+  await replaceBlocks(
+    editor,
+    2,
+    2,
+    `<table><tr><td>${fourth}${third}<formula>x</formula> Blue</td></tr></table>`,
+  )
+  expect(pictures(editor)).toEqual([11, 22, 22, 44, 33])
+})
+
+it('two pictures can trade places without changing text', async () => {
+  const { editor } = await createEditor([illustrated(picture(11), picture(22))])
+  const [first, second] = marks(editor)
+  await replaceBlocks(editor, 0, 0, `<p>Red${second}${first}${second}<img data-keep="99"></p>`)
+  expect(pictures(editor)).toEqual([22, 11])
+})
+
+it('leaving out a picture deletes it and reports it', async () => {
+  const { editor } = await createEditor([inCell(illustrated(picture(11), picture(22)))])
+  const [first] = marks(editor)
+  const answer = await replaceBlocks(
+    editor,
+    0,
+    0,
+    serializeRangeToHtml(editor, 0, 0).replace(first, ''),
+  )
+  expect(pictures(editor)).toEqual([22])
+  expect(answer.output).toContain('1 picture was left out')
+})
+
+it('Reject All restores the word and picture after a tracked rewrite', async () => {
+  const { editor } = await createEditor([illustrated(picture(11))])
+  const [mark] = marks(editor)
+  await replaceBlocks(
+    editor,
+    0,
+    0,
+    serializeRangeToHtml(editor, 0, 0).replace('Red', 'Blue'),
+    TRACK,
+  )
+  expect(serializeRangeToHtml(editor, 0, editor.state.doc.childCount - 1)).toContain(`Blue${mark}`)
+  rejectAllRevisions(editor)
+  expect(editor.state.doc.textContent).toBe('Red')
+  expect(pictures(editor)).toEqual([11])
+})
+
+it('a partial control stays on its text beside a changed word', async () => {
+  const control = { type: 'inlineSdt', attrs: { key: 3, pr: '<w:sdtPr/>' } }
+  const { editor } = await createEditor([
+    illustrated({ type: 'text', text: ' rose', marks: [control] }),
+  ])
+  await replaceBlocks(editor, 0, 0, '<p>Yellow rose</p>')
+  expect(blocks(editor)[0].content?.[1]).toMatchObject({
+    text: ' rose',
+    marks: expect.arrayContaining([expect.objectContaining({ type: 'inlineSdt' })]),
   })
 })

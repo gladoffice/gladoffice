@@ -56,7 +56,6 @@ export const pt = {
   appNewFailed: 'Falha ao criar o documento: {error}',
   appSaveFailed: 'Falha ao salvar: {error}',
   appSectionBreakInserted: 'Quebra de seção inserida ({type})',
-  appSectionBreakPending: 'Quebra de seção inserida; a nova seção entra em vigor após salvar',
   appBreakNextPage: 'Próxima página',
   appBreakContinuous: 'Contínua',
   appBreakEvenPage: 'Página par',
@@ -456,6 +455,10 @@ export const pt = {
   appReplacePlaceholder: 'Substituir por',
   appReplace: 'Substituir',
   appReplaceAll: 'Substituir tudo',
+  appReplaceLocked:
+    'Correspondências não substituídas por estarem em controles de conteúdo bloqueados: {count}.',
+  appReplacedCount: 'Substituições: {count}.',
+  appStillElsewhere: 'Ainda presente em outros locais: {places}.',
   appUseWildcards: 'Usar caracteres curinga (? * [ ] < >)',
   appUseRegex: 'Usar expressões regulares',
   appMatchWidth: 'Distinguir meia/largura total',
@@ -538,6 +541,10 @@ export const pt = {
   appDocsSaveAsUnsupported: 'O Docs não consegue salvar como {format}.',
   appDocsChangedWhileSaving: 'O documento foi alterado durante o salvamento. Salve novamente.',
   appDocsSaveNotReady: 'O documento ainda não está pronto para ser salvo.',
+  appControlContentLocked:
+    'Este controle de conteúdo está bloqueado, portanto seu conteúdo não pode ser alterado.',
+  appControlDeleteLocked:
+    'Este controle de conteúdo está bloqueado, portanto não pode ser excluído.',
   appDocsCellControlMoved:
     'Essa alteração em uma célula da tabela removeria o controle de conteúdo que ela contém. Por isso, o documento não foi salvo. Desfaça a alteração e salve novamente.',
   appDocsFieldLost:

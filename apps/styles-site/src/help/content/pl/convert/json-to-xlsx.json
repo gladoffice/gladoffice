@@ -47,7 +47,7 @@
       "text": "Arkusz otrzymuje nazwę pliku, przyciętą do dozwolonych 31 znaków."
     },
     {
-      "text": "Daty i inny tekst pozostają komórkami tekstowymi zgodnie z zapisem, np. `2024-01-02`. Tylko zwykłe liczby stają się komórkami liczbowymi."
+      "text": "Daty, np. `2024-01-02`, pozostają tekstem. Liczba w cudzysłowie, np. `\"42\"`, może stać się komórką liczbową."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Czy mogę edytować dane i zapisać ponownie JSON?",
-      "a": "Tak. Gdy karta pokazuje `.json` jako arkusz, Zapisz ponownie tworzy JSON: tablicę obiektów z kluczami z pierwszego wiersza."
+      "a": "Tak. Zapisz tworzy tablicę obiektów z kluczami z pierwszego wiersza. Jeśli zmieniłoby to strukturę, Zapisz otwiera Zapisz jako."
     },
     {
       "q": "Jak znów otwierać JSON w Kod i tekst?",

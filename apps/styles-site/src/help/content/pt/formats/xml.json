@@ -47,7 +47,7 @@
           "text": "Comentários e instruções de processamento não são mantidos na conversão. Um arquivo malformado não é convertido, e a linha de status explica por quê."
         },
         {
-          "text": "JSON, YAML, TOML, CSV e TSV podem ser salvos como XML. Um valor com uma chave no nível superior vira elemento raiz; qualquer outra estrutura é envolvida em `<root>`."
+          "text": "JSON, YAML, TOML, CSV e TSV podem ser salvos como XML. Um valor com uma chave no nível superior que não contenha uma lista vira o elemento raiz; qualquer outra estrutura é envolvida em `<root>`."
         }
       ]
     }

@@ -24,6 +24,15 @@ export async function sheetOrder(source: EntrySource): Promise<readonly string[]
   return (await workbookParts(reader, { read: true })).names
 }
 
+/** What a save is asked for: every list whose entries write values, under any name */
+export interface SaveRequest {
+  readonly edits: readonly CellEdit[]
+  readonly structuralOps: readonly SheetStructuralOps[]
+  readonly sheetPlan: SheetEditPlan | undefined
+  readonly definedNamesState: DefinedNamesState | null
+  readonly [list: string]: unknown
+}
+
 /**
  * GladOffice: whether a save writes what formulas may read, as SAVE_OPERATIONS classes its
  * requests (docs/spec/editors/spreadsheet.md, One classifier): such a save reads every part
@@ -33,14 +42,9 @@ export async function sheetOrder(source: EntrySource): Promise<readonly string[]
  * element, from `originalOrder` (3D references and names may read the order); one that
  * only hides or shows sheets does not.
  */
-export function writesValues(save: {
-  readonly edits: readonly CellEdit[]
-  readonly structuralOps: readonly SheetStructuralOps[]
-  readonly sheetPlan: SheetEditPlan | undefined
-  readonly definedNamesState: DefinedNamesState | null
-  readonly originalOrder: readonly string[]
-  readonly [list: string]: unknown
-}): boolean {
+export function writesValues(
+  save: SaveRequest & { readonly originalOrder: readonly string[] },
+): boolean {
   const { edits, structuralOps, sheetPlan, definedNamesState, originalOrder, ...lists } = save
   return (
     edits.some((edit) => edit.writeValue) ||

@@ -133,6 +133,7 @@ round trip through PowerPoint. Shared by Slides, Design and Website & App.
   pies,
   `categories`, `series` (`{ name, values, color?, pointColors?, plot?, secondary? }`,
   `null` for a blank value; `.glad` keeps a combo series' `plot` and `secondary`), `title`, `legend` (none, bottom, top, right, left), `dataLabels`, `gridlines`,
+  optional `dataLabelFmt` and `valAxisFmt` (PowerPoint number format strings for labels and value ticks, used on canvas and in exports),
   `axisTitles` (`{ category, value }`), `palette` (office, blue, warm, cool, mono) and the
   text `fontFamily` and `color`. Scatter series take the categories as x values.
 - **Style fields** (stylepick step 2, set by the chart style item; stylepick.md §4.2):
@@ -191,8 +192,14 @@ data stays when the chart is changed elsewhere while the dialog is open`
     series, a larger pasted table and Switch Row/Column of more than 255 categories are refused
     with that sentence. What a chart already has is never cut: `a chart that is full says so,
 and keeps what it has over the limit` (`ChartDataDialog.test.ts`).
+    Its title, axis titles, categories and series names hold at most 500 characters each, as in
+    the file: a longer title is refused with a sentence and the field shows the old one, and
+    Apply keeps Edit data open: `a title or name of more than 500 characters is refused, but not
+in a PowerPoint deck` (`ChartDataDialog.test.ts`).
     A deck opened from PowerPoint has PowerPoint's limit, which is Excel's: 255 series
     and any number of categories (Microsoft, Excel specifications and limits); saving it as `.glad` says what does not fit.
+    The assistant's chart ops take at most 1,000 categories and 255 series, and 500 characters a
+    title or name, in such a deck too (`table-ops.ts`).
     "Color single values" opens on when the chart has a point colour and then stays as
     the user sets it while the data is edited.
 - **PPTX:** export writes a real chart part (`addChart`: data in the chart caches, so

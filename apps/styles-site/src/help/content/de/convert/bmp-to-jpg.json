@@ -41,7 +41,7 @@
       "text": "Die Datei wird deutlich kleiner, besonders bei Fotos."
     },
     {
-      "text": "Bilder mit mehr als 4096 Pixeln an der längeren Seite werden auf 4096 verkleinert."
+      "text": "Große Bilder werden beim Öffnen verkleinert. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
     }
   ],
   "sections": [

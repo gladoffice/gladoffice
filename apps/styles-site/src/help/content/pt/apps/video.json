@@ -60,13 +60,13 @@
           "text": "O WebM ou MP4 mantém as dimensões da imagem do vídeo se o codificador do navegador as aceitar. Caso contrário, a imagem é reduzida para caber em 1920 × 1080 e um aviso aparece após o salvamento."
         },
         {
-          "text": "Com WebCodecs, se o trecho salvo começar no início do vídeo, a imagem ou o áudio que já estiver em um codec compatível com o novo formato será copiado sem recodificação."
+          "text": "Com WebCodecs, ao salvar desde o início, o vídeo e o áudio compatíveis são copiados sem recodificação. No MP4, o áudio Opus geralmente vira AAC."
         },
         {
-          "text": "Nos demais casos, o MP4 recebe vídeo H.264 e áudio AAC, ou Opus se nem o navegador nem o codificador do GladOffice puderem gerar AAC. O WebM recebe vídeo VP9, ou VP8 se o navegador não codificar VP9, e áudio Opus ou Vorbis."
+          "text": "Nos demais casos, o MP4 recebe vídeo H.264 e áudio AAC, ou Opus se nem o navegador nem o codificador do GladOffice puderem gerar AAC. O WebM mantém VP8 ou VP9 quando possível. Caso contrário, tenta primeiro VP9. O áudio é Opus ou Vorbis."
         },
         {
-          "text": "Se o navegador não conseguir codificar o áudio com nenhum dos codecs aceitos no novo formato, o arquivo será gravado sem som e um aviso informará isso."
+          "text": "Se o app não conseguir copiar nem codificar o áudio, o arquivo será gravado sem som e um aviso informará isso."
         },
         {
           "text": "A transparência de um WebM não é mantida."

@@ -66,7 +66,7 @@ const lyricVersionName = z
   .describe('a label for a version its language alone does not tell apart')
 const pitch = z
   .union([z.number().int().min(0).max(127), z.string().min(2).max(5)])
-  .describe('MIDI number or note name such as "F#5"')
+  .describe('MIDI number or note name such as "F#5"; a name you write is how the note is written')
 const dur = z
   .union([durationSchema, z.string().regex(/^(1|2|4|8|16|32|64)\.{0,2}$/)])
   .describe('{base, dots?} or "4", "8.", "4..", "16", "32", "64" (whole = 1)')
@@ -169,7 +169,7 @@ export const OP_SCHEMAS = {
         .min(1)
         .max(20000)
         .describe(
-          'the bars in the .gladmusic event grammar, exactly as music_read prints them, | between bars: "C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2. | E5/8;3:2/8 D5/8 C5/8 B4/4 r/2 v2: G4/1". An event is pitch/duration[~][@velocity] then ;marks: F#5, Bb3, r = rest, C4+E4 = chord; duration 1 (whole) 2 4 8 16 32 64, dots 4. 8..; ~ ties (~E4 only that pitch); marks such as staccato, p, 3:2/8 (a tuplet), acciaccatura, (1 and 1) (a slur), lyric[en]=Twin- (a syllable of lyric version en, which music_read lists); v2: starts voice 2. A short bar is filled with rests',
+          'the bars in the .gladmusic event grammar, exactly as music_read prints them, | between bars: "C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2. | E5/8;3:2/8 D5/8 C5/8 B4/4 r/2 v2: G4/1". An event is pitch/duration[~][@velocity] then ;marks: F#5, Bb3, r = rest, C4+E4 = chord; duration 1 (whole) 2 4 8 16 32 64, dots 4. 8..; ~ ties (~E4 only that pitch); marks such as staccato, p, 3:2/8 (a tuplet), acciaccatura, (1 and 1) (a slur), lyric[en]=Twin- (a syllable of lyric version en, which music_read lists); v2: starts voice 2. A short bar is filled with rests; a note keeps the name you give it (F#4 or Gb4)',
         ),
     })
     .describe(

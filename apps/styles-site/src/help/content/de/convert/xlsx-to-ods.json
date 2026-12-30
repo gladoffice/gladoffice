@@ -19,7 +19,7 @@
     },
     {
       "title": "Die Datei speichern",
-      "text": "Wählen Sie den Speicherort. Beim ersten Mal wird der Konverter heruntergeladen (etwa 35 MB). Der Tab arbeitet anschließend mit der `.ods`, und Speichern schreibt weiterhin `.ods`."
+      "text": "Wählen Sie den Speicherort. Beim ersten Mal wird der Konverter heruntergeladen (etwa 35 MB). Speichern unter… schreibt eine Kopie. Speichern aktualisiert weiterhin die ursprüngliche XLSX."
     }
   ],
   "kept": [

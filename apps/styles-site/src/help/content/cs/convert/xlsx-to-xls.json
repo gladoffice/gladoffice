@@ -19,7 +19,7 @@
     },
     {
       "title": "Uložte soubor",
-      "text": "Vyberte místo uložení. Poprvé se stáhne převodník (přibližně 35 MB). Karta potom pracuje s `.xls` a Uložit dál zapisuje `.xls`."
+      "text": "Vyberte místo uložení. Poprvé se stáhne převodník (přibližně 35 MB). Uložit jako zapíše kopii. Uložit dál aktualizuje původní XLSX."
     }
   ],
   "kept": [

@@ -20,7 +20,7 @@
   /**
    * The Effects rows (docs/spec/living-photo.md, 4.2): one per layer kind, an on/off box and
    * a disclosure for its sliders. A slider's drag is one undo step (GestureSlider holds the
-   * gesture; each value is transient). Glow and rays need the sun.
+   * gesture). Glow and rays need the sun.
    */
   let { id, living }: { id: string; living: LivingPhoto } = $props()
 
@@ -142,7 +142,7 @@
               max={s.max}
               step={s.step}
               command="living.{kind}.{s.key}"
-              onChange={(n) => setLayerValue(id, kind, s.key, n, true)}
+              onChange={(n) => setLayerValue(id, kind, s.key, n)}
             />
           {/each}
         </div>

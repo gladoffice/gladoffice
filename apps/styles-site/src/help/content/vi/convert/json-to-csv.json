@@ -44,7 +44,7 @@
       "text": "Số, `true` và `false` thành văn bản thuần vì CSV không có kiểu dữ liệu."
     },
     {
-      "text": "Số nguyên dài hơn 15 hoặc 16 chữ số bị mất các chữ số cuối vì JSON được đọc thành số JavaScript."
+      "text": "Số nguyên từ 16 chữ số trở lên có thể bị làm tròn."
     },
     {
       "text": "Tệp là UTF-8 không dấu thứ tự byte, dùng dấu phẩy và kết thúc dòng LF."

@@ -69,7 +69,7 @@
       "src": [
         "docs/spec/editors/spreadsheet.md › Formats and output › Through the office converter (calamine as a new xlsx copy)",
         "docs/spec/editors/spreadsheet.md › Formats and output › Formulas and dates the converter carries over (2026-11-19)",
-        "apps/sheets/native/xlsx-engine/src/convert_formula.rs excel_formula"
+        "apps/sheets/native/xlsx-engine/src/glad/convert_formula.rs excel_formula"
       ]
     }
   ],
@@ -77,11 +77,12 @@
     {
       "h2": "Keeping it as ODS",
       "paragraphs": [
-        "You can also edit the `.ods` and save it as `.ods`: Save writes the format back through the same converter. After a Save As `.xlsx`, the tab works on the new file and keeps saving `.xlsx`."
+        "You can also edit the `.ods` and save it as `.ods`: Save writes the format back through the same converter. Save As writes a copy. Save still updates the original ODS."
       ],
       "src": [
         "docs/spec/editors.md › Spreadsheet › Through the office converter",
-        "apps/sheets/tests/web-bridge.test.ts an opened ods saved as xlsx keeps saving xlsx"
+        "apps/sheets/tests/web-bridge.test.ts an opened ods saved as xlsx keeps saving xlsx",
+        "apps/web/src/lib/workspace/save.ts isCopy"
       ]
     }
   ],

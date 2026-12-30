@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
-import { PAGE_MARK, TOTAL_PAGES_MARK, type HeaderFooter } from '@gladoffice/docx-engine'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { domLayoutFields } from '../src/renderer/layout-fields-pass'
+import { parseDocx, PAGE_MARK, TOTAL_PAGES_MARK, type HeaderFooter } from '@gladoffice/docx-engine'
 import {
   hfHasPageField,
   hfSegLeftCss,
@@ -15,6 +17,34 @@ import {
 import { hfFromPart, restingHfAreaVariant } from '../src/renderer/doc-state'
 
 describe('page-number substitution (PAGE_MARK)', () => {
+  it('shows cached SECTIONPAGES until layout counts the pages in each section', async () => {
+    const doc = await parseDocx(
+      await buildDocx({
+        bodyXml: '<w:p/>',
+        footerXml:
+          '<w:p><w:fldSimple w:instr=" SECTIONPAGES "><w:r><w:t>7</w:t></w:r></w:fldSimple>' +
+          '<w:r><w:t>/</w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+          '<w:r><w:instrText> SECTIONPAGES </w:instrText></w:r>' +
+          '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>8</w:t></w:r>' +
+          '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>',
+      }),
+    )
+    const value = hfFromPart(Object.values(doc.hfParts!)[0])!
+    const slices = [0, 0, 1].map((section, start) => ({ section, start, end: start + 1 }))
+    const fields = domLayoutFields([], slices, undefined, doc.hfParts)
+    const show = (i: number) =>
+      makeGapHfEl({
+        kind: 'footer',
+        value,
+        pageNo: i + 1,
+        pageTotal: 3,
+        fieldText: (instr) => fields.hfField(instr, i),
+      }).textContent
+    expect(show(1)).toBe('2/2')
+    expect(show(2)).toBe('1/1')
+    expect(show(3)).toBe('7/8')
+  })
+
   it('fills the PAGE field position and keeps a literal # intact', () => {
     const value: HeaderFooter = {
       text: `[Course #] | Page ${PAGE_MARK}`,

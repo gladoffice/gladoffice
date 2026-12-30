@@ -235,6 +235,8 @@ export function readBackup(
           )
             return undefined
           documents[part].push({
+            // what a recovery copy says of its file and its next Save (OfficeFile)
+            ...(meta as Partial<OfficeFile>),
             id: meta.id,
             name: meta.name,
             mimeType: typeof meta.mimeType === 'string' ? meta.mimeType : '',

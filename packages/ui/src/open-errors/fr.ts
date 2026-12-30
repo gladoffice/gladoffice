@@ -11,4 +11,6 @@ export default {
   encryptedDamaged: 'Ce fichier protégé par mot de passe est endommagé.',
   savedWithoutPassword:
     'Le fichier {format} a été enregistré sans mot de passe : seuls les fichiers Word, Excel et PowerPoint peuvent en conserver un.',
+  textInPdfPicture:
+    'La recherche et la copie ne trouvent pas ce texte dans le PDF, car il fait partie de l’image de la page : {texts}',
 } satisfies Record<keyof typeof en, string>

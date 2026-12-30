@@ -131,6 +131,7 @@ shared module, `@gladoffice/ui/zoom-keys`:
   Ctrl/⌘+Alt+0 Fit width and Ctrl/⌘+Alt+1 100 % (`zoomKey`). They match the key too and
   the key code (`Equal`, `Minus`, `NumpadAdd`, `NumpadSubtract`, `Digit0`, `Numpad0`,
   `Digit1`, `Numpad1`), so any keyboard layout works; plain keys are never zoom keys.
+- The input method keeps its keys during conversion (`Composition leaves zoom unchanged`).
 - They work wherever focus is in the editor, or on nothing (the page's body), but not
   while the editor is hidden behind another tab, in a modal dialog or in a field (an
   input, a select, a text area or editable content: the shared `isEditableTarget`), which

@@ -85,6 +85,7 @@ mod test_frozen_rows_and_columns;
 mod test_geomean;
 mod test_get_cell_content;
 mod test_gladoffice_functions;
+mod test_everyday_excel;
 mod test_gladoffice_limits;
 mod test_implicit_intersection;
 mod test_issue_155;

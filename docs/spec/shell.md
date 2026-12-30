@@ -9,11 +9,9 @@ editor's document area.
 
 From the start of the line to the end:
 
-- the GladOffice logo, which goes to Home: the logo kit's horizontal lockup (2026-10-15),
-  a Sky ring with a Coral smile beside the wordmark in Navy; in the dark theme the ring is
-  Sky Light, the smile Coral Light and the wordmark white. The favicon (which follows the
-  system theme), the PWA icons (with a maskable one), the Apple touch icon, the share
-  picture (`og-image.png`) and the desktop icons come from the same kit;
+- the GladOffice logo, which goes to Home, a Sky ring with a Coral smile beside the
+  wordmark (Brand mark, below). In the dark theme the ring is Sky Light and the smile
+  Coral Light. The SVG favicon follows the system theme;
 - the open tabs;
 - **New tab** (the "+", owner decisions 2026-11-20 and 2026-12-05; `NewTabMenu.svelte`):
   always shown in the app, whatever Settings › Home says, like a browser's new-tab button:
@@ -215,10 +213,15 @@ button's hover shows on the bar in light theme` and `… in dark theme` (Home an
   least one document tab is open, the logo shows its mark only (no wordmark), and the
   bar's icons are in the Menu (Narrow bar, above), so that at 320 and 390 px the tab strip has room
   for at least the active tab: its title truncated and its close button wholly in view
-  and not covered. On touch screens the tab's close button is a 44 px target. CSS does
-  this from the open tabs (`:has`); nothing measures the bar.
+  and not covered. Beside other tabs the active one keeps 160 px, or the strip's whole width
+  where that is less, so its name does not shrink away; the others scroll. On touch screens the
+  tab's close button is a 44 px target; on a tab behind, 100 px wide at its narrowest, only the
+  32 px at the tab's end take the touch, so a tap on the tab's middle brings it to the front.
+  CSS does this from the open tabs (`:has`); nothing measures the bar.
   Acceptance (`e2e/web/shell-phone-topbar.spec.ts`): `on a phone with a document open
-the active tab and its close button fit beside the bar's controls`, `the app's Home
+the active tab and its close button fit beside the bar's controls`, `on a phone the active
+tab shows its name beside another tab`, `on a phone a tap on the middle of a tab behind brings
+it to the front, and one on its × closes it` (also right to left), `the app's Home
 keeps the wordmark on a phone until a document opens, its icons in the Menu`.
 
 In right-to-left languages the order mirrors.
@@ -334,6 +337,17 @@ Home, the Information menu, AI settings and the install guide` (`e2e/web/site-pa
   light for text on white and appear only in the logo's mark and other graphics.
   Home's background is a near-white `#F8FAFC` (owner decisions 2026-10-15). These
   colours are chrome only: document content never takes them.
+
+- **Brand mark** (owner, 2026-12-26). On a 16-unit square the Sky ring is centred at
+  (8, 8), radius 7, stroke 2. The Coral smile `M5 9Q8 12 11 9` has a 1.5-unit stroke
+  and round caps. At 16 px the raster smile follows the whole pixels of `A-16.svg`.
+  The mark fills transparent favicons, extension and Windows icons. In the horizontal
+  lockup, 100 units high, 20 units part the ring and the wordmark. Linux and macOS centre
+  the ring at 81% on transparency. Apple touch and web app icons centre it at 64% on a
+  solid white square, including the maskable icon, as iOS and Android need an opaque
+  ground. Android uses 64% of the visible 72 dp on white, with a monochrome layer.
+  Acceptance `all vector copies of the mark share the same ring and smile`
+  (`apps/web/tests/wordmark.test.ts`).
 
 - **Brand wordmark** (owner, 2026-11-14). Where the name GladOffice stands out in running
   text on the sites, it is drawn like the logo's wordmark: "Glad" bold, "Office" not bold.
@@ -804,8 +818,14 @@ drawing and a playing GIF rest behind Home and play on in front`.
     (`onTitle`) no longer rename a tab the user named. A new document keeps its
     "Untitled …" against its editor's reports until the editor reports a real name
     (`onTitle(title, true)`, the `title` message's `named`: the user named the document
-    inside the editor). Tests: `an untitled tab takes a real name its editor reports and
-keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
+    inside the editor). A Design, Slides, Website & App or Video editor that opens a `.glad` file
+    does not report the name kept inside it, which can still be "Untitled design" after the first
+    save: the tab keeps its file's name, or the session's. A name given later, by the
+    assistant's `renameDocument` for example, is a real one, after a reload too. Tests:
+    `an untitled tab takes a real name its editor reports and
+keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`), `a design file keeps its tab
+named as the file, and a later rename in the editor reaches it`
+    (`packages/artboard/src/mount.test.ts`).
     The name is kept with the session.
     On disk (`platform.files.rename`):
     - a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
@@ -941,8 +961,9 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
 - **Language menu.**
   - The app and static site top bars share FontPixel's header-menu motion (owner,
     2026-10-26): opacity 0 → 1 and scale 0.8 → 1, from top center, over 200 ms with
-    `cubic-bezier(0.24, 0.22, 0.015, 1.56)`. Closing reverses the transition before
-    display becomes none; a closed menu cannot receive input. Opening uses
+    `cubic-bezier(0.24, 0.22, 0.015, 1.56)`. The same list stays mounted as it opens
+    and closes. Both opacity and scale reverse on close before display becomes none.
+    A closing menu cannot receive input. Opening uses
     `@starting-style`, and display uses `allow-discrete`. A browser that cannot
     transition `display` (Firefox 153) closes the menu at once, still out of reach of
     input. With `prefers-reduced-motion: reduce`, both directions are immediate, without
@@ -1119,9 +1140,11 @@ tab` (`e2e/web/site-pages.spec.ts`).
 - **Layout.** Content keeps to a centred column (at most 1372 px wide). The create cards
   and the whole template strip (its title row, category chips and cards) span the
   whole panel, inside the same side gutter. On a 1366 × 657 window (a common laptop) the template strip's
-  heading shows without scrolling. On narrow phones, the template search shrinks beside
-  See all; at 340 px and below the tools can wrap so Home has no horizontal page scroll.
-  Acceptance: `the create cards and template rows
+  heading shows without scrolling. At 650 px and narrower the template, music and
+  recent-file searches each take a row of their own, as wide as the section (2026-12-25;
+  beside a long See all no typed word showed), and Home has no horizontal page scroll.
+  Acceptance: `Home searches take a row of their own on a phone`
+  (`e2e/web/home-music.spec.ts`), `the create cards and template rows
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
 - **Heading first** (2026-11-27, mobile LCP; docs/perf.md). When the app starts, the
@@ -1135,6 +1158,9 @@ window` (`e2e/web/layout.spec.ts`).
   keep the sums of Balanced create rows (6 + 5 at 1366 px, 2026-11-27). A new link
   (`/#/new/<type>`) opens its tab only after that first frame.
   Mounted on its own (the unit tests), Home draws everything at once.
+  The app mounts without waiting for the browser's storage, which another window can hold for
+  seconds; only what is read from it (tabs, Recent files, the AI settings) comes later (`a second
+window opens while the first stores a very large recovery copy`, `e2e/web/multi-tab.spec.ts`).
   On a phone (650 px wide or less) the page's HTML already holds an empty top bar and Home's
   English heading and note (2026-12-10, mobile LCP; docs/perf.md, Heading in the HTML), so
   they paint after the HTML and CSS, before the app's JavaScript has loaded; the app's script
@@ -1435,6 +1461,9 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
       There is no native `title` or hover delay. The tooltip has `role="tooltip"` and its
       trigger references it through `aria-describedby` while open. Mouse leave, blur,
       Escape or a tap outside dismisses it.
+    - A tap shows none, also when the focus it leaves arrives after the finger lifted: the tip
+      covered the menu the tap had opened (`a tap shows none: the focus it leaves would put the tip
+over the menu it opened`, `packages/ui/tests/screentip-a11y.test.ts`).
     - A touch/pen long press of 450 ms shows the tooltip without performing the action
       (owner, 2026-10-27). Moving more than 10 px, lifting early or pointer cancellation
       cancels the long press. A long-press tip stays open after lifting until an outside
@@ -1925,9 +1954,11 @@ every UI language the rotation of the full catalogue`, `Home shelf candidates ca
 what a card needs` (`packages/templates/src/catalog.test.ts`). The strip is its own
     chunk, loaded once the page is idle; until it arrives Home keeps its place (an empty
     block of the strip's height), so the recent files below it do not move when it
-    lands (Lighthouse's layout shift, quality.md, Release checks). E2E
-    (`e2e/web/shell-basics.spec.ts`): `the template strip arrives without moving the
-recent files`.
+    lands (Lighthouse's layout shift, quality.md, Release checks). At 650 px and narrower
+    See all has room for two lines in every language, as it wraps in some (Japanese and
+    Polish at 390 px). E2E (`e2e/web/shell-basics.spec.ts`): `the template strip arrives
+without moving the recent files`, `the template strip arrives on a phone at the height
+kept for it`.
     The strip waits for the current interface language's artboard dictionary before
     rendering any labels, keeping the same empty placeholder while it loads. Home
     and the shell paint independently; the dictionary stays in the deferred shelf
@@ -2157,8 +2188,7 @@ and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/T
   its inline end (owner, 2026-10-31). The **search box** is the Home template search's
   (Template search, below): the same markup (a `role="search"` form, the field with its
   faint bottom border and an inset magnifier submit button), sizes and narrow-phone
-  handling (it shrinks beside See all, and can wrap at 340 px and below, with no horizontal
-  page scroll), its placeholder and
+  handling (a row of its own, Layout above), its placeholder and
   accessible name "Search music". Enter or the magnifier opens the music library over Home
   with the words, trimmed, as its search (`#/music-lib?q=<words>`; empty words open
   it unfiltered). **See all {n} pieces** has the template strip's decorative arrow
@@ -2168,8 +2198,8 @@ and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/T
   opens the library, a modified click is the browser's. Acceptance
   (`apps/web/tests/components/home-music.test.ts`): `the Home music search opens the
 library with its words and See all opens the library`; browser (`e2e/web/home-music.spec.ts`):
-  `Home music search submits from its inset button and Enter into the library`, `Home music
-search shrinks beside See all on a phone`.
+  `Home music search submits from its inset button and Enter into the library`, `Home
+searches take a row of their own on a phone`.
   Directly under its heading row is one horizontally scrolling strip, with
   the template strip's scroll arrows (shown on hover-capable pointers when there is more to
   see in that direction, mirrored in RTL) and touch scrolling; it never wraps.
@@ -2569,8 +2599,9 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
     note, 2026-11-10).
     - **The first edit of a document** (decision 2026-12-24) asks for its editor's offline
       list (`editor-preload.json` → `editors`: what the installed app keeps, with the code of a
-      recovery copy and Save, a document's embedded fonts included) at once, low priority, without the 10 s idle, on an
-      unmetered connection; if part of it fails to load, an edit 10 s later or more asks again.
+      recovery copy and Save, a document's embedded fonts included) at once, low priority, without the 10 s idle; if
+      part of it fails to load, an edit 10 s later or more asks again. On a metered connection it
+      asks for what a Save and a recovery copy run alone (`save` in `editor-preload.json`).
       It leaves out the AVIF encoder (0.97 MB of Image's 1.32 MB) and the AAC encoder. Those,
       and what no list has (BMP, ICO), come from the host's kept
       files when a save needs them after a release. So work begun in this window can be saved and recovered whatever is
@@ -2578,8 +2609,8 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
       files. A window that opens an editor only after a release finds that code on the host,
       which keeps the files of the last ten releases (docs/RELEASE.md, Files of earlier
       releases): the idle preload therefore stores openings alone.
-    - Acceptance: `the first edit fetches the open editor's save and recovery code at once, unless
-metered` and `the save code that failed to load is asked for again by a later edit, once at a
+    - Acceptance: `an opened editor's save code is fetched while idle, on a metered connection with
+the first edit and nothing else` and `the save code that failed to load is asked for again by a later edit, once at a
 time, without the AVIF encoder` (`apps/web/tests/prefetch.test.ts`), `each edit asks for its
 editor's save and recovery code, an open file does not` (`apps/web/tests/workspace-recovery.test.ts`); E2E, for every editor of the
       registry that holds work, `after a release, work begun in a <kind> window is recovered and
@@ -2639,6 +2670,81 @@ worker's own lazy chunks in the offline copy`, `e2e/web/offline.spec.ts`).
       an editor switched off in this build (`/apps/svg/` with SVG off) is not checked
       (`the build fails on a preload rule or alternative that matches no module`,
       `apps/web/tests/editor-preload.test.ts`).
+    - Every part a Save or a recovery copy loads is in the kind's offline list: a save whose
+      part does not load is refused, and a browser keeps a failed `import()` failed for as
+      long as the page is open. One table, `apps/web/src/save-code.ts`, names for each kind the
+      formats it writes, the recovery copy and a text file's other encodings among them, and the
+      modules that write them (`starts`, on the page and in every worker that saves). The build
+      follows the code from there, through what those modules import and every part they load, to
+      the end, and fails on a part it reaches, or a file such a part imports, that the list leaves
+      out. The formats are the app's own (`savedFormats`: what a kind of `kindRegistry` opens and
+      writes back, its Open with formats, and its Save As types in `conversions.json`): the build
+      fails on one the table does not name, and on a named one the kind does not write. A format
+      whose writer is not kept is named with the reason and its save is refused without a line
+      (`online`: the office converter's, and M4A outside the installed app), as is one that is
+      only opened (`never`). A part no
+      save runs is an exception (`leaves`): one module, never a pattern, with its reason. A start
+      or an exception that is no longer in the build fails it. A kind that saves and is not in
+      the table does not compile. On the page the modules of the kind's opening are not followed,
+      as they load the parts of every other command. So the rule for the code: what a save loads,
+      a dialog of Save As too, it loads from a module the walk follows, never through another
+      module of the opening.
+      The build cannot tell when the code breaks this rule, nor see an `import()` of a name put
+      together at run time, so an E2E test goes through the same table: format by format it opens
+      a document, waits for the likely parts alone (for a format of `idle` for the on-use parts
+      too), cuts the line, edits, sees the recovery copy, saves with Save and with Save As and
+      reads the edit back; it fails on a script of the editor that is asked for after the edit
+      and is in neither the opening nor the save's list, even when it happens to be there (one that
+      ran earlier it does not see). The page and
+      each worker have copies of their own, and each is asked for its own (`the build fails on a
+part of a kind's save that its offline copy leaves out`, `the build also fails on a part that only a
+part of the save loads`, `every format a kind saves in, from the app's own lists, has a start or a
+reason`, `a new part, a new part of a part and a new package in the save of %s fail the build`,
+      `a first offline save of %s finds the page's last steps, the document properties and the
+macros left out`, the same
+      file; E2E `<kind>: the first edit after the line is gone has a recovery copy and saves as
+<format>`, the usual format of each kind in `e2e/web/offline-saves.spec.ts`, the others in
+      `offline-saves.nightly.spec.ts`, as is `sheets: the question before a workbook is saved as
+<format> comes with the line gone`; `a .pptx opens, presents and saves with a new picture for
+the first time offline`, `e2e/web/offline.spec.ts`).
+    - An export's code need not be kept: without a line the export is refused with the reason and
+      the document stays as it was (E2E `an export whose code is not there is refused with the
+reason and keeps the document`, `e2e/web/offline-saves.spec.ts`).
+    - Those files are the first of the opened editor's likely parts, so a document opened
+      online gets its recovery copy and saves when the connection is lost before its first
+      edit. The writer of a format few documents have (`idle` in the table: Markdown and HTML,
+      .gladdoc, AVIF, Code & Text's data formats) comes with the on-use parts instead, and on
+      a metered connection with the first recovery copy or save that needs it (`what a save runs is
+fetched while idle, before the other likely parts`, the same file; E2E `a .docx edited on a metered
+line has a recovery copy and saves once the line is gone`, `e2e/web/bad-networks.spec.ts`). Two
+      limits: a .docx saved with Embed fonts and a PDF text in a font of ours read a WOFF2 font,
+      which itself comes from the network, as does the code that reads it. On a metered
+      connection a Slides or Design save made offline does not embed fonts it has not embedded
+      before (font-embedding.md, 4; decision 2026-12-25).
+    - A connection lost before they came refuses the save, and the next one asks again. On the
+      page, an `import()` starts only when its files have been
+      read: a browser keeps a failed one as failed until the page is loaded again, also under
+      another address when a file it imports was the one missing (Chromium, Firefox and WebKit,
+      2026-12-24). In the shell's page this holds from the first opening on, so Try again
+      works after a line that dropped while the first document opened; the files the opening
+      brought are not read again. In an editor's frame it holds once the editor has mounted, as
+      a frame that failed is loaded anew. The build puts this around Vite's own helper, so it
+      holds for every lazy
+      part (`apps/web/config/whole-imports.ts`; `a part whose %s does not arrive is not
+imported, and loads once the connection is back`, `a file the opening's download brought is not
+read again`, `apps/web/tests/whole-imports.test.ts`; `a file that did not arrive for an opening is
+not counted as there, so its import asks again`, `apps/web/tests/prefetch.test.ts`; E2E `a flapping
+connection ends in the editor or in Try again, never an endless spinner`, and,
+      for every editor of the registry that holds work, `a new <kind> document whose recovery
+copy lost the connection saves once it is back`). A
+      worker that could not load a part is replaced once it has no other call (`a worker that
+could not load a part of its code is replaced for the next call, as it keeps the failed
+import`, `packages/platform/tests/timed-worker.test.ts`; the same in Image's
+      `format-pool.test.ts` and artboard's `pptxSaver.test.ts`), and Sheets, whose engine
+      worker holds the open workbooks, runs the task in a worker of its own (`a save whose code
+could not load in the engine worker is written in a worker of its own`,
+      `apps/sheets/tests/web-bridge.test.ts`; E2E `a workbook whose save lost the connection
+before its code came saves once it is back`).
     - Design and Website & App run in the Slides editor and share its opening, but an open
       design's on-use parts are its own (`the idle preload fetches an open design's own
 on-use parts, not Slides'`, `apps/web/tests/prefetch.test.ts`).
@@ -3010,6 +3116,9 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       passes (a save written though it was reported as failed), and so does one a sync wrote
       again unchanged. A file no longer there is written anew. A folder's text entries that
       differ only in their line ends are the same.
+    - Reading a large folder and planning its save take a while, so the texts the save replaces or
+      removes are compared once more right before the first write (`a Save looks once more right
+before its first write`, `packages/platform/tests/disk-changes.test.ts`).
     - The question names the file, with **Replace**, **Save As** (the primary button, so Enter
       never replaces) and **Cancel**. Save As opens the picker on that button's own click; if
       the browser no longer counts it, "ready to save" asks for another (above), and closes when
@@ -3020,7 +3129,9 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       (`folder-missing`, `errorFolderMissing`), never to be unreadable for its version. In the
       desktop app the native check tells it, and only of a path that was granted (`a granted file
 whose folder is gone says so`, `apps/desktop/native/core/src/grants.rs`; `a Save to a drive or
-folder that is gone says so`).
+folder that is gone says so`). A save to a disk without room says that the disk is
+      full (`disk-full`, `errorDiskFull`), never that browser storage is, which would send the user
+      to the wrong place (`a Save to a full disk says so, never that browser storage is full`).
     - A recovery copy carries the digest of the file its edits were made on (`OfficeFile.base`).
       A tab restored from it on any other file asks at its next Save. The digest is counted
       ahead, as the file opens (which a second pick needs anyway) and after each save, in a
@@ -3037,13 +3148,31 @@ unrecorded save of it wrote`, `save-model.test.ts`). An id is the file its tab h
       opens under an id of its own (`a file opened again from the picker before the Save As of its
 tab is recorded opens in a tab of its own`, also from Recent files). Where reading it would ask, the stored copy opens and the
       check above protects the file. So it does for a file that is gone or was emptied (a save
-      picker empties the file it is given): the copy may be the only one left. A network drive or
-      a cloud folder that does not answer is given 3 s, then the stored copy opens too. A file
+      picker empties the file it is given): the copy may be the only one left. So it does, too, for a
+      file whose length changes while it is read from Recent files, and for one whose reading fails.
+      In all these cases Save asks before it replaces a file that differs from the copy. A network
+      drive or a cloud folder that does not answer is given 3 s, then the stored copy opens too.
+      A package folder's drive that was silent once is asked nothing more in that opening (`a folder
+whose listing is asked for again opens from its copy without a second wait`).
+      When the copy opens because the file could not be read (no answer, changed while it was read,
+      a failed reading, a file that is gone), one notice names the file and says so, and that the
+      file may be newer (`openedStoredCopy`; decision 2026-12-25): once per opening, and for the
+      tabs of the last session one with all the names, in the notice about restored work if there
+      is one. There is none where reading would ask for permission (every reload would say it), for
+      a file that was emptied (it was read), where a tab that is already open is only shown, or
+      where unsaved work comes back. It gives no time: the stored one is that of the last opening
+      or save, whichever came later. A package folder whose last save was cut off gets a notice in
+      the same way (`openedCutOffSave`; gladdoc.md, Opened after a cut-off save; `a folder whose last
+save was cut off says so once per opening`). A file
       the person opens from Recent files is read as it comes, and the 3 s count from the last part
       that came (in the desktop app, parts of 1 MB), so a large one on a slow drive that does answer
       opens as it is on disk, however long it takes. After 1 s a notice says that it is opening, with
-      Cancel; other work goes on, and whoever has gone to another tab stays there when it opens. The last
-      session's files (and a package folder) have 3 s in all, as the tabs wait for them; they are
+      Cancel; other work goes on, and whoever has gone to another tab stays there when it opens. A
+      reading given up stores nothing and changes no handle, and a file whose handle was set
+      meanwhile (another opening of it, a save) is read again, never opened from the older copy. A
+      package folder is read the same way: each listing, size and part of a file has the 3 s, and
+      work on what was read does not count. The last
+      session's files have 3 s in all, as the tabs wait for them; they are
       read together, so several such files are waited for once. Only the read
       for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
       click, a pick, Recent files) opens it again in that tab's place when the tab has no
@@ -3051,7 +3180,8 @@ tab is recorded opens in a tab of its own`, also from Recent files). Where readi
       look, the tab shows as it is (`a file opened again shows its tab when storage refuses the
 look for a change`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
-folder changed on disk`, `on a slow drive, opened from Recent files`), `a slow recent file says
+folder changed on disk`, `on a slow drive, opened from Recent files`, `a package folder on a slow
+drive, opened from Recent files`, `tells a copy opened for a file that could not be read from any other`), `a slow recent file says
 that it is opening, and can be given up or left to open` (`apps/web/tests/recent-open.test.ts`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
 file changed on disk answers Replace, Save As or nothing`
       (`apps/web/tests/components/dialog-frame.test.ts`), `e2e/web/disk-changes.spec.ts`.
@@ -3119,7 +3249,8 @@ file changed on disk answers Replace, Save As or nothing`
       the saved text is still unsaved until a Save, as in Audio today. One exception: an
       editor that reopens the tab's own file and drops every edit (Sheets' Reopen as…) reports
       `onReverted()`, and a tab with its own file counts as saved at its last revision; a
-      document in no file stays unsaved. Acceptance: `an editor's revert to the tab's file
+      document in no file stays unsaved. Reload must also forget the discarded edits
+      (`reverting to the saved file clears the discarded recovery copy`). Acceptance: `an editor's revert to the tab's file
 marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.test.ts`).
     - **Captures.** A capture answers `{ bytes, rev, captureId }`. The editor reads the
       committed document and its `rev` in one synchronous step before any await (never a live
@@ -3187,7 +3318,12 @@ as it was before`; one restored with later edits knows its file by the digest on
       picture whose host closed, a derived document an editor opens, such as Docs' New Window or
       a design's generated page) have `own` none plus `seed` (the file they started from, for the
       dialog's folder and name and the Save as type preselection), so their first Save asks where
-      and is an adopt; a rename never changes this. An import report and a newer file keep their
+      and is an adopt; a rename never changes this. A duplicate also keeps its document's
+      `saveAsFirst`: one of an .odt that lost something as it opened may be saved over that .odt by
+      hand, so its first Save warns as the original's does (`a duplicate of an .odt that lost
+something warns on its first Save, as the original does`), also after the document was saved under
+      another name, which still lacks it (`a duplicate of an .odt that lost something warns after
+its Save As under another name too`; until the app is reloaded). An import report and a newer file keep their
       file as `own` with `saveAsFirst` instead (the session keeps it across a reload), because features that act on the document's file
       (Inspect document, versions and Restore, Remove from list) must work for these tabs.
     - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
@@ -3200,10 +3336,18 @@ as it was before`; one restored with later edits knows its file by the digest on
     - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
       holds unsaved work (the session says so, or its recovery copy differs from its file), and,
       when it shows its recovery copy, `copy.rev = editRev`, so the copy is taken again only
-      after an edit. The session is stored with each recovery copy, not a moment later: a
+      after an edit. The session is stored with each recovery copy and each save, not a moment later:
+      after a crash right after a Save As an older one would ask where to save again (`a crash right
+after a Save As leaves no question where to save`, `save-model.test.ts`), and a
       never-saved tab has no file to compare its copy with, and the page may be going (`a linked
 tab typed in as the page goes comes back unsaved, so closing it asks`,
-      `save-model.test.ts`). A recovery copy may be in another format than the tab's own file (an
+      `save-model.test.ts`). It also says which tabs had edits (`edited`): one of them that comes
+      back without a recovery copy shows its file as it was before them, so the notice names it as
+      opened without its latest changes, never as restored, at each start until it is saved (`a
+tab whose recovery copy is gone is said to be without its changes, also after the next start`,
+      `disk-changes.test.ts`). A version opened from the history and a tab tried again count too.
+      A document in no file yet that nobody edited is its stored file and
+      counts as restored. A recovery copy may be in another format than the tab's own file (an
       `.xls` file's `.xlsx`): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor,
       marked `ownFormat`, as nobody chose it (so does a Save of a tab that was not restored, once
@@ -3369,7 +3513,14 @@ shows the macros caution after its own`). The chosen format travels in the captu
   file the tab's own, without reopening, even from an opened file (audio.md, Project file);
   every flat or lossy format (WAV, FLAC, MP3, M4A, Ogg) still writes a copy. Acceptance:
   `an Audio Save As in its own project format takes the written project as the tab’s own
-without reopening`.
+without reopening`. **A document its own format no longer holds** (2026-12-24): once more than
+  one track of an Audio tab holds sound, every sound file is only their mix, so the editor marks
+  the sound formats `export` (`EditorContext.onSaveFormats` tells the shell). `tab-format.ts`
+  then answers the project for Save, Save As, Duplicate and an outside tool alike: Save asks
+  where, on the project first; a sound file is a copy, the tab stays unsaved and closing asks.
+  Acceptance: `Save of a sound with more than one track asks for the project first, and a sound
+file leaves the tab unsaved`, `Duplicate and an outside tool take a sound with more than one
+track as its project`.
   Acceptance: `an Image, Audio or Music Save As in another format writes a copy and the
 tab keeps its document`, `an Image, Audio or Music Save As in another format writes its
 copy under a new id, so the tab's next Save writes its own file`, `a never-saved picture's
@@ -3527,6 +3678,14 @@ removes that copy`.
     them (each only if no window rewrote it since, and none that another window edits). Dismissing the notice keeps them for
     the next start. Test: `recovery copies no tab claims are offered in one notice,
 to restore or discard`.
+  - A stored record the browser cannot read hides no other. At the start such a recovery copy is
+    left out of that notice, stays in storage and is named in the console; a tab with an
+    unreadable copy or file is named as not reopened, and the tabs after it come back; a copy whose
+    file cannot be read is offered as a document without one. Clear all data and a backup, which
+    must know every copy, still fail (`autosave.list()` without a callback). Tests: `a stored
+record the browser cannot read hides no other recovery copy and stays in storage`, `the list of
+recovery copies passes over the ones it cannot read only for who asks`
+    (`packages/platform/tests/storage.test.ts`).
   - Opening a file that has a recovery copy asks, with Restore, Discard and Cancel. Only
     **Discard** removes the copy (unless another window replaced it meanwhile, or edits the
     file: the copy is then that window's) and opens the saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the
@@ -3657,7 +3816,7 @@ state (Recovery, above).
   above the editor says "This file is open in another window. It is read-only here." with
   **Edit here**. The tab can still be viewed, scrolled, searched, copied from, printed and
   exported. Its Save and Save As are refused with a notice that names the file and says to
-  choose Edit here first (`openElsewhereSaveBlocked`), the AI's and an outside tool's saves
+  choose Edit here first (`openElsewhereSaveBlocked`, without Report on GitHub), the AI's and an outside tool's saves
   included, and so are Restore, Inspect document's Remove and the Save of a tab linked to it:
   their unsaved result would take the place of the editing window's recovery copy (`a read-only
 window's Remove leaves the editing window's recovery copy`,
@@ -3675,14 +3834,18 @@ window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The edit
     holds (no save, no recovery copy over another window's newer one).
 - **Edit here.** It asks for the lock with `steal: true`, so it never waits for the other
   window. The window that held it sees its own lock request fail (`AbortError`) and becomes
-  read-only with the same strip. Edit here does not reload the file: the tab keeps what it
+  read-only with the same strip. The editor takes the focus, as the strip goes with its button.
+  Edit here does not reload the file: the tab keeps what it
   shows. When the other window saved meanwhile, the next save here writes over it; that window's
   save is still a version of the file (version-history.md).
 - **Data safety.** The lock never decides what is kept. A tab that loses the lock keeps its
   unsaved state and writes its recovery copy at once if it holds an edit its last copy does
   not; so unsaved work is in the copy by the time the other window edits. A read-only tab
   writes a recovery copy only for an edit made in it (an editor without a read-only mode), so
-  hiding or reloading it never replaces the newer copy the editing window wrote. Closing it
+  hiding or reloading it never replaces the newer copy the editing window wrote. For the moment
+  before a restored tab's lock is refused, a Save that ends without one (cancelled or failed)
+  copies nothing its own copy already holds (`a Save cancelled right after Restore leaves the
+editing window's recovery copy`, `apps/web/tests/save-model.test.ts`). Closing it
   follows Recovery as before: Save is refused, and Discard leaves the recovery copy, which is the
   editing window's.
 - **Without Web Locks** (a page outside a secure context, an old browser): no lock, no strip,
@@ -3926,6 +4089,9 @@ Undo would take back something else` (`actions.test.ts`).
   whose browser copy failed shows that reason the same way. Tests:
   `a wrong extension rejects with a stable code and the extension to use`,
   `platform errors are shown in the shell language` (`apps/web/tests/error-message.test.ts`).
+  A save or a recovery copy that could not load a part of the app says that files could not be
+  downloaded and to check the connection, never the browser's own words with a file's address
+  (`a save that lost the connection asks to check it`, there too).
 
 ## Settings
 
@@ -4244,7 +4410,10 @@ null, "macos": null }`; null = not yet). The web app goes live before any deskto
   - Windows (NSIS): `GladOffice-windows-x64-setup.exe`. The installer is not
     signed yet (decision 2026-12-23), so a short note under the Windows button says what to do
     when Windows warns (SmartScreen: More info › Run anyway); it goes once the installer is
-    signed.
+    signed;
+  - macOS (Apple silicon): `GladOffice-macos-arm64.dmg`, unsigned too (decision 2026-12-27).
+    A short note under its button says so and how to open it (`installMacNote`: System Settings ›
+    Privacy & Security › Open Anyway); it goes once the app is signed.
 
   The names match `apps/desktop/release-assets.json` (the desktop release's own list).
 
@@ -5009,8 +5178,15 @@ dark OS preference keeps the page light`, `apps/docs/tests/doc-page-theme.test.t
   paints its colours as they are over white paper while Univer's interface follows the
   theme (`the grid paints its colours as they are in a dark interface`,
   `apps/sheets/tests/light-canvas.test.ts`; `the grid shows white paper behind its
-transparent cells in a dark interface`). Univer draws the formula bar's text field
-  through the same colour service, so it shows light as well.
+transparent cells in a dark interface`). The formula bar is interface, not paper (decision
+  2026-12-27): it takes `--surface` in both themes, its field included. Text there keeps the
+  colour it has in the cell or the formula where that reads on the surface (4.5:1); otherwise
+  black, white and greys become `--text` and any other colour is mixed with it until it reads.
+  The caret follows the same rule, and the selection is a tint of at most 30 %, as Univer
+  paints it over the text; the cell editor on the grid stays as it is
+  (`apps/sheets/tests/formula-bar-colors.test.ts`: `every text colour of the formula bar reads
+on its surface in both themes`; E2E, `document-canvas-light.spec.ts`: `the Sheets formula bar
+is dark with readable text in dark mode`).
 - **Shell dialogs open one way.** The shell dialogs opened by a state (the close, save,
   confirm, format and bridge questions, Settings, Install, App updates, the
   Library, the command palette and the template gallery) are native `<dialog>` elements
@@ -5126,12 +5302,15 @@ app (see Install), save and save as (while an editor tab is active), Home, switc
 and one AI entry, "Open AI assistant" or "Close AI assistant", which does what the AI button
 does, with or without a provider (owner decision, 2026-11-30). Recent files are on Home; editor commands are in each
 editor's own menus. The closed palette creates no command list or dialog DOM;
-commands are first evaluated when it opens. Acceptance (component):
+commands are first evaluated when it opens. Escape or a second Ctrl/⌘K cancels an opening that
+has not finished. Acceptance (component):
 `the command palette builds commands when opened and runs the chosen command` and
 `the command palette offers New for every Home card and New Website opens a website`
 (`apps/web/tests/components/command-palette.test.ts`), `the palette has one AI entry: it opens
 and closes the agent dock, with or without a provider`
-(`apps/web/tests/components/command-palette-run.test.ts`).
+(`apps/web/tests/components/command-palette-run.test.ts`), `Escape and a second Ctrl+K cancel a
+command palette opening that has not finished`
+(`apps/web/tests/components/palette-cancel.test.ts`).
 
 ## Agent dock
 
@@ -5178,11 +5357,15 @@ assistant once they prove usable`, `header-open.test.ts`). The user can switch t
     assistant about this page, find any control or let it do the work." (`aiReadyMessage`),
     buttons **Go to AI assistant** (`aiReadyGo`, the dock switches to the assistant tab and
     focuses its composer) and **Cancel** (stays on the key tab).
-  - **Everywhere** (owner, 2026-12-05). The assistant exists on Home and in every editor and
+  - **Everywhere** (owner, 2026-12-05; a tab still opening: 2026-12-25). The assistant exists on Home and in every editor and
     viewer. On an editor tab with an agent surface it is that tab's conversation, with the
     editor's tools and the workspace tools. On Home, and on a tab whose editor has no agent
-    surface (an editor whose `agent-ready` says `available: false`, or one that is still
-    loading), it is the **shell conversation**: one session kept for the page
+    surface (an editor whose `agent-ready` says `available: false`, or whose session could
+    not load, a tab that failed to open), it is the **shell conversation**. A tab still
+    opening shows "Opening your workspace…" and no composer until its own conversation is
+    there, as words typed into the shell's would be swapped away
+    (`a tab still opening waits for its own conversation, never the shell one`).
+    The shell conversation is one session kept for the page
     (`shell-conversation.ts`, domain `shell`, thinking off), with no editor tools, the
     workspace tools of the Home conversation (`dockWorkspace(undefined)`: find and show a
     control, new documents, templates, recent files, tabs; loaded at each Send, as an editor
@@ -5566,7 +5749,11 @@ to no ribbon tab, so it shows whatever tab is open, and no editor restyles it:
   as it mounts (`EditorContext.unsaved`), and Save agrees with Ctrl/⌘+S (tests:
   `an in-page editor hears that its file exists nowhere yet`,
   `apps/web/tests/workspace-busy.test.ts`; Music: `a never-saved library copy enables
-quick access Save`, `apps/music/tests/mount.test.ts`). Disabled buttons take the shared disabled
+quick access Save`, `apps/music/tests/mount.test.ts`; Design and Slides, whose bar also says
+  "Unsaved changes" then: `a design the shell counts as unsaved opens with Save on, until it is
+saved`, `packages/artboard/src/mount.test.ts`; Audio, Code & Text, 3D and Image, with one shared
+  shape, `tools/testing/save-when-unsaved.mjs`: `Save is on for a document the shell counts as
+unsaved, as one restored after a reload`). Disabled buttons take the shared disabled
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;
@@ -5622,7 +5809,7 @@ mouse marks no row where a press focuses no button (Safari)`, `packages/ui/tests
   `a row chosen with the keyboard hands the focus to the menu button before it runs; Tab
 closes` (`packages/ui/tests/menu-bar.test.ts`).
 - **Menus** (`.gladoffice-menu`): the File menu's surface: `--surface`, 1 px `--border`,
-  8 px radius, `--shadow-menu`, 4 px padding, at least 224 px and at most 320 px wide,
+  8 px radius, `--shadow-menu`, 4 px padding, at least 224 px wide and as wide as its longest row,
   2 px below the button and kept in the window: on a phone it moves in from the edge with
   an 8 px margin (Menus stay in the window; `menuAt`, `packages/ui/src/menu-position.ts`);
   rows 7 px 10 px with a 5 px radius, `--hover` on hover and
@@ -5698,7 +5885,8 @@ shell library's insert address` (`apps/svg/src/components/MenuBar/MenuBar.svelte
   once when a drag ends, so an undoable value is one step a drag; a typed value reports it
   once too, when the field is left (`leaving the field reports a typed value once, also
 without a change event (WebKit)`), and one typed back to what it was reports nothing
-  (`a value typed back to what it was reports nothing when the field is left`). Props: value (bindable),
+  (`a value typed back to what it was reports nothing when the field is left`). A mixed field applies
+  a typed value even when it matches the slider's starting value. Props: value (bindable),
   min, max, step, unit, label (shown, or only the accessible name with `hideLabel`),
   oninput, onchange, disabled and data attributes for the field and the slider. The image
   editor uses it for every slider it has (image-editor.md, Look). Acceptance
@@ -5726,7 +5914,10 @@ buttons never fade in from the browser's own colours` (`packages/ui/tests/menu-b
   Image's rows keep their wrapping for now). Where it is too narrow, its trailing toolbar
   groups fold into a "More" (…) menu at the row's end
   (`packages/ui/src/svelte/ToolbarOverflow.svelte`), which lists the folded commands as
-  menu rows; the tab title and the shell's end of the header keep their room at 1280 and
+  menu rows, and stays in the window, scrolling where it is longer; it closes when groups fold or unfold (`dropdownOf`; Acceptance:
+  `a menu open while groups fold or unfold closes, and its button takes the focus`,
+  `audio: the last command of the folded toolbar can be reached on a phone`,
+  `e2e/web/audio.spec.ts`); the tab title and the shell's end of the header keep their room at 1280 and
   390 px. Each group carries its content width on the element itself (an inline
   `width: max-content`): WebKit does not apply a stylesheet put into the document while
   another one is still loading, so the row can be fitted while it is still a block, where a

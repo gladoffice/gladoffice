@@ -82,7 +82,7 @@
           "text": "Không hiển thị người tham dự và lời nhắc. Người tổ chức hiện trong chi tiết nhưng không được xuất."
         },
         {
-          "text": "Nếu lịch nêu múi giờ trình duyệt không biết, ứng dụng dùng độ lệch chuẩn của múi giờ trong tệp, không áp dụng giờ mùa hè."
+          "text": "Nếu trình duyệt không nhận ra một múi giờ, ứng dụng kiểm tra các múi giờ Windows và quy tắc riêng của lịch, kể cả giờ mùa hè."
         },
         {
           "text": "Không xuất ảnh liên hệ, loại số điện thoại và email, hay trang web."

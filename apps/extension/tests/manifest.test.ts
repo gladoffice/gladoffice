@@ -58,7 +58,10 @@ it('extension manifests ask only for nativeMessaging, storage and gladoffice.com
   expect(firefox.background).toEqual({ scripts: ['background.js'] })
   expect(firefox).toMatchObject({
     browser_specific_settings: {
-      gecko: { id: FIREFOX_EXTENSION_ID, data_collection_permissions: { required: ['none'] } },
+      gecko: {
+        id: FIREFOX_EXTENSION_ID,
+        data_collection_permissions: { required: ['websiteContent'] },
+      },
     },
   })
   expect(firefox).not.toHaveProperty('minimum_chrome_version')
@@ -171,7 +174,11 @@ describe('the build', () => {
 
   it('the same sources build the same zips', () => {
     const first = readFileSync(join(out, `gladoffice-bridge-chrome-${version}.zip`))
-    execFileSync('bun', ['scripts/build.ts', '--out', out], { cwd: app, stdio: 'pipe' })
+    // from the repository root too: Bun names each module relative to the working directory
+    execFileSync('bun', ['apps/extension/scripts/build.ts', '--out', out], {
+      cwd: resolve(app, '../..'),
+      stdio: 'pipe',
+    })
     expect(readFileSync(join(out, `gladoffice-bridge-chrome-${version}.zip`)).equals(first)).toBe(
       true,
     )

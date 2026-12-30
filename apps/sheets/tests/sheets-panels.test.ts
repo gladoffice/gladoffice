@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The floating panels of the Svelte chrome (editors.md, Sheets chrome, Floating panels).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import JSZip from 'jszip'
 import { flushSync } from 'svelte'
 import { BehaviorSubject } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,7 +14,12 @@ import {
   FindScope,
   type IFindReplaceState,
 } from '@univerjs/find-replace'
-import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import {
+  comboSeriesSetDefaults,
+  type ChartVisualState,
+} from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { seriesReplaceable } from '@gladoffice/sheets-core/chart-series'
+import { applyChartEdit } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
 import ChartFormatPane from '../src/chrome/panels/ChartFormatPane.svelte'
 import FindReplacePanel from '../src/chrome/panels/FindReplacePanel.svelte'
@@ -570,17 +578,56 @@ describe('chart panels', () => {
     expect(closeChartPanel).toHaveBeenCalled()
   })
 
+  it('Select Data renames one combo series without unlinking the other headers', async () => {
+    const chartPath = 'xl/charts/chart1.xml'
+    const book = readFileSync(
+      join(__dirname, '../../../fixtures/sheets/21-charts-combo-chartsheet.xlsx'),
+    )
+    const original = await (await JSZip.loadAsync(book)).file(chartPath)!.async('string')
+    const chart = {
+      ...barChart,
+      chartTypes: ['barChart', 'lineChart'],
+      series: comboSeriesSetDefaults(
+        ['Online', 'Retail', 'Margin %'].map((name) => ({
+          name,
+          values: [1],
+          categories: ['Jan'],
+        })),
+      ),
+    }
+    const panel: ChartPanelState = { kind: 'select-data', chart, element: null, supported: true }
+    const editChart = vi.fn()
+    mounted = mountChromePart(
+      SelectDataDialog,
+      { panel },
+      { actions: { editChart, closeChartPanel() {} } },
+    )
+    type(mounted.target.querySelector('input')!, 'Web')
+    click(button(mounted.target, en('appOk')))
+    await vi.waitFor(() => expect(editChart).toHaveBeenCalled())
+    const xml = applyChartEdit(original, { chartPath, ...editChart.mock.lastCall![0] })
+    expect(xml).toContain('<c:v>Web</c:v>')
+    expect(xml).toContain('Data!$C$1')
+    expect(xml).toContain('Data!$E$1')
+  })
+
   it('Select Data reorders, adds and removes series and applies them as one edit', async () => {
     const editChart = vi.fn()
     const closeChartPanel = vi.fn()
-    const readChartVector = vi.fn((range: string) =>
-      Promise.resolve({ vector: [5, '6', 'x'], ref: `Sheet1!${range}` }),
-    )
+    const readChartVector = async (range: string) =>
+      range.startsWith('Sheet1!')
+        ? { vector: [3, 4], ref: range }
+        : { vector: [5, '6', 'x'], ref: `Sheet1!${range}` }
+    const chart = {
+      ...barChart,
+      chartTypes: ['barChart', 'lineChart'],
+      series: comboSeriesSetDefaults(barChart.series),
+    }
     const panel: ChartPanelState = {
       kind: 'select-data',
-      chart: barChart,
+      chart,
       element: null,
-      supported: true,
+      supported: seriesReplaceable(chart),
     }
     mounted = mountChromePart(
       SelectDataDialog,
@@ -614,27 +661,29 @@ describe('chart panels', () => {
     expect(names()).toEqual(['South', 'West'])
     click(ok)
     await vi.waitFor(() => expect(closeChartPanel).toHaveBeenCalled())
-    expect(readChartVector).toHaveBeenCalledWith('D2:D4')
     expect(editChart).toHaveBeenCalledTimes(1)
+    const line = { plot: 'lineChart', secondaryAxis: true }
     expect(editChart).toHaveBeenCalledWith({
       seriesSet: [
         {
+          ...line,
           name: 'South',
           values: [3, 4],
           categories: ['Q1', 'Q2'],
           valuesRef: 'Sheet1!$C$2:$C$3',
         },
-        { name: 'West', values: [5, 6, 0], valuesRef: 'Sheet1!D2:D4' },
+        { ...line, name: 'West', values: [5, 6, 0], valuesRef: 'Sheet1!D2:D4' },
       ],
     })
   })
 
   it('Select Data explains why a combo chart cannot be edited', () => {
+    const chart = { ...barChart, chartTypes: ['barChart', 'areaChart'] }
     const panel: ChartPanelState = {
       kind: 'select-data',
-      chart: barChart,
+      chart,
       element: null,
-      supported: false,
+      supported: seriesReplaceable(chart),
     }
     mounted = mountChromePart(SelectDataDialog, { panel })
     const card = mounted.target.querySelector<HTMLElement>('[role="dialog"]')!

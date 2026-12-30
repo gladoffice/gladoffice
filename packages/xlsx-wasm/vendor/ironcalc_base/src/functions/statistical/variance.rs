@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::constants::{LAST_COLUMN, LAST_ROW};
 use crate::expressions::parser::ArrayNode;
 use crate::expressions::types::CellReferenceIndex;
@@ -23,7 +25,7 @@ impl<'a> Model<'a> {
         }
 
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.statistic_argument(arg, cell) {
                 CalcResult::Number(value) => {
                     accumulate(&mut sum, &mut sumsq, &mut count, value);
                 }
@@ -147,7 +149,7 @@ impl<'a> Model<'a> {
         }
 
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.statistic_argument(arg, cell) {
                 CalcResult::Number(value) => {
                     accumulate(&mut sum, &mut sumsq, &mut count, value);
                 }
@@ -271,7 +273,7 @@ impl<'a> Model<'a> {
         }
 
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.statistic_argument(arg, cell) {
                 CalcResult::Number(value) => {
                     accumulate(&mut sum, &mut sumsq, &mut count, value);
                 }
@@ -402,7 +404,7 @@ impl<'a> Model<'a> {
         }
 
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.statistic_argument(arg, cell) {
                 CalcResult::Number(value) => {
                     accumulate(&mut sum, &mut sumsq, &mut count, value);
                 }

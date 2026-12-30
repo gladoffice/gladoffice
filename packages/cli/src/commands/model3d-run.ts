@@ -261,7 +261,7 @@ async function apply(
   const { path, doc } = await load(file, ctx)
   try {
     const { text, source } = readOpsInput(args, ctx)
-    const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), '3d')
+    const { ops, aliased } = await canonicalOps(parseOpsArray(text, source, ctx.warn), '3d')
     const out = flagString(args, 'out')
     const {
       outcome: result,
@@ -336,7 +336,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     let created: string[] = []
     if (flagString(args, 'ops') !== undefined) {
       const { text, source } = readOpsInput(args, ctx)
-      const { ops } = await canonicalOps(parseOpsArray(text, source), '3d')
+      const { ops } = await canonicalOps(parseOpsArray(text, source, ctx.warn), '3d')
       created = (await applyBatch(doc, ops, ctx)).created
     }
     await writeChecked(output, await doc.save())

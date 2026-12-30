@@ -35,11 +35,21 @@ const ORDINARY = new Set([...'∞∂∇∅ℏℓ℘ℵℶℷıȷ△□■◇◊�
 /** upright in Word's math italic: capital Greek */
 const UPRIGHT = /[Α-Ω]/u
 
+/** a document's m:intLim / m:naryLim: where the limits of an n-ary operator without a
+ * m:limLoc of its own go */
+interface MathLimits {
+  intLim?: 'subSup' | 'undOvr'
+  naryLim?: 'subSup' | 'undOvr'
+}
+/** those of the conversion in progress */
+let docLimits: MathLimits = {}
+
 /**
  * MathML for one or more <m:oMath> fragments (concatenated is fine), one <math> each;
  * '' when there is nothing to draw
  */
-export function ommlToMathML(xml: string): string {
+export function ommlToMathML(xml: string, limits: MathLimits = {}): string {
+  docLimits = limits
   return readOmml(xml)
     .map((root) => {
       const body = row(content(root))
@@ -194,7 +204,9 @@ function delimiter(n: El): string {
 function nary(n: El): string {
   const chr = prop(n, 'm:naryPr', 'm:chr') || '∫'
   const integral = /[∫-∳⨋-⨜]/u.test(chr)
-  const limLoc = prop(n, 'm:naryPr', 'm:limLoc') ?? (integral ? 'subSup' : 'undOvr')
+  const limLoc =
+    prop(n, 'm:naryPr', 'm:limLoc') ??
+    (integral ? (docLimits.intLim ?? 'subSup') : (docLimits.naryLim ?? 'undOvr'))
   const subHide = on(n, 'm:naryPr', 'm:subHide') || content(child(n, 'm:sub')).length === 0
   const supHide = on(n, 'm:naryPr', 'm:supHide') || content(child(n, 'm:sup')).length === 0
   const under = limLoc === 'undOvr'

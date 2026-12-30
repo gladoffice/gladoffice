@@ -21,8 +21,14 @@
     },
     {
       "title": "Check the report",
-      "text": "The **Conversion report** lists anything the app could not carry over, such as fingering.",
-      "src": ["docs/spec/music.md › MusicXML", "apps/music/src/strings.ts interchangeReport"]
+      "text": "The **Conversion report** can list marks kept for export, such as fingering.",
+      "src": [
+        "docs/spec/music.md › MusicXML",
+        "apps/music/src/strings.ts interchangeReport",
+        "packages/music-core/src/interchange/musicxml-notes.ts keepLost",
+        "packages/music-core/src/interchange/musicxml-export.ts writable",
+        "apps/music/src/mount.svelte.ts showReport"
+      ]
     },
     {
       "title": "Export MusicXML",
@@ -60,20 +66,31 @@
       "src": ["docs/spec/music.md › MusicXML"]
     },
     {
-      "text": "Page layout, system breaks, stem directions, beams, fonts, colours and clefs from the original are not written back.",
-      "src": ["docs/spec/music.md › MusicXML"]
+      "text": "Page layout, system breaks, stem directions, beams, fonts and colours from the original are not written back.",
+      "src": [
+        "docs/spec/music.md › MusicXML",
+        "packages/music-core/src/interchange/musicxml-import.ts firstClefs",
+        "packages/music-core/src/interchange/musicxml-export.ts CLEF_XML"
+      ]
     },
     {
       "text": "A part with several staves, such as a piano, comes back as one part per staff.",
       "src": ["docs/spec/music.md › MusicXML"]
     },
     {
-      "text": "Black-key notes are written as sharps, so a B flat comes out as A sharp.",
-      "src": ["packages/music-core/src/interchange/musicxml-export.ts pitchXml"]
+      "text": "Note spelling follows the file or key.",
+      "src": [
+        "packages/music-core/src/interchange/musicxml-export.ts pitchXml",
+        "packages/music-core/src/interchange/musicxml-export.ts noteSpelling"
+      ]
     },
     {
-      "text": "Fingering, glissando and other marks the app does not hold are dropped.",
-      "src": ["docs/spec/music.md › MusicXML"]
+      "text": "Fingering and glissando are kept for MusicXML export.",
+      "src": [
+        "docs/spec/music.md › MusicXML",
+        "packages/music-core/src/interchange/musicxml-notes.ts keepLost",
+        "packages/music-core/src/interchange/musicxml-export.ts writable"
+      ]
     },
     {
       "text": "Images and other extra files in the archive are not kept.",

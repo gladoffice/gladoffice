@@ -3,6 +3,7 @@
 // dressed as a heading (short, alone, bold or enlarged, before body text) but is not one, so the
 // navigation pane, the table of contents and a screen reader's heading list miss it.
 import type { StyleInfo } from '@gladoffice/docx-engine'
+import { headingLevelOf } from '@gladoffice/docs-core/editor/headings'
 import { excerpt, type IssueDraft } from '../check'
 import { documentBlockIds, type OpenDocument } from './docx'
 
@@ -38,6 +39,8 @@ export function checkFakeHeadings(doc: OpenDocument, issues: IssueDraft[]): void
     return typeof id === 'string' ? (styles.get(id) ?? fallback) : fallback
   }
   const bodyStyle = (node: DocNode) => {
+    // a list item's style is no body style by name (List Number), a numbered heading's no body
+    if (node.type.name === 'docListItem') return !headingLevelOf(node.type.name, node.attrs, styles)
     const style = styleOf(node)
     return !style || style === fallback || BODY_STYLE.test(style.name)
   }
@@ -141,10 +144,10 @@ function look(
   bodyStyle: (node: DocNode) => boolean,
 ): Look {
   const name = node.type.name
-  const body = name === 'docListItem' || (name === 'docParagraph' && bodyStyle(node))
+  const paragraph = name === 'docParagraph' || name === 'docListItem'
+  const body = paragraph && bodyStyle(node)
   const text = node.textContent.trim()
-  const parts =
-    name === 'docParagraph' || name === 'docListItem' ? runs(node, styleOf(node), baseSize) : []
+  const parts = paragraph ? runs(node, styleOf(node), baseSize) : []
   const bold = parts.length > 0 && parts.every((p) => p.bold)
   const size = parts.length ? Math.min(...parts.map((p) => p.size)) : bodySize
   // a tab lays out columns (a header row typed with tabs), a break a second line

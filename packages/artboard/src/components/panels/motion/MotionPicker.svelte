@@ -184,6 +184,7 @@
         <div class="entries" class:thumbs={mode === 'transition'}>
           {#each s.entries as e (e.key)}
             {@const on = isOn(e)}
+            {@const label = t(e.label)}
             <button
               type="button"
               data-entry
@@ -217,7 +218,7 @@
                   playing={active?.key === e.key}
                 />
               {/if}
-              <span class="entry-text">{t(e.label)}</span>
+              <span class="entry-text" title={label}>{label}</span>
             </button>
           {/each}
         </div>

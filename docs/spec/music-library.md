@@ -1068,6 +1068,11 @@ that encoding as compressed MusicXML (`.mxl`): the verified **source**, never an
 its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric versions are the
   library's). The pack build imports every file before it lists it; the test checks every
   file against its pin and imports every tenth again (all 2,092 take longer than a test runs).
+- **Written names.** `bun scripts/classical-scores.ts --names` reimports the pack's
+  scores and reports notes, changed names and unpaired pieces. With `--write` it restores
+  only the spellings, after comparing the saved piece with the original without names, and
+  writes the index files with the new sizes.
+  Acceptance (`tests/classical-bulk.test.ts`): `restores written note names only when the whole piece pairs`.
 - **Outside git.** The `.mxl` files and the README are a packed group, `music-scores`
   (`packages/music-library/library/scores/`; architecture.md, Large files outside git),
   optional (published; the push tier's web build does not fetch it; pinned 2026-12-18 as `assets-20261218scores3`, the
@@ -1411,7 +1416,7 @@ from the Home Music card's piece-count button (the card itself still makes a new
 score) and from the music editor's **File › Music library…**. The view's code is a chunk
 of its own, loaded on first open; nothing of it is in the initial shell.
 
-- **Top:** the title with the number of pieces shown, a search box, and under it the
+- **Top:** the title with the number of pieces shown, a search box (`the search placeholder uses the short label at phone width`, up to 720 px), and under it the
   filters: Mood, Use, Games, Instrument, Country and Author buttons, each opening a list of chips with
   counts (multi-select), and inline chips for Tempo (slow, medium, fast), Length (four
   bands) and Loops. Chosen values show as chips with ✕, and **Clear filters**.
@@ -1484,8 +1489,12 @@ other-classical and the groups human and ai`.
   name (owner, 2026-10-31). The name's native tooltip
   is the full name, so a name cut off by the column can be read on hover; it adds
   nothing else (owner, 2026-10-27). Rows are added 60 at a
-  time as the list scrolls. Header and rows share one desktop column template, including
-  fixed widths for length, BPM, author and Open. Numbers align to the inline end with
+  time as the list scrolls. Header and rows share one desktop column template: the
+  author's width is fixed, and length, BPM and Open grow with their words. A mood tag that
+  does not fit whole is left out and counted in a "+1" whose tooltip names it;
+  where not even one tag fits beside the "+1", the first stands alone and its tooltip names
+  them all (2026-12-25; `the music library shows whole mood tags and counts the others`,
+  `e2e/web/music-library.spec.ts`). Numbers align to the inline end with
   tabular numerals; RTL mirrors the columns. The phone's `ml-phone-meta` layout stays.
 - **Author:** the localized title; the group buttons **Classical** and **AI**; then the
   classical composers with at least 20 pieces (their short names in the interface language),

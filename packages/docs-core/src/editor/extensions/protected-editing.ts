@@ -5,25 +5,26 @@ import { isComposing } from '@gladoffice/ui/composing'
 import { pastePlainText } from '@gladoffice/ui/pasted-html'
 import { Editor } from '@tiptap/core'
 import { DOMSerializer, type Node as PmNode } from '@tiptap/pm/model'
-import { NodeSelection } from '@tiptap/pm/state'
+import { NodeSelection, Plugin, TextSelection, type EditorState } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { t } from '../../i18n/locale'
 import {
-  ommlFragmentsOf,
-  ommlToMathML,
   patchMathTokens,
   type FieldDisplay,
   type FormulaDisplay,
   type TableModel,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
+import { ommlFragmentsOf, ommlToMathML } from '@gladoffice/math-latex'
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '../active-editor'
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
+import { boxStillEmpty } from '../convert/save-patches'
 import { formulaLatex, inlineMathML } from '../equation'
 import { notExported } from '../not-exported'
 import { namePastedMissing } from '../paste-source'
 import { textboxBoxStyle, textboxIsFilled } from '../protected-render'
 import { textboxSubExtensions } from './inline-nodes'
+import { caretFromPoint } from './pictures'
 // added where a box's editor mounts: in inline-nodes' module-level list it closed an import
 // cycle through pictures.ts that ran the list before this extension existed (office page)
 import { RunPictureExtension } from './run-picture-plugin'
@@ -52,8 +53,45 @@ export function buildProtectedDom(node: PmNode): HTMLElement {
 }
 
 export interface ProtectedContentEditor {
+  /** its text is a line of the document: one click puts the caret there, as in Word */
+  opensOnClick?: boolean
   setEditable(editable: boolean): void
   commit(): void
+}
+
+/** a new paragraph after the selected block, with the caret and `text` in it */
+function startLineBelow({ state, dispatch }: EditorView, text = '') {
+  const { tr, schema, selection } = state
+  tr.insert(selection.to, schema.nodes.docParagraph!.create())
+  tr.setSelection(TextSelection.create(tr.doc, selection.to + 1))
+  dispatch((text ? tr.insertText(text) : tr).scrollIntoView())
+}
+
+/**
+ * ProseMirror puts a typed letter in place of a selected block. One that holds text, a field or a
+ * drawing goes only by Delete or Backspace: what is typed gets a paragraph of its own below it.
+ * A picture is replaced, as in Word.
+ */
+export function typingBesideBlock(): Plugin {
+  const isKept = ({ selection }: EditorState) =>
+    selection instanceof NodeSelection &&
+    selection.node.type.name === 'docProtected' &&
+    selection.node.attrs.blockType !== 'image'
+  return new Plugin({
+    props: {
+      handleTextInput: (view, _from, _to, text) => {
+        if (!isKept(view.state)) return false
+        startLineBelow(view, text)
+        return true
+      },
+      handleDOMEvents: {
+        compositionstart: (view) => {
+          if (isKept(view.state)) startLineBelow(view)
+          return false
+        },
+      },
+    },
+  })
 }
 
 /**
@@ -122,11 +160,25 @@ export function wireProtectedInteractionMode(
     selectObject()
   }
   const onDoubleClick = (event: MouseEvent) => {
-    if (!contentEditor) return
+    if (!contentEditor || !view.editable) return
     const target = event.target as HTMLElement | null
-    const content = target?.closest(EDITABLE_PROTECTED_SELECTOR)
+    const content = target?.closest<HTMLElement>(EDITABLE_PROTECTED_SELECTOR)
     if (!content || !dom.contains(content)) return
     setEditing(true)
+    // the press before it selected the block, which left the focus with the document
+    if (content.contains(document.activeElement)) return
+    // a text box takes no focus itself, only the editor in it
+    const field = content.querySelector<HTMLElement>('.ProseMirror') ?? content
+    field.focus()
+    const selection = getSelection()
+    // a word or a stretch that the mouse selected stays
+    if (!selection || (!selection.isCollapsed && field.contains(selection.anchorNode))) return
+    const at = caretFromPoint(event.clientX, event.clientY)
+    if (at && field.contains(at.node)) selection.collapse(at.node, at.offset)
+  }
+  const onClick = (event: MouseEvent) => {
+    const isPlain = !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey
+    if (contentEditor?.opensOnClick && isPlain) onDoubleClick(event)
   }
   const onDocumentMouseDown = (event: MouseEvent) => {
     const target = event.target
@@ -138,38 +190,59 @@ export function wireProtectedInteractionMode(
       setEditing(false)
     }
   }
+  /** a line of text is left as any other: by an arrow key at its first or last line, by Enter */
+  const isLeaving = ({ key, shiftKey, target }: KeyboardEvent) => {
+    if (!contentEditor?.opensOnClick || shiftKey) return false
+    if (key === 'Enter') return true
+    if (key !== 'ArrowUp' && key !== 'ArrowDown') return false
+    const selection = getSelection()
+    const caret = selection?.rangeCount ? selection.getRangeAt(0).getClientRects()[0] : null
+    if (!caret) return true
+    const box = (target as HTMLElement).getBoundingClientRect()
+    return (key === 'ArrowUp' ? caret.top - box.top : box.bottom - caret.bottom) < caret.height
+  }
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || isComposing(event)) return
-    if (!dom.classList.contains('doc-content-editing')) return
+    if (isComposing(event) || !dom.classList.contains('doc-content-editing')) return
+    if (event.key !== 'Escape' && !isLeaving(event)) return
     setEditing(false)
     selectObject()
-    dom.focus()
+    // an arrow key goes on to the document, which moves from the selected block
+    view.focus()
+    if (event.key === 'Enter') startLineBelow(view)
   }
 
   setEditing(false)
   dom.addEventListener('mousedown', onMouseDown, true)
   dom.addEventListener('dblclick', onDoubleClick, true)
+  dom.addEventListener('click', onClick, true)
   document.addEventListener('mousedown', onDocumentMouseDown, true)
   dom.addEventListener('keydown', onKeyDown, true)
   return () => {
     dom.removeEventListener('mousedown', onMouseDown, true)
     dom.removeEventListener('dblclick', onDoubleClick, true)
+    dom.removeEventListener('click', onClick, true)
     document.removeEventListener('mousedown', onDocumentMouseDown, true)
     dom.removeEventListener('keydown', onKeyDown, true)
   }
 }
 
-/** split a contenteditable cell back into paragraph strings */
-export function tdParas(td: HTMLElement): string[] {
+export function tdBlocks(td: HTMLElement) {
   // one rendered block per paragraph (below the exact-height / vertical-text
   // wrapper): read them structurally so empty paragraphs survive (innerText
   // drops trailing empty blocks) and NBSP stays document text
   const wrapper = td.children.length === 1 ? td.children[0] : null
   const host = wrapper?.matches('.cell-clip, .cell-vert') ? wrapper : td
   const blocks = Array.from(host.childNodes)
-  if (blocks.length > 0 && blocks.every((n) => n instanceof HTMLElement && n.tagName === 'DIV')) {
-    return blocks.map((block) => {
-      const el = block as HTMLElement
+  if (
+    blocks.length &&
+    blocks.every((n): n is HTMLElement => n instanceof HTMLElement && n.tagName === 'DIV')
+  )
+    return blocks
+}
+
+export function tdParas(td: HTMLElement, blocks = tdBlocks(td)): string[] {
+  if (blocks) {
+    return blocks.map((el) => {
       return (el.innerText ?? el.textContent ?? '').replace(/\n$/, '')
     })
   }
@@ -301,7 +374,7 @@ export function wireFieldEditing(
   )
   if (targets.length === 0) return null
 
-  return wireProtectedTextEditing(dom, targets, () => {
+  const editor = wireProtectedTextEditing(dom, targets, () => {
     const current = getNode()
     const currentField = current.attrs.fieldDisplay as FieldDisplay | null
     if (!currentField) return
@@ -325,6 +398,7 @@ export function wireFieldEditing(
       view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, fieldDisplay: next }),
     )
   })
+  return { ...editor, opensOnClick: field.kind === 'text' }
 }
 
 /** hover button beside each display formula of the block: full re-edit of its LaTeX */
@@ -621,11 +695,9 @@ export function mountTextboxEditors(
       if (!sub || sub.isDestroyed) return box
       const paras = subEditorParas(sub)
       // the sub-editor of a paras:[] ink box always holds one seeded empty
-      // paragraph — without text that is still "no content", not an edit, and
+      // paragraph — without text or pictures that is still "no content", not an edit, and
       // any measured height is a transient of the emptied text: commit nothing
-      if (box.paras.length === 0 && paras.every((p) => p.runs.every((r) => r.text === ''))) {
-        return box
-      }
+      if (box.paras.length === 0 && boxStillEmpty(paras)) return box
       const same =
         paras.length === box.paras.length &&
         paras.every((p, j) => textboxParaSignature(p) === textboxParaSignature(box.paras[j]))

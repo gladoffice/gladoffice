@@ -1,6 +1,13 @@
-import { ArrayValueObject, NumberValueObject, StringValueObject } from '@univerjs/engine-formula'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import {
+  ArrayValueObject,
+  CELL_INVERTED_INDEX_CACHE,
+  NumberValueObject,
+  StringValueObject,
+} from '@univerjs/engine-formula'
 import type { BaseValueObject } from '@univerjs/engine-formula'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { installCriteriaCompareCacheFix } from '../src/renderer/criteria-compare-cache'
 
@@ -107,6 +114,26 @@ describe('installCriteriaCompareCacheFix', () => {
       const result = range.compare(numberCriteria, '=' as never) as ArrayValueObject
       expect(verdicts(result, 3), `numeric call ${call}`).toEqual([true, false, true])
     }
+  })
+
+  it('compares one cell without reading every value its column was compared by', () => {
+    disposables.push(installCriteriaCompareCacheFix())
+    const unitId = `wb-one-${unit++}`
+    const five = NumberValueObject.create(5) as BaseValueObject
+    const verdicts = (values: readonly (string | number)[]) => {
+      const result = column(values, 1, unitId).compare(five, '>' as never) as ArrayValueObject
+      return values.map((_value, row) => result.get(row, 0)?.getValue())
+    }
+    const values = [3, 9, 'text', 7]
+    const expected = [false, true, true, true]
+    expect(verdicts(values)).toEqual(expected)
+    const known = CELL_INVERTED_INDEX_CACHE.getCellValuePositions(unitId, 'sheet1', 1)!
+    const walk = vi.spyOn(known, 'forEach')
+    expect(verdicts(values.slice(0, 1))).toEqual([false])
+    expect(walk).not.toHaveBeenCalled()
+    // as many cells as values: the index is the shorter way
+    expect(verdicts(values)).toEqual(expected)
+    expect(walk).toHaveBeenCalledTimes(1)
   })
 
   it('dispose restores the original compare', () => {

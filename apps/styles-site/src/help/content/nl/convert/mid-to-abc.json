@@ -1,6 +1,6 @@
 {
   "title": "MIDI gratis naar ABC-notatie omzetten in je browser | GladOffice",
-  "description": "Maak ABC-notatietekst van MIDI. Noten worden op een zestiendenraster gezet en elke verplaatste noot wordt gemeld. Gratis, zonder upload.",
+  "description": "Maak van een MIDI-bestand ABC-notatie. Noten worden afgerond op zestienden of zestiendetriolen. Gratis, zonder upload.",
   "h1": "MIDI naar ABC omzetten",
   "lead": "Maak van MIDI-noten ABC-notatie, een partituur in platte tekst om te lezen, bewerken en delen. De omzetting meldt elke noot die moest worden verplaatst.",
   "app": "music",
@@ -50,7 +50,7 @@
       "text": "Een bestand zonder toonsoort wordt geschreven in `K:C` en de nootnamen volgen de toonsoort."
     },
     {
-      "text": "Basdrum, snare en hi-hat van het drumkanaal worden drumstemmen op `%%MIDI channel 10`. Andere drums worden niet geïmporteerd."
+      "text": "Basdrum, snare, hi-hat, toms, bekkens en ander slagwerk worden op `%%MIDI channel 10` geschreven."
     },
     {
       "text": "Programmawisselingen na de eerste noot van een spoor, andere controllers en pitchbend worden weggelaten en gemeld."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Waarom lijkt de ABC ingewikkelder dan de melodie die ik speelde?",
-      "a": "Gespeelde noten duren zelden exact een kwart of achtste. De importeur zet ze op een zestiendenraster en schrijft waar nodig overgebonden noten en rusten. Corrigeer het ritme vóór het exporteren op de notenbalk voor een netter resultaat."
+      "a": "Gespeelde noten duren zelden exact een kwart of achtste. De importeur zet ze op zestienden of zestiendetriolen en schrijft het resultaat waar nodig als overgebonden noten en rusten. Corrigeer het ritme vóór het exporteren op de notenbalk voor een netter resultaat."
     },
     {
       "q": "Worden herhalingen als herhalingstekens geschreven?",

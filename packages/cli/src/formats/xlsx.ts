@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { XlsxEngineClient } from './xlsx-engine'
+import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { FileDvRule } from '@gladoffice/sheets-core/data-validation'
 import { CliError, EXIT } from '../result'
@@ -9,10 +10,11 @@ import type { Bounds } from './xlsx-formulas'
 import type { DrawingAnchor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 export { readSheet } from './xlsx-read'
-export { fileVisuals, type FileChart, type FileVisual, sheetToCsv } from './xlsx-csv'
+export { fileVisuals, type FileVisual, sheetToCsv } from './xlsx-csv'
 export {
   FORMAT_ONLY_STYLE,
   isoDateSerial,
+  typedTable,
   blankWorkbook,
   csvTable,
   cellEditsFromTable,
@@ -38,6 +40,8 @@ export interface OpenedWorkbook {
     id: string
     name: string
     rowCount: number
+    lastRow?: number
+    hiddenRowRuns?: { startRow: number; endRow: number }[]
     columnCount: number
     columnWidths?: {
       startColumn: number
@@ -56,12 +60,16 @@ export interface OpenedWorkbook {
       headerRowCount: number
       totalsRowCount?: number
       columns?: string[]
+      /** the table's filter as the file writes it; none: its buttons are off */
+      autoFilterXml?: string
+      /** the filter has criteria */
+      filterActive?: boolean
     }[]
     comments?: { row: number; column: number }[]
     pivotTables?: { path: string; outputRef: string }[]
   }[]
   activeTab: number
-  definedNames?: { name: string; formula: string }[]
+  definedNames?: { name: string; formula: string; sheetIndex?: number }[]
   styles?: CellStyle[]
   /** the formats conditional format rules apply, by dxfIndex */
   dxfStyles?: CellStyle[]
@@ -78,7 +86,7 @@ export interface OpenedWorkbook {
     drawingIndex?: number
     anchor: DrawingAnchor
     text?: string
-    chart?: { chartTypes: string[]; title: string; series: unknown[] }
+    chart?: ChartVisualState
   }[]
   date1904?: boolean
 }
@@ -157,6 +165,23 @@ export async function readRangeIndexed(
 
 export type SheetMeta = OpenedWorkbook['sheets'][number]
 
+export function hiddenRowsInRange(
+  meta: SheetMeta,
+  result: RangeResult,
+  first: number,
+  last: number,
+) {
+  const hidden = new Set<number>()
+  for (const { row, hidden: isHidden } of result.rows ?? [])
+    if (isHidden && row >= first && row <= last) hidden.add(row)
+  // zeroHeight runs can reach the last Excel row even for a short read.
+  for (const { startRow, endRow } of meta.hiddenRowRuns ?? []) {
+    if (startRow > last) break
+    for (let row = Math.max(startRow, first); row <= Math.min(endRow, last); row++) hidden.add(row)
+  }
+  return hidden
+}
+
 export function pickSheet(wb: OpenedWorkbook, name: string | undefined): SheetMeta {
   const meta = name
     ? wb.sheets.find((s) => s.name === name)
@@ -185,6 +210,7 @@ export interface RecalcResult {
     /** TRUE or FALSE as a logical value, apart from text that spells one */
     boolean?: boolean
     isError?: boolean
+    isFormula?: boolean
   }[]
 }
 

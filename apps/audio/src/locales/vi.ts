@@ -126,6 +126,8 @@ export default {
   mix: 'Tỷ lệ trộn',
   delay: 'Độ trễ',
   decay: 'Độ suy giảm',
+  labelsGone:
+    '{count, plural, other {# nhãn}} đã bị xóa cùng với âm thanh: {names}. Hoàn tác sẽ khôi phục chúng.',
   tailNote:
     'Hiệu ứng kết thúc ở cuối vùng chọn. Hãy chọn thêm một đoạn im lặng sau âm thanh để nghe phần đuôi của hiệu ứng.',
   highPass: 'Bộ lọc thông cao',
@@ -149,7 +151,8 @@ export default {
   addLabel: 'Thêm nhãn',
   exportLabels: 'Xuất các đoạn có nhãn',
   labelsExported: 'Đã xuất {count, plural, other {# đoạn có nhãn}}.',
-  labelsNotKept: 'Nhãn chỉ được lưu trong tệp WAV. Tệp này đã được lưu mà không có nhãn.',
+  labelsNotKept:
+    'Các nhãn như hiện tại không có trong tệp này. Để giữ lại, hãy lưu dưới dạng WAV, FLAC hoặc dự án .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, other {Trong dự án có # âm thanh không được đoạn nào phát. Lần lưu tới sẽ bỏ qua những âm thanh này.}}',
@@ -161,8 +164,7 @@ export default {
     '{count, plural, other {Phiên bản này không phát được # âm thanh trong dự án. Các đoạn dùng những âm thanh này sẽ không có tiếng tại đây.}}',
   mixTooLong: 'Dự án quá dài nên không thể trộn âm thanh trong bộ nhớ.',
   infoNotWritten: 'Không thể ghi thông tin tài liệu vào tệp này: {reason}',
-  infoDropped:
-    'Định dạng này không chứa được {fields}, nên tệp đã được lưu mà không có các trường đó.',
+  infoDropped: 'Tệp đã được lưu mà không có: {fields}.',
   shortcuts: 'Phím tắt',
   scPlayPause: 'Phát hoặc tạm dừng',
   scMoveCursor: 'Di chuyển con trỏ',

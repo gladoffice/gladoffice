@@ -217,9 +217,11 @@ export default {
   'dialogs.password.open': '打开',
   'dialogs.error.fontDownload': '无法加载这段文字所需的字体，此次编辑未应用。请连接网络后重试。',
   'dialogs.error.fontCoverage': '字体不支持输入的部分字符，此次编辑未应用。',
+  'dialogs.error.fontLettersLeftOut': '无法为这些字符加载任何字体，因此已将其省略：{characters}',
   'dialogs.error.title': '出了点问题',
   'dialogs.error.invalidFile': '“{name}”不是有效的PDF文件。',
   'dialogs.error.unsupportedSecurity': '“{name}”使用了不受支持的安全处理程序。',
+  'dialogs.error.unsupportedKey': '此数字身份使用的密钥不受支持。请使用带RSA密钥的数字身份。',
   'dialogs.error.outOfMemory': '“{name}”太大，可用内存不足，无法打开。请关闭其他标签页后重试。',
   'dialogs.error.tooLarge':
     '结果文件过大，无法保存，因此未做任何更改。请拆分此PDF，然后分别处理各部分。',
@@ -596,7 +598,7 @@ export default {
   'forms.signatureHint': '拖动以放置空白签名域；请通过“保护 ▸ 签名”为其签名。',
   'forms.name': '名称',
   'forms.nameTaken': '已有另一个字段名为“{name}”。请换一个名称。',
-  'forms.nameDot': '字段名称不能包含点号。',
+  'forms.nameDot': '字段名称不能包含句点。',
   'forms.tooltip': '提示文字',
   'forms.tooltipSigned':
     '此PDF已进行数字签名。更改域的提示文字会使其签名失效，因此未更改提示文字。',
@@ -763,6 +765,9 @@ export default {
   'convert.pageProgress': '第{page}页，共{total}页',
   'convert.scannedNotice':
     '大部分页面是扫描图像，在新文件中仍会保留为图像。请先运行OCR以获得可编辑的文字。',
+  'convert.pagesAsImages': '以下页面已转换为图像，而非可编辑文字：第{pages}页',
+  'convert.pagesLeftOut': '以下页面未转换为单元格：第{pages}页。如果某页是扫描件，请先运行OCR。',
+  'convert.commentsLeftOut': '新文件中未包含的批注和标记：{count}',
   'convert.noImages': '未找到图片',
   'imageTools.crop': '裁剪图片',
   'imageTools.cutout': '去背景（抠图）',

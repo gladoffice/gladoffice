@@ -23,6 +23,13 @@ gaining focus; the editor reads the pressed selection before that restore. A
 press inside the selected range, a modified press and a double click keep the
 browser's own handling.
 
+The browser moves its selection at once, and the editor reads it a moment later. A change of
+the document in between (the pages laid out again) wrote the old caret back over it, in
+Chromium and Firefox; such a change now takes the pressed place along (measured 2026-12-26:
+a redraw without a change, or one later in the press, loses nothing):
+`Docs change of the document before the press is read takes the press along`
+(`packages/docs-core/tests/press-selection.test.ts`).
+
 On a busy page a click and the keys after it wait together, and the browser runs the
 keys before it reports the click's selection (`selectionchange`). In the body, text
 boxes, headers and footers the editor therefore reads the browser's selection itself

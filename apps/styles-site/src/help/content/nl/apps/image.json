@@ -11,11 +11,11 @@
     },
     {
       "label": "Grootste afbeelding",
-      "text": "4096 px aan de lange zijde. Een grotere afbeelding wordt bij openen verkleind."
+      "text": "Chrome en Edge op de desktop staan tot 8192 px per zijde en 50 megapixels in totaal toe. Elders is de grens 4096 px per zijde. Grotere afbeeldingen worden verkleind geopend."
     },
     {
       "label": "Nieuwe afbeelding",
-      "text": "Op de startkaart stel je de breedte en hoogte in (tot 4096 px, of een van vijf voorinstellingen) en kies je een witte of transparante achtergrond."
+      "text": "Op de startkaart stel je de breedte en hoogte in (tot de grenzen hierboven, of een van vijf voorinstellingen) en kies je een witte of transparante achtergrond."
     },
     {
       "label": "Zoomen",
@@ -134,19 +134,19 @@
           "text": "Voor [JPEG](formats/jpg), [WebP](formats/webp) en [AVIF](formats/avif) kies je een kwaliteit van 1 tot 100. De beginwaarde is 90, behalve bij AVIF: daar is die 60. JPEG wordt opgeslagen met een witte achtergrond, omdat dit formaat geen transparantie ondersteunt. WebP heeft ook de optie **Verliesloos**."
         },
         {
-          "text": "GladOffice gebruikt in elke browser eigen encoders voor AVIF en verliesloos WebP. Voor WebP met verlies gebruikt het de encoder van de browser."
+          "text": "AVIF en verliesloos WebP worden in elke browser met ingebouwde encoders geschreven; WebP met verlies gebruikt die van de browser."
         },
         {
-          "text": "In [PSD](formats/psd) worden al deze onderdelen weer opgeslagen: tekst als Photoshop-tekstlagen en vormen als vectorvormlagen, met een samengevoegde kopie voor andere programma’s. De schaduw van tekst wordt alleen in de pixels bewaard en is na heropenen niet meer als instelling beschikbaar. Alle andere indelingen behalve GIF slaan de afbeelding op zoals je die ziet, met samengevoegde lagen."
+          "text": "[PSD](formats/psd) schrijft al deze onderdelen weer terug: tekst als Photoshop-tekstlagen en vormen als vectorvormlagen, met een samengevoegde kopie voor andere programma’s. De schaduw van tekst wordt alleen in de pixels bewaard, dus heropende tekst heeft die niet meer als instelling. GIF, PNG en WebP kunnen een animatie behouden. Andere indelingen voegen de lagen van de afbeelding samen."
         },
         {
-          "text": "[GIF](formats/gif) bewaart de duur van elk frame en het aantal herhalingen van een animatie, met 16 tot 256 kleuren per frame en optionele dithering. Van een gewone afbeelding met lagen wordt een herhalende GIF gemaakt, met één frame per zichtbare laag. Bestand › Lagen exporteren als afbeeldingen… slaat alle lagen als afzonderlijke PNG's in één ZIP op."
+          "text": "[GIF](formats/gif) bewaart de duur van elk frame en het aantal herhalingen van een animatie, met 16 tot 256 kleuren per frame en optionele dithering. Bij het opslaan van een stilstaande GIF worden de lagen samengevoegd, tenzij je een frameduur instelt. Bestand › Lagen exporteren als afbeeldingen… slaat elke afbeeldingslaag als PNG in één ZIP op."
         },
         {
           "text": "[TIFF](formats/tiff) blijft ongecomprimeerd, tenzij je bij **Compressie** LZW of Deflate kiest."
         },
         {
-          "text": "[ICO](formats/ico) bevat de afbeelding op 16, 32, 48 en 256 px, telkens passend in een vierkant. [BMP](formats/bmp) is 32-bits en ongecomprimeerd. TGA is 32-bits, of 24-bits zonder transparantie, met run-length-codering."
+          "text": "Standaard bevat [ICO](formats/ico) de afbeelding op 16, 32, 48 en 256 px, telkens passend in een vierkant. [BMP](formats/bmp) is 32-bits en ongecomprimeerd. TGA is 32-bits, of 24-bits zonder transparantie, met run-length-codering."
         }
       ]
     },
@@ -162,7 +162,7 @@
       "h2": "Browserondersteuning",
       "list": [
         {
-          "text": "HEIC opent in Safari en in Chrome of Edge op Windows of macOS. Firefox en de meeste Linux-browsers kunnen het niet openen."
+          "text": "HEIC opent in Safari en in Chrome of Edge op Windows of macOS met HEVC-ondersteuning. Firefox en de meeste Linux-browsers kunnen het niet openen."
         },
         {
           "text": "Safari heeft geen WebP-encoder. Daarom staat WebP daar niet in Opslaan als. Bewerk je een WebP in Safari, dan komt de bewerkte versie als PNG naast het origineel te staan."
@@ -205,7 +205,7 @@
   "faq": [
     {
       "q": "Wat downloaden Vullen met AI, Achtergrond verwijderen en Tekst herkennen, en waarvandaan?",
-      "a": "Bij het eerste gebruik downloadt elke functie haar eigen bestanden één keer van de website van GladOffice. Ze blijven op je apparaat staan voor offline gebruik. Met één klik verwijderen haalt ongeveer 5 MB op (het U²-Net-model van 2,4 MB en de uitvoeromgeving). Vullen met AI haalt ongeveer 14 MB op voor het MI-GAN-model en dezelfde uitvoeromgeving. Tekst herkennen downloadt de herkenningssoftware en het bestand van je gekozen taal, elk ongeveer 0,4 tot 3 MB. Een voortgangsbalk toont de status."
+      "a": "Bij het eerste gebruik downloadt elke functie haar eigen bestanden één keer van de website van GladOffice en bewaart ze op je apparaat, zodat ze zonder verbinding werkt. Met één klik verwijderen haalt ongeveer 5 of 7 MB op (het U²-Net-model van 2,4 MB en de uitvoeromgeving), Vullen met AI ongeveer 14 MB voor het MI-GAN-model en dezelfde uitvoeromgeving. Tekst herkennen downloadt de herkenningssoftware en de taalbestanden voor Engels en de gekozen taal. Een voortgangsbalk toont de download."
     },
     {
       "q": "Hebben de AI-gereedschappen een API-sleutel van een AI-aanbieder nodig?",

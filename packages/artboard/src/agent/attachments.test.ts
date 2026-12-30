@@ -102,6 +102,20 @@ describe("the user's attached files in design_apply", () => {
     expect(reads[0]).toMatchObject({ runId: 'r', attachmentId: 'id-logo' })
   })
 
+  it('an edit that lands once Slide Master view is open is refused', async () => {
+    const apply = await open(design('deck'))
+    vi.stubGlobal('createImageBitmap', async () => {
+      editor.enterMasterView()
+      return { width: 1, height: 1, close() {} }
+    })
+    const image = { type: 'image', src: ref('id-logo'), width: 90, height: 90 }
+    await expect(apply([{ op: 'addElement', page: 0, element: image }])).rejects.toThrow(
+      /^forbidden: Close Slide Master view/,
+    )
+    editor.closeMasterView()
+    expect(editor.doc.pages[0]!.elements).toHaveLength(1)
+  })
+
   it('an attached video becomes a video element with its length', async () => {
     const apply = await open(design('video'))
     const done = await apply([

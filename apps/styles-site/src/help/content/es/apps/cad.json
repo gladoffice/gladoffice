@@ -48,7 +48,7 @@
     {
       "glyph": "file-output",
       "title": "Guarda como SVG, PNG o PDF",
-      "text": "Guardar como escribe las capas visibles sobre el fondo elegido, con los colores reales de las líneas. El PDF es una página vectorial A3. El PNG tiene 4096 px en el lado más largo."
+      "text": "Guardar como escribe las capas visibles sobre el fondo elegido, con los colores reales de las líneas. El PDF es una página vectorial tan larga como una hoja A3. El PNG tiene 4096 px en el lado más largo."
     }
   ],
   "sections": [

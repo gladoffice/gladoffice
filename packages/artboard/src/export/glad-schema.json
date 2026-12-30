@@ -5858,6 +5858,14 @@
             "dataLabels": {
               "type": "boolean"
             },
+            "dataLabelFmt": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "valAxisFmt": {
+              "type": "string",
+              "maxLength": 500
+            },
             "gridlines": {
               "type": "boolean"
             },
@@ -10120,6 +10128,9 @@
                           "align": {
                             "enum": ["left", "center", "right", "justify"]
                           },
+                          "inherited": {
+                            "type": "object"
+                          },
                           "marker": {
                             "type": "object"
                           },
@@ -10827,6 +10838,9 @@
               },
               "align": {
                 "enum": ["left", "center", "right", "justify"]
+              },
+              "inherited": {
+                "type": "object"
               },
               "marker": {
                 "type": "object"

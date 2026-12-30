@@ -71,7 +71,7 @@
   "faq": [
     {
       "q": "Kan ik van elke foto een aparte PDF maken?",
-      "a": "Ja. Gebruik de link naar Batchconversie onder de stappen om één PDF per afbeelding te maken. **Paginaformaat** begint op **Aanpassen aan afbeelding**. **Marge (mm)** geldt voor A4 en Letter."
+      "a": "Ja. Gebruik de link naar Bulkconversie onder de stappen om één PDF per afbeelding te maken. **Paginaformaat** begint op **Aanpassen aan afbeelding**. **Marge (mm)** geldt voor A4 en Letter."
     }
   ]
 }

@@ -2,7 +2,7 @@
 import type { JSONContent } from '@tiptap/core'
 import { marked } from 'marked'
 import { describe, expect, it } from 'vitest'
-import { serializeMarkdown, withSource, type SourceBlock } from '../src/index'
+import { htmlToMarkdown, serializeMarkdown, withSource, type SourceBlock } from '../src/index'
 import { withEditor, writtenMarkdown } from '../src/editor'
 import { runMarkupJob, type MarkdownRead } from '../src/markup-jobs'
 
@@ -21,6 +21,13 @@ const paragraph = (text: string): JSONContent => ({
   type: 'paragraph',
   content: [{ type: 'text', text }],
 })
+it('neighbouring numbered lists of an HTML page stay lists of their own', async () => {
+  const markdown = await htmlToMarkdown(
+    '<ol start="5"><li>a</li></ol><ol start="7"><li>b</li></ol><ol start="9"><li>c</li></ol>',
+  )
+  expect(markdown.trim()).toBe('5. a\n\n7) b\n\n9. c')
+})
+
 /** the first text that has `word`, with `by` in its place */
 function change(blocks: JSONContent[], word: string, by: string): boolean {
   return blocks.some((node) => {

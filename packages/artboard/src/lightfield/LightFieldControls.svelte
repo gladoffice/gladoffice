@@ -26,14 +26,10 @@
     ['Second color', 'lightfield.color.2'],
   ] as const
 
-  function edit(change: (element: LightFieldElement) => void, transient = false) {
-    editor.updateElements(
-      [el.id],
-      (element) => {
-        if (element.type === 'lightfield') change(element)
-      },
-      { transient },
-    )
+  function edit(change: (element: LightFieldElement) => void) {
+    editor.updateElements([el.id], (element) => {
+      if (element.type === 'lightfield') change(element)
+    })
   }
 
   function setColor(index: number, value: string) {
@@ -48,7 +44,7 @@
     edit(({ field }) => {
       if (value === 100) delete field[key]
       else field[key] = value / 100
-    }, true)
+    })
   }
 </script>
 

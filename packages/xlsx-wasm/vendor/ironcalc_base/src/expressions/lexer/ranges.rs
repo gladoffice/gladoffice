@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::constants::{LAST_COLUMN, LAST_ROW};
 use crate::expressions::{token::TokenType, utils::column_to_number};
 
@@ -73,7 +75,7 @@ impl<'a> Lexer<'a> {
     //
     /// Consumes a range of references in A1 style like:
     /// AS23:AS24, $AS23:AS24, AS$23:AS24, $AS$23:AS24, R12:R23, $R12:R23, R$12:R23, $R$12:R23
-    pub(super) fn consume_range_a1(&mut self) -> Result<ParsedRange> {
+    pub(super) fn consume_range_a1(&mut self, sheet: Option<&str>) -> Result<ParsedRange> {
         // first let's try to parse a cell
         let mut position = self.position;
         match self.consume_reference_a1() {
@@ -81,6 +83,22 @@ impl<'a> Lexer<'a> {
                 if self.peek_char() == Some(':') {
                     // It's a range
                     self.position += 1;
+                    if let Some(sheet) = sheet {
+                        let start = self.position;
+                        let name = if self.peek_char() == Some('\'') {
+                            self.position += 1;
+                            self.consume_single_quote_string()?
+                        } else {
+                            self.consume_identifier()
+                        };
+                        if self.peek_char() == Some('!')
+                            && name.to_lowercase() == sheet.to_lowercase()
+                        {
+                            self.position += 1;
+                        } else {
+                            self.position = start;
+                        }
+                    }
                     if let Ok(cell2) = self.consume_reference_a1() {
                         Ok(ParsedRange {
                             left: cell,

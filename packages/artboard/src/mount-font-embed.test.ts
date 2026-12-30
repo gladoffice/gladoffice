@@ -6,7 +6,8 @@ import { resolve } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import type { EmbedFace, FontUse, StoredFace } from '@gladoffice/platform/font-embed'
+import type { EmbedFace, FontUse, KeptFamily, StoredFace } from '@gladoffice/platform/font-embed'
+import { embedFaces } from '@gladoffice/fonts/embed'
 import { toBase64 } from '@gladoffice/platform/base64'
 import type { Platform } from '@gladoffice/platform'
 import { readGlad, writeGlad } from './export/glad-package'
@@ -15,6 +16,7 @@ import { editor } from './store/editorStore.svelte'
 import { createDocument, createText } from './utils/factory'
 import { loadLazyParts } from './components/lazy-parts'
 import { resetDeckFonts } from './fonts/deck-fonts'
+import { clearToast, lastToast } from '../dev/src/toasts'
 
 const ttf = new Uint8Array(
   readFileSync(resolve(import.meta.dirname, '../../ui/src/fonts/Carlito-Regular.ttf')),
@@ -101,7 +103,8 @@ const context = (over: Partial<ArtboardEditorContext> = {}) =>
     } as unknown as Platform,
     lang: 'en',
     onDirty: vi.fn(),
-    onTitle: vi.fn(() => events.push('title')),
+    onTitle: vi.fn(),
+    onDocKind: vi.fn(() => events.push('kind')),
     request: vi.fn(),
     exportFile: vi.fn(async () => true),
     ...over,
@@ -135,7 +138,7 @@ describe('font embedding in the artboard editor', () => {
       'face Test Sans 400 normal',
       'face Test Sans 700 italic',
       // the editor's first report comes once it has drawn
-      'title',
+      'kind',
       ...events.slice(3),
     ])
     expect(
@@ -155,6 +158,56 @@ describe('font embedding in the artboard editor', () => {
       JSON.parse(strFromU8(files['document.json']!)).fonts
     expect(fonts(saved)).toEqual(fonts(original))
     handle.dispose()
+  })
+
+  it('a save names the fonts it could not embed, a recovery copy says nothing', async () => {
+    const kept = ['Test Sans', 'Other Sans'].map((family): KeptFamily => ({
+      family,
+      reason: 'unreadable',
+    }))
+    const pptx = new Uint8Array(
+      readFileSync(
+        resolve(import.meta.dirname, '../../pptx-engine/tests/fixtures/01_standard_business.pptx'),
+      ),
+    )
+    const deck = {
+      ...createDocument({ width: 960, height: 540 }),
+      kind: 'deck' as const,
+      fonts: { embed: true, scope: 'characters' as const },
+    }
+    const sources: [Partial<ArtboardEditorContext>, string | undefined][] = [
+      [{ file: await fontFile() }, undefined],
+      [
+        {
+          file: { id: 'd', name: 'Deck.pptx', bytes: pptx, mimeType: '', lastModified: 0 },
+          fromPptx: async () => ({
+            doc: deck,
+            report: { compat: [], items: [] },
+            loaded() {},
+            save: async () => ({ bytes: pptx, skipped: 2 }),
+          }),
+        },
+        '2 elements could not be exported to PowerPoint',
+      ],
+    ]
+    for (const [over, notice] of sources) {
+      const handle = await mountEditor(container(), context(over))
+      vi.mocked(embedFaces).mockResolvedValue({ faces: [], kept })
+      clearToast()
+      expect((await handle.save({ background: true })).unembedded).toBeUndefined()
+      expect(lastToast()).toBeNull()
+      expect((await handle.save()).unembedded).toEqual(['Test Sans', 'Other Sans'])
+      expect(lastToast()?.text).toBe(notice)
+      if (over.fromPptx)
+        expect((await handle.exportAs!('pptx')).notices).toEqual([
+          'Exported. Not embedded, so other devices may show another font: Test Sans, Other Sans. ' +
+            notice,
+        ])
+      // the next one could: nothing is left to say of the fonts
+      vi.mocked(embedFaces).mockResolvedValue({ faces: [], kept: [] })
+      expect((await handle.save()).unembedded).toEqual([])
+      handle.dispose()
+    }
   })
 
   it('every design saves as .glad, a format that embeds fonts', async () => {

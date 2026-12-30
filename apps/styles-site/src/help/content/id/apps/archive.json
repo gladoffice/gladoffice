@@ -71,7 +71,7 @@
       "h2": "Batasan",
       "list": [
         {
-          "text": "Arsip RAR. Aplikasi menampilkan \"Arsip RAR tidak didukung.\" Komik dalam RAR (`.cbr`) juga tidak dibuka."
+          "text": "Arsip RAR dan komik dalam RAR (`.cbr`) tidak dapat diekstrak."
         },
         {
           "text": "Arsip terenkripsi: ZIP dengan berkas terenkripsi (enkripsi ZIP klasik atau WinZip AES) dan 7z dengan AES, baik nama berkasnya disembunyikan maupun tidak. Tidak ada permintaan kata sandi; aplikasi menampilkan \"Arsip ini terenkripsi dan tidak dapat dibuka.\""
@@ -94,7 +94,7 @@
   "faq": [
     {
       "q": "Mengapa beberapa nama berkas menampilkan karakter aneh?",
-      "a": "ZIP yang tidak menandai namanya sebagai UTF-8 dibaca sebagai UTF-8 jika byte-nya memungkinkan, atau sebagai Latin-1 jika tidak. Nama yang ditulis dengan halaman kode lain, misalnya oleh alat Windows lama dalam bahasa Mandarin atau Rusia, dapat menampilkan karakter yang salah."
+      "a": "Untuk nama ZIP tanpa keterangan pengodean, aplikasi mencoba UTF-8 dahulu, lalu menebak pengodeannya. Nama yang ditulis dengan halaman kode lain, misalnya oleh alat Windows lama dalam bahasa Mandarin atau Rusia, dapat menampilkan karakter yang salah."
     },
     {
       "q": "Bisakah saya menambah atau menghapus berkas dalam arsip?",

@@ -228,7 +228,7 @@
               onkeydown={(event) => onKey(event, id)}
               data-sound-choose
             >
-              <span class="name" data-sound-name>{name}</span>
+              <span class="name" data-sound-name title={name}>{name}</span>
               <span class="length">{seconds.format(sfxInfo(id).seconds)}</span>
             </button>
             <button

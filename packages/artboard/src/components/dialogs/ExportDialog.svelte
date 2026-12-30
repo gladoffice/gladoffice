@@ -38,7 +38,7 @@
   import type { DocKind } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, confirmReplacedFonts, errorToast, toast } from '../overlays.svelte'
-  import { gladLossNotice, pptxLossNotice } from '../../export/pptx-notice'
+  import { exportNotice, gladLossNotice, pptxLossNotice } from '../../export/pptx-notice'
   import { copyEditorError } from '@gladoffice/platform/error-report'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -341,6 +341,7 @@
     let missingFonts: string[] = []
     let notice = ''
     let losses: string | null = null
+    let unfound = ''
     const onMissingFonts = (families: string[]) => (missingFonts = families)
     try {
       // "Exporting…" paints before the work starts (docs/spec/editors.md, Design, Exports)
@@ -356,28 +357,17 @@
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const { bytes, skipped, effects, scaled, flyThroughLosses } = await config.toPptx(
-          pptxDocument(doc),
-        )
+        const { bytes, skipped, effects, workbooks, flyThroughLosses, scaled, pictures } =
+          await config.toPptx(pptxDocument(doc), missingFonts)
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
           }),
           `${name}.pptx`,
         )
-        // what PowerPoint leaves out, and the fly-through's moves it does not play
-        // (docs/spec/fly-through.md, 5): the closing toast, in place of "Exported"
-        losses =
-          [
-            pptxLossNotice(skipped, effects, 0, scaled),
-            flyThroughLosses?.length
-              ? t('PowerPoint leaves out: {list}|fly-through pptx notice', {
-                  list: flyThroughLosses.join(', '),
-                })
-              : null,
-          ]
-            .filter(Boolean)
-            .join('. ') || null
+        // the closing toast, in place of "Exported"
+        losses = pptxLossNotice(skipped, effects, workbooks, flyThroughLosses, scaled, pictures)
+        losses = exportNotice(missingFonts, losses)
       } else if (format === 'docx') {
         // Design → Word (docs/spec/design-docx-export.md): the converter loads on this
         // export; the document's fonts load first, or text is measured in fallback faces
@@ -494,14 +484,21 @@
         losses = gladLossNotice(resets)
         saved = await save(new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME }), `${name}.glad`)
       } else if (format === 'pdf') {
+        let pictureTexts: string[] = []
         const blob = await exportPdf(doc, {
           pageIndexes: chosenPages,
           scale: parseInt(scale, 10),
           onProgress: (done, total) =>
             (progress = t('Exporting page {n}/{total}…', { n: done, total })),
           onMissingFonts,
+          onPictureTexts: (texts) => (pictureTexts = texts),
         })
         saved = await save(blob, `${name}.pdf`)
+        // the file is written: a notice that fails to load changes nothing
+        if (saved)
+          unfound = await import('@gladoffice/pdf-text/picture-notice')
+            .then((m) => m.pictureNotice(locale.current, pictureTexts))
+            .catch(() => '')
         notice = 'Exported. Text in {fonts} is part of the page image, not selectable text'
       } else {
         const ext = format === 'jpeg' ? 'jpg' : 'png'
@@ -528,8 +525,9 @@
       // a closed save dialog exports nothing: the dialog stays for another try
       if (!saved) return
       // one toast at a time: the notice is the "Exported" message itself
-      if (missingFonts.length && notice)
-        toast(t(notice, { fonts: missingFonts.join(', ') }), { duration: 8000 })
+      const said = missingFonts.length && notice && t(notice, { fonts: missingFonts.join(', ') })
+      if (unfound) toast(`${said || t('Exported')}. ${unfound}`, { duration: 8000 })
+      else if (said) toast(said, { duration: 8000 })
       else if (losses) toast(losses, { duration: 8000 })
       else toast(t('Exported'))
       close()

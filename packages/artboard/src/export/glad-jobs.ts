@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { zipSync } from 'fflate'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import type { ServeHandle } from '@gladoffice/platform/timed-worker'
 import { readGlad, writeGlad, type GladMediaCache } from './glad-codec'
 import type { GladReadNotes } from './glad-files'
@@ -18,6 +19,7 @@ export type GladJob =
 export type ExportJob =
   | { op: 'zip'; files: Record<string, Uint8Array>; level: 0 | 6 }
   | { op: 'repair'; bytes: Uint8Array }
+  | { op: 'info'; bytes: Uint8Array; info: DocInfo }
 
 export interface GladReadReply {
   doc: GladWireDocument
@@ -30,6 +32,11 @@ export type GladReply = Uint8Array | GladReadReply | GladWriteReply
 
 export async function runExportJob(job: ExportJob): Promise<Uint8Array> {
   if (job.op === 'zip') return zipSync(job.files, { level: job.level })
+  if (job.op === 'info') {
+    const { writeDocInfo } = await import('@gladoffice/ooxml-repair/doc-info-write')
+    // generated: the bytes come from our own writer, not from outside
+    return writeDocInfo(job.bytes, 'pptx', job.info, true)
+  }
   const { repairPackage } = await import('@gladoffice/ooxml-repair')
   return repairPackage(job.bytes, 'pptx')
 }

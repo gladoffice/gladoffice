@@ -17,15 +17,16 @@ import {
 } from '@gladoffice/artboard/model'
 import {
   elementSpid,
-  getElementLink,
+  footerBoxOf,
+  getSlideLinks,
   listMasterParts,
   listSlideLayouts,
   type SlideLayoutInfo,
   getSections,
   getSlideAdvanceTime,
   getSlideHidden,
-  getSlideNotes,
   openPptx,
+  type PackageArchive,
   unescapeXml,
   withParseMemo,
   type SlideElement,
@@ -35,13 +36,15 @@ import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { readMediaTiming } from './media-timing'
-import { hiddenIds, slideWithHidden } from './hidden'
+import { hiddenIds } from './hidden'
 import { masterOfOwnIds, slideOfOwnIds } from './shape-ids'
 import { readTransitionSound } from './sounds'
 import { compatReasons } from './compat'
+import { equationPictures } from './equations'
 import { tableStyleContext } from './table-styles'
 import { readDefaultShape } from './defaults'
 import { readGuides } from './guides'
+import { readNotes } from './notes'
 import { readCustomShows } from './custom-shows'
 import { readShowAnimation, readShowLoop } from './show-props'
 import { EMU_PER_PX } from './units'
@@ -84,10 +87,9 @@ export {
 export { placeholderRoles } from './placeholder-roles'
 
 /** the six theme accents of the deck's first theme, or Office's */
-function themePalette(entries: Map<string, Uint8Array>): string[] | undefined {
-  const bytes = entries.get('ppt/theme/theme1.xml')
-  if (!bytes) return undefined
-  const xml = new TextDecoder().decode(bytes)
+function themePalette(archive: PackageArchive): string[] | undefined {
+  const xml = archive.readText('ppt/theme/theme1.xml')
+  if (!xml) return undefined
   const accents = [1, 2, 3, 4, 5, 6].map(
     (i) => new RegExp(`<a:accent${i}>\\s*<a:srgbClr val="([0-9A-Fa-f]{6})"`).exec(xml)?.[1] ?? null,
   )
@@ -162,11 +164,20 @@ function markPlaceholders(
     const role = byRole.get(i)
     const spid = elementSpid(p.e)
     const el = spid != null ? ctx.bySpid.get(spid) : undefined
-    if (role && el?.type === 'text' && elements.includes(el)) el.placeholder = role
+    if (role && el?.type === 'text' && elements.includes(el)) {
+      el.placeholder = role
+      const values = el.paragraphs?.[0]?.inherited
+      if (values && !/<a:(?:normAutofit|noAutofit|spAutoFit)\b/.test(p.e.anchor.originalXml))
+        values.autofit = 'none'
+    }
     // PowerPoint's Header and Footer boxes stay what they are (keeping content skips them)
     const footer = FOOTER_PLACEHOLDERS[p.type]
     if (footer && el?.type === 'text' && elements.includes(el)) el.footer = footer
   })
+  for (const el of elements) {
+    const footer = el.type === 'text' && !el.master && footerBoxOf(el.name)
+    if (footer) el.footer = footer
+  }
   for (let i = elements.length - 1; i >= 0; i--) {
     const el = elements[i]!
     if (el.type === 'text' && !el.text && !el.placeholder) elements.splice(i, 1)
@@ -222,7 +233,7 @@ async function importDeck(
   // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
   assertXmlPartsWithinLimit(bytes)
   // the parse, too, gives the page back after each slide (presentation.md, Opening PowerPoint files)
-  const opened = await openPptx(bytes, yieldToMain)
+  const opened = await openPptx(bytes, yieldToMain, true)
   const source: PptxSource = { pages: {} }
   const { deck, archive } = opened
   // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
@@ -237,7 +248,7 @@ async function importDeck(
   const layouts = deckLayouts(listSlideLayouts(archive), width, height)
   if (layouts.length) doc.layouts = layouts
   const pageIds = deck.slides.map(() => uid())
-  const palette = themePalette(archive.entries)
+  const palette = themePalette(archive)
   const report = new Map<string, ImportReportItem>()
   const pictures: SlideContext['pictures'] = []
   const dataUrls = new Map<string, string | undefined>()
@@ -252,6 +263,11 @@ async function importDeck(
   }
 
   const importSlide = (slide: (typeof deck.slides)[number], index: number): Page => {
+    slide.elements = equationPictures(slide.elements, (rId) => {
+      const rel = archive.readRels(slide.path).get(rId)
+      const path = rel && partPath(slide.path, rel.target)
+      return path && archive.entries.has(path) ? path : undefined
+    })
     const byId = new Map<string, SlideElement>()
     indexElements(slide.elements, byId)
     indexElements(slide.decorations, byId)
@@ -268,7 +284,7 @@ async function importDeck(
       tableStyles: tableStyleContext(archive, slide.path),
       bySpid: new Map(),
       childSpids: new Map(),
-      links: new Map(),
+      links: new Map(getSlideLinks(opened, index).map((l) => [l.elementId, l.target])),
       frames,
       size: { width, height },
       model3d: (el) => {
@@ -289,10 +305,6 @@ async function importDeck(
         return bytes ? new TextDecoder().decode(bytes) : null
       },
       palette,
-    }
-    for (const el of slide.elements) {
-      const link = getElementLink(opened, index, el.id)
-      if (link) ctx.links.set(el.id, link)
     }
     const render = buildRenderSlide(slide, deck.size, {
       fitWidthPx: width,
@@ -338,7 +350,7 @@ async function importDeck(
       if (el.type === 'group' && !node.decoration) inGroup(el.children)
       elements.push(el)
     }
-    glueConnectors(ctx, elements)
+    glueConnectors(ctx)
     from.triggers = importAnimations(slide, ctx, opened)
     for (const { spid, loop } of readMediaTiming(slide.bodySuffix)) {
       const el = ctx.bySpid.get(spid)
@@ -359,7 +371,7 @@ async function importDeck(
     // Advance Slide › After
     const after = getSlideAdvanceTime(slide)
     if (after != null) page.advanceAfter = after
-    const notes = getSlideNotes(archive, slide.path)
+    const notes = readNotes(archive, slide.path)
     if (notes) page.notes = notes
     const { comments, refs } = readComments(archive, slide.path, uid)
     if (comments.length) {
@@ -376,8 +388,7 @@ async function importDeck(
   // PowerPoint files): a large deck is no single long task
   doc.pages = []
   for (const index of deck.slides.keys()) {
-    slideOfOwnIds(opened, index)
-    doc.pages.push(importSlide(slideWithHidden(opened, index), index))
+    doc.pages.push(importSlide(slideOfOwnIds(opened, index), index))
     opts.progress?.(index + 1, deck.slides.length)
     await yieldToMain()
   }
@@ -410,6 +421,7 @@ async function importDeck(
       media: archive.entries,
       tableStyles: tableStyleContext(archive, part.partPath),
       bySpid: new Map(),
+      childSpids: new Map(),
       links: new Map(),
       frames,
       palette,
@@ -422,6 +434,17 @@ async function importDeck(
     })
     const elements: CanvasElement[] = []
     const map: Record<string, number[]> = {}
+    const children: Record<string, number[]> = {}
+    const hidden = hiddenIds(partSlide)
+    const hide = (el: CanvasElement, spid: number | null | undefined) => {
+      if (spid != null && hidden.has(spid)) el.hidden = true
+      if (el.type !== 'group') return
+      for (const c of el.children) {
+        const id = ctx.childSpids!.get(c.id)
+        if (id != null) children[c.id] = [id]
+        hide(c, id)
+      }
+    }
     for (const node of render.nodes) {
       // a layout shows its master's shapes: they belong to the master page
       if (node.decoration) continue
@@ -430,6 +453,7 @@ async function importDeck(
       const engine = ctx.byId.get(node.sourceId)
       const spid = engine ? elementSpid(engine) : null
       map[el.id] = spid != null ? [spid] : []
+      hide(el, spid)
       elements.push(el)
     }
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
@@ -452,10 +476,35 @@ async function importDeck(
       if (/<p:bg>/.test(xml)) mp.ownBackground = true
       if (/<p:sldLayout\b[^>]*\bshowMasterSp=["'](?:0|false)["']/.test(xml)) mp.hidesMaster = true
     }
-    source.masters![mp.id] = { part: part.partPath, elements: map }
+    source.masters![mp.id] = { part: part.partPath, elements: map, children }
     return [mp]
   })
   if (masters.some((m) => m.kind === 'master')) doc.masters = masters
+  function fit(page: Page, parent: Page | undefined, master = false) {
+    for (const el of page.elements) {
+      if (el.type !== 'text' || !el.placeholder) continue
+      const values = el.paragraphs?.[0]?.inherited
+      if (!values?.autofit) continue
+      const role = master && el.placeholder !== 'title' ? 'body' : el.placeholder
+      const box = parent?.elements.find((b) => b.type === 'text' && b.placeholder === role)
+      if (box?.type !== 'text') continue
+      el.autoHeight = box.autoHeight
+      el.autofit = box.autofit
+      values.autofit = box.autoHeight ? 'resize' : (box.autofit ?? 'none')
+    }
+  }
+  for (const m of masters) if (m.kind === 'layout') fit(m.page, masters[0]?.page, true)
+  for (const page of doc.pages)
+    if (page.layout) fit(page, masters.find((m) => m.layout === page.layout)?.page)
+  // a box hidden on its layout is not a new slide's
+  for (const layout of doc.layouts ?? []) {
+    const boxes = masters
+      .find((m) => m.layout === layout.id)
+      ?.page.elements.filter((el) => el.hidden)
+    const hides = (role: PlaceholderRole) =>
+      boxes?.some((el) => el.type === 'text' && el.placeholder === role)
+    layout.placeholders = layout.placeholders.filter((p) => !hides(p.role))
+  }
 
   // sections (p14:sectionLst): each starts at its first slide
   const sections = getSections(opened).flatMap((s) => {
@@ -465,7 +514,7 @@ async function importDeck(
   })
   if (sections.length) doc.sections = sections
   // the slide master's theme: colours and heading and body fonts
-  const theme = readTheme(archive.entries)
+  const theme = readTheme(archive)
   if (theme) doc.theme = theme
   // a section zoom points at the section its link starts
   for (const page of doc.pages)

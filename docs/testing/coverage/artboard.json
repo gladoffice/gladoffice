@@ -5918,6 +5918,26 @@
       "status": "covered"
     },
     {
+      "id": "picker.color.Position",
+      "label": "Position",
+      "surface": "picker",
+      "defined": "packages/artboard/src/components/pickers/ColorPicker.svelte",
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Position moves the chosen stop and Angle turns a linear gradient"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "picker.color.Angle",
+      "label": "Angle",
+      "surface": "picker",
+      "defined": "packages/artboard/src/components/pickers/ColorPicker.svelte",
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Position moves the chosen stop and Angle turns a linear gradient"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "picker.color.Remove stop",
       "label": "Remove stop",
       "surface": "picker",

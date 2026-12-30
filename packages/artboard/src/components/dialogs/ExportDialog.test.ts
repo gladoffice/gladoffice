@@ -11,11 +11,15 @@ import { ui } from '../uiState.svelte'
 import ExportDialog from './ExportDialog.svelte'
 import { lastToast } from '../../../dev/src/toasts'
 
-const { saveExport } = vi.hoisted(() => ({ saveExport: vi.fn(async () => true) }))
+const config = vi.hoisted(() => ({
+  saveExport: vi.fn(async () => true),
+  toPptx: undefined as import('../config').EditorConfig['toPptx'],
+}))
+const { saveExport } = config
 /** the pages each writer was handed: [format, page ids, page indexes] */
 const handed = vi.hoisted(() => [] as [string, string[], number[] | undefined][])
 const ids = (doc: ArtboardDocument) => doc.pages.map((p) => p.id)
-vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport }) }))
+vi.mock('../config', () => ({ getEditorConfig: () => config }))
 // the packer itself is tested in export/html/astro.test.ts; the writers in their own tests
 vi.mock('../../export/dialog-exports', async (original) => ({
   ...(await original<typeof import('../../export/dialog-exports')>()),
@@ -43,11 +47,23 @@ vi.mock('../../export/dialog-exports', async (original) => ({
   },
 }))
 vi.mock('../../export/pdf', () => ({
-  exportPdf: async (doc: ArtboardDocument, o: { pageIndexes?: number[] }) => {
+  exportPdf: async (
+    doc: ArtboardDocument,
+    o: { pageIndexes?: number[]; onPictureTexts?: (texts: string[]) => void },
+  ) => {
     handed.push(['pdf', ids(doc), o.pageIndexes])
+    o.onPictureTexts?.(['0', 'North'])
     return new Blob()
   },
 }))
+const notice = vi.hoisted(() => ({ answer: undefined as (() => Promise<string>) | undefined }))
+vi.mock('@gladoffice/pdf-text/picture-notice', async (original) => {
+  const { pictureNotice } = await original<typeof import('@gladoffice/pdf-text/picture-notice')>()
+  return {
+    pictureNotice: (...told: Parameters<typeof pictureNotice>) =>
+      (notice.answer ?? (() => pictureNotice(...told)))(),
+  }
+})
 vi.mock('../../export/handouts', () => ({
   exportHandouts: async (doc: ArtboardDocument, o: { pages?: number[] }) => {
     handed.push(['handouts', ids(doc), o.pages])
@@ -74,6 +90,7 @@ vi.mock('../../export/video', () => ({
 }))
 
 afterEach(() => {
+  config.toPptx = undefined
   ui.dialog = null
   document.body.replaceChildren()
 })
@@ -183,6 +200,37 @@ it('closing the dialog while a video exports does not cancel it', async () => {
   await vi.waitFor(() => expect(lastToast()?.text).toBe('Export cancelled'))
 })
 
+it('a PDF says which words are in the page picture only', async () => {
+  fontsLoaded()
+  await openOn(undefined)
+  await fireEvent.click(document.querySelector('[data-export-format="pdf"]')!)
+  await tick()
+  await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
+  await vi.waitFor(() =>
+    expect(lastToast()?.text).toBe(
+      'Exported. Search and copy do not find this text in the PDF, as it is part of the page image: "North", "0"',
+    ),
+  )
+})
+
+it('a PDF is saved before the words for its notice are asked for, and without them too', async () => {
+  fontsLoaded()
+  saveExport.mockClear()
+  let savedFirst = false
+  notice.answer = async () => {
+    savedFirst = saveExport.mock.calls.length === 1
+    throw new TypeError('Failed to fetch dynamically imported module')
+  }
+  await openOn(undefined)
+  await fireEvent.click(document.querySelector('[data-export-format="pdf"]')!)
+  await tick()
+  await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
+  await vi.waitFor(() => expect(ui.dialog).toBeNull())
+  notice.answer = undefined
+  expect(savedFirst).toBe(true)
+  expect(lastToast()?.text).toBe('Exported')
+})
+
 it('HyperFrames and Remotion sit under For developers at the end of the formats', async () => {
   await openOn('video')
   const titles = [...document.querySelectorAll<HTMLElement>('[data-export-format]')].map(
@@ -286,6 +334,18 @@ const exportAs = async (format: string, range: RegExp | null, hidden = false) =>
   await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
   await vi.waitFor(() => expect(ui.dialog).toBeNull())
 }
+
+it('PowerPoint export names unembedded fonts alongside other losses', async () => {
+  config.toPptx = async (_doc, left) => {
+    left?.push('Test Sans')
+    return { bytes: new Uint8Array(), skipped: 1 }
+  }
+  await openOn(undefined)
+  await exportAs('pptx', null)
+  expect(lastToast()?.text).toBe(
+    'Exported. Not embedded, so other devices may show another font: Test Sans. 1 elements could not be exported to PowerPoint',
+  )
+})
 
 it('every export leaves hidden slides out unless asked; the current page always goes out', async () => {
   fontsLoaded()

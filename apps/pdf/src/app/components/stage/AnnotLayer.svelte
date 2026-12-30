@@ -11,6 +11,7 @@
     rgbToHex,
   } from '@/app/annotations/annotationActions';
   import { isComposing } from '@gladoffice/ui/composing';
+  import { t } from '@/web-svelte/reactive';
 
   const RESIZABLE = new Set<number>([ANNOT.SQUARE, ANNOT.CIRCLE, ANNOT.FREETEXT, ANNOT.STAMP]);
   const MOVABLE = new Set<number>([
@@ -195,6 +196,7 @@
           <textarea
             bind:this={editor}
             data-testid="freetext-editor"
+            aria-label={t('ribbon.review.textBox')}
             defaultValue={info.contents}
             class="freetext-editor"
             style:font-size={`${(info.fontSize ?? 12) * zoom}px`}

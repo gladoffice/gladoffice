@@ -11,7 +11,7 @@
     },
     {
       "label": "Thư viện nhạc",
-      "text": "1.502 bản nhạc có thể mở dưới dạng bản sao: 1.270 tác phẩm sáng tác mới và 232 tác phẩm cổ điển từ bản nhạc thuộc phạm vi công cộng."
+      "text": "Hơn 3.400 bản nhạc có thể mở dưới dạng bản sao, gồm cả tác phẩm cổ điển từ bản nhạc thuộc phạm vi công cộng."
     },
     {
       "label": "Thu phóng",
@@ -84,14 +84,14 @@
     {
       "h2": "Mở tệp ký âm khác",
       "paragraphs": [
-        "Khi bạn mở MusicXML, bản nén (`.mxl`) hay không nén, MIDI hoặc ABC, ứng dụng chuyển tệp sang định dạng bản nhạc riêng. **Báo cáo chuyển đổi** nêu theo từng phần và ô nhịp những nội dung không thể giữ nguyên. Ứng dụng không tự thêm hoặc sửa nốt.",
+        "Khi bạn mở MusicXML, bản nén (`.mxl`) hay không nén, MIDI hoặc ABC, ứng dụng chuyển tệp sang định dạng bản nhạc riêng và hiển thị **Báo cáo chuyển đổi** khi cần, theo từng phần và ô nhịp. Ứng dụng không tự thêm hoặc sửa nốt.",
         "Tệp `.xml` thông thường mở trong ứng dụng Mã và văn bản từ Trang chủ. Để mở MusicXML lưu dưới đuôi `.xml`, dùng Tệp › Nhập… trong ứng dụng Âm nhạc và bản nhạc."
       ]
     },
     {
       "h2": "Giới hạn",
       "paragraphs": [
-        "Ứng dụng không mở tệp âm thanh: MP3, WAV và định dạng âm thanh khác mở trong [ứng dụng Âm thanh](apps/audio). Ứng dụng không chuyển bản ghi thành nốt nhạc.",
+        "MP3, WAV và các tệp âm thanh khác mở trong [ứng dụng Âm thanh](apps/audio). Trong Nhạc và bản nhạc, dùng Thêm âm thanh tham chiếu… để chơi theo, hoặc Thu giai điệu hay Giai điệu từ tệp âm thanh… để chuyển một giai điệu thành nốt.",
         "Lời bài hát được giữ và in, nhưng âm sắc nhạc cụ không hát lời. Với tệp MuseScore `.mscz`, hãy xuất MusicXML từ MuseScore rồi mở tệp đó."
       ]
     }

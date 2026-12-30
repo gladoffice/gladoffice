@@ -20,8 +20,9 @@ import type {
   Vec2,
 } from '../model/types'
 import { parseDeclarations, resolveMatchedStyle, type CssRule, type Declarations } from './svg-css'
-import { ARC_ATTRIBUTES, PX, viewportLength } from './svg-arc'
+import { ARC_ATTRIBUTES, fixedLength, viewportLength } from './svg-arc'
 import type { PreservationContext } from './svg-preserve'
+import { INITIAL_FILL, INITIAL_FONT, isInitialPaint } from './svg-serialization'
 
 export const SUPPORTED_ELEMENTS = new Set([
   'g',
@@ -93,9 +94,6 @@ export const GEOMETRY_PROPERTIES = new Set([
   'y2',
   'href',
 ])
-
-/** `<tspan>` positioning attributes that make a `<text>` too complex to model. */
-export const COMPLEX_TSPAN_ATTRIBUTES = ['x', 'y', 'dx', 'dy', 'rotate', 'textLength']
 
 export const GRADIENT_ATTRIBUTES = new Set(['id', 'x1', 'y1', 'x2', 'y2', 'gradientUnits'])
 export const RADIAL_GRADIENT_ATTRIBUTES = new Set([
@@ -199,6 +197,10 @@ export interface ImportContext {
   definitions: Element[]
   /** Those the model holds now: they go, unless something kept still names them. */
   takenOver: Set<Element>
+  /** What a clone shows and the groups around it: a paint nothing sets stays unset there. */
+  cloned: Set<Element>
+  /** Drawn originals kept as written, as a layer would show their clones wrong. */
+  keptOriginals: Set<Element>
   documentIds: Set<string>
   nextLayerId: number
   /** The stylesheet rules of each element (`matchRules`). */
@@ -224,19 +226,20 @@ export function strokeFromStyle(paint: Paint, style: StyleState): Stroke {
  * (docs/spec/svg-editor.md, Kept paints).
  */
 export function withKeptStroke<T extends SceneNode>(node: T, style: StyleState): T {
-  if (node.attrs?.stroke === undefined || node.stroke) return node
+  const kept = node.attrs?.stroke
+  if (kept === undefined || isInitialPaint(kept) || node.stroke) return node
   return { ...node, stroke: strokeFromStyle({ kind: 'none' }, style) }
 }
 
 export const DEFAULT_STYLE: StyleState = {
-  fill: '#000000',
+  fill: INITIAL_FILL,
   stroke: 'none',
   strokeWidth: 1,
   cap: 'butt',
   join: 'miter',
   dash: [],
   dashOffset: 0,
-  fontFamily: 'Arial, sans-serif',
+  fontFamily: INITIAL_FONT,
   fontSize: 16,
   fontWeight: 400,
   textAnchor: 'start',
@@ -531,6 +534,20 @@ export function propertyValue(
   return declarations.get(name) ?? element.getAttribute(name)
 }
 
+/** What the element or the nearest one around it, up to the root, sets a property to. */
+export function setValue(element: Element, name: string, context: ImportContext): string | null {
+  const quiet = { ...context, warnings: createWarningList() }
+  for (let at: Element | null = element; at; at = at.parentElement) {
+    const value = propertyValue(at, elementDeclarations(at, quiet), name)
+    if (value !== null && value.trim().toLowerCase() !== 'inherit') return value.trim()
+  }
+  return null
+}
+
+/** Whether the element or one around it, up to the root, sets a property it inherits. */
+export const isSet = (element: Element, name: string, context: ImportContext): boolean =>
+  setValue(element, name, context) !== null
+
 function inheritedValue(value: string | null, fallback: string): string {
   return value === null || value.trim().toLowerCase() === 'inherit' ? fallback : value.trim()
 }
@@ -771,9 +788,8 @@ function rootLength(
   warnings: WarningList,
   label: string,
 ): number {
-  const unit = /(in|cm|mm|pt|pc)$/i.exec(value?.trim() ?? '')?.[1]?.toLowerCase()
-  const n = numeric(value, fallback, warnings, label)
-  return unit && Number.isFinite(Number.parseFloat(value!)) ? n * PX[unit]! : n
+  const px = fixedLength(value ?? undefined)
+  return Number.isFinite(px) ? px : numeric(value, fallback, warnings, label)
 }
 
 /** the drawing's size and origin: its viewBox, else its width and height */

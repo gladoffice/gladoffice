@@ -44,7 +44,7 @@
       "text": "I numeri vengono salvati come valore, non come appaiono nella cella: `95.5%` diventa `0.955` e `1,200` diventa `1200`."
     },
     {
-      "text": "Una data è un numero in un foglio di calcolo, quindi viene salvata come tale: il conteggio dei giorni usato da Excel."
+      "text": "Una cella formattata come data viene salvata come testo, ad esempio `2024-01-02`. Un numero semplice resta un numero."
     },
     {
       "text": "Le celle vuote vengono omesse dall'oggetto e una riga vuota diventa `{}`. Un'intestazione vuota prende il nome dalla lettera della colonna, una ripetuta viene numerata (`Name 2`)."

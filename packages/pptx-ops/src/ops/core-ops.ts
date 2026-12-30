@@ -10,11 +10,17 @@
  */
 import {
   deleteElement as engineDeleteElement,
+  deleteGroupMember,
+  diagramLook,
+  dissolveLoneMemberGroup,
   editGroupChildStroke,
   findGroupChild,
+  isSchemeFillPatch,
+  resolveSchemePick,
   setElementFill,
   strokePatchToModel,
   type GradientFillPatch,
+  type SchemeFillPatch,
   type StrokePatch,
   type TextElement,
 } from '@gladoffice/pptx-engine'
@@ -24,6 +30,9 @@ import {
   requireFinite,
   requireGradientStops,
   requireHexColor,
+  requireSchemeColor,
+  formatDiagram,
+  resolveDiagram,
   resolveElement,
   resolveGroup,
   resolveGroupChildId,
@@ -35,9 +44,42 @@ import {
 register({
   name: 'deleteElement',
   validate(op, ctx) {
+    if (op.group) {
+      const { index, slide } = resolveSlide(ctx, op)
+      resolveGroup(op, index, slide.elements)
+      if (op.els !== undefined && (!Array.isArray(op.els) || op.els.length === 0)) {
+        throw new GuidedError('op "deleteElement": "els" is a non-empty array of member ids.')
+      }
+      return
+    }
     resolveElement(ctx, op, { allowPart: true })
   },
   apply(op, ctx): OpRecord {
+    if (op.group) {
+      const { index, slide } = resolveSlide(ctx, op)
+      const groupId = resolveGroup(op, index, slide.elements)
+      const refs = (Array.isArray(op.els) ? op.els : [op.target?.el]).map((ref) =>
+        String(ref ?? ''),
+      )
+      // resolved before anything goes: a member can leave with a subgroup deleted earlier in the list
+      const members = refs.flatMap((ref) => {
+        const id = resolveGroupChildId(slide, groupId, ref)
+        return findGroupChild(slide, groupId, id)?.child ?? []
+      })
+      if (!members.length) {
+        throw new GuidedError(
+          `op "deleteElement": no member "${refs.join('", "')}" in group "${groupId}".`,
+        )
+      }
+      for (const member of members) {
+        if (!slide.elements.some((e) => e.id === groupId)) break
+        if (findGroupChild(slide, groupId, member.id)) {
+          deleteGroupMember(ctx.opened, slide, groupId, member.id)
+        }
+      }
+      dissolveLoneMemberGroup(ctx.opened, index, groupId)
+      return { op, before: { type: members[0]!.type } }
+    }
     const { slide, el } = resolveElement(ctx, op, { allowPart: true })
     if (!engineDeleteElement(ctx.opened, slide, el.id)) {
       throw new GuidedError(`op "deleteElement": element "${el.id}" could not be removed.`)
@@ -47,18 +89,25 @@ register({
 })
 
 // ── setFill ─────────────────────────────────────────────────────────────
+const diagramOnly = (name: string, what: string): GuidedError =>
+  new GuidedError(`op "${name}": the steps of a diagram take ${what}, set for all of them at once.`)
+const unchanged = (name: string, id: string): GuidedError =>
+  new GuidedError(`op "${name}": diagram "${id}" already has this. Nothing was changed.`)
+
 register({
   name: 'setFill',
   validate(op, ctx) {
     if (typeof op.fill === 'string') {
       if (op.fill !== 'none') requireHexColor(op.fill, 'setFill', 'fill')
+    } else if (isSchemeFillPatch(op.fill)) {
+      requireSchemeColor(op.fill, 'setFill', 'fill')
     } else if (typeof op.fill === 'object' && op.fill !== null) {
       const grad = op.fill as { stops?: unknown; angle?: unknown }
       requireGradientStops(grad.stops, 'setFill')
       if (grad.angle !== undefined) requireFinite(grad.angle, 'setFill', 'angle')
     } else {
       throw new GuidedError(
-        'op "setFill" needs "fill": "none", a "#RRGGBB" color, or a gradient patch object.',
+        'op "setFill" needs "fill": "none", a "#RRGGBB" color, a gradient patch object, or a theme color { scheme, lumMod?, lumOff? }.',
       )
     }
     if (op.group) {
@@ -66,10 +115,29 @@ register({
       resolveGroup(op, index, slide.elements)
       return
     }
+    if (resolveDiagram(ctx, op)) {
+      // a diagram stores a plain colour: a theme pick is drawn with its shade and keeps no link
+      if (!isSchemeFillPatch(op.fill) && (typeof op.fill !== 'string' || op.fill === 'none'))
+        throw diagramOnly('setFill', 'a solid fill colour')
+      return
+    }
     resolveElement(ctx, op, { types: ['text', 'shape'], allowPart: true })
   },
   apply(op, ctx): OpRecord {
-    const fill = op.fill as string | GradientFillPatch
+    const fill = op.fill as string | GradientFillPatch | SchemeFillPatch
+    const diagram = resolveDiagram(ctx, op)
+    if (diagram) {
+      if (
+        !formatDiagram(ctx, op, diagram, {
+          fill: isSchemeFillPatch(fill)
+            ? resolveSchemePick(ctx.opened.archive, resolveSlide(ctx, op).slide, fill)
+            : (fill as string),
+        })
+      ) {
+        throw unchanged('setFill', diagram.el.id)
+      }
+      return { op, after: fill }
+    }
     if (op.group) {
       const { index, slide } = resolveSlide(ctx, op)
       const groupId = resolveGroup(op, index, slide.elements)
@@ -119,11 +187,37 @@ register({
       resolveGroup(op, index, slide.elements)
       return
     }
+    const diagram = resolveDiagram(ctx, op)
+    if (diagram) {
+      // A pick the steps cannot take is refused before anything is written. An op carries a
+      // whole outline, so what was picked is what differs from the outline they have.
+      const stroke = op.stroke as (StrokePatch & { gradient?: unknown }) | null
+      const now = diagramLook(diagram.el).line
+      const other =
+        !stroke ||
+        !!stroke.gradient ||
+        Math.abs(stroke.widthEmu - (now?.widthEmu ?? stroke.widthEmu)) > 1 ||
+        (stroke.dash ?? 'solid') !== (now?.dash ?? 'solid') ||
+        !!stroke.cap ||
+        !!stroke.join ||
+        (!!stroke.compound && stroke.compound !== 'sng')
+      if (other) throw diagramOnly('setStroke', 'an outline colour')
+      return
+    }
     // Pictures are strokable too (picture border)
     resolveElement(ctx, op, { types: ['text', 'shape', 'picture'], allowPart: true })
   },
   apply(op, ctx): OpRecord {
     const patch = op.stroke as StrokePatch | null
+    const diagram = resolveDiagram(ctx, op)
+    if (diagram) {
+      // the width and the dash of a step's outline are its quick style's, not a pick's
+      const lineColor = (patch as { color: string }).color
+      if (!formatDiagram(ctx, op, diagram, { lineColor })) {
+        throw unchanged('setStroke', diagram.el.id)
+      }
+      return { op, after: patch }
+    }
     if (op.group) {
       const { index, slide } = resolveSlide(ctx, op)
       const groupId = resolveGroup(op, index, slide.elements)

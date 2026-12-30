@@ -8,6 +8,7 @@ import { resolve, dirname } from 'node:path'
 import { defineConfig } from 'vite'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { noLanguageDetection } from './config/franc-min'
+import { listPictures } from './config/permission-pictures'
 import { hasMotionPreviews, templateSiteBase } from './config/template-site'
 import { buildVersion } from './config/build-version'
 import { newLinks } from './config/new-links'
@@ -16,12 +17,15 @@ import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
 import { packedFiles } from './config/packed-files'
 import { buildInputs } from './config/build-inputs'
+import { engineSlices } from './config/engine-slices'
 import { trimPreloads } from './config/preload-deps'
+import { wholeImports } from './config/whole-imports'
 import { sharedLibraryChunk } from './config/shared-library-chunk'
 import { workspaceAliases } from './config/workspace-aliases'
 import { ownLucideIcons } from './config/own-lucide-icons'
 import { fluentIconsWithoutSizes } from './config/fluent-icons-without-sizes'
 import { mediabunnyWithoutNode } from './config/mediabunny-without-node'
+import { svelteInWorkers } from './config/svelte-in-workers'
 import { dracoGltfOnly } from './config/draco-gltf-only'
 import { webBoundary } from './config/web-boundary'
 import { captureWorkerGraph } from './config/capture-worker-graph'
@@ -40,6 +44,7 @@ import {
   featureVideo,
   featureLiving,
   fontsUrls,
+  cardPictures,
   imagesUrls,
   musicUrl,
   outDir,
@@ -88,6 +93,7 @@ export default defineConfig(({ command }) => ({
     localSites(repoRoot),
     translationsPlugin(),
     svelte(),
+    svelteInWorkers(),
     // the build does not depend on its folder (docs/spec/quality.md, Budgets; svelte.config.js)
     relativeHeadHash(repoRoot),
     ...gladofficePdf(),
@@ -99,6 +105,9 @@ export default defineConfig(({ command }) => ({
     webBoundary(),
     precomputedCjkRegex(),
     noLanguageDetection(),
+    listPictures,
+    // the Word parser stays out of Docs' first open (config/engine-slices.ts)
+    engineSlices(),
     // /new/<type> to the app's hash route (docs/spec/shell.md, New links)
     newLinks(),
     // Static site pages (docs/spec/site-pages.md)
@@ -117,6 +126,7 @@ export default defineConfig(({ command }) => ({
     retireServiceWorkerInDev(),
     styleData,
     preloads.plugin,
+    wholeImports(),
   ],
   resolve: {
     alias: [
@@ -151,6 +161,10 @@ export default defineConfig(({ command }) => ({
     ),
     // the picture sites, comma-separated; empty: the pictures are with the template files
     'import.meta.env.GLADOFFICE_IMAGES_URL': JSON.stringify(imagesUrls?.join(',') ?? ''),
+    // Home's card pictures (docs/spec/architecture.md, Card pictures); empty: the full ones
+    'import.meta.env.GLADOFFICE_CARD_PICTURES': JSON.stringify(
+      command === 'build' ? cardPictures : '',
+    ),
     // the music library's own origin; empty: it is with the template files
     'import.meta.env.GLADOFFICE_MUSIC_URL': JSON.stringify(musicUrl ?? ''),
     // the font sites, comma-separated; a build without them serves its own fonts/ folder
@@ -241,6 +255,10 @@ export default defineConfig(({ command }) => ({
         // only the modules named there: a named chunk would otherwise take in everything
         // its modules import (the File menu the shell's i18n and platform code)
         onlyExplicitManualChunks: true,
+        // Rollup would repeat in every lazy chunk each file its own imports bring along, so that
+        // the browser asks for them early; Vite's preload lists name them already
+        // (docs/spec/quality.md, Budgets)
+        hoistTransitiveImports: false,
       },
     },
   },

@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
 import { defineConfig } from 'vitest/config'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 
-const svelteRoot = dirname(createRequire(import.meta.url).resolve('svelte/package.json'))
 const components = ['tests/components/**/*.test.ts', 'tests/ai-mark.test.ts']
 export default defineConfig({
   test: {
@@ -24,15 +21,7 @@ export default defineConfig({
       // modules without the Svelte compiler, so the two stay apart.
       {
         plugins: [svelte()],
-        resolve: {
-          alias: [
-            { find: /^svelte$/, replacement: join(svelteRoot, 'src/index-client.js') },
-            {
-              find: /^svelte\/reactivity$/,
-              replacement: join(svelteRoot, 'src/reactivity/index-client.js'),
-            },
-          ],
-        },
+        resolve: { conditions: ['browser'] },
         test: {
           name: 'components',
           include: components,

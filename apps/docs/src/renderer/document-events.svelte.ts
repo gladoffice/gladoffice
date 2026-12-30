@@ -4,6 +4,7 @@ import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
 import { linkTarget } from '@gladoffice/docs-core/editor/link-actions'
 import { findFloatImageAt, runPicturePos } from '@gladoffice/docs-core/editor/extensions'
 import { NodeSelection } from '@tiptap/pm/state'
+import type { EditorView } from '@tiptap/pm/view'
 import type { HfView } from './doc-state'
 import {
   mountHfEditor,
@@ -13,10 +14,13 @@ import {
 } from '@gladoffice/docs-core/editor/hf-editor'
 import { formatPageNumber } from '@gladoffice/docs-core/pagination'
 import type { HfAction, HfEditingInfo } from './header-footer-ui'
-import { PAGE_MARK } from '@gladoffice/docx-engine'
-import { hfHasPageField, hfWithoutPageMarks } from '@gladoffice/docs-core/editor/hf-dom'
-import { rasterPictureAttrs, svgPictureAttrsFor } from '@gladoffice/docs-core/editor/image-actions'
-import { svgTextOf } from '@gladoffice/docs-core/editor/svg-picture'
+import {
+  hfHasPageField,
+  hfWithoutPageMarks,
+  hfWithPageNumber,
+} from '@gladoffice/docs-core/editor/hf-dom'
+import { withPlace } from '@gladoffice/docs-core/editor/paste-source'
+import { pickedPicture } from '@gladoffice/docs-core/editor/image-actions'
 import { focusDocumentNow } from './ribbon-focus'
 import { appIpc } from '@gladoffice/platform/desktop-window'
 import { untrack } from 'svelte'
@@ -28,6 +32,7 @@ import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentSections } from './document-sections.svelte'
 import type { DocumentActions } from './document-actions.svelte'
+import type { DocumentLayout } from './document-layout.svelte'
 import type { DocumentControllerOptions, StoreUndo } from './document-controller.svelte'
 
 type DocumentMouseEvent = MouseEvent
@@ -45,6 +50,7 @@ export function createDocumentEvents(
   hf: DocumentHf,
   sect: DocumentSections,
   actions: DocumentActions,
+  layout: DocumentLayout,
   late: StoreUndo,
 ) {
   const {
@@ -125,6 +131,39 @@ export function createDocumentEvents(
     }
   })
 
+  // Windows sends contextmenu at the button's release: by then the press may have taken the
+  // selection from a picture, whose ribbon tab is higher, and moved the page under the pointer
+  let pressed:
+    | { x: number; y: number; target: HTMLElement; picture: HTMLElement | null; pos?: number }
+    | undefined
+  const onDocMouseDown = (e: DocumentMouseEvent) => {
+    const { clientX: x, clientY: y } = e
+    pressed =
+      e.button === 2 && editor
+        ? {
+            x,
+            y,
+            target: e.target as HTMLElement,
+            picture: findFloatImageAt(x, y),
+            pos: editor.view.posAtCoords({ left: x, top: y })?.pos,
+          }
+        : undefined
+  }
+  /** what lay under the pointer as the button went down there, else what lies there now */
+  const underPointer = (view: EditorView, e: DocumentMouseEvent) => {
+    const { clientX: x, clientY: y } = e
+    const press = pressed
+    pressed = undefined
+    // a hand moves a little between press and release
+    return press && Math.hypot(press.x - x, press.y - y) < 4
+      ? press
+      : {
+          target: e.target as HTMLElement,
+          picture: findFloatImageAt(x, y),
+          pos: view.posAtCoords({ left: x, top: y })?.pos,
+        }
+  }
+
   const onDocContextMenu = $derived.by(() => {
     void [st.readMode, file.isProtected, editor]
     return (e: DocumentMouseEvent) => {
@@ -160,26 +199,33 @@ export function createDocumentEvents(
       // the old selection: the menu then greyed out (docs-context-menu-ui.md)
       if (editor && !fromKeyboard)
         (editor.view as unknown as { domObserver: { flush(): void } }).domObserver.flush()
+      const table = (e.target as HTMLElement).closest('table')
+      const nested = table?.closest('.doc-nested-table')
+      const isOuter = nested?.querySelector('table') === table
+      const nestedTable =
+        editor && nested ? (isOuter ? editor.view.posAtDOM(nested, 0, -1) : -1) : undefined
       let imageSrc: string | null = null
+      let target = e.target as HTMLElement
       // Word behavior: right-clicking outside the selection moves the cursor there first (menu items act on the clicked block)
       if (editor && inBody) {
         // Right-clicking directly on an image / floating object selects it as a
         // node (Word shows Wrap Text / Position on a plain right-click), so the
         // context menu can offer wrap + z-order without a prior left-click.
-        let protectedEl = (e.target as HTMLElement).closest(
+        const at = fromKeyboard ? null : underPointer(editor.view, e)
+        target = at?.target ?? target
+        let protectedEl = target.closest(
           ".doc-protected[data-doc-protected='image'], .doc-protected.doc-img-float",
         ) as HTMLElement | null
         // behind-text pictures live under the text layer's hit box: when the
         // press hits no glyph, fall through to the picture painted below
         // (Word selects it there too)
-        let runImg = (e.target as HTMLElement).closest('img.doc-inline-img')
-        if (!protectedEl && !runImg && !fromKeyboard) {
-          const under = findFloatImageAt(x, y)
+        let runImg = target.closest('img.doc-inline-img')
+        if (!protectedEl && !runImg && at) {
+          const under = at.picture
           if (under?.matches('img')) runImg = under
           else if (under) protectedEl = under.closest('.doc-protected') as HTMLElement | null
         }
-        const img =
-          runImg ?? (e.target as HTMLElement).closest('img') ?? protectedEl?.querySelector('img')
+        const img = runImg ?? target.closest('img') ?? protectedEl?.querySelector('img')
         imageSrc = img?.getAttribute('src') || null
         let selectedNode = false
         // the picture in a line of text: selected like Word, and the same node the release of
@@ -205,23 +251,18 @@ export function createDocumentEvents(
             selectedNode = true
           }
         }
-        if (!selectedNode && !fromKeyboard) {
-          const hit = editor.view.posAtCoords({ left: x, top: y })
-          if (hit) {
-            pos = hit.pos
-            const { selection } = editor.state
-            const { from, to } = selection
-            // past the end of a line the "word" Safari on macOS selects is the paragraph break
-            const onlyBreak =
-              hit.pos === from && to - from === 2 && !selection.$from.sameParent(selection.$to)
-            if (hit.pos < from || hit.pos > to || onlyBreak) {
-              editor.commands.setTextSelection(hit.pos)
-            }
-          }
+        if (!selectedNode && at?.pos !== undefined) {
+          pos = at.pos
+          const { selection } = editor.state
+          const { from, to } = selection
+          // past the end of a line the "word" Safari on macOS selects is the paragraph break
+          const onlyBreak =
+            pos === from && to - from === 2 && !selection.$from.sameParent(selection.$to)
+          if (pos < from || pos > to || onlyBreak) editor.commands.setTextSelection(pos)
         }
       }
-      const anchorEl = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
-      const tocLine = (e.target as HTMLElement).closest('.doc-toc-line') as HTMLElement | null
+      const anchorEl = target.closest('a[href]') as HTMLAnchorElement | null
+      const tocLine = target.closest('.doc-toc-line') as HTMLElement | null
       const link = anchorEl
         ? { href: anchorEl.getAttribute('href') ?? '' }
         : tocLine
@@ -239,6 +280,7 @@ export function createDocumentEvents(
         seq: ++panels.ctxSeq,
         pos,
         imageSrc,
+        nestedTable,
         link,
         keyboard: fromKeyboard,
         state: editor?.state,
@@ -274,6 +316,8 @@ export function createDocumentEvents(
     const pageIdx = Number(el.dataset.hfPageIdx ?? 0)
     const page = el.dataset.hfPage ?? '1'
     const resolved = hf.hfResolveAt(si, kind, variant)
+    const place = () => [hf.hfSections.length, hf.hfSections[si]?.lastBlockIndex].join()
+    const opened = place()
     const value = resolved.value ?? { text: '' }
     let host = el
     let saved = Array.from(el.childNodes)
@@ -287,7 +331,9 @@ export function createDocumentEvents(
       spellcheck: st.spellcheckActive,
       onCommit: (next) => {
         committed = true
-        // the ribbon may have unlinked the section since the editor opened
+        // the assistant may have made a break above since the editor opened
+        if (place() !== opened) return
+        // the ribbon may have unlinked the section since then
         commitHfAtRef.current(si, kind, variant, next, resolved.owner)
       },
       onExit: () => {
@@ -335,7 +381,7 @@ export function createDocumentEvents(
   }
 
   const firstPageNoText = $derived(
-    formatPageNumber(st.sections[0]?.pageNumberStart ?? 1, st.sections[0]?.pageNumberFmt),
+    formatPageNumber(hf.hfSections[0]?.pageNumberStart ?? 1, hf.hfSections[0]?.pageNumberFmt),
   )
 
   const lastPageNoText = $derived(st.lastPageNo?.text ?? String(st.pageInfo.total))
@@ -371,15 +417,13 @@ export function createDocumentEvents(
   const addHfPicture = async () => {
     const strip = hfEditorRef.current
     if (!strip) return
-    const picked = await options.host.pickImage()
-    if (!picked) return
-    const dataUrl = `data:${picked.mime};base64,${picked.base64}`
-    const svg = svgTextOf(dataUrl)
-    const attrs = await (svg === null
-      ? rasterPictureAttrs(dataUrl, '')
-      : svgPictureAttrsFor(svg, '').catch(() => null))
-    if (!attrs || hfEditorRef.current !== strip) return
-    insertHfPicture(strip.editor, attrs.genImage as Parameters<typeof insertHfPicture>[1])
+    await withPlace(strip.editor, 'picture', async (insert) => {
+      const attrs = await pickedPicture(await options.host.pickImage())
+      if (attrs && hfEditorRef.current === strip)
+        insert(() =>
+          insertHfPicture(strip.editor, attrs.genImage as Parameters<typeof insertHfPicture>[1]),
+        )
+    })
   }
 
   const onHfAction = (action: HfAction) => {
@@ -389,29 +433,27 @@ export function createDocumentEvents(
     const refocus = () => {
       if (hfEditorRef.current) sub?.commands.focus()
     }
-    const sectionOf = (kind: 'header' | 'footer') =>
-      cur?.section ?? (kind === 'header' ? 0 : hf.lastSectionIdx)
-    const variant = cur?.variant ?? 'default'
+    // from the open strip, else for the page of the caret
+    const { section, variant, pageIdx } = cur ?? layout.caretHf()
     switch (action.type) {
       case 'close':
         hfEditorRef.current?.exit()
         break
       case 'goto':
       case 'edit':
-        openHfEditor(action.kind, cur?.pageIdx)
+        openHfEditor(action.kind, pageIdx)
         break
       case 'remove':
         hfEditorRef.current?.exit()
-        commitHfAt(sectionOf(action.kind), action.kind, variant, { text: '' })
+        commitHfAt(section, action.kind, variant, { text: '' })
         break
-      case 'pageNumber':
+      case 'pageNumber': {
         hfEditorRef.current?.exit()
-        commitHfAt(sectionOf(action.kind), action.kind, variant, {
-          text: PAGE_MARK,
-          pageNumber: true,
-          paras: [{ align: action.align, runs: [{ text: PAGE_MARK }] }],
-        })
+        const { value, images } = hf.hfResolveAt(section, action.kind, variant)
+        const next = hfWithPageNumber(value, images, action.align)
+        commitHfAt(section, action.kind, variant, next)
         break
+      }
       case 'pageNumberHere':
         if (sub) insertHfField(sub, 'PAGE')
         break
@@ -425,9 +467,8 @@ export function createDocumentEvents(
         hfEditorRef.current?.exit()
         late.withStoreUndo(() => {
           for (const kind of ['header', 'footer'] as const) {
-            const v = hf.hfValueAt(sectionOf(kind), kind, variant)
-            if (hfHasPageField(v))
-              commitHfAt(sectionOf(kind), kind, variant, hfWithoutPageMarks(v!))
+            const v = hf.hfValueAt(section, kind, variant)
+            if (hfHasPageField(v)) commitHfAt(section, kind, variant, hfWithoutPageMarks(v!))
           }
         })
         break
@@ -523,6 +564,7 @@ export function createDocumentEvents(
     get onDocClick() {
       return onDocClick
     },
+    onDocMouseDown,
     get onDocContextMenu() {
       return onDocContextMenu
     },
@@ -535,7 +577,6 @@ export function createDocumentEvents(
     get lastPageIdx() {
       return lastPageIdx
     },
-    openHfEditor,
     onHfAction,
     get hfEditingInfo() {
       return hfEditingInfo

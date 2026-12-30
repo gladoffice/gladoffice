@@ -217,7 +217,7 @@ const PAPER_WIDTH_INCHES: Record<string, number> = {
 export function buildSheetPrintPayload(
   worksheet: PrintWorksheet,
   setup: EffectivePageSetup,
-  fileName: string,
+  workbookName: string,
   sheetName: string,
   pictures: HeaderFooterPictures = new Map(),
   visuals: PrintVisualSnapshot = { visuals: [], css: '' },
@@ -241,12 +241,19 @@ export function buildSheetPrintPayload(
   const gridlines = setup.printGridlines
   const rowHeaderPt = headings ? 24 : 0
 
+  // Titles inside an area would change its order of columns on the first page.
+  const left = setup.titleColumns
+  const title = left && areas.every((a) => left.start <= a.startColumn) ? left : null
+  const titleColumns = title ? linesBetween(title.start, title.end, lines.column) : []
+  const isTitleColumn = (c: number) => title && c >= title.start && c <= title.end
+  const widths: PrintAreaHeights[] = []
   let totalCells = 0
   for (const area of areas) {
     const rows = area.endRow - area.startRow + 1
     const columns = area.endColumn - area.startColumn + 1
     if (rows < 1 || columns < 1) throw new PrintError(t('appPrintNothing'))
-    totalCells += printedCells(area, lines)
+    const extra = titleColumns.filter((c) => c < area.startColumn || c > area.endColumn)
+    totalCells += printedCells(area, lines, extra.length)
   }
   // the layout builds one HTML string and the PDF export a picture per page: a memory limit
   if (totalCells > MAX_PRINT_CELLS)
@@ -271,20 +278,35 @@ export function buildSheetPrintPayload(
     areaHeights.push({ repeatedHeightPt: 0, rowHeightsPt: [page.heightPt] })
     maxContentWidthPt = page.widthPt
   }
-  for (const area of areas) {
+  for (const range of areas) {
+    const areaRows = linesBetween(range.startRow, range.endRow, lines.row)
+    const body = linesBetween(range.startColumn, range.endColumn, (c) => !isTitleColumn(c))
+    const bodyColumns = body.filter(lines.column)
+    const areaColumns = [...titleColumns, ...bodyColumns]
+    const area = {
+      ...range,
+      startColumn: Math.min(range.startColumn, ...titleColumns),
+      endColumn: Math.max(range.endColumn, ...titleColumns),
+    }
     const columns = area.endColumn - area.startColumn + 1
-    const areaRows = linesBetween(area.startRow, area.endRow, lines.row)
-    const areaColumns = linesBetween(area.startColumn, area.endColumn, lines.column)
+    const visible = (c: number) =>
+      (isTitleColumn(c) || (c >= range.startColumn && c <= range.endColumn)) && lines.column(c)
     // an area of hidden cells alone gets no page
     if (areaRows.length === 0 || areaColumns.length === 0) continue
     const read = rowReader(worksheet, area)
-    const merges = mergeMaps(worksheet, area, lines)
+    const merges = mergeMaps(worksheet, area, { ...lines, column: visible })
     // a hidden column keeps its place with no width
     const columnWidthsPt = Array.from({ length: columns }, (_, offset) =>
-      lines.column(area.startColumn + offset)
+      visible(area.startColumn + offset)
         ? finitePt(worksheet.getColumnWidth(area.startColumn + offset), 64) * 0.75
         : 0,
     )
+    const widthOf = (c: number) => columnWidthsPt[c - area.startColumn]!
+    if (titleColumns.length)
+      widths.push({
+        repeatedHeightPt: rowHeaderPt + titleColumns.reduce((sum, c) => sum + widthOf(c), 0),
+        rowHeightsPt: bodyColumns.map(widthOf),
+      })
     maxContentWidthPt = Math.max(
       maxContentWidthPt,
       rowHeaderPt + columnWidthsPt.reduce((total, width) => total + width, 0),
@@ -310,9 +332,9 @@ export function buildSheetPrintPayload(
     // floating visuals anchored in this area.
     const columnLeftPt: number[] = []
     let leftPt = rowHeaderPt
-    for (const width of columnWidthsPt) {
-      columnLeftPt.push(leftPt)
-      leftPt += width
+    for (const c of [...titleColumns, ...body]) {
+      columnLeftPt[c - area.startColumn] = leftPt
+      leftPt += widthOf(c)
     }
     const rowTopPt = new Map<number, number>()
     let topPt = headings ? HEADING_ROW_HEIGHT_PT : 0
@@ -326,7 +348,7 @@ export function buildSheetPrintPayload(
       areaRows.filter((row) => !isTitle(row)),
       setup.rowBreaks,
     )
-    const breakColumns = pageBreakLines(areaColumns, setup.colBreaks)
+    const breakColumns = pageBreakLines(bodyColumns, setup.colBreaks)
     const breakMark = (starts: boolean) => (starts ? ' data-page-break' : '')
     const bodyRow = (row: number): string => {
       const cells: string[] = []
@@ -434,8 +456,7 @@ export function buildSheetPrintPayload(
     }
     const anchored = shownVisuals.filter(
       (visual) =>
-        visual.fromColumn >= area.startColumn &&
-        visual.fromColumn <= area.endColumn &&
+        columnLeftPt[visual.fromColumn - area.startColumn] !== undefined &&
         rowTopPt.has(visual.fromRow),
     )
     const visualsPt = bodySpans(anchored, rowTopPt, repeatedHeightPt)
@@ -447,7 +468,7 @@ export function buildSheetPrintPayload(
     const colgroup = `<colgroup>${headings ? `<col class="hd" style="width:${rowHeaderPt}pt">` : ''}${areaColumns
       .map(
         (c) =>
-          `<col${breakMark(breakColumns.has(c))} style="width:${round(columnWidthsPt[c - area.startColumn]!)}pt">`,
+          `<col${isTitleColumn(c) ? ' class="hd"' : ''}${breakMark(breakColumns.has(c))} style="width:${round(columnWidthsPt[c - area.startColumn]!)}pt">`,
       )
       .join('')}</colgroup>`
     // As wide as its columns: a fixed table never widens a column for its text.
@@ -478,10 +499,9 @@ th.hd { background: #f1f1f1; border: 0.5pt solid #b7b7b7; color: #444;
     `</body></html>`
 
   const now = new Date()
-  const baseName = fileName.replace(/\.pdf$/, '')
   const scale = options.chartSheet
     ? 1
-    : computeScale(setup, pageSize, landscape, margins, maxContentWidthPt, areaHeights)
+    : computeScale(setup, pageSize, landscape, margins, maxContentWidthPt, areaHeights, widths)
   // Excel's "scale with document" (the default) shrinks the header/footer
   // text and pictures by the same factor as the sheet.
   const templateScale = setup.headerFooterScaleWithDoc ? scale : 1
@@ -491,7 +511,7 @@ th.hd { background: #f1f1f1; border: 0.5pt solid #b7b7b7; color: #444;
           pair.header,
           'header',
           margins,
-          baseName,
+          workbookName,
           sheetName,
           now,
           sectionPictures(pictures, 'header', variant),
@@ -503,7 +523,7 @@ th.hd { background: #f1f1f1; border: 0.5pt solid #b7b7b7; color: #444;
           pair.footer,
           'footer',
           margins,
-          baseName,
+          workbookName,
           sheetName,
           now,
           sectionPictures(pictures, 'footer', variant),
@@ -516,8 +536,11 @@ th.hd { background: #f1f1f1; border: 0.5pt solid #b7b7b7; color: #444;
     }
   }
   return {
-    fileName,
+    fileName: `${workbookName.replace(/\.[^.]+$/, '')}.pdf`,
     html,
+    horizontalCentered: setup.horizontalCentered,
+    verticalCentered: setup.verticalCentered,
+    overThenDown: setup.overThenDown,
     landscape,
     pageSize,
     margins: { top: margins.top, bottom: margins.bottom, left: margins.left, right: margins.right },
@@ -536,6 +559,7 @@ function computeScale(
   margins: { left: number; right: number; top: number; bottom: number },
   contentWidthPt: number,
   areas: readonly PrintAreaHeights[],
+  widths: readonly PrintAreaHeights[],
 ): number {
   if (!setup.fitToPage) {
     return clamp(setup.scale / 100, MIN_PRINT_SCALE, MAX_PRINT_SCALE)
@@ -548,6 +572,7 @@ function computeScale(
     fitToHeight: setup.fitToHeight,
     contentWidthPt,
     areas,
+    widths,
   })
 }
 

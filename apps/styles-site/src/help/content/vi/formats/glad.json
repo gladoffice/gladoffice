@@ -48,7 +48,7 @@
           "text": "Mỗi trang là một tệp trong thư mục `pages`, có nền, kích thước và các phần tử riêng: văn bản, hình ảnh, hình dạng, đường, nhóm, bảng, biểu đồ, video, âm thanh, nội dung nhúng và các điều khiển biểu mẫu."
         },
         {
-          "text": "Hình ảnh, video và âm thanh nằm trong thư mục `media` của tệp. Mỗi mục chỉ được lưu một lần, không bao giờ dưới dạng liên kết đến trang web khác. Phông chữ được ghi bằng tên họ phông chứ không nhúng vào tệp."
+          "text": "Hình ảnh, video và âm thanh nằm trong thư mục `media` của tệp. Mỗi mục chỉ được lưu một lần, không bao giờ dưới dạng liên kết đến trang web khác. Phông chữ được ghi bằng tên họ phông. Bạn có thể nhúng phông trong Lưu dưới dạng."
         }
       ]
     },

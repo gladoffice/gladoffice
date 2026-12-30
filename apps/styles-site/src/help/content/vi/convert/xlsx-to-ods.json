@@ -19,7 +19,7 @@
     },
     {
       "title": "Lưu tệp",
-      "text": "Chọn nơi lưu. Lần đầu sẽ tải bộ chuyển đổi xuống (khoảng 35 MB). Sau đó thẻ làm việc trên `.ods` và Lưu tiếp tục ghi `.ods`."
+      "text": "Chọn nơi lưu. Lần đầu sẽ tải bộ chuyển đổi xuống (khoảng 35 MB). Lưu dưới dạng ghi ra một bản sao. Lưu vẫn cập nhật tệp XLSX gốc."
     }
   ],
   "kept": [

@@ -234,6 +234,7 @@
           <path d="m20 20-3.5-3.5" stroke-linecap="round" />
         </svg>
         <input
+          aria-label={labels.search}
           {...searchAttrs}
           value={query}
           oninput={(event) => onQuery(event.currentTarget.value)}

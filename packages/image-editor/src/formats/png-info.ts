@@ -86,8 +86,19 @@ function wellFormed(b: Uint8Array): boolean {
 
 const TEXT_CHUNKS = new Set(['tEXt', 'zTXt', 'iTXt'])
 
-/** the chunk holds the XMP, which only `carried` (carry.ts) writes, without what an edit took out */
 const isXmp = (c: Chunk) => c.type === 'iTXt' && keywordOf(c) === 'XML:com.adobe.xmp'
+
+/** ImageMagick's way to hold the XMP, the EXIF and the IPTC: a text chunk of hexadecimal digits */
+const isRawProfile = (c: Chunk) =>
+  c.type !== 'iTXt' && /^Raw profile type (?:xmp|exif|APP1|iptc|8bim)$/.test(keywordOf(c) ?? '')
+
+/**
+ * the chunk holds the XMP or the EXIF, which only `carried` (carry.ts) writes, without what an edit
+ * took out; once the picture was cropped or turned (`moved`), also one that is not read here, as it
+ * may name the people in it
+ */
+const isCarried = (c: Chunk, moved: boolean) =>
+  isXmp(c) || (isRawProfile(c) && (moved || !!rawProfile(c)))
 
 /** the chunk is whole: its declared length inside the file and its CRC right */
 function whole(b: Uint8Array, c: Chunk): boolean {
@@ -188,13 +199,14 @@ function inflated(
  * whose text changed; the chunks of an unchanged keyword (a compressed or a localized
  * variant included) keep their bytes and place. `source`: the PNG the picture was opened
  * from when `png` is a new encode of it, whose text chunks (tEXt, zTXt, iTXt, Info or not)
- * the new file takes, byte for byte, after IHDR (not the XMP: `isXmp`); a damaged one, or a source whose chunks do
- * not account for every byte up to IEND, throws PngTextError.
+ * the new file takes, byte for byte, after IHDR (not the XMP and EXIF: `isCarried`); a damaged one, or a source whose chunks do
+ * not account for every byte up to IEND, throws PngTextError. `moved`: `PictureDoc.moved`.
  */
 export function withPngInfo(
   png: Uint8Array,
   info: ImageInfo | undefined,
   source: Uint8Array = png,
+  moved = false,
 ): Uint8Array {
   if (source !== png && isPng(source)) {
     if (!wellFormed(source)) throw new PngTextError(undefined, undefined)
@@ -210,7 +222,7 @@ export function withPngInfo(
       .map((c) => png.subarray(c.start, c.end))
     const joined = concat([
       png.subarray(0, head),
-      ...carried.filter((c) => !isXmp(c)).map((c) => source.subarray(c.start, c.end)),
+      ...carried.filter((c) => !isCarried(c, moved)).map((c) => source.subarray(c.start, c.end)),
       ...rest,
     ])
     return withPngInfo(joined, info)
@@ -310,15 +322,39 @@ export function pngLosses(png: Uint8Array): Loss[] {
   }
 }
 
+/**
+ * the XMP or the EXIF of a text chunk of ImageMagick's, some with the prefix of a JPEG's segment;
+ * none where it is neither, or does not read
+ */
+function rawProfile(c: Chunk): { exif?: Uint8Array; xmp?: Uint8Array } | undefined {
+  const body = c.data.subarray(c.data.indexOf(0) + 1)
+  const max = 2 * MAX_PROFILE
+  const bytes = c.type === 'zTXt' ? inflated(body.subarray(1), { bytes: max }, max) : body
+  // the profile's name, its length, then the digits in lines
+  const lines = /^\s*\S+\s+\d+\s([\da-f\s]*)$/i.exec(bytes ? fromLatin1(bytes) : '')?.[1] ?? ''
+  const digits = lines.replace(/\s/g, '')
+  const profile = Uint8Array.from({ length: digits.length >> 1 }, (_, i) =>
+    parseInt(digits.slice(i * 2, i * 2 + 2), 16),
+  )
+  const head = fromLatin1(profile.subarray(0, 64))
+  // a byte order mark or white space may come before the XML
+  if (/^(?:http:[^<]*|ï»¿|\s)*</.test(head)) return { xmp: profile.subarray(profile.indexOf(0x3c)) }
+  if (/^(?:Exif\0\0)?(?:II\*|MM\0)/.test(head))
+    return { exif: head.startsWith('E') ? profile.subarray(6) : profile }
+  return undefined
+}
+
 /** what a PNG holds beside its picture and Info: EXIF, XMP and profile */
 export function pngParts(png: Uint8Array) {
   const chunks = chunksOf(png)
   const xmp = chunks.find(isXmp)?.data
   // after the keyword: NUL, two compression bytes, an empty language tag and translated keyword
   const text = xmp?.subarray(xmp.indexOf(0, xmp.indexOf(0, 20) + 1) + 1)
+  const raws = chunks.filter(isRawProfile).map(rawProfile)
+  const read = text && xmp?.[18] ? inflated(text, { bytes: MAX_PROFILE }, MAX_PROFILE) : text
   return {
-    exif: chunks.find((c) => c.type === 'eXIf')?.data,
-    xmp: text && xmp?.[18] ? inflated(text, { bytes: MAX_PROFILE }, MAX_PROFILE) : text,
+    exif: chunks.find((c) => c.type === 'eXIf')?.data ?? raws.find((r) => r?.exif)?.exif,
+    xmp: read ?? raws.find((r) => r?.xmp)?.xmp,
     icc: pngProfile(png),
     density: chunks.find((c) => c.type === 'pHYs')?.data,
   }

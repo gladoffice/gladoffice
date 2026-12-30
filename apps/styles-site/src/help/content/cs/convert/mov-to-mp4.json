@@ -54,7 +54,7 @@
     {
       "h2": "MOV se musí nejprve přehrát",
       "paragraphs": [
-        "Aplikace Video převádí to, co prohlížeč dokáže přehrát. MOV s kodekem, který prohlížeč nedekóduje, například H.265 v některých prohlížečích nebo Apple ProRes, zobrazí „Toto video nelze v tomto prohlížeči přehrát“ a nelze ho tam převést. Zkuste stejný soubor v jiném prohlížeči nebo na zařízení, které ho zaznamenalo."
+        "Aplikace Video převádí to, co prohlížeč dokáže přehrát. MOV s kodekem, který prohlížeč nedekóduje, například H.265 v některých prohlížečích nebo Apple ProRes, může přehrát zvuk bez obrazu nebo se neotevře. Zkuste stejný soubor v jiném prohlížeči nebo na zařízení, které ho zaznamenalo."
       ]
     }
   ],

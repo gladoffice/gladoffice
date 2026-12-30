@@ -48,7 +48,7 @@
           "text": "Le dossier `pages` contient un fichier par page, avec son arrière-plan, ses dimensions et ses éléments : texte, images, formes, lignes, groupes, tableaux, graphiques, vidéos, sons, contenus intégrés et contrôles de formulaire."
         },
         {
-          "text": "Les images, vidéos et sons sont stockés dans le dossier `media` du fichier. Chaque élément n’y figure qu’une fois et aucun n’est stocké sous forme de lien vers un autre site. Les polices sont désignées par le nom de leur famille et ne sont pas incorporées."
+          "text": "Les images, vidéos et sons sont stockés dans le dossier `media` du fichier, chacun une seule fois, jamais sous forme de liens vers un autre site. Les polices sont désignées par le nom de leur famille. Vous pouvez les incorporer dans Enregistrer sous."
         }
       ]
     },

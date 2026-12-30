@@ -4,11 +4,12 @@
   import { showToast } from '@gladoffice/ui/toast-bus';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { onDestroy, untrack } from 'svelte';
-  import { certifiedWithoutChanges } from '@/engine/sign/verify';
+  import { certifiedWithoutChanges } from '@/engine/pdfium/signatures';
   import { t } from '@/web-svelte/reactive';
   import type { Rect } from '@/engine/pdfium/links';
   import { protectActions, signStore } from '@/app/protect/protectActions';
   import { uiStore } from '@/app/stores/uiStore';
+  import { pageIndexOf } from '@/engine/pdfdoc/page-labels';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { isSigned } from '@/app/document/saveDocument';
@@ -29,7 +30,9 @@
   const id = $derived(sign.current.id);
   const doc = $derived(document.current.doc);
   const pageIndex = $derived(
-    (payload?.pageIndex as number | undefined) ?? view.current.currentPage,
+    doc && typeof payload?.pageObject === 'number'
+      ? pageIndexOf(doc, payload.pageObject)
+      : ((payload?.pageIndex as number | undefined) ?? view.current.currentPage),
   );
   const rect = $derived(payload?.rect as Rect | undefined);
   let certify = $state(untrack(() => payload?.certify === true));
@@ -46,7 +49,11 @@
   const canCertify = $derived(!doc || !isSigned(doc));
   const noChanges = $derived(!!doc && certifiedWithoutChanges(doc));
   // The unlocked key lives only while this dialog is open (docs/spec/pdf-digital-signatures.md).
-  onDestroy(() => signStore.getState().setId(null));
+  let closed = false;
+  onDestroy(() => {
+    closed = true;
+    signStore.getState().setId(null);
+  });
   const locked = $derived.by(() => {
     if (!doc) return false;
     try {
@@ -62,17 +69,22 @@
       loadError = null;
     }
   };
-  const load = () => {
+  const load = async () => {
     if (!file) return;
     try {
-      protectActions.loadId(file, password);
+      await protectActions.loadId(file, password);
+      if (closed) signStore.getState().setId(null);
       loadError = null;
       password = '';
     } catch (e) {
       // the library's own words are English: the dialog says it in the UI language
       loadError = isPdfError(e, 'WRONG_PASSWORD')
         ? t('dialogs.password.wrong')
-        : t('signatures.certificateUnreadable');
+        : isPdfError(e, 'UNSUPPORTED_KEY')
+          ? t('dialogs.error.unsupportedKey')
+          : !isPdfError(e)
+            ? t('dialogs.error.unexpected')
+            : t('signatures.certificateUnreadable');
     }
   };
   const submit = async () => {
@@ -146,6 +158,7 @@
             <input
               type="password"
               placeholder={t('dialogs.sign.idPassword')}
+              aria-label={t('dialogs.sign.idPassword')}
               bind:value={password}
               disabled={!file}
               data-testid="sign-id-password"
@@ -157,16 +170,15 @@
             </Button>
           </div>
           {#if loadError}
-            <p class="error">{loadError}</p>
+            <p role="alert" class="error">{loadError}</p>
           {/if}
           <button
             type="button"
             class="create"
             data-testid="sign-create-id"
-            onclick={() => {
-              onClose();
-              uiStore.getState().openDialog('createId', { then: 'sign', signPayload: payload });
-            }}
+            onclick={() =>
+              // takes this dialog's place; a close first would leave `payload` nothing to read
+              uiStore.getState().openDialog('createId', { then: 'sign', signPayload: payload })}
           >
             {t('dialogs.sign.createNew')}
           </button>
@@ -253,7 +265,11 @@
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
-      disabled={!id || submitting || noChanges || (timestamp && !timestampUrl.trim())}
+      disabled={pageIndex < 0 ||
+        !id ||
+        submitting ||
+        noChanges ||
+        (timestamp && !timestampUrl.trim())}
       onclick={submit}
       testId="sign-submit"
     >

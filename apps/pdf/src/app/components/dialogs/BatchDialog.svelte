@@ -254,7 +254,7 @@
       <p role="alert" class="error">{error}</p>
     {/if}
     {#if result}
-      <p class="status">
+      <p role="status" class="status">
         {t('batch.result', {
           count: records.filter((r) => r.status === 'done').length,
           total: records.length,

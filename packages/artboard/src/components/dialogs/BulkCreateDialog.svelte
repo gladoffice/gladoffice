@@ -64,7 +64,7 @@
           >{`{{${f}}}`}</code
         >{/each}
     </p>
-    <p class="data-hint">
+    <p id="bulk-data-hint" class="data-hint">
       {t(
         'Paste rows copied from a spreadsheet, or load a CSV. The first row must name the columns.',
       )}
@@ -72,6 +72,7 @@
     <textarea
       bind:value={raw}
       {placeholder}
+      aria-labelledby="bulk-data-hint"
       spellcheck="false"
       class="artboard-scroll data-input"
       data-command="dialog.bulk.data"></textarea>

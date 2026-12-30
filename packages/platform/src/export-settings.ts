@@ -113,3 +113,8 @@ export function exportSettingsFor(
   }
   return out as ExportSettings
 }
+
+/** `<name>-01.png`: the page's number, padded so the files sort in page order */
+export function pictureName(name: string, ext: string, index: number, count: number): string {
+  return `${name}-${String(index + 1).padStart(Math.max(2, String(count).length), '0')}.${ext}`
+}

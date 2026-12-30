@@ -26,7 +26,6 @@ import {
 } from '../model'
 import { ornamentNeighbor, parseKey, spell, type KeyInfo } from '../theory'
 import { trackClef } from '../tracks'
-import { defaultLyricsOnly } from '../lyric-versions'
 import { lengthText, LETTERS } from './abc-keys'
 import { authorNames } from '@gladoffice/gladformat/metadata'
 import { drumKeyForPreset, presetForProgram, programForPreset } from './gm'
@@ -192,17 +191,13 @@ function slurPlan(track: Track, doc: MusicDoc, parts: Part[], report: Interchang
   return plan
 }
 
-export function exportAbcText(score: MusicDoc): { text: string; report: InterchangeNote[] } {
-  // the default lyric version alone (format-ops.md, Lyric versions)
-  const doc = defaultLyricsOnly(score)
+export function exportAbcText(doc: MusicDoc): { text: string; report: InterchangeNote[] } {
   const report = lostMetadata(doc.meta, ['title', 'authors'], 'ABC')
   if (doc.meta.authors?.some((a) => a.role !== 'composer'))
     report.push({
       kind: 'dropped',
       what: 'song authors other than composers are not represented in ABC',
     })
-  if (score.lyrics && Object.keys(score.lyrics.versions).length > 1)
-    report.push({ kind: 'dropped', what: 'lyric versions other than the default' })
   const lost = (
     part: string | undefined,
     what: string,
@@ -301,8 +296,11 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
       // each section starts from the global key, meter and tempo (docs/spec/music.md)
       let sectionTempo = doc.global.bpm
       let ramp: { at: number; bpm: number } | undefined
-      for (let line = 0; line < part.bars.length; line += BARS_PER_LINE) {
-        const lineBars = part.bars.slice(line, line + BARS_PER_LINE)
+      for (let line = 0, end: number; line < part.bars.length; line = end) {
+        // a new key starts a line: inside one, abcjs plays the overlays after it in the old key
+        const sameKey = (b: number) => part.bars[b]?.key === part.bars[line]!.key
+        for (end = line + 1; end < line + BARS_PER_LINE && sameKey(end);) end++
+        const lineBars = part.bars.slice(line, end)
         let text = ''
         const lyricEvents: { event: NoteEvent; bar: number }[] = []
         lineBars.forEach((entry, k) => {
@@ -436,7 +434,15 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
           text += next ? ' ' + between(bar, next) + ' ' : ' ' + ending(bar, lastPart)
         })
         body.push(text.trim())
-        body.push(...lyricLines(lyricEvents, track, withLyrics.has(track), lost))
+        if (doc.lyrics && withLyrics.has(track)) {
+          for (const [id, { lang }] of Object.entries(doc.lyrics.versions)) {
+            const shown = id === doc.lyrics.default
+            body.push(`%gladoffice-lyrics ${id} ${lang}${shown ? ' default' : ''}`)
+            // another program would stack every translation under the notes as one more verse
+            for (const line of lyricLines(lyricEvents, track, id, lost))
+              body.push(shown ? line : '%' + line)
+          }
+        }
       }
     })
   })
@@ -489,8 +495,9 @@ function pitchText(
   info: KeyInfo,
   acc: Map<string, number>,
   tied: Map<string, number>,
+  written?: string[],
 ): string {
-  const s = spell(p, info)
+  const s = spell(p, info, written)
   const where = `${s.letter}:${s.octave}`
   // an accidental holds in its octave as we read it, in every octave by ABC 2.1's default
   const anyOctave = `${s.letter}`
@@ -521,10 +528,10 @@ function noteText(
 ): string {
   if (e.pitch === null) return 'z'
   const pitches = [e.pitch, ...(e.chord ?? [])]
-  if (pitches.length === 1) return pitchText(e.pitch, info, acc, tied)
+  if (pitches.length === 1) return pitchText(e.pitch, info, acc, tied, e.spelled)
   const tiedHere = tiedPitches(e)
   const partial = tiedHere.length < pitches.length ? tiedHere : []
-  return `[${pitches.map((p) => pitchText(p, info, acc, tied) + (partial.includes(p) ? '-' : '')).join('')}]`
+  return `[${pitches.map((p) => pitchText(p, info, acc, tied, e.spelled) + (partial.includes(p) ? '-' : '')).join('')}]`
 }
 /** What the importer's tie rule will carry into the next note (letter and octave → pitch). */
 function tiedSpelling(e: NoteEvent, info: KeyInfo, acc: Map<string, number>): Map<string, number> {
@@ -610,8 +617,8 @@ function decorations(
     out += e.orn.line ? `!${name}(!!${name})!` : `!${name}!`
     if (e.orn.type.startsWith('delayed'))
       lost(track.name, 'delayed turn written as a turn', 'approximated')
-    const upper = ornamentNeighbor(e.pitch, 1, info)
-    const lower = ornamentNeighbor(e.pitch, -1, info)
+    const upper = ornamentNeighbor(e.pitch, 1, info, undefined, e.spelled)
+    const lower = ornamentNeighbor(e.pitch, -1, info, undefined, e.spelled)
     if (
       (e.orn.upper !== undefined && e.orn.upper !== upper) ||
       (e.orn.lower !== undefined && e.orn.lower !== lower) ||
@@ -638,18 +645,19 @@ function decorations(
 function lyricLines(
   events: { event: NoteEvent; bar: number }[],
   track: Track,
-  withLyrics: boolean,
+  version: string,
   lost: (part: string | undefined, what: string, kind?: InterchangeNote['kind']) => void,
 ): string[] {
-  if (!withLyrics) return []
-  const verses = events.flatMap(({ event }) => (event.lyric ?? []).map((l) => l.verse ?? 1))
+  const verses = events.flatMap(({ event }) =>
+    (event.lyric ?? []).filter((l) => l.version === version).map((l) => l.verse ?? 1),
+  )
   const lines: string[] = []
   for (let verse = 1; verse <= Math.max(1, ...verses); verse++) {
     const tokens: string[] = []
     let extend = false
     let held = true
     for (const { event } of events) {
-      const lyric = event.lyric?.find((l) => (l.verse ?? 1) === verse)
+      const lyric = event.lyric?.find((l) => l.version === version && (l.verse ?? 1) === verse)
       if (!lyric) {
         tokens.push(extend ? '_' : '*')
         held = true

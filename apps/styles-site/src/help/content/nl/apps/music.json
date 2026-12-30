@@ -11,7 +11,7 @@
     },
     {
       "label": "Muziekbibliotheek",
-      "text": "1502 kant-en-klare stukken die je als kopie kunt openen: 1270 originele stukken en 232 klassieke werken op basis van partituren in het publieke domein."
+      "text": "Meer dan 3.400 stukken die je als kopie kunt openen, waaronder klassieke werken op basis van partituren in het publieke domein."
     },
     {
       "label": "Zoom",
@@ -84,14 +84,14 @@
     {
       "h2": "Andere notatiebestanden openen",
       "paragraphs": [
-        "Als je een MusicXML-bestand (ook gecomprimeerd, `.mxl`), MIDI- of ABC-bestand opent, zet de app het om naar zijn eigen partituurindeling. Het **Conversierapport** vermeldt per partij en maat wat niet exact kon worden overgenomen. Er worden nooit noten verzonnen of gecorrigeerd.",
+        "Als je een MusicXML-bestand (al dan niet gecomprimeerd, `.mxl`), MIDI-bestand of ABC-bestand opent, zet de app het om naar een eigen partituur en toont zo nodig een **Conversierapport**, per partij en maat. Er worden nooit noten verzonnen of gecorrigeerd.",
         "Een gewoon `.xml`-bestand opent vanaf de startpagina in de app Code en tekst. Gebruik Bestand › Importeren… in Muziek en partituren om een MusicXML-bestand met de extensie `.xml` te openen."
       ]
     },
     {
       "h2": "Beperkingen",
       "paragraphs": [
-        "De app opent geen audiobestanden: MP3, WAV en andere audioformaten openen in de [app Audio](apps/audio). De app zet opnamen niet om naar noten.",
+        "MP3, WAV en andere geluidsbestanden openen in de [app Audio](apps/audio). Gebruik in Muziek en bladmuziek Referentieopname toevoegen… om mee te spelen, of Melodie opnemen of Melodie uit audiobestand… om een wijsje in noten om te zetten.",
         "Liedteksten blijven behouden en worden afgedrukt, maar de stemmen zingen ze niet. Exporteer voor een MuseScore-`.mscz`-bestand MusicXML vanuit MuseScore en open dat."
       ]
     }

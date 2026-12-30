@@ -53,13 +53,13 @@
     {
       "text": "Codes with leading zeros such as `007`, and whole numbers longer than 15 digits, as text, so they are not changed.",
       "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value",
+        "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value",
         "apps/sheets/src/shared/json-table.ts sheetRecordsJson"
       ]
     },
     {
       "text": "Commas, quotes and line breaks inside quoted fields.",
-      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs parse_rows"]
+      "src": ["apps/sheets/native/xlsx-engine/src/glad/csv_import.rs parse_rows"]
     }
   ],
   "changes": [
@@ -94,7 +94,7 @@
       "h2": "The other way: Code & Text",
       "paragraphs": [
         "You can also convert the text itself. Choose File › Open with › Code & Text, then File › Save As… and **JSON (.json)**. Code & Text also offers YAML and XML.",
-        "The result differs in small ways. Code & Text writes an empty cell as `null` instead of leaving it out, and reads `true` and `false` as JSON booleans. It needs commas as the delimiter, and it reads every number-like cell as a number, so a long ID of 16 digits or more loses its last digits. Codes with leading zeros stay text in both apps."
+        "The result differs in small ways. Code & Text writes an empty cell as `null` instead of leaving it out, and reads `true` and `false` as JSON booleans. It needs commas as the delimiter. It keeps a long ID as text if reading it as a number would change it. Codes with leading zeros stay text in both apps."
       ],
       "src": [
         "apps/web/src/file-kind.ts editorChoices delimited",
@@ -102,7 +102,8 @@
         "apps/code/src/save-formats.ts targets",
         "apps/code/src/convert/csv.ts csvToValue typedCell",
         "apps/code/tests/convert.test.ts a list of records becomes CSV with the union of keys, and CSV becomes typed records",
-        "general: IEEE 754 double precision, Number.MAX_SAFE_INTEGER, ECMAScript specification"
+        "general: IEEE 754 double precision, Number.MAX_SAFE_INTEGER, ECMAScript specification",
+        "apps/code/src/convert/csv.ts typedCell"
       ]
     }
   ],

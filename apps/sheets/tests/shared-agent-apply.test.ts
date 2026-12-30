@@ -65,6 +65,28 @@ it('a plan that fails part-way leaves the workbook unchanged and says so', async
   expect(f.state.editJournal.cells.get('data')?.get('0:1')?.value ?? null).toBeNull()
   await f.end()
   expect(await f.undo()).toBe('gone')
+  await f.runtime.univerAPI.redo()
+  expect(sheet.getRange('B1').getValue()).toBeNull()
+})
+
+it('a run with a plan too large for the undo history is not said to be undone, and its other plan stays too', async () => {
+  const f = fixture()
+  const sheet = f.workbook.getSheetBySheetId('data')!
+  const write = async (address: string) =>
+    value(
+      await f.execute(run([{ op: 'setCell', sheetId: 'data', address, value: `in ${address}` }])),
+    )
+  await f.begin()
+  expect((await write('B1')).isError).not.toBe(true)
+  const setValues = FRange.prototype.setValues
+  vi.spyOn(FRange.prototype, 'setValues').mockImplementation(function (this: FRange, values) {
+    aiBulkUndoGate.cells = AI_UNDO_CELL_BUDGET
+    return setValues.call(this, values)
+  })
+  expect((await write('B2')).output).toContain('too large for the undo history')
+  await f.end()
+  expect(await f.undo()).toBe('gone')
+  expect(['B1', 'B2'].map((cell) => sheet.getRange(cell).getValue())).toEqual(['in B1', 'in B2'])
 })
 
 it('a plan too large for the undo history that fails part-way says the part before the failure stayed and Undo will not revert it', async () => {

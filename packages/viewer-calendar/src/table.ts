@@ -63,7 +63,16 @@ export function eventRows(
       event.allDay ? strings.yes : strings.no,
       event.location,
       event.description,
-      event.rule ? describeRule(event.rule, strings, lang) : '',
+      [
+        ...(event.rule ? [describeRule(event.rule, strings, lang)] : []),
+        ...Array.from(event.exdates, (instant) => {
+          const date = new Date(instant)
+          return event.allDay
+            ? `EXDATE;VALUE=DATE:${isoDate(date).replaceAll('-', '')}`
+            : `EXDATE:${date.toISOString().replace(/[-:]|\.000/g, '')}`
+        }),
+        ...event.recurrenceLines,
+      ].join('\n'),
     ]),
   ]
 }

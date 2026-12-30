@@ -39,6 +39,24 @@ export const lottieOf = async (file: File) => {
   }
 }
 
+/** the element moved so that its middle is where the file was dropped */
+export const centredOn = <T extends CanvasElement>(el: T, at: { x: number; y: number }): T =>
+  Object.assign(el, {
+    x: Math.round(at.x - el.width / 2),
+    y: Math.round(at.y - el.height / 2),
+  })
+
+/** a new picture element: a dropped one centred on `point`, a pasted one near the corner */
+export function newPicture(
+  { src, aspect }: { src: string; aspect: number },
+  point?: { x: number; y: number },
+) {
+  const width = 480
+  const height = width / aspect
+  const at = point ? { x: point.x - width / 2, y: point.y - height / 2 } : { x: 120, y: 120 }
+  return createImage({ src, naturalAspect: aspect, ...at, width, height })
+}
+
 /** what a panel item dragged onto the canvas carries (`dragPayload`, ../panels/dragData) */
 export type PanelItem =
   | { kind: 'shape'; shapeId: string }

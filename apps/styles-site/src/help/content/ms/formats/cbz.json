@@ -37,7 +37,7 @@
           "text": "[Aplikasi E-buku](apps/ebook) memaparkan satu imej setiap halaman, mengikut susunan nama dengan nombor dikira sebagai nombor, jadi `page2` mendahului `page10`."
         },
         {
-          "text": "Halaman boleh berupa JPEG, PNG, GIF, BMP, WebP, SVG atau AVIF. Sambungan dipadankan dalam huruf kecil, jadi imej bernama `PAGE01.JPG` dilangkau."
+          "text": "Halaman boleh berupa JPEG, PNG, GIF, BMP, WebP, SVG, JPEG XL atau AVIF. Sambungan huruf besar seperti `PAGE01.JPG` juga boleh."
         },
         {
           "text": "Halaman pertama ialah kulit dan nama fail ialah tajuk. `ComicInfo.xml` tidak dibaca."

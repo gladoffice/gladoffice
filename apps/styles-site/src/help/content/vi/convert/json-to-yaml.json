@@ -47,7 +47,7 @@
       "text": "Chữ như `yes` và ngày như `2024-01-02` được ghi không nháy. Trình đọc YAML 1.2 hiểu là văn bản nhưng YAML 1.1 như PyYAML đọc `yes` thành true và ngày thành kiểu ngày."
     },
     {
-      "text": "Số nguyên dài hơn 15 hoặc 16 chữ số mất chữ số cuối vì JSON được đọc thành số JavaScript."
+      "text": "Số nguyên dài giữ nguyên các chữ số."
     },
     {
       "text": "Tệp ghi UTF-8 với dấu kết thúc dòng LF."

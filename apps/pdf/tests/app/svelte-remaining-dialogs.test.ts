@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
-import { flushSync, mount, unmount, type Component } from 'svelte';
+import { flushSync, mount, tick, unmount, type Component } from 'svelte';
 import { unzipSync } from 'fflate';
 import '../engine/helpers/pdfium';
 import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
@@ -10,10 +10,14 @@ import { setPlatform, type Platform } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
+import { pageActions } from '@/app/document/pageActions';
+import { readFields, FIELD } from '@/engine/pdfium/forms';
 import { protectActions, signStore } from '@/app/protect/protectActions';
+import { annotationActions } from '@/app/annotations/annotationActions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { openFile } from '@/app/hooks/fileActions';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { PdfError } from '@/engine/errors';
 import {
   ALL_PERMISSIONS,
   encryptDocument,
@@ -26,6 +30,8 @@ import AddFilesDialog from '@/app/add-files/AddFilesDialog.svelte';
 import CompareDialog from '@/app/components/dialogs/CompareDialog.svelte';
 import MeasureDialog from '@/app/components/dialogs/MeasureDialog.svelte';
 import BatchDialog from '@/app/components/dialogs/BatchDialog.svelte';
+import { EC_DIGITAL_ID } from '../engine/helpers/ec-digital-id';
+import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import SignDialog from '@/app/components/dialogs/SignDialog.svelte';
 import PasswordDialog from '@/app/components/dialogs/PasswordDialog.svelte';
 import ErrorDialog from '@/app/components/dialogs/ErrorDialog.svelte';
@@ -147,6 +153,23 @@ function createFromOpenDocument() {
   flushSync();
   return { close, openNew };
 }
+
+it('PDF Add files Create includes an unsaved comment without rewriting the open document', async () => {
+  await annotationActions.create(0, {
+    subtype: ANNOT.TEXT,
+    contents: 'Keep me',
+    rect: { left: 50, bottom: 600, right: 70, top: 620 },
+  });
+  const write = vi.spyOn(documentStore.getState().doc!, 'rawSave');
+  const { close, openNew } = createFromOpenDocument();
+  await waitFor(() => expect(screen.getByText('PDF · 2 pages')).toBeInTheDocument());
+  expect(write).not.toHaveBeenCalled();
+  click(screen.getByTestId('add-files-submit'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  const made = await PdfDocument.open(openNew.mock.calls[0]![0].bytes);
+  expect(readAnnotations(made, 0)[0]!.contents).toBe('Keep me');
+  made.dispose();
+});
 
 it('PDF Add files Create asks for the owner password of an open document that does not allow copying', async () => {
   await documentStore.getState().openBytes({ name: 'locked.pdf', bytes: await noCopyPdf() });
@@ -307,6 +330,28 @@ it('PDF batch dialog reorders files and exports processed PDFs', async () => {
   expect(documentStore.getState().pages[0]!.rotation).toBe(0);
 });
 
+it('the sign dialog follows the selected page after reordering', async () => {
+  const doc = documentStore.getState().doc!;
+  const pageObject = doc.m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, 0);
+  const rect = { left: 100, bottom: 100, right: 300, top: 180 };
+  const close = vi.fn();
+  mounted.push(
+    mount(SignDialog, {
+      target: document.body,
+      props: { onClose: close, payload: { pageObject, rect } },
+    }),
+  );
+  flushSync();
+  expect(await pageActions.reverse()).toBe(true);
+  const { id } = await createSelfSignedId({ name: 'Signer', password: 'x', days: 5 });
+  flushSync(() => signStore.getState().setId(id));
+  click(screen.getByTestId('sign-submit'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce(), { timeout: 10000 });
+  expect(readFields(documentStore.getState().doc!, 1)).toContainEqual(
+    expect.objectContaining({ type: FIELD.SIGNATURE, rect }),
+  );
+});
+
 it('PDF sign dialog loads an ID with Enter and certifies the document', async () => {
   const { p12 } = await createSelfSignedId({ name: 'Dialog Signer', password: 'secret', days: 5 });
   openFiles.mockResolvedValue([{ name: 'signer.p12', bytes: p12 }]);
@@ -315,12 +360,12 @@ it('PDF sign dialog loads an ID with Enter and certifies the document', async ()
   await waitFor(() => expect(screen.getByTestId('sign-id-password')).toBeEnabled());
   input(screen.getByTestId('sign-id-password'), 'wrong');
   flushSync(() => fireEvent.keyDown(screen.getByTestId('sign-id-password'), { key: 'Enter' }));
-  expect(screen.getByTestId('sign-submit')).toBeDisabled();
   // the dialog's own words, not the library's English
-  expect(screen.getByText(t('dialogs.password.wrong'))).toBeInTheDocument();
+  expect(await screen.findByText(t('dialogs.password.wrong'))).toBeInTheDocument();
+  expect(screen.getByTestId('sign-submit')).toBeDisabled();
   input(screen.getByTestId('sign-id-password'), 'secret');
   flushSync(() => fireEvent.keyDown(screen.getByTestId('sign-id-password'), { key: 'Enter' }));
-  expect(screen.getByTestId('sign-id-label')).toHaveTextContent('Dialog Signer');
+  expect(await screen.findByTestId('sign-id-label')).toHaveTextContent('Dialog Signer');
   input(screen.getByTestId('sign-reason'), 'Approved');
   click(screen.getByTestId('sign-certify'));
   // the allowed changes are the shared Select (docs/spec/shell.md, Selects are our own)
@@ -337,6 +382,52 @@ it('PDF sign dialog loads an ID with Enter and certifies the document', async ()
   });
   expect(viewStore.getState().leftPanel).toBe('signatures');
   expect(signStore.getState().id).toBeNull();
+});
+
+it('"create a new ID" in the sign dialog opens that dialog, and the new ID comes back to the same place', async () => {
+  const payload = { pageIndex: 1, rect: { left: 1, bottom: 2, right: 3, top: 4 } };
+  mounted.push(mount(Dialogs, { target: document.body }));
+  uiStore.getState().openDialog('sign', payload);
+  click(await screen.findByTestId('sign-create-id'));
+  expect(await screen.findByTestId('create-id-dialog')).toBeInTheDocument();
+  expect(screen.queryByTestId('sign-dialog')).toBeNull();
+  input(screen.getByTestId('create-id-name'), 'New Signer');
+  input(screen.getByTestId('create-id-password'), 'pw');
+  input(screen.getByTestId('create-id-confirm'), 'pw');
+  click(screen.getByTestId('create-id-submit'));
+  expect(await screen.findByTestId('sign-id-label', {}, { timeout: 10000 })).toHaveTextContent(
+    'New Signer',
+  );
+  expect(uiStore.getState().dialog).toEqual({ kind: 'sign', payload });
+});
+
+it('the sign dialog says that a key of another kind is not supported', async () => {
+  openFiles.mockResolvedValue([{ name: 'other.p12', bytes: new Uint8Array() }]);
+  vi.spyOn(protectActions, 'loadId').mockRejectedValue(new PdfError('UNSUPPORTED_KEY', 'x'));
+  setup(SignDialog);
+  click(screen.getByTestId('sign-pick-id'));
+  await waitFor(() => expect(screen.getByTestId('sign-id-password')).toBeEnabled());
+  click(screen.getByTestId('sign-load-id'));
+  expect(await screen.findByText(t('dialogs.error.unsupportedKey'))).toBeInTheDocument();
+});
+
+it('the sign dialog takes a digital ID with an EC key, and forgets one that opens after it closed', async () => {
+  openFiles.mockResolvedValue([{ name: 'ec.p12', bytes: EC_DIGITAL_ID }]);
+  setup(SignDialog);
+  click(screen.getByTestId('sign-pick-id'));
+  await waitFor(() => expect(screen.getByTestId('sign-id-password')).toBeEnabled());
+  input(screen.getByTestId('sign-id-password'), 'pw');
+  click(screen.getByTestId('sign-load-id'));
+  expect(await screen.findByTestId('sign-id-label')).toHaveTextContent('ec.p12');
+  click(screen.getByText(t('dialogs.sign.change')));
+  const loading = vi.spyOn(protectActions, 'loadId');
+  input(screen.getByTestId('sign-id-password'), 'pw');
+  click(screen.getByTestId('sign-load-id'));
+  await unmount(mounted.pop()!);
+  await loading.mock.results[0]!.value;
+  await tick();
+  expect(signStore.getState().id).toBeNull();
+  loading.mockRestore();
 });
 
 it('the sign dialog forgets the unlocked digital ID when it closes', async () => {
@@ -398,7 +489,9 @@ it('PDF password dialog retries an encrypted file and error dialog dismisses its
   const first = screen.getByTestId('password-input');
   input(first, 'wrong');
   click(screen.getByTestId('password-submit'));
-  await waitFor(() => expect(screen.getByText(t('dialogs.password.wrong'))).toBeInTheDocument());
+  await waitFor(() =>
+    expect(screen.getByRole('alert')).toHaveTextContent(t('dialogs.password.wrong')),
+  );
   const retry = screen.getByTestId('password-input');
   expect(retry).not.toBe(first);
   expect(retry).toHaveValue('');

@@ -9,6 +9,7 @@
  */
 import { isDefaultFormat } from '@univerjs/core'
 import { TableManager } from '@univerjs/preset-sheets-table'
+import { constantCell } from './univer-sync/cell-text'
 import { formatForMeasure } from './numfmt-fix'
 import type {
   AddPivotOperation,
@@ -18,8 +19,9 @@ import type {
   DeleteTableColumnOperation,
   DeleteTableRowOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { columnLabel, parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { renameRefSheet } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { mapSeriesRefs } from './edit-journal-structure'
 import {
   newColumnNames,
   tableColumnsDelete,
@@ -27,16 +29,21 @@ import {
   tableRowsDelete,
   tableRowsInsert,
 } from '@gladoffice/sheets-core/table-edits'
+import { freeName } from '@gladoffice/sheets-core/free-name'
+import { newPivotIndex, pivotDefinition, sheetPivots } from './sheet-pivots'
+import { pivotNames, refuseTakenName, tableAndDefinedNames } from './workbook-names'
 import {
   areasOverlap,
   buildPivotLayout,
   PIVOT_SOURCE_COL_LIMIT,
   PIVOT_SOURCE_ROW_LIMIT,
   PivotLayoutError,
-  pivotOutputArea,
+  type PivotArea,
   type PivotLayout,
   type PivotLayoutErrorCode,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
   recordPivotAdd,
@@ -48,16 +55,10 @@ import {
 } from './edit-journal'
 import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
-import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
-import {
-  applyFormatPatchToRange,
-  attachVisualUndoToLastStep,
-  nextSessionPivotName,
-  nextSessionTableName,
-  topUndoElement,
-} from './univer-sync'
-import { aiBulkUndoGate } from './univer-state'
+import { applyFormatPatchToRange } from './univer-sync'
+import { putFilter, sheetFilterOn } from './univer-sync/grid-filters'
+import { aiBulkUndoGate, isWholeInGrid } from './univer-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
 type UniverRange = ReturnType<UniverWorksheet['getRange']>
@@ -75,12 +76,9 @@ export function applyAiTableAdd(
   }
   const width = bounds.endColumn - bounds.startColumn + 1
   if (width > 1_000) throw new Error(t('appTableTooWide'))
-  const name = op.name ?? nextSessionTableName(state.editJournal)
-  if (
-    state.editJournal.tableAdds.some((table) => table.name.toLowerCase() === name.toLowerCase())
-  ) {
-    throw new Error(t('appTableNameUsed', { name }))
-  }
+  const names = tableAndDefinedNames(runtime, state)
+  const name = op.name ?? freeName('Table', names)
+  refuseTakenName(names, name, 'appTableNameUsed')
   for (const table of state.editJournal.tableAdds) {
     if (table.sheetId !== op.sheetId) continue
     const apart =
@@ -94,19 +92,9 @@ export function applyAiTableAdd(
   }
   // The save refuses a table over the sheet auto-filter (a table keeps its own
   // filter), so it is refused here, before anything changes.
-  const filter = worksheet.getFilter()
-  if (filter) {
-    const filterBounds = filter.getRange().getRange()
-    if (
-      bounds.startRow <= filterBounds.endRow &&
-      filterBounds.startRow <= bounds.endRow &&
-      bounds.startColumn <= filterBounds.endColumn &&
-      filterBounds.startColumn <= bounds.endColumn
-    ) {
-      throw new Error(t('appTableOverlapsFilter', { range: filter.getRange().getA1Notation() }))
-    }
-  }
-  const before = topUndoElement(runtime)
+  const filter = sheetFilterOn(runtime, state, op.sheetId)?.range
+  if (filter && areasOverlap(bounds, filter))
+    throw new Error(t('appTableOverlapsFilter', { range: areaText(filter) }))
   const headerValues =
     worksheet.getRange(bounds.startRow, bounds.startColumn, 1, width).getValues()[0] ?? []
   const columnNames: string[] = []
@@ -152,55 +140,11 @@ export function applyAiTableAdd(
     bandedRows: op.bandedRows ?? true,
   }
   recordTableAdd(state.editJournal, entry)
-  // Undo (Ctrl/Cmd+Z, or an AI plan rolled back after a later failure) also
-  // drops the table from the save, which frees its name and range again.
-  const journal = state.editJournal
-  attachVisualUndoToLastStep(
-    runtime,
-    {
-      undo: () => {
-        removeTableAdd(journal, op.sheetId, name)
-      },
-      redo: () => {
-        if (!journal.tableAdds.some((table) => table.name.toLowerCase() === name.toLowerCase())) {
-          recordTableAdd(journal, entry)
-        }
-      },
-    },
-    before,
-  )
-}
-
-/**
- * Runs a table row/column edit and attaches one undo step to the grid's that puts the
- * session table's save entry (bounds and column names) back as it was (sheets-agent.md, Undo).
- */
-function withTableEntryUndo(
-  runtime: UniverRuntime,
-  state: LazyWorkbookState,
-  sheetId: string,
-  tableName: string,
-  edit: () => void,
-): void {
-  const journal = state.editJournal
-  const find = () =>
-    journal.tableAdds.find(
-      (table) => table.sheetId === sheetId && table.name.toLowerCase() === tableName.toLowerCase(),
-    )
-  const prior = structuredClone(find())
-  const top = topUndoElement(runtime)
-  edit()
-  const after = structuredClone(find())
-  const put = (entry: typeof prior) => () => {
-    if (entry) updateTableAdd(journal, sheetId, tableName, structuredClone(entry))
-  }
-  attachVisualUndoToLastStep(runtime, { undo: put(prior), redo: put(after) }, top)
 }
 
 /**
  * AI delete_table: drops a session-added table from the save and from the grid (its
- * cells stay), as one undo step. Tables from the file are refused (the save cannot
- * remove them).
+ * cells stay). Tables from the file are refused (the save cannot remove them).
  */
 export function applyAiTableDelete(
   runtime: UniverRuntime,
@@ -213,24 +157,12 @@ export function applyAiTableDelete(
       table.sheetId === op.sheetId && table.name.toLowerCase() === op.tableName.toLowerCase(),
   )
   if (!entry) throw new Error(t('appTableNotDeletable', { name: op.tableName }))
-  const top = topUndoElement(runtime)
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const live = workbook?.getTableInfoByName?.(entry.name)
   // not awaited: the table is gone already, and the rest belongs to the same write
   if (live) void workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
   removeTableAdd(journal, op.sheetId, entry.name)
-  attachVisualUndoToLastStep(
-    runtime,
-    {
-      undo: () => {
-        if (!journal.tableAdds.includes(entry)) recordTableAdd(journal, entry)
-      },
-      redo: () => {
-        removeTableAdd(journal, op.sheetId, entry.name)
-      },
-    },
-    top,
-  )
+  putFilter(runtime, state, op.sheetId, entry.name, undefined)
 }
 
 /// AI add_table_row: inserts one or more rows into a session-added table.
@@ -247,10 +179,8 @@ export function applyAiTableRowAdd(
   const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
   const edit = tableRowsInsert(tableEntry.area, op.row, op.count ?? 1)
-  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.insertRowsBefore(edit.index, edit.count)
-    updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
-  })
+  worksheet.insertRowsBefore(edit.index, edit.count)
+  updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
 }
 
 /// AI delete_table_row: removes one or more rows from a session-added table.
@@ -266,10 +196,8 @@ export function applyAiTableRowDelete(
   const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
   const edit = tableRowsDelete(tableEntry.area, op.row, op.count ?? 1)
-  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.deleteRows(edit.index, edit.count)
-    updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
-  })
+  worksheet.deleteRows(edit.index, edit.count)
+  updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
 }
 
 /// AI delete_table_column: removes one or more columns from a session-added table.
@@ -287,12 +215,10 @@ export function applyAiTableColumnDelete(
   const edit = tableColumnsDelete(tableEntry.area, op.column, op.count ?? 1)
   const newCols = [...tableEntry.columnNames]
   newCols.splice(op.column - 1, edit.count)
-  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.deleteColumns(edit.index, edit.count)
-    updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-      area: edit.area,
-      columnNames: newCols,
-    })
+  worksheet.deleteColumns(edit.index, edit.count)
+  updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
+    area: edit.area,
+    columnNames: newCols,
   })
 }
 
@@ -330,29 +256,35 @@ export function applyAiTableColumnAdd(
   const edit = tableColumnsInsert(tableEntry.area, op.column, op.count ?? 1)
   const count = edit.count
   const insertTableCol = edit.index - tableEntry.area.startColumn + 1
-  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.insertColumnsBefore(edit.index, count)
-    const newCols = [...tableEntry.columnNames]
-    newCols.splice(insertTableCol - 1, 0, ...newColumnNames(op.columnName, count))
-    // Write the header cell(s) so the worksheet reflects the new name(s)
-    for (let i = 0; i < count; i += 1) {
-      worksheet
-        .getRange(tableEntry.area.startRow, edit.index + i)
-        .setValue(newCols[insertTableCol - 1 + i] ?? '')
-    }
-    // The live table draws its header from its own column names, which the inserted
-    // columns got generated (Column4): give them the requested names, as the save does.
-    renameLiveTableColumns(
-      runtime,
-      op.tableName,
-      insertTableCol - 1,
-      newCols.slice(insertTableCol - 1, insertTableCol - 1 + count),
-    )
-    updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-      area: edit.area,
-      columnNames: newCols,
-    })
+  worksheet.insertColumnsBefore(edit.index, count)
+  const newCols = [...tableEntry.columnNames]
+  newCols.splice(insertTableCol - 1, 0, ...newColumnNames(op.columnName, count))
+  // Write the header cell(s) so the worksheet reflects the new name(s)
+  for (let i = 0; i < count; i += 1) {
+    worksheet
+      .getRange(tableEntry.area.startRow, edit.index + i)
+      .setValue(newCols[insertTableCol - 1 + i] ?? '')
+  }
+  // The live table draws its header from its own column names, which the inserted
+  // columns got generated (Column4): give them the requested names, as the save does.
+  renameLiveTableColumns(
+    runtime,
+    op.tableName,
+    insertTableCol - 1,
+    newCols.slice(insertTableCol - 1, insertTableCol - 1 + count),
+  )
+  updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
+    area: edit.area,
+    columnNames: newCols,
   })
+}
+
+const pivotRow = (row: readonly (string | number | null)[]) =>
+  row.map((value) => constantCell(value, false))
+
+export function pivotLabel(value: unknown, pattern: string, date1904: boolean) {
+  if (typeof value === 'number' && pattern && !isDefaultFormat(pattern))
+    return formatForMeasure(pattern, value, date1904)
 }
 
 /// Width-independent pivot source read. getValues() goes through the view
@@ -380,12 +312,10 @@ export function readPivotSourceGrid(
   const patterns = range.getNumberFormats()
   return rawValues.map((row, rowOffset) =>
     row.map((value, columnOffset) => {
-      if (typeof value !== 'number') return value
       // Measures must remain numeric; currency display strings aggregate as blanks.
       if (rowOffset > 0 && valueColumns.has(columnOffset)) return value
       const pattern = patterns[rowOffset]?.[columnOffset] ?? ''
-      if (pattern === '' || isDefaultFormat(pattern)) return value
-      return formatForMeasure(pattern, value, date1904)
+      return pivotLabel(value, pattern, date1904) ?? value
     }),
   )
 }
@@ -406,6 +336,32 @@ const LAYOUT_ERROR_KEYS = {
   tooManyRowLines: 'appPivotTooManyRowLines',
   needsValues: 'appPivotNeedsValues',
 } satisfies Partial<Record<PivotLayoutErrorCode, Parameters<typeof t>[0]>>
+
+/** Lays a PivotTable's new cells over its old ones and touches no cell of neither. What else stands
+ *  where it grows refuses it, a formula also when it shows an empty text. */
+function replacePivotCells(
+  sheet: UniverWorksheet,
+  old: PivotArea,
+  at: { row: number; column: number },
+  block: readonly (readonly (string | number | null)[])[],
+  refusal: 'appPivotRelayoutOverlap' | 'appPivotGrowConflict',
+): void {
+  const now = sheet.getRange(at.row, at.column, block.length, block[0]!.length)
+  const formulas = now.getFormulas()
+  const isTaken = now.getValues().some((line, r) =>
+    line.some((value, c) => {
+      const [row, column] = [at.row + r, at.column + c]
+      const cell = { startRow: row, endRow: row, startColumn: column, endColumn: column }
+      return ((value ?? '') !== '' || formulas[r]![c]) && !areasOverlap(cell, old)
+    }),
+  )
+  if (isTaken) throw new Error(t(refusal))
+  const [rows, columns] = [old.endRow - old.startRow + 1, old.endColumn - old.startColumn + 1]
+  sheet
+    .getRange(old.startRow, old.startColumn, rows, columns)
+    .setValues(Array.from({ length: rows }, () => pivotRow(Array<null>(columns).fill(null))))
+  now.setValues(block.map(pivotRow))
+}
 
 export function applyAiPivotAdd(
   runtime: UniverRuntime,
@@ -434,6 +390,7 @@ export function applyAiPivotAdd(
   ) {
     throw new Error(t('appPivotOnAddedSheet'))
   }
+  if (!isWholeInGrid(state, op.sheetId)) throw new Error(t('appPivotNeedsFullLoad'))
   const source = parseRange(op.sourceRange)
   const sourceRows = source.endRow - source.startRow + 1
   const sourceColumns = source.endColumn - source.startColumn + 1
@@ -460,93 +417,47 @@ export function applyAiPivotAdd(
     }
     throw err
   }
-  const { matrix, width, height } = layout
-
-  const anchor = parseAddress(op.targetCell)
-  const location = pivotOutputArea(anchor, layout)
-  if (targetSheetId === op.sheetId && areasOverlap(location, source)) {
+  const { width } = layout
+  const { anchor, matrix, headerRows, block, location } = placePivot(layout, op.targetCell)
+  const height = matrix.length
+  if (targetSheetId === op.sheetId && areasOverlap(block, source)) {
     throw new Error(t('appPivotOverlapSource'))
   }
   const targetMeta = state.file.sheets.find((sheet) => sheet.id === targetSheetId)
-  for (const existing of targetMeta?.pivotRanges ?? []) {
-    // When editing itself, overlapping the old output area is expected.
-    if (
-      relayout &&
-      existing.startRow === relayout.oldBounds.startRow &&
-      existing.startColumn === relayout.oldBounds.startColumn &&
-      existing.endRow === relayout.oldBounds.endRow &&
-      existing.endColumn === relayout.oldBounds.endColumn
-    ) {
-      continue
-    }
-    if (areasOverlap(location, existing)) throw new Error(t('appPivotOverlapExisting'))
-  }
-  for (const pivot of state.editJournal.pivotAdds) {
-    if (pivot.sheetId !== targetSheetId) continue
-    if (areasOverlap(location, pivot.location)) {
-      throw new Error(t('appPivotOverlapSession', { name: pivot.name }))
-    }
+  const { pivotAdds } = state.editJournal
+  const edited = relayout ? newPivotIndex(state, relayout.pivotPath) : -1
+  for (const { path, name, outputRef } of sheetPivots(state, targetSheetId)) {
+    if (path === relayout?.pivotPath) continue
+    const filters = pivotDefinition(state, path)?.pageFields.length ?? 0
+    if (!areasOverlap(block, pivotTaken(parseRange(outputRef), filters))) continue
+    throw new Error(
+      newPivotIndex(state, path) < 0
+        ? t('appPivotOverlapExisting')
+        : t('appPivotOverlapSession', { name: name ?? '' }),
+    )
   }
 
-  // When editing an existing pivot, name is just a placeholder — the saver
+  // When editing a pivot of the file, name is just a placeholder — the saver
   // keeps the original name from the file.
-  const name = relayout ? 'PivotEdit' : (op.name ?? nextSessionPivotName(state.editJournal))
-  if (
-    !relayout &&
-    state.editJournal.pivotAdds.some((pivot) => pivot.name.toLowerCase() === name.toLowerCase())
-  ) {
-    throw new Error(t('appPivotNameUsed', { name }))
-  }
+  const names = pivotNames(state)
+  const name = relayout
+    ? (pivotAdds[edited]?.name ?? 'PivotEdit')
+    : (op.name ?? freeName('Pivot', names))
+  if (!relayout) refuseTakenName(names, name, 'appPivotNameUsed')
 
   if (relayout) {
     const old = relayout.oldBounds
-    // Grown parts must be empty (same criteria as refresh growth); shrunken
-    // parts are cleared via the union write.
-    const assertEmpty = (row: number, column: number, rows: number, columns: number): void => {
-      if (rows <= 0 || columns <= 0) return
-      const values = targetSheet.getRange(row, column, rows, columns).getValues() as (
-        string | number | boolean | null | undefined
-      )[][]
-      if (
-        values.some((line) =>
-          line.some((value) => value !== null && value !== undefined && value !== ''),
-        )
-      ) {
-        throw new Error(t('appPivotRelayoutOverlap'))
-      }
-    }
-    assertEmpty(old.endRow + 1, old.startColumn, location.endRow - old.endRow, width)
-    assertEmpty(
-      old.startRow,
-      old.endColumn + 1,
-      Math.min(old.endRow, location.endRow) - old.startRow + 1,
-      location.endColumn - old.endColumn,
-    )
-    const totalRows = Math.max(height, old.endRow - old.startRow + 1)
-    const totalColumns = Math.max(width, old.endColumn - old.startColumn + 1)
-    const padded = Array.from({ length: totalRows }, (_, rowIndex) => {
-      const row = matrix[rowIndex] ?? []
-      return Array.from({ length: totalColumns }, (_, colIndex) => row[colIndex] ?? null)
-    })
-    targetSheet
-      .getRange(anchor.row, anchor.column, totalRows, totalColumns)
-      .setValues(
-        padded as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
-      )
+    replacePivotCells(targetSheet, old, anchor, matrix, 'appPivotRelayoutOverlap')
   } else {
-    targetSheet
-      .getRange(anchor.row, anchor.column, height, width)
-      .setValues(
-        matrix as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
-      )
+    targetSheet.getRange(anchor.row, anchor.column, height, width).setValues(matrix.map(pivotRow))
   }
 
   // a value's numFmt covers its data rows and grand total, as Excel formats them
-  const dataHeight = height - layout.headerRows
+  const dataHeight = height - headerRows
   for (const { columnOffset, format } of layout.numberFormats) {
     if (dataHeight <= 0) break
     const colIdx = anchor.column + columnOffset
-    const startR = anchor.row + layout.headerRows
+    const startR = anchor.row + headerRows
     const rangeStr = `${columnLabel(colIdx)}${startR + 1}:${columnLabel(colIdx)}${startR + dataHeight}`
     applyFormatPatchToRange(targetSheet.getRange(rangeStr), { numberFormat: format })
   }
@@ -564,6 +475,10 @@ export function applyAiPivotAdd(
     name,
     ...layout.definition,
   }
+  if (edited >= 0) {
+    pivotAdds[edited] = additionPayload
+    return
+  }
   if (relayout) {
     const newOutputRef =
       `${columnLabel(location.startColumn)}${location.startRow + 1}` +
@@ -571,6 +486,7 @@ export function applyAiPivotAdd(
     recordPivotCacheRefresh(state.editJournal, relayout.cachePath)
     recordPivotRefreshUpdate(
       state.editJournal,
+      relayout.pivotPath,
       relayout.cachePath,
       targetSheetId,
       newOutputRef,
@@ -598,94 +514,6 @@ export function applyAiPivotAdd(
   recordPivotAdd(state.editJournal, additionPayload)
 }
 
-export function pivotConfigToOpParts(
-  config: OoXmlPivotConfig,
-  fields: readonly PivotField[],
-):
-  | string
-  | Pick<AddPivotOperation, 'rowFields' | 'columnField' | 'groupings' | 'filters' | 'values'> {
-  // Multi-level rows: mapped to field captions in the dialog's order (outer
-  // first).
-  const rowFieldLabels: string[] = []
-  for (const rowFieldIndex of config.rowFieldIndices) {
-    const label = fields[rowFieldIndex]?.label
-    if (!label) return t('appInvalidRowField')
-    rowFieldLabels.push(label)
-  }
-  if (rowFieldLabels.length === 0) return t('appNeedRowField')
-  // Multi-level columns: mapped to field captions in the dialog's order (outer
-  // first); empty array = no column dimension.
-  const columnFieldLabels: string[] = []
-  for (const colFieldIndex of config.colFieldIndices) {
-    const label = fields[colFieldIndex]?.label
-    if (!label) return t('appInvalidColumnField')
-    columnFieldLabels.push(label)
-  }
-  // Grouping modes: field index → field caption (DSL groupings reference
-  // fields by caption).
-  const groupingEntries: NonNullable<AddPivotOperation['groupings']> = []
-  for (const { fieldIndex: groupedField, rule } of config.groupings) {
-    const label = fields[groupedField]?.label
-    if (!label) return t('appInvalidGroupField')
-    groupingEntries.push(
-      rule.kind === 'date'
-        ? { kind: 'date', field: label, dateUnit: rule.dateUnit }
-        : { kind: 'range', field: label, rangeStep: rule.rangeStep },
-    )
-  }
-  // Filters: label filters by field caption; value filters apply to the
-  // level-1 row field.
-  const filterOps: NonNullable<AddPivotOperation['filters']> = []
-  for (const { fieldIndex: filteredField, rule } of config.labelFilters) {
-    const label = fields[filteredField]?.label
-    if (!label) return t('appInvalidLabelFilterField')
-    filterOps.push({ kind: 'label', field: label, op: rule.op, value: rule.value.trim() })
-  }
-  for (const { valueIndex, rule } of config.valueFilters) {
-    filterOps.push({
-      kind: 'value',
-      field: rowFieldLabels[0]!,
-      valueIndex,
-      op: rule.op,
-      ...(rule.count !== undefined ? { count: rule.count } : {}),
-      ...(rule.from !== undefined ? { from: rule.from } : {}),
-      ...(rule.to !== undefined ? { to: rule.to } : {}),
-    })
-  }
-  let valueFields: AddPivotOperation['values']
-  try {
-    valueFields = config.values.map((v) => {
-      // Calculated fields: field is the new field name, aggregation fixed to
-      // sum, formula passed to the DSL verbatim.
-      if (v.formula !== undefined) {
-        return {
-          field: (v.calcName ?? '').trim(),
-          agg: 'sum' as const,
-          formula: v.formula.trim(),
-          ...(v.showDataAs !== undefined ? { showDataAs: v.showDataAs } : {}),
-        }
-      }
-      const label = fields[v.fieldIndex]?.label
-      if (!label) throw new Error(t('appInvalidValueFieldIndex', { index: v.fieldIndex }))
-      return {
-        field: label,
-        agg: v.agg,
-        ...(v.showDataAs !== undefined ? { showDataAs: v.showDataAs } : {}),
-        ...(v.numFmt !== undefined ? { numFmt: v.numFmt } : {}),
-      }
-    })
-  } catch (error) {
-    return error instanceof Error ? error.message : t('appInvalidValueField')
-  }
-  return {
-    rowFields: rowFieldLabels,
-    ...(columnFieldLabels.length > 0 ? { columnField: columnFieldLabels } : {}),
-    ...(groupingEntries.length > 0 ? { groupings: groupingEntries } : {}),
-    ...(filterOps.length > 0 ? { filters: filterOps } : {}),
-    values: valueFields,
-  }
-}
-
 export function renameChartRefsForSheet(
   state: LazyWorkbookState,
   oldName: string,
@@ -700,19 +528,7 @@ export function editChartRefs(
   state: LazyWorkbookState,
   change: (ref: string, key: string) => string,
 ): void {
-  const editSeries =
-    (chart: string) =>
-    <T extends { valuesRef?: string | undefined; categoriesRef?: string | undefined }>(
-      entry: T,
-      at: number,
-    ): T => {
-      const next = { ...entry }
-      for (const field of ['valuesRef', 'categoriesRef'] as const) {
-        const ref = entry[field]
-        if (ref !== undefined) next[field] = change(ref, `${chart}:${at}:${field}`)
-      }
-      return next
-    }
+  const editSeries = (chart: string) => mapSeriesRefs(chart, (ref, key) => ref && change(ref, key))
   const editVisual = (visual: WorkbookVisualObject): WorkbookVisualObject => {
     if (!visual.chart) return visual
     const series = visual.chart.series.map(editSeries(visual.id))
@@ -779,30 +595,8 @@ export function applyGrownPivotOutput(
   const width = labelCols + (data[0]?.length ?? 0)
   const height = 1 + data.length
 
-  // Newly occupied areas (the downward/rightward growth) must be empty to
-  // avoid overwriting user content.
-  const assertAreaEmpty = (row: number, column: number, rows: number, columns: number): void => {
-    if (rows <= 0 || columns <= 0) return
-    const values = target.getRange(row, column, rows, columns).getValues() as (
-      string | number | boolean | null | undefined
-    )[][]
-    if (
-      values.some((line) =>
-        line.some((value) => value !== null && value !== undefined && value !== ''),
-      )
-    ) {
-      throw new Error(t('appPivotGrowConflict'))
-    }
-  }
   const newEndRow = oldBounds.startRow + height - 1
   const newEndColumn = oldBounds.startColumn + width - 1
-  assertAreaEmpty(oldBounds.endRow + 1, oldBounds.startColumn, newEndRow - oldBounds.endRow, width)
-  assertAreaEmpty(
-    oldBounds.startRow,
-    oldBounds.endColumn + 1,
-    Math.min(oldBounds.endRow, newEndRow) - oldBounds.startRow + 1,
-    newEndColumn - oldBounds.endColumn,
-  )
 
   // Header row: row-field names + each column line's caption.
   const headerRow: (string | number | null)[] = [
@@ -860,19 +654,8 @@ export function applyGrownPivotOutput(
     block.push([...labels, ...(data[index] ?? [])])
   })
 
-  // The write area is the union of old and new: when the layout shrinks, the
-  // old area's extra rows/columns are cleared too.
-  const totalRows = Math.max(height, oldBounds.endRow - oldBounds.startRow + 1)
-  const totalColumns = Math.max(width, oldBounds.endColumn - oldBounds.startColumn + 1)
-  const padded = Array.from({ length: totalRows }, (_, rowIndex) => {
-    const row = block[rowIndex] ?? []
-    return Array.from({ length: totalColumns }, (_, colIndex) => row[colIndex] ?? null)
-  })
-  target
-    .getRange(oldBounds.startRow, oldBounds.startColumn, totalRows, totalColumns)
-    .setValues(
-      padded as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
-    )
+  const at = { row: oldBounds.startRow, column: oldBounds.startColumn }
+  replacePivotCells(target, oldBounds, at, block, 'appPivotGrowConflict')
 
   return (
     `${columnLabel(oldBounds.startColumn)}${oldBounds.startRow + 1}` +
@@ -901,10 +684,4 @@ export function mergeRange(range: UniverRange, across = false, notices?: string[
 }
 
 /** Excel-style default name for an inserted sheet: the lowest free SheetN. */
-export function nextSheetName(taken: readonly string[]): string {
-  const lower = new Set(taken.map((name) => name.toLowerCase()))
-  for (let n = 1; ; n += 1) {
-    const candidate = `Sheet${n}`
-    if (!lower.has(candidate.toLowerCase())) return candidate
-  }
-}
+export const nextSheetName = (taken: readonly string[]): string => freeName('Sheet', taken)

@@ -1,6 +1,6 @@
 {
   "title": "Tukar MIDI kepada notasi ABC percuma dalam pelayar | GladOffice",
-  "description": "Tukar fail MIDI kepada teks notasi ABC. Not dikuantumkan kepada grid not perenam belas, setiap not dipindah dilaporkan, dan tiada muat naik. Percuma.",
+  "description": "Tukar fail MIDI kepada notasi ABC. Not dibundarkan kepada not perenam belas atau triplet perenam belas. Percuma, tanpa muat naik.",
   "h1": "Tukar MIDI kepada ABC",
   "lead": "Tukar not fail MIDI kepada notasi ABC, skor teks biasa yang boleh anda baca, sunting dan kongsi. Penukaran melaporkan setiap not yang perlu dipindahkannya.",
   "app": "music",
@@ -50,7 +50,7 @@
       "text": "Fail tanpa tanda nada ditulis dalam `K:C`, dan not dieja mengikut tonaliti."
     },
     {
-      "text": "Dram bes, dram snare dan hi-hat daripada saluran dram ditulis sebagai suara dram pada `%%MIDI channel 10`; dram lain tidak dibawa masuk."
+      "text": "Dram bes, dram snare, hi-hat, tom, simbal dan perkusi lain ditulis pada `%%MIDI channel 10`."
     },
     {
       "text": "Perubahan program selepas not pertama trek, pengawal lain dan lenturan pic dibuang dan dilaporkan."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Mengapa ABC kelihatan lebih rumit daripada melodi yang saya mainkan?",
-      "a": "Not yang dimainkan jarang bertahan tepat satu perempat atau perlapan. Pengimport menjajarkannya kepada grid perenam belas dan menulis hasil sebagai not terikat dan tanda rehat apabila perlu. Betulkan irama pada staf sebelum mengeksport untuk hasil lebih kemas."
+      "a": "Not yang dimainkan jarang bertahan tepat satu perempat atau perlapan. Pengimport menjajarkannya kepada not perenam belas atau triplet perenam belas dan menulis hasil sebagai not terikat dan tanda rehat apabila perlu. Betulkan irama pada staf sebelum mengeksport untuk hasil lebih kemas."
     },
     {
       "q": "Adakah ulangan ditulis sebagai tanda ulang?",

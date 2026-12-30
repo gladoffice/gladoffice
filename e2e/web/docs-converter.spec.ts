@@ -87,7 +87,7 @@ async function savedAs(page: Page, info: import('@playwright/test').TestInfo, fo
   return saved.bytes
 }
 
-test.describe(() => {
+test.describe('with a late manifest', () => {
   // the delayed manifest below must reach the test's route, not the service worker
   test.use({ serviceWorkers: 'block' })
   test('Save as type lists doc, odt and rtf when the converter is present', async ({ page }) => {
@@ -250,7 +250,7 @@ test('an .odt with a hidden section keeps its text hidden through an edit and a 
   expect(xml).toMatch(new RegExp(`"${hiding?.[1]}">Secret price`))
 })
 
-test.describe(() => {
+test.describe('with a held download', () => {
   // the held download below must reach the test's route, not the service worker
   test.use({ serviceWorkers: 'block' })
   test('opening through the converter shows its progress and cancels to a tab that retries', async ({

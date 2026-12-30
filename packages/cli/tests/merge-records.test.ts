@@ -76,13 +76,13 @@ describe('gladoffice merge with records', () => {
     const dir = tempDir()
     const docx = await template(dir, '# {{name}} {{postcode}}\n\nFee: {{fee}}\n')
     const csv = join(dir, 'records.csv')
-    writeFileSync(csv, 'name,postcode,fee\nA,01067,980.00\n"B, Jr",00501,1e3\n')
+    writeFileSync(csv, 'name,postcode,fee\nAgaña,01067,980.00\n"B, Jr",00501,1e3\n', 'latin1')
     const out = join(dir, 'letters.docx')
     const r = await run(['merge', docx, '--data', csv, '--out', out, '--json'])
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().detail).toMatchObject({ records: 2, filled: 6 })
     const text = (await documentXml(out)).replace(/<[^>]+>/g, '')
-    expect(text).toContain('A 01067')
+    expect(text).toContain('Agaña 01067')
     expect(text).toContain('Fee: 980.00')
     expect(text).toContain('B, Jr 00501')
     expect(text).toContain('Fee: 1e3')
@@ -319,4 +319,117 @@ describe('joining records into one document', () => {
     expect(xml.match(/w:name="_GoBack"/g)).toHaveLength(2)
     expect(xml).toContain('w:id="100000"')
   })
+})
+
+it('each letter keeps its own filled notes and comment threads', async () => {
+  const dir = tempDir(),
+    doc = await template(dir, LETTER),
+    out = join(dir, 'out.docx')
+  const parts = unzipSync(readFileSync(doc))
+  const p = '<w:p><w:r><w:t>{{name}}</w:t></w:r></w:p>'
+  let refs =
+    '<w:commentRangeStart w:id="0"/><w:r><w:t>Here</w:t></w:r><w:commentRangeEnd w:id="0"/><w:r><w:commentReference w:id="0"/></w:r>'
+  for (const n of ['footnote', 'endnote']) {
+    refs += '<w:r><w:' + n + 'Reference w:id="1"/></w:r>'
+    parts['word/' + n + 's.xml'] = strToU8(
+      `<w:${n}s><w:${n} w:type="separator" w:id="-1"><w:p/></w:${n}><w:${n} w:id="1">${p}</w:${n}></w:${n}s>`,
+    )
+  }
+  parts['word/document.xml'] = strToU8(
+    strFromU8(parts['word/document.xml']!).replace(
+      '<w:body>',
+      `<w:body><w:p>${refs}</w:p><w:sdt><w:sdtPr><w:id w:val="-42"/></w:sdtPr><w:sdtContent><w:p/></w:sdtContent></w:sdt>`,
+    ),
+  )
+  parts['word/comments.xml'] = strToU8(
+    '<w:comments><w:comment w:id="0"><w:p w14:paraId="000000AB"/></w:comment><w:comment w:id="1"><w:p w14:paraId="000000CD"/></w:comment></w:comments>',
+  )
+  parts['word/commentsExtended.xml'] = strToU8(
+    '<w15:commentsEx><w15:commentEx w15:paraId="000000AB"/><w15:commentEx w15:paraId="000000CD" w15:paraIdParent="000000AB"/></w15:commentsEx>',
+  )
+  parts['word/commentsIds.xml'] = strToU8(
+    '<w16cid:commentsIds><w16cid:commentId w16cid:paraId="000000AB" w16cid:durableId="000000EF"/></w16cid:commentsIds>',
+  )
+  parts['word/commentsExtensible.xml'] = strToU8(
+    '<w16cex:commentsExtensible><w16cex:commentExtensible w16cex:durableId="000000EF"/></w16cex:commentsExtensible>',
+  )
+  writeFileSync(doc, zipSync(parts))
+  const r = await run(['merge', doc, '--data', '[{"name":"Ada"},{"name":"Lin"}]', '--out', out])
+  expect(r.code, r.stderr).toBe(0)
+  const zip = unzipSync(readFileSync(out))
+  const xml = (n: string) => strFromU8(zip['word/' + n + '.xml']!)
+  const ids = (n: string, re: RegExp) => Array.from(xml(n).matchAll(re), (m) => m[1])
+  for (const n of ['footnote', 'endnote']) {
+    const refs = ids('document', new RegExp(n + 'Reference w:id="(.*?)"', 'g'))
+    expect(new Set(refs).size).toBe(2)
+    expect(ids(n + 's', /w:id="(.*?)"/g)).toEqual(['-1', ...refs])
+    expect(xml(n + 's')).toMatch(/Ada.*Lin/s)
+  }
+  expect(new Set(ids('document', /<w:id w:val="(.*?)"/g)).size).toBe(2)
+  const comments = ids('comments', /w:id="(.*?)"/g)
+  expect(new Set(comments).size).toBe(4)
+  for (const tag of ['RangeStart', 'RangeEnd', 'Reference'])
+    expect(ids('document', new RegExp('comment' + tag + ' w:id="(.*?)"', 'g'))).toEqual([
+      comments[0],
+      comments[2],
+    ])
+  const paras = ids('comments', /paraId="(.*?)"/g)
+  expect(new Set(paras).size).toBe(4)
+  expect(ids('commentsExtended', /paraId="(.*?)"/g)).toEqual(paras)
+  for (const n of ['commentsExtended', 'commentsIds'])
+    expect(
+      ids(n, /paraId(?:Parent)?="(.*?)"/g).filter((_, i) => n === 'commentsIds' || i % 3 === 2),
+    ).toEqual([paras[0], paras[2]])
+  const durable = ids('commentsIds', /durableId="(.*?)"/g)
+  expect(new Set(durable).size).toBe(2)
+  expect(ids('commentsExtensible', /durableId="(.*?)"/g)).toEqual(durable)
+})
+
+it('repeated rows keep field syntax in supplied text literal', async () => {
+  const dir = tempDir()
+  const path = await template(
+    dir,
+    '| Example | Author |\n| --- | --- |\n| {{examples}} | {{name}} |\n',
+  )
+  const out = join(dir, 'examples.docx')
+  const data = { examples: ['Use {{name}}', 'R&D'], name: 'Sam' }
+  const r = await run(['merge', path, '--data', JSON.stringify(data), '--out', out, '--json'])
+  expect(r.code).toBe(0)
+  expect((await documentXml(out)).replace(/<[^>]+>/g, '')).toContain('Use {{name}}SamR&amp;DSam')
+})
+
+it('strict merge refuses a split array field it cannot expand', async () => {
+  const dir = tempDir()
+  const path = await template(dir, '| Item | Cost |\n| --- | --- |\n| {{it**ems**.name}} | 2 |\n')
+  const out = join(dir, 'order.docx')
+  const r = await run([
+    'merge',
+    path,
+    '--data',
+    JSON.stringify({ items: [{ name: 'Tea' }] }),
+    '--out',
+    out,
+    '--on-missing',
+    'error',
+    '--json',
+  ])
+  expect(r.code).toBe(1)
+  expect(r.stdout).toContain('split_placeholder')
+  expect(existsSync(out)).toBe(false)
+})
+
+it('unused keys include optional columns no record used', async () => {
+  const dir = tempDir()
+  const path = await template(dir, 'Hello {{name}}')
+  const data = [{ name: 'Sam', phone: '123' }, { name: 'Lee' }]
+  const r = await run([
+    'merge',
+    path,
+    '--data',
+    JSON.stringify(data),
+    '--out',
+    join(dir, 'letters.docx'),
+    '--json',
+  ])
+  expect(r.json().detail.unused_keys).toEqual(['phone'])
 })

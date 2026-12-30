@@ -63,5 +63,7 @@
   "a6437a853f9d5a3a": "Vectoriza una capa de imagen como en Editar › Vectorizar imagen: un grupo de formas por color justo encima. La imagen se oculta salvo con keepOriginal y debe estar en el dibujo antes del lote",
   "5697eb75db551e4c": "Ajusta la mezcla o la suavidad propias de una IK",
   "3c714b2f09147f99": "Crea fotogramas clave para un movimiento de un recurso con esqueleto o de píxeles (svg_read motions: walk, run…), como el menú Movimiento. La duración aumenta si hace falta; con un esqueleto, los demás campos mezclan el movimiento con los fotogramas clave existentes",
-  "05d5daed3b6dc20e": "Sustituye el dibujo por un archivo Lottie (.json o .lottie), como en Archivo › Importar Lottie; vuelvan a leerlo para obtener sus identificadores"
+  "05d5daed3b6dc20e": "Sustituye el dibujo por un archivo Lottie (.json o .lottie), como en Archivo › Importar Lottie; vuelvan a leerlo para obtener sus identificadores",
+  "29bb4dfd2f0e3c0b": "tamaño y fondo de la mesa de trabajo, Información, importación de Lottie, sustituir con marcado",
+  "b06a2e9a979bea9d": "Sustituye el dibujo por marcado SVG, como hace Aplicar en el modo Código; vuelva a leerlo para obtener sus identificadores"
 }

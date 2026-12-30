@@ -243,6 +243,7 @@
             <button
               type="button"
               class={!mixed && paint.kind === kind ? 'is-active' : ''}
+              aria-pressed={!mixed && paint.kind === kind}
               onclick={() => chooseKind(kind)}>{t(KIND_LABEL[kind])}</button
             >
           {/each}
@@ -256,6 +257,7 @@
               <button
                 type="button"
                 class={index === stopIndex ? 'is-active' : ''}
+                aria-pressed={index === stopIndex}
                 aria-label={t('color.selectStop', { number: index + 1 })}
                 style:left="{stop.offset * 100}%"
                 onclick={() => {

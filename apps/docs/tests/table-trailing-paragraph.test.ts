@@ -2,9 +2,9 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
+import { buildBlankDocx, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { insertTableAt } from '../src/renderer/insert-actions'
-import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions, TABLE_TRAILING_SKIP } from '@gladoffice/docs-core/editor/extensions'
 
 async function openBlank(content?: unknown) {
@@ -23,6 +23,21 @@ const cellDepth = (editor: Editor) => {
   for (let d = $from.depth; d > 0; d--) if ($from.node(d).type.name === 'docTableCell') return d
   return -1
 }
+
+it('a table inserted in a right-to-left paragraph has its first column at the right', async () => {
+  const parsed = await parseDocx(await buildBlankDocx())
+  for (const bidi of [true, false]) {
+    const editor = await openBlank({
+      type: 'doc',
+      content: [{ type: 'docParagraph', attrs: { bidi } }],
+    })
+    insertTableAt(editor, 1, 2)
+    expect(editor.view.dom.querySelector('table')!.dir).toBe(bidi ? 'rtl' : '')
+    const { saveBlocks } = pmDocToSavePlan(editor.getJSON() as never, parsed.blocks)
+    const again = blocksToPmDoc((await parseDocx(await saveDocx(parsed, saveBlocks))).blocks)
+    expect(again.content![0]!.attrs!.bidiVisual).toBe(bidi)
+  }
+})
 
 describe('a table is never the last body block (issue #266)', () => {
   it('inserting into an empty paragraph keeps that paragraph below the table, caret in the first cell', async () => {

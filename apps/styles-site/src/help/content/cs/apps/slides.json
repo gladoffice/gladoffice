@@ -32,7 +32,7 @@
     {
       "glyph": "presentation",
       "title": "Zobrazení předvádějícího",
-      "text": "Prezentovat ukazuje aktuální a další snímek, poznámky, číslo snímku a uplynulý čas, zatímco publikum vidí snímky v druhém okně."
+      "text": "Nové okno ukazuje aktuální a další snímek, poznámky, číslo snímku a uplynulý čas, zatímco publikum vidí snímky v původním okně."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "message-square-text",
       "title": "Obrázky, komentáře a hledání a nahrazování",
-      "text": "Přidávejte komentáře ke snímkům, hledejte a nahrazujte text v celé prezentaci. Panel obrázku má příkaz **Odstranit pozadí**, jehož volba Odstranit jedním kliknutím rozpozná motiv pomocí U²-Net, modelu AI běžícího na vašem zařízení (asi 5 MB se jednou stáhne z webu GladOffice). **Upravit obrázek** otevře [editor obrázků](apps/image) nad snímkem."
+      "text": "Přidávejte komentáře ke snímkům, hledejte a nahrazujte text v celé prezentaci. Panel obrázku má příkaz **Odstranit pozadí**, jehož volba Odstranit jedním kliknutím rozpozná motiv pomocí U²-Net, modelu AI běžícího na vašem zařízení (asi 5 nebo 7 MB se jednou stáhne z webu GladOffice). **Upravit obrázek** otevře [editor obrázků](apps/image) nad snímkem."
     },
     {
       "glyph": "shield-check",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Vyžaduje zobrazení předvádějícího dvě obrazovky?",
-      "a": "Ne, ale je pro ně navržené. Pohled publika se otevře ve vlastním okně, které přetáhnete na projektor a klávesou F přepnete na celou obrazovku."
+      "a": "Ne, ale je pro ně navržené. Poznámky se otevřou v novém okně. Přesuňte původní okno na projektor a klávesou F tam přepněte na celou obrazovku."
     },
     {
       "q": "Mohou diváci do snímku zadávat čísla?",

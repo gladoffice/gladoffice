@@ -21,6 +21,33 @@ it('links Word endnotes to their lowercase Roman labels in HTML', async () => {
   expect(html).toContain('Cell with a footnote<sup id="ref-6"><a href="#note-6">6</a></sup>')
 })
 
+it('a fenced block of Markdown comes back from Word as it was, indentation too', async () => {
+  const at = (name: string) => join(dir, name)
+  const dir = tempDir()
+  const code = 'def f():\n    if a < b:\n\n\n        return "x"'
+  writeFileSync(at('in.md'), `Before\n\n\`\`\`python\n${code}\n\`\`\`\n\nAfter\n`)
+  for (const [from, to] of [
+    ['in.md', 'a.docx'],
+    ['a.docx', 'out.md'],
+  ] as const)
+    expect(
+      (await run(['convert', at(from), '--to', to.split('.')[1]!, '--out', at(to)])).code,
+    ).toBe(0)
+  // Word has no place for the language
+  expect(readFileSync(at('out.md'), 'utf8')).toBe(`Before\n\n\`\`\`\n${code}\n\`\`\`\n\nAfter\n`)
+})
+
+it('the footnotes of Markdown come back from Word as they were', async () => {
+  const dir = tempDir()
+  const at = (name: string) => join(dir, name)
+  const text =
+    'See[^1] the *plan*[^2].\n\nEnd\n\n[^1]: 2019\\. First\n\n    \\- Second\n[^2]: https://example.com/a\n'
+  writeFileSync(at('in.md'), text)
+  expect((await run(['convert', at('in.md'), '--to', 'docx', '--out', at('a.docx')])).code).toBe(0)
+  expect((await run(['convert', at('a.docx'), '--to', 'md', '--out', at('out.md')])).code).toBe(0)
+  expect(readFileSync(at('out.md'), 'utf8')).toBe(text)
+})
+
 /** The notes fixture with note 1's mark deleted by Track Changes, note 3's hidden, and hidden text. */
 function reviewed(): string {
   const zip = unzipSync(
@@ -250,4 +277,132 @@ it("a photo's camera data stays out of the HTML", async () => {
   expect(result.code, result.stdout).toBe(0)
   const url = /data:image\/jpeg;base64,[\w+/=]+/.exec(readFileSync(out, 'utf8'))![0]
   expect(jpegMetadata(dataUrlBytes(url))).toBeNull()
+})
+
+async function linkedWord(name: string, part: string, change: (xml: string) => string) {
+  const zip = unzipSync(readFileSync(join(__dirname, '../../../fixtures/docs', name + '.docx')))
+  const rels = 'word/_rels/' + part + '.xml.rels'
+  const xml = 'word/' + part + '.xml'
+  zip[xml] = strToU8(change(strFromU8(zip[xml]!)))
+  zip[rels] = strToU8(
+    strFromU8(zip[rels]!)
+      .replace(/\/>$/, '></Relationships>')
+      .replace(
+        '</Relationships>',
+        '<Relationship Id="click" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.org/ref" TargetMode="External"/></Relationships>',
+      ),
+  )
+  const input = join(tempDir(), 'links.docx')
+  writeFileSync(input, zipSync(zip))
+  const result: Record<string, string> = {}
+  for (const to of ['html', 'md', 'epub']) {
+    const out = input + '.' + to
+    expect((await run(['convert', input, '--to', to, '--out', out])).code).toBe(0)
+    result[to] =
+      to === 'epub'
+        ? Object.entries(unzipSync(readFileSync(out)))
+            .filter(([key]) => key.endsWith('.xhtml'))
+            .map(([, bytes]) => strFromU8(bytes))
+            .join('')
+        : readFileSync(out, 'utf8')
+  }
+  return result
+}
+it('exports links and emphasis across note paragraphs', async () => {
+  for (const kind of ['footnote', 'endnote']) {
+    const result = await linkedWord('12-footnotes-endnotes', kind + 's', (xml) =>
+      xml.replace(
+        new RegExp('(<w:' + kind + ' w:id="1"[^>]*>)[\\s\\S]*?</w:' + kind + '>'),
+        '$1<w:p><w:hyperlink r:id="click"><w:r><w:rPr><w:b/></w:rPr><w:t>Example</w:t></w:r></w:hyperlink></w:p><w:p><w:r><w:rPr><w:i/></w:rPr><w:t>Mo</w:t></w:r><w:r><w:rPr><w:i/></w:rPr><w:t xml:space="preserve">re </w:t></w:r><w:r><w:t>words</w:t></w:r></w:p></w:' +
+          kind +
+          '>',
+      ),
+    )
+    for (const html of [result.html!, result.epub!])
+      expect(html.match(/href="https:\/\/example.org\/ref"[^>]*>.*?More/s)?.[0]).toMatch(
+        /<strong>Example<\/strong>.*<br.*<em>More/s,
+      )
+    expect(result.md).toContain('[**Example**](https://example.org/ref)\n\n    *More* words')
+  }
+})
+it('exports clickable Word pictures', async () => {
+  for (const [name, tag] of [
+    ['06-images-inline', 'wp:docPr'],
+    ['07-images-floating', 'pic:cNvPr'],
+    ['06-images-inline', ''],
+  ] as const) {
+    const result = await linkedWord(name, 'document', (xml) =>
+      tag
+        ? xml.replace(
+            new RegExp('(<' + tag + ' [^>]*)/>'),
+            '$1><a:hlinkClick r:id="click"/></' + tag + '>',
+          )
+        : xml.replace(
+            /<w:r>(?:(?!<\/w:r>)[\s\S])*?<w:drawing>[\s\S]*?<\/w:r>/,
+            '<w:hyperlink r:id="click">$&</w:hyperlink>',
+          ),
+    )
+    for (const html of [result.html!, result.epub!])
+      expect(html.match(/<a [^>]*href="https:\/\/example.org\/ref"[^>]*><img/)?.[0]).toContain(
+        'target="_blank" rel="noopener noreferrer"',
+      )
+    expect(result.md?.includes('](https://example.org/ref)')).toBe(true)
+  }
+})
+
+it('exports Word grid positions, field links and direction', async () => {
+  const para = (text: string) => `<w:p><w:pPr><w:bidi/></w:pPr><w:r><w:t>${text}</w:t></w:r></w:p>`
+  const cell = (text: string, props = '') => `<w:tc><w:tcPr>${props}</w:tcPr>${para(text)}</w:tc>`
+  const field = (href: string) =>
+    `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> HYPERLINK &quot;${href}&quot; </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>Invoice</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>`
+  const result = await linkedWord('12-footnotes-endnotes', 'document', (xml) =>
+    xml.replace(
+      /<w:body>[\s\S]*?<\/w:body>/,
+      `<w:body>${para('Intro')}<w:tbl><w:tblPr><w:bidiVisual/></w:tblPr>
+  <w:tblGrid>${'<w:gridCol w:w="2000"/>'.repeat(3)}</w:tblGrid>
+  <w:tr>${cell('A', '<w:gridSpan w:val="2"/><w:vMerge w:val="restart"/>')}${cell('100')}</w:tr>
+  <w:tr>${cell('', '<w:gridSpan w:val="2"/><w:vMerge/>')}${cell('300')}</w:tr>
+  <w:tr><w:trPr><w:gridBefore w:val="2"/></w:trPr>${cell('400')}</w:tr>
+  <w:tr><w:tc><w:p>${field('https://example.org/file')}${field('javascript:bad')}</w:p></w:tc>${cell('B')}${cell('C')}</w:tr></w:tbl></w:body>`,
+    ),
+  )
+  for (const html of [result.html!, result.epub!]) {
+    for (const attr of [
+      'colspan="2"',
+      'rowspan="2"',
+      '<table dir="rtl"',
+      '<p dir="rtl"',
+      'href="https://example.org/file"',
+    ])
+      expect.soft(html.includes(attr), attr).toBe(true)
+    expect.soft(html).toMatch(/<td[^>]*dir="rtl"/)
+  }
+  for (const text of Object.values(result)) expect(text).not.toContain('javascript:')
+  expect.soft(result.md).toContain('[Invoice](https://example.org/file)')
+  for (const n of ['300', '400']) expect.soft(result.md).toMatch(new RegExp('\\| *\\| *\\| *' + n))
+})
+
+async function throughWord(source: string) {
+  const dir = tempDir()
+  const input = join(dir, 'input.md')
+  const word = join(dir, 'draft.docx')
+  const output = join(dir, 'output.md')
+  writeFileSync(input, source)
+  expect((await run(['convert', input, '--to', 'docx', '--out', word])).code).toBe(0)
+  expect((await run(['convert', word, '--to', 'md', '--out', output])).code).toBe(0)
+  return readFileSync(output, 'utf8').trim()
+}
+
+it('table links and badge destinations survive Word', async () => {
+  const text = await throughWord(
+    '| [![Meter](https://meter.example/icon.svg)](https://meter.example/live) |\n| --- |\n| [Manual](https://meter.example/help) |',
+  )
+  expect(text).toContain('Meter')
+  expect(text).toContain('](https://meter.example/live)')
+  expect(text).toContain('[Manual](https://meter.example/help)')
+})
+
+it('inline code keeps its text and enclosing link through Word', async () => {
+  const text = 'Try `a_b` or [`x<y`](https://meter.example/api) and **`z`**.'
+  expect(await throughWord(text)).toBe(text)
 })

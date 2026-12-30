@@ -357,6 +357,7 @@ export default {
   truncated: 'Ten plik jest uszkodzony: brakuje części obrazu.',
   savedFlat:
     'Zapisano jako jeden spłaszczony obraz: tylko plik PSD lub .gladimage zachowuje warstwy.',
+  savedAdjustments: 'Te warstwy dopasowania zapisano w pliku PSD jako piksele: {layers}',
   rawNoPreview: 'Ten plik RAW z aparatu nie zawiera podglądu do otwarcia.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Konwersja zbiorcza',

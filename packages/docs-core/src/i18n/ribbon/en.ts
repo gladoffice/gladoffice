@@ -646,6 +646,8 @@ export const en = {
     'No headings (Heading 1-6) in the document, cannot build a table of contents.',
   ribbonTocNotFound:
     'No table of contents field to update; insert one with the "Table of Contents" button first.',
+  ribbonTocFieldUnread:
+    'The table was not updated: the bookmark or levels its field names could not be read.',
   ribbonTocFieldLabel: 'TOC field',
   ribbonIndexFieldLabel: 'Index field',
   ribbonFootnote: 'Insert Footnote',
@@ -817,6 +819,16 @@ export const en = {
   ribbonAcceptTip: 'Accept changes ({count} total)',
   ribbonAcceptOne: 'Accept This Change',
   ribbonAcceptAll: 'Accept All Changes',
+  ribbonAlsoIn: 'Also in: {places}',
+  ribbonAlsoHeaders: 'headers',
+  ribbonAlsoFooters: 'footers',
+  ribbonAlsoFootnotes: 'footnotes',
+  ribbonAlsoEndnotes: 'endnotes',
+  ribbonAlsoComments: 'comments',
+  ribbonAlsoBody: 'text boxes, tables and sections',
+  ribbonAlsoStyles: 'styles',
+  ribbonAlsoLists: 'list definitions',
+  ribbonAlsoBlocks: 'building blocks',
   ribbonReject: 'Reject',
   ribbonRejectTip: 'Reject changes ({count} total)',
   ribbonRejectOne: 'Reject This Change',
@@ -947,6 +959,11 @@ export const en = {
   ribbonSelectCell: 'Select Cell',
   ribbonRowHeightIs: 'Row height is',
   ribbonReadOnlyEdit: 'The document is read-only; tables cannot be changed',
+  ribbonNestedUntracked: 'Track Changes does not record edits in nested tables.',
+  ribbonCellLocked:
+    'This table cell cannot be edited here, because it holds another table or tracked changes. Tracked changes can be accepted or rejected first.',
+  ribbonCellMarks:
+    'This table cell cannot be edited here, because it holds a footnote mark, an equation or a phonetic guide.',
   ribbonEditPictureInTab: 'Edit image in a new tab',
   ribbonEditInSvgVector: 'Edit in the SVG Vector editor',
   ribbonOpenInNewTab: 'Open in a new tab',

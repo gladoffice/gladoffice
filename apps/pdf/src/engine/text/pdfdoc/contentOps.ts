@@ -125,9 +125,3 @@ export function parseOps(content: string): ContentOp[] {
   }
   return ops;
 }
-
-/** Operators that show text. */
-export const TEXT_SHOWING = new Set(['Tj', 'TJ', "'", '"']);
-
-/** Path-painting operators, all of which also end the current path. */
-export const PATH_PAINTING = new Set(['S', 's', 'f', 'F', 'f*', 'B', 'B*', 'b', 'b*', 'n']);

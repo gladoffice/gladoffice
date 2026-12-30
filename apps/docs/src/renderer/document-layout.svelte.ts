@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { MARKUP_AREA_W, type MarginHandlers } from '@gladoffice/docs-core/editor/margin-annotations'
+import type { MarginHandlers } from '@gladoffice/docs-core/editor/margin-annotations'
 import { twipsToPx } from './units'
-import { type ZoomFitMode, clampDocsZoom } from './wheel-zoom'
+import { createDocumentZoom } from './document-zoom.svelte'
 import { untrack } from 'svelte'
 import {
   resolveNoteStyle,
@@ -31,15 +31,18 @@ import {
   tableRowFlags,
   type BlockBox,
   type PageSlice,
+  type NoteFlow,
   type PageNoteItem,
+  runOnNotes,
   pageAt,
   sectionColumns,
   sectionVertical,
   type SectionGeom,
   measureBlocks,
-  liveSections,
+  hfVariantOf,
+  offsetsInBlock,
+  sectionFirstPages,
   type SliceOutputs,
-  assignSections,
   sliceWithLineSplit,
   sectionGeoms,
   markPagesBefore,
@@ -47,33 +50,19 @@ import {
 } from '@gladoffice/docs-core/pagination'
 import { hfPhantomSpec, hfLayoutResolved } from './hf-phantom'
 import { hfReservedHeightPx } from '@gladoffice/docs-core/editor/hf-dom'
-import { type HfSectionState, resolveHf } from './hf-sections'
 import type { HfView } from './doc-state'
 import { paraPaginationMeta, tableBreakBefore } from '@gladoffice/docs-core/editor/para-flags'
+import { createNoteMarks } from './note-marks'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
+import { shownNoteText } from '@gladoffice/docs-core/editor/left-out'
 import type { PaginationContext } from './pagination-controller'
-import { sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
+import { sectionAt } from '@gladoffice/docs-core/editor/sections-in-text'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentActions } from './document-actions.svelte'
 import type { DocumentControllerOptions } from './document-controller.svelte'
-
-function blockNoteScanRuns(b: Block): NonNullable<Block['runs']> {
-  const out: NonNullable<Block['runs']> = []
-  if (b.runs) out.push(...b.runs)
-  const walkTable = (table: NonNullable<Block['table']> | undefined): void => {
-    for (const row of table?.rows ?? []) {
-      for (const cell of row) {
-        for (const p of cell.richParas ?? []) out.push(...p.runs)
-        for (const nested of cell.nestedTables ?? []) walkTable(nested)
-      }
-    }
-  }
-  if (b.table) walkTable(b.table)
-  return out
-}
 
 /** what this part reads from parts of the controller created after it, read on use */
 interface DocumentLayoutLate {
@@ -102,7 +91,6 @@ export function createDocumentLayout(
     setLayoutFields,
   } = panels
   const {
-    setZoom,
     scrollContainerRef,
     setPageInfo,
     setLastPageNo,
@@ -112,128 +100,7 @@ export function createDocumentLayout(
     setCaretPageNo,
   } = st
   const { editor } = ed
-  const markupExtra = $derived.by(() => {
-    void [panels.comments, panels.revisionDisplay]
-    return (() =>
-      panels.revisionDisplay !== 'simple' && panels.comments.some((c) => !c.parentId && !c.done)
-        ? MARKUP_AREA_W
-        : 0)()
-  })
-
-  const rawFitWidth = $derived.by(() => {
-    void [st.section, markupExtra]
-    return () => {
-      if (!st.section) return null
-      const scroller = options.root()?.querySelector('.editor-scroll')
-      if (!scroller) return null
-      return ((scroller.clientWidth - 48) / (twipsToPx(st.section.pageWidth) + markupExtra)) * 100
-    }
-  })
-
-  const lastFitRef: { current: { mode: ZoomFitMode; value: number } | null } = { current: null }
-
-  const zoomLiveRef = { current: untrack(() => st.zoom) }
-
-  $effect(() => {
-    void [st.zoom]
-    return untrack(() => {
-      zoomLiveRef.current = st.zoom
-    })
-  })
-
-  const fitZoomFor = $derived.by(() => {
-    void [st.section, markupExtra]
-    return (mode: ZoomFitMode): number | null => {
-      if (!st.section) return null
-      const scroller = options.root()?.querySelector('.editor-scroll')
-      if (!scroller) return null
-      const pad = 48
-      const wFit =
-        ((scroller.clientWidth - pad) / (twipsToPx(st.section.pageWidth) + markupExtra)) * 100
-      const hFit = ((scroller.clientHeight - pad) / twipsToPx(st.section.pageHeight)) * 100
-      const textW = twipsToPx(st.section.pageWidth - st.section.marginLeft - st.section.marginRight)
-      const tFit = ((scroller.clientWidth - pad) / (textW + markupExtra)) * 100
-      // whole page = the entire page visible, so it must fit both dimensions;
-      // floor, not round: rounding up would push the page past the pane edge
-      const next = mode === 'width' ? wFit : mode === 'text' ? tFit : Math.min(wFit, hFit)
-      return clampDocsZoom(Math.floor(next))
-    }
-  })
-
-  const zoomFit = $derived.by(() => {
-    void [fitZoomFor]
-    return (mode: ZoomFitMode) => {
-      const applied = fitZoomFor(mode)
-      if (applied == null) return
-      lastFitRef.current = { mode, value: applied }
-      setZoom(applied)
-    }
-  })
-
-  $effect(() => {
-    void [st.doc, zoomFit, rawFitWidth]
-    return untrack(() => {
-      const el = options.root()?.querySelector('.editor-scroll')
-      if (!st.doc || !el) return
-      let lastWidth = -1
-      const ro = new ResizeObserver(() => {
-        const raw = rawFitWidth()
-        if (raw == null) return
-        const widthChanged = el.clientWidth !== lastWidth
-        lastWidth = el.clientWidth
-        const lf = lastFitRef.current
-        if (lf != null && Math.abs(zoomLiveRef.current - lf.value) <= 0.5) {
-          zoomFit(lf.mode) // fit mode: follow the container in the user's chosen fit
-          return
-        }
-        // The overflow test uses the uncapped ratio: a manual zoom that still
-        // fits (or is smaller than fit) is the user's choice and must be kept.
-        // A height-only change (a classic horizontal scrollbar appearing for the
-        // zoomed-in page) must not clamp a zoom the user just chose.
-        if (!widthChanged || zoomLiveRef.current <= raw + 0.5) return
-        zoomFit('width')
-      })
-      ro.observe(el)
-      return () => ro.disconnect()
-    })
-  })
-
-  $effect(() => {
-    void [st.doc, markupExtra, rawFitWidth, zoomFit]
-    return untrack(() => {
-      if (!st.doc) return
-      const raw = rawFitWidth()
-      if (raw == null) return
-      const lf = lastFitRef.current
-      if (lf != null && Math.abs(zoomLiveRef.current - lf.value) <= 0.5) zoomFit(lf.mode)
-      else if (zoomLiveRef.current > raw + 0.5) zoomFit('width')
-    })
-  })
-
-  const preReadZoomRef: {
-    current: {
-      zoom: number
-      fit: { mode: ZoomFitMode; value: number } | null
-    } | null
-  } = { current: null }
-
-  $effect(() => {
-    void [st.readMode]
-    return untrack(() => {
-      if (st.readMode) {
-        preReadZoomRef.current = { zoom: zoomLiveRef.current, fit: lastFitRef.current }
-        lastFitRef.current = null
-        zoomLiveRef.current = 100
-        setZoom(100)
-      } else if (preReadZoomRef.current) {
-        const prev = preReadZoomRef.current
-        preReadZoomRef.current = null
-        lastFitRef.current = prev.fit
-        zoomLiveRef.current = prev.zoom
-        setZoom(prev.zoom)
-      }
-    })
-  })
+  const zoom = createDocumentZoom(options, panels, st)
 
   const noteStyleOf = $derived.by(() => {
     void [st.doc]
@@ -258,7 +125,7 @@ export function createDocumentLayout(
   })
 
   const noteRenderInfoOf = $derived.by(() => {
-    void [st.doc, panels.footnotes, panels.endnotes, noteStyleOf]
+    void [st.doc, panels.footnotes, panels.endnotes, noteStyleOf, noteFlows]
     return (() => {
       const cache = new Map<
         string,
@@ -271,18 +138,21 @@ export function createDocumentLayout(
           spaceAfterPx: number
           indentLeftPx?: number
           indentFirstLinePx?: number
+          flow?: NoteFlow
+          lineEndsPx?: number[]
         }
       >()
       return (fn: NoteInfo | undefined, no: number, sec: SectionSettings, kind: NoteKind) => {
-        const contentW = twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight)
-        const key = `${kind}|${fn?.id ?? ''}|${no}|${Math.round(contentW)}|${fn?.styleId ?? ''}|${fn?.text ?? ''}`
+        const flow = noteFlows.get(sec)
+        const contentW = flow?.linePx ?? twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight)
+        const text = fn ? shownNoteText(fn) : ''
+        const key = `${kind}|${fn?.id ?? ''}|${no}|${flow?.mode ?? ''}${Math.round(contentW)}|${fn?.styleId ?? ''}|${text}`
         let v = cache.get(key)
         if (!v) {
           const style = noteStyleOf(fn)
           const spaceBeforePx = twipsToPx(style.spaceBeforeTwips ?? 0)
           const spaceAfterPx = twipsToPx(style.spaceAfterTwips ?? 0)
-          const eaFactor =
-            st.doc && fn?.text && textHasCjk(fn.text) ? docLineFactor(st.doc.parsed, true) : 0
+          const eaFactor = st.doc && textHasCjk(text) ? docLineFactor(st.doc.parsed, true) : 0
           const lineHeightPx = noteLineHeightPx(sec.docGrid, style, eaFactor)
           const fontSizePt = style.sizeHalfPoints ? style.sizeHalfPoints / 2 : 10
           const fontFamily = style.fontFamily ? cssFontFamily(style.fontFamily) : undefined
@@ -292,11 +162,13 @@ export function createDocumentLayout(
               ? { indentFirstLinePx: twipsToPx(style.indentFirstLineTwips) }
               : {}),
           }
+          const lineEndsPx: number[] = []
           const height =
             measureNoteHeightDom(
               {
                 no,
-                text: fn?.text ?? '',
+                text,
+                flow,
                 spaceBeforePx,
                 spaceAfterPx,
                 ...indent,
@@ -308,15 +180,9 @@ export function createDocumentLayout(
               lineHeightPx,
               fontSizePt,
               fontFamily,
+              lineEndsPx,
             ) ??
-            estimateFootnoteHeight(
-              fn?.text ?? '',
-              contentW,
-              sec.docGrid,
-              undefined,
-              style,
-              fn?.richParas,
-            )
+            estimateFootnoteHeight(text, contentW, sec.docGrid, undefined, style, fn?.richParas)
           v = {
             height,
             lineHeightPx,
@@ -325,6 +191,7 @@ export function createDocumentLayout(
             spaceAfterPx,
             ...indent,
             ...(fontFamily ? { fontFamily } : {}),
+            ...(flow ? { flow, lineEndsPx } : {}),
           }
           cache.set(key, v)
         }
@@ -335,44 +202,62 @@ export function createDocumentLayout(
     })()
   })
 
+  const { marked, footnoteIdsOf, sectionOf } = createNoteMarks(editor, () => blockByDocxIndex, hf)
+
   const noteNo = $derived.by(() => {
     void [st.doc]
-    return (kind: 'footnote' | 'endnote', id: string, index: number): number =>
-      st.doc?.parsed.noteNumbers?.[`${kind}:${id}`] ?? index + 1
+    return (kind: 'footnote' | 'endnote', id: string, index: number): number => {
+      const mark = marked().get(`${kind}:${id}`)
+      return mark && mark.attrs.mark === null
+        ? Number(mark.attrs.num)
+        : (st.doc?.parsed.noteNumbers?.[`${kind}:${id}`] ?? index + 1)
+    }
   })
 
+  // text, so that a keystroke which leaves the marks alone redraws no note
+  const markedNotes = $derived.by(() => {
+    void st.docVersion
+    return [...marked().keys()].join(' ')
+  })
+  /** the notes of a kind that are marked in the text now, in its order */
+  const notesInOrder = (kind: NoteKind): NoteInfo[] => {
+    const notes = new Map(panels[`${kind}s`].map((note) => [`${kind}:${note.id}`, note]))
+    return markedNotes.split(' ').flatMap((key) => notes.get(key) ?? [])
+  }
+
+  const sectionSettingsOf = (el: HTMLElement | undefined) =>
+    hf.hfSections[sectionOf(el)]?.settings ?? st.section
+
   const footnoteBandsOf = $derived.by(() => {
-    void [panels.footnotes, st.sections, st.section, noteRenderInfoOf, noteNo]
-    return (b: Block): Array<{ heightPx: number }> => {
-      const runs = blockNoteScanRuns(b)
-      if (runs.length === 0 || panels.footnotes.length === 0) return []
-      const noOf = new Map(panels.footnotes.map((f, i) => [f.id, noteNo('footnote', f.id, i)]))
-      const bands: Array<{ heightPx: number }> = []
-      for (const run of runs) {
-        if (run.noteRef?.kind !== 'footnote') continue
-        const sec =
-          st.sections.find((s) => (b.docxIndex ?? 0) <= s.lastBlockIndex)?.settings ?? st.section
-        if (!sec) continue
-        const fn = panels.footnotes.find((f) => f.id === run.noteRef!.id)
-        bands.push({
-          heightPx: noteRenderInfoOf(fn, noOf.get(run.noteRef!.id) ?? 0, sec, 'footnote').height,
-        })
-      }
+    void [panels.footnotes, hf.hfSections, st.section, noteRenderInfoOf, noteNo, blockByDocxIndex]
+    return (ids: string[], sec: SectionSettings) => {
       // the once-per-page separator is charged by the pagination engine, not per block
-      return bands
+      return ids.map((id) => {
+        const index = panels.footnotes.findIndex((f) => f.id === id)
+        const no = index < 0 ? 0 : noteNo('footnote', id, index)
+        const { height, lineEndsPx } = noteRenderInfoOf(
+          panels.footnotes[index],
+          no,
+          sec,
+          'footnote',
+        )
+        const ends = lineEndsPx && [0, ...lineEndsPx, height]
+        const linePx = ends && Math.max(...ends.slice(1).map((end, i) => end - ends[i]))
+        return { heightPx: height, linePx }
+      })
     }
   })
 
   const gridPitchPt = $derived.by(() => {
-    void [st.sections]
-    return (() => docGridPitchPt(st.sections))()
+    void [hf.hfSections]
+    return (() => docGridPitchPt(hf.hfSections))()
   })
 
   const mixedGridPitchPt = $derived.by(() => {
-    void [st.sections, gridPitchPt]
+    void [hf.hfSections, gridPitchPt]
     return (() => {
       if (gridPitchPt != null) return null
-      for (const s of st.sections) {
+      for (const s of hf.hfSections) {
         const p = sectionGridPitchPt(s)
         if (p != null) return p
       }
@@ -381,8 +266,8 @@ export function createDocumentLayout(
   })
 
   const charSpacePt = $derived.by(() => {
-    void [st.sections]
-    return (() => docCharSpacePt(st.sections))()
+    void [hf.hfSections]
+    return (() => docCharSpacePt(hf.hfSections))()
   })
 
   const hfPhantom = $derived.by(() => {
@@ -435,14 +320,18 @@ export function createDocumentLayout(
     st.section ? effectiveBottomPx(st.section, singleHfPx.footerPx) : 0,
   )
 
-  const canvasSection = $derived(st.sections[0]?.settings ?? st.section)
+  const canvasSection = $derived(hf.hfSections[0]?.settings ?? st.section)
 
   const canvasBox = $derived(canvasSection ? sectionPageBox(canvasSection) : null)
 
   // The canvas starts on page one, whose header can differ from later pages.
   const canvasTop = $derived(
     st.section
-      ? canvasContentTopPx(st.sections, st.section, singleHfPx.firstHeaderPx ?? singleHfPx.headerPx)
+      ? canvasContentTopPx(
+          hf.hfSections,
+          st.section,
+          singleHfPx.firstHeaderPx ?? singleHfPx.headerPx,
+        )
       : 0,
   )
 
@@ -465,13 +354,11 @@ export function createDocumentLayout(
   const hfHeightsOf = $derived.by(() => {
     void [hf.hfState, hfPhantom, st.titlePg, panels.hfMeasureEpoch]
     return (secs: SectionInfo[]): SectionHfHeights[] => {
-      // pending section breaks make `secs` differ from the saved list: resolve against them
-      const liveState: HfSectionState = { ...hf.hfState, sections: secs }
       return secs.map((s, i) => {
         const set = s.settings
         const contentW = twipsToPx(set.pageWidth - set.marginLeft - set.marginRight)
         const strip = (kind: 'header' | 'footer', variant: HfView) =>
-          hfLayoutResolved(kind, resolveHf(liveState, i, kind, variant), hfPhantom)
+          hfLayoutResolved(kind, hf.hfResolveAt(i, kind, variant), hfPhantom)
         const pick = (kind: 'header' | 'footer') => strip(kind, 'default').value
         const imagesOf = (kind: 'header' | 'footer') => strip(kind, 'default').images
         // titlePg first-page variant: the section's first page renders these
@@ -529,16 +416,12 @@ export function createDocumentLayout(
     })()
   })
 
-  const blockMetaOf = $derived.by(() => {
-    void [st.doc, blockByDocxIndex, defaultParaStyle, footnoteBandsOf]
-    return (docxIndex: number): BlockMeta | undefined => {
-      const b = blockByDocxIndex.get(docxIndex)
-      if (!b) return undefined
+  /** what the file says of a block and its styles, read once: every pass asks it of every block,
+   *  of a table several times, and the file stays as it is until another is opened or saved */
+  const readMetaOf = $derived.by(() => {
+    void [st.doc, blockByDocxIndex, defaultParaStyle]
+    const read = (b: Block): BlockMeta | undefined => {
       if (b.type === 'table') {
-        // notes referenced inside cells reserve their page-bottom area like a
-        // paragraph's: the slicer charges them to the rows holding the marks
-        const fnBands = footnoteBandsOf(b)
-        const fnExtra = fnBands.reduce((s, band) => s + band.heightPx, 0)
         const styleKeepNext = (id: string) =>
           st.doc?.parsed.styles.get(id)?.display?.keepNext === true
         const xml = b.originalXml ?? ''
@@ -549,24 +432,43 @@ export function createDocumentLayout(
         const breakBefore = tableBreakBefore(b.table, (id) =>
           id ? st.doc?.parsed.styles.get(id)?.display : defaultParaStyle?.display,
         )
-        if (!flagged && fnExtra === 0 && !modern && !breakBefore) return undefined
+        if (!flagged && !modern && !breakBefore) return undefined
         return {
           ...(breakBefore ? { breakBefore: true } : {}),
           ...(flagged ? { tableRowFlags: tableRowFlags(xml, styleKeepNext) } : {}),
           ...(modern ? { modernTableHeaders: true } : {}),
-          ...(fnExtra > 0 ? { footnoteExtraPx: fnExtra, footnoteBands: fnBands } : {}),
         }
       }
       const styleDisplay = (b.styleId ? st.doc?.parsed.styles.get(b.styleId) : defaultParaStyle)
         ?.display
-      const flags = paraPaginationMeta(b.format, styleDisplay, b.type !== 'paragraph')
-      const fnBands = footnoteBandsOf(b)
-      const fnExtra = fnBands.reduce((s, band) => s + band.heightPx, 0)
-      if (!flags && fnExtra === 0) return undefined
-      return {
-        ...flags,
-        ...(fnExtra > 0 ? { footnoteExtraPx: fnExtra, footnoteBands: fnBands } : {}),
-      }
+      return paraPaginationMeta(b.format, styleDisplay, b.type !== 'paragraph')
+    }
+    const known = new Map<Block, BlockMeta | undefined>()
+    return (docxIndex: number | undefined): BlockMeta | undefined => {
+      const b = docxIndex === undefined ? undefined : blockByDocxIndex.get(docxIndex)
+      if (b && !known.has(b)) known.set(b, read(b))
+      return b && known.get(b)
+    }
+  })
+
+  const blockMetaOf = $derived.by(() => {
+    void [readMetaOf, footnoteBandsOf]
+    const known = new WeakMap<string[], { sec: SectionSettings; meta: BlockMeta }>()
+    return (docxIndex: number | undefined, el?: HTMLElement): BlockMeta | undefined => {
+      const meta = readMetaOf(docxIndex)
+      if (!panels.footnotes.length) return meta
+      const ids = footnoteIdsOf(docxIndex, el)
+      const sec = ids.length > 0 && sectionSettingsOf(el)
+      if (!sec) return meta
+      const hit = known.get(ids)
+      if (hit?.sec === sec) return hit.meta
+      // notes referenced inside cells reserve their page-bottom area like a
+      // paragraph's: the slicer charges them to the rows holding the marks
+      const footnoteBands = footnoteBandsOf(ids, sec)
+      const footnoteExtraPx = footnoteBands.reduce((s, band) => s + band.heightPx, 0)
+      const result = { ...meta, footnoteExtraPx, footnoteBands }
+      known.set(ids, { sec, meta: result })
+      return result
     }
   })
 
@@ -575,7 +477,7 @@ export function createDocumentLayout(
       st.doc,
       blockByDocxIndex,
       panels.footnotes,
-      st.sections,
+      hf.hfSections,
       st.section,
       noteRenderInfoOf,
       noteNo,
@@ -585,16 +487,10 @@ export function createDocumentLayout(
       if (!st.doc || panels.footnotes.length === 0 || !st.section) return out
       const noOf = new Map(panels.footnotes.map((f, i) => [f.id, noteNo('footnote', f.id, i)]))
       for (const b of blocks) {
-        if (b.docxIndex === undefined) continue
-        const pb = blockByDocxIndex.get(b.docxIndex)
-        if (!pb) continue
-        const ids = blockNoteScanRuns(pb)
-          .filter((r) => r.noteRef?.kind === 'footnote')
-          .map((r) => r.noteRef!.id)
-        if (ids.length === 0) continue
+        const ids = footnoteIdsOf(b.docxIndex, b.el)
+        const sec = ids.length > 0 && sectionSettingsOf(b.el)
+        if (!sec) continue
         const blockPage = pageAt(slices, b.top + 0.5) - 1
-        const sec =
-          st.sections.find((s) => b.docxIndex! <= s.lastBlockIndex)?.settings ?? st.section
         for (let ri = 0; ri < ids.length; ri++) {
           const id = ids[ri]
           const fn = panels.footnotes.find((f) => f.id === id)
@@ -610,46 +506,32 @@ export function createDocumentLayout(
           out[page]?.push({
             no: noOf.get(id) ?? 0,
             id,
-            text: fn.text,
+            text: shownNoteText(fn),
             ...(fn.richParas ? { richParas: fn.richParas } : {}),
             ...(fn.noRefMark ? { noRefMark: true as const } : {}),
-            height: info.height,
-            spaceBeforePx: info.spaceBeforePx,
-            spaceAfterPx: info.spaceAfterPx,
-            lineHeightPx: info.lineHeightPx,
-            fontSizePt: info.fontSizePt,
-            ...(info.fontFamily ? { fontFamily: info.fontFamily } : {}),
-            ...(info.indentLeftPx ? { indentLeftPx: info.indentLeftPx } : {}),
-            ...(info.indentFirstLinePx ? { indentFirstLinePx: info.indentFirstLinePx } : {}),
+            ...info,
           })
         }
       }
-      return out
+      return runOnNotes(out, slices)
     }
   })
 
   const endnoteItems = $derived.by<PageNoteItem[]>(() => {
-    void [panels.endnotes, st.sections, st.section, noteRenderInfoOf, noteNo]
+    void [panels.endnotes, hf.hfSections, st.section, noteRenderInfoOf, noteNo]
     return (() => {
       if (!st.section || panels.endnotes.length === 0) return []
-      const sec = st.sections[st.sections.length - 1]?.settings ?? st.section
-      return panels.endnotes.map((n, i) => {
+      const sec = hf.hfSections[hf.hfSections.length - 1]?.settings ?? st.section
+      return notesInOrder('endnote').map((n, i) => {
         const no = noteNo('endnote', n.id, i)
         const info = noteRenderInfoOf(n, no, sec, 'endnote')
         return {
           no,
           id: n.id,
-          text: n.text,
+          text: shownNoteText(n),
           ...(n.richParas ? { richParas: n.richParas } : {}),
           ...(n.noRefMark ? { noRefMark: true as const } : {}),
-          height: info.height,
-          spaceBeforePx: info.spaceBeforePx,
-          spaceAfterPx: info.spaceAfterPx,
-          lineHeightPx: info.lineHeightPx,
-          fontSizePt: info.fontSizePt,
-          ...(info.fontFamily ? { fontFamily: info.fontFamily } : {}),
-          ...(info.indentLeftPx ? { indentLeftPx: info.indentLeftPx } : {}),
-          ...(info.indentFirstLinePx ? { indentFirstLinePx: info.indentFirstLinePx } : {}),
+          ...info,
         }
       })
     })()
@@ -660,19 +542,30 @@ export function createDocumentLayout(
   // whole flow balanced the columns across every page at once, so a
   // two-page document's column 1 ran past page 1's bottom (docs/spec/docs-columns.md)
   const colMode = $derived.by<'none' | 'mixed'>(() => {
-    void [st.sections]
-    return (() => (st.sections.some((s) => sectionColumns(s) > 1) ? 'mixed' : 'none'))()
+    void [hf.hfSections]
+    return (() => (hf.hfSections.some((s) => sectionColumns(s) > 1) ? 'mixed' : 'none'))()
   })
 
   const hasVAlign = $derived.by(() => {
-    void [st.sections]
+    void [hf.hfSections]
     return (() =>
-      st.sections.some((s) => s.settings.vAlign === 'center' || s.settings.vAlign === 'bottom'))()
+      hf.hfSections.some((s) => s.settings.vAlign === 'center' || s.settings.vAlign === 'bottom'))()
   })
 
   const hasVertical = $derived.by(() => {
-    void [st.sections]
-    return (() => st.sections.some((s) => sectionVertical(s.settings)))()
+    void [hf.hfSections]
+    return (() => hf.hfSections.some((s) => sectionVertical(s.settings)))()
+  })
+
+  /** the notes of vertical sections are vertical text, their lines as long as the body's */
+  const noteFlows = $derived.by(() => {
+    const flows = new Map<SectionSettings, NoteFlow>()
+    if (!hasVertical) return flows
+    sectionGeoms(hf.hfSections, hfHeightsOf(hf.hfSections)).forEach((g, i) => {
+      if (g.vertical)
+        flows.set(hf.hfSections[i].settings, { mode: g.vertical, linePx: g.contentWidth! })
+    })
+    return flows
   })
 
   const measureSingleFlow = $derived.by(() => {
@@ -711,8 +604,7 @@ export function createDocumentLayout(
     void [
       editor,
       st.section,
-      st.sections,
-      panels.delSectBreaks,
+      hf.hfSections,
       st.zoom,
       blockMetaOf,
       canvasTop,
@@ -730,13 +622,13 @@ export function createDocumentLayout(
       const factor = st.zoom / 100
       const { mBlocks, slices, secs } = measureSingleFlow(pm, () => {
         const origin = pm.getBoundingClientRect().top + canvasTop * factor
-        const { blocks, totalHeight, sectBreaks } = measureBlocks(pm, origin, factor)
-        const live = liveSections(st.sections, blocks, sectBreaks, panels.delSectBreaks)
+        const live = hf.hfSections
+        const ends = hf.sectionEnds(live.length)
+        const { blocks, totalHeight } = measureBlocks(pm, origin, factor, ends)
         let s: PageSlice[]
         // same row-split mode as the canvas pass, or TOC page numbers drift
         const splitOut: SliceOutputs = { rowSplits: [] }
         if (live.length > 0) {
-          assignSections(blocks, live)
           s = sliceWithLineSplit(
             blocks,
             colGeomsFor(sectionGeoms(live, hfHeightsOf(live)), live),
@@ -786,11 +678,12 @@ export function createDocumentLayout(
       st.lang,
       st.doc,
       st.section,
-      st.sections,
+      hf.hfSections,
       st.zoom,
       editor,
       st.viewMode,
       st.readMode,
+      st.previewsClosed,
       blockMetaOf,
       pageFootnotesOf,
       endnoteItems,
@@ -810,13 +703,11 @@ export function createDocumentLayout(
       st.evenOddHf,
       st.mirrorMargins,
       hf.hfState,
-      hf.hfSections,
       hf.hfResolveAt,
       panels.comments,
       // display-mode toggles reflow the text (No Markup hides deletions) and gate
       // the change bars, but dispatch no doc change: remeasure must follow them
       panels.revisionDisplay,
-      panels.delSectBreaks,
       panels.pendingWatermarkImage,
       colMode,
       hasVertical,
@@ -832,14 +723,14 @@ export function createDocumentLayout(
         pageLayoutRef,
         zoom: st.zoom,
         canvasTop,
-        sections: st.sections,
+        sections: hf.hfSections,
         effTopSingle,
         effBottomSingle,
         editor,
         viewMode: st.viewMode,
         hasVertical,
         measureSingleFlow,
-        delSectBreaks: panels.delSectBreaks,
+        sectionEnds: hf.sectionEnds,
         endnoteItems,
         hfHeightsOf,
         colGeomsFor,
@@ -850,7 +741,6 @@ export function createDocumentLayout(
         dirtyRef,
         readMode: st.readMode,
         pageFootnotesOf,
-        hfSections: hf.hfSections,
         hfResolveAt: hf.hfResolveAt,
         pendingWatermarkImage: panels.pendingWatermarkImage,
         watermarkDirty: panels.watermarkDirty,
@@ -870,33 +760,64 @@ export function createDocumentLayout(
     })
   })
 
+  /** the measured block of the caret, and its element now */
+  const caretBlock = () => {
+    const { $head: head } = editor.state.selection
+    const el = editor.view.nodeDOM(head.depth > 0 ? head.before(1) : head.pos)
+    if (!(el instanceof HTMLElement)) return null
+    // a fresh layout decoration redraws the node, so the measured element may be
+    // the block's previous DOM: fall back to its data-idx identity
+    const { idx } = el.dataset
+    const block = pageLayoutRef.current?.blocks.find(
+      (b) => b.el === el || (idx !== undefined && String(b.docxIndex) === idx),
+    )
+    return block ? { block, el } : null
+  }
+
+  /** the section and the kind of the header and footer on the page of the caret */
+  const caretHf = (): { section: number; variant: HfView; pageIdx?: number } => {
+    const layout = pageLayoutRef.current
+    const at = caretBlock()
+    // the pages of the sections as they were cannot tell
+    if (!layout || !at || layout.sections !== hf.hfSections) {
+      return { section: st.activeSection, variant: 'default' }
+    }
+    const { slices } = layout
+    const { sections } = layout
+    let top = at.el.getBoundingClientRect().top
+    try {
+      top = editor.view.coordsAtPos(editor.state.selection.head).top
+    } catch {
+      // an object without a caret position: its top
+    }
+    const [offset] = offsetsInBlock(at.el, [top], st.zoom / 100)
+    const pageIdx = pageAt(slices, at.block.top + (at.block.spaceBeforePx ?? 0) + offset! + 1) - 1
+    const { section } = slices[pageIdx]!
+    const titlePg = sections.length > 1 ? sections[section]?.titlePg : st.titlePg
+    const first = sectionFirstPages(slices)[pageIdx]!
+    const pageNo = pageNumbers(slices, sections)[pageIdx]!
+    const variant = hfVariantOf(titlePg, first, st.evenOddHf, pageNo)
+    return { section, variant, pageIdx }
+  }
+
   $effect(() => {
-    void [editor, st.sections, st.mirrorMargins]
+    void [editor, hf.hfSections, st.mirrorMargins]
     return untrack(() => {
-      if (!editor || st.sections.length === 0) {
+      if (!editor || hf.hfSections.length === 0) {
         setActiveSection(0)
         return
       }
       const locateSection = () => {
         const { $head: headPosition } = editor.state.selection
         const topIndex = headPosition.depth > 0 ? headPosition.index(0) : 0
-        setActiveSection(sectionIndexAtBlock(editor.state.doc, st.sections, topIndex))
+        setActiveSection(sectionAt(hf.textSections(), topIndex))
         if (!st.mirrorMargins) return
         const layout = pageLayoutRef.current
-        const el = headPosition.depth > 0 ? editor.view.nodeDOM(headPosition.before(1)) : null
-        // a fresh layout decoration redraws the node, so the measured element may be
-        // the block's previous DOM: fall back to its data-idx identity
-        const idx = el instanceof HTMLElement ? el.dataset.idx : undefined
-        const block =
-          layout && el
-            ? layout.blocks.find(
-                (b) => b.el === el || (idx !== undefined && String(b.docxIndex) === idx),
-              )
-            : undefined
+        const at = caretBlock()
         setCaretPageNo(
-          block && layout
-            ? (pageNumbers(layout.slices, layout.sections as SectionInfo[])[
-                pageAt(layout.slices, block.top + 1) - 1
+          at && layout
+            ? (pageNumbers(layout.slices, layout.sections)[
+                pageAt(layout.slices, at.block.top + 1) - 1
               ] ?? 1)
             : 1,
         )
@@ -912,14 +833,16 @@ export function createDocumentLayout(
 
   return {
     get fitZoomFor() {
-      return fitZoomFor
+      return zoom.fitZoomFor
     },
     get zoomFit() {
-      return zoomFit
+      return zoom.zoomFit
     },
     get noteNo() {
       return noteNo
     },
+    notesInOrder,
+    caretHf,
     get gridPitchPt() {
       return gridPitchPt
     },

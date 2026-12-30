@@ -80,6 +80,7 @@ describe('the sound effects library', () => {
     // every card: its name and its length, sorted by name
     expect(shown()).toHaveLength(SFX.length)
     expect($('[data-sound="arrow"]')!.textContent).toContain('Arrow')
+    expect($('[data-sound="arrow"] [data-sound-name]')!.title).toBe('Arrow')
     expect($('[data-sound="arrow"]')!.textContent).toContain('0.6')
     // a search narrows the grid and the counts
     const box = $('[data-sound-library-search]') as HTMLInputElement

@@ -48,10 +48,12 @@
       "src": ["docs/spec/music.md › MIDI"]
     },
     {
-      "text": "One MIDI track per part, with a General MIDI program for its instrument; drums go to channel 10.",
+      "text": "A MIDI track for each track in the score, with a General MIDI program for its instrument; drums go to channel 10.",
       "src": [
         "docs/spec/music.md › MIDI",
-        "packages/music-core/src/interchange/gm.ts programForPreset"
+        "packages/music-core/src/interchange/gm.ts programForPreset",
+        "packages/music-core/src/interchange/musicxml-import.ts trackCount",
+        "packages/music-core/src/interchange/midi.ts exportMidi"
       ]
     }
   ],
@@ -65,8 +67,12 @@
       "src": ["docs/spec/music.md › MIDI", "packages/music-core/src/interchange/midi.ts exportMidi"]
     },
     {
-      "text": "MIDI has 16 channels and one is for drums, so a score with more than 15 pitched parts cannot be exported to MIDI.",
-      "src": ["docs/spec/music.md › MIDI"]
+      "text": "MIDI has 16 channels and one is for drums, so a score with more than 15 pitched tracks cannot be exported to MIDI.",
+      "src": [
+        "docs/spec/music.md › MIDI",
+        "packages/music-core/src/interchange/musicxml-import.ts trackCount",
+        "packages/music-core/src/interchange/midi.ts exportMidi"
+      ]
     },
     {
       "text": "The file is a type 1 MIDI file at 480 ticks per quarter note.",
@@ -81,8 +87,13 @@
     },
     {
       "q": "The export says there are too many tracks. What can I do?",
-      "a": "MIDI has 15 channels for pitched instruments. Delete or merge parts in the **Tracks** tab until 15 or fewer remain, or export each group of parts separately.",
-      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › Tracks in the panel"]
+      "a": "MIDI has 15 channels for pitched instruments. Delete or merge pitched tracks in the **Tracks** tab until 15 or fewer remain, or export each group of tracks separately.",
+      "src": [
+        "docs/spec/music.md › MIDI",
+        "docs/spec/music.md › Tracks in the panel",
+        "packages/music-core/src/interchange/musicxml-import.ts trackCount",
+        "packages/music-core/src/interchange/midi.ts exportMidi"
+      ]
     }
   ],
   "related": [

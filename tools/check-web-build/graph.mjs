@@ -6,6 +6,8 @@ import { manifestGraph, staticClosure } from './first-open-time.mjs'
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
+const lateShellCode =
+  /apps\/web\/src\/components\/(?:Dialogs|TabMenu|TabPlayback|EditorChoiceStrip)\.svelte|packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)/
 // editor code: the apps (the SVG editor among them), the Design and Slides editor with its pptx engines, the font
 // catalogue, and the editors' large dependencies
 const editorCode =
@@ -68,14 +70,17 @@ export function slidesCssErrors(preload, sizeOf) {
 // Docs loads picture decoders, the engine's save, extra ribbon tabs, dialogs, side panels,
 // navigation, text-file and chart parts, React, the paste parser, the PPTX writer, the export
 // language detector and the agent surface with its tools and guide on use.
+// The page's own Word parser and JSZip too: the parse worker has its copy. A `?slice` of the
+// parser, its small helpers alone, may stay (apps/web/config/engine-slices.ts).
+const docsWholeEngine = /packages\/docx-engine\/src\/parse\.ts$|node_modules\/jszip\//
 const docsOnUse = new RegExp(
   [
     /packages\/docx-engine\/src\/(?:metafile|tiff|patch)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\//,
     /apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
     /apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog)\.svelte$/,
-    /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover|ContextMenu)\.svelte$/,
+    /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|Ruler|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover|ContextMenu)\.svelte$/,
     /apps\/docs\/src\/renderer\/(?:navigation-session|markdown-files|html-import|html-export)\.ts$/,
-    /apps\/docs\/src\/renderer\/ai\/(?:agent-surface|guide)\.ts$|packages\/docs-core\/src\/ai\/tools\/agent-tools\.ts$|packages\/platform\/src\/(?:agent-surface|op-catalog)\.ts$/,
+    /apps\/docs\/src\/renderer\/ai\/(?:agent-surface|guide|document-writing)\.ts$|packages\/docs-core\/src\/ai\/(?:protocol|protocol\/(?:context|serialize|parse-html)|doc-writer|tools\/(?:agent-tools|tool-helpers))\.ts$|node_modules\/buffer\/|packages\/platform\/src\/(?:agent-surface|op-catalog)\.ts$/,
     /apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)\.ts$/,
     /packages\/docs-core\/src\/editor\/(?:nav-outline|protected-render\/chart-(?:svg|axes|plots))\.ts$/,
     /packages\/ui\/src\/shape-(?:clip|library)\.ts$/,
@@ -181,7 +186,7 @@ const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|@univerjs\/(?:sheets-)?find-replace\/lib\/(?:es|cjs)\/index\.js$|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:calc-settle|error-checking|find-feature|lazy-find|sparse-find|replace-autosearch|shape-draw|touch-scroll|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|page-break-preview|print-html|print-scale|print-settings|print-visuals|region-paste|table-export|text-to-columns|validation-limits|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|node_modules\/opentype\.js\/|@univerjs\/(?:sheets-)?find-replace\/lib\/(?:es|cjs)\/index\.js$|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:calc-settle|error-checking|find-feature|lazy-find|sparse-find|replace-autosearch|shape-draw|touch-scroll|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|page-break-preview|panel-numbers|print-html|print-scale|print-settings|print-visuals|region-paste|table-export|text-to-columns|validation-limits|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /**
  * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-help`, `dist-docs`): Cloudflare
@@ -256,7 +261,7 @@ export function checkModuleGraph(report) {
       const path = id.replaceAll('\\', '/')
       if (docsOtherLanguage.test(path))
         errors.push(`Another language's dictionary entered Docs first open: ${id}`)
-      if (docsOnUse.test(path.split('?')[0]))
+      if (docsOnUse.test(path.split('?')[0]) || docsWholeEngine.test(path))
         errors.push(`A part Docs loads on use entered Docs first open: ${id}`)
       if (path.endsWith('packages/pdf-text/src/subset.ts'))
         errors.push(`The font subsetter entered Docs first open: ${id}`)
@@ -279,6 +284,8 @@ export function checkModuleGraph(report) {
     for (const id of report.modules[initial.file] ?? [])
       if (editorCode.test(id.replaceAll('\\', '/')))
         errors.push(`Editor dependency entered the initial shell: ${id}`)
+      else if (lateShellCode.test(id.replaceAll('\\', '/')))
+        errors.push(`On-demand code entered the initial shell: ${id}`)
   }
   return errors
 }
@@ -433,7 +440,7 @@ export function packageFolderOpeningErrors(preload, report) {
 /**
  * What the SVG editor loads on use, never at its opening (svg-editor.md, Export and Inspector
  * tabs; Trace image; svg-asset-library.md, 10): the Embed fonts list, the inspector tabs other
- * than Properties, the motion library and Trace image.
+ * than Properties, Animate mode's timeline, the motion library and Trace image.
  * @type {[RegExp, string][]}
  */
 const svgOnUse = [
@@ -442,19 +449,51 @@ const svgOnUse = [
     /apps\/svg\/src\/components\/(?:LayersPanel\/LayersPanel|BonesPanel\/BonesPanel|SwatchesPanel\/SwatchesPanel)\.svelte$/,
     'an inspector tab but Properties',
   ],
+  [/apps\/svg\/src\/components\/Timeline\//, 'the timeline'],
   // the motion library's code, with the Bones panel (svg-asset-library.md, 10)
   [/apps\/svg\/src\/library\/(?:motion|clips)\.ts$/, 'the motion library'],
   // Trace image: the dialog, its strings, client, worker and tracer (svg-editor.md, Trace image)
   [/(?:apps\/svg\/src\/(?:trace|i18n\/trace)\/|packages\/trace-wasm\/)/, 'the image tracer'],
 ]
 
-export function svgFontEmbedOpeningErrors(preload, report) {
+/**
+ * What the Music editor loads on use, never at its opening (music/editor.md, Selection): the
+ * reader of MusicXML from another application's clipboard, and the ZIP code of a compressed one.
+ * @type {[RegExp, string][]}
+ */
+const musicOnUse = [
+  [
+    /packages\/music-core\/src\/interchange\/(?:musicxml|musicxml-import)\.ts$/,
+    'the MusicXML reader',
+  ],
+  [/node_modules\/fflate\//, 'the ZIP code'],
+]
+
+/**
+ * What the PDF editor loads on use (editors/pdf.md, Loaded on use): node-forge as a whole, for
+ * signatures, and the runner of form scripts, whose Worker holds QuickJS.
+ * @type {[RegExp, string][]}
+ */
+const pdfOnUse = [
+  [/node_modules\/node-forge\/lib\/index\.js$/, 'all of node-forge'],
+  [/apps\/pdf\/src\/engine\/forms\/scriptRunner\.ts$/, 'the runner of form scripts'],
+]
+
+/** @type {[string, string, [RegExp, string][]][]} */
+const onUseOfKinds = [
+  ['svg', 'SVG', svgOnUse],
+  ['music', 'Music', musicOnUse],
+  ['pdf', 'PDF', pdfOnUse],
+]
+
+export function onUseOpeningErrors(preload, report) {
   const errors = []
-  for (const file of new Set(preload.opening?.svg ?? []))
-    for (const id of report.modules?.[file] ?? [])
-      for (const [pattern, what] of svgOnUse)
-        if (pattern.test(id.replaceAll('\\', '/')))
-          errors.push(`SVG first open holds ${what}: ${id}`)
+  for (const [kind, name, onUse] of onUseOfKinds)
+    for (const file of new Set(preload.opening?.[kind] ?? []))
+      for (const id of report.modules?.[file] ?? [])
+        for (const [pattern, what] of onUse)
+          if (pattern.test(id.replaceAll('\\', '/')))
+            errors.push(`${name} first open holds ${what}: ${id}`)
   return errors
 }
 

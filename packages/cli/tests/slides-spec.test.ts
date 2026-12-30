@@ -2,6 +2,14 @@
 // Modified by GladOffice.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import {
+  getElementLink,
+  openPptx,
+  readCustomShows,
+  savePptx,
+  setCustomShows,
+  setElementLink,
+} from '@gladoffice/pptx-engine'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { rasterizePdf } from '../src/formats/slide-spec'
@@ -516,6 +524,19 @@ describe('staged deck folder: outline and style checks', () => {
     expect(r.code).toBe(0)
     expect(r.json().summary).toContain('2 error(s) against outline.json pages[2]')
     expect(r.json().detail.counts.error).toBe(2)
+    for (const topic of ['design', 'spec']) {
+      const guide = (await run(['guide', 'slides', topic])).stdout
+      const example = guide.match(/`gladoffice slides check deck\/pages\/\w+\.json ([^`]+)`/)
+      expect(example?.[1]).toContain('--fail-on error')
+      const checked = await run([
+        'slides',
+        'check',
+        join(pagesDir, '03.json'),
+        ...example![1]!.split(' '),
+      ])
+      expect(checked.code).toBe(5)
+      expect(guide).toContain('exit 5')
+    }
     expect(r.json().detail.outline.findings.map((f: { message: string }) => f.message)).toEqual([
       expect.stringContaining('title "Questions" is not outline pages[2]\'s "Thanks"'),
       expect.stringContaining('placeholder "XX%"'),
@@ -633,6 +654,14 @@ describe('gladoffice slides replace', () => {
     const out = join(dir, 'deck.pptx')
     expect((await run(['create', '--type', 'pptx', '--spec', pagesDir, '--out', out])).code).toBe(0)
 
+    const before = await openPptx(readFileSync(out))
+    const button = before.deck.slides[0]!.elements[0]!.id
+    const link = { kind: 'slide', slideIndex: 1 } as const
+    setElementLink(before, 0, button, link)
+    const shows = [{ id: 7, name: 'Short', slideIndexes: [1] }]
+    setCustomShows(before, shows)
+    writeFileSync(out, await savePptx(before))
+
     const fixed = join(pagesDir, '02.json')
     writeFileSync(
       fixed,
@@ -650,6 +679,9 @@ describe('gladoffice slides replace', () => {
     const texts = await slideTextsInOrder(out)
     expect(texts[0]).toContain('One')
     expect(texts[1]).toContain('Two, fixed')
+    const after = await openPptx(readFileSync(out))
+    expect(getElementLink(after, 0, after.deck.slides[0]!.elements[0]!.id)).toEqual(link)
+    expect(readCustomShows(after)).toEqual(shows)
     expect(texts[1]).not.toContain('>Two<')
     expect(texts[2]).toContain('Three')
 
@@ -752,6 +784,95 @@ describe('deck spec charts and tables', () => {
       ['Basic', '$10'],
     ],
   }
+
+  async function createPages(pages: unknown[]) {
+    const dir = tempDir()
+    const out = join(dir, 'deck.pptx')
+    const spec = specFile(dir, { pages })
+    const result = await run(['create', '--type', 'pptx', '--spec', spec, '--out', out, '--json'])
+    return { out, result }
+  }
+
+  const xy = (kind: string, categories = ['10', '80']) => ({
+    ...chart,
+    kind,
+    categories,
+    series: [
+      { name: 'Sales', values: [24, 67] },
+      { name: 'Costs', values: [11, 13] },
+    ],
+  })
+
+  it('scatter coordinates survive the chart and workbook', async () => {
+    const { out } = await createPages([{ elements: [xy('scatter', ['5%', '1,200'])] }])
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const xml = await zip.file(/charts\/chart\d+\.xml$/)[0]!.async('string')
+    const book = await JSZip.loadAsync(await zip.file(/\.xlsx$/)[0]!.async('uint8array'))
+    const sheet = await book.file('xl/worksheets/sheet1.xml')!.async('string')
+    expect.soft(xml.match(/<c:xVal>.*?<\/c:xVal>/s)?.[0]).toMatch(/<c:v>0.05<.*<c:v>1200</s)
+    expect(sheet).toMatch(/r="A2".*?<v>0.05<.*r="A3".*?<v>1200</s)
+  })
+
+  it('scatter refuses a nonnumeric coordinate', async () => {
+    const { out, result } = await createPages([{ elements: [xy('scatter', ['5%', '12,34'])] }])
+    expect(result.json().message).toContain('12,34')
+    expect(existsSync(out)).toBe(false)
+  })
+
+  it('full reads return editable chart kinds and categories', async () => {
+    const kinds = ['scatter', 'doughnut', 'comboBarLine']
+    const { out } = await createPages(kinds.map((kind) => ({ elements: [xy(kind)] })))
+    const read = await run(['slides', 'read', out, '--full', '--json'])
+    expect(read.json().detail.pages).toMatchObject(
+      kinds.map((kind) => ({
+        elements: [{ chart: { kind, categories: ['10', '80'], series: xy(kind).series } }],
+      })),
+    )
+  })
+
+  it('setChart accepts full read data and new scatter coordinates', async () => {
+    const kinds = ['scatter', 'doughnut', 'comboBarLine']
+    const { out } = await createPages(kinds.map((kind) => ({ elements: [xy(kind)] })))
+    const charts = async () => {
+      const read = await run(['slides', 'read', out, '--full', '--json'])
+      return kinds.map((_, i) => read.json().detail.pages[i].elements[0])
+    }
+    const before = await charts()
+    const edits = before.map(({ id, chart }, slide) => ({
+      op: 'setChart',
+      target: { slide, el: id },
+      patch: chart,
+    }))
+    edits.push({ op: 'setChart', target: edits[0]!.target, patch: { categories: ['5%', '1,200'] } })
+    const ops = join(tempDir(), 'ops.json')
+    writeFileSync(ops, JSON.stringify(edits))
+    const result = await run(['slides', 'apply', out, '--ops', ops, '--json'])
+    expect(result.code, result.stdout).toBe(0)
+    const after = await charts()
+    expect(after.map((el) => el.chart.kind)).toEqual(kinds)
+    expect(after[0].chart.categories).toEqual(['0.05', '1200'])
+  })
+
+  it('deck pages keep speaker notes and name unknown fields', async () => {
+    const notes = 'Do not announce until Friday'
+    const { out, result } = await createPages([
+      { elements: [table] },
+      {
+        notes,
+        notse: 'oops',
+        elements: [
+          { ...heading, colour: 'red' },
+          { ...table, cells: [] },
+        ],
+      },
+    ])
+    const read = await run(['slides', 'read', out, '--full', '--json'])
+    expect.soft(read.json().detail.pages[1].notes).toBe(notes)
+    for (const key of ['notse', 'colour', 'cells'])
+      expect.soft(JSON.stringify(result.json().detail.issues)).toContain(key)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    expect(await zip.file(/notesSlides\/notesSlide\d+\.xml$/)[0]?.async('string')).toContain(notes)
+  })
 
   it('a chart page spec builds a native chart slides read lists', async () => {
     const dir = tempDir()

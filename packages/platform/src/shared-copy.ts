@@ -18,9 +18,19 @@ export function sharedCopy<T extends object>(name: string) {
       // too large to share: it still pastes in this frame
     }
   }
+  const forget = () => {
+    copy = null
+    mine = unmarked = false
+    try {
+      sessionStorage.removeItem(name)
+    } catch {
+      // no session store here
+    }
+  }
   channel?.addEventListener('message', ({ data }: MessageEvent<T | 'ask' | null>) => {
     if (data === 'ask') return void (mine && send())
-    copy = data ?? copy
+    if (!data) return forget()
+    copy = data
     mine = unmarked = false
   })
   try {
@@ -34,6 +44,12 @@ export function sharedCopy<T extends object>(name: string) {
     /** the copy just made here, while the system clipboard is still to be marked with it */
     unmarked: () => (unmarked ? copy : null),
     marked: () => void (unmarked = false),
+    /** something of another kind was copied after it: gone in every frame and tab */
+    clear() {
+      if (!copy) return
+      forget()
+      send()
+    },
     set(next: T) {
       const json = JSON.stringify(next)
       copy = JSON.parse(json) as T

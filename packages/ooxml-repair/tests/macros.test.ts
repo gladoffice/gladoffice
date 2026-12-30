@@ -139,9 +139,10 @@ describe('dropMacros', () => {
     }
   })
 
-  it('dropMacros with asDocument makes a ppsm or potm a pptx', async () => {
+  it('dropMacros with asDocument makes a ppsx, ppsm or potm a pptx', async () => {
     const part = 'ppt/presentation.xml'
     for (const main of [
+      'application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml',
       'application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml',
       'application/vnd.ms-powerpoint.template.macroEnabled.main+xml',
     ]) {

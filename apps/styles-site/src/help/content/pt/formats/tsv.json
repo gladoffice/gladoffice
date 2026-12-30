@@ -41,7 +41,7 @@
           "text": "Um `.tsv` sempre abre com tabulação como delimitador. O conjunto de caracteres é detectado como no CSV."
         },
         {
-          "text": "Salvar grava TSV novamente: valores exibidos da planilha ativa, no conjunto de caracteres e com os finais de linha que o arquivo tinha. Um TSV novo é UTF-8 com marca de ordem de bytes."
+          "text": "Salvar grava TSV novamente: as células não alteradas como foram escritas originalmente e as editadas como são exibidas, no conjunto de caracteres e com os finais de linha que o arquivo tinha. Um TSV novo é UTF-8 com marca de ordem de bytes."
         },
         {
           "text": "Um campo com tabulação, quebra de linha ou aspas fica entre aspas duplas, como CSV."
@@ -59,7 +59,7 @@
     },
     {
       "app": "text",
-      "text": "Por Arquivo › Abrir com › Código e texto: edita texto bruto ao lado da prévia das primeiras 2,000 linhas, lê codificações antigas como Windows-1252 ou Shift-JIS e converte em JSON, YAML ou XML por Arquivo › Salvar Como…."
+      "text": "Por Arquivo › Abrir com › Código e texto: edita texto bruto ao lado da prévia de tabela de até 2.000 linhas ou 100.000 células, lê codificações antigas como Windows-1252 ou Shift-JIS e converte em JSON, YAML ou XML por Arquivo › Salvar Como…."
     }
   ],
   "compare": {

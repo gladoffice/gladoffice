@@ -47,7 +47,7 @@
       "text": "Teks seperti `yes` dan tarikh seperti `2024-01-02` ditulis tanpa tanda petik. Pembaca YAML 1.2 membacanya sebagai teks, tetapi pembaca YAML 1.1 seperti PyYAML membaca `yes` sebagai benar dan tarikh sebagai tarikh."
     },
     {
-      "text": "Nombor bulat yang lebih panjang daripada 15 atau 16 digit kehilangan digit akhirnya, kerana JSON dibaca sebagai nombor JavaScript."
+      "text": "Nombor bulat yang panjang mengekalkan semua digitnya."
     },
     {
       "text": "Fail ditulis sebagai UTF-8 dengan penghujung baris LF."

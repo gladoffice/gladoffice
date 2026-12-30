@@ -130,23 +130,35 @@ export function addShapeLayer(
 }
 
 /**
+ * the option changes the next one to the same layer may join, and when they ended (also in
+ * text/commit.ts: a module both import would move chunks into the editor's first open)
+ */
+const runs = new WeakMap<Step, { layer: Layer; time: number }>()
+
+/**
  * `layer` redrawn from `shape`, one undo step `label` that brings back the old shape and
- * pixels, joined to `join` while that is still the last step (a run of option changes).
- * Returns the step, or null when the layer is locked.
+ * pixels; with `run`, one with the layer's change just before it (a run of option changes).
+ * Nothing when the layer is locked.
  */
 export function setShape(
   doc: PictureDoc,
   layer: Layer,
   shape: ShapeSource,
   label: Key,
-  join?: Step | null,
-): Step | null {
-  if (doc.lockedLayer(layer)) return null
+  run = false,
+): void {
+  if (doc.lockedLayer(layer)) return
   const edit = doc.begin(label, layer, true)
-  if (!edit) return null
+  if (!edit) return
+  const { last } = doc.history
+  const before = run && last && runs.get(last)
+  // taken back, so this step is made from before the run and holds one copy of the layer
+  if (before && before.layer === layer && performance.now() - before.time < 1000)
+    doc.history.cancelLast(last)
   edit.touchAll()
   redrawWhole(doc, edit, layer, shape)
-  return doc.commitInto(edit, join)
+  const step = doc.commitInto(edit)
+  if (run && step) runs.set(step, { layer, time: performance.now() })
 }
 
 /**

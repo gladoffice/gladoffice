@@ -4,7 +4,7 @@
 import { showToast } from '@gladoffice/ui/toast-bus';
 import { DeleteImageCommand } from '@/engine/text/commands/DeleteImageCommand';
 import { ReplaceImageCommand } from '@/engine/text/commands/ReplaceImageCommand';
-import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
+import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
 import { DeleteObjectCommand } from '@/engine/text/commands/DeleteObjectCommand';
 import { DuplicateRunCommand } from '@/engine/text/commands/DuplicateRunCommand';
 import { SetColourCommand } from '@/engine/text/commands/SetColourCommand';
@@ -232,18 +232,19 @@ export function selectionActions(store: EditorStore) {
     store.selection.clear();
   };
 
-  const replaceImageById = (
-    pageIndex: number,
-    imageId: string,
-    image: DecodedImage,
-    jpegBytes?: Uint8Array,
-  ) => {
+  const replaceSelectedImage = async () => {
     const doc = store.document;
-    if (!doc) return;
-    // By id, not the live selection: an external edit can land long after
-    // the user selected something else, or opened another document.
-    const page = doc.loadedPages().find((p) => p.index === pageIndex);
-    const img = page?.images.find((i) => i.id === imageId);
+    const { imageIds } = store.selection.value;
+    if (!doc || imageIds.length !== 1) return;
+    const file = await pickImageFile();
+    if (!file) return;
+    const { decoded: image, jpegBytes } = await decodeImageForEmbed(file);
+    if (store.document !== doc) return;
+    // The picture can be deleted or locked while the file decodes.
+    const img = doc
+      .loadedPages()
+      .flatMap((p) => p.images)
+      .find((i) => i.id === imageIds[0]);
     if (!img || img.locked) return;
     store.dispatch(
       new ReplaceImageCommand({
@@ -253,18 +254,6 @@ export function selectionActions(store: EditorStore) {
         jpegBytes,
       }),
     );
-  };
-
-  const replaceSelectedImage = (image: DecodedImage, jpegBytes?: Uint8Array) => {
-    const sel = store.selection.value;
-    if (sel.imageIds.length !== 1) return;
-    const doc = store.document;
-    const img = doc
-      ?.loadedPages()
-      .flatMap((p) => p.images)
-      .find((i) => i.id === sel.imageIds[0]);
-    if (!img) return;
-    replaceImageById(img.pageIndex, img.id, image, jpegBytes);
   };
 
   const duplicateFirstSelected = () => {
@@ -295,7 +284,6 @@ export function selectionActions(store: EditorStore) {
     toggleItalic,
     deleteSelection,
     replaceSelectedImage,
-    replaceImageById,
     duplicateFirstSelected,
   };
 }

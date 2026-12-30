@@ -121,6 +121,11 @@ left-to-right twin` (`layout/convert-group.test.ts`).
   layout (the flow lays it out from then on, also after Fix positions;
   `layout/convert-group.test.ts`: `a hive turned to auto layout is a hive no more`).
 
+- **Resize with its content.** The px of a layout (gap, line gap, padding, a child's margins and
+  minimum and maximum sizes, a hive's gap) scale with the type and strokes, by the smaller of the
+  two ratios. What a breakpoint changes stays as it is: the tablet and phone widths do not grow
+  with the design (`utils/resize.test.ts`, resize with auto layout).
+
 ### On children: `layout`
 
 ```ts

@@ -5,6 +5,8 @@
  * in, word boxes out, and the reading of the best orientation. tesseract.js loads with this
  * module, so callers import it on first use only.
  */
+import { encodePng } from '@gladoffice/platform/png'
+import type { inkBands } from './bands'
 import { createWorker, OEM, type Worker } from 'tesseract.js'
 import { nativeOcrFor, nativeOcrWorker } from './native'
 
@@ -220,6 +222,7 @@ export type OcrRotation = 0 | 1 | 2 | 3
 
 /** an image to read, turned `rotation` quarter turns clockwise */
 export interface OcrRaster {
+  bands?: ReturnType<typeof inkBands>
   png: Uint8Array
   width: number
   height: number
@@ -248,6 +251,7 @@ export async function recognizeBestOrientation(
   render: (rotation: OcrRotation) => Promise<OcrRaster>,
   detect = true,
   beforePass?: () => void,
+  minConfidence = 30,
 ): Promise<OcrPass> {
   const read = async (rotation: OcrRotation): Promise<OcrPass> => {
     beforePass?.()
@@ -256,11 +260,47 @@ export async function recognizeBestOrientation(
     return { ...raster, rotation, words, score: passScore(words) }
   }
   let best = await read(0)
-  if (!detect || best.score >= 60) return best
-  for (const r of [1, 3, 2] as OcrRotation[]) {
-    const pass = await read(r)
-    if (pass.score > best.score) best = pass
-    if (best.score >= 75) break
+  if (detect && best.score < 60)
+    for (const r of [1, 3, 2] as OcrRotation[]) {
+      const pass = await read(r)
+      if (pass.score > best.score) best = pass
+      if (best.score >= 75) break
+    }
+  const { words } = best
+  for (const band of best.bands ?? []) {
+    if (words.some((w) => w.y1 > band.top && w.y0 < band.bottom)) continue
+    beforePass?.()
+    const png = encodePng(band.width, band.height, band.rgba)
+    const extra = await recognizeImage(worker as OcrWorker, png)
+    // a photo made small gives words too, of a low confidence; a title stands far above
+    const least = Math.max(minConfidence, 80)
+    if (!passScore(extra) || extra.some((w) => w.confidence < least)) continue
+    const sx = best.width / band.width
+    const { sy } = band
+    const at = words.findIndex((w) => w.y0 >= band.bottom)
+    const previous = words[at === -1 ? words.length - 1 : at - 1]
+    const block = (previous?.block ?? -1) + 1
+    const line = (previous?.line ?? -1) + 1
+    for (const w of extra) {
+      w.x0 *= sx
+      w.x1 *= sx
+      w.y0 = band.start + w.y0 * sy
+      w.y1 = band.start + w.y1 * sy
+      w.block += block
+      w.line += line
+    }
+    if (at === -1) words.push(...extra)
+    else {
+      const last = extra[extra.length - 1]!
+      const blocks = last.block + 1 - words[at]!.block
+      const lines = last.line + 1 - words[at]!.line
+      for (const w of words.slice(at)) {
+        w.block += blocks
+        w.line += lines
+      }
+      words.splice(at, 0, ...extra)
+    }
+    best.score = passScore(words)
   }
   return best
 }

@@ -10,12 +10,13 @@ import {
   type MutablePackage,
 } from './xlsx-drawing-add'
 import {
-  escapeRegExp,
   renameSheetReferencesInChart,
   renameSheetReferencesInWorksheet,
   SheetEditError,
 } from './xlsx-sheets'
+import { takeName } from '../glad/excel-limits'
 import { sheetCopyProblem } from '../glad/sheet-copy'
+import { renameTablesInFormula } from '../glad/table-names'
 import { rememberThreadCopies } from '../glad/threads'
 import { PartNames } from '../glad/xlsx-part-names'
 
@@ -64,6 +65,7 @@ export async function cloneSheetParts(
   sourceName: string,
   cloneName: string,
   touchedEntries: Set<string>,
+  newTables: readonly { readonly name: string }[] = [],
 ): Promise<ClonedSheetParts> {
   const paths = await pkg.paths()
   const names = new PartNames(paths)
@@ -89,6 +91,8 @@ export async function cloneSheetParts(
     cloneName,
     taken: new Set([...paths, ...(pkg.removedPaths?.() ?? [])]),
     tableNamesTaken: new Set([
+      // GladOffice: the tables this save adds after the copy
+      ...newTables.map(({ name }) => name.toLowerCase()),
       ...tableXmls.flatMap((xml) =>
         ['name', 'displayName'].flatMap((attribute) => {
           const value = tableAttribute(xml, attribute)
@@ -169,20 +173,6 @@ export function renameTablesInWorksheet(
 
 const TABLE_FORMULA = /(<(calculatedColumnFormula|totalsRowFormula)\b[^>]*>)([\s\S]*?)(<\/\2>)/g
 
-// string literals, quoted sheet names and bracketed column specifiers are text, not table names
-const FORMULA_TEXT =
-  '"[^"]*"|&quot;[\\s\\S]*?&quot;|\'[^\']*\'|&apos;[\\s\\S]*?&apos;' +
-  "|\\[(?:'.|[^\\[\\]']|\\[(?:'.|[^\\[\\]'])*\\])*\\]"
-
-function renameTablesInFormula(formula: string, tableNames: ReadonlyMap<string, string>): string {
-  const copies = new Map([...tableNames].map(([from, to]) => [from.toLowerCase(), to]))
-  const names = [...tableNames.keys()].sort((a, b) => b.length - a.length).map(escapeRegExp)
-  return formula.replace(
-    new RegExp(`${FORMULA_TEXT}|(?<![\\w.\\\\!])(?:${names.join('|')})(?![\\w.\\\\(!])`, 'gi'),
-    (match) => copies.get(match.toLowerCase()) ?? match,
-  )
-}
-
 async function clonePart(context: CloneContext, path: string, kind: string): Promise<string> {
   const { pkg } = context
   const copyPath = allocatePath(context.taken, path)
@@ -227,11 +217,7 @@ async function clonePart(context: CloneContext, path: string, kind: string): Pro
 function renameClonedTable(context: CloneContext, tableXml: string): string {
   const name = tableAttribute(tableXml, 'displayName') ?? tableAttribute(tableXml, 'name')
   if (name === undefined) return tableXml
-  let copyName = name
-  for (let suffix = 2; context.tableNamesTaken.has(copyName.toLowerCase()); suffix += 1) {
-    copyName = `${name}_${suffix}`
-  }
-  context.tableNamesTaken.add(copyName.toLowerCase())
+  const copyName = takeName(`${name}_`, context.tableNamesTaken, 2)
   context.tableNames.set(name, copyName)
   const id = context.nextTableId
   context.nextTableId += 1

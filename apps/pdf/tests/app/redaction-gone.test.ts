@@ -3,20 +3,24 @@
 // (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
 import { inflateSync } from 'node:zlib';
 import { zlibSync } from 'fflate';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { buildClassicPdf, buildXrefStreamPdf, streamBody } from '../engine/text/pdfFixtures';
+import { redactBothWays, stubPdfiumWorker } from './helpers/pdfium-worker';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
-import { readCanonicalPdf, type Value } from '@/engine/pdfdoc/compact';
-import { isText, readText } from '@/engine/pdfdoc/stringSecurity';
+import { readText } from '@/engine/pdfdoc/stringSecurity';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { encryptDocument } from '@/engine/pdfium/security';
 import { extractPageText } from '@/engine/pdfium/text';
 import { fromLatin1, toLatin1 } from '@/engine/text/pdfdoc/bytes';
 
-afterEach(() => documentStore.getState().close());
+beforeEach(stubPdfiumWorker);
+afterEach(() => {
+  documentStore.getState().close();
+  vi.unstubAllGlobals();
+});
 
 const LINE = { left: 10, right: 290, bottom: 140, top: 170 };
 const text = (word: string, y = 150) => `BT /F1 12 Tf 20 ${y} Td (${word}) Tj ET`;
@@ -30,28 +34,20 @@ async function everything(bytes: Uint8Array, password?: string): Promise<string>
     plain = doc.saveWithoutSecurity();
     doc.dispose();
   }
-  const pdf = readCanonicalPdf(plain);
-  const said: string[] = [];
-  const strings = (value: Value): void => {
-    if (value.kind === 'atom') said.push(isText(value) ? readText(value) : value.raw);
-    if (value.kind === 'array') value.items.forEach(strings);
-    if (value.kind === 'dict') value.pairs.forEach((pair) => strings(pair.value));
-  };
-  for (const num of pdf.numbers) {
-    const { value, stream } = pdf.object(num);
-    strings(value);
-    if (!stream) continue;
-    let data = Buffer.from(stream);
-    try {
-      data = inflateSync(data);
-    } catch {
-      // not compressed
-    }
-    const drawing = data.toString('latin1');
-    const shown = drawing.match(/\((?:\\.|[^\\)])*\)|<[\da-f\s]*>/gi) ?? [];
-    said.push(drawing, shown.map((raw) => readText({ kind: 'atom', raw })).join(''));
-  }
-  return said.join('\n');
+  // in turn what is outside the streams and what is in them; a save can pack its objects in streams
+  const parts = toLatin1(plain).split(/\bstream\r?\n([^]*?)endstream/);
+  return parts
+    .flatMap((part, i) => {
+      let data = part;
+      try {
+        if (i % 2) data = inflateSync(fromLatin1(part)).toString('latin1');
+      } catch {
+        // not compressed
+      }
+      const shown = data.match(/\((?:\\.|[^\\)])*\)|<[\da-f\s]*>/gi) ?? [];
+      return [data, shown.map((raw) => readText({ kind: 'atom', raw })).join('')];
+    })
+    .join('\n');
 }
 
 let state = 20261225;
@@ -179,7 +175,9 @@ it('a redacted word is gone from the saved file, or its place is named', async (
       expect(await protectActions.markArea(1, LINE), why).toBe(true);
       expect(await undoDocumentOp(), why).toBe(true);
     }
-    const redacted = await protectActions.applyRedactions(images, {}, [{ index: 0, rect: LINE }]);
+    const areas = [{ index: 0, rect: LINE }];
+    const apply = () => protectActions.applyRedactions(images, {}, areas);
+    const redacted = await redactBothWays(apply, images, areas, why);
     const said = redacted?.places;
     // both pages name the pattern where they share their resources
     if (made.place === 'pattern') expect([['1'], ['2']], why).toContainEqual(said?.map(String));

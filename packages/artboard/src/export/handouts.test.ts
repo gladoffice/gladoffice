@@ -80,8 +80,13 @@ describe('handouts', () => {
     expect(table.match(/<w:gridCol /g)).toHaveLength(2)
     expect(table.match(/<w:drawing>/g)).toHaveLength(3)
     expect(table.match(/<a:blip r:embed="rId\d+"/g)).toHaveLength(3)
-    // (the same picture three times is stored once)
-    expect(Object.keys(files).some((f) => /^word\/media\/.+\.png$/.test(f))).toBe(true)
+    // each shows a picture the file holds (the same one three times is stored once)
+    const rels = strFromU8(files['word/_rels/document.xml.rels']!)
+    for (const [, id] of table.matchAll(/<a:blip r:embed="(rId\d+)"/g)) {
+      const rel = rels.match(/<Relationship [^>]*>/g)!.find((tag) => tag.includes(`Id="${id}"`))
+      const [, target] = /Target="([^"]+)"/.exec(rel ?? '') ?? []
+      expect(files[`word/${target}`]).toEqual(PNG)
+    }
     for (const text of [
       'Slide 1',
       'Slide 2',

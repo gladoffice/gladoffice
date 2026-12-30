@@ -48,7 +48,7 @@
           "text": "La carpeta `pages` contiene un archivo por página, con su fondo, tamaño y elementos: texto, imágenes, formas, líneas, grupos, tablas, gráficos, vídeo, audio, contenido incrustado y controles de formulario."
         },
         {
-          "text": "Las imágenes, el vídeo y el audio se guardan en la carpeta `media` del archivo. Cada elemento se guarda una sola vez y nunca como enlace a otro sitio web. Las fuentes se identifican por el nombre de su familia y no se incrustan."
+          "text": "Las imágenes, el vídeo y el audio se guardan en la carpeta `media` del archivo. Cada elemento se guarda una sola vez y nunca como enlace a otro sitio web. Las fuentes se identifican por el nombre de su familia. Puedes incrustarlas en Guardar como."
         }
       ]
     },

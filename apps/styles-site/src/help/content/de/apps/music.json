@@ -11,7 +11,7 @@
     },
     {
       "label": "Musikbibliothek",
-      "text": "1.502 fertige Stücke zum Öffnen als Kopie: 1.270 Originalkompositionen und 232 klassische Werke nach gemeinfreien Notenausgaben."
+      "text": "Mehr als 3.400 Stücke zum Öffnen als Kopie, darunter klassische Werke nach gemeinfreien Notenausgaben."
     },
     {
       "label": "Zoom",
@@ -84,14 +84,14 @@
     {
       "h2": "Andere Notationsdateien öffnen",
       "paragraphs": [
-        "Beim Öffnen von MusicXML, auch komprimiert (`.mxl`), MIDI oder ABC wandelt die App die Datei in eine eigene Partitur um. Im **Konvertierungsbericht** steht nach Stimme und Takt gegliedert, was sich nicht genau übernehmen ließ. Noten werden weder erfunden noch korrigiert.",
+        "Wenn Sie eine MusicXML-Datei, komprimiert oder nicht (`.mxl`), eine MIDI-Datei oder eine ABC-Datei öffnen, wandelt die App sie in eine eigene Partitur um und zeigt bei Bedarf einen **Konvertierungsbericht**, nach Stimme und Takt gegliedert. Noten werden weder erfunden noch korrigiert.",
         "Eine gewöhnliche `.xml`-Datei öffnet sich von der Startseite aus in Code & Text. Um eine als `.xml` gespeicherte MusicXML-Datei zu öffnen, nutzen Sie Datei › Importieren… in der App Musik & Noten."
       ]
     },
     {
       "h2": "Grenzen",
       "paragraphs": [
-        "Die App öffnet keine Audiodateien: MP3, WAV und andere Audioformate öffnen sich in der [App Audio](apps/audio). Sie wandelt Aufnahmen nicht in Noten um.",
+        "MP3, WAV und andere Audiodateien öffnen sich in der [App Audio](apps/audio). In Musik und Noten nutzen Sie Referenzaufnahme hinzufügen… zum Mitspielen oder Melodie aufnehmen bzw. Melodie aus Audiodatei…, um eine Melodie in Noten umzuwandeln.",
         "Liedtext bleibt erhalten und wird gedruckt, aber die Stimmen singen ihn nicht. Bei einer MuseScore-`.mscz`-Datei exportieren Sie MusicXML aus MuseScore und öffnen Sie dieses."
       ]
     }

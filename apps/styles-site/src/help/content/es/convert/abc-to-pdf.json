@@ -53,7 +53,7 @@
       "text": "Las partes de `P:` se imprimen en orden escrito, cada una con su nombre en un recuadro. El orden de cabecera, como `AABB`, se usa para reproducir, no para imprimir."
     },
     {
-      "text": "Se ignoran directivas de formato (`%%…`), palabras de clave y saltos de línea. La aplicación distribuye la música según las anchuras naturales de los compases."
+      "text": "Se ignoran las directivas de formato (`%%…`) y los saltos de línea. La aplicación distribuye la música según las anchuras naturales de los compases."
     },
     {
       "text": "No se imprimen campos como `O:`, `R:` y `N:`. Se descartan digitaciones, adornos roll (`~`) e indicaciones de arco. El informe enumera ambos grupos."

@@ -86,7 +86,7 @@ it('a line shape draws its own width and Word dash pattern', async () => {
     borderColor: '000000',
     widthPx: 200,
     heightPx: 16,
-    lineWidthPx: 10,
+    borderWidthPx: 10,
     lineDash: 'lgDash',
   })
   const svg = decodeURIComponent(/data:image\/svg\+xml,([^")]+)/.exec(style)![1]!)

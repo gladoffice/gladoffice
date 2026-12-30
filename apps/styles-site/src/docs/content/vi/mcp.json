@@ -423,5 +423,21 @@
   "c3469e6c45142491": "khung hình .glad: chạy mã mà bạn tin cậy trong môi trường cách ly; nếu không thì dùng ảnh tĩnh",
   "69226b7234a79b3c": "video→gif: s",
   "00caa6b76b6a8cfe": "video: 30; gif/apng/webp: 15; video→gif: 1-24 khung hình mỗi giây",
-  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)",
+  "a57cc9f54ec05014": "strict (mặc định): một op bị từ chối thì không ghi gì; best-effort: ghi các op hợp lệ (image, audio: những op trước op đầu tiên bị từ chối) và trả lời partial",
+  "665bce9cf831b1fc": "mật khẩu của tệp đã mã hóa (được giữ khi lưu)",
+  "d5d4a482686361ff": "mật khẩu của tệp PDF, .docx, .xlsx hoặc .pptx đã mã hóa",
+  "3886db866862b208": "xlsx→csv, csv→xlsx: XX, ví dụ DE, US",
+  "5970d1e188f6819e": "Tạo sổ làm việc mới từ tham số data: mảng 2 chiều chứa giá trị ô, { \"sheets\": [{ \"name\", \"rows\" }] } cho nhiều trang tính, hoặc tệp .csv/.json. Chuỗi bắt đầu bằng \"=\" là công thức; ngày là ô { \"date\": \"2026-01-15\" }. Chỉ truyền một trong data và from. Muốn định dạng, thêm biểu đồ hoặc thêm trang tính, dùng sheet_apply.",
+  "4477aec88e353ae4": "detail.fingerprint của read; tệp đã thay đổi sau đó sẽ bị từ chối (stale)",
+  "a4a07ed7f9d5f2f7": "tác giả của các thay đổi được theo dõi (track), cũng như của chú thích và trả lời mà op không nêu tác giả",
+  "a6ec6cbc66f283b5": "ghi các chỉnh sửa nội dung dưới dạng thay đổi được theo dõi (tác giả: author, mặc định \"AI Assistant\"); chỉnh sửa không thể ghi lại (đầu trang, ghi chú, thiết lập trang) sẽ được nêu trong phản hồi",
+  "713a75925646bad3": "liệt kê các trường (SEQ, REF, DATE, PAGE, TOC …) trong thân văn bản kèm chỉ số khối (lastBlockIndex: nơi trường trải qua nhiều khối kết thúc) và các trường ở đầu trang, chân trang kèm phần chứa chúng, không gồm trường trong cước chú: mã trường, kết quả đã lưu đệm và Word có tính lại khi mở hay không",
+  "3a2b87a06fdb76ab": "mật khẩu của tệp đã mã hóa",
+  "4ca5740f5870a4c4": "mật khẩu của mẫu đã mã hóa (được giữ trong các tệp đã trộn)",
+  "3f8ebf835309b440": "Tìm trong thư viện mô hình 3D CC0: mã định danh, tên, danh mục, kích thước theo mét, số tam giác. Dùng mã dưới dạng {\"op\":\"addModel3d\",\"page\":0,\"src\":\"model:<id>\"} trong design_apply. Báo khi thư viện chưa được cài.",
+  "db281c10543b76c6": "mật khẩu của tệp .docx, .xlsx hoặc .pptx đã mã hóa",
+  "44b53741b774fd71": "mật khẩu của .xlsx đã mã hóa (được giữ khi lưu)",
+  "f16fa34aca367638": "chỉ những cột này trong vùng, ví dụ A,C,E:G",
+  "544dd0cc8e42641d": "mật khẩu của .pptx đã mã hóa (được giữ khi lưu)"
 }

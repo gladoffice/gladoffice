@@ -31,12 +31,12 @@
     {
       "glyph": "layout-grid",
       "title": "Układ automatyczny i punkty przerwania",
-      "text": "Grupy z automatycznym układem dopasowują rozmieszczenie jak na stronie internetowej. Zmiana elementu w widoku na tablet lub telefon dotyczy tylko danej szerokości. Możesz tam ukryć element, przesunąć go w kolejności lub zmienić wiersz w **Przewijany wiersz** albo **Akordeon**."
+      "text": "Grupy z automatycznym układem dopasowują rozmieszczenie jak na stronie internetowej. W witrynach zmiany układu dla tabletu obowiązują też na telefonach, chyba że zmienisz je tam. Możesz ukryć element, przesunąć go w kolejności lub zmienić wiersz w **Przewijany wiersz** albo **Akordeon**."
     },
     {
       "glyph": "scaling",
       "title": "Włącz responsywność strony",
-      "text": "Jedno polecenie zmienia stałą stronę w układ automatyczny. Jeśli konwersja wymagałaby przesunięcia projektu, strona pozostaje bez zmian i pojawia się komunikat."
+      "text": "Przy szerokości komputerowej odznacz wszystko i wybierz Włącz responsywność strony, aby zmienić stałą stronę witryny w układ automatyczny. Jeśli konwersja wymagałaby przesunięcia projektu, strona pozostaje bez zmian i pojawia się komunikat."
     },
     {
       "glyph": "rows-3",
@@ -51,7 +51,7 @@
     {
       "glyph": "file-cog",
       "title": "Ustawienia witryny",
-      "text": "W Plik › Ustawienia witryny… ustawisz **Tytuł witryny**, adres, opis, **Obraz udostępniania** do podglądu linków, **Favicon** i język. Eksport zapisuje te dane na każdej stronie, aby witryna poprawnie wyświetlała się w wynikach wyszukiwania i udostępnianych linkach. Opcja **Wysyłaj formularze na** określa adres docelowy i metodę POST lub GET."
+      "text": "W Plik › Ustawienia witryny… ustawisz **Tytuł witryny**, adres, opis, **Obraz udostępniania** do podglądu linków, **Favicon** i język. Eksport zapisuje te dane na każdej stronie, aby witryna poprawnie wyświetlała się w wynikach wyszukiwania i udostępnianych linkach. Opcja **Wysyłaj formularze na adres** określa, dokąd trafiają formularze. Dla adresu internetowego wybierz POST lub GET."
     },
     {
       "glyph": "sun-moon",
@@ -78,8 +78,8 @@
     {
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
-        "Folder witryny to ZIP z `index.html`, pozostałymi stronami, wspólnym CSS i JavaScript, tokenami projektu oraz czcionkami i obrazami stron. Linki między plikami są względne, więc witryna działa po wypakowaniu. README opisuje strony programiście lub agentowi AI.",
-        "Pojedynczy HTML mieści wszystkie style, skrypty, czcionki i obrazy w jednym pliku. Każda strona staje się sekcją, a linki między stronami linkami wewnątrz pliku.",
+        "Folder witryny to ZIP z `index.html`, pozostałymi stronami, wspólnym CSS i JavaScript, tokenami projektu oraz obrazami i czcionkami, które można w nim umieścić. Linki między plikami są względne, więc witryna działa po wypakowaniu. README opisuje strony programiście lub agentowi AI.",
+        "Pojedynczy HTML zawiera style, skrypty, obrazy i czcionki, które da się osadzić. Niektóre czcionki może być trzeba zainstalować. Każda strona staje się sekcją, a linki między stronami linkami wewnątrz pliku.",
         "Opcja **Projekt Astro** (w grupie Dla programistów) zapisuje tę samą witrynę jako projekt Astro: każda strona ma swój plik `.astro` i teksty do edycji w pliku JSON, style CSS są w `src/styles/`, a obrazy, czcionki i skrypty w `public/`. Aby pracować nad projektem, uruchom `npm install` i `npm run dev`, a aby zbudować witrynę statyczną, uruchom `npm run build`.",
         "Eksportowana strona ma rozmiary CSS od pierwszego rysowania, więc nie przeskakuje przy uruchomieniu skryptu. Strony z układem automatycznym dopasowują się; pozostałe skalują do okna. Zaznacz **Dokładny układ**, aby eksportować każdą stronę piksel w piksel."
       ]
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "Czy formularze gdzieś wysyłają dane?",
-      "a": "Tylko tam, gdzie wskażesz. W Plik › Ustawienia witryny… w opcji **Wysyłaj formularze na** podaj adres internetowy lub adres `mailto:` i metodę POST lub GET. Wyeksportowane formularze wysyłają dane pod ten adres. Bez adresu nic nie jest wysyłane. GladOffice nie prowadzi własnej usługi formularzy, a sam edytor nigdy nie wysyła formularzy."
+      "a": "Tylko tam, gdzie wskażesz. W Plik › Ustawienia witryny… opcja **Wysyłaj formularze na adres** przyjmuje adres internetowy (POST lub GET) albo adres `mailto:` (tylko POST). Bez adresu formularze nic nie wysyłają. GladOffice nie prowadzi własnej usługi formularzy, a sam edytor nigdy nie wysyła formularzy."
     },
     {
       "q": "Czy mogę projektować ekrany aplikacji mobilnych?",

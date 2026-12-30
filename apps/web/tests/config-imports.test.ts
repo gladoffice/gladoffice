@@ -53,8 +53,9 @@ describe('the build configuration', () => {
       seen.add(file)
       for (const specifier of valueImports(readFileSync(file, 'utf8'))) {
         if (specifier.startsWith('@gladoffice/')) {
-          // Node loads a package export that is plain JavaScript; only TypeScript sources break
+          // Node loads a package export that is plain JavaScript or JSON; only TypeScript sources break
           const target = packageFileOf(specifier)
+          if (target?.endsWith('.json')) continue
           if (target && /\.m?js$/.test(target)) {
             nodeLoaded.add(target)
             queue.push(target)

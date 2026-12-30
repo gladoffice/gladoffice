@@ -20,9 +20,10 @@ import type {
   WorkbookPagePrintSettings,
   WorkbookPivotDefinition,
 } from '../shared/desktop-api'
+import { FILTER_MUTATIONS } from './app-constants'
 import type { createUniver } from './create-univer'
 import type { EditJournal } from './edit-journal'
-import { netAxisDelta } from './view-transform'
+import type { FileFormat } from './format-rules'
 
 export type UniverRuntime = ReturnType<typeof createUniver>
 export type ActiveWorkbook = NonNullable<
@@ -52,10 +53,6 @@ export interface LazyWorkbookState {
   file: WorkbookFile
   readonly generation: number
   readonly loadedRanges: Map<string, IRange>
-  /// Sheets duplicated this session from a streaming source: Univer's copy
-  /// cloned only the resident window, so the copy streams from its source's
-  /// worksheet part (the save clones that part) until the workbook reloads.
-  readonly streamAliases: Map<string, string>
   readonly loadingKeys: Map<string, string>
   readonly retryTimers: Map<string, ReturnType<typeof setTimeout>>
   readonly appliedMerges: Map<string, Set<string>>
@@ -74,7 +71,8 @@ export interface LazyWorkbookState {
   /// per-property, but an OOXML cell xf is complete: styled cells null these
   /// keys out so nothing bleeds through (Excel semantics).
   readonly rowColStyleKeys: Map<string, Set<string>>
-  readonly appliedCfSheets: Set<string>
+  /// The rules of the file the grid has of each sheet whose formats came in.
+  readonly appliedCfSheets: Map<string, FileFormat[]>
   readonly appliedFilterSheets: Set<string>
   readonly appliedDvSheets: Set<string>
   /// Sheets whose last range read predated the sidecar's indexingComplete:
@@ -99,10 +97,13 @@ export interface LazyWorkbookState {
   readonly uninstalledDefinedNames: Set<WorkbookFile['definedNames'][number]>
   readonly hyperlinkTargets: Map<string, Map<string, string>>
   readonly frozenStripKeys: Map<string, string>
-  /// Where each sheet's filter button came from: the worksheet's own
-  /// autoFilter (saveable) or a table part (whose filter lives in the table
-  /// XML — editing it is blocked).
-  readonly filterOrigins: Map<string, { origin: 'worksheet' | 'table'; range: IRange }>
+  /// What the filter in each sheet's grid is: the worksheet's own autoFilter or that of `table`
+  /// (which lives in the table XML: its choices are edited, the filter itself stays on). The
+  /// sheet's others: univer-sync/grid-filters.ts.
+  readonly filterOrigins: Map<
+    string,
+    { origin: 'worksheet' | 'table'; table?: string | undefined; range: IRange }
+  >
   /// Data-row span of a filter whose file criteria were restored at install:
   /// the filter model owns row visibility there, so streamed hidden="1" rows
   /// feed its filtered-out cache instead of becoming manual row hides.
@@ -130,6 +131,8 @@ export interface LazyWorkbookState {
   /// readWorkbookFormulas, so the formula bar can show formulas even when the
   /// closure gave up and the engine never sees them. Display-only.
   readonly formulaText: Map<string, Map<string, string>>
+  /** the ranges of those the file has as arrays, by the cell of the formula */
+  readonly arrayFormulas: Map<string, Map<string, string>>
   /// File-cached formula results per sheet ('row:col', screen coordinates),
   /// shown in place of the engine's result when its recalculation errors
   /// (unsupported function, unresolved name). Display-only.
@@ -190,32 +193,12 @@ export interface PinnedClosureCell {
   readonly isError?: boolean
 }
 
-/// Data extent in screen coordinates: the file extent shifted by this
-/// session's structural row/column ops. Null when the sheet is unknown.
-export function lazySheetScreenExtent(
-  state: LazyWorkbookState,
+/// Whether the grid has every cell of the sheet with its formula: a sheet made here, or a fully
+/// loaded one.
+export const isWholeInGrid = (
+  { editJournal, formulaMode, flags }: LazyWorkbookState,
   sheetId: string,
-): { rows: number; columns: number } | null {
-  const sheet = lazySheetMeta(state, sheetId)
-  if (!sheet) return null
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-  return {
-    rows: Math.max(sheet.rowCount + netAxisDelta(ops, 'row'), 0),
-    columns: Math.max(sheet.columnCount + netAxisDelta(ops, 'column'), 0),
-  }
-}
-
-/// The file sheet a grid sheet streams from: itself, or the end of its
-/// duplicate chain.
-export function lazyFileSheetId(state: LazyWorkbookState, sheetId: string): string {
-  let current = sheetId
-  for (let hops = 0; hops < 64; hops += 1) {
-    const source = state.streamAliases?.get(current)
-    if (source === undefined) break
-    current = source
-  }
-  return current
-}
+): boolean => editJournal.sheets.added.has(sheetId) || (formulaMode && flags.preloadComplete)
 
 /// Whether the sheet has charts, pictures or shapes, the file's or this session's: its
 /// duplicate shows none before it is saved and opened again, then the file's.
@@ -255,9 +238,11 @@ export function inheritDuplicateFileState(
   if (filterOrigin) state.filterOrigins.set(sheetId, { ...filterOrigin })
   const filterSpan = state.restoredFilterSpans.get(sourceSheetId)
   if (filterSpan) state.restoredFilterSpans.set(sheetId, { ...filterSpan })
+  // as many as the source has by now: those still on their way never reach the copy
+  const formats = state.appliedCfSheets.get(sourceSheetId)
+  if (formats) state.appliedCfSheets.set(sheetId, [...formats])
   for (const sheets of [
     state.showFormulaSheets,
-    state.appliedCfSheets,
     state.appliedFilterSheets,
     state.appliedDvSheets,
   ]) {
@@ -269,8 +254,7 @@ export function lazySheetMeta(
   state: LazyWorkbookState,
   sheetId: string,
 ): WorkbookFile['sheets'][number] | undefined {
-  const fileSheetId = lazyFileSheetId(state, sheetId)
-  return state.file.sheets.find((candidate) => candidate.id === fileSheetId)
+  return state.file.sheets.find((candidate) => candidate.id === sheetId)
 }
 
 /// Budget for closure mode: formula cells plus every precedent they read.
@@ -294,19 +278,28 @@ export const AI_UNDO_CELL_BUDGET = 100_000
 /// Raised around an AI plan apply. Batching merges each command's small item
 /// into the stack-top entry, so the budget must be tracked cumulatively over
 /// the activation; `dropped` reports the batch entry was discarded.
-export const aiBulkUndoGate = { active: false, dropped: false, cells: 0, pushed: 0 }
+export const aiBulkUndoGate = {
+  active: false,
+  dropped: false,
+  cells: 0,
+  pushed: 0,
+  /** the history item its newest part went to */
+  item: undefined as unknown,
+}
 
 interface UndoRedoItemLike {
   readonly unitID: string
-  readonly redoMutations?: readonly { params?: unknown }[]
+  readonly undoMutations?: readonly { id?: string; params?: unknown }[]
+  readonly redoMutations?: readonly { id?: string; params?: unknown }[]
 }
 
 /// Bounded: stops counting past `cap` (the budget check needs no exact total).
 export function undoPayloadCells(item: UndoRedoItemLike, cap: number): number {
   let cells = 0
   for (const mutation of item.redoMutations ?? []) {
-    const cellValue = (mutation.params as { cellValue?: Record<string, object> } | undefined)
-      ?.cellValue
+    type Cells = Record<string, object>
+    const params = mutation.params as { cellValue?: Cells; to?: { value?: Cells } } | undefined
+    const cellValue = params?.cellValue ?? params?.to?.value
     if (!cellValue || typeof cellValue !== 'object') continue
     for (const rowKey in cellValue) {
       const row = cellValue[rowKey]
@@ -316,6 +309,14 @@ export function undoPayloadCells(item: UndoRedoItemLike, cap: number): number {
     }
   }
   return cells
+}
+
+/// The table whose filter a sheet's grid holds: a step's filter mutations name it, as its Undo
+/// may run while the grid holds another (univer-sync/grid-filters.ts).
+export const filterTable = { of: (_sheetId: string): string | null => null }
+export function nameFilter(params: unknown): void {
+  const to = params as { subUnitId: string; table?: string | null }
+  to.table ??= filterTable.of(to.subUnitId)
 }
 
 let undoFilterInstalled = false
@@ -335,6 +336,8 @@ export function installJournalSuppressionUndoFilter(): void {
   const originalPush = proto.pushUndoRedo
   proto.pushUndoRedo = function (this: unknown, item: UndoRedoItemLike) {
     if (journalSuppression.active) return
+    for (const { id, params } of [...(item.undoMutations ?? []), ...(item.redoMutations ?? [])])
+      if (FILTER_MUTATIONS.has(id!)) nameFilter(params)
     if (aiBulkUndoGate.active) {
       aiBulkUndoGate.pushed += 1
       if (aiBulkUndoGate.dropped) return
@@ -350,7 +353,8 @@ export function installJournalSuppressionUndoFilter(): void {
         }
         if (aiBulkUndoGate.pushed > 1) {
           const stack = service._getUndoStack?.(item.unitID)
-          if (Array.isArray(stack) && stack.length > 0) stack.pop()
+          const at = stack?.lastIndexOf(aiBulkUndoGate.item) ?? -1
+          if (at >= 0) stack!.splice(at, 1)
         }
         // The original push clears redo on entry; a batch dropped on its
         // first item must not leave a stale redo replayable over the change.
@@ -361,6 +365,10 @@ export function installJournalSuppressionUndoFilter(): void {
       }
     }
     originalPush.call(this, item)
+    if (aiBulkUndoGate.active)
+      aiBulkUndoGate.item = (this as { _getUndoStack?(unitId: string): unknown[] | null })
+        ._getUndoStack?.(item.unitID)
+        ?.at(-1)
   }
 }
 
@@ -431,13 +439,29 @@ export const BORDER_LINE_STYLE_TYPES: Record<string, BorderStyleTypes> = {
 }
 
 /**
- * The name of `sheetId` when a file PivotTable reads its data from it (definitions
- * load at open, `pivotDefinitions`), else null.
+ * The name of `sheetId` when a PivotTable reads its data from it, the file's (definitions
+ * load at open, `pivotDefinitions`) or one made since, else null.
  */
 export function pivotSourceSheetName(state: LazyWorkbookState, sheetId: string): string | null {
-  const name = state.file.sheets.find((sheet) => sheet.id === sheetId)?.name
+  const { name, tables = [] } = state.file.sheets.find((sheet) => sheet.id === sheetId) ?? {}
   if (name === undefined || state.editJournal.sheets.added.has(sheetId)) return null
-  for (const definition of state.pivotDefinitions?.values() ?? [])
-    if (definition.sourceSheet.toLowerCase() === name.toLowerCase()) return name
+  const { pivotAdds, pivotRefreshUpdates, sheets } = state.editJournal
+  // an edited one of the file has no definition until the save
+  const edited = [...(pivotRefreshUpdates?.values() ?? [])].flatMap(
+    ({ relayout }) => relayout ?? [],
+  )
+  if (
+    [...pivotAdds, ...edited].some(
+      (add) => add.sourceSheetId === sheetId && !sheets.removed.has(add.sheetId),
+    )
+  )
+    return name
+  const tableNames = tables.map((table) => table.name?.toLowerCase())
+  for (const { sourceSheet, sourceName } of state.pivotDefinitions?.values() ?? [])
+    if (
+      sourceSheet.toLowerCase() === name.toLowerCase() ||
+      (sourceName && tableNames.includes(sourceName.toLowerCase()))
+    )
+      return name
   return null
 }

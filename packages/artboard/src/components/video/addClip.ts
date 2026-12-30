@@ -12,7 +12,7 @@ import { addAudioClip } from '../../video/ops'
 import { loadPieceTempos } from '../../video/piece-tempo'
 import type { EditorConfig } from '../config'
 import { offerRecording } from '../offer-recording'
-import { toast } from '../overlays.svelte'
+import { errorToast, toast } from '../overlays.svelte'
 import { timeline } from './state.svelte'
 
 /** a library piece's clip with the piece's tempo (the clip itself when it has one or none is known) */
@@ -47,23 +47,25 @@ export function addClipMenu(
   host: Partial<Pick<EditorConfig, 'openLibrary' | 'saveExport' | 'onBusy'>> = {},
 ): void {
   const at = Math.round(timeline.playhead)
-  void import('./audio/open').then(({ openAddClip }) =>
-    openAddClip(track, {
-      at,
-      ...(anchor ? { anchor } : {}),
-      ...(host.openLibrary
-        ? { onLibrary: () => host.openLibrary!('sounds', { insert: true }) }
-        : {}),
-      onRefused: async (take, name) => {
-        if (host.saveExport) await offerRecording(host.saveExport, take, name)
-      },
-      onBusy: host.onBusy,
-      add: (clip) => void withTempo(clip).then(add),
-      onRecordStart: (from) => {
-        timeline.seek(from)
-        timeline.play({ muted: true })
-      },
-      onRecordStop: () => timeline.pause(),
-    }),
+  void import('./audio/open').then(
+    ({ openAddClip }) =>
+      openAddClip(track, {
+        at,
+        ...(anchor ? { anchor } : {}),
+        ...(host.openLibrary
+          ? { onLibrary: () => host.openLibrary!('sounds', { insert: true }) }
+          : {}),
+        onRefused: async (take, name) => {
+          if (host.saveExport) await offerRecording(host.saveExport, take, name)
+        },
+        onBusy: host.onBusy,
+        add: (clip) => void withTempo(clip).then(add),
+        onRecordStart: (from) => {
+          timeline.seek(from)
+          timeline.play({ muted: true })
+        },
+        onRecordStop: () => timeline.pause(),
+      }),
+    (error: Error) => errorToast(error.message, error),
   )
 }

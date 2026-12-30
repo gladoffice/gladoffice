@@ -2,27 +2,28 @@
 /**
  * Redaction and metadata removal in a headless batch (docs/spec/pdf-agent.md, Command line
  * and MCP): the in-app tools' names and fields, the engine functions their commands run.
- * pdf_redact_text and pdf_redact_area mark and apply in one step, as in the app;
+ * pdf_redact_text and pdf_redact_area mark, and those that follow one another in a batch are
+ * applied together, as the first can make a page a picture without text;
  * pdf_redactions_apply applies the Redact marks already saved in the file. All three refuse
  * a signed source, and text redaction reopens its result to check that nothing outside the
  * phrases moved (redactExactTexts).
  */
 import { PdfError } from '../engine/errors';
 import type { JpegEncoder } from '../engine/pdfium/compress';
-import { PdfDocument } from '../engine/pdfium/document';
+import type { PdfDocument } from '../engine/pdfium/document';
+import { openToWrite } from '../engine/text/pdfdoc/prepareForEditing';
 import type { Rect } from '../engine/pdfium/links';
 import { clearMetadata, SIGNED_METADATA } from '../engine/pdfium/metadata';
 import {
   applyRedactions,
   listRedactions,
-  markAreaRedaction,
   OFF_PAGE_AREA,
   onVisiblePage,
   redactedText,
 } from '../engine/pdfium/redact';
 import { picturesNote, removedNote, type Redacted } from '../engine/pdfium/text-places';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
-import { redactExactTexts } from '../engine/pdfdoc/page-tools-redaction';
+import { redactExactTexts, type RedactionTarget } from '../engine/pdfdoc/page-tools-redaction';
 import { isSigned } from '../app/document/saveDocument';
 import { PENDING_MARKS, SIGNED_REDACTION } from '../app/ai/redaction-tools';
 
@@ -31,12 +32,17 @@ interface BatchState {
   edited: boolean;
   /** what was redacted, looked for in the finished PDF (apply.ts) */
   redacted: Set<string>;
+  marks: RedactionMark[];
 }
+/** What the op at `op` asked to redact. */
+export type RedactionMark = RedactionTarget & { op: number };
+type Env = { password?: string; encodeJpeg?: JpegEncoder };
+type Warnings = { warnings: { code: string; message: string }[] };
 type Run = (
   input: Record<string, unknown>,
   state: BatchState,
-  env: { password?: string; encodeJpeg?: JpegEncoder },
-  out: { warnings: { code: string; message: string }[] },
+  env: Env,
+  out: Warnings & { index: number },
 ) => Promise<string>;
 
 const refuse = (message: string): never => {
@@ -57,12 +63,12 @@ function pageIndex(page: number, doc: PdfDocument): number {
 async function reopenScrubbed(state: BatchState, env: { password?: string }): Promise<void> {
   const bytes = state.doc.save();
   state.doc.dispose();
-  state.doc = await PdfDocument.open(bytes, env.password);
+  state.doc = await openToWrite(bytes, env.password);
   state.edited = true;
 }
 
 /** Which pages the op turned into pictures, by their one-based numbers then, and what else went. */
-function tell(out: Parameters<Run>[3], pages: number[], removed: Redacted['removed']): void {
+function tell(out: Warnings, pages: number[], removed: Redacted['removed']): void {
   const became = picturesNote(pages.map((page) => page + 1));
   if (became) out.warnings.push({ code: 'redacted_page_became_picture', message: became });
   const went = removedNote(removed);
@@ -78,8 +84,32 @@ function redactable(doc: PdfDocument): void {
   if (isSigned(doc)) refuse(SIGNED_REDACTION);
 }
 
+/** The ops that only mark: `applyMarks` applies what the ones in a row asked for. */
+export const MARKING_OPS = ['pdf_redact_text', 'pdf_redact_area'];
+
+/** Applies the marks that wait; which op's was refused, and why. */
+export async function applyMarks(
+  state: BatchState,
+  env: Env,
+  out: Warnings,
+): Promise<{ op: number; error: unknown } | undefined> {
+  const marks = state.marks.splice(0);
+  if (!marks.length) return;
+  try {
+    const done = await redactExactTexts(state.doc.save(), marks, env.password, env.encodeJpeg);
+    tell(out, done.pictures, done.removed);
+    for (const term of done.terms) state.redacted.add(term);
+    state.doc.dispose();
+    state.doc = await openToWrite(done.bytes, env.password);
+    state.edited = true;
+  } catch (error) {
+    const refused = error instanceof PdfError && marks[error.detail as number];
+    return { op: (refused || marks[0]!).op, error };
+  }
+}
+
 export const REDACTION_EXECUTORS: Record<string, Run> = {
-  async pdf_redact_text(input, state, env, out) {
+  async pdf_redact_text(input, state, _env, out) {
     redactable(state.doc);
     const targets = (input.targets ?? [{ page: input.page, find: input.find }]) as {
       page?: number;
@@ -89,19 +119,13 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
       refuse('give page and find, or targets');
     if (input.targets && (input.page !== undefined || input.find !== undefined))
       refuse('give page and find, or targets, not both');
-    const texts = targets.map(({ page, find }) => ({
-      index: pageIndex(page!, state.doc),
-      find: find!,
-    }));
-    const done = await redactExactTexts(state.doc.save(), texts, env.password, env.encodeJpeg);
-    tell(out, done.pictures, done.removed);
-    for (const { find } of texts) state.redacted.add(find);
-    state.doc.dispose();
-    state.doc = await PdfDocument.open(done.bytes, env.password);
-    state.edited = true;
+    const op = out.index;
+    state.marks.push(
+      ...targets.map(({ page, find }) => ({ op, index: pageIndex(page!, state.doc), find: find! })),
+    );
     return `redacted ${plural(targets.length, 'phrase')}`;
   },
-  async pdf_redact_area(input, state, env, out) {
+  async pdf_redact_area(input, state, _env, out) {
     const { doc } = state;
     redactable(doc);
     if (listRedactions(doc).length) refuse(PENDING_MARKS);
@@ -110,13 +134,8 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
       if (rect.left >= rect.right || rect.bottom >= rect.top)
         refuse('The rectangle needs left < right and bottom < top.');
       if (!onVisiblePage(doc, pageIndex(page, doc), rect)) refuse(OFF_PAGE_AREA);
-      markAreaRedaction(doc, pageIndex(page, doc), rect);
+      state.marks.push({ op: out.index, index: page - 1, area: rect });
     }
-    for (const text of redactedText(doc)) state.redacted.add(text);
-    const applied = await applyRedactions(doc, env);
-    if (!applied.pages.length) refuse('The areas could not be redacted.');
-    tell(out, applied.pictures, applied.removed);
-    await reopenScrubbed(state, env);
     return `redacted ${plural(areas.length, 'area')}`;
   },
   async pdf_redactions_apply(input, state, env, out) {

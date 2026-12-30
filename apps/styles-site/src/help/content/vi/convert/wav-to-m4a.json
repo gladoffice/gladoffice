@@ -37,7 +37,7 @@
       "text": "Tần số lấy mẫu khác, như 96 kHz hoặc 22.05 kHz, được lấy mẫu lại về 48 kHz."
     },
     {
-      "text": "WAV có hơn hai kênh chỉ giữ hai kênh đầu."
+      "text": "Âm thanh vòm được trộn thành stereo."
     },
     {
       "text": "Độ sâu bit của WAV không được chuyển sang; AAC không có độ sâu bit riêng."

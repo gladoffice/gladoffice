@@ -445,9 +445,10 @@ describe('design and deck exports without the browser', () => {
       { slide: 4, kind: 'embed' },
       { slide: 6, kind: 'picture' },
     ]
-    const [skipped, changed, shapes] = pptxLossWarnings({
+    const [skipped, changed, replaced, shapes] = pptxLossWarnings({
       lost,
       effects: ['text-rise', 'block-slam'],
+      workbooks: 2,
       smartArtAsShapes: [3],
     })
     expect(skipped).toMatchObject({ code: 'elements_skipped' })
@@ -456,12 +457,13 @@ describe('design and deck exports without the browser', () => {
     )
     expect(changed).toMatchObject({ code: 'animations_changed' })
     expect(changed!.message).toContain('text-rise, block-slam')
+    expect(replaced).toMatchObject({ code: 'chart_workbooks_replaced' })
+    expect(replaced!.message).toMatch(/^2 chart\(s\)/)
     expect(shapes).toMatchObject({ code: 'smartart_as_shapes' })
     expect(shapes!.message).toMatch(/slide 3$/)
-    expect(pptxLossWarnings({ lost: [], effects: [], smartArtAsShapes: [] })).toEqual([])
-    expect(
-      pptxLossWarnings({ lost: [], effects: [], smartArtAsShapes: [], scaled: true }),
-    ).toMatchObject([{ code: 'pages_scaled' }])
+    const none = { lost: [], effects: [], workbooks: 0, smartArtAsShapes: [] }
+    expect(pptxLossWarnings(none)).toEqual([])
+    expect(pptxLossWarnings({ ...none, scaled: true })).toMatchObject([{ code: 'pages_scaled' }])
   })
 
   it('the HTML export of a website warns about pictures without alt text', async () => {

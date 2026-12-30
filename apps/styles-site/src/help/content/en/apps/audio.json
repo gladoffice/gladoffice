@@ -164,11 +164,12 @@
       "h2": "Saving and exporting",
       "list": [
         {
-          "text": "**WAV**: uncompressed PCM, 16-bit or 24-bit, every channel and the document's sample rate. It is the only sound format that keeps the labels, as cue points other sound editors read.",
+          "text": "**WAV**: uncompressed PCM, 16-bit or 24-bit, every channel and the document's sample rate. WAV keeps labels as cue points. MP3, FLAC and Ogg keep them as chapters.",
           "src": [
             "packages/audio-core/src/wav.ts writeWav",
             "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24",
-            "packages/audio-core/src/wav-labels.ts"
+            "packages/audio-core/src/wav-labels.ts",
+            "packages/audio-core/src/sound-write.ts writeSoundInfo"
           ]
         },
         {

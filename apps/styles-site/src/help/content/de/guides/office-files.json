@@ -53,7 +53,7 @@
           "text": "Makros in `.docm`-, `.xlsm`- und `.pptm`-Dateien werden nie ausgeführt. Speichern und Speichern unter behalten sie unverändert bei, solange das makrofähige Format gleich bleibt."
         },
         {
-          "text": "Beim Speichern in einem anderen Format, auch PDF, werden sie weggelassen. Vor dem Speichern steht in der Formatliste **Makros werden in diesem Format nicht gespeichert.**"
+          "text": "Auch die Formate `.gladdoc` und `.gladsheet` behalten Makros. PDF lässt sie weg. Die Typenliste kann **Makros werden in diesem Format nicht gespeichert.** anzeigen."
         }
       ]
     },

@@ -57,6 +57,7 @@ let added = new Set<string>()
 
 function verdict(word: string): string[] | null {
   if (added.has(word)) return null
+  if (systemChecksSpelling() && (languages?.active.length ?? 0) > 1) return null
   if (!verdicts.has(word)) verdicts.set(word, app()?.spelling(word) ?? null)
   return verdicts.get(word)!
 }

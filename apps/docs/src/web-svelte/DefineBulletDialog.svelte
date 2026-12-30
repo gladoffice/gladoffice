@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { tabList } from '@gladoffice/ui/tab-keys'
   import { onMount } from 'svelte'
   import type { CustomNumberingLevel } from '@gladoffice/docx-engine'
   import type { Lang } from '@gladoffice/i18n'
@@ -89,7 +90,7 @@
     )}
 >
   {#snippet children(allowed, isCurrent)}
-    <div class="dlg-tabs" role="tablist" aria-label={t('ribbonDefineNewBullet')}>
+    <div class="dlg-tabs" role="tablist" aria-label={t('ribbonDefineNewBullet')} {@attach tabList}>
       {#each ['symbol', 'picture'] as key (key)}
         <button
           type="button"

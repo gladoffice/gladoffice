@@ -120,6 +120,7 @@ it('PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes 
   fireEvent.keyDown(input, { key: 'Enter' });
   flushSync();
   await outlineIs([leaf('Page 1', 0), leaf('Chapter', 2)]);
+  expect(side.getByText('Chapter')).toHaveAttribute('title', 'Chapter');
 
   // Set target: clicking a bookmark goes to its page; then point it at page 4
   pick('1');
@@ -179,4 +180,24 @@ it('PDF Bookmarks from the keyboard: the title is a button that goes to its page
   flushSync();
   expect(command<HTMLInputElement>('bookmarks.Rename.input').value).toBe('Page 3');
   expect(side.getAllByRole('button', { name: /^(Expand|Collapse) Page 1$/ })).toHaveLength(1);
+  // Escape gives the name up and Enter takes it; either way the focus is back on the title
+  const rename = (value: string, key: string) => {
+    const field = side.getByRole('textbox', { name: 'Rename' });
+    fireEvent.input(field, { target: { value } });
+    fireEvent.keyDown(field, { key });
+  };
+  rename('Dropped', 'Escape');
+  await waitFor(() => expect(side.getByRole('button', { name: 'Page 3' })).toHaveFocus());
+  fireEvent.keyDown(side.getByRole('button', { name: 'Page 3' }), { key: 'F2' });
+  flushSync();
+  rename('Results', 'Enter');
+  await outlineIs([leaf('Page 1', 0), leaf('Results', 2)]);
+  await waitFor(() => expect(side.getByRole('button', { name: 'Results' })).toHaveFocus());
+  // Delete turns itself off, and most of its toolbar: the next control of the panel
+  const remove = command<HTMLButtonElement>('bookmarks.Delete');
+  remove.focus();
+  fireEvent.keyDown(remove, { key: 'Enter' });
+  remove.click();
+  await outlineIs([leaf('Page 1', 0)]);
+  await waitFor(() => expect(side.getByRole('button', { name: 'Page 1' })).toHaveFocus());
 });

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use std::io::Read;
 
 use ironcalc_base::types::{Table, TableColumn, TableStyleInfo};
@@ -122,9 +124,26 @@ pub(crate) fn load_table<R: Read + std::io::Seek>(
         .collect::<Vec<Node>>();
     let mut columns = Vec::new();
     for table_column in table_column {
-        let column_name = table_column.attribute("name").ok_or_else(|| {
+        let column_name = table_column.attribute_node("name").ok_or_else(|| {
             XlsxError::Xml("Corrupt XML structure: missing column name".to_string())
         })?;
+        // XML folds literal attribute line breaks into spaces. Preserve them like &#10;.
+        let source = &text[column_name.position()..];
+        let start = source.find(['\'', '"']).expect("parsed attribute");
+        let quote = source.as_bytes()[start] as char;
+        let end = start + 1 + source[start + 1..].find(quote).expect("parsed attribute");
+        let attribute = &source[..=end];
+        let column_name = if attribute.contains(['\r', '\n']) {
+            let escaped = attribute.replace('\r', "&#13;").replace('\n', "&#10;");
+            let xml = format!("<c {escaped}/>");
+            roxmltree::Document::parse(&xml)?
+                .root_element()
+                .attribute("name")
+                .expect("copied name")
+                .to_string()
+        } else {
+            column_name.value().to_string()
+        };
         let id = table_column.attribute("id").ok_or_else(|| {
             XlsxError::Xml("Corrupt XML structure: missing column id".to_string())
         })?;
@@ -159,7 +178,7 @@ pub(crate) fn load_table<R: Read + std::io::Seek>(
 
         columns.push(TableColumn {
             id,
-            name: column_name.to_string(),
+            name: column_name,
             totals_row_label: None,
             header_row_dxf_id,
             data_dxf_id,

@@ -37,6 +37,9 @@ export interface PptxBase {
   snapshot: ArtboardDocument
 }
 
+/** what an element in a PowerPoint file is there without, as the CLI names it */
+type PptxLeftOut = 'Lock' | 'Weight' | 'Embed'
+
 /** `@gladoffice/pptx-artboard` */
 export interface PptxModule {
   exportPptx(
@@ -50,11 +53,24 @@ export interface PptxModule {
     effects: string[]
     smartArtAsShapes: number[]
     workbooks: number
+    pictures: number
     /** a save: a Set Up Slide Show setting it could not write */
     showSettings?: true
     scaled: boolean
+    leftOut: PptxLeftOut[]
   }
-  loadDataUrl: PptxLoadImage
+  savePptxOnto(
+    doc: ArtboardDocument,
+    base: PptxBase,
+    options?: { loadImage?: PptxLoadImage; copied?: ReadonlyMap<string, string> },
+  ): Promise<{ bytes: Uint8Array; notice: unknown[]; source: unknown }>
+}
+
+/**
+ * `@gladoffice/pptx-artboard/open`: what opening a .pptx needs on the page, without the
+ * importer and exporter that `pptx()` loads
+ */
+export interface PptxOpenModule {
   /** starts the import worker the next `importPptxOffThread` uses, while the editor boots */
   warmPptxImport(): void
   importPptxOffThread(
@@ -73,13 +89,10 @@ export interface PptxModule {
     source: unknown
     fonts: PptxEmbeddedFont[]
   }>
-  savePptxOnto(
-    doc: ArtboardDocument,
-    base: PptxBase,
-    options?: { loadImage?: PptxLoadImage },
-  ): Promise<{ bytes: Uint8Array; notice: unknown[]; source: unknown }>
   /** the worker that saves a deck onto its .pptx; null where there are no workers */
   createPptxSaveWorker(): Worker | null
+  /** a `data:` picture's bytes, for the save worker and an export */
+  loadDataUrl: PptxLoadImage
 }
 
 /** `@gladoffice/pptx-artboard/embedded-fonts` */
@@ -188,6 +201,7 @@ export interface PictureFrames {
 export interface ArtboardCapabilities {
   templates: () => Promise<TemplatesModule>
   pptx: () => Promise<PptxModule>
+  pptxOpen: () => Promise<PptxOpenModule>
   pptxEmbeddedFonts: () => Promise<PptxEmbeddedFontsModule>
   pptxChart: () => Promise<PptxChartModule>
   svgSamples: () => Promise<SvgSamplesModule>
@@ -219,6 +233,7 @@ function load<K extends keyof ArtboardCapabilities>(name: K): ReturnType<Artboar
 
 export const templates = (): Promise<TemplatesModule> => load('templates')
 export const pptx = (): Promise<PptxModule> => load('pptx')
+export const pptxOpen = (): Promise<PptxOpenModule> => load('pptxOpen')
 export const pptxEmbeddedFonts = (): Promise<PptxEmbeddedFontsModule> => load('pptxEmbeddedFonts')
 export const pptxChart = (): Promise<PptxChartModule> => load('pptxChart')
 export const svgSamples = (): Promise<SvgSamplesModule> => load('svgSamples')

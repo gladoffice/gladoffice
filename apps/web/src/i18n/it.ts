@@ -307,6 +307,8 @@ export default {
   pickerFailedDownload:
     'La finestra di salvataggio del browser non si è aperta, quindi «{name}» viene scaricato al suo posto. Controlla i download del browser.',
   savedName: '«{name}» salvato.',
+  savedWithoutFonts:
+    'Salvato. Altri dispositivi potrebbero mostrare font diversi perché non è stato possibile incorporare {fonts}.',
   downloadedButNoRecovery:
     'Il download è iniziato, ma non è stato possibile aggiornare la copia di ripristino del browser: {error}',
   savedButNoRecovery:
@@ -336,6 +338,8 @@ export default {
   convertReasonTooLong: 'La conversione ha richiesto troppo tempo',
   convertReasonNoVideo: 'Questo browser non può esportare video',
   storageUnavailable: 'L’archiviazione del browser non è disponibile: {error}',
+  errorDiskFull:
+    'Il disco è pieno. Libera spazio e riprova, oppure salva un documento aperto in un’altra posizione con «Salva con nome».',
   languageSaveFailed: 'Questo browser non consente di salvare la scelta della lingua.',
   recoveryAvailable: 'È disponibile una copia di ripristino locale di «{name}».',
   recoveryAvailableMany: 'Lavoro non salvato di una sessione precedente: {n} documenti.',
@@ -343,11 +347,17 @@ export default {
   discardRecovery: 'Elimina',
   restored:
     'File recuperati dalle copie locali: {n}. Salva una copia per conservare il lavoro fuori da questo browser.',
+  openedWithoutChanges:
+    'Aperto senza le ultime modifiche, perché non è stata trovata alcuna copia di ripristino: {names}.',
   safariKeepsCopies:
     'Safari conserva le copie non salvate per 7 giorni; installa l’app per conservarle più a lungo.',
   restoreTabsFailed: 'Impossibile ripristinare le schede aperte: {error}',
   tabsNotReopened:
     'Non riaperti: {names}. Apri da «File recenti»; il browser potrebbe chiedere l’autorizzazione.',
+  openedStoredCopy:
+    'Impossibile leggere: {names}. Al suo posto è stata aperta la copia conservata da GladOffice; il file potrebbe essere più recente.',
+  openedCutOffSave:
+    'L’ultimo salvataggio è stato interrotto: {names}. Alcune pagine o alcuni fogli potrebbero mancare o risalire a prima. Controlla il contenuto, poi salva di nuovo. Gli elementi mancanti restano nella cartella.',
   updateReady: 'È disponibile una nuova versione di GladOffice. Ricarica per usarla.',
   newVersionReload: 'È disponibile una nuova versione di GladOffice. Ricarica per continuare.',
   reload: 'Ricarica',
@@ -550,6 +560,8 @@ export default {
     'AppImage: prima consenti l’esecuzione come programma nelle proprietà del file.',
   installWindowsNote:
     'Non ancora firmata: se Windows mostra un avviso, scegli Ulteriori informazioni › Esegui comunque.',
+  installMacNote:
+    'Non ancora firmata, solo per processore Apple: se macOS la blocca, chiudi l’avviso, poi scegli Impostazioni di Sistema › Privacy e sicurezza › Apri comunque.',
   installMetered:
     'Questa connessione potrebbe comportare costi per i dati. Scaricare circa {size} adesso?',
   installDownload: 'Scarica',
@@ -632,6 +644,8 @@ export default {
     'Installato dal pacchetto .deb: le nuove versioni vengono installate dallo strumento di aggiornamento software del tuo sistema.',
   appUpdatesDebManual:
     'Installato dal pacchetto .deb: GladOffice ti segnala una nuova versione e ti dà il link per scaricarla.',
+  appUpdatesDmgManual:
+    'Installato dal file .dmg: GladOffice ti segnala una nuova versione e ti dà il link per scaricarla.',
   updateSettingTitle: 'Come vuoi aggiornare GladOffice?',
   updateSettingMode_auto: 'Verifica e installa automaticamente (consigliato)',
   updateSettingMode_notify: 'Chiedimi conferma quando è disponibile una nuova versione',
@@ -652,6 +666,8 @@ export default {
     'Windows: Impostazioni › App › App installate, quindi GladOffice › Disinstalla.',
   appUninstall_deb: 'Linux (.deb): esegui {command} in un terminale.',
   appUninstall_appimage: 'Linux (AppImage): elimina il file AppImage.',
+  appUninstall_dmg:
+    'macOS: esci da GladOffice, poi spostalo dalla cartella Applicazioni nel Cestino.',
   guideTitle_chrome: 'Chrome su computer',
   guideSteps_chrome:
     'Fai clic sull’icona di installazione alla fine della barra degli indirizzi oppure apri il menu ⋮ › Trasmetti, salva e condividi › Installa questa pagina come app…',

@@ -4,6 +4,7 @@ import {
   alignBox,
   baseStyle,
   clearRunStyles,
+  directed,
   formatParagraphs,
   paragraphsIn,
   textParagraphs,
@@ -38,18 +39,13 @@ export function shownStyle(el: TextElement): TextRunStyle {
 export function styleText(
   ids: string[],
   patch: TextRunStyle | ((style: ResolvedRunStyle) => TextRunStyle),
-  opts: { transient?: boolean } = {},
 ): void {
   const range = selectedRange()
-  editor.updateElements(
-    range ? [range.id] : ids,
-    (el) => {
-      if (el.type !== 'text') return
-      if (range) styleRange(el, range.start, range.end, patch)
-      else styleWhole(el, patch)
-    },
-    opts,
-  )
+  editor.updateElements(range ? [range.id] : ids, (el) => {
+    if (el.type !== 'text') return
+    if (range) styleRange(el, range.start, range.end, patch)
+    else styleWhole(el, patch)
+  })
 }
 
 /** Grow or shrink font: PowerPoint's sizes in a deck, 2 px in a design (utils/fontSteps). */
@@ -89,23 +85,24 @@ export function shownParagraph(el: TextElement): ParagraphProps & { align: TextA
   const range = paragraphRange()
   const at = range?.id === el.id ? (paragraphsIn(el, range.start, range.end)[0] ?? 0) : 0
   const { runs: _runs, ...props } = textParagraphs(el)[at] ?? { runs: [] }
-  return { ...props, align: range?.id === el.id ? (props.align ?? el.align) : el.align }
+  return { ...props, align: props.align ?? el.align }
 }
 
 /** change the paragraphs at the selection in the editor, else every paragraph of the boxes */
 export function formatText(
   ids: string[],
-  fn: (p: ParagraphProps) => ParagraphProps,
-  opts: { transient?: boolean } = {},
+  fn: (p: ParagraphProps, el: TextElement) => ParagraphProps,
 ): void {
   const range = paragraphRange()
-  editor.updateElements(
-    range ? [range.id] : ids,
-    (el) => {
-      if (el.type === 'text') formatParagraphs(el, range, fn)
-    },
-    opts,
-  )
+  editor.updateElements(range ? [range.id] : ids, (el) => {
+    if (el.type === 'text') formatParagraphs(el, range, (p) => fn(p, el))
+  })
+}
+
+/** Left-to-right and Right-to-left of the Text direction menu */
+export function directText(ids: string[], rtl: boolean): void {
+  for (const id of ids) editor.directedByHand.add(id)
+  formatText(ids, (p, el) => directed(p, rtl, el))
 }
 
 /** align: in the editor the paragraphs at the selection, else the whole boxes */

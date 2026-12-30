@@ -47,7 +47,7 @@
           "text": "Komentarze i instrukcje przetwarzania nie są zachowywane przy konwersji. Plik niepoprawny składniowo nie jest konwertowany, a wiersz stanu podaje przyczynę."
         },
         {
-          "text": "Pliki JSON, YAML, TOML, CSV i TSV można zapisać jako XML. Wartość z jednym kluczem najwyższego poziomu staje się elementem głównym; wszystko inne jest opakowywane w `<root>`."
+          "text": "Pliki JSON, YAML, TOML, CSV i TSV można zapisać jako XML. Wartość z jednym kluczem najwyższego poziomu, który nie zawiera listy, staje się elementem głównym; wszystko inne jest opakowywane w `<root>`."
         }
       ]
     }

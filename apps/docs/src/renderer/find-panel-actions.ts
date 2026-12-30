@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
+import type { FindPlace, Op } from '@gladoffice/docs-core/ai/ops'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { compileFind, findInDoc, type FindOptions } from '@gladoffice/docs-core/editor/find'
 import type { PageLayout, GoToTarget } from '@gladoffice/docs-core/editor/goto'
@@ -34,6 +35,21 @@ export interface FindPanelProps {
   focusGoToNonce?: number
   /** last pagination pass, for page / section / line targets */
   layout?: () => PageLayout | null
+  /** the texts the search does not reach, to name those that hold the query */
+  outsideBody?: () => FindPlace[]
+  /** Replace All in those texts, in the Undo step of the body's if it `joins` one; how many */
+  replaceElsewhere?: (op: Omit<Op, 'op'>, joins: boolean) => Promise<number>
+}
+
+export const PLACE_KEYS: Record<NonNullable<FindPlace['kind']>, StringKey> = {
+  header: 'ribbonHeader',
+  footer: 'ribbonFooter',
+  footnote: 'appGoToFootnote',
+  endnote: 'appGoToEndnote',
+  comment: 'appGoToComment',
+  textBox: 'ribbonTextBox',
+  chart: 'ribbonChart',
+  field: 'ribbonField',
 }
 
 export const ERROR_KEYS: Record<string, StringKey> = {

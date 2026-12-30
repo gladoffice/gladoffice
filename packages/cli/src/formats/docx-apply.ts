@@ -15,6 +15,7 @@ import {
   notesAccess,
   headerFooterAccess,
   headerFooterPicture,
+  listsAccess,
   insertImage,
   replacePicture,
   setPictureWatermark,
@@ -109,6 +110,8 @@ export interface ApplyOptions {
   baseDir?: string
   /** record content edits as tracked changes by this author */
   trackAuthor?: string
+  /** who comments and replies when the op names no author */
+  author?: string
   mode?: BatchMode
 }
 
@@ -133,7 +136,7 @@ export async function applyDocOps(
   const noops: DocOpResult[] = []
   // reply_comment's author (CLI field; the in-app reply is always the assistant's)
   const reply: { author?: string } = {}
-  const comments = commentsAccess(doc, reply)
+  const comments = commentsAccess(doc, reply, opts.author)
   const hf = headerFooterAccess(doc)
   const pageSetup = pageSetupAccess(doc)
   const extras = docExtras(doc)
@@ -166,6 +169,8 @@ export async function applyDocOps(
     const blocksBefore = doc.editor.state.doc
     const changesBefore = opts.trackAuthor ? recordedChanges(blocksBefore) : ''
     let ownPath = true
+    const locks = doc.editor.storage.controlLocks
+    locks.refused = null
     const fieldError =
       unknownFieldError(name, sent, fields.get(name)) ??
       ('error' in resolved ? String(resolved.error) : insideFieldError(doc, op))
@@ -236,6 +241,7 @@ export async function applyDocOps(
         extras,
         notes,
       )
+      if (HTML_TOOLS.has(tool)) doc.mods.listOps.settlePendingNumbers(doc.editor, listsAccess(doc))
       // the in-app executor reports a target that matched nothing as a soft result; for a
       // scripted batch that is a wrong index, so the op counts as rejected
       if (exec.isError || /^No matching (blocks|paragraphs)/i.test(exec.output))
@@ -253,6 +259,11 @@ export async function applyDocOps(
     // results only gets this op when it applied
     const last = results[results.length - 1]
     if (last?.index !== index) continue
+    if (locks.refused) {
+      results.pop()
+      rejected(locks.refused)
+      continue
+    }
     last.output += blockShift(blocksBefore, doc)
     // the ops above that do not run in the in-app executor, which says this itself
     if (opts.trackAuthor && ownPath && recordedChanges(doc.editor.state.doc) === changesBefore)

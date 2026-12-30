@@ -47,7 +47,7 @@
       "text": "Text jako `yes` a data jako `2024-01-02` se zapisují bez uvozovek. Čtečky YAML 1.2 je čtou jako text, ale čtečky YAML 1.1, například PyYAML, čtou `yes` jako logickou hodnotu pravda a datum jako datum."
     },
     {
-      "text": "Celá čísla delší než 15 nebo 16 číslic ztratí poslední číslice, protože se JSON načítá jako čísla JavaScriptu."
+      "text": "Dlouhá celá čísla si zachovají všechny číslice."
     },
     {
       "text": "Soubor se zapisuje v UTF-8 s konci řádků LF."

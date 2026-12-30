@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Bolehkah saya memilih kualiti JPG?",
-      "a": "Tidak dalam dialog eksport: kualiti ditetapkan kepada 92 daripada 100, manakala tetapan Kualiti menetapkan saiznya, 1x hingga 3x. Dalam **Tetapan** › **Imej halaman** bagi Penukaran kelompok, kualiti ialah 1 hingga 100 (mula pada 92) dan skala 1×, 2× atau 3× (mula pada 2×). Penukaran kelompok sentiasa menyimpan ZIP, walaupun persembahan hanya mempunyai satu slaid."
+      "a": "Tidak dalam dialog eksport: kualiti ditetapkan kepada 92 daripada 100, manakala tetapan Kualiti menetapkan saiznya, 1x hingga 3x. Dalam **Tetapan** › **Imej halaman** bagi Tukar kelompok, kualiti ialah 1 hingga 100 (mula pada 92) dan skala 1×, 2× atau 3× (mula pada 2×). Tukar kelompok sentiasa menyimpan ZIP, walaupun persembahan hanya mempunyai satu slaid."
     }
   ]
 }

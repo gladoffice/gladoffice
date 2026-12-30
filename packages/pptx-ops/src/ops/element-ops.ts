@@ -10,21 +10,36 @@ import {
   isConnectorXml,
   editGroupChildTransform,
   editPictureSrcRect,
+  type PictureFrameChange,
   elementSpid,
   findGroupChild,
+  toGroupMemberSpace,
   groupElements,
   reorderElement,
+  findGroupMember,
+  groupMemberRows,
+  moveGroupMember,
+  setGroupMemberNvProps,
+  setElementNvProps,
   resizeTable,
   setElementConnection,
   setElementImageFill,
   setElementLink,
   setElementTextAnchor,
   setElementTextBodyProps,
+  setGroupChildTextAnchor,
+  setGroupChildTextBodyProps,
   type TextBodyPropsPatch,
   setElementEffects,
+  setGroupChildEffects,
   type EffectsPatch,
+  setElementRedaction,
   setPictureOpacity,
+  formatPictures,
+  type PictureFormatPatch,
+  type PictureTarget,
   setShapePresetGeometry,
+  has3dPatch,
   setGroupChildShapePresetGeometry,
   setShapeAdjustValues,
   setShapeCustomGeometry,
@@ -33,7 +48,6 @@ import {
   type CustGeomPath,
   setGroupChildShapeAdjustValues,
   ungroupElement,
-  updateConnectorsForMoved,
   type EmuRect,
   type ReorderDirection,
   type Slide,
@@ -43,7 +57,6 @@ import {
   coerceBytes,
   dataUrlExt,
   GuidedError,
-  onlyMatch,
   matchesElementRef,
   register,
   requireFinite,
@@ -53,6 +66,7 @@ import {
   resolveGroupChildId,
   resolveSlide,
   type Op,
+  type OpContext,
   type OpRecord,
 } from './registry'
 
@@ -87,6 +101,9 @@ register({
   name: 'setTransform',
   validate(op, ctx) {
     emuRect(op, op.group && op.absBox !== undefined ? 'absBox' : 'box')
+    // rotDeg is coerced with Math.round(rotDeg * 60000) in apply — NaN/Infinity
+    // would reach the xfrm rot attribute (angleAttr clamps Infinity to -2147483648)
+    if (op.rotDeg !== undefined) requireFinite(op.rotDeg, 'setTransform', 'rotDeg')
     if (op.group) {
       const { index, slide } = resolveSlide(ctx, op)
       resolveGroup(op, index, slide.elements)
@@ -111,19 +128,7 @@ register({
         if (!found) {
           throw new GuidedError(`op "setTransform": no child "${id}" in group "${groupId}".`)
         }
-        const abs = emuRect(op, 'absBox')
-        const ch = found.grp.childOffset
-        const gExt = found.grp.transform.offset
-        const chX = ch?.x ?? gExt.x
-        const chY = ch?.y ?? gExt.y
-        const gsx = ch?.cx ? gExt.cx / ch.cx : 1
-        const gsy = ch?.cy ? gExt.cy / ch.cy : 1
-        box = {
-          x: Math.round((abs.x - gExt.x) / gsx) + chX,
-          y: Math.round((abs.y - gExt.y) / gsy) + chY,
-          cx: Math.round(abs.cx / gsx),
-          cy: Math.round(abs.cy / gsy),
-        }
+        box = toGroupMemberSpace(found.grp, found.chain, emuRect(op, 'absBox'))
       } else {
         box = emuRect(op)
       }
@@ -151,7 +156,6 @@ register({
       rot: Math.round(rotDeg * 60000),
     }
     el.dirtyTransform = true
-    updateConnectorsForMoved(slide, [el.id])
     return { op, before, after: { ...box, rotDeg } }
   },
 })
@@ -185,8 +189,7 @@ register({
     const { slide, el } = resolveElement(ctx, op)
     const p1 = op.p1 as { x: number; y: number }
     const p2 = op.p2 as { x: number; y: number }
-    // Resolve anchors before any mutation: per_op isolation does not roll back
-    // a failed apply, so a late throw would leave the connector moved
+    // Resolve anchors before any mutation, so a late throw has nothing to undo
     const start = toRef(
       slide,
       'start',
@@ -220,10 +223,7 @@ function toRef(
 ): { id: number; idx: number } | null | undefined {
   if (v === undefined) return undefined
   if (v === null) return null
-  const target = onlyMatch(
-    slide.elements.filter((x) => matchesElementRef(x, v.targetId)),
-    v.targetId,
-  )
+  const target = slide.elements.find((x) => matchesElementRef(x, v.targetId))
   const spid = target ? elementSpid(target) : null
   if (spid == null) {
     throw new GuidedError(
@@ -255,10 +255,7 @@ register({
       .map((id) =>
         groupId
           ? findGroupChild(slide, groupId, resolveGroupChildId(slide, groupId, id))?.child
-          : onlyMatch(
-              slide.elements.filter((x) => matchesElementRef(x, id)),
-              id,
-            ),
+          : slide.elements.find((x) => matchesElementRef(x, id)),
       )
       .filter((el): el is SlideElement => !!el && !!el.transform)
     if (targets.length === 0) {
@@ -272,10 +269,6 @@ register({
       else t.flipV = !t.flipV
       el.dirtyTransform = true
     }
-    updateConnectorsForMoved(
-      slide,
-      targets.map((el) => el.id),
-    )
     return { op, after: { flipped: targets.length } }
   },
 })
@@ -286,7 +279,36 @@ register({
 register({
   name: 'setPictureSrcRect',
   validate(op, ctx) {
-    resolveElement(ctx, op)
+    if (op.group) {
+      const { index, slide } = resolveSlide(ctx, op)
+      resolveGroup(op, index, slide.elements)
+      if (op.box !== undefined) {
+        throw new GuidedError(
+          'op "setPictureSrcRect": a group member\'s frame is set with "frame" (fractions of its present frame), not "box".',
+        )
+      }
+      if (op.frame !== undefined) {
+        const f = op.frame as Record<string, unknown> | null
+        const ok =
+          !!f &&
+          typeof f === 'object' &&
+          ['l', 't', 'w', 'h'].every((k) => Number.isFinite(f[k])) &&
+          (f.w as number) > 0 &&
+          (f.h as number) > 0
+        if (!ok) {
+          throw new GuidedError(
+            'op "setPictureSrcRect": "frame" must be {l,t,w,h}: the new left and top edges and the new size as fractions of the present frame, w and h above 0.',
+          )
+        }
+      }
+    } else {
+      if (op.frame !== undefined) {
+        throw new GuidedError(
+          'op "setPictureSrcRect": "frame" is for a group member ("group"); a picture on the slide takes "box".',
+        )
+      }
+      resolveElement(ctx, op)
+    }
     // null removes the crop (the documented contract; the engine already handles it)
     if (op.srcRect !== null) {
       if (typeof op.srcRect !== 'object' || op.srcRect === undefined) {
@@ -298,9 +320,9 @@ register({
       for (const side of ['l', 't', 'r', 'b']) {
         if (rect[side] === undefined) continue
         requireFinite(rect[side], 'setPictureSrcRect', `srcRect.${side}`)
-        if ((rect[side] as number) < 0 || (rect[side] as number) >= 1) {
+        if ((rect[side] as number) < -10 || (rect[side] as number) >= 1) {
           throw new GuidedError(
-            `op "setPictureSrcRect": "srcRect.${side}" must be a fraction 0..1.`,
+            `op "setPictureSrcRect": "srcRect.${side}" must be a fraction 0..1, or negative to leave the frame empty past that edge.`,
           )
         }
       }
@@ -314,9 +336,21 @@ register({
     if (op.box !== undefined) emuRect(op)
   },
   apply(op, ctx): OpRecord {
-    const { slide, el } = resolveElement(ctx, op)
     const raw = op.srcRect as { l?: number; t?: number; r?: number; b?: number } | null
     const rect = raw && { l: raw.l ?? 0, t: raw.t ?? 0, r: raw.r ?? 0, b: raw.b ?? 0 }
+    if (op.group) {
+      const { index, slide } = resolveSlide(ctx, op)
+      const groupId = resolveGroup(op, index, slide.elements)
+      const id = resolveGroupChildId(slide, groupId, String(op.target?.el ?? ''))
+      const frame = op.frame as PictureFrameChange | undefined
+      if (!editPictureSrcRect(slide, id, rect, groupId, frame)) {
+        throw new GuidedError(
+          `op "setPictureSrcRect": no croppable picture "${id}" in group "${groupId}".`,
+        )
+      }
+      return { op, after: op.srcRect }
+    }
+    const { slide, el } = resolveElement(ctx, op)
     if (!editPictureSrcRect(slide, el.id, rect)) {
       throw new GuidedError(
         `op "setPictureSrcRect": element "${el.id}" is not a croppable picture.`,
@@ -326,9 +360,35 @@ register({
       const box = emuRect(op)
       el.transform = { ...el.transform, offset: box }
       el.dirtyTransform = true
-      updateConnectorsForMoved(slide, [el.id])
     }
     return { op, after: op.srcRect }
+  },
+})
+
+// ── setRedaction ───────────────────────────────────────────────────────
+// Not guarded: this is how a mark is created, so refusing it would leave the
+// reader no way to withhold anything. The write guard blocks the ops that
+// *damage* a mark, not this one.
+register({
+  name: 'setRedaction',
+  validate(op, ctx) {
+    resolveElement(ctx, op)
+    if (op.label != null && typeof op.label !== 'string') {
+      throw new GuidedError(
+        'op "setRedaction" needs "label": a non-empty string, or null to stop withholding.',
+      )
+    }
+  },
+  apply(op, ctx): OpRecord {
+    const { slide, el } = resolveElement(ctx, op)
+    const label = (op.label as string | null) ?? null
+    if (!setElementRedaction(slide, el.id, label)) {
+      throw new GuidedError(
+        `op "setRedaction": element "${el.id}" is not a picture, or it already has that state. ` +
+          `Text is withheld through the text-editing surface, which marks runs rather than the element.`,
+      )
+    }
+    return { op, after: label }
   },
 })
 
@@ -348,21 +408,237 @@ register({
   },
 })
 
+// ── group members by their cNvPr id ─────────────────────────────────────
+type MemberRow = ReturnType<typeof groupMemberRows>[number]
+
+/**
+ * With `group`, target.el names a member of that top-level group at any depth: its
+ * element id, or the `id` of its `<p:cNvPr>` (as `e_<id>` too), which also reaches a
+ * hidden member the outline leaves out.
+ */
+function resolveMember(
+  ctx: OpContext,
+  op: Op,
+): { index: number; groupId: string; nvId: string; row: MemberRow } {
+  const { index, slide } = resolveSlide(ctx, op)
+  const groupId = resolveGroup(op, index, slide.elements)
+  const grp = slide.elements.find((e) => e.id === groupId)!
+  const ref = String(op.target?.el ?? '')
+  const byModel = findGroupMember(slide, groupId, resolveGroupChildId(slide, groupId, ref))
+  const nvId = byModel?.chain.at(-1)?.nvId ?? ref.replace(/^e_/, '')
+  const find = (rows: MemberRow[]): MemberRow | undefined => {
+    for (const row of rows) {
+      const hit = row.nvId === String(nvId) ? row : row.children && find(row.children)
+      if (hit) return hit
+    }
+    return undefined
+  }
+  const row = find(groupMemberRows(grp.anchor.originalXml))
+  if (!row) {
+    throw new GuidedError(`op "${op.op}": group "${groupId}" has no member "${ref}".`)
+  }
+  return { index, groupId, nvId: String(nvId), row }
+}
+
+/** One of the three object-property ops, on a top-level element or (with `group`) a member. */
+function applyNvProps(
+  ctx: OpContext,
+  op: Op,
+  patch: Parameters<typeof setElementNvProps>[3],
+  already: string,
+): OpRecord {
+  if (op.group) {
+    const { index, groupId, nvId } = resolveMember(ctx, op)
+    const r = setGroupMemberNvProps(ctx.opened, index, groupId, nvId, patch)
+    if (!r) throw new GuidedError(`op "${op.op}": member "${nvId}" ${already}.`)
+    return { op, after: { elementId: r.groupId, member: nvId } }
+  }
+  const { index, el } = resolveElement(ctx, op)
+  const r = setElementNvProps(ctx.opened, index, el.id, patch)
+  if (!r) throw new GuidedError(`op "${op.op}": element "${el.id}" ${already}.`)
+  return { op, after: { elementId: r.elementId } }
+}
+
+const resolveNvTarget = (ctx: OpContext, op: Op): void => {
+  if (op.group) resolveMember(ctx, op)
+  else resolveElement(ctx, op)
+}
+
 // ── reorderElement ──────────────────────────────────────────────────────
+const REORDER_DIRS = ['front', 'back', 'forward', 'backward']
+
 register({
   name: 'reorderElement',
   validate(op, ctx) {
-    resolveElement(ctx, op)
-    if (!['front', 'back', 'forward', 'backward'].includes(String(op.dir))) {
-      throw new GuidedError('op "reorderElement" needs "dir": front/back/forward/backward.')
+    resolveNvTarget(ctx, op)
+    const place = op.group && Number.isInteger(op.to) && (op.to as number) >= 0
+    if (!place && !REORDER_DIRS.includes(String(op.dir))) {
+      throw new GuidedError(
+        'op "reorderElement" needs "dir": front/back/forward/backward (a group member also takes "to": its place among the members, 0 = back).',
+      )
     }
   },
   apply(op, ctx): OpRecord {
+    if (op.group) {
+      const { index, groupId, nvId } = resolveMember(ctx, op)
+      const to = Number.isInteger(op.to) ? (op.to as number) : (op.dir as ReorderDirection)
+      const r = moveGroupMember(ctx.opened, index, groupId, nvId, to)
+      if (!r) {
+        throw new GuidedError(`op "reorderElement": member "${nvId}" is already at that place.`)
+      }
+      return { op, after: { elementId: r.groupId, member: nvId } }
+    }
     const { slide, el } = resolveElement(ctx, op)
     if (!reorderElement(slide, el.id, op.dir as ReorderDirection)) {
       throw new GuidedError(`op "reorderElement": element "${el.id}" is already at that extreme.`)
     }
     return { op, after: op.dir }
+  },
+})
+
+// ── setElementName / setElementHidden ───────────────────────────────────
+register({
+  name: 'setElementName',
+  validate(op, ctx) {
+    resolveNvTarget(ctx, op)
+    if (typeof op.name !== 'string' || !op.name.trim()) {
+      throw new GuidedError('op "setElementName" needs "name": a non-empty string.')
+    }
+  },
+  apply(op, ctx): OpRecord {
+    return applyNvProps(ctx, op, { name: (op.name as string).trim() }, 'already has that name')
+  },
+})
+
+register({
+  name: 'setElementHidden',
+  validate(op, ctx) {
+    resolveNvTarget(ctx, op)
+    if (typeof op.hidden !== 'boolean') {
+      throw new GuidedError('op "setElementHidden" needs "hidden": true or false.')
+    }
+  },
+  apply(op, ctx): OpRecord {
+    return applyNvProps(
+      ctx,
+      op,
+      { hidden: op.hidden as boolean },
+      `is already ${op.hidden ? 'hidden' : 'shown'}`,
+    )
+  },
+})
+
+register({
+  name: 'setElementLocked',
+  validate(op, ctx) {
+    resolveNvTarget(ctx, op)
+    if (typeof op.locked !== 'boolean') {
+      throw new GuidedError('op "setElementLocked" needs "locked": true or false.')
+    }
+  },
+  apply(op, ctx): OpRecord {
+    return applyNvProps(
+      ctx,
+      op,
+      { locked: op.locked as boolean },
+      `is already ${op.locked ? 'locked' : 'unlocked'}`,
+    )
+  },
+})
+
+register({
+  name: 'setElementAspectLock',
+  validate(op, ctx) {
+    resolveElement(ctx, op)
+    if (typeof op.locked !== 'boolean') {
+      throw new GuidedError('op "setElementAspectLock" needs "locked": true or false.')
+    }
+  },
+  apply(op, ctx): OpRecord {
+    const { index, el } = resolveElement(ctx, op)
+    const r = setElementNvProps(ctx.opened, index, el.id, { aspectLocked: op.locked as boolean })
+    if (!r) {
+      throw new GuidedError(
+        `op "setElementAspectLock": the aspect ratio of element "${el.id}" is already ${op.locked ? 'locked' : 'free'}.`,
+      )
+    }
+    return { op, after: { elementId: r.elementId } }
+  },
+})
+
+// ── setElementAltText / formatPicture ───────────────────────────────────
+register({
+  name: 'setElementAltText',
+  validate(op, ctx) {
+    resolveElement(ctx, op)
+    if (typeof op.text !== 'string') {
+      throw new GuidedError('op "setElementAltText" needs "text": a string (empty removes it).')
+    }
+  },
+  apply(op, ctx): OpRecord {
+    const { index, el } = resolveElement(ctx, op)
+    const r = setElementNvProps(ctx.opened, index, el.id, { descr: (op.text as string).trim() })
+    if (!r) {
+      throw new GuidedError(`op "setElementAltText": element "${el.id}" already has that text.`)
+    }
+    return { op, after: { elementId: r.elementId } }
+  },
+})
+
+register({
+  name: 'formatPicture',
+  validate(op, ctx) {
+    if (!Array.isArray(op.targets)) resolveElement(ctx, op)
+    const patch = op.patch as PictureFormatPatch | undefined
+    if (!patch || typeof patch !== 'object') {
+      throw new GuidedError(
+        'op "formatPicture" needs "patch": lum / recolor / imageEffects / transparent / geometry / style / reset.',
+      )
+    }
+    const fx = patch.imageEffects
+    for (const v of [
+      patch.lum?.bright,
+      patch.lum?.contrast,
+      patch.size?.cx,
+      patch.size?.cy,
+      fx?.saturation,
+      fx?.colorTemp,
+      fx?.artistic?.trans,
+    ]) {
+      if (v !== undefined) requireFinite(v, 'formatPicture', 'patch')
+    }
+  },
+  apply(op, ctx): OpRecord {
+    const index = resolveSlide(ctx, op).index
+    const slide = ctx.opened.deck.slides[index]!
+    const listed = op.targets as
+      Array<{ el: string; group?: string; baked?: unknown; imageEffects?: unknown }> | undefined
+    const targets: PictureTarget[] = (listed ?? [{ el: String(op.target?.el ?? '') }]).map((t) => {
+      const groupId = t.group
+        ? resolveGroup({ ...op, group: t.group }, index, slide.elements)
+        : op.group && !listed
+          ? resolveGroup(op, index, slide.elements)
+          : undefined
+      const own = {
+        ...(t.baked ? { baked: t.baked as PictureTarget['baked'] } : {}),
+        ...(t.imageEffects !== undefined
+          ? { imageEffects: t.imageEffects as PictureTarget['imageEffects'] }
+          : {}),
+      }
+      return groupId
+        ? { elementId: String(t.el), groupId, ...own }
+        : {
+            elementId: resolveElement(ctx, { ...op, target: { ...op.target, el: t.el } }).el.id,
+            ...own,
+          }
+    })
+    const r = formatPictures(ctx.opened, index, targets, op.patch as PictureFormatPatch)
+    if (!r) {
+      throw new GuidedError(
+        'op "formatPicture": no target is a picture, or each already looks that way.',
+      )
+    }
+    return { op, after: { elementId: r.targets[0]!.elementId, targets: r.targets } }
   },
 })
 
@@ -380,7 +656,7 @@ register({
     const r = groupElements(ctx.opened, index, (op.els as unknown[]).map(String))
     if (!r) {
       throw new GuidedError(
-        `op "groupElements": the elements could not be grouped (check the ids exist and are groupable).`,
+        `op "groupElements": the elements could not be grouped (check the ids exist and are shapes, text boxes, pictures, charts or embedded objects; tables and groups stay out).`,
       )
     }
     return { op, created: [r.groupId] }
@@ -517,14 +793,29 @@ register({
 register({
   name: 'setTextAnchor',
   validate(op, ctx) {
-    resolveElement(ctx, op)
+    if (op.group) {
+      const { index, slide } = resolveSlide(ctx, op)
+      resolveGroup(op, index, slide.elements)
+    } else resolveElement(ctx, op)
     if (!['top', 'middle', 'bottom'].includes(String(op.anchor))) {
       throw new GuidedError('op "setTextAnchor" needs "anchor": top/middle/bottom.')
     }
   },
   apply(op, ctx): OpRecord {
+    const anchor = op.anchor as 'top' | 'middle' | 'bottom'
+    if (op.group) {
+      const { index, slide } = resolveSlide(ctx, op)
+      const groupId = resolveGroup(op, index, slide.elements)
+      const id = resolveGroupChildId(slide, groupId, String(op.target?.el ?? ''))
+      if (!setGroupChildTextAnchor(slide, groupId, id, anchor)) {
+        throw new GuidedError(
+          `op "setTextAnchor": no child "${id}" with a text body in group "${groupId}".`,
+        )
+      }
+      return { op, after: op.anchor }
+    }
     const { slide, el } = resolveElement(ctx, op)
-    if (!setElementTextAnchor(slide, el.id, op.anchor as 'top' | 'middle' | 'bottom')) {
+    if (!setElementTextAnchor(slide, el.id, anchor)) {
       throw new GuidedError(`op "setTextAnchor": element "${el.id}" has no text body.`)
     }
     return { op, after: op.anchor }
@@ -534,12 +825,35 @@ register({
 register({
   name: 'setTextBodyProps',
   validate(op, ctx) {
-    resolveElement(ctx, op)
+    if (op.group) {
+      const { index, slide } = resolveSlide(ctx, op)
+      resolveGroup(op, index, slide.elements)
+    } else {
+      resolveElement(ctx, op)
+    }
     const props = op.props as TextBodyPropsPatch | undefined
-    if (!props || (!props.vert && !props.autofit && !props.insets && props.wrap === undefined)) {
+    if (
+      !props ||
+      (!props.vert &&
+        !props.autofit &&
+        !props.insets &&
+        props.wrap === undefined &&
+        props.numCol === undefined &&
+        props.spcCol === undefined &&
+        props.warp === undefined &&
+        !(props.text3d && has3dPatch(props.text3d)))
+    ) {
       throw new GuidedError(
-        'op "setTextBodyProps" needs "props" with at least one of vert/autofit/insets/wrap.',
+        'op "setTextBodyProps" needs "props" with at least one of vert/autofit/insets/wrap/numCol/spcCol/warp/text3d.',
       )
+    }
+    if (props.warp && !/^text[A-Za-z0-9]+$/.test(String(props.warp.prst))) {
+      throw new GuidedError(
+        'op "setTextBodyProps": "warp.prst" must be a prstTxWarp name such as textArchUp (null removes the transform).',
+      )
+    }
+    if (props.numCol !== undefined && !(Number.isFinite(props.numCol) && props.numCol >= 1)) {
+      throw new GuidedError('op "setTextBodyProps": "numCol" must be a number from 1 to 16.')
     }
     if (props.vert && !['horz', 'eaVert', 'vert', 'vert270', 'wordArtVert'].includes(props.vert)) {
       throw new GuidedError(
@@ -551,8 +865,20 @@ register({
     }
   },
   apply(op, ctx): OpRecord {
+    const props = op.props as TextBodyPropsPatch
+    if (op.group) {
+      const { index, slide } = resolveSlide(ctx, op)
+      const groupId = resolveGroup(op, index, slide.elements)
+      const id = resolveGroupChildId(slide, groupId, String(op.target?.el ?? ''))
+      if (!setGroupChildTextBodyProps(slide, groupId, id, props)) {
+        throw new GuidedError(
+          `op "setTextBodyProps": no child "${id}" with a text body in group "${groupId}".`,
+        )
+      }
+      return { op, after: op.props }
+    }
     const { slide, el } = resolveElement(ctx, op)
-    if (!setElementTextBodyProps(slide, el.id, op.props as TextBodyPropsPatch)) {
+    if (!setElementTextBodyProps(slide, el.id, props)) {
       throw new GuidedError(`op "setTextBodyProps": element "${el.id}" has no text body.`)
     }
     return { op, after: op.props }
@@ -562,21 +888,48 @@ register({
 register({
   name: 'setEffects',
   validate(op, ctx) {
-    resolveElement(ctx, op)
+    if (op.group) {
+      const { index, slide } = resolveSlide(ctx, op)
+      resolveGroup(op, index, slide.elements)
+    } else resolveElement(ctx, op)
     const p = op.effects as EffectsPatch | undefined
     if (
       !p ||
       (p.shadow === undefined &&
         p.glow === undefined &&
         p.reflection === undefined &&
-        p.softEdge === undefined)
+        p.softEdge === undefined &&
+        !has3dPatch(p))
     ) {
       throw new GuidedError(
-        'op "setEffects" needs "effects" with at least one of shadow/glow/reflection/softEdge (null clears).',
+        'op "setEffects" needs "effects" with at least one of shadow/glow/reflection/softEdge/camera/lightRig/bevel/bevelBottom/material/extrusion/contour (null clears).',
       )
+    }
+    for (const [key, v] of [
+      ['camera.prst', p.camera?.prst],
+      ['lightRig.rig', p.lightRig?.rig],
+      ['bevel.prst', p.bevel?.prst],
+      ['bevelBottom.prst', p.bevelBottom?.prst],
+      ['glow.scheme', p.glow?.scheme],
+      ['material', p.material],
+    ] as const) {
+      if (v != null && !/^[A-Za-z0-9]+$/.test(String(v))) {
+        throw new GuidedError(`op "setEffects": "effects.${key}" must be an OOXML preset name.`)
+      }
     }
   },
   apply(op, ctx): OpRecord {
+    if (op.group) {
+      const { index, slide } = resolveSlide(ctx, op)
+      const groupId = resolveGroup(op, index, slide.elements)
+      const id = resolveGroupChildId(slide, groupId, String(op.target?.el ?? ''))
+      if (!setGroupChildEffects(slide, groupId, id, op.effects as EffectsPatch)) {
+        throw new GuidedError(
+          `op "setEffects": child "${id}" of group "${groupId}" does not support effects.`,
+        )
+      }
+      return { op, after: op.effects }
+    }
     const { slide, el } = resolveElement(ctx, op)
     if (!setElementEffects(slide, el.id, op.effects as EffectsPatch)) {
       throw new GuidedError(`op "setEffects": element "${el.id}" does not support effects.`)

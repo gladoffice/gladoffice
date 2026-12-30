@@ -61,8 +61,12 @@
           "src": ["docs/spec/viewers.md › Kinds", "packages/ebook/src/convert/model.ts toModel"]
         },
         {
-          "text": "Opens `.fb2` files only. Extract a `.fb2.zip` in the [Archive app](apps/archive) first; rename a `.fbz` to end in `.zip` to open it there.",
-          "src": ["apps/web/src/file-kind.ts ebook, archive"]
+          "text": "Opens `.fb2` and `.fbz` files. Extract a `.fb2.zip` in the [Archive app](apps/archive) first.",
+          "src": [
+            "apps/web/src/file-kind.ts ebook, archive",
+            "packages/ebook/src/fbz.ts innerBook",
+            "packages/ebook/src/index.ts EXTENSIONS"
+          ]
         },
         {
           "text": "GladOffice does not write FB2.",

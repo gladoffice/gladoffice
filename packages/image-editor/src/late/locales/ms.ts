@@ -267,6 +267,7 @@ export default {
   lossEffects: 'sesetengah kesan lapisan',
   lossBlends: 'sesetengah mod adunan',
   lossMasks: 'topeng keratan dan topeng vektor',
+  lossClipping: 'topeng keratan (digunakan pada piksel semasa dibuka)',
   lossFill: 'kelegapan isian',
   lossBlendIf: 'tetapan Blend If',
   lossMaskEdges: 'ketumpatan dan kelembutan tepi topeng',
@@ -278,6 +279,8 @@ export default {
   lossArtboardsMoved:
     'Memangkas, memutar, membalikkan atau mengubah saiz imej akan mengalih keluar papan seni.',
   lossGuides: 'garis panduan',
+  lossGuidesMoved:
+    'Memangkas, memutar, membalikkan atau mengubah saiz imej akan mengalih keluar garis panduan.',
   lossChannels: 'saluran alfa',
   lossPaths: 'laluan tersimpan',
   lossComps: 'komposisi lapisan',
@@ -285,6 +288,8 @@ export default {
   lossMotion: 'video foto bergerak',
   lossUndrawn:
     'Gambar dipaparkan tanpa perkara berikut, tetapi menyimpan sebagai PSD mengekalkannya: {items}.',
+  lossTextSettings:
+    'Teks ini kehilangan tetapan Photoshop yang tiada dalam editor ini, seperti jarak huruf, jarak baris dan penjajaran. Buat asal akan mengembalikannya.',
   lossHdr:
     'Penyimpanan tidak menyertakan peta gandaan HDR, jadi foto kelihatan kurang terang pada skrin HDR.',
   restoredFlat:

@@ -106,7 +106,8 @@ export async function pdfFonts(pages: Page[]): Promise<PdfFonts> {
     if (!rest || !HOSTED[family]) continue
     const result = await sfntBytes(family, 400, rest)
     if (!result.ok) continue
-    cjk.push(...sources(family, { weight: 400, italic: false, stretch: 100 }, result.faces))
+    const faces = sources(family, { weight: 400, italic: false, stretch: 100 }, result.faces)
+    cjk.push(...faces.map((s) => ({ ...s, fallback: true })))
     const drawn = new Set(result.faces.flatMap((face) => [...face.text]))
     rest = [...rest].filter((char) => !drawn.has(char)).join('')
   }
@@ -119,7 +120,7 @@ export async function pdfFonts(pages: Page[]): Promise<PdfFonts> {
     // the script fallbacks the list names (a GladOffice font's), at the run's instance
     const find = (f: string) =>
       own.get(key(f, instance)) ?? byWeight.get(`${f.toLowerCase()}\n${weight}`)
-    const fallbacks = rest.flatMap((f) => find(f) ?? [])
+    const fallbacks = rest.flatMap((f) => find(f) ?? []).map((s) => ({ ...s, fallback: true }))
     // italic text in an upright subset face is drawn slanted, but an Office family keeps
     // its metric-compatible italic face
     const faces = find(family)

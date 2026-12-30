@@ -52,6 +52,7 @@ const AS_DOCUMENT = {
   'application/vnd.ms-excel.template.macroEnabled.main+xml':
     PLAIN['application/vnd.ms-excel.sheet.macroEnabled.main+xml'],
   // a show converts as the deck it shows (conversions.md, 11)
+  [`${OOXML}presentationml.slideshow.main+xml`]: `${OOXML}presentationml.presentation.main+xml`,
   'application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml':
     PLAIN['application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml'],
   'application/vnd.ms-powerpoint.template.macroEnabled.main+xml':

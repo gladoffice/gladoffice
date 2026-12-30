@@ -10,7 +10,7 @@ import type { EditorContext } from '@gladoffice/platform'
 import { isCompositionFile, isPptx } from './export/formats'
 import { warmGladWorker } from './export/glad-worker'
 import type { SemanticAsk } from './export/semantic'
-import { pptx, templates } from './host/capabilities'
+import { pptxOpen, templates } from './host/capabilities'
 import { loadPicture, officeRepaired, toPptx, withStills } from './export/pptx-file'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
 
@@ -22,7 +22,7 @@ export async function mountEditor(
   // the file's worker loads while the editor boots (quality.md, Saves and opens off the
   // page); no import() of the island's own here: each one counts in Slides' first open
   if (file && isPptx(file)) {
-    void pptx()
+    void pptxOpen()
       .then((m) => m.warmPptxImport())
       .catch(() => {})
   } else if (file && /\.glad$/i.test(file.name) && !isCompositionFile(file)) {
@@ -100,7 +100,7 @@ async function fromPptx(
     { registerDeckFonts },
     { fillDeco },
   ] = await Promise.all([
-    pptx(),
+    pptxOpen(),
     import('./pptx/pptxSaver'),
     import('./fonts/loader'),
     import('./fonts/deck-fonts'),
@@ -127,6 +127,7 @@ async function fromPptx(
   return {
     doc,
     loaded: (loaded) => saver.loaded((original = loaded)),
+    objects: saver.objects,
     save: async (current) => {
       const { stringsOf, inlineBlobImages } = await import('./export/picture-metadata')
       const deck = await inlineBlobImages(await withStills(current), (own ??= stringsOf(original)))

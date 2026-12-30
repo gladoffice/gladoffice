@@ -309,6 +309,8 @@ export default {
   pickerFailedDownload:
     'Het opslagvenster van de browser is niet geopend, dus ‘{name}’ wordt in plaats daarvan gedownload. Controleer de downloads van je browser.',
   savedName: '‘{name}’ opgeslagen.',
+  savedWithoutFonts:
+    'Opgeslagen. Op andere apparaten kunnen andere lettertypen worden weergegeven, omdat het insluiten van {fonts} niet is gelukt.',
   downloadedButNoRecovery:
     'De download is gestart, maar de herstelkopie in de browser kon niet worden bijgewerkt: {error}',
   savedButNoRecovery:
@@ -338,6 +340,8 @@ export default {
   convertReasonTooLong: 'De conversie duurde te lang',
   convertReasonNoVideo: 'Deze browser kan geen video exporteren',
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
+  errorDiskFull:
+    'De schijf is vol. Maak ruimte vrij en probeer het opnieuw, of sla een geopend document elders op met Opslaan als.',
   languageSaveFailed: 'Deze browser staat niet toe dat de taalkeuze wordt opgeslagen.',
   recoveryAvailable: 'Er is een lokale herstelkopie van ‘{name}’.',
   recoveryAvailableMany: 'Niet-opgeslagen werk uit een eerdere sessie: {n} documenten.',
@@ -345,11 +349,17 @@ export default {
   discardRecovery: 'Verwijderen',
   restored:
     'Bestanden hersteld uit lokaal herstel: {n}. Sla een kopie op om je werk buiten deze browser te bewaren.',
+  openedWithoutChanges:
+    'Geopend zonder de laatste wijzigingen, omdat er geen herstelkopie is gevonden: {names}.',
   safariKeepsCopies:
     'Safari bewaart niet-opgeslagen kopieën 7 dagen; installeer de app om ze te behouden.',
   restoreTabsFailed: 'Geopende tabbladen konden niet worden hersteld: {error}',
   tabsNotReopened:
     'Niet opnieuw geopend: {names}. Open via “Recente bestanden”; de browser kan om toestemming vragen.',
+  openedStoredCopy:
+    'Kan niet worden gelezen: {names}. In plaats daarvan is de door GladOffice bewaarde kopie geopend; het bestand is mogelijk nieuwer.',
+  openedCutOffSave:
+    'Het opslaan is de laatste keer onderbroken: {names}. Sommige pagina’s of bladen kunnen ontbreken of nog van daarvoor zijn. Controleer de inhoud en sla dan opnieuw op. Ontbrekende blijven in de map staan.',
   updateReady:
     'Er is een nieuwe versie van GladOffice beschikbaar. Laad opnieuw om de nieuwe versie te gebruiken.',
   newVersionReload:
@@ -554,6 +564,8 @@ export default {
     'AppImage: sta eerst in de bestandseigenschappen toe dat het als programma wordt uitgevoerd.',
   installWindowsNote:
     'Nog niet ondertekend: als Windows waarschuwt, kies Meer informatie › Toch uitvoeren.',
+  installMacNote:
+    'Nog niet ondertekend, alleen voor Apple silicon: als macOS de app blokkeert, sluit de waarschuwing en kies dan Systeeminstellingen › Privacy en beveiliging › Open toch.',
   installMetered:
     'Deze verbinding kan datakosten met zich meebrengen. Nu ongeveer {size} downloaden?',
   installDownload: 'Downloaden',
@@ -638,6 +650,8 @@ export default {
     'Geïnstalleerd vanuit het .deb-pakket: de software-updater van je systeem installeert nieuwe versies.',
   appUpdatesDebManual:
     'Geïnstalleerd vanuit het .deb-pakket: GladOffice meldt een nieuwe versie en geeft de downloadlink.',
+  appUpdatesDmgManual:
+    'Geïnstalleerd vanuit het .dmg-bestand: GladOffice meldt een nieuwe versie en geeft de downloadlink.',
   updateSettingTitle: 'Hoe wil je GladOffice bijwerken?',
   updateSettingMode_auto: 'Automatisch controleren en installeren (aanbevolen)',
   updateSettingMode_notify: 'Vraag het me als er een nieuwe versie is',
@@ -657,6 +671,8 @@ export default {
     'Windows: Instellingen › Apps › Geïnstalleerde apps, en kies dan GladOffice › Verwijderen.',
   appUninstall_deb: 'Linux (.deb): voer {command} uit in een terminal.',
   appUninstall_appimage: 'Linux (AppImage): verwijder het AppImage-bestand.',
+  appUninstall_dmg:
+    'macOS: stop GladOffice en verplaats het dan vanuit de map Apps naar de prullenmand.',
   guideTitle_chrome: 'Chrome op een computer',
   guideSteps_chrome:
     'Klik op het installatiepictogram aan het einde van de adresbalk, of open het menu ⋮ › Casten, opslaan en delen › Pagina installeren als app…',

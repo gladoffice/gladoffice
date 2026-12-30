@@ -27,6 +27,22 @@ function mount(html: string): HTMLElement {
   return root
 }
 
+it('Docs exports repeating rows as headers in HTML and EPUB', () => {
+  const root = mount(
+    '<table><tr data-repeat-header="1"><th colspan="2">Area</th></tr><tr data-repeat-header="1"><td>City</td><td>District</td></tr><tr data-repeat-header="0"><td>Oslo</td><td>West</td></tr></table>',
+  )
+  for (const html of [buildStandaloneHtml(root, { title: 'Places' }), buildBookHtml(root, {})]) {
+    const page = new DOMParser().parseFromString(html, 'text/html')
+    expect([...page.querySelectorAll('th')].map((cell) => cell.textContent)).toEqual([
+      'Area',
+      'City',
+      'District',
+    ])
+    expect(page.querySelectorAll('td')).toHaveLength(2)
+  }
+  root.remove()
+})
+
 describe('buildStandaloneHtml', () => {
   it("a photo's camera data stays out of the HTML file and the website folder", async () => {
     const photo = unzipSync(
@@ -68,7 +84,7 @@ describe('buildStandaloneHtml', () => {
     const root = mount(
       '<h2 data-style="Heading2">Head</h2>' +
         '<p data-style="Quote">Said</p><p data-style="Zitat">Gesagt</p>' +
-        '<p data-style="HTMLPreformatted">let a = 1</p>' +
+        '<p data-style="HTMLPreformatted">let a = 1</p><p data-style="SourceCode">  b()</p>' +
         '<p data-style="Caption">Figure 1</p><p data-style="Title">Doc</p>' +
         '<p>A <span data-style="HTMLCode">x()</span> <span data-style="Emphasis">e</span> ' +
         '<span data-style="Strong">s</span> <span data-style="BookTitle">Book</span> ' +
@@ -77,11 +93,12 @@ describe('buildStandaloneHtml', () => {
     const styles = new Map([
       ['Zitat', { styleId: 'Zitat', name: 'Quote', type: 'paragraph' as const }],
       ['Custom', { styleId: 'Custom', name: 'Custom', type: 'paragraph' as const }],
+      ['SourceCode', { styleId: 'SourceCode', name: 'Source Code', type: 'paragraph' as const }],
     ])
     const out = buildStandaloneHtml(root, { title: 'T', styles })
     expect(out).toMatch(/<h2[^>]*>Head<\/h2>/)
     expect(out).toContain('<blockquote>Said</blockquote><blockquote>Gesagt</blockquote>')
-    expect(out).toContain('<pre><code>let a = 1</code></pre>')
+    expect(out).toContain('<pre><code>let a = 1</code></pre><pre><code>  b()</code></pre>')
     expect(out).toContain('<p class="caption">Figure 1</p><p class="title">Doc</p>')
     expect(out).toContain(
       '<p>A <code>x()</code> <em>e</em> <strong>s</strong> <cite>Book</cite> <span>c</span></p>',
@@ -208,6 +225,13 @@ describe('buildStandaloneHtml', () => {
     expect(buildStandaloneHtml(root, { title: 'T' })).toMatch(/Page <span[^>]*>12<\/span><\/p>/)
   })
 
+  it('a numbered heading, drawn as a list item, is a heading element', () => {
+    const root = mount(
+      '<div class="doc-li" data-marker="1" role="heading" aria-level="1">Intro</div><div class="doc-li" data-marker="1.">Item</div>',
+    )
+    expect(buildBookHtml(root, {})).toMatch(/^<h1[^>]*>Intro<\/h1><div[^>]*>Item<\/div>$/)
+  })
+
   it('a book keeps relative sizes and leaves face, line height and width to the reader', () => {
     const root = mount(
       '<h1 style="margin:0;font-size:30px;font-family:Arial;line-height:2;color:red;width:300px">Head</h1>' +
@@ -289,6 +313,12 @@ describe('buildStandaloneHtml', () => {
     expect(out).toContain('<title>A &amp; B</title>')
     expect(wrap.classList.contains('page-dark')).toBe(true)
   })
+})
+
+it('a stop that hangs at a line of the page has its width in the page’s own lines elsewhere', () => {
+  const stop = '<span class="doc-cjkshrink doc-cjkhang" style="letter-spacing:-16px">。</span>'
+  const out = buildStandaloneHtml(mount(`<p>登记${stop}谢谢</p>`), { title: 'T' })
+  expect(out).toContain('<p>登记。谢谢</p>')
 })
 
 it('a label the stylesheet marks as its own is not written, a list’s number is', () => {

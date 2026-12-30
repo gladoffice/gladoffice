@@ -32,7 +32,7 @@
     {
       "glyph": "presentation",
       "title": "Referentenansicht",
-      "text": "Präsentieren zeigt aktuelle und nächste Folie, Ihre Notizen, Foliennummer und verstrichene Zeit, während das Publikum die Folien in einem zweiten Fenster sieht."
+      "text": "Ein neues Fenster zeigt aktuelle und nächste Folie, Ihre Notizen, die Foliennummer und die verstrichene Zeit, während das Publikum die Folien im ursprünglichen Fenster sieht."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "message-square-text",
       "title": "Bilder, Kommentare sowie Suchen und Ersetzen",
-      "text": "Kommentieren Sie Folien und suchen oder ersetzen Sie Text in der ganzen Präsentation. Die Bildsymbolleiste bietet **Hintergrund entfernen**: Mit einem Klick erkennt U²-Net das Motiv. Das KI-Modell läuft auf Ihrem Gerät und wird einmalig von der GladOffice-Website geladen (etwa 5 MB). **Bild bearbeiten** öffnet die [Bild-App](apps/image) über der Folie."
+      "text": "Kommentieren Sie Folien und suchen oder ersetzen Sie Text in der ganzen Präsentation. Die Bildsymbolleiste bietet **Hintergrund entfernen**, dessen „Mit einem Klick entfernen“ das Motiv mit U²-Net erkennt, einem KI-Modell auf Ihrem Gerät (etwa 5 oder 7 MB, einmalig von der GladOffice-Website geladen), und **Bild bearbeiten**, das die [Bild-App](apps/image) über der Folie öffnet."
     },
     {
       "glyph": "shield-check",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Braucht die Referentenansicht zwei Bildschirme?",
-      "a": "Nein, aber sie ist dafür gedacht. Die Publikumsansicht öffnet sich in einem eigenen Fenster. Ziehen Sie es auf den Projektor und drücken Sie dort F für Vollbild."
+      "a": "Nein, aber sie ist dafür gemacht. Ihre Notizen öffnen sich in einem neuen Fenster. Ziehen Sie das ursprüngliche Fenster auf den Projektor und drücken Sie dort F für Vollbild."
     },
     {
       "q": "Kann das Publikum Zahlen auf einer Folie eingeben?",

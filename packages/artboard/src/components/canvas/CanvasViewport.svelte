@@ -6,7 +6,7 @@
   import { untrack } from 'svelte'
   import { canvasWheel } from './wheel'
   import { editor, findElement } from '../../store/editorStore.svelte'
-  import { createImage, createText, cloneElements, createShape } from '../../utils/factory'
+  import { createText, cloneElements, createShape } from '../../utils/factory'
   import { renameInputCopies } from '../../calc/model'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
   import { collectSnapCandidates, snapRect } from '../../utils/snapping'
@@ -15,7 +15,9 @@
   import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
   import { isJsonFile } from '../../media/artwork'
-  import { isPicture, lottieOf, panelItemElement, pictureOf, type PanelItem } from './dropFiles'
+  import { centredOn, isPicture, lottieOf, newPicture } from './dropFiles'
+  import { panelItemElement, pictureOf } from './dropFiles'
+  import type { PanelItem } from './dropFiles'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { tabChangesLevel } from '../../text/runs'
@@ -59,14 +61,17 @@
   import { inAutoLayout } from '../responsive/ops'
   import { canvasClipboard } from './middlePaste'
   import { GLAD_CLIPBOARD, markCopy, pasteRoute } from '../../slides/paste-route'
-  import { copiedElements } from '../../store/shared-copy'
+  import { lastCopy } from '../../store/slideClipboard'
   import {
     IMAGE_DRAG_MIME,
     fillPlaceholder,
     isImagePlaceholder,
     pickAndFillImage,
+    pictureStart,
     placeAssetFile,
     selectedPlaceholderId,
+    startedFrame,
+    type PictureStart,
   } from './placeholders'
   import { DRAG_MIME } from '../panels/dragData'
 
@@ -151,6 +156,7 @@
     takeTextFitCheck: (id) => editor.takeTextFitCheck(id),
     onImageAspect: (id, aspect) => storeAspect(id, aspect),
     onTextInput: (id, paragraphs) => editor.setEditedText(id, paragraphs),
+    directedByHand: (id) => editor.directedByHand.has(id),
     onTextSelection: (id, range) => {
       const s = editor.textSelection
       if (s?.id !== id || s.start !== range.start || s.end !== range.end)
@@ -166,10 +172,8 @@
     onTextHistory: (redo) => (redo ? editor.redo() : editor.undo()),
     // the Link popover for the selected text, as the text's context menu opens it
     onTextLink: () => clickToolbar('link'),
-    onTextParagraph: (id, command) => {
-      if ('align' in command) alignText([id], command.align)
-      else indentText([id], command.indent)
-    },
+    onTextParagraph: (id, command) =>
+      'align' in command ? alignText([id], command.align) : indentText([id], command.indent),
     onTextTab: (id, back) => {
       const s = editor.textSelection
       const box = findElement(editor.page, id)
@@ -322,15 +326,11 @@
           return el?.type === 'line' && (lets(el.connector?.start) || lets(el.connector?.end))
         })
         if (loose.length)
-          editor.updateElements(
-            loose,
-            (d) => {
-              if (d.type !== 'line' || !d.connector) return
-              if (lets(d.connector.start)) delete d.connector.start
-              if (lets(d.connector.end)) delete d.connector.end
-            },
-            { transient: true },
-          )
+          editor.updateElements(loose, (d) => {
+            if (d.type !== 'line' || !d.connector) return
+            if (lets(d.connector.start)) delete d.connector.start
+            if (lets(d.connector.end)) delete d.connector.end
+          })
         snapCandidates = collectSnapCandidates(
           pg,
           editor.doc.width,
@@ -356,16 +356,12 @@
           editor.snapLines = snap.lines
         }
         const local = deltaToLocal(pdx, pdy, ancestorRotation)
-        editor.updateElements(
-          [...startPositions.keys()],
-          (draft) => {
-            const sp = startPositions.get(draft.id)
-            if (!sp) return
-            draft.x = sp.x + local.dx
-            draft.y = sp.y + local.dy
-          },
-          { transient: true },
-        )
+        editor.updateElements([...startPositions.keys()], (draft) => {
+          const sp = startPositions.get(draft.id)
+          if (!sp) return
+          draft.x = sp.x + local.dx
+          draft.y = sp.y + local.dy
+        })
       },
       onEnd: (moved, ev) => {
         drop()
@@ -735,6 +731,7 @@
       }
     }
 
+    const from = pictureStart()
     let dropped = [...(e.dataTransfer?.files ?? [])]
     // a video takes a subtitle file as its captions (docs/spec/video.md, 10)
     const subtitles =
@@ -761,45 +758,34 @@
     const fill =
       placeholderId && dropped.find((f) => isVideo(f) || (isPicture(f) && !mediaTypeOf(f)))
     // (an SVG library asset takes the frame's place and selects itself: svg-asset-library.md, 11)
-    const filled = fill && (await fillPlaceholder(placeholderId, fill))
-    if (filled && findElement(editor.page, placeholderId)) editor.select([placeholderId])
-    // video and audio go in as Insert › Video and Audio make them (docs/spec/editors.md)
-    for (const file of dropped.filter((f) => mediaTypeOf(f) && f !== fill)) {
-      const media = await importMedia(file, editor.doc.width)
-      if (!media) continue
-      // a video's sound goes on its Music lane (docs/spec/video.md, 3, One place for sound)
-      if (editor.soundToLane?.(media)) continue
-      media.x = Math.round(point.x - media.width / 2)
-      media.y = Math.round(point.y - media.height / 2)
-      editor.addElements([media])
+    if (fill && findElement(editor.page, placeholderId)) editor.select([placeholderId])
+    if (fill) await fillPlaceholder(placeholderId, fill, point, from)
+    for (const file of dropped.filter((f) => f !== fill && !others.includes(f))) {
+      // video and audio go in as Insert › Video and Audio make them (docs/spec/editors.md)
+      if (mediaTypeOf(file)) {
+        const media = await importMedia(file, editor.doc.width)
+        // a video's sound goes on its Music lane (docs/spec/video.md, 3, One place for sound)
+        if (media && !editor.soundToLane?.(media))
+          editor.addLate([centredOn(media, point)], from.page)
+        continue
+      }
+      const lottie = lotties.get(file)
+      if (lottie == null && (await placeAssetFile(file, { placeholderId: null, at: point }, from)))
+        continue
+      const picture = lottie ?? (await pictureOf(file))
+      if (picture) editor.addLate([newPicture(picture, point)], from.page)
     }
-    const files = dropped.filter((f) => isPicture(f) && !mediaTypeOf(f) && f !== fill)
-    const placed: { src: string; aspect: number }[] = []
-    for (const picture of lotties.values()) if (picture) placed.push(picture)
-    for (const file of files) {
-      if (await placeAssetFile(file, { placeholderId: null, at: point })) continue
-      const picture = await pictureOf(file)
-      if (picture) placed.push(picture)
-    }
-    for (const picture of placed)
-      addPicture(picture, point.x - PICTURE_WIDTH / 2, point.y - PICTURE_WIDTH / picture.aspect / 2)
-  }
-
-  /** the width a dropped or pasted picture starts with */
-  const PICTURE_WIDTH = 480
-  function addPicture({ src, aspect }: { src: string; aspect: number }, x: number, y: number) {
-    const size = { width: PICTURE_WIDTH, height: PICTURE_WIDTH / aspect }
-    editor.addElements([createImage({ src, naturalAspect: aspect, x, y, ...size })])
   }
 
   $effect(() => {
-    const onPaste = async (e: ClipboardEvent) => {
+    const onPaste = async (e: ClipboardEvent & { from?: PictureStart }) => {
       // a modal dialog over the editor (the template library) owns its clipboard
       if (inModal(e)) return
       const data = e.clipboardData
       // the clipboard can only be read now, before the first await
       const html = data?.getData('text/html') ?? ''
-      const text = data?.getData('text/plain') ?? ''
+      // Windows gives our own text back with its line ends
+      const text = (data?.getData('text/plain') ?? '').replaceAll('\r\n', '\n')
       const route = pasteRoute({
         typing: isEditableTarget(e.target),
         types: data?.types ?? [],
@@ -807,7 +793,8 @@
         text,
       })
       if (route === 'text') return
-      if (route === 'own' && editor.paste(data!.getData(GLAD_CLIPBOARD))) {
+      const from = e.from ?? pictureStart()
+      if (route === 'own' && editor.paste(data!.getData(GLAD_CLIPBOARD), from.page)) {
         e.preventDefault()
         return
       }
@@ -815,52 +802,58 @@
       if (route === 'table') {
         e.preventDefault()
         const files = [...(data?.items ?? [])].map((item) => item.getAsFile())
-        if (await pasteTable(html, text)) return
-        return pasteRest(files, text)
+        if (await pasteTable(html, text, from)) return
+        return pasteRest(files, text, from)
       }
       return pasteRest(
         [...(data?.items ?? [])].map((item) => item.getAsFile()),
         text,
+        from,
         e,
       )
     }
-    const pasteTable = async (html: string, text: string) => {
+    const pasteTable = async (html: string, text: string, from: PictureStart) => {
       const { createPastedTable, tableFromClipboard } = await import('../../slides/paste-table')
       const cells = tableFromClipboard(html, text, true)
-      if (cells) insertElements([createPastedTable(cells, editor.doc)])
+      if (cells) insertElements([createPastedTable(cells, editor.doc)], { from })
       return !!cells
     }
     /** pictures, media, the editor's own elements, plain text; `e` while it can be cancelled */
-    const pasteRest = async (files: (File | null)[], text: string, e?: ClipboardEvent) => {
+    const pasteRest = async (
+      files: (File | null)[],
+      text: string,
+      from: PictureStart,
+      e?: ClipboardEvent,
+    ) => {
       for (const clip of files) {
         if (clip && mediaTypeOf(clip)) {
           e?.preventDefault()
-          const frame = mediaTypeOf(clip)?.kind === 'video' && selectedPlaceholderId()
-          if (frame) return void (await fillPlaceholder(frame, clip))
+          const frame = mediaTypeOf(clip)?.kind === 'video' && startedFrame(from)
+          if (frame) return void (await fillPlaceholder(frame.id, clip, undefined, from))
           const media = await importMedia(clip, editor.doc.width)
-          if (media && !editor.soundToLane?.(media)) insertElements([media])
+          if (media && !editor.soundToLane?.(media)) insertElements([media], { from })
           return
         }
         const lottie = clip && isJsonFile(clip) && !isPicture(clip)
         const file = clip && (lottie || isPicture(clip)) ? clip : null
         if (!file) continue
         e?.preventDefault()
-        const placeholderId = selectedPlaceholderId()
-        if (placeholderId && !lottie) return void (await fillPlaceholder(placeholderId, file))
+        const frame = !lottie && startedFrame(from)
+        if (frame) return void (await fillPlaceholder(frame.id, file, undefined, from))
         const picture = lottie ? await lottieOf(file) : await pictureOf(file)
         // a .json that is no Lottie animation: the rest of the clipboard
         if (picture === null) continue
         if (!picture) return
-        addPicture(picture, 120, 120)
+        editor.addLate([newPicture(picture)], from.page)
         return
       }
       // our own copy where the browser kept only its text (WebKit), else what is there now
-      if (text === copiedElements.get()?.text && editor.paste()) {
+      if (text === lastCopy().get()?.text && editor.paste(undefined, from.page)) {
         e?.preventDefault()
         return
       }
       if (text) {
-        editor.addElements([createText({ text, x: 120, y: 120, width: 420 })])
+        editor.addLate([createText({ text, x: 120, y: 120, width: 420 })], from.page)
         e?.preventDefault()
       }
     }
@@ -908,6 +901,7 @@
   {@attach canvasClipboard}
   {@attach holdForMenu}
   role="application"
+  aria-labelledby="artboard-page-number"
   tabindex="-1"
   data-file-drop
   data-command="canvas.marquee"

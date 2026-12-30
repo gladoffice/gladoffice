@@ -1,26 +1,66 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index 6c1e55d..3dde0bd 100644
+index 6c1e55d..8e7e8b6 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -4158,6 +4158,8 @@
+@@ -4158,6 +4158,9 @@ function QuickTileMenuItem(props) {
  	const Icon = menuItem.icon ? componentManager.get(menuItem.icon) : null;
  	return /* @__PURE__ */ jsxs("button", {
  		type: "button",
++		role: "menuitem",
 +		// Modified by GladOffice: names the item, as our own menus do
 +		"data-command": menuItem.commandId || menuItem.id,
  		className: clsx("univer-relative univer-box-border univer-flex univer-size-12 univer-w-full univer-appearance-none univer-flex-col univer-items-center univer-justify-center univer-gap-0.5 univer-rounded-lg univer-border-none univer-bg-white univer-p-0 univer-font-medium univer-text-gray-700 univer-outline-none univer-transition-all focus-visible:univer-ring-2 focus-visible:univer-ring-primary-600 focus-visible:univer-ring-offset-0 dark:!univer-bg-gray-700 dark:!univer-text-gray-100", disabled ? "univer-cursor-not-allowed univer-opacity-60" : `
                        univer-cursor-pointer
                        hover:univer-bg-gray-50
-@@ -4583,6 +4585,8 @@
+@@ -4336,6 +4339,7 @@ function ContextMenuPanel(props) {
+ 	if (!menuType) return null;
+ 	return /* @__PURE__ */ jsx("div", {
+ 		ref: setMenuElement,
++		role: "menu",
+ 		className: clsx("univer-box-border univer-grid univer-min-w-52 univer-max-w-full univer-gap-1 univer-overflow-y-auto univer-overscroll-contain univer-rounded-md univer-bg-white univer-px-2 univer-py-1 univer-text-sm univer-text-gray-900 univer-shadow-md dark:!univer-bg-gray-700 dark:!univer-text-white", borderClassName, scrollbarClassName, className),
+ 		style: { maxHeight: maxMenuHeight },
+ 		onWheel: (event) => event.stopPropagation(),
+@@ -4583,6 +4587,13 @@ function ContextMenuMenuItem(props) {
  			children: [contentNode, hasSubmenu && /* @__PURE__ */ jsx(MoreIcon, { className: "univer-size-3.5 univer-text-gray-400 dark:!univer-text-gray-200" })]
  		}) : /* @__PURE__ */ jsxs("button", {
  			type: "button",
++			// Modified by GladOffice: a menu for a screen reader and for the keys
++			role: "menuitem",
++			"aria-haspopup": hasSubmenu ? "menu" : void 0,
++			"aria-expanded": hasSubmenu ? submenuVisible : void 0,
++			"aria-controls": hasSubmenu ? `univer-submenu-${menuKey}` : void 0,
 +			// Modified by GladOffice: names the item, as our own menus do
 +			"data-command": menuItem.commandId || menuItem.id,
  			className: interactiveItemClassName,
  			disabled,
  			title: compact && typeof menuItem.tooltip === "string" ? localeService.t(menuItem.tooltip) : void 0,
-@@ -6482,7 +6486,8 @@ let BrowserClipboardService = class BrowserClipboardService extends Disposable {
+@@ -4619,6 +4630,8 @@ function ContextMenuMenuItem(props) {
+ 			ref: submenuElementRef,
+ 			dir: direction,
+ 			["data-u-context-menu-submenu"]: "true",
++			id: `univer-submenu-${menuKey}`,
++			role: "menu",
+ 			className: "univer-z-[1080] univer-w-max univer-max-w-[calc(100vw-16px)]",
+ 			style: {
+ 				position: "fixed",
+@@ -4677,6 +4690,7 @@ function ContextMenuMenuItem(props) {
+ 						})] });
+ 						return optionSelectable ? /* @__PURE__ */ jsx("button", {
+ 							type: "button",
++							role: "menuitem",
+ 							className: optionClassName,
+ 							disabled: option.disabled,
+ 							onClick: () => {
+@@ -4823,6 +4837,8 @@ function AnchoredContextMenu(props) {
+ 		placementY: anchorVertical === "top" ? "above" : "below",
+ 		children: /* @__PURE__ */ jsx("section", {
+ 			ref: contentRef,
++			// Modified by GladOffice: a closed menu stays in the page, out of reach
++			style: { visibility: visible ? void 0 : "hidden" },
+ 			children: menuType && /* @__PURE__ */ jsx(ContextMenuPanel, {
+ 				menuType,
+ 				menuSessionVersion: menuSessionVersionRef.current,
+@@ -6482,7 +6498,8 @@ let BrowserClipboardService = class BrowserClipboardService extends Disposable {
  	async read() {
  		if (!this.supportClipboard) throw new Error("[BrowserClipboardService] read() is not supported on this platform.");
  		try {

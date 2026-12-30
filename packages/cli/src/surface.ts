@@ -85,6 +85,7 @@ const IN_APP: [string, Wording][] = [
   // the Docs assistant's readers, named by the shared docs op schemas and tool outputs
   ['get_document_context (or read_blocks)', { cli: '`gladoffice docs read`', mcp: 'docs_read' }],
   ['get_document_context', { cli: '`gladoffice docs read`', mcp: 'docs_read' }],
+  ['read_comments', { cli: '`gladoffice docs read --comments`', mcp: 'docs_read with comments' }],
   [
     'read_revisions',
     { cli: '`gladoffice docs read --revisions`', mcp: 'docs_read with revisions' },
@@ -135,6 +136,7 @@ export const IN_APP_TOOLS = [
   'set_slide_background',
   'web_search',
   'get_document_context',
+  'read_comments',
   'read_revisions',
   'read_notes',
   'measure_text',

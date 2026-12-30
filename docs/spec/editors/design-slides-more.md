@@ -18,12 +18,34 @@ Part of [editors.md](../editors.md).
   (`spaceBefore` and `spaceAfter`, px).
 - **Direction:** the Text direction menu's Left-to-right and Right-to-left set the
   paragraphs' own `rtl` (schema 3; CSS `direction`, so their start edge and punctuation
-  follow): PowerPoint's `<a:pPr rtl="1">`, both ways. Without it the browser's bidi
-  orders the text. The SVG export lays such paragraphs out left to right (approx).
+  follow): PowerPoint's `<a:pPr rtl="1">`, both ways. A paragraph typed, pasted or composed
+  here takes the direction of its first strong letter by itself, as in Docs (`firstStrongDir`,
+  `@gladoffice/platform/text-direction`; `text/typed-direction.ts`): Arabic or Hebrew right to left, any
+  other script left to right. Only its first letters decide (typed over the old text too), so a
+  paragraph that keeps a letter it had, as in an opened file, stays as it is; a line that starts
+  with a Latin word stays right to left while another paragraph of the box is; and a box whose
+  direction the menu set, also while it was empty, is left alone. The SVG
+  export lays right-to-left paragraphs out left to right (approx).
+  **Alignment and direction:** left and right are sides of the page whatever the direction, as
+  PowerPoint's `algn`; `algn="l" rtl="1"` stands at the left, also when the master says so, and
+  without any `algn` a right-to-left paragraph starts at the right. So a paragraph that turns,
+  by the menu, by typing or by the AI's `formatParagraphs` without `align`, takes its alignment
+  along when it stood at the edge it started from (left becomes right, and back), as
+  PowerPoint's buttons write `algn="r" rtl="1"`; centred and justified text stays (`directed`,
+  `text/runs.ts`). A marker and its indent are measured from the edge the paragraph starts at,
+  and a list's text starts at the same place while it is edited.
 - **Acceptance:** `paragraph commands touch the selected paragraphs only`,
+  `a paragraph that turns keeps to the edge it starts at; centred and justified text stays`,
+  `Arabic in a list goes to the right with its bullets, inside the box`, `a list's text starts
+where it does on the slide while it is edited`, `a right-to-left list opens on PowerPoint's side, its
+bullets measured from the right` (`packages/pptx-artboard/tests/textbox.test.ts`),
   `align and indent paragraphs from the toolbar and the keyboard` (E2E), `right-to-left
 paragraphs round-trip through PowerPoint`, `a paragraph's direction keeps in the
-model and the editor`.
+model and the editor`, `a typed paragraph takes the direction of its first letters, and one that
+keeps a letter stays` (`packages/artboard/src/text/typed-direction.test.ts`), `Hebrew typed in a
+text box is right to left at once, the caret where it was`, `a word composed on a phone takes its
+direction when it is done`, `a direction set by hand stays, in an empty box too`
+  (`packages/artboard/src/components/canvas/habits-text.test.ts`).
 
 ### Format Background (Slides P2)
 
@@ -93,7 +115,8 @@ file validator keeps a filled background`, `hide background graphics hides the m
   Other text uses its own faces, subset
   (`@gladoffice/pdf-text`, shared with Sheets): selectable, searchable and sharp. Text in a
   face the PDF cannot embed (the web fonts the app serves as WOFF2) stays in the picture.
-  Links on elements stay clickable.
+  Links on elements stay clickable, including grouped elements
+  (`PDF links preserve Unicode paths and unmatched parentheses`).
 - **Acceptance:** `a page range parses and clamps`, `handouts chunk slides by sheet`,
   `the outline flows onto as many sheets as its text needs`, `the print preview numbers a
 sheet by its place, not 1`, `print shows handouts, notes and ranges` (E2E: the sheets in
@@ -227,7 +250,9 @@ until a provider is configured`.
   `.glad` deck of the template's pages (the same stripping as above), named
   `<template name> template.glad`, written through the editor's export path
   (`saveExport`: the save picker, the desktop app's dialog, or a download). Closing the
-  picker writes no file; the browser copy is kept either way. No `.potx`: the export path
+  picker writes no file; the browser copy is kept either way. The toast also tells how many values
+  the `.glad` format cannot hold, as a save does (design.md, Resets are named; `save as template
+says how many values the file leaves out`). No `.potx`: the export path
   writes one file whose bytes are made before the picker opens, so a second format would
   need a dialog of its own (and the PowerPoint writer for a deck of empty frames); Export
   › PowerPoint of a deck made from the template is the way to PowerPoint.
@@ -267,7 +292,8 @@ until a provider is configured`.
   `a deck becomes a template of its visible slides without media, notes or comments`,
   `my templates are stored as .glad files; a stored list of template objects is converted once`,
   `my templates are stored newest first and deleted by id`, `save as template writes a
-template file and keeps a cached copy`, `open template file adds it to My templates and
+template file and keeps a cached copy`, `save as template says how many values the file leaves
+out`, `open template file adds it to My templates and
 opens it on the library preview`, `a file that is not a deck is refused`; `My templates is
 the first category of a deck's library, only when there are some`
   (`packages/artboard/src/components/library/scope.test.ts`); `the web app asks for persistent storage`

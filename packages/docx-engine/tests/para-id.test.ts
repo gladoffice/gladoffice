@@ -5,8 +5,11 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
-import { parseDocx, saveDocx } from '../src/index'
+import { generateTableModelXml, parseDocx, saveDocx as save } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
+
+const saveDocx: typeof save = (parsed, blocks, options) =>
+  save(parsed, blocks, { ...options, paraIds: true })
 
 const W14 = 'xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"'
 const para = (id: string, text: string) =>
@@ -100,7 +103,7 @@ describe('w14:paraId', () => {
     const saved = await saveDocx(parsed, [
       { kind: 'original', docxIndex: 0 },
       { kind: 'original', docxIndex: 1 },
-      { kind: 'table', table: { ...model, fill: '1F4E79' }, docxIndex: 2 },
+      { kind: 'xml', xml: generateTableModelXml({ ...model, fill: '1F4E79' }), docxIndex: 2 },
     ])
     expect(await paraIds(saved)).toEqual(['1A2B3C4D', '2B3C4D5E', '3C4D5E6F'])
   })

@@ -24,7 +24,12 @@ export function syncColumnSeparators(
   const first = sections[0] && { left: 0, width: sections[0].settings.pageWidth / 15 }
   const frames = pageFramesFromGaps(wrap, zoomFactor, first)
   slices.forEach((slice, i) => {
-    const styles = columnSeparatorStyles(slice, sections, geoms[slice.section]?.topPx ?? 0)
+    const styles = columnSeparatorStyles(
+      slice,
+      sections,
+      geoms[slice.section]?.topPx ?? 0,
+      geoms[slice.section]?.contentWidth,
+    )
     if (!styles.length) return
     const page = document.createElement('div')
     page.style.cssText = `position:absolute;left:${frames[i].left}px;top:${frames[i].top}px`
@@ -161,7 +166,7 @@ export function syncFloatShifts(
   firstPagePush = 0,
 ): void {
   if (floats.length === 0) return
-  const gaps: Array<{ v: number; at: number; h: number; push?: number }> = []
+  const gaps: Array<{ v: number; at: number; h: number; pull: number; push?: number }> = []
   let acc = 0
   // in-table gap rows / repeated-header clones displace the DOM below them just
   // like top-level gap widgets: a float anchored after a multi-page table would
@@ -185,6 +190,8 @@ export function syncFloatShifts(
       // even when the boundary lies further down in trailing float-spill space
       at,
       h: r.height,
+      // the stacked column space the gap takes back (PageGapSpec.pullUp)
+      pull: -parseFloat(el.style.marginTop) * factor || 0,
       // only page gaps know their page's header push; float hosts and repeated
       // header rows sit at the same virtual Y and must not clear it
       push: el.dataset.topPush === undefined ? undefined : parseFloat(el.dataset.topPush) || 0,
@@ -206,13 +213,16 @@ export function syncFloatShifts(
     const ref = abs ? (f.anchorTop ?? f.top) + 0.5 : f.top
     for (const g of gaps) {
       if (g.v <= ref) {
-        above += g.h
+        above += abs ? g.h : g.h - g.pull
         if (abs && g.at >= pageStart) {
           pageStart = g.at
           if (g.push !== undefined) pagePush = g.push
         }
       }
     }
+    // a box that hangs from the text goes where the page's alignment or a column takes its paragraph
+    const carrier = abs ? null : f.el.closest<HTMLElement>('.doc-col-block')
+    above += (parseFloat(carrier?.style.getPropertyValue('--col-dy') ?? '') || 0) * factor
     // page-edge V offsets count from the pgMar top, not the header-pushed flow start
     const rel = f.pageRelV ? f.top - (f.anchorTop ?? 0) - (f.pageRelFromPage ? pagePush : 0) : f.top
     const desired = origin + (pageStart + rel) * factor + above

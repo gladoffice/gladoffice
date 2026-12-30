@@ -395,6 +395,21 @@ describe('the mobile app', () => {
     expect(Object.keys(written)).toHaveLength(before)
   })
 
+  it('a save to a full phone says so', async () => {
+    const pick = { uri: 'content://docs/document/7', name: 'report.docx' }
+    fakeMobile('android', (command) => {
+      if (command === 'pick_save_document') return pick
+      throw 'disk-full: The document could not be saved, as the device is full.'
+    })
+    const platform = createPlatform({
+      ...desktopPlatformOptions(),
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    await expect(
+      platform.files.save(officeFile('n', 'report.docx', 'one'), { saveAs: true }),
+    ).rejects.toMatchObject({ code: 'disk-full' })
+  })
+
   it('Android saves an audio project and a WAV the first time: the picker made the document in this save', async () => {
     const written: Record<string, string> = {}
     let picked = { uri: 'content://docs/document/9', name: 'Talk.gladaudio' }

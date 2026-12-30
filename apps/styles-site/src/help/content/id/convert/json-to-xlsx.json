@@ -47,7 +47,7 @@
       "text": "Lembar diberi nama sesuai berkas, dipotong hingga 31 karakter yang diperbolehkan nama lembar."
     },
     {
-      "text": "Tanggal dan teks lain tetap berupa sel teks seperti tertulis, misalnya `2024-01-02`. Hanya angka sederhana yang menjadi sel angka."
+      "text": "Tanggal seperti `2024-01-02` tetap berupa teks. Angka dalam tanda kutip, seperti `\"42\"`, bisa menjadi sel angka."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Bisakah saya mengedit data dan menyimpannya kembali sebagai JSON?",
-      "a": "Ya. Selama tab menampilkan `.json` sebagai lembar, Simpan menulisnya sebagai JSON lagi: larik objek dengan kunci dari baris pertama."
+      "a": "Ya. Simpan menulis larik objek dengan kunci dari baris pertama. Jika itu akan mengubah struktur, Simpan membuka Simpan Sebagai."
     },
     {
       "q": "Bagaimana agar JSON terbuka di Kode & Teks lagi?",

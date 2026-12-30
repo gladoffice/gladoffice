@@ -57,6 +57,8 @@ interface UiState {
   busy: string | null;
   /** The editor takes no input until `busy` ends (docs/spec/editors/pdf.md, One after the other). */
   inert: boolean;
+  /** An operation or undo waits for its turn: the overlay shows, also over `typing`. */
+  waiting: boolean;
   /** Progress line shown under the busy spinner (e.g. "OCR page 2 of 5"). */
   busyDetail: string | null;
   busyCancel: (() => void) | null;
@@ -77,6 +79,7 @@ export const uiStore = createStore<UiState>((set) => ({
   errorDialog: null,
   busy: null,
   inert: false,
+  waiting: false,
   busyDetail: null,
   busyCancel: null,
 

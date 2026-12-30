@@ -356,6 +356,7 @@ export default {
   truncated: 'Questo file è danneggiato: manca una parte dell’immagine.',
   savedFlat:
     'Salvato come un’unica immagine appiattita: solo un file PSD o .gladimage conserva i livelli.',
+  savedAdjustments: 'Questi livelli di regolazione sono stati salvati come pixel nel PSD: {layers}',
   rawNoPreview:
     'Questo file RAW della fotocamera non contiene alcuna immagine di anteprima da aprire.',
   // Batch convert (docs/spec/conversions.md, 4)

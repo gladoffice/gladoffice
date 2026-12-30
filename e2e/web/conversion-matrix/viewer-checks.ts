@@ -288,20 +288,23 @@ export async function mediaInfo(
         video.currentTime = 1e9
         await new Promise((resolve) => (video.ontimeupdate = resolve))
       }
-      // Chromium counts decoded sound bytes once the video has played a moment, Firefox
-      // says so outright, WebKit lists the file's audio tracks
-      await video.play().catch(() => {})
-      await new Promise((resolve) => setTimeout(resolve, 400))
-      video.pause()
       const counted = video as HTMLVideoElement & {
         webkitAudioDecodedByteCount?: number
         mozHasAudio?: boolean
         audioTracks?: { length: number }
       }
-      const sound =
+      const hasSound = () =>
         (counted.webkitAudioDecodedByteCount ?? 0) > 0 ||
         !!counted.mozHasAudio ||
         (counted.audioTracks?.length ?? 0) > 0
+      // Only WebM checks sound. Chromium counts decoded audio bytes as playback advances; WebKit
+      // lists the tracks at once, and on Linux its playback may never advance.
+      if (type === 'video/webm' && !hasSound()) {
+        await video.play()
+        await new Promise((resolve) => (video.ontimeupdate = resolve))
+        video.pause()
+      }
+      const sound = hasSound()
       URL.revokeObjectURL(video.src)
       return { duration: video.duration, width: video.videoWidth, height: video.videoHeight, sound }
     },
