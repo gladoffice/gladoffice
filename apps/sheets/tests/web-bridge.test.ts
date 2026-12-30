@@ -169,6 +169,10 @@ vi.mock('@gladoffice/xlsx-gateway/glad/csv-import', async (importOriginal) => {
     csvToXlsxBufferForOpen: vi.fn(),
   }
 })
+// the bytes of these tests are no workbook; what it does: table-headers.test.ts (gateway)
+vi.mock('@gladoffice/xlsx-gateway/glad/tables-as-cells', () => ({
+  tablesAsCells: async (bytes: Uint8Array) => bytes,
+}))
 vi.mock('../src/web/archive-source', () => ({
   browserEntrySource: async () => ({ has: async () => false }),
   applyBrowserPlan: async () => {
