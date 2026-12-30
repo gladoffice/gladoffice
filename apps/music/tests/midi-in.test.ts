@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { newScore } from '@gladoffice/music-core'
 import { Player } from '../src/player.svelte'
 import { open, setupEditor, unmountAll } from './editor-open'
+import { pick } from './select-helpers'
 
 vi.mock('../src/notation', async (original) => ({
   ...(await original<typeof import('../src/notation')>()),
@@ -230,6 +231,20 @@ describe('Record', () => {
     key('z', { ctrlKey: true })
     expect(pitches()).toEqual([])
     expect(controller.canUndo).toBe(false)
+    player.dispose()
+  })
+
+  it('the take goes to the grid picked beside Record', async () => {
+    const { player, record, play, beat, notes, host } = await take()
+    const grid = host.querySelector<HTMLElement>('[data-command="music.recordGrid"]')!
+    pick(grid, '8')
+    record()
+    play(60, 0.3 * beat)
+    record()
+    // a sixteenth's grid would start it a quarter of a beat in
+    expect(notes()[0]).toMatchObject({ pitch: null, dur: { base: 8 } })
+    expect(notes()[1]).toMatchObject({ pitch: 60 })
+    pick(grid, '16')
     player.dispose()
   })
 

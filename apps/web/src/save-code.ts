@@ -246,6 +246,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       'packages/audio-core/src/encoders/encode.ts',
     ],
     leaves: {
+      'apps/audio/src/score.ts': 'a song made sound, when it opens or its Music tab saves',
       'apps/audio/src/encode/pcm.ts': 'where there is no Worker, which every browser has',
       'apps/audio/src/encode/m4a.ts': aac,
       'packages/audio-core/src/encoders/m4a.ts': aac,
