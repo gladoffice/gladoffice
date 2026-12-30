@@ -45,7 +45,7 @@ import {
   darkPageColor,
 } from '@gladoffice/docs-core/editor/dark-page'
 import { fillInk } from '@gladoffice/docs-core/editor/shading-ink'
-import { chainReachesDefault, styleRunDecls } from './doc-style-run-css'
+import { chainReachesDefault, spacedAs, styleRunDecls } from './doc-style-run-css'
 import { textOutlineDecl } from '@gladoffice/docs-core/editor/text-outline'
 import { textAlignDecl } from '@gladoffice/docs-core/editor/text-effects'
 import {
@@ -1077,12 +1077,7 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     // w:contextualSpacing: consecutive same-style paragraphs swallow the spacing
     // between them (ListParagraph/ListBullet carry this — Word lists are tight)
     if (d.contextualSpacing) {
-      const styled = `[data-style="${CSS.escape(info.styleId)}"]`
-      // a list item made here names no style until its save gives it the list one
-      const s =
-        info.styleId === parsed.listParagraphStyleId
-          ? `:is(${styled}, .doc-li:not([data-style], [data-idx]))`
-          : styled
+      const s = spacedAs(info.styleId, parsed)
       // !important so blockAttrs' inline margins (direct w:spacing) can't win:
       // Word swallows adjacent same-style spacing regardless of its source.
       // A direct w:contextualSpacing w:val="0" (.ctx-sp-off) re-enables the

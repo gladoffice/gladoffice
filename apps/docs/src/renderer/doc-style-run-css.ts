@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { DocDefaults, StyleDisplay, StyleInfo } from '@gladoffice/docx-engine'
+import type { DocDefaults, ParsedDocFull, StyleDisplay, StyleInfo } from '@gladoffice/docx-engine'
 import { darkPageColor } from '@gladoffice/docs-core/editor/dark-page'
 
 /** the style's w:basedOn chain ends at the default paragraph style (it inherits Normal) */
@@ -50,4 +50,12 @@ export function styleRunDecls(
   if (italic) decls.push('font-style:italic')
   else if (italic === false) decls.push('font-style:normal')
   return { decls, darkDecls }
+}
+
+/** The paragraphs of a style. A list item made here names none until its save gives it the list one. */
+export function spacedAs(styleId: string, parsed: ParsedDocFull): string {
+  const styled = `[data-style="${CSS.escape(styleId)}"]`
+  return styleId === parsed.listParagraphStyleId
+    ? `:is(${styled}, .doc-li:not([data-style], [data-idx]))`
+    : styled
 }
