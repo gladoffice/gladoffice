@@ -41,14 +41,13 @@ import {
   MOVE_RANGE_COMMAND,
   MOVE_ROWS_COMMAND,
   RANGE_SHIFT_COMMAND_PATTERN,
-  FULL_LOAD_MAX_CELLS,
   AUTO_FILL_COMMAND,
   CF_EDIT_COMMAND_PATTERN,
   DV_EDIT_COMMAND_PATTERN,
   STRUCTURE_LOCK_COMMANDS,
   BLOCKED_COMMAND_PATTERN,
 } from '../app-constants'
-import { afterFullLoad } from '../after-full-load'
+import { afterFullLoad, isTooLargeToLoad } from '../after-full-load'
 import { holdsArrayResults } from '../held-formulas'
 import { commandLines, partedTable, tableMoveRefusal } from '../line-moves'
 import { t } from '../i18n/locale'
@@ -220,14 +219,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
           // gate only holds during that brief window
           setMessage(t('appFullLoadRunning'))
         } else {
-          const totalCells = state.file.sheets.reduce(
-            (sum, sheet) => sum + sheet.rowCount * sheet.columnCount,
-            0,
-          )
-          chrome.openDialog({
-            kind: 'full-load',
-            tooLarge: totalCells > FULL_LOAD_MAX_CELLS,
-          })
+          chrome.openDialog({ kind: 'full-load', tooLarge: isTooLargeToLoad(state) })
         }
         return
       }

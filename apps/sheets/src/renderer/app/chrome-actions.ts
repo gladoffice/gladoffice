@@ -171,6 +171,12 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       fullLoadRunning.current = false
     })
   }
+  async function fullLoad(): Promise<void> {
+    const state = lazyWorkbookRef.current
+    if (!state || state.flags.preloadComplete) return
+    if (!state.flags.preloadRunning) loadEntireWorkbook()
+    await afterFullLoad({ lazyWorkbookRef, setMessage }, t('appFullLoadRunning'), async () => {})
+  }
   return {
     command: handleRibbonCommand,
     save: () => void handleSave('save'),
@@ -185,7 +191,12 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
     textSaveRequest: (format, source) =>
       withSaveStatus(csvExportContext(), format, async () =>
-        (await import('../../web/text-save')).textRequest(csvExportContext(), format, source),
+        (await import('../../web/text-save')).textRequest(
+          csvExportContext(),
+          format,
+          source,
+          fullLoad,
+        ),
       ),
     htmlExportRequest: async () =>
       (await import('../table-export')).workbookHtmlRequest(csvExportContext()),
@@ -263,12 +274,7 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       handleInsertEquationImpl(visualContext(), dataUrl, width, height),
     insertChart: (kind) => void handleInsertChartImpl(visualContext(), kind),
     loadEntireWorkbook,
-    fullLoad: async () => {
-      const state = lazyWorkbookRef.current
-      if (!state || state.flags.preloadComplete) return
-      if (!state.flags.preloadRunning) loadEntireWorkbook()
-      await afterFullLoad({ lazyWorkbookRef, setMessage }, t('appFullLoadRunning'), async () => {})
-    },
+    fullLoad,
     focusGrid: () => univerRef.current?.univer.__getInjector().get(ILayoutService).focus(),
     findWorkbook: () =>
       univerRef.current?.univer
