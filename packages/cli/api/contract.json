@@ -20052,6 +20052,38 @@
         },
         "group": "notes"
       },
+      "respellNotes": {
+        "aliases": [
+          "respell_notes"
+        ],
+        "fields": {
+          "bar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "byKey": {
+            "type": "boolean"
+          },
+          "section": {
+            "type": "string"
+          },
+          "toBar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "track": {
+            "type": "string"
+          },
+          "voice": {
+            "maximum": 8,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "group": "notes"
+      },
       "selectLyricVersion": {
         "aliases": [
           "select_lyric_version"

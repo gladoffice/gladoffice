@@ -607,6 +607,7 @@ export default {
   issuesList: '问题',
   shortcutsHelp: '键盘快捷键',
   searchCommands: '搜索命令',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: '粘贴为新小节',
   pasteNothing: '请先复制音符或小节，再粘贴。',
   // owner decision #5, 2026-11-14

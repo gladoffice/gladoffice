@@ -614,6 +614,7 @@ export default {
   issuesList: 'المشكلات',
   shortcutsHelp: 'اختصارات لوحة المفاتيح',
   searchCommands: 'البحث عن الأوامر',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'لصق كموازير جديدة',
   pasteNothing: 'انسخ نوتات أو موازير أولًا، ثم ألصقها.',
   // owner decision #5, 2026-11-14

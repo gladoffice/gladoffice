@@ -640,6 +640,7 @@ export const en = {
   issuesList: 'Issues',
   shortcutsHelp: 'Keyboard shortcuts',
   searchCommands: 'Search commands',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Paste as new bars',
   pasteNothing: 'Copy notes or bars first, then paste them.',
   // owner decision #5, 2026-11-14 (docs/spec/music.md, Song settings; Tracks › Clef)

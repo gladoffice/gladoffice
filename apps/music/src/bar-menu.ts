@@ -2,6 +2,8 @@
 // What the editor and the command search (command-search.ts) need of the bar menu before it
 // is drawn, kept apart so BarMenu.svelte itself loads after the first open.
 
+import type { BarSpan } from './suggest'
+
 /** A bar of a section and where its menu opens. */
 export interface BarMenuAt {
   section: string
@@ -13,6 +15,8 @@ export interface BarMenuAt {
 export interface BarMenuEnv {
   apply(ops: unknown[]): unknown
   editChord(bar: BarMenuAt): void
+  /** the menu's bar, or the selected bars when it is one of them */
+  spans(bar: BarMenuAt): BarSpan[]
   paste(section: string, bar: number): unknown
 }
 
@@ -23,8 +27,15 @@ export const BAR_MENU_KEYS = [
   'duplicateBar',
   'deleteBar',
   'editChord',
+  'respellNotes',
   'pasteAsNewBars',
 ] as const
+
+/** The bars a row works on: the selected ones when the menu's bar is one of them, else that bar. */
+export const menuSpans = (selected: BarSpan[] | null, { section, bar }: BarMenuAt): BarSpan[] =>
+  selected?.some((s) => s.section === section && bar >= s.bar && bar <= s.toBar)
+    ? selected
+    : [{ section, bar, toBar: bar }]
 
 /** Where the command search opens the menu: just under the first bar's number. */
 export function besideBarNumber(editor: HTMLElement): { x: number; y: number } {

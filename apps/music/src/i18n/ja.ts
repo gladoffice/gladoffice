@@ -620,6 +620,7 @@ export default {
   issuesList: '問題',
   shortcutsHelp: 'キーボードショートカット',
   searchCommands: 'コマンドを検索',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: '新しい小節として貼り付け',
   pasteNothing: '先に音符または小節をコピーしてから、貼り付けてください。',
   // owner decision #5, 2026-11-14

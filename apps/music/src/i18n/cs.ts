@@ -622,6 +622,7 @@ export default {
   issuesList: 'Problémy',
   shortcutsHelp: 'Klávesové zkratky',
   searchCommands: 'Hledat příkazy',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Vložit jako nové takty',
   pasteNothing: 'Nejprve zkopírujte noty nebo takty, potom je vložte.',
   // owner decision #5, 2026-11-14

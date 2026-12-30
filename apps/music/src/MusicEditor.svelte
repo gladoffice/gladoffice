@@ -67,7 +67,7 @@
   void zoomGroup.then((group) => (zoomKeys = group))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
   import NotePalette from './NotePalette.svelte'
-  import { BAR_MENU_KEYS, besideBarNumber, type BarMenuAt } from './bar-menu'
+  import { BAR_MENU_KEYS, besideBarNumber, menuSpans, type BarMenuAt } from './bar-menu'
   import MusicToolbar from './MusicToolbar.svelte'
   import MusicBanners from './MusicBanners.svelte'
   import ReferenceSlot from './reference/ReferenceSlot.svelte'
@@ -542,6 +542,7 @@
   const barMenu = {
     apply,
     editChord: (m: BarMenuAt) => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at }),
+    spans: (m: BarMenuAt) => menuSpans(selectedSpans(), m),
     paste: pasteFromMenu,
     open: () => {
       const bar = currentBar ?? { section: controller.doc.sections[0]!.id, bar: 1 }

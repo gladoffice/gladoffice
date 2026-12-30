@@ -631,6 +631,7 @@ export default {
   issuesList: 'Probleme',
   shortcutsHelp: 'Tastaturkürzel',
   searchCommands: 'Befehle suchen',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Als neue Takte einfügen',
   pasteNothing: 'Kopieren Sie zuerst Noten oder Takte und fügen Sie sie dann ein.',
   // owner decision #5, 2026-11-14

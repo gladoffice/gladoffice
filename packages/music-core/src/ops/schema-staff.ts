@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// The ops of how a track's staff is written (docs/spec/music/format-ops.md, Tracks).
+// The ops of how a track's staff and its notes are written (docs/spec/music/format-ops.md,
+// Tracks and Respelling).
 import { z } from 'zod'
-import { TRACK_CLEFS } from '../model'
+import { TRACK_CLEFS, VOICE_NUMBERS } from '../model'
 import { MAX_TRANSPOSE } from '../written-key'
 
 export const setTrackClefSchema = z
@@ -14,6 +15,27 @@ export const setTrackClefSchema = z
       .describe('null: chosen from the notes or the instrument again'),
   })
   .describe("A notes track's clef; it moves no note (a drum voice keeps the percussion staff)")
+
+const bar = z.number().int().min(1)
+export const respellNotesSchema = z
+  .strictObject({
+    op: z.literal('respellNotes'),
+    section: z.string().min(1).optional().describe('default: every section'),
+    bar: bar.optional().describe('first bar of the section (default 1)'),
+    toBar: bar.optional().describe('last bar (default: bar, else the last)'),
+    track: z.string().min(1).optional().describe('default: every notes track'),
+    voice: z
+      .number()
+      .int()
+      .min(1)
+      .max(VOICE_NUMBERS.length)
+      .optional()
+      .describe('default: every voice'),
+    byKey: z.boolean().optional().describe("true: the key's own spelling, no context"),
+  })
+  .describe(
+    'Name the notes outside the key from the notes and the chord symbol around them (C# before D in D minor, Db in F minor), in place of the names they had; no pitch changes',
+  )
 
 export const setTrackTransposeSchema = z
   .strictObject({

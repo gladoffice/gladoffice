@@ -629,6 +629,7 @@ export default {
   issuesList: 'Problèmes',
   shortcutsHelp: 'Raccourcis clavier',
   searchCommands: 'Rechercher des commandes',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Coller comme nouvelles mesures',
   pasteNothing: 'Copiez d’abord des notes ou des mesures, puis collez-les.',
   // owner decision #5, 2026-11-14

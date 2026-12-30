@@ -629,6 +629,7 @@ export default {
   issuesList: 'Problemi',
   shortcutsHelp: 'Scorciatoie da tastiera',
   searchCommands: 'Cerca comandi',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Incolla come nuove battute',
   pasteNothing: 'Copia prima note o battute, poi incollale.',
   // owner decision #5, 2026-11-14

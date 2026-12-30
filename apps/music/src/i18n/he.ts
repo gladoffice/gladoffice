@@ -612,6 +612,7 @@ export default {
   issuesList: 'בעיות',
   shortcutsHelp: 'קיצורי מקלדת',
   searchCommands: 'חיפוש פקודות',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'הדבקה כתיבות חדשות',
   pasteNothing: 'יש להעתיק תחילה תווים או תיבות ואז להדביק אותם.',
   // owner decision #5, 2026-11-14

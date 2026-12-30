@@ -613,6 +613,7 @@ export default {
   issuesList: 'ปัญหา',
   shortcutsHelp: 'แป้นพิมพ์ลัด',
   searchCommands: 'ค้นหาคำสั่ง',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'วางเป็นห้องเพลงใหม่',
   pasteNothing: 'คัดลอกโน้ตหรือห้องเพลงก่อน แล้วจึงวาง',
   // owner decision #5, 2026-11-14

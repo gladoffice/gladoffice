@@ -57,6 +57,7 @@ const DIRECT = [
   'music.barMenu.duplicateBar',
   'music.barMenu.editChord',
   'music.barMenu.pasteAsNewBars',
+  'music.barMenu.respellNotes',
   'music.dot',
   'music.duplicateBar',
   'music.dur16th',

@@ -232,6 +232,9 @@ export function parseChord(symbol: string): ChordInfo | undefined {
   return info ?? undefined
 }
 
+/** The names of a chord symbol's tones ("Bb", "D", "F"), none for a symbol tonal does not know. */
+export const chordNotes = (symbol: string): string[] => getChord(symbol.trim()).notes
+
 /** The lowest MIDI pitch of a pitch class at or above `low`. */
 export function lowestAtOrAbove(pitchClass: number, low: number): number {
   return low + ((((pitchClass - low) % 12) + 12) % 12)

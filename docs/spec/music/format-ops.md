@@ -417,6 +417,23 @@ note by the key and saves it so. An op keeps a name it is given (`setNote`, `ins
 note has for that pitch, else the key's. A move by semitones drops the spelling, and a new key
 drops it in the bars whose key changes.
 
+**Respelling** (2026-12-30). `respellNotes {section?, bar?, toBar?, track?, voice?, byKey?}`
+names the notes that are neither in the bar's scale nor a minor key's raised sixth or seventh
+from their context, in place of the names they had. The chord symbol sounding there decides
+first (B♭7 in D major gives B♭ and A♭). Else each of the notes heard just before and after it, in
+every pitched track, gives the letter the note would have were that one the keynote (C D♭ D E♭ E F
+F♯ G A♭ A B♭ B), and most letters win; a semitone step of its own voice weighs in: up to the next
+note or down from the one before asks for a sharp, the other way round for a flat. In 181 classical
+pieces of the library whose names are the score's, 88 % of the chromatic notes get the score's name;
+the key's side alone gives 82 %. Never a double accidental; a
+tied note keeps the name it began with; `byKey: true` gives the key's own names again. A MIDI
+import and a hummed or recorded melody, whose notes come without names, are named so. Nothing
+else respells: opening, drawing, saving, MusicXML, ABC and the other ops keep the names there
+are, so `addNotesAt` and a MIDI keyboard still write the key's own name beside notes the user
+has named. In the editor the bar menu's "Respell accidentals" does it for the menu's bar, or
+the selected bars when it is one of them, in every notes track.
+Tests: `context-spelling.test.ts`.
+
 Steps and ornaments go from the letter the note is written on, the key's or its own: in D
 minor C♯ a diatonic step up is D♯ (its offset from the key signature kept), a trill on C♯ goes
 to D and a mordent to B♭; in B♭ major a kept F♯ steps up to G♯, a name it keeps too, and its
@@ -521,17 +538,17 @@ first notes track; `voice` (1 or 2) to 1, and `note` counts the events of that v
 (rests and grace notes count). A pitch is a MIDI number or a note name (`"F#5"`); a
 duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4.."`.
 
-| Group      | Ops                                                                                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| notes      | `setBarNotes`, `setNote`, `insertNote`, `deleteNote`, `transpose`, `moveNotes`, `addNotesAt`, `reshapeNotes`, `addTuplet`, `removeTuplet`, `insertGrace`, `deleteVoice`  |
-| expression | `setExpression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                     |
-| lyrics     | `setLyric`, `setLyrics`, `addLyricVersion`, `renameLyricVersion`, `deleteLyricVersion`, `selectLyricVersion`                                                             |
-| clipboard  | `paste`, `deleteNotes`, `clearBars`                                                                                                                                      |
-| harmony    | `setChord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                        |
-| structure  | `setBar` (key, time, tempo, ramp, repeats, ending), `addBar`, `deleteBar`, `duplicateBar`, `addSection`, `renameSection`, `deleteSection`, `duplicateSection`, `setForm` |
-| tracks     | `addTrack`, `deleteTrack`, `duplicateTrack`, `moveTrack`, `setTrackName`, `freezeTrack`                                                                                  |
-| sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setAccompanimentStyle`, `setMaster`                                                            |
-| song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`, `stretchRhythm`                                                                                     |
+| Group      | Ops                                                                                                                                                                                     |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| notes      | `setBarNotes`, `setNote`, `insertNote`, `deleteNote`, `transpose`, `moveNotes`, `addNotesAt`, `reshapeNotes`, `respellNotes`, `addTuplet`, `removeTuplet`, `insertGrace`, `deleteVoice` |
+| expression | `setExpression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                                    |
+| lyrics     | `setLyric`, `setLyrics`, `addLyricVersion`, `renameLyricVersion`, `deleteLyricVersion`, `selectLyricVersion`                                                                            |
+| clipboard  | `paste`, `deleteNotes`, `clearBars`                                                                                                                                                     |
+| harmony    | `setChord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                                       |
+| structure  | `setBar` (key, time, tempo, ramp, repeats, ending), `addBar`, `deleteBar`, `duplicateBar`, `addSection`, `renameSection`, `deleteSection`, `duplicateSection`, `setForm`                |
+| tracks     | `addTrack`, `deleteTrack`, `duplicateTrack`, `moveTrack`, `setTrackName`, `freezeTrack`                                                                                                 |
+| sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setAccompanimentStyle`, `setMaster`                                                                           |
+| song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`, `stretchRhythm`                                                                                                    |
 
 - Lyric versions (owner decision, 2026-12-03; File format › Lyric versions):
   `addLyricVersion {lang, name?, id?, copyFrom?}` adds a version (its id `id`, else its

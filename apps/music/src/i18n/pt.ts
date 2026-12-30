@@ -631,6 +631,7 @@ export default {
   issuesList: 'Problemas',
   shortcutsHelp: 'Atalhos de teclado',
   searchCommands: 'Buscar comandos',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Colar como novos compassos',
   pasteNothing: 'Copie primeiro notas ou compassos e depois cole-os.',
   // owner decision #5, 2026-11-14

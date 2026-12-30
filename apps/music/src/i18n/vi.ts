@@ -615,6 +615,7 @@ export default {
   issuesList: 'Vấn đề',
   shortcutsHelp: 'Phím tắt',
   searchCommands: 'Tìm lệnh',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Dán thành ô nhịp mới',
   pasteNothing: 'Hãy sao chép nốt hoặc ô nhịp trước, rồi dán.',
   // owner decision #5, 2026-11-14

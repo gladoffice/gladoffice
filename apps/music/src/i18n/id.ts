@@ -620,6 +620,7 @@ export default {
   issuesList: 'Masalah',
   shortcutsHelp: 'Pintasan keyboard',
   searchCommands: 'Cari perintah',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Tempel sebagai birama baru',
   pasteNothing: 'Salin not atau birama terlebih dahulu, lalu tempel.',
   // owner decision #5, 2026-11-14

@@ -39,7 +39,7 @@ import { DRUM_PARTS, TRACK_ROLES } from '../tracks'
 import { LYRIC_LANG, LYRIC_VERSION_ID, MAX_LYRIC_VERSION_NAME } from '../lyric-versions'
 import { ACCOMPANIMENT_STYLE_IDS } from '../styles'
 import { setTrackCurveSchema } from './schema-curve'
-import { setTrackClefSchema, setTrackTransposeSchema } from './schema-staff'
+import { respellNotesSchema, setTrackClefSchema, setTrackTransposeSchema } from './schema-staff'
 
 // ── schemas ───────────────────────────────────────────────────────────
 
@@ -755,6 +755,7 @@ export const OP_SCHEMAS = {
     .describe('Rename a track; its id, notes and sound stay'),
   setTrackClef: setTrackClefSchema,
   setTrackTranspose: setTrackTransposeSchema,
+  respellNotes: respellNotesSchema,
   freezeTrack: z
     .strictObject({ op: z.literal('freezeTrack'), track: z.string().min(1) })
     .describe(

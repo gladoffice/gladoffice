@@ -65,6 +65,7 @@
 ### Added
 
 - `music apply` (MCP `music_apply`) `setAccompanimentStyle` takes six more styles: `latin`, `funk`, `reggae` and `country` for 4/4 and 2/4, `ballad68` for 6/8, 3/8 and 12/8, and `fiveFour` for 5/4, meters that had none.
+- `music apply` (MCP `music_apply`) `respellNotes {section?, bar?, toBar?, track?, voice?, byKey?}` names the notes outside the key from the notes and the chord symbol around them and changes no pitch. A MIDI import and a transcribed melody are named so; they had the key's side of every such note.
 - `music apply` (MCP `music_apply`) `setTrackTranspose {track, semitones}` shows a part in the key its player reads (B♭ clarinet -2, F horn -7): the drawn staff and MusicXML's key, notes, chord symbols and `<transpose>` move, the song's pitches and sound do not. A MusicXML import keeps a transposing part's own. A song with one is a `.gladmusic` 2.2 file.
 - `audio apply` (MCP `audio_apply`) `addTrack` and `join` take a `.gladmusic`: the song plays among the recordings and the project keeps the score (a `.gladaudio` 1.3 file); `audio read` names it as `tracks[].clips[].score`. `replaceSound {track?, at?, file}` puts another file in place of a sound in every clip that plays it, a changed score or a cleaned take.
 - `audio apply` (MCP `audio_apply`) `setTrackCurve {track?, param, points, from?, to?}`: a track's volume or pan over time, without changing its samples; `audio read` lists the points as `tracks[].curves`. A project with curves is a `.gladaudio` 1.2 file.

@@ -481,6 +481,15 @@
       "status": "covered"
     },
     {
+      "id": "op.respellNotes",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/context-spelling.test.ts › names a chromatic note as the notes around it would, each as a keynote"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setTrackTranspose",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",

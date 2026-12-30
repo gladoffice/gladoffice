@@ -628,6 +628,7 @@ export default {
   issuesList: 'Problemen',
   shortcutsHelp: 'Sneltoetsen',
   searchCommands: 'Opdrachten zoeken',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Plakken als nieuwe maten',
   pasteNothing: 'Kopieer eerst noten of maten en plak ze daarna.',
   // owner decision #5, 2026-11-14

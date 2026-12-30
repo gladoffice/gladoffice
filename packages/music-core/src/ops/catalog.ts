@@ -28,6 +28,7 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
       'moveNotes',
       'addNotesAt',
       'reshapeNotes',
+      'respellNotes',
       'addTuplet',
       'removeTuplet',
       'insertGrace',
@@ -166,6 +167,7 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   ],
   setTrackName: ['{"op":"setTrackName","track":"melody","name":"Violin I"}'],
   setTrackClef: ['{"op":"setTrackClef","track":"melody","clef":"tenor"}'],
+  respellNotes: ['{"op":"respellNotes","section":"a","bar":1,"toBar":4,"track":"melody"}'],
   setTrackTranspose: ['{"op":"setTrackTranspose","track":"melody","semitones":-2}'],
   freezeTrack: ['{"op":"freezeTrack","track":"arp"}'],
   moveNotes: [

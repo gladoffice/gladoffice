@@ -620,6 +620,7 @@ export default {
   issuesList: 'Masalah',
   shortcutsHelp: 'Pintasan papan kekunci',
   searchCommands: 'Cari arahan',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Tampal sebagai bar baharu',
   pasteNothing: 'Salin not atau bar dahulu, kemudian tampal.',
   // owner decision #5, 2026-11-14

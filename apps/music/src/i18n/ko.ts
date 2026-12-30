@@ -616,6 +616,7 @@ export default {
   issuesList: '문제',
   shortcutsHelp: '키보드 단축키',
   searchCommands: '명령 검색',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: '새 마디로 붙여넣기',
   pasteNothing: '먼저 음표나 마디를 복사한 다음 붙여넣으세요.',
   // owner decision #5, 2026-11-14

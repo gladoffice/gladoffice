@@ -625,6 +625,7 @@ export default {
   issuesList: 'Проблемы',
   shortcutsHelp: 'Сочетания клавиш',
   searchCommands: 'Поиск команд',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Вставить как новые такты',
   pasteNothing: 'Сначала скопируйте ноты или такты, затем вставьте их.',
   // owner decision #5, 2026-11-14

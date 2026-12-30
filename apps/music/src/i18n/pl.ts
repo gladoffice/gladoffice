@@ -626,6 +626,7 @@ export default {
   issuesList: 'Problemy',
   shortcutsHelp: 'Skróty klawiszowe',
   searchCommands: 'Szukaj poleceń',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Wklej jako nowe takty',
   pasteNothing: 'Najpierw skopiuj nuty lub takty, a potem je wklej.',
   // owner decision #5, 2026-11-14

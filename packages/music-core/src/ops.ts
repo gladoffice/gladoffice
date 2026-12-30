@@ -131,6 +131,7 @@ function applyOne(
     case 'paste':
     case 'harmonize':
     case 'transposePiece':
+    case 'respellNotes':
       return applyEditOp(doc, op)
     case 'setLyric':
     case 'setLyrics':

@@ -618,6 +618,7 @@ export default {
   issuesList: 'समस्याएँ',
   shortcutsHelp: 'कीबोर्ड शॉर्टकट',
   searchCommands: 'कमांड खोजें',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'नए बार के रूप में चिपकाएँ',
   pasteNothing: 'पहले नोट या बार कॉपी करें, फिर उन्हें चिपकाएँ।',
   // owner decision #5, 2026-11-14
