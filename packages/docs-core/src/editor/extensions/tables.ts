@@ -35,6 +35,8 @@ import { tableColumnDrag } from '../table-column-drag'
 import { cellBoxesSpec, renderTableSpec } from '../protected-render'
 import { pasteIntoField, tdBlocks, tdParas } from './protected-editing'
 import {
+  GRID_BORDERS,
+  pastedGrid,
   tableCellAttrs,
   cellLines,
   tableRowEatCss,
@@ -91,7 +93,10 @@ export const DocTable = Node.create({
       /** table shading (tblPr w:shd), hex without '#' */
       tblFill: { default: null as string | null },
       cellMarEdited: { default: false },
-      borders: { default: null as Record<string, unknown> | null },
+      borders: {
+        default: null as Record<string, unknown> | null,
+        parseHTML: (table: HTMLTableElement) => (pastedGrid(table) ? GRID_BORDERS : null),
+      },
       tblAlign: { default: null as string | null },
       tblFloat: { default: null as string | null },
       tblFloatSource: { default: null as string | null },
@@ -113,7 +118,11 @@ export const DocTable = Node.create({
       /** display only: an autofit table drawn at the grid Word saved, until AutoFit is chosen */
       tblDrawFixed: { default: false },
       /** the file's table has none of its own: `borders` are its style's, drawn, never saved */
-      noOwnBorders: { default: false },
+      noOwnBorders: {
+        default: false,
+        // a save would give a pasted table lines the page does not show
+        parseHTML: (table: HTMLTableElement) => !pastedGrid(table),
+      },
       indentTwips: { default: null as number | null },
       tblStyleId: { default: null as string | null },
       tblLook: { default: null as Record<string, boolean> | null },

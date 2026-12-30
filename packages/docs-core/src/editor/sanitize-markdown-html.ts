@@ -98,5 +98,7 @@ export function sanitizeMarkdownHtml(html: string): string {
   const body = new DOMParser().parseFromString(trustedHtml(html), 'text/html').body
   for (const el of Array.from(body.querySelectorAll(DROPPED_TAGS.join(',')))) el.remove()
   for (const el of Array.from(body.querySelectorAll('*'))) cleanAttributes(el)
+  // Markdown has no way to ask for lines, which every reader draws
+  for (const table of Array.from(body.querySelectorAll('table'))) table.setAttribute('border', '1')
   return body.innerHTML
 }

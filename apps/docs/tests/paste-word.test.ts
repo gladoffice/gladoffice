@@ -511,6 +511,25 @@ it('a table copied from Word keeps the borders of its cells', async () => {
   ])
 })
 
+it.each([
+  ['a table with no lines', '<table border=0>', false],
+  ['a table that asks for lines', '<table border=1>', true],
+  ['a table whose style takes its lines away', '<table border=1 style="border:none">', false],
+  [
+    'a table with lines copied in another window',
+    '<table class=doc-table style="--doc-b-t:none;--doc-b-h:1px solid #000">',
+    true,
+  ],
+])('%s is saved as the page shows it', async (_, tag, lines) => {
+  const { controller, editor, paste } = await open()
+  paste(`${tag}<tr><td>a</td><td>b</td></tr></table>`)
+  expect(editor.state.doc.firstChild!.attrs.borders !== null).toBe(lines)
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  expect(xml).toContain('<w:tbl>')
+  expect(xml.includes('<w:tblBorders>')).toBe(lines)
+})
+
 it('lists copied from Word paste as lists, with their levels and numbers', async () => {
   const { editor, paste } = await open()
   const item = (list: string, marker: string, text: string) =>

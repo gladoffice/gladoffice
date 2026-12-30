@@ -307,8 +307,10 @@ says both. Keep Text Only says nothing.
 
 **Word's tables.** A pasted table cell keeps its borders from its inline style (`border`,
 `border-top`…, and Word's `mso-border-alt`, which holds the real width): single, double,
-dotted, dashed or none, ¼ to 12 pt (1 px is ½ pt), a colour as six hex digits. A cell that declares none, and
-the table's own borders, stay as they were.
+dotted, dashed or none, ¼ to 12 pt (1 px is ½ pt), a colour as six hex digits. A pasted table has
+lines of its own only where its HTML asks for them (`border="1"` without a `border` in its style), it
+comes from Markdown, or it had lines in another GladOffice window: Word's thin grid, on the page and in the file. Any other, such as Excel's cells
+without borders, has none in either (2026-12-30).
 
 **Word's lists.** Word writes a list item as a paragraph with the list's name and level
 (`mso-list:l0 level2 lfo1`) and its number or bullet as text. The paste makes a list item of it, at
@@ -346,6 +348,7 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `Keep Text Only names no missing pictures`
 - `text between Word pictures survives beside a picture from another site`
 - `a table copied from Word keeps the borders of its cells`
+- `a table with no lines is saved as the page shows it`, and the three cases beside it
 - `a table copied from Word keeps the content controls in its cells`
 - `Word’s content controls: <case>`
 - E2E (`e2e/web/docs-clipboard.spec.ts`): `Docs paste from Word keeps its pictures and cell
