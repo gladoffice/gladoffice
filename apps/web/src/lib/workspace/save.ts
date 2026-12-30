@@ -289,6 +289,8 @@ export const unsavedEdit = (tab: Tab): boolean => tab.dirty && tab.editRev !== t
 
 /** A recovery copy waits for input to rest at most this long (docs/spec/quality.md). */
 const RECOVERY_MAX_WAIT_MS = 15_000
+/** the first ones of a new document, until one holds an edit: nothing else holds its work */
+const FIRST_COPY_MAX_WAIT_MS = 3000
 /** after a try that took longer than a second, none for three times that, at most 20 s */
 const SLOW_COPY_MS = 1000
 const COPY_REST_MAX_MS = 20_000
@@ -304,7 +306,8 @@ export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
   const earlier = resting.get(tab)
   resting.set(tab, earlier ? () => earlier() || wanted() : wanted)
   if (earlier) return
-  void whenInputRests(RECOVERY_MAX_WAIT_MS).then(() =>
+  const first = !tab.file && !tab.edited && !tab.copy?.rev
+  void whenInputRests(first ? FIRST_COPY_MAX_WAIT_MS : RECOVERY_MAX_WAIT_MS).then(() =>
     scheduleIdle(() => {
       const still = resting.get(tab)
       resting.delete(tab)

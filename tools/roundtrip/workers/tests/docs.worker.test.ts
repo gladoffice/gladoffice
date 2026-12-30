@@ -6,12 +6,15 @@
 // the Docs editor opens and saves. Skipped unless
 // RT_LIST names the files to run; one JSON line per file goes to RT_OUT.
 import { readFileSync } from 'node:fs'
+import { basename } from 'node:path'
 import { describe, it, vi } from 'vitest'
 import { unzipSync } from 'fflate'
 import { compare, mainPart, textOf } from '../../../../apps/docs/tests/helpers/corpus-compare'
 import { CorpusTimeout } from '../../../corpus/corpus.mjs'
 import { normalizeParts, packageCheck } from '../../checks.mjs'
-import { keepSaved, passwordProtected, runList, timed } from '../worker-loop.mjs'
+import { keepSaved, passwordProtected, randomRuns, runList, timed } from '../worker-loop.mjs'
+import { differences, editAtRandom, loadEdits } from '../docs-random'
+import { randomOf } from '../random'
 
 const repo = process.env.RT_REPO ?? ''
 
@@ -47,7 +50,15 @@ async function load() {
   const fields: Any = await import(
     /* @vite-ignore */ `${repo}/packages/docs-core/src/editor/convert/field-check.ts`
   ).catch(() => null)
-  return { engine, convert, extensions, large, Editor: tiptap.Editor, fields }
+  const random = randomRuns.length
+    ? {
+        by: await loadEdits(repo),
+        app: (await import(
+          /* @vite-ignore */ `${repo}/apps/docs/src/renderer/doc-bytes.ts`
+        )) as Any,
+      }
+    : null
+  return { engine, convert, extensions, large, Editor: tiptap.Editor, fields, random }
 }
 
 type Mods = Awaited<ReturnType<typeof load>>
@@ -102,8 +113,25 @@ function inside(xml: string, marker: string, name: string): boolean {
   return opens > closes
 }
 
+/** what the app's save reads of the open document (apps/docs, file-actions.ts) */
+function appContext(engine: Any, parsed: Any, editor: Any) {
+  const state: Record<string, unknown> = {
+    editor,
+    doc: { parsed },
+    comments: parsed.comments,
+    sections: engine.readSections(parsed),
+    inkAnnotations: [],
+    sectionsDirty: [],
+    pgNumDirtySections: [],
+    sectionHfEdits: {},
+    hfLinks: {},
+    styleUpserts: {},
+  }
+  return state
+}
+
 async function roundTrip(mods: Mods, file: string) {
-  const { engine, convert, extensions, large, Editor, fields } = mods
+  const { engine, convert, extensions, large, Editor, fields, random } = mods
   const bytes = new Uint8Array(readFileSync(file))
   if (passwordProtected(bytes)) return { status: 'refused', reason: 'password-protected' }
   let original: Record<string, Uint8Array>
@@ -206,6 +234,53 @@ async function roundTrip(mods: Mods, file: string) {
       editor.destroy()
     }
   }
+  /** some ordinary edits, saved as the app saves: the file opens as the editor showed it */
+  const atRandom = async (seed: number) => {
+    const editor = open(parsed)
+    try {
+      const opened = editor.state.doc
+      const { by, app } = random!
+      const did = editAtRandom(editor, randomOf(basename(file), seed), by)
+      if (!did.length) return null
+      const edited = editor.state.doc
+      const problems = new Set<string>()
+      let out: Uint8Array | undefined
+      try {
+        out = await timed(
+          app.buildDocBytes(appContext(engine, parsed, editor), { embedFonts: false }),
+        )
+      } catch (error) {
+        problems.add(`save failed: ${String((error as Error)?.message ?? error)}`)
+      }
+      if (out) {
+        const saved = normalizeParts(unzipSync(out))
+        // what an edit deleted takes its parts, bookmarks and counts with it
+        for (const problem of packageCheck('docx', original, saved, { edited: new Set([main]) }))
+          if (/^(malformed|missing target|unknown r:id|no content type|ids)/.test(problem))
+            problems.add(problem)
+        try {
+          const again = await timed(engine.parseDocx(out))
+          const json = convert.blocksToPmDoc(
+            again.blocks,
+            engine.readSections(again),
+            convert.pmDocOptions(again),
+          )
+          for (const problem of differences(
+            opened,
+            edited,
+            editor.schema.nodeFromJSON(json).toJSON(),
+          ))
+            problems.add(problem)
+        } catch (error) {
+          problems.add(`does not reopen: ${String((error as Error)?.message ?? error)}`)
+        }
+        keepSaved(file, `random-${seed}`, out, [...problems])
+      }
+      return { seed, did, problems: [...problems] }
+    } finally {
+      editor.destroy()
+    }
+  }
   const editor = open(parsed)
   let unchanged
   try {
@@ -213,7 +288,15 @@ async function roundTrip(mods: Mods, file: string) {
   } finally {
     editor.destroy()
   }
+  const sequences: { seed: number; did: string[]; problems: string[] }[] = []
+  for (const seed of randomRuns) {
+    const sequence = await atRandom(seed)
+    if (sequence) sequences.push(sequence)
+  }
   const edits = {
+    ...(sequences.length
+      ? { random: [...new Set(sequences.flatMap(({ problems }) => problems))] }
+      : {}),
     paragraph: await edit('paragraph', (doc) => findBlock(doc, () => true, true)),
     cell: await edit(
       'cell',
@@ -229,6 +312,9 @@ async function roundTrip(mods: Mods, file: string) {
     identical: unchanged.identical,
     regenerated: unchanged.regenerated,
     edits,
+    ...(randomRuns.length
+      ? { sequences: sequences.filter(({ problems }) => problems.length) }
+      : {}),
   }
 }
 

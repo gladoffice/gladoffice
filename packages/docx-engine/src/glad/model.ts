@@ -80,6 +80,11 @@ declare module '../notes' {
 }
 
 declare module '../types' {
+  interface NumberingDef {
+    /** A restart needs the list's own levels, which may differ from its abstract definition. */
+    levelOverrides?: { numId: string; xml: Record<number, string> }
+  }
+
   interface ParaFormat {
     /** character-unit indents to write on a rebuilt w:ind next to their twips twins,
      *  set by an edit in characters (the parser never sets it: it fills charIndents) */
@@ -258,6 +263,8 @@ declare module '../types' {
   }
 
   interface TextboxDisplay {
+    /** Cell boxes move together. The first carries the drawings for a copy without a source cell. */
+    cellDrawings?: string[]
     /** Rounded callout preset adjustments from a:avLst. */
     adjust?: Record<string, number>
     /** floating VML WordArt (fitshape textpath, e.g. a body watermark): the box draws the

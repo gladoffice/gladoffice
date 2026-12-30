@@ -22,6 +22,7 @@ import { isVideo } from '../video/model'
 import { elementItems, pageItems } from './canvas/contextMenu'
 import { exportTiles, type FormatTile } from './dialogs/export-formats'
 import { shortcutGroups } from './dialogs/shortcut-groups'
+import { lazyParts } from './lazy-parts'
 import { motionCategory } from '../animation/motion-category'
 import { PANEL_COMMANDS, type PanelContext } from './panels/commands'
 import { shownTabs } from './panels/tabs'
@@ -193,7 +194,13 @@ async function revealInPanel(root: Element | null | undefined, id: string) {
   const command = PANEL_COMMANDS.find((entry) => entry.id === id)
   if (!command || !root) return null
   editor.activePanel = command.panel
-  // the panel's part loads when it is first shown; then its control is there or not
+  // the panel's part loads when it is first shown, and the panel open before may stand there
+  // until then; once loaded, its control is there or not (a failed load says so itself)
+  try {
+    await lazyParts[command.panel]?.load()
+  } catch {
+    return null
+  }
   const body = await waitForElement(() => root.querySelector('.panel-region .body > *'), 10_000)
   if (!body) return null
   return waitForElement(() => [...root.querySelectorAll(commandSelector(id))].find(isShown))

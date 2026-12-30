@@ -62,6 +62,23 @@ describe('placeholder prompts', () => {
     void unmount(app)
   })
 
+  it('a placeholder with its layout’s text style shows its prompt in that style', () => {
+    const doc = deck()
+    const title = doc.pages[0]!.elements[0]!
+    if (title.type === 'text')
+      title.paragraphs = [{ inherited: {}, runs: [{ text: '', color: '#ff0000' }] }]
+    const app = mount(PageRenderer, {
+      target: target(),
+      props: { page: doc.pages[0]!, width: doc.width, height: doc.height },
+      context: promptsContext(() => true),
+    })
+    flushSync()
+    const shown = document.body.querySelector('[data-prompt]')!
+    expect(shown.textContent).toContain('Click to add title')
+    expect(shown.innerHTML).toMatch(/color: (#ff0000|rgb\(255, 0, 0\))/)
+    void unmount(app)
+  })
+
   it('a page exported (PNG, JPEG, PDF, HTML, AI picture) leaves them out', async () => {
     const doc = deck()
     const seen = await withRenderedPage(doc.pages[0]!, doc.width, doc.height, async (node) =>

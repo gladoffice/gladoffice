@@ -140,7 +140,9 @@ always`, `the dock tells the transport its editor's domain`).
     It answers in plain words: connected and the model is available
     (and whether it reads pictures, when the provider says), connected but the model is
     not listed, or one of the provider problems below (`Test connection reports key,
-address and model problems in plain words`). Provider response text is never shown.
+address and model problems in plain words`). Provider response text is never shown. A provider
+    that has not answered after 60 seconds counts as not reached (`a provider that never answers
+counts as not reached after a minute`).
   - **Pictures** (`pictures` in the configuration): whether the model reads pictures.
     Anthropic, OpenAI and Gemini models do. For a custom endpoint the dialog shows a
     "This model can read pictures" box: a model id the app knows sets it

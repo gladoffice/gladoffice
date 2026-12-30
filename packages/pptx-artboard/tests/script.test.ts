@@ -6,6 +6,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
 import {
   createDocument,
+  createShape,
   createText,
   parseGladOfficeFile,
   serializeDoc,
@@ -77,6 +78,58 @@ describe('slide number field', () => {
 })
 
 describe('links on text runs', () => {
+  it('an area to click without fill, line or text opens with its link', async () => {
+    const original = createDocument({ width: 1920, height: 1080, name: 'Links' })
+    const area = createShape({ fill: 'transparent', strokeWidth: 0, x: 40, y: 60 })
+    area.link = { url: 'https://example.com/map' }
+    original.pages[0]!.elements.push(area, createShape({ fill: 'transparent', strokeWidth: 0 }))
+    const { doc } = await importPptx((await exportPptx(original)).bytes)
+    // the one without a link shows and does nothing: it is left out as before
+    expect(doc.pages[0]!.elements).toMatchObject([
+      { type: 'shape', fill: 'transparent', x: 40, y: 60, link: area.link },
+    ])
+  })
+
+  it('cutting and pasting a box keeps the separate link on all its text', async () => {
+    const original = createDocument({ width: 1920, height: 1080, name: 'Links' })
+    const help = 'https://example.com/help'
+    const home = 'https://example.com/home'
+    const box = createText({ text: 'Help', width: 600, height: 80 })
+    box.link = { url: home }
+    box.paragraphs = [{ runs: [{ text: 'Help', href: help }] }]
+    original.pages[0]!.elements.push(box)
+    const { bytes } = await exportPptx(original)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    const elements = doc.pages[0]!.elements
+    elements.push({ ...elements.pop()!, id: 'pasted' })
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    const back = (await importPptx(saved.bytes)).doc.pages[0]!.elements[0] as TextElement
+    expect(back.link).toEqual({ url: home })
+    expect(back.paragraphs?.[0]?.runs[0]?.href).toBe(help)
+  })
+
+  it('a pasted text box keeps its own link and the separate link on here', async () => {
+    const original = createDocument({ width: 1920, height: 1080, name: 'Links' })
+    const help = 'https://example.com/help'
+    const home = 'https://example.com/home'
+    const box = createText({ text: 'Click here', x: 100, y: 100, width: 600, height: 80 })
+    box.paragraphs = [{ runs: [{ text: 'Click ' }, { text: 'here', href: help }] }]
+    original.pages[0]!.elements.push(box)
+    const { bytes } = await exportPptx(original)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    const page = doc.pages[0]!
+    const cut = page.elements.pop()!
+    page.elements.push({ ...cut, id: 'pasted', link: { url: home } })
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    const back = (await importPptx(saved.bytes)).doc.pages[0]!.elements[0] as TextElement
+    expect(back.link).toEqual({ url: home })
+    expect(back.paragraphs![0]!.runs).toContainEqual(
+      expect.objectContaining({ text: 'here', href: help }),
+    )
+  })
+
   it('a run links to a web page or a slide, through PowerPoint and back', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Links' })
     doc.pages.push({ ...doc.pages[0]!, id: 'second', elements: [] })

@@ -174,6 +174,20 @@ describe('form controls', () => {
     }
   }
 
+  it('a ticked box or radio without a value of its own sends one', () => {
+    const doc = documentWithControls()
+    const sent = (value: string) => {
+      for (const el of doc.pages[0]!.elements as FormControlElement[]) el.value = value
+      const html = renderPageMarkup(doc, 0, () => null)
+      const parsed = new DOMParser().parseFromString(html, 'text/html')
+      return ['checkbox', 'radio', 'text'].map(
+        (type) => parsed.querySelector<HTMLInputElement>(`input[type="${type}"]`)!.value,
+      )
+    }
+    expect(sent('')).toEqual(['on', 'Label radio', ''])
+    expect(sent('yes')).toEqual(['yes', 'yes', 'yes'])
+  })
+
   it('form labels, values and options are escaped in HTML', () => {
     const doc = documentWithControls()
     const text = '<img src=x onerror="alert(1)"> & "value"'

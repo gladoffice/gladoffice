@@ -26,7 +26,9 @@ page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts
   `Design Bulk create is in the File menu and on the toolbar once the page has fields`,
   `Slides Bulk create is in the File menu and on the toolbar once the page has fields`,
   `Website has no Bulk create`. Replacing a slide moves its section start to the first
-  generated slide and puts the generated slides in its custom shows in row order.
+  generated slide and puts the generated slides in its custom shows in row order. A CSV or TSV
+  file is read in its own encoding, also the GBK of a Chinese Excel (`Bulk create reads a CSV
+saved in GBK`, `components/dialogs/dialog-effects.test.ts`).
 - **First open** (coordinator decision, 2026-11-15: the Slides first-open CSS budget,
   quality.md, Budgets). Design, Slides and Website & App open without the code and the
   styles of what the opening does not show. These load when they are first shown
@@ -1232,7 +1234,8 @@ never the browser print`
 
 ### Steps and sessions
 
-What is one undo step in Design, Slides, Video and Website & App (`store/steps.svelte.ts`):
+What is one undo step in Design, Slides, Video and Website & App (`store/steps.svelte.ts`); Undo
+goes back 100 steps (`HISTORY_LIMIT`):
 
 - **Every edit is a step.** A gesture (a drag, a slider, a colour being dragged) is one. A
   change with no gesture open is a step of its own: a click on a swatch, a typed HEX value, the

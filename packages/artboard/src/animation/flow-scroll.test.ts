@@ -268,6 +268,18 @@ describe('scroll motion on a CSS-laid-out page', () => {
     expect(anim.currentTime).toBe(1000)
   })
 
+  it.each(['scroll-fade', 'sticky-stack', 'h-scroll'])(
+    'below desktop %s rests at its start, as designed',
+    (effect) => {
+      width = 390
+      const { anim } = setup([{ id: 'x', effect, duration: 1000, kf: [{}], w: [0, 0, 0, 0] }])
+      expect(anim.currentTime).toBe(0)
+      width = 1440
+      window.dispatchEvent(new Event('resize'))
+      expect(anim.currentTime).toBe(1000)
+    },
+  )
+
   it('changes the page’s colour on a phone too', () => {
     width = 390
     const { page } = setup([{ id: 'x', duration: 1000, color: 'rgb(0, 0, 0)', w: [0, 0, 0, 0] }])

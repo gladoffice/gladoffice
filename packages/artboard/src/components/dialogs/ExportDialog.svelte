@@ -466,7 +466,13 @@
         const out = await exportHyperFrames(doc, { uiLang: htmlLang(locale.current) })
         missingFonts = out.missingFonts
         saved = await save(out.blob, `${name}-hyperframes.zip`)
-        const kept = [...new Set(out.lossy.map((l) => l.name))]
+        const kept = [
+          ...new Set(
+            out.lossy.map((l) =>
+              l.what === 'duck' ? `${l.name} (${t('Duck under voice')})` : l.name,
+            ),
+          ),
+        ]
         if (saved && kept.length) {
           toast(
             t('Exported. Some motion stays at its end state: {elements}', {

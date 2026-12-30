@@ -35,7 +35,28 @@ checkout (`apps/sheets/native`, `packages/xlsx-wasm/{rust,vendor}`; a checkout o
 the files it changes the current time; build it
 with `bun run --filter @gladoffice/xlsx-wasm build`, under `../tmp/heavy.sh`).
 
-Each edit starts from the file as opened. A file the reader refuses is recorded as
+## Random edits
+
+`--random <n>` also gives each file `n` sequences of one to three ordinary edits, chosen by
+`--random-seed` (the first seed, default 1) and the file's name, so a run repeats. The edits
+are the editors' own (`workers/{docs,sheets,slides}-random.ts`): typing, splitting, joining and
+moving paragraphs, formats, lists, table rows and cells, a quarter with tracked changes on, in
+Word; rows, columns, cells and sheet names in Excel; elements, text and slides in PowerPoint,
+where a second round of edits is saved onto the first save. The saved file is opened again and
+compared with the document as edited: every edit is there and what was not edited is as
+before. A workbook's edit is saved, taken back
+and saved again, so the second file must equal the one opened. Values the
+readers derive (a table's column shares, ids counted anew) are left out of the comparison: the
+lists stand at the top of each file. `results.<job>.jsonl` names each sequence with problems
+(`sequences`: seed, edits, problems); with `--keep 1` its file is kept and the values that differ
+are shown, so keep such a run off anything shared.
+
+```bash
+ls -d $PWD/fixtures/docs/*.docx > ../tmp/files.txt
+node tools/roundtrip/run.mjs --format docx --files ../tmp/files.txt --random 10 --keep 1 --run random-docx
+```
+
+Each edit of the table starts from the file as opened. A file the reader refuses is recorded as
 `refused` with its reason and gets no save; an encrypted package (an OLE compound file
 with an `EncryptionInfo` stream) is refused as `password-protected`, counted apart.
 

@@ -196,14 +196,18 @@ test('Docs print shortcut reaches browser printing from the editor and the page 
               const bounds = clip.getBoundingClientRect()
               const range = document.createRange()
               range.selectNodeContents(node)
+              // The middle of the line: a font's box can reach over the line's own edge, so the
+              // next page's first line overlaps this window by a pixel (Firefox on Windows).
               if (
-                [...range.getClientRects()].some(
-                  (rect) =>
-                    rect.bottom > bounds.top + 0.5 &&
-                    rect.top < bounds.bottom - 0.5 &&
+                [...range.getClientRects()].some((rect) => {
+                  const middle = (rect.top + rect.bottom) / 2
+                  return (
+                    middle > bounds.top &&
+                    middle < bounds.bottom &&
                     rect.right > bounds.left &&
-                    rect.left < bounds.right,
-                )
+                    rect.left < bounds.right
+                  )
+                })
               ) {
                 text.push(node.textContent ?? '')
               }

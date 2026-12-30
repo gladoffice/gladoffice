@@ -10,7 +10,7 @@ import type { AgentHostPort, Reply } from '@gladoffice/platform'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { PICTURE_MAX_BYTES } from '../picture-paste'
 import type { LoadedImage } from '../op-executor'
-import { toBase64 } from '@gladoffice/platform/base64'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
 
 const ATTACHMENT = /^attachment:(\d{1,3})$/
 const MEDIA_TYPES: Record<string, string> = {
@@ -71,7 +71,8 @@ export async function readAttachmentImages(
     if (bytes.length > PICTURE_MAX_BYTES) throw new Error(`${path} is larger than 20 MB.`)
     const mediaType = MEDIA_TYPES[name.split('.').pop()?.toLowerCase() ?? '']
     if (!mediaType) throw new Error(`${path} is not a PNG, JPEG or GIF picture.`)
-    const dataUrl = `data:${mediaType};base64,${toBase64(bytes)}`
+    const { stripPictureMetadata } = await import('@gladoffice/ooxml-repair/picture')
+    const dataUrl = bytesToDataUrl(stripPictureMetadata(bytes), mediaType)
     images.set(path, { dataUrl, mediaType, name, ...(await measure(dataUrl)) })
   }
   return images

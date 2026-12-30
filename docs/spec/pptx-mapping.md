@@ -185,6 +185,10 @@ That drops overrides equal to the base and merges runs.
 | Field                        | `field` (slidenum, datetime)                                                       | baked `text`                           | (c) info (no longer updates).                                                                                                                            |
 | Math                         | `rawXml` (E/types.ts:171)                                                          | a picture, or a line of the `text`     | (c) approx, below.                                                                                                                                       |
 
+A link on some of the words is a link of those words, never of their box (`a link on a word is not a
+link of its element`). One that all the words share is changed and removed on the words (`the link of
+all the words of a text box is changed and removed on them`).
+
 PowerPoint keeps a picture of a box with an equation beside the box itself, in its
 `mc:Fallback`. A box with nothing but an equation is a shape filled with that picture; one
 with words too, or without the picture, is text with the equation on one line (`a box with
@@ -329,7 +333,8 @@ kept when it is replaced or its slide is duplicated`).
   - `opacity` (E/types.ts:571) → `opacity` (a);
   - `stroke` → `borderColor`/`borderWidth` (a);
   - `shadow` → `shadow` (a);
-  - `lum` → `filters.brightness`/`contrast` (approx);
+  - `lum` (brightness and contrast) is not drawn yet; it is reported as `picture.recolor` and
+    stays in the file of an unchanged picture;
   - `duotone`, `clrChange`, `biLevel`, `softEdge`, glow and reflection → approx;
   - flips (a).
 - **Video and audio:** `media` (E/types.ts:578). An embedded clip of a type the browser
@@ -718,7 +723,9 @@ too, account included (`an author goes with the last comment of theirs, and the 
 ### Hyperlinks
 
 Element links come from `getSlideLinks(opened, slideIndex)` (E/hyperlink.ts),
-which pairs each linked element with its `LinkTarget`:
+which pairs each linked element with its `LinkTarget`. A shape without fill, line and text is
+left out, but one with a link is an area to click and comes as a transparent shape (`an area to
+click without fill, line or text opens with its link`):
 
 - `{kind:'url'}` → `{ url }`, kept only if `safeLinkUrl` (A/utils/links.ts) accepts it;
 - `{kind:'slide', slideIndex}` → `{ page: pages[slideIndex].id }`;
@@ -1220,7 +1227,7 @@ it is glued to changed`, `… when the shapes and the connector were grouped in 
      `… when only one end shape was grouped with the connector`. An end glued to an element
      written as several shapes (a group, even one with a single visible shape) is not glued
      to one of them (`a connector glued to a group is not glued to one of its shapes`, `a
-connector glued to a group with a hidden shape is not glued to the other`). A connector
+connector glued to a group with a hidden shape is glued to the group, not to the other`). A connector
      written again inside a group kept in place keeps its glue to the group's other
      children and to shapes outside the group, read from its XML in any attribute order and
      quote style, and an end the document glues anew goes to that shape (`recolouring a

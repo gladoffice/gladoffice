@@ -450,6 +450,8 @@ const LEDGER = 20
 const CLEAR = 14
 /** a staff's name above it in a multi-staff system (ScoreView: 28 px above its top line) */
 const NAME = 28
+/** the line the first staff's name takes above the chord symbols (ScoreView) */
+export const NAME_LINE = 14
 /** below the last staff */
 const FOOT = 16
 const STAFF_SPACE = STAFF / 4
@@ -604,6 +606,8 @@ export function staffSpacing(
   if (!first) return { staffTops: [], height: HEADER }
   // the chord symbols stand over the staff and its highest note (ScoreView's chordTop)
   if (chords) first.above = Math.max(first.above, 36, first.notes + 26)
+  // and the staff's name over them, on a line of its own
+  if (chords && named && spec.staves[0]!.label !== false) first.above += NAME_LINE
   if (spec.bars.some((bar) => bar.marks?.tempoAt?.length)) first.above += 28
   for (const bar of spec.bars) {
     const marks = bar.marks ?? {}

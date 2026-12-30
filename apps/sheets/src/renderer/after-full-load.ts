@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import { FULL_LOAD_MAX_CELLS } from './app-constants'
 import type { LazyWorkbookState } from './univer-state'
+
+/** Whether the workbook is loaded in full only when the person asks for just that. */
+export const isTooLargeToLoad = ({ file }: Pick<LazyWorkbookState, 'file'>): boolean =>
+  file.sheets.reduce((sum, { rowCount, columnCount }) => sum + rowCount * columnCount, 0) >
+  FULL_LOAD_MAX_CELLS
 
 /**
  * Runs an export once the workbook's full load ends (docs/spec/editors/spreadsheet.md,

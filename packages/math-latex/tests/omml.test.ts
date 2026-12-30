@@ -29,6 +29,17 @@ const WORD = {
 
 const visible = (mathml: string) => mathml.replace(/<[^>]*>/g, '').replace(/[\s\u2061\u2009]/g, '')
 
+it('a run of ordinary text is bold or italic unless its property says no', () => {
+  const text = (props: string) =>
+    `<m:oMath><m:r><m:rPr><m:nor/></m:rPr><w:rPr>${props}</w:rPr><m:t>Note</m:t></m:r></m:oMath>`
+  expect(ommlToMathML(text('<w:b/><w:i w:val="1"/>'))).toContain('bold;font-style:italic')
+  for (const off of ['0', 'false', 'off']) {
+    const plain = text(`<w:b w:val="${off}"/><w:i w:val="${off}"/>`)
+    expect(ommlToMathML(plain)).toContain('<mtext>Note</mtext>')
+    expect(ommlToLatex(plain)).toBe(String.raw`\text{Note}`)
+  }
+})
+
 describe('ommlToLatex', () => {
   it("Word's equations read back as LaTeX that parses into the same formula", () => {
     for (const [name, xml] of Object.entries(WORD)) {

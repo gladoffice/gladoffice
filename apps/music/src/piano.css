@@ -2,6 +2,8 @@
 /* the on-screen piano: chrome, so it takes the theme */
 .music-piano {
   flex: none;
+  /* low keys at the left in every language */
+  direction: ltr;
   overflow-x: auto;
   border-top: 1px solid var(--border);
   background: var(--surface-subtle);

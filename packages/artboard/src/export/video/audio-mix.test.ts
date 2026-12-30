@@ -119,6 +119,20 @@ describe('readSources', () => {
     expect(skipped).toEqual(['Broken'])
   })
 
+  it('a clip whose sound starts after its picture keeps that time, also when played faster', async () => {
+    const options = {
+      decode: async () => ({ sampleRate: RATE, channels: [flat(1000)] }),
+      sfx: () => new Float32Array(0),
+      soundStart: async () => 0.5,
+    }
+    const late = sound({ src: 'blob:late', quiet: true })
+    const fast = { ...late, rate: 2 }
+    const { sources } = await readSources([late, fast], options)
+    const begins = (s: typeof late) => sources.get(sourceKey(s))![0]!.findIndex((v) => v > 0.1)
+    expect(begins(late)).toBe(framesIn(500))
+    expect(Math.abs(begins(fast) - framesIn(250))).toBeLessThan(20)
+  })
+
   it('a 5.1 sound is mixed down with its centre, usually the speech', async () => {
     const quiet = () => new Float32Array(100)
     // L R C LFE Ls Rs, as decodeAudioData hands them over

@@ -368,6 +368,39 @@ describe('workbookParts', () => {
     expect(replaced.get(part) ?? saved.get(part)).toContain('<v>99</v>')
   })
 
+  it('a duplicate keeps its print area and titles when the original is deleted', async () => {
+    const map = parts()
+    const path = 'xl/workbook.xml'
+    map.set(
+      path,
+      map
+        .get(path)!
+        .replace(
+          '</sheets>',
+          '</sheets><definedNames>' +
+            '<definedName name="_xlnm.Print_Area" localSheetId="0">One!$A$1:$B$3</definedName>' +
+            '<definedName name="_xlnm.Print_Titles" localSheetId="0">One!$1:$1</definedName>' +
+            '<definedName name="Other" localSheetId="1">One!$A$1</definedName></definedNames>',
+        ),
+    )
+    const plan = await planCellEditsToXlsx(
+      await createBufferEntrySource(await zip(map)),
+      [],
+      [],
+      [],
+      {
+        additions: [{ name: 'Copy', sourceSheetName: 'One' }],
+        renames: [],
+        removals: ['One'],
+        order: ['Two', 'Copy'],
+      },
+    )
+    const xml = plan.replaced.get(path)
+    expect(xml).toContain('name="_xlnm.Print_Area" localSheetId="1">Copy!$A$1:$B$3<')
+    expect(xml).toContain('name="_xlnm.Print_Titles" localSheetId="1">Copy!$1:$1<')
+    expect(xml).toContain('name="Other" localSheetId="0">#REF!<')
+  })
+
   // Codex review 13, P1-2: a copy made in the same save follows a row insert elsewhere
   it('a sheet copied in the save is shifted by a row insert on another sheet', async () => {
     const map = parts({

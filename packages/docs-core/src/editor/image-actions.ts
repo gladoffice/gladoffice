@@ -185,12 +185,18 @@ export async function insertImageFromDataUrl(
   })
 }
 
-/** A picture's attributes from a data URL, SVG or raster; null when it is no picture Word holds. */
+/** A picture a person or an op adds, without its camera data (docs/spec/office-hidden-data.md). */
+export async function withoutCameraData(dataUrl: string): Promise<string> {
+  return (await import('@gladoffice/ooxml-repair/picture')).stripPictureUrl(dataUrl)
+}
+
+/** An added picture's attributes from a data URL, SVG or raster; null when it is no picture Word holds. */
 export async function pictureAttrsOf(
   dataUrl: string,
   label: string,
   size?: { width: number; height: number },
 ): Promise<Record<string, unknown> | null> {
+  dataUrl = await withoutCameraData(dataUrl)
   if (!/^data:image\/svg\+xml[;,]/.test(dataUrl)) return rasterPictureAttrs(dataUrl, label, size)
   const text = svgTextOf(dataUrl)
   return text === null ? null : svgPictureAttrsFor(text, label)

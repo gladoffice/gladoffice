@@ -497,7 +497,10 @@ package's folders, licences and convert script and installs the repository's fra
   from public test suites and open-data portals) is listed in `fixtures/corpus/MANIFEST.tsv`
   and fetched by `bun run corpus:fetch` into the git-ignored `fixtures/corpus/`;
   `bun run corpus:sweep <docs|sheets|pdf>` runs a sweep over it unless `CORPUS_DIRS` names
-  other directories (`fixtures/corpus/README.md`).
+  other directories (`fixtures/corpus/README.md`). `tools/roundtrip` runs the same saves
+  over a list of files in parallel, and with `--random <n>` also sequences of ordinary edits
+  chosen by a seed: every edit must be in the file saved and opened again, and everything else
+  as before (`tools/roundtrip/README.md`, Random edits).
   - Word (`apps/docs/tests/corpus-roundtrip.test.ts`, `docx corpus round-trips`):
     parse, Tiptap document, save plan, `saveDocx`; the edit types a marker at the start
     of the first paragraph with text. Saved files must reopen and keep every used part,
@@ -692,7 +695,7 @@ its displayed size`, `docs insertPicture turns an Exif-rotated JPEG upright and 
 its drawing and sets the bytes upright` (`packages/ooxml-repair/tests/jpeg-upright.test.ts`); in-app (`packages/docs-core/tests/picture-exif.test.ts`):
     `insert_picture draws a small Exif-rotated JPEG upright`, `insert_image draws a small
 Exif-rotated JPEG upright`, `the user's Insert, paste and drop draw an Exif-rotated JPEG upright`,
-    `insert_picture loads the Exif reader for a JPEG only`; in Chromium, with our own JPEGs in
+    `a PNG with nothing to cut keeps its bytes, and a WebP becomes the drawn JPEG`; in Chromium, with our own JPEGs in
     the eight orientations (`e2e/web/docs-picture-exif.spec.ts`): `a JPEG in each Exif
 orientation dropped on a page shows and saves upright`, `a JPEG in each Exif orientation the
 agent inserts shows and saves upright`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
@@ -1339,7 +1342,8 @@ exists, its install fails or it never takes over`.)
     second time if an edit is still in none, and checks. If a copy could not be made, it asks
     once more, naming the documents ("No recovery copy of the latest changes could be made in:
     …"); Cancel keeps the page and the notice. The reload also brings back a new tab with
-    nothing in it that had no recovery copy yet, which the session does not hold otherwise. A
+    nothing in it that had no recovery copy yet, which the session holds otherwise only once it is
+    edited (quality.md, Recovery copies). A
     new tab made from a library item, a file or pictures that has no copy yet counts as unsaved
     work here: the shell offers the reload and never does it by itself
     (`apps/web/tests/workspace-recovery.test.ts`: `a reload whose recovery copy fails stops and

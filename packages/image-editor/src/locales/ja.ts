@@ -455,7 +455,6 @@ export default {
   documentInfo: 'ドキュメント情報',
   pngTextDamaged:
     'PNGのテキストまたは構造が破損しているため、画像を保存しませんでした（{chunk}）。',
-  // English until translated
   autoTone: '自動階調補正',
   autoColor: '自動カラー補正',
   autoEnhance: '自動補正…',

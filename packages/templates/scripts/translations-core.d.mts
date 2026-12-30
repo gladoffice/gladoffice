@@ -67,10 +67,13 @@ export function isStackedVertical(el: object): boolean
 export function canTurn(el: object, text: string, lang?: string): boolean
 /** Turns the box a quarter about its centre: width and height swapped, rotation + 90°. */
 export function turnQuarter(el: object): void
+/** The nearest weight a family with `weights` has; one it can draw is kept. */
+export function drawnWeight(weight: number, weights: readonly number[]): number
 export function applyTranslation<T extends TemplateLike>(
   template: T,
   translation: TemplateTranslation,
   lang?: string,
+  families?: Record<string, { weights: number[] }>,
 ): T
 export function placeholders(text: string): string[]
 export function hasLanguage(text: string): boolean

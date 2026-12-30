@@ -33,7 +33,7 @@ export default defineConfig({
           name: 'app',
           environment: 'jsdom',
           include: ['tests/app/**/*.test.ts'],
-          setupFiles: ['tests/app/setup.ts'],
+          setupFiles: ['tests/app/setup.ts', '../../packages/ui/tests/patient-waits.ts'],
           // jsdom + PDFium tests run on every core at once: 5 s is too short under that load.
           testTimeout: 30000,
           hookTimeout: 30000,

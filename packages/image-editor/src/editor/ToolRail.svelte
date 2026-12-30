@@ -205,17 +205,20 @@
   .pe-rail .pe-swap,
   .pe-rail .pe-reset {
     position: absolute;
-    bottom: 0;
+    bottom: -4px;
     min-width: 0;
-    width: 20px;
-    height: 20px;
-    padding: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0 0 4px;
   }
+  /* they reach the rail's edges and below, their icons stay under the swatches */
   .pe-rail .pe-swap {
-    inset-inline-end: 0;
+    inset-inline-end: -6px;
+    padding-inline-end: 8px;
   }
   .pe-rail .pe-reset {
-    inset-inline-start: 0;
+    inset-inline-start: -6px;
+    padding-inline-start: 8px;
   }
   /* a phone: one column that scrolls, as SVG Vector's phone rail */
   @media (max-width: 640px) {

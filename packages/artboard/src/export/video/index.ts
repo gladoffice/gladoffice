@@ -26,7 +26,7 @@ import {
 } from './encoder'
 import { openPage, type CapturedPage, type PageSession } from './layers'
 import { codeToRun, type RunCode } from './code'
-import { simplifiedEffects, stillArtwork } from './split'
+import { hasMovingField, simplifiedEffects, stillArtwork } from './split'
 import { outputSize, pageFrames, placementIn, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
 import { videoTags } from './tags'
@@ -36,7 +36,7 @@ import { planAudio, type PlannedSound } from './audio-plan'
 import { framesIn, sourceKey, type AudioJob } from './audio-mix'
 import { readSources } from './audio-read'
 import { decodeAudio } from './audio-decode'
-import { probeSound } from '../../media/probe'
+import { probeSound, probeSoundStart } from '../../media/probe'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
 import type { ExportChoice } from './animated-image'
 import { filmJob } from './look'
@@ -75,7 +75,8 @@ interface VideoExportOptions {
  * `mp4-size` (its H.264 encoder refuses only this size or frame rate; tells `fallback`'s cause),
  * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
  * `artwork-still` (an animated picture from another app is drawn still), `living-still` (a
- * living picture is drawn still: no WebGL in the worker or on the page), `code-not-run` (a code
+ * living picture is drawn still: no WebGL in the worker or on the page), `lightfield-still` (a
+ * light field of a design, deck or website is drawn still), `code-not-run` (a code
  * element showed its poster: not run, or its code stopped).
  */
 type VideoNote =
@@ -92,6 +93,7 @@ type VideoNote =
   | 'simplified'
   | 'artwork-still'
   | 'living-still'
+  | 'lightfield-still'
   | 'code-not-run'
 
 interface VideoExportResult {
@@ -135,6 +137,7 @@ async function audioJob(
       (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),
     // a clip whose sound track the browser cannot decode is named in the notice
     hasSound: probeSound,
+    soundStart: probeSoundStart,
   })
   const playing = sounds.filter((s) => sources.has(sourceKey(s)))
   if (!playing.length) return { job: null, skipped }
@@ -201,7 +204,9 @@ export async function exportVideo(
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')
   // an animated SVG without the SVG editor's metadata is drawn still (svg-editor.md)
-  if (stillArtwork(plan.pages.map((p) => doc.pages[p.index]!))) notes.add('artwork-still')
+  const shown = plan.pages.map((p) => doc.pages[p.index]!)
+  if (stillArtwork(shown)) notes.add('artwork-still')
+  if (!isVideo(doc) && hasMovingField(shown)) notes.add('lightfield-still')
   // the sound (docs/spec/video.md, 4): a GIF has none; a video has it when asked for
   // an animated image (GIF, APNG, WebP) has none: its sounds are looked at for the notice
   const still = opts.format === 'gif' || opts.format === 'apng' || opts.format === 'webp'

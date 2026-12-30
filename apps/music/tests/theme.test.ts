@@ -52,7 +52,10 @@ it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', 
   )
   const desktop: [string, RegExp, string?][] = [
     ['.music-bar-number', /height: 24px[\s\S]*font: 11px/],
-    ['.music-chord', /min-width: 24px[\s\S]*min-height: 24px/],
+    [
+      '.music-chord',
+      /--target: max\(24px, 24px \/ var\(--music-zoom, 1\)\)[\s\S]*min-width: var\(--target\)[\s\S]*min-height: var\(--target\)/,
+    ],
     ['.music-track-name', /min-height: 24px/],
     ['.music-toggle', /width: 28px[\s\S]*height: 28px/, trackControls],
     ['.music-step', /height: 24px/],

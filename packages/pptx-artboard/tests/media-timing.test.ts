@@ -175,6 +175,47 @@ describe('independent loop and playback options', () => {
 })
 
 describe('media timing when saving onto the original package', () => {
+  it('undoing mute after a save restores the imported video volume of 70%', async () => {
+    const video = clip()
+    video.volume = 0.7
+    const opened = await openPptx((await exportPptx(deck(video))).bytes)
+    const slide = opened.deck.slides[0]!
+    slide.bodySuffix = slide.bodySuffix.replace('vol="70000"', 'vol="70%"')
+    slide.structureDirty = true
+    const { doc, base } = await load(await savePptx(opened))
+    const changed = doc.pages[0]!.elements[0] as MediaElement
+    changed.volume = 0
+    const first = await savePptxOnto(doc, base)
+    expect((await openPptx(first.bytes)).deck.slides[0]!.bodySuffix).toContain('vol="0"')
+    const saved = await savePptxOnto(base.snapshot, { ...first, snapshot: doc })
+    expect((await openPptx(saved.bytes)).deck.slides[0]!.bodySuffix).toMatch(/vol="(70%|70000)"/)
+  })
+
+  it('an imported video turned up to full saves the volume of an untouched one', async () => {
+    const video = clip()
+    video.volume = 0.3
+    const { doc, base } = await load((await exportPptx(deck(video))).bytes)
+    const changed = doc.pages[0]!.elements[0] as MediaElement
+    expect(changed.volume).toBe(0.3)
+    // what the volume slider leaves at 100 %
+    delete changed.volume
+    const saved = await savePptxOnto(doc, base)
+    expect((await openPptx(saved.bytes)).deck.slides[0]!.bodySuffix).toContain('vol="80000"')
+    const again = await importPptx(saved.bytes)
+    expect((again.doc.pages[0]!.elements[0] as MediaElement).volume).toBeUndefined()
+  })
+
+  it('turning an imported video down to zero saves silent playback', async () => {
+    const video = clip()
+    video.volume = 0.7
+    const { doc, base } = await load((await exportPptx(deck(video))).bytes)
+    const changed = doc.pages[0]!.elements[0] as MediaElement
+    changed.volume = 0
+    const saved = await savePptxOnto(doc, base)
+    const xml = (await openPptx(saved.bytes)).deck.slides[0]!.originalXml
+    expect(nodes(xml, 'cMediaNode').map((n) => n.getAttribute('vol'))).toEqual(['0'])
+  })
+
   it.each(['delete', 'replace'])(
     'removing or replacing media with padded targets leaves no dangling timing references: %s',
     async (action) => {

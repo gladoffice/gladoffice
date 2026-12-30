@@ -112,6 +112,7 @@
   "eslint": "in use when the gate started (2026-12-11)",
   "eslint-plugin-svelte": "in use when the gate started (2026-12-11)",
   "fake-indexeddb": "in use when the gate started (2026-12-11)",
+  "fast-check": "tests only (MIT): random input with shrinking for the parsers and round trips (docs/spec/quality.md, Property tests)",
   "fast-xml-parser": "in use when the gate started (2026-12-11)",
   "fflate": "in use when the gate started (2026-12-11)",
   "gifenc": "in use when the gate started (2026-12-11)",

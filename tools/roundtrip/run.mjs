@@ -8,8 +8,10 @@
  *   node tools/roundtrip/run.mjs --format docx|xlsx|pptx [--run <name>] [--repo <checkout>]
  *     [--sample <n> --seed <s>] [--jobs <n>] [--chunk <files>] [--file-ms <ms>]
  *     [--mem-mb <MB>] [--files <list>] [--dirs <dir,dir>] [--out <folder>] [--keep 1]
+ *     [--random <n> --random-seed <s>]
  *     [--max-load <n>] [--min-free-gb <GB>] [--ignore-quiet 1]
  *
+ * --random n also gives every file n sequences of random edits.
  * --keep 1 writes every save with problems to <run>/saved/ to look at.
  *
  * --repo is the checkout whose code is checked (default: this one); its workers run under
@@ -247,6 +249,8 @@ function runWorker(args, spec, out, job, files) {
       RT_OUT: join(out, `results.${job}.jsonl`),
       RT_PROGRESS: progress,
       TMPDIR: tmp,
+      RT_RANDOM: String(args.random ?? 0),
+      RT_SEED: String(args.randomSeed ?? 1),
       NODE_OPTIONS: `--max-old-space-size=${args.memMb} --expose-gc`,
       ...(args.keep ? { RT_KEEP: join(out, 'saved') } : {}),
     },

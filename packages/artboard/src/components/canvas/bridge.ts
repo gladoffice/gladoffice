@@ -51,8 +51,12 @@ interface RenderBridge {
 
 export const [getRenderBridge, setRenderBridge, hasRenderBridge] = createContext<RenderBridge>()
 
-/** the text box's CSS (shared by the static text and the in-place editor) */
-export function textCss(el: TextElement): string {
+/**
+ * the text box's CSS (shared by the static text and the in-place editor). `strokeBehind`, a
+ * caption's: the outline is drawn behind the letters, not over them as a document's text has it
+ * (and as PowerPoint draws it).
+ */
+export function textCss(el: TextElement & { strokeBehind?: boolean }): string {
   // with runs, each run span draws its own decoration (a parent's cannot be switched off)
   const decoration =
     (!el.paragraphs &&
@@ -75,6 +79,7 @@ export function textCss(el: TextElement): string {
     el.backgroundColor && `background-color:${el.backgroundColor}`,
     textShadowCss(el),
     el.strokeWidth && el.strokeColor && `-webkit-text-stroke:${el.strokeWidth}px ${el.strokeColor}`,
+    el.strokeBehind && 'paint-order:stroke',
     // Wrap text in shape off: each paragraph stays on one line
     el.wrap === false ? 'white-space:pre' : 'white-space:pre-wrap',
     'word-break:break-word',

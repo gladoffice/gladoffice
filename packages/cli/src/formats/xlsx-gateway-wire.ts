@@ -43,6 +43,7 @@ import type {
   SheetHyperlinkEdits,
   SheetStructuralOps,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { stripPictureMetadata } from '@gladoffice/ooxml-repair/picture'
 import { assertAllowed, type PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT } from '../result'
@@ -313,7 +314,8 @@ export async function loadImage(
     if (statSync(path).size > MAX_IMAGE_BYTES) fail(`image larger than 20 MB: ${source}`)
     bytes = new Uint8Array(readFileSync(path))
   }
-  bytes = await officePicture(bytes)
+  // without its camera data (docs/spec/office-hidden-data.md)
+  bytes = await officePicture(stripPictureMetadata(bytes))
   const size = imageSize(bytes)
   if (
     !size ||

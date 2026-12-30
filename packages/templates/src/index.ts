@@ -198,7 +198,10 @@ export async function loadTemplate(id: string, lang?: string): Promise<Template>
       : import('./bundled').then((m) => m.loadBundled(id)),
     target ? loadTranslation(id, target).catch(() => null) : null,
   ])
-  return translation ? applyTranslation(template, translation, target!) : template
+  if (!translation) return template
+  // the font list is an editor's: Home and the gallery do not carry it
+  const { HOSTED } = await import('@gladoffice/fonts/hosted')
+  return applyTranslation(template, translation, target!, HOSTED)
 }
 
 const catalogues = new Map<string, Promise<TemplateMeta[]>>()

@@ -155,7 +155,7 @@ export function moveParagraphEffects(
   const sure = ![...slide.bodySuffix.matchAll(target)].some(([, , , st, end]) =>
     guessed.some((i) => Number(st) <= i && i <= Number(end)),
   )
-  const body = slide.bodySuffix.replace(/<p:timing>.*?<\/p:timing>/gs, (timing) => {
+  const body = slide.bodySuffix.replace(/<p:timing\b[^>]*>.*?<\/p:timing>/gs, (timing) => {
     const marked = timing.replace(target, (_, head: string, rest: string, st, end) => {
       const there = to.slice(Number(st), Number(end) + 1).filter((at) => at !== undefined)
       return there.length

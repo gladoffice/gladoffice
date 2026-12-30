@@ -403,28 +403,33 @@ afterEach(() => void vi.unstubAllGlobals())
 
 const RUNS = Number(process.env.SAVE_MODEL_RUNS ?? 40)
 const SEED = Number(process.env.SAVE_MODEL_SEED ?? 20261224)
+const RUN_TIME = Math.max(600_000, RUNS * 5_000)
 
-it('random edits, saves, failures, outside changes, closes, crashes and restarts keep the promises', async () => {
-  const found = new Map<string, { seed: number; count: number; trace: string }>()
-  for (let run = 0; run < RUNS; run++) {
-    const seed = SEED + run
-    const steps = sequence(seed, 14)
-    const world = await play(steps, seed)
-    for (const fault of new Set(world.faults)) {
-      const before = found.get(fault)
-      if (before) before.count += 1
-      else {
-        const small = (await shrink(steps, seed, [fault])) ?? world
-        found.set(fault, { seed, count: 1, trace: small.trace.join('\n') })
+it(
+  'random edits, saves, failures, outside changes, closes, crashes and restarts keep the promises',
+  async () => {
+    const found = new Map<string, { seed: number; count: number; trace: string }>()
+    for (let run = 0; run < RUNS; run++) {
+      const seed = SEED + run
+      const steps = sequence(seed, 14)
+      const world = await play(steps, seed)
+      for (const fault of new Set(world.faults)) {
+        const before = found.get(fault)
+        if (before) before.count += 1
+        else {
+          const small = (await shrink(steps, seed, [fault])) ?? world
+          found.set(fault, { seed, count: 1, trace: small.trace.join('\n') })
+        }
       }
     }
-  }
-  expect(
-    [...found]
-      .map(([fault, { seed, count, trace }]) => `${fault} (${count}×, seed ${seed})\n${trace}`)
-      .join('\n\n'),
-  ).toBe('')
-}, 600_000)
+    expect(
+      [...found]
+        .map(([fault, { seed, count, trace }]) => `${fault} (${count}×, seed ${seed})\n${trace}`)
+        .join('\n\n'),
+    ).toBe('')
+  },
+  RUN_TIME,
+)
 
 // ---- the faults the random sequences or a review found, each played on its own
 

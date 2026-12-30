@@ -159,13 +159,13 @@ export function definedNameMarkup(
  */
 export function editDefinedNameBodies(
   xml: string,
-  edit: (formula: string, name: string) => string,
+  edit: (formula: string, name: string, localSheetId: number | undefined) => string,
 ): string {
   return spliceSpans(
     xml,
     definedNameSpans(xml).flatMap((element) => {
       if (element.selfClosing) return []
-      const formula = edit(element.text, element.name)
+      const formula = edit(element.text, element.name, element.localSheetId)
       if (formula === element.text) return []
       const text = escapeElementText(formula)
       return [{ start: element.contentStart, end: element.contentEnd, text }]

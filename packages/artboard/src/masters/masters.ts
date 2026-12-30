@@ -153,6 +153,30 @@ function setBackdrop(page: Page, from: ReturnType<typeof backdrop>): void {
 export const isFooterBox = (el: CanvasElement): el is TextElement =>
   el.type === 'text' && !!(el.field || el.footer)
 
+/** whether `page` shows the background a slide on `layout` inherits */
+export function onLayoutBackground(doc: ArtboardDocument, page: Page, layout = page.layout) {
+  const known = doc.masters?.some((m) => m.kind === 'layout' && m.layout === layout)
+  return !!known && same(backdrop(page), inheritedBackground(doc.masters!, layout))
+}
+
+/**
+ * New Slide after `from`: the plain colour of that slide where it has one of its own (a deck
+ * on a coloured ground goes on with it), else the background the layout inherits.
+ */
+export function newBackground(
+  doc: ArtboardDocument,
+  page: Page,
+  from: Page,
+  layout: string | undefined,
+): void {
+  const plain = typeof from.background === 'string'
+  if (plain) page.background = from.background
+  if (!layout || !doc.masters?.some((m) => m.kind === 'layout' && m.layout === layout)) return
+  // under a picture the colour is only what shows until it loads
+  if (plain && !from.backgroundImage && !onLayoutBackground(doc, from)) return
+  setBackdrop(page, inheritedBackground(doc.masters, layout)!)
+}
+
 /** the shapes a master or layout draws on its slides (not its placeholders, nor its date,
  * footer and slide-number boxes: a slide has boxes of its own, or what PowerPoint shows on it) */
 export const graphics = (mp: MasterPage | undefined) =>
@@ -205,6 +229,8 @@ export function placeOnLayout(doc: ArtboardDocument, page: Page, layout: SlideLa
       (b): b is TextElement => isPlaceholder(b) && b.placeholder === el.placeholder,
     )
     if (box && !box.hidden) inheritLayoutText(el, box, !had.has(el))
+    if (box && !had.has(el))
+      Object.assign(el, { insets: box.insets, verticalAlign: box.verticalAlign })
     if (had.has(el) || el.paragraphs) continue
     if (box) Object.assign(el, { fontFamily: box.fontFamily, color: box.color, italic: box.italic })
     else if (contrastRatio(el.color, firstColour(page.background)) < 3) el.color = '#ffffff'

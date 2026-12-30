@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Saving onto the original: slide order, layouts, placeholders, connectors, size and new pages (save.ts).
 import {
+  onLayoutBackground,
   routeConnectors,
   type ArtboardDocument,
   type CanvasElement,
@@ -38,7 +39,7 @@ import {
   type PlaceholderSlot,
   type Written,
 } from './export'
-import type { ChartBooks } from './chart'
+import { chartMark, type ChartBooks } from './chart'
 import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
 import { canonical, graphic, originIn, same, unframed } from './save-compare'
@@ -144,7 +145,9 @@ function copiedFrom(
     const pair = (a: CanvasElement[], b: CanvasElement[]) => {
       const left = [...b]
       for (const e of a) {
-        const at = left.findIndex((x) => x.type === e.type && x.name === e.name)
+        const at = left.findIndex(
+          (x) => x.type === e.type && x.name === e.name && chartMark(x) === chartMark(e),
+        )
         if (at < 0) continue
         const [x] = left.splice(at, 1)
         ids.set(e.id, x!.id)
@@ -553,8 +556,10 @@ export async function writeNewPage(
   // a new slide may bring its layout's empty placeholders: start empty, as the page says
   for (const el of [...opened.deck.slides[index]!.elements])
     deleteElement(opened, opened.deck.slides[index]!, el.id)
-  background(opened, opened.deck.slides[index]!, page.background)
-  if (page.backgroundImage)
+  const inherits =
+    opened.deck.slides[index]!.layoutPath === page.layout && onLayoutBackground(doc, page)
+  if (!inherits) background(opened, opened.deck.slides[index]!, page.background)
+  if (!inherits && page.backgroundImage)
     await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
   const pages = doc.pages.map((p) => p.id)
   // master graphics that are this layout's stay the master's: the new slide shows them;

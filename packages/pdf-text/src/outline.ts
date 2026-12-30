@@ -13,8 +13,11 @@ export interface PdfPlace {
   /** PDF points from the top of the page */
   top: number
 }
+/** a place, or without `top` the whole page */
+export type PdfTarget = Pick<PdfPlace, 'page'> & Partial<PdfPlace>
 
-export function pdfDestination({ page, top }: PdfPlace) {
+export function pdfDestination({ page, top }: PdfTarget) {
+  if (top === undefined) return page.doc.context.obj([page.ref, 'Fit'])
   const y = Math.max(0, page.getHeight() - top)
   return page.doc.context.obj([page.ref, 'XYZ', null, Math.round(y * 100) / 100, null])
 }

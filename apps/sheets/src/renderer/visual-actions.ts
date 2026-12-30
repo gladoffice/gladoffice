@@ -708,7 +708,10 @@ export function handleInsertPicture(
     const mediaType = pictureMediaType(file.type)
     // an unreadable file inserts nothing
     void blobToDataUrl(file).then(
-      async (dataUrl) => {
+      async (read) => {
+        // without its camera data (docs/spec/office-hidden-data.md)
+        const { stripPictureUrl } = await import('@gladoffice/ooxml-repair/picture')
+        const dataUrl = stripPictureUrl(read)
         const { width, height } = await measureImage(dataUrl)
         insertPictureVisual(ctx, dataUrl, mediaType, file.name, width, height, target)
       },

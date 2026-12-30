@@ -14,9 +14,10 @@ vi.mock('./audio-mix', async (original) => {
   return { ...real, mixWindow: vi.fn(real.mixWindow) }
 })
 
-const probe = vi.hoisted(() => ({ ms: 2000 }))
+const probe = vi.hoisted(() => ({ ms: 2000, late: 0 }))
 vi.mock('../../media/probe', () => ({
   probeMedia: async () => ({ audio: true, duration: probe.ms }),
+  probeSoundStart: async () => probe.late,
 }))
 
 const VOICE = 'data:audio/wav;base64,dm9pY2U='
@@ -129,6 +130,17 @@ describe('speechSound', () => {
     expect(at(1200)).toBeCloseTo((0.9 / 4) * 0.5, 2)
     expect(at(1600)).toBeCloseTo(1.7 / 4, 2)
     expect(at(1900)).toBe(0)
+  })
+
+  it('a file whose sound starts after its picture is heard where the video plays it', async () => {
+    probe.late = 0.5
+    try {
+      const sound = await speechSound(speechPlan(video([clip('voice', VOICE, 0)]))!, decode)
+      expect(sound![SPEECH_RATE * 0.25]).toBe(0)
+      expect(sound![SPEECH_RATE * 0.75]).toBeCloseTo(0.5, 2)
+    } finally {
+      probe.late = 0
+    }
   })
 
   it('refuses more than an hour of files before it decodes one', async () => {

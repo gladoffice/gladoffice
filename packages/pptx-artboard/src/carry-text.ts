@@ -295,9 +295,10 @@ export function carryText(body: El, el: TextElement, was: TextElement, link: Lin
       const last = there.filter((k) => child(k, 'a:rPr')).at(-1)
       end = make(copy, propsAs('a:endParaRPr', last && child(last, 'a:rPr')))
       insertChild(copy, end, copy.kids.length)
-      const linked = child(end, 'a:hlinkClick')
-      if (linked) removeEl(linked)
     }
+    if (!runs.length && end)
+      for (const prop of children(end))
+        if (prop.name === 'a:hlinkClick' || prop.name === 'a:hlinkMouseOver') removeEl(prop)
     if (end) carry(end, old.look.props, look.props)
     const first = child(copy, 'a:pPr')
     const index = first ? copy.kids.indexOf(first) + 1 : 0

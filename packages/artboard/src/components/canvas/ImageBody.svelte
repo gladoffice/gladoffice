@@ -3,7 +3,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { ImageElement } from '../../types'
-  import { cropGeometry } from '../../utils/crop'
+  import { flippedCropGeometry } from '../../utils/crop'
   import { getRenderBridge, hasRenderBridge, shadowFilter } from './bridge'
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
   import { recolorFilter } from '../../utils/recolor-filter'
@@ -25,7 +25,7 @@
   let { el }: { el: ImageElement } = $props()
 
   const bridge = hasRenderBridge() ? getRenderBridge() : undefined
-  const crop = $derived(cropGeometry(el))
+  const crop = $derived(flippedCropGeometry(el))
   /** inner and perspective shadows are layers; a plain outer one is a drop shadow */
   const special = $derived(el.shadow && !isPlainShadow(el.shadow) ? el.shadow : null)
   const radius = $derived(el.radius === 'circle' ? '50%' : `${el.radius}px`)

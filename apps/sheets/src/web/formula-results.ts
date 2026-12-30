@@ -168,8 +168,15 @@ export function requestBatch(
     listOf('filled', filled, fill.sheetId)?.push(areaOf(fill))
   for (const cells of request.heldCells ?? [])
     listOf('held', held, cells.sheetId)?.push(areaOf(cells))
-  for (const { sheetId, ...op } of request.structuralOps)
+  for (const { sheetId, ...op } of request.structuralOps) {
+    if (op.kind === 'move-range' && op.toSheet) {
+      op.into = (op.into ?? [op.toSheet]).map((id) => {
+        const name = sheetNames.get(id)!
+        return addedById.get(id)?.name ?? renames.get(name) ?? name
+      })
+    }
     listOf('structural', structural, sheetId)?.push(op as StructuralOp)
+  }
   return { written, filled, held, structural, renames, added }
 }
 

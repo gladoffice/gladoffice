@@ -2049,8 +2049,21 @@ export function pruneTimingForSpids(
   paragraphs?: number,
 ): boolean {
   if (!spids.size) return false
-  const timing = /<p:timing>[\s\S]*?<\/p:timing>/.exec(slide.bodySuffix)?.[0]
-  if (!timing) return false
+  // a compatibility block has a timing in each branch
+  const body = slide.bodySuffix.replace(new RegExp(TIMING_RE, 'g'), (timing) =>
+    prunedTiming(timing, spids, paragraphs),
+  )
+  if (body === slide.bodySuffix) return false
+  slide.bodySuffix = body
+  slide.structureDirty = true
+  return true
+}
+
+/** What an animation can play on besides the slide, which every main sequence names. */
+const PLAYED_RE = /<p:(?:spTgt|sndTgt|inkTgt)\b/
+
+/** One timing for pruneTimingForSpids; '' when nothing is left to play. */
+function prunedTiming(timing: string, spids: ReadonlySet<number>, paragraphs?: number): string {
   const spTgt = /<p:spTgt spid="(\d+)"(?:>\s*<p:txEl>\s*<p:pRg\s[^>]*>)?/g
   const drops = (m: RegExpExecArray) =>
     spids.has(Number(m[1])) &&
@@ -2117,23 +2130,18 @@ export function pruneTimingForSpids(
       changed = true
     }
   }
-  if (!changed) return false
+  if (!changed) return timing
   xml = xml.replace(/<p:bldLst\s*\/>|<p:bldLst\s*>\s*<\/p:bldLst>/g, '')
-  if (/<p:spTgt\b/.test(xml)) {
+  if (PLAYED_RE.test(xml)) {
     for (let pass = 0; pass < MAX_TIMING_COLLAPSE_PASSES; pass++) {
       const prev = xml
       xml = xml.replace(/<p:par\b[^>]*>(?:(?!<p:par\b|<\/p:par>)[\s\S])*?<\/p:par>/g, (blk) =>
-        /<p:spTgt\b/.test(blk) ? blk : '',
+        PLAYED_RE.test(blk) ? blk : '',
       )
       if (xml === prev) break
     }
   }
-  slide.bodySuffix =
-    /<p:spTgt\b/.test(xml) || /<p:bldDgm\b/.test(xml)
-      ? slide.bodySuffix.replace(timing, () => xml)
-      : slide.bodySuffix.replace(timing, '')
-  slide.structureDirty = true
-  return true
+  return PLAYED_RE.test(xml) || /<p:bldDgm\b/.test(xml) ? xml : ''
 }
 
 /** Every cNvPr id inside an element's XML fragment (group children included). */

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { isFiniteNumber } from '../export/glad-strict'
-import type { Page, PageComment } from '../types'
+import type { CanvasElement, Page, PageComment } from '../types'
+import { uid } from './id'
 
 /**
  * Comment threads (docs/spec/editors/design-formatting.md, Comments › Threads): a reply names
@@ -55,4 +56,14 @@ export function deleteComment(page: Page, id: string): void {
   const rest = (page.comments ?? []).filter((c) => c.id !== id && c.parent !== id)
   if (rest.length) page.comments = rest
   else delete page.comments
+}
+
+/** Posts a comment at the corner of `by`, else staggered from the page's corner (mutates `page`). */
+export function addComment(page: Page, author: string, text: string, by?: CanvasElement): void {
+  const n = page.comments?.length ?? 0
+  const at = by ? { x: by.x + by.width, y: by.y } : { x: 20 + (n % 8) * 24, y: 20 + (n % 8) * 24 }
+  page.comments = [
+    ...(page.comments ?? []),
+    { id: uid(), author, text, at: new Date().toISOString(), ...at },
+  ]
 }

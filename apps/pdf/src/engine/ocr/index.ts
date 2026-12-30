@@ -30,6 +30,8 @@ export interface OcrOptions {
   skipPagesWithText?: boolean;
   /** Words below this confidence (0..100) are dropped (default 30). */
   minConfidence?: number;
+  /** A page that reads worse than this (`passScore`, 0..100) gets no text (default 0). */
+  minScore?: number;
   /** Try the other three orientations when the first pass reads poorly (default true). */
   detectOrientation?: boolean;
   assets?: OcrAssets;
@@ -143,9 +145,10 @@ export async function ocrPages(
         try {
           if ('error' in outcome) throw outcome.error;
           const best = outcome.value;
+          const words = best.score < (opts.minScore ?? 0) ? [] : best.words;
           // without a font (another script, no connection) the text needs none: glyphless.ts
           await ensureFontsForText(
-            best.words
+            words
               .filter((w) => w.confidence >= minConfidence)
               .map((w) => w.text)
               .join(' '),
@@ -155,7 +158,7 @@ export async function ocrPages(
           result.words += addInvisibleText(
             doc,
             page,
-            best.words,
+            words,
             { width: best.width, height: best.height, rotation: best.rotation },
             minConfidence,
           );

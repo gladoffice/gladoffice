@@ -6,6 +6,7 @@
 // what sounds when; a video element's own sound stays on its clip (write.ts).
 import type { Timeline } from '../../animation/timeline'
 import type { ArtboardDocument, AudioSynth, MediaElement } from '../../types'
+import type { DuckPoints } from '../../video/duck'
 import { renderSynthClip } from '@gladoffice/audio-core/sound-clip'
 import { writeWav } from '@gladoffice/audio-core/wav'
 import { sfxWav } from '@gladoffice/music-core/sfx'
@@ -32,6 +33,8 @@ interface CompositionSound {
   loop?: boolean
   /** a video's clip played faster or slower (docs/spec/video.md, 11) */
   rate?: number
+  /** a music clip's gain under the voice: ms on the video's clock (video/duck.ts) */
+  duck?: DuckPoints
   /** the editor lane it shows on (1 music, 2 effects, 3 voice) */
   track: number
 }
@@ -96,6 +99,7 @@ export function compositionSounds(doc: ArtboardDocument, plan: VideoPlan): Compo
       ...(s.fadeOut ? { fadeOut: s.fadeOut } : {}),
       ...(s.loop ? { loop: true } : {}),
       ...(s.rate && s.rate !== 1 ? { rate: s.rate } : {}),
+      ...(s.duck ? { duck: s.duck } : {}),
       track,
     })
   }

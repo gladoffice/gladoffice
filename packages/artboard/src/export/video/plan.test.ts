@@ -198,4 +198,14 @@ describe('outputSize', () => {
       y: 0,
     })
   })
+
+  it('a frame of even sides is filled to its edges', () => {
+    const size = outputSize(1920, 1080, 480)
+    expect(size).toEqual({ width: 854, height: 480 })
+    const at = placementIn(size, 1920, 1080)
+    expect(at.x).toBeCloseTo(0)
+    expect(at.x + 1920 * at.scale).toBeCloseTo(854)
+    expect(at.y).toBeLessThanOrEqual(0)
+    expect(at.y + 1080 * at.scale).toBeGreaterThanOrEqual(480)
+  })
 })

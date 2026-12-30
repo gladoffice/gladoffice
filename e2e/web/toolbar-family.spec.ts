@@ -116,6 +116,8 @@ async function readLook(page: Page, kind: Kind): Promise<Look> {
     await buttons.nth(index).click()
     const menu = root.locator('.gladoffice-menu').first()
     await expect(menu).toBeVisible()
+    // Image loads its menus' rows on first use: the frame is up before them
+    await expect(menu.locator(':scope > :is(button, a)').first()).toBeVisible()
     const row = menu.locator(':scope > :is(button, a):not(:disabled)').first()
     if (await row.count()) {
       await page.mouse.move(1, 1)

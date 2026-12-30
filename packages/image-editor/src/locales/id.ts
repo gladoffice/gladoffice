@@ -455,7 +455,6 @@ export default {
   documentInfo: 'Info dokumen',
   pngTextDamaged:
     'Gambar tidak disimpan karena data teks dalam PNG atau struktur filenya rusak ({chunk}).',
-  // English until translated
   autoTone: 'Atur tonalitas otomatis',
   autoColor: 'Atur warna otomatis',
   autoEnhance: 'Sempurnakan secara otomatis…',

@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { readerTranslation } from '@gladoffice/templates/build-translations'
+import { readFamilies, readerTranslation } from '@gladoffice/templates/build-translations'
 import { applyTranslation } from '@gladoffice/templates/translations-core'
 import { TEMPLATES } from '../src/lib/paths.mjs'
 import { previewLangs } from '../src/lib/preview.mjs'
@@ -49,7 +49,7 @@ export async function previewVariants(meta, { root = TEMPLATES } = {}) {
       lang,
       uiLang: lang,
       hash: renderHash(bytes, '\0', lang, '\0', JSON.stringify(tr)),
-      doc: () => applyTranslation(read(), tr, lang),
+      doc: () => applyTranslation(read(), tr, lang, readFamilies()),
     })
   }
   return out

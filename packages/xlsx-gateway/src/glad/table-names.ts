@@ -6,16 +6,13 @@ const FORMULA_TEXT =
   '"[^"]*"|&quot;[\\s\\S]*?&quot;|\'[^\']*\'|&apos;[\\s\\S]*?&apos;' +
   "|\\[(?:'.|[^\\[\\]']|\\[(?:'.|[^\\[\\]'])*\\])*\\]"
 
+const WORD = String.raw`\p{L}\p{M}\p{N}_.\\?`
+const TOKENS = new RegExp(`${FORMULA_TEXT}|(?<![${WORD}!])[${WORD}]+(?![${WORD}(!])`, 'gu')
+
 export function renameTablesInFormula(
   formula: string,
   tableNames: ReadonlyMap<string, string>,
 ): string {
   const copies = new Map([...tableNames].map(([from, to]) => [from.toLowerCase(), to]))
-  const names = [...tableNames.keys()]
-    .sort((a, b) => b.length - a.length)
-    .map((name) => name.replace(/[.\\?]/g, '\\$&'))
-  return formula.replace(
-    new RegExp(`${FORMULA_TEXT}|(?<![\\w.\\\\!])(?:${names.join('|')})(?![\\w.\\\\(!])`, 'gi'),
-    (match) => copies.get(match.toLowerCase()) ?? match,
-  )
+  return formula.replace(TOKENS, (match) => copies.get(match.toLowerCase()) ?? match)
 }

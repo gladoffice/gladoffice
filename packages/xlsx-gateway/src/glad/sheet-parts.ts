@@ -5,10 +5,11 @@ import {
   addRelationship,
   EMPTY_RELATIONSHIPS,
   readRelationships,
+  setAttribute,
   withoutSpans,
 } from '@gladoffice/ooxml-repair/opc'
 import { readXmlTags, startTagText, xmlTags, XmlUnreadable } from '@gladoffice/platform/xml-tag'
-import { formatAddress } from '../domain/cell-address'
+import { formatAddress, parseRange } from '../domain/cell-address'
 import { withFutureFunctionMarkers } from '../gateway/future-functions'
 import {
   DefinedNameError,
@@ -29,6 +30,7 @@ import {
 } from '../gateway/xlsx-namespace'
 import { NonCanonicalPart } from './canonical-xml'
 import { joinLongTexts } from './excel-limits'
+import { remainingRefs } from './move-references'
 import { placeSheetChild } from './sheet-children'
 import { nextFreeRelationshipIds } from './sheet-list'
 import {
@@ -45,11 +47,22 @@ export function applyHyperlinkEdits(
 ): HyperlinkPatch {
   // one pass over each part: a sheet may gain thousands of links in one save
   const targets = new Map(edits.map((edit) => [formatAddress(edit.row, edit.column), edit.target]))
+  const merged = new Set(
+    [...worksheetXml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)].map(([, ref]) =>
+      ref!.replaceAll('$', ''),
+    ),
+  )
   const unused = new Set<string>()
   let xml = worksheetXml.replace(
     /<hyperlink\b[^>]*?\bref="([^"]+)"[^>]*\/>/g,
     (element, ref: string) => {
-      if (!targets.has(ref)) return element
+      const range = ref.replaceAll('$', '')
+      const anchor = range.split(':')[0]!
+      if (!targets.has(anchor)) return element
+      if (range.includes(':') && !merged.has(range))
+        return remainingRefs([range], [parseRange(anchor)])
+          .map((part) => setAttribute(element, 'ref', part))
+          .join('')
       const relId = /\br:id="([^"]+)"/.exec(element)?.[1]
       if (relId !== undefined) unused.add(relId)
       return ''

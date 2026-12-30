@@ -164,12 +164,37 @@ function linkedParagraphs(text, links) {
 }
 
 /**
+ * The weight a family with `weights` draws for `weight`: the nearest one it has, the heavier
+ * of two as near above 500, as a browser does. Between two weights 100 apart it is kept: a
+ * variable family lists every hundred and draws what lies between.
+ */
+export function drawnWeight(weight, weights) {
+  const below = Math.max(...weights.filter((w) => w <= weight))
+  const above = Math.min(...weights.filter((w) => w >= weight))
+  if (above - below <= 100) return weight
+  const down = weight - below
+  const up = above - weight
+  return up < down || (up === down && weight > 500) ? above : below
+}
+
+/** The text in the translation's `family`, at weights it has: a browser thickens a face too light. */
+function setFamily(el, family, weights) {
+  el.fontFamily = family
+  if (!weights?.length) return
+  const runs = (el.paragraphs ?? []).flatMap((p) => p.runs ?? [])
+  for (const run of runs)
+    if (run.fontWeight && !run.fontFamily) run.fontWeight = drawnWeight(run.fontWeight, weights)
+  el.fontWeight = drawnWeight(el.fontWeight ?? 400, weights)
+}
+
+/**
  * A copy of `template` in the translation's language: texts (a paragraph setting such
  * as right-to-left goes with the text it described, a run's link with its own words where
  * the translation keeps them; a stacked vertical box the translation `turns` turns a
- * quarter), then fonts, then sizes; named with the template's name in that language.
+ * quarter), then fonts, at the weights the hosted `families` have, then sizes; named with the
+ * template's name in that language.
  */
-export function applyTranslation(template, translation, lang) {
+export function applyTranslation(template, translation, lang, families = {}) {
   const copy = JSON.parse(JSON.stringify(template))
   const { texts = {}, fonts = {}, sizes = {} } = translation
   const turns = new Set(translation.turns ?? [])
@@ -187,7 +212,7 @@ export function applyTranslation(template, translation, lang) {
       const paragraphs = linkedParagraphs(el.text, links)
       if (paragraphs) el.paragraphs = paragraphs
     }
-    if (typeof fonts[key] === 'string') el.fontFamily = fonts[key]
+    if (typeof fonts[key] === 'string') setFamily(el, fonts[key], families[fonts[key]]?.weights)
     if (typeof sizes[key] === 'number') el.fontSize = sizes[key]
   }
   // a post's words by page id (its day is a date, not text); a field the translation lacks

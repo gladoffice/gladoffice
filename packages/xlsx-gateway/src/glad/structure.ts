@@ -173,7 +173,9 @@ export function swapTears(
   }[],
   cellsMove: boolean,
 ): boolean {
-  const touched = (start: number, end: number) => start <= second.end && end >= first.start
+  // A relative end can pass the fixed one further down a fill.
+  const touched = (start: number, end: number) =>
+    Math.min(start, end) <= second.end && Math.max(start, end) >= first.start
   return [anchor!, ...followers].some((cell) => {
     const offset = cell - anchor!
     return (

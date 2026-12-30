@@ -472,8 +472,10 @@ it('Remove metadata on a signed PDF warns first and removes only when confirmed'
 
 it('cancelling the digital ID save creates nothing', async () => {
   saveAs.mockResolvedValue({ ok: false, cancelled: true });
-  const id = await protectActions.createId({ name: 'Unsaved', password: 'x', years: 1 });
+  const id = await protectActions.createId({ name: '张三 Test/1', password: 'x', years: 1 });
   expect(id).toBeNull();
+  // the file is named after the person, in any script
+  expect(saveAs.mock.lastCall![0]).toBe('张三_Test_1.p12');
   expect(signStore.getState().id).toBeNull();
   expect(uiStore.getState().errorDialog).toBeNull();
 });

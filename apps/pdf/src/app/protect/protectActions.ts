@@ -162,7 +162,7 @@ export const protectActions = {
         password: opts.password,
         days: Math.round(opts.years * 365),
       });
-      const safe = opts.name.replace(/[^\w.-]+/g, '_') || 'digital-id';
+      const safe = opts.name.replace(/[^\p{L}\p{M}\p{N}_.-]+/gu, '_') || 'digital-id';
       // An ID the user did not keep would be lost with the session: create nothing.
       if (!(await getPlatform().saveAs(`${safe}.p12`, p12, [P12_FILTER])).ok) return null;
       signStore.getState().setId(id, id.subject);

@@ -148,7 +148,7 @@ const parsedRelationships = new WeakMap<
 
 /// The parts of Office's `kinds` a worksheet's relationships name (all without one), as stored.
 export async function partsOfSheet(
-  pkg: SavePackage,
+  pkg: WorkbookReader,
   worksheetPath: string | undefined,
   ...kinds: string[]
 ): Promise<Set<string>> {
@@ -234,7 +234,7 @@ export async function movePivots(
 /// The tables a worksheet's relationships name (stored part → table name), wherever and in
 /// whatever capitals the table parts are stored.
 export async function tablesOnSheet(
-  pkg: SavePackage,
+  pkg: WorkbookReader,
   worksheetPath: string | undefined,
 ): Promise<Map<string, string>> {
   const out = new Map<string, string>()

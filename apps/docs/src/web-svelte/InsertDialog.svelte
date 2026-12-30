@@ -186,7 +186,7 @@
             .chain()
             .focus()
             .setTextSelection({ from: link.from, to: link.to })
-            .setMark('link', { href, rId: null, tooltip: link.tooltip })
+            .setMark('link', { href, rId: null, kept: null, tooltip: link.tooltip })
             .run()
         else
           target
@@ -204,7 +204,7 @@
           .chain()
           .focus()
           .setTextSelection({ from: selection.from, to: selection.to })
-          .setMark('link', { href, rId: null })
+          .setMark('link', { href, rId: null, kept: null })
           .run()
       else {
         const content = {

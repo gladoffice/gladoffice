@@ -84,6 +84,11 @@
   setContext(LIFT, () => (el.type === 'group' && hoverFill) || !!lifted?.())
   const filledText = $derived(el.type === 'text' && hoverFill)
   const lift = $derived(el.type === 'text' && !!lifted?.())
+  /** an empty placeholder saying `text` in the look of its first run */
+  const prompted = (box: TextElement, text: string): TextElement => {
+    const p = box.paragraphs?.[0]
+    return { ...box, text, paragraphs: p && [{ ...p, runs: [{ ...p.runs[0], text }] }] }
+  }
   /** a text drawn without its box colour (the box above draws it) */
   const bare = <T extends CanvasElement>(t: T): T =>
     filledText && t.type === 'text' && t.backgroundColor ? { ...t, backgroundColor: undefined } : t
@@ -110,12 +115,13 @@
       {#if fx.type === 'image'}<ImageBody el={fx} />{:else}<ShapeBody el={fx} />{/if}
     </div>
   {/if}
+  <!-- without -webkit-mask-composite: Chromium writes its value into the `mask` shorthand of the
+    pictures for PNG and PDF, where it is invalid and drops the mask -->
   <div
     style:width="100%"
     style:height="100%"
     style:mask-image={soft}
     style:mask-composite={soft ? 'intersect' : undefined}
-    style:-webkit-mask-composite={soft ? 'source-in' : undefined}
   >
     {#if fx.type === 'image'}<ImageBody el={fx} />{:else}<ShapeBody el={fx} />{/if}
   </div>
@@ -160,7 +166,7 @@
     {#if el.type === 'text' && el.placeholder && !el.text && prompts?.(el.id)}
       <!-- an empty placeholder's prompt, on the canvas only -->
       <div style:opacity="0.45" style:width="100%" style:height="100%" data-prompt>
-        <TextBody el={{ ...el, text: t(promptOf(el.placeholder)) }} />
+        <TextBody el={prompted(el, t(promptOf(el.placeholder)))} />
       </div>
     {:else if el.type === 'text'}
       <TextBody el={bare(shownText(el))} />

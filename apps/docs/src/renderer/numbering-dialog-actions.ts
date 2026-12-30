@@ -20,8 +20,7 @@ import { fallbackLevel, withLevelEdit } from '@gladoffice/docs-core/editor/numbe
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import {
   currentListTarget,
-  nextNumId,
-  overlayNumberingDef,
+  restartList,
   picBulletSrc,
   previousListNumId,
   type NumberingContext,
@@ -151,14 +150,8 @@ export function setNumberingValue(
     }
   }
   const value = Math.max(0, Math.floor(opts.value ?? 1))
-  const numId = nextNumId(ctx)
-  const restart = { numId, startOverrides: { [target.ilvl]: value } }
   ctx.withStoreUndo(() => {
-    ctx.setPendingNumbering((p) => ({
-      ...p,
-      restartNums: [...p.restartNums, { ...restart, abstractNumId: sourceDef.abstractNumId }],
-    }))
-    overlayNumberingDef(ctx, { ...sourceDef, ...restart })
+    const numId = restartList(ctx, sourceDef, target.ilvl, value)
     view.dispatch(rewriteNumIdForward(tr, startIdx, sourceNumId, numId))
   })
   ctx.setStatus(t('appNumberingValueSet', { value: String(value) }))

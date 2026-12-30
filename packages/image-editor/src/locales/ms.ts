@@ -454,7 +454,6 @@ export default {
   makeShape: 'Cipta bentuk',
   documentInfo: 'Maklumat dokumen',
   pngTextDamaged: 'Imej tidak disimpan kerana teks atau struktur fail PNG rosak ({chunk}).',
-  // English until translated
   autoTone: 'Tona automatik',
   autoColor: 'Warna automatik',
   autoEnhance: 'Penambahbaikan automatik…',
