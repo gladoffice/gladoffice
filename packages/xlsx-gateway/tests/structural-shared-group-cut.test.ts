@@ -34,6 +34,16 @@ const filledRight = worksheet(
 )
 
 describe('a row or column shift that cuts through a shared formula group', () => {
+  it('the second total includes the inserted row when both ends name the sheet', () => {
+    const xml = worksheet(
+      '<row r="1"><c r="B1"><f t="shared" ref="B1:B2" si="0">SUM(Data!A1:Data!A2)</f></c></row>' +
+        '<row r="2"><c r="B2"><f t="shared" si="0"/></c></row>',
+    )
+    const saved = shift(xml, { kind: 'insert-rows', index: 2, count: 1 })
+    expect(saved).toContain('<c r="B2"><f>SUM(Data!A2:Data!A4)</f></c>')
+    expect(saved).toContain('<c r="B1"><f>SUM(Data!A1:Data!A2)</f></c>')
+  })
+
   it('materializes the group when a removed row falls inside it', () => {
     expect(shift(filledDown, { kind: 'remove-rows', index: 4, count: 1 })).toBe(
       worksheet(

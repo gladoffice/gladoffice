@@ -276,6 +276,36 @@ function readAddress(text: string): Address | undefined {
 const staysWhole = ({ area, marks }: Address, axis: MoveAxis) =>
   isWhole(spanOf(area, axis), axis) && marks[axis][0] === marks[axis][1]
 
+export function axisReferences(
+  formula: string,
+  sheetName: string,
+  axis: MoveAxis,
+  qualifiedOnly: boolean,
+) {
+  return scanSheetRanges(formula, true).flatMap(({ first, second }) => {
+    const token = second ? `${first.address}:${second.address}` : first.address
+    const ref = readAddress(token)
+    if (!ref || staysWhole(ref, axis)) return []
+    const [start, end] = spanOf(ref.area, axis)
+    const { qualifier } = first
+    return [
+      {
+        shifts:
+          qualifier === undefined
+            ? !qualifiedOnly
+            : !first.external &&
+              qualifier.last === undefined &&
+              sameSheetName(qualifier.first, sheetName),
+        range: !ref.single,
+        start,
+        startRelative: ref.marks[axis][0] === '',
+        end,
+        endRelative: ref.marks[axis][1] === '',
+      },
+    ]
+  })
+}
+
 function writeAddress(address: Address, area: Area, like: string): string {
   const { whole, single, marks } = address
   const end = (index: 0 | 1) => {

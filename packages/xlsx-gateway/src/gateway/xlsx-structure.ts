@@ -9,7 +9,7 @@
 import { decodeXml, escapeElementText } from '@gladoffice/ooxml-repair/opc'
 import { splitFormulaForRewrite } from '../domain/formula-shift'
 import * as batched from '../glad/batched-ops'
-import { offsetSharedFormula } from '../glad/move-references'
+import { axisReferences as sharedReferences, offsetSharedFormula } from '../glad/move-references'
 import { moveSheetParts, pushedOffGrid, showRowsOfLostFilter } from '../glad/move-sheet'
 import { isCellMove, moveOf, type CellMoveOp } from '../glad/sheet-positions'
 import { FORMULA_REFERENCE_PATTERN, qualifierMatches } from '../glad/sheet-references'
@@ -1251,6 +1251,7 @@ function axisReferences(
   axis: Axis,
   qualifiedOnly: boolean,
 ): AxisReference[] {
+  if (GLAD) return sharedReferences(formula, sheetName, axis, qualifiedOnly)
   const references: AxisReference[] = []
   splitFormulaForRewrite(formula).forEach((segment, index) => {
     if (index % 2 === 1) return
