@@ -183,7 +183,6 @@ it('Docs paste keeps typed clipboard payload values inside their XML attributes'
     'eaLang',
     'shadingFill',
     'borderReset',
-    'frameBox',
     'emptyRunFont',
     'borders',
     'borderLines',

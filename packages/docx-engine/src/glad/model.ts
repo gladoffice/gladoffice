@@ -268,6 +268,15 @@ declare module '../types' {
     wrapCentered?: true
     /** line/connector shape: its a:prstDash val (lgDash, sysDot…), display-only */
     lineDash?: string
+    /** where a shape in a table cell is aligned in it (wp:align) */
+    cellAlign?: 'center' | 'right'
+    /** bent or curved connector: its preset, a:avLst values and arrowheads, display-only */
+    connector?: {
+      prst: string
+      adjust: Record<string, number>
+      head?: boolean
+      tail?: boolean
+    }
   }
 
   interface GeneratedBlock {

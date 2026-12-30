@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { paraFrameCss, textFlowCss } from '@gladoffice/docs-core/editor/para-frame'
+import { frameRowClasses, paraFrameCss, textFlowCss } from '@gladoffice/docs-core/editor/para-frame'
 
 function paraEl(attrs: Record<string, unknown>): HTMLParagraphElement {
   const editor = new Editor({
@@ -80,19 +80,74 @@ describe('w:framePr paragraph frames', () => {
 
   it('a centered wrap-around frame takes its own line instead of floating', () => {
     const { classes, styles } = paraFrameCss(
-      { wTwips: 1200, xTwips: 0, yTwips: 0, wrap: 'around', xAlign: 'center' },
+      { wTwips: 1200, xTwips: 0, yTwips: 0, hAnchor: 'margin', wrap: 'around', xAlign: 'center' },
       null,
     )
     expect(classes).toEqual(['doc-para-frame'])
-    expect(styles).toContain('margin-left:auto')
+    expect(styles).toContain('margin-left:calc((var(--doc-content-w,100%) - 60.00pt)/2)')
     expect(styles.some((s) => s.startsWith('float:'))).toBe(false)
   })
 
   it('a frame at the right or in the middle is placed in its section, narrower or wider than the canvas', () => {
     const styles = (xAlign: 'right' | 'center') =>
-      paraFrameCss({ wTwips: 1200, xTwips: 0, yTwips: 0, wrap: 'around', xAlign }, null).styles
+      paraFrameCss(
+        { wTwips: 1200, xTwips: 0, yTwips: 0, hAnchor: 'margin', wrap: 'around', xAlign },
+        null,
+      ).styles
     expect(styles('right')).toContain('margin-right:calc(100% - var(--doc-content-w,100%))')
-    expect(styles('center')).toContain('left:calc(calc(100% - var(--doc-content-w,100%))/-2)')
+    expect(styles('center')).toContain('margin-left:calc((var(--doc-content-w,100%) - 60.00pt)/2)')
+  })
+
+  const place = { wTwips: 2000, xTwips: 1000, yTwips: 3000, wrap: 'around' as const }
+
+  it('a frame placed from the page or the margin takes its Y from the pagination', () => {
+    const page = paraFrameCss({ ...place, hAnchor: 'page', vAnchor: 'page' }, null)
+    expect(page.data).toEqual({ 'data-tblp-vy': '200.0', 'data-tblp-vanchor': 'page' })
+    expect(page.classes).toContain('doc-para-frame-float')
+    expect(page.styles).toContain('margin-top:var(--tblp-dy,0px)')
+    const bottom = paraFrameCss({ ...place, yTwips: 0, vAnchor: 'margin', yAlign: 'bottom' }, null)
+    expect(bottom.data).toEqual({
+      'data-tblp-vy': '0.0',
+      'data-tblp-vanchor': 'margin',
+      'data-tblp-vspec': 'bottom',
+    })
+    expect(paraFrameCss({ ...place, vAnchor: 'text' }, null).data).toEqual({})
+  })
+
+  it('a page-anchored frame without text beside it takes its lines whole', () => {
+    const { styles } = paraFrameCss({ ...place, hAnchor: 'margin', wrap: 'notBeside' }, null)
+    expect(styles).toContain('margin-right:calc(var(--doc-content-w,100%) - (50.00pt) - 100.00pt)')
+  })
+
+  it('a frame in the right half of its column floats right, one without wrapping takes no room', () => {
+    const right = paraFrameCss({ ...place, hAnchor: 'margin', right: true }, null).styles
+    expect(right).toContain('float:right')
+    expect(right).toContain('margin-right:calc(100% - (50.00pt) - 100.00pt)')
+    const none = paraFrameCss({ ...place, wrap: 'none' }, null).styles
+    expect(none).toContain('margin-right:-9999px')
+    expect(none.some((s) => s.startsWith('shape-outside'))).toBe(false)
+  })
+
+  it('a frame without a width is as wide as its text', () => {
+    const { classes, styles } = paraFrameCss({ xTwips: 0, yTwips: 20, vAnchor: 'text' }, null)
+    expect(classes).toContain('doc-para-frame-auto')
+    expect(styles.some((s) => s.startsWith('width:'))).toBe(false)
+  })
+
+  it('paragraphs in a row with the same frame are one frame, and the text clears the lowest', () => {
+    const a = JSON.stringify({ ...place, hTwips: 3000 })
+    const b = JSON.stringify(place)
+    expect(frameRowClasses([null, a, null])).toEqual(['', '', ''])
+    expect(frameRowClasses([b, b])).toEqual([
+      'doc-para-frame-part',
+      'doc-para-frame-part doc-para-frame-next',
+    ])
+    const over = 'doc-para-frame-float doc-para-frame-over'
+    expect(frameRowClasses([a, b, b])).toEqual([
+      '',
+      `doc-para-frame-part ${over}`,
+      `doc-para-frame-part doc-para-frame-next ${over}`,
+    ])
   })
 
   it('maps the three sideways flows to writing modes', () => {

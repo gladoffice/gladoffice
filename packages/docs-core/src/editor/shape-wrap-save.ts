@@ -33,7 +33,7 @@ function isBoxDrawing(xml: string): boolean {
     }
   }
   return (
-    /<a:prstGeom[^>]*prst="(?:line|straightConnector1|bentConnector[234]|curvedConnector[234])"/.test(
+    /<a:prstGeom[^>]*prst="(?:line|straightConnector1|bentConnector[2345]|curvedConnector[2345])"/.test(
       xml,
     ) && xml.includes('<wp:wrapSquare')
   )

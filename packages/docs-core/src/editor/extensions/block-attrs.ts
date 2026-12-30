@@ -29,7 +29,6 @@ import { paraBorderCss, paraBorderPadding, paraBorderPaddingDecls } from '../hf-
 import { paraFrameCss } from '../para-frame'
 import { DK_SIDE, dkBackground, dkBorder } from '../dark-page'
 import { fillInk } from '../shading-ink'
-import { frameBoxCss } from './pictures'
 
 /**
  * Custom schema mirroring the docx-engine Block model 1:1.
@@ -108,8 +107,6 @@ export const anchorAttrs = {
   shadingClear: { default: null as boolean | null },
   /** sides a direct w:pBdr resets to none: cancels the style-level border (display-only) */
   borderReset: { default: null as string | null },
-  /** JSON ParaFrameBox: w:framePr width/height/wrap the paragraph lays out in (display-only) */
-  frameBox: { default: null as string | null },
   /** w:sz (half-points) of the paragraph mark / dropped empty runs; sizes the line of run-less paragraphs */
   emptyRunSize: { default: null as number | null },
   /** w:rFonts of the paragraph mark / dropped empty runs; faces the line of run-less paragraphs */
@@ -126,7 +123,7 @@ export const anchorAttrs = {
   tabStops: { default: null as string | null },
   /** drop cap: JSON {type:'drop'|'margin',lines:number} */
   dropCap: { default: null as string | null },
-  /** positioned frame: JSON ParaFrame (w:framePr with a width) */
+  /** positioned frame: JSON ParaFrame (w:framePr) */
   frame: { default: null as string | null },
   /** w:pPr w:textDirection: tbRl | tbRlV | btLr (rendered inside frames) */
   textDirection: { default: null as string | null },
@@ -417,7 +414,6 @@ const CLIPBOARD_PARA_ATTR_TYPES: Record<string, 'string' | 'number' | 'boolean'>
   shadingDisplay: 'string',
   shadingClear: 'boolean',
   borderReset: 'string',
-  frameBox: 'string',
   emptyRunSize: 'number',
   emptyRunFont: 'string',
   markSize: 'number',
@@ -699,9 +695,6 @@ export function blockAttrs(
       if (!listGeometry || side === 'top' || side === 'bottom') styles.push(`padding-${side}:0`)
     }
   }
-  // a positioned frame (below) models the same w:framePr; frameBox only covers frames without a width
-  if (node.attrs.frameBox && !node.attrs.frame)
-    styles.push(...frameBoxCss(String(node.attrs.frameBox)))
   if (node.attrs.tabStops) {
     // Tab advances are measured by TabStopExtension; bar stops only paint a rule.
     attrs['data-tab-stops'] = String(node.attrs.tabStops)
@@ -735,10 +728,11 @@ export function blockAttrs(
   if (node.attrs.frame) {
     try {
       const frame = JSON.parse(String(node.attrs.frame)) as ParaFrame
-      if (frame && frame.wTwips > 0) {
+      if (frame) {
         const fc = paraFrameCss(frame, node.attrs.textDirection as TextFlowDirection | null)
         attrs['class'] = [attrs['class'], ...fc.classes].filter(Boolean).join(' ')
         styles.push(...fc.styles)
+        Object.assign(attrs, fc.data)
       }
     } catch {
       /* ignore malformed */

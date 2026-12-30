@@ -54,6 +54,7 @@ import {
   TabStopExtension,
   WsRunLineHeightExtension,
 } from './decoration-extensions'
+import { ParaFrameRowExtension } from './para-frame'
 import { JustifyShrinkExtension } from './justify-shrink'
 import { CjkPunctShrinkExtension } from './cjk-punct-shrink'
 import { AutoDirectionExtension } from './direction'
@@ -315,6 +316,7 @@ export const editorExtensions = withHtmlInertAttributes([
   EaHintQuotesExtension,
   DropCapExtension,
   ParaBorderMergeExtension,
+  ParaFrameRowExtension,
   SdtExtension,
   PPrChangeExtension,
   ParaMarkDelExtension,

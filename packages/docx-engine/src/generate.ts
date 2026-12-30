@@ -1363,7 +1363,7 @@ export function patchTextboxHeights(
 
 /** Connector/line prsts rendered as display boxes despite having no text body */
 const LINE_SHAPE_RE =
-  /<a:prstGeom[^>]*prst="(?:line|straightConnector1|bentConnector[234]|curvedConnector[234])"/
+  /<a:prstGeom[^>]*prst="(?:line|straightConnector1|bentConnector[2345]|curvedConnector[2345])"/
 
 /** Same drawing set extractTextboxes yields boxes for (keeps patch indexes aligned) */
 function isBoxDrawing(drawingXml: string): boolean {
@@ -1946,7 +1946,7 @@ function formatPPrChildren(format: ParaFormat | undefined): PPrChild[] {
 
 /** positioned paragraph frame (P19): w:framePr with absolute x/y, Word's attribute order */
 function framePrXml(frame: ParaFrame): string {
-  const attrs = [`w:w="${Math.round(frame.wTwips)}"`]
+  const attrs = frame.wTwips ? [`w:w="${Math.round(frame.wTwips)}"`] : []
   if (frame.hTwips !== undefined) {
     attrs.push(`w:h="${Math.round(frame.hTwips)}"`, `w:hRule="${frame.hRule ?? 'atLeast'}"`)
   }

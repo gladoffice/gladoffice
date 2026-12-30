@@ -57,7 +57,7 @@ import {
   renderTextboxSpec,
   runStrutHalfPoints,
   runsDeclaredFontFamily,
-  textboxLeftPx,
+  cellLeftCss,
 } from './textbox'
 
 /**
@@ -156,16 +156,21 @@ export function cellBoxesSpec(boxes: TextboxDisplay[]): DomSpec {
     {
       class: 'doc-cell-boxes',
       contenteditable: 'false',
-      style: bottom > 0 ? `height:${bottom.toFixed(1)}px` : '',
+      style: [
+        bottom > 0 ? `height:${bottom.toFixed(1)}px` : '',
+        // as wide as the cell for the boxes aligned in it, and still no room taken from the text
+        boxes.some((b) => b.cellAlign) ? 'width:100%;margin-right:-100%;pointer-events:none' : '',
+      ]
+        .filter(Boolean)
+        .join(';'),
     },
     ...boxes.map((b): DomSpec => {
       const spec = renderTextboxSpec(b, { inCell: true })
       if (b.floating) return spec
-      const left = textboxLeftPx(b)
       const top = (b.offsetYEmu ?? 0) / 9525
       return [
         'div',
-        { style: `position:absolute;left:${left.toFixed(1)}px;top:${top.toFixed(1)}px` },
+        { style: `position:absolute;left:${cellLeftCss(b)};top:${top.toFixed(1)}px` },
         spec,
       ]
     }),

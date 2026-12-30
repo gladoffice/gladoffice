@@ -1,0 +1,30 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Paragraph frames and shapes in table cells (docs/spec/docs-word-fidelity.md, 7 and 18) */
+
+/* paragraphs in a row with one w:framePr are one frame: each under the last, its height theirs */
+.doc-page .doc-para-frame-part {
+  min-height: 0 !important;
+}
+
+.doc-page .doc-para-frame-part.doc-para-frame-auto {
+  width: var(--doc-content-w, 100%);
+}
+
+.doc-page .doc-para-frame-next {
+  clear: both;
+  margin-top: 0 !important;
+}
+
+/* a frame beside or under a lower one takes no room, so the two can overlap */
+.doc-page .doc-para-frame-over:not(.doc-para-frame-right) {
+  float: left;
+  margin-right: -9999px !important;
+}
+
+.doc-page .doc-para-frame-over.doc-para-frame-right {
+  margin-left: -9999px !important;
+}
+
+.doc-cell-boxes > * {
+  pointer-events: auto;
+}

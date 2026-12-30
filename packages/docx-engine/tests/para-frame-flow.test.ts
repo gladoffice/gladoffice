@@ -22,6 +22,7 @@ describe('positioned frame and text flow parsing', () => {
     const doc = await parseDocx(await buildDocx({ bodyXml: FRAME_P }))
     const f = doc.blocks[0].format
     expect(f?.frame).toEqual({
+      hAnchor: 'page',
       wTwips: 2851,
       hTwips: 3241,
       hRule: 'atLeast',

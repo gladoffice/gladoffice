@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { Extension } from '@tiptap/core'
+import { PluginKey } from '@tiptap/pm/state'
+import { Decoration } from '@tiptap/pm/view'
 import type { ParaFrame, TextFlowDirection } from '@gladoffice/docx-engine'
+import { blockDecorationPlugin } from './local-edit'
 
 /** CSS writing mode for a w:textDirection value (frames and section blocks share it) */
 export function textFlowCss(dir: TextFlowDirection | null | undefined): string[] {
@@ -16,19 +20,42 @@ const pt = (twips: number) => `${(twips / 20).toFixed(2)}pt`
  *  section is the wider one */
 export const PAST_SECTION = 'calc(100% - var(--doc-content-w,100%))'
 
+const CONTENT = 'var(--doc-content-w,100%)'
+const MARGIN_LEFT = 'var(--doc-margin-left, 0px)'
+const MARGIN_RIGHT = 'var(--doc-margin-right,0px)'
+const PAGE_Y = 'var(--tblp-dy,0px)'
+
+/** The page or margin edge the frame's Y counts from; undefined for a frame at its text. */
+function pageY(frame: ParaFrame) {
+  if (frame.vAnchor === 'text') return undefined
+  const spec =
+    frame.yAlign === 'top' || frame.yAlign === 'inside'
+      ? 'top'
+      : frame.yAlign === 'bottom' || frame.yAlign === 'outside'
+        ? 'bottom'
+        : frame.yAlign === 'center'
+          ? 'center'
+          : undefined
+  if (!frame.yTwips && !spec) return undefined
+  return { anchor: frame.vAnchor ?? 'page', spec }
+}
+
 /**
- * Inline styles + classes for a w:framePr paragraph. The frame is a fixed-width
- * box floated at its horizontal position (page-anchored x is measured from the
- * page edge, so the section's left margin is subtracted through the
- * --doc-margin-left variable); body text wraps beside it for wrap=around/
- * through/tight/auto. Vertical anchors other than "text" are approximated by the
- * frame's flow position.
+ * Classes, styles and data of a w:framePr paragraph (docs/spec/docs-word-fidelity.md, 18).
+ * The frame is a float at its horizontal place, so body text wraps beside it; one placed
+ * from the page or the margin gets its Y from the pagination, like a w:tblpPr table.
  */
 export function paraFrameCss(
   frame: ParaFrame,
   dir: TextFlowDirection | null | undefined,
-): { classes: string[]; styles: string[] } {
-  const styles: string[] = ['box-sizing:border-box', `width:${pt(frame.wTwips)}`]
+): { classes: string[]; styles: string[]; data: Record<string, string> } {
+  const width = frame.wTwips ? pt(frame.wTwips) : undefined
+  const classes = ['doc-para-frame', ...(width ? [] : ['doc-para-frame-auto'])]
+  const data: Record<string, string> = {}
+  const styles: string[] = [
+    'box-sizing:border-box',
+    width ? `width:${width}` : `max-width:${CONTENT}`,
+  ]
   const flow = textFlowCss(dir)
   if (frame.hTwips) {
     // sideways text: the height is the line length, so it is fixed even for
@@ -38,34 +65,112 @@ export function paraFrameCss(
     if (frame.hRule === 'exact') styles.push('overflow:hidden')
   }
   styles.push(...flow)
-  // a centered frame cannot float (auto margins do not center floats): it takes its own line
-  const wraps =
-    frame.wrap === 'around' ||
-    frame.wrap === 'through' ||
-    frame.wrap === 'tight' ||
-    frame.wrap === 'auto'
-  const floats = wraps && frame.xAlign !== 'center'
-  const side = frame.xAlign === 'right' || frame.xAlign === 'outside' ? 'right' : 'left'
-  const classes = ['doc-para-frame']
+
+  const y = pageY(frame)
+  const fromPage = frame.hAnchor !== 'margin' && frame.hAnchor !== 'text'
+  const centered = frame.xAlign === 'center'
+  // no text beside it: CSS wraps text on one side of a float only, so a centred frame
+  // takes its lines whole too
+  const band = frame.wrap === 'notBeside' || centered
+  const over = !frame.wrap || frame.wrap === 'none'
+  const floats = !!y || !band
+  const right = frame.xAlign === 'right' || frame.xAlign === 'outside' || (!band && !!frame.right)
+  const side = right ? 'right' : 'left'
+  const inner = right ? 'left' : 'right'
+  // from the section's left edge
+  const x = centered
+    ? fromPage
+      ? `(${CONTENT} + ${MARGIN_RIGHT} - ${MARGIN_LEFT} - ${width ?? '0px'})/2`
+      : `(${CONTENT} - ${width ?? '0px'})/2`
+    : `${pt(frame.xAlign ? 0 : frame.xTwips)}${fromPage ? ` - ${MARGIN_LEFT}` : ''}`
+
   if (floats) {
-    classes.push('doc-para-frame-float')
+    classes.push('doc-para-frame-float', ...(right ? ['doc-para-frame-right'] : []))
     styles.push(`float:${side}`)
-    if (frame.hSpaceTwips)
-      styles.push(`margin-${side === 'left' ? 'right' : 'left'}:${pt(frame.hSpaceTwips)}`)
+    if (over) styles.push(`margin-${inner}:-9999px`)
+    else if (band && width) styles.push(`margin-right:calc(${CONTENT} - (${x}) - ${width})`)
+    else if (frame.hSpaceTwips) styles.push(`margin-${inner}:${pt(frame.hSpaceTwips)}`)
   }
-  if (frame.xAlign === 'center') {
+  if (centered && !width)
     styles.push('margin-left:auto', 'margin-right:auto', `left:calc(${PAST_SECTION}/-2)`)
-  } else if (side === 'right') {
-    styles.push(`margin-right:${PAST_SECTION}`)
-  } else if (!frame.xAlign) {
-    const x = pt(frame.xTwips)
+  else if (!right) {
+    if (!frame.xAlign || centered || fromPage) styles.push(`margin-left:calc(${x})`)
+  } else if (frame.xAlign)
     styles.push(
-      frame.hAnchor === 'margin' || frame.hAnchor === 'text'
-        ? `margin-left:${x}`
-        : `margin-left:calc(${x} - var(--doc-margin-left, 0px))`,
+      `margin-right:${fromPage ? `calc(${PAST_SECTION} - ${MARGIN_RIGHT})` : PAST_SECTION}`,
     )
+  else styles.push(`margin-right:calc(100% - (${x}) - ${width})`)
+
+  if (y) {
+    data['data-tblp-vy'] = (y.spec ? 0 : frame.yTwips / 15).toFixed(1)
+    data['data-tblp-vanchor'] = y.anchor
+    if (y.spec) data['data-tblp-vspec'] = y.spec
+    styles.push(`margin-top:${PAGE_Y}`)
+    // the lines above the frame keep the whole column
+    if (!over) styles.push(`shape-outside:inset(${PAGE_Y} 0 0 0)`)
+  } else if (frame.vAnchor === 'text' && frame.yTwips) {
+    styles.push(`margin-top:${pt(frame.yTwips)}`)
+    if (floats && !over && frame.yTwips > 0)
+      styles.push(`shape-outside:inset(${pt(frame.yTwips)} 0 0 0)`)
   }
-  if (frame.vAnchor === 'text' && frame.yTwips > 0) styles.push(`margin-top:${pt(frame.yTwips)}`)
   if (frame.vSpaceTwips) styles.push(`margin-bottom:${pt(frame.vSpaceTwips)}`)
-  return { classes, styles }
+  return { classes, styles, data }
 }
+
+/**
+ * The classes neighbours give frame paragraphs, `frames` being each block's frame attribute.
+ * Paragraphs in a row with the same frame are one frame in Word. Of different frames in a
+ * row, the text keeps clear of the lowest: floats would stack where Word lets them overlap.
+ */
+export function frameRowClasses(frames: readonly (string | null)[]): string[] {
+  const out = frames.map(() => '')
+  const same = (i: number) => i > 0 && !!frames[i] && frames[i] === frames[i - 1]
+  const reach = (i: number) => {
+    const frame = JSON.parse(frames[i]!) as ParaFrame
+    return frame.yTwips + (frame.hTwips ?? 0)
+  }
+  for (let start = 0; start < frames.length; start++) {
+    if (!frames[start]) continue
+    let end = start
+    const heads: number[] = []
+    for (; frames[end]; end++) if (!same(end)) heads.push(end)
+    const lowest = heads.reduce((best, i) => (reach(i) >= reach(best) ? i : best), heads[0]!)
+    let head = start
+    for (let i = start; i < end; i++) {
+      if (!same(i)) head = i
+      out[i] = [
+        same(i) || same(i + 1) ? 'doc-para-frame-part' : '',
+        same(i) ? 'doc-para-frame-next' : '',
+        head !== lowest ? 'doc-para-frame-float doc-para-frame-over' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+    }
+    start = end
+  }
+  return out
+}
+
+/** Frames in a row (frameRowClasses): display only, the paragraphs keep their w:framePr. */
+export const ParaFrameRowExtension = Extension.create({
+  name: 'paraFrameRow',
+  addProseMirrorPlugins() {
+    return [
+      blockDecorationPlugin({
+        key: new PluginKey('paraFrameRow'),
+        build(doc) {
+          const frames: (string | null)[] = []
+          const spans: [number, number][] = []
+          doc.forEach((node, offset) => {
+            frames.push((node.attrs.frame as string | null | undefined) ?? null)
+            spans.push([offset, offset + node.nodeSize])
+          })
+          return frameRowClasses(frames).flatMap((cls, i) =>
+            cls ? [Decoration.node(...spans[i]!, { class: cls })] : [],
+          )
+        },
+        needsRecompute: (node) => !!node.attrs.frame,
+      }),
+    ]
+  },
+})

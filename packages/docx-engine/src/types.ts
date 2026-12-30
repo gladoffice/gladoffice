@@ -738,8 +738,8 @@ export type ParaBorderSides = Partial<Record<'t' | 'b' | 'l' | 'r', ParaBorderLi
  * instead of clipping.
  */
 export interface ParaFrame {
-  /** frame width (w:w); text wraps inside it */
-  wTwips: number
+  /** frame width (w:w); text wraps inside it. Omit for as wide as its text */
+  wTwips?: number
   /** frame height (w:h); omit for auto height */
   hTwips?: number
   /** height rule, only written with hTwips (default 'atLeast') */
@@ -762,6 +762,8 @@ export interface ParaFrame {
   yAlign?: 'top' | 'center' | 'bottom' | 'inside' | 'outside' | 'inline'
   /** w:anchorLock */
   anchorLock?: boolean
+  /** display only: the frame stands in the right half of its column, the text wraps on its left */
+  right?: boolean
 }
 
 /** text flow of a frame, cell or section (w:textDirection): tbRl = vertical with
@@ -3054,6 +3056,8 @@ export interface StyleInfo {
   collapsed?: boolean
   /** w:basedOn (the parent's own id, unresolved) */
   basedOn?: string
+  /** the style's own w:framePr attributes */
+  frameAttrs?: Record<string, string>
   /** w:semiHidden — Word itself hides it from the style gallery (e.g. DefaultParagraphFont) */
   semiHidden?: boolean
   /** w:qFormat — candidate for Word's quick style gallery */
