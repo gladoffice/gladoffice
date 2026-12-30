@@ -49,6 +49,7 @@ import { setGitFileInfo } from './git-file-info'
 import { documentProperties } from '../renderer/document-properties.svelte'
 import type { MarkdownSaveReceipt } from './markdown-session'
 import { installEditState } from './edit-state'
+import { formatNotes } from './format-notes'
 import {
   docsFormatForName,
   docsFormatOf,
@@ -361,8 +362,7 @@ export async function mountEditor(
         )[0] ?? null,
     )
     let formatDiagnostics: MarkdownDiagnostic[] = []
-    const diagnosticDetails = (items: MarkdownDiagnostic[]) =>
-      items.map((item) => `${item.code} (${item.path || 'doc'})`).join('; ')
+    const diagnosticDetails = (items: MarkdownDiagnostic[]) => formatNotes(currentLanguage, items)
     const reportFormat = (items: MarkdownDiagnostic[]) => {
       formatDiagnostics = items.map((item) => ({ ...item }))
       formats.onDiagnostics?.(items.map((item) => ({ ...item })))

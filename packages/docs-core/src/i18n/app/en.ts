@@ -97,7 +97,7 @@ export const en = {
   appPrintRangeCustom: 'Custom range',
   appPrintRangeHint: 'e.g. 1,3,5-8',
   appPrintRangeError: 'Enter pages from 1 to {n}, e.g. 1,3,5-8',
-  appPrintPageCount: '{n} pages',
+  appPrintPageCount: '{n, plural, one {# page} other {# pages}}',
   appPrintRendering: 'Generating preview…',
   appPrintFailed: 'Print failed: {error}',
   appPrintPrevPage: 'Previous page',
@@ -483,7 +483,7 @@ export const en = {
   appGoToNext: 'Next',
   appPaginationPreview: 'Pagination Preview',
   appPvCommented: 'Commented',
-  appTotalPagesN: '{n} pages',
+  appTotalPagesN: '{n, plural, one {# page} other {# pages}}',
   appPvHint: 'Read-only snapshot; reopen after editing · Esc to close',
   appPvExportTip:
     'Exports page by page as previewed; headers, footers, and page numbers match what you see',
@@ -513,6 +513,13 @@ export const en = {
   appDocsFormatSaveUnsupported:
     'This document cannot be saved in its source format. Details: {details}',
   appDocsFormatWarning: 'Format conversion notes: {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'This format needs the document converter, which is not available in this build.',
   appDocsConverterDownload: 'Downloading the document converter… {percent}',

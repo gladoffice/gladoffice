@@ -516,6 +516,13 @@ export const hi = {
   appDocsFormatSaveUnsupported:
     'इस दस्तावेज़ को इसके मूल प्रारूप में सहेजा नहीं जा सकता। विवरण: {details}',
   appDocsFormatWarning: 'प्रारूप रूपांतरण संबंधी टिप्पणियाँ: {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'इस फ़ॉर्मेट के लिए दस्तावेज़ कनवर्टर चाहिए, जो इस बिल्ड में उपलब्ध नहीं है।',
   appDocsConverterDownload: 'दस्तावेज़ कनवर्टर डाउनलोड हो रहा है… {percent}',
