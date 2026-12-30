@@ -764,6 +764,8 @@ export interface ParaFrame {
   anchorLock?: boolean
   /** the paragraph's own w:framePr attributes, written back as they were */
   own?: Record<string, string>
+  /** display only: a frame without a width in text columns is no wider than one of them */
+  maxTwips?: number
   /** display only: the frame stands in the right half of its column, the text wraps on its left */
   right?: boolean
 }

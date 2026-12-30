@@ -43,6 +43,27 @@ describe('w:framePr of body paragraphs (docs-word-fidelity.md, 18)', () => {
     expect(text?.frame?.yAlign).toBeUndefined()
   })
 
+  it('a place of 0 wins over an alignment too, and is at the text', async () => {
+    const format = await formatOf(
+      framed('w:w="2268" w:wrap="around" w:xAlign="center" w:yAlign="bottom" w:y="0" w:x="0"'),
+    )
+    expect(format?.frame).toMatchObject({ hAnchor: 'margin', vAnchor: 'text', xTwips: 0 })
+    expect(format?.frame?.xAlign ?? format?.frame?.yAlign).toBeUndefined()
+  })
+
+  it('a frame without a width in text columns is as wide as one at most', async () => {
+    const doc = await parseDocx(
+      await buildDocx({
+        bodyXml:
+          framed('w:wrap="around" w:vAnchor="text" w:hAnchor="page" w:x="4014" w:y="1374"') +
+          '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" ' +
+          'w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/>' +
+          '<w:cols w:num="3" w:space="708"/></w:sectPr>',
+      }),
+    )
+    expect(doc.blocks[0].format?.frame?.maxTwips).toBe(2552)
+  })
+
   it('a height alone makes a frame', async () => {
     const format = await formatOf(framed('w:h="1440" w:hRule="exact"'))
     expect(format?.frame).toMatchObject({ hTwips: 1440, hRule: 'exact', vAnchor: 'text' })

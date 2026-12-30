@@ -48,6 +48,22 @@ it('a centred frame without a width that the page places keeps its text in the m
   )
 })
 
+it('a frame at the text with none beside it has the next frame below, not over it', () => {
+  const head = (wTwips: number) =>
+    JSON.stringify({ wTwips, xTwips: 0, yTwips: 1, vAnchor: 'text', wrap: 'notBeside' })
+  expect(frameRowClasses([head(9072), head(9360)])).toEqual(['', ''])
+})
+
+it("a frame at w:y=1 keeps its paragraph's space before", () => {
+  const { styles } = paraFrameCss({ wTwips: 1440, xTwips: 0, yTwips: 1, vAnchor: 'text' }, null)
+  expect(styles.join(';')).not.toContain('margin-top')
+})
+
+it('a frame without a width goes no further than its column', () => {
+  const { styles } = paraFrameCss({ xTwips: 2000, yTwips: 0, hAnchor: 'margin' }, null)
+  expect(styles).toContain('max-width:calc(var(--doc-content-w,100%) - (100.00pt))')
+})
+
 describe('frames in a row while editing', () => {
   const frame = JSON.stringify({ wTwips: 2000, xTwips: 100, yTwips: 100 })
   const para = (text: string) => ({

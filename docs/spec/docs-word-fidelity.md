@@ -1392,10 +1392,12 @@ Read from Word's own PDFs of 69 body files with frames (2026-12-30):
   `w:yAlign`, and nothing aligns to the text. A missing `w:wrap` is `around`; `none` lets the text
   run through the frame.
 - A paragraph's `w:framePr` fills in attribute by attribute from its style's; a save writes the
-  paragraph's own attributes back as they were. A `w:x` or `w:y` of 0 is as none (tdf112287B).
+  paragraph's own attributes back as they were. A `w:x` or `w:y` of 0 also
+  wins over the alignment, and without an anchor is at the margin or the text (tdf112287B).
 - Paragraphs in a row with the same `w:framePr` are one frame. Without `w:w`, one paragraph is as
-  wide as its text, several take the whole column.
-- Different frames in a row are each placed from their own anchor and may overlap; the text keeps
+  wide as its text, several take the whole column; in text columns no frame without a width is wider than one of them.
+- After a frame at the text with `notBeside` the next one stands below it.
+- Other different frames in a row are each placed from their own anchor and may overlap; the text keeps
   clear of the one that reaches lowest.
 
 The canvas shows a frame as a float at its horizontal place. One measured from the page or the
@@ -1425,7 +1427,8 @@ Aptos ships inside Office only, so its text is drawn in Carlito. One scale for t
 text of 194 of Word's PDFs. A document whose default font or font table names Aptos fetches the
 Carlito TrueType file from our own origin, `withLetterWidths` (`@gladoffice/fonts/letter-widths`)
 draws each letter as wide as the table says, never higher, and the result is added as the regular
-face of `Aptos GO`. No font file is added. An open waits 1.5 s at most for it; when it comes later,
+face of `Aptos GO`. Its line box is that of the `Aptos GO` cut for the space, which gives
+every other `Aptos GO` text its box. No font file is added. An open waits 1.5 s at most for it; when it comes later,
 the text settles anew like after any late font, and when it cannot be fetched the one-scale face stays. Bold and italic keep that face: Word's PDFs hold
 too little of them to fit. The PDF export places each word where the page shows it, in Carlito.
 

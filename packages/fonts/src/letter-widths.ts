@@ -82,12 +82,14 @@ function widened(glyph: Uint8Array, k: number): Uint8Array {
 
 /**
  * `bytes` drawn `scale` times as large, the characters of `widths` (and the accented letters
- * made of them) as wide as it says, in em. Null when the face is not a plain TrueType one.
+ * made of them) as wide as it says, in em, with the line box `box` times the file's.
+ * Null when the face is not a plain TrueType one.
  */
 export function withLetterWidths(
   bytes: Uint8Array,
   scale: number,
   widths: Readonly<Record<string, number>>,
+  box = scale,
 ): Uint8Array | null {
   const tables = new Map<string, Uint8Array>()
   const count = dataView(bytes).getUint16(4)
@@ -104,6 +106,14 @@ export function withLetterWidths(
   const unitsPerEm = Math.round(dataView(head).getUint16(18) / scale)
   dataView(head).setUint16(18, unitsPerEm)
   dataView(head).setUint32(8, 0)
+  const boxed = (data: Uint8Array | undefined, fields: readonly number[]) => {
+    if (!data) return
+    const v = dataView(data)
+    for (const at of fields) v.setInt16(at, Math.round((v.getInt16(at) * box) / scale))
+  }
+  boxed(hhea, [4, 6, 8])
+  // sTypoAscender to usWinDescent
+  boxed(tables.get('OS/2'), [68, 70, 72, 74, 76])
 
   const metrics = dataView(hmtx)
   const measured = dataView(hhea).getUint16(34)

@@ -7,7 +7,7 @@
 }
 
 .doc-page .doc-para-frame-part.doc-para-frame-auto {
-  width: var(--doc-content-w, 100%);
+  width: var(--frame-w, var(--doc-content-w, 100%));
 }
 
 .doc-page .doc-para-frame-next {

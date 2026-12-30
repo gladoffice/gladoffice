@@ -8,6 +8,12 @@ import carlito from '@gladoffice/ui/fonts/Carlito-Regular.ttf?url'
 /** The size of Carlito beside Aptos, as the `Aptos GO` rule of fonts.css has it. */
 export const APTOS_SCALE = 1.065
 
+/**
+ * The line box of every `Aptos GO` face is that of its cut for the space (fonts.css: the
+ * browser takes the box from the face of U+0020), also beside bold and italic text.
+ */
+export const APTOS_BOX = 0.898
+
 /** Aptos' advances in em, fitted from the text of 194 of Word's PDFs (docs-word-fidelity.md, 19) */
 export const APTOS_WIDTHS: Readonly<Record<string, number>> = {
   ' ': 0.203,
@@ -96,7 +102,12 @@ let loading: Promise<void> | undefined
 async function load(): Promise<void> {
   const res = await fetch(carlito)
   if (!res.ok) throw new Error(`Carlito: ${res.status}`)
-  const bytes = withLetterWidths(new Uint8Array(await res.arrayBuffer()), APTOS_SCALE, APTOS_WIDTHS)
+  const bytes = withLetterWidths(
+    new Uint8Array(await res.arrayBuffer()),
+    APTOS_SCALE,
+    APTOS_WIDTHS,
+    APTOS_BOX,
+  )
   if (!bytes) return
   // a face added by script wins over the fonts.css one of the same family and style
   const face = new FontFace('Aptos GO', bytes.buffer as ArrayBuffer, {

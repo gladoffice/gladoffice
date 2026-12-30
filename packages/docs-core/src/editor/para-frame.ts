@@ -84,6 +84,11 @@ export function paraFrameCss(
       : `(${CONTENT} - ${width ?? CONTENT})/2`
     : `${pt(frame.xAlign ? 0 : frame.xTwips)}${fromPage ? ` - ${MARGIN_LEFT}` : ''}`
 
+  // no wider than a text column, or than what is left of the only one
+  if (!width && (frame.maxTwips || (!centered && !right && frame.xTwips > 0))) {
+    const rest = frame.maxTwips ? pt(frame.maxTwips) : `calc(${CONTENT} - (${x}))`
+    styles.push(`--frame-w:${rest}`, `max-width:${rest}`)
+  }
   if (floats) {
     classes.push('doc-para-frame-float', ...(right ? ['doc-para-frame-right'] : []))
     styles.push(`float:${side}`)
@@ -111,7 +116,8 @@ export function paraFrameCss(
     styles.push(`margin-top:${PAGE_Y}`)
     // the lines above the frame keep the whole column
     if (!over) styles.push(`shape-outside:inset(${PAGE_Y} 0 0 0)`)
-  } else if (frame.vAnchor === 'text' && frame.yTwips) {
+  } else if (frame.vAnchor === 'text' && Math.abs(frame.yTwips) > 1) {
+    // Word writes 1 for "at the text": a margin for it would drop the paragraph's space before
     styles.push(`margin-top:${pt(frame.yTwips)}`)
     if (floats && !over && frame.yTwips > 0)
       styles.push(`shape-outside:inset(${pt(frame.yTwips)} 0 0 0)`)
@@ -135,11 +141,20 @@ export function frameRowClasses(frames: readonly (string | null)[]): string[] {
     const frame = parsed[i] as ParaFrame
     return frame.yTwips + (frame.hTwips ?? 0)
   }
+  // a frame at the text with none beside it: what follows goes below, a frame too
+  const stands = (i: number) => {
+    const frame = parsed[i] as ParaFrame
+    return frame.wrap === 'notBeside' && frame.vAnchor === 'text'
+  }
   for (let start = 0; start < frames.length; start++) {
     if (!frames[start]) continue
     let end = start
     const heads: number[] = []
-    for (; frames[end]; end++) if (!same(end)) heads.push(end)
+    for (; frames[end]; end++) {
+      if (same(end)) continue
+      if (end > start && stands(end - 1)) break
+      heads.push(end)
+    }
     const lowest = heads.reduce((best, i) => (reach(i) >= reach(best) ? i : best), heads[0]!)
     let head = start
     for (let i = start; i < end; i++) {
@@ -152,7 +167,7 @@ export function frameRowClasses(frames: readonly (string | null)[]): string[] {
         .filter(Boolean)
         .join(' ')
     }
-    start = end
+    start = end - 1
   }
   return out
 }

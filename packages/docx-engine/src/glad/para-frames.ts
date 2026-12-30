@@ -34,16 +34,17 @@ function frameOf(a: Record<string, string>): ParaFrame | undefined {
   const h = num('w:h')
   const x = num('w:x')
   const y = num('w:y')
-  const xAlign = one('w:xAlign', X_ALIGNS)
-  // Word takes a numeric place over an aligned one, and aligns nothing to the text
+  // Word takes a numeric place, also 0, over an aligned one, and aligns nothing to the text
+  const xAlign = a['w:x'] === undefined ? one('w:xAlign', X_ALIGNS) : undefined
   const yAlign =
-    y || a['w:vAnchor'] === 'text' || a['w:yAlign'] === 'inline'
+    a['w:y'] !== undefined || a['w:vAnchor'] === 'text' || a['w:yAlign'] === 'inline'
       ? undefined
       : one('w:yAlign', Y_ALIGNS)
   if (w <= 0 && h <= 0 && !x && !y && !xAlign && !yAlign) return undefined
   // without an anchor Word measures a number from the page and aligns in the margins
   const hAnchor = one('w:hAnchor', ANCHORS) ?? (x ? 'page' : 'margin')
-  const vAnchor = one('w:vAnchor', ANCHORS) ?? (a['w:yAlign'] ? 'margin' : y ? 'page' : 'text')
+  const vAnchor =
+    one('w:vAnchor', ANCHORS) ?? (yAlign || (y && a['w:yAlign']) ? 'margin' : y ? 'page' : 'text')
   const hSpace = num('w:hSpace')
   const vSpace = num('w:vSpace')
   const lock = a['w:anchorLock']
@@ -93,5 +94,11 @@ export function withFrame(
   if (!frame) return format && rest
   frame.own = attrsOf(framePr)
   if (onRight(frame, own.section)) frame.right = true
+  const { section } = own
+  if (!frame.wTwips && section && section.columns > 1) {
+    const text = section.pageWidth - section.marginLeft - section.marginRight
+    const gaps = (section.colSpace ?? 720) * (section.columns - 1)
+    frame.maxTwips = Math.round((text - gaps) / section.columns)
+  }
   return { ...rest, frame }
 }
