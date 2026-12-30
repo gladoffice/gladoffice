@@ -7,7 +7,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { annotationStore, isAnnotation } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
-  import { annotationActions, pageAnnotations } from '@/app/annotations/annotationActions';
+  import { annotationActions, pageAnnotations, placeOf } from '@/app/annotations/annotationActions';
   import { isComposing } from '@gladoffice/ui/composing';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { lang, t } from '@/web-svelte/reactive';
@@ -41,7 +41,7 @@
       .filter((g) => g.items.length > 0);
   });
   const total = $derived(
-    groups.reduce((n, g) => n + g.items.filter((a) => !a.inReplyTo).length, 0),
+    groups.reduce((n, g) => n + g.items.filter((a) => a.parent === undefined).length, 0),
   );
   const when = (s: string) => fromPdfDate(s)?.toLocaleString(lang()) ?? '';
   let panel: HTMLElement;
@@ -77,9 +77,9 @@
           {t('status.page')}
           {g.pageIndex + 1}
         </div>
-        {#each g.items.filter((a) => !a.inReplyTo) as a (a.index)}
-          {@const replies = g.items.filter((r) => r.inReplyTo === a.name)}
-          {@const place = { pageIndex: g.pageIndex, index: a.index, name: a.name }}
+        {#each g.items.filter((a) => a.parent === undefined) as a (a.index)}
+          {@const replies = g.items.filter((r) => r.parent === a.index)}
+          {@const place = placeOf(g.pageIndex, a)}
           {@const isSel = isAnnotation(selected, g.pageIndex, a)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div

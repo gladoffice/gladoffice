@@ -714,8 +714,8 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   the header or footer; a third repeated line stays in the text of every page. The one
   exception is a line that is only a page number and counts with the pages. Where Word would
   count otherwise (numbering from 5, or i, ii, iii), the PAGE field gets that start and format when
-  the same numbering holds on every page that has one, those are at least 80 % of the pages, and no
-  other page number is in the header or footer (2026-12-30; test: `page numbers from another number,
+  the same numbering holds on every page that has one, in one place, those are at least 80 % of the
+  pages, and no other page number is in the header or footer (2026-12-30; test: `page numbers from another number,
 or i, ii, iii, become a PAGE field that counts as they do`). Otherwise, as when i, ii is followed by
   1, 2, 3, the line is removed from Word's text; Excel keeps it in its cells (2026-12-22). In a tagged PDF such a line stays when the page's
   structure tree holds it: Word and others tag what belongs to the text, such as a table's years

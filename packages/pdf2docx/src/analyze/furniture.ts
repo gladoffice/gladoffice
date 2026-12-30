@@ -288,6 +288,7 @@ export function detectFurniture(
     Math.max(REPEAT_MIN_PAGES, Math.ceil(REPEAT_RATIO * textPages.length)),
   )
   const firstTextPage = textPages[0]!.at
+  const numberedPages = new Set([...top, ...bottom].filter((l) => l.pageNo).map((l) => l.page))
   const unseated: { band: 'top' | 'bottom'; slot: Slot }[] = []
   for (const [bandName, band] of [
     ['top', top],
@@ -372,6 +373,8 @@ export function detectFurniture(
     for (const { band, slot } of unseated) {
       if (
         slot.pages.size < OWN_NUMBERING_RATIO * textPages.length ||
+        // another numbering elsewhere: this one would go on over its pages
+        [...numberedPages].some((page) => !slot.pages.has(page)) ||
         slot.lines.some((l) => l.chars.some((c) => c.tagged)) ||
         hf.filter((entry) => entry.band === band).length >= HF_MAX_PER_BAND
       )
@@ -380,7 +383,7 @@ export function detectFurniture(
         slot.lines.map((l) => ({ page: l.page, text: lineText(l.chars) })),
         HF_PAGE_MARK,
       )
-      const shell = own && hfShell(band, slot.lines[0]!, slot.pages.has(firstTextPage))
+      const shell = own && hfShell(band, slot.lines[0]!, slot.pages.has(0))
       if (!shell) continue
       hf.push({ ...shell, ...own, pageNo: true })
       break

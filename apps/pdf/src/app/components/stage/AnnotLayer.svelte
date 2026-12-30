@@ -7,6 +7,7 @@
   import { viewStore } from '@/app/stores/viewStore';
   import {
     annotationActions,
+    placeOf,
     pageAnnotations,
     rgbToHex,
   } from '@/app/annotations/annotationActions';
@@ -150,7 +151,7 @@
             if (info.subtype === ANNOT.INK) void annotationActions.remove(pageIndex, info.index);
             return;
           }
-          annotationStore.getState().select({ pageIndex, index: info.index, name: info.name });
+          annotationStore.getState().select(placeOf(pageIndex, info));
           if (!MOVABLE.has(info.subtype) || isEditing) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           drag = {

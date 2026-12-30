@@ -91,8 +91,23 @@ describe('detectFurniture: what leaves the page', () => {
       '<w:pgNumType w:fmt="lowerRoman"/>',
       '<w:pgNumType w:fmt="lowerRoman"/>',
     ])
+    expect((await convert(['xxxv', 'xxxvi', 'xxxvii', 'xxxviii'])).numbering).toEqual([
+      '<w:pgNumType w:fmt="lowerRoman" w:start="35"/>',
+    ])
     expect((await convert(['1', '2', '3'])).numbering).toEqual([])
     expect((await convert(['i', 'ii', '1', '2', '3'])).numbering).toEqual([])
+  })
+
+  it('a numbering of its own never runs on over pages numbered in another way, nor onto a cover', () => {
+    const low = (text: string) => mkText(text, 280, { y: 60 }).chars
+    const numbered = (pages: PdfChar[][]) =>
+      detectFurniture(pages.map((chars, i) => ({ index: i, heightPt: HEIGHT, chars }))).hf
+    const page = (i: number, foot: PdfChar[]) => [...foot, ...body(`Body ${'q'.repeat(i)}`)]
+    const five = ['5', '6', '7', '8'].map((n, i) => page(i, footer(n)))
+    expect(numbered([...five, page(4, low('1'))])).toEqual([])
+    // a cover that is a picture alone has no text to number
+    const cover = numbered([[], ...['1', '2', '3', '4'].map((n, i) => page(i, footer(n)))])
+    expect(cover).toMatchObject([{ numbering: { start: 0 }, coversFirstPage: false }])
   })
 
   it('a tagged number that counts with the pages stays in the text', async () => {

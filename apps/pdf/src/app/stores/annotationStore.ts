@@ -22,6 +22,8 @@ interface SelectedAnnot {
   pageIndex: number;
   index: number;
   name: string;
+  /** finds it again after an edit, whatever its name (`AnnotationInfo.object`) */
+  object?: number;
 }
 
 /** Whether `selected` is this annotation: other programs leave the name out, or give it twice. */

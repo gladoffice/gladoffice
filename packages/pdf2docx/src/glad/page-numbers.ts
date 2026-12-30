@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { romanValue } from '../analyze/footnotes'
+import { romanRank } from '../analyze/toc'
+
+const romanValue = (text: string) => (/^[ivxlcdm]+$/.test(text) ? romanRank(text) : null)
 
 /** How Word counts the pages, from the number of the first one. */
 export interface PageNumbering {

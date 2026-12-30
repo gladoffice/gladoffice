@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { screen, waitFor } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
-import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
+import { sameBytes } from '@gladoffice/platform/same-bytes';
+import { PDFDocument, PDFName, PDFNull, PDFString } from 'pdf-lib';
 import '../engine/helpers/pdfium';
 import PropertiesDialog from '@/app/components/dialogs/PropertiesDialog.svelte';
 import { documentStore } from '@/app/stores/documentStore';
@@ -25,6 +26,7 @@ async function form(complete: boolean): Promise<Uint8Array> {
     if (complete || at === 1) field.acroField.dict.set(PDFName.of('TU'), PDFString.of('Your name'));
   }
   pages[1]!.node.set(PDFName.of('Tabs'), PDFName.of('S'));
+  if (!complete) pages[0]!.node.set(PDFName.of('Tabs'), PDFNull);
   if (complete) {
     pages[0]!.node.set(PDFName.of('Tabs'), PDFName.of('R'));
     pdf.setTitle('Form');
@@ -47,6 +49,7 @@ afterEach(async () => {
 
 it('a PDF reports the title, language, tags, field tooltips and Tab order it lacks', async () => {
   const lacking = await PdfDocument.open(await form(false));
+  const before = lacking.save();
   expect(readAccessibility(lacking)).toEqual({
     tagged: false,
     title: false,
@@ -54,6 +57,8 @@ it('a PDF reports the title, language, tags, field tooltips and Tab order it lac
     fieldsWithoutTooltip: [{ page: 1, name: 'first' }],
     pagesWithoutTabOrder: [1],
   });
+  // reading it changes nothing in it
+  expect(sameBytes(lacking.save(), before)).toBe(true);
   lacking.dispose();
   const whole = await PdfDocument.open(await form(true));
   expect(readAccessibility(whole)).toEqual({
