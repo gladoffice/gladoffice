@@ -78,8 +78,9 @@ export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
   // words are not notes: their lyric versions are named by the library, not the source; nor
   // are kept MusicXML elements (`extra`) or a written name that is not the key's (`spelled`),
   // which an older piece does not have; nor is the wording of a hairpin (`hairpinText`), which
-  // an older import kept from a mark that lost to another; nor are
-  // track ids, which a MusicXML import writes as track1, track2… (MusicXML pack, Tracks matched
+  // an older import kept from a mark that lost to another; nor are slurs, articulations,
+  // ornaments and tremolos, which an older import lost where a note has more than one
+  // <notations>; nor are track ids, which a MusicXML import writes as track1, track2… (MusicXML pack, Tracks matched
   // in order)
   const notes = (doc: MusicDoc) => {
     const order = new Map(doc.tracks.map((t, i) => [t.id, String(i)]))
@@ -92,7 +93,17 @@ export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
             Object.entries(bar.notes).map(([track, events]) => [
               order.get(track) ?? `?${track}`,
               events.map(
-                ({ lyric: _, extra: _x, spelled: _s, hairpinText: _h, ...event }) => event,
+                ({
+                  lyric: _,
+                  extra: _x,
+                  spelled: _s,
+                  hairpinText: _h,
+                  slur: _l,
+                  art: _a,
+                  orn: _o,
+                  trem: _t,
+                  ...event
+                }) => event,
               ),
             ]),
           ),
