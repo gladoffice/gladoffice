@@ -38,6 +38,23 @@ describe('addElement on master/layout parts', () => {
     expect(opened.archive.readText(MASTER)).toContain('Master box')
   })
 
+  it('the id of a new shape on a master finds it in a later transaction', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    const target = { part: MASTER }
+    const offset = { x: 0, y: 0, cx: 900000, cy: 900000 }
+    const paragraphs = [{ runs: [{ text: 'Master box' }] }]
+    const added = runTxn(opened, {
+      ops: [{ op: 'addElement', target, kind: 'textbox', offset, paragraphs }],
+    })
+    const el = added.records![0]!.created![0]!
+    const text = [{ runs: [{ text: 'Changed' }] }]
+    const set = runTxn(opened, {
+      ops: [{ op: 'setText', target: { part: MASTER, el }, paragraphs: text }],
+    })
+    expect(set.applied).toBe(true)
+    expect(opened.archive.readText(MASTER)).toContain('Changed')
+  })
+
   it('parses an unseeded layout part on demand and inserts a preset shape', async () => {
     const opened = await openPptx(await createBlankPptx())
     const r = runTxn(opened, {
