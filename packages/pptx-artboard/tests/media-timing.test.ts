@@ -175,6 +175,17 @@ describe('independent loop and playback options', () => {
 })
 
 describe('media timing when saving onto the original package', () => {
+  it('turning an imported video down to zero saves silent playback', async () => {
+    const video = clip()
+    video.volume = 0.7
+    const { doc, base } = await load((await exportPptx(deck(video))).bytes)
+    const changed = doc.pages[0]!.elements[0] as MediaElement
+    changed.volume = 0
+    const saved = await savePptxOnto(doc, base)
+    const xml = (await openPptx(saved.bytes)).deck.slides[0]!.originalXml
+    expect(nodes(xml, 'cMediaNode').map((n) => n.getAttribute('vol'))).toEqual(['0'])
+  })
+
   it.each(['delete', 'replace'])(
     'removing or replacing media with padded targets leaves no dangling timing references: %s',
     async (action) => {

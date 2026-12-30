@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Clip timing is separate from the main animation sequence; patch it without
 // serializing that sequence (docs/spec/pptx-media-timing.md).
+import { setAttribute } from '@gladoffice/ooxml-repair/opc'
 
 interface MediaTiming {
   spid: number
   kind: 'video' | 'audio'
   loop: boolean
-  /** 0 to 1, written as the new node's `vol` (absent: 80,000, as before) */
+  /** 0 to 1. Absent keeps the file's volume, or 80,000 for a new node. */
   volume?: number
   /** Original clip node, retained only while rewriting an existing timeline. */
   rawXml?: string
@@ -168,7 +169,11 @@ function freshTimingIds(xml: string, next: () => number): string {
   })
 }
 
-function repeat(xml: string, loop: boolean): string {
+function playback(xml: string, { loop, volume }: MediaTiming): string {
+  if (volume !== undefined)
+    xml = xml.replace(/<p:cMediaNode\b[^>]*>/, (tag) =>
+      setAttribute(tag, 'vol', String(Math.round(volume * 100000))),
+    )
   const time = span(xml, 'p:cTn')
   if (!time) return xml
   const tag = xml.slice(time.start, time.openEnd)
@@ -206,15 +211,19 @@ export function canonicalMediaTargetXml(bodySuffix: string, spid: number): strin
 }
 
 /** A replaced media shape keeps its node's settings, with self-targets redirected. */
-export function retargetMediaTiming(media: MediaTiming, spid: number, loop: boolean): MediaTiming {
+export function retargetMediaTiming(
+  media: MediaTiming,
+  spid: number,
+  loop: boolean,
+  volume: number | undefined,
+): MediaTiming {
   const rawXml = media.rawXml?.replace(/<!--[\s\S]*?-->|<p:spTgt\b[^>]*>/g, (tag) => {
     if (tag.startsWith('<!--') || Number(attribute(tag, 'spid')) !== media.spid) return tag
     return tag.replace(/(\sspid\s*=\s*)(["']).*?\2/s, `$1"${spid}"`)
   })
-  return { ...media, spid, loop, ...(rawXml ? { rawXml } : {}) }
+  return { ...media, spid, loop, volume, ...(rawXml ? { rawXml } : {}) }
 }
 
-/** Add missing loop nodes, or change only the repeat attribute of existing clips. */
 export function patchMediaTimingXml(bodySuffix: string, media: readonly MediaTiming[]): string {
   if (!media.length) return bodySuffix
   const usedIds = new Set<number>()
@@ -252,7 +261,7 @@ export function patchMediaTimingXml(bodySuffix: string, media: readonly MediaTim
         desired.rawXml && desired.rawXml !== node.xml
           ? freshTimingIds(desired.rawXml, nextId)
           : node.xml
-      chunks.push(repeat(preserved, desired.loop))
+      chunks.push(playback(preserved, desired))
     }
   }
   chunks.push(existing.slice(offset))
@@ -266,9 +275,7 @@ export function patchMediaTimingXml(bodySuffix: string, media: readonly MediaTim
   if (!missing.length) return xml
 
   const nodes = missing
-    .map((m) =>
-      m.rawXml ? repeat(freshTimingIds(m.rawXml, nextId), m.loop) : mediaNode(m, nextId()),
-    )
+    .map((m) => (m.rawXml ? playback(freshTimingIds(m.rawXml, nextId), m) : mediaNode(m, nextId())))
     .join('')
   const root = () =>
     `<p:par><p:cTn id="${nextId()}" dur="indefinite" restart="never" nodeType="tmRoot">` +
