@@ -862,7 +862,11 @@ sizes of the build report`; the whole `editor-preload.json` is not on the path).
   (`packages/xlsx-wasm/vendor/README.md`), and the second copy of the ZIP writer
   (`File::buffer` in `xlsx-engine/src/glad/memory_files.rs`); and it is built at `opt-level` 2,
   not 3. Together 113 KiB Brotli, about 560 ms. Regex built for size was refused: wildcard
-  formulas recalculated 39 % slower. A change that pushes an editor over its time budget is trimmed, merged or
+  formulas recalculated 39 % slower. Re-set lower-only by the same rule from GitHub's build
+  of 2670c02a0e (2026-12-30): Sheets 15,360 (measured 14,918 ms), Slides and Design 5,690
+  (5,528), PDF 11,160 (10,842), Music 2,370 (2,306), Calendar 670, Font 650, Email, Archive and
+  Notebook 630, Hex 620, and E-book, Video, 3D model, DjVu & XPS and CAD drawing 600; the
+  others kept theirs. A change that pushes an editor over its time budget is trimmed, merged or
   deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
   first-open Brotli (below), Slides' first-open CSS, the image editor's first open
   (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of
