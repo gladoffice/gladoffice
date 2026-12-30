@@ -6,6 +6,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
 import {
   createDocument,
+  createShape,
   createText,
   parseGladOfficeFile,
   serializeDoc,
@@ -77,6 +78,18 @@ describe('slide number field', () => {
 })
 
 describe('links on text runs', () => {
+  it('an area to click without fill, line or text opens with its link', async () => {
+    const original = createDocument({ width: 1920, height: 1080, name: 'Links' })
+    const area = createShape({ fill: 'transparent', strokeWidth: 0, x: 40, y: 60 })
+    area.link = { url: 'https://example.com/map' }
+    original.pages[0]!.elements.push(area, createShape({ fill: 'transparent', strokeWidth: 0 }))
+    const { doc } = await importPptx((await exportPptx(original)).bytes)
+    // the one without a link shows and does nothing: it is left out as before
+    expect(doc.pages[0]!.elements).toMatchObject([
+      { type: 'shape', fill: 'transparent', x: 40, y: 60, link: area.link },
+    ])
+  })
+
   it('cutting and pasting a box keeps the separate link on all its text', async () => {
     const original = createDocument({ width: 1920, height: 1080, name: 'Links' })
     const help = 'https://example.com/help'
