@@ -2425,7 +2425,9 @@ px size with the unit and an example`). `design check` warns
     cue but a style keep the style; Remove all captions removes both.
   - Layout: the text 600 weight, line height 1.25, wrapped greedily at spaces, else
     between characters; the plate pads 0.4 em left and right, 0.15 em above and below,
-    `rgba(0, 0, 0, 0.62)`; the outline a black text stroke of 1/14 em. The cue is drawn as
+    `rgba(0, 0, 0, 0.62)`; the outline a black text stroke of 1/14 em, drawn behind the letters
+    (`an outlined caption keeps its letters whole: the outline is drawn behind them`). The cue
+    is drawn as
     a text element (the canvas renderer's own) on a transparent page of the document's
     size: its box runs to the far safe margin and holds the text against the near one. Its
     lines are the measurer's, each kept on one line (`wrap: false`, `white-space: pre`), so
