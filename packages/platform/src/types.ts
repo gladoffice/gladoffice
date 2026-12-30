@@ -707,7 +707,7 @@ export interface SaveOptions {
   /** the recovery copies this save makes obsolete: they go as the saved file is recorded, never before */
   obsolete?: OfficeFile[]
 }
-export type RenameOutcome = 'save-as' | 'none'
+export type RenameOutcome = 'renamed' | 'save-as' | 'none'
 export interface SaveResult {
   file: OfficeFile
   /** Download means the browser download was requested, not that disk persistence was verified. */
@@ -803,7 +803,8 @@ export interface Platform {
     lastSaveResult(id: string): SaveResult | undefined
     /**
      * Rename a stored file (docs/spec/shell.md, Header › Tabs › Names): `save-as` when it
-     * has a file on disk, which keeps its name (the next save should ask where), `none`
+     * has a file on disk, which keeps its name (the next save should ask where), `renamed` when
+     * that file has the new name (the desktop app), `none`
      * when it has none. Recent files show the new name in either case.
      */
     rename?(id: string, name: string): Promise<RenameOutcome>

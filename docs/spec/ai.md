@@ -909,7 +909,11 @@ output limit goes back to the model to split`). It is never a provider error.
   size), `bad-request` (any other 4xx, and OpenRouter's 404 "No endpoints found that support
   tool use" or "… image input": the address is right, the model takes no tools or pictures),
   `server` (5xx: try again), `unreachable` (no
-  answer at all), `connection-lost` (the stream broke off) and `invalid-response`. The
+  answer at all), `connection-lost` (the stream broke off, or nothing came for 5 minutes in
+  the middle of an answer; one not begun is waited for, as a local model may read a long request
+  that long: `an answer that stops arriving in the middle is a lost connection, one not begun is
+waited for`; a run cut off ends and keeps its edits: `a run that goes offline after an edit
+ends, frees the editor and keeps the edit`) and `invalid-response`. The
   body of a failed response is read (at most 8 KB) only to classify it; its text is
   never shown or passed on. Each problem has one fixed English message (the transport's
   error) and one localized text (`providerProblemText`, the settings dictionaries'

@@ -323,8 +323,8 @@ export function createArtboardAgentSurface(
   const marks = options.annotate ?? annotations
   const piece = options.piece
   const runs = new Map<string, RunSteps>()
-  /** the running call's */
-  let commit: AgentSurfaceRun<unknown>['commit']
+  /** the running call's; one left behind by a Stop may still go on beside it */
+  let running: Pick<AgentSurfaceRun<unknown>, 'id' | 'commit'>
   /** what the call's edit left undone, which its answer says */
   let undone: { changed?: false; generatedPages?: string } = {}
   /** the document a review round may put back, by run (design_check snapshot and restore) */
@@ -394,6 +394,7 @@ export function createArtboardAgentSurface(
    * Throws where the editor refuses it, so no tool reports it as applied; false: nothing changed.
    */
   const edit = (runId: string, change: () => boolean, whole = false) => {
+    if (running.id !== runId) throw new AgentSurfaceError('stale', 'The run was stopped.')
     undone = {}
     // opened while the call waited
     if (store.masterView) throw masterViewOpen()
@@ -401,7 +402,7 @@ export function createArtboardAgentSurface(
     const past = store.past
     const branches = store.branches
     const previous = runs.get(runId)
-    const landed = commit(() => {
+    const landed = running.commit(() => {
       if (!store.apart(change)) return false
       if (whole) store.opened++
       return true
@@ -608,7 +609,7 @@ export function createArtboardAgentSurface(
       )
     },
     async execute(call, run) {
-      commit = run.commit
+      running = run
       const input = canonicalDesignInput(call.name, call.input)
       const edited = (output: object, summary: string): ToolExecution => ({
         output: json(withEmptyPages({ ...output, ...undone })),
@@ -1170,7 +1171,7 @@ export function createArtboardAgentSurface(
           const template = await loadTemplate(id)
           // one page (agent-editors.md, One template page); a Stop while it loads installs nothing
           if (input.templatePage !== undefined && !store.masterView)
-            commit(() => endGestures(store))
+            run.commit(() => endGestures(store))
           const step = await pageStep(() => store.doc, template, input, store.pageIndex, fitted)
           if (run.signal.aborted) return stopped()
           if (store.masterView || step === null) throw masterViewOpen()

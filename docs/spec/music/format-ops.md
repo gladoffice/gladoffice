@@ -264,7 +264,7 @@ doubles a song that keeps its sounds in a fresh session`; (`apps/music/tests/kee
     included), then reads it through the same gate and says so (`packaged: true`); the
     editor opens it read-only until Save As with the notice "This song uses sampled
     instruments, which this version cannot play yet…", and the CLI refuses to write it back
-    in place, as for a newer minor version. A package without that entry is refused ("not
+    in place, also through a link to it, as for a newer minor version. A package without that entry is refused ("not
     a .gladmusic package: it has no score.gladmusic").
   - Tests: music.md, Instrument sounds as data.
 

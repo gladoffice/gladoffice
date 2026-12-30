@@ -789,8 +789,8 @@ use the WebAssembly converter ([architecture.md](architecture.md), The converter
     names, and a linked sound or film in a presentation or ODF text. A document that may hold one (any RTF field,
     as its name can be written in escapes; ODF's `plugin`, PowerPoint's `videoFile` and
     `audioFile`; found by content, also in a document inside a zipped one), a zip that
-    cannot be read, or one whose local headers and central directory disagree (LibreOffice
-    could read a part the check did not see; 26.2 refuses such a file itself, an older one
+    cannot be read, or one whose local headers and central directory disagree in more than
+    the files' times (LibreOffice could read a part the check did not see; 26.2 refuses such a file itself, an older one
     may not) is refused before LibreOffice starts (`may_open_files_itself`), and the
     WebAssembly converter takes it.
 - **Timeout:** 180 s. Past it the whole process group is killed (the `soffice` launcher

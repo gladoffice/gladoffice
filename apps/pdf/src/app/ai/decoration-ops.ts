@@ -111,7 +111,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
       },
     ),
     needs: ['modify'],
-    prepare(input, { pageCount, fileName }) {
+    prepare(input, { pageCount, fileName, region }) {
       if (!input.header && !input.footer)
         throw new PdfAgentFailure('invalid', 'Give header or footer text.');
       return {
@@ -128,6 +128,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
               color: { r: 0, g: 0, b: 0, a: 255 },
             },
             ...(fileName ? { file: fileName } : {}),
+            ...(region ? { region } : {}),
           },
         },
         done: 'Added the header and footer.',
@@ -171,7 +172,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
       ['pages', 'position', 'format', 'start', 'margin', 'size', 'color'],
     ),
     needs: ['modify'],
-    prepare(input, { pageCount }) {
+    prepare(input, { pageCount, region }) {
       const format = (input.format as string | undefined) ?? '{page}';
       if (!format.includes('{page}'))
         throw new PdfAgentFailure('invalid', 'format must contain {page}.');
@@ -190,6 +191,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
               size: (input.size as number | undefined) ?? 10,
               color: color(input, '#000000'),
             },
+            ...(region ? { region } : {}),
           },
         },
         done: `Numbered ${plural(indices.length)}.`,

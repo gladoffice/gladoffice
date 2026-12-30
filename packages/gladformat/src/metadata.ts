@@ -51,7 +51,7 @@ export type MetadataField = (typeof METADATA_FIELDS)[number]
 /** the longest string of a field (characters) and the most items of a list */
 export const METADATA_LIMITS = { text: 4096, long: 65536, items: 100 } as const
 const LONG = new Set<MetadataField>(['description', 'licenseText'])
-const AUTHOR_KEYS = new Set(['name', 'role'])
+export const AUTHOR_KEYS: ReadonlySet<string> = new Set(['name', 'role'])
 /** a name from a growing list (docs/format/README.md) */
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/
 const LANGUAGE_TAG = /^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$/

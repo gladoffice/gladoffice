@@ -127,6 +127,9 @@ const MAX_CHANGES = 12_000
 const MAX_WORDS = 5000
 const STILL_EDITING =
   'The user is still editing the document. Stop here: say what is done and what is left, and that the user can ask again when they have finished editing.'
+/** How long a stopped call may still end by itself, taking back what it made. */
+const STOP_GRACE_MS = 5000
+const STOPPED = 'The run was stopped.'
 const GENERIC = 'The editor could not run this tool.'
 const ok = <T>(value: T): Reply<T> => ({ ok: true, value })
 const fail = <T>(code: AgentErrorCode, message: string): Reply<T> => ({ ok: false, code, message })
@@ -217,6 +220,29 @@ function bounded(execution: ToolExecution): ToolExecution {
     ...rest,
     ...(images.length ? { images } : {}),
     ...(omitted ? { output: `${execution.output}\n${imagesLeftOut(omitted)}` } : {}),
+  }
+}
+
+/**
+ * The call's end, or its refusal once it has gone on for the grace after a stop: a tool may wait
+ * for what never comes, and the tab would stay busy. Its later `commit` is refused.
+ */
+async function untilStopped<T>(work: T | Promise<T>, signal: AbortSignal): Promise<T> {
+  if (!(work instanceof Promise)) return work
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let onAbort!: () => void
+  const left = new Promise<never>((_, reject) => {
+    onAbort = () => {
+      timer = setTimeout(() => reject(new AgentSurfaceError('stale', STOPPED)), STOP_GRACE_MS)
+    }
+    if (signal.aborted) onAbort()
+    else signal.addEventListener('abort', onAbort, { once: true })
+  })
+  try {
+    return await Promise.race([work, left])
+  } finally {
+    clearTimeout(timer)
+    signal.removeEventListener('abort', onAbort)
   }
 }
 
@@ -450,7 +476,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
       const look = arrived(reader, turn)
       return serialized(async (): Promise<Reply<ToolExecution>> => {
         if (disposed) return closed()
-        if (run.signal.aborted || active !== run) return fail('stale', 'The run was stopped.')
+        if (run.signal.aborted || active !== run) return fail('stale', STOPPED)
         const from = look?.count
         const shown = call.turn !== 'app'
         let refused = false
@@ -473,7 +499,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           run.reporter = options?.onProgress
           const alone = () => look?.count === count()
           run.check = () => {
-            if (run.signal.aborted) throw new AgentSurfaceError('stale', 'The run was stopped.')
+            if (run.signal.aborted) throw new AgentSurfaceError('stale', STOPPED)
             if (alone()) return
             refused = true
             throw new AgentSurfaceError('stale', 'The document changed.')
@@ -488,7 +514,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           const reads = entry.effect === 'read'
           if (!reads) run.check()
           const at = lookNow()
-          const result = await host.execute(structuredClone(call), run)
+          const result = await untilStopped(host.execute(structuredClone(call), run), run.signal)
           if (refused) return refuse()
           if (!reads && !result.isError) {
             run.refused = 0

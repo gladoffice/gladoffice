@@ -226,7 +226,8 @@ fn may_open_files_itself(bytes: &[u8], depth: u8) -> bool {
         return true;
     };
     // LibreOffice may read a part this directory leaves out, lists twice or names otherwise
-    if zip.validate_header_consistency().is_err() {
+    let timed = zip::ZipArchive::new(std::io::Cursor::new(with_directory_times(&mut zip, bytes)));
+    if !timed.is_ok_and(|mut timed| timed.validate_header_consistency().is_ok()) {
         return true;
     }
     (0..zip.len()).any(|at| {
@@ -239,6 +240,25 @@ fn may_open_files_itself(bytes: &[u8], depth: u8) -> bool {
         // an encrypted, damaged or huge part, or documents packed in documents without end
         !read.unwrap_or(false) || depth == 0 || may_open_files_itself(&part, depth - 1)
     })
+}
+/// The zip with the directory's times in its local headers: some programs write two, which says
+/// nothing about the parts, and the crate's check compares them with the rest.
+fn with_directory_times(zip: &mut zip::ZipArchive<std::io::Cursor<&[u8]>>, bytes: &[u8]) -> Vec<u8> {
+    let mut timed = bytes.to_vec();
+    for at in 0..zip.len() {
+        let Ok((local, listed)) = zip
+            .by_index_raw(at)
+            .map(|file| (file.header_start() as usize, file.central_header_start() as usize))
+        else {
+            continue;
+        };
+        let time = bytes.get(listed..).filter(|entry| entry.starts_with(b"PK\x01\x02")).and_then(|entry| entry.get(12..16));
+        let header = timed.get_mut(local..).filter(|entry| entry.starts_with(b"PK\x03\x04")).and_then(|entry| entry.get_mut(10..14));
+        if let (Some(time), Some(header)) = (time, header) {
+            header.copy_from_slice(time);
+        }
+    }
+    timed
 }
 const MAX_PART: u64 = 512 * 1024 * 1024;
 
