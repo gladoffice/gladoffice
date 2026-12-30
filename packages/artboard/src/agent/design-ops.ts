@@ -78,6 +78,8 @@ import { MAP_OP_SCHEMAS, applyMapOp } from './map-ops'
 import { MASTER_OP_SCHEMAS, applyMasterOp } from './master-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import { CODE_NOTES, CODE_OP_SCHEMAS, applyCodeOp } from './code-ops'
+import { FOLD_OP_SCHEMAS, applyFoldOp, foldSummary } from './fold-ops'
+import { foldAfter } from '../fold/fold'
 import * as more from './more-ops'
 import {
   beforeOp,
@@ -140,6 +142,9 @@ export interface PageSummary {
   decor?: Page['decor']
   post?: Page['post']
   height?: number
+  /** a folded page: its fold and its panels (leaflets.md) */
+  fold?: Page['fold']
+  panels?: Record<string, unknown>[]
   background: Fill
   backgroundPicture?: string
   transition?: Page['transition']
@@ -208,6 +213,7 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       ...(p.decor ? { decor: p.decor } : {}),
       ...(p.post ? { post: p.post } : {}),
       ...(p.height !== undefined ? { height: p.height } : {}),
+      ...foldSummary(doc, p),
       background: p.background,
       ...(p.backgroundImage ? { backgroundPicture: pictureSummary(p.backgroundImage) } : {}),
       ...(p.transition ? { transition: p.transition } : {}),
@@ -427,6 +433,7 @@ const OP_SCHEMAS = {
   ...more.MORE_OP_SCHEMAS,
   ...MASTER_OP_SCHEMAS,
   ...CODE_OP_SCHEMAS,
+  ...FOLD_OP_SCHEMAS,
 } as const
 
 type DesignOpName = keyof typeof OP_SCHEMAS
@@ -754,6 +761,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (op.name !== undefined) page.name = op.name
       setPageSemantics(page, resolveKind(doc), op)
       const at = op.after === undefined ? doc.pages.length : pageIndex(doc, op.after) + 1
+      foldAfter(page, doc.pages[at - 1])
       doc.pages.splice(at, 0, page)
       return {
         op: op.op,
@@ -824,6 +832,8 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (!parseColor(op.color))
         throw new OpError(`"${op.color}" is not a colour shades can be made from`)
       return { op: op.op, colors: addRamp(doc, op.color, op.steps) }
+    case 'setFold':
+      return applyFoldOp(doc, op)
     default:
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
       if (op.op in MODEL3D_OP_SCHEMAS) return applyModel3dOp(doc, op as never) as DesignOpRecord

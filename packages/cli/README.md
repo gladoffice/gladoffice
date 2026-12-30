@@ -450,7 +450,9 @@ Use `gladoffice guide design flyThrough` for the fly-through ops and
 
 `page` is a 0-based index or a page id; an op given an element `id` and a `page` the element
 is not on is refused with the element's look-alikes on that page, and `addPage` with
-`duplicate` returns `copies` (original id → copy id). `resizeDocument` sets the page size. `design check` runs
+`duplicate` returns `copies` (original id → copy id). `resizeDocument` sets the page size. `setFold` folds
+a design's pages as a leaflet (`roll`, `half`, `z`, `gate`, `accordion`, `cross`) and returns the
+panels to place content in, as `design read` lists them. `design check` runs
 the validator the GladOffice template library is held to (a font that is not a GladOffice font,
 such as a device font, text overflow and off-page elements are warnings), then the
 layout critic (overflow, overlap, contrast, small text, alignment, gaps, orphans,

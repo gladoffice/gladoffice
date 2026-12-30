@@ -104,7 +104,7 @@ export const DESIGN_OP_GROUPS = [
   },
   {
     name: 'pages',
-    summary: 'add, copy, remove, move, hide, roles, posts, notes, layout, background, size',
+    summary: 'add, copy, remove, move, hide, roles, posts, notes, layout, background, size, fold',
     ops: [
       'addPage',
       'setPage',
@@ -115,6 +115,7 @@ export const DESIGN_OP_GROUPS = [
       'setSlideLayout',
       'setBackground',
       'resizeDocument',
+      'setFold',
     ],
   },
   {

@@ -1099,6 +1099,8 @@ that page`). `addPage` with `duplicate` returns `copies`, each original element 
   custom size does (`design_apply resizeDocument changes the document and undo run
 restores it`; asked for a vertical 1080×1920 video the model said its tools could not
   change the size, 2026-11-13).
+  `setFold {type, direction?, panels?, page?, side?}` folds a design's pages as a leaflet and
+  returns each page's panels, which a read lists too ([leaflets.md](leaflets.md), Agents).
   The op schemas take plain colours only (fills, gradient stops, text and run colours).
   Optional rendering styles, picture fills and nested table/chart styles are checked
   too, before any edit is installed. Shape `setFill` replaces picture and pattern

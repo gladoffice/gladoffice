@@ -9103,6 +9103,65 @@
         },
         "group": "flyThrough"
       },
+      "setFold": {
+        "fields": {
+          "direction": {
+            "enum": [
+              "vertical",
+              "horizontal"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "panels": {
+            "items": {
+              "maximum": 100000,
+              "type": "number"
+            },
+            "maxItems": 12,
+            "minItems": 2,
+            "type": "array"
+          },
+          "side": {
+            "enum": [
+              "outside",
+              "inside"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "half",
+                  "roll",
+                  "z",
+                  "gate",
+                  "accordion",
+                  "cross"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          }
+        },
+        "group": "pages"
+      },
       "setFormControl": {
         "fields": {
           "id": {
