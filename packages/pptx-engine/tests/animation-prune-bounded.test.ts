@@ -63,6 +63,32 @@ describe('bounded timing cleanup (deep par nesting, many targets)', () => {
     expect(slide.bodySuffix).not.toContain('<p:timing>')
   })
 
+  it('keeps a sound of its own when the last animated shape goes', () => {
+    const sound =
+      '<p:audio><p:cMediaNode><p:cTn id="70"/><p:tgtEl><p:sndTgt r:embed="rId9" name="a.wav"/></p:tgtEl></p:cMediaNode></p:audio>'
+    for (const own of [
+      sound,
+      `<p:par><p:cTn id="60"><p:childTnLst>${sound}</p:childTnLst></p:cTn></p:par>`,
+    ])
+      for (const others of ['', effectPar(800, 7)]) {
+        const timing = timingOf(effectPar(900, 5) + others + own)
+        const slide = slideOf(`${timing}</p:sld>`)
+        expect(pruneTimingForSpids(slide, new Set([5]))).toBe(true)
+        expect(slide.bodySuffix).not.toContain('spid="5"')
+        expect(slide.bodySuffix).toContain(own)
+      }
+  })
+
+  it('prunes both branches of a compatibility block', () => {
+    const timing = timingOf(effectPar(900, 5) + effectPar(800, 7))
+    const slide = slideOf(
+      `<mc:AlternateContent><mc:Choice Requires="p14">${timing.replace('<p:timing>', '<p:timing xmlns:p14="u">')}</mc:Choice><mc:Fallback>${timing}</mc:Fallback></mc:AlternateContent></p:sld>`,
+    )
+    expect(pruneTimingForSpids(slide, new Set([5]))).toBe(true)
+    expect(slide.bodySuffix).not.toContain('spid="5"')
+    expect(slide.bodySuffix.match(/spid="7"/g)).toHaveLength(2)
+  })
+
   it('prunes every one of many targets in a single call', () => {
     const N = 300
     let body = effectPar(90_000, 99_999)
