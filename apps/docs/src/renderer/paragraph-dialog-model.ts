@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import type { StyleInfo } from '@gladoffice/docx-engine'
+import type { Block, StyleInfo } from '@gladoffice/docx-engine'
 import { closeHistory } from '@tiptap/pm/history'
 import { alignAttrFor, effectiveBidi } from '@gladoffice/docs-core/editor/direction'
 import type { Op } from '@gladoffice/docs-core/ai/ops'
@@ -67,30 +67,57 @@ export interface ParagraphDraft {
 export type ParagraphField =
   Exclude<keyof ParagraphDraft, 'flags' | 'spaceUnits' | 'chars'> | FlagKey
 
+/** the sides the file has in characters or lines, each with its twips there */
+function fileUnits({ format }: Block): ParaUnits {
+  const { charIndents: chars, linesInForce: lines } = format ?? {}
+  const first = format?.indentFirstLine ?? 0
+  const side = (hundredths: number | undefined, twips = 0) =>
+    hundredths ? ([hundredths, twips] as [number, number]) : undefined
+  return {
+    // w:leftChars leaves a hanging indent out, the field has it in
+    left: first < 0 ? undefined : side(chars?.left, format?.indentLeft),
+    right: side(chars?.right, format?.indentRight),
+    firstLine: side(chars?.firstLine, first),
+    hanging: side(chars?.hanging, -first),
+    before: side(lines?.before, format?.spaceBefore),
+    after: side(lines?.after, format?.spaceAfter),
+  }
+}
+
 /** the indent fields the paragraph holds in characters */
-function charsDraft(attrs: Record<string, unknown>): ParagraphDraft['chars'] {
-  const units = attrs.paraUnits as ParaUnits | null
+function charsDraft(attrs: Record<string, unknown>, units: ParaUnits): ParagraphDraft['chars'] {
   const first = Number(attrs.indentFirstLine) || 0
   const out: ParagraphDraft['chars'] = {}
-  if (units?.left && units.left[1] === Number(attrs.indentLeft))
-    out.indentLeft = units.left[0] / 100
-  if (units?.right && units.right[1] === Number(attrs.indentRight))
+  if (units.left && units.left[1] === Number(attrs.indentLeft)) out.indentLeft = units.left[0] / 100
+  if (units.right && units.right[1] === Number(attrs.indentRight))
     out.indentRight = units.right[0] / 100
-  if (units?.firstLine && units.firstLine[1] === first) out.special = units.firstLine[0] / 100
-  if (units?.hanging && units.hanging[1] === -first) out.special = units.hanging[0] / 100
+  if (units.firstLine && units.firstLine[1] === first) out.special = units.firstLine[0] / 100
+  if (units.hanging && units.hanging[1] === -first) out.special = units.hanging[0] / 100
   return out
 }
 
 /** a spacing side the paragraph holds in lines, as the field shows it */
-function spaceDraft(attrs: Record<string, unknown>, key: 'spaceBefore' | 'spaceAfter') {
-  const units = attrs.paraUnits as ParaUnits | null
-  const side = units?.[key === 'spaceBefore' ? 'before' : 'after']
+function spaceDraft(
+  attrs: Record<string, unknown>,
+  units: ParaUnits,
+  key: 'spaceBefore' | 'spaceAfter',
+) {
+  const side = units[key === 'spaceBefore' ? 'before' : 'after']
   return side && side[1] === Number(attrs[key])
     ? { value: side[0] / 100, unit: 'line' as const }
     : { value: (Number(attrs[key]) || 0) / 20, unit: 'pt' as const }
 }
-export function paragraphDraft(editor: Editor, styles?: Map<string, StyleInfo>): ParagraphDraft {
+/** `blocks` are the file's, for the units it has; not for a header's or note's editor. */
+export function paragraphDraft(
+  editor: Editor,
+  styles?: Map<string, StyleInfo>,
+  blocks?: Block[],
+): ParagraphDraft {
   const attrs = activeParaAttrs(editor)
+  const block = blocks?.find(({ docxIndex }) => docxIndex === attrs.docxIndex)
+  const units: ParaUnits = { ...(block && fileUnits(block)), ...(attrs.paraUnits as ParaUnits) }
+  const before = spaceDraft(attrs, units, 'spaceBefore')
+  const after = spaceDraft(attrs, units, 'spaceAfter')
   const style =
     (typeof attrs.styleId === 'string' && styles?.get(attrs.styleId)) ||
     (styles && [...styles.values()].find((item) => item.type === 'paragraph' && item.isDefault)) ||
@@ -102,13 +129,10 @@ export function paragraphDraft(editor: Editor, styles?: Map<string, StyleInfo>):
     indentLeft: Number(attrs.indentLeft) || 0,
     indentRight: Number(attrs.indentRight) || 0,
     special: specialFromFirstLine(attrs.indentFirstLine),
-    spaceBefore: spaceDraft(attrs, 'spaceBefore').value,
-    spaceAfter: spaceDraft(attrs, 'spaceAfter').value,
-    spaceUnits: {
-      spaceBefore: spaceDraft(attrs, 'spaceBefore').unit,
-      spaceAfter: spaceDraft(attrs, 'spaceAfter').unit,
-    },
-    chars: charsDraft(attrs),
+    spaceBefore: before.value,
+    spaceAfter: after.value,
+    spaceUnits: { spaceBefore: before.unit, spaceAfter: after.unit },
+    chars: charsDraft(attrs, units),
     flags: Object.fromEntries(
       FLAG_KEYS.map((key) => [key, resolvedFlag(attrs, key, style)]),
     ) as Record<FlagKey, boolean>,
