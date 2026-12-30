@@ -14,7 +14,9 @@ export const listsLeftOut = (zip: JSZip): boolean => cut.has(zip)
 
 export async function keepWholeLists(zip: JSZip): Promise<void> {
   const xml = await zip.file(PART)?.async('string')
-  if (!xml || /<\/(?:[\w.-]+:)?numbering\s*>|<(?:[\w.-]+:)?numbering\b[^>]*\/>/.test(xml)) return
+  // UTF-16 read as UTF-8 has a NUL beside every letter
+  if (!xml || xml.includes('\0')) return
+  if (/<\/(?:[\w.-]+:)?numbering\s*>|<(?:[\w.-]+:)?numbering\b[^>]*\/>/.test(xml)) return
   const head = /^[\s\S]*?<w:numbering\b[^>]*>/.exec(xml)?.[0] ?? `<w:numbering xmlns:w="${W}">`
   zip.file(PART, `${head}${(xml.match(LIST) ?? []).join('')}</w:numbering>`)
   cut.add(zip)

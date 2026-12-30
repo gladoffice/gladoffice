@@ -2,6 +2,7 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { buildBlankDocx, parseDocx, saveDocx } from '../../src/index'
+import { loadDocxZip } from '../../src/zip-load'
 
 const PART = 'word/numbering.xml'
 const read = async (bytes: Uint8Array, name: string) =>
@@ -34,6 +35,15 @@ describe('a list part that ends in the middle', () => {
     expect(none.numbering.size).toBe(0)
     expect(JSON.stringify(none.blocks)).toContain('item 2')
     expect((await parseDocx(await buildBlankDocx())).extras.listsLeftOut).toBeUndefined()
+  })
+
+  it('a list part in UTF-16 is not taken for a cut one', async () => {
+    const zip = await JSZip.loadAsync(await buildBlankDocx())
+    const xml = await zip.file(PART)!.async('string')
+    const utf16 = new Uint8Array(Buffer.from(`\ufeff${xml.replace(/utf-8/i, 'UTF-16')}`, 'utf16le'))
+    zip.file(PART, utf16)
+    const loaded = await loadDocxZip(await zip.generateAsync({ type: 'uint8array' }))
+    expect(await loaded.file(PART)!.async('uint8array')).toEqual(utf16)
   })
 
   it('a save writes a whole list part and keeps everything else', async () => {
