@@ -125,4 +125,5 @@ export default {
   scRedo: 'Wiederholen',
   searchCommands: 'Befehle suchen',
   regions: 'Zwischen der oberen Leiste und dem Editor wechseln',
+  statusBar: 'Statusleiste',
 } satisfies Strings

@@ -1574,8 +1574,7 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
       frames send their requests through the shell (ai.md, Keys stay in the shell).
     - Trusted Types do not stop this class: our `svelte-html` policy funnels the sinks and
       passes its input through (the XML and whole-document parses also go through it, so
-      it cannot sanitise them all); enforcement stays the Beta line (owner decision, 2026-11-24:
-      Report-Only in Alpha; TODO › Beta, Trusted Types enforcement).
+      it cannot sanitise them all). Enforcement (below) refuses the sinks that go round it.
   - **Connections narrowed at startup** (owner decision, 2026-11-13; security review).
     `_headers` keeps a broad `connect-src` (`'self' blob: https:` and local http): a static
     file cannot know the hosts a user adds. Every page of the app on the web (the shell
@@ -1637,29 +1636,23 @@ dev server`, `every page entry narrows connections before loading the app`), `pa
 added hosts`, `tells whether an address is allowed by a list of sources`), `packages/ai-web/tests/panel-hosts.test.ts` (`a custom endpoint on a host the
 page does not allow says to add it and reload`), Chromium `e2e/web/connect-meta.spec.ts`
       (`the page refuses an unlisted host and still reaches the provider`).
-  - **Trusted Types** (2026-11-12; Modern Web Guidance scan, TODO.md › Alpha). The plan has
-    four steps: (1) report, (2) collect, (3) one policy and fixed sinks, (4) enforce.
-    Steps 1 to 3 are done; step 4 waits for the collected runs.
-    - _Header (step 1)._ The `/*` rule of `_headers` sends
-      `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard default`,
-      with no report endpoint: violations show in the console. The names are the policies
-      the pages create, each once per document: `svelte-html` (ours, below),
-      `svelte-trusted-html` (Svelte 5.61's own, for its compiled templates:
-      `node_modules/svelte/src/internal/client/dom/reconciler.js`), `dompurify` (the shared
-      default DOMPurify instance of the Code & Text preview and of Mermaid) and
-      `ProseMirrorClipboard` (prosemirror-view's clipboard parser, Docs) and `default`
-      (step 4, below). No `'allow-duplicates'`. The enforced CSP does not carry the directive yet.
-      The present and embed frames (their own CSP) and the style, Help and docs sites (their
-      own plan: the style site still writes today's stylesheet with `document.write`,
-      styles-site.md) detach it with `! Content-Security-Policy-Report-Only`;
-      `check-web-build` asks the merged `/styles/*` rule for that line. The desktop app
-      gets nothing in this step: its `app://` headers carry the enforced CSP only; it takes
-      the enforced directive in step 4, after the web.
-      Acceptance: `reports Trusted Types violations for the named policies without
-enforcing them yet` (`apps/web/tests/static-headers.test.ts`).
+  - **Trusted Types** (2026-11-12; enforced 2026-12-30). Built in four steps: (1) report,
+    (2) collect, (3) one policy and fixed sinks, (4) enforce.
+    - _Header._ The enforced policy of the `/*` rule of `_headers` ends with
+      `require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard default tiptap univer-ui univer-docs-ui univer-sheets-ui modern-screenshot html2canvas`.
+      The names are the policies the pages create, each once per document:
+      `svelte-html` (ours, below), `svelte-trusted-html` (Svelte 5.61's own, for its
+      compiled templates), `dompurify` (DOMPurify's shared instance),
+      `ProseMirrorClipboard` (prosemirror-view's), `default` and the libraries' (step 4).
+      The desktop app's CSP has the same two directives (`desktopCsp`,
+      `apps/desktop/electron/serve.ts`). The style site takes neither: its own rule replaces
+      the app's policy (styles-site.md), and the content origin has its own headers.
+      Acceptance: `enforces Trusted Types with the named policies on every page`
+      (`apps/web/tests/static-headers.test.ts`), `the desktop CSP`
+      (`apps/desktop/electron/serve.test.ts`).
     - _Collector (step 2)._ `vite preview` applies `_headers`, so E2E consoles show the
       violations as they are. With `GLADOFFICE_TT_REPORT=<absolute file>` the preview also
-      adds `report-uri /__tt-report` to every Report-Only policy it sends and appends each
+      adds `report-uri /__tt-report` to every policy it sends and appends each
       POSTed report to that file as a JSON line (document, directive, blocked, source file,
       line, column, sample; `apps/web/config/tt-report.ts`, used only by the preview's
       `apps/web/config/production-preview-headers.ts`).
@@ -1749,282 +1742,46 @@ cannot add markup to the chart SVG`, `packages/pptx-artboard/tests/chart.test.ts
       Not sinks: `new Function` in `apps/pdf/src/engine/forms/sandbox.ts` runs inside
       QuickJS-WASM; `shells.ts` and `embed.ts` build markup strings for exported files.
 
-    - _Step 4, enforce._ Preconditions: a collected Chromium run (above) whose remaining
-      reports are only the known ones listed here, then E2E consoles clean in all three
-      browsers. Known remaining: Vite's worker constructors pass a URL, which the bundler
-      writes (wrapping the `new URL(…)` stops Vite from bundling the worker), and the
-      libraries in group (c). For their script URLs there is a narrowly scoped `default`
-      policy (security review 2026-11-13): `createScriptURL` only, same origin and `blob:`
-      as `trustedScriptUrl`, anything else refused; no `createHTML` and no `createScript`,
-      so every HTML sink still needs a named policy and no script text is made trusted.
-      `installDefaultPolicy` (`@gladoffice/platform/trusted-types`) creates it once per
-      document or worker; `@gladoffice/platform/trusted-types-default` is the first import
-      of each page entry (`main.ts`, `editor-runtime.ts`) and of the
-      PDF office converter's worker, which starts OCR and raster workers of its own, before
-      any module can start a worker. Acceptance: `the default policy takes script URLs from the page
-origin or blob: only, and no HTML or script` (`packages/platform/tests/trusted-types.test.ts`),
-      `each page entry installs the default Trusted Types policy before anything else runs`
-      (`apps/web/tests/static-headers.test.ts`). A worker whose code is not ours
-      has no default policy: tesseract.js's `importScripts` in its blob worker reports under
-      that worker's own copy of the header. tiptap's
-      `injectCSS` would write its stylesheet with `innerHTML`: every editor sets
-      `injectCSS: false` and Docs loads the same rules as `apps/docs/src/renderer/tiptap.css`
-      (`no tiptap editor writes its own stylesheet; Docs ships it as a file`,
-      `packages/platform/tests/trusted-sinks.test.ts`). Then the directive moves into the enforced
-      CSP (the test above changes visibly) and into the desktop app's CSP; the style site
-      and the present and embed frames get their own plans.
+    - _Step 4, enforce._ What the inventory above leaves meets one of these:
 
-  `check-web-build` fails when `dist`, `dist-styles`, `dist-help` or `dist-docs` (99,000 files each), `dist-tmpl`, `dist-img` (and each further
-  `dist-img<N>`), `dist-font`, `dist-styles-thumb` or `dist-styles-preview` (20,000 each) exceeds its limit
-  (`tools/tests/check-web-build.test.mjs`: `a site over the host's file limits fails the
-build check`). A build without the template, picture or font site keeps those files in
-  `dist/templates/`, `dist/templates/img/` and `dist/fonts/`; the check then counts each
-  of these folders as the site it stands for (a file counts for the deepest of them;
-  `dist/templates/img/` as each picture site, split by name as the deploy splits it),
-  and `dist` without them as the main site, so a local build checks the same limits a
-  deploy meets (`a local build counts its templates, pictures and fonts folders as their
-own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when it is built
-  without its thumbnail and preview sites, count the same way (styles-site.md, File count).
+      1. The `default` policy (`installDefaultPolicy`; the browser calls it for a plain
+         string). Script URLs: same origin and `blob:`, as `trustedScriptUrl`; Vite's worker
+         constructors need it, as wrapping their `new URL(…)` stops the bundler. HTML: a
+         string without `<` is text and passes (a library that clears a node or decodes
+         entities); markup is refused, unless a library's cleaner was set in this document.
+         Only Mermaid sets one (`cleanLibraryHtml`, DOMPurify), as it loads. No
+         `createScript`: no script text is ever trusted. It exists once per document or
+         worker: `@gladoffice/platform/trusted-types-default` is the first import of each page
+         entry, of the PDF office converter's worker and of the video worker, and
+         `installDefaultPolicy` runs before ONNX Runtime and the 3D decoders start their
+         workers, which they also do inside a worker of ours.
+      2. A small policy of the library's own, in a patch (`patches/`): prosemirror-view, which has
+         one but would ask `default` first and paste nothing, tiptap, Univer's `ui`, `docs-ui` and `sheets-ui`, modern-screenshot and html2canvas.
+         Each passes its input and is used only where the text is parsed into an inert
+         document, was sanitised just before, or is a constant. Any other sink of theirs is
+         refused. An update of the library makes the patch again.
+      3. `trustedHtml` in the vendored foliate-js.
+      4. Workers and frames whose code is not ours, each with a `default` policy that names its
+         files: tesseract.js starts through a blob worker that may import only its worker and
+         core script; the converter's frame may load only `soffice.js`, and LibreOffice's
+         threads only `convert.js` (the build writes that policy into `soffice.js`).
 
-- **Fonts.** GladOffice fonts are self-hosted and served from our own domain; device
-  fonts make no request. One catalogue, loader and picker serve every editor
-  ([fonts.md](fonts.md)). A family is loaded when it is first used. Browsers get every
-  font as WOFF2: the hosted fonts are WOFF2, and the metric-compatible faces bundled in
-  the app (Carlito GO, Caladea, Liberation) draw from WOFF2 siblings of their TrueType
-  files, which only the PDF exports fetch (2026-11-10; fonts.md, Bundled
-  metric-compatible faces). PDF.js's own standard fonts and the PDF editor's font
-  programs stay as PDF.js and the editor read them.
-- **Pictures are WebP** (owner decision, 2026-11-10). Every raster picture GladOffice ships
-  or serves is WebP: the template and library pictures (and their thumbnails), the style
-  site's thumbnails and heroes, the README screenshots; their generators write WebP
-  (`packages/templates/tools/images/`, `apps/styles-site/scripts/render.mjs`). Exceptions,
-  each listed in `RASTER_EXCEPTIONS` (`tools/check-web-build.mjs`): icons, logos and line
-  art are SVG; the app icons stay PNG or ICO (`favicon.ico`, `apple-touch-icon.png`, the
-  manifest's `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`, and outside the
-  web build the desktop, Android and browser-extension icons); the share pictures that
-  link previews read stay JPEG or PNG (`og-image.png`, the style pages'
-  `styles/preview/share/*.jpg`); the picture library's pixel pictures stay PNG and APNG at
-  their native grid size (`img<N>-pixel-<asset id>.png`; owner decision, 2026-12-04;
-  `packages/templates/IMAGES.md`, section 11c). A picture that goes into an exported file becomes JPEG or
-  PNG as it is exported (Office compatibility on save, above). The picture sources in
-  `packages/templates/assets/src/` stay lossless PNG and are never published. Pictures
-  inside a third-party bundle (data URLs in a dependency's code) are not ours to change.
-  Checked by `tools/check-web-build.mjs` over `dist` and every site built beside it;
-  acceptance: `a raster picture that is not WebP fails the build check, except app icons,
-share pictures and pixel pictures` (`tools/tests/check-web-build.test.mjs`).
-- **Style site** (owner decisions, 2026-10-28; moved 2026-10-31; its own Worker 2026-11-13).
-  `https://gladoffice.com/styles/`, a static-assets Worker of its own on the `/styles` routes
-  of the one domain (Hosting, above): `bun run build:styles-site`
-  builds it into `dist-styles/styles/` (template thumbnails into `dist-styles-thumb/` for
-  `thumb0.gladoffice.com` when `GLADOFFICE_STYLES_THUMBS_URL` is set, the live website
-  previews in each of their languages into `dist-styles-preview/` for
-  `preview0.gladoffice.com` when `GLADOFFICE_STYLES_PREVIEWS_URL` is set), which deploys
-  as it is (`wrangler.styles.toml`); `dist/sitemap.xml` lists its sitemaps
-  (`tools/sitemap-index.mjs`, run by `bun run build:site`). `check-web-build` counts
-  `dist-styles/` against its own Worker's 99,000 files.
-  Cloudflare setup and actual deployment remain with the owner. The app's service
-  worker leaves `/styles/` alone. A static page for every style in all 21 languages,
-  wearing the main site's top bar, its pictures from the
-  picture sites and its fonts from the font site, linking into the app with same-origin deep
-  links (shell.md, Deep links). [styles-site.md](styles-site.md).
-- **Fonts site** (decided 2026-10-15). The GladOffice fonts are about 12,400 files
-  (unicode-range WOFF2 slices, a `faces.json` and a license per family, and
-  `manifest.json`). They have a site of their own (decided when the main site was a Pages
-  project of 20,000 files, and kept by the hosting decision, above): the deployed build
-  serves them from `https://font0.gladoffice.com/`, numbered like the
-  template sites (`font.` stays free for a future web page). It works like the
-  template site (Templates, below):
-  - `bun run build:web` with `GLADOFFICE_FONTS_URL` set writes `packages/fonts/hosted/`
-    as it is to `dist-font/` (`<slug>/<file>`, `manifest.json`) with a `_headers` file:
-    every file `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy:
-cross-origin`; the WOFF2 files, named by their content hash, `Cache-Control: public,
-max-age=31536000, immutable`; the JSON, CSS and zip files `no-cache` (revalidated by ETag:
-    their names are fixed). CORP was `same-site` until 2026-11-02; a style prompt's
-    `font.css` is linked from any site, and a stylesheet link is a no-cors request that
-    `same-site` refuses (Chromium: `ERR_BLOCKED_BY_RESPONSE.NotSameSite`). The fonts were
-    already public through CORS, so nothing else changes. The rules for
-    `Cache-Control` do not overlap, because a host that joins the values of rules
-    matching the same path would join them. Font files are public data. The fonts are
-    then not in `dist` at all: no `fonts/` folder and no hosted file under `assets/`.
-  - Stylesheets and downloads (2026-11-02; stylepick.md 8.1, Fonts). The build adds to
-    every family's folder a `font.css`: one `@font-face` per hosted file from `faces.json`
-    (`fontFaceRule`, `packages/fonts/src/face-rule.ts`, the loader's own rules: family
-    name, weight or weight range, style, stretch, `unicode-range`, `font-display: swap`),
-    with absolute URLs on the font site (`GLADOFFICE_FONTS_URL`); and a download per face
-    (owner decision, 2026-11-03), `<slug>-<face>.zip`, the face named by its weight or
-    weight range and `-italic` for an italic face (`faceKey`, `face-rule.ts`: `400`,
-    `100-900`, `400-italic`), holding that face's WOFF2 slices, the licence and a
-    `font-<face>.css` with relative URLs (stored, not compressed: WOFF2 is compressed
-    already; fixed dates, so a zip is the same every build in every time zone: the desktop
-    app's pinned list has its own build's zips). The zips of one family unzip
-    into the same folder: each face's stylesheet has its own name, and the licence is the
-    same file in each. Until 2026-11-03 a family had one `<slug>.zip`; GladOffice WenKai GB
-    (2 weights × 608 slices) made 25,470,419 bytes, 0.7 MB under the 25 MiB file limit,
-    so the downloads are per face. Without a font site, `dist/fonts/` gets the relative
-    `font.css` only, no zips. On 2026-11-03 that is 17,151 files on the font site for 408
-    families (687 zips; under the 20,000 limit); the largest zip, Chiron Hei HK 200–900,
-    is 17,971,848 bytes. `check-web-build` checks every family's `font.css`, a zip for
-    every face of its `faces.json` and no family zip, and their URLs
-    (`fontStylesheetErrors`; `tools/tests/check-web-build.test.mjs`: `every family's
-font.css and face zips are on the font site, with URLs under it`). Unit:
-    `apps/web/tests/font-site.test.ts` (`writes a family's font.css from its faces,
-absolute on the font site or relative`, `zips each face's files, licence and a relative
-font-<face>.css, the same every time`, `a zip carries the same date in every time zone`,
-    `names a face by its weight or weight range and style`). Chromium (`e2e/web/font-css.spec.ts`, its own servers on
-    4651 and 4652, no app): `a page linking the font site's font.css draws in the font`,
-    `a page serving a family's unzipped face downloads draws in the font`.
-  - Further sites (owner decision, 2026-11-19; `font0` then had 17,156 files, 85.8 %, and one
-    CJK family with its weights costs 700 to 1,300). As with pictures, a family's site is
-    given by its slug alone (`fontSite`, `packages/fonts/src/sites.mjs`): a slug that starts
-    with `font<N>-` (N ≥ 1) is on site N, `font<N>.gladoffice.com`; every other family is on
-    `font0`, so no family moves and no table is needed. New families go to `font1`
-    (`NEW_FONT_SITE`): `packages/templates/tools/fonts/fetch.mjs` names a family it has not
-    hosted before `newFontSlug(<slug>)`, `font1-<slug>`, and `packages/fonts/tools/slice.py`
-    does the same (`hosted_slug`); a family already in `manifest.json` keeps its folder.
-    `GLADOFFICE_FONTS_URL` lists the sites in order, comma-separated
-    (`https://font0.gladoffice.com/,https://font1.gladoffice.com/`); the build writes site N
-    to `dist-font<N>/` (site 0 to `dist-font/`, with `manifest.json`), each family's
-    `font.css` and zips with URLs on its own site, the same `_headers` on every site, and every
-    site to the main site's `font-src` and `connect-src`; a build fails when a family's site is
-    not listed (`writeFontSites`, `apps/web/config/font-site.ts`). One entry, such as a
-    build's own `fonts/` folder, serves every family. `fontFileUrl(slug, file)` picks the
-    family's site, the service worker keeps every font site in its font cache, and the style
-    and Help sites fill their `{FONTS}` placeholders per family (`withFontSites`); a style
-    prompt names each family's stylesheet and downloads on its own site (`FONT_SITES`,
-    `packages/stylepick/src/prompt/style-prompt.ts`). The desktop and mobile apps name both
-    sites. The first `font1-` family is Fusion Pixel 12px (`font1-fusionpixel12px`, 2026-11-19;
-    fonts.md, The pixel Chinese family).
-    When `font1` nears 20,000 files, raise `NEW_FONT_SITE` and open `font2` the same way.
-    Acceptance: `a family's slug gives its font site` (`packages/fonts/tests/urls.test.ts`),
-    `puts each family on the font site its slug gives` (`apps/web/tests/font-site.test.ts`),
-    `keeps every font site in the font cache` (`apps/web/tests/service-worker-cache.test.ts`),
-    `every family's font.css and face zips are on the font site, with URLs under it`
-    (`tools/tests/check-web-build.test.mjs`, with a second site), and
-    `test_a_new_family_goes_on_the_open_font_site` (`packages/fonts/tools/test_slice.py`).
-  - Browsers load a cross-origin `@font-face` source only with CORS (Chromium and
-    Firefox refuse it without `Access-Control-Allow-Origin`; tested 2026-10-15 in all
-    three engines), and `fetch()` of font bytes (PDF subsets, export embedding,
-    printing) needs it everywhere. The main site's CSP adds the font origin to
-    `font-src` and to `connect-src` (which already allows `https:`).
-  - Without the variable (local and CI builds, E2E) the build writes
-    the same files to `dist/fonts/` (no `_headers` of its own) and the app loads them
-    from there exactly as from the font site, relative to the page. The desktop and
-    mobile apps set it and load fonts from the font site on use
-    ([desktop.md](desktop.md#what-the-app-carries), owner decision 2026-11-10); the CLI reads
-    `packages/fonts/hosted/` from disk. No build turns font files into modules or
-    hashed assets: their names are already content hashes, and a table of 12,000
-    asset URLs slowed every build and test. Only `manifest.json`, the catalogue, is
-    imported. Dev servers and unit tests read the package's own files
-    (`packages/fonts/hosted/`, through the dev server's `/@fs/` paths).
-    `check-web-build` fails when a chunk holds a hosted font file other than
-    `manifest.json`, when a build with the variable has fonts in `dist` or no
-    `dist-font/_headers`, and when a build without it has no `dist/fonts/`
-    (`tools/tests/check-web-build.test.mjs`: `font files in the main site fail a build
-with a font site`, `font files in a chunk fail the build check`).
-  - `fontFileUrl(slug, file)` (`packages/fonts/src/urls.ts`) is the one place that
-    turns a hosted file into a URL; the loader, the export embedding, `sfntBytes`
-    (the PDF editor's and every PDF export's subsets), the picker's previews and
-    Sheets printing all go through it (`fonts load from the font base URL`,
-    `packages/fonts/tests/urls.test.ts`).
-  - The service worker answers font-site requests, and `fonts/` requests on its own
-    origin, from an unversioned cache, `gladoffice-fonts`, so a font used once draws
-    again offline and across releases. A WOFF2 file never changes, so a cached one
-    answers without a request; other files (`faces.json`) come from the network
-    first and from the cache offline. Only successful CORS or same-origin responses
-    are kept, never opaque ones (`apps/web/tests/service-worker-cache.test.ts`:
-    `keeps font-site fonts in the font cache and serves them offline`, `never keeps an
-opaque font response`). The files under `dist/fonts/` are not in its precache or
-    asset list.
-  - The third-party notices list every hosted family the build serves, from either
-    site (`tools/web-notices/tests/generator.test.mjs`: `fonts served from the font
-site are listed in the notices`).
-  - The math font, STIX Two Math, is a hosted family like the others (one whole WOFF2,
-    `stixtwomath/`; fonts.md, The math font). Docs declares it only for a document with
-    an equation, so it costs nothing elsewhere.
-  - Deploy the font site before the main site, with the template sites. A family the
-    main site's catalogue names must already be there.
-  - Local runs: `node tools/serve-static.mjs dist-font 4176` serves the font site with
-    its `_headers`, a third origin of the same site as `127.0.0.1:4174`.
-  - Acceptance (`e2e/web/font-site.spec.ts`; with `GLADOFFICE_TEST_FONTS_URL` it checks
-    the font site, without it the main site's `fonts/`): `the font site serves fonts to
-the main site` (font site only), `a GladOffice font loads from the font site`,
-    `a font used once draws again offline`, `a PDF export embeds subsets of fonts from
-the font site`. Unit: `apps/web/tests/font-site.test.ts` (`writes the font site with
-public headers`, `writes the main site's fonts folder without headers of its own`,
-    `allows the font site in the main site's CSP`).
-- **Templates** (decided 2026-10-13). Thousands of templates and their pictures would
-  push the main site past the file limit, so the deployed build serves them from a
-  template site on a subdomain of our own domain, `https://tmpl0.gladoffice.com/`.
-  Subdomains of this kind carry a number (`tmpl0`, `tmpl1`, ...) so that `tmpl.` stays
-  free for a future web page (decided 2026-10-15):
-  - `bun run build:web` with `GLADOFFICE_TEMPLATES_URL` set writes the template site to
-    `dist-tmpl/`: every template in its shard, `template/<xxx>.json` (Template shards,
-    below), `img/<name>` for every picture (unless
-    a picture site serves them, Pictures site below), the template text translations packed per language (`translations/<lang>/<xx>.json`,
-    256 shards a language; template-semantics.md, Translations) and a
-    `_headers` file (`Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy:
-cross-origin`, `Cache-Control: no-cache`). Templates are public data. CORP was `same-site`
-    until 2026-11-06 (owner decision): a picture drawn as a CSS `background-image` is a
-    no-cors load, which `same-site` refuses between origins that are not one site (locally
-    127.0.0.1:4174 and :4175; Chromium: `ERR_BLOCKED_BY_RESPONSE.NotSameSite`), and
-    `cross-origin`, as on the font site, also lets pages of other sites show them. The main site's
-    CSP adds the template origin to `img-src` when the pictures are there (not with a
-    picture site), and the template origin and the music library's to `connect-src`
-    (`lets the main site fetch from the template and music origins`), so `connect-src`
-    names every site of ours the app fetches from (security review 2026-11-13).
-    The template JSON files and pictures are then not in `dist` at all.
-  - Without the variable (local and CI builds, E2E) `bun run build:web`
-    writes the same files into the main site, `dist/templates/` (no `_headers` of its
-    own), and the app fetches them from there exactly as from a template site, relative
-    to the page. No build turns templates, pictures or translation shards into modules:
-    bundling them as JavaScript peaked at about 11.5 GB of memory. With files, both
-    builds peaked at about 6.8 GB under the then default 8 GB heap of
-    `apps/web/scripts/build.mjs` (2026-10-15); what the build's memory is made of since,
-    and what brought it back under 8 GB, is the next item. A CI runner with 16 GB of memory
-    fits it. `check-web-build` fails when a chunk of either build holds template
-    content (`tools/tests/check-web-build.test.mjs`: `template content in a chunk fails
-the build check`), and when a build without the variable has no `dist/templates/`. Only the deploy build sets the variable. A `dist` without it or
-    `GLADOFFICE_FONTS_URL` has about 25,200 files (2026-10-15: 1,174 of the app, 11,674
-    templates, 12,360 fonts), over the host's limit and not meant to be deployed; the
-    deploy build's `dist` has 1,174, `dist-tmpl` 11,675 and `dist-font` 12,361.
-  - Build memory (measured 2026-11-28 with `tools/build-memory`, README there): Rollup keeps
-    the syntax tree of every module it loads until the files are written, so the peak is the
-    module graph plus what writing adds, and what the build loads is what it costs (about
-    5 GiB of live heap for 100 M characters of code). The build of `fix/b39-integration`
-    (`a9dc1c4dfc`) loaded 43,192 modules (192 M characters: 5.95 GiB live after loading,
-    6.6 GiB of heap in use when rendering ended; the 39 worker bundles are 5,000 more modules,
-    held only while each builds) and peaked at 8,753,584 KB resident (8.35 GiB) as it began
-    to write the files. Nothing needed bisecting: four things were loaded for nothing or held at
-    once, each fixed where the build reads it, and the output is byte for byte the same
-    (the version hash and the module lists in `gladoffice-build.json` and the whole of
-    `check-web-build`'s output are identical).
-    (1) The dev-only template loaders: `picture-library.ts` ended two `if` branches of the
-    build constant in a `return`, and esbuild's define pass drops a dead ternary or `else`
-    branch but not what follows a `return`, so every build loaded `catalog-bundled.ts` and
-    with it the 399 catalog, search and library JSON files as `?raw` modules (55 M
-    characters, 0.26 GiB), then dropped them. Acceptance, in
-    `packages/templates/src/dev-loaders.test.ts`:
-    `a build leaves no import of the dev-only template loaders`.
-    (2) `ownLucideIcons` gave each of 12 packages a copy of the whole lucide barrel (1,869 icon
-    modules each, 22,500 together) for the 20 to 300 icons it uses: the copy now holds the
-    icons the package's sources import by name (a package that imports more than names keeps
-    the whole barrel). Acceptance, in `apps/web/tests/own-lucide-icons.test.ts`:
-    `keeps exactly the requested icon exports in barrel order and preserves the helpers`,
-    `every owner imports only values available in the installed Lucide barrel`.
-    (3) The barrel of `@fluentui/react-icons` loads 30 chunks of sized icons (13 M characters)
-    that Sheets' icon catalog never imports: `fluentIconsWithoutSizes` leaves them out
-    (`apps/web/tests/fluent-icons-without-sizes.test.ts`). Together (2) and (3) are 0.63 GiB.
-    (4) Vite's size table gzipped every chunk and asset at once as the files were written
-    (about 0.4 GiB more at the peak): `build.reportCompressedSize` is off, and
-    `config/static-output.ts` measures the sizes it needs.
-    After: 22,602 modules (110 M characters, 5.06 GiB live after loading) and a peak of
-    7,304,808 KB resident (6.97 GiB), 1.38 GiB less, at an 8 GiB heap; with its esbuild
-    child 7.44 GiB. `GLADOFFICE_BUILD_HEAP_MB` defaults to 8 GiB again (12 GiB from
-    2026-11-26 to 2026-11-28). The next such group shows in `modules.json` of a
-    `BM_STOP=buildEnd` run of the harness.
-  - Dev servers and unit tests have no `dist`: there `loadTemplate` reads the package's
-    own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
-    loads one template at a time. The CLI reads the template folder from disk.
+      tiptap's `injectCSS` would write its stylesheet with `innerHTML`: every editor sets
+      `injectCSS: false` and Docs loads the same rules as `apps/docs/src/renderer/tiptap.css`.
+      Known and accepted: Mermaid's icon library asks for a policy of its own (`iconify`), is
+      refused and goes on without it; modern-screenshot does not copy an outside SVG's
+      `<defs>`. `{@html}` values are still only funnelled, not sanitised.
+      Acceptance: `the default policy takes script URLs from the page origin or blob: only, and
+no markup or script` (`packages/platform/tests/trusted-types.test.ts`), `each page entry
+installs the default Trusted Types policy before anything else runs`
+      (`apps/web/tests/static-headers.test.ts`), `the worker may load tesseract.js and its core,
+and no other script` (`packages/ocr/tests/worker-options.test.ts`), `LibreOffice's glue
+looks up the page's address and no other global` (`apps/web/tests/convert-files.test.ts`),
+      `no tiptap editor writes its own stylesheet; Docs ships it as a file`
+      (`packages/platform/tests/trusted-sinks.test.ts`), `formatted text is pasted under the
+default policy, which refuses markup` (`packages/docs-core/tests/paste-trusted-types.test.ts`);
+      every E2E suite runs under the header.
+
   - **Motion previews** (owner decision, 2026-11-20). Every video template (categories
     `video`, `mobile-video` and `social-story`) has two data files, made by
     `node packages/templates/tools/motion-previews.mjs <id…> | --all` (a new video template

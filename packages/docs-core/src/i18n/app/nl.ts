@@ -579,6 +579,7 @@ export const nl = {
   appExportEpubCanceled: 'EPUB-export geannuleerd',
   appExportEpubFailed: 'EPUB-export mislukt: {error}',
   appScRegions: 'Wisselen tussen de bovenbalk en de editor',
+  appScStatusBar: 'Statusbalk',
   appDocPropsMenu: 'Documenteigenschappen…',
   appDocPropsTitle: 'Documenteigenschappen',
   appFontEmbedOn: 'Lettertypen insluiten',

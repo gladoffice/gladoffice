@@ -125,4 +125,5 @@ export default {
   scRedo: 'Ripeti',
   searchCommands: 'Cerca comandi',
   regions: 'Sposta il focus tra la barra superiore e l’editor',
+  statusBar: 'Barra di stato',
 } satisfies Strings

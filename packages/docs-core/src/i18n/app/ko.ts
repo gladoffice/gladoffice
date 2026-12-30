@@ -585,6 +585,7 @@ export const ko = {
   appExportEpubCanceled: 'EPUB 내보내기를 취소했습니다',
   appExportEpubFailed: 'EPUB 내보내기 실패: {error}',
   appScRegions: '상단 표시줄과 편집기 사이에서 포커스 이동',
+  appScStatusBar: '상태 표시줄',
   appDocPropsMenu: '문서 속성…',
   appDocPropsTitle: '문서 속성',
   appFontEmbedOn: '글꼴 포함',

@@ -1,3 +1,5 @@
+// Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 const debounce = (f, wait, immediate) => {
@@ -451,7 +453,7 @@ export class Paginator extends HTMLElement {
     #lastVisibleRange
     constructor() {
         super()
-        this.#root.innerHTML = `<style>
+        this.#root.innerHTML = trustedHtml(`<style>
         :host {
             display: block;
             container-type: size;
@@ -547,7 +549,7 @@ export class Paginator extends HTMLElement {
             <div id="container"></div>
             <div id="footer"></div>
         </div>
-        `
+        `)
 
         this.#top = this.#root.getElementById('top')
         this.#background = this.#root.getElementById('background')

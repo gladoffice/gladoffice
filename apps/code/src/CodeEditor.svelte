@@ -690,7 +690,7 @@
       </div>
     {/if}
   </div>
-  <div class="code-status">
+  <div class="code-status" data-status-bar>
     {#if failure}
       <!-- docs/spec/quality.md, Bug reports -->
       {@const failed = failure}

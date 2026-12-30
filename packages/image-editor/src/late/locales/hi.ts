@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'AI मॉडल से किसी वस्तु या दाग़ को हटाएँ।',
   searchCommands: 'कमांड खोजें',
   regions: 'ऊपरी बार और एडिटर के बीच जाएँ',
+  statusBar: 'स्टेटस बार',
   fontOnDevice: 'इस डिवाइस पर',
   fontGladOffice: 'GladOffice फ़ॉन्ट',
   fontInDocument: 'इस दस्तावेज़ में',

@@ -19,7 +19,7 @@ import {
 import { readKeyCustomizations } from './key-customizations'
 import { ommlFragmentsOf, ommlToMathML } from '@gladoffice/math-latex'
 import { ommlEndsWithBreak } from './math'
-import { isMathTypeProgId, oleBytesToOmml } from './mtef'
+import { isMathTypeProgId, oleBytesToOmml } from './glad/ole-equations'
 import { equationNumberFields, mayHaveMathTypeNumbering } from './equation-number-fields'
 import { readMathPr, type MathLimits, type MathPr } from './math-pr'
 import { splitXmlChildren } from './generate'
@@ -368,7 +368,6 @@ import { placeByKeyword, placeWrappingBox } from './glad/box-position'
 import { changesOutsideBody } from './glad/changes-outside'
 import { inlineComputedFieldResults } from './glad/computed-fields'
 import { diagramFrames } from './glad/diagram-frames'
-import { diagramOutline } from './glad/diagram-parts'
 import { canvasBackgroundBox, cellAnchoredRuns } from './glad/drawing-canvas'
 import { sideWrapOf } from './glad/drawing-side-wrap'
 import { resolveLineSpacing, spacingLinesOf } from './glad/para-units'
@@ -1978,7 +1977,9 @@ async function buildBlockOf(
       // the save swaps one diagram's parts and keeps the rest of the paragraph as it was, so an
       // outline to edit is offered only where the diagram is the paragraph's one drawing
       if (diagramDisplay && topLevelDrawings(detect).length === 1) {
-        const outline = await diagramOutline(
+        // loaded for a document with SmartArt; one that cannot be fetched stays a drawing
+        const parts = await import('./glad/diagram-parts').catch(() => null)
+        const outline = await parts?.diagramOutline(
           detect,
           ctx.zip,
           (rId) => relPartPath(ctx, rId),

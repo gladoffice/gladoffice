@@ -120,4 +120,5 @@ export default {
   scRedo: '重做',
   searchCommands: '搜索命令',
   regions: '在顶栏与编辑器之间切换焦点',
+  statusBar: '状态栏',
 } satisfies Strings

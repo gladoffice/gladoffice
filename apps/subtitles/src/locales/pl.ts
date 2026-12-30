@@ -125,4 +125,5 @@ export default {
   scRedo: 'Ponów',
   searchCommands: 'Szukaj poleceń',
   regions: 'Przełącz się między górnym paskiem a edytorem',
+  statusBar: 'Pasek stanu',
 } satisfies Strings

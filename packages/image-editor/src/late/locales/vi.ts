@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Xóa vật thể hoặc khuyết điểm bằng mô hình AI.',
   searchCommands: 'Tìm lệnh',
   regions: 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
+  statusBar: 'Thanh trạng thái',
   fontOnDevice: 'Trên thiết bị này',
   fontGladOffice: 'Phông chữ GladOffice',
   fontInDocument: 'Trong tài liệu này',

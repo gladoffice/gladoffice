@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Remove objetos ou imperfeições com um modelo de IA.',
   searchCommands: 'Buscar comandos',
   regions: 'Alternar o foco entre a barra superior e o editor',
+  statusBar: 'Barra de status',
   fontOnDevice: 'Neste dispositivo',
   fontGladOffice: 'Fontes do GladOffice',
   fontInDocument: 'Neste documento',

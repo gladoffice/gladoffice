@@ -106,7 +106,7 @@
   )
 </script>
 
-<div class="status-bar" role="group" aria-label={t('Status bar')}>
+<div class="status-bar" data-status-bar role="group" aria-label={t('Status bar')}>
   <!-- its text is the canvas's name too -->
   <button
     id="artboard-page-number"

@@ -28,6 +28,7 @@ export default {
   aiFillHintInApp: 'AI 모델로 물체나 잡티를 제거합니다.',
   searchCommands: '명령 검색',
   regions: '상단 표시줄과 편집기 사이에서 포커스 이동',
+  statusBar: '상태 표시줄',
   fontOnDevice: '이 기기',
   fontGladOffice: 'GladOffice 글꼴',
   fontInDocument: '이 문서',

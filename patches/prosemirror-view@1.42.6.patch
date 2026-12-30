@@ -1,0 +1,18 @@
+diff --git a/dist/index.js b/dist/index.js
+index dc0d117..afbe7a8 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -3040,11 +3040,8 @@ function maybeWrapTrusted(html) {
+     // innerHTML, even on a detached document. This wraps the string in
+     // a way that makes the browser allow us to use its parser again.
+     if (!_policy) {
+-        if (_policy = trustedTypes.defaultPolicy)
+-            try {
+-                return _policy.createHTML(html);
+-            }
+-            catch (_a) { }
++        // Modified by GladOffice: never the page's `default` policy, which refuses markup and would
++        // make every formatted paste an empty one (docs/spec/architecture.md, Trusted Types)
+         _policy = trustedTypes.createPolicy("ProseMirrorClipboard", { createHTML: (s) => s });
+     }
+     return _policy.createHTML(html);

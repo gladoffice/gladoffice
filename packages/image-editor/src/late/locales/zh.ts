@@ -28,6 +28,7 @@ export default {
   aiFillHintInApp: '用AI模型去除物体或瑕疵。',
   searchCommands: '搜索命令',
   regions: '在顶栏与编辑器之间切换焦点',
+  statusBar: '状态栏',
   fontOnDevice: '此设备上',
   fontGladOffice: 'GladOffice字体',
   fontInDocument: '此文档中',

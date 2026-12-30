@@ -21,6 +21,7 @@ export const en = {
   appScClearPara: 'Clear Paragraph Formatting',
   // F6, the shell's key between the top bar and the editor (docs/spec/accessibility.md)
   appScRegions: 'Move between the top bar and the editor',
+  appScStatusBar: 'Status bar',
   appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Hanging Indent',
   appScHangingIndentOff: 'Remove Hanging Indent',

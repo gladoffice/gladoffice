@@ -9,6 +9,7 @@
 import type { WebGLRenderer } from 'three'
 import type { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { installDefaultPolicy } from '@gladoffice/platform/trusted-types'
 import { ModelError, type Decoder } from './gltf'
 
 /**
@@ -20,6 +21,8 @@ export async function useDecoders(
   names: Decoder[],
   renderer?: WebGLRenderer,
 ): Promise<() => void> {
+  // the decoders start workers, also from a worker of ours (a Word file built off the page)
+  installDefaultPolicy()
   const disposers: (() => void)[] = []
   const dispose = () => disposers.forEach((free) => free())
   for (const name of names) {

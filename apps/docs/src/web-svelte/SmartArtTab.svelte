@@ -7,7 +7,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import type { DiagramAction } from '@gladoffice/diagram-core'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
-  import { smartArtCommand } from '@gladoffice/docs-core/editor/smartart-pick'
+  import { smartArtCommand } from '@gladoffice/docs-core/editor/smartart'
   import DiagramNodePanel from '@gladoffice/ui/svelte/DiagramNodePanel.svelte'
   import LucideIcon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { RibbonFormatState } from '../renderer/components/ribbon-format-state'

@@ -86,23 +86,13 @@ export function lanePort(offset: number): number {
 }
 
 /**
- * The browser's note that the report-only Trusted Types policy has nowhere to report
- * (docs/spec/architecture.md, Trusted Types): WebKit logs it as a console error, and it is no
- * error of the page.
- */
-export const isReportOnlyNotice = (text: string) => /report-only/i.test(text)
-
-/**
  * Console messages that mean a cross-origin load was refused (CORS, CORP/COEP, CSP), from the
- * page and its editor frames. A report-only policy refuses nothing: neither its notice nor
- * WebKit's `[Report Only]` violations count, which `isReportOnlyNotice` lets through because
- * they name sinks of ours that miss the Trusted Types policy.
+ * page and its editor frames.
  */
 export function watchRefusals(page: Page): string[] {
   const refusals: string[] = []
   page.on('console', (message) => {
     const text = message.text()
-    if (/report[- ]only/i.test(text)) return
     if (/CORS|Cross-Origin|Content Security Policy|Content-Security-Policy/i.test(text))
       refusals.push(text)
   })

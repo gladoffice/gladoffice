@@ -88,6 +88,20 @@ function ownOrigin(path: string | undefined): string {
   return url.href
 }
 
+/**
+ * The worker's own start, as tesseract.js would write it, with a Trusted Types policy that lets
+ * its `importScripts` load these two files and nothing else (docs/spec/architecture.md, Trusted
+ * Types): the page's policy does not reach into a worker.
+ */
+function workerScript(workerPath: string, corePath: string): string {
+  const code = `const own = ${JSON.stringify([workerPath, corePath])}
+self.trustedTypes?.createPolicy('default', {
+  createScriptURL: (url) => (own.includes(url) ? url : null),
+})
+importScripts(own[0])`
+  return URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))
+}
+
 async function createWasmWorker(
   langs: string[],
   assets: OcrAssets,
@@ -95,13 +109,16 @@ async function createWasmWorker(
 ): Promise<OcrWorker> {
   const node = (globalThis as { process?: { versions?: { node?: string } } }).process?.versions
     ?.node
-  if (!node)
+  let script: string | undefined
+  if (!node) {
     assets = {
       ...assets,
       workerPath: ownOrigin(assets.workerPath),
       corePath: ownOrigin(assets.corePath),
       langPath: ownOrigin(assets.langPath),
     }
+    script = workerScript(assets.workerPath!, assets.corePath!)
+  }
   let failStart: (reason: Error) => void = () => {}
   const startFailed = new Promise<never>((_, reject) => (failStart = reject))
   const options: Record<string, unknown> = {
@@ -115,7 +132,8 @@ async function createWasmWorker(
     logger: (msg: { status: string; progress: number }) =>
       onProgress?.({ status: msg.status, progress: msg.progress }),
   }
-  if (assets.workerPath) options.workerPath = assets.workerPath
+  if (script) Object.assign(options, { workerPath: script, workerBlobURL: false })
+  else if (assets.workerPath) options.workerPath = assets.workerPath
   if (assets.corePath) options.corePath = assets.corePath
   if (assets.cacheMethod) options.cacheMethod = assets.cacheMethod
   const started = nodeThreadOf(() => createWorker(langs, OEM.LSTM_ONLY, options))
@@ -126,6 +144,8 @@ async function createWasmWorker(
     // the thread of a start that never settles keeps Node running
     void started.thread?.terminate()
     throw err
+  } finally {
+    if (script) URL.revokeObjectURL(script)
   }
 }
 

@@ -2,7 +2,7 @@
 // The save blocks of a generated chart or SmartArt diagram (save-plan.ts).
 import type { ChartDisplay, DiagramDisplay, NewChart, SaveBlock } from '@gladoffice/docx-engine'
 import { t } from '../../i18n/locale'
-import { diagramOfAttrs, SMARTART_BOX } from '../smartart'
+import { diagramOfAttrs, SMARTART_BOX } from '../smartart-attrs'
 
 /** the outline and box a SmartArt block is drawn from at save time, or null */
 export function sizedDiagram(attrs: Record<string, unknown>) {

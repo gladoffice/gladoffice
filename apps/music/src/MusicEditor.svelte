@@ -1428,7 +1428,7 @@
     />
   {/if}
 
-  <div class="music-status">
+  <div class="music-status" data-status-bar>
     <span
       >{lyrics
         ? lyricLabel(lyrics)

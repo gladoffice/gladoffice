@@ -549,6 +549,7 @@ export const he = {
   appExportEpubCanceled: 'ייצוא ה-EPUB בוטל',
   appExportEpubFailed: 'ייצוא EPUB נכשל: {error}',
   appScRegions: 'מעבר בין הסרגל העליון לעורך',
+  appScStatusBar: 'שורת מצב',
   appDocPropsMenu: 'מאפייני מסמך…',
   appDocPropsTitle: 'מאפייני מסמך',
   appFontEmbedOn: 'הטבעת גופנים',

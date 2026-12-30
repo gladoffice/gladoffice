@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 // F6 between the top bar and the open editor (docs/spec/accessibility.md, Keyboard › No trap):
 // the keys every editor's Keyboard shortcuts list shows are the keys the shell binds, and every
 // editor with a list shows them.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { platformShortcuts } from '@gladoffice/i18n'
-import { isRegionKey, REGION_KEYS } from '../src/region-keys'
+import { focusStatusBar, isRegionKey, leaveStatusBar, REGION_KEYS } from '../src/region-keys'
 
 const root = resolve(__dirname, '../../..')
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8')
@@ -73,4 +74,46 @@ describe('F6 in the Keyboard shortcuts lists', () => {
 it('F6 stays with the input method', () => {
   expect(isRegionKey({ ...event('F6'), isComposing: true } as KeyboardEvent)).toBe(false)
   expect(isRegionKey({ ...event('⌃F6'), keyCode: 229 } as KeyboardEvent)).toBe(false)
+})
+
+describe('Shift+F6 to the status bar', () => {
+  afterEach(() => document.body.replaceChildren())
+  const page = () => {
+    document.body.innerHTML = `<div id="text" tabindex="0"></div><div data-status-bar>
+      <button disabled>Track</button><button id="words">Words</button><input id="zoom"></div>`
+  }
+
+  it('goes to the first control that can take the focus, and F6 there gives it back', () => {
+    page()
+    document.getElementById('text')!.focus()
+    expect(leaveStatusBar(document)).toBe(false)
+    expect(focusStatusBar(document)).toBe(true)
+    expect(document.activeElement?.id).toBe('words')
+    document.getElementById('zoom')!.focus()
+    expect(leaveStatusBar(document)).toBe(true)
+    expect(document.activeElement?.id).toBe('text')
+    // a bar the focus came to in another way: F6 goes on to the top bar
+    document.getElementById('words')!.focus()
+    expect(leaveStatusBar(document)).toBe(false)
+  })
+
+  it('from a canvas, or a text box that closed meanwhile, F6 leaves the bar to the page', () => {
+    page()
+    expect(focusStatusBar(document)).toBe(true)
+    expect(leaveStatusBar(document)).toBe(true)
+    expect(document.activeElement).toBe(document.body)
+    document.getElementById('text')!.focus()
+    focusStatusBar(document)
+    document.getElementById('text')!.remove()
+    expect(leaveStatusBar(document)).toBe(true)
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it('is no stop when the focus is in the bar, or the editor has none', () => {
+    page()
+    document.getElementById('words')!.focus()
+    expect(focusStatusBar(document)).toBe(false)
+    document.querySelector('[data-status-bar]')!.remove()
+    expect(focusStatusBar(document)).toBe(false)
+  })
 })

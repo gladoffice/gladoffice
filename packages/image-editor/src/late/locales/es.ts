@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Borra un objeto o una mancha con un modelo de IA.',
   searchCommands: 'Buscar comandos',
   regions: 'Cambiar el foco entre la barra superior y el editor',
+  statusBar: 'Barra de estado',
   fontOnDevice: 'En este dispositivo',
   fontGladOffice: 'Fuentes de GladOffice',
   fontInDocument: 'En este documento',

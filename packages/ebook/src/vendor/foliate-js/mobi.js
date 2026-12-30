@@ -1,7 +1,9 @@
+// Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 const unescapeHTML = str => {
     if (!str) return ''
     const textarea = document.createElement('textarea')
-    textarea.innerHTML = str
+    textarea.innerHTML = trustedHtml(str)
     return textarea.value
 }
 
@@ -846,7 +848,7 @@ class MOBI6 {
     }
     async createDocument(section) {
         const str = await this.loadText(section)
-        return this.parser.parseFromString(str, this.#type)
+        return this.parser.parseFromString(trustedHtml(str), this.#type)
     }
     async loadSection(section) {
         if (this.#cache.has(section)) return this.#cache.get(section)
@@ -1014,7 +1016,7 @@ class KF8 {
             // but seem to be otherwise valid XML
             const index = str.search(/\?>/)
             const xmlStr = `<package>${str.slice(index)}</package>`
-            const opf = this.parser.parseFromString(xmlStr, MIME.XML)
+            const opf = this.parser.parseFromString(trustedHtml(xmlStr), MIME.XML)
             for (const $itemref of opf.querySelectorAll('spine > itemref')) {
                 const i = parseInt($itemref.getAttribute('skelid'))
                 pageSpreads.set(i, getPageSpread(
@@ -1097,7 +1099,7 @@ class KF8 {
         this.transformTarget.dispatchEvent(event)
         const newData = await event.detail.data
         const newType = await event.detail.type
-        const doc = newType === MIME.SVG ? this.parser.parseFromString(newData, newType) : null
+        const doc = newType === MIME.SVG ? this.parser.parseFromString(trustedHtml(newData), newType) : null
         return [new Blob([newData], { newType }),
             // SVG wrappers need to be inlined
             // as browsers don't allow external resources when loading SVG as an image
@@ -1171,7 +1173,7 @@ class KF8 {
     }
     async createDocument(section) {
         const str = await this.loadText(section)
-        return this.parser.parseFromString(str, this.#type)
+        return this.parser.parseFromString(trustedHtml(str), this.#type)
     }
     async loadSection(section) {
         if (this.#cache.has(section)) return this.#cache.get(section)
@@ -1179,10 +1181,10 @@ class KF8 {
         const replaced = await this.replaceResources(str)
 
         // by default, type is XHTML; change to HTML if it's not valid XHTML
-        let doc = this.parser.parseFromString(replaced, this.#type)
+        let doc = this.parser.parseFromString(trustedHtml(replaced), this.#type)
         if (doc.querySelector('parsererror') || !doc.documentElement?.namespaceURI) {
             this.#type = MIME.HTML
-            doc = this.parser.parseFromString(replaced, this.#type)
+            doc = this.parser.parseFromString(trustedHtml(replaced), this.#type)
         }
         for (const [url, node] of this.#inlineMap) {
             for (const el of doc.querySelectorAll(`img[src="${url}"]`))

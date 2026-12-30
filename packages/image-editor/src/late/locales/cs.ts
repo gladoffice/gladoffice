@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Pomocí modelu AI odstraňte z obrázku nežádoucí objekt nebo vadu.',
   searchCommands: 'Hledat příkazy',
   regions: 'Přepnout mezi horní lištou a editorem',
+  statusBar: 'Stavový řádek',
   fontOnDevice: 'V tomto zařízení',
   fontGladOffice: 'Písma GladOffice',
   fontInDocument: 'V tomto dokumentu',

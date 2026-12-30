@@ -1,8 +1,33 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index 2ba09078a3328a67f6d452d3b203360ea71b7e6e..b4dee92352486d2472cc2de2dd246f6b0a0257f3 100644
+index 2ba0907..bfac75e 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -16707,7 +16707,9 @@ let DocIMEInputController = class DocIMEInputController extends Disposable {
+@@ -2244,10 +2244,14 @@ function extractNodeStyle(node) {
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
++// Modified by GladOffice: clipboard HTML is parsed into inert documents
++// (docs/spec/architecture.md, Trusted Types)
++const trustedPolicy = globalThis.trustedTypes?.createPolicy?.("univer-docs-ui", { createHTML: (html) => html });
++const trustedHtml = (html) => trustedPolicy ? trustedPolicy.createHTML(html) : html;
+ function parseToDom(rawHtml) {
+ 	const parser = new DOMParser();
+ 	const html = `<x-univer id="univer-root">${rawHtml}</x-univer>`;
+-	return parser.parseFromString(html, "text/html").querySelector("#univer-root");
++	return parser.parseFromString(trustedHtml(html), "text/html").querySelector("#univer-root");
+ }
+ 
+ //#endregion
+@@ -4042,7 +4046,7 @@ let DocClipboardService = class DocClipboardService extends Disposable {
+ 		if (!html || !html.includes("data:image/")) return html;
+ 		const onBeforePasteImage = (_this$_clipboardHooks = this._clipboardHooks.find((e) => e.onBeforePasteImage)) === null || _this$_clipboardHooks === void 0 ? void 0 : _this$_clipboardHooks.onBeforePasteImage;
+ 		if (!onBeforePasteImage) return html;
+-		const doc = new DOMParser().parseFromString(html, "text/html");
++		const doc = new DOMParser().parseFromString(trustedHtml(html), "text/html");
+ 		const images = Array.from(doc.querySelectorAll("img[src^=\"data:image/\"]"));
+ 		if (images.length === 0) return html;
+ 		await Promise.all(images.map(async (image, index) => {
+@@ -16707,7 +16711,9 @@ let DocIMEInputController = class DocIMEInputController extends Disposable {
  			this._resetIME();
  			return;
  		}
@@ -13,7 +38,7 @@ index 2ba09078a3328a67f6d452d3b203360ea71b7e6e..b4dee92352486d2472cc2de2dd246f6b
  			unitId,
  			newText: content,
  			oldTextLen: this._previousIMEContent.length,
-@@ -16722,6 +16724,8 @@ let DocIMEInputController = class DocIMEInputController extends Disposable {
+@@ -16722,6 +16728,8 @@ let DocIMEInputController = class DocIMEInputController extends Disposable {
  	_finalizeComposition() {
  		const previousActiveRange = this._docImeInputManagerService.getActiveRange();
  		if (previousActiveRange == null) return;
@@ -22,7 +47,7 @@ index 2ba09078a3328a67f6d452d3b203360ea71b7e6e..b4dee92352486d2472cc2de2dd246f6b
  		this._docStateEmitService.emitStateChangeInfo({
  			commandId: RichTextEditingMutation.id,
  			unitId: this._context.unitId,
-@@ -16729,7 +16733,12 @@ let DocIMEInputController = class DocIMEInputController extends Disposable {
+@@ -16729,7 +16737,12 @@ let DocIMEInputController = class DocIMEInputController extends Disposable {
  			trigger: IMEInputCommand.id,
  			redoState: {
  				actions: [],
@@ -36,7 +61,7 @@ index 2ba09078a3328a67f6d452d3b203360ea71b7e6e..b4dee92352486d2472cc2de2dd246f6b
  			},
  			undoState: {
  				actions: [],
-@@ -16782,7 +16791,9 @@ let DocInputController = class DocInputController extends Disposable {
+@@ -16782,7 +16795,9 @@ let DocInputController = class DocInputController extends Disposable {
  			const { event, content = "", activeRange } = config;
  			const e = event;
  			const skeleton = this._docSkeletonManagerService.getSkeleton();

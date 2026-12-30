@@ -32,7 +32,6 @@
   import PasteOptions from './PasteOptions.svelte'
   import HeaderFooter from './HeaderFooter.svelte'
   import PageNotes from './PageNotes.svelte'
-  import InkOverlay from './InkOverlay.svelte'
   import StatusBar from './StatusBar.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
@@ -81,6 +80,7 @@
   const StylesPane = $derived(docsPanels.styles.component)
   const ComparePanel = $derived(docsPanels.compare.component)
   const AiAskPopover = $derived(docsPanels.ask.component)
+  const InkOverlay = $derived(docsPanels.ink.component)
   const need = (part: LazyPart<unknown>) => part.need(showStatusError)
   let rootClick: MouseEvent | undefined
   let readModeFocusRequest: Element | null | undefined
@@ -504,7 +504,7 @@
                         }
                       : undefined}
                     {lang}
-                  />{/if}{#if (vm.inkAnnotations.length > 0 || vm.inkTool !== 'select') && !vm.readMode}<InkOverlay
+                  />{/if}{#if (vm.inkAnnotations.length > 0 || vm.inkTool !== 'select') && !vm.readMode && need(docsPanels.ink) && InkOverlay}<InkOverlay
                     tool={vm.isProtected || !vm.formatState.editable ? 'select' : vm.inkTool}
                     color={vm.inkTool === 'highlighter' ? vm.inkHighlighter.color : vm.inkPen.color}
                     width={vm.inkTool === 'highlighter' ? vm.inkHighlighter.width : vm.inkPen.width}

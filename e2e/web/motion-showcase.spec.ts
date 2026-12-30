@@ -3,7 +3,7 @@
 // document, made from the registry in the browser, and each presents to the end without
 // errors.
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, isReportOnlyNotice, withoutMissingPictures } from './helpers'
+import { editor, fallbackFileApis, withoutMissingPictures } from './helpers'
 
 const showcases = ['Slides', 'Website', 'App', 'Video', 'Vertical video', 'Design']
 
@@ -16,7 +16,7 @@ function collectErrors(page: Page): () => string[] {
   const found = withoutMissingPictures(page)
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (m) => {
-    if (m.type() === 'error' && !isReportOnlyNotice(m.text())) errors.push(m.text())
+    if (m.type() === 'error') errors.push(m.text())
   })
   return () => found(errors)
 }

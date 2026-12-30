@@ -566,6 +566,7 @@ export const zh = {
   appExportEpubCanceled: '已取消导出EPUB',
   appExportEpubFailed: '导出EPUB失败：{error}',
   appScRegions: '在顶栏与编辑器之间切换焦点',
+  appScStatusBar: '状态栏',
   appDocPropsMenu: '文档属性…',
   appDocPropsTitle: '文档属性',
   appFontEmbedOn: '嵌入字体',

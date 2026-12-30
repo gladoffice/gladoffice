@@ -862,7 +862,11 @@ sizes of the build report`; the whole `editor-preload.json` is not on the path).
   (`packages/xlsx-wasm/vendor/README.md`), and the second copy of the ZIP writer
   (`File::buffer` in `xlsx-engine/src/glad/memory_files.rs`); and it is built at `opt-level` 2,
   not 3. Together 113 KiB Brotli, about 560 ms. Regex built for size was refused: wildcard
-  formulas recalculated 39 % slower. A change that pushes an editor over its time budget is trimmed, merged or
+  formulas recalculated 39 % slower. Re-set lower-only by the same rule from GitHub's build
+  of 2670c02a0e (2026-12-30): Sheets 15,360 (measured 14,918 ms), Slides and Design 5,690
+  (5,528), PDF 11,160 (10,842), Music 2,370 (2,306), Calendar 670, Font 650, Email, Archive and
+  Notebook 630, Hex 620, and E-book, Video, 3D model, DjVu & XPS and CAD drawing 600; the
+  others kept theirs. A change that pushes an editor over its time budget is trimmed, merged or
   deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
   first-open Brotli (below), Slides' first-open CSS, the image editor's first open
   (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of
@@ -1014,6 +1018,15 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     worker, for a document that has such pictures (`docx-engine/src/glad/image-decoders.ts`).
     Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
     (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
+  - the MathType and Equation Editor reader and the SmartArt outline reader, on the parse
+    worker, for a document that has such equations or diagrams, and the SmartArt layout engine
+    and node actions on the page, with the SmartArt Design tab, the Insert tab or the agent
+    (2026-12-30). A reader that cannot be fetched leaves the equation's preview picture and the
+    diagram's drawing. The writer of SmartArt loads with a save that needs it. All are kept for
+    offline use, the workers' copies and the page's (`docxReaders`,
+    `apps/web/src/kind-build-rules.ts`). Acceptance:
+    `a document without old equations or SmartArt loads neither reader`
+    (`packages/docx-engine/tests/glad/ole-equations.test.ts`);
   - the save plan and its cell writer load with `doc-bytes.ts` in `docs-text`, fetched while
     idle for offline saves and recovery copies. Review and the assistant load the same plan
     with their lazy commands to report which tracked changes remain. Acceptance
@@ -1043,7 +1056,7 @@ worker refuses shows the worker's reason when the page's parser cannot load`
   - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
     a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
   - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
-  - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
+  - the ribbon tabs but Home, the dialogs, the side panels but Find and the ink layer (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in
     `sharedLibraryChunk`, `apps/web/config/shared-library-chunk.ts`), and Docs imports `@gladoffice/ui`
@@ -2108,18 +2121,17 @@ task after the next animation frame`, `nextPaint falls back to a timer where no 
 advances and is gone at mount` (`e2e/web/editor-download.spec.ts`), `Cancel stops a video
 export and saves nothing` (`e2e/web/video-export.spec.ts`).
 
-- **Trusted Types** are reported before they are enforced (architecture.md, Build and
+- **Trusted Types** are enforced, on the web and in the desktop app (architecture.md, Build and
   hosting › Trusted Types). Every HTML sink in our code, Svelte's `{@html}` included, takes
   its value through `trustedHtml` and every script URL through `trustedScriptUrl`
   (`@gladoffice/platform/trusted-types`, the one policy `svelte-html`). That policy passes
   HTML through, so it is not sanitising: text from documents, the AI or the clipboard is
-  escaped or sanitised before it reaches it. A new sink without the helper shows as a
-  Report-Only violation in the console and in a collected run
+  escaped or sanitised before it reaches it. A new sink without the helper throws in the
+  browser when it gets markup, shows in a collected run
   (`GLADOFFICE_TT_REPORT`, `tools/tt-report-summary.mjs`) and fails a source scan.
   Acceptance: `every HTML sink in our code goes through the svelte-html policy`, `every HTML
 sink goes through the one svelte-html policy, created once`, `script URLs pass only from the
-page origin or blob:`, `reports Trusted Types violations for the named policies without
-enforcing them yet`, `text and colours from the document cannot add markup to the chart
+page origin or blob:`, `enforces Trusted Types with the named policies on every page`, `text and colours from the document cannot add markup to the chart
 SVG`.
 - **Base64 and data URLs have one helper.** Bytes become base64 with `toBase64` and back with
   `fromBase64`, bytes become a `data:` URL with `bytesToDataUrl`, and a blob or file becomes

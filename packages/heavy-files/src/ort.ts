@@ -9,6 +9,7 @@
 import type * as Ort from 'onnxruntime-web'
 import { downloadBytes, loadFile, readList, type Fetching, type FileSizes } from './download'
 import { withNativeFallback } from '@gladoffice/platform/native-compute'
+import { installDefaultPolicy } from '@gladoffice/platform/trusted-types'
 import { hasNative, invokeViaPage, nativeOrt } from './native-onnx'
 import { RUNTIMES } from './runtimes'
 
@@ -99,6 +100,8 @@ export async function openOrt(
   fetching?: Fetching,
 ): Promise<typeof Ort> {
   if (backend === 'native') return nativeOrt(invokeViaPage) as unknown as typeof Ort
+  // the runtime starts threads of its own, workers inside this worker
+  installDefaultPolicy()
   const { script, binary } = RUNTIMES[backend]
   const wasm = await loadFile(folder, binary, sizes, onBytes, fetching)
   const ort = (await import(/* @vite-ignore */ folder + script)) as typeof Ort

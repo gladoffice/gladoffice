@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/desktop-electron.md, Permissions: a menu's Paste reads the clipboard.
 import { expect, it } from 'vitest'
-import { MenuPaste, isPasteClick } from './menu-paste'
+import { MenuPaste, isPasteChoice } from './menu-paste'
 
+/** an element that has these ancestors: each selector `closest` finds, with what it gives */
+const within = (found: Record<string, unknown>) =>
+  ({ closest: (selector: string) => found[selector] ?? null }) as unknown as EventTarget
+const named = (command: string) => ({ getAttribute: () => command })
 const on = (command: string | null, isTrusted = true) => ({
+  type: 'click',
   isTrusted,
-  target: { closest: () => (command === null ? null : { getAttribute: () => command }) },
+  target: within(command === null ? {} : { '[data-command]': named(command) }),
 })
 
 it("only the person's own click on a menu's Paste counts", () => {
@@ -17,9 +22,9 @@ it("only the person's own click on a menu's Paste counts", () => {
     'univer.command.paste',
     'sheet.command.paste-besides-border',
   ])
-    expect(isPasteClick(on(command)), command).toBe(true)
+    expect(isPasteChoice(on(command)), command).toBe(true)
   // a page script's click() or dispatched event
-  expect(isPasteClick(on('canvas.paste', false))).toBe(false)
+  expect(isPasteChoice(on('canvas.paste', false))).toBe(false)
   for (const command of [
     'svg.edit.copy',
     'home.paste-menu',
@@ -27,8 +32,31 @@ it("only the person's own click on a menu's Paste counts", () => {
     '',
     null,
   ])
-    expect(isPasteClick(on(command)), String(command)).toBe(false)
-  expect(isPasteClick({ isTrusted: true, target: null })).toBe(false)
+    expect(isPasteChoice(on(command)), String(command)).toBe(false)
+  expect(isPasteChoice({ type: 'click', isTrusted: true, target: null })).toBe(false)
+})
+
+it("Run on command search's Paste counts, by its button and by Shift+Enter in the field", () => {
+  const run = (command: string) => within({ '[data-search-id]': named(command) })
+  const button = (command: string) => within({ '.gladoffice-command-search-run': run(command) })
+  // the active row's Run button, by the selector the list marks it with
+  const field = (active: unknown) =>
+    within({
+      '.gladoffice-command-search': {
+        querySelector: (selector: string) =>
+          selector === '.is-active .gladoffice-command-search-run' ? active : run('home.copy'),
+      },
+    })
+  const key = { type: 'keydown', key: 'Enter', shiftKey: true, isTrusted: true }
+  expect(isPasteChoice({ type: 'click', isTrusted: true, target: button('home.paste') })).toBe(true)
+  expect(isPasteChoice({ ...key, target: field(run('home.paste')) })).toBe(true)
+  // a script's event, another command, a row without Run, and Enter alone, which only shows it
+  expect(isPasteChoice({ ...key, isTrusted: false, target: field(run('home.paste')) })).toBe(false)
+  expect(isPasteChoice({ ...key, target: field(run('home.copy')) })).toBe(false)
+  expect(isPasteChoice({ ...key, target: field(null) })).toBe(false)
+  expect(isPasteChoice({ ...key, shiftKey: false, target: field(run('home.paste')) })).toBe(false)
+  // the key on a Paste button itself: the click it makes counts, not the key
+  expect(isPasteChoice({ ...key, target: on('home.paste').target })).toBe(false)
 })
 
 it('one read for each click, soon after it, in the focused window of the app', () => {

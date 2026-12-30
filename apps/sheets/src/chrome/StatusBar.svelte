@@ -98,7 +98,7 @@
   }
 </script>
 
-<footer class="status-bar" oncontextmenu={openStats}>
+<footer class="status-bar" data-status-bar oncontextmenu={openStats}>
   <div class="status-left">
     <!-- an ellipsised message keeps the whole text in its tooltip -->
     <span class="status-msg" role="status" aria-live="polite" title={s.statusMessage}

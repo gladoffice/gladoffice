@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'Aanpassen aan breedte (tot 100 %)',
   regions: 'Wisselen tussen de bovenbalk en de editor',
+  statusBar: 'Statusbalk',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'Melodie opnemen',
   humCountIn: 'Zing na het intellen: {beats}',

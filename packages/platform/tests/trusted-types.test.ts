@@ -70,7 +70,7 @@ it('script URLs pass only from the page origin or blob:', async () => {
   expect(() => trustedScriptUrl('https://evil.example/x.js')).toThrow(TypeError)
 })
 
-it('the default policy takes script URLs from the page origin or blob: only, and no HTML or script', async () => {
+it('the default policy takes script URLs from the page origin or blob: only, and no markup or script', async () => {
   const created: { name: string; rules: Record<string, unknown> }[] = []
   vi.stubGlobal('trustedTypes', {
     createPolicy(name: string, rules: Record<string, unknown>) {
@@ -79,11 +79,14 @@ it('the default policy takes script URLs from the page origin or blob: only, and
     },
   })
   vi.stubGlobal('location', { href: 'https://gladoffice.com/editor.html' })
-  const { installDefaultPolicy } = await load()
+  const { installDefaultPolicy, cleanLibraryHtml } = await load()
   installDefaultPolicy()
   installDefaultPolicy()
   expect(created.map((c) => c.name)).toEqual(['default'])
-  const rules = created[0]!.rules as { createScriptURL(s: string): string }
+  const rules = created[0]!.rules as {
+    createScriptURL(s: string): string
+    createHTML(s: string): string | null
+  }
   // Vite's worker constructors and the libraries' workers: the page's own files
   expect(rules.createScriptURL('https://gladoffice.com/assets/worker-1.js')).toBe(
     'https://gladoffice.com/assets/worker-1.js',
@@ -97,8 +100,15 @@ it('the default policy takes script URLs from the page origin or blob: only, and
     'blob:https://evil.example/1',
   ])
     expect(() => rules.createScriptURL(url)).toThrow(TypeError)
-  // every HTML sink still needs a named policy; no script text is ever made trusted
-  expect(Object.keys(created[0]!.rules)).toEqual(['createScriptURL'])
+  // text makes no element: a library that clears a node or decodes entities
+  for (const text of ['', '&lt;b&gt; &#128104;', '.a > .b { color: red }'])
+    expect(rules.createHTML(text)).toBe(text)
+  // markup needs a named policy, or a library's cleaner
+  expect(rules.createHTML('<b>x</b>')).toBeNull()
+  cleanLibraryHtml((html) => html.replaceAll('<script></script>', ''))
+  expect(rules.createHTML('<b>x</b><script></script>')).toBe('<b>x</b>')
+  // no script text is ever made trusted
+  expect(Object.keys(created[0]!.rules)).toEqual(['createHTML', 'createScriptURL'])
 })
 
 it('a document that has its default policy already is left as it is', async () => {

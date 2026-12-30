@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'ปรับให้พอดีกับความกว้าง (สูงสุด 100%)',
   regions: 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
+  statusBar: 'แถบสถานะ',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'บันทึกทำนอง',
   humCountIn: 'เริ่มร้องหลังนับจังหวะนำ: {beats}',

@@ -61,7 +61,7 @@
   const tip = (label: string) => ({ 'data-tip': label })
 </script>
 
-<footer class="status-bar">
+<footer class="status-bar" data-status-bar>
   <div class="status-left">
     {#if hasDoc}
       <button

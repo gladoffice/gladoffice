@@ -556,6 +556,7 @@ export const th = {
   appExportEpubCanceled: 'ยกเลิกการส่งออก EPUB แล้ว',
   appExportEpubFailed: 'ส่งออก EPUB ไม่สำเร็จ: {error}',
   appScRegions: 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
+  appScStatusBar: 'แถบสถานะ',
   appDocPropsMenu: 'คุณสมบัติของเอกสาร…',
   appDocPropsTitle: 'คุณสมบัติของเอกสาร',
   appFontEmbedOn: 'ฝังฟอนต์',

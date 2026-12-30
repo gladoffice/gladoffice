@@ -5,7 +5,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test, type Browser, type BrowserContext, type Frame, type Page } from '@playwright/test'
-import { fallbackFileApis, isReportOnlyNotice, keepColorScheme, type Kind } from '../web/helpers'
+import { fallbackFileApis, keepColorScheme, type Kind } from '../web/helpers'
 import {
   clickControl,
   clickable,
@@ -118,7 +118,7 @@ class KindSweep {
     // a link to another site or a new window: closed at once
     page.on('popup', (popup) => void popup.close().catch(() => undefined))
     page.on('console', (message) => {
-      if (message.type() !== 'error' || isReportOnlyNotice(message.text())) return
+      if (message.type() !== 'error') return
       this.note('console-error', steady(message.text()), `console error after "${this.label}"`)
     })
     page.on('pageerror', (error) =>

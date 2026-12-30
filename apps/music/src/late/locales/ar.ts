@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'ملاءمة العرض (حتى 100%)',
   regions: 'التنقّل بين الشريط العلوي والمحرر',
+  statusBar: 'شريط الحالة',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'تسجيل اللحن',
   humCountIn: 'غنِّ بعد العد التمهيدي: {beats}',

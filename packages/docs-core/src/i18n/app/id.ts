@@ -565,6 +565,7 @@ export const id = {
   appExportEpubCanceled: 'Ekspor EPUB dibatalkan',
   appExportEpubFailed: 'Gagal mengekspor EPUB: {error}',
   appScRegions: 'Beralih antara bilah atas dan editor',
+  appScStatusBar: 'Bilah status',
   appDocPropsMenu: 'Properti dokumen…',
   appDocPropsTitle: 'Properti dokumen',
   appFontEmbedOn: 'Sematkan font',

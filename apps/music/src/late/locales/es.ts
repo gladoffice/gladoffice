@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'Ajustar al ancho (hasta el 100 %)',
   regions: 'Cambiar el foco entre la barra superior y el editor',
+  statusBar: 'Barra de estado',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'Grabar melodía',
   humCountIn: 'Canta después de la cuenta previa: {beats}',

@@ -121,4 +121,5 @@ export default {
   scRedo: 'ทำซ้ำ',
   searchCommands: 'ค้นหาคำสั่ง',
   regions: 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
+  statusBar: 'แถบสถานะ',
 } satisfies Strings

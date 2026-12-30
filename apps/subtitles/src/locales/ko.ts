@@ -121,4 +121,5 @@ export default {
   scRedo: '다시 실행',
   searchCommands: '명령 검색',
   regions: '상단 표시줄과 편집기 사이에서 포커스 이동',
+  statusBar: '상태 표시줄',
 } satisfies Strings

@@ -56,39 +56,6 @@ const PRESET = {
 const hex = (c: string) => c.slice(1)
 const r2 = (v: number) => Math.round(v * 100) / 100
 
-/** outlines of the presets a box radius cannot draw, in fractions of the box */
-const PRESET_OUTLINES: Record<string, [number, number][]> = {
-  chevron: [
-    [0, 0],
-    [0.75, 0],
-    [1, 0.5],
-    [0.75, 1],
-    [0, 1],
-    [0.25, 0.5],
-  ],
-  homePlate: [
-    [0, 0],
-    [0.8, 0],
-    [1, 0.5],
-    [0.8, 1],
-    [0, 1],
-  ],
-  rightArrow: [
-    [0, 0.25],
-    [0.6, 0.25],
-    [0.6, 0],
-    [1, 0.5],
-    [0.6, 1],
-    [0.6, 0.75],
-    [0, 0.75],
-  ],
-}
-
-/** a drawn shape's outline as a polygon (fractions of its box), when a box cannot draw it */
-export const shapeOutline = (
-  s: Pick<DrawnShape, 'points' | 'prst'>,
-): [number, number][] | undefined => s.points ?? (s.prst ? PRESET_OUTLINES[s.prst] : undefined)
-
 /** the diagram laid out in a `width` × `height` px box: shapes under their text, then connectors */
 export function diagramDrawing(diagram: Diagram, width: number, height: number): DrawnShape[] {
   const out = layoutDiagram(diagram, width, height)

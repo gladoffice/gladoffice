@@ -126,4 +126,5 @@ export default {
   scRedo: 'Rétablir',
   searchCommands: 'Rechercher des commandes',
   regions: 'Basculer entre la barre supérieure et l’éditeur',
+  statusBar: 'Barre d’état',
 } satisfies Strings

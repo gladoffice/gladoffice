@@ -124,4 +124,5 @@ export default {
   scRedo: 'Rehacer',
   searchCommands: 'Buscar comandos',
   regions: 'Cambiar el foco entre la barra superior y el editor',
+  statusBar: 'Barra de estado',
 } satisfies Strings

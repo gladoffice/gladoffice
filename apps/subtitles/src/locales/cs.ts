@@ -124,4 +124,5 @@ export default {
   scRedo: 'Znovu',
   searchCommands: 'Hledat příkazy',
   regions: 'Přepnout mezi horní lištou a editorem',
+  statusBar: 'Stavový řádek',
 } satisfies Strings

@@ -15,7 +15,7 @@
  */
 import { IS_MAC, platformShortcuts, type Lang } from '@gladoffice/i18n'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
-import { REGION_KEYS } from '@gladoffice/ui/region-keys'
+import { REGION_KEYS, STATUS_BAR_KEYS } from '@gladoffice/ui/region-keys'
 
 export type ShortcutGroupId = 'file' | 'edit' | 'text' | 'para' | 'insert' | 'review' | 'view'
 
@@ -85,6 +85,7 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   },
   // F6, the shell's: between the top bar and the editor (docs/spec/accessibility.md, No trap)
   { id: 'regions', group: 'edit', labelKey: 'appScRegions', keys: REGION_KEYS.join(' / ') },
+  { id: 'status-bar', group: 'edit', labelKey: 'appScStatusBar', keys: STATUS_BAR_KEYS[0] },
 
   // ---- Text formatting ----
   { id: 'bold', group: 'text', labelKey: 'appFontBold', keys: '⌘B' },

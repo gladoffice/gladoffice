@@ -572,6 +572,7 @@ export const es = {
   appExportEpubCanceled: 'Exportación de EPUB cancelada',
   appExportEpubFailed: 'Error al exportar EPUB: {error}',
   appScRegions: 'Cambiar el foco entre la barra superior y el editor',
+  appScStatusBar: 'Barra de estado',
   appDocPropsMenu: 'Propiedades del documento…',
   appDocPropsTitle: 'Propiedades del documento',
   appFontEmbedOn: 'Incrustar fuentes',

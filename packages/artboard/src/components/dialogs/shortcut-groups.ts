@@ -4,7 +4,7 @@
 // for its shortcut-only commands (command-search.ts).
 import { IS_MAC } from '@gladoffice/i18n'
 import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
-import { REGION_KEYS } from '@gladoffice/ui/region-keys'
+import { REGION_KEYS, STATUS_BAR_KEYS } from '@gladoffice/ui/region-keys'
 
 /** a group of the list: its heading and its rows, each [keys, name] (English sources) */
 type ShortcutGroupRows = { title: string; rows: [string, string][] }
@@ -74,6 +74,7 @@ const SHORTCUT_GROUPS: ShortcutGroupRows[] = [
       [`⌘K / ${COMMAND_SEARCH_KEYS}`, 'Search commands'],
       // F6, the shell's (docs/spec/accessibility.md, No trap)
       [REGION_KEYS.join(' / '), 'Move between the top bar and the editor'],
+      [STATUS_BAR_KEYS[0], 'Status bar'],
       ['?', 'This list'],
     ],
   },

@@ -501,7 +501,7 @@ export const kindBuild = {
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
     mount: 'island',
-    firstOpenMs: 15520, // 15420 → 15520, 2026-12-23: the engine on zip 9.10 (advisories) is 25 KB Brotli larger
+    firstOpenMs: 15360,
     likelyAfterOpen: sheetsLikely,
     onUseAfterOpen: [
       {
@@ -517,7 +517,7 @@ export const kindBuild = {
   slides: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
-    firstOpenMs: 6970,
+    firstOpenMs: 5690,
     likelyAfterOpen: artboardLikely,
     onUseAfterOpen: artboardOnUse,
     workersOnUse: artboardWorkers,
@@ -526,7 +526,7 @@ export const kindBuild = {
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
     mount: 'island',
-    firstOpenMs: 11270,
+    firstOpenMs: 11160,
     likelyAfterOpen: [
       {
         module: /\/packages\/pdf-text\/src\/subset\.ts$|\/packages\/fonts\/src\/index\.ts$/,
@@ -567,7 +567,7 @@ export const kindBuild = {
   design: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
-    firstOpenMs: 6970,
+    firstOpenMs: 5690,
     likelyAfterOpen: artboardLikely,
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: artboardWorkers,
@@ -585,7 +585,7 @@ export const kindBuild = {
     mount: 'page',
     // owner decision 2026-12-19, the bundled UI fonts: 2390 → 2392 ms for the tokens' longer
     // --font-ui and the new --font-mono (+55 B Brotli in the shared tokens CSS; 2391 ms measured)
-    firstOpenMs: 2392,
+    firstOpenMs: 2370,
     likelyAfterOpen: [
       {
         module: /\/apps\/music\/src\/score-export\.ts$/,
@@ -695,7 +695,7 @@ export const kindBuild = {
   ebook: {
     source: '/packages/ebook/src/index.ts',
     mount: 'page',
-    firstOpenMs: 630,
+    firstOpenMs: 600,
     likelyAfterOpen: ebookLikely,
     onUseAfterOpen: ebookOnUse,
     ownCode: /packages\/ebook\/src\//,
@@ -704,7 +704,7 @@ export const kindBuild = {
   archive: {
     source: '/packages/viewer-archive/src/index.ts',
     mount: 'page',
-    firstOpenMs: 660,
+    firstOpenMs: 630,
     onUseAfterOpen: archiveOnUse,
     ownCode: /packages\/viewer-archive\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -712,7 +712,7 @@ export const kindBuild = {
   font: {
     source: '/packages/viewer-font/src/index.ts',
     mount: 'page',
-    firstOpenMs: 670,
+    firstOpenMs: 650,
     onUseAfterOpen: fontOnUse,
     ownCode: /packages\/viewer-font\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -720,7 +720,7 @@ export const kindBuild = {
   email: {
     source: '/packages/viewer-email/src/index.ts',
     mount: 'page',
-    firstOpenMs: 650,
+    firstOpenMs: 630,
     onUseAfterOpen: emailOnUse,
     ownCode: /packages\/viewer-email\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -728,7 +728,7 @@ export const kindBuild = {
   calendar: {
     source: '/packages/viewer-calendar/src/index.ts',
     mount: 'page',
-    firstOpenMs: 680,
+    firstOpenMs: 670,
     onUseAfterOpen: calendarOnUse,
     ownCode: /packages\/viewer-calendar\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -736,7 +736,7 @@ export const kindBuild = {
   notebook: {
     source: '/packages/viewer-notebook/src/index.ts',
     mount: 'page',
-    firstOpenMs: 660,
+    firstOpenMs: 630,
     onUseAfterOpen: notebookOnUse,
     ownCode: /packages\/viewer-notebook\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -744,7 +744,7 @@ export const kindBuild = {
   video: {
     source: '/packages/viewer-video/src/index.ts',
     mount: 'page',
-    firstOpenMs: 630,
+    firstOpenMs: 600,
     likelyAfterOpen: videoLikely,
     onUseAfterOpen: videoOnUse,
     ownCode: /packages\/viewer-video\/src\//,
@@ -754,7 +754,7 @@ export const kindBuild = {
   model: {
     source: '/packages/viewer-model/src/index.ts',
     mount: 'page',
-    firstOpenMs: 630,
+    firstOpenMs: 600,
     onUseAfterOpen: modelOnUse,
     ownCode: /packages\/viewer-model\/src\//,
     firstOpenBrotli: 250 * 1024,
@@ -763,7 +763,7 @@ export const kindBuild = {
   paged: {
     source: '/packages/viewer-paged/src/index.ts',
     mount: 'page',
-    firstOpenMs: 630,
+    firstOpenMs: 600,
     onUseAfterOpen: pagedOnUse,
     workerPartsOnUse: pagedWorkerParts,
     ownCode: /packages\/viewer-paged\/src\/|packages\/djvu\/src\//,
@@ -772,7 +772,7 @@ export const kindBuild = {
   cad: {
     source: '/packages/viewer-cad/src/index.ts',
     mount: 'page',
-    firstOpenMs: 630,
+    firstOpenMs: 600,
     onUseAfterOpen: cadOnUse,
     ownCode: /packages\/viewer-cad\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -791,7 +791,7 @@ export const kindBuild = {
   hex: {
     source: '/packages/viewer-hex/src/index.ts',
     mount: 'page',
-    firstOpenMs: 650,
+    firstOpenMs: 620,
     onUseAfterOpen: hexOnUse,
     ownCode: /packages\/viewer-hex\/src\//,
     firstOpenBrotli: 20 * 1024,

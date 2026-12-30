@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Buang objek atau cela pada imej menggunakan model AI.',
   searchCommands: 'Cari arahan',
   regions: 'Beralih antara bar atas dengan editor',
+  statusBar: 'Bar status',
   fontOnDevice: 'Pada peranti ini',
   fontGladOffice: 'Fon GladOffice',
   fontInDocument: 'Dalam dokumen ini',

@@ -22,8 +22,12 @@ const REPORT = {
 }
 
 describe('Trusted Types collector', () => {
-  it('sends the Report-Only policy to the collector and keeps the rest as it is', () => {
+  it('sends the policy to the collector and keeps the rest as it is', () => {
     expect(withReportUri(POLICY)).toBe(`${POLICY}; report-uri /__tt-report`)
+    // the converter's files have two policies
+    expect(withReportUri(`${POLICY}, connect-src 'self';`)).toBe(
+      `${POLICY}; report-uri /__tt-report, connect-src 'self'; report-uri /__tt-report`,
+    )
   })
 
   it('writes one line per report, from report-uri and from the Reporting API', () => {
@@ -52,18 +56,17 @@ describe('Trusted Types collector', () => {
     const collector = ttReportCollector(file)
     const server = createServer((request: IncomingMessage, response: ServerResponse) => {
       // the _headers middleware runs first
-      if (request.url !== '/frame')
-        response.setHeader('Content-Security-Policy-Report-Only', POLICY)
+      if (request.url !== '/frame') response.setHeader('Content-Security-Policy', POLICY)
       collector(request, response, () => response.end('page'))
     })
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
     const { port } = server.address() as { port: number }
     try {
       const page = await fetch(`http://127.0.0.1:${port}/editor.html`)
-      expect(page.headers.get('content-security-policy-report-only')).toBe(withReportUri(POLICY))
+      expect(page.headers.get('content-security-policy')).toBe(withReportUri(POLICY))
       // a path whose rule detaches the policy gets none
       const frame = await fetch(`http://127.0.0.1:${port}/frame`)
-      expect(frame.headers.get('content-security-policy-report-only')).toBeNull()
+      expect(frame.headers.get('content-security-policy')).toBeNull()
       const posted = await fetch(`http://127.0.0.1:${port}${REPORT_PATH}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/csp-report' },

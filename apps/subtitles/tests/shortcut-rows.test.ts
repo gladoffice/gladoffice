@@ -10,7 +10,7 @@ import { one, open, press, setup, srt, subtitleFile, text } from './harness'
 setup()
 
 /** bound outside the editor: the search button's and the shell's */
-const OUTSIDE = new Set(['searchCommands', 'regions'])
+const OUTSIDE = new Set(['searchCommands', 'regions', 'statusBar'])
 const IN_TEXT = new Set(['nextCue', 'backToList'])
 
 it('every Subtitles shortcut row is a key the editor handles', async () => {

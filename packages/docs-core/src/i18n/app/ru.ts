@@ -571,6 +571,7 @@ export const ru = {
   appExportEpubCanceled: 'Экспорт EPUB отменен',
   appExportEpubFailed: 'Не удалось экспортировать EPUB: {error}',
   appScRegions: 'Переключиться между верхней панелью и редактором',
+  appScStatusBar: 'Строка состояния',
   appDocPropsMenu: 'Свойства документа…',
   appDocPropsTitle: 'Свойства документа',
   appFontEmbedOn: 'Внедрять шрифты',

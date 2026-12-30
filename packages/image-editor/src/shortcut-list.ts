@@ -5,7 +5,7 @@
 // named as ShortcutsDialog.svelte does, the dictionaries loaded with plain imports.
 import { IS_MAC, format, platformShortcuts, type Lang } from '@gladoffice/i18n'
 import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
-import { REGION_KEYS } from '@gladoffice/ui/region-keys'
+import { REGION_KEYS, STATUS_BAR_KEYS } from '@gladoffice/ui/region-keys'
 import type { ShortcutGroup } from '@gladoffice/ui/shortcut-types'
 import { SECTIONS, shownKeys } from './key-sections'
 import { keyTable, type KeyRow } from './keys'
@@ -57,6 +57,11 @@ export async function shortcutList(lang: Lang): Promise<ShortcutGroup[]> {
                 id: 'regions',
                 label: say(late, 'regions'),
                 keys: REGION_KEYS.map((keys) => platformShortcuts(keys, lang, IS_MAC)),
+              },
+              {
+                id: 'statusBar',
+                label: say(late, 'statusBar'),
+                keys: STATUS_BAR_KEYS.map((keys) => platformShortcuts(keys, lang, IS_MAC)),
               },
             ]
           : []),
