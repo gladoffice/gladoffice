@@ -10,6 +10,7 @@
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { untrack } from 'svelte'
   import { on } from 'svelte/events'
+  import { TooManyFramesError } from '../../bones/bake'
   import { exportAnimatedSvg } from '../../io/animated-svg-export'
   import {
     dotLottieBytes,
@@ -387,10 +388,19 @@
     if (format === 'png') return frameSvg(project, currentTime, pngBackground, setupPose)
     return lottieText(lottieExport.lottie)
   }
-  const contents = $derived(contentsWith(svgText))
+  const written = $derived.by(() => {
+    try {
+      return { contents: contentsWith(svgText) }
+    } catch (error) {
+      if (!(error instanceof TooManyFramesError)) throw error
+      return { contents: '', refused: error }
+    }
+  })
+  /** The chosen tab's text; empty where the animation has too many frames to write. */
+  const contents = $derived(written.contents)
   /** The SVG as saved or copied: with the chosen fonts or outlines, waited for. */
   async function finalContents(): Promise<string> {
-    if (!svgFormat) return contents
+    if (!svgFormat) return contentsWith(undefined)
     const text = (await svgTextFor(textMode)) ?? undefined
     return withWebAddresses(
       format === 'optimized-svg' ? await optimizedFor(text) : contentsWith(text),
@@ -399,10 +409,9 @@
   /** Raster frames carry the embedded fonts: an SVG drawn as an image sees no page fonts. */
   const rasterText = () => textFor('embed') ?? Promise.resolve(undefined)
   // A status message stays until the exported contents change.
-  let status = $derived.by(() => {
-    void contents
-    return ''
-  })
+  let status = $derived(written.refused ? t(written.refused.key) : '')
+  const failure = (error: unknown) =>
+    t(error instanceof TooManyFramesError ? error.key : 'export.saveFailed')
   const details = $derived(FORMAT_DETAILS[format])
   let dialogElement = $state<HTMLElement>()
   const previewColors = $derived.by((): PreviewColors => {
@@ -502,7 +511,7 @@
       if (written && file.extension === 'svg' && hasOwnScript(project))
         editor.showToast(msg('io.svg.scriptSaved'))
     } catch (error) {
-      status = isAbort(error) ? '' : t('export.saveFailed')
+      status = isAbort(error) ? '' : failure(error)
     } finally {
       busy = false
       progress = null
@@ -577,8 +586,8 @@
       // what the PDF page could not hold, said once each (docs/spec/svg-editor.md, PDF)
       if (written && pdfNotices.length) editor.showToasts(pdfNotices)
       pdfNotices = []
-    } catch {
-      status = t('export.saveFailed')
+    } catch (error) {
+      status = failure(error)
     } finally {
       busy = false
     }
@@ -784,7 +793,7 @@
                     : byteSize(pdfSize)}</output
             >
           </div>
-          {#if lottieFormat && lottieExport.warnings.length > 0}
+          {#if lottieFormat && !written.refused && lottieExport.warnings.length > 0}
             <div class="export-warning-list" role="status">
               <strong>{t('export.warnings')}</strong>
               <ul>
