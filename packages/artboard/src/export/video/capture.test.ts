@@ -8,6 +8,7 @@ import { sampleTimeline } from '../../animation/sample'
 import { keyframesParam } from '../../animation/effects/keyframes'
 import { pageFrames, planVideo, frameTime, videoAt } from './plan'
 import { splitLayers, boxOf } from './split'
+import { blurScene } from './blur'
 import { IDENTITY, pageOps, translate, type DrawOp, type Mat, type PageMeta } from './scene'
 import {
   LAYER_PIXELS,
@@ -182,7 +183,7 @@ describe('planCapture', () => {
   })
 
   it("a deep zoom captures the visible part at the frame's scale", () => {
-    // a 40× dive into a dot: past the layer cap, so the deepest frames are the player's
+    // a 40× dive into a dot: past the layer cap, so the deepest frames have pictures of their own
     const dot = createShape({ id: 'dot', x: 940, y: 520, width: 40, height: 40 })
     const big = createShape({ id: 'big', x: 0, y: 0, width: W, height: H })
     const {
@@ -212,12 +213,19 @@ describe('planCapture', () => {
       const inside = deep.some((w) => f.local >= w.from && f.local < w.to)
       expect(inside).toBe(stretch(o.matrix) > k * SHARP)
     }
-    // with the windows the deepest frame is drawn as the player shows it
-    meta.layers[layer]!.sampled = deep
+    // the deepest frame's picture: the part the page shows, at the frame's 40×
     const last = frames.at(-1)!
+    const shot = deep.at(-1)!
+    expect(shot.to).toBeGreaterThan(last.local)
+    expect(shot.scale).toBeCloseTo(stretch(last.ops.find((x) => x.layer === layer)!.matrix), 6)
+    expect(shot.rect.w).toBeCloseTo((W + 2 * OVERSCAN) / shot.scale, 6)
+    // drawn where the sampler has the layer, never as the player shows it
+    meta.layers[layer]!.deep = deep
     const st = sampleTimeline(video.pages[0]!.timeline, last.local, { clicks: [] })
-    const drawn = pageOps(meta, st, new Map(), last.local).find((x) => x.layer === layer)
-    expect(drawn?.sample).toBeDefined()
+    const drawn = pageOps(meta, st, new Map(), last.local).find((x) => x.layer === layer)!
+    expect(drawn.deep).toBe(shot.from)
+    expect(drawn.sample).toBeUndefined()
+    expect(stretch(drawn.matrix)).toBeCloseTo(shot.scale, 6)
   })
 
   it('a deep zoom held still is captured once', () => {
@@ -227,10 +235,116 @@ describe('planCapture', () => {
     const zs = [1, 10, 50, 50, 50, 50, 50, 50]
     zs.forEach((z, k) => frames.push({ local: k * 100, ops: [op(1, zoomAbout(z, 960, 540))] }))
     const plan = planCapture(meta, frames, [null, { x: 0, y: 0, w: W, h: H }], 1)
-    expect(plan.deep[1]).toEqual([
-      { from: 100, to: 200 },
-      { from: 200, to: 800, at: 200 },
+    expect(plan.deep[1]!.map(({ from, to }) => [from, to])).toEqual([
+      [100, 200],
+      [200, 800],
     ])
+  })
+
+  it('over the page cap, a change that falls on a frame is drawn on that frame', () => {
+    // a flip book: each full-page drawing comes in from beside the page for 150 ms, by steps of
+    // 150 ms; its changes at 300 and 600 ms fall on frames, where the browser's clock is a step
+    // behind (0.3 s / 6 s × 40 is just under 2), so the player had the drawing still outside
+    const each = 150
+    const drawings = Array.from({ length: 12 }, (_, i) => {
+      const on = (t: number) => (t - 0.1) / 6000
+      const kf = [
+        { offset: 0, x: i ? 0 : -3000, ease: 'steps(1)' },
+        ...(i ? [{ offset: on(i * each), x: -3000, ease: 'steps(1)' }] : []),
+        { offset: on((i + 1) * each), x: 0, ease: 'steps(1)' },
+        { offset: 1, x: 0 },
+      ]
+      return createShape({
+        id: `d${i}`,
+        x: 3000,
+        y: 0,
+        width: W,
+        height: H,
+        animation: {
+          effect: 'keyframes',
+          duration: 6000,
+          delay: 0,
+          trigger: 'auto',
+          order: 0,
+          at: 0,
+          easing: 'steps(40)',
+          params: { kf: keyframesParam(kf as never) },
+        } as ElementAnimation,
+      })
+    })
+    const { meta, frames, plan: video } = exported(drawings)
+    const extents = meta.layers.map((l) => {
+      const el = drawings.find((d) => d.id === l.chain[0])
+      return el ? extentOf(el) : null
+    })
+    // 4K: twelve pictures of 8 million px and their overscan
+    const plan = planCapture(meta, frames, extents, 2)
+    meta.layers.forEach((l, i) => (l.deep = plan.deep[i]))
+    for (const { local } of frames.filter((f) => f.local < 12 * each)) {
+      const st = sampleTimeline(video.pages[0]!.timeline, local, { clicks: [] })
+      const onPage = pageOps(meta, st, new Map(), local).filter(
+        (o) => o.layer > 0 && Math.abs(o.matrix[4] + 3000) < 1,
+      )
+      expect(onPage, `${local}`).toHaveLength(1)
+      const [o] = onPage
+      expect(o!.sample).toBeUndefined()
+      const shot = plan.deep[o!.layer]!.find((w) => w.from === o!.deep)!
+      expect(covers(shot.rect, { x: 3000, y: 0, w: W, h: H })).toBe(true)
+      expect(shot.scale).toBe(2)
+    }
+  })
+
+  it('the frame beside a deep zoom is blurred along its own move', () => {
+    // a wide hill, a camera pulling back along it: its first frames are too close for its picture
+    const hill = createShape({ id: 'hill', x: 0, y: 0, width: 12000, height: 6000 })
+    const {
+      meta,
+      frames,
+      plan: video,
+    } = exported([
+      camera(
+        [hill],
+        [
+          { offset: 0, x: -5000, scale: 1 },
+          { offset: 1, x: -800, scale: 0.15 },
+        ],
+      ),
+    ])
+    const layer = meta.layers.findIndex((l) => l.chain[0] === 'cam')
+    const plan = planCapture(
+      meta,
+      frames,
+      meta.layers.map((_, i) => (i === layer ? extentOf(hill) : null)),
+      1,
+    )
+    const deep = plan.deep[layer]!
+    meta.layers[layer]!.deep = deep
+    const first = frames.find((f) => f.local >= deep.at(-1)!.to)!.local
+    const at = (t: number) => [
+      {
+        page: 0,
+        ops: pageOps(
+          meta,
+          sampleTimeline(video.pages[0]!.timeline, t, { clicks: [] }),
+          new Map(),
+          t,
+        ),
+      },
+    ]
+    const scene = at(first)
+    blurScene(scene, first, { open: 1000 / 60, samples: 8 }, at, {
+      rect: () => ({ x: 0, y: 0, w: 12000, h: 6000 }),
+      still: () => false,
+      scale: () => 1,
+      size: () => [W, H],
+    })
+    const o = scene[0]!.ops.find((x) => x.layer === layer)!
+    expect(o.trail).toBeDefined()
+    // its shutter opens inside the last deep frame: a few px off, not back at the hill's rest
+    for (const m of o.trail!.moves) {
+      expect(Math.abs(m[4])).toBeLessThan(100)
+      expect(stretch(m)).toBeCloseTo(1, 1)
+    }
   })
 
   it('the capture never exceeds the pixel cap', () => {
@@ -247,8 +361,10 @@ describe('planCapture', () => {
     const ph = c.rect.h * c.scale
     expect(pw * ph).toBeLessThanOrEqual(LAYER_PIXELS * 1.0001)
     expect(Math.max(pw, ph)).toBeLessThanOrEqual(MAX_SIDE * 1.0001)
-    // the frame it is too coarse for is drawn as the player shows it
+    // the frame it is too coarse for has a picture of its own
     expect(plan.deep[1]!.some((w) => w.from <= 100 && w.to > 100)).toBe(true)
+    for (const w of plan.deep[1]!)
+      expect(w.rect.w * w.rect.h * w.scale ** 2).toBeLessThanOrEqual(LAYER_PIXELS * 1.0001)
   })
 
   it("a page's pictures stay within the page cap, the largest zooms lowered first", () => {
