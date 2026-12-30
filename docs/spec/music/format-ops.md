@@ -425,10 +425,10 @@ every pitched track, gives the letter the note would have were that one the keyn
 F♯ G A♭ A B♭ B), and most letters win; a semitone step of its own voice weighs in: up to the next
 note or down from the one before asks for a sharp, the other way round for a flat. In 181 classical
 pieces of the library whose names are the score's, 88 % of the chromatic notes get the score's name;
-the key's side alone gives 82 %. Never a double accidental; a
-tied note keeps the name it began with; `byKey: true` gives the key's own names again. A MIDI
-import and a hummed or recorded melody, whose notes come without names, are named so. Nothing
-else respells: opening, drawing, saving, MusicXML, ABC and the other ops keep the names there
+the key's side alone gives 82 %. Never a double accidental; a tied note keeps the name it began
+with, over a bar line past the bars named too; a name the user gave one of the key's own notes
+stays. `byKey: true` gives the key's own names again. Drum tracks are left out. A MIDI import and a
+hummed or recorded melody, whose notes come without names, are named so. Nothing else respells: opening, drawing, saving, MusicXML, ABC and the other ops keep the names there
 are, so `addNotesAt` and a MIDI keyboard still write the key's own name beside notes the user
 has named. In the editor the bar menu's "Respell accidentals" does it for the menu's bar, or
 the selected bars when it is one of them, in every notes track.

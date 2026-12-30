@@ -59,7 +59,7 @@ describe('respellNotes', () => {
   })
   it('leaves the key’s own names, a minor key’s raised sixth and seventh with them', () => {
     expect(respelled('A minor', 'E4 F#4 G#4 F4')).toBe('E4 F#4 G#4 F4')
-    expect(apply(song('A minor', 'E4 F#4 G#4 F4')).summary).toEqual(['0 notes respelled'])
+    expect(apply(song('A minor', 'E4 F#4 G#4 F4')).summary).toEqual(['0 events respelled'])
   })
   it('names each note of a chord, and a tied note as it began', () => {
     expect(respelled('C major', 'C4+F#4 D4+G4')).toBe('C4+F#4 D4+G4')
@@ -71,6 +71,22 @@ describe('respellNotes', () => {
     events(up)[1]!.tie = true
     const out = names(apply(up).doc).split(' ')
     expect(out[1]).toBe(out[2])
+  })
+  it('carries a tie’s name over a key change and past the bars named', () => {
+    const doc = song('C major', 'A4 C#5 E5 C#5 C#5 F4 A4 F4')
+    doc.sections[0]!.bars[1]!.key = 'F major'
+    events(doc)[3]!.tie = true
+    events(doc)[3]!.spelled = ['C#5']
+    const after = events(apply(doc).doc)
+    expect(pitchName(73, parseKey('F major')!, after[4]!.spelled)).toBe('C#5')
+    const flat = song('C major', 'C4 F4 C5 G#4 G#4 F4 G4 F4')
+    events(flat)[3]!.tie = true
+    expect(names(apply(flat, { section: 'a', bar: 1 }).doc)).toBe('C4 F4 C5 Ab4 Ab4 F4 G4 F4')
+  })
+  it('keeps a name the user gave one of the key’s own notes', () => {
+    const doc = song('D major', 'Db4 F4 Ab4 F4', 'Db')
+    events(doc)[0]!.spelled = ['Db4']
+    expect(names(apply(doc).doc)).toBe('Db4 F4 Ab4 F4')
   })
   it('works on the bars, track and voice it names, and goes back to the key', () => {
     const doc = song('C major', 'C4 C#4 D4 D4 C4 C#4 D4 D4')

@@ -14,9 +14,15 @@ import {
 } from './model'
 import { nameEvent } from './ops/helpers'
 import { chordNotes, parseKey, parsePitchName, pitchName, type KeyInfo } from './theory'
+import { moveName } from './written-key'
 
 const chroma = (pitch: number) => ((pitch % 12) + 12) % 12
-const chromaOf = (name: string) => chroma(parsePitchName(`${name}4`)!)
+const chromas = new Map<string, number>()
+const chromaOf = (name: string): number => {
+  let found = chromas.get(name)
+  if (found === undefined) chromas.set(name, (found = chroma(parsePitchName(`${name}4`)!)))
+  return found
+}
 const LETTERS = 'CDEFGAB'
 /** The letters above a keynote of the twelve semitones from it: C D♭ D E♭ E F F♯ G A♭ A B♭ B. */
 const STEPS = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]
@@ -68,7 +74,6 @@ function heard(key: KeyInfo, pitch: number): Pick<Heard, 'own' | 'raised' | 'low
  * voice's step weighed in.
  */
 function nameOf(note: Heard, around: Heard[]): string {
-  if (note.own) return note.own
   const inChord = note.chord.find((n) => n.length < 3 && chromaOf(n) === chroma(note.pitch))
   if (inChord) return inChord
   let up = 0
@@ -82,13 +87,6 @@ function nameOf(note: Heard, around: Heard[]): string {
   }
   const sum = (up - down) / (up + down || 1) + STEP_WEIGHT * note.step
   return sum >= 0 ? note.raised! : note.lowered!
-}
-
-/** "C#" for a pitch: "C#4"; the octave whose name is that pitch. */
-function withOctave(name: string, pitch: number): string | undefined {
-  const near = Math.floor(pitch / 12) - 1
-  const octave = [near, near - 1, near + 1].find((o) => parsePitchName(`${name}${o}`) === pitch)
-  return octave === undefined ? undefined : `${name}${octave}`
 }
 
 /**
@@ -113,7 +111,15 @@ export function respell(
   } = {},
 ): number {
   const all: Heard[] = []
-  const events: { event: NoteEvent; before?: NoteEvent; key: KeyInfo; notes: Heard[] }[] = []
+  /** `tied`: the names of the pitches held over, once the event before has its own;
+   * `beyond`: an event past the bars named, of which only those pitches are renamed */
+  const events: {
+    event: NoteEvent
+    key: KeyInfo
+    notes: Heard[]
+    tied: () => Map<number, string>
+    beyond: boolean
+  }[] = []
   const contexts = sectionContexts(doc, section).map((context) => ({
     ...context,
     info: parseKey(context.key) ?? parseKey('C major')!,
@@ -139,9 +145,14 @@ export function respell(
         start += ticks
         return placed
       })
+      let renamed = false
       line.forEach(({ event, at, bar, key, chord }, i) => {
+        const last = line[i - 1]
+        const before = last?.event
+        const held = before ? tiedPitches(before) : []
+        const named = bar >= from && bar <= to && only(track, voice)
+        renamed = event.pitch !== null && (named || (renamed && !byKey && held.length > 0))
         if (event.pitch === null) return
-        const before = line[i - 1]?.event
         const after = line[i + 1]?.event
         const near = [before, after].map((e) => (e && e.pitch !== null ? eventPitches(e) : []))
         const notes = eventPitches(event).map((pitch) => ({
@@ -152,22 +163,31 @@ export function respell(
           ...heard(key, pitch),
         }))
         all.push(...notes)
-        if (bar >= from && bar <= to && only(track, voice))
-          events.push({ event, key, notes, ...(before ? { before } : {}) })
+        if (renamed)
+          events.push({
+            event,
+            key,
+            notes,
+            tied: () => new Map(held.map((p) => [p, pitchName(p, last!.key, before!.spelled)])),
+            beyond: !named,
+          })
       })
     }
   all.sort((a, b) => a.at - b.at || a.pitch - b.pitch)
   const place = new Map(all.map((note, i) => [note, i]))
   let changed = 0
-  for (const { event, before, key, notes } of events) {
+  for (const { event, key, notes, tied, beyond } of events) {
     const old = JSON.stringify(event.spelled)
-    const tied = before ? tiedPitches(before) : []
+    const held = tied()
     const given = notes.map((note) => {
       // a tied note keeps the name it began with
-      if (tied.includes(note.pitch)) return pitchName(note.pitch, key, before!.spelled)
+      const name = held.get(note.pitch)
+      if (name) return name
+      // the key's own notes, and those past the bars named, keep the names they had
+      if (note.own || beyond) return pitchName(note.pitch, key, event.spelled)
       const i = place.get(note)!
       const around = all.slice(Math.max(0, i - BEFORE), i + AFTER)
-      return withOctave(nameOf(note, around), note.pitch)
+      return moveName(nameOf(note, around), 0, note.pitch)
     })
     delete event.spelled
     nameEvent(event, key, byKey ? [] : given)

@@ -220,7 +220,7 @@ export function applyEditOp(
         throw rejected('bar and toBar need a section', op.op)
       const named = op.track === undefined ? undefined : findTrack(doc, op.track, 'notes').id
       const tracks = notesTracks(doc)
-        .filter((t) => t.id === named || !DRUM_PRESETS.includes(t.instrument.preset))
+        .filter((t) => !DRUM_PRESETS.includes(t.instrument.preset))
         .map((t) => t.id)
       let changed = 0
       for (const section of op.section === undefined
@@ -240,7 +240,7 @@ export function applyEditOp(
             (op.voice === undefined || voice === op.voice),
         })
       }
-      return `${changed} notes respelled`
+      return `${changed} events respelled`
     }
     case 'transposePiece': {
       const by = op.semitones
