@@ -157,7 +157,7 @@ it('a rewrite, split and join keep the list counting from five through Save As',
   await shows(f, ['5.', '6.', '7.'])
   await replace(1, '<li>A</li><li>B</li>')
   await shows(f, ['5.', '6.', '7.', '8.'])
-  const { encodeDocsAs } = await import('../src/web/save-as')
+  const { encodeDocsAs } = await import('../src/web/save-encode')
   const editor = f.controller.editor
   const input = {
     title: 'List',
