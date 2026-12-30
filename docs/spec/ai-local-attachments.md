@@ -108,7 +108,8 @@ reads no bytes. Its exact bytes reach an executing editor tool only through
 `capture.file` / `AgentHostPort.readAttachment`, as a picture's do; the editor checks
 them before the file joins the document (the design editors read a video's container
 and a sound's length, [video.md](video.md), 11; Audio decodes it). A dotLottie file
-(`.lottie`, a zip) registers the same way, for the SVG editor's `importLottie`.
+(`.lottie`, a zip) registers the same way, for the SVG editor's `importLottie`, and a song
+(`.gladmusic`) for Audio's `addTrack`, `join` and `replaceSound`.
 
 ## Documents, PDF and OCR
 

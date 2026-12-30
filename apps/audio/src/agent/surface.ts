@@ -120,9 +120,11 @@ const content = (track: Track) =>
   track.clips.reduce((n, c) => n + (isSilent(c.source) ? 0 : c.length), 0)
 
 /** the ops whose sound is not there when a batch is tried, and the ops that take sound away */
-const ADDS_SOUND = new Set('join addTrack tts insertSound insertSynth paste'.split(' '))
+const ADDS_SOUND = new Set(
+  'join addTrack replaceSound tts insertSound insertSynth paste'.split(' '),
+)
 const TAKES_SOUND = new Set(
-  'cut delete trim silence removeSilence gate setLength removeTrack paste'.split(' '),
+  'cut delete trim silence removeSilence gate setLength removeTrack replaceSound paste'.split(' '),
 )
 
 /**

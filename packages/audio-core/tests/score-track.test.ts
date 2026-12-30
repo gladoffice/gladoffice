@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Score tracks (docs/spec/audio.md): a `.gladmusic` among a project's sounds, rendered when it
 // opens, and a sound put in another's place.
+import { zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { newScore, renderScore } from '@gladoffice/music-core'
 import { serialize } from '@gladoffice/music-core/file'
@@ -8,6 +9,7 @@ import { AudioDoc, mix, type Channels } from '../src/index'
 import { describeAudio } from '../src/inspect'
 import { applyAudioOps } from '../src/ops'
 import { decodeProject, readProject, SourceUnavailableError, writeProject } from '../src/project'
+import { isScoreBytes } from '../src/score-bytes'
 import { isScore, readScore, scoreSound } from '../src/score-source'
 import { keepImported } from '../src/source-keep'
 import { jsonOf } from './project-helpers'
@@ -131,5 +133,35 @@ describe('score tracks', () => {
       [0, 0, 40],
       [40, 40, 10],
     ])
+  })
+
+  it('a song imported twice is one sound, before the project is saved as after', async () => {
+    const { doc, channels } = await withScore()
+    const twin = await loaded(song())
+    doc.addTrack('Again', [{ source: twin, offset: 0, length: twin[0]!.length, at: 0 }])
+    const next = await loaded(song(-6))
+    doc.replaceSource(channels, next)
+    expect(doc.tracks.slice(1).map((t) => t.clips[0]!.source)).toEqual([next, next])
+    expect(doc.tracks[1]!.clips[0]!.source).toBe(doc.tracks[2]!.clips[0]!.source)
+  })
+
+  it('fades fit a sound that comes back shorter, so the project can be saved', async () => {
+    const long = [new Float32Array(6 * RATE)]
+    const fade = { length: RATE, curve: 'linear' as const }
+    const doc = new AudioDoc(RATE, 1, [
+      AudioDoc.newTrack('Take', [
+        { source: long, offset: 0, length: 6 * RATE, at: 0, fadeIn: fade, fadeOut: fade },
+      ]),
+    ])
+    doc.replaceSource(long, [new Float32Array(RATE * 1.5)])
+    const [clip] = doc.tracks[0]!.clips
+    expect(clip!.fadeIn!.length + clip!.fadeOut!.length).toBe(clip!.length)
+    await writeProject(doc, INFO)
+  })
+
+  it('a packaged song zipped again by another program is still a song', () => {
+    const zip = zipSync({ 'samples/a.wav': new Uint8Array(4), 'score.gladmusic': song() })
+    expect(isScoreBytes(zip)).toBe(true)
+    expect(isScoreBytes(zipSync({ 'a.txt': new Uint8Array(4) }))).toBe(false)
   })
 })

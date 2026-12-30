@@ -6,10 +6,12 @@
  * of the samples; only an effect allocates, and only for its selection.
  */
 import { OpError } from '@gladoffice/platform/op-catalog'
+import { sameBytes } from '@gladoffice/platform/same-bytes'
 import { goneLabels, movedLabels, movesSound, type Moved } from './label-moves'
 import { firstChars, LIMITS } from './project-fields'
 import { remap } from './resample'
 import type { ProjectMeta } from './project-meta'
+import { sourceMediaOf } from './source-media'
 import { movedCurves, type TrackCurves } from './track-curves'
 
 /** one Float32Array per channel, all the same length */
@@ -587,19 +589,26 @@ export class AudioDoc {
 
   /**
    * every clip of `old` plays `next` from now on, where and as it was cut: one that ran to the
-   * end of `old` runs to the end of `next`, one past that end goes; nothing else moves
+   * end of `old` runs to the end of `next`, one past that end goes; nothing else moves. A file
+   * imported twice is one sound, as it is once the project was saved.
    */
   replaceSource(old: Channels, next: Channels): void {
+    const file = sourceMediaOf(old)?.bytes
+    const played = new Set([old])
+    for (const { source } of file ? this.#tracks.flatMap((t) => t.clips) : []) {
+      const bytes = played.has(source) ? undefined : sourceMediaOf(source)?.bytes
+      if (bytes && sameBytes(bytes, file!)) played.add(source)
+    }
     const was = old[0]?.length ?? 0
     const now = next[0]?.length ?? 0
     const swap = (clip: Clip): Clip[] => {
-      if (clip.source !== old) return [clip]
+      if (!played.has(clip.source)) return [clip]
       const room = now - clip.offset
       const length = clip.offset + clip.length === was ? room : Math.min(clip.length, room)
       if (length <= 0) return []
       const { fadeIn, fadeOut, ...rest } = clip
       const fin = fadeWithin(fadeIn, length)
-      const fout = fadeWithin(fadeOut, length)
+      const fout = fadeWithin(fadeOut, length - (fin?.length ?? 0))
       return [
         {
           ...rest,
@@ -612,7 +621,7 @@ export class AudioDoc {
     }
     this.commit(
       this.#tracks.map((t) =>
-        t.clips.some((c) => c.source === old) ? { ...t, clips: t.clips.flatMap(swap) } : t,
+        t.clips.some((c) => played.has(c.source)) ? { ...t, clips: t.clips.flatMap(swap) } : t,
       ),
       this.#labels,
       this.#meta,

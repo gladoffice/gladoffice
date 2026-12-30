@@ -32,10 +32,10 @@ export function openLinkedScore(
   const media = sourceMediaOf(source)
   if (!media) return
   const name = (media.name ?? 'score').replace(/\.gladmusic$/i, '')
-  // the samples the tab's saves made, the latest first: an undo here brings an earlier one back
-  const made = [source]
+  // the samples the tab's saves made: an undo here brings an earlier one back
+  const made = new WeakSet([source])
   const played = () =>
-    made.find((s) => controller.doc.tracks.some((t) => t.clips.some((c) => c.source === s)))
+    controller.doc.tracks.flatMap((t) => t.clips).find((c) => made.has(c.source))?.source
   openLinked(
     {
       id: crypto.randomUUID(),
@@ -55,7 +55,7 @@ export function openLinkedScore(
         if (!next) throw new Error(controller.message)
         const old = played()
         if (!old) return 'gone'
-        made.unshift(next)
+        made.add(next)
         controller.replaceSource(old, next)
         return 'saved'
       },

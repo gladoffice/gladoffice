@@ -76,6 +76,15 @@ it('a sound or video file registers and reaches an editor tool as exact bytes', 
   capture.dispose()
 })
 
+it('a song registers and reaches an editor tool as exact bytes', async () => {
+  const registry = createAgentAttachmentRegistry('session')
+  const bytes = new TextEncoder().encode('{"format": "gladmusic"}')
+  const [song] = registry.register([new File([bytes], 'cue.gladmusic')])
+  const capture = registry.capture('session', [song!.id])
+  expect(await capture.file(song!.id, ['wav', 'gladmusic'])).toMatchObject({ ok: true, bytes })
+  capture.dispose()
+})
+
 it('a dotLottie file registers and reaches an editor tool as exact bytes', async () => {
   const registry = createAgentAttachmentRegistry('session')
   const bytes = Uint8Array.of(0x50, 0x4b, 3, 4)

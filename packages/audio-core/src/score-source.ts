@@ -6,7 +6,7 @@
  * the reading and the shape, the same for each.
  */
 import type { MusicDoc } from '@gladoffice/music-core'
-import type { Channels } from './model'
+import type { Channels, Track } from './model'
 import { isScoreBytes } from './score-bytes'
 import { sourceMediaOf } from './source-media'
 
@@ -15,6 +15,10 @@ export const isScore = (channels: Channels): boolean => {
   const media = sourceMediaOf(channels)
   return !!media && isScoreBytes(media.bytes)
 }
+
+/** whether a clip plays a score, which only a project keeps */
+export const hasScore = (tracks: readonly Track[]): boolean =>
+  tracks.some((track) => track.clips.some((clip) => isScore(clip.source)))
 
 /** the score of a `.gladmusic`, through its strict gate */
 export async function readScore(bytes: Uint8Array): Promise<MusicDoc> {
