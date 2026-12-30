@@ -410,6 +410,7 @@ import {
   tracksEquations,
 } from './glad/paragraph-parts'
 import { RUN_PICTURES } from './glad/picture-runs'
+import { itemsOf, partsOf } from './glad/paragraph-merge'
 import { bandsInRow, fillShortRows } from './glad/rows'
 import { tableBeforeXml } from './glad/table-before'
 import { vmlPictureSize, vmlPictureStyle } from './glad/vml-picture'
@@ -7175,6 +7176,10 @@ function extractCell(
             .length >= 2
         const boxes = extractTextboxes(pXml, ctx, { shapes: true, pictures, docOffset })
         if (boxes.length > 0) {
+          if (rawPXml.includes('<w:txbxContent'))
+            boxes[0].cellDrawings = itemsOf(partsOf(rawPXml)[2])
+              .filter(({ key, xml }) => RUN_PICTURES.has(key) && xml.includes('<w:txbxContent'))
+              .map(({ xml }) => xml)
           cell.anchoredBoxes = [...(cell.anchoredBoxes ?? []), ...boxes]
           // positionV relativeFrom="paragraph" measures from the anchor
           // paragraph, not the cell top: remember which paragraph hosts each box

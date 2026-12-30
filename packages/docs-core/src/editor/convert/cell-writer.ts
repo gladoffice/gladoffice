@@ -17,7 +17,7 @@ import {
 import type { PmNode } from '../convert'
 import { MERGED_FROM, placesOf } from '../merged-cells'
 import { cellSignature, controlsIn } from './pm-table-model'
-import { tableTextsPatchFromModel } from './save-patches'
+import { stripAnchorMarkers, tableTextsPatchFromModel } from './save-patches'
 
 interface OpenedCell {
   block: Block
@@ -241,6 +241,17 @@ export function cellWriter(
         return row.map((cell) => {
           const node = table.content?.[r]?.content?.[cells.indexOf(cell)]
           const was = openedAs(node)
+          if (!was)
+            cell.anchoredBoxes?.forEach(({ cellDrawings }, i) => {
+              if (!cellDrawings) return
+              const paras = cell.richParas!
+              const at = Math.min(cell.anchoredBoxAnchors![i]!, paras.length - 1)
+              for (const xml of cellDrawings)
+                paras[at]!.runs.push({
+                  text: '',
+                  image: { dataUrl: '', xml: stripAnchorMarkers(xml) },
+                })
+            })
           const contentXml = was && contentOf(node!, cell, was)
           return contentXml === undefined ? cell : { ...cell, contentXml }
         })

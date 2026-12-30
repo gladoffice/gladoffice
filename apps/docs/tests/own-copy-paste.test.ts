@@ -1173,6 +1173,20 @@ describe('copy and paste inside one document', () => {
     expect(tables).toEqual(['c1c2', 'c1c2'])
   })
 
+  it('a copied table keeps the text box beside the cell text after saving', async () => {
+    const cell = TEXT_BOX.replace('<w:p>', '<w:p>' + run('c1')).replace(
+      'width:200pt',
+      'position:absolute;width:200pt',
+    )
+    const { xml } = await saved(await twice(TABLE.replace(para(run('c1')), cell)))
+    const copies = all(xml, /<w:tbl>(.*?)<\/w:tbl>/g)
+    expect(copies).toHaveLength(3)
+    for (const copy of copies) {
+      expect(copy).toContain('>c1<')
+      expect(copy!.match(/<w:txbxContent>.*?>Box text<.*?<\/w:txbxContent>/g)).toHaveLength(1)
+    }
+  })
+
   const OWN_LINES = /<w:tblBorders>.*<\/w:tblBorders>/.exec(TABLE)![0]
   it.each([
     ['its own lines', OWN_LINES],

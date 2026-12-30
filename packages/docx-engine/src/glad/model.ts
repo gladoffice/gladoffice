@@ -229,6 +229,8 @@ declare module '../types' {
   }
 
   interface TextboxDisplay {
+    /** Cell boxes move together. The first carries the drawings for a copy without a source cell. */
+    cellDrawings?: string[]
     /** Rounded callout preset adjustments from a:avLst. */
     adjust?: Record<string, number>
     /** floating VML WordArt (fitshape textpath, e.g. a body watermark): the box draws the
