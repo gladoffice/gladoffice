@@ -437,12 +437,16 @@ slide, with its turn and opacity folded in, and its link, hidden flag and effect
 
 A group made here is afterwards saved as any PowerPoint group is (Saving onto the original), so
 what PowerPoint added to it since, such as alternative text and names, stays; one that then gets
-what PowerPoint cannot group (a link, an opacity, an effect on a child) stays a group too.
+what PowerPoint cannot group (a link, an opacity, an effect on a child) stays a group too. A nested
+group's link is written on its own `p:cNvPr`, a picture fill cut anew keeps its effects, and a table put in a
+resized group has its columns and rows in the group's child space.
 
 Acceptance (`tests/new-group.test.ts`): `turned and nested groups come back as they were, every
 leaf where it was`, `one that … after a save, is then ungrouped or has it undone, is saved as a new
 file has it` (each edit), `a group in a resized group, or resized in one, keeps its turned shapes as drawn`,
-`one that … keeps what PowerPoint added to it since`,
+`one that … keeps what PowerPoint added to it since`, `a table put in a group that was resized keeps its size`,
+`an effect on a linked group in a group plays on all its shapes, again after the next save`, `a connector and the
+group it is glued to stay glued when they are grouped`,
 `a connector glued to a group stays glued when the group is resized`, `an untouched second save
 changes no byte`, `an animation on a new group plays on the group`, `a connector stays
 glued to the shapes in its group, and loose to one outside it`, `a group with what PowerPoint groups

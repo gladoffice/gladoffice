@@ -40,12 +40,14 @@ export function unpacked(group: GroupElement): { leaves: CanvasElement[]; groups
   }
 }
 
-/** Makes `groups` of the leaves `written`, and adds each to it before what is in it. */
+/** Makes `groups` of the leaves `written`, and adds each to it before what is in it. `glue`: glues
+ * connectors to the groups made so far, while a connector is a shape of the slide. */
 export function writeGroups(
   opened: OpenedPptx,
   index: number,
   groups: GroupElement[],
   written: Written,
+  glue: () => void,
 ): void {
   const slide = opened.deck.slides[index]!
   for (const g of groups) {
@@ -67,6 +69,7 @@ export function writeGroups(
     if (g.hidden) setHidden(slide, new Map([[spid, true]]))
     written.splice(written.indexOf(members[0]!), 0, { spid, el: g, top: members[0]!.top })
     for (const m of members) m.inGroup = true
+    glue()
   }
   reparseGrouped(opened, index)
 }

@@ -30,6 +30,7 @@ export {
 } from './chart-text'
 export { footerBoxName, footerBoxOf, requestedFooter } from './footer-boxes'
 export { withParseMemo } from './parse-memo'
+export { scaleTableGrid } from './table-scale'
 export { nextCNvPrId } from '../insert'
 export {
   removePartWithOwnedResources,

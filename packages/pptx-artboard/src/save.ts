@@ -486,8 +486,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       // a kept group's children keep their own animations, in nested groups too
       const inKept = (els: CanvasElement[]): ReturnType<typeof animatedOf> =>
         els.flatMap((c) => {
-          const spid = children[c.id]?.[0]
-          const own = spid != null ? animatedOf(spid, c) : []
+          const own = (children[c.id] ?? []).flatMap((spid) => animatedOf(spid, c))
           return c.type === 'group' ? own.concat(inKept(c.children)) : own
         })
       const animated = page.elements.flatMap((e) => {

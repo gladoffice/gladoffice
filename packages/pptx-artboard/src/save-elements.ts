@@ -19,6 +19,7 @@ import {
   pruneTimingForSpids,
   setElementConnection,
   setElementLink,
+  scaleTableGrid,
   type GroupElement as PptxGroup,
   type OpenedPptx,
   type SlideElement,
@@ -32,7 +33,7 @@ import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
 import { canonical, fitsText, graphic, same, unlabelled } from './save-compare'
-import { boxesOf, hasEquation, keepXml, tidy } from './save-in-place'
+import { boxesOf, hasEquation, keepXml, relabelled, tidy } from './save-in-place'
 import type { PptxBase } from './save-slides'
 import { ownIds } from './shape-ids'
 import { moveParagraphEffects, unplayedParagraphs } from './triggers'
@@ -369,12 +370,11 @@ export async function patchGroup(
     now.filter((c) => !before.has(c.id) || !same(content(c), content(before.get(c.id)!))),
   )
   if ([...changed].some((c) => c.type === 'group' && hasMedia(c))) return null
-  // setElementLink writes on a slide's top-level shape only
-  if (nested && !same(el.link, was.link)) return null
 
   const pages = doc.pages.map((p) => p.id)
+  const on = { opened, index, load, pages, notice }
   // the group's link: written first, as it parses the slide again
-  if (!same(el.link, was.link))
+  if (!nested && !same(el.link, was.link))
     setElementLink(opened, index, findBySpid(opened, index, spid)!.id, linkTarget(pages, el.link))
   // how much slide one unit of the group's child space is, before and after
   const scale = (ext: number, chExt: number) => (chExt > 0 ? ext / chExt : 1)
@@ -469,7 +469,6 @@ export async function patchGroup(
     const grp = group()
     const child = grp.children.find((e) => pieces.length === 1 && e.nvId === String(pieces[0]))
     const xml = groupChildSlices(grp.anchor.originalXml).find((s) => s.nvId === child?.nvId)?.xml
-    const on = { opened, index, load, pages, notice }
     const kept = child && xml && (await keepXml(on, xml, c, w))
     if (!kept || !patchGroupChildXml(grp, child, () => kept)) return false
     slide().structureDirty = true
@@ -512,7 +511,8 @@ export async function patchGroup(
       const { offset, rot } = a.transform
       a.transform = { ...a.transform, offset: whole(inChildSpace(offset, rot)) }
       a.dirtyTransform = true
-      xml += patchedElementXml(a)
+      const made = patchedElementXml(a)
+      xml += c.type === 'table' ? scaleTableGrid(made, offset, a.transform.offset) : made
       slide().elements.splice(slide().elements.indexOf(a), 1)
     }
     return { xml, spids: shapes.map((x) => x.spid), written }
@@ -644,12 +644,11 @@ export async function patchGroup(
   const kept = new Set(now.map((c) => c.id))
   for (const id of before.keys()) if (!kept.has(id)) splice(spids[id]!, '')
 
-  // the group's own name
-  if ((el.name ?? '') !== (was.name ?? '')) {
-    const grp = group()
+  // the group's own name, and a nested group's link: the slide's parse has no element for it
+  const grp = group()
+  if (nested) grp.anchor.originalXml = relabelled(on, grp.anchor.originalXml, el, was)
+  else if ((el.name ?? '') !== (was.name ?? ''))
     grp.anchor.originalXml = renamed(grp.anchor.originalXml, el.name)
-    slide().structureDirty = true
-  }
   // a nested group keeps its place (its parent checked it)
   if (!nested) moveFrame(group(), el, was)
   slide().structureDirty = true

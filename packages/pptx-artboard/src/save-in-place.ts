@@ -19,6 +19,8 @@ import {
 import {
   child,
   children,
+  insertChild,
+  make,
   parse,
   removeAttr,
   removeEl,
@@ -43,7 +45,7 @@ import {
 import { carry, carryAttrs, insertedFirst, parseIn, put } from './carry'
 import { carryText, type LinkXml } from './carry-text'
 import { writtenData } from './chart'
-import type { ExportNotice, LoadImage } from './export-paint'
+import { coverRect, type ExportNotice, type LoadImage } from './export-paint'
 import {
   connectorFrame,
   line,
@@ -170,6 +172,23 @@ function relabel(label: El, el: CanvasElement, was: CanvasElement, link: LinkXml
 }
 const NO_LINK = '<a:hlinkClick r:id="" action="ppaction://noaction"/>'
 
+/** The XML of a group in a group with its new name and link. */
+export function relabelled(
+  on: OnSlide,
+  xml: string,
+  el: CanvasElement,
+  was: CanvasElement,
+): string {
+  const made: string[] = []
+  const root = parseIn(on.opened.deck.slides[on.index]!.bodyPrefix, xml)
+  const label = root && children(root).flatMap((k) => children(k, 'p:cNvPr'))[0]
+  if (!label) return xml
+  relabel(label, el, was, linkWriter({ ...on, made }))
+  const now = serialize(root)
+  tidy(on.opened, on.index, made.join(''), now)
+  return now
+}
+
 /** The elements that are one shape: itself, or a shape and its text in a group, whose opacity is
  * multiplied into both, as in Export. */
 const partsOf = (el: CanvasElement): CanvasElement[] =>
@@ -276,11 +295,23 @@ async function keepPart(
   // PowerPoint has not (a pill) is another outline at a new size
   const outline = resized && el.type === 'shape' && !el.path && !presetFor(el.shapeId, el.adjust)
   let [before, after] = [{ ...was, ...(outline ? {} : place(el)) } as CanvasElement, el]
-  const picture = (s: CanvasElement) => 'fillImage' in s && s.fillImage && [s.fillImage, s.opacity]
-  if (el.type === 'shape' && same(picture(el), picture(was))) {
+  // a picture that covers its shape is cut anew for a new size
+  let cover: string | undefined
+  if (el.type === 'shape' && el.fillImage && same(el.fillImage, (was as ShapeElement).fillImage)) {
     before = { ...before, fillImage: undefined } as CanvasElement
-    // a picture that covers its shape is cut anew for a new size
-    if (!resized || el.fillImage?.mode !== 'fill') after = { ...el, fillImage: undefined }
+    after = { ...el, fillImage: undefined }
+    if (el.opacity !== was.opacity) fade(own, (1 - (el.fillImage.transparency ?? 0)) * el.opacity)
+    if (resized && el.fillImage.mode === 'fill') {
+      const bytes = (await on.load(el.fillImage.src))?.bytes
+      const rect = (s: CanvasElement) => bytes && coverRect(bytes, s.width, s.height)
+      if (rect(el) !== rect(was)) cover = rect(el)
+    }
+  }
+  const fill = child(child(own, 'p:spPr')!, 'a:blipFill')
+  if (cover !== undefined && fill) {
+    children(fill, 'a:srcRect').forEach(removeEl)
+    const after = fill.kids.findIndex((k) => k === child(fill, 'a:blip')) + 1
+    if (cover) insertChild(fill, make(fill, cover), after)
   }
   if (!outline && same(unlabelled(before), unlabelled(after))) return true
   const [a, b] = [await written(on, before), await written(on, after)]
@@ -304,11 +335,15 @@ function reframe(own: El, el: ImageElement, was: ImageElement): void {
     return parse(`<p:spPr>${xml}</p:spPr>`)!.root
   }
   carry(child(own, 'p:spPr')!, outline(was), outline(el))
+  if (el.opacity !== was.opacity) fade(own, el.opacity)
+}
+
+/** Gives the picture of a shape its opacity. */
+function fade(own: El, opacity: number): void {
   const blip = walk(own).find((k) => k.name === 'a:blip')
-  if (!blip || el.opacity === was.opacity) return
+  if (!blip) return
   children(blip, 'a:alphaModFix').forEach(removeEl)
-  if (el.opacity < 1)
-    insertedFirst(blip, `<a:alphaModFix amt="${Math.round(el.opacity * 100000)}"/>`)
+  if (opacity < 1) insertedFirst(blip, `<a:alphaModFix amt="${Math.round(opacity * 100000)}"/>`)
 }
 
 /** The XML of a picture with the part of it that shows at its new size, which PowerPoint stretches. */

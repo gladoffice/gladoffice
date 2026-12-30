@@ -162,15 +162,15 @@ export function coverCrop(
   return picture > box ? { l: cut, r: cut } : { t: cut, b: cut }
 }
 
-/** a stretched `<a:blipFill>` cropped to cover the box (Fill), as `coverCrop` cuts it */
-function coverLook(xml: string, bytes: Uint8Array, boxW: number, boxH: number): string {
+/** the `a:srcRect` of a picture that covers its box (Fill), as `coverCrop` cuts it; empty for none */
+export function coverRect(bytes: Uint8Array, boxW: number, boxH: number): string {
   const size = imageSizeFromBytes(bytes)
-  if (!size) return xml
-  const crop = Object.entries(coverCrop(size, boxW, boxH))
-  if (!crop.length) return xml
-  const rect = `<a:srcRect ${crop.map(([k, v]) => `${k}="${v}"`).join(' ')}/>`
-  return xml.replace('<a:stretch>', () => `${rect}<a:stretch>`)
+  const crop = size ? Object.entries(coverCrop(size, boxW, boxH)) : []
+  return crop.length ? `<a:srcRect ${crop.map(([k, v]) => `${k}="${v}"`).join(' ')}/>` : ''
 }
+
+const coverLook = (xml: string, bytes: Uint8Array, boxW: number, boxH: number): string =>
+  xml.replace('<a:stretch>', () => `${coverRect(bytes, boxW, boxH)}<a:stretch>`)
 
 /**
  * The page's background picture over its fill: `<a:blipFill>` with `a:stretch` (Fill

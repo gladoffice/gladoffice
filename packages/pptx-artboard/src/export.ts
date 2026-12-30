@@ -428,7 +428,7 @@ export async function writeElements(
   if (groups.length) {
     // while its children are shapes of the slide
     writeLinks(opened, index, pages, written)
-    writeGroups(opened, index, groups, written)
+    writeGroups(opened, index, groups, written, () => glue(opened.deck.slides[index]!, written))
   }
   return written
 }

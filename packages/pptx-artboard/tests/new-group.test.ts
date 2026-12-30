@@ -77,6 +77,7 @@ async function opened(...made: CanvasElement[]) {
   return deckOpened
 }
 
+const size = ({ width, height }: CanvasElement) => ({ width, height })
 const tree = (els: CanvasElement[]): unknown[] =>
   els.map((e) => (e.type === 'group' ? tree(e.children) : letter(e)))
 
@@ -171,14 +172,14 @@ function randomGroup(r: ReturnType<typeof random>, depth: number): GroupElement 
 
 /** each number of `now` within a pixel or a tenth of a degree of `was`'s */
 function expectNear(now: unknown, was: unknown) {
-  const numbers: number[] = []
+  const numbers: [string, number][] = []
   const rest = (v: unknown) =>
-    JSON.stringify(v, (_k, x) => (typeof x === 'number' ? (numbers.push(x), 0) : x))
+    JSON.stringify(v, (k, x) => (typeof x === 'number' ? (numbers.push([k, x]), 0) : x))
   expect(rest(now)).toBe(rest(was))
   const half = numbers.length / 2
-  numbers.slice(0, half).forEach((n, i) => {
-    const off = Math.abs(n - numbers[half + i]!)
-    expect(Math.min(off, 360 - off)).toBeLessThanOrEqual(1.001)
+  numbers.slice(0, half).forEach(([key, n], i) => {
+    const off = Math.abs(n - numbers[half + i]![1])
+    expect(key === 'rotation' ? Math.min(off, 360 - off) : off).toBeLessThanOrEqual(1.001)
   })
 }
 
@@ -222,6 +223,11 @@ const EDITS: Record<string, (g: GroupElement, els: CanvasElement[]) => void> = {
   'has a child linked': (g) => (g.children[1]!.link = link('b').link),
   'has a child coloured and turned': (g) =>
     Object.assign(g.children[0]!, { fill: '#000071', rotation: 20 }),
+  'has the group in it linked and coloured': (g) => {
+    const inner = g.children.find((c): c is GroupElement => c.type === 'group')!
+    inner.link = link('inner').link
+    Object.assign(inner.children[0]!, { fill: '#000071' })
+  },
   'has its order changed': (g) => g.children.push(g.children.shift()!),
   'has a child less': (g) => g.children.shift(),
   'has a child more': (g) => g.children.push(rect('n', 200, 100)),
@@ -250,6 +256,7 @@ const EDITS: Record<string, (g: GroupElement, els: CanvasElement[]) => void> = {
 const LOOSE = new Set([
   ...['fades', 'is linked', 'has a child animated', 'has a child less', 'has a table more'],
   'has a faded group more',
+  'has the group in it linked and coloured',
 ])
 
 describe('a new group', () => {
@@ -354,19 +361,23 @@ describe('a new group', () => {
     'is renamed',
     'fades',
     'has a child coloured and turned',
+    'has the group in it linked and coloured',
     'has its order changed',
     'has a child more',
   ])('one that %s keeps what PowerPoint added to it since', async (name) => {
     const inner = group('inner', [rect('c', 0, 0, { rotation: 90 }), rect('d', 90)], { y: 100 })
     const picture = createImage({ src: PNG, x: 250, y: 0, width: 80, height: 80, alt: '' })
-    const first = await opened(group('g', [rect('a', 0), rect('b', 120), picture, inner]))
+    const filled = rect('p', 0, 200, { fillImage: { src: PNG, mode: 'fill' } })
+    const first = await opened(group('g', [rect('a', 0), rect('b', 120), picture, filled, inner]))
     const zip = unzipSync((await savePptxOnto(first.doc, first.base)).bytes)
     const NAMED = /(<p:cNvPr id="(\d+)") name="[^"]*"(?: descr="[^"]*")?/g
     zip[SLIDE] = strToU8(
       strFromU8(zip[SLIDE]!)
         .replace(NAMED, '$1 name="Region $2" descr="Text $2" title="Title $2"')
         // text a shape has no other place for
-        .replaceAll('<p:nvPr/>', '<p:nvPr userDrawn="1"/>'),
+        .replaceAll('<p:nvPr/>', '<p:nvPr userDrawn="1"/>')
+        // a recoloured picture
+        .replace(/(<a:blipFill[^>]*>\s*<a:blip [^>]*?)\/>/, '$1><a:grayscl/></a:blip>'),
     )
     const now = await reopen(zipSync(zip))
     EDITS[name]!(now.els[1] as GroupElement, now.els)
@@ -380,6 +391,7 @@ describe('a new group', () => {
     // the group's own name is what the edit changed
     const was = strFromU8(zip[SLIDE]!)
     expect(kept(slide(bytes))).toHaveLength(kept(was).length - (name === 'is renamed' ? 1 : 0))
+    expect(slide(bytes)).toContain('<a:grayscl/>')
     const drawnOn = (xml: string) => xml.match(/userDrawn="1"/g)!.length
     expect(drawnOn(slide(bytes))).toBe(drawnOn(was))
   })
@@ -442,6 +454,53 @@ describe('a new group', () => {
     expect((back[2] as LineElement).connector!.start?.id).toBe(start && back[1]!.id)
   })
 
+  it('a connector and the group it is glued to stay glued when they are grouped', async () => {
+    const { doc, base, els } = await opened(group('g', [rect('a', 0), rect('b', 300, 140)]))
+    els.push(
+      createLine({
+        ...{ id: 'l', x: 700, y: 300, width: 800, height: 630 },
+        connector: { kind: 'elbow', start: { id: 'g', site: 3 }, end: { id: els[0]!.id, site: 1 } },
+      }),
+    )
+    const first = await savePptxOnto(doc, base)
+    const now = await reopen(first.bytes)
+    const was = bound(now.els)
+    expect(was.flat()).not.toContain(undefined)
+    const page = { x: 0, y: 0, width: 1920, height: 1080 }
+    now.els.splice(0, now.els.length, group('all', [...now.els], page))
+    for (const { bytes } of [await exportPptx(now.doc), await savePptxOnto(now.doc, now.base)])
+      expect(bound((await reopen(bytes)).els)).toEqual(was)
+  })
+
+  it('an effect on a linked group in a group plays on all its shapes, again after the next save', async () => {
+    const inner = group('inner', [rect('c', 0), rect('d', 120)], { y: 100 })
+    const { doc, base, els } = await opened(group('g', [rect('a', 0), inner]))
+    const saved = async (from: PptxBase) => {
+      const next = await savePptxOnto(doc, from)
+      const effects = getSlideAnimations((await openPptx(next.bytes)).deck.slides[0]!)
+      return { base: { ...next, snapshot: structuredClone(doc) }, effects: effects.length }
+    }
+    const first = await saved(base)
+    const nested = (els[1] as GroupElement).children[1] as GroupElement
+    Object.assign(nested, { ...link('inner'), animation: { ...fade, order: 1 }, opacity: 0.5 })
+    const second = await saved(first.base)
+    nested.children[0]!.x += 40
+    expect((await saved(second.base)).effects).toBe(second.effects)
+  })
+
+  it('a table put in a group that was resized keeps its size', async () => {
+    const first = await opened(group('g', [rect('a', 0), rect('b', 300, 140)]))
+    const now = await reopen((await savePptxOnto(first.doc, first.base)).bytes)
+    const g = now.els[1] as GroupElement
+    resize(g, 2, 1.5)
+    const { bytes, source } = await savePptxOnto(now.doc, now.base)
+    const snapshot = structuredClone(now.doc)
+    g.children.push(createTable({ x: 0, y: 100, width: 300, height: 400 }))
+    const last = await savePptxOnto(now.doc, { bytes, source, snapshot })
+    const back = (await reopen(last.bytes)).els[1] as GroupElement
+    expectNear(size(back.children[2]!), size(g.children[2]!))
+  })
+
   it('an animation on a new group plays on the group', async () => {
     const animation = { ...fade, effect: 'wipe' as const, params: { from: 'left' }, order: 1 }
     const { doc, base, els } = await opened(
@@ -481,7 +540,7 @@ describe('a new group', () => {
     }
   })
 
-  it('a nested PowerPoint group written again keeps the animations of its children', async () => {
+  it('a nested PowerPoint group whose children change order keeps their animations', async () => {
     const { doc, base } = await opened(
       group('g', [group('h', [rect('a', 0), rect('b', 150)]), rect('c', 0, 100)]),
     )
@@ -492,11 +551,9 @@ describe('a new group', () => {
     const { bytes } = await savePptxOnto(now.doc, now.base)
     await valid(bytes)
     const back = (await reopen(bytes)).els[1] as GroupElement
-    expect(back.children.map((e) => [letter(e), effectsOf(e).map((f) => f.effect)])).toEqual([
-      ['b', []],
-      ['a', ['fade']],
-      ['c', []],
-    ])
+    expect(tree(back.children)).toEqual([['b', 'a'], 'c'])
+    const children = (back.children[0] as GroupElement).children
+    expect(children.map((e) => effectsOf(e).map((f) => f.effect))).toEqual([[], ['fade']])
   })
 
   it('a connector stays glued to the shapes in its group, and loose to one outside it', async () => {
