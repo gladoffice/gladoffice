@@ -714,7 +714,11 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   the header or footer; a third repeated line stays in the text of every page. The one
   exception is a line that is only a page number and counts with the pages: when it cannot
   become a PAGE field (numbering from 5, or i, ii, iii), it is removed from Word's text and
-  kept in Excel's cells (2026-12-22).
+  kept in Excel's cells (2026-12-22). In a tagged PDF such a line stays when the page's
+  structure tree holds it: Word and others tag what belongs to the text, such as a table's years
+  2022, 2023, 2024, and mark a page number as an artifact (2026-12-30; test: `a tagged number
+that counts with the pages stays in the text`). Without tags the two look the same, and
+  the line is removed.
 - **Links in PDF → Word** keep the annotated text clickable across lines, including inside
   table cells and text boxes. External links use the same allowed schemes as PDF extraction.
 - **Tagged tables in PDF → Excel**: a borderless table with tagged cells uses their order in each row, so a header spanning a narrow gap cannot join two numeric columns.

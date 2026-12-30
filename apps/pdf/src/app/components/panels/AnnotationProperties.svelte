@@ -13,6 +13,7 @@
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte';
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte';
+  import { markTyped } from '@gladoffice/ui/popover-dismiss';
 
   const document = documentStore;
   const annotation = annotationStore;
@@ -41,6 +42,7 @@
         <input
           class="text-input"
           defaultValue={info.author}
+          oninput={(e) => markTyped(e.currentTarget)}
           onchange={(e) => update({ author: e.currentTarget.value })}
         />
       {/key}
@@ -131,6 +133,7 @@
         aria-label={t('comments.contents')}
         defaultValue={info.contents}
         data-testid="prop-contents"
+        oninput={(e) => markTyped(e.currentTarget)}
         onchange={(e) => update({ contents: e.currentTarget.value })}></textarea>
     {/key}
     <button

@@ -13,6 +13,7 @@ export default {
   empty: 'Questo archivio è vuoto.',
   noMatch: 'Nessun elemento corrispondente.',
   tooLarge: 'Troppo grande per essere estratto',
+  unpacking: 'Unpacking {name}…',
   extracting: 'Estrazione di {done} su {total}…',
   extracted: '{count, plural, one {# file estratto.} other {# file estratti.}}',
   encrypted: 'Questo archivio è crittografato e non può essere aperto.',

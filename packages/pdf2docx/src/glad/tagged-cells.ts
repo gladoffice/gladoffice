@@ -4,8 +4,10 @@ import type { PdfChar } from '../ir'
 import type { UnitRow } from '../analyze/units'
 import { rectUnionAll } from '../geometry'
 
+// The marked content that the structure tree reaches, with the column of its table cell.
 // Excel puts each cell's marked content under a paragraph inside the TD.
-export function tagColumns(m: PdfiumModule, tree: number, columns: Map<number, number>) {
+export type Tags = Map<number, number | undefined>
+export function readTags(m: PdfiumModule, tree: number, tags: Tags) {
   const buf = m._malloc(6)
   const visit = (element: number, index: number, column?: number) => {
     if (!element) return
@@ -17,9 +19,9 @@ export function tagColumns(m: PdfiumModule, tree: number, columns: Map<number, n
     for (let i = 0; i < m._FPDF_StructElement_CountChildren(element); i++) {
       const child = m._FPDF_StructElement_GetChildAtIndex(element, i)
       if (child) visit(child, i, column)
-      else if (column !== undefined) {
+      else {
         const id = m._FPDF_StructElement_GetChildMarkedContentID(element, i)
-        if (id >= 0) columns.set(id, column)
+        if (id >= 0) tags.set(id, column)
       }
     }
   }

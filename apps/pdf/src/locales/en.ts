@@ -339,8 +339,6 @@ export const en = {
   'dialogs.link.submit': 'Add link',
   'dialogs.properties.title': 'Document properties',
   'dialogs.properties.titleField': 'Title',
-  'dialogs.properties.author': 'Author',
-  'dialogs.properties.subject': 'Subject',
   'dialogs.properties.keywords': 'Keywords',
   'dialogs.properties.creator': 'Application',
   'dialogs.properties.file': 'File',

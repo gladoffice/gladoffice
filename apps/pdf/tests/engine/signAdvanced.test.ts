@@ -5,6 +5,9 @@ import * as asn1 from 'asn1js';
 import * as pki from 'pkijs';
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
 import './helpers/pdfium';
+import { loadFontPackage, serveOwnOrigin } from './helpers/ownOrigin';
+import { resetFallbackFonts } from '@/engine/fonts/fallback';
+import { configureFonts } from '@/web/fonts';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { flattenPage } from '@/engine/pdfium/annots';
 import { extractPageText } from '@/engine/pdfium/text';
@@ -729,6 +732,32 @@ describe('signature review (docs/spec/pdf-digital-signatures.md)', () => {
     expect(drawn).not.toContain('?');
     doc.dispose();
   });
+
+  it('the visible box draws Korean, Arabic, Hebrew and Thai names', async () => {
+    await loadFontPackage();
+    serveOwnOrigin();
+    configureFonts(undefined, 'http://localhost/');
+    resetFallbackFonts();
+    try {
+      for (const name of ['김민준', 'محمد', 'דוד', 'สมชาย']) {
+        const bytes = await signDocument(await makeFixture('blank'), {
+          id: { ...id(), subject: name },
+          pageIndex: 0,
+          rect: { left: 72, bottom: 600, right: 372, top: 680 },
+        });
+        const doc = await PdfDocument.open(bytes);
+        flattenPage(doc, 0);
+        const drawn = extractPageText(doc, 0);
+        // the letters: a right-to-left name may come back in another order
+        for (const letter of name) expect(drawn).toContain(letter);
+        expect(drawn).not.toContain('?');
+        doc.dispose();
+      }
+    } finally {
+      vi.unstubAllGlobals();
+      resetFallbackFonts();
+    }
+  }, 120_000);
 
   it("a delegated OCSP responder counts only with ocsp-nocheck or the issuer's own evidence", async () => {
     const responder = (serial: string, nocheck: boolean) => {

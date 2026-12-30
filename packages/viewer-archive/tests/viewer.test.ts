@@ -99,6 +99,31 @@ test('an entry still unpacking when its archive closes opens nothing', async () 
   expect(ctx.openNew).not.toHaveBeenCalled()
 })
 
+test('the status names an entry that takes long to unpack until it opens', async () => {
+  const { inSlices } = await import('@gladoffice/platform/slices')
+  const real = vi.mocked(inSlices).getMockImplementation()!
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  vi.mocked(inSlices).mockImplementationOnce((async (...args: Parameters<typeof real>) => {
+    await held
+    return real(...args)
+  }) as typeof inSlices)
+  const ctx = context(file('pack.zip', zip))
+  const root = host()
+  const handle = await mountEditor(root, ctx)
+  await settle()
+  root
+    .querySelector<HTMLElement>('[data-path="b.txt"]')!
+    .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+  const status = root.querySelector('.va-status')!
+  await vi.waitFor(() => expect(status.textContent).toBe('Unpacking b.txt…'))
+  release()
+  await vi.waitFor(() => expect(ctx.openNew).toHaveBeenCalled())
+  await settle()
+  expect(status.textContent).toBe('')
+  handle.dispose()
+})
+
 test('an entry the shell does not open offers only Extract', async () => {
   const ctx = context(file('pack.zip', zip))
   ctx.canOpen = vi.fn((name: string) => name !== 'readme.txt')

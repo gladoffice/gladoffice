@@ -535,6 +535,19 @@ const cases: Case[] = [
     file: hostileEpub,
     views: {
       'turn pages': async ({ page }) => {
+        await expect
+          .poll(async () => {
+            const texts = await Promise.all(
+              page.frames().map((f) =>
+                f
+                  .locator('h1')
+                  .allTextContents()
+                  .catch(() => []),
+              ),
+            )
+            return texts.flat()
+          })
+          .toContain('Hostile chapter')
         for (let i = 0; i < 4; i++) {
           await page.keyboard.press('ArrowRight')
           await page.waitForTimeout(500)

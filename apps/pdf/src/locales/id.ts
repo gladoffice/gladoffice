@@ -341,8 +341,6 @@ export default {
   'dialogs.link.submit': 'Tambah tautan',
   'dialogs.properties.title': 'Properti dokumen',
   'dialogs.properties.titleField': 'Judul',
-  'dialogs.properties.author': 'Penulis',
-  'dialogs.properties.subject': 'Subjek',
   'dialogs.properties.keywords': 'Kata kunci',
   'dialogs.properties.creator': 'Aplikasi',
   'dialogs.properties.file': 'File',

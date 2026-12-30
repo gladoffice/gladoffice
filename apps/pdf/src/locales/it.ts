@@ -341,8 +341,6 @@ export default {
   'dialogs.link.submit': 'Aggiungi collegamento',
   'dialogs.properties.title': 'Proprietà del documento',
   'dialogs.properties.titleField': 'Titolo',
-  'dialogs.properties.author': 'Autore',
-  'dialogs.properties.subject': 'Oggetto',
   'dialogs.properties.keywords': 'Parole chiave',
   'dialogs.properties.creator': 'Applicazione',
   'dialogs.properties.file': 'File',

@@ -13,6 +13,7 @@ export default {
   empty: 'Dieses Archiv ist leer.',
   noMatch: 'Keine passenden Einträge.',
   tooLarge: 'Zu groß zum Entpacken',
+  unpacking: 'Unpacking {name}…',
   extracting: '{done} von {total} werden extrahiert…',
   extracted: '{count, plural, one {# Datei extrahiert.} other {# Dateien extrahiert.}}',
   encrypted: 'Dieses Archiv ist verschlüsselt und kann nicht geöffnet werden.',

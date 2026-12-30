@@ -259,7 +259,12 @@ function scrubCopies(
   removed: Set<number>,
   readable: () => CanonicalPdf,
 ): void {
-  if (scrub.xmp) for (const num of xmpStreams(pdf)) removed.add(num);
+  if (scrub.xmp) {
+    const info = resolveValue(pdf, get(pdf.trailer, 'Info'));
+    if (info?.kind === 'dict')
+      info.pairs = info.pairs.filter(({ key }) => name(key) === 'Producer');
+    for (const num of xmpStreams(pdf)) removed.add(num);
+  }
   const tree = pageNumbers(pdf);
   const listed = listedAnnots(pdf, tree);
   if (scrub.scales) scaleDestinations(pdf, scrub.scales);

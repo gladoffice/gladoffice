@@ -339,8 +339,6 @@ export default {
   'dialogs.link.submit': 'Přidat odkaz',
   'dialogs.properties.title': 'Vlastnosti dokumentu',
   'dialogs.properties.titleField': 'Název',
-  'dialogs.properties.author': 'Autor',
-  'dialogs.properties.subject': 'Předmět',
   'dialogs.properties.keywords': 'Klíčová slova',
   'dialogs.properties.creator': 'Aplikace',
   'dialogs.properties.file': 'Soubor',

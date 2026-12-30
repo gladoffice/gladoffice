@@ -13,7 +13,8 @@
  *    style included) at a shared edge distance on ≥2 pages → a PAGE field.
  *
  * A line that gets no place in the header or footer stays in the body on every page;
- * only page numbers that count with the pages go all the same (not from cell data).
+ * only page numbers that count with the pages go all the same (not from cell data, and not
+ * those a tagged PDF names as text).
  *
  * Text appearing at the top of only one or two pages is content, not a
  * header — the repeat threshold scales with the page count.
@@ -306,9 +307,18 @@ export function detectFurniture(
       // cell-data promises the data survives somewhere: a slot with no
       // header/footer seat stays in the cells instead of vanishing
       if (!entry && keepUnemitted) continue
+      // a tagged number that is not the page's own is the text's, and the footer cannot show it
       for (const line of entry
-        ? slot.lines
-        : countingLines(slot.lines, (l) => lineText(l.chars), digitRuns)) {
+        ? slot.lines.filter(
+            (l) =>
+              !l.chars.some((c) => c.tagged) ||
+              digitRuns(lineText(l.chars)).some((run) => run.value === l.page + 1),
+          )
+        : countingLines(
+            slot.lines.filter((l) => !l.chars.some((c) => c.tagged)),
+            (l) => lineText(l.chars),
+            digitRuns,
+          )) {
         for (const c of line.chars) drop[line.page]!.add(c)
         droppedLines++
       }

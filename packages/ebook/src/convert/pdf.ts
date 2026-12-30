@@ -15,8 +15,9 @@ import carlito from '@gladoffice/ui/fonts/Carlito-Regular.ttf?url'
 import carlitoBold from '@gladoffice/ui/fonts/Carlito-Bold.ttf?url'
 import carlitoItalic from '@gladoffice/ui/fonts/Carlito-Italic.ttf?url'
 import carlitoBoldItalic from '@gladoffice/ui/fonts/Carlito-BoldItalic.ttf?url'
-import type { FaceSource } from '@gladoffice/pdf-text'
-import type { Book } from '../book'
+import type { FaceSource, OutlineHeading, PdfPlace } from '@gladoffice/pdf-text'
+import type { PDFPage } from 'pdf-lib'
+import type { Book, TocEntry } from '../book'
 
 type Fonts = typeof import('@gladoffice/fonts')
 type PdfText = typeof import('@gladoffice/pdf-text')
@@ -67,6 +68,41 @@ async function drawer(faces: { url: string }[], load: ReturnType<PdfText['faceLo
 const PAGE_PX = { width: 559, height: 794 }
 const PAGE_PT: [number, number] = [419.53, 595.28]
 const MARGIN_PX = 48
+const PX_TO_PT = PAGE_PT[0] / PAGE_PX.width
+
+const bookHref = (chapter: string, href: string) => (href.startsWith('#') ? chapter + href : href)
+
+export function pdfPlaces(
+  pages: { out: PDFPage; chapter: string; ids: { id: string; top: number }[] }[],
+) {
+  const places = new Map<string, PdfPlace>()
+  for (const { out, chapter, ids } of pages) {
+    if (!places.has(chapter)) places.set(chapter, { page: out, top: 0 })
+    for (const { id, top } of ids) {
+      const href = `${chapter}#${id}`
+      if (!places.has(href)) places.set(href, { page: out, top })
+    }
+  }
+  return places
+}
+
+export function tocHeadings(book: Book, places: ReadonlyMap<string, PdfPlace>): OutlineHeading[] {
+  const headings: OutlineHeading[] = []
+  const visit = (entries: TocEntry[], level: number) => {
+    for (const { label, href, children } of entries) {
+      const place = places.get(href) ?? places.get(href.split('#')[0]!)
+      if (place) headings.push({ title: label, level, ...place })
+      if (children) visit(children, place ? level + 1 : level)
+    }
+  }
+  if (book.toc.length) visit(book.toc, 1)
+  else if (!book.fixedLayout && book.chapters.length > 1)
+    visit(
+      book.chapters.map(({ title, href }) => ({ label: title, href })),
+      1,
+    )
+  return headings
+}
 
 interface Slice {
   /** the block's index */
@@ -153,7 +189,13 @@ export async function toPdf(
     const flow = doc.createElement('div')
     flow.className = 'flow'
     doc.body.append(flow)
-    const blocks: { el: Element; chapterStart: boolean }[] = []
+    const targets = new Set<string>()
+    const entries = [...book.toc]
+    for (const { href, children } of entries) {
+      targets.add(href)
+      if (children) entries.push(...children)
+    }
+    const blocks: { el: Element; chapterStart: boolean; chapter: string }[] = []
     for (const chapter of book.chapters) {
       const body = /<body[^>]*>([\s\S]*)<\/body>/i.exec(chapter.xhtml)?.[1] ?? ''
       const parsed = new DOMParser().parseFromString(
@@ -161,6 +203,10 @@ export async function toPdf(
         'text/html',
       ).body
       for (const el of parsed.querySelectorAll('script,style,link,iframe,object,embed')) el.remove()
+      for (const anchor of parsed.querySelectorAll('a[href*="#"]')) {
+        const href = anchor.getAttribute('href')!.trim()
+        targets.add(bookHref(chapter.href, href))
+      }
       for (const img of parsed.querySelectorAll('img')) {
         const file = files.get(img.getAttribute('src') ?? '')
         if (!file) {
@@ -181,7 +227,7 @@ export async function toPdf(
         } else continue
         const adopted = doc.importNode(el, true)
         flow.append(adopted)
-        blocks.push({ el: adopted, chapterStart: first })
+        blocks.push({ el: adopted, chapterStart: first, chapter: chapter.href })
         first = false
       }
     }
@@ -237,19 +283,38 @@ export async function toPdf(
         } else body.append(clone)
       }
       doc.body.append(page)
+      const chapter = blocks[slices[0]!.block]!.chapter
+      const links = text.pageLinks(page)
+      const ids = []
+      const bounds = body.getBoundingClientRect()
+      const origin = page.getBoundingClientRect()
+      for (const el of body.querySelectorAll('[id]')) {
+        if (!targets.has(`${chapter}#${el.id}`)) continue
+        // A tall block is cloned on every page it spans. Only its top belongs to the destination.
+        const box = el.getClientRects()[0]
+        if (!box || box.top < bounds.top - 1 || box.top >= bounds.bottom) continue
+        if (doc.defaultView!.getComputedStyle(el).visibility !== 'visible') continue
+        ids.push({ id: el.id, top: (box.top - origin.top) * PX_TO_PT })
+      }
       const words = await text.readWords(page, choose, load)
       const svg = await domToForeignObjectSvg(page)
       const jpeg = await pdf.embedJpg(await text.pagePicture(page, svg))
       const out = pdf.addPage(PAGE_PT)
       out.drawImage(jpeg, { x: 0, y: 0, width: PAGE_PT[0], height: PAGE_PT[1] })
-      written.push({ out, words })
+      written.push({ out, words, chapter, ids, links })
       page.remove()
       onProgress?.(written.length, pages.length)
     }
     const all = written.flatMap((d) => d.words)
     const faces = await text.embedFaces(pdf, all, load, text.subsetter(text.fetchSubsetWasm))
-    for (const { out, words } of written)
-      await text.drawWords(out, words, PAGE_PT[0] / PAGE_PX.width, faces)
+    const places = pdfPlaces(written)
+    for (const { out, words, chapter, links } of written) {
+      await text.drawWords(out, words, PX_TO_PT, faces)
+      text.addLinks(out, links, PX_TO_PT, (href) =>
+        text.isWebLink(href) ? href : places.get(bookHref(chapter, href)),
+      )
+    }
+    text.addOutline(pdf, tocHeadings(book, places))
     return await pdf.save()
   } finally {
     frame.remove()

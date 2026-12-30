@@ -341,8 +341,6 @@ export default {
   'dialogs.link.submit': 'リンクを追加',
   'dialogs.properties.title': 'ドキュメントのプロパティ',
   'dialogs.properties.titleField': 'タイトル',
-  'dialogs.properties.author': '作成者',
-  'dialogs.properties.subject': '件名',
   'dialogs.properties.keywords': 'キーワード',
   'dialogs.properties.creator': 'アプリケーション',
   'dialogs.properties.file': 'ファイル',

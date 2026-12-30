@@ -1443,7 +1443,8 @@ dropped on 2026-11-13: MOBI font records now inflate with our own capped zlib,
 demo UI are left out. Changed: `view.js` no longer opens PDFs and its `search()` and
 `initTTS()` reject instead of loading the modules left out; `paginator.js` and
 `fixed-layout.js` sandbox the book's frames without `allow-scripts`, so a book's scripts
-never run; `comic-book.js` takes a comic's pages by their extension in any case
+never run; `epub.js` removes a page's scripts and the addresses of its objects and embeds as it reads
+it (Trusted Types refuse a remote address set there, which left the page blank); `comic-book.js` takes a comic's pages by their extension in any case
 (`PAGE01.JPG`). The folder's `README.md` repeats this record for the notices.
 
 ## Model library (packages/model-library)

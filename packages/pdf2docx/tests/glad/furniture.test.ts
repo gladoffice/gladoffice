@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
+import JSZip from 'jszip'
+import { PDFDict, PDFDocument, PDFName, PDFOperator, PDFOperatorNames, type PDFRef } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
+import { convertPdfToDocx } from '../../src'
 import { detectFurniture, type FurniturePage } from '../../src/analyze/furniture'
 import type { PdfChar } from '../../src/ir'
 import { mkText } from '../helpers/chars'
+import { loadPdfium } from '../helpers/wasm'
 
 const HEIGHT = 792
 
@@ -55,5 +59,52 @@ describe('detectFurniture: what leaves the page', () => {
     expect(dropped('Page 7 of 20', 'Page 8 of 20', 'Page 9 of 20')).toBe(3)
     expect(dropped('2024', '2024')).toBe(0)
     expect(dropped('250', '1200', '40')).toBe(0)
+  })
+
+  it('a tagged number that counts with the pages stays in the text', async () => {
+    const convert = async (inTree: boolean, numbers = [2022, 2023, 2024]) => {
+      const doc = await PDFDocument.create()
+      const ctx = doc.context
+      const root = ctx.register(ctx.obj({ Type: 'StructTreeRoot' }))
+      doc.catalog.set(PDFName.of('StructTreeRoot'), root)
+      doc.catalog.set(PDFName.of('MarkInfo'), ctx.obj({ Marked: true }))
+      const kids: PDFRef[] = []
+      const parents: (number | PDFRef[])[] = []
+      for (const [at, number] of numbers.entries()) {
+        const page = doc.addPage([612, 792])
+        page.node.set(PDFName.of('StructParents'), ctx.obj(at))
+        const refs = [0, 1].map((id) =>
+          ctx.register(ctx.obj({ Type: 'StructElem', S: 'P', K: id, P: root, Pg: page.ref })),
+        )
+        kids.push(...refs)
+        parents.push(at, refs)
+        const draw = (id: number, text: string, y: number, artifact: boolean) => {
+          page.pushOperators(
+            PDFOperator.of(
+              artifact
+                ? PDFOperatorNames.BeginMarkedContent
+                : PDFOperatorNames.BeginMarkedContentSequence,
+              artifact ? ['/Artifact'] : ['/P', `<</MCID ${id}>>`],
+            ),
+          )
+          page.drawText(text, { x: 72, y, size: 11 })
+          page.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent))
+        }
+        draw(0, `Results ${'q'.repeat(at + 1)}`, 400, false)
+        draw(1, String(number), 740, !inTree)
+      }
+      ctx.lookup(root, PDFDict).set(PDFName.of('K'), ctx.obj(kids))
+      ctx.lookup(root, PDFDict).set(PDFName.of('ParentTree'), ctx.obj({ Nums: parents }))
+      const { docx } = await convertPdfToDocx(await doc.save(), { pdfium: await loadPdfium() })
+      return (await JSZip.loadAsync(docx)).file('word/document.xml')!.async('string')
+    }
+    const tagged = await convert(true)
+    const artifact = await convert(false)
+    for (const year of ['2022', '2023', '2024']) {
+      expect(tagged).toContain(year)
+      expect(artifact).not.toContain(year)
+    }
+    // one of them is not its page's number: a header that counts the pages cannot stand for it
+    expect(await convert(true, [1, 57, 3, 4])).toContain('57')
   })
 })

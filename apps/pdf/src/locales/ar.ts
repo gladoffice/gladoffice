@@ -337,8 +337,6 @@ export default {
   'dialogs.link.submit': 'إضافة رابط',
   'dialogs.properties.title': 'خصائص المستند',
   'dialogs.properties.titleField': 'العنوان',
-  'dialogs.properties.author': 'المؤلف',
-  'dialogs.properties.subject': 'الموضوع',
   'dialogs.properties.keywords': 'الكلمات المفتاحية',
   'dialogs.properties.creator': 'التطبيق',
   'dialogs.properties.file': 'الملف',

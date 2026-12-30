@@ -338,8 +338,6 @@ export default {
   'dialogs.link.submit': 'Thêm liên kết',
   'dialogs.properties.title': 'Thuộc tính tài liệu',
   'dialogs.properties.titleField': 'Tiêu đề',
-  'dialogs.properties.author': 'Tác giả',
-  'dialogs.properties.subject': 'Chủ đề',
   'dialogs.properties.keywords': 'Từ khóa',
   'dialogs.properties.creator': 'Ứng dụng',
   'dialogs.properties.file': 'Tệp',

@@ -43,7 +43,7 @@ Never guess op names or fields: the guide is generated from the validator `apply
 - `gladoffice create --type docx --from report.md --out report.docx` (`xlsx --from data.csv`; a deck: [slides.md](slides.md)).
 - `gladoffice docs|sheet|slides|design read`, `apply`, `check` (`slides audit`): the loop.
 - `gladoffice render <file> --out <dir> [--grid]`: one PNG per page, to look at.
-- `gladoffice inspect <file>` and `gladoffice clean <file> --remove <ids>`: hidden data before a file is shared.
+- `gladoffice inspect <file>` and `gladoffice clean <file> --remove <ids>`: hidden data before a file is shared. PDFs accept only `--remove all`, flatten forms and keep invisible text.
 - `gladoffice live tabs`: the documents the user has open in GladOffice (the user is asked to allow it).
 
 `--ops -` and `--cells -` read stdin. `--out` defaults to the input file's folder with the new extension (`convert`) or edits in place (`apply`). Unknown options are rejected (exit 1). `gladoffice <command> --help` lists a command's options.

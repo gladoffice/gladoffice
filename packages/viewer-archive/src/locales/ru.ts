@@ -13,6 +13,7 @@ export default {
   empty: 'Этот архив пуст.',
   noMatch: 'Подходящих элементов нет.',
   tooLarge: 'Слишком большой для распаковки',
+  unpacking: 'Unpacking {name}…',
   extracting: 'Извлечение: {done} из {total}…',
   extracted:
     '{count, plural, one {Извлечён # файл.} few {Извлечено # файла.} many {Извлечено # файлов.} other {Извлечено # файла.}}',

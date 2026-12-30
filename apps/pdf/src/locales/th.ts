@@ -338,8 +338,6 @@ export default {
   'dialogs.link.submit': 'เพิ่มลิงก์',
   'dialogs.properties.title': 'คุณสมบัติของเอกสาร',
   'dialogs.properties.titleField': 'ชื่อเรื่อง',
-  'dialogs.properties.author': 'ผู้เขียน',
-  'dialogs.properties.subject': 'หัวข้อ',
   'dialogs.properties.keywords': 'คำสำคัญ',
   'dialogs.properties.creator': 'แอปพลิเคชัน',
   'dialogs.properties.file': 'ไฟล์',

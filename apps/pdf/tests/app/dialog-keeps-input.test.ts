@@ -91,7 +91,7 @@ const submit = () => click(primary().querySelector<HTMLElement>('button:last-chi
 const rect = { left: 10, bottom: 10, right: 100, top: 40 };
 const cases: [string, Dialog, (() => void | Promise<void>)?, Record<string, unknown>?][] = [
   ['Link', LinkDialog, () => input('link-url', 'https://example.test/'), { pageIndex: 1, rect }],
-  ['Properties', PropertiesDialog, () => input('prop-title', 'Edited')],
+  ['Properties', PropertiesDialog, () => input('prop-creator', 'Edited')],
   ['Crop', CropDialog, () => input('crop-left', '2')],
   [
     'Replace pages',

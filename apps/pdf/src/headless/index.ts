@@ -4,6 +4,7 @@
  * (docs/spec/pdf-agent.md, Command line and MCP): `@gladoffice/pdf/headless`. Configure the
  * engine's PDFium with `configurePdfium` (`@gladoffice/pdf/pdfium`) before the first call.
  */
+export { cleanPdf } from '../engine/pdfdoc/clean-copy';
 export { applyPdfOps, type PdfApplyEnv, type PdfApplyResult, type PdfOutputFile } from './apply';
 export { pdfHeadlessOps, pdfOpCatalogBody } from './catalog';
 export { readPdfFields, readPdfFileInfo, type PdfFieldEntry } from './read';

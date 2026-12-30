@@ -777,6 +777,7 @@ command line (pdf-agent.md).
 - **Remove metadata** (`clearMetadata`, also Compress's Remove document metadata) clears
   the Info dictionary but Producer and removes every XMP metadata stream (of the
   document, its pages and pictures; not XMP inside a JPEG's own bytes), and the save is a full rewrite, so no earlier revision keeps the old Info.
+  The save filters the linked Info dictionary itself, including escaped and non-text keys (`Remove metadata leaves only Producer`).
   On a signed PDF that rewrite makes the signatures invalid: Protect › Remove metadata asks
   first (a dialog saying so, Cancel or Remove metadata), and Compress shows the same warning
   under Remove document metadata while it is ticked; the assistant's and the command

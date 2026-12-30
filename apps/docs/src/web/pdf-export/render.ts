@@ -8,7 +8,9 @@
  */
 import { PDFDocument, type PDFPage } from 'pdf-lib'
 import {
-  addPdfLink,
+  addLinks,
+  addOutline,
+  type OutlineHeading,
   drawWords,
   embedFaces,
   faceLoader,
@@ -27,13 +29,7 @@ import { faceChooser, type ExportFace } from './faces'
 import { ownOriginDataUrl, pagePictures } from '@gladoffice/pdf-text/page-svg'
 import { pictureFontCss } from './picture-fonts'
 import { copySheet, createHolder, sheetPoints } from './sheets'
-import {
-  addOutline,
-  sheetHeadings,
-  sheetLinks,
-  type OutlineHeading,
-  type SheetLink,
-} from './outline'
+import { sheetHeadings, sheetLinks } from './outline'
 
 /** The export no longer belongs to a live document or preview. */
 class PdfExportCancelled extends Error {
@@ -194,17 +190,4 @@ export async function sheetPictures(
   }
   check()
   return pictures
-}
-
-/** Link annotations (URI actions) over the page's links. */
-function addLinks(page: PDFPage, links: readonly SheetLink[], pxToPt: number): void {
-  const height = page.getHeight()
-  for (const link of links) {
-    addPdfLink(page, link.url, [
-      link.left * pxToPt,
-      height - link.bottom * pxToPt,
-      link.right * pxToPt,
-      height - link.top * pxToPt,
-    ])
-  }
 }

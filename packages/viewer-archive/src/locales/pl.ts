@@ -13,6 +13,7 @@ export default {
   empty: 'To archiwum jest puste.',
   noMatch: 'Brak pasujących elementów.',
   tooLarge: 'Za duży do rozpakowania',
+  unpacking: 'Unpacking {name}…',
   extracting: 'Wyodrębnianie: {done} z {total}…',
   extracted:
     '{count, plural, one {Wyodrębniono # plik.} few {Wyodrębniono # pliki.} many {Wyodrębniono # plików.} other {Wyodrębniono # pliku.}}',
