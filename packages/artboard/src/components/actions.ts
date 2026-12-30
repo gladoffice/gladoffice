@@ -20,6 +20,7 @@ import { resolveKind } from '../export/html/kind'
 import { shapeTextOf, wrapShapeText } from '../utils/shape-text'
 import { luminance } from '../utils/color'
 import { createText } from '../utils/factory'
+import { fitTextColour } from '../form/colours'
 
 /**
  * User-level actions shared by the toolbar, keyboard shortcuts, the context
@@ -126,7 +127,13 @@ export function insertElements(
   els: CanvasElement[],
   { edit, from }: { edit?: boolean; from?: Started } = {},
 ) {
-  editor.addLate(placeNew(els.map(withDefaultShape), from), from?.page ?? editor.page.id)
+  const pageId = from?.page ?? editor.page.id
+  const page = editor.doc.pages[editor.landing(pageId)]!
+  const placed = placeNew(els.map(withDefaultShape), from)
+  editor.addLate(
+    placed.map((el) => fitTextColour(editor.doc, page, el)),
+    pageId,
+  )
   if (edit && els.length === 1 && els[0].type === 'text') editor.startTextEdit(els[0].id)
 }
 
@@ -140,6 +147,13 @@ export function toastWithUndo(message: string, duration?: number) {
   })
 }
 
+/** whether every element of `ids` is locked; says so, as nothing is deleted or cut then */
+export function saysLocked(ids: string[]): boolean {
+  if (!ids.length || editor.unlocked(ids).length) return false
+  toast(t('Locked — unlock to edit'))
+  return true
+}
+
 /** Delete with an "Undo" affordance in the toast. */
 export function deleteWithUndo(ids: string[]) {
   if (saysLocked(ids)) return
@@ -148,13 +162,6 @@ export function deleteWithUndo(ids: string[]) {
   editor.deleteElements(ids)
   toastWithUndo(count === 1 ? t('Element deleted') : t('{count} elements deleted', { count }))
 }
-/** whether every element of `ids` is locked; says so, as nothing is deleted or cut then */
-export function saysLocked(ids: string[]): boolean {
-  if (!ids.length || editor.unlocked(ids).length) return false
-  toast(t('Locked — unlock to edit'))
-  return true
-}
-
 
 export function copyStyleAction() {
   if (editor.copyStyle()) toast(t('Style copied — select elements and paste style'))
