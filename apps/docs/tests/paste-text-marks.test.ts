@@ -93,6 +93,16 @@ describe('plain-text paste formatting (r172)', () => {
     editor.destroy()
   })
 
+  it('keeps the empty lines of plain text', () => {
+    const editor = makeEditor()
+    selectLine(editor)
+    editor.view.pasteText('one\r\n\r\n\r\ntwo\n\nthree')
+    const lines: string[] = []
+    editor.state.doc.forEach((node) => void lines.push(node.textContent))
+    expect(lines.slice(0, 6)).toEqual(['one', '', '', 'two', '', 'three'])
+    editor.destroy()
+  })
+
   it('pending ribbon format (storedMarks) wins over neighbors, like typing', () => {
     const editor = makeEditor()
     // caret at the end of the Calibri text, then a pending font change

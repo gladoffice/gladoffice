@@ -21,7 +21,7 @@ import { locksAllow } from './control-locks'
 import { fillInk } from './shading-ink'
 import { safeLinkHref } from './link-actions'
 import { pasteReader } from './paste-source'
-import { hexColor, textColorDecls } from './text-color'
+import { cssFill, cssHexColor, hexColor, textColorDecls } from './text-color'
 import {
   protectedHasFormatRevision,
   REVISION_ORIGINAL_SPEC,
@@ -708,20 +708,13 @@ function clipboardTextStyleAttrs(el: HTMLElement): Record<string, unknown> | nul
 function textStyleAttrsFromDom(el: HTMLElement): Record<string, unknown> | false {
   const attrs: Record<string, unknown> = {}
   const st = el.style
-  const hex = (css: string): string | null => {
-    if (!css) return null
-    const rgb = /rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(css)
-    if (rgb) {
-      return [rgb[1], rgb[2], rgb[3]]
-        .map((n) => Number(n).toString(16).padStart(2, '0'))
-        .join('')
-        .toUpperCase()
-    }
-    const m = /^#([0-9a-fA-F]{6})$/.exec(css.trim())
-    return m ? m[1].toUpperCase() : null
-  }
-  const color = hex(st.color)
+  const color = cssHexColor(st.color)
   if (color && color !== '000000') attrs.color = color
+  // Word's highlight has sixteen colours; any other is a shading
+  const fill = cssFill(el)
+  const highlight = Object.keys(HIGHLIGHT_CSS).find((name) => HIGHLIGHT_CSS[name] === `#${fill}`)
+  if (highlight) attrs.highlight = highlight
+  else if (fill) attrs.shading = fill
   const size = st.fontSize
   if (size) {
     const v = parseFloat(size)

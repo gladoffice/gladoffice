@@ -257,6 +257,15 @@ parse) and for values from an opened document. Font names become the body of a q
 CSS string without quotes, backslashes, separators or control characters.
 Paragraph and table cell alignment reach styles only as CSS `text-align` keywords.
 
+From another program's HTML a paste keeps, beside fonts and sizes: text colours, by name too;
+the background of a span, as one of Word's sixteen highlight colours where it is one and as
+shading where it is not (white is the page's own); superscript and subscript, also in text with
+a size of its own; the centred, right or justified alignment of paragraphs, headings and list
+items; and the fill of table cells (`keeps colours by name, a highlight, and superscript in text
+of its own size`, `keeps the alignment of paragraphs, headings and list items, and the fill of
+cells`, `apps/docs/tests/paste-web-html.test.ts`). An empty line of plain text is an empty
+paragraph (`keeps the empty lines of plain text`, `apps/docs/tests/paste-text-marks.test.ts`).
+
 Acceptance:
 
 - `Docs paste keeps a remote inline picture out of the page`
