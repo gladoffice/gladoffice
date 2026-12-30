@@ -993,7 +993,8 @@ settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and it
   while the editor is not ready or busy; `unsupported` means not offered); a Save As is
   checked against the editor's Save As list only once that list has come.
 - Pictures → PDF runs in the shell page: `@gladoffice/pdf/picture-pdf` (`pictureToPdf`, the
-  PDF editor's Add files decoding and `imagesToPdf`; PDFium's WebAssembly from the build's
+  PDF editor's Add files decoding and `imagesToPdf`; an SVG as the picture it draws, through the
+  Image editor's decoder; PDFium's WebAssembly from the build's
   own file, as the Image editor's PDF pages), loaded on use.
 - Once the editor has mounted, the runner calls `save({ format, agent: true, settings })`
   for a `save` target or the workspace control's `exportAs(format)` for an `export`
