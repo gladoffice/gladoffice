@@ -337,8 +337,6 @@ export default {
   'dialogs.link.submit': 'Добавить ссылку',
   'dialogs.properties.title': 'Свойства документа',
   'dialogs.properties.titleField': 'Название',
-  'dialogs.properties.author': 'Автор',
-  'dialogs.properties.subject': 'Тема',
   'dialogs.properties.keywords': 'Ключевые слова',
   'dialogs.properties.creator': 'Приложение',
   'dialogs.properties.file': 'Файл',

@@ -338,8 +338,6 @@ export default {
   'dialogs.link.submit': 'लिंक जोड़ें',
   'dialogs.properties.title': 'दस्तावेज़ के गुण',
   'dialogs.properties.titleField': 'शीर्षक',
-  'dialogs.properties.author': 'लेखक',
-  'dialogs.properties.subject': 'विषय',
   'dialogs.properties.keywords': 'कीवर्ड',
   'dialogs.properties.creator': 'एप्लिकेशन',
   'dialogs.properties.file': 'फ़ाइल',

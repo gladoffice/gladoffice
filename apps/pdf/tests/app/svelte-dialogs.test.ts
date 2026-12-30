@@ -10,9 +10,10 @@ import { setPlatform, type Platform } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
-import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
+import { redoDocumentOp, runDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { readMetadata } from '@/engine/pdfium/metadata';
+import { readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
+import { readPdfInfo } from '@/engine/pdfium/info';
 import { ALL_PERMISSIONS, encryptDocument, PERMISSION } from '@/engine/pdfium/security';
 import { extractPageText } from '@/engine/pdfium/text';
 import { readLinks } from '@/engine/pdfium/links';
@@ -134,10 +135,28 @@ it('PDF crop dialog applies numeric margins in the selected unit', async () => {
   expect(documentStore.getState().pages[0]).toMatchObject({ width: 583, height: 818 });
   expect(documentStore.getState().pages[1]).toMatchObject({ width: 842, height: 595 });
 });
+it('PDF properties dialog edits authors and the language and leaves the rest as it was', async () => {
+  const doc = () => documentStore.getState().doc!;
+  await runDocumentOp('info', (d) => writeMetadata(d, { author: 'Ann; Bo', keywords: 'a, b' }));
+  const close = setup(PropertiesDialog);
+  const field = (id: string) => document.querySelector<HTMLInputElement>(`[data-field="${id}"]`)!;
+  expect(document.querySelector('[data-author-role], [data-field="license"]')).toBeNull();
+  const names = document.querySelectorAll<HTMLInputElement>('[data-author-name]');
+  expect([...names].map((n) => n.value)).toEqual(['Ann', 'Bo']);
+  input(names[1]!, 'Cy');
+  input(field('language'), 'de, fr');
+  click(screen.getByTestId('prop-submit'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  expect(readPdfInfo(doc())).toMatchObject({
+    authors: [{ name: 'Ann' }, { name: 'Cy' }],
+    language: ['de'],
+  });
+  expect(readMetadata(doc()).keywords).toBe('a, b');
+});
 it('PDF properties dialog writes edited metadata and supports undo', async () => {
   const { modDate } = readMetadata(documentStore.getState().doc!);
   const close = setup(PropertiesDialog);
-  input(screen.getByTestId('prop-title'), 'Edited title');
+  input(document.querySelector('[data-field="title"]')!, 'Edited title');
   click(screen.getByTestId('prop-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
   expect(readMetadata(documentStore.getState().doc!).title).toBe('Edited title');

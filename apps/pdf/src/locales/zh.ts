@@ -326,8 +326,6 @@ export default {
   'dialogs.link.submit': '添加链接',
   'dialogs.properties.title': '文档属性',
   'dialogs.properties.titleField': '标题',
-  'dialogs.properties.author': '作者',
-  'dialogs.properties.subject': '主题',
   'dialogs.properties.keywords': '关键词',
   'dialogs.properties.creator': '创建应用程序',
   'dialogs.properties.file': '文件',

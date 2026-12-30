@@ -338,8 +338,6 @@ export default {
   'dialogs.link.submit': 'Koppeling toevoegen',
   'dialogs.properties.title': 'Documenteigenschappen',
   'dialogs.properties.titleField': 'Titel',
-  'dialogs.properties.author': 'Auteur',
-  'dialogs.properties.subject': 'Onderwerp',
   'dialogs.properties.keywords': 'Trefwoorden',
   'dialogs.properties.creator': 'Toepassing',
   'dialogs.properties.file': 'Bestand',

@@ -24,6 +24,7 @@
     lang,
     labels,
     office = false,
+    basic = false,
     values,
     onChange,
   }: {
@@ -33,6 +34,8 @@
     labels: Readonly<Record<HostLabel, string>>
     /** Docs, Sheets and decks: subject, category and company too */
     office?: boolean
+    /** a PDF: authors without roles, one language, no license or source */
+    basic?: boolean
     /** the Info the dialog opens with */
     values: Readonly<DocInfo>
     /** every edit: the Info as it now stands (a field in error keeps its opening value) */
@@ -76,7 +79,12 @@
   /** more entries, or a longer one, than the strict readers take (Common metadata) */
   const overLimit = (list: readonly string[]) =>
     list.length > METADATA_LIMITS.items || list.some((s) => s.length > METADATA_LIMITS.text)
-  const tags = $derived(text.language.split(/[\s,]+/).filter(Boolean))
+  const tags = $derived(
+    text.language
+      .split(/[\s,]+/)
+      .filter(Boolean)
+      .slice(0, basic ? 1 : undefined),
+  )
   // full-width separators are a typist's; one read from a file may be part of a keyword
   const keywordList = $derived(splitKeywords(text.keywords.replace(/[，；、]/g, ';')))
   const languageError = $derived(!tags.every(isLanguageTag) || overLimit(tags))
@@ -169,7 +177,7 @@
   <span id="{uid}-authors" class="doc-info-group-label">{t('authors')}</span>
   <div class="doc-info-authors" role="group" aria-labelledby="{uid}-authors" data-field="authors">
     {#each authors as author, n (author)}
-      <div class="doc-info-author">
+      <div class="doc-info-author" class:basic>
         <input
           type="text"
           aria-label={t('authorName')}
@@ -178,17 +186,19 @@
           bind:value={author.name}
           oninput={changed}
         />
-        <Select
-          aria-label={t('authorRole')}
-          data-author-role=""
-          bind:value={author.role}
-          options={[
-            ...AUTHOR_ROLES.map((role) => ({ value: role as string, label: t(ROLE_KEYS[role]) })),
-            // a role this version does not name: kept as it is
-            ...(KNOWN_ROLES.has(author.role) ? [] : [{ value: author.role, label: author.role }]),
-          ]}
-          onchange={changed}
-        />
+        {#if !basic}
+          <Select
+            aria-label={t('authorRole')}
+            data-author-role=""
+            bind:value={author.role}
+            options={[
+              ...AUTHOR_ROLES.map((role) => ({ value: role as string, label: t(ROLE_KEYS[role]) })),
+              // a role this version does not name: kept as it is
+              ...(KNOWN_ROLES.has(author.role) ? [] : [{ value: author.role, label: author.role }]),
+            ]}
+            onchange={changed}
+          />
+        {/if}
         <button type="button" data-author-remove onclick={() => removeAuthor(n)}>
           {t('removeAuthor')}
         </button>
@@ -243,25 +253,27 @@
     {/if}
   </div>
 
-  <label for="{uid}-license">{t('license')}</label>
-  <div class="doc-info-checked">
-    <input
-      id="{uid}-license"
-      type="text"
-      data-field="license"
-      maxlength={METADATA_LIMITS.text}
-      aria-invalid={licenseError}
-      aria-describedby={licenseError ? `${uid}-license-error` : undefined}
-      bind:value={text.license}
-      oninput={changed}
-    />
-    {#if licenseError}
-      <p id="{uid}-license-error" class="doc-info-error" role="alert">{t('licenseError')}</p>
-    {/if}
-  </div>
+  {#if !basic}
+    <label for="{uid}-license">{t('license')}</label>
+    <div class="doc-info-checked">
+      <input
+        id="{uid}-license"
+        type="text"
+        data-field="license"
+        maxlength={METADATA_LIMITS.text}
+        aria-invalid={licenseError}
+        aria-describedby={licenseError ? `${uid}-license-error` : undefined}
+        bind:value={text.license}
+        oninput={changed}
+      />
+      {#if licenseError}
+        <p id="{uid}-license-error" class="doc-info-error" role="alert">{t('licenseError')}</p>
+      {/if}
+    </div>
 
-  {@render area('licenseText', t('licenseText'))}
-  {@render line('source', t('source'))}
+    {@render area('licenseText', t('licenseText'))}
+    {@render line('source', t('source'))}
+  {/if}
 
   {#if office}
     {@render line('subject', labels.subject)}
@@ -297,6 +309,9 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content max-content;
     gap: var(--space-1);
+  }
+  .doc-info-author.basic {
+    grid-template-columns: minmax(0, 1fr) max-content;
   }
   .doc-info-add {
     align-self: start;

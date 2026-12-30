@@ -6,7 +6,9 @@
   import { input, field } from './form';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import { fromPdfDate, readMetadata, writeMetadata, type Metadata } from '@/engine/pdfium/metadata';
+  import DocInfoFields from '@gladoffice/ui/svelte/DocInfoFields.svelte';
+  import { fromPdfDate, readMetadata } from '@/engine/pdfium/metadata';
+  import { PDF_INFO_FIELDS, readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
   import { runDocumentOp } from '@/app/document/runDocumentOp';
   import { documentStore } from '@/app/stores/documentStore';
   let { onClose }: { onClose: () => void } = $props();
@@ -21,8 +23,17 @@
   const file = $derived(document.current.file);
   const pages = $derived(document.current.pages);
   // The dialog is mounted fresh each time it opens, so reading once is enough.
-  let meta: Metadata | null = $state(untrack(() => (doc ? readMetadata(doc) : null)));
-  const original = untrack(() => JSON.stringify(meta));
+  const meta = untrack(() => (doc ? readMetadata(doc) : null));
+  const opened: PdfInfo = untrack(() => (doc ? readPdfInfo(doc) : {}));
+  let edited: PdfInfo = $state.raw(opened);
+  let creator = $state(meta?.creator ?? '');
+  const labels = $derived({
+    title: t('dialogs.properties.titleField'),
+    keywords: t('dialogs.properties.keywords'),
+    subject: '',
+    category: '',
+    company: '',
+  });
   const security = $derived.by(() => {
     const { doc } = document.current;
     return {
@@ -30,13 +41,20 @@
       signatures: doc?.m.FPDF_GetSignatureCount(doc.handle),
     };
   });
+  const text = (value: PdfInfo[keyof PdfInfo]) => (value?.length ? JSON.stringify(value) : '');
   const submit = async () => {
-    const text = JSON.stringify(meta);
-    if (text === original) return done();
-    const { title, author, subject, keywords, creator } = meta!;
-    const written = await runDocumentOp(`properties: ${text}`, (d) =>
-      // the dates stay as they were (docs/format/README.md, Common metadata)
-      writeMetadata(d, { title, author, subject, keywords, creator }),
+    // only what was edited: an author string the list reads in another way stays as it is
+    const patch: PdfInfo = Object.fromEntries(
+      PDF_INFO_FIELDS.filter((key) => text(edited[key]) !== text(opened[key])).map((key) => [
+        key,
+        edited[key],
+      ]),
+    );
+    if (creator !== (meta?.creator ?? '')) patch.creator = creator;
+    if (!Object.keys(patch).length) return done();
+    // the dates stay as they were (docs/format/README.md, Common metadata)
+    const written = await runDocumentOp(`properties: ${JSON.stringify(patch)}`, (d) =>
+      writePdfInfo(d, patch),
     );
     if (written) done();
   };
@@ -47,30 +65,17 @@
 {#if doc && file && meta}
   <Modal title={t('dialogs.properties.title')} width="md" testId="properties-dialog" {onClose}>
     <div class="pdf-fields">
+      <DocInfoFields
+        lang={lang()}
+        {labels}
+        basic
+        values={opened}
+        onChange={(info) => (edited = info)}
+      />
       <label class={field}>
-        <span class="pdf-label">{t('dialogs.properties.titleField')}</span>
-        <input data-testid="prop-title" class={input} bind:value={meta.title} />
+        <span class="pdf-label">{t('dialogs.properties.creator')}</span>
+        <input class={input} data-testid="prop-creator" bind:value={creator} />
       </label>
-      <div class="pdf-pair">
-        <label class={field}>
-          <span class="pdf-label">{t('dialogs.properties.author')}</span>
-          <input class={input} bind:value={meta.author} />
-        </label>
-        <label class={field}>
-          <span class="pdf-label">{t('dialogs.properties.subject')}</span>
-          <input class={input} bind:value={meta.subject} />
-        </label>
-      </div>
-      <div class="pdf-pair">
-        <label class={field}>
-          <span class="pdf-label">{t('dialogs.properties.keywords')}</span>
-          <input class={input} bind:value={meta.keywords} />
-        </label>
-        <label class={field}>
-          <span class="pdf-label">{t('dialogs.properties.creator')}</span>
-          <input class={input} bind:value={meta.creator} />
-        </label>
-      </div>
       <dl class="info">
         <dt class="key">{t('dialogs.properties.file')}</dt>
         <dd>{file.name}</dd>

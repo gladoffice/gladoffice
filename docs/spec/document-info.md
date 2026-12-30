@@ -77,6 +77,10 @@ part of Info and are never changed by it.
   - **License**, a text field for an SPDX expression; **License text**, a text area;
     **Source**, a text field.
   - For Docs, Sheets and Slides decks: **Subject**, **Category** and **Company**.
+  - The PDF editor's Properties shows the rows a PDF can hold (`basic`): title, authors without
+    roles, description (the PDF's Subject), keywords and one language, beside the PDF's own
+    Application. OK writes only the fields that were edited (`PDF properties dialog edits
+authors and the language and leaves the rest as it was`).
 
   A language tag or a license that is not well formed shows an error under its field
   (`role="alert"`), and OK keeps that field's value as the dialog opened with it. The same

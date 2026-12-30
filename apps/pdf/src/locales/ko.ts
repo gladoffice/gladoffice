@@ -337,8 +337,6 @@ export default {
   'dialogs.link.submit': '링크 추가',
   'dialogs.properties.title': '문서 속성',
   'dialogs.properties.titleField': '제목',
-  'dialogs.properties.author': '작성자',
-  'dialogs.properties.subject': '주제',
   'dialogs.properties.keywords': '키워드',
   'dialogs.properties.creator': '응용 프로그램',
   'dialogs.properties.file': '파일',

@@ -334,8 +334,6 @@ export default {
   'dialogs.link.submit': 'הוסף קישור',
   'dialogs.properties.title': 'מאפייני מסמך',
   'dialogs.properties.titleField': 'כותרת',
-  'dialogs.properties.author': 'מחבר',
-  'dialogs.properties.subject': 'נושא',
   'dialogs.properties.keywords': 'מילות מפתח',
   'dialogs.properties.creator': 'יישום',
   'dialogs.properties.file': 'קובץ',
