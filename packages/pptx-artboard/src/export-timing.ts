@@ -18,6 +18,7 @@ import {
   patchSlideTimingXml,
   setSlideAnimations,
   setSlideTransitionOptions,
+  setSlideTransitionSound,
   type OpenedPptx,
   type SlideAnimation,
   type SlideElement,
@@ -409,6 +410,8 @@ export function writeTransition(
   const nearest = effect ? TRANSITIONS[effect]?.pptx : undefined
   const native = effect ? NATIVE_TRANSITIONS[effect] : undefined
   if (effect && nearest?.lossy) note(effect)
+  // Cleanup needs the recording's relationship before the transition is rewritten.
+  if (sound === undefined) setSlideTransitionSound(opened, index, { kind: 'none' })
   setPlainTransition(
     live,
     effect === 'uncover' ? 'pull' : nearest?.lossy || native ? nearest!.effect : effect,

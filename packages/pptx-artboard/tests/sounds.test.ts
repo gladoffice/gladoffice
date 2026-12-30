@@ -63,6 +63,22 @@ const wavs = (bytes: Uint8Array) =>
   Object.keys(files(bytes)).filter((k) => /^ppt\/media\/.*\.wav$/.test(k))
 
 describe('sounds in PowerPoint files', () => {
+  it('removing a transition recording removes its file and audio link', async () => {
+    const original = deck()
+    original.pages = [{ ...createPage(), transitionSound: { ...imported, name: 'memo.wav' } }]
+    const { bytes } = await exportPptx(original)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    expect(doc.pages[0]!.transitionSound).toMatchObject({ name: 'memo.wav' })
+    delete doc.pages[0]!.transitionSound
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    expect((await slides(saved.bytes))[0]).not.toContain('sndAc')
+    expect(strFromU8(files(saved.bytes)['ppt/slides/_rels/slide1.xml.rels']!)).not.toContain(
+      '/audio',
+    )
+    expect(wavs(saved.bytes)).toEqual([])
+  })
+
   it('a transition sound exports as p:sndAc with an embedded wav and its file name', async () => {
     const { bytes } = await exportPptx(deck())
     const [one, two, three] = await slides(bytes)
