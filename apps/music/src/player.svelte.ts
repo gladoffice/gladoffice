@@ -120,7 +120,11 @@ export class Player {
   private plain: MusicDoc | null = null
   /** slow practice (docs/spec/music/editor.md, Practice speed): the share of the tempo played */
   speed = $state(1)
-  private slow: (doc: MusicDoc) => MusicDoc = (doc) => doc
+  /** what the latest render plays at: `speed`, or as near as the song's slowest tempo allows */
+  pace = 1
+  private practice: typeof import('@gladoffice/music-core/practice') | null = null
+  /** a take runs: its keys are timed by the playback, which nothing moves */
+  recording = false
   private clicks: { list: Click[]; countInSeconds: number; doc: MusicDoc | null } = {
     list: [],
     countInSeconds: 0,
@@ -196,6 +200,9 @@ export class Player {
       // Svelte state proxies cannot be cloned; the score is plain data
       const plain = $state.snapshot(doc) as MusicDoc
       this.plain = plain
+      const slow = this.speed < 1 ? this.practice : null
+      this.pace = slow?.possibleSpeed(plain, this.speed) ?? 1
+      const played = slow?.atSpeed(plain, this.pace) ?? plain
       // a setting out of range plays clamped; only one that is not a number cannot play
       const invalid = checkScore(plain).find(
         (issue) => issue.code === 'param-range' && issue.severity === 'error',
@@ -208,21 +215,22 @@ export class Player {
         try {
           this.post({
             id,
-            doc: this.slow(plain),
-            from: (this.loop ? this.loop.start : this.position()) / this.speed,
+            doc: played,
+            from: (this.loop ? this.loop.start : this.position()) / this.pace,
           })
         } catch (error) {
           this.fail(error instanceof Error ? error : new Error(String(error)))
         }
-      else void this.renderHere(id, this.slow(plain))
+      else void this.renderHere(id, played)
     }, delay)
   }
 
   /** Play at a share of the tempo, the pitch kept; playing on, from the same beat. */
   async setSpeed(speed: number): Promise<void> {
-    const { atSpeed } = await import('@gladoffice/music-core/practice')
+    this.practice ??= await import('@gladoffice/music-core/practice')
+    // an export waits for the render at the written tempo
+    if (this.waiters.length) await this.current().catch(() => {})
     this.speed = speed
-    this.slow = speed === 1 ? (doc) => doc : (doc) => atSpeed(doc, speed)
     if (this.score) this.render(this.score, 0)
   }
 
@@ -322,7 +330,7 @@ export class Player {
         left: new Float32Array(reply.length),
         right: new Float32Array(reply.length),
         sampleRate: reply.sampleRate,
-        speed: this.speed,
+        speed: this.pace,
         filled: [],
         complete: false,
         exact: [],
@@ -352,7 +360,7 @@ export class Player {
         left: reply.left,
         right: reply.right,
         sampleRate: reply.sampleRate,
-        speed: this.speed,
+        speed: this.pace,
         filled: [[0, reply.left.length]],
         complete: true,
         exact: [[0, reply.left.length]],
@@ -425,7 +433,7 @@ export class Player {
       this.post({
         type: 'seek',
         id: this.requested,
-        from: (this.loop ? this.loop.start : seconds) / this.speed,
+        from: (this.loop ? this.loop.start : seconds) / this.pace,
       })
   }
 
@@ -554,7 +562,9 @@ export class Player {
     let at =
       Math.ceil((context.currentTime + SCHEDULE_AHEAD) * context.sampleRate) / context.sampleRate
     const playing = this.playback
-    if (handover && playing) {
+    // at another speed the count-in starts again, its beats those of the new one
+    const recount = !!playing && playing.at > at && playing.track.speed !== track.speed
+    if (handover && playing && !recount) {
       // still counting in: the new audio takes the first beat where it was scheduled
       at = Math.max(at, playing.at)
       seconds = wrapPosition(
@@ -565,7 +575,7 @@ export class Player {
     } else {
       this.silence()
       // Schedule the new count-in after cancelling the previous playback's clicks.
-      if (this.leadIn) at += this.countIn(at, track.speed)
+      if (this.leadIn || (handover && recount)) at += this.countIn(at, track.speed)
     }
     this.leadIn = false
     const rate = rateOf(track)
@@ -653,6 +663,7 @@ export class Player {
    * Inside an active loop it stays in the loop.
    */
   seek(seconds: number): void {
+    if (this.recording) return
     this.cursorVisible = true
     const where = this.clampPosition(seconds)
     this.at = where

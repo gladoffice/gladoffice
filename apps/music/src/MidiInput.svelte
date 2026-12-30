@@ -58,7 +58,8 @@
   type Held = PlayedKey & { time: number }
   let keys: Held[] = []
   const held = new Map<number, Held>()
-  const release = (key: Held, time: number) => (key.end = key.start + (time - key.time) / 1000)
+  const release = (key: Held, time: number) =>
+    (key.end = key.start + ((time - key.time) / 1000) * player.pace)
 
   const hear: Listener = (note, others) => {
     if (!controller.recording) return step(note, others)
@@ -111,11 +112,13 @@
     stopLoop()
     player.setMetronome({ on: true, countIn: readMetronome().countIn || 1 })
     player.play(from).catch((error) => say({ key: 'editRefused', error }))
+    player.recording = true
     return () => {
       const now = performance.now()
       for (const key of held.values()) release(key, now)
       controller.recording = false
       controller.taking = null
+      player.recording = false
       if (player.playing) player.pause()
       player.setMetronome(readMetronome())
       if (dropped || opened !== controller.opened) return

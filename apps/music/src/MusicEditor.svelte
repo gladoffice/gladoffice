@@ -848,7 +848,7 @@
     seek(to)
   }
   function toggleLoop(): void {
-    if (controller.recording) return
+    if (controller.recording && !looping) return
     if (looping) {
       looping = false
       loopSpan = null

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
 import { arrange, newScore, secondsAt } from '../src'
-import { atSpeed } from '../src/practice'
+import { atSpeed, possibleSpeed } from '../src/practice'
 import { undoable } from './helpers'
 
 it('half speed doubles every time through tempo changes and ramps, pitches unchanged', () => {
@@ -15,4 +15,12 @@ it('half speed doubles every time through tempo changes and ramps, pitches uncha
   for (let beat = 0; beat <= full.totalBeats; beat += 0.5)
     expect(secondsAt(half, beat)).toBeCloseTo(2 * secondsAt(full, beat), 9)
   expect(half.tracks).toEqual(full.tracks)
+})
+
+it('a tempo that would fall too low holds the whole song at the speed it allows', () => {
+  const doc = newScore()
+  doc.sections[0]!.bars[1]!.tempo = 16
+  expect(possibleSpeed(newScore(), 0.5)).toBe(0.5)
+  expect(possibleSpeed(doc, 0.5)).toBe(0.625)
+  expect(possibleSpeed(doc, 0.8)).toBe(0.8)
 })

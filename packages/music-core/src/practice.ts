@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Bar, MusicDoc } from './model'
-import { playedBpm } from './preset-compat'
+import { PLAYED_BPM, playedBpm } from './preset-compat'
+
+/** `speed`, or the nearest at which no tempo falls under the slowest that plays: all slow alike. */
+export function possibleSpeed(doc: MusicDoc, speed: number): number {
+  const tempos = [
+    doc.global.bpm,
+    ...doc.sections.flatMap((s) =>
+      s.bars.flatMap((b) => [b.tempo, b.ramp?.bpm, ...(b.tempoAt ?? []).map((t) => t.bpm)]),
+    ),
+  ].flatMap((bpm) => (bpm === undefined ? [] : [playedBpm(bpm)]))
+  return Math.min(1, Math.max(speed, PLAYED_BPM.min / Math.min(...tempos)))
+}
 
 /**
  * The score as slow practice plays it (docs/spec/music/editor.md, Practice speed): every

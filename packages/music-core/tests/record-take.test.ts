@@ -110,3 +110,11 @@ it('a note a tuplet refuses is left out and counted, the others stay', () => {
   expect(notes.at(-1)).toEqual([72, 96, 48])
   expect(notes).toHaveLength(4)
 })
+
+it('a key a little before the start goes to the first beat of the take, not into the bar before', () => {
+  const doc = undoable(newScore(), [{ op: 'setBar', section: 'a', bar: 1, partial: 12 }])
+  const from = secondsAt(arrange(doc), 0.25)
+  const early = { pitch: 60, vel: 0.8, start: from - 0.1, end: from + 0.5 }
+  const { ops } = takeNotes(doc, [early], { ...setting, grid: 8, from })
+  expect(ops).toMatchObject([{ notes: [{ bar: 2, at: 0, pitch: 60 }] }])
+})

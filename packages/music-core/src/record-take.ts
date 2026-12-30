@@ -49,8 +49,8 @@ export function takeNotes(
   let chord = -Infinity
   for (const key of [...keys].sort((a, b) => a.start - b.start)) {
     if (key.start - chord > CHORD_SECONDS) chord = key.start
-    const onset = tickAt(chord)
-    if (onset < tickAt(from) - step / 2) continue
+    if (tickAt(chord) < tickAt(from) - step / 2) continue
+    const onset = Math.max(tickAt(chord), tickAt(from))
     // the last half step before a bar line belongs to the next bar's first beat, but never
     // more than half of a short pickup
     const early = (i: number) => Math.min(step, i ? barTicks(i - 1) : step) / 2
