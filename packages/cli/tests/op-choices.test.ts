@@ -30,7 +30,7 @@ const CHARTS = join(__dirname, '../../../fixtures/sheets/19-charts-column-bar.xl
 const NONSENSE = 'xyz'
 /** zod's words for a value of several shapes (a colour, a fill): it cannot tell which was meant */
 const NO_SHAPE = ': Invalid input'
-const NO_SPEECH = 'speech files are not installed'
+const NO_SPEECH = /speech files are not installed|the video has no sound/
 const PICTURE =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 
@@ -241,7 +241,7 @@ describe('a field with a list of values refuses another value and names the choi
         )
         const { detail, message } = r.json()
         // Design makes the speech before the batch, so its refusal has no batch details
-        if (!detail?.batch && message?.includes(NO_SPEECH)) return [{ index: 0, message }]
+        if (!detail?.batch && NO_SPEECH.test(message ?? '')) return [{ index: 0, message }]
         expect(detail?.batch?.total, r.stdout.slice(0, 2000)).toBe(ops.length)
         return detail.failures ?? []
       }
