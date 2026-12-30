@@ -364,7 +364,9 @@ changed after the click`, artboard `island.test.ts`).
     takes the Forget or a newer save (`a
 Forget whose write failed stays forgotten for this page when the window comes back`, `a
 replacement that storage refuses after a failed Forget does not bring the old key back`, `coming
-back to the window while a Forget is being written does not bring the key back`). `keyedFetch` reads the store before every keyed
+back to the window while a Forget is being written does not bring the key back`, `a second
+Forget that storage refuses does not bring back a key saved between the two`, `after a failed
+Forget, a save storage took lets the next changes in, though a later one failed`). `keyedFetch` reads the store before every keyed
     request anyway, so a key forgotten elsewhere is never sent (`another window's Forget
 takes effect when this window comes back`, `a window opened before the first save takes that
 save when it comes back`, `a keyed request reads the remembered key from its
