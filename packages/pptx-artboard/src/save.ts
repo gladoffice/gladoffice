@@ -581,9 +581,13 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         ? [retargetMediaTiming(previous, after[0], !!el.loop)]
         : []
     }
+    const inKept = (el: CanvasElement): ReturnType<typeof retarget> =>
+      el.type === 'group'
+        ? el.children.flatMap(inKept)
+        : retarget(el, from.children?.[el.id], children[el.id])
     const media = page.elements.flatMap((el) =>
       el.type === 'group' && kept.has(el.id)
-        ? el.children.flatMap((c) => retarget(c, from.children?.[c.id], children[c.id]))
+        ? inKept(el)
         : retarget(el, from.elements[el.id], map[el.id]),
     )
     const live = opened.deck.slides[index]!

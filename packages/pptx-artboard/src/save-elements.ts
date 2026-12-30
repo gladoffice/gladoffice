@@ -261,6 +261,20 @@ const FADES = new Set(['shape', 'text', 'line', 'image'])
 const picturesIn = (xml: string) =>
   new Set([...xml.matchAll(/<p:nvPicPr>\s*<p:cNvPr\b[^>]*?\sid="(\d+)"/g)].map((m) => Number(m[1])))
 
+/** whether a changed group in a group holds a clip and cannot be saved in place: written as a new
+ * group, the clip would lose its playback options */
+const rewritesMedia = (c: CanvasElement, was: CanvasElement | undefined): boolean =>
+  c.type === 'group' &&
+  hasMedia(c) &&
+  (was?.type !== 'group' ||
+    !same(ownChanges(c), ownChanges(was)) ||
+    c.children.some((x) =>
+      rewritesMedia(
+        x,
+        was.children.find((y) => y.id === x.id),
+      ),
+    ))
+
 /** A group's own properties that are written on it in place. */
 const ownChanges = (g: GroupElement) =>
   content({
@@ -376,7 +390,7 @@ export async function patchGroup(
       return !w || !same(content(c), content(w)) || turnedDiagram(c, w)
     }),
   )
-  if ([...changed].some((c) => c.type === 'group' && hasMedia(c))) return null
+  if ([...changed].some((c) => rewritesMedia(c, before.get(c.id)))) return null
 
   const pages = doc.pages.map((p) => p.id)
   const on = { opened, index, load, pages, notice }

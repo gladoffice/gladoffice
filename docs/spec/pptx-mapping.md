@@ -1128,7 +1128,8 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      effects on each of its shapes, as in Export, whenever the timing is written again (`a group
 written in one save keeps its own animation on every shape in the next`). A group written
      again as a whole, as in Export (Groups), is one with no `chOff`/`chExt`, an empty one, one whose other
-     properties changed, or one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
+     properties changed, or one with a nested group that holds a video or sound and cannot be saved in place itself (`a video in a
+nested group stays where it is through a change of it or beside it`). Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
 keeps the others, only that child changes`, `a child moved in its group keeps
 its object, only its frame changes`, `a group changed again after a save keeps its

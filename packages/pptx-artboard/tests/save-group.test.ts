@@ -733,6 +733,50 @@ describe('a changed group saved onto the original pptx', () => {
     await valid(saved.bytes)
   })
 
+  it('a video in a nested group stays where it is through a change of it or beside it', async () => {
+    const deck = unzipSync(await videoGroupDeck())
+    const path = 'ppt/slides/slide1.xml'
+    const nest = (xml: string) =>
+      '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="30" name="Group 30"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr>' +
+      '<a:xfrm><a:off x="0" y="0"/><a:ext cx="14630400" cy="5486400"/><a:chOff x="0" y="0"/><a:chExt cx="14630400" cy="5486400"/></a:xfrm>' +
+      `</p:grpSpPr>${xml}</p:grpSp>`
+    const flat = strFromU8(deck[path]!)
+    const inside = flat.slice(
+      flat.indexOf('<p:sp><p:nvSpPr><p:cNvPr id="12"'),
+      flat.indexOf('</p:grpSp>'),
+    )
+    deck[path] = strToU8(flat.replace(inside, () => nest(inside)))
+    const original = zipSync(deck)
+    await valid(original)
+    const { doc, base, group } = await open(original)
+    const inner = group.children.find((c) => c.type === 'group') as GroupElement
+    const nestedOf = (bytes: Uint8Array) => childrenOf(childrenOf(slideOf(bytes)).get('30')!)
+    const video = (bytes: Uint8Array) => /<p:video>[\s\S]*?<\/p:video>/.exec(slideOf(bytes))?.[0]
+    const [clipId] = [...nestedOf(original).keys()].slice(-1)
+    setText(caption(inner), 'Beside it')
+    const beside = await savePptxOnto(doc, base)
+    expect(beside.notice).toEqual([])
+    for (const id of OBJECTS)
+      expect(childrenOf(slideOf(beside.bytes)).get(id), id).toBe(
+        childrenOf(slideOf(original)).get(id),
+      )
+    expect(nestedOf(beside.bytes).get('13')).toBe(nestedOf(original).get('13'))
+    expect(nestedOf(beside.bytes).get(clipId)).toBe(nestedOf(original).get(clipId))
+    expect(video(beside.bytes)).toBe(video(original))
+
+    const next = rebase(beside, doc)
+    const clip = inner.children.find((c) => c.type === 'media') as MediaElement
+    clip.loop = false
+    const saved = await savePptxOnto(doc, next)
+    expect(saved.notice).toEqual([])
+    expect(video(saved.bytes)).toContain('mute="1"')
+    expect(video(saved.bytes)).not.toContain('repeatCount')
+    const clipNow = [...nestedOf(saved.bytes)].find(([, xml]) => xml.includes('<a:videoFile'))![0]
+    expect(video(saved.bytes)).toContain(`<p:spTgt spid="${clipNow}"/>`)
+    expect(nestedOf(saved.bytes).get('13')).toBe(nestedOf(original).get('13'))
+    await valid(saved.bytes)
+  })
+
   it('locking a group, or hiding a child in it, keeps its objects', async () => {
     const original = groupDeck()
     const { doc, base, group } = await open(original)
