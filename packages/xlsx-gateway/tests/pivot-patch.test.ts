@@ -2,7 +2,11 @@
 // What a refresh or a slicer changed is written into the PivotTable parts the file has
 // (docs/spec/editors/spreadsheet-screen.md, A new PivotTable).
 import { expect, it } from 'vitest'
-import { applyPivotSlicer, growPivotDefinition } from '../src/domain/pivot-engine'
+import {
+  applyPivotSlicer,
+  growPivotDefinition,
+  recomputePivotData,
+} from '../src/domain/pivot-engine'
 import { parsePivotDefinition, type PivotDefinition } from '../src/gateway/xlsx-pivot'
 import { pivotRefreshLayout } from '../src/glad/pivot-definition'
 import { patchPivotParts } from '../src/glad/pivot-patch'
@@ -143,4 +147,56 @@ it('parts without a place for it get the area alone, and the save goes on', asyn
   expect(replaced.get(TABLE)).toContain('<item x="4"/>')
   expect(replaced.get(CACHE)).toContain('refreshOnLoad="1"')
   expect(replaced.get(CACHE)).toContain('<s v="Mid"/></sharedItems>')
+})
+
+it('a control character pasted in a member stays readable', () => {
+  const rows = [...ROWS, ['a\u000bb _x0041_', 'Dock', 'Q1', 7]]
+  const next = growPivotDefinition(read({ table, cache }), [HEADER, ...rows]).definition
+  const out = patch(next)
+  expect(out.cache).toContain('<s v="a_x000B_b _x005F_x0041_"/>')
+  expect(read(out)).toEqual(next)
+})
+
+it('a member that another PivotTable brought into the shared cache is new to this one', () => {
+  const source = [HEADER, ...ROWS, ['Mid', 'Dock', 'Q1', 8]]
+  const first = patch(growPivotDefinition(read({ table, cache }), source).definition)
+  const second = { table, cache: first.cache }
+  const { definition, grown } = growPivotDefinition(read(second), source)
+  expect(grown).toBe(true)
+  const { data } = recomputePivotData(definition, source)
+  expect(data.map((line) => line.at(-1))).toEqual([30, 30, 30, 30, 8, 128])
+  expect(patch(definition, second)).toEqual(first)
+  expect(growPivotDefinition(definition, source).grown).toBe(false)
+})
+
+it('a slicer of another field leaves out what a filter of the file does', () => {
+  const filter =
+    '<filters count="1"><filter fld="0" type="captionEqual" evalOrder="-1" id="1" stringValue1="East"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter val="East"/></customFilters></filterColumn></autoFilter></filter></filters>'
+  const from = {
+    cache,
+    table: table
+      .replace(
+        /<rowItems[^]*<\/rowItems>/,
+        '<rowItems count="2"><i><x/></i><i t="grand"><x/></i></rowItems>',
+      )
+      .replace('</pivotTableDefinition>', `${filter}</pivotTableDefinition>`),
+  }
+  const source = [HEADER, ...ROWS]
+  const next = applyPivotSlicer(read(from), source, 1, [0])
+  expect(recomputePivotData(next, source).data).toEqual([
+    [10, 10],
+    [10, 10],
+  ])
+  // the filter is said once, not once more on each member
+  expect(patch(next, from).table).toContain('<item x="0"/><item x="1"/><item x="2"/>')
+})
+
+it('a slicer takes over from the one member a report filter shows', () => {
+  const from = { cache, table: table.replace('fld="2" hier', 'fld="2" item="0" hier') }
+  const source = [HEADER, ...ROWS]
+  const next = applyPivotSlicer(read(from), source, 2, [1])
+  expect(recomputePivotData(next, source).data.at(-1)).toEqual([null, 40, null, 40])
+  const out = patch(next, from)
+  expect(out.table).toContain('<pageField fld="2" hier="-1"/>')
+  expect(read(out)).toEqual(next)
 })

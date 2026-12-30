@@ -6,6 +6,7 @@
 /// (with a reason) instead of producing a silently wrong refresh.
 
 import type { PivotFilterDef } from '../domain/pivot-filters'
+import { decodeXlsxEscapes } from './xlsx-escapes'
 import { parsePivotFormula } from '../domain/pivot-formula'
 import { isValidGrouping, type PivotFieldGrouping } from '../domain/pivot-grouping'
 import {
@@ -144,7 +145,7 @@ function parseSharedItems(cacheFieldXml: string): PivotSharedItem[] {
   for (const match of container.matchAll(pattern)) {
     const kind = match[1]
     const value = attr(match[0], 'v')
-    if (kind === 's') items.push(decodeEntities(value ?? ''))
+    if (kind === 's') items.push(decodeXlsxEscapes(decodeEntities(value ?? '')))
     else if (kind === 'n') items.push(Number(value ?? '0'))
     else if (kind === 'b') items.push(value === '1' || value === 'true')
     else if (kind === 'd') items.push(decodeEntities(value ?? ''))

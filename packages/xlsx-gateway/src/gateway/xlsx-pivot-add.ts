@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { isTrueBooleanCell } from './xlsx-escapes'
+import { encodeXlsxEscapes, isTrueBooleanCell } from './xlsx-escapes'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { columnLabel } from '../domain/cell-address'
 import { shortDateNumFmtId } from '../shared/short-date'
@@ -501,7 +501,7 @@ function buildCacheRecordsXml(
         if (typeof value === 'number') return `<n v="${value}"/>`
         const n = Number(value)
         if (Number.isFinite(n)) return `<n v="${n}"/>`
-        return `<s v="${escapeAttribute(String(value))}"/>`
+        return `<s v="${escapeAttribute(encodeXlsxEscapes(String(value)))}"/>`
       })
       return `<r>${cells.join('')}</r>`
     })
@@ -744,7 +744,10 @@ export function buildCacheDefinitionXml(
           ? '<sharedItems/>'
           : `<sharedItems count="${items.length}"${longTextAttribute(items)}>` +
             items
-              .map((item) => `<s v="${escapeAttribute(cutText(item, CELL_TEXT_MAX))}"/>`)
+              .map(
+                (item) =>
+                  `<s v="${escapeAttribute(encodeXlsxEscapes(cutText(item, CELL_TEXT_MAX)))}"/>`,
+              )
               .join('') +
             '</sharedItems>'
       return `<cacheField name="${escapeAttribute(name)}" numFmtId="0">${sharedItems}</cacheField>`

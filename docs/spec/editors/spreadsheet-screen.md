@@ -318,7 +318,8 @@ and by button, and still takes keys`.
 - The save of the file's PivotTable writes what a refresh or a slicer gave it into its own parts
   (`patchPivotParts`, `packages/xlsx-gateway/src/glad/pivot-patch.ts`): the new members, which are
   hidden, the lines and the area. All else in the two parts stays byte for byte, and Excel still
-  rebuilds the records on opening. What a value or label filter takes out gets no mark, as in Excel.
+  rebuilds the records on opening. A slicer on a report filter that shows one member takes over from
+  it, also in the cell above the PivotTable. What a value or label filter takes out gets no mark, as in Excel.
   Where the parts have no place for a change (new dates beside date members, a field without a list
   of its items) only the area is written. A slicer drawn in Excel is not changed with it.
 - Refresh All leaves out the PivotTables of a deleted sheet.

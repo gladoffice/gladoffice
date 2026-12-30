@@ -658,10 +658,13 @@ export function applyGrownPivotOutput(
   })
 
   const at = { row: oldBounds.startRow, column: oldBounds.startColumn }
-  if (captionRows) {
-    const [captions] = target.getRange(at.row, at.column, 1, labelCols + 1).getRawValues()
-    block.unshift(headerRow.map((_, column) => (captions?.[column] ?? null) as string | null))
-  }
+  // captions typed in Excel stay
+  const said = target.getRange(at.row, at.column, captionRows + 1, labelCols + 1).getRawValues()
+  const caption = (row: number, column: number) => (said[row]?.[column] ?? null) as string | null
+  for (let column = 0; column < labelCols; column += 1)
+    headerRow[column] = caption(captionRows, column) ?? headerRow[column]!
+  if (captionRows)
+    block.unshift(headerRow.map((_, column) => (column <= labelCols ? caption(0, column) : null)))
   replacePivotCells(target, oldBounds, at, block, 'appPivotGrowConflict')
 
   return (

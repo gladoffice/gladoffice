@@ -7,6 +7,7 @@ import { afterEach, expect, it } from 'vitest'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { createEditJournal, recordSetRangeValues, toSaveEdits } from '../src/renderer/edit-journal'
 import { ownReplacements } from '../src/renderer/find-replaced-cells'
+import { removeDuplicateRows } from '../src/renderer/remove-duplicates'
 import { applyJournalOverlay } from '../src/renderer/univer-sync/worksheet-patch'
 import { enterCell } from './helpers/enter-cell'
 import { disposeGrids, liveGrid } from './helpers/live-grid'
@@ -88,4 +89,35 @@ it('Replace keeps the lines and the formatting', async () => {
   expect(made.saved()).toEqual({ value: 'one\n2', bold: ['one'] })
   expect(made.raw()?.v).toBe('one\n2')
   expect(made.drawn()?.dataStream).toBe('one2\r\n')
+})
+
+it('an empty last line stays, and Remove Duplicates moves the lines but not how a number is shown', async () => {
+  const made = await grid()
+  const p = structuredClone(made.raw()!.p!)
+  p.body!.dataStream = 'one\r\r\n'
+  p.body!.paragraphs = [{ startIndex: 3 }, { startIndex: 4 }]
+  p.body!.textRuns = [{ st: 0, ed: 3, ts: { bl: BooleanNumber.TRUE } }]
+  made.sheet.getRange('A3').setValue({ v: 'one\n', p })
+  made.sheet.getRange('A2').setValue({ v: 'one\ntwo', t: 1 })
+  made.sheet.getRange('A4').setValue({ v: 12.3456, t: 2, p })
+  expect(
+    removeDuplicateRows(
+      made.sheet,
+      { startRow: 0, endRow: 3, startColumn: 0, endColumn: 0 },
+      false,
+    ),
+  ).toBe(1)
+  const journal = createEditJournal()
+  const cells = made.sheet.getSheet()
+  recordSetRangeValues(journal, made.sheet.getSheetId(), {
+    1: { 0: cells.getCellRaw(1, 0)! },
+    2: { 0: cells.getCellRaw(2, 0)! },
+  })
+  const [line, number] = toSaveEdits(journal)
+  expect(line).toMatchObject({
+    value: 'one\n',
+    rich: [{ text: 'one', bold: true }, { text: '\n' }],
+  })
+  expect(number!.value).toBe(12.3456)
+  expect(number!.rich).toBeUndefined()
 })

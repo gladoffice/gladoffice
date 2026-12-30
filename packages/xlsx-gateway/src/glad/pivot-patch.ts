@@ -10,6 +10,7 @@ import {
   xmlElements,
   type XmlElementSpan,
 } from '@gladoffice/ooxml-repair/opc'
+import { encodeXlsxEscapes } from '../gateway/xlsx-escapes'
 import {
   parsePivotDefinition,
   type PivotLayoutLine,
@@ -31,7 +32,7 @@ function sharedItem(item: PivotSharedItem, name: (local: string) => string): str
   if (item === null) return `<${name('m')}/>`
   if (typeof item === 'number') return `<${name('n')} v="${item}"/>`
   if (typeof item === 'boolean') return `<${name('b')} v="${item ? 1 : 0}"/>`
-  return `<${name('s')} v="${escapeAttribute(cutText(item, CELL_TEXT_MAX))}"/>`
+  return `<${name('s')} v="${escapeAttribute(encodeXlsxEscapes(cutText(item, CELL_TEXT_MAX)))}"/>`
 }
 
 /** The attributes that say of which kinds the items are; Excel finds a file damaged in which they
@@ -97,7 +98,8 @@ export function patchPivotParts(
   const shared = find(cacheXml, 'pivotCacheDefinition/cacheFields/cacheField/sharedItems')
   const pivotFields = find(tableXml, 'pivotTableDefinition/pivotFields/pivotField')
   const lists = find(tableXml, 'pivotTableDefinition/pivotFields/pivotField/items')
-  const all = find(tableXml, 'pivotTableDefinition/pivotFields/pivotField/items/item')
+  const allItems = find(tableXml, 'pivotTableDefinition/pivotFields/pivotField/items/item')
+  const pageFields = find(tableXml, 'pivotTableDefinition/pageFields/pageField')
   const table: Edit[] = []
   const cache: Edit[] = []
   const retag = (xml: string, to: Edit[], span: XmlElementSpan, set: object) => {
@@ -107,7 +109,7 @@ export function patchPivotParts(
     if (text !== tag) to.push({ start: span.start, end, text })
   }
 
-  for (const { field, items, shown } of layout.members) {
+  for (const { field, items, shown, item } of layout.members) {
     const known = file.fields[field]?.sharedItems ?? []
     const container = cacheFields[field] && shared.find(inside(cacheFields[field]))
     const list = pivotFields[field] && lists.find(inside(pivotFields[field]))
@@ -122,14 +124,14 @@ export function patchPivotParts(
       const text = added.map((item) => sharedItem(item, (local) => nameIn(container, local)))
       cache.push({ start: container.contentEnd, end: container.contentEnd, text: text.join('') })
     }
-    const own = all.filter(inside(list))
+    const own = allItems.filter(inside(list))
     const members = own.filter((item) => !item.attributes.has('t'))
     // what a filter takes out has no mark of its own in Excel, and one would outlive the filter
     const filtered = file.filters.some((filter) => filter.field === field)
-    members.forEach((item, at) => {
-      const hides = shown[at]?.hidden && !filtered
-      if (shown[at] && (item.attributes.get('h') === '1') !== hides)
-        if (hides || !shown[at].hidden) retag(tableXml, table, item, { h: hides ? '1' : undefined })
+    members.forEach((member, at) => {
+      const hidden = shown[at]?.hidden
+      if (hidden === undefined || hidden === (member.attributes.get('h') === '1')) return
+      if (!hidden || !filtered) retag(tableXml, table, member, { h: hidden ? '1' : undefined })
     })
     const more = shown.slice(members.length)
     if (more.length > 0) {
@@ -143,9 +145,13 @@ export function patchPivotParts(
       retag(tableXml, table, list, { count: String(own.length + more.length) })
       table.push({ start: at, end: at, text })
     }
-    // a report filter shows several of its members only with this
-    if (file.pageFields.some((page) => page.field === field) && shown.some((item) => item.hidden))
+    const page = file.pageFields.findIndex((entry) => entry.field === field)
+    if (page < 0) continue
+    // a report filter shows several of its members only with this, and without one chosen
+    if (shown.some((item) => item.hidden))
       retag(tableXml, table, pivotFields[field]!, { multipleItemSelectionAllowed: '1' })
+    if (item === null && file.pageFields[page]!.item !== null)
+      retag(tableXml, table, pageFields[page]!, { item: undefined })
   }
 
   for (const [tag, now, next] of [

@@ -20,6 +20,8 @@ export interface PivotRefreshLayout {
     readonly field: number
     readonly items: readonly PivotSharedItem[]
     readonly shown: readonly PivotFieldItem[]
+    /** the one member a report filter shows */
+    readonly item: number | null
   }[]
   readonly rowLines: readonly PivotLayoutLine[]
   readonly colLines: readonly PivotLayoutLine[]
@@ -35,6 +37,7 @@ export function pivotRefreshLayout(definition: PivotDefinition): PivotRefreshLay
         field,
         items: definition.fields[field]!.sharedItems,
         shown: definition.fieldItems[field]!,
+        item: pageFields.find((page) => page.field === field)?.item ?? null,
       })),
     rowLines,
     colLines,

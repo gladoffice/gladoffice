@@ -686,6 +686,7 @@ const pivotRefreshLayoutSchema = z
             shown: z
               .array(z.object({ x: z.number().int().nullable(), hidden: z.boolean() }).strict())
               .readonly(),
+            item: z.number().int().nullable(),
           })
           .strict(),
       )
