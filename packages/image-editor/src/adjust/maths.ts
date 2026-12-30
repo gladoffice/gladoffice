@@ -245,7 +245,8 @@ export function masked(src: Pixels, dst: Pixels, mask: Uint8Array): void {
     const from = s[i + 3]! * (255 - w)
     const to = o[i + 3]! * w
     const a = from + to
-    if (a) for (let c = i; c < i + 3; c++) o[c] = (s[c]! * from + o[c]! * to) / a
+    // transparent before and after: the hidden colour stays, as an undo saves only the selection's tiles
+    for (let c = i; c < i + 3; c++) o[c] = a ? (s[c]! * from + o[c]! * to) / a : s[c]!
     o[i + 3] = a / 255
   }
 }

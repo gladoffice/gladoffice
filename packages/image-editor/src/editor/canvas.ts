@@ -8,6 +8,11 @@ import type { EditorState } from './state.svelte'
 
 /** the Move tool's handles and hover outline (./move-handles), loaded with the Move tool */
 export const mover: { code?: (typeof import('./move-handles'))['api'] } = {}
+export const moveCode = () =>
+  import('./move-handles').then(
+    (m) => void (mover.code = m.api),
+    () => {},
+  )
 /** Pixel art's code (src/pixel/mode.ts), once the mode, the Pencil or a pixel option loaded it */
 export const pixelArt: { code?: typeof import('../pixel/mode') } = {}
 
@@ -162,7 +167,7 @@ function paint(ed: EditorState) {
   // the Move tool's bounds, handles and hover outline
   if (ed.tool === 'move')
     if (mover.code) mover.code.overlay(ed, ctx)
-    else void import('./move-handles').then((m) => ((mover.code = m.api), draw(ed)))
+    else void moveCode().then(() => mover.code && draw(ed))
   // the transform frame, with its handles while the free transform is pending
   if (moving) {
     const q = moving.quad.map(([px, py]) => [x + px * zoom, y + py * zoom])

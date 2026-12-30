@@ -54,7 +54,8 @@ export async function group(
   if (doc.grouped) throw new Error('one group at a time')
   doc.settle()
   const steps: Step[] = (doc.grouped = [])
-  const before = { selection: doc.selection, active: doc.active, target: doc.target }
+  const { selection, active, target, chosen } = doc
+  const before = { selection, active, target, chosen }
   try {
     await change()
     doc.grouped = null

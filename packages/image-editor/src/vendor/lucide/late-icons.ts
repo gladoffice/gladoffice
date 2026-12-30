@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: ISC
 // Copyright (c) 2026 Lucide Icons and Contributors. See ./LICENSE.
 // Icon data copied verbatim from lucide 1.53.0: the icons of parts that load on use (the Text
-// tool's options, the shape layers' badge, the Move tool's Align, flip and turn buttons, the Layers
+// tool's options, the shape layers' badge, the Move tool's Align, Distribute, flip and turn buttons, the Layers
 // column and the Layers
 // panel's groups, the Edit picture modal's Undo and Redo, the frame strip's and Batch convert's
 // X, the Pixel grid button), apart from icons.ts, whose icons are in the image
@@ -38,7 +38,7 @@ export const Grid3x3: IconNode = [
   ['path', { d: 'M15 3v18' }],
 ]
 
-// the Move tool's Align buttons (Tools › Move, Align)
+// the Move tool's Align and Distribute buttons (Tools › Move, Align)
 export const AlignStartVertical: IconNode = [
   ['rect', { width: '9', height: '6', x: '6', y: '14', rx: '2' }],
   ['rect', { width: '16', height: '6', x: '6', y: '4', rx: '2' }],
@@ -77,6 +77,24 @@ export const AlignEndHorizontal: IconNode = [
   ['rect', { width: '6', height: '16', x: '4', y: '2', rx: '2' }],
   ['rect', { width: '6', height: '9', x: '14', y: '9', rx: '2' }],
   ['path', { d: 'M22 22H2' }],
+]
+
+export const AlignHorizontalDistributeCenter: IconNode = [
+  ['rect', { width: '6', height: '14', x: '4', y: '5', rx: '2' }],
+  ['rect', { width: '6', height: '10', x: '14', y: '7', rx: '2' }],
+  ['path', { d: 'M17 22v-5' }],
+  ['path', { d: 'M17 7V2' }],
+  ['path', { d: 'M7 22v-3' }],
+  ['path', { d: 'M7 5V2' }],
+]
+
+export const AlignVerticalDistributeCenter: IconNode = [
+  ['path', { d: 'M22 17h-3' }],
+  ['path', { d: 'M22 7h-5' }],
+  ['path', { d: 'M5 17H2' }],
+  ['path', { d: 'M7 7H2' }],
+  ['rect', { x: '5', y: '14', width: '14', height: '6', rx: '2' }],
+  ['rect', { x: '7', y: '4', width: '10', height: '6', rx: '2' }],
 ]
 
 // the Layers panel's groups

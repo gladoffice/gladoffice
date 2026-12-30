@@ -7,9 +7,9 @@
  */
 import { cornerColor, removeBackground } from '@gladoffice/cutout/colour'
 import { rgbHex } from '../adjust/maths'
-import { shapeMoves, withShape, type PictureDoc } from '../doc'
-import type { Key } from '../i18n'
+import type { PictureDoc } from '../doc'
 import { install, ungroup } from '../layers/model'
+import { placeLayers } from '../layers/several'
 import type { Layer } from '../pixels'
 import { alphaMask, bounds } from '../selection'
 import { dropSource } from '../shape/drop-source'
@@ -17,11 +17,11 @@ import { changedShape, setShape, type ShapeState } from '../shape/layer'
 import type { StrokeAlign, StrokeCap, StrokeJoin } from '../shape/model'
 import { fitCanvas } from '../size/fit'
 import { ALIGNS, alignOffset, type Align } from '../align-offset'
-import { contentBounds, moveInEdit } from '../outside'
+import { contentBounds } from '../outside'
 import { revealAll } from '../size/reframe'
 import { boxQuad, flipH, flipV, type Box, type Quad } from '../transform'
 import type { Field, OpDef } from './catalog'
-import { COORD, int, LAYER, num, POINT, req } from './fields'
+import { COORD, int, LAYER, LAYERS, num, POINT, req } from './fields'
 import type { ExtraHelpers } from './layer-extras'
 
 const COLOR = (description: string): Field => ({ type: 'color', named: true, description })
@@ -46,9 +46,20 @@ export const LAYER_TOOL_OPS: OpDef[] = [
     op: 'alignLayer',
     group: 'layer',
     name: 'move',
-    note: "the Move tool's Align: the layer's content box (its box in image_read) moved by whole pixels onto the selection's box, or the canvas without a selection; hCenter and vCenter centre it",
-    fields: { align: req({ type: 'enum', values: ALIGNS }), layer: LAYER },
+    note: "the Move tool's Align: the layer's content box (its box in image_read) moved by whole pixels onto the selection's box, or the canvas without a selection; hCenter and vCenter centre it. layers aligns each (a group as one) to the selection's box, or the box round them all",
+    fields: { align: req({ type: 'enum', values: ALIGNS }), layer: LAYER, layers: LAYERS },
     examples: ['[{"op":"alignLayer","align":"hCenter"},{"op":"alignLayer","align":"vCenter"}]'],
+  },
+  {
+    op: 'distributeLayers',
+    group: 'layer',
+    name: 'move',
+    note: "the Move tool's Distribute: at least 3 layers or groups; the first and the last along the axis stay and the gaps between their boxes become equal, by whole pixels",
+    fields: {
+      axis: req({ type: 'enum', values: ['horizontal', 'vertical'] }),
+      layers: req(LAYERS),
+    },
+    examples: ['{"op":"distributeLayers","axis":"horizontal","layers":[1,2,3]}'],
   },
   {
     op: 'flipLayer',
@@ -148,30 +159,6 @@ export const LAYER_TOOL_OPS: OpDef[] = [
 export const LAYER_TOOL_OP_NAMES: ReadonlySet<string> = new Set(LAYER_TOOL_OPS.map((d) => d.op))
 
 type Raw = Record<string, unknown>
-
-/**
- * the pixels of `box` moved onto `quad` in one step, as the Move tool commits it: without a
- * mask a shape layer keeps its geometry and a text layer its text; returns the moved mask
- */
-export async function placeLayer(
-  doc: PictureDoc,
-  layer: Layer,
-  box: Box,
-  quad: Quad,
-  mask: Uint8Array | null,
-  label: Key,
-): Promise<Uint8Array | null> {
-  if (layer.text && !mask) await import('../text/commit')
-  const e = doc.begin(label, layer, !mask)
-  if (!e) return null
-  e.touchAll()
-  const moved = moveInEdit(e, layer, mask, box, quad)
-  if (!moved) return null
-  if (!mask && layer.shape) shapeMoves.map?.(doc, e, box, quad, layer)
-  else if (!mask && layer.text && !shapeMoves.text?.(doc, e, box, quad, layer)) withShape(e, layer)
-  doc.commit(e)
-  return moved
-}
 
 /** the pixel layer `raw.layer` names (the active one without it), never made active: for reads */
 function layerOf(doc: PictureDoc, raw: Raw, h: ExtraHelpers): [number, Layer] {
@@ -283,7 +270,7 @@ export async function layerToolOp(
       const [dx, dy] = alignOffset(raw.align as Align, b, to as Box)
       if (!dx && !dy) return `layer #${i} is aligned ${raw.align as string} already`
       const quad = boxQuad(b).map(([x, y]) => [x + dx, y + dy]) as Quad
-      await placeLayer(doc, layer, b, quad, null, 'move')
+      await placeLayers(doc, [{ layer, box: b, quad }], null, 'move')
       return `layer #${i} aligned ${raw.align as string}: moved by ${dx}, ${dy} px`
     }
     case 'flipLayer': {
@@ -295,11 +282,9 @@ export async function layerToolOp(
       if (!box) throw h.fail(`layer #${i} has no opaque pixels to flip`)
       const vertical = raw.direction === 'vertical'
       const quad = (vertical ? flipV : flipH)(boxQuad(box as Box))
-      const moved = await placeLayer(
+      const moved = await placeLayers(
         doc,
-        layer,
-        box as Box,
-        quad,
+        [{ layer, box: box as Box, quad }],
         mask,
         vertical ? 'flipV' : 'flipH',
       )

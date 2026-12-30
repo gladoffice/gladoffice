@@ -264,6 +264,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
       )
     }
   }
+  let click: (() => void) | undefined
   // Move without a selection: the layer under the pointer becomes the active one and the
   // same drag moves it (Auto-select); Ctrl/⌘ moves the active layer instead;
   // a locked layer picked so is refused below
@@ -277,9 +278,15 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     !(e.ctrlKey || e.metaKey)
   ) {
     const hit = layerAt(doc, px, py)
-    if (hit >= 0 && (hit !== doc.active || doc.target !== 'pixels')) selectLayer(ed, hit)
+    if (hit >= 0) {
+      click = mover.code?.pick(ed, hit, e.shiftKey)
+      if (!click && (hit !== doc.active || doc.target !== 'pixels')) selectLayer(ed, hit)
+    }
   }
-  if (refusesLocked(ed, e.altKey)) return
+  // several layers, or a group's: those that are not locked (none: said so)
+  const several =
+    ed.tool === 'move' && !ed.mode && (ed.moving ? ed.moving.parts : mover.code?.movable(ed))
+  if (several ? !several.length : refusesLocked(ed, e.altKey)) return click?.()
   if (ed.handler) {
     ed.pointerTool = ed.handler
     ed.handler.down(pointerOf(ed, e, clicks))
@@ -288,7 +295,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const { tool } = ed
   if (tool === 'picker') return pick(ed, px, py, e.altKey ? 'background' : 'foreground')
   if (e.altKey && (tool === 'brush' || tool === 'eraser')) return pick(ed, px, py)
-  if (doc.layer.kind && ['brush', 'eraser', 'smudge', 'move'].includes(tool)) {
+  if (!several && doc.layer.kind && ['brush', 'eraser', 'smudge', 'move'].includes(tool)) {
     ed.notice = ed.t('noPixels')
     return
   }
@@ -375,7 +382,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     // a handle of the layer's bounds starts the free transform (`fresh`: dropped again without a drag)
     const fresh = !ed.moving && !!h
     if (!ed.moving) startTransform(ed, h ? undefined : 'move', !!h, e.altKey)
-    if (!ed.moving) return
+    if (!ed.moving) return click?.()
     ed.grab = {
       ...(h ?? { corner: -1, edge: -1 }),
       fresh,
@@ -384,6 +391,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
       shift: e.shiftKey,
       // Alt-drag without a selection moves a duplicate, made once the pointer moves
       duplicate: e.altKey && !ed.moving.framed && !doc.selection,
+      click,
     }
   }
 }
@@ -400,10 +408,13 @@ function dragOffset(dx: number, dy: number, shift: boolean): [number, number] {
 /** an Alt-drag's first move: the layer is duplicated and the drag goes on with the copy, its move joining the duplicate's step */
 function duplicateForMove(ed: EditorState) {
   cancelTransform(ed)
-  ed.doc.duplicateLayer()
-  const join = ed.doc.history.last ?? null
+  const { doc } = ed
+  if (doc.several) mover.code!.duplicateLayers(doc, doc.several)
+  else doc.duplicateLayer()
+  const join = doc.history.last ?? null
   const started = startTransform(ed, 'move', false)
   if (started) ed.moving = { ...started, join }
+  return started?.quad
 }
 
 export function onPointerMove(ed: EditorState, e: PointerEvent) {
@@ -469,9 +480,8 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
     let dy = py - grab.from[1]
     if (grab.duplicate && (dx || dy)) {
       grab.duplicate = false
-      const g = grab
-      duplicateForMove(ed)
-      ed.grab = g
+      // the copies' own frame: a locked layer's copy is in it, and moves
+      ed.grab = { ...grab, quad: duplicateForMove(ed) ?? grab.quad }
       if (!ed.moving) return draw(ed)
       return onPointerMove(ed, e)
     }
@@ -565,7 +575,7 @@ async function release(ed: EditorState, e: PointerEvent) {
     }
   }
   if (ed.grab) {
-    const { quad: from, fresh } = ed.grab
+    const { quad: from, fresh, click } = ed.grab
     ed.grab = null
     const m = ed.moving
     const changed = m?.quad.some(([x, y], i) => x !== from[i]![0] || y !== from[i]![1])
@@ -581,7 +591,10 @@ async function release(ed: EditorState, e: PointerEvent) {
         // a Move drag: applied on release, one undo step
         renderTransform(ed)
         commitTransform(ed)
-      } else cancelTransform(ed)
+      } else {
+        cancelTransform(ed)
+        click?.()
+      }
     }
     const code = changed && outsideCode()
     if (code) {

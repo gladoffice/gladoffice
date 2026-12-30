@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's pending operations, Undo and Redo, modes, layers and tool choice
 // (docs/spec/image-editor.md, Code layout).
+import type { PictureDoc } from '../doc'
 import type { Pending } from '../pending'
+import type { Layer } from '../pixels'
 import type { ModeDef, ToolHandler } from '../tools/context'
 import type { ToolId } from '../tools/registry'
 import { step, zoomAbout } from '../view'
-import { enqueueLayer } from './command-queue.svelte'
+import { enqueueLayers } from './command-queue.svelte'
 import { draw } from './canvas'
 import { dropGesture, releaseHeld } from './pointer'
 import type { EditorState } from './state.svelte'
@@ -34,7 +36,7 @@ export function exitMode(ed: EditorState) {
 const startingMode = new WeakSet<EditorState>()
 /** a tool's mode button or keys: chooses the tool, then loads and starts the mode */
 export async function startMode(ed: EditorState, def: ModeDef) {
-  if (ed.mode || startingMode.has(ed)) return
+  if (ed.mode || ed.doc.several || startingMode.has(ed)) return
   startingMode.add(ed)
   try {
     if (ed.tool !== def.tool) await choose(ed, def.tool)
@@ -60,13 +62,26 @@ export async function layersModel(ed: EditorState) {
   if (ed.doc.layers.some((l) => l.shape)) void import('../shape/layer')
   return model
 }
-export function selectLayer(ed: EditorState, index: number, target: 'pixels' | 'mask' = 'pixels') {
-  const layer = ed.doc.layers[index]
+/** makes a layer active alone; with `choose`, changes which layers are chosen with it (Several layers) */
+export function selectLayer(
+  ed: EditorState,
+  index: number,
+  target: 'pixels' | 'mask' = 'pixels',
+  choose?: (doc: PictureDoc, layer: Layer) => void,
+) {
+  const { doc } = ed
+  const layer = doc.layers[index]
   const select = () => {
-    const at = layer ? ed.doc.layers.indexOf(layer) : -1
+    const at = layer ? doc.layers.indexOf(layer) : -1
     if (at < 0) return
-    ed.doc.active = at
-    ed.doc.target = target
+    if (choose) choose(doc, layer!)
+    else {
+      doc.active = at
+      doc.target = target
+      doc.chosen = null
+    }
+    // the next nudge moves other layers: a step of its own
+    ed.nudged.time = -Infinity
     ed.version++
     draw(ed)
   }
@@ -224,13 +239,21 @@ export function resetColors(ed: EditorState) {
   ed.colors.foreground = '#000000'
   ed.colors.background = '#ffffff'
 }
+export const setOpacity = (ed: EditorState, percent: number) => {
+  const opacity = percent / 100
+  void enqueueLayers(
+    ed.ctx,
+    (i) => ed.doc.setLayer(i, { opacity }),
+    (m, layers) => m.setLayers(ed.doc, layers, { opacity }),
+  )
+}
 /** the digit keys: the tool's opacity (its strength), else the active layer's */
 export function setAmount(ed: EditorState, percent: number) {
-  const { handler, tool, brush, doc } = ed
+  const { handler, tool, brush } = ed
   if (handler?.amount?.(percent)) return
   if (!handler && (tool === 'brush' || tool === 'eraser')) brush.opacity = percent
   else if (!handler && tool === 'smudge') brush.strength = percent
-  else void enqueueLayer(ed.ctx, (i) => doc.setLayer(i, { opacity: percent / 100 }))
+  else setOpacity(ed, percent)
 }
 export const sizeStep = (size: number) => (size < 10 ? 1 : size < 50 ? 5 : size < 100 ? 10 : 25)
 export const zoomBy = (ed: EditorState, dir: 1 | -1) =>

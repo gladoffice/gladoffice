@@ -30,7 +30,7 @@ import { INFO_OP_DEF } from './info'
 import { NEW_IMAGE_OP_DEF } from './new-image'
 import { PIXEL_OPS, RESAMPLE } from './pixel'
 import { RECOGNIZE_TEXT_OP_DEF } from './ocr'
-import { COORD, int, LAYER, num, POINT, req, TEXT_LOOK, WARP } from './fields'
+import { COORD, int, LAYER, LAYERS, num, POINT, req, TEXT_LOOK, WARP } from './fields'
 import { HINTS } from './hints'
 import { colorizeShipped } from '@gladoffice/cutout/folder'
 
@@ -429,14 +429,14 @@ const OTHER: OpDef[] = [
     group: 'layer',
     name: 'duplicateLayer',
     note: 'a copy above it, active',
-    fields: { layer: LAYER },
+    fields: { layer: LAYER, layers: LAYERS },
   },
   {
     op: 'deleteLayer',
     group: 'layer',
     name: 'deleteLayer',
     note: 'a group goes with its layers; the last layer stays',
-    fields: { layer: LAYER },
+    fields: { layer: LAYER, layers: LAYERS },
   },
   {
     op: 'renameLayer',
@@ -461,6 +461,7 @@ const OTHER: OpDef[] = [
       dx: num(-MAX_SIDE, MAX_SIDE, 'px to the right (negative: left); default 0'),
       dy: num(-MAX_SIDE, MAX_SIDE, 'px down (negative: up); default 0'),
       layer: LAYER,
+      layers: LAYERS,
     },
     examples: ['{"op":"move","dx":120,"dy":-40}'],
   },
@@ -479,6 +480,7 @@ const OTHER: OpDef[] = [
           "[x, y] picture px to scale and turn about; default the middle of the selection's box or of the layer's opaque pixels",
       },
       layer: LAYER,
+      layers: LAYERS,
     },
     examples: ['{"op":"transform","scaleX":50,"angle":15}'],
   },
@@ -489,6 +491,7 @@ const OTHER: OpDef[] = [
     note: 'visibility, opacity (percent), blend mode (passThrough: groups only) and the lock (a locked layer refuses every edit; image_read marks it locked)',
     fields: {
       layer: LAYER,
+      layers: LAYERS,
       visible: { type: 'boolean' },
       locked: { type: 'boolean' },
       opacity: num(0, 100, 'percent'),
@@ -502,7 +505,7 @@ const OTHER: OpDef[] = [
     group: 'layer',
     name: 'groupLayers',
     note: 'puts the layer into a new group, which becomes active',
-    fields: { layer: LAYER, name: { type: 'string', maxLength: 255 } },
+    fields: { layer: LAYER, layers: LAYERS, name: { type: 'string', maxLength: 255 } },
   },
   {
     op: 'addMask',

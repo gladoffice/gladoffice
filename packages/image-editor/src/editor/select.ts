@@ -10,6 +10,7 @@ import {
   type SelectMode,
 } from '../selection'
 import { draw, rebuildAnts } from './canvas'
+import { enqueueLayers } from './command-queue.svelte'
 import type { Key } from '../i18n'
 import { capturePaintTarget } from './lock'
 import { releaseHeld } from './pointer'
@@ -114,6 +115,12 @@ export function fillWith(ed: EditorState, which: 'foreground' | 'background') {
 /** the pending transform (a Move drag held included) is applied before its pixels are copied */
 export function layerViaCopy(ed: EditorState) {
   const surface = requestSurface(ed)
+  if (!ed.doc.selection && ed.doc.several)
+    return enqueueLayers(
+      ed.ctx,
+      () => {},
+      (m, layers) => m.duplicateLayers(ed.doc, layers),
+    )
   return ed.enqueue(() => {
     settle(ed)
     const { target, selection } = surface()

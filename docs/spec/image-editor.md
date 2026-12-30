@@ -613,7 +613,8 @@ show`, `a Move drag moves by whole pixels, live and at the release`; in a real
   (its text source's box, moved with its content, as the Text tool finds it), so a press
   between the letters or inside an O picks the text (owner, 2026-11-23). A press where no
   layer has a visible pixel keeps the active layer. Ctrl/⌘ while pressing moves the active
-  layer instead (Photoshop's toggle). Groups and adjustment layers are not picked (their
+  layer instead (Photoshop's toggle). Shift-click, several chosen layers and Auto-select
+  group: Layer model › Several layers. Groups and adjustment layers are not picked (their
   pixel layers are); a hidden layer never is. With a selection the drag moves the selection's
   pixels on the active layer as before. A pending free transform is not affected (a press
   outside its frame applies it). Acceptance (`tests/move-autoselect.test.ts`): `a press on a
@@ -672,8 +673,8 @@ hover outline follows the pointer`.
   whole pixels (a centre rounds), so the pixels are not resampled; the whole layer moves even
   with a selection, and the selection stays. One undo step (Move) each; none when the layer is
   aligned already. A shape layer's geometry and a text layer's source follow as for a Move
-  drag. The buttons are disabled with nothing to align (an empty or hidden layer, a group or
-  an adjustment layer), while a transform is pending and during a long action. They are
+  drag. Several layers and groups, and Distribute: Layer model › Several layers. The buttons
+  are disabled with nothing to align (an empty or hidden layer, or an adjustment layer), while a transform is pending and during a long action. They are
   command-search entries (`image.align.left`, `.hCenter`, `.right`, `.top`, `.vCenter`,
   `.bottom`, under Move, with English aliases), and their code loads with the Move tool's
   options. Acceptance (`tests/move-align.test.ts`): `the six alignments of a box to a target,
@@ -2520,6 +2521,76 @@ Hue/Saturation with ranges in their usual places opens as HSL by colour, others 
 edit, delete, merge and opacity and says so`, `lock is one undo step and a duplicate is
 unlocked`, `a layer in a locked group is locked`, `a locked layer refuses a brush stroke
 on the canvas`, `PSD keeps the layer lock`.
+
+- **Several layers** (Beta, 2026-12-30; P3 of the Move tool proposals, as in Photoshop and
+  Affinity). Beside its active layer the picture keeps which layers are chosen with it
+  (`PictureDoc.chosen`: their ids and the active layer's; `several`: the layers, or null for
+  one). The choice belongs to the session: it is not saved and choosing is no undo step. It
+  holds only while the same layer is active, so whatever makes another layer active (a new
+  layer, a merge, a plain click) leaves one layer chosen, and every tool that needs one layer
+  goes on with the active one: the paint, retouch, fill and selection tools, Cut, Copy and
+  Delete of pixels.
+  - **Choosing in the panel:** a click on a row's name or thumbnail chooses that layer alone.
+    Ctrl/⌘-click on the name adds the layer, which becomes active, or takes it out (the last
+    one stays); Ctrl/⌘-click on the thumbnail still loads the selection. Shift-click on the
+    name or the layer's thumbnail chooses the rows from the active layer to it; the active
+    layer stays, so the next Shift-click measures from it again. A folded group's row stands
+    for its layers.
+  - **By keys:** when the keyboard brought the focus to the list (after a click the arrows still
+    nudge), the Up and Down arrows choose the next row, with Shift the rows from the active
+    layer to it. Ctrl/⌘+Enter on a name adds it or takes it out, Shift+Enter chooses to it.
+  - **On the canvas** (Move, no selection, nothing pending): Shift-click adds the layer
+    Auto-select finds, or takes out a chosen one; Shift-drag moves all of them straight. A
+    press on a chosen layer keeps them all for the drag; a click there without a drag chooses
+    it alone. A press where no layer shows keeps the choice and drags it.
+  - **Auto-select group** (a checkbox in Move's options while the picture has a group; for the
+    session, off at first): a press picks the outermost group of the layer it finds.
+  - **A group counts as its pixel layers** for Move and what follows from it, a group alone too
+    (Move said that it has no pixels). A chosen layer in a chosen group counts once.
+  - **On all of them, each one undo step:** Move, nudges and the free transform with its flips
+    and turns, about the box round them all; an Alt-drag's copies; Align, to the selection's
+    box, else to the box round them all (one layer: to the canvas), a group as one;
+    **Distribute horizontally** and **vertically** (two buttons after Align, from three layers
+    or groups on): the first and the last stay and the gaps between become equal; Duplicate
+    layer (also Ctrl/⌘+J without a selection), each copy above its original; Delete layer;
+    Ctrl/⌘+G, into one group at the topmost one's place; the eye and the lock of a chosen row;
+    Opacity (the digit keys too) and Blend mode. With a selection, Move and the transform move
+    the selected pixels of each; a shape or text layer the selection touches asks to be
+    rasterized first, one it does not touch stays as it is.
+  - **Locked layers stay put:** they are left out and the notice says "The layer is locked."; a
+    group with a locked layer in it is not deleted. When all are locked nothing happens.
+    Deleting never takes the last pixel layer.
+  - **Disabled with several chosen**, as they are for one layer: Move up and down, Merge down,
+    Add mask, Layer style, Ungroup, Rasterize, Warp, Remove background, Smart Upscale &
+    Enhance, the Auto commands, the adjustments and the filters. A new adjustment layer goes
+    above the active layer.
+  - **Live pixels:** the ways of one layer (Tools › Move). The fast way draws the moved layers
+    and the runs of layers between them in order; a layer in groups that pass everything
+    through counts as plain.
+  - **Accessible:** both lists are grids (`role="grid"`, `aria-multiselectable`), each row with
+    `aria-selected`. A chosen row looks as an active one; among several the active one has a bar
+    at its start.
+  - **For the assistant, the command line and MCP:** `layers`, a list of indices, instead of
+    `layer` in `move`, `transform`, `alignLayer`, `duplicateLayer`, `deleteLayer`,
+    `groupLayer` and `setLayer`, and `distributeLayers {axis, layers}`. They run the same code; a
+    locked layer among them is refused by its number, as for one. `image_read` marks the layers
+    chosen with the active one with +.
+  - **Loading:** choosing, the common frame and its parts load with the Move tool or the first
+    such click (`src/layers/several.ts`, `src/editor/several.ts`); the first open gains the
+    field and the hooks.
+  - Acceptance (`tests/several-layers.test.ts`): `Ctrl/⌘-click adds a layer or takes it out,
+Shift-click chooses a range`, `arrows with Shift choose rows once the keyboard brought the
+focus`, `another active layer ends the choice, and undo brings it back`, `Shift-click with
+Move adds a layer and a drag moves all in one undo step`, `a click on a chosen layer chooses
+it alone, a drag from it moves all`, `Auto-select group moves the group`, `a run of nudges
+moves all in one undo step`, `the free transform scales all about their common box`, `an
+Alt-drag moves copies, one undo step with them`, `locked layers stay put`, `Align and
+Distribute move the chosen layers`, `delete, duplicate, group, hide, opacity and blend act on
+all in one undo step`, `what is for one layer is disabled`; (`tests/move-live.test.ts`) `a
+drag of several shows them at the pointer, the layer between in its place`;
+    (`tests/agent-several.test.ts`) `layers takes several in one step`, `a wrong list is
+refused`; E2E (`e2e/web/image-editor-several-layers.spec.ts`): `Shift-click chooses two
+layers and one drag moves both`.
 
 ### Shape layers (owner, 2026-11-23; Photoshop's and Photopea's shape layers)
 
@@ -5062,6 +5133,8 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
     whole pixels (`alignOffset`) onto the selection's box, or the canvas without a selection,
     as one Move step; the selection stays. A shape layer keeps its geometry and a text layer
     its text, as a Move keeps them.
+  - `distributeLayers {axis, layers}` (group `layer`; the Move tool's Distribute), and
+    `layers` in the layer ops: Layer model › Several layers.
   - `flipLayer {direction, layer?}` (group `layer`; the Move tool's Flip horizontally and
     vertically, `flipH`/`flipV` of the free transform's corners): the selection's pixels, or
     the layer's content in its box, mirrored in place, one step Flip horizontal or Flip

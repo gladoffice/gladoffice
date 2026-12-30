@@ -24,6 +24,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import { lateText } from '../late/strings.svelte'
+  import { pickOf, rowKeys, type Pick } from '../layer-rows'
   import { styled, type Layer } from '../pixels'
   import { layerThumb } from '../thumb'
   import type { ToolContext } from '../tools/context'
@@ -35,6 +36,7 @@
     maskAlone,
     selectionOf,
     setFolded,
+    shownLayers,
     showMaskAlone,
     toggleMask,
   } from './model'
@@ -42,10 +44,13 @@
   let {
     ctx,
     onSelect,
+    onToggle,
   }: {
     ctx: ToolContext
-    /** makes a layer active, its pixels or its mask the paint target */
-    onSelect: (index: number, target: 'pixels' | 'mask') => void
+    /** makes a layer active, its pixels or its mask the paint target, or chooses it with others */
+    onSelect: (index: number, target: 'pixels' | 'mask', pick?: Pick) => void
+    /** the eye or the lock of a row */
+    onToggle: (layer: Layer, key: 'visible' | 'locked') => void
   } = $props()
   const doc = $derived(ctx.doc)
 
@@ -53,18 +58,15 @@
   const rows = $derived.by(() => {
     void ctx.version
     const layers = doc.layers
-    const folded = new Set(layers.filter((l) => l.kind === 'group' && l.folded).map((l) => l.id))
-    const hidden = (l: Layer): boolean => {
-      for (let at = l.parent; at !== undefined; at = layers.find((g) => g.id === at)?.parent)
-        if (folded.has(at)) return true
-      return false
-    }
+    const shown = new Set(shownLayers(layers))
+    const { several } = doc
     return (
       layers
         // the fields the rows show, read here: the layers are plain objects
         .map((layer, index) => ({
           layer,
           index,
+          chosen: several?.includes(layer) ?? index === doc.active,
           depth: depth(layers, layer),
           visible: layer.visible,
           folded: Boolean(layer.folded),
@@ -74,17 +76,17 @@
           locked: Boolean(layer.locked),
           shape: Boolean(layer.shape),
         }))
-        .filter((row) => !hidden(row.layer))
+        .filter((row) => shown.has(row.layer))
         .reverse()
     )
   })
   const active = $derived.by(() => {
     void ctx.version
-    return { index: doc.active, target: doc.target }
+    return { index: doc.active, target: doc.target, several: !!doc.several }
   })
   const activeMask = $derived.by(() => {
     void ctx.version
-    return Boolean(doc.layers[doc.active]?.mask)
+    return Boolean(doc.layers[doc.active]?.mask) && !doc.several
   })
 
   const mod = (e: MouseEvent) => e.ctrlKey || e.metaKey
@@ -98,7 +100,7 @@
         )
       return
     }
-    onSelect(row.index, 'pixels')
+    onSelect(row.index, 'pixels', pickOf(e))
   }
   function clickMask(e: MouseEvent, row: { layer: Layer; index: number }) {
     const mask = row.layer.mask!
@@ -118,105 +120,117 @@
   const thumb = (source: () => Layer['pixels']) => layerThumb(source, () => ctx.version)
 </script>
 
-<ul class="pe-full-layers" data-pe-full-layers>
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
+<ul
+  class="pe-full-layers"
+  role="grid"
+  aria-multiselectable="true"
+  aria-label={ctx.t('layers')}
+  {@attach rowKeys((index, pick) => onSelect(index, 'pixels', pick))}
+  data-pe-full-layers
+>
   {#each rows as row (row.layer.id)}
     {@const layer = row.layer}
     <li
       class:pe-active={row.index === active.index}
+      class:pe-chosen={active.several && row.chosen}
+      role="row"
+      aria-selected={row.chosen}
       style:padding-inline-start="{row.depth * 12}px"
       data-pe-layer={row.index}
       data-pe-layer-kind={layer.kind ?? 'pixels'}
       ondblclick={() => layer.kind === 'adjustment' && void editAdjustment(ctx, layer)}
     >
-      <button
-        type="button"
-        class="pe-eye"
-        aria-label={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
-        title={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
-        onclick={() =>
-          enqueueLayer(ctx, (i) => doc.setLayer(i, { visible: !layer.visible }), layer)}
-        ><Icon icon={row.visible ? Eye : EyeOff} size={14} /></button
-      >
-      <button
-        type="button"
-        class="pe-lock"
-        aria-pressed={row.locked}
-        aria-label={ctx.t(row.locked ? 'unlockLayer' : 'lockLayer')}
-        title={ctx.t(row.locked ? 'unlockLayer' : 'lockLayer')}
-        onclick={() => enqueueLayer(ctx, (i) => doc.setLayer(i, { locked: !layer.locked }), layer)}
-        data-pe-lock><Icon icon={row.locked ? Lock : LockOpen} size={14} /></button
-      >
-      {#if layer.kind === 'group'}
+      <span class="pe-row" role="gridcell">
         <button
           type="button"
-          class="pe-fold"
-          aria-label={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
-          title={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
-          aria-expanded={!row.folded}
-          onclick={() => enqueueLayer(ctx, () => setFolded(doc, layer, !row.folded), layer)}
-          data-pe-fold><Icon icon={row.folded ? ChevronRight : ChevronDown} size={12} /></button
+          class="pe-eye"
+          aria-label={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
+          title={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
+          onclick={() => onToggle(layer, 'visible')}
+          ><Icon icon={row.visible ? Eye : EyeOff} size={14} /></button
         >
-      {/if}
-      <button
-        type="button"
-        class="pe-thumb"
-        class:pe-target={row.index === active.index && active.target === 'pixels' && row.mask}
-        aria-label={ctx.t('layerPixels')}
-        title={ctx.t('layerPixels')}
-        onclick={(e) => clickLayer(e, row)}
-        data-pe-layer-thumb
-      >
-        {#if layer.kind === 'group'}<Icon
-            icon={Folder}
-            size={16}
-          />{:else if layer.kind === 'adjustment'}<Icon icon={Contrast} size={16} />{:else}<canvas
-            {@attach thumb(() => layer.pixels)}
-          ></canvas>{/if}
-      </button>
-      {#if row.mask}
-        {@const mask = row.mask}
         <button
           type="button"
-          class="pe-thumb pe-mask-thumb"
-          class:pe-target={row.index === active.index && active.target === 'mask'}
-          class:pe-mask-off={!mask.visible}
-          class:pe-mask-alone={maskAlone(doc) === layer}
-          aria-label={ctx.t('layerMask')}
-          title={ctx.t('maskThumbHint')}
-          onclick={(e) => clickMask(e, row)}
-          data-pe-mask-thumb><canvas {@attach thumb(() => mask.pixels)}></canvas></button
+          class="pe-lock"
+          aria-pressed={row.locked}
+          aria-label={ctx.t(row.locked ? 'unlockLayer' : 'lockLayer')}
+          title={ctx.t(row.locked ? 'unlockLayer' : 'lockLayer')}
+          onclick={() => onToggle(layer, 'locked')}
+          data-pe-lock><Icon icon={row.locked ? Lock : LockOpen} size={14} /></button
         >
-      {/if}
-      <LayerName
-        name={row.index === 0 && row.name === 'Background'
-          ? ctx.t('background')
-          : layer.anim && row.name === 'Frames'
-            ? ctx.t('frames')
-            : row.name}
-        pressed={row.index === active.index}
-        onclick={(e) => clickLayer(e, row)}
-        onrename={(name) => enqueueLayer(ctx, (i) => doc.setLayer(i, { name }), layer)}
-      />
-      {#if row.shape}
-        <span
-          class="pe-shape-badge"
-          title={lateText(ctx.lang ?? 'en', 'shapeLayer')}
-          data-pe-shape-badge><Icon icon={Shapes} size={12} /></span
-        >
-      {/if}
-      {#if row.styled}
+        {#if layer.kind === 'group'}
+          <button
+            type="button"
+            class="pe-fold"
+            aria-label={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
+            title={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
+            aria-expanded={!row.folded}
+            onclick={() => enqueueLayer(ctx, () => setFolded(doc, layer, !row.folded), layer)}
+            data-pe-fold><Icon icon={row.folded ? ChevronRight : ChevronDown} size={12} /></button
+          >
+        {/if}
         <button
           type="button"
-          class="pe-fx"
-          aria-label={ctx.t('layerStyle')}
-          title={ctx.t('layerStyle')}
-          onclick={async () => {
-            onSelect(row.index, 'pixels')
-            await (await import('./style-dialog.svelte')).openLayerStyle(ctx, layer)
-          }}
-          data-pe-fx>fx</button
+          class="pe-thumb"
+          class:pe-target={row.index === active.index && active.target === 'pixels' && row.mask}
+          aria-label={ctx.t('layerPixels')}
+          title={ctx.t('layerPixels')}
+          onclick={(e) => clickLayer(e, row)}
+          data-pe-layer-thumb
         >
-      {/if}
+          {#if layer.kind === 'group'}<Icon
+              icon={Folder}
+              size={16}
+            />{:else if layer.kind === 'adjustment'}<Icon icon={Contrast} size={16} />{:else}<canvas
+              {@attach thumb(() => layer.pixels)}
+            ></canvas>{/if}
+        </button>
+        {#if row.mask}
+          {@const mask = row.mask}
+          <button
+            type="button"
+            class="pe-thumb pe-mask-thumb"
+            class:pe-target={row.index === active.index && active.target === 'mask'}
+            class:pe-mask-off={!mask.visible}
+            class:pe-mask-alone={maskAlone(doc) === layer}
+            aria-label={ctx.t('layerMask')}
+            title={ctx.t('maskThumbHint')}
+            onclick={(e) => clickMask(e, row)}
+            data-pe-mask-thumb><canvas {@attach thumb(() => mask.pixels)}></canvas></button
+          >
+        {/if}
+        <LayerName
+          name={row.index === 0 && row.name === 'Background'
+            ? ctx.t('background')
+            : layer.anim && row.name === 'Frames'
+              ? ctx.t('frames')
+              : row.name}
+          pressed={row.chosen}
+          onclick={(e) => onSelect(row.index, 'pixels', pickOf(e))}
+          onrename={(name) => enqueueLayer(ctx, (i) => doc.setLayer(i, { name }), layer)}
+        />
+        {#if row.shape}
+          <span
+            class="pe-shape-badge"
+            title={lateText(ctx.lang ?? 'en', 'shapeLayer')}
+            data-pe-shape-badge><Icon icon={Shapes} size={12} /></span
+          >
+        {/if}
+        {#if row.styled}
+          <button
+            type="button"
+            class="pe-fx"
+            aria-label={ctx.t('layerStyle')}
+            title={ctx.t('layerStyle')}
+            onclick={async () => {
+              onSelect(row.index, 'pixels')
+              await (await import('./style-dialog.svelte')).openLayerStyle(ctx, layer)
+            }}
+            data-pe-fx>fx</button
+          >
+        {/if}
+      </span>
     </li>
   {/each}
 </ul>

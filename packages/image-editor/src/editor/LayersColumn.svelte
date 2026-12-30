@@ -23,10 +23,11 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import type { Key } from '../i18n'
-  import { BLEND_MODES, type BlendMode, type Pixels } from '../pixels'
+  import { BLEND_MODES, type BlendMode, type Layer, type Pixels } from '../pixels'
   import { addPicture, newLayer } from './actions'
-  import { enqueueLayer } from './command-queue.svelte'
-  import { layersModel, selectLayer } from './commands'
+  import { pickOf, rowKeys, type Pick } from '../layer-rows'
+  import { enqueueLayer, enqueueLayers } from './command-queue.svelte'
+  import { layersModel, selectLayer, setOpacity } from './commands'
   import { alphaMask } from '../selection'
   import { setSelection } from './select'
   import type { EditorState } from './state.svelte'
@@ -35,7 +36,28 @@
   let { ed, id, hasOpenPicture }: { ed: EditorState; id: string; hasOpenPicture: boolean } =
     $props()
 
-  /** Ctrl/⌘-click on a layer in the simple list: its alpha as the selection */
+  /** a row chosen alone, or with the others (Layer model › Several layers) */
+  function choose(index: number, target: 'pixels' | 'mask' = 'pixels', pick?: Pick) {
+    if (!pick) return selectLayer(ed, index, target)
+    const layer = ed.doc.layers[index]!
+    void import('../layers/several').then((m) =>
+      selectLayer(ed, ed.doc.layers.indexOf(layer), 'pixels', m[pick]),
+    )
+  }
+  const groups = $derived.by(() => {
+    void ed.version
+    return (ed.several ?? [ed.doc.layers[ed.active]]).every((l) => l?.kind === 'group')
+  })
+  /** the eye or the lock of a row: of all the chosen ones on one of them */
+  const toggleRow = (layer: Layer, key: 'visible' | 'locked') =>
+    enqueueLayers(
+      ed.ctx,
+      (i) => ed.doc.setLayer(i, { [key]: !layer[key] }),
+      (m, layers) => m.setLayers(ed.doc, layers, { [key]: !layer[key] }),
+      layer,
+    )
+
+  /** Ctrl/⌘-click on a layer's thumbnail in the simple list: its alpha as the selection */
   function layerSelection(index: number) {
     const { doc } = ed
     const layer = doc.layers[index]
@@ -102,12 +124,10 @@
       class="pe-blend"
       aria-label={ed.t('blendMode')}
       title={ed.t('blendMode')}
-      value={ed.activeLayer.blend ?? (ed.activeLayer.group ? 'passThrough' : 'normal')}
-      disabled={ed.activeLayer.locked}
+      value={ed.activeLayer.blend ?? (groups ? 'passThrough' : 'normal')}
+      disabled={ed.activeLayer.locked && !ed.several}
       options={[
-        ...(ed.activeLayer.group
-          ? [{ value: 'passThrough', label: ed.t('blendPassThrough') }]
-          : []),
+        ...(groups ? [{ value: 'passThrough', label: ed.t('blendPassThrough') }] : []),
         ...BLEND_MODES.map((blendMode) => ({
           value: blendMode,
           label: ed.t(`blend${blendMode[0]!.toUpperCase()}${blendMode.slice(1)}` as Key),
@@ -115,7 +135,11 @@
       ]}
       onchange={async (e) => {
         const value = e.currentTarget.value as BlendMode | 'passThrough'
-        await enqueueLayer(ed.ctx, async (i) => (await layersModel(ed)).setBlend(ed.doc, i, value))
+        await enqueueLayers(
+          ed.ctx,
+          async (i) => (await layersModel(ed)).setBlend(ed.doc, i, value),
+          (m, layers) => m.setLayers(ed.doc, layers, { blend: value }),
+        )
       }}
       data-pe-blend
     />
@@ -127,54 +151,65 @@
       max={100}
       unit="%"
       value={ed.activeOpacity}
-      disabled={ed.activeLayer.locked}
-      onchange={(value) =>
-        enqueueLayer(ed.ctx, (i) => ed.doc.setLayer(i, { opacity: value / 100 }))}
+      disabled={ed.activeLayer.locked && !ed.several}
+      onchange={(value) => setOpacity(ed, value)}
       fieldAttrs={{ 'data-pe-opacity-field': '' }}
       sliderAttrs={{ 'data-pe-opacity-slider': '' }}
     />
   </div>
   {#if ed.LayersPanel && ed.advanced}
-    <ed.LayersPanel ctx={ed.ctx} onSelect={(index, target) => selectLayer(ed, index, target)} />
+    <ed.LayersPanel ctx={ed.ctx} onSelect={choose} onToggle={toggleRow} />
   {:else}
-    <ul>
+    <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
+    <ul
+      role="grid"
+      aria-multiselectable="true"
+      aria-label={ed.t('layers')}
+      {@attach rowKeys((index, pick) => choose(index, 'pixels', pick))}
+    >
       {#each ed.layersTopFirst as { layer, index } (layer.id)}
-        <li class:pe-active={index === ed.active} data-pe-layer={index}>
-          <button
-            type="button"
-            class="pe-eye"
-            aria-label={layer.visible ? ed.t('hideLayer') : ed.t('showLayer')}
-            title={layer.visible ? ed.t('hideLayer') : ed.t('showLayer')}
-            onclick={() =>
-              enqueueLayer(ed.ctx, (i) => ed.doc.setLayer(i, { visible: !layer.visible }), layer)}
-            ><Icon icon={layer.visible ? Eye : EyeOff} size={14} /></button
-          >
-          <button
-            type="button"
-            class="pe-lock"
-            aria-pressed={Boolean(layer.locked)}
-            aria-label={ed.t(layer.locked ? 'unlockLayer' : 'lockLayer')}
-            title={ed.t(layer.locked ? 'unlockLayer' : 'lockLayer')}
-            onclick={() =>
-              enqueueLayer(ed.ctx, (i) => ed.doc.setLayer(i, { locked: !layer.locked }), layer)}
-            data-pe-lock><Icon icon={layer.locked ? Lock : LockOpen} size={14} /></button
-          >
-          <button
-            type="button"
-            class="pe-thumb"
-            aria-label={ed.t('layerPixels')}
-            title={ed.t('layerPixels')}
-            onclick={(e) =>
-              e.ctrlKey || e.metaKey ? layerSelection(index) : selectLayer(ed, index)}
-            data-pe-layer-thumb><canvas {@attach thumb(() => layer.pixels)}></canvas></button
-          >
-          <LayerName
-            name={index === 0 && layer.name === 'Background' ? ed.t('background') : layer.name}
-            pressed={index === ed.active}
-            onclick={(e) =>
-              e.ctrlKey || e.metaKey ? layerSelection(index) : selectLayer(ed, index)}
-            onrename={(name) => enqueueLayer(ed.ctx, (i) => ed.doc.setLayer(i, { name }), layer)}
-          />
+        {@const chosen = ed.several?.includes(layer) ?? index === ed.active}
+        <li
+          class:pe-active={index === ed.active}
+          class:pe-chosen={ed.several && chosen}
+          role="row"
+          aria-selected={chosen}
+          data-pe-layer={index}
+        >
+          <span class="pe-row" role="gridcell">
+            <button
+              type="button"
+              class="pe-eye"
+              aria-label={layer.visible ? ed.t('hideLayer') : ed.t('showLayer')}
+              title={layer.visible ? ed.t('hideLayer') : ed.t('showLayer')}
+              onclick={() => toggleRow(layer, 'visible')}
+              ><Icon icon={layer.visible ? Eye : EyeOff} size={14} /></button
+            >
+            <button
+              type="button"
+              class="pe-lock"
+              aria-pressed={Boolean(layer.locked)}
+              aria-label={ed.t(layer.locked ? 'unlockLayer' : 'lockLayer')}
+              title={ed.t(layer.locked ? 'unlockLayer' : 'lockLayer')}
+              onclick={() => toggleRow(layer, 'locked')}
+              data-pe-lock><Icon icon={layer.locked ? Lock : LockOpen} size={14} /></button
+            >
+            <button
+              type="button"
+              class="pe-thumb"
+              aria-label={ed.t('layerPixels')}
+              title={ed.t('layerPixels')}
+              onclick={(e) =>
+                e.ctrlKey || e.metaKey ? layerSelection(index) : choose(index, 'pixels', pickOf(e))}
+              data-pe-layer-thumb><canvas {@attach thumb(() => layer.pixels)}></canvas></button
+            >
+            <LayerName
+              name={index === 0 && layer.name === 'Background' ? ed.t('background') : layer.name}
+              pressed={chosen}
+              onclick={(e) => choose(index, 'pixels', pickOf(e))}
+              onrename={(name) => enqueueLayer(ed.ctx, (i) => ed.doc.setLayer(i, { name }), layer)}
+            />
+          </span>
         </li>
       {/each}
     </ul>
@@ -201,7 +236,12 @@
       type="button"
       aria-label={ed.t('duplicateLayer')}
       title={ed.t('duplicateLayer')}
-      onclick={() => enqueueLayer(ed.ctx, (i) => ed.doc.duplicateLayer(i))}
+      onclick={() =>
+        enqueueLayers(
+          ed.ctx,
+          (i) => ed.doc.duplicateLayer(i),
+          (m, layers) => m.duplicateLayers(ed.doc, layers),
+        )}
       data-command="image.layers.duplicate"><Icon icon={Copy} size={14} /></button
     >
     <button
@@ -209,6 +249,7 @@
       aria-label={ed.t('moveUp')}
       title={ed.t('moveUp')}
       onclick={() => enqueueLayer(ed.ctx, (i) => ed.doc.moveLayer(i, i + 1))}
+      disabled={!!ed.several}
       data-command="image.layers.move-up"><Icon icon={ArrowUp} size={14} /></button
     >
     <button
@@ -216,6 +257,7 @@
       aria-label={ed.t('moveDown')}
       title={ed.t('moveDown')}
       onclick={() => enqueueLayer(ed.ctx, (i) => ed.doc.moveLayer(i, i - 1))}
+      disabled={!!ed.several}
       data-command="image.layers.move-down"><Icon icon={ArrowDown} size={14} /></button
     >
     <button
@@ -223,7 +265,7 @@
       aria-label={ed.t('mergeDown')}
       title={`${ed.t('mergeDown')} (${ed.keyHint('mergeDown')})`}
       onclick={() => enqueueLayer(ed.ctx, (i) => ed.doc.mergeDown(i))}
-      disabled={ed.active < 1}
+      disabled={ed.active < 1 || !!ed.several}
       data-command="image.layers.merge-down"><Icon icon={Merge} size={14} /></button
     >
     <button
@@ -231,7 +273,7 @@
       aria-label={ed.t('addMask')}
       title={ed.t('addMask')}
       onclick={addMask}
-      disabled={ed.activeLayer.mask}
+      disabled={ed.activeLayer.mask || !!ed.several}
       data-pe-add-mask
       data-command="image.layers.mask"><Icon icon={RectangleCircle} size={14} /></button
     >
@@ -243,7 +285,7 @@
         const layer = ed.doc.layers[ed.active]!
         await (await import('../layers/style-dialog.svelte')).openLayerStyle(ed.ctx, layer)
       }}
-      disabled={ed.activeLayer.group || ed.activeLayer.adjustment}
+      disabled={ed.activeLayer.group || ed.activeLayer.adjustment || !!ed.several}
       data-pe-layer-style
       data-command="image.layers.style"><span class="pe-fx" aria-hidden="true">fx</span></button
     >
@@ -269,7 +311,12 @@
       type="button"
       aria-label={ed.t('deleteLayer')}
       title={ed.t('deleteLayer')}
-      onclick={() => enqueueLayer(ed.ctx, (i) => ed.doc.removeLayer(i))}
+      onclick={() =>
+        enqueueLayers(
+          ed.ctx,
+          (i) => ed.doc.removeLayer(i),
+          (m, layers) => m.deleteLayers(ed.doc, layers),
+        )}
       disabled={ed.layersTopFirst.length < 2}
       data-command="image.layers.delete"><Icon icon={Trash2} size={14} /></button
     >
@@ -324,6 +371,26 @@
   }
   li.pe-active {
     background: var(--bg-selected);
+  }
+  .pe-layers :global(li.pe-chosen) {
+    background: var(--bg-selected);
+  }
+  /* the active one among several */
+  .pe-layers :global(li.pe-chosen.pe-active) {
+    position: relative;
+  }
+  .pe-layers :global(li.pe-chosen.pe-active)::before {
+    content: '';
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-start: 0;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent, var(--color-btn-primary));
+  }
+  /* a grid's row holds cells; the row lays out what is in its one */
+  .pe-layers :global(.pe-row) {
+    display: contents;
   }
   .pe-layers :global(.pe-layer-name) {
     flex: 1;

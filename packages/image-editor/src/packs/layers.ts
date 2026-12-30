@@ -23,7 +23,11 @@ export const layers: Pack = {
         const index = ctx.doc.layers.indexOf(surface.stackLayer)
         if (index < 0) return
         const n = ctx.doc.layers.filter((l) => l.kind === 'group').length + 1
-        m.groupLayer(ctx.doc, ctx.t('groupName', { n }), index)
+        const name = ctx.t('groupName', { n })
+        const { several } = ctx.doc
+        if (several?.includes(surface.stackLayer))
+          (await import('../layers/several')).groupLayers(ctx.doc, several, name)
+        else m.groupLayer(ctx.doc, name, index)
       },
     },
     {

@@ -502,6 +502,7 @@ describe('the image editor on use', () => {
       'editor/modal-answer.ts',
       'editor/LayersColumn.svelte',
       'LayerName.svelte',
+      'layer-rows.ts',
       'paste.ts',
       'cutout.ts',
       'formats/PdfPage.svelte',
