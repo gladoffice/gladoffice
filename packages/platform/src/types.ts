@@ -672,8 +672,11 @@ export interface SaveOptions {
    * ring (docs/spec/shell.md, Saving shows on the tab).
    */
   onPick?(): void
-  /** The target is known and the bytes are about to be written (or downloaded). */
-  onWrite?(): void
+  /**
+   * The target is known and the bytes are about to be written (or downloaded). `own`: over the
+   * document's own file, without a pick; throwing then leaves it as it is.
+   */
+  onWrite?(own: boolean): void
   /**
    * The id of the file a copy is made from (Save As another format): the desktop dialog
    * starts in that file's folder, the copy having an id of its own (docs/spec/desktop.md,

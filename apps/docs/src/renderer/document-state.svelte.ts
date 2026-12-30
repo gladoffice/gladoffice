@@ -353,23 +353,27 @@ export function createDocumentState(options: DocumentControllerOptions, late: Do
       typeof value === 'function' ? (value as (previous: ViewMode) => ViewMode)(viewMode) : value
   }
 
-  let readMode = $state.raw(false)
-  const setReadModeState = (
-    value: typeof readMode | ((previous: typeof readMode) => typeof readMode),
-  ): void => {
-    readMode =
-      typeof value === 'function'
-        ? (value as (previous: typeof readMode) => typeof readMode)(readMode)
-        : value
-  }
+  let readModeChosen = $state.raw(false)
+  // the file is edited in another window (shell.md, Same file in several windows): apart from the
+  // choice, which loading a document and Escape take back
+  let lockedElsewhere = $state.raw(false)
+  const readMode = $derived(readModeChosen || lockedElsewhere)
 
   const setReadMode = $derived.by(() => {
     void [protectionActions]
     return (value: boolean) => {
       if (value) protectionActions.invalidate()
-      setReadModeState(value)
+      readModeChosen = value
     }
   })
+  const setLockedElsewhere = (value: boolean): void => {
+    if (value) {
+      protectionActions.invalidate()
+      // a header, text box, cell or equation being typed in is the last edit made here
+      window.dispatchEvent(new CustomEvent('ai-docs-commit-tables', { detail: 'end' }))
+    }
+    lockedElsewhere = value
+  }
 
   let showGrid = $state.raw(false)
   const setShowGrid = (
@@ -585,6 +589,10 @@ export function createDocumentState(options: DocumentControllerOptions, late: Do
     get setReadMode() {
       return setReadMode
     },
+    get lockedElsewhere() {
+      return lockedElsewhere
+    },
+    setLockedElsewhere,
     get showGrid() {
       return showGrid
     },

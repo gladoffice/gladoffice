@@ -451,10 +451,14 @@ function clipboardParaPayload(attrs: Record<string, unknown>): string | null {
 }
 
 /** Inverse of clipboardParaPayload for parseHTML getAttrs: restores only
- *  whitelisted keys whose runtime type matches, null when absent/malformed. */
+ *  whitelisted keys whose runtime type matches, null when absent/malformed. HTML of
+ *  another program gives its alignment. */
 export function clipboardParaAttrs(el: HTMLElement): Record<string, unknown> | null {
   const raw = el.getAttribute?.('data-para')
-  if (!raw) return null
+  if (!raw) {
+    const align = (el.style.textAlign || (el.getAttribute('align') ?? '')).toLowerCase()
+    return ['center', 'right', 'justify'].includes(align) ? { align } : null
+  }
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)

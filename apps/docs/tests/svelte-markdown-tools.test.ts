@@ -605,3 +605,16 @@ it('Markdown slash menu stays open while a save under another name ends', async 
   await tick()
   expect(v.target.querySelector('[data-md-slash]')).not.toBeNull()
 })
+
+it('a window resized over the Markdown tools raises no error', async () => {
+  await ui()
+  const errors: unknown[] = []
+  const heard = (event: ErrorEvent) => {
+    event.preventDefault()
+    errors.push(event.error)
+  }
+  window.addEventListener('error', heard)
+  cleanup.push(() => window.removeEventListener('error', heard))
+  window.dispatchEvent(new Event('resize'))
+  expect(errors).toEqual([])
+})

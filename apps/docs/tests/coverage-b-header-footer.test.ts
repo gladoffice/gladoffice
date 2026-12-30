@@ -96,6 +96,23 @@ it('Header & Footer › Different Odd & Even Pages turns on evenAndOddHeaders in
   expect((await saved(view)).xml('word/settings.xml')).not.toContain('<w:evenAndOddHeaders')
 })
 
+it('Different First Page and Different Odd & Even keep the strip of the first page open for typing', async () => {
+  const view = await open()
+  await editHeader(view)
+  const type = (text: string) =>
+    view.controller.hfEditorRef.current!.editor.commands.insertContent(text)
+  click(button(tools(view), 'hf.evenOddHf'))
+  await vi.waitFor(() => expect(view.controller.hfEditorRef.current).toBeTruthy())
+  expect(view.target.contains(view.controller.hfEditorRef.current!.editor.view.dom)).toBe(true)
+  click(button(tools(view), 'hf.titlePg'))
+  await vi.waitFor(() => expect(view.controller.hfEditing).toMatchObject({ variant: 'first' }))
+  expect(view.target.contains(view.controller.hfEditorRef.current!.editor.view.dom)).toBe(true)
+  type('Cover')
+  const { parsed } = await saved(view)
+  expect(parsed.headerFirst?.text).toContain('Cover')
+  expect(parsed.headerText).toContain('Kept header')
+})
+
 it('Header & Footer › Header › Remove Header empties the saved header and keeps the body', async () => {
   const view = await open()
   await editHeader(view)

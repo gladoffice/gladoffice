@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
+import { addColumnAfter } from '@tiptap/pm/tables'
 import type { TableModel } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { tableModelToPmNode } from '@gladoffice/docs-core/editor/convert'
@@ -12,19 +13,39 @@ afterEach(() => {
   editors.clear()
 })
 
-function colWidths(model: TableModel): number[] {
+function open(model: TableModel): Editor {
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
     content: { type: 'doc', content: [tableModelToPmNode(model)] },
   })
   editors.add(editor)
-  return [...editor.getHTML().matchAll(/<col style="width: ?([\d.]+)%;?">/g)].map((m) =>
-    Number(m[1]),
-  )
+  return editor
+}
+
+function colWidths(model: TableModel): number[] {
+  return [
+    ...open(model)
+      .getHTML()
+      .matchAll(/<col style="width: ?([\d.]+)%;?">/g),
+  ].map((m) => Number(m[1]))
 }
 
 const cell = (text: string) => ({ paras: [text] })
+
+it('an inserted column has a width of its own on the page', () => {
+  const editor = open({ rows: [[cell('a'), cell('b')]], colWidthsPct: [50, 50] })
+  const drawn = () =>
+    [...editor.view.dom.querySelectorAll<HTMLElement>('col')].map((col) =>
+      parseFloat(col.style.width),
+    )
+  expect(drawn()).toEqual([50, 50])
+  editor.commands.setTextSelection(4)
+  for (let n = 0; n < 2; n++) addColumnAfter(editor.state, editor.view.dispatch)
+  expect(drawn()).toEqual([25, 25, 25, 25])
+  editor.commands.undo()
+  expect(drawn()).toHaveLength(editor.state.doc.firstChild!.firstChild!.childCount)
+})
 
 describe('DocTable colgroup with w:tblCellSpacing', () => {
   it('sizes each column to its gridCol less its share of the gaps', () => {

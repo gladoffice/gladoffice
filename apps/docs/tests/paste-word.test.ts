@@ -510,3 +510,59 @@ it('a table copied from Word keeps the borders of its cells', async () => {
     { top: { style: 'single', szEighths: 4, color: '000000' } },
   ])
 })
+
+it.each([
+  ['a table with no lines', '<table border=0>', false],
+  ['a table that asks for lines', '<table border=1>', true],
+  ['a table whose style takes its lines away', '<table border=1 style="border:none">', false],
+  [
+    'a table with lines copied in another window',
+    '<table class=doc-table style="--doc-b-t:none;--doc-b-h:1px solid #000">',
+    true,
+  ],
+])('%s is saved as the page shows it', async (_, tag, lines) => {
+  const { controller, editor, paste } = await open()
+  paste(`${tag}<tr><td>a</td><td>b</td></tr></table>`)
+  expect(editor.state.doc.firstChild!.attrs.borders !== null).toBe(lines)
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  expect(xml).toContain('<w:tbl>')
+  expect(xml.includes('<w:tblBorders>')).toBe(lines)
+})
+
+it('lists copied from Word paste as lists, with their levels and numbers', async () => {
+  const { editor, paste } = await open()
+  const item = (list: string, marker: string, text: string) =>
+    `<p class=MsoListParagraph style='text-indent:-18.0pt;mso-list:${list}'><![if !supportLists]><span lang=EN-US style='font-family:Symbol'>` +
+    `<span style='mso-list:Ignore'>${marker}<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp; </span></span></span><![endif]><b>${text}</b> x<o:p></o:p></p>`
+  const [first, second, dots] = ['l0 level1 lfo1', 'l0 level2 lfo1', 'l1 level1 lfo2']
+  paste(
+    word(
+      item(first, '1.', 'one') +
+        item(second, 'a.', 'inner') +
+        item(first, '2.', 'two') +
+        p('Between') +
+        item(dots, '·', 'dot') +
+        item('l1 level2 lfo2', 'o', 'hollow') +
+        item('l2 level1 lfo3', '1)', 'new one') +
+        item('l2 level1 lfo3', '2)', 'new two'),
+    ),
+  )
+  const lines: unknown[] = []
+  editor.state.doc.forEach(({ type, attrs, textContent }) => {
+    if (textContent)
+      lines.push(type.name === 'docListItem' ? [attrs.kind, attrs.ilvl, textContent] : textContent)
+  })
+  expect(lines).toEqual([
+    ['ordered', 0, 'one x'],
+    ['ordered', 1, 'inner x'],
+    ['ordered', 0, 'two x'],
+    'Between',
+    ['bullet', 0, 'dot x'],
+    ['bullet', 1, 'hollow x'],
+    ['ordered', 0, 'new one x'],
+    ['ordered', 0, 'new two x'],
+  ])
+  const shown = [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-li-ordered')]
+  expect(shown.map((el) => el.dataset.marker)).toEqual(['1.', '1.', '2.', '1.', '2.'])
+})

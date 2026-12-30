@@ -63,7 +63,7 @@ describe('markdownPasteHtml', () => {
 
   it('converts GFM tables', async () => {
     const html = await markdownPasteHtml('| A | B |\n| --- | --- |\n| 1 | 2 |')
-    expect(html).toContain('<table>')
+    expect(html).toContain('<table border="1">')
     expect(html).toContain('<td>1</td>')
   })
 })

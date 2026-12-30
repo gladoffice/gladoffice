@@ -19,6 +19,7 @@ import {
 import { type FileActionContext, loadFile as loadFileImpl } from './file-actions'
 import { closeHistory } from '@tiptap/pm/history'
 import { isDocDirty } from './doc-dirty'
+import { hasOpenText } from '@gladoffice/docs-core/editor/active-editor'
 import { isContentHeld, waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { cachedByDoc } from './doc-cache'
 import { revisionCount } from '@gladoffice/docs-core/editor/revisions'
@@ -195,7 +196,7 @@ export function createDocumentLifecycle(
   }
   const hasUnsavedChanges = $derived.by(() => {
     void panels.editorEpoch
-    if (isContentHeld(editor.view)) return true
+    if (isContentHeld(editor.view) || hasOpenText()) return true
     const context = fileCtxRef.current
     return acknowledgedSave && acknowledgedSave.owner === context.doc?.parsed
       ? !documentSaveSnapshotsEqual(acknowledgedSave, snapshotFor(context))

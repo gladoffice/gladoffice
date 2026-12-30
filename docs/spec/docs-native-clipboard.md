@@ -257,6 +257,15 @@ parse) and for values from an opened document. Font names become the body of a q
 CSS string without quotes, backslashes, separators or control characters.
 Paragraph and table cell alignment reach styles only as CSS `text-align` keywords.
 
+From another program's HTML a paste keeps, beside fonts and sizes: text colours, by name too;
+the background of a span, as one of Word's sixteen highlight colours where it is one and as
+shading where it is not (white is the page's own); superscript and subscript, also in text with
+a size of its own; the centred, right or justified alignment of paragraphs, headings and list
+items; and the fill of table cells (`keeps colours by name, a highlight, and superscript in text
+of its own size`, `keeps the alignment of paragraphs, headings and list items, and the fill of
+cells`, `apps/docs/tests/paste-web-html.test.ts`). An empty line of plain text is an empty
+paragraph (`keeps the empty lines of plain text`, `apps/docs/tests/paste-text-marks.test.ts`).
+
 Acceptance:
 
 - `Docs paste keeps a remote inline picture out of the page`
@@ -307,8 +316,15 @@ says both. Keep Text Only says nothing.
 
 **Word's tables.** A pasted table cell keeps its borders from its inline style (`border`,
 `border-top`…, and Word's `mso-border-alt`, which holds the real width): single, double,
-dotted, dashed or none, ¼ to 12 pt (1 px is ½ pt), a colour as six hex digits. A cell that declares none, and
-the table's own borders, stay as they were.
+dotted, dashed or none, ¼ to 12 pt (1 px is ½ pt), a colour as six hex digits. A pasted table has
+lines of its own only where its HTML asks for them (`border="1"` without a `border` in its style), it
+comes from Markdown, or it had lines in another GladOffice window: Word's thin grid, on the page and in the file. Any other, such as Excel's cells
+without borders, has none in either (2026-12-30).
+
+**Word's lists.** Word writes a list item as a paragraph with the list's name and level
+(`mso-list:l0 level2 lfo1`) and its number or bullet as text. The paste makes a list item of it, at
+its level, without that text; a list keeps its number where it does not start at 1 or follows
+another list of the same paste (`withWordLists`, 2026-12-30). A heading keeps its number as text.
 
 **Word's content controls.** Word's HTML names a control by an element of its own
 (`<w:Sdt Title SdtTag Text ShowingPlcHdr>`), in a table cell or in other text. The paste makes a
@@ -323,6 +339,7 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `text and pictures from Word paste on a line with "<text>"`
 - `Paste Options keeps the pictures of a Word paste for the next choice`
 - `a picture in a table copied from Word stays in its cell`
+- `lists copied from Word paste as lists, with their levels and numbers`
 - `replacing a copied picture in a table with a text box changes only the copy`
 - `a picture pasted into a header stays when set in front of text`
 - `a footer text box keeps a pasted picture with square wrapping`
@@ -340,6 +357,7 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `Keep Text Only names no missing pictures`
 - `text between Word pictures survives beside a picture from another site`
 - `a table copied from Word keeps the borders of its cells`
+- `a table with no lines is saved as the page shows it`, and the three cases beside it
 - `a table copied from Word keeps the content controls in its cells`
 - `Word’s content controls: <case>`
 - E2E (`e2e/web/docs-clipboard.spec.ts`): `Docs paste from Word keeps its pictures and cell

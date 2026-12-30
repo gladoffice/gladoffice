@@ -28,6 +28,7 @@ export function documentStateAccess(st: DocumentState) {
     setFindFocusReplace,
     setFindFocusGoTo,
     pageLayoutRef,
+    setLockedElsewhere,
   } = st
   return {
     get disposed() {
@@ -188,6 +189,12 @@ export function documentStateAccess(st: DocumentState) {
     },
     get setReadMode() {
       return st.setReadMode
+    },
+    get lockedElsewhere() {
+      return st.lockedElsewhere
+    },
+    get setLockedElsewhere() {
+      return setLockedElsewhere
     },
     get showGrid() {
       return st.showGrid

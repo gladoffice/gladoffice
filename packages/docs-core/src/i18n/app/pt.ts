@@ -520,6 +520,13 @@ export const pt = {
   appDocsFormatSaveUnsupported:
     'Este documento não pode ser salvo em seu formato de origem. Detalhes: {details}',
   appDocsFormatWarning: 'Notas sobre a conversão de formato: {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'Este formato precisa do conversor de documentos, que não está disponível nesta versão.',
   appDocsConverterDownload: 'Baixando o conversor de documentos… {percent}',

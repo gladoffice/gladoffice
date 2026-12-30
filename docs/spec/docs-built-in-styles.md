@@ -53,6 +53,10 @@ The blank template (`packages/docx-engine/src/blank.ts`) also defines Caption,
 HTML Preformatted (Consolas 10 pt, light grey shading) and HTML Code (Consolas
 10 pt), so new documents and documents converted from Markdown or HTML carry them.
 
+A list item made in the editor names no style until the document is saved, which gives it List
+Paragraph; the page spaces it as that style from the start (`spaces a list item made here as the
+list style its save gives it`, `apps/docs/tests/doc-style-css-spacing.test.ts`).
+
 The Styles pane lists the same set under Recommended and adds the missing
 built-ins to All.
 

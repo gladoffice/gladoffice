@@ -59,6 +59,7 @@ Acceptance criteria (test names):
 
 - `Markdown block tools apply every block style and preserve single-step undo`
 - `Markdown tools expose inline code lists task state and divider commands`
+- `a window resized over the Markdown tools raises no error`
 - `Markdown tools disable unsupported documents and active subeditors`
 - `Markdown tools reject permission document and editor changes before activation`
 - `Markdown slash commands filter and apply without leaving query text`

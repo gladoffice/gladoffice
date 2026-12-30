@@ -337,6 +337,22 @@ it('a nested table copied before Accept All and pasted after it is named as left
   await all('accept', 'some tracked changes stay in the file')
 })
 
+it('a header part of any name is settled', async () => {
+  const zip = await JSZip.loadAsync(await buildDocx(PLACES.header!))
+  const name = Object.keys(zip.files).find((path) => /header\d*\.xml$/.test(path))!
+  const own = 'header_default.xml'
+  for (const path of Object.keys(zip.files)) {
+    const xml = zip.files[path]!.dir ? null : await zip.file(path)!.async('string')
+    if (xml?.includes(name.slice('word/'.length)))
+      zip.file(path, xml.replaceAll(name.slice('word/'.length), own))
+  }
+  zip.file(`word/${own}`, await zip.file(name)!.async('string')).remove(name)
+  const settled = await settleOutside(await zip.generateAsync({ type: 'uint8array' }), 'accept')
+  const parts = await partsOf(settled!.bytes)
+  expect(pending(parts)).toEqual([])
+  expect(parts[`word/${own}`]).toContain('new</w:t>')
+})
+
 it('a source that cannot be read again: nothing is changed, and one message says so', async () => {
   const { controller, bytes, parts, call } = await open('header', (options) => ({
     ...options,
