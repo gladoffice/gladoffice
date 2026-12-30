@@ -5,7 +5,7 @@
  * (chars, images, page geometry, quality flags) for the pure-geometry analysis
  * layer. No filesystem access; the initialized wasm module comes from the caller.
  */
-import { tagColumns } from '../glad/tagged-cells'
+import { readTags, type Tags } from '../glad/tagged-cells'
 import { detectVectorRegions } from '../analyze/vector'
 import type { Rect } from '../geometry'
 import {
@@ -364,7 +364,7 @@ function regionHasDarkInk(m: PdfiumModule, page: number, region: Rect): boolean 
   }
 }
 
-function readChars(m: PdfiumModule, textPage: number, columns?: Map<number, number>): PdfChar[] {
+function readChars(m: PdfiumModule, textPage: number, tags: Tags, cellData = false): PdfChar[] {
   const count = m._FPDFText_CountChars(textPage)
   const chars: PdfChar[] = []
   if (count <= 0) return chars
@@ -410,6 +410,7 @@ function readChars(m: PdfiumModule, textPage: number, columns?: Map<number, numb
         originY = m.HEAPF64[(d2 >> 3) + 1]!
       }
       const obj = m._FPDFText_GetTextObject(textPage, i)
+      const mark = tags.size ? m._FPDFPageObj_GetMarkedContentID(obj) : -1
       let serial = objSerial.get(obj)
       if (serial === undefined) {
         serial = objSerial.size
@@ -489,7 +490,8 @@ function readChars(m: PdfiumModule, textPage: number, columns?: Map<number, numb
         script: scriptOf(code),
         pdfCharIndex: i,
         textObjId: serial,
-        tableColumn: columns?.get(m._FPDFPageObj_GetMarkedContentID(obj)),
+        ...(tags.has(mark) ? { tagged: true } : {}),
+        tableColumn: cellData ? tags.get(mark) : undefined,
       })
     }
   } finally {
@@ -2155,11 +2157,11 @@ export function renderPageWithoutTextPng(
   }
 }
 
-function probeStructTree(m: PdfiumModule, page: number, columns?: Map<number, number>): boolean {
+function probeStructTree(m: PdfiumModule, page: number, tags: Tags): boolean {
   const tree = m._FPDF_StructTree_GetForPage(page)
   if (!tree) return false
   const hasChildren = m._FPDF_StructTree_CountChildren(tree) > 0
-  if (columns) tagColumns(m, tree, columns)
+  readTags(m, tree, tags)
   m._FPDF_StructTree_Close(tree)
   return hasChildren
 }
@@ -2713,13 +2715,13 @@ export function extractPage(
     const { dx, dy } = pageOriginOffset(m, page)
     const shifted = dx !== 0 || dy !== 0
 
-    const columns = options.cellData ? new Map<number, number>() : undefined
-    const hasStructTree = probeStructTree(m, page, columns)
+    const tags: Tags = new Map()
+    const hasStructTree = probeStructTree(m, page, tags)
     const textPage = m._FPDFText_LoadPage(page)
     let chars: PdfChar[] = []
     try {
       if (textPage) {
-        chars = readChars(m, textPage, columns)
+        chars = readChars(m, textPage, tags, options.cellData)
         // link rects are raw page space like the char boxes: tag before any shift/rotation
         tagLinkChars(chars, readLinkAnnots(m, doc, page))
         // crop-origin shift BEFORE the ink check: it renders in crop space

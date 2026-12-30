@@ -54,6 +54,8 @@ export interface PdfChar {
    * separates ligature expansion (one object) from double draws (two) */
   textObjId?: number
   tableColumn?: number
+  /** in the page's structure tree: text of the document, not an artifact such as a page number */
+  tagged?: boolean
   /** end-of-line hyphenation hyphen (drop when joining the split word) */
   isHyphen: boolean
   script: UnicodeScript
