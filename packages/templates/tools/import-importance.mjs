@@ -61,7 +61,7 @@ export function planImportance(tsv, read, occasionIds) {
       )
     let out = setAt(text, ['importance'], Number(value), ['created'])
     if (occasions.length > own.length)
-      out = setAt(out, ['occasions'], occasions, ['looks', 'styles', 'created'])
+      out = setAt(out, ['occasions'], occasions, ['motions', 'looks', 'styles', 'created'])
     // the file read back says what was imported
     const back = JSON.parse(out)
     if (back.importance !== Number(value) || (back.occasions ?? []).join() !== occasions.join())

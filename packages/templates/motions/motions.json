@@ -1,0 +1,152 @@
+[
+  {
+    "id": "animated-data",
+    "en": "Animated data",
+    "zh": "数据动画",
+    "definition": "A chart, a count or a size comparison grows from its figures; the numbers are the story, not a detail of one scene."
+  },
+  {
+    "id": "animated-map",
+    "en": "Animated map",
+    "zh": "地图动画",
+    "definition": "A map is the stage: a route grows across it, places light up or borders change."
+  },
+  {
+    "id": "camera-journey",
+    "en": "Camera journey",
+    "zh": "镜头穿行",
+    "definition": "One camera travels through a continuous place, dives into it or pulls back out, instead of cutting from scene to scene."
+  },
+  {
+    "id": "continuous-line",
+    "en": "Continuous line",
+    "zh": "一笔画",
+    "definition": "A single unbroken line runs through the film and becomes every picture on its way; with separate strokes it is Self-drawing lines."
+  },
+  {
+    "id": "cutaway",
+    "en": "Cutaway",
+    "zh": "剖面透视",
+    "definition": "A thing is opened in section or magnified, and its inside is seen at work while it stays in one piece; when the parts separate it is an exploded view."
+  },
+  {
+    "id": "exploded-view",
+    "en": "Exploded view",
+    "zh": "爆炸图",
+    "definition": "An object comes apart into its separate parts, which hang in place and close up again."
+  },
+  {
+    "id": "guiding-object",
+    "en": "Guiding object",
+    "zh": "物件引路",
+    "definition": "One real thing, such as a tape, a ticket or a coin, stays on screen and leads from scene to scene; when its shape turns into other things it is a match cut."
+  },
+  {
+    "id": "inflatable-type",
+    "en": "Inflatable letters",
+    "zh": "充气字",
+    "definition": "Letters fill with air, swell, bump and squeeze like balloons."
+  },
+  {
+    "id": "kinetic-type",
+    "en": "Kinetic typography",
+    "zh": "动态字体排版",
+    "definition": "The words themselves act: they carry the film by how they enter, stack, swap and hit the beat, with little or no picture."
+  },
+  {
+    "id": "light-reveal",
+    "en": "Light reveal",
+    "zh": "光影揭示",
+    "definition": "The picture starts in the dark, and a moving or switched-on light shows it piece by piece."
+  },
+  {
+    "id": "line-draw",
+    "en": "Self-drawing lines",
+    "zh": "线条自绘",
+    "definition": "Strokes draw themselves until the picture or the writing stands there."
+  },
+  {
+    "id": "liquid",
+    "en": "Liquid shapes",
+    "zh": "液态变形",
+    "definition": "Shapes stretch, split, drip and melt into each other."
+  },
+  {
+    "id": "match-cut",
+    "en": "Match cut",
+    "zh": "匹配剪辑",
+    "definition": "A shape in one shot becomes a different thing of the same shape in the next, and that carries the cuts."
+  },
+  {
+    "id": "math-diagram",
+    "en": "Maths and geometry",
+    "zh": "数学图解",
+    "definition": "Points, angles, rays and curves are constructed step by step to one exact result."
+  },
+  {
+    "id": "paper-unfold",
+    "en": "Folding paper",
+    "zh": "纸艺翻折",
+    "definition": "Paper folds, opens, pops up or turns over, and the scenes come out of it."
+  },
+  {
+    "id": "parallax-layers",
+    "en": "Parallax layers",
+    "zh": "视差分层",
+    "definition": "Flat layers at different depths slide past each other, so a flat picture gets space."
+  },
+  {
+    "id": "pencil-test",
+    "en": "Pencil test",
+    "zh": "铅笔动画稿",
+    "definition": "Rough graphite drawings on animation paper, with construction lines and a line that trembles from drawing to drawing."
+  },
+  {
+    "id": "photo-montage",
+    "en": "Photo and clip montage",
+    "zh": "照片剪辑",
+    "definition": "Photographs or video clips carry the film, moved, framed and cut to the beat."
+  },
+  {
+    "id": "pixel-stepped",
+    "en": "Pixel steps",
+    "zh": "像素步进",
+    "definition": "The picture is a coarse grid of pixels, dots or characters, and everything moves in whole steps of it."
+  },
+  {
+    "id": "puppet",
+    "en": "Character animation",
+    "zh": "角色动画",
+    "definition": "Drawn people or animals act with moving limbs, as cut-out puppets do."
+  },
+  {
+    "id": "screen-demo",
+    "en": "Screen demo",
+    "zh": "界面演示",
+    "definition": "An app or a website is used on screen: taps, typing, a cursor and panels that answer."
+  },
+  {
+    "id": "silent-film",
+    "en": "Silent film",
+    "zh": "默片",
+    "definition": "Title cards between the scenes, flicker, scratches and an iris that opens and closes, as in early cinema."
+  },
+  {
+    "id": "stop-motion",
+    "en": "Stop motion",
+    "zh": "定格动画",
+    "definition": "Things made by hand move in small held jumps, as if photographed one position at a time."
+  },
+  {
+    "id": "tapestry-scroll",
+    "en": "Scrolling frieze",
+    "zh": "长卷横移",
+    "definition": "The camera follows one long picture strip, and the story is told along it."
+  },
+  {
+    "id": "whiteboard",
+    "en": "Whiteboard",
+    "zh": "白板手绘",
+    "definition": "A marker or chalk explains on a board, adding each drawing and note as it is needed."
+  }
+]

@@ -67,6 +67,7 @@ later change to them). Never write or edit `colorScheme.map` by hand.
   "description": "One vivid sentence selling the design.",
   "styles": ["naive-doodle"],            // 1-3 picker styles from styles/styles.json (see Styles and looks)
   "looks": ["shaped-pictures"],          // 0-2 looks from looks/looks.json (see Styles and looks)
+  "motions": ["line-draw"],              // video categories only: 0-2 kinds from motions/motions.json (see Motions)
   "occasions": ["christmas"],            // 0-5 days from occasions/occasions.json (see Occasions)
   "uses": ["holiday-party"],             // REQUIRED: 0-3 use cases from uses/uses.json, [] if none (see Uses)
   "i18n": {
@@ -118,9 +119,18 @@ decision, 2026-10-28; it was for posters only before); other screen-printed desi
 `risograph`.
 Colours, subjects and document types are tags, not styles or looks.
 
+### Motions
+
+`motions` (after `looks`) is for the categories `video`, `mobile-video` and `social-story` only:
+0-2 ids of [`motions/motions.json`](motions/motions.json), how the film moves, where `styles` and
+`looks` say how a still of it looks (docs/spec/template-semantics.md, Motions). Each line there has
+an id, an English and a Chinese name and a definition that tells the kind from its neighbours. Name
+what carries the film, the strongest first, not what one scene does; a film that fits none has no
+`motions`. The gallery's Motion filter and search find the template by these ids.
+
 ### Occasions
 
-`occasions` (after `looks`) lists 0-5 ids of [`occasions/occasions.json`](occasions/occasions.json):
+`occasions` (after `motions`, else after `looks`) lists 0-5 ids of [`occasions/occasions.json`](occasions/occasions.json):
 the days of the year a template is made for (Christmas, World Book and Copyright Day, Diwali…;
 docs/spec/template-semantics.md, Occasions). Search finds the template by the occasion's name
 in every language and by its date (`12-25`, `Dec 25`, and the local forms of each language). Only for a template made for
@@ -2055,6 +2065,7 @@ only the buckets their terms need. Never raise the ceiling to fit more concepts.
       `GLADOFFICE_RENDER_BROWSER=firefox` or `webkit`)
 - [ ] `styles` holds 1-3 picker styles from `styles/styles.json` and `looks` 0-2 looks from
       `looks/looks.json`; shaped pictures, hand-drawn type and doodles as TASTE.md §11 asks
+- [ ] videos: `motions` holds 0-2 kinds from `motions/motions.json` that carry the film
 - [ ] `uses` holds 0-3 use cases from `uses/uses.json` (what the template is for; `[]` if none)
 - [ ] `node tools/audit.mjs <slug>` → every warning fixed
 - [ ] new templates use at least 1 `asset:` image; presentation, website and mobile-app templates at least 2

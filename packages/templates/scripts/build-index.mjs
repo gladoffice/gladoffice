@@ -21,7 +21,7 @@ import { flyThroughLooks } from '../../artboard/src/fly-through/looks.ts'
 import { buildLexicon } from './build-lexicon.mjs'
 import { writeCatalog } from './catalog-files.mjs'
 import { readFamilies, translationLangs } from './build-translations.mjs'
-import { readLooks, readStyles, writeLookLabels } from './style-names.mjs'
+import { readLooks, readMotions, readStyles, writeLookLabels } from './style-names.mjs'
 import { readOccasions, writeOccasionCalendar } from './occasion-names.mjs'
 import { readUses, writeUseLabels } from './use-names.mjs'
 import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
@@ -40,6 +40,8 @@ const manifest = JSON.parse(
 const styleNames = new Map(
   [...readStyles(), ...readLooks(), ...readOccasions()].map((s) => [s.id, s.en]),
 )
+// the motions' names, searched likewise; apart, as a motion may have a style's id
+const motionNames = new Map(readMotions().map((m) => [m.id, m.en]))
 // English names of the use cases, searched with the weight of tags (`u` below)
 const useNames = new Map(readUses().map((u) => [u.id, u.en]))
 
@@ -218,6 +220,8 @@ for (const { t } of sources) {
   // and one look per kind of its fly-through, derived from its data (docs/spec/shell.md, Looks)
   const looks = [...(t.looks ?? []), ...flyThroughLooks(t)]
   if (looks.length) meta.looks = looks
+  // how an animated template moves, for the Motion filter (template-semantics.md, Motions)
+  if (t.motions?.length) meta.motions = t.motions
   // the days it is made for (template-semantics.md, Occasions)
   if (t.occasions?.length) meta.occasions = t.occasions
   // the library's order (template-semantics.md, Importance and the library's order)
@@ -258,9 +262,12 @@ for (const { t } of sources) {
   // a use case's name weighs like a tag (template-semantics.md, Uses)
   const uses = (t.uses ?? []).map((id) => useNames.get(id)).filter(Boolean)
   if (uses.length) search[t.id].u = uses
-  const styles = [...(t.styles ?? []), ...(t.looks ?? []), ...(t.occasions ?? [])]
-    .map((id) => styleNames.get(id))
-    .filter(Boolean)
+  const styles = [
+    ...[...(t.styles ?? []), ...(t.looks ?? []), ...(t.occasions ?? [])].map((id) =>
+      styleNames.get(id),
+    ),
+    ...(t.motions ?? []).map((id) => motionNames.get(id)),
+  ].filter(Boolean)
   if (styles.length) search[t.id].s = styles
 }
 

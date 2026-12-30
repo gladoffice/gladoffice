@@ -1158,6 +1158,31 @@ words match as written, not within a typo` (`packages/artboard/src/search/templa
 - **Descriptions.** Each picker style also has a two-to-three-sentence description in nine
   languages (stylepick.md 7.2, `packages/stylepick/data/descriptions/`); looks have none.
 
+## Motions
+
+Decided 2026-12-30: styles and looks name how a still picture looks; an animated template also has
+`motions`, 0-2 ids of the kind of motion that carries it, the strongest first.
+
+- **The vocabulary** is `packages/templates/motions/motions.json` (`{ id, en, zh, definition }`
+  rows): `kinetic-type`, `line-draw`, `stop-motion`, `match-cut`, `cutaway`, `animated-map`… The
+  definition tells a kind from its neighbours. A kind enters with its first film,
+  made or planned. No id is also a look's; one that is also a style's (`kinetic-type`,
+  `continuous-line`) has the style's names. `motions/i18n/en.json` gives every kind English
+  search terms beyond its name, so that its name counts as one concept in every interface
+  language. Names in other languages go in `motions/i18n/<lang>.json`, as for looks; until a
+  language has them the gallery shows the English ones.
+- **The field** follows `looks`. Only `video`, `mobile-video` and `social-story` templates may
+  carry it (`motionProblems`, `validate-core.mjs`); a film no kind fits has none.
+  `node tools/motions.mjs apply <labels.json>` writes it (`{ "<template id>": ["<id>", …] }`).
+- **In the gallery** the Motion filter works as Looks does (shell.md, Gallery filters). The names are
+  in the looks' label files (`search/looks.<lang>.json`), so there is no file or loader of their own.
+- **Search.** As for occasions: the names are concepts of the lexicon and are searched with the weight
+  of tags, so the gallery, the assistant, the CLI and the MCP server find a film by its kind.
+- Tests: `motions come from the motion vocabulary, at most two, and only in the video categories`
+  (`packages/templates/src/elements-validate.test.ts`), `the Motion filter shows only where templates
+with motions are listed, and keeps those with any chosen one`
+  (`packages/artboard/src/gallery/filters.test.ts`).
+
 ## Occasions
 
 A template can be made for a day of the year (owner decision, 2026-10-28): a holiday, an
@@ -1262,7 +1287,7 @@ day is a term day`, `the seven occasions from official lists start in
 their first year and leave doubtful years out`, `Tết shares the Chinese New Year date rule,
 Seollal uses Korean dates, and Onam follows Kerala's calendar`
   (`src/calendars/calendars.test.ts`).
-- **Templates.** `occasions` (after `looks`) lists 0-5 ids (owner decision, 2026-11-23; it
+- **Templates.** `occasions` (after `motions` or `looks`) lists 0-5 ids (owner decision, 2026-11-23; it
   was 0-2); the validator accepts only ids of the vocabulary. A template made for an occasion lists it; an existing template that fully
   fits an occasion gets it too instead of a new template. Midsummer festival templates use
   `summer-solstice`; an incidental mention of a holiday does not qualify.

@@ -1841,8 +1841,8 @@ posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
     bucket count in `lexicon-shards.json`. Generation splits a language until every
     bucket fits its unchanged budget; the browser and CLI load only the buckets needed
     by the query's folded terms, phrases and CJK substrings, reusing each file
-    (quality.md, Template catalogue); the Looks filter's names
-    in `search/looks.<lang>.json`, fetched when it first opens (template-semantics.md,
+    (quality.md, Template catalogue); the Looks and Motion filters' names
+    in `search/looks.<lang>.json`, fetched when either first opens (template-semantics.md,
     Styles and looks). All are served alongside templates in either build mode and cached
     by the template service worker on use. Acceptance (`apps/web/tests/template-site.test.ts`):
     `writes category catalogues, search data and the picture index in either build mode`.

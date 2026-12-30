@@ -4,7 +4,7 @@
   import type { UseNames } from '../types'
   import type { GalleryFilters } from './galleryUrl'
 
-  /** The template gallery's chosen tag, models, style, looks and uses, each removable */
+  /** The template gallery's chosen tag, models, style, looks, motions and uses, each removable */
   let {
     filters,
     set,
@@ -13,6 +13,7 @@
     styleName,
     looks,
     lookNames,
+    motions,
     uses,
     names,
   }: {
@@ -23,13 +24,15 @@
     /** the chosen style's name, when known */
     styleName: { id: string; name?: string } | undefined
     looks: string[]
+    /** the names of the looks and the motions */
     lookNames: Record<string, string> | null
+    motions: string[]
     uses: string[]
     names: UseNames | null
   } = $props()
 </script>
 
-<!-- the chosen tag, models, style and looks, each removable -->
+<!-- the chosen tag, models, style, looks, motions and uses, each removable -->
 <div class="filter-chips" data-filter-chips>
   {#snippet chip(label: string, clear: () => void, kind: string)}
     <span class="chip" data-filter-chip={kind}>
@@ -60,6 +63,13 @@
       lookNames?.[id] ?? id,
       () => set({ looks: looks.filter((x) => x !== id) }),
       'look',
+    )}
+  {/each}
+  {#each motions as id (id)}
+    {@render chip(
+      lookNames?.[id] ?? id,
+      () => set({ motions: motions.filter((x) => x !== id) }),
+      'motion',
     )}
   {/each}
   {#each uses as id (id)}
