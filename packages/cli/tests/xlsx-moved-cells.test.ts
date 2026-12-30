@@ -77,6 +77,78 @@ it('moveRange carries overlapping cells and their references through the batch',
   expect(read.json().detail.rows[0].slice(0, 2)).toEqual([2, 3])
 })
 
+const dropdown = (range: string, over: string, sheet = 'table') => ({
+  op: 'setDataValidation',
+  sheet,
+  range,
+  validation: { kind: 'listRef', range: over },
+})
+const sheetXml = (file: string, n = 1) => part(file, `xl/worksheets/sheet${n}.xml`)
+
+it('a dropdown from cells reads the same cells in every cell it is on', async () => {
+  const file = await book(tempDir(), [['a'], ['b']])
+  await applied(file, [{ op: 'addSheet', name: 'Orders' }])
+  await applied(file, [dropdown('C1:C9', 'A1:A2'), dropdown('D1:D9', 'table!$A$1:$A$2', 'Orders')])
+  expect(await sheetXml(file)).toContain('<formula1>$A$1:$A$2</formula1>')
+  expect(await sheetXml(file, 2)).toContain('<xm:f>table!$A$1:$A$2</xm:f>')
+})
+
+it('a dropdown follows the rename of the sheet it reads, later in the batch', async () => {
+  const file = await book(tempDir(), [['a'], ['b']])
+  await applied(file, [{ op: 'addSheet', name: 'Orders' }])
+  await applied(file, [
+    dropdown('D1:D9', 'table!A1:A2', 'Orders'),
+    { op: 'renameSheet', sheet: 'table', name: 'Names' },
+  ])
+  expect(await sheetXml(file, 2)).toContain('<xm:f>Names!$A$1:$A$2</xm:f>')
+})
+
+it('a validation of the batch cut at its first cell still checks each cell by its own', async () => {
+  const file = await book(tempDir(), [[1, 2]])
+  const set = (range: string, validation: unknown) => ({
+    op: 'setDataValidation',
+    range,
+    validation,
+  })
+  await applied(file, [set('B2:B4', { kind: 'formula', formula: '=B2>$A$1' }), set('B2', null)])
+  const sheet = await sheetXml(file)
+  expect(sheet).toContain('sqref="B3:B4"')
+  expect(sheet).toMatch(/<formula1>B3(>|&gt;)\$A\$1<\/formula1>/)
+})
+
+it('cells with a validation or format of the same batch are not moved without it', async () => {
+  const rules = [
+    dropdown('A1:A2', 'C1:C2'),
+    {
+      op: 'addConditionalFormat',
+      range: 'A1:A2',
+      rule: { kind: 'duplicate', format: { bold: true } },
+    },
+  ]
+  for (const rule of rules)
+    for (const op of ['moveRange', 'copyRange']) {
+      const file = await book(tempDir(), [['a'], ['b']])
+      const r = await apply(file, [rule, { op, source: 'A1:A2', target: 'E1' }])
+      expect(r.code).not.toBe(0)
+      expect(r.stdout).toContain('send this op in a later batch')
+    }
+  const file = await book(tempDir(), [['a'], ['b']])
+  const down = { op: 'copyRange', source: 'A1', target: 'A2' }
+  expect((await apply(file, [rules[0], down])).code).toBe(0)
+})
+
+it('the link of a copied cell goes along when the copy is sorted', async () => {
+  const file = await book(tempDir(), [['x'], ['y']])
+  await applied(file, [{ op: 'setHyperlink', address: 'A1', target: 'https://a.test/' }])
+  await applied(file, [
+    { op: 'setRange', start: 'G2', values: [[2], [1]] },
+    { op: 'copyRange', source: 'A1', target: 'H2' },
+    { op: 'sortRange', range: 'G2:H3', byColumn: 'G', order: 'asc' },
+  ])
+  const sheet = await sheetXml(file)
+  expect([...sheet.matchAll(/<hyperlink [^>]*ref="(\w+)"/g)].map((m) => m[1])).toEqual(['A1', 'H3'])
+})
+
 it('moveRange keeps references across sheets', async () => {
   const file = await book(tempDir(), [[2, 3]])
   await applied(file, [

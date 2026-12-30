@@ -72,9 +72,9 @@ export function renamePendingReferences(ops: BatchOp[], before: string, after: s
       op.validation
     ) {
       const validation = op.validation as Record<string, unknown>
-      if (validation.formula !== undefined) {
-        op.validation = { ...validation, formula: formula(validation.formula) }
-      }
+      for (const field of ['formula', 'range'])
+        if (validation[field] !== undefined)
+          op.validation = { ...validation, [field]: formula(validation[field]) }
     }
   }
 }

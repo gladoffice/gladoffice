@@ -4,7 +4,13 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
 import { ResponseTooLargeError, fetchRemoteImage, readBodyCapped } from '../remote-image'
-import { cellMover, holds, moveLocation } from '@gladoffice/xlsx-gateway/glad/move-references'
+import {
+  cellMover,
+  holds,
+  moveLocation,
+  offsetFormula,
+  ownCell,
+} from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
@@ -334,6 +340,22 @@ function reject_(index: number, message: string): never {
   )
 }
 
+/** A validation cut to `left`: its formulas are written for its first cell, now another one. */
+export function ruleFrom(
+  rule: Record<string, unknown>,
+  ranges: readonly RangeBounds[],
+  left: readonly RangeBounds[],
+): Record<string, unknown> {
+  const [was, now] = [ownCell('validation', ranges), ownCell('validation', left)]
+  const cut = { ...rule }
+  for (const key of ['formula1', 'formula2']) {
+    const text = rule[key]
+    if (typeof text === 'string' && text.startsWith('='))
+      cut[key] = offsetFormula(text, now.startRow - was.startRow, now.startColumn - was.startColumn)
+  }
+  return cut
+}
+
 type Link = SheetHyperlinkEdits['edits'][number]
 
 export function carryAnnotations(
@@ -343,6 +365,8 @@ export function carryAnnotations(
   notes: Map<string, SheetNote[]>,
   edits: Map<string, Link[]>,
   reject: (message: string) => never,
+  /** where the sorts after the op put a cell of its target sheet */
+  sorted: (row: number, column: number) => { row: number; column: number } | null,
 ) {
   const copy = op.op === 'copyRange'
   if (copy && (op.filterColumn !== undefined || (op.paste ?? 'all') !== 'all')) return
@@ -389,12 +413,11 @@ export function carryAnnotations(
       const at = go(row, column)
       if (copy) {
         if (sheet === dest && holds(to, parseRange(ref)))
-          cleared.push({ row, column, target: null })
+          cleared.push({ ...sorted(row, column)!, target: null })
         else if (sheet === source && holds(from, parseRange(ref))) {
           const offset = copySourceOffset(op, row - from.startRow, column - from.startColumn)
           pending.push({
-            row: to.startRow + offset.row,
-            column: to.startColumn + offset.column,
+            ...sorted(to.startRow + offset.row, to.startColumn + offset.column)!,
             target: value,
           })
         }
