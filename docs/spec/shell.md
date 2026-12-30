@@ -4837,6 +4837,9 @@ to its value from before the typing`); such fields change a dialog's draft or a 
   the text is dropped, never applied to the new object: a field of a selection names it
   (`target`). A field marks waiting text with `markTyped`
   (`@gladoffice/ui/popover-dismiss`), whose press listener is the one place that leaves it.
+  Text fields that apply when they are left (a PDF note's author and contents, a form field's
+  properties) mark theirs too (2026-12-30); Escape does not drop it there. Sheets' chart Format
+  pane needs none: it stays with the chart it was opened for.
   Docs' ribbon font name and size apply on Enter only. Acceptance
   (`packages/ui/tests/unit-field.test.ts`): `a press outside applies the typed value before
 the press selects something else`, `a popover that closes on the press applies the value

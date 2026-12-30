@@ -3,7 +3,7 @@
 // browser shows the order of a press, a selection and a blur, and which engine blurs a field
 // that a closing popover removes.
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, PDFName, PDFString } from 'pdf-lib'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import { GLAD_MIME, gladBytes } from './glad-file'
@@ -158,6 +158,82 @@ test('pdf: a typed width applies to its picture, not to the picture pressed next
   await pick(0)
   await expect(y).toHaveValue(firstY)
   await expect(width).toHaveValue('120')
+})
+
+test('pdf: typed words apply to their note, not to the note pressed next', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const pdf = await PDFDocument.create()
+  const paper = pdf.addPage([400, 600])
+  const notes = [450, 250].map((y, i) =>
+    pdf.context.register(
+      pdf.context.obj({
+        Type: 'Annot',
+        Subtype: 'Square',
+        Rect: [100, y, 200, y + 60],
+        IC: [1, 1, 0],
+        NM: PDFString.of(`note-${i}`),
+        Contents: PDFString.of(`Words ${i}`),
+        T: PDFString.of(`Author ${i}`),
+        F: 4,
+      }),
+    ),
+  )
+  paper.node.set(PDFName.of('Annots'), pdf.context.obj(notes))
+  await dropFile(page, 'Notes.pdf', Buffer.from(await pdf.save()), 'application/pdf')
+  const frame = await editor(page, 'pdf')
+  await frame.getByTestId('tab-review').click()
+  const boxes = frame.locator('[data-testid^="annot-0-"]')
+  await expect(boxes).toHaveCount(2)
+  const contents = frame.getByTestId('prop-contents')
+  const author = frame.locator('.annotation-properties input.text-input').first()
+  await boxes.nth(0).click()
+  await expect(contents).toHaveValue('Words 0')
+  await contents.fill('Changed')
+  await boxes.nth(1).click()
+  await expect(contents).toHaveValue('Words 1')
+  await boxes.nth(0).click()
+  await expect(contents).toHaveValue('Changed')
+  await author.fill('Me')
+  await boxes.nth(1).click()
+  await expect(author).toHaveValue('Author 1')
+  await boxes.nth(0).click()
+  await expect(author).toHaveValue('Me')
+})
+
+test('pdf: typed properties apply to their form field, not to the field pressed next', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const pdf = await PDFDocument.create()
+  const paper = pdf.addPage([400, 600])
+  const form = pdf.getForm()
+  for (const [i, y] of [450, 250].entries()) {
+    const field = form.createTextField(`field${i}`)
+    field.setText(`value${i}`)
+    field.addToPage(paper, { x: 100, y, width: 150, height: 30 })
+  }
+  await dropFile(page, 'Fields.pdf', Buffer.from(await pdf.save()), 'application/pdf')
+  const frame = await editor(page, 'pdf')
+  await frame.getByTestId('tab-forms').click()
+  const boxes = frame.locator('[data-testid^="field-0-"]')
+  await expect(boxes).toHaveCount(2)
+  for (const [id, first, second, typed] of [
+    ['name', 'field0', 'field1', 'renamed'],
+    ['tooltip', '', '', 'Tip'],
+    ['value', 'value0', 'value1', 'typed'],
+    ['maxLen', '0', '0', '12'],
+  ] as const) {
+    const field = frame.locator(`[data-command="field-props.${id}"]`)
+    await boxes.nth(0).click()
+    await expect(field).toHaveValue(first)
+    await field.fill(typed)
+    await boxes.nth(1).click()
+    await expect(field).toHaveValue(second)
+    await boxes.nth(0).click()
+    await expect(field).toHaveValue(typed)
+  }
 })
 
 test('docs: a paragraph spacing emptied or escaped goes back to its value', async ({ page }) => {
