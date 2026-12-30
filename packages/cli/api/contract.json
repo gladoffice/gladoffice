@@ -533,9 +533,10 @@
         "page": "value",
         "password": "value",
         "range": "value",
+        "region": "value",
         "with": "value"
       },
-      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>]"
+      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]"
     },
     "render": {
       "options": {
@@ -36519,6 +36520,9 @@
           "type": "string"
         },
         "password": {
+          "type": "string"
+        },
+        "region": {
           "type": "string"
         }
       }
