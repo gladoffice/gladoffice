@@ -48,7 +48,8 @@
   import CanvasOverlays from './CanvasOverlays.svelte'
   import GridAndRuler from './GridAndRuler.svelte'
   import GuidesLayer from './GuidesLayer.svelte'
-  import FoldLayer from './FoldLayer.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import { foldLayout } from '../../fold/fold'
   import { letGo, letsGo } from '../../utils/connectors'
   import CommentBadges from './CommentBadges.svelte'
@@ -961,7 +962,7 @@
     {/if}
     <GridAndRuler height={currentHeight} />
     <GuidesLayer height={currentHeight} />
-    <FoldLayer height={currentHeight} />
+    {#if page.fold}<LazyPart part={lazyParts.fold} height={currentHeight} />{/if}
     <CommentBadges />
     {#if page.elements.length === 0}<EmptyPageHint height={currentHeight} />{/if}
     <!-- snap guides live in page space -->
