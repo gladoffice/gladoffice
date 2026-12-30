@@ -4821,7 +4821,11 @@ the Inter Latin slice, once, before their CSS`.
   pt (px / 2, `packages/artboard/src/utils/fontSteps.ts`).
   Docs' length fields follow its measurement-unit preference. A typed number may be in ASCII,
   full-width, Arabic-Indic, Persian, Devanagari or Thai digits, with a point, a comma, their
-  full-width forms or the Arabic decimal mark (U+066B) before the decimals; one reader
+  full-width forms or the Arabic decimal mark (U+066B) before the decimals. A comma before exactly
+  three digits at the number's end (`1,920`; `1,920.5`) groups thousands instead where the Region
+  groups with a comma, and `0,500` stays a half everywhere (decision 2026-12-30; `a comma before three
+digits groups thousands in a field where the Region groups with a comma`,
+  `packages/platform/tests/region.test.ts`); one reader
   (`typedNumber`, `@gladoffice/platform/digits`) serves the unit parser, the status bar's zoom and
   the page and preview-size fields, and typed dates share its digits. Acceptance:
   `full-width, Arabic-Indic and Persian digits and decimal marks read as numbers`
