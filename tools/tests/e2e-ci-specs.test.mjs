@@ -328,9 +328,13 @@ test('the full set leaves out the load-sensitive specs, and a serial job runs ea
   const [macos, full] = levelMatrix(serial)
   assert.deepEqual(
     [...full.slice(0, 3), ...macos, ...full.slice(3)].map((t) => `${t.os} ${t.browser}`),
-    ['ubuntu-latest', 'macos-latest', 'windows-latest'].flatMap((os) =>
-      ['chromium', 'firefox', 'webkit'].map((browser) => `${os} ${browser}`),
-    ),
+    [
+      ...['ubuntu-latest', 'macos-latest'].flatMap((os) =>
+        ['chromium', 'firefox', 'webkit'].map((browser) => `${os} ${browser}`),
+      ),
+      'windows-latest chromium',
+      'windows-latest firefox',
+    ],
   )
   // without a set, one worker, no shard, the named spec files only
   assert.doesNotMatch(serial, /GLADOFFICE_E2E_SET|--shard/)
@@ -345,17 +349,21 @@ test('the full set leaves out the load-sensitive specs, and a serial job runs ea
   assert.doesNotMatch(csv, /vite preview/)
 })
 
+test('no suite runs WebKit on Windows, where Safari does not exist', () => {
+  assert.doesNotMatch(suite(), /"name": "windows", "browser": "webkit"/)
+})
+
 test('the lite suite runs Linux on three browsers, WebKit on macOS and Chromium on Windows, and the load-sensitive specs on Linux only', () => {
   const text = suite()
   assert.match(job(text, 'linux'), /browser: \[chromium, firefox, webkit\]/)
-  for (const [name, lite] of [
-    ['macos', 'webkit'],
-    ['windows', 'chromium'],
+  for (const [name, browsers, lite] of [
+    ['macos', ['chromium', 'firefox', 'webkit'], 'webkit'],
+    ['windows', ['chromium', 'firefox'], 'chromium'],
   ]) {
     const [fullOs, liteOs] = levelMatrix(job(text, `${name}-shards`).split('steps:')[0])
     assert.deepEqual(
       fullOs.map((t) => `${t.os} ${t.name} ${t.browser}`),
-      ['chromium', 'firefox', 'webkit'].map((browser) => `${name}-latest ${name} ${browser}`),
+      browsers.map((browser) => `${name}-latest ${name} ${browser}`),
     )
     assert.deepEqual(liteOs, [{ os: `${name}-latest`, name, browser: lite }])
   }

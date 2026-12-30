@@ -700,8 +700,9 @@ jobs, triggers, timings, caches and the commands that run each tier locally;
   Its wall times and longest main-thread tasks are reported without a timing gate.
 - **Release suites**, one reusable workflow (`release-suite.yml`, input `level`), each started
   by hand only (`workflow_dispatch`), early, before a release:
-  - **full** (`full.yml`): the `full` set on Chromium, Firefox and WebKit on Linux, macOS and
-    Windows and the load-sensitive specs alone on each; the site modes (img0-img2 among
+  - **full** (`full.yml`): the `full` set on Chromium, Firefox and WebKit on Linux and macOS
+    and on Chromium and Firefox on Windows (Safari does not exist there; decision
+    2026-12-30), and the load-sensitive specs alone on each; the site modes (img0-img2 among
     them), the render harness, the visual diff, the UI sweep, the complete Lighthouse
     release check (Home and every editor's first open, mobile and desktop, four categories
     at 95 or more, the median of three runs), the complete axe-core scan
@@ -751,6 +752,7 @@ reusable workflow`,
 the shards`,
   `the lite suite runs Linux on three browsers, WebKit on macOS and Chromium on Windows, and
 the load-sensitive specs on Linux only`,
+  `no suite runs WebKit on Windows, where Safari does not exist`,
   `only the full suite runs the UI sweep, the app Lighthouse and the axe-core scan; the sites
 run in every level, and the sites level runs nothing else`,
   `the full suite holds Lighthouse to 95 on every page in four categories over three runs,
