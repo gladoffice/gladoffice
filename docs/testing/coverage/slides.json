@@ -59,7 +59,7 @@
     {
       "id": "motion-transitions",
       "files": [
-        "packages/artboard/src/animation/catalogue.ts"
+        "packages/artboard/src/animation/catalogue-transitions.ts"
       ],
       "pattern": "\\btr\\(\\s*'([\\w-]+)'",
       "prefix": "transition.",
@@ -5490,6 +5490,26 @@
       "status": "covered",
       "manual": true,
       "label": "Pause timer / Resume timer"
+    },
+    {
+      "id": "effect.wheel",
+      "label": "Wheel",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/anim-presets.test.ts › wheel sweeps its spokes round the centre"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.barn-door",
+      "label": "Split",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/anim-presets.test.ts › every preset, with its options, plays as an effect of its class and is saved as it was"
+      ],
+      "status": "covered"
     },
     {
       "id": "effect.text-stream",

@@ -6,6 +6,7 @@ import { SCENE_DEFAULT } from '../video/model'
 import { animationKind, effectsOf, setEffects } from './effects'
 import { fitTimeline, joined, pausesOf } from './slide-timeline'
 import { buildTimeline, groupEnd } from './timeline'
+import { timedElements } from './timeline-starts'
 
 /** room for a click whose build before it takes no time, ms */
 const BEAT = 500
@@ -19,11 +20,7 @@ interface Placed {
   start: number
 }
 
-function elementsOf(page: Page): CanvasElement[] {
-  const walk = (els: CanvasElement[]): CanvasElement[] =>
-    els.flatMap((el) => (el.hidden ? [] : [el, ...(el.type === 'group' ? walk(el.children) : [])]))
-  return walk(page.elements)
-}
+const elementsOf = (page: Page) => timedElements(page).map(({ el }) => el)
 
 /**
  * The page's automatic steps and its clicks' on one clock, each click where the build before
@@ -47,12 +44,15 @@ function placed(page: Page): { steps: Placed[]; clicks: number[]; end: number } 
       if (from?.effect !== s.effect) {
         const a = { effect: s.effect, duration: 0, delay: 0, trigger: 'auto', order: 0 }
         steps.push({ el, a: a as ElementAnimation, start })
-      } else if (from.byParagraph && s.paragraph !== undefined) {
+        // a click on another element starts it, on a clock or not
+      } else if (from.clickOn && els.has(from.clickOn)) continue
+      else if (from.byParagraph && s.paragraph !== undefined) {
         const { byParagraph: _, ...a } = from
+        // the build sounds once
+        if (s.more) delete a.sound
         const params = { ...from.params, paragraph: s.paragraph }
         steps.push({ el, from, a: { ...a, params }, start })
-      } else if (!s.more && from.clickOn === undefined)
-        steps.push({ el, from, a: { ...from }, start })
+      } else if (!s.more) steps.push({ el, from, a: { ...from }, start })
     }
     clock = Math.ceil((clock + groupEnd(group)) / 100) * 100
   })
@@ -88,7 +88,29 @@ export function toTimeline(page: Page): void {
   })
 }
 
-/** take the slide off its clock (a draft, changed in place): each pause point becomes a click */
+/**
+ * Delay each step so that it starts when `steps` says, its group from `bases`: a delay counts
+ * from the step before in the built group, which may be a chart's part or start later (then
+ * the delay is negative)
+ */
+function settle(page: Page, steps: readonly Placed[], bases: readonly number[]): void {
+  const els = new Map(elementsOf(page).map((el) => [el.id, el]))
+  const wanted = new Map(steps.map((s) => [s.a, s.start]))
+  const { auto, clicks } = buildTimeline(page)
+  ;[auto, ...clicks].forEach((group, n) => {
+    let at = bases[n]!
+    for (const s of group) {
+      at += s.delay
+      if (s.chartPart || s.member) continue
+      const a = effectsOf(els.get(s.id)!)[s.index ?? 0]!
+      const start = wanted.get(a) ?? at
+      a.delay += start - at
+      at = start
+    }
+  })
+}
+
+/** take the slide off its clock (a draft, changed in place): each pause point becomes a click, but for one nothing starts after */
 export function toClicks(page: Page): void {
   const { timeline } = page
   if (!timeline) return
@@ -110,31 +132,22 @@ export function toClicks(page: Page): void {
   }
   const groupOf = (s: Placed) => pauses.filter((at) => at <= s.start).length
   steps.sort((x, y) => x.start - y.start)
-  let order = 0
-  let prev = 0
-  for (const s of steps.filter((s) => !groupOf(s))) {
-    Object.assign(s.a, { trigger: 'auto', order: order++, delay: s.start - prev })
-    prev = s.start
-  }
-  // the steps of one click share its order, which plays them in the page's order: a delay
-  // counts from the step before there, so it may be negative
-  pauses.forEach((pause, k) => {
-    prev = pause
-    const own = steps.filter((s) => groupOf(s) === k + 1)
-    for (const el of elements)
-      for (const s of own.filter((s) => s.el === el)) {
-        Object.assign(s.a, { trigger: 'click', order: order + k, delay: s.start - prev })
-        prev = s.start
-      }
+  steps.forEach((s, order) => {
+    const k = groupOf(s)
+    // the steps of one click share its order
+    Object.assign(
+      s.a,
+      k ? { trigger: 'click', order: steps.length + k } : { trigger: 'auto', order },
+    )
+    s.a.delay = 0
+    delete s.a.at
+    delete s.a.sync
   })
-  for (const { a } of steps) {
-    delete a.at
-    delete a.sync
-  }
   put(page, steps)
   const notes = timeline.segments.reduce((all, s) => joined(all, s.notes), page.notes)
   if (notes) page.notes = notes
   delete page.timeline
+  settle(page, steps, [0, ...pauses.filter((_, k) => steps.some((s) => groupOf(s) === k + 1))])
 }
 
 /** the page as a reader without slide timelines plays it: with clicks (a copy, or the page itself) */

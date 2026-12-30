@@ -380,7 +380,8 @@ are used as they are, and load when such a slide is first shown.
 - **On and off.** Animate panel, page view: **Timeline** (a toggle). On (`toTimeline`): every
   step takes its start as `at`, and each click becomes a pause point where the build before it
   ends (a by-paragraph build: one step for each paragraph). Off (`toClicks`): each pause point
-  becomes a click again. Either is one undo step.
+  becomes a click again, but for one nothing starts after before the next: a click needs an
+  effect. Either is one undo step.
 - **The panel** under the canvas is the Video timeline with the current slide as its one
   scene: ruler, element rows, keyframes, snapping, zoom, playing. It has no scene strip,
   captions or audio lanes: a slide's sounds are its media elements and its effects' sounds.
@@ -391,7 +392,7 @@ are used as they are, and load when such a slide is first shown.
   through pause points. A pause point keeps 100 ms from its neighbours and from the ends.
 - **The show** (Present and both windows of presenter view), one `SlideClock`
   (`components/show/slide-clock.ts`): it plays to the next pause point and waits there, the
-  whole slide standing still (loops and clips too), just before what starts at that moment.
+  whole slide standing still (loops and clips too; background music plays on), just before what starts at that moment.
   Forward while it plays jumps to the pause point and waits (option A); forward while it
   waits plays on; after the last segment it leaves the slide. Back shows the pause point
   before, waiting; before the first one it is the previous slide. Coming back to a slide shows

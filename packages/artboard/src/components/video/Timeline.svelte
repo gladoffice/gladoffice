@@ -29,6 +29,7 @@
   import { beatGrid, rulerMarks, type Tempo } from '../../video/beats'
   import { loadPieceTempos, piecesWithoutTempo } from '../../video/piece-tempo'
   import NumberField from '../ui/NumberField.svelte'
+  import { ui } from '../uiState.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Splitter from '../panels/Splitter.svelte'
   import { roomNextFrame, shownSize } from '../panels/paneSize'
@@ -319,9 +320,10 @@
 
   // Space plays and pauses (never while a text caret is in the canvas); Esc leaves the preview
   $effect(() => {
+    // a show over the editor has the keys and the sound
+    if (ui.presenting || ui.presenter) return untrack(() => timeline.stopPreview())
     const onKey = (e: KeyboardEvent) => {
-      // a modal dialog over the editor (the template library) owns its keys
-      // a field, a Select and its open list keep their keys (Space picks, letters jump)
+      // a modal dialog, a field, a Select and its open list keep their keys (Space picks)
       if (e.defaultPrevented || inModal(e) || typing(e.target) || editor.editingTextId) return
       if (e.code === 'Space' && !e.repeat && !activates(e.target)) {
         e.preventDefault()

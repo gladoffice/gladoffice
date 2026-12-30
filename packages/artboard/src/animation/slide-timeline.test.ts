@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/design-animation.md, Animated presentations
 import { describe, expect, it } from 'vitest'
+import { createChart } from '../chart/data'
 import { createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
 import { effectsOf } from './effects'
@@ -79,6 +80,51 @@ describe('a slide timeline', () => {
       [2, 1500],
     ])
     expect(pausesOf(page.timeline!)).toEqual([500, 1000, 1500])
+  })
+
+  it('an effect a click on another element starts is left alone, and a paragraph build sounds once', () => {
+    const page = slide(
+      createText({
+        id: 't',
+        text: 'one\ntwo',
+        animation: fx({ trigger: 'click', byParagraph: true, clickOn: 'b' }),
+      }),
+      createShape({ id: 'b' }),
+      createText({
+        id: 'u',
+        text: 'one\ntwo',
+        animation: fx({ trigger: 'click', byParagraph: true, sound: 'pop', order: 1 }),
+      }),
+    )
+    const before = structuredClone(effectsOf(page.elements[0]!))
+    toTimeline(page)
+    expect(effectsOf(page.elements[2]!).map((a) => a.sound)).toEqual(['pop', undefined])
+    toClicks(page)
+    expect(effectsOf(page.elements[0]!)).toEqual(before)
+  })
+
+  it("steps keep their starts beside a chart's parts and an element's effects stored out of turn", () => {
+    const chart = {
+      ...createChart(),
+      id: 'c',
+      animation: fx({ effect: 'chart-grow', at: 1100 }),
+    } as CanvasElement
+    const page = slide(
+      chart,
+      createShape({
+        id: 'a',
+        animations: [fx({ effect: 'spin', at: 1800 }), fx({ at: 1400 })],
+      }),
+    )
+    page.timeline = { length: 3000, segments: [{ start: 0 }, { start: 1000 }] }
+    toClicks(page)
+    const at: Record<string, number> = {}
+    let now = 0
+    for (const s of buildTimeline(page).clicks[0]!) {
+      now += s.delay
+      if (!s.chartPart) at[s.effect] = now
+    }
+    expect(at).toEqual({ 'chart-grow': 100, spin: 800, fade: 400 })
   })
 
   it('an element with a time of its own comes and goes when there are only clicks', () => {

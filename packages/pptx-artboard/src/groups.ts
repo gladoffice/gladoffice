@@ -64,7 +64,7 @@ export function writeGroups(
     let xml = made.anchor.originalXml
     if (g.name) xml = renamed(xml, g.name)
     if (g.rotation)
-      xml = xml.replace('<a:xfrm>', `<a:xfrm rot="${Math.round(g.rotation * 60000)}">`)
+      xml = xml.replace('<a:xfrm>', () => `<a:xfrm rot="${Math.round(g.rotation! * 60000)}">`)
     made.anchor.originalXml = xml
     if (g.hidden) setHidden(slide, new Map([[spid, true]]))
     written.splice(written.indexOf(members[0]!), 0, { spid, el: g, top: members[0]!.top })

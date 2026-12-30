@@ -474,8 +474,8 @@
           if (stopped || index !== shown) return
           if (paused || tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid) {
             // a looping show of one slide with nothing left to play has nothing to wait for
-            if (looping && nextIndex === index && clickAt >= (shownTimeline?.clicks.length ?? 0))
-              return
+            const played = !clock && clickAt >= (shownTimeline?.clicks.length ?? 0)
+            if (looping && nextIndex === index && played) return
             return tick()
           }
           const builds = clickAt

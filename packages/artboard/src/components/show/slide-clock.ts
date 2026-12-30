@@ -4,6 +4,7 @@
 import type { Player } from '../../animation/player'
 import { stopsOf } from '../../animation/slide-timeline'
 import type { Step, Timeline } from '../../animation/timeline'
+import { timedElements } from '../../animation/timeline-starts'
 import type { Page, SlideTimeline } from '../../types'
 import { syncStageMedia } from '../video/stage-media'
 
@@ -115,14 +116,32 @@ export function playMoment(
     syncStageMedia(root, page, timeline, t, { playing: run, muted: false })
   clips(from)
   if (!run) return () => undefined
+  const music = new Set(
+    timedElements(page).flatMap(({ el }) => (el.type === 'media' && el.music ? [el.id] : [])),
+  )
+  const timers: ReturnType<typeof setTimeout>[] = []
+  const then = (at: number, act: (at: number) => void) => {
+    if (at > from && at < until) timers.push(setTimeout(act, at - from, at))
+  }
+  for (const time of Object.values(timeline.times ?? {}))
+    for (const edge of [time.start, time.end]) if (edge !== undefined) then(edge, clips)
   let start = 0
-  const timers = timeline.auto.flatMap((s) => {
+  for (const s of timeline.auto) {
     start += s.delay
-    return s.kind === 'media' && start > from && start < until
-      ? [setTimeout(clips, start - from, start)]
-      : []
-  })
+    if (s.kind !== 'media') continue
+    if (!music.has(s.id)) then(start, clips)
+    // background music goes on over the pause points: only its own commands reach it
+    else if (start >= at) then(Math.max(start, from + 1e-3), () => command(root, s))
+  }
   return () => timers.forEach(clearTimeout)
+}
+
+function command(root: HTMLElement, s: Step) {
+  const media = root.querySelector<HTMLMediaElement>(
+    `[data-el-id="${CSS.escape(s.id)}"] :is(video, audio)`,
+  )
+  if (s.effect === 'play') void media?.play().catch(() => undefined)
+  else media?.pause()
 }
 
 /** a slide's clock in a window that plays it on its own (Present) */

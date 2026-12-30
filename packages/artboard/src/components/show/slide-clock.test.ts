@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/design-animation.md, Animated presentations: the show
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { Step } from '../../animation/timeline'
-import { SlideClock, stepsFrom, type ClockMoment } from './slide-clock'
+import type { Player } from '../../animation/player'
+import { buildTimeline, type Step } from '../../animation/timeline'
+import { createMedia } from '../../media/media'
+import type { Page } from '../../types'
+import { createPage } from '../../utils/factory'
+import { SlideClock, playMoment, stepsFrom, type ClockMoment } from './slide-clock'
 
 const timeline = { length: 3000, segments: [{ start: 0 }, { start: 1000 }, { start: 2000 }] }
 let seen: { at: number; run: boolean }[]
@@ -73,6 +77,48 @@ it('at the end the slide goes on moving, and forward leaves it', () => {
   expect(clock.forward()).toBe(false)
   clock.finish()
   expect(seen.at(-1)).toEqual({ at: 3000, run: true })
+})
+
+it('background music plays on over a pause point, and a clip stops when its time ends', () => {
+  vi.stubGlobal('CSS', { escape: (s: string) => s })
+  const node = () => {
+    const media = {
+      paused: true,
+      currentTime: 0,
+      playbackRate: 1,
+      duration: 60,
+      play: async () => void (media.paused = false),
+      pause: () => void (media.paused = true),
+    }
+    return media
+  }
+  const [song, clip] = [node(), node()]
+  const root = {
+    querySelector: (q: string) => (q.includes('clip') ? { querySelector: () => clip } : song),
+  } as unknown as HTMLElement
+  const media = createMedia({ kind: 'video', src: '', mimeType: 'video/mp4' })
+  const play = { effect: 'play', duration: 0, delay: 0, trigger: 'auto', order: 0 }
+  const page = {
+    ...createPage(),
+    timeline,
+    elements: [
+      { ...media, id: 'song', kind: 'audio', music: { name: 'Song' }, animation: play },
+      { ...media, id: 'clip', time: { end: 500 }, animation: play },
+    ],
+  } as Page
+  const player = { seek() {}, resume() {} } as unknown as Player
+  const built = buildTimeline(page)
+  const at = (m: Omit<ClockMoment, 'since'>) =>
+    playMoment(root, player, page, built, { ...m, since: performance.now() })
+  const stop = at({ at: 0, until: 1000, run: true })
+  vi.advanceTimersByTime(300)
+  expect([song.paused, clip.paused]).toEqual([false, false])
+  vi.advanceTimersByTime(300)
+  expect([song.paused, clip.paused]).toEqual([false, true])
+  stop()
+  at({ at: 1000, until: 1000, run: false })
+  expect(song.paused).toBe(false)
+  vi.unstubAllGlobals()
 })
 
 it('a segment sounds only the steps that start in it', () => {
