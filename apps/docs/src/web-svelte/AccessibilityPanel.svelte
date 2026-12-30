@@ -14,6 +14,7 @@
     selectFinding,
     type AccessibilityFinding,
   } from '@gladoffice/docs-core/accessibility'
+  import { blockNumber } from '@gladoffice/docs-core/ai/block-numbers'
   import type { AiInfoAccess } from '@gladoffice/docs-core/ai/info-tool'
   import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
   import { executeOps, type Op } from '@gladoffice/docs-core/ai/ops'
@@ -25,6 +26,7 @@
     editor,
     documentKey,
     info,
+    chosenInfo,
     pageColor,
     canEdit,
     onClose,
@@ -35,6 +37,8 @@
     /** the open file: another one is checked at once */
     documentKey: unknown
     info(): AiInfoAccess
+    /** the Info chosen since the file was opened: another one is checked at once */
+    chosenInfo?: unknown
     pageColor: string | null
     canEdit: boolean
     onClose(): void
@@ -43,15 +47,17 @@
   } = $props()
 
   const s = $derived(accessibilityStrings[lang])
-  let found = $state.raw<AccessibilityFinding[] | null>(null)
+  let found = $state.raw<(AccessibilityFinding & { node: number })[] | null>(null)
   let checked: unknown
   let run = 0
+  // what is typed for a picture stays with it, wherever edits around it move it
+  const nodeIds = new WeakMap<object, number>()
+  let lastId = 0
 
-  /** `access` when an Info was just chosen: the controller's own follows a moment later */
-  async function check(access = info()) {
+  async function check() {
     const mine = ++run
     try {
-      const values = await access.read()
+      const values = await info().read()
       if (mine !== run || editor.isDestroyed) return
       const { doc } = editor.state
       checked = doc
@@ -60,6 +66,10 @@
         languages: values.language,
         pageColor,
         textLanguage: documentLanguage(doc.textContent, lang).lang,
+      }).map((finding) => {
+        const at = (finding.from !== undefined && doc.nodeAt(finding.from)) || doc
+        if (!nodeIds.has(at)) nodeIds.set(at, ++lastId)
+        return { ...finding, node: nodeIds.get(at)! }
       })
     } catch (error) {
       if (mine === run) onError(error)
@@ -67,7 +77,7 @@
   }
 
   $effect(() => {
-    void [documentKey, pageColor]
+    void [documentKey, pageColor, chosenInfo]
     untrack(() => void check())
     let timer: ReturnType<typeof setTimeout> | undefined
     // typing goes on undisturbed: the list follows in its next pause
@@ -89,7 +99,15 @@
       list: (found ?? []).filter((f) => f.rule === rule),
     })).filter(({ list }) => list.length),
   )
-  const keyOf = (f: AccessibilityFinding) => `${f.block} ${f.picture} ${f.from}`
+  /** the finding's node, and which of the node's: a copied block may be the same node twice */
+  function keyed(list: NonNullable<typeof found>) {
+    const seen = new Map<number, number>()
+    return list.map((finding) => {
+      const nth = seen.get(finding.node) ?? 0
+      seen.set(finding.node, nth + 1)
+      return { finding, key: `${finding.node} ${nth}` }
+    })
+  }
 
   /** A finding of an older document has a place that may be gone: the list is made anew instead. */
   function current(): boolean {
@@ -102,10 +120,9 @@
   }
   async function settle(op: Op) {
     if (!canEdit || !current()) return
-    const access = info()
     try {
       if (op.op === 'setDocumentInfo') {
-        const done = await runDocInfoOps([op], access, { call: 'apply_ops' })
+        const done = await runDocInfoOps([op], info(), { call: 'apply_ops' })
         if ('error' in done) throw new Error(done.error)
       } else {
         await loadMoreOps()
@@ -115,7 +132,7 @@
         const done = executeOps(editor, [op], { source: 'ui' })
         if (!done.ok) throw new Error(done.error)
       }
-      await check(access)
+      await check()
     } catch (error) {
       onError(error)
     }
@@ -123,7 +140,7 @@
   const setAlt = (f: AccessibilityFinding, value: { text: string } | { decorative: true }) =>
     settle({
       op: 'setAltText',
-      target: { blockIndexes: [f.block!] },
+      target: { blockIndexes: [blockNumber(editor.state.doc, f.block!)] },
       ...(f.picture === undefined ? {} : { pictureIndex: f.picture }),
       ...value,
     })
@@ -155,7 +172,7 @@
       <section data-rule={rule}>
         <h3>{s[rule]} ({list.length})</h3>
         <ul>
-          {#each list as finding (keyOf(finding))}
+          {#each keyed(list) as { finding, key } (key)}
             <li>
               {#if finding.from !== undefined}
                 <button class="accessibility-place" onclick={() => show(finding)}>

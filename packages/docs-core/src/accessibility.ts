@@ -13,7 +13,8 @@ import {
 } from '@gladoffice/docx-engine'
 import { contrastRatio } from '@gladoffice/platform/contrast'
 import { fakeHeadings } from './accessibility/fake-heading'
-import { isTrackedDeleted } from './ai/doc-utils'
+import { blockNumber } from './ai/block-numbers'
+import { isTrackedDeleted, liveText } from './ai/doc-utils'
 import type { Op } from './ai/ops'
 import { headingLevelOf } from './editor/headings'
 import { highlightCss } from './editor/marks'
@@ -95,7 +96,7 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
   let firstHeading = ''
   doc.forEach((node, pos, block) => {
     if (isTrackedDeleted(node)) return
-    const text = node.textContent.trim()
+    const text = liveText(node).trim()
     const target = { blockIndexes: [block] }
     const whole = { block, from: pos, to: pos + node.nodeSize, text }
     const inside = { ...whole, from: pos + 1, to: pos + 1 + node.content.size }
@@ -122,7 +123,7 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
 
     const level = headingLevelOf(node.type.name, node.attrs, styles)
     if (level && !text) {
-      if (!runPicturesIn(node, pos).length)
+      if (!node.textContent.trim() && !runPicturesIn(node, pos).length)
         out.push({
           rule: 'empty_heading',
           message: `heading level ${level} has no text`,
@@ -185,21 +186,33 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
 
 /**
  * Whether a table's first row reads as its header: a short text over every column but the first,
- * which may be empty. Tables that only lay out pictures and text have none to mark.
+ * which may be empty, and no picture. Tables that only lay out pictures and text have none to mark.
  */
 function namesColumns(row: PmNode): boolean {
   const texts: string[] = []
+  let pictured = false
+  row.descendants((node) => void (pictured ||= !!altOfNode(node)))
+  if (pictured) return false
   row.forEach((cell) => void texts.push(cell.textBetween(0, cell.content.size, ' ').trim()))
   return texts.length > 1 && texts.every((text, i) => text.length <= 60 && (text || !i))
 }
 
-/** The open document's findings: its styles and defaults are the editor's own. */
+/**
+ * The open document's findings: its styles and defaults are the editor's own, and each fix names
+ * its block by the number `apply_ops` knows it by.
+ */
 export function checkEditor(
   { state, storage }: Editor,
   rest: Omit<AccessibilityInput, 'doc' | 'styles' | 'docDefaults'>,
 ): AccessibilityFinding[] {
   const { styles, docDefaults } = storage.listNumbering
-  return checkAccessibility({ ...rest, doc: state.doc, styles: styles ?? new Map(), docDefaults })
+  const { doc } = state
+  const found = checkAccessibility({ ...rest, doc, styles: styles ?? new Map(), docDefaults })
+  return found.map((f) =>
+    f.fix && f.block !== undefined
+      ? { ...f, fix: { ...f.fix, target: { blockIndexes: [blockNumber(doc, f.block)] } } }
+      : f,
+  )
 }
 
 /** Selects a finding's place and shows it; its positions must be of the document as it is now. */
@@ -232,10 +245,11 @@ function beside(doc: PmNode, block: number): string {
 const markOf = (node: PmNode, name: string): Mark | undefined =>
   node.marks.find((mark) => mark.type.name === name)
 
-/** what surrounds a run: the fill behind it and the colour a table style gives it */
+/** what surrounds a run: the fill behind it, and the colour and weight a table style gives it */
 interface Around {
   fill: string
   color?: string
+  bold?: boolean
 }
 
 /** low_contrast (once a paragraph for each pair of colours) and link_text */
@@ -304,7 +318,8 @@ function checkText(
           20,
       )
       const bold =
-        !look.boldOff && (!!markOf(run, 'bold') || !!char?.bold || !!style?.display?.bold)
+        !look.boldOff &&
+        (!!markOf(run, 'bold') || !!char?.bold || !!style?.display?.bold || !!around.bold)
       const ratio = contrastRatio(channels(ink), channels(fill))
       if (ratio >= contrastNeeded(size, bold)) return
       const seen = pairs.get(ink + fill)
@@ -328,10 +343,11 @@ function checkText(
   const walk = (node: PmNode, pos: number, around: Around): void => {
     if (node.type.name === 'docProtected') return
     if (node.isTextblock) return paragraph(node, pos, around)
-    const { tblFill, fill, styleFill, color } = node.attrs
+    const { tblFill, fill, styleFill, color, bold } = node.attrs
     const inner = {
       fill: hexColor(fill) ?? hexColor(styleFill) ?? hexColor(tblFill) ?? around.fill,
       color: color ?? around.color,
+      bold: bold || around.bold,
     }
     node.forEach((child, offset) => walk(child, pos + 1 + offset, inner))
   }

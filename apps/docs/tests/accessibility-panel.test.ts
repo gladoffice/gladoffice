@@ -7,6 +7,7 @@ import { Editor, type JSONContent } from '@tiptap/core'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { altOfNode } from '@gladoffice/docs-core/accessibility'
+import { numberBlocks } from '@gladoffice/docs-core/ai/block-numbers'
 import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
 import { pictureNode } from '@gladoffice/docs-core/ai/floating-ops'
@@ -113,6 +114,35 @@ it('the panel lists the findings by rule, and each fix takes its row away until 
   button('missing_alt_text', 'Decorative').click()
   await settled([])
   expect(altOfNode(editor.state.doc.child(2))).toEqual({ text: '', decorative: true })
+})
+
+it('a text typed for a picture stays with it, and a block the assistant has numbered is the one fixed', async () => {
+  const { editor, target, button, settled } = await panel()
+  await settled(['missing_alt_text', 'heading_skip', 'no_title'])
+  const second = { ...editor.state.doc.child(2).attrs, alt: { text: 'Kept' } }
+  numberBlocks(editor.state.doc)
+  const type = editor.schema.nodes.docProtected!
+  editor.view.dispatch(editor.state.tr.insert(editor.state.doc.content.size, type.create(second)))
+  const input = () => target.querySelector<HTMLInputElement>('input[name="text"]')!
+  input().value = 'The lake'
+  const intro = editor.schema.nodes.docParagraph!.create(null, editor.schema.text('Intro'))
+  editor.view.dispatch(editor.state.tr.insert(0, intro))
+  await vi.waitFor(() => expect(button('missing_alt_text', 'Save')).toBeTruthy())
+  await new Promise((done) => setTimeout(done, 500))
+  expect(input().value).toBe('The lake')
+  button('missing_alt_text', 'Save').click()
+  await settled(['heading_skip', 'no_title'])
+  expect(altOfNode(editor.state.doc.child(3))).toEqual({ text: 'The lake' })
+  expect(altOfNode(editor.state.doc.lastChild!)).toEqual({ text: 'Kept' })
+})
+
+it('a title chosen in Document Properties takes its row away', async () => {
+  const { access, props, settled } = await panel()
+  await settled(['missing_alt_text', 'heading_skip', 'no_title'])
+  const chosen = { language: ['en'], title: 'Chosen' }
+  access.choose(chosen)
+  props.chosenInfo = chosen
+  await settled(['missing_alt_text', 'heading_skip'])
 })
 
 it('a press on a finding selects its place, and a document that cannot be edited offers no fix', async () => {

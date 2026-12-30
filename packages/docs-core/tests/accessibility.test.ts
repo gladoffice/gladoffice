@@ -11,6 +11,7 @@ import { loadMoreOps } from '../src/ai/more-op-catalog'
 import { executeOps, type Op } from '../src/ai/ops'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { editorExtensions } from '../src/editor/extensions'
+import { applySectPrRewrites } from '../src/editor/section-save'
 
 beforeAll(() => loadMoreOps())
 
@@ -107,6 +108,28 @@ describe('alternative text', () => {
     expect((await saved(doc)).xml).toBe(before)
   })
 
+  it('a hidden drawing before the picture keeps its own text', async () => {
+    const hidden = '<wp:docPr id="2" name="Stamp" descr="Stamp" hidden="1"/>'
+    const doc = await open(p(picture(hidden) + picture(PLAIN)) + body)
+    expect(check(doc).map((f) => f.rule)).toEqual(['missing_alt_text'])
+    run(doc.editor, { op: 'setAltText', target: { blockIndexes: [0] }, text: 'A lake' })
+    const { xml } = await saved(doc)
+    expect(xml).toContain(hidden)
+    expect(xml).toContain('name="Photo" descr="A lake"')
+  })
+
+  it('a new text stays when the margins of the section the picture ends are changed too', () => {
+    const drawingAlt = { text: 'A lake' }
+    const rewrite = { originalXml: '<w:p><old/></w:p>', from: '<old/>', to: '<new/>' }
+    expect(
+      applySectPrRewrites(
+        [{ kind: 'original', docxIndex: 0, drawingAlt }],
+        new Map([[0, 0]]),
+        new Map([[0, rewrite]]),
+      ),
+    ).toEqual([{ kind: 'xml', docxIndex: 0, xml: '<w:p><new/></w:p>', drawingAlt }])
+  })
+
   it('setAltText refuses text and decorative together, and a target without a drawing', async () => {
     const { editor } = await open(body)
     const target = { blockIndexes: [0] }
@@ -147,6 +170,13 @@ describe('tables', () => {
     expect((await saved(doc)).xml.match(/<w:tblHeader/g)).toHaveLength(2)
   })
 
+  it('portraits beside their names are no header row', async () => {
+    const person = (name: string) =>
+      `<w:tr><w:tc>${p(picture(PLAIN))}</w:tc><w:tc>${p(r(name))}</w:tc></w:tr>`
+    const doc = await open(`<w:tbl>${person('Anna Berg')}${person('Ben Holt')}</w:tbl>` + body)
+    expect(check(doc).filter((f) => f.rule === 'table_header')).toEqual([])
+  })
+
   it('a table that only lays out text has no header row to ask for', async () => {
     const cell = (text: string) => `<w:tc>${p(r(text))}</w:tc>`
     const long = 'Site manager since 2019, who led the recovery after the March stoppage.'
@@ -170,6 +200,14 @@ describe('text', () => {
     expect(await contrast(p(r('Large', `${pale}<w:sz w:val="36"/>`)))).toEqual([])
     expect(await contrast(p(r('Grey', grey)))).toEqual([])
     expect(await contrast(p(r('Grey', `${grey}<w:highlight w:val="darkBlue"/>`)))).toEqual(['Grey'])
+  })
+
+  it('14 pt text that its table style makes bold counts as large', async () => {
+    const cell = `<w:tc>${p(r('Total', '<w:color w:val="888888"/><w:sz w:val="28"/>'))}</w:tc>`
+    const doc = await open(`<w:tbl><w:tr>${cell}</w:tr></w:tbl>`)
+    expect(check(doc).map((f) => f.rule)).toEqual(['low_contrast'])
+    doc.editor.view.dispatch(doc.editor.state.tr.setNodeAttribute(2, 'bold', true))
+    expect(check(doc)).toEqual([])
   })
 
   it('the automatic colour and white text on a dark cell or paragraph are fine', async () => {
@@ -201,6 +239,15 @@ describe('text', () => {
 })
 
 describe('the document', () => {
+  it('the title offered leaves out what Track Changes has deleted', async () => {
+    const gone =
+      '<w:del w:id="9" w:author="A"><w:r><w:delText xml:space="preserve">Confidential </w:delText></w:r></w:del>'
+    const doc = await open(p(gone + r('Report'), '<w:pStyle w:val="Heading1"/>') + body)
+    expect(check(doc, { title: '' }).map((f) => f.fix)).toEqual([
+      { op: 'setDocumentInfo', title: 'Report' },
+    ])
+  })
+
   it('a missing language and title are found with their fixes; an empty document has nothing to say', async () => {
     const doc = await open(heading(1, 'Annual report') + body)
     const bare = { title: '', languages: [], docDefaults: undefined, textLanguage: 'en' }

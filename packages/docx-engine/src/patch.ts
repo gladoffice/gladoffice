@@ -176,6 +176,7 @@ import { applyPropertyChanges, type PropertyChanges } from './doc-properties'
 import { patchHfPicturesXml } from './run-picture'
 import type { BlockRevisionMark } from './glad/block-revision-xml'
 import { withDrawingAlt, type DrawingAlt } from './glad/picture-alt'
+import { onPicture } from './glad/picture-runs'
 import { ownChart, type ChartEdit } from './glad/chart-copy'
 import { passOnSave, withoutOldContent } from './glad/document-pass'
 import { writeCommentTimes } from './glad/comment-times'
@@ -526,8 +527,8 @@ export type SaveBlock = (
 ) & {
   /** Top-level tracked insertion/deletion wrapper. */
   revision?: BlockRevisionMark
-  /** the alternative text its drawing gets */
-  drawingAlt?: DrawingAlt
+  /** the alternative text its drawing gets; `rId` names the picture opened, as for onPicture */
+  drawingAlt?: DrawingAlt & { rId?: string }
 }
 
 export interface SaveOptions {
@@ -2434,7 +2435,8 @@ export async function saveDocx(
       if (fb.image.linkTarget) xml = withPictureLink(xml, linkImageFile(fb.image.linkTarget))
     }
     xml = resolvePictureLinkTokens(resolveNewPictures(xml), linkImageFile)
-    if (fb.drawingAlt) xml = withDrawingAlt(xml, fb.drawingAlt)
+    const alt = fb.drawingAlt
+    if (alt) xml = onPicture(xml, alt.rId, (run) => withDrawingAlt(run, alt))
     // Inject newly created per-section header/footer references into the section's sectPr
     // (the reference must be the first sectPr child)
     const refTags = fbDocxIndex !== undefined ? sectionRefTags.get(fbDocxIndex) : undefined

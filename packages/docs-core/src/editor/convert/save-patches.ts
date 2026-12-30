@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
-  drawingAltOf,
   nestedTableXmls,
   ommlFragmentsOf,
+  openedAltOf,
   parseLazyMediaUrl,
   patchTableCellTexts,
   unwrapBlockRevision,
@@ -86,12 +86,15 @@ export function withNodeAlt(
 ): SaveBlock {
   const alt = node.attrs?.alt as DrawingAlt | null | undefined
   if (!alt) return block
-  const xml = block.kind === 'original' ? opened.get(block.docxIndex)?.originalXml : undefined
+  const source = 'docxIndex' in block ? opened.get(block.docxIndex!) : undefined
+  const xml = block.kind === 'xml' ? block.xml : (source?.originalXml ?? '')
   const held =
     block.kind === 'image'
       ? { text: block.image.altText ?? '' }
-      : drawingAltOf(xml ?? (block.kind === 'xml' ? block.xml : ''))
-  return held && sameAlt(held, alt) ? block : { ...block, drawingAlt: alt }
+      : openedAltOf(xml, source?.imageRId)
+  return held && sameAlt(held, alt)
+    ? block
+    : { ...block, drawingAlt: { ...alt, rId: source?.imageRId } }
 }
 
 const sameAlt = (a: DrawingAlt, b: DrawingAlt) => a.text === b.text && a.decorative === b.decorative

@@ -25,12 +25,11 @@ export async function accessibilityReport(
   const line = ({ rule, block, picture, text, message, fix }: AccessibilityFinding) => {
     const at = block === undefined ? undefined : blockNumber(doc, block)
     const place = at === undefined ? 'document' : `block ${at}`
-    const op = fix && at !== undefined ? { ...fix, target: { blockIndexes: [at] } } : fix
     return [
       `- ${place}${picture === undefined ? '' : ` pictureIndex ${picture}`} [${rule}]`,
       ...(text ? [JSON.stringify(cutText(text, 80))] : []),
       message,
-      ...(op ? [`fix: ${JSON.stringify(op)}`] : []),
+      ...(fix ? [`fix: ${JSON.stringify(fix)}`] : []),
     ].join(' ')
   }
   const more = found.length - LISTED

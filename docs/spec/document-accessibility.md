@@ -36,7 +36,7 @@ after them. The rules' names are the CLI's issue codes.
 | `no_language`                   | the document names no language                                        | the language its text is in                                       |
 | `no_title`                      | no title in Info                                                      | the first Heading 1                                               |
 
-Text deleted with Track Changes is not checked. A table is reported only when its first row reads as a header: a short text over every column but the first; one that only lays out pictures and text has none.
+Text deleted with Track Changes is not checked. A table is reported only when its first row reads as a header: a short text over every column but the first; one that only lays out pictures and text, or has a picture in that row, has none.
 Automatic text colour is not checked, since it turns white on a dark fill. The vague link words are
 English only; addresses are found in every language, and a link to a place in the document is left
 alone. Word's old VML pictures have no decorative mark, so `setAltText` with `decorative` is refused

@@ -3,6 +3,7 @@
 import { decodeEntities } from '../parse-xml-text'
 import { escapeXmlAttr } from '../xml-utils'
 import { INK_NAME_PREFIX } from '../ink'
+import { onPicture } from './picture-runs'
 
 /** The alternative text of a run-level picture; null when its fragment has nowhere to hold one (VML). */
 export function runPictureAltOf(xml: string): string | null {
@@ -44,6 +45,16 @@ export function drawingAltOf(xml: string): DrawingAlt | null {
   }
   const shape = VML_SHAPE.exec(xml)?.[0]
   return shape ? { text: descrOf(shape, 'alt'), vml: true } : null
+}
+
+/** The same of the picture the editor opened, which a hidden drawing may stand before (onPicture). */
+export function openedAltOf(xml: string, rId?: string): DrawingAlt | null {
+  let alt: DrawingAlt | null = null
+  onPicture(xml, rId, (run) => {
+    alt = drawingAltOf(run)
+    return run
+  })
+  return alt
 }
 
 /** The first drawing with this alternative text or mark, every other byte kept. */

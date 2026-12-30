@@ -877,12 +877,7 @@ function* planSave(
     if (sb.kind === 'original') {
       const xml = originalByIndex.get(emit.idx)?.originalXml
       if (xml === undefined) return
-      saveBlocks[emit.at] = {
-        kind: 'xml',
-        xml: side === 'open' ? add + xml : xml + add,
-        docxIndex: emit.idx,
-        ...(sb.revision ? { revision: sb.revision } : {}),
-      }
+      saveBlocks[emit.at] = { ...sb, kind: 'xml', xml: side === 'open' ? add + xml : xml + add }
     } else if (sb.kind === 'generated') {
       const gShell = sb.block.sdtShell ?? { ...shell, openXml: '', closeXml: '' }
       // concatenate: a nested wrapper fragment may already sit here, and the
@@ -905,12 +900,7 @@ function* planSave(
     if (sb.kind === 'original') {
       const xml = originalByIndex.get(sb.docxIndex)?.originalXml
       if (xml === undefined) return
-      saveBlocks[at] = {
-        kind: 'xml',
-        xml: before ? frag + xml : xml + frag,
-        docxIndex: sb.docxIndex,
-        ...(sb.revision ? { revision: sb.revision } : {}),
-      }
+      saveBlocks[at] = { ...sb, kind: 'xml', xml: before ? frag + xml : xml + frag }
     } else if (sb.kind === 'generated') {
       const shell = sb.block.sdtShell ?? {
         ...sdtGroupShells.get(group)!,
@@ -934,11 +924,9 @@ function* planSave(
     const { originalXml, sdtShell } = originalByIndex.get(idx)!
     if (sb.kind === 'original' || sb.kind === 'xml') {
       const xml = sb.kind === 'xml' ? sb.xml : (originalXml ?? '')
-      const revision = sb.revision ? { revision: sb.revision } : {}
-      const base = sb.kind === 'xml' ? sb : { kind: 'xml' as const, docxIndex: idx, ...revision }
       const hasTags = xml.startsWith(sdtShell!.openXml) && xml.endsWith(sdtShell!.closeXml)
       const bare = hasTags ? withoutGroupShell(xml, sdtShell) : xml
-      saveBlocks[at] = { ...base, xml: openXml + bare + closeXml }
+      saveBlocks[at] = { ...sb, kind: 'xml', xml: openXml + bare + closeXml }
     } else if (sb.kind === 'generated') sb.block.sdtShell = { ...sdtShell!, openXml, closeXml }
   }
   for (const [group, emits] of sdtGroupEmits) {

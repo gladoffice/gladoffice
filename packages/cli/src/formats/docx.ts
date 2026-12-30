@@ -410,6 +410,8 @@ interface BlockSummary {
   holds?: string[]
   /** pictures in the block's text: crop_picture / replace_picture take pictureIndex 0 to n-1 */
   pictures?: number
+  /** the alternative text of each, when one has any; true: marked decorative */
+  pictureAlts?: (string | true)[]
   /** a picture block: its size in px, how text wraps it (insertPicture's names) and its alt text */
   picture?: {
     widthPx: number
@@ -447,8 +449,14 @@ function pictureOf(doc: OpenDocument, node: DocNode): Pick<BlockSummary, 'pictur
 }
 
 const picturesOf = (doc: OpenDocument, node: DocNode) => {
-  const pictures = doc.mods.pictureTools.runPicturesIn(node, 0).length
-  return pictures ? { pictures } : {}
+  const alts = doc.mods.pictureTools.runPicturesIn(node, 0).map((picture) => {
+    const alt = doc.mods.accessibility.altOfNode(picture.node)
+    return alt?.decorative ?? alt?.text ?? ''
+  })
+  return {
+    ...(alts.length ? { pictures: alts.length } : {}),
+    ...(alts.some(Boolean) ? { pictureAlts: alts } : {}),
+  }
 }
 
 type PmNodeOf<T> = T extends { state: { doc: infer N } } ? N : never

@@ -585,6 +585,7 @@
               editor={editorIdentity}
               documentKey={vm.doc}
               info={() => infoAccess(vm.fileCtxRef.current)}
+              chosenInfo={vm.docInfo}
               pageColor={vm.pageColor}
               canEdit={!vm.readMode && !vm.isProtected}
               onClose={() => (accessibilityPanel.open = false)}
