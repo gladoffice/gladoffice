@@ -4,7 +4,8 @@ import { expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
-import { normalSizeOf, parseCharLine, unitsFormat } from '../src/editor/para-units'
+import { parseCharLine } from '../src/editor/char-line'
+import { normalSizeOf, unitsFormat } from '../src/editor/para-units'
 
 it('characters and lines parse in English and the CJK words', () => {
   expect(parseCharLine('2ch')).toEqual({ chars: 200 })
