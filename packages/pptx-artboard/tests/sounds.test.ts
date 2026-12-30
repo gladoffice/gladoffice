@@ -154,6 +154,30 @@ describe('sounds in PowerPoint files', () => {
     expect(t1!.animation).toMatchObject({ byParagraph: true, sound: imported })
   })
 
+  it('changing the second fade keeps its own looping recording when both sound alike', async () => {
+    const original = deck()
+    original.pages = [imported, 'coin' as const].map((transitionSound) => ({
+      ...createPage(),
+      transitionSound,
+      transition: { effect: 'fade', duration: 600 },
+    }))
+    const first = await exportPptx(original)
+    const opened = await openPptx(first.bytes)
+    const second = opened.deck.slides[1]!
+    opened.archive.entries.set(wavs(first.bytes)[1]!, bell)
+    expect(setSlideTransitionSoundLoop(second, true)).toBe(true)
+    const bytes = await savePptx(opened)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    doc.pages[1]!.transition!.duration = 900
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    const slide = (await slides(saved.bytes))[1]!
+    expect(slide).toContain('dur="900"')
+    expect(slide).toContain('<p:stSnd loop="1">')
+    const rels = 'ppt/slides/_rels/slide2.xml.rels'
+    expect(files(saved.bytes)[rels]).toEqual(files(bytes)[rels])
+  })
+
   it('changing the fade duration keeps the recording looping', async () => {
     const original = deck()
     original.pages[0]!.transition!.duration = 600
