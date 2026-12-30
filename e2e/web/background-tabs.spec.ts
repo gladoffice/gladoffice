@@ -159,8 +159,16 @@ test("a hidden tab's editor runs almost no animation frames", async ({ page, bro
   await expect.poll(at).not.toBe(placed)
   await music.getByRole('button', { name: 'Pause', exact: true }).first().click()
   await goTo(page, workbook)
+  // typed in the cell editor, as a person does, once the engine has parked and come back
+  const box = (await grid.boundingBox())!
+  const unselected = await pixels()
+  await grid.click({ position: { x: box.width / 2, y: box.height / 2 } })
+  await expect.poll(pixels).not.toBe(unselected)
   const before = await pixels()
-  await write('Back')
+  await page.keyboard.type('Back')
+  await page.keyboard.press('Enter')
+  // back on the cell, so that only its text differs
+  await page.keyboard.press('ArrowUp')
   await expect.poll(pixels).not.toBe(before)
 })
 

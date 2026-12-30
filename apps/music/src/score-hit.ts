@@ -29,9 +29,13 @@ export function cursorAt(
 }
 
 type Cursor = ReturnType<typeof cursorAt>
-/** A playing cursor glides forward on its system; a loop's wrap, a seek back or a new system jumps. */
-export const glides = (from: Cursor, to: Cursor) =>
-  !!from && !!to && to.system === from.system && to.x >= from.x
+/**
+ * A playing cursor glides forward on its system as the music goes on. A loop's wrap, a seek, a
+ * new system and the first place after a rest (a hidden tab) jump: `moved` is the seconds of
+ * music since the last place, NaN at the first.
+ */
+export const glides = (from: Cursor, to: Cursor, moved: number) =>
+  !!from && !!to && to.system === from.system && to.x >= from.x && moved >= 0 && moved < 1
 
 /** The staff a y falls on: the nearest one. */
 export function staffAt(bar: DrawnBar, y: number): DrawnStaff {
