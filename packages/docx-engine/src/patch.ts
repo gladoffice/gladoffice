@@ -855,7 +855,14 @@ function replaceAbstractNumLevel(
     }
     body = body.slice(0, insertAt) + lvlXml + body.slice(insertAt)
   }
-  return xml.replace(abs[0], () => body)
+  // A list's own level takes precedence over the shared one, also on a restart.
+  return xml
+    .replace(abs[0], () => body)
+    .replace(/<w:num\s[^>]*>[\s\S]*?<\/w:num>/g, (num) =>
+      /<w:abstractNumId\b[^>]*\bw:val="([^"]+)"/.exec(num)?.[1] === abstractNumId
+        ? num.replace(lvlRe, (existing) => mergeLevelXml(existing, level, ilvl))
+        : num,
+    )
 }
 
 /**
@@ -1895,10 +1902,6 @@ export async function saveDocx(
         `<w:num w:numId="${r.numId}"><w:abstractNumId w:val="${absId}"/>${overrides}</w:num>`,
       )
     }
-    for (const edit of options.numbering?.levelEdits ?? []) {
-      if (edit.abstractNumId.startsWith('pending-')) continue
-      xml = replaceAbstractNumLevel(xml, edit.abstractNumId, edit.ilvl, edit.level)
-    }
     if ((options.numbering?.picBullets?.length ?? 0) > 0) {
       const relsPath = 'word/_rels/numbering.xml.rels'
       const relsFile = zip.file(relsPath)
@@ -1931,6 +1934,10 @@ export async function saveDocx(
         : xml.replace('</w:numbering>', () => `${absXmls.join('')}</w:numbering>`)
     }
     xml = xml.replace('</w:numbering>', `${numXmls.join('')}</w:numbering>`)
+    for (const edit of options.numbering?.levelEdits ?? []) {
+      if (edit.abstractNumId.startsWith('pending-')) continue
+      xml = replaceAbstractNumLevel(xml, edit.abstractNumId, edit.ilvl, edit.level)
+    }
     numberingXmlOut = xml
   }
   if (removedListStyles.length > 0) {

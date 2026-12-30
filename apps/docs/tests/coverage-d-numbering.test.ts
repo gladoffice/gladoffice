@@ -16,6 +16,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { editListLevel, setNumberingValue } from '../src/renderer/numbering-dialog-actions'
 import { EMPTY_PENDING_NUMBERING, type PendingNumbering } from '../src/renderer/doc-state'
 import {
   allocateListNumId,
@@ -105,19 +106,38 @@ function markers(editor: Editor) {
 }
 
 describe('Restart at 1 (context menu)', () => {
-  it('Restart at 1 keeps Roman numerals and the closing parenthesis after reopening', async () => {
+  const roman = async (items: string[]) => {
     const numberingXml =
       '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
       '<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl></w:abstractNum>' +
       '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>' +
       '<w:num w:numId="2"><w:abstractNumId w:val="0"/><w:lvlOverride w:ilvl="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="upperRoman"/><w:lvlText w:val="%1)"/></w:lvl></w:lvlOverride></w:num></w:numbering>'
-    const bodyXml = ['one', 'two']
+    const bodyXml = items
       .map(
         (text) =>
           `<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr></w:pPr><w:r><w:t>${text}</w:t></w:r></w:p>`,
       )
       .join('')
-    const h = await harness(await buildDocx({ bodyXml, numberingXml }))
+    return harness(await buildDocx({ bodyXml, numberingXml }))
+  }
+
+  it('a Roman list restarted at four and changed to letters reopens as a, d, e', async () => {
+    const h = await roman(['one', 'two', 'three'])
+    caretIn(h.editor, 1)
+    setNumberingValue(h.ctx, { mode: 'restart', value: 4 })
+    editListLevel(h.ctx, { numFmt: 'lowerLetter', lvlText: '%1.' })
+    expect(markers(h.editor)).toEqual(['a.', 'd.', 'e.'])
+    const saved = await h.save()
+    expect(
+      computeListMarkers(
+        saved.blocks.flatMap(({ list }) => (list ? [list] : [])),
+        saved.numbering,
+      ),
+    ).toEqual(['a.', 'd.', 'e.'])
+  })
+
+  it('Restart at 1 keeps Roman numerals and the closing parenthesis after reopening', async () => {
+    const h = await roman(['one', 'two'])
     expect(markers(h.editor)).toEqual(['I)', 'II)'])
     caretIn(h.editor, 1)
     restartNumbering(h.ctx)
