@@ -148,17 +148,21 @@ describe('artboard agent template tools', () => {
       const ended = run.end()
       await vi.advanceTimersByTimeAsync(5000)
       await Promise.all([stopped, ended])
-      const next = await begin('next')
-      await next.call('guide', { topic: 'write-content' })
-      const before = editor.doc
-      arrive()
-      await vi.advanceTimersByTimeAsync(1000)
-      expect(editor.doc).toBe(before)
-      await next.end()
     } finally {
       vi.useRealTimers()
       load.mockRestore()
     }
+    const next = await begin('next')
+    await next.call('guide', { topic: 'write-content' })
+    const before = editor.doc
+    const installed = vi.spyOn(editor, 'apart')
+    arrive()
+    // the late call reaches its write within this time (it did, before the check)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(installed).not.toHaveBeenCalled()
+    expect(editor.doc).toBe(before)
+    installed.mockRestore()
+    await next.end()
   })
 
   it('the agent searches templates, and apply_template refuses a deck with content', async () => {
