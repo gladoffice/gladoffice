@@ -120,6 +120,15 @@ describe('w14:paraId', () => {
     for (const id of after) expect(before).not.toContain(id)
   })
 
+  it('a new paragraph in the place of one deleted earlier gets an id of its own', async () => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: BODY, docRootExtraAttrs: W14 }))
+    const kept = [0, 1].map((docxIndex) => ({ kind: 'original' as const, docxIndex }))
+    const first = await saveDocx(parsed, [...kept, edited('first try')])
+    const without = await saveDocx(await parseDocx(first), kept)
+    const second = await saveDocx(await parseDocx(without), [...kept, edited('second try')])
+    expect((await paraIds(second))[2]).not.toBe((await paraIds(first))[2])
+  })
+
   it('a save gives every copy of a duplicated id after the first a new one', async () => {
     const body = BODY + para('1A2B3C4D', 'copy') + para('1A2B3C4D', 'another copy')
     const parsed = await parseDocx(await buildDocx({ bodyXml: body, docRootExtraAttrs: W14 }))
