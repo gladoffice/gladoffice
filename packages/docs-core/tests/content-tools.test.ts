@@ -35,7 +35,7 @@ it('a raised character given in a selection keeps its font and leaves the words 
   expect(result.isError).toBeFalsy()
   const words = editor.getJSON().content![0]!.content!.slice(1)
   const style = (i: number) => words[i]!.marks?.find((m) => m.type === 'docTextStyle')?.attrs
-  expect(words.map((n) => n.text)).toEqual(['3', ' km'])
+  expect(words).toMatchObject([{ text: '3' }, { text: ' km' }])
   expect(style(0)).toMatchObject({ vertAlign: 'superscript', sizeHalfPoints: 32 })
   expect(style(1)).toMatchObject({ vertAlign: null, sizeHalfPoints: 32 })
   editor.destroy()
