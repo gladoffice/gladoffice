@@ -5,8 +5,6 @@
  */
 import { ascii, concat, utf8 } from './tags'
 
-/** the comment FFmpeg and flac keep a layout in that a FLAC's channel count does not say */
-export const MASK_COMMENT = 'WAVEFORMATEXTENSIBLE_CHANNEL_MASK'
 /** what a FLAC of three to eight channels says by its count (RFC 9639, 9.1.3) */
 const FLAC_MASKS = [0, 0, 0, 0x7, 0x33, 0x37, 0x3f, 0x70f, 0x63f]
 const flacChannels = (b: Uint8Array) => (ascii(b, 0) === 'fLaC' ? ((b[20]! >> 1) & 7) + 1 : 0)
@@ -32,7 +30,7 @@ export const soundFrames = (b: Uint8Array): number =>
 
 /**
  * The mask of `b` for the WAV or FLAC `made` from it, 0 where it names none or has another
- * count of channels; `comment`: its MASK_COMMENT
+ * count of channels; `comment`: its MASK_COMMENT (speakers.ts)
  */
 export function channelMask(b: Uint8Array, made: Uint8Array, comment: string): number {
   const count = flacChannels(made) || made[22]!

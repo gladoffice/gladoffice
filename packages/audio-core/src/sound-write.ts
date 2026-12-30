@@ -8,9 +8,10 @@
  */
 import type { Author } from '@gladoffice/gladformat/metadata'
 import type { ProjectMeta } from './project-meta'
-import { channelMask, MASK_COMMENT, soundFrames, withChannelMask } from './channel-mask'
+import { channelMask, soundFrames, withChannelMask } from './channel-mask'
 import { chapterComments, chapterFrames, type Marked } from './chapters'
 import type { AudioDoc } from './model'
+import { MASK_COMMENT } from './speakers'
 import { commentItem, plainBytes, withTags } from './tags'
 import { sniffCodec } from './sniff'
 import {

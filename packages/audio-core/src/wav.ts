@@ -6,6 +6,7 @@
  */
 import { atOnce } from '@gladoffice/platform/slices'
 import type { Channels } from './model'
+import { noteSpeakers } from './speakers'
 
 export interface WavAudio {
   sampleRate: number
@@ -48,7 +49,8 @@ export function* readWavSteps(
     count = 0,
     sampleRate = 0,
     bits = 0,
-    align = 0
+    align = 0,
+    mask = 0
   for (let at = 12; at + 8 <= bytes.length;) {
     const id = tag(bytes, at)
     const size = view.getUint32(at + 4, true)
@@ -60,7 +62,10 @@ export function* readWavSteps(
       align = view.getUint16(body + 12, true)
       bits = view.getUint16(body + 14, true)
       // WAVE_FORMAT_EXTENSIBLE: the sub-format GUID starts with the real format tag
-      if (format === 0xfffe && size >= 40) format = view.getUint16(body + 24, true)
+      if (format === 0xfffe && size >= 40) {
+        format = view.getUint16(body + 24, true)
+        mask = view.getUint32(body + 20, true)
+      }
     } else if (id === 'data') {
       if (!count || !sampleRate) break
       const float = format === 3
@@ -93,6 +98,7 @@ export function* readWavSteps(
                   : view.getInt32(p, true) / 2147483648
         }
       }
+      noteSpeakers(channels, mask)
       return { sampleRate, channels, bits: float ? 32 : Math.max(16, bits) }
     }
     at = body + size + (size % 2)

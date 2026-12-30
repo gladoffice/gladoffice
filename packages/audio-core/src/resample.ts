@@ -4,6 +4,7 @@
  * tabulated at 512 phases; going down, the cutoff follows the new rate.
  */
 import type { Channels } from './model'
+import { layoutOf } from './speakers'
 
 const TAPS = 32
 const PHASES = 512
@@ -57,16 +58,6 @@ export function resample(channels: Channels, from: number, to: number): Channels
 
 const G = Math.SQRT1_2
 
-/** each surround layout's channels, in the WAV/SMPTE order */
-const LAYOUTS: Record<number, string[]> = {
-  3: ['L', 'R', 'C'],
-  4: ['L', 'R', 'Ls', 'Rs'],
-  5: ['L', 'R', 'C', 'Ls', 'Rs'],
-  6: ['L', 'R', 'C', 'LFE', 'Ls', 'Rs'],
-  7: ['L', 'R', 'C', 'LFE', 'Cs', 'Ls', 'Rs'],
-  8: ['L', 'R', 'C', 'LFE', 'Lb', 'Rb', 'Ls', 'Rs'],
-}
-
 /**
  * Each channel's weights in [left, right]: front left and right as they are, the centre
  * and the surrounds at -3 dB (ITU-R BS.775), the back centre split at -6 dB a side, the
@@ -82,15 +73,17 @@ const WEIGHTS: Record<string, [number, number]> = {
   Rs: [0, G],
   Lb: [G, 0],
   Rb: [0, G],
+  Lc: [G, 0],
+  Rc: [0, G],
 }
 
 /**
  * The channels made `count` channels: a mono mix down; surround (3 to 8 channels) mixed
- * down to stereo; else the first ones copied out.
+ * down to stereo by the speakers its file names; else the first ones copied out.
  */
 export function remap(channels: Channels, count: number): Channels {
   if (channels.length === count) return channels
-  const layout = count === 2 ? LAYOUTS[channels.length] : undefined
+  const layout = count === 2 ? layoutOf(channels) : undefined
   if (layout) {
     const length = channels[0]?.length ?? 0
     const out = [new Float32Array(length), new Float32Array(length)]

@@ -4,7 +4,13 @@
  * every save or export of a sound loads before it writes, so it stays out of the first open
  * (docs/spec/audio.md, Budgets) and costs the save no request of its own.
  */
-import { channelBuffers, fitChannels, resample, type Channels } from '@gladoffice/audio-core'
+import {
+  channelBuffers,
+  fitChannels,
+  resample,
+  speakersOf,
+  type Channels,
+} from '@gladoffice/audio-core'
 import { invokeNative, nativeCaps, withNativeFallback } from '@gladoffice/platform/native-compute'
 import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 import type { ProjectEntries } from '@gladoffice/audio-core/project'
@@ -145,8 +151,10 @@ function inWorker<T>(
   options: { signal?: AbortSignal; progress?: (share: number) => void },
 ): Promise<T> {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
-  const transfer = 'pack' in job ? [] : channelBuffers(job.channels)
-  return runWorkerTask<T>(worker, job, { ...options, transfer })
+  if ('pack' in job) return runWorkerTask<T>(worker, job, options)
+  // the speakers are noted beside the channels, so a message leaves them behind
+  const message = { ...job, speakers: speakersOf(job.channels) }
+  return runWorkerTask<T>(worker, message, { ...options, transfer: channelBuffers(job.channels) })
 }
 
 /**

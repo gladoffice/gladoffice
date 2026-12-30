@@ -9,6 +9,7 @@ import { OpError } from '@gladoffice/platform/op-catalog'
 import { goneLabels, movedLabels, movesSound, type Moved } from './label-moves'
 import { firstChars, LIMITS } from './project-fields'
 import { remap } from './resample'
+import { speakersOf } from './speakers'
 import type { ProjectMeta } from './project-meta'
 
 /** one Float32Array per channel, all the same length */
@@ -253,6 +254,8 @@ export class AudioDoc {
   #undo: Snapshot[] = []
   #redo: Snapshot[] = []
   #saved: Snapshot
+  /** the speakers of its channels, as the file it was made from names them (speakers.ts) */
+  readonly speakers: number | undefined
 
   constructor(
     readonly sampleRate: number,
@@ -264,6 +267,10 @@ export class AudioDoc {
     this.#tracks = tracks
     this.#labels = labels
     this.#meta = meta
+    this.speakers = tracks
+      .flatMap((t) => t.clips)
+      .map((c) => (c.source.length === channelCount ? speakersOf(c.source) : undefined))
+      .find(Boolean)
     this.#saved = this.state
   }
 

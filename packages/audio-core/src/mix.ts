@@ -5,6 +5,7 @@
  * ducking lowers the others while it sounds. The editor, the CLI and MCP all render with it.
  */
 import { atOnce } from '@gladoffice/platform/slices'
+import { noteSpeakers } from './speakers'
 import {
   addClips,
   assertMixable,
@@ -98,7 +99,7 @@ export function mixSteps(doc: AudioDoc, from = 0, to = doc.length): Generator<vo
       }
       yield
     }
-    return out
+    return noteSpeakers(out, doc.speakers)
   })()
 }
 
