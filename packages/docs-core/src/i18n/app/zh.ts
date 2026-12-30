@@ -532,6 +532,7 @@ export const zh = {
   appFormatNoteScripts: 'macros and scripts were removed',
   appFormatNoteHidden: 'text that was hidden may now show',
   appFormatNoteFailed: 'the file could not be converted',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable: '此格式需要文档转换器，但当前版本不提供。',
   appDocsConverterDownload: '正在下载文档转换器… {percent}',
   appDocsConverterStart: '正在启动文档转换器…',

@@ -547,6 +547,7 @@ export const ko = {
   appFormatNoteScripts: 'macros and scripts were removed',
   appFormatNoteHidden: 'text that was hidden may now show',
   appFormatNoteFailed: 'the file could not be converted',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     '이 형식에는 문서 변환기가 필요하지만 이 빌드에서는 사용할 수 없습니다.',
   appDocsConverterDownload: '문서 변환기를 다운로드하는 중… {percent}',

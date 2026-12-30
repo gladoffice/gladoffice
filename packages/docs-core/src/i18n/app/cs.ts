@@ -524,6 +524,7 @@ export const cs = {
   appFormatNoteScripts: 'macros and scripts were removed',
   appFormatNoteHidden: 'text that was hidden may now show',
   appFormatNoteFailed: 'the file could not be converted',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'Tento formát vyžaduje převodník dokumentů, který v tomto sestavení není k dispozici.',
   appDocsConverterDownload: 'Stahování převodníku dokumentů… {percent}',

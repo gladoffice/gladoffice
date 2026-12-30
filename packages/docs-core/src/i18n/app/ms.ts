@@ -526,6 +526,7 @@ export const ms = {
   appFormatNoteScripts: 'macros and scripts were removed',
   appFormatNoteHidden: 'text that was hidden may now show',
   appFormatNoteFailed: 'the file could not be converted',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'Format ini memerlukan penukar dokumen, yang tidak tersedia dalam binaan ini.',
   appDocsConverterDownload: 'Memuat turun penukar dokumen… {percent}',

@@ -523,6 +523,7 @@ export const hi = {
   appFormatNoteScripts: 'macros and scripts were removed',
   appFormatNoteHidden: 'text that was hidden may now show',
   appFormatNoteFailed: 'the file could not be converted',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'इस फ़ॉर्मेट के लिए दस्तावेज़ कनवर्टर चाहिए, जो इस बिल्ड में उपलब्ध नहीं है।',
   appDocsConverterDownload: 'दस्तावेज़ कनवर्टर डाउनलोड हो रहा है… {percent}',
