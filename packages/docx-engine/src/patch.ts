@@ -665,6 +665,7 @@ export interface SaveOptions {
       numId: string
       abstractNumId: string
       startOverrides: Record<number, number>
+      overrideNumId?: string
     }>
     /** replace one w:lvl of an existing abstractNum (Adjust List Indents / define on an existing list) */
     levelEdits?: Array<{ abstractNumId: string; ilvl: number; level: CustomNumberingLevel }>
@@ -1880,11 +1881,15 @@ export async function saveDocx(
     for (const r of options.numbering?.restartNums ?? []) {
       const absId = pendingAbs.get(r.abstractNumId) ?? r.abstractNumId
       if (absId.startsWith('pending-')) continue
-      const overrides = Object.entries(r.startOverrides)
-        .map(
-          ([ilvl, v]) =>
-            `<w:lvlOverride w:ilvl="${ilvl}"><w:startOverride w:val="${v}"/></w:lvlOverride>`,
-        )
+      const levels = r.overrideNumId
+        ? parsed.numbering.get(r.overrideNumId)?.levelOverrides
+        : undefined
+      const overrides = Object.keys({ ...levels?.xml, ...r.startOverrides })
+        .map((ilvl) => {
+          const value = r.startOverrides[Number(ilvl)]
+          const start = value === undefined ? '' : `<w:startOverride w:val="${value}"/>`
+          return `<w:lvlOverride w:ilvl="${ilvl}">${start}${levels?.xml[Number(ilvl)] ?? ''}</w:lvlOverride>`
+        })
         .join('')
       numXmls.push(
         `<w:num w:numId="${r.numId}"><w:abstractNumId w:val="${absId}"/>${overrides}</w:num>`,

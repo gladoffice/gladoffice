@@ -77,6 +77,11 @@ declare module '../notes' {
 }
 
 declare module '../types' {
+  interface NumberingDef {
+    /** A restart needs the list's own levels, which may differ from its abstract definition. */
+    levelOverrides?: { numId: string; xml: Record<number, string> }
+  }
+
   interface NoteRun {
     href?: string
     /** drawn in place of the text a field without a result does not have (display only) */

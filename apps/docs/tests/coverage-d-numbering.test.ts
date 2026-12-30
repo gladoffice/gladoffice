@@ -6,6 +6,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import JSZip from 'jszip'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import {
   buildBlankDocx,
   computeListMarkers,
@@ -27,8 +28,8 @@ import {
 const editors: Editor[] = []
 afterEach(() => editors.splice(0).forEach((e) => e.destroy()))
 
-async function harness() {
-  const parsed = await parseDocx(await buildBlankDocx())
+async function harness(file?: Uint8Array) {
+  const parsed = await parseDocx(file ?? (await buildBlankDocx()))
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
@@ -104,6 +105,31 @@ function markers(editor: Editor) {
 }
 
 describe('Restart at 1 (context menu)', () => {
+  it('Restart at 1 keeps Roman numerals and the closing parenthesis after reopening', async () => {
+    const numberingXml =
+      '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl></w:abstractNum>' +
+      '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>' +
+      '<w:num w:numId="2"><w:abstractNumId w:val="0"/><w:lvlOverride w:ilvl="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="upperRoman"/><w:lvlText w:val="%1)"/></w:lvl></w:lvlOverride></w:num></w:numbering>'
+    const bodyXml = ['one', 'two']
+      .map(
+        (text) =>
+          `<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr></w:pPr><w:r><w:t>${text}</w:t></w:r></w:p>`,
+      )
+      .join('')
+    const h = await harness(await buildDocx({ bodyXml, numberingXml }))
+    expect(markers(h.editor)).toEqual(['I)', 'II)'])
+    caretIn(h.editor, 1)
+    restartNumbering(h.ctx)
+    const saved = await h.save()
+    expect(
+      computeListMarkers(
+        saved.blocks.flatMap(({ list }) => (list ? [list] : [])),
+        saved.numbering,
+      ),
+    ).toEqual(['I)', 'I)'])
+  })
+
   it('restarts the list at the caret item, live, in the saved numbering and with undo', async () => {
     const h = await harness()
     const numId = allocateListNumId(h.ctx, 'ordered')!
