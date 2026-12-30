@@ -583,14 +583,14 @@ export const upscaleParts =
  * Loading), and the loaders of Smart Upscale, Colorize, the shortcuts list and the command
  * search (`editor/on-use.ts`: their lists of files, 0.2 KB Brotli, left the first open on
  * 2026-12-16) and of the packs' tools, options and commands (`packs/on-use.ts`, about 0.9 KB): ONE
- * chunk, `long-actions`, with the Layers column and its
- * editable names, which the
+ * chunk, `long-actions`, with the Layers column, its
+ * editable names and its rows' choosing (`layer-rows.ts`), which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
  * small modules would be chunks of their own, each a request on first use, and the last three
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|selection-shapes|frame-reach|key-sections|align-offset|layer-rows|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
  * A layer's pixels outside the canvas, and the document's steps that later parts take

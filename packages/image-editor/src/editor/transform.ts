@@ -8,7 +8,7 @@ import { beyond, type Layer } from '../pixels'
 import { Adjustments, type Pending } from '../pending'
 import { bounds, shiftMask } from '../selection'
 import { boxQuad, contentBox, snapQuad, transformPixels, type Box, type Quad } from '../transform'
-import { rebuildAnts, recomposite } from './canvas'
+import { mover, rebuildAnts, recomposite } from './canvas'
 import { setSelection } from './select'
 import { captureSelection } from './commands'
 import type { EditorState } from './state.svelte'
@@ -88,11 +88,15 @@ export function startTransform(
   label: Key = 'freeTransform',
   framed = true,
   copy = false,
-  layer = ed.doc.layer,
+  // none: the active layer, or the chosen ones or a group's in one frame (Several layers)
+  one?: Layer,
   // null: the layer's content box even with a selection (Align)
   mask = ed.doc.selection,
 ) {
   const { doc } = ed
+  const several = one ? null : mover.code?.movable(ed)
+  if (several) return mover.code!.startSeveral(ed, several, label, framed, copy, mask)
+  const layer = one ?? doc.layer
   // without a selection the whole layer moves, its pixels outside the canvas too
   const box = mask ? bounds(mask, doc.width, doc.height) : contentOf(layer)
   // a locked layer refuses (and says so; Layer model › Lock)
@@ -116,19 +120,27 @@ export function startTransform(
     join: null,
   })
 }
-/** the frame's corners on whole pixels with Snap to pixels (Pixel art) */
-const snapped = (ed: EditorState, q: Quad): Quad => (ed.pixel.snap ? snapQuad(q) : q)
+type Moving = NonNullable<EditorState['moving']>
+export const partsOf = (moving: Moving) => moving.parts ?? [moving]
+/** where the frame puts a part's box, its corners on whole pixels with Snap to pixels (Pixel art) */
+export function landing(ed: EditorState, { at, quad }: Moving, box: Box): Quad {
+  const q = at ? at(quad, box) : quad
+  return ed.pixel.snap ? snapQuad(q) : q
+}
 export function renderTransform(ed: EditorState) {
   // a drag's live picture (./move-live.ts) gives way to the moved pixels themselves
   ed.live?.drop()
   const { doc, moving } = ed
   if (!moving) return
-  const p = moving.layer.pixels
-  p.data.set(moving.base)
-  const quad = snapped(ed, moving.quad)
-  const moved =
-    beyond.code?.movedOut(doc, moving, quad, ed.pixel.snap) ??
-    transformPixels(p, moving.mask, moving.box, quad, moving.copy, ed.pixel.snap)
+  let moved: Uint8Array | null = null
+  for (const part of partsOf(moving)) {
+    const p = part.layer.pixels
+    p.data.set(part.base)
+    const quad = landing(ed, moving, part.box)
+    moved =
+      beyond.code?.movedOut(doc, part, quad, ed.pixel.snap) ??
+      transformPixels(p, part.mask, part.box, quad, part.copy, ed.pixel.snap)
+  }
   if (moving.mask) {
     doc.selection = moved
     rebuildAnts(ed)
@@ -139,27 +151,34 @@ export function commitTransform(ed: EditorState) {
   if (!ed.moving) return
   // a commit during a drag (Enter, Apply, a step) applies the frame where it is now
   if (ed.grab) renderTransform(ed)
-  const { edit, quad, box, join, mask, layer, outside } = ed.moving
+  const { moving } = ed
+  const { edit, quad, box, join } = moving
   // every adjustment stepped back, or a frame no pixel can be kept at: nothing to apply
   if (
-    ed.moving.stays ||
+    partsOf(moving).some((part) => part.stays) ||
     quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1])
   )
     return cancelTransform(ed)
   ed.moving = null
   ed.grab = null
-  beyond.code?.withOutside(edit, layer, outside)
-  mapShape(ed, layer, edit, box, snapped(ed, quad), mask)
+  land(ed, moving)
   // an Alt-drag's move joins the duplicate's step
   if (join) ed.doc.commitInto(edit, join)
   else ed.doc.commit(edit)
+}
+/** what the frame does beside the pixels goes into each part's edit: the outside, the shape or text */
+export function land(ed: EditorState, moving: Moving) {
+  for (const { edit, layer, outside, box, mask } of partsOf(moving)) {
+    beyond.code?.withOutside(edit, layer, outside)
+    mapShape(ed, layer, edit, box, landing(ed, moving, box), mask)
+  }
 }
 /**
  * a shape layer moved or transformed without a selection keeps its geometry, mapped; a text
  * layer its text, moved or in its transform (src/text/commit.ts, loaded with every text
  * layer), else the step rasterizes it (Text stays editable)
  */
-export function mapShape(
+function mapShape(
   ed: EditorState,
   layer: Layer,
   edit: TileEdit,
@@ -176,7 +195,7 @@ export function cancelTransform(ed: EditorState) {
   const { doc, moving } = ed
   if (!moving) return
   ed.live?.drop()
-  moving.layer.pixels.data.set(moving.base)
+  for (const part of partsOf(moving)) part.layer.pixels.data.set(part.base)
   doc.selection = moving.mask
   ed.moving = null
   ed.grab = null

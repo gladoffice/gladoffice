@@ -33,6 +33,7 @@ export function restructure(doc: PictureDoc, label: Key, change: () => Step | nu
     fields: doc.layers.map((l) => ({ ...l }) as LayerState),
     active: doc.active,
     target: doc.target,
+    chosen: doc.chosen,
     held: new Set(
       doc.layers.flatMap((l) => [l.pixels.data, ...(l.mask ? [l.mask.pixels.data] : [])]),
     ),
@@ -42,6 +43,7 @@ export function restructure(doc: PictureDoc, label: Key, change: () => Step | nu
     s.layers.forEach((l, i) => restoreLayer(l, s.fields[i]!))
     doc.active = s.active
     doc.target = s.target
+    doc.chosen = s.chosen
   }
   const before = snapshot()
   const pixels = change() ?? null
@@ -64,7 +66,7 @@ export function restructure(doc: PictureDoc, label: Key, change: () => Step | nu
 }
 
 /** whether `layer` is inside the group `id` (at any depth) */
-function inside(layers: readonly Layer[], layer: Layer, id: number): boolean {
+export function inside(layers: readonly Layer[], layer: Layer, id: number): boolean {
   const byId = new Map(layers.map((l) => [l.id, l]))
   for (let at = layer.parent; at !== undefined; at = byId.get(at)?.parent)
     if (at === id) return true
@@ -86,6 +88,12 @@ export function depth(layers: readonly Layer[], layer: Layer): number {
   let n = 0
   for (let at = layer.parent; at !== undefined && byId.has(at); at = byId.get(at)!.parent) n++
   return n
+}
+
+/** the layers with a row in the panel, bottom first: not those in a folded group */
+export function shownLayers(layers: readonly Layer[]): Layer[] {
+  const folded = layers.filter((l) => l.kind === 'group' && l.folded)
+  return layers.filter((l) => !folded.some((g) => inside(layers, l, g.id)))
 }
 
 /** the group a layer is in */
@@ -174,8 +182,8 @@ function removeLayer(doc: PictureDoc, i: number): void {
   })
 }
 
-/** a copy of a layer, or of a group with its layers, above it */
-function duplicateLayer(doc: PictureDoc, i: number): Layer {
+/** copies of a layer, or of a group with its layers, bottom first */
+export function copyLayer(doc: PictureDoc, i: number): Layer[] {
   const [start, end] = range(doc.layers, i)
   const ids = new Map<number, number>()
   const copies = doc.layers.slice(start, end + 1).map((l) => {
@@ -193,9 +201,15 @@ function duplicateLayer(doc: PictureDoc, i: number): Layer {
   })
   for (const copy of copies)
     if (copy.parent !== undefined && ids.has(copy.parent)) copy.parent = ids.get(copy.parent)!
+  return copies
+}
+
+/** a copy of a layer, or of a group with its layers, above it */
+function duplicateLayer(doc: PictureDoc, i: number): Layer {
+  const copies = copyLayer(doc, i)
   restructure(doc, 'duplicateLayer', () => {
-    doc.layers.splice(end + 1, 0, ...copies)
-    doc.active = end + copies.length
+    doc.layers.splice(i + 1, 0, ...copies)
+    doc.active = i + copies.length
   })
   return copies.at(-1)!
 }

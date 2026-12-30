@@ -69,11 +69,8 @@ it('the light layer list shows a thumbnail of each layer', () => {
   for (const row of rows) {
     expect(row.querySelector('[data-pe-layer-thumb] canvas')).not.toBeNull()
     // the eye, the lock, the thumbnail, the name
-    expect([...row.children].map((c) => c.className.split(' ')[0])).toEqual([
-      'pe-eye',
-      'pe-lock',
-      'pe-thumb',
-      'pe-layer-name',
-    ])
+    expect(
+      [...row.querySelector('[role="gridcell"]')!.children].map((c) => c.className.split(' ')[0]),
+    ).toEqual(['pe-eye', 'pe-lock', 'pe-thumb', 'pe-layer-name'])
   }
 })

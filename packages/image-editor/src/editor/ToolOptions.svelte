@@ -24,8 +24,10 @@
     AlignEndVertical,
     AlignStartHorizontal,
     AlignStartVertical,
+    AlignHorizontalDistributeCenter,
+    AlignVerticalDistributeCenter,
   } from '../vendor/lucide/late-icons'
-  import { ALIGNS, alignLayer, canAlign } from './align'
+  import { ALIGNS, alignLayer, canAlign, canDistribute, DISTRIBUTES, distribute } from './align'
 
   /**
    * the options of the editor's own tools other than the brush, the eraser and the smudge
@@ -45,6 +47,14 @@
     vCenter: AlignCenterHorizontal,
     bottom: AlignEndHorizontal,
   }
+  const DISTRIBUTE_ICONS = {
+    horizontal: AlignHorizontalDistributeCenter,
+    vertical: AlignVerticalDistributeCenter,
+  }
+  const hasGroup = $derived.by(() => {
+    void ed.version
+    return ed.doc.layers.some((l) => l.kind === 'group')
+  })
   const alignKey = (how: string) => `align${how[0]!.toUpperCase()}${how.slice(1)}` as 'alignLeft'
 
   /** Rotate by angle…'s dialog, loaded on the click; OK turns the free transform's frame (started if need be) */
@@ -104,7 +114,7 @@
     type="button"
     class="pe-text-button"
     onclick={() => removeBackground(ed)}
-    disabled={ed.busy}
+    disabled={ed.busy || !!ed.several}
     data-command="image.options.remove-background">{ed.t('removeBackground')}…</button
   >
 {:else if ed.tool === 'move'}
@@ -144,7 +154,8 @@
     disabled={ed.busy}
     data-pe-rotate-frame><Icon icon={AngleIcon} size={16} /></button
   >
-  <!-- Align: the active layer to the selection, or to the canvas (Tools › Move, Align) -->
+  <!-- Align: the active layer to the selection, or to the canvas, or several to each other
+       (Tools › Move, Align; Layer model › Several layers) -->
   <span class="pe-align" role="group" aria-label={lateText(ed.code, 'alignGroup')}>
     {#each ALIGNS as how (how)}
       <button
@@ -157,7 +168,25 @@
         data-command="image.align.{how}"><Icon icon={ALIGN_ICONS[how]} size={16} /></button
       >
     {/each}
+    {#each DISTRIBUTES as [axis, name] (axis)}
+      <button
+        type="button"
+        title={lateText(ed.code, name)}
+        aria-label={lateText(ed.code, name)}
+        onclick={() => distribute(ed, axis)}
+        disabled={!canDistribute(ed)}
+        data-pe-distribute={axis}
+        data-command="image.distribute.{axis}"
+        ><Icon icon={DISTRIBUTE_ICONS[axis]} size={16} /></button
+      >
+    {/each}
   </span>
+  {#if hasGroup}
+    <label
+      ><input type="checkbox" bind:checked={ed.selectGroup} data-pe-auto-group />
+      {lateText(ed.code, 'autoSelectGroup')}</label
+    >
+  {/if}
 {:else if ed.tool === 'selectRect' || ed.tool === 'lasso'}
   <span class="pe-hint">{ed.t('selectHint')}</span>
 {:else if ed.tool === 'patch'}
@@ -176,7 +205,7 @@
 {/if}
 
 <style>
-  /* the six Align buttons: one group, closer together than the bar's items */
+  /* the Align and Distribute buttons: one group, closer together than the bar's items */
   .pe-align {
     display: flex;
     align-items: center;

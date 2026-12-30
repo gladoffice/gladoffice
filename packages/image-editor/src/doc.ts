@@ -146,6 +146,15 @@ export class PictureDoc {
   set active(value: number) {
     if (this.mayWrite()) this._active = value
   }
+  /** the layers chosen with the active one, for the session (Layer model › Several layers); see `several` */
+  chosen: { active: number; ids: ReadonlySet<number> } | null = null
+  /** the chosen layers, bottom first, or null for the active one alone: another active layer ends the choice */
+  get several(): Layer[] | null {
+    const { chosen } = this
+    if (!chosen || this.layers[this.active]?.id !== chosen.active) return null
+    const found = this.layers.filter((l) => chosen.ids.has(l.id))
+    return found.length > 1 ? found : null
+  }
   /**
    * 0–255 a pixel, or null for no selection (everything). A mask is never changed in place:
    * a change sets a new one, so the history's steps can hold the old ones by reference.

@@ -75,10 +75,22 @@ export type SmartKind = 'upscale' | 'denoise'
 export type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
 type LayersPanelComponent = Component<{
   ctx: ToolContext
-  onSelect: (index: number, target: 'pixels' | 'mask') => void
+  onSelect: (index: number, target: 'pixels' | 'mask', pick?: 'toggle' | 'range') => void
+  onToggle: (layer: Layer, key: 'visible' | 'locked') => void
 }>
 /** the menus opened at an anchor (the menus beside File are the shared menu bar's: `barMenu`) */
 type MenuId = 'adjustment' | 'layers'
+/** one of several layers the Move tool moves in one frame: as `moving` for one layer */
+interface Part {
+  layer: Layer
+  box: Box
+  base: Uint8ClampedArray
+  mask: Uint8Array | null
+  edit: TileEdit
+  copy: boolean
+  outside?: Outside | undefined
+  stays?: boolean
+}
 /** editors made in this page, for ids unique to each */
 let editors = 0
 
@@ -400,6 +412,9 @@ export class EditorState {
     outside?: Outside | undefined
     /** no pixel of the layer would be kept at the frame: the commit cancels */
     stays?: boolean
+    /** several layers in one frame (Layer model › Several layers), and where the frame's `quad` puts a part's box */
+    parts?: Part[]
+    at?: (quad: Quad, box: Box) => Quad
   } | null>(null)
   /** a drag of the Move tool (`rotate`: just outside a corner of the frame); `duplicate`: an Alt-drag without a selection, the layer duplicated once the pointer moves */
   grab: {
@@ -411,7 +426,11 @@ export class EditorState {
     quad: Quad
     shift: boolean
     duplicate?: boolean
+    /** a release without a drag, on a chosen layer */
+    click?: (() => void) | undefined
   } | null = null
+  /** Move's Auto-select group */
+  selectGroup = $state(false)
   /** the Move tool's double-click opened a text: the Move tool comes back when its box closes */
   backToMove = false
   /** the active layer's bounds the Move tool outlines, found again when the picture changes */
@@ -495,6 +514,21 @@ export class EditorState {
     void this.version
     return this.doc.active
   })
+  several = $derived.by(() => {
+    void this.version
+    return this.doc.several
+  })
+  /** whether `command` cannot run now, as one for one layer with several chosen */
+  off(command: Pick<CommandDef, 'enabled'> & Partial<CommandDef>): boolean {
+    const { id = '', menu } = command
+    return (
+      (!!command.enabled && !command.enabled(this.ctx)) ||
+      (!!this.doc.several &&
+        (menu === 'filter' ||
+          id === 'ungroupLayers' ||
+          (menu === 'image' && !/^(imageSize|canvasSize|libraryInsert)$/.test(id))))
+    )
+  }
   advanced = $derived.by(() => {
     void this.version
     return this.doc.advanced
@@ -523,7 +557,7 @@ export class EditorState {
   /** the commands that cannot run now */
   commandsOff = $derived.by(() => {
     void [this.version, this.selectionVersion]
-    return new Set(this.commands.filter((c) => c.enabled && !c.enabled(this.ctx)).map((c) => c.id))
+    return new Set(this.commands.filter((c) => this.off(c)).map((c) => c.id))
   })
   activeDef = $derived.by(() => this.toolDefs.get(this.tool)!)
   activeGroup = $derived(this.activeDef.group)

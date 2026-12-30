@@ -336,9 +336,9 @@
       "files": [
         "packages/image-editor/src/editor/ToolOptions.svelte"
       ],
-      "pattern": "data-(?:pe-|command=\"image\\.)(rotate-frame|align)\\b",
+      "pattern": "data-(?:pe-|command=\"image\\.)(rotate-frame|align|distribute|auto-group)\\b",
       "prefix": "options.",
-      "min": 2
+      "min": 4
     }
   ],
   "commands": [
@@ -4369,6 +4369,16 @@
       "status": "covered"
     },
     {
+      "id": "op.distributeLayers",
+      "label": "distributeLayers",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-tools.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-several.test.ts › layers takes several in one step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.flipLayer",
       "label": "flipLayer",
       "surface": "ai-op",
@@ -4737,6 +4747,26 @@
         "packages/image-editor/tests/move-align.test.ts › Align horizontal centers centres the layer on the canvas in one undo step",
         "packages/image-editor/tests/move-align.test.ts › the six alignments of a box to a target, in whole pixels",
         "packages/image-editor/tests/move-align.test.ts › with a selection the layer aligns to the selection's box"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "options.distribute",
+      "label": "Distribute (horizontally, vertically)",
+      "surface": "toolbar",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/several-layers.test.ts › Align and Distribute move the chosen layers"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "options.auto-group",
+      "label": "Auto-select group",
+      "surface": "toolbar",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/several-layers.test.ts › Auto-select group moves the group"
       ],
       "status": "covered"
     },

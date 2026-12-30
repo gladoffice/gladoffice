@@ -11,7 +11,6 @@ import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { dialogAnswer } from '../tools/context'
 import type { Point, Quad } from '../transform'
-import { withOutside } from '../outside'
 import { fitInto } from '../fit-into'
 import type { Layer } from '../pixels'
 import { lateText } from '../late/strings.svelte'
@@ -21,7 +20,7 @@ import { draw } from './canvas'
 import { choose } from './commands'
 import type { EditorState } from './state.svelte'
 import { textClick } from './text.svelte'
-import { cancelTransform, mapShape, renderTransform, startTransform } from './transform'
+import { cancelTransform, land, partsOf, renderTransform, startTransform } from './transform'
 
 /** Patch: the selection takes the texture under the dragged outline, blended at its edge */
 export async function finishPatch(
@@ -300,7 +299,8 @@ export function nudgePixels(ed: EditorState, layer: Layer, dx: number, dy: numbe
   const run = join?.step && doc.history.cancelLast(join.step) ? join : null
   const [ox, oy] = run ? run.offset : [0, 0]
   const mask = run ? run.mask : doc.selection
-  const started = startTransform(ed, 'move', false, false, layer, mask)
+  const one = layer === doc.layer ? undefined : layer
+  const started = startTransform(ed, 'move', false, false, one, mask)
   if (!started) return
   let offset: readonly [number, number] = [ox + dx, oy + dy]
   const place = () => {
@@ -311,16 +311,14 @@ export function nudgePixels(ed: EditorState, layer: Layer, dx: number, dy: numbe
   }
   let placed = place()
   // nothing of the layer would be kept there: it stays where the run had brought it
-  if (placed.stays) {
+  if (partsOf(placed).some((part) => part.stays)) {
     if (!run) return cancelTransform(ed)
     offset = run.offset
     placed = place()
   }
-  const { quad, edit, outside } = placed
-  withOutside(edit, layer, outside)
   ed.moving = null
-  mapShape(ed, layer, edit, started.box, quad, started.mask)
-  const step = doc.commitInto(edit)
+  land(ed, placed)
+  const step = doc.commitInto(placed.edit)
   ed.nudged = { time: performance.now(), step, layer, offset, mask }
 }
 

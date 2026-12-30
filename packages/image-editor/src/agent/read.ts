@@ -29,7 +29,8 @@ interface ReadOptions {
 const pct = (v: number) => `${Math.round(v * 100)}%`
 
 function layerLine(doc: PictureDoc, layer: Layer, i: number, boxes: boolean): string {
-  const parts = [`#${i}${i === doc.active ? ' *' : ''} ${JSON.stringify(layer.name)}`]
+  const mark = i === doc.active ? ' *' : doc.several?.includes(layer) ? ' +' : ''
+  const parts = [`#${i}${mark} ${JSON.stringify(layer.name)}`]
   if (layer.kind === 'group') parts.push(`group (${layer.blend ?? 'passThrough'})`)
   else if (layer.kind === 'adjustment')
     parts.push(
@@ -66,7 +67,7 @@ function layersText(doc: PictureDoc, boxes = true): string {
   const lines = doc.layers.map((layer, i) => `  ${layerLine(doc, layer, i, boxes)}`).reverse()
   const target = doc.target === 'mask' ? ' (painting on its mask)' : ''
   return [
-    `layers, top first (#0 is the bottom; * the active one${target}${boxes ? '; box [x0, y0, x1, y1] round its opaque pixels' : ''}):`,
+    `layers, top first (#0 is the bottom; * the active one${target}${doc.several ? ', + chosen with it' : ''}${boxes ? '; box [x0, y0, x1, y1] round its opaque pixels' : ''}):`,
     ...lines,
   ].join('\n')
 }

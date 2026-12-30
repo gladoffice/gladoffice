@@ -92,6 +92,8 @@ const DIRECT = [
   'image.brushSettings',
   'image.colors.reset',
   'image.colors.swap',
+  'image.distribute.horizontal',
+  'image.distribute.vertical',
   'image.edit.content-aware-fill',
   'image.edit.copy',
   'image.edit.cut',

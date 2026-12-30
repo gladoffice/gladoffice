@@ -62,7 +62,7 @@
       <button
         type="button"
         role="menuitem"
-        disabled={ed.busy || !!ed.doc.layers[ed.doc.active]?.kind}
+        disabled={ed.busy || !!ed.several || !!ed.doc.layers[ed.doc.active]?.kind}
         onclick={() => {
           closePopups(ed)
           void smartUpscale(ed)

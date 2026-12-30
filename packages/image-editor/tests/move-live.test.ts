@@ -271,6 +271,52 @@ describe('Move live pixels', () => {
     expect(showing(canvas, 27, 12)).toEqual(RED)
   })
 
+  it('a drag of several shows them at the pointer, the layer between in its place', async () => {
+    // from below: white, red, a blue band over its right half, then a green block at 2–8 × 10–20
+    const doc = new PictureDoc(40, 30, solid(40, 30, WHITE))
+    const box = (x0: number, x1: number, color: number[]) => {
+      const p = solid(40, 30, [0, 0, 0, 0])
+      for (let y = 10; y < 20; y++)
+        for (let x = x0; x < x1; x++) p.data.set(color, (y * 40 + x) * 4)
+      return p
+    }
+    const GREEN = [0, 255, 0, 255]
+    const red = doc.addLayer(box(20, 30, RED), 'red')
+    doc.addLayer(box(25, 38, BLUE), 'blue')
+    const green = doc.addLayer(box(2, 8, GREEN), 'green')
+    const { $, component } = mountEditor({ doc })
+    await moveTool()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    const seen = () => {
+      expect(showing(canvas, 25, 14)).toEqual(BLUE)
+      expect(showing(canvas, 24, 14)).toEqual(RED)
+      expect(showing(canvas, 21, 14)).toEqual(WHITE)
+      expect(showing(canvas, 11, 14)).toEqual(GREEN)
+      expect(showing(canvas, 3, 14)).toEqual(WHITE)
+    }
+    for (const grouped of [false, true]) {
+      if (grouped) {
+        // in a group that passes everything through, the same
+        const { groupLayers } = await import('../src/layers/several')
+        await component.enqueue(() => {
+          doc.undo()
+          groupLayers(doc, doc.layers.slice(1), 'Group')
+        })
+      }
+      await component.enqueue(() => {
+        doc.active = doc.layers.indexOf(green)
+        doc.chosen = { active: green.id, ids: new Set([red.id, green.id]) }
+      })
+      flush()
+      await pressAndMove(canvas, [5, 15], [7, 15], [9, 15])
+      seen()
+      await fireEvent.pointerUp(canvas, { clientX: 189, clientY: 150, button: 0, pointerId: 1 })
+      flush()
+      seen()
+      expect(doc.history.steps[doc.history.position - 1]!.label).toBe('move')
+    }
+  })
+
   it('a drag of a layer under another keeps the upper layer on top', async () => {
     const doc = picture(true)
     const { $ } = mountEditor({ doc })

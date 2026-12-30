@@ -21,6 +21,7 @@ import type { EditorState } from './state.svelte'
 import { layerAt } from './transform'
 import { activeBounds } from './align'
 import { showMove } from './move-live'
+import { several } from './several'
 
 // the bounds live in ./align, which the Move tool's options load without this module
 export { layerBounds } from './align'
@@ -252,4 +253,4 @@ function overlay(ed: EditorState, ctx: CanvasRenderingContext2D): void {
 }
 
 /** what the first-open code calls (src/editor/canvas.ts `mover`) */
-export const api = { hit, cursor, hover, overlay, dragHandle, showMove }
+export const api = { hit, cursor, hover, overlay, dragHandle, showMove, ...several }

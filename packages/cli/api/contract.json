@@ -13794,6 +13794,15 @@
           "layer": {
             "minimum": 0,
             "type": "integer"
+          },
+          "layers": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
           }
         },
         "group": "layer"
@@ -14614,6 +14623,15 @@
           "layer": {
             "minimum": 0,
             "type": "integer"
+          },
+          "layers": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
           }
         },
         "group": "layer"
@@ -14651,11 +14669,42 @@
         },
         "group": "adjust"
       },
+      "distributeLayers": {
+        "fields": {
+          "axis": {
+            "enum": [
+              "horizontal",
+              "vertical"
+            ],
+            "required": true
+          },
+          "layers": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "layer"
+      },
       "duplicateLayer": {
         "fields": {
           "layer": {
             "minimum": 0,
             "type": "integer"
+          },
+          "layers": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
           }
         },
         "group": "layer"
@@ -15329,6 +15378,15 @@
             "minimum": 0,
             "type": "integer"
           },
+          "layers": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          },
           "name": {
             "type": "string"
           }
@@ -15939,6 +15997,15 @@
           "layer": {
             "minimum": 0,
             "type": "integer"
+          },
+          "layers": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
           }
         },
         "group": "layer"
@@ -16855,6 +16922,15 @@
             "minimum": 0,
             "type": "integer"
           },
+          "layers": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          },
           "locked": {
             "type": "boolean"
           },
@@ -17495,6 +17571,15 @@
           "layer": {
             "minimum": 0,
             "type": "integer"
+          },
+          "layers": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
           },
           "scaleX": {
             "maximum": 1000,
