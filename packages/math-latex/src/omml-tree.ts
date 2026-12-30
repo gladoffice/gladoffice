@@ -100,6 +100,15 @@ export function on(el: El, pr: string, name: string): boolean {
   return v !== undefined && !['0', 'false', 'off'].includes(v.toLowerCase())
 }
 
+/** bold and italic of an ordinary-text run: Word's w:rPr, or PowerPoint's a:rPr */
+export function textFace(r: El): { bold: boolean; italic: boolean } {
+  const word = child(r, 'w:rPr')
+  const drawing = child(r, 'a:rPr')?.attrs
+  const has = (key: 'b' | 'i') =>
+    !!child(word, `w:${key}`) || drawing?.[key] === '1' || drawing?.[key] === 'true'
+  return { bold: has('b'), italic: has('i') }
+}
+
 /** the text of a run's m:t children */
 export const runText = (r: El): string =>
   r.kids

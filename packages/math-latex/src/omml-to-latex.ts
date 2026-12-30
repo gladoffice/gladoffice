@@ -14,6 +14,7 @@ import {
   readOmml,
   runFont,
   runText,
+  textFace,
   type El,
 } from './omml-tree'
 import {
@@ -225,10 +226,7 @@ function runLatex(r: El, inEqArr: boolean): string {
   if (font.nor) {
     if (text === '') return ''
     const raw = text.replace(/[\\{}%&$#_]/g, (c) => (c === '\\' ? '\\textbackslash ' : `\\${c}`))
-    const wPr = child(r, 'w:rPr')
-    const drawing = child(r, 'a:rPr')?.attrs
-    const bold = child(wPr, 'w:b') || drawing?.b === '1' || drawing?.b === 'true'
-    const italic = child(wPr, 'w:i') || drawing?.i === '1' || drawing?.i === 'true'
+    const { bold, italic } = textFace(r)
     const command = bold ? 'textbf' : italic ? 'textit' : 'text'
     return `\\${command}{${raw}}`
   }
