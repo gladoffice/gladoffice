@@ -447,10 +447,14 @@ sheets` and the agent skill point to. `ironcalc_base` was kept unvendored on 202
 - **Escapes in formula text:** a formula is an `ST_Xstring` as cell text is, so it carries the
   same `_xHHHH_` escapes (ECMA-376 §22.4.2.4): `="_x0041_"` is stored as `"_x005F_x0041_"`, as
   Excel stores it. The readers decode a cell's `<f>` (a shared formula's followers expand from
-  the decoded master) and every writer encodes it, the converted workbooks included. IronCalc
+  the decoded master) and every writer encodes it, the converted workbooks included, and so does a
+  rename of a sheet or a column, or a move, that rewrites it in place. A chart's `<c:f>` and the
+  x14 extension's `<xm:f>` are plain strings (`xsd:string`) and have no escapes; a rule's, a
+  validation's and a defined name's formula are read and written as they stand. IronCalc
   reads the stored text as it is, so its result of such a formula is not used. Tests:
   `formula_text_decodes_its_escapes`, `converted_formulas_and_text_keep_a_literal_escape`
-  (xlsx-engine), `formula-escapes.test.ts` (xlsx-gateway).
+  (xlsx-engine), `formula-escapes.test.ts` (xlsx-gateway; `a sheet renamed to
+a name with an escape is written escaped into a cell's formula, plain into a chart's`).
 
 - **Formula functions the headless engine adds (owner approval 2026-11-18, vendored by owner
   decision 2026-12-02):** two engines compute formulas, the editor's grid engine (Univer)

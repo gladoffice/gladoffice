@@ -9,6 +9,7 @@ import {
   readBasicWorkbook,
 } from '../src/gateway/xlsx-gateway'
 import { sheetCsvToXlsxBuffer } from '../src/glad/csv-import'
+import { renameSheetReferencesInWorksheet } from '../src/glad/sheet-list'
 
 const SHEET = 'xl/worksheets/sheet1.xml'
 const STORED = '<f>"_x005F_x0041_"&amp;"_x000D_"</f>'
@@ -32,6 +33,21 @@ it('a formula keeps a literal escape through a save', async () => {
     { sheetName, row: 0, column: 1, writeValue: true, cell: { value: null, formula: READ } },
   ])
   expect(await sheetOf(saved.buffer)).toContain(STORED)
+})
+
+it("a sheet renamed to a name with an escape is written escaped into a cell's formula, plain into a chart's", () => {
+  const cell = (formula: string) => `<c r="A1"><f>${formula}</f></c>`
+  const chart = (formula: string) => `<c:cat><c:strRef><c:f>${formula}</c:f></c:strRef></c:cat>`
+  const [plain, escaped, name] = [
+    'Data!A1&amp;"_x000D_"',
+    'FY_x005F_x0041_!A1&amp;"_x000D_"',
+    'FY_x0041_',
+  ]
+  expect(renameSheetReferencesInWorksheet(cell(plain!), 'Data', name!)).toBe(cell(escaped!))
+  expect(renameSheetReferencesInWorksheet(cell(escaped!), name!, 'Data')).toBe(cell(plain!))
+  expect(renameSheetReferencesInWorksheet(chart('Data!A1'), 'Data', name!)).toBe(
+    chart(`${name}!A1`),
+  )
 })
 
 it('the snapshot reader decodes formula escapes, so a plan writes them back once', async () => {
