@@ -507,7 +507,13 @@ export function EditableShapeVisual({
       }
     }
     let frameSize: { width: number; height: number } | undefined
-    if (mode === 'resize' && visual.rotation && visual.frameWidth && visual.frameHeight) {
+    if (mode === 'resize' && !visual.rotation && visual.frameWidth && visual.frameHeight) {
+      // LibreOffice draws a picture that does not size with the cells by its ext, not its anchor
+      frameSize = {
+        width: Math.max(1, Math.round(markerSpan(fromX, toX, columnWidth) * EMU_PER_PIXEL)),
+        height: Math.max(1, Math.round(markerSpan(fromY, toY, rowHeight) * EMU_PER_PIXEL)),
+      }
+    } else if (mode === 'resize' && visual.rotation && visual.frameWidth && visual.frameHeight) {
       // The dragged box is the shape's new rotated AABB; the file's true
       // frame (xfrm ext) must change with it or the next install re-centers
       // the old AABB and the resize snaps back. Solve the ext whose rotated

@@ -1905,7 +1905,9 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       (`a picture keeps its size when the assistant hides rows before first display`).
       Lines hidden, filtered out, inserted or given
       another size later leave it, and a move or resize by hand writes markers that give it back
-      (`kept-visual-size.test.ts`). A hand resize of a one-cell anchor saves both markers with
+      (`kept-visual-size.test.ts`). A resize writes the new size into the drawing itself as well,
+      which programs that do not read the markers draw (`a resized picture says its size in the
+file beside its anchor, a moved one keeps it`). A hand resize of a one-cell anchor saves both markers with
       `editAs="oneCell"` so it still moves with its cell and keeps the new size
       (`resizing a one-cell picture saves both corners and keeps its placement mode`). One set neither to move nor to size (`absolute`) also keeps its
       distance from the corner of the sheet, whatever happens to the lines before it
