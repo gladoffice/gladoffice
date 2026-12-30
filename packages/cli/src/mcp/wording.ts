@@ -28,17 +28,20 @@ const CONTENT_KEYS = new Set([
 const CLI_ONLY_FLAGS = new Set(['json', 'surface'])
 
 /** The app assistant's tools a result may still name, and the MCP tool to use instead. */
-const IN_APP_RESULT: [RegExp, string][] = [
-  [/\bget_document_context\b/g, 'docs_read'],
-  [/\bread_blocks\b/g, 'docs_read'],
-  [/\bread_revisions\b/g, 'docs_read with revisions'],
-  [/\bread_notes\b/g, 'docs_read with notes'],
+const IN_APP_RESULT: [string, string][] = [
+  ['get_document_context', 'docs_read'],
+  ['read_blocks', 'docs_read'],
+  ['read_revisions', 'docs_read with revisions'],
+  ['read_notes', 'docs_read with notes'],
   // the shared template and picture tools keep their in-app names (agent-editors.md, Shared catalogs)
-  [/\btemplate_search\b/g, 'design_templates'],
-  [/\bapply_template\b/g, 'design_apply_template'],
-  [/\bwrite_content\b/g, 'design_write'],
-  [/\bpicture_search\b/g, 'design_pictures'],
+  ['template_search', 'design_templates'],
+  ['apply_template', 'design_apply_template'],
+  ['write_content', 'design_write'],
+  ['picture_search', 'design_pictures'],
 ]
+
+/** A tool's name in a sentence, not one in a path: a file may be called read_notes.docx. */
+const inText = (name: string) => new RegExp(`(?<![\\w./\\\\-])${name}(?![\\w/\\\\-]|\\.\\w)`, 'g')
 
 const IN_APP_NAME =
   /_context|read_(?:blocks|revisions|notes)|template_search|apply_template|write_content|picture_search/
@@ -161,7 +164,7 @@ export function mcpWording(text: string, tools: ResolvedTool[]): string {
     const call = commandToCall(command, tools)
     return call ? `\`${callText(call)}\`` : whole
   })
-  for (const [pattern, tool] of IN_APP_RESULT) out = out.replace(pattern, tool)
+  for (const [name, tool] of IN_APP_RESULT) out = out.replace(inText(name), tool)
   return out
 }
 

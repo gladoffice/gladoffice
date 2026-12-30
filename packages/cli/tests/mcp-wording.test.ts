@@ -320,6 +320,18 @@ describe('guides and hints per surface', () => {
     expect(missing.text).toContain('music_library_search')
   })
 
+  it('a file named as an app tool keeps its name in a result', () => {
+    const result = {
+      summary: 'created read_notes.docx',
+      output_path: '/work/template_search/read_notes.docx',
+      detail: { hint: 'call read_notes. Then write_content' },
+    }
+    expect(mcpEnvelope(result, tools)).toEqual({
+      ...result,
+      detail: { hint: 'call docs_read with notes. Then design_write' },
+    })
+  })
+
   it('mcp error wording leaves backtick spans alone', () => {
     const write = tools.find((t) => t.name === 'design_write')!
     const worded = mcpEnvelope(
