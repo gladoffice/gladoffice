@@ -100,6 +100,14 @@ export async function mountEditor(
   if (context.file) {
     context.onTitle(context.file.name);
     await openFile(context.file);
+    // nobody sees the password prompt or the message there
+    if (context.conversion) {
+      const { passwordPrompt, errorDialog } = uiStore.getState();
+      const failure = passwordPrompt
+        ? await (await import('@gladoffice/ui/open-errors')).openErrorText(lang, 'needsPassword')
+        : errorDialog?.message;
+      if (failure) context.onOpenFailed?.(failure);
+    }
   } else {
     // Files dropped on Home's PDF card make the new PDF; otherwise a blank page (PDF-030)
     const sources = context.sources;
