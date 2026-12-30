@@ -703,6 +703,7 @@ export default {
   errorNewerPackage: '{name} được tạo bằng phiên bản GladOffice mới hơn. Hãy lưu vào thư mục khác.',
   errorNewerFile: '{name} được tạo bằng phiên bản GladOffice mới hơn. Hãy lưu với tên khác.',
   errorOtherKind: '{name} chứa một loại tài liệu GladOffice khác. Hãy chọn tên khác.',
+  replaceFolderConfirm: '{name} đã tồn tại trong thư mục này. Thay thế mục đó?',
   errorUncheckedTarget:
     'Không đọc được {name} để kiểm tra xem dự án có được tạo bằng phiên bản GladOffice mới hơn hay không. Hãy lưu với tên khác.',
   errorChangedOnDisk:

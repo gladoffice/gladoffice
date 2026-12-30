@@ -672,6 +672,11 @@ export interface SaveOptions {
    * ring (docs/spec/shell.md, Saving shows on the tab).
    */
   onPick?(): void
+  /**
+   * The folder picked holds a package folder of this `name` already: true writes into it, false
+   * or no answerer cancels the save (docs/spec/gladdoc.md, Folder form).
+   */
+  replaceFolder?: (name: string) => Promise<boolean>
   /** The target is known and the bytes are about to be written (or downloaded). */
   onWrite?(): void
   /**

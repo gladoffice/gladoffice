@@ -659,6 +659,7 @@ export default {
   errorNewerPackage: '“{name}”由较新版本的GladOffice创建，请保存到其他文件夹。',
   errorNewerFile: '“{name}”由较新版本的GladOffice创建，请换个文件名保存。',
   errorOtherKind: '“{name}”中已有其他类型的GladOffice文档，请另选文件名。',
+  replaceFolderConfirm: '此文件夹中已存在{name}。要替换吗？',
   errorUncheckedTarget:
     '无法读取“{name}”，因此无法确认它是否为较新版本的GladOffice项目。请换个文件名保存。',
   errorChangedOnDisk: '在此处打开“{name}”之后，其他程序在磁盘上修改了它。',

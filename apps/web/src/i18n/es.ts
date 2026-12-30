@@ -721,6 +721,7 @@ export default {
   errorNewerFile:
     '«{name}» se creó con una versión más reciente de GladOffice. Guárdalo con otro nombre.',
   errorOtherKind: '«{name}» contiene otro tipo de documento de GladOffice. Elige otro nombre.',
+  replaceFolderConfirm: '{name} ya existe en esta carpeta. ¿Quieres reemplazarlo?',
   errorUncheckedTarget:
     'No se pudo leer «{name}» para comprobar si es un proyecto creado con una versión más reciente de GladOffice. Guárdalo con otro nombre.',
   errorChangedOnDisk: 'Otro programa ha modificado «{name}» en el disco desde que se abrió aquí.',

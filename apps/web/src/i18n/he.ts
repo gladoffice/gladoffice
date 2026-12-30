@@ -680,6 +680,7 @@ export default {
   errorNewerPackage: '{name} נוצר בגרסה חדשה יותר של GladOffice. יש לשמור אותו בתיקייה אחרת.',
   errorNewerFile: '{name} נוצר בגרסה חדשה יותר של GladOffice. יש לשמור אותו בשם אחר.',
   errorOtherKind: '{name} מכיל מסמך GladOffice מסוג אחר. יש לבחור שם אחר.',
+  replaceFolderConfirm: '״{name}״ כבר קיים בתיקייה זו. להחליף אותו?',
   errorUncheckedTarget:
     'לא ניתן לקרוא את {name} ולבדוק אם נוצר בגרסה חדשה יותר של GladOffice. יש לשמור אותו בשם אחר.',
   errorChangedOnDisk: 'תוכנה אחרת שינתה את “{name}” בדיסק מאז שנפתח כאן.',

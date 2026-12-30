@@ -688,6 +688,7 @@ export default {
   errorNewerPackage: '{name} สร้างด้วย GladOffice รุ่นที่ใหม่กว่า ให้บันทึกในโฟลเดอร์อื่น',
   errorNewerFile: '{name} สร้างด้วย GladOffice รุ่นที่ใหม่กว่า ให้บันทึกโดยใช้ชื่ออื่น',
   errorOtherKind: '{name} มีเอกสาร GladOffice คนละชนิด ให้เลือกชื่ออื่น',
+  replaceFolderConfirm: 'มี {name} อยู่ในโฟลเดอร์นี้แล้ว ต้องการแทนที่หรือไม่?',
   errorUncheckedTarget:
     'อ่าน {name} ไม่ได้ จึงตรวจสอบไม่ได้ว่าเป็นโปรเจกต์จาก GladOffice รุ่นที่ใหม่กว่าหรือไม่ ให้บันทึกโดยใช้ชื่ออื่น',
   errorChangedOnDisk: 'โปรแกรมอื่นแก้ไข “{name}” บนดิสก์หลังจากที่เปิดไว้ที่นี่',

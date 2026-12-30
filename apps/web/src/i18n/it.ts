@@ -720,6 +720,7 @@ export default {
     '«{name}» è stato creato con una versione più recente di GladOffice. Salvalo con un altro nome.',
   errorOtherKind:
     '«{name}» contiene un documento GladOffice di un altro tipo. Scegli un altro nome.',
+  replaceFolderConfirm: '{name} esiste già in questa cartella. Vuoi sostituirlo?',
   errorUncheckedTarget:
     'Non è stato possibile leggere «{name}» per verificare se il progetto è di una versione più recente di GladOffice. Salvalo con un altro nome.',
   errorChangedOnDisk:

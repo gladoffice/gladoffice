@@ -713,6 +713,7 @@ export default {
     '「{name}」は新しいバージョンのGladOfficeで作成されています。別の名前で保存してください。',
   errorOtherKind:
     '「{name}」には別の種類のGladOffice文書が入っています。別の名前を選んでください。',
+  replaceFolderConfirm: 'このフォルダーにはすでに{name}があります。置き換えますか？',
   errorUncheckedTarget:
     '「{name}」を読み取れず、新しいバージョンのGladOfficeで作成されたプロジェクトかどうか確認できません。別の名前で保存してください。',
   errorChangedOnDisk:

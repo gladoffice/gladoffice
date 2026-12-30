@@ -702,6 +702,7 @@ export default {
   errorNewerFile:
     '{name} को GladOffice के इससे नए संस्करण में बनाया गया था। इसे किसी दूसरे नाम से सहेजें।',
   errorOtherKind: '{name} में दूसरे प्रकार का GladOffice दस्तावेज़ है। कोई दूसरा नाम चुनें।',
+  replaceFolderConfirm: 'इस फ़ोल्डर में {name} पहले से मौजूद है। इसे बदलें?',
   errorUncheckedTarget:
     '{name} को पढ़कर यह जाँचना संभव नहीं हुआ कि यह GladOffice के नए संस्करण का प्रोजेक्ट तो नहीं है। इसे किसी दूसरे नाम से सहेजें।',
   errorChangedOnDisk:

@@ -723,6 +723,7 @@ export default {
   errorNewerFile:
     '‘{name}’ is gemaakt met een nieuwere versie van GladOffice. Sla het op onder een andere naam.',
   errorOtherKind: '‘{name}’ bevat een ander soort GladOffice-document. Kies een andere naam.',
+  replaceFolderConfirm: '{name} bestaat al in deze map. Vervangen?',
   errorUncheckedTarget:
     '‘{name}’ kon niet worden gelezen. Daardoor is niet te controleren of het project uit een nieuwere versie van GladOffice komt. Sla het op onder een andere naam.',
   errorChangedOnDisk:

@@ -688,6 +688,7 @@ export default {
   errorNewerPackage: 'أُنشئ «{name}» بإصدار أحدث من GladOffice. احفظه في مجلد آخر.',
   errorNewerFile: 'أُنشئ «{name}» بإصدار أحدث من GladOffice. احفظه باسم آخر.',
   errorOtherKind: 'يحتوي «{name}» على مستند GladOffice من نوع آخر. اختر اسمًا آخر.',
+  replaceFolderConfirm: 'يوجد «{name}» بالفعل في هذا المجلد. هل تريد استبداله؟',
   errorUncheckedTarget:
     'تعذّرت قراءة «{name}» للتحقق من أنه ليس مشروعًا من إصدار أحدث من GladOffice. احفظه باسم آخر.',
   errorChangedOnDisk: 'غيّر برنامج آخر «{name}» على القرص منذ فتحه هنا.',

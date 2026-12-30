@@ -717,6 +717,7 @@ export default {
   errorNewerFile:
     '“{name}” foi criado em uma versão mais recente do GladOffice. Salve com outro nome.',
   errorOtherKind: '“{name}” contém outro tipo de documento do GladOffice. Escolha outro nome.',
+  replaceFolderConfirm: '{name} já existe nesta pasta. Substituir?',
   errorUncheckedTarget:
     'Não foi possível ler “{name}” para verificar se o projeto é de uma versão mais recente do GladOffice. Salve com outro nome.',
   errorChangedOnDisk:

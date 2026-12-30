@@ -533,7 +533,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   /** Save As to a folder: the package goes in the picked folder or a folder of its own. */
-  async function chooseFolder(input: OfficeFile): Promise<DirectoryHandleLike> {
+  async function chooseFolder(
+    input: OfficeFile,
+    replace: SaveOptions['replaceFolder'],
+  ): Promise<DirectoryHandleLike> {
     let picked: DirectoryHandleLike
     try {
       picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
@@ -542,7 +545,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       throw error
     }
     await ensureWritable(picked)
-    return (await import('./package-folder')).saveFolderHandle(picked, input.name, input.bytes)
+    const { saveFolderHandle } = await import('./package-folder')
+    return saveFolderHandle(picked, input.name, input.bytes, replace)
   }
 
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
@@ -570,7 +574,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && saveOptions.folder) {
       saveOptions.onPick?.()
-      handle = await chooseFolder(input)
+      handle = await chooseFolder(input, saveOptions.replaceFolder)
       picked = true
     } else if (saveOptions.saveAs && picker) {
       handle = await pick()

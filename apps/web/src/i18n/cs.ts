@@ -708,6 +708,7 @@ export default {
   errorNewerPackage: '„{name}“ pochází z novější verze GladOffice. Uložte projekt do jiné složky.',
   errorNewerFile: '„{name}“ pochází z novější verze GladOffice. Uložte soubor pod jiným názvem.',
   errorOtherKind: '„{name}“ obsahuje jiný typ dokumentu GladOffice. Zvolte jiný název.',
+  replaceFolderConfirm: '„{name}“ už v této složce existuje. Nahradit?',
   errorUncheckedTarget:
     '„{name}“ se nepodařilo přečíst a ověřit, zda nejde o projekt z novější verze GladOffice. Uložte projekt pod jiným názvem.',
   errorChangedOnDisk: 'Soubor „{name}“ od otevření zde změnil na disku jiný program.',

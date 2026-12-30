@@ -718,6 +718,7 @@ export default {
   errorNewerFile:
     '«{name}» создан в более новой версии GladOffice. Сохраните файл под другим именем.',
   errorOtherKind: '«{name}» содержит документ GladOffice другого типа. Выберите другое имя.',
+  replaceFolderConfirm: 'В этой папке уже есть «{name}». Заменить?',
   errorUncheckedTarget:
     'Не удалось прочитать «{name}» и проверить, не создан ли проект в более новой версии GladOffice. Сохраните проект под другим именем.',
   errorChangedOnDisk: 'После открытия здесь файл «{name}» изменила на диске другая программа.',

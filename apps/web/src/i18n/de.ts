@@ -728,6 +728,7 @@ export default {
     '„{name}“ wurde mit einer neueren Version von GladOffice erstellt. Speichern Sie es unter einem anderen Namen.',
   errorOtherKind:
     '„{name}“ enthält ein GladOffice-Dokument eines anderen Typs. Wählen Sie einen anderen Namen.',
+  replaceFolderConfirm: '{name} ist in diesem Ordner bereits vorhanden. Ersetzen?',
   errorUncheckedTarget:
     '„{name}“ konnte nicht gelesen werden. Daher lässt sich nicht prüfen, ob das Projekt mit einer neueren Version von GladOffice erstellt wurde. Speichern Sie es unter einem anderen Namen.',
   errorChangedOnDisk:

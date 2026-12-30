@@ -695,6 +695,7 @@ export default {
   errorNewerFile:
     '더 최신 버전의 GladOffice에서 만든 파일입니다: “{name}”. 다른 이름으로 저장하세요.',
   errorOtherKind: '“{name}”에 다른 종류의 GladOffice 문서가 들어 있습니다. 다른 이름을 선택하세요.',
+  replaceFolderConfirm: '이 폴더에 {name}이(가) 이미 있습니다. 바꾸시겠습니까?',
   errorUncheckedTarget:
     '“{name}” 파일을 읽을 수 없어 더 최신 버전의 GladOffice에서 만든 프로젝트인지 확인하지 못했습니다. 다른 이름으로 저장하세요.',
   errorChangedOnDisk: '여기에서 연 이후에 다른 프로그램이 디스크의 “{name}” 파일을 변경했습니다.',

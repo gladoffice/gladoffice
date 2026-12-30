@@ -13,7 +13,7 @@
 import { zipSync, type Zippable } from 'fflate'
 import { readAudioFolder, writeAudioEntries } from './audio-folder'
 import { unzipAudioPackage } from './audio-package'
-import { PlatformError } from './errors'
+import { PlatformCancelledError, PlatformError } from './errors'
 import * as saving from './folder-writes'
 import { sameBytes } from './same-bytes'
 import { unzipCapped } from './unzip-capped'
@@ -848,23 +848,27 @@ const notAPackage = (name: string) =>
  * holds a package of this media type, or is empty and named like the file (`*.gladdoc`);
  * else a subfolder `name` in it, refused when one of that name in any letter case exists and
  * is neither empty nor such a package. A save never removes a file it did not write, nor
- * writes over a newer audio project (`assertWritableTarget`).
+ * writes over a newer audio project (`assertWritableTarget`). Nobody picked a subfolder that
+ * already holds such a package: `replace` is asked, and without a yes the save is cancelled.
  */
 export async function prepareSaveFolder(
   picked: PackageDirectory,
   name: string,
   mimetype: string,
+  replace?: (name: string) => Promise<boolean>,
 ): Promise<PackageDirectory> {
-  const dir = await saveFolder(picked, name, mimetype)
+  const { dir, holdsPackage } = await saveFolder(picked, name, mimetype)
   await assertWritableTarget({ kind: 'folder', name: dir.name, dir })
+  if (holdsPackage && !(await replace?.(dir.name))) throw new PlatformCancelledError('Save file')
   return dir
 }
 
+/** `holdsPackage`: the folder is not the one picked and holds a document already. */
 async function saveFolder(
   picked: PackageDirectory,
   name: string,
   mimetype: string,
-): Promise<PackageDirectory> {
+): Promise<{ dir: PackageDirectory; holdsPackage: boolean }> {
   const extension = /\.[^.]+$/.exec(name)?.[0].toLowerCase() ?? ''
   const empty = (listed: PackageEntry[]) => !listed.some((entry) => !isDotName(entry.name))
   // the folder picked is the user's, not a package: listed once, without the package limit
@@ -873,7 +877,7 @@ async function saveFolder(
     (await folderMimetype(picked, listed)) === mimetype ||
     (picked.name.toLowerCase().endsWith(extension) && empty(listed))
   )
-    return picked
+    return { dir: picked, holdsPackage: false }
   // the folder spelled exactly so; else a case-insensitive volume opens `report.gladdoc` for
   // `Report.gladdoc`: the one folded match, and several with none exact are refused
   const folded = listed.filter((entry) => fold(entry.name) === fold(name))
@@ -884,8 +888,9 @@ async function saveFolder(
   const dir = await picked.directory(existing?.name ?? name, !existing)
   // listed again, even when made just now: a sync client may have filled it meanwhile
   const inside = await dir.list(LISTED)
-  if (!empty(inside) && (await folderMimetype(dir, inside)) !== mimetype) throw notAPackage(name)
-  return dir
+  const holdsPackage = !empty(inside)
+  if (holdsPackage && (await folderMimetype(dir, inside)) !== mimetype) throw notAPackage(name)
+  return { dir, holdsPackage }
 }
 
 /**
@@ -994,7 +999,8 @@ export async function saveFolderHandle(
   picked: DirectoryHandleLike,
   name: string,
   bytes: Uint8Array,
+  replace?: (name: string) => Promise<boolean>,
 ): Promise<DirectoryHandleLike> {
   const mimetype = packageMimetype(unpackPackage(bytes, (path) => path === 'mimetype')) ?? ''
-  return (await prepareSaveFolder(fsaDirectory(picked), name, mimetype)).handle!
+  return (await prepareSaveFolder(fsaDirectory(picked), name, mimetype, replace)).handle!
 }

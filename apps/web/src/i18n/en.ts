@@ -403,6 +403,7 @@ export const en = {
   errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
   errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
   errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  replaceFolderConfirm: '{name} already exists in this folder. Replace it?',
   errorUncheckedTarget:
     '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   // another program changed the file since it was opened here (docs/spec/shell.md, A file

@@ -709,6 +709,7 @@ export default {
     '{name} dibuat dengan versi GladOffice yang lebih baru. Simpan di folder lain.',
   errorNewerFile: '{name} dibuat dengan versi GladOffice yang lebih baru. Simpan dengan nama lain.',
   errorOtherKind: '{name} berisi dokumen GladOffice jenis lain. Pilih nama lain.',
+  replaceFolderConfirm: '{name} sudah ada dalam folder ini. Ganti?',
   errorUncheckedTarget:
     '{name} tidak dapat dibaca untuk memastikan bahwa proyek itu bukan dari versi GladOffice yang lebih baru. Simpan dengan nama lain.',
   errorChangedOnDisk: '“{name}” telah diubah di disk oleh program lain sejak dibuka di sini.',
