@@ -434,6 +434,9 @@ export function pageTextEnds(blocks: BlockBox[], slices: PageSlice[]): number[] 
       end = Math.max(end, Math.min(bottom, s.end))
     }
     if (flowEnd > s.start && flowEnd <= s.end + 0.5) end = Math.max(end, flowEnd + trailing)
+    // a floating table that stands apart from the text may reach further down the page
+    for (const { from, to, y } of s.tables ?? [])
+      end = Math.max(end, s.start + y + to - from - (s.repeatHeader?.height ?? 0))
     return end
   })
 }

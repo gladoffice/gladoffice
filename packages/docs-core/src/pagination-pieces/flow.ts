@@ -10,7 +10,8 @@ import type {
 } from '../pagination-types'
 import { balanceEqual, balanceUnequal } from '../pagination-slices/balance'
 import { BAND_KEEP_MIN_H, type SliceResume } from '../pagination-slices/sectioned'
-import { blockNotes, heightOf, leastOf, lineNotes, rowNotes, type Note } from './notes'
+import { chainDemand, innerBroken } from './keep-chain'
+import { blockNotes, heightOf, leastOf, type Note } from './notes'
 import { pageOutput, type SlicedPage } from './page-output'
 import { floatLeadHeight, _placeTable } from './place-table'
 import { type ParaView, _placeParaBlock, _hardCutLines } from './place-para'
@@ -871,99 +872,13 @@ export function computeSectionedSlicesF2(
 
     // keepNext chain (a keepNext on the document's last block has no anchor — plain placement)
     // checked before keepLines: Word heading styles carry both, and the chain decides the page push
-    // a forced break inside the paragraph overrides keepNext/keepLines (Word
-    // turns the page there regardless), so such blocks take plain placement
-    const innerBroken = (b: BlockBox) =>
-      (b.innerBreaks?.length ?? 0) > 0 || (b.innerColBreaks?.length ?? 0) > 0
     if (block.keepNext && !innerBroken(block) && chainStart[bi] === bi && bi < blocks.length - 1) {
-      // chain tail: the last keepNext=true block (excluding the anchor block)
-      let chainEnd = bi
-      while (chainEnd < blocks.length - 1 && blocks[chainEnd].keepNext) chainEnd++
-      // chainEnd is now the first non-keepNext block (the anchor)
-      // the chain tail is chainEnd-1 (the last keepNext block), while chainEnd is the anchor (next paragraph)
-      // the loop stops at length-1, so if the chain tail is at document end, chainEnd = length-1
-      // chainEnd now points at the first non-keepNext block (the anchor), e.g. block[56]
-      // the actual keepNext chain is bi..chainEnd-1; the anchor is chainEnd
-      const lastKeepNextIdx = chainEnd - 1 // last keepNext block
-
-      // a pageBreakBefore inside the chain truncates it (highest priority); so
-      // does a forced section start: a keepNext on the previous section's last
-      // paragraph cannot pull the next section back onto its page (Word)
-      const forcedSectStart = (k: number) => {
-        const sec = blocks[k]?.section ?? 0
-        return k > 0 && sec !== (blocks[k - 1].section ?? sec) && !!geomOf(sec).forceBreak
-      }
-      // a trailing w:br on a chain block ends the chain the same way (Word turns
-      // the page there, so the block cannot keep with the next one)
-      // compute the chain height (keepNext blocks) + the anchor's demand
-      let chainH = 0
-      const kept: Note[] = []
-      let effectiveChainEnd = lastKeepNextIdx
-      for (let k = bi; k <= lastKeepNextIdx; k++) {
-        if (k > bi && (blocks[k].breakBefore || innerBroken(blocks[k]) || forcedSectStart(k))) {
-          effectiveChainEnd = k - 1
-          break
-        }
-        const own = blockNotes(blocks[k], k)
-        chainH += blocks[k].height - heightOf(own)
-        kept.push(...own)
-        if (blocks[k].breakAfter) {
-          effectiveChainEnd = k
-          break
-        }
-      }
-      // the keepNext blocks after the cut form their own chain
-      if (effectiveChainEnd < lastKeepNextIdx)
-        chainStart.fill(effectiveChainEnd + 1, effectiveChainEnd + 1, chainEnd + 1)
-      // the anchor is the block after the (possibly truncated) chain; one that
-      // breaks the page itself is handled independently
-      const anchorIdx = effectiveChainEnd + 1
-      const anchorBlock = blocks[anchorIdx]
-      const anchorHasBreak =
-        (anchorBlock?.breakBefore ?? false) ||
-        forcedSectStart(anchorIdx) ||
-        !!blocks[effectiveChainEnd].breakAfter
-
-      const tailLead = blocks[effectiveChainEnd].lineLeadPx ?? 0
+      const { chainEnd, lastIdx, chainH, kept, tailLead, anchorNeedH, anchorNotesPx, anchorBlock } =
+        chainDemand(blocks, bi, (s) => !!geomOf(s).forceBreak, freshColH)
+      // the keepNext blocks after a cut form their own chain
+      if (lastIdx + 1 < chainEnd) chainStart.fill(lastIdx + 1, lastIdx + 1, chainEnd + 1)
       const chainNotesPx = leastOf(kept)
       const whole = chainH - tailLead + chainNotesPx <= freshColH(kept.length > 0)
-
-      // anchor demand: the chain keeps only with the anchor's first line (first 2
-      // with widow control on — Word's orphan minimum); the anchor is not part of
-      // the atomic unit and flows normally after the chain. Exceptions: keepLines
-      // anchors follow whole; table anchors count their first row (Word keeps the
-      // heading with the table head, not the whole table)
-      let anchorNeedH = 0
-      let anchorNotesPx = 0
-      if (!anchorHasBreak && anchorBlock) {
-        const aLines = anchorBlock.lineBoxes
-        if (anchorBlock.tableRows?.length) {
-          anchorNeedH = anchorBlock.tableRows[0].height
-          anchorNotesPx = leastOf(rowNotes(anchorBlock, anchorIdx, anchorBlock.tableRows)[0])
-        } else if (anchorBlock.oversizeLineH !== undefined) {
-          // an oversized anchor clips to whatever remains below the chain, so it
-          // demands the rest of a fresh column: the chain pushes and the pair
-          // shares the page (Word keeps the heading above the clipped picture).
-          // The 0.5 keeps chainH + need inside the raw <= freshColH guard below.
-          anchorNeedH = Math.max(freshColH(kept.length > 0) - heightOf(kept) - chainH - 0.5, 0)
-        } else if (anchorBlock.keepLines || !aLines?.length) {
-          // a whole anchor (single-line ones' space after can spill) brings its notes
-          const own = blockNotes(anchorBlock, anchorIdx)
-          anchorNeedH = anchorBlock.height - heightOf(own) - (anchorBlock.spaceAfterPx ?? 0)
-          anchorNotesPx = leastOf(own)
-        } else {
-          // _placeParaBlock's minimum: two lines, or all of a three-line paragraph,
-          // whose 2 + 1 split widow control turns into a whole move
-          const need =
-            anchorBlock.widowControl === false ? 1 : aLines.length <= 3 ? aLines.length : 2
-          anchorNeedH = anchorBlock.spaceBeforePx ?? 0
-          // the notes those lines reference come along: without them the anchor fitted
-          // here, then turned the page for its note and left the heading alone at the foot
-          for (const line of aLines.slice(0, need)) anchorNeedH += line.height
-          const marked = lineNotes(blockNotes(anchorBlock, anchorIdx), aLines).slice(0, need)
-          anchorNotesPx = heightOf(marked.slice(0, -1).flat()) + leastOf(marked.at(-1)!)
-        }
-      }
       const chainPlusAnchorH = chainH + anchorNeedH
       // whichever line ends the kept stack (anchor demand, else the chain tail)
       // may spill its leading; every guard below measures the stack that way
@@ -994,9 +909,9 @@ export function computeSectionedSlicesF2(
           advance(block.top, curSection)
         // place chain head through chain tail (the keepNext blocks)
         place(chainH, kept)
-        bi = effectiveChainEnd
-        queueBreakAfter(blocks[effectiveChainEnd])
-        if (blocks[effectiveChainEnd].colBreakAfter) pendingColBreak = true
+        bi = lastIdx
+        queueBreakAfter(blocks[lastIdx])
+        if (blocks[lastIdx].colBreakAfter) pendingColBreak = true
         continue
       }
 

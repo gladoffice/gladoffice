@@ -24,14 +24,20 @@ A page was one interval of the flow, `{ start, end }`, and its fill one running 
 ## The model
 
 - **The text of a page stays an interval**, `start` to `end`. All readers of the two stay right.
-- **`notes`**: the pieces of footnotes on the page, `{ blockTop, mark, fromPx, toPx }`: which mark
-  of which block, and which part of the note. The slicer decides them; drawing looks nothing up by
-  the flow Y of a mark.
+- **`notes`**: the pieces of footnotes on the page, `{ block, mark?, fromPx, toPx, onward? }`: which
+  mark of which measured block, which part of the note, and whether it goes on from the page
+  before. The slicer decides them; drawing looks nothing up by the flow Y of a mark. A block whose
+  marks could not be matched with its notes has one piece without `mark`, all its notes together.
 - **`tables`**: the pieces of floating tables that cannot be drawn with the text,
-  `{ blockTop, from, to, y, repeatHeader? }`: the rows from flow Y `from` to `to`, `y` px down the
-  page. Written only where one window does not do: the last part below a repeated header (that page
-  has no `repeatHeader` itself, the text begins at its top), and a table that ends below the text
-  beside it. The text's own window hides these tables, on that page and the next.
+  `{ block, from, to, y, repeatHeader? }`: the rows from flow Y `from` to `to`, whose first stands
+  `y` px down the page, below its header. Written only where one window does not do: the last part
+  below a repeated header (that page has no `repeatHeader` itself, the text begins at its top), and
+  a table that ends below the text beside it.
+- **`hides`**: the blocks whose floating tables the text's window leaves out, because a piece
+  shows them: on the page of the piece and on every later one the table still reaches in the flow.
+
+On the canvas the table and the text beside it are one flow, so the table's last part is set down by
+the header's height (`--tblp-header`, a margin above the part) and the text needs nothing.
 
 The slicer keeps for the open column only what stands in it: `used` (text and repeated header),
 `notes` (its pieces) and `tableEnd` (how far down floating tables reach). Nothing is subtracted.
@@ -54,7 +60,9 @@ room, and a note marked in the text cannot come to lie on the table.
 - The next page of the section begins with `rest` in its `notes`; a rest longer than a page takes
   pages of its own, without text. A block that has no room above a rest goes one page further.
 - A row cut cell by cell ends each part where its lines, and the notes marked in those lines, have
-  room. Marks belong to a cell's line (`RowCellBox.notes`), not to a flow Y.
+  room. A mark belongs to a line of a cell (`NoteBand.at`), not to a flow Y. In a vertical merged
+  cell the note counts with the row its mark stands beside.
+- In sections of several columns no note goes on on the next page: each is placed whole, as before.
 
 ## What it replaces
 
@@ -71,12 +79,20 @@ taking it out would touch every consumer without mending anything.
 Columns: notes and tables count in the column that holds the mark, as before, and `tables` is
 written in one-column pages only.
 
+## Known limits
+
+- A heading kept with a table counts the table's first row alone, so a repeated header may stay with
+  the heading while its first body row moves.
+- "Keep lines together" of the style Footnote Text is not read: such a note is cut as well.
+- The mark of a page turn inside a row of several cells has no place for notes on the canvas; print,
+  preview and PDF show them.
+
 ## Order of work
 
 1. The new slicer stands beside the old one, chosen by the constant `PAGE_PIECES`
    (`pagination-slices.ts`). Both run on the same measured blocks; breaks may differ only where a
    page of the old one has one of the faults.
-2. Preview, print and canvas draw `notes` and `tables`.
+2. Preview, print, PDF and canvas draw `notes` and `tables`.
 3. Faults 1, 2, 3, then 4: the anchor paragraph's lines are placed like any text and its box is a
    piece of the page after.
 4. The old slicer, the constant and the fields above go.
@@ -93,6 +109,10 @@ written in one-column pages only.
 - `a cut row draws each footnote on the page of its mark's line`
 - `only the pages with a mark keep room for the separator`
 - `random layouts: every line, row and note once, each page within its room`
+
+`apps/docs/tests/footnote-beneath-text.test.ts`:
+
+- `a floating table that ends below the text beside it ends the page text`
 
 `apps/docs/tests/`: the preview draws a table piece below its header with the text beside it at the
 top, and hides that table in the text's windows.
