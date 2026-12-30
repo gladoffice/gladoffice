@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Matrix } from '../model/geometry'
 import {
+  caretStops,
   measureTextEditBox,
   textEditBoxFor,
   textEditStyle,
@@ -88,6 +89,44 @@ describe('the text editing box', () => {
     expect(made.drawn).toBeUndefined()
     expect(made.lineTop).toBeCloseTo(-(2.5 + 16))
     expect(made.font).toEqual({ 'font-family': 'Arial, sans-serif', 'font-weight': '400' })
+  })
+
+  describe('the caret', () => {
+    /** a `<text>` drawn at 10, each character's place and the end after it */
+    const drawnText = (places: number[], attributes: Record<string, string> = {}) =>
+      ({
+        getNumberOfChars: () => places.length - 1,
+        getStartPositionOfChar: (index: number) => ({ x: places[index] }),
+        getEndPositionOfChar: (index: number) => ({ x: places[index + 1] }),
+        getAttribute: (name: string) => attributes[name] ?? null,
+      }) as unknown as SVGTextElement
+
+    it('repeated spaces typed in the box keep the caret on the drawn letters', () => {
+      // drawn "a b": one space, none before or after
+      const element = drawnText([10, 20, 25, 35])
+      expect(caretStops(element, ' a  b  ', { x: 10, width: 25 })).toEqual([
+        0, 0, 10, 15, 15, 25, 25, 25,
+      ])
+      // kept (`xml:space="preserve"`): each space has its place
+      const kept = drawnText([10, 20, 25, 30, 40])
+      expect(caretStops(kept, 'a  b', { x: 10, width: 30 })).toEqual([0, 10, 15, 20, 30])
+    })
+
+    it('a text set to a length by spacing puts the caret between the drawn letters', () => {
+      const element = drawnText([10, 73, 137, 210], { textLength: '200' })
+      expect(caretStops(element, 'abc', { x: 10, width: 200 })).toEqual([0, 63, 127, 200])
+    })
+
+    it("a squeezed text's caret reaches the end of its drawn run", () => {
+      // WebKit gives the places unsqueezed
+      const element = drawnText([10, 40, 70], { textLength: '30' })
+      expect(caretStops(element, 'ab', { x: 10, width: 30 })).toEqual([0, 15, 30])
+    })
+
+    it("right-to-left letters, and a browser without the letters' places, keep the input's caret", () => {
+      expect(caretStops(drawnText([10, 20]), 'ש', { x: 10, width: 10 })).toBeUndefined()
+      expect(caretStops({} as SVGTextElement, 'a', { x: 10, width: 10 })).toBeUndefined()
+    })
   })
 
   it("a drawn text's box is measured from its drawn run and its resolved font", () => {

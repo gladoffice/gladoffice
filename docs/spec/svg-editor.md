@@ -613,7 +613,7 @@ changed`, `undo with the Node tool makes no step, so Redo brings every layer bac
     height; equal radii (Ctrl) within the smaller half. The model has `ry` beside `rx`; an
     absent `ry` equals `rx`, as in SVG (a `<rect>` with only `ry` rounds with it on both
     axes; a percentage is of the viewport's width for `rx`, its height for `ry`; a physical unit
-    is converted to user units, em and ex at the initial 16 px font size), and only
+    is converted to user units, em and ex at the element's own font size), and only
     a differing `ry` is kept and written. The top-left handle moves the rectangle's origin, so it is not shown while
     auto-key records (Animate mode with auto-key on) or when the shape has position,
     rotation or scale keys or is attached to a bone: there it would key a move
@@ -1106,9 +1106,16 @@ opening`).
   canvas drew it, at any zoom, so nothing moves when editing starts or ends. Over a drawn
   text the canvas itself draws what is typed, live (the layer drawn with the box's value,
   the model unchanged until the edit is kept), and the box is clear: it gives the caret,
-  the selection and its frame. Those follow the box's own letters, laid out to fall on the
-  drawn ones within 2 CSS px (the browser may hint HTML letters a pixel apart from SVG
-  ones). The box takes the drawn text's font as the canvas resolved it
+  the selection and its frame. The box's own letters, which a press and a drag inside it are
+  read from, are laid out to fall on the drawn ones within 2 CSS px (the browser may hint
+  HTML letters a pixel apart from SVG ones). The caret and the selection are drawn by the box
+  itself, where the drawing says each letter is (`getStartPositionOfChar`), so they are right
+  too where the input lays its letters out otherwise: spaces the drawing makes one, letters
+  spaced out to a `textLength`, a line squeezed to one, a letter under a pixel wide at a small
+  zoom. After spaces the drawing leaves out, the caret waits at the last drawn letter. A press
+  in such a text can land a letter off, the caret then shows where. A text with right-to-left
+  letters keeps the input's own caret (WebKit gives their places mirrored), as an emptied one
+  does. A font that arrives while the box is open has the run measured again. The box takes the drawn text's font as the canvas resolved it
   (family, weight, style, stretch, kerning, features, letter and word spacing, an imported
   file's attributes and its groups' included; each property set on its own, never as style
   text) at its size on the screen, its direction (a right-to-left text's box is
@@ -3148,14 +3155,22 @@ zoom`, `a turned and scaled text keeps its turn in the transform and its scale i
 size`, `a new centred or end-anchored text is shifted by its share of the box, caret room
 aside`, `over a drawn text the box spans the drawn run, whatever its anchor, direction or
 textLength`, `a new text's baseline is where CSS puts it: half the leading plus the
-ascent`, `a drawn text's box is measured from its drawn run and its resolved font`; E2E
+ascent`, `a drawn text's box is measured from its drawn run and its resolved font`,
+  `repeated spaces typed in the box keep the caret on the drawn letters`, `a text set to a length
+by spacing puts the caret between the drawn letters`, `a squeezed text's caret reaches the end
+of its drawn run`, `right-to-left letters, and a browser without the letters' places, keep the
+input's caret`; (`CanvasStage.test.ts`) `the caret and the selection are drawn at the letters of
+the drawing`, `the box is measured again when the text's font finishes loading`, `a keystroke
+looks up only the edited layer`; E2E
   (`e2e/web/svg-text-edit-position.spec.ts`, the selection's handles shown, the ink of each
   text before and while it is edited, within 1 px, and of the box's own letters, within
   2 px, in an imported file with sans, serif and monospace, bold and italic, sizes 13 to
   30, start, middle and end anchors, `dominant-baseline`, `letter-spacing`, a turned and
   scaled text, one in an unevenly scaled group, a right-to-left text and one stretched by
   `textLength`): `the editing box draws the text where the drawing
-shows it at 100 %`, `… at 195 %`, `… at 51 %` (100 % and three zoom steps in and out)
+shows it at 100 %`, `… at 195 %`, `… at 51 %` (100 % and three zoom steps in and out),
+  `the caret stands at the drawn letters where the box lays its own out otherwise` (within
+  1 px, a one-letter text at 10 % included)
 - `the font button opens the shared font picker and picks a family`
 - `the font picker opens above its button when there is more room there`
 - `weight is Regular or Bold and alignment is Left, Center or Right`
