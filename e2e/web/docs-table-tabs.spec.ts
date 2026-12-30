@@ -221,3 +221,26 @@ test('a line typed in a nested table is a paragraph of its own, and the comment 
   expect(xml.indexOf('Mine')).toBeLessThan(xml.indexOf('Typed'))
   expect(xml.indexOf('Typed')).toBeLessThan(xml.indexOf('Last'))
 })
+
+test('text typed after a table inserted in a cell stands below that table', async ({ page }) => {
+  const { frame, table } = await openTable(page)
+  await table.getByText('B2', { exact: true }).click()
+  await frame.locator('[data-ribbon-tab="insert"]').click()
+  await frame.locator('[data-command="insert.table"]').click()
+  await frame.locator('.table-picker button').nth(11).click()
+  const nested = frame.locator('.editor-scroll .doc-nested-table')
+  await expect(nested).toBeVisible()
+  await page.keyboard.type('Below')
+  const typed = nested.locator('xpath=following-sibling::p')
+  await expect(typed).toHaveText('Below')
+  const bottom = await nested.evaluate((el) => el.getBoundingClientRect().bottom)
+  await expect
+    .poll(() =>
+      typed.evaluate((el) => {
+        const text = document.createRange()
+        text.selectNodeContents(el)
+        return text.getBoundingClientRect().top
+      }),
+    )
+    .toBeGreaterThanOrEqual(bottom - 1)
+})
