@@ -120,7 +120,8 @@ export function blurScene(
     const close = pageOf(after)
     /** the op's move across the shutter, or null: not blurred (drawn as it is) */
     const moveOf = (op: DrawOp): Move | null => {
-      if (op.sample !== undefined || op.blend || layers.still(draw.page, op.layer)) return null
+      if (op.sample !== undefined || op.deep !== undefined) return null
+      if (op.blend || layers.still(draw.page, op.layer)) return null
       const rect = layers.rect(draw.page, op.layer)
       const m = op.matrix
       if (!rect || Math.abs(m[0] * m[3] - m[1] * m[2]) < 1e-6) return null

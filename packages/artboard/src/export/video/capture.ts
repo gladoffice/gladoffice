@@ -3,9 +3,9 @@
 // animated GIF export, Capture extent and scale): planned from the frames the export draws,
 // so a layer resting outside the page is captured where a move brings it in, a zoom is
 // captured at the scale it reaches, and a dive deeper than the pixel caps allow is captured
-// as the player shows it for those frames. Pure: the draw ops of each frame and the
-// layers' drawn boxes (layers.ts measures them on the rendered page).
-import { invert, type DrawOp, type LayerMeta, type Mat, type PageMeta } from './scene'
+// again for those frames, the part they show at their scale. Pure: the draw ops of each
+// frame and the layers' drawn boxes (layers.ts measures them on the rendered page).
+import { invert, type DeepPicture, type DrawOp, type Mat, type PageMeta } from './scene'
 
 export interface Rect {
   x: number
@@ -33,8 +33,8 @@ interface LayerCapture {
 
 interface CapturePlan {
   layers: LayerCapture[]
-  /** per layer, the frames it is captured as the player shows them (LayerMeta.sampled) */
-  deep: NonNullable<LayerMeta['sampled']>[]
+  /** per layer, the frames its picture is too coarse for, and theirs (LayerMeta.deep) */
+  deep: DeepPicture[][]
 }
 
 /** the draw ops of the page at one of the export's frame times (ms on the page's clock) */
@@ -131,7 +131,7 @@ export function planCapture(
   const regions: (Rect | null)[] = new Array(n).fill(null)
   const zoom: number[] = new Array(n).fill(1)
   /** per layer, the frames it is on screen: when, until when, its stretch and its op */
-  const shown: { from: number; to: number; z: number; sig: string }[][] = meta.layers.map(() => [])
+  const shown: { from: number; to: number; z: number; op: DrawOp }[][] = meta.layers.map(() => [])
   frames.forEach((f, k) => {
     const next = frames[k + 1]?.local
     const to = next ?? f.local + (k > 0 ? f.local - frames[k - 1]!.local : 1)
@@ -149,8 +149,7 @@ export function planCapture(
       // twice the output size, and never as the player shows it
       if (op.glyphs !== undefined) continue
       zoom[op.layer] = Math.max(zoom[op.layer]!, z)
-      const { layer: _, ...rest } = op
-      shown[op.layer]!.push({ from: f.local, to, z, sig: JSON.stringify(rest) })
+      shown[op.layer]!.push({ from: f.local, to, z, op })
     }
   })
   // never on screen as a picture: the part of it on the page, as before
@@ -179,35 +178,24 @@ export function planCapture(
     }
   }
   const deep = meta.layers.map((layer, i) => {
-    const out: NonNullable<LayerMeta['sampled']> = []
+    const out: DeepPicture[] = []
     // a clip's frames are its own; it is not captured again
     if (layer.media || layer.artwork) return out
-    const sharp = ks[i]! * SHARP
-    type Run = { from: number; to: number; sig: string; count: number }
-    let run: Run | null = null
-    const flush = () => {
-      if (!run) return
+    let held = ''
+    for (const { from, to, z, op } of shown[i]!) {
+      if (z <= ks[i]! * SHARP) continue
+      const rect = intersect(mapRect(invert(op.matrix), grow(page, OVERSCAN)), extents[i] ?? page)
+      if (!rect) continue
       const last = out.at(-1)
-      if (run.count > 1) out.push({ from: run.from, to: run.to, at: run.from })
-      else if (last && last.at === undefined && last.to === run.from) last.to = run.to
-      else out.push({ from: run.from, to: run.to })
-      run = null
-    }
-    for (const s of shown[i]!) {
-      if (s.z <= sharp) {
-        flush()
-        continue
+      const sig = JSON.stringify(op)
+      // while its whole frame state holds still, one picture serves
+      if (last?.to === from && sig === held) last.to = to
+      else {
+        const { boil, tint } = op
+        out.push({ from, to, rect, scale: scale * layerCap(rect, scale, z), boil, tint })
       }
-      const r = run as Run | null
-      if (r && r.to === s.from && r.sig === s.sig) {
-        r.to = s.to
-        r.count++
-      } else {
-        flush()
-        run = { from: s.from, to: s.to, sig: s.sig, count: 1 }
-      }
+      held = sig
     }
-    flush()
     return out
   })
   return {
