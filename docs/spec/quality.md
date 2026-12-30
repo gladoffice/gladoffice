@@ -2151,7 +2151,9 @@ byte for byte` (`packages/platform/tests/base64.test.ts`).
 - **Markup escaping has one helper.** Text written into HTML, SVG or XML, as element content
   or as a quoted attribute value, goes through `escapeMarkup` (`@gladoffice/platform/escape`):
   `&`, `<`, `>`, `"` and `'` become `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;` (the
-  numeric reference is valid in HTML and in XML alike, where `&apos;` is not HTML 4's). The
+  numeric reference is valid in HTML and in XML alike, where `&apos;` is not HTML 4's); a
+  control character XML cannot hold is left out, a page break (form feed) of a PDF's text
+  becomes a space (`escapeMarkup leaves out the control characters XML cannot hold`). The
   former copies differed and some left `"` alone, which let an attribute value end early.
   Escaping meant for another syntax stays where it is: CSS inside `<style>`, WebVTT cues
   (`@gladoffice/subtitles-core`) and Markdown. The CLI uses `escapeMarkup` too (its own

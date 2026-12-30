@@ -10,12 +10,13 @@ use std::io::{BufReader, Cursor, Read, Write};
 use std::path::Path;
 use std::sync::Arc;
 
-use calamine::{Data, Ods, Range, Reader, Sheets, Xls, Xlsb, Xlsx};
+use calamine::{Data, Ods, Range, Reader, Sheet, SheetVisible, Sheets, Xls, Xlsb, Xlsx};
 use quick_xml::events::Event;
 use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
 
 use super::convert_formula::{FormulaSource, excel_formula};
+use super::converted_names::ConvertedNames;
 use super::csv_import::escape_cell_text;
 use super::memory_files::{self as fs, File};
 use super::xls_arrays::{self, ArrayRange};
@@ -114,23 +115,32 @@ pub(crate) struct FormulaElements {
     source: FormulaSource,
     /// Each sheet's array-formula ranges (an .xls file's only; `xls_arrays.rs`).
     arrays: Vec<Vec<ArrayRange>>,
+    pub(crate) names: ConvertedNames,
 }
 
 impl FormulaElements {
     pub(crate) fn of(workbook: &Workbook, source: &Path) -> Self {
-        let (kind, arrays) = match workbook {
-            Sheets::Ods(_) => (FormulaSource::Ods, Vec::new()),
+        let (kind, (arrays, name_lengths)) = match workbook {
+            Sheets::Ods(_) => (FormulaSource::Ods, Default::default()),
             Sheets::Xls(_) => (
                 FormulaSource::Xls,
-                fs::read(source)
-                    .map_or_else(|_| Vec::new(), |file| xls_arrays::array_ranges(&file)),
+                fs::read(source).map_or_else(
+                    |_| Default::default(),
+                    |file| {
+                        (
+                            xls_arrays::array_ranges(&file),
+                            xls_arrays::name_lengths(&file),
+                        )
+                    },
+                ),
             ),
-            Sheets::Xlsb(_) => (FormulaSource::Xlsb, Vec::new()),
-            _ => (FormulaSource::Excel, Vec::new()),
+            Sheets::Xlsb(_) => (FormulaSource::Xlsb, Default::default()),
+            _ => (FormulaSource::Excel, Default::default()),
         };
         Self {
             source: kind,
             arrays,
+            names: ConvertedNames::of(kind, workbook.defined_names(), &name_lengths),
         }
     }
 
@@ -158,7 +168,7 @@ impl FormulaElements {
         let covering = xls_arrays::covering(ranges, &positions);
         cells
             .into_iter()
-            .filter(|(_, text)| !text.is_empty())
+            .filter(|(_, text)| !text.is_empty() && !self.names.is_lost_in(text))
             .filter_map(|(position, text)| {
                 let array = match covering.get(&position) {
                     Some(&(first, last)) if first == position => format!(
@@ -250,11 +260,30 @@ fn convert_by_cell(source: &Path, target: &Path) -> Result<(), SidecarError> {
             .map_err(|error| SidecarError::Workbook(format!("Sheet {name}: {error}")))?;
         sheet_xmls.push(worksheet_xml(&cells, elements.of_cells(index, formulas)));
     }
-    let sheets: Vec<SheetSpec> = names
-        .into_iter()
-        .map(|name| SheetSpec { name, state: None })
-        .collect();
-    write_package(target, &sheets, "", &sheet_xmls, &[], STYLES_XML, date1904)
+    write_package(
+        target,
+        &sheet_specs(workbook.sheets_metadata()),
+        &elements.names.xml,
+        &sheet_xmls,
+        &[],
+        STYLES_XML,
+        date1904,
+    )
+}
+
+/// The sheets of the copy; a hidden one stays hidden.
+pub(crate) fn sheet_specs(sheets: &[Sheet]) -> Vec<SheetSpec> {
+    sheets
+        .iter()
+        .map(|sheet| SheetSpec {
+            name: sheet.name.clone(),
+            state: match sheet.visible {
+                SheetVisible::Visible => None,
+                SheetVisible::Hidden => Some("hidden"),
+                SheetVisible::VeryHidden => Some("veryHidden"),
+            },
+        })
+        .collect()
 }
 
 /// A sheet's cells that hold a value, and its formulas.

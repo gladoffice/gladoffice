@@ -688,7 +688,8 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
 - **Ids kept and never reused** (trial 2026-12-11). A regenerated table keeps the id of
   its first paragraph, so a table op leaves the table's id as it was. A save never gives a
   new paragraph the id of a paragraph the opened file had (one the save removed, such as
-  the blocks a cover page replaced): an agent may still hold it. An id two paragraphs
+  the blocks a cover page replaced): an agent may still hold it. Its words count too, so a new
+  paragraph in the place of one an earlier save removed has another id. An id two paragraphs
   share (from the file, or a copied raw block) stays with the first; a save gives every
   later copy a new one. A new id is also none of the headers' and footers' paragraph ids
   (Word wants one id per paragraph in the whole file).

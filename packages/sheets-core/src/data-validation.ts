@@ -49,6 +49,12 @@ export function validationDate(serial: string, date1904: boolean): string {
   })
 }
 
+/** The one list of all cells of the rule: without `$` Excel reads it a row lower in each next cell. */
+function fixed(range: string): string {
+  const at = range.lastIndexOf('!') + 1
+  return range.slice(0, at) + range.slice(at).replace(/\$?([A-Z]+)\$?(\d+)/gi, '$$$1$$$2')
+}
+
 function criteria(rule: DvRule): Record<string, unknown> {
   switch (rule.kind) {
     case 'list':
@@ -58,7 +64,11 @@ function criteria(rule: DvRule): Record<string, unknown> {
         showDropDown: rule.showDropdown ?? true,
       }
     case 'listRef':
-      return { type: 'list', formula1: `=${rule.range}`, showDropDown: rule.showDropdown ?? true }
+      return {
+        type: 'list',
+        formula1: `=${fixed(rule.range)}`,
+        showDropDown: rule.showDropdown ?? true,
+      }
     case 'numberBetween':
       return {
         type: 'decimal',

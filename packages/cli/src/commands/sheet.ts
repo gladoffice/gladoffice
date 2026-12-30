@@ -60,7 +60,7 @@ export const sheetCommand: CommandDef = {
       description:
         'apply: JSON array of workbook DSL ops (the in-app propose_operations vocabulary; `gladoffice guide sheets`); "-" reads stdin',
     },
-    { name: 'dry-run', description: 'apply --ops: validate and print the plan without writing' },
+    { name: 'dry-run', description: 'apply: validate and print the plan without writing' },
     ...BATCH_OPTIONS,
     FINGERPRINT_OPTION,
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },

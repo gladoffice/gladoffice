@@ -12,6 +12,7 @@ import { commonEnds } from './glad/text-ends'
 export { commonEnds } from './glad/text-ends'
 import { withMasterFrames } from './glad/layout-frames'
 import { checkParts, typesUntouched } from './glad/save-check'
+import { inSection, withRelationshipPrefix } from './glad/new-parts'
 import { slideInOrder } from './glad/slide-order'
 import { scaleTableGrid } from './glad/table-scale'
 import { dropSlideFromCustomShows, parseCustomShows } from './custom-shows'
@@ -1456,7 +1457,7 @@ export function patchSlideXml(slide: Slide): string {
   }
   parts.push(slide.bodySuffix)
   const xml = parts.join('')
-  return xml === slide.originalXml ? xml : slideInOrder(xml)
+  return xml === slide.originalXml ? xml : withRelationshipPrefix(slideInOrder(xml))
 }
 
 /**
@@ -3354,16 +3355,10 @@ function registerNewSlide(opened: OpenedPptx, sourceIndex: number, newPath: stri
   const srcTag = srcRid
     ? new RegExp(`<p:sldId\\s[^>]*r:id="${srcRid}"[^>]*/>`).exec(pres)?.[0]
     : undefined
-  let nextPres = srcTag
+  const nextPres = srcTag
     ? pres.replace(srcTag, () => `${srcTag}${newSldId}`)
     : pres.replace('</p:sldIdLst>', () => `${newSldId}</p:sldIdLst>`)
-  const sourceId = /\sid="(\d+)"/.exec(srcTag ?? '')?.[1]
-  if (sourceId)
-    nextPres = nextPres.replace(
-      new RegExp(`<p14:sldId\\s[^>]*id="${sourceId}"[^>]*/>`),
-      (tag) => tag + `<p14:sldId id="${id}"/>`,
-    )
-  archive.entries.set(presPath, Buffer.from(nextPres, 'utf8'))
+  archive.entries.set(presPath, Buffer.from(inSection(nextPres, srcTag, id), 'utf8'))
 
   const slide = parseSlideFromArchive(
     archive,
@@ -3405,12 +3400,15 @@ export function duplicateSlide(
   const slide = registerNewSlide(opened, sourceIndex, newPath)
   if (!slide) return null
   if (opts?.clearText) {
-    for (const el of slide.elements) {
+    const clear = (el: SlideElement, group?: string) => {
+      if (el.type === 'group') for (const child of el.children) clear(child, group ?? el.id)
       if ((el.type === 'text' || el.type === 'shape') && (el as TextElement).text) {
         ;(el as TextElement).text!.paragraphs = [{ runs: [{ text: '' }] }]
-        el.dirty = true
+        if (group) patchGroupChildText(slide, group, el as TextElement)
+        else el.dirty = true
       }
     }
+    for (const el of slide.elements) clear(el)
   }
   return slide
 }

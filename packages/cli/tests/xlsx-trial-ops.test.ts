@@ -270,9 +270,9 @@ describe('sheet apply: the trial ops', () => {
     expect(xml).toContain('sheet="Expenses"')
     expect(xml).toContain('ref="A1:C4"')
     expect(await part(out, 'xl/worksheets/sheet2.xml')).toContain(
-      "<xm:f>'Cost centres'!A3:A4</xm:f>",
+      "<xm:f>'Cost centres'!$A$3:$A$4</xm:f>",
     )
-    expect(await part(out, 'xl/worksheets/sheet3.xml')).toContain('<xm:f>Expenses!B2:B4</xm:f>')
+    expect(await part(out, 'xl/worksheets/sheet3.xml')).toContain('<xm:f>Expenses!$B$2:$B$4</xm:f>')
 
     const clash = await apply(out, [{ ...PIVOT, sheet: 'Summary', targetCell: 'H20' }])
     expect(clash.code).toBe(1)

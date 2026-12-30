@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { strFromU8, unzipSync } from 'fflate'
 import {
   PLUGIN_CITATION_FIELD_RE,
   readPageColor,
@@ -69,8 +70,14 @@ export function checkDocument(doc: OpenDocument, info: DocInfo = {}): IssueDraft
   checkRefs(parsed, at, issues)
   checkToc(blocks, issues)
   checkInsideFields(doc, issues)
+  let present: ReadonlySet<string> | undefined
   for (const b of blocks) {
     if (b.brokenImage) {
+      present ??= presentTargets(doc.parsed.internal.originalBytes)
+      const xml = parsed.find((block) => block.docxIndex === b.docxIndex)?.originalXml
+      // an EMF needs a browser to draw it here; Word shows it
+      const ids = [...(xml ?? '').matchAll(/\br:(?:embed|link)="([^"]+)"/g)]
+      if (ids.length && ids.every(([, id]) => present!.has(id!))) continue
       issues.push(
         issue(
           'missing_image',
@@ -344,6 +351,27 @@ function fieldKeyword(xml: string | null | undefined): string {
   return /^\s*\\?\s*([A-Za-z]+)/.exec(instr)?.[1]?.toUpperCase() ?? ''
 }
 
+/** The relationships of the body whose part is in the file, or that lead out of it. */
+function presentTargets(docx: Uint8Array): ReadonlySet<string> {
+  const rels = 'word/_rels/document.xml.rels'
+  const names = new Set<string>()
+  const files = unzipSync(docx, {
+    filter: ({ name }) => {
+      names.add(name)
+      return name === rels
+    },
+  })
+  const present = new Set<string>()
+  for (const [tag] of strFromU8(files[rels] ?? new Uint8Array()).matchAll(
+    /<Relationship\s[^>]*>/g,
+  )) {
+    const [id, target] = ['Id', 'Target'].map((n) => new RegExp(`\\s${n}="([^"]*)"`).exec(tag)?.[1])
+    const path = target?.startsWith('/') ? target.slice(1) : `word/${target}`
+    if (id && (names.has(path) || tag.includes('TargetMode="External"'))) present.add(id)
+  }
+  return present
+}
+
 function checkRefs(parsed: Block[], at: (docxIndex: number) => number, issues: IssueDraft[]): void {
   const bookmarks = new Set<string>()
   for (const b of parsed) {
@@ -363,12 +391,12 @@ function checkRefs(parsed: Block[], at: (docxIndex: number) => number, issues: I
     for (const instr of fieldInstructions(xml)) {
       const ref = /^(REF|PAGEREF|NOTEREF)\s+"?([^\s"\\]+)/i.exec(instr)
       if (ref) targets.push({ kind: ref[1]!.toUpperCase(), name: ref[2]! })
-      const link = /^HYPERLINK\b[\s\S]*?\\l\s+"?([^\s"\\]+)/i.exec(instr)
+      // after an address, the place is in that file
+      const link = /^HYPERLINK\s+(?:\\[^l]\s+)*\\l\s+"?([^\s"\\]+)/i.exec(instr)
       if (link) targets.push({ kind: 'HYPERLINK', name: link[1]! })
     }
-    for (const m of xml.matchAll(/<w:hyperlink\b[^>]*\bw:anchor="([^"]+)"/g)) {
-      targets.push({ kind: 'hyperlink', name: m[1]! })
-    }
+    for (const m of xml.matchAll(/<w:hyperlink\b[^>]*\bw:anchor="([^"]+)"[^>]*/g))
+      if (!/\sr:id="[^"]/.test(m[0])) targets.push({ kind: 'hyperlink', name: m[1]! })
     for (const t of targets) {
       if (bookmarks.has(t.name) || seen.has(t.name)) continue
       seen.add(t.name)

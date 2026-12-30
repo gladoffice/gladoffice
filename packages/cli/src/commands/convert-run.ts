@@ -576,6 +576,13 @@ async function produce(
     try {
       const exported = documentHtml(doc, ctx.warn)
       const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
+      // a note's mark has an id
+      if (/<su[bp]>/.test(exported.html))
+        ctx.warn({
+          code: 'raised_text_flattened',
+          message: 'superscript and subscript have no Markdown form: 10² reads 102 there',
+          suggestion: 'convert to HTML when they matter',
+        })
       if (exported.skipped.images > 0) {
         ctx.warn({
           code: 'pictures_dropped',
@@ -670,4 +677,5 @@ export const CONVERT_WARNING_CODES = [
   'music_deviations',
   'password_removed',
   'pictures_dropped',
+  'raised_text_flattened',
 ] as const

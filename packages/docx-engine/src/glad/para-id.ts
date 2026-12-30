@@ -91,7 +91,9 @@ export async function nameParagraphs(
  * Gives every paragraph of the main document part that has no w14:paraId, or one an earlier
  * paragraph already has, a new one: 8 upper-case hex
  * digits, above 0 and below 0x80000000, unique among the part's ids and `reserved` (the
- * comments', headers' and footers'). Each is derived from the paragraph's place and XML, so a save is repeatable.
+ * comments', headers' and footers'). Each is derived from the paragraph's place and XML, so a save
+ * is repeatable, and other text in the place of a deleted paragraph gets another id than an agent
+ * may still hold for that one.
  */
 export async function assignParaIds(
   documentXml: string,
@@ -105,7 +107,7 @@ export async function assignParaIds(
   let missing = 0
   const kept = new Set<string>()
   // comments, CDATA and processing instructions are left as they are
-  const out = documentXml.replace(MARKUP, (tag) => {
+  const out = documentXml.replace(MARKUP, (tag, at: number) => {
     if (!tag.startsWith('<w:p')) return tag
     n++
     const own = /\sw14:paraId="([0-9A-Fa-f]{8})"/.exec(tag)
@@ -117,7 +119,10 @@ export async function assignParaIds(
     }
     if (own) tag = tag.replace(own[0], '')
     else missing++
-    let seed = `${n}|${tag}`
+    // a table is known by its first paragraph, so all its words count there
+    const before = documentXml.slice(documentXml.lastIndexOf('</w:p>', at) + 1, at)
+    const end = before.includes('<w:tbl>') ? '</w:tbl>' : '</w:p>'
+    let seed = `${n}|${tag}|${documentXml.slice(at, documentXml.indexOf(end, at))}`
     let id: string
     do {
       seed = sha256Hex(new TextEncoder().encode(seed))

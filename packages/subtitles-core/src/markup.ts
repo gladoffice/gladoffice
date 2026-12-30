@@ -102,7 +102,8 @@ function assToBasic(text: string, lost: Set<Loss>): string {
 }
 
 /** TTML's styled spans; other tags go */
-function ttmlToBasic(text: string, lost: Set<Loss>): string {
+function ttmlToBasic(source: string, lost: Set<Loss>): string {
+  const text = source.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_all, raw: string) => escapeCue(raw))
   const parts: { text: string; on: Set<Style> }[] = []
   const stack: Set<Style>[] = [new Set()]
   let last = 0

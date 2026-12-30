@@ -320,7 +320,10 @@ function insideFieldError(doc: OpenDocument, op: Record<string, unknown>): strin
  * one-op in-app batch says "op #0", and the app-only tools named as the CLI command.
  */
 function batchIndexOutput(output: string, index: number, name: string): string {
-  const said = outsideApp(output.replace(/\bop #0 /g, `op #${index} `), 'cli')
+  const said = outsideApp(output.replace(/\bop #0 /g, `op #${index} `), 'cli').replace(
+    /^Inserted (footnote|endnote) \S+ in block (\d+)\.$/,
+    'Inserted $1 in block $2; the save gives it its id, which readNotes tells.',
+  )
   // its answer names the ops for the matches that remain, and quotes no document text
   return /^find_?replace$/i.test(name) ? opNames(said) : said
 }

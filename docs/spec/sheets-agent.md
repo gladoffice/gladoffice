@@ -410,11 +410,20 @@ starts with` (app).
   In the CLI and MCP each cell goes whole, as in the grid's own Sort (the save's `sort-rows`): its
   format, its note and its link go with it, those of the file and those the batch gave before the
   sort. Validations, conditional formats and sparklines stay where they are, and so does a link over
-  several cells. The assistant's `sort_range` in the editor still moves values only. Acceptance
+  several cells. The link of a cell copied earlier in the batch goes along too. A `moveRange` or a
+  `copyRange` of everything whose cells have a validation or conditional format given earlier in
+  the batch, and whose target the rule does not cover, is refused with the way out (a later batch),
+  as the save would leave the rule behind. A rule given earlier reads the cells where a `moveRange`
+  puts them;
+  a validation cut at its first cell keeps each cell's own check. The assistant's `sort_range` in
+  the editor still moves values only. Acceptance
   (`packages/cli/tests/xlsx-moved-cells.test.ts`):
   `sortRange takes the formats of the cells along, also those the batch gave before it`,
   `sortRange takes notes and links along, and leaves rules where they are`,
   `sortRange and … go in one batch`,
+  `the link of a copied cell goes along when the copy is sorted`,
+  `cells with a validation or format of the same batch are not moved without it`,
+  `a validation of the batch cut at its first cell still checks each cell by its own`,
   `sortRange orders a sheet the same batch made and filled`.
 - **addImage** in the dock inserts a picture the user attached to the Send:
   `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
@@ -520,7 +529,9 @@ file could not hold, in words`).
 - **References to another sheet.** `addPivot.sourceRange` and a `listRef` data validation's
   `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`. The pivot reads its source from that
   sheet (a sheet named both ways must agree with the op's `sheet`); the list keeps the sheet in
-  its formula, quoted where Excel needs it (`'My Sheet'!A1:A5`). The sheet must exist (with
+  its formula, quoted where Excel needs it (`'My Sheet'!A1:A5`), and is written with `$`, for
+  without it Excel shifts the list a row in each next cell (`a dropdown from cells reads the same
+cells in every cell it is on`). The sheet must exist (with
   `did_you_mean` when it does not). A malformed reference is refused in words (`expected a cell
 or range such as A1:E10 or Sheet!A1:E10`), never with the pattern the check uses. One
   function does this for the CLI and the in-app agent (`resolveSheetRanges`,

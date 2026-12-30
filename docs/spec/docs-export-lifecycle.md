@@ -66,7 +66,11 @@ the style's, also after an edit and a save`).
 
 - Word lists in Markdown and HTML start at the item's counter, including after a paragraph.
   `a rewrite, split and join keep the list counting from five through Save As`,
-  `convert keeps a Word list start and continuation in Markdown and HTML`.
+  `convert keeps a Word list start and continuation in Markdown and HTML`. In HTML a list whose
+  number jumps on has it on the item (`<li value>`).
+- Superscript and subscript are `<sup>` and `<sub>` in HTML, in what an assistant reads and in what
+  it or `insertContent` writes. Markdown has neither: `convert` warns `raised_text_flattened`
+  (`Word to Markdown says that raised and lowered text becomes plain`).
 
 What the walk leaves out and keeps:
 

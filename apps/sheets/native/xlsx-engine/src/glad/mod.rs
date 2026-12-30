@@ -5,6 +5,7 @@ pub mod browser;
 pub(crate) mod chart_sheets;
 pub mod convert;
 pub(crate) mod convert_formula;
+pub(crate) mod converted_names;
 pub mod csv_import;
 pub(crate) mod display_forms;
 pub(crate) mod entry_scan;

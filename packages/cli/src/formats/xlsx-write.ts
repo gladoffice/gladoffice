@@ -84,6 +84,17 @@ function checkCellFields(input: CellInput, i: number): void {
       reason: 'invalid_argument',
     })
   }
+  // no date object here: its serial number depends on the workbook's date system
+  if (typeof input.value === 'object' && input.value !== null)
+    throw new CliError(
+      EXIT.usage,
+      `cells[${i}]: value must be text, a number, true, false or null, got ${JSON.stringify(input.value).slice(0, 80)}`,
+      undefined,
+      {
+        reason: 'invalid_argument',
+        suggestion: 'write a date as a formula, e.g. "=DATE(2026,1,15)", with style.numberFormat',
+      },
+    )
   if (input.style && typeof input.style === 'object') {
     const known = [...Object.keys(workbookStyleEditSchema.shape), ...FORMAT_ONLY_STYLE]
     for (const key of Object.keys(input.style))

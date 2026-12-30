@@ -360,6 +360,12 @@ describe('gladoffice docx (docs editor under jsdom)', () => {
     )
     const applied = await run(['docs', 'apply', copy, '--ops', ops, '--json'])
     expect(applied.code, applied.stdout).toBe(0)
+    // the save numbers notes in reading order: an id from before it could name another note
+    const said = (applied.json().detail.results as { output: string }[]).map((r) => r.output)
+    expect(said.filter((s) => /^Inserted (foot|end)note/.test(s))).toEqual([
+      expect.stringMatching(/^Inserted footnote in block \d+; the save gives it its id/),
+      expect.stringMatching(/^Inserted endnote in block \d+; the save gives it its id/),
+    ])
     if (process.env.W5_KEEP)
       writeFileSync(join(process.env.W5_KEEP, 'fields.docx'), readFileSync(copy))
 

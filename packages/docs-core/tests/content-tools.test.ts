@@ -23,6 +23,24 @@ it('non-string html leaves the document intact', async () => {
   editor.destroy()
 })
 
+it('a raised character given in a selection keeps its font and leaves the words beside it', async () => {
+  const editor = new Editor({
+    extensions: editorExtensions,
+    content:
+      '<p>10<span style="font-family: Arial; font-size: 16pt; vertical-align: super">2</span> m</p>',
+  })
+  editor.commands.setTextSelection({ from: 3, to: 6 })
+  const input = { html: '<sup>3</sup> km' }
+  const result = await executeTool(editor, { id: 'edit', name: 'replace_selection', input }, ids)
+  expect(result.isError).toBeFalsy()
+  const words = editor.getJSON().content![0]!.content!.slice(1)
+  const style = (i: number) => words[i]!.marks?.find((m) => m.type === 'docTextStyle')?.attrs
+  expect(words).toMatchObject([{ text: '3' }, { text: ' km' }])
+  expect(style(0)).toMatchObject({ vertAlign: 'superscript', sizeHalfPoints: 32 })
+  expect(style(1)).toMatchObject({ vertAlign: null, sizeHalfPoints: 32 })
+  editor.destroy()
+})
+
 it('insertions reject a missing block without appending', async () => {
   for (const content of ['<p>First</p>', '<p></p>']) {
     const editor = new Editor({ extensions: editorExtensions, content })

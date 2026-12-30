@@ -320,7 +320,8 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   takes the same text. Until 2026-12-11 the bookmark was written empty, before the
   paragraph's text, and a cross-reference went blank when Word updated its fields. `docs
 check` finds a bookmark in a caption kept as a passthrough block by its original XML
-  (it reported `broken_ref` for it). Acceptance
+  (it reported `broken_ref` for it). A HYPERLINK to a place on a web site refers to no bookmark of the file, and
+  an EMF or WMF picture that cannot be drawn is not a missing one. Acceptance
   (`packages/docx-engine/tests/glad/caption-bookmarks.test.ts`): `a bookmark encloses its
 paragraph's runs`, `a caption's bookmark encloses its label and number`, `Word's _Toc
 bookmark encloses the whole caption`, `a hidden SEQ does not end a bookmark`, `a caption's
@@ -399,7 +400,8 @@ guide's `references` group: `updateToc`, `listSources`, `addSource`, `insertCita
 {term, blockIndex, afterText?}` and `insertIndex {afterBlockIndex?}` run
 `executeReferenceTool` (docs-core `ai/reference-tools.ts`, with the ribbon commands in
 `editor/references.ts`); a block position takes the place of the selection (a citation or
-an index entry goes after `afterText`, else at the block end; the bibliography and the
+an index entry goes after `afterText`, which never runs over from one table cell or paragraph into
+the next, else at the block end; the bibliography and the
 index after the block, else at the document end). The CLI lays out no pages: `updateToc` and `insertIndex` leave
 the page numbers empty in fields marked dirty, which Word fills when it opens the file.
 New sources are saved in the file's `b:Sources` part. `listSources` answers the tags as

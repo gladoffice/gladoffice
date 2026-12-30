@@ -6,6 +6,26 @@ import { expect, it } from 'vitest'
 import { exportAbc, importAbc } from '../src/interchange/abc'
 import { newScore, type NoteEvent } from '../src/model'
 
+it('chord symbols with a ninth or a double sharp come back as chords', () => {
+  for (const symbol of ['F6/9', 'A#7/C##']) {
+    const doc = newScore()
+    doc.sections[0]!.bars[0]!.chords = [{ beat: 1, symbol }]
+    const back = importAbc(exportAbc(doc).text).doc
+    expect(back.sections[0]!.bars[0]!.chords).toEqual([{ beat: 1, symbol }])
+  }
+})
+
+it('ABC names the accents and dynamics of grace notes it leaves out', () => {
+  const doc = newScore()
+  const track = doc.tracks[0]!.id
+  const grace: NoteEvent = { pitch: 62, dur: { base: 8 }, grace: 'acciaccatura', art: ['accent'] }
+  doc.sections[0]!.bars[0]!.notes = { [track]: [grace, { pitch: 60, dur: { base: 1 } }] }
+  const said = () => exportAbc(doc).report.map((note) => note.what)
+  expect(said()).toContain('accents and dynamics of grace notes')
+  delete grace.art
+  expect(said()).not.toContain('accents and dynamics of grace notes')
+})
+
 const KEYS: Record<string, number> = { C: 0, G: 1, D: 2, E: 4, F: -1, Eb: -3, Ab: -4 }
 const SCALE = [0, 2, 4, 5, 7, 9, 11]
 const ALTERS: Record<string, number> = { '^': 1, '^^': 2, _: -1, __: -2, '=': 0 }
