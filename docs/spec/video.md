@@ -739,6 +739,9 @@ then`). From the count-in's end until the take is added, offered or dropped the 
     overlap that span, a confirmation asks first (Cancel, Replace); Cancel adds nothing.
     Clip and captions are one undo step. A refusal (the 30-minute end, over 50 MB) is
     said in a toast. Pure part: `video/narration.ts` `addNarration`.
+- **Right-to-left interface:** the rows and their names stay left to right, as time runs; the
+  popovers opened from them follow the interface. Test (`e2e/web/rtl-time.spec.ts`):
+  `the video timeline keeps its playhead and scene span at their times in the Arabic interface`.
 - **Playhead and preview:** a click or drag on the ruler moves the playhead; the canvas
   area shows the frame at that time on a preview stage over the editing canvas (the show's
   renderer and the player's `seek`, the same frames the export draws, except that an empty

@@ -787,6 +787,7 @@
     border-bottom: 1px solid var(--border);
   }
   .au-ruler canvas {
+    direction: ltr;
     display: block;
     width: 100%;
     height: 24px;
@@ -798,7 +799,9 @@
     display: flex;
     flex-direction: column;
   }
+  /* time runs left to right in every language: a right-to-left box scrolls from 0 down */
   .au-hscroll {
+    direction: ltr;
     flex: 1;
     min-width: 0;
     overflow-x: auto;
