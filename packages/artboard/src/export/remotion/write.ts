@@ -9,6 +9,7 @@ import { strToU8, zipSync } from 'fflate'
 import type { ArtboardDocument, CanvasElement, Page } from '../../types'
 import { forEachElement } from '../../utils/pages'
 import { clipSettings } from '../../video/model'
+import type { DuckPoints } from '../../video/duck'
 import { extractAssets } from '../html/assets'
 import { planVideo, pageTexts, type PlannedPage } from '../video/plan'
 import { captionPage } from '../video/captions'
@@ -103,6 +104,14 @@ function volumeExpr(
   if (kept.length < 2) return volume === 1 ? undefined : String(volume)
   const r = (n: number) => Math.round(n * 1000) / 1000
   return `interpolate(frame, [${kept.map((p) => p[0]).join(', ')}], [${kept.map((p) => r(p[1])).join(', ')}], CLAMP)`
+}
+
+/** a music clip's gain under the voice as a JS expression; a jump takes one frame */
+function duckExpr(points: DuckPoints): string {
+  const at: number[] = []
+  for (const [ms] of points) at.push(Math.max(frames(ms), (at.at(-1) ?? -Infinity) + 1))
+  const gains = points.map(([, g]) => Math.round(g * 1000) / 1000)
+  return `interpolate(frame, [${at.join(', ')}], [${gains.join(', ')}], CLAMP)`
 }
 
 /** a JSX attribute list from name → expression (undefined: left out; `true`: bare) */
@@ -366,17 +375,19 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
     const length = s.duration !== undefined ? frames(s.duration) : undefined
     if (length !== undefined && length < 1) continue
     if (start >= total) continue
+    const volume = volumeExpr(
+      s.volume ?? 1,
+      start,
+      length !== undefined ? start + length : undefined,
+      s.fadeIn,
+      s.fadeOut,
+    )
+    const duck = s.duck && duckExpr(s.duck)
     const attrs = props({
       src: `staticFile(${str(s.src)})`,
       trimBefore: s.offset ? String(frames(s.offset)) : undefined,
       playbackRate: s.rate ? String(s.rate) : undefined,
-      volume: volumeExpr(
-        s.volume ?? 1,
-        start,
-        length !== undefined ? start + length : undefined,
-        s.fadeIn,
-        s.fadeOut,
-      ),
+      volume: volume && duck ? `${volume} * ${duck}` : (duck ?? volume),
       loop: s.loop ? true : undefined,
     })
     sequences.push(

@@ -1009,7 +1009,10 @@ keeps that time, also when played faster`, same file); then mixed (`export/video
 duck`, multiplied in `mixWindow`) and by the preview (a second gain node per music clip,
   scheduled with the same points). Only the music lane ducks (`duck` on another lane is
   dropped). Without a clip on the Voice lane there is nothing to duck under, so a film with
-  no voice mixes as before.
+  no voice mixes as before. The Remotion project writes the envelope into the clip's volume
+  (`music ducks under the voice in the project`, `export/remotion/write.test.ts`); HyperFrames
+  has no volume over time, so its export names the clip as left out (`a music clip that ducks is
+named, as HyperFrames cannot carry it`, `export/hyperframes/write.test.ts`).
 - **Loudness** (video gaps item 8). `film.loudness` (`setFilm {loudness}`, LUFS, -24 to
   -10; absent: off; the guide recommends -14, the platforms' level) normalises the whole
   export's mix: the mix is measured (ITU-R BS.1770-4 integrated loudness, K-weighted and
