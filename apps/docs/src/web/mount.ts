@@ -522,13 +522,17 @@ export async function mountEditor(
       pickComparisonFile: comparison.pick,
       pickImage: common.pickImageData,
       saveImageAs: common.saveImageAs,
-      async copyImageToClipboard(src: string) {
+      async copyImageToClipboard(src: string, html: string) {
         try {
           if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined')
             throw new Error('Image clipboard unavailable')
           const { bytes, mime } = await readImageBytes(src)
           const blob = new Blob([exactBuffer(bytes)], { type: mime })
-          await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })])
+          // the bitmap for other programs, the HTML for a paste in Docs
+          const markup = new Blob([html], { type: 'text/html' })
+          await navigator.clipboard.write([
+            new ClipboardItem({ [blob.type]: blob, 'text/html': markup }),
+          ])
           return true
         } catch {
           return false

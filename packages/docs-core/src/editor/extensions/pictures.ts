@@ -97,6 +97,12 @@ export function pictureFilterCss(fx: ImageEffects | null | undefined): string {
   return fns.length ? `filter:${fns.join(' ')}` : ''
 }
 
+/** what a picture may carry beside its size, alignment and wrap (paste-picture.ts reads it) */
+const PLACE_AND_LOOK = [
+  ...['imageCrop', 'imageRotDeg', 'imageFlipH', 'imageFlipV', 'imageOffsetXEmu'],
+  ...['imageOffsetYEmu', 'imageRelH', 'imageRelV', 'imagePosH', 'imagePosV'],
+]
+
 export const imageMetaJson = (attrs: Record<string, unknown>): string =>
   JSON.stringify({
     imageWidthPx: attrs.imageWidthPx ?? null,
@@ -107,6 +113,7 @@ export const imageMetaJson = (attrs: Record<string, unknown>): string =>
     ...(attrs.model3d ? { model3d: attrs.model3d } : {}),
     // an SVG picture shows its SVG: the PNG fallback travels beside it (docs-insert-ui.md, SVG pictures)
     ...(attrs.imageSvg ? { imageSvg: attrs.imageSvg, imagePng: attrs.imageDataUrl } : {}),
+    ...Object.fromEntries(PLACE_AND_LOOK.flatMap((key) => (attrs[key] ? [[key, attrs[key]]] : []))),
   })
 
 export const ImageCopyExtension = Extension.create({
@@ -144,9 +151,12 @@ export const ImageCopyExtension = Extension.create({
           return false
         }
       }
-      const write = docsHost(this.editor).copyImageToClipboard?.(dataUrl, imageMetaJson(node.attrs))
+      const { copyImageToClipboard } = docsHost(this.editor)
       // no bridge: keep the default HTML-only copy instead of an empty clipboard
-      if (!write) return false
+      if (!copyImageToClipboard) return false
+      const { dom } = view.serializeForClipboard(sel.content())
+      dom.querySelector('img')?.setAttribute('src', dataUrl)
+      const write = copyImageToClipboard(dataUrl, dom.innerHTML)
       event.preventDefault()
       // cut deletes only AFTER the clipboard write is confirmed, and only if
       // the same picture is still selected — a failed write must not lose data

@@ -268,11 +268,13 @@ it('Docs native image clipboard copies embedded data without fetching it', async
   const view = await nativeEntry()
   const document = view.editor.state.doc
   const history = undoDepth(view.editor.state)
-  expect(await view.api.copyImageToClipboard!(dataUrl)).toBe(true)
+  expect(await view.api.copyImageToClipboard!(dataUrl, '<p>Picture</p>')).toBe(true)
   expect(write).toHaveBeenCalledOnce()
   const item = write.mock.calls[0][0][0]
-  expect(item.types).toEqual(['image/png'])
+  expect(item.types).toEqual(['image/png', 'text/html'])
   expect(await blobBytes(await item.getType('image/png'))).toEqual(bytes)
+  const html = await blobBytes(await item.getType('text/html'))
+  expect(new TextDecoder().decode(html)).toBe('<p>Picture</p>')
   expect(fetch).not.toHaveBeenCalled()
   expect(view.editor.state.doc).toBe(document)
   expect(undoDepth(view.editor.state)).toBe(history)
@@ -286,7 +288,7 @@ it.each(['unavailable', 'write rejected'] as const)(
     })
     clipboard(failure === 'unavailable' ? undefined : write)
     const view = await nativeEntry()
-    expect(await view.api.copyImageToClipboard!(dataUrl)).toBe(false)
+    expect(await view.api.copyImageToClipboard!(dataUrl, '')).toBe(false)
     expect(write).toHaveBeenCalledTimes(failure === 'unavailable' ? 0 : 1)
     expect(fetch).not.toHaveBeenCalled()
   },

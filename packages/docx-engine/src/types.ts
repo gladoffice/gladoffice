@@ -2311,6 +2311,8 @@ export interface NewImage {
   /** mirror flips (a:xfrm flipH/flipV) */
   flipH?: boolean
   flipV?: boolean
+  /** source crop (a:srcRect) as fractions of the picture */
+  crop?: { l: number; t: number; r: number; b: number }
 }
 
 export type BlockType = 'paragraph' | 'heading' | 'listItem' | 'table' | 'image' | 'passthrough'
