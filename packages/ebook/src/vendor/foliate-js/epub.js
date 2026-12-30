@@ -820,6 +820,10 @@ class Loader {
                 item.mediaType = MIME.HTML
                 doc = new DOMParser().parseFromString(str, item.mediaType)
             }
+            // none of these loads (../foliate.ts), and Trusted Types throw when their address is set
+            for (const el of doc.querySelectorAll('script')) el.remove()
+            for (const el of doc.querySelectorAll('object, embed'))
+                for (const attr of ['data', 'src']) el.removeAttribute(attr)
             // replace hrefs in XML processing instructions
             // this is mainly for SVGs that use xml-stylesheet
             if ([MIME.XHTML, MIME.SVG].includes(item.mediaType)) {

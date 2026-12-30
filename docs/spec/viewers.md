@@ -429,6 +429,10 @@ closes the side panel and the appearance, so a phone gets its page back`).
   Selecting text offers Highlight and Add note (in the footer row, so the page never
   reflows under a selection; the viewer also reads the selection from outside the page,
   because WebKit runs no listener inside a frame sandboxed without scripts); a bookmark button marks the current page.
+- An EPUB page loses its scripts, and its objects and embeds their address, as it is read
+  (2026-12-30). None of them loads, but foliate-js sets each resource's address anew, Trusted
+  Types refuse a remote one there, and the chapter stayed blank (tests: `an EPUB page loses its scripts and the addresses of objects before any is set anew`,
+  and the web audit waits for the hostile chapter's heading).
 - A book page loads no frame (2026-11-23 audit): before a section becomes a blob page, its
   `<iframe>`, `<frame>`, `<frameset>`, `<object>`, `<embed>` and `<portal>` tags are
   renamed (`gladoffice-blocked-…`, so the page stays well formed) and an (X)HTML page gets

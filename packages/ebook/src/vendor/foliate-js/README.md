@@ -26,6 +26,8 @@ Modifications (GladOffice, 2026-11-11):
 - `view.js` (2026-11-13): a MOBI's font records inflate with our capped zlib
   (`src/unzlib.ts`, at most 32 MB) instead of fflate's `unzlibSync`, which grows without
   end (security review).
+- `epub.js` (2026-12-30): a page loses its scripts and the addresses of its objects and embeds
+  as it is read; Trusted Types refuse a remote address set there, which left the page blank.
 - `comic-book.js` (2026-11-12): a comic's pages are told by their extension in any case
   (`PAGE01.JPG`, `.Png`); upstream compares lower-case extensions only.
 - `mobi.js` (2026-12-17): an old MOBI's (`MOBI6`) pages go through a `transformTarget`
