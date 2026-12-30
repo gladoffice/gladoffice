@@ -392,7 +392,9 @@ export function fieldRuns(doc: PmNode): FieldRun[] {
   doc.descendants((node, pos) => {
     const empty = !node.isText
     const own = fieldMarks(node)
-    const marks = empty && own.length ? [...inheritedMarks(doc, pos), ...own] : own
+    // a w:fldSimple without a result has no run, so no format of its own
+    const plain = empty && own.length && !keptRun(node.attrs).fldFormat
+    const marks = plain ? [...inheritedMarks(doc, pos), ...own] : own
     const instr = marks.find((m) => m.type.name === 'instrField')
     const ref = marks.find((m) => m.type.name === 'refField')
     const mark = instr ?? ref
