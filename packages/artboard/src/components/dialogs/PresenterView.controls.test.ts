@@ -116,6 +116,23 @@ describe('presenter view controls', () => {
     ui.customShow = null
   })
 
+  it('Tab on the audience page never reaches the editor behind it', async () => {
+    const behind = document.body.appendChild(document.createElement('button'))
+    await start()
+    const tab = () => {
+      const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+      behind.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    // nothing to stop on while the presenter window is open
+    expect(tab()).toBe(true)
+    presenter.dispatchEvent(new Event('pagehide'))
+    await settle()
+    behind.focus()
+    expect(tab()).toBe(true)
+    expect(document.activeElement).toBe(reopen())
+  })
+
   it('Previous page and Next page move both windows', async () => {
     await start()
     expect(byLabel('Previous page').disabled).toBe(true)

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
   import { ChevronLeft, ChevronRight, Volume2, VolumeOff, X } from 'lucide'
@@ -357,6 +358,8 @@
       if (end) exit()
     }
     const onKey = (e: KeyboardEvent) => {
+      // never on to the editor behind the show; an open menu has its own Tab
+      if (!menu && root) wrapTab(root, e)
       // a key typed into a number input on the slide is the input's
       if (fieldKey(e)) return
       if (menu || grid) {
