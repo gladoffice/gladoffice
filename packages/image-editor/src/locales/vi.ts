@@ -451,9 +451,8 @@ export default {
   makeShape: 'Tạo hình dạng',
   documentInfo: 'Thông tin tài liệu',
   pngTextDamaged: 'Chưa lưu ảnh vì siêu dữ liệu văn bản hoặc cấu trúc tệp PNG bị hỏng ({chunk}).',
-  // English until translated
   savedTextShadow:
-    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
+    'Các văn bản này sẽ mất bóng đổ khi được chỉnh sửa trong tệp PSD mở lại: {layers}',
   autoTone: 'Tự động chỉnh tông màu',
   autoColor: 'Tự động chỉnh màu',
   autoEnhance: 'Tự động cải thiện ảnh…',

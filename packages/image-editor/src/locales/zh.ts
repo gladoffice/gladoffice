@@ -451,9 +451,7 @@ export default {
   makeShape: '创建形状',
   documentInfo: '文档信息',
   pngTextDamaged: '图片未保存：PNG文本或文件结构已损坏（{chunk}）。',
-  // English until translated
-  savedTextShadow:
-    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
+  savedTextShadow: '在重新打开的PSD中编辑以下文字时，其投影会丢失：{layers}',
   autoTone: '自动色调',
   autoColor: '自动颜色',
   autoEnhance: '自动增强…',

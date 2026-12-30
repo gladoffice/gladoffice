@@ -453,9 +453,7 @@ export default {
   documentInfo: 'Informace o dokumentu',
   pngTextDamaged:
     'Obrázek nebyl uložen, protože text nebo struktura souboru PNG jsou poškozené ({chunk}).',
-  // English until translated
-  savedTextShadow:
-    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
+  savedTextShadow: 'Tyto texty po úpravě ve znovu otevřeném PSD přijdou o stín: {layers}',
   autoTone: 'Automatická úprava tónů',
   autoColor: 'Automatická úprava barev',
   autoEnhance: 'Automatické vylepšení…',

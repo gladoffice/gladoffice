@@ -2930,7 +2930,8 @@ export default {
   'Remove Living Photo': '動く写真の効果を削除',
   Horizon: '水平線',
   'Sun|Living Photo': '太陽',
-  'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
+  'Light fields are shown still in the video.':
+    '光の軌跡は、ビデオ内では静止画として表示されます。',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'このブラウザーではWebGLが使えないため、動く写真は静止画として表示されます。',
   'No subject was found next to the water or the sky.':

@@ -2986,7 +2986,8 @@ export default {
   'Remove Living Photo': 'Bewegtes Foto entfernen',
   Horizon: 'Horizont',
   'Sun|Living Photo': 'Sonne',
-  'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
+  'Light fields are shown still in the video.':
+    'Lichtfelder werden im Video als Standbild angezeigt.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Bewegte Fotos werden als Standbilder angezeigt, da dieser Browser sie ohne WebGL nicht animieren kann.',
   'No subject was found next to the water or the sky.':

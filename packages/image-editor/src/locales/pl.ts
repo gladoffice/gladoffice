@@ -454,9 +454,7 @@ export default {
   makeShape: 'Utwórz kształt',
   documentInfo: 'Informacje o dokumencie',
   pngTextDamaged: 'Nie zapisano obrazu: jego tekst lub struktura PNG są uszkodzone ({chunk}).',
-  // English until translated
-  savedTextShadow:
-    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
+  savedTextShadow: 'Te teksty stracą cień po edycji w ponownie otwartym pliku PSD: {layers}',
   autoTone: 'Automatyczna korekta tonacji',
   autoColor: 'Automatyczna korekta kolorów',
   autoEnhance: 'Automatyczne ulepszanie…',

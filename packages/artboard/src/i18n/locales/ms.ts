@@ -2977,7 +2977,7 @@ export default {
   'Remove Living Photo': 'Buang kesan Foto Hidup',
   Horizon: 'Ufuk',
   'Sun|Living Photo': 'Matahari',
-  'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
+  'Light fields are shown still in the video.': 'Jejak cahaya dipaparkan pegun dalam video.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Foto hidup dipaparkan sebagai imej pegun kerana pelayar ini tidak dapat menganimasikannya tanpa WebGL.',
   'No subject was found next to the water or the sky.':

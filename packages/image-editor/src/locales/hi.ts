@@ -454,9 +454,7 @@ export default {
   makeShape: 'आकृति बनाएँ',
   documentInfo: 'दस्तावेज़ की जानकारी',
   pngTextDamaged: 'तस्वीर सहेजी नहीं गई: उसके PNG टेक्स्ट या संरचना में खराबी है ({chunk})।',
-  // English until translated
-  savedTextShadow:
-    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
+  savedTextShadow: 'दोबारा खोली गई PSD में संपादित करने पर इन टेक्स्ट का शैडो हट जाएगा: {layers}',
   autoTone: 'ऑटो टोन',
   autoColor: 'ऑटो कलर',
   autoEnhance: 'ऑटो सुधार…',

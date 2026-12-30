@@ -451,9 +451,7 @@ export default {
   makeShape: 'สร้างรูปร่าง',
   documentInfo: 'ข้อมูลเอกสาร',
   pngTextDamaged: 'ไม่ได้บันทึกรูปภาพ เพราะข้อความหรือโครงสร้าง PNG เสียหาย ({chunk})',
-  // English until translated
-  savedTextShadow:
-    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
+  savedTextShadow: 'ข้อความเหล่านี้จะไม่มีเงาเมื่อแก้ไขใน PSD ที่เปิดขึ้นใหม่: {layers}',
   autoTone: 'ปรับโทนอัตโนมัติ',
   autoColor: 'ปรับสีอัตโนมัติ',
   autoEnhance: 'ปรับปรุงภาพอัตโนมัติ…',

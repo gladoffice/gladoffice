@@ -455,9 +455,8 @@ export default {
   documentInfo: 'Documentinformatie',
   pngTextDamaged:
     'De afbeelding is niet opgeslagen: de tekst of de structuur van het PNG-bestand is beschadigd ({chunk}).',
-  // English until translated
   savedTextShadow:
-    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
+    'Deze teksten verliezen hun schaduw wanneer ze in de opnieuw geopende PSD worden bewerkt: {layers}',
   autoTone: 'Automatische tooncorrectie',
   autoColor: 'Automatische kleurcorrectie',
   autoEnhance: 'Automatisch verbeteren…',

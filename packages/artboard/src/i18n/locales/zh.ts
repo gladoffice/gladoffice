@@ -2831,7 +2831,7 @@ export default {
   'Remove Living Photo': '移除动态照片效果',
   Horizon: '地平线',
   'Sun|Living Photo': '太阳',
-  'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
+  'Light fields are shown still in the video.': '光场在视频中以静态形式显示。',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     '此浏览器不支持WebGL，无法渲染动态照片，将显示为静态图片。',
   'No subject was found next to the water or the sky.': '水面或天空旁未找到主体。',

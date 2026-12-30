@@ -2968,7 +2968,7 @@ export default {
   'Remove Living Photo': 'Hapus efek foto hidup',
   Horizon: 'Cakrawala',
   'Sun|Living Photo': 'Matahari',
-  'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
+  'Light fields are shown still in the video.': 'Jejak cahaya ditampilkan diam di dalam video.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Foto hidup ditampilkan sebagai gambar diam karena peramban ini tidak mendukung WebGL untuk merender animasinya.',
   'No subject was found next to the water or the sky.':

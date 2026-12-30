@@ -452,9 +452,8 @@ export default {
   makeShape: 'Cipta bentuk',
   documentInfo: 'Maklumat dokumen',
   pngTextDamaged: 'Imej tidak disimpan kerana teks atau struktur fail PNG rosak ({chunk}).',
-  // English until translated
   savedTextShadow:
-    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
+    'Teks ini akan kehilangan bayangnya apabila diedit dalam PSD yang dibuka semula: {layers}',
   autoTone: 'Tona automatik',
   autoColor: 'Warna automatik',
   autoEnhance: 'Penambahbaikan automatik…',

@@ -2971,7 +2971,8 @@ export default {
   'Remove Living Photo': 'Effect Levende foto verwijderen',
   Horizon: 'Horizon',
   'Sun|Living Photo': 'Zon',
-  'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
+  'Light fields are shown still in the video.':
+    'Lichtvelden worden in de video stilstaand weergegeven.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     "Levende foto's worden als stilstaand beeld getoond: deze browser kan ze niet weergeven zonder WebGL.",
   'No subject was found next to the water or the sky.':

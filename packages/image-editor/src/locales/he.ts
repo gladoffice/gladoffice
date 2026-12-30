@@ -451,9 +451,7 @@ export default {
   makeShape: 'יצירת צורה',
   documentInfo: 'פרטי המסמך',
   pngTextDamaged: 'התמונה לא נשמרה: הטקסט או המבנה של קובץ ה-PNG פגומים ({chunk}).',
-  // English until translated
-  savedTextShadow:
-    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
+  savedTextShadow: 'הטקסטים הבאים יאבדו את הצל כשיערכו אותם בקובץ ה-PSD שנפתח מחדש: {layers}',
   autoTone: 'איזון בהירות אוטומטי',
   autoColor: 'איזון צבע אוטומטי',
   autoEnhance: 'שיפור אוטומטי…',

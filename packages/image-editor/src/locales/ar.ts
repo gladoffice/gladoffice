@@ -452,9 +452,7 @@ export default {
   makeShape: 'إنشاء شكل',
   documentInfo: 'معلومات المستند',
   pngTextDamaged: 'لم تُحفظ الصورة بسبب تلف النص أو بنية ملف PNG ({chunk}).',
-  // English until translated
-  savedTextShadow:
-    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
+  savedTextShadow: 'ستفقد هذه النصوص ظلها عند تعديلها في ملف PSD بعد إعادة فتحه: {layers}',
   autoTone: 'ضبط الدرجات تلقائيا',
   autoColor: 'ضبط الألوان تلقائيا',
   autoEnhance: 'تحسين تلقائي…',

@@ -451,9 +451,7 @@ export default {
   makeShape: '도형 만들기',
   documentInfo: '문서 정보',
   pngTextDamaged: 'PNG 텍스트 또는 구조가 손상되어 이미지를 저장하지 않았습니다({chunk}).',
-  // English until translated
-  savedTextShadow:
-    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
+  savedTextShadow: '다음 텍스트는 다시 연 PSD에서 편집하면 그림자가 사라집니다: {layers}',
   autoTone: '자동 톤 조정',
   autoColor: '자동 색상 조정',
   autoEnhance: '자동 보정…',
