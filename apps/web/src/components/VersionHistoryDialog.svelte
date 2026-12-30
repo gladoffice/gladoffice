@@ -70,13 +70,14 @@
       if (!rows) notifyFailed(error)
     })
     if (!versions) return rows ?? []
-    // a document git ignores (since its last version there, or always) keeps local ones
-    const last = versions[0]?.time ?? -Infinity
-    const local = (await localVersions(open)).filter((entry) => entry.savedAt > last)
+    // since the folder's history began, a local version is one git did not take (a merge, an
+    // ignore rule…); older ones gave way to the folder's
+    const first = versions.at(-1)?.time ?? -Infinity
+    const local = (await localVersions(open)).filter((entry) => entry.savedAt > first)
     return [
       ...localRows(local),
       ...versions.map((version) => ({ id: version.id, time: version.time, git: version })),
-    ]
+    ].sort((a, b) => b.time - a.time)
   }
 
   function show(open: Tab, list: Row[]): void {

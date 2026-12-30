@@ -840,6 +840,8 @@ export default {
     'В «{name}» есть большой файл ({size}). При каждом изменении в истории сохраняется полная копия, поэтому размер папки каждый раз увеличивается на эту величину.',
   gitIgnoresDocument:
     'Git игнорирует «{path}», поэтому версии «{name}» хранятся на этом устройстве, а не в истории папки.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Сохранить с заметкой…',
   saveWithNote: 'Сохранить с заметкой',
   saveNote: 'Заметка',

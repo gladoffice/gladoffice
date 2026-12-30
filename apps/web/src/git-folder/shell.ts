@@ -99,12 +99,15 @@ export const askSaveNote = (value = ''): Promise<string | undefined> =>
 /** The file the native side says git ignores (`not_ignored`, git_repo.rs), when that is why. */
 const gitIgnores = (reason: string) => /git ignores (.+), so GladOffice keeps/s.exec(reason)?.[1]
 
-/** The ignored document each tab was told of: it stays so, and a notice at every save nags. */
-const toldIgnored = new WeakMap<Tab, string>()
+/**
+ * Why each tab's last save made no version, once told: a merge or an ignore rule lasts for many
+ * saves, and a notice at every one nags.
+ */
+const toldUnkept = new WeakMap<Tab, string>()
 
 /**
  * After a save: its version, with a notice when it failed; the save has succeeded anyway.
- * `keepLocal` keeps a local version, called when git ignores the document.
+ * `keepLocal` keeps a local version, called when the folder's history got none.
  */
 export function commitTabSave(
   tab: Tab,
@@ -134,21 +137,23 @@ export function commitTabSave(
           { stay: true },
         ),
     })
-    toldIgnored.delete(tab)
+    toldUnkept.delete(tab)
     return version
   }).catch((error: unknown) => {
     const { name } = saved
-    const ignored = gitIgnores(messageForError(error))
-    if (ignored === undefined) {
-      notify(() => t('versionKeepFailed', { name, error: messageForError(error) }), true)
+    const reason = messageForError(error)
+    const ignored = gitIgnores(reason)
+    if (!keepLocal && ignored === undefined) {
+      notify(() => t('versionKeepFailed', { name, error: reason }), true)
       return undefined
     }
     keepLocal?.()
-    if (toldIgnored.get(tab) !== plan.path) {
-      toldIgnored.set(tab, plan.path)
-      // the user's own git settings: nothing to report
-      notify(() => t('gitIgnoresDocument', { path: ignored, name }), { input: true })
-    }
+    const why = `${plan.path}\n${reason}`
+    if (toldUnkept.get(tab) === why) return undefined
+    toldUnkept.set(tab, why)
+    if (ignored === undefined) notify(() => t('gitVersionKeptHere', { name, error: reason }), true)
+    // the user's own git settings: nothing to report
+    else notify(() => t('gitIgnoresDocument', { path: ignored, name }), { input: true })
     return undefined
   })
 }

@@ -167,7 +167,7 @@ it('a history folder with no version yet still offers Stop keeping history', asy
   await vi.waitFor(() => expect(f.disable).toHaveBeenCalled(), { timeout: 10_000 })
 })
 
-it('local versions git has none of or are newer than its last are listed (git ignores the document)', async () => {
+it('the list keeps the local versions of the saves git did not take, by time', async () => {
   const local = (id: string, savedAt: number) => ({ id, name: 'Report.gladdoc', size: 3, savedAt })
   const listed = async () => {
     const dialog = await open()
@@ -182,9 +182,15 @@ it('local versions git has none of or are newer than its last are listed (git ig
   ui.versionHistory = undefined
   flushSync()
   await unmount(component!)
-  // committed at 2 s, ignored since: what the folder's history replaced stays out
+  // the folder's history began at 2 s: what it replaced stays out
   f.versions = [{ id: 'g2', time: 2_000, message: 'Save: Report.gladdoc' }]
   expect(await listed()).toEqual(['l3', 'g2'])
+  ui.versionHistory = undefined
+  flushSync()
+  await unmount(component!)
+  // git took versions again after a merge: the save during it stays listed
+  f.versions = [{ id: 'g4', time: 4_000, message: 'Save: Report.gladdoc' }, ...f.versions]
+  expect(await listed()).toEqual(['g4', 'l3', 'g2'])
   f.local = []
 })
 

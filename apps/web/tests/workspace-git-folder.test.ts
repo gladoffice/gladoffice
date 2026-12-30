@@ -206,14 +206,6 @@ it('a document git ignores keeps local versions and says why once per tab', asyn
     name: 'Report.svg',
   })
   expect(f.store.record).toHaveBeenCalledTimes(3)
-  // any other failure is told at every save, and keeps none
-  f.git.changes.mockRejectedValue(new Error('in the middle of a git merge'))
-  await workspace.saveTab(tab)
-  await settle()
-  await workspace.saveTab(tab)
-  await settle()
-  expect(told('versionKeepFailed')).toHaveLength(2)
-  expect(f.store.record).toHaveBeenCalledTimes(3)
   // git takes it again, then ignores it anew: told anew
   f.git.changes.mockResolvedValue([''])
   await workspace.saveTab(tab)
@@ -223,6 +215,35 @@ it('a document git ignores keeps local versions and says why once per tab', asyn
   await workspace.saveTab(tab)
   await settle()
   expect(told()).toHaveLength(3)
+})
+
+it('a save git can make no version of keeps a local one and says why once', async () => {
+  const told = () =>
+    f.notify.mock.calls.filter(
+      ([text]) => typeof text === 'function' && text() === 'gitVersionKeptHere',
+    )
+  const tab = await mounted()
+  const save = async () => {
+    expect(await workspace.saveTab(tab)).toBe(true)
+    await settle()
+  }
+  // the native reasons (`free_to_commit`, git_repo.rs)
+  f.git.changes.mockRejectedValue(new Error('in the middle of a git merge or rebase'))
+  await save()
+  await save()
+  expect(f.git.commit).not.toHaveBeenCalled()
+  expect(f.store.record).toHaveBeenCalledTimes(2)
+  expect(told()).toHaveLength(1)
+  // another reason is told
+  f.git.changes.mockRejectedValue(new Error('on no branch in git (a detached HEAD)'))
+  await save()
+  expect(f.store.record).toHaveBeenCalledTimes(3)
+  expect(told()).toHaveLength(2)
+  // git takes the next one: no local version of it
+  f.git.changes.mockResolvedValue([''])
+  await save()
+  expect(f.git.commit).toHaveBeenCalledOnce()
+  expect(f.store.record).toHaveBeenCalledTimes(3)
 })
 
 it('closing the window waits for the local version of a document git ignores', async () => {

@@ -807,6 +807,8 @@ export default {
     '{name} มีไฟล์ขนาดใหญ่ ({size}) ประวัติจะเก็บสำเนาเต็มของการเปลี่ยนแปลงแต่ละครั้ง โฟลเดอร์จึงใหญ่ขึ้นเท่ากับขนาดนั้นในแต่ละครั้ง',
   gitIgnoresDocument:
     'Git ละเว้น “{path}” ดังนั้นเวอร์ชันของ “{name}” จึงเก็บไว้ในอุปกรณ์นี้ ไม่ใช่ในประวัติของโฟลเดอร์',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'บันทึกพร้อมหมายเหตุ…',
   saveWithNote: 'บันทึกพร้อมหมายเหตุ',
   saveNote: 'หมายเหตุ',
