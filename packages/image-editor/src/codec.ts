@@ -656,6 +656,10 @@ export async function pixelsInPsd(layers: readonly LayerData[]) {
   )
 }
 
+/** the texts whose shadow a PSD has as pixels only: it is no setting of a type layer (formats/psd-text.ts) */
+export const shadowsInPsd = (layers: readonly LayerData[]) =>
+  layers.filter((l) => l.text?.spec.box.extra.shadow === true)
+
 /** a recovery copy of more layer pixels than this is flat: making the PSD takes up to 30 bytes for each */
 const LAYERED_COPY_PIXELS = 64_000_000
 

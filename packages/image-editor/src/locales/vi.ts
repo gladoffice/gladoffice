@@ -452,6 +452,8 @@ export default {
   documentInfo: 'Thông tin tài liệu',
   pngTextDamaged: 'Chưa lưu ảnh vì siêu dữ liệu văn bản hoặc cấu trúc tệp PNG bị hỏng ({chunk}).',
   // English until translated
+  savedTextShadow:
+    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
   autoTone: 'Tự động chỉnh tông màu',
   autoColor: 'Tự động chỉnh màu',
   autoEnhance: 'Tự động cải thiện ảnh…',

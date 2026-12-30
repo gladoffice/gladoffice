@@ -32,11 +32,17 @@ vi.mock('../src/pixel/mode', async (actual) => ({
 }))
 // the format worker's answers, on the page (jsdom has no Worker), or no memory for a PSD
 let psdFails = false
+// as if Shadow were set on every text of the file opened
+let shadowed = false
 vi.mock('../src/formats/run', () => ({
   runFormat: async (request: { op: string }) => {
     if (psdFails && request.op === 'encode-psd')
       throw new RangeError('Array buffer allocation failed')
-    return (await import('../src/formats/formats.worker')).answer(request as never)
+    const reply = await (await import('../src/formats/formats.worker')).answer(request as never)
+    if (shadowed && request.op === 'decode-psd')
+      for (const { text } of (reply as unknown as { layers: Layer[] }).layers)
+        if (text) text.spec.box.extra.shadow = true
+    return reply
   },
 }))
 
@@ -64,6 +70,7 @@ beforeEach(() => {
 })
 afterEach(async () => {
   psdFails = false
+  shadowed = false
   for (const handle of tabs.splice(0)) handle.dispose()
   await new Promise((resolve) => setTimeout(resolve))
   vi.restoreAllMocks()
@@ -245,6 +252,31 @@ describe('a tab restored from its recovery copy', () => {
     await fireEvent.click(await found($, '[data-pe-adjustment-desaturate]'))
     await found($, '[data-pe-layer="3"]')
     expect((await handle.save()).notices).toEqual([pixels + 'Desaturate and Warm'])
+  })
+
+  it('Save As PSD names the texts that lose their shadow', async () => {
+    const { doc } = adjusted()
+    const style = baseStyle({ font: 'Inter', size: 12, bold: false, color: '#123456' })
+    const text: NonNullable<Layer['text']> = {
+      spec: { ...style, value: 'Pier', x: 0, y: 0, box: { extra: {}, css: '' } },
+      box: [0, 0, 4, 4],
+    }
+    doc.layers.push({ ...makeLayer(solid(4, 4, red), 'Pier'), text })
+    const mimeType = 'image/vnd.adobe.photoshop'
+    const file = {
+      ...picture(),
+      name: 'picture.psd',
+      mimeType,
+      bytes: await recoveryBytes(doc, mimeType, undefined, undefined),
+    }
+    const plain = await openTab(file)
+    expect((await plain.handle.save()).notices).toEqual([pixels + 'Warm'])
+    shadowed = true
+    const { handle } = await openTab(file)
+    const shadow = 'These texts lose their shadow when they are edited in the reopened PSD: Pier'
+    expect((await handle.save()).notices).toEqual([pixels + 'Warm', shadow])
+    // each said once, until its layers change
+    expect((await handle.save()).notices).toBeUndefined()
   })
 
   it('names the pixel layers from an older copy or an unknown adjustment', async () => {

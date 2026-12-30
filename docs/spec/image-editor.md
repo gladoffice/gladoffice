@@ -492,7 +492,9 @@ colour and size and undo brings the text back`.
   fauxItalic, underline, fillColor), the stroke of the Text options as each run's
   strokeFlag, strokeColor and outlineWidth, and `orientation: 'vertical'` for vertical
   text. The shadow of the Text options is not a type-layer setting: it is saved in the
-  pixels only, and a reopened text has none. Every other format saves a text layer's
+  pixels only, and a reopened text has none; the notice after the save names those texts, as it
+  names the adjustments written as pixels (`Save As PSD names the texts that lose their shadow`,
+  `tests/recovery-copy.test.ts`). Every other format saves a text layer's
   pixels. **Opening** a PSD type layer (ours or Photoshop's) gives a text layer: its pixels
   from the file, its source from the type data: one run a style run, the family from the
   font name (a PostScript name loses its style suffix such as `-Bold` or `-Italic`, which

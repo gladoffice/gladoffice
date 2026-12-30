@@ -453,6 +453,8 @@ export default {
   documentInfo: 'معلومات المستند',
   pngTextDamaged: 'لم تُحفظ الصورة بسبب تلف النص أو بنية ملف PNG ({chunk}).',
   // English until translated
+  savedTextShadow:
+    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
   autoTone: 'ضبط الدرجات تلقائيا',
   autoColor: 'ضبط الألوان تلقائيا',
   autoEnhance: 'تحسين تلقائي…',

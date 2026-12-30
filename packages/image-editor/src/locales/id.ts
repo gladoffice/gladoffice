@@ -454,6 +454,8 @@ export default {
   pngTextDamaged:
     'Gambar tidak disimpan karena data teks dalam PNG atau struktur filenya rusak ({chunk}).',
   // English until translated
+  savedTextShadow:
+    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
   autoTone: 'Atur tonalitas otomatis',
   autoColor: 'Atur warna otomatis',
   autoEnhance: 'Sempurnakan secara otomatis…',

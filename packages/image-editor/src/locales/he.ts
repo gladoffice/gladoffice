@@ -452,6 +452,8 @@ export default {
   documentInfo: 'פרטי המסמך',
   pngTextDamaged: 'התמונה לא נשמרה: הטקסט או המבנה של קובץ ה-PNG פגומים ({chunk}).',
   // English until translated
+  savedTextShadow:
+    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
   autoTone: 'איזון בהירות אוטומטי',
   autoColor: 'איזון צבע אוטומטי',
   autoEnhance: 'שיפור אוטומטי…',

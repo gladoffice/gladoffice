@@ -293,7 +293,7 @@ export async function mountEditor(
   }
 
   let saidFlat = false
-  let saidPixels = ''
+  const saidLost: Partial<Record<Key, string>> = {}
 
   // the save options chosen last on Save As for this file, by type (at first those it was
   // written with), kept for Save and an AI's save (docs/spec/image-editor.md, Full
@@ -448,18 +448,26 @@ export async function mountEditor(
       const finished = async () => {
         const file: EditorCapture = await (await perform()).file
         if (userSave && file.mimeType === 'image/vnd.adobe.photoshop') {
-          const { pixelsInPsd } = await codec()
+          const { pixelsInPsd, shadowsInPsd } = await codec()
           const flat = (await pixelsInPsd(doc.layers)).map(({ index }) => doc.layers[index]!)
-          const ids = flat
-            .map((l) => l.id)
-            .sort()
-            .join()
-          if (ids && ids !== saidPixels) {
-            const lang = uiLang(props.lang)
-            const layers = new Intl.ListFormat(lang).format(flat.map((l) => l.name))
-            file.notices = [text(await stringsFor(lang), lang, 'savedAdjustments', { layers })]
+          const lost = [
+            ['savedAdjustments', flat],
+            ['savedTextShadow', shadowsInPsd(doc.layers)],
+          ] as const
+          const notices: string[] = []
+          for (const [key, of] of lost) {
+            const ids = of
+              .map((l) => l.id)
+              .sort()
+              .join()
+            if (ids && ids !== saidLost[key]) {
+              const lang = uiLang(props.lang)
+              const layers = new Intl.ListFormat(lang).format(of.map((l) => l.name))
+              notices.push(text(await stringsFor(lang), lang, key, { layers }))
+            }
+            saidLost[key] = ids
           }
-          saidPixels = ids
+          if (notices.length) file.notices = notices
         }
         return file
       }
