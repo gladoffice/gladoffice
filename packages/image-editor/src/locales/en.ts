@@ -149,6 +149,7 @@ export const firstOpen = {
   savedFlat: 'Saved as one flat image: only a PSD or .gladimage file keeps the layers.',
   savedAdjustments: 'These adjustment layers were saved as pixels in the PSD: {layers}',
   rawNoPreview: 'This camera RAW file has no preview image to open.',
+  batchUnreadable: 'This file cannot be read as an image.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',
   // the status bar while there is a selection: its bounds' size

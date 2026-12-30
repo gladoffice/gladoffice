@@ -233,7 +233,6 @@ export const onUse = {
   push: 'Push',
   exportingFrames: 'Exporting frames…',
   batchFailed: 'The images could not be exported: {error}',
-  batchUnreadable: 'This file cannot be read as an image.',
   animation: 'Animation',
   loop: 'Loop',
   dropShadow: 'Drop shadow',

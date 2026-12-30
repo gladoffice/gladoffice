@@ -19,7 +19,7 @@ export function restart(doc: PictureDoc, first: Pixels): void {
   const layers = [makeLayer(first, doc.layers[0]?.name ?? 'Background')]
   const before = { width: doc.width, height: doc.height, layers: doc.layers }
   const set = (to: typeof before, selection: Uint8Array | null) => {
-    doc.geometryVersion++
+    doc.geometry++
     Object.assign(doc, to)
     doc.active = 0
     doc.target = 'pixels'
@@ -135,7 +135,7 @@ export function resize(
   // says of places is marked as no longer true (`Layer.psdKept`)
   const were = doc.layers.map((l) => [l, l.shape, l.psdKept] as const)
   const set = (w: number, h: number, list: typeof next, mask: Uint8Array | null) => {
-    doc.geometryVersion++
+    doc.geometry++
     doc.width = w
     doc.height = h
     layers.forEach((layer, i) => {

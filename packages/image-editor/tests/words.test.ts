@@ -4,6 +4,7 @@
 import { waitFor } from '@testing-library/svelte'
 import type { CommandSearchSource } from '@gladoffice/ui/command-search'
 import { beforeEach, expect, it, vi } from 'vitest'
+import { pictureReasonKey, pictureReasons } from '../src/batch/batch'
 import { onUse } from '../src/late/on-use'
 import german from '../src/locales/de'
 import { PACKS } from '../src/packs'
@@ -92,6 +93,13 @@ it('the first open names no on-use word', () => {
       .filter(([path]) => !lists.test(path))
       .flatMap(([path, text]) => (text.match(named) ?? []).map((use) => `${path}: ${use}`)),
   ).toEqual([])
+})
+
+it('why a picture was skipped is worded without the editor', async () => {
+  const say = await pictureReasons('en')
+  for (const name of ['HeicUnsupported', 'JxlUnsupported', 'RawNoPreview', 'Error'])
+    expect(pictureReasonKey({ name }) in onUse, name).toBe(false)
+  expect(say(new Error('too large'))).toBe('This file cannot be read as an image.')
 })
 
 it('what shows a name by its key imports late/words.ts', () => {

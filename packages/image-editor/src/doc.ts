@@ -246,16 +246,13 @@ export class PictureDoc {
     return this.target === 'mask' && layer.mask ? layer.mask : layer
   }
   /** counts the changes of size and the starts again (doc-steps.ts) */
-  geometryVersion = 0
-  get geometry() {
-    return this.geometryVersion
-  }
+  geometry = 0
 
   /** Resolves the requested layer or mask while it still belongs to this canvas geometry. */
   captureTarget(layer = this.layer): () => Layer | undefined {
-    const geometry = this.geometryVersion
+    const geometry = this.geometry
     return () =>
-      this.geometryVersion === geometry && this.layers.some((l) => l === layer || l.mask === layer)
+      this.geometry === geometry && this.layers.some((l) => l === layer || l.mask === layer)
         ? layer
         : undefined
   }
