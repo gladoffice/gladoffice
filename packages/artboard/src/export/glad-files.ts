@@ -99,6 +99,30 @@ export function nestApp(doc: Json): Json {
   return out
 }
 
+/** an element that uses a field minor 1 brought, itself or inside it */
+const usesMinor1 = (el: unknown, depth = 0): boolean =>
+  isObject(el) &&
+  depth <= 64 &&
+  (el.diagram !== undefined ||
+    el.diagramParts !== undefined ||
+    [el.animation, ...(Array.isArray(el.animations) ? el.animations : [])].some(
+      (animation) => isObject(animation) && animation.pptxPreset !== undefined,
+    ) ||
+    (Array.isArray(el.children) && el.children.some((child) => usesMinor1(child, depth + 1))))
+const pageUsesMinor1 = (page: unknown): boolean =>
+  isObject(page) && Array.isArray(page.elements) && page.elements.some((el) => usesMinor1(el))
+
+/**
+ * The lowest minor the file uses (docs/format/README.md, Versions and extensions). A field
+ * that raises the minor is added here, in CHANGELOG.md and in `GLAD_MINOR` together.
+ */
+const minorOf = (doc: Json, pages: readonly unknown[]): number =>
+  pages.some(pageUsesMinor1) ||
+  (Array.isArray(doc.masters) &&
+    doc.masters.some((m) => isObject(m) && (m.copyOf !== undefined || pageUsesMinor1(m.page))))
+    ? 1
+    : 0
+
 /**
  * The package's JSON entries for the document in the file's shape (`nestApp`): its
  * `document.json` with the list of page file names, and each page's file, as laid-out text.
@@ -106,7 +130,9 @@ export function nestApp(doc: Json): Json {
 export function packageJson(fileShaped: Json): Map<string, string> {
   const pages = Array.isArray(fileShaped.pages) ? (fileShaped.pages as Json[]) : []
   const names = pageNames(pages.map((page) => page?.id))
-  const entries = new Map([['document.json', formatGladJson({ ...fileShaped, pages: names })]])
+  const minor = minorOf(fileShaped, pages)
+  const document = { ...fileShaped, ...(minor ? { minor } : {}), pages: names }
+  const entries = new Map([['document.json', formatGladJson(document)]])
   pages.forEach((page, n) => entries.set(pagePath(names[n]!), formatGladJson(page)))
   return entries
 }

@@ -1035,7 +1035,7 @@ reader keeps whole has no problem`, `packages/templates/src/stray-fields-check.t
   extensions). Later versions will add fields (an animated presentation's slide timelines,
   pause points, segment notes); a version that reads only some of a file must never open it
   and drop the rest on the next save. The version is `schema` (major, 6) and `minor`
-  (absent: 0; GladOffice writes it only above 0; this version knows minor 0,
+  (absent: 0; GladOffice writes it only above 0; this version knows minor 1,
   `GLAD_SCHEMA_VERSION` and `GLAD_MINOR` in `glad-schema.ts`).
   - A higher major is refused whole with the newer-file error every format gives
     (`NewerFormatError`, `format: "glad"`): "This design was made with a newer GladOffice
@@ -1086,7 +1086,7 @@ else`. Acceptance: `the reader names each value it resets or
 drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
   reset.
 - **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and
-  `/schema/glad-6.0.json`; architecture.md, Site metadata) describes `document.json` at its
+  `/schema/glad-6.1.json`; architecture.md, Site metadata) describes `document.json` at its
   root and a page file at `#/$defs/page`, with the `app` objects: a video, audio or 3D
   model's `src` is a `media/<16 hex>.<ext>` path or a `data:` URL. The optional fields have
   their types and ranges, as the reader's checks accept them, so a value the reader would

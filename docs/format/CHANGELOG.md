@@ -10,6 +10,13 @@ newest entry of each format is the version GladOffice reads and writes.
 
 ## .glad
 
+### 6.1
+
+Four optional fields ([glad.md](glad.md)): a group's `diagram` and `diagramParts` (a SmartArt
+diagram that can still be edited as one), an animation's `pptxPreset` (the PowerPoint preset it
+came from) and a copied layout's `copyOf`. A reader of 6.0 opens a file that has one
+read-only, drawn the same. A file with none of them is written as 6.0.
+
 ### 6.0
 
 The first released version (Alpha): the package, the folder form, pages, elements,

@@ -7,8 +7,8 @@
 | Path                       | What                                                                                                                                                                                                                                         | License          |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
 | `apps/web`                 | Svelte 5 shell, static build, service worker, PWA manifest; the document kinds and Home cards are one data registry (`src/shell-registry.ts`, Shell registry); the build is composed from `config/*.ts`                                      | Apache-2.0       |
-| `apps/docs`                | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                                                                                    | Apache-2.0       |
-| `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                                                                                    | Apache-2.0       |
+| `apps/docs`                | Word editor UI (Svelte). Its core is `packages/docs-core`                                                                                                                                                                                    | Apache-2.0       |
+| `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`, with a Svelte chrome                                                                                                                                                        | Apache-2.0       |
 | `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                                                                                       | Apache-2.0       |
 | `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                                                                            | Apache-2.0       |
 | `apps/subtitles`           | Subtitle editor (Svelte 5): cues, timing, a linked video or sound ([subtitles.md](subtitles.md), 9)                                                                                                                                          |
@@ -38,7 +38,7 @@
 | `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                                                                                     | Apache-2.0       |
 | Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is                                                           | Apache-2.0       |
 | `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                                                                                     | Apache-2.0       |
-| `apps/desktop`             | Electron shell around the static build, its Rust through a napi-rs addon (phase 10; [desktop-electron.md](desktop-electron.md)); the mobile app's Tauri crate                                                                                | Apache-2.0       |
+| `apps/desktop`             | Electron shell around the static build, its Rust through a napi-rs addon ([desktop-electron.md](desktop-electron.md)); the mobile app's Tauri crate                                                                                          | Apache-2.0       |
 
 Removed:
 
@@ -2644,7 +2644,7 @@ missing fails`, `apps/web/tests/build-inputs.test.ts`). A missing JS module of a
     per kind (design, deck, site, app), the shortest file that opens, and how the user
     opens it. For Word, Excel and PowerPoint it says to write standard Office files.
   - **The `.glad` JSON Schema** of a package's JSON files (`document.json` at its root, a page
-    file `pages/<name>.json` at `#/$defs/page`; `schema/glad.json`, and `schema/glad-6.0.json`
+    file `pages/<name>.json` at `#/$defs/page`; `schema/glad.json`, and `schema/glad-6.1.json`
     pinned to the format's major version; `application/schema+json`), JSON Schema 2020-12, made
     by `gladSchema()` (`packages/artboard/src/export/glad-schema.ts`) and kept as data in
     `glad-schema.json` (`bun run gen:glad-schema`; a test keeps it current), which the build
