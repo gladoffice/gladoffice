@@ -13,6 +13,7 @@ import {
   type MasterPage,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { groupElements } from '@gladoffice/artboard/utils/arrange'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
 import { twoMasters } from './helpers/two-masters'
@@ -340,5 +341,95 @@ describe('a Slide Master edit saved, then edited again', () => {
       [true, 11],
       [true, 11],
     ])
+  })
+
+  it('a picture and a shape deleted from a master in two saves come back in their places in one undo', async () => {
+    const s = await Session.open(twoMasters())
+    s.inMasterView(() =>
+      s
+        .master(M2)
+        .page.elements.push(
+          createImage({ src: png, x: 220, y: 300, width: 80, height: 60 }),
+          createShape({ shapeId: 'rect', x: 5, y: 5, width: 33, height: 33 }),
+        ),
+    )
+    const next = await s.reopened()
+    const before = structuredClone(next.doc)
+    const look = (x: Session) =>
+      x.master(M2).page.elements.map((e) => [e.type, Math.round(e.x), Math.round(e.width)])
+    const was = look(next)
+    for (const gone of [(e: CanvasElement) => e.type === 'image', isLogo]) {
+      next.inMasterView(() => {
+        const { page } = next.master(M2)
+        page.elements = page.elements.filter((e) => !gone(e))
+      })
+      await next.save()
+    }
+    next.doc = before
+    expect(look(await next.reopened())).toEqual(was)
+  })
+
+  it('a copy of a logo, sent to the back and saved, stays there when the logo itself goes', async () => {
+    const s = await Session.open(twoMasters())
+    s.inMasterView(() => {
+      const { page } = s.master(M2)
+      page.elements.unshift({ ...structuredClone(logos(page.elements)[0]!), id: 'copy', x: 360 })
+    })
+    await s.save()
+    s.inMasterView(() => {
+      const { page } = s.master(M2)
+      page.elements = page.elements.filter((e) => !isLogo(e) || e.id === 'copy')
+    })
+    const again = await s.reopened()
+    expect(xs(again.master(M2).page.elements)).toEqual([360])
+    expect(isLogo(again.master(M2).page.elements[0]!)).toBe(true)
+    expect(xs(again.doc.pages[1]!.elements)).toEqual([360])
+  })
+
+  it('two master shapes grouped, saved, moved, and ungrouped by an undo are there once', async () => {
+    const s = await Session.open(twoMasters())
+    s.inMasterView(() =>
+      s
+        .master(M2)
+        .page.elements.push(createShape({ shapeId: 'rect', x: 300, y: 60, width: 33, height: 33 })),
+    )
+    await s.save()
+    const before = structuredClone(s.doc)
+    s.inMasterView(() => {
+      const { page } = s.master(M2)
+      const ids = page.elements
+        .filter((e) => e.type === 'shape' && [33, 100].includes(Math.round(e.width)))
+        .map((e) => e.id)
+      expect(groupElements(page, ids, 'both')).toBe(true)
+    })
+    await s.save()
+    s.inMasterView(() => {
+      for (const e of s.master(M2).page.elements) if (e.id === 'both') e.x += 100
+    })
+    const moved = (await s.reopened()).master(M2).page.elements.filter((e) => e.type === 'group')
+    expect(moved).toHaveLength(1)
+    s.doc = before
+    const { elements } = (await s.reopened()).master(M2).page
+    const shapes = elements.filter((e) => e.type === 'shape' || e.type === 'group')
+    expect(shapes.map((e) => [e.type, Math.round(e.x)])).toEqual([
+      ['shape', 60],
+      ['shape', 300],
+    ])
+  })
+
+  it('a logo in a layout and in its master, changed in one save, is each part’s own', async () => {
+    const s = await Session.open(twoMasters())
+    s.inMasterView(() => {
+      const logo = logos(s.master(M2).page.elements)[0]!
+      s.master(L22).page.elements.push({ ...structuredClone(logo), id: 'own', x: 500 })
+    })
+    await s.save()
+    s.inMasterView(() => {
+      logos(s.master(M2).page.elements)[0]!.x = 260
+      logos(s.master(L22).page.elements)[0]!.x = 560
+    })
+    const again = await s.reopened()
+    expect(xs(again.doc.pages[1]!.elements).sort()).toEqual([260, 560])
+    expect(again.part(SLIDE2)).not.toContain('showMasterSp')
   })
 })
