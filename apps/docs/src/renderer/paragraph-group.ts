@@ -44,8 +44,12 @@ export function isParagraphMenu(value: string | null): value is ParagraphMenu {
 export function paragraphGroupState(editor: Editor, target: Editor) {
   const attrs = target.isDestroyed ? {} : activeParaAttrs(target)
   const bidi = effectiveBidi(attrs)
+  const styles = editor.storage.listNumbering?.styles
   return {
-    align: attrs.align ?? (bidi ? 'right' : 'left'),
+    align:
+      attrs.align ??
+      styles?.get(String(attrs.styleId))?.display?.align ??
+      (bidi ? 'right' : 'left'),
     bidi,
     selectionBidi: !target.isDestroyed && selectionHasBidi(target),
     listBullet: !editor.isDestroyed && editor.isActive('docListItem', { kind: 'bullet' }),

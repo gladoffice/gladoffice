@@ -58,6 +58,10 @@ another text: the open strip shows that one and keeps the caret (`Different Firs
 Different Odd & Even keep the strip of the first page open for typing`,
 `apps/docs/tests/coverage-b-header-footer.test.ts`).
 
+The alignment buttons show the paragraph's own alignment, else that of its style (`Docs Paragraph
+shows the alignment of the style where the paragraph names none`,
+`apps/docs/tests/svelte-paragraph-group.test.ts`).
+
 Full, compact and collapsed densities preserve `gladoffice.docs.ribbonCollapsed`, including
 legacy 0/1 values. Active-tab presses and tab double-clicks preserve the existing
 collapse behavior. Ctrl+F1 / macOS Option+Command+R toggle collapse; Ctrl+Alt+K /
