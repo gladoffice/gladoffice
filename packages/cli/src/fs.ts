@@ -311,6 +311,7 @@ export function writeOutput(
   existing?: () => Error,
 ): void {
   const link = lstatSync(asked, { throwIfNoEntry: false })?.isSymbolicLink()
+  if (landsOnInput(asked)) throw overInput(asked)
   // a link to nothing: writing would create its target, wherever it points
   if (link && !existsSync(asked))
     throw new CliError(EXIT.file, `${asked} is a link to a missing file; not written`, undefined, {
@@ -459,6 +460,7 @@ export function resolveOutput(
   const abs = spec ? absolutePath(spec, ctx) : opts.fallback
   if (!abs) throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
   assertAllowed(abs, ctx.env, 'write')
+  if (landsOnInput(abs)) throw overInput(abs)
   if (opts.fresh === 'required' && existsSync(abs))
     throw new CliError(EXIT.file, `output exists: ${abs}; choose a new --out path`, undefined, {
       reason: 'output_exists',
@@ -475,6 +477,12 @@ export function resolveOutput(
   return abs
 }
 
+const overInput = (abs: string) =>
+  new CliError(EXIT.file, `${abs} is an input of this command; not written over`, undefined, {
+    reason: 'invalid_argument',
+    suggestion: 'choose another --out',
+  })
+
 const outputExists = (abs: string) =>
   new CliError(EXIT.file, `output exists: ${abs} (use --force to overwrite)`, undefined, {
     reason: 'output_exists',
@@ -487,14 +495,27 @@ const outputExists = (abs: string) =>
  * refused), and every file written, the only files an HTTP client gets a download link for
  * (mcp/remote.ts, attachOutputs).
  */
-const writes = new AsyncLocalStorage<{ creates: Set<string>; written: Set<string> }>()
+const writes = new AsyncLocalStorage<{
+  creates: Set<string>
+  written: Set<string>
+  /** files no output may replace (`guardInputs`) */
+  inputs: Set<string>
+}>()
+
+/** from here on the command writes over none of `paths`, with --force neither */
+export const guardInputs = (paths: readonly string[]): void =>
+  paths.forEach((path) => writes.getStore()?.inputs.add(path))
+
+/** whether writing `abs` would replace a guarded input, by its name or through a link */
+export const landsOnInput = (abs: string): boolean =>
+  existsSync(abs) && [...(writes.getStore()?.inputs ?? [])].some((input) => sameFile(input, abs))
 
 /** `run` as one command; `written` collects its files (by default the enclosing request's). */
 export function withWrites<T>(
   run: () => Promise<T>,
   written: Set<string> = writes.getStore()?.written ?? new Set(),
 ): Promise<T> {
-  return writes.run({ creates: new Set(), written }, () => withReads(run))
+  return writes.run({ creates: new Set(), written, inputs: new Set() }, () => withReads(run))
 }
 
 /** Whether the command wrote a file. */

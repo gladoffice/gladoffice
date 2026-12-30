@@ -167,9 +167,9 @@ export async function convertByRecipe(
   convert: ConvertFile,
   ...[input, to, out, args, ctx]: Parameters<ConvertFile>
 ): ReturnType<ConvertFile> {
-  const { steps } = recipeOf(args, ctx)!
-  const { recipe: _recipe, ...flags } = args.flags
-  const rest = { ...args, flags }
+  const { sources, recipe } = args.batch!
+  const { steps } = recipe!
+  const rest = { ...args, batch: { sources } }
   const target = recipeFormat(steps, input)
   if ('skip' in target)
     throw new CliError(EXIT.usage, target.skip, undefined, { reason: 'unsupported' })
