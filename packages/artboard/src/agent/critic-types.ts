@@ -33,6 +33,9 @@ export type CriticCheck = (typeof CRITIC_CHECKS)[number]
 /** [x, y, width, height] in page px */
 export type Box = [number, number, number, number]
 
+/** a design op as `design_apply` takes it */
+export type FixOp = { op: string } & Record<string, unknown>
+
 export interface CriticIssue {
   /** numbered from 1 in severity order; the overlay's tag */
   n: number
@@ -44,6 +47,10 @@ export interface CriticIssue {
   box: Box
   message: string
   fix: string
+  /** the ops a check would try, best first; design-fix.ts tries them out */
+  tries?: FixOp[][]
+  /** ops that remove the finding and bring no new one */
+  ops?: FixOp[]
 }
 
 /** a run as a canvas measures it */

@@ -14,7 +14,6 @@ import { loadTextFonts } from '../keep/measure'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
 import { pageHeight } from '../utils/pages'
 import {
-  critiqueDesign,
   estimateLayouter,
   pictureHeaderSize,
   picturePages,
@@ -23,6 +22,7 @@ import {
   type GroundSample,
   type TextLayouter,
 } from './critic'
+import { critiqueWithFixes } from './design-fix'
 import { documentStyle, type StyleRules } from './style-never'
 import type { DesignService } from '../restyle/service'
 import { factCheck, pageTexts, reviewErrors, reviewMeasures } from './design-review'
@@ -208,7 +208,7 @@ export async function critiqueInApp(
   await loadTextFonts(pages.map((i) => doc.pages[i]!)).catch(() => undefined)
   const pretext = await pretextLayouter()
   const ground = await groundSampler(doc, pages)
-  const issues = critiqueDesign(doc, {
+  const issues = critiqueWithFixes(doc, {
     layouter: pretext ?? estimateLayouter,
     pages,
     ground,

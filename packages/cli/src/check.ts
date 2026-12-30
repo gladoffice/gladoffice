@@ -36,6 +36,8 @@ export interface CheckIssue {
   ids?: string[]
   box?: number[]
   fix?: string
+  /** design critic: ops for `design apply` that remove the finding and bring no new one */
+  ops?: Record<string, unknown>[]
 }
 
 export type IssueDraft = Omit<CheckIssue, 'id'>

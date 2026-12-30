@@ -15,10 +15,12 @@
 
   // each panel loads when it first opens (lazy-parts.ts)
   const lazy = $derived(lazyParts[id])
-  // Living Photo's panel sits in the Animate panel's place, with no tab of its own
-  const title = $derived(
-    id === 'living' ? 'Living Photo' : (TABS.find((tab) => tab.id === id)?.label ?? id),
-  )
+  // the panels with no tab of their own
+  const UNTABBED: Partial<Record<PanelId, string>> = {
+    living: 'Living Photo',
+    check: 'Check design',
+  }
+  const title = $derived(UNTABBED[id] ?? TABS.find((tab) => tab.id === id)?.label ?? id)
 </script>
 
 <!-- the panel, named for command search's paths (command-search.md) -->

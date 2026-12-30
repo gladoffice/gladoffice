@@ -1193,6 +1193,25 @@ puts the pen down` (`panels/DrawPanel.test.ts`), `the canvas cursor is the defau
 once the pen is down` (`canvas/cursor.test.ts`), `V puts an armed tool down`
   (`shortcuts.test.ts`).
 
+### Check design (Slides, Design)
+
+- **Open.** File › Check design (`file.checkDesign`) opens a side panel with no tab of its own.
+  Not in Slide Master view. It needs no AI and sends nothing.
+- **What it lists.** The design critic's errors and warnings (agent-editors.md, Design critic),
+  slide by slide or page by page: the finding in the interface's language
+  (`panels/check-titles.ts`) and the element's name. Infos, the checks for websites and the `style`
+  check are left out. With nothing to list it says "No problems found".
+- **A press on a finding** shows its page and selects its elements, by their group when they are
+  in one.
+- **Fix** is there only for a finding with `ops` (agent-editors.md, Fix ops). It runs them as one
+  undo step.
+- **It follows the document.** 300 ms after an edit it checks the changed pages again. The
+  others keep their result.
+- Acceptance (`packages/artboard/src/components/panels/CheckPanel.test.ts`): `Check design lists
+the findings and a press selects the element`, `Fix is one undo step and the finding goes`,
+  `an edit checks only its page again`; E2E (`check-design.spec.ts`): `Check design finds a text
+off the slide, shows it and fixes it in one undo step`.
+
 ### Annotate for AI (Design, Website & App, Slides)
 
 Marks for an AI drawn over the page ([ai.md](../ai.md#annotate-for-ai-design-website--app-slides)

@@ -17,6 +17,14 @@ import {
   type TextInfo,
 } from './critic-base'
 import { leftoverIn } from './design-review'
+import type { FixOp } from './critic-types'
+
+/** the box at another width, its text staying where its alignment puts it */
+function widened(el: TextInfo['el'], width: number): FixOp[] {
+  const by = width - el.width
+  const dx = el.align === 'center' ? -by / 2 : el.align === 'right' ? -by : 0
+  return [{ op: 'resize', id: el.id, width }, ...(dx ? [{ op: 'move', id: el.id, dx }] : [])]
+}
 
 export function checkOverflow(c: Ctx, t: TextInfo): void {
   const el = t.el
@@ -28,6 +36,7 @@ export function checkOverflow(c: Ctx, t: TextInfo): void {
       const [fontScale, lnSpcReduction] = SHRINK_STEPS[SHRINK_STEPS.length - 1]!
       need = layoutText({ ...el, fontScale, lnSpcReduction }, L).height
     }
+    const smaller = Math.max(6, Math.floor(el.fontSize * Math.sqrt(el.height / need)))
     if (need > el.height + tol)
       push(c, {
         check: 'overflow',
@@ -35,7 +44,11 @@ export function checkOverflow(c: Ctx, t: TextInfo): void {
         ids: [el.id],
         box: [t.item.box[0], t.item.box[1], el.width, Math.max(el.height, t.height)],
         message: `text needs ${Math.ceil(need)} px but its box is ${Math.round(el.height)} px tall${el.autofit === 'shrink' ? ', even at the smallest shrink step' : ''}`,
-        fix: `make the box ${Math.ceil(need)} px tall (or autoHeight), shorten the text, or set fontSize ${Math.max(6, Math.floor(el.fontSize * Math.sqrt(el.height / need)))}`,
+        fix: `make the box ${Math.ceil(need)} px tall (or autoHeight), shorten the text, or set fontSize ${smaller}`,
+        tries: [
+          [{ op: 'resize', id: el.id, height: Math.ceil(need) }],
+          [{ op: 'updateElement', id: el.id, set: { fontSize: smaller } }],
+        ],
       })
   }
   for (const p of t.paras) {
@@ -48,6 +61,10 @@ export function checkOverflow(c: Ctx, t: TextInfo): void {
           box: [t.item.box[0], t.item.box[1], Math.max(el.width, p.width), el.height],
           message: `a line that does not wrap is ${Math.ceil(p.width)} px wide in a ${Math.round(p.room)} px box`,
           fix: `widen the box to ${Math.ceil(p.width + el.width - p.room)} px or turn wrap on`,
+          tries: [
+            widened(el, Math.ceil(p.width + el.width - p.room)),
+            [{ op: 'updateElement', id: el.id, set: { wrap: true } }],
+          ],
         })
       continue
     }
@@ -70,6 +87,7 @@ export function checkOverflow(c: Ctx, t: TextInfo): void {
           box: t.ink,
           message: `"${word.slice(0, 40)}" wraps a letter or two a line in a ${Math.round(p.room)} px box (it is ${Math.ceil(wide)} px wide)`,
           fix: `widen the box to ${Math.ceil(wide + el.width - p.room)} px, lower the font size or the letter spacing`,
+          tries: [widened(el, Math.ceil(wide + el.width - p.room))],
         })
         break
       }
@@ -81,6 +99,7 @@ export function checkOverflow(c: Ctx, t: TextInfo): void {
           box: t.ink,
           message: `"${word.slice(0, 40)}" is ${Math.ceil(wide)} px wide in a ${Math.round(p.room)} px box, so it breaks inside the word`,
           fix: `widen the box to ${Math.ceil(wide + el.width - p.room)} px or lower the font size`,
+          tries: [widened(el, Math.ceil(wide + el.width - p.room))],
         })
         break
       }
@@ -100,6 +119,7 @@ export function checkSpacing(c: Ctx, t: TextInfo): void {
     box: t.ink,
     message: `letter spacing ${+t.spacing.toFixed(2)} em puts the letters ${Math.round(t.spacing * t.maxSize)} px apart, so they read one by one`,
     fix: 'letterSpacing is a share of the font size: spaced capitals take 0.05 to 0.3',
+    tries: [[{ op: 'updateElement', id: t.el.id, set: { letterSpacing: 0.3 } }]],
   })
 }
 
@@ -111,6 +131,11 @@ export function checkOffPage(c: Ctx, t: TextInfo): void {
   // a swipe row's later cards are swiped into view
   const side = t.item.swipe ? 0 : Math.max(-x, x + w - c.W)
   const out = Math.max(side, -y, y + h - c.H)
+  // back inside, with a small margin
+  const m = 0.02 * Math.min(c.W, c.H)
+  const inward = (at: number, size: number, page: number) =>
+    at < 0 ? m - at : at + size > page ? page - m - (at + size) : 0
+  const [dx, dy] = [t.item.swipe ? 0 : inward(x, w, c.W), inward(y, h, c.H)].map(Math.round)
   if (out > 2)
     push(c, {
       check: 'off-page',
@@ -119,6 +144,7 @@ export function checkOffPage(c: Ctx, t: TextInfo): void {
       box: t.ink,
       message: `text runs ${Math.ceil(out)} px past the page edge (page ${c.W}×${c.H})`,
       fix: 'move or resize the box inside the page, or shorten the text',
+      tries: [[{ op: 'move', id: t.el.id, dx, dy }]],
     })
 }
 
@@ -147,6 +173,7 @@ export function checkSmall(c: Ctx, t: TextInfo): void {
     box: t.ink,
     message: `${r1(t.minSize)} px text is small for ${c.kind === 'deck' ? 'a slide' : c.kind === 'site' ? 'a web page' : c.kind === 'app' ? 'a phone screen' : 'this design'} (at least ${r1(min)} px)`,
     fix: `set fontSize to ${Math.ceil(min)} or more`,
+    tries: [[{ op: 'updateElement', id: t.el.id, set: { fontSize: Math.ceil(min) } }]],
   })
 }
 
@@ -192,6 +219,7 @@ export function checkOrphans(c: Ctx, t: TextInfo, bodySize: number): void {
       fix: widen
         ? `widen the box by ${widen} px, or shorten the text`
         : 'shorten the text, or break the line earlier by hand',
+      ...(widen ? { tries: [widened(t.el, t.el.width + widen)] } : {}),
     })
     return
   }

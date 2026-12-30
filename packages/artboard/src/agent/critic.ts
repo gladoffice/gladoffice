@@ -166,7 +166,11 @@ function merged(drafts: Draft[]): Draft[] {
     if (!first) {
       groups.set(key, { ...d, ids: [...d.ids] })
       out.push(groups.get(key)!)
-    } else first.ids.push(...d.ids.filter((id) => !first.ids.includes(id)))
+    } else {
+      first.ids.push(...d.ids.filter((id) => !first.ids.includes(id)))
+      // one fix for all of them
+      first.tries = first.tries?.map((ops, i) => [...ops, ...(d.tries?.[i] ?? [])])
+    }
   }
   for (const d of groups.values())
     if (d.ids.length > 1)

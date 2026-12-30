@@ -2348,6 +2348,20 @@ step`.
 fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at most
   60 listed (`truncated` says how many more); `counts` by severity. The CLI lists them
   as its usual check issues (`warn` is `warning`).
+- **Fix ops.** An issue a plain edit can fix has `ops`, a batch for `design_apply` or
+  `design apply` (`agent/design-fix.ts`). Each check names the ops it would try, best first; an
+  issue gets the first ones that, run on a copy, remove the finding and bring no new error or
+  warning to the page. An op on a locked element is not tried. `overflow` grows or widens the
+  box or lowers the font size, `off-page` moves the text inside, `overlap` moves one of two texts
+  apart, brings a covered text to the front or removes a copy, `contrast` takes the nearest
+  darker or lighter shade that reads, `small-text` takes the minimum size, `letter-spacing` 0.3
+  em, `orphan` widens the box, `misaligned` moves the elements onto the line and `stretched`
+  gives the picture its own aspect. The other checks need a person's or a model's judgement and
+  have none; `uneven-gaps` too, since moving a card would leave its caption behind. The panel
+  Check design uses the same ops (editors/design-editing.md). Acceptance
+  (`packages/artboard/src/agent/design-fix.test.ts`): `a finding with a mechanical fix carries
+ops that remove it`, `a fix that would bring another finding, or change a locked element, is not
+offered`.
 - **Checks** (`check` code: what, severity):
   - `overflow`: a fixed-height text taller than its box (shrinking boxes at the
     smallest shrink step), a line that does not wrap wider than its box (error); a
