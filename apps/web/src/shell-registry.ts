@@ -778,8 +778,9 @@ export const kindBuild = {
     ],
     onUseAfterOpen: [
       {
-        module: /\/apps\/music\/src\/(hum\/HumRecord|Transpose|reference\/ReferenceStrip)\.svelte$/,
-        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the Transpose dialog with Note values (music/editor.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
+        module:
+          /\/apps\/music\/src\/(hum\/HumRecord|roll\/PianoRoll|Transpose|reference\/ReferenceStrip)\.svelte$/,
+        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the piano roll and Transpose dialog with Note values (music/editor.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
       },
       {
         module: /\/apps\/music\/src\/import-score\.ts$/,

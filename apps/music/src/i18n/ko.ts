@@ -559,6 +559,10 @@ export default {
   rehearsalMark: '리허설 마크',
   set: '설정',
   removeMark: '삭제',
+  pianoRoll: 'Piano roll',
+  pianoRollTooltip: 'Show the notes on a time grid instead of staves',
+  pianoRollHint:
+    'Double-click to write a note. Drag a note to move it, or its end to change its length.',
   showAccompaniment: '반주',
   showAccompanimentTooltip: '코드 기호를 바탕으로 자동 생성된 반주 트랙을 표시하거나 숨깁니다',
   accompanimentHint:

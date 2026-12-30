@@ -1,0 +1,141 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.music-score.music-roll {
+  padding: 0;
+  background: var(--surface);
+  user-select: none;
+  --ruler: 46px;
+}
+@media (pointer: coarse) {
+  .music-roll.music-score {
+    --ruler: 66px;
+  }
+}
+.roll-sheet {
+  position: relative;
+  min-width: 100%;
+  isolation: isolate;
+}
+.roll-ruler,
+.roll-corner,
+.roll-row button {
+  position: sticky;
+  background: var(--surface-subtle);
+  z-index: 2;
+}
+.roll-ruler {
+  top: 0;
+  height: var(--ruler);
+  box-shadow: 0 1px var(--border);
+}
+.roll-label {
+  position: absolute;
+  height: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  box-shadow: inset 1px 0 var(--border);
+  font-size: var(--text-sm);
+}
+.roll-label strong {
+  padding-inline: var(--space-1);
+}
+.roll-label .music-bar-number,
+.roll-label .music-loop-band {
+  left: 0;
+  width: 100%;
+  color: var(--text);
+}
+.roll-label .music-bar-number:is(:hover, .selected) {
+  background: var(--music-selection);
+}
+.roll-corner,
+.roll-row button {
+  left: 0;
+  width: var(--keys);
+  box-sizing: border-box;
+  border: 0;
+  border-right: 1px solid var(--border);
+}
+.roll-corner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  height: 100%;
+  padding: var(--space-1);
+}
+.roll-row,
+.roll-row button {
+  height: var(--row);
+}
+.roll-row.black {
+  background: var(--surface-subtle);
+}
+.roll-row button {
+  display: block;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: inset 0 -1px var(--border);
+  color: var(--text);
+  text-align: right;
+  font: 11px var(--font-ui);
+  padding: 0 var(--space-2);
+}
+.roll-row.black button {
+  background: var(--text-secondary);
+}
+.roll-row button:active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.roll-grid {
+  position: absolute;
+  inset: var(--ruler) 0 0 var(--keys);
+  overflow: clip;
+}
+.roll-bar {
+  position: absolute;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background-image: linear-gradient(to right, var(--border-subtle) 1px, transparent 1px);
+  background-size: var(--beat) 100%;
+  box-shadow: inset 1px 0 var(--text-secondary);
+  pointer-events: none;
+}
+.roll-bar.section {
+  box-shadow: inset 2px 0 var(--text);
+}
+.roll-note {
+  position: absolute;
+  box-sizing: border-box;
+  height: calc(var(--row) - 1px);
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--surface);
+  touch-action: none;
+  cursor: grab;
+}
+.roll-note.other {
+  background: color-mix(in srgb, var(--accent) 45%, var(--surface));
+}
+.roll-note.music-selected {
+  background: var(--music-select);
+  border: none;
+  box-shadow: inset 0 0 0 2px var(--music-select-edge);
+  pointer-events: auto;
+}
+.roll-note i {
+  position: absolute;
+  inset: 0 0 0 auto;
+  cursor: ew-resize;
+}
+.roll-note b {
+  position: absolute;
+  bottom: 100%;
+  background: var(--surface);
+  color: var(--text);
+  padding-inline: var(--space-1);
+  pointer-events: none;
+}
+.roll-grid .music-cursor {
+  height: 100%;
+}

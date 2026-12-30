@@ -556,6 +556,10 @@ export default {
   rehearsalMark: 'เครื่องหมายซ้อม',
   set: 'ตั้งค่า',
   removeMark: 'ลบ',
+  pianoRoll: 'Piano roll',
+  pianoRollTooltip: 'Show the notes on a time grid instead of staves',
+  pianoRollHint:
+    'Double-click to write a note. Drag a note to move it, or its end to change its length.',
   showAccompaniment: 'แนวเล่นประกอบ',
   showAccompanimentTooltip: 'แสดงหรือซ่อนแทร็กเล่นประกอบที่สร้างขึ้นโดยอัตโนมัติจากสัญลักษณ์คอร์ด',
   accompanimentHint:

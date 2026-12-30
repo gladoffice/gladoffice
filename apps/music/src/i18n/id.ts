@@ -561,6 +561,10 @@ export default {
   rehearsalMark: 'Penanda latihan',
   set: 'Atur',
   removeMark: 'Hapus',
+  pianoRoll: 'Piano roll',
+  pianoRollTooltip: 'Show the notes on a time grid instead of staves',
+  pianoRollHint:
+    'Double-click to write a note. Drag a note to move it, or its end to change its length.',
   showAccompaniment: 'Iringan',
   showAccompanimentTooltip:
     'Tampilkan atau sembunyikan trek iringan yang dibuat secara otomatis dari simbol akor',

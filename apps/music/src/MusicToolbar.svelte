@@ -339,6 +339,25 @@
       >
       <span class="music-tool-label">{t('showAccompaniment')}</span>
     </button>
+    <button
+      type="button"
+      class="music-tool"
+      data-command="music.pianoRoll"
+      aria-pressed={controller.pianoRoll}
+      disabled={!editable || listening}
+      aria-label={t('pianoRoll')}
+      title={t('pianoRollTooltip')}
+      onclick={() => {
+        hint = null
+        controller.pianoRoll = !controller.pianoRoll
+      }}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M2 2v12h12M2 5h2M2 8h2M2 11h2" />
+        <path d="M5 10h3v2H5zM8 6h3v2H8zM11 2h3v2h-3z" />
+      </svg>
+      <span class="music-tool-label">{t('pianoRoll')}</span>
+    </button>
   </div>
   {#if listening}
     <span class="music-toolbar-item" role="group" aria-label={t('scoreView')}>

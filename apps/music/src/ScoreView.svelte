@@ -18,7 +18,7 @@
   import { drumPitch, staffStepPitch } from './staff-events'
   import { layoutScore } from './full-score'
   import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
-  import { displayBars, playbackAt, secondsAtBar, type BarRange } from './loop'
+  import { displayBars, inRange, playbackAt, secondsAtBar, type BarRange } from './loop'
   import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
   import type { Player } from './player.svelte'
@@ -161,8 +161,6 @@
       return first
     })
   })
-  const inRange = (range: BarRange | null, index: number) =>
-    !!range && index >= range.from && index <= range.to
   /** a drag along the bar-number strip selects the bars it crosses */
   let dragging = false
   /** each system's drawn bars, once drawn */

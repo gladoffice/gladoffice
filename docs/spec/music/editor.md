@@ -624,9 +624,8 @@ stays`.
 
 ### One score
 
-The score has one view, always editable (owner, 2026-10-25; it replaces the Full and
-Melody score toggle). It shows the form as written, with repeat signs, voltas and
-jumps; repeats are not written out, and playback still expands them.
+The staff view shows the form as written, with repeat signs, voltas and
+jumps. Playback expands the repeats.
 
 - **Notes tracks** are drawn and edited as described in Note entry and editing.
 - **Accompaniment** (auto tracks: pad, arpeggio, bass and drums) is drawn in the same
@@ -941,6 +940,29 @@ auto-advance, and play on entry sounds it; with nothing selected it starts at th
 track's first event. Shift+click adds the pitch to the selected note's chord. Keys are
 buttons named by their pitch as the key spells it ("C#4"), C keys labelled. Chrome
 tokens only.
+
+### Piano roll
+
+Every song opens on staves. Piano roll loads on first use and shares the notes track,
+voice, event or chord pitch selection, bar range, loop and history. The ruler follows
+written bars left to right. Playback follows the current pass. The roll has its own
+horizontal zoom (40 px per quarter at 100 %) and shows only nearby bars and notes.
+Fit width uses the first section, capped at 100 %. Lyrics entry returns to the staves.
+Click a note to select its first event, Shift to extend, or drag over a range in one
+voice. Double-click or double-tap empty space to enter the palette value, snapped down
+to a sixteenth or the shorter input grid and clipped at the section end. Drag to move
+by grid steps and semitones, drag the end to resize, or press Escape to cancel.
+Delete, Backspace, 0 and pitch arrows edit whole sounding notes, including ties.
+Each edit uses one batch of `addNotesAt` or `reshapeNotes`.
+
+Tests in `apps/music/tests/roll.test.ts` and `roll-view.test.ts` include
+`entry snaps down within a bar and stops at the section end`,
+`the toolbar's first open does not load the roll`,
+`the toggle shows the roll and back with the same selection`,
+`a double click writes a note and undo takes it out`,
+`dragging a tied note moves it whole`, `dragging the end changes the length`,
+`Delete removes a tied note whole` and
+`the roll keeps the notes in the page few on a long song`.
 
 ### Transpose
 

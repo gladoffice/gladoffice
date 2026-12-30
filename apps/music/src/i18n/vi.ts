@@ -558,6 +558,10 @@ export default {
   rehearsalMark: 'Dấu tập luyện',
   set: 'Đặt',
   removeMark: 'Xóa',
+  pianoRoll: 'Piano roll',
+  pianoRollTooltip: 'Show the notes on a time grid instead of staves',
+  pianoRollHint:
+    'Double-click to write a note. Drag a note to move it, or its end to change its length.',
   showAccompaniment: 'Phần đệm',
   showAccompanimentTooltip: 'Hiện hoặc ẩn các track đệm được tạo tự động từ ký hiệu hợp âm',
   accompanimentHint:

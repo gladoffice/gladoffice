@@ -562,6 +562,10 @@ export default {
   rehearsalMark: 'Tanda latihan',
   set: 'Tetapkan',
   removeMark: 'Buang',
+  pianoRoll: 'Piano roll',
+  pianoRollTooltip: 'Show the notes on a time grid instead of staves',
+  pianoRollHint:
+    'Double-click to write a note. Drag a note to move it, or its end to change its length.',
   showAccompaniment: 'Iringan',
   showAccompanimentTooltip:
     'Tunjuk atau sembunyikan trek iringan yang dijana secara automatik daripada simbol kord',

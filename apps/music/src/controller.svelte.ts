@@ -63,6 +63,7 @@ export class MusicController {
   selection = $state.raw<Selection | null>(null)
   /** the notes track the staff shows */
   track = $state('')
+  pianoRoll = $state(false)
   issues = $derived.by<Issue[]>(() => checkScore(this.doc))
   /** bumps on every change, for the views that depend on the score */
   revision = $state(0)
@@ -215,6 +216,7 @@ export class MusicController {
     this.undoStack = []
     this.redoStack = []
     this.selection = null
+    this.pianoRoll = false
     this.track = notesTracks(doc)[0]?.id ?? ''
     // another document: none of its tracks is one held before
     this.trackSerials.clear()
@@ -230,6 +232,7 @@ export class MusicController {
     this.canRedo = this.redoStack.length > 0
     if (!doc.tracks.some((t) => t.id === this.track && t.kind === 'notes'))
       this.track = notesTracks(doc)[0]?.id ?? ''
+    if (!this.track) this.pianoRoll = false
     this.selection = this.selection && this.clamp(this.selection)
     this.revision++
     this.edits.changed(COMPARED)

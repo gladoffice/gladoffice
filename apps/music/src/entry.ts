@@ -36,6 +36,8 @@ import { isComposing } from '@gladoffice/ui/composing'
 import { letterKey } from '@gladoffice/ui/letter-key'
 import type { Address } from './controller.svelte'
 
+export const blackKey = (pitch: number) => [1, 3, 6, 8, 10].includes(pitch % 12)
+
 type Op = Record<string, unknown>
 /** A batch for one history step, the selection after it and the pitches to sound. */
 export interface Edit {
@@ -592,13 +594,13 @@ export function movePitch(
  * Move one note of a chord by keys (docs/spec/music/editor.md, Single notes in chords): by
  * steps or semitones, going on past the chord's other pitches instead of landing on them.
  */
-export function moveChordNote(
+export function chordMove(
   doc: MusicDoc,
   track: string,
   address: Address,
   pitch: number,
   by: { steps?: number; semitones?: number },
-): EditResult {
+) {
   const view = voiceView(doc, track, address.section, address.bar, address.voice ?? 1)
   const event = view?.events[address.note - 1]
   if (!view || !event || event.pitch === null) return null
@@ -616,6 +618,19 @@ export function moveChordNote(
         : { semitones: (by.semitones ?? 0) * times }
     to = nudgePitch(pitch, move, view.key, event.spelled)
   } while (others.includes(to) && times < 128)
+  return { to, move }
+}
+
+export function moveChordNote(
+  doc: MusicDoc,
+  track: string,
+  address: Address,
+  pitch: number,
+  by: { steps?: number; semitones?: number },
+): EditResult {
+  const target = chordMove(doc, track, address, pitch, by)
+  if (!target) return null
+  const { to, move } = target
   if (to < 0 || to > 127 || to === pitch) return null
   return {
     ops: [moveOp(address, track, move, pitch)],

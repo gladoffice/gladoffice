@@ -570,6 +570,10 @@ export default {
   rehearsalMark: 'Marca de ensayo',
   set: 'Establecer',
   removeMark: 'Quitar',
+  pianoRoll: 'Piano roll',
+  pianoRollTooltip: 'Show the notes on a time grid instead of staves',
+  pianoRollHint:
+    'Double-click to write a note. Drag a note to move it, or its end to change its length.',
   showAccompaniment: 'Acompañamiento',
   showAccompanimentTooltip:
     'Mostrar u ocultar las pistas de acompañamiento generadas automáticamente a partir de los símbolos de acordes',

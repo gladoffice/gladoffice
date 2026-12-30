@@ -561,6 +561,10 @@ export default {
   rehearsalMark: 'रिहर्सल चिह्न',
   set: 'सेट करें',
   removeMark: 'हटाएँ',
+  pianoRoll: 'Piano roll',
+  pianoRollTooltip: 'Show the notes on a time grid instead of staves',
+  pianoRollHint:
+    'Double-click to write a note. Drag a note to move it, or its end to change its length.',
   showAccompaniment: 'संगत',
   showAccompanimentTooltip: 'कॉर्ड चिह्नों से स्वचालित रूप से बनाए गए संगत ट्रैक दिखाएँ या छिपाएँ',
   accompanimentHint:
