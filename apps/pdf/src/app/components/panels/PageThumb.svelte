@@ -35,17 +35,13 @@
   let visible = $state(false);
 
   $effect(() => {
-    const key = `thumb:${info.index}:${revision}`;
-    const page = info;
     if (!visible) {
-      cancelRender(key);
-      // Far from the screen: release the bitmap; CSS keeps the box at the page's size.
-      if (canvas.width) {
-        canvas.width = 0;
-        canvas.height = 0;
-      }
+      canvas.width = 0;
+      canvas.height = 0;
       return;
     }
+    const key = `thumb:${info.index}:${revision}`;
+    const page = info;
     let cancelled = false;
     enqueueRender(key, 2, () => {
       const doc = documentStore.getState().doc;
@@ -64,6 +60,7 @@
       });
     return () => {
       cancelled = true;
+      cancelRender(key);
     };
   });
 </script>
@@ -78,6 +75,8 @@
 >
   <button
     type="button"
+    style:--thumb-width={`${THUMB_WIDTH}px`}
+    style:--height-ratio={info.height / info.width}
     {onclick}
     data-testid={`thumb-${info.index}`}
     data-selected={selected || undefined}
@@ -94,7 +93,6 @@
         })(element);
       }}
       class="canvas"
-      style:width={`${THUMB_WIDTH}px`}
       style:max-width="100%"
       style:height="auto"
       style:aspect-ratio={`${info.width} / ${info.height}`}
@@ -106,6 +104,7 @@
 <style>
   .page-thumb {
     position: relative;
+    container-type: inline-size;
   }
 
   .drop-before::before {
@@ -133,9 +132,17 @@
     width: 100%;
     flex-direction: column;
     align-items: center;
-    gap: 0.25rem;
+    --gap: 0.25rem;
+    --pad: 0.375rem;
+    gap: var(--gap);
+    font-size: 11px;
+    content-visibility: auto;
+    /* Reserve the scaled canvas and one label line even before the first scroll. */
+    contain-intrinsic-height: calc(
+      min(var(--thumb-width), 100cqi - 2 * var(--pad)) * var(--height-ratio) + var(--gap) + 1lh
+    );
     border-radius: 0.25rem;
-    padding: 0.375rem;
+    padding: var(--pad);
   }
 
   .selected {
@@ -153,6 +160,7 @@
   }
 
   .canvas {
+    width: var(--thumb-width);
     background-color: var(--surface);
     box-shadow:
       0 1px 3px 0 var(--pdf-black-10),
@@ -174,7 +182,6 @@
   }
 
   .label {
-    font-size: 11px;
     color: var(--text-secondary);
   }
 </style>

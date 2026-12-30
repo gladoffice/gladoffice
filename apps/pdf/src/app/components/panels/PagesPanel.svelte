@@ -159,9 +159,7 @@
 
 <style>
   .pages {
-    display: flex;
     height: 100%;
-    flex-direction: column;
     overflow-y: auto;
     padding: 0.5rem;
   }
@@ -170,7 +168,6 @@
     position: relative;
     display: flex;
     height: 1rem;
-    flex-shrink: 0;
     align-items: center;
     justify-content: center;
   }

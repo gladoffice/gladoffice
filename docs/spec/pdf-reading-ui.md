@@ -277,6 +277,10 @@ The panel's height, order, selection, drag and context-menu behaviour do not
 change. Before this, every thumbnail passed kept its bitmap: 186 live canvases
 (61 MB) after 75 screens of a 320-page document at 2x; now 6 (2 MB).
 
+Offscreen thumbnails reserve space at their page aspect ratio. Reopening the
+result of an edit does not queue or cancel work for thumbnails already offscreen.
+
+- `PDF rotation updates the page shape without restarting offscreen thumbnails`
 - `PDF thumbnail releases its render when it leaves the viewport and renders again on return`
 - `PDF page thumbnails keep live renders near the viewport on a 320-page document`
 

@@ -239,7 +239,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Slides needs PowerPoint 365 samples before Lock, after Lock and after Unlock to distinguish object locks from prior restrictions on shapes and ink (`patchLockXml`).
   - PDF
     - [ ] Check in Acrobat how a German number field reads 1.500; GladOffice reads it as 1.5
-    - [ ] With Pages open, PDF still lays out all 2,000 thumbnails after an operation, adding about 0.2 s (`PagesPanel.svelte`).
     - [x] Inserting one page into a large PDF can rescan a shared picture list for every page (`pdfdoc/scrub.ts`). Measured on 2026-12-26, left as it is: 0.31 s for 1,000 pages sharing 200 pictures, 0.07 s to gain.
     - [x] PDF to Office in the app does not say which comments were left out — done, c61666c1cd
     - [x] PDF redaction: "properties were not searched" also when a JPEG's own Exif block holds no words — done, acd513261e
