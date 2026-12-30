@@ -5,6 +5,7 @@
 import {
   graphics,
   layoutGraphics,
+  masterOf,
   type ArtboardDocument,
   type CanvasElement,
   type DocTheme,
@@ -185,6 +186,20 @@ function themeFonts(opened: OpenedPptx, theme: DocTheme): void {
 }
 
 /**
+ * The deck's first master with every layout: one of another master draws that one's shapes
+ * itself, and shows its background (its page has it), so its slides look the same.
+ */
+function onFirstMaster(masters: MasterPage[]): MasterPage[] {
+  const first = masterOf(masters)
+  return masters.flatMap((m) => {
+    if (m === first || (m.kind === 'layout' && masterOf(masters, m) === first)) return [m]
+    if (m.kind === 'master') return []
+    const elements = [...(m.hidesMaster ? [] : graphics(masterOf(masters, m))), ...m.page.elements]
+    return [{ ...m, hidesMaster: true, page: { ...m.page, elements } }]
+  })
+}
+
+/**
  * A package whose master and layouts are the deck's master pages (one blank slide left, on
  * the first layout, for the deck's first page) and where each layout id was written.
  */
@@ -195,6 +210,7 @@ export async function masterPackage(
   load: LoadImage,
   notice: ExportNotice[],
 ): Promise<{ bytes: Uint8Array; layouts: Map<string, LayoutPart> }> {
+  masters = onFirstMaster(masters)
   const master = masters.find((m) => m.kind === 'master')!
   const layoutPages = masters.filter((m) => m.kind === 'layout')
   const parts = [master, ...layoutPages]

@@ -144,7 +144,7 @@ export interface MasterSummary {
 /** whether `doc` has slide masters: a deck, said or read from its pages (as export reads it) */
 export const hasMasters = (doc: ArtboardDocument): boolean => resolveKind(doc) === 'deck'
 
-/** A deck's master pages, those Slide Master view opens with: page 0 the master, then the layouts. */
+/** A deck's master pages, those Slide Master view opens with: page 0 the master, then its layouts (then another master and its own). */
 export function describeMasters(doc: ArtboardDocument): MasterSummary[] {
   const opened = withMasters(doc)
   return opened.masters!.map((m, index) => ({

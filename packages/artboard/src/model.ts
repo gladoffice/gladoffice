@@ -52,6 +52,7 @@ export {
   graphics,
   layoutGraphics,
   masterGraphicsFor,
+  masterOf,
   propagateMasters,
 } from './masters/masters'
 export { deriveTheme, mastersForExport, withMasters } from './masters/derive'

@@ -1453,7 +1453,10 @@ Pitfalls the probe hit:
 A deck with masters, its own or derived from its design (`withMasters`, editors/design-editing.md,
 Masters derived from the deck's design), is exported with them as real parts, so
 PowerPoint's Slide Master view shows the deck's design and an edit there reaches the
-slides. A deck with neither keeps the blank master (steps above). In
+slides. A deck with neither keeps the blank master (steps above). A deck with several masters
+is exported with the first alone: a layout of another one draws that master's shapes and
+background itself, so its slides look the same (writing several theme and master parts is not
+worth its size; a save onto the original keeps them all). In
 `src/masters-export.ts`:
 
 1. **The parts.** A first pass writes the master page and each layout page onto slides of a
