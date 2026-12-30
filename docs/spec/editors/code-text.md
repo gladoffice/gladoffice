@@ -311,7 +311,8 @@ shows it as a file tree beside the text.
   as the buttons do).
 - **Paths:** every path is relative to the project folder and `/`-separated; `..`, `.`, an
   empty part, a backslash or a leading `/` is refused, so nothing outside the folder is reached.
-- **Files:** clicking a file opens it in the panel's own tab strip, where it is edited; a file
+- **Files:** clicking a file opens it in the panel's own tab strip, where it is edited (one Tab
+  stop, the arrows move between its tabs: accessibility.md, Composite widgets); a file
   larger than 5 MB or not UTF-8 text is refused with a notice. A tab with edits not yet written
   shows a dot; Save in the panel writes it back into the folder, with its line ending and
   byte-order mark kept as in the document editor. As for any Save (shell.md, A file changed on
