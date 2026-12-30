@@ -107,6 +107,7 @@ export default {
   convertTo: 'Chuyển đổi sang',
   convertOneForAll: 'Một định dạng cho tất cả',
   convertPerType: 'Một định dạng cho mỗi loại',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Hình ảnh',
   convertQuality: 'Chất lượng',
   convertResize: 'Đổi kích thước',

@@ -661,7 +661,8 @@ PDF guide names OCR once and guide search finds the OCR route`,
     adds the invisible text layer placed by word boxes, as Convert › OCR does, so the PDF
     becomes searchable. Without `languages` it reads English (the command line has no
     interface language). When every page already has text nothing changes and the op says
-    so, without loading language data. `pdf apply` and MCP `pdf_apply` run it. Language data
+    so, without loading language data. Pages that could not be read are named in the warning
+    `pages_not_read`; the others are searchable. `pdf apply` and MCP `pdf_apply` run it. Language data
     that cannot be had rejects that `pdf_ocr` op as `unavailable` with the offline advice,
     so `--mode best-effort` still applies the batch's other ops.
   - `convert` of a PDF to `docx`, `pptx` and `txt` first recognizes, on a copy, the pages

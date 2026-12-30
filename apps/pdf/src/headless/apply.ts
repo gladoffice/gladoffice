@@ -93,6 +93,8 @@ export interface PdfApplyEnv {
   author?: string;
   /** `pdf_ocr`'s recognizer files for `langs`, fetched on first use; absent, the op is refused. */
   ocrAssets?(langs: string[]): Promise<OcrAssets>;
+  /** Stops the batch before its next op, and `pdf_ocr` at once. */
+  signal?: AbortSignal;
 }
 
 /** The fields whose scripts a headless fill leaves unrun, as `name (calculation)`. */
@@ -283,7 +285,7 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     });
     return `kept the PDF (${before.length} bytes): compressing did not make it smaller`;
   },
-  async pdf_ocr(input, state, env) {
+  async pdf_ocr(input, state, env, out) {
     if (!env.ocrAssets) throw new Rejected('text recognition is not available here');
     const langs = (input.languages as string[] | undefined) ?? ['eng'];
     const pages = input.pages
@@ -297,7 +299,13 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     // the caller may load the recognizer its own way first (the command line under jsdom)
     const assets = await env.ocrAssets(langs);
     const { ocrPages } = await import('../engine/ocr');
-    const r = await ocrPages(state.doc, todo, { assets, langs, skipPagesWithText: false });
+    const { signal } = env;
+    const r = await ocrPages(state.doc, todo, { assets, langs, skipPagesWithText: false, signal });
+    if (r.pagesFailed)
+      out.warnings.push({
+        code: 'pages_not_read',
+        message: `op ${out.index}: ${plural(r.pagesFailed, 'page')} could not be read`,
+      });
     state.edited = true;
     return `recognized ${plural(r.words, 'word')} on ${plural(r.pagesProcessed, 'page')}${skipped ? `; ${plural(skipped, 'page')} already had text` : ''}${r.pagesFailed ? `; ${plural(r.pagesFailed, 'page')} could not be read` : ''}`;
   },
@@ -551,6 +559,7 @@ async function applyOps(
   };
   try {
     for (const [index, raw] of ops.entries()) {
+      env.signal?.throwIfAborted();
       out.index = index;
       const op =
         raw && typeof raw === 'object' && typeof (raw as { op?: unknown }).op === 'string'

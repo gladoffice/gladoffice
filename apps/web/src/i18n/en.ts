@@ -109,6 +109,7 @@ export const en = {
   convertTo: 'Convert to',
   convertOneForAll: 'One format for all',
   convertPerType: 'A format per type',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Images',
   convertQuality: 'Quality',
   convertResize: 'Resize',
