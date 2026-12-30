@@ -818,6 +818,10 @@ export const zh = {
   ribbonGroupTracking: '修订',
   ribbonCompare: '比较',
   ribbonCompareTip: '比较：选择另一个文档，按段落对比差异',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: '保护文档',
   ribbonProtectDocTip: '保护文档：修改密码、编辑限制和隐私设置',
   ribbonGroupProtect: '保护',

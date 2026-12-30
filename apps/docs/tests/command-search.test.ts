@@ -523,6 +523,7 @@ const DIRECT: readonly string[] = [
   'review.accept-all',
   'review.accept-one',
   'review.ribbonCompare',
+  'review.ribbonAccessibility',
   'review.ribbonNewComment',
   'review.ribbonNextChange',
   'review.ribbonNextComment',

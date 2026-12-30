@@ -280,7 +280,7 @@ export const HIGHLIGHT_CSS: Record<string, string> = {
 }
 
 /** CSS colour of an OOXML highlight: a named colour, or six hex digits; null otherwise */
-function highlightCss(value: unknown): string | null {
+export function highlightCss(value: unknown): string | null {
   if (typeof value !== 'string') return null
   if (Object.hasOwn(HIGHLIGHT_CSS, value)) return HIGHLIGHT_CSS[value]
   const hex = hexColor(value)

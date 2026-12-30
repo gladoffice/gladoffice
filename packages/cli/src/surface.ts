@@ -139,5 +139,6 @@ export const IN_APP_TOOLS = [
   'read_comments',
   'read_revisions',
   'read_notes',
+  'check_accessibility',
   'measure_text',
 ] as const

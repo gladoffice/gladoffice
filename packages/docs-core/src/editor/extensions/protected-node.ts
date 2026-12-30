@@ -8,6 +8,7 @@ import type { SectionCut } from '../sections-in-text'
 import type {
   ChartDisplay,
   DiagramDisplay,
+  DrawingAlt,
   FieldDisplay,
   FormulaDisplay,
   ImageEffects,
@@ -71,6 +72,8 @@ export const DocProtected = Node.create({
       styleId: { default: null as string | null },
       label: { default: '' },
       previewText: { default: '' },
+      /** its drawing's alternative text; null when it has no drawing, or a new one untouched */
+      alt: { default: null as DrawingAlt | null },
       /** the hidden and moved-away pieces of its text, which an export leaves out */
       leftOut: { default: null },
       imageHref: { default: null },

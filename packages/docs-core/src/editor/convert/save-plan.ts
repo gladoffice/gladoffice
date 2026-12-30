@@ -47,6 +47,7 @@ import {
 import {
   asDrawn,
   offsetsOf,
+  withNodeAlt,
   imageFromProtectedAttrs,
   stripAnchorMarkers,
   chartPatchOf,
@@ -358,6 +359,7 @@ function* planSave(
   const planNode = (node: PmNode) => {
     const revision = node.attrs?.blockRevision as SaveBlock['revision'] | null
     const pushBlock = (block: SaveBlock) => {
+      block = withNodeAlt(node, block, originalByIndex)
       recordSdtEmit(node, block, saveBlocks.length)
       const savedRevision =
         block.kind === 'original' && originalByIndex.get(block.docxIndex)?.blockRevision

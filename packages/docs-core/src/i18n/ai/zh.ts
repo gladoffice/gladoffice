@@ -79,6 +79,7 @@ export const zh = {
   aiSumSetPageSetup: '更新页面设置',
   aiSumInsertSectionBreak: '插入分节符',
   aiSumApplyCommands: '执行格式命令',
+  aiSumCheckAccessibility: 'Check accessibility',
   aiSumFindText: '搜索文档',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
   aiSumPictureSearch: '已在图片库中搜索“{query}”',

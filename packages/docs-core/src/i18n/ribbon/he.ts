@@ -807,6 +807,10 @@ export const he = {
   ribbonGroupTracking: 'מעקב',
   ribbonCompare: 'השווה',
   ribbonCompareTip: 'השוואה: בחר מסמך אחר והשווה הבדלים לפי פסקאות',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'הגנה על המסמך',
   ribbonProtectDocTip: 'הגנה על המסמך: סיסמה לשינוי, הגבלות עריכה ופרטיות',
   ribbonGroupProtect: 'הגנה',

@@ -409,8 +409,8 @@ Acceptance in `packages/cli/tests/docx-references.test.ts`:
 - `lists the References ops in the docs guide`
 
 Captions and cross-references are already covered by `insertField` (SEQ, REF) and
-`insertBookmark`. Not offered yet: shapes, Distribute Rows and alt text of existing
-pictures.
+`insertBookmark`. Alternative text is `setAltText`, and `check_accessibility` lists what lacks it
+(document-accessibility.md). Not offered yet: shapes and Distribute Rows.
 
 ### List numbering (2026-12-01)
 

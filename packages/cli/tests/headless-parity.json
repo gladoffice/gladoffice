@@ -7,6 +7,7 @@
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
+    "docs:check_accessibility": "docs_check",
     "docs:read_comments": "docs_read",
     "docs:read_revisions": "docs_read",
     "docs:read_notes": "docs_read",

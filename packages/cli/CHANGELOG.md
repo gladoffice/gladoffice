@@ -64,6 +64,7 @@
 
 ### Added
 
+- `docs check` (MCP `docs_check`) also reports what keeps a document from readers who hear it or see little, as Check Accessibility in the Docs editor does: `missing_alt_text`, `table_header`, `low_contrast`, `link_text`, `no_language` and `no_title`, beside `empty_heading`, `heading_skip` and `fake_heading`, all marked `accessibility: true` and with the op that settles them in `suggest`. `docs apply` has `setAltText` (a text, or `decorative`), and `docs read` gives a picture's `decorative` mark beside its `alt`.
 - `gladoffice setup` lets the extension from the Chrome Web Store and from Edge Add-ons connect. Run it once more after the update.
 - MCP `deck_build` takes `force` to write over an existing `out`.
 - `convert` of an `.xls`, `.xlsb` or `.ods` names what the `.xlsx` copy leaves out (`legacy_sheet_loss`).

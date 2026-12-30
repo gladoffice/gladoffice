@@ -80,6 +80,7 @@ export const he = {
   aiSumSetPageSetup: 'הגדרת העמוד עודכנה',
   aiSumInsertSectionBreak: 'מעבר מקטע הוסף',
   aiSumApplyCommands: 'החלת פקודות עיצוב',
+  aiSumCheckAccessibility: 'Check accessibility',
   aiSumFindText: 'בוצע חיפוש במסמך',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
   aiSumPictureSearch: 'בוצע חיפוש של ״{query}״ בספריית התמונות',

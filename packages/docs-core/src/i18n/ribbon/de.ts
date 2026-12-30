@@ -822,6 +822,10 @@ export const de = {
   ribbonGroupTracking: 'Nachverfolgung',
   ribbonCompare: 'Vergleichen',
   ribbonCompareTip: 'Vergleichen: ein anderes Dokument auswählen und absatzweise vergleichen',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'Dokument schützen',
   ribbonProtectDocTip:
     'Dokument schützen: Kennwort zum Ändern, Bearbeitungseinschränkungen und Datenschutz',

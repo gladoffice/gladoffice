@@ -8,9 +8,6 @@ import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
 import { paraIdLookup, type ParaIdLookup } from '@gladoffice/docs-core/ai/block-ids'
 import type { englishDesignPresets } from '@gladoffice/docs-core/editor/theme-presets'
-import type { AiInfoAccess } from '@gladoffice/docs-core/ai/info-tool'
-import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
-import { openedGitFileInfo } from '../../web/git-file-info'
 import {
   addCommentAt,
   replyToComment,
@@ -20,6 +17,7 @@ import {
   type ReviewContext,
 } from '../review-actions'
 import type { FileActionContext } from '../file-actions'
+import { infoAccess } from '../info-access'
 import type { FindPanelProps } from '../find-panel-actions'
 import { settleElsewhere, sourceOf } from '../settle-elsewhere'
 import type { DocsAgentReads } from './agent-surface'
@@ -68,28 +66,6 @@ export function createDocsAgentStores(stores: DocumentStores): DocsAgentStorePor
         before,
         after: draft.snapshot,
       }
-    },
-  }
-}
-
-/**
- * The Info as the Document properties dialog shows it (the session's choice, else a
- * `.gladdoc`'s own, else the Word package's) and stored as its OK stores it: the session's
- * choice, so the document is unsaved and no undo step is made. The choice is kept here too,
- * since a run's draft context holds the value it started with.
- */
-function infoAccess(file: FileActionContext): AiInfoAccess {
-  let chosen: DocInfo | undefined
-  return {
-    async read() {
-      const known = chosen ?? file.docInfo ?? openedGitFileInfo()
-      if (known) return known
-      const { readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
-      return readDocInfo(file.doc?.parsed.internal.originalBytes ?? new Uint8Array())
-    },
-    choose(info) {
-      chosen = info
-      file.setDocInfo?.(info)
     },
   }
 }

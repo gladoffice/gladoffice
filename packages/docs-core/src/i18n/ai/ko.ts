@@ -80,6 +80,7 @@ export const ko = {
   aiSumSetPageSetup: '페이지 설정 업데이트',
   aiSumInsertSectionBreak: '구역 나누기 삽입',
   aiSumApplyCommands: '서식 명령 실행',
+  aiSumCheckAccessibility: 'Check accessibility',
   aiSumFindText: '문서 검색',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
   aiSumPictureSearch: '이미지 라이브러리에서 “{query}” 검색',

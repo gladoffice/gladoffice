@@ -13,6 +13,8 @@
     type DocumentController,
     EMPTY_BLOCKS,
   } from '../renderer/document-controller.svelte'
+  import { accessibilityPanel } from '../renderer/accessibility-panel.svelte'
+  import { infoAccess } from '../renderer/info-access'
   import { twipsToPx } from '../renderer/units'
   import { previewStyle } from '../renderer/preview-style'
   import { docBodyFont, docThemeCss } from '../renderer/doc-style-css'
@@ -80,6 +82,7 @@
   const CommentsPanel = $derived(docsPanels.comments.component)
   const StylesPane = $derived(docsPanels.styles.component)
   const ComparePanel = $derived(docsPanels.compare.component)
+  const AccessibilityPanel = $derived(docsPanels.accessibility.component)
   const AiAskPopover = $derived(docsPanels.ask.component)
   const need = (part: LazyPart<unknown>) => part.need(showStatusError)
   let rootClick: MouseEvent | undefined
@@ -577,6 +580,15 @@
               otherName={vm.compareResult.otherName}
               entries={vm.compareResult.entries}
               onClose={() => vm.setCompareResult(null)}
+              {lang}
+            />{/if}{/if}{#if vm.doc && accessibilityPanel.open}{#if need(docsPanels.accessibility) && AccessibilityPanel}<AccessibilityPanel
+              editor={editorIdentity}
+              documentKey={vm.doc}
+              info={() => infoAccess(vm.fileCtxRef.current)}
+              pageColor={vm.pageColor}
+              canEdit={!vm.readMode && !vm.isProtected}
+              onClose={() => (accessibilityPanel.open = false)}
+              onError={showStatusError}
               {lang}
             />{/if}{/if}
       </div>

@@ -81,6 +81,7 @@ export const es = {
   aiSumSetPageSetup: 'Configuración de página actualizada',
   aiSumInsertSectionBreak: 'Salto de sección insertado',
   aiSumApplyCommands: 'Aplicar comandos de formato',
+  aiSumCheckAccessibility: 'Check accessibility',
   aiSumFindText: 'Búsqueda realizada en el documento',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
   aiSumPictureSearch: 'Se buscó «{query}» en la biblioteca de imágenes',

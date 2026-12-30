@@ -825,6 +825,10 @@ export const fr = {
   ribbonCompare: 'Comparer',
   ribbonCompareTip:
     'Comparer : choisir un autre document et comparer les différences paragraphe par paragraphe',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'Protéger le document',
   ribbonProtectDocTip:
     'Protéger le document : mot de passe de modification, restrictions de modification et confidentialité',

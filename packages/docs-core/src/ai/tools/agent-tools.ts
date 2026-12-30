@@ -195,6 +195,12 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     },
   },
   {
+    name: 'check_accessibility',
+    description:
+      "What keeps the document from readers who hear it or see little: pictures without alternative text, skipped, empty and fake headings, tables without a header row, low contrast, links that do not say where they lead, no language or title. Each finding has its block and, where one is certain, the apply_ops op that settles it; setAltText needs your words or the user's. Run it when the user asks about accessibility, and again after the fixes.",
+    inputSchema: { type: 'object', properties: {}, required: [] },
+  },
+  {
     name: 'read_revisions',
     description:
       'List every pending tracked revision (insertions, deletions, formatting/move/table changes) with its id, type, author, date, block index, the affected text and, for formatting changes, what changed. A change keeps its id until it is edited.',

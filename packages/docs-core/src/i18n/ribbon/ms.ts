@@ -820,6 +820,10 @@ export const ms = {
   ribbonGroupTracking: 'Penjejakan',
   ribbonCompare: 'Banding',
   ribbonCompareTip: 'Banding: pilih dokumen lain dan bandingkan perbezaan mengikut perenggan',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'Lindungi Dokumen',
   ribbonProtectDocTip:
     'Lindungi dokumen: kata laluan untuk mengubah suai, sekatan penyuntingan dan privasi',

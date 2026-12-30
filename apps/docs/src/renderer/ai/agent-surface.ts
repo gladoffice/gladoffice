@@ -180,6 +180,7 @@ const READS = new Set([
   'get_document_context',
   'read_blocks',
   'find_text',
+  'check_accessibility',
   'read_revisions',
   'read_comments',
   'read_notes',

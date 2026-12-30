@@ -81,6 +81,7 @@ export const de = {
   aiSumSetPageSetup: 'Seiteneinrichtung aktualisiert',
   aiSumInsertSectionBreak: 'Abschnittsumbruch eingefügt',
   aiSumApplyCommands: 'Formatierungsbefehle anwenden',
+  aiSumCheckAccessibility: 'Check accessibility',
   aiSumFindText: 'Dokument durchsucht',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
   aiSumPictureSearch: 'Bildbibliothek nach „{query}“ durchsucht',

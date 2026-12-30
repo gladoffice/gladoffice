@@ -2,48 +2,61 @@
 
 # Accessibility of the user's documents: Docs and PDF
 
-**Design only, not built** (2026-12-30). The TODO line "Accessibility checker for user documents"
-waits for the decision whether and which part to do. The interface's own accessibility is
+Part A (the checker in Docs) is built; part B (tagged PDF from Docs) follows it, without an option:
+every PDF export of Docs is tagged. **Part C (the PDF editor) is not built** and waits for its TODO
+line (decision 2026-12-30). The interface's own accessibility is
 [accessibility.md](accessibility.md). Exported websites and apps, Slides and Sheets are not in
 this design.
 
 ## What is missing today
 
 - Docs' PDF export draws each sheet as a picture under real text
-  ([docs-pdf-export.md](docs-pdf-export.md)). The file has the document's language and bookmarks, but no
+  ([docs-pdf-export.md](docs-pdf-export.md)). The file has bookmarks, but no language, title or
   tags: a screen reader gets words in drawing order, no headings, no lists, no tables, no alt text.
 - The PDF editor reads no structure tree, and has no word on what a file lacks. A new form field
   goes to the end of `/Annots`, and that order is its Tab order.
-- Docs shows a picture's alt text nowhere: Word's `wp:docPr/@descr` is kept through a save, but
-  cannot be read or changed.
 
-## Part A: Docs checker (first)
+## Part A: Docs checker (built)
 
-One core function, `checkAccessibility(doc)` in `@gladoffice/docs-core/accessibility`, DOM-free,
-over the editor's document model. It returns findings `{ rule, at, text, fix? }`; `fix` is an op that
-`apply_ops` already has or gets here, so a one-click fix is the same undoable edit an assistant makes.
+One core function, `checkAccessibility` in `@gladoffice/docs-core/accessibility`, DOM-free, over the
+editor's document model, with the Info's title and languages, the page colour and the language the text
+is in. It returns findings `{ rule, message, text, block?, from?, to?, picture?, fix? }`; `fix` is an op of
+`apply_ops`, so a one-click fix is the same undoable edit an assistant makes. The language and the title
+belong to the file's Info, which is no undo step anywhere in Docs; the document is unsaved
+after them. The rules' names are the CLI's issue codes.
 
-| Rule            | Finding                                                           | Fix                                                               |
-| --------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `alt-text`      | a picture, shape or chart without alt text, not marked decorative | a text field, or Decorative (Word's `adec:decorative`)            |
-| `heading-order` | a level is skipped (1 to 3), or an empty heading                  | the level that follows; an empty heading becomes a paragraph      |
-| `fake-heading`  | a short paragraph, bold and larger as a whole, before body text   | Heading of the level its place gives                              |
-| `table-header`  | a table of two rows or more without a repeated header row         | Repeat Header Rows on the first row                               |
-| `contrast`      | text under 4.5:1 (3:1 from 18 pt, or 14 pt bold) on its shading   | none in one click: the colour is the author's; the row selects it |
-| `link-text`     | a link whose text is its address or "here"                        | none: selects it                                                  |
-| `language`      | the document names no language                                    | the language spell check uses                                     |
-| `title`         | no title in Info                                                  | the first Heading 1                                               |
+| Rule                            | Finding                                                               | Fix                                                               |
+| ------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `missing_alt_text`              | a picture, shape or chart without alt text, not marked decorative     | a text field, or Decorative (Word's `adec:decorative`)            |
+| `heading_skip`, `empty_heading` | a level is skipped (1 to 3), or an empty heading                      | the level that follows; an empty heading becomes a paragraph      |
+| `fake_heading`                  | a short paragraph, bold and larger as a whole, before body text       | Heading of the level its place gives                              |
+| `table_header`                  | a table whose first row names its columns and is not marked as header | Repeat Header Rows on the first row                               |
+| `low_contrast`                  | text under 4.5:1 (3:1 from 18 pt, or 14 pt bold) on its shading       | none in one click: the colour is the author's; the row selects it |
+| `link_text`                     | a link whose text is its address or "here"                            | none: selects it                                                  |
+| `no_language`                   | the document names no language                                        | the language its text is in                                       |
+| `no_title`                      | no title in Info                                                      | the first Heading 1                                               |
+
+Text deleted with Track Changes is not checked. A table is reported only when its first row reads as a header: a short text over every column but the first; one that only lays out pictures and text has none.
+Automatic text colour is not checked, since it turns white on a dark fill. The vague link words are
+English only; addresses are found in every language, and a link to a place in the document is left
+alone. Word's old VML pictures have no decorative mark, so `setAltText` with `decorative` is refused
+for them.
 
 Reading order is not checked in Docs: a flowing document reads in its order, and only floating
 objects can differ. They are read where they are anchored, as Word does.
 
-**Where it shows.** Review › Check Accessibility opens the side panel that the other Review
-checks use: findings by rule, a press selects the place, Fix where there is one. Nothing runs before the
-command, no badge, no status bar text. The assistant gets `check_accessibility`, the CLI `docs check`
-a section `accessibility`, both from the core function. `setAltText {target, text | decorative}` is the one
-new op; it closes the gap named in [docs-shared-agent.md](docs-shared-agent.md).
+**Where it shows.** Review › Check Accessibility opens a side panel: findings by rule, a press selects
+the place, a button where there is a fix; the list follows the document while it is open. Nothing runs
+before the command, no badge, no status bar text. The assistant gets `check_accessibility`; the CLI's
+`docs check` (MCP `docs_check`) lists the same findings among its issues, marked `accessibility: true`,
+with the fix in `suggest`. `setAltText {target, text | decorative, pictureIndex?}` is the one new op;
+`docs read` gives a picture's `alt` or `decorative`.
 
-Size: core 350 lines, op and docx write 120, panel 200, CLI and MCP 40, tests 400. About 20 texts.
+Tests:
+
+- `packages/docs-core/tests/accessibility.test.ts`: each rule, `setAltText` and its save
+- `packages/cli/tests/docs-accessibility.test.ts`: `docs check lists what the accessibility panel finds, and its suggested ops settle it`
+- `apps/docs/tests/accessibility-panel.test.ts`: `the panel lists the findings by rule, and each fix takes its row away until nothing is left`, `check_accessibility names each finding with its block and the op that settles it`
 
 ## Part B: tagged PDF from Docs
 
@@ -70,7 +83,7 @@ Size: pdf-text 350 lines, Docs' block list 200, tests 350. No interface text. Ou
 (development only; GPL/MPL, never shipped) with its PDF/UA-1 profile on ten documents, `pdfinfo -struct-text`,
 and one listening each with NVDA and VoiceOver by a person.
 
-## Part C: PDF editor (last)
+## Part C: PDF editor (not built)
 
 - **Report**, `pdf_accessibility_read` in the engine (`engine/pdfium/accessibility.ts`), shown in Document
   Properties as rows and given by `pdf read --with accessibility`: tagged or not, language, title and whether it is shown, pages with
@@ -90,5 +103,5 @@ Size: engine 250 lines, properties rows 60, field order 80, tests 250; the gap n
 A, then B, then C: A is worth something alone, B makes A's fixes reach the PDF, C mostly reports. About 1,700
 lines without tests and 1,250 of tests, for one agent three working blocks of A 2 h, B 3 h, C 2 h, each with one review.
 
-Open for the decision: whether A alone is enough for Beta; whether tags may be written without an
-option; who listens with the screen readers.
+Decided 2026-12-30: A and B are built, tags without an option; C comes later. Listening with NVDA and
+VoiceOver is done by a person after B.

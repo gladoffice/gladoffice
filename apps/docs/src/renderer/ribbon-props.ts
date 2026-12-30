@@ -82,6 +82,7 @@ export interface ReviewControlsProps {
   protectActive: boolean
   onProtectDoc: () => void
   onCompare: () => void
+  onAccessibility: () => void
 }
 
 export interface RibbonProps extends ReviewControlsProps {

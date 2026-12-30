@@ -2347,6 +2347,8 @@ file by its bytes when its extension says another kind`). The package limits are
   MCP the tools keep their result (the agent reads `counts`); the option is the command
   line's. `gladdoc check` already refuses a package with errors (exit 2, `invalid_file`);
   `--fail-on warning` makes its repaired-on-read warnings exit 5.
+- **`docs check` accessibility findings** (`accessibility: true`): the rules of the Docs editor's
+  Check Accessibility, from the same core function (document-accessibility.md, Part A).
 - **`docs check` `fake_heading`** (info). A body paragraph that looks like a heading but
   is not one, so it is missing from the navigation pane, the table of contents and a
   screen reader's heading list. All of these hold:

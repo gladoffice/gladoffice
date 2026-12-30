@@ -818,6 +818,10 @@ export const ru = {
   ribbonGroupTracking: 'Запись исправлений',
   ribbonCompare: 'Сравнить',
   ribbonCompareTip: 'Сравнить: выбрать другой документ и сравнить различия по абзацам',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'Защитить документ',
   ribbonProtectDocTip:
     'Защита документа: пароль на изменение, ограничения редактирования и конфиденциальность',

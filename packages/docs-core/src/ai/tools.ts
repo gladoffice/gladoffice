@@ -18,7 +18,7 @@ import type { AiPageSetupAccess } from './page-setup'
 import type { AiWatermarkAccess } from './floating-ops'
 import type { AiStyleAccess } from './style-ops'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
-import { loadMoreOps, needsMoreOps } from './more-op-catalog'
+import { accessibilityReport, loadMoreOps, needsMoreOps } from './more-op-catalog'
 import { canonicalDocOps, type Op } from './ops'
 import { textOutsideBody } from './find-places'
 import { validateSelector } from './revision-ops'
@@ -124,7 +124,7 @@ export interface ToolExecution {
 }
 
 /** reads, comments and review decisions: nothing for Track Changes to record */
-const NOT_CONTENT = /^(get|read|list|find)_|comment|_changes$/
+const NOT_CONTENT = /^(get|read|list|find|check)_|comment|_changes$/
 
 export function executeTool(
   editor: Editor,
@@ -173,6 +173,10 @@ export function executeTool(
       'error' in done
         ? fail(t('appDocPropsTitle'), done.error)
         : { output: done.output, mutated: false, summary: t('appDocPropsTitle') },
+    )
+  if (call.name === 'check_accessibility')
+    return accessibilityReport(editor, extras?.info, extras?.design?.pageColor?.()).then(
+      (output) => ({ output, mutated: false, summary: t('aiSumCheckAccessibility') }),
     )
   // the context ends with the Info line, read through the host (its reader loads on use)
   if (call.name === 'get_document_context' && extras?.info) {

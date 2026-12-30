@@ -14,6 +14,7 @@
       | 'Accept'
       | 'Reject'
       | 'Compare'
+      | 'Accessibility'
       | 'Lock'
       | 'Book'
       | 'Undo'
@@ -46,7 +47,10 @@
   aria-hidden="true"
   class:rb-caret-svg={kind === 'Caret'}
 >
-  {#if kind === 'Comment'}
+  {#if kind === 'Accessibility'}
+    <circle cx="8" cy="3.2" r="1.3" />
+    <path d="M 3 6.2 L 6.4 7 H 9.6 L 13 6.2 M 6.4 7 V 9.8 L 5 13.8 M 9.6 7 V 9.8 L 11 13.8" />
+  {:else if kind === 'Comment'}
     <path d="M 2.99 3.91 h 10.01 v 6.83 h -5.46 L 4.81 13.46 v -2.73 h -1.82 z" />
     <path d="M 5.27 6.18 h 5.46 M 5.27 8.46 h 3.64" />
   {:else if kind === 'CommentPrev'}

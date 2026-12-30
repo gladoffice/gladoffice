@@ -9,12 +9,14 @@ import { LIST_OP_RUNS } from './list-ops'
 import { TAB_OP_RUNS } from './tab-ops'
 import { TABLE_ROW_OP_RUNS } from './table-row-ops'
 import { COVER_PAGE_RUN, COVER_PAGE_SIGNATURE } from './cover-op'
+import { ALT_TEXT_RUN, ALT_TEXT_SIGNATURE } from './alt-text-op'
 import { ARRANGE_RUN, ARRANGE_SIGNATURE } from './arrange-op'
 import { DELETE_BOOKMARK_RUN, DELETE_BOOKMARK_SIGNATURE } from './bookmark-delete-op'
 import { FIND_REPLACE_RUN } from './find-replace-op'
 import { FIELD_OP_RUNS, FIELD_OP_SIGNATURES } from './field-ops'
 
 export * as PICTURE_PLACE from '../editor/picture-place'
+export { accessibilityReport } from './accessibility-tool'
 
 export const MORE_OP_RUNS: Record<string, MoreOpRun> = {
   ...FIELD_OP_RUNS,
@@ -22,6 +24,7 @@ export const MORE_OP_RUNS: Record<string, MoreOpRun> = {
   ...TAB_OP_RUNS,
   ...TABLE_ROW_OP_RUNS,
   setCoverPage: COVER_PAGE_RUN,
+  setAltText: ALT_TEXT_RUN,
   arrangeObject: ARRANGE_RUN,
   deleteBookmark: DELETE_BOOKMARK_RUN,
   findReplace: FIND_REPLACE_RUN,
@@ -47,6 +50,7 @@ export const MORE_OP_SIGNATURES: Record<string, string> = {
   setTableProperties:
     '{ op: "setTableProperties", target, align?: "left"|"center"|"right", cellMargins?: { top?, right?, bottom?, left?: twips(≥0)|"0.2cm" }, allowRowBreak?: boolean }  // Table Properties › Table: the table\'s alignment on the page and Options › default cell margins (sides not given keep theirs; Word\'s default is 0.19cm left and right); Row › Allow row to break across pages for every row. Column widths and AutoFit are setTableLayout, one row\'s height setTableRowHeight',
   setCoverPage: COVER_PAGE_SIGNATURE,
+  setAltText: ALT_TEXT_SIGNATURE,
   arrangeObject: ARRANGE_SIGNATURE,
   deleteBookmark: DELETE_BOOKMARK_SIGNATURE,
 }

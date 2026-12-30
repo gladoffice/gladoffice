@@ -96,6 +96,7 @@ export async function docsModules() {
     pictureTools,
     imageActions,
     listOps,
+    accessibility,
   ] = await Promise.all([
     import('@tiptap/core'),
     import('@gladoffice/docs-core/editor/extensions'),
@@ -121,6 +122,7 @@ export async function docsModules() {
     import('@gladoffice/docs-core/ai/picture-tools'),
     import('@gladoffice/docs-core/editor/image-actions'),
     import('@gladoffice/docs-core/ai/list-ops'),
+    import('@gladoffice/docs-core/accessibility'),
   ])
   // <formula> and $LaTeX$ build equations with the LaTeX parser, which loads on its own
   const equation = await import('@gladoffice/docs-core/editor/equation')
@@ -153,6 +155,7 @@ export async function docsModules() {
     pictureTools,
     imageActions,
     listOps,
+    accessibility,
   }
 }
 
@@ -408,7 +411,13 @@ interface BlockSummary {
   /** pictures in the block's text: crop_picture / replace_picture take pictureIndex 0 to n-1 */
   pictures?: number
   /** a picture block: its size in px, how text wraps it (insertPicture's names) and its alt text */
-  picture?: { widthPx: number; heightPx: number; wrap: string; alt?: string }
+  picture?: {
+    widthPx: number
+    heightPx: number
+    wrap: string
+    alt?: string
+    decorative?: true
+  }
 }
 
 /** the Picture tab's stored wrap values by insertPicture's float.wrap names */
@@ -424,20 +433,15 @@ const WRAP_NAMES: Record<string, string> = {
 function pictureOf(doc: OpenDocument, node: DocNode): Pick<BlockSummary, 'picture'> {
   const a = node.attrs
   if (node.type.name !== 'docProtected' || a.blockType !== 'image') return {}
-  const xml =
-    typeof a.docxIndex === 'number'
-      ? doc.parsed.blocks.find((b) => b.docxIndex === a.docxIndex)?.originalXml
-      : undefined
-  const descr = xml && /<wp:docPr\b[^>]*?\sdescr="([^"]*)"/.exec(xml)?.[1]
-  const alt =
-    (a.genImage as { altText?: string } | null)?.altText ?? (descr && decodeEntities(descr))
+  const alt = doc.mods.accessibility.altOfNode(node)
   const wrap = typeof a.imageWrap === 'string' ? a.imageWrap.split('-')[0]! : ''
   return {
     picture: {
       widthPx: Number(a.imageWidthPx),
       heightPx: Number(a.imageHeightPx),
       wrap: WRAP_NAMES[wrap] ?? 'inline',
-      ...(alt ? { alt } : {}),
+      ...(alt?.text ? { alt: alt.text } : {}),
+      ...(alt?.decorative ? { decorative: true } : {}),
     },
   }
 }

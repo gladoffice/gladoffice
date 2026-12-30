@@ -814,6 +814,10 @@ export const cs = {
   ribbonGroupTracking: 'Sledování',
   ribbonCompare: 'Porovnat',
   ribbonCompareTip: 'Porovnat: vybrat jiný dokument a porovnat rozdíly po odstavcích',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'Zamknout dokument',
   ribbonProtectDocTip: 'Zamknout dokument: heslo pro úpravy, omezení úprav a soukromí',
   ribbonGroupProtect: 'Zámek',
