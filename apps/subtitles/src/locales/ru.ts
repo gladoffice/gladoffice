@@ -102,6 +102,7 @@ export default {
   loss_metadata: 'сведения о файле',
   loss_markup: 'курсив, полужирный и подчёркивание',
   loss_characters: 'фигурные скобки и обратные косые черты в тексте',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'разрывы строк внутри реплики',
   loss_overlaps: 'концы перекрывающихся реплик',
   loss_precision: 'миллисекунды',

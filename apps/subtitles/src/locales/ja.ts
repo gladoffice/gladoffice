@@ -101,6 +101,7 @@ export default {
   loss_metadata: 'ファイルの詳細情報',
   loss_markup: '斜体、太字、下線',
   loss_characters: 'テキスト内の波かっことバックスラッシュ',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: '字幕内の改行',
   loss_overlaps: '重なっている字幕の終了時間',
   loss_precision: 'ミリ秒',

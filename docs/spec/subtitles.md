@@ -56,7 +56,10 @@ its character, unless that would read as markup (`&lt;b`).
 - **LRC** holds a start for each line. A line ends where the next one starts, or at a stamp
   without text; the last line shows for 5 s until its end is edited. A line with several stamps
   is several cues, and stays one line while none of them is edited. `[offset:]` is counted in
-  the times shown and out again on Save.
+  the times shown and out again on Save. A line whose stamp is before a positive offset starts
+  at 0, as players show it (one that is over by then has no length). A stamp cannot be below 0, so
+  an edit that puts a cue where a negative offset leaves no stamp takes the offset off
+  (`[offset:0]`) and counts it in every stamp of the file.
 
 ## 3. Another format
 
@@ -68,7 +71,8 @@ Text goes through basic markup: `<i>`, `<b>` and `<u>` survive in every format t
 `convertDocument` names it, by code, in `losses`; an empty list means nothing is lost:
 `styles`, `positions`, `speakers`, `effects`, `wordTimes`, `notes`, `names` (cue identifiers),
 `metadata`, `markup` (italic, bold, underline), `characters` (braces and backslashes in ASS),
-`lineBreaks` and `overlaps` (LRC; also two lines of one start with ends of their own),
+`emptyCues` (LRC: a stamp without text is only the end of the line before it), `lineBreaks` and
+`overlaps` (LRC; also two lines of one start with ends of their own),
 `precision` (ASS and LRC have hundredths of a second),
 `badTimes`. For its own format it names what an edit put into an LRC file that LRC cannot hold.
 The words of a TTML CDATA section are text, and a WebVTT block with times on its second line is a
@@ -171,12 +175,13 @@ and mixed line ends`, `an odd SRT reads whole`, `an SRT keeps the bytes of every
 settings, also when the cue after a note is deleted`, `an ASS file keeps styles, comments, fonts
 and the fields of a line it changes`, `a TTML file reads its clocks, frames, durations and
 containers, and stays XML`, `an LRC line ends at the next one or at an empty stamp, and its
-offset holds`, `every format turns into every other with its times, text and basic styles`,
+offset holds`, `an LRC offset larger than the first stamps gives no time before 0`, `a cue without
+text is named as a loss of LRC`, `every format turns into every other with its times, text and basic styles`,
 `names what the other format cannot hold`, `a gb18030 file stays in its encoding`, `a file in an encoding that is only guessed says so, and
 reads in the one chosen`.
 `packages/subtitles-core/tests/edit.test.ts` and `ops.test.ts`: `splits at a caret or a time and
 keeps the tags of both halves whole`, `shifts all or some cues, word times too, and never before
-zero`, `replaces outside markup only`, `reads speed and line length by script, without markup`,
+zero`, `an LRC offset leaves no cue late and refuses no change of speed`, `replaces outside markup only`, `reads speed and line length by script, without markup`,
 `every op of the catalogue runs, by its example or here`. `packages/cli/tests/subtitles.test.ts`:
 `edits in place and leaves the rest of the file as it is`, `writes another format and names what
 it cannot hold`, `keeps a GB18030 file in its encoding, and in UTF-8 what that lacks`, `says when

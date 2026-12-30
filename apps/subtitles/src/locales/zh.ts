@@ -100,6 +100,7 @@ export default {
   loss_metadata: '文件详细信息',
   loss_markup: '斜体、加粗和下划线',
   loss_characters: '文本中的花括号和反斜杠',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: '单条字幕内的换行',
   loss_overlaps: '重叠字幕的结束时间',
   loss_precision: '毫秒',

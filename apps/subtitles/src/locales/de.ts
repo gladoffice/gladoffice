@@ -104,6 +104,7 @@ export default {
   loss_metadata: 'Dateiinformationen',
   loss_markup: 'Kursiv, Fett und Unterstreichung',
   loss_characters: 'geschweifte Klammern und umgekehrte Schrägstriche im Text',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'Zeilenumbrüche innerhalb eines Untertitels',
   loss_overlaps: 'die Enden sich überlappender Untertitel',
   loss_precision: 'Millisekunden',

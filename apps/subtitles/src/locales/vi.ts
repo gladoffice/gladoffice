@@ -102,6 +102,7 @@ export default {
   loss_metadata: 'thông tin chi tiết của tệp',
   loss_markup: 'chữ nghiêng, đậm và gạch chân',
   loss_characters: 'dấu ngoặc nhọn và dấu gạch chéo ngược trong văn bản',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'ngắt dòng bên trong một câu',
   loss_overlaps: 'thời điểm kết thúc của các câu chồng nhau',
   loss_precision: 'mili giây',

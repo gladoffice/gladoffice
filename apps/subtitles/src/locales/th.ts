@@ -101,6 +101,7 @@ export default {
   loss_metadata: 'รายละเอียดไฟล์',
   loss_markup: 'ตัวเอียง ตัวหนา และการขีดเส้นใต้',
   loss_characters: 'วงเล็บปีกกาและแบ็กสแลชในข้อความ',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'การขึ้นบรรทัดใหม่ภายในคำบรรยาย',
   loss_overlaps: 'เวลาสิ้นสุดของคำบรรยายที่ทับซ้อนกัน',
   loss_precision: 'มิลลิวินาที',

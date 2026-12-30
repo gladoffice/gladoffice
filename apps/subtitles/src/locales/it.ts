@@ -103,6 +103,7 @@ export default {
   loss_metadata: 'dettagli del file',
   loss_markup: 'corsivo, grassetto e sottolineato',
   loss_characters: 'parentesi graffe e barre rovesciate nel testo',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'interruzioni di riga all’interno di un sottotitolo',
   loss_overlaps: 'la fine dei sottotitoli sovrapposti',
   loss_precision: 'millisecondi',

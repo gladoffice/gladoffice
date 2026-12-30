@@ -70,6 +70,7 @@ export const LOSSES = [
   'metadata',
   'markup',
   'characters',
+  'emptyCues',
   'lineBreaks',
   'overlaps',
   'precision',

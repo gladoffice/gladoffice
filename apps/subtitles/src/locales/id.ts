@@ -101,6 +101,7 @@ export default {
   loss_metadata: 'detail file',
   loss_markup: 'miring, tebal, dan garis bawah',
   loss_characters: 'kurung kurawal dan garis miring terbalik dalam teks',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'jeda baris di dalam subtitel',
   loss_overlaps: 'akhir subtitel yang tumpang tindih',
   loss_precision: 'milidetik',

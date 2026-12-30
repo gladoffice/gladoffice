@@ -101,6 +101,7 @@ export default {
   loss_metadata: '파일 세부 정보',
   loss_markup: '기울임꼴, 굵게, 밑줄',
   loss_characters: '텍스트의 중괄호와 백슬래시',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: '자막 안의 줄 바꿈',
   loss_overlaps: '겹치는 자막의 끝 시간',
   loss_precision: '밀리초',

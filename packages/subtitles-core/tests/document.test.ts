@@ -369,6 +369,31 @@ describe('an edited file', () => {
     expect(losses(srt('00:00:04,000'))).toEqual([])
   })
 
+  it('a cue without text is named as a loss of LRC', () => {
+    const text =
+      '1\n00:00:01,000 --> 00:00:02,000\nA\n\n2\n00:00:03,000 --> 00:00:04,000\n\n3\n00:00:05,000 --> 00:00:06,000\nB\n'
+    expect(convertText(text, 'srt', 'lrc').losses).toEqual(['emptyCues'])
+    const own = readDocument('[00:01.00]A\n[00:03.00]\n', 'lrc')
+    expect(convertDocument(own, 'lrc').losses).toEqual([])
+    expect(convertDocument(edit(own, 1, { text: ' ' }), 'lrc').losses).toEqual(['emptyCues'])
+  })
+
+  it('an LRC offset larger than the first stamps gives no time before 0', () => {
+    const text = '[offset:3000]\n[00:01]A\n[00:02.5]B\n[00:05.00]C\n[00:09.00]\n'
+    const doc = readDocument(text, 'lrc')
+    expect(times(doc)).toEqual([
+      [0, 0, 'A'],
+      [0, 2000, 'B'],
+      [2000, 6000, 'C'],
+    ])
+    expect(writeDocument(doc)).toBe(text)
+    // the words of a line keep its stamp, and so its order
+    expect(writeDocument(edit(doc, 1, { text: 'Title' }))).toBe(text.replace('A', 'Title'))
+    expect(writeDocument(edit(doc, 2, { start: 500 }))).toBe(
+      text.replace('[00:02.5]', '[00:03.50]').replace(']A\n', ']A\n[00:03.00]\n'),
+    )
+  })
+
   it('empty LRC stamps that end no line stay', () => {
     const text =
       '[ti:x]\n[00:00.00]\n[00:01.00]First\n[00:03.00]\n[00:03.50]\n[00:05.00]\n[00:05.00]Last\n[00:07.00]\n[00:09.00]\n'

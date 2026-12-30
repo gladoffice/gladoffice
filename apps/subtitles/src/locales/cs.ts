@@ -103,6 +103,7 @@ export default {
   loss_metadata: 'údaje o souboru',
   loss_markup: 'kurzíva, tučné písmo a podtržení',
   loss_characters: 'složené závorky a zpětná lomítka v textu',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'zalomení řádků uvnitř titulku',
   loss_overlaps: 'konce překrývajících se titulků',
   loss_precision: 'milisekundy',

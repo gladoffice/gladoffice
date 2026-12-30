@@ -103,6 +103,7 @@ export default {
   loss_metadata: 'szczegółów pliku',
   loss_markup: 'kursywy, pogrubienia i podkreślenia',
   loss_characters: 'nawiasów klamrowych i ukośników odwrotnych w tekście',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'podziałów wierszy wewnątrz napisu',
   loss_overlaps: 'czasów zakończenia nakładających się napisów',
   loss_precision: 'milisekund',

@@ -104,6 +104,7 @@ export default {
   loss_metadata: 'تفاصيل الملف',
   loss_markup: 'المائل والغامق والتسطير',
   loss_characters: 'الأقواس المعقوفة والشرطات المائلة العكسية في النص',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'فواصل الأسطر داخل المقطع',
   loss_overlaps: 'نهايات المقاطع المتداخلة',
   loss_precision: 'أجزاء الألف من الثانية',

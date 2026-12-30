@@ -103,6 +103,7 @@ export default {
   loss_metadata: 'detalhes do arquivo',
   loss_markup: 'itálico, negrito e sublinhado',
   loss_characters: 'chaves e barras invertidas no texto',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'quebras de linha dentro de uma legenda',
   loss_overlaps: 'os finais de legendas sobrepostas',
   loss_precision: 'milissegundos',

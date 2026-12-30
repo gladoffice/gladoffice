@@ -137,6 +137,39 @@ describe('edits', () => {
     )
   })
 
+  it('an LRC offset leaves no cue late and refuses no change of speed', () => {
+    const late =
+      '[ti:x]\n[offset:-2000]\n[00:00.00]<00:00.50>One\n[00:01.00][00:07.00]Two\n[00:03.00]\n[00:05.00]Three\n'
+    const doc = readDocument(late, 'lrc')
+    const moved = shift(doc, undefined, -1500)
+    const again = readDocument(writeDocument(moved), 'lrc')
+    expect(rows(again)).toEqual(rows(moved))
+    expect(writeDocument(moved)).toBe(
+      '[ti:x]\n[offset:0]\n[00:00.50]<00:01.00>One\n[00:01.50]Two\n[00:03.50]\n[00:05.50]Three\n[00:07.50]Two\n',
+    )
+    // while there is room the offset stays, and so do the other lines
+    expect(writeDocument(shift(doc, [1], -0))).toBe(late)
+    expect(writeDocument(shift(doc, undefined, 500))).toContain('[offset:-2000]')
+    // a time typed for one cue, and a new cue, need the same room
+    const set = writeDocument(setCue(doc, 1, { start: 1000 }))
+    expect(set).toBe(
+      late
+        .replace('-2000', '0')
+        .replace('[00:00.00]<00:00.50>', '[00:01.00]<00:02.50>')
+        .replace('[00:01.00][00:07.00]', '[00:03.00][00:09.00]')
+        .replace('Two\n[00:03.00]\n[00:05.00]', 'Two\n[00:05.00]\n[00:07.00]'),
+    )
+    const added = addCue(doc, { start: 500, end: 1500, text: 'Zero' }).doc
+    expect(rows(readDocument(writeDocument(added), 'lrc'))[0]).toEqual([500, 1500, 'Zero'])
+    expect(code(() => shift(doc, undefined, -2001))).toBe('beforeZero')
+
+    const early = readDocument('[offset:3000]\n[00:01.00]<00:01.00>One\n[00:05.00]Two\n', 'lrc')
+    expect(rows(stretch(early, undefined, 2)).map((r) => r.slice(0, 2))).toEqual([
+      [0, 4000],
+      [4000, 14000],
+    ])
+  })
+
   it('stretches for another frame rate and syncs at two points', () => {
     expect(rows(stretch(srt(), undefined, 25 / 24)).map((r) => r[0])).toEqual([1042, 4167, 7292])
     const synced = sync(srt(), undefined, [

@@ -116,6 +116,7 @@ export const en = {
   loss_metadata: 'file details',
   loss_markup: 'italic, bold and underline',
   loss_characters: 'braces and backslashes in the text',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'line breaks inside a cue',
   loss_overlaps: 'the ends of overlapping cues',
   loss_precision: 'milliseconds',

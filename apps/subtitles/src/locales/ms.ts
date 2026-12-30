@@ -102,6 +102,7 @@ export default {
   loss_metadata: 'butiran fail',
   loss_markup: 'italik, tebal dan garis bawah',
   loss_characters: 'kurungan kerawang dan garis miring belakang dalam teks',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'pemisah baris di dalam sari kata',
   loss_overlaps: 'penghujung sari kata yang bertindih',
   loss_precision: 'milisaat',

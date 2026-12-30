@@ -103,6 +103,7 @@ export default {
   loss_metadata: 'bestandsgegevens',
   loss_markup: 'cursief, vet en onderstrepen',
   loss_characters: 'accolades en backslashes in de tekst',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'regeleinden binnen een ondertitel',
   loss_overlaps: 'de eindtijden van overlappende ondertitels',
   loss_precision: 'milliseconden',

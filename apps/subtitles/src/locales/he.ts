@@ -101,6 +101,7 @@ export default {
   loss_metadata: 'פרטי הקובץ',
   loss_markup: 'נטוי, מודגש וקו תחתון',
   loss_characters: 'סוגריים מסולסלים ולוכסנים הפוכים בטקסט',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'מעברי שורה בתוך כתובית',
   loss_overlaps: 'הסיומים של כתוביות חופפות',
   loss_precision: 'אלפיות שנייה',

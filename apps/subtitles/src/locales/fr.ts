@@ -104,6 +104,7 @@ export default {
   loss_metadata: 'les informations sur le fichier',
   loss_markup: 'l’italique, le gras et le soulignement',
   loss_characters: 'les accolades et les barres obliques inverses du texte',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'les sauts de ligne à l’intérieur d’un sous-titre',
   loss_overlaps: 'les fins des sous-titres qui se chevauchent',
   loss_precision: 'les millisecondes',

@@ -102,6 +102,7 @@ export default {
   loss_metadata: 'datos del archivo',
   loss_markup: 'cursiva, negrita y subrayado',
   loss_characters: 'llaves y barras invertidas en el texto',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'saltos de línea dentro de un subtítulo',
   loss_overlaps: 'los finales de los subtítulos superpuestos',
   loss_precision: 'milisegundos',

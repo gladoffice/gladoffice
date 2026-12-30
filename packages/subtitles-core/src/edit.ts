@@ -2,6 +2,7 @@
 // Edits of a subtitle document (docs/spec/subtitles.md, 6): pure, a document in and a new one
 // out, the same one when nothing changes. The editor and the agent operations call these.
 import { tidy, type Cue, type SubtitleDoc } from './document'
+import { roomFor } from './lrc'
 import { markupParts } from './markup'
 import { INLINE_STAMP, readTime, timeLike } from './time'
 
@@ -58,7 +59,7 @@ export const setCue = (
   id: number,
   patch: { start?: number; end?: number; text?: string },
 ): SubtitleDoc =>
-  mapCues(doc, [id], (cue) => ({
+  mapCues(patch.start === undefined ? doc : roomFor(doc, snap(doc, patch.start)), [id], (cue) => ({
     ...cue,
     ...(patch.start === undefined ? {} : { start: snap(doc, patch.start) }),
     ...(patch.end === undefined ? {} : { end: snap(doc, patch.end) }),
@@ -67,11 +68,12 @@ export const setCue = (
 
 /** a new cue after cue `after`, else in its place by time */
 export function addCue(
-  doc: SubtitleDoc,
+  into: SubtitleDoc,
   cue: { start: number; end: number; text: string },
   after?: number,
 ): { doc: SubtitleDoc; id: number } {
-  const start = snap(doc, cue.start)
+  const start = snap(into, cue.start)
+  const doc = roomFor(into, start)
   const later = doc.cues.findIndex((other) => other.start > start)
   const at = after !== undefined ? indexOf(doc, after) + 1 : later < 0 ? doc.cues.length : later
   const id = newId(doc)
@@ -215,13 +217,19 @@ export function mergeCues(doc: SubtitleDoc, ids: readonly number[]): SubtitleDoc
 }
 
 /** every time of the cues through `to`, word times in the text too */
-function retime(doc: SubtitleDoc, ids: Ids, to: (ms: number) => number): SubtitleDoc {
-  const offset = doc.offset ?? 0
+function retime(from: SubtitleDoc, ids: Ids, to: (ms: number) => number): SubtitleDoc {
   const time = (ms: number) => {
     const next = Math.round(to(ms))
     if (next < 0) throw new SubtitleEditError('beforeZero', 'a cue would start before 0')
-    return snap(doc, next)
+    return snap(from, next)
   }
+  const chosen = ids && new Set(ids)
+  const first = from.cues.reduce(
+    (min, { id, start }) => (!chosen || chosen.has(id) ? Math.min(min, to(start)) : min),
+    Infinity,
+  )
+  const doc = first < 0 ? from : roomFor(from, first)
+  const offset = doc.offset ?? 0
   return mapCues(doc, ids, (cue) => ({
     ...cue,
     start: time(cue.start),
@@ -231,7 +239,8 @@ function retime(doc: SubtitleDoc, ids: Ids, to: (ms: number) => number): Subtitl
         ? cue.text.replace(
             INLINE_STAMP,
             (_, stamp: string) =>
-              `<${timeLike(stamp, Math.max(0, time(readTime(stamp) - offset) + offset))}>`,
+              // a word's time may lie before its cue, and so before 0
+              `<${timeLike(stamp, Math.max(0, snap(doc, to(readTime(stamp) - offset)) + offset))}>`,
           )
         : cue.text,
   }))

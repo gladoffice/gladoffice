@@ -102,6 +102,7 @@ export default {
   loss_metadata: 'फ़ाइल के विवरण',
   loss_markup: 'इटैलिक, बोल्ड और रेखांकन',
   loss_characters: 'टेक्स्ट में मौजूद धनु कोष्ठक और बैकस्लैश',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'उपशीर्षक के अंदर के पंक्ति विराम',
   loss_overlaps: 'एक-दूसरे पर चढ़े उपशीर्षकों के समाप्ति समय',
   loss_precision: 'मिलीसेकंड',
