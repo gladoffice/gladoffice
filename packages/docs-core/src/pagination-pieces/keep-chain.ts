@@ -82,8 +82,10 @@ export function chainDemand(
       // the notes those lines reference come along: without them the anchor fitted
       // here, then turned the page for its note and left the heading alone at the foot
       for (const line of aLines.slice(0, need)) anchorNeedH += line.height
-      const marked = lineNotes(blockNotes(anchorBlock, anchorIdx), aLines).slice(0, need)
-      anchorNotesPx = heightOf(marked.slice(0, -1).flat()) + leastOf(marked.at(-1)!)
+      const marked = lineNotes(blockNotes(anchorBlock, anchorIdx), aLines)
+      const own = marked.slice(0, need).flatMap((notes) => notes ?? [])
+      const last = marked[need - 1]
+      anchorNotesPx = heightOf(own) - heightOf(last) + leastOf(last)
     }
   }
   return {

@@ -1047,6 +1047,64 @@ test('Docs hangs no stop under the digits, Latin letters or spaces after it', as
   await expect.poll(covered).toEqual([])
 })
 
+/** the space on each sheet from the lowest line or row to see down to the notes, where it has both */
+const roomAboveNotes = (body: Element) =>
+  Array.from(body.querySelectorAll('.pv-page'), (sheet) => {
+    const notes = sheet.querySelector('.pv-footnotes')
+    if (!notes) return Infinity
+    const bottoms = Array.from(sheet.querySelectorAll('.pv-clip'), (clip) => {
+      const window = clip.getBoundingClientRect()
+      return Array.from(clip.querySelectorAll('p'))
+        .filter((el) => getComputedStyle(el).visibility === 'visible')
+        .map((el) => el.getBoundingClientRect())
+        .filter(({ top, bottom }) => top >= window.top - 1 && bottom <= window.bottom + 1)
+        .map(({ bottom }) => bottom)
+    })
+    return Math.round(notes.getBoundingClientRect().top - Math.max(...bottoms.flat()))
+  }).filter(Number.isFinite)
+
+const headed = (tag: string, rows: number) =>
+  table(tag, rows, 4000, floatRight).replace('<w:tr>', '<w:tr><w:trPr><w:tblHeader/></w:trPr>')
+for (const [name, body, notes] of [
+  ['that repeats its header', lines('Before', 12) + headed('Row', 60) + lines('Beside', 110), 0],
+  [
+    'that repeats its header, over three pages',
+    lines('Before', 5) + headed('Row', 110) + lines('Beside', 130),
+    0,
+  ],
+  [
+    'with footnotes in its rows',
+    lines('Before', 5) +
+      headed('Row', 60).replace(/Row (20|45|55) a<\/w:t><\/w:r>/g, (cell, row) =>
+        cell.concat(mark([20, 45, 55].indexOf(Number(row)) + 1)),
+      ) +
+      lines('Beside', 110),
+    3,
+  ],
+] as const)
+  test(`Docs prints every word once beside a floating table ${name}`, async ({ page }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const texts = Array.from({ length: notes }, () => NOTE.repeat(12))
+    const docs = await openBody(page, body + p('Last again line 45'), sectPr(false), texts)
+    await docs.locator('.editor-scroll .tiptap').first().press('ControlOrMeta+p')
+    // the rows of the last part stand apart from the text, below their header
+    await expect(docs.locator('.pv-page .pv-table').first()).toBeAttached()
+    await expect
+      .poll(async () => {
+        const { missing, cut, doubled } = await docs.locator('body').evaluate(readPrintedText)
+        return { missing, cut, doubled }
+      })
+      .toEqual({ missing: [], cut: [], doubled: [] })
+    const { noteText } = await docs.locator('body').evaluate(readPrintedText)
+    expect(noteText.join('').replaceAll(' ', '')).toBe(
+      texts.map((text, i) => `${i + 1}${text}`).join(''),
+    )
+    const rooms = await docs.locator('body').evaluate(roomAboveNotes)
+    expect(rooms.length).toBeGreaterThanOrEqual(notes ? 2 : 0)
+    for (const room of rooms) expect(room).toBeGreaterThanOrEqual(0)
+  })
+
 // each of the three directions after each: the paragraph with the note stands at every border
 const DIRECTIONS = ['', '', 'tbRl', 'tbRl', 'btLr', 'btLr', '', 'btLr', 'tbRl', '']
 for (const [name, long] of [
@@ -1067,8 +1125,7 @@ for (const [name, long] of [
       const sect = sectPr(false).replace('</w:sectPr>', `${turned}</w:sectPr>`)
       return `${words}<w:p><w:pPr>${sect}</w:pPr></w:p>`
     }).join('')
-    // horizontal pages never divide a note
-    const notes = DIRECTIONS.map((direction) => NOTE.repeat(direction ? long : 3))
+    const notes = DIRECTIONS.map(() => NOTE.repeat(long))
     const docs = await openBody(page, body + p('Last again line 45'), sectPr(false), notes)
     const canvas = docs.locator('.editor-scroll .tiptap').first()
     await expect(canvas.locator(':scope > .doc-vert-block').first()).toBeAttached()

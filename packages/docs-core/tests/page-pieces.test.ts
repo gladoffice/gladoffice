@@ -184,7 +184,57 @@ describe('floating tables', () => {
   })
 })
 
+it('a forced break after the last part of a table turns the page where the text ends', () => {
+  const rows = [30, ...Array(18).fill(50), 100]
+  const blocks = [table(rows, [], 1), lines(6), lines(3, {}, { breakBefore: true })]
+  expect(faultsOf(blocks, layout(blocks))).toEqual([])
+})
+
+it('a floating table that ends at the foot of the page sends its footnote on', () => {
+  const blocks = [
+    table([302]),
+    { ...table([180], [60]), top: 310 },
+    lines(30, {}, { widowControl: false }),
+  ]
+  const slices = computeSectionedSlicesF2(blocks, GEOMS, 600)
+  expect(slices[0].notes).toBeUndefined()
+  expect(slices[1].notes).toMatchObject([{ block: 1, fromPx: 0, toPx: 60 }])
+})
+
+it('the repeated header is read where a table moved down the page has it', () => {
+  const block: BlockBox = {
+    ...table([30, 350, 200], [], 1),
+    pageRelVyPx: 100,
+    pageRelVAnchor: 'margin',
+  }
+  const slices = computeSectionedSlicesF2([block, lines(3)], GEOMS, 580)
+  expect(slices[1].tables![0].repeatHeader).toEqual({ top: 100, height: 30 })
+})
+
 describe('footnotes', () => {
+  it('a row longer than a page whose footnotes fill one ends', () => {
+    const height = 600
+    const block = withNotes({ top: 0, height, tableRows: [{ height, contentBottom: height }] }, [
+      { offset: 10, height: 240 },
+      { offset: 30, height: 240 },
+      { offset: 50, height: 30 },
+    ])
+    const slices = computeSectionedSlicesF2([block], GEOMS, height)
+    expect(sum(slices.map(notesOn))).toBe(510)
+    expect(slices.at(-1)!.end).toBe(height)
+  })
+
+  it('the space after a paragraph takes no room from its footnote', () => {
+    const last = lines(1, { 0: [60] })
+    const blocks = [
+      lines(20),
+      { ...last, top: 400, height: last.height + 12, spaceAfterPx: 12 },
+      { ...lines(1), top: 432, section: 1 },
+    ]
+    const geoms = [...GEOMS, { contentHeight: PAGE, forceBreak: true }]
+    expect(starts(computeSectionedSlicesF2(blocks, geoms, 452))).toEqual([0, 432])
+  })
+
   it('a footnote without room goes on on the next page after its last line that fits', () => {
     // the mark's line ends at 440: 44 px of the note's 90 have room, two lines of 15
     const blocks = [lines(22, { 21: [90] }), lines(10)]
@@ -337,8 +387,13 @@ function rowFaults(cells: RowCellBox[][], marks: CellMark[], before: number): st
     if (!settled) continue
     const faults = slices.flatMap((slice, i) => {
       const notesPx = notesOn(slice)
-      const over = slice.end - slice.start + (notesPx ? notesPx + FOOTNOTE_SEPARATOR_H : 0) - PAGE
-      return over > 1 ? [`page ${i}: ${Math.round(over)} px too full`] : []
+      const used = slice.end - slice.start
+      const over = used + (notesPx ? notesPx + FOOTNOTE_SEPARATOR_H : 0) - PAGE
+      return over > 1
+        ? [`page ${i}: ${Math.round(over)} px too full`]
+        : used > 1 && used < 14
+          ? [`page ${i} has room for no line`]
+          : []
     })
     marks.forEach((mark, i) => {
       // the pages that draw the mark's line, by the rules the preview clips a cell with
@@ -375,6 +430,10 @@ function rowFaults(cells: RowCellBox[][], marks: CellMark[], before: number): st
 it("a cut row draws each footnote on the page of its mark's line", () => {
   expect(
     rowFaults([[cell(40, 20), cell(40, 20, 10)]], [{ row: 0, cell: 1, line: 39, height: 90 }], 0),
+  ).toEqual([])
+  // the end of the note fills the next page but for 4 px
+  expect(
+    rowFaults([[cell(10, 20), cell(10, 20)]], [{ row: 0, cell: 0, line: 4, height: 555 }], 300),
   ).toEqual([])
   const faults: string[] = []
   for (let seed = 0; seed < 3000; seed++) {

@@ -664,11 +664,15 @@ export function buildPrintPageGaps(
       const next = blocks.findIndex((bb, j) => j > k && !!bb.el)
       return next >= 0 && blocks[next].top - y < NEXT_BLOCK_SLACK_PX ? next : -1
     }
-    const fsplit = floatSplits.find((f) => f.cutYs.some((y) => Math.abs(y - slice.start) < 0.5))
+    const partAt = ({ tables }: PageSlice) =>
+      tables?.find(({ from }) => Math.abs(from - slice.start) < 0.5)
+    // a page without text that shows the last part ends where it begins: this turn comes after it
+    const pastTable = !!partAt(slices[k])
+    const fsplit = pastTable
+      ? undefined
+      : floatSplits.find((f) => f.cutYs.some((y) => Math.abs(y - slice.start) < 0.5))
     // the last part's header stands on its page apart from the text
-    const repeatHeader =
-      slice.repeatHeader ??
-      slice.tables?.find(({ from }) => Math.abs(from - slice.start) < 0.5)?.repeatHeader
+    const repeatHeader = slice.repeatHeader ?? partAt(slice)?.repeatHeader
     const fsBlock = fsplit
       ? blocks[blockIndex.firstAtTop(fsplit.blockTop, (bb) => !!bb.el && !!bb.floatTable)]
       : undefined
@@ -694,7 +698,8 @@ export function buildPrintPageGaps(
       return
     }
     // Mid-paragraph or in-table page break: find its cut anchor.
-    const b = fsBlock ?? blockIndex.containing(slice.start, (bb) => !!bb.el)
+    const b =
+      fsBlock ?? (pastTable ? undefined : blockIndex.containing(slice.start, (bb) => !!bb.el))
     if (!b?.el) {
       // deliberate trailing blank page (document ends with a page break): no
       // anchor block exists — hang the gap at the document end so the blank

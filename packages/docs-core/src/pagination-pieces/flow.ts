@@ -195,7 +195,7 @@ export function computeSectionedSlicesF2(
       if (lineEndsPx && height > room + 0.5) {
         const ends = lineEndsPx.filter((end) => end > fromPx + 0.5 && end < toPx - 0.5)
         // a page of its own takes at least a line
-        const first = usedInCol <= 0.01 && notesPx <= 0.01 ? (ends[0] ?? toPx) : fromPx
+        const first = colEmpty() && tableEnd <= 0 ? (ends[0] ?? toPx) : fromPx
         toPx = ends.filter((end) => end - fromPx <= room + 0.5).at(-1) ?? first
         if (toPx < fromPx + height)
           rest = [{ ...note, fromPx: toPx, height: fromPx + height - toPx }, ...notes.slice(i + 1)]
@@ -331,10 +331,11 @@ export function computeSectionedSlicesF2(
   const pageBlank = () => colIdx === 0 && regionTop <= 0.01 && colEmpty()
   // place height h and its footnotes (unconditional accumulation)
   let anyContent = false
-  const place = (h: number, notes: Note[] = []) => {
+  const place = (h: number, notes: Note[] = [], spacePx = 0) => {
     usedInCol += h
     anyContent = true
-    if (notes.length > 0) putNotes(notes, blocks[curBi].tableRows ? 0 : blocks[curBi].lineLeadPx)
+    const { tableRows, lineLeadPx = 0 } = blocks[curBi]
+    if (notes.length > 0) putNotes(notes, spacePx + (tableRows ? 0 : lineLeadPx))
   }
   /** whether the page begins with the rest of a footnote */
   const besideNote = () => !!pages[pages.length - 1].notes[0]?.onward
@@ -686,7 +687,7 @@ export function computeSectionedSlicesF2(
           room,
           colEmpty,
           (y, section, headerH = 0) => {
-            advance(y, section, headerH, block.top)
+            advance(y, section, headerH, tableTop)
             cutYs.push(y)
           },
           curSection,
@@ -704,7 +705,7 @@ export function computeSectionedSlicesF2(
         else standsAt(tableTop, tableTop - pageStart)
         // the page turns reset the float bottom: the last portion still reaches
         // the table's bottom on the closing page
-        pageFloatBottom = Math.max(pageFloatBottom, tableBottom + headerPx)
+        pageFloatBottom = Math.max(pageFloatBottom, tableBottom)
         if (cuts.length > 0) {
           out?.floatSplits?.push({
             blockTop: block.top,
@@ -963,7 +964,7 @@ export function computeSectionedSlicesF2(
           place(blockH - offset, notes)
         }
       } else {
-        place(blockH, notes)
+        place(blockH, notes, spaceAfterPx)
       }
       queueBreakAfter(block)
       if (block.colBreakAfter) pendingColBreak = true

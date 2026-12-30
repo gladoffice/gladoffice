@@ -51,6 +51,7 @@ export function planRowSplit(
   room: (notesPx: number) => number,
   contentH: number,
   turn: (placed: number, notes: Note[], y: number) => void,
+  besideNote: () => boolean,
   widow = true,
 ): { lastFragment: number; notes: Note[]; target: number; rules: RowSplitRule[] } | 'nofit' | null {
   const cells = rowOwnCells(row)
@@ -136,6 +137,12 @@ export function planRowSplit(
     if (frag === 0 && held && room(0) < contentH - 0.5) return 'nofit'
     if (!progressed) {
       if (frag === 0) return 'nofit'
+      // the end of a note takes the page: its lines go one further
+      if (besideNote()) {
+        turn(0, [], y)
+        avail = reach(y)
+        continue
+      }
       // a fresh page still holds no whole line: force one line per pending cell.
       // The widow rule may hold fitting lines back for one page, not twice in a row
       if (!held || stalled) {
@@ -420,14 +427,15 @@ export function _placeTable(
           newPage(rowCursor + y, curSection, repeatH, block.top)
         }
         const widow = block.modernTableHeaders === true
-        let plan = planRowSplit(row, notes, room, contentH, turn, widow)
+        const planRow = () => planRowSplit(row, notes, room, contentH, turn, besideNote, widow)
+        let plan = planRow()
         if (plan === 'nofit' && !pageEmpty() && !turnedForMinH) {
           if (turnBeforeRow(ri, repeatH)) {
             ri = -1
             continue
           }
           turnedForMinH = true
-          plan = planRowSplit(row, notes, room, contentH, turn, widow)
+          plan = planRow()
         }
         if (plan && plan !== 'nofit') {
           place(plan.lastFragment, plan.notes)
@@ -504,7 +512,8 @@ export function _placeTable(
           // a hard content-band cut is only inserted where no legal cut advances.
           const bounded: number[] = []
           let previous = 0
-          const segH = freshH(notes)
+          // several long notes leave no room beside them: they go on on later pages
+          const segH = Math.max(freshH(notes), contentH / 2)
           for (const candidate of [...cuts, contentEnd]) {
             while (candidate - previous > segH + 0.01) {
               previous += segH

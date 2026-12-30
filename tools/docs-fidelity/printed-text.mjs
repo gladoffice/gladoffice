@@ -171,7 +171,12 @@ export function readPrintedText() {
     noteText.push(shown.join(' '))
     for (const content of sheet.querySelectorAll('.pv-content')) {
       const clip = content.closest('.pv-clip')
-      const repeated = !!clip.nextElementSibling?.matches('.pv-clip')
+      // the header repeated above the rows has a window of its own before theirs; those of a
+      // floating table that stands apart follow the text's
+      const next = clip.nextElementSibling?.matches('.pv-clip')
+        ? clip.nextElementSibling.querySelector('.pv-content')
+        : null
+      const repeated = content.matches('.pv-repeat') || next?.className === content.className
       for (const { block, key } of blocksOf(content)) {
         const box = block.getBoundingClientRect()
         const outside = box.bottom < paper.top || box.top > paper.bottom

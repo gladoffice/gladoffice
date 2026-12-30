@@ -18,11 +18,11 @@ export interface Note {
   lineEndsPx?: number[]
 }
 
-export const heightOf = (notes: Note[]) => notes.reduce((sum, { height }) => sum + height, 0)
+export const heightOf = (notes: Note[] = []) => notes.reduce((sum, { height }) => sum + height, 0)
 
 /** The room a line needs at the foot of the page to stay: only its last note may go on. */
-export function leastOf(notes: Note[]): number {
-  const last = notes.at(-1)
+export function leastOf(notes?: Note[]): number {
+  const last = notes?.at(-1)
   return last ? heightOf(notes) - last.height + (last.lineEndsPx?.[0] ?? last.height) : 0
 }
 
@@ -38,11 +38,11 @@ export function blockNotes(block: BlockBox, index: number): Note[] {
 }
 
 /** The notes by the line that marks them. */
-export function lineNotes(notes: Note[], lines: LineBox[]): Note[][] {
-  const byLine: Note[][] = lines.map(() => [])
+export function lineNotes(notes: Note[], lines: LineBox[]): (Note[] | undefined)[] {
+  const byLine: (Note[] | undefined)[] = []
   for (const note of notes) {
     const next = lines.findIndex((line, i) => i > 0 && note.offset < line.offsetInBlock)
-    byLine[(next < 0 ? lines.length : next) - 1].push(note)
+    ;(byLine[(next < 0 ? lines.length : next) - 1] ??= []).push(note)
   }
   return byLine
 }

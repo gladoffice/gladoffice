@@ -5,8 +5,9 @@ import { blockNotes, heightOf, leastOf, lineNotes, type Note } from './notes'
 
 /** Whether `h` px of text and `notesPx` of footnotes more have room in the column. */
 export type Fits = (h: number, notesPx?: number) => boolean
-/** Puts `h` px of text into the column and its footnotes at the foot of the page. */
-export type Place = (h: number, notes?: Note[]) => void
+/** Puts `h` px of text into the column and its footnotes at the foot of the page, which the
+ *  `spacePx` that end the text need not clear. */
+export type Place = (h: number, notes?: Note[], spacePx?: number) => void
 
 /**
  * Place a paragraph block (with widowControl).
@@ -62,7 +63,7 @@ export function _placeParaBlock(
   // whole paragraph fits: place directly. Trailing space doesn't consume
   // capacity (Word breaks by text only; it may overflow into the bottom margin)
   if (fits(textH - spaceAfterPx - lead, heightOf(notes))) {
-    place(textH, notes)
+    place(textH, notes, spaceAfterPx)
     return
   }
 
@@ -83,7 +84,7 @@ export function _placeParaBlock(
     }
     // over one page with no line data: place directly and let the next block
     // trigger the page turn (F1 handles a big block the same way)
-    place(textH, notes)
+    place(textH, notes, spaceAfterPx)
     return
   }
 
@@ -130,7 +131,7 @@ export function _placeParaBlock(
   // paragraph <= one page but doesn't fit on the current page: widow/orphan decision
   if (splitLine === -1) {
     // The trailing space may overflow into the bottom margin (corpus 14).
-    place(textH, notes)
+    place(textH, notes, spaceAfterPx)
     return
   }
 
@@ -193,10 +194,10 @@ export function _placeParaBlock(
         )
         return
       }
-      place(viewH, viewNotes)
+      place(viewH, viewNotes, spaceAfterPx)
       return
     }
-    place(textH, notes)
+    place(textH, notes, spaceAfterPx)
   } else {
     // break the page before line splitLine (each line carries its notes)
     if (spaceBeforePx > 0) place(spaceBeforePx)
