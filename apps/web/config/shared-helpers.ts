@@ -615,13 +615,26 @@ export const imageFilters =
   /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|comic|emboss|film-grain|find-edges|gaussian-blur|glitch|halation|halftone|high-pass|light|light-leak|median|motion-blur|pencil-sketch|pixelate|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
 
 /**
- * The image editor's dialogs of adjustments, sizes, angle, warp, layer styles and looks as ONE
- * chunk, `image-dialogs`, loaded with the first of them opened: 12.6 KB Brotli instead of 19.6 KB
- * in 17 chunks, as they compress together. The filter dialog and the sessions behind them stay
- * apart: the text tools load those without a dialog.
+ * The dialogs of the image editor's adjustments as ONE chunk, `image-adjust`, loaded with the first
+ * one opened: 7.2 KB Brotli instead of 10.9 KB in 10 chunks, as they compress together. Not
+ * `Buttons.svelte`, which the filter and look dialogs import too.
+ */
+export const imageAdjust =
+  /\/packages\/image-editor\/src\/adjust\/(?:AutoEnhance|AutoRow|BlackWhite|ColorBalance|Curves|GradientMap|Histogram|Levels|Markers|Sliders|Threshold)\.svelte(?:\?|$)/
+
+/**
+ * The image editor's dialogs that only the opened editor loads, for the same reason ONE chunk,
+ * `image-dialogs` (4.6 KB instead of 6.4 KB in 5). Apart from `image-adjust`, which the
+ * adjustments' registry can load without the editor: together they made the editor's own code
+ * theirs, so Rollup cut its first open in two (4 KB Brotli). Not the look dialog, which imports
+ * `looks/open.ts`, which loads it.
  */
 export const imageDialogs =
-  /\/packages\/image-editor\/src\/(?:adjust\/(?:AutoEnhance|AutoRow|BlackWhite|Buttons|ColorBalance|Curves|GradientMap|Histogram|Levels|Markers|Sliders|Threshold)|size\/(?:CanvasSize|ImageSize)|rotate\/RotateAngle|text\/WarpText|layers\/LayerStyle|looks\/LooksDialog)\.svelte(?:\?|$)/
+  /\/packages\/image-editor\/src\/(?:size\/(?:CanvasSize|ImageSize)|rotate\/RotateAngle|text\/WarpText|layers\/LayerStyle)\.svelte(?:\?|$)/
+
+/** The image editor's readers and writers of animated files, ONE chunk (2.6 KB instead of 3.5 KB in 5). */
+export const imageAnimation =
+  /\/packages\/image-editor\/src\/animation\/(?:apng|decode|encode|stills|webp-anim)\.ts$/
 
 /**
  * The image editor's late strings in one language (`late/locales/<lang>.ts`, loaded when a

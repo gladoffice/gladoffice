@@ -4725,11 +4725,12 @@ with a permissive licence); load everything on use.
   1.4 KB each compress worse apart, 3.5 KB Brotli in all. Test:
   `the pixel filters are one chunk, without what layer styles, looks or the dialog load alone`
   (`apps/web/tests/shared-helpers.test.ts`).
-- **The dialogs are one chunk** (2026-12-30): `image-dialogs` (`imageDialogs`,
-  apps/web/config/shared-helpers.ts), loaded with the first dialog of an adjustment, a size, an
-  angle, a warp, a layer style or a look: 12.6 KB Brotli instead of 19.6 KB in 17 chunks. Test:
-  `the dialogs of adjustments, sizes and styles are one chunk, with every adjustment dialog`
-  (`apps/web/tests/shared-helpers.test.ts`).
+- **The dialogs are two chunks** (2026-12-30): `image-adjust`, the adjustments' dialogs, loaded
+  with the first of them opened (7.2 KB Brotli instead of 10.9 KB in 10 chunks), and
+  `image-dialogs`, those only the opened editor loads: Image and Canvas Size, Rotate by an angle,
+  Warp Text and Layer Style. The readers and writers of animated files are one too
+  (`image-animation`). Test: `the adjustment dialogs are one chunk, those only the editor loads
+another` (`apps/web/tests/shared-helpers.test.ts`).
 - **Room in the first open** (2026-12-30; it was 104,141 B, over the cap of 102,400 B). A layer's
   pixels outside the canvas (`src/outside.ts`) had joined `long-actions`; the codec, the sizes
   and the texts import them too, and Batch convert, PDF and XPS load those without the editor, so

@@ -46,6 +46,8 @@ import {
   unknownFile,
   uiShapes,
   upscaleParts,
+  imageAdjust,
+  imageAnimation,
   imageDialogs,
   imageFilters,
   imageLateLocale,
@@ -131,7 +133,9 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (imageOutside.test(path)) return 'image-outside'
   // its pixel filters, one chunk on the first filter chosen (config/shared-helpers.ts)
   if (imageFilters.test(path)) return 'image-filters'
-  // its dialogs, one chunk on the first one opened (config/shared-helpers.ts)
+  // its adjustments' dialogs, the files of animations, and its other dialogs: a chunk each (config/shared-helpers.ts)
+  if (imageAdjust.test(path)) return 'image-adjust'
+  if (imageAnimation.test(path)) return 'image-animation'
   if (imageDialogs.test(path)) return 'image-dialogs'
   // one chunk per language of the image editor's late strings (config/shared-helpers.ts)
   const lateLocale = imageLateLocale.exec(path)?.[1]
