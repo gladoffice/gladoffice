@@ -6,7 +6,7 @@
   import type { UseChoice } from './uses'
 
   /**
-   * A gallery filter of several choices, the Looks, Use and model filters (docs/spec/shell.md,
+   * A gallery filter of several choices, the Looks, Motion, Use and model filters (docs/spec/shell.md,
    * Home › Templates › Gallery filters): a button that opens the choices in scope as
    * checkboxes with their template counts (a sheet on phones), a search box, Clear and Done.
    * A choice marked `group` heads the choices below it (the Use filter's groups); one with

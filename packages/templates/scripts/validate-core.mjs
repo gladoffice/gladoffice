@@ -19,7 +19,7 @@ import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
 import { libraryPieces } from './library-pieces.mjs'
 import { forEachPictureSource } from './picture-sources.mjs'
 import { forEachModelSource, libraryModelIds, modelRefId } from './model-sources.mjs'
-import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs'
+import { readAliases, readIdMap, readLooks, readMotions, readStyles } from './style-names.mjs'
 import { readOccasions } from './occasion-names.mjs'
 import { readUses } from './use-names.mjs'
 import { paletteGaps } from '../tools/import-delivery-core.mjs'
@@ -84,6 +84,8 @@ export function loadCatalog() {
     STYLES,
     STYLE_ALIASES,
     LOOKS,
+    // how an animated template moves (template-semantics.md, Motions)
+    MOTIONS: new Set(readMotions().map((m) => m.id)),
     // the days of the year a template is made for (template-semantics.md, Occasions)
     OCCASIONS: new Set(readOccasions().map((o) => o.id)),
     // what it is made for (template-semantics.md, Uses)
@@ -102,6 +104,22 @@ function readTextGaps() {
   const file = join(here, 'text-gaps-measured.json')
   const record = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
   return new Map(Object.entries(record).map(([id, keys]) => [id, new Set(keys)]))
+}
+
+/**
+ * Why a template's `motions` breaks the rules (template-semantics.md, Motions): 0-2 ids of the
+ * motion vocabulary (`known`), no repeats, only in the video categories.
+ */
+export function motionProblems(motions, category, known) {
+  const errors = VIDEO_CATEGORIES.includes(category)
+    ? []
+    : [`motions: only ${VIDEO_CATEGORIES.join(', ')} templates carry motions`]
+  if (!Array.isArray(motions) || motions.length > 2)
+    return [...errors, 'motions must be an array of 0-2 motion ids']
+  for (const [i, id] of motions.entries())
+    if (!known?.has(id)) errors.push(`unknown motion "${id}": use an id from motions/motions.json`)
+    else if (motions.indexOf(id) !== i) errors.push(`motion "${id}" twice`)
+  return errors
 }
 
 /**
@@ -252,6 +270,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
               : `unknown look "${id}": use an id from looks/looks.json`,
           )
   }
+  if (t.motions !== undefined) errors.push(...motionProblems(t.motions, t.category, cat.MOTIONS))
   if (t.occasions !== undefined) {
     // 0-5 (owner decision, 2026-11-23)
     if (!Array.isArray(t.occasions) || t.occasions.length > 5)

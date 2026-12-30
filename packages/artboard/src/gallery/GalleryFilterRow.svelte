@@ -16,7 +16,7 @@
 
   /**
    * The template gallery's filter row: the size, the host's facets in its order, then Made with,
-   * Style, Looks and Use (docs/spec/shell.md, Home › Templates › Gallery filters)
+   * Style, Looks, Motion and Use (docs/spec/shell.md, Home › Templates › Gallery filters)
    */
   let {
     set,
@@ -38,6 +38,9 @@
     lookNamesFailed,
     looks,
     onLooksOpen,
+    showMotions,
+    motionOptions,
+    motions,
     showUses,
     useOptions,
     useNamesFailed,
@@ -69,7 +72,11 @@
     lookOptions: Choices
     lookNamesFailed: boolean
     looks: string[]
+    /** the Looks or the Motion filter opened: load their names, which are in one file */
     onLooksOpen: () => void
+    showMotions: boolean
+    motionOptions: Choices
+    motions: string[]
     showUses: boolean
     useOptions: Choices
     useNamesFailed: boolean
@@ -81,7 +88,7 @@
     option.raw ? option.label : t(option.label)
 </script>
 
-<!-- the size, the host's facets in its order, then Made with, Style, Looks and Use -->
+<!-- the size, the host's facets in its order, then Made with, Style, Looks, Motion and Use -->
 <div class="filters">
   <SizeFilter options={sizeChoices} bind:value={() => size, (value) => set({ size: value })} />
   {#each facetFilters as { id, filter, options } (id)}
@@ -155,6 +162,23 @@
       choices={lookOptions}
       failed={lookNamesFailed}
       bind:selected={() => looks, (selected) => set({ looks: selected })}
+      onOpen={onLooksOpen}
+    />
+  {/if}
+  {#if showMotions}
+    <ChoiceFilter
+      label={t('Motion')}
+      name="motions"
+      item="motion"
+      texts={{
+        search: t('Search motions'),
+        loading: t('Loading motions…'),
+        failed: t('Could not load motions'),
+        empty: t('No motions found'),
+      }}
+      choices={motionOptions}
+      failed={lookNamesFailed}
+      bind:selected={() => motions, (selected) => set({ motions: selected })}
       onOpen={onLooksOpen}
     />
   {/if}

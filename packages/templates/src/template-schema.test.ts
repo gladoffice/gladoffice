@@ -51,6 +51,7 @@ const TEMPLATE_KEYS = [
   'lang',
   'styles',
   'looks',
+  'motions',
   'occasions',
   'uses',
   'pages',

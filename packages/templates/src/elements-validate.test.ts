@@ -4,7 +4,13 @@
 import { readFileSync } from 'node:fs'
 import { SLIDE_STEPS } from '@gladoffice/artboard/types'
 import { describe, expect, it } from 'vitest'
-import { loadCatalog, validateDocument, validateTemplate } from '../scripts/validate-core.mjs'
+import {
+  loadCatalog,
+  motionProblems,
+  validateDocument,
+  validateTemplate,
+} from '../scripts/validate-core.mjs'
+import { readLooks, readMotions, readStyles } from '../scripts/style-names.mjs'
 import * as rules from '../scripts/validate-rules.mjs'
 import { TEMPLATE_CATEGORIES } from './categories'
 
@@ -431,6 +437,30 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     // (docs/spec/shell.md, Looks)
     for (const id of ['fly-through-road', 'fly-through-reveal', 'fly-through-layers'])
       expect(check(undefined, [id], withLooks)).toMatch(`unknown look "${id}"`)
+  })
+
+  it('motions come from the motion vocabulary, at most two, and only in the video categories', () => {
+    const known = new Set(['line-draw', 'match-cut', 'cutaway'])
+    for (const category of ['video', 'mobile-video', 'social-story'])
+      expect(motionProblems(['line-draw', 'match-cut'], category, known)).toEqual([])
+    expect(motionProblems([], 'video', known)).toEqual([])
+    expect(motionProblems(['line-draw'], 'poster', known).join()).toMatch(
+      /only video, mobile-video/,
+    )
+    expect(motionProblems(['wobbly'], 'video', known).join()).toMatch(/unknown motion "wobbly"/)
+    expect(motionProblems(['cutaway', 'cutaway'], 'video', known).join()).toMatch(/twice/)
+    expect(motionProblems([...known], 'video', known).join()).toMatch(/0-2 motion ids/)
+    // the gallery reads the names of looks and motions from one file, so no id is in both
+    const looks = new Set((readLooks() as { id: string }[]).map((row) => row.id))
+    const motions = readMotions() as { id: string; en: string; zh: string; definition: string }[]
+    expect(motions.filter((m) => looks.has(m.id))).toEqual([])
+    expect(new Set(motions.map((m) => m.id)).size).toBe(motions.length)
+    const styles = new Map(
+      (readStyles() as { id: string; en: string; zh: string }[]).map((s) => [s.id, s]),
+    )
+    for (const { id, en, zh } of motions.filter((m) => styles.has(m.id)))
+      expect(styles.get(id)).toMatchObject({ en, zh })
+    expect(motions.filter((m) => !m.en || !m.zh || !m.definition)).toEqual([])
   })
 
   it('template occasions come from the occasion vocabulary', () => {

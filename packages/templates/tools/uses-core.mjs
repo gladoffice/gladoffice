@@ -6,38 +6,42 @@
  */
 import { guardedEdit, setMember } from './delivery/jobs-core.mjs'
 
-/** the members `uses` follows, the nearest first */
-const AFTER = ['occasions', 'looks', 'styles', 'tags']
+/** a template's lists of ids in the order they are written */
+const ORDER = ['tags', 'styles', 'looks', 'motions', 'occasions', 'uses']
+
+/** A template's JSON text with `uses` set (`setIdsText`). */
+export const setUsesText = (text, uses) => setIdsText(text, 'uses', uses)
 
 /**
- * A template's JSON text with `uses` set: replaced where it is, else right after the last of
- * `occasions`, `looks` and `styles` and written like it, in the file's own formatting.
- * Nothing else changes.
+ * A template's JSON text with the id list `key` set: replaced where it is, else right after the
+ * nearest list before it in `ORDER` and written like it, in the file's own formatting. Nothing
+ * else changes.
  * @param {string} text
- * @param {string[]} uses
+ * @param {string} key
+ * @param {string[]} ids
  */
-export function setUsesText(text, uses) {
+export function setIdsText(text, key, ids) {
   const t = JSON.parse(text)
-  if (JSON.stringify(t.uses) === JSON.stringify(uses)) return text
-  const after = AFTER.find((key) => key in t)
+  if (JSON.stringify(t[key]) === JSON.stringify(ids)) return text
+  const after = ORDER.slice(0, ORDER.indexOf(key)).findLast((name) => name in t)
   return guardedEdit(
     text,
-    (s) => setMember(s, [], 'uses', uses, after ? { after, like: after } : {}),
+    (s) => setMember(s, [], key, ids, after ? { after, like: after } : {}),
     (parsed) => {
-      parsed.uses = uses
-      return 'uses' in t ? parsed : reorder(parsed, after)
+      parsed[key] = ids
+      return key in t ? parsed : reorder(parsed, key, after)
     },
   )
 }
 
-/** `parsed` with its last member, `uses`, moved right after `after` */
-function reorder(parsed, after) {
+/** `parsed` with its last member, `key`, moved right after `after` */
+function reorder(parsed, key, after) {
   if (!after) return parsed
   const out = {}
-  for (const [key, value] of Object.entries(parsed)) {
-    if (key === 'uses') continue
-    out[key] = value
-    if (key === after) out.uses = parsed.uses
+  for (const [name, value] of Object.entries(parsed)) {
+    if (name === key) continue
+    out[name] = value
+    if (name === after) out[key] = parsed[key]
   }
   return out
 }

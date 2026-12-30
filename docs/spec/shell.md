@@ -1757,7 +1757,7 @@ their editors` (`e2e/web/template-groups.spec.ts`).
     category, the other filters and the search (AND); each one's counts follow all the
     others. Each is a button opening a popover (a sheet on phones; Escape or a press
     outside closes it, `FilterPopover.svelte`). The row reads: size, the host's facets, Made with (Model,
-    below), Style, Looks (owner request, 2026-10-31), Use (2026-11-01).
+    below), Style, Looks (owner request, 2026-10-31), Motion (2026-12-30), Use (2026-11-01).
     - **Size:** one choice in three tiers: **All sizes** (the default); by orientation,
       Portrait, Landscape and Square (the width over the height above 1.05, below 0.95, or
       between); then named formats grouped by use and aspect, not exact pixels
@@ -1830,6 +1830,12 @@ kind that keeps that kind's fly-through templates`, `the Looks filter keeps the 
 background layer templates`
       (`packages/templates/src/gallery.integration.test.ts`); end to end (Chromium,
       `e2e/web/template-filters.spec.ts`): `a Looks group heading chooses all its looks`.
+    - **Motion** (decision 2026-12-30; template-semantics.md, Motions): the same popover as Looks
+      for the kinds of motion of animated templates, any of the chosen ones (OR), without groups. The
+      button shows only while the category lists a template with `motions`, or a motion is chosen.
+      The names come with the looks' (`loadLookNames`), also when an address names a motion.
+      Acceptance: `the Motion filter shows only where templates with motions are listed, and keeps
+those with any chosen one` (`packages/artboard/src/gallery/filters.test.ts`).
     - **Use** (owner decision, 2026-11-01; template-semantics.md, Uses): a "Use" button (with
       the number chosen) opens the same popover as Looks (`ChoiceFilter.svelte`): a search box,
       then the 15 groups of the use vocabulary, each a checkbox row in bold with its use cases
@@ -2093,10 +2099,11 @@ finds a template by its id in All and in its category` (`e2e/web/gallery-id-sear
       | `model`    | Made with, repeated      | an author as the catalogue writes it (`GPT 6 Astra xhigh`)                              |
       | `style`    | Style                    | a style id                                                                              |
       | `look`     | Looks, repeated per look | a look id                                                                               |
+      | `motion`   | Motion, repeated         | a motion id                                                                             |
       | `use`      | Use, repeated per use    | a use-case or group id                                                                  |
       | `language` | language order           | `all` (no language first) or a language code (only designs in it); default: mine first  |
 
-      A list (`model`, `look`, `use`) is one parameter per value, sorted, without repeats; a
+      A list (`model`, `look`, `motion`, `use`) is one parameter per value, sorted, without repeats; a
       comma also separates values, so `model=A,B` is `model=A&model=B`. The preview's
       author link names one model. For example `#/templates?category=business-card&tag=noir&size=525x300&model=GPT+6+Astra+xhigh&look=split-layout`.
       Opening such an address (a link, Back, Forward, an edited address or a reload)

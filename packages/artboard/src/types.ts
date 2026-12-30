@@ -1612,6 +1612,8 @@ export interface TemplateMeta {
   styles?: string[]
   /** ids of the templates' own looks: layout, composition and visual traits */
   looks?: string[]
+  /** ids of the ways an animated template moves (template-semantics.md, Motions) */
+  motions?: string[]
   /** ids of the days of the year it is made for (template-semantics.md, Occasions) */
   occasions?: string[]
   /** 0-100, 50 when absent: orders the library, never shown (template-semantics.md, Importance) */

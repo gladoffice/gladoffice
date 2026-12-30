@@ -44,7 +44,7 @@
 
   /**
    * The full template gallery: category list, search, the host's choice of facet
-   * filters (see facets.ts), the size, Style, Looks, Use and Tag filters and an endlessly growing
+   * filters (see facets.ts), the size, Style, Looks, Motion, Use and Tag filters and an endlessly growing
    * grid of cards. Templates are always shown as designed. Every filter is in `filters`, which
    * the host binds to keep them in its address (galleryUrl.ts).
    */
@@ -215,11 +215,12 @@
     return list
   })
 
-  // ── the size, Style, Looks, Use and Tag filters (docs/spec/shell.md, Home › Templates › Gallery
-  // filters): none by default; a template matches the size, the style, any of the looks, the
-  // tag and everything else
+  // ── the size, Style, Looks, Motion, Use and Tag filters (docs/spec/shell.md, Home › Templates ›
+  // Gallery filters): none by default; a template matches the size, the style, any of the looks,
+  // any of the motions, the tag and everything else
   const style = $derived(filters.style)
   const looks = $derived(filters.looks)
+  const motions = $derived(filters.motions)
   /** the chosen style's name, from the picker or looked up for an address's style */
   let styleName = $state<{ id: string; name?: string }>()
   $effect(() => {
@@ -275,7 +276,8 @@
       alive = false
     }
   })
-  const tagged = $derived(withTag(matched, filters.tag, translatedTags))
+  const anyMotion = $derived(withTag(matched, filters.tag, translatedTags))
+  const tagged = $derived(withLooks(anyMotion, motions, 'motions'))
 
   // the use names load when the Use filter first opens or an address names a use, and again
   // for a new UI language; ids the vocabulary does not know are ignored
@@ -333,6 +335,15 @@
   // each filter's counts follow every other filter
   const styleCounts = $derived(countIds(withSize(withLooks(byModel, looks), size), 'styles'))
   const lookCounts = $derived(countIds(withSize(withStyle(byModel, style), size), 'looks'))
+  const motionCounts = $derived(
+    countIds(
+      withSize(
+        withLooks(withStyle(withAuthors(withUses(anyMotion, uses, names), authors), style), looks),
+        size,
+      ),
+      'motions',
+    ),
+  )
   const sizeChoices = $derived(sizeOptions(withLooks(withStyle(byModel, style), looks), size, here))
   const modelOptions = $derived(
     authorChoices(withSize(withLooks(withStyle(byUse, style), looks), size), authors, byEffort),
@@ -352,15 +363,17 @@
   )
   const hasStyles = $derived(index.some((meta) => meta.styles?.length))
   const hasLooks = $derived(index.some((meta) => meta.looks?.length))
+  const hasMotions = $derived(index.some((meta) => meta.motions?.length))
   const hasUses = $derived(index.some((meta) => meta.uses?.length))
 
-  // the look names load when the filter first opens, and again for a new UI language
+  // the names of the looks and the motions, one file, load when either filter first opens or an
+  // address names a motion, and again for a new UI language
   let wantLookNames = $state(false)
   let lookNames = $state.raw<Record<string, string> | null>(null)
   let lookNamesFailed = $state(false)
   $effect(() => {
     const load = library.loadLookNames
-    if (!wantLookNames || !load) return
+    if (!(wantLookNames || motions.length) || !load) return
     const lang = locale.current
     let alive = true
     lookNamesFailed = false
@@ -378,6 +391,10 @@
     allLookNames
       ? groupLookChoices(lookChoices(lookCounts, allLookNames, locale.current, looks))
       : null,
+  )
+
+  const motionOptions = $derived(
+    lookNames ? lookChoices(motionCounts, lookNames, locale.current, motions) : null,
   )
 
   // the style picker in filter mode, loaded on demand
@@ -441,6 +458,9 @@
         {lookNamesFailed}
         {looks}
         onLooksOpen={() => (wantLookNames = true)}
+        showMotions={!!library.loadLookNames && !!(hasMotions || motions.length)}
+        {motionOptions}
+        {motions}
         showUses={!!library.loadUseNames && !!(hasUses || uses.length)}
         {useOptions}
         {useNamesFailed}
@@ -449,7 +469,7 @@
       />
     {/snippet}
     {#snippet filterChips()}
-      {#if style || looks.length || uses.length || filters.tag || authors.length}
+      {#if style || looks.length || motions.length || uses.length || filters.tag || authors.length}
         <GalleryFilterChips
           {filters}
           {set}
@@ -458,6 +478,7 @@
           {styleName}
           {looks}
           lookNames={allLookNames}
+          {motions}
           {uses}
           {names}
         />

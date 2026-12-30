@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// The gallery's Style, Looks and Tag filters (docs/spec/shell.md, Home › Templates › Gallery
+// The gallery's Style, Looks, Motion and Tag filters (docs/spec/shell.md, Home › Templates › Gallery
 // filters): a template's `styles` are the picker's styles, its `looks` the templates' own
-// layout and visual traits (template-semantics.md, Styles and looks).
+// layout and visual traits (template-semantics.md, Styles and looks), its `motions` how an
+// animated one moves (Motions there).
 import { t } from '../i18n'
 import { FLY_THROUGH_FEATURE_NAMES, FLY_THROUGH_KIND_NAMES } from '../fly-through/names'
 import { flyThroughLookId } from '../fly-through/looks'
@@ -18,11 +19,15 @@ export interface LookChoice {
   members?: string[]
 }
 
-/** The templates with any of `looks`; every template when none is chosen. */
-export function withLooks(list: TemplateMeta[], looks: readonly string[]): TemplateMeta[] {
-  if (!looks.length) return list
-  const chosen = new Set(looks)
-  return list.filter((meta) => meta.looks?.some((id) => chosen.has(id)))
+/** The templates with any of the `chosen` looks or motions; every template when none is chosen. */
+export function withLooks(
+  list: TemplateMeta[],
+  chosen: readonly string[],
+  key: 'looks' | 'motions' = 'looks',
+): TemplateMeta[] {
+  if (!chosen.length) return list
+  const ids = new Set(chosen)
+  return list.filter((meta) => meta[key]?.some((id) => ids.has(id)))
 }
 
 /**
@@ -69,8 +74,11 @@ export function withStyle(list: TemplateMeta[], style: string | undefined): Temp
   return style ? list.filter((meta) => meta.styles?.includes(style)) : list
 }
 
-/** How many of `list` have each style or look id. */
-export function countIds(list: TemplateMeta[], key: 'styles' | 'looks'): Map<string, number> {
+/** How many of `list` have each style, look or motion id. */
+export function countIds(
+  list: TemplateMeta[],
+  key: 'styles' | 'looks' | 'motions',
+): Map<string, number> {
   const counts = new Map<string, number>()
   for (const meta of list)
     for (const id of meta[key] ?? []) counts.set(id, (counts.get(id) ?? 0) + 1)

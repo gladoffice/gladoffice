@@ -326,6 +326,59 @@ describe('the gallery filters', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Looks' })).toBeNull())
   })
 
+  // docs/spec/shell.md, Gallery filters › Motion
+  it('the Motion filter shows only where templates with motions are listed, and keeps those with any chosen one', async () => {
+    await renderGallery()
+    expect(screen.queryByRole('button', { name: 'Motion' })).toBeNull()
+    cleanup()
+
+    const films: TemplateMeta[] = [
+      { ...meta('e', ['woodcut'], ['still-life']), motions: ['line-draw', 'match-cut'] },
+      { ...meta('f', ['ink-wash'], []), motions: ['line-draw'] },
+      { ...meta('g', [], []), motions: ['cutaway'] },
+    ]
+    const all = [...index, ...films]
+    render(GalleryHost, {
+      library: {
+        ...library,
+        index: all,
+        loadCategory: async () => all,
+        loadLookNames: async () => ({
+          'still-life': 'Still life',
+          'line-draw': 'Self-drawing lines',
+          'match-cut': 'Match cut',
+          cutaway: 'Cutaway',
+        }),
+      },
+      stylePicker: testPickerService(),
+      onPreview: vi.fn(),
+      filters: { ...GALLERY_DEFAULTS, motions: ['line-draw'] },
+    })
+    // an address's motion filters at once and its chip has the name
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    await waitFor(() =>
+      expect(document.querySelector('[data-filter-chip="motion"]')!.textContent).toContain(
+        'Self-drawing lines',
+      ),
+    )
+    await fireEvent.click(screen.getByRole('button', { name: /^Motion/ }))
+    const panel = await screen.findByRole('dialog', { name: 'Motion' })
+    const rows = () =>
+      [...panel.querySelectorAll<HTMLElement>('[data-motion]')].map((l) =>
+        l.textContent!.replace(/\s+/g, ' ').trim(),
+      )
+    // its own choice does not change its counts; looks are not among its choices
+    expect(rows()).toEqual(['Self-drawing lines 2', 'Cutaway 1', 'Match cut 1'])
+    await fireEvent.click(panel.querySelector('[data-motion="cutaway"] input')!)
+    await waitFor(() => expect(count()).toBe('3 templates'))
+    // the other filters' counts follow it
+    await fireEvent.click(screen.getByRole('button', { name: 'Looks' }))
+    const looks = await screen.findByRole('dialog', { name: 'Looks' })
+    await waitFor(() =>
+      expect(looks.querySelector('[data-look="still-life"]')!.textContent).toMatch(/1\s*$/),
+    )
+  })
+
   // docs/spec/shell.md, Gallery filters › Looks: the groups
   it('a look group heading chooses its looks together, and shows when all of them are chosen', async () => {
     const grouped = [

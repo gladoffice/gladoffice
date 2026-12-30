@@ -21,6 +21,8 @@ export interface GalleryFilters {
   style?: string
   /** look ids (any of them) */
   looks: string[]
+  /** motion ids (any of them) */
+  motions: string[]
   /** use-case or group ids (any of them) */
   uses: string[]
   /** `mine` (the reader's language first), `all`, or a language code (only designs in it) */
@@ -32,6 +34,7 @@ export const GALLERY_DEFAULTS: GalleryFilters = {
   size: ALL_SIZES,
   authors: [],
   looks: [],
+  motions: [],
   uses: [],
   language: 'mine',
 }
@@ -85,6 +88,7 @@ export function encodeGalleryFilters(filters: Partial<GalleryFilters>): string {
   for (const author of sorted(f.authors)) add('model', author)
   add('style', f.style)
   for (const look of sorted(f.looks)) add('look', look)
+  for (const motion of sorted(f.motions)) add('motion', motion)
   for (const use of sorted(f.uses)) add('use', use)
   add('language', f.language === GALLERY_DEFAULTS.language ? undefined : f.language)
   return params.toString()
@@ -99,6 +103,7 @@ export function decodeGalleryFilters(search: string): GalleryFilters {
     size: sizeChoice(params.get('size')),
     authors: list(params, 'model', (author) => !!text(author)),
     looks: list(params, 'look', (look) => ID.test(look)),
+    motions: list(params, 'motion', (motion) => ID.test(motion)),
     uses: list(params, 'use', (use) => ID.test(use)),
     language: language && (language === 'all' || LANGUAGE.test(language)) ? language : 'mine',
   }
