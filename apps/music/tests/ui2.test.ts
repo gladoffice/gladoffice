@@ -433,6 +433,10 @@ describe('music accompaniment styles', () => {
       en.style_rock,
       en.style_disco,
       en.style_bossa,
+      en.style_latin,
+      en.style_funk,
+      en.style_reggae,
+      en.style_country,
     ])
     const before = await ui.saved()
     ui.choose(style, 'rock')
@@ -481,7 +485,11 @@ describe('music accompaniment styles', () => {
     const style = ui.host.querySelector<HTMLButtonElement>(
       `[role="combobox"][aria-label="${en.accompanimentStyle}"]`,
     )!
-    expect(entries(style).map((o) => o.label)).toEqual([en.chooseStyle, en.style_none])
+    expect(entries(style).map((o) => o.label)).toEqual([
+      en.chooseStyle,
+      en.style_none,
+      en.style_ballad68,
+    ])
     const before = await ui.saved()
     ui.choose(style, 'none')
     const after = await ui.saved()

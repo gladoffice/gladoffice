@@ -278,6 +278,12 @@ export const en = {
   style_disco: 'Disco',
   style_bossa: 'Bossa nova',
   style_waltz: 'Waltz',
+  style_latin: 'Latin',
+  style_funk: 'Funk',
+  style_reggae: 'Reggae',
+  style_country: 'Country',
+  style_ballad68: '6/8 ballad',
+  style_fiveFour: '5/4 groove',
   style_none: 'No accompaniment',
   // the new-song card's heading (docs/spec/music/editor.md, New song)
   newSong: 'New song',

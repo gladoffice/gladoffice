@@ -5,6 +5,7 @@ import {
   ACCOMPANIMENT_STYLES,
   accompanimentStyleOps,
   applyMusicOps,
+  arrange,
   defaultTracks,
   fittingStyles,
   newScore,
@@ -35,7 +36,7 @@ describe('accompaniment styles', () => {
     ])
     const lowArp = { ...(track(base, 'arp').pattern as ArpPattern), low: 72 }
     const doc = applied(base, [{ op: 'setTrackPattern', track: 'arp', pattern: lowArp }])
-    for (const style of ACCOMPANIMENT_STYLES.filter((s) => s.beats === 4)) {
+    for (const style of ACCOMPANIMENT_STYLES.filter((s) => s.meter[0] === 4)) {
       const ops = accompanimentStyleOps(doc, style.id)
       // only pattern defaults, never an override
       expect(ops.every((op) => op.op === 'setTrackPattern' && !('section' in op))).toBe(true)
@@ -69,11 +70,23 @@ describe('accompaniment styles', () => {
       doc.global.timeSig = timeSig
       return fittingStyles(doc).map((s) => s.id)
     }
-    expect(ids([4, 4])).toEqual(['pop', 'ballad', 'rock', 'disco', 'bossa'])
+    expect(ids([4, 4])).toEqual([
+      'pop',
+      'ballad',
+      'rock',
+      'disco',
+      'bossa',
+      'latin',
+      'funk',
+      'reggae',
+      'country',
+    ])
     expect(ids([2, 4])).toContain('rock')
     expect(ids([3, 4])).toEqual(['waltz'])
-    expect(ids([6, 8])).toEqual([])
-    expect(ids([5, 4])).toEqual([])
+    expect(ids([6, 8])).toEqual(['ballad68'])
+    expect(ids([12, 8])).toEqual(['ballad68'])
+    expect(ids([5, 4])).toEqual(['fiveFour'])
+    expect(ids([7, 8])).toEqual([])
     const waltz = applied(newScore('Song'), [{ op: 'setGlobal', timeSig: [3, 4] }])
     const after = applied(waltz, accompanimentStyleOps(waltz, 'waltz'))
     for (const id of ['kick', 'snare', 'hat'])
@@ -85,6 +98,37 @@ describe('accompaniment styles', () => {
           .pattern as DrumPattern
       ).steps,
     ).toHaveLength(8)
+  })
+
+  it('every style fills each bar of its own meter and of one twice as long, and no more', () => {
+    for (const style of ACCOMPANIMENT_STYLES)
+      for (const times of [1, 2]) {
+        const [n, unit] = style.meter
+        if (n * times > 16) continue
+        const start = applied(newScore('Song'), [
+          { op: 'setGlobal', timeSig: [n * times, unit] },
+          { op: 'setChord', section: 'a', bar: 1, symbol: 'Am' },
+        ])
+        const doc = applied(start, [{ op: 'setAccompanimentStyle', style: style.id }])
+        const { tracks, bars } = arrange(doc)
+        const own = (n * 4) / unit
+        for (const role of ['arp', 'bass'] as const) {
+          const starts = tracks
+            .find((t) => t.track.role === role)!
+            .events.filter((e) => e.bar === 0)
+            .map((e) => e.start)
+          const first = starts.filter((at) => at < own)
+          expect(first.length, `${style.id} ${role}`).toBeGreaterThan(0)
+          // the second half of a double bar is the first again
+          if (times === 2)
+            expect(starts.filter((at) => at >= own).map((at) => at - own)).toEqual(first)
+        }
+        for (const { events } of tracks)
+          for (const e of events) {
+            expect(e.start).toBeLessThan(bars[e.bar]!.start + bars[e.bar]!.beats)
+            expect(e.vel).toBeGreaterThan(0)
+          }
+      }
   })
 
   it("setAccompanimentStyle sets a style's patterns and refuses one that does not fit", () => {

@@ -20080,7 +20080,13 @@
               "rock",
               "disco",
               "bossa",
-              "waltz"
+              "latin",
+              "funk",
+              "reggae",
+              "country",
+              "waltz",
+              "ballad68",
+              "fiveFour"
             ],
             "required": true,
             "type": "string"

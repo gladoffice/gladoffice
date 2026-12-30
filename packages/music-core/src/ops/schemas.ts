@@ -614,7 +614,7 @@ export const OP_SCHEMAS = {
       style: z
         .enum(['none', ...ACCOMPANIMENT_STYLE_IDS])
         .describe(
-          'none deletes every auto track (any meter); waltz is for 3/4 and 6/4, the rest 2/4 and 4/4',
+          'none deletes every auto track (any meter); waltz is for 3/4 and 6/4, ballad68 for 6/8, 3/8 and 12/8, fiveFour for 5/4, the rest for 2/4 and 4/4',
         ),
       section: sectionRef
         .optional()

@@ -842,10 +842,12 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
 `packages/music-core/src/styles.ts`, so the editor and outside agents share them.
 
 - **Styles**: Pop (the starter band's own patterns, `defaultTracks()`), Ballad, Rock,
-  Disco and Bossa nova, written for four quarter beats, and Waltz for three. A style is
-  offered when the song counts quarter notes and its beats divide the style's or the
-  style's divide them (Pop … Bossa nova in 2/4 and 4/4, Waltz in 3/4 and 6/4); with no style
-  that fits (6/8, 5/4) only No accompaniment is offered.
+  Disco, Bossa nova, Latin, Funk, Reggae and Country, written for 4/4, Waltz for 3/4, 6/8
+  ballad for 6/8 and 5/4 groove for 5/4 (the last six 2026-12-30). A style is offered when
+  the song counts the same unit and its beats divide the style's or the style's divide them
+  (the 4/4 ones also in 2/4, Waltz in 6/4, 6/8 ballad in 3/8 and 12/8); with no style that
+  fits (7/8) only No accompaniment is offered. The bass repeats in a longer bar, as a drum
+  row does. An arpeggio step of velocity 0 is a rest, so a style can play off the beat.
 - **No accompaniment** (owner, 2026-12-07): the choice `none` deletes every auto track in
   one undoable step (each as `deleteTrack` does), keeping the notes tracks and the chord
   symbols. It fits every meter; a score of auto tracks alone is refused, as a score keeps
@@ -879,7 +881,8 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   for, the choice applies to that section alone (`section`: One section above).
 - Tests (`packages/music-core/tests/styles.test.ts`): `every accompaniment style sets the
 band's patterns, keeping registers, overrides and other drum voices`, `styles are offered
-by meter and their drum rows fit the bar`, `setAccompanimentStyle sets a style's patterns and
+by meter and their drum rows fit the bar`, `every style fills each bar of its own meter and
+of one twice as long, and no more`, `setAccompanimentStyle sets a style's patterns and
 refuses one that does not fit`, `setAccompanimentStyle none deletes every auto track and
 keeps the notes and chords`, `a style for one section writes that section's overrides and
 none silences it`; (`apps/music/tests/ui2.test.ts`): `an
