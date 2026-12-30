@@ -10,6 +10,7 @@
   import type { Params } from '@gladoffice/i18n'
   import ProjectText from './ProjectText.svelte'
   import type { ProjectHost } from './agent'
+  import { tabList } from '@gladoffice/ui/tab-keys'
   import { onMount, tick } from 'svelte'
 
   let {
@@ -298,7 +299,12 @@
   {#if project?.open.length}
     {@const files = project}
     <div class="code-project-editor">
-      <div class="code-project-tabs" role="tablist">
+      <div
+        class="code-project-tabs"
+        role="tablist"
+        aria-label={t('projectPanel')}
+        {@attach tabList}
+      >
         {#each files.open as tab (tab)}
           <div class="code-project-tab" class:active={tab === files.active}>
             <button
