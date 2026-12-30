@@ -3063,6 +3063,10 @@ it where the cell is` in `undo-delete-save.test.ts`.
   the dialog. Inside a table it selects only the data rows and starts with headers unchecked.
   Without two rows it asks for rows immediately. Cancel leaves the list selected. A selection
   of multiple cells and the ranges supplied by the assistant, CLI and MCP stay as given.
+  Data › Sort A to Z and Z to A take the list in the same way for one selected cell and sort it by
+  that cell's column. A first row of nothing but text, one of it over numbers alone, and the header row
+  of a table, stays in place (`keeps the header of a selected list in place`, `keeps the header of
+one cell, by its column in place`, `sorts every selected row where the first is no header`).
   The grid's own Sort and a cut move it. A cell with a formula, such as one that shows
   `#SPILL!`, makes what it shows again and does not count. Acceptance: `cell-drawings.test.ts` (Sheets),
   `xlsx-cell-pictures.test.ts` (CLI).
