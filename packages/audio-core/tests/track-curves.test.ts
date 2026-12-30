@@ -185,6 +185,19 @@ describe('curves', () => {
     expect(d.tracks[0]!.curves!.volume!.at(-1)).toEqual({ at: S(3), value: 0 })
   })
 
+  it('a track of silence alone has no curve once Remove silence took it all', async () => {
+    const d = AudioDoc.fromChannels([new Float32Array(S(2))], RATE, 'A')
+    const volume = [
+      { at: 0, value: 0 },
+      { at: S(2), value: -60 },
+    ]
+    d.setTrack('t1', { curves: { volume } })
+    const result = await applyAudioOps(d, [{ op: 'removeSilence' }])
+    expect(result).not.toHaveProperty('failure')
+    expect(d.length).toBe(0)
+    expect(d.tracks[0]!.curves).toBeUndefined()
+  })
+
   it('setTrackCurve replaces a part and removes, and refuses what a file cannot hold', async () => {
     const d = doc()
     const run = (op: object) =>

@@ -983,7 +983,8 @@ renders the song at its own tempo. Only the player knows the speed. Its position
 loop stay in the seconds of the song as written, so the clock, cursor, piano roll, loop and
 Recording work unchanged, and a change of speed while playing goes on from the same beat. The
 metronome and count-in follow the speed. The reference recording is silent below 100 %. A
-song whose slowest tempo would fall under 10 BPM plays as slow as that allows, all of it alike.
+song whose slowest tempo, in the sections it plays, would fall under 10 BPM plays as slow as
+that allows, all of it alike. A take is timed by what sounds, also while a new speed renders.
 
 Tests: `packages/music-core/tests/practice.test.ts` and `practice speed` in
 `apps/music/tests/player-progressive.test.ts`.

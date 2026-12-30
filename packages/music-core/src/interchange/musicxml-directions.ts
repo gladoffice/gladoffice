@@ -226,8 +226,6 @@ export interface DirectionResult {
   lost: Lost[]
   tempo?: number
   ramp?: 'rit' | 'accel'
-  /** dashes start with the rit. or accel. */
-  rampDashes?: true
   /** how much slower or faster, where the file says so */
   rampFactor?: number
   restore?: 'a tempo' | 'tempo I'
@@ -236,8 +234,9 @@ export interface DirectionResult {
   /** the level of its `<sound dynamics>` */
   heard?: number
   fields: Partial<Bar>
-  /** the dashes after a text crescendo stop here */
-  dashesStop?: boolean
+  /** the number of the dashes that start with the words, and of those that stop here */
+  dashesStart?: string
+  dashesStop?: string
   /** the jump's words say "al Fine": the import checks for its Fine bar */
   alFine?: true
   staff?: string
@@ -300,7 +299,8 @@ export function readDirection(
     sources[key] = path
   }
   const types = children(node, 'direction-type').flatMap((t) => t.children.map((m) => [t, m]))
-  const dashesStart = types.some(([, m]) => m!.name === 'dashes' && m!.attrs.type === 'start')
+  const starts = types.find(([, m]) => m!.name === 'dashes' && m!.attrs.type === 'start')
+  if (starts) result.dashesStart = starts[1]!.attrs.number ?? '1'
   // our export writes a rit. or accel. that is only shown with the tempo playing there
   const shown = ours && children(node, 'sound').some((s) => s.attrs.tempo !== undefined)
   let rampWords: string | undefined
@@ -353,7 +353,7 @@ export function readDirection(
         set('hairpin', kind)
         marks.hairpinText = {
           text: cutText(words, 40),
-          ...(dashesStart ? { dashes: true as const } : {}),
+          ...(starts ? { dashes: true as const } : {}),
         }
         sources.hairpinText = path
       } else if (/\bpizz(?:\.|icato\b)?/i.test(words)) set('tech', 'pizz')
@@ -379,7 +379,7 @@ export function readDirection(
       else if (t !== 'continue') lose(`octave-shift ${t} ${size}`)
     } else if (mark.name === 'dashes') {
       // dashes extend a text crescendo (or a rit.); they are drawn with it
-      if (mark.attrs.type === 'stop') result.dashesStop = true
+      if (mark.attrs.type === 'stop') result.dashesStop = mark.attrs.number ?? '1'
     } else if (mark.name === 'other-direction' && value(mark) === OUR_PART) {
       // read with the part (`isOurPart`)
     } else if (mark.name === 'other-direction' && /^gladoffice:ramp:/.test(value(mark))) {
@@ -419,7 +419,6 @@ export function readDirection(
     : result.heard
   if (rampWords) result.rampWords = rampWords
   if (rampFactor > 0) result.rampFactor = rampFactor
-  if (rampWords && dashesStart) result.rampDashes = true
   if (Object.keys(marks).length)
     result.marks.push({
       at,

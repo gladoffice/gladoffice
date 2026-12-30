@@ -954,7 +954,8 @@ Music's (`@gladoffice/gladformat/curve`; docs/format/gladaudio.md, Curves). `mix
 to a track rendered on its own, so a project without curves takes the path it took before, to the
 bit. An edit that cuts, inserts or stretches the track's time moves its points with the sound, the
 curve keeping its value on both sides of a cut (`movedCurves`); Reverse, and effects that keep the
-length, leave them. `setTrackCurve {track?, param, points: [{at, value}], from?, to?}`, times in
+length, leave them. Where the end of the track goes, the curve's end goes with it, so a track with no
+sound left has no curve. `setTrackCurve {track?, param, points: [{at, value}], from?, to?}`, times in
 seconds, replaces the whole curve or the points of a part; `[]` removes them. `audio_read` lists
 the points of each track. In the editor a button on the track (on at first where the track has
 curves) shows a lane under the waveform, on the same time, with a select for volume or pan: the
@@ -979,6 +980,8 @@ that part as sound, as for any clip; the rest still plays the score.
   (`AudioDoc.replaceSource`): each clip keeps its place, cut, gain and fades; one that ran to the
   end of the old sound runs to the end of the new one, so it may reach into the next clip, and a
   clip past the new end goes. After the last such clip is deleted, Save says the sound is gone.
+  A project plays one version of a song: a clip pasted from a copy made before a Save (or an
+  Undo) is another song from then on, with a tab of its own (`pastedSource`).
 - **Op** `replaceSound {track?, at?, file}` does the same for any sound file. `audio_read` names
   the score a clip plays (`clips[].score`).
 - The song's length is its render's: its bars and the ring of the last notes. The Music editor

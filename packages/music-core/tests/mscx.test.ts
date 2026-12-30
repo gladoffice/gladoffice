@@ -268,12 +268,82 @@ describe('a MuseScore file', () => {
     const { doc, report } = await importMusicXml(file)
     const bars = doc.sections[0]!.bars
     expect(bars).toHaveLength(2)
+    expect(doc.global.timeSig).toEqual([4, 4])
     expect(bars.map((b) => b.timeSig)).toEqual([undefined, undefined])
     const viola = bars[0]!.notes[doc.tracks[1]!.id]!
     expect(viola.filter((n) => n.tuplet).map((n) => n.tuplet)).toEqual(
       Array(4).fill({ n: 3, m: 2, unit: 8 }),
     )
     expect(report.map((r) => r.what)).toContain("the staff's own meter 12/8 written as tuplets")
+  })
+  it('a staff’s own meter alone tells the bar’s, and its start later changes nothing', async () => {
+    const own = (n: number, d: number, stretchN: number, stretchD: number) =>
+      time(n, d).replace(
+        '</TimeSig>',
+        `<stretchN>${stretchN}</stretchN><stretchD>${stretchD}</stretchD></TimeSig>`,
+      )
+    const whole = chord('whole', note(72, 14))
+    const eighths = Array.from({ length: 12 }, () => chord('eighth', note(60, 14)))
+    const alone = await read([{ staves: [[voice(own(12, 8, 3, 2), ...eighths)]] }])
+    expect(alone.doc.global.timeSig).toEqual([4, 4])
+    const later = await read([
+      { name: 'Flute', staves: [[voice(time(4, 4), whole)]] },
+      { name: 'Viola', staves: [[voice(time(4, 4), whole), voice(own(12, 8, 3, 2), ...eighths)]] },
+    ])
+    expect(later.doc.global.timeSig).toEqual([4, 4])
+    expect(later.doc.sections[0]!.bars.map((b) => b.timeSig)).toEqual([undefined, undefined])
+  })
+  it('a rit. ends where its line ends, beside the dashes of a crescendo', async () => {
+    const whole = chord('whole', note(60, 14))
+    const rit = (bars: number) =>
+      line(
+        'GradualTempoChange',
+        'next',
+        bars,
+        '',
+        '<tempoChangeFactor>0.5</tempoChangeFactor><beginText>rit.</beginText>',
+      )
+    const song = async (...measures: string[]) => {
+      const { doc } = await read([{ staves: [measures] }])
+      return { bars: doc.sections[0]!.bars, notes: bars(doc) }
+    }
+    const tempo = '<Tempo><tempo>2</tempo></Tempo>'
+    const one = await song(
+      voice(time(4, 4), tempo, whole),
+      voice(rit(1), whole),
+      voice(line('GradualTempoChange', 'prev', -1), whole),
+      voice(whole),
+    )
+    expect(one.bars[1]!.ramp).toEqual({ bpm: 60, bars: 1 })
+    // a line that ends with the song's last bar
+    const last = await song(
+      voice(time(4, 4), tempo, whole),
+      voice(rit(2), whole),
+      voice(whole, line('GradualTempoChange', 'prev', -1, '-4/4')),
+    )
+    expect(last.bars[1]!.ramp).toEqual({ bpm: 60, bars: 2 })
+    const both = await song(
+      voice(
+        time(4, 4),
+        tempo,
+        line('HairPin', 'next', 3, '', '<subtype>2</subtype><beginText>cresc.</beginText>'),
+        rit(1),
+        whole,
+      ),
+      voice(line('GradualTempoChange', 'prev', -1), whole),
+      voice(whole),
+      voice(line('HairPin', 'prev', -3), whole),
+    )
+    expect(both.bars[0]!.ramp).toEqual({ bpm: 60, bars: 1 })
+    expect(both.notes.map((bar) => bar[0]!.hairpin)).toEqual(['cresc', undefined, undefined, 'end'])
+  })
+  it('leaves a small silent note out of a chord that sounds', async () => {
+    const more = '<small>1</small><play>0</play>'
+    const { doc, report } = await read([
+      { staves: [[voice(time(4, 4), chord('whole', note(60, 14) + note(67, 15, more)))]] },
+    ])
+    expect(pitches(doc)).toEqual([[[60]]])
+    expect(report.map((r) => r.what)).toContain('cue note of a chord left out')
   })
   it('leaves out cue notes and says which silent notes it plays', async () => {
     const silent = (pitch: number) => note(pitch, 14).replace('</Note>', '<play>0</play></Note>')

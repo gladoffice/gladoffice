@@ -145,6 +145,37 @@ describe('score tracks', () => {
     expect(doc.tracks[1]!.clips[0]!.source).toBe(doc.tracks[2]!.clips[0]!.source)
   })
 
+  it('a copy pasted after its song moved on is a song of its own', async () => {
+    const { doc, channels } = await withScore()
+    const copy = doc.copy('t2', RATE, doc.trackEnd('t2'))
+    const next = await loaded(song(-6))
+    doc.replaceSource(channels, next)
+    doc.paste('t1', 0, copy)
+    const pasted = doc.track('t1').clips.find((c) => isScore(c.source))!.source
+    expect(pasted).not.toBe(channels)
+    expect(pasted[0]).toBe(channels[0])
+    const last = await loaded(song(-12))
+    doc.replaceSource(next, last)
+    expect(doc.track('t1').clips.some((c) => c.source === pasted)).toBe(true)
+    expect(doc.track('t2').clips[0]!.source).toBe(last)
+
+    // an undo makes the copy of the newer one the odd one out
+    const other = await withScore()
+    other.doc.replaceSource(other.channels, next)
+    const newer = other.doc.copy('t2', RATE, other.doc.trackEnd('t2'))
+    other.doc.undo()
+    other.doc.paste('t1', 0, newer)
+    expect(other.doc.track('t1').clips.some((c) => c.source === next)).toBe(false)
+  })
+
+  it('a song cut and pasted is still that song', async () => {
+    const { doc, channels } = await withScore()
+    const next = await loaded(song(-6))
+    doc.replaceSource(channels, next)
+    doc.paste('t1', 0, doc.cut('t2', RATE, doc.trackEnd('t2')))
+    expect(doc.track('t1').clips.some((c) => c.source === next)).toBe(true)
+  })
+
   it('fades fit a sound that comes back shorter, so the project can be saved', async () => {
     const long = [new Float32Array(6 * RATE)]
     const fade = { length: RATE, curve: 'linear' as const }

@@ -88,6 +88,9 @@ export function placeRamps(
       return word.index + 1 < bars.length ? [{ ...word, index: word.index + 1, at: 0 }] : []
     })
   const ramps = placed(words)
+  /** a line that stops at a bar's end reaches the next one, past the last bar too */
+  const stopOf = ({ stop }: RampWord): Place[] =>
+    !stop ? [] : stop.at < lengths[stop.index]! ? [stop] : [{ index: stop.index + 1, at: 0 }]
   const restored = placed(restores)
   // at one place the restored tempo comes first: an accel. there starts from it
   const events: (Place & { ramp?: RampWord; restore?: RestoreWord })[] = [
@@ -122,7 +125,7 @@ export function placeRamps(
       ...changes,
       ...restored,
       ...ramps.filter((other) => other !== ramp),
-      ...(ramp.stop ? [ramp.stop] : []),
+      ...stopOf(ramp),
     ]
       .filter((place) => order(place, ramp) > 0)
       .sort(order)

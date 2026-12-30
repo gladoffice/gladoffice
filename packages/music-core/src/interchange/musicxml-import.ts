@@ -299,16 +299,18 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     /** staves whose first clef the score took (Tracks › Clef); later ones are kept */
     const seenClefs = new Set<string>()
     let divisions = 1,
-      meter: TimeSig = [4, 4],
-      fifths = 0,
-      concertKey = 'C major'
+      meter: TimeSig = [4, 4]
     /** semitones the part sounds from where it is written, '' for every staff without its own */
     const transposes = new Map<string, number>()
     const transposeOf = (staff: string) => transposes.get(staff) ?? transposes.get('') ?? 0
-    /** staves whose text crescendo has dashes still running */
-    const openDashes = new Set<string>()
+    /** the key as written, in fifths, and the concert key it is, '' as above */
+    const keys = new Map<string, { fifths: number; concert: string }>()
+    const keyOf = (staff: string) =>
+      keys.get(staff) ?? keys.get('') ?? { fifths: 0, concert: 'C major' }
+    /** staves whose text crescendo has dashes still running, and their number */
+    const openDashes = new Map<string, string>()
     /** staves whose rit. or accel. has dashes still running */
-    const rampDashes = new Map<string, RampWord>()
+    const rampDashes = new Map<string, { ramp: RampWord; number: string }>()
     /** a trill whose wavy line is open, by staff: where its note ends */
     const openWavy = new Map<string, { measure: number; end: number; tied: boolean }>()
     let activeEnding: number[] | undefined
@@ -333,7 +335,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         maxTime = 0
       /** the alteration of each letter and octave so far in the measure, by staff */
       const accidentals = new Map<string, number>()
-      const keyAlter = (letter: string) => {
+      const keyAlter = (staff: string, letter: string) => {
+        const { fifths } = keyOf(staff)
         const order = fifths >= 0 ? 'FCGDAEB' : 'BEADGCF'
         const count = Math.min(7, Math.abs(fifths))
         return order.slice(0, count).includes(letter) ? Math.sign(fifths) : 0
@@ -381,7 +384,9 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       }
       const direction = (result: DirectionResult, at: number) => {
         const staff = result.staff ?? '1'
-        if (result.dashesStop && openDashes.delete(staff))
+        const stops = result.dashesStop
+        if (stops && openDashes.get(staff) === stops) {
+          openDashes.delete(staff)
           result.marks.push({
             at,
             staff,
@@ -390,8 +395,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             marks: { hairpin: 'end' },
             report: r,
           })
-        else if (result.dashesStop && rampDashes.has(staff)) {
-          rampDashes.get(staff)!.stop = { index: mi, at }
+        } else if (stops && rampDashes.get(staff)?.number === stops) {
+          rampDashes.get(staff)!.ramp.stop = { index: mi, at }
           rampDashes.delete(staff)
         }
         // the tempo of `<sound tempo>` with words that restore one, or with a shown rit. or
@@ -407,7 +412,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           })
         if (restoring) delete result.tempo
         for (const mark of result.marks)
-          if (mark.marks.hairpinText?.dashes) openDashes.add(mark.staff)
+          if (mark.marks.hairpinText?.dashes) openDashes.set(mark.staff, result.dashesStart ?? '1')
           else if (mark.marks.hairpin === 'cresc' || mark.marks.hairpin === 'dim')
             openDashes.delete(mark.staff)
         for (const mark of result.marks) {
@@ -431,7 +436,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             directions: data.directions,
           }
           ramps.push(ramp)
-          if (result.rampDashes) rampDashes.set(staff, ramp)
+          if (result.dashesStart) rampDashes.set(staff, { ramp, number: result.dashesStart })
         }
         for (const [key, v] of Object.entries(result.fields)) setField(bar, key as keyof Bar, v, r)
         if (result.alFine) alFine.push({ index: mi, report: r })
@@ -457,9 +462,12 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           }
           for (const key of children(node, 'key')) {
             // the score's key is the concert key: a transposing part's written key moves with it
-            fifths = Math.max(-7, Math.min(7, Math.round(number(key, 'fifths'))))
-            concertKey = readKey(key, r, keyShift(fifths, transposeOf(key.attrs.number ?? '1')))
-            addChange('key', concertKey)
+            const staff = key.attrs.number ?? ''
+            const fifths = Math.max(-7, Math.min(7, Math.round(number(key, 'fifths'))))
+            const concert = readKey(key, r, keyShift(fifths, transposeOf(staff || '1')))
+            if (!staff) keys.clear()
+            keys.set(staff, { fifths, concert })
+            addChange('key', concert)
           }
           for (const time of children(node, 'time')) {
             const newMeter = readTime(time, r)
@@ -499,10 +507,11 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             node,
             divisions,
             transpose,
-            keyShift(fifths, transpose),
+            keyShift(keyOf(staff).fifths, transpose),
             r,
             barTicks(meter),
-            (letter, octave) => accidentals.get(`${staff}:${letter}${octave}`) ?? keyAlter(letter),
+            (letter, octave) =>
+              accidentals.get(`${staff}:${letter}${octave}`) ?? keyAlter(staff, letter),
             lane === staff ? undefined : (laneInstrument(part, lane).key ?? WOODBLOCK_KEY),
           )
           const written = child(node, 'pitch')
@@ -599,11 +608,13 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           if (!close(rawBeat, beat))
             r('approximated', 'off-beat harmony rounded to nearest whole beat')
           const written = readHarmony(node, r)
-          const transpose = transposeOf(value(node, 'staff') || '1')
+          const staff = value(node, 'staff') || '1'
+          const transpose = transposeOf(staff)
+          const { fifths, concert } = keyOf(staff)
           // the symbols move with the notes; an octave leaves them as written
           const symbol =
             written && transpose % 12
-              ? moveChord(written, keyShift(fifths, transpose), transpose, parseKey(concertKey)!)
+              ? moveChord(written, keyShift(fifths, transpose), transpose, parseKey(concert)!)
               : written
           if (symbol) {
             bar.chords ??= []

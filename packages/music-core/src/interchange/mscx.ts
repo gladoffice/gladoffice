@@ -56,6 +56,16 @@ interface Ratio {
   begun: boolean
 }
 
+const sigName = (sig: Xml) => `${value(sig, 'sigN')}/${value(sig, 'sigD')}`
+/** how many times as fast as the score's a time signature's staff runs */
+const stretch = (sig: Xml) =>
+  (Number(value(sig, 'stretchN')) || 1) / (Number(value(sig, 'stretchD')) || 1)
+/** a bar's length as a meter of quarters, or of the longest shorter note that fits */
+const meterOf = (ticks: number) => {
+  let type = 4
+  while (type < 64 && Math.abs(((ticks * type) / WHOLE) % 1) > 1e-6) type *= 2
+  return `${Math.round((ticks * type) / WHOLE)}/${type}`
+}
 interface MscxScore {
   score: Xml
   report: InterchangeNote[]
@@ -94,10 +104,17 @@ function musicXmlFromMscx(root: Xml): MscxScore {
   /** where each measure starts, and its length in ticks */
   const starts: number[] = []
   const lengths: number[] = []
+  /** the score's own time signatures, by measure; a staff's local one tells what it stands beside */
+  const meters = new Map<number, string>()
   let meter = WHOLE
-  for (const measure of first) {
-    const sig = descendants(measure, 'TimeSig')[0]
-    if (sig) meter = fraction(`${value(sig, 'sigN')}/${value(sig, 'sigD')}`) || meter
+  for (const [mi, measure] of first.entries()) {
+    const written = bodies.flatMap((m) => (m[mi] ? descendants(m[mi], 'TimeSig').slice(0, 1) : []))
+    const sig = written.find((s) => stretch(s) === 1) ?? written[0]
+    const length = sig && fraction(sigName(sig)) / stretch(sig)
+    if (length && (stretch(sig) === 1 || Math.abs(length - meter) > 1 || !mi)) {
+      meter = length
+      meters.set(mi, stretch(sig) === 1 ? sigName(sig) : meterOf(length))
+    }
     starts.push((starts.at(-1) ?? 0) + (lengths.at(-1) ?? 0))
     lengths.push(measure.attrs.len ? fraction(measure.attrs.len) : meter)
   }
@@ -109,7 +126,7 @@ function musicXmlFromMscx(root: Xml): MscxScore {
       if (sig) {
         const n = Number(value(sig, 'stretchN')) || 1
         const m = Number(value(sig, 'stretchD')) || 1
-        own = n === m ? undefined : { n, m, name: `${value(sig, 'sigN')}/${value(sig, 'sigD')}` }
+        own = n === m ? undefined : { n, m, name: sigName(sig) }
       }
       return own
     })
@@ -290,8 +307,13 @@ function musicXmlFromMscx(root: Xml): MscxScore {
         if (type === 'GradualTempoChange') {
           const content = words(body, 'beginText')
           const factor = value(body, 'tempoChangeFactor')
-          if (body && content)
-            direction([leaf('words', content, factor ? { [TEMPO_FACTOR]: factor } : {})])
+          for (const attrs of span(type, node, mi, at, staff)) {
+            // beside the numbers of the crescendos' dashes
+            const dashes = el('dashes', { ...attrs, number: String(Number(attrs.number) + 8) })
+            if (attrs.type === 'stop') direction([dashes])
+            else if (content)
+              direction([leaf('words', content, factor ? { [TEMPO_FACTOR]: factor } : {}), dashes])
+          }
           return
         }
         if (!['HairPin', 'Pedal', 'Ottava', 'Trill', 'TextLine'].includes(type)) {
@@ -432,17 +454,20 @@ function musicXmlFromMscx(root: Xml): MscxScore {
         const roll = drawn ?? rolled.get(`${track}:${Math.round(now)}`)
         const arpeggio = value(roll, 'subtype')
         const staffTo = staff + (Number(value(node, 'staffMove')) || 0)
-        const shown = children(node, 'Note').filter((n) => !hidden(n))
-        if (node.name === 'Chord' && shown.length < children(node, 'Note').length)
+        const small = (n: Xml) => [node, n].some((x) => value(x, 'small') === '1')
+        const silent = (n: Xml) => value(n, 'play') === '0'
+        const seen = children(node, 'Note').filter((n) => !hidden(n))
+        const heard = seen.filter((n) => !(small(n) && silent(n)))
+        const cue = seen.length > 0 && !heard.length
+        const shown = cue ? seen : heard
+        if (shown.length < seen.length) lost('cue note of a chord left out')
+        if (node.name === 'Chord' && seen.length < children(node, 'Note').length)
           lost('hidden note')
         // a chord of hidden notes keeps its time
         const rest = !shown.length
         if (rest && (grace || late)) return
         const sound = rest ? [node] : shown
-        const small = [node, ...shown].some((n) => value(n, 'small') === '1')
-        const mute = shown.filter((n) => value(n, 'play') === '0').length
-        const cue = !rest && small && mute === shown.length
-        if (mute && !cue) note('approximated', plan.name, mi, 'silent note plays')
+        if (!cue && shown.some(silent)) note('approximated', plan.name, mi, 'silent note plays')
         const notes = sound.map((pitched, i): Xml => {
           const tied = children(pitched, 'Spanner').filter((s) => s.attrs.type === 'Tie')
           const starts = tied.some((s) => child(s, 'next'))
@@ -639,11 +664,9 @@ function musicXmlFromMscx(root: Xml): MscxScore {
         written = writtenKey(key, plan.transpose)
         attributes.push(el('key', {}, leaf('fifths', written.alteration)))
       }
-      const sig = descendants(head, 'TimeSig')[0]
-      if (sig)
-        attributes.push(
-          el('time', {}, leaf('beats', value(sig, 'sigN')), leaf('beat-type', value(sig, 'sigD'))),
-        )
+      const [beats, type] = meters.get(mi)?.split('/') ?? []
+      if (beats && type)
+        attributes.push(el('time', {}, leaf('beats', beats), leaf('beat-type', type)))
       if (!mi) {
         attributes.push(leaf('staves', plan.staves.length), ...clefs.map((c, s) => clef(c, s)))
         const octaves = Math.trunc(plan.transpose / 12)

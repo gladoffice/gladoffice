@@ -160,6 +160,7 @@ describe('practice speed', () => {
     expect(from).toBeCloseTo(2 * before)
     // the full tempo sounds until the slow render can take over
     expect(subject.position()).toBeCloseTo(before)
+    expect(subject.pace).toBe(1)
     ScriptedWorker.latest.reply({ id: slow, kind: 'begin', length: 60 * SR, sampleRate: SR })
     ScriptedWorker.latest.reply(chunk(slow, 0, 60))
     ScriptedWorker.latest.reply({ id: slow, kind: 'done', ms: 5, rendered: 5 })
@@ -167,6 +168,7 @@ describe('practice speed', () => {
     const joined = started.at(-1)!
     const lead = joined.when - context.currentTime
     expect(60 - joined.length / SR).toBeCloseTo(2 * (before + lead))
+    expect(subject.pace).toBe(0.5)
     context.currentTime = joined.when + 4
     expect(subject.position()).toBeCloseTo(before + lead + 2)
     subject.setLoop({ start: 10, end: 12 })
