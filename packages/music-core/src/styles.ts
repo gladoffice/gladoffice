@@ -42,6 +42,8 @@ export interface AccompanimentStyle {
   id: AccompanimentStyleId
   /** the meter the style is written for */
   meter: TimeSig
+  /** its pattern says nothing in half its meter */
+  whole?: true
   band: StyleBand
 }
 
@@ -130,10 +132,11 @@ export const ACCOMPANIMENT_STYLES: readonly AccompanimentStyle[] = [
     meter: [4, 4],
     band: {
       arp: { order: [0, 2, 1, 2], rate: 8, velocities: [0.9, 0.6, 0.6, 0.9, 0.5, 0.9, 0.5, 0.8] },
-      // a tumbao: the fifth before the third beat, the root on the fourth
+      // a tumbao: the fifth before the third beat, the root on the fourth. The fifth ends with
+      // the half bar, where the chord may change
       bass: [
         { beat: 0, dur: 1, interval: 0 },
-        { beat: 1.5, dur: 1.5, interval: 7 },
+        { beat: 1.5, dur: 0.5, interval: 7 },
         { beat: 3, dur: 1, interval: 12 },
       ],
       drums: {
@@ -171,6 +174,7 @@ export const ACCOMPANIMENT_STYLES: readonly AccompanimentStyle[] = [
   {
     id: 'reggae',
     meter: [4, 4],
+    whole: true,
     band: {
       // the off-beats alone
       arp: { order: [2, 0, 2, 1, 2, 2, 2, 1], rate: 8, velocities: [0, 1] },
@@ -264,7 +268,7 @@ export const ACCOMPANIMENT_STYLES: readonly AccompanimentStyle[] = [
 export function fittingStyles(doc: MusicDoc): AccompanimentStyle[] {
   const [count, unit] = doc.global.timeSig
   return ACCOMPANIMENT_STYLES.filter(
-    ({ meter: [n, u] }) => u === unit && (count % n === 0 || n % count === 0),
+    ({ meter: [n, u], whole }) => u === unit && (count % n === 0 || (n % count === 0 && !whole)),
   )
 }
 
@@ -277,6 +281,7 @@ function bassOver({ meter: [n, unit], band }: AccompanimentStyle, beats: number)
   )
     .flat()
     .filter((hit) => hit.beat < beats)
+    .map((hit) => ({ ...hit, dur: Math.min(hit.dur, beats - hit.beat) }))
 }
 
 interface StyleOp {

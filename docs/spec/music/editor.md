@@ -845,7 +845,7 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   Disco, Bossa nova, Latin, Funk, Reggae and Country, written for 4/4, Waltz for 3/4, 6/8
   ballad for 6/8 and 5/4 groove for 5/4 (the last six 2026-12-30). A style is offered when
   the song counts the same unit and its beats divide the style's or the style's divide them
-  (the 4/4 ones also in 2/4, Waltz in 6/4, 6/8 ballad in 3/8 and 12/8); with no style that
+  (the 4/4 ones but Reggae also in 2/4, Waltz in 6/4, 6/8 ballad in 3/8 and 12/8); with no style that
   fits (7/8) only No accompaniment is offered. The bass repeats in a longer bar, as a drum
   row does. An arpeggio step of velocity 0 is a rest, so a style can play off the beat.
 - **No accompaniment** (owner, 2026-12-07): the choice `none` deletes every auto track in

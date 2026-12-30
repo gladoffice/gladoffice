@@ -131,6 +131,20 @@ describe('accompaniment styles', () => {
       }
   })
 
+  it('in half its meter a style keeps its drums and holds no bass note past the bar', () => {
+    const doc = applied(newScore('Song'), [{ op: 'setGlobal', timeSig: [2, 4] }])
+    const styles = fittingStyles(doc)
+    expect(styles.map((s) => s.id)).toContain('latin')
+    expect(styles.map((s) => s.id)).not.toContain('reggae')
+    for (const { id } of styles) {
+      const { tracks, bars } = arrange(applied(doc, [{ op: 'setAccompanimentStyle', style: id }]))
+      const struck = tracks.filter((t) => ['kick', 'snare'].includes(t.track.id))
+      expect(struck.flatMap((t) => t.events).length, id).toBeGreaterThan(0)
+      for (const e of tracks.find((t) => t.track.role === 'bass')!.events)
+        expect(e.start + e.dur).toBeLessThanOrEqual(bars[e.bar]!.start + bars[e.bar]!.beats)
+    }
+  })
+
   it("setAccompanimentStyle sets a style's patterns and refuses one that does not fit", () => {
     const doc = newScore('Song')
     const rock = applyMusicOps(doc, [{ op: 'setAccompanimentStyle', style: 'rock' }])
