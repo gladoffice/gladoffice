@@ -3193,7 +3193,9 @@ ease? }`, `at` in ms on the element's clock (from its `time.start`, else its gro
 - **Video export** (`export/video/`): a light field is a layer of its own, as a moving 3D
   model (`split.ts`, `LayerMeta.media`), whose frames the frame loop draws at the element's
   size in output pixels for its seconds on its clock (`lightfield/clip.ts`), in the worker or
-  on the page; MP4, WebM and GIF alike.
+  on the page; MP4, WebM and GIF alike. The video export of a design, a deck or a website draws
+  it still, and its notice says so (`a light field that stands still in the video is named`,
+  `components/dialogs/export-formats.test.ts`).
 - **HyperFrames and Remotion exports**: the poster as a picture, listed as left out (it does
   not move there); no script is added.
 - **Decks, designs, websites and apps** (editors/design-objects.md, Light fields): the same

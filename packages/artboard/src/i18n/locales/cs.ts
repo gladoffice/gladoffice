@@ -2945,6 +2945,7 @@ export default {
   'Remove Living Photo': 'Odebrat efekt živé fotografie',
   Horizon: 'Horizont',
   'Sun|Living Photo': 'Slunce',
+  'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Živé fotografie se zobrazují jako statické snímky, protože tento prohlížeč bez WebGL neumí vykreslit jejich pohyb.',
   'No subject was found next to the water or the sky.':

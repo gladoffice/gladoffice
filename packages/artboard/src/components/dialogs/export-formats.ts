@@ -172,6 +172,7 @@ export const videoNotice = (
     else if (n === 'code-not-run') lines.push(t('Some code did not run, so its poster is shown.'))
     else if (n === 'living-still')
       lines.push(t('Living photos are shown still: this browser cannot draw them (no WebGL).'))
+    else if (n === 'lightfield-still') lines.push(t('Light fields are shown still in the video.'))
     else if (n === 'sound-skipped')
       lines.push(
         t('Some sounds could not be read and are left out: {names}', {
