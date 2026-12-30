@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import {
+  cloneChildren,
   prunedCloneHtml,
   shouldPruneClones,
   extendVerticalClones,
@@ -102,5 +103,46 @@ describe('shouldPruneClones', () => {
   it('prunes a page-heavy document whose few blocks carry a huge DOM', () => {
     // a 112-page report of 869 blocks and 87,039 elements: 9.7 M nodes in full clones
     expect(shouldPruneClones(112, 87_039)).toBe(true)
+  })
+})
+
+describe('cloneChildren', () => {
+  /** the canvas's blocks by the flow they take: [html, top, height] */
+  const canvas = (blocks: [string, number, number][]) => {
+    const pm = document.createElement('div')
+    pm.innerHTML = blocks.map(([html]) => html).join('')
+    blocks.forEach(([, top, height], i) => {
+      pm.children[i].getBoundingClientRect = () => new DOMRect(0, top, 600, height)
+    })
+    return cloneChildren(pm, 0, 1)
+  }
+  /** where the blocks of a pruned clone stand: a floating table takes no room */
+  const tops = (html: string) => {
+    const box = document.createElement('div')
+    box.innerHTML = html
+    let y = 0
+    return new Map(
+      Array.from(box.children as HTMLCollectionOf<HTMLElement>, (el) => {
+        const top = y
+        const own = el.id ? 20 : Number.parseFloat(el.style.height || '0')
+        if (!el.className.includes('float-left')) y += own
+        return [el.id, top] as const
+      }),
+    )
+  }
+
+  it('the text behind a split floating table stands where the canvas has it, on every page', () => {
+    const kids = canvas([
+      ['<div class="doc-table-float-left"></div>', 0, 600],
+      ['<div class="page-float-carry" style="height:480px"></div>', 0, 480],
+      ...Array.from({ length: 1250 }, (_, i): [string, number, number] => [
+        `<p id="p${i}"></p>`,
+        480 + i * 20,
+        20,
+      ]),
+    ])
+    for (const from of [0, 480, 980, 2700, 3200, 12_000])
+      for (const [id, top] of tops(prunedCloneHtml(kids, from, from + 500)))
+        if (id) expect([from, id, top]).toEqual([from, id, 480 + Number(id.slice(1)) * 20])
   })
 })

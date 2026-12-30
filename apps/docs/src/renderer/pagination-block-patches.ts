@@ -158,8 +158,8 @@ export function applyBlockPatches(input: BlockPatchesInput): boolean {
   // portions, a gap-sized spacer past the table's in-table gaps
   for (const f of floatSplits) {
     const bi = blockIndex.firstAtTop(f.blockTop, (bb) => !!bb.el && !!bb.floatTable)
-    const anchor = bi >= 0 ? blocks[bi + 1] : undefined
-    if (!anchor?.el || anchor.floated) continue
+    const anchor = bi >= 0 ? blocks.find((bb, i) => i > bi && !bb.floated) : undefined
+    if (!anchor?.el) continue
     const carry = f.blockTop + f.carryPx - (anchor.top - (anchor.carryAppliedPx ?? 0))
     if (carry > 0.5) floatVEls.push({ el: anchor.el, dyPx: 0, carryPx: carry })
     const gapPx = carryGaps.get(f.blockTop) ?? 0

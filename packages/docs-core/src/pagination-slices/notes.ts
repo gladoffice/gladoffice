@@ -18,7 +18,8 @@ export interface Note {
   lineEndsPx?: number[]
 }
 
-export const heightOf = (parts: { height: number }[] = []) => parts.reduce((sum, { height }) => sum + height, 0)
+export const heightOf = (parts: { height: number }[] = []) =>
+  parts.reduce((sum, { height }) => sum + height, 0)
 
 /** The room a line needs at the foot of the page to stay: only its last note may go on. */
 export function leastOf(notes?: Note[]): number {

@@ -73,7 +73,8 @@ export function planRowSplit(
     for (const { n, at } of marks) {
       const bottom = at[1] - y + padB
       if (bottom > room(px) + 0.5) break
-      if (bottom > room(px + leastOf([n])) + 0.5) return Math.min(room(px), Math.max(at[0] - y, 0))
+      // up to all but the line that marks it
+      if (bottom > room(px + leastOf([n])) + 0.5) return Math.min(room(px), Math.max(bottom - 1, 0))
       px += n.height
       // its note goes on on the next page: the line is the page's last
       if (bottom > room(px) + 0.5) return bottom
@@ -292,11 +293,13 @@ export function placeTable(
   const rows = measured.map((row) =>
     row.splitExtra ? { ...row, height: row.height - row.splitExtra, splitExtra: undefined } : row,
   )
-  const contentH = col.fresh()
+  let rowCursor = block.top
+  /** the page after this one, which the next row may open */
+  const contentH = () => col.fresh(false, rowCursor)
   const remain = () => Math.max(room(), 0)
   const marks = rowNotes(block, index, measured)
   /** what an empty page has for text above so many px of notes */
-  const freshH = (notesPx: number) => col.fresh(notesPx > 0) - notesPx
+  const freshH = (notesPx: number) => col.fresh(notesPx > 0, rowCursor) - notesPx
   // find header rows (the first N consecutive isHeader rows); a header block
   // taller than a full page doesn't repeat (Word probe 2026-08-16: a block at
   // 94% of the page still repeats on every page, so the gate is the full
@@ -313,7 +316,7 @@ export function placeTable(
   // using leadHeaderRows — Word never splits a tblHeader row even when the
   // header block is too tall to repeat
   let headerRows = leadHeaderRows
-  if (headerHeight > contentH) {
+  if (headerHeight > contentH()) {
     headerHeight = 0
     headerRows = 0
   }
@@ -325,7 +328,6 @@ export function placeTable(
   while (block.modernTableHeaders && leadHeaderRows > 0 && !stuck() && headerBlockH > remain())
     col.turn(block.top)
 
-  let rowCursor = block.top
   let placedHeader = false
   // Word 2013+ layout: a tblHeader block is never left alone at a page bottom —
   // when the first body row has to turn the page, the header goes with it
@@ -338,7 +340,7 @@ export function placeTable(
   const dropHeader = save()
   let chainUntil = -1
   let retractable =
-    block.modernTableHeaders && leadHeaderRows > 0 && headerBlockH <= contentH && !stuck()
+    block.modernTableHeaders && leadHeaderRows > 0 && headerBlockH <= contentH() && !stuck()
   /** Goes on at `y` on a new page, below the header where `need` px have room there with it. */
   const turnTo = (y: number, repeatH: number, need: number, notesPx: number) => {
     retractable = false
@@ -348,7 +350,7 @@ export function placeTable(
   const headOf = (row: TableRowBox) =>
     Math.min(
       // a row higher than a page is cut wherever that ends
-      row.height > contentH ? contentH - headerHeight : row.height,
+      row.height > contentH() ? contentH() - headerHeight : row.height,
       row.cutYs?.[0] ?? row.height,
       row.cells && onRowSplit
         ? Math.max(0, ...row.cells.map(({ lines }) => lines[0]?.[1] ?? 0)) + rowBottomPad(row)
@@ -396,9 +398,11 @@ export function placeTable(
       for (; k < rows.length && rows[k].keepNext; k++) need += rows[k].height
       chainUntil = k - 1
       const anchor = rows[k]
-      const cut = anchor
-        ? firstLegalCut(anchor, block.modernTableHeaders === true, contentH, !!onRowSplit)
-        : 0
+      const cut = !anchor
+        ? 0
+        : k < leadHeaderRows
+          ? anchor.height
+          : firstLegalCut(anchor, block.modernTableHeaders === true, contentH(), !!onRowSplit)
       need += cut
       // below a line whose note goes on nothing has room
       const notesPx =
@@ -427,9 +431,10 @@ export function placeTable(
       // TOC pages, prod100r3/50; Word probe 2026-08-23). Rows taller than a
       // full page still split afterwards — from the fresh page.
       const keepWhole = vertical
-        ? row.height <= contentH - repeatH + 0.01
-        : (row.cantSplit || (row.isHeader && ri < leadHeaderRows)) && row.height <= contentH + 0.01
-      const higher = row.height > contentH + 0.01
+        ? row.height <= contentH() - repeatH + 0.01
+        : (row.cantSplit || (row.isHeader && ri < leadHeaderRows)) &&
+          row.height <= contentH() + 0.01
+      const higher = row.height > contentH() + 0.01
       const cuts = row.cutYs ?? []
       const splits = !!row.cells && !!onRowSplit
       // what is kept whole is cut all the same where no page holds it: the first can be lower
@@ -448,7 +453,7 @@ export function placeTable(
       const together =
         vertical &&
         notes.length > 0 &&
-        edges.every((y, i) => !i || y - edges[i - 1]! <= col.fresh(true) - repeatH)
+        edges.every((y, i) => !i || y - edges[i - 1]! <= col.fresh(true, rowCursor) - repeatH)
       if (row.cells && onRowSplit && !together) {
         const turn = (placed: number, marked: Note[], y: number) => {
           place(placed, marked)
@@ -456,7 +461,7 @@ export function placeTable(
         }
         const lineNeed = Math.max(0, ...row.cells.flatMap((c) => c.lines.map(([a, b]) => b - a)))
         const widow = block.modernTableHeaders === true
-        const plan = planRowSplit(row, notes, room, contentH, turn, stuck, widow)
+        const plan = planRowSplit(row, notes, room, contentH(), turn, stuck, widow)
         if (plan === 'nofit' && !stuck()) {
           ri = rowAfterTurn(ri, repeatH)
           continue
@@ -482,26 +487,28 @@ export function placeTable(
         for (const cut of bounds) {
           const seg = cut - prev
           if (seg <= 0.5) continue
-          const marked = segNotes(prev, cut)
+          const marked = () => segNotes(prev, cut)
           const turnHere = () => {
             turnTo(
               rowCursor + prev,
               repeatH,
-              Math.min(cut - prev, contentH - repeatH),
-              leastOf(marked),
+              Math.min(cut - prev, contentH() - repeatH),
+              leastOf(marked()),
             )
             segTurns++
             lastTurnPrev = prev
           }
-          while (!fits(cut - prev, leastOf(marked)) && !stuck()) turnHere()
+          while (!fits(cut - prev, leastOf(marked())) && !stuck()) turnHere()
           // higher than an empty page: cut where the page ends
-          while (!fits(cut - prev, leastOf(marked)) && cut - prev > remain() && remain() >= 1) {
-            const part = remain()
-            place(part)
+          while (!fits(cut - prev, leastOf(marked())) && cut - prev > remain() && remain() >= 1) {
+            const [first] = marked()
+            const above = room(leastOf(marked()))
+            const part = above >= 1 && first && first.y < prev + above ? above : remain()
+            place(part, segNotes(prev, prev + part))
             prev += part
             turnHere()
           }
-          place(cut - prev, marked)
+          place(cut - prev, marked())
           prev = cut
         }
         return prev
@@ -523,7 +530,7 @@ export function placeTable(
       // decoration instead of oscillating with an edge-triggered report.
       const continuationFill = () => {
         if (segTurns === 0 || row.minHPx === undefined || !onRowFill) return
-        const want = Math.min(row.minHPx, contentH)
+        const want = Math.min(row.minHPx, contentH())
         const contentB = Math.min(row.contentBottom ?? row.height, row.height)
         const target = lastTurnPrev + Math.max(contentB - lastTurnPrev, want)
         const extra = target - row.height

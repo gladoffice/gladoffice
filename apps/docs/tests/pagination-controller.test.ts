@@ -209,6 +209,25 @@ it('a drawing in the first-page header keeps its page position when the header p
   expect(bodyTop + parseFloat(drawing.style.top)).toBe(pageY)
 })
 
+it('a pass goes on behind blocks with footnotes that did not change', async () => {
+  const { context, editor } = await fixture(12)
+  context.blockMetaOf = () => ({ footnoteExtraPx: 30 })
+  // the gaps between the pages take no room in the measured flow
+  context.measureSingleFlow = (pm, fn) => {
+    pm.querySelectorAll('p').forEach((p, i) => {
+      p.getBoundingClientRect = () => new DOMRect(0, 96 + i * 500, 624, 500)
+    })
+    return fn()
+  }
+  disposals.push(mountPagination(context))
+  const debug = () =>
+    (window as unknown as { __pageDebug: { resumePasses: number } }).__pageDebug.resumePasses
+  const before = debug()
+  editor.commands.insertContentAt(editor.state.doc.content.size, paragraph('One more'))
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(debug()).toBeGreaterThan(before)
+})
+
 it('Docs pagination disposes listeners, timers and late font callbacks', async () => {
   const own = await fixture(3)
   const dispose = mountPagination(own.context)

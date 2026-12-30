@@ -4369,7 +4369,9 @@ th.cell-rev-del {
   overflow: hidden;
 }
 
+/* its tables stand from its top */
 .pv-col {
+  position: relative;
   flex: none;
 }
 

@@ -508,7 +508,7 @@ export function computeSectionedSlicesF2(
             turn(block.top)
         if (fits(ownH, ownNotesPx)) {
           if (fits(stackH, stackNotesPx)) flow.keep(stackH)
-          place(chainH, kept)
+          place(chainH, kept, blocks[lastIdx].spaceAfterPx)
           bi = lastIdx
           breaksAfter(blocks[lastIdx])
           return false

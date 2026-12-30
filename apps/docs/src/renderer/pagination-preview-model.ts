@@ -3,6 +3,7 @@
 import type { CommentInfo, SectionInfo } from '@gladoffice/docx-engine'
 import { decodeEntities } from '@gladoffice/docx-engine'
 import {
+  anchorShiftPx,
   outerTableRows,
   sectionVertical,
   verticalBlockShift,
@@ -449,6 +450,46 @@ export interface CloneChild {
   /** zero-height marker (hidden bookmarks etc.): always kept, never worth pruning */
   zero: boolean
   vertical?: boolean
+  /** the blocks after it start where they would without it */
+  float?: boolean
+}
+
+/** The canvas's blocks as clones, `origin` being where its flow begins on the screen. */
+export function cloneChildren(pm: HTMLElement, origin: number, factor: number): CloneChild[] {
+  const kids: CloneChild[] = []
+  let gapAccum = 0
+  const read = flowRects(pm)
+  for (const el of Array.from(pm.children) as HTMLElement[]) {
+    const rect = read(el.getBoundingClientRect())
+    if (el.classList.contains('page-gap') || el.classList.contains('page-float-host')) {
+      gapAccum += rect.height
+      continue
+    }
+    let innerGap = 0
+    for (const g of el.querySelectorAll('.page-gap-inline'))
+      innerGap += g.getBoundingClientRect().height
+    const cs = window.getComputedStyle(el)
+    const vTop = (rect.top - anchorShiftPx(el) * factor - origin - gapAccum) / factor
+    const h = (rect.height - innerGap) / factor
+    // a CSS float's in-table gaps grow only the float's own box (measureBlocks)
+    const float =
+      (el.classList.contains('doc-table-float-left') ||
+        el.classList.contains('doc-table-float-right')) &&
+      !el.classList.contains('doc-table-float-flow')
+    if (!float) gapAccum += innerGap
+    kids.push({
+      html: cloneBlockHtml(el),
+      vTop,
+      vBottom: vTop + h,
+      mt: el.matches('.doc-vert-block:not(.doc-vert-lead)') ? 0 : parseFloat(cs.marginTop) || 0,
+      mb: parseFloat(cs.marginBottom) || 0,
+      zero: rect.height <= 0,
+      vertical: el.classList.contains('doc-vert-block'),
+      ...(float ? { float } : {}),
+    })
+  }
+  extendVerticalClones(kids)
+  return kids
 }
 
 /** On a sheet a vertical block reaches as far as its room (verticalPageCss), whatever its margins. */
@@ -508,9 +549,10 @@ export function prunedCloneHtml(kids: CloneChild[], from: number, to: number): s
   const lo = from - CLONE_PRUNE_PAD
   const hi = to + CLONE_PRUNE_PAD
   const parts: string[] = []
-  let lastKept: CloneChild | null = null
+  // how far down the flow the kept blocks and the spacers reach
+  let flowY = 0
   let pruned = false
-  for (const c of kids) {
+  for (const [i, c] of kids.entries()) {
     if (!c.zero && (c.vBottom <= lo || c.vTop >= hi)) {
       pruned = true
       continue
@@ -519,8 +561,10 @@ export function prunedCloneHtml(kids: CloneChild[], from: number, to: number): s
       // spacer replaces the pruned run; its height re-derives the next block's
       // border-box top from the previous kept block's margin edge (spacers
       // suppress margin collapse, so both adjacent margins apply in full)
-      const base = lastKept ? lastKept.vBottom + lastKept.mb : 0
-      const h = Math.max(0, c.vTop - c.mt - base)
+      const next = c.float ? kids.find((kid, k) => k > i && !kid.float) : undefined
+      const top = Math.min(c.vTop - c.mt, next ? next.vTop - next.mt : Infinity)
+      const h = Math.max(0, top - flowY)
+      flowY += h
       parts.push(
         `<div class="pv-prune-spacer" style="margin:0;border:0;padding:0;height:${h}px"></div>`,
       )
@@ -530,7 +574,7 @@ export function prunedCloneHtml(kids: CloneChild[], from: number, to: number): s
     // zero-height markers anchor positions too: skipping them here made every
     // following marker's spacer re-span the full distance from the last real
     // block, inflating the clone flow (blank pages past the drift)
-    lastKept = c
+    if (!c.float) flowY = c.vBottom + c.mb
   }
   return parts.join('')
 }

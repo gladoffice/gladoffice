@@ -19,8 +19,9 @@ export interface Column {
   place: (h: number, notes?: Note[], spacePx?: number) => void
   /** Whether turning gives no more room: what does not fit here fits nowhere. */
   stuck: () => boolean
-  /** The room of the page that opens when this one turns; `notes`: beside a footnote. */
-  fresh: (notes?: boolean) => number
+  /** The room of the page that opens when this one turns, at flow Y `y` if not before the block;
+   *  `notes`: beside a footnote. */
+  fresh: (notes?: boolean, y?: number) => number
   turn: (y: number, headerH?: number, headerTop?: number) => void
   /** The next `h` px were found to have room together. */
   keep: (h: number) => void
@@ -310,8 +311,8 @@ export function openPages(
     s.colIdx += 1
     pushColumn(y, headerH, headerTop)
   }
-  const fresh = (notes = false) => {
-    const { height } = pageRoom(blocks[s.bi]?.top ?? s.pageStart, s.section)
+  const fresh = (notes = false, y = blocks[s.bi]?.top ?? s.pageStart) => {
+    const { height } = pageRoom(y, s.section)
     return height - (notes ? sepPx() : 0)
   }
 
@@ -355,7 +356,9 @@ export function openPages(
     // a footnote without room beside the columns or a table before has it on the next page
     stuck: () =>
       !s.touched &&
-      (s.wanted > 0 ? blank() && s.tableEnd <= 0.01 : blank() || room() >= fresh() - 0.01),
+      (s.wanted > 0
+        ? blank() && s.tableEnd <= 0.01
+        : blank() || room() >= fresh(false, lastRegion().entries.at(-1)!.y) - 0.01),
     keep: (h: number) => {
       s.kept = s.used + h
     },

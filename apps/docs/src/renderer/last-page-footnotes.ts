@@ -7,6 +7,8 @@ import {
   verticalNotesBox,
   verticalNotePlacement,
   pageNumbers,
+  sectionBidi,
+  sectionColGeom,
   sectionFirstPages,
   type PageNoteItem,
   type PageSlice,
@@ -129,6 +131,36 @@ export function endnoteRows(
       },
     ]
   })
+}
+
+/** The parts of a page's endnotes by the column they stand in: `top` and `left` px into the page's
+ *  text area, or below its first line on a page without columns. */
+export function endnoteColumns(
+  items: PageNoteItem[],
+  start: number,
+  slice: PageSlice,
+  sections: SectionInfo[],
+) {
+  const place = (window: Pick<PageSlice, 'start' | 'end' | 'repeatHeader'>, top = 0) => {
+    const rows = endnoteRows(items, start, window)
+    const y = top + (window.repeatHeader?.height ?? 0) + (rows[0]?.top ?? 0) - window.start
+    return { rows, top: y }
+  }
+  type Part = ReturnType<typeof place> & { left: number; width?: number }
+  const parts: Part[] = slice.regions?.flatMap((region): Part[] => {
+    const section = sections[region.section]
+    if (!section) return region.columns.map((col) => ({ ...place(col, region.top), left: 0 }))
+    const { cols, widths, gaps } = sectionColGeom(section)
+    const fill = [...widths, ...gaps].reduce((sum, w) => sum + w, 0)
+    let x = 0
+    return region.columns.map((column, c) => {
+      const width = cols > 1 ? widths[c] : fill
+      const left = sectionBidi(section) ? fill - x - width : x
+      x += width + (gaps[c] ?? 0)
+      return { ...place(column, region.top), left, width }
+    })
+  }) ?? [{ ...place(slice), left: 0 }]
+  return parts.filter(({ rows }) => rows.length > 0)
 }
 
 export function verticalEndnoteAreas(

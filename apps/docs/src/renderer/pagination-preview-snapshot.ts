@@ -30,7 +30,6 @@ import {
   type SliceOutputs,
 } from '@gladoffice/docs-core/pagination'
 import { PRINT_LINES_EVENT } from '@gladoffice/docs-core/editor/shrink-view'
-import { flowRects } from '@gladoffice/docs-core/upright-rects'
 
 import {
   hfHeaderGeom,
@@ -48,10 +47,10 @@ import {
   type CloneChild,
   shouldPruneClones,
   cloneBlockHtml,
+  cloneChildren,
   hoistWindow,
   hoistPaperClamp,
   hoistSlotOf,
-  extendVerticalClones,
   verticalPageCss,
   leadLeakCss,
   tablesApartCss,
@@ -464,42 +463,8 @@ export function snapshotPreview(props: PreviewProps) {
     // Per-page full clones explode on large documents (pages × doc DOM →
     // renderer OOM / "Promise was collected" during printToPDF). Past the
     // budget, snapshot per-block geometry and render pruned windows instead.
-    const kidEls = Array.from(pm.children) as HTMLElement[]
     if (shouldPruneClones(computed.length, pm.getElementsByTagName('*').length)) {
-      const metas: CloneChild[] = []
-      let gapAccum = 0
-      const read = flowRects(pm)
-      for (const el of kidEls) {
-        const rect = read(el.getBoundingClientRect())
-        if (el.classList.contains('page-gap') || el.classList.contains('page-float-host')) {
-          gapAccum += rect.height
-          continue
-        }
-        if (el.classList.contains('page-float-carry')) continue
-        let innerGap = 0
-        for (const g of el.querySelectorAll('.page-gap-inline'))
-          innerGap += g.getBoundingClientRect().height
-        const cs = window.getComputedStyle(el)
-        const vTop = (rect.top - anchorShiftPx(el) * factor - origin - gapAccum) / factor
-        const h = (rect.height - innerGap) / factor
-        // a CSS float's in-table gaps grow only the float's own box (measureBlocks)
-        const cssFloat =
-          (el.classList.contains('doc-table-float-left') ||
-            el.classList.contains('doc-table-float-right')) &&
-          !el.classList.contains('doc-table-float-flow')
-        if (!cssFloat) gapAccum += innerGap
-        metas.push({
-          html: cloneBlockHtml(el),
-          vTop,
-          vBottom: vTop + h,
-          mt: el.matches('.doc-vert-block:not(.doc-vert-lead)') ? 0 : parseFloat(cs.marginTop) || 0,
-          mb: parseFloat(cs.marginBottom) || 0,
-          zero: rect.height <= 0,
-          vertical: el.classList.contains('doc-vert-block'),
-        })
-      }
-      extendVerticalClones(metas)
-      state.cloneKids = metas
+      state.cloneKids = cloneChildren(pm, origin, factor)
       state.html = ''
     } else {
       state.cloneKids = null

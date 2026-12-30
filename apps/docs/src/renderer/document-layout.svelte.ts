@@ -34,6 +34,7 @@ import {
   type NoteFlow,
   type PageNoteItem,
   pageAt,
+  sectionColGeom,
   sectionColumns,
   sectionVertical,
   type SectionGeom,
@@ -141,9 +142,15 @@ export function createDocumentLayout(
           lineEndsPx: number[]
         }
       >()
-      return (fn: NoteInfo | undefined, no: number, sec: SectionSettings, kind: NoteKind) => {
+      return (
+        fn: NoteInfo | undefined,
+        no: number,
+        sec: SectionSettings,
+        kind: NoteKind,
+        widthPx = twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight),
+      ) => {
         const flow = noteFlows.get(sec)
-        const contentW = flow?.linePx ?? twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight)
+        const contentW = flow?.linePx ?? widthPx
         const text = fn ? shownNoteText(fn) : ''
         const key = `${kind}|${fn?.id ?? ''}|${no}|${flow?.mode ?? ''}${Math.round(contentW)}|${fn?.styleId ?? ''}|${text}`
         let v = cache.get(key)
@@ -515,10 +522,13 @@ export function createDocumentLayout(
     void [panels.endnotes, hf.hfSections, st.section, noteRenderInfoOf, noteNo]
     return (() => {
       if (!st.section || panels.endnotes.length === 0) return []
-      const sec = hf.hfSections[hf.hfSections.length - 1]?.settings ?? st.section
+      const last = hf.hfSections[hf.hfSections.length - 1]
+      const sec = last?.settings ?? st.section
+      // they go on in the columns of the text they follow
+      const width = last && Math.min(...sectionColGeom(last).widths)
       return notesInOrder('endnote').map((n, i) => {
         const no = noteNo('endnote', n.id, i)
-        const info = noteRenderInfoOf(n, no, sec, 'endnote')
+        const info = noteRenderInfoOf(n, no, sec, 'endnote', width)
         return {
           no,
           id: n.id,

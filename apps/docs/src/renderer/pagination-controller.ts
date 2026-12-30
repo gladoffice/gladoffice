@@ -240,15 +240,15 @@ export function mountPagination(context: PaginationContext): () => void {
   const sameBox = (a: BlockBox, b: BlockBox) =>
     a.el === b.el &&
     Math.abs(a.top - b.top) < 0.01 &&
-    Math.abs(a.height - b.height) < 0.01 &&
+    // the last pass's blocks have room for their footnotes in their height, the new ones not yet
+    Math.abs((a.domHeight ?? a.height) - (b.domHeight ?? b.height)) < 0.01 &&
     a.section === b.section &&
     a.docxIndex === b.docxIndex &&
     !!a.floated === !!b.floated &&
     !!a.emptyPara === !!b.emptyPara &&
     (a.spaceBeforePx ?? 0) === (b.spaceBeforePx ?? 0)
-  // pages above the first changed block paginate as before: slice again from
-  // the page before the one holding that block (keep-with-next and widow
-  // rules reach back at most one page), provided that page opens on a block top
+  // pages above the first changed block paginate as before: slice again from the page before the one
+  // holding that block (rules reach back at most one page), provided that opens on a block top
   const resumeFor = (
     blocks: BlockBox[],
     secSig: string,
@@ -289,7 +289,7 @@ export function mountPagination(context: PaginationContext): () => void {
               [
                 'el',
                 'top',
-                'height',
+                'domHeight',
                 'section',
                 'docxIndex',
                 'floated',
@@ -297,7 +297,7 @@ export function mountPagination(context: PaginationContext): () => void {
                 'spaceBeforePx',
               ] as const
             ).find((f) =>
-              f === 'top' || f === 'height'
+              f === 'top' || f === 'domHeight'
                 ? Math.abs((a[f] ?? 0) - (b[f] ?? 0)) >= 0.01
                 : (a[f] ?? null) !== (b[f] ?? null),
             )

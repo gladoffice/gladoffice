@@ -384,7 +384,7 @@ export function faultsOf(layout: Layout): string[] {
     if (!drawn && !end && !trailing && !empty && !marks) faults.push(`page ${page}: blank`)
   })
   faults.push(...noteFaults(layout, units, placed, rooms, filled), ...endnoteFaults(layout, rooms))
-  faults.push(...keptFaults(layout, units, placed, caps))
+  faults.push(...keptFaults(layout, units, placed))
   return faults
 }
 
@@ -467,14 +467,8 @@ function endnoteFaults({ endnotes, slices }: Layout, rooms: number[]): string[] 
 }
 
 /** Kept rows and paragraphs that one page would hold with all their notes stand on one. */
-function keptFaults(
-  { doc, blocks }: Layout,
-  units: Unit[],
-  placed: Drawn[][],
-  caps: number[],
-): string[] {
+function keptFaults({ doc, blocks }: Layout, units: Unit[], placed: Drawn[][]): string[] {
   const faults: string[] = []
-  const smallest = Math.min(...caps)
   const pagesOf = (block: number, unit: string) =>
     units.flatMap((u, i) =>
       u.block === block && (!unit || u.name.startsWith(`${unit} `) || u.name === unit)
@@ -486,6 +480,7 @@ function keptFaults(
   doc.parts.forEach((part, block) => {
     const rows = blocks[block].tableRows
     if (!rows || part.float) return
+    const { contentHeight, firstContentHeight = contentHeight } = doc.geoms[part.section]
     const header = sum(rows.filter((r) => r.isHeader).map((r) => r.height))
     for (let first = 0; first < rows.length; first++) {
       let last = first
@@ -498,7 +493,10 @@ function keptFaults(
           .flatMap((r) => pagesOf(block, `row ${r}`))
           .concat(pagesOf(block, `row ${last}`)[0] ?? []),
       )
-      if (need + notesOf(part, first, last) + FOOTNOTE_SEPARATOR_H <= smallest && pages.size > 1)
+      if (
+        need + notesOf(part, first, last) + FOOTNOTE_SEPARATOR_H <= firstContentHeight &&
+        pages.size > 1
+      )
         faults.push(`block ${block} rows ${first} to ${last}: kept, but on [${[...pages]}]`)
       first = last
     }
