@@ -10,6 +10,7 @@
   import PresenterPanel from './PresenterPanel.svelte'
   import { PresenterSession } from '../show/presenter-session.svelte'
   import { leftFullScreenEnds, openPresenterWindow, takePresenter } from '../show/presenter-launch'
+  import { keepInk } from '../show/keep-ink'
   import { mirrorHead } from '../show/head-mirror'
   import { EscapeLock, fullScreenLeft } from '../show/escape-lock'
   import { keepAwake } from '../show/wake-lock'
@@ -30,10 +31,13 @@
   }
   // ended from either window: this page leaves full screen and the editor follows the talk
   const session = new PresenterSession((index) => {
+    if (!ui.presenter) return
     leaveFullScreen()
     ui.presenter = false
     ui.customShow = null
     editor.setPageIndex(index)
+    // a recorded talk keeps the ink itself
+    if (!ui.talk) void keepInk(session.tools.ink)
   })
   provideCalcLive(session.live)
   $effect(keepAwake)

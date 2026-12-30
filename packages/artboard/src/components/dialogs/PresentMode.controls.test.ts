@@ -402,6 +402,69 @@ describe('the show toolbar', () => {
   })
 })
 
+describe('ink when the show ends', () => {
+  /** draws a line on the slide shown, 1920 × 1080 in a 960 × 540 window */
+  function draw() {
+    const ink = document.querySelector<SVGSVGElement>('.present-mode [data-show-ink]')!
+    ink.setPointerCapture = () => undefined
+    ink.getBoundingClientRect = () => new DOMRect(0, 0, 960, 540)
+    for (const [type, clientX] of [
+      ['pointerdown', 10],
+      ['pointermove', 60],
+      ['pointerup', 60],
+    ] as const)
+      ink.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX, clientY: 20 }))
+    flushSync()
+  }
+
+  it('the pen and the highlighter are kept on their slides in one undo step', async () => {
+    present(2)
+    key('p', { ctrlKey: true })
+    draw()
+    key('End')
+    click(button('Highlighter'))
+    draw()
+    click(button('Exit presentation'))
+    await vi.waitFor(() => expect(overlays.dialog?.title).toBe('Keep your ink annotations?'))
+    finishDialog('keep')
+    await vi.waitFor(() => expect(editor.doc.pages[0]!.elements).toHaveLength(1))
+    expect(editor.doc.pages[0]!.elements[0]).toMatchObject({
+      type: 'shape',
+      ink: true,
+      name: 'Ink',
+      x: 20,
+      y: 40,
+      width: 100,
+      opacity: 1,
+    })
+    expect(editor.doc.pages[1]!.elements).toMatchObject([
+      { ink: true, name: 'Highlighter', stroke: '#ffff00', opacity: 0.45 },
+    ])
+    editor.undo()
+    expect(editor.doc.pages.map((p) => p.elements.length)).toEqual([0, 0])
+  })
+
+  it('ink that is not kept, or was erased, leaves the slides alone', async () => {
+    present(1)
+    key('p', { ctrlKey: true })
+    draw()
+    click(button('Exit presentation'))
+    await vi.waitFor(() => expect(overlays.dialog?.title).toBe('Keep your ink annotations?'))
+    finishDialog('discard')
+    // a spy of an earlier test leaves a fake setTimeout behind: microtasks only
+    for (let i = 0; i < 9; i++) await Promise.resolve()
+    expect(editor.doc.pages[0]!.elements).toEqual([])
+    void unmount(app!)
+    present(1)
+    key('p', { ctrlKey: true })
+    draw()
+    key('e')
+    click(button('Exit presentation'))
+    for (let i = 0; i < 9; i++) await Promise.resolve()
+    expect(overlays.dialog).toBeNull()
+  })
+})
+
 describe('clicks on the slide', () => {
   it('a click anywhere moves on', () => {
     present(3)

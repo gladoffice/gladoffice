@@ -10,6 +10,7 @@ import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createImage, createPage, createShape } from '../../utils/factory'
 import { locale } from '../../i18n/locale.svelte'
 import type { ElementLink, ImageElement } from '../../types'
+import { finishDialog, overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import PresenterView from './PresenterView.svelte'
 
@@ -269,6 +270,15 @@ describe('presenter view controls', () => {
     expect(full).not.toHaveBeenCalled()
     expect(shownIndex()).toBe('0')
     Reflect.deleteProperty(document.documentElement, 'requestFullscreen')
+    // the end of the show asks to keep it
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }))
+    await vi.waitFor(() => expect(overlays.dialog?.title).toBe('Keep your ink annotations?'))
+    finishDialog('keep')
+    await vi.waitFor(() =>
+      expect(editor.doc.pages[0]!.elements.at(-1)).toMatchObject({ ink: true, name: 'Ink' }),
+    )
   })
 
   it('F in the audience window asks for full screen there; other keys move the show', async () => {

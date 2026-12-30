@@ -25,6 +25,8 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
   diagram that can still be edited as one), an animation's `pptxPreset` (the PowerPoint preset it
   came from) and a copied layout's `copyOf`.
 
+- An `ink` stroke of a `recording` may be the `highlighter`'s (2026-12-30, compatible).
+
 ### 6.0
 
 The first released version (Alpha): the package, the folder form, pages, elements,

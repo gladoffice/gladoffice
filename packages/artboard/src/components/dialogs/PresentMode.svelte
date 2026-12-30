@@ -36,6 +36,7 @@
   import { slidesOf } from '../../fly-through/slides'
   import type FlyThroughShow from '../show/FlyThroughShow.svelte'
   import { fillToCss } from '../../utils/fills'
+  import { keepInk } from '../show/keep-ink'
   import InkLayer from '../show/InkLayer.svelte'
   import ShowGrid from '../show/ShowGrid.svelte'
   import TalkMark from '../show/TalkMark.svelte'
@@ -161,12 +162,13 @@
     if (!ui.presenting) return
     if (document.fullscreenElement && !handOff)
       void document.exitFullscreen().catch(() => undefined)
+    let asked: Promise<unknown> = Promise.resolve()
     if (rehearsing) {
       record()
       ui.rehearse = false
       const pages = doc.pages.map((p) => p.id)
       const times = new Map([...timings].map(([i, ms]) => [pages[i]!, Math.round(ms / 100) * 100]))
-      void choiceDialog({
+      asked = choiceDialog({
         title: t('Keep the new slide timings?'),
         choices: [
           { id: 'keep', label: t('Keep'), primary: true },
@@ -176,6 +178,9 @@
         if (answer === 'keep') editor.setPageTimings(times)
       })
     }
+    // a recorded talk keeps the ink itself
+    if (handOff) showSession.ink = tools.ink
+    else if (!ui.talk) void asked.then(() => keepInk(tools.ink))
     ui.presenting = false
     ui.reading = false
     ui.customShow = null
