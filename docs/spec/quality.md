@@ -251,6 +251,17 @@ unclosed HTML paragraphs take seconds to tens of seconds and gigabytes, and an h
 (the parse worker), a pptx and a .mxl (both on a page thread). Deep HTML only hangs in
 jsdom, whose parser has no nesting cap; browsers cap the tree the HTML parser builds.
 
+## Property tests
+
+The fast-check suites live in `tests/properties.test.ts` in sheets-core, platform,
+viewer-calendar, zip-gate, markdown-docx, music-core and apps/code, and in
+`apps/svg/src/io/svg-properties.test.ts`. They compare reopened files and displayed
+values with the original data or an independent calculation. A
+"known fault" comment stands where a generated case is left out because it still fails.
+The shared seed is 20261230 (`tools/testing/properties.ts`). For a longer run from a package, use
+`PROPERTY_RUNS=20000 PROPERTY_SEED=20261230 node ../../node_modules/.bin/vitest run --maxWorkers=1 tests/properties.test.ts`
+with the SVG path substituted there. Each property runs for at most two minutes.
+
 ## Bad networks
 
 Picture-only interruptions in browser tests cut picture requests while keeping catalogue
