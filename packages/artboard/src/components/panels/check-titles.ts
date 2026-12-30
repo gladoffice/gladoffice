@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CriticCheck } from '../../agent/critic-types'
-import type { MessageKey } from '../../i18n'
+import type { MessageKey } from '../../i18n/en'
 
 /** Each check's finding in words; a check of websites or of the AI's own work has none and is not shown. */
 export const CHECK_TITLES: Partial<Record<CriticCheck, MessageKey>> = {
