@@ -127,7 +127,17 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     note(ctx, 'shape.open-path', 'approx')
   // a picture or texture fill (docs/spec/editors.md, Picture and texture fill)
   const filled = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill') : undefined
-  const picture = filled && filledPicture(filled, src?.anchor.originalXml ?? '', w, h)
+  const xml = src?.anchor.originalXml
+  // a SmartArt shape laid out from its data has no XML, and not the box its picture was cropped
+  // for: cropped to the box it has, the picture is not stretched
+  const cut = node.fill.kind === 'image' ? node.fill : undefined
+  const cropped =
+    !xml && (cut?.srcRect || Object.values(cut?.fillRect ?? {}).some((inset) => inset < 0))
+  const picture =
+    filled &&
+    (cropped && filled.mode === 'stretch'
+      ? { ...filled, mode: 'fill' as const }
+      : filledPicture(filled, xml ?? '', w, h))
   // a pattern fill: PowerPoint's preset in its two colours
   const pattern =
     node.fill.kind === 'pattern'

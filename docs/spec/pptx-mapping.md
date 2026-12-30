@@ -542,7 +542,9 @@ edited diagram saved as its shapes writes it. Acceptance: `a SmartArt node fille
 picture keeps its picture when the edited diagram saves as its shapes`, `a point picture
 the data part has no relationship for is not taken from the slide`: that point has the colour of its
 layout. The picture is its point's alone, not its child's or a connector's
-(`pptx-engine/tests/glad/diagram-pictures.test.ts`). A crop on it (`a:srcRect`) is not read. A picture written into a package that already
+(`pptx-engine/tests/glad/diagram-pictures.test.ts`). One with a crop (`a:srcRect`) fills its
+shape without being stretched: the crop is for the box PowerPoint gave the point, not the one
+it has here (`a cropped picture of a SmartArt node fills its shape without being stretched`). A picture written into a package that already
 holds the same bytes shares that part, whichever of `.jpg` and `.jpeg` each spells (the part
 keeps its name and the content types stay as they were), so the picture keeps its part name
 too (`a JPEG written as .jpg reuses the same picture stored as .jpeg, content types
