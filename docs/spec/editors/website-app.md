@@ -842,7 +842,9 @@ Two standard page types:
   taxonomy (author, year) and no search page.
 
 Generated pages take from the template: the header and footer bands of the home page (with
-the active state on no link), the page background and colour scheme of the first inner page,
+the active state on no link; a header drawn inside the hero only when it has a ground of its own:
+`a header inside the hero is copied when it has a ground of its own`), the page background and
+colour scheme of the first inner page,
 and the role styles (Role styles, below).
 
 Every website template's footer holds a "Made with GladOffice" text linking to
@@ -871,8 +873,9 @@ back (a generated page copies the home page's footer as it is).
   HTML export writes list and taxonomy pages only when List pages is on **and** the document
   has posts.
 - **No Blog link in the designed header.** When List pages is on, the footer's links of the
-  generated pages include a link to the list page; the designed header is not changed (the
-  user adds a header link if they want one).
+  generated pages include a link to the list page, beside and like the footer's last link, else in
+  the colour of its last text (`the footer's link to the list page reads on the footer`); the
+  designed header is not changed (the user adds a header link if they want one).
 - **Exports include only the pages that are on** (Semantic HTML export, below).
 
 ### The Pages panel and File menu
