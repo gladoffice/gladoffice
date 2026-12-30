@@ -330,7 +330,7 @@ describe('package folders', () => {
     const project = (json: string) =>
       files({ mimetype: AUDIO, 'project.json': json, 'notes/new.txt': 'x' })
     const newer = new MemoryDirectory('session.gladaudio')
-    await writePackageFolder(newer, project('{"format":"gladaudio","schema":1,"minor":3}'))
+    await writePackageFolder(newer, project('{"format":"gladaudio","schema":1,"minor":4}'))
     await expect(prepareSaveFolder(newer, 'session.gladaudio', AUDIO)).rejects.toMatchObject({
       code: 'newer-package',
       params: { name: 'session.gladaudio' },
@@ -339,7 +339,7 @@ describe('package folders', () => {
     const parent = new MemoryDirectory('Music')
     await writePackageFolder(
       await parent.directory('session.gladaudio', true),
-      project('{"format":"gladaudio","schema":1,"minor":3}'),
+      project('{"format":"gladaudio","schema":1,"minor":4}'),
     )
     await expect(prepareSaveFolder(parent, 'session.gladaudio', AUDIO)).rejects.toMatchObject({
       code: 'newer-package',

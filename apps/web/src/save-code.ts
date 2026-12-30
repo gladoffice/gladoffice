@@ -190,6 +190,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
     starts: ['apps/music/src/mount.svelte.ts'],
     leaves: {
       'apps/music/src/import-score.ts': opening,
+      'packages/music-core/src/interchange/mscx.ts': opening,
       'apps/music/src/reference/recording.ts': 'a reference recording',
       'apps/music/src/score-export.ts': export_,
       'apps/music/src/audio-encode.ts': export_,

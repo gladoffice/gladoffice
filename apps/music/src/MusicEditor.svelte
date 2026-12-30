@@ -67,7 +67,7 @@
   void zoomGroup.then((group) => (zoomKeys = group))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
   import NotePalette from './NotePalette.svelte'
-  import { BAR_MENU_KEYS, besideBarNumber, menuSpans, type BarMenuAt } from './bar-menu'
+  import { BAR_MENU_KEYS, besideBarNumber, menuSpans, whenLoaded, type BarMenuAt } from './bar-menu'
   import MusicToolbar from './MusicToolbar.svelte'
   import MusicBanners from './MusicBanners.svelte'
   import ReferenceSlot from './reference/ReferenceSlot.svelte'
@@ -190,9 +190,10 @@
   })
   let chord = $state<(BarMenuAt & { beat: number }) | null>(null)
   let menu = $state<BarMenuAt | null>(null)
+  const refused = (error?: unknown) => (message = { key: 'editRefused', error })
   const lateFailed = (error: unknown) => {
     chord = menu = null
-    message = { key: 'editRefused', error }
+    refused(error)
   }
   let looping = $state(false)
 
@@ -540,6 +541,7 @@
   /** What the bar menu's rows do here (BarMenu.svelte); `open` is the command search's reveal. */
   const barMenu = {
     apply,
+    applyLate: (ops: unknown[]) => whenLoaded(controller, () => apply(ops), refused),
     editChord: (m: BarMenuAt) => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at }),
     spans: (m: BarMenuAt) => menuSpans(selectedSpans(), m),
     paste: pasteFromMenu,
@@ -1496,7 +1498,7 @@
       >
     {/if}
     <span class="music-status-end" role="group" aria-label={t('scoreView')}>
-      {#if controller.issues.length && late.IssueList.need(lateFailed)}
+      {#if controller.issues.length && late.IssueList.need(refused)}
         <late.IssueList.component
           {controller}
           {focusScore}

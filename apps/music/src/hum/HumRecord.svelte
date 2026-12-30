@@ -53,8 +53,6 @@
   } = $props()
 
   type LateKey = Parameters<typeof lateText>[1]
-  // Insert respells the notes, so a take is shown once that op is there; without it Insert says so
-  const lateOps = loadLateOps().catch(() => {})
   const l = (key: LateKey, params?: Params) => lateText(lang, key, params)
   const titleId = $props.id()
 
@@ -139,6 +137,9 @@
     if (!canOpenMicrophone() || typeof AudioContext === 'undefined')
       return void (phase = { kind: 'error', message: l('humUnsupported') })
     try {
+      // Insert respells the notes: no take is sung that could not go in
+      await loadLateOps()
+      if (closed) return
       const opened = await startHumTake({ ...setting, countIn })
       if (closed) return opened.cancel()
       take = opened
@@ -185,7 +186,6 @@
         signal: analysis.signal,
         bpm: setting.bpm,
       })
-      await lateOps
       if (closed) return
       // a new take's octave is the automatic one again
       handOctave = null
@@ -209,9 +209,9 @@
     analysis = new AbortController()
     const name = picked.name
     try {
+      await loadLateOps()
       const { samples, sampleRate } = await decodeHumFile(picked, name, analysis.signal)
       const notes = await hearTake(samples, sampleRate, { signal: analysis.signal })
-      await lateOps
       if (!closed) phase = { kind: 'preview', notes }
     } catch (error) {
       if (closed) return

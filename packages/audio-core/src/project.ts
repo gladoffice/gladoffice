@@ -21,7 +21,6 @@ import {
 } from './model'
 import {
   CURVES_MINOR,
-  SCORES_MINOR,
   GLADAUDIO_MINOR,
   GLADAUDIO_SCHEMA,
   LIMITS,
@@ -485,7 +484,7 @@ const CLIP_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 
 /** the lowest minor that has what the file uses (README, Versions and extensions) */
 function minorOf(tracks: readonly ProjectTrack[], info: ProjectInfo, sounds: readonly string[]) {
-  if (sounds.some((file) => file.endsWith('.gladmusic'))) return { minor: SCORES_MINOR }
+  if (sounds.some((file) => file.endsWith('.gladmusic'))) return { minor: 3 }
   if (tracks.some((t) => t.curves)) return { minor: CURVES_MINOR }
   return info.tags ? { minor: TAGS_MINOR } : {}
 }

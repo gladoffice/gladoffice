@@ -12,8 +12,7 @@ export const TAGS_MINOR = 1
 /** 2: a track's `curves` */
 export const CURVES_MINOR = 2
 /** 3: a score among the sounds (`media/….gladmusic`) */
-export const SCORES_MINOR = 3
-export const GLADAUDIO_MINOR = SCORES_MINOR
+export const GLADAUDIO_MINOR = 3
 
 /** each strict level's fields, in the order of the format's tables (Layout) */
 export const PROJECT_FIELDS = [

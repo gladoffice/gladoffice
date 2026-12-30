@@ -14,6 +14,15 @@ const humTargetAt = (controller: MusicController) => controller.recordTarget()
 
 const { startHumTake } = vi.hoisted(() => ({ startHumTake: vi.fn<() => Promise<HumTake>>() }))
 vi.mock('../src/hum/record', () => ({ MAX_TAKE_SECONDS: 120, startHumTake }))
+const { offline } = vi.hoisted(() => ({ offline: { now: false } }))
+vi.mock('@gladoffice/music-core', async (original) => {
+  const core = await original<typeof import('@gladoffice/music-core')>()
+  const loadLateOps = async () => {
+    if (offline.now) throw new Error('offline')
+    await core.loadLateOps()
+  }
+  return { ...core, loadLateOps }
+})
 
 const RATE = 16_000
 /** A sung line on the beat at 120 BPM: a voice-like tone per quarter, a breath between. */
@@ -87,6 +96,15 @@ const pickGrid = (value: string) => {
   click('.music-hum-options [role="combobox"]')
   click(`.music-hum-options [role="option"][data-value="${value}"]`)
 }
+
+it('Record melody does not ask for the microphone when a part Insert needs cannot load', async () => {
+  offline.now = true
+  const app = open(new MusicController(newScore()))
+  await vi.waitFor(() => expect(document.body.textContent).toContain('offline'))
+  offline.now = false
+  expect(startHumTake).not.toHaveBeenCalled()
+  unmount(app)
+})
 
 it('Record melody inserts as one undo step', async () => {
   const doc = newScore()

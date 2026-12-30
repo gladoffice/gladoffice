@@ -2,6 +2,7 @@
 // What the editor and the command search (command-search.ts) need of the bar menu before it
 // is drawn, kept apart so BarMenu.svelte itself loads after the first open.
 
+import { loadLateOps } from '@gladoffice/music-core'
 import type { BarSpan } from './suggest'
 
 /** A bar of a section and where its menu opens. */
@@ -14,6 +15,8 @@ export interface BarMenuAt {
 /** What the rows do in the editor that draws the menu. */
 export interface BarMenuEnv {
   apply(ops: unknown[]): unknown
+  /** `apply` for ops that load on use (`loadLateOps`) */
+  applyLate(ops: unknown[]): unknown
   editChord(bar: BarMenuAt): void
   /** the menu's bar, or the selected bars when it is one of them */
   spans(bar: BarMenuAt): BarSpan[]
@@ -41,4 +44,20 @@ export const menuSpans = (selected: BarSpan[] | null, { section, bar }: BarMenuA
 export function besideBarNumber(editor: HTMLElement): { x: number; y: number } {
   const number = editor.querySelector('.music-bar-number')?.getBoundingClientRect()
   return { x: number?.left ?? 16, y: (number?.bottom ?? 16) + 4 }
+}
+
+/** Runs an edit whose op loads on use; refused when it cannot load or the bars moved meanwhile. */
+export async function whenLoaded(
+  controller: { readonly revision: number },
+  run: () => unknown,
+  refused: (error?: unknown) => unknown,
+): Promise<void> {
+  const { revision } = controller
+  try {
+    await loadLateOps()
+  } catch (error) {
+    return void refused(error)
+  }
+  if (controller.revision === revision) run()
+  else refused()
 }

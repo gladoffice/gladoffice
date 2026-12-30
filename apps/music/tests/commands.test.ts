@@ -87,6 +87,17 @@ describe('music bar menu', () => {
     await vi.waitFor(async () => expect(await names()).toEqual(['Ab4', 'Ab4', 'Ab4']))
   })
 
+  it('Respell accidentals is refused when the score changes while its op loads', async () => {
+    const doc = song()
+    for (const bar of bars(doc).slice(0, 3))
+      bar.notes.melody = [65, 68, 72, 65].map((pitch) => ({ pitch, dur: { base: 4 } }))
+    const ui = await open(doc)
+    void menu(ui, 1, en.respellNotes)
+    void menu(ui, 0, en.addBarBefore)
+    await vi.waitFor(() => expect(ui.host.textContent).toContain(en.editRefused))
+    expect(JSON.stringify(await ui.saved())).not.toContain('Ab4')
+  })
+
   it('Add a bar before and after put an empty bar on either side of the bar', async () => {
     const ui = await open()
     await menu(ui, 1, en.addBarBefore)
