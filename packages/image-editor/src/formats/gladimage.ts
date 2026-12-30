@@ -89,6 +89,7 @@ const LAYER_KEYS = new Set([
   ...OPTIONAL_KEYS,
 ])
 const INFO_KEYS: ReadonlySet<string> = new Set(METADATA_FIELDS)
+const AUTHOR_KEYS: ReadonlySet<string> = new Set(['name', 'role'])
 const ENVELOPE_KEYS = new Set('format schema minor info width height color paper layers'.split(' '))
 
 /** `held` bytes of pixels and a `width` × `height` picture's more, within what opens together */
@@ -253,7 +254,18 @@ export function withKept(zip: Uint8Array, source: Uint8Array, icc?: Uint8Array):
       }
     }
     keep(manifest, opened.manifest, ENVELOPE_KEYS)
-    keep(manifest.info, opened.manifest.info, INFO_KEYS)
+    // an Info of unknown fields only is none in the model
+    const info = isObj(manifest.info) ? manifest.info : {}
+    keep(info, opened.manifest.info, INFO_KEYS)
+    const authorsOf = (v: unknown) =>
+      isObj(v) && Array.isArray(v.authors) ? v.authors.filter(isObj) : []
+    for (const was of authorsOf(opened.manifest.info))
+      keep(
+        authorsOf(info).find((author) => author.name === was.name),
+        was,
+        AUTHOR_KEYS,
+      )
+    if (Object.keys(info).length) manifest.info = info
     const was = new Map(layersIn(opened.manifest.layers).map((layer) => [layer.id, layer]))
     for (const layer of layersIn(manifest.layers)) keep(layer, was.get(layer.id), LAYER_KEYS)
   }

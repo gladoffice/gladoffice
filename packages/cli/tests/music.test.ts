@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The music domain of the CLI (docs/spec/music.md, Command line and MCP).
-import { existsSync, linkSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
 import {
@@ -382,6 +382,12 @@ describe('music command', () => {
     const refused = await cli(['music', 'apply', path, '--ops', ops], dir)
     expect(refused.code).not.toBe(0)
     expect(refused.stdout).toContain('made by a newer GladOffice')
+    // nor through a link that leads to it
+    symlinkSync(path, join(dir, 'link.gladmusic'))
+    const through = ['music', 'apply', path, '--ops', ops, '--out', 'link.gladmusic', '--force']
+    const linked = await cli(through, dir)
+    expect(linked.code).not.toBe(0)
+    expect(linked.stdout).toContain('made by a newer GladOffice')
     expect(readFileSync(path, 'utf8')).toBe(before)
     const copy = await cli(['music', 'apply', path, '--ops', ops, '--out', 'copy.gladmusic'], dir)
     expect(copy.code, copy.stdout).toBe(0)
