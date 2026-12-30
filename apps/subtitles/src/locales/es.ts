@@ -83,6 +83,7 @@ export default {
   noWaveform: 'No hay forma de onda para este archivo',
   mediaFailed: 'El navegador no puede reproducir {name}.',
   cannotOpen: '{name} no se puede leer como subtítulos.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# línea tiene tiempos que no se pueden leer. Se conserva en el archivo.} many {# de líneas tienen tiempos que no se pueden leer. Se conservan en el archivo.} other {# líneas tienen tiempos que no se pueden leer. Se conservan en el archivo.}}',
   encoding: 'Reabrir con codificación',
@@ -102,6 +103,7 @@ export default {
   loss_metadata: 'datos del archivo',
   loss_markup: 'cursiva, negrita y subrayado',
   loss_characters: 'llaves y barras invertidas en el texto',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'saltos de línea dentro de un subtítulo',
   loss_overlaps: 'los finales de los subtítulos superpuestos',
   loss_precision: 'milisegundos',

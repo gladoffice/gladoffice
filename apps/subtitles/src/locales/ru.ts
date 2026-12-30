@@ -83,6 +83,7 @@ export default {
   noWaveform: 'Для этого файла нет формы сигнала',
   mediaFailed: 'Браузер не может воспроизвести {name}.',
   cannotOpen: 'Файл {name} не читается как субтитры.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {Время в # строке не читается. Строка остаётся в файле.} few {Время в # строках не читается. Строки остаются в файле.} many {Время в # строках не читается. Строки остаются в файле.} other {Время в # строки не читается. Строки остаются в файле.}}',
   encoding: 'Открыть заново в другой кодировке',
@@ -102,6 +103,7 @@ export default {
   loss_metadata: 'сведения о файле',
   loss_markup: 'курсив, полужирный и подчёркивание',
   loss_characters: 'фигурные скобки и обратные косые черты в тексте',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'разрывы строк внутри реплики',
   loss_overlaps: 'концы перекрывающихся реплик',
   loss_precision: 'миллисекунды',

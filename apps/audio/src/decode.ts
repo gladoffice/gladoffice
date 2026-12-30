@@ -5,9 +5,11 @@
  * keeps it. A chunk of its own, out of the first open (docs/spec/audio.md, Budgets).
  */
 import {
+  flacSpeakers,
   isWav,
   mp3Gapless,
   mp3Trim,
+  noteSpeakers,
   readWavSteps,
   sniffBits,
   sniffCodec,
@@ -145,6 +147,7 @@ export async function decodeAudio(
   const gapless = buffer.sampleRate === sampleRate ? mp3Gapless(bytes) : undefined
   const range = gapless && mp3Trim(channels[0]?.length ?? 0, gapless)
   if (range) channels = channels.map((c) => c.subarray(...range))
+  noteSpeakers(channels, flacSpeakers(bytes))
   await summarise(channels, signal)
   const codec = sniffCodec(bytes)
   return {

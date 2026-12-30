@@ -7,6 +7,7 @@
  * note (an effect's result, a built-in sound) is written as a render source on save.
  */
 import type { Channels } from './model'
+import { noteSpeakers, speakersOf } from './speakers'
 
 export interface SourceMedia {
   /** the file's bytes, as they were given; never a saved project's, which would hold it whole */
@@ -47,7 +48,7 @@ export function pastedSource(source: Channels, played: readonly Channels[]): Cha
   const sound = sounds.get(source)
   if (!sound || played.includes(source) || !played.some((s) => sounds.get(s) === sound))
     return source
-  const own = [...source]
+  const own = noteSpeakers([...source], speakersOf(source))
   const media = notes.get(source)
   return media ? keepSourceMedia(own, media) : own
 }

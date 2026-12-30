@@ -144,8 +144,15 @@ resamples in the encode Worker`, `Cancel during the resample terminates the enco
   MP3, M4A and Opus are stereo (an MP3 written back into itself keeps a mono sound mono:
   Bitrate): a surround sound (3 to 8 channels) is
   mixed down (audio-core `remap`): front left and right as they are, the centre and the
-  surrounds at -3 dB, the LFE left out (ITU-R BS.775). Playback uses the same mix-down;
-  WAV and FLAC keep every channel.
+  surrounds at -3 dB, the LFE left out (ITU-R BS.775). Which channel is which speaker is what a
+  WAV's channel mask or a FLAC's `WAVEFORMATEXTENSIBLE_CHANNEL_MASK` says (`speakers.ts`: 3.1 has
+  as many channels as four corners); a file that says nothing, or names speakers above the
+  listener, has the usual layout of its count. Playback, Import audio and Join use the same
+  mix-down; WAV and FLAC keep every channel. Acceptance (`packages/audio-core/tests/sound-loss.test.ts`):
+  `surround is mixed down by the speakers its file names, joined, played and saved`. A project's
+  own sounds keep them, and so does what is rendered from it; tracks whose sounds name different
+  speakers count as naming none: `a project keeps the speakers of its sounds, and tracks that
+disagree have none`.
 - **Save As in another format writes a copy** (owner decision, 2026-11-13; shell.md,
   Save as type): the tab keeps its sound, its undo history, its file, name and format, so
   an MP3 handed out never replaces the lossless master; the next Save writes the tab's own

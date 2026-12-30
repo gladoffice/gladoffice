@@ -125,7 +125,10 @@ the same bytes.
 ### In other formats
 
 Export writes the metadata into the target's own fields, and import reads them back into
-the block. A field the target cannot hold is not written.
+the block. A field the target cannot hold is not written. A target with one text for the rights
+gives back `license` when the text is an SPDX expression, else `licenseText`; a single word of
+letters only (`Proprietary`) is an expression by its syntax too, so it is `licenseText` unless it is
+an identifier in common use (`MIT`, `ISC`, `Zlib`…).
 
 | Target                                   | Mapping |
 | ---------------------------------------- | ------- |

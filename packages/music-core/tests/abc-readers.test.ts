@@ -15,15 +15,41 @@ it('chord symbols with a ninth or a double sharp come back as chords', () => {
   }
 })
 
-it('ABC names the accents and dynamics of grace notes it leaves out', () => {
+it('ABC keeps the accents and dynamics of grace notes, before a note and at the end of a bar', () => {
   const doc = newScore()
   const track = doc.tracks[0]!.id
-  const grace: NoteEvent = { pitch: 62, dur: { base: 8 }, grace: 'acciaccatura', art: ['accent'] }
-  doc.sections[0]!.bars[0]!.notes = { [track]: [grace, { pitch: 60, dur: { base: 1 } }] }
-  const said = () => exportAbc(doc).report.map((note) => note.what)
-  expect(said()).toContain('accents and dynamics of grace notes')
-  delete grace.art
-  expect(said()).not.toContain('accents and dynamics of grace notes')
+  const notes: NoteEvent[] = [
+    { pitch: 62, dur: { base: 8 }, grace: 'acciaccatura', art: ['staccato', 'accent'], dyn: 'f' },
+    { pitch: 60, dur: { base: 1 }, art: ['tenuto'], dyn: 'p' },
+    { pitch: 64, chord: [67], dur: { base: 8 }, grace: 'appoggiatura', art: ['marcato'] },
+  ]
+  doc.sections[0]!.bars[0]!.notes = { [track]: notes }
+  const made = exportAbc(doc)
+  expect(made.text).toContain('{/!f!.!accent!D}"C"!p!!tenuto!C8 {!marcato![EG]}')
+  expect(made.report.filter((note) => note.what.includes('grace'))).toEqual([])
+  const back = importAbc(made.text).doc.sections[0]!.bars[0]!
+  expect(Object.values(back.notes!)[0]).toMatchObject(notes)
+})
+
+it('the marks of an ABC grace note are its own, and are not read as notes', () => {
+  const read = importAbc('X:1\nL:1/4\nM:4/4\nK:C\n!mf!{!trill!L"^dab"g}A4|\n')
+  const notes = Object.values(read.doc.sections[0]!.bars[0]!.notes!)[0]!
+  expect(notes).toHaveLength(2)
+  expect(notes[0]).toMatchObject({ pitch: 79, grace: 'appoggiatura', art: ['accent'] })
+  expect(notes[0]).not.toHaveProperty('dyn')
+  expect(notes[1]).toMatchObject({ pitch: 69, dyn: 'mf' })
+  expect(read.report.map((note) => note.what)).toContain(
+    'ornaments, hairpins and pedal marks of grace notes',
+  )
+})
+
+it('a grace note’s marks between plus signs or inside its chord are not read as notes', () => {
+  const read = importAbc('X:1\nL:1/4\nM:4/4\nK:C\n{+accent+g}A{[!accent!EG]}A2|\n')
+  const notes = Object.values(read.doc.sections[0]!.bars[0]!.notes!)[0]!
+  const graces = notes.filter((note) => note.grace)
+  expect(graces).toHaveLength(2)
+  expect(graces[0]).toMatchObject({ pitch: 79, art: ['accent'] })
+  expect(graces[1]).toMatchObject({ pitch: 64, chord: [67], art: ['accent'] })
 })
 
 const KEYS: Record<string, number> = { C: 0, G: 1, D: 2, E: 4, F: -1, Eb: -3, Ab: -4 }

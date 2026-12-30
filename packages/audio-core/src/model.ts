@@ -10,6 +10,7 @@ import { sameBytes } from '@gladoffice/platform/same-bytes'
 import { goneLabels, movedLabels, movesSound, type Moved } from './label-moves'
 import { firstChars, LIMITS } from './project-fields'
 import { remap } from './resample'
+import { speakersOf } from './speakers'
 import type { ProjectMeta } from './project-meta'
 import { keepVersion, pastedSource, sourceMediaOf } from './source-media'
 import { movedCurves, type TrackCurves } from './track-curves'
@@ -258,6 +259,8 @@ export class AudioDoc {
   #undo: Snapshot[] = []
   #redo: Snapshot[] = []
   #saved: Snapshot
+  /** the speakers of its channels, as the file it was made from names them (speakers.ts) */
+  readonly speakers: number | undefined
 
   constructor(
     readonly sampleRate: number,
@@ -269,6 +272,15 @@ export class AudioDoc {
     this.#tracks = tracks
     this.#labels = labels
     this.#meta = meta
+    // sounds that do not agree have none, else one's voice could be left out as another's LFE;
+    // one of fewer channels, its last copied out (`remap`), has no say
+    const named = new Set(
+      tracks
+        .flatMap((t) => t.clips.map((c) => c.source))
+        .filter((s) => s.length === channelCount && s.at(-1) !== s.at(-2))
+        .map(speakersOf),
+    )
+    this.speakers = named.size === 1 ? [...named][0] : undefined
     this.#saved = this.state
   }
 

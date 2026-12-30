@@ -10,8 +10,8 @@ import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
   cleanMetadata,
   isEmptyMetadata,
-  isSpdxExpression,
   readMetadata,
+  rightsIn,
   splitKeywords,
   splitNames,
   type Metadata,
@@ -160,7 +160,7 @@ export function readDublinCore(root: Element): { info?: Metadata; work?: Element
   raw.keywords = listed(taken.subject, splitKeywords)
   raw.authors = listed(taken.creator, splitNames).map((name) => ({ name }))
   const rights = text(taken.rights)
-  if (rights) raw[isSpdxExpression(rights) ? 'license' : 'licenseText'] = rights
+  if (rights) Object.assign(raw, rightsIn(rights))
   else raw.licenseText = taken.license?.getAttributeNS(RDF_NS, 'resource')?.trim()
   raw.source = text(taken.source)
   raw.language = taken.language.map(textOf)

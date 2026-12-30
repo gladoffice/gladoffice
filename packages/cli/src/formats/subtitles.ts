@@ -80,6 +80,7 @@ const LOSS_NAMES: Readonly<Record<Loss, string>> = {
   metadata: 'metadata',
   markup: 'italic, bold and underline',
   characters: 'braces and backslashes in the text',
+  emptyCues: 'cues without text',
   lineBreaks: 'line breaks in a cue',
   overlaps: 'the ends of overlapping cues',
   precision: 'milliseconds',

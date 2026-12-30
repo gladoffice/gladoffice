@@ -106,6 +106,22 @@ export function isSpdxExpression(s: string): boolean {
   return depth === 0 && !wantId
 }
 
+/** the SPDX identifiers of letters alone that are in use, to tell them from a word */
+const WORD_LICENSES = new Set(
+  'MIT ISC Zlib Unlicense NCSA WTFPL Beerware PostgreSQL OpenSSL Libpng libtiff curl Vim Ruby FTL NTP HPND TCL JSON'.split(
+    ' ',
+  ),
+)
+
+/**
+ * The rights another format holds in one text, as the field they are in ours: a single word such
+ * as "Proprietary" has the syntax of a licence identifier, and is the terms unless it is one.
+ */
+export const rightsIn = (s: string): Pick<Metadata, 'license' | 'licenseText'> =>
+  isSpdxExpression(s) && (!/^[A-Za-z]+$/.test(s.trim()) || WORD_LICENSES.has(s.trim()))
+    ? { license: s }
+    : { licenseText: s }
+
 /** Whether `s` is a BCP 47 tag by its syntax. */
 export const isLanguageTag = (s: string): boolean => LANGUAGE_TAG.test(s)
 

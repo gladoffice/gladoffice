@@ -49,6 +49,7 @@ import {
 import { keepableSource } from './source-keep'
 import { resampleTo } from './resample'
 import { keepSourceMedia, sourceMediaOf, type SourceMedia } from './source-media'
+import { noteSpeakers, speakersOf } from './speakers'
 import { readWav } from './wav'
 
 export { ProjectError, type ProjectJson, type ProjectMeta } from './project-json'
@@ -386,7 +387,7 @@ export async function decodeProject(
         message: `${file}: decoded to ${length} frames, the project says ${source.frames}; fitted to ${source.frames}`,
         file,
       })
-    const fit = fitted(channels, source.frames)
+    const fit = noteSpeakers(fitted(channels, source.frames), speakersOf(channels))
     const toRate = (c: Channels) =>
       source.rate === rate ? c : resampleTo(c, Math.round((source.frames * rate) / source.rate))
     // the fewer channels are resampled, so no buffer passes the size the decoded-size check counted
@@ -513,7 +514,10 @@ export async function writeProject(
   const fileOf = async (channels: Channels): Promise<string> => {
     const known = files.get(channels)
     if (known) return known
-    const note = await mediaFor(channels, rate, render)
+    // samples an edit made have no note of their own
+    const note = await mediaFor(channels, rate, (c, r) =>
+      render(noteSpeakers(c, speakersOf(c) ?? doc.speakers), r),
+    )
     note.file ??= `media/${await mediaHash(note.bytes)}.${mediaExtOf(note.bytes)!}`
     if (!sources.has(note.file)) {
       sources.set(note.file, {

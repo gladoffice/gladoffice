@@ -479,6 +479,10 @@ export const subtitlesOnUse: AfterOpenRule[] = [
     why: 'the linked video or sound with its waveform, the Timing dialogs, Find and replace (subtitles.md, 9), so a first offline use finds them',
   },
   {
+    module: /\/apps\/subtitles\/src\/long-wave\.ts$/,
+    why: 'the decoder in pieces for the waveform of a sound over 20 minutes, with Mediabunny, so a first offline use finds it',
+  },
+  {
     module: /\/apps\/subtitles\/src\/ask-losses\.ts$|\/packages\/platform\/src\/text-legacy\.ts$/,
     why: 'the question before a save that loses something, and the encodings other than Unicode a file is saved back in, so a first offline save has both',
   },
