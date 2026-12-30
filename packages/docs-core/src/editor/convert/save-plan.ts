@@ -817,6 +817,8 @@ function* planSave(
             generated[name] = generated[name].filter((id) => !isOthers(id))
           continue
         }
+        // oneMarkerPerComment keeps the last end across all halves.
+        if (name === 'commentEnds') continue
         const left = generated[name]?.filter(
           (id) => !(held?.[name] as string[])?.includes(id) && !placed.has(`${name} ${id}`),
         )
