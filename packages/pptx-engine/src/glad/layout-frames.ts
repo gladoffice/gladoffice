@@ -2,7 +2,7 @@
 import type { PackageArchive } from '../zip'
 import { resolveTarget } from '../zip'
 
-const SHAPE = /<p:sp>[\s\S]*?<\/p:sp>/g
+const SHAPE = /<p:sp\b[^>]*>[\s\S]*?<\/p:sp>/g
 const FRAME = /<a:xfrm\b[^>]*>[\s\S]*?<\/a:xfrm>/
 const isTitle = (sp: string) => /<p:ph\b[^>]*\btype="(?:title|ctrTitle)"/.test(sp)
 

@@ -1754,6 +1754,8 @@ export interface BackgroundImagePatch {
 
 export type BackgroundFillPatch = string | GradientFillPatch | BackgroundImagePatch
 
+const BG_RE = /<p:bg\b[^>]*\/>|<p:bg\b[^>]*>[\s\S]*?<\/p:bg>/
+
 /**
  * In-place patch of a slide's bodyPrefix: replace/inject the <p:bg> under <p:cSld>
  * with a solid color, gradient, or picture fill. Returns the new bodyPrefix (the
@@ -1769,7 +1771,7 @@ export function patchSlideBackgroundXml(bodyPrefix: string, fill: BackgroundFill
         '</a:blipFill>'
       : buildFillXml(fill)
   const bgXml = `<p:bg><p:bgPr>${fillXml}<a:effectLst/></p:bgPr></p:bg>`
-  const existing = /<p:bg>[\s\S]*?<\/p:bg>|<p:bg\s[^>]*\/>/.exec(bodyPrefix)
+  const existing = BG_RE.exec(bodyPrefix)
   if (existing) {
     return (
       bodyPrefix.slice(0, existing.index) +
@@ -1785,7 +1787,7 @@ export function patchSlideBackgroundXml(bodyPrefix: string, fill: BackgroundFill
 
 /** Remove the slide's own <p:bg> override (background falls back to layout/master). */
 export function removeSlideBackgroundXml(bodyPrefix: string): string {
-  const existing = /<p:bg>[\s\S]*?<\/p:bg>|<p:bg\s[^>]*\/>/.exec(bodyPrefix)
+  const existing = BG_RE.exec(bodyPrefix)
   if (!existing) return bodyPrefix
   return bodyPrefix.slice(0, existing.index) + bodyPrefix.slice(existing.index + existing[0].length)
 }

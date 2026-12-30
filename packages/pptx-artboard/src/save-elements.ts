@@ -59,7 +59,7 @@ export function lostInCopies(opened: OpenedPptx, base: PptxBase, notice: ExportN
     const lossy = new Map<number, ExportNotice['kind']>()
     const find = (xml: string, spid: number) => {
       const [kind] = lostWith(xml)
-      if (kind && !xml.startsWith('<p:grpSp>')) lossy.set(spid, kind)
+      if (kind && !/^<p:grpSp\b/.test(xml)) lossy.set(spid, kind)
       else if (kind) for (const c of groupChildSlices(xml)) find(c.xml, Number(c.nvId))
     }
     const xmls = slide?.elements.map((box) => box.anchor.originalXml) ?? []

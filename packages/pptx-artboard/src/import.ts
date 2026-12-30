@@ -473,7 +473,7 @@ async function importDeck(
     if (part.kind === 'layout') {
       mp.layout = part.partPath
       const xml = archive.readText(part.partPath) ?? ''
-      if (/<p:bg>/.test(xml)) mp.ownBackground = true
+      if (ownBackground(xml)) mp.ownBackground = true
       if (/<p:sldLayout\b[^>]*\bshowMasterSp=["'](?:0|false)["']/.test(xml)) mp.hidesMaster = true
     }
     source.masters![mp.id] = { part: part.partPath, elements: map, children }

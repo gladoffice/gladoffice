@@ -13,6 +13,8 @@ import {
   createBlankPptx,
   editPictureSrcRect,
   patchElementStroke,
+  patchSlideBackgroundXml,
+  removeSlideBackgroundXml,
   replacePictureBytes,
   resetSlideBackground,
   setSlideBackground,
@@ -331,6 +333,13 @@ describe('setSlideBackground', () => {
 
     const reopened = await openPptx(await savePptx(opened))
     expect(reopened.deck.slides[0]!.background).toEqual({ type: 'solid', color: '#222222' })
+  })
+
+  it('replaces and removes a bg that has attributes', () => {
+    const prefix =
+      '<p:sld><p:cSld><p:bg bwMode="auto"><p:bgPr><a:noFill/></p:bgPr></p:bg><p:spTree>'
+    expect(patchSlideBackgroundXml(prefix, 'FF0000').match(/<p:bg\b/g)).toHaveLength(1)
+    expect(removeSlideBackgroundXml(prefix)).toBe('<p:sld><p:cSld><p:spTree>')
   })
 
   it('gradient background round-trips through save → reopen', async () => {

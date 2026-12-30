@@ -2044,7 +2044,7 @@ export function pruneTimingForSpids(
   paragraphs?: number,
 ): boolean {
   if (!spids.size) return false
-  const timing = /<p:timing>[\s\S]*?<\/p:timing>/.exec(slide.bodySuffix)?.[0]
+  const timing = TIMING_RE.exec(slide.bodySuffix)?.[0]
   if (!timing) return false
   const spTgt = /<p:spTgt spid="(\d+)"(?:>\s*<p:txEl>\s*<p:pRg\s[^>]*>)?/g
   const drops = (m: RegExpExecArray) =>

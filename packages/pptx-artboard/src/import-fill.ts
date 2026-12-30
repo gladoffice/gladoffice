@@ -74,7 +74,7 @@ export function filledPicture(
 }
 
 /** the `<p:bg>` of a slide's or layout's XML */
-export const ownBackground = (xml: string) => /<p:bg>[\s\S]*?<\/p:bg>/.exec(xml)?.[0] ?? ''
+export const ownBackground = (xml: string) => /<p:bg\b[^>]*>[\s\S]*?<\/p:bg>/.exec(xml)?.[0] ?? ''
 
 function headBytes(url: string): Uint8Array {
   const b64 = url.slice(url.indexOf(',') + 1, url.indexOf(',') + 1 + 262144)
