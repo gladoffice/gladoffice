@@ -285,7 +285,7 @@ export function serializeBlocks(
   // open lists, outermost first; a deeper item nests inside the item above it, whose
   // </li> waits until the next item at its level or above (parseHtmlFragment reads
   // nesting back as ilvl)
-  const lists: Array<{ tag: 'ul' | 'ol'; level: number }> = []
+  const lists: Array<{ tag: 'ul' | 'ol'; level: number; next: number }> = []
   let listHtml = ''
   const closeList = () => {
     listHtml += `</li></${lists.pop()!.tag}>`
@@ -313,9 +313,13 @@ export function serializeBlocks(
       const start =
         tag === 'ol' && typeof value === 'number' && value !== 1 ? ` start="${value}"` : ''
       listHtml += `<${tag}${start}${dir}>`
-      lists.push({ tag, level })
+      lists.push({ tag, level, next: typeof value === 'number' ? value : 1 })
     }
-    listHtml += `<li${dir}>${inner}`
+    const list = lists[lists.length - 1]
+    const number = tag === 'ol' && typeof value === 'number' ? value : list.next
+    const jump = number === list.next ? '' : ` value="${number}"`
+    list.next = number + 1
+    listHtml += `<li${jump}${dir}>${inner}`
   }
 
   // the last part is code of a code style

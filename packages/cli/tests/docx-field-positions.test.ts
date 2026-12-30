@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { checkDocument } from '../src/formats/docx-check'
 import { closeDocument, openDocument } from '../src/formats/docx'
@@ -30,15 +31,33 @@ function opsFile(dir: string, ops: unknown[]): string {
   return path
 }
 
+it('afterText finds the text of one cell, not of two side by side', async () => {
+  const dir = tempDir()
+  const md = join(dir, 't.md')
+  writeFileSync(md, '| a | b |\n| --- | --- |\n| 3 | 0 |\n| 7 | 30 |\n')
+  const docx = join(dir, 't.docx')
+  expect((await run(['convert', md, '--to', 'docx', '--out', docx])).code).toBe(0)
+  const ops = opsFile(dir, [{ op: 'insertFootnote', blockIndex: 0, afterText: '30', text: 'Why.' }])
+  const r = await run(['docs', 'apply', docx, '--ops', ops, '--json'])
+  expect(r.code, r.stdout).toBe(0)
+  const xml = strFromU8(unzipSync(readFileSync(docx))['word/document.xml']!)
+  const cells = xml.split('</w:tc>').map((cell) => cell.includes('<w:footnoteReference'))
+  expect(cells.indexOf(true)).toBe(5)
+})
+
 describe('docs apply and fields that span blocks', () => {
   it('refuses an insert that would land inside a table of contents field', async () => {
     const dir = tempDir()
     const docx = await report(dir)
     // the TOC after block 1 is blocks 2-5 (four headings); index 3 is inside it
-    const r = await run(['docs', 'apply', docx, '--ops', opsFile(dir, [
-      { op: 'insertToc', afterBlockIndex: 1 },
-      chart(3),
-    ]), '--json'])
+    const r = await run([
+      'docs',
+      'apply',
+      docx,
+      '--ops',
+      opsFile(dir, [{ op: 'insertToc', afterBlockIndex: 1 }, chart(3)]),
+      '--json',
+    ])
     expect(r.code).toBe(1)
     const json = r.json()
     expect(json.detail.failures[0].index).toBe(1)
@@ -49,13 +68,19 @@ describe('docs apply and fields that span blocks', () => {
   it('reports how an op moved the block indexes the later ops see', async () => {
     const dir = tempDir()
     const docx = await report(dir)
-    const r = await run(['docs', 'apply', docx, '--ops', opsFile(dir, [
-      { op: 'insertToc', afterBlockIndex: 1 },
-      chart(5),
-    ]), '--json'])
+    const r = await run([
+      'docs',
+      'apply',
+      docx,
+      '--ops',
+      opsFile(dir, [{ op: 'insertToc', afterBlockIndex: 1 }, chart(5)]),
+      '--json',
+    ])
     expect(r.code).toBe(0)
     const [toc, inserted] = r.json().detail.results as { output: string }[]
-    expect(toc!.output).toContain('blocks 8 → 12: 4 added at block 2; later ops see block 2 and after moved by +4')
+    expect(toc!.output).toContain(
+      'blocks 8 → 12: 4 added at block 2; later ops see block 2 and after moved by +4',
+    )
     expect(inserted!.output).toContain('13')
     const read = await run(['docs', 'read', docx, '--json'])
     expect(JSON.stringify(read.json())).toContain('Revenue')
@@ -75,9 +100,7 @@ describe('docs apply and fields that span blocks', () => {
       const para = state.schema.nodes.docParagraph!.create(null, state.schema.text('Stray'))
       doc.editor.view.dispatch(state.tr.insert(pos, para))
       const issues = checkDocument(doc).filter((i) => i.code === 'content_inside_field')
-      expect(issues).toEqual([
-        expect.objectContaining({ level: 'error', blockIndex: 3 }),
-      ])
+      expect(issues).toEqual([expect.objectContaining({ level: 'error', blockIndex: 3 })])
       expect(issues[0]!.message).toMatch(/inside the TOC field \(blocks 2-6\)/)
     } finally {
       closeDocument(doc)
