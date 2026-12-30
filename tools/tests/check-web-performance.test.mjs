@@ -45,6 +45,25 @@ test('an editor chunk, font or WASM request before first contentful paint fails'
   }
 })
 
+test('what the page itself names and the shared interface code may load before first paint', () => {
+  const shared = {
+    editors: { docs: ['assets/docs-abc.js', 'assets/FileMenu-1.js', 'assets/brand-2.js'] },
+    modules: {
+      'assets/docs-abc.js': ['packages/ui/src/menu.ts', 'apps/docs/src/index.ts'],
+      'assets/FileMenu-1.js': ['packages/ui/src/FileMenu.svelte'],
+      'assets/brand-2.js': ['apps/web/src/brand.ts'],
+    },
+  }
+  const html =
+    '<link rel="modulepreload" href="/assets/brand-2.js"><link rel="preload" href="/assets/Inter-latin-3.woff2">'
+  const early = ['docs-abc.js', 'FileMenu-1.js', 'brand-2.js', 'Inter-latin-3.woff2'].map(
+    (file) => [`https://gladoffice.test/assets/${file}`, 100],
+  )
+  assert.deepEqual(checkLighthouse(lighthouse([...shell, ...early]), shared, html), [
+    'Editor chunk requested before first contentful paint: https://gladoffice.test/assets/docs-abc.js',
+  ])
+})
+
 test('accessibility below 100 fails, as does performance below 95', () => {
   assert.match(
     checkLighthouse(lighthouse(shell, { accessibility: 0.98 }), build).join(),
