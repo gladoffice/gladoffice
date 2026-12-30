@@ -5572,7 +5572,9 @@ programmatically refocuses its own input. In Sheets, a selection the grid sets o
 (Univer's start-up sync, which can land after the menu opened or closed) leaves the focus on
 the File menu or its trigger while the user's last press was there, on a ribbon button whose
 menu that press opened (the Number format list flashed and was gone, 2026-12-23; `Sheets cell
-focus leaves an open ribbon menu the focus until a row is picked`), and on any control of the
+focus leaves an open ribbon menu the focus until a row is picked`), on a row of that list while keys
+go through it (`Sheets cell focus leaves an open ribbon list the focus while keys go through its
+rows`), and on any control of the
 ribbon or status bar that Tab, F6, an arrow key or the shell's hand-over gave it; a press anywhere else, a
 cell or a menu's row included, and a Ctrl/⌘ chord on File (handed to the grid, editors.md, Sheets chrome) give
 the grid its focus back (`apps/sheets/src/web/editor-focus-guard.ts`; editor-focus-guard.test.ts).
