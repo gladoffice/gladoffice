@@ -218,7 +218,7 @@
           isGradient(paint) && paint.stops[0] ? stopColor(paint.stops[0]) : activeColor,
         ),
       })
-    if (kind === 'linear-gradient') emit(defaultGradient(colorString))
+    if (kind === 'linear-gradient') emit(defaultGradient(colorString, box))
     if (kind === 'radial-gradient') emit(defaultRadialGradient(colorString, box))
   }
 </script>

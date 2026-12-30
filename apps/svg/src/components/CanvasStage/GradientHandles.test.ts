@@ -113,6 +113,21 @@ describe('gradient handles on the canvas', { timeout: 30_000 }, () => {
     })
   })
 
+  it('Gradient on a turned and scaled shape starts at one side of it and ends at the other', () => {
+    const view = app({ kind: 'solid', color: '#ff0000' }, { rotation: 90, scaleX: 5, scaleY: 2 })
+    view.open()
+    const gradient = [...view.container.querySelectorAll('.color-popover button')].find(
+      (button) => button.textContent === 'Gradient',
+    )!
+    fireEvent.click(gradient)
+    flushSync()
+    // the shape's own coordinates, 80 px wide, whatever its transform makes of them
+    expect(view.paint()).toMatchObject({ from: { x: 0, y: 20 }, to: { x: 80, y: 20 } })
+    const [start, end] = [view.centre('from'), view.centre('to')]
+    expect(end[0]).toBeCloseTo(start[0]!)
+    expect(end[1]).toBeCloseTo(start[1]! + 400)
+  })
+
   it('the gradient handles follow a turned and scaled shape', () => {
     const view = app(linear, { rotation: 90, scaleX: 2, scaleY: 2 })
     view.open()
