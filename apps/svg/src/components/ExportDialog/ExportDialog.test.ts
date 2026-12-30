@@ -461,6 +461,9 @@ describe('ExportDialog', () => {
       expect(view.status()).toContain(message)
     }
     expect(view.exportFile).not.toHaveBeenCalled()
+    await fireEvent.click(view.button('Copy to clipboard')!)
+    await fireEvent.click(view.tab('Optimized SVG'))
+    await vi.waitFor(() => expect(view.status()).toContain(message), WAIT)
     // the frame at the playhead is still there to save
     await fireEvent.click(view.tab('PNG'))
     expect(view.status()).toBe('')

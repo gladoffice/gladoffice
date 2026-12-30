@@ -102,7 +102,8 @@ export interface DisplayedBone {
  */
 interface BonePreview {
   seek: number
-  project: Project
+  /** the document's, which an undo back to the same project changes too */
+  revision: number
   patch: PosePatch
 }
 
@@ -605,7 +606,7 @@ export class Editor {
     const preview = this.bonePreview
     return preview &&
       preview.seek === this.playback.seeks &&
-      preview.project === this.document.project
+      preview.revision === this.document.revision
       ? preview.patch
       : undefined
   })
@@ -671,7 +672,8 @@ export class Editor {
   previewBones(patch: PosePatch): void {
     const merged: PosePatch = { ...this.#posePatch }
     for (const [id, values] of Object.entries(patch)) merged[id] = { ...merged[id], ...values }
-    this.bonePreview = { seek: this.playback.seeks, project: this.document.project, patch: merged }
+    const { revision } = this.document
+    this.bonePreview = { seek: this.playback.seeks, revision, patch: merged }
     if (!this.timeline.poseNoticeShown) {
       this.timeline.poseNoticeShown = true
       this.showToast(msg('bones.poseNotSaved'))

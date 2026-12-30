@@ -151,13 +151,27 @@
   // Escape closes the picker only: the editor's Escape (clear the selection) never sees it.
   $effect(() => {
     if (!open || !root) return
-    return on(root, 'keydown', (event) => {
-      if (event.key !== 'Escape') return
+    const closeOnEscape = (event: Event) => {
+      if ((event as KeyboardEvent).key !== 'Escape') return
       event.preventDefault()
       event.stopPropagation()
       close()
       trigger?.focus()
-    })
+    }
+    const offRoot = on(root, 'keydown', closeOnEscape)
+    // a drag of the gradient's handles leaves the focus on the canvas and the picker open
+    const offEditor = on(
+      editor.keyTarget,
+      'keydown',
+      (event) => {
+        if (!root!.contains(event.target as Node)) closeOnEscape(event)
+      },
+      { capture: true },
+    )
+    return () => {
+      offRoot()
+      offEditor()
+    }
   })
 
   /** Closes the popover; a number typed in it is sent first (a removed field gets no blur in Firefox). */

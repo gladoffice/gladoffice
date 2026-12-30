@@ -5,10 +5,12 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountApp, stubCanvasLayout } from '../../hooks/test/app-testing'
 import { loadLazyParts } from '../../lazy-parts'
-import { createRect } from '../../model/factories'
+import { createPath, createRect } from '../../model/factories'
 import type { Paint, Transform } from '../../model/types'
+import { forAll, SetNodePropsCommand } from '../../store/commands'
 
-beforeAll(loadLazyParts)
+// the clipboard's module, which the shortcuts load by themselves, must not arrive after the end
+beforeAll(() => Promise.all([loadLazyParts(), import('@gladoffice/ui/clipboard-target')]))
 beforeEach(stubCanvasLayout)
 afterEach(() => {
   vi.restoreAllMocks()
@@ -28,15 +30,9 @@ const linear: Paint = {
   stops,
 }
 
-function app(fill: Paint, transform: Partial<Transform> = {}) {
-  const node = createRect({
-    id: 'a',
-    name: 'a',
-    width: 80,
-    height: 40,
-    fill,
-    transform: { x: 200, y: 200, ...transform },
-  })
+function app(fill: Paint, transform: Partial<Transform> = {}, d?: string) {
+  const shared = { id: 'a', name: 'a', fill, transform: { x: 200, y: 200, ...transform } }
+  const node = d ? createPath({ ...shared, d }) : createRect({ ...shared, width: 80, height: 40 })
   const mounted = mountApp([node])
   mounted.editor.selection.select(['a'])
   flushSync()
@@ -70,7 +66,7 @@ function app(fill: Paint, transform: Partial<Transform> = {}) {
     flushSync()
   }
   const paint = () => mounted.project().nodes.a!.fill
-  return { ...mounted, picker, open, handle, centre, drag, paint }
+  return { ...mounted, container, picker, open, handle, centre, drag, paint }
 }
 
 describe('gradient handles on the canvas', { timeout: 30_000 }, () => {
@@ -129,6 +125,57 @@ describe('gradient handles on the canvas', { timeout: 30_000 }, () => {
     const fill = view.paint()
     expect(fill.kind === 'linear-gradient' && fill.to.x).toBeCloseTo(90)
     expect(fill.kind === 'linear-gradient' && fill.to.y).toBeCloseTo(20)
+  })
+
+  it("Escape after a gradient handle's drag closes the picker and keeps the selection", () => {
+    const view = app(linear)
+    view.open()
+    view.drag('to', 10, 0)
+    // the press left the focus on the canvas
+    fireEvent.keyDown(view.viewport, { key: 'Escape' })
+    flushSync()
+    expect(view.handle('to')).toBeNull()
+    expect(view.editor.selection.selectedIds).toEqual(['a'])
+    fireEvent.keyDown(view.viewport, { key: 'Escape' })
+    flushSync()
+    expect(view.editor.selection.selectedIds).toEqual([])
+  })
+
+  it('a colour undone while a gradient handle is held stays undone', () => {
+    const view = app(linear)
+    view.open()
+    const changed = { ...linear, stops: [stops[0]!, { ...stops[1]!, color: '#00ff00' }] }
+    view.editor.document.execute(SetNodePropsCommand(['a'], forAll({ fill: changed })))
+    flushSync()
+    const target = view.handle('to')!
+    const at = (clientX: number) => ({
+      button: 0,
+      pointerId: 1,
+      isPrimary: true,
+      clientX,
+      clientY: 220,
+    })
+    fireEvent.pointerDown(target, at(280))
+    view.editor.document.undo()
+    flushSync()
+    fireEvent.pointerMove(target, at(270))
+    fireEvent.pointerUp(target, at(270))
+    expect(view.paint()).toEqual({ ...linear, to: near(70, 20) })
+  })
+
+  it('the gradient handles lie above the points of the Node tool', async () => {
+    const view = app(linear, {}, 'M0 20L80 20L80 40Z')
+    view.open()
+    view.editor.tool.setTool('node')
+    flushSync()
+    const nodes = await vi.waitFor(() => {
+      flushSync()
+      const found = view.container.querySelector('.node-edit-overlay')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    const order = nodes.compareDocumentPosition(view.handle('to')!)
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('the gradient handles show only while the Fill picker is open', () => {

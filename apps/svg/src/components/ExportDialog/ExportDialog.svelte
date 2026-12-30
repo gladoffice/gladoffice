@@ -352,17 +352,18 @@
       optimizedSvg(project, options, text),
     )
   }
-  /** The optimized SVG for the preview and the size; empty until it is written. */
-  let optimized = $state<{ key: unknown[]; svg: string } | null>(null)
+  /** The optimized SVG for the preview and the size, or why there is none; null until then. */
+  let optimized = $state.raw<{ svg: string; refused?: TooManyFramesError } | null>(null)
   $effect(() => {
     if (format !== 'optimized-svg') return
-    const key = [project, svgText, JSON.stringify(optimizeOptions)]
     let live = true
     optimizedFor(svgText).then(
       (svg) => {
-        if (live) optimized = { key, svg }
+        if (live) optimized = { svg }
       },
-      () => undefined,
+      (error) => {
+        if (live && error instanceof TooManyFramesError) optimized = { svg: '', refused: error }
+      },
     )
     return () => {
       live = false
@@ -380,7 +381,10 @@
   function contentsWith(text: PreparedSvgText | undefined): string {
     // video, GIF and frames preview as the animation they render
     if (format === 'animated-svg') return exportAnimatedSvg(project, { loop, text })
-    if (format === 'optimized-svg') return optimized?.svg ?? ''
+    if (format === 'optimized-svg') {
+      if (optimized?.refused) throw optimized.refused
+      return optimized?.svg ?? ''
+    }
     if (isMediaFormat(format)) return exportAnimatedSvg(project, { loop: project.loop !== false })
     if (format === 'static-svg') return exportStaticSvg(project, currentTime, { setupPose, text })
     // the PDF page is the static frame at the playhead
@@ -410,8 +414,8 @@
   const rasterText = () => textFor('embed') ?? Promise.resolve(undefined)
   // A status message stays until the exported contents change.
   let status = $derived(written.refused ? t(written.refused.key) : '')
-  const failure = (error: unknown) =>
-    t(error instanceof TooManyFramesError ? error.key : 'export.saveFailed')
+  const failure = (error: unknown, otherwise = 'export.saveFailed') =>
+    t(error instanceof TooManyFramesError ? error.key : otherwise)
   const details = $derived(FORMAT_DETAILS[format])
   let dialogElement = $state<HTMLElement>()
   const previewColors = $derived.by((): PreviewColors => {
@@ -784,7 +788,7 @@
           <div class="export-file-meta">
             <span>{t('export.fileSize')}</span>
             <output
-              >{format === 'optimized-svg' && !contents
+              >{format === 'optimized-svg' && !contents && !written.refused
                 ? t('export.preparing')
                 : format !== 'pdf'
                   ? byteSize(size)
@@ -847,8 +851,8 @@
                   .then(() => {
                     status = t('export.copied')
                   })
-                  .catch(() => {
-                    status = t('export.copyFailed')
+                  .catch((error) => {
+                    status = failure(error, 'export.copyFailed')
                   })
               }}>{t('export.copy')}</button
             >

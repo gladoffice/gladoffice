@@ -148,7 +148,8 @@ export function caretStops(
   let afterSpace = true
   for (let index = 0; index <= value.length; index++) {
     stops.push((places[Math.min(drawn, count)]! - run.x) * fit)
-    const space = /\s/.test(value[index] ?? '')
+    // XML's own white space: a no-break space is a letter
+    const space = /[ \t\r\n]/.test(value[index] ?? '')
     if (kept || !space || !afterSpace) drawn++
     afterSpace = space
   }

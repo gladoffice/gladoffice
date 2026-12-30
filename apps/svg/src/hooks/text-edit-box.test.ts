@@ -107,6 +107,11 @@ describe('the text editing box', () => {
       expect(caretStops(element, ' a  b  ', { x: 10, width: 25 })).toEqual([
         0, 0, 10, 15, 15, 25, 25, 25,
       ])
+      // no-break spaces are drawn, each with its place
+      const joined = drawnText([10, 20, 25, 30, 40, 45, 55])
+      expect(caretStops(joined, 'A\u00a0\u00a0B  C', { x: 10, width: 45 })).toEqual([
+        0, 10, 15, 20, 30, 35, 35, 45,
+      ])
       // kept (`xml:space="preserve"`): each space has its place
       const kept = drawnText([10, 20, 25, 30, 40])
       expect(caretStops(kept, 'a  b', { x: 10, width: 30 })).toEqual([0, 10, 15, 20, 30])

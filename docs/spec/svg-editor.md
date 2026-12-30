@@ -1171,7 +1171,8 @@ opening`).
   only then, because the centre handle sits where a press moves the shape. They are points of
   the shape's own coordinates, so they turn and scale with it. A drag moves the point by the
   pointer's move (a press alone changes nothing), is one undo step and leaves the picker
-  open; its Angle, Center and Radius fields follow. The radius handle stays where it was let
+  open; its Angle, Center and Radius fields follow. Escape, the focus then on the canvas,
+  closes the picker and keeps the selection. The radius handle stays where it was let
   go, and a drag leaves at least 0.1 px of radius; the centre takes the highlight
   (`focal`) along. Hit targets are those of the other handles (24 px, 44 px with a coarse
   pointer), and a second finger starts nothing (Look). They are the picker's fields in another
@@ -1180,7 +1181,9 @@ opening`).
   the angle. Tests (`components/CanvasStage/GradientHandles.test.ts`): `a linear gradient's
 start and end are dragged on the canvas as one undo step`, `a radial gradient's centre and
 radius are dragged on the canvas`, `the gradient handles follow a turned and scaled shape`,
-  `the gradient handles show only while the Fill picker is open`; E2E
+  `the gradient handles show only while the Fill picker is open`, `Escape after a gradient handle's
+drag closes the picker and keeps the selection`, `a colour undone while a gradient handle is held
+stays undone`, `the gradient handles lie above the points of the Node tool`; E2E
   (`svg-handles.spec.ts`): `a gradient's end is dragged on the canvas and the picker stays
 open`.
 - **Gradient stops:** **+ Stop** adds a stop at 50 % in the current colour and selects it,
@@ -3016,8 +3019,8 @@ and acceptance tests when it is built.
   Design and Video get no dotLottie entry of their own, and a whole Design or Video document is
   not exported as dotLottie. A placed SVG editor picture reaches that export through Edit in
   SVG editor (Artwork in Design and Video; owner decision, 2026-11-12).
-- **Later (not built now; TODO Beta):** gradient handles on the canvas (the gradient gets
-  an angle field now); several artboards and export of the selection, for icon sets.
+- **Later (not built now; TODO Beta):** several artboards and export of the selection, for
+  icon sets.
 
 ## Acceptance
 

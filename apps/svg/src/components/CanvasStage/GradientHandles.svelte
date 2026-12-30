@@ -3,7 +3,7 @@
 
 <script lang="ts">
   import { nextMergeKey } from '../../hooks/canvas-interaction-helpers'
-  import { applyMatrix, getNodeWorldMatrix, invertMatrix } from '../../model/geometry'
+  import { applyMatrix, getNodeWorldMatrix, invertMatrix, parentIndex } from '../../model/geometry'
   import { isGradient, type GradientPaint, type Project, type Vec2 } from '../../model/types'
   import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
@@ -35,8 +35,9 @@
     const ids = editor.selection.selectedIds
     const node = ids.length === 1 ? project.nodes[ids[0]!] : undefined
     if (!node || !isGradient(node.fill) || !node.fill.stops.length) return null
-    if (!isEditableNode(project, node.id)) return null
-    return { id: node.id, fill: node.fill, world: getNodeWorldMatrix(project, node.id) }
+    const parents = parentIndex(project)
+    if (!isEditableNode(project, node.id, parents)) return null
+    return { id: node.id, fill: node.fill, world: getNodeWorldMatrix(project, node.id, parents) }
   })
   /** where on its circle the radius handle is: to the right, then where it was dragged to */
   let angle = $state(0)
@@ -80,7 +81,6 @@
   let drag: {
     name: HandleName
     id: string
-    fill: GradientPaint
     mergeKey: string
     grab: Vec2
     pointer: number
@@ -105,7 +105,6 @@
     drag = {
       name: handle.name,
       id: target.id,
-      fill: target.fill,
       mergeKey: nextMergeKey('gradient'),
       grab: { x: handle.x - at.x, y: handle.y - at.y },
       pointer: event.pointerId,
@@ -115,10 +114,11 @@
   function move(event: PointerEvent) {
     if (!drag || event.pointerId !== drag.pointer) return
     event.stopPropagation()
+    const { name, grab } = drag
     const at = localPoint(event)
-    // undone or changed from outside while it is dragged: there is nothing to drag
-    if (!at || target?.id !== drag.id || target.fill.kind !== drag.fill.kind) return
-    const fill = dragged(drag.fill, drag.name, { x: at.x + drag.grab.x, y: at.y + drag.grab.y })
+    // undone or changed from outside while it is dragged: the point may be gone
+    if (!at || target?.id !== drag.id || !points.some((point) => point.name === name)) return
+    const fill = dragged(target.fill, name, { x: at.x + grab.x, y: at.y + grab.y })
     const command = SetNodePropsCommand([drag.id], forAll({ fill }))
     command.mergeKey = drag.mergeKey
     command.label = 'Move gradient'

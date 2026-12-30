@@ -122,7 +122,7 @@ function boneAwareCommand(
     const before = property === 'scaleX' ? stretchOf(shown) : shown[property]
     if (typeof value !== 'number' || !Number.isFinite(value)) continue
     // a previewed property takes its keyed value back too
-    if (value === before && posePatch?.[boneId]?.[property] === undefined) continue
+    if (value === before && (posePatch?.[boneId]?.[property] ?? before) === before) continue
     // A rotation solved by IK cannot be keyed or previewed: the target drives it.
     if (property === 'rotation' && driven) continue
     if (hasTrack(project, { boneId }, property))

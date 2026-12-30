@@ -184,6 +184,26 @@ describe('bone commands', () => {
     expect(editor.document.canUndo()).toBe(false)
   })
 
+  it('a preview an edit ended stays away after its undo, and one taken back is not keyed', () => {
+    load(rig(), 'animate')
+    editor.timeline.setAutoKey(false)
+    const before = editor.document.project
+    editor.playback.seek(250)
+    editBone(editor, 'arm', { rotation: 40 })
+    editor.document.execute(SetNodePropsCommand(['upper'], forAll({ opacity: 0.5 })))
+    editor.document.undo()
+    expect(editor.document.project).toBe(before)
+    expect(editor.displayedPose.arm.rotation).toBe(0)
+
+    const { y } = editor.displayedPose.arm
+    editBone(editor, 'arm', { y: y + 40 })
+    editBone(editor, 'arm', { y })
+    editor.timeline.setAutoKey(true)
+    editBone(editor, 'arm', { x: 77, y })
+    const keyed = editor.document.project.tracks.filter((track) => track.boneId === 'arm')
+    expect(keyed.map((track) => track.property)).toEqual(['x'])
+  })
+
   it('detaching or deleting with a pose previewed (auto-key off) keeps the part where it is shown (review 2026-12-04)', () => {
     for (const act of [
       () => setNodesBone(editor, ['upper'], null),

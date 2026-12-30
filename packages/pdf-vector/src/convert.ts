@@ -846,9 +846,11 @@ export async function pdfToSvg(
         pages: withCopy((copy) => {
           // opened once, by the first rare code, and open to the end: its fonts live as long
           let last = 0
+          let found: Map<number, number> | undefined
           const fonts = () => {
-            last ||= m._FPDF_LoadPage(copy!, reading!.codedPages.length)
-            return last ? rareFonts(m, last) : new Map<number, number>()
+            if (found) return found
+            last = m._FPDF_LoadPage(copy!, reading!.codedPages.length)
+            return (found = last ? rareFonts(m, last) : new Map<number, number>())
           }
           try {
             return wanted.map((index) => convert(index, copy, fonts))
