@@ -458,6 +458,34 @@ describe('roles (template-semantics.md)', () => {
   })
 })
 
+describe('duplicate', () => {
+  it('a duplicate of an element in a group stays in the group, beside its original', () => {
+    const item = (id: string, x: number) => createShape({ id, x, y: 0, width: 100, height: 40 })
+    const doc = createDocument({ width: 800, height: 600 })
+    const row = (autoLayout?: object) =>
+      ({
+        ...createShape({ id: 'row', x: 200, y: 300, width: 400, height: 40 }),
+        type: 'group',
+        ...(autoLayout ? { autoLayout } : {}),
+        children: [item('a', 0), item('b', 110)],
+      }) as unknown as GroupElement
+    for (const layout of [undefined, { direction: 'row', gap: 10 }]) {
+      doc.pages[0]!.elements = [row(layout), item('top', 0)]
+      editor.loadDoc(structuredClone(doc))
+      editor.select(['a', 'top'])
+      editor.duplicateSelection()
+      const [group, ...rest] = editor.page.elements as [GroupElement, ...ShapeElement[]]
+      const [first, second] = editor.selection
+      expect(group.children.map((c) => c.id)).toEqual(['a', first, 'b'])
+      expect(rest.map((c) => c.id)).toEqual(['top', second])
+      // the row lays the copy out; elsewhere it is moved aside, as any duplicate
+      expect(group.children.map((c) => c.x)).toEqual(layout ? [0, 110, 220] : [0, 16, 110])
+      editor.undo()
+      expect((editor.page.elements[0] as GroupElement).children).toHaveLength(2)
+    }
+  })
+})
+
 describe('alignment & ordering', () => {
   it('aligns a single element to the page', () => {
     const el = createShape({ x: 10, y: 10, width: 100, height: 100 })

@@ -781,8 +781,25 @@ class EditorStore extends Steps {
   }
 
   duplicateSelection() {
-    const copies = cloneElements(this.selectedElements, 16)
-    if (copies.length) this.addElements(renameInputCopies(this.doc, copies))
+    this.duplicateElements(this.selectedElements, 16)
+  }
+
+  /** copies of `els`, selected: one in a group beside its original there, else on the page */
+  duplicateElements(els: CanvasElement[], offset = 0) {
+    const copies = renameInputCopies(this.doc, cloneElements(els, offset))
+    if (!copies.length) return
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]!
+      const loose = copies.filter((copy, i) => {
+        const at = findContainer(page, els[i]!.id)
+        if (!at || at.list === page.elements) return true
+        at.list.splice(at.index + 1, 0, copy)
+        return false
+      })
+      stackAdded(page.elements, loose)
+      this.placeAdded?.(page, copies, d)
+    })
+    this.selection = copies.map((c) => c.id)
   }
 
   reorderElements(ids: string[], op: ReorderOp) {
