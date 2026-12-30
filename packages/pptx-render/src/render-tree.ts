@@ -78,6 +78,8 @@ export type RenderFill =
       alpha?: number
       /** Image maps into this inset subrect of the shape (stretch fillRect, fractions) */
       fillRect?: { l: number; t: number; r: number; b: number }
+      /** What is cut off each side of the picture (fractions) */
+      srcRect?: { l: number; t: number; r: number; b: number }
       /** [dark, light] duotone colors mapped over image luminance */
       duotone?: [string, string]
       /** Legacy brightness/contrast picture adjustment (-1..1 each) */

@@ -76,7 +76,15 @@ it.each([
   await opensWhereLeft(stretched(line(attrs, [...size])))
 })
 
-it.each(['', ' rot="2700000"', ' rot="5400000"', ' rot="5400000" flipV="1"', ' rot="16200000"'])(
+it.each([
+  '',
+  ' rot="1200000"',
+  ' rot="2700000"',
+  ' rot="3600000"',
+  ' rot="5400000"',
+  ' rot="5400000" flipV="1"',
+  ' rot="16200000"',
+])(
   'a line or shape with "%s" in a group stretched unevenly opens where it was left',
   async (attrs) => {
     for (const size of [DIAGONAL, UPRIGHT, LEVEL])

@@ -225,6 +225,8 @@ at the slide on show`, `PresenterView.controls.test.ts`).
       (speaker notes, a text being edited) is left and the slides page takes the focus, so
       the keys move the show and never type into the document under it. Leaving the text
       edit, or a live language switch, never restarts presenter view: its setup runs once.
+      Tab stays on the slides page (`Tab stays in the show and never reaches the editor behind
+it`, `Tab on the audience page never reaches the editor behind it`).
     - **Ending:** Esc on the audience page ends the show and closes the presenter window,
       except that with the pen or the laser it first puts the tool down, as in Present.
       Full screen left with the page in front ends the show the same way (the browser keeps

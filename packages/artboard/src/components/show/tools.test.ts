@@ -14,7 +14,7 @@ const key = (key: string, mods: Partial<KeyboardEvent> = {}) =>
   }) as KeyboardEvent
 
 describe('slide show keys pick the pen, the laser and a blank screen', () => {
-  it('Ctrl+P, Ctrl+L, Ctrl+A and Esc switch the tool', () => {
+  it('Ctrl+P, Ctrl+I, Ctrl+L, Ctrl+A and Esc switch the tool', () => {
     const tools = new ShowTools()
     expect(tools.key(key('p', { ctrlKey: true }), 's1')).toBe(true)
     expect(tools.tool).toBe('pen')
@@ -22,7 +22,8 @@ describe('slide show keys pick the pen, the laser and a blank screen', () => {
     expect(tools.tool).toBe('laser')
     expect(tools.key(key('a', { ctrlKey: true }), 's1')).toBe(true)
     expect(tools.tool).toBe('arrow')
-    tools.use('pen')
+    expect(tools.key(key('i', { ctrlKey: true }), 's1')).toBe(true)
+    expect(tools.tool).toBe('highlighter')
     expect(tools.key(key('Escape'), 's1')).toBe(true)
     expect(tools.tool).toBe('arrow')
     // with the arrow, Esc is the show's own (it ends the show)
@@ -43,10 +44,10 @@ describe('slide show keys pick the pen, the laser and a blank screen', () => {
 
   it('E erases the ink of the slide shown', () => {
     const tools = new ShowTools()
-    tools.addStroke('s1', 'M0 0 L1 1')
-    tools.addStroke('s2', 'M0 0 L2 2')
+    tools.addStroke('s1', { d: 'M0 0 L1 1' })
+    tools.addStroke('s2', { d: 'M0 0 L2 2' })
     tools.key(key('e'), 's1')
-    expect(tools.ink).toEqual({ s2: ['M0 0 L2 2'] })
+    expect(tools.ink).toEqual({ s2: [{ d: 'M0 0 L2 2' }] })
   })
 })
 

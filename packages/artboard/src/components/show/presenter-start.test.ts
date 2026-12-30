@@ -14,7 +14,10 @@ vi.mock('../lazy-parts', () => ({
   },
 }))
 
+import { editor } from '../../store/editorStore.svelte'
+import { createDocument } from '../../utils/factory'
 import { startPresenter } from '../actions'
+import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 
 afterEach(() => {
@@ -48,10 +51,15 @@ describe('presenter view loading', () => {
       get: () => document.documentElement,
     })
     Object.defineProperty(document, 'exitFullscreen', { configurable: true, value: exit })
+    // and its ink, which is asked about here instead
+    editor.loadDoc(createDocument({ width: 1920, height: 1080 }))
+    ui.showInk = { [editor.doc.pages[0]!.id]: [{ d: 'M1 1 L9 9' }] }
     try {
       startPresenter()
       await vi.waitFor(() => expect(ui.presenter).toBe(false))
       expect(exit).toHaveBeenCalledTimes(1)
+      expect(overlays.dialog?.title).toBe('Keep your ink annotations?')
+      expect(ui.showInk).toEqual({})
     } finally {
       delete (document as { fullscreenElement?: unknown }).fullscreenElement
       delete (document as { exitFullscreen?: unknown }).exitFullscreen
