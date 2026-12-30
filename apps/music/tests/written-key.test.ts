@@ -92,4 +92,9 @@ it('a printed part has its chord symbols in the key its player reads', () => {
   expect(symbols()).toEqual(['C/E'])
   doc.tracks.pop()
   expect(symbols()).toEqual(['D/F#'])
+  // a bass clarinet reads the clarinet's key, an octave further
+  doc.tracks.push({ ...doc.tracks[0]!, id: 'piano', name: 'Bass clarinet', transpose: -14 })
+  expect(symbols()).toEqual(['D/F#'])
+  doc.tracks[1]!.transpose = -9
+  expect(symbols()).toEqual(['C/E'])
 })

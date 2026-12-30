@@ -23,4 +23,8 @@ it('a tempo that would fall too low holds the whole song at the speed it allows'
   expect(possibleSpeed(newScore(), 0.5)).toBe(0.5)
   expect(possibleSpeed(doc, 0.5)).toBe(0.625)
   expect(possibleSpeed(doc, 0.8)).toBe(0.8)
+  // a section that is not played holds nothing back
+  doc.sections.push({ ...structuredClone(doc.sections[0]!), id: 'spare' })
+  delete doc.sections[0]!.bars[1]!.tempo
+  expect(possibleSpeed(doc, 0.5)).toBe(0.5)
 })

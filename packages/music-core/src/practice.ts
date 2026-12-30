@@ -4,9 +4,10 @@ import { PLAYED_BPM, playedBpm } from './preset-compat'
 
 /** `speed`, or the nearest at which no tempo falls under the slowest that plays: all slow alike. */
 export function possibleSpeed(doc: MusicDoc, speed: number): number {
+  const played = doc.sections.filter((s) => doc.form.includes(s.id))
   const tempos = [
     doc.global.bpm,
-    ...doc.sections.flatMap((s) =>
+    ...played.flatMap((s) =>
       s.bars.flatMap((b) => [b.tempo, b.ramp?.bpm, ...(b.tempoAt ?? []).map((t) => t.bpm)]),
     ),
   ].flatMap((bpm) => (bpm === undefined ? [] : [playedBpm(bpm)]))

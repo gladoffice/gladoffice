@@ -232,7 +232,9 @@ export function writtenSystems(
 ): LaidSystem[] {
   const parts = doc.tracks.filter((t) => accompaniment || t.kind === 'notes')
   const by = parts[0]?.transpose ?? 0
-  if (by % 12 && parts.every((t) => t.transpose === by)) doc = writtenChords(doc, by)
+  // octaves apart, parts still read one key
+  if (by % 12 && parts.every((t) => ((t.transpose ?? 0) - by) % 12 === 0))
+    doc = writtenChords(doc, by)
   return layoutScore(doc, width, accompaniment, tempo, PRINT_FILL_LAST)
 }
 

@@ -202,14 +202,14 @@ describe('Record', () => {
     const ui = await song(player)
     await ui.press()
     const record = () => flushSync(() => ui.button('Record').click())
-    /** a key from one time of the song to another; its length is measured by the events */
+    /** a short key at this time of the song */
     const play = (pitch: number, start: number | null) => {
       at.now = start
       keys.play(0x90, pitch, 127)
       keys.play(0x80, pitch)
     }
     const { bpm } = ui.controller.doc.global
-    return { ...ui, player, record, play, beat: 60 / bpm }
+    return { ...ui, player, keys, at, record, play, beat: 60 / bpm }
   }
 
   it('counts in, writes the take as one undo step and restores the metronome', async () => {
@@ -245,6 +245,18 @@ describe('Record', () => {
     expect(notes()[0]).toMatchObject({ pitch: null, dur: { base: 8 } })
     expect(notes()[1]).toMatchObject({ pitch: 60 })
     pick(grid, '16')
+    player.dispose()
+  })
+
+  it('a key is as long as the song that sounded under it', async () => {
+    const { player, record, keys, at, beat, notes } = await take()
+    record()
+    at.now = 0
+    keys.play(0x90, 60)
+    at.now = beat
+    keys.play(0x80, 60)
+    record()
+    expect(notes()[0]).toMatchObject({ pitch: 60, dur: { base: 4 } })
     player.dispose()
   })
 

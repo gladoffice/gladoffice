@@ -121,6 +121,8 @@ export class Player {
   /** slow practice (docs/spec/music/editor.md, Practice speed): the share of the tempo played */
   speed = $state(1)
   /** what the latest render plays at: `speed`, or as near as the song's slowest tempo allows */
+  private asked = 1
+  /** the share of the tempo what sounds, or sounded last, plays at */
   pace = 1
   private practice: typeof import('@gladoffice/music-core/practice') | null = null
   /** a take runs: its keys are timed by the playback, which nothing moves */
@@ -201,8 +203,8 @@ export class Player {
       const plain = $state.snapshot(doc) as MusicDoc
       this.plain = plain
       const slow = this.speed < 1 ? this.practice : null
-      this.pace = slow?.possibleSpeed(plain, this.speed) ?? 1
-      const played = slow?.atSpeed(plain, this.pace) ?? plain
+      this.asked = slow?.possibleSpeed(plain, this.speed) ?? 1
+      const played = slow?.atSpeed(plain, this.asked) ?? plain
       // a setting out of range plays clamped; only one that is not a number cannot play
       const invalid = checkScore(plain).find(
         (issue) => issue.code === 'param-range' && issue.severity === 'error',
@@ -216,7 +218,7 @@ export class Player {
           this.post({
             id,
             doc: played,
-            from: (this.loop ? this.loop.start : this.position()) / this.pace,
+            from: (this.loop ? this.loop.start : this.position()) / this.asked,
           })
         } catch (error) {
           this.fail(error instanceof Error ? error : new Error(String(error)))
@@ -330,7 +332,7 @@ export class Player {
         left: new Float32Array(reply.length),
         right: new Float32Array(reply.length),
         sampleRate: reply.sampleRate,
-        speed: this.pace,
+        speed: this.asked,
         filled: [],
         complete: false,
         exact: [],
@@ -360,7 +362,7 @@ export class Player {
         left: reply.left,
         right: reply.right,
         sampleRate: reply.sampleRate,
-        speed: this.pace,
+        speed: this.asked,
         filled: [[0, reply.left.length]],
         complete: true,
         exact: [[0, reply.left.length]],
@@ -433,7 +435,7 @@ export class Player {
       this.post({
         type: 'seek',
         id: this.requested,
-        from: (this.loop ? this.loop.start : seconds) / this.pace,
+        from: (this.loop ? this.loop.start : seconds) / this.asked,
       })
   }
 
@@ -603,6 +605,7 @@ export class Player {
     }
     const playback: Playback = { track, nodes: [node], from, at, end, looped: !!loop }
     this.playback = playback
+    this.pace = track.speed
     this.watch(playback, node)
     this.at = from / rate
     this.waiting = false

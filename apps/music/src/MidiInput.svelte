@@ -61,8 +61,9 @@
   type Held = PlayedKey & { time: number }
   let keys: Held[] = []
   const held = new Map<number, Held>()
+  /** where the song was when the key went up; after its end, as far on as it was held */
   const release = (key: Held, time: number) =>
-    (key.end = key.start + ((time - key.time) / 1000) * player.pace)
+    (key.end = player.positionAt(time) ?? key.start + ((time - key.time) / 1000) * player.pace)
 
   const hear: Listener = (note, others) => {
     if (!controller.recording) return step(note, others)
