@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // A menu's Paste reads the system clipboard, a page script never does
 // (docs/spec/desktop-electron.md, Permissions).
-import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import {
+  expect,
+  test,
+  type ElectronApplication,
+  type FrameLocator,
+  type Page,
+} from '@playwright/test'
 import { editor, homeCardName, type EditorRoot } from '../web/helpers'
 import { api, gridPoint } from '../web/sheets-nightly-helpers'
 import { homeReady } from './desktop-helpers'
@@ -15,6 +21,16 @@ const openNew = async (page: Page, action: string, kind: 'design' | 'sheets' | '
   await page.getByRole('link', { name: homeCardName(action) }).click()
   return editor(page, kind)
 }
+const copyPicture = (app: ElectronApplication) =>
+  app.evaluate(
+    ({ clipboard, ClipboardItem }, png) =>
+      clipboard.write([
+        new ClipboardItem({
+          'image/png': new Blob([Buffer.from(png, 'base64')], { type: 'image/png' }),
+        }),
+      ]),
+    PNG,
+  )
 /** what a script of the editor's page gets when it asks for the clipboard */
 const scriptReads = (root: EditorRoot) =>
   root
@@ -82,21 +98,40 @@ test('SVG Vector’s Edit › Paste places the picture another program copied', 
   try {
     const { page, app } = launched
     const svg = await openNew(page, 'New SVG Vector', 'svg')
-    await app.evaluate(
-      ({ clipboard, ClipboardItem }, png) =>
-        clipboard.write([
-          new ClipboardItem({
-            'image/png': new Blob([Buffer.from(png, 'base64')], { type: 'image/png' }),
-          }),
-        ]),
-      PNG,
-    )
+    await copyPicture(app)
     // on the drawing itself: the Layers tab is closed in a new one
     const pictures = svg.locator('image[href^="data:image/png"]')
     await expect(pictures).toHaveCount(0)
     await svg.getByRole('button', { name: 'Edit', exact: true }).click()
     await svg.locator('[data-command="svg.edit.paste"]').click()
     await expect(pictures).toHaveCount(1)
+  } finally {
+    await launched.close()
+  }
+})
+
+test('Paste run from command search pastes what another program copied', async () => {
+  const launched = await launchApp()
+  try {
+    const { page, app } = launched
+    const svg = await openNew(page, 'New SVG Vector', 'svg')
+    await copyPicture(app)
+    const pictures = svg.locator('image[href^="data:image/png"]')
+    const field = svg.locator('.gladoffice-command-search-field')
+    const paste = svg.locator('[data-search-id="svg.edit.paste"]')
+    for (const run of [
+      () => paste.locator('.gladoffice-command-search-run').click(),
+      () => field.press('Shift+Enter'),
+    ]) {
+      const before = await pictures.count()
+      await svg.locator('[data-command="quick.search"]').click()
+      await field.fill('Paste')
+      await paste.hover()
+      await expect(paste).toHaveAttribute('aria-selected', 'true')
+      await run()
+      await expect(pictures).toHaveCount(before + 1)
+    }
+    expect(await scriptReads(svg)).toBe('NotAllowedError')
   } finally {
     await launched.close()
   }
