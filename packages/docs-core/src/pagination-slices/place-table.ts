@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { BlockBox, RowCellBox, RowSplitRule, TableRowBox } from '../pagination-types'
-import { heightOf, leastOf, rowNotes, type Note, type RowNote } from './notes'
+import { heightOf, leastOf, ownHeight, rowNotes, type Note, type RowNote } from './notes'
 import type { Column } from './pages'
 
 /**
@@ -21,7 +21,7 @@ import type { Column } from './pages'
  *  margin, border): every fragment carries it below its last line, so a fit
  *  test or a demand for a fragment must charge it on top of the glyph bottom */
 function rowBottomPad(row: TableRowBox): number {
-  const naturalH = row.height - (row.splitExtra ?? 0)
+  const naturalH = ownHeight(row)
   const lastBottom = (c: RowCellBox) => (c.lines.length ? c.lines[c.lines.length - 1][1] : 0)
   return Math.max(0, naturalH - Math.max(0, ...rowOwnCells(row).map(lastBottom)))
 }
@@ -30,7 +30,7 @@ function rowBottomPad(row: TableRowBox): number {
  *  cell opening here runs on through the rows below, and those lines are placed
  *  with the rows they lie in (Word breaks a vMerge group between its rows) */
 function rowOwnCells(row: TableRowBox): RowCellBox[] {
-  const naturalH = row.height - (row.splitExtra ?? 0)
+  const naturalH = ownHeight(row)
   return (row.cells ?? []).map((c) => {
     let n = c.lines.length
     while (n > 0 && c.lines[n - 1][0] >= naturalH - 0.5) n--
@@ -99,7 +99,7 @@ export function planRowSplit(
     i > 0 && c.childOf[i - 1] === c.childOf[i]
       ? (c.lines[i - 1][1] + c.lines[i][0]) / 2
       : Math.min(c.lines[i][0], childTop(c, c.childOf[i]))
-  const naturalH = row.height - (row.splitExtra ?? 0)
+  const naturalH = ownHeight(row)
   const padB = rowBottomPad(row)
   let y = 0
   let avail = reach(0)
@@ -291,7 +291,7 @@ export function placeTable(
   // decided from the rows' own heights: what an earlier pass answered would change this one's
   // answer, and the passes would never agree
   const rows = measured.map((row) =>
-    row.splitExtra ? { ...row, height: row.height - row.splitExtra, splitExtra: undefined } : row,
+    row.splitExtra ? { ...row, height: ownHeight(row), splitExtra: undefined } : row,
   )
   let rowCursor = block.top
   /** the page after this one, which the next row may open */

@@ -51,6 +51,9 @@ export function lineNotes(notes: Note[], lines: LineBox[]): (Note[] | undefined)
 /** A footnote of a table row: how far down the row its mark stands, and in which cell's line. */
 export type RowNote = Note & { y: number; cell?: number; line?: number }
 
+/** A row's height without what an earlier pass added to it for its cut. */
+export const ownHeight = ({ height, splitExtra = 0 }: TableRowBox) => height - splitExtra
+
 /** The notes by the row whose lines mark them. Those of unknown places come with the last row. */
 export function rowNotes(block: BlockBox, index: number, rows: TableRowBox[]): RowNote[][] {
   const byRow: RowNote[][] = rows.map(() => [])

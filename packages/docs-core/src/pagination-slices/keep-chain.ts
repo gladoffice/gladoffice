@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 // What a run of keep-with-next paragraphs needs to stay together (docs/spec/docs-word-fidelity.md 4)
 import type { BlockBox } from '../pagination-types'
-import { blockNotes, heightOf, leastOf, lineNotes, rowNotes, type Note } from './notes'
+import { blockNotes, heightOf, leastOf, lineNotes, ownHeight, rowNotes, type Note } from './notes'
 
 // a forced break inside the paragraph overrides keepNext/keepLines (Word
 // turns the page there regardless), so such blocks take plain placement
@@ -61,7 +61,7 @@ export function chainDemand(
   if (!anchorHasBreak && anchorBlock) {
     const aLines = anchorBlock.lineBoxes
     if (anchorBlock.tableRows?.length) {
-      anchorNeedH = anchorBlock.tableRows[0].height
+      anchorNeedH = ownHeight(anchorBlock.tableRows[0])
       anchorNotesPx = leastOf(rowNotes(anchorBlock, anchorIdx, anchorBlock.tableRows)[0])
     } else if (anchorBlock.oversizeLineH !== undefined) {
       // an oversized anchor clips to whatever remains below the chain, so it

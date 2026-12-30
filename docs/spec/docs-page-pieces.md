@@ -29,8 +29,9 @@ repeated header, these had no right answer:
 - **`tables`**: the pieces of floating tables that cannot be drawn with the text,
   `{ block, from, to, y, repeatHeader? }`: the rows from flow Y `from` to `to`, whose first stands
   `y` px down the page, below its header. Written only where one window does not do: the last part
-  below a repeated header (that page has no `repeatHeader` itself, the text begins at its top), and
-  a table that ends below the text beside it.
+  below a repeated header (that page has no `repeatHeader` itself, the text begins at its top), a
+  table that ends below the text beside it, and every part of a table that is cut or moved. In a
+  section of columns they are pieces of their column.
 - **`hides`**: the blocks whose floating tables the text's window leaves out, because a piece
   shows them: on the page of the piece and on every later one the table still reaches in the flow.
 
@@ -38,39 +39,59 @@ On the canvas the header is repeated inside the table, which so reaches further 
 text. Where that header is not drawn, in the measured flow and the preview's copies, a margin of its
 height below the table (`--tblp-header`) keeps the text wrapped as far.
 
-The slicer keeps for the open column only what stands in it: `used` (text and repeated header),
-`notes` (its pieces) and `tableEnd` (how far down floating tables reach). Nothing is subtracted.
-`room` is computed from them:
+The slicer has one open page (`openPages` in `pages.ts`), and a paragraph, a table or a floating
+table only asks that page for room and puts itself there. Four rules (2026-12-31) keep it from the
+states that lost lines and notes:
 
-    notesPx(more) = sum of the pieces' heights + more
-    limit(more)   = column height − (notesPx(more) > 0 ? notesPx(more) + separator : 0)
-    fits(h, more) = used + h ≤ limit(more), and tableEnd ≤ limit(more) when more > 0
+1. **One queue for the notes.** What waits, waits in one list, in the order of the marks, however
+   many notes it is; each page takes from its head what has room. No note can replace another.
+2. **Every turn asks again.** The room of a page is known when the page is open: a first page, a
+   page of another section and one that begins with the rest of a note have less. So nothing that was
+   found to fit is carried over a turn.
+3. **Own heights, not the last answer.** The canvas is measured with the changes the pass before
+   made (rows filled up at a cut, floating tables moved, text moved behind them). The slicer takes
+   these off (`splitExtra`, `dyAppliedPx`, `carryAppliedPx`) and places a block by what the page
+   holds. A layout that reads its own last answer may swing between two for ever.
+4. **One division.** Each part of a floating table that is cut, moved or longer than the text beside
+   it is a piece, in columns also. Canvas, preview, print and PDF draw these pieces and divide
+   nothing again; the preview leaves out pages it does not show, but never the space
+   (`.page-float-carry`) that puts the text behind a cut table.
 
-so the separator exists exactly on pages with a note, a floating table's notes take the text's
-room, and a note marked in the text cannot come to lie on the table.
+The room for `more` px of notes beside those the page has:
+
+    foot(more) = notes on the page + more, and the separator if that is over 0
+    room(more) = page height − foot(more) − top of the region − used in the column
+
+and a note may begin only if none waits and it stays below the text of every column and below every
+floating table.
 
 ## Notes
 
 - `place(h, marks)` puts a line, a row or a part of a row on the page with the notes marked in it.
   A note that has no room is cut after its last line that has (`lineEndsPx`, measured as it is
-  drawn; the same for text across and vertical text). The rest is `rest`, and the page is full.
+  drawn; the same for text across and vertical text). The rest waits, and the page
+  takes no other note.
 - A line stays when it fits with the notes before its last one whole and the first line of its last
   one. This is the rule vertical text already had (docs-vertical-text.md, Footnotes).
-- The next page of the section begins with `rest` in its `notes`; a rest longer than a page takes
+- The next page of the section begins with what waits in its `notes`; a rest longer than a page takes
   pages of its own, without text. A block that has no room above a rest goes one page further.
 - A row cut cell by cell ends each part where its lines, and the notes marked in those lines, have
   room. A mark belongs to a line of a cell (`NoteBand.at`), not to a flow Y. In a vertical merged
   cell the note counts with the row its mark stands beside.
-- In sections of several columns no note goes on on the next page: each is placed whole, as before.
+- Notes stand below all columns of the page, over its whole width. A note marked in a later column
+  finds the earlier ones already full to the foot: the page is then laid out again from its start
+  with that room kept free, at most half the page; what is longer goes on on the next page.
+- Endnotes follow the text as lines of the last section: also from column to column, and cut between
+  two lines at the end of a page.
 
 Kept from before: `footnoteExtraPx` in a block's height. It is only read as "the notes of this
-block", and taking it out would touch every consumer without mending anything.
-
-Columns: notes and tables count in the column that holds the mark, and `tables` is written in
-one-column pages only.
+block", and taking it out would touch every consumer without mending anything. Comparing two passes
+uses the height without it (`domHeight`).
 
 ## Known limits
 
+- Endnotes in columns of different widths are measured in the narrowest; on the canvas itself they
+  stand in one block after the text, in print, preview and PDF in their columns.
 - A heading kept with a table counts the table's first row alone, so a repeated header may stay with
   the heading while its first body row moves.
 - Sometimes Word leaves a line on its page although not one line of its footnote has room, and prints
@@ -81,7 +102,33 @@ one-column pages only.
 - The mark of a page turn inside a row of several cells has no place for notes on the canvas; print,
   preview and PDF show them.
 
+## The property
+
+Over any document: every line, row, line of a cut cell, footnote and endnote is on exactly one page, in
+order and whole; nothing stands below the room of its page; a note begins on the page of its mark or
+goes on from there; kept rows and forced breaks hold; no page is blank without a reason; the layout
+settles; and a pass that goes on in the middle makes the pages of a whole one. It is checked on what
+the drawing reads (windows, `tables`, `hides`, `notes`, `rowSplits`), not on drawn pixels: the print
+tests below do that.
+
+`apps/docs/tests/page-pieces-random.test.ts` holds it over 3,000 documents of fixed seeds and over the
+smallest documents that once broke it. The documents (`tests/helpers/random-pages.ts`) mix
+paragraphs, tables with kept, repeated, unbreakable and cut rows, floating tables, columns, breaks,
+sections with pages of other heights, footnotes in all of these, and endnotes. A failure prints the
+smallest document that still fails. After a change of the slicer run many more:
+`GLADOFFICE_RANDOM_PAGES=100000 bunx vitest run page-pieces-random` in `apps/docs`, about five minutes.
+
 ## Acceptance
+
+`apps/docs/tests/page-pieces-random.test.ts`: `every line, row and note on one page, whole and in its room`
+
+`apps/docs/tests/pagination-preview-prune.test.ts`:
+
+- `the text behind a split floating table stands where the canvas has it, on every page`
+
+`apps/docs/tests/pagination-controller.test.ts`:
+
+- `a pass goes on behind blocks with footnotes that did not change`
 
 `packages/docs-core/tests/page-pieces.test.ts`:
 
@@ -90,12 +137,10 @@ one-column pages only.
 - `text beside a floating table leaves the room of its footnotes`
 - `a footnote without room goes on on the next page after its last line that fits`
 - `a footnote longer than a page takes pages of its own`
-- `a cut row draws each footnote on the page of its mark's line`
 - `only the pages with a mark keep room for the separator`
 - `a row longer than a page whose footnotes fill one ends`
 - `the space after a paragraph takes no room from its footnote`
 - `the repeated header is read where a table moved down the page has it`
-- `random layouts: every line, row and note once, each page within its room`
 
 `apps/docs/tests/footnote-beneath-text.test.ts`:
 

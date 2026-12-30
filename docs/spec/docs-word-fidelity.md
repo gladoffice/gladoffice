@@ -318,7 +318,7 @@ document through its editor, which puts the selection back with it`
 - **A note that goes on.** A line stays when the first line of its last note fits below it (and its
   other notes whole). The rest of the note opens the notes of the next page of the section, below a
   separator as wide as the text area, Word's continuation separator, and takes pages of its own while
-  it needs them. In sections of several columns a note is still placed whole.
+  it needs them. In sections of several columns the notes stand below all of them.
   How the pages are counted: docs-page-pieces.md.
 - **Notes of tables.** A page of a table keeps room for the notes marked in its own rows and, in a
   row cut over two pages, in its own lines; the separator only stands on pages with a note. Text

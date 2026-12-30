@@ -207,8 +207,8 @@ export function openPages(
   }
 
   /** The parts of floating tables that the closing page shows apart from its text: those that end
-   *  below it, and those behind a cut or elsewhere than in the flow. The text's windows leave such a table out, so every part
-   *  of it on the page is a piece. */
+   *  below it, and those behind a cut or elsewhere than in the flow. The text's windows leave such
+   *  a table out, so every part of it on the page is a piece. */
   const closePage = (end: number) => {
     const page = lastPage()
     if (!page) return

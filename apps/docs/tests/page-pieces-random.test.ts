@@ -78,6 +78,14 @@ describe('every line, row and note on one page, whole and in its room', () => {
         ),
       ]),
     ],
+    [
+      'a footnote marked in the last line of a row cut over two pages',
+      doc([table([cellRow(40)], [{ ...note(90), cell: 0, cellLine: 39 }], false)]),
+    ],
+    [
+      'a footnote of a cut row that nearly fills the next page',
+      doc([text(15), table([cellRow(10)], [{ ...note(555), cell: 0, cellLine: 4 }], false)]),
+    ],
   ]
   it.each(cases)('%s', (_, own) => {
     expect(pageFaults(own)).toEqual([])

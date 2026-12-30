@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Footnotes and floating tables as pieces of a page (docs/spec/docs-page-pieces.md)
+// Footnotes and floating tables as pieces of a page (docs/spec/docs-page-pieces.md); random
+// documents: apps/docs/tests/page-pieces-random.test.ts
 import { describe, expect, it } from 'vitest'
 import { FOOTNOTE_SEPARATOR_H } from '../src/line-metrics'
 import {
   computeSectionedSlicesF2,
   isResumePage,
-  pageAt,
   type BlockBox,
   type PageSlice,
-  type RowCellBox,
   type SliceOutputs,
 } from '../src/pagination'
 
@@ -20,7 +19,7 @@ const NOTE_LINE = 15
 const sum = (heights: number[]) => heights.reduce((all, height) => all + height, 0)
 const ends = (height: number) =>
   Array.from({ length: Math.ceil(height / NOTE_LINE) - 1 }, (_, i) => (i + 1) * NOTE_LINE)
-type Mark = { offset: number; height: number; at?: { row: number; cell: number } }
+type Mark = { offset: number; height: number }
 const noted = (marks: Mark[]): Partial<BlockBox> =>
   marks.length
     ? {
@@ -273,185 +272,4 @@ describe('footnotes', () => {
     expect(isResumePage(slices, 1)).toBe(false)
     expect(isResumePage(slices, 2)).toBe(true)
   })
-})
-
-/** mulberry32: the same layouts in every run */
-function random(seed: number) {
-  let state = seed
-  return (below: number) => {
-    state = (state + 0x6d2b79f5) | 0
-    let t = Math.imul(state ^ (state >>> 15), 1 | state)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) % below
-  }
-}
-
-/** Paragraphs, tables and one or two floating tables, with footnotes in all of them. */
-function randomBlocks(seed: number): BlockBox[] {
-  const rnd = random(seed)
-  const noteHeight = () => NOTE_LINE * (1 + rnd(rnd(8) ? 6 : 50))
-  const text = (count: number) =>
-    Array.from({ length: count }, () => {
-      const own = 1 + rnd(rnd(6) ? 6 : 40)
-      const notes = Object.fromEntries(
-        Array.from({ length: rnd(4) ? 0 : 1 + rnd(2) }, () => [
-          rnd(own),
-          Array.from({ length: 1 + rnd(2) }, noteHeight),
-        ]),
-      )
-      return lines(own, notes, {
-        ...(rnd(5) || own > 6 ? {} : { keepNext: true }),
-        ...(rnd(5) ? {} : { keepLines: true }),
-        ...(rnd(4) ? {} : { widowControl: false }),
-      })
-    })
-  const rows = (float: boolean) => {
-    const heights = Array.from({ length: 1 + rnd(rnd(3) ? 6 : 24) }, () => 20 + rnd(50))
-    const notes = heights.map(() => (rnd(4) ? 0 : noteHeight()))
-    return table(heights, notes, rnd(2) ? rnd(3) : 0, float)
-  }
-  const first = rows(true)
-  return [
-    ...text(rnd(8)),
-    first,
-    ...text(Math.ceil(first.height / LINE)),
-    ...(rnd(2) ? [rows(false)] : []),
-    ...text(rnd(4)),
-    ...(rnd(2) ? [rows(true)] : []),
-    ...text(rnd(12)),
-  ]
-}
-
-it('random layouts: every line, row and note once, each page within its room', () => {
-  const faults: string[] = []
-  for (let seed = 0; seed < 3000; seed++) {
-    const blocks = randomBlocks(seed)
-    faults.push(...faultsOf(blocks, layout(blocks)).map((fault) => `layout ${seed}, ${fault}`))
-  }
-  expect({ count: faults.length, first: faults.slice(0, 12) }).toEqual({ count: 0, first: [] })
-})
-
-/** a cell of one paragraph: `count` lines of `pitch` px from `lead` */
-const cell = (count: number, pitch: number, lead = 0): RowCellBox => ({
-  lines: Array.from({ length: count }, (_, i): [number, number] => [
-    lead + i * pitch,
-    lead + (i + 1) * pitch,
-  ]),
-  childOf: Array(count).fill(0),
-  paraOf: Array(count).fill(0),
-  alignDy: 0,
-  alignFrac: 0,
-})
-
-interface CellMark {
-  row: number
-  cell: number
-  line: number
-  height: number
-}
-
-/** The faults of a table after `before` px of text whose rows are cut cell by cell. */
-function rowFaults(cells: RowCellBox[][], marks: CellMark[], before: number): string[] {
-  const natural = cells.map((own) => Math.max(...own.map((c) => c.lines.at(-1)![1])) + 4)
-  const extra = natural.map(() => 0)
-  const heights = [...natural]
-  for (let round = 0; round < 20; round++) {
-    const rowTop = (row: number) => sum(heights.slice(0, row))
-    const block = withNotes(
-      {
-        top: before,
-        height: sum(heights),
-        modernTableHeaders: true,
-        tableRows: cells.map((own, i) => ({
-          height: heights[i],
-          splitExtra: extra[i],
-          cells: own,
-        })),
-      },
-      marks.map(({ row, cell: at, line, height }) => ({
-        offset: rowTop(row) + cells[row][at].lines[line][0] + 2,
-        height,
-        at: { row, cell: at },
-      })),
-    )
-    const blocks = [{ top: 0, height: before }, block].slice(before ? 0 : 1)
-    const out: SliceOutputs = { rowFills: [], rowSplits: [] }
-    const slices = computeSectionedSlicesF2(blocks, GEOMS, before + sum(heights), out)
-    let settled = true
-    heights.forEach((height, i) => {
-      const fill = out.rowFills!.find((f) => f.row === i)
-      heights[i] = Math.max(fill?.targetPx ?? 0, natural[i])
-      extra[i] = fill?.extraPx ?? 0
-      if (Math.abs(heights[i] - height) > 0.5) settled = false
-    })
-    if (!settled) continue
-    const faults = slices.flatMap((slice, i) => {
-      const notesPx = notesOn(slice)
-      const used = slice.end - slice.start
-      const over = used + (notesPx ? notesPx + FOOTNOTE_SEPARATOR_H : 0) - PAGE
-      return over > 1
-        ? [`page ${i}: ${Math.round(over)} px too full`]
-        : used > 1 && used < 14
-          ? [`page ${i} has room for no line`]
-          : []
-    })
-    marks.forEach((mark, i) => {
-      // the pages that draw the mark's line, by the rules the preview clips a cell with
-      const own = cells[mark.row][mark.cell].lines
-      const [top, bottom] = own[mark.line]
-      const split = out.rowSplits!.find(({ row }) => row === mark.row)
-      const from = split
-        ? [...new Set(split.rules.map((rule) => rule.from))].filter((at) =>
-            split.rules
-              .filter((r) => r.from === at && r.cell === mark.cell && r.child === 0)
-              .every(
-                ({ hide, clipTop = 0, clipBottom = 0 }) =>
-                  !hide &&
-                  top >= own[0][0] + clipTop - 1 &&
-                  bottom <= own.at(-1)![1] - clipBottom + 1,
-              ),
-          )
-        : [before + rowTop(mark.row) + top]
-      const pages = from.map((y) => pageAt(slices, y + 0.5) - 1)
-      const pieces = slices.flatMap(({ notes = [] }, page) =>
-        notes.filter((n) => n.mark === i).map((n) => ({ ...n, page })),
-      )
-      if (sum(pieces.map((n) => n.toPx - n.fromPx)) !== mark.height)
-        faults.push(`note ${i} is not shown whole`)
-      if (pages.length !== 1 || !pieces[0]) faults.push(`note ${i}: its line on [${pages}]`)
-      else if (pieces[0].page !== pages[0] && !pieces[0].onward)
-        faults.push(`note ${i} on page ${pieces[0].page}, its line on ${pages[0]}`)
-    })
-    return faults
-  }
-  return ['the layout does not settle']
-}
-
-it("a cut row draws each footnote on the page of its mark's line", () => {
-  expect(
-    rowFaults([[cell(40, 20), cell(40, 20, 10)]], [{ row: 0, cell: 1, line: 39, height: 90 }], 0),
-  ).toEqual([])
-  // the end of the note fills the next page but for 4 px
-  expect(
-    rowFaults([[cell(10, 20), cell(10, 20)]], [{ row: 0, cell: 0, line: 4, height: 555 }], 300),
-  ).toEqual([])
-  const faults: string[] = []
-  for (let seed = 0; seed < 3000; seed++) {
-    const rnd = random(seed)
-    const cells = Array.from({ length: 1 + rnd(3) }, () =>
-      Array.from({ length: 2 }, () => cell(1 + rnd(rnd(2) ? 8 : 60), 15 + rnd(16), rnd(12))),
-    )
-    const marks = cells
-      .flatMap((own, row) =>
-        Array.from({ length: rnd(5) }, () => {
-          const at = rnd(2)
-          const height = NOTE_LINE * (1 + rnd(5))
-          return { row, cell: at, line: rnd(own[at].lines.length), height }
-        }),
-      )
-      .sort((a, b) => a.row - b.row || a.cell - b.cell || a.line - b.line)
-    const found = rowFaults(cells, marks, rnd(3) ? rnd(400) : 0)
-    faults.push(...found.map((fault) => `layout ${seed}, ${fault}`))
-  }
-  expect({ count: faults.length, first: faults.slice(0, 12) }).toEqual({ count: 0, first: [] })
 })
