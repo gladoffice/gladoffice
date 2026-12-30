@@ -13,6 +13,7 @@ import { Buffer } from 'buffer'
 
 import type { SlideSize } from './types'
 import { readAuthors } from './comments'
+import { nextMasterNumber, numberLayouts } from './glad/new-parts'
 import { renewCommentIds, slideTargets, type SlideLinks } from './glad/slide-copy'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
 import { hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
@@ -444,7 +445,8 @@ function findIdenticalLayout(
 ): string | null {
   for (const path of archive.entries.keys()) {
     if (!/^ppt\/slideMasters\/slideMaster\d+\.xml$/.test(path)) continue
-    if (archive.readText(path) !== masterXml) continue
+    // an imported master has the layout numbers it got here
+    if (numberLayouts(archive.readText(path)!, 0) !== numberLayouts(masterXml, 0)) continue
     const rels = [...archive.readRels(path).values()]
     if (themeXml != null) {
       const themeRel = rels.find((r) => r.type.endsWith('/theme'))
@@ -478,16 +480,17 @@ function registerMaster(archive: PackageArchive, masterPath: string): boolean {
       'utf8',
     ),
   )
-  // sldMasterId ids must be unique and ≥ 2147483648
-  let maxId = 2147483647
-  for (const m of pres.matchAll(/<p:sldMasterId\s[^>]*id="(\d+)"/g))
-    maxId = Math.max(maxId, Number(m[1]))
+  const id = nextMasterNumber(archive)
+  archive.entries.set(
+    masterPath,
+    Buffer.from(numberLayouts(archive.readText(masterPath)!, id + 1), 'utf8'),
+  )
   archive.entries.set(
     PRES_PATH,
     Buffer.from(
       pres.replace(
         '</p:sldMasterIdLst>',
-        `<p:sldMasterId id="${maxId + 1}" r:id="${rid}"/></p:sldMasterIdLst>`,
+        `<p:sldMasterId id="${id}" r:id="${rid}"/></p:sldMasterIdLst>`,
       ),
       'utf8',
     ),

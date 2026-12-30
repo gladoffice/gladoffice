@@ -11,6 +11,7 @@ import { Buffer } from 'buffer'
  *    rels pointing at the chosen layout
  */
 import { withMasterFrames } from './glad/layout-frames'
+import { inSection } from './glad/new-parts'
 import { nextSlideId } from './slide-ids'
 import type { PackageArchive } from './zip'
 import { resolveTarget, relsPathFor } from './zip'
@@ -273,7 +274,8 @@ export function prepareInsertSlideWithLayout(
     ),
   )
 
-  const newSldTag = `<p:sldId id="${nextSlideId(pres)}" r:id="${newRid}"/>`
+  const id = nextSlideId(pres)
+  const newSldTag = `<p:sldId id="${id}" r:id="${newRid}"/>`
 
   // Insert after the source slide's sldId
   const srcRid = [...archive.readRels(presPath).values()].find(
@@ -285,7 +287,7 @@ export function prepareInsertSlideWithLayout(
   const nextPres = srcTag
     ? pres.replace(srcTag, () => `${srcTag}${newSldTag}`)
     : pres.replace('</p:sldIdLst>', () => `${newSldTag}</p:sldIdLst>`)
-  archive.entries.set(presPath, Buffer.from(nextPres, 'utf8'))
+  archive.entries.set(presPath, Buffer.from(inSection(nextPres, srcTag, id), 'utf8'))
 
   return newPath
 }

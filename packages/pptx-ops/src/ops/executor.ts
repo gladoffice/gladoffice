@@ -37,6 +37,7 @@ import { unchangedEdit } from '../glad/plain-edits'
 import { opUsage } from '../op-docs'
 import {
   assertXmlSafeStrings,
+  elementDurableId,
   GuidedError,
   lookup,
   resolveElement,
@@ -68,6 +69,13 @@ function applyStamped(op: Op, ctx: OpContext): OpRecord {
   const same = unchangedEdit(op, ctx)
   if (same) return slideId ? { ...same, slideId } : same
   const rec = lookup(op.op).apply(op, ctx)
+  // a later transaction parses the part again, with other parse-time ids
+  const part = op.target?.part && ctx.parts.get(op.target.part)
+  if (part && rec.created)
+    rec.created = rec.created.map((id) => {
+      const el = part.elements.find((e) => e.id === id)
+      return (el && elementDurableId(el)) ?? id
+    })
   // whatever the op moved, resized, turned, flipped or removed, glued connectors follow within it
   if (glued) {
     const slide = ctx.opened.deck.slides.find((s) => s.path === glued.path)

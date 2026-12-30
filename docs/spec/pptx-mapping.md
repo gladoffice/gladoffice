@@ -1132,6 +1132,11 @@ lost an end tag is refused; the order of its parts is not looked for`.
      there. The engine repairs those when it reads a part's text, so the repair reaches the
      file with an edit of that part only. Acceptance: `a part another program wrote its own
 way keeps its bytes until it is edited`.
+     A changed slide, layout or master that uses the prefix `r` without declaring it gets the
+     declaration, or PowerPoint repairs the file. A master that comes with a pasted slide gets
+     numbers of its own for itself and its layouts, a slide added with a layout joins the section
+     of the slide before it, and a duplicate without its text has none in its groups. Acceptance:
+     `pptx-engine/tests/glad/new-parts.test.ts`.
   10. A changed slide has `p:clrMapOvr`, `p:transition` and `p:timing` where the schema has
       them, whatever wrote them (`slideInOrder` in `packages/pptx-engine/src/glad/slide-order.ts`,
       run on every changed slide). Acceptance, on every deck of `fixtures/slides` and
