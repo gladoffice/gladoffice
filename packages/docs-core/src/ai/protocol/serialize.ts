@@ -29,6 +29,9 @@ function wrapInlineText(raw: string, marks: PmMark[]): string {
     marks.some((m) => m.type === 'docTextStyle' && m.attrs?.styleId === 'HTMLCode')
   )
     text = `<code>${text}</code>`
+  const raised = marks.find((m) => m.type === 'docTextStyle')?.attrs?.vertAlign
+  if (raised === 'superscript') text = `<sup>${text}</sup>`
+  if (raised === 'subscript') text = `<sub>${text}</sub>`
   if (has('bold')) text = `<strong>${text}</strong>`
   if (has('italic')) text = `<em>${text}</em>`
   if (has('underline')) text = `<u>${text}</u>`
