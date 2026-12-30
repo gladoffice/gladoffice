@@ -210,6 +210,54 @@ describe('a deleted paragraph takes with it', () => {
     expect(all(await without(built, [1], { comments }))).not.toContain('SECRET')
   })
 
+  it('the people its comment only mentions or gives a task, unless another place names them', async () => {
+    const person = (name: string, address: string) =>
+      `<w15:person w15:author="${name}"><w15:presenceInfo w15:providerId="AD" w15:userId="S::${address}::1"/></w15:person>`
+    const mention = (id: string, text: string) =>
+      `<w:hyperlink r:id="${id}"><w:r><w:rPr><w:rStyle w:val="Mention"/></w:rPr><w:t>${text}</w:t></w:r></w:hyperlink>`
+    const field = `<w:r><w:instrText> HYPERLINK "mailto:Gus@x.example" </w:instrText></w:r>${run('@Gus')}`
+    const extraParts = COMMENTS.extraParts!.filter(
+      ({ path }) => !/people|\/comments\.xml/.test(path),
+    )
+    const built = await buildDocx({
+      bodyXml: p(run('stays')) + commented('gone', 1) + commented('other', 3),
+      extraRels: COMMENTS.extraRels,
+      extraParts: [
+        ...extraParts,
+        story(
+          'comments',
+          'comments',
+          comment(
+            1,
+            'Ann',
+            'x',
+            '0000000A',
+            mention('m1', '@Fay O&apos;Hara') + mention('m2', '@Hal') + field,
+          ) + comment(3, 'Cy', 'y', '0000000C', mention('m3', '@Hal')),
+        ),
+        relsOf(
+          'comments',
+          rel('m1', 'hyperlink', 'mailto:fay@x.example', true) +
+            rel('m2', 'hyperlink', 'mailto:hal@x.example', true) +
+            rel('m3', 'hyperlink', 'mailto:hal@x.example', true),
+        ),
+        extension(
+          'people',
+          'w15:people',
+          person("Fay O'Hara", 'fay@x.example') +
+            person('Gus Long', 'gus@x.example') +
+            person('Hal Long', 'hal@x.example') +
+            person('Ida', 'ida@x.example') +
+            '<w15:person w15:author="Jo"><w15:presenceInfo w15:providerId="AD" w15:userId="S::SECRET TASK"/></w15:person>',
+        ),
+      ],
+    })
+    const people = (await without(built, [1])).get('word/people.xml')!
+    for (const word of ['fay@', 'gus@', '"Jo"']) expect(people).not.toContain(word)
+    for (const word of ['hal@', 'ida@']) expect(people).toContain(word)
+    expect((await without(built, [0])).get('word/people.xml')).toContain('fay@')
+  })
+
   it.each(['footnote', 'endnote'] as const)('its %s, with address and picture', async (kind) => {
     const built = await buildDocx({
       bodyXml: p(run('stays')) + noted('gone', kind, 1) + noted('other', kind, 2),

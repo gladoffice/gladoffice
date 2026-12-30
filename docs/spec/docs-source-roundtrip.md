@@ -843,7 +843,9 @@ nothing else. It compares the package as opened with the package as written:
   id of a picture that went.
 - **Parts** nothing leads to any more, such as a header's picture or a chart's workbook. The data
   store (`customXml`) stays, as in Word.
-- **People** (`people.xml`) whose last comment or tracked change went.
+- **People** (`people.xml`) whose last comment, tracked change, @mention or task went. A mention is
+  known by the person's name after an `@` or by a `mailto:` link to the address of the account
+  (`the people its comment only mentions or gives a task, unless another place names them`).
 - **Names of a chart** whose data were edited: its workbook loses the shared strings no cell of any
   sheet shows (rich and phonetic text too, and what an older version left; the others keep their
   indexes). The chart's references choose the sheet and cells to edit. A date label edited in the

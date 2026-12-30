@@ -1965,7 +1965,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Sheets: whole-sheet structural rewrites under the 64 MiB limit; saving comments and slicers (2026-10-17)
 - [ ] Slides: a group is still rewritten whole in the edge cases listed in pptx-mapping.md (untouched members are kept since 776398ccbf); SmartArt edits only as a shape group (c5583dad91) (2026-10-14) — spec: docs/spec/pptx-mapping.md
 - [ ] Docs: Word opening re-encrypted files; altChunk loses colours (2026-10-14)
-- [ ] Docs: a person only @mentioned in a deleted comment stays in `people.xml` with name and account (2026-12-24; docs/spec/docs-source-roundtrip.md, What was deleted is gone). People are matched by the author of a comment or tracked change; a mention is a link in the comment's text, and no corpus file has one to test with.
+- [x] Docs: a person only @mentioned, or given a task, in a deleted comment goes from `people.xml` — done, "Docs save: people a deleted comment only mentioned leave the file"; no corpus file has a mention to test with
 - [ ] Templates: matching by section (the shared search vocabulary, dcdd903725, and responsive website HTML are done) (2026-10-17)
 - [ ] Mobile app: signing, licence notices, backup rules; wording that never mentions browser/CORS; slow writes of large files (2026-10-22) — spec: docs/spec/mobile.md
 - [ ] Mobile app: iOS (needs a Mac); method 2 over the local network (2026-10-17)

@@ -11,6 +11,7 @@ import {
   resolveTargetPath,
   xmlAttr,
 } from '../resource-cleanup'
+import { decodeEntities } from '../parse-xml-text'
 
 /** the kinds of relationship an XML part names by id; any other counts as used, for real files give
  * the styles or the theme the id of a picture too */
@@ -268,17 +269,39 @@ async function dropParts(was: Package, out: Package): Promise<Set<string>> {
 
 const AUTHORED = /<w:[A-Za-z]+\b[^>]*\bw:author\s*=[^>]*>/g
 
-/** Names of people whose last comment or tracked change went. */
+/** Whether a story or a task still names one of the people: as author, by an @mention or as assignee. */
+async function namedIn(pkg: Package): Promise<(person: string) => boolean> {
+  const authors = pkg.valuesOf(AUTHORED, 'w:author')
+  let text = ''
+  for (const [path, xml] of pkg.stories)
+    text += `${xml.replace(/<[^>]*>/g, '')}\n${(await pkg.read(relationshipPartPath(path))) ?? ''}\n`
+  text += (await pkg.read(pkg.parts.get('documenttasks') ?? '')) ?? ''
+  text = decodeEntities(text).toLowerCase()
+  return (person) => {
+    const name = xmlAttr(person, 'w15:author') ?? ''
+    if (authors.has(name)) return true
+    // Word writes the account as S::address::id, and a mention as a mailto link, whose text
+    // the writer may shorten to the first name
+    const account = decodeEntities(xmlAttr(person, 'w15:userId') ?? '').toLowerCase()
+    const address = account.split('::').find((part) => part.includes('@'))
+    return [
+      name && `@${decodeEntities(name).toLowerCase()}`,
+      address && `mailto:${address}`,
+      account && `"${account}"`,
+    ].some((trace) => trace && text.includes(trace))
+  }
+}
+
+/** Names of people whose last comment, tracked change, mention or task went. */
 async function dropPeople(was: Package, out: Package): Promise<void> {
   const path = out.parts.get('people')
   const xml = path && (await out.read(path))
   if (!xml) return
-  const now = out.valuesOf(AUTHORED, 'w:author')
-  const before = was.valuesOf(AUTHORED, 'w:author')
-  const left = xml.replace(elements('w15:person'), (found) => {
-    const name = xmlAttr(found, 'w15:author') ?? ''
-    return before.has(name) && !now.has(name) ? '' : found
-  })
+  const before = await namedIn(was)
+  const now = await namedIn(out)
+  const left = xml.replace(elements('w15:person'), (found) =>
+    before(found) && !now(found) ? '' : found,
+  )
   if (left !== xml) out.write(path, left)
 }
 
