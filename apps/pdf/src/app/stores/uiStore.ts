@@ -53,7 +53,8 @@ export interface DialogRequest {
 interface UiState {
   passwordPrompt: PasswordPrompt | null;
   dialog: DialogRequest | null;
-  errorDialog: { title: string; message: string } | null;
+  /** `mistake`: what the user entered cannot be taken; nothing to report */
+  errorDialog: { title: string; message: string; mistake?: boolean } | null;
   busy: string | null;
   /** The editor takes no input until `busy` ends (docs/spec/editors/pdf.md, One after the other). */
   inert: boolean;
@@ -66,7 +67,7 @@ interface UiState {
   setPasswordPrompt(p: PasswordPrompt | null): void;
   openDialog(kind: DialogKind, payload?: Record<string, unknown>): void;
   closeDialog(): void;
-  showError(title: string, message: string): void;
+  showError(title: string, message: string, mistake?: boolean): void;
   clearError(): void;
   setBusy(label: string | null, inert?: boolean): void;
   setBusyDetail(detail: string | null): void;
@@ -92,8 +93,8 @@ export const uiStore = createStore<UiState>((set) => ({
   closeDialog() {
     set({ dialog: null });
   },
-  showError(title, message) {
-    set({ errorDialog: { title, message } });
+  showError(title, message, mistake = false) {
+    set({ errorDialog: { title, message, ...(mistake ? { mistake } : {}) } });
   },
   clearError() {
     set({ errorDialog: null });
