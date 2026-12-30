@@ -83,7 +83,7 @@ describe.each([
     body(saved(await editAndSave(head + bodyXml + tail, (editor) => void act(editor))).xml)
 
   it('typing', async () => {
-    const xml = await save((e) => e.commands.insertContentAt(after(e, 'all'), 'l'))
+    const xml = await save((e) => e.commands.insertContentAt(after(e, 'al'), 'l'))
     expect(xml).toBe(swap('>all<', '>alll<'))
   })
 
@@ -172,8 +172,7 @@ describe.each([
   describe('what the person deleted is not in the file', () => {
     it.each([
       ['a word with proofing marks', 'Annn', 'Annn', ['Annn'], []],
-      // the document still has the bookmark, which other text may name
-      ['the text of a bookmark', 'all', 'all', ['>all<'], MARK],
+      ['the text of a bookmark goes with the bookmark', 'all', 'all', ['>all<', ...MARK], []],
       ['from before a bookmark into a permission range', 'and', 'yo', ['and', 'all', '>yo'], PERM],
       [
         'a field with the text beside it',
@@ -270,16 +269,14 @@ describe.each([
     )
   })
   it.runIf(head)(
-    'a paragraph taken out of a cell: its text goes, its range ends stay',
+    'a paragraph taken out of a cell: its text and bookmark go, its permission ends stay',
     async () => {
       const xml = await save((e) => {
         const at = e.state.doc.resolve(after(e, 'Annn'))
         e.view.dispatch(e.state.tr.delete(at.before(), at.after()))
       })
-      const [first] = [...MARK, ...PERM].map((id) => xml.indexOf(id))
-      expect(first).toBeGreaterThan(0)
-      for (const id of [...MARK, ...PERM]) expect(xml.split(id)).toHaveLength(2)
-      expect(xml).not.toMatch(/Annn|Smith|MERGEFIELD|proofErr|fldChar/)
+      for (const id of PERM) expect(xml.split(id)).toHaveLength(2)
+      expect(xml).not.toMatch(/bookmark|Annn|Smith|MERGEFIELD|proofErr|fldChar/)
       expect(xml.match(/<w:p[ >]/g)).toHaveLength(1)
       expect(xml).toContain(run('Next'))
     },
@@ -319,16 +316,16 @@ describe.each([
     const first = saved(
       await editAndSave(
         head + BODY + tail,
-        (e) => void e.commands.insertContentAt(after(e, 'all'), 'l'),
+        (e) => void e.commands.insertContentAt(after(e, 'al'), 'l'),
       ),
     )
     const { bytes } = first
     expect(body(first.xml)).toContain('alll')
     const again = await editAndSave(
       bytes,
-      (e) => void e.commands.insertContentAt(after(e, 'alll'), '.'),
+      (e) => void e.commands.insertContentAt(after(e, 'all'), '.'),
     )
-    expect(body(saved(again).xml)).toBe(swap('>all<', '>alll.<'))
+    expect(body(saved(again).xml)).toBe(swap('>all<', '>all.l<'))
   })
 })
 

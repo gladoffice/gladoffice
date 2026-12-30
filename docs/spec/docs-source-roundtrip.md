@@ -635,6 +635,8 @@ bookmark that ends between rows keeps its place or goes whole`, and starts, and 
   paragraph uses the paragraph anchor. If either end lies outside paragraph text,
   the dialog asks for a cursor in a paragraph. Typing over a whole bookmarked paragraph keeps
   its names, as does leaving it empty. Replacing a bookmarked part removes its name.
+  With Track Changes on, a bookmark stays on the text it had, never on what is typed or split in;
+  Reject All gives it back as it was.
   Acceptance (`apps/docs/tests/bookmark-ranges.test.ts`):
   - `a heading typed anew keeps its hidden bookmark`
   - `a bookmark set on selected words is saved round them`
