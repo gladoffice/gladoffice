@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { liveMatches } from './doc-utils'
-import { addBookmark, bookmarkRanges, userBookmarks } from '../editor/bookmarks'
+import { bookmarkRanges, userBookmarks } from '../editor/bookmarks'
+import { newBookmark } from '../editor/new-bookmark'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { Op, OpResult, RunEnv, Target, TopBlock } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
@@ -173,27 +174,9 @@ function liveTextOf(doc: PmNode, excludeRef: string): string | undefined {
   if (!range) return
   const node = range.inline ? doc.cut(range.from, range.to) : doc.nodeAt(range.pos)!
   let out = ''
-  let inSeq = false
-  let done = false
-  // a user bookmark on a caption ends after its first visible SEQ (generateParagraphXml), so
-  // Word's REF shows "Table 1"; Word's own _Toc/_Ref bookmarks enclose the whole paragraph
-  const caption = node.attrs.bookmarks?.includes(excludeRef)
   node.descendants((child) => {
     if (child.isTextblock && out) out += ' '
-    if (done || !child.isText) return !done
-    const seq =
-      caption &&
-      child.marks.some(
-        (m) =>
-          m.type.name === 'instrField' &&
-          keywordOf(String(m.attrs.instr)) === 'SEQ' &&
-          !/\\h\b/i.test(String(m.attrs.instr)),
-      )
-    if (inSeq && !seq) {
-      done = true
-      return false
-    }
-    inSeq = seq
+    if (!child.isText) return
     const skip = child.marks.some(
       (m) =>
         m.type.name === 'del' ||
@@ -201,7 +184,6 @@ function liveTextOf(doc: PmNode, excludeRef: string): string | undefined {
         (m.type.name === 'refField' && m.attrs.name === excludeRef),
     )
     if (!skip) out += child.text ?? ''
-    return true
   })
   return out
 }
@@ -365,8 +347,8 @@ function runInsertBookmark(op: Op, env: RunEnv): OpResult {
       throw new Error(
         'insertBookmark: check the exact text and occurrence in the target paragraph and choose plain text',
       )
-    addBookmark(tr, at + hit.from, at + hit.to, name)
-  } else addBookmark(tr, at, at + b.node.content.size, name)
+    newBookmark(tr, at + hit.from, at + hit.to, name)
+  } else newBookmark(tr, at, at, name)
   markChanged(tr, b.pos, env.ctx)
   return { op: 'insertBookmark', matched: 1, changed: 1, skippedProtected: 0, detail: name }
 }

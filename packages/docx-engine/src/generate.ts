@@ -70,7 +70,7 @@ import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
 import { besideNested, cellsOf, nestedSegments, strayEnds } from './glad/nested-tables'
 import { keptRows, rowMarks, trPrChangeOf, withBookmarksBetween } from './glad/rows'
-import { codeIn, withBookmarkEnds, withMarkupRuns } from './glad/run-markup'
+import { codeIn, withMarkupRuns } from './glad/run-markup'
 import { boxContent, boxOrdinals, boxParagraphs } from './glad/textbox-text'
 import { firstElement, numPrXml } from './glad/values'
 
@@ -704,8 +704,8 @@ function patchCellXml(
     const marked = entry.marks ? setMarkRevisions(own, entry.marks) : own
     const marks = bookmarksXml(null, entry.bookmarks ?? [], entry.runs)
     const comments = commentRangeEndsXml(entry)
-    const runs = entry.xml ?? runsXml(withBookmarkEnds(entry.runs, marks.ends), null)
-    return `<w:p>${marked}${marks.starts}${comments.starts}${runs}${comments.ends}</w:p>`
+    const runs = entry.xml ?? runsXml(entry.runs, null)
+    return `<w:p>${marked}${marks.starts}${comments.starts}${runs}${marks.ends}${comments.ends}</w:p>`
   })
   if (edited !== null) return edited
   // The run model re-emits every drawing it resolved media for (run.image.xml),
@@ -2789,7 +2789,8 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     marks.starts +
     own.starts +
     crossStarts +
-    generateRunsXml(withBookmarkEnds(block.runs, own.ends), ctx) +
+    generateRunsXml(block.runs, ctx) +
+    own.ends +
     crossEnds +
     marks.ends
   if (block.rawPPr !== undefined) return `<w:p>${block.rawPPr}${content}</w:p>`
