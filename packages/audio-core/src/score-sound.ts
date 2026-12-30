@@ -80,7 +80,12 @@ export function scoreMeter(doc: MusicDoc, rate: number) {
   )
 
   const figures = (render: Channels): ScoreSound => {
-    const mix = toEnd(render)
+    // a render stops with the last tail: rests after it are silence of the score too
+    const mix = toEnd(render).map((c) => {
+      const whole = new Float32Array(Math.round(end * rate))
+      whole.set(c)
+      return whole
+    })
     const loud = metered(mix)
     const silences = quietStretches(mix, rate, SILENCE_DBFS, SILENCE_SECONDS).map(([a, b]) => ({
       // the bar as played, which also says the section

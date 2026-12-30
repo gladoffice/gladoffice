@@ -319,8 +319,8 @@ function addNoise(
       let power = 0
       for (let b = band; b <= last; b++) {
         const lo = b ? Math.sqrt(model.bands[b - 1]! * model.bands[b]!) : 0
-        const hi =
-          b + 1 < model.bands.length ? Math.sqrt(model.bands[b]! * model.bands[b + 1]!) : sr / 2
+        const above = model.bands[b + 1]
+        const hi = Math.min(sr / 2, above ? Math.sqrt(model.bands[b]! * above) : Infinity)
         // at a low sample rate the top band starts above sr / 2: a negative width made NaN
         power += 10 ** (note.noise[b]![j]! / 10) * Math.max(0, hi - lo)
       }
