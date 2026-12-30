@@ -517,7 +517,10 @@ export async function mountEditor(
       },
       onBusy: (message) => context.onBusy?.(message),
       openNew: context.openNew && ((file) => context.openNew!(asOfficeFile(file))),
-      exportFile: async (file) => context.exportFile(asOfficeFile(file)),
+      async exportFile(file) {
+        const exported = asOfficeFile(file)
+        return context.exportFile(exported)
+      },
       pickComparisonFile: comparison.pick,
       pickImage: common.pickImageData,
       saveImageAs: common.saveImageAs,
