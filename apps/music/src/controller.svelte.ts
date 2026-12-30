@@ -56,6 +56,7 @@ export const sameAddress = (a: Address, b: Address) =>
 export const READ_ONLY =
   'read-only: the file was made by a newer GladOffice; save a copy with Save As to edit it'
 /** The refusal of an edit while the file is edited in another window (shell.md). */
+export const RECORDING = 'the song is being recorded into: stop the recording first'
 const LOCKED_ELSEWHERE = 'read-only: the file is open in another window'
 
 export class MusicController {
@@ -65,7 +66,7 @@ export class MusicController {
   track = $state('')
   pianoRoll = $state(false)
   midiKeyboard = $state(false)
-  /** a take from the MIDI keyboard runs */
+  /** a take from the MIDI keyboard runs: its key times need the song as it plays, so every edit waits */
   recording = $state(false)
   /** one more with every other document: a take of the one before is dropped */
   opened = 0
@@ -158,12 +159,12 @@ export class MusicController {
     accept?: (before: MusicDoc, after: MusicDoc) => boolean,
     imported?: ImportResult,
   ): Applied | { failure: OpFailure } | { refused: true } {
-    if (this.readOnly || this.lockedElsewhere)
+    if (this.readOnly || this.lockedElsewhere || this.recording)
       return {
         failure: {
           index: 0,
           op: String((ops[0] as { op?: unknown } | undefined)?.op ?? ''),
-          error: this.readOnly ? READ_ONLY : LOCKED_ELSEWHERE,
+          error: this.readOnly ? READ_ONLY : this.recording ? RECORDING : LOCKED_ELSEWHERE,
           reason: 'op_rejected',
         },
       }
@@ -191,7 +192,7 @@ export class MusicController {
   }
 
   undo(): boolean {
-    if (this.lockedElsewhere) return false
+    if (this.lockedElsewhere || this.recording) return false
     const step = this.undoStack.pop()
     if (!step) return false
     this.redoStack.push(step)
@@ -207,7 +208,7 @@ export class MusicController {
   }
 
   redo(): boolean {
-    if (this.lockedElsewhere) return false
+    if (this.lockedElsewhere || this.recording) return false
     const step = this.redoStack.pop()
     if (!step) return false
     this.undoStack.push(step)

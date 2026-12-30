@@ -17,6 +17,8 @@ export interface PlayedKey {
 
 /** Keys pressed this close together are one chord, however the grid would round them. */
 const CHORD_SECONDS = 0.035
+/** the most notes one `addNotesAt` takes (ops/schemas.ts) */
+const OP_NOTES = 2000
 
 export function takeNotes(
   doc: MusicDoc,
@@ -40,7 +42,8 @@ export function takeNotes(
   const snap = (ticks: number) => Math.round(ticks / step) * step
   const tickAt = (seconds: number) => beatAt(arrangement, seconds) * TICKS_PER_QUARTER
   const barFrom = (i: number) => bars[i]!.start * TICKS_PER_QUARTER
-  const barTo = (i: number) => barFrom(i) + bars[i]!.beats * TICKS_PER_QUARTER
+  const barTicks = (i: number) => bars[i]!.beats * TICKS_PER_QUARTER
+  const barTo = (i: number) => barFrom(i) + barTicks(i)
 
   const notes: { pass: number; pitch: number; vel: number; at: number; ticks: number }[] = []
   let chord = -Infinity
@@ -48,8 +51,10 @@ export function takeNotes(
     if (key.start - chord > CHORD_SECONDS) chord = key.start
     const onset = tickAt(chord)
     if (onset < tickAt(from) - step / 2) continue
-    // the last half step before a bar line belongs to the next bar's first beat
-    const pass = bars.filter((_, i) => barFrom(i) <= onset + step / 2).length - 1
+    // the last half step before a bar line belongs to the next bar's first beat, but never
+    // more than half of a short pickup
+    const early = (i: number) => Math.min(step, i ? barTicks(i - 1) : step) / 2
+    const pass = bars.filter((_, i) => barFrom(i) <= onset + early(i)).length - 1
     const at = Math.max(0, snap(onset - barFrom(pass)))
     // a held key ends where the written bars stop following one another
     let last = pass
@@ -88,8 +93,10 @@ export function takeNotes(
       const half = notes.length >> 1
       return [...fitting(notes.slice(0, half)), ...fitting(notes.slice(half))]
     }
-    const fit = fitting(all)
-    return fit.length ? [op(fit)] : []
+    const parts = Array.from({ length: Math.ceil(all.length / OP_NOTES) }, (_, i) =>
+      fitting(all.slice(i * OP_NOTES, (i + 1) * OP_NOTES)),
+    )
+    return parts.filter((notes) => notes.length).map(op)
   })
   return { ops, skipped }
 }

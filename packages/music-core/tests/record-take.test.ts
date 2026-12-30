@@ -75,6 +75,32 @@ it('the last pass through a repeat wins, and only in the bars it plays', () => {
   ])
 })
 
+it('a key at the start of a pickup shorter than the grid step stays in the pickup', () => {
+  const doc = undoable(newScore(), [{ op: 'setBar', section: 'a', bar: 1, partial: 12 }])
+  const { ops } = takeNotes(doc, [key(doc, 60, 0, 0.25)], { ...setting, grid: 8 })
+  expect(ops).toMatchObject([{ notes: [{ bar: 1, at: 0, ticks: 24 }] }])
+})
+
+it('a take of more notes than one op holds is written whole', () => {
+  const doc = undoable(
+    newScore(),
+    Array.from({ length: 64 }, () => ({ op: 'addBar', section: 'a' })),
+  )
+  const beats = Array.from({ length: 256 }, (_, i) => i)
+  const chord = [60, 62, 64, 65, 67, 69, 71, 72]
+  const { ops, skipped } = takeNotes(
+    doc,
+    beats.flatMap((b) => {
+      const one = key(doc, 0, b, b + 0.9)
+      return chord.map((pitch) => ({ ...one, pitch }))
+    }),
+    setting,
+  )
+  expect([ops.length, skipped]).toEqual([2, 0])
+  const next = undoable(doc, ops)
+  expect(playedNotes(next, next.sections[0]!, 'melody')).toHaveLength(2048)
+})
+
 it('a note a tuplet refuses is left out and counted, the others stay', () => {
   const doc = undoable(newScore(), [
     { op: 'setBarNotes', section: 'a', bar: 1, notes: 'C4/8;3:2/8 D4/8 E4/8 r/4 r/2' },

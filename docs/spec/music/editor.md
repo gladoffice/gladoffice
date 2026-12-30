@@ -671,7 +671,7 @@ Versions) opens with what this version does not know left out, and the status li
 copy you can edit." (`newerFile`). Every edit is refused with the same line, the AI's
 too (`MusicController.readOnly`). The file is never saved over: the editor asks the
 shell for `onSaveAsFirst`, so the tab's first Save opens the save picker, and a recovery
-copy is the file's own bytes. The Save As writes this version's file (schema 2.0 or 2.1,
+copy is the file's own bytes. The Save As writes this version's file (schema 2.0 to 2.2,
 without what was left out); once it is written (`saved`), the tab edits that copy normally.
 Acceptance (`apps/music/tests/mount.test.ts`): `a file of a newer minor version opens
 read-only until Save As`.
@@ -959,14 +959,30 @@ Tests in `apps/music/tests/midi-in.test.ts` include
 `an input plugged in later is heard`, `refusal says so and turns the toggle off` and
 `turning it off or closing the song stops listening`.
 
+### Practice speed
+
+A select after the count-in plays the song at 50 to 100 % of its tempo with the pitch kept:
+`atSpeed` (`@gladoffice/music-core/practice`) scales every tempo and the synthesizer renders
+the notes again. It belongs to the open tab: it is not saved, not undoable, and an audio export
+renders the song at its own tempo. Only the player knows the speed. Its position, length and
+loop stay in the seconds of the song as written, so the clock, cursor, piano roll, loop and
+Recording work unchanged, and a change of speed while playing goes on from the same beat. The
+metronome and count-in follow the speed. The reference recording is silent below 100 %. A
+tempo that would fall under 10 BPM plays at 10.
+
+Tests: `packages/music-core/tests/practice.test.ts` and `practice speed` in
+`apps/music/tests/player-progressive.test.ts`.
+
 ### Recording
 
 While the MIDI keyboard is on, **Record** follows Stop, with the grid the take snaps to
 (1/8, 1/16 or 1/32, kept in this browser). It plays the song from the selected bar, or from
 the start, with the metronome and at least one bar of count-in; the stored metronome choice
 does not change, and Loop goes off. Record again, Pause, Stop or the song's end writes the
-take as one undo step into the edited track and voice, beside the notes already there.
-Escape drops it, as does opening another song.
+take as one undo step into the track and voice edited at its start, beside the notes already
+there. Escape drops it, as does opening another song. While it runs the song is locked (key
+times need the song as it plays): edits, Undo, Loop, seeking and the practice speed wait, and
+closing the tab asks first.
 
 A key's place is what was heard when it was pressed: the event's own time against the audio
 output's, never a frame's. `takeNotes` (`@gladoffice/music-core/record-take`) follows tempo

@@ -42,6 +42,8 @@ interface Track {
   left: Float32Array
   right: Float32Array
   sampleRate: number
+  /** the practice speed it was rendered at */
+  speed: number
   /** sample ranges filled so far, sorted and merged */
   filled: [number, number][]
   /** every sample is there, exactly */
@@ -49,6 +51,12 @@ interface Track {
   /** sample ranges that hold the exact render, sorted and merged (an export's progress) */
   exact: [number, number][]
 }
+
+/**
+ * Samples per second of the score as written. Every time the player gives or takes is in those
+ * seconds, whatever the practice speed, so nothing outside it has to know the speed.
+ */
+const rateOf = (track: Track) => track.sampleRate / track.speed
 
 /** What is playing: nodes scheduled back to back from `track`. */
 interface Playback {
@@ -108,7 +116,11 @@ export class Player {
   private disposed = false
   /** the metronome (docs/spec/music.md, Metronome in the transport) */
   metronome = $state<MetronomeSettings>({ on: false, countIn: 0 })
+  private score: MusicDoc | null = null
   private plain: MusicDoc | null = null
+  /** slow practice (docs/spec/music/editor.md, Practice speed): the share of the tempo played */
+  speed = $state(1)
+  private slow: (doc: MusicDoc) => MusicDoc = (doc) => doc
   private clicks: { list: Click[]; countInSeconds: number; doc: MusicDoc | null } = {
     list: [],
     countInSeconds: 0,
@@ -173,6 +185,7 @@ export class Player {
   /** Render the score soon; a quick series of edits renders once. */
   render(doc: MusicDoc, delay = 60): void {
     if (this.disposed) return
+    this.score = doc
     this.preload(doc)
     const id = ++this.requested
     this.failure = null
@@ -193,12 +206,24 @@ export class Player {
       }
       if (this.worker)
         try {
-          this.post({ id, doc: plain, from: this.loop ? this.loop.start : this.position() })
+          this.post({
+            id,
+            doc: this.slow(plain),
+            from: (this.loop ? this.loop.start : this.position()) / this.speed,
+          })
         } catch (error) {
           this.fail(error instanceof Error ? error : new Error(String(error)))
         }
-      else void this.renderHere(id, plain)
+      else void this.renderHere(id, this.slow(plain))
     }, delay)
+  }
+
+  /** Play at a share of the tempo, the pitch kept; playing on, from the same beat. */
+  async setSpeed(speed: number): Promise<void> {
+    const { atSpeed } = await import('@gladoffice/music-core/practice')
+    this.speed = speed
+    this.slow = speed === 1 ? (doc) => doc : (doc) => atSpeed(doc, speed)
+    if (this.score) this.render(this.score, 0)
   }
 
   /**
@@ -297,11 +322,12 @@ export class Player {
         left: new Float32Array(reply.length),
         right: new Float32Array(reply.length),
         sampleRate: reply.sampleRate,
+        speed: this.speed,
         filled: [],
         complete: false,
         exact: [],
       }
-      this.duration = reply.length / reply.sampleRate
+      this.duration = reply.length / rateOf(this.track)
     } else if (reply.kind === 'chunk') {
       const track = this.track
       if (!track || track.id !== reply.id) return
@@ -326,11 +352,12 @@ export class Player {
         left: reply.left,
         right: reply.right,
         sampleRate: reply.sampleRate,
+        speed: this.speed,
         filled: [[0, reply.left.length]],
         complete: true,
         exact: [[0, reply.left.length]],
       }
-      this.duration = reply.left.length / reply.sampleRate
+      this.duration = reply.left.length / rateOf(this.track)
       this.finished({ ms: reply.ms, rendered: reply.rendered, full: reply.full })
     }
     this.advance()
@@ -348,7 +375,7 @@ export class Player {
   private readyEnd(seconds: number): number {
     const track = this.track
     if (!track) return -1
-    const at = Math.round(seconds * track.sampleRate)
+    const at = Math.round(seconds * rateOf(track))
     const run = track.filled.find(([a, b]) => a <= at && at < b)
     if (run) return run[1]
     return at >= track.left.length && track.complete ? track.left.length : -1
@@ -363,8 +390,8 @@ export class Player {
     const end = this.readyEnd(seconds)
     if (end < 0) return false
     const need = this.loop
-      ? Math.min(total, Math.round(this.loop.end * track.sampleRate))
-      : Math.min(total, Math.round((seconds + LEAD) * track.sampleRate))
+      ? Math.min(total, Math.round(this.loop.end * rateOf(track)))
+      : Math.min(total, Math.round((seconds + LEAD) * rateOf(track)))
     if (this.loop && this.readyEnd(this.loop.start) !== end) return false
     return end >= need
   }
@@ -378,7 +405,7 @@ export class Player {
     if (playback?.track === track) {
       if (playback.looped || playback.end >= track.left.length) return
       // schedule the audio that arrived after the scheduled end
-      const end = this.readyEnd(playback.end / track.sampleRate)
+      const end = this.readyEnd(playback.end / rateOf(track))
       if (end > playback.end) this.extend(playback, end)
       return
     }
@@ -395,7 +422,11 @@ export class Player {
   private prioritize(seconds: number): void {
     const track = this.track
     if (this.worker && (!track || !track.complete))
-      this.post({ type: 'seek', id: this.requested, from: this.loop ? this.loop.start : seconds })
+      this.post({
+        type: 'seek',
+        id: this.requested,
+        from: (this.loop ? this.loop.start : seconds) / this.speed,
+      })
   }
 
   private audioBuffer(track: Track, from: number, to: number): AudioBuffer {
@@ -413,11 +444,11 @@ export class Player {
   position(): number {
     const playback = this.playback
     if (!this.playing || !this.context || !playback) return this.at
-    const sr = playback.track.sampleRate
+    const rate = rateOf(playback.track)
     const elapsed = Math.max(0, this.context.currentTime - playback.at)
-    const at = playback.from / sr + elapsed
+    const at = playback.from / rate + elapsed * playback.track.speed
     if (playback.looped) return wrapPosition(at, this.loop)
-    return Math.min(at, playback.end / sr)
+    return Math.min(at, playback.end / rate)
   }
 
   /**
@@ -433,7 +464,7 @@ export class Player {
     const heard = performanceTime
       ? contextTime! + (time - performanceTime) / 1000
       : context.currentTime + (time - performance.now()) / 1000
-    return playback.from / playback.track.sampleRate + heard - playback.at
+    return playback.from / rateOf(playback.track) + (heard - playback.at) * playback.track.speed
   }
 
   async play(from?: number): Promise<void> {
@@ -522,44 +553,51 @@ export class Player {
     // on a sample boundary of the context's clock, a little ahead, so later chunks join on it
     let at =
       Math.ceil((context.currentTime + SCHEDULE_AHEAD) * context.sampleRate) / context.sampleRate
-    if (handover) {
-      seconds = wrapPosition(seconds + (at - context.currentTime), this.loop)
+    const playing = this.playback
+    if (handover && playing) {
+      // still counting in: the new audio takes the first beat where it was scheduled
+      at = Math.max(at, playing.at)
+      seconds = wrapPosition(
+        playing.from / rateOf(playing.track) + (at - playing.at) * playing.track.speed,
+        this.loop,
+      )
       this.silence(at)
     } else {
       this.silence()
       // Schedule the new count-in after cancelling the previous playback's clicks.
-      if (this.leadIn) at += this.countIn(at)
+      if (this.leadIn) at += this.countIn(at, track.speed)
     }
     this.leadIn = false
-    const sr = track.sampleRate
+    const rate = rateOf(track)
     const total = track.left.length
     const loop = this.loop
     // a start outside the loop starts the loop
     const inside = !loop || (seconds >= loop.start && seconds < loop.end)
-    const from = Math.max(0, Math.min(Math.round((inside ? seconds : loop!.start) * sr), total))
+    const from = Math.max(0, Math.min(Math.round((inside ? seconds : loop!.start) * rate), total))
     let node: AudioBufferSourceNode
     let end: number
     if (loop) {
       const buffer = this.audioBuffer(track, 0, total)
       node = this.node(buffer)
       node.loop = true
-      node.loopStart = loop.start
-      node.loopEnd = Math.min(loop.end, buffer.duration)
-      node.start(at, from / sr)
+      node.loopStart = loop.start / track.speed
+      node.loopEnd = Math.min(loop.end / track.speed, buffer.duration)
+      node.start(at, from / track.sampleRate)
       end = total
     } else {
-      end = track.complete ? total : Math.max(from, this.readyEnd(from / sr))
+      end = track.complete ? total : Math.max(from, this.readyEnd(from / rate))
       node = this.node(
         track.complete ? this.audioBuffer(track, 0, total) : this.audioBuffer(track, from, end),
       )
-      node.start(at, track.complete ? from / sr : 0)
+      node.start(at, track.complete ? from / track.sampleRate : 0)
     }
     const playback: Playback = { track, nodes: [node], from, at, end, looped: !!loop }
     this.playback = playback
     this.watch(playback, node)
-    this.at = from / sr
+    this.at = from / rate
     this.waiting = false
-    this.follower?.start(context, at, from / sr, loop)
+    // a recording cannot be slowed at its pitch: slow practice plays without it
+    if (track.speed === 1) this.follower?.start(context, at, from / rate, loop)
     this.startClicks()
     const starters = this.starters
     this.starters = []
@@ -573,7 +611,7 @@ export class Player {
     const when = playback.at + (playback.end - playback.from) / sr
     if (when < context.currentTime + 0.005) {
       // too late to join on: start again from where the audio ran out
-      this.start(playback.end / sr)
+      this.start(playback.end / rateOf(playback.track))
       return
     }
     const node = this.node(this.audioBuffer(playback.track, playback.end, end))
@@ -603,7 +641,7 @@ export class Player {
       }
       // the audio ran out before the render: wait there, and go on when it arrives
       this.playback = null
-      this.at = playback.end / playback.track.sampleRate
+      this.at = playback.end / rateOf(playback.track)
       this.waiting = true
       this.prioritize(this.at)
       this.advance()
@@ -726,7 +764,7 @@ export class Player {
   }
 
   /** Schedule the count-in's clicks to end at `at`: its length in seconds. */
-  private countIn(at: number): number {
+  private countIn(at: number, speed: number): number {
     const { list } = this.clickList()
     const bars = this.metronome.countIn
     const clicks = list.filter((c) => c.countIn)
@@ -734,9 +772,10 @@ export class Player {
     // the list counts in two bars; one bar is its second half
     const barSeconds = -clicks[0]!.seconds / 2
     const seconds = barSeconds * bars
+    const start = at + seconds / speed
     for (const c of clicks)
-      if (c.seconds >= -seconds - 1e-9) this.click(c.accent, at + seconds + c.seconds)
-    return seconds
+      if (c.seconds >= -seconds - 1e-9) this.click(c.accent, start + c.seconds / speed)
+    return seconds / speed
   }
 
   /** Schedule the metronome's clicks a little ahead of playback, as it goes on. */
@@ -753,10 +792,12 @@ export class Player {
         return
       }
       const until = Math.max(0, context.currentTime - playback.at) + CLICK_AHEAD
-      const from = playback.from / playback.track.sampleRate
+      const { speed } = playback.track
+      const from = playback.from / rateOf(playback.track)
       const loop = playback.looped ? this.loop : null
-      for (const c of clicksIn(this.clickList().list, from, this.clicksUntil, until, loop))
-        this.click(c.accent, playback.at + c.at)
+      const [e0, e1] = [this.clicksUntil * speed, until * speed]
+      for (const c of clicksIn(this.clickList().list, from, e0, e1, loop))
+        this.click(c.accent, playback.at + c.at / speed)
       this.clicksUntil = until
     }
     tick()

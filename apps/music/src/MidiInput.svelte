@@ -19,6 +19,8 @@
     controller,
     player,
     voice,
+    currentBar,
+    takeName,
     cursor,
     write,
     run,
@@ -32,6 +34,9 @@
     controller: MusicController
     player: Player
     voice: VoiceNo
+    currentBar: { section: string; bar: number } | null
+    /** the take in words, for the question before the tab closes on it */
+    takeName: string
     cursor: () => Address | undefined
     write: (at: Address, pitch: number) => boolean
     run: (edit: EditResult) => boolean
@@ -94,9 +99,11 @@
   let dropped = false
   /** Plays from the selected bar with a count-in; what it returns ends the take. */
   function record(): () => void {
-    const { doc, opened, track, selection } = controller
-    const at = selection?.focus
+    const { doc, opened, track } = controller
+    const at = currentBar
+    const into = voice
     const from = (at && secondsAtBar(arrange(doc), at.section, at.bar, 0, player.position())) ?? 0
+    controller.taking = takeName
     keys = []
     held.clear()
     dropped = false
@@ -108,11 +115,12 @@
       const now = performance.now()
       for (const key of held.values()) release(key, now)
       controller.recording = false
+      controller.taking = null
       if (player.playing) player.pause()
       player.setMetronome(readMetronome())
       if (dropped || opened !== controller.opened) return
       const grid = readRecordGrid()
-      const { ops, skipped } = takeNotes(controller.doc, keys, { track, voice, grid, from })
+      const { ops, skipped } = takeNotes(doc, keys, { track, voice: into, grid, from })
       if ((!ops.length || apply(ops)) && skipped)
         say({ key: 'takeSkipped', params: { count: skipped } })
     }

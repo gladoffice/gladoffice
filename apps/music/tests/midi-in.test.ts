@@ -252,6 +252,30 @@ describe('Record', () => {
     player.dispose()
   })
 
+  it('the song is locked while a take runs, and the tab asks before it closes', async () => {
+    const { player, record, controller, status, key, button } = await take()
+    key('ArrowRight')
+    record()
+    expect(controller.taking).toBe('Record')
+    expect(controller.apply([{ op: 'setGlobal', bpm: 90 }])).toHaveProperty('failure')
+    key('c')
+    expect(status()).toContain('Stop recording to edit the song.')
+    expect((button('Loop') as HTMLButtonElement).disabled).toBe(true)
+    record()
+    expect(controller.taking).toBeNull()
+    expect(controller.apply([{ op: 'setGlobal', bpm: 90 }])).not.toHaveProperty('failure')
+    player.dispose()
+  })
+
+  it('starts at a bar picked by its number', async () => {
+    const { player, record, pick, beat } = await take()
+    pick(2)
+    record()
+    expect(player.play).toHaveBeenLastCalledWith(expect.closeTo(8 * beat))
+    record()
+    player.dispose()
+  })
+
   it('stopping playback ends the take and keeps it', async () => {
     const { player, record, play, notes, controller } = await take()
     record()

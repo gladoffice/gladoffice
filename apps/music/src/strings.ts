@@ -351,6 +351,10 @@ export const en = {
   recordTakeTooltip: 'Play along on the MIDI keyboard and write what you play',
   recordGrid: 'Snap to',
   takeSkipped: '{count} notes were left out: a tuplet is in the way.',
+  recordingLocks: 'Stop recording to edit the song.',
+  practiceSpeed: 'Practice speed',
+  practiceSpeedTooltip:
+    'Practice speed: play slower at the same pitch. The song and its exports keep their tempo.',
   // transpose
   transpose: 'Transpose',
   transposeTooltip: 'Transpose the whole song or the selection',

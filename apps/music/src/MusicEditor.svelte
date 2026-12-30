@@ -86,7 +86,13 @@
     type BarRange,
     type BarSelection,
   } from './loop'
-  import { READ_ONLY, sameAddress, type Address, type MusicController } from './controller.svelte'
+  import {
+    READ_ONLY,
+    RECORDING,
+    sameAddress,
+    type Address,
+    type MusicController,
+  } from './controller.svelte'
   import { lyricStart, sungNotes, type LyricField } from './lyrics'
   import { withFirstVersion } from './lyric-versions'
   import LyricsField from './LyricsField.svelte'
@@ -199,6 +205,7 @@
   function explain(failure: OpFailure): MusicMessage {
     const error = failure.error
     if (error === READ_ONLY) return { key: controller.notice }
+    if (error === RECORDING) return { key: 'recordingLocks' }
     const symbol = /unknown chord symbol "([^"]*)"/.exec(error)?.[1]
     if (symbol !== undefined) return { key: 'unknownChord', params: { symbol } }
     if (/crosses the bar line/.test(error)) return { key: 'crossesBarLine' }
@@ -841,6 +848,7 @@
     seek(to)
   }
   function toggleLoop(): void {
+    if (controller.recording) return
     if (looping) {
       looping = false
       loopSpan = null
@@ -1437,6 +1445,8 @@
       {controller}
       {player}
       voice={inputVoice}
+      {currentBar}
+      takeName={t('recordTake')}
       {cursor}
       {write}
       {run}

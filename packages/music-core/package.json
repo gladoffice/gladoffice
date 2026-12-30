@@ -30,6 +30,7 @@
     "./package": "./src/file-package.ts",
     "./voice-check": "./src/synth/voice-check.ts",
     "./hum": "./src/hum/index.ts",
+    "./practice": "./src/practice.ts",
     "./record-take": "./src/record-take.ts",
     "./hum-hear": "./src/hum/hear.ts"
   },

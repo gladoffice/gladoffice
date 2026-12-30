@@ -254,6 +254,10 @@ export default {
   recordTakeTooltip: 'Play along on the MIDI keyboard and write what you play',
   recordGrid: 'Snap to',
   takeSkipped: '{count} notes were left out: a tuplet is in the way.',
+  recordingLocks: 'Stop recording to edit the song.',
+  practiceSpeed: 'Practice speed',
+  practiceSpeedTooltip:
+    'Practice speed: play slower at the same pitch. The song and its exports keep their tempo.',
   // transpose
   transpose: '조옮김',
   transposeTooltip: '곡 전체 또는 선택 영역을 조옮김합니다',

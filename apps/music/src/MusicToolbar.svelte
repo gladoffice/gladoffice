@@ -457,6 +457,7 @@
       aria-label={t('loop')}
       data-command="music.loop"
       title={t('loopTooltip')}
+      disabled={controller.recording}
       onclick={toggleLoop}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -475,7 +476,7 @@
       aria-label={t('seekPosition')}
       data-command="music.seekPosition"
       aria-valuetext={t('positionOf', { at: clock(now), total: clock(player.duration) })}
-      disabled={!player.duration}
+      disabled={!player.duration || controller.recording}
       oninput={(event) => seek(Number((event.currentTarget as HTMLInputElement).value))}
       onkeydown={scrubKey}
     />
@@ -508,6 +509,18 @@
       ]}
       onchange={(event) =>
         setMetronome({ ...metronome, countIn: Number(event.currentTarget.value) as 0 | 1 | 2 })}
+    />
+    <LazySelect
+      aria-label={t('practiceSpeed')}
+      data-command="music.practiceSpeed"
+      title={t('practiceSpeedTooltip')}
+      disabled={controller.recording}
+      value={String(player.speed)}
+      options={[0.5, 0.6, 0.7, 0.8, 0.9, 1].map((speed) => ({
+        value: String(speed),
+        label: new Intl.NumberFormat(lang, { style: 'percent' }).format(speed),
+      }))}
+      onchange={(event) => player.setSpeed(Number(event.currentTarget.value))}
     />
     {#if canHum}
       <button
