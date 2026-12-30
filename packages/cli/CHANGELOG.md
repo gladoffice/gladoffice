@@ -64,6 +64,7 @@
 
 ### Added
 
+- `create --type xlsx` and `convert` to .xlsx from another format store the engine's result for each formula it can compute (`detail.engine_values`; `detail.formulas_without_value` counts the others), so openpyxl and pandas read values from a new workbook. Excel still recalculates on open.
 - `gladoffice setup` lets the extension from the Chrome Web Store and from Edge Add-ons connect. Run it once more after the update.
 - MCP `deck_build` takes `force` to write over an existing `out`.
 - `convert` of an `.xls`, `.xlsb` or `.ods` names what the `.xlsx` copy leaves out (`legacy_sheet_loss`).

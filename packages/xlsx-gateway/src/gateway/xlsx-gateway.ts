@@ -3726,7 +3726,8 @@ function existingArrayRef(cellXml: string): string | undefined {
 }
 
 function formulaXml(address: string, formula: string, arrayRef?: string): string {
-  const text = escapeXmlText(
+  // escaped as cell text is (spreadsheet.md, Escapes in formula text)
+  const text = escapeCellText(
     withFutureFunctionMarkers(ours.withStoredRows(ours.joinLongTexts(formula))),
   )
   // An existing array extent wins over the spill heuristic, which can only
@@ -3759,7 +3760,8 @@ function parseCell(worksheetXml: string, address: string): CellState {
   const attributes = `${match[1] ?? ''}${match[2] ?? ''}`
   const body = match[3] ?? ''
   const formula = /<f(?:\s[^>]*[^/>])?>([\s\S]*?)<\/f>/.exec(body)?.[1]
-  if (formula !== undefined) return { value: null, formula: `=${decodeXmlText(formula)}` }
+  if (formula !== undefined)
+    return { value: null, formula: `=${decodeXlsxEscapes(decodeXmlText(formula))}` }
   const type = /\bt="([^"]+)"/.exec(attributes)?.[1]
   if (type === 's') throw new Error(`Shared-string cell ${address} is not writable in this PoC.`)
   if (type === 'inlineStr') {
@@ -3788,7 +3790,7 @@ function parseWorksheetCells(
     const body = match[2] ?? ''
     const formula = /<f(?:\s[^>]*[^/>])?>([\s\S]*?)<\/f>/.exec(body)?.[1]
     if (formula !== undefined) {
-      cells[address] = { value: null, formula: `=${decodeXmlText(formula)}` }
+      cells[address] = { value: null, formula: `=${decodeXlsxEscapes(decodeXmlText(formula))}` }
       continue
     }
     const type = readXmlAttribute(attributes, 't')

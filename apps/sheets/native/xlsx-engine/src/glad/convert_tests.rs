@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use super::*;
 use crate::glad::convert_formula::xls_formula;
+use crate::xlsx_package::escape_xml;
 
 fn read_entry(bytes: &[u8], name: &str) -> String {
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();
@@ -393,4 +394,30 @@ fn xlsb_future_functions_and_stored_values() {
         "{sheet}"
     );
     assert!(sheet.contains(r#"<c r="A2"><v>42</v></c>"#));
+}
+
+#[test]
+fn converted_formulas_and_text_keep_a_literal_escape() {
+    let elements = FormulaElements {
+        source: FormulaSource::Excel,
+        arrays: Vec::new(),
+    };
+    let formulas = elements.of_cells(0, vec![((0, 0), "\"_x0041_\"&A2".into())]);
+    let sheet = worksheet_xml(&[((1, 0), Data::String("_x0041_".into()))], formulas);
+    assert!(sheet.contains("<f>&quot;_x005F_x0041_&quot;&amp;A2</f>"), "{sheet}");
+    assert!(sheet.contains(">_x005F_x0041_</t>"), "{sheet}");
+}
+
+#[test]
+fn a_formula_keeps_its_text_result_as_a_value() {
+    let elements = FormulaElements {
+        source: FormulaSource::Excel,
+        arrays: Vec::new(),
+    };
+    let formulas = elements.of_cells(0, vec![((0, 1), "A1".into())]);
+    let sheet = worksheet_xml(&[((0, 1), Data::String("Private".into()))], formulas);
+    assert!(
+        sheet.contains(r#"<c r="B1" t="str"><f>A1</f><v>Private</v></c>"#),
+        "{sheet}"
+    );
 }

@@ -457,6 +457,13 @@ fn index_worksheet_xml<R: std::io::BufRead>(
             }
             Event::End(element) if element.local_name().as_ref() == "f" => {
                 in_formula = false;
+                if let Some(builder) = cell_builder.as_mut() {
+                    // formula text is an ST_Xstring, as cell text is
+                    if let std::borrow::Cow::Owned(decoded) = decode_xlsx_escapes(&builder.formula)
+                    {
+                        builder.formula = decoded;
+                    }
+                }
                 if let (Some(si), Some(builder)) = (cell_shared_si.take(), cell_builder.as_mut()) {
                     if builder.formula.is_empty() {
                         // open-empty follower (<f t="shared" si="N"></f>)

@@ -6,7 +6,7 @@ import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { FileDvRule } from '@gladoffice/sheets-core/data-validation'
 import { CliError, EXIT } from '../result'
 import { sheetNotFoundHints } from '../suggest'
-import type { Bounds } from './xlsx-formulas'
+import type { Bounds, EngineValueCounts } from './xlsx-formulas'
 import type { DrawingAnchor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 export { readSheet } from './xlsx-read'
@@ -279,19 +279,21 @@ export async function workbookSummary(path: string): Promise<WorkbookSummary> {
 
 /**
  * Legacy spreadsheet formats (xls, xlsb, ods) → xlsx with values and formulas. The values
- * are the source's, not Excel's, so the xlsx keeps none and recalculates on open
+ * are the source's, not Excel's, so the xlsx has the engine's instead and recalculates on open
  * (docs/spec/editors/spreadsheet.md, Conversions); written once.
  */
 export async function convertLegacyWorkbook(
   path: string,
   targetPath: string,
-): Promise<{ sheets: number }> {
+): Promise<{ sheets: number } & Partial<EngineValueCounts>> {
   const { sheets, bytes } = await withSidecar((client) =>
     client.convertWorkbook({ path, targetPath }),
   )
   const { withoutFormulaValues } = await import('./xlsx-save-operations')
   // through the open-file guard like every other write (Codex review 12)
   const { writeChecked } = await import('../fs')
-  await writeChecked(targetPath, await withoutFormulaValues(Buffer.from(bytes)))
-  return { sheets }
+  const { fillNewWorkbook } = await import('./xlsx-formulas')
+  const filled = await fillNewWorkbook(await withoutFormulaValues(Buffer.from(bytes)))
+  await writeChecked(targetPath, filled.bytes)
+  return { sheets, ...filled.counts }
 }

@@ -68,12 +68,15 @@ describe('gladoffice create --type xlsx / sheet', () => {
     const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--json'])
     expect(r.code).toBe(0)
     expect(r.json().detail).toMatchObject({ sheets: 1, cells: 8, formulas: 1 })
-    // no engine result is written (spreadsheet.md, Formula results in the saved file)
-    expect(r.json().detail.cached_values).toBe(false)
+    // spreadsheet.md, A new CLI workbook has the engine's values
+    expect(r.json().detail).toMatchObject({
+      cached_values: false,
+      engine_values: 1,
+      formulas_without_value: 0,
+    })
     const sheet = await part(out, 'xl/worksheets/sheet1.xml')
-    expect(sheet).toContain('<f>SUM(B2:B3)</f>')
+    expect(sheet).toContain('<f>SUM(B2:B3)</f><v>5</v>')
     expect(sheet).toContain('Apple')
-    expect(sheet).not.toContain('<v>5</v>')
     expect(await part(out, 'xl/workbook.xml')).toMatch(/<calcPr\b[^>]*\bfullCalcOnLoad="1"/)
     expect(await part(out, 'xl/styles.xml')).toContain('<cellXfs')
   })

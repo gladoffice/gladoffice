@@ -5,7 +5,7 @@ import JSZip from 'jszip'
 import { expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 import { startFakeApp } from './live-helpers'
-import { book, cells, part } from './xlsx-helpers'
+import { book, cells, part, withoutStoredResults } from './xlsx-helpers'
 
 async function apply(file: string, ops: unknown[]) {
   const path = join(tempDir(), 'ops.json')
@@ -65,8 +65,8 @@ it('sheet read computes formulas without a styles part', async () => {
   expect(readFileSync(file)).toEqual(bytes)
 })
 
-// docs/spec/editors/spreadsheet.md, Formula results in the saved file: no engine value is
-// ever written into <v>; a batch that changes values leaves every formula without one
+// docs/spec/editors/spreadsheet.md, Formula results in the saved file: a batch that changes
+// values leaves every formula without one; only a new workbook has the engine's
 it('sheet apply leaves every formula without a value and sets fullCalcOnLoad', async () => {
   const dir = tempDir()
   const input = join(dir, 'input.json')
@@ -89,8 +89,13 @@ it('sheet apply leaves every formula without a value and sets fullCalcOnLoad', a
     }),
   )
   expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
+  expect((await cells(file, 'xl/worksheets/sheet2.xml')).get('B1')).toEqual({
+    formula: 'A1+1',
+    value: 17,
+  })
   const detail = await apply(file, [{ op: 'setCell', sheet: 'Sales', address: 'B2', value: 10 }])
   expect(detail).toMatchObject({ formulas: 0, cached_values: false })
+  expect(detail.engine_values).toBeUndefined()
   expect((await cells(file, 'xl/worksheets/sheet1.xml')).get('B4')).toEqual({
     formula: 'SUM(B2:B3)',
     value: null,
@@ -472,6 +477,7 @@ it('a read of one sheet warns when any sheet holds an array formula, its cached 
     }),
   )
   expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
+  await withoutStoredResults(file)
   await rewritePart(file, 'xl/worksheets/sheet2.xml', (xml) =>
     xml.replace(
       /<c r="B1"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/,
@@ -608,6 +614,7 @@ async function engineGapBook(): Promise<string> {
     }),
   )
   expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
+  await withoutStoredResults(file)
   await storeResults(file, SUMMARY, { A1: 10, B1: 60, C1: 40, D1: 20, E1: 2 })
   return file
 }
@@ -840,16 +847,17 @@ async function staleOds(file: string) {
   writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
 }
 
-it('an ODS converted to xlsx keeps no converted value', async () => {
+it("an ODS converted to xlsx has the engine's value, not its own", async () => {
   const dir = tempDir()
   const ods = join(dir, 'old.ods')
   const out = join(dir, 'old.xlsx')
   await staleOds(ods)
   const result = await run(['convert', ods, out, '--json'])
   expect(result.code, result.stdout).toBe(0)
+  expect(result.json().detail).toMatchObject({ engine_values: 1, formulas_without_value: 0 })
   const grid = await cells(out, 'xl/worksheets/sheet1.xml')
   expect(grid.get('A1')).toEqual({ value: 5 })
-  expect(grid.get('B1')).toEqual({ formula: 'A1*2', value: null })
+  expect(grid.get('B1')).toEqual({ formula: 'A1*2', value: 10 })
   expect(await part(out, 'xl/workbook.xml')).toMatch(FULL_CALC)
 })
 
@@ -874,10 +882,10 @@ it('an ODS converted over a workbook open in the app is refused and writes nothi
   }
 })
 
-it('a gladsheet with a stale cache sidecar converts without values', async () => {
+it("a gladsheet with a stale cache sidecar converts with the engine's values", async () => {
   const dir = tempDir()
   const file = await book(dir, [[5, '=A1*2']])
-  await storeResults(file, 'xl/worksheets/sheet1.xml', { B1: 10 })
+  await storeResults(file, 'xl/worksheets/sheet1.xml', { B1: 99 })
   const { xlsxToGladsheet, packGladsheet } = await import('@gladoffice/gladsheet')
   const files = xlsxToGladsheet(new Uint8Array(readFileSync(file)), { cache: true })
   expect([...files.keys()].some((name) => name.startsWith('cache/'))).toBe(true)
@@ -886,10 +894,10 @@ it('a gladsheet with a stale cache sidecar converts without values', async () =>
   const out = join(dir, 'back.xlsx')
   const result = await run(['convert', glad, '--to', 'xlsx', '--out', out, '--json'])
   expect(result.code, result.stdout).toBe(0)
-  expect(result.json().detail.cached_values).toBe(false)
+  expect(result.json().detail).toMatchObject({ cached_values: false, engine_values: 1 })
   expect((await cells(out, 'xl/worksheets/sheet1.xml')).get('B1')).toEqual({
     formula: 'A1*2',
-    value: null,
+    value: 10,
   })
   // a style-only apply to an xlsx: the source is converted, whatever the ops (Codex review 11)
   const ops = join(dir, 'ops.json')
@@ -900,10 +908,10 @@ it('a gladsheet with a stale cache sidecar converts without values', async () =>
   const styled = join(dir, 'styled.xlsx')
   const applied = await run(['sheet', 'apply', glad, '--ops', ops, '--out', styled, '--json'])
   expect(applied.code, applied.stdout).toBe(0)
-  expect(applied.json().detail.cached_values).toBe(false)
+  expect(applied.json().detail).toMatchObject({ cached_values: false, engine_values: 1 })
   expect((await cells(styled, 'xl/worksheets/sheet1.xml')).get('B1')).toEqual({
     formula: 'A1*2',
-    value: null,
+    value: 10,
   })
 })
 
@@ -1014,4 +1022,41 @@ it('convertToValues freezes YEAR in a 1904 workbook', async () => {
   ])
   await apply(file, [{ op: 'convertToValues', sheet: 'Timesheet', range: 'H1' }])
   expect((await cells(file, 'xl/worksheets/sheet1.xml')).get('H1')).toEqual({ value: 2022 })
+})
+
+it('a new workbook leaves what the engine cannot compute without a value', async () => {
+  const dir = tempDir()
+  const input = join(dir, 'input.json')
+  const file = join(dir, 'gap.xlsx')
+  const rows = [
+    [3, '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)'],
+    [5, '=B1+1'],
+    [null, '=SUM(A1:A2)'],
+    // the literal text _x0041_, which the file writes as _x005F_x0041_
+    [null, '="_x0041_"'],
+  ]
+  writeFileSync(input, JSON.stringify({ sheets: [{ name: 'Data', rows }] }))
+  const made = await run(['create', '--type', 'xlsx', '--from', input, '--out', file, '--json'])
+  expect(made.json().detail).toMatchObject({ engine_values: 1, formulas_without_value: 3 })
+  const sheet = await part(file, 'xl/worksheets/sheet1.xml')
+  expect(sheet).toContain('<f>SUM(A1:A2)</f><v>8</v>')
+  expect(sheet).toContain('<f>B1+1</f></c>')
+  expect(sheet).toMatch(/"_x005F_x0041_"<\/f><\/c>|&quot;_x005F_x0041_&quot;<\/f><\/c>/)
+  const read = await run(['sheet', 'read', file, '--range', 'B4', '--json'])
+  expect(read.json().detail.formulas).toEqual({ B4: '="_x0041_"' })
+})
+
+it('a new workbook has no value from a circle, nor any beside a text with an escape', async () => {
+  const dir = tempDir()
+  const make = async (name: string, rows: unknown[][]) => {
+    const input = join(dir, `${name}.json`)
+    const file = join(dir, `${name}.xlsx`)
+    writeFileSync(input, JSON.stringify({ sheets: [{ name: 'Data', rows }] }))
+    const made = await run(['create', '--type', 'xlsx', '--from', input, '--out', file, '--json'])
+    return made.json().detail
+  }
+  const circle = await make('circle', [['=A1+1', '=IFERROR(A1,99)', '=1+1']])
+  expect(circle).toMatchObject({ engine_values: 1, formulas_without_value: 2 })
+  const text = await make('text', [['_x0041_', '=LEN(A1)']])
+  expect(text).toMatchObject({ engine_values: 0, formulas_without_value: 1 })
 })

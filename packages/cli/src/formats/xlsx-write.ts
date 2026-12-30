@@ -41,7 +41,13 @@ import { didYouMean } from '../suggest'
 import { xlsxWasmPath } from '../resources'
 import type { Scalar } from './xlsx'
 import { parseAddressChecked, styleHasThemeColor, flattenThemeColors } from './xlsx-read'
-import { a1, list, evaluateFormulas } from './xlsx-formulas'
+import {
+  a1,
+  list,
+  evaluateFormulas,
+  fillNewWorkbook,
+  type EngineValueCounts,
+} from './xlsx-formulas'
 
 // ── writing ────────────────────────────────────────────────────────────
 
@@ -280,6 +286,8 @@ interface WriteOutcome {
   formulas: number
   /** true when every formula keeps the value the file stored (a style- or metadata-only batch) */
   cachedValues: boolean
+  /** a new workbook's formulas with the engine's value, and those without */
+  counts?: EngineValueCounts
   /** `Sheet!A1` of formulas left without a cached value on purpose */
   uncached?: string[]
   /** `Sheet!A1` of formulas the engine could not parse (a reference it cannot read) */
@@ -293,8 +301,8 @@ interface WriteOutcome {
 
 /**
  * Writes the edits. A batch that changes what formulas may read then leaves every formula
- * without its cached value and asks Excel to recalculate on open: no engine value is ever
- * written into <v> (docs/spec/editors/spreadsheet.md, Formula results in the saved file).
+ * without its cached value and asks Excel to recalculate on open; only a new workbook (`fill`)
+ * then gets the engine's (docs/spec/editors/spreadsheet.md, Formula results in the saved file).
  * The formulas the batch wrote are checked with the local engine for the report only.
  */
 export async function writeWorkbook(
@@ -308,6 +316,8 @@ export async function writeWorkbook(
     gateway?: GatewayPayloads
     /** the workbook was converted from another format: its stored values are not Excel's */
     converted?: boolean
+    /** an .xlsx the CLI makes or delivers from another format: it gets the engine's values */
+    fill?: boolean
     /** a last step over the finished bytes (document properties), before the one write */
     finish?: (bytes: Buffer) => Promise<Uint8Array>
   } = {},
@@ -390,7 +400,7 @@ export async function writeWorkbook(
       { reason: 'op_rejected' },
     )
   }
-  const base: Pick<WriteOutcome, 'cells' | 'formulas' | 'notes' | 'cachedValues'> = {
+  const base: Pick<WriteOutcome, 'cells' | 'formulas' | 'notes' | 'cachedValues' | 'counts'> = {
     cells: edits.length,
     cachedValues: true,
     formulas: edits.filter((e) => e.cell.formula).length,
@@ -413,6 +423,11 @@ export async function writeWorkbook(
     if (notes.length) base.notes = notes
   }
   let output = await pending.write()
+  if (opts.fill) {
+    const { bytes, counts } = await fillNewWorkbook(output)
+    output = Buffer.from(bytes)
+    if (counts) base.counts = counts
+  }
   if (opts.finish) output = Buffer.from(await opts.finish(output))
   await writeChecked(outputPath, output)
   // the formulas this batch wrote are checked with the engine, for the report only

@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect } from 'vitest'
+import { withoutFormulaValues } from '../src/formats/xlsx-save-operations'
 import { run } from './helpers'
 
 /** ref → { value, formula? } of one worksheet part, shared and inline strings resolved */
@@ -42,7 +43,13 @@ export async function book(dir: string, rows: unknown[][]): Promise<string> {
   writeFileSync(table, JSON.stringify(rows))
   const out = join(dir, 'book.xlsx')
   expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
+  await withoutStoredResults(out)
   return out
+}
+
+/** The formulas without the values `create` gives them, as a changed workbook has them. */
+export async function withoutStoredResults(path: string): Promise<void> {
+  writeFileSync(path, await withoutFormulaValues(readFileSync(path)))
 }
 
 export async function part(path: string, name: string): Promise<string> {

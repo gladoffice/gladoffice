@@ -15,12 +15,13 @@ use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
 
 use super::convert_formula::{FormulaSource, excel_formula};
+use super::csv_import::escape_cell_text;
 use super::memory_files::{self as fs, File};
 use super::xls_arrays::{self, ArrayRange};
 use crate::SidecarError;
 use crate::convert::{cell_xml, convert_to_xlsx};
 use crate::xlsx_package::{
-    STYLES_XML, SheetSpec, cell_reference, escape_xml, worksheet_document, write_package,
+    STYLES_XML, SheetSpec, cell_reference, worksheet_document, write_package,
 };
 
 const OLE2: [u8; 8] = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
@@ -166,7 +167,7 @@ impl FormulaElements {
                     Some(_) => return None,
                     None => String::new(),
                 };
-                let formula = escape_xml(&excel_formula(self.source, &text)?);
+                let formula = escape_cell_text(&excel_formula(self.source, &text)?);
                 Some((position, format!("<f{array}>{formula}</f>")))
             })
             .collect()

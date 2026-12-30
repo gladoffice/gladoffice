@@ -293,7 +293,7 @@ async function writeSheet<W>(
   input: SheetInput,
   output: string,
   out: string | undefined,
-  write: (xlsx: string, converted: boolean) => Promise<W>,
+  write: (xlsx: string, opts: { converted: boolean; fill: boolean }) => Promise<W>,
   info?: DocInfo,
 ): Promise<{ written: W; gladsheet?: Record<string, unknown> }> {
   const form =
@@ -303,12 +303,12 @@ async function writeSheet<W>(
         ? outputForm(out, output)
         : undefined
   // a .gladsheet's values (its cache sidecar) are not Excel's: every xlsx written from one
-  // keeps none, whatever the ops (spreadsheet.md, Conversions)
+  // keeps none, whatever the ops (spreadsheet.md, Conversions), and gets the engine's
   const converted = input.gladsheet !== undefined
-  if (!form) return { written: await write(output, converted) }
+  if (!form) return { written: await write(output, { converted, fill: converted }) }
   return withTempDir(async (dir) => {
     const xlsx = join(dir, 'workbook.xlsx')
-    const written = await write(xlsx, converted)
+    const written = await write(xlsx, { converted, fill: false })
     const gladsheet = await writeGladsheet(output, readInput(xlsx), {
       form,
       previous: input.gladsheet?.files,
@@ -382,12 +382,12 @@ async function applyOps(
     input,
     output,
     flagString(args, 'out'),
-    (target, converted) =>
+    (target, opts) =>
       writeWorkbook(pkg, r.edits, target, {
         plan: r.sheetPlan,
         structuralOps: r.structuralOps,
         gateway: r.gateway,
-        converted,
+        ...opts,
         // setDocumentInfo: its fields over the Info the file had (doc-info.ts), in the same
         // single write as the cells (spreadsheet.md, Conversions)
         ...(info ? { finish: (bytes) => withInfoPatch(bytes, 'xlsx', info, source) } : {}),
@@ -405,6 +405,7 @@ async function applyOps(
         ...detail,
         formulas: w.formulas,
         cached_values: w.cachedValues,
+        ...w.counts,
         ...(gladsheet ? { gladsheet } : {}),
         ...(held ? { info: held } : {}),
       },
@@ -578,7 +579,7 @@ async function applyCells(
     input,
     output,
     flagString(args, 'out'),
-    (target, converted) => writeWorkbook(source, edits, target, { converted }),
+    (target, opts) => writeWorkbook(source, edits, target, opts),
   )
   return {
     summary: `wrote ${r.cells} cells to ${basename(output)}`,
@@ -587,6 +588,7 @@ async function applyCells(
       cells: r.cells,
       formulas: r.formulas,
       cached_values: r.cachedValues,
+      ...r.counts,
       ...(gladsheet ? { gladsheet } : {}),
     },
     ...writeWarnings(r),

@@ -444,6 +444,14 @@ sheets` and the agent skill point to. `ironcalc_base` was kept unvendored on 202
     and 2026-11-25; since the owner decision of 2026-12-02 it is vendored (next bullet), so
     each of these can now be fixed in the vendored crate, one owner-approved edit at a time.
 
+- **Escapes in formula text:** a formula is an `ST_Xstring` as cell text is, so it carries the
+  same `_xHHHH_` escapes (ECMA-376 §22.4.2.4): `="_x0041_"` is stored as `"_x005F_x0041_"`, as
+  Excel stores it. The readers decode a cell's `<f>` (a shared formula's followers expand from
+  the decoded master) and every writer encodes it, the converted workbooks included. IronCalc
+  reads the stored text as it is, so its result of such a formula is not used. Tests:
+  `formula_text_decodes_its_escapes`, `converted_formulas_and_text_keep_a_literal_escape`
+  (xlsx-engine), `formula-escapes.test.ts` (xlsx-gateway).
+
 - **Formula functions the headless engine adds (owner approval 2026-11-18, vendored by owner
   decision 2026-12-02):** two engines compute formulas, the editor's grid engine (Univer)
   and the headless engine (IronCalc compiled to WebAssembly, `packages/xlsx-wasm`), which
@@ -636,8 +644,8 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     stored value may read an array on another one): `sheet read` and CSV `convert` show the values the file
     stores, leave a formula without one empty, and warn even when every formula in reach has
     a stored value (it may be stale); `sheet apply`, `create` and `convert` to .xlsx follow
-    Formula results in the saved file like every workbook (no engine value written; a
-    changed workbook's formulas lose their values, fullCalcOnLoad set; the CLI says Excel
+    Formula results in the saved file like every workbook (no engine value written, in a new
+    workbook either; a changed workbook's formulas lose their values, fullCalcOnLoad set; the CLI says Excel
     recalculates on open only when the written workbook part has the flag, and warns
     otherwise); formulas-to-values, sorting by a formula column and a pivot over
     formulas reject that op alone in an array workbook, so best-effort mode applies the
@@ -2391,7 +2399,17 @@ whose target names no part refuses`.
     Windows is an owner item (TODO.md).
   - **Readers without a formula engine** (previews, openpyxl or pandas reading values)
     see no value for the formulas of a changed workbook until a spreadsheet application
-    saves it again. This is the accepted cost.
+    saves it again. This is the accepted cost, except for a new workbook.
+  - **A new CLI workbook has the engine's values** (decision 2026-12-05). A workbook `create`
+    makes, and an .xlsx that `convert` or `sheet apply book.gladsheet --out book.xlsx` makes from another format, has no
+    value Excel computed; each formula without one gets the local engine's (`fillNewWorkbook`,
+    the values a PDF export shows), in memory before the one write. `fullCalcOnLoad` stays set.
+    What the engine cannot compute stays without a value, never with a wrong one, and so does all
+    that rests on it: a function it lacks (also inside `IFERROR`), a circle, a formula with an `_xHHHH_`
+    escape, and every formula of a workbook with array formulas or with such an escape in a text. `NOW`, `RAND` and the like keep
+    the value of that moment until the file is recalculated. The report counts both:
+    `engine_values` and `formulas_without_value`. An existing workbook gets none. Tests:
+    `a new workbook leaves what the engine cannot compute without a value`.
   - **Former spills come from the original sheet (round 12):** the array and data-table
     ranges are read from each worksheet as it was before the save, mapped through the
     batch's row and column inserts, removals and moves, and applied by the one removal
@@ -2489,9 +2507,9 @@ dynamic-array anchor when the formula does not spill`;
 without a value and sets fullCalcOnLoad`, `a style-only apply keeps every stored value`,
     `a manual-calculation workbook gets the manual_calculation note`, `a column width or a row height keeps every stored value`, `hiding a row leaves every formula without a stored value`, `an apply to a workbook with SpreadsheetML on a prefix refuses, naming the part`, `a mis-cased worksheet entry never keeps a stale
 value on apply` (the CLI's writer finds parts by their exact names and refuses such a
-    file unchanged), `an ODS converted to xlsx keeps no converted value`, `a gladsheet with a
-stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-once.test.ts`)
-    `an apply writes the destination once`, `sheet apply with a cell and document properties writes the destination once`, `create --header writes the destination once`; a style-only `sheet apply book.gladsheet --out book.xlsx` is checked in `a gladsheet with a stale cache sidecar converts without values`; (`apps/sheets/tests/bridge-engine.test.ts`) a Save As with nothing edited, in `a workbook opened from another format saves without its converted values`;
+    file unchanged), `an ODS converted to xlsx has the engine's value, not its own`, `a gladsheet with a
+stale cache sidecar converts with the engine's values`; (`packages/cli/tests/xlsx-write-once.test.ts`)
+    `an apply writes the destination once`, `sheet apply with a cell and document properties writes the destination once`, `create --header writes the destination once`; a style-only `sheet apply book.gladsheet --out book.xlsx` is checked in `a gladsheet with a stale cache sidecar converts with the engine's values`; (`apps/sheets/tests/bridge-engine.test.ts`) a Save As with nothing edited, in `a workbook opened from another format saves without its converted values`;
     (`packages/platform/tests/xml-tag.test.ts`) the tag reader's own tests.
   - **Excel still recalculates:** every edited save already sets
     `<calcPr fullCalcOnLoad="1">` and drops the calculation chain: the part the

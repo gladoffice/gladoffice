@@ -960,6 +960,13 @@ fn write_shared_strings(writer: &mut impl Write, texts: &[&str]) -> Result<(), S
     Ok(())
 }
 
+/// Text of a converted cell or formula, written as `push_cell_text` writes it.
+pub(crate) fn escape_cell_text(text: &str) -> String {
+    let mut out = Vec::with_capacity(text.len());
+    push_cell_text(&mut out, text);
+    String::from_utf8(out).expect("built from a str")
+}
+
 /// Cell text as XML character data with the OOXML escapes (`encodeXlsxEscapes`):
 /// characters XML cannot hold become `_xHHHH_`, and a literal `_xHHHH_` keeps its
 /// underscore as `_x005F_`.

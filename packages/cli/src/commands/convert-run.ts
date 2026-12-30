@@ -404,11 +404,12 @@ async function fromGladsheet(
       xlsx = await (await import('@gladoffice/ooxml-repair')).dropMacros(xlsx, { asDocument: true })
     // the cache sidecar's values may predate the cells: the xlsx keeps none (spreadsheet.md,
     // Conversions)
-    const w = await writeComputed(xlsx, output, { converted: true })
+    const w = await writeComputed(xlsx, output, { converted: true, fill: true })
     for (const note of w.notes ?? []) ctx.warn(note)
     return {
       detail: {
         cached_values: w.cachedValues,
+        ...w.counts,
         ...(to === 'xlsx' && macros ? { macros_removed: true } : {}),
         ...(w.warning ? { warning: w.warning } : {}),
       },
@@ -587,7 +588,7 @@ async function produce(
   if (lost.length)
     ctx.warn({ code: 'legacy_sheet_loss', message: `The XLSX copy omits: ${lost.join(', ')}.` })
   const macros = hasLegacyMacros(source)
-  return { detail: { sheets: r.sheets, ...(macros ? { macros_removed: true } : {}) } }
+  return { detail: { ...r, ...(macros ? { macros_removed: true } : {}) } }
 }
 
 /** MusicXML and MIDI both ways; what the conversion dropped or approximated is detail.report. */

@@ -250,7 +250,7 @@ async function createXlsx(
   let r: Awaited<ReturnType<typeof writeWorkbook>>
   const notes: { code: string; message: string }[] = []
   if (!header) {
-    r = await writeWorkbook(base, edits, output, { plan })
+    r = await writeWorkbook(base, edits, output, { plan, fill: true })
     notes.push(...(r.notes ?? []))
   } else {
     // the header pass reads the table's workbook from a temporary copy, so the output is
@@ -267,6 +267,7 @@ async function createXlsx(
         plan: dsl.sheetPlan,
         structuralOps: dsl.structuralOps,
         gateway: dsl.gateway,
+        fill: true,
       })
       // a note both passes give is not repeated
       notes.push(...(made.notes ?? []))
@@ -277,6 +278,7 @@ async function createXlsx(
       )
       return {
         ...made,
+        ...(w.counts ? { counts: w.counts } : {}),
         warning: made.warning ?? w.warning,
         formulaError: made.formulaError ?? w.formulaError,
       }
@@ -291,6 +293,7 @@ async function createXlsx(
     cells: csv?.cells ?? r.cells,
     formulas: r.formulas,
     cached_values: r.cachedValues,
+    ...r.counts,
   }
 }
 
