@@ -373,6 +373,139 @@ describe('a PivotTable laid out anew', () => {
   })
 })
 
+describe('a PivotTable with a column field', () => {
+  const addAt = async (targetCell: string, columnField: string | string[] = 'Rep') => {
+    const { ok } = await f.runOps([
+      {
+        op: 'add_pivot',
+        sheetId: 'data',
+        sourceRange: 'A1:C5',
+        targetCell,
+        rowFields: ['Region'],
+        columnField,
+        values: [{ field: 'Sales', agg: 'sum' }],
+      },
+    ] as never)
+    expect(ok).toBe(true)
+    await settle()
+    f.select(targetCell)
+    messages.length = 0
+  }
+  /** the saved PivotTable in the place of the new one, as after the file is opened again */
+  const reopen = async () => {
+    const { parts } = await f.saved()
+    const path = 'xl/pivotTables/pivotTable2.xml'
+    const cachePath = 'xl/pivotCache/pivotCacheDefinition2.xml'
+    const definition = parsePivotDefinition(parts[path]!, parts[cachePath]!)
+    const { outputRef, name } = definition
+    f.state.editJournal.pivotAdds.length = 0
+    f.state.pivotDefinitions.set(path, definition)
+    const pivotTables = [{ path, cachePath, outputRef, name }]
+    Object.assign(f.state.file.sheets[0]!, { pivotTables, pivotRanges: [] })
+  }
+  const total = 'Grand Total'
+  const CAPTIONS = ['Sum of Sales', 'Rep', null, null, null, null]
+  const WHOLE = [
+    CAPTIONS,
+    ['Region', 'Ann', 'Bob', 'Cy', total, null],
+    ['East', 1, 2, null, 3, null],
+    ['West', 4, null, 8, 12, null],
+    [total, 5, 2, 8, 15, null],
+    Array(6).fill(null),
+  ]
+
+  it.each(['new', "the file's"])(
+    'is filtered by a slicer of either field and shown whole again: %s',
+    async (whose) => {
+      await addAt('J1')
+      if (whose !== 'new') await reopen()
+      expect(cells('J1:O6')).toEqual(WHOLE)
+      const region = slicer()
+      handleSlicerToggle(ctx, region.id, region.members[0]!.member)
+      expect(messages.at(-1)).toBe(t('appSlicerApplied', { name: 'Region' }))
+      expect(cells('J1:O5')).toEqual([
+        WHOLE[0],
+        WHOLE[1],
+        WHOLE[3],
+        [total, 4, null, 8, 12, null],
+        Array(6).fill(null),
+      ])
+      handleSlicerToggle(ctx, region.id, region.members[0]!.member)
+      expect(cells('J1:O6')).toEqual(WHOLE)
+      messages.length = 0
+      const rep = slicer()
+      expect(rep.fieldName).toBe('Rep')
+      handleSlicerToggle(ctx, rep.id, rep.members[0]!.member)
+      expect(cells('J1:O5')).toEqual([
+        CAPTIONS,
+        ['Region', 'Bob', 'Cy', total, null, null],
+        ['East', 2, null, 2, null, null],
+        ['West', null, 8, 8, null, null],
+        [total, 2, 8, 10, null, null],
+      ])
+      expect(sheetPivots(f.state, 'data').at(-1)!.outputRef).toBe('J1:M5')
+      // the harness saves over the file it opened, which has no PivotTable
+      if (whose !== 'new') return
+      const { parts } = await f.saved()
+      const file = parsePivotDefinition(
+        parts['xl/pivotTables/pivotTable2.xml']!,
+        parts['xl/pivotCache/pivotCacheDefinition2.xml']!,
+      )
+      expect([file.outputRef, file.firstDataRow]).toEqual(['J1:M5', 2])
+      expect(file.colLines.map(({ t: kind, members }) => [kind, ...members])).toEqual([
+        ['data', 1],
+        ['data', 2],
+        ['grand', 0],
+      ])
+    },
+  )
+
+  it.each(['new', "the file's"])(
+    'takes a new member at Refresh, unless a cell beside it is in use: %s',
+    async (whose) => {
+      await addAt('J1')
+      if (whose !== 'new') await reopen()
+      f.worksheet.getRange('A5:C5').setValues([['West', 'Dan', 9]])
+      // beside the captions, where the PivotTable itself writes nothing
+      f.worksheet.getRange('O1').setValue('mine')
+      const before = cells('J1:O6')
+      expect(handleRefreshPivot(ctx)).toBe(t('appPivotGrowConflict'))
+      expect(cells('J1:O6')).toEqual(before)
+      f.worksheet.getRange('O1').setValue({ v: null })
+      expect(handleRefreshPivot(ctx)).toBeNull()
+      expect(cells('J1:O5')).toEqual([
+        CAPTIONS,
+        ['Region', 'Ann', 'Bob', 'Cy', 'Dan', total],
+        ['East', 1, 2, null, null, 3],
+        ['West', 4, null, null, 9, 13],
+        [total, 5, 2, null, 9, 16],
+      ])
+    },
+  )
+
+  it('keeps the message with two of them', async () => {
+    f.worksheet.getRange('D1:D5').setValues([['Year'], [1], [1], [2], [2]])
+    const { ok } = await f.runOps([
+      {
+        op: 'add_pivot',
+        sheetId: 'data',
+        sourceRange: 'A1:D5',
+        targetCell: 'J1',
+        rowFields: ['Region'],
+        columnField: ['Year', 'Rep'],
+        values: [{ field: 'Sales', agg: 'sum' }],
+      },
+    ] as never)
+    expect(ok).toBe(true)
+    f.select('J1')
+    const before = cells('J1:R8')
+    const { id, members } = slicer()
+    handleSlicerToggle(ctx, id, members[0]!.member)
+    expect(messages.at(-1)).toBe(t('appPivotGrowUnsupported'))
+    expect(cells('J1:R8')).toEqual(before)
+  })
+})
+
 it('Refresh All leaves out a PivotTable whose sheet was deleted', async () => {
   await f.runOps([
     {

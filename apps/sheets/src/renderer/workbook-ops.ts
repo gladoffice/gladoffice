@@ -490,7 +490,7 @@ export function applyAiPivotAdd(
       relayout.cachePath,
       targetSheetId,
       newOutputRef,
-      additionPayload,
+      { relayout: additionPayload },
     )
     // The old in-memory definition is stale: after deletion, refresh/slicers
     // are disabled for it until save-and-reopen; saving reopens the session and
@@ -589,11 +589,14 @@ export function applyGrownPivotOutput(
   oldBounds: { startRow: number; startColumn: number; endRow: number; endColumn: number },
 ): string {
   const labelCols = Math.max(1, grown.rowFields.length)
-  if (grown.firstDataRow !== 1 || grown.firstDataCol !== labelCols) {
+  const { colFields } = grown
+  // one column field has a row above the header, with the value's and the field's captions
+  const captionRows = colFields.length === 1 && colFields[0] !== -2 ? 1 : 0
+  if (grown.firstDataRow !== captionRows + 1 || grown.firstDataCol !== labelCols) {
     throw new Error(t('appPivotGrowUnsupported'))
   }
   const width = labelCols + (data[0]?.length ?? 0)
-  const height = 1 + data.length
+  const height = captionRows + 1 + data.length
 
   const newEndRow = oldBounds.startRow + height - 1
   const newEndColumn = oldBounds.startColumn + width - 1
@@ -655,6 +658,10 @@ export function applyGrownPivotOutput(
   })
 
   const at = { row: oldBounds.startRow, column: oldBounds.startColumn }
+  if (captionRows) {
+    const [captions] = target.getRange(at.row, at.column, 1, labelCols + 1).getRawValues()
+    block.unshift(headerRow.map((_, column) => (captions?.[column] ?? null) as string | null))
+  }
   replacePivotCells(target, oldBounds, at, block, 'appPivotGrowConflict')
 
   return (

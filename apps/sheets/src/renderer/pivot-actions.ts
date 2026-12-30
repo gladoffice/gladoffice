@@ -16,7 +16,10 @@ import {
   timelineSelection,
   type MonthKey,
 } from '@gladoffice/xlsx-gateway/domain/pivot-timeline'
-import { pivotWithDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
+import {
+  pivotRefreshLayout,
+  pivotWithDefinition,
+} from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
 import { journalSize, recordPivotCacheRefresh, recordPivotRefreshUpdate } from './edit-journal'
 import { t, type StringKey } from './i18n/locale'
@@ -141,15 +144,13 @@ function adoptPivotOutput(
     return
   }
   if (pivot.cachePath !== null) {
-    // On save, the pivotTableDefinition's location ref becomes the new area; OOXML
-    // write-back of rowItems/colItems, sharedItems and hidden entries is deferred:
-    // refreshOnLoad makes Excel rebuild them on open (see the pivot-engine TODO).
     recordPivotRefreshUpdate(
       state.editJournal,
       pivot.path,
       pivot.cachePath,
       sheetMeta.id,
       newOutputRef,
+      { layout: pivotRefreshLayout(definition) },
     )
     recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
   }

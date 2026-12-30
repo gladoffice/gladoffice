@@ -97,7 +97,7 @@ function aggregate(subtotal: string, values: readonly SourceCell[]): number | nu
     case 'countNums':
       return numbers.length
     case 'sum':
-      return numbers.reduce((total, value) => total + value, 0)
+      return numbers.length === 0 ? null : numbers.reduce((total, value) => total + value, 0)
     case 'average':
       return numbers.length === 0 ? null : numbers.reduce((t, v) => t + v, 0) / numbers.length
     case 'max':
@@ -553,11 +553,8 @@ export interface PivotGrowth {
 ///  - compact/outline layouts (data lines not pinning every level) and
 ///    layouts containing blank lines.
 ///
-/// TODO(OOXML persistence): growth happens only on the in-memory definition;
-/// on save we rely on refreshOnLoad so Excel rebuilds the cache and
-/// rowItems/colItems, while the location ref expansion is written back
-/// separately by PivotRefreshUpdate. Full write-back of sharedItems +
-/// rowItems is left for later.
+/// Growth happens only on the in-memory definition; the save writes the members and the lines
+/// into the file's parts (glad/pivot-patch.ts), and refreshOnLoad has Excel rebuild the records.
 export function growPivotDefinition(
   definition: PivotDefinition,
   sourceValues: readonly (readonly SourceCell[])[],

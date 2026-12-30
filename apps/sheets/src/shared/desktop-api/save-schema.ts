@@ -663,6 +663,38 @@ export const workbookPivotAddSchema = z
   })
   .strict()
 
+const pivotLinesSchema = z
+  .array(
+    z
+      .object({
+        t: z.string(),
+        members: z.array(z.number().int().nullable()).readonly(),
+        depth: z.number().int(),
+        dataField: z.number().int(),
+      })
+      .strict(),
+  )
+  .readonly()
+const pivotRefreshLayoutSchema = z
+  .object({
+    members: z
+      .array(
+        z
+          .object({
+            field: z.number().int().nonnegative(),
+            items: z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])).readonly(),
+            shown: z
+              .array(z.object({ x: z.number().int().nullable(), hidden: z.boolean() }).strict())
+              .readonly(),
+          })
+          .strict(),
+      )
+      .readonly(),
+    rowLines: pivotLinesSchema,
+    colLines: pivotLinesSchema,
+  })
+  .strict()
+
 /// Holds the shapes and Excel's own limits, no counts: it is the app's own data for its own
 /// worker, and a count refused here would leave the person unable to save (spreadsheet.md, Limits).
 export const workbookSaveRequestSchema = z
@@ -716,6 +748,7 @@ export const workbookSaveRequestSchema = z
           cachePath: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
           sheetId: z.string().min(1),
           newOutputRef: z.string().min(3).max(64),
+          layout: pivotRefreshLayoutSchema.optional(),
           relayout: workbookPivotAddSchema.optional(),
         })
         .strict(),

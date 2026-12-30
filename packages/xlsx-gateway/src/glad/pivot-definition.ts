@@ -5,8 +5,41 @@
 import { formatPivotFormula, parsePivotFormula } from '../domain/pivot-formula'
 import { defaultDataFieldCaption } from '../domain/pivot-value-modes'
 import type { PivotAddition, PivotAddRowLine, PivotArea } from '../gateway/xlsx-pivot-add'
-import type { PivotDefinition, PivotLayoutLine } from '../gateway/xlsx-pivot'
+import type {
+  PivotDefinition,
+  PivotFieldItem,
+  PivotLayoutLine,
+  PivotSharedItem,
+} from '../gateway/xlsx-pivot'
 import { areaText } from './move-references'
+
+/** What a refresh or a slicer can change in a definition: the members of the fields laid out, which
+ *  of them are shown, and the lines. */
+export interface PivotRefreshLayout {
+  readonly members: readonly {
+    readonly field: number
+    readonly items: readonly PivotSharedItem[]
+    readonly shown: readonly PivotFieldItem[]
+  }[]
+  readonly rowLines: readonly PivotLayoutLine[]
+  readonly colLines: readonly PivotLayoutLine[]
+}
+
+export function pivotRefreshLayout(definition: PivotDefinition): PivotRefreshLayout {
+  const { rowFields, colFields, pageFields, rowLines, colLines } = definition
+  const laidOut = new Set([...rowFields, ...colFields, ...pageFields.map(({ field }) => field)])
+  return {
+    members: [...laidOut]
+      .filter((field) => field >= 0)
+      .map((field) => ({
+        field,
+        items: definition.fields[field]!.sharedItems,
+        shown: definition.fieldItems[field]!,
+      })),
+    rowLines,
+    colLines,
+  }
+}
 
 type NewPivot = Omit<PivotAddition, 'worksheetPath' | 'sourceSheetName'>
 

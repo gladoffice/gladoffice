@@ -201,6 +201,7 @@ export async function planWorkbookChanges(
     cachePath: update.cachePath,
     sheetName: resolveSheetName(update.sheetId),
     newOutputRef: update.newOutputRef,
+    layout: update.layout,
     ...(update.relayout === undefined
       ? {}
       : {
