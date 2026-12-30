@@ -250,6 +250,10 @@ export default {
   midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
   midiRefused: 'The browser did not allow MIDI devices.',
   midiNone: 'No MIDI keyboard is connected.',
+  recordTake: 'Record',
+  recordTakeTooltip: 'Play along on the MIDI keyboard and write what you play',
+  recordGrid: 'Snap to',
+  takeSkipped: '{count} notes were left out: a tuplet is in the way.',
   // transpose
   transpose: '조옮김',
   transposeTooltip: '곡 전체 또는 선택 영역을 조옮김합니다',

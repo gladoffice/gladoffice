@@ -4,7 +4,7 @@ import { addChordNote, type EditResult } from './entry'
 import { isTextField } from './zoom'
 
 type Note = { type: 'on' | 'off'; pitch: number; vel: number }
-type Listener = (note: Note & { time: number }, held: boolean) => boolean
+export type Listener = (note: Note & { time: number }, held: boolean) => boolean
 
 export function parseMidi(data: Uint8Array): Note | null {
   if (data.length !== 3) return null

@@ -13,7 +13,12 @@
   import { BPM_RANGE } from '@gladoffice/music-core'
   import { LIBRARY_ICON } from './music-library-icon'
   import { MP3_EXPORT_ENABLED, type AudioFormat } from './audio-formats'
-  import type { MetronomeSettings } from './metronome'
+  import {
+    readRecordGrid,
+    writeRecordGrid,
+    type MetronomeSettings,
+    type RecordGrid,
+  } from './metronome'
   import type { ChordPreview } from './suggest'
   import type { MusicController } from './controller.svelte'
   import type { Player } from './player.svelte'
@@ -109,6 +114,7 @@
    * File's own rows (docs/spec/music.md, Editor wiring), each with its `data-command`; the
    * command search lists the Export submenu's rows from here (docs/spec/command-search.md).
    */
+  let recordGrid = $state(readRecordGrid())
   /** the File row, whose editor the command search reads */
   let row = $state<HTMLElement>()
   // Record melody (docs/spec/music/hum.md): shown where a microphone can be opened (checked
@@ -417,6 +423,33 @@
         ><rect class="filled" x="4" y="4" width="8" height="8" /></svg
       >
     </button>
+    {#if controller.midiKeyboard}
+      <button
+        type="button"
+        class="music-tool gladoffice-tool-button"
+        aria-pressed={controller.recording}
+        aria-label={t('recordTake')}
+        data-command="music.recordTake"
+        title={t('recordTakeTooltip')}
+        disabled={!editable || controller.readOnly || controller.lockedElsewhere}
+        onclick={() => (controller.recording = !controller.recording)}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><circle class="filled" cx="8" cy="8" r="4.5" /></svg
+        >
+      </button>
+      <LazySelect
+        aria-label={t('recordGrid')}
+        data-command="music.recordGrid"
+        title={t('recordGrid')}
+        value={String(recordGrid)}
+        options={['8', '16', '32'].map((value) => ({ value, label: `1/${value}` }))}
+        onchange={(event) => {
+          recordGrid = Number(event.currentTarget.value) as RecordGrid
+          writeRecordGrid(recordGrid)
+        }}
+      />
+    {/if}
     <button
       type="button"
       class="music-tool gladoffice-tool-button"

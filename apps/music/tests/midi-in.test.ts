@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flushSync } from 'svelte'
-import { expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { newScore } from '@gladoffice/music-core'
 import { Player } from '../src/player.svelte'
 import { open, setupEditor, unmountAll } from './editor-open'
@@ -189,6 +189,78 @@ it('a background tab, text field, dialog, read-only song or melody take blocks e
   keys.play(0x90, 67)
   expect(notes()[1]?.pitch).toBe(67)
   player.dispose()
+})
+
+describe('Record', () => {
+  async function take() {
+    const { keys } = devices()
+    const player = new Player()
+    const at = { now: 0 as number | null }
+    vi.spyOn(player, 'play').mockImplementation(async () => void (player.playing = true))
+    vi.spyOn(player, 'positionAt').mockImplementation(() => at.now)
+    const ui = await song(player)
+    await ui.press()
+    const record = () => flushSync(() => ui.button('Record').click())
+    /** a key from one time of the song to another; its length is measured by the events */
+    const play = (pitch: number, start: number | null) => {
+      at.now = start
+      keys.play(0x90, pitch, 127)
+      keys.play(0x80, pitch)
+    }
+    const { bpm } = ui.controller.doc.global
+    return { ...ui, player, record, play, beat: 60 / bpm }
+  }
+
+  it('counts in, writes the take as one undo step and restores the metronome', async () => {
+    const { player, record, play, beat, notes, controller, key, button } = await take()
+    record()
+    expect(player.metronome).toEqual({ on: true, countIn: 1 })
+    expect(button('Record').getAttribute('aria-pressed')).toBe('true')
+    // before any sound, and in the count-in
+    play(50, null)
+    play(52, -beat)
+    play(60, 0.02)
+    play(64, beat)
+    expect(controller.canUndo).toBe(false)
+    record()
+    expect(player.playing).toBe(false)
+    expect(player.metronome).toEqual({ on: false, countIn: 0 })
+    const pitches = () => (notes() ?? []).flatMap((n) => (n.pitch === null ? [] : [n.pitch]))
+    expect(pitches()).toEqual([60, 64])
+    key('z', { ctrlKey: true })
+    expect(pitches()).toEqual([])
+    expect(controller.canUndo).toBe(false)
+    player.dispose()
+  })
+
+  it('Escape, another song and nothing played write nothing', async () => {
+    const { player, record, play, controller } = await take()
+    record()
+    play(60, 0)
+    flushSync(() =>
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })),
+    )
+    expect(controller.recording).toBe(false)
+    record()
+    record()
+    expect(controller.canUndo).toBe(false)
+    record()
+    play(60, 0)
+    flushSync(() => controller.replace(newScore()))
+    expect(controller.recording).toBe(false)
+    expect(controller.canUndo).toBe(false)
+    player.dispose()
+  })
+
+  it('stopping playback ends the take and keeps it', async () => {
+    const { player, record, play, notes, controller } = await take()
+    record()
+    play(67, 0)
+    flushSync(() => player.stop())
+    expect(controller.recording).toBe(false)
+    expect(notes()[0]?.pitch).toBe(67)
+    player.dispose()
+  })
 })
 
 it('parses only note messages on any channel and normalizes velocity', async () => {

@@ -65,6 +65,10 @@ export class MusicController {
   track = $state('')
   pianoRoll = $state(false)
   midiKeyboard = $state(false)
+  /** a take from the MIDI keyboard runs */
+  recording = $state(false)
+  /** one more with every other document: a take of the one before is dropped */
+  opened = 0
   issues = $derived.by<Issue[]>(() => checkScore(this.doc))
   /** bumps on every change, for the views that depend on the score */
   revision = $state(0)
@@ -219,6 +223,7 @@ export class MusicController {
     this.selection = null
     this.pianoRoll = false
     this.midiKeyboard = false
+    this.opened++
     this.track = notesTracks(doc)[0]?.id ?? ''
     // another document: none of its tracks is one held before
     this.trackSerials.clear()

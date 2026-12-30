@@ -16,6 +16,15 @@ export interface MetronomeSettings {
 const ON_KEY = 'gladoffice.music.metronome'
 const COUNT_IN_KEY = 'gladoffice.music.countIn'
 
+const GRID_KEY = 'gladoffice.music.recordGrid'
+/** what a recorded take snaps to: eighths, 16ths or 32nds */
+export type RecordGrid = 8 | 16 | 32
+export const readRecordGrid = (): RecordGrid => {
+  const grid = Number(readLocalPref(GRID_KEY))
+  return grid === 8 || grid === 32 ? grid : 16
+}
+export const writeRecordGrid = (grid: RecordGrid) => writeLocalPref(GRID_KEY, String(grid))
+
 export function readMetronome(): MetronomeSettings {
   const count = Number(readLocalPref(COUNT_IN_KEY))
   return { on: readLocalPref(ON_KEY) === 'on', countIn: count === 1 || count === 2 ? count : 0 }

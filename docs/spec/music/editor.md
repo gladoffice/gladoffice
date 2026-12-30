@@ -959,6 +959,26 @@ Tests in `apps/music/tests/midi-in.test.ts` include
 `an input plugged in later is heard`, `refusal says so and turns the toggle off` and
 `turning it off or closing the song stops listening`.
 
+### Recording
+
+While the MIDI keyboard is on, **Record** follows Stop, with the grid the take snaps to
+(1/8, 1/16 or 1/32, kept in this browser). It plays the song from the selected bar, or from
+the start, with the metronome and at least one bar of count-in; the stored metronome choice
+does not change, and Loop goes off. Record again, Pause, Stop or the song's end writes the
+take as one undo step into the edited track and voice, beside the notes already there.
+Escape drops it, as does opening another song.
+
+A key's place is what was heard when it was pressed: the event's own time against the audio
+output's, never a frame's. `takeNotes` (`@gladoffice/music-core/record-take`) follows tempo
+changes, snaps starts and lengths to the grid (at least one step), joins keys pressed within
+35 ms into a chord and writes a repeated bar once, from its last pass. A note in the last half
+step of the count-in belongs to the first beat. A held note ends where the written bars stop
+following one another. Notes that a tuplet refuses are left out and counted in the status bar.
+There is no guess of triplets, and the assistant and CLI have `addNotesAt` for the same result.
+
+Tests: `packages/music-core/tests/record-take.test.ts` and `Record` in
+`apps/music/tests/midi-in.test.ts`.
+
 ### Piano roll
 
 Every song opens on staves. Piano roll loads on first use and shares the notes track,

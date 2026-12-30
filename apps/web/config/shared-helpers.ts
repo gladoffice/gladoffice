@@ -420,7 +420,7 @@ export const codeLayer =
  * and MIDI keyboard (docs/spec/music/editor.md) join it on use.
  */
 export const musicNoteValues =
-  /\/(?:apps\/music\/src\/(?:Transpose\.svelte|midi-in\.ts|roll\/(?:PianoRoll\.svelte|roll\.ts)|reference\/(?:ReferenceStrip\.svelte|recording\.ts))|packages\/music-core\/src\/ops\/stretch\.ts)(?:\?|$)/
+  /\/(?:apps\/music\/src\/(?:Transpose\.svelte|MidiInput\.svelte|midi-in\.ts|roll\/(?:PianoRoll\.svelte|roll\.ts)|reference\/(?:ReferenceStrip\.svelte|recording\.ts))|packages\/music-core\/src\/ops\/stretch\.ts)(?:\?|$)/
 
 /**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the

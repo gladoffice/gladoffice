@@ -4,7 +4,7 @@
   import { letterKey } from '@gladoffice/ui/letter-key'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
-  import { getAbortSignal, onDestroy, tick, untrack } from 'svelte'
+  import { onDestroy, tick, untrack } from 'svelte'
   import {
     BPM_RANGE,
     PRESETS,
@@ -1223,34 +1223,14 @@
     if (chord && event?.pitch != null) run(addChordNote(controller.doc, track(), at, pitch))
     else write(at, pitch)
   }
-  $effect(() => {
-    midiNotice = null
-    if (!controller.midiKeyboard) return
-    const signal = getAbortSignal()
-    message = null
-    void import('./midi-in').then(
-      async ({ openMidi, stepEntry }) => {
-        if (signal.aborted) return
-        const hear = stepEntry(controller, () => player.front, cursor, write, run)
-        try {
-          const input = await openMidi(hear, (connected) => {
-            if (!signal.aborted) midiNotice = connected ? null : { key: 'midiNone' }
-          })
-          if (signal.aborted) input.close()
-          else signal.addEventListener('abort', input.close)
-        } catch {
-          if (signal.aborted) return
-          controller.midiKeyboard = false
-          message = { key: 'midiRefused' }
-        }
-      },
-      (error) => {
-        if (signal.aborted) return
+  const midi = lazyPart(() => import('./MidiInput.svelte'))
+  const midiInput = $derived(
+    controller.midiKeyboard &&
+      midi.need((error) => {
         controller.midiKeyboard = false
-        message = { key: 'editRefused', error }
-      },
-    )
-  })
+        lateFailed(error)
+      }),
+  )
   const pianoKeyInfo = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
 </script>
 
@@ -1451,6 +1431,22 @@
       {lang}
     />
   </div>
+  {#if midiInput}
+    {@const MidiInput = midiInput}
+    <MidiInput
+      {controller}
+      {player}
+      voice={inputVoice}
+      {cursor}
+      {write}
+      {run}
+      {apply}
+      {sound}
+      stopLoop={() => looping && toggleLoop()}
+      say={(next) => (message = next)}
+      bind:notice={midiNotice}
+    />
+  {/if}
   {#if piano}
     <PianoKeyboard
       keyInfo={pianoKeyInfo}

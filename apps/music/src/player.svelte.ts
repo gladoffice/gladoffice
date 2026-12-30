@@ -420,6 +420,22 @@ export class Player {
     return Math.min(at, playback.end / sr)
   }
 
+  /**
+   * Seconds into the score heard at `time`, on the clock of DOM events: before the start
+   * while the count-in plays, null before anything is scheduled. The output's own delay is
+   * counted.
+   */
+  positionAt(time: number): number | null {
+    const { playback, context } = this
+    if (!playback || !context) return null
+    const { contextTime, performanceTime } = context.getOutputTimestamp()
+    // both are 0 until the output runs
+    const heard = performanceTime
+      ? contextTime! + (time - performanceTime) / 1000
+      : context.currentTime + (time - performance.now()) / 1000
+    return playback.from / playback.track.sampleRate + heard - playback.at
+  }
+
   async play(from?: number): Promise<void> {
     if (this.disposed || typeof AudioContext === 'undefined') return
     const request = ++this.playRequest

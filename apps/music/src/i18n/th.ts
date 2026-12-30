@@ -247,6 +247,10 @@ export default {
   midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
   midiRefused: 'The browser did not allow MIDI devices.',
   midiNone: 'No MIDI keyboard is connected.',
+  recordTake: 'Record',
+  recordTakeTooltip: 'Play along on the MIDI keyboard and write what you play',
+  recordGrid: 'Snap to',
+  takeSkipped: '{count} notes were left out: a tuplet is in the way.',
   // transpose
   transpose: 'ทรานสโพส',
   transposeTooltip: 'ทรานสโพสทั้งเพลงหรือส่วนที่เลือก',
