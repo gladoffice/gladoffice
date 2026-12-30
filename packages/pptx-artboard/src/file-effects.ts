@@ -24,7 +24,11 @@ const isNearest = (a: SlideAnimation) => {
  * The id is of what the effect is: a page pasted into another deck finds no other effect there. */
 export function remember(effects: FileEffects, file: SlideAnimation, read: ElementAnimation): void {
   if (!file.presetXml && !isNearest(file)) return
-  const text = canonical(file)
+  // the numbers of shapes and nodes say where it was, not what it is
+  const text = canonical({ ...file, spid: 0 }).replace(
+    /(\b(?:id|spid|grpId|tn val)=\\?")\d+/g,
+    '$1',
+  )
   const id = `${fnv1a(text).toString(36)}-${text.length.toString(36)}`
   read.pptxPreset = `${read.pptxPreset ?? ''}#${id}`
   effects.known[id] = { file, read: structuredClone(read) }
