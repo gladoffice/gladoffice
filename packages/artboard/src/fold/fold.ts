@@ -13,7 +13,16 @@ const ROLL_MM = 3
 const GATE_MM = 1
 
 export type PanelName =
-  'cover' | 'cover-left' | 'cover-right' | 'back' | 'flap' | 'outside' | 'inside' | 'opening'
+  | 'cover'
+  | 'cover-left'
+  | 'cover-right'
+  | 'cover-top'
+  | 'cover-bottom'
+  | 'back'
+  | 'flap'
+  | 'outside'
+  | 'inside'
+  | 'opening'
 
 interface Box {
   x: number
@@ -64,7 +73,7 @@ type Named = Pick<FoldPanel, 'name' | 'number' | 'turned'>
  * the reader's side of the stack or its back by the count, so an even one has its back cover
  * outside and an odd one inside; a cross fold's upper row lies behind the lower one.
  */
-function panelNames(fold: PageFold, count: number): Named[][] {
+function panelNames(fold: PageFold, count: number, rtl: boolean): Named[][] {
   const numbered = (name: PanelName, n = count): Named[] =>
     Array.from({ length: n }, (_, i) => ({ name, number: i + 1 }))
   const inside = fold.side === 'inside'
@@ -91,8 +100,15 @@ function panelNames(fold: PageFold, count: number): Named[][] {
   if (fold.type === 'half') return [[{ name: 'back' }, { name: 'cover' }]]
   if (fold.type === 'roll') return [[{ name: 'flap' }, { name: 'back' }, { name: 'cover' }]]
   // laid flat with the outside up, the flap on the left closes over the right half
-  if (fold.type === 'gate')
-    return [[{ name: 'cover-right' }, { name: 'back' }, { name: 'cover-left' }]]
+  if (fold.type === 'gate') {
+    const halves: [PanelName, PanelName] =
+      fold.direction === 'horizontal'
+        ? ['cover-bottom', 'cover-top']
+        : rtl
+          ? ['cover-left', 'cover-right']
+          : ['cover-right', 'cover-left']
+    return [[{ name: halves[0] }, { name: 'back' }, { name: halves[1] }]]
+  }
   const row = numbered('outside')
   row[count - 1] = { name: 'cover' }
   if (count % 2 === 0) row[0] = { name: 'back' }
@@ -112,7 +128,7 @@ export function layoutFold(
   const sizes = panelWidths(fold, length, mm)
   // turned over, the sheet's far edge comes first
   if (fold.side === 'inside') sizes.reverse()
-  const rows = panelNames(fold, sizes.length)
+  const rows = panelNames(fold, sizes.length, rtl)
   const starts = sizes.map((_, i) => sizes.slice(0, i).reduce((a, b) => a + b, 0))
   const mirror = (x: number, w: number) => (rtl ? width - x - w : x)
   const panels = rows.flatMap((row, r) =>
@@ -157,8 +173,12 @@ export function onSide(fold: PageFold, inside: boolean): PageFold {
   return inside ? { ...rest, side: 'inside' } : rest
 }
 
-/** Folds every page, outside and inside in turn, or none (`null`); in place. */
+/**
+ * Folds every page, outside and inside in turn, or none (`null`); in place. A folded document
+ * says it is a design: without a kind, two landscape pages count as a deck.
+ */
 export function foldDocument(doc: ArtboardDocument, fold: PageFold | null): void {
+  if (fold) doc.kind = 'design'
   doc.pages.forEach((page, i) => {
     if (fold) page.fold = onSide(fold, i % 2 === 1)
     else delete page.fold

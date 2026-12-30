@@ -21,6 +21,8 @@
       cover: () => t('Cover|leaflet'),
       'cover-left': () => t('Cover, left half'),
       'cover-right': () => t('Cover, right half'),
+      'cover-top': () => t('Cover, top half'),
+      'cover-bottom': () => t('Cover, bottom half'),
       back: () => t('Back cover'),
       flap: () => t('Inside flap'),
       outside: () => t('Outside {n}', { n }),

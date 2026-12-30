@@ -61,6 +61,27 @@ describe('setFold (docs/spec/leaflets.md, Agents)', () => {
     expect(describeDesign(leaflet()).pages[0]).not.toHaveProperty('panels')
   })
 
+  it('the answer outlives the edit, and its boxes end with the page', () => {
+    const folded = apply(leaflet(), [{ op: 'setFold', type: 'half', panels: [2, 1] }]).doc
+    const { records } = apply(folded, [{ op: 'setFold', page: 0, type: null }])
+    expect(() => JSON.stringify(records)).not.toThrow()
+    const { doc } = apply(leaflet(), [{ op: 'setFold', type: 'half' }])
+    const [a, b] = describeDesign(doc).pages[0]!.panels as { x: number; width: number }[]
+    expect([a!.x + a!.width, b!.x + b!.width]).toEqual([b!.x, 1123])
+  })
+
+  it('a folded document stays a design when it grows, and a copy keeps its side', () => {
+    const one = createDocument({ name: 'Leaflet', width: 1123, height: 794 })
+    delete one.kind
+    const { doc } = apply(one, [
+      { op: 'setFold', type: 'roll' },
+      { op: 'addPage' },
+      { op: 'addPage', duplicate: 0, after: 0 },
+    ])
+    expect(doc.kind).toBe('design')
+    expect(doc.pages.map((p) => p.fold?.side)).toEqual([undefined, undefined, 'inside'])
+  })
+
   it('refuses other kinds, a wrong number of panels and a side without a page', () => {
     const deck = leaflet()
     deck.kind = 'deck'

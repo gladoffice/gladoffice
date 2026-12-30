@@ -317,6 +317,8 @@ describe('exportPdf', () => {
     expect(pdfPageGeometry(doc('deck'), 1920, 1080).pictureScale).toBe(2)
     expect(pdfPageGeometry(doc('design'), 794, 1123).pictureScale).toBe(3)
     // a long page stays within the canvas limits, and never below what it had before
+    // with print marks the paper beside the page counts towards the PDF's longest side
+    expect(pdfPageGeometry(doc('design'), 19200, 1000, 2, 57).ptPerPx * 19200).toBeCloseTo(14343, 6)
     const long = pdfPageGeometry(doc('site'), 1440, 15000)
     expect(15000 * long.pictureScale).toBeLessThanOrEqual(32767)
     expect(long.pictureScale).toBeGreaterThanOrEqual(2)

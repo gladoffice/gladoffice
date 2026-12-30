@@ -3361,6 +3361,8 @@ export default {
   'Cover|leaflet': 'Cover',
   'Cover, left half': 'Cover, left half',
   'Cover, right half': 'Cover, right half',
+  'Cover, top half': 'Cover, top half',
+  'Cover, bottom half': 'Cover, bottom half',
   'Back cover': 'Back cover',
   'Inside flap': 'Inside flap',
   'Outside {n}': 'Outside {n}',

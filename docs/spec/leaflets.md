@@ -30,7 +30,7 @@ outside turned over, so its widths are mirrored: the narrow flap is on the left 
 right inside. A design in a right-to-left language mirrors both sides, since it opens the other way.
 
 Names, on the outside of a left-to-right sheet from the left: `half` back cover, cover; `roll` inside
-flap, back cover, cover; `gate` cover (right half), back cover, cover (left half); `z` and
+flap, back cover, cover; `gate` cover (right half), back cover, cover (left half), with horizontal lines bottom and top; `z` and
 `accordion` outside 1…, cover. The panel at the other end of an accordion is the back cover, on the
 outside with an even number of panels and on the inside with an odd one (a Z fold's back cover is
 the last panel of its inside). `cross`: the lower row as an accordion; the upper row is what shows
@@ -66,6 +66,11 @@ CLI: `convert x.glad --to pdf --marks`; MCP: `marks` of `convert`; the app's exp
 panels?, page?, side? }`; `type: null` removes it. Without `page` it sets every page, as the dialog.
 It answers with each page's panels, and a read lists them beside the page's `fold`: name, box and
 safe box, so an agent places text by panel. Other document kinds refuse it.
+
+## Templates
+
+A leaflet template carries `fold` on both its pages, `outside` then `inside`, at the sheet's flat
+size. Text keeps inside the panels' safe boxes; a picture may cross a fold on purpose.
 
 ## Not included
 

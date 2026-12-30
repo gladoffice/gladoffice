@@ -761,7 +761,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (op.name !== undefined) page.name = op.name
       setPageSemantics(page, resolveKind(doc), op)
       const at = op.after === undefined ? doc.pages.length : pageIndex(doc, op.after) + 1
-      foldAfter(page, doc.pages[at - 1])
+      if (!source) foldAfter(page, doc.pages[at - 1])
       doc.pages.splice(at, 0, page)
       return {
         op: op.op,

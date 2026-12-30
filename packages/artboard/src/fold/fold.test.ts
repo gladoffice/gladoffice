@@ -32,6 +32,17 @@ describe('folded leaflets (docs/spec/leaflets.md)', () => {
     expect(left + middle + right).toBeCloseTo(297, 1)
   })
 
+  it('a gate fold names the halves of the cover by where they close', () => {
+    expect(names(lay({ type: 'gate' }))).toEqual(['cover-right', 'back', 'cover-left'])
+    // right to left the panels run from the right edge, which still closes over the left half
+    expect(names(lay({ type: 'gate' }, true))).toEqual(['cover-left', 'back', 'cover-right'])
+    expect(names(lay({ type: 'gate', direction: 'horizontal' }))).toEqual([
+      'cover-bottom',
+      'back',
+      'cover-top',
+    ])
+  })
+
   it("a Z fold's back cover is on the inside, a four-panel accordion's on the outside", () => {
     expect(names(lay({ type: 'half' }))).toEqual(['back', 'cover'])
     expect(names(lay({ type: 'z' }))).toEqual(['outside1', 'outside2', 'cover'])

@@ -30,11 +30,13 @@
   }
 
   function turn(direction: string) {
+    if (direction === (fold!.direction ?? 'vertical')) return
     const { direction: _direction, ...rest } = fold!
     onChange(direction === 'horizontal' ? { ...rest, direction } : rest)
   }
 
   function count(n: number) {
+    if (n === (fold!.panels?.length ?? defaultPanels(fold!.type))) return
     const { panels: _panels, ...rest } = fold!
     onChange(
       n === defaultPanels(rest.type)

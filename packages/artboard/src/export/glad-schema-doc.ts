@@ -7,6 +7,7 @@
  */
 import { DESIGN_ITEMS, SCHEME_ROLES } from '../types'
 import { DECOR_ITEMS } from '../types-style'
+import { PANEL_COUNTS } from '../fold/check'
 import { FOLD_TYPES } from '../types-fold'
 import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
@@ -399,15 +400,29 @@ export const PAGE_VALUES: Record<string, Schema> = {
   responsive,
   flyThrough: FLY_THROUGH,
   // the first field above minor 0 (docs/spec/leaflets.md, File)
-  fold: obj(
-    {
-      type: oneOf(FOLD_TYPES),
-      direction: { const: 'horizontal' },
-      panels: list({ type: 'number', exclusiveMinimum: 0 }, { minItems: 2, maxItems: 12 }),
-      side: { const: 'inside' },
-    },
-    ['type'],
-  ),
+  fold: {
+    ...obj(
+      {
+        type: oneOf(FOLD_TYPES),
+        direction: { const: 'horizontal' },
+        panels: list({ type: 'number', exclusiveMinimum: 0 }),
+        side: { const: 'inside' },
+      },
+      ['type'],
+    ),
+    allOf: FOLD_TYPES.map((type) => ({
+      if: { properties: { type: { const: type } } },
+      then: {
+        properties: {
+          panels: {
+            type: 'array',
+            minItems: PANEL_COUNTS[type][0],
+            maxItems: PANEL_COUNTS[type][1],
+          },
+        },
+      },
+    })),
+  },
   post: obj(
     {
       date: pattern(/^\d{4}-\d{2}-\d{2}$/),

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A design as a folded leaflet (docs/spec/leaflets.md, Agents): the `setFold` op and what a
 // read lists of a folded page.
+import { current, isDraft } from 'immer'
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
 import { resolveKind } from '../export/html/kind'
@@ -49,11 +50,12 @@ export function foldSummary(doc: ArtboardDocument, page: Page) {
   const box = (b: { x: number; y: number; width: number; height: number }) => ({
     x: Math.round(b.x),
     y: Math.round(b.y),
-    width: Math.round(b.width),
-    height: Math.round(b.height),
+    // from the rounded edges, so neighbours still meet and the last one ends with the page
+    width: Math.round(b.x + b.width) - Math.round(b.x),
+    height: Math.round(b.y + b.height) - Math.round(b.y),
   })
   return {
-    fold: page.fold,
+    fold: isDraft(page.fold) ? current(page.fold) : page.fold,
     panels: layout.panels.map(({ name, number, safe, turned, ...at }) => ({
       name: number ? `${name} ${number}` : name,
       ...box(at),
@@ -77,8 +79,10 @@ export function applyFoldOp(doc: ArtboardDocument, op: SetFold): OpRecord {
   if (op.page === undefined) foldDocument(doc, fold)
   else {
     const page = doc.pages[pageIndex(doc, op.page)]!
-    if (fold) page.fold = onSide(fold, op.side === 'inside')
-    else delete page.fold
+    if (fold) {
+      page.fold = onSide(fold, op.side === 'inside')
+      doc.kind = 'design'
+    } else delete page.fold
   }
   return {
     op: op.op,
