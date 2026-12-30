@@ -7,6 +7,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
 import { editor, fallbackFileApis, featureSvgAndVideo, openFile, repoRoot } from './helpers'
+import { cell } from './sheets-helpers'
+import { selection } from './sheets-nightly-helpers'
 
 test.use({ trace: 'off' })
 
@@ -164,11 +166,14 @@ test("a hidden tab's editor runs almost no animation frames", async ({ page, bro
   const unselected = await pixels()
   await grid.click({ position: { x: box.width / 2, y: box.height / 2 } })
   await expect.poll(pixels).not.toBe(unselected)
+  const typedIn = await selection(sheets)
   const before = await pixels()
   await page.keyboard.type('Back')
   await page.keyboard.press('Enter')
   // back on the cell, so that only its text differs
   await page.keyboard.press('ArrowUp')
+  await expect.poll(() => selection(sheets)).toBe(typedIn)
+  expect(await cell(sheets, typedIn)).toBe('Back')
   await expect.poll(pixels).not.toBe(before)
 })
 

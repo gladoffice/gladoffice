@@ -4,7 +4,7 @@
   "apps/docs/src/renderer/styles.css": 10004,
   "apps/docs/tests/pagination.test.ts": 5660,
   "apps/music/src/MusicEditor.svelte": 1607,
-  "apps/music/src/ScoreView.svelte": 1343,
+  "apps/music/src/ScoreView.svelte": 1337,
   "apps/music/src/music.css": 1068,
   "apps/pdf/src/engine/text/commands/EditTextCommand.ts": 1317,
   "apps/pdf/src/engine/text/commands/editTextHelpers.ts": 1727,

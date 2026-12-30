@@ -989,7 +989,7 @@
     }
     const place = (at: number, moved: number, ms: number) => {
       const next = cursorAt(drawn, arrangement, at)
-      glide = glides(cursor, next, moved) ? ms : 0
+      glide = glides(cursor, next, moved, ms) ? ms : 0
       cursor = next
     }
     return followCursor(() => player.position(), place)

@@ -320,6 +320,7 @@ test('the active tab scrolls into view in a full strip without moving the page',
     )
   await expect.poll(inView).toBe(true)
   // a vertical mouse wheel over the tabs scrolls them: the strip shows no scrollbar
+  await expect(strip).toHaveCSS('scrollbar-width', 'none')
   await strip.evaluate((el) => (el.scrollLeft = 0))
   await strip.hover({ position: { x: 100, y: 20 } })
   // the wheel's listener comes after the first paint

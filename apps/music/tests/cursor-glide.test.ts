@@ -8,26 +8,26 @@ import { glides } from '../src/score-hit'
 const at = (system: number, x: number) => ({ system, x, top: 0, height: 40 })
 
 it('a playing cursor glides forward on its system and jumps on a loop wrap, a seek back or a new system', () => {
-  expect(glides(at(0, 100), at(0, 112), 0.1)).toBe(true)
+  expect(glides(at(0, 100), at(0, 112), 0.1, 100)).toBe(true)
   // a count-in: placed where it stands
-  expect(glides(at(0, 100), at(0, 100), 0.1)).toBe(true)
+  expect(glides(at(0, 100), at(0, 100), 0.1, 100)).toBe(true)
   // a loop's wrap or a seek back on the same system
-  expect(glides(at(0, 300), at(0, 40), 0.1)).toBe(false)
+  expect(glides(at(0, 300), at(0, 40), 0.1, 100)).toBe(false)
   // the next system, or one before it
-  expect(glides(at(0, 600), at(1, 20), 0.1)).toBe(false)
-  expect(glides(at(2, 20), at(1, 500), 0.1)).toBe(false)
+  expect(glides(at(0, 600), at(1, 20), 0.1, 100)).toBe(false)
+  expect(glides(at(2, 20), at(1, 500), 0.1, 100)).toBe(false)
   // shown or hidden
-  expect(glides(null, at(0, 10), 0.1)).toBe(false)
-  expect(glides(at(0, 10), null, 0.1)).toBe(false)
+  expect(glides(null, at(0, 10), 0.1, 100)).toBe(false)
+  expect(glides(at(0, 10), null, 0.1, 100)).toBe(false)
 })
 
 it('a seek or the return to a rested tab jumps even further right on the same system', () => {
   // the first place after the loop stopped
-  expect(glides(at(0, 100), at(0, 300), NaN)).toBe(false)
+  expect(glides(at(0, 100), at(0, 300), NaN, 100)).toBe(false)
   // back to a repeat's first pass, drawn further right
-  expect(glides(at(0, 100), at(0, 300), -8)).toBe(false)
-  // ahead by some beats
-  expect(glides(at(0, 100), at(0, 300), 3)).toBe(false)
+  expect(glides(at(0, 100), at(0, 300), -8, 100)).toBe(false)
+  // ahead by half a second
+  expect(glides(at(0, 100), at(0, 300), 0.5, 100)).toBe(false)
 })
 
 afterEach(() => vi.unstubAllGlobals())
@@ -50,6 +50,7 @@ it('at 24 frames a second each glide lasts until the next place', () => {
     expect(place.moved).toBeCloseTo(0.125)
   }
   const count = places.length
+  expect(count).toBe(8)
   stop()
   next(5000)
   expect(places).toHaveLength(count)
