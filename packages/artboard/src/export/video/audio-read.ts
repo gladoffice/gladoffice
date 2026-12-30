@@ -26,6 +26,8 @@ interface ReadOptions {
   synth?(s: AudioSynth, rate: number): Float32Array[] | Promise<Float32Array[]>
   /** whether a video clip's file carries a sound track (its container read, nothing decoded) */
   hasSound?(src: string): Promise<boolean>
+  /** s a file's sound starts after its picture: `decode` leaves that time out */
+  soundStart?(src: string): Promise<number>
 }
 
 /**
@@ -66,8 +68,15 @@ export async function readSources(
         } else {
           const d = await options.decode(s.src)
           // surround is mixed down as the preview's player does it: the centre has the speech
-          const channels = d.channels.length > 2 ? remap(d.channels, 2) : d.channels
+          let channels = d.channels.length > 2 ? remap(d.channels, 2) : d.channels
           if (!channels.length) throw new Error('no audio')
+          const late = Math.round(((await options.soundStart?.(s.src)) ?? 0) * d.sampleRate)
+          if (late)
+            channels = channels.map((c) => {
+              const padded = new Float32Array(late + c.length)
+              padded.set(c, late)
+              return padded
+            })
           const from = d.sampleRate * rate
           sources.set(key, from === RATE ? channels : resample(channels, from, RATE))
         }

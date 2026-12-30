@@ -36,7 +36,7 @@ import { planAudio, type PlannedSound } from './audio-plan'
 import { RATE, framesIn, sourceKey, type AudioJob } from './audio-mix'
 import { readSources, type Decoded } from './audio-read'
 import { dataUrlBytes } from '@gladoffice/platform/base64'
-import { probeSound } from '../../media/probe'
+import { probeSound, probeSoundStart } from '../../media/probe'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
 import type { ExportChoice } from './animated-image'
 import { filmJob } from './look'
@@ -149,6 +149,7 @@ async function audioJob(
       (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),
     // a clip whose sound track the browser cannot decode is named in the notice
     hasSound: probeSound,
+    soundStart: probeSoundStart,
   })
   const playing = sounds.filter((s) => sources.has(sourceKey(s)))
   if (!playing.length) return { job: null, skipped }
