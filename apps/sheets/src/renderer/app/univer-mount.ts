@@ -416,7 +416,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const validationDatesDisposable = installValidationDates(runtime, date1904)
   provideRegionPaste(runtime, date1904, setMessage)
   const errorAlignDisposable = installErrorValueAlignment(runtime)
-  const removeFormulaEngine = installFormulaEngine(runtime, lazyWorkbookRef, setMessage)
+  const removeFormulaEngine = installFormulaEngine(runtime, lazyWorkbookRef)
   const lineMovesDisposable = installLineMoves(runtime, lazyWorkbookRef)
   refuseTablePaste(runtime, lazyWorkbookRef, setMessage)
   // Renaming a sheet to a case variant of itself is not a duplicate.

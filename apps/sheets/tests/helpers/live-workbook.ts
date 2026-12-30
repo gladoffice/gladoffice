@@ -49,7 +49,7 @@ import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
 import { installUntouchedEdit } from '../../src/renderer/untouched-edit'
 import { handleSave } from '../../src/renderer/save-actions'
 import { disposeUniver } from '../../src/renderer/univer-dispose'
-import { onCalculationModeChange, watchEdits } from '../../src/renderer/calc-options'
+import { onCalculationModeChange } from '../../src/renderer/calc-options'
 import { readSheetRangeMapped } from '../../src/renderer/univer-sync'
 import {
   installJournalSuppressionUndoFilter,
@@ -144,12 +144,11 @@ export async function liveWorkbook(
   )
   injector.add([ISheetClipboardService, { useValue: clipboard as never }])
   installFormulaGates(gates)
-  watchEdits(runtime)
   onCalculationModeChange(runtime, () => {})
   installFormulaStreamHold(runtime)
   installCachedValueFallbackInterceptor(runtime, lazy)
   installNumberFormatFix(runtime, () => false)
-  installFormulaEngine(runtime, lazy, setMessage)
+  installFormulaEngine(runtime, lazy)
   installFormatRules(runtime)
   installLineMoves(runtime, lazy)
   installHeldFormulas(runtime, lazy)
@@ -222,12 +221,7 @@ export async function liveWorkbook(
   await whileLoading?.(runtime)
   goOn()
   await vi.waitFor(() => {
-    const { formulaMode, flags, closure } = lazy.current!
-    // a workbook over 50,000 cells stays in the file: open once its formulas are looked at
-    const isOpen = formulaMode
-      ? flags.preloadComplete
-      : /^(active|unavailable)$/.test(closure.status)
-    if (!isOpen) throw new Error('still loading')
+    if (!lazy.current?.flags.preloadComplete) throw new Error('still loading')
   }, 20_000)
 
   /** Until the engine has been quiet for a moment: past the hold after the load (1 s) too. */

@@ -16,7 +16,7 @@ import { isManualCalculation } from '../calc-options'
 import { requestFullRecalcAfterStream } from '../formula-stream-hold'
 import { resolveDefaultRowHeightPt } from './load'
 import { holdFormulas } from './lazy-window'
-import { askedFormulas, calculateAgain, storeFormulaText } from './recalc'
+import { storeFormulaText } from './recalc'
 import { SIDECAR_RANGE_CELL_LIMIT, recordHyperlinks, captureSheetFileState } from './range-loading'
 import {
   recordRowStyleKeys,
@@ -239,11 +239,7 @@ async function preloadEntireWorkbookInner(
   if (lazyWorkbookRef.current === state) {
     state.flags.preloadComplete = true
     for (const { id } of state.file.sheets) shareRows(runtime, state, id)
-    if (!isManualCalculation(runtime)) {
-      if (state.formulaMode) requestFullRecalcAfterStream()
-      // the grid has their cells now
-      else calculateAgain(runtime, askedFormulas(state))
-    }
+    if (state.formulaMode && !isManualCalculation(runtime)) requestFullRecalcAfterStream()
     setMessage(t('appFullyLoaded'))
   }
 }
