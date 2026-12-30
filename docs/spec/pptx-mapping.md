@@ -186,7 +186,8 @@ That drops overrides equal to the base and merges runs.
 | Math                         | `rawXml` (E/types.ts:171)                                                          | a picture, or a line of the `text`     | (c) approx, below.                                                                                                                                       |
 
 A link on some of the words is a link of those words, never of their box (`a link on a word is not a
-link of its element`).
+link of its element`). One that all the words share is changed and removed on the words (`the link of
+all the words of a text box is changed and removed on them`).
 
 PowerPoint keeps a picture of a box with an equation beside the box itself, in its
 `mc:Fallback`. A box with nothing but an equation is a shape filled with that picture; one
