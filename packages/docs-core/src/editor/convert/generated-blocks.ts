@@ -3,6 +3,8 @@
 import {
   RUN_GROUP_FIELD_RE,
   firstElement,
+  ownUnits,
+  withKeptUnits,
   mergePPrFormat,
   mergeRPrModel,
   parseLazyMediaUrl,
@@ -37,6 +39,14 @@ import { unitsFormat } from '../para-units'
 /** what a list item with an outline level of its own is written with: 10 for body text */
 const itemOutline = (level: unknown): { outlineOnly?: true; level?: number } =>
   typeof level === 'number' ? { outlineOnly: true, level: level || 10 } : {}
+
+/** the tracked change of a format with the characters and lines the old one had */
+function withOldUnits(change: string, { format, rawPPr }: Block): string {
+  const { old = {}, ...rest } = JSON.parse(change) as { old?: Record<string, unknown> }
+  const was = (old.format ?? old) as Record<string, unknown>
+  const units = withKeptUnits({ ...was, ...unitsFormat(was) }, ownUnits(format, rawPPr))
+  return JSON.stringify({ ...rest, old: old.format ? { ...old, format: units } : units })
+}
 
 /**
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
@@ -76,6 +86,7 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
   if (!structureSame) {
     const sectPr = firstElement(original.rawPPr, 'w:sectPr')
     if (sectPr) generated.sectPr = sectPr
+    generated.format = withKeptUnits(generated.format, ownUnits(original.format, original.rawPPr))
     return
   }
   let rawPPr = formatSame
@@ -93,7 +104,7 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     // the file's own record keeps its bytes
     generated.pPrChange !== JSON.stringify(original.pPrChangeInfo)
   ) {
-    rawPPr = setPPrChange(rawPPr, generated.pPrChange)
+    rawPPr = setPPrChange(rawPPr, withOldUnits(generated.pPrChange, original))
   }
   generated.rawPPr = withMarks(rawPPr, generated)
 }

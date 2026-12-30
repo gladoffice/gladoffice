@@ -62,6 +62,7 @@ import {
   sameSpacing,
   spacingLinesXml,
   withKeptUnits,
+  withZeroUnits,
 } from './glad/line-units'
 import { editedParagraph, withoutSymbolFont } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
@@ -1813,8 +1814,9 @@ interface PPrChild {
 /** w:spacing element for a ParaFormat ('' when nothing is set) — shared by body and table-cell paragraphs */
 function paraSpacingXml(format: ParaFormat): string {
   const attrs: string[] = []
-  if (format.spaceBefore && format.spaceBefore > 0) {
-    attrs.push(`w:before="${Math.round(format.spaceBefore)}"`)
+  // a side set to no lines writes its zero, or the twips of a style would win
+  if (format.spaceBefore ? format.spaceBefore > 0 : format.spacingLines?.before === 0) {
+    attrs.push(`w:before="${Math.round(format.spaceBefore ?? 0)}"`)
   }
   // explicit "0" must be written back: a bare literal would not override a
   // style-chain autospacing (Word resolves the attributes independently)
@@ -2483,6 +2485,9 @@ export function mergePPrFormat(
     return sorted.length > 0 ? `<w:pPr>${sorted.map((c) => c.xml).join('')}</w:pPr>` : ''
   }
   const inner = rawPPr.slice(open.length, rawPPr.length - '</w:pPr>'.length)
+  for (const child of fresh)
+    if (original && (child.name === 'w:spacing' || child.name === 'w:ind'))
+      child.xml = withZeroUnits(child.xml, firstElement(rawPPr, child.name))
   // build set of managed tags for this format (base + conditional)
   const managedTags = new Set(FORMAT_MANAGED_TAGS)
   if (format?.tabStops !== undefined) managedTags.add('w:tabs')

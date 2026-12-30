@@ -19,7 +19,7 @@ export { holdsParagraphs } from './inline-sdt'
 export { drawingRunImage, hfDrawingImage } from './drawing-images'
 export { isAnchorRun } from './hf-picture-lines'
 export { emptyFieldLabel } from './field-code'
-export { lineUnitTwips } from './line-units'
+export { lineUnitTwips, ownUnits, withKeptUnits } from './line-units'
 export { LINKED_PICTURE_PLACEHOLDER } from './linked-picture'
 export { displayMathAlign } from './math'
 export {

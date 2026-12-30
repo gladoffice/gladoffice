@@ -170,6 +170,88 @@ describe('indents in characters and spacing in lines through the editor', () => 
     expect(xml).not.toContain('w:pPrChange')
   })
 
+  const UNITS =
+    '<w:spacing w:before="240" w:beforeLines="100"/><w:ind w:firstLine="440" w:firstLineChars="200"/>'
+  const text = (s: string) => `<w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>${s}</w:t></w:r>`
+  const withUnits = `<w:p><w:pPr>${UNITS}</w:pPr>${text('units')}</w:p>`
+  async function edited(bodyXml: string, act: (editor: Editor) => void, stylesXml?: string) {
+    const parsed = await parseDocx(await buildDocx({ bodyXml, stylesXml }))
+    const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
+    const content = blocksToPmDoc(parsed.blocks) as never
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content,
+    })
+    editors.push(editor)
+    act(editor)
+    return (await saveAndReparse(editor, parsed)).internal.documentXml
+  }
+  /** attributes of the paragraph that holds `word` */
+  const set = (editor: Editor, word: string, attrs: Record<string, unknown>) =>
+    editor.state.doc.descendants((node, pos) => {
+      if (node.isTextblock && node.textContent === word)
+        editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, null, { ...node.attrs, ...attrs }))
+    })
+
+  it('a cell, a new outline level and a tracked change keep the characters and lines beside the edit', async () => {
+    const cell = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr><w:p>${text('first')}</w:p>${withUnits}</w:tc></w:tr></w:tbl><w:p/>`
+    const inCell = await edited(cell, (editor) =>
+      set(editor, 'first', { indentLeft: 440, paraUnits: { left: [200, 440] } }),
+    )
+    expect(inCell).toContain('w:leftChars="200"')
+    expect(inCell).toContain(UNITS)
+
+    const outlined = await edited(withUnits, (editor) =>
+      editor.commands.command(({ tr }) => {
+        const node = tr.doc.firstChild!
+        const { docHeading } = editor.schema.nodes
+        tr.setNodeMarkup(0, docHeading, { ...node.attrs, level: 1, outlineOnly: true })
+        return true
+      }),
+    )
+    expect(outlined).toContain('<w:outlineLvl w:val="0"/>')
+    for (const attr of ['w:firstLineChars="200"', 'w:beforeLines="100"'])
+      expect(outlined).toContain(attr)
+
+    const tracked = await edited(withUnits, (editor) => {
+      Object.assign(editor.storage.trackChanges, { enabled: true, author: 'Ann' })
+      set(editor, 'units', { align: 'center' })
+    })
+    const old = /<w:pPrChange.*?<\/w:pPrChange>/s.exec(tracked)![0]
+    for (const attr of ['w:firstLineChars="200"', 'w:beforeLines="100"'])
+      expect(old).toContain(attr)
+  })
+
+  it('a zero that takes away the units of a style stays with an edit of another side', async () => {
+    const stylesXml =
+      '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:before="240" w:beforeLines="100"/><w:ind w:firstLine="480" w:firstLineChars="200"/></w:pPr></w:style></w:styles>'
+    const zeros =
+      '<w:p><w:pPr><w:spacing w:before="120" w:beforeLines="0"/><w:ind w:firstLine="120" w:firstLineChars="0"/></w:pPr>' +
+      `${text('zero')}</w:p>`
+    const beside = await edited(
+      zeros,
+      (editor) => set(editor, 'zero', { indentRight: 300, spaceAfter: 60 }),
+      stylesXml,
+    )
+    expect(beside).toMatch(/<w:spacing [^>]*w:beforeLines="0"/)
+    expect(beside).toMatch(/<w:ind [^>]*w:firstLineChars="0"/)
+    const none = await edited(
+      `<w:p>${text('none')}</w:p>`,
+      (editor) => set(editor, 'none', { spaceBefore: 0, paraUnits: { before: [0, 0] } }),
+      stylesXml,
+    )
+    expect(none).toMatch(/<w:spacing [^>]*w:before="0"[^>]*w:beforeLines="0"/)
+  })
+
+  it('a left indent set in characters leaves the hanging characters of the file', async () => {
+    const xml = await edited(
+      `<w:p><w:pPr><w:ind w:leftChars="100" w:left="660" w:hangingChars="200" w:hanging="440"/></w:pPr>${text('hang')}</w:p>`,
+      (editor) => set(editor, 'hang', { indentLeft: 880, paraUnits: { left: [400, 880] } }),
+    )
+    expect(xml).toMatch(/<w:ind [^>]*w:leftChars="200"[^>]*w:hangingChars="200"/)
+  })
+
   it('characters on a spacing field and lines on an indent are refused', async () => {
     const { editor } = await openEditor()
     for (const bad of [{ spaceBefore: '2ch' }, { indentLeft: '1line' }, { spaceAfter: '-1line' }]) {

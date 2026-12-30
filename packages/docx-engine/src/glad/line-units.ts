@@ -38,6 +38,28 @@ export const sameChars = (edited: ParaFormat, original: ParaFormat): boolean =>
     (side) => (edited.charIndents![side] || 0) === (original.charIndents?.[side] || 0),
   )
 
+/** `xml`, a w:ind or w:spacing written anew, with the zeros of `raw` that take away a style's units */
+export function withZeroUnits(xml: string, raw: string | undefined): string {
+  const special = /w:(?:firstLine|hanging)Chars=/
+  const zeros = (raw?.match(/w:\w+(?:Chars|Lines)="0"/g) ?? []).filter((attr) => {
+    const name = attr.slice(0, -2)
+    return !xml.includes(name) && !(special.test(name) && special.test(xml))
+  })
+  return zeros.length ? xml.replace(/\/>$/, ` ${zeros.join(' ')}/>`) : xml
+}
+
+/** `format` with the units its own w:pPr holds alone, without those of its style */
+export function ownUnits(format: ParaFormat | undefined, rawPPr = ''): ParaFormat {
+  const own = rawPPr.replace(/<w:pPrChange.*$/s, '')
+  const lines = (name: string) => Number(new RegExp(`w:${name}Lines="(\\d+)"`).exec(own)?.[1] ?? 0)
+  const [before, after] = [lines('before'), lines('after')]
+  return {
+    ...format,
+    charIndents: format?.directCharIndents,
+    linesInForce: before || after ? { before, after } : undefined,
+  }
+}
+
 const SPACING = [
   'spaceBefore',
   'spaceAfter',
@@ -87,7 +109,7 @@ export function withKeptUnits(
     if (isLeftKept) chars.left ??= charIndents.left
     if (isFirstKept && chars.firstLine === undefined && chars.hanging === undefined) {
       chars.firstLine = charIndents.firstLine
-      if (isLeftKept) chars.hanging = charIndents.hanging
+      if (isLeftKept || chars.left) chars.hanging = charIndents.hanging
     }
   }
   out.charIndents = chars

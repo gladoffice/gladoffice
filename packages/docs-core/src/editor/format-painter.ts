@@ -32,6 +32,7 @@ const PAINTER_PARA_KEYS = [
   'indentFirstLine',
   'spaceBefore',
   'spaceAfter',
+  'paraUnits',
   'pageBreakBefore',
   'bidi',
   'autoSpace',

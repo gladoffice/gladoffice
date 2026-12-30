@@ -132,7 +132,7 @@ export function unitsFormat(
   if (holds('right', n('indentRight'))) chars.right = units.right![0]
   if (holds('firstLine', first)) chars.firstLine = units.firstLine![0]
   // with w:hangingChars Word leaves a w:left in twips out of account
-  if (hang && holds('hanging', hang) && (chars.left !== undefined || left === hang))
+  if (hang && holds('hanging', hang) && (chars.left || left === hang))
     chars.hanging = units.hanging![0]
   if (Object.keys(chars).length > 0) out.indentChars = chars
   const lines: NonNullable<ParaFormat['spacingLines']> = {}

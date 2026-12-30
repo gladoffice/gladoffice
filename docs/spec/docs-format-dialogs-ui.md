@@ -105,6 +105,8 @@ Acceptance criteria (test names):
 - `an op in characters and lines sizes the paragraph with Normal and the section grid`
 - `the Paragraph dialog sets spacing in lines and shows it in lines again`
 - `the Paragraph dialog sets indents in characters and shows them in characters again`
+- `a cell, a new outline level and a tracked change keep the characters and lines beside the edit`
+- `a zero that takes away the units of a style stays with an edit of another side`
 - `characters and lines show as Word writes them in Chinese, Japanese and Korean only`
 
 Each dialog captures the active editor and selection when opened. A changed
