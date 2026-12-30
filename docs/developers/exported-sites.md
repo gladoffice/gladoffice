@@ -41,6 +41,9 @@ Each element of the design is one HTML element with these attributes:
 - `data-name`: its layer name.
 - `class="artboard-el artboard-<type>"`.
 
+On a page with auto layout, a shape that is only the background of its frame becomes the frame's
+own background and has no element.
+
 A name can appear more than once. The id does not change when you export the design again, so
 use the id in your own CSS and scripts:
 

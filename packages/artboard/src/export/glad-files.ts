@@ -10,7 +10,7 @@
  * flat; only the file boundary changes. A file of a newer minor version opens with the
  * fields this version does not know dropped (docs/format/README.md, Versions and extensions).
  */
-import { opaqueElement } from './glad-unknown'
+import { isOpaque, opaqueElement } from './glad-unknown'
 import { fnv1a } from '../animation/random'
 import { ELEMENT_FIELDS } from './glad-fields'
 import { formatGladJson } from './glad-json'
@@ -102,6 +102,8 @@ export function nestApp(doc: Json): Json {
 /** an element that uses a field minor 1 brought, itself or inside it */
 const usesMinor1 = (el: unknown, depth = 0): boolean =>
   isObject(el) &&
+  // an unknown element's fields are its own, whatever their names
+  !isOpaque(el) &&
   depth <= 64 &&
   (el.diagram !== undefined ||
     el.diagramParts !== undefined ||
@@ -109,8 +111,16 @@ const usesMinor1 = (el: unknown, depth = 0): boolean =>
       (animation) => isObject(animation) && animation.pptxPreset !== undefined,
     ) ||
     (Array.isArray(el.children) && el.children.some((child) => usesMinor1(child, depth + 1))))
+/** a fly-through's own elements, also those its present kind does not show: the file has them */
+const flyThroughUsesMinor1 = (fly: unknown): boolean =>
+  isObject(fly) &&
+  [fly.decorations, fly.objects].some(
+    (list) => Array.isArray(list) && list.some((d) => isObject(d) && usesMinor1(d.element)),
+  )
 const pageUsesMinor1 = (page: unknown): boolean =>
-  isObject(page) && Array.isArray(page.elements) && page.elements.some((el) => usesMinor1(el))
+  isObject(page) &&
+  ((Array.isArray(page.elements) && page.elements.some((el) => usesMinor1(el))) ||
+    flyThroughUsesMinor1(page.flyThrough))
 
 /**
  * The lowest minor the file uses (docs/format/README.md, Versions and extensions). A field
@@ -118,6 +128,7 @@ const pageUsesMinor1 = (page: unknown): boolean =>
  */
 const minorOf = (doc: Json, pages: readonly unknown[]): number =>
   pages.some(pageUsesMinor1) ||
+  flyThroughUsesMinor1(doc.flyThrough) ||
   (Array.isArray(doc.masters) &&
     doc.masters.some((m) => isObject(m) && (m.copyOf !== undefined || pageUsesMinor1(m.page))))
     ? 1

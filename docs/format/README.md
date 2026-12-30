@@ -283,7 +283,8 @@ page to the one for `project.json`; each is generated from the reader's own tabl
 envelope; the strings inside follow the grammar the page gives. Each schema is published at
 `gladoffice.com/schema/<name>.json` (the current version) and pinned at
 `gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.1.json`, `gladmusic-2.1.json`,
-`gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.1.json`).
+`gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.1.json`). `glad-6.0.json` stays at its
+address with the schema of 6.1, which only adds fields.
 
 For an AI agent that makes files for a person to open, the shorter guide
 [gladoffice.com/agents.md](https://gladoffice.com/agents.md) (`apps/web/public/agents.md`)

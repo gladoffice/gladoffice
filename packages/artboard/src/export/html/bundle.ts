@@ -495,6 +495,7 @@ function* htmlFilesSteps(
       fonts,
       missingFonts: embedded.missing,
       assets: [...assets.keys()],
+      exact,
     }),
   )
   for (const [path, bytes] of assets) files.set(path, bytes)

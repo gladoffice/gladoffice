@@ -168,7 +168,7 @@ export function docsPages(data: DocsData): DocsPage[] {
 const titleUnit = (markdown: string) => /^# .+$/m.exec(markdown)?.[0].trim() ?? ''
 
 const textOf = (text: DocsPage['title'], ctx: RenderContext) =>
-  'key' in text ? ctx.s[text.key] : ctx.translate(text.unit).replace(/^# /, '')
+  'key' in text ? ctx.s[text.key] : ctx.translate(text.unit).replace(/^# /, '').replaceAll('`', '')
 /** The title of a page in a language. */
 export const pageTitle = (page: DocsPage, ctx: RenderContext) => textOf(page.title, ctx)
 /** The line under a page's title in a language. */
@@ -185,9 +185,9 @@ export function linkFor(from: string, lang: string) {
     const absolute = /^https?:\/\//.test(href)
     if (absolute) {
       const url = new URL(href)
-      return url.hostname === 'gladoffice.com'
-        ? { href: `${url.pathname}${url.hash}`, external: false }
-        : { href, external: true }
+      if (url.hostname !== 'gladoffice.com') return { href, external: true }
+      const own = /^\/docs\/(.+)$/.exec(url.pathname)?.[1]
+      return { href: `${own ? docsPathOf(own, lang) : url.pathname}${url.hash}`, external: false }
     }
     if (/^mailto:/.test(href)) return { href, external: false }
     const [pathPart, hash = ''] = href.split('#')

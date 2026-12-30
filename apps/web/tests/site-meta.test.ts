@@ -407,6 +407,7 @@ describe('.glad JSON Schema', () => {
   })
 
   it('the published schema files are the schema, each with its own address', () => {
+    expect(GLAD_SCHEMA_FILES).toContain('schema/glad-6.0.json')
     for (const file of GLAD_SCHEMA_FILES) {
       const published = JSON.parse(siteMetaFiles(SITE)[file]!)
       expect(published.$id).toBe(SITE + file)

@@ -173,6 +173,10 @@ describe('developer docs', () => {
     })
     expect(link('https://example.org/')).toEqual({ href: 'https://example.org/', external: true })
     expect(linkFor('docs/format/glad.md', 'de')('README.md').href).toBe('/de/docs/file-formats')
+    expect(
+      linkFor('docs/developers/architecture.md', 'de')('https://gladoffice.com/docs/ai-operations')
+        .href,
+    ).toBe('/de/docs/ai-operations')
     // another site opens in a new tab; raw HTML in a source is never rendered
     const html = renderMarkdown(
       '# T\n\n[x](https://example.org/) <b>y</b>\n\n<script>z</script>\n',

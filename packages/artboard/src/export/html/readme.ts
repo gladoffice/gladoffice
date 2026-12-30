@@ -24,6 +24,8 @@ interface ReadmeInput {
   /** the families the export does not carry */
   missingFonts?: string[]
   assets: string[]
+  /** exported at its exact size: auto layout does not reflow */
+  exact?: boolean
 }
 
 /**
@@ -60,6 +62,7 @@ export function buildReadme({
   fonts,
   missingFonts = [],
   assets,
+  exact,
 }: ReadmeInput): string {
   const target = new Map(
     doc.pages.map((p, i) => [p.id, kind === 'deck' ? `slide ${i + 1}` : `\`${pageFiles[i]}\``]),
@@ -136,7 +139,7 @@ export function buildReadme({
 
   lines.push('## Notes for developers and AI agents', '')
   lines.push(
-    ...(doc.pages.some(hasAutoLayout)
+    ...(!exact && doc.pages.some(hasAutoLayout)
       ? [
           `- Pages with auto layout reflow to the window's width. Their boxes are flex and grid, sized in design pixels of a ${doc.width}-px-wide page (\`--s\` is one of them).`,
         ]

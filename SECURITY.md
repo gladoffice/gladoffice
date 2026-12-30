@@ -25,8 +25,9 @@ report. Remove personal data and keys.
 - No page of the app or its sites loads a script, style, font or WebAssembly from another
   company's servers; the content security policy in `apps/web/public/_headers` enforces it.
 - Every web release is built by GitHub Actions from a tag, with a SHA-256 manifest of every
-  deployed file and a GitHub build attestation. `node tools/release-manifest.mjs --check
-https://gladoffice.com/` compares the live site with it ([docs/RELEASE.md](docs/RELEASE.md)).
+  deployed file and a GitHub build attestation. Anyone can download the manifest from the release
+  and compare the live site with it ([docs/RELEASE.md](docs/RELEASE.md), "Anyone can verify a
+  release").
 - Dependencies are installed from lockfiles with integrity hashes and without install
   scripts. A new npm dependency needs a reviewed entry in a list, actions are pinned by commit,
   and a weekly scan reports known advisories ([docs/testing/ci.md](docs/testing/ci.md),

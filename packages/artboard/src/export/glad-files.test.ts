@@ -7,6 +7,7 @@ import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { GLADOFFICE_MIME } from './formats'
 import { gladJsonEntries, readGlad, writeGlad } from './glad-package'
 import { newNotes, packageJson, pageNames } from './glad-files'
+import { opaqueElement } from './glad-unknown'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import type { ArtboardDocument } from '../types'
 import { packageOf } from '../../tests/glad-package-of'
@@ -288,6 +289,13 @@ describe('.glad schema 6 files', () => {
     expect(minor([group([shape()], { diagram })])).toBe(1)
     expect(minor([group([group([shape()], { diagramParts: { s: 'n' } })])])).toBe(1)
     expect(minor([shape({ animation: kept })])).toBe(1)
+    // on a fly-through's canvas and in its scene too
+    const smartArt = { element: group([shape()], { diagram }) }
+    expect(minor([], { flyThrough: { kind: 'canvas', decorations: [smartArt] } })).toBe(1)
+    expect(minor([], { flyThrough: { kind: 'fixed', objects: [smartArt] } })).toBe(1)
+    // an unknown element's own field of that name is not ours
+    const unknown = { type: 'flowchart', diagram: 'A --> B' }
+    expect(minor([{ ...unknown, [opaqueElement]: { original: unknown } }])).toBeUndefined()
     expect(minor([shape({ animations: [step, kept] })])).toBe(1)
     const copy = { ...layout, copyOf: { id: 'x', elements: {} } }
     expect(minor([], { masters: [master, copy] })).toBe(1)

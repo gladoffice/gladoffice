@@ -80,8 +80,8 @@ message may be up to 96 MiB and a file inside one up to 64 MiB.
 | `open_check` | `id`, `path`                                | `open_status`: the tabs that hold the file at this path      |
 | `bye`        | `reason`                                    | none; the session ends                                       |
 
-- `pages` and `open_check` need no `hello`. The titles in `pages` stay empty until the person
-  allows a program.
+- `pages` and `open_check` need no `hello`. In `pages` a browser's titles are always empty, as a
+  title can name a file, and the desktop app's title is `GladOffice`.
 - On `hello` the page asks the person whether `client.name` may control GladOffice. The
   answer holds until the page loads again. `list_tools` and `call` need it.
 - `reply` is `{"ok": true, "value": …}` or `{"ok": false, "code": …, "message": …}`. The
@@ -98,7 +98,8 @@ its operations, `tab_execute` runs them, and an edit goes into the document's un
 ## An example
 
 This Node program lists the open GladOffice tabs. Save it as `tabs.mjs` and run
-`node tabs.mjs` on Linux or macOS.
+`node tabs.mjs` on Linux or macOS. To stay short it does not look for a socket under `/tmp`
+([Find an app](#find-an-app)).
 
 ```js
 import { existsSync, readdirSync } from 'node:fs'
