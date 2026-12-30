@@ -1994,8 +1994,8 @@ guide.test.ts`: `guide design video-recipes returns the recipes guide`;
 --step 200`; the twin: "a strip of frames every 0.2 s");
   - **acting** (section 12): anticipation, a small move the other way 80-150 ms before a
     jump, throw or strike, and follow-through after the stop, beside the overshoot keys.
-    The idea of renaming the side-car `.srt` of an MP4 with burned-in captions (item 6) waits
-    for a player test and an owner decision. The twin's translations are made again from it
+    The side-car `.srt` of an MP4 with burned-in captions (item 6) got its own name on
+    2026-12-30 (section 10). The twin's translations are made again from it
     (styles-site.md, Prompt) (`video-motion-guide.test.ts`: `holds the craft round`).
     Information films (Alpha borrow round, owner-approved 2026-12-02), both twins, within the
     same caps: a section **14. Recipes: information films** in the recipes topic with five
@@ -2209,10 +2209,10 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
     Options, with the Export dialog's start values: `--fps` (30; 1-60), `--resolution` (the
     short side in px, 1080; or `page`), `--quality` (`medium`, `high`, `very-high`; high),
     `--no-sound`, `--no-captions` (the sound and the burned captions are on when the document
-    has them, as in the dialog), `--srt` (the captions also as `<name>.srt` beside the MP4, the
-    app's SRT writer `captionsFile`; a warning when there are none; the captions alone are
-    `convert clip.glad --to srt|vtt`, conversions.md, Headless exports). A design or deck that is
-    not a video plays each page 5 s, as the dialog starts. `detail` gives `width`, `height`,
+    has them, as in the dialog), `--srt` (the captions also beside the MP4, named as the
+    dialog names them (section 10), by the app's SRT writer `captionsFile`; a warning when
+    there are none; the captions alone are `convert clip.glad --to srt|vtt`, conversions.md,
+    Headless exports). A design or deck that is not a video plays each page 5 s, as the dialog starts. `detail` gives `width`, `height`,
     `fps`, `frames`, `duration_ms`, `video_codec`, `audio_codec` (null without sound), `notes`
     (the export's own: `fallback`, `no-sound`, `sound-skipped`, `simplified`, ...), with
     `skipped` and `simplified` when set, `srt` and `fonts`. Where the browser has no AAC
@@ -2452,6 +2452,14 @@ px size with the unit and an example`). `design check` warns
     are placed on the scenes the export plays (a page subset: on its own clock). GIF draws
     them too; the dialog shows Captions for Video and GIF when the video has captions, and
     Subtitle file (.srt) for Video only, saved after the video through the same save.
+    Its name (`besideVideo`, the CLI's `--srt` too): `subtitles-film.srt` beside burned-in
+    captions, `film.srt` when they are not burned in, for the player to load. Players load a
+    subtitle file by its name, and would show burned captions twice: VLC 3.0.23 loads
+    `film.srt`, `film.en.srt` and every other name that starts with the film's
+    (`film-subtitles-en.srt` too), and none that only ends with it (tried headless,
+    2026-12-30); mpv by default loads the film's own name, alone or with a language (its
+    source, `player/external_files.c`). Export subtitles in the row's menu has no video
+    beside it and keeps `film.srt`.
   - Loading: the captions code (the row, the style popover, subtitle files in and out,
     the captions' export and AI modules) loads with the timeline or on use, never in
     Design's or Slides' first open (2, Budgets).
@@ -2545,7 +2553,8 @@ export writes a clip per cue and a VTT file`, `the caption ops change the docume
 through undoable operations`, `render --time draws the caption showing at that moment`
 (CLI), `adding, editing and trimming a cue on the Captions row`
 (E2E), `an imported SRT shows in the preview at its times` (E2E), `a video exports with
-burned-in captions and an SRT file` (E2E).
+burned-in captions and an SRT file` (E2E), `the subtitle file beside burned-in captions has a
+name players do not load` (`packages/artboard/src/video/subtitles.test.ts`).
 
 ## 11. Video and audio elements as clips
 

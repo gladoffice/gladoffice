@@ -120,7 +120,7 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
     expect(report.checks.find((c) => c.name.startsWith('audio ('))?.detail).toBe(detail.audio_codec)
   }, 300_000)
 
-  it('--srt writes the captions beside the MP4', async () => {
+  it('--srt writes the captions beside the MP4 under a name players do not load', async () => {
     const { dir, file } = await clip()
     const out = join(dir, 'film.mp4')
     const r = await run(
@@ -141,14 +141,14 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
       { cwd: dir },
     )
     expect(r.code, r.stdout).toBe(0)
-    const srt = join(dir, 'film.srt')
+    const srt = join(dir, 'subtitles-film.srt')
     expect(r.json().detail).toMatchObject({ fps: 15, frames: 30, srt })
     expect(readFileSync(srt, 'utf8')).toBe('1\r\n00:00:00,200 --> 00:00:01,500\r\nA caption\r\n')
   }, 300_000)
 
   it('--srt keeps an existing captions file unless --force', async () => {
     const { dir, file } = await clip()
-    const srt = join(dir, 'film.srt')
+    const srt = join(dir, 'subtitles-film.srt')
     writeFileSync(srt, 'hand-edited')
     const args = ['convert', file, '--to', 'mp4', '--out', join(dir, 'film.mp4'), '--srt']
     const refused = await run([...args, '--json'], { cwd: dir })

@@ -9,7 +9,7 @@
  */
 import { basename, dirname, extname, join } from 'node:path'
 import type { ArtboardDocument, CanvasElement } from '@gladoffice/artboard/types'
-import { captionsFile } from '@gladoffice/artboard/video/subtitles'
+import { besideVideo, captionsFile } from '@gladoffice/artboard/video/subtitles'
 import {
   EXPORT_OPTIONS,
   exportSettingsFor,
@@ -136,10 +136,14 @@ export async function convertMotion(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; output: string; detail: Record<string, unknown> }> {
   const opts = motionOptions(format, args)
-  const stem = join(dirname(output), basename(output, extname(output)))
+  const dir = dirname(output)
+  const name = basename(output, extname(output))
   // the .srt passes the output's own freshness check, before the long export
   const srt = flagBool(args, 'srt')
-    ? resolveOutput(`${stem}.srt`, ctx, { force: flagBool(args, 'force'), fresh: true })
+    ? resolveOutput(join(dir, besideVideo(name, opts.captions)), ctx, {
+        force: flagBool(args, 'force'),
+        fresh: true,
+      })
     : undefined
   const { bytes, made, fonts } = await headlessExport<Made>(
     input,
@@ -158,7 +162,10 @@ export async function convertMotion(
   const same = made.ext === format || (format === 'apng' && made.ext === 'png')
   const written = same
     ? output
-    : resolveOutput(`${stem}.${made.ext}`, ctx, { force: flagBool(args, 'force'), fresh: true })
+    : resolveOutput(join(dir, `${name}.${made.ext}`), ctx, {
+        force: flagBool(args, 'force'),
+        fresh: true,
+      })
   if (!same)
     ctx.warn({
       code: 'video_fallback',

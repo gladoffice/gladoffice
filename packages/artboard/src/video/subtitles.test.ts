@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { wordsToCues } from '@gladoffice/subtitles-core'
 import { fitCues } from './model'
-import { captionsFile } from './subtitles'
+import { besideVideo, captionsFile } from './subtitles'
 
 describe('captionsFile', () => {
   it("writes a document's captions as SRT, VTT or ASS, cues without text left out", () => {
@@ -21,6 +21,11 @@ describe('captionsFile', () => {
     expect(captionsFile(doc, 'srt')).toBe('1\r\n00:00:00,000 --> 00:00:00,500\r\na\r\n')
     expect(captionsFile(doc, 'vtt')).toBe('WEBVTT\n\n00:00:00.000 --> 00:00:00.500\na\n')
   })
+})
+
+it('the subtitle file beside burned-in captions has a name players do not load', () => {
+  expect(besideVideo('film', true)).toBe('subtitles-film.srt')
+  expect(besideVideo('film', false)).toBe('film.srt')
 })
 
 describe('captions from speech', () => {

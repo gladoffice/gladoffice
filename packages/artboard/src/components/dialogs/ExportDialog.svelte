@@ -435,9 +435,10 @@
         saved = await save(out.blob, `${name}.${out.ext}`)
         // the captions as a subtitle file beside it (docs/spec/video.md, 10)
         if (saved && format === 'video' && hasCaptions && subtitleFile) {
-          const { captionsFile, SUBTITLE_TYPES } = await import('../../video/subtitles')
+          const { besideVideo, captionsFile, SUBTITLE_TYPES } =
+            await import('../../video/subtitles')
           const srt = new Blob([captionsFile(doc, 'srt')], { type: SUBTITLE_TYPES.srt })
-          await save(srt, `${name}.srt`)
+          await save(srt, besideVideo(name, captionsOn))
         }
         if (saved) {
           toast(videoNotice(out.notes, out.simplified, out.skipped, out.ext, container), {

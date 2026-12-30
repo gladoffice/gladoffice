@@ -280,7 +280,11 @@ export const convertCommand: CommandDef = {
     },
     { name: 'no-sound', description: 'mp4, webm: leave the sound out' },
     { name: 'no-captions', description: 'video, gif: do not burn the captions in' },
-    { name: 'srt', description: 'video: also write the captions as <name>.srt beside it' },
+    {
+      name: 'srt',
+      description:
+        'video: also write the captions beside it (subtitles-<name>.srt; <name>.srt with --no-captions)',
+    },
     {
       name: 'run-code',
       description:
