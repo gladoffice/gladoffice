@@ -5,12 +5,15 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { mover } from '../src/editor/canvas'
+import { severalBounds } from '../src/editor/several'
 import { groupLayer, install } from '../src/layers/model'
+import { range } from '../src/layers/several'
 import { adjust } from '../src/packs/adjust'
 import { layers as layerKeys } from '../src/packs/layers'
 import { warp } from '../src/packs/warp'
 import {
   at,
+  boxMask,
   clickMenu,
   found,
   mountEditor,
@@ -144,6 +147,23 @@ describe('several layers: choosing', () => {
     expect(doc.several).toBeNull()
     await edit(() => doc.undo())
     expect(names(doc)).toEqual(['red', 'blue'])
+    // nor does it come back when the new layer is deleted
+    await choose(editor, 2, 3)
+    await edit(() => doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'new'))
+    await edit(() => doc.removeLayer())
+    expect(doc.layers[doc.active]!.name).toBe('green')
+    expect(doc.several).toBeNull()
+  })
+
+  it('a range starts at the folded group of the active layer', () => {
+    const doc = picture()
+    install(doc)
+    doc.active = 1
+    groupLayer(doc, 'Group')
+    doc.layers.find((l) => l.kind === 'group')!.folded = true
+    doc.active = 1
+    range(doc, doc.layers.at(-1)!)
+    expect(names(doc)).toEqual(['Group', 'blue', 'green'])
   })
 })
 
@@ -243,12 +263,42 @@ describe('several layers: Move', () => {
     expect(at(doc.layers[4]!.pixels, 20, 21)).toEqual(BLUE)
     await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(4)
+    // the copy of a locked one goes along whole
+    doc.layers[2]!.locked = true
+    await drag(editor, [5, 5], [5, 9], { altKey: true })
+    expect(at(doc.layers[2]!.pixels, 5, 13)).toEqual(RED)
+    expect(at(doc.layers[4]!.pixels, 25, 21)).toEqual(BLUE)
+  })
+
+  it('a hidden layer that moves too is in the frame', async () => {
+    const doc = picture()
+    doc.layers[2]!.visible = false
+    const editor = mountEditor({ doc })
+    await moveTool()
+    await choose(editor, 1, 2)
+    expect(severalBounds(doc)).toEqual([4, 4, 26, 18])
+  })
+
+  it('a selection leaves a shape it does not touch, and asks before it cuts one', async () => {
+    const doc = picture()
+    const shape = (doc.layers[2]!.shape = {} as NonNullable<(typeof doc.layers)[2]['shape']>)
+    doc.selection = boxMask(40, 30, [4, 4, 6, 6])
+    const editor = mountEditor({ doc })
+    await moveTool()
+    await choose(editor, 1, 2)
+    await drag(editor, [5, 5], [5, 9])
+    expect(pixel(doc, 'red', 5, 9)).toEqual(RED)
+    expect(doc.layers[2]!.shape).toBe(shape)
+    await editor.edit(() => (doc.selection = boxMask(40, 30, [4, 4, 22, 16])))
+    await drag(editor, [5, 5], [5, 9])
+    await waitFor(() => expect(document.body.textContent).toContain('must be rasterized'))
+    expect(steps(doc)).toEqual(['move'])
   })
 
   it('locked layers stay put', async () => {
     const doc = picture()
     doc.layers[2]!.locked = true
-    const editor = mountEditor({ doc })
+    const editor = mountEditor({ doc, packs: [layerKeys] })
     await moveTool()
     await choose(editor, 1, 2)
     await drag(editor, [5, 5], [8, 5])
@@ -259,6 +309,11 @@ describe('several layers: Move', () => {
     await waitFor(() =>
       expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'blue', 'green']),
     )
+    // Group too: blue does not leave its place
+    await choose(editor, 1, 2)
+    await press('g', { ctrlKey: true })
+    await waitFor(() => expect(doc.layers).toHaveLength(4))
+    expect(doc.layers.map((l) => !!l.parent)).toEqual([false, false, true, false])
   })
 
   it('Align and Distribute move the chosen layers', async () => {

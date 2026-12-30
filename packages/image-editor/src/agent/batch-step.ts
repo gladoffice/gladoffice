@@ -12,7 +12,12 @@ export async function batchStep(
   change: () => Promise<void>,
   commit?: (write: () => void) => void,
 ) {
-  const place = () => ({ selection: doc.selection, active: doc.active, target: doc.target })
+  const place = () => ({
+    selection: doc.selection,
+    active: doc.active,
+    target: doc.target,
+    chosen: doc.chosen,
+  })
   let before = place()
   // taken again once what was pending is applied
   const run = () => ((before = place()), change())

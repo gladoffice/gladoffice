@@ -6,6 +6,7 @@ import { shapeMoves, type PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import {
   boundsOf,
+  cutBy,
   duplicateLayers,
   holderOf,
   joined,
@@ -25,6 +26,7 @@ import { boxQuad, type Box } from '../transform'
 import { union } from '../whole'
 import { draw } from './canvas'
 import { selectLayer } from './commands'
+import { askRasterize } from './lock'
 import type { EditorState } from './state.svelte'
 
 /** the chosen layers, or the active group; null when the Move tool has one layer (or a mask) */
@@ -49,9 +51,10 @@ export function movable(ed: EditorState): Layer[] | null {
 export function severalBounds(doc: PictureDoc): Box | null | undefined {
   const chosen = chosenOf(doc)
   if (!chosen) return undefined
-  const shown = pixelLayers(doc, chosen).filter((l) => l.visible)
-  const free = shown.filter((l) => !doc.isLocked(l))
-  return boundsOf(doc, free.length ? free : shown)
+  const all = pixelLayers(doc, chosen)
+  if (!all.some((l) => l.visible)) return null
+  const free = all.filter((l) => !doc.isLocked(l))
+  return boundsOf(doc, free.length ? free : all)
 }
 
 /**
@@ -84,8 +87,14 @@ export function startSeveral(
   mask: Uint8Array | null,
 ): EditorState['moving'] {
   const { doc } = ed
+  const taken = cutBy(layers, mask)
+  const source = mask && taken.find((l) => l.shape || l.text)
+  if (source) {
+    askRasterize(ed.ctx, doc.captureTarget(source))
+    return null
+  }
   const parts: NonNullable<NonNullable<EditorState['moving']>['parts']> = []
-  for (const layer of layers) {
+  for (const layer of taken) {
     const box = mask ? bounds(mask, doc.width, doc.height) : contentBounds(layer)
     const edit = box && doc.begin(label, layer, !mask && (!!layer.text || !!shapeMoves.map))
     if (!edit) continue

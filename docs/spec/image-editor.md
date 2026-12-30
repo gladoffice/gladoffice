@@ -2555,7 +2555,8 @@ on the canvas`, `PSD keeps the layer lock`.
     layer (also Ctrl/⌘+J without a selection), each copy above its original; Delete layer;
     Ctrl/⌘+G, into one group at the topmost one's place; the eye and the lock of a chosen row;
     Opacity (the digit keys too) and Blend mode. With a selection, Move and the transform move
-    the selected pixels of each.
+    the selected pixels of each; a shape or text layer the selection touches asks to be
+    rasterized first, one it does not touch stays as it is.
   - **Locked layers stay put:** they are left out and the notice says "The layer is locked."; a
     group with a locked layer in it is not deleted. When all are locked nothing happens.
     Deleting never takes the last pixel layer.

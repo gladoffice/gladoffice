@@ -17,6 +17,7 @@ import { fillOf, reachesOut, wholeLayer } from '../outside'
 import { draw, recomposite } from './canvas'
 import type { EditorState } from './state.svelte'
 import { landing, partsOf } from './transform'
+import { union } from '../whole'
 
 /**
  * Above these a drag shows only its frame, as before: the moved area or the picture (pixels,
@@ -55,12 +56,6 @@ const quadBox = (q: Quad): Box => [
   Math.floor(Math.min(...q.map((c) => c[1]))) - 1,
   Math.ceil(Math.max(...q.map((c) => c[0]))) + 1,
   Math.ceil(Math.max(...q.map((c) => c[1]))) + 1,
-]
-const union = (a: Box, b: Box): Box => [
-  Math.min(a[0], b[0]),
-  Math.min(a[1], b[1]),
-  Math.max(a[2], b[2]),
-  Math.max(a[3], b[3]),
 ]
 const pad = (b: Box, by: number): Box => [b[0] - by, b[1] - by, b[2] + by, b[3] + by]
 const area = (b: Box) => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1])

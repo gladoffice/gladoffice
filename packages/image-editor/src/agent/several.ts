@@ -11,6 +11,7 @@ import {
   alignPlaces,
   boundsOf,
   choose,
+  cutBy,
   deleteLayers,
   distributePlaces,
   duplicateLayers,
@@ -106,7 +107,9 @@ export async function severalOp(
   const what = `layers ${indices.map((i) => `#${i}`).join(', ')}`
   choose(doc, layers.at(-1)!, layers)
   if (def.op === 'setLayer') {
-    for (const [n, i] of indices.entries()) await one(i, !n)
+    // a group's layers lie below it: locked before it, and unlocked after it
+    const order = [...indices].sort((a, b) => (raw.locked ? a - b : b - a))
+    for (const [n, i] of order.entries()) await one(i, !n)
     choose(doc, layers.at(-1)!, layers)
     return `${what} set`
   }
@@ -115,12 +118,15 @@ export async function severalOp(
     const made = doc.several ?? [doc.layers[doc.active]!]
     return `${what} duplicated as ${made.map((l) => `#${doc.layers.indexOf(l)}`).join(', ')}`
   }
+  const locked = doc.layers.findIndex(
+    (l) =>
+      doc.isLocked(l) && (def.op === 'groupLayer' ? layers.includes(l) : holderOf(doc, layers, l)),
+  )
+  if (locked >= 0) throw fail(`layer #${locked} is locked: unlock it first`)
   if (def.op === 'groupLayer') {
     groupLayers(doc, layers, (raw.name as string | undefined) ?? groupName())
     return `${what} grouped into #${doc.active}`
   }
-  const locked = doc.layers.findIndex((l) => holderOf(doc, layers, l) && doc.isLocked(l))
-  if (locked >= 0) throw fail(`layer #${locked} is locked: unlock it first`)
   if (def.op === 'deleteLayer') {
     const count = doc.layers.length
     deleteLayers(doc, layers)
@@ -129,7 +135,11 @@ export async function severalOp(
   }
   const pixels = pixelLayers(doc, layers)
   if (!pixels.length) throw fail(`${what} have no pixels: choose a pixel layer or a group of them`)
-  if (def.op === 'move' || def.op === 'transform') return placeOp(doc, def, raw, pixels, what, fail)
+  if (def.op === 'move' || def.op === 'transform') {
+    const cut = cutBy(pixels, doc.selection)
+    if (!cut.length) throw fail(`the selection holds nothing of ${what}`)
+    return placeOp(doc, def, raw, cut, what, fail)
+  }
   const all = units(doc, layers)
   const distribute = def.op === 'distributeLayers'
   if (all.length < (distribute ? 3 : 1))
@@ -143,7 +153,11 @@ export async function severalOp(
     : alignPlaces(
         all,
         raw.align as Align,
-        doc.selection && (bounds(doc.selection, doc.width, doc.height) as Box),
+        doc.selection
+          ? (bounds(doc.selection, doc.width, doc.height) as Box)
+          : all.length < 2
+            ? [0, 0, doc.width, doc.height]
+            : null,
       )
   const done = distribute ? 'distributed' : `aligned ${raw.align as string}`
   if (!places.length) return `${what} are ${done} already`

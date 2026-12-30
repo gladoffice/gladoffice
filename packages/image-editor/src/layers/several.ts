@@ -53,10 +53,10 @@ export function toggle(doc: PictureDoc, layer: Layer): void {
 export function range(doc: PictureDoc, layer: Layer): void {
   const active = doc.layers[doc.active]!
   const rows = shownLayers(doc.layers)
-  const [a, b] = [rows.indexOf(active), rows.indexOf(layer)]
-  // the active layer in a folded group has no row to measure from
-  if (a < 0) return choose(doc, layer, [layer])
-  choose(doc, active, rows.slice(Math.min(a, b), Math.max(a, b) + 1))
+  // the active layer in a folded group: the group's row stands for it
+  const from = holderOf(doc, rows, active)!
+  const [a, b] = [rows.indexOf(from), rows.indexOf(layer)]
+  choose(doc, from, rows.slice(Math.min(a, b), Math.max(a, b) + 1))
 }
 
 /** the eye, the lock, Opacity and Blend mode of `layers` */
@@ -111,8 +111,9 @@ export function duplicateLayers(doc: PictureDoc, layers: readonly Layer[]): void
 
 /** Ctrl/⌘+G: all into one new group at the topmost one's place, active */
 export function groupLayers(doc: PictureDoc, layers: readonly Layer[], name: string): void {
-  const into = roots(doc, layers)
-  const top = into.at(-1)!
+  const into = roots(doc, unlocked(doc, layers))
+  const top = into.at(-1)
+  if (!top) return
   const group: Layer = { ...makeLayer(blank(0, 0), name), kind: 'group' }
   if (top.parent !== undefined) group.parent = top.parent
   install(doc)
@@ -145,6 +146,14 @@ export function partQuad(frame: Box, quad: Quad, box: Box): Quad {
     ),
   ) as Quad
 }
+
+/** those of `layers` a move with the selection `mask` changes: not a shape or a text it does not touch */
+export const cutBy = (layers: readonly Layer[], mask: Uint8Array | null): readonly Layer[] =>
+  mask
+    ? layers.filter(
+        (l) => !(l.shape || l.text) || mask.some((m, i) => m && l.pixels.data[i * 4 + 3]),
+      )
+    : layers
 
 /** `edits` as one: the first one's step holds the steps of all */
 export function joined([first, ...rest]: readonly TileEdit[]): TileEdit {

@@ -93,11 +93,27 @@ describe('image_apply on several layers', () => {
       /layer or layers/,
     )
     expect(await refused({ op: 'distributeLayers', axis: 'vertical', layers: [1, 2] })).toMatch(/3/)
+    expect(doc.several).toBeNull()
     doc.layers[2]!.locked = true
     expect(await refused({ op: 'deleteLayer', layers: [1, 2] })).toMatch(/#2 is locked/)
     expect(await refused({ op: 'move', layers: [1, 2], dx: 1 })).toMatch(/#2 is locked/)
+    expect(await refused({ op: 'groupLayer', layers: [1, 2] })).toMatch(/#2 is locked/)
     expect(await refused({ op: 'deleteLayer', layers: [0, 1, 3] })).toBe('applied')
     expect(await refused({ op: 'deleteLayer', layers: [0] })).not.toBe('applied')
     expect(doc.layers).toHaveLength(1)
+  })
+
+  it('one in the list aligns to the canvas, and a group locks with its layers', async () => {
+    const doc = picture()
+    await apply(doc, { op: 'alignLayer', align: 'left', layers: [2] })
+    expect(shows(doc, 2, 0, 8)).toBe(true)
+    await apply(doc, { op: 'groupLayer', layers: [1, 2] })
+    for (const [layers, locked] of [
+      [[3, 1], true],
+      [[1, 3], false],
+    ] as const) {
+      await apply(doc, { op: 'setLayer', layers, opacity: 50, locked })
+      expect([1, 3].map((i) => !!doc.layers[i]!.locked)).toEqual([locked, locked])
+    }
   })
 })

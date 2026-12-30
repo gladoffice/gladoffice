@@ -144,7 +144,9 @@ export class PictureDoc {
     return this._active
   }
   set active(value: number) {
-    if (this.mayWrite()) this._active = value
+    if (!this.mayWrite()) return
+    this._active = value
+    if (this.layers[value]?.id !== this.chosen?.active) this.chosen = null
   }
   /** the layers chosen with the active one, for the session (Layer model › Several layers); see `several` */
   chosen: { active: number; ids: ReadonlySet<number> } | null = null
@@ -503,7 +505,7 @@ export class PictureDoc {
     const group = this.layers.findIndex(({ id }) => id === parent)
     if (this.layers[group]?.anim && label !== 'duplicateLayer') at = group + 1
     else if (parent !== undefined) layer.parent = parent
-    const previous = this.active
+    const { active: previous, chosen } = this
     this.structural(
       label,
       () => {
@@ -513,6 +515,7 @@ export class PictureDoc {
       () => {
         this.layers.splice(this.layers.indexOf(layer), 1)
         this.active = previous
+        this.chosen = chosen
       },
       buffersOf([layer]),
     )

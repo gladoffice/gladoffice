@@ -414,6 +414,7 @@ function duplicateForMove(ed: EditorState) {
   const join = doc.history.last ?? null
   const started = startTransform(ed, 'move', false)
   if (started) ed.moving = { ...started, join }
+  return started?.quad
 }
 
 export function onPointerMove(ed: EditorState, e: PointerEvent) {
@@ -479,9 +480,8 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
     let dy = py - grab.from[1]
     if (grab.duplicate && (dx || dy)) {
       grab.duplicate = false
-      const g = grab
-      duplicateForMove(ed)
-      ed.grab = g
+      // the copies' own frame: a locked layer's copy is in it, and moves
+      ed.grab = { ...grab, quad: duplicateForMove(ed) ?? grab.quad }
       if (!ed.moving) return draw(ed)
       return onPointerMove(ed, e)
     }
