@@ -1205,6 +1205,17 @@ export default {
   'From beginning': 'शुरुआत से',
   'From current slide': 'वर्तमान स्लाइड से',
   'Next placeholder': 'अगला प्लेसहोल्डर',
+  'Record…': 'Record…',
+  'Record the presentation': 'Record the presentation',
+  'Recorded: {time}': 'Recorded: {time}',
+  'Open as a video': 'Open as a video',
+  'None of the recorded slides is in this presentation any more.':
+    'None of the recorded slides is in this presentation any more.',
+  'Your voice, the slides and your clicks are recorded while you present, and kept in this presentation. Nothing leaves this device.':
+    'Your voice, the slides and your clicks are recorded while you present, and kept in this presentation. Nothing leaves this device.',
+  'Recording again replaces the recording.': 'Recording again replaces the recording.',
+  'The microphone stopped. What was recorded is kept.':
+    'The microphone stopped. What was recorded is kept.',
   'Custom slide show…': 'कस्टम स्लाइड शो…',
   'Custom Shows': 'कस्टम शो',
   'Custom Show': 'कस्टम शो',

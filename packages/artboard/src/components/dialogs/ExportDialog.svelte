@@ -38,7 +38,12 @@
   import type { DocKind } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, confirmReplacedFonts, errorToast, toast } from '../overlays.svelte'
-  import { exportNotice, gladLossNotice, pptxLossNotice } from '../../export/pptx-notice'
+  import {
+    documentLosses,
+    exportNotice,
+    gladLossNotice,
+    pptxLossNotice,
+  } from '../../export/pptx-notice'
   import { copyEditorError } from '@gladoffice/platform/error-report'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -171,9 +176,13 @@
   let videoAbort: AbortController | null = null
   /** frames done while a video is made */
   let frames = $state<{ done: number; total: number; realtime: boolean } | null>(null)
+  /** a recorded talk plays whole, however long it was (design-slide-tools.md, Record a talk) */
+  const longest = $derived(ui.exportDoc ? Infinity : undefined)
   /** what plays, as the options stand */
   const plan = $derived(
-    animated ? planVideo(doc, { pages: chosenPages, perPage: Number(perPage) * 1000 }) : null,
+    animated
+      ? planVideo(doc, { pages: chosenPages, perPage: Number(perPage) * 1000, longest })
+      : null,
   )
   /** the sound planner, loaded with Video or GIF (never in an editor's first open: video.md, 2) */
   let audioPlan = $state.raw<typeof import('../../export/video/audio-plan') | null>(null)
@@ -195,6 +204,7 @@
     fps: Number(format === 'gif' ? gifFps : videoFps),
     perPage: Number(perPage) * 1000,
     pages: chosenPages,
+    longest,
     sound: format === 'video' && soundOn,
     captions: captionsOn,
   })
@@ -366,7 +376,8 @@
           `${name}.pptx`,
         )
         // the closing toast, in place of "Exported"
-        losses = pptxLossNotice(skipped, effects, workbooks, flyThroughLosses, scaled, pictures)
+        const left = documentLosses(doc, flyThroughLosses)
+        losses = pptxLossNotice(skipped, effects, workbooks, left, scaled, pictures)
         losses = exportNotice(missingFonts, losses)
       } else if (format === 'docx') {
         // Design → Word (docs/spec/design-docx-export.md): the converter loads on this

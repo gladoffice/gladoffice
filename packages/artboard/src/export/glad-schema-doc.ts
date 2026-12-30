@@ -453,6 +453,33 @@ export const DOC_VALUES: Record<string, Schema> = {
   ),
   customShows: list(obj({ id: str, name: str, pages: list(str) }, ['id', 'name', 'pages'])),
   show: obj({ loop: { const: true } }),
+  recording: obj(
+    {
+      duration: atLeast0,
+      voice: dataOr(/^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/),
+      slides: list(
+        obj(
+          {
+            page: str,
+            at: atLeast0,
+            back: { const: true },
+            clicks: list(atLeast0),
+            on: list(obj({ at: atLeast0, id: str }, ['at', 'id'])),
+          },
+          ['page', 'at'],
+        ),
+        { minItems: 1 },
+      ),
+      screens: list(
+        obj({ at: atLeast0, end: atLeast0, color: oneOf(['black', 'white']) }, [
+          'at',
+          'end',
+          'color',
+        ]),
+      ),
+    },
+    ['duration', 'slides'],
+  ),
   film: object,
   fonts: obj(
     {

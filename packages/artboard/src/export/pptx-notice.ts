@@ -6,6 +6,7 @@
 // (docs/spec/fly-through.md, 5) and, on a save onto a .pptx, a slide show setting the file's own
 // part could not take, in one toast (the CLI's warnings say the same: exports/design.ts).
 import { t } from '../i18n'
+import type { ArtboardDocument } from '../types'
 
 /** An export's one notice: the fonts it could not embed (font-embedding.md, 4), then `losses`. */
 export const exportNotice = (fonts: readonly string[], losses: string | null): string => {
@@ -21,6 +22,12 @@ export const gladLossNotice = (resets: readonly string[]): string | null =>
         count: resets.length,
       })
     : null
+
+/** what PowerPoint has no place for in the whole document: its fly-through's moves, its recording */
+export const documentLosses = (
+  doc: Pick<ArtboardDocument, 'recording'>,
+  flyThroughLosses: readonly string[] = [],
+): string[] => [...flyThroughLosses, ...(doc.recording ? [t('Recording')] : [])]
 
 export function pptxLossNotice(
   skipped: number,

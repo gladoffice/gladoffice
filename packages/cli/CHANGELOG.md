@@ -66,6 +66,7 @@
 
 ### Added
 
+- `convert talk.glad --to mp4 --recording` (`webm` too; MCP `recording`) writes the talk recorded while presenting as a video: its voice, the slides and the builds when they were clicked. `design read` shows `recording: {duration, slides}`, and the op `removeRecording` deletes it.
 - SmartArt diagrams (docs/spec/smartart.md): `design apply` `addSmartArt` takes `levels` and ten layouts (`basic-list`, `vertical-bullet-list`, `basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`, `basic-matrix`, `basic-venn`, `radial`; `vertical-list` still works as the former name of `vertical-bullet-list`) and returns `nodes` and `texts`; the new `editSmartArt {id, action, node?, text?, child?, layout?, picture?}` adds, removes, promotes, demotes and moves nodes, sets their text and picture and changes the layout; `design read` shows a SmartArt group's `diagram`. A diagram exports to `.pptx` as real SmartArt; one a graphic frame cannot hold is written as its shapes, with the new warning `smartart_as_shapes`.
 - `docs apply` (MCP `docs_apply`): `insertSmartArt {layout, items, afterBlockIndex?}` and `editSmartArt {blockIndex, ops}` add and edit Word SmartArt, node pictures (PNG, JPEG or GIF `data:image` URLs) included; `docs read` lists a diagram's node ids.
 - `gladoffice setup` lets the extension from the Chrome Web Store and from Edge Add-ons connect. Run it once more after the update.

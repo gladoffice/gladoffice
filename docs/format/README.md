@@ -257,7 +257,7 @@ How a reader treats a version:
 - **A lower major:** refused; nothing was released before the current majors, so no reader
   converts an older one.
 
-The current versions are `.glad` schema 6, `.gladmusic` schema 2 (minor 1; [gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
+The current versions are `.glad` schema 6 (minor 1: a deck's `recording`), `.gladmusic` schema 2 (minor 1; [gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
 schema 1, `.gladsheet` schema 1, `.gladaudio` schema 1 (minor 1: `tags`) and the SVG editor's model `glad-svg` schema 1.
 
 ### Files inside files
@@ -285,7 +285,7 @@ The `.glad` and `.gladdoc` pages link to the JSON Schema GladOffice publishes fo
 page to the one for `project.json`; each is generated from the reader's own tables. The `.gladmusic` page links to the JSON Schema of its
 envelope; the strings inside follow the grammar the page gives. Each schema is published at
 `gladoffice.com/schema/<name>.json` (the current version) and pinned at
-`gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.0.json`, `gladmusic-2.1.json`,
+`gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.1.json`, `gladmusic-2.1.json`,
 `gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.1.json`).
 
 For an AI agent that makes files for a person to open, the shorter guide

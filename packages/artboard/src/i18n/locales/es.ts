@@ -1211,6 +1211,17 @@ export default {
   'From beginning': 'Desde el principio',
   'From current slide': 'Desde la diapositiva actual',
   'Next placeholder': 'Siguiente marcador de posición',
+  'Record…': 'Record…',
+  'Record the presentation': 'Record the presentation',
+  'Recorded: {time}': 'Recorded: {time}',
+  'Open as a video': 'Open as a video',
+  'None of the recorded slides is in this presentation any more.':
+    'None of the recorded slides is in this presentation any more.',
+  'Your voice, the slides and your clicks are recorded while you present, and kept in this presentation. Nothing leaves this device.':
+    'Your voice, the slides and your clicks are recorded while you present, and kept in this presentation. Nothing leaves this device.',
+  'Recording again replaces the recording.': 'Recording again replaces the recording.',
+  'The microphone stopped. What was recorded is kept.':
+    'The microphone stopped. What was recorded is kept.',
   'Custom slide show…': 'Presentación personalizada…',
   'Custom Shows': 'Presentaciones personalizadas',
   'Custom Show': 'Presentación personalizada',

@@ -20,6 +20,7 @@ import {
   chooseAudioCodec,
   chooseEncoder,
 } from '@gladoffice/artboard/export/video/encoder'
+import { talkVideo } from '@gladoffice/artboard/talk/talk-video'
 import { motionDefaults, PER_PAGE_MS } from '@gladoffice/artboard/export/dialog-exports'
 import { exportProgress, keepExport, startExport } from './design-page-export'
 
@@ -39,15 +40,20 @@ interface MotionOptions {
   captions: boolean
   /** `--run-code`: every code element that can run does (docs/spec/code-layer.md, 8) */
   runCode?: boolean
+  /** `--recording`: the deck's recorded talk (design-slide-tools.md, Record a talk) */
+  recording?: boolean
 }
 
 /** Exports `doc` as a video or an animated picture (or the export's fallback); what was written, the bytes kept. */
-async function exportMotion(doc: ArtboardDocument, o: MotionOptions) {
+async function exportMotion(source: ArtboardDocument, o: MotionOptions) {
   startExport()
+  const doc = o.recording ? talkVideo(source) : source
+  if (!doc) throw new Error('none of the recorded slides is in the presentation any more')
+  const longest = o.recording ? Infinity : undefined
   const picture = o.format !== 'mp4' && o.format !== 'webm'
-  const pages = o.pages ?? shownPages(doc)
+  const pages = (!o.recording && o.pages) || shownPages(doc)
   const perPage = o.perPage ? o.perPage * 1000 : PER_PAGE_MS
-  const plan = planVideo(doc, { pages, perPage })
+  const plan = planVideo(doc, { pages, perPage, longest })
   const defaults = motionDefaults(doc, plan, planAudio)
   // an animated picture is the dialog's Animated GIF: its width, the document's aspect kept
   const resolution =
@@ -69,6 +75,7 @@ async function exportMotion(doc: ArtboardDocument, o: MotionOptions) {
       fps: o.fps,
       perPage,
       pages,
+      longest,
       sound,
       captions,
       ...(o.quality && !picture ? { quality: o.quality } : {}),

@@ -331,7 +331,7 @@ Beginning and From Current Slide rows).
   screen); Presenter view (the notes and the next slide in a new window, the slides on
   this page, full screen on its next click, on the other screen when there are two;
   presentation.md,
-  Presenter view; left out below 640 px, quality.md); a divider; then, when the deck has custom shows,
+  Presenter view; left out below 640 px, quality.md); Record… (Record a talk, below); a divider; then, when the deck has custom shows,
   one row per show (Custom slide shows, below); Custom Slide Show…, which opens the Custom
   Shows dialog; and last a divider and "Loop until Esc", a checkable row
   (`menuitemcheckbox`, checked while the deck loops).
@@ -379,7 +379,7 @@ Beginning and From Current Slide rows).
   changes. Loop until Esc has `setShowSettings`.
 - **Acceptance** (`packages/artboard/src/components/toolbar/top-bar.test.ts`): `the
 Present split button starts the show from the current slide`, `the present menu lists
-Normal, Presenter view, then custom shows`, `Normal presents from the current slide and
+Normal, Presenter view and Record, then custom shows`, `Normal presents from the current slide and
 Presenter view opens the presenter view`, `a design has no present menu`, `Loop until Esc
 is a checkable row that toggles the deck's loop and undoes`, `Loop until Esc toggled in
 Slide Master view is kept when the view closes`, `the present menu is a menu the keys move
@@ -395,6 +395,57 @@ through PowerPoint`, `show loop is read and written in either quote style, once`
 loop puts p:showPr directly in p:presentationPr, before clrMru and extLst`;
   (`surface-ops.test.ts`) the `setShowSettings` row and `setShowSettings takes a deck without
 a kind and refuses a design`.
+
+### Record a talk (Slides, Beta)
+
+A deck can be presented once and kept as a talk: the voice and what the show did, never a
+capture of the screen. The talk is made into a video of its slides on demand
+(`talkVideo`), so the MP4 is drawn by the video export frame by frame, and changing the talk is
+the Video editor's work: no second timeline, no talk editor.
+
+- **Start.** Record… in the Present button's menu, after Presenter view, opens the dialog
+  **Record the presentation**: one sentence on what is recorded and where it stays, a
+  Presenter view box (left out below 640 px, as the menu's row), and **Record**. Only Record asks for the
+  microphone. The show then starts at the first slide shown; the recording starts with it.
+  Refused, or without a microphone, nothing starts and the dialog says why.
+- **While it runs** a mark shows a dot, the time and the voice's level: over the slides in Present,
+  in the presenter window in presenter view, never in the video. However the show ends, the
+  recording ends with it. A microphone that goes away ends the recording, not the show: the
+  mark says so and what was recorded is kept. The tab says it is recording
+  (`onBusy`; shell.md, Long actions).
+- **What is kept:** `ArtboardDocument.recording` (docs/format/glad.md, A recorded talk; minor 1),
+  as one undoable edit; recording again replaces it. All times are ms on the recording's clock:
+  the voice (the Video editor's recorder, `components/video/audio/record.ts`), each slide as it came
+  on show and how (forward, back shown finished, through a zoom), the clicks that played its
+  builds, the clicks on elements that start effects of their own, and the times of the black and
+  white screen (the black end of the show too). A voice over 50 MB (about an hour and a half) is
+  offered as a file instead, and the talk is kept without it.
+- **Playing it back** is `talkVideo(doc)` (`packages/artboard/src/talk/talk-video.ts`, pure): a
+  document of kind `video` with a scene for each time a slide was shown and the voice on the
+  Voice lane. In a scene every step the talk played has its start as `at`; an element whose
+  entrance was not clicked in is not there; a slide come back to stands finished; the black and
+  white screens are rectangles with a time. Slide numbers are written out. A slide shown for
+  under half a second (the shortest scene) is skipped, one shown for over ten minutes becomes
+  two scenes, and a slide deleted since is covered by the one before it, so the voice keeps its
+  place. As on every video's scene, loops start after the last click's effects.
+- **The dialog with a recording** adds its length and three buttons: **Export video** (the
+  Export dialog on `talkVideo(doc)`), **Open as a video** (a new document in the Video editor, where the talk is
+  re-timed, cut, captioned and its voice replaced; not over 30 minutes, the longest video
+  there), and **Delete**. An export has no such limit (`planVideo`, `longest`).
+- **CLI, MCP and the assistant:** `design read` names the recording's length and slides,
+  `convert talk.glad --to mp4 --recording` (`webm` too) writes its video and `removeRecording`
+  deletes it. Starting a recording is a person's act and has no op.
+- **Privacy:** nothing leaves the device. **PowerPoint** has no field for it: an export or a
+  save as .pptx leaves the recording out and says so.
+- **Budget:** 900 lines with tests, no new dependency; the recorder and `talkVideo` load on use.
+- **Acceptance** (`talk/talk-video.test.ts`): `each time a slide was shown is a scene of its length`,
+  `a click plays its build when it was clicked`, `a build never clicked in is not there`, `a slide
+come back to stands finished`, `a slide deleted since is covered by the one before`, `a very
+short visit is skipped and a very long one is split`; (`export/glad-files.test.ts`) `a recorded
+talk survives a save and a malformed one is dropped`; (`components/show/talk.test.ts`) `the show's
+slides, clicks and black screens are recorded with their times`, `a microphone that goes away
+keeps what was recorded`; (E2E `record-talk.spec.ts`) `a talk is recorded, saved, reopened and
+exported as a video`.
 
 ### Custom slide shows (Slides P3)
 

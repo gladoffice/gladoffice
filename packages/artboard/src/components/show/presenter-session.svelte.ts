@@ -143,6 +143,7 @@ export class PresenterSession {
     this.#effects.quiet()
     clearTimeout(this.#advance)
     this.#appeared = Date.now()
+    ui.talk?.slide(this.page.id, this.show.nav === 'back')
     if (this.show.nav !== 'forward') return
     this.#sounds.play(this.page.transitionSound)
     this.#effects.steps(this.timeline.auto)
@@ -192,6 +193,7 @@ export class PresenterSession {
     if (this.show.nav === 'forward' && this.show.clicks < this.timeline.clicks.length) {
       this.#effects.steps(this.timeline.clicks[this.show.clicks])
       this.show.clicks += 1
+      ui.talk?.click()
     } else if (back) {
       this.#returns = this.#returns.slice(0, -1)
       this.go(back.to, 'back')
@@ -220,6 +222,7 @@ export class PresenterSession {
     const fired = [...(this.show.fired ?? []), on]
     this.#effects.steps(firedSteps(this.timeline, fired, fired.length - 1))
     this.show.fired = fired
+    ui.talk?.fired(on)
   }
 
   /** what each of the keys' moves does; the wheel's steps are two of them */

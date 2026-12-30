@@ -4765,6 +4765,17 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.top.Record…",
+      "label": "Record…",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/ShowMenu.svelte",
+      "tests": [
+        "e2e/web/record-talk.spec.ts › a talk is recorded, saved, reopened and exported as a video",
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › the present menu lists Normal, Presenter view and Record, then custom shows"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.top.Presenter view",
       "label": "Presenter view",
       "surface": "toolbar",

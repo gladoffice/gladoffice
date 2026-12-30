@@ -2209,10 +2209,12 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
     Options, with the Export dialog's start values: `--fps` (30; 1-60), `--resolution` (the
     short side in px, 1080; or `page`), `--quality` (`medium`, `high`, `very-high`; high),
     `--no-sound`, `--no-captions` (the sound and the burned captions are on when the document
-    has them, as in the dialog), `--srt` (the captions also beside the MP4, named as the
-    dialog names them (section 10), by the app's SRT writer `captionsFile`; a warning when
-    there are none; the captions alone are `convert clip.glad --to srt|vtt`, conversions.md,
-    Headless exports). A design or deck that is not a video plays each page 5 s, as the dialog starts. `detail` gives `width`, `height`,
+    has them, as in the dialog), `--recording` (a deck's recorded talk in place of its slides;
+    editors/design-slide-tools.md, Record a talk), `--srt` (the captions also beside the MP4,
+    named as the dialog names them (section 10), by the app's SRT writer `captionsFile`; a
+    warning when there are none; the captions alone are `convert clip.glad --to srt|vtt`,
+    conversions.md, Headless exports). A design or deck that is not a video plays each page
+    5 s, as the dialog starts. `detail` gives `width`, `height`,
     `fps`, `frames`, `duration_ms`, `video_codec`, `audio_codec` (null without sound), `notes`
     (the export's own: `fallback`, `no-sound`, `sound-skipped`, `simplified`, ...), with
     `skipped` and `simplified` when set, `srt` and `fonts`. Where the browser has no AAC

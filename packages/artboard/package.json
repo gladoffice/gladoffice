@@ -57,6 +57,7 @@
     "./restyle/*": "./src/restyle/*.ts",
     "./search/*": "./src/search/*.ts",
     "./sound/*": "./src/sound/*.ts",
+    "./talk/*": "./src/talk/*.ts",
     "./fly-through/*": "./src/fly-through/*.ts",
     "./template-rules/model-sources": "./src/template-rules/model-sources.mjs",
     "./utils/*": "./src/utils/*.ts",

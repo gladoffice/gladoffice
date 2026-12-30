@@ -28,6 +28,8 @@ interface VideoSettings {
   pages?: number[]
   /** ms a page without its own time (`advanceAfter`) stays */
   perPage: number
+  /** ms a video document stops at (absent: the editor's 30 minutes); a recorded talk plays whole */
+  longest?: number
 }
 
 export interface PlannedPage {
@@ -108,7 +110,10 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
     // a video's scene lasts its length exactly, its clicks played as automatic steps, and
     // the video stops at 30 minutes (docs/spec/video.md, 1)
     const { duration, clicks } = isVideo(doc)
-      ? { duration: Math.min(sceneLength(page), VIDEO_MAX - start), clicks: [] }
+      ? {
+          duration: Math.min(sceneLength(page), (settings.longest ?? VIDEO_MAX) - start),
+          clicks: [],
+        }
       : pageTiming(timeline, page.advanceAfter, settings.perPage)
     if (isVideo(doc) && duration <= 0) break
     const planned: PlannedPage = { index, start, duration, clicks, timeline }

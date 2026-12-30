@@ -354,6 +354,9 @@ export const SLIDE_OP_SCHEMAS = {
         .describe('Loop until Esc: after the last slide the show starts again at the first'),
     })
     .describe("A deck's Set Up Slide Show settings; unset fields keep the setting"),
+  removeRecording: z
+    .object({ op: z.literal('removeRecording') })
+    .describe('Delete the recorded talk of a deck'),
 } as const
 
 type SlideOp = {
@@ -694,6 +697,11 @@ export function applySlideOp(
         throw new OpError('slide show settings are for a presentation')
       if (op.loop !== undefined) setShowLoop(doc, op.loop)
       // design_read shows the settings (`show`)
+      return { op: op.op }
+    }
+    case 'removeRecording': {
+      if (!doc.recording) throw new OpError('the presentation has no recorded talk')
+      delete doc.recording
       return { op: op.op }
     }
   }

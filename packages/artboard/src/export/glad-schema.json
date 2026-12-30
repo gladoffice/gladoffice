@@ -3604,6 +3604,97 @@
         "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
       }
     },
+    "recording": {
+      "type": "object",
+      "required": ["duration", "slides"],
+      "properties": {
+        "duration": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e308
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^data:audio\\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$"
+            },
+            {
+              "type": "string",
+              "pattern": "^media/[0-9a-f]{16}\\.[a-z0-9]{1,10}$"
+            }
+          ]
+        },
+        "slides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["page", "at"],
+            "properties": {
+              "page": {
+                "type": "string"
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.7976931348623157e308
+              },
+              "back": {
+                "const": true
+              },
+              "clicks": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.7976931348623157e308
+                }
+              },
+              "on": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["at", "id"],
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1.7976931348623157e308
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "screens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["at", "end", "color"],
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.7976931348623157e308
+              },
+              "end": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.7976931348623157e308
+              },
+              "color": {
+                "enum": ["black", "white"]
+              }
+            }
+          }
+        }
+      }
+    },
     "schema": {
       "const": 6
     },
@@ -3811,7 +3902,7 @@
       "const": "glad"
     },
     "minor": {
-      "description": "the minor version (absent: 0); this schema describes minor 0",
+      "description": "the minor version (absent: 0); this schema describes minor 1",
       "type": "integer",
       "minimum": 0
     },

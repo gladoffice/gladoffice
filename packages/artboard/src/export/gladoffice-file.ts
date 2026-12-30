@@ -39,6 +39,7 @@ import { sanitizeComposite } from '../animation/clip-shape'
 import { AT_MAX, validIds, validParams } from '../animation/params'
 import { sanitizeEmbed } from '../embed/embed'
 import { sanitizeMap } from '../map/glad'
+import { sanitizeShow } from '../talk/recording'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { sanitizeModel3d } from '../model3d/glad'
@@ -474,10 +475,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
   if (raw.template !== undefined && (typeof raw.template !== 'string' || !raw.template))
     delete raw.template
   sanitizeMotion(raw)
-  // Set Up Slide Show: only `loop: true` (design-slide-tools.md, Present button and its menu)
-  if (raw.show !== undefined)
-    if ((raw.show as { loop?: unknown } | null)?.loop === true) raw.show = { loop: true }
-    else delete raw.show
+  sanitizeShow(raw)
   if (raw.defaultShape !== undefined) {
     if (!validDefaultShape(raw.defaultShape)) delete raw.defaultShape
     else

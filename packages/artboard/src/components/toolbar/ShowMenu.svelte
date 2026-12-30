@@ -84,6 +84,18 @@
       startPresenter()
     }}>{t('Presenter view')}</button
   >
+  <button
+    type="button"
+    role="menuitem"
+    class="show-item"
+    data-record-talk-open
+    data-command="toolbar.top.Record…"
+    onclick={() => {
+      close()
+      toArrow()
+      ui.dialog = 'record-talk'
+    }}>{t('Record…')}</button
+  >
   <div class="menu-divider" role="separator"></div>
   {#each editor.doc.customShows ?? [] as show (show.id)}
     <button

@@ -73,6 +73,7 @@ gladoffice convert deck.pptx --to handouts                   # a deck's slide pi
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
 gladoffice convert clip.glad --to remotion                  # a video as a Remotion project: clip-remotion.zip
 gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, subtitles-clip.srt beside (clip.srt with --no-captions)
+gladoffice convert talk.glad --to mp4 --recording           # the talk recorded while presenting: its voice, slides and clicks
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
 gladoffice convert clip.glad --to mp4 --run-code            # code elements you trust drawn frame by frame (sandboxed, offline); else posters
 gladoffice convert deck.pptx --to gif                       # also webm, apng, webp, svg, docx, html, hyperframes, zip (slide PNGs)

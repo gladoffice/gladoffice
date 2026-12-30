@@ -10,6 +10,12 @@ newest entry of each format is the version GladOffice reads and writes.
 
 ## .glad
 
+### 6.1
+
+A deck's `recording`: a talk that was recorded while presenting ([glad.md](glad.md), A recorded
+talk). A reader of 6.0 opens the file read-only, without the talk. A file without one is still
+written as 6.0.
+
 ### 6.0
 
 The first released version (Alpha): the package, the folder form, pages, elements,

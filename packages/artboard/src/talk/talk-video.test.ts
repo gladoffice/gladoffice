@@ -1,0 +1,229 @@
+// SPDX-License-Identifier: Apache-2.0
+// A recorded talk as a video (docs/spec/editors/design-slide-tools.md, Record a talk).
+import { describe, expect, it } from 'vitest'
+import { sampleTimeline } from '../animation/sample'
+import { buildTimeline, pageContext } from '../animation/timeline'
+import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../types'
+import type { TalkRecording } from '../types-show'
+import { createDocument, createShape, createText } from '../utils/factory'
+import { planVideo } from '../export/video/plan'
+import { talkVideo } from './talk-video'
+
+const fade = (more: Partial<ElementAnimation> = {}): ElementAnimation => ({
+  effect: 'fade',
+  trigger: 'click',
+  duration: 400,
+  delay: 0,
+  order: 0,
+  ...more,
+})
+const page = (id: string, elements: CanvasElement[] = [], more: Partial<Page> = {}): Page => ({
+  id,
+  background: '#ffffff',
+  elements,
+  ...more,
+})
+const box = (id: string, ...animations: ElementAnimation[]) =>
+  createShape({
+    id,
+    ...(animations.length ? { animation: animations[0], animations: animations.slice(1) } : {}),
+  })
+
+function deck(pages: Page[], recording: TalkRecording): ArtboardDocument {
+  return { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck', pages, recording }
+}
+
+/** how much of an element of scene `k` shows `t` ms into it */
+function opacity(video: ArtboardDocument, k: number, id: string, t: number): number {
+  const scene = video.pages[k]!
+  const timeline = buildTimeline(scene, pageContext(video, scene))
+  const state = sampleTimeline(timeline, t).get(id)
+  return state && !state.visible ? 0 : (state?.opacity ?? 1)
+}
+
+describe('a recorded talk as a video', () => {
+  it('is exported whole, however long it was', () => {
+    const hour = 3_600_000
+    const video = talkVideo(deck([page('a')], { duration: hour, slides: [{ page: 'a', at: 0 }] }))!
+    const plan = planVideo(video, { perPage: 5000, longest: Infinity })
+    expect(plan.pages.reduce((sum, p) => sum + p.duration, 0)).toBe(hour)
+  })
+
+  it('each time a slide was shown is a scene of its length', () => {
+    const video = talkVideo(
+      deck([page('a'), page('b', [], { hidden: true })], {
+        duration: 9000,
+        voice: 'data:audio/webm;base64,AAAA',
+        slides: [
+          { page: 'a', at: 0 },
+          { page: 'b', at: 4000 },
+          { page: 'a', at: 7000, back: true },
+        ],
+      }),
+    )!
+    expect(video.kind).toBe('video')
+    expect(video).not.toHaveProperty('recording')
+    expect(video.pages.map((p) => [p.advanceAfter, p.hidden])).toEqual([
+      [4000, undefined],
+      [3000, undefined],
+      [2000, undefined],
+    ])
+    expect(new Set(video.pages.map((p) => p.id)).size).toBe(3)
+    expect(video.audio).toMatchObject([{ track: 'voice', start: 0, duration: 9000 }])
+  })
+
+  it('a click plays its build when it was clicked', () => {
+    const video = talkVideo(
+      deck([page('a'), page('b', [box('one', fade()), box('two', fade({ order: 1 }))])], {
+        duration: 9000,
+        slides: [
+          { page: 'a', at: 0 },
+          { page: 'b', at: 2000, clicks: [3000, 6000] },
+        ],
+      }),
+    )!
+    expect(opacity(video, 1, 'one', 990)).toBe(0)
+    expect(opacity(video, 1, 'one', 1400)).toBe(1)
+    expect(opacity(video, 1, 'two', 3990)).toBe(0)
+    expect(opacity(video, 1, 'two', 4400)).toBe(1)
+  })
+
+  it('a click on an element plays the effects it starts, each time', () => {
+    const video = talkVideo(
+      deck([page('a', [box('key'), box('door', fade({ clickOn: 'key' }))])], {
+        duration: 5000,
+        slides: [{ page: 'a', at: 0, on: [{ at: 1000, id: 'key' }] }],
+      }),
+    )!
+    expect(opacity(video, 0, 'door', 990)).toBe(0)
+    expect(opacity(video, 0, 'door', 1400)).toBe(1)
+  })
+
+  it('a build never clicked in is not there', () => {
+    const text = createText({ id: 'list', text: 'one\ntwo' })
+    text.animation = fade({ order: 1, byParagraph: true })
+    const video = talkVideo(
+      deck([page('a', [box('one', fade()), text, box('last', fade({ order: 2 }))])], {
+        duration: 4000,
+        slides: [{ page: 'a', at: 0, clicks: [1000, 2000] }],
+      }),
+    )!
+    const [one, list, last] = video.pages[0]!.elements
+    expect([one!.hidden, list!.hidden, last!.hidden]).toEqual([undefined, undefined, true])
+    // the second paragraph was never clicked in
+    const paragraphs = [list!.animation!, ...(list!.animations ?? [])]
+    expect(paragraphs.map((a) => [a.params?.paragraph, a.at])).toEqual([
+      [0, 2000],
+      [1, 4000],
+    ])
+  })
+
+  it('a slide come back to stands finished', () => {
+    const video = talkVideo(
+      deck(
+        [
+          page('a', [box('in', fade()), box('out', fade({ effect: 'fade-out', order: 1 }))], {
+            transition: { effect: 'push', duration: 500 },
+          }),
+        ],
+        {
+          duration: 2000,
+          slides: [{ page: 'a', at: 0, back: true }],
+        },
+      ),
+    )!
+    expect(video.pages[0]).not.toHaveProperty('transition')
+    expect(opacity(video, 0, 'in', 40)).toBe(1)
+    expect(opacity(video, 0, 'out', 40)).toBe(0)
+  })
+
+  it('a slide deleted since is covered by the one before', () => {
+    const video = talkVideo(
+      deck([page('a'), page('c')], {
+        duration: 9000,
+        slides: [
+          { page: 'a', at: 0 },
+          { page: 'gone', at: 4000 },
+          { page: 'c', at: 7000 },
+        ],
+      }),
+    )!
+    expect(video.pages.map((p) => [p.id, p.advanceAfter])).toEqual([
+      ['a', 7000],
+      ['c', 2000],
+    ])
+    const none = { duration: 900, slides: [{ page: 'gone', at: 0 }] }
+    expect(talkVideo(deck([page('a')], none))).toBeNull()
+  })
+
+  it('a very short visit is skipped and a very long one is split', () => {
+    const minute = 60_000
+    const video = talkVideo(
+      deck(
+        [page('a'), page('b'), page('c', [box('one', fade()), box('two', fade({ order: 1 }))])],
+        {
+          duration: 16 * minute,
+          slides: [
+            { page: 'a', at: 0 },
+            { page: 'b', at: minute },
+            { page: 'c', at: minute + 200, clicks: [2 * minute, 13 * minute] },
+          ],
+        },
+      ),
+    )!
+    expect(video.pages.map((p) => p.advanceAfter)).toEqual([
+      minute + 200,
+      10 * minute,
+      5 * minute - 200,
+    ])
+    const second = video.pages[2]!.elements
+    expect(opacity(video, 2, second[0]!.id, 40)).toBe(1)
+    expect(opacity(video, 2, second[1]!.id, minute)).toBe(0)
+    expect(opacity(video, 2, second[1]!.id, 2 * minute + 400)).toBe(1)
+  })
+
+  it('a black screen covers the slides while it lasted, over two of them', () => {
+    const video = talkVideo(
+      deck([page('a'), page('b')], {
+        duration: 8000,
+        slides: [
+          { page: 'a', at: 0 },
+          { page: 'b', at: 4000 },
+        ],
+        screens: [{ at: 3000, end: 5000, color: 'black' }],
+      }),
+    )!
+    const covers = video.pages.map((p) => p.elements.at(-1))
+    expect(covers).toMatchObject([
+      { fill: '#000000', width: 1920, height: 1080, time: { start: 3000 } },
+      { fill: '#000000', time: { end: 1000 } },
+    ])
+  })
+
+  it('a clip never started stays still, and a slide number keeps its number', () => {
+    const clip = {
+      ...createShape({ id: 'clip' }),
+      type: 'media',
+      kind: 'video',
+      src: '',
+    } as unknown as CanvasElement
+    const video = talkVideo(
+      deck(
+        [page('a'), page('b', [clip, createText({ id: 'n', field: 'slide-number', text: '#' })])],
+        {
+          duration: 2000,
+          slides: [{ page: 'b', at: 0 }],
+        },
+      ),
+    )!
+    const [still, number] = video.pages[0]!.elements
+    expect(still!.animation).toMatchObject({ effect: 'pause', trigger: 'auto', at: 0 })
+    // nor does one that played play again when its slide is come back to
+    const played = { ...clip, animation: fade({ effect: 'play', trigger: 'auto' }) }
+    const back = { duration: 2000, slides: [{ page: 'a', at: 0, back: true as const }] }
+    const again = talkVideo(deck([page('a', [played])], back))!
+    expect(again.pages[0]!.elements[0]!.animation).toMatchObject({ effect: 'pause' })
+    expect(number).toMatchObject({ text: '2' })
+    expect(number).not.toHaveProperty('field')
+  })
+})

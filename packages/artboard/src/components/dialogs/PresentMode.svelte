@@ -38,6 +38,7 @@
   import { pageShot } from '../../fly-through/shot'
   import { fillToCss } from '../../utils/fills'
   import InkLayer from '../show/InkLayer.svelte'
+  import TalkMark from '../show/TalkMark.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { ShowWheel } from '../show/wheel'
   import { keepAwake } from '../show/wake-lock'
@@ -140,6 +141,8 @@
   let fired: string[] = []
   let shownTimeline: Timeline | null = null
   $effect(() => () => sounds.close())
+  // a talk being recorded hears what the show does (design-slide-tools.md, Record a talk)
+  $effect(() => ui.talk?.screen(ended ? 'black' : tools.screen))
   $effect(keepAwake)
   // the page shown and the next are readied in idle time, not the whole deck at the start
   // (docs/spec/sound-effects.md, Ready before they play)
@@ -258,7 +261,7 @@
     if (ended) return exit()
     if (player?.next()) {
       soundSteps(shownTimeline?.clicks[clickAt++])
-      return
+      return ui.talk?.click()
     }
     // the end of a zoom's slide or section: back to the zoom's slide, shown finished
     const back = returns.at(-1)
@@ -439,6 +442,7 @@
       const p = artboardPlayer(node, timeline, livePieces)
       player = p
       quiet()
+      ui.talk?.slide(page.id, nav === 'back')
       shownTimeline = timeline
       clickAt = 0
       fired = []
@@ -523,6 +527,7 @@
     const on = shownTimeline && triggerAt(e.target as Element, shownTimeline)
     if (shownTimeline && on !== null) {
       fired.push(on)
+      ui.talk?.fired(on)
       const steps = firedSteps(shownTimeline, fired, fired.length - 1)
       player?.run(steps)
       return soundSteps(steps)
@@ -649,6 +654,8 @@
       {Math.floor(rehearsed / 60000)}:{String(Math.floor((rehearsed / 1000) % 60)).padStart(2, '0')}
     </div>
   {/if}
+
+  {#if ui.talk}<div class="talk"><TalkMark talk={ui.talk} /></div>{/if}
 
   {#if ended}
     <!-- PowerPoint's end of the show: black, one more click or key to leave -->
@@ -812,10 +819,14 @@
     overflow-y: auto;
   }
 
+  .talk,
   .rehearse-timer {
     position: absolute;
     top: 1rem;
     left: 1rem;
+  }
+
+  .rehearse-timer {
     border-radius: 0.5rem;
     background-color: color-mix(in oklab, var(--color-scrim) 90%, transparent);
     padding-inline: 0.75rem;

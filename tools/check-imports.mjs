@@ -215,6 +215,7 @@ export const ARTBOARD_LAYERS = {
     './restyle/*',
     './search/*',
     './sound/*',
+    './talk/*',
     './utils/*',
     './video/*',
     './reset.css',

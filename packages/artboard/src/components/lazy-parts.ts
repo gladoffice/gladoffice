@@ -15,6 +15,7 @@ export const lazyParts = {
   print: lazyPart(() => import('./print/PrintDialog.svelte')),
   headerFooter: lazyPart(() => import('./dialogs/HeaderFooterDialog.svelte')),
   customShows: lazyPart(() => import('./dialogs/CustomShowsDialog.svelte')),
+  recordTalk: lazyPart(() => import('./dialogs/RecordTalkDialog.svelte')),
   zoom: lazyPart(() => import('./dialogs/ZoomDialog.svelte')),
   equation: lazyPart(() => import('./dialogs/EquationDialog.svelte')),
   removeBackground: lazyPart(() => import('./dialogs/RemoveBackgroundDialog.svelte')),

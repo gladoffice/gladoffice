@@ -58,6 +58,8 @@ interface VideoExportOptions {
   sound?: boolean
   /** burn its captions into the frames (a video; docs/spec/video.md, 10) */
   captions?: boolean
+  /** ms a video document stops at, as `planVideo` takes it */
+  longest?: number
   /** the encoder's quality (a video); absent: high */
   quality?: VideoQuality
   /** which code elements run (docs/spec/code-layer.md, 8); absent: none, their posters show */
@@ -172,7 +174,8 @@ export async function exportVideo(
 ): Promise<VideoExportResult> {
   const code = await codeToRun(doc, opts.pages, opts.runCode)
   doc = drawableDocument(doc, t('Needs a newer GladOffice'), t('Code'))
-  const plan = planVideo(doc, { pages: opts.pages, perPage: opts.perPage })
+  const { pages, perPage, longest } = opts
+  const plan = planVideo(doc, { pages, perPage, longest })
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)
   const env = await browserEncoders(size.width, size.height, opts.fps)

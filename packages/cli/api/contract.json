@@ -180,6 +180,7 @@
         "pages": "value",
         "password": "value",
         "quality": "value",
+        "recording": "switch",
         "region": "value",
         "resolution": "value",
         "run-code": "switch",
@@ -195,7 +196,7 @@
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -327,6 +328,7 @@
         "pages": "value",
         "password": "value",
         "quality": "value",
+        "recording": "switch",
         "region": "value",
         "resolution": "value",
         "ruler-grid": "switch",
@@ -6426,6 +6428,10 @@
           }
         },
         "group": "pages"
+      },
+      "removeRecording": {
+        "fields": {},
+        "group": "document"
       },
       "removeSection": {
         "fields": {
@@ -34102,6 +34108,9 @@
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
+        },
+        "recording": {
+          "type": "boolean"
         },
         "region": {
           "type": "string"

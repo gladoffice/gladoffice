@@ -248,6 +248,7 @@
     {@render dialog(lazyParts.print, ['print'])}
     {@render dialog(lazyParts.headerFooter, ['footer'])}
     {@render dialog(lazyParts.customShows, ['custom-shows'])}
+    {@render dialog(lazyParts.recordTalk, ['record-talk'])}
     {@render dialog(lazyParts.zoom, ['zoom-slide', 'zoom-section'])}
     {@render dialog(lazyParts.equation, ['equation'])}
     {@render dialog(lazyParts.removeBackground, ['remove-background', 'edit-picture'])}

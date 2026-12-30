@@ -124,6 +124,7 @@ function motionOptions(format: MotionFormat, args: ParsedArgs): MotionOptions {
     ...(quality ? { quality } : {}),
     sound: !flagBool(args, 'no-sound'),
     captions: !flagBool(args, 'no-captions'),
+    ...(video && flagBool(args, 'recording') ? { recording: true } : {}),
     ...(flagBool(args, 'run-code') ? { runCode: true } : {}),
   }
 }
@@ -137,6 +138,8 @@ export async function convertMotion(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; output: string; detail: Record<string, unknown> }> {
   const opts = motionOptions(format, args)
+  if (opts.recording && !(await openDesign(input)).recording)
+    throw usage('--recording: this presentation has no recorded talk', 'leave --recording out')
   const dir = dirname(output)
   const name = basename(output, extname(output))
   // the .srt passes the output's own freshness check, before the long export

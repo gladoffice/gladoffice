@@ -18,7 +18,7 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Media type      | `application/vnd.gladoffice.design+zip`  |
 | Container       | ZIP, or a folder with the same files     |
 | Version fields  | `"format": "glad"`, `"schema": 6` and `"minor"` (absent: 0) in `document.json` |
-| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.0.json](https://gladoffice.com/schema/glad-6.0.json)) |
+| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.1.json](https://gladoffice.com/schema/glad-6.1.json)) |
 | Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
 | The JSON files  | `packageJson`, `assemblePackage` (`packages/artboard/src/export/glad-files.ts`) |
 | Folder form     | `readPackageFolder`, `writePackageFolder`, `packPackage` (`packages/platform/src/package-folder.ts`) |
@@ -273,6 +273,7 @@ times its minified size).
 | `theme`       | no | a deck's theme: `colors` (the twelve PowerPoint slots `dk1` … `folHlink` as `#rrggbb`) and `fonts` (`major`, `minor`) |
 | `customShows` | no | named runs of slides: `{id, name, pages}` (page ids) |
 | `show`        | no | a deck's Set Up Slide Show settings: `{loop?: true}` (Loop until Esc: after the last slide the show starts again at the first) |
+| `recording`   | no | minor 1: a deck's recorded talk (A recorded talk, below) |
 | `audio`       | no | a video's sound clips, any number (Animation and time, below) |
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
@@ -326,6 +327,33 @@ writes `info` only when one of its fields is not empty, and leaves empty fields 
 value of the wrong shape is dropped, a string over its limit is cut, and `gladoffice design
 check` names each (`value_reset`), a key that is not one of the fields above included; an
 `info` that is not an object is dropped.
+
+### A recorded talk
+
+A deck presented once and kept (minor 1; [docs/spec/editors/design-slide-tools.md](../spec/editors/design-slide-tools.md),
+Record a talk). Every time in `recording` is ms on the recording's own clock, from 0 to `duration`:
+
+- `voice`: the speaker, a `media/<16 hex>.weba` (or other audio) entry; absent when none was kept.
+- `slides`: each slide as it came on show, in order of time, a slide as often as it was shown:
+  `{page, at, back?, clicks?, on?}`. `page` is the page id (one no longer in the file is skipped by
+  a reader, the slide before it staying); `back: true` shows it finished; `clicks` are the times its
+  click builds were played, in order; `on` the clicks on elements that start effects of their own
+  (`clickOn`), `{at, id}`.
+- `screens`: when the screen was `black` or `white`: `{at, end, color}`.
+
+```json
+"recording": {
+  "duration": 9200,
+  "voice": "media/5f0c1f4f3a0d9b21.weba",
+  "slides": [
+    { "page": "p1", "at": 0, "clicks": [2100, 4000] },
+    { "page": "p2", "at": 6300 }
+  ],
+  "screens": [{ "at": 8000, "end": 9200, "color": "black" }]
+}
+```
+
+A malformed `recording` is dropped whole.
 
 ### Pages
 
@@ -869,7 +897,7 @@ Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
 ## Versions and extensions
 
 The version is `schema`, the major version, 6, and `minor`, the minor version (absent: 0;
-GladOffice writes it only above 0). This version of the format is schema 6, minor 0. The
+GladOffice writes it only above 0). This version of the format is schema 6, minor 1. The
 rule, the same for all four GladOffice formats, is in
 [README.md](README.md) (Versions and extensions):
 
@@ -880,7 +908,8 @@ rule, the same for all four GladOffice formats, is in
   and extensions). Another major is refused too ("Not a valid .glad design file: schema is
   not 6"); nothing was released before schema 6.
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
-  extensions); GladOffice leaves `minor` out, since this version adds nothing above minor 0.
+  extensions): GladOffice writes `"minor": 1` for a document with a `recording`, the only field
+  above minor 0, and leaves `minor` out of every other.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not
   know (except inside an element of an unknown type), at every level and inside `app`,
   says that the file was made by a newer GladOffice, and keeps the file read-only:

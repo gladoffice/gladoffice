@@ -1523,7 +1523,8 @@ imported numbered paragraph reads with`, `design read tells autofit resize from 
     `addSection`, `renameSection`, `removeSection`, `moveSection`, `setShowSettings`
     (a deck's Set Up Slide Show: `loop`, Loop until Esc; unset fields keep the setting;
     a design, website or video is refused; owner request, 2026-12-03,
-    editors/design-slide-tools.md, Present button and its menu).
+    editors/design-slide-tools.md, Present button and its menu), `removeRecording` (a deck's
+    recorded talk; same spec, Record a talk).
   - `design_read` shows what these change: each page's transition, advance timing,
     background picture and animation play order (`animationSteps`, the steps
     `reorderAnimation` counts), each element's animations, effects, picture fill,

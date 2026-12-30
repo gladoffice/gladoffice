@@ -26,7 +26,7 @@ export type {
 } from './mount-context'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
-import { exportNotice, gladLossNotice, pptxLossNotice } from './export/pptx-notice'
+import { documentLosses, exportNotice, gladLossNotice, pptxLossNotice } from './export/pptx-notice'
 import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import {
@@ -687,7 +687,7 @@ export async function mountEditor(
             said.skipped,
             effects,
             books,
-            [],
+            documentLosses(deck),
             false,
             said.pictures,
             said.showSettings,
@@ -930,7 +930,14 @@ export async function mountEditor(
         const { effects, workbooks, flyThroughLosses, scaled, pictures } = made
         lossNotice = exportNotice(
           left,
-          pptxLossNotice(made.skipped, effects, workbooks, flyThroughLosses, scaled, pictures),
+          pptxLossNotice(
+            made.skipped,
+            effects,
+            workbooks,
+            documentLosses(doc, flyThroughLosses),
+            scaled,
+            pictures,
+          ),
         )
         blob = new Blob([made.bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && kind === 'design') {

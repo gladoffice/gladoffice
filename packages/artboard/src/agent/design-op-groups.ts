@@ -134,6 +134,7 @@ export const DESIGN_OP_GROUPS = [
       'removeSection',
       'moveSection',
       'setShowSettings',
+      'removeRecording',
     ],
   },
   { name: 'content', summary: 'template placeholders', ops: ['fillFields'] },
