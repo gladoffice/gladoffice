@@ -2,6 +2,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { hueFamily } from '@gladoffice/artboard/agent/style-never'
 import { describe, expect, it, test } from 'vitest'
 import { contrast, hexToOklch, luminance } from '../src/core/color'
 import { rolesFromPalette, type ColourValues } from '../src/items/colour'
@@ -20,14 +21,22 @@ const readable = (v: ColourValues) =>
   )
 
 describe('colour library', () => {
-  test('has one option per byeskills palette, then the vivid ones', () => {
-    expect(options.map((o) => o.id).filter((id) => !/^vivid-(bright|deep)-/.test(id))).toEqual(
-      palettes.map((p) => p.id),
-    )
+  test('has one option per byeskills palette, then the vivid ones and the greys', () => {
+    expect(
+      options.map((o) => o.id).filter((id) => !/^(vivid-(bright|deep)|neutral)-/.test(id)),
+    ).toEqual(palettes.map((p) => p.id))
   })
 
   test('text and muted text are readable in the light and the dark set', () => {
     expect(options.filter((o) => !readable(o.values)).map((o) => o.id)).toEqual([])
+  })
+
+  test('a grey palette is grey in every role of both sets', () => {
+    const greys = options.filter((o) => o.id.startsWith('neutral-'))
+    expect(greys).toHaveLength(3)
+    for (const { values } of greys)
+      for (const set of [values.light, values.dark])
+        expect(Object.values(set).filter((hex) => hueFamily(hex))).toEqual([])
   })
 
   test('derivation is deterministic', () => {
