@@ -695,11 +695,12 @@ export const codeDiff = /\/(?:apps\/code\/src\/DiffView\.svelte|node_modules\/@c
  * model (`audio-core/src/model.ts`, with `label-moves.ts`), its peaks, its resampler and the
  * range effects, ONE chunk, `peaks`, in Audio's first open. The effects and the resampler are
  * also imported by the parts loaded on use (the effect runner, speech's loudness), which
- * otherwise cut each into a chunk of its own, one request more each in the opening. None
- * imports anything outside the five at run time.
+ * otherwise cut each into a chunk of its own, one request more each in the opening. So do the
+ * speakers' order, the curves, a kept source and the project's fields and tags, which the model
+ * reads: 0.6 KB less in one chunk than in five.
  */
 export const audioModelParts =
-  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects)\.ts$/
+  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects|speakers|track-curves|source-media|project-fields|project-meta|mix|score-bytes)\.ts$/
 
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/

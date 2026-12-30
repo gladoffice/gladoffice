@@ -45,7 +45,6 @@ import {
   READ_ONLY,
   type TrackPatch,
 } from './model'
-import { applyCurveOp } from './ops-curves'
 import { applyLabelOp, isLabelOp } from './ops-labels'
 import { applyMetaOp, META_OP, metaOpFault } from './ops-meta'
 import { isSoundOp } from './ops-sound'
@@ -234,6 +233,8 @@ export interface AudioOpModules {
   ceiling?: typeof import('./loudness-ceiling').loudnessWithCeiling
   /** gate and setLength (./gate) */
   length?: typeof import('./gate').applyLengthOp
+  /** setTrackCurve (./curve-op) */
+  curve?: typeof import('./curve-op').applyCurveOp
   /** the samples of the batch's one effect, made in a Worker: it only puts them in place */
   made?: Channels
   /** the lazily loaded effects the batch uses (./ops-effects) */
@@ -719,7 +720,7 @@ function applyOne(state: State, op: AudioOp): string {
       return `set ${Object.keys(patch).join(', ')} of ${nameOf(doc, id)}`
     }
     case 'setTrackCurve':
-      return applyCurveOp(doc, op, trackOf(state, op), usageOf(op.op))
+      return need(state.modules.curve, op)(doc, op, trackOf(state, op), usageOf(op.op))
     default: {
       if (isLabelOp(op.op))
         return applyLabelOp(doc, { ...op, op: op.op }, state.selection, usageOf(op.op))
@@ -930,6 +931,7 @@ export async function prepareAudioOps(
     modules.ceiling = (await import('./loudness-ceiling')).loudnessWithCeiling
   if (names.has('gate') || names.has('setLength'))
     modules.length = (await import('./gate')).applyLengthOp
+  if (names.has('setTrackCurve')) modules.curve = (await import('./curve-op')).applyCurveOp
   if (names.has('tempo') || names.has('pitch')) {
     const stretch = await import('./stretch')
     modules.tempo = stretch.tempo

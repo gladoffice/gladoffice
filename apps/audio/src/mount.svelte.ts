@@ -12,7 +12,7 @@ import type {
   SaveFormat,
 } from '@gladoffice/platform'
 import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
-import { hasScore } from '@gladoffice/audio-core/score-source'
+import { hasScore } from '@gladoffice/audio-core/score-bytes'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EncodingId, HowWritten } from '@gladoffice/audio-core/sound-write'
