@@ -96,7 +96,8 @@ export function buildHeaderFooterTemplate(
 /// Field codes → template HTML: &P/&N become Chromium's live pageNumber/
 /// totalPages spans, static codes (&D &T &F &A, && literal) resolve now,
 /// &G becomes the section's picture (nothing when the slot has none, like
-/// Excel), everything else is HTML-escaped verbatim.
+/// Excel), &Z (the folder) prints nothing, as a web page is never told it,
+/// everything else is HTML-escaped verbatim.
 export function renderHeaderFooterHtml(
   text: string,
   fileName: string,
@@ -146,6 +147,8 @@ export function renderHeaderFooterHtml(
         break
       case 'A':
         literal += sheetName
+        break
+      case 'Z':
         break
       case 'G':
         if (picture) {

@@ -254,6 +254,10 @@ and by button, and still takes keys`.
 - Create, Edit and Refresh require the whole source sheet in the grid. Until then they report
   that a full load is needed and leave the output alone. Acceptance (`new-pivot.test.ts`):
   `Create and Refresh refuse a partially loaded PivotTable source`.
+- Slicer, Timeline and PivotChart pressed before the file's PivotTables are read, right after an
+  opening, run as soon as they are, on the PivotTable that was selected when they were pressed; before, their message to try again was replaced at once by the
+  loading status, so nothing seemed to happen (`pivot-dialog-panels.test.ts`, `Slicer pressed before
+the PivotTable is read opens its fields once it is`).
 - Refresh, Refresh All, Edit PivotTable, slicers, timelines, GETPIVOTDATA and the assistant work on
   a PivotTable made since the file was opened as on one of the file, before and after a save.
   Cache records match the members of the row, column and report filter fields. A numeric
@@ -307,6 +311,21 @@ and by button, and still takes keys`.
   PivotTable grows refuses the change, a formula also when it shows an empty text. Until 2026-12-26 a
   layout with more columns and fewer rows emptied the cells below its new columns, and such a formula
   was written over.
+- A slicer, a timeline and a refresh that finds a new member lay out anew a PivotTable with no column
+  field, or with one, whether new or the file's (`applyGrownPivotOutput`,
+  `apps/sheets/src/renderer/workbook-ops.ts`). With one, the row above the header keeps the captions
+  of the value and the field. With two or more, or with several row fields in one column, the message
+  says to refresh in Excel.
+- A sum of no rows is an empty cell after Refresh and a slicer, as in Excel and in a PivotTable just
+  made. A column stays, empty, when a slicer of the row field leaves it no value; Excel takes it out at
+  its next refresh.
+- The save of the file's PivotTable writes what a refresh or a slicer gave it into its own parts
+  (`patchPivotParts`, `packages/xlsx-gateway/src/glad/pivot-patch.ts`): the new members, which are
+  hidden, the lines and the area. All else in the two parts stays byte for byte, and Excel still
+  rebuilds the records on opening. A slicer on a report filter that shows one member takes over from
+  it, also in the cell above the PivotTable. What a value or label filter takes out gets no mark, as in Excel.
+  Where the parts have no place for a change (new dates beside date members, a field without a list
+  of its items) only the area is written. A slicer drawn in Excel is not changed with it.
 - Refresh All leaves out the PivotTables of a deleted sheet.
 - Not offered until the file is opened again: a slicer or timeline on one of its report filters.
 - Acceptance (unit): `a new PivotTable reads as its file will`, `what a refresh finds is kept by a
@@ -327,7 +346,10 @@ definition that comes after rows were inserted reads the moved source` (the save
 pivot, a subtotal does not`, `packages/cli/tests/xlsx-trial-ops.test.ts`), `a PivotTable is not
 laid over the report filters of another one` (the CLI: `addPivot refuses to lie over the report filters
 of one before it in the batch`, `packages/cli/tests/xlsx-trial-ops.test.ts`), `Refresh All
-leaves out a PivotTable whose sheet was deleted`, `a PivotTable laid out anew` (`leaves the cells
+leaves out a PivotTable whose sheet was deleted`, `a PivotTable with a column field` (`is filtered by a
+slicer of either field and shown whole again`, `takes a new member at Refresh, unless a cell beside
+it is in use`, `keeps the message with two of them`), the save alone
+  (`packages/xlsx-gateway/tests/pivot-patch.test.ts`), `a PivotTable laid out anew` (`leaves the cells
 beside it that neither layout has`, `is refused over a formula that shows an empty text`), `a function kept from the first render reads and
 changes the panels there are now` (`apps/sheets/tests/live-state.test.ts`), `a new PivotTable refuses a cut and a sheet copy`
   (`apps/sheets/tests/new-pivot.test.ts`), `Refresh and Undo follow the moved output`,

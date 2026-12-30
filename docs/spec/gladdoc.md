@@ -234,7 +234,8 @@ editor replaced after the plan is never written over`). Before the first write t
     through. A save the app cannot finish or undo is not transactional either: one that stops
     while it writes (the app quit, the power went) or removes files leaves
     the folder part written, and may leave a `.gladoffice-save-<n>` copy, which no reader lists
-    and the next save writes over. Only save a package folder while nothing else is changing it.
+    and the next save removes beside the package's own files, unless the note says that save may still run (`copies a save cut short
+left are gone after the next save, but not while it may still run`, both writers). Only save a package folder while nothing else is changing it.
 
   A folder is a package only when its `mimetype` is a
   regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a

@@ -193,3 +193,11 @@ describe('sheet check data types', () => {
     expect(found[0]!.context).toBe('B2 "12.5", B3 "1e3", B5 "-7"')
   })
 })
+
+it('sheet check reads a column of 150,000 numbers', async () => {
+  const rows = column(
+    'Units',
+    Array.from({ length: 150_000 }, (_, i) => i),
+  )
+  expect(await issues(workbook(rows), 'mixed_types')).toEqual([])
+}, 30000)

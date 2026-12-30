@@ -65,8 +65,8 @@ it('sheet read computes formulas without a styles part', async () => {
   expect(readFileSync(file)).toEqual(bytes)
 })
 
-// docs/spec/editors/spreadsheet.md, Formula results in the saved file: no engine value is
-// ever written into <v>; a batch that changes values leaves every formula without one
+// docs/spec/editors/spreadsheet.md, Formula results in the saved file: a batch that changes
+// values leaves every formula without one; only a new workbook has the engine's
 it('sheet apply leaves every formula without a value and sets fullCalcOnLoad', async () => {
   const dir = tempDir()
   const input = join(dir, 'input.json')
@@ -89,9 +89,6 @@ it('sheet apply leaves every formula without a value and sets fullCalcOnLoad', a
     }),
   )
   expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
-  // the created workbook stores the engine's values; a value-changing apply to it, now an
-  // existing workbook, removes them and adds none (A brand-new CLI workbook gets the
-  // engine's values)
   expect((await cells(file, 'xl/worksheets/sheet2.xml')).get('B1')).toEqual({
     formula: 'A1+1',
     value: 17,
@@ -617,6 +614,7 @@ async function engineGapBook(): Promise<string> {
     }),
   )
   expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
+  await withoutStoredResults(file)
   await storeResults(file, SUMMARY, { A1: 10, B1: 60, C1: 40, D1: 20, E1: 2 })
   return file
 }
@@ -849,14 +847,14 @@ async function staleOds(file: string) {
   writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
 }
 
-it("an ODS converted to xlsx has the engine's values, not the converted ones", async () => {
+it("an ODS converted to xlsx has the engine's value, not its own", async () => {
   const dir = tempDir()
   const ods = join(dir, 'old.ods')
   const out = join(dir, 'old.xlsx')
   await staleOds(ods)
   const result = await run(['convert', ods, out, '--json'])
   expect(result.code, result.stdout).toBe(0)
-  expect(result.json().detail.engine_values).toBe(1)
+  expect(result.json().detail).toMatchObject({ engine_values: 1, formulas_without_value: 0 })
   const grid = await cells(out, 'xl/worksheets/sheet1.xml')
   expect(grid.get('A1')).toEqual({ value: 5 })
   expect(grid.get('B1')).toEqual({ formula: 'A1*2', value: 10 })
@@ -868,7 +866,7 @@ it('a formula that hides an engine gap, or reads one that does, gets no value', 
   const rows = [
     [
       1,
-      '=IFERROR(AGGREGATE(9,6,A1:A1),"none")',
+      '=IFERROR(AGGREGATE(14,0,A1:A1*1,1),"none")',
       '=B1&"!"',
       '=IF(COUNTA(B:C)>0,1,2)',
       '=IFERROR(LEN("_x0041_"),0)',
@@ -919,7 +917,6 @@ it('an ODS converted over a workbook open in the app is refused and writes nothi
 it("a gladsheet with a stale cache sidecar converts with the engine's values", async () => {
   const dir = tempDir()
   const file = await book(dir, [[5, '=A1*2']])
-  // stale: the sidecar's result is not what the cells give
   await storeResults(file, 'xl/worksheets/sheet1.xml', { B1: 99 })
   const { xlsxToGladsheet, packGladsheet } = await import('@gladoffice/gladsheet')
   const files = xlsxToGladsheet(new Uint8Array(readFileSync(file)), { cache: true })
@@ -1057,4 +1054,41 @@ it('convertToValues freezes YEAR in a 1904 workbook', async () => {
   ])
   await apply(file, [{ op: 'convertToValues', sheet: 'Timesheet', range: 'H1' }])
   expect((await cells(file, 'xl/worksheets/sheet1.xml')).get('H1')).toEqual({ value: 2022 })
+})
+
+it('a new workbook leaves what the engine cannot compute without a value', async () => {
+  const dir = tempDir()
+  const input = join(dir, 'input.json')
+  const file = join(dir, 'gap.xlsx')
+  const rows = [
+    [3, '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)'],
+    [5, '=B1+1'],
+    [null, '=SUM(A1:A2)'],
+    // the literal text _x0041_, which the file writes as _x005F_x0041_
+    [null, '="_x0041_"'],
+  ]
+  writeFileSync(input, JSON.stringify({ sheets: [{ name: 'Data', rows }] }))
+  const made = await run(['create', '--type', 'xlsx', '--from', input, '--out', file, '--json'])
+  expect(made.json().detail).toMatchObject({ engine_values: 1, formulas_without_value: 3 })
+  const sheet = await part(file, 'xl/worksheets/sheet1.xml')
+  expect(sheet).toContain('<f>SUM(A1:A2)</f><v>8</v>')
+  expect(sheet).toContain('<f>B1+1</f></c>')
+  expect(sheet).toMatch(/"_x005F_x0041_"<\/f><\/c>|&quot;_x005F_x0041_&quot;<\/f><\/c>/)
+  const read = await run(['sheet', 'read', file, '--range', 'B4', '--json'])
+  expect(read.json().detail.formulas).toEqual({ B4: '="_x0041_"' })
+})
+
+it('a new workbook has no value from a circle, nor any beside a text with an escape', async () => {
+  const dir = tempDir()
+  const make = async (name: string, rows: unknown[][]) => {
+    const input = join(dir, `${name}.json`)
+    const file = join(dir, `${name}.xlsx`)
+    writeFileSync(input, JSON.stringify({ sheets: [{ name: 'Data', rows }] }))
+    const made = await run(['create', '--type', 'xlsx', '--from', input, '--out', file, '--json'])
+    return made.json().detail
+  }
+  const circle = await make('circle', [['=A1+1', '=IFERROR(A1,99)', '=1+1']])
+  expect(circle).toMatchObject({ engine_values: 1, formulas_without_value: 2 })
+  const text = await make('text', [['_x0041_', '=LEN(A1)']])
+  expect(text).toMatchObject({ engine_values: 0, formulas_without_value: 1 })
 })

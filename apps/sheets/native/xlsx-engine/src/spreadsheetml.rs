@@ -13,6 +13,7 @@
 //! workbook shows its values in a default face rather than the original's.
 
 use std::collections::{HashMap, HashSet};
+use crate::glad::csv_import::escape_cell_text;
 use crate::glad::memory_files::File;
 use std::io::Read;
 use std::path::Path;
@@ -634,7 +635,7 @@ fn cell_xml(row: u32, column: u32, node: Node) -> Option<String> {
     let data = node.children().find(|child| is_element(*child, "Data"));
     let formula = attribute(node, "Formula").and_then(|text| r1c1_to_a1(text, row, column));
     let formula_xml = formula
-        .map(|text| format!("<f>{}</f>", escape_xml(&text)))
+        .map(|text| format!("<f>{}</f>", escape_cell_text(&text)))
         .unwrap_or_default();
 
     let Some(data) = data else {
@@ -676,10 +677,7 @@ fn cell_xml(row: u32, column: u32, node: Node) -> Option<String> {
 }
 
 fn text_cell(reference: &str, formula_xml: &str, text: &str) -> String {
-    format!(
-        r#"<c r="{reference}" t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
-        escape_xml(text)
-    )
+    crate::convert::text_cell(&format!(r#"r="{reference}""#), formula_xml, text)
 }
 
 /// All text under a node, concatenated. A `Data` element carrying inline font

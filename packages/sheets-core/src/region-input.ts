@@ -3,13 +3,14 @@
 // (docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files). The engine's
 // CSV reader (`CsvRegion`,apps/sheets/native/xlsx-engine/src/glad/csv_import.rs) keeps the same
 // rules. en-US's typed plain numbers and dates are left to the grid's own reader.
+import { getLocale } from 'numfmt'
 import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { readAmount, readNumber, type RegionValue } from '@gladoffice/platform/region-number'
 
 export type { RegionValue }
 
-const TIMED = /^(\S+) (\d{1,2}):(\d{2})(?::(\d{2}))?$/
-const DATE = /^(\d{1,4})([./-]) ?(\d{1,2})(?:\2 ?(\d{1,4}))?\.?$/
+const TIMED = /^(.+) (\d{1,2}):(\d{2})(?::(\d{2}))?(?:[ \u00a0\u202f](.+))?$/
+const DATE = /^(\d{1,4})([./-]) ?(\d{1,2})(?:\2 ?(\d{1,4}))?(?:\.|[ \u00a0\u202f]?(\p{L}.*))?$/u
 const MONTH_YEAR = /^(\d{1,2})\/(\d{4})$/
 const HOURS = /^(\d{1,4}):([0-5]\d)(?::([0-5]\d))?$/
 const DAY_MS = 86_400_000
@@ -59,11 +60,20 @@ export function regionValue(
   if (amount || (typed && ownUs(formats))) return amount
   const timed = typed ? TIMED.exec(text) : null
   if (timed) {
-    const [, day = '', hours = '', minutes = '', seconds = '0'] = timed
+    const [, day = '', hours = '', minutes = '', seconds = '0', period] = timed
     const date = regionValue(day, false, formats)
     if (date?.z !== regionFormats().shortDate || +hours > 23 || +minutes > 59 || +seconds > 59)
       return null
-    return { v: date.v + (+hours * 3600 + +minutes * 60 + +seconds) / 86_400, z: `${date.z} hh:mm` }
+    let hour = +hours
+    if (period) {
+      const [am, pm] = getLocale(formats.locale)!.ampm
+      const word = period.toLowerCase()
+      const afternoon = word === 'pm' || word === pm!.toLowerCase()
+      if (hour < 1 || hour > 12 || (!afternoon && word !== 'am' && word !== am!.toLowerCase()))
+        return null
+      hour = (hour % 12) + (afternoon ? 12 : 0)
+    }
+    return { v: date.v + (hour * 3600 + +minutes * 60 + +seconds) / 86_400, z: `${date.z} hh:mm` }
   }
   const number = readNumber(text, typed, formats)
   if (number || ownUs(formats)) return number
@@ -74,6 +84,8 @@ export function regionValue(
   const date = monthYear ?? DATE.exec(text)
   if (!date) return null
   const [, a = '', , b = '', c] = date
+  const word = date[5]
+  if (word && (!c || a.length === 4 || word !== formats.yearWord)) return null
   let day: string, month: string, year: string | undefined
   // year first: the region's order where its short date starts so (`yyyy-dd-mm` in
   // Kyrgyzstan), else ISO's

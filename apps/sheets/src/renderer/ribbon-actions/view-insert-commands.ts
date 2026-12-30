@@ -520,11 +520,11 @@ export function handleViewInsertCommand(
     return
   }
   if (command === 'slicer-open') {
-    handleOpenSlicerPicker(ctx.pivotContext())
+    void handleOpenSlicerPicker(ctx.pivotContext())
     return
   }
   if (command === 'timeline-open') {
-    handleOpenTimelinePicker(ctx.pivotContext())
+    void handleOpenTimelinePicker(ctx.pivotContext())
     return
   }
   if (command.startsWith('insert-shape:')) {

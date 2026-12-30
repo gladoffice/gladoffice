@@ -1248,6 +1248,25 @@ describe('package folders', () => {
     }
   })
 
+  it('copies a save cut short left are gone after the next save, but not while it may still run', async () => {
+    const dir = new MemoryDirectory()
+    const saved = doc({ 'parts/x.gdt': 'x' }, [{ file: 'parts/x.gdt' }])
+    await writePackageFolder(dir, saved)
+    const parts = await dir.directory('parts')
+    const names = ['.gladoffice-save-7', '.gladoffice-save-mine']
+    for (const name of names) await parts.write(name, strToU8('half'))
+    const notes = await dir.directory('notes', true)
+    await notes.write(names[0]!, strToU8('mine'))
+    const there = () => names.filter((name) => parts['entries'].has(name))
+    await dir.write(SAVE_NOTE, strToU8(`${Date.now()}\n`))
+    await writePackageFolder(dir, saved)
+    expect(there()).toEqual(names)
+    await dir.write(SAVE_NOTE, strToU8('0\n'))
+    await writePackageFolder(dir, saved)
+    expect(there()).toEqual(['.gladoffice-save-mine'])
+    expect(strFromU8(await notes.read(names[0]!))).toBe('mine')
+  })
+
   it('a file the previous manifest does not list is kept, and never written over', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({ 'body.gdt': 'a' }, [{ file: 'body.gdt' }]))

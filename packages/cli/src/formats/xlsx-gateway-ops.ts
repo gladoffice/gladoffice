@@ -474,7 +474,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       case 'clearConditionalFormats': {
         const sheet = name(op.sheetId)
         if (op.range === undefined) {
-          cf.set(sheet, { rules: [], cleared: true, remove: [] })
+          // the whole sheet as a range too: a rule in the extension list alone is found by it
+          cf.set(sheet, { rules: [], cleared: true, remove: [parseRange('A1:XFD1048576')] })
           break
         }
         // the batch's own rules go here; the file's go when the save rewrites the sheet

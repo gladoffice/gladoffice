@@ -1018,8 +1018,8 @@ the older forms stay valid.
   `distributed` alignment (with `justifyLastLine`) and a `distributed` vertical alignment.
 - **clearConditionalFormats** takes an optional `range`: it removes only the rules that touch
   the range, each with all its ranges (the editor deletes them from the grid; the CLI drops
-  their `<conditionalFormatting>` sections and refuses a section with an x14 extension, as a
-  full rewrite does). It is a delete, not an edit: the guides offer no recipe for editing one
+  their `<conditionalFormatting>` sections with their parts in the extension list, and the rules
+  that are only there, such as Excel's 3Stars, with a range or without). It is a delete, not an edit: the guides offer no recipe for editing one
   rule (Codex review r2: the reader does not return every rule's fields, so rules cleared
   alongside could not be restored). Like the other rule payloads, a ranged clear must follow
   any row or column shift of its sheet in the batch, and it cannot share a batch with

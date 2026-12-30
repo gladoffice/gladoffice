@@ -389,10 +389,7 @@ function extractRichText(p: unknown): { text: string; runs?: WorkbookRichRun[] }
   const dataStream = (body as Record<string, unknown>).dataStream
   if (typeof dataStream !== 'string') return undefined
   // Univer streams paragraph breaks as \r; the file model (and xlsx) use \n.
-  const text = dataStream
-    .replace(/\r?\n$/, '')
-    .replace(/\r$/, '')
-    .replace(/\r/g, '\n')
+  const text = dataStream.replace(/\r?\n$|\r$/, '').replace(/\r/g, '\n')
   const runs = extractRichRuns(text, (body as Record<string, unknown>).textRuns)
   return runs === undefined ? { text } : { text, runs }
 }

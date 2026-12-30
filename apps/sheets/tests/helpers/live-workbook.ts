@@ -77,7 +77,7 @@ export async function closeWorkbooks() {
 export async function liveWorkbook(
   bytes: Uint8Array,
   name = 'book.xlsx',
-  whileLoading?: (runtime: UniverRuntime) => Promise<unknown>,
+  whileLoading?: (runtime: UniverRuntime, state: LazyWorkbookState) => Promise<unknown>,
 ) {
   vi.stubGlobal('Worker', InProcessWorker)
   window.matchMedia ??= (() => ({
@@ -218,7 +218,7 @@ export async function liveWorkbook(
     void opener.openLazyWorkbook(file, { onInitialRangeLoaded: done })
   })
   univer.__getInjector().get(IUniverInstanceService).focusUnit(`file-${file.sha256}`)
-  await whileLoading?.(runtime)
+  await whileLoading?.(runtime, lazy.current!)
   goOn()
   await vi.waitFor(() => {
     if (!lazy.current?.flags.preloadComplete) throw new Error('still loading')

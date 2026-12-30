@@ -15,7 +15,8 @@ import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { SheetVisual } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { lazyEntrySource, readWorkbook } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
+import { workbookPackage, type WorkbookPackage } from './xlsx-package'
+import { readWorkbook } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import type { CellEdit, SheetStructuralOps } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
@@ -261,7 +262,7 @@ export interface DslOutcome {
 }
 
 export async function runWorkbookDsl(
-  source: Buffer,
+  source: Buffer | WorkbookPackage,
   rawOps: unknown[],
   defaultSheet?: string,
   ctx?: PathContext,
@@ -276,7 +277,7 @@ export async function runWorkbookDsl(
   )
   // one opening of the package for the cells and the metadata (Codex review 15), checking
   // the CRC of only the entries it reads, as sheet check does (Codex review 16)
-  const entries = await lazyEntrySource(source)
+  const { source: entries } = Buffer.isBuffer(source) ? workbookPackage(source) : source
   const imported = await readWorkbook(entries)
   const meta = await readWorkbookMeta(entries)
   // readBasicWorkbook stops at cell values; the adapter's merge-overlap check needs the file's merges
@@ -549,7 +550,7 @@ export async function runWorkbookDsl(
           plan = planner.plan({
             dslVersion: 1,
             transactionId: `gladoffice-${Date.now()}-${position}`,
-            baseRevision: adapter.getSnapshot().revision,
+            baseRevision: adapter.revision,
             summary: 'gladoffice sheet apply',
             operations: [engineOp],
           })
@@ -723,8 +724,15 @@ export async function runWorkbookDsl(
     const sort = ops.findIndex((op, at) => at > position && isSorted(op))
     const until = sort < 0 ? ops.length : sort
     const shifts = shiftsAfter(ops.slice(0, until), position, change.sheetId)
-    const bounds = shiftBounds(parseRange(change.range), shifts)
+    const drawn = parseRange(change.range)
+    const bounds = shiftBounds(drawn, shifts)
     if (!bounds) continue
+    // the edges of the range as the op drew them: a deleted one takes its line along
+    const edge = (line: Partial<typeof drawn>) => shiftBounds({ ...drawn, ...line }, shifts)
+    const top = edge({ endRow: drawn.startRow })?.startRow
+    const bottom = edge({ startRow: drawn.endRow })?.endRow
+    const left = edge({ endColumn: drawn.startColumn })?.startColumn
+    const right = edge({ startColumn: drawn.endColumn })?.endColumn
     const go = cellAfter(ops, until - 1, change.sheetId)
     const borderType = change.format.border?.type
     const edgesOnly = borderType !== undefined && borderType !== 'all' && borderType !== 'none'
@@ -736,10 +744,10 @@ export async function runWorkbookDsl(
       const { row, column } = at
       const style = edgesOnly
         ? patchToStyleEdit(change.format, {
-            Top: from.row === bounds.startRow,
-            Bottom: from.row === bounds.endRow,
-            Left: from.column === bounds.startColumn,
-            Right: from.column === bounds.endColumn,
+            Top: from.row === top,
+            Bottom: from.row === bottom,
+            Left: from.column === left,
+            Right: from.column === right,
           })
         : whole
       const k = `${sheetName}|${row}|${column}`

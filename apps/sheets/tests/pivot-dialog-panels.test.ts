@@ -5,11 +5,12 @@
 // checks the pivot's cells in the workbook and the save bookkeeping.
 import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import '@univerjs/sheets-numfmt/facade'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { builtinNumberFormat, stylesNumberFormats } from '@gladoffice/sheets-core/number-format-ids'
 import {
   handleCreateSlicer,
+  handleOpenSlicerPicker,
   handleRemoveSlicer,
   handleSlicerSelectAll,
   handleSlicerToggle,
@@ -19,6 +20,7 @@ import {
 } from '../src/renderer/pivot-actions'
 import { handleEditPivotApply } from '../src/renderer/pivot-dialog-actions'
 import type { SlicerUiState, TimelineUiState } from '../src/renderer/panel-models'
+import { readPivotDefinitions } from '../src/renderer/sheet-pivots'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 const PIVOT = 'xl/pivotTables/pivotTable1.xml'
@@ -52,6 +54,7 @@ const CACHE_XML =
 const fixtures: ReturnType<typeof ribbonOpsFixture>[] = []
 afterEach(() => {
   fixtures.splice(0).forEach((entry) => entry.dispose())
+  vi.unstubAllGlobals()
 })
 
 /** Data!A1:C5 (Region, Rep, Sales) with a file pivot of sum Sales by Region at Total!D1:E4. */
@@ -105,6 +108,30 @@ function pivotFixture(configure?: Parameters<typeof ribbonOpsFixture>[1]) {
   const cells = (a1: string) => total.getRange(a1).getValues()
   return { f, ctx, total, meta: pivotTables[0]!, cells, messages, slicers: () => slicers }
 }
+
+it('Slicer pressed before the PivotTable is read opens its fields once it is', async () => {
+  const { f, ctx, messages } = pivotFixture()
+  f.select('E2', 'total')
+  const definition = f.state.pivotDefinitions.get(PIVOT)!
+  f.state.pivotDefinitions.clear()
+  let answer = (_: typeof definition) => {}
+  const readPivotDefinition = () => new Promise<typeof definition>((done) => (answer = done))
+  vi.stubGlobal('desktopApi', { readPivotDefinition })
+  readPivotDefinitions(f.state)
+
+  const openFieldPicker = vi.fn()
+  const pressed = handleOpenSlicerPicker({ ...ctx, slicers: [], timelines: [], openFieldPicker })
+  await settle()
+  f.select('A1', 'data')
+  expect(openFieldPicker).not.toHaveBeenCalled()
+  answer(definition)
+  await pressed
+  expect(openFieldPicker).toHaveBeenCalledWith(
+    'slicer',
+    expect.objectContaining({ fields: [{ field: 0, name: 'Region' }] }),
+  )
+  expect(messages).toEqual([])
+})
 
 describe('Edit PivotTable dialog', () => {
   it('OK lays the pivot out with the new fields and records the save update', () => {

@@ -16,6 +16,7 @@ use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
 
 use super::convert_formula::{FormulaSource, excel_formula};
+use super::csv_import::escape_cell_text;
 use super::memory_files::{self as fs, File};
 use super::xls_arrays::{self, ArrayRange};
 use crate::SidecarError;
@@ -308,14 +309,6 @@ fn sheet_cells(workbook: &mut Workbook, name: &str) -> Result<SheetCells, String
         Sheets::Xlsb(book) => streamed!(book),
         _ => Err("the sheet is of another format".into()),
     }
-}
-
-/// Cell text and formula text with the OOXML escapes too, so a literal `_xHHHH_` reads back
-/// as written (spreadsheet.md, Escapes in formula text).
-pub(crate) fn escape_cell_text(text: &str) -> String {
-    let mut out = Vec::with_capacity(text.len());
-    super::csv_import::push_cell_text(&mut out, text);
-    String::from_utf8(out).expect("built from a str")
 }
 
 fn worksheet_xml(cells: &[(Position, Data)], mut formulas: HashMap<Position, String>) -> String {

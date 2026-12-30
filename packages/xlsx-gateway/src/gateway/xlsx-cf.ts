@@ -291,7 +291,7 @@ function cleanX14CfContent(content: string, deleted: readonly PreservedBlock[]):
     out = out.replace(
       /<x14:conditionalFormatting\b[^>]*>[\s\S]*?<\/x14:conditionalFormatting>/g,
       (m) => {
-        const sq = /<xm:sqref>([^<]*)<\/xm:sqref>/.exec(m)?.[1] ?? ''
+        const sq = /<xm:sqref\b[^>]*>([^<]*)<\/xm:sqref>/.exec(m)?.[1] ?? ''
         return sqrefOnly.has(normalizeSqref(sq)) ? '' : m
       },
     )

@@ -9,6 +9,8 @@ import { createSheetsBridge } from '../src/web/bridge'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 import { pagesToPdf } from '../src/web/print-pages'
 import type { OfficeFile } from '@gladoffice/platform'
+import { setRegionMark } from '@gladoffice/platform/region'
+import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { encodeText } from '@gladoffice/platform/text-legacy'
 import { ConvertRefusedError } from '@gladoffice/office-convert'
 import type { SheetsConvertApi } from '../src/web/sheets-converter'
@@ -580,6 +582,22 @@ describe('saving through the shell', () => {
     expect(worker.writes).toBe(2)
     expect(repairPackage).toHaveBeenCalledTimes(2)
     bridge.dispose()
+  })
+
+  it('merge sources keep the open workbook’s Region', async () => {
+    setRegionMark('region', 'DE')
+    onTestFinished(() => {
+      setRegionMark('region', undefined)
+      useRegionFormats(undefined)
+    })
+    const { api } = await mount()
+    setRegionMark('region', 'US')
+    await api.selectWorkbooksForMerge()
+    expect(regionFormats().shortDate).toBe('d.m.yyyy')
+    await api.openWorkbookFilesForMerge([
+      { name: 'Prices.csv', bytes: new TextEncoder().encode('Price;Date\n1,5;09.03.2016') },
+    ])
+    expect(worker.csv.at(-1)?.marks).toBe(',.')
   })
 
   it('a failing merge source closes the sessions already opened', async () => {

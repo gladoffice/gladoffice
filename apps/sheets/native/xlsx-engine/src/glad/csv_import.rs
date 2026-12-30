@@ -363,6 +363,7 @@ pub struct CsvRegion {
     dates: bool,
     day_first: bool,
     year_first: bool,
+    year_word: Option<String>,
     /// money and the like, read by `csvAmount` of `region-input.ts`: field, value, cell style
     amounts: HashMap<String, (f64, usize)>,
 }
@@ -377,7 +378,8 @@ impl CsvRegion {
     /// the region's short date, none where dates stay text.
     pub fn new(marks: &str, short_date: Option<&str>) -> Option<Self> {
         let mut lines = marks.lines();
-        let mut chars = lines.next()?.chars();
+        let mut marks = lines.next()?.split('\t');
+        let mut chars = marks.next()?.chars();
         let amounts = lines.filter_map(|line| {
             let mut parts = line.split('\t');
             let field = parts.next()?.to_owned();
@@ -406,6 +408,7 @@ impl CsvRegion {
             dates: short_date.is_some(),
             day_first: order.find('d') < order.find('m'),
             year_first: order.starts_with('y'),
+            year_word: marks.next().map(str::to_owned),
             amounts: amounts.collect(),
         })
     }
@@ -431,9 +434,7 @@ impl CsvRegion {
             return None;
         }
         let all_digits = |text: &str| text.bytes().all(|byte| byte.is_ascii_digit());
-        let (sign, rest) = field
-            .strip_prefix('-')
-            .map_or(("", field), |rest| ("-", rest));
+        let (sign, rest) = field.strip_prefix('-').map_or(("", field), |rest| ("-", rest));
         let (mantissa, exponent) = match rest.split_once(['e', 'E']) {
             Some((mantissa, exponent)) => (mantissa, Some(exponent)),
             None => (rest, None),
@@ -443,24 +444,31 @@ impl CsvRegion {
             return None;
         }
         let (whole, fraction) = mantissa.split_once(self.decimal).unwrap_or((mantissa, ""));
-        let groups: Vec<&str> = whole.split(|c| self.groups.contains(&c)).collect();
-        // a group separator only between groups of three, or of two where the region has them
-        let grouped = |first: usize, middle: usize| {
-            groups.len() > 1
-                && (1..=first).contains(&groups[0].len())
-                && groups[1..groups.len() - 1]
-                    .iter()
-                    .all(|g| g.len() == middle)
-                && groups[groups.len() - 1].len() == 3
-        };
-        let grouped = grouped(3, 3) || (self.pairs && grouped(2, 2));
-        if (groups.len() > 1 && !grouped) || !groups.iter().all(|g| all_digits(g)) {
-            return None;
-        }
         if !all_digits(fraction) {
             return None;
         }
-        let digits = groups.concat();
+        let joined;
+        let grouped = !all_digits(whole);
+        let digits = if grouped {
+            let marks = self.groups.as_slice();
+            let mut groups = whole.split(marks);
+            let first = groups.next()?;
+            let last = groups.next_back()?;
+            // The final group has three digits even where the others have two.
+            let valid = |width| {
+                (1..=width).contains(&first.len())
+                    && groups.clone().all(|g| g.len() == width && all_digits(g))
+            };
+            if last.len() != 3 || !all_digits(last) || !all_digits(first)
+                || !(valid(3) || self.pairs && valid(2))
+            {
+                return None;
+            }
+            joined = whole.replace(marks, "");
+            joined.as_str()
+        } else {
+            whole
+        };
         // codes ("007") and identifiers past Excel's 15 digits stay text
         if (digits.is_empty() && fraction.is_empty())
             || (digits.len() > 1 && digits.starts_with('0'))
@@ -468,21 +476,17 @@ impl CsvRegion {
         {
             return None;
         }
-        let or_zero = |text: &str| {
-            if text.is_empty() {
-                "0".to_owned()
-            } else {
-                text.to_owned()
+        let mut buffer = [0; 64];
+        let number = if !grouped && field.len() <= buffer.len() && self.decimal.is_ascii() {
+            let bytes = &mut buffer[..field.len()];
+            bytes.copy_from_slice(field.as_bytes());
+            if whole.len() < mantissa.len() {
+                bytes[sign.len() + whole.len()] = b'.';
             }
+            std::str::from_utf8(bytes).ok()?.parse::<f64>().ok()?
+        } else {
+            format!("{sign}{digits}.{fraction}e{}", exponent.unwrap_or("0")).parse().ok()?
         };
-        let number = format!(
-            "{sign}{}.{}e{}",
-            or_zero(&digits),
-            or_zero(fraction),
-            exponent.unwrap_or("0")
-        )
-        .parse::<f64>()
-        .ok()?;
         // General where the format would hide digits
         let style = (grouped && exponent.is_none() && fraction.len() < 3)
             .then(|| GROUPED_STYLE + usize::from(!fraction.is_empty()));
@@ -490,10 +494,14 @@ impl CsvRegion {
     }
 
     fn date(&self, field: &str) -> Option<f64> {
-        let body = field.strip_suffix('.').unwrap_or(field);
+        let dated = self.year_word.as_ref().and_then(|word| field.strip_suffix(word));
+        let body = match dated {
+            Some(date) => date.strip_suffix([' ', '\u{a0}', '\u{202f}']).unwrap_or(date),
+            None => field.strip_suffix('.').unwrap_or(field),
+        };
         let separator = body.chars().find(|c| matches!(c, '.' | '/' | '-'))?;
-        let parts: Vec<&str> = body.split(separator).collect();
-        let [a, b, c] = parts[..] else { return None };
+        let (a, rest) = body.split_once(separator)?;
+        let (b, c) = rest.split_once(separator)?;
         let (b, c) = (
             b.strip_prefix(' ').unwrap_or(b),
             c.strip_prefix(' ').unwrap_or(c),
@@ -501,7 +509,7 @@ impl CsvRegion {
         let digits = |text: &str, max: usize| {
             (1..=max).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_digit())
         };
-        if !digits(a, 4) || !digits(b, 2) || !digits(c, 4) {
+        if (dated.is_some() && a.len() == 4) || !digits(a, 4) || !digits(b, 2) || !digits(c, 4) {
             return None;
         }
         // year first: the region's day and month order where its short date starts with the
@@ -952,10 +960,17 @@ fn write_shared_strings(writer: &mut impl Write, texts: &[&str]) -> Result<(), S
     Ok(())
 }
 
+/// Text of a converted cell or formula, written as `push_cell_text` writes it.
+pub(crate) fn escape_cell_text(text: &str) -> String {
+    let mut out = Vec::with_capacity(text.len());
+    push_cell_text(&mut out, text);
+    String::from_utf8(out).expect("built from a str")
+}
+
 /// Cell text as XML character data with the OOXML escapes (`encodeXlsxEscapes`):
 /// characters XML cannot hold become `_xHHHH_`, and a literal `_xHHHH_` keeps its
 /// underscore as `_x005F_`.
-pub(crate) fn push_cell_text(out: &mut Vec<u8>, text: &str) {
+fn push_cell_text(out: &mut Vec<u8>, text: &str) {
     let bytes = text.as_bytes();
     for (index, character) in text.char_indices() {
         match character {

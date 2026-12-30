@@ -100,7 +100,6 @@ fn shared_and_inline_strings_decode_escapes() {
     assert_eq!(runs[0].text, "a\t");
     assert_eq!(runs[1].text, "_x0009_");
     let formula_cell = result.cells.iter().find(|cell| cell.column == 3).unwrap();
-    // formula text carries the same escapes (spreadsheet.md, Escapes in formula text)
     assert_eq!(formula_cell.formula.as_deref(), Some("=\"\r\""));
 }
 
@@ -131,14 +130,14 @@ fn formula_text_decodes_its_escapes() {
     let result = sessions
         .read_range(&metadata.session_id, "sheet-1", &range)
         .unwrap();
-    let formula = |column: usize| {
-        let cell = result.cells.iter().find(|cell| cell.column == column);
-        cell.and_then(|cell| cell.formula.clone())
-    };
-    assert_eq!(formula(0).as_deref(), Some("=\"_x0041_\""));
-    assert_eq!(formula(1).as_deref(), Some("=A1&\"_x0042_\""));
+    let formulas: Vec<_> = result
+        .cells
+        .iter()
+        .map(|cell| cell.formula.as_deref().unwrap())
+        .collect();
     // a follower expands from the decoded master
-    assert_eq!(formula(2).as_deref(), Some("=B1&\"_x0042_\""));
+    let read = ["=\"_x0041_\"", "=A1&\"_x0042_\"", "=B1&\"_x0042_\""];
+    assert_eq!(formulas, read);
 }
 
 #[test]

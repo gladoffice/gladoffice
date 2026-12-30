@@ -7,6 +7,7 @@ import {
   spliceSpans,
   strictTagAttributes,
 } from '@gladoffice/ooxml-repair/opc'
+import { decodeXlsxEscapes, encodeXlsxEscapes } from '../gateway/xlsx-escapes'
 import { areasOf, moveFormula, moveLocation, offsetInRule, type Move } from './move-references'
 
 /// a text box's or threshold's formula and a link's place stand in an attribute
@@ -29,6 +30,13 @@ const FORMULA_ELEMENTS = new Set([
   'calculatedColumnFormula',
   'totalsRowFormula',
 ])
+
+/// The tag of the cell whose formula starts at `start`: a cell's formula is its first child
+/// (CT_Cell), which no other element named f is of a `c`.
+export function cellTagBefore(xml: string, start: number): string | undefined {
+  const tag = xml.slice(xml.lastIndexOf('<', start - 1), start)
+  return /^<(?:[\w.-]+:)?c[\s>]/.test(tag) ? tag : undefined
+}
 
 type FormulaLocationKind = 'formula' | 'location'
 
@@ -78,16 +86,16 @@ export function editFormulaLocations(
           spans.push({ start: element.start, end: element.tagEnd, text: tag })
       }
       if (element.text === undefined) continue
-      const edited = edit(
-        element.text,
-        'formula',
-        element.local === 'f' ? element.start : undefined,
-      )
-      if (edited !== element.text) {
+      // only a cell's formula has the cell text's `_xHHHH_` escapes: a chart's and the x14
+      // extension's are plain strings
+      const isCell = element.local === 'f' && cellTagBefore(xml, element.start) !== undefined
+      const text = isCell ? decodeXlsxEscapes(element.text) : element.text
+      const edited = edit(text, 'formula', element.local === 'f' ? element.start : undefined)
+      if (edited !== text) {
         spans.push({
           start: element.contentStart,
           end: element.contentEnd,
-          text: escapeElementText(edited),
+          text: escapeElementText(isCell ? encodeXlsxEscapes(edited) : edited),
         })
       }
       continue

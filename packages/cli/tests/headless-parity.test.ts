@@ -12,7 +12,6 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
-import { REFERENCE_TOOLS } from '@gladoffice/docs-core/ai/reference-tools'
 import { imageOps } from '@gladoffice/image-editor/agent'
 import { needsPictures } from '@gladoffice/artboard/agent/picture-ops'
 import { createBlankPptx, openPptx } from '@gladoffice/pptx-engine'
@@ -27,7 +26,7 @@ import { docsToolName } from '../src/formats/docx-catalog'
 import { DOC_INFO_OP } from '../src/formats/doc-info'
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { TOOLS } from '../src/mcp/tools'
-import { imageAppTools, sheetsAppTools, slidesAppTools } from './app-tool-names'
+import { docsAppTools, imageAppTools, sheetsAppTools, slidesAppTools } from './app-tool-names'
 
 // every tool and route, the switched-off ones too (docs/spec/architecture.md, Feature switches)
 vi.mock(import('@gladoffice/platform/features'), async (original) => ({
@@ -161,7 +160,7 @@ function wrongTwins(same: Record<string, string>): string[] {
 /** the in-app names per domain; the PDF assistant's are checked in apps/pdf */
 async function inApp(): Promise<Record<Exclude<Domain, 'pdf'>, string[]>> {
   return {
-    docs: [...DOCS_APP_TOOLS, ...REFERENCE_TOOLS].map((tool) => tool.name),
+    docs: docsAppTools(),
     // the workbook tools and every op propose_operations takes: the workbook DSL's, and the
     // Info op the dock runs itself (shared-agent.ts)
     sheets: [

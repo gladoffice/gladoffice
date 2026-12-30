@@ -397,8 +397,8 @@ export function patchToStyleEdit(p: CellFormatPatch, edges = ALL_EDGES): Workboo
   if (p.fill !== undefined) out.fill = p.fill === null ? null : fillSpec(p.fill)
   else if (p.fillColor !== undefined) out.fillColor = styleColor(p.fillColor)
   if (p.numberFormat !== undefined) out.numberFormat = p.numberFormat ?? 'General'
-  if (p.horizontalAlign) out.horizontalAlignment = p.horizontalAlign
-  if (p.verticalAlign) out.verticalAlignment = p.verticalAlign
+  if (p.horizontalAlign !== undefined) out.horizontalAlignment = p.horizontalAlign
+  if (p.verticalAlign !== undefined) out.verticalAlignment = p.verticalAlign
   if (p.indent !== undefined) out.indent = p.indent ?? 0
   if (p.textRotation !== undefined) {
     const r = p.textRotation

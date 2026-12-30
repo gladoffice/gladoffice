@@ -97,7 +97,7 @@ function aggregate(subtotal: string, values: readonly SourceCell[]): number | nu
     case 'countNums':
       return numbers.length
     case 'sum':
-      return numbers.reduce((total, value) => total + value, 0)
+      return numbers.length === 0 ? null : numbers.reduce((total, value) => total + value, 0)
     case 'average':
       return numbers.length === 0 ? null : numbers.reduce((t, v) => t + v, 0) / numbers.length
     case 'max':
@@ -553,11 +553,8 @@ export interface PivotGrowth {
 ///  - compact/outline layouts (data lines not pinning every level) and
 ///    layouts containing blank lines.
 ///
-/// TODO(OOXML persistence): growth happens only on the in-memory definition;
-/// on save we rely on refreshOnLoad so Excel rebuilds the cache and
-/// rowItems/colItems, while the location ref expansion is written back
-/// separately by PivotRefreshUpdate. Full write-back of sharedItems +
-/// rowItems is left for later.
+/// Growth happens only on the in-memory definition; the save writes the members and the lines
+/// into the file's parts (glad/pivot-patch.ts), and refreshOnLoad has Excel rebuild the records.
 export function growPivotDefinition(
   definition: PivotDefinition,
   sourceValues: readonly (readonly SourceCell[])[],
@@ -569,18 +566,30 @@ export function growPivotDefinition(
   // first-seen order); for grouped fields the new members are the bucketed
   // group labels (same space as sharedItems).
   const additionsByField = new Map<number, PivotSharedItem[]>()
+  const sharedByField = new Map<number, number[]>()
   for (const field of axisFields(definition)) {
     const grouping = definition.fields[field]?.grouping
     const known = new PivotMembers(definition.fields[field]?.sharedItems ?? [])
+    const before = definition.fields[field]?.sharedItems.length ?? 0
     const additions: PivotSharedItem[] = []
+    // members another PivotTable on the same cache brought in are new to this one
+    const listed = new Set(definition.fieldItems[field]?.map(({ x }) => x))
+    const shared = new Set<number>()
     for (const row of rows) {
       const value = grouping ? groupLabel(grouping, row[field]) : row[field]
-      if (known.indexOf(value) !== undefined) continue
+      const at = known.indexOf(value)
+      if (at !== undefined) {
+        if (at < before && !listed.has(at)) shared.add(at)
+        continue
+      }
       known.add(value)
       // Blank cells are represented in the cache as <m/> (null).
       additions.push(value === undefined || value === '' ? null : value)
     }
-    if (additions.length > 0) additionsByField.set(field, additions)
+    if (additions.length + shared.size > 0) {
+      additionsByField.set(field, additions)
+      sharedByField.set(field, [...shared])
+    }
   }
   // Append to sharedItems and fieldItems (append-only, old indices untouched —
   // item references from layout lines and report filters stay valid).
@@ -594,7 +603,8 @@ export function growPivotDefinition(
       const additions = additionsByField.get(index)
       if (!additions) return items
       const base = definition.fields[index]!.sharedItems.length
-      return [...items, ...additions.map((_, offset) => ({ x: base + offset, hidden: false }))]
+      const added = [...sharedByField.get(index)!, ...additions.map((_, offset) => base + offset)]
+      return [...items, ...added.map((x) => ({ x, hidden: false }))]
     })
     grownBase = { ...definition, fields, fieldItems }
   }
@@ -673,20 +683,41 @@ export function applyPivotSlicer(
     if (hidden !== item.hidden) changed = true
     return hidden === item.hidden ? item : { ...item, hidden }
   })
+  // the slicer takes over from the one member a report filter shows
+  const pageFields = definition.pageFields.map((page) => {
+    if (page.field !== field || page.item === null) return page
+    changed = true
+    return { ...page, item: null }
+  })
   if (!changed) return definition
-  const fieldItems = definition.fieldItems.map((existing, index) =>
-    index === field ? nextItems : existing,
-  )
-  const base: PivotDefinition = { ...definition, fieldItems }
+  const sliced: PivotDefinition = {
+    ...definition,
+    pageFields,
+    fieldItems: definition.fieldItems.map((existing, index) =>
+      index === field ? nextItems : existing,
+    ),
+  }
   // Report-filter fields take no row/col layout, so flipping hidden bits is
   // enough; row/col fields need their axis rebuilt.
   const rows = sourceValues.slice(1)
+  // a file does not mark what a value or label filter takes out
+  const filtered = reapplyPivotFilters(sliced, rows)
+  const base: PivotDefinition = {
+    ...sliced,
+    fieldItems: filtered.fieldItems.map((items, index) =>
+      index === field
+        ? items.map((item, member) => (nextItems[member]!.hidden ? nextItems[member]! : item))
+        : items,
+    ),
+  }
+  const affected = (axisField: number) =>
+    axisField === field || filtered.changedFields.has(axisField)
   return {
     ...base,
-    rowLines: definition.rowFields.includes(field)
+    rowLines: definition.rowFields.some(affected)
       ? rebuildAxisLines(base, definition.rowFields, definition.rowLines, rows)
       : definition.rowLines,
-    colLines: definition.colFields.includes(field)
+    colLines: definition.colFields.some(affected)
       ? rebuildAxisLines(base, definition.colFields, definition.colLines, rows)
       : definition.colLines,
   }

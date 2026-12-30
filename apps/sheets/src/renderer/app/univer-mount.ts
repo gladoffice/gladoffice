@@ -130,12 +130,13 @@ import { pivotAreas } from '../sheet-pivots'
 import { followCalculation } from '../visual-edit-sync'
 import { hyperlinkEditAt } from '../edit-journal'
 import { getLang, t } from '../i18n/locale'
-import { lastSurvivingScreenLine, netAxisDelta, screenToFile } from '../view-transform'
+import { lastSurvivingScreenLine } from '../view-transform'
 import { installPictureTransfer } from '../picture-paste'
 import { installWheelZoomSteps } from '../wheel-zoom'
 import { runtimeLifecycle, steadyAfterFirstDraw } from '../steady'
 import { onCalculationModeChange, watchEdits } from '../calc-options'
-import { watchEntries } from '../cell-entry'
+import { keepOpenEditThroughLoads, watchEntries } from '../cell-entry'
+import { isCellStillLoading } from '../univer-sync/shown-cells'
 import { clearVisualSelection } from '../visual-state'
 import { installJournalListener, installStructuralListener } from './sheet-listeners'
 import { installFormulaGates } from './command-gates'
@@ -402,6 +403,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const cachedValueDisposable = installCachedValueFallbackInterceptor(runtime, lazyWorkbookRef)
   // A plain value's line breaks, in a wrapped cell and in the cell editor.
   const multilineTextDisposable = installMultilineText(runtime)
+  keepOpenEditThroughLoads(runtime)
   const untouchedEditDisposable = installUntouchedEdit(runtime, lazyWorkbookRef)
   const functionCompletionDisposable = installFunctionCompletion(runtime)
   // Excel-parity number-format display: empty sections, text section,
@@ -622,34 +624,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
         setMessage(t(refusal))
         return
       }
-      // Fully-loaded workbooks have nothing left to stream in.
-      if (state.flags.preloadComplete) return
-      // Editing a cell whose original content hasn't streamed in yet would
-      // silently overwrite data the user never saw. Beyond the file's used
-      // range every cell is genuinely empty, so those edits are safe — and
-      // so are rows/columns inserted this session (journal-owned, nothing
-      // streams into them). Bounds are screen-space: structural ops shift
-      // the data extent.
-      const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-      const beyondData =
-        event.row >= sheet.rowCount + netAxisDelta(ops, 'row') ||
-        event.column >= sheet.columnCount + netAxisDelta(ops, 'column')
-      const journalOwned =
-        ops.length > 0 &&
-        (screenToFile(ops, 'row', event.row) === null ||
-          screenToFile(ops, 'column', event.column) === null)
-      const loaded = state.loadedRanges.get(sheetId)
-      const inLoaded =
-        loaded !== undefined &&
-        event.row >= loaded.startRow &&
-        event.row <= loaded.endRow &&
-        event.column >= loaded.startColumn &&
-        event.column <= loaded.endColumn
-      const inFrozen =
-        loaded !== undefined &&
-        (event.row < (sheet.freeze?.frozenRows ?? 0) ||
-          event.column < (sheet.freeze?.frozenColumns ?? 0))
-      if (!beyondData && !journalOwned && !inLoaded && !inFrozen) {
+      if (isCellStillLoading(state, sheet, event.row, event.column)) {
         event.cancel = true
         setMessage(t('appAreaStreaming'))
       }

@@ -79,6 +79,38 @@ export function pivotMoveRefusal(state: LazyWorkbookState, sheetId: string, comm
     : null
 }
 
+/// Workbooks whose PivotTable definitions are being read, until all are there.
+const beingRead = new WeakMap<LazyWorkbookState, Promise<unknown>>()
+
+/** Reads the definitions at the opening, so that a refresh, which cannot wait, finds them. One that
+ *  cannot be read leaves its PivotTable without its commands. */
+export function readPivotDefinitions(state: LazyWorkbookState): void {
+  const { sessionId, sheets } = state.file
+  const reads = sheets.flatMap(({ pivotTables }) =>
+    pivotTables.map(async (pivot) => {
+      const { path, cachePath } = pivot
+      if (cachePath === null) return
+      const definition = await window.desktopApi.readPivotDefinition({ sessionId, path, cachePath })
+      state.pivotDefinitions.set(path, definition)
+      pivot.name = definition.name
+    }),
+  )
+  if (reads.length === 0) return
+  const all = Promise.allSettled(reads).then(() => beingRead.delete(state))
+  beingRead.set(state, all)
+}
+
+/** The definition of the PivotTable a command was pressed on, once it is read; undefined when it
+ *  cannot be. Right after an opening the command only said to try again, in a message the next one
+ *  replaced. */
+export async function readPivotDefinition(
+  state: LazyWorkbookState,
+  path: string,
+): Promise<WorkbookPivotDefinition | undefined> {
+  await beingRead.get(state)
+  return pivotDefinition(state, path)
+}
+
 export function pivotDefinition(
   state: LazyWorkbookState,
   path: string,

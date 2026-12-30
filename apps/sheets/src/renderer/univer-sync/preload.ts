@@ -36,6 +36,7 @@ import {
   trackPreIndexMeasuredRows,
 } from './wrap-autofit'
 import { installDecorations } from './decorations'
+import { forgetShownRanges, noteShownRange } from './shown-cells'
 import { shareRows } from './grid-filters'
 
 /// Formula mode: pull every sheet block by block and patch cells with their
@@ -83,6 +84,7 @@ export async function preloadEntireWorkbook(
   const state = lazyWorkbookRef.current
   const workbook = runtime.univerAPI.getActiveWorkbook()
   if (!state || !workbook) return
+  forgetShownRanges(state)
   state.flags.preloadRunning = true
   try {
     await preloadEntireWorkbookInner(runtime, state, workbook, lazyWorkbookRef, setMessage)
@@ -175,6 +177,7 @@ async function preloadEntireWorkbookInner(
         inheritedWrapLookup(state.file.styles, screen.rows, sheet.columnWidths),
         hiddenRowsInfo(state, sheetId),
       )
+      noteShownRange(state, sheetId, screenRange)
       // Every mode needs formulaText for the formula bar (see loadRange):
       // value-mode cells install cached results with no `f` in the grid, and
       // after the preload declares full loadedRanges no later viewport load

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# The licences a shipped Rust graph may carry (tools/web-notices/README.md, Licences the
+# Rust graphs may carry). cargo-deny finds this file from a graph's folder, and
+# tools/web-notices/rust-licences.mjs reads it too: one licence to a line.
+[licenses]
+version = 2
+unused-allowed-license = "allow"
+allow = [
+  "MIT",
+  "MIT-0",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "0BSD",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "Unlicense",
+  "CC0-1.0",
+  "BSL-1.0",
+  "NCSA",
+  "CDLA-Permissive-2.0",
+  "BlueOak-1.0.0",
+  "MPL-2.0",
+]

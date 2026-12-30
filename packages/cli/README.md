@@ -312,17 +312,16 @@ open).
 | A range compared or signed inside a function that takes arrays, `=MAX(-B1:B3)`, `=SUM(B1:B3>1)`                              | not computed: `#NAME?`                                                                                                                          |
 | `REGEXTEST` with a pattern outside the subset both GladOffice engines share (look-around, back-references, `\b`, `(a+)+`, …) | not computed: `#NAME?` (`docs/spec/editors/spreadsheet.md`, Formula functions the headless engine adds)                                         |
 
-`sheet apply` never writes the engine's results into the file. A batch that changes
+`sheet apply` never writes the engine's results into an existing workbook. A batch that changes
 values, formulas, rows, columns, sheets, names, tables, pivots, filters or links leaves
 every formula of the workbook without its stored result and marks the workbook to
 recalculate on open (`fullCalcOnLoad`), so Excel and GladOffice compute every result
 themselves; a batch of styles or metadata only keeps every stored result byte for byte
 (`docs/spec/editors/spreadsheet.md`, Formula results in the saved file). A program that
 reads values without a formula engine (openpyxl, pandas) sees no result for those formulas
-until a spreadsheet application saves the file again. A brand-new workbook, one `create`
-makes or `convert` (or `sheet apply --out`) converts from another format, is the exception:
-each formula the local engine can compute stores its result (`engine_values` counts them),
-and `fullCalcOnLoad` is still set. The formulas a batch writes are
+until a spreadsheet application saves the file again. A new workbook has them: `create`, and an
+.xlsx converted from another format, store the engine's result for each formula it can compute
+(`engine_values`; `formulas_without_value` counts the others), and Excel still recalculates on open. The formulas a batch writes are
 checked with the engine: those it cannot calculate are listed in the `formulas_not_cached`
 warning. A workbook that calculates manually (`calcMode="manual"`) keeps its mode and gets
 the `manual_calculation` warning. A formula such as `=B2:B5*2` is saved as a dynamic array

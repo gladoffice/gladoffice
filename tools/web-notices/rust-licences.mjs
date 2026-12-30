@@ -1,28 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Rust graphs' licence policy for the notices (tools/web-notices/README.md, Licences the
 // Rust graphs may carry, and Rust toolchain); tools/gen-web-notices.mjs re-exports it.
+import { readFileSync } from 'node:fs'
 
 /** one branch of an OR must hold only these; `/` is an old spelling of OR */
-const ALLOWED = new Set([
-  'MIT',
-  'MIT-0',
-  'Apache-2.0',
-  'Apache-2.0 WITH LLVM-exception',
-  'BSD-2-Clause',
-  'BSD-3-Clause',
-  '0BSD',
-  'ISC',
-  'Zlib',
-  'Unicode-3.0',
-  'Unicode-DFS-2016',
-  'Unlicense',
-  'CC0-1.0',
-  'BSL-1.0',
-  'NCSA',
-  'CDLA-Permissive-2.0',
-  'BlueOak-1.0.0',
-  'MPL-2.0',
-])
+const ALLOWED = new Set(
+  Array.from(
+    readFileSync(new URL('../../deny.toml', import.meta.url), 'utf8').matchAll(/^ {2}"(.+)",$/gm),
+    ([, id]) => id,
+  ),
+)
 
 export function allowedLicence(expression) {
   if (typeof expression !== 'string' || !expression.trim()) return false

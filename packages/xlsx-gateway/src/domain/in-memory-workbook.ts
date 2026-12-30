@@ -21,8 +21,10 @@ import {
   type StructuralOperation,
 } from '../glad/workbook-dsl'
 import {
+  copySnapshot,
   nameTaken,
   needsFile,
+  type OwnCells,
   planOurs,
   renameInFormulas,
   type WorkbookOptions,
@@ -96,17 +98,24 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
   private readonly auditLog: AuditRecord[] = []
   /** every sheet id this workbook has held: a deleted tab's id is never given to a new one */
   private readonly usedSheetIds: Set<string>
+  /** the cell maps only this workbook holds: the next step writes into them, not into a copy */
+  private own: OwnCells = new WeakSet()
 
   constructor(
     snapshot: WorkbookSnapshot,
     private readonly options: WorkbookOptions = {},
   ) {
-    this.snapshot = structuredClone(snapshot)
+    this.snapshot = copySnapshot(snapshot)
     this.usedSheetIds = new Set(snapshot.sheets.map((sheet) => sheet.id))
   }
 
+  get revision(): number {
+    return this.snapshot.revision
+  }
+
   getSnapshot(): WorkbookSnapshot {
-    return structuredClone(this.snapshot)
+    this.own = new WeakSet()
+    return copySnapshot(this.snapshot)
   }
 
   getAuditLog(): readonly AuditRecord[] {
@@ -122,8 +131,9 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
       throw new WorkbookConflictError('This transaction was already committed.')
     }
 
-    const working = structuredClone(this.snapshot)
+    const working = copySnapshot(this.snapshot)
     const plannedIds = new Set(this.usedSheetIds)
+    let own: OwnCells = new WeakSet()
     const cellChanges: CellChange[] = []
     const sheetRenames: SheetRename[] = []
     const structuralChanges: StructuralChange[] = []
@@ -136,8 +146,10 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
       return sheet.cells[address] ?? { value: null }
     }
 
-    for (const operation of expandToPrimitiveOps(batch.operations, readCell)) {
-      if (planOurs(working, operation, cellChanges, warnings)) continue
+    const operations = expandToPrimitiveOps(batch.operations, readCell)
+    for (const operation of operations) {
+      if (!('address' in operation)) own = new WeakSet()
+      if (planOurs(working, operation, cellChanges, warnings, own)) continue
       if (operation.op === 'fill_range') {
         // Demo workbooks clone every cell per revision, so fills stay at the
         // per-cell preview scale; imported files get the range-level executor
@@ -173,7 +185,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
             const address = formatAddress(row, column)
             const before = targetBefore.cells[address] ?? { value: null }
             cellChanges.push({ sheetId: targetBefore.id, address, before, after })
-            replaceCell(working, targetBefore.id, address, after)
+            replaceCell(working, targetBefore.id, address, after, own)
           }
         }
         continue
@@ -215,7 +227,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
             const address = formatAddress(target.startRow + targetOffset, column + columnDelta)
             const before = targetBefore.cells[address] ?? { value: null }
             cellChanges.push({ sheetId: targetBefore.id, address, before, after })
-            replaceCell(working, targetBefore.id, address, after)
+            replaceCell(working, targetBefore.id, address, after, own)
           }
         }
         continue
@@ -253,7 +265,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
           if (parsed.column < bounds.startColumn || parsed.column > bounds.endColumn) continue
           if (cell.value === null && cell.formula === undefined) continue
           cellChanges.push({ sheetId: sheet.id, address, before: cell, after: { value: null } })
-          replaceCell(working, sheet.id, address, { value: null })
+          replaceCell(working, sheet.id, address, { value: null }, own)
         }
         continue
       }
@@ -317,7 +329,9 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
             ? { value: null, formula: operation.formula }
             : { value: null }
       cellChanges.push({ sheetId: sheet.id, address: operation.address, before, after })
-      replaceCell(working, sheet.id, operation.address, after)
+      // nothing reads the last one's: a batch of one cell needs no copy of the sheet's
+      if (operation !== operations.at(-1))
+        replaceCell(working, sheet.id, operation.address, after, own)
     }
 
     return {
@@ -339,8 +353,8 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
       throw new WorkbookConflictError('This transaction was already committed.')
     }
 
-    const previous = structuredClone(this.snapshot)
-    const next = structuredClone(this.snapshot)
+    const previous = copySnapshot(this.snapshot)
+    const next = copySnapshot(this.snapshot)
     for (const rename of plan.sheetRenames) {
       const sheet = findSheet(next, rename.sheetId)
       replaceSheet(next, { ...sheet, name: rename.after })
@@ -352,8 +366,9 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
       // fill_range / clear_range never reach the demo adapter as range-level
       // entries — plan() expands them into ordinary cellChanges above.
     }
+    const own = this.options.forgets ? this.own : new WeakSet()
     for (const change of plan.cellChanges) {
-      replaceCell(next, change.sheetId, change.address, change.after)
+      replaceCell(next, change.sheetId, change.address, change.after, own)
     }
     for (const change of plan.formatChanges) {
       applyFormatRange(next, {
@@ -364,7 +379,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
       })
     }
 
-    this.history.push(previous)
+    if (!this.options.forgets) this.history.push(previous)
     this.snapshot = { ...next, revision: next.revision + 1 }
     this.committedTransactions.add(plan.transactionId)
     const receipt = {
@@ -436,7 +451,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
       throw new WorkbookConflictError('There is no transaction to undo.')
     }
     const currentRevision = this.snapshot.revision
-    this.snapshot = { ...structuredClone(previous), revision: currentRevision + 1 }
+    this.snapshot = { ...copySnapshot(previous), revision: currentRevision + 1 }
     const receipt = {
       transactionId: `undo-${currentRevision}`,
       previousRevision: currentRevision,
@@ -876,7 +891,14 @@ export function replaceCell(
   sheetId: string,
   address: string,
   cell: CellState,
+  own: OwnCells,
 ): void {
   const sheet = findSheet(snapshot, sheetId)
-  replaceSheet(snapshot, { ...sheet, cells: { ...sheet.cells, [address]: cell } })
+  if (own.has(sheet.cells)) {
+    ;(sheet.cells as Record<string, CellState>)[address] = cell
+    return
+  }
+  const cells = { ...sheet.cells, [address]: cell }
+  own.add(cells)
+  replaceSheet(snapshot, { ...sheet, cells })
 }

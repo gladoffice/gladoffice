@@ -15,7 +15,7 @@ import { takeColumnName } from './excel-limits'
 import { decodeXlsxEscapes, encodeXlsxEscapes } from '../gateway/xlsx-escapes'
 import { listTableColumns, parseTablePart } from '../gateway/xlsx-structure'
 import { columnLabel, parseAddress, type RangeBounds } from '../domain/cell-address'
-import { editFormulaLocations } from './formula-locations'
+import { cellTagBefore, editFormulaLocations } from './formula-locations'
 import { partsNamedBy, tablesOnSheet, worksheetPartPaths, type SavePackage } from './save-parts'
 import {
   asItem,
@@ -193,9 +193,8 @@ export async function syncTableHeaders(
       if (kind === 'location' || !text.includes('[')) return text
       let own = tableNames.get(path)
       if (tables?.length && start !== undefined) {
-        // A worksheet cell's formula is its first child (CT_Cell).
-        const tag = xml.slice(xml.lastIndexOf('<', start - 1), start)
-        const ref = /^<(?:[\w.-]+:)?c\s/.test(tag) && tagAttributes(tag).get('r')
+        const tag = cellTagBefore(xml, start)
+        const ref = tag && tagAttributes(tag).get('r')
         if (ref) own = ownTableName(parseAddress(ref), tables)
       }
       return renameColumnsInFormula(text, renames, own)

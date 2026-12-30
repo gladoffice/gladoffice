@@ -242,6 +242,9 @@ export async function createSheetsBridge(
       batch: import('@gladoffice/xlsx-gateway/glad/formula-results').BatchCells
     }
   >()
+  // Merge sources and saved snapshots share the frame's original Region.
+  const code = region()
+  useRegionFormats(code)
   const open = async (
     { file, csv, review, lasting, newer, generated, saved = false, converted }: Source,
     isNew = false,
@@ -249,9 +252,6 @@ export async function createSheetsBridge(
     const officeInput = csv || generated || isNew || saved ? null : file.bytes
     let raw: Record<string, unknown>
     let sha256: string
-    // the Region's formats for this workbook (spreadsheet.md, Region formats)
-    const code = region()
-    useRegionFormats(code)
     if (csv) {
       const opened = await client.run<TextOpened<Record<string, unknown>> | null>(
         'openText',

@@ -444,18 +444,17 @@ sheets` and the agent skill point to. `ironcalc_base` was kept unvendored on 202
     and 2026-11-25; since the owner decision of 2026-12-02 it is vendored (next bullet), so
     each of these can now be fixed in the vendored crate, one owner-approved edit at a time.
 
-- **Escapes in formula text (Beta):** a formula is an `ST_Xstring` like cell text, so it
-  carries the same `_xHHHH_` escapes (ECMA-376 §22.4.2.4): a character XML cannot hold is
-  stored as `_xHHHH_`, and a literal `_xHHHH_` in the formula (in a string literal, say) as
-  `_x005F_xHHHH_`. The reader decodes a cell's `<f>` text as it decodes its value, so
-  `="_x005F_x0041_"` reads `="_x0041_"` (escapes16.xlsx); the writer encodes every formula
-  it writes (`formulaXml` in xlsx-gateway, the engine's converted workbooks), so a save writes
-  back what it read. A shared formula's followers expand from the decoded master.
-  - Tests: `formula_text_decodes_its_escapes` (xlsx-engine),
-    `converted_formulas_and_text_keep_a_literal_escape` (xlsx-engine),
-    `a formula keeps a literal escape through a save` and
-    `the snapshot reader decodes formula escapes, so a plan writes them back once`
-    (xlsx-gateway).
+- **Escapes in formula text:** a formula is an `ST_Xstring` as cell text is, so it carries the
+  same `_xHHHH_` escapes (ECMA-376 §22.4.2.4): `="_x0041_"` is stored as `"_x005F_x0041_"`, as
+  Excel stores it. The readers decode a cell's `<f>` (a shared formula's followers expand from
+  the decoded master) and every writer encodes it, the converted workbooks included, and so does a
+  rename of a sheet or a column, or a move, that rewrites it in place. A chart's `<c:f>` and the
+  x14 extension's `<xm:f>` are plain strings (`xsd:string`) and have no escapes; a rule's, a
+  validation's and a defined name's formula are read and written as they stand. IronCalc
+  reads the stored text as it is, so its result of such a formula is not used. Tests:
+  `formula_text_decodes_its_escapes`, `converted_formulas_and_text_keep_a_literal_escape`
+  (xlsx-engine), `formula-escapes.test.ts` (xlsx-gateway; `a sheet renamed to
+a name with an escape is written escaped into a cell's formula, plain into a chart's`).
 
 - **Formula functions the headless engine adds (owner approval 2026-11-18, vendored by owner
   decision 2026-12-02):** two engines compute formulas, the editor's grid engine (Univer)
@@ -649,9 +648,8 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     stored value may read an array on another one): `sheet read` and CSV `convert` show the values the file
     stores, leave a formula without one empty, and warn even when every formula in reach has
     a stored value (it may be stale); `sheet apply`, `create` and `convert` to .xlsx follow
-    Formula results in the saved file like every workbook (no engine value written, and a
-    brand-new workbook with array formulas gets none either; a
-    changed workbook's formulas lose their values, fullCalcOnLoad set; the CLI says Excel
+    Formula results in the saved file like every workbook (no engine value written, in a new
+    workbook either; a changed workbook's formulas lose their values, fullCalcOnLoad set; the CLI says Excel
     recalculates on open only when the written workbook part has the flag, and warns
     otherwise); formulas-to-values, sorting by a formula column and a pivot over
     formulas reject that op alone in an array workbook, so best-effort mode applies the
@@ -863,7 +861,9 @@ last column (XFD) are LET names, not a column range`.
   `@gladoffice/sheets-core/region-formats`), with the Gregorian calendar and Latin digits:
   - builtin formats 14 and 22 (and 55, 56) take the region's short date, given to the engine
     when a workbook or CSV opens (`shortDatePatternForSystemLocale`), so the grid, the
-    engine and Save (which writes 14 back for it) agree;
+    engine and Save (which writes 14 back for it) agree. A frame reads the Region when it
+    opens its workbook. Merge sources use that same Region even if Settings has changed
+    (`merge sources keep the open workbook’s Region` in `web-bridge.test.ts`);
   - `[$-F800]` is the region's long date and `[$-F400]` its time (`Intl` full date and
     medium time, as Excel patterns: `dddd, d. mmmm yyyy` and `hh:mm:ss` in Germany);
   - every number shows the region's decimal and group separators and day and month names
@@ -886,8 +886,8 @@ keys as Sort does`, `texts sort in the Region's language, in English without one
 keeps the computer's order after a conversion's region and after a DOM`;
   - `convert xlsx→csv --formatted` writes a formula the file stores without a value by its
     format, as the grid shows it (without `--formatted` the CLI writes values: conversions.md,
-    Workbook to CSV values). One MCP server takes conversions that use a region one at a time, so each
-    keeps its own;
+    Workbook to CSV values). Each conversion has its own asynchronous Region scope. Concurrent
+    MCP commands keep their own formats. Sort order remains module-wide and conversions leave it alone;
   - Save as CSV (Export, Save, Save As, the agent's CSV and `convert xlsx→csv`;
     `regionCsvDelimiter` in `@gladoffice/sheets-core/csv-field`) separates fields with a
     semicolon where the region's decimal is a comma, as Excel does there, else with a comma
@@ -912,11 +912,14 @@ keeps the computer's order after a conversion's region and after a DOM`;
   - a date: day, month and year in the order of the region's short date, split by `.`, `/` or
     `-` (`9.3.2016`, `09/03/16`), or year first with four digits (`2016-03-09`; day before month only where the short date
     has it so, `yyyy-dd-mm` in Kyrgyzstan); two-digit
-    years are 1930–2029; the cell takes the region's short date (format 14). A typed date may
+    years are 1930–2029. Typing and CSV accept the short date's literal word after the year
+    with or without a space (`9.3.2016 г.` in Bulgaria). The cell takes the unchanged short date
+    (format 14). A typed date may
     leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`) or the day (`1/2024`:
     the first of the month, format `m/yyyy`), and may end in a
-    24-hour time after a space (`9.3.2016 14:30`; seconds are kept in the value, as Excel
-    keeps them): the cell takes the region's short date with `hh:mm`, which Save writes as
+    24-hour time (`9.3.2016 14:30`) or a 12-hour time (`9.3.2016 2:30 PM`, hours 1–12,
+    English or regional AM/PM after a space, including no-break and narrow no-break spaces).
+    The value keeps seconds. The cell takes the region's short date with `hh:mm`, which Save writes as
     format 22;
   - typed (Univer reads none of them) and in a CSV, in every region, en-US too: an amount with a
     currency sign or code before or after it (`$5.50`, `5,50 €`; the cell takes the sign in
@@ -979,7 +982,7 @@ by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Reg
   2026-12-25 for en-US): the delimiter is
   found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
   `"1,5"`, as Excel does), is then read by the region's reader (the engine's
-  `CsvRegion`, the same rules without a missing year); everything else stays text. In en-US a
+  `CsvRegion`, the same rules without a missing year or time after a date); everything else stays text. In en-US a
   date stays text too (`3/9/2016`), unless the file's decimal is chosen by hand or the caller names
   US: with `convert --region US` (MCP `convert`'s `region`) `12/31/2026` is a date.
   Money, numbers in brackets, percents (`12%`, `(12%)`; not `+5%`) and times (`25:30`; also `8:30`, format `h:mm`, so a column of hours is
@@ -1102,7 +1105,10 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
   cases.
 
   Not region-dependent: formulas and chart labels.
-  Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `India groups by two before the last three digits`, `the region reads
+  Acceptance (Rust) `region_csv_reads_the_word_after_the_year`,
+  (unit, `packages/sheets-core/tests/region-input.test.ts`)
+  `only the short date’s word may follow the year`, `a typed date accepts English and regional AM and PM`,
+  `India groups by two before the last three digits`, `the region reads
 numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads no typed plain number and no date`,
   `a typed date may end in a time`;
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
@@ -1134,10 +1140,10 @@ text`, `a CSV read without a region has the numbers en-US writes`; E2E `e2e/web/
 region`; (`apps/sheets/tests/numfmt-dialog.test.ts`) `the preview shows the Region's
 separators`; (`packages/cli/tests/convert-region.test.ts`) `convert --region writes an
 uncached formula by its format`, `concurrent conversions keep their own regions`, `a German
-CSV and a US HTML converted at once keep their own regions` (every route that formats by
-  region takes its turn);
+CSV and a US HTML converted at once keep their own regions`, `sheet read keeps en-US during a German conversion`;
   (`apps/sheets/tests/region-display.test.ts`) `the grid's formatter and the engine take the
-Region`; (`packages/cli/tests/convert-region.test.ts`) `convert --region shows dates and
+Region`, `a German grid shows the workbook’s number, short date and currency`;
+  (`packages/cli/tests/convert-region.test.ts`) `convert --region shows dates and
 numbers as that region does`. The owner decisions of 2026-12-09: (`region-formats.test.ts`)
   `the group separator is Intl's where only it differs from numfmt's`;
   (`apps/sheets/tests/csv-export.test.ts`) `Save as CSV writes semicolons where the decimal is
@@ -1247,8 +1253,10 @@ file's theme colour`, `Undo of formatting keeps the file's theme colour`).
     - **Line breaks.** A value with line breaks in a cell that does not wrap is kept as the plain
       value: the grid and print draw it on one line, as Excel does, and on its own lines once the
       cell wraps. The cell editor shows its lines, and an edit keeps the other lines
-      (`multiline-text.ts`). Partly formatted text of an .xlsx in such a cell is still held with
-      its lines joined, beside its value (`worksheet-patch.ts`).
+      (`multiline-text.ts`). Partly formatted text of an .xlsx in such a cell is held as a
+      document with its lines, beside its value; only the drawn cell joins them, so an edit and
+      Replace keep the breaks and the formatting (`partly-formatted-lines.test.ts`). Text typed
+      with Alt+Enter still shows its lines without Wrap, which Excel would turn on.
     - **Closing the cell editor without a change never changes the cell** (`untouched-edit.ts`):
       F2 and Enter on the text `007` leave it text, in the cell and in the formula bar. What counts
       is whether anything was typed, not whether the text differs: `100` typed over the text `100`
@@ -1862,6 +1870,12 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       and footer are filled in per page, with the first-page and even-page variants and
       the page number and count. In Print and Export PDF, `&F` includes the source file extension
       (`ribbon-layout-page-setup.test.ts`, `&F prints the workbook name including its extension in headers and footers`).
+      The path code `&Z` prints nothing, as a web page is never told a folder. The Header & Footer
+      dialog shows field codes, `&Z` with them, but no formatting codes; a section whose text is
+      the file's keeps the file's formatting codes when another section is edited, by the dialog,
+      the assistant or the CLI, unless all would pass Excel's 255 characters
+      (`glad/header-footer.ts`; test `keeps the codes of the sections whose text did not change`,
+      `xlsx-page-setup.test.ts`).
       The pages print from a hidden, script-less iframe with
       `window.print()`, with `@page` set to the paper size and no browser margins. The
       browser does not report a cancelled print dialog, so the status says the job was
@@ -2377,6 +2391,11 @@ whose target names no part refuses`.
     interrupted command leaves the old file or the new one, never a mix; this holds for
     every command that writes a workbook (`sheet apply` with document properties,
     `create --header`), not only for `writeWorkbook`.
+    For cell edits and formula value removal the CLI opens the package once, reads
+    pending edits over the original parts and assembles the ZIP once. It copies untouched
+    parts as stored, preserving their compressed bytes and timestamps.
+    Acceptance includes `a write keeps an untouched part's stored bytes` and
+    `sheet check reads a column of 150,000 numbers`.
   - **Manual calculation:** a workbook with `calcMode="manual"` keeps its mode and gets
     `fullCalcOnLoad` like any other. The CLI's `manual_calculation` warning states the
     facts only: the formulas are saved without values, the workbook calculates manually,
@@ -2385,26 +2404,20 @@ whose target names no part refuses`.
     Windows is an owner item (TODO.md).
   - **Readers without a formula engine** (previews, openpyxl or pandas reading values)
     see no value for the formulas of a changed workbook until a spreadsheet application
-    saves it again. This is the accepted cost, except for a brand-new workbook.
-  - **A brand-new CLI workbook gets the engine's values (Beta; owner decision,
-    2026-12-05).** A workbook the CLI creates (`create`) or converts from another format
-    (`convert`, `sheet apply --out book.xlsx` from ODS, xls, a `.gladsheet` and the other
-    formats of Conversions) has no stored value Excel computed, so after the values pass each formula without a value gets the local
-    engine's result (`withEngineValues`, the one the PDF export uses), in memory before
-    the one write: the output is built in a temporary copy the engine reads, never at the
-    destination. `fullCalcOnLoad` stays set, so Excel and GladOffice still compute every
-    result on open. A formula the engine cannot compute (a function it lacks, one it
-    cannot parse, one with `_xHHHH_` escapes, which it does not decode) and every formula of a workbook with array formulas stay without a
-    value, as before. So does one that holds such a function or text anywhere inside
-    (`IFERROR(AGGREGATE(…),"none")`) or reads a formula that does, directly or through others
-    (`countedResults`, `packages/cli/src/formats/xlsx-formulas.ts`): `CELL` and `INFO` count as
-    lacking too; an error result is stored as the error, but never one only the engine has. An existing workbook that
-    `sheet apply` changes keeps the rule above: no engine value. The report's
-    `engine_values` says how many formulas got one. Tests (`packages/cli/tests`):
-    `builds a workbook from a JSON table with formulas` (xlsx.test.ts), `a formula that hides
-an engine gap, or reads one that does, gets no value` and
-    `sheet apply leaves every formula without a value and sets fullCalcOnLoad`
-    (xlsx-recalculation.test.ts).
+    saves it again. This is the accepted cost, except for a new workbook.
+  - **A new CLI workbook has the engine's values** (decision 2026-12-05). A workbook `create`
+    makes, and an .xlsx that `convert` or `sheet apply book.gladsheet --out book.xlsx` makes from another format, has no
+    value Excel computed; each formula without one gets the local engine's (`fillNewWorkbook`,
+    the values a PDF export shows), in memory before the one write. `fullCalcOnLoad` stays set.
+    What the engine cannot compute stays without a value, never with a wrong one, and so does all
+    that rests on it, directly or through others (`countedResults`): a function it lacks (also inside
+    `IFERROR`; `CELL` and `INFO` count as lacking, as it computes them for some arguments only), a circle, a formula
+    with an `_xHHHH_` escape, an error only the engine has (Excel's own errors are stored), and
+    every formula of a workbook with array formulas or with such an escape in a text. `NOW`, `RAND` and the like keep
+    the value of that moment until the file is recalculated. The report counts both:
+    `engine_values` and `formulas_without_value`. An existing workbook gets none. Tests:
+    `a new workbook leaves what the engine cannot compute without a value`, `a formula that hides
+an engine gap, or reads one that does, gets no value`.
   - **Former spills come from the original sheet (round 12):** the array and data-table
     ranges are read from each worksheet as it was before the save, mapped through the
     batch's row and column inserts, removals and moves, and applied by the one removal
@@ -2502,7 +2515,7 @@ dynamic-array anchor when the formula does not spill`;
 without a value and sets fullCalcOnLoad`, `a style-only apply keeps every stored value`,
     `a manual-calculation workbook gets the manual_calculation note`, `a column width or a row height keeps every stored value`, `hiding a row leaves every formula without a stored value`, `an apply to a workbook with SpreadsheetML on a prefix refuses, naming the part`, `a mis-cased worksheet entry never keeps a stale
 value on apply` (the CLI's writer finds parts by their exact names and refuses such a
-    file unchanged), `an ODS converted to xlsx has the engine's values, not the converted ones`, `a gladsheet with a
+    file unchanged), `an ODS converted to xlsx has the engine's value, not its own`, `a gladsheet with a
 stale cache sidecar converts with the engine's values`; (`packages/cli/tests/xlsx-write-once.test.ts`)
     `an apply writes the destination once`, `sheet apply with a cell and document properties writes the destination once`, `create --header writes the destination once`; a style-only `sheet apply book.gladsheet --out book.xlsx` is checked in `a gladsheet with a stale cache sidecar converts with the engine's values`; (`apps/sheets/tests/bridge-engine.test.ts`) a Save As with nothing edited, in `a workbook opened from another format saves without its converted values`;
     (`packages/platform/tests/xml-tag.test.ts`) the tag reader's own tests.
@@ -4225,6 +4238,16 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   `a header typed after the table was made in the same session names its column`;
   (`table-drag.test.ts`, with rows or columns inserted in the same save)
   `takes a header of a column inserted before, in formulas and names too`.
+- **Typing while the file loads (2026-12-30).** A cell whose content is on screen takes typing at
+  once, also while the rest of the workbook still loads; a cell the file may still bring content for
+  refuses the edit and the status bar says so. What the file brings while a cell is being edited
+  never touches the open editor. Before, the first rows did not count as loaded until their whole
+  sheet was, so in the moment after an opening the first key was refused and the next ones entered
+  alone (`42` became `2`), and rows written a second time, or a window scrolled away and back, reset
+  what was typed. Acceptance (`apps/sheets/tests/typing-while-loading.test.ts`):
+  `a cell on screen can be edited before the whole workbook is loaded, one still to come cannot`,
+  `the file arriving leaves an open cell editor as it is; another write still refreshes it`; E2E
+  (`sheets-csv-save.spec.ts`) `a key pressed the moment a file opens is in the cell`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,

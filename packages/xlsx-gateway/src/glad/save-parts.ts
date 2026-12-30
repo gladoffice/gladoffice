@@ -13,6 +13,7 @@ import {
 } from '@gladoffice/ooxml-repair/opc'
 import { parseRange } from '../domain/cell-address'
 import { relsPathFor, resolveRelTarget } from '../gateway/xlsx-drawing-add'
+import { encodeXlsxEscapes } from '../gateway/xlsx-escapes'
 import type { EntrySource } from '../gateway/xlsx-gateway'
 import { normalizeOoxmlPartPrefix } from '../gateway/xlsx-namespace'
 import {
@@ -116,7 +117,10 @@ export async function mayReferenceSheet(
   const needle = sheetName
     .split("'")
     .reduce((longest, piece) => (piece.length > longest.length ? piece : longest), '')
-  return needle === '' || (await pkg.containsText(path, needle))
+  if (needle === '' || (await pkg.containsText(path, needle))) return true
+  // a cell's formula has it with the cell text's escapes
+  const escaped = encodeXlsxEscapes(needle)
+  return escaped !== needle && (await pkg.containsText(path, escaped))
 }
 
 interface WorkbookTarget {

@@ -12,19 +12,18 @@ import type { CommandContext } from '../registry'
 import { regionCsvFormats } from '@gladoffice/sheets-core/region-formats'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
-  assembleWithJsZip,
-  createBufferEntrySource,
   planCellEditsToXlsx,
   toA1Address,
   type CellEdit,
   type SheetStructuralOps,
-  type XlsxMutation,
+  type MutationPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { CELL_LIMIT_ERROR, fitsCell } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { fillsUnmarked } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
-import { batchCells, batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
+import { workbookPackage, type WorkbookPackage } from './xlsx-package'
+import { batchCells, batchChangesValues, removeFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/glad/chart-patch'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 import { EMPTY_PAYLOADS, type GatewayPayloads } from './xlsx-gateway-ops'
@@ -41,13 +40,14 @@ import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
 import { xlsxWasmPath } from '../resources'
 import type { Scalar } from './xlsx'
+import { parseAddressChecked, styleHasThemeColor, flattenThemeColors } from './xlsx-read'
 import {
-  parseAddressChecked,
-  hasThemePart,
-  styleHasThemeColor,
-  flattenThemeColors,
-} from './xlsx-read'
-import { a1, list, evaluateFormulas, newWorkbookValues } from './xlsx-formulas'
+  a1,
+  list,
+  evaluateFormulas,
+  fillNewWorkbook,
+  type EngineValueCounts,
+} from './xlsx-formulas'
 
 // ── writing ────────────────────────────────────────────────────────────
 
@@ -286,8 +286,8 @@ interface WriteOutcome {
   formulas: number
   /** true when every formula keeps the value the file stored (a style- or metadata-only batch) */
   cachedValues: boolean
-  /** formulas of a brand-new workbook that got the engine's value */
-  engineValues?: number
+  /** a new workbook's formulas with the engine's value, and those without */
+  counts?: EngineValueCounts
   /** `Sheet!A1` of formulas left without a cached value on purpose */
   uncached?: string[]
   /** `Sheet!A1` of formulas the engine could not parse (a reference it cannot read) */
@@ -301,12 +301,12 @@ interface WriteOutcome {
 
 /**
  * Writes the edits. A batch that changes what formulas may read then leaves every formula
- * without its cached value and asks Excel to recalculate on open: only a brand-new workbook
- * gets engine values (docs/spec/editors/spreadsheet.md, Formula results in the saved file).
+ * without its cached value and asks Excel to recalculate on open; only a new workbook (`fill`)
+ * then gets the engine's (docs/spec/editors/spreadsheet.md, Formula results in the saved file).
  * The formulas the batch wrote are checked with the local engine for the report only.
  */
 export async function writeWorkbook(
-  source: Buffer,
+  source: Buffer | WorkbookPackage,
   edits: readonly CellEdit[],
   outputPath: string,
   opts: {
@@ -316,8 +316,8 @@ export async function writeWorkbook(
     gateway?: GatewayPayloads
     /** the workbook was converted from another format: its stored values are not Excel's */
     converted?: boolean
-    /** a workbook the CLI makes from nothing: it gets the engine's values, as a converted one */
-    created?: boolean
+    /** an .xlsx the CLI makes or delivers from another format: it gets the engine's values */
+    fill?: boolean
     /** a last step over the finished bytes (document properties), before the one write */
     finish?: (bytes: Buffer) => Promise<Uint8Array>
   } = {},
@@ -332,7 +332,11 @@ export async function writeWorkbook(
       undefined,
       { reason: 'invalid_argument', suggestion: 'shorten the text, or put it in more cells' },
     )
-  if (edits.some((e) => e.style && styleHasThemeColor(e.style)) && !(await hasThemePart(source))) {
+  const pkg = Buffer.isBuffer(source) ? workbookPackage(source) : source
+  if (
+    edits.some((e) => e.style && styleHasThemeColor(e.style)) &&
+    !(await pkg.source.has('xl/theme/theme1.xml'))
+  ) {
     // without xl/theme/theme1.xml Excel has no palette to resolve a slot against
     edits = edits.map((e) => (e.style ? { ...e, style: flattenThemeColors(e.style) } : e))
     notes.push({
@@ -346,9 +350,10 @@ export async function writeWorkbook(
       ? { ...edit, cell: { ...edit.cell, spills: true } }
       : edit,
   )
-  const save = async (): Promise<XlsxMutation> => {
-    const mutation = await planCellEditsToXlsx(
-      await createBufferEntrySource(source),
+  let mutation: MutationPlan
+  try {
+    mutation = await planCellEditsToXlsx(
+      pkg.source,
       edits,
       [...structuralOps],
       gateway.chartEdits,
@@ -382,11 +387,6 @@ export async function writeWorkbook(
       [],
       gateway.tableEdits,
     )
-    return assembleWithJsZip(source, mutation)
-  }
-  let first: XlsxMutation
-  try {
-    first = await save()
   } catch (err) {
     // a part the save cannot rewrite safely: the file, not the ops (spreadsheet.md,
     // Canonical parts, or no save)
@@ -400,27 +400,21 @@ export async function writeWorkbook(
       { reason: 'op_rejected' },
     )
   }
-  const base: Pick<WriteOutcome, 'cells' | 'formulas' | 'notes' | 'cachedValues' | 'engineValues'> =
-    {
-      cells: edits.length,
-      cachedValues: true,
-      formulas: edits.filter((e) => e.cell.formula).length,
-      ...(notes.length ? { notes } : {}),
-    }
-  // A batch that changes what formulas may read, or a conversion from another format,
-  // leaves every formula without a stored value and sets fullCalcOnLoad
-  // (docs/spec/editors/spreadsheet.md, Formula results in the saved file); formatting and
-  // metadata alone keep them. Only a brand-new workbook then gets the engine's values. The
-  // whole output is built in memory and written once.
-  let output = first.buffer
+  const base: Pick<WriteOutcome, 'cells' | 'formulas' | 'notes' | 'cachedValues' | 'counts'> = {
+    cells: edits.length,
+    cachedValues: true,
+    formulas: edits.filter((e) => e.cell.formula).length,
+    ...(notes.length ? { notes } : {}),
+  }
+  const pending = pkg.plan(mutation)
   if (opts.converted || batchChangesValues(edits, structuralOps, plan, gateway)) {
-    const removed = await withoutFormulaValues(output, {
-      bytes: source,
-      batch: batchCells(edits, structuralOps, plan),
-    })
-    output = removed.bytes
+    const manual = await removeFormulaValues(
+      pending,
+      pkg.source,
+      batchCells(edits, structuralOps, plan),
+    )
     base.cachedValues = false
-    if (removed.manual)
+    if (manual)
       notes.push({
         code: 'manual_calculation',
         message:
@@ -428,10 +422,11 @@ export async function writeWorkbook(
       })
     if (notes.length) base.notes = notes
   }
-  if ((opts.converted || opts.created) && xlsxWasmPath()) {
-    const filled = await newWorkbookValues(output)
-    output = Buffer.from(filled.bytes)
-    base.engineValues = filled.count
+  let output = await pending.write()
+  if (opts.fill) {
+    const { bytes, counts } = await fillNewWorkbook(output)
+    output = Buffer.from(bytes)
+    if (counts) base.counts = counts
   }
   if (opts.finish) output = Buffer.from(await opts.finish(output))
   await writeChecked(outputPath, output)

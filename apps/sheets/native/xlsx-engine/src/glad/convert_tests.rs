@@ -419,3 +419,17 @@ fn xlsb_future_functions_and_stored_values() {
     );
     assert!(sheet.contains(r#"<c r="A2"><v>42</v></c>"#));
 }
+
+#[test]
+fn a_formula_keeps_its_text_result_as_a_value() {
+    let elements = FormulaElements {
+        source: FormulaSource::Excel,
+        arrays: Vec::new(),
+    };
+    let formulas = elements.of_cells(0, vec![((0, 1), "A1".into())]);
+    let sheet = worksheet_xml(&[((0, 1), Data::String("Private".into()))], formulas);
+    assert!(
+        sheet.contains(r#"<c r="B1" t="str"><f>A1</f><v>Private</v></c>"#),
+        "{sheet}"
+    );
+}
