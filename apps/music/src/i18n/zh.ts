@@ -612,6 +612,8 @@ export default {
   endingInvalid: '请用数字填写遍数，如1或1, 2。',
   clef: '谱号',
   clefAuto: '自动',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: '高音谱号',
   clef_bass: '低音谱号',
   clef_alto: '中音谱号',

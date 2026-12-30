@@ -21756,6 +21756,31 @@
         },
         "group": "sound"
       },
+      "setTrackTranspose": {
+        "aliases": [
+          "set_track_transpose"
+        ],
+        "fields": {
+          "semitones": {
+            "anyOf": [
+              {
+                "maximum": 36,
+                "minimum": -36,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          },
+          "track": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "tracks"
+      },
       "stretchRhythm": {
         "aliases": [
           "stretch_rhythm"

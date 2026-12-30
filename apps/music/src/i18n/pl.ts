@@ -631,6 +631,8 @@ export default {
   endingInvalid: 'Wpisz przebiegi jako liczby, na przykład 1 lub 1, 2.',
   clef: 'Klucz',
   clefAuto: 'Automatyczny',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'Klucz wiolinowy',
   clef_bass: 'Klucz basowy',
   clef_alto: 'Klucz altowy',

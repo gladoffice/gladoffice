@@ -3,6 +3,7 @@
 import { cutText } from '@gladoffice/platform/cut-text'
 import {
   barTicks,
+  DRUM_PRESETS,
   defaultMaster,
   defaultMix,
   defaultParams,
@@ -28,7 +29,8 @@ import {
 } from './musicxml-keep'
 import { MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
 import { applyImportMix } from './import-mix'
-import { parseKey, transposeChord } from '../theory'
+import { parseKey } from '../theory'
+import { MAX_TRANSPOSE, moveChord } from '../written-key'
 import { trackClef } from '../tracks'
 import { finishImportedLyrics } from '../lyric-versions'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
@@ -87,6 +89,13 @@ interface Change {
   field: 'key' | 'timeSig' | 'tempo'
   value: string | TimeSig | number
   report: Report
+}
+
+/** A transposing part's tracks keep how far they sound from where they are written. */
+function keepTranspose(part: SourcePart, semitones: number): void {
+  if (!semitones) return
+  for (const track of part.tracks.values())
+    if (!DRUM_PRESETS.includes(track.instrument.preset)) track.transpose = semitones
 }
 
 export function importScore(root: Xml, options: ImportOptions): ImportResult {
@@ -289,6 +298,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     let divisions = 1,
       meter: TimeSig = [4, 4],
       transpose = 0,
+      kept = 0,
       fifths = 0,
       concertKey = 'C major'
     /** staves whose text crescendo has dashes still running */
@@ -431,7 +441,11 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           const trans = child(node, 'transpose')
           if (trans) {
             transpose = number(trans, 'chromatic') + 12 * number(trans, 'octave-change')
-            r('approximated', 'transposing instrument converted to sounding MIDI pitches')
+            // the part keeps its first one (format-ops.md, Tracks › Written key)
+            if (mi === 0 && cursor < 1e-6 && Math.abs(transpose) <= MAX_TRANSPOSE)
+              keepTranspose(part, (kept = Math.round(transpose)))
+            else if (transpose !== kept)
+              r('approximated', 'transposing instrument converted to sounding MIDI pitches')
           }
           for (const key of children(node, 'key')) {
             // the score's key is the concert key: a transposing part's written key moves with it
@@ -578,7 +592,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           // the symbols move with the notes; an octave leaves them as written
           const symbol =
             written && transpose % 12
-              ? transposeChord(written, transpose, parseKey(concertKey)!)
+              ? moveChord(written, concertShift(transpose), transpose, parseKey(concertKey)!)
               : written
           if (symbol) {
             bar.chords ??= []

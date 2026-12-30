@@ -621,6 +621,8 @@ export default {
   endingInvalid: '연주 회차를 1 또는 1, 2처럼 숫자로 입력하세요.',
   clef: '음자리표',
   clefAuto: '자동',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: '높은음자리표',
   clef_bass: '낮은음자리표',
   clef_alto: '알토 음자리표',

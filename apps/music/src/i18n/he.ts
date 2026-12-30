@@ -617,6 +617,8 @@ export default {
   endingInvalid: 'יש לכתוב את הפעמים כמספרים, למשל 1 או 1, 2.',
   clef: 'מפתח',
   clefAuto: 'אוטומטי',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'מפתח סול',
   clef_bass: 'מפתח פה',
   clef_alto: 'מפתח דו (אלט)',

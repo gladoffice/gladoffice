@@ -698,8 +698,9 @@ already has one`). Words "a tempo" and "Tempo I" / "Tempo primo" with no tempo c
   the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
   major), so parts that agree in sound raise no `conflicting key` (2026-12-11; pitches are
   stored sounding as before; `music MusicXML takes a transposing part’s written key as its
-concert key`), and its chord symbols move to concert pitch with its notes, spelled in that
-  key (`music MusicXML moves a transposing part’s chord symbols to concert pitch with its
+concert key`), and the track keeps how far the part sounds from where it is written
+  (format-ops.md, Tracks › Written key; one that changes later in the part is reported). Its
+  names and chord symbols move to concert pitch by the fifths its key moves (`music MusicXML moves a transposing part’s chord symbols to concert pitch with its
 notes`). Nested repeats import as they are (score-model.md, Repeats; owner,
   2026-12-11; `music MusicXML imports nested repeats`). The shapes the model still
   cannot hold are reported: a second forward repeat on a bar that already starts one

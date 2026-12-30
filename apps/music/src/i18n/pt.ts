@@ -636,6 +636,8 @@ export default {
   endingInvalid: 'Escreva as passagens como números, por exemplo 1 ou 1, 2.',
   clef: 'Clave',
   clefAuto: 'Automática',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'Clave de sol',
   clef_bass: 'Clave de fá',
   clef_alto: 'Clave de dó (contralto)',

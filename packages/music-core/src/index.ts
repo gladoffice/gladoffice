@@ -15,6 +15,7 @@ export {
 } from './lyric-versions'
 export * from './preset-compat'
 export * from './theory'
+export * from './written-key'
 export {
   MAX_BARS,
   MAX_FORM,
@@ -149,6 +150,7 @@ export {
   TRACK_ROLES,
   grandStaffParts,
   trackClef,
+  trackTranspose,
   type DrumPart,
   type TrackRoleName,
 } from './tracks'

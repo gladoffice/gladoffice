@@ -620,6 +620,8 @@ export default {
   endingInvalid: 'Hãy viết các lần bằng số, ví dụ 1 hoặc 1, 2.',
   clef: 'Khóa',
   clefAuto: 'Tự động',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'Khóa Sol',
   clef_bass: 'Khóa Fa',
   clef_alto: 'Khóa Đô (alto)',

@@ -623,6 +623,8 @@ export default {
   endingInvalid: 'दौर को संख्याओं में लिखें, जैसे 1 या 1, 2।',
   clef: 'क्लेफ़',
   clefAuto: 'स्वचालित',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'ट्रेबल क्लेफ़',
   clef_bass: 'बेस क्लेफ़',
   clef_alto: 'ऑल्टो क्लेफ़',

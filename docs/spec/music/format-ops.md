@@ -930,15 +930,16 @@ halving after doubling gives the song back`.
 
 ## Tracks
 
-| Op               | Fields                                                      | What                                                                         |
-| ---------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `addTrack`       | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                                 |
-| `deleteTrack`    | `track`                                                     | remove it with its notes and pattern overrides                               |
-| `duplicateTrack` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument, mix and extensions |
-| `moveTrack`      | `track`, `to`                                               | move it to 1-based place `to` in the track list                              |
-| `setTrackName`   | `track`, `name`                                             | rename it; its id, notes and sound stay                                      |
-| `setTrackClef`   | `track`, `clef` (`null`: chosen again)                      | the clef its staff shows: treble, bass, alto or tenor                        |
-| `freezeTrack`    | `track`                                                     | turn an auto track into a notes track that sounds the same                   |
+| Op                  | Fields                                                      | What                                                                         |
+| ------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `addTrack`          | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                                 |
+| `deleteTrack`       | `track`                                                     | remove it with its notes and pattern overrides                               |
+| `duplicateTrack`    | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument, mix and extensions |
+| `moveTrack`         | `track`, `to`                                               | move it to 1-based place `to` in the track list                              |
+| `setTrackName`      | `track`, `name`                                             | rename it; its id, notes and sound stay                                      |
+| `setTrackClef`      | `track`, `clef` (`null`: chosen again)                      | the clef its staff shows: treble, bass, alto or tenor                        |
+| `setTrackTranspose` | `track`, `semitones` (`null` or 0: as it sounds)            | the key its player reads: the staff and MusicXML move, no pitch does         |
+| `freezeTrack`       | `track`                                                     | turn an auto track into a notes track that sounds the same                   |
 
 - **Defaults.** `role` is `melody` (notes tracks only, the default), `pad`, `arp`, `bass`
   or `drums`; `drum` picks a kit part, `kick` (default), `snare` or `hat`. A new track
@@ -959,6 +960,21 @@ halving after doubling gives the song back`.
   (MusicXML `part-name`, the MIDI track name, ABC `V:` names) use it, and the editor shows
   it as typed. Only the names new scores and the library give their tracks are shown
   translated (Tracks in the panel, Track names).
+- **Written key** (2026-12-30). A notes track may say how far it sounds from where it is
+  written: `transpose`, in semitones, as MusicXML counts it (a B♭ clarinet -2, a horn in F
+  -7, a guitar -12; -36 to 36, never 0, absent = written as it sounds). The notes, the
+  chord symbols and the song's key stay stored as they sound, so playback, the piano
+  roll, MIDI and every other op are unchanged. Only the staff changes: its key signature
+  is the song's key moved by `-transpose` (`transposeKey`, the fewest accidentals; a move
+  by whole octaves keeps the key), and each note moves by as many fifths as the key, from
+  the name it has in the song's key, so a part agrees with the other staves about what is
+  a sharp and what is a flat. The clef is chosen from the written notes. What names a note
+  beside the staff (the status line, the dragged note's label, the letters A to G) uses
+  the written name.
+  `setTrackTranspose {track, semitones}` sets it (`null` or 0: as it sounds); an auto track
+  or a drum voice's track is rejected. MusicXML writes `<transpose>` with the written key,
+  notes and chord symbols, and reads them back; an import keeps a part's own `transpose`.
+  The file is a 2.2 file. Size budget: 250 lines without tests.
 - **Clef** (owner decision #5, M-N2, 2026-11-14). A notes track's staff shows the
   treble, bass, alto or tenor clef its `clef` names. Without one the clef is chosen
   (`trackClef` in `packages/music-core/src/tracks.ts`): the bass clef when most of its

@@ -627,6 +627,8 @@ export default {
   endingInvalid: 'Zapište průchody jako čísla, například 1 nebo 1, 2.',
   clef: 'Klíč',
   clefAuto: 'Automatický',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'Houslový klíč',
   clef_bass: 'Basový klíč',
   clef_alto: 'Altový klíč',

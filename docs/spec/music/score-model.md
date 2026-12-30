@@ -86,6 +86,7 @@ interface Track {
   instrument: { preset: InstrumentPreset; params: Record<string, number> }
   mix: { gainDb: number; pan: number; reverbSend: number; mute: boolean; solo: boolean }
   clef?: 'treble' | 'bass' | 'alto' | 'tenor' // schema 4, notes tracks: none = chosen (Tracks › Clef)
+  transpose?: number // 2.2, notes tracks: semitones it sounds from where it is written (Tracks › Written key)
   extensions?: Record<string, unknown> // any JSON object, kept verbatim
 }
 interface Master {

@@ -625,6 +625,8 @@ export default {
   endingInvalid: 'Tulis kali sebagai nombor, seperti 1 atau 1, 2.',
   clef: 'Kunci',
   clefAuto: 'Automatik',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'Kunci treble',
   clef_bass: 'Kunci bes',
   clef_alto: 'Kunci alto',

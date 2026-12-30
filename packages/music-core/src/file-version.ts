@@ -14,5 +14,8 @@ export const FILE_MINOR = 2
  * stay 2.0.
  */
 export const VOICE_MINOR = 1
-/** The minor version that added curves of a track's volume and pan (score-model.md, Curves). */
+/**
+ * The minor version that added curves of a track's volume and pan (score-model.md, Curves) and
+ * a part's written key (`transpose`; format-ops.md, Tracks › Written key).
+ */
 export const CURVE_MINOR = 2

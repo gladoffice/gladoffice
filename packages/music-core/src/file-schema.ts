@@ -17,6 +17,7 @@ import {
   MAX_LYRIC_VERSIONS,
 } from './lyric-versions'
 import { PRESET_NAMES, TRACK_CLEFS } from './model'
+import { MAX_TRANSPOSE } from './written-key'
 import { MAX_REFERENCE_OFFSET_MS, MAX_REFERENCE_VOLUME, REFERENCE_HASH } from './reference'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 
@@ -104,6 +105,12 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
         solo: { type: 'boolean' },
       }),
       clef: { enum: [...TRACK_CLEFS] },
+      transpose: {
+        type: 'integer',
+        minimum: -MAX_TRANSPOSE,
+        maximum: MAX_TRANSPOSE,
+        not: { const: 0 },
+      },
       part: { type: 'string', minLength: 1, maxLength: 64 },
       extensions,
     },

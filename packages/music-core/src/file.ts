@@ -22,6 +22,7 @@ import {
 import { CURVE_MINOR, FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { barCurvesSchema, curvesProblem, hasCurves } from './curves'
 import { keepsXml } from './file-minor'
+import { MAX_TRANSPOSE } from './written-key'
 import { readMusicMeta } from './file-meta'
 import { MAX_LYRIC_TEXT } from './lyrics'
 import { sectionMixFields } from './section-mix'
@@ -366,6 +367,13 @@ const trackSchema = z.strictObject({
     solo: z.boolean(),
   }),
   clef: z.enum(TRACK_CLEFS).optional(),
+  transpose: z
+    .number()
+    .int()
+    .min(-MAX_TRANSPOSE)
+    .max(MAX_TRANSPOSE)
+    .refine((n) => n !== 0, 'absent means as it sounds')
+    .optional(),
   part: z.string().min(1).max(64).optional(),
   extensions: extensionsSchema,
 })
@@ -516,9 +524,9 @@ export function readMusicFile(input: Uint8Array | string): {
           `a kept MusicXML element needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
           '',
         )
-      if (minor < CURVE_MINOR && hasCurves(doc))
+      if (minor < CURVE_MINOR && (hasCurves(doc) || doc.tracks.some((t) => t.transpose)))
         throw new MusicFileError(
-          `a volume or pan curve needs "minor": ${CURVE_MINOR} (version 2.${CURVE_MINOR})`,
+          `a volume or pan curve, or a track's transpose, needs "minor": ${CURVE_MINOR} (version 2.${CURVE_MINOR})`,
           '',
         )
       if (keepsVoices(doc)) {
@@ -709,6 +717,8 @@ export function validateReferences(doc: MusicDoc): void {
       throw new MusicFileError('a notes track has no role or pattern', at)
     if (track.kind === 'auto' && track.clef)
       throw new MusicFileError('only a notes track has a clef', `${at}.clef`)
+    if (track.kind === 'auto' && track.transpose)
+      throw new MusicFileError('only a notes track has a written key', `${at}.transpose`)
     if (track.kind === 'auto') {
       if (!track.role || !track.pattern)
         throw new MusicFileError('an auto track needs a role and a pattern', at)

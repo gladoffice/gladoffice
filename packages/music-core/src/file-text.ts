@@ -712,6 +712,7 @@ function trackValue(t: Track): Record<string, unknown> {
       solo: t.mix.solo,
     },
     ...(t.clef ? { clef: t.clef } : {}),
+    ...(t.transpose ? { transpose: t.transpose } : {}),
     ...(t.part ? { part: t.part } : {}),
     ...verbatim(t.extensions),
   }

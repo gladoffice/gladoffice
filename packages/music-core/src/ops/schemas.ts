@@ -32,7 +32,6 @@ import {
   REVERB_RANGES,
   SECTION_GAIN_RANGE,
   VOICE_NUMBERS,
-  TRACK_CLEFS,
   type VoiceNo,
 } from '../model'
 import { pasteClipSchema } from '../clipboard'
@@ -40,6 +39,7 @@ import { DRUM_PARTS, TRACK_ROLES } from '../tracks'
 import { LYRIC_LANG, LYRIC_VERSION_ID, MAX_LYRIC_VERSION_NAME } from '../lyric-versions'
 import { ACCOMPANIMENT_STYLE_IDS } from '../styles'
 import { setTrackCurveSchema } from './schema-curve'
+import { setTrackClefSchema, setTrackTransposeSchema } from './schema-staff'
 
 // ── schemas ───────────────────────────────────────────────────────────
 
@@ -753,16 +753,8 @@ export const OP_SCHEMAS = {
       name: z.string().trim().min(1).max(80).describe('trimmed; stored and exported as given'),
     })
     .describe('Rename a track; its id, notes and sound stay'),
-  setTrackClef: z
-    .strictObject({
-      op: z.literal('setTrackClef'),
-      track: z.string().min(1),
-      clef: z
-        .enum(TRACK_CLEFS)
-        .nullable()
-        .describe('null: chosen from the notes or the instrument again'),
-    })
-    .describe("A notes track's clef; it moves no note (a drum voice keeps the percussion staff)"),
+  setTrackClef: setTrackClefSchema,
+  setTrackTranspose: setTrackTransposeSchema,
   freezeTrack: z
     .strictObject({ op: z.literal('freezeTrack'), track: z.string().min(1) })
     .describe(

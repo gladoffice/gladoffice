@@ -120,6 +120,35 @@ describe('MusicXML', () => {
     expect((await importMusicXml(two(0))).report.map((n) => n.what)).toContain(conflict)
   })
 
+  it('music MusicXML keeps a transposing part’s written key, notes and chord symbols', async () => {
+    const written = (step: string, alter = 0, octave = 4) =>
+      `<note><pitch><step>${step}</step>${alter ? `<alter>${alter}</alter>` : ''}<octave>${octave}</octave></pitch><duration>12</duration><type>quarter</type></note>`
+    const { doc, report } = await importMusicXml(
+      score(
+        `<measure number="1"><attributes><divisions>12</divisions><key><fifths>2</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes><harmony><root><root-step>A</root-step><root-alter>1</root-alter></root><kind>minor</kind></harmony>${written('D')}${written('G', 1)}${written('A', -1)}${written('B', 1, 3)}</measure>`,
+      ),
+    )
+    expect(report).toEqual([])
+    const events = (d: MusicDoc) => d.sections[0]!.bars[0]!.notes[d.tracks[0]!.id]!
+    expect(doc.tracks[0]!.transpose).toBe(-2)
+    expect(doc.global.key).toBe('C major')
+    expect(events(doc).map((e) => e.pitch)).toEqual([60, 66, 66, 58])
+    const { text } = exportMusicXml(doc)
+    expect(text).toContain('<fifths>2</fifths>')
+    expect(text).toContain('<transpose><chromatic>-2</chromatic></transpose>')
+    const pitches = [...text.matchAll(/<step>(.)<\/step>(?:<alter>(-?\d)<\/alter>)?<octave>(\d)</g)]
+    expect(pitches.map((m) => [m[1], Number(m[2] ?? 0), Number(m[3])])).toEqual([
+      ['D', 0, 4],
+      ['G', 1, 4],
+      ['A', -1, 4],
+      ['B', 1, 3],
+    ])
+    expect(text).toMatch(/<root-step>A<\/root-step><root-alter>1</)
+    const back = (await importMusicXml(text)).doc
+    expect(events(back)).toEqual(events(doc))
+    expect(back.tracks[0]!.transpose).toBe(-2)
+  })
+
   it('music MusicXML writes a chord symbol’s bass after its added degrees', async () => {
     const { doc, report } = await importMusicXml(
       score(

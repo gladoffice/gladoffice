@@ -10,6 +10,9 @@ import {
   shownLyrics,
   spell,
   trackClef,
+  trackTranspose,
+  writtenEvent,
+  writtenKey,
   type Bar,
   type ChordSlot,
   type KeyInfo,
@@ -194,7 +197,7 @@ const noteSpace = (e: StaffEvent) =>
   SPACE[e.dur.base]! * (e.grace ? 0.65 : 1) * (e.dur.dots ? 1.15 : 1) +
   (e.pitches && e.pitches.length > 1 ? 6 : 0)
 
-function natural(bar: FlowBar): number {
+function natural(bar: FlowBar, staves: StaffSpec[]): number {
   const rhythm = Math.max(
     0,
     ...bar.events.map((events) =>
@@ -208,15 +211,17 @@ function natural(bar: FlowBar): number {
   )
   // A sparse long bar still occupies more rhythmic space than a pickup or a 3/4 bar.
   return (
-    28 + Math.max(rhythm, sungBeats(bar), signedBeats(bar), (34 * bar.ticks) / TICKS_PER_QUARTER)
+    28 +
+    Math.max(rhythm, sungBeats(bar), signedBeats(bar, staves), (34 * bar.ticks) / TICKS_PER_QUARTER)
   )
 }
 
 /** The least room the bar's beats need for their noteheads and the accidentals beside them. */
-function signedBeats(bar: FlowBar): number {
-  const key = parseKey(bar.key) ?? parseKey('C major')!
+function signedBeats(bar: FlowBar, staves: StaffSpec[]): number {
+  const concert = parseKey(bar.key) ?? parseKey('C major')!
   const beats = new Map<string, number>()
-  for (const events of bar.events) {
+  for (const [s, events] of bar.events.entries()) {
+    const key = writtenKey(concert, staves[s]?.transpose)
     // the note each line and space holds in the bar, else the key's
     const held = new Map<string, string>()
     const signs = new Map<string, number>()
@@ -266,9 +271,11 @@ function sungBeats(bar: FlowBar): number {
 }
 
 /** A notes track's staff events in one bar; a drum voice's notes become kit strokes. */
-export function trackBarEvents(doc: MusicDoc, bar: Bar, track: string, ticks: number) {
+export function trackBarEvents(doc: MusicDoc, bar: Bar, track: string, ticks: number, key: string) {
+  const transpose = trackTranspose(doc, track)
+  const info = parseKey(key) ?? parseKey('C major')!
   const events = barEvents(doc, bar, track, ticks).map((note) => {
-    const event = fromNote(note)
+    const event = fromNote(writtenEvent(note, info, transpose))
     // the score shows the default lyric version alone (format-ops.md, Lyric versions)
     if (!event.lyric) return event
     const { lyric: _, ...rest } = event
@@ -315,6 +322,9 @@ export function flowSystems(
       )
   })
   const keyAt = (b: FlowBar) => parseKey(b.key) ?? parseKey('C major')!
+  /** the most signs a staff's key signature has there */
+  const signs = (b: FlowBar) =>
+    Math.max(...staves.map((s) => Math.abs(writtenKey(keyAt(b), s.transpose).alteration)))
   const changedKey = (i: number) => i > 0 && bars[i]!.key !== bars[i - 1]!.key
   let shownTime = ''
   // the opening pickup carries the time signature, as printed scores do
@@ -327,13 +337,11 @@ export function flowSystems(
   })
   const changedTime = (i: number) => timeChanges[i]!
   const heading = (b: FlowBar, i: number, first: boolean) =>
-    (first ? CLEF_KEY + Math.abs(keyAt(b).alteration) * ACCIDENTAL : 0) +
-    (changedKey(i)
-      ? 12 + (Math.abs(keyAt(b).alteration) + Math.abs(keyAt(bars[i - 1]!).alteration)) * ACCIDENTAL
-      : 0) +
+    (first ? CLEF_KEY + signs(b) * ACCIDENTAL : 0) +
+    (changedKey(i) ? 12 + (signs(b) + signs(bars[i - 1]!)) * ACCIDENTAL : 0) +
     (changedTime(i) ? TIME : 0) +
     (b.marks.repeatStart ? 16 : 0)
-  const rooms = new Map(bars.map((bar) => [bar, natural(bar)]))
+  const rooms = new Map(bars.map((bar) => [bar, natural(bar, staves)]))
   const systems: FlowBar[][] = []
   let row: FlowBar[] = [],
     used = 0
@@ -492,7 +500,7 @@ function staffRoom(spec: SystemSpec, s: number) {
   let notes = 0
   for (const bar of spec.bars) {
     const events = bar.events[s] ?? []
-    const key = bar.key ?? spec.key
+    const key = writtenKey(bar.key ?? spec.key, spec.staves[s]!.transpose)
     const lines = ottavaBar(events, ottava)
     ottava = lines.out
     const multi = staffVoices(events).length > 1

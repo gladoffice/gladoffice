@@ -7,7 +7,8 @@
     arrange,
     byline,
     diatonicStep,
-    pitchName,
+    writtenKey,
+    writtenName,
     type ChordSlot,
     type Duration,
     type Issue,
@@ -480,7 +481,8 @@
       return preset ? drumPitch(preset) : 38
     }
     // from the clef's top line (F5 treble, A3 bass, G4 alto, E4 tenor)
-    return Math.max(0, Math.min(127, staffStepPitch(staff.clef, stepAt(staff, y), bar.key)))
+    const read = staffStepPitch(staff.clef, stepAt(staff, y), writtenKey(bar.key, staff.transpose))
+    return Math.max(0, Math.min(127, read + (staff.transpose ?? 0)))
   }
 
   function slotAt(bar: DrawnBar, staff: DrawnStaff, x: number): Slot | undefined {
@@ -612,7 +614,7 @@
       top: staff.top,
       half: halfSpace(staff),
       step,
-      label: pitchName(pitch, bar.key),
+      label: writtenName(pitch, bar.key, staff.transpose),
       dur,
     }
   }

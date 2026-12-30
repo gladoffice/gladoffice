@@ -889,6 +889,15 @@ describe('music transpose, piano and song settings', () => {
     expect((await ui.saved()).tracks.find((t) => t.id === 'melody')!.clef).toBe('tenor')
     ui.choose(select, '')
     expect((await ui.saved()).tracks.find((t) => t.id === 'melody')!.clef).toBeUndefined()
+    // the key its player reads
+    const written = [...melody.querySelectorAll<HTMLElement>('.music-field')]
+      .find((l) => l.querySelector('span')?.textContent === en.writtenFor)!
+      .querySelector<HTMLButtonElement>('[role="combobox"]')!
+    expect(entries(written).map((o) => o.label)).toContain('B♭ (−2)')
+    ui.choose(written, '-2')
+    expect((await ui.saved()).tracks.find((t) => t.id === 'melody')!.transpose).toBe(-2)
+    ui.choose(written, '0')
+    expect((await ui.saved()).tracks.find((t) => t.id === 'melody')!.transpose).toBeUndefined()
     // an accompaniment track has no clef choice
     const pad = ui.host.querySelector('.music-track[data-track="pad"]')
     flushSync(() => pad?.querySelector<HTMLButtonElement>('.music-track-more')?.click())

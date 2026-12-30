@@ -625,6 +625,8 @@ export default {
   endingInvalid: 'Tulis pemutaran sebagai angka, seperti 1 atau 1, 2.',
   clef: 'Kunci',
   clefAuto: 'Otomatis',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'Kunci G (treble)',
   clef_bass: 'Kunci F (bas)',
   clef_alto: 'Kunci C (alto)',

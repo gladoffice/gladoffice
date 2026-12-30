@@ -119,6 +119,7 @@ function applyOne(
     case 'moveTrack':
     case 'setTrackName':
     case 'setTrackClef':
+    case 'setTrackTranspose':
     case 'freezeTrack':
       return applyStructureOp(doc, op)
     case 'addNotesAt':

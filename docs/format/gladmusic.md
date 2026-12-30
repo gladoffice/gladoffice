@@ -124,6 +124,7 @@ its licence `license` `"CC0-1.0"`, or `licenseText` `"Public domain"`.
 | `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`; a renamed preset opens under its new name; a name this version does not know is kept with its `params` and plays as a fallback: the nearest preset for a removed one, else its role's preset for an auto track, else the piano: README, Names from a growing list) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults; a name the preset no longer has is kept but does not play); optional, both or neither (2.1): `engine` (the voice engine version, a whole number 1 to 1000; GladOffice writes `1`) and `voice` (the track's sound itself, below: Kept instrument sounds) |
 | `mix`        | `gainDb`, `pan`, `reverbSend` (numbers), `mute`, `solo` (booleans); all five are written |
 | `clef`       | notes tracks only, optional: `treble`, `bass`, `alto` or `tenor`; absent, the app chooses |
+| `transpose`  | 2.2, notes tracks only, optional: how many semitones the part sounds from where its player reads it (a B♭ clarinet `-2`), a whole number from -36 to 36, not 0. The file's notes, chords and key stay the sounding ones; only the drawn staff moves |
 | `part`       | optional (2.1): 1 to 64 characters naming the part the track is a staff of; neighbouring tracks with the same `part` are one instrument's grand staff (a MusicXML import writes the part's id on each staff of a part of several staves; a MusicXML export writes each track as a part of its own and leaves `part` out) |
 | `extensions` | optional; data of other programs, kept verbatim and never interpreted |
 
@@ -614,7 +615,8 @@ version ([docs/spec/git-folder.md](../spec/git-folder.md)).
 
 `schema` is the major version and the optional `minor` the minor one; this version is 2.2.
 Version 2.2 added the curves of a track's volume and pan (the `volume[…]` and `pan[…]` bar
-tokens: Bar strings); an older reader opens such a song read-only and plays its steady levels.
+tokens: Bar strings) and a transposing part's `transpose` (Tracks); an older reader opens such a
+song read-only, plays its steady levels and draws the part as it sounds.
 Version 2.1 added a track's kept sound (`instrument.engine` and `instrument.voice`: Kept
 instrument sounds), lyric versions (`lyrics` and the `lyric[id]` marks: Lyric versions) and
 the common metadata in `meta` with music's `transcription` (The song's metadata), the

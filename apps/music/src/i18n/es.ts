@@ -634,6 +634,8 @@ export default {
   endingInvalid: 'Escribe las pasadas como números, por ejemplo 1 o 1, 2.',
   clef: 'Clave',
   clefAuto: 'Automática',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'Clave de sol',
   clef_bass: 'Clave de fa',
   clef_alto: 'Clave de do (alto)',

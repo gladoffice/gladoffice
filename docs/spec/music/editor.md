@@ -794,6 +794,10 @@ and mute, one undoable step each`.
   back), `duplicateTrack` and `moveTrack`. A grip (⠿) drags a track onto another
   one's header to put it there; the buttons are the keyboard way.
 - **Convert to notes** (`freezeTrack`) stays on the accompaniment hint (One score).
+- **Written for** (2026-12-30): under the clef, a select sets the key the part's player reads
+  (`setTrackTranspose`; format-ops.md, Tracks › Written key): **As it sounds**, the usual
+  transposing instruments by the note their written C sounds and the semitones, as "B♭ (−2)",
+  and an imported part's own. The staff's key signature and notes move at once; nothing else does.
 - **Clef** (owner decision #5, 2026-11-14): a notes track's settings have a **Clef**
   choice under its Name: Automatic (chosen from the notes or the instrument,
   Tracks › Clef), Treble, Bass, Alto and Tenor (`setTrackClef`, one undo step). A

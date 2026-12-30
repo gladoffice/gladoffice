@@ -40,6 +40,7 @@
   import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
   import MarksPanel from './MarksPanel.svelte'
   import MasterPanel from './MasterPanel.svelte'
+  import { writtenKeys, writtenLabel } from './written-keys'
   import type { MarkOp, MarkTarget } from './marks'
   import type { Params } from '@gladoffice/i18n'
 
@@ -601,6 +602,25 @@
                           op: 'setTrackClef',
                           track: track.id,
                           clef: event.currentTarget.value || null,
+                        },
+                      ])}
+                  />
+                </div>
+                <div class="music-field">
+                  <span id="{uid}-{track.id}-written">{t('writtenFor')}</span>
+                  <LazySelect
+                    labelledby="{uid}-{track.id}-written"
+                    value={String(track.transpose ?? 0)}
+                    options={writtenKeys(track.transpose).map((n) => ({
+                      value: String(n),
+                      label: n ? writtenLabel(n) : t('asItSounds'),
+                    }))}
+                    onchange={(event) =>
+                      apply([
+                        {
+                          op: 'setTrackTranspose',
+                          track: track.id,
+                          semitones: Number(event.currentTarget.value) || null,
                         },
                       ])}
                   />

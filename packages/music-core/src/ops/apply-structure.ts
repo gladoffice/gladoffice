@@ -65,6 +65,7 @@ export function applyStructureOp(
         | 'moveTrack'
         | 'setTrackName'
         | 'setTrackClef'
+        | 'setTrackTranspose'
         | 'freezeTrack'
     }
   >,
@@ -474,6 +475,15 @@ export function applyStructureOp(
       if (op.clef) track.clef = op.clef
       else delete track.clef
       return `track "${track.name}" (${track.id}): ${op.clef ?? 'clef chosen from its notes'}`
+    }
+    case 'setTrackTranspose': {
+      const track = findTrack(doc, op.track)
+      if (track.kind !== 'notes') throw rejected('only a notes track has a written key', op.op)
+      if (DRUM_PRESETS.includes(track.instrument.preset))
+        throw rejected("a drum voice's track has no written key", op.op)
+      if (op.semitones) track.transpose = op.semitones
+      else delete track.transpose
+      return `track "${track.name}" (${track.id}): ${op.semitones ? `sounds ${op.semitones} semitones from where it is written` : 'written as it sounds'}`
     }
     case 'freezeTrack': {
       const track = findTrack(doc, op.track)

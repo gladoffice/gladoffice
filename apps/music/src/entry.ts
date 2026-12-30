@@ -22,6 +22,7 @@ import {
   staffPitch,
   timeVoice,
   voiceEvents,
+  writtenKey,
   type Bar,
   type Duration,
   type KeyInfo,
@@ -748,11 +749,14 @@ export function previousPitch(doc: MusicDoc, track: string, address: Address): n
   return undefined
 }
 
-/** The letter (0 = C … 6 = B) in the key, in the octave nearest `near`. */
-export function letterPitch(letter: number, near: number, key: KeyInfo): number {
+/**
+ * The letter (0 = C … 6 = B) in the key, in the octave nearest `near`; on a staff that
+ * sounds `transpose` semitones from where it is written, the letter its player reads.
+ */
+export function letterPitch(letter: number, near: number, key: KeyInfo, transpose = 0): number {
   let best = -1
   for (let octave = -1; octave <= 9; octave++) {
-    const p = staffPitch(letter, octave, key)
+    const p = staffPitch(letter, octave, writtenKey(key, transpose)) + transpose
     if (p < 0 || p > 127) continue
     if (best < 0 || Math.abs(p - near) < Math.abs(best - near)) best = p
   }

@@ -645,6 +645,8 @@ export const en = {
   endingInvalid: 'Write the passes as numbers, such as 1 or 1, 2.',
   clef: 'Clef',
   clefAuto: 'Automatic',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'Treble clef',
   clef_bass: 'Bass clef',
   clef_alto: 'Alto clef',

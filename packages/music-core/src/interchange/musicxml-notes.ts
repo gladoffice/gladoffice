@@ -21,9 +21,10 @@ import {
 } from '../model'
 import { child, children, descendants, number, value, xmlText, type Xml } from './musicxml-xml'
 import { MAX_KEPT_ON_NOTE, MAX_KEPT_XML, MAX_TUPLET } from '../file'
-import { readDynamics } from './musicxml-directions'
+import { concertShift, readDynamics } from './musicxml-directions'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import { spelledName } from '../theory'
+import { moveName } from '../written-key'
 
 export type Report = (kind: 'dropped' | 'approximated' | 'kept', what: string) => void
 /**
@@ -222,15 +223,17 @@ export function readNote(
       `duration ${sourceTicks} ticks disagrees with written value ${written}; written value used`,
     )
   const event: NoteEvent = { pitch: midi, dur }
-  // the names are of sounding pitches, so a B♭ clarinet's written ones do not fit (interchange.md)
-  if (pitch && transpose % 12 === 0)
-    event.spelled = [
-      spelledName({
-        letter: LETTERS.indexOf(value(pitch, 'step')),
-        alt: number(pitch, 'alter'),
-        octave: number(pitch, 'octave') + transpose / 12,
-      }),
-    ]
+  // the names are of sounding pitches: a B♭ clarinet's written ones move with its key
+  if (pitch) {
+    const octaves = transpose % 12 === 0
+    const name = spelledName({
+      letter: LETTERS.indexOf(value(pitch, 'step')),
+      alt: number(pitch, 'alter'),
+      octave: number(pitch, 'octave') + (octaves ? transpose / 12 : 0),
+    })
+    const sounding = octaves ? name : moveName(name, concertShift(transpose), midi!)
+    if (sounding) event.spelled = [sounding]
+  }
   if (grace && midi !== null) {
     event.grace = grace.attrs.slash === 'yes' ? 'acciaccatura' : 'appoggiatura'
     if (Object.keys(grace.attrs).some((a) => a !== 'slash'))

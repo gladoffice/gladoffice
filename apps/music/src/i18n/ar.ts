@@ -619,6 +619,8 @@ export default {
   endingInvalid: 'اكتب المرات كأرقام، مثل 1 أو 1, 2.',
   clef: 'المفتاح',
   clefAuto: 'تلقائي',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'مفتاح صول',
   clef_bass: 'مفتاح فا',
   clef_alto: 'مفتاح دو (ألتو)',

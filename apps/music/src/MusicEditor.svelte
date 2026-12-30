@@ -14,7 +14,8 @@
     durationTicks,
     notesTracks,
     parseKey,
-    pitchName,
+    trackTranspose,
+    writtenName,
     sectionContexts,
     timeVoice,
     voiceEvents,
@@ -235,11 +236,15 @@
       bar: address.bar,
       note: address.note,
       pitch:
-        event.pitch === null ? t('rest') : pitchName(chordPitch ?? event.pitch, key, event.spelled),
+        event.pitch === null
+          ? t('rest')
+          : writtenName(chordPitch ?? event.pitch, key, partShift(), event.spelled),
       duration: t(durationKey(event.dur)),
     })
   }
   const track = () => controller.track
+  /** how far the track sounds from where its staff writes it */
+  const partShift = () => trackTranspose(controller.doc, track())
 
   /** The palette's input value and voice; entered notes sound unless turned off. */
   let inputDur = $state<Duration>({ base: 4 })
@@ -392,7 +397,7 @@
     const clef = clefFor(controller.doc, track())
     // a clef set by the user: its middle line; else a low instrument's centre
     if (centre < 60 && !controller.doc.tracks.find((t) => t.id === track())?.clef) return centre
-    return staffStepPitch(clef, 4, parseKey('C major')!)
+    return staffStepPitch(clef, 4, parseKey('C major')!) + partShift()
   }
   /** A–G: the letter in the key, in the octave nearest the previous note. */
   function letter(index: number, chord: boolean): void {
@@ -404,11 +409,18 @@
     if (chord) {
       if (event.pitch === null) return
       const top = Math.max(event.pitch, ...(event.chord ?? []))
-      run(addChordNote(controller.doc, track(), at, letterPitch(index, top + 4, view.key)))
+      run(
+        addChordNote(
+          controller.doc,
+          track(),
+          at,
+          letterPitch(index, top + 4, view.key, partShift()),
+        ),
+      )
       return
     }
     const near = previousPitch(controller.doc, track(), at) ?? event.pitch ?? startPitch()
-    write(at, letterPitch(index, near, view.key))
+    write(at, letterPitch(index, near, view.key, partShift()))
   }
   /** The voice toggle: the selection moves to the same time in the other voice. */
   function setVoice(next: VoiceNo): void {

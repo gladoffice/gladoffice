@@ -11,7 +11,7 @@ export const keepsXml = (doc: MusicDoc) =>
 
 /** The lowest version that holds the song, as the file writes it (format-ops.md, Versions). */
 export function lowestMinor(doc: MusicDoc): { minor?: number } {
-  if (hasCurves(doc)) return { minor: CURVE_MINOR }
+  if (hasCurves(doc) || doc.tracks.some((t) => t.transpose)) return { minor: CURVE_MINOR }
   const kept = doc.lyrics || doc.reference || doc.tracks.some((t) => t.instrument.voice || t.part)
   return kept || keepsXml(doc) ? { minor: VOICE_MINOR } : {}
 }

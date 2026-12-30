@@ -481,6 +481,15 @@
       "status": "covered"
     },
     {
+      "id": "op.setTrackTranspose",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/tracks.test.ts › setTrackTranspose shows a part in its written key and moves no note"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setTrackClef",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
