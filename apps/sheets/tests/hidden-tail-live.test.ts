@@ -112,6 +112,19 @@ it('rows a paste adds past the end of the grid are hidden as the rows below, the
   expect(again.cell('Data', 'A1010')).toBe(1010)
 }, 60_000)
 
+it('a row inserted below the last row of the grid is shown, there and in the save', async () => {
+  const live = await liveWorkbook(book(ZERO))
+  live.sheet('Data').insertRowsAfter(999, 1)
+  expect(hidden(live)).toBe('11-1000')
+  await live.run('univer.command.undo')
+  await live.run('univer.command.redo')
+  expect(hidden(live)).toBe('11-1000')
+  live.sheet('Data').getRange('A1001').setValue(7)
+  const again = await liveWorkbook(await live.save())
+  expect(hidden(again)).toMatch(/^11-1000( 1002-\d+)?$/)
+  expect(again.cell('Data', 'A1001')).toBe(7)
+}, 60_000)
+
 it('a copied sheet hides the rows its grid grows by as its source does', async () => {
   const live = await liveWorkbook(book(ZERO))
   await live.run('sheet.command.copy-sheet', live.at('Data'))

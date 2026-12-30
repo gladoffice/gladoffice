@@ -186,7 +186,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Found 2026-12-26. Slides: the rail pastes the slide copied before, after text was copied in another program. — done 2026-12-26 (alpha/finds-n-1226): a copied slide marks the clipboard as a copied box does, and the rail pastes through the canvas's own paste
     - [ ] Found 2026-12-26. PDF: a form whose check box has the value `☐` and an empty drawing (`FilledUpForm.pdf` of LibreOffice) is shown unchecked before it is flattened, where Poppler draws a cross; how Acrobat shows it is not known. Flatten draws the tick (2026-12-27).
     - [x] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts) — done, 9d896198f8
-    - [ ] Sheets, rare: on a sheet whose rows without an element are hidden, a row inserted by hand right below the grid's last row is hidden like the rows a paste adds there (`sheet-listeners.ts`; known limit, 2026-12-26). Undo and Redo of a paste past the grid's end leave as many extra empty cells below it in the save, on every sheet.
+    - [ ] Sheets, rare: Undo and Redo of a paste past the grid's end leave as many extra empty cells below it in the save (`sheet-listeners.ts`; 2026-12-26).
     - [x] The data validation panel accepts a list over 255 characters, a prompt of 300 or a title of 40, which the assistant refuses — done, 31f48b1e25
     - [x] Every note of a sheet is written anew, as plain text in default boxes, when one note is new or edited (spec'd, spreadsheet.md) — done, xlsx-notes.test.ts
     - [ ] The assistant's set_cell texts are read as en-US in other regions: decide whether they count as typed
