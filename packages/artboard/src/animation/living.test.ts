@@ -69,13 +69,11 @@ describe('Living Photo, switch off', () => {
     expect(await livingStill(el)).toBeNull()
   })
 
-  it('the crop is the part of the photo the box shows, mirrored with the flips', () => {
+  it('the crop is the part of the photo the box shows, whatever the flips', () => {
     // a 4:3 photo in a 400 × 300 box at 2× zoom, panned to the right edge
     const el = photo({ cropScale: 2, cropX: 1, cropY: 0.5 })
     expect(livingCrop(el).map((n) => +n.toFixed(3))).toEqual([0.5, 0.25, 0.5, 0.5])
-    expect(livingCrop({ ...el, flipH: true }).map((n) => +n.toFixed(3))).toEqual([
-      0, 0.25, 0.5, 0.5,
-    ])
+    expect(livingCrop({ ...el, flipH: true, flipV: true })).toEqual(livingCrop(el))
     expect(livingCrop(photo())).toEqual([0, 0, 1, 1])
   })
 })

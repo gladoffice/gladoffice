@@ -806,7 +806,7 @@ export function flowMarkup(
       // pictures cover whatever box they get, panned as their crop
       if (el.type === 'image' && !scaled) {
         for (const img of Array.from(n.querySelectorAll<HTMLElement>('img'))) {
-          img.style.cssText += `;position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:${(el.cropX ?? 0.5) * 100}% ${(el.cropY ?? 0.5) * 100}%;transform:none`
+          img.style.cssText += `;position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:${(el.cropX ?? 0.5) * 100}% ${(el.cropY ?? 0.5) * 100}%;transform:${el.flipH || el.flipV ? `scale(${el.flipH ? -1 : 1}, ${el.flipV ? -1 : 1})` : 'none'}`
         }
         rules.push(...maskPicture(n, el, eff, sel))
         rules.push(...bandOnPhone(el, n))

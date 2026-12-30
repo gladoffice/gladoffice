@@ -224,6 +224,33 @@ it("the list page shows three sample posts in the template's card design", () =>
   )
 })
 
+it('a header inside the hero is copied when it has a ground of its own', () => {
+  const doc = site()
+  const home = doc.pages[1]!
+  const [nav, hero] = home.elements as [GroupElement, GroupElement]
+  home.elements.shift()
+  hero.children.unshift(nav)
+  nav.autoLayout = { ...home.autoLayout!, direction: 'row' }
+  nav.layout = { width: 'fixed', height: 'hug', minHeight: 88, absolute: true }
+  const sections = () => generateStandard(doc, '404', strings, today).elements.map((e) => e.section)
+  // its links were chosen to read on the hero's picture
+  expect(sections()).toEqual(['article', 'footer'])
+  const { width, height } = nav
+  nav.children.unshift(
+    createShape({
+      x: 0,
+      y: 0,
+      width,
+      height,
+      fill: 'rgba(14, 10, 6, 0.9)',
+      layout: { absolute: true },
+    }),
+  )
+  expect(sections()).toEqual(['nav', 'article', 'footer'])
+  const copy = generateStandard(doc, '404', strings, today).elements[0]!
+  expect(copy).toMatchObject({ x: 0, y: 0, width: doc.width, layout: { minHeight: 88 } })
+})
+
 it('a text page has no meta, tags or previous and next', () => {
   const page = articlePage(site(), { id: 'privacy', name: 'Privacy', variant: 'text', strings })
   expect(
@@ -347,17 +374,77 @@ it('uses a real website template for the article and its linked post cards', () 
       expect.objectContaining({ role: 'picture', src: post.picture }),
     ]),
   )
-  // the template's own header and footer bands (as labelled) frame the generated bands
-  const home = doc.pages.find((p) => p.role === 'home') ?? doc.pages[0]!
-  const chrome = (kind: 'nav' | 'footer') => home.elements.some((el) => el.section === kind)
-  expect(blog.elements.map((el) => el.section)).toEqual([
-    ...(chrome('nav') ? ['nav'] : []),
-    'hero',
-    'posts',
-    ...(chrome('footer') ? ['footer'] : []),
-  ])
+  // the template's own header (drawn inside its hero) and footer frame the generated bands
+  expect(blog.elements.map((el) => el.section)).toEqual(['nav', 'hero', 'posts', 'footer'])
   expect(findElement(blog, 'blog-prev')).toMatchObject({ link: { page: 'older' } })
   expect(visible(blog).some((el) => el.id === 'blog-next')).toBe(false)
+})
+
+it('a generated button is as wide as its words, their letter spacing with them', () => {
+  const doc = site()
+  const label = { role: 'cta' as const, text: 'BOOK A TABLE', fontSize: 14, letterSpacing: 0.2 }
+  const frame = group(
+    'book',
+    [
+      createShape({
+        id: 'book-ground',
+        x: 0,
+        y: 0,
+        width: 188,
+        height: 40,
+        layout: { absolute: true },
+      }),
+      createText({ id: 'book-label', ...label, width: 188, height: 17, align: 'center' }),
+    ],
+    {
+      width: 188,
+      height: 40,
+      autoLayout: {
+        direction: 'column',
+        gap: 0,
+        padding: { t: 11, r: 0, b: 0, l: 0 },
+        align: 'start',
+        justify: 'start',
+      },
+    },
+  )
+  doc.pages[1]!.elements.push(frame)
+  // 12 letters of 0.6 em and 0.2 em between them, in the middle of 188 px
+  expect(roleStyles(doc).button!.paddingX).toBe(27)
+  const page = generateStandard(doc, '404', strings, today)
+  const cta = findElement(page, 'standard-404-cta')!
+  const drawn = 21 * 14 * 0.8
+  expect(cta.width).toBeGreaterThanOrEqual(drawn)
+  expect(findElement(page, 'standard-404-cta-frame')!.width).toBeGreaterThanOrEqual(drawn + 54)
+})
+
+it("the footer's link to the list page reads on the footer", () => {
+  const doc = site()
+  doc.site = { standardPages: { article: true, lists: true } }
+  const footer = doc.pages[1]!.elements[2] as GroupElement
+  const blog = () => {
+    const page = generateStandard(doc, '404', strings, today)
+    const list = (page.elements.at(-1) as GroupElement).children
+    return { link: findElement(page, 'standard-404-blog-link')!, list }
+  }
+  // no link to follow: the colour of the footer's own text
+  footer.children = [
+    createText({ id: 'copy', role: 'legal', text: 'The workshop', color: '#cbbba0' }),
+  ]
+  expect(blog().link).toMatchObject({ role: 'nav', color: '#cbbba0' })
+  // a linked text without the role `nav`: like it and beside it
+  footer.children.unshift(
+    createText({
+      id: 'story',
+      role: 'footer',
+      text: 'Our story',
+      color: '#eeddcc',
+      link: { page: 'about' },
+    }),
+  )
+  const { link, list } = blog()
+  expect(link).toMatchObject({ text: 'Blog', color: '#eeddcc', link: { page: 'standard-blog' } })
+  expect(list.map((el) => el.id.split('-').at(-1))).toEqual(['story', 'link', 'copy'])
 })
 
 it('the footer of a generated page links to the list page when List pages is on', () => {

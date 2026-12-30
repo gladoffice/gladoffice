@@ -5490,7 +5490,7 @@ hidden while empty (shell.md, a live region that exists before its first message
 flyout rows and menu rows show a pointer cursor, and so does a check box's label.
 **Hit sizes** (usability review, 2026-11-13): on a desktop nothing is under 24 px (buttons,
 selects and number fields 28 px, sliders and colour swatches 24 px, the flyout arrow
-16 px with its 5 px glyph, Swap and Default colours 20 px, a check box's row 28 px, the
+16 px with its 5 px glyph, Swap and Default colours 24 px round icons that stay close together, a check box's row 28 px, the
 Levels markers strip 20 px); a frame's handles (crop, Move) take the pointer within 12 px.
 On a touch screen (`pointer: coarse`) buttons, menu rows, selects, number fields and
 sliders are 44 px, the options bar grows to fit, and the handles take a finger within

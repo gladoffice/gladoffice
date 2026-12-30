@@ -2318,7 +2318,10 @@ nothing`, `packages/platform/tests/error-report.test.ts`).
   button beside Dismiss; a part of the shell that fails to render (Home) is
   replaced by a crash panel with Try again, the button and the addresses, and the open
   editors keep running; the PDF editor's error dialog has the button and the addresses
-  next to OK; an editor's own error toast or status error has the button too: Docs and
+  next to OK, but not when it names a mistake in what the user entered: a wrong password, a
+  value the form refuses, a field name that is taken or has a dot, letters no font has (`a
+mistake in what was entered asks for no report`,
+  `apps/pdf/tests/app/error-dialog-report.test.ts`); an editor's own error toast or status error has the button too: Docs and
   Sheets error toasts (Docs also toasts the failures it writes to its status bar: print,
   compare, new document, picture export), Slides and Design toasts for a failed action
   and the Export dialog's failure line, Music's status line for a failed playback, import,

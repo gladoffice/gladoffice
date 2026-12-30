@@ -270,13 +270,19 @@ export function outputSize(
   return { width: even(width * s), height: even(height * s) }
 }
 
-/** where a page of `width` × `height` goes in a frame: as large as fits, centred */
+/**
+ * Where a page of `width` × `height` goes in a frame: as large as fits, centred. A frame that
+ * differs from the page's shape only by its even sides is filled, with no line at an edge.
+ */
 export function placementIn(
   frame: { width: number; height: number },
   width: number,
   height: number,
 ): { scale: number; x: number; y: number } {
-  const scale = Math.min(frame.width / width, frame.height / height)
+  const fit = Math.min(frame.width / width, frame.height / height)
+  const fill = Math.max(frame.width / width, frame.height / height)
+  const rounded = Math.max(frame.width - width * fit, frame.height - height * fit) < 2
+  const scale = rounded ? fill : fit
   return { scale, x: (frame.width - width * scale) / 2, y: (frame.height - height * scale) / 2 }
 }
 

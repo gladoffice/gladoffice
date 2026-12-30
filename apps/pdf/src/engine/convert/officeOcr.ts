@@ -13,6 +13,12 @@ interface OfficeOcrOptions {
   onProgress?: (page: number, total: number) => void;
 }
 
+/**
+ * A page that reads worse than this is a photo, not a scan: photos and drawings read as
+ * random letters score 42 to 48, printed pages 93 and more.
+ */
+const PAGE_OF_TEXT = 60;
+
 /** Recognize only image pages without text, on a disposable conversion copy. */
 export async function prepareOfficePdf(
   bytes: Uint8Array,
@@ -26,6 +32,7 @@ export async function prepareOfficePdf(
       assets: options.assets,
       langs: options.langs,
       skipPagesWithText: false,
+      minScore: PAGE_OF_TEXT,
       // pages are read several at once: the first page not yet done keeps the count going forward
       onProgress: ({ done }) =>
         options.onProgress?.(pages[Math.min(done, pages.length - 1)]! + 1, doc.pageCount),

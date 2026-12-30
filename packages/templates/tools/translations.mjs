@@ -901,7 +901,7 @@ export async function checkTemplate(
     // a turned box is measured top-aligned: centred text overflowing on both sides would
     // count only the half below the box
     const measurable = () => {
-      const translated = applyTranslation(template, shown(), lang)
+      const translated = applyTranslation(template, shown(), lang, readFamilies())
       for (const { key, el } of textElements(translated))
         if (turns.has(key)) delete el.verticalAlign
       return translated
@@ -919,7 +919,7 @@ export async function checkTemplate(
     }
     const flowRender = async (capture = false) => {
       if (!exportedPages) {
-        const translated = inline(applyTranslation(template, shown(), lang))
+        const translated = inline(applyTranslation(template, shown(), lang, readFamilies()))
         translated.kind = template.category === 'mobile-app' ? 'app' : 'site'
         exportedPages = await page.evaluate(async (t) => {
           const { pages } = await window.__exportHtml(t)
@@ -1048,7 +1048,8 @@ export async function checkTemplate(
     droppedAll += dropped
     if (shots && flow) await flowRender(true)
     else if (shots) {
-      await renderAndMeasure(page, inline(applyTranslation(template, shown(), lang)), index, [])
+      const drawn = applyTranslation(template, shown(), lang, readFamilies())
+      await renderAndMeasure(page, inline(drawn), index, [])
       await page.locator('#artboard-page').screenshot({
         path: join(shots, `${template.id}.${lang}.p${index + 1}.png`),
         scale: 'device',

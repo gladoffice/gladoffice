@@ -302,8 +302,12 @@ export function submenuOf(trigger: Element | null | undefined, options: { rtl?: 
 /**
  * Keeps a dropdown list below (or above) its trigger element, at least as wide as the trigger
  * (or its own min width) and inside the window. Right to left follows the trigger's direction.
+ * `clear`: what the list may not cover on its way down (a dialog's buttons).
  */
-export function dropdownOf(trigger: Element | null | undefined) {
+export function dropdownOf(
+  trigger: Element | null | undefined,
+  clear?: () => Element | null | undefined,
+) {
   return (node: HTMLElement): (() => void) => {
     const own = getComputedStyle(node).minWidth
     // at least as wide as the trigger as it is now (it may widen with its pane), but never
@@ -326,7 +330,9 @@ export function dropdownOf(trigger: Element | null | undefined) {
           top: box.top - origin.y,
           bottom: box.bottom - origin.y,
         }
-        return placeDropdown(local, size, viewport, { rtl })
+        const end = (clear?.()?.getBoundingClientRect().top ?? Infinity) - origin.y + MENU_MARGIN
+        const height = Math.min(viewport.height, end)
+        return placeDropdown(local, size, { ...viewport, height }, { rtl })
       },
       true,
       trigger ?? null,

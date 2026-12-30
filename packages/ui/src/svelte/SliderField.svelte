@@ -236,7 +236,14 @@
     </svg>
   </button>
   {#if open}
-    <div bind:this={pop} id="{uid}-pop" class="gladoffice-slider-pop" {@attach dropdownOf(box)}>
+    <div
+      bind:this={pop}
+      id="{uid}-pop"
+      class="gladoffice-slider-pop"
+      {@attach dropdownOf(box, () =>
+        wrap?.closest('[role="dialog"]')?.querySelector('.gladoffice-dialog-actions'),
+      )}
+    >
       <input
         bind:this={slider}
         type="range"

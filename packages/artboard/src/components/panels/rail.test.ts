@@ -3,13 +3,14 @@
 // The slide rail's own commands (docs/spec/editors.md, Slide rail and Sections): the
 // thumbnail menu's Paste as image, Reset slide and backgrounds, the section menu, New slide
 // with a layout, the thumbnail buttons and Ctrl+A.
-import { flushSync, tick } from 'svelte'
+import { flushSync, mount, tick, unmount } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
 import type { TextElement } from '../../types'
-import { createShape, createText } from '../../utils/factory'
+import { createDocument, createPage, createShape, createText } from '../../utils/factory'
 import { loadLazyParts } from '../lazy-parts'
+import PagesBar from './PagesBar.svelte'
 import { lastToast } from '../../../dev/src/toasts'
 
 vi.mock('../../export/rasterize', async (load) => ({
@@ -157,6 +158,19 @@ describe('the thumbnail menu', () => {
     pick(thumbs(rail)[1]!, 'Show slide')
     expect(editor.doc.pages.map((p) => !!p.hidden)).toEqual([false, false])
     expect(rail.querySelectorAll('[data-hidden-slide]')).toHaveLength(0)
+  })
+
+  it("a hidden page's number is struck in the page strip", () => {
+    editor.loadDoc({
+      ...createDocument({ width: 1440, height: 900 }),
+      kind: 'site',
+      pages: [createPage(), { ...createPage(), hidden: true }],
+    })
+    const strip = mount(PagesBar, { target: document.body })
+    dispose = () => void unmount(strip)
+    flushSync()
+    const labels = [...document.querySelectorAll('.page-label')]
+    expect(labels.map((l) => l.classList.contains('struck'))).toEqual([false, true])
   })
 
   it('Paste: keep source formatting pastes the copied slide after the clicked one, as one undo step', async () => {

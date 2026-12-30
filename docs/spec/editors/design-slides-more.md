@@ -141,8 +141,9 @@ Two fields PowerPoint decks need most, both optional and absent by default
   exports and the HTML export place the text alike. The text panel shows Top, Middle
   and Bottom next to the horizontal alignment while the box has a fixed height.
 - `Page.hidden?: boolean`: the slide stays in the deck and the editor but is skipped
-  when presenting and in every export below. The slide rail dims it and its menu has
-  Hide slide / Show slide.
+  when presenting and in every export below. The slide rail, and the page strip of
+  a website or a design, dims it and strikes its number through (`a hidden page's number is
+struck in the page strip`, `components/panels/rail.test.ts`); its menu has Hide slide / Show slide.
 - **Hidden slides in exports:** PDF, pictures, SVG, Word, handouts, HTML and video take the
   shown slides only (`shownPages`, `export/print.ts`, one list for the Export dialog,
   `exportAs`, Batch convert, the CLI and MCP); a deck whose slides are all hidden exports them
@@ -175,8 +176,10 @@ Two fields PowerPoint decks need most, both optional and absent by default
   are cut from each side of the image and the rest fills the box, stretched if its shape
   differs (PowerPoint never keeps the aspect). Without it the artboard's cover-fit crop
   (`cropX`, `cropY`, `cropScale`) applies. Everything draws through `cropGeometry`, so
-  the canvas and every export agree. Cropping the picture in the editor goes back to
-  cover-fit.
+  the canvas and every export agree. A flip mirrors what the box shows and never changes
+  which part of the picture that is, as in PowerPoint; the crop's fractions are those of the
+  picture before its flips (`a flipped picture shows the same part, mirrored`). Cropping the
+  picture in the editor goes back to cover-fit.
 - The reader reads only schema 6 (earlier schemas never shipped; the package around the
   model: design.md, The .glad file). Unknown values are dropped. Groups nest at most 64 deep, the
   cap PowerPoint import keeps: grouping does not nest deeper, and a deeper file is not a

@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { readGlad } from '../../export/glad-package'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
+import type { TextElement } from '../../types'
 import { createDocument, createImage, createShape, createText } from '../../utils/factory'
 import { insertElements } from '../actions'
 import { ui } from '../uiState.svelte'
@@ -158,6 +159,38 @@ describe('design panels', () => {
     const added = elements().at(-1)!
     expect(added.type).toBe('text')
     expect(editor.selection).toEqual([added.id])
+  })
+
+  it('a new text takes a colour that reads on a dark page', async () => {
+    const { button } = await open()
+    if (!button(/^Add a heading/)) button('Text')!.click()
+    flushSync()
+    const added = () => {
+      button(/^Add a heading/)!.click()
+      flushSync()
+      editor.stopTextEdit()
+      return elements().at(-1) as TextElement
+    }
+    expect(added().color).toBe('#1f232d')
+    editor.setPageBackground('#2a1c1c')
+    expect(added().color).toBe('#ffffff')
+    // the site's own text colour, so the text follows a switch of light and dark
+    const roles = {
+      ground: '#2a1c1c',
+      text: '#f5e9dc',
+      primary: '#d98e4a',
+      surface: '#3a2828',
+      muted: '#b9a79a',
+      accent: '#d98e4a',
+      accent2: '#b0603a',
+      line: '#5a4444',
+    }
+    editor.loadDoc({
+      ...editor.doc,
+      colorScheme: { light: roles, dark: roles },
+    })
+    flushSync()
+    expect(added().color).toBe('#f5e9dc')
   })
 
   it("the Text panel's sizes in a video are 96, 144 and 192 px at a 1080 px short side", async () => {

@@ -65,6 +65,24 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).not.toContain('artboard-scale" style="transform')
   })
 
+  it('a flipped picture is mirrored in the box it covers', () => {
+    const pic = createImage({ id: 'pic', src: 'photo.webp', width: 400, height: 300, cropX: 0.2 })
+    const drawn = (more: object) => {
+      const doc = new DOMParser().parseFromString(
+        page(site([group('row', [{ ...pic, ...more }], { autoLayout: al() })])),
+        'text/html',
+      )
+      const { transform, objectPosition } =
+        doc.querySelector<HTMLElement>('[data-el-id="pic"] img')!.style
+      return { transform, objectPosition }
+    }
+    expect(drawn({})).toEqual({ transform: 'none', objectPosition: '20% 50%' })
+    expect(drawn({ flipH: true })).toEqual({
+      transform: 'scale(-1, 1)',
+      objectPosition: '20% 50%',
+    })
+  })
+
   it('fill exports as flex-grow', () => {
     const a = { ...createShape({ id: 'a' }), layout: { width: 'fill' as const, grow: 3 } }
     const html = page(site([group('row', [a], { autoLayout: al() })]))

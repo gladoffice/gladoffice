@@ -25,7 +25,10 @@ export interface MediaProbe {
 async function readContainer(
   file: Blob,
   length = true,
+  soundStart = false,
 ): Promise<{
+  /** s from the file's start to its sound, when asked for and it has a picture too */
+  soundStart: number
   probe: MediaProbe
   video: string | null
   audio: string | null
@@ -48,6 +51,7 @@ async function readContainer(
     ])
     const ms = Math.round(seconds * 1000)
     return {
+      soundStart: soundStart && video && sound ? await sound.getFirstTimestamp() : 0,
       probe: {
         ...(ms > 0 ? { duration: ms } : {}),
         ...(video ? { width: video.displayWidth, height: video.displayHeight } : {}),
@@ -97,6 +101,15 @@ export async function probeSound(src: string): Promise<boolean> {
     return (await readContainer(await blobOf(src), false))?.probe.audio ?? false
   } catch {
     return false
+  }
+}
+
+/** s a video file's sound starts after the file does; 0 for any other file */
+export async function probeSoundStart(src: string): Promise<number> {
+  try {
+    return Math.max(0, (await readContainer(await blobOf(src), false, true))?.soundStart ?? 0)
+  } catch {
+    return 0
   }
 }
 

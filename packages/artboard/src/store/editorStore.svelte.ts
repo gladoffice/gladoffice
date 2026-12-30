@@ -767,7 +767,13 @@ class EditorStore extends Steps {
     })
   }
 
-  deleteElements(ids: string[]) {
+  /** of `ids`, what may go: a locked element is unlocked first (design-editing.md, Layers panel) */
+  unlocked(ids: string[]): string[] {
+    return ids.filter((id) => !findElement(this.page, id)?.locked)
+  }
+
+  deleteElements(chosen: string[]) {
+    const ids = this.unlocked(chosen)
     if (!ids.length) return
     this.#mutate((d) => {
       const page = d.pages[this.pageIndex]
@@ -781,8 +787,25 @@ class EditorStore extends Steps {
   }
 
   duplicateSelection() {
-    const copies = cloneElements(this.selectedElements, 16)
-    if (copies.length) this.addElements(renameInputCopies(this.doc, copies))
+    this.duplicateElements(this.selectedElements, 16)
+  }
+
+  /** copies of `els`, selected: one in a group beside its original there, else on the page */
+  duplicateElements(els: CanvasElement[], offset = 0) {
+    const copies = renameInputCopies(this.doc, cloneElements(els, offset))
+    if (!copies.length) return
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]!
+      const loose = copies.filter((copy, i) => {
+        const at = findContainer(page, els[i]!.id)
+        if (!at || at.list === page.elements) return true
+        at.list.splice(at.index + 1, 0, copy)
+        return false
+      })
+      stackAdded(page.elements, loose)
+      this.placeAdded?.(page, copies, d)
+    })
+    this.selection = copies.map((c) => c.id)
   }
 
   reorderElements(ids: string[], op: ReorderOp) {
@@ -843,15 +866,15 @@ class EditorStore extends Steps {
 
   // ───────────────────────── clipboard
 
-  copySelection() {
-    if (!copyElements(this.selectedElements)) return
+  copySelection(els = this.selectedElements) {
+    if (!copyElements(els)) return
     pasteCount = 0
     // the rail pastes what was copied last
     dropCopiedSlides()
   }
 
   cutSelection() {
-    this.copySelection()
+    this.copySelection(this.selectedElements.filter((el) => !el.locked))
     this.deleteElements(this.selection)
   }
 

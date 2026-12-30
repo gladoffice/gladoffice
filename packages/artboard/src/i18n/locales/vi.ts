@@ -2933,6 +2933,7 @@ export default {
   'Remove Living Photo': 'Bỏ hiệu ứng ảnh động',
   Horizon: 'Đường chân trời',
   'Sun|Living Photo': 'Mặt Trời',
+  'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Ảnh động được hiển thị dưới dạng ảnh tĩnh vì trình duyệt này không thể dựng chuyển động nếu thiếu WebGL.',
   'No subject was found next to the water or the sky.':

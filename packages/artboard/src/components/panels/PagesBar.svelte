@@ -492,7 +492,7 @@
           {/if}
         </div>
         {#if !vertical}
-          <div class="page-label" class:active>
+          <div class="page-label" class:active class:struck={page.hidden}>
             {i + 1}
           </div>
         {/if}
@@ -693,7 +693,8 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .page-number.struck {
+  .page-number.struck,
+  .page-label.struck {
     text-decoration-line: line-through;
   }
 

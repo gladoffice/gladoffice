@@ -3,7 +3,7 @@
 // 4.4): the masks, the horizon and the sun live in uncropped photo coordinates (0–1), while
 // the pointer moves over a picture that is rotated, zoomed, cropped and flipped. Pure.
 import type { ImageElement } from '../../../types'
-import { cropGeometry } from '../../../utils/crop'
+import { flippedCropGeometry } from '../../../utils/crop'
 
 /**
  * A client point in the picture's own box (px of the document, before rotation): `centre`
@@ -43,10 +43,11 @@ type Framed = Pick<
 
 /**
  * A point of the box (px) as photo coordinates (0–1 of the uncropped photo): the photo lies
- * in the box as `cropGeometry` places it and is mirrored about its own centre by the flips.
+ * in the box as `flippedCropGeometry` places it and is mirrored about its own centre by the
+ * flips.
  */
 export function boxToPhoto(el: Framed, bx: number, by: number): [number, number] {
-  const g = cropGeometry(el as ImageElement)
+  const g = flippedCropGeometry(el as ImageElement)
   const u = (bx - g.left) / g.imgW
   const v = (by - g.top) / g.imgH
   return [el.flipH ? 1 - u : u, el.flipV ? 1 - v : v]
@@ -54,9 +55,9 @@ export function boxToPhoto(el: Framed, bx: number, by: number): [number, number]
 
 /** a photo point (0–1) as a point of the box (px): the inverse of `boxToPhoto` */
 export function photoToBox(el: Framed, u: number, v: number): [number, number] {
-  const g = cropGeometry(el as ImageElement)
+  const g = flippedCropGeometry(el as ImageElement)
   return [g.left + (el.flipH ? 1 - u : u) * g.imgW, g.top + (el.flipV ? 1 - v : v) * g.imgH]
 }
 
 /** where the photo lies in the box (px): the tint canvas is placed and flipped as the photo */
-export const photoRect = (el: Framed) => cropGeometry(el as ImageElement)
+export const photoRect = (el: Framed) => flippedCropGeometry(el as ImageElement)

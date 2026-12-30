@@ -2891,6 +2891,7 @@ export default {
   'Remove Living Photo': 'إزالة تأثير الصورة المتحركة',
   Horizon: 'الأفق',
   'Sun|Living Photo': 'الشمس',
+  'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'تُعرض الصور المتحركة كصور ثابتة لأن هذا المتصفح لا يستطيع رسم الحركة من دون WebGL.',
   'No subject was found next to the water or the sky.':

@@ -701,7 +701,8 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
 - **Running headers in PDF → Office** (`packages/pdf2docx`, furniture pass): a top or bottom
   line counts as a running header only when it repeats at the same place on most pages
   (verbatim, or with the physical page number in it); a single page's first line never does.
-  Word takes such a line as its page header (the number as a PAGE field) and Excel as each
+  Word takes such a line as its page header (the number as a PAGE field in the line's own font,
+  size and colour) and Excel as each
   sheet's print header (`&P`). PowerPoint has no header seat and a slide is its page, so
   every slide keeps its page's lines, running headers included (2026-11-19; before, they
   were removed from every slide and lost). A line leaves the page only when it is written in
@@ -713,6 +714,10 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   table cells and text boxes. External links use the same allowed schemes as PDF extraction.
 - **Tagged tables in PDF → Excel**: a borderless table with tagged cells uses their order in each row, so a header spanning a narrow gap cannot join two numeric columns.
   - `PDF to Excel separates tagged prices and totals and keeps multiword cells`
+- **Running text in PDF → Excel**: a paragraph of more lines is one cell with those lines, and a
+  column that no table sizes is as wide as its widest such paragraph
+  (`a column of running text is as wide as its paragraphs`,
+  `packages/pdf2docx/tests/glad/text-columns.test.ts`).
 - **Links in PDF → Excel** (`packages/pdf2docx/src/glad/cell-links.ts`, 2026-12-25): a cell links to
   the site or page that its text links to; a page is cell A1 of the sheet that holds it. A cell
   holds one link in Excel, so the first is kept, and one longer than 2,079 characters is left out,

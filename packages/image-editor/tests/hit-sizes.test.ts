@@ -52,8 +52,8 @@ describe('hit sizes', () => {
     const arrow = rule(rail, '.pe-rail [data-pe-group][aria-haspopup]::after {')
     expect(arrow).toMatch(/pointer-events: none/)
     const swap = rule(rail, '.pe-rail .pe-reset {')
-    expect(px(swap, 'width')).toBeGreaterThanOrEqual(20)
-    expect(px(swap, 'height')).toBeGreaterThanOrEqual(20)
+    expect(px(swap, 'width')).toBeGreaterThanOrEqual(24)
+    expect(px(swap, 'height')).toBeGreaterThanOrEqual(24)
     expect(px(rule(rail, '.pe-swatch {'), 'width')).toBeGreaterThanOrEqual(24)
     expect(px(rule(rail, '.pe-swatch {'), 'height')).toBeGreaterThanOrEqual(24)
     // number fields as high as the buttons (a Select's trigger is 28 px, --control-height, below),

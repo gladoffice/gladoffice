@@ -129,6 +129,8 @@ focus back to the score, a keyboard press keeps it`.
   (Note entry and editing). N, which inserted a copy of the selected note, is retired.
 - **Chords**: clicking above a bar opens its chord editor at that beat, with the diatonic
   chords of the key as suggestions. Confirming the current chord leaves the score clean.
+  A chord symbol takes a press on at least 24 px of the screen, on a score zoomed out too
+  (`apps/music/tests/theme.test.ts`).
   An unknown symbol is refused with a message.
   The toolbar's Add/Edit chord button and K open the selected bar and beat (beat 1
   for a bar selection); Escape closes the editor and returns focus to the score.

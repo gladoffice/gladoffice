@@ -50,7 +50,10 @@ export function formMarkup(markup: string, page: Page, submit?: SiteForm): strin
       for (const option of Array.from(field.querySelectorAll('option')))
         option.toggleAttribute('selected', option.value === el.value)
     } else {
-      field.setAttribute('value', el.value)
+      // a ticked box without a value of its own would send nothing readable: a checkbox sends
+      // "on" as in a browser, a radio which one of its group it is
+      const ticked = el.control === 'checkbox' ? 'on' : el.control === 'radio' ? el.label : ''
+      field.setAttribute('value', el.value || ticked)
       // a number input's stepper stops at its min and max (Interactive slides)
       if (el.control === 'number')
         for (const key of ['min', 'max'] as const) {

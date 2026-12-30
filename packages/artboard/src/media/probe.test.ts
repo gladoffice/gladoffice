@@ -2,11 +2,11 @@
 // What a clip's container says, read without decoding (docs/spec/video.md, 11, Clips from
 // outside).
 import { describe, expect, it, vi } from 'vitest'
-import { probeCodecs, probeMedia, probeSound } from './probe'
+import { probeCodecs, probeMedia, probeSound, probeSoundStart } from './probe'
 
 const container = vi.hoisted(() => ({
   video: null as { codec: string | null; displayWidth: number; displayHeight: number } | null,
-  audio: null as { codec: string | null } | null,
+  audio: null as { codec: string | null; getFirstTimestamp?(): Promise<number> } | null,
   durations: 0,
 }))
 vi.mock('../export/video/media', () => ({
@@ -47,6 +47,18 @@ describe('probeCodecs', () => {
     container.audio = { codec: 'opus' }
     // a WebM handed over as `video/mp4` (its file named .mp4)
     expect((await probeCodecs(clip))?.container).toBe('video/webm')
+  })
+
+  it("a video's sound says when it starts; a sound file has no picture to be late for", async () => {
+    container.audio = { codec: 'aac', getFirstTimestamp: async () => 0.478 }
+    container.video = { codec: 'avc', displayWidth: 320, displayHeight: 240 }
+    expect(await probeSoundStart('data:video/mp4;base64,AQID')).toBe(0.478)
+    // AAC's priming samples lie before the start
+    container.audio.getFirstTimestamp = async () => -0.021
+    expect(await probeSoundStart('data:video/mp4;base64,AQID')).toBe(0)
+    container.audio.getFirstTimestamp = async () => 0.478
+    container.video = null
+    expect(await probeSoundStart('data:video/mp4;base64,AQID')).toBe(0)
   })
 
   it('the codecs and the sound track are read without the length', async () => {

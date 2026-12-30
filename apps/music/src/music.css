@@ -375,20 +375,24 @@
   opacity: 0.45;
 }
 .music-chord {
+  /* on a score zoomed out it still takes 24 px of the screen: it grows to the end and up,
+     away from the notes, and its text stays where it is */
+  --target: max(24px, 24px / var(--music-zoom, 1));
   position: absolute;
-  min-width: 24px;
-  min-height: 24px;
+  min-width: var(--target);
+  min-height: var(--target);
   padding: 0 3px;
-  border: none;
+  border: 0 solid transparent;
+  border-top-width: calc(var(--target) - 24px);
   border-radius: 3px;
-  background: none;
+  background: none padding-box;
   color: var(--music-ink);
   font: 600 14px/24px var(--font-ui);
   text-align: start;
-  transform: translate(-3px, -2px);
+  transform: translate(-3px, calc(22px - var(--target)));
 }
 .music-chord:hover {
-  background: var(--music-chord-hover);
+  background-color: var(--music-chord-hover);
 }
 .music-selected {
   position: absolute;
@@ -965,7 +969,7 @@
 /* suggested chords: chrome feedback over the paper, never exported */
 .music-chord.preview {
   color: var(--music-select-edge);
-  background: var(--music-chord-hover);
+  background-color: var(--music-chord-hover);
 }
 .music-track-grip {
   color: var(--text-tertiary);

@@ -4,11 +4,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { loadReportPage } from '@gladoffice/platform/error-report';
-import { errorMessage } from '@/app/error-message';
+import { errorMessage, isInputMistake } from '@/app/error-message';
 import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 import { uiStore } from '@/app/stores/uiStore';
 import ErrorDialog from '@/app/components/dialogs/ErrorDialog.svelte';
 import { PdfError } from '@/engine/errors';
+import { FallbackFontError } from '@/engine/fonts/fallback';
 
 let component: ReturnType<typeof mount> | undefined;
 let clipboard: string[];
@@ -71,6 +72,23 @@ it('the PDF error dialog opens the issue page and copies an error report without
   fireEvent.click(screen.getByRole('button', { name: 'OK' }));
   expect(uiStore.getState().errorDialog).toBeNull();
   vi.restoreAllMocks();
+});
+
+it('a mistake in what was entered asks for no report', () => {
+  const wrong = new PdfError('WRONG_PASSWORD', 'The owner password is required');
+  expect(isInputMistake(wrong)).toBe(true);
+  expect(isInputMistake(new FallbackFontError('coverage', 'م'))).toBe(true);
+  // a font that did not load, or an error of ours, is no mistake of the user's
+  expect(isInputMistake(new FallbackFontError('download', 'م'))).toBe(false);
+  expect(isInputMistake(new Error('boom'))).toBe(false);
+  uiStore.getState().showError('Something went wrong', errorMessage(wrong), true);
+  component = mount(ErrorDialog, { target: document.body });
+  flushSync();
+  const dialog = screen.getByTestId('error-dialog');
+  expect(dialog).toHaveTextContent('The password is incorrect. Try again.');
+  expect(dialog.querySelector('a')).toBeNull();
+  expect(screen.queryByTestId('error-dialog-copy')).toBeNull();
+  expect(screen.getByRole('button', { name: 'OK' })).toBeInTheDocument();
 });
 
 it('a wrong password is named as the reason', () => {

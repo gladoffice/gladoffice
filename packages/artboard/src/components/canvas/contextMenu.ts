@@ -95,6 +95,8 @@ export function elementItems(opts: CanvasMenuOptions = {}): MenuItem[] {
 
   const single = els.length === 1 ? els[0] : null
   const locked = els.some((e) => e.locked)
+  // Cut and Delete take the unlocked ones of a mixed selection
+  const fixed = els.every((e) => e.locked)
   // PowerPoint's order: clipboard, the element's own commands, arrange, link and picture,
   // format, delete
   const items: MenuItem[] = [
@@ -105,7 +107,7 @@ export function elementItems(opts: CanvasMenuOptions = {}): MenuItem[] {
     {
       label: t('Cut'),
       shortcut: '⌘X',
-      disabled: locked,
+      disabled: fixed,
       // the copy event marks the system clipboard as holding the editor's elements
       onClick: () => {
         editor.cutSelection()
@@ -318,7 +320,7 @@ export function elementItems(opts: CanvasMenuOptions = {}): MenuItem[] {
       label: t('Delete'),
       shortcut: IS_MAC ? '⌫' : 'Del',
       danger: true,
-      disabled: locked,
+      disabled: fixed,
       onClick: () => deleteWithUndo(ids),
     },
   )

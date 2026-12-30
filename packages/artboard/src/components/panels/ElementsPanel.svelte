@@ -12,7 +12,7 @@
   import { t } from '../../i18n'
   import { createFormControl, createLine, createShape, createText } from '../../utils/factory'
   import { designScale, insertElements, shapeSize, textBoxWidth } from '../actions'
-  import { freeInputName, inputValues, newCalc } from '../../calc/model'
+  import { freeFieldName, freeInputName, inputValues, newCalc } from '../../calc/model'
   import { loadCalc } from '../../calc/load'
   import { armsShapes } from '../canvas/drawShape'
   import { resolveKind } from '../../export/html/kind'
@@ -210,12 +210,15 @@
   ] as const
   const addForm = (control: FormControlElement['control'], label: string) => {
     // a number input is named input1, input2, … and starts at 0 (presentation.md, Interactive slides)
-    const number = control === 'number' ? { fieldName: freeInputName(editor.doc), value: '0' } : {}
+    const named =
+      control === 'number'
+        ? { fieldName: freeInputName(editor.doc), value: '0' }
+        : { fieldName: freeFieldName(editor.page, control, t(label)) }
     // a deck's input is read across the room: 24 px, its box sized to fit
     const big = control === 'number' && resolveKind(editor.doc) === 'deck'
     const el = createFormControl(control, {
       label: t(label),
-      ...number,
+      ...named,
       ...(big ? { fontSize: 24, width: 320, height: 114 } : {}),
     })
     el.width = Math.min(el.width, editor.doc.width * 0.8)

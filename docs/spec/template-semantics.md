@@ -2714,7 +2714,10 @@ its letters`, `a Chinese translation draws pixel faces in Fusion Pixel 12px`.
   replace the elements' text and the caption cues' (a cue the translation lacks stays
   in English) (a right-to-left paragraph setting is dropped with the
   text it described; a run's link stays on its words where the translation carries them:
-  Contact details are links), then the fonts and sizes; the document is named with the
+  Contact details are links), then the fonts and sizes; a text given another font also takes the
+  nearest weight that font has, for its styled runs too, since a browser thickens a face with
+  no bold and dense characters fill up (`a text given another font takes the nearest weight the
+font has`, `src/translations.test.ts`); the document is named with the
   template's name in that language. Alignment and layout stay as designed, except for
   stacked vertical boxes (below). The gallery,
   the editor's template library and their previews draw thumbnails the same way, and draw them
