@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import JSZip from 'jszip'
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
@@ -136,6 +137,30 @@ test('a pagination pass while the Font dialog is open keeps the selection it app
   await dialog.getByRole('button', { name: 'OK', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   await expect(content.locator('strong')).toHaveText('Format target')
+})
+
+test('Docs Paragraph dialog takes an indent in characters and spacing in lines', async ({
+  page,
+}, testInfo) => {
+  const { frame, content } = await openDocument(page)
+  await content.press('ControlOrMeta+Alt+m')
+  const dialog = frame.getByRole('dialog', { name: 'Paragraph', exact: true })
+  await expect(dialog).toBeVisible()
+  const left = dialog.getByRole('textbox', { name: 'Left indent', exact: true })
+  await left.fill('2ch')
+  await left.press('Tab')
+  await expect(left).toHaveValue('2')
+  const before = dialog.getByRole('textbox', { name: 'Space before', exact: true })
+  await before.fill('1 line')
+  await before.press('Tab')
+  await expect(before).toHaveValue('1')
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  const saved = await saveDownload(page, testInfo, 'paragraph-units.docx')
+  const zip = await JSZip.loadAsync(saved.bytes)
+  const xml = await zip.file('word/document.xml')!.async('string')
+  expect(xml).toMatch(/<w:ind [^>]*w:leftChars="200"/)
+  expect(xml).toMatch(/<w:spacing [^>]*w:beforeLines="100"/)
 })
 
 test('Docs Paragraph dialog applies both tabs and restores them with one undo', async ({

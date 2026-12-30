@@ -814,6 +814,12 @@ export interface CharIndents {
  *  'latin' = letters only (w:autoSpaceDN off), 'digits' = digits only (w:autoSpaceDE off) */
 export type AutoSpace = boolean | 'latin' | 'digits'
 
+/** w:spacing w:beforeLines / w:afterLines, in hundredths of a line; a zero is kept */
+export interface SpacingLines {
+  before?: number
+  after?: number
+}
+
 export interface ParaFormat {
   /** w:jc */
   align?: ParaAlign
@@ -848,6 +854,12 @@ export interface ParaFormat {
    *  attributes; an indent the style chain alone provides must not become
    *  direct formatting (issue #1892). */
   directCharIndents?: CharIndents
+  /** what an edit set in characters and in lines, never read from a file; the twips beside them
+   *  hold what comes of it */
+  indentChars?: CharIndents
+  spacingLines?: SpacingLines
+  /** the line values, those of styles too, `spaceBefore` and `spaceAfter` came of */
+  linesInForce?: SpacingLines
   /** space above the paragraph in twips (w:spacing w:before) */
   spaceBefore?: number
   /** space below the paragraph in twips (w:spacing w:after) */
@@ -2933,6 +2945,7 @@ export interface StyleDisplay {
   /** character-unit indents from the style definition; their twips value depends
    *  on each paragraph's text, so the parser resolves them per paragraph */
   indentChars?: CharIndents
+  spacingLines?: SpacingLines
   /** F1: keepNext from style definition */
   keepNext?: boolean
   /** keepLines from style definition */
@@ -3093,6 +3106,7 @@ export interface DocDefaults {
   indentFirstLineTwips?: number
   /** pPrDefault w:ind *Chars attributes, resolved per paragraph like a style's */
   indentChars?: CharIndents
+  spacingLines?: SpacingLines
   /** rPrDefault w:kern threshold in half-points (0 = explicitly off) */
   kernHalfPoints?: number
   /** rPrDefault w14 OpenType typography */

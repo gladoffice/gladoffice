@@ -45,6 +45,7 @@ import type {
   ThemeColors,
   ThemeFonts,
 } from './types'
+import { spacingLinesOf } from './glad/line-units'
 
 /** Word probe 2026-09-04: a styles part with no w:pPrDefault element at all lays
  *  paragraphs out with Word's built-in Normal spacing (after 8pt, and 1.15 for
@@ -274,6 +275,8 @@ export async function parseStyles(
     if (spacingAttrs['w:after'] !== undefined) {
       dd.spaceAfterTwips = parseInt(spacingAttrs['w:after'], 10) || 0
     }
+    const ddLines = spacingLinesOf(spacingAttrs)
+    if (ddLines) dd.spacingLines = ddLines
     if (spacingAttrs['w:beforeAutospacing'] !== undefined)
       dd.spaceBeforeAuto =
         spacingAttrs['w:beforeAutospacing'] === '1' ||
@@ -440,6 +443,8 @@ export async function parseStyles(
       if (parent.display.indentChars && own?.indentChars) {
         info.display.indentChars = mergeCharIndents(parent.display.indentChars, own.indentChars)
       }
+      if (parent.display.spacingLines && own?.spacingLines)
+        info.display.spacingLines = { ...parent.display.spacingLines, ...own.spacingLines }
       // w14 typography merges per element: a child's ligatures keep the parent's stylistic sets
       if (parent.display.otf && own?.otf) {
         info.display.otf = { ...parent.display.otf, ...own.otf }
@@ -858,6 +863,8 @@ function styleDisplayOf(
     if (spacing['w:after'] !== undefined) {
       display.spaceAfterTwips = parseInt(spacing['w:after'], 10) || 0
     }
+    const spacingLines = spacingLinesOf(spacing)
+    if (spacingLines) display.spacingLines = spacingLines
     // tri-state so a child style's explicit "0" overrides the basedOn chain's auto
     if (spacing['w:beforeAutospacing'] !== undefined)
       display.spaceBeforeAuto =

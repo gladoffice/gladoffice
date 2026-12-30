@@ -7,7 +7,7 @@
      follows readable values live while typing. -->
 <script lang="ts">
   import { clearTyped, markTyped } from '../popover-dismiss'
-  import { formatUnitValue, parseUnitValue, type Unit } from '../units'
+  import { formatUnitValue, parseUnitChoice, parseUnitValue, unitLabel, type Unit } from '../units'
   import { isComposing } from '../composing'
   import UnitBox from './UnitBox.svelte'
 
@@ -33,7 +33,16 @@
     attrs = {},
     class: className = '',
     boxClass = '',
+    lang = 'en',
+    switchTo = [],
+    onSwitch,
   }: {
+    /** the UI language: the unit's label for ch and line (units.ts, unitLabel) */
+    lang?: string
+    /** units a typed value may switch the field to (Docs' characters and lines) */
+    switchTo?: readonly Unit[]
+    /** a value typed in one of `switchTo`, or in the field's unit when it was switched */
+    onSwitch?: (value: number, unit: Unit) => void
     /** the value in `unit`; null shows an empty field (no value, or a mixed selection) */
     value: number | null
     /** the unit drawn inside; '' draws none and takes a bare number only */
@@ -103,6 +112,10 @@
     const raw = take()
     if (raw === null || raw.trim() === shown) return
     if (raw.trim() === '' && allowEmpty) return onCommit(null)
+    if (unit && onSwitch) {
+      const choice = parseUnitChoice(raw, unit, switchTo)
+      if (choice && choice.unit !== unit) return onSwitch(choice.value, choice.unit)
+    }
     const n = parseUnitValue(raw, unit)
     if (n === null) restore()
     else onCommit(clamp(n))
@@ -127,7 +140,7 @@
   }
 </script>
 
-<UnitBox {unit} class={boxClass}>
+<UnitBox unit={unitLabel(unit, lang)} class={boxClass}>
   {#snippet children(unitId)}
     <input
       bind:this={field}

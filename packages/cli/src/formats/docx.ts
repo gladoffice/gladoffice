@@ -96,6 +96,7 @@ export async function docsModules() {
     pictureTools,
     imageActions,
     listOps,
+    paraUnits,
   ] = await Promise.all([
     import('@tiptap/core'),
     import('@gladoffice/docs-core/editor/extensions'),
@@ -121,6 +122,7 @@ export async function docsModules() {
     import('@gladoffice/docs-core/ai/picture-tools'),
     import('@gladoffice/docs-core/editor/image-actions'),
     import('@gladoffice/docs-core/ai/list-ops'),
+    import('@gladoffice/docs-core/editor/para-units'),
   ])
   // <formula> and $LaTeX$ build equations with the LaTeX parser, which loads on its own
   const equation = await import('@gladoffice/docs-core/editor/equation')
@@ -153,6 +155,7 @@ export async function docsModules() {
     pictureTools,
     imageActions,
     listOps,
+    paraUnits,
   }
 }
 

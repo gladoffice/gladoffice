@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { gutterSide, type SectionInfo, type SectionSettings } from '@gladoffice/docx-engine'
+import {
+  gutterSide,
+  lineUnitTwips,
+  type SectionInfo,
+  type SectionSettings,
+} from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { AgentToolDef } from '../shared/ipc'
 import { blockNumber, sectionNumbers } from './block-numbers'
@@ -41,6 +46,8 @@ export interface AiSectionState {
   startType: SectionStartType
   pageNumberStart?: number
   pageNumberFormat?: string
+  /** twips of one line for w:beforeLines when the section has a line grid (else 240) */
+  lineUnit?: number
 }
 
 /** What a set_page_setup call resolved to for one section; only present fields change. */
@@ -152,6 +159,7 @@ export function describeSection(
     startType: info.startType,
     ...(info.pageNumberStart !== undefined ? { pageNumberStart: info.pageNumberStart } : {}),
     ...(info.pageNumberFmt !== undefined ? { pageNumberFormat: info.pageNumberFmt } : {}),
+    ...(lineUnitTwips(s.docGrid) !== 240 ? { lineUnit: lineUnitTwips(s.docGrid) } : {}),
   }
 }
 

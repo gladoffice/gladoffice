@@ -56,6 +56,13 @@ import {
   type CellParaFormat,
 } from './glad/cell'
 import { soundFormat } from './glad/format-values'
+import {
+  charIndentsXml,
+  sameChars,
+  sameSpacing,
+  spacingLinesXml,
+  withKeptUnits,
+} from './glad/line-units'
 import { editedParagraph, withoutSymbolFont } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
@@ -1819,6 +1826,7 @@ function paraSpacingXml(format: ParaFormat): string {
   }
   if (format.spaceAfterAuto !== undefined)
     attrs.push(`w:afterAutospacing="${format.spaceAfterAuto ? 1 : 0}"`)
+  attrs.push(...spacingLinesXml(format.spacingLines))
   if ((format.lineRule === 'exact' || format.lineRule === 'atLeast') && format.lineRawTwips) {
     // Exact/at-least line height: write the twips back verbatim (previously only auto was
     // recognized, so edited paragraphs lost their line spacing)
@@ -1886,8 +1894,9 @@ function formatPPrChildren(format: ParaFormat | undefined): PPrChild[] {
   // a character-unit special indent rides along its twips twin (Word writes
   // both; the *Chars attribute wins and rescales with the first run's size —
   // CJK "first line: 2 characters", issue #1892)
-  if (format.charIndents?.firstLine)
-    indAttrs.push(`w:firstLineChars="${Math.round(format.charIndents.firstLine)}"`)
+  const chars = { ...format.charIndents, ...format.indentChars }
+  indAttrs.push(...charIndentsXml(chars))
+  if (chars.firstLine) indAttrs.push(`w:firstLineChars="${Math.round(chars.firstLine)}"`)
   if (format.indentFirstLine !== undefined) {
     if (format.indentFirstLine >= 0)
       indAttrs.push(`w:firstLine="${Math.round(format.indentFirstLine)}"`)
@@ -2255,10 +2264,12 @@ function pprGroupUnchanged(
       return rawAlign === f.align
     }
     case 'w:spacing':
-      return rawSpacingUnchanged(raw, f)
+      return original?.linesInForce || f.spacingLines
+        ? sameSpacing(f, original)
+        : rawSpacingUnchanged(raw, f)
     case 'w:ind':
       if (original !== undefined) {
-        if (sameIndent(original, f)) return true
+        if (sameIndent(original, f)) return sameChars(f, original)
         // laid out with character-unit indents (possibly from the style alone, with no
         // raw w:ind at all): the edit must rebuild so the cancel attributes get written
         if (original.charIndents) return false
@@ -2425,7 +2436,7 @@ export function mergeCellParaFormat(
     ),
   )
   if (viaMerge.size > 0) out = mergePPrFormat(out, format, original, viaMerge) || '<w:pPr></w:pPr>'
-  const fresh = formatPPrChildren(format)
+  const fresh = formatPPrChildren(withKeptUnits(format, original))
   for (const tag of ['w:spacing', 'w:ind']) {
     if (!tags.has(tag)) continue
     const rebuilt = new Set(
@@ -2443,6 +2454,7 @@ export function mergePPrFormat(
   /** restrict the managed groups (others keep their raw bytes whatever the format says) */
   onlyTags?: ReadonlySet<string>,
 ): string {
+  format = withKeptUnits(format, original)
   const open = /^<w:pPr(?: [^>]*)?>/.exec(rawPPr)?.[0]
   const fresh = formatPPrChildren(format)
   // an indent edit on a paragraph laid out with character-unit indents: the

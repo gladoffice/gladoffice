@@ -15,6 +15,7 @@ import type { Op, OpResult, SelRange, RunEnv } from '../ops'
 import { parseTwips } from '../lengths'
 import { runPictureView, setPictureAttrs } from '../../editor/run-picture'
 import { loadedPlace } from '../more-op-catalog'
+import { parseCharLine, unitAttrs, type LengthKey } from '../../editor/para-units'
 import { PARA_KEYS, PARA_LENGTH_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
 import {
   wantsAiMark,
@@ -46,6 +47,7 @@ function applyParagraphPatch(
   imageAlign?: unknown,
   direction?: 'ltr' | 'rtl',
   touched = new Set<number>(),
+  perParagraph?: (node: PmDocNode, blockIndex: number) => Record<string, unknown>,
 ): OpResult {
   const { tr, ctx, sel } = env
   const target = targetOf(op)
@@ -73,7 +75,11 @@ function applyParagraphPatch(
         direction !== undefined &&
         p.node.attrs.bidi !== undefined &&
         effectiveBidi(p.node.attrs) !== bidi
-      const attrs = { ...(flip ? dirFlipAttrs(p.node.attrs, bidi) : p.node.attrs), ...patch }
+      const attrs = {
+        ...(flip ? dirFlipAttrs(p.node.attrs, bidi) : p.node.attrs),
+        ...patch,
+        ...perParagraph?.(p.node, b.index),
+      }
       const dirty = Object.keys(attrs).some((k) => attrs[k] !== p.node.attrs[k])
       if (!dirty) continue
       if (flip) turnParagraph(tr, p.pos, changedAttrs(ctx, attrs))
@@ -207,6 +213,8 @@ export function runSetFont(op: Op, env: RunEnv): OpResult {
 
 export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
   const patch: Record<string, unknown> = {}
+  // what is set in characters or lines, and what in points
+  const lengths: Parameters<typeof unitAttrs>[1] = {}
   for (const k of present(op, PARA_KEYS)) {
     if (k === 'direction' || k === 'outlineLevel') continue
     if (k === 'shadingFill') patch.shadingFill = normalizeHex(op.shadingFill, op.op, 'shadingFill')
@@ -228,15 +236,24 @@ export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
     else if (k === 'dropCap') {
       const d = op.dropCap as { type: string; lines?: number } | null
       patch.dropCap = d ? JSON.stringify({ type: d.type, lines: d.lines ?? 3 }) : null
-    } else if ((PARA_LENGTH_KEYS as readonly string[]).includes(k))
-      patch[k] = op[k] == null ? null : parseTwips(op[k])
-    else patch[k] = op[k] ?? null
+    } else if ((PARA_LENGTH_KEYS as readonly string[]).includes(k)) {
+      const unit = parseCharLine(op[k])
+      lengths[k as LengthKey] = unit
+      if (!unit) patch[k] = op[k] == null ? null : parseTwips(op[k])
+    } else patch[k] = op[k] ?? null
   }
   const direction = op.direction as 'ltr' | 'rtl' | undefined
   // the passes may change different paragraphs; neither moves one (attrs and node type only),
   // so a position written by both is one paragraph
   const touched = new Set<number>()
-  const result = applyParagraphPatch(env, op, patch, undefined, direction, touched)
+  const perParagraph = Object.keys(lengths).length
+    ? (node: PmDocNode, blockIndex: number) =>
+        unitAttrs(node, lengths, {
+          normalHalfPoints: env.ctx.normalSizeHalfPoints,
+          lineTwips: env.ctx.lineUnitTwips?.(blockIndex) ?? undefined,
+        })
+    : undefined
+  const result = applyParagraphPatch(env, op, patch, undefined, direction, touched, perParagraph)
   if (op.outlineLevel === undefined) return result
   // the dialog's Outline level: a body paragraph becomes an outline-only heading (and back)
   runSetOutlineLevel({ ...op, level: op.outlineLevel }, env, touched)

@@ -37,6 +37,7 @@ import type {
   ParaBorderSides,
   ParaFormat,
   Run,
+  SpacingLines,
   StyleDisplay,
   StyleInfo,
   TabStop,
@@ -45,6 +46,7 @@ import type {
   ThemeFonts,
 } from './types'
 import { withoutListIndent } from './glad/list-indent'
+import { sideTwips, spacingLinesOf } from './glad/line-units'
 
 export type PropSource =
   'direct' | 'numbering' | 'paraStyle' | 'charStyle' | 'tableStyle' | 'docDefaults' | 'builtin'
@@ -93,6 +95,7 @@ export interface EffectivePPr {
     after: number
     beforeAuto: boolean
     afterAuto: boolean
+    lines?: SpacingLines
     line?: LineSpacing
   }
   keepNext: boolean
@@ -149,6 +152,8 @@ export interface EffectiveRPr {
 export interface ResolveParaOptions {
   /** twips per character for *Chars indents; absent = character indents stay unresolved */
   charUnits?: CharUnits
+  /** twips of one line for *Lines spacing (240 without) */
+  lineUnit?: number
 }
 
 /** one layer of paragraph properties, every field tri-state */
@@ -163,6 +168,7 @@ export interface PLayer {
   spaceAfter?: number
   spaceBeforeAuto?: boolean
   spaceAfterAuto?: boolean
+  spacingLines?: SpacingLines
   line?: LineSpacing
   keepNext?: boolean
   keepLines?: boolean
@@ -219,6 +225,7 @@ function docDefaultsPLayer(d: DocDefaults | undefined): PLayer {
   if (d.indentRightTwips !== undefined) out.indentRight = d.indentRightTwips
   if (d.indentFirstLineTwips !== undefined) out.indentFirstLine = d.indentFirstLineTwips
   if (d.indentChars) out.indentChars = d.indentChars
+  if (d.spacingLines) out.spacingLines = d.spacingLines
   if (d.spaceBeforeTwips !== undefined) out.spaceBefore = d.spaceBeforeTwips
   if (d.spaceAfterTwips !== undefined) out.spaceAfter = d.spaceAfterTwips
   if (d.spaceBeforeAuto !== undefined) out.spaceBeforeAuto = d.spaceBeforeAuto
@@ -287,6 +294,7 @@ function stylePLayer(ctx: ResolveCtx, info: StyleInfo | undefined): PLayer {
     if (d.indentRightTwips !== undefined) out.indentRight = d.indentRightTwips
     if (d.indentFirstLineTwips !== undefined) out.indentFirstLine = d.indentFirstLineTwips
     if (d.indentChars) out.indentChars = d.indentChars
+    if (d.spacingLines) out.spacingLines = d.spacingLines
     if (d.spaceBeforeTwips !== undefined) out.spaceBefore = d.spaceBeforeTwips
     if (d.spaceAfterTwips !== undefined) out.spaceAfter = d.spaceAfterTwips
     if (d.spaceBeforeAuto !== undefined) out.spaceBeforeAuto = d.spaceBeforeAuto
@@ -336,6 +344,7 @@ function directPLayer(pPr: XNode | undefined, theme: ThemeColors | null | undefi
     if (ba !== undefined) out.spaceBeforeAuto = ba
     const aa = autoOf(a['w:afterAutospacing'])
     if (aa !== undefined) out.spaceAfterAuto = aa
+    out.spacingLines = spacingLinesOf(a)
     const before = parseInt(a['w:before'] ?? '', 10)
     if (before >= 0) out.spaceBefore = before
     const after = parseInt(a['w:after'] ?? '', 10)
@@ -441,6 +450,7 @@ function applyPLayer(
     if (c.right !== undefined) source.indentRightChars = src
     if (c.firstLine !== undefined || c.hanging !== undefined) source.indentSpecialChars = src
   }
+  if (layer.spacingLines) acc.spacingLines = { ...acc.spacingLines, ...layer.spacingLines }
   if (layer.tabStops) {
     acc.tabStops = mergeTabStops(acc.tabStops ?? [], layer.tabStops)
     source.tabStops = src
@@ -477,7 +487,7 @@ function tableStyleOf(ctx: ResolveCtx): StyleInfo | undefined {
 function cacheKey(ctx: ResolveCtx, opts: ResolveParaOptions | undefined): string {
   const t = ctx.table ? `${ctx.table.styleId ?? ''}:${ctx.table.cond.join(',')}` : ''
   const u = opts?.charUnits ? `${opts.charUnits.run}/${opts.charUnits.normal}` : ''
-  return `${t}|${u}`
+  return `${t}|${u}|${opts?.lineUnit ?? ''}`
 }
 
 export function resolveParagraphProps(
@@ -573,14 +583,17 @@ function resolveParagraphPropsUncached(
     }
   }
 
+  const { before, after } = acc.spacingLines ?? {}
+  const lines = { ...(before && { before }), ...(after && { after }) }
   const para: EffectivePPr = {
     ...(styleId ? { styleId } : {}),
     ...(align ? { align } : {}),
     bidi: acc.bidi!,
     indent: { ...indent, ...(chars ? { chars } : {}) },
     spacing: {
-      before: acc.spaceBefore!,
-      after: acc.spaceAfter!,
+      before: sideTwips(before, acc.spaceBefore!, opts?.lineUnit),
+      after: sideTwips(after, acc.spaceAfter!, opts?.lineUnit),
+      ...(before || after ? { lines } : {}),
       beforeAuto: acc.spaceBeforeAuto!,
       afterAuto: acc.spaceAfterAuto!,
       ...(acc.line ? { line: acc.line } : {}),

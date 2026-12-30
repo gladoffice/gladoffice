@@ -395,6 +395,7 @@ import { isHiddenDrawing, stripHiddenDrawings } from './glad/hidden-drawings'
 import { holdInControl } from './glad/inline-sdt'
 import { leftOutText } from './glad/left-out-text'
 import { linkAtoms, pictureHref } from './glad/link-atoms'
+import { lineUnitTwips } from './glad/line-units'
 import { withoutListIndent } from './glad/list-indent'
 import {
   hasLinkedPictures,
@@ -2714,6 +2715,12 @@ function foldEffectiveFormat(
     .filter((s) => !direct.some((d) => d.pos === s.pos))
     .map((s) => ({ ...s, inherited: true as const }))
   if (inherited.length > 0) out.tabStops = [...direct, ...inherited].sort((a, b) => a.pos - b.pos)
+  const lines = eff.spacing.lines
+  if (lines) {
+    out.linesInForce = lines
+    if (lines.before) out.spaceBefore = eff.spacing.before
+    if (lines.after) out.spaceAfter = eff.spacing.after
+  }
   const chars = eff.indent.chars
   if (chars) {
     if (chars.left !== undefined || chars.hanging !== undefined) out.indentLeft = eff.indent.left
@@ -3157,11 +3164,13 @@ function buildTextParagraph(
 
   // character-unit indents scale with the first text run, so the full
   // resolution waits for the runs
-  const eff = eff0.indent.chars
-    ? resolveParagraphProps(pPr, rctx, {
-        charUnits: charUnitsOf(ctx, runs, pNode, pPr, styleId, docOffset),
-      })
-    : eff0
+  const eff =
+    eff0.indent.chars || eff0.spacing.lines
+      ? resolveParagraphProps(pPr, rctx, {
+          charUnits: charUnitsOf(ctx, runs, pNode, pPr, styleId, docOffset),
+          lineUnit: lineUnitTwips(ctx.sectionAt?.(docOffset ?? 0).docGrid),
+        })
+      : eff0
   format = foldEffectiveFormat(format, pPr, eff)
   const markSz = listRef ? markSizeOf(eff, pPr) : undefined
   if (markSz) format.markSizeHalfPoints = markSz
@@ -7247,11 +7256,13 @@ function extractCell(
     const runs = cellAnchoredRuns(
       extractRuns(p, ctx, mathFragments, rubyOf(p), true, undefined, { eff: eff0, rctx }, fields),
     )
-    const eff = eff0.indent.chars
-      ? resolveParagraphProps(pPr, rctx, {
-          charUnits: charUnitsOf(ctx, runs, p, pPr, cellStyleId, docOffset),
-        })
-      : eff0
+    const eff =
+      eff0.indent.chars || eff0.spacing.lines
+        ? resolveParagraphProps(pPr, rctx, {
+            charUnits: charUnitsOf(ctx, runs, p, pPr, cellStyleId, docOffset),
+            lineUnit: lineUnitTwips(ctx.sectionAt?.(docOffset ?? 0).docGrid),
+          })
+        : eff0
     const direct = resolvedParaFormat(eff0, pPr, ctx.themeColors)
     shadowParaFormat(ctx, 'cell', pPr, styleBidiOf(ctx, cellStyleId, cellRef), direct, runs)
     const format = foldEffectiveFormat(direct, pPr, eff)

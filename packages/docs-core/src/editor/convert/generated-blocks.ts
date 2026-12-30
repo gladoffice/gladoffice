@@ -32,6 +32,7 @@ import { FLAG_MARKS } from '../revision-fields'
 import { WRAPPER_MARKS } from './to-pm-inline'
 import { keptKey, keptLink, keptRun } from './run-kept'
 import { indentSame, normalizedFormat } from './signatures'
+import { unitsFormat } from '../para-units'
 
 /** what a list item with an outline level of its own is written with: 10 for body text */
 const itemOutline = (level: unknown): { outlineOnly?: true; level?: number } =>
@@ -59,13 +60,13 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     // indents: an indent edit must also write their cancel attributes
     // (w:firstLineChars="0"…), which only mergePPrFormat knows how to do —
     // the generator's plain rebuild would let the style indent win on reload
-    if (
-      !original.format?.charIndents ||
-      !structureSame ||
-      generated.type !== 'paragraph' ||
-      indentSame(original.format, generated.format)
-    )
-      return
+    const chars = original.format?.charIndents && !indentSame(original.format, generated.format)
+    // the same for the style's line spacing (w:beforeLines…) against an edit in points
+    const lines =
+      original.format?.linesInForce &&
+      (original.format.spaceBefore !== generated.format?.spaceBefore ||
+        original.format.spaceAfter !== generated.format?.spaceAfter)
+    if ((!chars && !lines) || !structureSame || generated.type !== 'paragraph') return
     let built = mergePPrFormat('', generated.format, original.format)
     if (generated.pPrChange) built = setPPrChange(built, generated.pPrChange)
     generated.rawPPr = withMarks(built, generated)
@@ -192,6 +193,7 @@ export function nodeFormat(node: PmNode): ParaFormat | undefined {
     format.indentFirstLine = Number(node.attrs.indentFirstLine)
   if (node.attrs?.spaceBefore != null) format.spaceBefore = Number(node.attrs.spaceBefore)
   if (node.attrs?.spaceAfter != null) format.spaceAfter = Number(node.attrs.spaceAfter)
+  if (node.attrs?.paraUnits) Object.assign(format, unitsFormat(node.attrs))
   if (node.attrs?.spaceBeforeAuto != null)
     format.spaceBeforeAuto = node.attrs.spaceBeforeAuto as boolean
   if (node.attrs?.spaceAfterAuto != null)

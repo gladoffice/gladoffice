@@ -130,6 +130,7 @@ export const PARAGRAPH_FORMAT_FIELDS = [
   'indentFirstLine',
   'spaceBefore',
   'spaceAfter',
+  'paraUnits',
   'pageBreakBefore',
   'keepNext',
   'keepLines',

@@ -122,6 +122,8 @@ export function normalizedFormat(format: ParaFormat | undefined): unknown {
     format.wordWrap ?? null,
     format.overflowPunct ?? null,
     format.emptyRunSizeHalfPoints ?? null,
+    format.indentChars ? JSON.stringify(format.indentChars) : null,
+    format.spacingLines ? JSON.stringify(format.spacingLines) : null,
   ]
   // a format with only display-only fields (borderReset...) saves as none: the editor
   // hands back no format for it, which must not read as an edit

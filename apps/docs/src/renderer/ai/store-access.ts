@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
+import { normalSizeOf } from '@gladoffice/docs-core/editor/para-units'
 import { type StyleUpsert, nextNoteId, pendingHeadingLevel } from '@gladoffice/docx-engine'
 import { readHf, setHf } from '@gladoffice/docs-core/ai/hf-access'
 import { describeSection } from '@gladoffice/docs-core/ai/page-setup'
@@ -230,6 +231,9 @@ function accesses(
         const done = await replaceElsewhere(file, hits, author)
         if (done) editor.view.dispatch(done.tr)
         return done?.count ?? 0
+      },
+      get normalSizeHalfPoints() {
+        return file.doc ? normalSizeOf(file.doc.parsed) : undefined
       },
       // pending list numbering, carried by the run's store step (docs-shared-agent.md, List numbering)
       lists: {
