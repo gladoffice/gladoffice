@@ -96,6 +96,7 @@ export function isResumePage(prev: PageSlice[], page: number): boolean {
   const p = prev[page]
   if (page < 1 || !p || p.end <= p.start + 0.01) return false
   if (prev[page - 1].start >= p.start - 0.5) return false
+  if (p.notes?.[0]?.onward || p.hides) return false
   return !p.repeatHeader && !p.liftTop && !prev[page - 1].noteOverPx
 }
 

@@ -4,7 +4,11 @@ import { flushSync } from 'svelte'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
-import { applyBlockMeta } from '@gladoffice/docs-core/pagination'
+import {
+  applyBlockMeta,
+  computeSectionedSlicesF2,
+  type BlockBox,
+} from '@gladoffice/docs-core/pagination'
 import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { notesPart } from './helpers/notes'
 import { NS, PICTURE_RELS, pictureRun } from './helpers/sub-editor-pictures'
@@ -34,6 +38,15 @@ async function openWithFootnotes(
   return opened
 }
 
+/** the footnotes of blocks that all stand on one page */
+function onePageNotes(controller: ReturnType<typeof runtime>['controller'], blocks: BlockBox[]) {
+  const { top, height } = blocks.at(-1)!
+  applyBlockMeta(blocks, controller.blockMetaOf)
+  const geoms = [{ contentHeight: 90000, forceBreak: false }]
+  const slices = computeSectionedSlicesF2(blocks, geoms, top + height)
+  return controller.pageFootnotesOf(blocks, slices)[0]!
+}
+
 it('the pages carry the footnotes whose marks stand in the text now', async () => {
   const { controller } = await openWithFootnotes()
   const { editor } = controller
@@ -46,9 +59,8 @@ it('the pages carry the footnotes whose marks stand in the text now', async () =
         top: i * 30,
         height: 30,
       }))
-    const slices = [{ start: 0, end: 9000, section: 0 }]
     return {
-      notes: controller.pageFootnotesOf(blocks, slices)[0]!.map(({ no, text }) => [no, text]),
+      notes: onePageNotes(controller, blocks).map(({ no, text }) => [no, text]),
       bands: blocks.flatMap(
         ({ docxIndex, el }) => controller.blockMetaOf(docxIndex, el)?.footnoteBands ?? [],
       ),
@@ -100,12 +112,12 @@ it('a footnote in a nested table takes room on the page of its row', async () =>
   const { controller } = await openWithFootnotes('Nested.docx', bytes)
   const el = controller.editor.view.dom.querySelector('table')!
   el.querySelector('[data-note-ref]')!.getBoundingClientRect = () => new DOMRect(0, 110, 8, 12)
-  const blocks = [{ el, top: 0, height: 150 }]
+  const blocks: BlockBox[] = [
+    { el, top: 0, height: 150, tableRows: [{ height: 100 }, { height: 50 }] },
+  ]
   applyBlockMeta(blocks, controller.blockMetaOf)
-  const pages = controller.pageFootnotesOf(blocks, [
-    { start: 0, end: 100, section: 0 },
-    { start: 100, end: 150, section: 0 },
-  ])
+  const geoms = [{ contentHeight: 140, forceBreak: false }]
+  const pages = controller.pageFootnotesOf(blocks, computeSectionedSlicesF2(blocks, geoms, 150))
   expect(pages.map((page) => page.map((n) => n.text))).toEqual([[], ['note 1']])
   expect(blocks[0].height).toBe(150 + pages[1][0].height)
 })
@@ -225,8 +237,7 @@ it('refreshing a contents page number keeps the measured blocks live for footnot
   const tr = editor.state.tr
   applyTocPageDisplays(tr, new Map([[0, 1]]), () => '2')
   editor.view.dispatch(tr)
-  const [notes] = controller.pageFootnotesOf(blocks, [{ start: 0, end: 9000, section: 0 }])
-  expect(notes).toHaveLength(20)
+  expect(onePageNotes(controller, blocks)).toHaveLength(20)
   expect(blocks[0].el.querySelector('.doc-toc-page')!.textContent).toBe('2')
 })
 
@@ -313,12 +324,9 @@ it.each(['footnote', 'endnote'] as const)(
 it('passes inherited corpus footnote spacing from the opened document to page notes', async () => {
   const { controller } = await openWithFootnotes()
   const paragraph = controller.doc!.parsed.blocks.find((b) => b.runs?.some((r) => r.noteRef))!
-  const notes = controller.pageFootnotesOf(
-    [{ docxIndex: paragraph.docxIndex!, top: 0, height: 30 }],
-    [{ start: 0, end: 900, section: 0 }],
-  )
-  expect(notes[0][0].spaceAfterPx).toBeCloseTo((8 * 96) / 72)
-  expect(notes[0][0].lineHeightPx).toBeGreaterThan(20)
+  const [note] = onePageNotes(controller, [{ docxIndex: paragraph.docxIndex!, top: 0, height: 30 }])
+  expect(note.spaceAfterPx).toBeCloseTo((8 * 96) / 72)
+  expect(note.lineHeightPx).toBeGreaterThan(20)
 })
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (value: string) => value }

@@ -3969,6 +3969,11 @@ th.cell-rev-del {
   margin-bottom: 4px;
 }
 
+/* the line above a note that began on an earlier page runs the whole width (Word) */
+.doc-notes-go-on:is(.page-gap-notes, .pv-footnotes, .page-notes)::before {
+  width: 100%;
+}
+
 /* rows are min-height (App.tsx): a long entry grows past its reserved height
    and spills into the bottom margin instead of being clipped mid-line */
 .page-gap-note {
@@ -6539,6 +6544,12 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 .doc-table.doc-table-float-right {
   float: right;
   margin: 2px calc(100% - var(--doc-content-w, 100%)) 6px 12px;
+}
+
+/* where the header rows repeated above its last part are not drawn in it */
+:is(.measuring-natural, .pv-content)
+  > .doc-table:is(.doc-table-float-left, .doc-table-float-right) {
+  margin-bottom: calc(6px + var(--tblp-header, 0px));
 }
 
 /* floating table with an over-page row: the engine flows it so the row page-breaks */

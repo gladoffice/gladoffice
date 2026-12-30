@@ -67,6 +67,7 @@
     prunedCloneHtml,
     bodyWindowHeight,
     pinnedCloneCss,
+    tableWindows,
   } from '../renderer/pagination-preview-model'
   import { previewStyle, scopePreviewCss } from '../renderer/preview-style'
   import PreviewFloatImage from './PreviewFloatImage.svelte'
@@ -664,7 +665,27 @@
                   )}
                 </div>
               </div>
-            </div>{/if}{#if notes.length > 0}<div
+            </div>{/if}{#each slice.tables ?? [] as table}{#each tableWindows(table) as win}<div
+                class="pv-clip"
+                style={previewStyle({
+                  position: 'absolute',
+                  top: mTop + vOffset + win.top,
+                  left: mL,
+                  right: mR,
+                  height: win.to - win.from,
+                })}
+              >
+                <div
+                  class="pv-offset"
+                  style={previewStyle({ marginTop: -win.from, width: wrapWOf(slice.section) })}
+                >
+                  <div class={`doc-page pv-content pv-table pv-table-${table.block}`}>
+                    {@html trustedHtml(
+                      cloneKids ? prunedCloneHtml(cloneKids, win.from, win.to) : html,
+                    )}
+                  </div>
+                </div>
+              </div>{/each}{/each}{#if notes.length > 0}<div
               class="pv-footnotes"
               class:doc-vert-notes={!!flow}
               class:doc-notes-go-on={!!notes[0].fromPx}

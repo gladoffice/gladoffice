@@ -109,6 +109,7 @@ export function applyBlockPatches(input: BlockPatchesInput): boolean {
     dyPx: number
     flow?: boolean
     carryPx?: number
+    headerPx?: number
   }> = []
   // blocks by rounded top: a scan per shift was floats × blocks on picture-heavy
   // documents; the first match in document order wins, as the scan did
@@ -144,6 +145,10 @@ export function applyBlockPatches(input: BlockPatchesInput): boolean {
       pictureBandMoved = true
   }
   const floatTableAt = blockAtTop((bb) => Boolean(bb.floatTable))
+  for (const { blockTop, headerPx } of floatSplits) {
+    const b = headerPx ? floatTableAt(blockTop) : undefined
+    if (b?.el) floatVEls.push({ el: b.el, dyPx: 0, headerPx })
+  }
   for (const f of floatFlows) {
     const b = floatTableAt(f.blockTop)
     if (b?.el) floatVEls.push({ el: b.el, dyPx: 0, flow: true })

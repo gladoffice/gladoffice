@@ -201,7 +201,14 @@ export function insideFloatTable(el: Element): boolean {
  *  the spacer is real flow space, unlike a page gap). */
 export function setFloatVShifts(
   view: EditorView,
-  shifts: Array<{ el: Element; dyPx: number; flow?: boolean; carryPx?: number }>,
+  shifts: Array<{
+    el: Element
+    dyPx: number
+    flow?: boolean
+    carryPx?: number
+    /** of a split table: the text beside it wraps this much further, past its repeated header */
+    headerPx?: number
+  }>,
   batch?: LayoutBatch,
 ): void {
   const decos: Decoration[] = []
@@ -234,7 +241,8 @@ export function setFloatVShifts(
       continue
     }
     const dy = Math.round(shift.dyPx * 10) / 10
-    if (!shift.flow && Math.abs(dy) < 0.5) continue
+    const header = Math.round((shift.headerPx ?? 0) * 10) / 10
+    if (!shift.flow && Math.abs(dy) < 0.5 && !header) continue
     try {
       // a top-level table / protected block resolves from the walk; nested ones (cell content) still scan
       const top = shift.el.parentElement === view.dom ? positions.of(shift.el) : null
@@ -261,6 +269,15 @@ export function setFloatVShifts(
               range.to,
               { class: 'doc-table-float-flow' },
               { key: `tblp-flow-${i}`, flow: true },
+            ),
+          )
+        } else if (header) {
+          decos.push(
+            Decoration.node(
+              range.from,
+              range.to,
+              { style: `--tblp-header:${header}px` },
+              { key: `tblp-header-${i}-${header}` },
             ),
           )
         } else {

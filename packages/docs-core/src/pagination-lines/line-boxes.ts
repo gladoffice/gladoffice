@@ -23,7 +23,7 @@ import {
   colWrapRequestsOf,
   fillColWraps,
 } from './col-wraps'
-import { applyRowNotes, overlayLiveRowFlags, domTableRows } from './rows'
+import { applyRowNotes, overlayLiveRowFlags, domTableRows, placeRowMarks } from './rows'
 import { domLineRects, lineBreakBoundaries } from './anchors'
 
 export function sliceWithLineSplit(
@@ -40,7 +40,9 @@ export function sliceWithLineSplit(
   outs.colWrapRequests ??= []
   const prefix = resume ? resume.prevSlices.slice(0, resume.page) : []
   const run = resume ? blocks.slice(resume.block) : blocks
-  const seed = resume ? resumeSeed(resume.prevSlices, resume.page) : undefined
+  const seed = resume
+    ? { ...resumeSeed(resume.prevSlices, resume.page), block: resume.block }
+    : undefined
   let slices = prefix.concat(computeSectionedSlicesF2(run, geoms, totalHeight, outs, seed))
   // re-slicing can surface new candidate blocks (a block pushed to a page top only
   // after an earlier block gained line data) — iterate to a fixed point, bounded.
@@ -256,6 +258,7 @@ export function fillLineBoxes(
             if (flags[i]?.minHPx) r.minHPx = flags[i].minHPx
           })
         if (bands) applyRowNotes(block.el, rows, bands)
+        if (block.noteBands) placeRowMarks(block.el, block.noteBands)
         block.tableRows = rows
         // a last row that keeps with the next paragraph chains the table to the block after
         // it, like a keepNext paragraph (docs-word-fidelity.md 4, Rec2013_023 appendix B)
@@ -287,8 +290,8 @@ export function fillLineBoxes(
         ...(soleLineBottom !== undefined ? { soleLineBottom, soleLineTop } : {}),
       })
     }
-    // in vertical text what is too much for the page is its note, which goes on on the next
-    if (boundaries.length === 0 && block.noteLinePx && textH <= capH) {
+    // what is too much for the page is its footnote, which goes on on the next
+    if (boundaries.length === 0 && block.footnoteExtraPx && textH <= capH) {
       block.lineBoxes = tileBoxes([], textH)
       changed = true
       continue

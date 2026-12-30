@@ -665,6 +665,10 @@ export function buildPrintPageGaps(
       return next >= 0 && blocks[next].top - y < NEXT_BLOCK_SLACK_PX ? next : -1
     }
     const fsplit = floatSplits.find((f) => f.cutYs.some((y) => Math.abs(y - slice.start) < 0.5))
+    // the last part's header stands on its page apart from the text
+    const repeatHeader =
+      slice.repeatHeader ??
+      slice.tables?.find(({ from }) => Math.abs(from - slice.start) < 0.5)?.repeatHeader
     const fsBlock = fsplit
       ? blocks[blockIndex.firstAtTop(fsplit.blockTop, (bb) => !!bb.el && !!bb.floatTable)]
       : undefined
@@ -695,7 +699,7 @@ export function buildPrintPageGaps(
       // deliberate trailing blank page (document ends with a page break): no
       // anchor block exists — hang the gap at the document end so the blank
       // sheet paints (min-height extension below covers its paper height)
-      if (endPage || k + 2 === slices.length || slices[k].noteOverPx) {
+      if (endPage || k + 2 === slices.length || slice.notes?.[0]?.onward) {
         gaps.push({
           pos: editor.state.doc.content.size,
           kind: 'inline',
@@ -705,7 +709,7 @@ export function buildPrintPageGaps(
               ? { ...notesMetrics, marginBottom: notesMetrics.marginBottom + pad }
               : notesMetrics,
           ...(pullUp > 0.5 ? { pullUp } : {}),
-          ...(flow ? { notes, notesKey } : {}),
+          ...(notes ? { notes, notesKey } : {}),
           ...hfProps,
         })
         markShown()
@@ -744,7 +748,7 @@ export function buildPrintPageGaps(
           try {
             const $pos = editor.view.state.doc.resolve(editor.view.posAtDOM(tr, 0))
             const table = tr.closest('table')!
-            const repeatHeaderEls = slice.repeatHeader
+            const repeatHeaderEls = repeatHeader
               ? cloneRepeatedHeaderRows(table).repeatHeaderEls
               : []
             // The clones are real grid rows here, hidden during natural-flow measurement.
@@ -791,7 +795,12 @@ export function buildPrintPageGaps(
                 })
                 markShown()
                 if (fsplit) {
-                  const gapH = tableMetrics.marginBottom + GAP_BAND + metrics.marginTop
+                  // below the header the page before repeated, too
+                  const gapH =
+                    tableMetrics.marginBottom +
+                    GAP_BAND +
+                    metrics.marginTop +
+                    (page.start > fsplit.blockTop + 0.5 ? (page.repeatHeader?.height ?? 0) : 0)
                   carryGaps.set(fsplit.blockTop, (carryGaps.get(fsplit.blockTop) ?? 0) + gapH)
                 }
                 break
@@ -850,12 +859,15 @@ export function buildPrintPageGaps(
           const inset = (padding: string, border: string) =>
             (parseFloat(padding) || 0) + (parseFloat(border) || 0)
           const paperLeft = pmRect.left + pageLeftOf(nextSec) * factor
+          if (notes && !flow && pad > 0) notes.style.top = `${5 + pad}px`
+          markShown()
           gaps.push({
             pos,
             kind: 'cell',
             boundaryY: slice.start,
             metrics: {
-              ...metrics,
+              ...notesMetrics,
+              marginBottom: notesMetrics.marginBottom + (notes ? pad : 0),
               // rect offsets from the paper edge already include the page margins
               marginLeft:
                 (r.left - paperLeft) / factor + inset(css.paddingLeft, css.borderLeftWidth),
@@ -865,6 +877,7 @@ export function buildPrintPageGaps(
                 inset(css.paddingRight, css.borderRightWidth),
             },
             ...(pullUp > 0.5 ? { pullUp } : {}),
+            ...(notes ? { notes, notesKey } : {}),
             ...hfProps,
             ...(cellPeerPositions?.length ? { cellPeerPositions } : {}),
             ...(slice.repeatHeader
@@ -966,7 +979,7 @@ export function buildPrintPageGaps(
   // silently dropped boundaries merge two pages into one giant page — surface them
   const boundaries = slices
     .slice(1)
-    .filter((s, k) => s.start !== slices[k].start || slices[k].noteOverPx).length
+    .filter((s, k) => s.start !== slices[k].start || s.notes?.[0]?.onward).length
   if (gaps.length - bandCuts + overlayCutAnchors.length !== boundaries)
     console.warn(
       `[pagination] ${gaps.length - bandCuts + overlayCutAnchors.length} page gaps built for ${boundaries} boundaries`,

@@ -1412,8 +1412,9 @@ describe('computeSectionedSlicesF2 — line-level pagination', () => {
     const heading = lineBlock(110, [30], { keepNext: true, keepLines: true })
     const table = block(140, 130, {
       footnoteExtraPx: 30,
+      noteBands: [{ offset: 5, height: 30 }],
       tableRows: [
-        { height: 20, contentBottom: 0, notesPx: 30 },
+        { height: 20, contentBottom: 0 },
         { height: 80, contentBottom: 0 },
       ],
     })
@@ -1610,10 +1611,10 @@ describe('computeSectionedSlicesF2 — table row-level page breaks', () => {
     // a 50px footnote: rows 0..1 would fit by height alone, but the note area
     // leaves room for row 0 only
     const rows: TableRowBox[] = Array.from({ length: 3 }, () => ({ height: 30 }))
-    rows[0].notesPx = 50
     const b = makeTableBlock(0, rows)
     b.height += 50
     b.footnoteExtraPx = 50
+    b.noteBands = [{ offset: 5, height: 50 }]
     const slices = computeSectionedSlicesF2([b], [{ contentHeight: 100, forceBreak: false }], 90)
     expect(slices.map((s) => s.start)).toEqual([0, 30])
   })
@@ -1621,10 +1622,11 @@ describe('computeSectionedSlicesF2 — table row-level page breaks', () => {
   it('a keepNext heading demands the table head together with its footnotes', () => {
     // filler 30 + heading 20 + head row 30 fit the 84px capacity, but the row's
     // 30px footnote does not: the chain pushes instead of orphaning the heading
-    const rows: TableRowBox[] = [{ height: 30, notesPx: 30 }]
+    const rows: TableRowBox[] = [{ height: 30 }]
     const table = makeTableBlock(50, rows)
     table.height += 30
     table.footnoteExtraPx = 30
+    table.noteBands = [{ offset: 5, height: 30 }]
     const blocks = [block(0, 30), block(30, 20, { keepNext: true }), table]
     const slices = computeSectionedSlicesF2(blocks, [{ contentHeight: 100, forceBreak: false }], 80)
     expect(slices.map((s) => s.start)).toEqual([0, 30])
@@ -2763,8 +2765,8 @@ describe('measureBlocks — break-only paragraphs', () => {
     const bands = [{ heightPx: 20 }, { heightPx: 40 }]
     applyBlockMeta(blocks, () => ({ footnoteExtraPx: 60, footnoteBands: bands }))
     expect(blocks[0].noteBands).toEqual([
-      { offset: 5, height: 20 },
-      { offset: 65, height: 40 },
+      { offset: 10, height: 20 },
+      { offset: 70, height: 40 },
     ])
     const rows: TableRowBox[] = [{ height: 30 }, { height: 30 }, { height: 30 }]
     applyRowNotes(el, rows, bands)
@@ -2794,8 +2796,8 @@ describe('measureBlocks — break-only paragraphs', () => {
       footnoteBands: [{ heightPx: 10 }, { heightPx: 20 }],
     }))
     expect(blocks[0].noteBands).toEqual([
-      { offset: 10, height: 10 },
-      { offset: 52, height: 20 },
+      { offset: 14, height: 10 },
+      { offset: 56, height: 20 },
     ])
     expect(blocks[0].height).toBe(110)
   })

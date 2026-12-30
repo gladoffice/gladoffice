@@ -625,8 +625,12 @@ export function offsetsInBlock(el: HTMLElement, tops: number[], zoomFactor: numb
 /** In-block virtual offsets of the block's footnote markers (document order) */
 export function noteRefOffsets(el: HTMLElement, zoomFactor: number): number[] {
   const turn = linesDown(el)
-  const tops = footnoteMarks(el).map((mark) => turn(mark.getBoundingClientRect()).top)
-  return offsetsInBlock(el, tops, zoomFactor)
+  // a raised mark may begin beside the line above
+  const middles = footnoteMarks(el).map((mark) => {
+    const { top, height } = turn(mark.getBoundingClientRect())
+    return top + height / 2
+  })
+  return offsetsInBlock(el, middles, zoomFactor)
 }
 
 function textAfter(el: HTMLElement, b: Element): boolean {
@@ -698,6 +702,7 @@ export function applyBlockMeta(
           b.noteBands = meta.footnoteBands.map((band, i) => ({
             offset: offsets[i],
             height: band.heightPx,
+            lineEndsPx: band.lineEndsPx,
           }))
         }
       }

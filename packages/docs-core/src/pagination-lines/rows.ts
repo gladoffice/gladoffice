@@ -2,7 +2,13 @@
 // Modified by GladOffice.
 import { rangeSlot } from '../dom-range'
 import { footnoteMarks } from '../pagination-measure'
-import type { BlockBox, RowCellBox, RowSplitPatch, TableRowBox } from '../pagination-types'
+import type {
+  BlockBox,
+  NoteBand,
+  RowCellBox,
+  RowSplitPatch,
+  TableRowBox,
+} from '../pagination-types'
 import { linesDown } from '../upright-rects'
 import { tileBoxes } from './line-boxes'
 
@@ -82,6 +88,19 @@ export function applyRowNotes(
   refs.forEach((ref, i) => {
     const ri = trs.findIndex((tr) => tr.contains(ref))
     if (ri >= 0 && rows[ri]) rows[ri].notesPx = (rows[ri].notesPx ?? 0) + bands[i].heightPx
+  })
+}
+
+/** Tells a table's footnote marks the row and cell they stand in. */
+export function placeRowMarks(el: HTMLElement, marks: NoteBand[]): void {
+  const refs = footnoteMarks(el)
+  if (refs.length !== marks.length) return
+  const trs = outerTableRows(el)
+  refs.forEach((ref, i) => {
+    const row = trs.findIndex((tr) => tr.contains(ref))
+    const cells = Array.from(trs[row]?.children ?? []).filter((c) => c.matches('td, th'))
+    const cell = cells.findIndex((c) => c.contains(ref))
+    if (cell >= 0) marks[i].at = { row, cell }
   })
 }
 

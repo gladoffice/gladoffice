@@ -33,7 +33,6 @@ import {
   type PageSlice,
   type NoteFlow,
   type PageNoteItem,
-  runOnNotes,
   pageAt,
   sectionColumns,
   sectionVertical,
@@ -139,7 +138,7 @@ export function createDocumentLayout(
           indentLeftPx?: number
           indentFirstLinePx?: number
           flow?: NoteFlow
-          lineEndsPx?: number[]
+          lineEndsPx: number[]
         }
       >()
       return (fn: NoteInfo | undefined, no: number, sec: SectionSettings, kind: NoteKind) => {
@@ -191,7 +190,8 @@ export function createDocumentLayout(
             spaceAfterPx,
             ...indent,
             ...(fontFamily ? { fontFamily } : {}),
-            ...(flow ? { flow, lineEndsPx } : {}),
+            lineEndsPx,
+            ...(flow ? { flow } : {}),
           }
           cache.set(key, v)
         }
@@ -235,15 +235,15 @@ export function createDocumentLayout(
       return ids.map((id) => {
         const index = panels.footnotes.findIndex((f) => f.id === id)
         const no = index < 0 ? 0 : noteNo('footnote', id, index)
-        const { height, lineEndsPx } = noteRenderInfoOf(
+        const { height, lineEndsPx, flow } = noteRenderInfoOf(
           panels.footnotes[index],
           no,
           sec,
           'footnote',
         )
-        const ends = lineEndsPx && [0, ...lineEndsPx, height]
-        const linePx = ends && Math.max(...ends.slice(1).map((end, i) => end - ends[i]))
-        return { heightPx: height, linePx }
+        const ends = [0, ...lineEndsPx, height]
+        const linePx = flow && Math.max(...ends.slice(1).map((end, i) => end - ends[i]))
+        return { heightPx: height, linePx, lineEndsPx }
       })
     }
   })
@@ -486,34 +486,30 @@ export function createDocumentLayout(
       const out: PageNoteItem[][] = slices.map(() => [])
       if (!st.doc || panels.footnotes.length === 0 || !st.section) return out
       const noOf = new Map(panels.footnotes.map((f, i) => [f.id, noteNo('footnote', f.id, i)]))
-      for (const b of blocks) {
-        const ids = footnoteIdsOf(b.docxIndex, b.el)
-        const sec = ids.length > 0 && sectionSettingsOf(b.el)
-        if (!sec) continue
-        const blockPage = pageAt(slices, b.top + 0.5) - 1
-        for (let ri = 0; ri < ids.length; ri++) {
-          const id = ids[ri]
-          const fn = panels.footnotes.find((f) => f.id === id)
-          if (!fn) continue
-          // notes go to the page holding their reference line (a split
-          // paragraph spreads its notes like Word); marker offsets were
-          // resolved into noteBands (run order) by applyBlockMeta
-          const band = b.noteBands?.length === ids.length ? b.noteBands[ri] : undefined
-          const page = band
-            ? pageAt(slices, b.top + (b.spaceBeforePx ?? 0) + band.offset + 0.5) - 1
-            : blockPage
-          const info = noteRenderInfoOf(fn, noOf.get(id) ?? 0, sec, 'footnote')
-          out[page]?.push({
-            no: noOf.get(id) ?? 0,
-            id,
-            text: shownNoteText(fn),
-            ...(fn.richParas ? { richParas: fn.richParas } : {}),
-            ...(fn.noRefMark ? { noRefMark: true as const } : {}),
-            ...info,
-          })
+      slices.forEach(({ notes = [] }, page) => {
+        for (const { block, mark, fromPx, toPx } of notes) {
+          const b = blocks[block]
+          const ids = footnoteIdsOf(b.docxIndex, b.el)
+          const sec = sectionSettingsOf(b.el)
+          if (!sec) continue
+          for (const id of mark === undefined ? ids : [ids[mark]]) {
+            const fn = panels.footnotes.find((f) => f.id === id)
+            if (!fn) continue
+            const info = noteRenderInfoOf(fn, noOf.get(id) ?? 0, sec, 'footnote')
+            const part = mark !== undefined && toPx - fromPx < info.height - 0.5
+            out[page].push({
+              no: noOf.get(id) ?? 0,
+              id,
+              text: shownNoteText(fn),
+              ...(fn.richParas ? { richParas: fn.richParas } : {}),
+              ...(fn.noRefMark ? { noRefMark: true as const } : {}),
+              ...info,
+              ...(part ? { fromPx, height: toPx - fromPx } : {}),
+            })
+          }
         }
-      }
-      return runOnNotes(out, slices)
+      })
+      return out
     }
   })
 

@@ -13,6 +13,7 @@ import {
   type BlockBox,
   type FloatBox,
   type PageSlice,
+  type PageTablePiece,
   type SectionGeom,
 } from '@gladoffice/docs-core/pagination'
 import { flowRects } from '@gladoffice/docs-core/upright-rects'
@@ -691,6 +692,39 @@ export function verticalPageCss(
  */
 export const EDGE_LEAK_PX = 12
 
+/** The windows of a floating table shown apart: its repeated header, then its rows. */
+export const tableWindows = ({ from, to, y, repeatHeader: header }: PageTablePiece) => [
+  ...(header ? [{ from: header.top, to: header.top + header.height, top: y - header.height }] : []),
+  // the outer half of its last border
+  { from, to: to + 1, top: y },
+]
+
+/**
+ * Floating tables that a page shows apart from the text beside them (PageSlice.tables): each in
+ * windows of its own, where nothing else shows, and hidden in the text's.
+ */
+export function tablesApartCss(blocks: BlockBox[], slices: PageSlice[]): string {
+  const rules: string[] = []
+  const root = blocks[0]?.el?.parentElement
+  for (const el of root?.querySelectorAll('[data-pv-apart]') ?? [])
+    el.removeAttribute('data-pv-apart')
+  const apart = new Set(slices.flatMap(({ hides = [] }) => hides))
+  for (const block of apart) {
+    const el = blocks[block].el
+    if (!el) continue
+    el.dataset.pvApart = String(block)
+    rules.push(`.pv-content.pv-table-${block} > [data-pv-apart="${block}"]{visibility:visible;}`)
+  }
+  if (rules.length > 0) rules.unshift('.pv-content.pv-table > *{visibility:hidden;}')
+  slices.forEach(({ hides = [] }, i) => {
+    for (const block of hides)
+      rules.push(
+        `.pv-page[data-pv-page="${i}"] .pv-content:not(.pv-table) > [data-pv-apart="${block}"]{visibility:hidden;}`,
+      )
+  })
+  return rules.join('\n')
+}
+
 export function leadLeakCss(blocks: BlockBox[], slices: PageSlice[]): string {
   const rules: string[] = []
   const pinCarrier = '[data-pin-page],[data-pv-hoist]'
@@ -714,9 +748,10 @@ export function leadLeakCss(blocks: BlockBox[], slices: PageSlice[]): string {
     // a table cut at a row seam: the seam allowance keeps the collapsed border
     // whole and with it the next row's glyph tops; hide that row's cell
     // contents (its borders and fills stay for the seam)
-    for (const b of blocks) {
+    for (const [bi, b] of blocks.entries()) {
       if (!b.tableRows || !b.el || b.top >= slice.end - 0.5 || b.top + b.height <= slice.end + 0.5)
         continue
+      if (slice.hides?.includes(bi)) continue
       // slice.end came from these same row heights: the nearest row top matches
       // exactly or the cut is mid-row
       let y = b.top
