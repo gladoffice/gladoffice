@@ -4,6 +4,7 @@
 // imports in flight finish, so its clock measures the render, not the module's first transform,
 // which a loaded machine stretches past any wait (the reds at load 30-50 in builds 36 and 37).
 import { vi } from 'vitest'
+import { PATIENCE } from './patient-waits'
 
 const waitFor = vi.waitFor
 vi.waitFor = (async (...args: Parameters<typeof waitFor>) => {
@@ -13,9 +14,9 @@ vi.waitFor = (async (...args: Parameters<typeof waitFor>) => {
 
 vi.mock('@testing-library/svelte', async (original) => {
   const library = await original<typeof import('@testing-library/svelte')>()
-  const settled = (async (...args: Parameters<typeof library.waitFor>) => {
+  const settled = (async (...[callback, options]: Parameters<typeof library.waitFor>) => {
     await vi.dynamicImportSettled()
-    return library.waitFor(...args)
+    return library.waitFor(callback, { timeout: PATIENCE, ...options })
   }) as typeof library.waitFor
   return { ...library, waitFor: settled }
 })
