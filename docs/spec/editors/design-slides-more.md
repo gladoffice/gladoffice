@@ -139,8 +139,9 @@ Two fields PowerPoint decks need most, both optional and absent by default
   exports and the HTML export place the text alike. The text panel shows Top, Middle
   and Bottom next to the horizontal alignment while the box has a fixed height.
 - `Page.hidden?: boolean`: the slide stays in the deck and the editor but is skipped
-  when presenting and in every export below. The slide rail dims it and its menu has
-  Hide slide / Show slide.
+  when presenting and in every export below. The slide rail, and the page strip of
+  a website or a design, dims it and strikes its number through (`a hidden page's number is
+struck in the page strip`, `components/panels/rail.test.ts`); its menu has Hide slide / Show slide.
 - **Hidden slides in exports:** PDF, pictures, SVG, Word, handouts, HTML and video take the
   shown slides only (`shownPages`, `export/print.ts`, one list for the Export dialog,
   `exportAs`, Batch convert, the CLI and MCP); a deck whose slides are all hidden exports them
