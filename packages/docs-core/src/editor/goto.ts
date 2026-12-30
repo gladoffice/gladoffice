@@ -6,6 +6,7 @@
  * read from the ProseMirror doc; page / section / line targets need the last
  * pagination pass (`PageLayout`), which App feeds through a ref.
  */
+import { bookmarkRanges } from './bookmarks'
 import type { SectionInfo } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
@@ -49,6 +50,10 @@ export interface PageLayout {
 
 /** structural targets in document order (bookmarks carry their name as label) */
 export function listGoToItems(doc: PmNode, target: GoToTarget, styles?: HeadingStyles): GoToItem[] {
+  if (target === 'bookmark')
+    return [...bookmarkRanges(doc)].flatMap(([label, { pos }]) =>
+      label.startsWith('_') ? [] : [{ pos, label }],
+    )
   if (target === 'heading')
     return collectHeadings(doc, styles).map(({ pos, text }) => ({ pos, label: text.slice(0, 60) }))
   const items: GoToItem[] = []
@@ -66,11 +71,6 @@ export function listGoToItems(doc: PmNode, target: GoToTarget, styles?: HeadingS
         if (node.type.name === 'docNoteRef' && node.attrs.kind === target)
           items.push({ pos, label: String(node.attrs.num ?? '') })
         return true
-      case 'bookmark': {
-        const names = node.attrs?.bookmarks as string[] | null | undefined
-        if (Array.isArray(names)) for (const name of names) items.push({ pos, label: name })
-        return true
-      }
       case 'comment': {
         if (!node.isText) return true
         for (const mark of node.marks) {

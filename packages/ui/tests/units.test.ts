@@ -22,6 +22,7 @@ it('characters and lines show as Word writes them in Chinese, Japanese and Korea
 
 it('a field that can switch units keeps a typed character or line value in its unit', () => {
   expect(parseUnitChoice('2 字符', 'pt', ['ch'])).toEqual({ value: 2, unit: 'ch' })
+  expect(parseUnitChoice('２，５ 字', 'pt', ['ch'])).toEqual({ value: 2.5, unit: 'ch' })
   expect(parseUnitChoice('1line', 'pt', ['line'])).toEqual({ value: 1, unit: 'line' })
   expect(parseUnitChoice('12pt', 'line', ['pt'])).toEqual({ value: 12, unit: 'pt' })
   expect(parseUnitChoice('0.5cm', 'pt', ['ch'])?.unit).toBe('pt')

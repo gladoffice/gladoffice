@@ -81,7 +81,7 @@ export function selectedSizeMixed(
   return mixed
 }
 
-function defaultParagraphStyle(styles: Map<string, StyleInfo> | undefined) {
+export function defaultParagraphStyle(styles: Map<string, StyleInfo> | undefined) {
   return (
     [...(styles?.values() ?? [])].find((style) => style.type === 'paragraph' && style.isDefault) ??
     styles?.get('Normal')

@@ -14,7 +14,21 @@ const sdtKey = ({ sdt }: Run): unknown =>
   sdt ? [sdt.key, sdt.pr, sdt.endPr ?? null, sdt.text, sdt.parent ?? null] : null
 
 export function normalizedRuns(runs: Run[]): unknown[] {
-  return mergeRuns(runs).map((r) =>
+  const merged = mergeRuns(runs)
+  // Word may close nested or overlapping ranges in either order at one position.
+  for (let i = 0; i < merged.length; i++) {
+    if (!merged[i]!.rangeMark?.bookmark) continue
+    let j = i + 1
+    while (merged[j]?.rangeMark?.bookmark) j++
+    if (j > i + 1)
+      merged.splice(
+        i,
+        j - i,
+        ...merged.slice(i, j).sort((a, b) => a.rangeMark!.name.localeCompare(b.rangeMark!.name)),
+      )
+    i = j - 1
+  }
+  return merged.map((r) =>
     // a picture/rule run's rPr-derived display fields do not survive the image
     // node round trip; its identity is the fragment plus the raw rPr it re-emits
     r.text === '' && r.image
@@ -108,10 +122,8 @@ export function normalizedFormat(format: ParaFormat | undefined): unknown {
     format.wordWrap ?? null,
     format.overflowPunct ?? null,
     format.emptyRunSizeHalfPoints ?? null,
-    // set in characters or lines, never by the parser: an edit even where the twips are the same
-    format.indentChars || format.spacingLines
-      ? JSON.stringify([format.indentChars, format.spacingLines])
-      : null,
+    format.indentChars ? JSON.stringify(format.indentChars) : null,
+    format.spacingLines ? JSON.stringify(format.spacingLines) : null,
   ]
   // a format with only display-only fields (borderReset...) saves as none: the editor
   // hands back no format for it, which must not read as an edit

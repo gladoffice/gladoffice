@@ -143,14 +143,17 @@ describe('docStyleCss grid object rules', () => {
   })
 
   it('in-flow picture, chart and display equation blocks take the document paragraph spacing', () => {
-    const sel =
-      '.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart, .doc-protected-formula):not(.doc-img-float)'
-    expect(docStyleCss(parsedWith(null))).toContain(
-      `${sel} { margin-top:0.0pt;margin-bottom:0.0pt }`,
-    )
-    expect(docStyleCss(parsedWith(null, { spaceAfterTwips: 160 }))).toContain(
-      `${sel} { margin-top:0.0pt;margin-bottom:8.0pt }`,
-    )
+    for (const sel of [
+      '.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart):not(.doc-img-float)',
+      '.doc-page .doc-protected-formula',
+    ]) {
+      expect(docStyleCss(parsedWith(null))).toContain(
+        `${sel} { margin-top:0.0pt;margin-bottom:0.0pt }`,
+      )
+      expect(docStyleCss(parsedWith(null, { spaceAfterTwips: 160 }))).toContain(
+        `${sel} { margin-top:0.0pt;margin-bottom:8.0pt }`,
+      )
+    }
   })
 
   it('raised and lowered runs never lift their line', () => {

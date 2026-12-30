@@ -309,7 +309,13 @@ export function runSpanSpecs(
     if (styles.length) attrs.style = styles.join(';')
     out.push(['img', attrs])
   }
-  return run.del || run.vanish || run.noteRef?.hidden ? [leftOutSpec(!run.del, out)] : out
+  // hidden or shown with the view, as the marks of the text are (styles.css, .rev-display-*)
+  const drawn: DomSpec[] = run.del
+    ? [['span', { class: 'doc-left-out doc-del', ...NOT_EXPORTED }, ...out]]
+    : run.vanish || run.noteRef?.hidden
+      ? [leftOutSpec(true, out)]
+      : out
+  return run.ins ? [['span', { class: 'doc-ins' }, ...drawn]] : drawn
 }
 
 export function textSpanSpec(

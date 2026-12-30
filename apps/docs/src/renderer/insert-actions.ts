@@ -359,9 +359,9 @@ export function supportsInsert(editor: Editor, feature: InsertFeature): boolean 
   if (feature === 'link') return !!marks.link
   if (feature === 'crossRef') return !!marks.refField
   if (feature === 'field') return !!marks.instrField
-  const attribute = feature === 'bookmark' ? 'bookmarks' : 'dropCap'
+  if (feature === 'bookmark') return !!nodes.docParagraph?.spec.attrs?.bookmarks
   const cursor = editor.state.selection.$from
   for (let depth = cursor.depth; depth > 0; depth--)
-    if (attribute in cursor.node(depth).attrs) return true
+    if ('dropCap' in cursor.node(depth).attrs) return true
   return false
 }

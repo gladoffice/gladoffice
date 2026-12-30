@@ -23,6 +23,7 @@ import { TableHandle } from './table-handle'
 import { TrackChangesExtension } from './revisions'
 import {
   BoldMark,
+  BookmarkMark,
   CommentMark,
   DelMark,
   InsMark,
@@ -271,6 +272,7 @@ export const editorExtensions = withHtmlInertAttributes([
   RprChangeMark,
   TextStyleMark,
   FormatOffClearExtension,
+  BookmarkMark,
   CommentMark,
   InsMark,
   DelMark,

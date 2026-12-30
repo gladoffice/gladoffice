@@ -11,9 +11,17 @@ import { keptOf, keptOfLink } from './run-kept'
 
 export function runsToInline(runs: Run[]): PmNode[] {
   const nodes: PmNode[] = []
+  const names = new Set<string>()
   for (const run of runs) {
+    if (run.rangeMark?.bookmark) {
+      const { name, end } = run.rangeMark
+      if (end) names.delete(name)
+      else names.add(name)
+      continue
+    }
     // an atom keeps what stands around it; its own look is in its attributes
     const marks = runMarks(run)
+    if (names.size) marks.push({ type: 'bookmark', attrs: { names: [...names] } })
     const wrappers = marks.filter((m) => WRAPPER_MARKS.has(m.type))
     const around = wrappers.length ? { marks: wrappers } : {}
     if (run.math) {
@@ -139,7 +147,7 @@ export function runsToInline(runs: Run[]): PmNode[] {
 }
 
 /** the marks that stand around an atom (equation, picture, note reference…), not its look */
-export const WRAPPER_MARKS = new Set(['link', 'ins', 'del', 'comment', 'inlineSdt'])
+export const WRAPPER_MARKS = new Set(['link', 'ins', 'del', 'comment', 'bookmark', 'inlineSdt'])
 
 const isRuleNode = (n: PmNode): boolean => n.type === 'docInlineImage' && !!n.attrs?.rule
 

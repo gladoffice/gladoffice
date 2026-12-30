@@ -127,8 +127,9 @@ MathML Core, with Word's look where Core leaves a choice:
   (`formulaDisplay.sizeHalfPoints`, set when the file is read). A display equation the
   editor inserted is drawn at 12 pt until the document is read again (then at Normal's size).
 - Delimiters (`m:d`) stretch unless `m:grow` is off; a bracket typed in a run does not.
-- A display equation is laid out as a paragraph line, as in Word: it takes the document's
-  paragraph spacing, like a picture, and has no chip box (border or padding) around it; its
+- A display equation is laid out as a paragraph line, as in Word: it takes the line height
+  and spacing of its own `w:spacing`, else of its paragraph style, else of the document
+  (`display equations take the spacing of their paragraph and its style`), and has no chip box (border or padding) around it; its
   hover and selection frames are outlines, which take no room. Each equation of the
   paragraph has a line of its own, at least as high as a line of the document's text and
   higher when the equation is (`every display equation has at least a line of text to

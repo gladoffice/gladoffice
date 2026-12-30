@@ -109,6 +109,9 @@ text-box editor is active, and both helper and UI retain their read-only guards.
 Chart values are read as Settings › Region writes numbers (shell.md, Numbers in chart
 tables), whatever the UI language. A value that is no number keeps the dialog open, which
 says how many there are.
+In an editor with paragraph bookmarks, selecting a block still allows opening
+Bookmark to manage names. Add asks for a cursor in a paragraph if either end
+of the selection is outside paragraph text (docs-source-roundtrip.md, Bookmarks stay paired).
 Bookmark names follow Word: a letter of any script (or an
 underscore) first, then letters, marks, digits or underscores.
 

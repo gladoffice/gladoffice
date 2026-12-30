@@ -266,6 +266,9 @@ function setTargets(content: JSONContent[], links: Set<unknown>, blocks: Block[]
       ? bookmarkNamesOf(sources.get(attrs.docxIndex) ?? '')
       : attrs
     const names = [...(bookmarks ?? []), ...(hiddenBookmarks ?? [])]
+    for (const child of node.content ?? [])
+      for (const mark of child.marks ?? [])
+        if (mark.type === 'bookmark') names.push(...mark.attrs!.names)
     waiting.push(...names.filter((name) => links.delete(`#${name}`)))
     // a bookmark that stands between blocks belongs to the next one
     if (!waiting.length || (attrs.kept && !node.content)) continue

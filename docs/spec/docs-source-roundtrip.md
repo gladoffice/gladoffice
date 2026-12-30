@@ -250,7 +250,7 @@ rules those cases hold:
   stays before the control. Enter at the very start of a list item (in a cell or not) puts
   an empty item of the same list before it, as Word does, and the item keeps its place. With cell paragraphs removed or joined, the others go back in their places
   with their controls; a control left without a paragraph goes, and the removed
-  paragraph's bookmarks, comment markers and drawings go to the paragraph it was joined to
+  paragraph's bookmarks follow their surviving words. Comment markers and drawings go to the paragraph it was joined to
   (the one before it, else the one after). A paragraph moved or copied into a cell is written
   between the cell's own, with the content control and binding it came in; of a control over
   several paragraphs only their text comes. A control that came in makes up for none that a row
@@ -382,7 +382,7 @@ one; an unedited paragraph costs nothing.
 keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
 - **Deleted text goes, and what stood unseen inside it** (a proofing mark, an object the reader
   does not know). The ends of a range and the parts of a field begun in another paragraph stay,
-  as their other end is elsewhere, and so does a picture the text does not show (a header's logo). A bookmark goes when the document no longer has it. Known limit (decision 2026-12-26): a bookmark hangs on its paragraph or run, not on a position of the text, so after joining or splitting paragraphs, or moving words, it can stand on the wrong half, lose its end or stay behind. A comment
+  as their other end is elsewhere, and so does a picture the text does not show (a header's logo). A bookmark goes when the document no longer has it. A comment
   stays at the place of its text until it is deleted or its text stands in another paragraph.
 - **New content** goes in place of the text it replaces, or beside the text it was typed at. Text
   joins a run of the same look that holds nothing but text, tabs and breaks, and letters of a
@@ -617,20 +617,34 @@ bookmark that ends between rows keeps its place or goes whole`, and starts, and 
   - `a deleted horizontal rule is gone from its cell`
   - `a nested table deleted beside one without rows, which is not shown, is gone`
   - `a bookmark that starts or ends in a deleted nested table keeps both its ends`
-- **Bookmarks stay paired.** A paragraph or table-cell paragraph written again after
-  typing keeps the bookmark starts and ends it had, with their ids: the starts after its
-  properties, the ends at its end, so a bookmark that ends in another paragraph stays
-  paired and Word's own (`_GoBack`, `_Toc…`, `_Ref…`) stay. Markers between a rewritten
-  cell's paragraphs open the paragraph after them; those after its last paragraph end it.
-  A bookmark the user removed is not written; one added to
-  the paragraph is written there with a new id (found by the real-file round trip,
-  `tools/roundtrip`, 2026-12-04). Limits until Beta's strict writer keeps markers in place: a
-  bookmark over part of a rewritten paragraph covers the whole paragraph (a `REF` to it shows
-  the paragraph); a bookmark whose start went loses its end in a later paragraph too, and one
-  whose end went ends where it starts (`a deleted paragraph that starts a bookmark takes its end in a
-later one along`, `cell-rebuilt-save.test.ts`); the paragraphs of a content control are not covered. A bookmark added in a table
-  cell is saved there, a row written again keeps its bookmarks with new ids, and a reply to a
-  comment in a cell takes the comment's own range. Acceptance (`apps/docs/tests/bookmark-roundtrip.test.ts`):
+- **Bookmarks stay paired.** A bookmark over part of a paragraph or several paragraphs
+  travels with the text of its first and last paragraphs, including in cells and editable
+  header and footer lines. REF reads the whole range. Save keeps its original id and
+  writes one pair around the surviving text. A point, a whole or empty paragraph and
+  positions inside fields, controls or links keep their paragraph anchors. Note marks,
+  plain-text notes and Paste link sources keep their own handling. Markers between cell
+  paragraphs stay with the next paragraph, trailing ends with the last.
+  Insert › Bookmark encloses selected words, even across paragraphs. A caret or a whole
+  paragraph uses the paragraph anchor. If either end lies outside paragraph text,
+  the dialog asks for a cursor in a paragraph. Typing over a whole bookmarked paragraph keeps
+  its names, as does leaving it empty. Replacing a bookmarked part removes its name.
+  Acceptance (`apps/docs/tests/bookmark-ranges.test.ts`):
+  - `a heading typed anew keeps its hidden bookmark`
+  - `a bookmark set on selected words is saved round them`
+  - `with a table selected, Add Bookmark asks for a cursor in a paragraph`
+  - `typing over a bookmarked word removes the bookmark with the word`
+  - `insertBookmark with text bookmarks those words`
+  - `bold on a line keeps the bookmarks inside it at their words`
+  - `typing in, before and after a bookmark over a part of a line keeps its ends`
+  - `typing in the first, a middle and the last paragraph of a bookmark over three paragraphs changes nothing else of the file`
+  - `a join of the last two paragraphs of a bookmark keeps its end at its word`
+  - `Reject All and Undo give a bookmark over a part of a line its ends back`
+  - `REF to a part of a line shows that part, and Go To leads there`
+  - `a cut word takes its bookmark along, a copy leaves it`
+  - `an unedited document with overlapping and nested bookmarks saves byte-identical`
+  - `in a table cell, a header and a footnote a bookmark over a word stays at the word when the line is made bold`
+
+  Paragraph anchors (`apps/docs/tests/bookmark-roundtrip.test.ts`):
   - `typing into a paragraph keeps the bookmark around its text`
   - `typing into the first paragraph of a bookmark over two paragraphs leaves it paired`
   - `typing into the last paragraph of a bookmark over two paragraphs leaves it paired`
@@ -642,9 +656,10 @@ later one along`, `cell-rebuilt-save.test.ts`); the paragraphs of a content cont
   - `a bookmark taken from a table cell is not written back`
   - `a row written again keeps its bookmarks, with ids of their own`
   - `Enter in a bookmarked cell paragraph keeps one bookmark, with its text`
-  - with Track Changes on, where the new empty paragraph alone holds it: `Enter before a bookmarked
+  - with Track Changes on: `Enter before a bookmarked
 paragraph keeps the bookmark in the saved file` (`apps/docs/tests/tracked-rest.test.ts`)
   - `a reply to a comment over two paragraphs of a cell gets its own range`
+
 - **What stands around an atom stays.** An equation, picture, note reference, index entry,
   phonetic guide or line break in a paragraph keeps the tracked change (a move too), comment,
   content control and link around it, in an unedited paragraph and an edited one. Accept,
@@ -690,19 +705,22 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `goes with the whole paragraph when that is deleted`
   - `outlives Reject All of what was tracked around it`
   - `reaches a paragraph restyled in the same session`
-- **Bookmarks and comment ends stay in a join.** A paragraph joined to the one before keeps the
-  bookmarks and comment ends of both, as Word, so that a cross-reference to it still leads there;
-  deleted whole, or empty, it takes its own along (`apps/docs/tests/bookmark-join.test.ts`).
-  In Word a bookmark is a position in the text; the editor knows only its paragraph. So after a
-  join, Enter leaves all of them with one half, and a cross-reference to the second leads to the
-  first; Undo sets them apart. In a table cell each stays at its text, as the cell's writer keeps
-  the file's own. In the body, headers, footers and notes, a bookmark that loses its end
-  in a join ends where it starts. An end without its start goes.
-  - `joining header lines closes a bookmark at its surviving start`
+- **Bookmarks and comment ends stay in a join.** Joining or splitting a paragraph puts
+  its names on the text they enclosed, including in a cell and with Track Changes.
+  An empty paragraph passes its names to the joined paragraph. Comment ends keep
+  their paragraph anchors. In plain-text notes a lost end closes at its start.
+  Acceptance (`apps/docs/tests/bookmark-join.test.ts`):
+  - `after a join and Enter each half has its own bookmark again, and a REF to the second shows the second`
+  - `Enter inside a bookmarked paragraph leaves one bookmark over both halves, in the file too, and Go To lists it once`
+  - `Backspace at the start of the next line gives the bookmark back as it was`
+  - `a tracked join and a tracked split: Accept All and Reject All keep each bookmark once, on its words`
+  - `Undo and Redo of joins, splits, cuts and pastes keep each bookmark on its words`
+  - `joining header lines keeps a bookmark around both words`
   - `joining footnote paragraphs closes a bookmark at its surviving start`
   - `keep each bookmark exactly once in any order of joins, splits, Undo and Redo`
   - `the second half of a split paragraph joined to the end of a section writes them once`
   - `in a table cell each keep their bookmark at its text, also after Enter`
+  - `in a table cell keep the bookmarks where the cell writer puts them, in any order of joins, splits, Undo and Redo`
   - `keep the bookmarks of both, by Backspace, Delete or a deleted selection`
   - `leave a bookmark with the part of its text that a drag takes elsewhere`
 - **Fields and comment ranges stay** (owner decision, 2026-12-08; the round trip found them
@@ -873,9 +891,7 @@ merge field, the bookmark's name for a REF, nothing for any other. The label is 
   result side by side stay two.
 - **A copy into another document** brings the field by a token (docs-native-clipboard.md).
 - **Limits.** A result put in takes the format of the text beside it, not the one of the field's
-  code; bold over the whole paragraph does not reach an empty field. A header draws no label. A
-  field with a result pasted right against a copy of itself becomes one field with it, its text
-  kept.
+  code; bold over the whole paragraph does not reach an empty field. A header draws no label.
 
 Tests: `apps/docs/tests/empty-fields.test.ts` (each edit with and without Track Changes, and random
 series of edits), `own-copy-paste.test.ts` (`Docs copy and paste twice of a

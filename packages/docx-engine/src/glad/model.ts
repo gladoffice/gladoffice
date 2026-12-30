@@ -6,7 +6,7 @@ import type { Diagram } from '@gladoffice/diagram-core'
 import type { CharIndents } from '../types'
 import type { Locks } from './control-locks'
 import type { DocumentPass } from './document-pass'
-import type { SpacingLines } from './para-units'
+import type { SpacingLines } from './line-units'
 
 /** An inline content control: its properties as written and the text it held. */
 export interface InlineSdt {
@@ -95,6 +95,10 @@ declare module '../types' {
 
   interface StyleDisplay {
     /** w:beforeLines / w:afterLines of the style (zeros kept); resolved per paragraph */
+    spacingLines?: SpacingLines
+  }
+
+  interface DocDefaults {
     spacingLines?: SpacingLines
   }
 
@@ -218,6 +222,8 @@ declare module '../types' {
     heldBoxes?: number[]
     /** the paragraphs a cell of a nested table had before it was typed in, for their pictures */
     typedOver?: TableParagraph[]
+    /** typed in with its changes recorded: `richParas` is what it holds, each with its `source` */
+    typedRuns?: true
     /** Opened paragraphs contributing text to each line, in reading order after a join. */
     lineSources?: number[][]
     /** what the cell is written with after its properties; without it that is generated */

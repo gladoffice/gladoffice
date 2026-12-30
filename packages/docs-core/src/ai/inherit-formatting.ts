@@ -267,7 +267,9 @@ export function withoutHeldMarks(node: PmNode): PmNode {
             : value,
         ]),
     )
-  const marks = node.marks?.filter((m) => m.type !== 'comment' && !REVISION_MARKS.has(m.type))
+  const marks = node.marks?.filter(
+    (m) => m.type !== 'comment' && m.type !== 'bookmark' && !REVISION_MARKS.has(m.type),
+  )
   const content = node.content?.filter((child) => !child.marks?.some((m) => m.type === 'del'))
   return {
     ...node,

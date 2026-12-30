@@ -26,7 +26,26 @@ it('a display equation is drawn at its m:jc alignment', async () => {
     content: blocksToPmDoc(parsed.blocks) as never,
   })
   const blocks = [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-protected-formula')]
-  expect(blocks.map((b) => b.style.textAlign)).toEqual(['left', '', 'right'])
+  expect(blocks.map((b) => b.style.textAlign)).toEqual(['left', 'center', 'right'])
+  editor.destroy()
+})
+
+it("a display equation has its paragraph's own line height and spacing", async () => {
+  const pPr =
+    '<w:pPr><w:spacing w:beforeAutospacing="1" w:after="480" w:line="360" w:lineRule="exact"/><w:contextualSpacing w:val="0"/></w:pPr>'
+  const parsed = await parseDocx(
+    await buildDocx({ bodyXml: mathPara().replace('<w:p>', `<w:p>${pPr}`) }),
+  )
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+    content: blocksToPmDoc(parsed.blocks) as never,
+  })
+  const { style, classList } = editor.view.dom.querySelector<HTMLElement>('.doc-protected-formula')!
+  expect(style.lineHeight).toBe('18pt')
+  expect(style.marginTop).toContain('14')
+  expect(style.marginBottom).toContain('24')
+  expect([...classList]).toEqual(expect.arrayContaining(['doc-lh-fixed', 'ctx-sp-off']))
   editor.destroy()
 })
 

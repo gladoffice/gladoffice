@@ -29,7 +29,7 @@ export const MORE_OP_INFO = {
   },
   insertBookmark: {
     name: 'insertBookmark',
-    keys: ['name'],
+    keys: ['name', 'text', 'occurrence'],
     target: 'required',
   },
   updateFields: {

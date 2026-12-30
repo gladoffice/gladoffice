@@ -30,7 +30,7 @@ import { replaceEquations } from '../equation'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
 import { cellAsRejected, mergeRuns } from './generated-blocks'
-import { cellTexts, isTypedIn, withoutPictures } from './pm-table-model'
+import { cellTexts, isTypedIn, markedText, withoutPictures } from './pm-table-model'
 import { normalizedFormat, normalizedRuns } from './signatures'
 
 type Attrs = NonNullable<PmNode['attrs']>
@@ -450,6 +450,22 @@ function nestedTextsDiff(
     return patchableCells(row).map((cell, c): CellTextsPatch | null => {
       const originalCell = origRow[c]
       if (!originalCell || cell.vMerge === 'continue') return null
+      if (cell.typedRuns) {
+        const opened = originalCell.richParas ?? []
+        const isPlaced = cell.richParas!.length === opened.length
+        const paras = cell.richParas!.map((p, i): CellParaPatch =>
+          isPlaced && p.source === i && markedText(p) === markedText(opened[i]!)
+            ? null
+            : {
+                runs: p.runs,
+                source: p.source,
+                marks: { ins: p.paraMarkIns ?? null, del: p.paraMarkDel ?? null },
+              },
+        )
+        if (paras.every((p) => p === null)) return null
+        changed = true
+        return paras
+      }
       const text = JSON.stringify(cell.paras)
       const richTexts = parsedCellParaTexts(originalCell)
       const plain = cell.richParas ? originalCell.paras : cellTexts(originalCell)

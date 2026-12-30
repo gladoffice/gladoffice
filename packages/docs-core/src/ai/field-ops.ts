@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { liveMatches } from './doc-utils'
+import { addBookmark, bookmarkRanges, userBookmarks } from '../editor/bookmarks'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { Op, OpResult, RunEnv, Target, TopBlock } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
@@ -49,6 +51,7 @@ const NO_INHERIT = new Set([
   'instrField',
   'refField',
   'comment',
+  'bookmark',
   'ins',
   'del',
   'link',
@@ -162,50 +165,19 @@ export function evaluateIf(args: string): string | undefined {
   return hit ? yes : no
 }
 
-export interface BookmarkHit {
-  node: PmNode
-  pos: number
-}
-
-export function bookmarkNames(node: PmNode, attr: 'bookmarks' | 'hiddenBookmarks'): string[] {
-  const value = node.attrs?.[attr]
-  return Array.isArray(value) ? (value as string[]) : []
-}
-
-function findBookmark(doc: PmNode, name: string): BookmarkHit | null {
-  let hit: BookmarkHit | null = null
-  doc.descendants((node, pos) => {
-    if (hit) return false
-    if (
-      bookmarkNames(node, 'bookmarks').includes(name) ||
-      bookmarkNames(node, 'hiddenBookmarks').includes(name)
-    ) {
-      hit = { node, pos }
-      return false
-    }
-    return true
-  })
-  return hit
-}
-
-export function userBookmarks(doc: PmNode): string[] {
-  const names: string[] = []
-  doc.descendants((node) => {
-    names.push(...bookmarkNames(node, 'bookmarks'))
-    return true
-  })
-  return names
-}
-
 /** bookmark text as shown, minus deleted runs and REF results that point back at `excludeRef` (a REF inside its own bookmark would otherwise grow on every refresh) */
-function liveTextOf(node: PmNode, excludeRef?: string): string {
+function liveTextOf(doc: PmNode, excludeRef: string): string | undefined {
+  const range = bookmarkRanges(doc).get(excludeRef)
+  if (!range) return
+  const node = range.inline ? doc.cut(range.from, range.to) : doc.nodeAt(range.pos)!
   let out = ''
   let inSeq = false
   let done = false
   // a user bookmark on a caption ends after its first visible SEQ (generateParagraphXml), so
   // Word's REF shows "Table 1"; Word's own _Toc/_Ref bookmarks enclose the whole paragraph
-  const caption = excludeRef !== undefined && bookmarkNames(node, 'bookmarks').includes(excludeRef)
+  const caption = node.attrs.bookmarks?.includes(excludeRef)
   node.descendants((child) => {
+    if (child.isTextblock && out) out += ' '
     if (done || !child.isText) return !done
     const seq =
       caption &&
@@ -221,9 +193,7 @@ function liveTextOf(node: PmNode, excludeRef?: string): string {
     }
     inSeq = seq
     const skip = child.marks.some(
-      (m) =>
-        m.type.name === 'del' ||
-        (excludeRef !== undefined && m.type.name === 'refField' && m.attrs.name === excludeRef),
+      (m) => m.type.name === 'del' || (m.type.name === 'refField' && m.attrs.name === excludeRef),
     )
     if (!skip) out += child.text ?? ''
     return true
@@ -288,8 +258,8 @@ function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined
     const name = tokens(args)[0]
     if (!name || name.startsWith('\\'))
       throw new Error(`insertField: ${type} needs a bookmark name in args`)
-    const target = findBookmark(doc, name)
-    if (!target) {
+    const target = liveTextOf(doc, name)
+    if (target === undefined) {
       const known = userBookmarks(doc)
       throw new Error(
         `insertField: no bookmark named "${name}"${known.length ? `; bookmarks in the document: ${known.slice(0, 20).join(', ')}` : '; the document has no bookmarks (insertBookmark adds one)'}`,
@@ -297,7 +267,7 @@ function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined
     }
     if (type === 'PAGEREF') return { instr, result: given ?? '1', dirty: true }
     const plainRef = plainRefSwitches(args.replace(REF_HEAD_RE, ''))
-    const text = given ?? (liveTextOf(target.node, name).trim() || name)
+    const text = given ?? (target.trim() || name)
     return plainRef
       ? { instr, result: text, dirty: false, refName: name }
       : { instr, result: text, dirty: true }
@@ -378,12 +348,20 @@ function runInsertBookmark(op: Op, env: RunEnv): OpResult {
   const { tr } = env
   const name = String(op.name)
   const b = singleTextBlock(op, env, 'insertBookmark')
-  if (findBookmark(tr.doc, name))
+  if (bookmarkRanges(tr.doc).has(name))
     throw new Error(`insertBookmark: bookmark "${name}" already exists`)
-  tr.setNodeMarkup(b.pos, undefined, {
-    ...b.node.attrs,
-    bookmarks: [...bookmarkNames(b.node, 'bookmarks'), name],
-  })
+  const at = b.pos + 1
+  if (typeof op.text === 'string') {
+    const hits = liveMatches(b.node, op.text)
+    if (hits.length > 1 && op.occurrence === undefined)
+      throw new Error(`insertBookmark: set occurrence (1-${hits.length}) to choose one match`)
+    const hit = hits[Number(op.occurrence ?? 1) - 1]
+    if (!hit || hit.from < 0)
+      throw new Error(
+        'insertBookmark: check the exact text and occurrence in the target paragraph and choose plain text',
+      )
+    addBookmark(tr, at + hit.from, at + hit.to, name)
+  } else addBookmark(tr, at, at + b.node.content.size, name)
   markChanged(tr, b.pos, env.ctx)
   return { op: 'insertBookmark', matched: 1, changed: 1, skippedProtected: 0, detail: name }
 }
@@ -485,12 +463,12 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
         }
         continue
       }
-      const target = findBookmark(tr.doc, name)
-      if (!target) {
+      const target = liveTextOf(tr.doc, name)
+      if (target === undefined) {
         missing++
         continue
       }
-      rewrite(run, liveTextOf(target.node, name).trim() || run.text, false)
+      rewrite(run, target.trim() || run.text, false)
       recomputed++
       continue
     }
@@ -543,9 +521,9 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
 
 export const FIELD_OP_SIGNATURES: Record<string, string> = {
   insertField:
-    '{ op: "insertField", target, type: "SEQ"|"REF"|"PAGEREF"|"DATE"|"TIME"|"MERGEFIELD"|"IF"|"PAGE"|"NUMPAGES"|"AUTHOR"|..., args?: string, result?: string, position?: "start"|"end", afterText?: string }  // insert a Word field into exactly one paragraph, at its end unless position or afterText says otherwise; args is the instruction after the keyword ({ SEQ Figure \\* ARABIC } = type "SEQ", args "Figure \\* ARABIC"). Computed here: SEQ (visible fields with that identifier so far + 1), REF/PAGEREF (the bookmarked paragraph; insertBookmark creates one), DATE/TIME (now, \\@ picture), MERGEFIELD («Name»), IF with literal operands; PAGE/NUMPAGES show "1"; anything else needs result, the text shown until Word updates it. Fields only Word can compute are marked dirty and refresh when the file opens in Word',
+    '{ op: "insertField", target, type: "SEQ"|"REF"|"PAGEREF"|"DATE"|"TIME"|"MERGEFIELD"|"IF"|"PAGE"|"NUMPAGES"|"AUTHOR"|..., args?: string, result?: string, position?: "start"|"end", afterText?: string }  // insert a Word field into exactly one paragraph, at its end unless position or afterText says otherwise; args is the instruction after the keyword ({ SEQ Figure \\* ARABIC } = type "SEQ", args "Figure \\* ARABIC"). Computed here: SEQ (visible fields with that identifier so far + 1), REF/PAGEREF (the bookmarked text; insertBookmark creates one), DATE/TIME (now, \\@ picture), MERGEFIELD («Name»), IF with literal operands; PAGE/NUMPAGES show "1"; anything else needs result, the text shown until Word updates it. Fields only Word can compute are marked dirty and refresh when the file opens in Word',
   insertBookmark:
-    '{ op: "insertBookmark", target, name }  // bookmark exactly one paragraph (name: letters, digits, underscore, up to 40 characters, unique) so REF / PAGEREF fields can point at it',
+    '{ op: "insertBookmark", target, name, text?, occurrence? }  // bookmark one paragraph or exact text in it (choose a 1-based occurrence for repeated text) (name: letters, digits, underscore, up to 40 characters, unique) so REF / PAGEREF fields can point at it',
   updateFields:
     '{ op: "updateFields", scope?: "all"|"SEQ"|"REF"|"DATE" }  // recompute the inline fields the editor can: SEQ numbering in document order, REF results from their bookmarks, DATE/TIME to now; with scope "all" every other field (PAGE, NUMPAGES, AUTHOR...) is marked dirty so Word recomputes it on open. For an existing table of contents use the editor tool update_toc',
 }
@@ -581,6 +559,13 @@ export const FIELD_OP_RUNS: Record<string, MoreOpRun> = {
       if (shape) return shape
       if (typeof op.name !== 'string' || !BOOKMARK_NAME.test(op.name))
         return `${where}: name must start with a letter or underscore and use only letters, digits and underscores (max 40)`
+      if (op.text !== undefined && (typeof op.text !== 'string' || !op.text))
+        return `${where}: text must be a non-empty string`
+      if (
+        op.occurrence !== undefined &&
+        (!op.text || !Number.isInteger(op.occurrence) || Number(op.occurrence) < 1)
+      )
+        return `${where}: give text and a positive integer occurrence`
       return null
     },
     apply: runInsertBookmark,

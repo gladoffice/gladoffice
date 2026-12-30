@@ -32,7 +32,7 @@ import {
   quarterTurnInsetPx,
   quarterTurnMarginCss,
 } from '../image-rotation'
-import type { DomSpec } from './block-attrs'
+import { lineDecls, spaceDecls, type DomSpec } from './block-attrs'
 import { strayLineCss, strayTabCss, anchorLineSpec } from './list-numbering'
 import {
   pictureFilterCss,
@@ -723,18 +723,20 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     }
   }
   if ((formulaDisplay as FormulaDisplay | null)?.tokens?.length) {
+    const formula = formulaDisplay as FormulaDisplay
+    const { align } = formula
     attrs.class += ' doc-protected-formula'
-    if ((formulaDisplay as FormulaDisplay).mathml) attrs.class += ' doc-protected-formula-display'
-    // m:oMathParaPr/m:jc: Word draws a left- or right-justified display equation there
-    const align = (formulaDisplay as FormulaDisplay).align
-    if (align === 'left' || align === 'right')
-      attrs.style = `${attrs.style ? `${attrs.style};` : ''}text-align:${align}`
-    return [
-      'div',
-      attrs,
-      moveHandleSpec(t('editorMoveEquation')),
-      renderFormulaSpec(formulaDisplay as FormulaDisplay),
-    ]
+    if (formula.mathml) attrs.class += ' doc-protected-formula-display'
+    const own = (node.attrs.anchorLine ?? {}) as Record<string, unknown>
+    const [line, space] = [lineDecls(own), spaceDecls(own)]
+    const styles = [...line.styles, ...space.styles]
+    for (const name of [...line.classes, ...space.classes]) attrs.class += ` ${name}`
+    // m:oMathParaPr/m:jc: Word draws a left- or right-justified display equation there,
+    // and any other in the centre, whatever the paragraph's style says
+    if (align === 'left' || align === 'right') styles.push(`text-align:${align}`)
+    else if (formula.mathml) styles.push('text-align:center')
+    if (styles.length) attrs.style = styles.join(';')
+    return ['div', attrs, moveHandleSpec(t('editorMoveEquation')), renderFormulaSpec(formula)]
   }
   // SmartArt with a precomputed drawing part: absolutely positioned shapes
   // (picture fills, solid fills, centered texts) at Word's resolved geometry.

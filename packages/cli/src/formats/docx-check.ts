@@ -328,6 +328,8 @@ function checkRefs(parsed: Block[], at: (docxIndex: number) => number, issues: I
   for (const b of parsed) {
     for (const name of b.bookmarks ?? []) bookmarks.add(name)
     for (const name of b.hiddenBookmarks ?? []) bookmarks.add(name)
+    for (const { rangeMark } of b.runs ?? [])
+      if (rangeMark?.bookmark && !rangeMark.end) bookmarks.add(rangeMark.name)
     // a passthrough block (a SEQ caption) keeps its bookmarks in its original XML only
     for (const m of b.originalXml?.matchAll(/<w:bookmarkStart\b[^>]*\bw:name="([^"]+)"/g) ?? [])
       bookmarks.add(unescapeAttr(m[1]!))

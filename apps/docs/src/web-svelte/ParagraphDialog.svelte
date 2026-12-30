@@ -17,6 +17,8 @@
     type ParagraphDraft,
     type ParagraphField,
   } from '../renderer/paragraph-dialog-model'
+  import { normalSizeOf } from '@gladoffice/docs-core/editor/para-units'
+  import { lineUnitTwips } from '@gladoffice/docx-engine'
   import { convertUnit, type Unit } from '@gladoffice/ui/units'
   import { pickSpecial, type SpecialIndent } from '../renderer/components/paragraph-special-indent'
   import {
@@ -33,7 +35,9 @@
     editor,
     onClose,
     styles,
+    docDefaults,
     pageWidth = 12240,
+    docGrid,
     lang,
     canEdit = true,
     returnFocus,
@@ -85,7 +89,10 @@
   ] as const
   function apply() {
     if (!session.valid()) return
-    applyParagraphDraft(session.target, draft, touched)
+    applyParagraphDraft(session.target, draft, touched, {
+      normalHalfPoints: styles && normalSizeOf({ styles, docDefaults }),
+      lineTwips: lineUnitTwips(docGrid),
+    })
     onClose()
   }
   function setLinePt(pt: number) {

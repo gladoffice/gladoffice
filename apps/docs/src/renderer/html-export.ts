@@ -674,9 +674,15 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
     return
   }
   // the bookmarks starting here, for the links to them
+  const targets = walk.targets.get(el.dataset.idx ?? '') ?? []
+  const inline = targets.length
+    ? Array.from(el.querySelectorAll<HTMLElement>('[data-bookmark-names]')).flatMap((span) =>
+        span.dataset.bookmarkNames!.split(' '),
+      )
+    : []
   const names = [
     ...[...joined, el].flatMap((each) => each.dataset.bookmarks?.split(' ') ?? []),
-    ...(walk.targets.get(el.dataset.idx ?? '') ?? []),
+    ...targets.filter((name) => !inline.includes(name)),
   ].filter((name) => !walk.ids.has(name) && walk.ids.add(name))
   const ids = names.map((name) => `<span id="${escapeMarkup(name)}"></span>`).join('')
   // a code block is <pre><code>, as HTML marks one up

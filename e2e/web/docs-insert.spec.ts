@@ -8,6 +8,7 @@ import {
 } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+import { caretKey } from './helpers/keyboard'
 async function openInsert(page: Page, extra: Partial<BuildDocxOptions> = {}) {
   await fallbackFileApis(page)
   await page.goto('/')
@@ -118,4 +119,24 @@ test('Docs Insert removes page numbers without removing header and footer text',
   expect(parsed.footerHasPageNumber).toBe(false)
   expect(parsed.headerParas?.[0]?.runs[0]?.bold).toBe(true)
   expect(parsed.footerParas?.[0]?.runs[0]?.bold).toBe(true)
+})
+
+test('Docs Bookmark on a selected word is saved round that word', async ({ page }, info) => {
+  const { frame, content, button } = await openInsert(page)
+  await page.keyboard.press(caretKey('ControlOrMeta+Home'))
+  for (let i = 0; i < 'Insert '.length; i++) await page.keyboard.press('ArrowRight')
+  for (let i = 0; i < 'target'.length; i++) await page.keyboard.press('Shift+ArrowRight')
+  await expect
+    .poll(() => content.evaluate((el) => el.ownerDocument.getSelection()!.toString()))
+    .toBe('target')
+  await button('Bookmark').click()
+  const bookmarks = frame.getByRole('dialog', { name: 'Bookmark', exact: true })
+  await bookmarks.getByRole('textbox').fill('Middle')
+  await bookmarks.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(bookmarks.locator('.bookmark-name')).toHaveText('Middle')
+  await bookmarks.getByRole('button', { name: 'Close', exact: true }).last().click()
+  const saved = await saveDownload(page, info, 'bookmark-word.docx')
+  const xml = strFromU8(unzipSync(saved.bytes)['word/document.xml']!)
+  const text = xml.replace(/<w:bookmark(Start|End)[^>]*>/g, '[$1]').replace(/<[^>]+>/g, '')
+  expect(text).toContain('Insert [Start]target[End] paragraph')
 })

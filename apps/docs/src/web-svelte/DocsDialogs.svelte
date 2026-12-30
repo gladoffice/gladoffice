@@ -226,7 +226,9 @@
         vm.formatState.editable &&
         vm.formatDialogOwner === vm.doc?.parsed}
       styles={vm.ribbonStyles}
+      docDefaults={vm.doc.parsed.docDefaults}
       pageWidth={vm.section?.pageWidth}
+      docGrid={vm.section?.docGrid}
       onClose={() => vm.setShowParaDialog(false)}
       {lang}
     />{/if}{/if}{#if vm.doc && vm.tableDialog === 'properties'}{#if need(docsDialogs.tableProperties) && TablePropertiesDialog}<TablePropertiesDialog

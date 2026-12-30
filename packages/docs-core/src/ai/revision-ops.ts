@@ -38,6 +38,7 @@ export interface RevisionEntry {
   change?: string
   from: number
   to: number
+  nested?: RevisionRange['nested']
 }
 
 export interface RevisionSelector {
@@ -137,6 +138,7 @@ function paragraphFormatChange(doc: PmNode, r: RevisionRange): string | undefine
 
 /** the text of a change, with ¶ for each paragraph mark it takes in */
 function textOf(doc: PmNode, r: RevisionRange): string {
+  if (r.nested) return r.nested.text.replace(/\s+/g, ' ').trim()
   let text = ''
   doc.nodesBetween(r.from, r.to, (node, pos) => {
     if (!node.isTextblock) return true
@@ -159,7 +161,13 @@ function entriesOf(doc: PmNode, revisions: RevisionRange[]): RevisionEntry[] {
     doc,
     revisions.map((r) => ({
       ...r,
-      key: [r.kind, r.author, r.date, doc.textBetween(r.from, r.to, '\n', ' ')].join('|'),
+      key: [
+        r.kind,
+        r.author,
+        r.date,
+        doc.textBetween(r.from, r.to, '\n', ' '),
+        ...(r.nested ? [r.nested.name, r.nested.text] : []),
+      ].join('|'),
     })),
   )
   return revisions.map((r, i) => {
@@ -181,6 +189,7 @@ function entriesOf(doc: PmNode, revisions: RevisionRange[]): RevisionEntry[] {
       ...(change ? { change } : {}),
       from: r.from,
       to: r.to,
+      ...(r.nested ? { nested: r.nested } : {}),
     }
   })
 }
@@ -291,10 +300,9 @@ export function selectRevisions(
       error: `no tracked change matches ${asked || 'the selector'}; ${describePending(all)}`,
     }
   }
-  const places = new Set(withWholeSplits(doc, entries).map(({ kind, from }) => `${kind} ${from}`))
-  return {
-    entries: all.filter((_, i) => places.has(`${revisions[i]!.kind} ${revisions[i]!.from}`)),
-  }
+  const placeOf = ({ kind, from, nested }: RevisionRange) => [kind, from, nested?.index].join(' ')
+  const places = new Set(withWholeSplits(doc, entries).map(placeOf))
+  return { entries: all.filter((_, i) => places.has(placeOf(revisions[i]!))) }
 }
 
 /** accept or reject the selected changes in one transaction, last position first; gives those settled */
@@ -319,6 +327,7 @@ export function applyRevisionSelection(
       kind: e.kind,
       author: e.author,
       ...(e.date ? { date: e.date } : {}),
+      ...(e.nested ? { nested: e.nested } : {}),
     })),
     mode,
     !!sel.all,

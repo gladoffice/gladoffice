@@ -173,6 +173,18 @@ export const LinkMark = Mark.create({
   },
 })
 
+export const BookmarkMark = Mark.create({
+  name: 'bookmark',
+  inclusive: false,
+  addAttributes() {
+    return { names: { default: [], rendered: false } }
+  },
+  renderHTML({ mark }) {
+    const names = mark.attrs.names.join(' ')
+    return ['span', { 'data-bookmark-names': names, 'data-bookmarks': names }, 0]
+  },
+})
+
 /**
  * Word comment range: rendered as a highlighted span carrying its comment ids
  * (space-separated), so the comments panel can jump to it. `inclusive: false`

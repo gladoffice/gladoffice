@@ -43,7 +43,7 @@ Explicitly selecting or entering the displayed value applies it to every selecte
 paragraph, even when it matches the active paragraph or the user changed it and
 then restored it. Untouched fields and individual pagination flags stay unchanged.
 
-### Indents in characters, spacing in lines (Beta; owner 2026-12-05)
+### Indents in characters, spacing in lines (decision 2026-12-05)
 
 CJK documents say "first line 2 characters" and "1 line before": `w:ind`
 `w:leftChars`, `w:rightChars`, `w:firstLineChars`, `w:hangingChars` and `w:spacing`
@@ -72,6 +72,9 @@ keeps them as such on open, edit and save:
   by side. An op sizes the twips the way the parser does: a first-line character is
   the first run's size (else Normal's), a left or right one Normal's, a line the
   section's grid pitch; the hosts pass Normal's size and the grid.
+  `w:leftChars` says where the first line starts, `w:left` where the others do: a hanging
+  indent in characters beside a left one in points is written in points, as Word leaves
+  `w:left` out of account beside `w:hangingChars`.
 - **Dialog and ops.** The Paragraph dialog's indent fields can switch between the
   length unit and characters, the spacing fields between pt and lines. The unit is
   written in the field like any other unit, with the one CJK exception (shell.md,
@@ -91,6 +94,9 @@ Acceptance criteria (test names):
 - `an edit in points cancels the character unit it replaces`
 - `an edit in characters and lines writes them next to their twips twins`
 - `an unedited paragraph keeps every character and line attribute byte for byte`
+- `the left edge in characters leaves out the hanging indent, which the twips count in`
+- `a word typed in a paragraph with units of its own, its style and the defaults changes nothing else`
+- `an indent in characters set with Track Changes is rejected to the old one`
 - `setParagraphFormat in characters and lines saves w:firstLineChars and w:beforeLines`
 - `a later edit in points replaces the characters`
 - `characters set where the twips are the same already are saved`
@@ -101,6 +107,8 @@ Acceptance criteria (test names):
 - `an op in characters and lines sizes the paragraph with Normal and the section grid`
 - `the Paragraph dialog sets spacing in lines and shows it in lines again`
 - `the Paragraph dialog sets indents in characters and shows them in characters again`
+- `a cell, a new outline level and a tracked change keep the characters and lines beside the edit`
+- `a zero that takes away the units of a style stays with an edit of another side`
 - `characters and lines show as Word writes them in Chinese, Japanese and Korean only`
 
 Each dialog captures the active editor and selection when opened. A changed

@@ -3144,8 +3144,8 @@ th.cell-rev-del {
 /* balloon mode (print view, All Markup): deletions and format-change chrome move
    to margin balloons and leave the text flow (Word's balloon view); insertions
    stay inline. Collapsed paragraphs are fully deleted ones whose mark is also
-   deleted — Word shows no trace of them in the body. */
-.rev-balloon .doc-del,
+   deleted — Word shows no trace of them in the body. Kept blocks have no balloons. */
+.rev-balloon .doc-del:not(.doc-left-out),
 .rev-balloon .doc-para-del-collapse {
   display: none;
 }

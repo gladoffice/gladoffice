@@ -6,7 +6,7 @@ import { closeHistory } from '@tiptap/pm/history'
 import { alignAttrFor, effectiveBidi } from '@gladoffice/docs-core/editor/direction'
 import type { Op } from '@gladoffice/docs-core/ai/ops'
 import { runUiOps } from '@gladoffice/docs-core/ai/ui-ops'
-import type { ParaUnits } from '@gladoffice/docs-core/editor/para-units'
+import { unitAttrs, type ParaUnits, type UnitScale } from '@gladoffice/docs-core/editor/para-units'
 import { activeParaAttrs } from './style-actions'
 import {
   lineSpacingAttrs,
@@ -118,6 +118,7 @@ export function applyParagraphDraft(
   editor: Editor,
   draft: ParagraphDraft,
   touched: ReadonlySet<ParagraphField>,
+  scale?: UnitScale,
 ): boolean {
   if (editor.isDestroyed || !editor.isEditable) return false
   // The draft shows the active paragraph; only the fields the user touched apply to
@@ -125,24 +126,27 @@ export function applyParagraphDraft(
   const changed = (key: ParagraphField) => touched.has(key)
   const attrs: Record<string, unknown> = {}
   if (changed('line')) Object.assign(attrs, lineSpacingAttrs(draft.line))
-  // a field in characters or lines goes through setParagraphFormat, which resolves and records them
-  const inLines: Record<string, string> = {}
+  const lengths: Parameters<typeof unitAttrs>[1] = {}
+  const hundredths = (value: number) => Math.round(value * 100)
   for (const key of ['indentLeft', 'indentRight'] as const) {
     if (!changed(key)) continue
     const chars = draft.chars[key]
-    if (chars !== undefined) inLines[key] = `${chars}ch`
-    else attrs[key] = draft[key]
+    lengths[key] = chars === undefined ? undefined : { chars: hundredths(chars) }
+    if (chars === undefined) attrs[key] = draft[key]
   }
   if (changed('special')) {
     const chars = draft.chars.special
-    if (chars !== undefined && draft.special.special !== 'none')
-      inLines.indentFirstLine = `${draft.special.special === 'hanging' ? -chars : chars}ch`
-    else attrs.indentFirstLine = firstLineFromSpecial(draft.special)
+    const inChars = chars !== undefined && draft.special.special !== 'none'
+    lengths.indentFirstLine = inChars
+      ? { chars: hundredths(draft.special.special === 'hanging' ? -chars : chars) }
+      : undefined
+    if (!inChars) attrs.indentFirstLine = firstLineFromSpecial(draft.special)
   }
   for (const key of ['spaceBefore', 'spaceAfter'] as const) {
     if (!changed(key)) continue
-    if (draft.spaceUnits[key] === 'line') inLines[key] = `${draft[key]}line`
-    else attrs[key] = Math.round(draft[key] * 20)
+    const inLines = draft.spaceUnits[key] === 'line'
+    lengths[key] = inLines ? { lines: hundredths(draft[key]) } : undefined
+    if (!inLines) attrs[key] = Math.round(draft[key] * 20)
   }
   for (const key of FLAG_KEYS) if (changed(key)) attrs[key] = draft.flags[key]
   const targets = new Map<number, { pos: number; attrs: Record<string, unknown>; image: boolean }>()
@@ -160,16 +164,19 @@ export function applyParagraphDraft(
   const ops: Op[] = []
   for (const target of targets.values()) {
     const range = { from: target.pos + (target.image ? 0 : 1), to: target.pos + 1 }
+    const units =
+      target.image || !Object.keys(lengths).length
+        ? {}
+        : unitAttrs(editor.state.doc.nodeAt(target.pos)!, lengths, scale)
     const own = changed('align')
       ? {
           ...attrs,
+          ...units,
           align: alignAttrFor(draft.align, target.image ? false : effectiveBidi(target.attrs)),
         }
-      : attrs
+      : { ...attrs, ...units }
     if (Object.keys(own).length)
       ops.push({ op: 'setParagraphAttrs', target: { range }, attrs: own })
-    if (!target.image && Object.keys(inLines).length)
-      ops.push({ op: 'setParagraphFormat', target: { range }, ...inLines })
     if (!target.image && changed('outline'))
       ops.push({ op: 'setOutlineLevel', target: { range }, level: draft.outline })
   }

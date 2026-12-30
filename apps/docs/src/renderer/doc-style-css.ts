@@ -691,17 +691,17 @@ export function docStyleCss(parsed: ParsedDocFull): string {
       `margin-bottom:${cssGridSpacingPt(afterPt)}`,
       `line-height:${lh ?? cssGridLineBase()}`,
     ]
+    const spaceDecls = blockDecls.slice(0, 2).join(';')
     rules.push(`${blockSel} { ${blockDecls.join(';')} }`)
     // a picture, chart or display equation paragraph spaces like any paragraph; the static
     // 8pt chip margin put every in-flow picture 8pt too low in documents whose default
     // after-spacing is 0 (their strut and line-height stay untouched)
     rules.push(
-      `.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart, .doc-protected-formula):not(.doc-img-float) { ${blockDecls.slice(0, 2).join(';')} }`,
-    )
-    // so do the paragraph an inline text box sits in (the next paragraph overlapped it)
-    // and the text of a paragraph beside its side-wrapped box (its own line)
-    rules.push(
-      `.doc-page .doc-protected-textboxes:not(.doc-protected-floating):not(.doc-protected-wrapside), .doc-page .doc-protected-wrapside > .doc-textbox-stray { ${blockDecls.slice(0, 2).join(';')} }`,
+      `.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart):not(.doc-img-float) { ${spaceDecls} }`,
+      // no stronger than a [data-style] rule: an equation has its paragraph style's spacing
+      `.doc-page .doc-protected-formula { ${spaceDecls} }`,
+      // the paragraph an inline text box sits in, and the text beside a side-wrapped box
+      `.doc-page .doc-protected-textboxes:not(.doc-protected-floating):not(.doc-protected-wrapside), .doc-page .doc-protected-wrapside > .doc-textbox-stray { ${spaceDecls} }`,
     )
     // default-level auto collapses to 0 between two list items like the direct/
     // per-style variants; scoped to unstyled items (styled ones resolve their

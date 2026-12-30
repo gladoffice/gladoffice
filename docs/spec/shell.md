@@ -4769,7 +4769,7 @@ the Inter Latin slice, once, before their CSS`.
   value is written with its unit in text. The symbols are the same in every UI language and
   are never translated: pt, px, cm, mm, in, pi, em, °, %, s, ms, × (a label that only
   repeated the unit, such as "Size (pt)", drops it). The one exception is Docs' characters
-  and lines (owner decision, 2026-12-10): `ch` and `line` in every language but Chinese,
+  and lines (decision 2026-12-10): `ch` and `line` in every language but Chinese,
   Japanese and Korean, which show the words Word's Paragraph dialog uses there (the
   character and line words of Simplified and Traditional Chinese, Japanese and Korean); one
   table holds them (`CJK_LABELS` and `unitLabel` in `packages/ui/src/units.ts`), so a

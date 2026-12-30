@@ -56,7 +56,14 @@ import {
   type CellParaFormat,
 } from './glad/cell'
 import { soundFormat } from './glad/format-values'
-import { charIndentAttrs, sameSpacing, withKeptUnits } from './glad/para-units'
+import {
+  charIndentsXml,
+  sameChars,
+  sameSpacing,
+  spacingLinesXml,
+  withKeptUnits,
+  withZeroUnits,
+} from './glad/line-units'
 import { editedParagraph, withoutSymbolFont } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
@@ -1807,11 +1814,10 @@ interface PPrChild {
 /** w:spacing element for a ParaFormat ('' when nothing is set) — shared by body and table-cell paragraphs */
 function paraSpacingXml(format: ParaFormat): string {
   const attrs: string[] = []
-  if (format.spaceBefore && format.spaceBefore > 0) {
-    attrs.push(`w:before="${Math.round(format.spaceBefore)}"`)
+  // a side set to no lines writes its zero, or the twips of a style would win
+  if (format.spaceBefore ? format.spaceBefore > 0 : format.spacingLines?.before === 0) {
+    attrs.push(`w:before="${Math.round(format.spaceBefore ?? 0)}"`)
   }
-  const lines = format.spacingLines
-  if (lines?.before !== undefined) attrs.push(`w:beforeLines="${Math.round(lines.before)}"`)
   // explicit "0" must be written back: a bare literal would not override a
   // style-chain autospacing (Word resolves the attributes independently)
   if (format.spaceBeforeAuto !== undefined)
@@ -1820,9 +1826,9 @@ function paraSpacingXml(format: ParaFormat): string {
   if (format.spaceAfter !== undefined && format.spaceAfter >= 0) {
     attrs.push(`w:after="${Math.round(format.spaceAfter)}"`)
   }
-  if (lines?.after !== undefined) attrs.push(`w:afterLines="${Math.round(lines.after)}"`)
   if (format.spaceAfterAuto !== undefined)
     attrs.push(`w:afterAutospacing="${format.spaceAfterAuto ? 1 : 0}"`)
+  attrs.push(...spacingLinesXml(format.spacingLines))
   if ((format.lineRule === 'exact' || format.lineRule === 'atLeast') && format.lineRawTwips) {
     // Exact/at-least line height: write the twips back verbatim (previously only auto was
     // recognized, so edited paragraphs lost their line spacing)
@@ -1890,14 +1896,14 @@ function formatPPrChildren(format: ParaFormat | undefined): PPrChild[] {
   // a character-unit special indent rides along its twips twin (Word writes
   // both; the *Chars attribute wins and rescales with the first run's size —
   // CJK "first line: 2 characters", issue #1892)
-  if (format.charIndents?.firstLine)
-    indAttrs.push(`w:firstLineChars="${Math.round(format.charIndents.firstLine)}"`)
+  const chars = { ...format.charIndents, ...format.indentChars }
+  indAttrs.push(...charIndentsXml(chars))
+  if (chars.firstLine) indAttrs.push(`w:firstLineChars="${Math.round(chars.firstLine)}"`)
   if (format.indentFirstLine !== undefined) {
     if (format.indentFirstLine >= 0)
       indAttrs.push(`w:firstLine="${Math.round(format.indentFirstLine)}"`)
     else indAttrs.push(`w:hanging="${Math.round(-format.indentFirstLine)}"`)
   }
-  indAttrs.push(...charIndentAttrs(format.indentChars))
   if (indAttrs.length > 0) out.push({ name: 'w:ind', xml: `<w:ind ${indAttrs.join(' ')}/>` })
   if (format.align) {
     let jc: string = format.align === 'justify' ? 'both' : format.align
@@ -2260,16 +2266,12 @@ function pprGroupUnchanged(
       return rawAlign === f.align
     }
     case 'w:spacing':
-      // set in lines by this edit, also where the twips come out the same
-      if (f.spacingLines) return false
-      // laid out with line values (possibly from the style alone): unchanged twips mean
-      // an unedited group, whatever twins the raw bytes carry
-      if (original?.linesInForce && sameSpacing(original, f)) return true
-      return rawSpacingUnchanged(raw, f)
+      return original?.linesInForce || f.spacingLines
+        ? sameSpacing(f, original)
+        : rawSpacingUnchanged(raw, f)
     case 'w:ind':
-      if (f.indentChars) return false
       if (original !== undefined) {
-        if (sameIndent(original, f)) return true
+        if (sameIndent(original, f)) return sameChars(f, original)
         // laid out with character-unit indents (possibly from the style alone, with no
         // raw w:ind at all): the edit must rebuild so the cancel attributes get written
         if (original.charIndents) return false
@@ -2436,7 +2438,7 @@ export function mergeCellParaFormat(
     ),
   )
   if (viaMerge.size > 0) out = mergePPrFormat(out, format, original, viaMerge) || '<w:pPr></w:pPr>'
-  const fresh = formatPPrChildren(format)
+  const fresh = formatPPrChildren(withKeptUnits(format, original))
   for (const tag of ['w:spacing', 'w:ind']) {
     if (!tags.has(tag)) continue
     const rebuilt = new Set(
@@ -2454,16 +2456,16 @@ export function mergePPrFormat(
   /** restrict the managed groups (others keep their raw bytes whatever the format says) */
   onlyTags?: ReadonlySet<string>,
 ): string {
+  format = withKeptUnits(format, original)
   const open = /^<w:pPr(?: [^>]*)?>/.exec(rawPPr)?.[0]
-  const units = format && withKeptUnits(format, original)
-  const fresh = formatPPrChildren(units)
+  const fresh = formatPPrChildren(format)
   // an indent edit on a paragraph laid out with character-unit indents: the
   // twips-only rebuild also cancels the components the edit drops
   // (`w:firstLineChars="0"`…), or Word — and this parser — would keep
   // resolving the character indent over the new value; components the new
   // format still carries are re-emitted (with their *Chars attribute) instead
   if (original?.charIndents && !sameIndent(original, format ?? {})) {
-    const cancel = charIndentCancelAttrs(original.charIndents, { charIndents: units?.indentChars })
+    const cancel = charIndentCancelAttrs(original.charIndents, format)
     if (cancel.length > 0) {
       const at = fresh.findIndex((c) => c.name === 'w:ind')
       const xml =
@@ -2483,6 +2485,9 @@ export function mergePPrFormat(
     return sorted.length > 0 ? `<w:pPr>${sorted.map((c) => c.xml).join('')}</w:pPr>` : ''
   }
   const inner = rawPPr.slice(open.length, rawPPr.length - '</w:pPr>'.length)
+  for (const child of fresh)
+    if (original && (child.name === 'w:spacing' || child.name === 'w:ind'))
+      child.xml = withZeroUnits(child.xml, firstElement(rawPPr, child.name))
   // build set of managed tags for this format (base + conditional)
   const managedTags = new Set(FORMAT_MANAGED_TAGS)
   if (format?.tabStops !== undefined) managedTags.add('w:tabs')
@@ -2845,12 +2850,13 @@ function bookmarksXml(
 ): { starts: string; ends: string } {
   if (names.length === 0) return { starts: '', ends: '' }
   // The field already writes its own bookmark around the number that REF should display.
-  const fieldBookmarks = mathTypeFieldBookmarkNames(runs)
+  const inRuns = mathTypeFieldBookmarkNames(runs)
+  for (const { rangeMark } of runs ?? []) if (rangeMark) inRuns.add(rangeMark.name)
   // the bookmark spans the paragraph's text: a REF field to an empty bookmark shows nothing in Word
   let starts = ''
   let ends = ''
   for (const name of names) {
-    if (fieldBookmarks.has(name)) continue
+    if (inRuns.has(name)) continue
     const id = ctx ? (ctx.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq) : ''
     const named = ` w:name="${escapeXmlAttr(name)}"`
     starts += `<w:bookmarkStart w:id="${id}"${named}/>`

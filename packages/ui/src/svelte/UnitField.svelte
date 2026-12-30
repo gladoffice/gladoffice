@@ -41,7 +41,7 @@
     lang?: string
     /** units a typed value may switch the field to (Docs' characters and lines) */
     switchTo?: readonly Unit[]
-    /** a value typed in one of `switchTo`, in that unit */
+    /** a value typed in one of `switchTo`, or in the field's unit when it was switched */
     onSwitch?: (value: number, unit: Unit) => void
     /** the value in `unit`; null shows an empty field (no value, or a mixed selection) */
     value: number | null
@@ -112,8 +112,10 @@
     const raw = take()
     if (raw === null || raw.trim() === shown) return
     if (raw.trim() === '' && allowEmpty) return onCommit(null)
-    const typed = unit ? parseUnitChoice(raw, unit, switchTo) : null
-    if (typed && typed.unit !== unit) return onSwitch?.(typed.value, typed.unit)
+    if (unit && onSwitch) {
+      const choice = parseUnitChoice(raw, unit, switchTo)
+      if (choice && choice.unit !== unit) return onSwitch(choice.value, choice.unit)
+    }
     const n = parseUnitValue(raw, unit)
     if (n === null) restore()
     else onCommit(clamp(n))

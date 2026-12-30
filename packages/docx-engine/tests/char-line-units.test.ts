@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { mergePPrFormat, parseDocx } from '../src/index'
+import { mergePPrFormat, parseDocx, type ParaFormat } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
 // docs/spec/docs-format-dialogs-ui.md, Indents in characters, spacing in lines
 
 const para = (pPr: string) => `<w:p><w:pPr>${pPr}</w:pPr><w:r><w:t>body</w:t></w:r></w:p>`
+
+/** as the editor hands a paragraph back: its values, without what the file said in characters */
+const edited = (format: ParaFormat | undefined): ParaFormat => ({
+  ...format,
+  charIndents: undefined,
+})
 
 async function blocks(bodyXml: string, sectPrExtra?: string) {
   return (await parseDocx(await buildDocx({ bodyXml, sectPrExtra }))).blocks
@@ -58,10 +64,10 @@ describe('spacing in lines from the style chain', () => {
 
   it('an edit keeps an unchanged style line value and cancels a changed one', async () => {
     const [b] = await styledBlocks(styled('Body'))
-    expect(mergePPrFormat(b.rawPPr!, { ...b.format, align: 'center' }, b.format)).not.toContain(
-      'Lines',
-    )
-    const out = mergePPrFormat(b.rawPPr!, { ...b.format, spaceAfter: 0 }, b.format)
+    expect(
+      mergePPrFormat(b.rawPPr!, { ...edited(b.format), align: 'center' }, b.format),
+    ).not.toContain('Lines')
+    const out = mergePPrFormat(b.rawPPr!, { ...edited(b.format), spaceAfter: 0 }, b.format)
     expect(out).toContain('w:beforeLines="100"')
     expect(out).toContain('w:afterLines="0"')
     const [r] = await styledBlocks(`<w:p>${out}<w:r><w:t>body</w:t></w:r></w:p>`)
@@ -77,10 +83,10 @@ describe('a paragraph in characters and lines keeps its units through an edit', 
   it('a paragraph indented in characters keeps w:firstLineChars through an edit and a save', async () => {
     const [b] = await blocks(`<w:p>${pPr}<w:r><w:t>body</w:t></w:r></w:p>`)
     expect(mergePPrFormat(b.rawPPr!, b.format, b.format)).toBe(pPr)
-    const aligned = mergePPrFormat(b.rawPPr!, { ...b.format, align: 'center' }, b.format)
+    const aligned = mergePPrFormat(b.rawPPr!, { ...edited(b.format), align: 'center' }, b.format)
     expect(aligned).toContain('w:firstLineChars="200"')
     expect(aligned).toContain('w:beforeLines="50"')
-    const right = mergePPrFormat(b.rawPPr!, { ...b.format, indentRight: 0 }, b.format)
+    const right = mergePPrFormat(b.rawPPr!, { ...edited(b.format), indentRight: 0 }, b.format)
     expect(right).toContain('w:firstLineChars="200"')
     expect(right).toContain('w:leftChars="100"')
     expect(right).toContain('w:rightChars="0"')
@@ -89,7 +95,7 @@ describe('a paragraph in characters and lines keeps its units through an edit', 
 
   it('an edit in points cancels the character unit it replaces', async () => {
     const [b] = await blocks(`<w:p>${pPr}<w:r><w:t>body</w:t></w:r></w:p>`)
-    const out = mergePPrFormat(b.rawPPr!, { ...b.format, indentFirstLine: 720 }, b.format)
+    const out = mergePPrFormat(b.rawPPr!, { ...edited(b.format), indentFirstLine: 720 }, b.format)
     expect(out).toContain('w:firstLine="720"')
     expect(out).toContain('w:firstLineChars="0"')
     const reparsed = await blocks(`<w:p>${out}<w:r><w:t>body</w:t></w:r></w:p>`)
@@ -101,7 +107,7 @@ describe('a paragraph in characters and lines keeps its units through an edit', 
     const out = mergePPrFormat(
       b.rawPPr!,
       {
-        ...b.format,
+        ...edited(b.format),
         indentFirstLine: 720,
         indentChars: { firstLine: 300 },
         spaceAfter: 480,

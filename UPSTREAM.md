@@ -533,6 +533,10 @@ grows only its table`).
 
 ### docx-engine
 
+- `src/parse.ts`, `src/parse-props.ts`, `src/types.ts`, `src/generate.ts`: carry partial and
+  multi-paragraph bookmarks as run boundaries so edits keep their text and original ids.
+  Test: apps/docs/tests/bookmark-ranges.test.ts.
+
 - `src/parse.ts`, `src/glad/link-atoms.ts`, `src/glad/model.ts`, `src/glad/notes.ts`: resolve note
   links in their own part and carry picture click destinations to export.
   Test: packages/cli/tests/docx-html.test.ts.
@@ -596,11 +600,13 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`apps/docs/tests/table-trailing-paragraph.test.ts`, `apps/docs/tests/own-copy-paste.test.ts`),
   a `w:hAnsi` that stands alone kept (`apps/docs/tests/inline-kept.test.ts`), the direction of a
   paragraph in a cell (`apps/docs/tests/control-cell.test.ts`), one range around moved text that was changed since.
-- `src/parse.ts`, `src/parse-styles.ts`, `src/generate.ts`: indents in characters and spacing in lines
-  (`src/glad/para-units.ts`). Tests: `tests/char-line-units.test.ts`, `tests/char-unit-indents.test.ts`,
+- `src/parse.ts`, `src/parse-styles.ts`, `src/resolve-props.ts`, `src/generate.ts`: indents in characters and spacing in lines
+  (`src/glad/line-units.ts`). Tests: `tests/char-line-units.test.ts`, `tests/char-unit-indents.test.ts`,
   where an unchanged first line stays in characters.
 - `src/parse.ts`, `src/patch.ts`: SmartArt read as a tree, and written (`src/glad/diagram-parts.ts`).
   Test: `tests/smartart-outline.test.ts`.
+- `src/parse.ts`, `src/equation-number-fields.ts`: the MathType reader loads on use
+  (`src/glad/ole-equations.ts`). Test: `tests/glad/ole-equations.test.ts`.
 - `src/section.ts`: a section's tracked older copy is neither read nor changed; A4 is the page of a
   section without one. Test: `tests/sections.test.ts`.
 - `src/parse-sdt.ts`: a control nested in a control, and tracked tables in one. Test: `tests/sdt.test.ts`.

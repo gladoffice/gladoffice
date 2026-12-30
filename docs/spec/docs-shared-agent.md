@@ -105,8 +105,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   the table's section. Distribute Rows measures rendered rows and is not offered.
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
   with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
-  Azeri text (the run's `w:lang`, else the document's, in text boxes and headers too) keeps
-  its own i and ı. A line is read as a whole, so a word or a sentence that crosses runs of
+  Azeri text (the run's `w:lang`, else its character style's, its paragraph style's or the
+  document's, in text boxes and headers too) keeps its own i and ı
+  (`follows the language of a character or paragraph style of a Word file`). A line is read as a whole, so a word or a sentence that crosses runs of
   different formatting keeps its form (`reads a sentence across the runs it is in`). Notes,
   comments and bookmarks stay, and Track Changes records it:
   `keeps notes, comments, bookmarks and struck text, and with tracking can be rejected`
@@ -307,9 +308,11 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   `edit_comment rewrites a comment and resolve_comment reopen opens the thread again`;
   (`packages/cli/tests/docx-headless-tools.test.ts`):
   `editComment rewrites a comment and resolveComment reopens a thread`.
-- `insertBookmark {target, name}` (trial fix, 2026-12-11): the bookmark encloses its
-  target text, as Word's Insert › Bookmark over a selection does, because Word's REF
-  returns the enclosed text: the whole paragraph, or for a caption (a paragraph with a SEQ
+- `insertBookmark {target, name, text?, occurrence?}` encloses the exact text in one
+  target paragraph. Use a one-based occurrence to choose among repeated matches.
+  Acceptance in Docs and the CLI (`packages/cli/tests/docx-dialog-ops.test.ts`):
+  `insertBookmark with text bookmarks those words`. Without text, REF returns
+  the whole paragraph, or for a caption (a paragraph with a SEQ
   field) its label and number, as Word's own caption bookmarks do. The editor's REF result
   takes the same text. Until 2026-12-11 the bookmark was written empty, before the
   paragraph's text, and a cross-reference went blank when Word updated its fields. `docs
