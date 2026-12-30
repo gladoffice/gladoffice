@@ -498,7 +498,7 @@ page of its words`).
   `src/office-page.ts`: the file opens in the Docs editor on a page of a local Chrome,
   Chromium or Edge, and its `exportAs('pdf')` makes the bytes) goes through this exporter
   (`renderSheets`), so it writes bookmarks too.
-- Acceptance (`apps/docs/tests/docs-pdf-outline.test.ts`): `the outline nests the headings
+- Acceptance (`packages/pdf-text/tests/outline.test.ts`): `the outline nests the headings
 by level and points at where each starts`, `a document without headings gets no
 outline`; E2E `e2e/web/docs-pdf-outline.spec.ts` (`Export PDF writes bookmarks from the
 headings`, `Export PDF puts a bookmark and a link on the page that shows them`).

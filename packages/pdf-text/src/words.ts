@@ -348,6 +348,33 @@ function showsOnPage(
   return word.x < right && word.x + word.width > left && middle > top && middle < bottom
 }
 
+export const isWebLink = (url: string) => /^(https?|mailto):/i.test(url)
+
+export interface PageLink extends Rect {
+  url: string
+}
+
+/** The links a laid-out page shows, one rectangle per line box. */
+export function pageLinks(page: HTMLElement): PageLink[] {
+  const origin = page.getBoundingClientRect()
+  const links: PageLink[] = []
+  for (const anchor of page.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+    const url = anchor.getAttribute('href')?.trim() ?? ''
+    if (!url) continue
+    for (const rect of anchor.getClientRects()) {
+      if (!lineShows(anchor, rect, page)) continue
+      links.push({
+        url,
+        left: rect.left - origin.left,
+        top: rect.top - origin.top,
+        right: rect.right - origin.left,
+        bottom: rect.bottom - origin.top,
+      })
+    }
+  }
+  return links
+}
+
 /** Whether `page` shows `box`, a line of `element`, by the rule its words are read with. */
 export function lineShows(element: Element, box: DOMRect, page: Element): boolean {
   const view = element.ownerDocument.defaultView!

@@ -5,9 +5,10 @@
  * word is stretched or squeezed to the width the browser gave it, so the text sits where
  * the page picture had it.
  */
-import { type PDFDocument, type PDFFont, PDFHexString, type PDFName, type PDFPage } from 'pdf-lib'
+import { type PDFDocument, type PDFFont, PDFHexString, PDFName, type PDFPage } from 'pdf-lib'
 import type { Subsetter } from './subset'
-import type { FaceLoader, Word } from './words'
+import type { FaceLoader, PageLink, Word } from './words'
+import { pdfDestination, type PdfPlace } from './outline'
 import { embedShapedFont, type EncodedShape } from './shaped-font'
 
 /** An embedded face: the PDF font and where its baseline sits in a line box. */
@@ -232,22 +233,46 @@ export async function joinPdfs(parts: readonly Uint8Array[]): Promise<Uint8Array
   return out.save()
 }
 
-export function addPdfLink(page: PDFPage, url: string, rect: number[]): void {
-  let href: string
-  try {
-    href = new URL(url).href
-  } catch {
-    return
-  }
-  // URI actions need ASCII, and unmatched parentheses break PDF literal strings.
-  const hex = Array.from(href, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
+export function addPdfLink(page: PDFPage, target: string | PdfPlace, rect: number[]): void {
   const context = page.doc.context
   const annotation = context.obj({
     Type: 'Annot',
     Subtype: 'Link',
     Rect: rect,
     Border: [0, 0, 0],
-    A: { Type: 'Action', S: 'URI', URI: PDFHexString.of(hex) },
   })
+  if (typeof target === 'string') {
+    let href: string
+    try {
+      href = new URL(target).href
+    } catch {
+      return
+    }
+    // URI actions need ASCII, and unmatched parentheses break PDF literal strings.
+    const hex = Array.from(href, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
+    annotation.set(
+      PDFName.of('A'),
+      context.obj({ Type: 'Action', S: 'URI', URI: PDFHexString.of(hex) }),
+    )
+  } else annotation.set(PDFName.of('Dest'), pdfDestination(target))
   page.node.addAnnot(context.register(annotation))
+}
+
+export function addLinks(
+  page: PDFPage,
+  links: readonly PageLink[],
+  pxToPt: number,
+  resolve: (url: string) => string | PdfPlace | undefined = (url) => url,
+): void {
+  const height = page.getHeight()
+  for (const link of links) {
+    const target = resolve(link.url)
+    if (!target) continue
+    addPdfLink(page, target, [
+      link.left * pxToPt,
+      height - link.bottom * pxToPt,
+      link.right * pxToPt,
+      height - link.top * pxToPt,
+    ])
+  }
 }

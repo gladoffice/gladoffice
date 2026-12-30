@@ -501,7 +501,12 @@ text, so Marathi keeps its eyelash ra`). A character no embedded face
 words around an emoji as real text`). The chapters keep no legacy `background`
     attribute, so the page picture never fetches the picture it names (area review
     2026-12-17; acceptance `a picture named by a legacy background attribute is never
-fetched for Save As PDF`).
+fetched for Save As PDF`). The PDF opens with the book's nested contents as bookmarks.
+    Without contents, only a reflowable book with several chapters gets chapter bookmarks.
+    A missing fragment in the contents leads to the chapter start. Children of a missing
+    chapter move up a level. Links to chapters, anchors, web pages and email addresses
+    cover each visible line. A link without a destination stays plain text (E2E
+    `Save As PDF keeps the contents as bookmarks and the links between chapters and to the web`).
   - **DOCX**: each chapter a Heading 1 with its headings, paragraphs and pictures, through
     the repository's Word writer `@gladoffice/markdown-docx` (the book's HTML as Markdown,
     then Word; `@gladoffice/html2docx` needs a page laid out by the shell's html2docx frame,
