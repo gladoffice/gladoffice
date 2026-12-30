@@ -30,6 +30,7 @@ import {
   matchLoudness,
   normalize,
   peakOf,
+  quietStretches,
   removeSilence,
   reverse,
 } from './effects'
@@ -51,6 +52,7 @@ import { isSoundOp } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
 
+import { movedCurves, type TrackCurves } from './track-curves'
 import { AUDIO_OP_NAMES, type AudioOpName, OPS, type OpSpec, schemaOf } from './op-specs'
 
 // The agents' catalogue (audioOpCatalogBody) is `./ops-catalog`: re-exported here it would
@@ -612,7 +614,19 @@ function applyOne(state: State, op: AudioOp): string {
     case 'removeSilence': {
       const db = (op.thresholdDb as number | undefined) ?? -50
       const min = (op.minLength as number | undefined) ?? 0.5
-      return effect(state, op, 'removed silence from', (c, r) => removeSilence(c, r, db, min))
+      const { id, a, b } = rangeOf(state, op)
+      const { curves } = doc.track(id)
+      // the curves move by the stretches taken out, not by the range as one
+      const quiet = curves ? quietStretches(doc.renderTrack(id, a, b), rate, db, min) : []
+      const said = effect(state, op, 'removed silence from', (c, r) => removeSilence(c, r, db, min))
+      if (curves)
+        doc.setTrack(id, {
+          curves: quiet.reduceRight<TrackCurves | undefined>(
+            (moved, [from, to]) => movedCurves(moved, { from: a + from, to: a + to, length: 0 }),
+            curves,
+          ),
+        })
+      return said
     }
     case 'eq': {
       const gains = [op.low, op.lowMid, op.mid, op.highMid, op.high].map(

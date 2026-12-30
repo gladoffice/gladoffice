@@ -86,11 +86,11 @@ describe('curves', () => {
       { at: 300, value: 0 },
     ]
     const after = (from: number, to: number, length: number, how?: 'stretched' | 'reversed') =>
-      movedCurves({ volume }, { from, to, length, how }).volume!.map((p) => [p.at, p.value])
+      movedCurves({ volume }, { from, to, length, how })!.volume!.map((p) => [p.at, p.value])
     // each side of the cut keeps its value
     expect(after(150, 250, 0)).toEqual([
       [100, 0],
-      [149, -5],
+      [149, -4.9],
       [150, -5],
       [200, 0],
     ])
@@ -100,7 +100,7 @@ describe('curves', () => {
     ])
     expect(after(200, Infinity, 0)).toEqual([
       [100, 0],
-      [199, -10],
+      [199, -9.9],
     ])
     expect(after(150, 150, 1000)).toEqual([
       [100, 0],
@@ -114,6 +114,26 @@ describe('curves', () => {
       [300, -10],
       [500, 0],
     ])
+    // a step between two frames stays one, cut beside and played faster
+    const step = [
+      { at: 0, value: 0 },
+      { at: 7999, value: 0 },
+      { at: 8000, value: -60 },
+    ]
+    const beside = { from: 8000, to: 12000, length: 0 }
+    expect(movedCurves({ volume: [...step, { at: 16000, value: -60 }] }, beside)!.volume).toEqual([
+      ...step,
+      { at: 12000, value: -60 },
+    ])
+    const faster = { from: 0, to: 8000, length: 4000, how: 'stretched' as const }
+    expect(movedCurves({ volume: step }, faster)!.volume).toEqual([
+      { at: 0, value: 0 },
+      { at: 3999, value: 0 },
+      { at: 4000, value: -60 },
+    ])
+    // nothing left of a curve: no curve
+    expect(movedCurves({ volume }, { from: 0, to: Infinity, length: 0 })).toBeUndefined()
+
     const curves = { volume }
     expect(movedCurves(curves, { from: 100, to: 300, length: 200, how: 'reversed' })).toBe(curves)
     expect(movedCurves(curves, { from: 300, to: 900, length: 0 })).toBe(curves)
@@ -135,6 +155,34 @@ describe('curves', () => {
     expect(d.track('t2').curves).toBe(curve)
     d.undo()
     expect(d.track('t1').curves).toBe(curve)
+  })
+
+  it('Remove silence moves the curve by each stretch it takes out', async () => {
+    const sound = new Float32Array(S(5)).fill(0.5)
+    sound.fill(0, S(1), S(2))
+    const d = AudioDoc.fromChannels([sound], RATE, 'A')
+    const volume = [
+      { at: 0, value: 0 },
+      { at: S(2), value: -60 },
+      { at: S(3), value: -60 },
+      { at: S(4), value: 0 },
+    ]
+    d.setTrack('t1', { curves: { volume } })
+    const result = await applyAudioOps(d, [{ op: 'removeSilence' }])
+    expect(result).not.toHaveProperty('failure')
+    expect(d.length).toBe(S(4))
+    expect(d.tracks[0]!.curves!.volume!.slice(-3)).toEqual([
+      { at: S(1), value: -60 },
+      { at: S(2), value: -60 },
+      { at: S(3), value: 0 },
+    ])
+    // what audio_read says can be given back
+    const [track] = describeAudio(d).tracks
+    const again = await applyAudioOps(d, [
+      { op: 'setTrackCurve', param: 'volume', points: track!.curves!.volume! },
+    ])
+    expect(again).not.toHaveProperty('failure')
+    expect(d.tracks[0]!.curves!.volume!.at(-1)).toEqual({ at: S(3), value: 0 })
   })
 
   it('setTrackCurve replaces a part and removes, and refuses what a file cannot hold', async () => {

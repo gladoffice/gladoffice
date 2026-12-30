@@ -19,6 +19,7 @@
     text,
     move,
     cursor,
+    last = Infinity,
     snap = Math.round,
     onchange,
   }: {
@@ -38,6 +39,8 @@
     move: number
     /** where Enter on the lane adds a point */
     cursor: number
+    /** the last place a point may have */
+    last?: number
     snap?: (at: number) => number
     onchange: (points: CurvePoint[]) => void
   } = $props()
@@ -83,7 +86,7 @@
     value: number,
   ): CurvePoint[] {
     const low = index ? list[index - 1]!.at + 1 : 0
-    const high = index < list.length - 1 ? list[index + 1]!.at - 1 : Infinity
+    const high = index < list.length - 1 ? list[index + 1]!.at - 1 : last
     const point = {
       at: Math.min(high, Math.max(low, at)),
       value: Math.round(Math.min(max, Math.max(min, value)) * 100) / 100,

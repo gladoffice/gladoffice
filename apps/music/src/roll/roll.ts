@@ -94,6 +94,12 @@ export const rollCurve = (doc: MusicDoc, model: Model, track: string, name: Curv
     })),
   )
 
+/** The grid place next to `tick`, counted from its bar's start, at most the next bar's. */
+export function snapInBar(model: Model, tick: number, step: number) {
+  const bar = model.bars[model.indexAt(tick)]!
+  return bar.start + Math.min(bar.ticks, snap(tick - bar.start, step))
+}
+
 /** The ops that turn one curve of the roll into another: the bars whose points differ. */
 export function curveOps(
   track: string,

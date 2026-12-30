@@ -285,7 +285,7 @@ export function describeAudio(doc: AudioDoc, selection?: AudioSelection): AudioI
               curves: Object.fromEntries(
                 Object.entries(track.curves).map(([name, points]) => [
                   name,
-                  points.map((p: CurvePoint) => ({ at: s(p.at), value: p.value })),
+                  points.map((p: CurvePoint) => ({ at: p.at / rate, value: p.value })),
                 ]),
               ),
             }

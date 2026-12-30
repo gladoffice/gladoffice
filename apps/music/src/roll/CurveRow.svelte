@@ -7,7 +7,7 @@
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import { trackName } from '../names'
   import type { MusicKey, MusicStrings } from '../strings'
-  import { curveOps, rollCurve, type RollModel } from './roll'
+  import { curveOps, rollCurve, snapInBar, type RollModel } from './roll'
 
   /** Any track's volume or pan over time, under the piano roll (docs/spec/music/editor.md, Curves). */
   let {
@@ -87,7 +87,8 @@
         scale={px}
         move={step}
         {cursor}
-        snap={(at) => Math.min(model.total - 1, Math.round(at / step) * step)}
+        last={model.total - 1}
+        snap={(at) => snapInBar(model, at, step)}
         label={t(param === 'volume' ? 'gain' : 'pan')}
         text={(value) => (param === 'volume' ? `${value} dB` : String(value))}
         onchange={(next) => apply(curveOps(track.id, param, points, next, model))}

@@ -43,6 +43,7 @@ function render(points: { at: number; value: number }[]) {
       text: (v: number) => `${v} dB`,
       move: 10,
       cursor: 150,
+      last: 300,
       onchange,
     },
   })
@@ -105,4 +106,10 @@ it('the keyboard adds, moves and removes points', () => {
 it('without points the line lies at the resting value', () => {
   const { target } = render([])
   expect(target.querySelector('polyline')!.getAttribute('points')).toBe('0,36 200,36')
+})
+
+it('an arrow key takes the last point no further than the last place', () => {
+  const { onchange, key, circles } = render([A, { at: 295, value: 0 }])
+  key('ArrowRight', circles()[1])
+  expect(onchange).toHaveBeenLastCalledWith([A, { at: 300, value: 0 }])
 })

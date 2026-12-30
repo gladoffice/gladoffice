@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
 import { newScore } from '@gladoffice/music-core'
-import { rollModel, entryAt, gridStep, resizeBy, endWidth, reshape, inBand } from '../src/roll/roll'
+import {
+  rollModel,
+  entryAt,
+  gridStep,
+  resizeBy,
+  endWidth,
+  reshape,
+  inBand,
+  snapInBar,
+} from '../src/roll/roll'
 
 it('entry snaps down within a bar and stops at the section end', () => {
   const doc = newScore()
@@ -28,6 +37,19 @@ it('only the last third up to six pixels resizes and a grid step remains', () =>
   expect(endWidth(40)).toBe(6)
   expect(resizeBy(48, -60, 12)).toBe(-36)
   expect(resizeBy(48, 17, 12)).toBe(12)
+})
+
+it('a curve point snaps on the grid of its own bar, after a pickup too', () => {
+  const doc = newScore()
+  const bars = doc.sections[0]!.bars
+  bars.length = 2
+  bars[0]!.partial = 15
+  const model = rollModel(doc, 'melody')
+  const start = model.bars[1]!.start
+  expect(model.bars[0]!.ticks).toBe(15)
+  expect(snapInBar(model, start + 1, 12)).toBe(start)
+  expect(snapInBar(model, start + 8, 12)).toBe(start + 12)
+  expect(snapInBar(model, 14, 12)).toBe(12)
 })
 
 it('the band touches a sustained pitch and stays in its voice', () => {

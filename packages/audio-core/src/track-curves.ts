@@ -27,7 +27,7 @@ function movedPoints(points: readonly CurvePoint[], edit: Moved): readonly Curve
   const inside = points.filter((p) => p.at > from && p.at < to)
   const moved = [
     ...points.filter((p) => p.at < before),
-    ...(before >= 0 ? [{ at: before, value: curveAt(points, from) }] : []),
+    ...(before >= 0 ? [{ at: before, value: curveAt(points, before) }] : []),
     ...(how === 'stretched'
       ? inside.map((p) => ({ at: place(p.at), value: p.value }))
       : length > to - from
@@ -38,17 +38,22 @@ function movedPoints(points: readonly CurvePoint[], edit: Moved): readonly Curve
       .filter((p) => p.at > to)
       .map((p) => ({ at: p.at - to + from + length, value: p.value })),
   ]
-  // a stretch may round two points to one frame
-  return moved.filter((p, i) => i === 0 || p.at > moved[i - 1]!.at)
+  // a stretch may round two points to one frame: the earlier one goes a frame back, so a step stays
+  for (let i = moved.length - 2; i >= 0; i--)
+    if (moved[i]!.at >= moved[i + 1]!.at) moved[i] = { ...moved[i]!, at: moved[i + 1]!.at - 1 }
+  return moved.filter((p) => p.at >= 0)
 }
 
-/** The track's curves after the edit, the same object where none moved. */
-export function movedCurves(curves: TrackCurves, edit: Moved): TrackCurves {
-  const out: TrackCurves = {
-    ...(curves.volume ? { volume: movedPoints(curves.volume, edit) } : {}),
-    ...(curves.pan ? { pan: movedPoints(curves.pan, edit) } : {}),
+/** The track's curves after the edit, the same object where none moved, none when all were cut out. */
+export function movedCurves(curves: TrackCurves | undefined, edit: Moved): TrackCurves | undefined {
+  let out = curves
+  for (const name of ['volume', 'pan'] as const) {
+    const points = curves?.[name]
+    if (!points) continue
+    const moved = movedPoints(points, edit)
+    if (moved !== points) out = withCurve(out, name, moved)
   }
-  return out.volume === curves.volume && out.pan === curves.pan ? curves : out
+  return out
 }
 
 /** The curves with this one's points replaced; none left: undefined. */
