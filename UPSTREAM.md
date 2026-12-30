@@ -18,12 +18,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 1063          |
+| pptx-engine  | `6f20ab6380`    | 1094          |
 | pptx-ops     | `6f20ab6380`    | 78            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2865          |
+| xlsx-gateway | `6f20ab6380`    | 2888          |
 | xlsx-engine  | `6f20ab6380`    | 7416          |
-| docx-engine  | `6f20ab6380`    | 3814          |
+| docx-engine  | `6f20ab6380`    | 3875          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -185,6 +185,9 @@ that no test misses. A whole engine takes hours.
 
 ### pptx-engine
 
+- `src/hyperlink.ts`, `src/element-action.ts` (`ownCNvPr` exported): an object's link is read from and
+  written to its own properties only; the links in its text stay. A zoom's link is on its fallback
+  picture. Tests in `packages/pptx-artboard/tests/script.test.ts` and `zoom.test.ts`.
 - `src/chartex-build.ts` shares title XML and writes unlabelled observations. `src/index.ts`
   gives those observations workbook rows and keeps linked ends in their runs during replacement.
   Tests in `packages/pptx-ops/tests/glad/ops.test.ts`.
@@ -527,6 +530,8 @@ grows only its table`).
 
 ### docx-engine
 
+- `src/parse-package.ts`, `src/patch.ts`: the levels a list has of its own go with a restart, and a
+  changed level reaches them. Test: `apps/docs/tests/coverage-d-numbering.test.ts`.
 - `src/parse.ts`, `src/glad/link-atoms.ts`, `src/glad/model.ts`, `src/glad/notes.ts`: resolve note
   links in their own part and carry picture click destinations to export.
   Test: packages/cli/tests/docx-html.test.ts.
