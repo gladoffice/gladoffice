@@ -398,9 +398,7 @@ export function createArtboardAgentSurface(
     undone = {}
     // opened while the call waited
     if (store.masterView) throw masterViewOpen()
-    const before = store.doc
-    const past = store.past
-    const branches = store.branches
+    const { doc: before, past, branches } = store
     const previous = runs.get(runId)
     const landed = running.commit(() => {
       if (!store.apart(change)) return false
