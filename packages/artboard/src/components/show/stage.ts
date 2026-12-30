@@ -14,15 +14,9 @@ import { sectionRanges } from '../../sections/sections'
 import type { ArtboardDocument, EffectSound, Page } from '../../types'
 import { safeLinkUrl, slideStep } from '../../utils/links'
 import type { ClockMoment } from './slide-clock'
-import type { ShowStroke } from './tools.svelte'
 
 /** shows started (a `random` transition differs from show to show) and the Mute choice */
-export const showSession = {
-  count: 0,
-  muted: false,
-  /** what Present drew, for the presenter view it hands the show to (Alt+F5) */
-  ink: {} as Record<string, ShowStroke[]>,
-}
+export const showSession = { count: 0, muted: false }
 
 /** the page's timeline as the show plays it: loops bounded, reduced to the motion level */
 export const showTimeline = (doc: ArtboardDocument, page: Page, motion: MotionLevel): Timeline => {

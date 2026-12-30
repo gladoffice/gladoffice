@@ -13,6 +13,7 @@ import { designScaleOf, pageHeight } from '../utils/pages'
 import { ui } from './uiState.svelte'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { beginPresenter, dropPresenter } from './show/presenter-launch'
+import { keepInk } from './show/keep-ink'
 import { lazyParts } from './lazy-parts'
 import { preview } from './responsive/preview.svelte'
 import { isVideo, videoFull } from '../video/model'
@@ -301,6 +302,8 @@ export function startPresenter(): void {
     ui.presenter = false
     ui.customShow = null
     dropPresenter()
+    void keepInk(ui.showInk)
+    ui.showInk = {}
     // Alt+F5 from Present handed its full screen over: the editor never stays full screen
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
   })

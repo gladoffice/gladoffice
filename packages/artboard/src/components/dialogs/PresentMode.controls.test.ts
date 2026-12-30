@@ -460,7 +460,6 @@ describe('ink when the show ends', () => {
     draw()
     key('e')
     click(button('Exit presentation'))
-    for (let i = 0; i < 9; i++) await Promise.resolve()
     expect(overlays.dialog).toBeNull()
   })
 })

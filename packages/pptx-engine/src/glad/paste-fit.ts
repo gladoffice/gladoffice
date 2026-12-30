@@ -5,6 +5,7 @@ import { Buffer } from 'buffer'
 import type { SlideBundle } from '../slide-transfer'
 import { patchPictureSrcRect } from '../generate'
 import { groupChildSlices } from '../index'
+import { scaleTableGrid } from './table-scale'
 
 type Size = { cx: number; cy: number }
 interface Fit {
@@ -26,8 +27,6 @@ const SIZES: Record<string, string> = {
   spcPts: 'val',
   buSzPts: 'val',
   ln: 'w',
-  gridCol: 'w',
-  tr: 'h',
   tcPr: 'marL|marR|marT|marB',
   outerShdw: 'blurRad|dist',
   innerShdw: 'blurRad|dist',
@@ -162,10 +161,18 @@ function motions(xml: string, { from, to, s }: Fit): string {
 function fitted(xml: string, fit: Fit, defaultSize?: number): string {
   let out = ''
   let end = 0
+  // a table in a group is scaled with it
+  const [one, scaled] = [
+    { cx: 1, cy: 1 },
+    { cx: fit.s, cy: fit.s },
+  ]
   for (const member of groupChildSlices(xml)) {
     const own = defaultSize ? withDefaultSize(member.xml, defaultSize) : member.xml
+    const made = pageFilling(own, fit) ?? placed(own, fit)
     // what lies between the members may be ink or another object this model does not read
-    out += placed(xml.slice(end, member.start), fit) + (pageFilling(own, fit) ?? placed(own, fit))
+    out +=
+      placed(xml.slice(end, member.start), fit) +
+      (own.startsWith('<p:graphicFrame') ? scaleTableGrid(made, one, scaled) : made)
     end = member.end
   }
   return motions(sized(out + placed(xml.slice(end), fit), fit.s), fit)
@@ -195,8 +202,10 @@ export function fitBundle(bundle: SlideBundle, to: Size, presentationXml: string
   return {
     ...bundle,
     slideXml: fitted(bundle.slideXml, fit, s === 1 ? undefined : defaultSize),
-    // SmartArt is drawn from its picture of shapes, in lengths of the slide
-    parts: within(bundle.parts, /^ppt\/diagrams\/drawing[^/]*\.xml$/, (xml) => drawing(xml, s)),
+    // SmartArt is drawn from its picture of shapes, in lengths of the slide; a chart says its type sizes
+    parts: within(bundle.parts, /^ppt\/(?:diagrams\/drawing|charts\/chart)[^/]*\.xml$/, (xml) =>
+      drawing(xml, s),
+    ),
     ...(chain && {
       chain: {
         ...chain,

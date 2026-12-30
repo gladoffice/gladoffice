@@ -36,8 +36,7 @@
     ui.presenter = false
     ui.customShow = null
     editor.setPageIndex(index)
-    // a recorded talk keeps the ink itself
-    if (!ui.talk) void keepInk(session.tools.ink)
+    void keepInk(session.tools.ink)
   })
   provideCalcLive(session.live)
   $effect(keepAwake)

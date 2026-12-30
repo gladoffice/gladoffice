@@ -767,9 +767,11 @@ describe('a changed group saved onto the original pptx', () => {
     const next = rebase(beside, doc)
     const clip = inner.children.find((c) => c.type === 'media') as MediaElement
     clip.loop = false
+    clip.volume = 0.25
     const saved = await savePptxOnto(doc, next)
     expect(saved.notice).toEqual([])
     expect(video(saved.bytes)).toContain('mute="1"')
+    expect(video(saved.bytes)).toContain('vol="25000"')
     expect(video(saved.bytes)).not.toContain('repeatCount')
     const clipNow = [...nestedOf(saved.bytes)].find(([, xml]) => xml.includes('<a:videoFile'))![0]
     expect(video(saved.bytes)).toContain(`<p:spTgt spid="${clipNow}"/>`)

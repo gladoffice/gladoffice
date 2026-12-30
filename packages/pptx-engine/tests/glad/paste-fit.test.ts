@@ -101,3 +101,35 @@ it('SmartArt pasted into a deck of another page size is drawn to its new frame',
     o.archive.readText([...o.archive.entries.keys()].find((k) => /diagrams\/drawing/.test(k))!)!
   expect(Math.abs(width(drawn(target)) - width(drawn(source)) / 2)).toBeLessThan(1)
 })
+
+it('a table in a group is scaled once, with the group', async () => {
+  const target = await deck()
+  const table = (id: number) =>
+    `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="t"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="0" y="0"/><a:ext cx="4000" cy="2000"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w="4000"/></a:tblGrid><a:tr h="2000"><a:tc><a:txBody><a:bodyPr/><a:p/></a:txBody><a:tcPr marL="100"/></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>`
+  const group = `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="5" name="g"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="4000" cy="2000"/><a:chOff x="0" y="0"/><a:chExt cx="4000" cy="2000"/></a:xfrm></p:grpSpPr>${table(6)}</p:grpSp>`
+  const { bundle } = await wideDeck(table(3) + group)
+  const xml = target.archive.readText(pasteSlide(target, 0, bundle)!.path)!
+  expect(xml.match(/<a:gridCol w="\d+"/g)).toEqual(['<a:gridCol w="2000"', '<a:gridCol w="4000"'])
+  expect(xml.match(/<a:tr h="\d+"/g)).toEqual(['<a:tr h="1000"', '<a:tr h="2000"'])
+  expect(xml.match(/marL="\d+"/g)).toEqual(['marL="50"', 'marL="50"'])
+})
+
+it('the type of a chart is scaled with its frame', async () => {
+  const charts = join(import.meta.dirname, '../../../../fixtures/slides/05-charts.pptx')
+  const [source, target] = [await openPptx(readFileSync(charts)), await deck()]
+  const bundle = copySlide(source, 0)!
+  const { cx, cy } = target.deck.size
+  pasteSlide(target, 0, { ...bundle, slideSize: { cx: cx * 2, cy: cy * 2 } })
+  const sizes = (o: typeof target, path: RegExp) =>
+    [
+      ...o.archive
+        .readText([...o.archive.entries.keys()].find((k) => path.test(k))!)!
+        .matchAll(/\ssz="(\d+)"/g),
+    ].map((m) => Number(m[1]))
+  const was = sizes(
+    { ...source },
+    new RegExp(Object.keys(bundle.parts).find((k) => /charts\/chart[^/]*\.xml$/.test(k))!),
+  )
+  expect(was.length).toBeGreaterThan(0)
+  expect(sizes(target, /charts\/chart[^/]*\.xml$/)).toEqual(was.map((v) => Math.round(v / 2)))
+})

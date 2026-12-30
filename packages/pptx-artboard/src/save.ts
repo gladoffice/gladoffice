@@ -578,7 +578,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       if (el.type !== 'media') return []
       const previous = Array.isArray(before) ? originalMedia.get(before[0]!) : undefined
       return previous && previous.kind === el.kind && Array.isArray(after) && after[0] != null
-        ? [retargetMediaTiming(previous, after[0], !!el.loop)]
+        ? [retargetMediaTiming(previous, after[0], !!el.loop, el.volume)]
         : []
     }
     const inKept = (el: CanvasElement): ReturnType<typeof retarget> =>

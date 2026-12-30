@@ -225,3 +225,18 @@ it('without the microphone nothing starts and the dialog says why', async () => 
   expect(alert.textContent).toContain('Microphone access was denied')
   expect([ui.presenting, ui.talk]).toEqual([false, null])
 })
+
+it('ink drawn after the microphone went away is asked about when the show ends', async () => {
+  await start()
+  mic.lose()
+  await vi.waitFor(() => expect(ui.talk!.lost).toBe(true))
+  key('p', 500, { ctrlKey: true })
+  const svg = document.querySelector<SVGSVGElement>('.present-mode [data-show-ink]')!
+  svg.getBoundingClientRect = () => new DOMRect(0, 0, 960, 540)
+  svg.setPointerCapture = () => {}
+  for (const type of ['pointerdown', 'pointerup'])
+    svg.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 10, clientY: 20 }))
+  key('Escape', 1000)
+  key('Escape', 1000)
+  expect(overlays.dialog?.title).toBe('Keep your ink annotations?')
+})

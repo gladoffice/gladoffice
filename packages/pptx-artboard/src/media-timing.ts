@@ -109,10 +109,11 @@ export function readMediaTiming(
   return out
 }
 
+const vol = (volume = 0.8) => Math.round(Math.min(1, Math.max(0, volume)) * 100000)
+
 function mediaNode({ spid, kind, loop, volume }: MediaTiming, id: number): string {
-  const vol = volume === undefined ? 80000 : Math.round(Math.min(1, Math.max(0, volume)) * 100000)
   return (
-    `<p:${kind}><p:cMediaNode vol="${vol}">` +
+    `<p:${kind}><p:cMediaNode vol="${vol(volume)}">` +
     `<p:cTn id="${id}" fill="hold" display="0"${loop ? ' repeatCount="indefinite"' : ''}>` +
     '<p:stCondLst><p:cond delay="indefinite"/></p:stCondLst>' +
     '<p:endCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:endCondLst>' +
@@ -168,6 +169,17 @@ function freshTimingIds(xml: string, next: () => number): string {
   })
 }
 
+/** a clip's node with the options the page has: the volume only once it was set here */
+function withOptions(xml: string, { loop, volume }: MediaTiming): string {
+  return volume === undefined
+    ? repeat(xml, loop)
+    : repeat(xml, loop).replace(/<p:cMediaNode\b[^>]*>/, (tag) =>
+        tag
+          .replace(/\svol\s*=\s*(["']).*?\1/s, '')
+          .replace('<p:cMediaNode', `<p:cMediaNode vol="${vol(volume)}"`),
+      )
+}
+
 function repeat(xml: string, loop: boolean): string {
   const time = span(xml, 'p:cTn')
   if (!time) return xml
@@ -206,12 +218,17 @@ export function canonicalMediaTargetXml(bodySuffix: string, spid: number): strin
 }
 
 /** A replaced media shape keeps its node's settings, with self-targets redirected. */
-export function retargetMediaTiming(media: MediaTiming, spid: number, loop: boolean): MediaTiming {
+export function retargetMediaTiming(
+  media: MediaTiming,
+  spid: number,
+  loop: boolean,
+  volume?: number,
+): MediaTiming {
   const rawXml = media.rawXml?.replace(/<!--[\s\S]*?-->|<p:spTgt\b[^>]*>/g, (tag) => {
     if (tag.startsWith('<!--') || Number(attribute(tag, 'spid')) !== media.spid) return tag
     return tag.replace(/(\sspid\s*=\s*)(["']).*?\2/s, `$1"${spid}"`)
   })
-  return { ...media, spid, loop, ...(rawXml ? { rawXml } : {}) }
+  return { ...media, spid, loop, volume, ...(rawXml ? { rawXml } : {}) }
 }
 
 /** Add missing loop nodes, or change only the repeat attribute of existing clips. */
@@ -252,7 +269,7 @@ export function patchMediaTimingXml(bodySuffix: string, media: readonly MediaTim
         desired.rawXml && desired.rawXml !== node.xml
           ? freshTimingIds(desired.rawXml, nextId)
           : node.xml
-      chunks.push(repeat(preserved, desired.loop))
+      chunks.push(withOptions(preserved, desired))
     }
   }
   chunks.push(existing.slice(offset))
@@ -267,7 +284,7 @@ export function patchMediaTimingXml(bodySuffix: string, media: readonly MediaTim
 
   const nodes = missing
     .map((m) =>
-      m.rawXml ? repeat(freshTimingIds(m.rawXml, nextId), m.loop) : mediaNode(m, nextId()),
+      m.rawXml ? withOptions(freshTimingIds(m.rawXml, nextId), m) : mediaNode(m, nextId()),
     )
     .join('')
   const root = () =>

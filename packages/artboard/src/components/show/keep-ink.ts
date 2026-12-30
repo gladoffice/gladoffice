@@ -6,11 +6,14 @@ import { editor } from '../../store/editorStore.svelte'
 import { createShape } from '../../utils/factory'
 import { strokeShape } from '../../utils/ink'
 import { choiceDialog } from '../overlays.svelte'
+import { ui } from '../uiState.svelte'
 import { showPen } from './ink-look'
 import type { ShowStroke } from './tools.svelte'
 
 export async function keepInk(ink: Record<string, ShowStroke[]>): Promise<void> {
-  if (!Object.values(ink).some((strokes) => strokes.length)) return
+  // a recorded talk has the ink itself, unless the microphone went off before the end
+  if (ui.talk && !ui.talk.lost) return
+  if (!editor.doc.pages.some((page) => ink[page.id]?.length)) return
   const answer = await choiceDialog({
     title: t('Keep your ink annotations?'),
     choices: [

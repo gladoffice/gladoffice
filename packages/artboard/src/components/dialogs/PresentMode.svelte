@@ -162,13 +162,12 @@
     if (!ui.presenting) return
     if (document.fullscreenElement && !handOff)
       void document.exitFullscreen().catch(() => undefined)
-    let asked: Promise<unknown> = Promise.resolve()
     if (rehearsing) {
       record()
       ui.rehearse = false
       const pages = doc.pages.map((p) => p.id)
       const times = new Map([...timings].map(([i, ms]) => [pages[i]!, Math.round(ms / 100) * 100]))
-      asked = choiceDialog({
+      void choiceDialog({
         title: t('Keep the new slide timings?'),
         choices: [
           { id: 'keep', label: t('Keep'), primary: true },
@@ -176,11 +175,10 @@
         ],
       }).then((answer) => {
         if (answer === 'keep') editor.setPageTimings(times)
+        return keepInk(tools.ink)
       })
-    }
-    // a recorded talk keeps the ink itself
-    if (handOff) showSession.ink = tools.ink
-    else if (!ui.talk) void asked.then(() => keepInk(tools.ink))
+    } else if (handOff) ui.showInk = tools.ink
+    else void keepInk(tools.ink)
     ui.presenting = false
     ui.reading = false
     ui.customShow = null
