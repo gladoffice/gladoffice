@@ -46,7 +46,7 @@ function keepRecordedBookmarks(tr: Transaction, before: PmNode, step: ReplaceSte
       ? now.length - 1
       : now.findIndex((p) => (paraMarkIns ? p.node.attrs.paraMarkIns === paraMarkIns : isOld(p)))
   if (end < 0) return false
-  const start = now.slice(0, -1).findLastIndex(isOld) + 1
+  const start = now.slice(0, -1).map(isOld).lastIndexOf(true) + 1
   const own = [{ node: first, parts: now.slice(0, end + 1) }]
   if (first !== last) own.push({ node: last, parts: now.slice(start) })
   for (const { node: old, parts } of own) {

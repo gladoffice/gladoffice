@@ -28,7 +28,7 @@ export function inheritedMarks(doc: PmNode, pos: number): readonly Mark[] {
   return neighbour.marks.filter((m) => !NO_INHERIT.has(m.type.name))
 }
 
-interface FieldRun {
+export interface FieldRun {
   pos: number
   end: number
   text: string
