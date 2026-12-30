@@ -11,10 +11,15 @@ const display = (token: string, jc = 'centerGroup') =>
   `<m:oMathPara><m:oMathParaPr><m:jc m:val="${jc}"/></m:oMathParaPr>` +
   `<m:oMath><m:r><m:t>${token}</m:t></m:r></m:oMath></m:oMathPara>`
 
-async function open(page: Page, bodyXml: string) {
+async function open(page: Page, bodyXml: string, extraStylesXml?: string) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(page, 'Equations.docx', Buffer.from(await buildDocx({ bodyXml })), DOCX)
+  await dropFile(
+    page,
+    'Equations.docx',
+    Buffer.from(await buildDocx({ bodyXml, extraStylesXml })),
+    DOCX,
+  )
   return (await editor(page, 'docs')).locator('.editor-scroll .tiptap')
 }
 
@@ -114,6 +119,45 @@ test('every display equation has at least a line of text to itself', async ({ pa
   // a taller equation has a taller line; the block tells, as Firefox gives `math` a text box
   expect(fractions!.height).toBeGreaterThan(2 * line + 8)
   expect(Math.abs(step(fractions) - fractions!.height / 2)).toBeLessThan(2)
+})
+
+test('display equations take the spacing of their paragraph and its style', async ({ page }) => {
+  const styles =
+    '<w:style w:type="paragraph" w:styleId="Wide"><w:name w:val="Wide"/><w:pPr>' +
+    '<w:spacing w:before="480" w:after="240" w:line="480" w:lineRule="auto"/><w:jc w:val="both"/>' +
+    '</w:pPr></w:style>'
+  const wide = '<w:pStyle w:val="Wide"/>'
+  const direct = '<w:spacing w:before="240" w:after="0" w:line="720" w:lineRule="exact"/>'
+  const doc = await open(
+    page,
+    [wide, wide + direct, direct]
+      .flatMap((pPr) => [text('<w:t>Plain</w:t>'), display('x')].map((inner) => [pPr, inner]))
+      .map(([pPr, inner]) => `<w:p><w:pPr>${pPr}</w:pPr>${inner}</w:p>`)
+      .join(''),
+    styles,
+  )
+  await expect(doc.locator('math')).toHaveCount(3)
+  await expect(async () => {
+    const blocks = await doc.evaluate((el) =>
+      [...el.querySelectorAll('p, .doc-protected-formula')].map((block) => {
+        const { height, x, width } = block.getBoundingClientRect()
+        const math = block.querySelector('math')?.getBoundingClientRect()
+        const { marginTop, marginBottom } = getComputedStyle(block)
+        const aside = math && Math.abs(math.x + math.width / 2 - (x + width / 2))
+        return { height, marginTop, marginBottom, aside }
+      }),
+    )
+    expect(blocks).toHaveLength(6)
+    for (const i of [0, 2, 4]) {
+      const [line, equation] = [blocks[i]!, blocks[i + 1]!]
+      expect(Math.abs(equation.height - line.height)).toBeLessThan(3)
+      expect(equation.marginTop).toBe(line.marginTop)
+      expect(equation.marginBottom).toBe(line.marginBottom)
+      expect(equation.aside).toBeLessThan(2)
+    }
+    expect(blocks[1]!.marginTop).toBe('32px')
+    expect(blocks[3]!.marginTop).toBe('16px')
+  }).toPass()
 })
 
 test('two display equations in a paragraph each show Edit on their own line', async ({ page }) => {

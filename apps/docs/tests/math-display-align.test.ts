@@ -26,7 +26,7 @@ it('a display equation is drawn at its m:jc alignment', async () => {
     content: blocksToPmDoc(parsed.blocks) as never,
   })
   const blocks = [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-protected-formula')]
-  expect(blocks.map((b) => b.style.textAlign)).toEqual(['left', '', 'right'])
+  expect(blocks.map((b) => b.style.textAlign)).toEqual(['left', 'center', 'right'])
   editor.destroy()
 })
 

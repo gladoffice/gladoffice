@@ -696,7 +696,9 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     // 8pt chip margin put every in-flow picture 8pt too low in documents whose default
     // after-spacing is 0 (their strut and line-height stay untouched)
     rules.push(
-      `.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart, .doc-protected-formula):not(.doc-img-float) { ${blockDecls.slice(0, 2).join(';')} }`,
+      `.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart):not(.doc-img-float) { ${blockDecls.slice(0, 2).join(';')} }`,
+      // no stronger than a [data-style] rule: an equation has its paragraph style's spacing
+      `.doc-page .doc-protected-formula { ${blockDecls.slice(0, 2).join(';')} }`,
     )
     // so do the paragraph an inline text box sits in (the next paragraph overlapped it)
     // and the text of a paragraph beside its side-wrapped box (its own line)

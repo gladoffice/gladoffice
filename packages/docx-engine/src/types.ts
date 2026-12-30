@@ -1759,6 +1759,10 @@ export interface FormulaDisplay {
   indentLeftTwips?: number
   indentRightTwips?: number
   indentFirstLineTwips?: number
+  /** direct w:spacing line, as on FieldDisplay; the style's own comes with its CSS */
+  lineRule?: 'auto' | 'atLeast' | 'exact'
+  lineRawTwips?: number
+  lineSpacing?: number
   additiveSpacing?: boolean
   /** true when decoded from a MathType OLE embed (originalXml is <w:object>, not <m:oMath>) */
   oleMathType?: boolean

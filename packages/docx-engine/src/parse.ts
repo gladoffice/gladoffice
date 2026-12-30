@@ -1735,6 +1735,7 @@ async function buildBlockOf(
         ...(mathPara ? { mathPara } : {}),
         ...(jcDefault ? { jcDefault, paraAlign } : {}),
         ...directParaGeometry(eff),
+        ...directLineOf(eff),
         ...additiveSpacingOf(resolverOf(ctx)),
       },
     }
