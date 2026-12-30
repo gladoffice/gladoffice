@@ -587,7 +587,8 @@ around the frame too, and a press there ends it` (`packages/ui/tests/spotlight.t
 - `the reset weighs nothing, so a shared component keeps its own look`
   (`packages/artboard/src/styles.test.ts`: the popover was drawn bare in the artboard
   editors, whose reset outweighed its classes)
-- `a closed side panel's controls are listed from its list and showing one opens its panel`
+- `a closed side panel's controls are listed from its list and showing one opens its panel`,
+  `a panel that loads slowly while another is open is waited for`
   (`packages/artboard/src/components/command-search.test.ts`; the per-mode locate test shows
   every one of them) and `every data-command of the <panel> panel is in its list or is a
 library item`, `every listed command is drawn by its panel’s markup`
