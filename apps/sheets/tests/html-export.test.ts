@@ -39,7 +39,7 @@ function sheet(
         )
       return {
         getDisplayValues: () => grid((cell) => cell?.text ?? '') as string[][],
-        getValues: () => grid((cell) => cell?.value ?? cell?.text ?? null),
+        getCellDatas: () => grid((cell) => ({ v: cell?.value ?? cell?.text })) as object[][],
         getCellStyleData: () => at(row, column)?.style ?? null,
         getCellData: () => null,
       }

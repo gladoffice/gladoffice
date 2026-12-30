@@ -17,7 +17,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/flash-fill'
 import type { WorkbookStyleEdit } from '../../shared/desktop-api'
 import { tableAt } from '../table-references'
-import { inferContinuousRegion } from '../table-actions'
+import { listAround, startsWithHeader } from '../table-actions'
 import { removeDuplicateRows } from '../remove-duplicates'
 import { heldNotice } from '../univer-sync/recalc'
 import {
@@ -356,14 +356,28 @@ export function handleStyleCommand(
         break
       }
       case 'sort': {
-        if (range.getHeight() < 2) {
+        if (!worksheet) return
+        const state = ctx.lazyWorkbookRef.current
+        const sheetId = worksheet.getSheetId()
+        const oneCell = range.getHeight() === 1 && range.getWidth() === 1
+        const table = state && tableAt(state, sheetId, range.getRow(), range.getColumn())
+        const rows = oneCell ? listAround(worksheet, table, range) : range.getRange()
+        if (!rows || rows.endRow <= rows.startRow) {
           ctx.setMessage(t('appSortSelectRows'))
           return
         }
         // Set the outcome message first: if the streaming gate cancels the
         // sort command, its explanation lands afterwards and wins.
         ctx.setMessage(argument === 'asc' ? t('appSortedAsc') : t('appSortedDesc'))
-        range.sort({ column: 0, ascending: argument === 'asc' })
+        void runtime.univerAPI.executeCommand('sheet.command.sort-range', {
+          unitId: runtime.univerAPI.getActiveWorkbook()?.getId(),
+          subUnitId: sheetId,
+          range: rows,
+          orderRules: [{ type: argument === 'asc' ? 'asc' : 'desc', colIndex: range.getColumn() }],
+          hasTitle: table?.area
+            ? rows.startRow < table.area.startRow + table.headers
+            : startsWithHeader(worksheet, rows),
+        })
         return
       }
       case 'autofn': {
@@ -512,16 +526,8 @@ export function handleStyleCommand(
         if (name === 'remove-duplicates-open') {
           let hasHeader = true
           if (range.getHeight() === 1 && range.getWidth() === 1) {
-            const row = range.getRow()
-            const column = range.getColumn()
-            const table = state && tableAt(state, sheetId, row, column)
-            const list = table?.area
-              ? {
-                  ...table.area,
-                  startRow: table.area.startRow + table.headers,
-                  endRow: table.area.endRow - table.totals,
-                }
-              : inferContinuousRegion(worksheet, row, column)
+            const table = state && tableAt(state, sheetId, range.getRow(), range.getColumn())
+            const list = listAround(worksheet, table, range)
             if (!list || list.endRow <= list.startRow) {
               ctx.setMessage(t('appDedupeSelectRows'))
               return

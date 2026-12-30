@@ -43,6 +43,8 @@ import { nodeWorker } from './helpers/node-worker'
 interface FakeCell {
   text: string
   value?: unknown
+  /** what the cell holds, where that is not `value` alone */
+  model?: Record<string, unknown>
   style?: Record<string, unknown> | null
   data?: Record<string, unknown> | null
 }
@@ -63,7 +65,8 @@ function sheet(cells: FakeCell[][], widthsPx: number[], heightsPx: number[] = []
         )
       return {
         getDisplayValues: () => grid((cell) => cell?.text ?? '') as string[][],
-        getValues: () => grid((cell) => cell?.value ?? cell?.text ?? null),
+        getCellDatas: () =>
+          grid((cell) => ({ v: cell?.value ?? cell?.text, ...cell?.model })) as object[][],
         getCellStyleData: () => at(row, column)?.style ?? null,
         getCellData: () => at(row, column)?.data ?? null,
       }
@@ -171,6 +174,28 @@ describe('print cells', () => {
     // line breaks show only where the cell wraps
     expect(rowCells(doc, 5)[0]!.textContent).toBe('l1l2')
     expect(rowCells(doc, 5)[1]!.textContent).toBe('l1\nl2')
+  })
+
+  it('a formatted number, date or result stands on the right, a formula shown in its cell on the left', () => {
+    const cells = [
+      { text: '1,234.50', value: 1234.5 },
+      { text: '12.50%', model: { v: 0.125, t: 2 } },
+      { text: '3/4/2025', model: { v: 45720, t: 2, f: '=A1' } },
+      { text: 'TRUE', model: { v: 1, t: 3 } },
+      { text: '007', model: { v: '007', t: 4 } },
+      { text: '=1+1', model: { v: 2, t: 2, f: '=1+1' } },
+    ]
+    const { html } = buildSheetPrintPayload(
+      sheet(
+        [cells],
+        cells.map(() => 64),
+      ),
+      setup(),
+      'B',
+      'S',
+    )
+    const aligned = [...html.matchAll(/<td[^>]*text-align:(\w+)/g)].map((match) => match[1])
+    expect(aligned).toEqual(['right', 'right', 'right', 'center', 'left', 'left'])
   })
 
   it('right-aligned and indented cells keep their alignment and padding', () => {

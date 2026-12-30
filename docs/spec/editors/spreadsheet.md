@@ -182,7 +182,9 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   - Shared cases in `packages/sheets-core/tests/everyday-excel.json` (`everyday_excel`) cover
     REPLACE, PROPER, CLEAN, NUMBERVALUE, ADDRESS, ENCODEURL, AREAS, linear XMATCH,
     PERCENTILE.EXC, QUARTILE.EXC, PERCENTRANK.EXC, TRIMMEAN, PERMUT, PERMUTATIONA,
-    MULTINOMIAL, PROB, SERIESSUM, FVSCHEDULE and MDETERM. PROPER(TRUE) returns "True",
+    MULTINOMIAL, PROB, SERIESSUM, FVSCHEDULE and MDETERM, and EDATE at the end of a month
+    (31 January plus one month is 28 February), the wildcards `?`, `*` and `~` of SEARCH and
+    temperatures in CONVERT, which are not rounded. PROPER(TRUE) returns "True",
     out-of-sheet ADDRESS coordinates give #VALUE! and PERMUTATIONA(0,2) gives #NUM!.
     The headless engine holds unions in AREAS, binary searches and lookup vectors with blanks or errors in XMATCH,
     fractional MULTINOMIAL arguments and ranges in scalar positions even under IFERROR (`everyday_excel_held`).
@@ -1277,7 +1279,11 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
   - **CSV and TSV Save** (owner decision, 2026-10-27). Opening either keeps its
     id, name and file handle. Save and Ctrl/Command+S write that format through the
     shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: the active
-    sheet's display values, with Export's full-load and text-size limits.
+    sheet's display values, with Export's text-size limits. Save loads a workbook of which the
+    grid has a part in full first, up to 250,000 cells (`FULL_LOAD_MAX_CELLS`); above that it
+    writes nothing and says that the file is too large. Acceptance (unit,
+    `apps/sheets/tests/large-csv-save.test.ts`): `an edited file over 50,000 cells is saved with
+every row`, `a file too large to load in full says so, and loads nothing`.
     - **As the file is written** (2026-12-24; `csvForm` in `csv-source.ts`, `web/text-save.ts`).
       A save in the file's own format, Save As under another name and an outside agent's save
       too, keeps its separator, its `sep=` line, its line end (the first one in the file, for
@@ -1407,7 +1413,11 @@ bare values` (`apps/sheets/tests/web-bridge.test.ts`).
       converter caution. The last two are listed only when the converter can write them
       here (asked once while the editor mounts, at most 5 s), so a build or page
       without it shows no chooser. Saving in one writes the xlsx as usual, then
-      converts it; each converter step keeps the save alive (`onProgress`). A workbook
+      converts it; each converter step keeps the save alive (`onProgress`). `.xls` has no
+      table references and LibreOffice writes `#N/A` for each, so in the copy that goes to the
+      converter they name their cells (`$A$2:$A$9`; `$A4` for this row). Acceptance (unit,
+      `packages/xlsx-gateway/tests/table-headers.test.ts`): `names the cells where the workbook
+names a table, and no text that looks like one`. A workbook
       saved as `.xls` or `.ods` keeps saving in that format, and so does the tab the
       shell reopens on the saved file, since that file opens as itself.
     - **Recovery.** Recovery copies hold what Save writes (the `.xls` or `.ods`,
@@ -1774,6 +1784,18 @@ meanwhile is in the CSV and the JSON with the results it gives`, `a row inserted
 leaves no formula without its result`, `an edit while the first one calculates is waited for
 too`, `Manual calculation writes the results the sheet shows`, `results that do not come in
 30 seconds refuse the file`.
+    - **A formula entered in a large workbook.** Of a workbook over 50,000 cells the grid has the
+      rows near the screen. A formula entered there in any way that reads cells the grid does not
+      have, or may (`INDIRECT`, `OFFSET`, a name), has the workbook loaded in full at once, with
+      the status of any full load (`past-grid.ts`). Until then the cell shows `#GETTING_DATA`,
+      never the sum of the loaded rows; then the grid calculates it as every other. Above 250,000
+      cells (`FULL_LOAD_MAX_CELLS`), or when the load fails, it shows `#N/A`; the status says that
+      the formula was recorded, and a full load asked for by hand gives the result. The file's own
+      formulas start no load. Acceptance (unit, `apps/sheets/tests/large-typed-formulas.test.ts`):
+      the cases of `has the sum of every row in`, `gives every kind of result, also over a formula
+of the file and after a sheet is renamed`, `is calculated in Manual calculation after one Calculate
+Now`, `is undone while the workbook loads, and saved while it loads`, `is #N/A with the message
+where the workbook is too large to load`.
     - **An edit's results.** The formulas calculate only some 100 ms after an edit, and an
       inserted row empties those it moves until then. The sheet counts, from its start, the
       edits Univer calculates after and those a calculation has ended with (`watchEdits`), and
@@ -1880,6 +1902,11 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       a smaller print area on the Page Layout tab."); nothing is cut silently. Acceptance
       (unit, `apps/sheets/tests/print-cells.test.ts`):
       `a print range over 50,000 cells is refused with its cell count`.
+    - **Sides of a cell on paper.** Without an alignment of its own a cell stands where the grid
+      has it: a number, a date and a numeric result on the right, whatever their format, a text
+      and a formula shown in its cell on the left. Acceptance (unit,
+      `apps/sheets/tests/print-cells.test.ts`): `a formatted number, date or result stands on the
+right, a formula shown in its cell on the left`.
     - **Hidden rows and columns on paper.** Print, Export PDF and Export HTML leave out
       hidden rows and columns and the rows a filter hides, as Excel does (they went out as
       ordinary ones until 2026-12-24, salaries in a hidden column included): no cell, no
@@ -1901,7 +1928,9 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       (`a picture keeps its size when the assistant hides rows before first display`).
       Lines hidden, filtered out, inserted or given
       another size later leave it, and a move or resize by hand writes markers that give it back
-      (`kept-visual-size.test.ts`). A hand resize of a one-cell anchor saves both markers with
+      (`kept-visual-size.test.ts`). A resize writes the new size into the drawing itself as well,
+      which programs that do not read the markers draw (`a resized picture says its size in the
+file beside its anchor, a moved one keeps it`). A hand resize of a one-cell anchor saves both markers with
       `editAs="oneCell"` so it still moves with its cell and keeps the new size
       (`resizing a one-cell picture saves both corners and keeps its placement mode`). One set neither to move nor to size (`absolute`) also keeps its
       distance from the corner of the sheet, whatever happens to the lines before it
@@ -3036,6 +3065,10 @@ it where the cell is` in `undo-delete-save.test.ts`.
   the dialog. Inside a table it selects only the data rows and starts with headers unchecked.
   Without two rows it asks for rows immediately. Cancel leaves the list selected. A selection
   of multiple cells and the ranges supplied by the assistant, CLI and MCP stay as given.
+  Data › Sort A to Z and Z to A take the list in the same way for one selected cell and sort it by
+  that cell's column. A first row of nothing but text, one of it over numbers alone, and the header row
+  of a table, stays in place (`keeps the header of a selected list in place`, `keeps the header of
+one cell, by its column in place`, `sorts every selected row where the first is no header`).
   The grid's own Sort and a cut move it. A cell with a formula, such as one that shows
   `#SPILL!`, makes what it shows again and does not count. Acceptance: `cell-drawings.test.ts` (Sheets),
   `xlsx-cell-pictures.test.ts` (CLI).
@@ -3316,6 +3349,9 @@ the sheet scrolls`, `an object left in place by a scroll lies where a new one wo
   error is a gap, as in the stored points of a file. Where the file's cached value stands in for
   a formula the engine cannot compute (`formula-cached-fallback.ts`), a chart reads that value for
   its numbers and categories too, until an edit ends the fallback for cell and chart alike.
+  Rows or columns inserted or deleted among its cells give a chart a point more or less at once,
+  on the sheet and in its stored copy (`a chart over a deleted or inserted row has a point less or
+more, also one edited before`).
   Each range read checks the edit journal at most once for changes to formula inputs.
   Acceptance (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
 has, in another calculation and its Undo`, `a chart with cached values shows and saves
@@ -3738,7 +3774,9 @@ of the column`, `stay empty between exceptions, outside the table and in other c
   and where a rule is written to the file. So the cells painted here are Excel's, also after the
   rule got or lost cells. A validation counts from the first cell of its first range, here and in
   the file: no workbook tells what Excel does. When another selection takes over its first range,
-  its formulas are written for the first cell it keeps. "Blank" and "Not blank" are Excel's own
+  its formulas are written for the first cell it keeps. Rules pasted into another sheet keep
+  their order among themselves and their "Stop if true" (`comes to another sheet with its place
+among the rules and its stop`). "Blank" and "Not blank" are Excel's own
   rules, for which a cell of spaces is blank. Acceptance
   (`apps/sheets/tests/format-rules.test.ts`): the cases of
   `a rule of several ranges, the topmost not the first` and `a rule that gets or loses cells`,
@@ -4191,6 +4229,16 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   `a header typed after the table was made in the same session names its column`;
   (`table-drag.test.ts`, with rows or columns inserted in the same save)
   `takes a header of a column inserted before, in formulas and names too`.
+- **Typing while the file loads (2026-12-30).** A cell whose content is on screen takes typing at
+  once, also while the rest of the workbook still loads; a cell the file may still bring content for
+  refuses the edit and the status bar says so. What the file brings while a cell is being edited
+  never touches the open editor. Before, the first rows did not count as loaded until their whole
+  sheet was, so in the moment after an opening the first key was refused and the next ones entered
+  alone (`42` became `2`), and rows written a second time, or a window scrolled away and back, reset
+  what was typed. Acceptance (`apps/sheets/tests/typing-while-loading.test.ts`):
+  `a cell on screen can be edited before the whole workbook is loaded, one still to come cannot`,
+  `the file arriving leaves an open cell editor as it is; another write still refreshes it`; E2E
+  (`sheets-csv-save.spec.ts`) `a key pressed the moment a file opens is in the cell`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,

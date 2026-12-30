@@ -41,14 +41,13 @@ import {
   MOVE_RANGE_COMMAND,
   MOVE_ROWS_COMMAND,
   RANGE_SHIFT_COMMAND_PATTERN,
-  FULL_LOAD_MAX_CELLS,
   AUTO_FILL_COMMAND,
   CF_EDIT_COMMAND_PATTERN,
   DV_EDIT_COMMAND_PATTERN,
   STRUCTURE_LOCK_COMMANDS,
   BLOCKED_COMMAND_PATTERN,
 } from '../app-constants'
-import { afterFullLoad } from '../after-full-load'
+import { afterFullLoad, isTooLargeToLoad } from '../after-full-load'
 import { holdsArrayResults } from '../held-formulas'
 import { commandLines, partedTable, tableMoveRefusal } from '../line-moves'
 import { t } from '../i18n/locale'
@@ -60,7 +59,6 @@ interface StructuralListenerDeps {
   readonly runtime: UniverRuntime
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
   readonly setMessage: Dispatch<SetStateAction<string>>
-  readonly fullLoadRunning: RefObject<boolean>
   readonly chrome: SheetsChrome
 }
 
@@ -85,7 +83,7 @@ export function installFormulaGates(deps: StructuralListenerDeps) {
 }
 
 export function installStructuralListener(deps: StructuralListenerDeps) {
-  const { runtime, lazyWorkbookRef, setMessage, fullLoadRunning, chrome } = deps
+  const { runtime, lazyWorkbookRef, setMessage, chrome } = deps
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
@@ -215,19 +213,12 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         event.cancel = true
         // A silent footer note read as "filtering is broken" — raise an
         // explicit offer to fully load instead.
-        if (fullLoadRunning.current || state.formulaMode) {
+        if (state.flags.preloadRunning || state.formulaMode) {
           // formula-mode workbooks preload automatically at open — the
           // gate only holds during that brief window
           setMessage(t('appFullLoadRunning'))
         } else {
-          const totalCells = state.file.sheets.reduce(
-            (sum, sheet) => sum + sheet.rowCount * sheet.columnCount,
-            0,
-          )
-          chrome.openDialog({
-            kind: 'full-load',
-            tooLarge: totalCells > FULL_LOAD_MAX_CELLS,
-          })
+          chrome.openDialog({ kind: 'full-load', tooLarge: isTooLargeToLoad(state) })
         }
         return
       }

@@ -58,6 +58,26 @@ test('CSV and TSV Save writes edited values without a warning', async ({ page },
   }
 })
 
+// docs/spec/editors/spreadsheet.md, Typing while the file loads
+test('a key pressed the moment a file opens is in the cell', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    if (window === window.top) return
+    new MutationObserver((_, observer) => {
+      const shell = document.querySelector('main.app-shell[aria-busy="false"]')
+      const input = shell?.querySelector<HTMLElement>('#univer-container [contenteditable="true"]')
+      if (!input) return
+      observer.disconnect()
+      input.focus()
+      document.execCommand('insertText', false, '4')
+    }).observe(document, { subtree: true, childList: true, attributeFilter: ['aria-busy'] })
+  })
+  const frame = await openText(page, info, 'csv')
+  await expect(frame.locator('.status-msg')).toContainText(/Workbook fully loaded|rows available/)
+  await page.keyboard.type('2')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => cell(frame, 'A1')).toBe(42)
+})
+
 // docs/spec/editors/spreadsheet.md, Cell writes
 test('a cell keeps its text and line breaks through Enter without typing, Ctrl+Enter and Replace All', async ({
   page,

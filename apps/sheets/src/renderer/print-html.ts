@@ -91,6 +91,14 @@ function printCjkFonts(lang: Lang): string {
 
 export const MAX_PRINT_CELLS = 50_000
 
+/// The ICellData fields that say what a cell holds.
+interface PrintValue {
+  readonly v?: unknown
+  readonly t?: number | null | undefined
+  readonly p?: unknown
+  readonly f?: string | null | undefined
+}
+
 /// The slice of the Univer facade the layout needs (structural, so the
 /// caller passes the FWorksheet through a cast).
 export interface PrintWorksheet {
@@ -111,7 +119,7 @@ export interface PrintWorksheet {
     numColumns: number,
   ): {
     getDisplayValues(): string[][]
-    getValues(): unknown[][]
+    getCellDatas(): (PrintValue | null | undefined | void)[][]
   }
   getRange(
     row: number,
