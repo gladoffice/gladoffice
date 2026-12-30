@@ -182,7 +182,9 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   - Shared cases in `packages/sheets-core/tests/everyday-excel.json` (`everyday_excel`) cover
     REPLACE, PROPER, CLEAN, NUMBERVALUE, ADDRESS, ENCODEURL, AREAS, linear XMATCH,
     PERCENTILE.EXC, QUARTILE.EXC, PERCENTRANK.EXC, TRIMMEAN, PERMUT, PERMUTATIONA,
-    MULTINOMIAL, PROB, SERIESSUM, FVSCHEDULE and MDETERM. PROPER(TRUE) returns "True",
+    MULTINOMIAL, PROB, SERIESSUM, FVSCHEDULE and MDETERM, and EDATE at the end of a month
+    (31 January plus one month is 28 February), the wildcards `?`, `*` and `~` of SEARCH and
+    temperatures in CONVERT, which are not rounded. PROPER(TRUE) returns "True",
     out-of-sheet ADDRESS coordinates give #VALUE! and PERMUTATIONA(0,2) gives #NUM!.
     The headless engine holds unions in AREAS, binary searches and lookup vectors with blanks or errors in XMATCH,
     fractional MULTINOMIAL arguments and ranges in scalar positions even under IFERROR (`everyday_excel_held`).

@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 use std::collections::HashMap;
 
 use crate::{
@@ -14,31 +15,25 @@ enum Temperature {
     Fahrenheit,
 }
 
-// To Kelvin
-// T_K = T_C + 273.15
-// T_K = 5/9 * T_rank
-// T_K = (T_R-273.15)*4/5
-// T_K = 5/9 ( T_F + 459.67)
+/// Where water freezes on the scale, and its steps in one degree Celsius.
+fn scale(temperature: &Temperature) -> (f64, f64) {
+    match temperature {
+        Temperature::Kelvin => (273.15, 1.0),
+        Temperature::Celsius => (0.0, 1.0),
+        Temperature::Rankine => (491.67, 1.8),
+        Temperature::Reaumur => (0.0, 0.8),
+        Temperature::Fahrenheit => (32.0, 1.8),
+    }
+}
+
 fn convert_temperature(
     value: f64,
     from_temperature: Temperature,
     to_temperature: Temperature,
 ) -> f64 {
-    let from_t_kelvin = match from_temperature {
-        Temperature::Kelvin => value,
-        Temperature::Celsius => value + 273.15,
-        Temperature::Rankine => 5.0 * value / 9.0,
-        Temperature::Reaumur => 5.0 * value / 4.0 + 273.15,
-        Temperature::Fahrenheit => 5.0 / 9.0 * (value + 459.67),
-    };
-
-    match to_temperature {
-        Temperature::Kelvin => from_t_kelvin,
-        Temperature::Celsius => from_t_kelvin - 273.5,
-        Temperature::Rankine => 9.0 * from_t_kelvin / 5.0,
-        Temperature::Reaumur => 4.0 * (from_t_kelvin - 273.15) / 5.0,
-        Temperature::Fahrenheit => 9.0 * from_t_kelvin / 5.0 - 459.67,
-    }
+    let (from_zero, from_steps) = scale(&from_temperature);
+    let (to_zero, to_steps) = scale(&to_temperature);
+    (value - from_zero) * to_steps / from_steps + to_zero
 }
 
 impl<'a> Model<'a> {
