@@ -652,7 +652,7 @@ working beside, read the same way by the CLI, the MCP server, the in-app agent a
 Answers echo the canonical name, so a client that sent an alias learns it. An unknown field is
 refused with `unknown_field` in every domain, so a client never mistakes an ignored field
 for an applied one. Warning and issue codes are snake_case (one name per meaning:
-`formula_error`, `pictures_dropped`, `unresolved_placeholder`, `video_time`, `motion_end_hold`);
+`formula_error`, `pictures_dropped`, `raised_text_flattened`, `unresolved_placeholder`, `video_time`, `motion_end_hold`);
 each module that emits them lists them in a static `*_CODES` / `*_CHECKS` array, the list a
 contract snapshot reads (`packages/cli/tests/issue-codes.test.ts`: `every listed code is
 snake_case`, `every literal warning or issue code in the source is in its module list`). The

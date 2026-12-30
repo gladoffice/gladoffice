@@ -129,9 +129,11 @@ function parseInline(element: Node, marks: PmMark[], originals?: KeptInline): Pm
       if (latex) nodes.push(readFormula(latex, inlineEquationNodeJson))
       return
     }
-    const markType = INLINE_MARK_TAGS[tag]
+    const markType = tag === 'sup' || tag === 'sub' ? 'docTextStyle' : INLINE_MARK_TAGS[tag]
     if (markType) {
-      const next = marks.some((m) => m.type === markType) ? marks : [...marks, { type: markType }]
+      const attrs = { vertAlign: tag === 'sup' ? 'superscript' : 'subscript' }
+      const mark = markType === 'docTextStyle' ? { type: markType, attrs } : { type: markType }
+      const next = marks.some((m) => m.type === markType) ? marks : [...marks, mark]
       nodes.push(...parseInline(el, next, originals))
       return
     }

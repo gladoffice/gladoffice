@@ -166,7 +166,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         html: {
           type: 'string',
           description:
-            'replacement inline content: plain text or restricted inline HTML (strong em u s a br formula)',
+            'replacement inline content: plain text or restricted inline HTML (strong em u s sup sub a br formula)',
         },
       },
       required: ['html'],
