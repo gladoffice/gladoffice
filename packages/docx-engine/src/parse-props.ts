@@ -185,6 +185,7 @@ export function bookmarkNamesOf(
     ...[...noteMarkBookmarks(xml).values()].flat(),
     ...ranRuleFields(xml).names,
     ...mathTypeFieldBookmarkNames(runs),
+    ...(runs ?? []).flatMap(({ rangeMark: m }) => (m?.bookmark ? m.name : [])),
   ])
   for (const name of bookmarkStartsIn(xml)) {
     if (onMarks.has(name)) continue

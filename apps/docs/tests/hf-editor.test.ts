@@ -154,13 +154,13 @@ describe('the markup in a header line', () => {
     expect(xml).toContain(guide)
   })
 
-  it('joining header lines closes a bookmark at its surviving start', async () => {
+  it('joining header lines keeps a bookmark around both words', async () => {
     const start = '<w:bookmarkStart w:id="4" w:name="Title"/>'
     const end = '<w:bookmarkEnd w:id="4"/>'
     const xml = await editedHeader(p(start + r('A')) + p(r('B') + end), (editor) =>
       editor.commands.deleteRange({ from: 2, to: 4 }),
     )
-    expect(xml).toContain(start + end)
+    expect(xml.slice(xml.indexOf(start), xml.indexOf(end)).replace(/<[^>]+>/g, '')).toBe('AB')
   })
 
   const tab = '<w:ptab w:relativeTo="margin" w:alignment="right" w:leader="none"/>'

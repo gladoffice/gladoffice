@@ -105,7 +105,8 @@ export function passLayoutFields(opts: {
     if (!node) continue
     const para = layoutParaOf(node, b.top)
     const idx = node.attrs?.docxIndex as number | null | undefined
-    const xmlMarks = idx != null ? xmlBookmarks().get(idx) : undefined
+    const xmlMarks =
+      idx != null && node.type.name === 'docProtected' ? xmlBookmarks().get(idx) : undefined
     if (xmlMarks) para.bookmarks = [...(para.bookmarks ?? []), ...xmlMarks]
     paras.push(para)
   }

@@ -527,6 +527,10 @@ grows only its table`).
 
 ### docx-engine
 
+- `src/parse.ts`, `src/parse-props.ts`, `src/types.ts`, `src/generate.ts`: carry partial and
+  multi-paragraph bookmarks as run boundaries so edits keep their text and original ids.
+  Test: apps/docs/tests/bookmark-ranges.test.ts.
+
 - `src/parse.ts`, `src/glad/link-atoms.ts`, `src/glad/model.ts`, `src/glad/notes.ts`: resolve note
   links in their own part and carry picture click destinations to export.
   Test: packages/cli/tests/docx-html.test.ts.

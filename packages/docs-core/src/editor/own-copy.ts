@@ -27,6 +27,10 @@ function renewed(node: PmNode, rename: Rename, inPlace = false): PmNode | null {
       const fieldId = Number(rename('field', String(mark.attrs.fieldId)))
       return mark.type.create({ ...mark.attrs, fieldId })
     }
+    if (mark.type.name === 'bookmark') {
+      const names = list('bookmark', mark.attrs.names)
+      return names ? mark.type.create({ names }) : []
+    }
     if (mark.type.name !== 'comment') return mark
     // a mark holds its ids in text order: 10 before 9
     const ids = list(

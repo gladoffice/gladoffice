@@ -40,10 +40,10 @@ export const clearFormatting = (editor: Editor): boolean =>
 
 /**
  * Put `text` in the place of [from, to): it takes the format of the first text there, a link, a
- * field or a tracked change that is on all of it, and every comment on any part of it.
+ * field or a tracked change that is on all of it, and comments and bookmarks on any part of it.
  */
 export function replaceText(tr: Transaction, from: number, to: number, text: string): Transaction {
-  const { comment, ins, del } = tr.doc.type.schema.marks
+  const { comment, bookmark, ins, del } = tr.doc.type.schema.marks
   const texts: Array<readonly Mark[]> = []
   tr.doc.nodesBetween(from, to, (node) => {
     if (node.isText) texts.push(node.marks)
@@ -55,6 +55,8 @@ export function replaceText(tr: Transaction, from: number, to: number, text: str
     return FORMAT_MARKS.has(mark.type.name) || texts.every((on) => held.isInSet(on))
   })
   if (ids.size) marks = comment!.create({ ids: [...ids].join(' ') }).addToSet(marks)
+  const names = new Set(texts.flatMap((on) => bookmark?.isInSet(on)?.attrs.names ?? []))
+  if (names.size) marks = bookmark!.create({ names: [...names] }).addToSet(marks)
   return tr.setStoredMarks(marks).insertText(text, from, to)
 }
 

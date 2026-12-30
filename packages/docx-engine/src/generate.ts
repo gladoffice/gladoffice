@@ -2833,12 +2833,13 @@ function bookmarksXml(
 ): { starts: string; ends: string } {
   if (names.length === 0) return { starts: '', ends: '' }
   // The field already writes its own bookmark around the number that REF should display.
-  const fieldBookmarks = mathTypeFieldBookmarkNames(runs)
+  const inRuns = mathTypeFieldBookmarkNames(runs)
+  for (const { rangeMark } of runs ?? []) if (rangeMark) inRuns.add(rangeMark.name)
   // the bookmark spans the paragraph's text: a REF field to an empty bookmark shows nothing in Word
   let starts = ''
   let ends = ''
   for (const name of names) {
-    if (fieldBookmarks.has(name)) continue
+    if (inRuns.has(name)) continue
     const id = ctx ? (ctx.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq) : ''
     const named = ` w:name="${escapeXmlAttr(name)}"`
     starts += `<w:bookmarkStart w:id="${id}"${named}/>`

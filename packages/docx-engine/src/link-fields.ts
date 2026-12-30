@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { onlyXeFields } from './parse-props'
 import { decodeEntities } from './parse-xml-text'
 import { escapeXmlText } from './xml-utils'
@@ -7,11 +9,7 @@ export const LINK_FIELD_RE = /^\s*(INCLUDETEXT|INCLUDEPICTURE|LINK)(?=\s|$)/i
 
 export type LinkFieldKind = 'INCLUDETEXT' | 'INCLUDEPICTURE' | 'LINK'
 
-/**
- * The name Paste link gives the range it links to. Only bookmarks of this
- * name are read as a range (Run.rangeMark), so the range holds when its
- * paragraphs are edited; every other bookmark is read as it always was.
- */
+/** Paste link sources stay inline atoms so the link can find its two ends. */
 export const LINK_SOURCE_PREFIX = 'LinkSource'
 
 export interface LinkFieldInfo {

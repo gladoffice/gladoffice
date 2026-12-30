@@ -381,7 +381,8 @@ export function overParagraph(
   const names = new Set(own.map(bookmark))
   const ownXml = new Map(own.map((item) => [item.mark, item.xml]))
   const rest = is.flatMap((item) => {
-    if (bookmark(item) === undefined || !names.has(bookmark(item))) return [item]
+    if (bookmark(item) === undefined || !names.has(bookmark(item)) || item.xml.includes('w:id=""'))
+      return [item]
     return ownXml.has(item.mark) ? [{ ...item, xml: ownXml.get(item.mark)! }] : []
   })
   const extra = own.flatMap((item): Item[] => {
@@ -534,13 +535,24 @@ export function mergeParagraph(
   const [, wasPPr, wasInner] = partsOf(opened)
   const [, isPPr, isInner] = partsOf(now)
   const [own, was, is] = [itemsOf(inner), itemsOf(wasInner), itemsOf(isInner)]
-  // the writer puts a comment's marks where the original has them: they hold their place as text does
+  // Text bookmarks and comments move with edits. Paragraph anchors stay where Word put them.
   const [ownMarks, wasMarks, isMarks] = [marksOf(own), marksOf(was), marksOf(is)]
   const kept = ({ mark = '' }: Item) =>
     mark.startsWith('w:comment') && !isMarks.has(mark) && keepComment(mark, was, carried)
-  for (const item of [...own, ...was, ...is])
-    if (item.mark?.startsWith('w:comment') && ownMarks.get(item.mark) === wasMarks.get(item.mark))
-      if (!kept(item)) item.key = item.mark
+  const inline = new Set(
+    [...was, ...is].flatMap((item) =>
+      item.xml.startsWith('<w:bookmark') && item.xml.includes('w:id=""') ? item.mark! : [],
+    ),
+  )
+  for (const item of [...own, ...was, ...is]) {
+    const { mark } = item
+    if (!mark) continue
+    if (
+      inline.has(mark) ||
+      (mark.startsWith('w:comment') && ownMarks.get(mark) === wasMarks.get(mark) && !kept(item))
+    )
+      item.key = mark
+  }
 
   // each piece of the original by the one the writer made of it, and that by what it is now
   const wasOf = reading(inner, own, was)
@@ -640,6 +652,7 @@ export function mergeParagraph(
   const before = new Set(isOf.values())
   for (const item of is)
     if (ownOf.has(item)) upTo(ownOf.get(item))
+    else if (item.mark && inline.has(item.mark)) fresh.push(item)
     else if (item.mark ? !ownMarks.has(item.mark) && !wasMarks.has(item.mark) : item.key)
       if (!before.has(item)) fresh.push(item)
   upTo(undefined)

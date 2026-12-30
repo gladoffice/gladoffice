@@ -390,8 +390,9 @@ export interface Run {
    * Paste link makes (LINK_SOURCE_PREFIX); carried in the index entry's slot (an empty `xeTerm`).
    * The save pairs the two ends under one id. `live`: the end as the editor holds it, which
    * is always written anew, so the two ends of a range never come from different saves.
+   * GladOffice also reads every other bookmark over a part of the text, marked `bookmark`.
    */
-  rangeMark?: { name: string; end?: true; live?: true }
+  rangeMark?: { name: string; end?: true; live?: true; bookmark?: true }
   /**
    * The run is a cross-reference (REF field) to the named bookmark; `text`
    * holds the cached display result. Regenerates as a full REF field.

@@ -366,7 +366,20 @@ const wrappersOf = (node: PmNode): Run =>
 
 export function inlineToRuns(content: PmNode[]): Run[] {
   const runs: Run[] = []
+  let active: string[] = []
+  const change = (names: string[]) => {
+    for (const name of active)
+      if (!names.includes(name))
+        runs.push({ text: '', xeTerm: '', rangeMark: { name, bookmark: true, end: true } })
+    for (const name of names)
+      if (!active.includes(name))
+        runs.push({ text: '', xeTerm: '', rangeMark: { name, bookmark: true } })
+    active = names
+  }
   for (const node of content) {
+    const names = node.marks?.find((m) => m.type === 'bookmark')?.attrs?.names as
+      string[] | undefined
+    if (active.length || names) change(names ?? [])
     if (node.type === 'hardBreak') {
       // a soft line end is one space with the space before it
       if (node.attrs?.softBreak && runs.at(-1)?.text.endsWith(' ')) continue
@@ -487,6 +500,7 @@ export function inlineToRuns(content: PmNode[]): Run[] {
     if (node.type !== 'text' || !node.text) continue
     runs.push(...symRuns(runFromMarks(node.text, node.marks ?? []), node.marks))
   }
+  if (active.length) change([])
   return mergeRuns(runs)
 }
 

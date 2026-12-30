@@ -44,6 +44,7 @@ import { heldMarker, heldMath } from '../math-clipboard'
 import { NOT_EXPORTED } from '../not-exported'
 import {
   BoldMark,
+  BookmarkMark,
   CommentMark,
   InsMark,
   DelMark,
@@ -900,6 +901,7 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   CheckboxToggleExtension,
   TextStyleMark,
   FormatOffClearExtension,
+  BookmarkMark,
   CommentMark,
   InsMark,
   DelMark,

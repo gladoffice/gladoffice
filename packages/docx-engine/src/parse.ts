@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { textBookmarks } from './glad/bookmarks'
 import { drawingRelSizeOf } from './relative-size'
 import JSZip from 'jszip'
 import { isEastAsianLangTag } from './char-class'
@@ -697,9 +698,7 @@ export async function parseDocx(
       : {}),
     nextZoteroFieldId:
       Math.max(0, ...[...zoteroFieldParagraphs.values()].map((field) => field.id)) + 1,
-    ...(documentXml.includes(`w:name="${LINK_SOURCE_PREFIX}`)
-      ? { linkSourceBookmarks: linkSourceBookmarkIds(documentXml) }
-      : {}),
+    ranges: textBookmarks(documentXml),
     // explicit breaks in any attribute order, plus Word's rendered-page hint
     // (catches natural pages in single-section docs); a false positive only
     // turns page-pinning off, which is the conservative direction
@@ -1071,10 +1070,10 @@ interface BuildContext {
   vmlShapeTypes?: ReadonlyMap<string, Record<string, string>>
   /** Per-document identity source for editable Zotero fields. */
   nextZoteroFieldId?: number
-  /** w:id -> name of the bookmarks Paste link made (LINK_SOURCE_PREFIX), whose ends are read as runs */
-  linkSourceBookmarks?: ReadonlyMap<string, string>
+  ranges?: ReturnType<typeof textBookmarks>
 }
 
+// oxlint-disable-next-line no-unused-vars -- upstream's; glad/bookmarks.ts reads these too
 function linkSourceBookmarkIds(documentXml: string): Map<string, string> {
   const ids = new Map<string, string>()
   const named = new RegExp(`\\bw:name="(${LINK_SOURCE_PREFIX}\\d+)"`)
@@ -5181,6 +5180,8 @@ function extractRuns(
   protectedFields?: ReadonlyMap<XNode, Run | null>,
   keepDrawings = false,
 ): Run[] {
+  const opening: Run[] = [],
+    closing: Run[] = []
   const runs: Run[] = []
   let mathIndex = 0
   let mathParaDepth = 0
@@ -5790,17 +5791,23 @@ function extractRuns(
           if (name === 'w:commentRangeStart') activeComments.add(id)
           else activeComments.delete(id)
         }
-      } else if (
-        ctx.linkSourceBookmarks &&
-        (name === 'w:bookmarkStart' || name === 'w:bookmarkEnd')
-      ) {
-        const range = ctx.linkSourceBookmarks.get(attrsOf(node)['w:id'] ?? '')
-        if (range)
-          runs.push({
+      } else if (name === 'w:bookmarkStart' || name === 'w:bookmarkEnd') {
+        const range = ctx.ranges?.get(attrsOf(node)['w:id'] ?? '')
+        if (range) {
+          const { name: label, bookmark, across } = range
+          const marker = (end: boolean): Run => ({
             text: '',
             xeTerm: '',
-            rangeMark: { name: range, ...(name === 'w:bookmarkEnd' ? { end: true as const } : {}) },
+            rangeMark: {
+              name: label,
+              ...(bookmark ? { bookmark } : {}),
+              ...(end ? { end: true } : {}),
+            },
           })
+          const end = name === 'w:bookmarkEnd'
+          runs.push(marker(end))
+          if (across) (end ? opening : closing).push(marker(!end))
+        }
       } else if (name === 'w:ins' || name === 'w:del') {
         const attrs = attrsOf(node)
         const info: RevisionInfo = { author: attrs['w:author'] ?? '' }
@@ -5946,7 +5953,7 @@ function extractRuns(
     // fldChar end here; Word still shows the cached result of this paragraph
     for (const cached of openFieldRuns(fieldCachedRuns, fieldInstr, fieldRunNodes)) pushRun(cached)
   } else if (fieldDepth > 0) pushRun(asRead(fieldInstr, fieldRunNodes))
-  return mergeRuns(runs)
+  return mergeRuns(opening.length || closing.length ? [...opening, ...runs, ...closing] : runs)
 }
 
 /** Word probe (2026-09-03): a literal newline inside w:t renders as one space
@@ -8699,6 +8706,7 @@ function hfParagraphs(
     themeColors: theme,
     themeFonts,
     styles,
+    ranges: textBookmarks(partXml),
     hfTextboxIndices: new Map(textboxes.map((node, i) => [node, i])),
     xmlSpacePreserve: attrsOf(root)['xml:space'] === 'preserve',
     ...(resolver ? { resolver } : {}),
