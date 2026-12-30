@@ -5,6 +5,7 @@
      and the selection put back by its offsets; a word an input method still composes is
      taken before anything is drawn again. Loaded when a box first opens. -->
 <script lang="ts">
+  import '../late/words'
   import { untrack } from 'svelte'
   import type { EditorState } from '../editor/state.svelte'
   import { commitText, dropText } from '../editor/text.svelte'

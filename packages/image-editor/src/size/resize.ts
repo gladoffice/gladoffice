@@ -4,6 +4,7 @@
 // skipped. The canvas does it where there is one (`imageSmoothingQuality = 'high'`); our own
 // bilinear sampling elsewhere (tests, a worker without OffscreenCanvas).
 import type { PictureDoc } from '../doc'
+import { resize as resizeDoc } from '../doc-steps'
 import type { Key } from '../i18n'
 import { blank, sample, type Layer, type Pixels } from '../pixels'
 import { keptBox, splitWhole, wholeBox, wholeLayer, type Fill, type Outside } from '../outside'
@@ -63,16 +64,16 @@ export function resizePixels(
 }
 
 /**
- * `doc.resize` by the same factor on both sides (Image size with its proportions kept, Smart
+ * `resizeDoc` by the same factor on both sides (Image size with its proportions kept, Smart
  * Upscale), in one step named `label`: every text and shape layer keeps its source, scaled with
  * the picture, so its next edit draws it at the new size (a shape is not rasterized). A
- * resize that changes the proportions, a crop or a turn: `doc.resize` alone.
+ * resize that changes the proportions, a crop or a turn: `resizeDoc` alone.
  */
 export function resizeUniform(
   doc: PictureDoc,
   width: number,
   height: number,
-  pixels: Parameters<PictureDoc['resize']>[2],
+  pixels: Parameters<typeof resizeDoc>[3],
   label: Key,
   k = width / doc.width,
 ): void {
@@ -80,7 +81,7 @@ export function resizeUniform(
   const sources = doc.layers.flatMap((layer) =>
     layer.text || layer.shape ? [{ layer, text: layer.text, shape: layer.shape }] : [],
   )
-  const resize = () => doc.resize(width, height, pixels, label, undefined, true)
+  const resize = () => resizeDoc(doc, width, height, pixels, label, undefined, true)
   if (!sources.length) return resize()
   const scaled = sources.map(({ layer, text, shape }) => ({
     layer,
@@ -177,5 +178,5 @@ export function imageSize(
   const resize = scaling(doc, width, height, resample)
   if (ofRatio(doc.width, ratio) === width && ofRatio(doc.height, ratio) === height)
     resizeUniform(doc, width, height, resize, 'imageSize', ratio[0] / ratio[1])
-  else doc.resize(width, height, resize, 'imageSize', undefined, true)
+  else resizeDoc(doc, width, height, resize, 'imageSize', undefined, true)
 }

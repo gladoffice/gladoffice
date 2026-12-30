@@ -2,6 +2,7 @@
 // What the packs load when a tool, an option or a command is first chosen, in the long-actions
 // chunk, which the editor fetches while idle (docs/spec/image-editor.md, Budgets): each dynamic
 // import carries the list of every file its part needs, and those lists were the first open's.
+import '../late/words'
 import type { ToolContext } from '../tools/context'
 
 export const gradient = () => import('../tools/gradient.svelte').then((m) => m.gradient)

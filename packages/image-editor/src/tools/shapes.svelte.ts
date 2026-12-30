@@ -3,6 +3,7 @@
 // makes a new shape layer with a rectangle, rounded rectangle, ellipse, polygon, star, line or
 // arrow in the dragged box; Shift keeps the box square (a line or arrow: to multiples of 45°).
 // With a shape layer active, the options show and change its fill, stroke and geometry.
+import '../late/words'
 import { lateText } from '../late/strings.svelte'
 import {
   addShapeLayer,

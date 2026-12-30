@@ -733,11 +733,9 @@ describe('the editor during a batch', () => {
     const doc = new PictureDoc(40, 30, twoHalves())
     const busy: boolean[] = []
     let duringGroup: boolean | undefined
-    const group = doc.group.bind(doc)
-    vi.spyOn(doc, 'group').mockImplementation((...args) => {
-      duringGroup = busy.at(-1)
-      return group(...args)
-    })
+    doc.onChange = () => {
+      if (doc.grouping) duringGroup = busy.at(-1)
+    }
     const surface = createPictureAgentSurface({
       doc: () => doc,
       colors: () => ({ foreground: '#000000', background: '#ffffff' }),

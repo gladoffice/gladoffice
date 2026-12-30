@@ -6,6 +6,7 @@
 // which the editor fetches while idle (docs/spec/image-editor.md, Budgets): a dynamic import
 // carries the list of every file its part needs, and in the editor's own chunk those lists
 // were the first open's (apps/web/config/shared-helpers.ts, imageOnUse).
+import '../late/words'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { EditorContext } from '@gladoffice/platform'
 import type { Params } from '@gladoffice/i18n'

@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { saveBytes } from '../src/codec'
+import { resize } from '../src/doc-steps'
 import { PictureDoc } from '../src/doc'
 import { readPngInfo, readPngPaper } from '../src/formats/png-info'
 import { imageSize } from '../src/size/resize'
@@ -125,7 +126,7 @@ describe('saveBytes', () => {
     expect(await names()).toBe(2)
     imageSize(doc, 4, 4)
     expect(await names()).toBe(2)
-    doc.resize(2, 4, () => solid(2, 4, [0, 0, 0, 255]), 'crop')
+    resize(doc, 2, 4, () => solid(2, 4, [0, 0, 0, 255]), 'crop')
     expect(await names()).toBe(0)
     imageSize(doc, 4, 8)
     expect(await names()).toBe(0)

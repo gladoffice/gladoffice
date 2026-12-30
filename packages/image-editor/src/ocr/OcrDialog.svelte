@@ -14,6 +14,7 @@
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import DialogHeader from '../DialogHeader.svelte'
+  import { group } from '../doc-steps'
   import type { DialogProps } from '../tools/context'
   import { ocrArea } from './area'
   import { recognize as read } from './engine'
@@ -103,7 +104,7 @@
     const specs = lines.map((line) => lineSpec(line, style))
     await ctx.enqueue(async () => {
       const { commitText } = await import('../text/commit')
-      await ctx.doc.group('text', async () => {
+      await group(ctx.doc, 'text', async () => {
         for (const spec of specs) await commitText(ctx, spec)
       })
     })

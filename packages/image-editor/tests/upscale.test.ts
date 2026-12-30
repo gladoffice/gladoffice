@@ -7,6 +7,7 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { tick } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeLayer, PictureDoc } from '../src/doc'
+import { resize } from '../src/doc-steps'
 import { paint } from '../src/packs/paint'
 import { pen } from '../src/packs/pen'
 import { select } from '../src/packs/select'
@@ -456,7 +457,7 @@ describe('Smart Upscale & Enhance', () => {
     await waitFor(() => expect(model.signals).toHaveLength(1), slow)
     // the person crops the picture meanwhile
     await edit(() =>
-      doc.resize(2, 3, (p) => ({ ...blank(2, 3), data: p.data.slice(0, 2 * 3 * 4) }), 'crop'),
+      resize(doc, 2, 3, (p) => ({ ...blank(2, 3), data: p.data.slice(0, 2 * 3 * 4) }), 'crop'),
     )
     model.release()
     await waitFor(() => expect(doc.history.steps).toHaveLength(2), slow)
