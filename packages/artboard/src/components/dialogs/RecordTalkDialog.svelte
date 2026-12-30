@@ -203,11 +203,6 @@
     padding: 0.375rem 0.75rem;
   }
 
-  .kept-actions button:disabled {
-    cursor: default;
-    opacity: 0.5;
-  }
-
   @media (hover: hover) {
     .kept-actions button:not(:disabled):hover {
       background-color: var(--ab-hover);
