@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's selection commands (docs/spec/image-editor.md, Code layout).
 import {
-  alphaMask,
   bounds,
   clearSelected,
   combine,
@@ -127,17 +126,6 @@ export function layerViaCopy(ed: EditorState) {
     )
     // no selection: the whole layer, its pixels outside the canvas too
     if (!selection) copy.outside = layer.outside
-  })
-}
-
-/** Ctrl/⌘-click on a layer in the simple list: its alpha as the selection */
-export function layerSelection(ed: EditorState, index: number) {
-  const { doc } = ed
-  const layer = doc.layers[index]
-  if (!layer || layer.kind) return
-  return ed.enqueue(() => {
-    if (!doc.layers.includes(layer)) return
-    setSelection(ed, alphaMask(layer.pixels), true, 'loadSelection')
   })
 }
 

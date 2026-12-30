@@ -101,7 +101,7 @@ hint and no way to choose its size.
   transparent; every layer mask is cut or extended the same way, its new area white (the
   layer shows there, as a mask from no selection does); the selection moves with the
   picture and is cut with it (dropped when nothing is left). One undo step named as the
-  row, through the step that changes the picture's size (`doc.resize`); the same size
+  row, through the step that changes the picture's size (`resize`, src/doc-steps.ts); the same size
   changes nothing. The dialog loads on use (`src/size/`).
 
 Acceptance (`tests/start.test.ts`): `a new image shows the start card and a file does
@@ -3812,7 +3812,7 @@ second layer says so too`).
   turns or mirrors the whole image: every pixel layer and every layer mask (a group or an
   adjustment layer has no pixels and is left as it is), and a 90° turn swaps the canvas's
   width and height. It is one undo step, named as its row, through the same step that
-  changes the picture's size (`doc.resize`, as Crop and Image size); undo and redo bring the
+  changes the picture's size (`resize`, src/doc-steps.ts, as Crop and Image size); undo and redo bring the
   pixels and the size back exactly. The selection turns or mirrors with the image, so it
   still covers the same pixels; undo brings back the selection the step started with. A text
   layer's source goes with its pixels in the same step, as it does through a crop, Fit canvas,
@@ -3847,7 +3847,7 @@ brings it back`. Since 2026-11-21 the five rows and Rotate by angle… are the I
   takes the lossless turn of the rows above (0° and 360° change nothing and record no
   step). The selection turns with the image, resampled the same way (dropped when nothing
   of it is left); undo brings back the selection the step started with. One undo step named
-  as the row, through `doc.resize`; undo and redo bring the pixels, the size and the
+  as the row, through `resize`; undo and redo bring the pixels, the size and the
   selection back exactly. A pending edit is applied when the row is chosen, as for Rotate.
   Cancel or Escape changes nothing. There is no live preview: the result shows on OK.
   Budgets: the row's label and the dialog's strings are in the late dictionary
@@ -3996,7 +3996,7 @@ one chunk on use; the worker side stays out`.
       every other pixel layer and every mask is resized as Image size resizes them (the other
       text and shape layers keep their sources, scaled), and the
       layer is replaced by the model's result, in one undo step named "Smart Upscale"
-      through the step that changes the picture's size (`doc.resize`). Enhance (keep size)
+      through the step that changes the picture's size (`resize`). Enhance (keep size)
       changes that layer's pixels only (one undo step, "Smart Enhance"). The result carries
       the layer's own alpha, sampled bilinearly at the new size by the worker (Keep size keeps
       it as it is), so the page never resizes the layer itself and takes the worker's buffer as
@@ -4565,9 +4565,7 @@ with a permissive licence); load everything on use.
   `src/late/on-use.ts`; each such part, and the command search, imports `src/late/words.ts`,
   which adds them before the part draws. The other languages keep these words in their one file
   in `src/locales/`, checked against the full key set: moved to the late files, a part opened
-  before its late file arrived would show English in another language. History step names stay
-  in `firstOpen`, as do the save options card's words, so a Save As needs no further file for
-  them. First open 102,866 → about 101,690 B, cap 102,106 B (102,400 B since 2026-12-24). Tests: `tests/words.test.ts`.
+  before its late file arrived would show English in another language. First open 102,866 → about 101,690 B, cap 102,106 B (102,400 B since 2026-12-24). Tests: `tests/words.test.ts`.
 - **The packs' loaders** (2026-12-24, the first open was at its cap): what a pack loads when a tool,
   an option or a command is first chosen is named in `src/packs/on-use.ts`, in the `long-actions`
   chunk, since each dynamic import carries the list of every file its part needs. A tool chosen
@@ -4597,6 +4595,21 @@ with a permissive licence); load everything on use.
   1.4 KB each compress worse apart, 3.5 KB Brotli in all. Test:
   `the pixel filters are one chunk, without what layer styles, looks or the dialog load alone`
   (`apps/web/tests/shared-helpers.test.ts`).
+- **Room in the first open** (2026-12-30; it was 104,141 B, over the cap of 102,400 B). A layer's
+  pixels outside the canvas (`src/outside.ts`) had joined `long-actions`; the codec, the sizes
+  and the texts import them too, and Batch convert, PDF and XPS load those without the editor, so
+  Rollup could no longer count on the editor being there and cut its first open in two. They are a
+  chunk of their own now (`image-outside`), which `long-actions` imports, so it is still fetched
+  while idle and kept offline. A module that loads without the editor joins no editor chunk and
+  imports no `src/late/words.ts`. Moved out besides, all of it used by later parts alone: a new
+  size, a start again and several steps as one (`src/doc-steps.ts`, in the same chunk), the Layers column's icons and
+  helpers, Colorize's call, and the English of command, filter, adjustment and history step names:
+  the menus, the History panel, the shortcuts list, the command search and the assistant, which
+  show them, import `src/late/words.ts`, as does the `long-actions` chunk, which every open loads
+  with the Layers column (a Save As needs no further file for its card). `firstOpen` keeps the tools',
+  modes' and first-open steps' names. A new filter or adjustment adds only its menu row. Tests:
+  `the first open names no on-use word` (`tests/words.test.ts`), `pixels outside the canvas are a
+chunk of their own, as parts without the editor load them` (`apps/web/tests/shared-helpers.test.ts`).
 - The next feature added to the image editor first moves other code out to a later tier to make
   room: neither budget below is raised for it (owner decision, 2026-12-10, with the last raise).
 - The whole editor with every module loaded may reach 287,400 B Brotli (289 KiB + 200 B until
@@ -5465,7 +5478,7 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
   - **Kept, not drawn:** a PSD layer's Fill opacity and Blend If and its mask's density and
     feather, a layer's knockout, effects we do not draw, settings of adjustment layers ours have no
     place for, artboards, and the guides with their colours. What holds places is kept only until the picture is cropped, turned,
-    flipped or resized: that one step (`PictureDoc.resize`) marks it (`moved`), undo takes the mark
+    flipped or resized: that one step (`resize`) marks it (`moved`), undo takes the mark
     back, and a picture that opens scaled down loses its artboards and guides at once. The guides go from
     the opened file into the saved one (`carry.ts`) while the picture is not `moved` and has the file's size. The notice says so, and
     the command line names them as not kept (`image apply` without `--out` refuses). An effect

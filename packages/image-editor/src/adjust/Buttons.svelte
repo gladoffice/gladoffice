@@ -3,6 +3,7 @@
      (docs/spec/image-editor.md, Adjustments). Enter and Escape in its fields act as OK
      and Cancel, as they do everywhere else in the dialog. -->
 <script lang="ts">
+  import '../late/words'
   import type { Snippet } from 'svelte'
   import DialogHeader from '../DialogHeader.svelte'
   import type { Key } from '../i18n'

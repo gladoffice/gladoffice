@@ -3,7 +3,7 @@
 // whole picture (or the selection's box); a handle resizes it, inside moves it, outside it
 // the picture is dimmed. Aspect presets with a swap, Straighten (−45°…45°) turning the
 // picture under the frame. Enter or Apply turns and cuts every layer as one undo step
-// (`doc.resize`); Escape or Cancel puts the frame back on the whole picture. Once the user
+// (`resize`, doc-steps.ts); Escape or Cancel puts the frame back on the whole picture. Once the user
 // changed the frame the crop is pending: Ctrl/⌘+Z steps back each change, and a tool switch,
 // another action or a save applies it without a question (Pending operations).
 import { Adjustments, type Pending } from '../pending'

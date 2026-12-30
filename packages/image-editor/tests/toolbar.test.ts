@@ -5,6 +5,7 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
+import { resize } from '../src/doc-steps'
 import { en } from '../src/i18n'
 import { blank } from '../src/pixels'
 import type { Pack, ToolHandler } from '../src/tools/context'
@@ -373,7 +374,8 @@ describe('history names and size', () => {
     await edit(() => doc.setLayer(0, { name: 'Renamed' }))
     await edit(() => doc.removeLayer())
     await edit(() =>
-      doc.resize(
+      resize(
+        doc,
         20,
         10,
         doc.layers.map(() => blank(20, 10)),
@@ -406,8 +408,8 @@ describe('history names and size', () => {
     const { edit, root } = mountEditor({ doc })
     expect(root.textContent).toContain('4 × 2 px')
     const cropped = doc.layers.map((l) => solid(2, 1, at(l.pixels, 0, 0)))
-    await expect(edit(() => doc.resize(2, 2, cropped, 'crop'))).rejects.toThrow()
-    await edit(() => doc.resize(2, 1, cropped, 'crop'))
+    await expect(edit(() => resize(doc, 2, 2, cropped, 'crop'))).rejects.toThrow()
+    await edit(() => resize(doc, 2, 1, cropped, 'crop'))
     expect([doc.width, doc.height, doc.selection]).toEqual([2, 1, null])
     expect(doc.layers.map((l) => [l.pixels.width, l.pixels.height])).toEqual([
       [2, 1],

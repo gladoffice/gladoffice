@@ -10,8 +10,17 @@
 <script lang="ts">
   import '../late/words'
   import { enqueueLayer } from '../editor/command-queue.svelte'
-  import { Contrast, Eye, EyeOff, Lock, LockOpen } from '../vendor/lucide/icons'
-  import { ChevronDown, ChevronRight, Folder, Shapes } from '../vendor/lucide/late-icons'
+  import {
+    ChevronDown,
+    ChevronRight,
+    Contrast,
+    Eye,
+    EyeOff,
+    Folder,
+    Lock,
+    LockOpen,
+    Shapes,
+  } from '../vendor/lucide/late-icons'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import { lateText } from '../late/strings.svelte'

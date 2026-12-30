@@ -523,6 +523,11 @@ describe('the image editor on use', () => {
       expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`), file).toBeUndefined()
   })
 
+  it('pixels outside the canvas are a chunk of their own, as parts without the editor load them', () => {
+    for (const name of ['outside', 'doc-steps'])
+      expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${name}.ts`)).toBe('image-outside')
+  })
+
   it('the pixel filters are one chunk, without what layer styles, looks or the dialog load alone', () => {
     const apart = ['blur', 'blur-background', 'def', 'filter', 'load', 'look', 'run']
     const folder = resolve(import.meta.dirname, '../../../packages/image-editor/src/filters')

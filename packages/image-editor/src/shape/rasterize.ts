@@ -2,6 +2,7 @@
 // Rasterizing a shape or text layer (docs/spec/image-editor.md, Layer model › Shape layers;
 // Tools › Text stays editable): Layer › Rasterize layer, and the question a pixel tool's press
 // on a shape or text layer asks first (the model side is ./drop-source.ts). Loaded on use.
+import '../late/words'
 import type { PictureDoc } from '../doc'
 import type { ToolContext } from '../tools/context'
 import { lateText } from '../late/strings.svelte'

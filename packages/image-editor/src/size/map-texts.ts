@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Text layers' sources through a crop, a turn or a new canvas (docs/spec/image-editor.md, Rotate
-// and flip the image): `doc.resize` moves the pixels only, and a source left behind draws the
+// and flip the image): `resizeDoc` moves the pixels only, and a source left behind draws the
 // lettering, and writes it into a PSD, where it stood before. Loaded with the actions that use it.
 import type { PictureDoc } from '../doc'
+import { resize as resizeDoc } from '../doc-steps'
 import type { Key } from '../i18n'
 import { contentBounds } from '../outside'
 import { compose, translate, type Affine } from '../text/affine'
 
-/** `resize` (one step of `doc.resize`) and `put` as one step; `back` undoes what `put` set */
+/** `resize` (one step of `resizeDoc`) and `put` as one step; `back` undoes what `put` set */
 export function resizeWith(
   doc: PictureDoc,
   label: Key,
@@ -31,19 +32,19 @@ export function resizeWith(
 }
 
 /**
- * `doc.resize` where every picture point moves by `map`: each text's source moves with it, by the
+ * `resizeDoc` where every picture point moves by `map`: each text's source moves with it, by the
  * box of all its lettering (Pixels outside the canvas)
  */
 export function resizeMapped(
   doc: PictureDoc,
   width: number,
   height: number,
-  pixels: Parameters<PictureDoc['resize']>[2],
+  pixels: Parameters<typeof resizeDoc>[3],
   label: Key,
   map: Affine,
   selection?: Uint8Array | null,
 ): void {
-  const resize = () => doc.resize(width, height, pixels, label, selection)
+  const resize = () => resizeDoc(doc, width, height, pixels, label, selection)
   const texts = doc.layers.flatMap((layer) => (layer.text ? [{ layer, text: layer.text }] : []))
   if (!texts.length || !doc.mayWrite()) return resize()
   const turns = map.slice(0, 4).join() !== '1,0,0,1'

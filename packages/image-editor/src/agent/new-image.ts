@@ -4,6 +4,7 @@
 // on a file that does not exist yet.
 import { OpError } from '@gladoffice/platform/op-catalog'
 import { MAX_SIDE, type PictureDoc } from '../doc'
+import { restart } from '../doc-steps'
 import { blank } from '../pixels'
 import type { OpDef } from './catalog'
 import { int, req } from './fields'
@@ -41,6 +42,6 @@ export function newImage(doc: PictureDoc, raw: Record<string, unknown>): string 
       first.data[i + 2] = parseInt(color.slice(5, 7), 16)
       first.data[i + 3] = 255
     }
-  doc.restart(first)
+  restart(doc, first)
   return `new ${width} × ${height} picture, ${raw.transparent ? 'transparent' : color}`
 }

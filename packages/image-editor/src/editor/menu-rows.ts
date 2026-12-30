@@ -15,22 +15,33 @@ import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
 import { colorizeShipped, denoiseShipped } from '@gladoffice/cutout/folder'
 import { hasColour } from '../adjust/chroma'
-import {
-  colorize,
-  contentAwareFill,
-  copyPixels,
-  pasteFromMenu,
-  smartCommand,
-  smartUpscale,
-} from './actions'
+import { contentAwareFill, copyPixels, pasteFromMenu, smartCommand, smartUpscale } from './actions'
 import { fitCanvas, removeBackground, revealAll, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
 import { deselect, invert, reselect, selectAll } from './select'
 import type { EditorState } from './state.svelte'
+import { loadOnUse } from './load-on-use'
 
 /** Select › Feather, the row with its radius field */
 export { default as FeatherRow } from './FeatherRow.svelte'
+
+/** the editors whose Colorize dialog is loading or open: a second click joins it */
+const colorizing = new WeakSet<EditorState>()
+/** Filter › Colorize…: its dialog, applied at once on Apply (docs/spec/image-editor.md, Colorize) */
+async function colorize(ed: EditorState) {
+  const layer = ed.doc.layers[ed.doc.active]
+  if (!layer || layer.kind || colorizing.has(ed)) return
+  colorizing.add(ed)
+  try {
+    await ed.enqueue(
+      async () => (await (await loadOnUse()).colorizeCommand()).colorizePicture(ed, layer),
+      { finish: true },
+    )
+  } finally {
+    colorizing.delete(ed)
+  }
+}
 
 /** Edit › Cut and Copy: the write starts inside the click; refused, the status bar names the keys */
 const copyFromMenu = (ed: EditorState, cut: boolean) =>

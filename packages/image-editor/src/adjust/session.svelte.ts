@@ -2,6 +2,7 @@
 // An adjustment on the active layer (docs/spec/image-editor.md, Adjustments): inside the
 // selection when there is one, weighted by its mask. The live preview only reaches the
 // canvas (the layer keeps its pixels until OK), at most once a frame; OK is one undo step.
+import '../late/words'
 import type { Key } from '../i18n'
 import { fitInto } from '../fit-into'
 import { blank, type Layer, type Pixels } from '../pixels'

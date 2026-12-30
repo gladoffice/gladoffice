@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import '../late/words'
   import { tick } from 'svelte'
   import SliderField from './SliderFieldLazy.svelte'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
@@ -18,7 +19,7 @@
     Plus,
     RectangleCircle,
     Trash2,
-  } from '../vendor/lucide/icons'
+  } from '../vendor/lucide/late-icons'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import type { Key } from '../i18n'
@@ -26,13 +27,34 @@
   import { addPicture, newLayer } from './actions'
   import { enqueueLayer } from './command-queue.svelte'
   import { layersModel, selectLayer } from './commands'
-  import { adjustmentMenu } from './popups'
-  import { layerSelection } from './select'
+  import { alphaMask } from '../selection'
+  import { setSelection } from './select'
   import type { EditorState } from './state.svelte'
 
   /** the Layers column and the packs' panels (docs/spec/image-editor.md, Layers) */
   let { ed, id, hasOpenPicture }: { ed: EditorState; id: string; hasOpenPicture: boolean } =
     $props()
+
+  /** Ctrl/⌘-click on a layer in the simple list: its alpha as the selection */
+  function layerSelection(index: number) {
+    const { doc } = ed
+    const layer = doc.layers[index]
+    if (!layer || layer.kind) return
+    return ed.enqueue(() => {
+      if (!doc.layers.includes(layer)) return
+      setSelection(ed, alphaMask(layer.pixels), true, 'loadSelection')
+    })
+  }
+
+  /** the New adjustment layer menu, its adjustments loaded with it */
+  async function adjustmentMenu(button: HTMLElement) {
+    if (ed.menu?.id === 'adjustment') return void (ed.menu = null)
+    ed.adjustments = (await import('../adjust/registry')).ADJUSTMENTS
+    const r = button.getBoundingClientRect()
+    ed.flyout = null
+    ed.barMenu = null
+    ed.menu = { id: 'adjustment', x: r.left, y: r.bottom + 2 }
+  }
 
   /** Animation: Make animation on a picture that is not one (src/animation/, loaded now), else shows or hides the frame strip */
   async function animation() {
@@ -143,14 +165,14 @@
             aria-label={ed.t('layerPixels')}
             title={ed.t('layerPixels')}
             onclick={(e) =>
-              e.ctrlKey || e.metaKey ? layerSelection(ed, index) : selectLayer(ed, index)}
+              e.ctrlKey || e.metaKey ? layerSelection(index) : selectLayer(ed, index)}
             data-pe-layer-thumb><canvas {@attach thumb(() => layer.pixels)}></canvas></button
           >
           <LayerName
             name={index === 0 && layer.name === 'Background' ? ed.t('background') : layer.name}
             pressed={index === ed.active}
             onclick={(e) =>
-              e.ctrlKey || e.metaKey ? layerSelection(ed, index) : selectLayer(ed, index)}
+              e.ctrlKey || e.metaKey ? layerSelection(index) : selectLayer(ed, index)}
             onrename={(name) => enqueueLayer(ed.ctx, (i) => ed.doc.setLayer(i, { name }), layer)}
           />
         </li>
@@ -231,7 +253,7 @@
       title={ed.t('newAdjustmentLayer')}
       aria-haspopup="menu"
       aria-expanded={ed.menu?.id === 'adjustment'}
-      onclick={(e) => void adjustmentMenu(ed, e.currentTarget)}
+      onclick={(e) => void adjustmentMenu(e.currentTarget)}
       data-pe-new-adjustment
       data-command="image.layers.adjustment"><Icon icon={Contrast} size={14} /></button
     >

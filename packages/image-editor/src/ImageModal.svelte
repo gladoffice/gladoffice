@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import './late/words'
   import type { Snippet } from 'svelte'
   import { Redo2, Undo2 } from './vendor/lucide/late-icons'
   import Question from './Question.svelte'

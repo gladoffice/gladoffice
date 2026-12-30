@@ -5,6 +5,7 @@
  * index, reason and usage, and nothing of the batch stays. The same code runs in the app and
  * in the command line; what needs a browser or a model comes from `ApplyEnv`.
  */
+import '../late/words'
 import { adjustmentDef, renderOf } from '../adjust/registry'
 import { bounds, type Render } from '../adjust/maths'
 import { MAX_SIDE, type PictureDoc } from '../doc'

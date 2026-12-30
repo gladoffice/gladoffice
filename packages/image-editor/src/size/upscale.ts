@@ -9,6 +9,7 @@
 // mixed by Keep grain and the selection (`denoiseMix`).
 import { masked } from '../adjust/maths'
 import type { PictureDoc } from '../doc'
+import { group } from '../doc-steps'
 import type { Key } from '../i18n'
 import { fitInto } from '../fit-into'
 import type { Layer, Pixels } from '../pixels'
@@ -85,7 +86,7 @@ function applyUpscale(
   result: Pixels,
   label: string,
 ): Promise<unknown> {
-  return doc.group(label as Key, () => upscaleSteps(doc, layer, scale, result, label))
+  return group(doc, label as Key, () => upscaleSteps(doc, layer, scale, result, label))
 }
 
 /** whether two pixel buffers hold the same bytes, four at a time (an RGBA buffer's length is a multiple of 4) */
@@ -125,7 +126,7 @@ export function placeUpscale(
     same(layer.pixels.data, before.data)
   )
     return applyUpscale(doc, layer, scale, result, label).then(() => 'replaced' as const)
-  const added = doc.group(label as Key, () => {
+  const added = group(doc, label as Key, () => {
     let pixels = result
     if (!sameCanvas) pixels = fitInto(result, doc.width, doc.height)
     else if (scale > 1) {

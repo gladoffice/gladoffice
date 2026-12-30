@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts" module>
+  import { restart } from './doc-steps'
   import { blank } from './pixels'
   import type { EditorState } from './editor/state.svelte'
 
@@ -15,11 +16,12 @@
     ed.starting = false
     const first = blank(width, height)
     if (!transparent) first.data.fill(255)
-    if (width !== ed.doc.width || height !== ed.doc.height || transparent) ed.doc.restart(first)
+    if (width !== ed.doc.width || height !== ed.doc.height || transparent) restart(ed.doc, first)
   }
 </script>
 
 <script lang="ts">
+  import './late/words'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'

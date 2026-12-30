@@ -5,6 +5,7 @@
  * the picture and of the selection, the alpha share): no model describes the picture. An
  * animation's frames and loop are listed after the layers.
  */
+import '../late/words'
 import { delayOf, framesGroup, framesOf } from '../animation/frames'
 import { bounds } from '../selection'
 import type { PictureDoc } from '../doc'
