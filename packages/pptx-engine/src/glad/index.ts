@@ -3,6 +3,7 @@
 import * as engine from '../index'
 import { dropUnusedAuthors } from './comment-authors'
 import { beginParseMemo, endParseMemo, withParseMemo } from './parse-memo'
+import { fitBundle } from './paste-fit'
 import { removeLinksToSlide, slideRef } from './slide-links'
 
 export * from '../index'
@@ -61,6 +62,14 @@ export const deleteSlide: typeof engine.deleteSlide = (opened, index) => {
   dropUnusedAuthors(opened.archive)
   return true
 }
+
+export const pasteSlide: typeof engine.pasteSlide = (opened, afterIndex, bundle, opts) =>
+  engine.pasteSlide(
+    opened,
+    afterIndex,
+    fitBundle(bundle, opened.deck.size, opened.archive.readText('ppt/presentation.xml') ?? ''),
+    opts,
+  )
 
 export const deleteSlideComment: typeof engine.deleteSlideComment = (opened, ...args) => {
   const deleted = engine.deleteSlideComment(opened, ...args)

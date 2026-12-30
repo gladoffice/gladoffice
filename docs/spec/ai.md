@@ -2300,7 +2300,13 @@ for bytes`).
   (`pptx-file-ops.ts`; `pasteSlide from another deck file: its slide in the destination
 theme, or with mode source its own`). One op per slide; a batch opens each source deck
   once (`pasteSlide opens a source deck once per batch`), and a source or slide it cannot
-  use rejects that op only, so best-effort applies the rest. A `.glad` deck has no op that
+  use rejects that op only, so best-effort applies the rest. A slide from a deck of another
+  page size is fitted to this one, as a slide pasted in the editor is: scaled as one piece,
+  type and lines too, and centred; a full-page picture or box covers the new page, the picture
+  cut and not stretched, and with `mode: "source"` its master and layouts are fitted the same
+  way (`packages/pptx-engine/src/glad/paste-fit.ts`; `a slide pasted into a deck of another
+page size is scaled to fit and centred`). Microsoft's pages do not say what PowerPoint does
+  (searched 2026-12-30), so this is its Ensure Fit. A `.glad` deck has no op that
   takes pages from another file (design ops add, copy and move pages within one document).
 - **Masters and layouts of a .pptx** (CLI parity, 2026-12-09). `slides read --layouts` gives
   each layout's part `path` (`ppt/slideLayouts/slideLayoutN.xml`); an element op with
