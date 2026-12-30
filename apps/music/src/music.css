@@ -291,8 +291,10 @@
   text-align: end;
   font-size: var(--text-sm);
 }
+/* music runs left to right in every language (docs/spec/music/score-model.md) */
 .music-system {
   position: relative;
+  direction: ltr;
 }
 .music-system-svg {
   cursor: crosshair;
