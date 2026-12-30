@@ -1086,7 +1086,8 @@ track name, measure the voice's 1-based bar in written order).
   pitch. **Ties** `-`, **slurs** `( … )` (numbered by nesting, `.(` dotted slurs as
   slurs), **grace notes** `{g}` (appoggiatura) and `{/g}` (acciaccatura), chords in
   braces included, at their written length (one that is no note value of ours takes
-  the nearest and is reported).
+  the nearest and is reported), with the articulations and dynamics inside the braces (their
+  other marks are reported); a decoration before the brace is the main note's.
 - **Tuplets** `(p`, `(p:q`, `(p:q:r` with the standard's default q (3 for 2, 4 and 8,
   2 for 3 and 6, and 3 in compound meters or else 2 for 5, 7 and 9) become one group
   `{n, m, unit}` with `n/m = p/q` and the coarsest unit that makes the group's written
@@ -1194,8 +1195,8 @@ reader the same pitches: key changes by voice, accidentals by octave`.
   reported), hairpins, articulations (`!wedge!`, `!marcato!`), ornaments (delayed
   turns as turns, reported; auxiliaries other than the key signature's and ornament
   accidentals are reported), `!arpeggio!` (downward: reported), pedal (`!ped!`,
-  `!ped-up!`), slurs that ABC can nest (others are reported), ties, grace groups and
-  lyrics (one `w:` line per verse after each line of a voice that has lyrics, `_`
+  `!ped-up!`), slurs that ABC can nest (others are reported), ties, grace groups with the
+  articulations and dynamics of their notes and lyrics (one `w:` line per verse after each line of a voice that has lyrics, `_`
   under held notes, `*` under skipped ones) are written.
 - Reported as lost, once per track: note velocities, chord velocities, `soundLevel`, tremolo, octave
   lines, `pedalAt`, text crescendos (written as hairpins), lyrics of voices 2–8,

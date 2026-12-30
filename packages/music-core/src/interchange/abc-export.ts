@@ -382,9 +382,7 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
               }
               token += '('.repeat(slurs.get(track)!.opens.get(e) ?? 0)
               if (grace.length) {
-                if (grace.some((g) => g.art?.length || g.dyn))
-                  lost(track.name, 'accents and dynamics of grace notes')
-                token += graceText(grace, info, acc, st.tied)
+                token += graceText(grace, track, info, acc, st.tied, lost)
                 grace = []
               }
               if (!spacer && chordAt.has(Math.round(t.start)))
@@ -403,7 +401,7 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
               st.tied = tiedSpelling(e, info, acc)
               if (voice === 1 && e.pitch !== null) lyricEvents.push({ event: e, bar: b })
             })
-            if (grace.length) tokens.push(graceText(grace, info, acc, st.tied))
+            if (grace.length) tokens.push(graceText(grace, track, info, acc, st.tied, lost))
             for (const mark of tempos) {
               lost(undefined, 'mid-bar tempo change moved to the next note', 'approximated')
               tokens.push(`[Q:1/4=${mark.bpm}]`)
@@ -552,11 +550,33 @@ function tiedSpelling(e: NoteEvent, info: KeyInfo, acc: Map<string, number>): Ma
   }
   return out
 }
+type Lost = (part: string | undefined, what: string, kind?: InterchangeNote['kind']) => void
+
+function dynamicText({ dyn }: NoteEvent, track: Track, lost: Lost): string {
+  if (!dyn) return ''
+  if (!ABC_DYNAMICS.has(dyn))
+    lost(track.name, `dynamic ${dyn} is not an ABC 2.1 decoration`, 'approximated')
+  return `!${dyn}!`
+}
+
+const ARTICULATION_TEXT = {
+  staccato: '.',
+  accent: '!accent!',
+  tenuto: '!tenuto!',
+  fermata: '!fermata!',
+  staccatissimo: '!wedge!',
+  marcato: '!marcato!',
+}
+const articulationText = ({ art }: NoteEvent) =>
+  (art ?? []).map((a) => ARTICULATION_TEXT[a]).join('')
+
 function graceText(
   grace: NoteEvent[],
+  track: Track,
   info: KeyInfo,
   acc: Map<string, number>,
   tied: Map<string, number>,
+  lost: Lost,
 ): string {
   let out = ''
   let i = 0
@@ -565,6 +585,7 @@ function graceText(
     let group = ''
     while (i < grace.length && grace[i]!.grace === kind) {
       const g = grace[i++]!
+      group += dynamicText(g, track, lost) + articulationText(g)
       group += noteText({ ...g, tie: undefined }, info, acc, tied) + lengthText(written(g) / UNIT)
     }
     out += `{${kind === 'acciaccatura' ? '/' : ''}${group}}`
@@ -579,7 +600,7 @@ function decorations(
   ei: number,
   track: Track,
   info: KeyInfo,
-  lost: (part: string | undefined, what: string, kind?: InterchangeNote['kind']) => void,
+  lost: Lost,
 ): string {
   let out = ''
   const quote = (text: string) => `"^${text.replace(/"/g, "'")}"`
@@ -589,11 +610,7 @@ function decorations(
     out += quote(e.rehearsal)
     lost(track.name, 'rehearsal mark written as text', 'approximated')
   }
-  if (e.dyn) {
-    out += `!${e.dyn}!`
-    if (!ABC_DYNAMICS.has(e.dyn))
-      lost(track.name, `dynamic ${e.dyn} is not an ABC 2.1 decoration`, 'approximated')
-  }
+  out += dynamicText(e, track, lost)
   if (e.hairpin === 'end') {
     // closes the hairpin that is open in this voice
     const opener = ve
@@ -605,15 +622,7 @@ function decorations(
   if (e.hairpinText) lost(track.name, 'text crescendo written as a hairpin', 'approximated')
   if (e.pedal) out += { down: '!ped!', up: '!ped-up!', change: '!ped-up!!ped!' }[e.pedal]
   if (e.pedalAt) lost(track.name, 'pedal mark inside a note')
-  for (const a of e.art ?? [])
-    out += {
-      staccato: '.',
-      accent: '!accent!',
-      tenuto: '!tenuto!',
-      fermata: '!fermata!',
-      staccatissimo: '!wedge!',
-      marcato: '!marcato!',
-    }[a]
+  out += articulationText(e)
   if (e.orn && e.pitch !== null) {
     const name = ORNAMENTS[e.orn.type]
     out += e.orn.line ? `!${name}(!!${name})!` : `!${name}!`
@@ -648,7 +657,7 @@ function lyricLines(
   events: { event: NoteEvent; bar: number }[],
   track: Track,
   version: string,
-  lost: (part: string | undefined, what: string, kind?: InterchangeNote['kind']) => void,
+  lost: Lost,
 ): string[] {
   const verses = events.flatMap(({ event }) =>
     (event.lyric ?? []).filter((l) => l.version === version).map((l) => l.verse ?? 1),
