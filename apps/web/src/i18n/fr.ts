@@ -344,6 +344,7 @@ export default {
   storageUnavailable: 'Le stockage du navigateur n’est pas disponible : {error}',
   errorDiskFull:
     'Le disque est plein. Libérez de l’espace et réessayez, ou enregistrez un document ouvert ailleurs avec « Enregistrer sous ».',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Ce navigateur ne permet pas d’enregistrer le choix de langue.',
   recoveryAvailable: 'Une copie de récupération locale de « {name} » est disponible.',
   recoveryAvailableMany: 'Travail non enregistré d’une session précédente : {n} documents.',

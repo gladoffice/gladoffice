@@ -340,6 +340,7 @@ export default {
   storageUnavailable: 'L’archiviazione del browser non è disponibile: {error}',
   errorDiskFull:
     'Il disco è pieno. Libera spazio e riprova, oppure salva un documento aperto in un’altra posizione con «Salva con nome».',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Questo browser non consente di salvare la scelta della lingua.',
   recoveryAvailable: 'È disponibile una copia di ripristino locale di «{name}».',
   recoveryAvailableMany: 'Lavoro non salvato di una sessione precedente: {n} documenti.',

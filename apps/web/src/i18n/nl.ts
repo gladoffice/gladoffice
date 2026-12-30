@@ -342,6 +342,7 @@ export default {
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
   errorDiskFull:
     'De schijf is vol. Maak ruimte vrij en probeer het opnieuw, of sla een geopend document elders op met Opslaan als.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Deze browser staat niet toe dat de taalkeuze wordt opgeslagen.',
   recoveryAvailable: 'Er is een lokale herstelkopie van ‘{name}’.',
   recoveryAvailableMany: 'Niet-opgeslagen werk uit een eerdere sessie: {n} documenten.',

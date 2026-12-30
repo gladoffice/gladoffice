@@ -342,6 +342,7 @@ export default {
   storageUnavailable: 'Der Browserspeicher ist nicht verfügbar: {error}',
   errorDiskFull:
     'Der Datenträger ist voll. Geben Sie Speicherplatz frei und versuchen Sie es erneut, oder speichern Sie ein geöffnetes Dokument mit „Speichern unter“ an einem anderen Ort.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Dieser Browser erlaubt nicht, die Sprachauswahl zu speichern.',
   recoveryAvailable: 'Eine lokale Wiederherstellungskopie von „{name}“ ist verfügbar.',
   recoveryAvailableMany: 'Ungespeicherte Arbeit aus einer früheren Sitzung: {n} Dokumente.',

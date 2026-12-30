@@ -339,6 +339,7 @@ export default {
   storageUnavailable: 'ブラウザーのストレージを利用できません: {error}',
   errorDiskFull:
     'ディスクがいっぱいです。空き容量を増やしてもう一度試すか、「名前を付けて保存」で開いているドキュメントを別の場所に保存してください。',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'このブラウザーでは言語の選択を保存できません。',
   recoveryAvailable: '「{name}」のローカル復元用コピーがあります。',
   recoveryAvailableMany: '前回のセッションの未保存の作業があります: {n}件のドキュメント。',

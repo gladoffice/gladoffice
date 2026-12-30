@@ -341,6 +341,7 @@ export default {
   storageUnavailable: 'Хранилище браузера недоступно: {error}',
   errorDiskFull:
     'Диск заполнен. Освободите место и повторите попытку или сохраните открытый документ в другом месте с помощью команды «Сохранить как».',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Этот браузер не позволяет сохранить выбор языка.',
   recoveryAvailable: 'Есть локальная копия «{name}» для восстановления.',
   recoveryAvailableMany: 'Несохранённая работа из предыдущего сеанса. Документов: {n}.',

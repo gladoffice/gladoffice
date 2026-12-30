@@ -336,6 +336,7 @@ export default {
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
   errorDiskFull:
     'डिस्क भर गई है। जगह खाली करके फिर से कोशिश करें, या “इस रूप में सहेजें” से किसी खुले दस्तावेज़ को कहीं और सहेजें।',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'यह ब्राउज़र भाषा का चुनाव सहेजने की अनुमति नहीं देता।',
   recoveryAvailable: '“{name}” की एक लोकल रिकवरी कॉपी उपलब्ध है।',
   recoveryAvailableMany: 'पिछले सत्र का बिना सहेजा काम: {n} दस्तावेज़।',
