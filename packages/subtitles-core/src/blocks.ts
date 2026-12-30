@@ -51,7 +51,9 @@ export function findBlocks(
   for (let i = 0; i < lines.length; i++) {
     const line = say(i)
     const opens = i === 0 || blank(i - 1)
-    if (format === 'vtt' && (opens || !line.trim())) note = /^(?:NOTE|STYLE|REGION)\b/.test(line)
+    // with times below it, the word is the cue's own name
+    if (format === 'vtt' && (opens || !line.trim()))
+      note = /^(?:NOTE|STYLE|REGION)\b/.test(line) && !timeLine(say(i + 1), format)
     if (note) continue
     const time = timeLine(line, format)
     if (!time && !line.includes('-->')) continue

@@ -559,6 +559,20 @@ describe('music schema 2 arrange', () => {
     ).toEqual([1, 2, 3, 3, 4, 2, 3, 3, 4, 5, 2, 3, 4, 6])
   })
 
+  it('after D.C. each volta group plays its own last ending', () => {
+    // |: 1 [2 e1 :|] [3 e2, Fine] |: 4 [5 e1 e2 :|] [6 e3] 7 D.C. al Fine
+    const bars = [
+      { repeatStart: true },
+      { ending: [1], repeatEnd: 2 },
+      { ending: [2], fine: true },
+      { repeatStart: true },
+      { ending: [1, 2], repeatEnd: 3 },
+      { ending: [3] },
+      { jump: 'dc' },
+    ].map((bar) => ({ notes: {}, ...bar }) as Bar)
+    expect(playOrder(bars).map((p) => p.index + 1)).toEqual([1, 2, 1, 3, 4, 5, 4, 5, 4, 6, 7, 1, 3])
+  })
+
   it('music arrange gives a volta group with more than one repeat end to its own repeat', () => {
     const order = (extra: Partial<Bar>[]) =>
       playOrder(extra.map((e) => ({ notes: {}, ...e }) as Bar)).map((p) => p.index + 1)

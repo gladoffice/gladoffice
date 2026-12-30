@@ -239,12 +239,13 @@ format), so a group's name says nothing about how a score is written.
   its end and once (after the bar's own repeat), back to the section's first bar or to
   the bar with `segno`. From there no repeat is taken, outer or inner (common practice:
   repeats are not played again after a D.C. or D.S. unless marked, and the model has no
-  such mark), and voltas play only their last ending; play stops after a bar with
+  such mark), and each volta group plays only its own last ending; play stops after a bar with
   `fine`, or goes on at the next bar with `coda` after a bar with `toCoda`.
 - Tests:
   - `music arrange expands repeats and voltas`
   - `music arrange follows D.C. al Fine and D.S. al Coda`
   - `music arrange unfolds nested repeats`
+  - `after D.C. each volta group plays its own last ending`
   - `music arrange gives a volta group with more than one repeat end to its own repeat`
 
 ### Schema 3: performance marks

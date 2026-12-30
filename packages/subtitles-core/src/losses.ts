@@ -72,9 +72,10 @@ export function ownLosses(doc: SubtitleDoc): Loss[] {
   if (doc.format !== 'lrc') return []
   const lost: Loss[] = []
   if (doc.cues.some((cue) => cue.text.includes('\n'))) lost.push('lineBreaks')
+  // lines of one start end together there
   const overlap = ({ start, end }: { start: number; end: number }, i: number) => {
     const next = doc.cues[i + 1]
-    return next !== undefined && next.start < end && next.start !== start
+    return next !== undefined && next.start < end && (next.start !== start || next.end !== end)
   }
   if (doc.cues.some(overlap)) lost.push('overlaps')
   return lost

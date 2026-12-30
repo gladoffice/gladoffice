@@ -68,8 +68,11 @@ Text goes through basic markup: `<i>`, `<b>` and `<u>` survive in every format t
 `convertDocument` names it, by code, in `losses`; an empty list means nothing is lost:
 `styles`, `positions`, `speakers`, `effects`, `wordTimes`, `notes`, `names` (cue identifiers),
 `metadata`, `markup` (italic, bold, underline), `characters` (braces and backslashes in ASS),
-`lineBreaks` and `overlaps` (LRC), `precision` (ASS and LRC have hundredths of a second),
+`lineBreaks` and `overlaps` (LRC; also two lines of one start with ends of their own),
+`precision` (ASS and LRC have hundredths of a second),
 `badTimes`. For its own format it names what an edit put into an LRC file that LRC cannot hold.
+The words of a TTML CDATA section are text, and a WebVTT block with times on its second line is a
+cue even when its name starts with NOTE, STYLE or REGION.
 A Save or Save As that loses something names it and asks first; an AI's save returns it as
 notices.
 

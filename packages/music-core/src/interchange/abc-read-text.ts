@@ -18,7 +18,7 @@ export const BAR_FIELD_DECOS: Record<string, keyof VoiceBar['fields'] | 'jumpDc'
 }
 /** A chord symbol (ABC 2.1 §4.18): root, quality, an optional bass. */
 export const CHORD =
-  /^[A-G][#b]?(?:maj|min|dim|aug|sus|add|alt|m|M|[°ø+\-#b()]|\d)*(?:\/[A-G][#b]?)?$/
+  /^[A-G][#b]?(?:maj|min|dim|aug|sus|add|alt|m|M|[°ø+\-#b()]|\d|6\/9)*(?:\/[A-G](?:##?|bb?)?)?$/
 export const DEFAULT_SHORTHANDS: Record<string, string> = {
   '.': 'staccato',
   '~': 'roll',

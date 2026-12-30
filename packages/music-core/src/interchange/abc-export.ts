@@ -382,6 +382,8 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
               }
               token += '('.repeat(slurs.get(track)!.opens.get(e) ?? 0)
               if (grace.length) {
+                if (grace.some((g) => g.art?.length || g.dyn))
+                  lost(track.name, 'accents and dynamics of grace notes')
                 token += graceText(grace, info, acc, st.tied)
                 grace = []
               }

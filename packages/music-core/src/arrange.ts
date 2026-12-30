@@ -99,7 +99,15 @@ export interface Arrangement {
  */
 export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
   const out: { index: number; pass: number }[] = []
-  const lastEnding = Math.max(0, ...bars.flatMap((b) => b.ending ?? []))
+  const opensGroup = (i: number) =>
+    bars[i]!.ending?.includes(1) && !bars[i - 1]?.ending?.includes(1)
+  /** the last ending of the volta group bar `i` is in */
+  const lastEnding = (i: number) => {
+    let [from, to] = [i, i]
+    while (!opensGroup(from) && bars[from - 1]?.ending) from--
+    while (bars[to + 1]?.ending && !opensGroup(to + 1)) to++
+    return Math.max(...bars.slice(from, to + 1).flatMap((b) => b.ending!))
+  }
   /** innermost last; `voltas`: this pass has reached the repeat's volta group */
   const open: { start: number; pass: number; voltas: boolean }[] = []
   /** where a repeat end with no open start goes back to */
@@ -110,11 +118,12 @@ export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
   for (let i = 0; i < bars.length && out.length < 100_000;) {
     const bar = bars[i]!
     if (navigated) {
-      if (bar.ending && !bar.ending.includes(lastEnding)) {
+      const pass = bar.ending ? lastEnding(i) : 1
+      if (bar.ending && !bar.ending.includes(pass)) {
         i++
         continue
       }
-      out.push({ index: i, pass: bar.ending ? lastEnding : 1 })
+      out.push({ index: i, pass })
       if (bar.fine) break
       const coda = bar.toCoda ? bars.findIndex((b, k) => k > i && b.coda) : -1
       i = coda > i ? coda : i + 1
@@ -125,7 +134,7 @@ export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
     const top = open.at(-1)
     // the bar after a repeat's volta group ends that repeat: no ending, the next group's
     // first ending, or a repeat start
-    const nextGroup = bar.ending?.includes(1) && !bars[i - 1]?.ending?.includes(1)
+    const nextGroup = opensGroup(i)
     if (top?.voltas && (!bar.ending || nextGroup || starts)) {
       open.pop()
       if (!open.length) floor = i

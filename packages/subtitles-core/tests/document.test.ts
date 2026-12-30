@@ -341,6 +341,34 @@ describe('an edited file', () => {
     ])
   })
 
+  it('a TTML line in a CDATA section keeps its words in another format', () => {
+    const text =
+      '<tt><body><div><p begin="1s" end="2s">Tom <![CDATA[& <Al>]]></p></div></body></tt>'
+    const made = convertDocument(readDocument(text, 'ttml'), 'srt')
+    expect(made.losses).toEqual([])
+    expect(writeDocument(made.doc)).toContain('Tom & <Al>')
+  })
+
+  it('a WebVTT cue may be named as a block of the file is', () => {
+    const text = [
+      'WEBVTT\n\nNOTE 1\n00:01.000 --> 00:02.000\none',
+      'STYLE-2\n00:03.000 --> 00:04.000\ntwo',
+      'NOTE a remark\nof two lines\n',
+    ].join('\n\n')
+    expect(times(readDocument(text, 'vtt'))).toEqual([
+      [1000, 2000, 'one'],
+      [3000, 4000, 'two'],
+    ])
+  })
+
+  it('two lines at one time with ends of their own are named as a loss of LRC', () => {
+    const srt = (end: string) =>
+      `1\n00:00:01,000 --> 00:00:04,000\nA\n\n2\n00:00:01,000 --> ${end}\nB\n`
+    const losses = (text: string) => convertDocument(readDocument(text, 'srt'), 'lrc').losses
+    expect(losses(srt('00:00:02,000'))).toEqual(['overlaps'])
+    expect(losses(srt('00:00:04,000'))).toEqual([])
+  })
+
   it('empty LRC stamps that end no line stay', () => {
     const text =
       '[ti:x]\n[00:00.00]\n[00:01.00]First\n[00:03.00]\n[00:03.50]\n[00:05.00]\n[00:05.00]Last\n[00:07.00]\n[00:09.00]\n'
