@@ -32,12 +32,11 @@
   import { provideLiveLightFields } from '../../lightfield/live.svelte'
   import { CalcLive, fieldKey, provideCalcLive } from '../../calc/live.svelte'
   import { EscapeLock, fullScreenLeft, showEscapeDown, showEscapeUp } from '../show/escape-lock'
-  import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { slidesOf } from '../../fly-through/slides'
   import type FlyThroughShow from '../show/FlyThroughShow.svelte'
-  import { pageShot } from '../../fly-through/shot'
   import { fillToCss } from '../../utils/fills'
   import InkLayer from '../show/InkLayer.svelte'
+  import ShowGrid from '../show/ShowGrid.svelte'
   import TalkMark from '../show/TalkMark.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { ShowWheel } from '../show/wheel'
@@ -771,41 +770,14 @@
   {/if}
 
   {#if grid}
-    <!-- See All Slides: pick one -->
-    <div
-      data-show-grid
-      role="dialog"
-      tabindex="-1"
-      aria-label={t('See All Slides')}
-      class="artboard-scroll overview"
-      onclick={(e) => e.stopPropagation()}
-      onkeydown={(e) => e.stopPropagation()}
-    >
-      {#each doc.pages as p, i (p.id)}
-        <button
-          type="button"
-          aria-label={t('Slide {n} of {count}', { n: i + 1, count })}
-          aria-current={i === index}
-          onclick={() => {
-            grid = false
-            go(i)
-          }}
-          class="thumb"
-          class:current={i === index}
-          class:hidden-slide={p.hidden}
-        >
-          <PageThumbnail
-            page={p}
-            width={doc.width}
-            height={pageHeight(doc, p)}
-            targetWidth={200}
-            number={i + 1}
-            flyThrough={pageShot(doc, p, 'still', true)}
-          />
-          <span class="thumb-number">{i + 1}</span>
-        </button>
-      {/each}
-    </div>
+    <ShowGrid
+      {doc}
+      {index}
+      pick={(i) => {
+        grid = false
+        go(i)
+      }}
+    />
   {/if}
 </div>
 
@@ -970,40 +942,5 @@
     .menu-item:hover {
       background-color: color-mix(in oklab, var(--color-on-scrim) 10%, transparent);
     }
-  }
-
-  .overview {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    grid-auto-rows: min-content;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 1rem;
-    overflow-y: auto;
-    background-color: color-mix(in oklab, var(--color-scrim) 95%, transparent);
-    padding: 2rem;
-  }
-
-  .thumb {
-    border-radius: 0.25rem;
-  }
-
-  .current {
-    outline-style: solid;
-    outline-width: 2px;
-    outline-color: var(--color-brand-400);
-  }
-
-  .hidden-slide {
-    opacity: 50%;
-  }
-
-  .thumb-number {
-    margin-top: 0.25rem;
-    display: block;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: color-mix(in oklab, var(--color-on-scrim) 70%, transparent);
   }
 </style>

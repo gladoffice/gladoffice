@@ -5,12 +5,6 @@ import { escapeXmlAttr } from '../xml-utils'
 import { INK_NAME_PREFIX } from '../ink'
 import { onPicture } from './picture-runs'
 
-/** The alternative text of a run-level picture; null when its fragment has nowhere to hold one (VML). */
-export function runPictureAltOf(xml: string): string | null {
-  const docPr = /<wp:docPr\b[^>]*>/.exec(xml)?.[0]
-  return docPr ? descrOf(docPr, 'descr') : null
-}
-
 function descrOf(tag: string, name: string): string {
   const value = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(tag)
   return decodeEntities(value?.[1] ?? value?.[2] ?? '')

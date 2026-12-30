@@ -51,6 +51,7 @@
   import GuidesLayer from './GuidesLayer.svelte'
   import FoldLayer from './FoldLayer.svelte'
   import { foldLayout } from '../../fold/fold'
+  import { letGo, letsGo } from '../../utils/connectors'
   import CommentBadges from './CommentBadges.svelte'
   import EmptyPageHint from './EmptyPageHint.svelte'
   import PageRenderer from './PageRenderer.svelte'
@@ -320,19 +321,9 @@
         }
         if (rects.length) startBox = unionRects(rects)
         drop = liftForMove(startPositions.keys())
-        // a connector moved without the elements it joins lets go of them (PowerPoint)
         const moving = new Set(ids)
-        const lets = (end?: { id: string }) => !!end && !moving.has(end.id)
-        const loose = ids.filter((id) => {
-          const el = findElement(pg, id)
-          return el?.type === 'line' && (lets(el.connector?.start) || lets(el.connector?.end))
-        })
-        if (loose.length)
-          editor.updateElements(loose, (d) => {
-            if (d.type !== 'line' || !d.connector) return
-            if (lets(d.connector.start)) delete d.connector.start
-            if (lets(d.connector.end)) delete d.connector.end
-          })
+        const loose = ids.filter((id) => letsGo(findElement(pg, id), moving))
+        if (loose.length) editor.updateElements(loose, (d) => letGo(d, moving))
         snapCandidates = collectSnapCandidates(
           pg,
           editor.doc.width,

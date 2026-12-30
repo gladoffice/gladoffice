@@ -105,7 +105,7 @@ const READ_OPTIONS: OptionDef[] = [
   {
     name: 'limit',
     value: 'n',
-    description: 'max characters (default 20000); a cut read returns next, the offset to go on',
+    description: 'max characters (default 20000); next: the offset to go on',
   },
 ]
 

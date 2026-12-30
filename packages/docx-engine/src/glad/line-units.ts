@@ -51,7 +51,7 @@ export function withZeroUnits(xml: string, raw: string | undefined): string {
     const name = attr.slice(0, -2)
     return !xml.includes(name) && !(special.test(name) && special.test(xml))
   })
-  return zeros.length ? xml.replace(/\/>$/, ` ${zeros.join(' ')}/>`) : xml
+  return zeros.length ? xml.replace(/\/>$/, () => ` ${zeros.join(' ')}/>`) : xml
 }
 
 /** `format` with the units its own w:pPr holds alone, without those of its style */

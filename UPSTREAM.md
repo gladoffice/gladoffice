@@ -17,13 +17,13 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 1109          |
-| pptx-ops     | `6f20ab6380`    | 78            |
+| pdf2docx     | `6f20ab6380`    | 278           |
+| pptx-engine  | `6f20ab6380`    | 1185          |
+| pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2881          |
-| xlsx-engine  | `6f20ab6380`    | 7470          |
-| docx-engine  | `6f20ab6380`    | 3893          |
+| xlsx-gateway | `6f20ab6380`    | 3098          |
+| xlsx-engine  | `6f20ab6380`    | 7505          |
+| docx-engine  | `6f20ab6380`    | 4056          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -233,6 +233,10 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `packages/pptx-artboard/tests/smartart.test.ts`. And a shape's own outline goes over its style's,
   which gives what it does not say (`src/glad/style-outline.ts`). Test:
   `tests/glad/outline-on-style.test.ts`.
+- `src/builtin-layouts.ts`, `src/slide-transfer.ts`, `src/layout.ts`, `src/index.ts`: a new master
+  or layout gets a number of its own, a part that uses the prefix `r` declares it, a new slide joins
+  its neighbour's section, and a pasted master is the deck's own only with the same pictures
+  (`src/glad/new-parts.ts`). Test: `tests/glad/new-parts.test.ts`.
 - `src/index.ts`: `openPptx` can give the main thread back between two slides; a slide that hides
   the master's graphics hides its footers too (`packages/pptx-artboard/tests/background.test.ts`);
   a layout's placeholder without a frame takes its master's, as in `src/layout.ts`
@@ -291,6 +295,10 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
 - `src/ops/text-ops.ts` prunes effects when setText shortens a list (`tests/glad/ops.test.ts`).
 
 - `package.json` adds platform for the shared number reader in `src/glad/ops.ts`. Test in `packages/cli/tests/slides-spec.test.ts`.
+
+- `src/ops/executor.ts`: the id told of a new shape on a master or layout is the one a later
+  transaction finds. Test: `tests/master-add-element.test.ts`. `src/ops/slide-ops.ts`: `setHidden`
+  refuses a value that is not true or false (`tests/set-hidden-op.test.ts`).
 
 `src/glad/ops.ts` registers each op of ours over upstream's, or around it; `src/glad/guide.ts` holds
 our words in upstream's prompt files, and its test names each one whose place upstream has changed.
@@ -371,6 +379,7 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   far end stops at the edge of the grid, as in Excel. Test: `tests/formula-shift.test.ts`, where
   upstream expects `#REF!`. The copy parser passes fully relative references to
   `transposeRef` in the same GladOffice module to turn their offsets before checking bounds.
+  A quoted sheet name before whole columns or rows is skipped as one: `'Q1 Sales'!B:B` holds no Q1.
   `src/glad/move-references.ts` uses the same shift for transposed conditional formats and validation.
   Tests: `tests/in-memory-workbook-ours.test.ts`, `packages/cli/tests/xlsx-moved-cells.test.ts`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:

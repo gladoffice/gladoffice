@@ -746,12 +746,10 @@
     },
     "audio_render": {
       "bitrate": {
-        "maximum": 9007199254740991,
         "minimum": 0,
         "type": "integer"
       },
       "bits": {
-        "maximum": 9007199254740991,
         "minimum": 0,
         "type": "integer"
       },
@@ -1068,7 +1066,6 @@
         "type": "boolean"
       },
       "bits": {
-        "maximum": 9007199254740991,
         "minimum": 0,
         "type": "integer"
       },
@@ -1112,7 +1109,6 @@
         "type": "string"
       },
       "page": {
-        "maximum": 9007199254740991,
         "minimum": 0,
         "type": "integer"
       },
@@ -1131,17 +1127,14 @@
     },
     "render": {
       "around": {
-        "maximum": 9007199254740991,
         "minimum": 0,
         "type": "integer"
       },
       "cols": {
-        "maximum": 9007199254740991,
         "minimum": 1,
         "type": "integer"
       },
       "every": {
-        "maximum": 9007199254740991,
         "minimum": 0,
         "type": "integer"
       },
@@ -1163,7 +1156,6 @@
         "type": "string"
       },
       "page": {
-        "maximum": 9007199254740991,
         "minimum": 0,
         "type": "integer"
       },
@@ -1183,17 +1175,14 @@
         "type": "number"
       },
       "span": {
-        "maximum": 9007199254740991,
         "minimum": 0,
         "type": "integer"
       },
       "step": {
-        "maximum": 9007199254740991,
         "minimum": 0,
         "type": "integer"
       },
       "tile": {
-        "maximum": 9007199254740991,
         "minimum": 1,
         "type": "integer"
       },
@@ -12700,7 +12689,9 @@
       "insertBookmark": {
         "fields": {
           "name": {},
-          "target": {}
+          "occurrence": {},
+          "target": {},
+          "text": {}
         },
         "group": "block"
       },
@@ -34106,12 +34097,10 @@
           "type": "boolean"
         },
         "limit": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
         "offset": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -34130,7 +34119,6 @@
       },
       "params": {
         "bits": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -34230,12 +34218,10 @@
       },
       "params": {
         "bitrate": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
         "bits": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -34291,12 +34277,10 @@
           "type": "string"
         },
         "limit": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
         "offset": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -34827,7 +34811,6 @@
           "type": "string"
         },
         "page": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -34839,7 +34822,6 @@
           "type": "string"
         },
         "template_page": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         }
@@ -34862,7 +34844,6 @@
           "type": "string"
         },
         "page": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         }
@@ -34931,7 +34912,6 @@
           "type": "string"
         },
         "limit": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -34980,7 +34960,6 @@
           "type": "boolean"
         },
         "page": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         }
@@ -35009,7 +34988,6 @@
           "type": "string"
         },
         "limit": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -35295,7 +35273,6 @@
           "type": "boolean"
         },
         "max_chars": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -35330,12 +35307,10 @@
           "type": "string"
         },
         "limit": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
         "offset": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -35358,12 +35333,10 @@
           "type": "boolean"
         },
         "limit": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
         "offset": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -35410,12 +35383,10 @@
           "type": "string"
         },
         "limit": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
         "offset": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -35644,7 +35615,6 @@
           "type": "string"
         },
         "limit": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -35802,7 +35772,6 @@
       },
       "params": {
         "bar": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -35815,7 +35784,6 @@
           "type": "string"
         },
         "to_bar": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -35870,7 +35838,6 @@
           "type": "string"
         },
         "limit": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -35939,7 +35906,6 @@
           "type": "boolean"
         },
         "bits": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -35984,7 +35950,6 @@
           "type": "string"
         },
         "page": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -36013,12 +35978,10 @@
           "type": "string"
         },
         "limit": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
         "offset": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -36096,12 +36059,10 @@
           "type": "boolean"
         },
         "max_chars": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
         "page": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -36123,17 +36084,14 @@
       },
       "params": {
         "around": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
         "cols": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
         "every": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -36156,7 +36114,6 @@
           "type": "string"
         },
         "page": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -36176,17 +36133,14 @@
           "type": "number"
         },
         "span": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
         "step": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
         "tile": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -36331,7 +36285,6 @@
           "type": "boolean"
         },
         "max_rows": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -36421,7 +36374,6 @@
           "type": "string"
         },
         "slide": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         }
@@ -36441,7 +36393,6 @@
           "type": "string"
         },
         "page": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         }
@@ -36464,7 +36415,6 @@
           "type": "boolean"
         },
         "max_chars": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -36472,7 +36422,6 @@
           "type": "string"
         },
         "slide": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -36514,7 +36463,6 @@
           "type": "string"
         },
         "slide": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "required": true,
           "type": "integer"
@@ -36615,7 +36563,6 @@
       },
       "params": {
         "count": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -36624,7 +36571,6 @@
           "type": "string"
         },
         "from": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         }
@@ -36703,7 +36649,6 @@
           "type": "string"
         },
         "page": {
-          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
         },
@@ -36741,7 +36686,6 @@
           "type": "string"
         },
         "limit": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -36976,7 +36920,6 @@
           "type": "string"
         },
         "max_lines": {
-          "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
@@ -37132,6 +37075,7 @@
     "pdf_export",
     "pictures_dropped",
     "pictures_not_converted",
+    "raised_text_flattened",
     "redacted_fields_and_notes",
     "redacted_page_became_picture",
     "redacted_text_elsewhere",
@@ -37142,8 +37086,8 @@
     "settings_left_out",
     "signature_removed",
     "silent_render",
-    "smartart_as_shapes",
     "slide_timeline_as_clicks",
+    "smartart_as_shapes",
     "sound_skipped",
     "stale_kept_value",
     "stale_pages",
@@ -37151,7 +37095,6 @@
     "stand_in",
     "stems_lowered",
     "stored_value_kept",
-    "subtitle_file_beside",
     "subtitle_losses",
     "svg_import",
     "svg_pages_zip",

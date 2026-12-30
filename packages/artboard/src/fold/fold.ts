@@ -6,6 +6,7 @@ import type { PageFold } from '../types-fold'
 import { defaultPanels } from './check'
 import { isRtlDocument } from '../layout/direction'
 import { pageHeight, pxPerInch } from '../utils/pages'
+import { resizeDocument } from '../utils/resize'
 
 const SAFE_MM = 5
 /** how much narrower a roll fold's inner flap, and each flap of a gate fold, is */
@@ -183,6 +184,18 @@ export function foldDocument(doc: ArtboardDocument, fold: PageFold | null): void
     if (fold) page.fold = onSide(fold, i % 2 === 1)
     else delete page.fold
   })
+}
+
+/** Resize: the page size, then the fold chosen with it (`undefined`: as it is); in place */
+export function resizeFolded(
+  doc: ArtboardDocument,
+  width: number,
+  height: number,
+  scaleContent: boolean,
+  fold?: PageFold | null,
+): void {
+  resizeDocument(doc, width, height, scaleContent)
+  if (fold !== undefined) foldDocument(doc, fold)
 }
 
 /** Gives a page added after `before` the other side of its sheet; in place. */

@@ -24,7 +24,9 @@ export function normalizedRuns(runs: Run[]): unknown[] {
       merged.splice(
         i,
         j - i,
-        ...merged.slice(i, j).sort((a, b) => a.rangeMark!.name.localeCompare(b.rangeMark!.name)),
+        ...merged
+          .slice(i, j)
+          .sort((a, b) => a.rangeMark!.name.localeCompare(b.rangeMark!.name, 'en')),
       )
     i = j - 1
   }

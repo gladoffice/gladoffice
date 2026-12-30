@@ -102,7 +102,7 @@ export function pairedBookmarks(xml: string, original: string): string {
     const last = `<w:bookmarkEnd w:id="${id}"/>`
     if (side === 'End') return closed && at === end ? (pieces.has(at) ? last : tag) : ''
     if (at !== start) return ''
-    const first = pieces.has(at) ? tag.replace('w:id=""', `w:id="${id}"`) : tag
+    const first = pieces.has(at) ? tag.replace('w:id=""', () => `w:id="${id}"`) : tag
     return closed ? first : first + last
   })
 }

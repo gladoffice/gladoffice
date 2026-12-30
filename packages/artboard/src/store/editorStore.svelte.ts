@@ -25,8 +25,8 @@ import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { deleteComment } from '../utils/comments'
 import { clamp, onDevicePixels } from '../utils/geometry'
-import { copyPages, resizeDocument } from '../utils/resize'
-import { foldAfter, foldDocument } from '../fold/fold'
+import { copyPages } from '../utils/resize'
+import { foldAfter, resizeFolded } from '../fold/fold'
 import type { PageFold } from '../types-fold'
 import { amended } from './edit-stamp'
 import { stackAdded } from './stack'
@@ -62,7 +62,7 @@ import type {
   DesignService,
 } from '../restyle/service'
 import type { StylePickerService } from '../stylepicker/types'
-import { withSegmentNotes } from '../animation/slide-timeline'
+import { writeNotes } from '../animation/slide-timeline'
 import { followVideoEnd, isVideo } from '../video/model'
 import { isResult, renameInputCopies } from '../calc/model'
 import { keepResults } from '../calc/load'
@@ -264,10 +264,7 @@ class EditorStore extends Steps {
   }
 
   resizeDoc(width: number, height: number, scaleContent: boolean, fold?: PageFold | null) {
-    this.#mutate((d) => {
-      resizeDocument(d, width, height, scaleContent)
-      if (fold !== undefined) foldDocument(d, fold)
-    })
+    this.#mutate((d) => resizeFolded(d, width, height, scaleContent, fold))
   }
 
   markSaved() {
@@ -1149,21 +1146,9 @@ class EditorStore extends Steps {
     return this.doc !== before
   }
 
-  /** a slide's speaker notes; empty notes are removed */
-  /** `segment`: of a slide's timeline, its own notes */
+  /** a slide's speaker notes, or a segment's of its timeline; empty notes are removed */
   setPageNotes(text: string, index = this.pageIndex, segment?: number) {
-    this.#mutate(
-      (d) => {
-        const page = d.pages[index]
-        if (!page) return
-        if (segment !== undefined) {
-          if (page.timeline) page.timeline = withSegmentNotes(page.timeline, segment, text)
-        } else if (text) page.notes = text
-        else delete page.notes
-      },
-      {},
-      this.typingNotes,
-    )
+    this.#mutate((d) => writeNotes(d.pages[index], text, segment), {}, this.typingNotes)
   }
 
   /** the notes field: what is typed until it is left, or until Undo, is one step */

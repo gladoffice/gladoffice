@@ -84,4 +84,4 @@ export const GUIDE_TOPICS_3D = ', for 3d: ops | animation | recipe | gallery'
 // the guide's SVG domain, named only with the SVG switch on (resolveTools)
 export const GUIDE_DOMAIN_SVG = ' | svg'
 
-export const READ_THEN_APPLY = 'Ops target the ids and indexes the matching *_read tool lists. '
+export const READ_THEN_APPLY = 'Ops target ids and indexes of the matching *_read. '

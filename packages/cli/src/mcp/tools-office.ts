@@ -4,7 +4,7 @@ import { READ_UNITS } from '../length-units'
 import { OPS_JSON, READ_THEN_APPLY, type ToolSpec } from './tool-spec'
 
 const DOCS_INLINE =
-  ' Read the range with html enabled. For replaceBlocks, copy each <img data-keep="…"> of the replaced blocks where its picture, note mark or other object belongs, unchanged, including in cells, or omit it to delete it.'
+  ' Before replaceBlocks, docs_read the range with html and copy each <img data-keep="…"> of the replaced blocks where its picture, note mark or other object belongs, unchanged, including in cells, or omit it to delete it.'
 
 /** The table's office tools: info, convert, create, docs, merge, pdf, sheets, slides and render (in table order). */
 export const OFFICE_TOOLS: ToolSpec[] = [
@@ -236,8 +236,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.' +
-      DOCS_INLINE,
+      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows; html, for replaceBlocks, marks pictures and notes as <img data-keep="…">.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       'password',
@@ -289,7 +288,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, and accessibility (missing alternative text, skipped, empty or fake headings, no table header row, low contrast, vague links, no language or title), with the op that settles a finding in suggest; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
+      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, and accessibility (alternative text, headings, table header rows, contrast, link texts, language, title), with the op that settles a finding in suggest; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: ['password'],
   },
@@ -324,7 +323,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'inspect',
     readOnly: true,
     description:
-      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks. For a PDF, list everything a whole-file rewrite drops.',
+      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks. A PDF: all that clean would drop.',
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: ['password'],
   },
@@ -332,12 +331,12 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'clean',
     command: 'clean',
     description:
-      'Remove categories of hidden data (ids from inspect, "defaults" or "all") from a .docx, .xlsx or .pptx; tracked changes are accepted, hidden sheets, slides and text deleted, other parts kept. A PDF accepts only "all" and is rebuilt from its drawing, flattening forms and retaining invisible text. In place, or to out.',
+      'Remove categories of hidden data (ids from inspect, "defaults" or "all") from a .docx, .xlsx or .pptx; tracked changes are accepted, hidden sheets, slides and text deleted, other parts kept. A PDF takes only "all": rebuilt from its drawing, forms flattened, invisible text kept. In place, or to out.',
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: [
       {
         key: 'remove',
-        description: 'comma-separated ids, defaults or all (PDF only accepts all)',
+        description: 'comma-separated ids, defaults or all',
         required: true,
       },
       'out',

@@ -2,7 +2,7 @@
 // A slide's timeline (docs/spec/editors/design-animation.md, Animated presentations): its
 // rules and its pause points' edits. The file's reader uses them, so no motion code here;
 // the turns from clicks to a clock and back are slide-clicks.ts.
-import type { SlideTimeline } from '../types'
+import type { Page, SlideTimeline } from '../types'
 import { clampSceneLength } from '../video/model'
 
 /** the shortest segment, ms */
@@ -65,7 +65,15 @@ export function movedPause(t: SlideTimeline, i: number, at: number): SlideTimeli
     segments: t.segments.map((s, k) => (k === i ? segment(start, s.notes) : s)),
   }
 }
-export const withSegmentNotes = (t: SlideTimeline, i: number, notes: string): SlideTimeline => ({
+const withSegmentNotes = (t: SlideTimeline, i: number, notes: string): SlideTimeline => ({
   ...t,
   segments: t.segments.map((s, k) => (k === i ? segment(s.start, notes) : s)),
 })
+/** a slide's speaker notes, or those of a `segment` of its timeline; empty ones go; in place */
+export function writeNotes(page: Page | undefined, notes: string, at?: number): void {
+  if (!page) return
+  if (at === undefined) {
+    if (notes) page.notes = notes
+    else delete page.notes
+  } else if (page.timeline) page.timeline = withSegmentNotes(page.timeline, at, notes)
+}

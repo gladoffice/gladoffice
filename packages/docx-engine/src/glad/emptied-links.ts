@@ -13,6 +13,6 @@ export function dropEmptiedLinks(xml: string): string {
   const bare = (found: string) =>
     isShown(found) ? found : (found.match(/<w:bookmark(?:Start|End)\b[^>]*>/g) ?? []).join('')
   return xml
-    .replace(LINK, bare)
+    .replace(LINK, (found) => bare(found))
     .replace(FIELD, (found) => (/\bHYPERLINK\b/.test(found) ? bare(found) : found))
 }

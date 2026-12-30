@@ -12,9 +12,9 @@
 //! workbook-wide `Style` table that this importer does not read, so a converted
 //! workbook shows its values in a default face rather than the original's.
 
-use std::collections::{HashMap, HashSet};
 use crate::glad::csv_import::escape_cell_text;
 use crate::glad::memory_files::File;
+use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::path::Path;
 

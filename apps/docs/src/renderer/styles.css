@@ -4843,9 +4843,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   --doc-line-factor: var(--doc-line-factor-latin, 1.2);
 }
 
-/* Word gives an empty end-of-cell paragraph after a nested table no height; margins are inline,
-   hence the override. While it is typed in, ProseMirror keeps the class but not its trailing
-   break */
+/* Word gives an empty end-of-cell paragraph after a nested table no height (margins are inline).
+   While it is typed in, ProseMirror keeps the class but not its trailing break */
 .doc-table
   :is(td, th)
   > .doc-nested-table

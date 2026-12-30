@@ -157,12 +157,14 @@ function ownIds(body: string, copy: number): string {
 export function splitName(pattern: string, n: number, field: (key: string) => string): string {
   const named = pattern.includes('{n}') || pattern.search(PLACEHOLDER) >= 0
   if (!named) return pattern.replace(/(\.[^./\\]+)?$/, (ext) => `-${n}${ext}`)
-  return pattern.replace(/\{n\}/g, String(n)).replace(
-    PLACEHOLDER,
-    (_m, key: string) =>
-      field(key)
-        // eslint-disable-next-line no-control-regex -- control characters are not allowed in file names
-        .replace(/[\\/:*?"<>|\0-\x1f]+/g, '-')
-        .trim() || String(n),
-  )
+  return pattern
+    .replace(/\{n\}/g, () => String(n))
+    .replace(
+      PLACEHOLDER,
+      (_m, key: string) =>
+        field(key)
+          // eslint-disable-next-line no-control-regex -- control characters are not allowed in file names
+          .replace(/[\\/:*?"<>|\0-\x1f]+/g, '-')
+          .trim() || String(n),
+    )
 }
