@@ -10,7 +10,7 @@ import {
   type FontUse,
   type StoredFace,
 } from '../src/embed'
-import { writeSfnt } from '../src/embed/merge'
+import { writeSfnt } from '../src/sfnt'
 import { officeFace } from '../src/embed/office-face'
 import { characterMap, nameString } from '../src/sfnt'
 import { fontData, localFontAccess, repoFont, serveOwnOrigin, tables } from './helpers'

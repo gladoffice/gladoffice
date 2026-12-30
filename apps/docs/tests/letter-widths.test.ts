@@ -28,6 +28,10 @@ describe('a face with the letter widths of another', () => {
     expect(em(drawn, ' ')).toBeCloseTo(0.203, 3)
   })
 
+  it('a glyph drawn from a letter, like the Cyrillic С from C, goes with it', () => {
+    expect(em(drawn, '\u0421')).toBeCloseTo(0.686, 3)
+  })
+
   it('a letter is widened, not raised; one without a width is only scaled', () => {
     const k = em(drawn, 'C') / em(plain, 'C')
     expect(box(drawn, 'C').width / box(plain, 'C').width).toBeCloseTo(k, 2)

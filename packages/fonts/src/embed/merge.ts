@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { characterMap, sfntChecksum as checksum, table } from '../sfnt'
+import { characterMap, table, writeSfnt } from '../sfnt'
 
 /**
  * The slice merger (docs/spec/font-embedding.md, section 4): TrueType (glyf) subsets cut
@@ -168,42 +168,6 @@ function writeCmap(map: Map<number, number>): Uint8Array {
     h.setUint32(16, header + f4.byteLength)
     out.set(new Uint8Array(f12.buffer), header + f4.byteLength)
   }
-  return out
-}
-
-/**
- * A single-face sfnt of these tables, with its directory and checksums; `head` comes with a
- * zero checkSumAdjustment.
- */
-export function writeSfnt(version: number, tables: Map<string, Uint8Array>): Uint8Array {
-  const tags = [...tables.keys()].sort()
-  const n = tags.length
-  let size = 12 + n * 16
-  const offsets = tags.map((tag) => {
-    const at = size
-    size += (tables.get(tag)!.length + 3) & ~3
-    return at
-  })
-  const out = new Uint8Array(size)
-  const v = new DataView(out.buffer)
-  v.setUint32(0, version)
-  v.setUint16(4, n)
-  const log = Math.floor(Math.log2(n))
-  v.setUint16(6, 16 * 2 ** log)
-  v.setUint16(8, log)
-  v.setUint16(10, n * 16 - 16 * 2 ** log)
-  let headAt = -1
-  tags.forEach((tag, i) => {
-    const data = tables.get(tag)!
-    const entry = 12 + i * 16
-    for (let c = 0; c < 4; c++) out[entry + c] = tag.charCodeAt(c)
-    v.setUint32(entry + 4, checksum(data))
-    v.setUint32(entry + 8, offsets[i]!)
-    v.setUint32(entry + 12, data.length)
-    out.set(data, offsets[i]!)
-    if (tag === 'head') headAt = offsets[i]!
-  })
-  v.setUint32(headAt + 8, (0xb1b0afba - checksum(out)) >>> 0)
   return out
 }
 

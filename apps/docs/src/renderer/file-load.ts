@@ -214,8 +214,10 @@ export async function loadFile(
     }
     setLazyMediaHashes(parsed.extras.lazyMediaHashes)
     // before setContent: blockAttrs/marks bake fontTable-driven factors and chains into the DOM
-    if (usesAptos(parsed)) await adoptAptosWidths()
-    const adopted = await adoptEmbeddedFonts(parsed.embeddedFonts)
+    const [adopted] = await Promise.all([
+      adoptEmbeddedFonts(parsed.embeddedFonts),
+      usesAptos(parsed) && adoptAptosWidths(),
+    ])
     if (
       !adopted ||
       !isCurrent() ||

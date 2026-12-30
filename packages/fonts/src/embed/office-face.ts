@@ -2,7 +2,8 @@
 import type { FaceStyle } from '@gladoffice/platform/font-embed'
 import { sha256Hex } from '@gladoffice/platform/sha256'
 import { nameString } from '../sfnt'
-import { DROPPED, writeSfnt } from './merge'
+import { writeSfnt } from '../sfnt'
+import { DROPPED } from './merge'
 
 /**
  * A face finished for Word and PowerPoint (docs/spec/font-embedding.md, section 4, Faces

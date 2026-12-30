@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import { withLetterWidths } from '@gladoffice/fonts/letter-widths'
 import { noteEmbeddedFontsChanged } from '@gladoffice/docs-core/line-metrics'
+import { onFontsLoaded } from '@gladoffice/platform/font-loads'
 import carlito from '@gladoffice/ui/fonts/Carlito-Regular.ttf?url'
 
 /** The size of Carlito beside Aptos, as the `Aptos GO` rule of fonts.css has it. */
@@ -124,10 +126,12 @@ let watching = false
 export function watchAptos(): void {
   if (watching) return
   watching = true
-  document.fonts.addEventListener('loadingdone', (event) => {
-    const faces = (event as FontFaceSetLoadEvent).fontfaces ?? []
-    if (faces.some(({ family }) => family.replace(/["']/g, '') === 'Aptos GO')) {
-      void adoptAptosWidths()
+  onFontsLoaded(() => {
+    for (const { family, status } of document.fonts) {
+      if (status === 'loaded' && family.replace(/["']/g, '') === 'Aptos GO') {
+        void adoptAptosWidths()
+        return
+      }
     }
   })
 }

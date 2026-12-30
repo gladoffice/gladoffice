@@ -1423,12 +1423,13 @@ text of 194 of Word's PDFs. A document whose default font or font table names Ap
 Carlito TrueType file from our own origin, `withLetterWidths` (`@gladoffice/fonts/letter-widths`)
 draws each letter as wide as the table says, never higher, and the result is added as the regular
 face of `Aptos GO`. No font file is added. An open waits 1.5 s at most for it; when it comes later,
-or cannot be fetched, the text has the one-scale face. Bold and italic keep that face: Word's PDFs hold
+the text settles anew like after any late font, and when it cannot be fetched the one-scale face stays. Bold and italic keep that face: Word's PDFs hold
 too little of them to fit. The PDF export places each word where the page shows it, in Carlito.
 
 Tests: `apps/docs/tests/aptos-alias-metrics.test.ts` `the pangram and the body sentence come within
 0.5% of Word`, `a document in Aptos is known by its default font or its font table`;
 `apps/docs/tests/letter-widths.test.ts` `each letter takes the width given, its accented forms too`,
+`a glyph drawn from a letter, like the Cyrillic С from C, goes with it`,
 `a letter is widened, not raised; one without a width is only scaled`.
 
 ## Harness results

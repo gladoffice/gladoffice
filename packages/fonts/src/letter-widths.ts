@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { characterMap, sfntChecksum, table } from './sfnt'
+import { characterMap, table, writeSfnt } from './sfnt'
 
 /**
  * A TrueType face with the letters of another one's widths (docs/spec/docs-word-fidelity.md,
@@ -12,6 +12,19 @@ const STALE = new Set(['hdmx', 'LTSH', 'VDMX', 'DSIG'])
 const pad4 = (n: number) => (n + 3) & ~3
 const dataView = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength)
 
+/** Where each part of a composite glyph starts; none for an outline of its own. */
+function partsOf(v: DataView): number[] {
+  const parts: number[] = []
+  if (v.byteLength < 10 || v.getInt16(0) >= 0) return parts
+  for (let at = 10, flags = 0x20; flags & 0x20;) {
+    flags = v.getUint16(at)
+    parts.push(at)
+    at += flags & 1 ? 8 : 6
+    at += flags & 8 ? 2 : flags & 0x40 ? 4 : flags & 0x80 ? 8 : 0
+  }
+  return parts
+}
+
 /** One glyph's outline drawn `k` times as wide. */
 function widened(glyph: Uint8Array, k: number): Uint8Array {
   if (glyph.length < 10) return glyph
@@ -23,15 +36,11 @@ function widened(glyph: Uint8Array, k: number): Uint8Array {
   const contours = v.getInt16(0)
   if (contours < 0) {
     // a composite: its parts are widened as glyphs of their own, here only their places
-    for (let at = 10, flags = 0x20; flags & 0x20;) {
-      flags = v.getUint16(at)
-      const words = flags & 1
-      if (flags & 2) {
-        if (words) scaleAt(at + 4)
-        else v.setInt8(at + 4, Math.max(-128, Math.min(127, Math.round(v.getInt8(at + 4) * k))))
-      }
-      at += words ? 8 : 6
-      at += flags & 8 ? 2 : flags & 0x40 ? 4 : flags & 0x80 ? 8 : 0
+    for (const at of partsOf(v)) {
+      const flags = v.getUint16(at)
+      if (!(flags & 2)) continue
+      if (flags & 1) scaleAt(at + 4)
+      else v.setInt8(at + 4, Math.max(-128, Math.min(127, Math.round(v.getInt8(at + 4) * k))))
     }
     return copy
   }
@@ -94,6 +103,7 @@ export function withLetterWidths(
   const long = dataView(head).getInt16(50) === 1
   const unitsPerEm = Math.round(dataView(head).getUint16(18) / scale)
   dataView(head).setUint16(18, unitsPerEm)
+  dataView(head).setUint32(8, 0)
 
   const metrics = dataView(hmtx)
   const measured = dataView(hhea).getUint16(34)
@@ -109,14 +119,21 @@ export function withLetterWidths(
     if (!advance) continue
     factors.set(glyph, (width * unitsPerEm) / advance)
   }
+  const places = dataView(loca)
+  const place = (i: number) => (long ? places.getUint32(i * 4) : places.getUint16(i * 2) * 2)
+  const glyphs = loca.length / (long ? 4 : 2) - 1
+  // a glyph drawn from a letter's (the Cyrillic С from C) goes with that letter
+  for (let i = 0; i < Math.min(glyphs, measured); i++) {
+    if (factors.has(i)) continue
+    const glyph = dataView(glyf.subarray(place(i), place(i + 1)))
+    const [k] = partsOf(glyph).flatMap((at) => factors.get(glyph.getUint16(at + 2)) ?? [])
+    if (k) factors.set(i, k)
+  }
   for (const [glyph, k] of factors) {
     metrics.setUint16(glyph * 4, Math.round(metrics.getUint16(glyph * 4) * k))
     metrics.setInt16(glyph * 4 + 2, Math.round(metrics.getInt16(glyph * 4 + 2) * k))
   }
 
-  const places = dataView(loca)
-  const place = (i: number) => (long ? places.getUint32(i * 4) : places.getUint16(i * 2) * 2)
-  const glyphs = loca.length / (long ? 4 : 2) - 1
   const drawn: Uint8Array[] = []
   const starts = new Uint8Array((glyphs + 1) * 4)
   let size = 0
@@ -138,31 +155,5 @@ export function withLetterWidths(
   tables.set('glyf', outlines)
   tables.set('loca', starts)
   dataView(head).setInt16(50, 1)
-  return sfnt(bytes.subarray(0, 4), tables)
-}
-
-/** A font file of its tables, in the order given (the directory lists them by tag). */
-function sfnt(version: Uint8Array, tables: ReadonlyMap<string, Uint8Array>): Uint8Array {
-  const tags = [...tables.keys()].sort()
-  const start = 12 + tags.length * 16
-  const out = new Uint8Array(start + tags.reduce((n, t) => n + pad4(tables.get(t)!.length), 0))
-  const v = dataView(out)
-  out.set(version)
-  v.setUint16(4, tags.length)
-  const power = 2 ** Math.floor(Math.log2(tags.length))
-  v.setUint16(6, power * 16)
-  v.setUint16(8, Math.log2(power))
-  v.setUint16(10, (tags.length - power) * 16)
-  let at = start
-  tags.forEach((tag, i) => {
-    const data = tables.get(tag)!
-    const entry = 12 + i * 16
-    for (let c = 0; c < 4; c++) out[entry + c] = tag.charCodeAt(c)
-    v.setUint32(entry + 4, sfntChecksum(data))
-    v.setUint32(entry + 8, at)
-    v.setUint32(entry + 12, data.length)
-    out.set(data, at)
-    at += pad4(data.length)
-  })
-  return out
+  return writeSfnt(dataView(bytes).getUint32(0), tables)
 }
