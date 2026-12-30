@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 3098          |
 | xlsx-engine  | `6f20ab6380`    | 7505          |
-| docx-engine  | `6f20ab6380`    | 4056          |
+| docx-engine  | `6f20ab6380`    | 4062          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -544,6 +544,8 @@ grows only its table`).
 
 ### docx-engine
 
+- `src/zip-load.ts`, `src/parse.ts`: one call each into `src/glad/cut-lists.ts`, for a list part that ends in
+  the middle. Test: `tests/glad/cut-lists.test.ts`.
 - `src/parse.ts`, `src/parse-props.ts`, `src/types.ts`, `src/generate.ts`: carry partial and
   multi-paragraph bookmarks as run boundaries so edits keep their text and original ids.
   Test: apps/docs/tests/bookmark-ranges.test.ts.
@@ -667,7 +669,7 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `src/index.ts`: the small helpers Docs' first open calls come from `src/glad/page-helpers.ts`
   (docs/spec/quality.md, What Docs loads only on use). Test: `apps/web/tests/engine-slices.test.ts`.
 - `src/index.ts`, `src/types.ts`: our exports, and fields inside upstream's nested types.
-- `src/zip-load.ts`, `tests/roundtrip.test.ts`: only line breaks, which `bun run format:check` asks for.
+- `src/zip-load.ts` (beside the call above), `tests/roundtrip.test.ts`: only line breaks, which `bun run format:check` asks for.
 - `tests/compare-leftovers.test.ts`, `tests/compare-merged-columns.test.ts`,
   `tests/compare.test.ts`: a changed table is its old rows deleted and its new rows inserted, as
   Word writes it, not one wrapper around the table (docs/spec/docs-source-roundtrip.md).
