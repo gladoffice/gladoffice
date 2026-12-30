@@ -49854,5 +49854,178 @@
       "children"
     ],
     "complexity": 3
+  },
+  {
+    "id": "silent-film",
+    "family": "photo",
+    "name": {
+      "en": "Silent film"
+    },
+    "core": false,
+    "tags": [
+      "era-nostalgic"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Silent film of the 1910s and 1920s: a black-and-white frame tinted sepia or blue, a soft iris around the scene, fine grain, vertical scratches and dust, and ornamented title cards between the pictures.",
+    "avoid": null,
+    "note": "Added 2026-12-30 (four more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 8,
+    "category": "photography/film-analog",
+    "era": [
+      "1900s-1910s",
+      "1920s-1930s"
+    ],
+    "uses": [
+      "culture-arts",
+      "festival-holiday",
+      "personal",
+      "education"
+    ],
+    "complexity": 3
+  },
+  {
+    "id": "inflatable-3d",
+    "family": "digital",
+    "name": {
+      "en": "Puffy inflatable"
+    },
+    "core": false,
+    "tags": [
+      "nature-artificial",
+      "boldness-bold"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Puffy inflatable: letters and objects as air-filled vinyl or foil cushions with welded seams, small valves and pinched folds, glossy or matte in saturated colours on a plain pale ground.",
+    "avoid": null,
+    "note": "Added 2026-12-30 (four more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 8,
+    "category": "digital-internet/vector-3d",
+    "era": [
+      "2020s"
+    ],
+    "uses": [
+      "fashion-retail",
+      "festival-holiday",
+      "technology",
+      "children"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "embroidered-frieze",
+    "family": "craft",
+    "name": {
+      "en": "Embroidered story frieze"
+    },
+    "core": false,
+    "tags": [
+      "nature-natural",
+      "era-nostalgic"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Embroidered story frieze: a long linen strip with flat side-view figures outlined in dark wool and filled with laid stitch, plant-dyed madder, blue, olive and ochre, borders of paired beasts and slanting bars, stitched captions.",
+    "avoid": null,
+    "note": "Added 2026-12-30 (four more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [
+      "FR",
+      "GB"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 8,
+    "category": "crafts-folk/embroidery-lace",
+    "era": [
+      "medieval"
+    ],
+    "uses": [
+      "culture-arts",
+      "education",
+      "travel-outdoors",
+      "food-drink",
+      "festival-holiday"
+    ],
+    "complexity": 4
+  },
+  {
+    "id": "pencil-test",
+    "family": "animation",
+    "name": {
+      "en": "Pencil animation test"
+    },
+    "core": false,
+    "tags": [
+      "luminance-light"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pencil animation test: a rough drawing on punched animation paper, one lively graphite line over blue and red construction lines, pale ghosts of the neighbouring drawings, peg holes and frame numbers.",
+    "avoid": null,
+    "note": "Added 2026-12-30 (four more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 8,
+    "category": "animation-comics-games/experimental-animation",
+    "era": [
+      "1920s-1930s",
+      "1940s-1950s",
+      "timeless"
+    ],
+    "uses": [
+      "culture-arts",
+      "education",
+      "personal",
+      "children"
+    ],
+    "complexity": 2
   }
 ]

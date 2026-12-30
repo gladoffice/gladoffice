@@ -216,6 +216,25 @@ keywords, descriptions and prompt data in the other languages come from a transl
 their pictures and coverage templates (8.1) from Dot. Test: `thirteen more styles, each with a
 family, a category and its swatch (owner, 2026-12-02)` (`packages/stylepick/tests/vocabulary.test.ts`).
 
+**Four more styles** (decision 2026-12-30). Looks people ask for by name that no style covered by
+meaning. The catalogue grows to 1,130 styles:
+
+| id                   | English name             | Category                                      | Family      | Not to be confused with                                                                                                                                                    |
+| -------------------- | ------------------------ | --------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `silent-film`        | Silent film              | photography/film-analog                       | `photo`     | `film-noir` (hard shadows, blinds), `photo-daguerreotype` and `photo-tintype` (still plates), `photo-hand-tinted` (several colours), `rubberhose`                          |
+| `inflatable-3d`      | Puffy inflatable         | digital-internet/vector-3d                    | `digital`   | `balloon` (long modelling balloons twisted into segments), `soft-3d` (seamless matte volumes), `clay`, `plush` (fur, thread seams), `liquid-chrome` (flowing mirror metal) |
+| `embroidered-frieze` | Embroidered story frieze | crafts-folk/embroidery-lace                   | `craft`     | `embroidery` (a motif in a hoop, satin stitch), `lit-chivalric-romance` and `coptic-textile` (woven tapestry), `cross-stitch`                                              |
+| `pencil-test`        | Pencil animation test    | animation-comics-games/experimental-animation | `animation` | `storyboard-sketch` (ruled frames, grey marker), `graphite` (tonal shading), `colored-pencil`                                                                              |
+
+`balloon` is only the craft of twisting modelling balloons, and its Avoid excludes matte surfaces
+and foil letters, so it is a different look from `inflatable-3d`, whose marks are welded seams,
+pinched folds and a valve. Their stimulus batch is 8: still and scene in `stimuli/plan.json`, and a
+person picture for `silent-film`, `embroidered-frieze` and `pencil-test`, whose prompts go only
+into the picture package (the plan has the two themes every style has). The pictures come from Dot;
+until they are imported the picker lists the four without pictures, as it did for earlier batches.
+The pictures hold no lettering: title cards, stitched captions and frame numbers belong to the
+page, not to the picture.
+
 ## 4. Item libraries
 
 Every option has an id, names in the 21 interface languages, the temperament and tags it
