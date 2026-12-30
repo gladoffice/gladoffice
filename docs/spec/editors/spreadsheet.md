@@ -4095,6 +4095,8 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     the table's data it is `#VALUE!`.
   - A table's name alone is its data (`ROWS(Items)`), also in a defined name and in the headless engine. A variable
     of a `LET` or `LAMBDA` or a defined name goes before the table of that name.
+  - The text an `INDIRECT` gets is read the same way (`INDIRECT("Items[Cost]")`), but for
+    `[#This Row]`; a formula of the file with an `INDIRECT` stays held.
   - A column without its table (`[@Cost]`, `SUM([Cost])`) is read in the table's own cells alone,
     where XlsxWriter writes its totals so (`SUBTOTAL(109,[Qty])`): the grid and CLI name the table for
     calculation only (`packages/cli/tests/xlsx-file-objects.test.ts`: `sheet read computes a total and its dependent without naming the table on disk`). A new reference typed inside a
@@ -4128,6 +4130,7 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     `follow a renamed column, a renamed sheet and a table dragged whole`,
     `to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo`,
     `to a table made here and deleted by the assistant are #REF! in the file, its name alone too`,
+    `in the text of an INDIRECT are read, and follow the table`,
     `to a table made here and deleted with its rows are #REF! in the file, its name alone too`,
     `to a column deleted on a copied sheet are #REF! in the file`,
     `of a workbook calculated by hand wait for Calculate Now`,

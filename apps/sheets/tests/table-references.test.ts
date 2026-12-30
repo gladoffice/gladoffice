@@ -412,6 +412,32 @@ describe('table references', () => {
     expect(again.cell('Ledger', 'S1')).toBe('=MAX(Items[Paid]) → 40')
   }, 120_000)
 
+  it('in the text of an INDIRECT are read, and follow the table', async () => {
+    const b = await liveWorkbook(tablesBook())
+    const typedFormulas = [
+      '=SUM(INDIRECT("Items[Cost]"))',
+      '=SUM(INDIRECT("Items["&B1&"]"))',
+      '=ROWS(INDIRECT("Items"))',
+      '=INDIRECT("Fees[[#Totals],[Fee]]")',
+      '=INDIRECT("Items[None]")',
+      '=SUM(INDIRECT("B2:B3"))',
+    ]
+    b.sheet('Ledger').getRange('B1').setValue('Cost')
+    for (const [row, text] of typedFormulas.entries())
+      await perform(b, typed('Ledger', row, 18, text))
+    await b.settle()
+    const answers = () => typedFormulas.map((_, at) => value(b, 'Ledger', `S${at + 1}`))
+    expect(answers()).toEqual([15, 15, 3, 6, '#REF!', 500])
+    await put(b, 'Stock', 'B3', 40)
+    expect(answers().slice(0, 3)).toEqual([51, 51, 3])
+    await perform(b, insert('Stock', 2))
+    await put(b, 'Stock', 'B3', 100)
+    expect(answers()).toEqual([151, 151, 4, 6, '#REF!', 500])
+    await perform(b, { kind: 'rename', sheet: 'Stock', to: "The table's place" })
+    await b.settle()
+    expect(answers().slice(0, 3)).toEqual([151, 151, 4])
+  }, 120_000)
+
   it('to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo', async () => {
     const b = await liveWorkbook(tablesBook())
     await b.run('sheet.command.remove-sheet', b.at('Stock'))

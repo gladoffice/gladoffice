@@ -338,6 +338,9 @@ export function readTables(runtime: UniverRuntime, state: LazyWorkbookState | nu
   return changed
 }
 
+/** Stands for a table that a formula names in a text, which its INDIRECT reads. */
+export const ANY_TABLE = 'INDIRECT('
+
 /** Has the engine read a formula anew when a table it names has moved or changed. To be installed
  *  after the hooks that hold a calculation back: a change is told once. */
 export function installTableReferences(
@@ -354,6 +357,6 @@ export function installTableReferences(
       if (changed.length === 0) return
       const start = params as { dirtyDefinedNameMap?: Record<string, Record<string, string>> }
       const names = ((start.dirtyDefinedNameMap ??= {})[unitId] ??= {})
-      for (const name of changed) names[name] = '1'
+      for (const name of [...changed, ANY_TABLE]) names[name] = '1'
     })
 }

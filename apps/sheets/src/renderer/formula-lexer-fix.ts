@@ -43,7 +43,7 @@ import {
   formatSheetQualifier,
 } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { fileNames, INDEX_AS_RANGE_END, RELATIVE_NAME } from './formula-parser'
-import { expandTables } from './table-references'
+import { ANY_TABLE, expandTables } from './table-references'
 import type { UniverRuntime } from './univer-state'
 
 export interface SequenceNodeLike {
@@ -370,6 +370,7 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
           },
         } as never),
     )
+    if (/(?<![\p{L}\p{N}_.])INDIRECT\s*\(/iu.test(formula)) used.add(ANY_TABLE)
     if (node instanceof LexerNode) {
       markRangeEnds(node)
       node.setDefinedNames([...new Set([...(node.getDefinedNames() ?? []), ...used])])

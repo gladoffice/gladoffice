@@ -201,7 +201,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Sheets: a running total between table references is held, not computed — done, e0fb635eb6, 0acfe56b43
     - [x] Sheets: Remove Duplicates, Sort and Convert to Values read held values without a warning — done, 457b78e0da
     - [ ] Sheets keeps fixed multi-cell arrays at their saved values after edits. The reader gives them the same `arrayRef` as dynamic spills (`formula-cache.ts`).
-    - [ ] In Sheets, typing `=INDIRECT("Items[Cost]")` gives `#REF!` because `INDIRECT` cannot resolve a table column (`formula-excel-fixes.ts`).
     - [x] Sheets panels: a date typed as a limit (`1.5` in German is 1 May, as in a cell) shows as a date, no longer as its serial number 46143, when a filter condition, a conditional format or a decimal rule is opened again over cells of dates (2026-12-26). The alert at a refused cell still writes the number.
     - [ ] Decide whether Sheets should recalculate a held formula automatically when a missing name, table or function becomes available (`formula-cache.ts`).
     - [x] Sheets formulas: a formula held after it was computed here shows the last computed value, not the saved file's — done, 557735f3aa
