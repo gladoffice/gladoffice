@@ -239,7 +239,11 @@ picture for `silent-film`, `embroidered-frieze` and `pencil-test` (the other fiv
 people), whose prompts go only into the picture package (the plan has the two themes every style
 has). The pictures come from Dot; until they are imported the picker lists the eight without
 pictures, as it did for earlier batches. The pictures hold no lettering: title cards, stitched
-captions, frame numbers, seals and scale bars belong to the page, not to the picture.
+captions, frame numbers, seals and scale bars belong to the page, not to the picture. They have
+the same data as the thirteen: everyday aliases, reviewed defaults for all eleven items, a motion
+family, and a never list for `silent-film`, `embroidered-frieze`, `knolling` and `gyotaku` (4.5). Test:
+`eight more styles, each with a family, a category and its swatch (2026-12-30)`
+(`packages/stylepick/tests/vocabulary.test.ts`).
 
 ## 4. Item libraries
 
@@ -300,7 +304,9 @@ Field names refer to `packages/artboard/src/types.ts`.
   text, the main colour a mid grey that carries white labels at 4.5:1), `soft-utility-ui`'s
   white cards (light surface), and the pale tinted light grounds, surfaces, muted text and lines
   of `ascii`, `wireframe`, `rave-flyer`, `led-matrix`, `cassette-futurism` and `net-art` (their
-  swatches lead with a saturated screen green or amber). Test: `a rerun of the generator writes
+  swatches lead with a saturated screen green or amber); since 2026-12-30 also the dark grounds of
+  `embroidered-frieze`, `pencil-test`, `knolling` and `gyotaku` (a dark blue of their own wool, pencil,
+  steel or ink instead of the deep red the rule makes) and the sepia main colour of `silent-film`. Test: `a rerun of the generator writes
 the committed palettes, hand-tuned roles included` (`packages/stylepick/tests/items-colour.test.ts`).
 - **Font pairing**: `{ heading, body, accent? }`, each `{ family, weight }`, plus
   `scripts: Record<Script, { heading, body }>` for zh-Hans, zh-Hant, ja, ko, arabic,
@@ -479,8 +485,8 @@ radius`; pictures: `radii.image ?? radius` without a mask or under `rounded-rect
   clockpunk), `printmaking/*` and single styles with a strict technique elsewhere (marker sketch in
   `drawing/line-drawing`). Loose styles (most folk, photo,
   literature, profession and painting styles) keep no list; a style without a record is
-  allowed everything. 159 styles have a list (2026-12-02: a seed of 66 movement and interface
-  styles, then 84 drafted for the families above, then nine of the thirteen of 3, Thirteen more styles);
+  allowed everything. 163 styles have a list (2026-12-02: a seed of 66 movement and interface
+  styles, then 84 drafted for the families above, then nine of the thirteen of 3, Thirteen more styles, and four of its Eight more styles);
   the styles of those families left empty have no sure hard rule. A style whose list rules out
   every hue (`monochrome-ui`, `e-ink`) finds no palette of the colour library neutral in every
   role, so its own palette is its only colour choice (the one exception to three to six
