@@ -615,14 +615,23 @@ picture`, `a text looked for on a page that is a picture is never said to be gon
   editors/pdf.md, What redaction and Remove metadata take out. The batch stays atomic: a refused redaction
   writes nothing. The ops' guide text says that the edited file is written over the input
   unless `--out` names a copy (the app's text speaks of its confirmation instead).
-- **Hidden data** (P8; owner decision, 2026-12-06): **`inspect` and `clean` refuse a PDF**
-  for Alpha with `unsupported`, "PDF inspect and clean come in Beta", before anything is read
-  or any folder made: four categories (properties, comments, attachments, form data) could
-  pass for a complete check, and complete removal is not yet proven (review rounds 1-4). The
-  gaps `inspect:pdf` and `clean:pdf` of headless-parity.json; the Alpha detection code is in
-  the branch history (feat/cli-parity) for Beta. `pdf_metadata_remove` (the editor's Remove
-  metadata) drops the Info but Producer and the XMP stream meanwhile, as a full rewrite, and
-  refuses a signed source, as `pdf_compress` with `removeMetadata` does.
+- **Hidden data** (CLI and MCP). `inspect file.pdf` lists exactly what
+  `clean file.pdf --remove all` drops. A PDF is rewritten as a whole, in place or to
+  `--out`. No individual id or `defaults` is accepted. Both refuse a signed or protected
+  PDF, unapplied redactions, XFA, hidden layers or visibility that cannot be reduced to
+  all layers on, and unreadable drawings before creating any output directory.
+  The new flat page tree carries inherited geometry and only the resources used by the
+  drawing. A grammar admits keys by object kind and value type. Page, form, pattern and
+  glyph streams lose comments and marked content wrappers. Inline images stay intact.
+  JPEG metadata is stripped and JP2 retains the signature, file type, header and codestream.
+  Visible widgets become page content. Links and bookmarks retain only URI or explicit
+  local targets. The catalog can retain Lang, PageLayout and PageMode. The writer opens
+  the result in PDFium and checks its page count before writing to disk.
+  The inventory groups omitted entries by `properties` (Info except Producer and XMP),
+  `comments`, `attachments`, `form-data`, `scripts`, `tags` and `other` (key names).
+  Structural replacements do not count. All categories have `default: false`.
+  Both commands include a note that the drawing keeps invisible OCR text, text outside
+  the page or under pictures, font names and data in image pixels, font programs or colour profiles.
 
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
@@ -776,8 +785,18 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`)
 - `pdf read lists the images the image tools take, nested=false` and
   `pdf read lists the images the image tools take, nested=true` (`apps/pdf/tests/app/pdf-agent-image.test.ts`)
+- `apps/pdf/tests/engine/clean-copy.test.ts` covers
+  `a cleaned PDF holds nothing but what the pages draw`,
+  `a cleaned PDF draws the same pages`,
+  `resource names that look like metadata still draw`,
+  `shared forms use each page’s resources`,
+  `hidden and no-view widgets leave no ink`,
+  `the inventory counts discarded keys on forms and destinations` and
+  `refuses unsafe rewrites and unreadable drawings`.
+- `inspect and clean a PDF over MCP` (`packages/cli/tests/mcp-workflows-office.test.ts`)
 - Through the commands (`packages/cli/tests/pdf-clean.test.ts`):
-  `inspect and clean refuse a PDF (Beta) before writing anything or making a folder`,
+  `inspect and clean a PDF in place or to a copy`,
+  `refused PDFs and partial removals make no folder`,
   `pdf read withholds text and form values and refuses content parts without copy`,
   `pdf apply refuses redaction without copy and redacts with the owner password` and
   `pdf read gives a rotated picture inside a rotated form its displayed box`

@@ -316,7 +316,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'inspect',
     readOnly: true,
     description:
-      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks.',
+      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks. For a PDF, list everything a whole-file rewrite drops.',
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: ['password'],
   },
@@ -324,10 +324,14 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'clean',
     command: 'clean',
     description:
-      'Remove categories of hidden data (ids from inspect, "defaults" or "all") from a .docx, .xlsx or .pptx; tracked changes are accepted, hidden sheets, slides and text deleted, other parts kept. In place, or to out.',
+      'Remove categories of hidden data (ids from inspect, "defaults" or "all") from a .docx, .xlsx or .pptx; tracked changes are accepted, hidden sheets, slides and text deleted, other parts kept. A PDF accepts only "all" and is rebuilt from its drawing, flattening forms and retaining invisible text. In place, or to out.',
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: [
-      { key: 'remove', description: 'comma-separated ids, defaults or all', required: true },
+      {
+        key: 'remove',
+        description: 'comma-separated ids, defaults or all (PDF only accepts all)',
+        required: true,
+      },
       'out',
       'force',
       'password',

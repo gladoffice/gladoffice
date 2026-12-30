@@ -12,7 +12,7 @@ import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { pictureLibrary } from '../src/resources'
 import { findBrowser } from '../src/formats/diagrams'
-import { tempDir } from './helpers'
+import { tempDir, writeMinimalPdf } from './helpers'
 
 // a 4 x 3 PNG (red), enough for a picture's header and bytes
 const PNG = Buffer.from(
@@ -55,6 +55,18 @@ async function ok(name: string, args: Record<string, unknown>) {
   expect(r.isError, `${name}: ${r.text.slice(0, 600)}`).toBe(false)
   return r.json()
 }
+
+it('inspect and clean a PDF over MCP', async () => {
+  const file = writeMinimalPdf(join(dir, 'input.pdf'), 'Visible text', { author: 'Private' })
+  const out = join(dir, 'shared.pdf')
+  const inventory = (await ok('inspect', { file })).detail
+  expect(inventory.categories).toContainEqual(
+    expect.objectContaining({ id: 'properties', default: false }),
+  )
+  expect((await ok('clean', { file, remove: 'all', out })).detail.removed).toContain('properties')
+  expect((await ok('inspect', { file: out })).detail.categories).toEqual([])
+  expect((await ok('pdf_read', { file: out })).detail.pages_read[0].text).toContain('Visible text')
+})
 
 describe('Sheets over MCP', () => {
   it('sheet_check over MCP names a broken formula and a missing sheet with their cells', async () => {

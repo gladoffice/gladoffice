@@ -146,7 +146,7 @@
         "password": "value",
         "remove": "value"
       },
-      "usage": "clean <file.docx|xlsx|pptx> --remove <ids|defaults|all> [--out <path>] [--force] [--password <pw>]"
+      "usage": "clean <file.docx|xlsx|pptx|pdf> --remove <ids|defaults|all> [--out <path>] [--force] [--password <pw>]"
     },
     "convert": {
       "options": {
@@ -405,7 +405,7 @@
       "options": {
         "password": "value"
       },
-      "usage": "inspect <file.docx|xlsx|pptx> [--password <pw>] [--json]"
+      "usage": "inspect <file.docx|xlsx|pptx|pdf> [--password <pw>] [--json]"
     },
     "live": {
       "options": {

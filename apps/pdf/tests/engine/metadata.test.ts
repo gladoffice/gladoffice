@@ -9,6 +9,32 @@ import { makeFixture } from './helpers/fixtures';
 import { buildClassicPdf, buildXrefStreamPdf } from './text/pdfFixtures';
 
 describe('metadata', () => {
+  it('Remove metadata leaves only Producer', async () => {
+    const source = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+        { num: 3, body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>' },
+        {
+          num: 4,
+          body: '<< /Author (Jane) /Producer (Press) /Trapped /True /Stra#DFe (Road) /__proto__ (Other) >>',
+        },
+      ],
+      1,
+    );
+    const doc = await PdfDocument.open(
+      Buffer.from(
+        Buffer.from(source).toString('latin1').replace('/Root', '/Info 4 0 R /Root'),
+        'latin1',
+      ),
+    );
+    clearMetadata(doc);
+    const saved = Buffer.from(doc.save()).toString('latin1');
+    doc.dispose();
+    expect(saved).toContain('Press');
+    expect(saved).not.toMatch(/Trapped|Jane|Road|Other|__proto__/);
+  });
+
   it('rotation keeps the Info after cross-reference repair', async () => {
     const source = buildClassicPdf(
       [
