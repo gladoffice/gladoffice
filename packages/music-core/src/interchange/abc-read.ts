@@ -822,7 +822,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     const kind: NoteEvent['grace'] = text.startsWith('/') ? 'acciaccatura' : 'appoggiatura'
     if (text.startsWith('/')) text = text.slice(1)
     const pattern =
-      /(\[[^\]]*\])(\d*(?:\/+\d*)*)|((?:\^\^|\^|__|_|=)?[A-Ga-g][,']*)(\d*(?:\/+\d*)*)|!([^!]*)!|"[^"]*"|(\S)/g
+      /(\[[^\]]*\])(\d*(?:\/+\d*)*)|((?:\^\^|\^|__|_|=)?[A-Ga-g][,']*)(\d*(?:\/+\d*)*)|[!+]([^\s!+]+)[!+]|"[^"]*"|(\S)/g
     // those before the brace are the main note's
     const main = v.decos
     v.decos = []
@@ -831,7 +831,11 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
       if (deco) v.decos.push(deco)
       if (!m[1] && !m[3]) continue
       const names = new Map<number, string>()
-      for (const n of (m[1] ?? m[3]!).matchAll(/((?:\^\^|\^|__|_|=)?)([A-Ga-g])([,']*)/g)) {
+      const inside = m[1]?.replace(/[!+]([^\s!+]+)[!+]|"[^"]*"/g, (_, name?: string) => {
+        if (name) v.decos.push(name)
+        return ''
+      })
+      for (const n of (inside ?? m[3]!).matchAll(/((?:\^\^|\^|__|_|=)?)([A-Ga-g])([,']*)/g)) {
         const pitch = pitchOf(v, n[1]!, n[2]!, n[3]!)
         names.set(pitch, nameOf(pitch, spelled))
       }

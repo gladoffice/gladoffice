@@ -118,7 +118,7 @@ const WORD_LICENSES = new Set(
  * as "Proprietary" has the syntax of a licence identifier, and is the terms unless it is one.
  */
 export const rightsIn = (s: string): Pick<Metadata, 'license' | 'licenseText'> =>
-  isSpdxExpression(s) && (!/^[A-Za-z]+$/.test(s) || WORD_LICENSES.has(s))
+  isSpdxExpression(s) && (!/^[A-Za-z]+$/.test(s.trim()) || WORD_LICENSES.has(s.trim()))
     ? { license: s }
     : { licenseText: s }
 

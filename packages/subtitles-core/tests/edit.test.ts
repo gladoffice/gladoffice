@@ -162,6 +162,21 @@ describe('edits', () => {
     const added = addCue(doc, { start: 500, end: 1500, text: 'Zero' }).doc
     expect(rows(readDocument(writeDocument(added), 'lrc'))[0]).toEqual([500, 1500, 'Zero'])
     expect(code(() => shift(doc, undefined, -2001))).toBe('beforeZero')
+    // a text changed with the time: its word times move as the other lines' do
+    const both = setCue(doc, 1, { start: 1000, text: '<00:00.50>New' })
+    expect(both.cues[0]!.text).toBe('<00:02.50>New')
+
+    // a last line cut short by the offset keeps the length shown, and so does one whose end
+    // is in a line of several empty stamps
+    for (const [text, by] of [
+      ['[offset:3000]\n[00:01]A\n', 1000],
+      ['[00:01.00]A\n[00:03.00][00:09.00]\n', -500],
+    ] as const) {
+      const last = readDocument(text, 'lrc')
+      expect(writeDocument(last)).toBe(text)
+      const moved = shift(last, undefined, by)
+      expect(rows(readDocument(writeDocument(moved), 'lrc'))).toEqual(rows(moved))
+    }
 
     const early = readDocument('[offset:3000]\n[00:01.00]<00:01.00>One\n[00:05.00]Two\n', 'lrc')
     expect(rows(stretch(early, undefined, 2)).map((r) => r.slice(0, 2))).toEqual([

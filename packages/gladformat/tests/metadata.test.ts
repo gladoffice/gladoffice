@@ -101,7 +101,13 @@ describe('common metadata', () => {
   it('a one-word licence text read from another format stays a text', () => {
     for (const license of ['MIT', 'ISC', 'CC-BY-4.0', 'LicenseRef-Own', 'MIT OR Apache-2.0'])
       expect(rightsIn(license)).toEqual({ license })
-    for (const licenseText of ['Proprietary', 'mine', 'Public domain', 'https://example.org/terms'])
+    for (const licenseText of [
+      'Proprietary',
+      'Proprietary ',
+      'mine',
+      'Public domain',
+      'https://example.org/terms',
+    ])
       expect(rightsIn(licenseText)).toEqual({ licenseText })
   })
 

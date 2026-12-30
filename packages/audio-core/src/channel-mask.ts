@@ -3,7 +3,8 @@
  * Which speaker each channel is for, as a WAV's channel mask (docs/format/gladaudio.md, One save
  * rule). DOM-free.
  */
-import { ascii, concat, utf8 } from './tags'
+import { MASK_COMMENT } from './speakers'
+import { ascii, commentItem, concat, utf8 } from './tags'
 
 /** what a FLAC of three to eight channels says by its count (RFC 9639, 9.1.3) */
 const FLAC_MASKS = [0, 0, 0, 0x7, 0x33, 0x37, 0x3f, 0x70f, 0x63f]
@@ -39,6 +40,10 @@ export function channelMask(b: Uint8Array, made: Uint8Array, comment: string): n
   if (!fmt || fmt.byteLength < 32 || fmt.getUint16(8, true) !== 0xfffe) return 0
   return fmt.getUint16(10, true) === count ? fmt.getUint32(28, true) : 0
 }
+
+/** a FLAC's comment that names the speakers of this mask */
+export const maskComment = (mask: number): Uint8Array =>
+  commentItem(MASK_COMMENT, `0x${mask.toString(16).toUpperCase().padStart(4, '0')}`)
 
 /** a WAV as our writers make it (`fmt ` first), its header WAVE_FORMAT_EXTENSIBLE */
 export function withChannelMask(wav: Uint8Array, mask: number): Uint8Array {

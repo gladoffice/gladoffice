@@ -6,9 +6,12 @@
  * lies beyond ±1. DOM-free.
  */
 import { sha256Hex } from '@gladoffice/platform/sha256'
+import { maskComment, withChannelMask } from './channel-mask'
 import { streamInfo } from './flac-decode'
 import type { Channels } from './model'
 import type { MediaExt } from './project-fields'
+import { speakersOf } from './speakers'
+import { withTags } from './tags'
 import { isWav } from './wav'
 
 /**
@@ -325,9 +328,17 @@ export function headerFrames(
   return { frames: 0, channels, readable: false }
 }
 
-/** a render source's file: 24-bit FLAC, or 32-bit float WAV when a sample passes ±1 */
+/**
+ * a render source's file: 24-bit FLAC, or 32-bit float WAV when a sample passes ±1, with the
+ * speakers noted for its channels
+ */
 export async function renderSourceBytes(channels: Channels, rate: number): Promise<Uint8Array> {
   const over = channels.some((c) => c.some((v) => v > 1 || v < -1))
-  if (over) return writeFloatWav(channels, rate)
-  return (await import('./flac')).encodeFlacFile(channels, rate, 24)
+  const mask = speakersOf(channels)
+  if (over) {
+    const wav = writeFloatWav(channels, rate)
+    return mask ? withChannelMask(wav, mask) : wav
+  }
+  const flac = (await import('./flac')).encodeFlacFile(channels, rate, 24)
+  return mask ? withTags(flac, undefined, { items: [maskComment(mask)] }) : flac
 }

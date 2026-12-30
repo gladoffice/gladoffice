@@ -8,6 +8,7 @@ import {
   channelBuffers,
   fitChannels,
   resample,
+  noteSpeakers,
   speakersOf,
   type Channels,
 } from '@gladoffice/audio-core'
@@ -133,7 +134,10 @@ export function projectSteps(signal?: AbortSignal) {
     render: (channels: Channels, rate: number) =>
       run(
         // copies move there: the document keeps its samples
-        () => ({ render: true, channels: channels.map((c) => c.slice()), rate }),
+        () => {
+          const copies = channels.map((c) => c.slice())
+          return { render: true, channels: noteSpeakers(copies, speakersOf(channels)), rate }
+        },
         async () => (await project()).renderSourceBytes(channels, rate),
       ),
     pack: (entries: ProjectEntries) =>

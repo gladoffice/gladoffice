@@ -267,10 +267,15 @@ export class AudioDoc {
     this.#tracks = tracks
     this.#labels = labels
     this.#meta = meta
-    this.speakers = tracks
-      .flatMap((t) => t.clips)
-      .map((c) => (c.source.length === channelCount ? speakersOf(c.source) : undefined))
-      .find(Boolean)
+    // sounds that do not agree have none, else one's voice could be left out as another's LFE;
+    // one of fewer channels, its last copied out (`remap`), has no say
+    const named = new Set(
+      tracks
+        .flatMap((t) => t.clips.map((c) => c.source))
+        .filter((s) => s.length === channelCount && s.at(-1) !== s.at(-2))
+        .map(speakersOf),
+    )
+    this.speakers = named.size === 1 ? [...named][0] : undefined
     this.#saved = this.state
   }
 

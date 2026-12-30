@@ -8,11 +8,11 @@
  */
 import type { Author } from '@gladoffice/gladformat/metadata'
 import type { ProjectMeta } from './project-meta'
-import { channelMask, soundFrames, withChannelMask } from './channel-mask'
+import { channelMask, maskComment, soundFrames, withChannelMask } from './channel-mask'
 import { chapterComments, chapterFrames, type Marked } from './chapters'
 import type { AudioDoc } from './model'
 import { MASK_COMMENT } from './speakers'
-import { commentItem, plainBytes, withTags } from './tags'
+import { plainBytes, withTags } from './tags'
 import { sniffCodec } from './sniff'
 import {
   CUE_SHEET,
@@ -197,7 +197,7 @@ const cannotHold = (fields: string[]) =>
 export interface HowWritten {
   toSource: boolean
   source?: Uint8Array
-  from?: Pick<AudioDoc, 'channelCount' | 'sampleRate' | 'moved'>
+  from?: Pick<AudioDoc, 'channelCount' | 'sampleRate' | 'moved'> & { speakers?: number | undefined }
   marked?: Marked
   /** a project's (text-tags.ts), for a file without a `source` whose own are carried */
   tags?: TextTags
@@ -239,15 +239,15 @@ export function writeSoundInfo(
     if (from.channelCount > 2) dropped.push(`${from.channelCount} channels`)
     if (from.sampleRate > 48000) dropped.push(`${from.sampleRate} Hz`)
   }
-  if (source && (kind === 'wav' || kind === 'flac')) {
+  if (kind === 'wav' || kind === 'flac') {
     const at = read?.kept?.ids.indexOf(MASK_COMMENT) ?? -1
     const comment = at < 0 ? '' : ascii(read!.kept!.items[at]!, 5 + MASK_COMMENT.length, 10)
-    const mask = channelMask(source, bytes, comment)
+    // a project has no one file behind it: its sounds' own say
+    const mask = source ? channelMask(source, bytes, comment) : (from?.speakers ?? 0)
     if (mask && kind === 'wav') {
       bytes = withChannelMask(bytes, mask)
       if (comment) dropped.splice(dropped.indexOf(MASK_COMMENT), 1)
-    } else if (mask && !same)
-      items.push(commentItem(MASK_COMMENT, `0x${mask.toString(16).toUpperCase().padStart(4, '0')}`))
+    } else if (mask && !same) items.push(maskComment(mask))
   }
   if (toSource && dropped.length) throw new InfoNotWritten(cannotHold(dropped))
   // the places in the sound, which its edits moved: what has none now is left out and named, but

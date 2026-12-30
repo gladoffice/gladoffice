@@ -175,10 +175,17 @@ export function writeLrc(doc: SubtitleDoc): string {
       out.put(src.block, src.line)
     }
     const next = doc.cues[i + 1]
-    // the last line's own end is a guess until it is edited
-    const guess = !next && !!src && !src.ends && cue.end - cue.start === src.end - src.start
-    if (guess || (next && next.start <= cue.end)) return
-    if (src?.ends && src.end === cue.end) out.put(src.ends.block, src.ends.line)
+    const gap = src?.end === cue.end ? src.ends : undefined
+    // both before the start, the gap and the next line have one time and still their own stamps
+    const before = (stamp: string) =>
+      !!gap && readStamp(new RegExp(STAMP).exec(gap.block)![0]) < readStamp(stamp)
+    const own = next?.src?.start === next?.start ? (next?.src as LrcSource | undefined) : undefined
+    if (next && next.start <= cue.end && !(next.start === cue.end && own && before(own.stamp)))
+      return
+    // the last line's own end is a guess, which the reader makes again
+    const as = src && cue.start === src.start && cue.end === src.end
+    if (!next && src && !src.ends && (as || cue.end - cue.start === LAST_MS)) return
+    if (gap) out.put(gap.block, gap.line)
     else out.put(writeStamp(cue.end + offset, decimals))
   })
   return out.finish()

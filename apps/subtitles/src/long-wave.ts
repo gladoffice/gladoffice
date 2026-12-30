@@ -15,6 +15,7 @@ import {
   WAVE,
   WEBM,
 } from 'mediabunny'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 
 /**
  * The lowest and highest sample of each millisecond, one after the other: 8 KB a second. Null when
@@ -34,8 +35,14 @@ export async function readLongWave(
     if (!track || !(await track.canDecode())) return null
     const out = new Float32Array(Math.ceil(seconds * 1000) * 2)
     let plane = new Float32Array(0)
+    let rested = performance.now()
     for await (const sample of new AudioSampleSink(track).samples()) {
       try {
+        // PCM is read without one task of its own, so nothing else would run until the end
+        if (performance.now() - rested > 30) {
+          await yieldToMain()
+          rested = performance.now()
+        }
         if (!wanted()) return null
         const { numberOfFrames, numberOfChannels, sampleRate, timestamp } = sample
         if (plane.length < numberOfFrames) plane = new Float32Array(numberOfFrames)

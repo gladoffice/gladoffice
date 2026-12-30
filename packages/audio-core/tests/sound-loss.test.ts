@@ -6,11 +6,13 @@ import { chapterFrames, chapterLabels, id3Frame } from '../src/chapters'
 import { encodeFlacFile } from '../src/flac'
 import { readFlac } from '../src/flac-decode'
 import { mix } from '../src/mix'
-import { AudioDoc } from '../src/model'
+import { AudioDoc, type Clip } from '../src/model'
 import { applyAudioOps } from '../src/ops'
 import { muxM4a } from '../src/encoders/mp4-mux'
+import { decodeProject, projectBytes, readProject, renderSourceBytes } from '../src/project'
 import { remap } from '../src/resample'
 import { planSave, soundEncoding, writeSoundInfo } from '../src/sound-write'
+import { speakersOf } from '../src/speakers'
 import { commentItem, withTags } from '../src/tags'
 import { readSoundTags, soundInfo, tagLoss } from '../src/tags-file'
 import { readWav, writeWav } from '../src/wav'
@@ -388,6 +390,39 @@ describe('the channel layout', () => {
     expect(stereo(mix(doc))).toEqual(threeOne)
     await applyAudioOps(doc, [{ op: 'gain', db: 0 }, { op: 'reverse' }])
     expect(stereo(mix(doc))).toEqual(threeOne)
+  })
+
+  it('a project keeps the speakers of its sounds, and tracks that disagree have none', async () => {
+    const threeOne = readWav(masked(4, 0x0f)).channels
+    const doc = AudioDoc.fromChannels(threeOne, 48000, 'a')
+    await applyAudioOps(doc, [{ op: 'reverse' }])
+    const saved = await projectBytes(doc, { bits: 16 })
+    const back = (await decodeProject(await readProject(saved))).doc
+    expect(back.speakers).toBe(0x0f)
+    // a sample over 1 is kept in a float WAV
+    const loud = readWav(masked(4, 0x0f)).channels
+    loud[0]![0] = 1.5
+    expect(speakersOf(readWav(await renderSourceBytes(loud, 48000)).channels)).toBe(0x0f)
+    // rendered with no file behind it
+    const render = writeSoundInfo(writeWav(mix(back), 48000), {}, { toSource: false, from: back })
+    expect(speakersOf(readWav(render.bytes).channels)).toBe(0x0f)
+    // FFmpeg reads the comment in any base
+    const flac = withTags(encodeFlacFile(channels(4), 48000, 16), undefined, {
+      items: [commentItem('WAVEFORMATEXTENSIBLE_CHANNEL_MASK', '15')],
+    })
+    expect(speakersOf(readFlac(flac).channels)).toBe(0x0f)
+
+    const clip = (source: Clip['source']): Clip => ({ source, offset: 0, length: 4, at: 0 })
+    const speakers = (...sources: Clip['source'][]) =>
+      new AudioDoc(
+        48000,
+        4,
+        sources.map((s, i) => AudioDoc.newTrack('t', [clip(s)], `t${i + 1}`)),
+      ).speakers
+    const stereo = remap(channels(2), 4)
+    expect(speakers(threeOne, stereo)).toBe(0x0f)
+    expect(speakers(threeOne, channels(4))).toBeUndefined()
+    expect(speakers(threeOne, readWav(masked(4, 0x33)).channels)).toBeUndefined()
   })
 
   it('a FLAC of six channels is 5.1 by its format, and so is the WAV from it', () => {

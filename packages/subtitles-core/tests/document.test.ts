@@ -408,6 +408,12 @@ describe('an edited file', () => {
     expect(writeDocument(edit(doc, 2, { start: 500 }))).toBe(
       text.replace('[00:02.5]', '[00:03.50]').replace(']A\n', ']A\n[00:03.00]\n'),
     )
+    // a gap that is over before the start is kept, in its place
+    for (const gap of [
+      '[offset:3000]\n[00:01]A\n[00:02]\n[00:03]B\n',
+      '[offset:3000]\n[00:01]A\n[00:01]B\n[00:02]\n[00:03]C\n',
+    ])
+      expect(writeDocument(readDocument(gap, 'lrc'))).toBe(gap)
   })
 
   it('empty LRC stamps that end no line stay', () => {

@@ -379,6 +379,7 @@ export async function decodeProject(
       source.rate === rate ? c : resampleTo(c, Math.round((source.frames * rate) / source.rate))
     // the fewer channels are resampled, so no buffer passes the size the decoded-size check counted
     const out = fitChannels(fit, count, toRate)
+    if (out.length === channels.length) noteSpeakers(out, speakersOf(channels))
     const note: SourceMedia = {
       bytes,
       rate: source.rate,
@@ -493,7 +494,10 @@ export async function writeProject(
   const fileOf = async (channels: Channels): Promise<string> => {
     const known = files.get(channels)
     if (known) return known
-    const note = await mediaFor(channels, rate, render)
+    // samples an edit made have no note of their own
+    const note = await mediaFor(channels, rate, (c, r) =>
+      render(noteSpeakers(c, speakersOf(c) ?? doc.speakers), r),
+    )
     note.file ??= `media/${await mediaHash(note.bytes)}.${mediaExtOf(note.bytes)!}`
     if (!sources.has(note.file)) {
       sources.set(note.file, {

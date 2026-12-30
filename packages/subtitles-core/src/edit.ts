@@ -58,27 +58,30 @@ export const setCue = (
   doc: SubtitleDoc,
   id: number,
   patch: { start?: number; end?: number; text?: string },
-): SubtitleDoc =>
-  mapCues(patch.start === undefined ? doc : roomFor(doc, snap(doc, patch.start)), [id], (cue) => ({
+): SubtitleDoc => {
+  const edited = mapCues(doc, [id], (cue) => ({
     ...cue,
     ...(patch.start === undefined ? {} : { start: snap(doc, patch.start) }),
     ...(patch.end === undefined ? {} : { end: snap(doc, patch.end) }),
     ...(patch.text === undefined ? {} : { text: tidy(doc.format, patch.text) }),
   }))
+  // after the text: its word times count the offset that may be taken off
+  return patch.start === undefined ? edited : roomFor(edited, snap(doc, patch.start))
+}
 
 /** a new cue after cue `after`, else in its place by time */
 export function addCue(
-  into: SubtitleDoc,
+  doc: SubtitleDoc,
   cue: { start: number; end: number; text: string },
   after?: number,
 ): { doc: SubtitleDoc; id: number } {
-  const start = snap(into, cue.start)
-  const doc = roomFor(into, start)
+  const start = snap(doc, cue.start)
   const later = doc.cues.findIndex((other) => other.start > start)
   const at = after !== undefined ? indexOf(doc, after) + 1 : later < 0 ? doc.cues.length : later
   const id = newId(doc)
   const added = { id, start, end: snap(doc, cue.end), text: tidy(doc.format, cue.text) }
-  return { doc: { ...doc, cues: [...doc.cues.slice(0, at), added, ...doc.cues.slice(at)] }, id }
+  const cues = [...doc.cues.slice(0, at), added, ...doc.cues.slice(at)]
+  return { doc: roomFor({ ...doc, cues }, start), id }
 }
 
 export function deleteCues(doc: SubtitleDoc, ids: readonly number[]): SubtitleDoc {

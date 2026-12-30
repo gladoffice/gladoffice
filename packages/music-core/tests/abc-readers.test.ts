@@ -43,6 +43,15 @@ it('the marks of an ABC grace note are its own, and are not read as notes', () =
   )
 })
 
+it('a grace note’s marks between plus signs or inside its chord are not read as notes', () => {
+  const read = importAbc('X:1\nL:1/4\nM:4/4\nK:C\n{+accent+g}A{[!accent!EG]}A2|\n')
+  const notes = Object.values(read.doc.sections[0]!.bars[0]!.notes!)[0]!
+  const graces = notes.filter((note) => note.grace)
+  expect(graces).toHaveLength(2)
+  expect(graces[0]).toMatchObject({ pitch: 79, art: ['accent'] })
+  expect(graces[1]).toMatchObject({ pitch: 64, chord: [67], art: ['accent'] })
+})
+
 const KEYS: Record<string, number> = { C: 0, G: 1, D: 2, E: 4, F: -1, Eb: -3, Ab: -4 }
 const SCALE = [0, 2, 4, 5, 7, 9, 11]
 const ALTERS: Record<string, number> = { '^': 1, '^^': 2, _: -1, __: -2, '=': 0 }

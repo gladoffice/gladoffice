@@ -49,7 +49,9 @@ export function flacSpeakers(bytes: Uint8Array): number | undefined {
     const end = at + 4 + size
     if ((bytes[at]! & 0x7f) === 4) {
       const text = new TextDecoder('latin1').decode(bytes.subarray(at + 4, end))
-      return Number(new RegExp(`${MASK_COMMENT}=(0x[0-9a-f]{1,8})`, 'i').exec(text)?.[1] ?? 0)
+      return Number(
+        new RegExp(`${MASK_COMMENT}=(0x[0-9a-f]{1,8}|[0-9]{1,10})`, 'i').exec(text)?.[1] ?? 0,
+      )
     }
     if (bytes[at]! & 0x80) return undefined
     at = end
