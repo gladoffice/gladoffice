@@ -1329,8 +1329,8 @@ fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixe
 - **Fact check, measured.** `factCheck(pages, given)` (`packages/artboard/src/agent/design-review.ts`,
   pure, no imports, shared by the app and the CLI) scans each page's visible text for
   candidates: numbers with units and currencies, years, months, times, URLs, e-mails,
-  coordinates, platform names and offer words (free, unlimited, cancel anytime, trial,
-  discount…), and lists those whose value does not occur in the given text as `notInBrief`
+  coordinates, platform names, offer words (free, unlimited, cancel anytime, trial,
+  discount…) and claims (below), and lists those whose value does not occur in the given text as `notInBrief`
   (`{page, type, value, context}`, page 0-based; numbers compared by value, page counters and
   list numbers left out); and the given prices, month-and-year dates, URLs, quoted names and
   listed items that appear on no page as `missing` (`{type, value}`). The scanner does not
@@ -1346,6 +1346,15 @@ fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixe
     and the pages each have their own convention. The brief's number words one to twelve
     count as numbers. A number counts as part of a word only when a letter touches its first
     digit.
+  - **Claims the user never made** (`claim`; decision 2026-12-31). Models add "in store and
+    online", "award-winning" or their Chinese equivalents to a page nobody said that of. `CLAIMS` names the
+    usual ones (where it is sold, delivery, reach, awards, best seller, first or leading, trusted
+    by, certified, organic, sustainable, handmade, proven, limited, family-owned), each in
+    English and Chinese together, so a brief in one supports a page in the other. A claim
+    counts as the user's when the given text says it in any of these words or names what it rests on (a
+    website for "online", a shop for "in store"). Part of the measured check: no request of its
+    own. Other wordings and languages are left to the review sheet (`claims the user never
+made`, `packages/artboard/src/agent/design-review.test.ts`).
   - **Items split on list commas only**: a comma inside a number ("2,140 items repaired")
     does not split an item. An item's numbers count as words of it.
   - **Another language.** When the pages are written in another language than the given
