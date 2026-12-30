@@ -2289,6 +2289,8 @@ export interface NewImage {
    */
   posH?: 'left' | 'center' | 'right'
   posV?: 'top' | 'center' | 'bottom'
+  /** what `posH` and `posV` align to; absent = the margin box */
+  posFrom?: { relH?: 'page' | 'margin'; relV?: 'page' | 'margin' | 'line' }
   /**
    * stacking rank among anchored drawings (only with `wrap`): written as
    * relativeHeight base + zOrder, so overlapping behindDoc anchors keep a

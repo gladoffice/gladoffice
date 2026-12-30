@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Node } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
-import { addBookmark } from './bookmarks'
+import { parseSeqInstruction } from '@gladoffice/docx-engine'
+import { addBookmark, markBookmarks } from './bookmarks'
+import { fieldMarks } from './field-codes'
 
 /** the end of a caption's number, its first SEQ field that shows; 0 in any other paragraph */
 function numberEnd(paragraph: Node): number {
@@ -9,9 +11,9 @@ function numberEnd(paragraph: Node): number {
   let field: unknown = null
   paragraph.forEach((child, offset) => {
     const { instr = '', fieldId } =
-      child.marks.find((mark) => mark.type.name === 'instrField')?.attrs ?? {}
+      fieldMarks(child).find((mark) => mark.type.name === 'instrField')?.attrs ?? {}
     const id = fieldId ?? instr
-    if (end ? id === field : /^\s*SEQ\b(?!.*\\h\b)/i.test(instr)) {
+    if (end ? id === field : parseSeqInstruction(instr)?.hidden === false) {
       field = id
       end = offset + child.nodeSize
     } else if (end) field = null
@@ -26,6 +28,6 @@ function numberEnd(paragraph: Node): number {
 export function newBookmark(tr: Transaction, from: number, to: number, name: string): void {
   const at = tr.doc.resolve(from)
   const end = from === to ? numberEnd(at.parent) : 0
-  if (end) addBookmark(tr, at.start(), at.start() + end, name)
+  if (end) markBookmarks(tr, at.start(), at.start() + end, [name])
   else addBookmark(tr, from, to, name)
 }

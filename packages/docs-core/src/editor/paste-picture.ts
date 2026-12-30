@@ -4,6 +4,7 @@
  * box, from the values its HTML carries (docs/spec/docs-native-clipboard.md, Pictures copied on
  * their own). They end up in the saved XML, so nothing but numbers and known words is taken.
  */
+import type { ImageWrap } from '@gladoffice/docx-engine'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 
 type Sides = { l: number; t: number; r: number; b: number }
@@ -12,6 +13,11 @@ const number = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value) ? value : null
 const oneOf = (value: unknown, ...words: string[]) =>
   words.includes(value as string) ? (value as string) : null
+
+const WRAPS: ImageWrap[] = [
+  ...(['square-left', 'square-right', 'tight-left', 'tight-right', 'through-left'] as const),
+  ...(['through-right', 'topBottom', 'behind', 'front'] as const),
+]
 
 function cropOf(value: unknown): Sides | null {
   const [l, t, r, b] = ['l', 't', 'r', 'b'].map((side) => number((value as Sides)?.[side as 'l']))
@@ -28,6 +34,8 @@ export function copiedPlaceAndLook(
   const { alt = '', decorative } = el.dataset
   return {
     alt: alt || decorative ? { text: alt, ...(decorative ? { decorative: true } : {}) } : null,
+    imageAlign: oneOf(meta.imageAlign, 'left', 'center', 'right'),
+    imageWrap: oneOf(meta.imageWrap, ...WRAPS),
     imageCrop: cropOf(meta.imageCrop),
     imageRotDeg: number(meta.imageRotDeg),
     imageFlipH: meta.imageFlipH === true,

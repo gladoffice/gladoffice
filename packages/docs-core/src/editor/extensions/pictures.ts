@@ -113,7 +113,9 @@ export const imageMetaJson = (attrs: Record<string, unknown>): string =>
     ...(attrs.model3d ? { model3d: attrs.model3d } : {}),
     // an SVG picture shows its SVG: the PNG fallback travels beside it (docs-insert-ui.md, SVG pictures)
     ...(attrs.imageSvg ? { imageSvg: attrs.imageSvg, imagePng: attrs.imageDataUrl } : {}),
-    ...Object.fromEntries(PLACE_AND_LOOK.flatMap((key) => (attrs[key] ? [[key, attrs[key]]] : []))),
+    ...Object.fromEntries(
+      PLACE_AND_LOOK.flatMap((key) => (attrs[key] != null ? [[key, attrs[key]]] : [])),
+    ),
   })
 
 export const ImageCopyExtension = Extension.create({

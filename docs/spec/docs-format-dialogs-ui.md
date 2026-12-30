@@ -83,7 +83,8 @@ keeps them as such on open, edit and save:
   CJK word, or a length in a field in characters) switches the field. A paragraph
   of the text whose file holds a side in characters or lines shows it so (2026-12-31); one
   in a cell, header or note, and a left indent beside a hanging one, show points until
-  they are set in characters or lines in this session (TODO.md). The agent ops and the CLI
+  they are set in characters or lines in this session (TODO.md). A length typed that is
+  just as long as the characters or lines keeps the file's unit. The agent ops and the CLI
   and MCP accept the same values (`"2ch"`, `"1line"`), at most 100 of either, as the
   dialog's fields do.
 

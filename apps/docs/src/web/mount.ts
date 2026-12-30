@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readImageBytes } from './image-bytes'
+import { clipboardPng, readImageBytes } from './image-bytes'
 import { infoToSave } from '../renderer/doc-state'
 import { COMPARE_EXTENSIONS, comparisonSource } from './compare-version'
 import { flushSync, mount, unmount, untrack } from 'svelte'
@@ -527,7 +527,7 @@ export async function mountEditor(
           if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined')
             throw new Error('Image clipboard unavailable')
           const { bytes, mime } = await readImageBytes(src)
-          const blob = new Blob([exactBuffer(bytes)], { type: mime })
+          const blob = await clipboardPng(new Blob([exactBuffer(bytes)], { type: mime }))
           // the bitmap for other programs, the HTML for a paste in Docs
           const markup = new Blob([html], { type: 'text/html' })
           await navigator.clipboard.write([

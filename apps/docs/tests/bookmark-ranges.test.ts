@@ -70,6 +70,25 @@ describe('a bookmark on a caption', () => {
     expect(withoutCodes(xml)).toBe('[Price:FiXgure 7 Prices]See FiXgure 7 Prices')
   })
 
+  it.each([
+    ['is all of the caption', run('Figure ') + field('SEQ Figure', '7')],
+    [
+      'has no result yet',
+      run('Figure ') + field('SEQ Figure', '').replace(/<w:r><w:t.*?<\/w:r>/, ''),
+    ],
+  ])('made here stays round label and number when that %s', async (_name, caption) => {
+    const { xml } = saved(
+      await editAndSave(p(caption) + reference, (e) => {
+        const { tr } = e.state
+        newBookmark(tr, 4, 4, 'Price')
+        e.view.dispatch(tr)
+        e.view.dispatch(e.state.tr.insertText(' Prices', e.state.doc.child(0).nodeSize - 1))
+        expect(executeOps(e, [{ op: 'updateFields' }]).ok).toBe(true)
+      }),
+    )
+    expect(withoutCodes(xml)).toMatch(/^\[Price:Figure (\d)\] PricesSee Figure \1$/)
+  })
+
   it.each(['the caret', 'the assistant'])(
     'made here by %s is round its label and number, and stays there',
     async (by) => {

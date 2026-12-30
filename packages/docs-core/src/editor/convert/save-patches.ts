@@ -56,6 +56,7 @@ export function asDrawn(image: NewImage, attrs: Attrs): NewImage {
   if (wrap && attrs.imagePosH && attrs.imagePosV) {
     image.posH = attrs.imagePosH as NewImage['posH']
     image.posV = attrs.imagePosV as NewImage['posV']
+    image.posFrom = bases
   }
   if (attrs.imageCrop) image.crop = attrs.imageCrop as NewImage['crop']
   if (attrs.imageZOrder != null) image.zOrder = Number(attrs.imageZOrder)

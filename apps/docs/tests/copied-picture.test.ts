@@ -137,6 +137,35 @@ it.each(['', 'Text'])(
   },
 )
 
+const place = (h: string, v: string) =>
+  PICTURE.replace(
+    /<wp:positionH.*<\/wp:positionV>/,
+    `<wp:positionH relativeFrom="${h.replace('>', '">')}</wp:positionH><wp:positionV relativeFrom="${v.replace('>', '">')}</wp:positionV>`,
+  )
+it.each([
+  ['column><wp:posOffset>952500<', 'paragraph><wp:posOffset>0<'],
+  ['page><wp:align>right<', 'page><wp:align>bottom<'],
+])('Docs paste of a picture at %s and %s puts it there', async (h, v) => {
+  const [across, down] = [h, v].map((each) => `${each}/wp:${/align|posOffset/.exec(each)![0]}>`)
+  const html = await take((await open(para('Start') + place(across!, down!))).editor, 'copy')
+  const other = await open('<w:p/>')
+  paste(other.editor, html)
+  const xml = await saved(other)
+  for (const each of [h, v]) expect(xml).toContain(`relativeFrom="${each.replace('>', '">')}`)
+})
+
+it('Docs paste takes no unknown alignment or wrapping from a page', async () => {
+  const controller = await open(para('Start'))
+  const meta = '{"imageWidthPx":9,"imageHeightPx":9,"imageAlign":"middle","imageWrap":"round"}'
+  paste(
+    controller.editor,
+    `<div data-doc-protected="image" data-image-meta='${meta}'><img class="doc-protected-img" src="data:image/png;base64,iVBORw0KGgo="></div>`,
+  )
+  const xml = await saved(controller)
+  expect(xml).toContain('<wp:inline')
+  expect(xml).not.toContain('middle')
+})
+
 it('Docs paste of a decorative picture into another document keeps it decorative', async () => {
   const html = await take((await open(para('Start') + DECORATIVE)).editor, 'copy')
   const other = await open('<w:p/>')

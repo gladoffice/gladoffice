@@ -280,7 +280,10 @@ export function applyImageWrap(
     relH?: 'page' | 'margin' | 'column'
     relV?: 'page' | 'margin' | 'paragraph'
   },
-  marginAlign?: { h: 'left' | 'center' | 'right'; v: 'top' | 'center' | 'bottom' },
+  marginAlign?: {
+    h: 'left' | 'center' | 'right'
+    v: 'top' | 'center' | 'bottom'
+  } & NewImage['posFrom'],
   zOrder?: number,
 ): string {
   const hasAnchor = /<wp:anchor[\s>]/.test(xml)
@@ -318,8 +321,8 @@ export function applyImageWrap(
   } else if (marginAlign !== undefined) {
     position =
       '<wp:simplePos x="0" y="0"/>' +
-      `<wp:positionH relativeFrom="margin"><wp:align>${marginAlign.h}</wp:align></wp:positionH>` +
-      `<wp:positionV relativeFrom="margin"><wp:align>${marginAlign.v}</wp:align></wp:positionV>`
+      `<wp:positionH relativeFrom="${marginAlign.relH ?? 'margin'}"><wp:align>${marginAlign.h}</wp:align></wp:positionH>` +
+      `<wp:positionV relativeFrom="${marginAlign.relV ?? 'margin'}"><wp:align>${marginAlign.v}</wp:align></wp:positionV>`
   } else {
     const hAlign = wrap.endsWith('-right') ? 'right' : wrap === 'topBottom' ? 'center' : 'left'
     position =

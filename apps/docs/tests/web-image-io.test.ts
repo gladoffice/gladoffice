@@ -280,6 +280,18 @@ it('Docs native image clipboard copies embedded data without fetching it', async
   expect(undoDepth(view.editor.state)).toBe(history)
   expect((await view.handle.save()).bytes).toEqual(view.before.bytes)
 })
+it('Docs native image clipboard gives a JPEG to the browser as a PNG', async () => {
+  const write = vi.fn<(items: ClipboardItem[]) => Promise<void>>(async () => {})
+  clipboard(write)
+  const view = await nativeEntry()
+  vi.stubGlobal('createImageBitmap', async () => ({ width: 2, height: 1, close() {} }))
+  const canvas = HTMLCanvasElement.prototype
+  vi.spyOn(canvas, 'getContext').mockReturnValue({ drawImage() {} } as never)
+  vi.spyOn(canvas, 'toBlob').mockImplementation((done, type) => done(new Blob(['png'], { type })))
+  const jpeg = dataUrl.replace('png', 'jpeg')
+  expect(await view.api.copyImageToClipboard!(jpeg, '<p>Picture</p>')).toBe(true)
+  expect(write.mock.calls[0]![0][0]!.types).toEqual(['image/png', 'text/html'])
+})
 it.each(['unavailable', 'write rejected'] as const)(
   'Docs native image clipboard rejects unavailable APIs and failed writes: %s',
   async (failure) => {

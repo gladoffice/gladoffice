@@ -289,8 +289,9 @@ its bitmap, for other programs, and as our own HTML, for Docs. Pasted in the sam
 an own copy, whole. Another document takes from the HTML its size, wrapping, place, crop, turn,
 mirroring and alternative text or decorative mark (`copiedPlaceAndLook`, only numbers and known
 words, as they go into the saved XML), an SVG picture its SVG and a 3D picture its model. Its
-recolouring, outline and wrap distances stay behind there: the save writes none for a new
-picture. A table cell, a header, a footer or a text box holds no block picture and takes it in the
+recolouring, outline, wrap distances and the outline of a tight wrap stay behind there: the save
+writes none for a new picture, whose text goes round its box. The bitmap goes out as a PNG, the
+only one browsers take; the HTML has the picture's own file. A table cell, a header, a footer or a text box holds no block picture and takes it in the
 line of text with its alternative text, whole at the same scale when it was cropped, as one from
 Word, and in a cell no wider than the cell. Where a browser gives the page only the bitmap, that
 is what is pasted, as before (2026-12-30).
@@ -299,6 +300,9 @@ Acceptance (`apps/docs/tests/copied-picture.test.ts`):
 
 - `Docs cut of a picture on its own keeps all of it in its document`, and `copy`
 - `Docs paste of a picture into another document at "<text>" keeps its size, place, crop, turn and text`
+- `Docs paste of a picture at %s and %s puts it there`
+- `Docs paste takes no unknown alignment or wrapping from a page`
+- `Docs native image clipboard gives a JPEG to the browser as a PNG` (`web-image-io.test.ts`)
 - `Docs paste of a decorative picture into another document keeps it decorative`
 - `Docs paste of a copied picture into a table cell puts it whole in the line, no wider than the cell`
 - `Docs paste of a copied picture into a header puts it in the line`
