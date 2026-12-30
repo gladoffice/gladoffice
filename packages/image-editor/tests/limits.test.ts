@@ -2,6 +2,7 @@
 // The editor's largest picture by engine (docs/spec/image-editor.md, Document).
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editorLimits, fitScale } from '../src/doc'
+import { layersScale } from '../src/size/fit-editor'
 
 describe('editor limits', () => {
   it('a Chromium engine edits 8192 px a side and 50 MP; phones, WebKit, Firefox and the command line 4096 px', () => {
@@ -18,6 +19,28 @@ describe('editor limits', () => {
     expect(fitScale(8000, 6000, chromium)).toBe(1)
     expect(8192 * 8192 * fitScale(8192, 8192, chromium) ** 2).toBeCloseTo(50_000_000, -3)
     expect(fitScale(9000, 7000, editorLimits({}))).toBeCloseTo(4096 / 9000, 6)
+  })
+})
+
+describe('a layered file', () => {
+  const chromium = { side: 8192, area: 50_000_000 }
+  const layer = { pixels: { width: 1, height: 1, data: new Uint8ClampedArray(4) } }
+  const layers = (n: number) => Array.from({ length: n }, () => layer)
+
+  it('opens whole while its layers hold at most 500 MP together, and scaled down past that', () => {
+    expect(layersScale(8000, 6000, layers(10), chromium)).toBe(1)
+    const k = layersScale(8000, 6000, layers(20), chromium)
+    expect(20 * 48_000_000 * k ** 2).toBeCloseTo(500_000_000, -3)
+    // a mask counts as a layer, a group or an adjustment does not
+    const masked = layers(10).map((l) => ({ ...l, mask: {} }))
+    expect(layersScale(8000, 6000, masked, chromium)).toBe(k)
+    const group = { pixels: { width: 0, height: 0, data: new Uint8ClampedArray() } }
+    expect(layersScale(8000, 6000, [...layers(10), group], chromium)).toBe(1)
+  })
+
+  it('never opens smaller than in the other engines', () => {
+    expect(layersScale(4096, 4096, layers(100), chromium)).toBe(1)
+    expect(layersScale(4096, 4096, layers(100), editorLimits({}))).toBe(1)
   })
 })
 

@@ -131,6 +131,13 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
     `navigator.userAgentData`, whose `mobile` keeps Android phones at 4096 px for their
     memory), it is 8192 px on the longer side and at most 50 MP. A 48 MP picture took about
     1.2 GB and painted at 60 fps there.
+  - Every layer and every mask is the size of the picture, so a layered file (.psd,
+    .gladimage, an animation) opens there at the size at which they hold at most 500 MP (2 GB)
+    together, though never smaller than the 4096 × 4096 px every engine opens: ten layers of
+    48 MP open whole, twenty at 25 MP each (`layersScale`, `src/size/fit-editor.ts`; decision
+    2026-12-30; acceptance: `opens whole while its layers hold at most 500 MP together, and
+scaled down past that`, `never opens smaller than in the other engines`). Layers added in
+    the editor are not counted.
   - Everywhere else (WebKit: Safari, all iOS browsers, the macOS and Linux desktop apps;
     Firefox; the command line), it is 4096 px. Playwright's WebKit took 6.5 GB and about 1.3 s
     a brush frame on the same 48 MP picture (../tmp/image-size-limit/RESULT.md).

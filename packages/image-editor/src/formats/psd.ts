@@ -17,7 +17,7 @@ import { fromBase64 } from '@gladoffice/platform/base64'
 import { unzlibSync } from 'fflate'
 import type { LayerData } from '../codec'
 import { hueRanges } from '../adjust/maps'
-import { fitScale } from '../doc'
+import { layersScale } from '../size/fit-editor'
 import { maskValue } from '../layers/mask-value'
 import { blank, type BlendMode, type Pixels } from '../pixels'
 import { splitWhole, wholeLayer } from '../whole'
@@ -218,9 +218,7 @@ export function decodePsd(file: Uint8Array): {
         undrawn.add('knockout')
       }
       if (layerColor && layerColor !== 'none') kept.layerColor = layerColor
-      // scaled down on opening, the content no longer lies in the boards' places
-      if (artboard && fitScale(width, height) < 1) loses.add('artboards')
-      else if (artboard) {
+      if (artboard) {
         kept.artboard = artboard
         undrawn.add('artboards')
       }
@@ -365,8 +363,12 @@ export function decodePsd(file: Uint8Array): {
   }
   if (!layers.some((l) => !l.kind)) throw new Error('the PSD has no pictures')
   // a save carries them while the picture stays in its place (carry.ts)
-  if (gridAndGuidesInformation?.guides?.length)
-    (fitScale(width, height) < 1 ? loses : undrawn).add('guides')
+  if (gridAndGuidesInformation?.guides?.length) undrawn.add('guides')
+  // scaled down on opening, the content no longer lies in the boards' places or along the guides
+  if (layersScale(width, height, layers) < 1) {
+    for (const loss of ['artboards', 'guides'] as const) if (undrawn.delete(loss)) loses.add(loss)
+    for (const { psdKept } of layers) delete psdKept?.artboard
+  }
   const paper = paperFromXmp(psd.imageResources?.xmpMetadata)
   return {
     width,
