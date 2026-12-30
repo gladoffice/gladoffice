@@ -3758,7 +3758,9 @@ of the column`, `stay empty between exceptions, outside the table and in other c
   and where a rule is written to the file. So the cells painted here are Excel's, also after the
   rule got or lost cells. A validation counts from the first cell of its first range, here and in
   the file: no workbook tells what Excel does. When another selection takes over its first range,
-  its formulas are written for the first cell it keeps. "Blank" and "Not blank" are Excel's own
+  its formulas are written for the first cell it keeps. Rules pasted into another sheet keep
+  their order among themselves and their "Stop if true" (`comes to another sheet with its place
+among the rules and its stop`). "Blank" and "Not blank" are Excel's own
   rules, for which a cell of spaces is blank. Acceptance
   (`apps/sheets/tests/format-rules.test.ts`): the cases of
   `a rule of several ranges, the topmost not the first` and `a rule that gets or loses cells`,

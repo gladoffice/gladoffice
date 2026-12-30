@@ -6,9 +6,12 @@ import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { applyAiConditionalFormat } from '../src/renderer/univer-sync/ai-apply'
+import { refuseTablePaste } from '../src/renderer/line-moves'
 import {
+  addFormatPaste,
   changeLines,
   formatBook,
+  gridRules,
   paintFormat,
   painted,
   paste,
@@ -182,6 +185,28 @@ describe('a rule that gets or loses cells', () => {
     await paste(live, SHEET, 'C5', 'C2')
     expect(await cellsOf(live)).toEqual(['A6', 'A8', 'C2', 'C6', 'C8'])
     await savesWhatItShows(live)
+  }, 60_000)
+
+  it('comes to another sheet with its place among the rules and its stop', async () => {
+    const at = (sign: string, value: number, priority: number, more = '') =>
+      `<cfRule type="cellIs" dxfId="0" priority="${priority}" operator="${sign}"${more}><formula>${value}</formula></cfRule>`
+    const live = await open(
+      block('B2:B8', at('greaterThan', 15, 1, ' stopIfTrue="1"') + at('greaterThan', 5, 3)) +
+        block('B1:B9', at('greaterThan', 0, 2)),
+    )
+    refuseTablePaste(live.runtime, { current: live.state() }, () => {})
+    addFormatPaste(live, live.clipboard)
+    await live.run('sheet.command.insert-sheet')
+    const other = live.runtime.univerAPI.getActiveWorkbook()!.getSheets()[1]!.getSheetName()
+    select(live, SHEET, 'B1:B9')
+    await live.clipboard.copy!()
+    select(live, other, 'B1')
+    const cache = live.clipboard.copyContentCache!() as unknown as { getLastCopyId(): string }
+    expect(await live.clipboard.pasteByCopyId!(cache.getLastCopyId())).toBe(true)
+    const rules = (sheet: string) =>
+      gridRules(live, sheet).map(({ rule, stopIfTrue }) => [rule, stopIfTrue])
+    expect(rules(other)).toHaveLength(3)
+    expect(rules(other)).toEqual(rules(SHEET))
   }, 60_000)
 
   it('goes to another sheet with the format painter, and to a copy of its sheet', async () => {

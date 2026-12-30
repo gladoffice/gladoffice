@@ -409,7 +409,9 @@ export function refuseTablePaste(
           if (args[3].copyType === 'CUT') return { redos: [], undos: [] }
           const result = original(...args)
           const [from] = args
-          if (!from || hook.id !== DATA_VALIDATION_PLUGIN_NAME) return result
+          if (!from) return result
+          if (hook.id !== DATA_VALIDATION_PLUGIN_NAME)
+            return { ...result, redos: pastedFormats(injector, from, result.redos) }
           for (const { id, params } of result.redos) {
             if (id !== AddDataValidationMutation.id) continue
             // Univer rebases updates, but a new rule keeps the source bounds and prefixes its ID with the sheet ID.
@@ -508,6 +510,26 @@ function copyFormats(
     ;(params as { rule: IConditionFormattingRule }).rule.cfId = source[at]!.cfId
   })
   return [...redos.filter((redo) => !added.includes(redo)), ...added.reverse()]
+}
+
+/** Univer adds each new rule of a paste on top of the last one and without its stop: here the first
+ *  rule of the source is the first one of the copies too. */
+function pastedFormats(
+  injector: Injector,
+  { unitId, subUnitId }: { unitId: string; subUnitId: string },
+  redos: IMutationInfo[],
+): IMutationInfo[] {
+  const source = injector.get(ConditionalFormattingRuleModel).getSubunitRules(unitId, subUnitId)
+  const places = new Map<IMutationInfo, number>()
+  for (const redo of redos) {
+    if (redo.id !== AddConditionalRuleMutation.id) continue
+    const { rule } = redo.params as { rule: IConditionFormattingRule }
+    const at = source?.findIndex((one) => one.rule === rule.rule) ?? -1
+    if (at >= 0) rule.stopIfTrue = source![at]!.stopIfTrue
+    places.set(redo, at)
+  }
+  const added = [...places.keys()].sort((a, b) => places.get(b)! - places.get(a)!)
+  return redos.map((redo) => (places.has(redo) ? added.shift()! : redo))
 }
 
 const isRule = ({ id }: IMutationInfo): boolean => CF_MUTATIONS.has(id) || DV_MUTATIONS.has(id)

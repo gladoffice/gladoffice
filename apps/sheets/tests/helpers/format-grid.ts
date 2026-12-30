@@ -72,7 +72,7 @@ const services = (live: Live) => {
 }
 
 /** The rules' part of a paste, for a clipboard the test made. */
-function addFormatPaste(live: Live, clipboard: object): void {
+export function addFormatPaste(live: Live, clipboard: object): void {
   const { injector, rules, view, books } = services(live)
   new (controller('CopyPaste'))(clipboard, rules, injector, view, books)
 }
