@@ -106,6 +106,8 @@ it('Paragraph keeps the outline, indents, spacing and page breaks', async () => 
     special: { special: 'hanging', by: 360 },
     spaceBefore: 9,
     spaceAfter: 14,
+    spaceUnits: { spaceBefore: 'pt', spaceAfter: 'pt' },
+    chars: {},
     line: { choice: 'exact', pt: 18, multiple: 1 },
     flags: {
       widowControl: false,
