@@ -84,6 +84,7 @@ export default {
   noWaveform: 'Keine Wellenform für diese Datei',
   mediaFailed: 'Der Browser kann {name} nicht wiedergeben.',
   cannotOpen: '{name} kann nicht als Untertitel gelesen werden.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# Zeile enthält nicht lesbare Zeitangaben. Sie bleibt in der Datei.} other {# Zeilen enthalten nicht lesbare Zeitangaben. Sie bleiben in der Datei.}}',
   encoding: 'Mit anderer Codierung erneut öffnen',

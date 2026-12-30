@@ -83,6 +83,7 @@ export default {
   noWaveform: 'Não há forma de onda para este arquivo',
   mediaFailed: 'O navegador não consegue reproduzir {name}.',
   cannotOpen: 'Não é possível ler {name} como legendas.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# linha tem tempos que não podem ser lidos. Ela permanece no arquivo.} many {# de linhas têm tempos que não podem ser lidos. Elas permanecem no arquivo.} other {# linhas têm tempos que não podem ser lidos. Elas permanecem no arquivo.}}',
   encoding: 'Reabrir com codificação',

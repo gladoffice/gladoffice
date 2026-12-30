@@ -84,6 +84,7 @@ export default {
   noWaveform: 'Brak przebiegu fali dla tego pliku',
   mediaFailed: 'Przeglądarka nie może odtworzyć pliku {name}.',
   cannotOpen: 'Nie można odczytać pliku {name} jako napisów.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# wiersz ma czasy, których nie można odczytać. Pozostaje w pliku.} few {# wiersze mają czasy, których nie można odczytać. Pozostają w pliku.} many {# wierszy ma czasy, których nie można odczytać. Pozostają w pliku.} other {# wiersza ma czasy, których nie można odczytać. Pozostaje w pliku.}}',
   encoding: 'Otwórz ponownie z kodowaniem',

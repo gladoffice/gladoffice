@@ -82,6 +82,7 @@ export default {
   noWaveform: 'इस फ़ाइल के लिए कोई वेवफ़ॉर्म नहीं है',
   mediaFailed: 'ब्राउज़र {name} को नहीं चला सकता।',
   cannotOpen: '{name} को उपशीर्षक के रूप में नहीं पढ़ा जा सकता।',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# पंक्ति के समय पढ़े नहीं जा सकते। वह फ़ाइल में बनी रहती है।} other {# पंक्तियों के समय पढ़े नहीं जा सकते। वे फ़ाइल में बनी रहती हैं।}}',
   encoding: 'एन्कोडिंग के साथ फिर से खोलें',

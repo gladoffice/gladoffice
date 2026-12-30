@@ -82,6 +82,7 @@ export default {
   noWaveform: '이 파일의 파형이 없습니다',
   mediaFailed: '브라우저에서 {name}을(를) 재생할 수 없습니다.',
   cannotOpen: '{name}은(는) 자막으로 읽을 수 없습니다.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, other {#개 줄의 시간을 읽을 수 없습니다. 해당 줄은 파일에 그대로 남습니다.}}',
   encoding: '다른 인코딩으로 다시 열기',

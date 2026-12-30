@@ -85,6 +85,7 @@ export default {
   noWaveform: 'Aucune forme d’onde pour ce fichier',
   mediaFailed: 'Le navigateur ne peut pas lire {name}.',
   cannotOpen: '{name} ne peut pas être lu comme des sous-titres.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# ligne contient des temps illisibles. Elle reste dans le fichier.} many {# de lignes contiennent des temps illisibles. Elles restent dans le fichier.} other {# lignes contiennent des temps illisibles. Elles restent dans le fichier.}}',
   encoding: 'Rouvrir avec un autre encodage',

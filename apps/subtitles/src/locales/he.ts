@@ -82,6 +82,7 @@ export default {
   noWaveform: 'אין צורת גל לקובץ זה',
   mediaFailed: 'הדפדפן לא יכול להפעיל את {name}.',
   cannotOpen: 'לא ניתן לקרוא את {name} ככתוביות.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {בשורה אחת (#) יש זמנים שלא ניתן לקרוא. היא נשארת בקובץ.} two {ב-# שורות יש זמנים שלא ניתן לקרוא. הן נשארות בקובץ.} other {ב-# שורות יש זמנים שלא ניתן לקרוא. הן נשארות בקובץ.}}',
   encoding: 'פתיחה מחדש בקידוד',

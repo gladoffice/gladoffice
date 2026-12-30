@@ -53,7 +53,14 @@ export interface SubtitleDoc {
 }
 
 /** the file cannot be read as its format (a TTML file that is not XML) */
-export class SubtitleReadError extends Error {}
+export class SubtitleReadError extends Error {
+  /** the 1-based line it cannot be read from, when that is known */
+  readonly line: number | undefined
+  constructor(message: string, line?: number) {
+    super(line === undefined ? message : `${message}, line ${line}`)
+    this.line = line
+  }
+}
 
 /**
  * What a format cannot hold of a document, by code: the interface has a sentence for each,

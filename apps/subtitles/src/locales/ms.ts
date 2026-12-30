@@ -83,6 +83,7 @@ export default {
   noWaveform: 'Tiada bentuk gelombang untuk fail ini',
   mediaFailed: 'Pelayar tidak dapat memainkan {name}.',
   cannotOpen: '{name} tidak dapat dibaca sebagai sari kata.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, other {# baris mempunyai masa yang tidak dapat dibaca. Ia kekal dalam fail.}}',
   encoding: 'Buka semula dengan pengekodan',

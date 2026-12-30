@@ -82,6 +82,7 @@ export default {
   noWaveform: 'このファイルの波形はありません',
   mediaFailed: 'ブラウザーで{name}を再生できません。',
   cannotOpen: '{name}は字幕として読み込めません。',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes: '{count, plural, other {#行の時間が読み取れません。その行はファイルに残ります。}}',
   encoding: 'エンコードを指定して開き直す',
   unsureEncoding:

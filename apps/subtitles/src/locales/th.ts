@@ -83,6 +83,7 @@ export default {
   noWaveform: 'ไม่มีรูปคลื่นสำหรับไฟล์นี้',
   mediaFailed: 'เบราว์เซอร์เล่น {name} ไม่ได้',
   cannotOpen: 'อ่าน {name} เป็นคำบรรยายไม่ได้',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes: '{count, plural, other {มี # บรรทัดที่อ่านเวลาไม่ได้ บรรทัดเหล่านี้ยังคงอยู่ในไฟล์}}',
   encoding: 'เปิดใหม่ด้วยการเข้ารหัส',
   unsureEncoding: 'ข้อความอ่านได้ไม่ถูกต้องเมื่อใช้ {encoding} เลือกการเข้ารหัสของไฟล์',

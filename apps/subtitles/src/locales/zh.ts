@@ -82,6 +82,7 @@ export default {
   noWaveform: '此文件没有波形',
   mediaFailed: '浏览器无法播放{name}。',
   cannotOpen: '无法将{name}作为字幕读取。',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes: '{count, plural, other {有#行的时间无法读取，这些行仍保留在文件中。}}',
   encoding: '以其他编码重新打开',
   unsureEncoding: '用{encoding}读取时文本显示不正常。请选择该文件的编码。',

@@ -85,6 +85,7 @@ export default {
   noWaveform: 'لا يوجد شكل موجي لهذا الملف',
   mediaFailed: 'لا يستطيع المتصفح تشغيل {name}.',
   cannotOpen: 'تتعذر قراءة {name} كملف ترجمة.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, zero {# سطر بأوقات تتعذر قراءتها. تبقى في الملف.} one {سطر واحد (#) بأوقات تتعذر قراءتها. يبقى في الملف.} two {سطران (#) بأوقات تتعذر قراءتها. يبقيان في الملف.} few {# أسطر بأوقات تتعذر قراءتها. تبقى في الملف.} many {# سطرًا بأوقات تتعذر قراءتها. تبقى في الملف.} other {# سطر بأوقات تتعذر قراءتها. تبقى في الملف.}}',
   encoding: 'إعادة الفتح بترميز',

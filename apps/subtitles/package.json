@@ -20,6 +20,7 @@
     "@gladoffice/subtitles-core": "*",
     "@gladoffice/ui": "*",
     "lucide": "^1.48.0",
+    "mediabunny": "1.61.6",
     "svelte": "^5.57.2"
   },
   "devDependencies": {

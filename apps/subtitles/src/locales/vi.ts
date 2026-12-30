@@ -83,6 +83,7 @@ export default {
   noWaveform: 'Không có dạng sóng cho tệp này',
   mediaFailed: 'Trình duyệt không thể phát {name}.',
   cannotOpen: 'Không thể đọc {name} dưới dạng phụ đề.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, other {# dòng có thời gian không đọc được. Các dòng này vẫn nằm trong tệp.}}',
   encoding: 'Mở lại bằng bảng mã',

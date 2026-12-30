@@ -321,6 +321,22 @@ describe('an edited file', () => {
     expect(() => readDocument('<tt><p begin="1s">', 'ttml')).toThrow(SubtitleReadError)
   })
 
+  it('a TTML file that is not XML says the line', () => {
+    const lineOf = (text: string) => {
+      try {
+        readDocument(text, 'ttml')
+      } catch (error) {
+        return (error as SubtitleReadError).line
+      }
+      return undefined
+    }
+    expect(lineOf(TTML.replace('<p begin="3s" dur="1.5s">', '<p begin="3s dur="1.5s">'))).toBe(
+      TTML.split('\n').findIndex((line) => line.includes('begin="3s"')) + 1,
+    )
+    expect(lineOf('<tt>\r\n<body>\r\n<p begin="1s" end="2s">a</div>\r\n</body></tt>')).toBe(3)
+    expect(lineOf('<tt>\n<body>\n')).toBe(3)
+  })
+
   it('an LRC line ends at the next one or at an empty stamp, and its offset holds', () => {
     const doc = readDocument(LRC, 'lrc')
     expect(times(doc)).toEqual([

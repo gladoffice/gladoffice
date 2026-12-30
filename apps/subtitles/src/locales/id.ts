@@ -82,6 +82,7 @@ export default {
   noWaveform: 'Tidak ada bentuk gelombang untuk file ini',
   mediaFailed: 'Browser tidak dapat memutar {name}.',
   cannotOpen: '{name} tidak dapat dibaca sebagai subtitel.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, other {# baris memiliki waktu yang tidak dapat dibaca. Baris tersebut tetap ada di file.}}',
   encoding: 'Buka ulang dengan pengodean',
