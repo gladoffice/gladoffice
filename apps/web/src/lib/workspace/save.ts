@@ -311,10 +311,8 @@ export function autosave(tab: Tab): Promise<void> {
   return tab.recovery.run(() => persistRecovery(tab))
 }
 
-/**
- * The copy is the editing window's (docs/spec/shell.md, Same file in several windows): another
- * writes it only until it holds what was unsaved there as it lost the right to edit.
- */
+/** The copy is the editing window's (docs/spec/shell.md, Same file in several windows): another
+ * writes it only until it holds what was unsaved there as it lost the right to edit. */
 const lostUncopied = (tab: Tab): boolean =>
   tab.lostRev !== undefined && unsavedEdit(tab) && (tab.copy?.rev ?? -1) < tab.lostRev
 

@@ -877,7 +877,8 @@ export async function checkTemplate(
   const accepted = readAccepted()
   const turns = new Set(translation.turns ?? [])
   const byKey = new Map(textElements(template).map((t) => [t.key, t]))
-  const shown = () => ({ ...translation, sizes, turns: [...turns] })
+  const shown = () =>
+    applyTranslation(template, { ...translation, sizes, turns: [...turns] }, lang, readFamilies())
   const remaining = []
   const fixed = []
   // a film's texts whose collision only the paused page showed (Films)
@@ -898,10 +899,9 @@ export async function checkTemplate(
     const elementIds = keys.map((k) => /** @type {TextEl} */ (byKey.get(k)).el.id)
     const keyOf = new Map(keys.map((k) => [/** @type {TextEl} */ (byKey.get(k)).el.id, k]))
     let original = null
-    // a turned box is measured top-aligned: centred text overflowing on both sides would
-    // count only the half below the box
+    // a turned box top-aligned: of centred text only the overflow below it would count
     const measurable = () => {
-      const translated = applyTranslation(template, shown(), lang, readFamilies())
+      const translated = shown()
       for (const { key, el } of textElements(translated))
         if (turns.has(key)) delete el.verticalAlign
       return translated
@@ -919,7 +919,7 @@ export async function checkTemplate(
     }
     const flowRender = async (capture = false) => {
       if (!exportedPages) {
-        const translated = inline(applyTranslation(template, shown(), lang, readFamilies()))
+        const translated = inline(shown())
         translated.kind = template.category === 'mobile-app' ? 'app' : 'site'
         exportedPages = await page.evaluate(async (t) => {
           const { pages } = await window.__exportHtml(t)
@@ -1048,8 +1048,7 @@ export async function checkTemplate(
     droppedAll += dropped
     if (shots && flow) await flowRender(true)
     else if (shots) {
-      const drawn = applyTranslation(template, shown(), lang, readFamilies())
-      await renderAndMeasure(page, inline(drawn), index, [])
+      await renderAndMeasure(page, inline(shown()), index, [])
       await page.locator('#artboard-page').screenshot({
         path: join(shots, `${template.id}.${lang}.p${index + 1}.png`),
         scale: 'device',
