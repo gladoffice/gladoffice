@@ -69,6 +69,7 @@ import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
 import { cellWriter } from './cell-writer'
+import { withFieldNumbers, type FieldNumbers } from '../caption-numbers'
 import { asDirected, asStyled, type RtlByStyle } from './table-direction'
 import { groupTags, isRoundHalves, movedGroups, shellRoundHalves, type Halves } from './sdt-group'
 
@@ -485,7 +486,12 @@ function* planSave(
           textboxOffsetY !== undefined &&
           (textboxOffsetX !== original.imageOffsetXEmu ||
             textboxOffsetY !== original.imageOffsetYEmu)
-        const fieldText = fieldTextPatch(node.attrs, original.fieldDisplay)
+        const fieldNumbers = node.attrs?.fieldNumbers as FieldNumbers | null
+        const numbered =
+          fieldNumbers && original.originalXml && original.fieldDisplay
+            ? withFieldNumbers(original.originalXml, original.fieldDisplay, fieldNumbers)
+            : null
+        const fieldText = fieldTextPatch(node.attrs, numbered?.shown ?? original.fieldDisplay)
         const formulaXml = formulaXmlPatch(node, original)
         // chart data edits live in the chart's own part; the body block stays original
         const chartPatch = chartPatchOf(node, original)
@@ -635,9 +641,10 @@ function* planSave(
             )
           }
           pushBlock(textboxBlock(xml, textboxTexts))
-        } else if (fieldText && original.originalXml) {
+        } else if ((fieldText || numbered) && original.originalXml) {
           changedCount++
-          const xml = patchFieldParagraphXml(original.originalXml, fieldText)
+          const base = numbered?.xml ?? original.originalXml
+          const xml = fieldText ? patchFieldParagraphXml(base, fieldText) : base
           pushBlock({ kind: 'xml', xml, ...(copy ? {} : { docxIndex: idx }) })
         } else if (formulaXml) {
           changedCount++

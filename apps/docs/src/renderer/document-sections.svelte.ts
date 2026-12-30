@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { CustomNumberingLevel, NumberingDef } from '@gladoffice/docx-engine'
+import type { Block, CustomNumberingLevel, NumberingDef } from '@gladoffice/docx-engine'
 import type { SectionBreakType } from '@gladoffice/docs-core/ai/page-setup'
 import {
   type NumberingContext,
@@ -26,6 +26,7 @@ import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
 import { dateResult } from '@gladoffice/docs-core/editor/date-field'
 import { insertInlineField } from './inline-field-actions'
 import type { Mark as PmMark } from '@tiptap/pm/model'
+import type { Transaction } from '@tiptap/pm/state'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import type { DocumentState } from './document-state.svelte'
 import { FIELD_UPDATE } from '@gladoffice/docs-core/editor/control-locks'
@@ -269,8 +270,8 @@ export function createDocumentSections(
 
   const updateFields = $derived.by(() => {
     void [editor, fieldValue]
-    return () => {
-      if (!editor) return
+    const run = (renumber?: (tr: Transaction, blocks: Block[]) => number) => {
+      if (!editor || editor.isDestroyed) return
       const { state, view } = editor
       const jobs: Array<{ from: number; to: number; text: string; marks: readonly PmMark[] }> = []
       state.doc.descendants((node, pos) => {
@@ -282,16 +283,26 @@ export function createDocumentSections(
           jobs.push({ from: pos, to: pos + node.nodeSize, text: next, marks })
         }
       })
-      if (jobs.length === 0) {
-        setStatus(t('appNoFieldsToUpdate'))
-        return
-      }
       let tr = state.tr
       for (const j of jobs.sort((a, b) => b.from - a.from)) {
         tr = tr.replaceWith(j.from, j.to, state.schema.text(j.text, [...j.marks]))
       }
-      view.dispatch(tr.setMeta(FIELD_UPDATE, true))
-      setStatus(t('appFieldsUpdated', { n: jobs.length }))
+      const n = jobs.length + (renumber?.(tr, st.doc?.parsed.blocks ?? []) ?? 0)
+      if (n) view.dispatch(tr.setMeta(FIELD_UPDATE, true))
+      setStatus(n ? t('appFieldsUpdated', { n }) : t('appNoFieldsToUpdate'))
+    }
+    return () => {
+      let numbered = false
+      editor?.state.doc.descendants((node) => {
+        numbered ||=
+          node.attrs.fieldDisplay?.kind === 'text' ||
+          fieldMarks(node).some(({ attrs }) => /^\s*SEQ\s/i.test(String(attrs.instr)))
+      })
+      if (!numbered) return run()
+      void import('@gladoffice/docs-core/editor/caption-numbers').then(
+        ({ renumberCaptions }) => run(renumberCaptions),
+        () => run(),
+      )
     }
   })
 

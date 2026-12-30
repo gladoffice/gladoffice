@@ -400,7 +400,7 @@ interface FieldRun {
 }
 
 /** one entry per field: adjacent text nodes carrying an equal field mark are the same field */
-function fieldRuns(doc: PmNode): FieldRun[] {
+export function fieldRuns(doc: PmNode): FieldRun[] {
   const out: FieldRun[] = []
   doc.descendants((node, pos) => {
     const empty = !node.isText

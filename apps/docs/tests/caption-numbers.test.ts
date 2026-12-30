@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/docs-references-ui.md, Update Field on the numbers of captions
+import type { Editor } from '@tiptap/core'
+import { expect, it } from 'vitest'
+import type { Block } from '@gladoffice/docx-engine'
+import { renumberCaptions } from '@gladoffice/docs-core/editor/caption-numbers'
+import { insertReferenceCaption } from '@gladoffice/docs-core/editor/references'
+import { editAndSave, run, saved } from './helpers/checked-save'
+
+const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+const caption = (number: string, title: string, code = 'SEQ Figure \\* ARABIC') =>
+  `<w:p>${run('Figure ')}${mark('begin')}<w:r><w:instrText xml:space="preserve"> ${code} </w:instrText></w:r>${mark('separate')}` +
+  `<w:r><w:rPr><w:b/></w:rPr><w:t>${number}</w:t></w:r>${mark('end')}${run(` ${title}`)}</w:p>`
+
+const update = (editor: Editor, parsed: { blocks: Block[] }) => {
+  const { tr } = editor.state
+  const count = renumberCaptions(tr, parsed.blocks)
+  editor.view.dispatch(tr)
+  return count
+}
+const shown = (editor: Editor) =>
+  [...editor.view.dom.querySelectorAll('.doc-field-text')].map((el) => el.textContent)
+const type = (editor: Editor, was: string, now: string) => {
+  const target = [...editor.view.dom.querySelectorAll('.doc-field-text')].find((el) =>
+    el.textContent!.includes(was),
+  )!
+  target.textContent = target.textContent!.replace(was, now)
+  target.dispatchEvent(new Event('input', { bubbles: true }))
+  window.dispatchEvent(new Event('ai-docs-commit-tables'))
+}
+/** what stands between the marks of each field, and the text of each paragraph */
+const read = (xml: string) => ({
+  numbers: [...xml.matchAll(/"separate"\/><\/w:r>(.*?)<w:fldChar[^>]*"end"/gs)].map(([, r]) =>
+    r.replace(/<[^>]+>/g, ''),
+  ),
+  lines: [...xml.matchAll(/<w:p[ >].*?<\/w:p>/gs)].map(([p]) =>
+    p.replace(/<w:instrText.*?<\/w:instrText>|<[^>]+>/gs, ''),
+  ),
+})
+
+it('Update Field numbers the captions in the order of the text', async () => {
+  const body = caption('1', 'one') + caption('3', 'three') + caption('4', 'four')
+  const outcome = await editAndSave(body, (editor, parsed) => {
+    editor.commands.setNodeSelection(0)
+    insertReferenceCaption(editor, parsed.blocks, 'Figure', 'new', (key) => key)
+    // inserted as Figure 4
+    expect(update(editor, parsed)).toBe(1)
+    expect(shown(editor)).toEqual([
+      'Figure 1 one',
+      'Figure 2 new',
+      'Figure 3 three',
+      'Figure 4 four',
+    ])
+    editor.commands.setNodeSelection(0)
+    editor.commands.deleteSelection()
+    expect(update(editor, parsed)).toBe(3)
+    expect(update(editor, parsed)).toBe(0)
+  })
+  const { numbers, lines } = read(saved(outcome).xml)
+  expect(numbers).toEqual(['1', '2', '3'])
+  expect(lines).toEqual(expect.arrayContaining(['Figure 1 new', 'Figure 2 three', 'Figure 3 four']))
+})
+
+it('a caption keeps its typed text and its look when its number changes', async () => {
+  const body = caption('2', 'one 2') + caption('99', 'two 9')
+  const outcome = await editAndSave(body, (editor, parsed) => {
+    type(editor, 'one', 'first')
+    expect(update(editor, parsed)).toBe(2)
+    type(editor, 'two', 'second')
+    expect(shown(editor)).toEqual(['Figure 1 first 2', 'Figure 2 second 9'])
+    editor.commands.setNodeSelection(0)
+    editor.commands.deleteSelection()
+    expect(update(editor, parsed)).toBe(1)
+    expect(shown(editor)).toEqual(['Figure 1 second 9'])
+  })
+  const { xml } = saved(outcome)
+  expect(read(xml).numbers).toEqual(['1'])
+  expect(read(xml).lines).toContain('Figure 1 second 9')
+  expect(xml).toContain('<w:rPr><w:b/></w:rPr><w:t>1</w:t>')
+})
+
+it('a label counted by headings keeps its numbers', async () => {
+  const body = caption('5', 'a', 'SEQ Figure \\s 1') + caption('7', 'b')
+  await editAndSave(body, (editor, parsed) => {
+    expect(update(editor, parsed)).toBe(0)
+    expect(shown(editor)).toEqual(['Figure 5 a', 'Figure 7 b'])
+  })
+})
