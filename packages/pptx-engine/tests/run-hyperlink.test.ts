@@ -214,6 +214,23 @@ describe('patch path: hlinkClick surgery without structural change', () => {
     expect(out).toContain(`r:id='rId9'`)
   })
 
+  it('a link on a word is not a link of its element', async () => {
+    const opened = await openPptx(fx('01_standard_business.pptx'))
+    const el = opened.deck.slides[0]!.elements.find((e) => e.id)!
+    expect(
+      setElementLink(opened, 0, el.id, { kind: 'url', url: 'https://q.example/a' }),
+    ).not.toBeNull()
+    const own = /<a:hlinkClick\b[^>]*\/>/.exec(el.anchor.originalXml)![0]
+    el.anchor.originalXml = el.anchor.originalXml
+      .replace(own, '')
+      .replace(
+        '</p:sp>',
+        `<p:txBody><a:p><a:r><a:rPr>${own}</a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>`,
+      )
+    expect(el.anchor.originalXml).toContain(own)
+    expect(getSlideLinks(opened, 0).map((l) => l.elementId)).not.toContain(el.id)
+  }, 30000)
+
   it(`single-quoted r:id/Id resolves after save`, async () => {
     const opened = await openPptx(fx('01_standard_business.pptx'))
     const el = opened.deck.slides[0]!.elements.find((e) => e.id)!

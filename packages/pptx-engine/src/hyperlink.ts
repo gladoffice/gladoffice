@@ -332,11 +332,10 @@ export function getSlideLinks(
   const out: Array<{ elementId: string; target: LinkTarget }> = []
   const walk = (elements: Slide['elements']) => {
     for (const el of elements) {
-      let xml = el.anchor.originalXml
-      // Restrict the group's own match to its nvGrpSpPr header so a child link
-      // doesn't make the whole group clickable
-      if (el.type === 'group')
-        xml = /<p:nvGrpSpPr\b[^>]*>[\s\S]*?<\/p:nvGrpSpPr>/.exec(xml)?.[0] ?? ''
+      // Only the element's own properties: a link on a word or on a group's child
+      // doesn't make the whole element clickable
+      const xml =
+        /<p:cNvPr\b(?:[^>]*\/>|[\s\S]*?<\/p:cNvPr>)/.exec(el.anchor.originalXml)?.[0] ?? ''
       const target = resolveLinkInXml(opened, slide, xml)
       if (target) out.push({ elementId: el.id, target })
       if (el.type === 'group') walk(el.children)

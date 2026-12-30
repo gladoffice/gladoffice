@@ -189,6 +189,9 @@ That drops overrides equal to the base and merges runs.
 | Field                        | `field` (slidenum, datetime)                                                       | baked `text`                           | (c) info (no longer updates).                                                                                                                            |
 | Math                         | `rawXml` (E/types.ts:171)                                                          | a picture, or a line of the `text`     | (c) approx, below.                                                                                                                                       |
 
+A link on some of the words is a link of those words, never of their box (`a link on a word is not a
+link of its element`).
+
 PowerPoint keeps a picture of a box with an equation beside the box itself, in its
 `mc:Fallback`. A box with nothing but an equation is a shape filled with that picture; one
 with words too, or without the picture, is text with the equation on one line (`a box with
