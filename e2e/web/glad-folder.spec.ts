@@ -116,6 +116,10 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
     .getByRole('button', { name: 'Save', exact: true })
     .click()
   await expect(page.locator('#save-format-dialog')).toBeHidden()
+  // the folder picked holds photo.glad already: asked, as a file picker asks
+  const question = page.locator('#confirm-dialog')
+  await expect(question).toContainText('photo.glad already exists in this folder. Replace it?')
+  await question.getByRole('button', { name: 'Replace', exact: true }).click()
   await expect
     .poll(() => folderContents(page), { timeout: 30_000 })
     .toEqual({

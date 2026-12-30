@@ -205,6 +205,10 @@ for (const kind of KINDS) {
       expect(after).toContain(MISSING)
       for (const name of before) expect(after, name).toContain(name)
       for (const name of after) expect(name).not.toMatch(FACES)
+      if (kind.kind !== 'sheets')
+        await expect(
+          page.getByText(`Not available here, so shown with similar fonts: ${MISSING}`),
+        ).toBeVisible()
     })
   })
 }
