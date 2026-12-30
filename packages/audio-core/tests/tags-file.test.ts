@@ -288,6 +288,12 @@ describe("a sound file's own tags", () => {
       { name: 'Bo', role: 'artist' },
     ])
     // other terms than an SPDX expression are the license text
+    // one word: a file holds it, and gives it back as the text it was
+    const word = writeSoundInfo(writeWav(tone, 8000), { licenseText: 'Proprietary' }, ENCODED)
+    expect(word.dropped).toEqual([])
+    expect(meta(word.bytes)).toEqual({ licenseText: 'Proprietary' })
+    const own = writeSoundInfo(writeWav(tone, 8000), { license: 'Ours' }, ENCODED)
+    expect([own.dropped, meta(own.bytes)]).toEqual([[], { licenseText: 'Ours' }])
     expect(meta(withTags(writeWav(tone, 8000), { licenseText: 'Ask first' }))).toEqual({
       licenseText: 'Ask first',
     })

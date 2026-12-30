@@ -12,6 +12,7 @@ import {
   writableText,
   isEmptyMetadata,
   isSpdxExpression,
+  rightsIn,
   joinList,
   keepRicherMetadata,
   readMetadata,
@@ -95,6 +96,13 @@ describe('common metadata', () => {
     expect(out).toEqual(['title'])
     expect(meta.title).toHaveLength(4096)
     expect(meta.description).toHaveLength(5000)
+  })
+
+  it('a one-word licence text read from another format stays a text', () => {
+    for (const license of ['MIT', 'ISC', 'CC-BY-4.0', 'LicenseRef-Own', 'MIT OR Apache-2.0'])
+      expect(rightsIn(license)).toEqual({ license })
+    for (const licenseText of ['Proprietary', 'mine', 'Public domain', 'https://example.org/terms'])
+      expect(rightsIn(licenseText)).toEqual({ licenseText })
   })
 
   it('checks SPDX syntax and BCP 47 tags', () => {

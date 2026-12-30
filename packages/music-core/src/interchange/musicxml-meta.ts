@@ -8,8 +8,8 @@
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import {
   cleanMetadata,
-  isSpdxExpression,
   readMetadata,
+  rightsIn,
   type Metadata,
 } from '@gladoffice/gladformat/metadata'
 import type { MusicMeta } from '../model'
@@ -57,7 +57,7 @@ export function readIdentification(root: Xml): Metadata {
   return cleanMetadata(
     readMetadata({
       ...(authors.length ? { authors } : {}),
-      ...(rights ? (isSpdxExpression(rights) ? { license: rights } : { licenseText: rights }) : {}),
+      ...(rights ? rightsIn(rights) : {}),
       ...(source ? { source } : {}),
       ...(description ? { description } : {}),
     }),
