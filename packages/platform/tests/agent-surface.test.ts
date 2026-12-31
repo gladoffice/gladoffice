@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AgentSurfaceError, createAgentSurface, SAVE_THROUGH_WORKSPACE } from '../src/agent-surface'
 import type { AgentToolCapability, UndoStatus } from '../src/agent'
 import { COMPARED, documentEdits } from '../src/document-edits'
@@ -167,6 +167,61 @@ describe('agent surface helper', () => {
       ok: false,
       code: 'stale',
     })
+  })
+
+  it('a tool that ignores Stop leaves the editor free for the next run, and edits nothing later', async () => {
+    vi.useFakeTimers()
+    try {
+      const edits = documentEdits({ onDirty() {} })
+      let text = 'a'
+      let late!: () => void
+      const outcome: unknown[] = []
+      const surface = createAgentSurface<string>({
+        domain: 'text',
+        systemPrompt: () => '',
+        tools: () => [
+          { tool: { name: 'wait', description: '', inputSchema: {} }, effect: 'edit' },
+          { tool: { name: 'read', description: '', inputSchema: {} }, effect: 'read' },
+        ],
+        edits: () => edits,
+        selection: () => null,
+        summarize: String,
+        document: () => text,
+        async execute({ name }, run) {
+          if (name === 'read') return { output: text, summary: '' }
+          await new Promise<void>((resolve) => (late = resolve))
+          try {
+            run.commit(() => ((text = 'late'), edits.changed('text')))
+          } catch (error) {
+            outcome.push((error as Error).message)
+          }
+          return { output: '', summary: '' }
+        },
+        undoRun: () => 'gone',
+      })
+      await surface.inspect({})
+      await surface.beginRun({ runId: 'r1', attachmentIds: [] })
+      const waiting = surface.execute({ runId: 'r1', call: call('wait') })
+      await vi.advanceTimersByTimeAsync(60_000)
+      const ended = surface.endRun({ runId: 'r1' })
+      // a tool that hears Stop has a moment to end by itself
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(await surface.beginRun({ runId: 'r2', attachmentIds: [] })).toMatchObject({
+        code: 'busy',
+      })
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(await waiting).toMatchObject({ ok: false, code: 'stale' })
+      expect(await ended).toEqual({ ok: true, value: null })
+      expect((await surface.beginRun({ runId: 'r2', attachmentIds: [] })).ok).toBe(true)
+      late()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(outcome).toEqual(['The run was stopped.'])
+      expect(await surface.execute({ runId: 'r2', call: call('read') })).toMatchObject({
+        value: { output: 'a' },
+      })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('agent surface bounds the images a tool returns', async () => {

@@ -47,7 +47,7 @@ export interface FoldLayout {
 }
 
 /** px of the document in a millimetre of paper */
-export const pxPerMm = (doc: Parameters<typeof pxPerInch>[0]): number => pxPerInch(doc) / 25.4
+const pxPerMm = (doc: Parameters<typeof pxPerInch>[0]): number => pxPerInch(doc) / 25.4
 
 /** the outside's panel widths, from its left (top) edge to the cover */
 function panelWidths(fold: PageFold, length: number, mm: number): number[] {

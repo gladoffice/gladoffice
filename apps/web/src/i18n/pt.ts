@@ -107,6 +107,7 @@ export default {
   convertTo: 'Converter para',
   convertOneForAll: 'Um formato para todos',
   convertPerType: 'Um formato por tipo',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Imagens',
   convertQuality: 'Qualidade',
   convertResize: 'Redimensionar',
@@ -340,6 +341,7 @@ export default {
   storageUnavailable: 'O armazenamento do navegador não está disponível: {error}',
   errorDiskFull:
     'O disco está cheio. Libere espaço e tente novamente, ou salve um documento aberto em outro local com “Salvar Como”.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Este navegador não permite salvar a escolha de idioma.',
   recoveryAvailable: 'Há uma cópia de recuperação local de “{name}”.',
   recoveryAvailableMany: 'Trabalho não salvo de uma sessão anterior: {n} documentos.',

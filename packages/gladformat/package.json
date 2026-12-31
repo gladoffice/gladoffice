@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./version": "./src/version.ts",
+    "./curve": "./src/curve.ts",
     "./ids": "./src/ids.ts",
     "./metadata": "./src/metadata.ts",
     "./metadata-dc": "./src/metadata-dc.ts",

@@ -10,7 +10,10 @@ import { expect, it } from 'vitest'
 
 setFlagsFromString('--expose_gc')
 const gc = runInNewContext('gc') as () => void
-const source = readFileSync(new URL('../../../tools/lo-wasm/runtime/runner.js', import.meta.url), 'utf8')
+const source = readFileSync(
+  new URL('../../../tools/lo-wasm/runtime/runner.js', import.meta.url),
+  'utf8',
+)
 
 it('the converter frame lets the downloaded wasm go once it is instantiated', async () => {
   const origin = 'https://gladoffice.test'
@@ -20,7 +23,7 @@ it('the converter frame lets the downloaded wasm go once it is instantiated', as
   const piece = gzipSync(new Uint8Array(1 << 20))
   const sandbox: Record<string, unknown> = {
     parent,
-    location: { origin },
+    location: { origin, href: `${origin}/` },
     addEventListener: (_type: string, fn: (event: unknown) => void) => (listener = fn),
     fetch: async (name: string) =>
       name === 'parts.json'
@@ -34,6 +37,7 @@ it('the converter frame lets the downloaded wasm go once it is instantiated', as
       },
     },
     Response,
+    URL,
     TransformStream,
     DecompressionStream,
     Date,
@@ -41,7 +45,11 @@ it('the converter frame lets the downloaded wasm go once it is instantiated', as
   sandbox.window = sandbox
   createContext(sandbox)
   runInContext(source, sandbox)
-  listener!({ origin, source: parent, data: { type: 'job', id: '1', to: 'docx', bytes: new Uint8Array(1) } })
+  listener!({
+    origin,
+    source: parent,
+    data: { type: 'job', id: '1', to: 'docx', bytes: new Uint8Array(1) },
+  })
   while (!sandbox.Module) await new Promise((resolve) => setTimeout(resolve, 5))
   const module = sandbox.Module as {
     instantiateWasm: (imports: object, receive: (instance: object) => void) => object

@@ -55,8 +55,9 @@ export interface VideoJob {
 export interface PageSource {
   page(planIndex: number): Promise<CapturedPage>
   /**
-   * a sampled layer of a page as the player shows it `local` ms into the page, or a layer's
-   * text laid out from its glyphs then (LayerMeta.glyphs)
+   * a sampled layer of a page as the player shows it `local` ms into the page, a layer's
+   * text laid out from its glyphs then (LayerMeta.glyphs), or its deep picture from then on
+   * (LayerMeta.deep)
    */
   sample(planIndex: number, layer: number, local: number): Promise<Picture | null>
   release(planIndex: number): void
@@ -352,8 +353,8 @@ export async function runFrames(
         const page = loaded.get(draw.page)!
         page.drawn.clips!.clear()
         for (const op of draw.ops) {
-          // a sampled layer, or text laid out from its glyphs: once for each moment it shows
-          const moment = op.sample ?? op.glyphs
+          // a sampled or deep layer, or text laid out from its glyphs: once for each moment
+          const moment = op.sample ?? op.glyphs ?? op.deep
           if (moment !== undefined && page.sampledAt.get(op.layer) !== moment) {
             close(page.drawn.samples!.get(op.layer)?.image)
             page.drawn.samples!.set(op.layer, await source.sample(draw.page, op.layer, moment))

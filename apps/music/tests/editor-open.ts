@@ -67,9 +67,11 @@ export async function open(doc = score(), suppliedPlayer?: Player, measured = tr
       ) {
         observers.push(callback)
       }
-      observe() {
-        if (measured) this.callback([{ contentRect: { width: 960 } }])
+      observe(target?: Element) {
+        // Svelte's own size bindings look at the target
+        if (measured) this.callback([{ contentRect: { width: 960 }, target } as never])
       }
+      unobserve() {}
       disconnect() {}
     },
   )

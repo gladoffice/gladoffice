@@ -83,6 +83,7 @@ export default {
   noWaveform: 'Geen golfvorm voor dit bestand',
   mediaFailed: 'De browser kan {name} niet afspelen.',
   cannotOpen: '{name} kan niet als ondertitels worden gelezen.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# regel heeft tijden die niet kunnen worden gelezen. Deze blijft in het bestand staan.} other {# regels hebben tijden die niet kunnen worden gelezen. Deze blijven in het bestand staan.}}',
   encoding: 'Opnieuw openen met codering',
@@ -103,6 +104,7 @@ export default {
   loss_metadata: 'bestandsgegevens',
   loss_markup: 'cursief, vet en onderstrepen',
   loss_characters: 'accolades en backslashes in de tekst',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'regeleinden binnen een ondertitel',
   loss_overlaps: 'de eindtijden van overlappende ondertitels',
   loss_precision: 'milliseconden',

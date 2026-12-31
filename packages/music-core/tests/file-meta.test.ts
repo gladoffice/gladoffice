@@ -142,18 +142,18 @@ describe('song metadata', () => {
   })
 
   it("a newer minor's unknown meta key is ignored", () => {
-    const { doc, newer } = readMusicFile(fileWith({ title: 'A', mood: 'calm', keywords: ['x'] }, 2))
-    expect(newer).toEqual({ schema: 2, minor: 2 })
+    const { doc, newer } = readMusicFile(fileWith({ title: 'A', mood: 'calm', keywords: ['x'] }, 9))
+    expect(newer).toEqual({ schema: 2, minor: 9 })
     expect(doc.meta).toEqual({ title: 'A', keywords: ['x'] })
   })
 
   it("a newer minor's unknown key inside an author is ignored; a bad name is not", () => {
     const authors = [{ name: 'Ana', future: 1 }]
-    expect(readMusicFile(fileWith({ title: 'A', authors }, 2)).doc.meta.authors).toEqual([
+    expect(readMusicFile(fileWith({ title: 'A', authors }, 9)).doc.meta.authors).toEqual([
       { name: 'Ana' },
     ])
     expect(fileError(fileWith({ title: 'A', authors }))).toMatch(/^meta\.authors\[0\]\.future: /)
-    expect(fileError(fileWith({ title: 'A', authors: [{ name: '' }] }, 2))).toMatch(
+    expect(fileError(fileWith({ title: 'A', authors: [{ name: '' }] }, 9))).toMatch(
       /^meta\.authors\[0\]\.name: /,
     )
   })

@@ -14,7 +14,7 @@ import { buildDocumentContext, serializeRangeToHtml } from '@gladoffice/docs-cor
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
 import { withNumberedHeadings } from '@gladoffice/docs-core/numbered-headings'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { encodeDocsAs } from '../src/web/save-as'
+import { encodeDocsAs } from '../src/web/save-encode'
 import { exportMarkdownFile } from '../src/renderer/markdown-files'
 
 const p = (text: string, props = '') =>
@@ -192,6 +192,45 @@ describe('a heading numbered through its style', () => {
     const out = await exportMarkdownFile(editor.getJSON(), source, { lossy: true, numbering })
     expect(out.ok && out.markdown).toBe(
       '# 1 Intro\n\nText\n\n# 2 Costs\n\n## 2.1 Staff\n\n1. First\n2. Second\n',
+    )
+  })
+
+  it('keeps the numbers of a list that starts again right after another in Markdown', async () => {
+    const level = (start: number) => ({ numFmt: 'decimal', lvlText: '%1.', start })
+    const def = (numId: string, start: number) => ({
+      numId,
+      abstractNumId: numId,
+      levels: { 0: level(start), 1: level(1) },
+      startOverrides: {},
+    })
+    const defs = new Map([def('1', 1), def('2', 5), def('3', 1)].map((each) => [each.numId, each]))
+    const item = (numId: string, text: string, ilvl = 0) => ({
+      type: 'docListItem',
+      attrs: { kind: 'ordered', numId, ilvl },
+      content: [{ type: 'text', text }],
+    })
+    const document = {
+      type: 'doc',
+      content: [
+        item('1', 'One'),
+        item('1', 'Inner', 1),
+        item('1', 'Two'),
+        item('2', 'Five'),
+        item('2', 'Six'),
+        item('3', 'Again'),
+      ],
+    }
+    const source = {
+      id: 'save-as',
+      frontmatter: '',
+      encoding: 'utf-8' as const,
+      bom: false,
+      newline: '\n' as const,
+      warnings: [],
+    }
+    const out = await exportMarkdownFile(document, source, { lossy: true, numbering: { defs } })
+    expect(out.ok && out.markdown).toBe(
+      '1. One\n   1. Inner\n2. Two\n\n5) Five\n6) Six\n\n1. Again\n',
     )
   })
 

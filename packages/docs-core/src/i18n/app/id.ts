@@ -525,6 +525,7 @@ export const id = {
   appFormatNoteScripts: 'makro dan skrip dihapus',
   appFormatNoteHidden: 'teks yang tadinya tersembunyi mungkin kini terlihat',
   appFormatNoteFailed: 'file tidak dapat dikonversi',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'Format ini memerlukan konverter dokumen, yang tidak tersedia di build ini.',
   appDocsConverterDownload: 'Mengunduh konverter dokumen… {percent}',

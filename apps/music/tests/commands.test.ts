@@ -14,7 +14,7 @@ import {
 } from '@gladoffice/music-core'
 import { Player } from '../src/player.svelte'
 import { en } from '../src/strings'
-import { open, setup } from './harness'
+import { open, setup, song } from './harness'
 
 vi.mock('../src/notation', async (original) => ({
   ...(await original<typeof import('../src/notation')>()),
@@ -65,6 +65,38 @@ describe('music bar menu', () => {
   }
   const chords = async (ui: Awaited<ReturnType<typeof open>>) =>
     bars(await ui.saved()).map((b) => b.chords?.[0]?.symbol ?? null)
+
+  it('Respell accidentals names the bar’s notes from their context, or the selected bars’', async () => {
+    const doc = song()
+    // F minor in C major, whose own name for the note is a sharp
+    for (const bar of bars(doc).slice(0, 3))
+      bar.notes.melody = [65, 68, 72, 65].map((pitch) => ({ pitch, dur: { base: 4 } }))
+    const ui = await open(doc)
+    const names = async () =>
+      bars(await ui.saved())
+        .slice(0, 3)
+        .map((bar) => bar.notes.melody![1]!.spelled?.[0] ?? 'G#4')
+    expect(await names()).toEqual(['G#4', 'G#4', 'G#4'])
+    await menu(ui, 1, en.respellNotes)
+    await vi.waitFor(async () => expect(await names()).toEqual(['G#4', 'Ab4', 'G#4']))
+    flushSync(() => ui.barNumbers()[0]!.click())
+    flushSync(() =>
+      ui.barNumbers()[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true })),
+    )
+    await menu(ui, 2, en.respellNotes)
+    await vi.waitFor(async () => expect(await names()).toEqual(['Ab4', 'Ab4', 'Ab4']))
+  })
+
+  it('Respell accidentals is refused when the score changes while its op loads', async () => {
+    const doc = song()
+    for (const bar of bars(doc).slice(0, 3))
+      bar.notes.melody = [65, 68, 72, 65].map((pitch) => ({ pitch, dur: { base: 4 } }))
+    const ui = await open(doc)
+    void menu(ui, 1, en.respellNotes)
+    void menu(ui, 0, en.addBarBefore)
+    await vi.waitFor(() => expect(ui.host.textContent).toContain(en.editRefused))
+    expect(JSON.stringify(await ui.saved())).not.toContain('Ab4')
+  })
 
   it('Add a bar before and after put an empty bar on either side of the bar', async () => {
     const ui = await open()

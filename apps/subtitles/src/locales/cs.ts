@@ -84,6 +84,7 @@ export default {
   noWaveform: 'Pro tento soubor není zvuková vlna',
   mediaFailed: 'Prohlížeč nemůže přehrát soubor {name}.',
   cannotOpen: 'Soubor {name} nelze načíst jako titulky.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# řádek obsahuje nečitelné časy. Zůstává v souboru.} few {# řádky obsahují nečitelné časy. Zůstávají v souboru.} many {# řádku obsahuje nečitelné časy. Zůstává v souboru.} other {# řádků obsahuje nečitelné časy. Zůstávají v souboru.}}',
   encoding: 'Znovu otevřít s kódováním',
@@ -103,6 +104,7 @@ export default {
   loss_metadata: 'údaje o souboru',
   loss_markup: 'kurzíva, tučné písmo a podtržení',
   loss_characters: 'složené závorky a zpětná lomítka v textu',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'zalomení řádků uvnitř titulku',
   loss_overlaps: 'konce překrývajících se titulků',
   loss_precision: 'milisekundy',

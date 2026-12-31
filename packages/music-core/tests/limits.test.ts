@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { limitOps } from '../../../tools/testing/op-limits.mjs'
 import {
   applyMusicOps,
-  loadStretchRhythm,
+  loadLateOps,
   musicOpCatalogBody,
   newScore,
   parseMusicFile,
@@ -26,7 +26,7 @@ const apply = (doc: MusicDoc, ops: unknown[]) => {
 const reopened = (doc: MusicDoc) => parseMusicFile(serializeReadable(doc))
 const bar = (doc: MusicDoc) => doc.sections[0]!.bars[0]!.notes[track]!
 
-beforeAll(() => loadStretchRhythm())
+beforeAll(() => loadLateOps())
 
 describe('every op ends with a score that opens', () => {
   // these need a file the host reads
@@ -39,6 +39,8 @@ describe('every op ends with a score that opens', () => {
   const more: Record<string, Record<string, unknown>> = {
     transpose: { semitones: 1 },
     moveNotes: { semitones: 1 },
+    reshapeNotes: { semitones: 1 },
+    addNotesAt: { notes: [{ bar: 1, at: 0, pitch: 67, ticks: 48 }] },
     freezeTrack: { track: 'pad' },
     setSectionMix: { track, gainDb: 1 },
     setTrackPattern: { track: 'pad' },

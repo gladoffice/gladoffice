@@ -2289,6 +2289,8 @@ export interface NewImage {
    */
   posH?: 'left' | 'center' | 'right'
   posV?: 'top' | 'center' | 'bottom'
+  /** what `posH` and `posV` align to; absent = the margin box */
+  posFrom?: { relH?: 'page' | 'margin'; relV?: 'page' | 'margin' | 'line' }
   /**
    * stacking rank among anchored drawings (only with `wrap`): written as
    * relativeHeight base + zOrder, so overlapping behindDoc anchors keep a
@@ -2311,6 +2313,8 @@ export interface NewImage {
   /** mirror flips (a:xfrm flipH/flipV) */
   flipH?: boolean
   flipV?: boolean
+  /** source crop (a:srcRect) as fractions of the picture */
+  crop?: { l: number; t: number; r: number; b: number }
 }
 
 export type BlockType = 'paragraph' | 'heading' | 'listItem' | 'table' | 'image' | 'passthrough'

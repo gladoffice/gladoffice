@@ -32,6 +32,10 @@ describe('new-song card', () => {
       en.style_rock,
       en.style_disco,
       en.style_bossa,
+      en.style_latin,
+      en.style_funk,
+      en.style_reggae,
+      en.style_country,
     ])
     // Pop is the starter's own band, and the focus starts there
     expect(choice(ui.host, 'pop').getAttribute('aria-pressed')).toBe('true')

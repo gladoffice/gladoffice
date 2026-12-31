@@ -529,7 +529,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     return { command: 'svg', file: 'd.svg', opFiles: { applyMotion: 'person.svg' } }
   },
 
-  async audio(dir) {
+  async audio(dir, cli) {
     const rate = 8000
     const tone = new Float32Array(20 * rate)
     for (let i = 0; i < tone.length; i++) tone[i] = 0.2 * Math.sin((2 * Math.PI * 440 * i) / rate)
@@ -537,7 +537,15 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     const labels = [{ id: 'l1', at: 2 * rate, end: 4 * rate, text: 'Intro' }]
     writeFileSync(join(dir, 'a.wav'), withWavLabels(writeWav([tone, tone.slice()], rate), labels))
     writeFileSync(join(dir, 'music.wav'), writeWav([tone.slice(0, 5 * rate)], rate))
-    return { command: 'audio', file: 'a.wav' }
+    // a project with a second track, and a score to put in its place
+    const music = ops(dir, [{ op: 'addTrack', name: 'Music', file: 'music.wav' }])
+    await ok(cli, ['audio', 'apply', 'a.wav', '--ops', music, '--out', 'mix.gladaudio'], dir)
+    await ok(cli, ['music', 'create', '--out', 'song.gladmusic'], dir)
+    return {
+      command: 'audio',
+      file: 'a.wav',
+      opFiles: { replaceSound: 'mix.gladaudio', setTrackCurve: 'mix.gladaudio' },
+    }
   },
 
   async subtitles(dir) {
@@ -555,11 +563,22 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     return { command: 'subtitles', file: 'film.srt' }
   },
 
-  async image(dir) {
+  async image(dir, cli) {
     png(dir, 'photo.png', 1280, 960)
     png(dir, 'logo.png', 64, 64)
-    // newImage makes a file that does not exist yet
-    return { command: 'image', file: 'photo.png', opFiles: { newImage: 'new.png' } }
+    // three layers over the picture, for distributeLayers
+    const shape = { op: 'shapeLayer', shape: 'rectangle', y: 10, width: 80, height: 80 }
+    const layers = ops(
+      dir,
+      [10, 200, 900].map((x) => ({ ...shape, x })),
+    )
+    await ok(cli, ['image', 'apply', 'photo.png', '--ops', layers, '--out', 'layers.psd'], dir)
+    return {
+      command: 'image',
+      file: 'photo.png',
+      // newImage makes a file that does not exist yet
+      opFiles: { newImage: 'new.png', distributeLayers: 'layers.psd' },
+    }
   },
 
   async pdf(dir, cli) {

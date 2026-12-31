@@ -56,6 +56,7 @@ export const sameAddress = (a: Address, b: Address) =>
 export const READ_ONLY =
   'read-only: the file was made by a newer GladOffice; save a copy with Save As to edit it'
 /** The refusal of an edit while the file is edited in another window (shell.md). */
+export const RECORDING = 'the song is being recorded into: stop the recording first'
 const LOCKED_ELSEWHERE = 'read-only: the file is open in another window'
 
 export class MusicController {
@@ -63,6 +64,12 @@ export class MusicController {
   selection = $state.raw<Selection | null>(null)
   /** the notes track the staff shows */
   track = $state('')
+  pianoRoll = $state(false)
+  midiKeyboard = $state(false)
+  /** a take from the MIDI keyboard runs: its key times need the song as it plays, so every edit waits */
+  recording = $state(false)
+  /** one more with every other document: a take of the one before is dropped */
+  opened = 0
   issues = $derived.by<Issue[]>(() => checkScore(this.doc))
   /** bumps on every change, for the views that depend on the score */
   revision = $state(0)
@@ -152,12 +159,12 @@ export class MusicController {
     accept?: (before: MusicDoc, after: MusicDoc) => boolean,
     imported?: ImportResult,
   ): Applied | { failure: OpFailure } | { refused: true } {
-    if (this.readOnly || this.lockedElsewhere)
+    if (this.readOnly || this.lockedElsewhere || this.recording)
       return {
         failure: {
           index: 0,
           op: String((ops[0] as { op?: unknown } | undefined)?.op ?? ''),
-          error: this.readOnly ? READ_ONLY : LOCKED_ELSEWHERE,
+          error: this.readOnly ? READ_ONLY : this.recording ? RECORDING : LOCKED_ELSEWHERE,
           reason: 'op_rejected',
         },
       }
@@ -197,7 +204,7 @@ export class MusicController {
   }
 
   undo(): boolean {
-    if (this.lockedElsewhere) return false
+    if (this.lockedElsewhere || this.recording) return false
     const step = this.undoStack.pop()
     if (!step) return false
     this.redoStack.push(step)
@@ -213,7 +220,7 @@ export class MusicController {
   }
 
   redo(): boolean {
-    if (this.lockedElsewhere) return false
+    if (this.lockedElsewhere || this.recording) return false
     const step = this.redoStack.pop()
     if (!step) return false
     this.undoStack.push(step)
@@ -227,6 +234,9 @@ export class MusicController {
     this.undoStack = []
     this.redoStack = []
     this.selection = null
+    this.pianoRoll = false
+    this.midiKeyboard = false
+    this.opened++
     this.track = notesTracks(doc)[0]?.id ?? ''
     // another document: none of its tracks is one held before
     this.trackSerials.clear()
@@ -242,6 +252,7 @@ export class MusicController {
     this.canRedo = this.redoStack.length > 0
     if (!doc.tracks.some((t) => t.id === this.track && t.kind === 'notes'))
       this.track = notesTracks(doc)[0]?.id ?? ''
+    if (!this.track) this.pianoRoll = false
     this.selection = this.selection && this.clamp(this.selection)
     this.revision++
     this.edits.changed(COMPARED)

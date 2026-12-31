@@ -15,6 +15,7 @@ export function note(
 ): AnnotationInfo {
   return {
     index,
+    object: 0,
     name,
     subtype: ANNOT.TEXT,
     rect: { left: 10, bottom: 10, right: 30, top: 30 },

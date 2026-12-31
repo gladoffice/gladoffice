@@ -6,13 +6,14 @@
 import { Session } from '../adjust/session.svelte'
 import type { Layer, Pixels } from '../pixels'
 import type { ToolContext } from '../tools/context'
-import { contentBox, type Box } from '../transform'
-import { warpInto, type TextWarp } from './warp'
+import type { Box } from '../transform'
+import type { Unwarped } from './commit'
+import { FLAT, warpInto, type TextWarp } from './warp'
 
 export class WarpPreview {
   private session: Session
-  /** the lettering without its warp and its box, drawn once as the dialog opens */
-  private base: { pixels: Pixels; box: Box | null } | null = null
+  /** the lettering without its warp, drawn once as the dialog opens */
+  private base: Unwarped | null = null
   private latest: TextWarp | null | undefined
   /** where the last preview drew in the session's reused picture: cleared before the next */
   private drawn: Box | null = null
@@ -29,9 +30,9 @@ export class WarpPreview {
       stackLayer: layer,
     })
     this.ready = import('./commit')
-      .then((m) => m.unwarped(ctx.doc, layer))
-      .then((pixels) => {
-        this.base = { pixels, box: contentBox(pixels) }
+      .then((m) => m.unwarped(layer))
+      .then((base) => {
+        this.base = base
         if (this.latest !== undefined) this.show(this.latest)
       })
   }
@@ -47,13 +48,8 @@ export class WarpPreview {
     const base = this.base
     if (!base || this.closed) return
     this.session.show((_, dst) => {
-      if (!warp || !base.box) {
-        dst.data.set(base.pixels.data)
-        this.drawn = [0, 0, dst.width, dst.height]
-        return
-      }
       if (this.drawn) clear(dst, this.drawn)
-      this.drawn = warpInto(base.pixels, base.box, warp, dst)
+      this.drawn = base.box && warpInto(base.pixels, base.box, warp ?? FLAT, dst, base.to)
     })
   }
   /** OK: the text redrawn with the warp as its own step (none when the warp is unchanged) */

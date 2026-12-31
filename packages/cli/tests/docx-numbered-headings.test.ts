@@ -71,6 +71,20 @@ it('convert to HTML keeps a number a Word list jumps to', async () => {
   )
 })
 
+it('convert keeps the numbers of Word lists right after another in Markdown', async () => {
+  const dir = tempDir()
+  const [md, doc, out] = ['in.md', 'doc.docx', 'out.md'].map((name) => join(dir, name)) as [
+    string,
+    string,
+    string,
+  ]
+  const lists = '1. One\n2. Two\n   1. Inner\n\n   7) Jump\n\n5) Five\n6) Six\n\n1. Again\n'
+  writeFileSync(md, lists)
+  expect((await run(['convert', md, '--to', 'docx', '--out', doc])).code).toBe(0)
+  expect((await run(['convert', doc, '--to', 'md', '--out', out])).code).toBe(0)
+  expect(readFileSync(out, 'utf8')).toBe(lists)
+})
+
 it('convert keeps a Word list start and continuation in Markdown and HTML', async () => {
   const dir = tempDir()
   const file = (name: string) => join(dir, name)

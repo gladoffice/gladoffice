@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { bone, boneTrack, makeProject, rect } from '../../bones/testing'
 import { createDefaultProject, createText } from '../../model/factories'
 import type { Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
@@ -431,6 +432,41 @@ describe('ExportDialog', () => {
     fakes.settle!('done')
     await vi.waitFor(() => expect(dialog.onBusy).toHaveBeenLastCalledWith(null))
     expect(dialog.exportFile).toHaveBeenCalledOnce()
+  })
+
+  it('an animation with too many frames to sample says so instead of closing the dialog', async () => {
+    // a bone that aims at a moving one is written frame by frame
+    const long: Project = {
+      ...makeProject({
+        bones: [bone('arm', null, 0, 0, 0, 50), bone('aim', null, 90, 0)],
+        nodes: [rect('part', {}, 'arm')],
+        tracks: [
+          boneTrack('aim', 'y', [
+            [0, 0],
+            [4_000_000, 90],
+          ]),
+        ],
+        ik: [{ id: 'ik', name: 'Aim', boneIds: ['arm'], targetId: 'aim', bend: 1 }],
+      }),
+      fps: 60,
+      duration: 4_000_000,
+    }
+    const view = open(long)
+    const message = 'The animation has too many frames to write out one by one.'
+    for (const label of ['Animated SVG', 'Lottie', 'Animated SVG']) {
+      await fireEvent.click(view.tab(label))
+      expect(view.status()).toContain(message)
+      await fireEvent.click(view.button('Download')!)
+      await vi.waitFor(() => expect(view.button('Download')!.disabled).toBe(false))
+      expect(view.status()).toContain(message)
+    }
+    expect(view.exportFile).not.toHaveBeenCalled()
+    await fireEvent.click(view.button('Copy to clipboard')!)
+    await fireEvent.click(view.tab('Optimized SVG'))
+    await vi.waitFor(() => expect(view.status()).toContain(message), WAIT)
+    // the frame at the playhead is still there to save
+    await fireEvent.click(view.tab('PNG'))
+    expect(view.status()).toBe('')
   })
 
   it('saves an export through the shell', async () => {

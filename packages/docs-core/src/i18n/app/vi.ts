@@ -523,6 +523,7 @@ export const vi = {
   appFormatNoteScripts: 'macro và tập lệnh đã bị xóa',
   appFormatNoteHidden: 'văn bản bị ẩn giờ có thể hiển thị',
   appFormatNoteFailed: 'không thể chuyển đổi tệp',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'Định dạng này cần trình chuyển đổi tài liệu, nhưng bản dựng này không có.',
   appDocsConverterDownload: 'Đang tải trình chuyển đổi tài liệu… {percent}',

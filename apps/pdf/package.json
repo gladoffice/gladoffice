@@ -12,6 +12,10 @@
       "types": "./src/picture-pdf-api.d.ts",
       "default": "./src/picture-pdf.ts"
     },
+    "./recipe-pdf": {
+      "types": "./src/recipe-pdf-api.d.ts",
+      "default": "./src/recipe-pdf.ts"
+    },
     "./headless": "./src/headless/index.ts",
     "./ocr": "./src/headless/ocr.ts",
     "./html-pdf": "./src/engine/convert/html/index.ts",

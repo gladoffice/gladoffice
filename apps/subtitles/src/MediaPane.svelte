@@ -4,6 +4,7 @@
 <script lang="ts">
   import { ArrowLeftFromLine, ArrowRightFromLine, Pause, Play, X, ZoomIn, ZoomOut } from 'lucide'
   import type { IconNode } from 'lucide'
+  import { onDestroy } from 'svelte'
   import { plainText } from '@gladoffice/subtitles-core/document'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { clock } from './clock'
@@ -50,9 +51,12 @@
     const { file } = media
     picture = player.videoWidth > 0
     c.seek(c.cue?.start ?? 0)
-    const read = await readWave(file, player.duration)
-    if (c.media?.file === file) wave = read
+    const wanted = () => !closed && c.media?.file === file
+    const read = await readWave(file, player.duration, wanted)
+    if (wanted()) wave = read
   }
+  let closed = false
+  onDestroy(() => (closed = true))
 
   // the playhead moves with the sound while the tab is in front (Background tabs rest)
   $effect(() => {

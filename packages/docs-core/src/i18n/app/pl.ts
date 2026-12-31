@@ -530,6 +530,7 @@ export const pl = {
   appFormatNoteScripts: 'usunięto makra i skrypty',
   appFormatNoteHidden: 'ukryty wcześniej tekst może być teraz widoczny',
   appFormatNoteFailed: 'nie udało się przekonwertować pliku',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'Ten format wymaga konwertera dokumentów, który nie jest dostępny w tej kompilacji.',
   appDocsConverterDownload: 'Pobieranie konwertera dokumentów… {percent}',

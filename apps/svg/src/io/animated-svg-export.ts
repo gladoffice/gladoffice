@@ -77,8 +77,21 @@ interface AnimatedNode {
   warning: string
 }
 
+/**
+ * How long before a jump its old value ends: CSS merges two keyframes at one percentage, and
+ * percentages have six decimals.
+ */
+const JUMP_MS = 0.1
+
+/** In time order; of the keys at one time (a jump), the first ends just before the last. */
 function sortedTrack(track: AnimTrack): AnimTrack {
-  return { ...track, keyframes: [...track.keyframes].sort((left, right) => left.time - right.time) }
+  const sorted = [...track.keyframes].sort((left, right) => left.time - right.time)
+  const keyframes = sorted.flatMap((keyframe, index) => {
+    if (sorted[index + 1]?.time !== keyframe.time) return [keyframe]
+    if (sorted[index - 1]?.time === keyframe.time) return []
+    return [{ ...keyframe, time: keyframe.time - JUMP_MS }]
+  })
+  return { ...track, keyframes }
 }
 
 function easingAt(track: AnimTrack, time: number): Easing {

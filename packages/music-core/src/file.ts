@@ -16,11 +16,14 @@ import {
   BAR_KEY,
   MusicFileError,
   WRITTEN_PITCH,
-  keepsXml,
   readMusicFileText,
   writeMusicText,
 } from './file-text'
-import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
+import { CURVE_MINOR, FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
+import { curvesProblem, hasCurves } from './curves'
+import { barCurvesSchema } from './curves-schema'
+import { keepsXml } from './file-minor'
+import { MAX_TRANSPOSE } from './written-key'
 import { readMusicMeta } from './file-meta'
 import { MAX_LYRIC_TEXT } from './lyrics'
 import { sectionMixFields } from './section-mix'
@@ -295,6 +298,7 @@ const barSchema = z.strictObject({
     .min(1)
     .max(MAX_TEMPO_AT)
     .optional(),
+  curves: barCurvesSchema,
   repeatStart: z.literal(true).optional(),
   repeatEnd: z.number().int().min(2).max(16).optional(),
   ending: z.array(z.number().int().min(1).max(16)).min(1).max(16).optional(),
@@ -364,6 +368,13 @@ const trackSchema = z.strictObject({
     solo: z.boolean(),
   }),
   clef: z.enum(TRACK_CLEFS).optional(),
+  transpose: z
+    .number()
+    .int()
+    .min(-MAX_TRANSPOSE)
+    .max(MAX_TRANSPOSE)
+    .refine((n) => n !== 0, 'absent means as it sounds')
+    .optional(),
   part: z.string().min(1).max(64).optional(),
   extensions: extensionsSchema,
 })
@@ -512,6 +523,11 @@ export function readMusicFile(input: Uint8Array | string): {
       if (minor < VOICE_MINOR && keepsXml(doc))
         throw new MusicFileError(
           `a kept MusicXML element needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+          '',
+        )
+      if (minor < CURVE_MINOR && (hasCurves(doc) || doc.tracks.some((t) => t.transpose)))
+        throw new MusicFileError(
+          `a volume or pan curve, or a track's transpose, needs "minor": ${CURVE_MINOR} (version 2.${CURVE_MINOR})`,
           '',
         )
       if (keepsVoices(doc)) {
@@ -702,6 +718,8 @@ export function validateReferences(doc: MusicDoc): void {
       throw new MusicFileError('a notes track has no role or pattern', at)
     if (track.kind === 'auto' && track.clef)
       throw new MusicFileError('only a notes track has a clef', `${at}.clef`)
+    if (track.kind === 'auto' && track.transpose)
+      throw new MusicFileError('only a notes track has a written key', `${at}.transpose`)
     if (track.kind === 'auto') {
       if (!track.role || !track.pattern)
         throw new MusicFileError('an auto track needs a role and a pattern', at)
@@ -754,6 +772,8 @@ export function validateReferences(doc: MusicDoc): void {
           `beat ${misfit.chord} is past the bar's ${beats} beats`,
           `${barAt}.chords`,
         )
+      const curve = curvesProblem(bar, contexts[b]!.ticks, (id) => tracks.has(id))
+      if (curve) throw new MusicFileError(curve.message, `${barAt}.curves.${curve.at}`)
       for (const [trackId, events] of Object.entries(bar.notes)) {
         const track = tracks.get(trackId)
         if (!track || track.kind !== 'notes')

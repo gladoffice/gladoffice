@@ -131,7 +131,7 @@ function presetOf(key: string): { kind: Kind; variant?: string } | undefined {
         { kind: Kind; variant: string } | undefined)
 }
 
-export interface Played {
+interface Played {
   effect: AnimationEffect
   /** those that are not the effect's own */
   params?: Params
@@ -226,7 +226,7 @@ function stillSays(preset: { kind: Kind; variant?: string }, a: ElementAnimation
   )
 }
 
-export type Written = Pick<
+type Written = Pick<
   SlideAnimation,
   'effect' | 'direction' | 'variant' | 'motionPath' | 'pathPreset'
 > & { lossy?: true }
@@ -240,7 +240,8 @@ export function writtenAs(a: ElementAnimation, size: Size): Written | null {
   const preset = path && motionPathPresetOf(Number(path[1]))
   if (preset && a.effect === 'path' && a.path === pagePath(preset.path, size))
     return { effect: 'motionPath', motionPath: preset.path, pathPreset: preset.id }
-  const kept = a.pptxPreset && presetOf(a.pptxPreset)
+  const key = a.pptxPreset?.split('#')[0]
+  const kept = key && presetOf(key)
   if (kept && stillSays(kept, a)) {
     const variant = variantOf(kept.kind, a, kept)
     if (variant) return { effect: kept.kind, ...variant }

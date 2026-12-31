@@ -342,6 +342,8 @@ export default {
   'export.copyFailed': 'לא ניתן להעתיק.',
   'export.saved': 'נשמר בשם {name}.',
   'export.saveFailed': 'לא ניתן לשמור את הקובץ.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'SVG ללא שם',
   'export.animationNeeded': 'הוסף אנימציה כדי לייצא וידאו או GIF.',
   'export.preparing': 'מכין…',

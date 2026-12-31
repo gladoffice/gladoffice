@@ -17,6 +17,7 @@ import {
   PAPER_SIZES,
   regionCodes,
 } from '../src/region-settings'
+import { typedNumber } from '../src/digits'
 import { readTypedNumber, typedNumberText } from '../src/typed-number'
 import { cutText } from '../src/cut-text'
 
@@ -35,6 +36,24 @@ beforeEach(() => {
   })
 })
 afterEach(() => vi.unstubAllGlobals())
+
+it('a comma before three digits groups thousands in a field where the Region groups with a comma', () => {
+  const read = (text: string) => typedNumber(text)
+  browser(['en-US'])
+  expect(read('1,920')).toEqual({ value: 1920, rest: '' })
+  expect(read('－１，９２０ px')).toEqual({ value: -1920, rest: 'px' })
+  expect(read('1,234,567.5')?.value).toBe(1234567.5)
+  // every other comma is a decimal mark
+  expect(['0,500', '1,92', '1,9205', '1920,000'].map((text) => read(text)?.value)).toEqual([
+    0.5, 1.92, 1.9205, 1920,
+  ])
+  stored.set(REGION_KEY, 'IN')
+  expect(read('1,20,000')?.value).toBe(120000)
+  for (const code of ['DE', 'FR', 'EG']) {
+    stored.set(REGION_KEY, code)
+    expect(read('1,920'), code).toEqual({ value: 1.92, rest: '' })
+  }
+})
 
 it('a typed or pasted number is read as the Region writes it, or not at all', () => {
   browser(['en-US'])

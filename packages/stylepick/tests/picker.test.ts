@@ -85,7 +85,9 @@ describe('picker', () => {
       }
       return { seen, result: s.result(5) }
     }
-    const lum = (pic: string) => card(pic.split('--')[0]!).facets.temperament.luminance
+    // a picture on site N is named img<N>-<style>--<theme>
+    const styleOf = (pic: string) => pic.replace(/^img\d+-/, '').split('--')[0]!
+    const lum = (pic: string) => card(styleOf(pic)).facets.temperament.luminance
     const dark = run((a, b) => (lum(a) <= lum(b) ? 'a' : 'b'))
     expect(dark.seen.length).toBeGreaterThanOrEqual(8)
     expect(new Set(dark.seen).size).toBe(dark.seen.length)

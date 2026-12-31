@@ -375,8 +375,8 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     return (octave + 1) * 12 + NATURAL[letter]! + alt
   }
 
-  /** Apply pending decorations, chord symbols and words to a new item. */
-  function decorate(v: Voice, item: Item) {
+  /** Apply pending decorations to a new item. */
+  function mark(v: Voice, item: Item) {
     const e = item.event
     const art = new Set(e.art ?? [])
     for (const deco of v.decos) {
@@ -477,6 +477,14 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
       }
     }
     v.decos = []
+    const arts = ARTICULATIONS.filter((a) => art.has(a))
+    if (arts.length) e.art = arts
+  }
+
+  /** Apply pending decorations, chord symbols and words to a new item. */
+  function decorate(v: Voice, item: Item) {
+    const e = item.event
+    mark(v, item)
     if (v.hairpinEnd && !e.hairpin) {
       e.hairpin = 'end'
       v.hairpinEnd = false
@@ -494,8 +502,6 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
       if (needs.upper) e.orn.upper = neighbour(1)
       if (needs.lower) e.orn.lower = neighbour(-1)
     }
-    const arts = ARTICULATIONS.filter((a) => art.has(a))
-    if (arts.length) e.art = arts
     if (e.pitch === null) {
       if (e.orn) report('dropped', 'ornament on a rest', v)
       if (e.arp) report('dropped', 'arpeggio on a rest', v)
@@ -816,11 +822,20 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     const kind: NoteEvent['grace'] = text.startsWith('/') ? 'acciaccatura' : 'appoggiatura'
     if (text.startsWith('/')) text = text.slice(1)
     const pattern =
-      /(\[[^\]]*\])(\d*(?:\/+\d*)*)|((?:\^\^|\^|__|_|=)?[A-Ga-g][,']*)(\d*(?:\/+\d*)*)|(\S)/g
+      /(\[[^\]]*\])(\d*(?:\/+\d*)*)|((?:\^\^|\^|__|_|=)?[A-Ga-g][,']*)(\d*(?:\/+\d*)*)|[!+]([^\s!+]+)[!+]|"[^"]*"|(\S)/g
+    // those before the brace are the main note's
+    const main = v.decos
+    v.decos = []
     for (const m of text.matchAll(pattern)) {
+      const deco = m[5] ?? (shorthands[m[6] ?? ''] && m[6])
+      if (deco) v.decos.push(deco)
       if (!m[1] && !m[3]) continue
       const names = new Map<number, string>()
-      for (const n of (m[1] ?? m[3]!).matchAll(/((?:\^\^|\^|__|_|=)?)([A-Ga-g])([,']*)/g)) {
+      const inside = m[1]?.replace(/[!+]([^\s!+]+)[!+]|"[^"]*"/g, (_, name?: string) => {
+        if (name) v.decos.push(name)
+        return ''
+      })
+      for (const n of (inside ?? m[3]!).matchAll(/((?:\^\^|\^|__|_|=)?)([A-Ga-g])([,']*)/g)) {
         const pitch = pitchOf(v, n[1]!, n[2]!, n[3]!)
         names.set(pitch, nameOf(pitch, spelled))
       }
@@ -828,7 +843,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
       if (!pitches.length) continue
       if (++notes > MAX_ABC_NOTES)
         throw new Error('ABC has more than 200,000 notes; split the tune before importing.')
-      v.cur.layers[v.layer]!.push({
+      const item: Item = {
         event: {
           pitch: pitches[0]!,
           ...(pitches.length > 1 ? { chord: pitches.slice(1) } : {}),
@@ -838,8 +853,14 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
         },
         written: TICKS * v.unit * lengthOf(m[2] ?? m[4]!),
         grace: true,
-      })
+      }
+      mark(v, item)
+      const { orn, arp, hairpin, pedal, ...event } = item.event
+      if (orn || arp || hairpin || pedal)
+        report('dropped', 'ornaments, hairpins and pedal marks of grace notes', v)
+      v.cur.layers[v.layer]!.push({ ...item, event })
     }
+    v.decos = main
   }
 
   function chord(v: Voice, body: string, after: string) {

@@ -12,7 +12,8 @@ import { validateDocsFamily } from '../src/web/docs-formats'
 import { unzipSync, zipSync } from 'fflate'
 import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { jpegMetadata } from '@gladoffice/ooxml-repair/jpeg'
-import { docsSaveFormats, encodeDocsAs, legacyMacrosFirst, savedName } from '../src/web/save-as'
+import { docsSaveFormats, legacyMacrosFirst, savedName } from '../src/web/save-as'
+import { encodeDocsAs } from '../src/web/save-encode'
 
 const mainType = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',

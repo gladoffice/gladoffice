@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { whileMounted } from '@gladoffice/ui/while-mounted';
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { t, lang } from '@/web-svelte/reactive';
   import { input, field } from './form';
   import Button from './Button.svelte';
@@ -9,6 +9,7 @@
   import DocInfoFields from '@gladoffice/ui/svelte/DocInfoFields.svelte';
   import { fromPdfDate, readMetadata } from '@/engine/pdfium/metadata';
   import { PDF_INFO_FIELDS, readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
+  import { readAccessibility, type PdfAccessibility } from '@/engine/pdfium/accessibility';
   import { runDocumentOp } from '@/app/document/runDocumentOp';
   import { documentStore } from '@/app/stores/documentStore';
   let { onClose }: { onClose: () => void } = $props();
@@ -27,6 +28,39 @@
   const opened: PdfInfo = untrack(() => (doc ? readPdfInfo(doc) : {}));
   let edited: PdfInfo = $state.raw(opened);
   let creator = $state(meta?.creator ?? '');
+  let access = $state.raw<PdfAccessibility>();
+  // after the dialog is shown: a long form has many fields to read
+  onMount(() => {
+    const timer = setTimeout(() => {
+      try {
+        if (doc && !doc.isDisposed) access = readAccessibility(doc);
+      } catch {
+        // a damaged form cannot be read through: the dialog goes without the report
+      }
+    });
+    return () => clearTimeout(timer);
+  });
+  const pageList = (all: number[]) => {
+    const some = [...new Set(all)];
+    return some.slice(0, 10).join(', ') + (some.length > 10 ? ', …' : '');
+  };
+  // title and language as the fields above have them now
+  const lacks = $derived.by(() => {
+    if (!access) return [];
+    const { tagged, fieldsWithoutTooltip: fields, pagesWithoutTabOrder: tabs } = access;
+    const found = [
+      !edited.title?.trim() && t('dialogs.properties.noTitle'),
+      !edited.language?.length && t('dialogs.properties.noLanguage'),
+      !tagged && t('dialogs.properties.notTagged'),
+      fields.length > 0 &&
+        t('dialogs.properties.noTooltips', {
+          count: fields.length,
+          pages: pageList(fields.map((field) => field.page)),
+        }),
+      tabs.length > 0 && t('dialogs.properties.noTabOrder', { pages: pageList(tabs) }),
+    ].filter((text) => text !== false);
+    return found.length ? found : [t('dialogs.properties.nothingMissing')];
+  });
   const labels = $derived({
     title: t('dialogs.properties.titleField'),
     keywords: t('dialogs.properties.keywords'),
@@ -102,6 +136,12 @@
         </dd>
         <dt class="key">{t('dialogs.properties.signatures')}</dt>
         <dd>{security.signatures}</dd>
+        {#if access}
+          <dt class="key">{t('dialogs.properties.accessibility')}</dt>
+          <dd data-testid="prop-accessibility">
+            {#each lacks as text (text)}<div>{text}</div>{/each}
+          </dd>
+        {/if}
       </dl>
     </div>
     <div class="gladoffice-dialog-actions">

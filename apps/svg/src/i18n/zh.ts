@@ -341,6 +341,8 @@ export default {
   'export.copyFailed': '无法复制。',
   'export.saved': '已保存为{name}。',
   'export.saveFailed': '无法保存文件。',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': '未命名SVG',
   'export.animationNeeded': '添加动画后才能导出视频或GIF。',
   'export.preparing': '正在准备…',

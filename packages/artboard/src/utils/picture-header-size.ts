@@ -2,8 +2,8 @@
 // A picture's pixel size from its first bytes, without decoding it (the critic's checks and
 // the fly-through's background layers read it; string and byte tests only, Node-safe).
 
-/** A picture's size from its data URL header (PNG, JPEG, GIF, WebP); undefined otherwise. */
-export function pictureHeaderSize(src: string): { width: number; height: number } | undefined {
+/** The first bytes of a picture's data URL, enough for its header; undefined otherwise. */
+function headerBytes(src: string): Uint8Array | undefined {
   const m = /^data:image\/([a-z+]+);base64,/i.exec(src)
   if (!m || m[1] === 'svg+xml') return undefined
   const b64 = src.slice(m[0].length, m[0].length + 262_144)
@@ -13,8 +13,47 @@ export function pictureHeaderSize(src: string): { width: number; height: number 
   } catch {
     return undefined
   }
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
-  return headerSize(bytes)
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0))
+}
+
+/** A picture's size from its data URL header (PNG, JPEG, GIF, WebP); undefined otherwise. */
+export function pictureHeaderSize(src: string): { width: number; height: number } | undefined {
+  const bytes = headerBytes(src)
+  return bytes && headerSize(bytes)
+}
+
+/**
+ * Whether a data URL's picture can have see-through pixels: an SVG, or a PNG, WebP or GIF whose
+ * header says it stores transparency. Its pixels may still all be opaque: only decoding tells.
+ */
+export function maySeeThrough(src: string): boolean {
+  if (/^data:image\/svg\+xml/i.test(src)) return true
+  const b = headerBytes(src)
+  if (!b) return false
+  const name = (i: number) => String.fromCharCode(...b.subarray(i, i + 4))
+  if (b[0] === 0x89 && b[1] === 0x50) {
+    if (b[25] === 4 || b[25] === 6) return true
+    const view = new DataView(b.buffer)
+    let i = 8
+    for (; i + 8 <= b.length && name(i + 4) !== 'IDAT'; i += 12 + view.getUint32(i))
+      if (name(i + 4) === 'tRNS') return true
+    // a palette whose transparency would come after the bytes read
+    return b[25] === 3 && i + 8 > b.length
+  }
+  if (name(0) === 'RIFF') {
+    if (name(12) === 'VP8X') return (b[20]! & 0x10) !== 0
+    return name(12) === 'VP8L' && (b[24]! & 0x10) !== 0
+  }
+  if (name(0) !== 'GIF8') return false
+  // the extensions before the first frame: a graphic control's first flag is transparency
+  let i = 13 + (b[10]! & 0x80 ? 3 << ((b[10]! & 7) + 1) : 0)
+  while (b[i] === 0x21) {
+    if (b[i + 1] === 0xf9 && b[i + 3]! & 1) return true
+    i += 2
+    while (b[i]) i += b[i]! + 1
+    i++
+  }
+  return false
 }
 
 /** A picture's size from its first bytes (PNG, JPEG, GIF, WebP). */

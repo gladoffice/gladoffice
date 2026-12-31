@@ -27,7 +27,7 @@ import {
   Voice,
 } from 'vexflow/core'
 import bravuraUrl from '@vexflow-fonts/bravura/bravura.woff2?url'
-import { TICKS_PER_WHOLE, VOICE_NUMBERS } from '@gladoffice/music-core'
+import { parseKey, TICKS_PER_WHOLE, VOICE_NUMBERS, writtenKey } from '@gladoffice/music-core'
 import {
   hasTrillLine,
   isRest,
@@ -121,8 +121,13 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     const staves = spec.staves.map((staff, s) => {
       const stave = new Stave(bar.x, staffY(s), bar.width)
       if (bar.clefAndKey) stave.addClef(staff.clef)
-      if (staff.clef !== 'percussion' && (bar.clefAndKey || bar.previousKey))
-        stave.addKeySignature(key.signature, bar.previousKey)
+      if (staff.clef !== 'percussion' && (bar.clefAndKey || bar.previousKey)) {
+        const from = bar.previousKey && parseKey(bar.previousKey)
+        stave.addKeySignature(
+          writtenKey(key, staff.transpose).signature,
+          from ? writtenKey(from, staff.transpose).signature : undefined,
+        )
+      }
       if (bar.time) stave.addTimeSignature(signature)
       if (marks.repeatStart) stave.setBegBarType(BarlineType.REPEAT_BEGIN)
       stave.setEndBarType(
@@ -245,7 +250,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         const notes = staveNotes(
           timed.map((t) => t.event),
           staff.clef,
-          key,
+          writtenKey(key, staff.transpose),
           barTicks,
           bar.partial,
           staff.clef === 'percussion'
@@ -320,7 +325,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       if (staff.clef !== 'percussion')
         Accidental.applyAccidentals(
           voices.map((v) => v.voice),
-          key.signature,
+          writtenKey(key, staff.transpose).signature,
         )
       return { voices }
     })
@@ -387,6 +392,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           track: staff.track,
           staff: staff.staff ?? staff.track,
           clef: staff.clef,
+          transpose: staff.transpose,
           top: staves[s]!.getYForLine(0),
           bottom: staves[s]!.getYForLine(4),
           events: part.voices.flatMap((v) =>

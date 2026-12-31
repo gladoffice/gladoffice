@@ -71,6 +71,8 @@ export type Fill =
       alpha?: number
       /** <a:stretch><a:fillRect> insets as fractions: the image maps into this subrect of the shape */
       fillRect?: { l: number; t: number; r: number; b: number }
+      /** <a:srcRect>: what is cut off each side of the picture, as fractions */
+      srcRect?: { l: number; t: number; r: number; b: number }
       /** <a:blip><a:duotone>: [dark, light] colors mapped over image luminance (theme texture backgrounds) */
       duotone?: [string, string]
       /** <a:blip><a:clrChange>: pixels matching `from` are replaced with `to` (#RRGGBB or #RRGGBBAA; alpha 0 = color-to-transparent) */

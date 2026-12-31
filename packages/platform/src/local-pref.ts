@@ -45,6 +45,9 @@ export function writeLocalPref(key: string, value: string): void {
   put(key, value)
 }
 
+/** Whether the storage took the last write of `key`: false for one that lasts for this visit only. */
+export const localPrefKept = (key: string): boolean => !visit.has(key)
+
 /** Removes a preference (back to its default); where the storage refuses, for this visit. */
 export function removeLocalPref(key: string): void {
   put(key, null)

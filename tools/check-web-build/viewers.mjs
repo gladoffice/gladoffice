@@ -415,6 +415,7 @@ export function pictureBatchErrors(report, preload = {}) {
 /** Batch convert's own code (conversions.md 10.6): the page's runner, the hidden host, the table */
 const convertModules = [
   { name: 'The Batch convert runner', pattern: /apps\/web\/src\/convert\// },
+  { name: 'The batch recipes', pattern: /packages\/platform\/src\/recipes\.ts$/ },
   { name: 'The hidden editor host', pattern: /apps\/web\/src\/hidden-editor\.ts$/ },
   { name: 'The conversion table', pattern: /packages\/platform\/src\/conversions\.json$/ },
   // several editors zip in their first open already (Design, Slides, PDF, Music)

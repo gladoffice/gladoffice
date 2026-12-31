@@ -340,6 +340,7 @@
                   r="5"
                   tabindex="0"
                   role="button"
+                  aria-current={grip?.keyId === key.id && grip.handle === handle}
                   aria-label={t('curves.handle', {
                     track: name,
                     handle: handle.toUpperCase(),

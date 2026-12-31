@@ -178,6 +178,7 @@ const DIRECT: string[] = [
   'ribbon.protect.applyRedactions',
   'ribbon.protect.certify',
   'ribbon.protect.digitalId',
+  'ribbon.protect.hiddenData',
   'ribbon.protect.password',
   'ribbon.protect.removeSecurity',
   'ribbon.protect.validate',

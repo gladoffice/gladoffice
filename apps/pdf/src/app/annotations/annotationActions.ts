@@ -16,7 +16,7 @@ import {
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { annotates } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
-import { annotationStore } from '@/app/stores/annotationStore';
+import { annotationStore, isAnnotation } from '@/app/stores/annotationStore';
 import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { commitTyped } from '@/app/document/turns';
 
@@ -100,7 +100,7 @@ export const annotationActions = {
     );
     if (!ok || !name) return null;
     const found = annotationsOn(pageIndex).find((a) => a.name === name);
-    if (found) annotationStore.getState().select({ pageIndex, index: found.index, name });
+    if (found) annotationStore.getState().select(placeOf(pageIndex, found));
     return found ? name : null;
   },
 
@@ -123,7 +123,7 @@ export const annotationActions = {
     );
     if (ok && select && name) {
       const found = annotationsOn(pageIndex).find((a) => a.name === name);
-      if (found) annotationStore.getState().select({ pageIndex, index: found.index, name });
+      if (found) annotationStore.getState().select(placeOf(pageIndex, found));
     }
     return ok;
   },
@@ -196,14 +196,29 @@ function authorFor(guard: DocumentOpGuard): string {
   return annotationStore.getState().author || (guard.run ? 'AI' : '');
 }
 
+/** What selects this annotation. */
+export const placeOf = (pageIndex: number, { index, name, object }: AnnotationInfo) => ({
+  pageIndex,
+  index,
+  name,
+  object,
+});
+
 /** Re-find the selected annotation after a document swap (indices may shift). */
 function reconcileSelection(): void {
   const { selected } = annotationStore.getState();
   if (!selected || !documentStore.getState().doc) return;
-  const found = annotationsOn(selected.pageIndex).find((a) => a.name === selected.name);
+  const { pageIndex, name } = selected;
+  const list = annotationsOn(pageIndex);
+  const named = name ? list.filter((a) => a.name === name) : [];
+  const found = selected.object
+    ? list.find((a) => a.object === selected.object)
+    : named.length === 1
+      ? named[0]
+      : undefined;
   if (!found) annotationStore.getState().select(null);
-  else if (found.index !== selected.index)
-    annotationStore.getState().select({ ...selected, index: found.index });
+  else if (!isAnnotation(selected, pageIndex, found))
+    annotationStore.getState().select(placeOf(pageIndex, found));
 }
 
 documentStore.subscribe((state, prev) => {

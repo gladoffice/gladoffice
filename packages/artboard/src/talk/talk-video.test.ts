@@ -177,7 +177,11 @@ describe('a recorded talk as a video', () => {
 
   describe('a slide with a timeline', () => {
     const at = (ms: number, order: number) => fade({ trigger: 'auto', at: ms, order })
-    const film = createMedia({ src: 'data:video/mp4;base64,AAAA', type: 'video/mp4' })
+    const film = createMedia({
+      kind: 'video',
+      src: 'data:video/mp4;base64,AAAA',
+      mimeType: 'video/mp4',
+    })
     const timed = () =>
       page(
         'a',

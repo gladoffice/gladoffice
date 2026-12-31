@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { textBookmarks } from './glad/bookmarks'
+import { listsLeftOut } from './glad/cut-lists'
 import { drawingRelSizeOf } from './relative-size'
 import JSZip from 'jszip'
 import { isEastAsianLangTag } from './char-class'
@@ -517,6 +518,8 @@ export interface ParseExtras {
   resolveDiff?: ResolveDiff[]
   /** a picture is linked from outside the package: the page tells that it is not loaded */
   linkedPictures?: boolean
+  /** the file's list part was damaged: only its whole lists are here */
+  listsLeftOut?: boolean
 }
 
 export interface ParseOptions {
@@ -1003,6 +1006,7 @@ export async function parseDocx(
       chartParts,
       lazyMediaHashes: [...(lazyHashesByZip.get(zip) ?? [])],
       ...((await hasLinkedPictures(zip)) ? { linkedPictures: true } : {}),
+      ...(listsLeftOut(zip) ? { listsLeftOut: true } : {}),
       ...(unconvertedChunksByZip.get(zip)
         ? { altChunksNeedConverter: unconvertedChunksByZip.get(zip) }
         : {}),
@@ -5420,7 +5424,7 @@ function extractRuns(
             !held &&
             (empty = emptyField(mergeIf ?? fieldInstr, fieldRunNodes, fieldCachedRuns))
           )
-            pushRun({ ...empty, ...(link ? { link } : {}) }, rev)
+            pushRun({ ...empty, fldFormat: resultFormat(), ...(link ? { link } : {}) }, rev)
           else if (fieldRevs.size > 1 && !hyper) pushZoteroCachedRuns(zoteroField?.part ?? 'single')
           else if (ref) {
             const name = ref[1] ?? ref[2]
@@ -5587,7 +5591,7 @@ function extractRuns(
             // table cells and textbox content.
             for (const cached of fieldCachedRuns) pushRun(cached, rev)
           } else if ((empty = wholeField(fieldInstr, fieldRunNodes)))
-            pushRun({ ...empty, ...(link ? { link } : {}) }, rev)
+            pushRun({ ...empty, fldFormat: resultFormat(), ...(link ? { link } : {}) }, rev)
           fieldInstr = ''
           fieldSeparated = false
           fieldCached = ''

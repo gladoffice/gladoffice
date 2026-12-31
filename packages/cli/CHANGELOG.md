@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `convert` never writes over a file it reads, by name or through a link, with `--force` too: a PDF's or design's numbered pages take another name (`a-2-01.png`), any other such output is refused (`invalid_argument`).
 - `convert … --srt` (MCP `srt`) writes `subtitles-<name>.srt` beside a video with burned captions (`detail.srt` names it): VLC and mpv loaded `<name>.srt` by itself and showed the captions twice. With `--no-captions` it is `<name>.srt` as before, for the player to load.
 - `sheet apply` (MCP `sheet_apply`): `moveRange` now cuts and pastes, including across sheets and onto overlapping cells. References follow the moved cells. Merged cells go with them; a move that would split a merge is refused. Use `copyRange` to shift relative references.
 - The CLI and MCP save a formula such as `=B2:B5*2` as a dynamic array so Excel shows every result. Use `=@B2:B5*2` for one value.
@@ -66,6 +67,9 @@
 
 ### Added
 
+- `convert <files> --recipe <file> --out <folder>` (MCP `recipe`): runs a recipe saved in the app's Batch convert, a list of steps such as OCR, compress, watermark and an export format, on every file. Without files it checks the recipe and prints its steps.
+- `pdf apply --region <XX>` (MCP `pdf_apply` `region`) writes the `{date}` and `{time}` of headers, footers and page numbers as that region does; without it they follow the computer’s region.
+- `pdf apply` `pdf_ocr`: the warning `pages_not_read` names the pages whose text could not be recognized.
 - `convert talk.glad --to mp4 --recording` (`webm` too; MCP `recording`) writes the talk recorded while presenting as a video: its voice, the slides and the builds when they were clicked. `design read` shows `recording: {duration, slides}`, and the op `removeRecording` deletes it.
 - `svg apply` (MCP `svg_apply`): `autoRig` gives a drawn person whose layers are named for the standard rig its bones, IK and motions; `svg read` hints at it when the names fit.
 - `svg apply` (MCP `svg_apply`): `setKeys` keys a bone's `scaleX`, its stretch along its own axis; `svg read --time` lists it.
@@ -76,6 +80,15 @@
 - `design apply` (MCP `design_apply`) `setSlideTimeline`: a deck's slide plays on a clock and waits for a click at each pause point, with speaker notes for each segment; `design read` gives a page's `timeline`. A `.glad` file with one is schema 6, minor 1. `convert` to pptx says so when a slide's timeline became clicks (`slide_timeline_as_clicks`).
 - `create --type xlsx` and `convert` to .xlsx from another format store the engine's result for each formula it can compute (`detail.engine_values`; `detail.formulas_without_value` counts the others), so openpyxl and pandas read values from a new workbook. Excel still recalculates on open.
 - `docs check` (MCP `docs_check`) also reports what keeps a document from readers who hear it or see little, as Check Accessibility in the Docs editor does: `missing_alt_text`, `table_header`, `low_contrast`, `link_text`, `no_language` and `no_title`, beside `empty_heading`, `heading_skip` and `fake_heading`, all marked `accessibility: true` and with the op that settles them in `suggest`. `docs apply` has `setAltText` (a text, or `decorative`), and `docs read` gives a picture's `decorative` mark beside its `alt`.
+- `music apply` (MCP `music_apply`) `setAccompanimentStyle` takes six more styles: `latin`, `funk`, `reggae` and `country` for 4/4 and 2/4, `ballad68` for 6/8, 3/8 and 12/8, and `fiveFour` for 5/4, meters that had none.
+- `convert` (MCP `convert`) and `importScore` read MuseScore files (`.mscz`, `.mscx`; MuseScore 3 and 4) into `.gladmusic`.
+- `music apply` (MCP `music_apply`) `respellNotes {section?, bar?, toBar?, track?, voice?, byKey?}` names the notes outside the key from the notes and the chord symbol around them and changes no pitch. A MIDI import and a transcribed melody are named so; they had the key's side of every such note.
+- `music apply` (MCP `music_apply`) `setTrackTranspose {track, semitones}` shows a part in the key its player reads (B♭ clarinet -2, F horn -7): the drawn staff and MusicXML's key, notes, chord symbols and `<transpose>` move, the song's pitches and sound do not. A MusicXML import keeps a transposing part's own. A song with one is a `.gladmusic` 2.2 file.
+- `audio apply` (MCP `audio_apply`) `addTrack` and `join` take a `.gladmusic`: the song plays among the recordings and the project keeps the score (a `.gladaudio` 1.3 file); `audio read` names it as `tracks[].clips[].score`. `replaceSound {track?, at?, file}` puts another file in place of a sound in every clip that plays it, a changed score or a cleaned take.
+- `audio apply` (MCP `audio_apply`) `setTrackCurve {track?, param, points, from?, to?}`: a track's volume or pan over time, without changing its samples; `audio read` lists the points as `tracks[].curves`. A project with curves is a `.gladaudio` 1.2 file.
+- `music apply` (MCP `music_apply`) `setTrackCurve {track, param, section, bar, toBar?, points}`: a track's volume or pan over time, on notes and accompaniment tracks, a held note too. A song with curves is a `.gladmusic` 2.2 file; MIDI, MusicXML and ABC exports leave the curves out and report it.
+- `music apply` (MCP `music_apply`) accepts `addNotesAt` and `reshapeNotes` to layer and edit sounding notes across bar lines. A tied chain counts as one note.
+
 - `gladoffice setup` lets the extension from the Chrome Web Store and from Edge Add-ons connect. Run it once more after the update.
 - MCP `deck_build` takes `force` to write over an existing `out`.
 - `convert` of an `.xls`, `.xlsb` or `.ods` names what the `.xlsx` copy leaves out (`legacy_sheet_loss`).

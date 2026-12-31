@@ -181,6 +181,7 @@
         "pages": "value",
         "password": "value",
         "quality": "value",
+        "recipe": "value",
         "recording": "switch",
         "region": "value",
         "resolution": "value",
@@ -197,7 +198,7 @@
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -330,6 +331,7 @@
         "pages": "value",
         "password": "value",
         "quality": "value",
+        "recipe": "value",
         "recording": "switch",
         "region": "value",
         "resolution": "value",
@@ -531,9 +533,10 @@
         "page": "value",
         "password": "value",
         "range": "value",
+        "region": "value",
         "with": "value"
       },
-      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>]"
+      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]"
     },
     "render": {
       "options": {
@@ -2470,6 +2473,23 @@
         },
         "group": "tracks"
       },
+      "replaceSound": {
+        "fields": {
+          "at": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "file": {
+            "required": true,
+            "type": "string"
+          },
+          "track": {
+            "type": "string"
+          }
+        },
+        "group": "edit"
+      },
       "reverb": {
         "fields": {
           "damping": {
@@ -2693,6 +2713,52 @@
             "minimum": 0,
             "type": "number",
             "unit": "multiple"
+          }
+        },
+        "group": "tracks"
+      },
+      "setTrackCurve": {
+        "fields": {
+          "from": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "param": {
+            "enum": [
+              "volume",
+              "pan"
+            ],
+            "required": true,
+            "type": "string",
+            "unit": "dB"
+          },
+          "points": {
+            "items": {
+              "properties": {
+                "at": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                },
+                "value": {
+                  "required": true,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 10000,
+            "required": true,
+            "type": "array"
+          },
+          "to": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "track": {
+            "type": "string"
           }
         },
         "group": "tracks"
@@ -15573,7 +15639,8 @@
           "angle": {
             "maximum": 90,
             "minimum": -90,
-            "type": "number"
+            "type": "number",
+            "unit": "degrees"
           },
           "cellSize": {
             "maximum": 100,
@@ -17865,6 +17932,101 @@
           }
         },
         "group": "lyrics"
+      },
+      "addNotesAt": {
+        "aliases": [
+          "add_notes_at"
+        ],
+        "fields": {
+          "notes": {
+            "items": {
+              "properties": {
+                "at": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                },
+                "bar": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "required": true,
+                  "type": "integer"
+                },
+                "pitch": {
+                  "anyOf": [
+                    {
+                      "maximum": 127,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "required": true
+                },
+                "ticks": {
+                  "required": true,
+                  "type": "number"
+                },
+                "vel": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "section": {
+            "required": true,
+            "type": "string"
+          },
+          "track": {
+            "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "const": 1,
+                "type": "number"
+              },
+              {
+                "const": 2,
+                "type": "number"
+              },
+              {
+                "const": 3,
+                "type": "number"
+              },
+              {
+                "const": 4,
+                "type": "number"
+              },
+              {
+                "const": 5,
+                "type": "number"
+              },
+              {
+                "const": 6,
+                "type": "number"
+              },
+              {
+                "const": 7,
+                "type": "number"
+              },
+              {
+                "const": 8,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "group": "notes"
       },
       "addSection": {
         "aliases": [
@@ -20397,6 +20559,145 @@
         },
         "group": "structure"
       },
+      "reshapeNotes": {
+        "aliases": [
+          "reshape_notes"
+        ],
+        "fields": {
+          "lengthen": {
+            "type": "number"
+          },
+          "moveTicks": {
+            "type": "number"
+          },
+          "notes": {
+            "items": {
+              "properties": {
+                "bar": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "required": true,
+                  "type": "integer"
+                },
+                "note": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "required": true,
+                  "type": "integer"
+                },
+                "pitch": {
+                  "anyOf": [
+                    {
+                      "maximum": 127,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "voice": {
+                  "anyOf": [
+                    {
+                      "const": 1,
+                      "type": "number"
+                    },
+                    {
+                      "const": 2,
+                      "type": "number"
+                    },
+                    {
+                      "const": 3,
+                      "type": "number"
+                    },
+                    {
+                      "const": 4,
+                      "type": "number"
+                    },
+                    {
+                      "const": 5,
+                      "type": "number"
+                    },
+                    {
+                      "const": 6,
+                      "type": "number"
+                    },
+                    {
+                      "const": 7,
+                      "type": "number"
+                    },
+                    {
+                      "const": 8,
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "remove": {
+            "const": true,
+            "type": "boolean"
+          },
+          "section": {
+            "required": true,
+            "type": "string"
+          },
+          "semitones": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+            "unit": "semitones"
+          },
+          "track": {
+            "type": "string"
+          },
+          "vel": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "notes"
+      },
+      "respellNotes": {
+        "aliases": [
+          "respell_notes"
+        ],
+        "fields": {
+          "bar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "byKey": {
+            "type": "boolean"
+          },
+          "section": {
+            "type": "string"
+          },
+          "toBar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "track": {
+            "type": "string"
+          },
+          "voice": {
+            "maximum": 8,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "group": "notes"
+      },
       "selectLyricVersion": {
         "aliases": [
           "select_lyric_version"
@@ -20425,7 +20726,13 @@
               "rock",
               "disco",
               "bossa",
-              "waltz"
+              "latin",
+              "funk",
+              "reggae",
+              "country",
+              "waltz",
+              "ballad68",
+              "fiveFour"
             ],
             "required": true,
             "type": "string"
@@ -21701,6 +22008,67 @@
         },
         "group": "tracks"
       },
+      "setTrackCurve": {
+        "aliases": [
+          "set_track_curve"
+        ],
+        "fields": {
+          "bar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "param": {
+            "enum": [
+              "volume",
+              "pan"
+            ],
+            "required": true,
+            "type": "string",
+            "unit": "dB"
+          },
+          "points": {
+            "items": {
+              "properties": {
+                "at": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "bar": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "value": {
+                  "required": true,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 2000,
+            "required": true,
+            "type": "array",
+            "unit": "bars"
+          },
+          "section": {
+            "required": true,
+            "type": "string"
+          },
+          "toBar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "track": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "sound"
+      },
       "setTrackInstrument": {
         "aliases": [
           "set_track_instrument"
@@ -22039,6 +22407,32 @@
           }
         },
         "group": "sound"
+      },
+      "setTrackTranspose": {
+        "aliases": [
+          "set_track_transpose"
+        ],
+        "fields": {
+          "semitones": {
+            "anyOf": [
+              {
+                "maximum": 36,
+                "minimum": -36,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true,
+            "unit": "semitones"
+          },
+          "track": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "tracks"
       },
       "stretchRhythm": {
         "aliases": [
@@ -34504,6 +34898,9 @@
           "minimum": 1,
           "type": "integer"
         },
+        "recipe": {
+          "type": "string"
+        },
         "recording": {
           "type": "boolean"
         },
@@ -36123,6 +36520,9 @@
           "type": "string"
         },
         "password": {
+          "type": "string"
+        },
+        "region": {
           "type": "string"
         }
       }

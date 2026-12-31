@@ -295,13 +295,13 @@ describe('PowerPoint animation presets (docs/spec/pptx-mapping.md, Animation pre
     expect(once.effects).toEqual([spun, '10', '23'])
     expect((await saved({ doc: first.doc, base: once.base })).effects).toEqual([spun, '10', '23'])
 
-    // two that do the same: the second keeps its repeat; with one of them gone neither is known
+    // two that do the same: the second keeps its repeat, until it is taken off
     const twins = await open([{ effect: 'spin' }, { effect: 'spin' }], repeat(2))
     expect((await saved(twins)).effects).toEqual(['8', spun, '23'])
     delete twins.doc.pages[0]!.elements[0]!.animations
     const left = await saved(twins)
     expect(left.effects).toEqual(['8', '23'])
-    expect(left.notice.map((n) => [n.kind, n.element])).toEqual([['animation-effect', 'spin']])
+    expect(left.notice).toEqual([])
 
     // a quarter turn, and a fade there and back
     const amounts = await open([{ effect: 'spin' }, { effect: 'fade' }], (xml) =>

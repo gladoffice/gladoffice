@@ -345,6 +345,8 @@ export default {
   'export.copyFailed': 'Tidak dapat menyalin.',
   'export.saved': 'Disimpan sebagai {name}.',
   'export.saveFailed': 'Tidak dapat menyimpan file.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'SVG tanpa judul',
   'export.animationNeeded': 'Tambahkan animasi untuk mengekspor video atau GIF.',
   'export.preparing': 'Menyiapkan…',

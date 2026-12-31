@@ -4,7 +4,7 @@
  * editor's reader (PdfiumTextReader, walkObjects) — depth first, into Form XObjects up to
  * four levels — so imageIndex is the index the editor's image tools take.
  */
-import { boundsOf } from './annots';
+import { boundsOf } from './annot-geometry';
 import type { PdfDocument } from './document';
 import type { Rect } from './links';
 import { readF32, readI32, withAlloc } from './memory';

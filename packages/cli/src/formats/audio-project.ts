@@ -92,7 +92,10 @@ export async function openProject(
   try {
     const pkg = await readProject(entries)
     const decode = browserDecoder(env)
-    const { doc, info, warnings } = await decodeProject(pkg, decode ? { decode } : {})
+    const { doc, info, warnings } = await decodeProject(pkg, {
+      ...(decode ? { decode } : {}),
+      score: async (bytes) => (await import('./music')).renderScoreSound(bytes),
+    })
     return { doc, info, form, warnings }
   } catch (err) {
     throw projectError(err, path) ?? err

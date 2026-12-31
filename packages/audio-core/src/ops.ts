@@ -30,6 +30,7 @@ import {
   matchLoudness,
   normalize,
   peakOf,
+  quietStretches,
   removeSilence,
   reverse,
 } from './effects'
@@ -50,6 +51,7 @@ import { isSoundOp } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
 
+import { movedCurves, type TrackCurves } from './track-curves'
 import { AUDIO_OP_NAMES, type AudioOpName, OPS, type OpSpec, schemaOf } from './op-specs'
 
 // The agents' catalogue (audioOpCatalogBody) is `./ops-catalog`: re-exported here it would
@@ -231,6 +233,10 @@ export interface AudioOpModules {
   ceiling?: typeof import('./loudness-ceiling').loudnessWithCeiling
   /** gate and setLength (./gate) */
   length?: typeof import('./gate').applyLengthOp
+  /** setTrackCurve (./curve-op) */
+  curve?: typeof import('./curve-op').applyCurveOp
+  /** the samples of the batch's one effect, made in a Worker: it only puts them in place */
+  made?: Channels
   /** the lazily loaded effects the batch uses (./ops-effects) */
   effects?: Partial<Record<LazyEffectName, RangeEffect>>
 }
@@ -353,7 +359,7 @@ function fileOf(state: State, op: AudioOp): Channels {
 }
 
 /** how an effect plays the range's own sound at other times, so the labels in it go with it */
-export const timing = (op: string): 'stretched' | 'reversed' | undefined =>
+const timing = (op: string): 'stretched' | 'reversed' | undefined =>
   op === 'reverse' ? 'reversed' : op === 'tempo' || op === 'speed' ? 'stretched' : undefined
 
 /** an effect on the range, one result of any length in its place; the range is selected */
@@ -365,7 +371,7 @@ function effect(
 ): string {
   const { doc } = state
   const { id, a, b, implied } = rangeOf(state, op)
-  const out = fn(doc.renderTrack(id, a, b), doc.sampleRate)
+  const out = state.modules.made ?? fn(doc.renderTrack(id, a, b), doc.sampleRate)
   doc.replace(id, a, b, out, timing(op.op))
   const length = out[0]?.length ?? 0
   state.selection = { track: id, start: a, end: a + length }
@@ -529,6 +535,31 @@ function applyOne(state: State, op: AudioOp): string {
       doc.insert(id, doc.trackEnd(id), channels)
       return `joined ${String(op.file)} (${seconds(channels[0]?.length ?? 0, rate)} s) to ${nameOf(doc, id)}`
     }
+    case 'replaceSound': {
+      const id = trackOf(state, op)
+      const at = frameAt(
+        state,
+        op,
+        'at',
+        id,
+        (op.at as number | undefined) ?? state.range.start / rate,
+      )
+      // the last one written is on top where clips overlap
+      const clip = [...doc.track(id).clips]
+        .reverse()
+        .find((c) => c.at <= at && at < c.at + c.length && !isSilent(c.source))
+      if (!clip)
+        throw new OpError(
+          `at: no sound at ${seconds(at, rate)} s of ${nameOf(doc, id)}`,
+          'target_not_found',
+          {
+            usage: usageOf(op.op),
+          },
+        )
+      const channels = fileOf(state, op)
+      doc.replaceSource(clip.source, channels)
+      return `replaced the sound at ${seconds(clip.at, rate)} s of ${nameOf(doc, id)} with ${String(op.file)} (${seconds(channels[0]?.length ?? 0, rate)} s)`
+    }
     case 'insertSynth':
     case 'insertSound': {
       const place = need(state.modules.place, op)
@@ -611,7 +642,23 @@ function applyOne(state: State, op: AudioOp): string {
     case 'removeSilence': {
       const db = (op.thresholdDb as number | undefined) ?? -50
       const min = (op.minLength as number | undefined) ?? 0.5
-      return effect(state, op, 'removed silence from', (c, r) => removeSilence(c, r, db, min))
+      const { id, a, b } = rangeOf(state, op)
+      const { curves } = doc.track(id)
+      const end = doc.trackEnd(id)
+      // a silence the track ends with takes the curve's end along, as Delete does
+      const after = (to: number) => (to >= end ? Infinity : to)
+      // the curves move by the stretches taken out, not by the range as one
+      const quiet = curves ? quietStretches(doc.renderTrack(id, a, b), rate, db, min) : []
+      const said = effect(state, op, 'removed silence from', (c, r) => removeSilence(c, r, db, min))
+      if (curves)
+        doc.setTrack(id, {
+          curves: quiet.reduceRight<TrackCurves | undefined>(
+            (moved, [from, to]) =>
+              movedCurves(moved, { from: a + from, to: after(a + to), length: 0 }),
+            curves,
+          ),
+        })
+      return said
     }
     case 'eq': {
       const gains = [op.low, op.lowMid, op.mid, op.highMid, op.high].map(
@@ -672,6 +719,8 @@ function applyOne(state: State, op: AudioOp): string {
       doc.setTrack(id, patch)
       return `set ${Object.keys(patch).join(', ')} of ${nameOf(doc, id)}`
     }
+    case 'setTrackCurve':
+      return need(state.modules.curve, op)(doc, op, trackOf(state, op), usageOf(op.op))
     default: {
       if (isLabelOp(op.op))
         return applyLabelOp(doc, { ...op, op: op.op }, state.selection, usageOf(op.op))
@@ -882,6 +931,7 @@ export async function prepareAudioOps(
     modules.ceiling = (await import('./loudness-ceiling')).loudnessWithCeiling
   if (names.has('gate') || names.has('setLength'))
     modules.length = (await import('./gate')).applyLengthOp
+  if (names.has('setTrackCurve')) modules.curve = (await import('./curve-op')).applyCurveOp
   if (names.has('tempo') || names.has('pitch')) {
     const stretch = await import('./stretch')
     modules.tempo = stretch.tempo

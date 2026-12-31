@@ -345,6 +345,8 @@ export default {
   'export.copyFailed': 'Không thể sao chép.',
   'export.saved': 'Đã lưu thành {name}.',
   'export.saveFailed': 'Không thể lưu tệp.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'SVG chưa đặt tên',
   'export.animationNeeded': 'Thêm hoạt ảnh để xuất video hoặc GIF.',
   'export.preparing': 'Đang chuẩn bị…',

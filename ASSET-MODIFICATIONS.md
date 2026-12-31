@@ -374,6 +374,15 @@ thumbnails. Licence CC0-1.0, recorded per picture in `assets/manifest.json` with
 and prompt. Source: the delivery zip, checked against its SHA256SUMS and the package's
 validator (0 errors); its rows, measured here, are in the stimuli manifest.
 
+The 19 style pictures of Dot's package STYLES8P (2026-12-30: a still life and a landscape for each
+of the eight styles added that day, and a person picture for three of them) were generated for
+GladOffice by Dot with OpenAI's built-in image tool (`image_gen`, model not reported), prompted by
+GPT-6.2 Astra max, from the package's text prompts only: no reference picture, stock photo or
+third-party asset. They are copied unchanged, byte for byte, as
+`assets/img/img2-<style>--<theme>.webp` with their thumbnails. Licence CC0-1.0, recorded per
+picture in `assets/manifest.json` with its generator and prompt. Source: the delivery, checked
+against its SHA256SUMS; its rows, measured here, are in the stimuli manifest.
+
 ### Typical pictures (image library)
 
 The 492 typical pictures of Dot's package PX1 (2026-11-18; `packages/templates/IMAGES.md`,
@@ -1187,8 +1196,9 @@ and the rest are not in the binary. The archive is not in the repository: NOTICE
 
 ## MusicXML interoperability fixtures
 
-Two byte-for-byte OpenScore Lieder MXL downloads, fetched 2026-10-24, are stored in
-`packages/music-core/tests/fixtures/musicxml/openscore/`. No notes, metadata or ZIP
+Two byte-for-byte OpenScore Lieder MXL downloads, fetched 2026-10-24, and the MuseScore files of
+the same two scores (`.mscz` beside each `.mxl`, same address but for the ending), fetched
+2026-12-30, are stored in `packages/music-core/tests/fixtures/musicxml/openscore/`. No notes, metadata or ZIP
 entries were edited, and no offline conversion was needed. OpenScore publishes the
 scores under CC0 1.0 Universal (the repository's
 [license](https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt)

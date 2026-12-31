@@ -635,6 +635,8 @@ bookmark that ends between rows keeps its place or goes whole`, and starts, and 
   paragraph uses the paragraph anchor. If either end lies outside paragraph text,
   the dialog asks for a cursor in a paragraph. Typing over a whole bookmarked paragraph keeps
   its names, as does leaving it empty. Replacing a bookmarked part removes its name.
+  With Track Changes on, a bookmark stays on the text it had, never on what is typed or split in;
+  Reject All gives it back as it was.
   Acceptance (`apps/docs/tests/bookmark-ranges.test.ts`):
   - `a heading typed anew keeps its hidden bookmark`
   - `a bookmark set on selected words is saved round them`
@@ -900,8 +902,11 @@ merge field, the bookmark's name for a REF, nothing for any other. The label is 
 - **A field's id** says what belongs together, not its code: two equal fields of a file with a
   result side by side stay two.
 - **A copy into another document** brings the field by a token (docs-native-clipboard.md).
-- **Limits.** A result put in takes the format of the text beside it, not the one of the field's
-  code; bold over the whole paragraph does not reach an empty field. A header draws no label.
+- **Its format.** A result put in takes the format of the field's code (its first run), as in Word,
+  and what was since given to the whole paragraph (`fldFormat`, 2026-12-31). A `w:fldSimple`
+  without a result has no run: the text beside it gives the format.
+- **Limits.** Formatting the paragraph changes the format of a result put in here, not the code in
+  the file, whose format Word gives to a result it puts in itself. A header draws no label.
 
 Tests: `apps/docs/tests/empty-fields.test.ts` (each edit with and without Track Changes, and random
 series of edits), `own-copy-paste.test.ts` (`Docs copy and paste twice of a

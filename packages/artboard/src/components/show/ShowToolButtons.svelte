@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { MonitorOff, PenLine, Pointer } from 'lucide'
+  import { Highlighter, MonitorOff, PenLine, Pointer } from 'lucide'
   import { t } from '../../i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { ShowTools } from './tools.svelte'
 
   /**
-   * The show's pen, laser pointer and black screen buttons (docs/spec/editors.md, Slide
+   * The show's pen, highlighter, laser pointer and black screen buttons (docs/spec/editors.md, Slide
    * show tools), in the show's toolbar and in presenter view, each with its own look.
    */
   let {
@@ -22,7 +22,7 @@
   } = $props()
 </script>
 
-{#each [{ tool: 'pen', icon: PenLine, label: t('Pen'), title: t('Pen (⌘P)') }, { tool: 'laser', icon: Pointer, label: t('Laser pointer'), title: t('Laser pointer (⌘L)') }] as const as b (b.tool)}
+{#each [{ tool: 'pen', icon: PenLine, label: t('Pen'), title: t('Pen (⌘P)') }, { tool: 'highlighter', icon: Highlighter, label: t('Highlighter'), title: t('Highlighter (⌘I)') }, { tool: 'laser', icon: Pointer, label: t('Laser pointer'), title: t('Laser pointer (⌘L)') }] as const as b (b.tool)}
   <button
     type="button"
     aria-label={b.label}

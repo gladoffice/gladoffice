@@ -107,6 +107,7 @@ export default {
   convertTo: 'Chuyển đổi sang',
   convertOneForAll: 'Một định dạng cho tất cả',
   convertPerType: 'Một định dạng cho mỗi loại',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Hình ảnh',
   convertQuality: 'Chất lượng',
   convertResize: 'Đổi kích thước',
@@ -338,6 +339,7 @@ export default {
   storageUnavailable: 'Không dùng được bộ nhớ trình duyệt: {error}',
   errorDiskFull:
     'Ổ đĩa đã đầy. Hãy giải phóng dung lượng rồi thử lại, hoặc dùng “Lưu dưới dạng” để lưu tài liệu đang mở vào nơi khác.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Trình duyệt này không cho phép lưu lựa chọn ngôn ngữ.',
   recoveryAvailable: 'Có bản sao khôi phục cục bộ của “{name}”.',
   recoveryAvailableMany: 'Công việc chưa lưu từ phiên trước: {n} tài liệu.',

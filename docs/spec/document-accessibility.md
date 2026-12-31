@@ -3,8 +3,8 @@
 # Accessibility of the user's documents: Docs and PDF
 
 Part A (the checker in Docs) and part B (tagged PDF from Docs) are built; every PDF export of Docs is
-tagged, without an option. **Part C (the PDF editor) is not built** and waits for its TODO
-line (decision 2026-12-30). The interface's own accessibility is
+tagged, without an option. Of **Part C (the PDF editor)** the report is built, the fixes are those
+the editor had (2026-12-30). The interface's own accessibility is
 [accessibility.md](accessibility.md). Exported websites and apps, Slides and Sheets are not in
 this design.
 
@@ -13,7 +13,7 @@ this design.
 - Docs' PDF export draws each sheet as a picture under real text
   ([docs-pdf-export.md](docs-pdf-export.md)). The file has bookmarks, but no language, title or
   tags: a screen reader gets words in drawing order, no headings, no lists, no tables, no alt text.
-- The PDF editor reads no structure tree, and has no word on what a file lacks. A new form field
+- The PDF editor reads no structure tree. A new form field
   goes to the end of `/Annots`, and that order is its Tab order.
 
 ## Part A: Docs checker (built)
@@ -99,12 +99,24 @@ Tests:
 
 Left: one listening each with NVDA and VoiceOver by a person.
 
-## Part C: PDF editor (not built)
+## Part C: PDF editor
 
-- **Report**, `pdf_accessibility_read` in the engine (`engine/pdfium/accessibility.ts`), shown in Document
-  Properties as rows and given by `pdf read --with accessibility`: tagged or not, language, title and whether it is shown, pages with
-  a picture and no text (offer OCR), figures without `/Alt`, fields without a tooltip (`/TU`), pages whose Tab order is not set.
-- **Fixes that are certain**: language and title (they exist), a field's tooltip (exists), Tab order by rows
+**Built (2026-12-30), the smallest version.** `readAccessibility`
+(`apps/pdf/src/engine/pdfium/accessibility.ts`) says whether the PDF is tagged, has a title and a
+language, which fields have no tooltip (each field once) and on which pages with fields no Tab order is set (`/Tabs`).
+Document Properties shows what is missing as rows, under the title and language fields, which take
+their row away as they are filled in; a tooltip is set in the field's own properties. `pdf read --with
+accessibility` (MCP `with`) gives the same. "Nothing missing" speaks of these five only, and says so.
+The in-app assistant has no tool of its own for it.
+Tests (`apps/pdf/tests/app/accessibility-report.test.ts`): `a PDF reports the title, language, tags,
+field tooltips and Tab order it lacks`, `pdf read --with accessibility gives the same report`,
+`Document Properties lists what a PDF lacks, the title until one is typed`.
+
+**Not built**, the design for what would follow:
+
+- **Report**: whether the title is shown (`/DisplayDocTitle`), pages with
+  a picture and no text (offer OCR), figures without `/Alt`.
+- **Fixes that are certain**: Tab order by rows
   or by structure: `/Tabs /R` or `/S` on the page, and new fields put into `/Annots` by their place (top to bottom,
   then in the page's reading direction). `/Alt` on an existing `Figure` element.
 - **Not offered**: tagging an untagged PDF. Structure would have to be guessed from the drawing; the guesses that
@@ -112,12 +124,12 @@ Left: one listening each with NVDA and VoiceOver by a person.
 - Every edit of a page's text keeps the tags of what it leaves (`scrub.ts` does this for deletions); text typed
   into a tagged page is in no element today and is left out of the reading order. That gap must be closed before C calls a file tagged.
 
-Size: engine 250 lines, properties rows 60, field order 80, tests 250; the gap named last is a job of its own (about 300).
+Size: about 300 lines and 200 of tests; the gap named last is a job of its own (about 300).
 
 ## Order and total
 
 A, then B, then C: A is worth something alone, B makes A's fixes reach the PDF, C mostly reports. About 1,700
 lines without tests and 1,250 of tests, for one agent three working blocks of A 2 h, B 3 h, C 2 h, each with one review.
 
-Decided 2026-12-30: A and B are built, tags without an option; C comes later. Listening with NVDA and
+Decided 2026-12-30: A and B are built, tags without an option; of C the report. Listening with NVDA and
 VoiceOver is done by a person after B.

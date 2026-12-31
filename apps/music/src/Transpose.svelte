@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Params } from '@gladoffice/i18n'
-  import { loadStretchRhythm } from '@gladoffice/music-core'
+  import { loadLateOps } from '@gladoffice/music-core'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { lateText } from './late/strings.svelte'
   import { fitOverlay, holdFocus, showPopover } from './overlay'
@@ -49,7 +49,7 @@
   let refusal = $state<LateKey | null>(null)
   // the stretch engine, in this dialog's chunk, is ready before Double and Halve are
   let ready = $state(false)
-  void loadStretchRhythm().then(() => (ready = true))
+  void loadLateOps().then(() => (ready = true))
   function stretch(factor: 2 | 0.5): void {
     const reason = onStretch(chosen(), factor)
     refusal =

@@ -10,6 +10,7 @@
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { untrack } from 'svelte'
   import { on } from 'svelte/events'
+  import { TooManyFramesError } from '../../bones/bake'
   import { exportAnimatedSvg } from '../../io/animated-svg-export'
   import {
     dotLottieBytes,
@@ -351,17 +352,18 @@
       optimizedSvg(project, options, text),
     )
   }
-  /** The optimized SVG for the preview and the size; empty until it is written. */
-  let optimized = $state<{ key: unknown[]; svg: string } | null>(null)
+  /** The optimized SVG for the preview and the size, or why there is none; null until then. */
+  let optimized = $state.raw<{ svg: string; refused?: TooManyFramesError } | null>(null)
   $effect(() => {
     if (format !== 'optimized-svg') return
-    const key = [project, svgText, JSON.stringify(optimizeOptions)]
     let live = true
     optimizedFor(svgText).then(
       (svg) => {
-        if (live) optimized = { key, svg }
+        if (live) optimized = { svg }
       },
-      () => undefined,
+      (error) => {
+        if (live && error instanceof TooManyFramesError) optimized = { svg: '', refused: error }
+      },
     )
     return () => {
       live = false
@@ -379,7 +381,10 @@
   function contentsWith(text: PreparedSvgText | undefined): string {
     // video, GIF and frames preview as the animation they render
     if (format === 'animated-svg') return exportAnimatedSvg(project, { loop, text })
-    if (format === 'optimized-svg') return optimized?.svg ?? ''
+    if (format === 'optimized-svg') {
+      if (optimized?.refused) throw optimized.refused
+      return optimized?.svg ?? ''
+    }
     if (isMediaFormat(format)) return exportAnimatedSvg(project, { loop: project.loop !== false })
     if (format === 'static-svg') return exportStaticSvg(project, currentTime, { setupPose, text })
     // the PDF page is the static frame at the playhead
@@ -387,10 +392,19 @@
     if (format === 'png') return frameSvg(project, currentTime, pngBackground, setupPose)
     return lottieText(lottieExport.lottie)
   }
-  const contents = $derived(contentsWith(svgText))
+  const written = $derived.by(() => {
+    try {
+      return { contents: contentsWith(svgText) }
+    } catch (error) {
+      if (!(error instanceof TooManyFramesError)) throw error
+      return { contents: '', refused: error }
+    }
+  })
+  /** The chosen tab's text; empty where the animation has too many frames to write. */
+  const contents = $derived(written.contents)
   /** The SVG as saved or copied: with the chosen fonts or outlines, waited for. */
   async function finalContents(): Promise<string> {
-    if (!svgFormat) return contents
+    if (!svgFormat) return contentsWith(undefined)
     const text = (await svgTextFor(textMode)) ?? undefined
     return withWebAddresses(
       format === 'optimized-svg' ? await optimizedFor(text) : contentsWith(text),
@@ -399,10 +413,9 @@
   /** Raster frames carry the embedded fonts: an SVG drawn as an image sees no page fonts. */
   const rasterText = () => textFor('embed') ?? Promise.resolve(undefined)
   // A status message stays until the exported contents change.
-  let status = $derived.by(() => {
-    void contents
-    return ''
-  })
+  let status = $derived(written.refused ? t(written.refused.key) : '')
+  const failure = (error: unknown, otherwise = 'export.saveFailed') =>
+    t(error instanceof TooManyFramesError ? error.key : otherwise)
   const details = $derived(FORMAT_DETAILS[format])
   let dialogElement = $state<HTMLElement>()
   const previewColors = $derived.by((): PreviewColors => {
@@ -502,7 +515,7 @@
       if (written && file.extension === 'svg' && hasOwnScript(project))
         editor.showToast(msg('io.svg.scriptSaved'))
     } catch (error) {
-      status = isAbort(error) ? '' : t('export.saveFailed')
+      status = isAbort(error) ? '' : failure(error)
     } finally {
       busy = false
       progress = null
@@ -577,8 +590,8 @@
       // what the PDF page could not hold, said once each (docs/spec/svg-editor.md, PDF)
       if (written && pdfNotices.length) editor.showToasts(pdfNotices)
       pdfNotices = []
-    } catch {
-      status = t('export.saveFailed')
+    } catch (error) {
+      status = failure(error)
     } finally {
       busy = false
     }
@@ -775,7 +788,7 @@
           <div class="export-file-meta">
             <span>{t('export.fileSize')}</span>
             <output
-              >{format === 'optimized-svg' && !contents
+              >{format === 'optimized-svg' && !contents && !written.refused
                 ? t('export.preparing')
                 : format !== 'pdf'
                   ? byteSize(size)
@@ -784,7 +797,7 @@
                     : byteSize(pdfSize)}</output
             >
           </div>
-          {#if lottieFormat && lottieExport.warnings.length > 0}
+          {#if lottieFormat && !written.refused && lottieExport.warnings.length > 0}
             <div class="export-warning-list" role="status">
               <strong>{t('export.warnings')}</strong>
               <ul>
@@ -838,8 +851,8 @@
                   .then(() => {
                     status = t('export.copied')
                   })
-                  .catch(() => {
-                    status = t('export.copyFailed')
+                  .catch((error) => {
+                    status = failure(error, 'export.copyFailed')
                   })
               }}>{t('export.copy')}</button
             >

@@ -105,17 +105,17 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
     await importMusicXml(xml(q('C') + rest() + q('E') + q('F'))),
   ],
   transposing: async () => [
-    // a B-flat clarinet writes D for the C it sounds
+    // a player who takes up a B-flat clarinet after the first note writes E for the D it sounds
     await importMusicXml(
       xml(
-        q('D') +
+        q('C') +
+          '<attributes><transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>' +
           q('E') +
           q('F', '<accidental>sharp</accidental>').replace(
             '<step>F</step>',
             '<step>F</step><alter>1</alter>',
           ) +
           q('G'),
-        '<transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose>',
       ),
     ),
     await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),

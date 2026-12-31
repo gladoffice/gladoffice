@@ -7,6 +7,7 @@ import { Fragment, Slice, type Mark, type Node as PmNode } from '@tiptap/pm/mode
 import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { cellAround, colCount, TableMap } from '@tiptap/pm/tables'
 import { ReplaceAroundStep, ReplaceStep, StepMap, Transform, type Step } from '@tiptap/pm/transform'
+import { bookmarkNames } from './bookmarks'
 import { formatXml } from './convert/generated-blocks'
 import {
   formatSnapshot,
@@ -921,6 +922,9 @@ function anchorKeeper(gone: Item[], news: Item[]) {
       return left.length ? left : null
     }
     for (const { kind, node } of gone) if (kind === 'mark') place(node.attrs[name])
+    // names that went over to the text do not come back to its paragraph
+    if (!name.startsWith('comment'))
+      for (const { kind, node } of news) if (kind === 'inline') place(bookmarkNames(node))
     const marks = news.filter(({ kind }) => kind === 'mark')
     // the paragraphs' own first: a copy a split made comes after them
     const source = (item: Item) => (item.match ?? item.own)?.node.attrs[name] ?? []

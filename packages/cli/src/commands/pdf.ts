@@ -13,7 +13,7 @@ export const pdfCommand: CommandDef = {
   summary:
     "Read the text layer and form fields of a PDF page by page, or edit it with the PDF editor's ops: fill and flatten form fields, insert pages of another PDF, rotate, delete and reorder pages, extract and split into files.",
   usage:
-    'pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>]',
+    'pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]',
   options: [
     ...BATCH_OPTIONS,
     FINGERPRINT_OPTION,
@@ -28,7 +28,7 @@ export const pdfCommand: CommandDef = {
       name: 'with',
       value: 'list',
       description:
-        'read: also these parts, comma-separated or all: sizes (size, rotation, label of the pages read), notes (annotations and replies), links and images (of the pages read), bookmarks, attachments, decorations, security (permissions, signatures); at most 1,000 items each; all but sizes and security need the copy permission',
+        'read: also these parts, comma-separated or all: sizes (size, rotation, label of the pages read), notes (annotations and replies), links and images (of the pages read), bookmarks, attachments, decorations, security (permissions, signatures), accessibility (whether it has tags, a title and a language, the fields without a tooltip, the pages whose Tab order is not set); at most 1,000 items each; all but sizes and security need the copy permission',
     },
     {
       name: 'find',
@@ -61,6 +61,12 @@ export const pdfCommand: CommandDef = {
       name: 'author',
       value: 'name',
       description: 'apply: author of the notes, markup and replies the ops add (default "AI")',
+    },
+    {
+      name: 'region',
+      value: 'XX',
+      description:
+        "apply: write {date} and {time} as this region does, e.g. DE (default: the computer's)",
     },
   ],
   run: (args, ctx) => import('./pdf-run').then((m) => m.run(args, ctx)),

@@ -133,6 +133,40 @@ describe('text layers', () => {
     expect(textBoxOf(layer)[1]).toBeLessThan(flat[1])
   })
 
+  it('a turned text is warped along its own axes, as Photoshop does', async () => {
+    const drawn = async (turned: boolean) => {
+      const doc = new PictureDoc(60, 60, solid(60, 60, [255, 255, 255, 255]))
+      await commitText(context(doc), { ...spec('Hello', 12, 24), size: 6 })
+      const layer = doc.layers[1]!
+      // a quarter clockwise about the picture's middle
+      if (turned) layer.text!.transform = [0, 1, -1, 0, 60, 0]
+      await rewarpText(doc, layer, { style: 'arc', bend: 100, h: 0, v: 0 })
+      return (x: number, y: number) => alpha(doc, 1, x, y) > 127
+    }
+    const [level, turned] = [await drawn(false), await drawn(true)]
+    let inked = 0
+    let differ = 0
+    for (let y = 0; y < 60; y++)
+      for (let x = 0; x < 60; x++) {
+        if (level(x, y)) inked++
+        if (level(x, y) !== turned(59 - y, x)) differ++
+      }
+    expect(inked).toBeGreaterThan(150)
+    expect(differ).toBeLessThan(5)
+  })
+
+  it('a warped text partly off the canvas keeps its envelope', async () => {
+    const warp = { style: 'arc' as const, bend: 100, h: 0, v: 0 }
+    const at = async (x: number) => {
+      const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+      await commitText(context(doc), { ...spec('Hello', x, 12), size: 6, warp })
+      return (px: number, py: number) => alpha(doc, 1, px, py)
+    }
+    const [whole, cut] = [await at(4), await at(-10)]
+    for (let y = 0; y < 30; y++)
+      for (let x = 0; x < 26; x++) expect(cut(x, y), `${x}, ${y}`).toBe(whole(x + 14, y))
+  })
+
   it('a moved text reopens where it is now', async () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     await commitText(context(doc), spec('Hi'))

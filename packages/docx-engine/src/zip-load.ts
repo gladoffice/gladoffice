@@ -12,6 +12,7 @@ import {
   needsOoxmlNormalization,
   normalizeOoxmlXml,
 } from './ooxml-normalize'
+import { keepWholeLists } from './glad/cut-lists'
 
 // Re-exported for the engine's public API (index.ts) and the CLI's pre-open
 // check: the implementations live in @gladoffice/zip-gate so the pptx engine
@@ -141,5 +142,6 @@ export async function loadDocxZip(bytes: Uint8Array): Promise<JSZip> {
   const zip = await JSZip.loadAsync(prepared)
   assertZipWithinLimits(zip)
   await normalizeOoxmlParts(zip)
+  await keepWholeLists(zip)
   return zip
 }

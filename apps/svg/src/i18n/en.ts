@@ -410,6 +410,8 @@ export const en = {
   'export.copyFailed': 'Unable to copy.',
   'export.saved': 'Saved as {name}.',
   'export.saveFailed': 'Unable to save the file.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'Untitled SVG',
   'export.animationNeeded': 'Add animation to export video or GIF.',
   'export.preparing': 'Preparing…',

@@ -6,7 +6,20 @@
 import type { ShapeGeometry, ShapeSource } from '../shape/model'
 import type { Affine } from '../text/affine'
 import type { TextSource } from '../text/commit'
+import type { PenPath } from '../tools/pen/path'
 import type { Point } from '../transform'
+
+const scaledPoint = ([x, y]: Point, k: number): Point => [x * k, y * k]
+const scaledPath = (path: PenPath, k: number): PenPath => ({
+  closed: path.closed,
+  anchors: path.anchors.map((a) => ({
+    ...a,
+    x: a.x * k,
+    y: a.y * k,
+    in: a.in && scaledPoint(a.in, k),
+    out: a.out && scaledPoint(a.out, k),
+  })),
+})
 
 /** the Text options' lengths in px (src/text/extra.ts): the stroke, the shadow's offset and blur */
 const EXTRA_PX = ['strokeWidth', 'shadowX', 'shadowY', 'shadowBlur'] as const
@@ -32,6 +45,12 @@ export function scaleSource(source: TextSource, k: number): TextSource {
       y: spec.y * k,
       size: size(spec.size),
       box: { ...spec.box, extra },
+      ...(spec.frame
+        ? { frame: { width: spec.frame.width * k, height: spec.frame.height * k } }
+        : {}),
+      ...(spec.path
+        ? { path: { path: scaledPath(spec.path.path, k), offset: spec.path.offset * k } }
+        : {}),
       ...(spec.runs
         ? {
             runs: spec.runs.map((r) => ({
@@ -53,23 +72,13 @@ export function scaleSource(source: TextSource, k: number): TextSource {
 /** a shape source scaled with its picture: its geometry, a corner's radius, a line's and the stroke's width */
 export function scaleShape(source: ShapeSource, k: number): ShapeSource {
   const g = source.geometry
-  const at = ([x, y]: Point): Point => [x * k, y * k]
   const geometry: ShapeGeometry =
     g.kind === 'line' || g.kind === 'arrow'
-      ? { ...g, from: at(g.from), to: at(g.to), width: g.width * k }
+      ? { ...g, from: scaledPoint(g.from, k), to: scaledPoint(g.to, k), width: g.width * k }
       : g.kind === 'path'
         ? {
             kind: 'path',
-            paths: g.paths.map((path) => ({
-              closed: path.closed,
-              anchors: path.anchors.map((a) => ({
-                ...a,
-                x: a.x * k,
-                y: a.y * k,
-                in: a.in && at(a.in),
-                out: a.out && at(a.out),
-              })),
-            })),
+            paths: g.paths.map((path) => scaledPath(path, k)),
           }
         : {
             ...g,

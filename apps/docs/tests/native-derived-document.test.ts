@@ -10,6 +10,7 @@ import { deleteColumn } from '@tiptap/pm/tables'
 import JSZip from 'jszip'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { createMarkdownCommands } from '../src/renderer/markdown-commands'
 import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
@@ -424,9 +425,7 @@ it('a Word recovery copy, unchecked by the field guard, is marked to save as a n
   expect((await view.handle.save()).saveAsFirst).toBeUndefined()
 })
 
-it('a formula column deleted in the editor: Save refuses, the recovery copy keeps the edit', async () => {
-  // the edit the field guard refuses goes through the mounted editor, so the recovery capture
-  // must reach the writer as one (Codex review of fix/recovery-guard-saveas r2, P3)
+it('a formula column deleted in the editor saves without its formula, in the file and the recovery copy', async () => {
   const run = (text: string) => `<w:r><w:t xml:space="preserve">${text}</w:t></w:r>`
   const field = (instr: string, result: string) =>
     `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${instr} </w:instrText></w:r>` +
@@ -456,12 +455,11 @@ it('a formula column deleted in the editor: Save refuses, the recovery copy keep
     editor.commands.setTextSelection(at)
     deleteColumn(editor.state, editor.view.dispatch)
   })
-  await expect(view.handle.save()).rejects.toThrow(/Saving would lose a field/)
-  const copy = await view.handle.save({ background: true })
-  expect(copy.saveAsFirst).toBe(true)
-  const written = await documentXml(copy)
-  expect(written).not.toMatch(/=SUM\(ABOVE\)/)
-  expect(written).toMatch(/DATE/)
+  for (const options of [undefined, { background: true }]) {
+    const written = await documentXml(await view.handle.save(options))
+    expect(written).not.toMatch(/=SUM\(ABOVE\)/)
+    expect(written).toMatch(/DATE/)
+  }
 })
 
 it('a Markdown undo back to the opened text reports a revision', async () => {
@@ -644,6 +642,6 @@ it.each(['list.md', 'list.txt', 'list.html'])(
     const view = await open({ file: { ...file, bytes: Uint8Array.of(...file.bytes, 0xe9) } })
     await ready(view)
     expect(view.ctx.onSaveAsFirst).toHaveBeenCalledOnce()
-    expect(bridge()!.getStatus()).toContain('invalid-bytes')
+    expect(bridge()!.getStatus()).toContain(translate('en', 'appFormatNoteBytes'))
   },
 )

@@ -9,6 +9,7 @@ import { serializeRangeToHtml } from '@gladoffice/docs-core/ai/protocol/serializ
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
 import {
   collectFields,
+  fieldMarks,
   fieldRangeAt,
   setFieldInstr,
 } from '@gladoffice/docs-core/editor/field-codes'
@@ -191,6 +192,56 @@ describe('an edit at a field without a result', () => {
       expect(textOf(xml)).toBe(`${target}See ${target}`)
     },
   )
+})
+
+describe('a result put into a field without one', () => {
+  const look = '<w:rPr><w:b/><w:color w:val="C00000"/><w:sz w:val="40"/></w:rPr>'
+  const styled = field('REF Total').replaceAll('<w:r>', `<w:r>${look}`)
+  const italic = '<w:r><w:rPr><w:i/></w:rPr><w:t xml:space="preserve">See </w:t></w:r>'
+  const target = `<w:bookmarkStart w:id="1" w:name="Total"/>${run('Sum')}<w:bookmarkEnd w:id="1"/>`
+  const resultOf = (xml: string) =>
+    /<w:r>(?:(?!<w:r>).)*<w:t[^>]*>Sum<\/w:t><\/w:r>(?=<w:r>)/.exec(xml)![0]
+  const updates: [string, (e: Editor) => void][] = [
+    ['updateFields', (e) => void executeOps(e, [{ op: 'updateFields', scope: 'REF' }])],
+    [
+      'the marks Update Field gives it',
+      (e) => {
+        const at = emptyAt(e)
+        const marks = [...fieldMarks(e.state.doc.nodeAt(at)!)]
+        e.view.dispatch(e.state.tr.replaceWith(at, at + 1, e.schema.text('Sum', marks)))
+      },
+    ],
+  ]
+  it.each(updates)('has the format of the code: %s', async (_name, update) => {
+    const { xml } = saved(await editAndSave(p(target) + p(italic + styled + run('.')), update))
+    const result = resultOf(xml.slice(xml.indexOf('See ')))
+    expect(result).toContain('<w:b/>')
+    expect(result).toContain('w:val="C00000"')
+    expect(result).toContain('<w:sz w:val="40"/>')
+    expect(result).not.toContain('<w:i/>')
+  })
+
+  it('has also what was given to the whole paragraph before', async () => {
+    const { xml } = saved(
+      await editAndSave(p(target) + p(italic + styled + run('.')), (e) => {
+        e.chain().selectAll().setMark('strike').run()
+        updates[0]![1](e)
+      }),
+    )
+    const result = resultOf(xml.slice(xml.indexOf('See ')))
+    expect(result).toContain('<w:b/>')
+    expect(result).toContain('<w:strike/>')
+  })
+
+  it('the code and its paragraph stay as they were read until then', async () => {
+    const body = p(italic + styled + run('.'))
+    expect(saved(await editAndSave(body, () => {})).xml).toContain(body)
+    const { xml } = saved(await editAndSave(body, (e) => type(e, '!', after(e, 'See '))))
+    expect(xml).toContain(styled)
+    await editAndSave(body, (e) => {
+      expect(serializeRangeToHtml(e, 0, 1)).not.toMatch(/<(?:strong|b)>\s*<\/|Total/)
+    })
+  })
 })
 
 it('its code can be shown, edited and given a result, and the page number of a PAGEREF is drawn', async () => {

@@ -118,5 +118,13 @@ export function humInsertOps(doc: MusicDoc, bars: NoteEvent[][], target: HumTarg
       note: 1,
       clip: { format: CLIP_FORMAT, version: CLIP_VERSION, kind: 'notes', events },
     },
+    {
+      op: 'respellNotes',
+      section: target.section,
+      bar: start,
+      toBar: Math.min(next - 1, section.bars.length + more),
+      track: target.track,
+      voice: 1,
+    },
   ]
 }

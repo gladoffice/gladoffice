@@ -62,6 +62,11 @@ export const en = {
   scoreLabel: 'Score of {title}',
   loadingScore: 'Loading the score…',
   scoreView: 'Score view',
+  pianoRoll: 'Piano roll',
+  pianoRollTooltip: 'Show the notes on a time grid instead of staves',
+  trackCurves: 'Volume and pan over time',
+  pianoRollHint:
+    'Double-click to write a note. Drag a note to move it, or its end to change its length.',
   showAccompaniment: 'Accompaniment',
   showAccompanimentTooltip:
     'Show or hide the accompaniment tracks generated from the chord symbols',
@@ -274,6 +279,12 @@ export const en = {
   style_disco: 'Disco',
   style_bossa: 'Bossa nova',
   style_waltz: 'Waltz',
+  style_latin: 'Latin',
+  style_funk: 'Funk',
+  style_reggae: 'Reggae',
+  style_country: 'Country',
+  style_ballad68: '6/8 ballad',
+  style_fiveFour: '5/4 groove',
   style_none: 'No accompaniment',
   // the new-song card's heading (docs/spec/music/editor.md, New song)
   newSong: 'New song',
@@ -340,6 +351,18 @@ export const en = {
   // on-screen piano
   pianoKeyboard: 'Piano keyboard',
   pianoKeyboardTooltip: 'Show or hide the piano keyboard: click a key to write that note',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
+  recordTake: 'Record',
+  recordTakeTooltip: 'Play along on the MIDI keyboard and write what you play',
+  recordGrid: 'Snap to',
+  takeSkipped: '{count} notes were left out: a tuplet is in the way.',
+  recordingLocks: 'Stop recording to edit the song.',
+  practiceSpeed: 'Practice speed',
+  practiceSpeedTooltip:
+    'Practice speed: play slower at the same pitch. The song and its exports keep their tempo.',
   // transpose
   transpose: 'Transpose',
   transposeTooltip: 'Transpose the whole song or the selection',
@@ -618,6 +641,7 @@ export const en = {
   issuesList: 'Issues',
   shortcutsHelp: 'Keyboard shortcuts',
   searchCommands: 'Search commands',
+  respellNotes: 'Respell accidentals',
   pasteAsNewBars: 'Paste as new bars',
   pasteNothing: 'Copy notes or bars first, then paste them.',
   // owner decision #5, 2026-11-14 (docs/spec/music.md, Song settings; Tracks › Clef)
@@ -629,6 +653,8 @@ export const en = {
   endingInvalid: 'Write the passes as numbers, such as 1 or 1, 2.',
   clef: 'Clef',
   clefAuto: 'Automatic',
+  writtenFor: 'Written for',
+  asItSounds: 'As it sounds',
   clef_treble: 'Treble clef',
   clef_bass: 'Bass clef',
   clef_alto: 'Alto clef',

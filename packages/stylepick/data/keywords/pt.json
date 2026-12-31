@@ -17228,6 +17228,159 @@
         "tecelagem de miçangas em grade densa"
       ],
       "extra": []
+    },
+    "silent-film": {
+      "tr": [
+        "intertítulo ornamentado",
+        "fotograma tingido de sépia",
+        "tingimento azul para cenas noturnas",
+        "plano em íris",
+        "vinheta circular preta",
+        "riscos verticais na película",
+        "poeira e cintilação",
+        "cinzas de filme ortocromático",
+        "cinema dos anos 1910",
+        "cinema dos anos 1920",
+        "letras brancas em cartela preta",
+        "cantos arredondados no quadro",
+        "câmera fixa de palco",
+        "filme rodado a manivela",
+        "palácio do cinema"
+      ],
+      "extra": []
+    },
+    "inflatable-3d": {
+      "tr": [
+        "vinil cheio de ar",
+        "emendas soldadas",
+        "dobras franzidas",
+        "válvula de ar",
+        "tipografia inflável",
+        "visual de brinquedo de piscina",
+        "letras almofadadas metalizadas",
+        "reflexos em plástico brilhante",
+        "formas estufadas",
+        "objetos infláveis",
+        "palavra volumosa e arredondada",
+        "película plástica esticada",
+        "sombra de contato suave",
+        "efeito 3D estufado"
+      ],
+      "extra": []
+    },
+    "embroidered-frieze": {
+      "tr": [
+        "faixa longa de linho",
+        "contorno em ponto de haste",
+        "preenchimento em ponto de Bayeux",
+        "figuras planas de perfil",
+        "barra com pares de animais",
+        "barra com traços diagonais",
+        "legendas bordadas em maiúsculas",
+        "lã tingida com corantes vegetais",
+        "bordado do século XI",
+        "história da esquerda para a direita",
+        "fundo de linho aparente",
+        "faixa ilustrada medieval",
+        "árvores estilizadas entrelaçadas",
+        "crônica bordada"
+      ],
+      "extra": []
+    },
+    "pencil-test": {
+      "tr": [
+        "papel de animação perfurado",
+        "furos de registro",
+        "números de quadro circulados",
+        "linhas de construção em azul",
+        "correções a lápis vermelho",
+        "sobreposição em pele de cebola",
+        "traço de esboço a lápis",
+        "animação desenhada à mão",
+        "desenhos intermediários",
+        "folhas na mesa de luz",
+        "marcas de timing",
+        "contorno trêmulo",
+        "desenho a traço inacabado",
+        "mesa de animador"
+      ],
+      "extra": []
+    },
+    "knolling": {
+      "tr": [
+        "objetos em ângulo reto",
+        "disposição em paralelo",
+        "espaçamento uniforme",
+        "vista zenital",
+        "peças dispostas lado a lado",
+        "ferramentas em grade",
+        "conteúdo de um kit",
+        "foto dos itens da bagagem",
+        "luz uniforme sem sombras",
+        "objetos organizados",
+        "ingredientes enfileirados",
+        "peças desmontadas",
+        "foto de produto vista de cima",
+        "superfície fosca de uma cor só"
+      ],
+      "extra": []
+    },
+    "gyotaku": {
+      "tr": [
+        "impressão de peixe a tinta",
+        "textura de escamas",
+        "raios das nadadeiras",
+        "olho pintado a pincel",
+        "papel washi fino",
+        "fricção manual",
+        "pequeno selo vermelho",
+        "letras traçadas a pincel",
+        "tinta cinza e preta",
+        "textura de tinta com falhas",
+        "registro de pesca",
+        "folha quase vazia",
+        "impressão japonesa de espécimes",
+        "gravura para restaurante de peixe"
+      ],
+      "extra": []
+    },
+    "microscopy": {
+      "tr": [
+        "campo de visão circular",
+        "corantes fluorescentes",
+        "células luminosas em fundo preto",
+        "corte de tecido corado",
+        "coloração rosa e violeta",
+        "paredes celulares e núcleos",
+        "diatomáceas",
+        "cristais sob luz polarizada",
+        "barra de escala",
+        "linhas de chamada finas",
+        "corte óptico fino",
+        "desfoque suave em profundidade",
+        "biologia celular",
+        "imagem de lâmina de laboratório"
+      ],
+      "extra": []
+    },
+    "ink-in-water": {
+      "tr": [
+        "nuvem de tinta se abrindo",
+        "plumas sedosas",
+        "véus translúcidos em dobras",
+        "rastros de filamentos finos",
+        "tinta colorida em tanque",
+        "movimento lento congelado",
+        "fundo branco puro",
+        "fundo preto intenso",
+        "índigo e magenta",
+        "cor que parece flutuar",
+        "plumas com topos enrolados",
+        "foto de fluidos em movimento",
+        "formas líquidas abstratas",
+        "núcleo denso e aveludado"
+      ],
+      "extra": []
     }
   }
 }

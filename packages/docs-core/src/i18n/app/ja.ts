@@ -548,6 +548,7 @@ export const ja = {
   appFormatNoteScripts: 'マクロとスクリプトが削除されました',
   appFormatNoteHidden: '非表示だったテキストが表示される場合があります',
   appFormatNoteFailed: 'ファイルを変換できませんでした',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'この形式にはドキュメントコンバーターが必要ですが、このビルドでは利用できません。',
   appDocsConverterDownload: 'ドキュメントコンバーターをダウンロードしています… {percent}',

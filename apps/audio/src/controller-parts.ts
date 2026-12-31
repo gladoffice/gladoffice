@@ -8,11 +8,12 @@ import {
   type Channels,
   type Track,
 } from '@gladoffice/audio-core'
+import { isScore } from '@gladoffice/audio-core/score-bytes'
 import type { Spoken } from '@gladoffice/audio-core/ops'
 
 /** The track plays as recorded: from 0, whole or cut into clips that adjoin, nothing set on it. */
 export function asRecorded(track: Track): boolean {
-  if (track.mute || track.volume !== 1 || track.pan || track.ducking) return false
+  if (track.mute || track.volume !== 1 || track.pan || track.ducking || track.curves) return false
   let end = 0
   return [...track.clips]
     .sort((a, b) => a.at - b.at)
@@ -96,6 +97,12 @@ export interface Selection {
   start: number
   end: number
 }
+
+/** the score whose clip is at the cursor, the upper one where clips overlap */
+export const scoreAt = (doc: AudioDoc, { track, start }: Selection): Channels | undefined =>
+  [...(doc.tracks.find((t) => t.id === track)?.clips ?? [])]
+    .reverse()
+    .find((c) => c.at <= start && start < c.at + c.length && isScore(c.source))?.source
 
 /** seconds of a preview */
 export const PREVIEW = 10

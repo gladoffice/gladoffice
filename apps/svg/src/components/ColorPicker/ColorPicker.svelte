@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { on } from 'svelte/events'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
 
@@ -51,6 +51,7 @@
     several = false,
     command,
     onChange,
+    onOpen,
   }: {
     paint: Paint
     label: string
@@ -72,6 +73,8 @@
     /** the selected layers' paints differ: shown as Mixed, with no colour to edit */
     mixed?: boolean
     onChange(paint: Paint, mergeKey: string): void
+    /** told as the popover opens, and as it closes or goes with its panel */
+    onOpen?(open: boolean): void
   } = $props()
 
   let open = $state(false)
@@ -117,6 +120,12 @@
     if (!open) return
     return onPressOutside(() => root, close, { capture: false })
   })
+  $effect(() => {
+    if (!open || !onOpen) return
+    const tell = onOpen
+    untrack(() => tell(true))
+    return () => tell(false)
+  })
 
   // The popover stays inside the window and the panel (docs/spec/svg-editor.md, Colour
   // picker): measured once it is in the page, before the browser paints it.
@@ -142,13 +151,27 @@
   // Escape closes the picker only: the editor's Escape (clear the selection) never sees it.
   $effect(() => {
     if (!open || !root) return
-    return on(root, 'keydown', (event) => {
-      if (event.key !== 'Escape') return
+    const closeOnEscape = (event: Event) => {
+      if ((event as KeyboardEvent).key !== 'Escape') return
       event.preventDefault()
       event.stopPropagation()
       close()
       trigger?.focus()
-    })
+    }
+    const offRoot = on(root, 'keydown', closeOnEscape)
+    // a drag of the gradient's handles leaves the focus on the canvas and the picker open
+    const offEditor = on(
+      editor.keyTarget,
+      'keydown',
+      (event) => {
+        if (!root!.contains(event.target as Node)) closeOnEscape(event)
+      },
+      { capture: true },
+    )
+    return () => {
+      offRoot()
+      offEditor()
+    }
   })
 
   /** Closes the popover; a number typed in it is sent first (a removed field gets no blur in Firefox). */
@@ -195,7 +218,7 @@
           isGradient(paint) && paint.stops[0] ? stopColor(paint.stops[0]) : activeColor,
         ),
       })
-    if (kind === 'linear-gradient') emit(defaultGradient(colorString))
+    if (kind === 'linear-gradient') emit(defaultGradient(colorString, box))
     if (kind === 'radial-gradient') emit(defaultRadialGradient(colorString, box))
   }
 </script>

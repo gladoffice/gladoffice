@@ -12,8 +12,8 @@
  */
 import { cutText } from '@gladoffice/platform/cut-text'
 import {
-  isSpdxExpression,
   readMetadata,
+  rightsIn,
   splitKeywords,
   splitNames,
   writableText,
@@ -172,8 +172,7 @@ function toMeta(found: Found, kind: Kind, lost: string[] = []): ProjectMeta {
       const text = cutText(value, LIMITS.text)
       if (again(id, own[field], text)) own[field] = text
     } else if (field === 'rights') {
-      if (again(id, raw.license ?? raw.licenseText, value))
-        raw[isSpdxExpression(value) ? 'license' : 'licenseText'] = value
+      if (again(id, raw.license ?? raw.licenseText, value)) Object.assign(raw, rightsIn(value))
     } else {
       const read = field === 'keywords' ? splitKeywords(value) : value
       if (again(id, raw[field], read)) raw[field] = read
@@ -222,6 +221,8 @@ export function groupValue(meta: ProjectMeta, fields: readonly Field[]): string 
     }
     return [...roles].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
   }
+  // a file has one text for the rights, whichever field it is in ours
+  if (fields.includes('license')) return JSON.stringify(meta.license ?? meta.licenseText)
   return JSON.stringify(
     fields.map((field) => (field === 'authors' ? byRole(meta.authors) : meta[field])),
   )

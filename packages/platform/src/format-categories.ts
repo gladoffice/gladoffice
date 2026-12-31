@@ -21,7 +21,7 @@ export const CATEGORY_FORMATS: Readonly<Record<string, readonly string[]>> = Obj
       'jpg png heic webp gif avif tiff bmp psd ico raw jxl tga dng cr2 cr3 nef arw orf rw2 raf apng gladimage',
     vector: 'svg glad ai eps dxf vsdx vsd pub',
     audio: 'mp3 wav flac ogg opus m4a aac gladaudio',
-    music: 'gladmusic musicxml mid mxl abc',
+    music: 'gladmusic musicxml mid mxl mscz abc',
     video: 'mp4 webm mov mkv avi m4v lottie',
     ebook: 'epub azw3 mobi fb2 cbz cbr fbz',
     archive: 'zip 7z tar rar gz bz2 xz',

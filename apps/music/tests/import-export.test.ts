@@ -151,7 +151,7 @@ it('music imports notation into a new gladmusic tab and shows its report', async
   // the importing step paints first (Editor wiring)
   await settle(() => expect(app.context.openNew).toHaveBeenCalledOnce())
   expect(app.context.platform.files.open).toHaveBeenCalledWith({
-    accept: ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc'],
+    accept: ['.musicxml', '.xml', '.mxl', '.mscz', '.mscx', '.mid', '.midi', '.abc'],
     record: false,
   })
   expect(converters.importMusicXml).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]), {
@@ -171,7 +171,7 @@ it('music imports notation into a new gladmusic tab and shows its report', async
   expect(text).toContain('Piano 2: pan -0.10, level 0.0 dB, reverb 0.30')
 })
 
-it.each(['musicxml', 'mxl', 'mid', 'midi', 'abc'])(
+it.each(['musicxml', 'mxl', 'mscz', 'mscx', 'mid', 'midi', 'abc'])(
   'music direct imports save gladmusic under the source basename with a fresh id',
   async (extension) => {
     converters.importMusicXml.mockResolvedValue({ doc: score(), report: [], mix: [] })

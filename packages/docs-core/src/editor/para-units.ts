@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { ParaFormat, ParsedDoc } from '@gladoffice/docx-engine'
-import { typedNumber } from '@gladoffice/platform/digits'
-import { unitOf } from '@gladoffice/ui/units'
 
 // docs/spec/docs-format-dialogs-ui.md, Indents in characters, spacing in lines
 
@@ -18,20 +16,7 @@ const SIDES_OF = {
   spaceAfter: ['after'],
 } as const
 export type LengthKey = keyof typeof SIDES_OF
-type CharLine = { chars: number } | { lines: number }
-
-/** the most characters or lines a side takes, as the Paragraph dialog's fields do */
-const MOST = 100 * 100
-
-/** "2ch" or the CJK word -> { chars: 200 }, "1line" or the CJK word -> { lines: 100 }; anything else, or more than 100 of them, undefined */
-export function parseCharLine(value: unknown): CharLine | undefined {
-  const typed = typeof value === 'string' ? typedNumber(value) : null
-  if (!typed) return undefined
-  const hundredths = Math.round(typed.value * 100)
-  if (Math.abs(hundredths) > MOST) return undefined
-  const unit = unitOf(typed.rest)
-  return unit === 'ch' ? { chars: hundredths } : unit === 'line' ? { lines: hundredths } : undefined
-}
+export type CharLine = { chars: number } | { lines: number }
 
 /** what one character and one line are where the paragraph sits (the parser's rules) */
 export interface UnitScale {

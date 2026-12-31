@@ -26,6 +26,7 @@ it('conversion notes tell each loss once, in plain words', () => {
   expect(notes('html-subscript-superscript-flattened', 'plain-text-formatting')).toBe(
     'some formatting was left out',
   )
+  expect(notes('invalid-bytes')).toBe('some bytes are not readable text and show as \uFFFD')
   expect(notes('invalid-encoding', 'conversion-failed')).toBe('the file could not be converted')
 })
 

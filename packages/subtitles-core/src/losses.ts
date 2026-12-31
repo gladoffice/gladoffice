@@ -67,10 +67,14 @@ export function documentLosses(doc: SubtitleDoc): Set<Loss> {
   return lost
 }
 
-/** what the document's own format cannot hold of its cues: an LRC line is one line with a start */
+/**
+ * What the document's own format cannot hold of its cues: an LRC line is one line with a start,
+ * and a stamp without text is the end of the line before it.
+ */
 export function ownLosses(doc: SubtitleDoc): Loss[] {
   if (doc.format !== 'lrc') return []
   const lost: Loss[] = []
+  if (doc.cues.some((cue) => !cue.text.trim())) lost.push('emptyCues')
   if (doc.cues.some((cue) => cue.text.includes('\n'))) lost.push('lineBreaks')
   // lines of one start end together there
   const overlap = ({ start, end }: { start: number; end: number }, i: number) => {

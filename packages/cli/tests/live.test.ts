@@ -67,7 +67,7 @@ describe('gladoffice live', () => {
     const newer = packPackage(
       new Map([
         ['mimetype', new TextEncoder().encode('application/vnd.gladoffice.audio+zip')],
-        ['project.json', new TextEncoder().encode('{"format":"gladaudio","schema":1,"minor":3}')],
+        ['project.json', new TextEncoder().encode('{"format":"gladaudio","schema":1,"minor":4}')],
       ]),
     )
     writeFileSync(out, newer)

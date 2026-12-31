@@ -245,14 +245,14 @@ describe('the .gladaudio project', () => {
   it('a newer minor opens read-only and ignores what it does not know; a newer major is refused as newer_format', async () => {
     const entries = await writeProject(twoTracks(), INFO)
     const newer = editJson(entries, (j) => {
-      j.minor = 3
+      j.minor = 4
       j.tempo = 120
       ;(j.tracks as Record<string, unknown>[])[0]!.effects = [{ id: 'eq' }]
     })
     const pkg = await readProject(newer)
     expect(pkg.newer).toBe(true)
     const { info, doc } = await decodeProject(pkg)
-    expect(info.newer).toEqual({ schema: 1, minor: 3 })
+    expect(info.newer).toEqual({ schema: 1, minor: 4 })
     expect(doc.tracks).toHaveLength(2)
     await expect(readProject(editJson(entries, (j) => (j.schema = 2)))).rejects.toMatchObject({
       code: 'newer_format',

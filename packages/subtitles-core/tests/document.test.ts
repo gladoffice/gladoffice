@@ -321,6 +321,22 @@ describe('an edited file', () => {
     expect(() => readDocument('<tt><p begin="1s">', 'ttml')).toThrow(SubtitleReadError)
   })
 
+  it('a TTML file that is not XML says the line', () => {
+    const lineOf = (text: string) => {
+      try {
+        readDocument(text, 'ttml')
+      } catch (error) {
+        return (error as SubtitleReadError).line
+      }
+      return undefined
+    }
+    expect(lineOf(TTML.replace('<p begin="3s" dur="1.5s">', '<p begin="3s dur="1.5s">'))).toBe(
+      TTML.split('\n').findIndex((line) => line.includes('begin="3s"')) + 1,
+    )
+    expect(lineOf('<tt>\r\n<body>\r\n<p begin="1s" end="2s">a</div>\r\n</body></tt>')).toBe(3)
+    expect(lineOf('<tt>\n<body>\n')).toBe(3)
+  })
+
   it('an LRC line ends at the next one or at an empty stamp, and its offset holds', () => {
     const doc = readDocument(LRC, 'lrc')
     expect(times(doc)).toEqual([
@@ -367,6 +383,37 @@ describe('an edited file', () => {
     const losses = (text: string) => convertDocument(readDocument(text, 'srt'), 'lrc').losses
     expect(losses(srt('00:00:02,000'))).toEqual(['overlaps'])
     expect(losses(srt('00:00:04,000'))).toEqual([])
+  })
+
+  it('a cue without text is named as a loss of LRC', () => {
+    const text =
+      '1\n00:00:01,000 --> 00:00:02,000\nA\n\n2\n00:00:03,000 --> 00:00:04,000\n\n3\n00:00:05,000 --> 00:00:06,000\nB\n'
+    expect(convertText(text, 'srt', 'lrc').losses).toEqual(['emptyCues'])
+    const own = readDocument('[00:01.00]A\n[00:03.00]\n', 'lrc')
+    expect(convertDocument(own, 'lrc').losses).toEqual([])
+    expect(convertDocument(edit(own, 1, { text: ' ' }), 'lrc').losses).toEqual(['emptyCues'])
+  })
+
+  it('an LRC offset larger than the first stamps gives no time before 0', () => {
+    const text = '[offset:3000]\n[00:01]A\n[00:02.5]B\n[00:05.00]C\n[00:09.00]\n'
+    const doc = readDocument(text, 'lrc')
+    expect(times(doc)).toEqual([
+      [0, 0, 'A'],
+      [0, 2000, 'B'],
+      [2000, 6000, 'C'],
+    ])
+    expect(writeDocument(doc)).toBe(text)
+    // the words of a line keep its stamp, and so its order
+    expect(writeDocument(edit(doc, 1, { text: 'Title' }))).toBe(text.replace('A', 'Title'))
+    expect(writeDocument(edit(doc, 2, { start: 500 }))).toBe(
+      text.replace('[00:02.5]', '[00:03.50]').replace(']A\n', ']A\n[00:03.00]\n'),
+    )
+    // a gap that is over before the start is kept, in its place
+    for (const gap of [
+      '[offset:3000]\n[00:01]A\n[00:02]\n[00:03]B\n',
+      '[offset:3000]\n[00:01]A\n[00:01]B\n[00:02]\n[00:03]C\n',
+    ])
+      expect(writeDocument(readDocument(gap, 'lrc'))).toBe(gap)
   })
 
   it('empty LRC stamps that end no line stay', () => {

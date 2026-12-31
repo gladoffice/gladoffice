@@ -354,6 +354,9 @@ pub(crate) fn verbatim(absolute: &str) -> String {
     }
 }
 
+#[cfg(windows)]
+pub(crate) use windows_replace::wide;
+
 /// ReplaceFileW (Windows): the replaced file's ACL, attributes and streams are kept.
 #[cfg(windows)]
 mod windows_replace {
@@ -372,7 +375,7 @@ mod windows_replace {
     const FILE_PERSISTENT_ACLS: u32 = 0x0000_0008;
 
     /// the path as a NUL-terminated verbatim (`\\?\`) UTF-16 string
-    fn wide(path: &Path) -> Vec<u16> {
+    pub(crate) fn wide(path: &Path) -> Vec<u16> {
         let absolute = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
         // a path that is not valid Unicode is passed as it is
         let text = match absolute.to_str() {

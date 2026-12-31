@@ -68,7 +68,7 @@ export function fixedLength(value: string | undefined): number {
  * A length such as a `<rect>`'s `rx` or a `stroke-width` in user units, NaN when it is no
  * CSS length: a percentage is of the viewport's width, height or normalised diagonal
  * (`sqrt((w² + h²) / 2)`), as SVG resolves it; a physical or font unit is converted, `em`
- * and `ex` at `fontSize` (the initial 16 px where none is given: a corner radius rarely has one).
+ * and `ex` at `fontSize` (the initial 16 px where none is given).
  */
 export function viewportLength(
   value: string,

@@ -10,18 +10,50 @@ import { debianVersion } from './deb-version.mjs'
 import { LINUX_APP_ID } from './package.mjs'
 import { readNativeNoticeDirectory } from './native-notices.mjs'
 
-function dpkg(args) {
-  const result = spawnSync('dpkg-deb', args, {
+function tool(command, args, timeout = 30000) {
+  const result = spawnSync(command, args, {
     encoding: 'utf8',
-    timeout: 30000,
+    timeout,
     maxBuffer: 1024 * 1024,
   })
   if (result.error || result.status !== 0)
     throw new Error(
-      result.error?.message || result.stderr?.trim() || `dpkg-deb exited ${result.status}`,
+      result.error?.message || result.stderr?.trim() || `${command} exited ${result.status}`,
     )
   return result.stdout.trim()
 }
+
+/** How each package format answers for itself and is unpacked, never installed. */
+const FORMATS = {
+  deb: {
+    field: (path, name) => tool('dpkg-deb', ['--field', path, name]),
+    extract: (path, directory) => tool('dpkg-deb', ['--extract', path, directory]),
+  },
+  rpm: {
+    field: (path, name) =>
+      tool('rpm', [
+        '-qp',
+        '--nosignature',
+        '--qf',
+        { Package: '%{NAME}', Version: '%{VERSION}', Architecture: '%{ARCH}' }[name],
+        path,
+      ]),
+    extract: (path, directory) =>
+      tool(
+        'bash',
+        [
+          '-c',
+          'set -o pipefail; rpm2cpio "$1" | cpio --quiet -idm --no-absolute-filenames -D "$2"',
+          'extract',
+          path,
+          directory,
+        ],
+        300000,
+      ),
+  },
+}
+/** rpm's names of Debian's architectures */
+const RPM_ARCHITECTURES = { amd64: 'x86_64', arm64: 'aarch64' }
 
 function desktopFiles(directory) {
   try {
@@ -49,7 +81,7 @@ function desktopEntry(text) {
 const desktop = fileURLToPath(new URL('..', import.meta.url))
 const readJson = (path) => JSON.parse(readFileSync(join(desktop, path), 'utf8'))
 
-/** What the .deb must say and carry, from the Electron build's own configuration. */
+/** What the .deb and the .rpm must say and carry, from the Electron build's own configuration. */
 export function packageSources() {
   const builder = readJson('electron-builder.json')
   return {
@@ -219,27 +251,31 @@ export function verifyDeb(
 ) {
   if (!architecture) throw new Error('Specify an expected Debian architecture for this host')
   const path = resolve(artifact)
+  const isRpm = path.endsWith('.rpm')
+  const format = isRpm ? FORMATS.rpm : FORMATS.deb
   const checks = []
   const check = (id, ok, detail) => checks.push({ id, ok: Boolean(ok), detail })
   const metadata = Object.fromEntries(
-    ['Package', 'Version', 'Architecture'].map((field) => [field, dpkg(['--field', path, field])]),
+    ['Package', 'Version', 'Architecture'].map((field) => [field, format.field(path, field)]),
   )
   check('package', metadata.Package === 'gladoffice', metadata.Package)
-  // the package carries Debian's form of the app's version (deb-version.mjs)
+  // the package carries Debian's form of the app's version (deb-version.mjs), which rpm orders
+  // the same way
   check(
     'version',
     metadata.Version === debianVersion(config.version),
     `${metadata.Version}; expected ${debianVersion(config.version)}`,
   )
+  const packaged = isRpm ? RPM_ARCHITECTURES[architecture] : architecture
   check(
     'architecture',
-    metadata.Architecture === architecture,
-    `${metadata.Architecture}; expected ${architecture}`,
+    metadata.Architecture === packaged,
+    `${metadata.Architecture}; expected ${packaged}`,
   )
   let payload
   const directory = mkdtempSync(join(tmpdir(), 'gladoffice-deb-inspect-'))
   try {
-    dpkg(['--extract', path, directory])
+    format.extract(path, directory)
     payload = inspectPayload(directory, licensesDirectory, check)
     payload.nativeLicenses = inspectNativePayload(
       directory,
@@ -324,7 +360,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     })
     if (positionals.length !== 1 || !values['native-licenses'])
       throw new Error(
-        'Usage: node apps/desktop/scripts/verify-deb.mjs <gladoffice.deb> --native-licenses <package.mjs stage/resources/licenses> [--licenses <web build licenses>]',
+        'Usage: node apps/desktop/scripts/verify-deb.mjs <gladoffice.deb | gladoffice.rpm> --native-licenses <package.mjs stage/resources/licenses> [--licenses <web build licenses>]',
       )
     const report = verifyDeb(positionals[0], {
       nativeLicensesDirectory: values['native-licenses'],

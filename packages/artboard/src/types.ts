@@ -401,7 +401,7 @@ export interface ElementAnimation {
   sound?: EffectSound
   /**
    * the PowerPoint preset it came from, `class:id:subtype` (docs/spec/pptx-mapping.md,
-   * Animation presets): written back while the effect is still the one it plays as
+   * Animation presets): written back while the effect is still the one it plays as; `#`: the file's own
    */
   pptxPreset?: string
 }

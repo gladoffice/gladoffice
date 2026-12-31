@@ -140,9 +140,13 @@ it('a file that does not read well says so, and reads again in the encoding chos
   const picker = () => one<HTMLButtonElement>('[data-command="status.encoding"]')
   picker().click()
   flushSync()
-  const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((row) =>
-    row.textContent!.includes('Cyrillic'),
-  )!
+  // the list's code loads with the first press (LazySelect)
+  const option = await vi.waitFor(() => {
+    const rows = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+    const row = rows.find((each) => each.textContent!.includes('Cyrillic'))
+    expect(row).toBeDefined()
+    return row!
+  })
   option.click()
   await vi.waitFor(() => expect(text().value).toBe('Привет, как дела?'))
   flushSync()
@@ -201,5 +205,12 @@ it('says what it cannot read', async () => {
   close()
   await expect(open(subtitleFile(new Uint8Array([0, 1, 2, 0xff, 0, 0])))).rejects.toThrow(
     'film.srt cannot be read as subtitles.',
+  )
+})
+
+it('a TTML file that is not XML is refused with its line', async () => {
+  const text = '<tt>\n<body>\n<p begin="1s" end="2s">a</div>\n</body>\n</tt>\n'
+  await expect(open(subtitleFile(text, 'film.ttml'))).rejects.toThrow(
+    'film.ttml cannot be read as subtitles: line 3 is not valid XML.',
   )
 })

@@ -8,6 +8,7 @@
  * or length disagree with STREAMINFO, other bytes after the frames, and a cut or damaged
  * file, throw.
  */
+import { flacSpeakers, noteSpeakers } from './speakers'
 
 class Bits {
   /** the byte being read, a plain number (no 32-bit narrowing, so past 256 MiB too) */
@@ -364,8 +365,9 @@ export function readFlac(
   if (!mono) {
     const { info, channels } = decodeFlac(file, limits)
     const scale = 2 ** (info.bits - 1)
+    const sound = channels.map((c) => Float32Array.from(c, (v) => v / scale))
     return {
-      channels: channels.map((c) => Float32Array.from(c, (v) => v / scale)),
+      channels: noteSpeakers(sound, flacSpeakers(file)),
       sampleRate: info.sampleRate,
       bits: info.bits,
     }
