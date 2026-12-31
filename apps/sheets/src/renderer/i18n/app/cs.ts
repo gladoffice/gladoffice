@@ -382,6 +382,8 @@ export const cs = {
   appPictureTooLarge: 'Obrázky větší než 20 MB nejsou podporovány.',
   appPictureBadType: 'Podporovány jsou pouze obrázky PNG, JPEG nebo GIF.',
   appPictureInserted: 'Obrázek vložen — do souboru se zapíše při uložení (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Tabulka potřebuje řádek záhlaví a alespoň jeden datový řádek.',
   appTableTotalsRow: 'Řádek souhrnů tabulky nelze odstranit ani přesunout.',
   appTableMoveAcrossSheets:

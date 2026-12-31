@@ -377,6 +377,8 @@ export const ms = {
   appPictureTooLarge: 'Imej melebihi 20MB tidak disokong.',
   appPictureBadType: 'Hanya imej PNG, JPEG atau GIF disokong.',
   appPictureInserted: 'Imej disisipkan — ditulis ke dalam fail semasa disimpan (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Jadual memerlukan baris pengepala serta sekurang-kurangnya satu baris data.',
   appTableTotalsRow: 'Baris jumlah dalam jadual tidak boleh dipadam atau dipindahkan.',
   appTableMoveAcrossSheets:

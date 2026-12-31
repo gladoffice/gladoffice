@@ -401,6 +401,8 @@ export const nl = {
   appPictureBadType: 'Alleen PNG-, JPEG- of GIF-afbeeldingen worden ondersteund.',
   appPictureInserted:
     'Afbeelding ingevoegd — wordt bij het opslaan in het bestand geschreven (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Een tabel heeft een veldnamenrij plus ten minste één gegevensrij nodig.',
   appTableTotalsRow: 'De totaalrij van een tabel kan niet worden verwijderd of verplaatst.',
   appTableMoveAcrossSheets:

@@ -395,6 +395,8 @@ export const pl = {
   appPictureTooLarge: 'Obrazy większe niż 20 MB nie są obsługiwane.',
   appPictureBadType: 'Obsługiwane są tylko obrazy PNG, JPEG lub GIF.',
   appPictureInserted: 'Wstawiono obraz — zostanie zapisany w pliku przy zapisywaniu (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Tabela wymaga wiersza nagłówka i co najmniej jednego wiersza danych.',
   appTableTotalsRow: 'Nie można usunąć ani przenieść wiersza sumy w tabeli.',
   appTableMoveAcrossSheets:

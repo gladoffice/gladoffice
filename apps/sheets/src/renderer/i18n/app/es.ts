@@ -399,6 +399,8 @@ export const es = {
   appPictureTooLarge: 'No se admiten imágenes de más de 20 MB.',
   appPictureBadType: 'Solo se admiten imágenes PNG, JPEG o GIF.',
   appPictureInserted: 'Imagen insertada — se escribe en el archivo al guardar (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Una tabla necesita una fila de encabezado más al menos una fila de datos.',
   appTableTotalsRow: 'La fila de totales de una tabla no se puede eliminar ni mover.',
   appTableMoveAcrossSheets:

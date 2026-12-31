@@ -350,6 +350,8 @@ export const he = {
   appPictureTooLarge: 'תמונות מעל 20MB אינן נתמכות.',
   appPictureBadType: 'נתמכות רק תמונות PNG,‏ JPEG או GIF.',
   appPictureInserted: 'תמונה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'טבלה דורשת שורת כותרות ולפחות שורת נתונים אחת.',
   appTableTotalsRow: 'לא ניתן למחוק או להזיז את שורת הסיכום של טבלה.',
   appTableMoveAcrossSheets:

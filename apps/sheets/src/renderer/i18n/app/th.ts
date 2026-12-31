@@ -361,6 +361,8 @@ export const th = {
   appPictureTooLarge: 'ไม่รองรับรูปภาพที่ใหญ่กว่า 20MB',
   appPictureBadType: 'รองรับเฉพาะรูปภาพ PNG, JPEG หรือ GIF',
   appPictureInserted: 'แทรกรูปภาพแล้ว — จะเขียนลงไฟล์เมื่อบันทึก (⌘S)',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'ตารางต้องมีแถวหัวเรื่องและข้อมูลอย่างน้อยหนึ่งแถว',
   appTableTotalsRow: 'ไม่สามารถลบหรือย้ายแถวผลรวมของตารางได้',
   appTableMoveAcrossSheets:

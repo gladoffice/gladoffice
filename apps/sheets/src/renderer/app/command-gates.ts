@@ -12,7 +12,12 @@ import {
   type UniverRuntime,
   type LazyWorkbookState,
 } from '../univer-state'
-import { filterAreaFor, structuralFailure, tableOverlapping } from '../sheet-gates'
+import {
+  filterAreaFor,
+  largeSheetFailure,
+  structuralFailure,
+  tableOverlapping,
+} from '../sheet-gates'
 import { bringForCommand, filterModelOf } from '../univer-sync/grid-filters'
 import { lostPivotFields, changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import type { SheetsChrome } from '../../chrome/store.svelte'
@@ -243,6 +248,15 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         } else {
           chrome.openDialog({ kind: 'full-load', tooLarge: isTooLargeToLoad(state) })
         }
+        return
+      }
+      const large =
+        !isFilter && !event.id.endsWith('.split-text-to-columns')
+          ? largeSheetFailure(state, subUnitId ?? '')
+          : null
+      if (large) {
+        event.cancel = true
+        setMessage(t(large.messageKey!))
         return
       }
       // Sorting and range moves read/rewrite model content: partially

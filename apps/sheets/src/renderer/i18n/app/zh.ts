@@ -340,6 +340,8 @@ export const zh = {
   appPictureBadType: '只支持PNG、JPEG或GIF图片。',
   appPictureInserted: '图片已插入——保存时写入文件（⌘S）。',
   // Tables
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: '表格需要一行表头加至少一行数据。',
   appTableTotalsRow: '不能删除或移动表格的汇总行。',
   appTableMoveAcrossSheets: 'Sheets无法将此表格移到其他工作表。请使用“复制”，以保留原表格。',

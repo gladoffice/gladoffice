@@ -398,6 +398,8 @@ export const ja = {
   appPictureBadType: 'PNG、JPEG、GIFの画像のみサポートされています。',
   appPictureInserted: '画像を挿入しました — 保存時にファイルへ書き込まれます（⌘S）。',
   // Tables
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'テーブルにはヘッダー行と少なくとも1行のデータが必要です。',
   appTableTotalsRow: 'テーブルの集計行は削除も移動もできません。',
   appTableMoveAcrossSheets:

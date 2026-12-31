@@ -382,6 +382,8 @@ export const ko = {
   appPictureBadType: 'PNG, JPEG, GIF 이미지만 지원됩니다.',
   appPictureInserted: '이미지를 삽입했습니다 — 저장할 때 파일에 기록됩니다(⌘S).',
   // Tables
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: '표에는 머리글 행과 데이터 행이 하나 이상 필요합니다.',
   appTableTotalsRow: '표의 요약 행은 삭제하거나 이동할 수 없습니다.',
   appTableMoveAcrossSheets:
