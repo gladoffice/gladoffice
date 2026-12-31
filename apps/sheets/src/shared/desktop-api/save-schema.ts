@@ -123,6 +123,15 @@ export const workbookStructuralOpSchema = z.union([
   z
     .object({
       sheetId: z.string().min(1),
+      kind: z.literal('grow'),
+      area: cellAreaSchema,
+      headers: z.number().int().nonnegative(),
+      rows: z.array(z.number().int().positive()).min(1).max(1_048_576),
+    })
+    .strict(),
+  z
+    .object({
+      sheetId: z.string().min(1),
       kind: z.enum(['merge-cells', 'unmerge-cells']),
       range: cellAreaSchema,
     })

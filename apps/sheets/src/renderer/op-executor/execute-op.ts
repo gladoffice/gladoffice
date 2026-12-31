@@ -40,6 +40,7 @@ import { type GoalSeekResult, solveGoalSeek } from '../goal-seek'
 import { themeSchemes } from '../themes'
 import { type StringKey, t } from '../i18n/locale'
 import { cellsCommandId } from '../insert-delete-cells'
+import { ruleMutations } from '../line-moves'
 import {
   ensureTextToColumns,
   type SplitTextToColumnsParams,
@@ -316,7 +317,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'add_table') {
     applyAiTableAdd(runtime, state, op)
   } else if (op.op === 'add_table_row') {
-    applyAiTableRowAdd(runtime, state, op)
+    applyAiTableRowAdd(runtime, state, op, ruleMutations)
   } else if (op.op === 'add_table_column') {
     applyAiTableColumnAdd(runtime, state, op)
   } else if (op.op === 'delete_table_row') {

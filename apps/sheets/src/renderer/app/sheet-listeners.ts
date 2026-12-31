@@ -21,7 +21,7 @@ import {
   type UniverRuntime,
   type LazyWorkbookState,
 } from '../univer-state'
-import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
+import { CELLS_MOVED_MUTATION, onlyFollows, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
 import { holdTableFilter } from '../sheet-gates'
 import {
@@ -103,7 +103,6 @@ import {
 } from '../app-constants'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { watchCutTables } from '../table-references'
-import { onlyFollows } from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapProtectedRanges, nameNow } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'

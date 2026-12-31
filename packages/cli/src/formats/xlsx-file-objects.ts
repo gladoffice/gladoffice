@@ -28,7 +28,7 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import { renameColumnsInFormula } from '@gladoffice/xlsx-gateway/glad/table-headers'
-import { isMoved, type SortedOp } from './xlsx-sort'
+import { isMoved, type GrownOp, type SortedOp } from './xlsx-sort'
 import { leavingTable, withTableName } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { shiftCellArea, type StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookVisualEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
@@ -106,6 +106,21 @@ function calculatedFills(
       target: `${at}${index + 1}:${at}${index + count}`,
     }
   })
+}
+
+/** Rows put in after the last row of data, also above a totals row, make the column longer. */
+function growthOf(
+  { area, headerRows, totalsRows }: Pick<LiveTable, 'area' | 'headerRows' | 'totalsRows'>,
+  { index, count }: TableEdit,
+  sheetId: string,
+  __index: number,
+): GrownOp[] {
+  const { startRow, startColumn, endColumn } = area
+  const endRow = area.endRow - totalsRows
+  if (index !== endRow + 1) return []
+  const data = { startRow: startRow + headerRows, endRow, startColumn, endColumn }
+  const __grow = { kind: 'grow', area: data, headers: headerRows, rows: [count] } as const
+  return [{ op: 'growReferences', sheetId, __index, __grow }]
 }
 
 /** The cells whose formula names a deleted column (`T[Price]`), in the workbook the batch ends with:
@@ -288,6 +303,7 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
             sheetId,
             __index: op.__index,
           })),
+          ...growthOf({ area, ...bounds }, edit, sheetId, op.__index),
         ]
       }
       if (!table) {
@@ -320,6 +336,7 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
         out = [
           at({ op: 'insertRows', row: edit.index + 1, count }),
           ...calculatedFills(table, cells, edit).map(at),
+          ...growthOf(table, edit, sheetId, op.__index),
         ]
       } else if (op.op === 'deleteTableRow') {
         edit = tableRowsDelete(bounds, typed.row as number, count)

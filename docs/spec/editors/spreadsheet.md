@@ -3914,6 +3914,24 @@ original local names`, `names-like-functions.test.ts`). The save splits validati
   Typing or pasting against the bottom or right edge takes the empty strip into the table as a
   separate Undo step. Totals stop downward growth. Data, merges, tables and PivotTables block it.
   A formula below that reads the table stays outside it. Later moves act on the grown area.
+  **Tables that grow (2026-12-31).** Rows at the end of a table's data (typed, pasted, or added by
+  the assistant, the CLI or MCP with `addTableRow`) take along every reference to a whole column of
+  that data, with or without its header row, as in Excel: in formulas of all sheets, names, charts,
+  sparklines and the formulas of rules (`grow`, Moved references below). A reference to a part of
+  the column, to more than it, or to one cell stays. Two exceptions are ours: a range with only its
+  first row pinned (`B$2:B10`) is a running total and stays, where Excel lengthens the one in the
+  last row and so breaks it; and a rule's reference grows only with both rows pinned, as another one
+  means other cells in each cell of the rule. Columns at the right edge lengthen nothing. The source
+  of a PivotTable does not grow. Not lengthened in the file: references on another sheet too large
+  to rewrite (over 64 MiB of XML), which read what they read before. Acceptance
+  (`packages/xlsx-gateway/tests/grow-references.test.ts`) the cases of `a table that grows`;
+  (`apps/sheets/tests/reference-growth.test.ts`)
+  `typing under a table takes references to its whole column along, with Undo and in the file`,
+  `a formula written in the session grows, and comes back as it was`,
+  `a calculated column that reads its whole column has one formula in all rows`,
+  `the assistant’s addTableRow at the end takes them along too`;
+  (`packages/cli/tests/xlsx-table-growth.test.ts`)
+  `addTableRow at the end takes references to the whole column along: cells, names and charts`.
   The save appends only the remaining difference after moves, using the current headers.
   A duplicate takes each file table's range at the time of copying. Later growth stays on the
   sheet where the entry was made.
@@ -4087,6 +4105,9 @@ among the rules and its stop`). "Blank" and "Not blank" are Excel's own
     `keeps computed errors after a change on another sheet, its deletion, or one of a name`.
   - A sorted formula is read as a copy so many rows further, as Excel does; other formulas do
     not follow a sort.
+  - A table that gets rows at its end moves no cell. The journal has it as an operation of its own,
+    `grow` (the data before it and the rows added), so that grid, names, rules, charts, Undo and
+    save read the same. Growths that follow each other are one operation in the save.
   - **In the file** the cell itself moves: its `<c>` with its own style, array range, rich
     text and marks (`cm`), whether by whole rows and columns, a sort, a block or cells
     inserted and deleted. The journal has the operation, in order across all sheets, and the

@@ -395,6 +395,7 @@
 
 ### Changed
 
+- `sheet apply` (MCP `sheet_apply`): `addTableRow` at the end of a table lengthens the references to a whole column of its data (`SUM(B2:B10)`, names, charts, rules), as Excel does. A running total (`B$2:B10`) stays.
 - OCR of a scanned PDF (`pdf apply` with `pdf_ocr`, `convert`, a recipe's OCR step; MCP `pdf_apply`, `convert`) reads up to four pages at once when cores and free memory allow it (it was two): eight pages in 10 s instead of 15 s.
 - `render` (MCP `render`) of a design or presentation with 24 pages or more draws them in two browsers when cores and free memory allow it, about 1.6 times as fast; the files are the same.
 - `convert` of an `.svg` to PDF writes vectors only where they look as the drawing does. A drawing with an effect, a mask, a see-through group of several layers or a font the export does not carry goes in as a picture, with a `pdf_export` warning; without a local browser the vectors stay, with a warning for each thing they leave out. `--page-size a4|letter` fits the drawing on that paper. `svg export --format pdf` always writes vectors.

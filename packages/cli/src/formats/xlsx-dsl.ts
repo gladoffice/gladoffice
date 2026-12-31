@@ -73,7 +73,7 @@ import {
   resolveSort,
 } from './xlsx-dsl-expand'
 import { validateCopyRange } from '@gladoffice/xlsx-gateway/glad/copy-range'
-import { isMoved, movePlan, isSorted, sortPlan } from './xlsx-sort'
+import { growPlan, isGrown, isMoved, movePlan, isSorted, sortPlan } from './xlsx-sort'
 import { expandSubtotal, expandTextToColumns } from './xlsx-dsl-headless'
 import { valuesRead, withFormulaValues } from './xlsx-op-values'
 import {
@@ -444,6 +444,13 @@ export async function runWorkbookDsl(
     setSortLocale(regionLocale())
     const labelsBefore = labels.length
     for (const op of expanded) {
+      if (isGrown(op)) {
+        const plan = growPlan(adapter.getSnapshot(), op)
+        adapter.apply(plan)
+        ops.push(op)
+        plans.push(plan)
+        continue
+      }
       // A subtotal can insert rows too. Check each line where the earlier ones left the pivot.
       if (SHIFTING_OPS.has(op.op)) {
         const name = imported.sheetNamesById[String(op.sheetId)]!
@@ -797,6 +804,10 @@ export async function runWorkbookDsl(
         source,
         source === sheetName ? op.__move : { ...op.__move, toSheet: sheetName, strict: true },
       )
+      continue
+    }
+    if (isGrown(op)) {
+      push(sheetName, op.__grow)
       continue
     }
     if (isSorted(op)) {

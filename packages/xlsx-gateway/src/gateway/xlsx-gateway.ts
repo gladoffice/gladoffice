@@ -1502,6 +1502,8 @@ export async function planCellEditsToXlsx(
       // copy, or the final write-back would overwrite this pass.
       const trackedName = nameByPath.get(path)
       if (trackedName === undefined && !(await pkg.canPatch(path))) {
+        // no cell moved: a reference that does not grow still reads what it read
+        if (ops.every(({ kind }) => kind === 'grow')) continue
         // Too large to rewrite: safe to leave alone unless it references the
         // shifted sheet — an unshifted qualified reference would corrupt it.
         if (await ours.mayReferenceSheet(pkg, path, sheetName)) {

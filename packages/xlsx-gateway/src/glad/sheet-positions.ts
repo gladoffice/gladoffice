@@ -3,6 +3,7 @@
 import { parseRange } from '../domain/cell-address'
 import type { SheetStructuralOps } from '../gateway/xlsx-gateway'
 import type { StructuralOp } from '../gateway/xlsx-structure'
+import type { Growth } from './grow-references'
 import {
   areaText,
   cellMover,
@@ -46,6 +47,8 @@ export type CellMoveOp =
     }
   /** `rows[i]` is the row whose cells now stand in `area.startRow + i` */
   | { readonly kind: 'sort-rows'; readonly area: Area; readonly rows: readonly number[] }
+  /** no cell moves, but references to the whole columns of a table grow with it */
+  | Growth
 
 const CELL_MOVES = new Set([
   'copy-rules',
@@ -53,6 +56,7 @@ const CELL_MOVES = new Set([
   'insert-cells',
   'delete-cells',
   'sort-rows',
+  'grow',
 ])
 export const isCellMove = (op: { readonly kind: string }): op is CellMoveOp =>
   CELL_MOVES.has(op.kind)
@@ -137,6 +141,8 @@ export function moveOf(op: StructuralOp, sheet: string): Move | null {
       return { kind: op.kind, sheet, axis: op.axis, area: op.area }
     case 'sort-rows':
       return { kind: 'sort', sheet, area: op.area, rows: op.rows }
+    case 'grow':
+      return { ...op, sheet }
     default:
       return null
   }
