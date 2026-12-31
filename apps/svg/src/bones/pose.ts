@@ -109,7 +109,9 @@ export function ikKeyBoneId(constraint: IkConstraint): BoneId {
 // one scan of the tracks per document version: poseAt runs once per frame (review 2026-12-08)
 const ikTracks = new WeakMap<BoneProject, Map<string, BoneTrack>>()
 
-/** The keyed `ikMix` or `ikBend` track of a constraint, its keys sorted by time. */
+const HOLD = { kind: 'hold' } as const
+
+/** The keyed `ikMix` or `ikBend` track of a constraint, its keys sorted by time, a bend's held. */
 function ikTrack(project: BoneProject, constraint: IkConstraint, property: 'ikMix' | 'ikBend') {
   let index = ikTracks.get(project)
   if (!index) {
@@ -118,7 +120,9 @@ function ikTrack(project: BoneProject, constraint: IkConstraint, property: 'ikMi
       if (track.boneId !== undefined && IK_PROPERTIES.has(track.property) && track.keyframes.length)
         index.set(`${track.boneId}\0${track.property}`, {
           ...track,
-          keyframes: [...track.keyframes].sort((a, b) => a.time - b.time),
+          keyframes: track.keyframes
+            .map((key) => (track.property === 'ikBend' ? { ...key, easing: HOLD } : key))
+            .sort((a, b) => a.time - b.time),
         })
     ikTracks.set(project, index)
   }
@@ -146,9 +150,9 @@ export function ikSettingsAt(
     const mixKeys = ikTrack(project, constraint, 'ikMix')
     const keyedMix = mixKeys && sampleTrack(mixKeys, timeMs)
     if (typeof keyedMix === 'number' && Number.isFinite(keyedMix)) mix = keyedMix
-    const bendKeys = ikTrack(project, constraint, 'ikBend')?.keyframes ?? []
-    const held = bendKeys.filter((key) => key.time <= timeMs).at(-1) ?? bendKeys[0]
-    if (typeof held?.value === 'number' && held.value !== 0) bend = held.value < 0 ? -1 : 1
+    const bendKeys = ikTrack(project, constraint, 'ikBend')
+    const held = bendKeys && sampleTrack(bendKeys, timeMs)
+    if (typeof held === 'number' && held !== 0) bend = held < 0 ? -1 : 1
   }
   return {
     mix: Math.min(1, Math.max(0, mix)),

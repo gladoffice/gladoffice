@@ -183,6 +183,27 @@ describe('animation checks for agents', () => {
     expect(codes(fixed)).toEqual([])
   })
 
+  it('redundant_keys leaves the keys of a held bend alone', () => {
+    // a straight line through 1, −1, −1 or 1, 1, −1 would call a key idle; each is held
+    const project = makeProject({
+      bones: [
+        bone('thigh', null, 0, 0, 0, 80),
+        bone('shin', 'thigh', 80, 0, 0, 80),
+        bone('foot', null, 100, 0),
+      ],
+      ik: [{ id: 'leg', name: 'Leg', boneIds: ['thigh', 'shin'], targetId: 'foot', bend: 1 }],
+      tracks: [
+        boneTrack('shin', 'ikBend', [
+          [0, 1],
+          [400, -1],
+          [700, -1],
+          [1000, 1],
+        ]),
+      ],
+    })
+    expect(codes(project)).not.toContain('redundant_keys')
+  })
+
   it('redundant_keys never names a key that shares its time, and its fix keeps exact times (review 2026-12-03)', () => {
     const box = rect('box', { x: 0, y: 0 })
     // a jump at 500 with its second key repeated: removeKeys at 500 would take the first

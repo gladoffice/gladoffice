@@ -274,7 +274,9 @@ drawn, at least 0.01); the setup pose has none, since there the drawing itself i
   Animate mode X, Y and rotation have the keyframe button like a shape's properties.
 - **Timeline:** bone tracks are rows like node tracks, labelled with the bone's name and
   a bone glyph; selecting a bone shows its rows; keys move, copy, delete and ease as any
-  other.
+  other. A bend holds each key, so its segments are drawn held and offer no easing, and a
+  selection with other keys eases only those. A paste of IK keys whose constraint is gone adds
+  nothing (2026-12-31).
 - Deleting or reparenting a bone, and carrying parts in Design mode, keep the world place
   of the setup pose; position tracks of the moved bones and parts are shifted by the same
   change so the animation keeps its shape.
@@ -748,6 +750,8 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `a malformed IK mix or softness drops the constraint; IK tracks on a node or a bone ending no chain are dropped`
 - `a mixed chain is baked as the sampler poses it`
 - `the IK section edits Mix and Softness, one undo step per edit`
+- `a bend segment is shown held and offers no easing`
+- `IK keys are pasted only while their constraint is there`
 - `in Animate mode Mix and Flip bend key the constraint at the playhead`
 - `addIk and setIk take mix and softness; setKeys keys ikMix and ikBend on the chain's last bone`
 - `the bone tool makes a root bone, a child at the tip and a zero-length bone`

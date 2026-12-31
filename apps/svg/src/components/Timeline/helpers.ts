@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AnimTrack, Keyframe, Project } from '../../model/types'
+import type { KeyframeClipboardItem } from '../../store/timeline-commands'
 
 interface TickSpacing {
   minorMs: number
@@ -87,6 +88,25 @@ export function findKeyframe(
   }
   return null
 }
+
+/** Keys as Copy takes them, each with the layer or bone and the property it is of. */
+export const copiedKeyframes = (project: Project, ids: string[]): KeyframeClipboardItem[] =>
+  ids.flatMap((id) => {
+    const match = findKeyframe(project, id)
+    if (!match) return []
+    const { nodeId, boneId, property } = match.track
+    const { time, value, easing } = match.keyframe
+    return [{ nodeId, ...(boneId !== undefined ? { boneId } : {}), property, time, value, easing }]
+  })
+
+/** A bend holds each key to the next, whatever its easing (docs/spec/svg-bones.md, Model). */
+export const takesEasing = (track: AnimTrack): boolean => track.property !== 'ikBend'
+
+export const easedKeyframes = (project: Project, ids: string[]): string[] =>
+  ids.filter((id) => {
+    const match = findKeyframe(project, id)
+    return match && takesEasing(match.track)
+  })
 
 /** The timeline is never shorter (docs/spec/svg-editor.md, Editing and animation). */
 export const TIMELINE_MIN_HEIGHT = 120
