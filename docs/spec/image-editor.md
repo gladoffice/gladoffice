@@ -3829,6 +3829,40 @@ next look`, `looks: every caption shows its whole name on up to two lines, the r
   (in English and German); `packages/ui/tests/listbox-grid.test.ts`: `left and right follow
 the direction: right to left, ArrowLeft goes to the next tile`
 
+##### My looks (Beta, decision 2026-12-31)
+
+- **What is saved:** a built-in look's id and the Amount it is set to (all that the dialog can
+  change), under a name of up to 64 characters. Not its steps: a recipe mended later is mended in
+  My looks too, and ids never go away.
+- **Under the grid:** **Save as my look…** (off while nothing is chosen or Amount is 0) asks for
+  the name in place, as Save as my brush… does: Enter saves, Escape leaves the name, neither
+  reaches the dialog. The look is chosen at once. While one of My looks is chosen, **Rename…** (the
+  same field, holding its name) and **Delete** stand beside it. Delete asks nothing: "Look
+  deleted" with **Undo** takes its place until another look is chosen, and the canvas keeps what
+  it showed, the built-in look at the same Amount.
+- **My looks** is the grid's first group, there only when it holds one, newest first; a tile shows
+  its look at its own Amount. Choosing one sets Amount to what was saved, which can be changed for
+  this use; a built-in look chosen after it starts at 100 again.
+- **Kept** in `localStorage['gladoffice.image.looks']` (`{version: 1, looks: [{id, name, look,
+amount}]}`, at most 50; `src/looks/mine.ts` over `src/own-presets.ts`, which My brushes share).
+  Entries with an unknown look or an Amount outside 1–100 are left out, a damaged store reads as
+  none. **Export settings** carries it under `editors`, with My brushes and Pressure from speed,
+  which it had missed (shell.md, Back up).
+- **The assistant** gives the name as `applyLook`'s `look`; `amount`, left out, is the saved one.
+  A built-in id wins over a look of the same name, and of two with one name the newest is taken.
+  The guide's `filter` topic lists them in the app. The CLI and MCP reach them the same way where they
+  work on a document open in the app; a run on a file alone has no browser, so there it takes
+  `look` with `amount`, which gives the same pixels.
+
+Acceptance (`packages/image-editor/tests/looks-ui.test.ts`, `looks.test.ts`):
+
+- `a look saved under a name comes first, brings its Amount and paints the same`
+- `a look of mine is renamed and deleted, and Undo brings it back`
+- `My looks holds at most 50, and a damaged store or an unknown look reads as none`
+- `applyLook takes one of My looks by its name, with the Amount it was saved with`
+- (`apps/web/tests/settings-transfer.test.ts`) `every stored settings key is exported or excluded`
+  finds a `localStorage` name wherever it is written, not only beside a storage call
+
 ### Formats
 
 Owner decision, 2026-11-11. Each is a module of its own under `src/formats/`, loaded when

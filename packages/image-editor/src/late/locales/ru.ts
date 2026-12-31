@@ -257,6 +257,12 @@ export default {
   lookSilver: 'Серебро',
   lookNight: 'Ночь',
   lookDreamy: 'Как во сне',
+  lookGroupMine: 'My looks',
+  saveMyLook: 'Save as my look…',
+  myLookName: 'Look name',
+  myLooksFull: 'My looks holds up to 50 looks. Delete one to save another.',
+  renameMyLook: 'Rename…',
+  myLookDeleted: 'Look deleted',
   lossNotKept: 'При сохранении здесь из файла не сохранится следующее: {items}.',
   lossAsks:
     'При первом сохранении будет запрошено место, поэтому оригинал можно оставить без изменений.',

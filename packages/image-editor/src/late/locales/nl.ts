@@ -258,6 +258,12 @@ export default {
   lookSilver: 'Zilver',
   lookNight: 'Nacht',
   lookDreamy: 'Dromerig',
+  lookGroupMine: 'My looks',
+  saveMyLook: 'Save as my look…',
+  myLookName: 'Look name',
+  myLooksFull: 'My looks holds up to 50 looks. Delete one to save another.',
+  renameMyLook: 'Rename…',
+  myLookDeleted: 'Look deleted',
   lossNotKept: 'Bij hier opslaan blijft dit uit het bestand niet behouden: {items}.',
   lossAsks:
     'Bij de eerste keer opslaan wordt gevraagd waar, zodat het origineel kan blijven zoals het is.',

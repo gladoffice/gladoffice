@@ -273,6 +273,12 @@ export const en = {
   lookSilver: 'Silver',
   lookNight: 'Night',
   lookDreamy: 'Dreamy',
+  lookGroupMine: 'My looks',
+  saveMyLook: 'Save as my look…',
+  myLookName: 'Look name',
+  myLooksFull: 'My looks holds up to 50 looks. Delete one to save another.',
+  renameMyLook: 'Rename…',
+  myLookDeleted: 'Look deleted',
   // the notice as a file opens that holds more than a save keeps; {items}: a list of the
   // lines below, joined as the language joins a list ("other pages, guides, and smart objects")
   lossNotKept: 'Saving here does not keep this from the file: {items}.',

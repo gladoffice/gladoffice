@@ -258,6 +258,12 @@ export default {
   lookSilver: 'Prata',
   lookNight: 'Noite',
   lookDreamy: 'Onírico',
+  lookGroupMine: 'My looks',
+  saveMyLook: 'Save as my look…',
+  myLookName: 'Look name',
+  myLooksFull: 'My looks holds up to 50 looks. Delete one to save another.',
+  renameMyLook: 'Rename…',
+  myLookDeleted: 'Look deleted',
   lossNotKept: 'Salvar aqui não mantém isto do arquivo: {items}.',
   lossAsks:
     'O primeiro salvamento pergunta onde salvar, para que o original possa continuar como está.',

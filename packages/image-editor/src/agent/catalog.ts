@@ -39,7 +39,8 @@ type FieldType =
   | { type: 'number'; min?: number; max?: number; integer?: boolean; values?: readonly number[] }
   | { type: 'boolean' }
   | { type: 'string'; maxLength?: number }
-  | { type: 'enum'; values: readonly string[] }
+  /** `own`: names of the person's own (My looks) it takes too; they are in no schema */
+  | { type: 'enum'; values: readonly string[]; own?: () => string[] }
   /** `#rrggbb`, or with `named` also "foreground" and "background" */
   | { type: 'color'; named?: boolean }
   | { type: 'array'; items: FieldType; minItems?: number; maxItems?: number }

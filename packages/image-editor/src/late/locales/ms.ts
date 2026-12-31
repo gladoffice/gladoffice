@@ -259,6 +259,12 @@ export default {
   lookSilver: 'Perak',
   lookNight: 'Malam',
   lookDreamy: 'Bak mimpi',
+  lookGroupMine: 'My looks',
+  saveMyLook: 'Save as my look…',
+  myLookName: 'Look name',
+  myLooksFull: 'My looks holds up to 50 looks. Delete one to save another.',
+  renameMyLook: 'Rename…',
+  myLookDeleted: 'Look deleted',
   lossNotKept: 'Menyimpan di sini tidak mengekalkan perkara berikut daripada fail: {items}.',
   lossAsks:
     'Simpanan pertama akan bertanya tempat untuk menyimpan, supaya fail asal boleh kekal seperti sedia ada.',

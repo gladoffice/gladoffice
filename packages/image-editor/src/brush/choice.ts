@@ -4,9 +4,9 @@
 // Opacity last used with it in the session coming back with it; Modified and Reset compare
 // with the preset; My brushes are the person's own presets in this browser. Loaded with the
 // picker, the panel or the first `,` `.` key.
-import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import type { EditorState } from '../editor/state.svelte'
 import { lateText } from '../late/strings.svelte'
+import { MAX_OWN, ownPresets, type OwnPreset } from '../own-presets'
 import {
   STROKE_FIELDS,
   brushDefaults,
@@ -19,15 +19,8 @@ import {
 import { loadBrushMedia } from './media'
 import { BRUSH_PRESETS, presetById, toolPresetValues, type PresetValues } from './presets'
 
-const STORE = 'gladoffice.image.brushes'
-export const MAX_MY_BRUSHES = 50
-/** the version of My brushes' stored form */
-const VERSION = 1
-
 /** a brush the person saved: its values are the op's own JSON of brush fields */
-export interface MyBrush {
-  id: string
-  name: string
+export interface MyBrush extends OwnPreset {
   values: PresetValues
 }
 
@@ -48,29 +41,9 @@ function clean(values: unknown): PresetValues {
   return out
 }
 
+const own = ownPresets('gladoffice.image.brushes', 'brushes', (b) => ({ values: clean(b.values) }))
 /** My brushes as stored; a damaged store reads as none */
-export function myBrushes(): MyBrush[] {
-  try {
-    const raw = JSON.parse(readLocalPref(STORE) ?? 'null') as {
-      version?: unknown
-      brushes?: unknown
-    } | null
-    if (raw?.version !== VERSION || !Array.isArray(raw.brushes)) return []
-    return raw.brushes
-      .filter(
-        (b): b is MyBrush =>
-          !!b && typeof b.id === 'string' && typeof b.name === 'string' && !!b.name.trim(),
-      )
-      .slice(0, MAX_MY_BRUSHES)
-      .map((b) => ({ id: b.id, name: b.name.slice(0, 64), values: clean(b.values) }))
-  } catch {
-    return []
-  }
-}
-
-function store(list: readonly MyBrush[]): void {
-  writeLocalPref(STORE, JSON.stringify({ version: VERSION, brushes: list }))
-}
+export const myBrushes: () => MyBrush[] = own.all
 
 /** a built-in preset's values or a saved brush's */
 export function presetValues(id: string): PresetValues | undefined {
@@ -148,14 +121,8 @@ export function stepPreset(ed: EditorState, step: 1 | -1): void {
 
 /** saves the current values as a brush named `name`, the tool's preset from now on; null when My brushes is full */
 export function saveMyBrush(ed: EditorState, name: string): MyBrush | null {
-  const list = myBrushes()
-  if (list.length >= MAX_MY_BRUSHES || !name.trim()) return null
-  const brush: MyBrush = {
-    id: `mine-${Date.now().toString(36)}-${list.length}`,
-    name: name.trim().slice(0, 64),
-    values: clean(ed.brush),
-  }
-  store([brush, ...list])
+  const brush = own.add(name, { values: clean(ed.brush) })
+  if (!brush) return null
   const tool = toolOf(ed)
   const { size, opacity } = ed.brush
   remembered.set(`${tool}:${ed.brushPresets[tool]}`, { size, opacity })
@@ -165,17 +132,11 @@ export function saveMyBrush(ed: EditorState, name: string): MyBrush | null {
 
 /** deletes a saved brush (a tool that had it chosen keeps its values, now Round's changes); its place, for `restoreMyBrush` */
 export function deleteMyBrush(ed: EditorState, id: string): number {
-  const list = myBrushes()
-  const at = list.findIndex((b) => b.id === id)
-  if (at >= 0) store(list.filter((b) => b.id !== id))
+  const at = own.remove(id)
   for (const tool of ['brush', 'eraser', 'smudge'] as const)
     if (ed.brushPresets[tool] === id) ed.brushPresets[tool] = 'round'
   return at
 }
 
 /** puts a deleted brush back at its place (the row's Undo) */
-export function restoreMyBrush(brush: MyBrush, at: number): void {
-  const list = myBrushes().filter((b) => b.id !== brush.id)
-  list.splice(Math.max(0, Math.min(at, list.length)), 0, brush)
-  store(list.slice(0, MAX_MY_BRUSHES))
-}
+export const restoreMyBrush: (brush: MyBrush, at: number) => void = own.restore

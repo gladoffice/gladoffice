@@ -6,6 +6,7 @@
  */
 import type { PictureDoc } from '../doc'
 import { lookById, LOOKS } from '../looks/looks'
+import { myLooks } from '../looks/mine'
 import lookFilter from '../filters/look'
 import type { RenderHelpers } from './auto'
 import type { OpDef } from './catalog'
@@ -44,11 +45,27 @@ export const LOOK_OP_DEF: OpDef = {
   name: 'looks',
   note: `Filter › Looks: a colour or film look made of the editor's adjustments and filters, mixed with the original by amount; on the active layer inside the selection. Looks: ${LOOKS.map((l) => `${l.id} (${LOOK_NOTES[l.id]})`).join('; ')}`,
   fields: {
-    look: req({ type: 'enum', values: LOOKS.map((l) => l.id) }),
-    amount: num(0, 100, 'percent of the look over the original; default 100'),
+    look: req({
+      type: 'enum',
+      values: LOOKS.map((l) => l.id),
+      own: () => myLooks.all().map((l) => l.name),
+    }),
+    amount: num(
+      0,
+      100,
+      'percent of the look over the original; default 100, or what one of My looks was saved with',
+    ),
     layer: LAYER,
   },
   examples: ['{"op":"applyLook","look":"vintageFilm","amount":70}'],
+}
+
+/** what the app's guide adds to the filter topic: My looks are in the browser, so the catalogue cannot name them */
+export function myLooksNote(): string {
+  const mine = myLooks.all()
+  return mine.length
+    ? `\nMy looks, saved by the person (applyLook takes the name as look): ${mine.map((l) => `${JSON.stringify(l.name)} (${l.look} at ${l.amount} %)`).join('; ')}`
+    : ''
 }
 
 export async function lookOp(
@@ -59,8 +76,12 @@ export async function lookOp(
 ): Promise<string> {
   h.pick()
   h.needPixels()
-  const look = lookById(raw.look as string)!
-  const amount = (raw.amount as number | undefined) ?? 100
+  // a built-in id wins over a look of the person's own with that name
+  const own = lookById(raw.look as string)
+    ? undefined
+    : myLooks.all().find((l) => l.name === raw.look)
+  const look = lookById(own?.look ?? (raw.look as string))!
+  const amount = (raw.amount as number | undefined) ?? own?.amount ?? 100
   const values = { look: look.id, amount, scale: 1 }
   const whole = h.whole(lookFilter, values)
   if (h.filter) {

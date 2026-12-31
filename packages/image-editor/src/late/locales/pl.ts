@@ -258,6 +258,12 @@ export default {
   lookSilver: 'Srebro',
   lookNight: 'Noc',
   lookDreamy: 'Jak ze snu',
+  lookGroupMine: 'My looks',
+  saveMyLook: 'Save as my look…',
+  myLookName: 'Look name',
+  myLooksFull: 'My looks holds up to 50 looks. Delete one to save another.',
+  renameMyLook: 'Rename…',
+  myLookDeleted: 'Look deleted',
   lossNotKept: 'Zapis w tym miejscu nie zachowuje następujących elementów pliku: {items}.',
   lossAsks:
     'Przy pierwszym zapisie pojawi się pytanie o miejsce zapisu, więc oryginał może pozostać bez zmian.',

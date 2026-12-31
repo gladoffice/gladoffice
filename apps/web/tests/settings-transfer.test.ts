@@ -109,7 +109,7 @@ function storedKeys(): string[] {
   const keys = new Set<string>()
   for (const file of sources) {
     const text = readFileSync(resolve(repo, file), 'utf8')
-    if (!/localStorage|sessionStorage|settings\.(?:get|set)\b/.test(text)) continue
+    if (!/localStorage|sessionStorage|settings\.(?:get|set)\b|[lL]ocalPref/.test(text)) continue
     for (const match of text.matchAll(
       new RegExp(
         `(?:getItem|setItem|removeItem|settings\\.(?:get|set)(?:<[^>]*>)?)\\(\\s*${literal}`,
@@ -120,6 +120,9 @@ function storedKeys(): string[] {
     for (const match of text.matchAll(
       new RegExp(`\\b\\w*(?:KEY|Key|key)\\w*\\s*(?::\\s*[\\w<>\\[\\]| ]+)?=\\s*${literal}`, 'g'),
     ))
+      keys.add(match[2]!)
+    // a localStorage name wherever it is written: a constant of any name, a shared helper's argument
+    for (const match of text.matchAll(/(['"`])(gladoffice\.[a-z]+\.[a-z][A-Za-z]*)\1/g))
       keys.add(match[2]!)
   }
   return [...keys].filter((key) => !NOT_STORAGE.has(key)).sort()
@@ -238,6 +241,7 @@ describe('settings transfer', () => {
     // the scan finds the app's keys at all
     expect(keys).toContain('gladoffice.ui.language')
     expect(keys).toContain('gladoffice.ai.configuration')
+    expect(keys).toContain('gladoffice.image.looks')
     const unclassified = keys.filter((key) => !classified(key))
     expect(unclassified, 'add each to transfer-keys.ts, exported or excluded').toEqual([])
     // and no key is both

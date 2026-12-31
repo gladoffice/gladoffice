@@ -4,16 +4,17 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { adjustmentDef, renderOf, type AdjustmentDef } from '../src/adjust/registry'
 import { applyImageOps, imageOpCatalogBody } from '../src/agent'
-import { LOOK_NOTES } from '../src/agent/look'
+import { LOOK_NOTES, myLooksNote } from '../src/agent/look'
 import { validateOp } from '../src/agent/validate-op'
 import { PictureDoc } from '../src/doc'
 import { loadFilter } from '../src/filters/filter'
 import { runFilter } from '../src/filters/filter.worker'
 import { en as late } from '../src/late/locales/en'
 import { LOOK_GROUPS, LOOKS, lookById, type Look } from '../src/looks/looks'
+import { myLooks } from '../src/looks/mine'
 import { LOOK_ADJUSTMENTS, LOOK_FILTERS, renderLook } from '../src/looks/render'
 import { blank, type Pixels } from '../src/pixels'
 import { boxMask } from './harness'
@@ -262,6 +263,35 @@ describe('applyLook', () => {
     })
     expect(calls).toEqual([{ name: 'look', values: { look: 'cool', amount: 100, scale: 1 } }])
     expect(doc.layer.pixels.data).toEqual(want.data)
+  })
+
+  it('applyLook takes one of My looks by its name, with the Amount it was saved with', async () => {
+    const kept = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => void kept.set(k, v),
+    })
+    try {
+      expect(myLooksNote()).toBe('')
+      myLooks.add('Old postcard', { look: 'sepia', amount: 60 })
+      // a built-in id stays the built-in look
+      myLooks.add('cool', { look: 'warm', amount: 10 })
+      expect(myLooksNote()).toContain('"Old postcard" (sepia at 60 %)')
+      const applied = async (op: object) => {
+        const doc = new PictureDoc(16, 16, photo(16, 16))
+        expect(await applyImageOps(doc, [{ op: 'applyLook', ...op }])).toMatchObject({
+          changed: true,
+        })
+        return doc.layer.pixels.data
+      }
+      const want = (id: string, amount: number) =>
+        renderLook(photo(16, 16), lookById(id)!, amount).data
+      expect(await applied({ look: 'Old postcard' })).toEqual(want('sepia', 60))
+      expect(await applied({ look: 'Old postcard', amount: 20 })).toEqual(want('sepia', 20))
+      expect(await applied({ look: 'cool' })).toEqual(want('cool', 100))
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('applyLook refuses an unknown look and an amount out of range', async () => {

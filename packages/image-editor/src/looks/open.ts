@@ -13,15 +13,16 @@ import { filterSession, hasPixels, loadFilter } from '../filters/filter'
 import type { FilterDef } from '../filters/def'
 import { filtered } from '../filters/run'
 import type { Look } from './looks'
+import type { MyLook } from './mine'
 
 /** a thumbnail's long side in CSS pixels (--pe-look-size in LooksDialog.svelte) */
 const THUMB = 96
 
 /** `look<Id>`, `lookGroup<Group>`: a look's and a group's late string (Looks › Core › Names) */
 const cap = (id: string) => `${id[0]!.toUpperCase()}${id.slice(1)}`
-export const lookName = (code: string, look: Look): string =>
-  lateText(code, `look${cap(look.id)}` as LateKey)
-export const groupName = (code: string, group: Look['group']): string =>
+export const lookName = (code: string, look: Look | MyLook): string =>
+  'name' in look ? look.name : lateText(code, `look${cap(look.id)}` as LateKey)
+export const groupName = (code: string, group: Look['group'] | 'mine'): string =>
   lateText(code, `lookGroup${cap(group)}` as LateKey)
 
 /**
@@ -64,20 +65,21 @@ export async function smallCopy(
 }
 
 /**
- * Each look on `small` in the filter worker, in `looks`' order, one at a time: `done` hears each
- * result as it comes. Aborting `signal` stops the run under way and the rest.
+ * Each look on `small` in the filter worker (one of My looks at its own Amount), in `looks`'
+ * order, one at a time: `done` hears each result as it comes. Aborting `signal` stops the run under way and the rest.
  */
 export async function renderThumbs(
   def: FilterDef,
   small: { pixels: Pixels; scale: number },
-  looks: readonly Look[],
+  looks: readonly (Look | MyLook)[],
   signal: AbortSignal,
-  done: (look: Look, pixels: Pixels) => void,
+  done: (look: Look | MyLook, pixels: Pixels) => void,
 ): Promise<void> {
   for (const look of looks) {
     if (signal.aborted) return
     try {
-      const values = { look: look.id, amount: 100, scale: small.scale }
+      const base = 'look' in look ? look : { look: look.id, amount: 100 }
+      const values = { look: base.look, amount: base.amount, scale: small.scale }
       done(look, await filtered(def, values, small.pixels, signal))
     } catch (error) {
       if (isPlatformCancellation(error)) return
