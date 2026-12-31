@@ -163,10 +163,10 @@ export type VConstraint = 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
   content size (CSS `align-self: stretch`). **Height on a column's main axis** (2026-12-30):
   a text or a group with content in flow starts at its content's height and grows by its share
   of what the column has left, so nothing in it is cut (CSS `flex: grow 0 auto`); a shape, a
-  picture or a group without content starts at its `minHeight`, else at nothing. A column has
-  room left when its height is fixed, filled, a ratio or stretched by its row, or it hugs with
-  a `minHeight`; in a column that only hugs, a shape or picture set to fill keeps its stored
-  height. A bottom bar's free space goes to the filling children first. Acceptance:
+  picture or a group without content starts at its `minHeight`, else at nothing. That is for a
+  column whose height is fixed, filled or a ratio, or that hugs with a `minHeight`; in a column
+  that only hugs, a shape or picture set to fill starts at its stored height (and grows from
+  there where the row stretches the column). A bottom bar's free space goes to the filling children first. Acceptance:
   `a filling child takes the height a column has left`, `a filling text pushes a card's button
 down to the end of its stretched row` (`resolve.test.ts`), `height fill on a column exports as
 flex-grow` (`flow.test.ts`).

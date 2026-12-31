@@ -95,14 +95,17 @@ const clampW = (w: number, l: LayoutChild) =>
  * min-clamped) and share what is left among the rest, until no clamp moves a box. One pass
  * left a fill at grow 1 beside a capped grow of 470 a pixel wide (auto-layout.md, step 5).
  */
-function shareFill(fills: LayoutChild[], free: number): number[] {
+function shareFill(fills: LayoutChild[], free: number, base?: number[]): number[] {
   const size: (number | undefined)[] = fills.map(() => undefined)
   for (;;) {
     const open = fills.flatMap((_, i) => (size[i] === undefined ? [i] : []))
     if (!open.length) break
-    const left = Math.max(0, free - size.reduce<number>((a, w) => a + (w ?? 0), 0))
-    const grow = open.reduce((a, i) => a + (fills[i].grow ?? 1), 0)
-    const want = open.map((i) => (grow ? (left * (fills[i].grow ?? 1)) / grow : 0))
+    const from = (i: number) => base?.[i] ?? 0
+    const left = Math.max(0, free - size.reduce<number>((a, w, i) => a + (w ?? from(i)), 0))
+    const sum = open.reduce((a, i) => a + (fills[i].grow ?? 1), 0)
+    // CSS: shares that add up to less than 1 leave the rest free
+    const grow = base ? Math.max(1, sum) : sum
+    const want = open.map((i) => from(i) + (grow ? (left * (fills[i].grow ?? 1)) / grow : 0))
     const got = open.map((i, k) => clampW(want[k], fills[i]))
     const moved = got.reduce((a, w, k) => a + w - want[k], 0)
     const keep = (k: number) =>
@@ -283,14 +286,19 @@ export const hasRoom = (g: GroupElement): boolean =>
   sizing(g).height !== 'hug' || (sizing(g).minHeight ?? 0) > 0
 
 /**
- * What a column's filling child takes before it grows: its content, else its minimum, else
- * nothing; its stored height in a column that only hugs, where it would vanish.
+ * What a column's filling child takes before it grows: its content (its own filling children at
+ * their least: they have room), else its minimum, else nothing; its stored height in a column
+ * that only hugs, where it would vanish.
  */
 function fillBasis(c: CanvasElement, w: number, room: boolean, k: number, ctx: Ctx): number {
   const { minHeight } = sizing(c)
-  if (heldOpen(c, ctx.bp))
-    return heightAt({ ...c, layout: { ...c.layout, height: 'hug' } } as CanvasElement, w, ctx)
-  return minHeight !== undefined ? minHeight * k : room ? 0 : c.height
+  if (heldOpen(c, ctx.bp)) {
+    const collapsed = ctx.bp !== 'desktop' && overrideAt(c.responsive, ctx.bp).collapse
+    if (c.type === 'group' && !collapsed) return layoutGroup(c, 0, 0, w, undefined, ctx, false)
+    const layout = { ...c.layout, height: 'hug', minHeight: 0 }
+    return heightAt({ ...c, layout } as CanvasElement, w, ctx)
+  }
+  return minHeight ? minHeight * k : room ? 0 : c.height
 }
 
 /**
@@ -358,18 +366,25 @@ function layoutAuto(
           : Math.min(clampW(naturalWidth(c, ctx), s), avail)
       const width = clampW(wide, s)
       const grow = s.height === 'fill' ? (s.grow ?? 1) : 0
-      const own = grow ? fillBasis(c, width, room, k, ctx) : heightAt(c, width, ctx)
-      return { c, w: width, h: own, mm, grow }
+      const base = grow ? fillBasis(c, width, room, k, ctx) : heightAt(c, width, ctx)
+      const min = grow ? (s.minHeight ?? 0) * k : 0
+      return { c, w: width, h: Math.max(base, min), base, min, mm, grow }
     })
     const content =
       items.reduce((a, it) => a + it.h + it.mm.t + it.mm.b, 0) +
       Math.max(0, items.length - 1) * al.gap
     height = h ?? content + pad.t + pad.b
     let free = Math.max(0, height - pad.t - pad.b - content)
-    const grows = items.reduce((a, it) => a + it.grow, 0)
-    if (grows) {
-      for (const it of items) it.h += (free * it.grow) / grows
-      free = 0
+    const fills = items.filter((it) => it.grow)
+    if (fills.length && free) {
+      const share = fills.reduce((a, it) => a + it.h, free)
+      const got = shareFill(
+        fills.map((it) => ({ grow: it.grow, minWidth: it.min })),
+        share,
+        fills.map((it) => it.base),
+      )
+      for (const [i, it] of fills.entries()) it.h = got[i]!
+      free = Math.max(0, share - got.reduce((a, h) => a + h, 0))
     }
     let cy = y + pad.t
     let between = al.gap

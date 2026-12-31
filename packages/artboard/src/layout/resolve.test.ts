@@ -130,6 +130,27 @@ describe('resolveLayout', () => {
       50, 240, 300,
     ])
     expect(col(1, [a, box('b', 100, 70, fill())], hug)).toEqual([50, 70, 130])
+    expect(col(1, [a, box('b', 100, 70, fill(1, { minHeight: 0 }))], hug)).toEqual([50, 70, 130])
+  })
+
+  it('filling children share a height as CSS flex does', () => {
+    const fill = (more: object = {}) => ({ height: 'fill' as const, ...more })
+    const inner = (id: string, layout: object, ...kids: CanvasElement[]) =>
+      group(id, 400, 1, kids, { autoLayout: al(), layout })
+    const column = (...kids: CanvasElement[]) => {
+      const g = inner('col', { height: 'fixed' }, ...kids)
+      const b = at(page([{ ...g, height: 400 } as CanvasElement]), 1440)
+      return kids.map((c) => b.get(c.id)!.height)
+    }
+    // a filling column's own filling picture never feeds its last height back
+    const nested = inner('in', fill(), box('p', 100, 180, { layout: fill() }))
+    expect(column(nested, box('q', 100, 27, { layout: fill() }))).toEqual([200, 200])
+    // a minimum holds, it is not a head start
+    const small = (id: string, more: object) => inner(id, fill(more), box(id + '1', 100, 20))
+    expect(column(small('m', { minHeight: 120 }), small('n', {}))).toEqual([200, 200])
+    expect(column(small('m', { minHeight: 300 }), small('n', {}))).toEqual([300, 100])
+    // shares under 1 leave the rest
+    expect(column(box('h', 100, 1, { layout: fill({ grow: 0.5 }) }))).toEqual([200])
   })
 
   it("a filling text pushes a card's button down to the end of its stretched row", () => {

@@ -269,7 +269,7 @@ function childDecls(
       else {
         // before it grows: as the engine's fillBasis
         const { minHeight } = l
-        const own = minHeight !== undefined ? sp(minHeight) : room ? '0px' : px(el.height)
+        const own = minHeight ? sp(minHeight) : room ? '0px' : px(el.height)
         d.flex = `${l.grow ?? 1} 0 ${heldOpen(el, bp) ? 'auto' : own}`
       }
       d.height = 'auto'
@@ -498,7 +498,6 @@ export function flowMarkup(
         !c.hasAttribute('data-el-id') &&
         !c.hasAttribute('data-motion-part'),
     ) as HTMLElement | undefined
-  let menus = 0
   /** each element's group */
   const parentOf = new Map<string, GroupElement>()
   const parents = (els: CanvasElement[], up?: GroupElement) => {
@@ -1015,7 +1014,6 @@ export function flowMarkup(
             }
             d.append(s, nav)
             n.appendChild(d)
-            menus++
             rules.push({
               sel: `${sel}>.al-in`,
               decls: collapse.map((c) => (c ? { display: 'none' } : {})) as [Decls, Decls, Decls],
@@ -1334,7 +1332,6 @@ export function flowMarkup(
         wrap(tabletOnly, lines(1, 'additive')),
         wrap(media[1]!, lines(2, 'all')),
       ]
-  void menus
   // around an app on a desktop window: a quiet backdrop
   const around = opts.app
     ? `\n@media (min-width:${APP.desktopFrom}px){body{background:#eceef3}}`

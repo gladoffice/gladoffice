@@ -731,9 +731,8 @@ export interface LayoutChild {
   /** out of the auto layout: placed by its constraints */
   absolute?: boolean
   /**
-   * a child kept in the viewport: `top` or `bottom` of the page as it scrolls (a top bar, a
-   * tab bar; sticky), `stay` where it was designed on the screen (a floating button; fixed);
-   * at a breakpoint `none` turns an inherited one off
+   * a child kept in the viewport: `top` or `bottom` of the page as it scrolls (a tab bar; sticky),
+   * `stay` where it was designed (a floating button; fixed); `none`: an inherited one is off
    */
   pin?: 'top' | 'bottom' | 'stay' | 'none'
   constraints?: { h: HConstraint; v: VConstraint }
