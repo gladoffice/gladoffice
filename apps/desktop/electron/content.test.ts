@@ -101,12 +101,31 @@ it('a person agrees to the first save to a repository, once until the app closes
   await save('3')
   expect(confirm).toHaveBeenCalledTimes(2)
   expect(github.files()['posts/a.md']).toBe('3')
-  // a new page is not asked again, and the old one's repository is closed
+  // a new page is not asked again
   editor.close()
-  await expect(save('4')).rejects.toThrow('Refused')
   const again = await contentOf(await open())
   await again.save([{ path: 'posts/c.md', content: 'C' }], 'x')
   expect(confirm).toHaveBeenCalledTimes(2)
+})
+
+it('a website that was open asks for a token after Forget token, and goes on with another one', async () => {
+  const { github, kept, editor, invoke, open } = setup()
+  const { id } = (await invoke('content_open', {
+    repository: 'ada/bakery',
+    token: GITHUB_TOKEN,
+  })) as { id: number }
+  const content = await contentOf(await open())
+  editor.close()
+  kept.clear()
+  await expect(invoke('content_files', { id })).rejects.toThrow('Refused')
+  await expect(content.refresh()).rejects.toMatchObject({ reason: 'token' })
+  const change = { path: 'posts/a.md', base: content.shaOf('posts/a.md'), content: 'Mine' }
+  await expect(content.save([change], 'x')).rejects.toMatchObject({ reason: 'token' })
+  kept.set('github-token', GITHUB_TOKEN)
+  await content.save([change], 'x')
+  expect(github.files()['posts/a.md']).toBe('Mine')
+  await content.refresh()
+  expect(content.textAt('posts/a.md')).toBe('Mine')
 })
 
 it('a conflict reaches the page with the text that is there', async () => {
