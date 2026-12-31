@@ -10,7 +10,7 @@ import { isCompositionFile, isPptx } from './export/formats'
 import { warmGladWorker } from './export/glad-worker'
 import type { SemanticAsk } from './export/semantic'
 import { pptxOpen, templates } from './host/capabilities'
-import { deckPictures, officeRepaired, toPptx, withStills } from './export/pptx-file'
+import { deckPictures, deckToSave, officeRepaired, toPptx } from './export/pptx-file'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
 import type { ArtboardDocument } from './types'
 
@@ -120,21 +120,27 @@ async function fromPptx(
   let original = doc
   let own: Set<string> | undefined
   const picture = deckPictures((src) => !!own?.has(src))
-  const saver = pptxSaver({ bytes, source, snapshot: doc }, picture, createPptxSaveWorker)
+  // its living pictures as the clips and photos they are in the file (living-photo.md, 5)
+  const { living } = source
+  const inFile = living && (await import('./export/living-mark')).livingInFile
+  const snapshot = () => (inFile ? inFile(original, living) : original)
+  const saver = pptxSaver({ bytes, source, snapshot: snapshot() }, picture, createPptxSaveWorker)
   const written = async (current: ArtboardDocument, save: typeof saver.save) => {
-    const { stringsOf, inlineBlobImages } = await import('./export/picture-metadata')
-    const deck = await inlineBlobImages(await withStills(current), (own ??= stringsOf(original)))
-    const saved = await save(deck)
+    const { stringsOf } = await import('./export/picture-metadata')
+    const saved = await save(await deckToSave(current, (own ??= stringsOf(original)), snapshot()))
     return { ...saved, bytes: await officeRepaired(saved.bytes) }
   }
   return {
     doc,
-    loaded: (loaded) => saver.loaded((original = loaded)),
+    loaded: (loaded) => {
+      original = loaded
+      saver.loaded(snapshot())
+    },
     objects: saver.objects,
     save: (current) => written(current, saver.save),
     saveCopy: (current) =>
       written(current, (deck) =>
-        savePptxCopy(deck, { bytes, source, snapshot: original }, picture, createPptxSaveWorker),
+        savePptxCopy(deck, { bytes, source, snapshot: snapshot() }, picture, createPptxSaveWorker),
       ),
     report: {
       compat: report.compat.map(({ code, slide }) => ({ code, slide })),

@@ -2,12 +2,9 @@
 // Publishing a website to the user's own Cloudflare account or GitHub repository
 // (docs/spec/publish-site.md, 3 and 7): the page hands over the exported folder; the person agrees
 // in the app's own dialog, each time; the token stays in the main process and the system keychain.
-import {
-  publishToCloudflare,
-  type CloudflareOptions,
-} from '@gladoffice/cloud-storage/cloudflare-site'
+import { publishToCloudflare } from '@gladoffice/cloud-storage/cloudflare-site'
 import { publishToGithub } from '@gladoffice/cloud-storage/github-site'
-import { PublishError, siteFiles } from '@gladoffice/cloud-storage/site'
+import { failureOf, siteFiles } from '@gladoffice/cloud-storage/site'
 import { isRepository, type GithubSite } from '@gladoffice/platform/github-place'
 import type {
   GithubPublished,
@@ -15,26 +12,17 @@ import type {
   PublishResult,
   PublishStatus,
 } from '@gladoffice/platform/publish-site'
+import type { SignInService } from '@gladoffice/platform/sign-in'
 import { isSiteName, type SitePlace } from '@gladoffice/platform/site-place'
 import type { Confirmation } from './addon'
+import { SignIns, type SignInOptions } from './sign-in'
 import { words } from './words'
 
-/** the keychain's entries (native/core/src/keychain.rs, ENTRIES) */
-type Entry = 'cloudflare-token' | 'github-token'
-
-interface PublisherOptions {
-  addon: {
-    keychain_get(name: string): Promise<string | null>
-    keychain_set(name: string, secret: string): Promise<void>
-    keychain_delete(name: string): Promise<void>
-  }
-  fetch: typeof fetch
-  noNetwork: () => boolean
+interface PublisherOptions extends SignInOptions {
   confirm: (text: Confirmation) => Promise<boolean>
   progress: (sent: { done: number; total: number }) => void
   /** the system's language, for the dialog */
   language: () => string
-  wait?: CloudflareOptions['wait']
 }
 
 /** what a run may use once the person agreed */
@@ -47,48 +35,38 @@ interface Run {
 
 export class Publisher {
   private running: AbortController | undefined
-  /** the tokens of this run, when the system has no keychain to keep them */
-  private readonly tokens = new Map<Entry, string>()
   /** GitHub's objects sent before: a publish that was cut off goes on where it was */
   private readonly sent = new Set<string>()
+  readonly signIns: SignIns
 
-  constructor(private readonly options: PublisherOptions) {}
+  constructor(private readonly options: PublisherOptions) {
+    this.signIns = new SignIns(options)
+  }
 
   /** the session's guard lets requests out only while a publish the person agreed to runs */
   requesting = false
   /** hears that GitHub's token is forgotten: who still holds it lets it go */
   onForget = () => {}
 
-  async kept(entry: Entry): Promise<string | undefined> {
-    const token = this.tokens.get(entry)
-    return token ?? (await this.options.addon.keychain_get(entry).catch(() => null)) ?? undefined
-  }
-
-  async keep(entry: Entry, token: string): Promise<void> {
-    this.tokens.delete(entry)
-    await this.options.addon
-      .keychain_set(entry, token)
-      .catch(() => void this.tokens.set(entry, token))
-  }
-
-  /** whether there is a token, and whether it ends with this run: never the token */
-  async status(entry: Entry = 'cloudflare-token'): Promise<PublishStatus> {
-    return { token: !!(await this.kept(entry)), session: this.tokens.has(entry) }
+  /** whether there is a token, who is signed in, and whether it ends with this run: never the token */
+  status(service: SignInService = 'cloudflare'): Promise<PublishStatus> {
+    return this.signIns.status(service)
   }
 
   private async run<T>(
-    entry: Entry,
+    service: SignInService,
     given: string | null,
     question: (word: ReturnType<typeof words>) => string,
     send: (run: Run) => Promise<T>,
   ): Promise<T | PublishFailure> {
     const { noNetwork, confirm, progress, language, fetch } = this.options
+    const { keeper } = this.signIns
+    const pasted = given?.trim()
     if (this.running) throw new Error('Refused: a website is being published.')
     if (noNetwork()) return { failed: 'offline' }
     const running = (this.running = new AbortController())
     try {
-      const token = given?.trim() || (await this.kept(entry))
-      if (!token) return { failed: 'token' }
+      if (!pasted && !(await keeper.status(service)).token) return { failed: 'token' }
       const word = words(language())
       const agreed = await confirm({
         title: word('publishTitle'),
@@ -98,19 +76,19 @@ export class Publisher {
       })
       if (!agreed) return { failed: 'cancelled' }
       if (noNetwork()) return { failed: 'offline' }
+      const token = pasted || (await keeper.token(service))
+      if (!token) return { failed: 'token' }
       this.requesting = true
       const done = await send({
         token,
-        fetch,
+        fetch: keeper.lasting(service, fetch),
         signal: running.signal,
         onProgress: (sent, total) => progress({ done: sent, total }),
       })
-      if (given) await this.keep(entry, token)
+      if (pasted) await keeper.paste(service, pasted)
       return done
     } catch (error) {
-      if (!(error instanceof PublishError)) throw error
-      const { reason: failed, detail, placed } = error
-      return { failed, ...(detail ? { detail } : {}), ...(placed ? { placed } : {}) }
+      return failureOf(pasted ? error : await keeper.ended(service, error))
     } finally {
       this.requesting = false
       this.running = undefined
@@ -122,11 +100,12 @@ export class Publisher {
     given: string | null,
     published: SitePlace | null,
     zip: Uint8Array,
+    account?: string | null,
   ): Promise<PublishResult | PublishFailure> {
     if (!isSiteName(name)) return { failed: 'name' }
     const { wait } = this.options
     return this.run(
-      'cloudflare-token',
+      'cloudflare',
       given,
       (word) => {
         const again = published?.name === name ? `\n\n${word('publishReplaces')}` : ''
@@ -138,6 +117,7 @@ export class Publisher {
           ...(wait ? { wait } : {}),
           files: siteFiles(zip),
           name,
+          account: account ?? undefined,
           published: published ?? undefined,
         }),
     )
@@ -152,7 +132,7 @@ export class Publisher {
     // the question shows it: nothing but a repository's name may stand there
     if (!isRepository(site.repository)) return { failed: 'name' }
     return this.run(
-      'github-token',
+      'github',
       given,
       (word) => `${word('publishGithubLead')}\n\n${site.repository}`,
       (run) =>
@@ -166,28 +146,36 @@ export class Publisher {
     )
   }
 
+  /** ends what runs, a sign-in too; a renewal goes on, as its answer must be kept */
   cancel(): void {
     this.running?.abort()
+    this.signIns.cancel()
   }
 
-  async forget(entry: Entry = 'cloudflare-token'): Promise<void> {
-    this.tokens.delete(entry)
-    if (entry === 'github-token') this.onForget()
-    await this.options.addon.keychain_delete(entry)
+  async forget(service: SignInService = 'cloudflare'): Promise<void> {
+    if (service === 'github') this.onForget()
+    await this.signIns.keeper.forget(service)
   }
 
   async forgetAll(): Promise<void> {
-    await Promise.allSettled([this.forget('cloudflare-token'), this.forget('github-token')])
+    await Promise.allSettled([this.forget('cloudflare'), this.forget('github')])
   }
 
   commands() {
     return {
+      ...this.signIns.commands(),
       publish_status: () => this.status(),
-      publish_site: this.publish.bind(this),
+      publish_site: (
+        name: string,
+        token: string | null,
+        published: SitePlace | null,
+        account: string | null,
+        zip: Uint8Array,
+      ) => this.publish(name, token, published, zip, account),
       publish_forget_token: () => this.forget(),
-      publish_github_status: () => this.status('github-token'),
+      publish_github_status: () => this.status('github'),
       publish_github: this.publishGithub.bind(this),
-      publish_github_forget_token: () => this.forget('github-token'),
+      publish_github_forget_token: () => this.forget('github'),
       publish_cancel: () => this.cancel(),
     }
   }

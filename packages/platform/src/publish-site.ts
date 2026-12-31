@@ -24,6 +24,11 @@ export type PublishReason =
   | 'offline'
   | 'refused'
   | 'cancelled'
+  // of a sign-in (docs/spec/publish-sign-in.md)
+  | 'signed-out'
+  | 'denied'
+  | 'expired'
+  | 'port'
 
 export interface PublishResult extends SitePlace {
   address: string
@@ -44,6 +49,10 @@ export interface PublishStatus {
   token: boolean
   /** the token is not in a keychain: it ends with the app */
   session: boolean
+  /** a person can sign in here in place of a token */
+  signIn?: true
+  /** it is a sign-in: who, or '' when the service names nobody or several */
+  as?: string
 }
 
 /** a site is published from the desktop app only: Cloudflare's API answers no web page */
@@ -53,7 +62,13 @@ export const publishStatus = () => electron()!.invoke('publish_status') as Promi
 
 export const publishSite = (
   zip: Uint8Array,
-  site: { name: string; token?: string | undefined; published?: SitePlace | undefined },
+  site: {
+    name: string
+    token?: string | undefined
+    published?: SitePlace | undefined
+    /** the account chosen, when the sign-in reaches several */
+    account?: string | undefined
+  },
 ) => electron()!.invoke('publish_site', { ...site }, zip) as Promise<PublishResult | PublishFailure>
 
 export const cancelPublish = () => electron()!.invoke('publish_cancel')

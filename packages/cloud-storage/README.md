@@ -26,8 +26,13 @@ onProgress })` puts a folder of files on the web as a Worker of the user's own C
 - `./github-site`: `publishToGithub({ files, site, document, token, replace, sent, fetch, signal,
 onProgress, wait })` commits a website to the user's repository, for Cloudflare to publish
   (docs/spec/publish-site.md, 7). The page, the desktop app's main process and the CLI call it.
+- `./sign-in`: signing in with GitHub and Cloudflare (docs/spec/publish-sign-in.md): `githubCode` and
+  `githubGrant`, `cloudflareAsk` and `cloudflareGrant`, and `signInKeeper({ clients, store, longest, fetch, alone })`,
+  which keeps a sign-in or a pasted token, renews it and signs out. `./sign-in-clients` has our public client ids.
+- `./cloudflare-sign-in` and `./loopback` (Node): the browser's answer on this computer. `./pkce`: the proof
+  and random names.
 
-The sign-in, the worker and the questions are the shell's (`apps/web/src/cloud/`); a Drive file as
+Google's sign-in, the worker and the questions are the shell's (`apps/web/src/cloud/`); a Drive file as
 a file handle is `packages/platform/src/cloud-handle.ts`.
 
 ## Test

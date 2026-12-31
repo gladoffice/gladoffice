@@ -145,6 +145,17 @@
   "हार्पसिकॉर्ड",
   "baroque"
  ],
+ "style_birthday-party": [
+  "जन्मदिन",
+  "बर्थडे",
+  "हैप्पी बर्थडे",
+  "birthday"
+ ],
+ "style_boogie-woogie": [
+  "boogie woogie",
+  "बूगी",
+  "boogie"
+ ],
  "style_c-pop": [
   "सी-पॉप",
   "मैंडरिन पॉप",
@@ -168,6 +179,20 @@
   "फ़िल्म स्कोर",
   "फ़िल्मी बैकग्राउंड स्कोर"
  ],
+ "style_classroom-calm": [
+  "क्लासरूम",
+  "स्कूल",
+  "पढ़ाई",
+  "पढ़ने का समय",
+  "classroom",
+  "study music"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "आर एंड बी",
+  "रिदम एंड ब्लूज़",
+  "slow jam"
+ ],
  "style_corporate": [
   "कॉर्पोरेट संगीत",
   "बिज़नेस प्रेज़ेंटेशन"
@@ -176,15 +201,30 @@
   "कंट्री संगीत",
   "ब्लूग्रास"
  ],
+ "style_disco": [
+  "disco",
+  "70s डांस"
+ ],
  "style_documentary": [
   "डॉक्यूमेंट्री संगीत",
   "प्रकृति वृत्तचित्र",
   "विज्ञान वृत्तचित्र",
   "वृत्तचित्र का पार्श्व संगीत"
  ],
+ "style_drum-and-bass": [
+  "drum and bass",
+  "dnb",
+  "drum n bass",
+  "jungle",
+  "breakbeat"
+ ],
  "style_east-asian": [
   "पूर्वी एशिया का संगीत",
   "ईस्ट एशियन म्यूज़िक"
+ ],
+ "style_electro-swing": [
+  "electro swing",
+  "electroswing"
  ],
  "style_game-adventure": [
   "फ़ैंटेसी आरपीजी",
@@ -242,6 +282,12 @@
   "गॉस्पेल",
   "चर्च ऑर्गन"
  ],
+ "style_graduation-march": [
+  "दीक्षांत समारोह",
+  "ग्रेजुएशन",
+  "डिग्री वितरण",
+  "graduation"
+ ],
  "style_hip-hop": [
   "रैप",
   "हिप हॉप",
@@ -255,6 +301,12 @@
   "हाउस म्यूज़िक",
   "ईडीएम",
   "edm"
+ ],
+ "style_indie-rock": [
+  "indie rock",
+  "इंडी",
+  "indie",
+  "alternative rock"
  ],
  "style_inspirational": [
   "प्रेरक संगीत",
@@ -288,6 +340,28 @@
   "लोफाई बीट्स",
   "lofi"
  ],
+ "style_logo-ident": [
+  "साउंड लोगो",
+  "ऑडियो लोगो",
+  "जिंगल",
+  "logo ident",
+  "sonic logo",
+  "jingle"
+ ],
+ "style_lullaby": [
+  "सोने का समय",
+  "शुभ रात्रि",
+  "बच्चों को सुलाने का गाना",
+  "lullaby",
+  "lori"
+ ],
+ "style_medieval-renaissance": [
+  "मध्ययुगीन",
+  "रेनेसां",
+  "प्राचीन संगीत",
+  "medieval",
+  "renaissance"
+ ],
  "style_meditation": [
   "ध्यान संगीत",
   "योग संगीत",
@@ -302,9 +376,23 @@
   "आर एंड बी",
   "neo soul"
  ],
+ "style_news-bed": [
+  "समाचार",
+  "न्यूज़",
+  "खबरें",
+  "news",
+  "news bed",
+  "headlines"
+ ],
  "style_pastoral": [
   "देहाती लोकधुन",
   "ग्रामीण लोकगीत"
+ ],
+ "style_podcast-intro": [
+  "पॉडकास्ट",
+  "शुरुआती धुन",
+  "podcast",
+  "intro"
  ],
  "style_polka-waltz": [
   "वॉल्ट्ज़",
@@ -317,18 +405,81 @@
   "भाषण का पार्श्व संगीत",
   "वॉइसओवर का बैकग्राउंड"
  ],
+ "style_punk-pop": [
+  "पंक",
+  "pop punk",
+  "punk",
+  "पंक रॉक"
+ ],
+ "style_quiz-show": [
+  "क्विज़",
+  "प्रश्नोत्तरी",
+  "गेम शो",
+  "quiz",
+  "game show"
+ ],
+ "style_ragtime": [
+  "ragtime",
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "रमज़ान",
+  "इफ़्तार",
+  "ramadan",
+  "iftar"
+ ],
  "style_reggaeton": [
   "रेगेटोन",
   "लैटिन अर्बन",
   "reggaeton"
  ],
+ "style_remembrance": [
+  "स्मृति",
+  "शोक संगीत",
+  "विदाई",
+  "अंतिम संस्कार",
+  "memorial",
+  "tribute"
+ ],
  "style_rock-indie": [
   "इंडी रॉक",
   "पॉप रॉक"
  ],
+ "style_sea-shanty": [
+  "समुद्री गीत",
+  "मल्लाह गीत",
+  "समुद्री डाकू",
+  "sea shanty",
+  "pirate"
+ ],
+ "style_soft-rock": [
+  "soft rock",
+  "हल्का रॉक",
+  "power ballad"
+ ],
  "style_solo-keys": [
   "पियानो सोलो",
   "एकल पियानो"
+ ],
+ "style_spooky-halloween": [
+  "हैलोवीन",
+  "डरावना संगीत",
+  "भूतिया घर",
+  "halloween",
+  "horror"
+ ],
+ "style_sports-anthem": [
+  "खेल",
+  "स्टेडियम",
+  "फ़ुटबॉल",
+  "क्रिकेट",
+  "मैच",
+  "sports anthem"
+ ],
+ "style_surf-rock": [
+  "surf rock",
+  "surf",
+  "surf guitar"
  ],
  "style_suspense": [
   "थ्रिलर संगीत",
@@ -343,6 +494,21 @@
   "रेट्रोवेव",
   "80 के दशक का सिंथ"
  ],
+ "style_techno": [
+  "techno",
+  "रेव",
+  "क्लब म्यूज़िक"
+ ],
+ "style_trance": [
+  "trance",
+  "psytrance"
+ ],
+ "style_trap-beat": [
+  "ट्रैप",
+  "trap",
+  "trap beat",
+  "808"
+ ],
  "style_tropical-house": [
   "ट्रॉपिकल हाउस संगीत",
   "tropical house"
@@ -352,9 +518,22 @@
   "उत्साहभरा पॉप",
   "फ़ील गुड पॉप"
  ],
+ "style_waltz-orchestra": [
+  "वॉल्ट्ज़",
+  "बॉलरूम",
+  "waltz",
+  "ballroom"
+ ],
  "style_warm-acoustic": [
   "अकूस्टिक गिटार",
   "फ़ोक पॉप"
+ ],
+ "style_wedding": [
+  "विवाह",
+  "वेडिंग",
+  "पहला डांस",
+  "wedding",
+  "shaadi"
  ],
  "tag_arcade": [
   "आर्केड"

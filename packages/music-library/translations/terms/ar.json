@@ -144,6 +144,16 @@
   "موسيقى باروك",
   "هاربسيكورد"
  ],
+ "style_birthday-party": [
+  "عيد ميلاد",
+  "أعياد الميلاد",
+  "birthday"
+ ],
+ "style_boogie-woogie": [
+  "boogie woogie",
+  "بوغي",
+  "boogie"
+ ],
  "style_c-pop": [
   "بوب صيني",
   "ماندوبوب",
@@ -167,6 +177,21 @@
   "موسيقى تصويرية",
   "موسيقى أفلام"
  ],
+ "style_classroom-calm": [
+  "الفصل",
+  "المدرسة",
+  "الصف",
+  "عمل هادئ",
+  "وقت القراءة",
+  "classroom"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "r&b",
+  "آر إن بي",
+  "ريذم أند بلوز",
+  "slow jam"
+ ],
  "style_corporate": [
   "موسيقى شركات",
   "عرض أعمال"
@@ -176,15 +201,30 @@
   "بلوغراس",
   "بلو غراس"
  ],
+ "style_disco": [
+  "disco",
+  "رقص السبعينيات"
+ ],
  "style_documentary": [
   "موسيقى وثائقية",
   "موسيقى أفلام الطبيعة",
   "موسيقى أفلام العلوم",
   "خلفية للسرد الوثائقي"
  ],
+ "style_drum-and-bass": [
+  "drum and bass",
+  "dnb",
+  "drum n bass",
+  "jungle",
+  "breakbeat"
+ ],
  "style_east-asian": [
   "موسيقى شرق آسيا",
   "ألحان شرق آسيوية"
+ ],
+ "style_electro-swing": [
+  "electro swing",
+  "electroswing"
  ],
  "style_game-adventure": [
   "مغامرات فانتازيا",
@@ -242,6 +282,12 @@
   "ترانيم غوسبل",
   "أورغ كنسي"
  ],
+ "style_graduation-march": [
+  "تخرج",
+  "حفل التخرج",
+  "زفة تخرج",
+  "graduation"
+ ],
  "style_hip-hop": [
   "هيب هوب",
   "راب",
@@ -255,6 +301,12 @@
   "موسيقى هاوس",
   "موسيقى رقص إلكترونية",
   "edm"
+ ],
+ "style_indie-rock": [
+  "indie rock",
+  "إندي",
+  "روك بديل",
+  "indie"
  ],
  "style_inspirational": [
   "موسيقى تحفيزية",
@@ -288,6 +340,28 @@
   "لو فاي",
   "lofi"
  ],
+ "style_logo-ident": [
+  "لوجو صوتي",
+  "نغمة الشعار",
+  "جينغل",
+  "sonic logo",
+  "audio logo",
+  "jingle"
+ ],
+ "style_lullaby": [
+  "أغنية النوم",
+  "وقت النوم",
+  "هدهدة",
+  "تنويمة",
+  "lullaby"
+ ],
+ "style_medieval-renaissance": [
+  "القرون الوسطى",
+  "موسيقى قديمة",
+  "عصر النهضة",
+  "medieval",
+  "renaissance"
+ ],
  "style_meditation": [
   "موسيقى تأمل",
   "موسيقى زن"
@@ -301,9 +375,22 @@
   "آر أند بي",
   "neo soul"
  ],
+ "style_news-bed": [
+  "أخبار",
+  "نشرة إخبارية",
+  "موجز الأنباء",
+  "news",
+  "news bed"
+ ],
  "style_pastoral": [
   "فولك ريفي",
   "موسيقى رعوية"
+ ],
+ "style_podcast-intro": [
+  "بودكاست",
+  "انترو",
+  "شارة البرنامج",
+  "podcast intro"
  ],
  "style_polka-waltz": [
   "بولكا",
@@ -315,18 +402,81 @@
   "خلفية للتعليق الصوتي",
   "موسيقى للمحاضرات"
  ],
+ "style_punk-pop": [
+  "بانك",
+  "pop punk",
+  "punk",
+  "بانك روك"
+ ],
+ "style_quiz-show": [
+  "مسابقة",
+  "كويز",
+  "أسئلة وأجوبة",
+  "quiz",
+  "game show"
+ ],
+ "style_ragtime": [
+  "ragtime",
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "رمضان",
+  "إفطار",
+  "سهرة رمضانية",
+  "ramadan",
+  "iftar"
+ ],
  "style_reggaeton": [
   "ريغيتون",
   "ريغيتون لاتيني",
   "reggaeton"
  ],
+ "style_remembrance": [
+  "تأبين",
+  "عزاء",
+  "وداع",
+  "رثاء",
+  "memorial",
+  "tribute"
+ ],
  "style_rock-indie": [
   "إندي روك",
   "بوب روك"
  ],
+ "style_sea-shanty": [
+  "أغاني البحر",
+  "قراصنة",
+  "شانتي",
+  "sea shanty"
+ ],
+ "style_soft-rock": [
+  "soft rock",
+  "روك هادئ",
+  "باور بالاد"
+ ],
  "style_solo-keys": [
   "بيانو منفرد",
   "سولو بيانو"
+ ],
+ "style_spooky-halloween": [
+  "هالوين",
+  "رعب",
+  "بيت مسكون",
+  "halloween",
+  "spooky"
+ ],
+ "style_sports-anthem": [
+  "رياضة",
+  "ملعب",
+  "كرة القدم",
+  "مباراة",
+  "تشجيع",
+  "sports anthem"
+ ],
+ "style_surf-rock": [
+  "surf rock",
+  "surf",
+  "surf guitar"
  ],
  "style_suspense": [
   "موسيقى تشويق",
@@ -341,6 +491,22 @@
   "ريترو ويف",
   "سينث الثمانينات"
  ],
+ "style_techno": [
+  "techno",
+  "ريف",
+  "موسيقى النوادي"
+ ],
+ "style_trance": [
+  "trance",
+  "psytrance",
+  "سايترانس"
+ ],
+ "style_trap-beat": [
+  "تراب",
+  "trap",
+  "trap beat",
+  "808"
+ ],
  "style_tropical-house": [
   "تروبيكال هاوس",
   "هاوس صيفي"
@@ -350,9 +516,22 @@
   "بوب حيوي",
   "موسيقى بوب مفرحة"
  ],
+ "style_waltz-orchestra": [
+  "فالس",
+  "رقص الصالونات",
+  "فالس فييني",
+  "waltz"
+ ],
  "style_warm-acoustic": [
   "غيتار أكوستيك",
   "غيتار صوتي"
+ ],
+ "style_wedding": [
+  "زفة",
+  "عرس",
+  "فرح",
+  "الرقصة الأولى",
+  "wedding"
  ],
  "tag_arcade": [
   "أركيد",

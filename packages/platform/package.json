@@ -122,6 +122,7 @@
     "./github-place": "./src/github-place.ts",
     "./github-token": "./src/github-token.ts",
     "./publish-site": "./src/publish-site.ts",
+    "./sign-in": "./src/sign-in.ts",
     "./site-place": "./src/site-place.ts",
     "./web-file-type": "./src/web-file-type.ts"
   },

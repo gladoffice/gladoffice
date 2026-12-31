@@ -12,6 +12,8 @@ const browser = !!findBrowser()
 const env = {
   ...process.env,
   GLADOFFICE_AUDIT_LOG: 'off',
+  // no sign-in of the person who runs the tests
+  GLADOFFICE_CONFIG_DIR: tempDir(),
   CLOUDFLARE_API_TOKEN: TOKEN,
   GITHUB_TOKEN,
 }

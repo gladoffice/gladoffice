@@ -14,6 +14,7 @@ import {
   ownOrigins,
   permissionAllowed,
   publishMayReach,
+  signInMayReach,
   updaterMayReach,
   updateTrust,
 } from './policy'
@@ -85,6 +86,39 @@ it("a publish reaches only the repository's own paths at GitHub, while it runs",
     'http://api.github.com/repos/ada/bakery',
   ])
     expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(false)
+})
+
+it('a sign-in reaches only its own addresses, while it runs', () => {
+  const user = 'https://api.github.com/user'
+  for (const [method, url] of [
+    ['POST', 'https://github.com/login/device/code'],
+    ['POST', 'https://github.com/login/oauth/access_token'],
+    ['POST', 'https://api.github.com/credentials/revoke'],
+    ['POST', 'https://dash.cloudflare.com/oauth2/token'],
+    ['POST', 'https://dash.cloudflare.com/oauth2/revoke'],
+    ['GET', user],
+    ['GET', `${user}/installations?per_page=100&page=1`],
+    ['GET', `${user}/installations/42/repositories?per_page=100&page=1`],
+    ['GET', 'https://api.cloudflare.com/client/v4/accounts?per_page=50'],
+  ] as const) {
+    expect(signInMayReach({ url, method }, { requesting: true }), url).toBe(true)
+    expect(signInMayReach({ url, method }, { requesting: false }), url).toBe(false)
+    const other = method === 'GET' ? 'DELETE' : 'GET'
+    expect(signInMayReach({ url, method: other }, { requesting: true }), url).toBe(false)
+    // a publish does not open them
+    if (!url.includes('/accounts'))
+      expect(publishMayReach({ url, method }, { requesting: true }), url).toBe(false)
+  }
+  for (const url of [
+    `${user}/repos`,
+    `${user}/installations/42`,
+    'https://github.com/login/device',
+    'https://dash.cloudflare.com/oauth2/auth',
+    'https://github.com.example.com/login/device/code',
+    'not an address',
+  ])
+    for (const method of ['GET', 'POST'])
+      expect(signInMayReach({ url, method }, { requesting: true }), url).toBe(false)
 })
 
 it('GraphQL is reached for queries alone, while a call for content is served', () => {

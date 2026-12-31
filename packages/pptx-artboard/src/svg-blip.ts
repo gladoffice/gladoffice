@@ -26,9 +26,15 @@ function svgFromDataUrl(src: string): Uint8Array | null {
 const same = (a: Uint8Array, b: Uint8Array) =>
   a.byteLength === b.byteLength && a.every((v, i) => v === b[i])
 
-/** The SVG as a media part (shared with identical bytes), its content type and an image
- * relationship from the slide; returns the relationship id. */
-function addSvgPart(opened: OpenedPptx, slide: Slide, bytes: Uint8Array): string {
+/** A picture (an SVG, say) as a media part (shared with identical bytes), its content type and an
+ * image relationship from the slide; returns the relationship id. */
+export function addImagePart(
+  opened: OpenedPptx,
+  slide: Slide,
+  bytes: Uint8Array,
+  ext: string,
+  mime: string,
+): string {
   const { archive } = opened
   let max = 0
   let path: string | undefined
@@ -36,17 +42,17 @@ function addSvgPart(opened: OpenedPptx, slide: Slide, bytes: Uint8Array): string
     const m = /^ppt\/media\/image(\d+)\./.exec(name)
     if (!m) continue
     max = Math.max(max, Number(m[1]))
-    if (!path && name.endsWith('.svg') && same(existing, bytes)) path = name
+    if (!path && name.endsWith(`.${ext}`) && same(existing, bytes)) path = name
   }
-  if (!path) archive.entries.set((path = `ppt/media/image${max + 1}.svg`), bytes)
+  if (!path) archive.entries.set((path = `ppt/media/image${max + 1}.${ext}`), bytes)
   const types = archive.readText(TYPES)
-  if (types && !/<Default\s[^>]*Extension="svg"/i.test(types))
+  if (types && !new RegExp(`<Default\\s[^>]*Extension="${ext}"`, 'i').test(types))
     archive.entries.set(
       TYPES,
       new TextEncoder().encode(
         types.replace(
           '</Types>',
-          () => '<Default Extension="svg" ContentType="image/svg+xml"/></Types>',
+          () => `<Default Extension="${ext}" ContentType="${mime}"/></Types>`,
         ),
       ),
     )
@@ -89,7 +95,7 @@ export function withSvgBlip(
     /<a:blip\b[^>]*>(?:(?!<\/a:blip>)[\s\S])*<a:extLst>/.test(xml)
   )
     return null
-  const rid = addSvgPart(opened, slide, svg)
+  const rid = addImagePart(opened, slide, svg, 'svg', 'image/svg+xml')
   const ext = `<a:extLst><a:ext uri="${SVG_BLIP_URI}"><asvg:svgBlip xmlns:asvg="${ASVG}" r:embed="${rid}"/></a:ext></a:extLst>`
   return /^(?:(?!<a:blip\b)[\s\S])*<a:blip\b[^>]*\/>/.test(xml)
     ? xml.replace(

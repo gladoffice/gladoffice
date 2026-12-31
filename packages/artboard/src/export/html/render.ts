@@ -16,6 +16,8 @@ import { calcModule } from '../../calc/load'
 import { sanitizeField } from '../../lightfield/params'
 import type { FlyThroughShot } from '../../fly-through/shot'
 import { mediaFrameCss } from '../../media/frame'
+import { SEAMLESS } from '../../media/seamless'
+import { loopSoundOf } from '../../sound/loop-sound'
 import { livingBox, livingMasks } from './living'
 
 /** the element's layer name, or a readable stand-in */
@@ -212,6 +214,7 @@ export function renderPageMarkup(
     player.setAttribute('controls', '')
     player.setAttribute('preload', 'metadata')
     if (el.loop) player.setAttribute('loop', '')
+    if (loopSoundOf(el)) player.setAttribute(SEAMLESS, '')
     if (el.volume !== undefined && el.volume !== 1)
       player.setAttribute('data-volume', String(el.volume))
     // a video's clip (docs/spec/video.md, 11): the page's media runtime starts it there

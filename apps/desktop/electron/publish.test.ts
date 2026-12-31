@@ -31,6 +31,7 @@ function setup({
   const progress = vi.fn()
   const publisher = new Publisher({
     addon,
+    clients: { github: '', cloudflare: '' },
     fetch: fetch ?? cloud.fetch,
     noNetwork: () => state.noNetwork,
     confirm,
@@ -74,14 +75,17 @@ it('nothing is sent before the person agrees in the native dialog', async () => 
 it('the token is kept once it is accepted, and never comes back to the page', async () => {
   const { entries, publisher } = setup()
   const { publish_site, publish_status, publish_forget_token } = publisher.commands()
-  const answers = [await publish_site('bakery', ` ${TOKEN}\n`, null, zip()), await publish_status()]
+  const answers = [
+    await publish_site('bakery', ` ${TOKEN}\n`, null, null, zip()),
+    await publish_status(),
+  ]
   expect(entries.get('cloudflare-token')).toBe(TOKEN)
   expect(answers[1]).toEqual({ token: true, session: false })
   expect(JSON.stringify(answers)).not.toContain(TOKEN)
-  expect(await publish_site('bakery', null, own, zip('2'))).toMatchObject({ uploaded: 1 })
+  expect(await publish_site('bakery', null, own, null, zip('2'))).toMatchObject({ uploaded: 1 })
   await publish_forget_token()
   expect(entries.size).toBe(0)
-  expect(await publish_site('bakery', null, own, zip())).toEqual({ failed: 'token' })
+  expect(await publish_site('bakery', null, own, null, zip())).toEqual({ failed: 'token' })
 })
 
 it('without a keychain the token lasts until the app closes', async () => {

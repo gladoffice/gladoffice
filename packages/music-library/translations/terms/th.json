@@ -148,6 +148,17 @@
   "คลาสสิก",
   "ฮาร์ปซิคอร์ด"
  ],
+ "style_birthday-party": [
+  "วันเกิด",
+  "เพลงวันเกิด",
+  "สุขสันต์วันเกิด",
+  "birthday"
+ ],
+ "style_boogie-woogie": [
+  "boogie woogie",
+  "บูกี้",
+  "boogie"
+ ],
  "style_c-pop": [
   "ซีป๊อป",
   "เพลงป๊อปจีน",
@@ -171,6 +182,19 @@
   "ดนตรีประกอบภาพยนตร์",
   "เพลงสกอร์"
  ],
+ "style_classroom-calm": [
+  "ห้องเรียน",
+  "โรงเรียน",
+  "เพลงอ่านหนังสือ",
+  "เพลงทำงานเงียบๆ",
+  "classroom"
+ ],
+ "style_contemporary-rnb": [
+  "อาร์แอนด์บี",
+  "rnb",
+  "r&b",
+  "slow jam"
+ ],
  "style_corporate": [
   "เพลงองค์กร",
   "ดนตรีธุรกิจ"
@@ -179,14 +203,29 @@
   "คันทรี",
   "บลูแกรส"
  ],
+ "style_disco": [
+  "disco",
+  "เพลงเต้นยุค 70"
+ ],
  "style_documentary": [
   "เพลงประกอบสารคดี",
   "สารคดีธรรมชาติ",
   "สารคดีวิทยาศาสตร์"
  ],
+ "style_drum-and-bass": [
+  "drum and bass",
+  "dnb",
+  "drum n bass",
+  "jungle",
+  "breakbeat"
+ ],
  "style_east-asian": [
   "ดนตรีเอเชียตะวันออก",
   "เพลงสไตล์เอเชียตะวันออก"
+ ],
+ "style_electro-swing": [
+  "electro swing",
+  "electroswing"
  ],
  "style_game-adventure": [
   "เพลงผจญภัย",
@@ -241,6 +280,12 @@
   "กอสเปล",
   "ออร์แกนโบสถ์"
  ],
+ "style_graduation-march": [
+  "รับปริญญา",
+  "จบการศึกษา",
+  "ปัจฉิม",
+  "graduation"
+ ],
  "style_hip-hop": [
   "ฮิปฮอป",
   "แร็ป",
@@ -254,6 +299,12 @@
   "เฮาส์",
   "ดนตรีแดนซ์",
   "EDM"
+ ],
+ "style_indie-rock": [
+  "indie rock",
+  "อินดี้",
+  "indie",
+  "อัลเทอร์เนทีฟร็อก"
  ],
  "style_inspirational": [
   "เพลงปลุกใจ",
@@ -286,6 +337,26 @@
   "lofi",
   "ชิลฮอป"
  ],
+ "style_logo-ident": [
+  "โซนิคโลโก้",
+  "จิงเกิล",
+  "sonic logo",
+  "audio logo",
+  "jingle"
+ ],
+ "style_lullaby": [
+  "กล่อมนอน",
+  "เพลงก่อนนอน",
+  "ราตรีสวัสดิ์",
+  "lullaby"
+ ],
+ "style_medieval-renaissance": [
+  "ยุคกลาง",
+  "เรอเนสซองส์",
+  "ดนตรีโบราณ",
+  "medieval",
+  "renaissance"
+ ],
  "style_meditation": [
   "ดนตรีทำสมาธิ",
   "เพลงบำบัด"
@@ -298,9 +369,22 @@
   "นีโอโซล",
   "neo soul"
  ],
+ "style_news-bed": [
+  "ข่าว",
+  "รายงานข่าว",
+  "พาดหัวข่าว",
+  "news",
+  "news bed"
+ ],
  "style_pastoral": [
   "โฟล์กชนบท",
   "เพลงโฟล์ก"
+ ],
+ "style_podcast-intro": [
+  "พอดแคสต์",
+  "เพลงเปิดรายการ",
+  "podcast",
+  "intro"
  ],
  "style_polka-waltz": [
   "โพลกา",
@@ -311,17 +395,78 @@
   "เพลงประกอบสัมมนา",
   "ดนตรีประกอบบทเรียน"
  ],
+ "style_punk-pop": [
+  "พังก์",
+  "pop punk",
+  "punk",
+  "พังก์ร็อก"
+ ],
+ "style_quiz-show": [
+  "ควิซ",
+  "ตอบปัญหา",
+  "เกมโชว์",
+  "quiz",
+  "game show"
+ ],
+ "style_ragtime": [
+  "ragtime",
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "รอมฎอน",
+  "เราะมะฎอน",
+  "ละศีลอด",
+  "ramadan",
+  "iftar"
+ ],
  "style_reggaeton": [
   "เร็กเกตอน",
   "ดนตรีลาตินเออร์เบิน"
+ ],
+ "style_remembrance": [
+  "ไว้อาลัย",
+  "งานศพ",
+  "อำลา",
+  "memorial",
+  "tribute"
  ],
  "style_rock-indie": [
   "อินดี้ร็อก",
   "ป๊อปร็อก"
  ],
+ "style_sea-shanty": [
+  "เพลงกะลาสี",
+  "โจรสลัด",
+  "sea shanty",
+  "shanty"
+ ],
+ "style_soft-rock": [
+  "soft rock",
+  "ร็อกเบาๆ",
+  "เพาเวอร์บัลลาด"
+ ],
  "style_solo-keys": [
   "เปียโนเดี่ยว",
   "โซโลเปียโน"
+ ],
+ "style_spooky-halloween": [
+  "ฮาโลวีน",
+  "เพลงหลอน",
+  "บ้านผีสิง",
+  "halloween",
+  "spooky"
+ ],
+ "style_sports-anthem": [
+  "กีฬา",
+  "สนามกีฬา",
+  "ฟุตบอล",
+  "กองเชียร์",
+  "sports anthem"
+ ],
+ "style_surf-rock": [
+  "surf rock",
+  "surf",
+  "surf guitar"
  ],
  "style_suspense": [
   "เพลงระทึกขวัญ",
@@ -336,6 +481,21 @@
   "เรโทรเวฟ",
   "ซินธ์ยุค 80"
  ],
+ "style_techno": [
+  "techno",
+  "เรฟ",
+  "เพลงผับ"
+ ],
+ "style_trance": [
+  "trance",
+  "psytrance"
+ ],
+ "style_trap-beat": [
+  "แทร็ป",
+  "trap",
+  "trap beat",
+  "808"
+ ],
  "style_tropical-house": [
   "ทรอปิคัลเฮาส์",
   "tropical house"
@@ -345,9 +505,22 @@
   "ป๊อปอารมณ์ดี",
   "เพลงป๊อปสำหรับวล็อก"
  ],
+ "style_waltz-orchestra": [
+  "วอลทซ์",
+  "ลีลาศ",
+  "waltz",
+  "ballroom"
+ ],
  "style_warm-acoustic": [
   "กีตาร์โปร่ง",
   "อะคูสติก"
+ ],
+ "style_wedding": [
+  "แต่งงาน",
+  "งานแต่ง",
+  "วิวาห์",
+  "เต้นรำเพลงแรก",
+  "wedding"
  ],
  "tag_arcade": [
   "อาร์เคด",

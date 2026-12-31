@@ -141,6 +141,17 @@
   "барокко",
   "клавесин"
  ],
+ "style_birthday-party": [
+  "днюха",
+  "др",
+  "на день рождения",
+  "birthday"
+ ],
+ "style_boogie-woogie": [
+  "boogie woogie",
+  "буги",
+  "boogie"
+ ],
  "style_c-pop": [
   "мандопоп",
   "китайская поп-музыка",
@@ -164,6 +175,21 @@
   "саундтрек к фильму",
   "оркестровая киномузыка"
  ],
+ "style_classroom-calm": [
+  "класс",
+  "школа",
+  "урок",
+  "тихая работа",
+  "для чтения",
+  "classroom"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "r'n'b",
+  "ар-н-би",
+  "ритм-н-блюз",
+  "slow jam"
+ ],
  "style_corporate": [
   "корпоративная музыка",
   "деловая презентация"
@@ -173,15 +199,33 @@
   "блюграсс",
   "американа"
  ],
+ "style_disco": [
+  "disco",
+  "дискотека",
+  "70-е"
+ ],
  "style_documentary": [
   "музыка для документалистики",
   "музыка для научного фильма",
   "фильм о природе",
   "фон для диктора"
  ],
+ "style_drum-and-bass": [
+  "drum and bass",
+  "dnb",
+  "днб",
+  "джангл",
+  "брейкбит",
+  "drum n bass"
+ ],
  "style_east-asian": [
   "музыка Восточной Азии",
   "восточноазиатские мелодии"
+ ],
+ "style_electro-swing": [
+  "electro swing",
+  "electroswing",
+  "электро-свинг"
  ],
  "style_game-adventure": [
   "фэнтези-приключения",
@@ -238,6 +282,12 @@
   "госпел",
   "церковный орган"
  ],
+ "style_graduation-march": [
+  "выпускной",
+  "вручение дипломов",
+  "торжественный марш",
+  "graduation"
+ ],
  "style_hip-hop": [
   "хип-хоп",
   "рэп",
@@ -251,6 +301,12 @@
   "хаус",
   "edm",
   "клубная музыка"
+ ],
+ "style_indie-rock": [
+  "indie rock",
+  "инди",
+  "indie",
+  "альтернативный рок"
  ],
  "style_inspirational": [
   "мотивирующая музыка",
@@ -284,6 +340,27 @@
   "lofi",
   "лоу-фай"
  ],
+ "style_logo-ident": [
+  "аудиологотип",
+  "джингл",
+  "отбивка",
+  "sonic logo",
+  "audio logo",
+  "logo ident"
+ ],
+ "style_lullaby": [
+  "для сна",
+  "перед сном",
+  "спокойной ночи",
+  "lullaby"
+ ],
+ "style_medieval-renaissance": [
+  "средневековая",
+  "ренессанс",
+  "старинная музыка",
+  "менестрель",
+  "medieval"
+ ],
  "style_meditation": [
   "музыка для медитации",
   "дзен"
@@ -297,9 +374,22 @@
   "neo soul",
   "ритм-н-блюз"
  ],
+ "style_news-bed": [
+  "новости",
+  "выпуск новостей",
+  "news",
+  "news bed",
+  "новостной фон"
+ ],
  "style_pastoral": [
   "пастораль",
   "деревенский фолк"
+ ],
+ "style_podcast-intro": [
+  "подкаст",
+  "заставка",
+  "интро",
+  "podcast intro"
  ],
  "style_polka-waltz": [
   "полька",
@@ -310,17 +400,84 @@
   "подложка под речь",
   "музыка для обучающего курса"
  ],
+ "style_punk-pop": [
+  "панк",
+  "панк-поп",
+  "pop punk",
+  "punk",
+  "скейт-панк"
+ ],
+ "style_quiz-show": [
+  "викторина",
+  "квиз",
+  "телешоу",
+  "game show",
+  "quiz"
+ ],
+ "style_ragtime": [
+  "ragtime",
+  "рэгтайм",
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "рамадан",
+  "рамазан",
+  "ифтар",
+  "ramadan"
+ ],
  "style_reggaeton": [
   "реггетон",
   "перрео"
+ ],
+ "style_remembrance": [
+  "поминальная",
+  "похороны",
+  "прощание",
+  "траурная",
+  "memorial",
+  "tribute"
  ],
  "style_rock-indie": [
   "инди-рок",
   "поп-рок"
  ],
+ "style_sea-shanty": [
+  "шанти",
+  "матросские песни",
+  "пиратская",
+  "sea shanty",
+  "shanty"
+ ],
+ "style_soft-rock": [
+  "soft rock",
+  "мягкий рок",
+  "рок-баллада",
+  "power ballad"
+ ],
  "style_solo-keys": [
   "фортепиано соло",
   "пианино"
+ ],
+ "style_spooky-halloween": [
+  "хэллоуин",
+  "хеллоуин",
+  "halloween",
+  "страшная музыка",
+  "дом с привидениями"
+ ],
+ "style_sports-anthem": [
+  "спорт",
+  "стадион",
+  "футбол",
+  "матч",
+  "болельщики",
+  "sports anthem"
+ ],
+ "style_surf-rock": [
+  "surf rock",
+  "серф",
+  "surf",
+  "серф-гитара"
  ],
  "style_suspense": [
   "музыка для триллера",
@@ -336,6 +493,23 @@
   "synthwave",
   "синтезаторы 80-х"
  ],
+ "style_techno": [
+  "techno",
+  "рейв",
+  "клубная"
+ ],
+ "style_trance": [
+  "trance",
+  "психоделик-транс",
+  "psytrance",
+  "пситранс"
+ ],
+ "style_trap-beat": [
+  "trap",
+  "трэп",
+  "trap beat",
+  "808"
+ ],
  "style_tropical-house": [
   "тропический хаус",
   "tropical house"
@@ -345,9 +519,21 @@
   "энергичный поп",
   "весёлая поп-музыка"
  ],
+ "style_waltz-orchestra": [
+  "вальс",
+  "бал",
+  "венский вальс",
+  "waltz"
+ ],
  "style_warm-acoustic": [
   "акустическая гитара",
   "фолк-поп"
+ ],
+ "style_wedding": [
+  "свадьба",
+  "первый танец",
+  "свадебная церемония",
+  "wedding"
  ],
  "tag_arcade": [
   "Аркада",
