@@ -231,5 +231,13 @@ export function lostPivotFields(
 }
 
 /** The definitions of a sheet's PivotTables that are loaded, for GETPIVOTDATA. */
+/** A PivotTable member as a cell with its field's number format shows it. */
+export const pivotCaption =
+  (state: LazyWorkbookState | null): PivotCaption =>
+  (value, format) =>
+    typeof value === 'number' && format && !isDefaultFormat(format)
+      ? formatForMeasure(format, value, state?.file.date1904 === true)
+      : plainCaption(value)
+
 export const pivotDefinitionsOf = (state: LazyWorkbookState | null, sheetId: string) =>
   state ? sheetPivots(state, sheetId).flatMap(({ path }) => pivotDefinition(state, path) ?? []) : []

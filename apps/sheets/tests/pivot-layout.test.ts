@@ -7,6 +7,7 @@ import {
   PivotLayoutError,
   pivotOutputArea,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { CellValueType } from '@univerjs/core'
 import { readPivotSourceGrid } from '../src/renderer/workbook-ops'
 
 const GRID = [
@@ -18,25 +19,23 @@ const GRID = [
 ]
 
 describe('buildPivotLayout', () => {
-  it('sums currency-formatted source values while retaining formatted date labels', () => {
-    const grid = readPivotSourceGrid(
-      {
-        getRawValues: () => [
-          ['Date', 'Employee', 'Amount'],
-          [45292, 'Anna', 40],
-          [45293, 'Anna', 35],
-        ],
-        getNumberFormats: () => [
-          ['General', 'General', 'General'],
-          ['m/d/yyyy', 'General', '$#,##0'],
-          ['m/d/yyyy', 'General', '$#,##0'],
-        ],
-        getFormulas: () => [[], [], []],
-      },
-      false,
-      ['Amount'],
-    )
-    expect(grid[1]?.[0]).toBe('1/1/2024')
+  it('reads the values of a source, TRUE and FALSE too, whatever their cells show', () => {
+    const values = [
+      ['Date', 'Employee', 'Amount', 'Paid'],
+      [45292, 'Anna', 40, 1],
+      [45293, 'Anna', 35, 0],
+    ]
+    const grid = readPivotSourceGrid({
+      getRawValues: () => values,
+      getCellDatas: () =>
+        values.map((row, r) =>
+          row.map((_, c) => (r > 0 && c === 3 ? { t: CellValueType.BOOLEAN } : null)),
+        ),
+    })
+    expect(grid.slice(1)).toEqual([
+      [45292, 'Anna', 40, true],
+      [45293, 'Anna', 35, false],
+    ])
     const layout = buildPivotLayout(grid, {
       rowFields: 'Employee',
       values: [{ field: 'Amount', agg: 'sum' }],

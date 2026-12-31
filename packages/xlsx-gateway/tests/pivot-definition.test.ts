@@ -84,13 +84,31 @@ it.each(Object.keys(specs))('what a refresh finds is kept by a new PivotTable: %
   ])
   expect(grown).toBe(true)
   const kept = pivotWithDefinition(made, definition, made.location)
-  const text = ({ fields, ...rest }: typeof definition) => ({
-    ...rest,
-    fields: fields.map((field) => ({
-      ...field,
-      sharedItems: field.sharedItems.map((item) => String(item ?? '')),
-    })),
+  expect(newPivotDefinition(kept, 'Data')).toEqual(definition)
+  expect(reopened(kept)).toEqual(definition)
+})
+
+it('a field of dates keeps its number format and its days', () => {
+  const { definition, height } = buildPivotLayout(
+    GRID,
+    { rowFields: ['Day'], values: [sum] },
+    undefined,
+    GRID[0]!.map((name) => (name === 'Day' ? 'd mmm yyyy' : undefined)),
+  )
+  const made = {
+    name: 'Pivot1',
+    sourceArea: { startRow: 0, startColumn: 0, endRow: 4, endColumn: 4 },
+    location: { startRow: 2, startColumn: 6, endRow: 1 + height, endColumn: 7 },
+    ...definition,
+  }
+  const addition = { ...made, worksheetPath: '', sourceSheetName: 'Data' }
+  const cache = buildCacheDefinitionXml('rId1', addition, 4, () => 201)
+  expect(cache).toContain('<cacheField name="Day" numFmtId="201"><sharedItems')
+  expect(cache).toContain('<d v="2025-12-09T00:00:00"/>')
+  const file = parsePivotDefinition(buildPivotTableXml(1, addition), cache, () => 'd mmm yyyy')
+  expect(file).toEqual(newPivotDefinition(made, 'Data'))
+  expect(file.fields[4]).toMatchObject({
+    numFmt: 'd mmm yyyy',
+    sharedItems: [46000, 46040, 46400, 46401],
   })
-  expect(newPivotDefinition(kept, 'Data')).toEqual(text(definition))
-  expect(reopened(kept)).toEqual(text(definition))
 })

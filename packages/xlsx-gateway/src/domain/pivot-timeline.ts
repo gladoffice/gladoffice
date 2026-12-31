@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Pure-function model for pivot timelines: a month-granularity date-range
 /// filter over one pivot dimension field. The range maps to a member set and
 /// rides the same hidden-items mechanism as slicers (applyPivotSlicer).
-import { parseDateParts } from './pivot-grouping'
+import { DAYS_TO_1904, parseDateParts } from './pivot-grouping'
 
 /// Months count monotonically from year 0 (`year * 12 + month - 1`), so ranges
 /// compare and iterate as plain integers across year boundaries.
@@ -35,6 +37,7 @@ export function monthKeyParts(key: MonthKey): { year: number; month: number } {
 export function timelineDomainOf(
   sharedItems: readonly (string | number | boolean | null)[],
   fieldItems: readonly { readonly x: number | null; readonly hidden: boolean }[],
+  date1904 = false,
 ): TimelineDomain | null {
   const members: TimelineMember[] = []
   let min = Number.POSITIVE_INFINITY
@@ -44,7 +47,7 @@ export function timelineDomainOf(
     const shared = sharedItems[item.x]
     if (shared === null || shared === undefined || shared === '') continue
     if (typeof shared === 'boolean') return null
-    const key = monthKeyOf(shared)
+    const key = monthKeyOf(date1904 && typeof shared === 'number' ? shared + DAYS_TO_1904 : shared)
     if (key === null) return null
     members.push({ member, monthKey: key })
     min = Math.min(min, key)

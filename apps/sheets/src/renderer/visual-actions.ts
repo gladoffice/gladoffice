@@ -45,7 +45,7 @@ import { isCellPicture } from './workbook-picture'
 import { readCellFormats } from './cell-formats'
 import { t } from './i18n/locale'
 import { findPivotAt, findPivotAtSelection, type PivotActionContext } from './pivot-actions'
-import { readPivotDefinition } from './sheet-pivots'
+import { pivotCaption, readPivotDefinition } from './sheet-pivots'
 import {
   pictureFileProblem,
   pictureMediaType,
@@ -346,7 +346,13 @@ export async function handleInsertPivotChart(
   }
   if (ctx.lazyWorkbookRef.current !== state || isSheetRemoved(state.editJournal, found.sheetId))
     return
-  const chartData = buildPivotChartData(definition, worksheet.getSheetName(), bounds, outputValues)
+  const chartData = buildPivotChartData(
+    definition,
+    worksheet.getSheetName(),
+    bounds,
+    outputValues,
+    pivotCaption(state),
+  )
   if (chartData.series.length === 0) {
     ctx.setMessage(t('appPivotNoChartData'))
     return

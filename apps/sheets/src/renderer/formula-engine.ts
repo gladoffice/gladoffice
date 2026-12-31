@@ -21,7 +21,7 @@ import { installRateFallback } from './rate-function'
 import { installHeldRelease } from './held-release'
 import { t } from './i18n/locale'
 import { installPastGrid } from './past-grid'
-import { pivotDefinitionsOf } from './sheet-pivots'
+import { pivotCaption, pivotDefinitionsOf } from './sheet-pivots'
 import { installSpillReads } from './spill-reads'
 import { installTableReferences } from './table-references'
 import { loadEntireWorkbook } from './univer-sync/preload'
@@ -50,6 +50,7 @@ export function installFormulaEngine(
     installExtraFunctions(runtime, {
       path,
       pivots: (sheetId) => pivotDefinitionsOf(stateRef.current, sheetId),
+      caption: (value, format) => pivotCaption(stateRef.current)(value, format),
       manual: () => isManualCalculation(runtime),
     }),
     // MINIFS/MAXIFS over zero matching cells return 0, not blank.

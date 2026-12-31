@@ -10,7 +10,6 @@
 import { FormulaDataModel } from '@univerjs/engine-formula'
 import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
-import { pivotAxes } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import { sourceColumns } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
 import { isLineMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { sheetProtectionWrite } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
@@ -47,7 +46,6 @@ import {
   editedThreads,
 } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
-import { pivotLabel } from './workbook-ops'
 import { loadedWorkbookVisuals } from './visuals-loader'
 
 /** The App refs/state the save flow needs; built fresh per call. */
@@ -139,26 +137,9 @@ export async function handleSave(
   const tableAdditions = toSaveTableAdds(state.editJournal)
   const pivotAdditions = toSavePivotAdds(state.editJournal).map((pivot) => {
     const sheet = runtime!.univerAPI.getActiveWorkbook()!.getSheetBySheetId(pivot.sourceSheetId)!
-    const { startRow, endRow, startColumn, endColumn } = pivot.sourceArea
+    const { startRow, startColumn, endColumn } = pivot.sourceArea
     const header = sheet.getRange(startRow, startColumn, 1, endColumn - startColumn + 1)
-    const columns = sourceColumns(pivot.fieldNames, header.getValues()[0]!)
-    const labels: Record<string, string> = {}
-    for (const { fields, items } of Object.values(pivotAxes(pivot))) {
-      for (const [level, field] of fields.entries()) {
-        const members = new Set(items[level])
-        const offset = columns[field]
-        if (offset === null || offset === undefined) continue
-        const col = startColumn + offset
-        const range = sheet.getRange(startRow + 1, col, endRow - startRow, 1)
-        const patterns = range.getNumberFormats()
-        range.getRawValues().forEach(([value], i) => {
-          const label = pivotLabel(value, patterns[i]![0]!, state.file.date1904 === true)
-          if (label !== undefined && !members.has(String(value)))
-            labels[formatAddress(startRow + 1 + i, col)] = label
-        })
-      }
-    }
-    return { ...pivot, labels, sourceColumns: columns }
+    return { ...pivot, sourceColumns: sourceColumns(pivot.fieldNames, header.getValues()[0]!) }
   })
   const sparklineAdditions = toSaveSparklineAdds(state.editJournal)
   const sheetOps = toSaveSheetOps(state.editJournal)

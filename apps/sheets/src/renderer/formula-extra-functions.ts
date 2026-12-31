@@ -31,7 +31,12 @@ import {
   type BaseValueObject,
 } from '@univerjs/engine-formula'
 import { compareText } from '@gladoffice/xlsx-gateway/glad/text-order'
-import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
+import {
+  memberCaption,
+  membersOf,
+  type PivotCaption,
+} from '@gladoffice/xlsx-gateway/glad/pivot-members'
+import type { PivotDefinition, PivotSharedItem } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 
 import { arrayOf, firstValue } from './formula-functions'
 import { numberText, regexBudget, regexTest, strictNumber } from './regex-subset'
@@ -46,6 +51,7 @@ interface ExtraFunctionContext {
   readonly path: () => string | null
   /** The PivotTables of a sheet, by sheet id. */
   readonly pivots: SheetPivots
+  readonly caption?: PivotCaption
   /** Calculation is manual (Formulas > Calculation Options). */
   readonly manual?: () => boolean
 }
@@ -85,6 +91,7 @@ function pivotValueCell(
   definition: PivotDefinition,
   dataField: string,
   pairs: readonly (readonly [string, unknown])[],
+  caption: PivotCaption | undefined,
 ): { row: number; column: number } | null {
   const output = rangeOf(definition.outputRef)
   if (!output) return null
@@ -97,10 +104,17 @@ function pivotValueCell(
   for (const [fieldName, item] of pairs) {
     const field = definition.fields.findIndex((cacheField) => same(cacheField.name, fieldName))
     if (field < 0) return null
-    const itemIndex = (definition.fieldItems[field] ?? []).findIndex(
-      (pivotItem) =>
-        pivotItem.x !== null && same(definition.fields[field]!.sharedItems[pivotItem.x], item),
-    )
+    const { sharedItems } = definition.fields[field]!
+    const items = definition.fieldItems[field] ?? []
+    // the value itself first, as 7 also names the text "007", then a caption such as a date's
+    const shared = membersOf(definition.fields[field]!).indexOf(item as PivotSharedItem)
+    let itemIndex = items.findIndex(({ x }) => x !== null && x === shared)
+    if (itemIndex < 0)
+      itemIndex = items.findIndex(
+        ({ x }, at) =>
+          x !== null &&
+          (same(sharedItems[x], item) || same(memberCaption(definition, field, at, caption), item)),
+      )
     if (itemIndex < 0) return null
     wanted.set(field, itemIndex)
   }
@@ -140,6 +154,7 @@ class GetPivotData extends BaseFunction {
   constructor(
     name: string,
     private readonly pivots: SheetPivots,
+    private readonly caption: PivotCaption | undefined,
   ) {
     super(name)
   }
@@ -173,7 +188,12 @@ class GetPivotData extends BaseFunction {
     const fieldsAndItems: [string, unknown][] = []
     for (let index = 0; index < values.length; index += 2)
       fieldsAndItems.push([textOf(values[index]!), values[index + 1]!.getValue()])
-    const cell = pivotValueCell(definition, textOf(firstValue(dataField)), fieldsAndItems)
+    const cell = pivotValueCell(
+      definition,
+      textOf(firstValue(dataField)),
+      fieldsAndItems,
+      this.caption,
+    )
     if (!cell) return ErrorValueObject.create(ErrorType.REF)
     const data = ref.getCellData(cell.row, cell.column)
     return data ? ref.getCellValueObject(data) : NullValueObject.create()
@@ -537,7 +557,7 @@ export function installExtraFunctions(
   const injector = runtime.univer.__getInjector()
   const service = injector.get(IFunctionService)
   const executors = [
-    new GetPivotData('GETPIVOTDATA', context.pivots),
+    new GetPivotData('GETPIVOTDATA', context.pivots, context.caption),
     new Info('INFO', context),
     new GroupBy('GROUPBY'),
     new RegexTest('REGEXTEST'),

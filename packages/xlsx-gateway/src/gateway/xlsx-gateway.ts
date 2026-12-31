@@ -948,7 +948,7 @@ export interface SheetTableEdit extends Omit<TableEdit, 'worksheetPath'> {
 }
 
 export interface SheetPivotAddition {
-  readonly labels?: PivotAddition['labels']
+  readonly fieldFormats?: PivotAddition['fieldFormats']
   readonly sourceColumns?: PivotAddition['sourceColumns']
   /// Sheet that receives the pivot output.
   readonly sheetName: string
@@ -963,24 +963,24 @@ export interface SheetPivotAddition {
   /// Indices into fieldNames for report-filter (page) fields, their member
   /// lists, and the selected member per field (see PivotAddition).
   readonly pageFieldIndices?: readonly number[] | undefined
-  readonly pageLevelItems?: readonly (readonly string[])[] | undefined
+  readonly pageLevelItems?: PivotAddition['pageLevelItems']
   readonly pageItems?: readonly (number | null)[] | undefined
   /// Deduplicated members of the level-0 row field; with multiple levels this
   /// equals rowLevelItems[0].
-  readonly rowItems: readonly string[]
+  readonly rowItems: PivotAddition['rowItems']
   /// Deduplicated member lists per row level (required for multi-level rows, see
   /// PivotAddition).
-  readonly rowLevelItems?: readonly (readonly string[])[] | undefined
+  readonly rowLevelItems?: PivotAddition['rowLevelItems']
   /// Row-by-row layout of the output data rows (required for multi-level rows,
   /// see PivotAddition).
   readonly rowLines?: readonly PivotAddRowLine[] | undefined
-  readonly columnItems?: readonly string[] | undefined
+  readonly columnItems?: PivotAddition['columnItems']
   /// Multi-level columns: column dimension field indices (outer first; takes
   /// precedence over columnFieldIndex when provided).
   readonly columnFieldIndices?: readonly number[] | undefined
   /// Deduplicated member lists per column level (required with ≥2 column levels,
   /// see PivotAddition).
-  readonly colLevelItems?: readonly (readonly string[])[] | undefined
+  readonly colLevelItems?: PivotAddition['colLevelItems']
   /// Column-by-column layout of the output data columns (excluding the trailing
   /// grand-total column; required with ≥2 column levels).
   readonly colLines?: readonly PivotAddRowLine[] | undefined
@@ -1412,7 +1412,10 @@ export async function planCellEditsToXlsx(
   if (
     edits.some((edit) => edit.style !== undefined) ||
     cfStates.length > 0 ||
-    pivotRefreshUpdates.some(({ relayout }) => relayout?.values.some(({ numFmt }) => numFmt)) ||
+    pivotRefreshUpdates.some(
+      ({ relayout }) =>
+        relayout?.values.some(({ numFmt }) => numFmt) || relayout?.fieldFormats?.some(Boolean),
+    ) ||
     structuralOps.some(({ ops }) => ops.some((op) => op.kind === 'set-col-style'))
   ) {
     if (!(await pkg.has(stylesPath))) await addDefaultStylesheet(pkg, touchedEntries)
@@ -2076,7 +2079,7 @@ export async function planCellEditsToXlsx(
         worksheetPath:
           additionPaths.get(addition.sheetName) ??
           (await resolveWorksheetPath(pkg, addition.sheetName)),
-        labels: addition.labels,
+        fieldFormats: addition.fieldFormats,
         sourceColumns: addition.sourceColumns,
         sourceSheetName: addition.sourceSheetName,
         sourceArea: addition.sourceArea,

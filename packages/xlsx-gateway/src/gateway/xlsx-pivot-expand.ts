@@ -17,6 +17,7 @@ import {
 import type { PivotRefreshLayout } from '../glad/pivot-definition'
 import { pivotOnCache } from '../glad/pivot-parts'
 import { patchPivotParts } from '../glad/pivot-patch'
+import { workbookDate1904 } from '../glad/xlsx-workbook-xml'
 import { GLAD } from '../glad/switch'
 import { relsPathFor, resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
 import { buildCacheDefinitionXml, buildPivotTableXml, type PivotAddition } from './xlsx-pivot-add'
@@ -253,7 +254,9 @@ export async function applyPivotLayoutExpansions(
 
     if (update.relayout === undefined) {
       const cacheXml = await pkg.readText(update.cachePath)
-      const patched = update.layout && patchPivotParts(pivotTableXml, cacheXml, update.layout)
+      const date1904 = await counts1904(pkg)
+      const patched =
+        update.layout && patchPivotParts(pivotTableXml, cacheXml, update.layout, date1904)
       const table = patched?.table ?? pivotTableXml
       pkg.write(pivotTablePath, updateLocationRef(table, update.newOutputRef))
       touchedEntries.add(pivotTablePath)
@@ -273,6 +276,9 @@ export async function applyPivotLayoutExpansions(
     )
   }
 }
+
+const counts1904 = async (pkg: MutablePackage) =>
+  (await pkg.has('xl/workbook.xml')) && workbookDate1904(await pkg.readText('xl/workbook.xml'))
 
 /// Layout edit: regenerate the pivotTableDefinition and pivotCacheDefinition
 /// from the edited layout, keeping the original name, cacheId, and records
@@ -313,7 +319,11 @@ async function applyPivotRelayout(
   if (!recordsRelId) {
     throw new PivotExpandError('The pivot cache definition is missing its records relationship.')
   }
-  pkg.write(update.cachePath, buildCacheDefinitionXml(recordsRelId, addition, 0))
+  const date1904 = await counts1904(pkg)
+  pkg.write(
+    update.cachePath,
+    buildCacheDefinitionXml(recordsRelId, addition, 0, customNumFmtId, date1904),
+  )
   touchedEntries.add(update.cachePath)
 
   // Empty the records part (found through the cache's rels); Excel rebuilds
@@ -349,6 +359,12 @@ interface ScannedTag {
   /// The raw attribute text, for the tags whose written value is fixed.
   readonly raw: string
 }
+
+/// What `sharedItems` says of the items it lists. Excel says it also of a field it lists none of,
+/// which the builder cannot.
+const ITEM_KINDS =
+  'containsSemiMixedTypes containsNonDate containsDate containsString containsBlank ' +
+  'containsMixedTypes containsNumber containsInteger minValue maxValue minDate maxDate'
 
 /// Every element `buildPivotTableXml` / `buildCacheDefinitionXml` can write, as
 /// the space-separated attribute and child-element names the builder emits for
@@ -411,8 +427,12 @@ const MODELLED_ELEMENTS: Readonly<Record<string, { attrs: string; children: stri
   worksheetSource: { attrs: 'ref sheet', children: '' },
   cacheFields: { attrs: 'count', children: 'cacheField' },
   cacheField: { attrs: 'name numFmtId formula databaseField', children: 'sharedItems' },
-  sharedItems: { attrs: 'count longText', children: 's' },
+  sharedItems: { attrs: `count longText ${ITEM_KINDS}`, children: 's n d b m' },
   s: { attrs: 'v', children: '' },
+  n: { attrs: 'v', children: '' },
+  d: { attrs: 'v', children: '' },
+  b: { attrs: 'v', children: '' },
+  m: { attrs: '', children: '' },
 }
 
 /// The only pivotTableStyleInfo the builder writes; any other name is a style
@@ -494,6 +514,12 @@ function assertOnlyModelledContent(
         throw unmodelled(`an unmodelled <${tag.name} ${attribute}="…"> attribute`)
       }
     }
+    if (
+      tag.name === 'sharedItems' &&
+      !tag.attributes.includes('count') &&
+      tag.attributes.length > 0
+    )
+      throw unmodelled('a field with its items not listed')
     // Attributes the builders write with a fixed value: a different original
     // value is user content the model does not carry.
     if (tag.name === 'pivotTableStyleInfo') {
