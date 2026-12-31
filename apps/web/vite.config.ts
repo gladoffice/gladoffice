@@ -38,12 +38,14 @@ import { staticOutput } from './config/static-output'
 import { DESKTOP_APP_ORIGINS, contentSite, productionAppOrigins } from './config/usercontent'
 import { devContentPages, usercontentSite } from './config/usercontent-site'
 import { cloudStorage, cloudStorageSetup } from './config/cloud-storage'
+import { openPage } from './config/open-page'
 import {
   appRoot,
   feature3d,
   featureSvg,
   featureVideo,
   featureLiving,
+  featureOpenUrl,
   fontsUrls,
   cardPictures,
   imagesUrls,
@@ -122,6 +124,7 @@ export default defineConfig(({ command }) => ({
     usercontentSite(resolve(repoRoot, 'dist-usercontent'), siteUrl),
     // before staticOutput, which lists what is in dist
     cloudStorage(outDir, resolve(repoRoot, 'dist-drive'), cloud),
+    openPage(outDir, !process.env.GLADOFFICE_MODELS_URL, featureOpenUrl),
     // JSON-LD, sitemap.xml and the .glad JSON Schema (docs/spec/architecture.md, Site metadata)
     siteMeta({
       siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),

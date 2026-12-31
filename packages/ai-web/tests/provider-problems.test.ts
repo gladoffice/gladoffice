@@ -73,9 +73,9 @@ describe('provider failures are classified by status and body', () => {
     ],
     [400, '{"error":{"message":"You exceeded your current quota","code":"insufficient_quota"}}'],
   ] as const)(
-    'an account out of balance is the rate limit or quota, not a refused request (HTTP %i %s)',
+    'an account out of balance is its own problem, not a refused request (HTTP %i %s)',
     (status, body) => {
-      expect(classifyStatus(status, body)).toBe('rate-limit')
+      expect(classifyStatus(status, body)).toBe('quota')
     },
   )
   it('a 404 from a fixed provider is the model', () => {

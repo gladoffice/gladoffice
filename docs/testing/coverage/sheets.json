@@ -809,6 +809,16 @@
       "status": "covered"
     },
     {
+      "id": "dialog.translate",
+      "surface": "dialog",
+      "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
+      "tests": [
+        "e2e/web/translate-document.spec.ts › Sheets: a workbook is translated in place, what is compared stays, and one Undo takes it back",
+        "apps/sheets/tests/translate-document.test.ts › Replace is one undo step, with the sheet names in the formulas"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "dialog.zoom",
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
@@ -3414,6 +3424,17 @@
       "status": "covered"
     },
     {
+      "id": "ribbon.document",
+      "label": "appTranslateDocument",
+      "surface": "ribbon",
+      "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
+      "tests": [
+        "e2e/web/translate-document.spec.ts › Sheets: a workbook is translated in place, what is compared stays, and one Undo takes it back",
+        "apps/sheets/tests/translate-document.test.ts › Replace is one undo step, with the sheet names in the formulas"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ribbon.dv-open",
       "label": "appDataValidation",
       "surface": "ribbon",
@@ -4692,6 +4713,17 @@
       "tests": [
         "apps/sheets/tests/view-statistics-parity.test.ts › renders formulas above number formats, preserves raw cells, and saves the view flag",
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.translate-document-open",
+      "label": "appTranslateDocument",
+      "surface": "ribbon",
+      "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
+      "tests": [
+        "e2e/web/translate-document.spec.ts › Sheets: a workbook is translated in place, what is compared stays, and one Undo takes it back",
+        "apps/sheets/tests/translate-document.test.ts › Replace is one undo step, with the sheet names in the formulas"
       ],
       "status": "covered"
     },

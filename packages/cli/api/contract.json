@@ -597,6 +597,7 @@
         "range": "value",
         "sheet": "value",
         "stats": "switch",
+        "texts": "switch",
         "where": "value"
       },
       "usage": "sheet <read|apply|check> <file.xlsx> (--cells <file|-> | --ops <file|->) [options]"
@@ -28498,6 +28499,19 @@
           }
         },
         "group": "layout"
+      },
+      "writeTexts": {
+        "fields": {
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "texts": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "data"
       }
     },
     "slides": {
@@ -37292,6 +37306,9 @@
           "type": "string"
         },
         "stats": {
+          "type": "boolean"
+        },
+        "texts": {
           "type": "boolean"
         },
         "where": {

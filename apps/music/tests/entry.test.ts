@@ -9,13 +9,17 @@ import {
   voiceEvents,
   type MusicDoc,
   type NoteEvent,
+  type VoiceNo,
 } from '@gladoffice/music-core'
 import {
   addChordNote,
+  emptyVoices,
   entryAction,
+  inVoice,
   letterPitch,
   moveChordNote,
   movePitch,
+  nextVoice,
   previousPitch,
   restChunks,
   restClickWrites,
@@ -28,7 +32,7 @@ import {
 } from '../src/entry'
 
 const C = parseKey('C major')!
-const melody = (doc: MusicDoc, bar = 1, voice: 1 | 2 = 1, section = 0) =>
+const melody = (doc: MusicDoc, bar = 1, voice: VoiceNo = 1, section = 0) =>
   voiceEvents(barEvents(doc, doc.sections[section]!.bars[bar - 1]!, 'melody'), voice)
 const shape = (events: NoteEvent[]) =>
   events.map(
@@ -217,6 +221,62 @@ describe('note entry', () => {
     expect(shape(melody(doc, 1, 1))).toEqual(['r/1'])
   })
 
+  it('writes, moves, lengthens and deletes in voices 2 to 4 and leaves the others alone', () => {
+    for (const voice of [2, 3, 4] as const) {
+      const own = (bar: number, note: number) => ({ section: 'a', bar, note, voice })
+      let doc = run(score(), writeNote(score(), 'melody', at(1, 1), { pitch: 76 }, { base: 1 }))
+      // a half note on beat 4 crosses the bar line into a bar without the voice
+      doc = run(doc, setValue(doc, 'melody', own(1, 1), { base: 4 }))
+      doc = run(doc, writeNote(doc, 'melody', own(1, 4), { pitch: 55 }, { base: 2 }))
+      expect(shape(melody(doc, 1, voice))).toEqual(['r/4', 'r/4', 'r/4', '55/4~'])
+      expect(shape(melody(doc, 2, voice))[0]).toBe('55/4')
+      doc = run(doc, movePitch(doc, 'melody', own(1, 4), 1))
+      expect(melody(doc, 1, voice)[3]!.pitch).toBe(57)
+      expect(shape(melody(doc))).toEqual(['76/1'])
+      expect(
+        doc.sections[0]!.bars[0]!.notes.melody!.every((e) => [undefined, voice].includes(e.voice)),
+      ).toBe(true)
+    }
+  })
+
+  it('finds the event of another voice that sounds at the same time', () => {
+    let doc = score()
+    for (const [i, pitch] of [60, 62, 64, 65].entries())
+      doc = run(doc, writeNote(doc, 'melody', at(1, i + 1), { pitch }, { base: 4 }))
+    expect(inVoice(doc, 'melody', at(1, 3), 3)).toEqual({ section: 'a', bar: 1, note: 1, voice: 3 })
+    doc = run(doc, writeNote(doc, 'melody', { ...at(1, 1), voice: 3 }, { pitch: 55 }, { base: 2 }))
+    expect(inVoice(doc, 'melody', at(1, 4), 3)).toEqual({ section: 'a', bar: 1, note: 2, voice: 3 })
+    expect(inVoice(doc, 'melody', { ...at(1, 2), voice: 3 }, 1)).toEqual(at(1, 3))
+  })
+
+  it('V goes round the four voices, and back with Shift', () => {
+    const round = (from: VoiceNo, by: 1 | -1) => {
+      const seen: VoiceNo[] = []
+      for (let v = from, i = 0; i < 4; i++) seen.push((v = nextVoice(v, by)))
+      return seen
+    }
+    expect(round(1, 1)).toEqual([2, 3, 4, 1])
+    expect(round(1, -1)).toEqual([4, 3, 2, 1])
+    // from a voice of an imported staff that the palette does not have
+    expect(nextVoice(7, 1)).toBe(1)
+    expect(nextVoice(7, -1)).toBe(3)
+  })
+
+  it('a voice of only rests leaves its bar, never voice 1 or one with a note or a mark', () => {
+    let doc = score()
+    const own = (voice: 2 | 3) => ({ ...at(1, 1), voice })
+    doc = run(doc, writeNote(doc, 'melody', own(2), { pitch: 55 }, { base: 2 }))
+    doc = run(doc, writeNote(doc, 'melody', own(3), { pitch: null }, { base: 4 }))
+    expect(emptyVoices(doc, 'melody', [at(1, 1)])).toEqual([])
+    expect(emptyVoices(doc, 'melody', [{ ...own(2), note: 2 }])).toEqual([])
+    // not written in bar 2: nothing to take out
+    expect(emptyVoices(doc, 'melody', [{ ...own(3), bar: 2 }])).toEqual([])
+    const ops = emptyVoices(doc, 'melody', [own(3), { ...own(3), note: 2 }])
+    expect(ops).toEqual([{ op: 'deleteVoice', section: 'a', bar: 1, track: 'melody', voice: 3 }])
+    doc.sections[0]!.bars[0]!.notes.melody!.find((e) => e.voice === 3)!.dyn = 'mf'
+    expect(emptyVoices(doc, 'melody', [own(3)])).toEqual([])
+  })
+
   it('picks the octave nearest the previous note', () => {
     expect(letterPitch(0, 71, C)).toBe(72)
     expect(letterPitch(6, 62, C)).toBe(59)
@@ -272,7 +332,8 @@ describe('note entry', () => {
     expect(entryAction({ key: '3', ctrlKey: true })).toEqual({ kind: 'triplet' })
     expect(entryAction({ key: '3', metaKey: true })).toEqual({ kind: 'triplet' })
     expect(entryAction({ key: 'b' })).toEqual({ kind: 'letter', letter: 6, chord: false })
-    expect(entryAction({ key: 'v' })).toEqual({ kind: 'voice' })
+    expect(entryAction({ key: 'v' })).toEqual({ kind: 'voice', by: 1 })
+    expect(entryAction({ key: 'V', shiftKey: true })).toEqual({ kind: 'voice', by: -1 })
     expect(entryAction({ key: 'k' })).toEqual({ kind: 'chordSymbol' })
     expect(entryAction({ key: '.' })).toEqual({ kind: 'dot' })
     // the browser keeps its own shortcuts

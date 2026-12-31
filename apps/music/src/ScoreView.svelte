@@ -508,18 +508,16 @@
 
   /** The written note under the point (`noteAt`); `one` is the pitch of the head that was hit. */
   function headAt(bar: DrawnBar, staff: DrawnStaff, x: number, y: number) {
-    const hit = noteAt(staff, x, y)
+    const hit = noteAt(staff, x, y, voice)
     if (!hit) return undefined
-    const { voice, note } = hit.drawn
+    const { voice: v, note } = hit.drawn
     const address: Address = {
       section: bar.section,
       bar: bar.bar,
       note,
-      ...(voice !== 1 ? { voice } : {}),
+      ...(v !== 1 ? { voice: v } : {}),
     }
-    const event = voiceView(controller.doc, staff.track, bar.section, bar.bar, voice)?.events[
-      note - 1
-    ]
+    const event = voiceView(controller.doc, staff.track, bar.section, bar.bar, v)?.events[note - 1]
     if (!event || event.pitch === null) return undefined
     const pitches = [event.pitch, ...(event.chord ?? [])].sort((a, b) => a - b)
     const chord = pitches.length > 1 && staff.clef !== 'percussion'
@@ -782,23 +780,23 @@
     }
   }
 
-  /** The notes of one voice of the band's staff that the band touches become the selection. */
+  /**
+   * The notes of one voice of the band's staff that the band touches become the selection: the
+   * edited voice's, when it touches any.
+   */
   function selectBand(p: Press, b: NonNullable<typeof band>) {
     const left = Math.min(b.x0, b.x1),
       right = Math.max(b.x0, b.x1),
       top = Math.min(b.y0, b.y1),
       bottom = Math.max(b.y0, b.y1)
-    const found: Address[] = []
-    let v: VoiceNo | undefined
+    const touched: Address[] = []
     for (const bar of drawn[p.index] ?? []) {
       const staff = bar.staves.find((s) => s.staff === p.staff.staff)
       for (const e of staff?.events ?? []) {
         if (!e.ticks) continue
         const { x, y, w, h } = e.box
         if (x > right || x + w < left || y > bottom || y + h < top) continue
-        v ??= e.voice
-        if (e.voice !== v) continue
-        found.push({
+        touched.push({
           section: bar.section,
           bar: bar.bar,
           note: e.note,
@@ -806,7 +804,10 @@
         })
       }
     }
-    if (!found.length || !v) return
+    if (!touched.length) return
+    const own = touched.some((a) => (a.voice ?? 1) === voice)
+    const v = own ? voice : (touched[0]!.voice ?? 1)
+    const found = touched.filter((a) => (a.voice ?? 1) === v)
     if (p.staff.track !== controller.track) controller.track = p.staff.track
     if (v !== voice) onVoice(v)
     controller.select(found[0]!)

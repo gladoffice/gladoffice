@@ -5,6 +5,7 @@
 // loop runs in the worker and, where a worker cannot, on the page.
 import type { CapturedPage } from './layers'
 import {
+  SMALL,
   drawFrame,
   type Ctx2D,
   type DrawnPage,
@@ -212,7 +213,8 @@ export async function runFrames(
   const scratch: Scratch = (name) => {
     let s = scratches.get(name)
     if (!s) {
-      const c = makeCanvas(job.width, job.height)
+      const small = name.endsWith('-small')
+      const c = small ? makeCanvas(SMALL, SMALL) : makeCanvas(job.width, job.height)
       s = { canvas: c, ctx: c.getContext('2d') as Ctx2D }
       scratches.set(name, s)
     }

@@ -139,4 +139,6 @@ export default {
   listenAfter: 'Po',
   listenKeep: 'Zachowaj',
   listenDiscard: 'Odrzuć',
+  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
+  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
 } satisfies AgentPanelStrings

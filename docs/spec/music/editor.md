@@ -395,7 +395,7 @@ undoable step in the history the agent shares (`apps/music/src/entry.ts` builds 
 batches; each op is tried on a scratch copy so the next op addresses what the previous
 one left).
 
-- **Note palette**: a strip under the toolbar, always visible : the voice (1 or 2), whole, half, quarter, eighth and 16th notes, a small
+- **Note palette**: a strip under the toolbar, always visible: the voice (1 to 4), whole, half, quarter, eighth and 16th notes, a small
   overflow menu with the 32nd and the 64th, the dot, the rest, the tie, the triplet and
   a speaker toggle for play on entry. Every button has a translated name and a tooltip
   with its key, and sharp and flat buttons. The palette holds the **input value** (a
@@ -480,7 +480,7 @@ with a message`.
   | 0, Delete, Backspace             | rests of the same length; with one chord note selected, only that pitch goes                                                                                                             |
   | T                                | tie to the next note (a rest there takes the pitch; a different pitch is refused); again unties                                                                                          |
   | Ctrl/⌘+3, R                      | triplet from the selected event, as in MuseScore; inside a triplet, back to plain notes. Browsers may keep Ctrl+3 for their tabs, so R does the same                                     |
-  | V                                | switch the voice (1 / 2)                                                                                                                                                                 |
+  | V                                | the next voice, 1 to 4 and round; Shift+V the one before                                                                                                                                 |
   | L                                | write lyrics from the selected note (Lyrics entry)                                                                                                                                       |
   | K                                | add or edit the chord symbol at the selected beat (MuseScore: Ctrl/⌘+K, which browsers keep; C, the app's old key, is now a note name)                                                   |
   | S, <, >                          | slur, crescendo, diminuendo (Editing marks)                                                                                                                                              |
@@ -554,9 +554,29 @@ was left out`. These shortcuts reach the native clipboard in Chromium,
   then helps too. Test (`apps/music/tests/paste-musicxml.test.ts`): `pastes the last copy, but
 never one that may be older than the clipboard`. Test (`apps/music/tests/editor.test.ts`): `paste as new bars
 inserts the clip after the selected bar instead of overwriting`.
-- **Second voice**: the palette's voice toggle (and V) edits voice 2 of the staff. A
-  bar without voice 2 offers a full-bar rest there to write into; clicking a note of the
-  other voice switches to it.
+- **Voices 2 to 4** (2 from the start, 3 and 4 since 2026-12-31): the palette's voice buttons,
+  V (the next, 4 then 1) and Shift+V (the one before) choose the voice that clicks, taps and keys
+  write into, in the staff and the piano roll; a selected note gives way to what the other voice
+  has at its time. A bar without the voice offers a full-bar rest there to write into. A click on
+  a note of any voice, an imported staff's 5 to 8 too, switches to it. Writing, moving, values,
+  ties, triplets, chords, marks and the clipboard are voice 1's, through the same ops with
+  `voice`, one undo step each; the assistant, the CLI and MCP have them already.
+  - Under the pointer the nearest head counts, then the nearest stem; where two voices meet at one
+    place (a unison, a shared stem) it is the edited voice's. A band takes the edited voice's
+    notes when it touches any, else those of the first voice it touches.
+  - Where another voice's head is in the way of a click, the letter keys write the note.
+  - Delete, Backspace, 0 or the Rest button on rests of a voice above 1 that holds only plain rests
+    in that bar takes the voice out of the bar (`deleteVoice`), else its rests would stay in the
+    score for good. A voice with a note or a mark there stays, and voice 1 always does.
+  - No new op, format field or string. Moving notes from one voice to another is not part of this.
+    Size budget: 100 source lines more; no first-open budget rises.
+  - Tests: (`apps/music/tests/voices.test.ts`) `two taps write into voice 3 of a bar without it,
+and a drag moves its note alone`, `a band over several voices selects the notes of the edited
+one`, `the note under the pointer`; (`apps/music/tests/entry.test.ts`) `writes, moves, lengthens
+and deletes in voices 2 to 4 and leaves the others alone`, `V goes round the four voices, and back
+with Shift`, `a voice of only rests leaves its bar, never voice 1 or one with a note or a mark`;
+    (`apps/music/tests/commands.test.ts`) `music voices 2 to 4`; (`e2e/web/music-entry.spec.ts`)
+    `voice 3 is written, moved and taken out of a bar with the mouse, voice 1 kept`.
 - **Play on entry**: a written, chorded, dragged or moved note sounds for 0.6 s with the
   track's instrument (rendered in a separate render Worker from a one-beat score). The
   speaker toggle turns it off; the choice is kept per browser in

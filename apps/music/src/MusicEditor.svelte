@@ -26,11 +26,14 @@
   } from '@gladoffice/music-core'
   import {
     addChordNote,
+    emptyVoices,
     entryAction,
+    inVoice,
     letterPitch,
     moveChordNote,
     movePitch,
     firstPitch,
+    nextVoice,
     previousPitch,
     setValues,
     toggleTie,
@@ -369,7 +372,10 @@
       return
     }
     const notes = selected.filter((a) => controller.event(a)?.pitch !== null)
-    if (notes.length) apply(notes.map((a) => ({ op: 'deleteNote', ...a, track: track() })))
+    const ops = notes.length
+      ? notes.map((a) => ({ op: 'deleteNote', ...a, track: track() }))
+      : emptyVoices(controller.doc, track(), selected)
+    if (ops.length) apply(ops)
   }
   /** The selection, or the track's first event when nothing is selected. */
   function cursor(): Address | undefined {
@@ -418,23 +424,12 @@
       firstPitch(controller.doc, track(), at, partShift())
     write(at, letterPitch(index, near, view.key, partShift()))
   }
-  /** The voice toggle: the selection moves to the same time in the other voice. */
+  /** The palette's voice: the selection moves to the same time in it. */
   function setVoice(next: VoiceNo): void {
     if (next === inputVoice) return
     inputVoice = next
     const focus = controller.selection?.focus
-    if (!focus) return
-    const from = voiceView(controller.doc, track(), focus.section, focus.bar, focus.voice ?? 1)
-    const to = voiceView(controller.doc, track(), focus.section, focus.bar, next)
-    const tick = from?.timed[focus.note - 1]?.start ?? 0
-    let note = 1
-    for (const t of to?.timed ?? []) if (!t.event.grace && t.start <= tick) note = t.index + 1
-    controller.select({
-      section: focus.section,
-      bar: focus.bar,
-      note,
-      ...(next !== 1 ? { voice: next } : {}),
-    })
+    if (focus) controller.select(inVoice(controller.doc, track(), focus, next))
   }
   /** The last clip copied here: pasting works even where the system clipboard is blocked. */
   let lastCopy: Parameters<typeof menuClip>[0] = {}
@@ -665,7 +660,7 @@
           if (first) run(toggleTriplet(controller.doc, track(), first))
           break
         case 'voice':
-          setVoice(inputVoice === 1 ? 2 : 1)
+          setVoice(nextVoice(inputVoice, action.by))
           break
         case 'chordSymbol':
           openSelectedChord()

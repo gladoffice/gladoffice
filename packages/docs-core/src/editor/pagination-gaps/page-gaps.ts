@@ -94,11 +94,12 @@ export function makeGapEl(m: GapMetrics, kind: GapKind, cols?: number): HTMLElem
 /** Page gap anchor: el = top-level page-leading block (inserted before it); pos = document position at a mid-paragraph/mid-table break */
 export type PageGapSpec = {
   metrics: GapMetrics
-  /** Previous page's bottom footnote area (a ready-made positioned/sized element) and its content signature (change triggers rebuild) */
-  notes?: HTMLElement
+  /** Previous page's bottom footnote area (makes the positioned/sized element) and its content signature (change triggers rebuild).
+   *  Made only when the gap is drawn: a pass makes no elements for the pages that stay as they are */
+  notes?: () => HTMLElement
   notesKey?: string
-  /** Previous page's footer / next page's header (ready-made positioned .page-gap-hf elements) and their content signature */
-  hfEls?: HTMLElement[]
+  /** Previous page's footer / next page's header (make the positioned .page-gap-hf elements) and their content signature */
+  hfEls?: Array<() => HTMLElement>
   hfKey?: string
   /** w:tblHeader repetition: cloned header rows rendered right after a table gap
    *  (the slicing engine already reserved their height on the new page) */
@@ -267,8 +268,8 @@ export function setPageGaps(
             band.style.inset = `0 0 ${headerHeight}px`
             el.append(band, repeatHeaderStrip.el)
           }
-          if (notes) band.appendChild(notes)
-          if (hfEls && kind !== 'cut') band.append(...hfEls)
+          if (notes) band.appendChild(notes())
+          if (hfEls && kind !== 'cut') band.append(...hfEls.map((make) => make()))
           return el
         },
         {

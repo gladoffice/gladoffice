@@ -1596,6 +1596,9 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
     - Trusted Types do not stop this class: our `svelte-html` policy funnels the sinks and
       passes its input through (the XML and whole-document parses also go through it, so
       it cannot sanitise them all). Enforcement (below) refuses the sinks that go round it.
+  - **The one page with a link to its opener** is `/open`, to which other websites send files
+    ([open-api.md](open-api.md), 3 and 4): `Cross-Origin-Opener-Policy: unsafe-none`, and a policy
+    of its own that runs our one script and connects nowhere. Every other page keeps `same-origin`.
   - **Connections narrowed at startup** (owner decision, 2026-11-13; security review; a build
     with Google Drive has one more file that connects, a worker with a policy of its own:
     [cloud-storage.md](cloud-storage.md), 3).
@@ -2676,6 +2679,7 @@ default until it is released. Four switches:
 | `FEATURE_VIDEO`        | `GLADOFFICE_FEATURE_VIDEO`        | on; `off` turns it off | new Video documents ([video.md](video.md), Feature switch)       |
 | `FEATURE_BETA_FORMATS` | `GLADOFFICE_FEATURE_BETA_FORMATS` | off; `on` turns it on  | the Beta formats in the CLI and MCP server (below, Beta formats) |
 | `FEATURE_LIVING`       | `GLADOFFICE_FEATURE_LIVING`       | off; `on` turns it on  | Living Photo ([living-photo.md](living-photo.md), 1)             |
+| none (the build's own) | `GLADOFFICE_FEATURE_OPEN_URL`     | off; `on` turns it on  | `/open?url=` ([open-api.md](open-api.md), 6)                     |
 
 - **Builds.** Alpha (the deploy, `main`): 3D off, SVG on, Video on. The dev
   preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; SVG

@@ -225,4 +225,6 @@ export default {
   unlockWrong: 'Cụm mật khẩu không đúng.',
   unlockButton: 'Mở khóa',
   unlockCancel: 'Hủy',
+  problem_quota:
+    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
 } satisfies AiPanelStrings

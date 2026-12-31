@@ -57,36 +57,43 @@ export function staffAt(bar: DrawnBar, y: number): DrawnStaff {
 
 /**
  * The written note under a point, in any voice of the staff: a notehead or its fret number
- * (`pitch` its place in the ascending pitches) or, with `stem`, its stem (the whole chord).
+ * (`pitch` its place in the ascending pitches) or, with `stem`, its stem (the whole chord). The nearest one wins; of
+ * two at one place, as in a unison, the edited voice's.
  */
-export function noteAt(staff: DrawnStaff, x: number, y: number) {
-  const played = staff.events.filter((e) => !e.rest && e.ticks)
+export function noteAt(staff: DrawnStaff, x: number, y: number, voice: VoiceNo) {
   if (onTab(staff, y)) {
-    for (const e of played)
-      for (const f of e.frets ?? [])
-        if (Math.abs(y - f.y) <= 7 && x >= f.x - 5 && x <= f.x + f.w + 5)
-          return { drawn: e, pitch: f.pitch, head: e.heads[f.pitch]!, stem: false, fret: true }
-    return undefined
+    const frets = staff.events.flatMap((e) =>
+      (e.frets ?? [])
+        .filter((f) => Math.abs(y - f.y) <= 7 && x >= f.x - 5 && x <= f.x + f.w + 5)
+        .map((f) => ({
+          drawn: e,
+          head: e.heads[f.pitch]!,
+          pitch: f.pitch,
+          stem: false,
+          away: 0,
+          fret: true,
+        })),
+    )
+    return frets.find((f) => f.drawn.voice === voice) ?? frets[0]
   }
   const reach = halfSpace(staff) * 1.4
-  const away = (h: number) => Math.abs(h - y)
-  const nearest = (e: DrawnEvent) => e.heads.reduce((a, b) => (away(b) < away(a) ? b : a))
-  // the nearest head: a second's heads are a half space apart
-  for (const e of played) {
-    if (!e.heads.length || x < e.box.x - 4 || x > e.box.x + e.box.w + 4) continue
-    const head = nearest(e)
-    if (away(head) <= reach)
-      return { drawn: e, pitch: e.heads.indexOf(head), head, stem: false, fret: false }
-  }
-  // a stem: a few pixels either side of it, between its ends
-  for (const e of played) {
+  const found = staff.events.flatMap((e) => {
+    if (e.rest || !e.ticks || !e.heads.length) return []
+    const head = e.heads.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a))
+    const hit = { drawn: e, head, pitch: e.heads.indexOf(head), fret: false }
+    const beside = Math.max(0, e.box.x - x, x - e.box.x - e.box.w)
     const { stem } = e
-    if (!stem || !e.heads.length || Math.abs(x - stem.x) > 4) continue
-    if (y < stem.top - 2 || y > stem.bottom + 2) continue
-    const head = nearest(e)
-    return { drawn: e, pitch: e.heads.indexOf(head), head, stem: true, fret: false }
-  }
-  return undefined
+    if (beside <= 4 && Math.abs(head - y) <= reach)
+      return [{ ...hit, stem: false, away: beside + Math.abs(head - y) }]
+    // a stem: a few pixels either side of it, between its ends
+    return stem && Math.abs(x - stem.x) <= 4 && y >= stem.top - 2 && y <= stem.bottom + 2
+      ? [{ ...hit, stem: true, away: Math.abs(x - stem.x) }]
+      : []
+  })
+  const own = (hit: (typeof found)[number]) => Number(hit.drawn.voice === voice)
+  return found.sort(
+    (a, b) => Number(a.stem) - Number(b.stem) || a.away - b.away || own(b) - own(a),
+  )[0]
 }
 export const first = (bar: DrawnBar) => bar.staves[0]!
 

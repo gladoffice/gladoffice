@@ -1107,6 +1107,7 @@ export const he = {
   appTranslate: 'תרגם',
   appGroupLanguage: 'שפה',
   appTranslateTitle: 'תרגום הבחירה עם AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'הוסף או ערוך',
   appDeleteLabel: 'מחק',
   appNoteAtSelection: 'הערה במיקום הבחירה',

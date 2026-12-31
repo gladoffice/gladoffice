@@ -2255,6 +2255,9 @@ element with its time, trim and motions, and the transitions`). `convert clip.gl
     `transitionAnimation` paused; the caption and the film look move with the incoming
     scene there) (`packages/cli/tests/design-video-media.test.ts`: `render --transitions
 draws a frame inside a transition`); clicks of a page that is not a video's are not played.
+    Several moments of one call share the film's plan and timelines, compiled once
+    (2026-12-31; `packages/cli/tests/design-page-plan.test.ts`: `a film's timelines are
+compiled once for all the moments drawn of it`).
   - **MP4 from the CLI and MCP** (video gaps, 2026-11-18; an outside agent rebuilt a video
     through the MCP and had no way to deliver the film). `convert clip.glad --to mp4` (the MCP
     `convert` with `to: "mp4"`) runs the app's own export (`exportVideo`,

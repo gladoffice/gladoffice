@@ -786,7 +786,7 @@ export async function saveTab(
         {
           saveAs: asksWhere,
           ...(place ? { target: place(toWrite) } : {}),
-          ...(cloudHere && options.agent ? { agent: true } : {}),
+          ...(options.agent ? { agent: true } : {}),
           ...(base === undefined ? {} : { base }),
           ...(replace ? { replace } : {}),
           ...(obsolete.length ? { obsolete: obsolete.map((old) => old.file) } : {}),

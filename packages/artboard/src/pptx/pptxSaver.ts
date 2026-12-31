@@ -148,6 +148,24 @@ export function pptxSaver(
   }
 }
 
+/**
+ * Saves `doc` onto `base` once, for a copy: the open deck's own saves go on from its own last
+ * one, so the copy's words never come between two of them.
+ */
+export async function savePptxCopy(
+  doc: ArtboardDocument,
+  base: PptxBase,
+  loadImage: (src: string) => Promise<Picture>,
+  createWorker: () => Worker | null,
+): Promise<SavedPptx> {
+  let worker: Worker | null = null
+  try {
+    return await pptxSaver(base, loadImage, () => (worker = createWorker())).save(doc)
+  } finally {
+    ;(worker as Worker | null)?.terminate()
+  }
+}
+
 /** the same saves on the page */
 function pageSaver(base: PptxBase, loadImage: (src: string) => Promise<Picture>) {
   return {

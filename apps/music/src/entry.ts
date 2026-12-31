@@ -241,6 +241,50 @@ function previousBar(
   return previous ? { section: previous.id, bar: previous.bars.length } : undefined
 }
 
+/**
+ * The voices the palette writes into. An imported staff's voices 5 to 8 are edited once a note
+ * of theirs is picked.
+ */
+export const INPUT_VOICES = [1, 2, 3, 4] as const
+
+/** V: the next voice of the palette, or the one before (`by` -1), round and round. */
+export const nextVoice = (voice: VoiceNo, by: 1 | -1) =>
+  (((Math.min(voice, 4) + by + 3) % 4) + 1) as VoiceNo
+
+/** The event of another voice that sounds where `address` starts. */
+export function inVoice(doc: MusicDoc, track: string, address: Address, voice: VoiceNo): Address {
+  const { section, bar, note } = address
+  const start = voiceView(doc, track, section, bar, address.voice)?.timed[note - 1]?.start ?? 0
+  const to = voiceView(doc, track, section, bar, voice)
+  return {
+    section,
+    bar,
+    note: Math.max(0, to ? indexAt(to, start) : 0) + 1,
+    ...(voice !== 1 ? { voice } : {}),
+  }
+}
+
+/**
+ * Delete on rests of voices 2 to 8: a voice that holds only plain rests in a bar leaves that
+ * bar, else its rests would stay in the score for good. Voice 1 is every bar's own.
+ */
+export function emptyVoices(doc: MusicDoc, track: string, addresses: Address[]): Op[] {
+  const places = new Map(
+    addresses.flatMap(({ section, bar, voice = 1 }) =>
+      voice === 1 ? [] : [[`${section}:${bar}`, { section, bar, track, voice }] as const],
+    ),
+  )
+  const bare = (e: NoteEvent) =>
+    e.pitch === null && Object.keys(e).every((k) => ['pitch', 'dur', 'voice', 'tuplet'].includes(k))
+  return [...places.values()]
+    .filter(({ section, bar, voice }) => {
+      const notes = doc.sections.find((s) => s.id === section)?.bars[bar - 1]?.notes[track]
+      const own = voiceEvents(notes ?? [], voice)
+      return own.length > 0 && own.every(bare)
+    })
+    .map((place) => ({ op: 'deleteVoice', ...place }))
+}
+
 /** The voice's event (not a grace note) that starts at `tick`, else the one sounding then. */
 function indexAt(view: VoiceView, tick: number): number {
   const exact = view.timed.find((t) => !t.event.grace && t.start === tick)
@@ -803,7 +847,7 @@ type EntryAction =
   | { kind: 'rest' }
   | { kind: 'tie' }
   | { kind: 'triplet' }
-  | { kind: 'voice' }
+  | { kind: 'voice'; by: 1 | -1 }
   | { kind: 'chordSymbol' }
   | { kind: 'lyrics' }
   | { kind: 'accidental'; semitones: 1 | -1 }
@@ -853,7 +897,7 @@ export function entryAction(event: KeyLike): EntryAction | undefined {
   if (key === '-' || key === '_') return { kind: 'accidental', semitones: -1 }
   if (lower === 't') return { kind: 'tie' }
   if (lower === 'r') return { kind: 'triplet' }
-  if (lower === 'v') return { kind: 'voice' }
+  if (lower === 'v') return { kind: 'voice', by: event.shiftKey ? -1 : 1 }
   if (lower === 'k') return { kind: 'chordSymbol' }
   if (lower === 'l' && !event.shiftKey) return { kind: 'lyrics' }
   return undefined

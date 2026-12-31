@@ -68,17 +68,27 @@ Owner rule: blur by on-screen speed, only for moving layers.
   sample every 2 output px, capped. The samples sit in the middle of `n` equal slices of
   the shutter; the move is straight from the open to the frame's moment and on to the
   close (two straight pieces, which follows an ease or a curve within a frame closely). A
-  run whose move turns or scales (a zoom, a spin) has its copies resampled: it takes at most
-  as many as fit `COPY_BUDGET` (two 1080p frames of pixels, 2026-11-16; was four) over its box on the frame, at
-  least 2; the smear below covers the wider gaps. A move that only slides keeps every
-  sample: its copies are drawn at whole pixels (rounded; samples lie 2 px apart or more),
-  which costs next to nothing.
+  run whose move turns or scales (a zoom, a spin) has its copies resampled, and
+  `COPY_BUDGET` (two 1080p frames of pixels) bounds the copies of all such runs of a frame
+  together, each over its box on the frame (2026-12-31; it held for each run alone before,
+  so a page of a hundred parts that each turn their own way cost many times one big zoom).
+  A move that only slides keeps every sample: its copies are drawn at whole pixels (rounded;
+  samples lie 2 px apart or more), which costs next to nothing.
+- **What is drawn less finely in a crowded frame.** While the budget holds every run's own
+  number, nothing changes. Past it each run keeps two copies and the rest is shared in
+  equal parts: a small run (a wheel) mostly keeps all its copies, a big one (a hill, a
+  whole map) takes fewer, further apart, and the smear below covers the wider gaps. Every run keeps two copies even where they pass the budget (several big
+  runs at once): a header left sharp beside a list blurred by the same camera move shows.
 - **Averaging.** The run is drawn once, as the frame has it (its ops' opacity, clips,
   filters, masks and pieces), on a frame-sized scratch canvas (`run`); that picture is
   copied `n` times onto a second one (`blur`), each copy moved by its sample's move, with
   `lighter` at `1/n` opacity (the average of premultiplied colours), and the average is
   drawn on the frame as one picture. Only the box the copies cover (with room for the
-  smear, inside the frame) is cleared, copied and composited. When the slices are still
+  smear and for what a filter draws past the picture, inside the frame) is cleared, copied
+  and composited; a run with pieces takes the whole frame. A box up to 512 px a side is
+  worked on two canvases of that size, and every filter is clipped to its box: at 1080p
+  the browser otherwise copies the whole canvas for each run (4 ms) and filters the whole
+  frame for the smallest smear or glow (30 ms; measured without a GPU, 2026-12-31). When the slices are still
   more than 4 px apart, the average is drawn through a `blur()` of half a slice, so the
   copies merge instead of strobing. Within one frame the run's opacity, clips and filters
   are the frame's (a fade within 17 ms does not show).
@@ -158,9 +168,12 @@ tests count operations, so they do not depend on the machine):
   picture once per sample, plus one composite: a camera group of twelve layers with 8
   samples is 21 picture draws, not 96 (`a camera run of twelve layers draws each layer once
 and the run once per sample`). A slide is copied at whole pixels (`a slide is copied at
-whole pixels`); a turn or a scale at most `COPY_BUDGET` px of copies (`a turning or
-scaling run takes as many copies as fit the copy budget`). Only the box the copies cover
-  is cleared, copied and smeared.
+whole pixels`); the turning and scaling runs of a frame at most `COPY_BUDGET` px of copies
+  together (`a turning or
+scaling run takes as many copies as fit the copy budget`, `the copies of a frame's separate
+movers fit one copy budget`). Only the box the copies cover is cleared, copied and smeared
+  (`a filtered layer's copies cover its box and the filter's reach, not the frame`, `a small
+run is blurred on small canvases, its smear clipped to its box`).
 - **Look:** the grade one filtered copy of the frame (drawn aside), the temperature one
   multiply fill, the vignette one copy of a picture made once an export, the grain one
   pattern fill at whole pixels from a tile made once at its cell.

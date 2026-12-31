@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Dispatch, SetStateAction, RefObject } from 'react'
+import type { SheetsAgentOptions } from '../ai/shared-agent'
 import type { SheetsAgentBinding } from '../ai/shared-agent-binding'
 import type { UniverRuntime, LazyWorkbookState, ActiveWorkbook } from '../univer-state'
 import type { OpExecutorContext } from '../op-executor'
@@ -27,6 +28,8 @@ interface SheetsAgentDeps {
   readonly handleAiCitationRef: RefObject<(href: string) => void>
   /** File › Document properties' Info, as the dialog reads and stores it (the bridge's) */
   readonly docInfo?: () => DocInfoAccess | undefined
+  /** The workbook's texts for a translation, as the Translate document dialog reads them */
+  readonly captureTexts?: SheetsAgentOptions['captureTexts']
 }
 
 /// Registers the Sheets surface with the shell agent dock and routes citation links to
@@ -45,6 +48,7 @@ export function registerSheetsAgent(deps: SheetsAgentDeps): (() => void) | undef
     opExecutorContext,
     handleAiCitationRef,
     docInfo,
+    captureTexts,
   } = deps
   if (!agentBinding) return
   const openWorkbookFiles = window.desktopApi?.openWorkbookFilesForMerge
@@ -62,6 +66,7 @@ export function registerSheetsAgent(deps: SheetsAgentDeps): (() => void) | undef
         : {}),
       ...(agentBinding.openNew ? { openNew: agentBinding.openNew } : {}),
       ...(docInfo ? { info: docInfo } : {}),
+      ...(captureTexts ? { captureTexts } : {}),
       planContext,
       readers: () => createSheetsSkillDeps(readContext(), planContext(), setMessage),
       selection: () => (aiScopeDismissedRef.current ? null : aiScopeRef.current),

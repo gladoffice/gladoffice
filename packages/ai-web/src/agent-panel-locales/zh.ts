@@ -131,4 +131,6 @@ export default {
   listenAfter: '修改后',
   listenKeep: '保留',
   listenDiscard: '放弃',
+  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
+  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
 } satisfies AgentPanelStrings

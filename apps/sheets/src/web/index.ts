@@ -68,6 +68,7 @@ export async function mountEditor(
   // precede Univer's. React then runs the controller and the panels that stay React.
   const frame = mountChrome(container, lang, context.platform.app !== undefined)
   frame.chrome.docInfo = bridge.docInfo
+  frame.chrome.captureTexts = async () => (await import('./workbook-texts')).captureTexts(bridge)
   frame.chrome.confirm = (message, confirm) =>
     context.platform.dialogs.confirm(message, { confirm })
   // The island runtime announces a switch as `gladoffice-lang-changed`; once its

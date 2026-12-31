@@ -178,6 +178,9 @@ const config: KnipConfig = {
         'src/quickbar/main.ts',
         // Bundled by config/cloud-storage.ts.
         'src/cloud/pages/*.main.ts',
+        // Bundled by config/open-page.ts, with every language.
+        'src/open-api/page/page.ts',
+        'src/open-api/locales/*.ts',
         // Read with readFileSync and inlined into the static site pages.
         'site/*.js',
       ],

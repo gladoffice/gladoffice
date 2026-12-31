@@ -8,8 +8,10 @@ import {
   KIND_PROBLEM,
   PROBLEM_KIND,
   PROVIDER_PROBLEMS,
+  problemMessage,
   providerProblemOf,
 } from './provider-problems'
+export { providerWaitOf } from './provider-problems'
 
 /** One fixed message per coarse provider failure kind; provider text is never passed on. */
 export const PROVIDER_FAILURES: Readonly<Record<ProviderErrorKind, string>> = Object.freeze({
@@ -30,6 +32,10 @@ export function providerFailureKind(message: string): ProviderErrorKind | null {
  * null when it is not a provider failure. `providerProblemText` words it for the reader.
  */
 export const providerFailureProblem = providerProblemOf
+
+/** A rate limit that passes sooner is waited for, this often for one request. */
+const MAX_WAIT_SECONDS = 60
+const MAX_WAITS = 3
 
 export interface AgentTransportOptions {
   /** Captured by an explicit Send, never renewed by a background request. */
@@ -72,7 +78,9 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
         if (!current()) cancel()
       })
       let consumerFailed = false
-      void (async () => {
+      let spoke = false
+      let waits = 0
+      const send = async (): Promise<void> => {
         try {
           // Defer even a rejected request: AgentLoop must receive its handle
           // before any completion callback can start another turn.
@@ -103,6 +111,7 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
                   cancel()
                   return
                 }
+                spoke = true
                 try {
                   callbacks.onPhase?.({ kind: 'responding' })
                   if (finished || !current()) return
@@ -138,16 +147,23 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
           finish()
         } catch (error) {
           if (finished) return
+          const wait = error instanceof ProviderError ? error.wait : undefined
           if (controller.signal.aborted || !current()) cancel()
+          else if (wait && wait <= MAX_WAIT_SECONDS && !spoke && waits++ < MAX_WAITS) {
+            callbacks.onPhase?.({ kind: 'waiting', seconds: wait })
+            const timer = setTimeout(() => void send(), wait * 1000)
+            controller.signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
+          }
           // Only the client's own failures carry a kind; callback exceptions stay generic.
           else
             fail(
               error instanceof ProviderError && !consumerFailed
-                ? PROVIDER_PROBLEMS[error.problem]
+                ? problemMessage(error.problem, wait)
                 : GENERIC_FAILURE,
             )
         }
-      })()
+      }
+      void send()
       return { cancel }
     },
   }

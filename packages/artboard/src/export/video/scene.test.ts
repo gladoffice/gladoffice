@@ -1,14 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // One video frame as data (docs/spec/editors.md, Video and animated GIF export).
 import { describe, expect, it } from 'vitest'
-import type { ArtboardDocument, ElementAnimation, Page } from '../../types'
-import { createDocument, createPage, createShape, createText } from '../../utils/factory'
+import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
+import {
+  createDocument,
+  createLine,
+  createPage,
+  createShape,
+  createText,
+} from '../../utils/factory'
 import { samplePage } from '../../animation/sample'
 import { buildTimeline } from '../../animation/timeline'
 import { documentSeed } from '../../animation/random'
 import { frameTime, frameCount, planVideo } from './plan'
 import { splitLayers } from './split'
-import { planTints, tintFrame } from './tint'
+import { planTints, tinted, tintFrame } from './tint'
 import { drawFrame, type Ctx2D, type DrawnPage } from './draw'
 import {
   IDENTITY,
@@ -407,9 +413,107 @@ describe('a wipe on a group (docs/spec/motion.md, 2.1)', () => {
 })
 
 describe('colour keyframes in the video export (custom-motion-extras.md 12.9)', () => {
+  it('a plain shape or line is painted in its colour by the compositor, however many it shows', () => {
+    const slow = (id: string, el: CanvasElement, from: string, to: string, field: string) =>
+      ({
+        ...el,
+        id,
+        animations: [
+          fx({
+            effect: 'keyframes',
+            duration: 6000,
+            params: {
+              kf: JSON.stringify([
+                { offset: 0, [field]: from },
+                { offset: 1, [field]: to },
+              ]),
+            },
+          }),
+        ],
+      }) as CanvasElement
+    const box = { x: 100, y: 100, width: 80, height: 80, fill: '#000000', strokeWidth: 0 }
+    // its fill is not to be seen at rest, though another step colours its stroke
+    const clear = createShape({ ...box, fill: '#00000000', stroke: '#000000', strokeWidth: 5 })
+    const outlined = slow('outlined', clear, '#000000', '#ffffff', 'fillColor')
+    const stroked = slow('outlined', clear, '#000000', '#ffffff', 'strokeColor')
+    outlined.animations = [...stroked.animations!, ...outlined.animations!]
+    const elements = [
+      slow('sky', createShape(box), '#000000', '#ffffff', 'fillColor'),
+      slow('rule', createLine({ stroke: '#000000' }), '#000000', '#ffffff', 'strokeColor'),
+      // a shadow follows the shape, and a colour without alpha has no picture to paint over
+      slow(
+        'lifted',
+        createShape({ ...box, shadow: { x: 0, y: 4, blur: 8, color: '#00000055' } }),
+        '#000000',
+        '#ffffff',
+        'fillColor',
+      ),
+      slow('ghost', createShape({ ...box, fill: '#00000000' }), '#000000', '#ffffff', 'fillColor'),
+      outlined,
+      // the picture has its still group's opacity in it
+      {
+        ...createShape(box),
+        type: 'group',
+        id: 'faint',
+        opacity: 0.5,
+        children: [slow('dimmed', createShape(box), '#000000', '#ffffff', 'fillColor')],
+      } as unknown as CanvasElement,
+      // and a moving one's: its steps' opacity is a factor of it
+      {
+        ...createShape(box),
+        type: 'group',
+        id: 'arriving',
+        opacity: 0.5,
+        animations: [fx({ effect: 'fade', duration: 500 })],
+        children: [slow('carried', createShape(box), '#000000', '#ffffff', 'fillColor')],
+      } as unknown as CanvasElement,
+    ]
+    const page: Page = { ...createPage(), elements }
+    const t = buildTimeline(page, { width: 960, height: 540, seed: 's' })
+    const { meta } = splitLayers(page, 960, 540, t, [])
+    const frames = Array.from({ length: 180 }, (_, i) => ({
+      local: (i * 1000) / 30,
+      ops: pageOps(
+        meta,
+        samplePage(page, (i * 1000) / 30, { width: 960, height: 540, seed: 's' }),
+        new Map(),
+        (i * 1000) / 30,
+      ),
+    }))
+    planTints(meta.layers, frames)
+    const layerOf = (id: string) => meta.layers.findIndex((l) => l.chain.at(-1) === id)
+    for (const id of ['sky', 'rule']) {
+      const layer = meta.layers[layerOf(id)]!
+      expect(layer.sampled, id).toBeUndefined()
+      expect(layer.tints, id).toBeUndefined()
+      expect(layer.recolour!.id).toBe(id)
+    }
+    for (const id of ['lifted', 'ghost', 'outlined', 'dimmed', 'carried']) {
+      const layer = meta.layers[layerOf(id)]!
+      expect(layer.recolour, id).toBeUndefined()
+      expect(layer.sampled!.length, id).toBeGreaterThan(0)
+    }
+    // in the colour the player writes at that frame
+    const op = frames[90]!.ops.find((o) => o.layer === layerOf('sky'))!
+    const [r, g, b, a] = tintFrame(op.tint!).fc!
+    const sky = meta.layers[op.layer]!.recolour!
+    expect(tinted(sky, op.tint!)).toEqual({ ...sky, fill: `rgba(${r},${g},${b},${a})` })
+    const line = frames[90]!.ops.find((o) => o.layer === layerOf('rule'))!
+    const rule = meta.layers[line.layer]!.recolour!
+    expect(tinted(rule, line.tint!)).toEqual({ ...rule, stroke: `rgba(${r},${g},${b},${a})` })
+  })
+
   it("a colour step's layer is drawn from the picture of its colour at that frame", () => {
     const knob = {
-      ...createShape({ x: 100, y: 100, width: 80, height: 80, fill: '#3a3f4c' }),
+      ...createShape({
+        x: 100,
+        y: 100,
+        width: 80,
+        height: 80,
+        fill: '#3a3f4c',
+        // not a plain shape: its shadow follows its colour's alpha
+        shadow: { x: 0, y: 4, blur: 8, color: '#00000055' },
+      }),
       id: 'knob',
       animations: [
         fx({

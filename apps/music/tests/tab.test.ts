@@ -75,16 +75,16 @@ describe('music tablature on the score', () => {
     const chord = staff.events[1]!
     const upper = chord.frets!.find((f) => f.pitch === 1)!
     expect(staffAt(bars[0]!, upper.y)).toBe(staff)
-    expect(noteAt(staff, upper.x + 2, upper.y)).toMatchObject({
+    expect(noteAt(staff, upper.x + 2, upper.y, 1)).toMatchObject({
       drawn: chord,
       pitch: 1,
       fret: true,
     })
     const beside = staff.tab!.bottom
     expect(onTab(staff, beside)).toBe(true)
-    expect(noteAt(staff, upper.x + 2, beside)).toBeUndefined()
+    expect(noteAt(staff, upper.x + 2, beside, 1)).toBeUndefined()
     // the heads as before, and a staff below keeps its own clicks
-    expect(noteAt(staff, chord.mid, chord.heads[0]!)).toMatchObject({ pitch: 0, fret: false })
+    expect(noteAt(staff, chord.mid, chord.heads[0]!, 1)).toMatchObject({ pitch: 0, fret: false })
     const next = bars[0]!.staves[1]!
     expect(staffAt(bars[0]!, next.top)).toBe(next)
   })

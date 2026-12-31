@@ -724,7 +724,7 @@ export interface SaveOptions {
   base?: Uint8Array | null
   /** where a Save As goes, in place of the save picker: a file in the cloud (cloud-storage.md) */
   target?: BrowserFileHandle
-  /** an AI's save: refused for a file in the cloud, which only the user sends to */
+  /** an AI's save: refused for a file in the cloud or a website's, which only the user sends */
   agent?: true
   /** the user chose to replace the file as it is on disk now */
   replace?: true

@@ -9,6 +9,8 @@
   import { AskProviderError } from './ask-provider'
   import {
     DocumentChangedError,
+    lastTerms,
+    rememberTerms,
     type TranslateChoice,
     type TranslateHost,
     type TranslateResult,
@@ -44,7 +46,11 @@
     text(strings, lang, key, params)
 
   // svelte-ignore state_referenced_locally
-  let choice = $state<TranslateChoice>({ lang, terms: '', replace: !!host.handOver })
+  let choice = $state<TranslateChoice>({
+    lang,
+    terms: lastTerms(),
+    replace: !!host.handOver,
+  })
   let running = $state.raw<AbortController | null>(null)
   let progress = $state.raw<{ done: number; total: number } | null>(null)
   let result = $state.raw<TranslateResult | null>(null)
@@ -66,6 +72,7 @@
     event.preventDefault()
     if (running) return
     const chosen = $state.snapshot(choice)
+    rememberTerms(chosen.terms)
     if (host.handOver) {
       host.handOver(prompt(chosen))
       return onClose()
@@ -80,7 +87,14 @@
         onProgress: (count, total) => (progress = { done: count, total }),
       })
       if (controller.signal.aborted) return
-      if (done.open && !done.failed.length && !done.overflow?.length && !done.controls) {
+      if (
+        done.open &&
+        !done.failed.length &&
+        !done.kept?.length &&
+        !done.overflow?.length &&
+        !done.controls &&
+        !done.labels
+      ) {
         await done.open()
         return onClose()
       }
@@ -106,12 +120,12 @@
 {#snippet places(title: string, list: TranslateResult['failed'])}
   <p class="heading">{title}</p>
   <ul>
-    {#each list as { place, page, text: words }, i (i)}
+    {#each list as { place, page, at, text: words }, i (i)}
       <li>
         <span class="place"
-          >{page ? `${t(host.pages === 'slide' ? 'onSlide' : 'onPage', { page })}, ` : ''}{t(
-            place,
-          )}</span
+          >{at ? `${at}, ` : ''}{page
+            ? `${t(host.pages === 'slide' ? 'onSlide' : 'onPage', { page })}, `
+            : ''}{t(place)}</span
         >
         <span dir="auto">{words.replace(/<\/?\d+\/?>/g, '').slice(0, 80)}</span>
       </li>
@@ -133,8 +147,13 @@
         {result.count || result.failed.length ? t('done', { count: result.count }) : t('nothing')}
       </p>
       {#if result.failed.length}{@render places(t('kept'), result.failed)}{/if}
+      {#each ['compared', 'thread'] as const as why (why)}
+        {@const list = result.kept?.filter((each) => each.why === why) ?? []}
+        {#if list.length}{@render places(t(why), list)}{/if}
+      {/each}
       {#if result.overflow?.length}{@render places(t('overflow'), result.overflow)}{/if}
       {#if result.controls}<p>{t('controls')}</p>{/if}
+      {#if result.labels}<p>{t('labels')}</p>{/if}
     </div>
     <div class="gladoffice-dialog-actions">
       <button
