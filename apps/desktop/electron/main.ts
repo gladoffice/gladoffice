@@ -11,6 +11,7 @@ import {
   app,
   dialog,
   ipcMain,
+  nativeTheme,
   protocol,
   screen,
   session,
@@ -55,6 +56,7 @@ import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from 
 import { PageRestarts } from './page-restarts'
 import { PhoneRemote, type PhoneSlide, type PhoneState, type PhoneWords } from './phone-remote'
 import { PresenterWindow } from './presenter-window'
+import { followBarColor, windowFrame } from './window-buttons'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
 
@@ -241,9 +243,8 @@ function createWindow(): void {
     minWidth: 720,
     minHeight: 480,
     title: 'GladOffice',
-    // the page draws the title bar and, but on macOS, its buttons (docs/spec/desktop.md,
-    // window frame); macOS keeps its traffic lights over the bar
-    ...(process.platform === 'darwin' ? { titleBarStyle: 'hidden' as const } : { frame: false }),
+    // the page draws the title bar
+    ...windowFrame(process.platform, nativeTheme),
     show: false,
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),
@@ -260,6 +261,7 @@ function createWindow(): void {
   window.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')
   const current = window
   presenter = new PresenterWindow(current, screen, endPhone)
+  followBarColor(current, process.platform, nativeTheme)
   if (state.maximized) current.maximize()
   if (state.fullScreen) current.setFullScreen(true)
   current.once('ready-to-show', () => current.show())

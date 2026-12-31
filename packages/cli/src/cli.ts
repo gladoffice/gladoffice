@@ -39,6 +39,7 @@ import { setupCommand } from './commands/setup'
 import { skillCommand } from './commands/skill'
 import { slidesCommand } from './commands/slides'
 import { textCommand } from './commands/text'
+import { verifySiteCommand } from './commands/verify-site'
 import { viewerCommands } from './commands/viewers'
 import { CommandRegistry, commandHelp, type CommandContext, type CommandDef } from './registry'
 import {
@@ -118,6 +119,7 @@ export function defaultRegistry(
     .register(bridgeHostCommand)
     .register(skillCommand)
     .register(setupCommand)
+    .register(verifySiteCommand)
   for (const command of viewerCommands)
     if (withBeta || !BETA_COMMANDS.includes(command.name)) registry.register(command)
   return registry

@@ -515,7 +515,7 @@ const LABEL = {
 }
 
 /** the lines that report one target */
-function reportLines(report) {
+export function reportLines(report) {
   const lines = report.problems.slice(0, PROBLEM_LINES).map((problem) => {
     const detail = problem.detail ? ` (${problem.detail})` : ''
     return `${LABEL[problem.kind]} ${problem.path}${detail}`

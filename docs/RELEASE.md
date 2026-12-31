@@ -409,6 +409,30 @@ Rocket Loader change the bytes of HTML; they stay off,
 [deploy-cloudflare.md](deploy-cloudflare.md) step 1). A deploy that does not match is a
 failed release check; do not edit the manifest.
 
+**The same from the command line** (`gladoffice verify-site <url> [--all] [--manifest <file>]`,
+`packages/cli/src/commands/verify-site-run.ts`): for a person who has the CLI and no checkout.
+
+- It runs this tool's own `checkManifest`, so there is one comparison. Budget: 200 lines
+  without tests.
+- The list is that of the newest GitHub release that has one, asked of GitHub's API: not
+  `releases/latest`, which is a desktop release. `--manifest` takes a file instead, such as one
+  `gh attestation verify` proved; the command itself proves only what GitHub's TLS does.
+- By default it checks what a browser runs: `.js`, `.mjs`, `.css`, `.html` and `.wasm`, and
+  the content pages' header rules, without the help, docs and style sections (about 3,900 of
+  gladoffice.com's 42,000 files). `--all` checks every file the address serves.
+- Any address on one of `SITES` means that site; any other address is a copy of the app
+  (`dist`).
+- A difference exits 2 (`invalid_file`) with the first 50 problems in `detail.problems`; a site
+  or a list that cannot be read exits 3. One file is read first, so a dead address is said at
+  once.
+- No MCP tool: it is a person's check, and the tool list is at its cap.
+
+Acceptance (`packages/cli/tests/verify-site.test.ts`): `verify-site compares the app's code
+with the newest release that has a file list`, `verify-site --all checks every file the address
+serves`, `a changed and a missing file exit 2 and are named`, `verify-site takes a downloaded
+list and a copy of the app on another host`, `an address, a list or a site that cannot be read
+is said at once`.
+
 Acceptance (`tools/tests/release-manifest.test.mjs`): `the manifest has one line for every
 file of every folder: its SHA-256 and its path, sorted by bytes`, `sha256sum reads the
 manifest`, `the manifest does not depend on the order files are read or the folder they are

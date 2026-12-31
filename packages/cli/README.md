@@ -18,6 +18,8 @@ npx -y gladoffice --version          # run without installing (with Bun: bunx gl
 npm install -g gladoffice            # or put `gladoffice` on the PATH (with Bun: bun add -g gladoffice)
 npx -y gladoffice setup              # connect the browsers and coding agents on this machine
 gladoffice setup --remove            # take it away again
+gladoffice verify-site https://gladoffice.com   # does the site serve exactly the released code?
+gladoffice verify-site https://gladoffice.com --all --manifest gladoffice-web-manifest.txt
 ```
 
 `gladoffice setup` registers, in one step, the browser extension's native host for every
@@ -26,6 +28,13 @@ when run from the npx cache with no other `gladoffice` on the `PATH`, a `gladoff
 in `~/.local/bin`. Running it again changes nothing. It never replaces another vendor's
 `gladoffice` entry or the desktop app's connector without `--force`; `--json` lists every
 item with its status. `skill install` and `mcp install` (below) do one part each.
+
+`gladoffice verify-site <url>` downloads the file list of the newest deployed release from
+GitHub (`gladoffice-web-manifest.txt`, a SHA-256 per file) and every script, WebAssembly
+module, style sheet and page of the app from the site, and compares them. It exits 2 when a
+file differs or is missing. `--all` also checks pictures, fonts, data and the help, docs and
+style pages; `--manifest <file>` takes a list you downloaded, for example one whose origin
+`gh attestation verify` proved. It works on GladOffice's own sites and on a copy you host.
 
 On Linux (glibc), macOS and Windows, x64 and arm64, npm also installs a small platform
 package (`@gladoffice/cli-<os>-<arch>`) with native code for AVIF out, Trace image and MP3
@@ -795,7 +804,8 @@ checked again), at most 50 MB per picture (20 MB in a workbook) and 60 s per dow
 included (a host name's lookup keeps the system's own limit); a picture that cannot be downloaded rejects only its op. A web address in a
 `.glad` design stays a reference and is never fetched. The only other requests are the OCR
 language data from gladoffice.com (OCR, above), library templates and music from its sites when
-a command needs one (Libraries, above) and, in the MCP server's remote mode, the
+a command needs one (Libraries, above), the release list from GitHub and the site you name for
+`verify-site`, and, in the MCP server's remote mode, the
 URLs a client passes for its files.
 
 ## Path policy and audit log

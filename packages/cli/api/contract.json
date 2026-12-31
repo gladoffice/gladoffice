@@ -715,6 +715,13 @@
         "voice": "value"
       },
       "usage": "tts --text <text> --out <file.wav> [--voice id] [--speed 0.5-2] [--lang zh|en] [--captions <file.srt|vtt|ass>] [--force]"
+    },
+    "verify-site": {
+      "options": {
+        "all": "switch",
+        "manifest": "value"
+      },
+      "usage": "verify-site <url> [--all] [--manifest <file>]"
     }
   },
   "errors": {
