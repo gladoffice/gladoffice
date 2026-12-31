@@ -19,7 +19,7 @@ import {
 import { endnoteColumns } from '../../src/renderer/last-page-footnotes'
 import { bodyWindowHeight, tableWindows } from '../../src/renderer/pagination-preview-model'
 
-export const NOTE_LINE = 15
+const NOTE_LINE = 15
 
 /** a footnote: which line, or which row (and which line of which cell), marks it */
 export interface Mark {
@@ -60,7 +60,7 @@ export interface Doc {
   geoms: SectionGeom[]
   endnotes: number[]
 }
-export interface Layout {
+interface Layout {
   doc: Doc
   blocks: BlockBox[]
   slices: PageSlice[]
@@ -70,7 +70,7 @@ export interface Layout {
 }
 
 const sum = (heights: number[]) => heights.reduce((all, height) => all + height, 0)
-export const noteLines = (height: number) =>
+const noteLines = (height: number) =>
   Array.from({ length: Math.ceil(height / NOTE_LINE) - 1 }, (_, i) => (i + 1) * NOTE_LINE)
 const newOutputs = (): SliceOutputs => ({
   rowFills: [],
@@ -83,7 +83,7 @@ const newOutputs = (): SliceOutputs => ({
 /** The flow as the canvas has it: text wraps beside a floating table, a later table stands below
  *  an earlier one, and the text after a split one starts beside its last part. Rows grow and text
  *  moves with what the slicer answers, until nothing changes. */
-export function layOut(
+function layOut(
   doc: Doc,
   look?: (blocks: BlockBox[], slices: PageSlice[], out: SliceOutputs) => void,
 ): Layout | null {
@@ -328,7 +328,7 @@ function unitsOf({ doc, blocks, out }: Layout, pageOf: (y: number) => number): U
 }
 
 /** Everything a reader would find wrong: what is lost, twice, cut, without room or out of order. */
-export function faultsOf(layout: Layout): string[] {
+function faultsOf(layout: Layout): string[] {
   const { doc, blocks, slices } = layout
   const faults: string[] = []
   const { windows, caps } = drawnOf(layout)
@@ -521,7 +521,7 @@ function keptFaults({ doc, blocks }: Layout, units: Unit[], placed: Drawn[][]): 
 }
 
 /** A pass that goes on at a page gives the pages of the whole pass. */
-export function resumeFaults({ blocks, slices, doc, total }: Layout): string[] {
+function resumeFaults({ blocks, slices, doc, total }: Layout): string[] {
   for (let page = slices.length - 1; page > 0; page--) {
     if (!isResumePage(slices, page)) continue
     const block = blocks.findIndex(({ top }) => Math.abs(top - slices[page].start) < 0.5)
@@ -543,7 +543,7 @@ export function resumeFaults({ blocks, slices, doc, total }: Layout): string[] {
 }
 
 /** mulberry32: the same documents in every run */
-export function random(seed: number) {
+function random(seed: number) {
   let state = seed
   return (below: number) => {
     state = (state + 0x6d2b79f5) | 0

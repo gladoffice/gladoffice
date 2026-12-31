@@ -107,11 +107,7 @@ export function lastPageFootnoteAreaOf(input: CanvasNotes): FootnoteArea | null 
 
 /** What of the endnotes, `top` down the flow, stands between `start` and `end` there: the slicer
  *  cut them at their lines, and this cuts them in the same places. */
-export function endnoteRows(
-  items: PageNoteItem[],
-  top: number,
-  slice: Pick<PageSlice, 'start' | 'end'>,
-) {
+function endnoteRows(items: PageNoteItem[], top: number, slice: Pick<PageSlice, 'start' | 'end'>) {
   return items.flatMap((item, i) => {
     const height = (i === 0 ? FOOTNOTE_SEPARATOR_H : 0) + item.height
     const start = top
