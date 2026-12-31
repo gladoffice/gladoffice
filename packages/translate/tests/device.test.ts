@@ -66,7 +66,7 @@ it('a Japanese heading in Chinese characters alone is translated into Chinese', 
   expect(detectLanguage('这个报告为客户')).toEqual({ lang: 'zh', sure: true })
 })
 
-it('a paragraph in a script of another language is kept and listed', async () => {
+it('a paragraph in a script of neither language is kept and listed', async () => {
   const translate = vi.fn(upper)
   const done = await translateTexts(
     [text('a', 'Der Bericht'), text('b', '公司的季度报告 ABC'), text('c', 'Отчёт для клиентов')],
@@ -80,6 +80,39 @@ it('a paragraph in a script of another language is kept and listed', async () =>
   expect(couldBe('使用 Microsoft Office 365', 'zh')).toBe(true)
   expect(couldBe('Executive Summary', 'zh')).toBe(false)
   expect(couldBe('会社概要', 'ja')).toBe(true)
+})
+
+it('words in the script of the wanted language alone stay, and are not listed', async () => {
+  const translate = vi.fn(upper)
+  const done = await translateTexts([text('a', 'Executive Summary')], {
+    lang: 'en',
+    translate: deviceTranslator({ translate }, 'zh'),
+  })
+  expect(done).toEqual({ texts: { a: 'Executive Summary' }, failed: [] })
+  expect(translate).not.toHaveBeenCalled()
+})
+
+it('a word joined to a code, an illness, a quarter and a year are translated', async () => {
+  const answers: Record<string, string> = {
+    'COVID-19-Pandemie': 'COVID-19 pandemic',
+    'Die COVID-19-Pandemie ist vorbei.': 'The COVID-19 pandemic is over.',
+    'COVID-19': '新冠',
+    'Unsere ISO-9001-Zertifizierung gilt weiter.': 'Our ISO 9001 certification remains valid.',
+    'Bericht Q3-2026 und FY2026': 'Report for the third quarter and the financial year',
+  }
+  const translate = async ({ texts }: OfflineRequest) => texts.map((each) => answers[each.text]!)
+  const ask = deviceTranslator({ translate }, 'de')
+  for (const [words, answer] of Object.entries(answers))
+    expect((await ask([{ id: words, text: words }], { lang: 'en' })).get(words)).toBe(answer)
+})
+
+it('a line break ends an address', async () => {
+  const marked = '<1>info@firma.de</1><2/><3>Telefon</3>'
+  const translate = async () => ['<b i="1">info@firma.de</b><img i="2"><b i="3">Phone</b>']
+  const ask = deviceTranslator({ translate }, 'de')
+  expect((await ask([{ id: 'a', text: marked }], { lang: 'en' })).get('a')).toBe(
+    '<1>info@firma.de</1><2/><3>Phone</3>',
+  )
 })
 
 it('an address, a field or a code alone stays as it is', async () => {

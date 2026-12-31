@@ -6,7 +6,7 @@ import { anchored, isUnspaced } from './anchors'
 import { routeOf, type Asked, type DownloadProgress, type OfflineTranslator } from './api'
 import { couldBe, detectLanguage } from './detect'
 import { fromEngine, toEngine } from './marks'
-import { isOnlyTokens, keepsTokens } from './tokens'
+import { isOnlyTokens, keepsTokens, plain } from './tokens'
 
 const whole = (text: string, lang: string): Asked => {
   const unspaced = isUnspaced(lang) && anchored(text)
@@ -46,7 +46,7 @@ const punctuated = (text: string) =>
 /**
  * The translator from `from`. A text whose marks were refused is asked for again
  * (`translateTexts`) and then goes in pieces. One already in the wanted language stays. One left
- * out of the answer is listed as kept: in a script `from` is not written in, or with an address,
+ * out of the answer is listed as kept: in a script of neither language, or with an address,
  * a field or a code that the engine spoiled.
  */
 export function deviceTranslator(
@@ -61,13 +61,16 @@ export function deviceTranslator(
     const translated = new Map<string, string>()
     const work: ({ id: string; marked: string } & Asked)[] = []
     for (const { id, text } of texts) {
-      const words = text.replace(/<[^>]*>/g, '')
+      const words = plain(text)
       const found = detectLanguage(words)
       // a Japanese heading can be all Chinese characters
       const settled =
         found?.sure && found.lang === lang && !(from === 'ja' && lang.startsWith('zh'))
-      if (settled || isOnlyTokens(text)) translated.set(id, text)
-      else if (couldBe(words, from))
+      const foreign = !couldBe(words, from)
+      // foreign, but in the script of the wanted language: English words in a Chinese document
+      if (settled || isOnlyTokens(text) || (foreign && couldBe(words, lang as Lang)))
+        translated.set(id, text)
+      else if (!foreign)
         work.push({
           id,
           marked: text,

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// What the engine may spoil and no translation changes (docs/spec/translate-offline.md, What stays):
-// addresses, {{fields}} and product codes.
+// What must come back letter by letter (docs/spec/translate-offline.md, What stays): addresses,
+// {{fields}} and product codes.
 
 const TOKEN = new RegExp(
   [
@@ -8,12 +8,16 @@ const TOKEN = new RegExp(
     // ASCII only: Chinese goes on without a space after an address
     String.raw`(?:https?:\/\/|www\.)(?:(?![<>"])[!-~])*(?:(?![<>"'.,;:!?)\]}])[!-~])`,
     String.raw`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`,
-    // AB-1234, WH-1000XM4, B-4711; not Q3 or FY2026, which languages write in their own way
-    String.raw`(?<![\w-])(?!FY|CY)(?:[A-Z]{2,}|[A-Z](?=[-_]?\d{3}))(?=[\w./-]*\d\d)\w*(?:[-_./]\w+)*`,
+    // A code stands alone, in capitals with three digits or more (AB-1234, WH-1000XM4). Languages
+    // write the rest in their own way: ISO-9001-Zertifizierung, COVID-19, Q3, FY2026, Q3-2026.
+    String.raw`(?<![\w-])(?![A-Z]*\d?[-_./]?(?:19|20)\d\d(?![\w-]))(?=(?:[A-Z_./-]*\d){3})[A-Z][A-Z\d]*(?:[-_./][A-Z\d]+)*(?![\w-])`,
   ].join('|'),
   'g',
 )
-const plain = (marked: string) => marked.replace(/<[^>]*>/g, '')
+
+/** the words without their marks; a thing in the line, such as a break, parts two words */
+export const plain = (marked: string): string =>
+  marked.replace(/<\d+\/>/g, ' ').replace(/<[^>]*>/g, '')
 
 export const isOnlyTokens = (marked: string): boolean =>
   !/\p{L}/u.test(plain(marked).replace(TOKEN, ''))

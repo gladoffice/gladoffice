@@ -44,11 +44,14 @@ The language of a text is told by its script, else by its commonest words
 
 - A text that is surely in the wanted language already. Not from Japanese into Chinese: a Japanese
   heading can be all Chinese characters.
-- A paragraph in a script that the document's language is not written in, such as a Chinese one in a
-  German document. It does not go to the engine, and the result lists it as not translated.
+- A paragraph in a script that the document's language is not written in. It does not go to the
+  engine. In the script of the wanted language it simply stays (English words in a Chinese document,
+  into English); in another the result lists it as not translated (Chinese in a German document, into
+  French).
 - An address (`https://…`, `www.…`, e-mail), a `{{field}}` or a product code (`AB-1234`) alone. When one
   inside a sentence is not in the translation letter by letter, the original stays and is listed.
-  `Q3` and `FY2026` are not codes: languages write them in their own way.
+  A code stands alone, in capitals with three digits or more. `COVID-19`, `Q3`, `FY2026` and a word
+  joined to a code (`ISO-9001-Zertifizierung`) are translated: languages write them in their own way.
 
 ## Files
 
@@ -112,7 +115,10 @@ better itself (`texts`, `writeTexts`).
 - `keeps the engine of a route, and opens another for another`
 - `a cancel stops between two texts and keeps the engine`
 - `a Japanese heading in Chinese characters alone is translated into Chinese`
-- `a paragraph in a script of another language is kept and listed`
+- `a paragraph in a script of neither language is kept and listed`
+- `words in the script of the wanted language alone stay, and are not listed`
+- `a word joined to a code, an illness, a quarter and a year are translated`
+- `a line break ends an address`
 - `an address, a field or a code alone stays as it is`
 - `a sentence whose address, field or code was spoiled is kept and listed`
 
