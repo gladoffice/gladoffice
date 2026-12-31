@@ -73,6 +73,7 @@ export default {
   opsSheets: 'Foglio di calcolo',
   opsSlides: 'Presentazione',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'Codice e testo',
   notFoundTitle: 'Pagina non trovata',
   notFoundText:

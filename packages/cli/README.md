@@ -3,8 +3,8 @@
 # gladoffice
 
 `gladoffice` reads, creates and edits Word, Excel, PowerPoint, PDF, GladOffice
-design (`.glad`) and plain text files from the command line, and serves the
-same commands as an MCP server, so coding agents (Claude Code, Codex, Cursor,
+design (`.glad`), music, sound, picture, SVG, subtitle and plain text files from the
+command line, and serves the same commands as an MCP server, so coding agents (Claude Code, Codex, Cursor,
 Gemini CLI, …) can work on documents on disk. It runs the engines of the
 [GladOffice](https://gladoffice.com) office suite in plain Node: no desktop app, no
 account, no AI service.
@@ -37,10 +37,10 @@ style pages; `--manifest <file>` takes a list you downloaded, for example one wh
 `gh attestation verify` proved. It works on GladOffice's own sites and on a copy you host.
 
 On Linux (glibc), macOS and Windows, x64 and arm64, npm also installs a small platform
-package (`@gladoffice/cli-<os>-<arch>`) with native code for AVIF out, Trace image and MP3
-out, the desktop app's: the same files, several times faster. Anywhere else (Alpine and other
-musl systems, an install without optional packages) the same commands run their WebAssembly
-encoders. `GLADOFFICE_WASM_ONLY=1` always uses the WebAssembly ones.
+package (`@gladoffice/cli-<os>-<arch>`), when the version has one for your system, with native
+code for AVIF out, Trace image and MP3 out, the desktop app's: the same files, several times
+faster. Without one (Alpine and other musl systems, an install without optional packages, a
+test version without the macOS packages) the same commands run their WebAssembly encoders. `GLADOFFICE_WASM_ONLY=1` always uses the WebAssembly ones.
 
 ## Usage
 
@@ -76,6 +76,11 @@ gladoffice convert talk.glad --to pptx                       # a deck or design 
 gladoffice convert deck.pptx --to png --pages 2-4 --transparent  # only those pages, no background
 gladoffice convert deck.pptx --to mp4 --seconds-per-page 3   # a deck as a video, 3 s a page
 gladoffice convert deck.pptx --to glad                       # Slides' project file, in Node (also .pptm, .ppsx, .potx)
+gladoffice convert plan.docx --to glad [--template <id>]     # a document's headings and lists as a presentation (also .md)
+gladoffice convert data.csv --to glad                        # a table's numbers as slides with charts (also .xlsx, --sheet Data)
+gladoffice convert deck.pptx --to site                       # a deck (or a .docx or .md) as a one-page website to edit further: deck-site.glad
+gladoffice convert deck.pptx --to video                      # the same as a video to edit further: deck-video.glad
+gladoffice convert film.glad --to deck                      # a video as a presentation, a slide a scene: film-deck.glad
 gladoffice convert notes.md --to docx --embed-fonts all      # embed the GladOffice fonts it uses (or --embed-fonts Lora,Inter); also docs/slides apply, design write
 gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
 gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
@@ -90,8 +95,8 @@ gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-h
 gladoffice convert clip.glad --to mp4 --run-code            # code elements you trust drawn frame by frame (sandboxed, offline); else posters
 gladoffice convert deck.pptx --to gif                       # also webm, apng, webp, svg, docx, html, hyperframes, zip (slide PNGs)
 gladoffice convert clip.mp4 --to gif --width 360 --fps 12 --start 2 --end 5   # a video file (mp4/webm/mov/m4v) as a GIF in a local Chrome: width 16-720 (480, never scaled up), 1-24 fps (15)
-gladoffice convert voice.wav --to mp3 --bitrate 128          # and wav/flac→wav/flac/mp3 [--bits 24], as `audio render` writes them
-gladoffice convert song.gladmusic --to pdf --no-accompaniment   # and gladmusic→wav/mp3/flac/pdf/svg/png [--start 0 --end 30], as `music render` writes them
+gladoffice convert voice.wav --to mp3 --bitrate 128          # and wav/flac→wav/flac/mp3/m4a [--bits 24], as `audio render` writes them
+gladoffice convert song.gladmusic --to pdf --no-accompaniment   # and gladmusic→wav/mp3/m4a/flac/pdf/svg/png [--start 0 --end 30], as `music render` writes them
 gladoffice export report.docx                               # every format the file can become, with the command that makes each
 gladoffice export deck.pdf --to png                         # makes it: convert, or render / music render / audio render / svg export
 gladoffice guide export                                     # every route (source → targets → command) and the batch categories
@@ -163,7 +168,7 @@ gladoffice music apply song.gladmusic --ops ops.json [--dry-run] [--quiet] [--ou
 gladoffice music check song.gladmusic --json
 gladoffice music check song.gladmusic --sound   # rendered and measured too: LUFS, true peak, each track's level, silences
 gladoffice music conform song.gladmusic --anchors anchors.json [--pulse 0.25] [--apply] --json   # a bar plan that puts the film's hits on downbeats
-gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|flac] [--bits 24] [--start 0 --end 30] [--tail]
+gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|m4a|flac] [--bits 24] [--start 0 --end 30] [--tail]
 gladoffice music render song.gladmusic --out stems/song.wav --stems [--include-muted]   # every track as its own file ("song 01 Piano.wav", …), of one length, before the master compressor and limiter
 gladoffice music render song.gladmusic --out check.wav --reference take.wav [--mix score|both|reference]   # the reference recording (WAV or FLAC) at its offset and volume, or alone aligned to bar 1
 gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment] [--allow-missing-fonts]   # the notation; png needs a local Chrome; a PDF refuses lyrics no font draws unless allowed
@@ -176,12 +181,13 @@ gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (
 gladoffice image apply photo.png --ops caption.json --out captioned.png   # a `text` op: drawn here in GladOffice fonts
 gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85   # PNG JPEG WebP GIF TIFF PSD TGA BMP; JPEG, lossy WebP and BMP via a local Chrome
 gladoffice image apply logo.psd --out logo.png --colors 64 --dither   # no ops: only converts; --lossless for WebP
-gladoffice convert photo.jpg --to webp --quality 80        # png/jpg/webp/gif/psd/tif/tga/bmp→each other, the same save options
+gladoffice convert photo.jpg --to webp --quality 80        # png/jpg/webp/gif/psd/gladimage/tif/tga/bmp/avif→each other, the same save options
+gladoffice convert poster.psd --to gladimage [--folder]    # the image editor's layered picture, to keep in git; image read and image apply take it too
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mscz|.mid|.abc --to gladmusic
 gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches, sections (WAV, FLAC; MP3, M4A, Ogg with a local Chrome)
 gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--quiet] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
 gladoffice audio check voice.wav [--target -16] --json
-gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24] [--bitrate 128]
+gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3|m4a] [--bits 24] [--bitrate 128]
 gladoffice tts --text "Hello." --out hello.wav [--voice af_maple] [--speed 1.2] [--captions hello.srt]   # offline speech (Chinese, English), files from GLADOFFICE_TTS_DIR or a checkout, word times in detail.words
 gladoffice transcribe talk.mp4 [--out talk.srt|vtt|ass|txt|json] [--lang auto|zh|en…] [--model base|small] [--traditional]   # speech to text on this device (Whisper), files from GLADOFFICE_STT_DIR or a checkout
 gladoffice subtitles read film.srt [--from 12] [--count 50] --json   # .srt, .vtt, .ass, .ssa, .sbv, .ttml, .lrc: cues with ids and times in seconds
@@ -189,6 +195,7 @@ gladoffice subtitles apply film.srt --ops ops.json [--dry-run] [--out film.vtt] 
 gladoffice audio render talk.wav --out parts/talk.flac --labels   # one file per range label: "talk 01 Intro.flac"…
 gladoffice audio apply voice.wav --ops ops.json --out session.gladaudio [--folder]   # an Audio project: every track, clip and label, the sounds kept as they are
 gladoffice audio unpack session.gladaudio session-src.gladaudio   # and `audio pack <folder> <file.gladaudio>`: the folder form to keep in git
+gladoffice audio apply blip.gladsound --ops ops.json [--out blip.wav]   # a sound effect kept as its layers (insertSound, replaceSound), or its sound
 
 gladoffice svg create --out walk.svg --width 800 --height 600 [--background '#ffffff'] [--force]   # a blank drawing of the SVG Vector editor
 gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, layers, bones, IK and tracks (--ids: path data in full)
@@ -254,9 +261,13 @@ gladoffice mcp list                                         # `mcp uninstall <ag
 3D models in designs, decks and videos work in every build: `design apply` takes
 `addModel3d` (its `src` a model-library id as `model:<id>`, a `.glb` file or a GLB data URL)
 and `setModel3dCamera` (a video's `turn` makes it a turning 3D clip); `render` and the
-exports draw the model. The 3D scene editor's own commands, `model3d` and its MCP tools
-(read and edit a `.glb`, search the model library), exist only in a CLI built with
-`GLADOFFICE_FEATURE_3D=on` (`gladoffice help` lists what a build has).
+exports draw the model, and `model3d search` finds one in the model library. The commands
+that read and edit a `.glb` file exist only in a CLI built with `GLADOFFICE_FEATURE_3D=on`
+(`gladoffice help` lists what a build has).
+
+`convert` to `site` or `video` lays a deck or a document out again as a website or a video,
+without AI and without a browser. Hidden slides stay out, and speaker notes too unless `--notes`
+asks for them. `convert` the new `.glad` to `html` or `mp4` for the finished files.
 
 An MP4 (or WebM, GIF, APNG, WebP) export renders every frame in a local Chrome: about 15
 s per second of 1080p30 film on a loaded desktop (the 2026-12-11 trial: 873 frames, 29 s
@@ -285,7 +296,7 @@ Options take two dashes; `-o` is short for `--out` and `-h` for `--help`, and an
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `0`  | ok, `partial` included                                                                                                                                                                                                                                                                                                                                      |
 | `1`  | usage and rejected ops: `unknown_command`, `unknown_option`, `unknown_parameter`, `missing_argument`, `invalid_argument`, `invalid_json`, `invalid_usage`, `unknown_op`, `unknown_field`, `op_rejected`, `unresolved_placeholder`, `target_not_found`, `out_of_range`, `sheet_not_found`, `unsupported`, `file_open_in_app`, `live_refused`, `setup_failed` |
-| `2`  | files: `file_not_found`, `invalid_file`, `output_exists`, `outside_allowed_roots`, `resource_limit`, `stale`                                                                                                                                                                                                                                                |
+| `2`  | files: `file_not_found`, `invalid_file`, `newer_format`, `output_exists`, `not_writable`, `outside_allowed_roots`, `resource_limit`, `stale`                                                                                                                                                                                                                |
 | `3`  | `conversion_failed`, `restart_required`                                                                                                                                                                                                                                                                                                                     |
 | `4`  | not available in this installation: `unavailable`, `live_unavailable`                                                                                                                                                                                                                                                                                       |
 | `5`  | a checker run with `--fail-on` found an issue at that level (the output is the success envelope)                                                                                                                                                                                                                                                            |
@@ -371,7 +382,7 @@ grammar (`"C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | C5/2. r/4"`: `|` between bars, `
 rest, `C4+E4` a chord, `~` a tie, `4.` dotted, `@0.8` a velocity, `;` before each mark,
 `v2:` before voice 2; a short bar is filled with rests, an overfull one is refused with
 the beats left), and `paste` clips take note names and `"4"`-style
-durations; `music render` writes WAV, MP3 or FLAC with the editor's
+durations; `music render` writes WAV, MP3, M4A or FLAC with the editor's
 synthesizer, or the notation as PDF, SVG or PNG as the editor prints it (the PDF's
 words in the standard Times faces; PNG drawn in a local Chrome, Chromium or Edge).
 Ogg (WebCodecs) is not available in the CLI. `convert` and `music create --abc`
@@ -381,39 +392,6 @@ from `GLADOFFICE_MUSIC_LIBRARY` when it names one, else from our site (Libraries
 (localized A–Z), `author` (A–Z), `length` (short to long) and `tempo` (slow to fast).
 MCP `music_library_search` accepts the same `sort` values. Classical pieces have
 editorial popularity scores from 0 to 100; generated originals have 0.
-
-### Sound (`.wav`, `.flac`, `.mp3`, `.m4a`, `.ogg`)
-
-`audio read|apply|check|render` work on sound files with the Audio editor's
-document and ops (`guide audio`: edit, level, repair, time, space, channels,
-labels, tracks; times in seconds). `audio read` lists the tracks with their loudness, peak and quiet
-stretches, never the samples; `audio apply` runs one batch (strict by default; `--mode best-effort`) and writes the
-mix back (in place as WAV, FLAC or MP3, or `--out` with `.wav`, `.flac` or `.mp3`); `audio check` reports clipping,
-loudness against `--target`, silence at the ends and DC offset; `audio render`
-writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192), or with
-`--labels` one file per range label. A WAV keeps the labels as cue points. WAV and FLAC
-open in Node; MP3, M4A/AAC, Ogg and Opus are decoded by the editor's own decoder in a
-local Chrome, Chromium or Edge (without one: `unavailable`, convert to WAV or FLAC
-first). `info` describes these files from their headers. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.
-
-Every audio command also takes the Audio editor's project, a `.gladaudio` file or folder
-([docs/format/gladaudio.md](../../docs/format/gladaudio.md)): `read` lists its tracks (with
-pan and colour) and clip ids, `apply` writes it back in its own form (a project of a newer
-minor only with `--out`), `apply --out x.gladaudio [--folder]` makes one from a sound file
-keeping the imported files' own bytes, `check` adds the project reader's warnings, and
-`render` writes the mix with the project's title, artist, album, date and comment as tags.
-`join` and `addTrack` take a project as its mix. `audio unpack <file.gladaudio> <folder>` and
-`audio pack <folder> <file.gladaudio>` (MCP `audio_unpack`, `audio_pack`) turn one form into
-the other, the same bytes back.
-
-### Subtitles (`.srt`, `.vtt`, `.ass`, `.ssa`, `.sbv`, `.ttml`, `.lrc`)
-
-`subtitles read|apply|check` (`guide subtitles`: cues, timing; times in seconds) edit a subtitle
-file and leave everything the ops do not touch as it is, its encoding too. `subtitles apply --out`
-with another extension writes that format and warns (`subtitle_losses`) about what it cannot hold;
-`convert film.srt --to ass` turns every format into every other. `subtitles check` reports
-overlaps, flashes, reading speed, long lines and times that cannot be. MCP: `subtitles_read`,
-`subtitles_apply`, `subtitles_check`.
 
 #### Music with Claude Code or Codex
 
@@ -442,6 +420,44 @@ gladoffice music render waltz.gladmusic --out waltz.mp3
 With the GladOffice app open, `live_connect` gives the agent the open music
 editor instead: `live_tab_execute` with `music_apply` edits the open score, one
 undoable step per batch.
+
+### Sound (`.wav`, `.flac`, `.mp3`, `.m4a`, `.ogg`)
+
+`audio read|apply|check|render` work on sound files with the Audio editor's
+document and ops (`guide audio`: edit, level, repair, time, space, channels,
+labels, tracks; times in seconds). `audio read` lists the tracks with their loudness, peak and quiet
+stretches, never the samples; `audio apply` runs one batch (strict by default; `--mode best-effort`) and writes the
+mix back (in place as WAV, FLAC or MP3, or `--out` with `.wav`, `.flac` or `.mp3`); `audio check` reports clipping,
+loudness against `--target`, silence at the ends and DC offset; `audio render`
+writes the mix as WAV, FLAC, MP3 (`--bitrate`, kbit/s, default 192) or M4A, or with
+`--labels` one file per range label. A WAV keeps the labels as cue points. WAV and FLAC
+open in Node; MP3, M4A/AAC, Ogg and Opus are decoded by the editor's own decoder in a
+local Chrome, Chromium or Edge (without one: `unavailable`, convert to WAV or FLAC
+first). `info` describes these files from their headers. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.
+
+Every audio command also takes the Audio editor's project, a `.gladaudio` file or folder
+([docs/format/gladaudio.md](../../docs/format/gladaudio.md)): `read` lists its tracks (with
+pan and colour) and clip ids, `apply` writes it back in its own form (a project of a newer
+minor only with `--out`), `apply --out x.gladaudio [--folder]` makes one from a sound file
+keeping the imported files' own bytes, `check` adds the project reader's warnings, and
+`render` writes the mix with the project's title, artist, album, date and comment as tags.
+`join` and `addTrack` take a project as its mix. `audio unpack <file.gladaudio> <folder>` and
+`audio pack <folder> <file.gladaudio>` (MCP `audio_unpack`, `audio_pack`) turn one form into
+the other, the same bytes back.
+
+A `.gladsound` ([docs/format/gladsound.md](../../docs/format/gladsound.md)) is one sound effect
+kept as synthesizer layers instead of samples. `audio read`, `apply`, `check` and `render` take it;
+`audio apply` writes one when it holds nothing but that sound, and `audio render` makes a WAV, FLAC,
+MP3 or M4A of it.
+
+### Subtitles (`.srt`, `.vtt`, `.ass`, `.ssa`, `.sbv`, `.ttml`, `.lrc`)
+
+`subtitles read|apply|check` (`guide subtitles`: cues, timing; times in seconds) edit a subtitle
+file and leave everything the ops do not touch as it is, its encoding too. `subtitles apply --out`
+with another extension writes that format and warns (`subtitle_losses`) about what it cannot hold;
+`convert film.srt --to ass` turns every format into every other. `subtitles check` reports
+overlaps, flashes, reading speed, long lines and times that cannot be. MCP: `subtitles_read`,
+`subtitles_apply`, `subtitles_check`.
 
 ### Designs (`.glad`)
 
@@ -545,16 +561,12 @@ file, which is read-only like a `.gladdoc` of a newer minor) alone exit 0. Once 
 `gladsheet check --reviewed` rewrites the file with the marks collapsed. `sheet check` on
 a `.gladsheet` lists the package's issues first.
 
-### Decisions
-
-`design write` gives each page the content leaves without a role one by the
-rules. No command sends a decision request.
-
 ### Content for `design write`
 
 `--content` is `{"topic"?, "pages": [page, …]}` (or the bare array), one page per
 slide, website page or app screen, by role, never layout (`guide design write-content`
-prints the whole format, from the schema the input is checked against):
+prints the whole format, from the schema the input is checked against). A page without a
+`role` gets one by fixed rules, not from an AI:
 
 - text fields: `role`, `brand`, `eyebrow`, `title`, `subtitle`, `date`, `time`,
   `location`, `body`, `cta` (a button's text), `price`, `quote`, `attribution`,
@@ -678,9 +690,10 @@ library with their local paths, for `slides_apply` `addPicture` or an image `src
 Each result is the JSON envelope as the first content block and as `structuredContent`
 (a partial batch's summary, download links and pictures follow it). The op references
 are also resources: `gladoffice://guide/docs`, `…/sheets`, `…/slides`, `…/design`,
-`…/text`, `…/music`, `…/svg`, `…/audio`, `…/image`, `…/pdf`, `…/export`,
-`…/slides/design`, `…/slides/spec`, `…/design/design`, `…/design/video-motion`,
-`…/design/video-recipes`, `…/design/fly-through-recipes`, `…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
+`…/text`, `…/music`, `…/svg`, `…/audio`, `…/image`, `…/pdf`, `…/subtitles`, `…/export`,
+`…/slides/design`, `…/slides/spec`, `…/design/design`, `…/design/effects`,
+`…/design/video-motion`, `…/design/video-explainer`, `…/design/video-recipes`,
+`…/design/fly-through-recipes`, `…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
 `deck_page`, `deck_build` and `deck_replace`. `design_templates`, `design_apply_template`
 and `design_write` are the template tools: write a presentation as content by role and
 lay it out with a template from the catalogue.
@@ -781,8 +794,8 @@ The package ships two agent skills, installed together:
   command. Its `SKILL.md` is short (under 10 KB: the loop, `guide`, the common commands,
   path rules and safety, and a table of reference files); the details sit in one reference
   file per domain beside it (`docs.md`, `sheets.md`, `slides.md`, `design.md`, `music.md`,
-  `pdf.md`, `image.md`, `svg.md`, `audio.md`, `text.md`, `viewers.md`, and `files.md`,
-  `live.md`, `errors.md`), which an agent reads only when it works in that domain;
+  `pdf.md`, `image.md`, `svg.md`, `audio.md`, `subtitles.md`, `text.md`, `viewers.md`, and
+  `files.md`, `live.md`, `errors.md`), which an agent reads only when it works in that domain;
 - `skills/gladoffice-design/` (`SKILL.md` and `guide.md`) is the GladOffice design skill:
   the design guide, style prompts, picture rules and the review loop with `render` and
   `design check` (docs/spec/ai.md, Design rules, The design skill).
@@ -799,7 +812,7 @@ files. `gladoffice setup` installs both as well, and `setup --remove` removes bo
 gladoffice runs on your machine as your own command, so it downloads a picture whose
 http(s) URL you (or the agent you run) wrote in a spec or an op: `create_pptx` specs,
 `docs apply`'s `insertImage`, `insertPicture`, `replacePicture` and `setWatermark`, and
-`sheet apply`'s `addImage` (owner decision, 2026-12-16; docs/spec/architecture.md). Only
+`sheet apply`'s `addImage` (docs/spec/architecture.md). Only
 http and https to public hosts (no loopback, private or link-local address, every redirect
 checked again), at most 50 MB per picture (20 MB in a workbook) and 60 s per download, retries
 included (a host name's lookup keeps the system's own limit); a picture that cannot be downloaded rejects only its op. A web address in a
@@ -825,7 +838,7 @@ URLs a client passes for its files.
   2026-11-19, 2 since 2026-12-24. It goes up with every breaking change to the tools, parameters, ops, fields,
   error and issue codes or result shapes listed below.
 - **From Alpha on** (`1.0.0-alpha` and every later release) changes are additive and
-  compatible (owner decision, 2026-11-27). A rename goes through an alias: the old name
+  compatible. A rename goes through an alias: the old name
   keeps working and answers a `deprecated` warning for at least one release before it
   goes. The file formats follow the same rule: a newer minor opens read-only
   (docs/format/README.md, Status).

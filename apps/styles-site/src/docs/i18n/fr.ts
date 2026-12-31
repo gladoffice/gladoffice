@@ -74,6 +74,7 @@ export default {
   opsSheets: 'Feuille de calcul',
   opsSlides: 'Présentation',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'Code et texte',
   notFoundTitle: 'Page introuvable',
   notFoundText: 'Il n’y a rien à cette adresse. Le lien est peut-être périmé ou mal saisi.',

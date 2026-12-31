@@ -71,6 +71,7 @@ export default {
   opsSheets: '表計算',
   opsSlides: 'プレゼンテーション',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'コードとテキスト',
   notFoundTitle: 'ページが見つかりません',
   notFoundText:

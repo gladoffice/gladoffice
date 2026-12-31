@@ -71,6 +71,7 @@ export default {
   opsSheets: 'Hamparan',
   opsSlides: 'Persembahan',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'Kod dan teks',
   notFoundTitle: 'Halaman tidak ditemukan',
   notFoundText: 'Tiada apa-apa pada alamat ini. Pautan mungkin sudah lapuk atau tersalah taip.',

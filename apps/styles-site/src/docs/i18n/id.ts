@@ -71,6 +71,7 @@ export default {
   opsSheets: 'Lembar kerja',
   opsSlides: 'Presentasi',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'Kode dan Teks',
   notFoundTitle: 'Halaman tidak ditemukan',
   notFoundText:

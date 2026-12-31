@@ -261,7 +261,7 @@ const types = mediaTypes(data.readme)
 for (const sample of samples(data)) {
   const out = join(SAMPLES, sample.file)
   if (sample.source) writeFileSync(out, readFileSync(join(REPO, sample.source)))
-  else if (sample.entries!.length === 1 && sample.format === 'gladmusic')
+  else if (sample.format === 'gladmusic' || sample.format === 'gladsound')
     writeFileSync(out, sample.entries![0]!.text)
   else {
     const encode = (text: string) => new TextEncoder().encode(text)
