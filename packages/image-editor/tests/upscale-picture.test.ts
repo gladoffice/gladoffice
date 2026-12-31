@@ -12,7 +12,11 @@ const mocks = vi.hoisted(() => ({
   openUpscale: vi.fn(),
   upscale: vi.fn(),
 }))
-vi.mock('../src/codec', () => ({ decode: mocks.decode, encode: mocks.encode }))
+vi.mock('../src/codec', async (original) => ({
+  ...(await original<object>()),
+  decode: mocks.decode,
+  encode: mocks.encode,
+}))
 vi.mock('@gladoffice/cutout/upscale-dialog', () => ({ openUpscale: mocks.openUpscale }))
 vi.mock('@gladoffice/cutout/upscale', async (original) => ({
   ...(await original<object>()),

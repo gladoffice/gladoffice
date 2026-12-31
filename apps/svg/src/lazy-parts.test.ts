@@ -49,6 +49,9 @@ describe('lazy parts', { timeout: 30_000 }, () => {
       'components/Timeline/Timeline.svelte',
       'components/Timeline/TransportBar.svelte',
       'components/Timeline/helpers.ts',
+      'store/bone-actions.ts',
+      'store/bone-commands.ts',
+      'bones/edit.ts',
     ])
       expect(graph.has(part), part).toBe(false)
   })

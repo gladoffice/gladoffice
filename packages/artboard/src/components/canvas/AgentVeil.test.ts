@@ -2,12 +2,13 @@
 // @vitest-environment jsdom
 // The veil while a batch of the AI's edits runs (docs/spec/agent-editors.md, The veil).
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PictureHit, TemplateLibrary } from '../config'
 import { createArtboardAgentSurface } from '../../agent/surface'
 import { editor } from '../../store/editorStore.svelte'
 import type { ImageElement } from '../../types'
 import { createDocument, createImage } from '../../utils/factory'
+import { lazyParts } from '../lazy-parts'
 import Overlays from './AgentVeil.probe.svelte'
 
 const hit = { name: 'coins.jpg', subject: 'coins', styles: [], aspect: 1.5, thumb: true }
@@ -31,8 +32,12 @@ const later = async (ms: number) => {
   await vi.advanceTimersByTimeAsync(ms)
   flushSync()
 }
-const picture = () => new Response(new Blob(['x'], { type: 'image/png' }))
+// not a Blob: jsdom's has no stream for Node's Response
+const picture = () => new Response('x', { headers: { 'Content-Type': 'image/png' } })
 
+beforeAll(async () => {
+  await lazyParts.agentVeil.load()
+})
 beforeEach(() => {
   vi.useFakeTimers()
   const doc = createDocument({ width: 400, height: 400 })

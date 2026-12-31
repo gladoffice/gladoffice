@@ -46,6 +46,8 @@ export const lazyParts = {
   segmentNotes: lazyPart(() => import('./panels/SegmentNotes.svelte')),
   // a folded page's fold lines, safe boxes and panel names (docs/spec/leaflets.md, Editor)
   fold: lazyPart(() => import('./canvas/FoldLayer.svelte')),
+  // over the canvas while the AI's edits run (docs/spec/agent-editors.md, The veil)
+  agentVeil: lazyPart(() => import('./canvas/AgentVeil.svelte')),
   // the bars of a mode: Slide Master view, Find, the pen, Annotate
   masterView: lazyPart(() => import('./canvas/MasterViewBar.svelte')),
   find: lazyPart(() => import('./find/FindBar.svelte')),
