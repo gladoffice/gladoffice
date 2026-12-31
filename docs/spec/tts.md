@@ -133,20 +133,23 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
 - **Traditional Chinese** (`traditional.ts`, 2026-12-31): the dictionaries are Simplified, so a
   Traditional text is looked up in Simplified characters, one for one. Offsets do not move, and
   words, word times and captions keep the characters as written.
-  - The table (`traditional.json`, 2,803 characters, 12 KB gzipped, part of the G2P's code) is
+  - The table (`traditional.json`, 2,389 characters, 10 KB gzipped, part of the G2P's code) is
     OpenCC's, cut to the characters whose Simplified form the pack's dictionary uses
-    (`tools/tts/zh/traditional.mjs`).
-  - A character with several Simplified forms follows the reading: qian2 in qiankun and Qianlong
-    stays, gan1 elsewhere becomes the "dry" one; zhu4 "to write" stays, the particle zhe and zhao2
-    become theirs; likewise zhi3 the musical note, liao4wang and wei4jie4.
+    (`tools/tts/zh/traditional.mjs`). Compatibility characters (from U+F900) are normalised first.
+  - Five characters that Simplified text has too (zhu4 "to write", qian2, zhi3 the musical note,
+    liao4, jie4) are decided by the word. The segmentation sees the dictionary's words with either
+    form, so a word that Simplified writes with zhe or gan1 wins only where it fits the
+    whole sentence: mingzhu|chongxin, "famous work, again", not ming|zhuozhong|xin.
+  - One that no word decides: zhu4 stays, but after a verb of the list `VERBS` it is the particle
+    zhe; the other four become the Simplified form (gan1, zheng1, liao3, jie4).
   - A Traditional character with one reading whose Simplified form has several (fa1 and fa4, zang1
-    and zang4, the measure word zhi1) sets the reading itself.
-  - Only a text that shows it is Traditional is converted: it has a character of the table, or a
-    phrase such as "biscuit" or "cannot sleep" whose characters Simplified text has too. The table
-    leaves out what Simplified words and names use (Nezha, panghuang). A Simplified
-    text is looked up exactly as written.
-  - Limits: 60 lines, 15 KB compressed, the same speed. Still open: a short text whose only
-    Traditional sign is the particle zhe after a rarer verb reads it zhu4, as before.
+    and zang4, the measure word zhi1) sets the reading itself (`READINGS`).
+  - Only a text that shows it is Traditional is converted: it has a character of the table, or one
+    of the five in a word that Simplified writes otherwise ("biscuit", "dry ice"). The table
+    leaves out what Simplified words and names use (Nezha, panghuang). A Simplified text is looked
+    up exactly as written.
+  - Limits: about 60 lines, 15 KB compressed, the same speed. Still open: the particle zhe after
+    a rarer verb reads zhu4.
 - **Tone sandhi:** third-tone sandhi (3-3 becomes 2-3, in words and across short word
   groups as misaki's rule does); yi "one" keeps tone 1 before a pause, at the end and in
   numbers, ordinals and dates (shi yi yue, "November", and di yi, "first"), takes tone 2

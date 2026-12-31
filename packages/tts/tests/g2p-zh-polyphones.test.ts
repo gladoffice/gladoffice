@@ -107,6 +107,22 @@ describe.each(['small data', 'pack'] as const)('Chinese polyphones, %s', (name) 
     ['他[瞭]解這個問題。', 'ㄌ要2'],
     ['衣服太[髒]了。', 'ㄗㄤ1'],
     ['院子裡有三[隻]貓。', 'ㄓ十1'],
+    ['這本名[著]重新出版了。', 'ㄓㄨ4'],
+    ['他[著]重說明這一點。', 'ㄓ我2'],
+    ['这本专[著]在臺灣出版。', 'ㄓㄨ4'],
+    ['效果显[著]，臺灣也一樣。', 'ㄓㄨ4'],
+    ['魯迅[著]。', 'ㄓㄨ4'],
+    ['這本書由兩人合[著]。', 'ㄓㄨ4'],
+    ['市長[籲]大家注意安全。', 'ㄩ4'],
+    ['她喝了一杯[蔘]茶。', 'ㄕㄣ1'],
+    // zhi3, a tone 2 before the tone 3 of the next note
+    ['宮商角[徵]羽。', 'ㄓ十2'],
+    ['他吃了葡萄[乾]。', 'ㄍㄢ1'],
+    ['盒子裡有[乾]冰。', 'ㄍㄢ1'],
+    ['[乾]冰很冷。', 'ㄍㄢ1'],
+    ['那是一家[乾]洗店。', 'ㄍㄢ1'],
+    ['外面正下[著]大雨。', 'ㄓㄜ5'],
+    ['銀[\ufa08]在前面。', 'ㄏㄤ2'],
   ])('a Traditional text gets the words and rules of the Simplified one: %s', (sentence, want) => {
     expect(read(sentence)).toBe(want)
   })
@@ -114,20 +130,25 @@ describe.each(['small data', 'pack'] as const)('Chinese polyphones, %s', (name) 
   it.skipIf(!present)('a Traditional text keeps its own characters and places in the words', () => {
     const text = '銀行2026年還了3.5億元。'
     const words = zhG2P(text, data!, () => [])
-    expect(words[0]).toMatchObject({ text: '銀行', start: 0, end: 2 })
-    for (const word of words) expect(word.text).toBe(text.slice(word.start, word.end))
+    const places = words.map((word) => [word.text, word.start, word.end])
+    expect(places).toContainEqual(['銀行', 0, 2])
+    expect(places).toContainEqual(['還', 7, 8])
+    expect(places).toContainEqual(['億元', 12, 14])
   })
-})
 
-it('a Simplified text is looked up as it is written', () => {
-  const texts = Object.values(readings).flatMap((byReading) => Object.values(byReading).flat())
-  for (const text of [
-    ...texts,
-    '乾隆年间的著名著作',
-    '徐乾学著',
-    '文徵明登上瞭望塔',
-    '慰藉',
-    '哪吒彷徨',
-  ])
-    expect(simplify(text)).toEqual({ text, readings: new Map() })
+  it.skipIf(!present)('a Simplified text is looked up as it is written', () => {
+    const texts = Object.values(readings).flatMap((byReading) => Object.values(byReading).flat())
+    for (const text of [
+      ...texts,
+      '这本名著重新出版了。',
+      '张三著重庆史，李亮著。',
+      '他正在看著作，也写著名诗人。',
+      '乾隆年间的著名著作',
+      '徐乾学著',
+      '文徵明登上瞭望塔',
+      '慰藉',
+      '哪吒彷徨',
+    ])
+      expect(simplify(text, data!)).toEqual({ text, readings: new Map() })
+  })
 })

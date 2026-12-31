@@ -23,7 +23,9 @@ for (const line of read('packages/tts/files/zh/dict.txt').split('\n')) {
 }
 const kept = [...from]
   .map((char, i) => [char, to[i]])
-  .filter(([char, simple]) => used.get(simple) >= COMMON && !LEFT_OUT.includes(char))
+  // the compatibility characters from U+F900 on are normalised first
+  .filter(([char, simple]) => char < '\uf900' && used.get(simple) >= COMMON)
+  .filter(([char]) => !LEFT_OUT.includes(char))
 const out = { from: kept.map((pair) => pair[0]).join(''), to: kept.map((pair) => pair[1]).join('') }
 const json = JSON.stringify(out, null, 2) + '\n'
 writeFileSync(join(ROOT, 'packages/tts/src/g2p/zh/traditional.json'), json)

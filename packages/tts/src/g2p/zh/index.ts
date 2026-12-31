@@ -17,7 +17,7 @@ export { loadZhData } from './data'
 const RUNS = /([A-Za-z '-]*[A-Za-z][A-Za-z '-]*)|([^A-Za-z]+)/g
 
 export function zhG2P(text: string, data: ZhData, en: EnglishG2P): PhonemeWord[] {
-  const simple = simplify(text)
+  const simple = simplify(text, data)
   const norm = normalize(simple.text)
   // a span of the normalised text back to the input
   const span = (start: number, end: number) => {
