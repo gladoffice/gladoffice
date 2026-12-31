@@ -2,7 +2,7 @@
 name: gladoffice
 description: Create, convert, read and edit documents locally with the gladoffice command line (npx gladoffice). Build a new presentation (pptx) from a brief through a checked outline and per-page spec, a new spreadsheet (xlsx) from CSV or JSON data with formulas, a new Word document (docx) from Markdown or HTML, or a GladOffice design (.glad: posters, social posts, web and app screens, slides) from a template or a blank size, or a song (.gladmusic) rendered to WAV or MP3; convert between pdf, docx, xlsx, pptx, md, html and csv; read the structure and text of an existing file (including the user's own docx / xlsx / pptx / pdf as source material) and apply structured edits to it, plus line and diff edits to plain text files; or work in the document the user has open in the GladOffice app (gladoffice live). Use whenever the user asks for a slide deck, presentation, spreadsheet, workbook, report, Word document, design file or any real Office file, a format conversion, or a rewrite of part of an existing document. Everything runs on this machine.
 metadata:
-  version: 4.3.1
+  version: 4.3.0
   api: 2
 ---
 
@@ -44,7 +44,6 @@ Never guess op names or fields: the guide is generated from the validator `apply
 - `gladoffice docs|sheet|slides|design read`, `apply`, `check` (`slides audit`): the loop.
 - `gladoffice render <file> --out <dir> [--grid]`: one PNG per page, to look at.
 - `gladoffice inspect <file>` and `gladoffice clean <file> --remove <ids>`: hidden data before a file is shared. PDFs accept only `--remove all`, flatten forms and keep invisible text.
-- `gladoffice publish <site.glad> --cloudflare --name <name> [--account <id>]` or `--github <owner/repository> [--branch <name>] [--folder <path>] [--astro] [--actions]`: puts a website design on the web, where anyone can open it. Only when the user asks for it; `--replace` writes over another site, so ask first.
 - `gladoffice live tabs`: the documents the user has open in GladOffice (the user is asked to allow it).
 
 `--ops -` and `--cells -` read stdin. `--out` defaults to the input file's folder with the new extension (`convert`) or edits in place (`apply`). Unknown options are rejected (exit 1). `gladoffice <command> --help` lists a command's options.

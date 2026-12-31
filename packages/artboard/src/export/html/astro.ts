@@ -6,6 +6,7 @@
  * file the page reads, its CSS to `src/styles/`, everything else to `public/` unchanged.
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { contentDigest } from '@gladoffice/platform/content-digest'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { chroma, contrastRatio } from '../../utils/color'
 import { blogFiles, type AstroBlog } from './astro-blog'
@@ -252,17 +253,27 @@ ${fonts ? '<link rel="stylesheet" href="/fonts/fonts.css">\n' : ''}</head>
 const config = (site?: string) => `// @ts-check
 import { defineConfig } from 'astro/config'
 
-/** A post's link to another site opens in a new tab, as the designed pages' links do. */
-function externalLinks() {
-  /** @param {any} node */
-  const visit = (node) => {
-    if (node.tagName === 'a' && /^https?:/i.test(String(node.properties?.href ?? ''))) {
-      node.properties.target = '_blank'
-      node.properties.rel = ['noopener', 'noreferrer']
-    }
-    for (const child of node.children ?? []) visit(child)
-  }
-  return visit
+/** A post's link to another site opens in a new tab, as the designed pages' links do. It joins
+ * Astro's own Markdown processor, so the project needs no package besides Astro. */
+const externalLinks = {
+  name: 'external-links',
+  hooks: {
+    /** @param {any} options */
+    'astro:config:setup': ({ config }) => {
+      config.markdown?.processor?.options?.hastPlugins?.push({
+        name: 'external-links',
+        element: {
+          filter: ['a'],
+          /** @param {any} link @param {any} page */
+          visit(link, page) {
+            if (!/^https?:/i.test(String(link.properties?.href ?? ''))) return
+            page.setProperty(link, 'target', '_blank')
+            page.setProperty(link, 'rel', ['noopener', 'noreferrer'])
+          },
+        },
+      })
+    },
+  },
 }
 
 export default defineConfig({
@@ -273,7 +284,7 @@ export default defineConfig({
   build: { format: 'preserve' },${site ? `\n  // the site's address: the feed's and the pages' full links\n  site: ${JSON.stringify(site)},` : ''}
   // the pages and their CSS stay exactly as exported
   compressHTML: false,
-  markdown: { rehypePlugins: [externalLinks] },
+  integrations: [externalLinks],
   vite: { build: { cssMinify: false } },
   devToolbar: { enabled: false },
 })
@@ -286,6 +297,10 @@ const BLOG_README = `
   author, category, tags, excerpt and picture at the top (\`src/content.config.ts\` lists the
   fields), its text below. Add a file to add a post; \`draft: true\` leaves one out. A post is at
   \`/blog/<post>/\`.
+- **Editing posts later:** \`.pages.yml\` describes the posts and their pictures for a content
+  manager. With this project at the root of a GitHub repository, [Pages CMS](https://pagescms.org)
+  edits them in the browser. When you publish to the repository from GladOffice again, posts
+  changed, added or removed there stay as they are; the design's pages and texts are written again.
 - **Generated pages:** the blog (\`/blog/\`, \`/blog/2/\` …), each category's and tag's posts
   (\`/category/<name>/\`, \`/tag/<name>/\`), the feed (\`/rss.xml\`) and the page for a missing
   address (\`404.html\`), as far as the site has them. Their texts are in
@@ -345,6 +360,33 @@ commands run; \`npx astro telemetry disable\` turns that off.
 The texts, pictures and design are yours; GladOffice adds no licence to them. The fonts in
 \`public/fonts/\` keep their own licences (the files beside them). Astro is MIT-licensed.
 `
+
+/**
+ * The folder with its `assets/` named after their content and not numbered: an article edited in
+ * a repository keeps its pictures when the design has other ones (docs/spec/publish-site.md, 7).
+ * `site` is the website's own address, below which the pages name them too.
+ */
+export async function stableAssets(folder: Files, site?: string): Promise<Files> {
+  const names = new Map<string, string>()
+  for (const [path, data] of folder) {
+    if (!path.startsWith('assets/')) continue
+    const digest = await contentDigest(
+      typeof data === 'string' ? new TextEncoder().encode(data) : data,
+    )
+    names.set(path, `assets/${digest.slice(0, 16)}${path.slice(path.lastIndexOf('.'))}`)
+  }
+  const renamed = (text: string) =>
+    text.replace(/https?:\/\/[^\s"'<>()]*|\bassets\/[\w-]+\.\w+/gi, (found) => {
+      const base = site && found.startsWith(site) ? site : ''
+      return base + (names.get(found.slice(base.length)) ?? found.slice(base.length))
+    })
+  return new Map(
+    [...folder].map(([path, data]) => [
+      names.get(path) ?? path,
+      typeof data === 'string' ? renamed(data) : data,
+    ]),
+  )
+}
 
 /**
  * The website folder (`htmlFolder`: path → text or bytes) as an Astro project's files, named

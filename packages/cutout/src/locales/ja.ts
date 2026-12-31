@@ -56,4 +56,12 @@ export default {
   colorizeHelp:
     '白黒写真に色を付けます。色は推定によるもので、色の強さを下げると柔らかな色合いになります。',
   colorizeFailed: 'この端末ではカラー化を利用できません。',
+  recognizeText: 'テキスト認識',
+  speechToText: '音声のテキスト変換',
+  largerName: '{tool}用の大型AIモデル（{size}）',
+  largerOffer: '大型モデルを使うと、より良い結果が得られます。ダウンロードは初回のみ{size}です。',
+  largerDownload: 'ダウンロード',
+  largerLater: '後で',
+  largerRemove: '削除',
+  largerFell: '大型モデルはこの端末で実行できなかったため、標準モデルで処理しました。',
 } satisfies Record<keyof typeof en, string>

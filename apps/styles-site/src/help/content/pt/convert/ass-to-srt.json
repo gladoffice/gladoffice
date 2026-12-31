@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra o arquivo ASS",
-      "text": "Pressione **Abrir Legendas** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.ass`."
+      "text": "Pressione **Abrir Editor de legendas** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.ass`."
     },
     {
       "title": "Tire o que não é fala",

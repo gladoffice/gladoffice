@@ -20,7 +20,12 @@ export interface OfficeRequest {
   bytes: Uint8Array;
   target: OfficeTarget;
   source: PdfiumSource;
-  ocr?: { assets: OcrAssets; langs?: string[]; baseUrl: string };
+  ocr?: {
+    assets: OcrAssets;
+    langs?: string[];
+    baseUrl: string;
+    largePort?: MessagePort | undefined;
+  };
 }
 
 export type OfficeResponse =
@@ -47,12 +52,22 @@ host.onmessage = async ({ data }) => {
     };
     let bytes = await (await import('./text')).withShownFields(data.bytes);
     if (data.ocr) {
-      const [{ prepareOfficePdf }, { configureFonts }] = await Promise.all([
+      const [{ prepareOfficePdf }, { configureFonts }, { largeThrough }] = await Promise.all([
         import('./officeOcr'),
         import('../../web/fonts'),
+        import('@gladoffice/ocr/large-port'),
       ]);
+      const { largePort, ...ocr } = data.ocr;
+      const assets = {
+        ...ocr.assets,
+        ...(largePort && { large: largeThrough(largePort) }),
+      };
       configureFonts(undefined, data.ocr.baseUrl);
-      bytes = await prepareOfficePdf(bytes, { ...data.ocr, onProgress: options.onProgress });
+      bytes = await prepareOfficePdf(bytes, {
+        ...ocr,
+        assets,
+        onProgress: options.onProgress,
+      });
     }
     const result =
       data.target === 'docx'

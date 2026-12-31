@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Wat de app Ondertitels met WebVTT doet",
+      "h2": "Wat de Ondertiteleditor met WebVTT doet",
       "list": [
         {
           "text": "Toont de ondertitels in een tabel om woorden en tijden te corrigeren naast de gekoppelde video. Identificaties, ondertitelinstellingen, notities en stijlen blijven in het bestand wanneer je opslaat."

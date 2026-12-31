@@ -25,7 +25,7 @@ export const ui = $state<{
   /** the tab whose name is a field now (docs/spec/shell.md, Header › Tabs › Names) */
   renaming: string | undefined
   /**
-   * the page card's page shown in Home's place, Other viewers or Batch convert
+   * the page card's page shown in Home's place, Other viewers/editors or Batch convert
    * (docs/spec/shell.md, Batch convert page), and the query of the address that opened it
    */
   page: HomePageId | undefined

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ihre ASS-Datei öffnen",
-      "text": "Drücken Sie auf dieser Seite **Untertitel öffnen**, wählen Sie Datei › Öffnen… und die `.ass`-Datei."
+      "text": "Drücken Sie auf dieser Seite **Untertitel-Editor öffnen**, wählen Sie Datei › Öffnen… und die `.ass`-Datei."
     },
     {
       "title": "Entfernen, was nicht gesprochen ist",

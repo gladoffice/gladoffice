@@ -81,4 +81,6 @@ export const en = {
   'Project name': 'Project name',
   'Build command': 'Build command',
   'Root directory': 'Root directory',
+  'Articles changed in the repository, left as they are: {count}':
+    'Articles changed in the repository, left as they are: {count}',
 }

@@ -119,8 +119,12 @@ export function slugify(name: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 48)
-  return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(slug) ? `${slug}-page` : slug
+  return reservedName(slug)
 }
+
+/** Windows has no file of these names */
+export const reservedName = (slug: string): string =>
+  /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(slug) ? `${slug}-page` : slug
 
 /** Reserve a slug, adding a numeric suffix if it is already taken. */
 export function uniqueSlug(base: string, used: Set<string>): string {
@@ -168,12 +172,13 @@ export function pageSlugs(
   const posts = new Set<string>()
   if (site)
     for (const page of doc.pages) {
-      const slug = /^blog\/([^/]+)$/.exec(page.generated ?? '')?.[1]
+      const slug = page.post?.slug ?? /^blog\/([^/]+)$/.exec(page.generated ?? '')?.[1]
       if (slug) posts.add(slug)
     }
   return doc.pages.map((page, i) => {
     if (i === 0 && firstIsIndex) return uniqueSlug('index', used)
     if (site && page.generated) return page.generated === '404' ? '404' : `${page.generated}/index`
+    if (site && page.role === 'article' && page.post?.slug) return `blog/${page.post.slug}/index`
     // each slugified in turn: a CJK or Arabic name or label has no ASCII slug, its role does
     const base =
       slugify(page.name ?? '') ||

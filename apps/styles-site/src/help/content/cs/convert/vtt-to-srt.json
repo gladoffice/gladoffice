@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otevřete soubor VTT",
-      "text": "Na této stránce stiskněte **Otevřít Titulky**, zvolte Soubor › Otevřít… a vyberte soubor `.vtt`, nebo ho přetáhněte do okna."
+      "text": "Na této stránce stiskněte **Otevřít Editor titulků**, zvolte Soubor › Otevřít… a vyberte soubor `.vtt`, nebo ho přetáhněte do okna."
     },
     {
       "title": "Uložte jako SRT",

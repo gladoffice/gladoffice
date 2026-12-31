@@ -12,7 +12,7 @@
   "steps": [
     {
       "title": "Open your ASS file",
-      "text": "Press **Open Subtitles** on this page, then choose File › Open… and pick the `.ass` file.",
+      "text": "Press **Open Subtitle editor** on this page, then choose File › Open… and pick the `.ass` file.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/shell-registry.ts kindRegistry subtitles"

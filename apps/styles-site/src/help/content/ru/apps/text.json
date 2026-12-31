@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Преобразование данных и субтитров",
-      "text": "Файл › Сохранить как… преобразует JSON, YAML, TOML и XML друг в друга (XML только в JSON или YAML), записывает CSV из JSON или YAML, читает CSV и TSV в JSON, YAML или XML и переводит SRT в WebVTT и обратно. Файлы субтитров сначала открываются в [приложении «Субтитры»](apps/subtitles), которое записывает больше форматов. Файл с ошибкой разбора не записывается; строка состояния объясняет причину. См. [CSV в JSON](convert/csv-to-json) и [XML в YAML](convert/xml-to-yaml)."
+      "text": "Файл › Сохранить как… преобразует JSON, YAML, TOML и XML друг в друга (XML только в JSON или YAML), записывает CSV из JSON или YAML, читает CSV и TSV в JSON, YAML или XML и переводит SRT в WebVTT и обратно. Файлы субтитров сначала открываются в [редакторе субтитров](apps/subtitles), который записывает больше форматов. Файл с ошибкой разбора не записывается; строка состояния объясняет причину. См. [CSV в JSON](convert/csv-to-json) и [XML в YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",

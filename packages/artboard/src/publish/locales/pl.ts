@@ -82,4 +82,6 @@ export default {
   'Project name': 'Nazwa projektu',
   'Build command': 'Polecenie kompilacji',
   'Root directory': 'Katalog główny',
+  'Articles changed in the repository, left as they are: {count}':
+    'Articles changed in the repository, left as they are: {count}',
 } satisfies Record<keyof typeof en, string>

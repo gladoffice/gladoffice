@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Yang dilakukan aplikasi Subtitel dengan ASS",
+      "h2": "Yang dilakukan Editor subtitel dengan ASS",
       "list": [
         {
           "text": "Mengedit teks dan waktu. Kodenya tetap terlihat dalam teks."
@@ -74,7 +74,7 @@
   "faq": [
     {
       "q": "Bisakah GladOffice menampilkan font dan warna berkas ASS?",
-      "a": "Tidak. Aplikasi Subtitel menampilkan kode dalam teks dan kata-kata polos di gambar. Pemutar seperti VLC atau mpv menggambar gayanya, dan GladOffice mempertahankannya untuk pemutar itu saat Anda menyimpan."
+      "a": "Tidak. Editor subtitel menampilkan kode dalam teks dan kata-kata polos di gambar. Pemutar seperti VLC atau mpv menggambar gayanya, dan GladOffice mempertahankannya untuk pemutar itu saat Anda menyimpan."
     }
   ],
   "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]

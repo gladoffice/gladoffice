@@ -36,6 +36,7 @@
         tags: tagList.length ? tagList : undefined,
         excerpt: post?.excerpt,
         draft: draft || undefined,
+        slug: post ? post.slug : '',
       })
       .then(done, (error) => errorToast(t('The design could not be changed.'), error))
       .finally(() => (saving = false))

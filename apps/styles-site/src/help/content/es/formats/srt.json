@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Qué hace la aplicación Subtítulos con SRT",
+      "h2": "Qué hace el Editor de subtítulos con SRT",
       "list": [
         {
           "text": "Muestra los subtítulos en una tabla para corregir el texto, dividir y combinar líneas, y desplazar, estirar o sincronizar los tiempos junto al vídeo vinculado."
@@ -100,7 +100,7 @@
     },
     {
       "q": "¿Puedo desplazar todos los tiempos a la vez?",
-      "a": "Sí. En la aplicación Subtítulos, Sincronización › **Desplazar tiempos…** mueve todos los subtítulos, o el seleccionado y todos los siguientes. **Cambiar velocidad…** los estira para otra frecuencia de fotogramas."
+      "a": "Sí. En el Editor de subtítulos, Sincronización › **Desplazar tiempos…** mueve todos los subtítulos, o el seleccionado y todos los siguientes. **Cambiar velocidad…** los estira para otra frecuencia de fotogramas."
     }
   ],
   "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]

@@ -266,9 +266,12 @@ describe('mcp tool parameters', () => {
         expect(p.description ?? '', `${name}.${key}`).not.toMatch(leak)
     }
     for (const def of defaultRegistry().list()) {
-      // `publish --github` commits to the user's own repository and has to name it
-      const help = commandHelp(def).replaceAll(def.name === 'publish' ? 'repository' : '\0', '')
-      expect(help, def.name).not.toMatch(/checkout|repository|bun run|packages\/|docs\/spec/i)
+      // publish names the person's own GitHub repository
+      const help = commandHelp(def)
+      expect(
+        def.name === 'publish' ? help.replaceAll('repository', '') : help,
+        def.name,
+      ).not.toMatch(/checkout|repository|bun run|packages\/|docs\/spec/i)
     }
   })
 

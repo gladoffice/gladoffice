@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Cosa fa l’app Sottotitoli con LRC",
+      "h2": "Cosa fa l’Editor di sottotitoli con LRC",
       "list": [
         {
           "text": "Mostra ogni riga come un sottotitolo con un inizio e una fine. L’ultima riga dura cinque secondi finché non ne imposti la fine."

@@ -198,15 +198,13 @@ export async function astroExport(
     loadScheme?: () => Promise<ColorScheme | null>
   },
 ): Promise<Written> {
-  const [{ htmlFolder, htmlPageFiles, zipFiles }, { astroProject }] = await Promise.all([
-    import('./html/bundle'),
-    import('./html/astro'),
-  ])
+  const [{ htmlFolder, htmlPageFiles, zipFiles }, { astroProject, stableAssets }] =
+    await Promise.all([import('./html/bundle'), import('./html/astro')])
   // a website's posts and standard pages are the project's own (Markdown and routes): the
   // folder has the designed pages, the editor's generated previews and drafts left out
   if (kind === 'site') {
     const { publishedSite } = await import('../site/standard')
-    doc = publishedSite(doc)
+    doc = publishedSite((await import('../site/post-names')).namedPosts(doc))
     // the generated pages show the home page's header and footer, exported as pages of
     // their own (astro-bands.ts)
     const on = doc.site?.standardPages
@@ -214,16 +212,19 @@ export async function astroExport(
       doc = (await import('./html/astro-bands')).withBands(doc)
   }
   const scheme = opts.loadScheme ? await opts.loadScheme().catch(() => null) : null
-  const folder = await htmlFolder(
-    doc,
-    kind,
-    {
-      uiLang: opts.uiLang,
-      exact: !!opts.exact,
-      ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
-      ...(scheme ? { scheme } : {}),
-    },
-    false,
+  const folder = await stableAssets(
+    await htmlFolder(
+      doc,
+      kind,
+      {
+        uiLang: opts.uiLang,
+        exact: !!opts.exact,
+        ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
+        ...(scheme ? { scheme } : {}),
+      },
+      false,
+    ),
+    doc.site?.url,
   )
   let blog
   if (kind === 'site') {

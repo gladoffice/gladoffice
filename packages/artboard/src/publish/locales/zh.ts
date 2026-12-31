@@ -76,4 +76,6 @@ export default {
   'Project name': '项目名称',
   'Build command': '构建命令',
   'Root directory': '根目录',
+  'Articles changed in the repository, left as they are: {count}':
+    'Articles changed in the repository, left as they are: {count}',
 } satisfies Record<keyof typeof en, string>

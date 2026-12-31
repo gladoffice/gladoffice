@@ -502,7 +502,6 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
         'music',
         'svg',
         'audio',
-        'subtitles',
         'scene3d',
         'viewers',
         'convert',
@@ -526,7 +525,6 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
         'music',
         'svg',
         'audio',
-        'subtitles',
         'scene3d',
         'viewers',
         'convert',
@@ -689,22 +687,22 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
   const expected: [string[], number[][]][] = [
     ...(feature3d
       ? [
-          [
-            ['subtitles', 'convert'],
-            [[7, 7], [5, 5, 4], [4, 4, 3, 3], [4, 4, 3, 3], Array(14).fill(1)],
-          ] as [string[], number[][]],
+          [['convert'], [[7, 7], [5, 5, 4], [4, 4, 3, 3], [4, 4, 3, 3], Array(14).fill(1)]] as [
+            string[],
+            number[][],
+          ],
         ]
       : []),
     [
-      ['subtitles', 'scene3d', 'movie', 'viewers', 'convert'],
+      ['scene3d', 'movie', 'viewers', 'convert'],
       [[6, 5], [6, 5], [4, 4, 3], [4, 4, 3], Array(11).fill(1)],
     ],
     [
-      ['svg', 'audio', 'subtitles', 'scene3d', 'movie', 'viewers', 'convert'],
+      ['svg', 'audio', 'scene3d', 'movie', 'viewers', 'convert'],
       [[5, 4], [5, 4], [3, 3, 3], [3, 3, 3], Array(9).fill(1)],
     ],
     [
-      ['music', 'image', 'svg', 'audio', 'subtitles', 'scene3d', 'movie', 'viewers', 'convert'],
+      ['music', 'image', 'svg', 'audio', 'scene3d', 'movie', 'viewers', 'convert'],
       [[7], [4, 3], [4, 3], [4, 3], Array(7).fill(1)],
     ],
   ]

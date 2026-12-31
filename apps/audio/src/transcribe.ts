@@ -67,7 +67,8 @@ export async function transcribe(c: AudioController, target?: HTMLElement): Prom
       clips().length !== heard.length || clips().some((now, i) => now !== heard[i])
     if (moved()) throw new Error('The sound changed while it was transcribed')
     if (ops.length) await c.apply(ops)
-    else c.message = say('noSpeech')
+    if (!ops.length) c.message = say('noSpeech')
+    else if (transcript.instead) c.message = say('smallerModel')
   } catch (error) {
     if (!cancelled(error)) c.message = say('sttFailed')
   }

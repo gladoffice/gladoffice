@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra seu arquivo VTT",
-      "text": "Pressione **Abrir Legendas** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.vtt` ou arraste-o para a janela."
+      "text": "Pressione **Abrir Editor de legendas** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.vtt` ou arraste-o para a janela."
     },
     {
       "title": "Salve como SRT",

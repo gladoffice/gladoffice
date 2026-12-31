@@ -112,8 +112,7 @@ export default {
     'Real-ESRGAN (สำหรับขยายภาพ ผู้พัฒนาฝึกโมเดลด้วยชุดภาพ DF2K และ OST โดย DIV2K ซึ่งเป็นส่วนหนึ่งของ DF2K นั้น “เปิดให้ใช้เพื่อการวิจัยทางวิชาการเท่านั้น”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba และ pypinyin (การแปลงข้อความเป็นเสียงพูดแบบออฟไลน์; ข้อมูลที่ใช้ฝึกเสียงภาษาจีนของ Kokoro ได้รับใบอนุญาตจาก LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD และ OpenCC (การแปลงเสียงพูดเป็นข้อความแบบออฟไลน์; OpenAI ฝึก Whisper ด้วยเสียงและบทถอดความ 680,000 ชั่วโมงที่รวบรวมจากอินเทอร์เน็ต ซึ่งไม่ได้เผยแพร่);',
+  builtOnSpeechToText: 'Whisper, Silero VAD และ OpenCC (การแปลงเสียงพูดเป็นข้อความแบบออฟไลน์);',
   enginesText:
     'สัญญาอนุญาตและเครดิตของส่วนประกอบเหล่านี้อยู่ใน{notices} ส่วนคำขอบคุณเพิ่มเติมอยู่ใน{notice}',
   mtxText:
@@ -176,6 +175,13 @@ export default {
   externalHeading: 'เนื้อหาภายนอกในเอกสาร',
   externalText:
     'แอปจะไม่โหลดรูปภาพที่เอกสารอ้างถึงจากไซต์อื่น GladOffice จะแสดงตัวยึดตำแหน่งหรือลิงก์แทน การเปิดเอกสารจึงไม่ติดต่อไซต์อื่น เนื้อหาที่คุณฝังเองใน Design, Website & App และ Slides เช่น วิดีโอหรือแผนที่ จะโหลดจากไซต์ต้นทางหลังจากกด “แสดงตัวอย่าง” เท่านั้น เว็บไซต์ที่คุณส่งออกจะโหลดเนื้อหาดังกล่าวตามปกติ เมื่อเซ็นเอกสารพร้อมประทับเวลา ระบบจะส่งเฉพาะค่าลายนิ้วมือดิจิทัลของลายเซ็นไปยังเซิร์ฟเวอร์ประทับเวลาที่คุณระบุ',
+  publishHeading: 'Publishing a website',
+  publishText:
+    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+  publishToken:
+    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+  publishKept:
+    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
   logsHeading: 'บันทึกเซิร์ฟเวอร์',
   logsText:
     'เว็บไซต์ประกอบด้วยหน้าสแตติกที่โฮสต์บน Cloudflare เราไม่ได้รันเซิร์ฟเวอร์ของตนเองและไม่เก็บบันทึกการเข้าถึง เพื่อส่งหน้าเว็บและสกัดกั้นการโจมตี Cloudflare ประมวลผลรายละเอียดทางเทคนิคของการเข้าชมแต่ละครั้ง (เช่น ที่อยู่ IP และรายละเอียดเบราว์เซอร์ รวมถึงคุกกี้ความปลอดภัยเมื่อจำเป็น) ภายใต้{cloudflarePolicy} โดยการประมวลผลนี้ไม่อยู่ภายใต้การควบคุมของเรา เราปิดฟีเจอร์สถิติที่เลือกใช้ได้ทั้งหมดของ Cloudflare แล้ว (เช่น Web Analytics และข้อมูลเชิงลึกด้านประสิทธิภาพเบราว์เซอร์) และหน้าเว็บของเราไม่มีสคริปต์วิเคราะห์ข้อมูลใด ๆ แดชบอร์ดแสดงเฉพาะยอดรวมที่แพลตฟอร์มมีให้ในตัว ไม่แสดงผู้เข้าชมเป็นรายบุคคลเลย',

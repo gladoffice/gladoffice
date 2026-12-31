@@ -15,6 +15,7 @@ export const pageSemantics = z.object({
       tags: z.array(z.string()).optional(),
       excerpt: z.string().optional(),
       draft: z.boolean().optional(),
+      slug: z.string().optional(),
     })
     .strict()
     .nullable()
@@ -39,7 +40,11 @@ export function setPageSemantics(
     else {
       const cleaned = cleanPost(post)
       if (!cleaned) throw new OpError('post.date must be a publication day in YYYY-MM-DD format')
-      page.post = cleaned
+      if (post.slug && !cleaned.slug)
+        throw new OpError('post.slug takes small letters, digits and hyphens, not digits alone')
+      // an article keeps its address, and a new one gets it from its title
+      const slug = post.slug ?? (page.post ? page.post.slug : '')
+      page.post = { ...cleaned, ...(slug === undefined ? {} : { slug }) }
     }
   }
   if (role !== undefined) page.role = role

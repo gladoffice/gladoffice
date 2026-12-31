@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Qué hace la aplicación Subtítulos con LRC",
+      "h2": "Qué hace el Editor de subtítulos con LRC",
       "list": [
         {
           "text": "Muestra cada línea como un subtítulo con inicio y fin. La última recibe cinco segundos hasta que fijes su fin."

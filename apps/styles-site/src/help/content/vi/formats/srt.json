@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Ứng dụng Phụ đề xử lý SRT như thế nào",
+      "h2": "Trình chỉnh sửa phụ đề xử lý SRT như thế nào",
       "list": [
         {
           "text": "Hiển thị các đoạn phụ đề trong bảng để sửa nội dung, tách và gộp dòng, dịch, co giãn hoặc đồng bộ thời gian bên cạnh video đã liên kết."
@@ -100,7 +100,7 @@
     },
     {
       "q": "Tôi có thể dịch chuyển thời gian toàn bộ phụ đề cùng lúc không?",
-      "a": "Có. Trong ứng dụng Phụ đề, Thời gian › **Dịch thời gian…** dịch tất cả các đoạn, hoặc đoạn đang chọn và mọi đoạn phía sau. **Đổi tốc độ…** co giãn chúng theo tốc độ khung hình khác."
+      "a": "Có. Trong Trình chỉnh sửa phụ đề, Thời gian › **Dịch thời gian…** dịch tất cả các đoạn, hoặc đoạn đang chọn và mọi đoạn phía sau. **Đổi tốc độ…** co giãn chúng theo tốc độ khung hình khác."
     }
   ],
   "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]

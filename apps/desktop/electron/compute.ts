@@ -3,6 +3,8 @@
 // process that loads the addon and runs its native_* functions for the pages' ports, so a
 // crash in a C library ends this process, not the app.
 
+import { totalmem } from 'node:os'
+
 /** The parts of Electron's `MessagePortMain` used here. */
 export interface ComputePort {
   postMessage(message: unknown): void
@@ -17,6 +19,13 @@ type Id = number | string
 const COMMAND = /^native_[a-z0-9_]+$/
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
+
+/**
+ * Memory (GB) a program can still take. macOS counts as free only what nothing ever used, a few
+ * hundred MB on a healthy Mac, so there it is half of what is installed.
+ */
+const freeMemory = () =>
+  (process.platform === 'darwin' ? totalmem() / 2 : process.availableMemory()) / 2 ** 30
 
 function bytesOf(value: unknown): Uint8Array | undefined | null {
   if (value === undefined) return undefined
@@ -90,6 +99,7 @@ export class ComputeServer {
   }
 
   private async run(command: unknown, meta: unknown, rawBytes: unknown) {
+    if (command === 'native_memory') return { value: freeMemory() }
     const run = typeof command === 'string' ? this.addon[command] : undefined
     // the debug addon's panic probe is for its own test, never a page's
     if (

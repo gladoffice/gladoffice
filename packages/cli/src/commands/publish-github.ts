@@ -27,7 +27,7 @@ interface GithubCall {
   args: Parameters<CommandDef['run']>[0]
   ctx: Parameters<CommandDef['run']>[1]
   keep: (sites: PublishedSites) => Promise<void>
-  /** rejects when the file could not keep where its site is */
+  /** the articles' addresses into the file; rejects when it could not keep where its site is */
   writable: () => Promise<void>
 }
 
@@ -93,8 +93,11 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
     const said = done.commit
       ? `${done.uploaded} files changed in commit ${done.commit.slice(0, 7)}`
       : 'nothing had changed'
+    const kept = done.kept
+      ? `articles changed in the repository, left as they are: ${done.kept}\n`
+      : ''
     return {
-      summary: `${done.address}\n${said}\n${next(done)}`,
+      summary: `${done.address}\n${said}\n${kept}${next(done)}`,
       detail: { ...place, ...rest, fonts },
       summaryOnly: true,
     }

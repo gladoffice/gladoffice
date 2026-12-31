@@ -113,8 +113,7 @@ export default {
     'Real-ESRGAN (увеличение изображений; авторы обучили модель на наборах изображений DF2K и OST, причём набор DIV2K, входящий в DF2K, «предоставляется только для академических исследований»);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba и pypinyin (офлайн-синтез речи; обучающие данные китайских голосов Kokoro получены по лицензии от LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD и OpenCC (офлайн-распознавание речи; OpenAI обучила Whisper на 680 000 часов аудио и расшифровок, собранных в интернете, которые она не опубликовала);',
+  builtOnSpeechToText: 'Whisper, Silero VAD и OpenCC (офлайн-распознавание речи);',
   enginesText:
     'Их лицензии и сведения об авторстве приведены в документе «{notices}»; дополнительные благодарности — в документе «{notice}».',
   mtxText:
@@ -176,6 +175,13 @@ export default {
   externalHeading: 'Внешнее содержимое в документах',
   externalText:
     'Изображения с других сайтов, на которые ссылается документ, не загружаются. GladOffice показывает вместо них заглушку или ссылку, поэтому открытие документа не вызывает обращений к другим сайтам. Контент, который вы сами встраиваете в Design, Website & App и Slides, например карту или видео, приложение загружает с исходного сайта только после нажатия кнопки «Предварительный просмотр». Экспортированный сайт загружает такой контент как обычно. При подписании документа с меткой времени на указанный вами сервер меток времени отправляется только цифровой отпечаток подписи.',
+  publishHeading: 'Publishing a website',
+  publishText:
+    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+  publishToken:
+    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+  publishKept:
+    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
   logsHeading: 'Журналы сервера',
   logsText:
     'Сайт состоит из статических страниц, размещённых на Cloudflare; у нас нет собственного сервера, и мы не ведём журналы доступа. Для доставки страниц и блокирования атак Cloudflare обрабатывает технические сведения о каждом посещении (например, IP-адрес и сведения о браузере, а при необходимости — файл куки для обеспечения безопасности) в соответствии с {cloudflarePolicy}, вне нашего контроля. Мы отключили все необязательные функции статистики Cloudflare (например, Web Analytics и анализ производительности браузера), и на наших страницах нет никаких скриптов аналитики; панель управления показывает только встроенные сводные показатели платформы, но никогда — отдельных посетителей.',

@@ -111,8 +111,7 @@ export default {
     'Real-ESRGAN (لتكبير الصور؛ درّبه مطوّروه على مجموعتي الصور DF2K وOST، ومجموعة DIV2K التي تشكّل جزءًا من DF2K «متاحة لأغراض البحث الأكاديمي فقط»)؛',
   builtOnSpeech:
     'Kokoro و CMUdict و jieba و pypinyin (تحويل النص إلى كلام دون اتصال بالإنترنت؛ بيانات تدريب أصوات Kokoro الصينية مرخّصة من LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper وSilero VAD وOpenCC (تحويل الكلام إلى نص دون اتصال بالإنترنت؛ درّبت OpenAI نموذج Whisper على 680,000 ساعة من الصوت والنصوص المجموعة من الإنترنت، ولم تنشرها)؛',
+  builtOnSpeechToText: 'Whisper وSilero VAD وOpenCC (تحويل الكلام إلى نص دون اتصال بالإنترنت)؛',
   enginesText:
     'ترد تراخيصها وبيانات نسب الأعمال في {notices}؛ وترد عبارات شكر وتقدير إضافية في {notice}.',
   mtxText:
@@ -172,6 +171,13 @@ export default {
   externalHeading: 'المحتوى الخارجي في المستندات',
   externalText:
     'لا تحمل الصور التي يربط بها المستند من مواقع أخرى. يعرض GladOffice عنصرا نائبا أو رابطا بدلا منها، فلا يجري أي اتصال بموقع آخر عند فتح المستند. أما المحتوى الذي تضمنه بنفسك في Design أو Website & App أو Slides، مثل فيديو أو خريطة، فلا يحمل من مصدره إلا بعد الضغط على معاينة. ويحمله الموقع الذي تصدره كالمعتاد. عند توقيع مستند بختم زمني، لا ترسل إلى خادم الختم الزمني الذي تحدده إلا بصمة التوقيع.',
+  publishHeading: 'Publishing a website',
+  publishText:
+    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+  publishToken:
+    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+  publishKept:
+    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
   logsHeading: 'سجلات الخادم',
   logsText:
     'يتكون الموقع من صفحات ثابتة تستضاف على Cloudflare؛ ولا نشغل أي خادم خاص بنا ولا نحتفظ بأي سجلات وصول. لتقديم الصفحات وحظر الهجمات، تعالج Cloudflare التفاصيل التقنية لكل زيارة (مثل عنوان IP وتفاصيل المتصفح، وملف تعريف ارتباط أمني عند الحاجة) بموجب {cloudflarePolicy}، وليس تحت سيطرتنا. لقد عطلنا كل ميزة اختيارية للإحصاءات في Cloudflare (مثل Web Analytics ومعلومات أداء المتصفح)، ولا تحتوي صفحاتنا على أي برنامج نصي للتحليلات من أي نوع؛ ولا تعرض لوحة المعلومات إلا الإجماليات المدمجة في المنصة، ولا تعرض الزوار الأفراد أبدا.',

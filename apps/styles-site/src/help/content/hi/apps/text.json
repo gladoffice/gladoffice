@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "डेटा और उपशीर्षक बदलें",
-      "text": "फ़ाइल › इस रूप में सहेजें… JSON, YAML, TOML और XML को एक-दूसरे में बदलता है (XML केवल JSON या YAML में), JSON या YAML से CSV लिखता है, CSV और TSV को JSON, YAML या XML में पढ़ता है और SRT उपशीर्षक WebVTT में व वापस बदलता है। उपशीर्षक फ़ाइलें पहले [उपशीर्षक ऐप](apps/subtitles) में खुलती हैं, जो और भी फ़ॉर्मैट लिखता है। पार्स न होने वाली फ़ाइल नहीं लिखी जाती और स्थिति पंक्ति कारण बताती है। [CSV से JSON](convert/csv-to-json) और [XML से YAML](convert/xml-to-yaml) देखें।"
+      "text": "फ़ाइल › इस रूप में सहेजें… JSON, YAML, TOML और XML को एक-दूसरे में बदलता है (XML केवल JSON या YAML में), JSON या YAML से CSV लिखता है, CSV और TSV को JSON, YAML या XML में पढ़ता है और SRT उपशीर्षक WebVTT में व वापस बदलता है। उपशीर्षक फ़ाइलें पहले [उपशीर्षक एडिटर](apps/subtitles) में खुलती हैं, जो और भी फ़ॉर्मैट लिखता है। पार्स न होने वाली फ़ाइल नहीं लिखी जाती और स्थिति पंक्ति कारण बताती है। [CSV से JSON](convert/csv-to-json) और [XML से YAML](convert/xml-to-yaml) देखें।"
     },
     {
       "glyph": "languages",

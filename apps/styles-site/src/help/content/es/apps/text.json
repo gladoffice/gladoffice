@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Convierte datos y subtítulos",
-      "text": "Archivo › Guardar como… convierte JSON, YAML, TOML y XML entre sí (XML solo a JSON o YAML), escribe CSV desde JSON o YAML, lee CSV y TSV como JSON, YAML o XML y convierte subtítulos SRT a WebVTT y viceversa. Los archivos de subtítulos se abren primero en la [aplicación Subtítulos](apps/subtitles), que escribe más formatos. Un archivo que no se puede analizar no se escribe y la barra de estado indica el motivo. Consulta [CSV a JSON](convert/csv-to-json) y [XML a YAML](convert/xml-to-yaml)."
+      "text": "Archivo › Guardar como… convierte JSON, YAML, TOML y XML entre sí (XML solo a JSON o YAML), escribe CSV desde JSON o YAML, lee CSV y TSV como JSON, YAML o XML y convierte subtítulos SRT a WebVTT y viceversa. Los archivos de subtítulos se abren primero en el [Editor de subtítulos](apps/subtitles), que escribe más formatos. Un archivo que no se puede analizar no se escribe y la barra de estado indica el motivo. Consulta [CSV a JSON](convert/csv-to-json) y [XML a YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",

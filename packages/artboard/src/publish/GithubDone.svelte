@@ -8,6 +8,11 @@
 </script>
 
 <div class="next note" data-publish-next>
+  {#if target.keptArticles}
+    <p data-publish-kept>
+      {t('Articles changed in the repository, left as they are: {count}', { count: target.keptArticles })}
+    </p>
+  {/if}
   {#if target.actions}
     <p>
       {t(

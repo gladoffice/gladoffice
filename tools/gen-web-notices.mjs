@@ -632,18 +632,18 @@ export function generateWebNotices({
       'MI-GAN by Picsart AI Research, its ONNX pipeline converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on Places2, offered for academic research and education purposes.',
     )
     add(
-      'Model: DDColor tiny, fp16 (image editor Colorize)',
-      'Apache-2.0 (code and weights)',
-      'https://github.com/piddnad/DDColor',
-      legalFiles(join(assets, 'colorize'), ['LICENSE-DDColor']),
-      'DDColor by Xiaoyang Kang et al., converted to ONNX with fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on ImageNet, whose terms allow non-commercial research and educational use.',
-    )
-    add(
       'Model: NAFNet-SIDD-width32, fp16 (image editor Smart Denoise)',
       'MIT (code); Apache-2.0 (BasicSR parts)',
       'https://github.com/megvii-research/NAFNet',
       legalFiles(join(assets, 'denoise'), ['LICENSE-NAFNet']),
       'NAFNet by Megvii Research, converted to ONNX with fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on SIDD, which its authors publish under the MIT License.',
+    )
+    add(
+      'Models: PP-OCRv6 small, PP-OCRv5 mobile and PP-LCNet page orientation (Recognize text in the desktop app)',
+      'Apache-2.0 (code and weights)',
+      'https://github.com/PaddlePaddle/PaddleOCR',
+      legalFiles(join(assets, 'ppocr'), ['LICENSE-PaddleOCR']),
+      'PaddleOCR models by the PaddlePaddle authors, their first and last steps moved into the ONNX graphs by GladOffice, the weights unchanged (ASSET-MODIFICATIONS.md).',
     )
   }
 
@@ -682,11 +682,11 @@ export function generateWebNotices({
   const sttFiles = join(root, 'packages/stt/files')
   if (speech && existsSync(join(sttFiles, 'vad.onnx.gz'))) {
     add(
-      'Model: Whisper base and small, Silero VAD v6, OpenCC character tables (speech to text)',
+      'Model: Whisper base, small and large-v3-turbo (desktop app), Silero VAD v6, OpenCC character tables (speech to text)',
       'MIT (Whisper and Silero VAD, code and weights); Apache-2.0 (OpenCC data)',
       'https://github.com/openai/whisper',
       textsAt(sttFiles),
-      'Whisper by OpenAI, exported to ONNX and quantised to 8 bits by GladOffice (ASSET-MODIFICATIONS.md), trained on 680,000 hours of audio and transcripts collected from the internet (not published). Silero VAD v6 by the Silero Team (MIT), unmodified. Chinese is put into one script with single-character tables from OpenCC (https://github.com/BYVoid/OpenCC, Apache-2.0), shipped in the worker.',
+      'Whisper by OpenAI, exported to ONNX and quantised to 8 bits by GladOffice (ASSET-MODIFICATIONS.md), trained on audio and transcripts collected from the internet (not published). Silero VAD v6 by the Silero Team (MIT), unmodified. Chinese is put into one script with single-character tables from OpenCC (https://github.com/BYVoid/OpenCC, Apache-2.0), shipped in the worker.',
     )
   }
 

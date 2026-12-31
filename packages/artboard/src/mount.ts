@@ -802,6 +802,7 @@ export async function mountEditor(
       // the Export dialog's own code (export/dialog-exports.ts), loaded on use
       const dialog = () => import('./export/dialog-exports')
       const settings = options?.settings
+      if (format === 'html' || format === 'astro') await editor.standard.namePosts()
       const doc = editor.documentNow
       const pages =
         settings?.pages === undefined
@@ -811,8 +812,7 @@ export async function mountEditor(
       const name = exportStem(doc, editor)
       let blob: Blob
       let file = `${name}.${format}`
-      // asked by an AI or a batch: no font choice, the fallback fonts and a notice
-      // (conversions.md 10.3)
+      // asked by an AI or a batch: the fallback fonts and a notice (conversions.md 10.3)
       const failedFonts = [
         ...['pdf', 'png', 'zip', 'handouts', 'jpeg'],
         ...['mp4', 'webm', 'gif', 'apng', 'webp'],

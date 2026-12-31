@@ -108,8 +108,7 @@ export default {
     'Real-ESRGAN (להגדלת תמונות; המפתחים אימנו את המודל על מאגרי התמונות DF2K ו-OST. המאגר DIV2K, הכלול ב-DF2K, ״זמין למטרות מחקר אקדמי בלבד״);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba וכן pypinyin (המרת טקסט לדיבור במצב לא מקוון; נתוני האימון של הקולות הסיניים של Kokoro נרכשו ברישיון מאת LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD ו-OpenCC (המרת דיבור לטקסט במצב לא מקוון; OpenAI אימנה את Whisper על 680,000 שעות של שמע ותמלולים שנאספו מהאינטרנט, ולא פרסמה אותם);',
+  builtOnSpeechToText: 'Whisper, Silero VAD ו-OpenCC (המרת דיבור לטקסט במצב לא מקוון);',
   enginesText:
     'הרישיונות והקרדיטים שלהם נמצאים במסמך “{notices}”; דברי תודה נוספים נמצאים במסמך “{notice}”.',
   mtxText:
@@ -170,6 +169,13 @@ export default {
   externalHeading: 'תוכן חיצוני במסמכים',
   externalText:
     'תמונות שמסמך מקשר אליהן באתרים אחרים אינן נטענות. GladOffice מציגה במקומן מציין מיקום או קישור, ולכן פתיחת מסמך אינה יוצרת קשר עם אתר אחר. תוכן מוטמע שהוספת בעצמך ב-Design, ב-Website & App או ב-Slides, כגון סרטון או מפה, נטען מאתר המקור רק לאחר לחיצה על תצוגה מקדימה. אתר שייצאת יטען אותו כרגיל. בחתימה על מסמך עם חותמת זמן נשלחת רק טביעת האצבע של החתימה לשרת חותמות הזמן שבחרת.',
+  publishHeading: 'Publishing a website',
+  publishText:
+    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+  publishToken:
+    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+  publishKept:
+    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
   logsHeading: 'יומני שרת',
   logsText:
     'האתר מורכב מדפים סטטיים המאוחסנים אצל Cloudflare; איננו מפעילים שרת משלנו ואיננו שומרים יומני גישה. כדי לספק דפים ולחסום מתקפות, Cloudflare מעבדת פרטים טכניים של כל ביקור (כגון כתובת IP ופרטי הדפדפן, ועוגיית אבטחה בעת הצורך) בכפוף ל{cloudflarePolicy}, ולא בשליטתנו. כיבינו כל תכונת סטטיסטיקה אופציונלית של Cloudflare (כגון Web Analytics ותובנות על ביצועי הדפדפן), ובדפים שלנו אין תסריט לניתוח נתוני שימוש מכל סוג שהוא; לוח הבקרה מציג רק את הסיכומים המובנים של הפלטפורמה, ולעולם לא מבקרים בודדים.',

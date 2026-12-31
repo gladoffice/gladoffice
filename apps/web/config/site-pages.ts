@@ -515,6 +515,10 @@ function renderPage(
               p(text('aiText')),
               h2('externalHeading'),
               p(text('externalText')),
+              h2('publishHeading'),
+              p(text('publishText')),
+              p(text('publishToken')),
+              p(text('publishKept')),
               h2('logsHeading'),
               p(
                 text('logsText', {

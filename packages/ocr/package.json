@@ -9,6 +9,8 @@
     ".": "./src/index.ts",
     "./bands": "./src/bands.ts",
     "./browser-assets": "./src/browser-assets.ts",
+    "./large-models": "./src/large/models.ts",
+    "./large-port": "./src/large/adapter.ts",
     "./tessdata": "./src/tessdata.ts"
   },
   "scripts": {
@@ -16,6 +18,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/cutout": "*",
+    "@gladoffice/heavy-files": "*",
+    "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "tesseract.js": "^7.0.0",
     "tesseract.js-core": "^7.0.0"

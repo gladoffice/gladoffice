@@ -84,4 +84,6 @@ export default {
   'Project name': 'Nome do projeto',
   'Build command': 'Comando de build',
   'Root directory': 'Diretório raiz',
+  'Articles changed in the repository, left as they are: {count}':
+    'Articles changed in the repository, left as they are: {count}',
 } satisfies Record<keyof typeof en, string>

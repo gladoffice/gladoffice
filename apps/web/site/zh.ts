@@ -105,8 +105,7 @@ export default {
     'Real-ESRGAN（用于放大图片；模型作者使用DF2K和OST图像数据集进行训练，其中DF2K所含的DIV2K“仅供学术研究使用”）；',
   builtOnSpeech:
     'Kokoro、CMUdict、jieba和pypinyin（离线文字转语音；Kokoro中文语音的训练数据已获LongMaoData授权）；',
-  builtOnSpeechToText:
-    'Whisper、Silero VAD和OpenCC（离线语音转文字；OpenAI使用从互联网收集的680,000小时音频和文字记录训练Whisper，这些数据并未公开）；',
+  builtOnSpeechToText: 'Whisper、Silero VAD和OpenCC（离线语音转文字）；',
   enginesText: '其许可证和署名见{notices}，其他致谢见{notice}。',
   mtxText: 'MicroType Express（MTX）解码器采用MPL-2.0许可证，源代码位于仓库的{mtx}目录。',
   trademarksHeading: '声明',
@@ -163,6 +162,13 @@ export default {
   externalHeading: '文档中的外部内容',
   externalText:
     'GladOffice不会加载文档中来自其他网站的外链图片，而是显示占位符或链接，因此打开文档不会连接其他网站。你在Design、Website & App和Slides中自行嵌入的视频、地图等内容，只有在按下“预览”后才会从来源网站加载；导出的网站则会照常加载这些内容。为文档签名并添加时间戳时，只有签名的指纹会发送到你指定的时间戳服务器。',
+  publishHeading: 'Publishing a website',
+  publishText:
+    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+  publishToken:
+    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+  publishKept:
+    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
   logsHeading: '服务器日志',
   logsText:
     '本网站由托管在Cloudflare上的静态页面组成；我们不运行自己的服务器，也不保留访问日志。为提供页面和阻止攻击，Cloudflare会依据{cloudflarePolicy}处理每次访问的技术信息（例如IP地址、浏览器信息，以及必要时使用的安全Cookie），这一处理不受我们控制。我们已关闭Cloudflare所有可选的统计功能（例如Web Analytics和浏览器性能洞察），页面中也没有任何分析脚本；控制面板只显示平台内置的汇总数据，绝不显示单个访客的信息。',

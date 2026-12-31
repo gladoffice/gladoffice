@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở tệp VTT",
-      "text": "Nhấn **Mở Phụ đề** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.vtt`, hoặc thả tệp vào cửa sổ."
+      "text": "Nhấn **Mở Trình chỉnh sửa phụ đề** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.vtt`, hoặc thả tệp vào cửa sổ."
     },
     {
       "title": "Lưu dưới dạng SRT",

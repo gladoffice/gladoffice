@@ -63,10 +63,10 @@
           ]
         },
         {
-          "text": "**Other viewers** on Home lists the ten viewers and **Hex**, which shows any file as bytes, whatever its type, and lets you type over them (**Open a file as hex**).",
+          "text": "**Other viewers/editors** on Home has the **Subtitle editor**, the ten viewers and the **Hex editor**, which shows any file as bytes, whatever its type, and lets you type over them (**Open a file as hex**).",
           "src": [
-            "docs/spec/viewers.md › Shell (Other viewers page)",
-            "apps/web/src/i18n/en.ts label_viewers, label_hex, viewersOpenAsHex",
+            "docs/spec/viewers.md › Shell (Other viewers/editors page)",
+            "apps/web/src/i18n/en.ts label_viewers, label_subtitles, label_hex, viewersOpenAsHex",
             "apps/web/tests/workspace-viewers.test.ts choosing Hex asks for any file and opens it as hex whatever its type",
             "docs/spec/conversions.md › Unknown files"
           ]

@@ -113,8 +113,7 @@ export default {
     'Real-ESRGAN (zvětšování obrázků; autoři model natrénovali na sadách obrázků DF2K a OST, přičemž sada DIV2K, která je součástí DF2K, je „zpřístupněna pouze pro účely akademického výzkumu“);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba a pypinyin (offline převod textu na řeč; trénovací data čínských hlasů Kokoro byla licencována od LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD a OpenCC (offline převod řeči na text; OpenAI trénovala Whisper na 680 000 hodinách zvuku a přepisů shromážděných z internetu, které nezveřejnila);',
+  builtOnSpeechToText: 'Whisper, Silero VAD a OpenCC (offline převod řeči na text);',
   enginesText:
     'Jejich licence a autorské údaje jsou v dokumentu {notices}; další poděkování jsou v dokumentu {notice}.',
   mtxText:
@@ -176,6 +175,13 @@ export default {
   externalHeading: 'Externí obsah v dokumentech',
   externalText:
     'Obrázky z jiných webů, na které dokument odkazuje, se nenačítají. GladOffice místo nich zobrazí zástupný prvek nebo odkaz, takže otevření dokumentu nikdy nevyvolá požadavek na jiný web. Vložený obsah, který sami přidáte v aplikacích Design, Website & App a Slides, například video nebo mapu, se načte ze zdrojového webu až po stisknutí tlačítka Náhled. Exportovaný web jej načítá obvyklým způsobem. Když podepíšete dokument s časovým razítkem, na vámi zadaný server časových razítek se odešle pouze otisk podpisu.',
+  publishHeading: 'Publishing a website',
+  publishText:
+    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+  publishToken:
+    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+  publishKept:
+    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
   logsHeading: 'Protokoly serveru',
   logsText:
     'Web tvoří statické stránky hostované u Cloudflare; neprovozujeme vlastní server a neuchováváme protokoly přístupu. Za účelem doručování stránek a blokování útoků zpracovává Cloudflare technické údaje o každé návštěvě (například IP adresu a údaje o prohlížeči a v případě potřeby také bezpečnostní soubor cookie) podle {cloudflarePolicy}, nikoli pod naší kontrolou. Vypnuli jsme všechny volitelné statistické funkce Cloudflare (například Web Analytics a přehledy výkonu prohlížeče) a naše stránky neobsahují žádný analytický skript jakéhokoli druhu; ovládací panel zobrazuje pouze souhrnné počty, které platforma standardně poskytuje, nikdy jednotlivé návštěvníky.',

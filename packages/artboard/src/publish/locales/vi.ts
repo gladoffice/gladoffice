@@ -81,4 +81,6 @@ export default {
   'Project name': 'Tên dự án (Project name)',
   'Build command': 'Lệnh build (Build command)',
   'Root directory': 'Thư mục gốc (Root directory)',
+  'Articles changed in the repository, left as they are: {count}':
+    'Articles changed in the repository, left as they are: {count}',
 } satisfies Record<keyof typeof en, string>

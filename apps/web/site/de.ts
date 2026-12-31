@@ -114,8 +114,7 @@ export default {
     'Real-ESRGAN (zum Hochskalieren von Bildern; von den Entwicklern mit den Bilddatensätzen DF2K und OST trainiert. DIV2K ist Teil von DF2K und wird „ausschließlich für die akademische Forschung zur Verfügung gestellt“);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba und pypinyin (Offline-Sprachsynthese; die Trainingsdaten der chinesischen Kokoro-Stimmen wurden von LongMaoData lizenziert);',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD und OpenCC (Offline-Spracherkennung; OpenAI hat Whisper mit 680.000 Stunden Audio und Transkripten aus dem Internet trainiert und diese nicht veröffentlicht);',
+  builtOnSpeechToText: 'Whisper, Silero VAD und OpenCC (Offline-Spracherkennung);',
   enginesText:
     'Ihre Lizenzen und Urhebernennungen finden Sie in {notices}; weitere Danksagungen stehen in {notice}.',
   mtxText:
@@ -178,6 +177,13 @@ export default {
   externalHeading: 'Externe Inhalte in Dokumenten',
   externalText:
     'Bilder, die in einem Dokument von anderen Websites verlinkt sind, werden nicht geladen. Stattdessen zeigt GladOffice einen Platzhalter oder Link an, sodass beim Öffnen eines Dokuments nie eine andere Website kontaktiert wird. Inhalte wie Videos oder Karten, die Sie selbst in Design, Website & App und Slides einbetten, werden erst dann von der jeweiligen Website geladen, wenn Sie auf „Vorschau“ klicken. Eine von Ihnen exportierte Website lädt sie wie üblich. Wenn Sie ein Dokument mit Zeitstempel signieren, wird nur ein Fingerabdruck der Signatur an den von Ihnen angegebenen Zeitstempelserver gesendet.',
+  publishHeading: 'Publishing a website',
+  publishText:
+    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+  publishToken:
+    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+  publishKept:
+    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
   logsHeading: 'Serverprotokolle',
   logsText:
     'Die Website besteht aus statischen Seiten, die bei Cloudflare gehostet werden; wir betreiben keinen eigenen Server und führen keine Zugriffsprotokolle. Um Seiten bereitzustellen und Angriffe abzuwehren, verarbeitet Cloudflare technische Angaben zu jedem Besuch (etwa IP-Adresse und Browserinformationen sowie bei Bedarf ein Sicherheitscookie) gemäß {cloudflarePolicy}, außerhalb unserer Kontrolle. Wir haben sämtliche optionalen Statistikfunktionen von Cloudflare deaktiviert (etwa Web Analytics und Browser-Performance-Auswertungen), und unsere Seiten enthalten keinerlei Analyseskripte; das Dashboard zeigt nur die in der Plattform integrierten Gesamtsummen, niemals einzelne Besucher.',

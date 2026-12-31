@@ -114,8 +114,7 @@ export default {
     'Real-ESRGAN（画像の拡大に使用。開発者はDF2KとOSTの画像データセットで学習を行いました。DF2Kに含まれるDIV2Kは「学術研究目的に限って提供」されています）；',
   builtOnSpeech:
     'Kokoro、CMUdict、jieba、pypinyin（オフラインのテキスト読み上げ。Kokoroの中国語音声の学習データはLongMaoDataからライセンスを受けたもの）；',
-  builtOnSpeechToText:
-    'Whisper、Silero VAD、OpenCC（オフラインの音声テキスト変換。OpenAIはインターネットから収集した68万時間分の音声と書き起こしでWhisperを学習させましたが、そのデータは公開していません）；',
+  builtOnSpeechToText: 'Whisper、Silero VAD、OpenCC（オフラインの音声テキスト変換）；',
   enginesText: '各ライセンスとクレジットは{notices}に、その他の謝辞は{notice}に記載されています。',
   mtxText:
     'MicroType Express（MTX）デコーダーはMPL-2.0で提供されます。ソースコードはリポジトリ内の{mtx}にあります。',
@@ -176,6 +175,13 @@ export default {
   externalHeading: '文書内の外部コンテンツ',
   externalText:
     '文書が他のサイトの画像を参照していても、その画像は読み込みません。GladOfficeは代わりにプレースホルダーまたはリンクを表示するため、文書を開いても他のサイトとは通信しません。Design、Website & App、Slidesでご自身が埋め込んだ動画や地図などは、「プレビュー」を押した場合に限り、提供元のサイトから読み込みます。書き出したサイトでは通常どおり読み込みます。文書にタイムスタンプ付きの署名をするときは、指定したタイムスタンプサーバーに署名のフィンガープリントだけを送信します。',
+  publishHeading: 'Publishing a website',
+  publishText:
+    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+  publishToken:
+    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+  publishKept:
+    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
   logsHeading: 'サーバーログ',
   logsText:
     'サイトはCloudflareでホストされる静的ページで構成されています。当プロジェクトは独自のサーバーを運用せず、アクセスログも保存しません。ページの配信と攻撃の防止のため、Cloudflareは各アクセスの技術情報（IPアドレス、ブラウザー情報、必要に応じてセキュリティCookieなど）を{cloudflarePolicy}に基づいて処理し、この処理は当プロジェクトの管理下にはありません。Cloudflareの任意の統計機能（Web Analyticsやブラウザーのパフォーマンス分析など）はすべて無効にしており、ページにはいかなる分析スクリプトも含まれていません。ダッシュボードに表示されるのはプラットフォーム標準の集計値のみで、個々の訪問者の情報は表示されません。',

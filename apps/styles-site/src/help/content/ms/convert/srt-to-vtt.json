@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka fail SRT anda",
-      "text": "Tekan **Buka Sari kata** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.srt`, atau lepaskannya pada tetingkap."
+      "text": "Tekan **Buka Editor sari kata** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.srt`, atau lepaskannya pada tetingkap."
     },
     {
       "title": "Simpan sebagai VTT",
@@ -63,7 +63,7 @@
     {
       "h2": "Fail SRT lama dengan pengekodan lain",
       "paragraphs": [
-        "Banyak fail SRT disimpan dalam pengekodan lama seperti Windows-1252, GB18030 atau Big5. Aplikasi Sari kata memaparkan pengekodan yang digunakannya pada baris status. Jika hurufnya kelihatan salah, pilih pengekodan yang betul di situ sebelum anda menyunting atau menukar. Fail VTT sentiasa UTF-8, seperti yang dijangka oleh pelayar."
+        "Banyak fail SRT disimpan dalam pengekodan lama seperti Windows-1252, GB18030 atau Big5. Editor sari kata memaparkan pengekodan yang digunakannya pada baris status. Jika hurufnya kelihatan salah, pilih pengekodan yang betul di situ sebelum anda menyunting atau menukar. Fail VTT sentiasa UTF-8, seperti yang dijangka oleh pelayar."
       ]
     }
   ],

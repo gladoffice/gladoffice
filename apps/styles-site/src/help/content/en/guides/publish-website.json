@@ -1,0 +1,105 @@
+{
+  "title": "Publish a website to Cloudflare or GitHub | GladOffice",
+  "description": "Put a website you designed in GladOffice on the web: straight to your own Cloudflare account, or through a repository of your own on GitHub.",
+  "h1": "Publish a website",
+  "lead": "A website you designed in the [Website & App](apps/site) app goes to your own Cloudflare account or your own GitHub repository. Anyone on the internet can open it.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Publish a website to Cloudflare (desktop app)",
+      "steps": [
+        {
+          "title": "Open Publish",
+          "text": "Choose File › Export design › **Publish…**, then **Cloudflare**.",
+          "src": [
+            "docs/spec/publish-site.md › 1. What the user does",
+            "packages/artboard/src/publish/targets.ts"
+          ]
+        },
+        {
+          "title": "Add a token",
+          "text": "The first time, choose **Create a token**, create it on Cloudflare’s page and paste it. It needs Workers Scripts, Edit, and Account Settings, Read.",
+          "src": [
+            "docs/spec/publish-site.md › 1. What the user does",
+            "packages/artboard/src/publish/CloudflareFields.svelte"
+          ]
+        },
+        {
+          "title": "Choose a site name",
+          "text": "It becomes the first part of the address.",
+          "src": ["docs/spec/publish-site.md › 1. What the user does"]
+        },
+        {
+          "title": "Publish",
+          "text": "Press **Publish** and agree in the next window. The site opens at `https://name.account.workers.dev`; a new address can take a minute.",
+          "src": [
+            "docs/spec/publish-site.md › 3. The desktop app",
+            "docs/spec/publish-site.md › 1. What the user does"
+          ]
+        }
+      ],
+      "paragraphs": [
+        "Publish again after a change and only the changed files are sent.",
+        "To take a site offline, delete its Worker in Cloudflare’s dashboard."
+      ],
+      "src": [
+        "docs/spec/publish-site.md › 2. What is sent",
+        "docs/spec/publish-site.md › Not in it (deleting a site)"
+      ]
+    },
+    {
+      "h2": "Publish a website through GitHub",
+      "steps": [
+        {
+          "title": "Make a repository",
+          "text": "Make a repository on GitHub, or choose a new folder in one you have.",
+          "src": [
+            "docs/spec/publish-site.md › 7. A GitHub repository (The dialog, Nothing of the user's is written over)"
+          ]
+        },
+        {
+          "title": "Open Publish",
+          "text": "Choose File › Export design › **Publish…** and, in the desktop app, **GitHub**.",
+          "src": [
+            "docs/spec/publish-site.md › 7. A GitHub repository (The dialog)",
+            "packages/artboard/src/publish/targets.ts"
+          ]
+        },
+        {
+          "title": "Name the repository and add a token",
+          "text": "Write the repository as `owner/name`. The first time, choose **Create a token**, select only this repository and the permission Contents, Read and write, and paste the token.",
+          "src": [
+            "docs/spec/publish-site.md › 7. A GitHub repository (The token)",
+            "packages/artboard/src/publish/GithubFields.svelte"
+          ]
+        },
+        {
+          "title": "Publish",
+          "text": "Press **Publish**. The desktop app asks you to agree in the next window.",
+          "src": [
+            "docs/spec/publish-site.md › 7. A GitHub repository (The token)",
+            "apps/desktop/electron/publish.ts publishGithub"
+          ]
+        },
+        {
+          "title": "Connect Cloudflare, only once",
+          "text": "In Cloudflare, open Workers & Pages, choose Create application, then GitHub, and select the repository. Use the project name, branch, root directory and build command the dialog shows.",
+          "src": [
+            "docs/spec/publish-site.md › 7. A GitHub repository (The dialog)",
+            "packages/artboard/src/publish/GithubDone.svelte",
+            "general: Cloudflare documentation, Workers › CI/CD › Builds, Connect a new Worker"
+          ]
+        }
+      ],
+      "paragraphs": [
+        "From then on every Publish updates the website.",
+        "Instead of step 5 you can turn on Options › **Publish with GitHub Actions** and add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the repository. The token then also needs Workflows, Read and write."
+      ],
+      "src": [
+        "docs/spec/publish-site.md › 7. A GitHub repository (The dialog, The token)",
+        "packages/artboard/src/publish/GithubDone.svelte"
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

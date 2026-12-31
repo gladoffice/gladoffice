@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Co dělá aplikace Titulky s LRC",
+      "h2": "Co dělá Editor titulků s LRC",
       "list": [
         {
           "text": "Zobrazí každý řádek jako titulek se začátkem a koncem. Poslední řádek dostane pět sekund, dokud nenastavíte jeho konec."

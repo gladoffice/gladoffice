@@ -70,6 +70,7 @@
     sent = null
     try {
       await nextPaint()
+      await editor.standard.namePosts()
       const doc = withoutGenerated(editor.documentNow)
       if (config.confirm && !(await confirmReplacedFonts(doc, 'html', config.confirm))) return
       let missing: string[] = []

@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Ce que fait l’application Sous-titres avec le WebVTT",
+      "h2": "Ce que fait l’Éditeur de sous-titres avec le WebVTT",
       "list": [
         {
           "text": "Affiche les sous-titres dans un tableau pour corriger les mots et les temps à côté de la vidéo liée. Les identifiants, réglages de sous-titres, notes et styles restent dans le fichier à l’enregistrement."

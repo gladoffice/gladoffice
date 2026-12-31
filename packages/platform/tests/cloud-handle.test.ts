@@ -139,20 +139,16 @@ it('a local file still opens beside a cloud file', async () => {
 
 it('the desktop app keeps a cloud file beside a path', async () => {
   const kept = () => cloudRecords(pathHandleStorage(raw))
-  const path = {
-    kind: 'file',
-    name: 'a.txt',
-    path: '/home/a/a.txt',
-  } as unknown as BrowserFileHandle
+  const path = { kind: 'file', name: 'a.txt', path: '/docs/a.txt' } as unknown as BrowserFileHandle
   await kept().write([
     { store: 'handles', key: 'c', value: { id: 'c', handle: cloudHandle(report) } },
     { store: 'handles', key: 'p', value: { id: 'p', handle: path } },
   ])
   expect(await raw.get('handles', 'c')).toEqual({ id: 'c', cloud: report })
-  expect(await raw.get('handles', 'p')).toEqual({ id: 'p', path: '/home/a/a.txt' })
+  expect(await raw.get('handles', 'p')).toEqual({ id: 'p', path: '/docs/a.txt' })
   const [cloud, local] = await Promise.all(
     ['c', 'p'].map((key) => kept().get<StoredHandle>('handles', key)),
   )
   expect(cloud!.handle).toMatchObject({ name: 'report.txt', cloud: report })
-  expect(local!.handle).toMatchObject({ path: '/home/a/a.txt' })
+  expect(local!.handle).toMatchObject({ path: '/docs/a.txt' })
 })
