@@ -14,7 +14,6 @@ import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { pageHeight } from '@gladoffice/artboard/utils/pages'
 import { loadDeviceFamilies, probeDeviceFonts } from '@gladoffice/fonts/device'
 import { loadPresetPlayer } from '@gladoffice/artboard/animation/preset-player'
-import { buildTimeline, pageContext } from '@gladoffice/artboard/animation/timeline'
 import { artboardPlayer, type Player } from '@gladoffice/artboard/animation/player'
 import { livePieces } from '@gladoffice/artboard/animation/pieces'
 import { renderPageMarkup } from '@gladoffice/artboard/export/html/render'
@@ -38,10 +37,9 @@ import { clipState } from '@gladoffice/artboard/export/video/scene'
 import { mediaFrameCss } from '@gladoffice/artboard/media/frame'
 import { stageLightFields } from '@gladoffice/artboard/video/stage-lightfield'
 import { blobOf } from '@gladoffice/platform/base64'
-import type { Timeline } from '@gladoffice/artboard/animation/timeline'
 import type { MediaElement } from '@gladoffice/artboard/types'
 import { sceneBlocks } from '@gladoffice/artboard/video/rows'
-import { planVideo, videoAt, type VideoPlan } from '@gladoffice/artboard/export/video/plan'
+import { videoAt, type VideoPlan } from '@gladoffice/artboard/export/video/plan'
 import {
   perspectiveOf,
   planeMatrix,
@@ -60,6 +58,7 @@ import { grainTileUrl } from '@gladoffice/artboard/export/video/look'
 import { pretextMeasurer } from '@gladoffice/artboard/keep/measure'
 import { fontStack } from '@gladoffice/fonts/fallback'
 import { useArtboardCss } from './design-page-css'
+import { planOf, timelineOf } from './design-page-plan'
 // the MP4 export (convert --to mp4) and the Export dialog's other exports (convert --to
 // pdf, png, jpg, pptx, html) add their own functions to the page
 import { drawCode } from './design-page-video'
@@ -155,7 +154,7 @@ async function renderFrame(
   const size = await renderPage(doc, index)
   await loadPresetPlayer(doc.pages)
   const page = doc.pages[index]!
-  const timeline: Timeline = buildTimeline(page, pageContext(doc, page))
+  const timeline = timelineOf(doc, page)
   const player = artboardPlayer(shown!.host, timeline, livePieces)
   shown!.player = player
   player.reset()
@@ -197,7 +196,7 @@ async function drawMoment(
   doc: ArtboardDocument,
   time: number,
 ): Promise<{ width: number; height: number; index: number; local: number; idle?: boolean }> {
-  const plan = planVideo(doc, { perPage: PER_PAGE_MS, holds: true })
+  const plan = await planOf(doc, PER_PAGE_MS)
   const at = videoAt(plan, time)
   const index = plan.pages[at.current]!.index
   if (plan.flyThrough && at.move && at.previous) return renderFlyThroughMove(doc, plan, at)
@@ -215,7 +214,7 @@ async function drawMoment(
   )
   const host = node.parentElement!
   host.style.cssText = `position:absolute;left:0;top:0;width:${size.width}px;height:${size.height}px;overflow:hidden;z-index:0`
-  const player = artboardPlayer(host, buildTimeline(before, pageContext(doc, before)), livePieces)
+  const player = artboardPlayer(host, timelineOf(doc, before), livePieces)
   player.reset()
   void player.playAuto()
   player.seek(at.previous.local)
@@ -332,7 +331,7 @@ async function renderFlyThroughMove(
   const page = bare.pages[before]!
   const under = await mountRenderedPage(page, width, height, before + 1)
   const underHost = under.node.parentElement!
-  const player = artboardPlayer(underHost, buildTimeline(page, pageContext(doc, page)), livePieces)
+  const player = artboardPlayer(underHost, timelineOf(doc, page), livePieces)
   player.reset()
   void player.playAuto()
   player.seek(at.previous!.local)

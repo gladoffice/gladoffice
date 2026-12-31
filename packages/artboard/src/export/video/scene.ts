@@ -108,7 +108,7 @@ export interface LayerMeta {
   artwork?: true
   /**
    * an artwork whose frames a code element draws (code.ts), each at `alpha`: the opacity of
-   * it and its groups that no step sets, which its still picture has and a frame has not;
+   * it and its groups, which its still picture has and a frame has not;
    * a frame it cannot draw shows the poster
    */
   code?: { alpha: number }
@@ -139,6 +139,8 @@ export interface LayerMeta {
   tints?: string[]
   /** never motion-blurred: an element opted out (docs/spec/motion/film-post.md, 11.1) */
   still?: true
+  /** its picture is empty (nothing of it is on the page): only its pieces are drawn */
+  blank?: true
   /** a pixel-art picture, drawn without smoothing (editors/design-styles.md, Pixel-art pictures) */
   pixelated?: true
   /**
@@ -146,6 +148,11 @@ export interface LayerMeta {
    * itself in place of its picture (split.ts `vectorOf`, stroke-draw.ts)
    */
   vector?: VectorShape
+  /**
+   * a plain shape or line with colour keyframes: the compositor paints it in its colour of
+   * the moment in place of its picture (tint.ts)
+   */
+  recolour?: VectorShape
 }
 
 export interface DeepPicture {
@@ -607,6 +614,9 @@ export function pageOps(
       op.clipBox = { matrix: mul(matrix, g.box), w: g.w, h: g.h }
       if (layer.cover) op.clipBox.cover = true
     }
+    // an empty layer that moves would still be blurred, over the whole frame (blur.ts)
+    const own = op.glyphs ?? op.deep ?? op.clip
+    if (layer.blank && own === undefined && !pieces.length) return
     ops.push(op)
   })
   return ops
