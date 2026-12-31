@@ -173,7 +173,7 @@ export const craft: Sfx1Module[] = [
     'water mill, wheel, river, paddles, history, village',
     1.3,
     (s) => {
-      s.bed(0.1, 900, 0.5, s.flutter(1, 0.15))
+      s.bed(0.06, 900, 0.5, s.flutter(1, 0.15))
       s.bed(0.05, 3200, 0.6)
       s.bed(0.12, 85, 1, (t) => 0.7 + 0.3 * Math.cos(Math.PI * t))
       for (let k = 0; k < 20; k++) {
@@ -183,7 +183,7 @@ export const craft: Sfx1Module[] = [
         s.thump(t, 0.3 * g, 150, 95, 0.035, 0.005)
         s.air(t + 0.05, 0.2 * g, 0.28, line([0, 2600], [0.28, 1500]), 0.7, push(0.28, 1))
         for (let j = 0; j < 7; j++)
-          s.bubble(t + s.rand(0.04, 0.34), s.rand(0.03, 0.13), s.rand(380, 1300), 0.014)
+          s.bubble(t + s.rand(0.04, 0.34), s.rand(0.12, 0.4), s.rand(380, 1300), 0.014)
       }
       for (const t of [1.3, 5.3])
         s.creak(
@@ -197,6 +197,7 @@ export const craft: Sfx1Module[] = [
         )
       s.room(0.5, 0.15)
     },
+    0.25,
   ),
 
   scene(
@@ -277,6 +278,7 @@ export const craft: Sfx1Module[] = [
       }
       s.room(0.4, 0.15)
     },
+    0.25,
   ),
 
   scene(
@@ -330,10 +332,10 @@ export const craft: Sfx1Module[] = [
       const hot = body(340, LUMP, [75, 0.012])
       const anvil = body(1310, [1, 1.83, 2.71, 3.9, 5.3], [11, 0.0009])
       for (const [k, t] of [0.02, 0.82, 1.62, 2.42].entries()) {
-        s.thump(t, 1.1, 210, 115, 0.03)
+        s.thump(t, 0.6, 210, 115, 0.03)
         s.blow(t, 1.3, hot, 0.0003, s.rand(0.97, 1.03))
         s.puff(t, 0.6, 1700, 0.8, 0.006)
-        s.blow(t, 0.16, anvil, 0.0002)
+        s.blow(t, 0.3, anvil, 0.0002)
         s.grains(
           t + 0.01,
           t + 0.12,
@@ -342,8 +344,8 @@ export const craft: Sfx1Module[] = [
           [3000, 8000],
           0.002,
         )
-        s.blow(t + 0.36, 0.42, anvil, 0.00008)
-        if (k % 2) s.blow(t + 0.5, 0.2, anvil, 0.00008)
+        s.blow(t + 0.36, 0.8, anvil, 0.00008)
+        if (k % 2) s.blow(t + 0.5, 0.4, anvil, 0.00008)
       }
       s.room(0.6, 0.18)
     },

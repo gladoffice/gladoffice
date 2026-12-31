@@ -97,7 +97,7 @@ export const future: Sfx1Module[] = [
     'lava, volcano, magma, bubbles, molten, hell',
     1.6,
     (s) => {
-      s.bed(0.16, 62, 1.1, s.flutter(1.2, 0.3))
+      s.bed(0.08, 62, 1.1, s.flutter(1.2, 0.3))
       s.bed(0.05, 260, 0.8, s.flutter(2, 0.35))
       // thick skin stretches, then a slow bubble tears it
       s.scatter(
@@ -106,7 +106,7 @@ export const future: Sfx1Module[] = [
         () => 5,
         (t) => {
           const g = s.rand(0.25, 1)
-          const f = s.rand(62, 150)
+          const f = s.rand(90, 260)
           const long = s.rand(0.07, 0.15)
           s.air(t, 0.5 * g, long, line([0, f * 2], [long, f * 3.6]), 1.6, (u) => (u / long) ** 2)
           s.tone(
@@ -117,7 +117,7 @@ export const future: Sfx1Module[] = [
             hit(0.006, 0.05),
             [1, 0.5, 0.25, 0.12],
           )
-          s.puff(t + long, 0.6 * g, s.rand(330, 700), 0.9, 0.018, 0.002)
+          s.puff(t + long, 0.9 * g, s.rand(330, 700), 0.9, 0.018, 0.002)
           for (let k = 0; k < 3; k++)
             s.puff(t + long + s.rand(0.05, 0.25), 0.18 * g, s.rand(500, 1300), 1, 0.009, 0.001)
         },

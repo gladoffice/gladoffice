@@ -404,8 +404,8 @@ export const quest: Sfx1Module[] = [
       // a trot: the feet of a diagonal land almost together
       for (let k = 0; k < 16; k++) {
         const t = k * 0.375 + s.rand(0, 0.012)
-        hoof(s, t, k % 2 ? 0.85 : 1)
-        hoof(s, t + s.rand(0.018, 0.034), 0.6)
+        hoof(s, t, k % 2 ? 1.3 : 1.5)
+        hoof(s, t + s.rand(0.018, 0.034), 0.9)
         s.grains(
           t,
           t + 0.2,
@@ -416,13 +416,13 @@ export const quest: Sfx1Module[] = [
         )
       }
       const road = s.flutter(6, 0.3)
-      s.bed(0.13, 150, 0.9, road)
-      s.bed(0.05, 1900, 0.7, road)
+      s.bed(0.065, 150, 0.9, road)
+      s.bed(0.025, 1900, 0.7, road)
       s.scatter(
         0,
         6,
         () => 13,
-        (t) => s.blow(t, s.rand(0.05, 0.28), body(s.rand(220, 420), LUMP, WOOD), 0.0006),
+        (t) => s.blow(t, s.rand(0.04, 0.15), body(s.rand(220, 420), LUMP, WOOD), 0.0006),
       )
       for (const t of [1, 2.8, 4.6])
         s.creak(
@@ -485,7 +485,7 @@ export const quest: Sfx1Module[] = [
     'Secret stone door',
     3.5,
     'stone door, secret, temple, tomb, cave, ruins',
-    1.9,
+    2.6,
     (s) => {
       s.blow(0.02, 0.8, body(620, LUMP, STONE), 0.0003)
       s.blow(0.12, 0.6, body(380, LUMP, STONE), 0.0004)
