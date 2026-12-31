@@ -274,11 +274,11 @@ describe('an imported SVG keeps no frame, script or remote load', () => {
   })
 })
 
-/** `<!-->` opens a comment to XML but is a whole one to HTML, which the canvas parses with */
+/** `<!-->` opens a comment to XML but is a whole one to HTML, as a page holding the drawing reads it */
 const SMUGGLED = `<!--><foreignObject width="2000" height="2000"><iframe ${XHTML} src="https://attacker.example/"></iframe></foreignObject>-->`
 
-/** the elements the HTML parser builds from kept markup, as the canvas draws it */
-function asCanvasDraws(markup: string): string[] {
+/** the elements the HTML parser builds from kept markup */
+function asHtmlReads(markup: string): string[] {
   const host = document.createElement('div')
   host.innerHTML = `<svg ${SVG}>${markup}</svg>`
   return Array.from(host.querySelectorAll('*')).map((element) => element.localName)
@@ -300,8 +300,8 @@ describe('kept markup carries no comment, processing instruction or CDATA', () =
     expect(attached).not.toContain('iframe')
     expect(JSON.stringify(opened.project)).not.toMatch(/<!--|<\?|attacker/)
     for (const node of Object.values(opened.project.nodes))
-      if (node.type === 'foreign') expect(asCanvasDraws(node.markup)).not.toContain('iframe')
-    expect(asCanvasDraws(opened.project.preserved?.defs ?? '')).not.toContain('iframe')
+      if (node.type === 'foreign') expect(asHtmlReads(node.markup)).not.toContain('iframe')
+    expect(asHtmlReads(opened.project.preserved?.defs ?? '')).not.toContain('iframe')
     // a comment is not a script: no warning for it
     expect(JSON.stringify(opened.warnings)).not.toContain('io.svg.scriptStripped')
   })
@@ -336,8 +336,8 @@ describe('kept markup carries no comment, processing instruction or CDATA', () =
       }),
     ).project
     const loaded = restored.nodes.foreign
-    expect(loaded.type === 'foreign' && asCanvasDraws(loaded.markup)).not.toContain('iframe')
-    expect(asCanvasDraws(restored.preserved?.defs ?? '')).not.toContain('iframe')
+    expect(loaded.type === 'foreign' && asHtmlReads(loaded.markup)).not.toContain('iframe')
+    expect(asHtmlReads(restored.preserved?.defs ?? '')).not.toContain('iframe')
   })
 })
 
