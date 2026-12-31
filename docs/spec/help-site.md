@@ -813,10 +813,13 @@ extensions left to right and points the conversion arrow at the target` (2026-11
 ## Search engines
 
 - **Head.** `<title>`, description, canonical, Open Graph (`og:type` `website`, site name,
-  title, description, url and locale), a Twitter `summary` card, which takes its title and
-  description from the Open Graph ones. The other languages are named by the `hreflang` links
-  only: `og:locale:alternate` was 1.2 KB of every page (Page weight). `og:image` is the main site's share picture (`OG_IMAGE`) until the site
-  draws its own (coming).
+  title, description, url and locale), a Twitter `summary_large_image` card, which takes its
+  title, description and picture from the Open Graph ones. The other languages are named by the
+  `hreflang` links only: `og:locale:alternate` was 1.2 KB of every page (Page weight). The
+  description is cut to the sentences a results page shows, and a title that names GladOffice
+  has no brand after it (`the built Help passes the head audit`; architecture.md, Site metadata ›
+  Head audit). `og:image` is the main site's share picture (`OG_IMAGE`) until the site draws its
+  own (coming).
 - **JSON-LD**, one `@graph` per page, `<` escaped: `BreadcrumbList` on every page. App:
   `SoftwareApplication` (`applicationCategory`, `operatingSystem` "Web browser", `offers`
   price 0, `isAccessibleForFree`, `featureList` from the features' titles) and `FAQPage`.

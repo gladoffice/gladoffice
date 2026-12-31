@@ -27,7 +27,10 @@ export const topBarLabels = (translate: (key: (typeof keys)[number]) => string):
 export interface LanguageLink {
   code: Lang
   href: string
+  /** the address for a page opened from disk, where `href` is the site's */
   fileHref?: string
+  /** the address on the web, where `href` is the file's (site/language-menu.js) */
+  webHref?: string
 }
 export interface SiteLink {
   /** `{brand}` in it is drawn as the brand wordmark (shell.md, Brand wordmark) */

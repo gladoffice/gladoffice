@@ -1266,7 +1266,10 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
   build tests check). `robots.txt` names only `/sitemap.xml` and disallows nothing under
   `/styles/`. The old subdomain's own robots and sitemap are gone (it had none of its own
   files besides the pages).
-- **Head data.** Every page has `og:type`, `og:title`, `og:description`, `og:url` (the
+- **Head data.** A description is cut to the sentences a results page shows (a style's text is
+  about 250 letters; the page and its JSON-LD have all of it), and the Favourites page, which
+  is `noindex`, names no canonical or `hreflang` address (architecture.md, Site metadata › Head
+  audit; 2026-12-31). Every page has `og:type`, `og:title`, `og:description`, `og:url` (the
   canonical address), `og:locale` and `og:locale:alternate` for each other site language,
   `og:site_name` (GladOffice) and `og:image` with `og:image:type`, `og:image:width`,
   `og:image:height` and `og:image:alt`, and a Twitter `summary_large_image` card with
@@ -1332,7 +1335,7 @@ Hosting unit tests (synthetic files only):
 Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 
 - `every style has a page in every language`
-- `every page has a title, a description, a canonical link and complete hreflang alternates`
+- `every page passes the head audit`
 - `the language switch links the same page in every language`
 - `pages load nothing from third-party origins and external links open in a new tab`
 - `a style page lists every template of the style with links to the app in the page language`

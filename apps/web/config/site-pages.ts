@@ -406,12 +406,11 @@ function footer(
 function pageLanguages(page: SitePage | '404', lang: Lang, langs: Lang[]) {
   const root = lang === 'en' ? '' : '../'
   return langs.map((code) => {
-    const target = `${code === 'en' ? '' : `${code}/`}${page}.html`
-    return {
-      code,
-      href: page === '404' ? `/${target}` : root + target,
-      fileHref: page === '404' ? root + target : undefined,
-    }
+    const target = `${code === 'en' ? '' : `${code}/`}${page}`
+    if (page === '404') return { code, href: `/${target}.html`, fileHref: `${root}${target}.html` }
+    // the file's name works from disk without a script; the host redirects it, so on the web
+    // the page's script takes the clean address
+    return { code, href: `${root}${target}.html`, webHref: root + target }
   })
 }
 

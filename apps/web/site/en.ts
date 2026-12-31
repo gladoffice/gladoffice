@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // The About, Privacy and not-found pages (docs/spec/site-pages.md): English defines the keys; every
 // other page language is checked against them. {placeholders} become links or values.
+
+/**
+ * The app in one sentence: Home's description, the install manifest's and the Linux packages'
+ * (docs/spec/architecture.md, Site metadata › Head tags). English only: each of them takes one
+ * language.
+ */
+export const APP_DESCRIPTION =
+  'Privacy-first, open-source office app for web browser and desktop: docs, sheets, slides, PDF, design, video, images, music, etc. No sign-up, no tracking'
+
 export const en = {
   // shared
   openApp: 'Open {brand}',
@@ -22,7 +31,7 @@ export const en = {
   // About
   aboutTitle: 'About {brand}',
   aboutDescription:
-    'Privacy-first, open-source office app for web browser and desktop: docs, sheets, slides, PDF, design, video, images, music, etc. No sign-up, no tracking',
+    'What this app is and what it does, which version is online, where its source code and licences are, and how to contact us.',
   aboutIntro: '{brand} is a free, open-source office suite for your browser and desktop.',
   aboutApps:
     'It has documents, spreadsheets, presentations, PDF, design, web and app mockups, video, images, vector drawings, music, audio, and code and text.',

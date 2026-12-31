@@ -28,6 +28,7 @@ import {
   type PageImage,
   type SiteLang,
 } from '../lib/data'
+import { metaDescription } from '../lib/meta-description'
 import { hreflangOf, jsonLdHtml, ogLocale } from '../lib/seo'
 import { stringsFor } from '../lib/strings'
 import { site } from '../lib/urls'
@@ -61,7 +62,6 @@ const {
   lang,
   pathIn,
   title,
-  description,
   vars,
   fonts = [],
   bodyClass = '',
@@ -75,6 +75,9 @@ const {
   ownStyle = false,
 } = Astro.props
 const s = stringsFor(lang)
+const description = metaDescription(Astro.props.description, lang)
+/** search engines keep no page, so its addresses for them are left out too */
+const hidden = notFound || noindex
 const htmlLang = hreflangOf(lang)
 const fontSheets = [...new Set(fonts.map(fontSlug).filter(Boolean))]
 const home = pagePath(lang)
@@ -101,15 +104,15 @@ const canonical = absolute(pathIn(lang))
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {(notFound || noindex) && <meta name="robots" content="noindex" />}
-    {!notFound && <link rel="canonical" href={canonical} />}
+    {hidden && <meta name="robots" content="noindex" />}
+    {!hidden && <link rel="canonical" href={canonical} />}
     {
-      !notFound &&
+      !hidden &&
         SITE_LANGS.map((l) => (
           <link rel="alternate" hreflang={hreflangOf(l)} href={absolute(pathIn(l))} />
         ))
     }
-    {!notFound && <link rel="alternate" hreflang="x-default" href={absolute(pathIn('en'))} />}
+    {!hidden && <link rel="alternate" hreflang="x-default" href={absolute(pathIn('en'))} />}
     {prev && <link rel="prev" href={absolute(prev)} />}
     {next && <link rel="next" href={absolute(next)} />}
     {
