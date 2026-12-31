@@ -43,7 +43,7 @@
       "text": "ODF-Funktionen ohne Entsprechung in Word können beim Einlesen der ODT vereinfacht werden."
     },
     {
-      "text": "Auf Ihrem Gerät fehlende Schriften werden durch eine ähnliche Schrift ersetzt, die nach dem Export in einem Hinweis genannt wird."
+      "text": "Auf Ihrem Gerät fehlende Schriften werden durch eine ähnliche Schrift ersetzt, die vor dem Export in einer Rückfrage genannt wird."
     }
   ],
   "sections": [

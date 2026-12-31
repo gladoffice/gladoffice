@@ -27,7 +27,7 @@
       ],
       "list": [
         {
-          "text": "Paket Linux lain, `.rpm` dan Flatpak, akan hadir di rilis Beta. Sampai saat itu, AppImage berjalan di Fedora dan sistem lain.",
+          "text": "Paket Linux lain, `.rpm` dan Flatpak, akan menyusul. Sampai saat itu, AppImage berjalan di Fedora dan sistem lain.",
           "coming": true
         }
       ]
@@ -39,7 +39,7 @@
           "text": "Semua yang diperlukan dokumen untuk dibuka, dikonversi, dan disimpan ada di dalam aplikasi: pengonversi dokumen, pengenalan teks dalam seluruh 21 bahasa, dan **Hapus latar belakang**. Tidak satu pun diunduh saat pertama kali dipakai."
         },
         {
-          "text": "Namun, **Pengurangan derau cerdas** di editor gambar mengunduh modelnya dari situs GladOffice saat pertama kali dipakai."
+          "text": "**Pengurangan derau cerdas** di editor gambar dan pengenalan ucapan (**Transkripsikan ucapan…**, **Dikte**) memang mengunduh modelnya dari situs GladOffice saat pertama kali Anda memakainya."
         },
         {
           "text": "Templat, gambar pustaka, dan font GladOffice tetap diambil dari situs GladOffice saat pertama kali dipakai, lalu disimpan di cache aplikasi. Dokumen yang hanya memakai font sistem Anda dan tanpa gambar pustaka berfungsi penuh tanpa koneksi."
@@ -60,7 +60,16 @@
           "text": "Jika GladOffice dijalankan saat sudah berjalan, file diteruskan ke jendela yang terbuka."
         },
         {
-          "text": "Deretan tab adalah bilah judul jendela, dengan tombol minimalkan, maksimalkan, dan tutup sendiri."
+          "text": "Deretan tab adalah bilah judul jendela dan memuat tombol minimalkan, maksimalkan, dan tutup. Di Windows 11, arahkan penunjuk ke tombol maksimalkan untuk memilih tata letak snap."
+        },
+        {
+          "text": "**Bilah cepat** mengonversi dan membuka berkas dari program mana pun: tekan Ctrl+Alt+Spasi (⌃⌥⌘Spasi di Mac) saat GladOffice berjalan, lalu ketik keinginan Anda atau jatuhkan berkas. Berkas baru ditulis di samping yang lama. Pengaturan › **Bilah cepat** mengubah pintasannya atau mematikannya."
+        },
+        {
+          "text": "**Konversi dengan GladOffice…** ada di menu klik kanan berkas di Windows (di Windows 11 di bawah **Tampilkan opsi lainnya**) dan, dengan `.deb`, di pengelola berkas KDE dan Cinnamon."
+        },
+        {
+          "text": "Dalam peragaan slide, **Kendali via ponsel** menjadikan ponsel di jaringan yang sama sebagai pengendali jarak jauh dengan catatan Anda dan penunjuk laser ([Presentasi](apps/slides))."
         }
       ]
     },

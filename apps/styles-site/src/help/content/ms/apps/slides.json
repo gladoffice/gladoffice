@@ -37,22 +37,22 @@
     {
       "glyph": "pen-tool",
       "title": "Pen, laser dan skrin kosong",
-      "text": "Semasa tayangan, lukis pada slaid dengan pen, tunjuk dengan penuding laser atau kosongkan skrin dengan B atau W. Anda juga boleh berlatih pemasaan dan membina tayangan slaid tersuai."
+      "text": "Semasa tayangan, lukis pada slaid dengan pen atau penyerlah, tunjuk dengan penuding laser, atau kosongkan skrin dengan B atau W. Di penghujung, aplikasi bertanya sama ada hendak mengekalkan dakwat anda pada slaid. Anda juga boleh berlatih pemasaan dan membina tayangan slaid tersuai."
     },
     {
       "glyph": "sparkles",
       "title": "Animasi, peralihan dan Morf",
-      "text": "Tambah animasi masuk, penegasan, keluar dan laluan gerakan, peralihan halaman serta Morf yang menggerakkan objek sepadan dari satu slaid ke slaid seterusnya."
+      "text": "Tambah animasi masuk, penegasan, keluar dan laluan gerakan, peralihan halaman, serta Morf yang menggerakkan objek sepadan dari satu slaid ke slaid seterusnya. Hidupkan **Garis masa** dalam panel Animasikan untuk menetapkan masa slaid mengikut jam pula: tayangan dimainkan hingga setiap titik jeda dan menunggu klik anda di situ."
     },
     {
       "glyph": "table",
       "title": "Jadual, carta, SmartArt dan persamaan",
-      "text": "Sisipkan jadual dan carta, rajah SmartArt seperti Proses Asas dan Carta Organisasi, serta persamaan yang ditaip dalam LaTeX."
+      "text": "Sisipkan jadual dan carta, rajah SmartArt seperti Proses Asas dan Carta Organisasi, peta minda, carta alir, serta persamaan yang ditaip dalam LaTeX. Butang **Buat infografik** pada jadual yang dipilih meletakkan carta, angka besar, garis masa atau kad di tempatnya, tanpa AI. Peta minda atau carta alir juga boleh datang daripada teks Mermaid, yang ditampal ke dalam **Rangka…**-nya."
     },
     {
       "glyph": "layout-template",
       "title": "Induk Slaid dan tataletak",
-      "text": "Butang **Induk Slaid** pada bar status membuka induk dan tataletaknya menggantikan slaid. Apabila anda menutup induk, slaid mengikut tataletak tersebut. Simpan sebagai templat mengekalkan rupa persembahan dalam Templat saya."
+      "text": "Butang **Induk Slaid** pada bar status membuka induk dan tataletaknya menggantikan slaid; apabila anda menutupnya, slaid mengikut. Simpan sebagai templat mengekalkan rupa persembahan dalam Templat saya. Dalam persembahan yang dibuat daripada templat, menu **Tataletak** bermula dengan **Disyorkan**: sehingga empat halaman templat yang mempunyai ruang untuk semua yang ada pada slaid, dipaparkan dengan kandungan anda sendiri."
     },
     {
       "glyph": "film",
@@ -75,6 +75,11 @@
       "text": "Tambah komen pada slaid dan cari atau ganti teks di seluruh persembahan. Bar alat imej mempunyai **Alih keluar latar belakang**, dengan pilihan Alih keluar sekali klik yang mengesan subjek menggunakan U²-Net, model AI pada peranti anda (kira-kira 5 atau 7 MB, dimuat turun sekali daripada laman GladOffice). **Sunting imej** membuka [apl Imej](apps/image) di hadapan slaid."
     },
     {
+      "glyph": "images",
+      "title": "Slaid daripada foto anda",
+      "text": "Pilih **Foto kepada halaman…** dalam panel Muat naik dan pilih foto anda. Ia menjadi slaid mengikut susunan yang anda berikan, setiap foto sebesar yang muat, dengan warna daripada foto di belakangnya. Tiada apa-apa dihantar ke mana-mana."
+    },
+    {
       "glyph": "shield-check",
       "title": "Periksa dan buang data tersembunyi",
       "text": "**Fail › Periksa dokumen…** menyenaraikan kandungan fail PowerPoint selain slaid: nama pengarang dan sifat lain, komen, slaid tersembunyi, nota pembentang, XML tersuai serta lokasi yang tersimpan dalam foto. Sebelum menghantar persembahan, pilih perkara yang hendak dibuang dan tekan Alih keluar. Slaid tersembunyi hanya dipadamkan jika anda menandakannya."
@@ -83,6 +88,26 @@
       "glyph": "image-off",
       "title": "Gambar berpaut kekal tidak dimuatkan",
       "text": "Membuka persembahan tidak memuatkan apa-apa dari laman lain, termasuk gambar atau video yang hanya dipautkannya."
+    },
+    {
+      "glyph": "mic",
+      "title": "Rakam pembentangan anda",
+      "text": "Bentang › **Rakam…** merakam suara anda semasa membentang, serta gambar kamera jika anda menandakan **Kamera**. Rakaman disimpan dalam persembahan: mainkannya, rakam semula satu slaid, eksport sebagai video, atau buka sebagai video untuk menyuntingnya. Apabila disimpan sebagai `.pptx`, ia menjadi narasi PowerPoint sendiri dengan pemasaan slaid."
+    },
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Kawalan jauh telefon",
+      "text": "Dalam aplikasi desktop, **Kawalan jauh telefon** dalam paparan penyampai memaparkan kod QR. Telefon pada rangkaian yang sama kemudian menukar slaid, memaparkan slaid dan nota anda, serta menunjuk dengan jari anda sebagai laser. Sambungan tidak disulitkan: sesiapa yang boleh memerhati rangkaian dapat melihat slaid dan nota, jadi gunakan rangkaian yang anda percayai."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Semak reka bentuk dan kebolehcapaian",
+      "text": "**Fail › Semak reka bentuk** menyenaraikan teks yang tidak muat, kontras lemah, jarak tidak sekata dan bingkai gambar kosong; banyak penemuan mempunyai butang **Baiki**. **Fail › Semak kebolehcapaian** mencari slaid tanpa tajuk, gambar tanpa teks alternatif dan teks yang dibaca dalam susunan yang salah. Tekan satu penemuan untuk pergi kepadanya."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Pembantu AI dan terjemahan",
+      "text": "Dengan penyedia AI anda sendiri disambungkan, pembantu mendraf dan menyunting slaid, dan **Terjemah dokumen…** membuat salinan persembahan dalam bahasa lain, dengan tataletak, nota dan cartanya. **Jana gambar…** dalam panel Elemen meminta gambar daripada OpenAI, Google Gemini atau OpenRouter; penyedia itu menerima perihalan anda dan mengenakan caj kepada anda."
     }
   ],
   "sections": [
@@ -98,7 +123,10 @@
       "paragraphs": [
         "Persembahan baharu disimpan sebagai `.glad`, format GladOffice yang mengekalkan semua keupayaan editor. Persembahan yang dibuka dari PowerPoint disimpan sebagai PowerPoint. Anda sentiasa boleh mengeksport format yang satu lagi: PowerPoint melalui Fail › Eksport reka bentuk, atau **Fail projek** untuk `.glad`.",
         "Sesetengah perkara hanya wujud dalam `.glad`: misalnya ketebalan fon selain biasa dan tebal, serta animasi mesin taip yang menjadi kesan sapuan dalam PowerPoint. Eksport memberitahu anda bilangan unsur yang tidak dapat ditulis.",
-        "Eksport MP4 mendapat audio AAC, juga dalam pelayar tanpa pengekod AAC sendiri, seperti Firefox."
+        "Eksport MP4 mendapat audio AAC, juga dalam pelayar tanpa pengekod AAC sendiri, seperti Firefox.",
+        "Apabila anda menyimpan salinan atau mengeksport persembahan yang fonnya tiada pada komputer ini, notis menamakan fon itu dan fon serupa yang digunakan untuk memaparkannya. Fail mengekalkan nama fon asal.",
+        "Sesetengah animasi tidak boleh dijalankan dengan klik dalam PowerPoint, contohnya yang berterusan melepasi titik jeda. Eksport menamakan slaid itu dan menawarkannya **Sebagai klip video**: rupanya betul, tetapi tiada apa-apa padanya boleh disunting dalam PowerPoint.",
+        "Gambar dengan **Foto Hidup** masuk ke eksport PowerPoint sebagai video bergelung yang bermula bersama slaidnya. Ia kekal sebagai foto pegun apabila diputar, lut sinar, dibulatkan, bertopeng atau mempunyai kesan, apabila pelayar tidak dapat mengekod video H.264, dan apabila anda menyimpan ke fail PowerPoint yang anda buka."
       ]
     }
   ],

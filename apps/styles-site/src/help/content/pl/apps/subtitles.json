@@ -1,0 +1,101 @@
+{
+  "title": "Darmowy edytor napisów SRT, VTT, ASS i innych | GladOffice",
+  "description": "Edytuj, synchronizuj, sprawdzaj i konwertuj napisy w przeglądarce. Otwórz SRT, WebVTT, ASS, SBV, TTML i LRC, połącz wideo i popraw czasy. Bez wysyłania i konta.",
+  "h1": "Edytuj i synchronizuj napisy obok ich wideo",
+  "lead": "Popraw tekst, przesuń lub rozciągnij czasy, znajdź napisy zbyt szybkie lub nakładające się i zapisz plik w innym formacie napisów.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "Nowy plik",
+      "text": "`Untitled.srt`, pusty"
+    },
+    {
+      "label": "Przebieg fali",
+      "text": "Dla połączonego wideo lub dźwięku do 6 godzin; dłuższe odtwarza się bez niego"
+    },
+    {
+      "label": "Szybkość czytania",
+      "text": "Napis jest oznaczany powyżej 20 znaków na sekundę, a po chińsku, japońsku i koreańsku powyżej 11"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "Wszystkie napisy w jednej tabeli",
+      "text": "Każdy wiersz ma początek, koniec, tekst, liczbę znaków na sekundę i ewentualny problem. Zaznaczony napis edytujesz pod tabelą; dodawaj, dziel, scalaj lub usuwaj napisy i sortuj je według czasu. Podział następuje w miejscu kursora w tekście."
+    },
+    {
+      "glyph": "timer",
+      "title": "Przesuwanie, rozciąganie i synchronizacja czasów",
+      "text": "Menu **Synchronizacja** zawiera **Przesuń czasy…**, **Zmień szybkość…** dla napisów zrobionych pod inną liczbę klatek na sekundę oraz **Synchronizuj według dwóch napisów…**, gdzie podajesz, kiedy mają się zacząć dwa napisy, a reszta się dostosowuje. Zastosuj to do wszystkich napisów, zaznaczonych albo zaznaczonego i wszystkich po nim."
+    },
+    {
+      "glyph": "play",
+      "title": "Synchronizacja z wideo",
+      "text": "Synchronizacja › **Połącz wideo lub dźwięk…** odtwarza twój plik obok napisów, z bieżącym napisem na obrazie i przebiegiem fali, na którym przeciągasz jego końce. Klawisze `[` i `]` ustawiają początek i koniec napisu w miejscu głowicy odtwarzania. Połączenie trwa do zamknięcia karty, a plik napisów nie zawiera nazwy wideo."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Wyszukiwanie problemów",
+      "text": "Oznaczane są napisy, które się nakładają, nie mają tekstu, są w złej kolejności, zostawiają między sobą tylko mignięcie, są zbyt szybkie lub mają za długi wiersz. **Następny problem** przechodzi kolejno po nich."
+    },
+    {
+      "glyph": "replace",
+      "title": "Znajdowanie i zamienianie",
+      "text": "Zamień słowo we wszystkich napisach, z uwzględnianiem wielkości liter i wyrażeniami regularnymi. Znaczniki kursywy, kolorów i położeń pozostają nietknięte."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Konwersja między formatami napisów",
+      "text": "Plik › Zapisz jako zapisuje SRT, WebVTT, ASS, SSA, SBV, TTML lub LRC. Zanim wybierzesz miejsce zapisu, aplikacja wymienia, czego nowy format nie może przechować, np. stylów, położeń lub nazw mówców."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asystent AI",
+      "text": "Po podłączeniu własnego dostawcy AI asystent może poprawiać tekst, zmieniać czasy napisów i przechodzić przez problemy. Każdą jego zmianę cofa się jednym krokiem, a przed usunięciem ponad połowy napisów najpierw pyta."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otwieranie plików napisów",
+      "paragraphs": [
+        "Pliki, które trochę łamią reguły, i tak się otwierają: SRT bez numerów lub pustych wierszy, z kropkami zamiast przecinków, ze skróconymi czasami. Wiersz, którego czasu nie da się odczytać, zostaje w pliku, a aplikacja informuje, ile jest takich wierszy.",
+        "Stare napisy często nie są w UTF-8. Wiersz stanu pokazuje wtedy kodowanie i można wybrać inne, dopóki nic nie zostało zmienione. Kodowania cyrylicy, greckie, tureckie, arabskie, hebrajskie, tajskie i środkowoeuropejskie nie są wykrywane, więc wybierz je sam, gdy litery wyglądają źle."
+      ]
+    },
+    {
+      "h2": "Zapisywanie i eksport",
+      "paragraphs": [
+        "Zapisywanie zmienia tylko edytowane napisy. Style, notatki, ustawienia napisów i osadzone czcionki zostają w pliku bez zmian, w jego własnym kodowaniu, a plik, którego nie edytowano, jest zapisywany bajt w bajt.",
+        "Gdy przy zapisie coś by przepadło, aplikacja mówi, co by przepadło, i przechodzi do polecenia Zapisz jako, więc otwarty plik nie zostanie niespodziewanie zastąpiony. Plik w innym formacie jest zapisywany w UTF-8."
+      ]
+    },
+    {
+      "h2": "Współpraca z innymi aplikacjami",
+      "paragraphs": [
+        "Aby wrysować napisy w obraz wideo, tak by były widoczne w każdym odtwarzaczu, najpierw zapisz plik jako SRT lub WebVTT. Potem otwórz [edytor Wideo](apps/movie), zaimportuj ten plik w wierszu Napisy i wyeksportuj wideo. Jego polecenie **Transkrybuj mowę…** tworzy napisy z tego, co słychać; można je wyeksportować i poprawić tutaj. Aby zobaczyć plik napisów jako zwykły tekst, wybierz Plik › Otwórz w edytorze i wskaż [Kod i tekst](apps/text)."
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "Aplikacja nie tworzy napisów z mowy i nie ma własnego polecenia tłumaczenia."
+        },
+        {
+          "text": "Style i położenia z plików ASS są zachowywane i widoczne jako kody w tekście; obraz obok napisów pokazuje tylko słowa."
+        },
+        {
+          "text": "Zmiana szybkości nie rozciąga czasów wewnątrz wiersza, np. karaoke w ASS."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Moje napisy pojawiają się dwie sekundy za późno. Jak to poprawić?",
+      "a": "Wybierz Synchronizacja › **Przesuń czasy…**, wpisz -2 sekundy i zastosuj do wszystkich napisów. Jeśli w trakcie filmu rozjeżdżają się coraz bardziej, użyj **Synchronizuj według dwóch napisów…** z jednym napisem blisko początku i jednym blisko końca."
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}

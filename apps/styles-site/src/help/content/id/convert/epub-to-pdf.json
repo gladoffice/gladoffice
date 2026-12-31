@@ -37,6 +37,12 @@
     },
     {
       "text": "Judul, penulis, dan bahasa dalam properti dokumen PDF."
+    },
+    {
+      "text": "Daftar isi, sebagai markah bertingkat di panel samping PDF."
+    },
+    {
+      "text": "Tautan antarbab, ke halaman web, dan ke alamat surel, yang bisa diklik."
     }
   ],
   "changes": [

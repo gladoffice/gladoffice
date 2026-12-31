@@ -37,22 +37,22 @@
     {
       "glyph": "pen-tool",
       "title": "Caneta, laser e tela em branco",
-      "text": "Durante a apresentação, desenhe em um slide com a caneta, aponte com o laser ou deixe a tela em branco com B ou W. Você também pode ensaiar os tempos e criar apresentações de slides personalizadas."
+      "text": "Durante a apresentação, desenhe em um slide com a caneta ou o marca-texto, aponte com o laser ou deixe a tela em branco com B ou W. No final, o app pergunta se você quer manter a tinta nos slides. Você também pode ensaiar os tempos e criar apresentações de slides personalizadas."
     },
     {
       "glyph": "sparkles",
       "title": "Animações, transições e Transformar",
-      "text": "Adicione animações de entrada, ênfase, saída e trajetória, transições de página e Transformar, que move objetos correspondentes de um slide para o próximo."
+      "text": "Adicione animações de entrada, ênfase, saída e trajetória, transições de página e Transformar, que move objetos correspondentes de um slide para o próximo. Ative **Linha do tempo** no painel Animar para cronometrar um slide por um relógio: a apresentação reproduz até cada ponto de pausa e espera ali o seu clique."
     },
     {
       "glyph": "table",
       "title": "Tabelas, gráficos, SmartArt e equações",
-      "text": "Insira tabelas e gráficos, diagramas SmartArt como Processo básico e Organograma e equações digitadas em LaTeX."
+      "text": "Insira tabelas e gráficos, diagramas SmartArt como Processo básico e Organograma, mapas mentais, fluxogramas e equações digitadas em LaTeX. O botão **Criar um infográfico** de uma tabela selecionada coloca no lugar dela um gráfico, números em destaque, uma linha do tempo ou cartões, sem IA. Um mapa mental ou fluxograma também pode vir de texto Mermaid colado em **Estrutura…**."
     },
     {
       "glyph": "layout-template",
       "title": "Slide Mestre e layouts",
-      "text": "O botão **Slide Mestre** na barra de status abre o mestre e seus layouts no lugar dos slides. Ao fechá-lo, os slides refletem as alterações. Salvar como modelo preserva a aparência da apresentação em Meus modelos."
+      "text": "O botão **Slide Mestre** na barra de status abre o mestre e seus layouts no lugar dos slides; ao fechá-lo, os slides refletem as alterações. Salvar como modelo preserva a aparência da apresentação em Meus modelos. Em uma apresentação criada a partir de um modelo, o menu **Layout** começa com **Sugeridas**: até quatro páginas do modelo com espaço para tudo o que está no slide, mostradas com o seu conteúdo."
     },
     {
       "glyph": "film",
@@ -75,6 +75,11 @@
       "text": "Deixe comentários nos slides e localize ou substitua texto em toda a apresentação. A barra de ferramentas da imagem oferece **Remover fundo**: a remoção com um clique identifica o assunto com o modelo de IA U²-Net, executado no dispositivo (cerca de 5 ou 7 MB, baixados uma vez do próprio site do GladOffice). **Editar imagem** abre o [aplicativo Imagem](apps/image) sobre o slide."
     },
     {
+      "glyph": "images",
+      "title": "Slides com as suas fotos",
+      "text": "Escolha **Fotos para páginas…** no painel Arquivos enviados e selecione as fotos. Elas viram slides na ordem escolhida, cada foto no maior tamanho que couber, com as cores das fotos ao fundo. Nada é enviado a lugar nenhum."
+    },
+    {
       "glyph": "shield-check",
       "title": "Inspecionar e remover dados ocultos",
       "text": "**Arquivo › Inspecionar documento…** mostra o que o arquivo do PowerPoint guarda além dos slides: autor e outras propriedades, comentários, slides ocultos, anotações do apresentador, XML personalizado e dados de localização das fotos. Antes de enviar a apresentação, marque os itens que deseja retirar e clique em Remover. Um slide oculto só é excluído se você o marcar."
@@ -83,6 +88,26 @@
       "glyph": "image-off",
       "title": "Imagens vinculadas não são carregadas",
       "text": "Abrir uma apresentação não carrega nada de outro site, nem imagens ou vídeos apenas vinculados."
+    },
+    {
+      "glyph": "mic",
+      "title": "Grave sua fala",
+      "text": "Apresentar › **Gravar…** grava a sua voz enquanto você apresenta, e a imagem da câmera se você marcar **Câmera**. A gravação fica guardada na apresentação: reproduza-a, grave um slide de novo, exporte como vídeo ou abra como vídeo para editar. Salva como `.pptx`, ela vira a narração do próprio PowerPoint, com os tempos dos slides."
+    },
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Controle no celular",
+      "text": "No aplicativo para computador, **Controle no celular**, no modo de exibição do apresentador, mostra um código QR. Um celular na mesma rede passa os slides, mostra o slide e as suas anotações e aponta com o dedo como um laser. A conexão não é criptografada: quem puder observar a rede pode ver os slides e as anotações, então use uma rede de confiança."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Verifique o design e a acessibilidade",
+      "text": "**Arquivo › Verificar design** lista texto que não cabe, contraste fraco, espaçamentos desiguais e molduras de imagem vazias; muitos itens têm um botão **Corrigir**. **Arquivo › Verificar acessibilidade** procura slides sem título, imagens sem texto alternativo e texto lido na ordem errada. Clique em um item para ir até ele."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistente de IA e tradução",
+      "text": "Com o seu provedor de IA conectado, o assistente redige e edita slides, e **Traduzir documento…** faz uma cópia da apresentação em outro idioma, com o layout, as anotações e os gráficos. **Gerar imagem…**, no painel Elementos, pede uma imagem à OpenAI, ao Google Gemini ou ao OpenRouter; esse provedor recebe a sua descrição e cobra por ela."
     }
   ],
   "sections": [
@@ -98,7 +123,10 @@
       "paragraphs": [
         "Uma nova apresentação salva como `.glad`, o formato GladOffice que mantém tudo que o editor pode fazer. Uma apresentação aberta do PowerPoint salva como PowerPoint. Você sempre pode exportar o outro formato: PowerPoint por Arquivo › Exportar design ou **Arquivo de projeto** para `.glad`.",
         "Alguns recursos só existem em `.glad`: por exemplo, pesos de fonte diferentes de normal e negrito e a animação de máquina de escrever, que vira uma animação de varredura no PowerPoint. A exportação informa quantos elementos não conseguiu gravar.",
-        "O MP4 exportado recebe áudio AAC, também em navegadores sem codificador AAC próprio, como o Firefox."
+        "O MP4 exportado recebe áudio AAC, também em navegadores sem codificador AAC próprio, como o Firefox.",
+        "Quando você salva uma cópia ou exporta uma apresentação cujas fontes este computador não tem, um aviso informa quais são e as fontes semelhantes usadas para exibi-las. O arquivo mantém os nomes das fontes originais.",
+        "Algumas animações não podem ser executadas por cliques no PowerPoint, por exemplo, uma que continua além de um ponto de pausa. A exportação informa esses slides e os oferece **Como clipes de vídeo**: eles ficam com a aparência certa, mas nada neles pode ser editado no PowerPoint.",
+        "Uma imagem com **Foto animada** entra na exportação para PowerPoint como um vídeo em loop que começa junto com o slide. Ela continua sendo uma foto parada quando está girada, transparente, arredondada, com máscara ou com efeitos, quando o navegador não consegue codificar vídeo H.264 e quando você salva sobre um arquivo do PowerPoint que abriu."
       ]
     }
   ],

@@ -65,12 +65,12 @@
     {
       "glyph": "scan-text",
       "title": "Nhận dạng văn bản (OCR)",
-      "text": "**Ảnh › Nhận dạng văn bản (OCR)…** đọc văn bản trong vùng chọn hoặc trên toàn bộ ảnh bằng một trong 21 ngôn ngữ. Công cụ luôn đọc cả tiếng Anh. Sao chép kết quả chỉ bằng một lần nhấp hoặc chọn **Thêm dưới dạng lớp văn bản** để tạo một lớp văn bản chỉnh sửa được cho mỗi dòng, chồng lên bản gốc. Ứng dụng ghi nhớ ngôn ngữ đã chọn và dùng ngôn ngữ đó khi mở OCR trong ứng dụng PDF."
+      "text": "**Ảnh › Nhận dạng văn bản (OCR)…** đọc văn bản trong vùng chọn hoặc trên toàn bộ ảnh bằng một trong 21 ngôn ngữ, và luôn đọc cả tiếng Anh. Sao chép kết quả chỉ bằng một lần nhấp, hoặc chọn **Thêm dưới dạng lớp văn bản** để mỗi dòng thành một lớp văn bản sửa được, đặt chồng lên bản gốc. **Nhận dạng phông chữ** nêu các phông GladOffice gần nhất cho một dòng, còn **Thay bằng văn bản sửa được** tô xóa dòng in và đặt lại nó thành văn bản thật. Ngôn ngữ bạn chọn được ghi nhớ, và OCR của ứng dụng PDF cũng bắt đầu với ngôn ngữ đó."
     },
     {
       "glyph": "move",
       "title": "Di chuyển và căn chỉnh lớp",
-      "text": "Với công cụ Di chuyển, nhấn để chọn lớp trên cùng có điểm ảnh nhìn thấy được dưới con trỏ, rồi kéo ngay để di chuyển lớp đó. Giữ Ctrl (⌘ trên máy Mac) để di chuyển lớp đang hoạt động thay vì chọn lớp khác. Nếu có vùng chọn, thao tác kéo sẽ di chuyển các điểm ảnh đã chọn. Đường viền mờ cho biết lớp nào sẽ được chọn nếu bạn nhấp. Nội dung lớp đang hoạt động có đường viền kèm tay nắm: kéo cạnh hoặc góc để đổi tỷ lệ, kéo ngay bên ngoài góc để xoay. Giữ Shift để kéo theo chiều ngang, chiều dọc hoặc góc 45°. Giữ Alt khi kéo (Option trên máy Mac) để di chuyển một bản sao; nhấp đúp vào chữ để chỉnh sửa. Sáu nút **Căn chỉnh** căn lớp theo vùng chọn, hoặc theo khung vẽ nếu không có vùng chọn."
+      "text": "Với công cụ Di chuyển, nhấn để chọn lớp trên cùng có điểm ảnh nhìn thấy được dưới con trỏ, rồi kéo luôn để di chuyển lớp đó. Giữ Ctrl (⌘ trên máy Mac) để di chuyển lớp đang hoạt động, và khi có vùng chọn thì thao tác kéo di chuyển các điểm ảnh đã chọn. Đường viền mờ cho biết lớp nào sẽ được chọn nếu bạn nhấp. Nội dung lớp đang hoạt động có đường viền kèm tay nắm: kéo cạnh hoặc góc để đổi tỷ lệ, hoặc kéo ngay bên ngoài góc để xoay. Shift giữ thao tác kéo theo chiều ngang, chiều dọc hoặc góc 45°, Alt khi kéo (Option trên máy Mac) di chuyển một bản sao, và nhấp đúp vào chữ để sửa. Sáu nút **Căn chỉnh** căn lớp theo vùng chọn, hoặc theo khung vẽ khi không chọn gì. Ctrl-nhấp hoặc Shift-nhấp trong bảng Lớp để chọn nhiều lớp và di chuyển, căn hoặc phân bố cùng lúc. Phần bị đưa ra ngoài khung vẽ vẫn được giữ, và **Ảnh › Hiện toàn bộ ảnh** hiển thị lại chúng."
     },
     {
       "glyph": "clipboard-paste",
@@ -85,7 +85,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Điều chỉnh màu và bộ lọc",
-      "text": "Trong trình đơn Ảnh, bạn có thể xem trước trực tiếp các điều chỉnh: Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Bộ lọc ảnh, Bộ trộn kênh, Màu chọn lọc, Nhiệt độ và sắc thái, HSL theo màu, Ngưỡng, Bản đồ chuyển sắc, Đảo màu và Khử bão hòa. Hầu hết cũng dùng được dưới dạng lớp điều chỉnh để bạn sửa lại sau. Trình đơn Bộ lọc có các bộ lọc làm mờ, Mặt nạ làm nét, Thông cao, Nhiễu, Trung vị, Điểm ảnh hóa, Dập nổi và Tìm cạnh. Trên thanh tùy chọn và trong các hộp thoại điều chỉnh, bộ lọc và Kiểu lớp, mỗi thanh trượt có số được thể hiện bằng một ô nhập số có ghi đơn vị. Bạn có thể nhập giá trị hoặc dùng thanh trượt xuất hiện bên dưới khi ô được chọn."
+      "text": "Trình đơn Ảnh có Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Bộ lọc ảnh, Bộ trộn kênh, Màu chọn lọc, Nhiệt độ và sắc thái, HSL theo màu, Ngưỡng, Bản đồ chuyển sắc, Đảo màu và Khử bão hòa, có xem trước trực tiếp. Hầu hết cũng dùng được dưới dạng lớp điều chỉnh để sửa lại sau. Trình đơn Bộ lọc thêm các kiểu làm mờ, Mặt nạ làm nét, nhiễu, Điểm ảnh hóa và các hiệu ứng như Lọt sáng, Quầng sáng phim, Nửa tông, Glitch, Phác họa bút chì và Truyện tranh. **Tông màu ảnh…** có khoảng hai mươi thiết lập sẵn về phim và màu với thanh trượt **Lượng**, còn **Lưu vào kiểu ảnh của tôi…** giữ lại một thiết lập với Lượng bạn đặt, trong Kiểu ảnh của tôi. Mỗi thanh trượt có số, trên thanh tùy chọn và trong các hộp thoại điều chỉnh, bộ lọc và Kiểu lớp, là một ô nhập số có ghi đơn vị: gõ giá trị, hoặc dùng thanh trượt hiện bên dưới ô khi ô được chọn."
     },
     {
       "glyph": "type",
@@ -101,6 +101,16 @@
       "glyph": "images",
       "title": "Thư viện ảnh",
       "text": "Chọn Tệp › Mới từ thư viện ảnh… để tìm ảnh trong thư viện GladOffice theo chủ đề, phong cách hoặc màu sắc, hoặc duyệt các nhóm chủ đề rồi mở ảnh đã chọn trong tab mới. Nút **Thư viện ảnh** và lệnh Ảnh › Chèn từ thư viện ảnh đều thêm ảnh thành một lớp mới."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Phóng to và làm sạch ảnh ngay trên thiết bị",
+      "text": "**Phóng to và cải thiện ảnh thông minh…** trong trình đơn Ảnh phóng to ảnh mà vẫn giữ cạnh sắc nét, còn **Khử nhiễu thông minh…** trong trình đơn Bộ lọc loại nhiễu khỏi ảnh chụp tối. Cả hai dùng mô hình chạy trên thiết bị của bạn, tải một lần từ trang riêng của GladOffice: khoảng 2,4 MB cho phóng to, khoảng 54 MB cho khử nhiễu."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Lấp đầy tạo sinh với nhà cung cấp AI của bạn",
+      "text": "Khi đã kết nối OpenAI hoặc Google Gemini, chọn một vùng rồi chọn **Chỉnh sửa › Lấp đầy tạo sinh…**, sau đó mô tả thứ nên có ở đó. Mô tả và phần ảnh quanh vùng chọn được gửi đến nhà cung cấp đó, và họ tính phí cho bạn. Kết quả là một lớp mới, nên ảnh bên dưới giữ nguyên."
     }
   ],
   "sections": [
@@ -137,7 +147,7 @@
           "text": "Trên mọi trình duyệt, AVIF và WebP không mất dữ liệu được ghi bằng bộ mã hóa tích hợp. WebP có mất dữ liệu dùng bộ mã hóa của trình duyệt."
         },
         {
-          "text": "[PSD](formats/psd) lưu lại tất cả các thành phần này: văn bản dưới dạng lớp văn bản Photoshop, hình dạng dưới dạng lớp hình dạng vectơ, kèm một bản gộp lớp cho các chương trình khác. Bóng đổ của văn bản chỉ được lưu trong các điểm ảnh của văn bản, nên khi mở lại, bạn không còn tùy chọn chỉnh bóng đổ. GIF, PNG và WebP giữ được ảnh động. Các định dạng khác gộp các lớp ảnh."
+          "text": "[PSD](formats/psd) lưu lại tất cả những thứ này: văn bản thành lớp văn bản Photoshop, hình dạng thành lớp hình dạng vectơ, kèm một bản gộp lớp cho các chương trình khác. Bóng đổ của văn bản vẫn là một thiết lập khi bạn mở tệp tại đây; trong Photoshop, nó là một phần điểm ảnh của văn bản. GIF, PNG và WebP giữ được ảnh động. Các định dạng khác gộp lớp ảnh."
         },
         {
           "text": "[GIF](formats/gif) giữ thời lượng từng khung và số lần lặp của ảnh động. Mỗi khung dùng từ 16 đến 256 màu, có thể bật phối màu (dithering). Lưu GIF tĩnh sẽ gộp các lớp, trừ khi bạn đặt thời lượng khung. Tệp › Xuất các lớp thành hình ảnh… lưu mỗi lớp ảnh thành một PNG trong cùng một tệp ZIP."
@@ -179,7 +189,7 @@
       "h2": "Giới hạn",
       "list": [
         {
-          "text": "Trình chỉnh sửa dùng 8 bit mỗi kênh màu. PNG, TIFF hoặc PSD 16-bit mở ở 8 bit."
+          "text": "Trình chỉnh sửa hiển thị và vẽ ở 8 bit mỗi kênh màu. PNG hoặc TIFF 16 bit vẫn được lưu ở 16 bit khi thay đổi duy nhất của bạn là lớp điều chỉnh Độ sáng/Tương phản, Mức, Đường cong, Đảo màu hoặc Nhiệt độ và sắc thái; mọi chỉnh sửa khác cho 8 bit, và một thông báo cho biết điều đó khi mở tệp. PSD 16 bit được mở ở 8 bit."
         },
         {
           "text": "Ảnh JPEG, PNG, WebP hoặc PSD đã thay đổi vẫn giữ dữ liệu máy ảnh và vị trí, kể cả khi bạn lưu thành một định dạng khác trong số này. Để tạo bản sao không có chúng, dùng Tệp › Chuyển đổi hàng loạt…. Màu được chuyển sang sRGB; chỉ tệp PSD và TIFF giữ cấu hình màu. Ảnh chưa thay đổi được lưu như tệp gốc."

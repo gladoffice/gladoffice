@@ -1237,6 +1237,7 @@ export default {
   'Record the presentation': 'Запись презентации',
   'Recorded: {time}, {size} in this presentation': 'Запись: {time}, {size} в презентации',
   'Record slide {n} again': 'Перезаписать слайд {n}',
+  'Camera|webcam': 'Камера',
   'Camera picture': 'Изображение с камеры',
   'Remove camera picture': 'Удалить изображение с камеры',
   'Times of the clicks': 'Время щелчков',

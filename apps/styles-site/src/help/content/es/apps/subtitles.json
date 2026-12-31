@@ -1,0 +1,101 @@
+{
+  "title": "Editor de subtítulos gratis para SRT, VTT, ASS y más | GladOffice",
+  "description": "Edita, sincroniza, revisa y convierte subtítulos en tu navegador. Abre SRT, WebVTT, ASS, SBV, TTML y LRC, vincula el vídeo y ajusta los tiempos. Sin subidas ni cuentas.",
+  "h1": "Edita y sincroniza subtítulos junto a su vídeo",
+  "lead": "Corrige el texto, desplaza o estira los tiempos, encuentra subtítulos demasiado rápidos o superpuestos y guarda el archivo en otro formato de subtítulos.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "Archivo nuevo",
+      "text": "`Untitled.srt`, vacío"
+    },
+    {
+      "label": "Forma de onda",
+      "text": "Para un vídeo o audio vinculado de hasta 6 horas; uno más largo se reproduce sin ella"
+    },
+    {
+      "label": "Velocidad de lectura",
+      "text": "Un subtítulo se marca por encima de 20 caracteres por segundo, u 11 en chino, japonés y coreano"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "Todos los subtítulos en una tabla",
+      "text": "Cada fila tiene el inicio, el fin, el texto, los caracteres por segundo y los posibles problemas. Edita el subtítulo seleccionado debajo de la tabla; añade, divide, combina o elimina subtítulos y ordénalos por tiempo. La división se hace donde está el cursor en el texto."
+    },
+    {
+      "glyph": "timer",
+      "title": "Desplaza, estira y sincroniza los tiempos",
+      "text": "El menú **Sincronización** tiene **Desplazar tiempos…**, **Cambiar velocidad…** para subtítulos creados para otra frecuencia de fotogramas y **Sincronizar con dos subtítulos…**, donde indicas cuándo deben empezar dos subtítulos y los demás los siguen. Aplícalo a todos los subtítulos, a los seleccionados o al seleccionado y todos los siguientes."
+    },
+    {
+      "glyph": "play",
+      "title": "Sincroniza con el vídeo",
+      "text": "Sincronización › **Vincular vídeo o audio…** reproduce tu archivo junto a los subtítulos, con el subtítulo actual sobre la imagen y una forma de onda en la que puedes arrastrar sus extremos. Las teclas `[` y `]` inician y terminan el subtítulo en el cabezal de reproducción. El vínculo dura hasta que cierras la pestaña, y el archivo de subtítulos no nombra el vídeo."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Encuentra problemas",
+      "text": "Se marcan los subtítulos que se superponen, no tienen texto, están en un orden equivocado, dejan apenas un parpadeo entre sí, van demasiado rápidos o tienen una línea demasiado larga. **Problema siguiente** salta de uno al siguiente."
+    },
+    {
+      "glyph": "replace",
+      "title": "Busca y reemplaza",
+      "text": "Reemplaza una palabra en todos los subtítulos, distinguiendo mayúsculas y minúsculas y con expresiones regulares. Las etiquetas de cursiva, color y posición no se tocan."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Convierte entre formatos de subtítulos",
+      "text": "Archivo › Guardar como escribe SRT, WebVTT, ASS, SSA, SBV, TTML o LRC. Antes de que elijas dónde guardar el archivo, la aplicación indica lo que el nuevo formato no puede conservar, como estilos, posiciones o nombres de hablantes."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistente de IA",
+      "text": "Con tu propio proveedor de IA conectado, el asistente puede corregir el texto, ajustar los tiempos de los subtítulos y repasar los problemas. Cada uno de sus cambios es un solo paso que puedes deshacer, y antes de eliminar más de la mitad de los subtítulos te pregunta."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Abrir archivos de subtítulos",
+      "paragraphs": [
+        "Los archivos que incumplen un poco las reglas también se abren: SRT sin números o sin líneas en blanco, puntos donde van comas, tiempos abreviados. Una línea cuyo tiempo no se puede leer se conserva en el archivo, y la aplicación indica cuántas hay.",
+        "Los subtítulos antiguos a menudo no están en UTF-8. La línea de estado muestra entonces la codificación, y puedes elegir otra mientras no hayas editado nada. Las codificaciones cirílicas, griegas, turcas, árabes, hebreas, tailandesas y centroeuropeas no se detectan, así que elígelas tú cuando las letras se vean mal."
+      ]
+    },
+    {
+      "h2": "Guardar y exportar",
+      "paragraphs": [
+        "Guardar cambia solo los subtítulos que has editado. Los estilos, las notas, los ajustes de cada subtítulo y las fuentes incrustadas permanecen en el archivo como estaban, en su propia codificación, y un archivo que no has editado se vuelve a escribir byte por byte.",
+        "Cuando Guardar fuera a perder algo, lo indica y continúa mediante Guardar como, para que el archivo que abriste no se reemplace por sorpresa. Un archivo en otro formato se escribe en UTF-8."
+      ]
+    },
+    {
+      "h2": "Con otras aplicaciones",
+      "paragraphs": [
+        "Para dibujar los subtítulos en la imagen de un vídeo, de modo que se vean en cualquier reproductor, guarda primero el archivo como SRT o WebVTT. Después abre el [editor de vídeo](apps/movie), importa ese archivo en su fila Subtítulos y exporta el vídeo. Su **Transcribir voz…** escribe subtítulos a partir de lo que se dice, que puedes exportar y corregir aquí. Para ver un archivo de subtítulos como texto sin formato, elige Archivo › Abrir con y selecciona [Código y texto](apps/text)."
+      ]
+    },
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "La aplicación no crea subtítulos a partir de la voz y no tiene un comando de traducción propio."
+        },
+        {
+          "text": "Los estilos y las posiciones de los archivos ASS se conservan y se muestran como códigos en el texto; la imagen junto a los subtítulos muestra solo las palabras."
+        },
+        {
+          "text": "Cambiar la velocidad no estira la temporización dentro de una línea, como el karaoke en ASS."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mis subtítulos llegan dos segundos tarde. ¿Cómo lo arreglo?",
+      "a": "Elige Sincronización › **Desplazar tiempos…**, escribe -2 segundos y aplícalo a todos los subtítulos. Si se van alejando cada vez más a medida que avanza la película, usa **Sincronizar con dos subtítulos…** con un subtítulo cerca del principio y otro cerca del final."
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}

@@ -1,0 +1,48 @@
+{
+  "title": "Tệp GLADSOUND: hiệu ứng âm thanh dạng công thức | GladOffice",
+  "description": "Tệp .gladsound mô tả hiệu ứng âm thanh bằng các lớp âm và tiếng ồn, không phải bản ghi. Xem bên trong có gì, sửa trong trình duyệt và lưu thành WAV hoặc MP3.",
+  "h1": "GLADSOUND",
+  "name": "Âm thanh GladOffice",
+  "lead": "GLADSOUND mô tả cách tạo ra một tiếng nhấp, tiếng vút hay tiếng chuông. Đó là một tệp văn bản ngắn, và GladOffice phát âm thanh từ đó.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.gladsound`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản JSON, một danh sách các lớp"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bên trong có gì",
+      "paragraphs": [
+        "Mỗi lớp nêu một công thức, như âm đơn, nhiễu, gảy dây, chuông hay va đập, cùng cao độ, mức âm và tốc độ tắt dần. Lớp có thể bắt đầu trễ hoặc lặp lại, mỗi lần nhỏ hơn. Tệp có thể ghi tiêu đề, tác giả và giấy phép.",
+        "Tệp không chứa bản ghi, tập lệnh hay địa chỉ nào, nên mở nó không chạy gì và không tải gì."
+      ]
+    },
+    {
+      "h2": "Sửa và sử dụng",
+      "paragraphs": [
+        "Ứng dụng Âm thanh hiển thị các lớp trong bảng **Lớp âm thanh**, nơi bạn đổi một giá trị và nghe kết quả. Khi bạn thêm đoạn khác, nhãn hoặc hiệu ứng mờ dần, tệp không còn chứa được nữa, và Lưu dưới dạng đề nghị lưu thành dự án hoặc tệp âm thanh.",
+        "Trong bản trình bày, **Từ tệp .gladsound…** ở cuối menu Âm thanh gán âm thanh đó cho trang chiếu hoặc hoạt ảnh."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Mở âm thanh cùng các lớp, lưu thành `.gladsound` và ghi ra WAV, FLAC, MP3, M4A hoặc Ogg Opus."
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

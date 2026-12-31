@@ -34,6 +34,9 @@
     },
     {
       "text": "Elk schrift en elke taal, gecodeerd als UTF-8."
+    },
+    {
+      "text": "De tekst van voetnoten en eindnoten, na het document, met `[1]` bij hun tekens."
     }
   ],
   "changes": [

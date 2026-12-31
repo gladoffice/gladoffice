@@ -23,7 +23,7 @@
     {
       "glyph": "scaling",
       "title": "Ubah ke ukuran apa pun",
-      "text": "Desain baru dibuka dalam ukuran A4 potret. Selama halaman masih kosong, Anda juga bisa memilih A4 lanskap, Persegi, atau **Lainnya**. Dengan File › Ubah ukuran desain, Anda dapat mengubah ukuran halaman, misalnya dari selebaran A4 menjadi postingan persegi. Setiap ukuran tercantum satu kali, dengan ukuran kertas di awal daftar dan pilihan orientasi Potret atau Lanskap. Penggaris menunjukkan ukuran sebenarnya dalam inci: lebar halaman A4 adalah 8,27 inci."
+      "text": "Desain baru dibuka dalam ukuran A4 potret, dan selama halamannya masih kosong, tersedia juga A4 lanskap, Persegi, dan **Lainnya**. File › Ubah ukuran desain mengubah halaman ke ukuran lain, misalnya selebaran A4 menjadi postingan persegi. **Skalakan konten agar pas** mempertahankan halaman sebagai satu gambar; pilihan lainnya menata ulang elemen untuk bentuk baru. Daftarnya menampilkan setiap ukuran satu kali, ukuran kertas lebih dulu, dengan sakelar Potret / Lanskap. Penggaris mengukur halaman dalam inci sebenarnya: lebar halaman A4 adalah 8,27 inci."
     },
     {
       "glyph": "table",
@@ -41,9 +41,19 @@
       "text": "Di bagian Pustaka pada panel Elemen, **Pustaka gambar** dan **Pustaka aset vektor SVG** menyisipkan gambar dan objek vektor yang dapat diedit. Panel ini juga memiliki set ikon yang dapat dicari serta kode QR untuk tautan atau teks. Tombol **Ganti** pada gambar menyarankan gambar dari pustaka."
     },
     {
+      "glyph": "images",
+      "title": "Halaman dari foto Anda",
+      "text": "**Foto ke halaman…** di panel Unggahan menata hingga 200 foto, satu sampai tiga per halaman, di atas latar belakang berwarna yang diambil dari foto-foto itu. Semuanya berjalan di perangkat Anda tanpa AI, dan setiap foto bisa dipindahkan atau dipangkas sesudahnya."
+    },
+    {
       "glyph": "chart-column",
       "title": "Bagan dan tabel",
-      "text": "Sisipkan bagan dan tabel, lalu ubah angka bagan dengan **Edit data**."
+      "text": "Sisipkan bagan, tabel, mindmap, dan flowchart, serta ubah angka bagan dengan **Edit data**. **Buat infografik** pada bilah alat tabel terpilih mengubahnya menjadi bagan, angka besar, lini masa, atau kartu. Pilihan yang ditawarkan hanya yang dapat memuat seluruh teks tabel, dan tidak memerlukan AI."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Mindmap dan flowchart",
+      "text": "Tab menambahkan simpul di bawah simpul terpilih dan Enter menambahkan simpul di sampingnya, lalu diagram menata dirinya sendiri. Seret simpul ke simpul lain untuk memindahkan seluruh cabangnya ke sana. **Ciutkan cabang** menyembunyikan isi di bawah simpul dan menunjukkan jumlah simpulnya; klik angka itu untuk membukanya. **Kerangka…** menampilkan diagram sebagai teks yang bisa diedit, juga menerima teks Mermaid `flowchart` dan `mindmap`, dan mencantumkan apa yang terpaksa ditinggalkan. **Salin sebagai Mermaid** menyalin diagram sebagai teks Mermaid."
     },
     {
       "glyph": "film",
@@ -74,6 +84,31 @@
       "glyph": "type",
       "title": "Font di setiap komputer",
       "text": "Daftar font berisi font GladOffice yang disajikan dari situs kami sendiri, serta font di perangkat Anda. Templat hanya memakai font GladOffice, sehingga desain terlihat sama di setiap komputer."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Selebaran lipat",
+      "text": "File › Ubah ukuran desain memiliki daftar **Lipatan**: lipat dua, lipat gulung (trifold), lipat Z, lipat gerbang, lipat akordeon, dan lipat silang. Kanvas menampilkan garis lipatan, area aman, dan nama tiap panel, dan **Pratinjau lipatan…** di menu halaman melipat lembarannya di layar. Untuk percetakan, PDF bisa dilengkapi **Bleed dan tanda potong**, dengan bleed 3 mm."
+    },
+    {
+      "glyph": "palette",
+      "title": "Logo dan warna Anda",
+      "text": "**Gunakan logo…** di panel Desain memberi templat warna logo Anda dan menempatkan logo di posisi nama merek pada templat. **Impor DESIGN.md…** mengambil warna dan font dari berkas desain."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Periksa desain",
+      "text": "**File › Periksa desain** menelusuri halaman untuk mencari teks yang terpotong, terlalu kecil, atau sulit dibaca, elemen yang hampir sejajar, gambar yang tertarik, dan teks placeholder yang tertinggal. Pemeriksaan berjalan di perangkat Anda dan tidak memerlukan AI."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asisten AI dan gambar buatan AI",
+      "text": "Setelah Anda menghubungkan penyedia AI sendiri, asisten bisa membuat dan mengubah desain, dan **Terjemahkan dokumen…** membuat salinan dalam bahasa lain. **Buat gambar…** menggambar dari deskripsi Anda dengan OpenAI, Google Gemini, atau OpenRouter, atau mengubah gambar di bingkai terpilih, yang kemudian ikut dikirim. Dialognya menyebut siapa penerimanya dan bahwa penyedia mengenakan biaya."
+    },
+    {
+      "glyph": "camera",
+      "title": "Foto hidup",
+      "text": "Pilih sebuah foto lalu **Foto hidup** agar foto bergerak berulang: air beriak, awan berarak, matahari bersinar, dan subjek utama tetap diam. Lukis di mana air dan langitnya, biarkan **Deteksi** mencarinya di perangkat Anda, atau gunakan **Pilih di editor gambar…** untuk menandainya dengan alat seleksi di sana. Gerakannya diputar dalam peragaan dan dalam video atau situs web yang diekspor, dan PowerPoint menerimanya sebagai video berulang; PNG, JPG, atau PDF memuat foto diamnya."
     }
   ],
   "sections": [

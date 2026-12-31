@@ -1,0 +1,79 @@
+{
+  "title": "Plik GLADIMAGE: warstwowy format obrazu GladOffice | GladOffice",
+  "description": "Plik .gladimage to obraz z warstwami z aplikacji Obraz GladOffice, który można śledzić w git. Zobacz, co ma w środku, otwórz go i zapisz jako PSD, PNG lub JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "Obraz warstwowy GladOffice",
+  "lead": "GLADIMAGE przechowuje obraz ze wszystkim, co aplikacja Obraz GladOffice potrafi edytować: warstwami, grupami, maskami, dopasowaniami, tekstem, kształtami i stylami.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.gladimage`, plik ZIP lub folder z tymi samymi plikami"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "Twórca",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Lista warstw w JSON i po jednym PNG na każdą warstwę i maskę"
+    },
+    {
+      "label": "Największy obraz",
+      "value": "8192 piksele na bok i 50 megapikseli"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "`image.json` z rozmiarem i warstwami od góry do dołu: nazwa, krycie, tryb mieszania, maska, blokada, tekst, kształt, styl i wartości dopasowań."
+        },
+        {
+          "text": "Folder `media` z pikselami każdej warstwy jako PNG, także tymi poza obszarem roboczym. Niezmieniona warstwa zachowuje swój plik."
+        },
+        {
+          "text": "Profil kolorów oraz tytuł i autorzy obrazu. Dane z aparatu z otwartego zdjęcia nie są zachowywane."
+        }
+      ]
+    },
+    {
+      "h2": "Przechowywanie w systemie git",
+      "paragraphs": [
+        "Zapisz jako oferuje **Folder obrazu warstwowego GladOffice (.gladimage)** tam, gdzie przeglądarka może zapisywać foldery: w Chrome, Edge i aplikacji komputerowej. Zapis obejmuje wtedy tylko zmienione warstwy, a porównanie w git wskazuje edytowaną warstwę."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otwiera i zapisuje pliki i foldery `.gladimage` oraz zapisuje obraz jako PSD, PNG, JPEG i w innych formatach graficznych."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Warstwy", "Otwiera się w", "Zastosowanie"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "Wszystko, co ma aplikacja Obraz",
+          "GladOffice",
+          "Obraz, który dalej edytujesz lub trzymasz w git"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": ["Tak", "Photoshop i wiele edytorów obrazów", "Przekazanie warstw innej osobie"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Brak", "Wszędzie", "Gotowy obraz"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

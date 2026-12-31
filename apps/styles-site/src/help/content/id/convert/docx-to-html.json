@@ -37,6 +37,9 @@
     },
     {
       "text": "Bahasa teks dalam `<html lang>`, serta arah kanan ke kiri untuk bahasa Arab atau Ibrani."
+    },
+    {
+      "text": "Catatan kaki dan catatan akhir sebagai daftar setelah teks, dengan tautan dua arah."
     }
   ],
   "changes": [
@@ -44,7 +47,7 @@
       "text": "Halaman berupa satu kolom panjang tanpa pemisah halaman, dan header serta footer tidak disertakan."
     },
     {
-      "text": "Penghapusan terlacak tidak disertakan dan komentar tidak ditampilkan."
+      "text": "Perubahan yang dilacak ditulis seakan-akan Anda sudah menerimanya. Komentar dan teks tersembunyi tidak disertakan."
     },
     {
       "text": "Font tertanam membuat berkas lebih besar daripada teks saja."

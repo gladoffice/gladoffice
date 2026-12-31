@@ -1,0 +1,101 @@
+{
+  "title": "Trình sửa phụ đề miễn phí SRT, VTT, ASS | GladOffice",
+  "description": "Sửa, căn thời gian, kiểm tra và chuyển đổi phụ đề ngay trong trình duyệt. Mở SRT, WebVTT, ASS, SBV, TTML, LRC, liên kết video và chỉnh thời gian. Không tải lên, không cần tài khoản.",
+  "h1": "Sửa và căn thời gian phụ đề bên cạnh video",
+  "lead": "Sửa nội dung, dịch hoặc co giãn thời gian, tìm các đoạn quá nhanh hoặc chồng lên nhau, rồi lưu tệp sang định dạng phụ đề khác.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "Tệp mới",
+      "text": "`Untitled.srt`, trống"
+    },
+    {
+      "label": "Dạng sóng",
+      "text": "Cho video hoặc âm thanh liên kết dài tối đa 6 giờ; tệp dài hơn vẫn phát nhưng không có dạng sóng"
+    },
+    {
+      "label": "Tốc độ đọc",
+      "text": "Đoạn bị đánh dấu khi vượt quá 20 ký tự mỗi giây, hoặc 11 với tiếng Trung, Nhật và Hàn"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "Mọi đoạn phụ đề trong một bảng",
+      "text": "Mỗi hàng có thời điểm bắt đầu, kết thúc, văn bản, số ký tự mỗi giây và vấn đề nếu có. Sửa đoạn đang chọn ở bên dưới bảng; thêm, tách, gộp hoặc xóa đoạn, và sắp xếp chúng theo thời gian. Thao tác tách cắt tại vị trí con trỏ trong văn bản."
+    },
+    {
+      "glyph": "timer",
+      "title": "Dịch, co giãn và đồng bộ thời gian",
+      "text": "Menu **Thời gian** có **Dịch thời gian…**, **Đổi tốc độ…** cho phụ đề làm theo tốc độ khung hình khác, và **Đồng bộ theo hai câu…**, trong đó bạn cho biết hai đoạn phải bắt đầu lúc nào và các đoạn còn lại theo đó. Áp dụng cho tất cả các đoạn, các đoạn đã chọn, hoặc đoạn đã chọn và mọi đoạn phía sau."
+    },
+    {
+      "glyph": "play",
+      "title": "Căn thời gian theo video",
+      "text": "Thời gian › **Liên kết video hoặc âm thanh…** phát tệp của bạn bên cạnh các đoạn, với đoạn hiện tại trên hình và một dạng sóng để bạn kéo hai đầu của đoạn. Phím `[` và `]` đặt điểm bắt đầu và kết thúc đoạn tại đầu phát. Liên kết tồn tại cho đến khi bạn đóng thẻ, và tệp phụ đề không ghi tên video."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Tìm vấn đề",
+      "text": "Các đoạn chồng nhau, không có văn bản, sai thứ tự, chỉ cách nhau một khoảng chớp nhoáng, chạy quá nhanh hoặc có dòng quá dài đều được đánh dấu. **Vấn đề tiếp theo** đi lần lượt từ vấn đề này sang vấn đề khác."
+    },
+    {
+      "glyph": "replace",
+      "title": "Tìm và thay thế",
+      "text": "Thay một từ trong mọi đoạn, có phân biệt chữ hoa thường và biểu thức chính quy. Thẻ cho chữ nghiêng, màu và vị trí được giữ nguyên."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Chuyển đổi giữa các định dạng phụ đề",
+      "text": "Tệp › Lưu dưới dạng ghi SRT, WebVTT, ASS, SSA, SBV, TTML hoặc LRC. Trước khi bạn chọn nơi lưu tệp, ứng dụng nêu những gì định dạng mới không chứa được, như kiểu, vị trí hoặc tên người nói."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Trợ lý AI",
+      "text": "Khi đã kết nối nhà cung cấp AI của riêng bạn, trợ lý có thể sửa nội dung, căn lại thời gian các đoạn và xử lý các vấn đề. Mỗi chỉnh sửa của trợ lý là một bước hoàn tác, và việc xóa hơn một nửa số đoạn sẽ hỏi bạn trước."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mở tệp phụ đề",
+      "paragraphs": [
+        "Tệp vi phạm quy tắc đôi chút vẫn mở được: SRT thiếu số thứ tự hoặc dòng trống, dấu chấm ở chỗ cần dấu phẩy, thời gian viết tắt. Dòng có thời gian không đọc được vẫn nằm trong tệp, và ứng dụng cho biết có bao nhiêu dòng như vậy.",
+        "Phụ đề cũ thường không dùng UTF-8. Khi đó dòng trạng thái hiển thị bảng mã, và bạn có thể chọn bảng mã khác miễn là chưa sửa gì. Các bảng mã Cyrillic, Hy Lạp, Thổ Nhĩ Kỳ, Ả Rập, Do Thái, Thái và Trung Âu không được tự nhận diện, nên hãy tự chọn khi chữ trông sai."
+      ]
+    },
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "Lưu chỉ thay đổi những đoạn bạn đã sửa. Kiểu, ghi chú, thiết lập đoạn và phông nhúng vẫn nằm trong tệp như cũ, với bảng mã riêng của tệp, còn tệp bạn không sửa được ghi lại y nguyên từng byte.",
+        "Khi lệnh Lưu sẽ làm mất thứ gì đó, ứng dụng nói rõ và chuyển tiếp qua Lưu dưới dạng, để tệp bạn đã mở không bị thay thế ngoài ý muốn. Tệp ở định dạng khác được ghi bằng UTF-8."
+      ]
+    },
+    {
+      "h2": "Dùng với ứng dụng khác",
+      "paragraphs": [
+        "Để vẽ phụ đề vào hình của video, sao cho mọi trình phát đều hiển thị, trước tiên hãy lưu tệp thành SRT hoặc WebVTT. Sau đó mở [trình sửa Video](apps/movie), nhập tệp đó vào hàng Phụ đề rồi xuất video. Lệnh **Chép lời nói…** ở đó viết phụ đề từ lời nói, và bạn có thể xuất ra rồi sửa tại đây. Để xem tệp phụ đề dưới dạng văn bản thuần, chọn Tệp › Mở bằng rồi chọn [Mã và văn bản](apps/text)."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Ứng dụng không tự viết phụ đề từ lời nói và không có lệnh dịch riêng."
+        },
+        {
+          "text": "Kiểu và vị trí trong tệp ASS được giữ và hiển thị dưới dạng mã trong văn bản; hình bên cạnh các đoạn chỉ hiện chữ."
+        },
+        {
+          "text": "Đổi tốc độ không co giãn thời gian bên trong một dòng, chẳng hạn karaoke trong ASS."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Phụ đề của tôi đến chậm hai giây. Sửa thế nào?",
+      "a": "Chọn Thời gian › **Dịch thời gian…**, nhập -2 giây rồi áp dụng cho tất cả các đoạn. Nếu phim càng về sau phụ đề càng lệch, hãy dùng **Đồng bộ theo hai câu…** với một đoạn gần đầu và một đoạn gần cuối."
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}

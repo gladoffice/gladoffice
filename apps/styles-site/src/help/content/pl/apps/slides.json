@@ -37,22 +37,22 @@
     {
       "glyph": "pen-tool",
       "title": "Pióro, laser i pusty ekran",
-      "text": "Podczas pokazu rysuj piórem po slajdzie, wskazuj wskaźnikiem laserowym lub wygaszaj ekran klawiszem B lub W. Możesz też ćwiczyć chronometraż i tworzyć pokazy niestandardowe."
+      "text": "Podczas pokazu rysuj piórem lub zakreślaczem po slajdzie, wskazuj wskaźnikiem laserowym lub wygaszaj ekran klawiszem B lub W. Na koniec aplikacja pyta, czy zachować odręczne zapiski na slajdach. Możesz też ćwiczyć chronometraż i tworzyć pokazy niestandardowe."
     },
     {
       "glyph": "sparkles",
       "title": "Animacje, przejścia i Przekształcanie",
-      "text": "Dodawaj animacje wejścia, wyróżnienia, wyjścia i ścieżki ruchu, przejścia stron oraz Przekształcanie, które przenosi pasujące obiekty z jednego slajdu na następny."
+      "text": "Dodawaj animacje wejścia, wyróżnienia, wyjścia i ścieżki ruchu, przejścia stron oraz Przekształcanie, które przenosi pasujące obiekty z jednego slajdu na następny. Włącz **Oś czasu** w panelu Animuj, aby zamiast tego zsynchronizować slajd z zegarem: pokaz odtwarza się do każdego punktu pauzy i czeka tam na twoje kliknięcie."
     },
     {
       "glyph": "table",
       "title": "Tabele, wykresy, SmartArt i równania",
-      "text": "Wstawiaj tabele i wykresy, diagramy SmartArt, np. Proces podstawowy i Schemat organizacyjny, oraz równania wpisane w LaTeX."
+      "text": "Wstawiaj tabele i wykresy, diagramy SmartArt, np. Proces podstawowy i Schemat organizacyjny, mapy myśli, schematy blokowe oraz równania wpisane w LaTeX. Przycisk **Utwórz infografikę** zaznaczonej tabeli wstawia w jej miejsce wykres, duże liczby, oś czasu lub karty, bez AI. Mapa myśli lub schemat blokowy mogą też powstać z tekstu Mermaid wklejonego w ich **Konspekt…**."
     },
     {
       "glyph": "layout-template",
       "title": "Wzorzec slajdów i układy",
-      "text": "Przycisk **Wzorzec slajdów** na pasku stanu pokazuje wzorzec i jego układy zamiast slajdów. Po zamknięciu wzorca slajdy odzwierciedlają zmiany. Polecenie Zapisz jako szablon zachowuje wygląd prezentacji w sekcji Moje szablony."
+      "text": "Przycisk **Wzorzec slajdów** na pasku stanu pokazuje wzorzec i jego układy zamiast slajdów. Po zamknięciu wzorca slajdy odzwierciedlają zmiany. Polecenie Zapisz jako szablon zachowuje wygląd prezentacji w sekcji Moje szablony. W prezentacji utworzonej z szablonu menu **Układ** zaczyna się od pozycji **Proponowane**: do czterech stron szablonu, na których mieści się wszystko ze slajdu, pokazanych z twoją zawartością."
     },
     {
       "glyph": "film",
@@ -75,6 +75,11 @@
       "text": "Dodawaj komentarze do slajdów oraz wyszukuj i zamieniaj tekst w prezentacji. Na pasku narzędzi obrazu polecenie **Usuń tło** zawiera opcję Usuń jednym kliknięciem, która wykrywa obiekt za pomocą U²-Net, modelu AI działającego na urządzeniu (około 5 lub 7 MB pobieranych raz z witryny GladOffice). **Edytuj obraz** otwiera [aplikację Obraz](apps/image) nad slajdem."
     },
     {
+      "glyph": "images",
+      "title": "Slajdy z twoich zdjęć",
+      "text": "Wybierz **Zdjęcia na strony…** w panelu Przesłane i wskaż zdjęcia. Stają się slajdami w podanej kolejności, każde zdjęcie tak duże, jak się zmieści, z kolorami ze zdjęć w tle. Nic nie jest nigdzie wysyłane."
+    },
+    {
       "glyph": "shield-check",
       "title": "Sprawdzanie i usuwanie ukrytych danych",
       "text": "**Plik › Inspekcja dokumentu…** pokazuje, co oprócz slajdów zawiera plik programu PowerPoint: dane autora i inne właściwości, komentarze, ukryte slajdy, notatki prelegenta, niestandardowy kod XML i informacje o lokalizacji zapisane w zdjęciach. Przed wysłaniem prezentacji zaznacz elementy do usunięcia i kliknij Usuń. Ukryty slajd zostanie usunięty tylko wtedy, gdy go zaznaczysz."
@@ -83,6 +88,26 @@
       "glyph": "image-off",
       "title": "Podlinkowane obrazy nie są wczytywane",
       "text": "Otwarcie prezentacji niczego nie pobiera z innych witryn, nawet obrazów i filmów wskazanych tylko linkami."
+    },
+    {
+      "glyph": "mic",
+      "title": "Nagraj swoje wystąpienie",
+      "text": "Prezentuj › **Nagraj…** nagrywa twój głos podczas prezentacji, a także obraz z kamery, jeśli zaznaczysz **Kamera**. Nagranie jest przechowywane w prezentacji: można je odtworzyć, nagrać ponownie jeden slajd, wyeksportować jako wideo lub otworzyć jako wideo do edycji. Po zapisaniu jako `.pptx` staje się narracją PowerPoint z chronometrażem slajdów."
+    },
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Telefon jako pilot",
+      "text": "W aplikacji komputerowej **Telefon jako pilot** w widoku prezentera pokazuje kod QR. Telefon w tej samej sieci przełącza wtedy slajdy, pokazuje slajd i twoje notatki oraz wskazuje palcem jak laserem. Połączenie nie jest szyfrowane: każdy, kto może obserwować sieć, zobaczy slajdy i notatki, więc korzystaj tylko z zaufanej sieci."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Sprawdzanie projektu i dostępności",
+      "text": "**Plik › Sprawdź projekt** wymienia tekst, który się nie mieści, słaby kontrast, nierówne odstępy i puste ramki na obrazy; wiele uwag ma przycisk **Napraw**. **Plik › Sprawdź dostępność** szuka slajdów bez tytułu, obrazów bez tekstu alternatywnego i tekstu czytanego w złej kolejności. Naciśnij uwagę, aby do niej przejść."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asystent AI i tłumaczenie",
+      "text": "Po podłączeniu własnego dostawcy AI asystent szkicuje i edytuje slajdy, a **Przetłumacz dokument…** tworzy kopię prezentacji w innym języku, z układem, notatkami i wykresami. **Wygeneruj obraz…** w panelu Elementy prosi OpenAI, Google Gemini lub OpenRouter o obraz; dostawca otrzymuje twój opis i pobiera za to opłatę."
     }
   ],
   "sections": [
@@ -98,7 +123,10 @@
       "paragraphs": [
         "Nowa prezentacja zapisuje się jako `.glad`, format GladOffice zachowujący wszystko, co potrafi edytor. Prezentacja otwarta z PowerPoint zapisuje się jako PowerPoint. Zawsze możesz wyeksportować drugi format: PowerPoint przez Plik › Eksportuj projekt lub **Plik projektu** dla `.glad`.",
         "Niektóre funkcje istnieją tylko w `.glad`, np. grubości czcionek inne niż zwykła i pogrubiona oraz animacja maszyny do pisania, która w PowerPoint staje się ścieraniem. Eksport informuje, ilu elementów nie mógł zapisać.",
-        "Eksport MP4 ma dźwięk AAC, także w przeglądarkach bez własnego kodera AAC, takich jak Firefox."
+        "Eksport MP4 ma dźwięk AAC, także w przeglądarkach bez własnego kodera AAC, takich jak Firefox.",
+        "Gdy zapisujesz kopię lub eksportujesz prezentację, której czcionek nie ma na tym komputerze, komunikat wymienia je i podobne czcionki, którymi są wyświetlane. Plik zachowuje oryginalne nazwy czcionek.",
+        "Niektórych animacji nie da się w PowerPoint uruchamiać kliknięciami, np. takiej, która trwa przez punkt pauzy. Eksport wymienia te slajdy i proponuje zapisać je **Jako klipy wideo**: wyglądają poprawnie, ale w PowerPoint nie można na nich niczego edytować.",
+        "Obraz z **Animowanym zdjęciem** trafia do eksportu PowerPoint jako zapętlone wideo, które startuje razem ze slajdem. Pozostaje nieruchomym zdjęciem, gdy jest obrócony, półprzezroczysty, zaokrąglony, zamaskowany lub ma efekty, gdy przeglądarka nie może zakodować wideo H.264 oraz gdy zapisujesz do otwartego pliku PowerPoint."
       ]
     }
   ],

@@ -1,0 +1,60 @@
+{
+  "title": "MSCZ-bestand: MuseScore openen zonder MuseScore | GladOffice",
+  "description": "Een .mscz-bestand is een partituur uit MuseScore. Bekijk de inhoud, open het in je browser, speel en bewerk de noten en zet om naar MusicXML, MIDI, PDF of MP3.",
+  "h1": "MSCZ",
+  "name": "MuseScore-partituur",
+  "lead": "MSCZ is het bestandsformaat van het notatieprogramma MuseScore. Het bevat de genoteerde partituur met haar opmaak, gecomprimeerd in één bestand.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.mscz`; de niet-gecomprimeerde partituur erin is `.mscx`"
+    },
+    { "label": "Gemaakt door", "value": "MuseScore" },
+    {
+      "label": "Bestandstype",
+      "value": "Een ZIP-archief met de partituur als XML"
+    },
+    {
+      "label": "GladOffice leest",
+      "value": "Bestanden van MuseScore 3 en 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat erin zit",
+      "paragraphs": [
+        "Het archief bevat de partituur als een `.mscx`-bestand in XML, met de paginastijl en vaak een klein voorbeeldplaatje. De partituur somt de partijen, notenbalken en maten op, en voor elke maat de noten van elke stem."
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice het leest",
+      "list": [
+        {
+          "text": "Noten, stemmen, antimetrische figuren, overbindingen, legatobogen, voorslagen, versieringen, dynamiek, pedaaltekens en octaaflijnen, tempoaanduidingen, akkoordsymbolen, liedteksten, herhalingen, eindes en sprongen komen mee."
+        },
+        {
+          "text": "De paginaopmaak niet: de app maakt de partituur opnieuw op. Glissandolijnen en teksten in kaders, behalve de titel en de auteurs, worden weggelaten en in het **Conversierapport** genoemd."
+        },
+        {
+          "text": "Wat op de pagina verborgen is, wordt weggelaten, maar een verborgen tempo of dynamiek klinkt nog wel."
+        },
+        {
+          "text": "Een bestand ouder dan MuseScore 3 wordt geweigerd. Open het in een nieuwere MuseScore en sla het opnieuw op."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Opent de partituur als een nieuw muziekstuk om af te spelen en te bewerken en exporteert MusicXML, MIDI, ABC, audio of een PDF-partituur."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een partituur als MSCZ opslaan?",
+      "a": "Nee. GladOffice kan MuseScore-bestanden alleen lezen. Exporteer MusicXML en open dat in MuseScore."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

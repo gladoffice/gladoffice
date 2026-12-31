@@ -37,6 +37,9 @@
     },
     {
       "text": "Phương trình hiển thị riêng thành LaTeX giữa dấu `$$`."
+    },
+    {
+      "text": "Cước chú và chú thích cuối, viết dạng `[^1]`, nội dung nằm ở cuối."
     }
   ],
   "changes": [

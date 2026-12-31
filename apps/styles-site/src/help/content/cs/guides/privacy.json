@@ -12,7 +12,7 @@
           "text": "Vlastní soubory: aplikace z gladoffice.com a písma, šablony, obrázky a hudba z knihoven na vlastních webech služby GladOffice pod doménou gladoffice.com. Každý soubor se stáhne při prvním použití."
         },
         {
-          "text": "Převaděč dokumentů, data pro rozpoznávání textu, modely pro odstraňování pozadí a objektů a hlasy pro převod textu na řeč se z vlastního webu GladOffice stahují při prvním použití. Nestahují se, pokud je už obsahuje plná webová aplikace nebo počítačová aplikace."
+          "text": "Převaděč dokumentů, data pro rozpoznávání textu, modely pro odstraňování pozadí a objektů, zvětšování, odšumění a rozpoznávání řeči a hlasy pro převod textu na řeč se z vlastního webu GladOffice stahují při prvním použití. Nestahují se, pokud je už obsahuje plná webová aplikace nebo počítačová aplikace. To, na čem pracují, zůstává ve vašem zařízení."
         },
         {
           "text": "S vaším poskytovatelem AI aplikace komunikuje jen způsobem popsaným v průvodci [Nastavení AI](guides/ai)."
@@ -34,6 +34,15 @@
         },
         {
           "text": "Když použijete místního agenta nebo zkopírovaný pokyn, váš agent nebo nástroj AI komunikuje se svým poskytovatelem podle podmínek tohoto poskytovatele. GladOffice tuto komunikaci nevidí."
+        },
+        {
+          "text": "Když soubor v GladOffice otevřel jiný web, poté co jste to odsouhlasili na stránce, která web pojmenuje, Uložit pošle upravený soubor zpět na tento web. Předává se mezi dvěma stránkami vašeho prohlížeče a GladOffice nemá mezi nimi žádný server."
+        },
+        {
+          "text": "**Ovládání telefonem** při promítání v počítačové aplikaci posílá snímky a vaše poznámky do telefonu přes vaši vlastní síť, bez šifrování, dokud nezavřete jeho panel nebo neukončíte promítání. Používejte ho jen v síti, které důvěřujete."
+        },
+        {
+          "text": "Kamera, mikrofon a obrazovka se čtou jen během nahrávání nebo diktování, poté co se vás zeptal prohlížeč nebo systém. Nahrávka jde do vašeho dokumentu a nikam jinam. Z diktovaného se vkládají jen slova; zvuk se neuchovává."
         }
       ]
     },

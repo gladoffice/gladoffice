@@ -17,6 +17,9 @@
         },
         {
           "text": "Seznamy písem bez výzvy zobrazují běžná písma vašeho zařízení. V Chrome a Edge volba **Zobrazit všechna písma na tomto zařízení** jednou požádá o přístup ke všem nainstalovaným písmům."
+        },
+        {
+          "text": "Když takový soubor exportujete jako PDF, obrázek nebo webovou stránku, GladOffice vyjmenuje písma, která nahradí, a před pokračováním se zeptá. U každého otevřeného dokumentu se ptá jednou. Soubory Word, Excel a PowerPoint názvy písem uchovávají, takže při jejich ukládání se na nic neptá."
         }
       ]
     },

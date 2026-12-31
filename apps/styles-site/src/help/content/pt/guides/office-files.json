@@ -17,6 +17,9 @@
         },
         {
           "text": "As listas de fontes mostram as fontes comuns do seu dispositivo sem pedir permissão. Em Chrome e Edge, a opção **Mostrar todas as fontes deste dispositivo** na lista pede acesso a todas as fontes instaladas uma única vez."
+        },
+        {
+          "text": "Quando você exporta um arquivo desses como PDF, imagem ou página web, o GladOffice informa as fontes que vai substituir e pergunta antes de continuar. Ele pergunta uma vez por documento aberto. Arquivos do Word, Excel e PowerPoint mantêm os nomes das fontes, então salvá-los não gera pergunta."
         }
       ]
     },

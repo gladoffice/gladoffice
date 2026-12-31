@@ -23,7 +23,7 @@
     {
       "glyph": "scaling",
       "title": "Ridimensiona come vuoi",
-      "text": "Un nuovo design si apre in formato A4 verticale; finché la pagina è vuota, puoi anche scegliere A4 orizzontale, Quadrato o **Altro**. Con File › Ridimensiona design puoi cambiare il formato della pagina, ad esempio trasformare un volantino A4 in un post quadrato. Ogni formato compare una sola volta nell’elenco, che mostra per primi i formati carta e offre un selettore Verticale / Orizzontale. I righelli indicano le dimensioni reali della pagina in pollici: una pagina A4 è larga 8,27 pollici."
+      "text": "Un nuovo design si apre in formato A4 verticale; finché la pagina è vuota, puoi anche scegliere A4 orizzontale, Quadrato o **Altro**. Con File › Ridimensiona design puoi cambiare il formato della pagina, ad esempio trasformare un volantino A4 in un post quadrato. **Ridimensiona il contenuto** mantiene la pagina come un unico disegno; l’altra opzione ridispone gli elementi per la nuova forma. Ogni formato compare una sola volta nell’elenco, che mostra per primi i formati carta e offre un selettore Verticale / Orizzontale. I righelli indicano le dimensioni reali della pagina in pollici: una pagina A4 è larga 8,27 pollici."
     },
     {
       "glyph": "table",
@@ -41,9 +41,19 @@
       "text": "Nella sezione Librerie del pannello Elementi, la **Libreria di immagini** e la **Libreria di risorse vettoriali SVG** inseriscono immagini e disegni modificabili. Nel pannello puoi anche cercare tra i set di icone o generare un codice QR per un collegamento o un testo. Il comando **Sostituisci** di un’immagine suggerisce immagini dalla libreria."
     },
     {
+      "glyph": "images",
+      "title": "Pagine dalle tue foto",
+      "text": "**Da foto a pagine…** nel pannello Caricamenti impagina fino a 200 foto, da una a tre per pagina, su uno sfondo con colori ricavati dalle foto stesse. Funziona sul tuo dispositivo senza AI e in seguito puoi spostare o ritagliare ogni foto."
+    },
+    {
       "glyph": "chart-column",
       "title": "Grafici e tabelle",
-      "text": "Inserisci grafici e tabelle e cambia i numeri di un grafico con **Modifica dati**."
+      "text": "Inserisci grafici, tabelle, mappe mentali e diagrammi di flusso e cambia i numeri di un grafico con **Modifica dati**. **Crea un’infografica**, nella barra degli strumenti di una tabella selezionata, la trasforma in un grafico, in grandi cifre, in una linea del tempo o in schede. Propone solo ciò che può contenere tutto il testo della tabella e non richiede AI."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Mappe mentali e diagrammi di flusso",
+      "text": "Tab aggiunge un nodo sotto quello selezionato e Invio uno accanto, e il diagramma si dispone da sé. Trascina un nodo su un altro per spostarvi l’intero ramo. **Comprimi ramo** nasconde ciò che sta sotto un nodo e mostra di quanti nodi si tratta; fai clic sul numero per riaprirlo. **Struttura…** presenta il diagramma come testo modificabile, accetta anche testo Mermaid `flowchart` e `mindmap` ed elenca ciò che ha dovuto omettere. **Copia come Mermaid** copia il diagramma come testo Mermaid."
     },
     {
       "glyph": "film",
@@ -74,6 +84,31 @@
       "glyph": "type",
       "title": "Caratteri su ogni computer",
       "text": "L'elenco include i caratteri GladOffice, distribuiti dal nostro sito, e quelli del dispositivo. I modelli usano solo caratteri GladOffice, così un progetto ha lo stesso aspetto su ogni computer."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Pieghevoli",
+      "text": "File › Ridimensiona design include l’elenco **Piega**: piega a metà, a portafoglio (tre ante), a Z, a finestra, a fisarmonica e a croce. L’area di lavoro mostra le linee di piega, un’area sicura e il nome di ogni anta, e **Anteprima piegatura…** nel menu della pagina piega il foglio sullo schermo. Per la tipografia, un PDF può avere **Abbondanza e segni di taglio**, con 3 mm di abbondanza."
+    },
+    {
+      "glyph": "palette",
+      "title": "Il tuo logo e i tuoi colori",
+      "text": "**Usa un logo…** nel pannello Design dà a un modello i colori del tuo logo e inserisce il logo dove il modello mostra un nome di marca. **Importa DESIGN.md…** prende colori e caratteri da un file di design."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Controlla design",
+      "text": "**File › Controlla design** esamina le pagine alla ricerca di testo tagliato, troppo piccolo o difficile da leggere, elementi quasi allineati, immagini deformate e testo segnaposto rimasto. Funziona sul tuo dispositivo e non richiede AI."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistente AI e immagini generate",
+      "text": "Quando colleghi il tuo fornitore di AI, l’assistente può creare e modificare un design, e **Traduci documento…** ne crea una copia in un’altra lingua. **Genera un’immagine…** disegna un’immagine dalla tua descrizione con OpenAI, Google Gemini o OpenRouter, oppure modifica l’immagine nella cornice selezionata, che in questo caso viene inviata anch’essa. La finestra di dialogo indica chi riceve i dati e avverte che il fornitore addebita il servizio."
+    },
+    {
+      "glyph": "camera",
+      "title": "Foto animata",
+      "text": "Seleziona una foto e scegli **Foto animata** per farla muovere in ciclo: l’acqua si increspa, le nuvole scorrono, il sole brilla e il soggetto principale resta fermo. Dipingi dove si trovano l’acqua e il cielo, lascia che **Rileva** li cerchi sul tuo dispositivo oppure usa **Seleziona nell’editor di immagini…** per indicarli con i suoi strumenti di selezione. Il movimento si vede nella presentazione e in un video o sito web esportato, e PowerPoint lo riceve come video in ciclo; un PNG, JPG o PDF contiene la foto ferma."
     }
   ],
   "sections": [

@@ -44,7 +44,7 @@
       "text": "LibreOffice lee primero el DOC, por lo que los campos antiguos, objetos de dibujo o distribuciones poco habituales pueden verse algo distintos de Word."
     },
     {
-      "text": "Las fuentes que no están en tu dispositivo se dibujan con una similar y la aplicación indica sus nombres después de exportar."
+      "text": "Las fuentes que no están en tu dispositivo se dibujan con una similar y la aplicación indica sus nombres antes de escribir el PDF."
     },
     {
       "text": "Cada página lleva una imagen de 192 ppp bajo su texto, por lo que el PDF puede ser mayor que uno creado con Word."

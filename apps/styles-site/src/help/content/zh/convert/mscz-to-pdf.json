@@ -1,0 +1,42 @@
+{
+  "title": "免费将MSCZ转为PDF乐谱，无需上传 | GladOffice",
+  "description": "无需MuseScore即可打印MuseScore的.mscz乐谱或存为PDF。免费，在浏览器中运行，无需上传。A4或Letter页面，音符清晰并带页码。",
+  "h1": "将MSCZ转为PDF",
+  "lead": "在没有MuseScore的电脑上，把MuseScore乐谱变成可打印或在平板上阅读的页面。",
+  "app": "music",
+  "why": {
+    "h2": "为什么要将MSCZ转为PDF",
+    "text": "只想照谱演奏的乐手不需要打谱软件：PDF到处都能打开，打印效果与所见一致。"
+  },
+  "steps": [
+    {
+      "title": "打开MuseScore文件",
+      "text": "点击本页的**打开音乐与乐谱**，然后选择文件 › 打开…并选取`.mscz`文件。**转换报告**列出应用无法接收的内容。"
+    },
+    {
+      "title": "检查标题",
+      "text": "在**乐曲设置**中检查标题和作曲者。在“文件 › 导出”中勾选或取消**乐谱导出包含伴奏**。"
+    },
+    {
+      "title": "导出PDF",
+      "text": "选择文件 › 导出 › PDF乐谱…。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "音符、记号、和弦符号和歌词，以线条和文字绘制，放大后依然清晰。"
+    },
+    {
+      "text": "首页顶部的标题和作曲者。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "乐谱重新排版，因此谱行和页面的断开位置与MuseScore中不同。"
+    },
+    {
+      "text": "图片、框内文字和在MuseScore中选用的字体不会带过来。"
+    }
+  ],
+  "related": ["convert/mscz-to-musicxml", "convert/mid-to-pdf", "formats/mscz", "apps/music"]
+}

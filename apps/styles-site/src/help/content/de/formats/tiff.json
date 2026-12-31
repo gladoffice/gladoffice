@@ -55,7 +55,7 @@
     {
       "h2": "Was die App Bild mit TIFF macht",
       "paragraphs": [
-        "Die App Bild liest TIFF mit einem eigenen Leser, der beim ersten Öffnen von GladOffices Website geladen wird. Deshalb öffnet TIFF in jedem Browser, komprimiert oder nicht. Bei mehreren Seiten wird nur die größte geöffnet; die anderen nicht. Der Editor arbeitet mit 8 Bit pro Kanal.",
+        "Die App Bild liest TIFF mit einem eigenen Leser, der beim ersten Öffnen von GladOffices Website geladen wird. Deshalb öffnet TIFF in jedem Browser, komprimiert oder nicht. Bei mehreren Seiten wird nur die größte geöffnet; die anderen nicht. Auf dem Bildschirm und beim Malen arbeitet sie mit 8 Bit pro Kanal.",
         "Beim Speichern als TIFF entsteht ein RGBA-Bild mit Transparenz. Es bleibt unkomprimiert, sofern Sie unter „Speichern unter“ bei **Komprimierung** nicht LZW oder Deflate wählen. Unkomprimiert bleibt jedes Pixel erhalten, die Dateien sind aber groß: Ein Bild mit 4000 × 3000 px benötigt etwa 48 MB. LZW und Deflate sind ebenfalls verlustfrei und deutlich kleiner."
       ]
     }
@@ -90,7 +90,7 @@
     },
     {
       "q": "Bewahrt die App Bild 16-Bit- oder CMYK-TIFFs?",
-      "a": "Nein. Sie arbeitet in RGB mit 8 Bit pro Kanal. Eine 16-Bit- oder CMYK-TIFF wird daher beim Öffnen umgewandelt und als 8-Bit-RGB gespeichert."
+      "a": "Eine 16-Bit-TIFF wird mit 16 Bit gespeichert, wenn Sie nur Einstellungsebenen für Helligkeit/Kontrast, Tonwertkorrektur, Gradationskurven, Farben umkehren oder Temperatur und Tönung ändern. Jede andere Bearbeitung ergibt 8 Bit. Eine CMYK-TIFF wird beim Öffnen in RGB umgewandelt."
     },
     {
       "q": "Kann ich TIFF-Dateien direkt von meinem Computer öffnen?",

@@ -1,0 +1,85 @@
+{
+  "title": "Archivo de subtítulos ASS: qué es y cómo editarlo | GladOffice",
+  "description": "Un .ass contiene subtítulos con fuentes, colores, posiciones y karaoke. Mira qué hay dentro, edita texto y tiempos en tu navegador y conviértelo a SRT o VTT.",
+  "h1": "ASS",
+  "name": "Subtítulos Advanced SubStation Alpha",
+  "lead": "ASS es un formato de subtítulos con estilos: cada línea puede tener su propia fuente, color, lugar en la imagen y efecto. Es habitual en el anime y el karaoke.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.ass`; la versión antigua es `.ssa`"
+    },
+    {
+      "label": "Creado por",
+      "value": "SubStation Alpha y después Aegisub, editores de subtítulos para Windows"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto sin formato en secciones"
+    },
+    {
+      "label": "Unidad de tiempo",
+      "value": "Una centésima de segundo"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué contiene",
+      "paragraphs": [
+        "`[Script Info]` contiene el título y el tamaño de la imagen para la que están pensadas las posiciones. `[V4+ Styles]` define los estilos con sus fuentes, colores y márgenes. `[Events]` tiene una línea `Dialogue:` por cada subtítulo, con sus tiempos, su estilo y su texto; las líneas `Comment:` no se muestran.",
+        "Los códigos entre llaves cambian una parte de la línea: `{\\i1}` empieza la cursiva, `{\\an8}` lleva la línea arriba y `{\\k50}` marca el tiempo de una sílaba para el karaoke. `\\N` salta de línea. Las fuentes pueden ir incrustadas en el archivo."
+      ]
+    },
+    {
+      "h2": "Qué hace la aplicación Subtítulos con ASS",
+      "list": [
+        {
+          "text": "Edita el texto y los tiempos. Los códigos quedan a la vista en el texto."
+        },
+        {
+          "text": "Conserva los estilos, los comentarios y las fuentes incrustadas tal como están en el archivo. Un subtítulo nuevo toma el estilo del anterior."
+        },
+        {
+          "text": "Busca superposiciones solo dentro de un mismo estilo, porque los rótulos y los diálogos suelen mostrarse a la vez."
+        },
+        {
+          "text": "Guarda como SRT, WebVTT y los demás formatos con cursiva, negrita y subrayado. Antes de guardar, indica que se perderán los estilos, las posiciones y los efectos."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Edita las líneas y los tiempos y los convierte a SRT, WebVTT, SBV, TTML o LRC."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Estilo", "Posición", "Lo leen"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": [
+          "Fuentes, colores, efectos",
+          "En cualquier lugar",
+          "Reproductores de escritorio como VLC y mpv"
+        ]
+      },
+      {
+        "label": "SRT",
+        "cells": ["Etiquetas básicas en muchos reproductores", "Ninguna", "Casi todo"]
+      },
+      {
+        "label": "WebVTT",
+        "cells": ["Clases y CSS", "Ajustes de cada subtítulo", "Navegadores web"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿Puede GladOffice mostrar las fuentes y los colores de un archivo ASS?",
+      "a": "No. La aplicación Subtítulos muestra los códigos en el texto y las palabras sin formato sobre la imagen. Un reproductor como VLC o mpv dibuja los estilos, y GladOffice los conserva para él al guardar."
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

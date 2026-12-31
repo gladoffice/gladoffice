@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "Eksport PDF, imej, halaman web dan e-buku",
-      "text": "Fail › Eksport PDF menghasilkan PDF dengan teks yang boleh dipilih dan penanda buku bagi setiap tajuk. Eksport Halaman sebagai Imej… menghasilkan satu PNG bagi setiap halaman. Fail › Eksport menghasilkan halaman HTML, folder laman web atau buku EPUB."
+      "text": "Fail › Eksport PDF menulis PDF dengan teks sebenar yang boleh dipilih, penanda buku bagi setiap tajuk, serta tag, bahasa dan teks alternatif yang diperlukan oleh pembaca skrin. Eksport Halaman sebagai Imej… menulis satu PNG bagi setiap halaman, dan Fail › Eksport menghasilkan halaman HTML, folder laman web atau buku EPUB dengan notanya. Perubahan yang dijejak ditulis seolah-olah anda telah menerimanya; komen tidak disertakan dalam halaman web dan buku."
     },
     {
       "glyph": "message-square-text",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Jadual, imej, bentuk dan persamaan",
-      "text": "Tab **Sisipkan** menambah jadual, imej, carta, bentuk, WordArt, kotak teks, huruf awal besar, halaman muka depan, simbol, pautan, penanda buku dan rujukan silang, serta lukisan atau ikon daripada pustaka **Aset SVG**. Persamaan ditaip dalam LaTeX dan dipaparkan dengan Cambria Math jika tersedia pada peranti anda. Jika tidak, GladOffice menyediakan fon matematik STIX Two Math."
+      "text": "Tab **Sisipkan** menambah jadual, gambar, carta, rajah SmartArt, peta minda, carta alir, bentuk, WordArt, kotak teks, huruf awal besar, halaman kulit, simbol, pautan, penanda buku dan rujukan silang, serta lukisan atau ikon daripada pustaka **Aset SVG**. Persamaan ditaip dalam LaTeX dan dilukis dengan Cambria Math jika peranti anda mempunyainya, jika tidak dengan STIX Two Math, fon matematik yang disediakan oleh GladOffice sendiri. **Rangka…** bagi peta minda atau carta alir menerima teks Mermaid, dan **Salin sebagai Mermaid** di situ memberikan rajah dalam bentuk tersebut."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,22 @@
     {
       "glyph": "sparkles",
       "title": "Pembantu AI",
-      "text": "Selepas anda menambah kunci penyedia AI sendiri, pembantu muncul dan boleh menulis, menterjemah, menyelesaikan komen dan meringkaskan semakan. Suntingannya boleh dibuat asal seperti suntingan anda. Ejen yang anda jalankan, seperti Claude Code atau Codex, juga boleh mengendalikan dokumen terbuka melalui MCP atau baris perintah. Alih keluar latar belakang tidak memerlukan kedua-duanya kerana modelnya terbina dalam apl."
+      "text": "Selepas anda menambah kunci penyedia AI sendiri, pembantu muncul dan menulis, menterjemah, menyelesaikan komen serta meringkaskan semakan; suntingannya boleh dibuat asal seperti suntingan anda. Semakan › Terjemah › **Terjemah dokumen…** menterjemah seluruh dokumen menjadi salinan baharu atau di tempat asal, dengan tataletak dan pemformatan dikekalkan serta senarai istilah anda sendiri. Ejen yang anda jalankan, seperti Claude Code atau Codex, juga boleh mengerjakan dokumen terbuka melalui MCP atau baris perintah. Alih Keluar Latar Belakang tidak memerlukan kedua-duanya: modelnya sebahagian daripada aplikasi."
+    },
+    {
+      "glyph": "contact",
+      "title": "Cantum mel",
+      "text": "Tulis medan seperti `{{name}}` dalam surat, atau buka surat dengan medan cantum Word sendiri, dan pilih **Fail › Cantum mel…**. Tampal baris daripada hamparan atau buka jadual `.xlsx`, `.csv` atau `.tsv`, lihat rekod satu demi satu, kemudian hasilkan satu dokumen dengan semua salinan atau fail berasingan dalam ZIP. **Label** mengisi helaian label alamat bermula daripada sel pertama jadual."
+    },
+    {
+      "glyph": "mic",
+      "title": "Menaip dengan bercakap",
+      "text": "Laman Utama › Suara › **Imlak** menulis apa yang anda katakan selepas kursor, satu frasa pada satu masa, dan berhenti selepas dua minit senyap. Model pertuturan berjalan pada peranti anda: ia dimuat turun sekali daripada laman GladOffice sendiri, dan suara anda tidak dihantar atau disimpan."
+    },
+    {
+      "glyph": "eye",
+      "title": "Semak Kebolehcapaian",
+      "text": "Semakan › **Semak kebolehcapaian** menyenaraikan halangan bagi pembaca yang menggunakan pembaca skrin atau penglihatannya terhad: gambar tanpa teks alternatif, aras tajuk yang dilangkau, jadual tanpa baris pengepala, kontras lemah, tajuk atau bahasa yang tiada. Pilih satu baris untuk pergi ke tempatnya; jika hanya ada satu jawapan yang betul, butang membuat perubahan itu."
     }
   ],
   "sections": [
@@ -103,7 +118,8 @@
     {
       "h2": "Had",
       "paragraphs": [
-        "Dokumen yang sangat besar dibuka dalam Mod Baca; tekan Esc untuk mengeditnya. Dalam dokumen besar, ejaan tidak diperiksa semasa anda menaip sehingga anda menghidupkannya melalui Semakan › Ejaan."
+        "Dokumen yang sangat besar dibuka dalam Mod Baca; tekan Esc untuk mengeditnya. Dalam dokumen besar, ejaan tidak diperiksa semasa anda menaip sehingga anda menghidupkannya melalui Semakan › Ejaan.",
+        "Cantum mel tidak menghantar e-mel dan tidak mempunyai syarat. Dalam terjemahan, persamaan, kod, kawalan kandungan yang dikunci dan teks di dalam gambar kekal dalam bahasanya."
       ]
     }
   ],

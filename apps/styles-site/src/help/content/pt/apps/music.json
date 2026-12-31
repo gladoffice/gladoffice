@@ -2,12 +2,12 @@
   "title": "Editor de partituras grátis, sem enviar arquivos | GladOffice",
   "description": "Escreva e toque partituras no navegador. Abra MusicXML, MIDI e ABC, adicione acordes e acompanhamento e exporte MP3, WAV, FLAC ou partitura em PDF.",
   "h1": "Escreva, toque e converta partituras no navegador",
-  "lead": "Escreva notas na pauta, adicione cifras e uma banda de acompanhamento e ouça o resultado na hora. Abra arquivos MusicXML, MIDI e ABC e exporte áudio ou uma partitura para impressão.",
+  "lead": "Escreva notas na pauta, adicione cifras e uma banda de acompanhamento e ouça o resultado na hora. Abra arquivos MusicXML, MuseScore, MIDI e ABC e exporte áudio ou uma partitura para impressão.",
   "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Seus próprios arquivos",
-      "text": "As músicas são salvas como `.gladmusic`. Um arquivo MusicXML, MIDI ou ABC aberto vira uma nova música `.gladmusic` com o mesmo nome, para que o original nunca seja sobrescrito."
+      "text": "As músicas são salvas como `.gladmusic`. Um arquivo MusicXML, MuseScore, MIDI ou ABC aberto vira uma nova música `.gladmusic` com o mesmo nome, para que o original nunca seja sobrescrito."
     },
     {
       "label": "Biblioteca musical",
@@ -22,12 +22,12 @@
     {
       "glyph": "pencil-line",
       "title": "Escreva notas na pauta",
-      "text": "Clique na pauta ou digite de A a G para inserir uma nota. Escolha sua duração com as teclas de 1 a 7. Há ligaduras de prolongamento, tercinas, pontos de aumento, acordes com notas na mesma haste e segunda voz. Uma partitura importada pode exibir até oito vozes por pauta."
+      "text": "Clique na pauta ou digite de A a G para inserir uma nota e escolha a duração com as teclas de 1 a 7. Há ligaduras de prolongamento, tercinas, pontos de aumento, acordes com notas na mesma haste e até quatro vozes por pauta (V passa para a próxima voz); uma partitura importada exibe até oito."
     },
     {
       "glyph": "layers",
       "title": "Acordes com banda de acompanhamento",
-      "text": "Escreva cifras como Am7 ou D/F# sobre os compassos. As faixas de acompanhamento sustentado, arpejo, linha de baixo e bateria tocam a partir dessas cifras no estilo escolhido (pop, balada, rock, disco, bossa nova ou valsa). Você pode converter qualquer uma delas em notas editáveis."
+      "text": "Escreva cifras como Am7 ou D/F# sobre os compassos. As faixas de acompanhamento sustentado, arpejo, linha de baixo e bateria tocam a partir dessas cifras no estilo escolhido (entre eles pop, balada, rock, disco, bossa nova, valsa, latino, funk, reggae e country), e você pode converter qualquer uma delas em notas editáveis. **Viradas de bateria** conduzem de uma seção a outra, a **Grade de bateria** define cada batida, e **Adicionar intro** e **Adicionar final** escrevem essas partes a partir dos acordes da própria música."
     },
     {
       "glyph": "lightbulb",
@@ -52,17 +52,17 @@
     {
       "glyph": "arrow-up-down",
       "title": "Transponha e mude a tonalidade",
-      "text": "**Transpor** move a música inteira ou a seleção por qualquer intervalo de até uma oitava. Os ajustes da música alteram tonalidade, fórmula de compasso e anacruse e adicionam mudanças de tonalidade, compasso e andamento em um compasso específico."
+      "text": "**Transpor** move a música inteira ou a seleção por qualquer intervalo de até uma oitava. As configurações da música alteram tonalidade, fórmula de compasso e anacruse e adicionam mudanças de tonalidade, compasso e andamento em um compasso específico. **Escrito para** mostra uma parte na tonalidade que um instrumento transpositor lê, como um clarinete em si bemol (B♭), e **Clave a partir daqui** muda a clave no meio de uma peça."
     },
     {
       "glyph": "metronome",
       "title": "Reprodução, metrônomo e contagem inicial",
-      "text": "A barra de espaço reproduz e pausa. Parar e Repetir ficam ao lado de Reproduzir. O metrônomo marca cada tempo durante a reprodução, e a contagem inicial marca um ou dois compassos antes de começar."
+      "text": "A barra de espaço reproduz e pausa. Parar e Repetir ficam ao lado de Reproduzir. O metrônomo marca cada tempo durante a reprodução, e a contagem inicial marca um ou dois compassos antes de começar. **Velocidade de ensaio** desacelera a música até 50% sem mudar a altura; a música e as exportações mantêm o andamento."
     },
     {
       "glyph": "keyboard",
       "title": "Teclado de piano na tela",
-      "text": "Mostre um teclado sob a partitura e clique em uma tecla para escrever essa nota. Mantenha Shift pressionado e clique para adicionar a nota a um acorde."
+      "text": "Mostre um teclado sob a partitura e clique em uma tecla para escrever essa nota. Mantenha Shift pressionado e clique para adicionar a nota a um acorde. **Teclado MIDI** recebe as notas de um teclado conectado, e **Gravar** escreve o que você toca junto com a música, ajustado a uma grade; o navegador precisa ter suporte a dispositivos MIDI."
     },
     {
       "glyph": "library",
@@ -72,19 +72,34 @@
     {
       "glyph": "printer",
       "title": "Imprima a partitura",
-      "text": "**Partitura em PDF…** organiza a música em páginas A4 ou Carta com título, compositor e números de página. Você escolhe se as faixas de acompanhamento são impressas."
+      "text": "**Partitura em PDF…** organiza a música em páginas A4 ou Carta com título, compositor e números de página. A letra é impressa sob as notas. Você escolhe se as faixas de acompanhamento são impressas."
     },
     {
       "glyph": "sparkles",
       "title": "IA lê e edita a partitura",
       "text": "O assistente de IA é opcional e fica oculto até você adicionar seu provedor de IA ou conectar um agente. Depois, ele pode ler, escrever e verificar a partitura. Cada alteração feita pela IA pode ser desfeita em uma etapa."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Piano roll e curvas",
+      "text": "**Piano roll** mostra as mesmas notas em uma grade de tempo: clique duas vezes para escrever uma, arraste para movê-la, arraste o fim para mudar a duração. O botão **Volume e pan ao longo do tempo**, sob as teclas, abre uma área que desenha os dois para qualquer faixa."
+    },
+    {
+      "glyph": "file-archive",
+      "title": "Stems para mixar em outro lugar",
+      "text": "Arquivo › Exportar › **Stems** salva um arquivo de som por faixa, todos com a mesma duração, em um ZIP. Eles não passam pelo último compressor e limitador, então você pode mixá-los de novo em outro programa."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Tablatura para cordas dedilhadas",
+      "text": "**Tablatura**, nas configurações de uma faixa, na guia **Faixas**, a coloca sob a pauta para violão ou guitarra, baixo, ukulele ou bandolim. O app calcula as casas a partir das notas; defina ali um capotraste ou escolha a **Corda** da nota selecionada na guia **Sinais**. Ela é impressa com a partitura e mantida no MusicXML."
     }
   ],
   "sections": [
     {
       "h2": "Abrir outros arquivos de notação",
       "paragraphs": [
-        "Ao abrir um MusicXML, compactado (`.mxl`) ou não, um MIDI ou um arquivo ABC, o aplicativo o converte para o próprio formato de partitura e, quando necessário, mostra um **Relatório de conversão** por parte e compasso. Nenhuma nota é inventada ou corrigida.",
+        "Ao abrir um arquivo MusicXML, compactado (`.mxl`) ou não, um arquivo MuseScore (`.mscz` ou `.mscx`), um MIDI ou um arquivo ABC, o aplicativo o converte para o próprio formato de partitura e, quando necessário, mostra um **Relatório de conversão** por parte e compasso. Nenhuma nota é inventada ou corrigida.",
         "Um arquivo `.xml` comum abre no app Código e texto pelo Início. Para abrir um MusicXML salvo como `.xml`, use Arquivo › Importar… no app Música e partituras."
       ]
     },
@@ -92,7 +107,7 @@
       "h2": "Limites",
       "paragraphs": [
         "MP3, WAV e outros arquivos de som abrem no [app Áudio](apps/audio). Em Música e partituras, use Adicionar áudio de referência… para tocar junto, ou Gravar melodia ou Melodia de um arquivo de áudio… para transformar uma melodia em notas.",
-        "As letras são mantidas e impressas, mas as vozes não as cantam. Para um arquivo MuseScore `.mscz`, exporte MusicXML pelo MuseScore e abra o resultado."
+        "As letras são mantidas e impressas, mas as vozes não as cantam. Um arquivo MuseScore precisa vir do MuseScore 3 ou 4; abra um mais antigo lá e salve-o de novo. O GladOffice não grava arquivos MuseScore, então exporte MusicXML para voltar."
       ]
     }
   ],

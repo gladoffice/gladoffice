@@ -32,7 +32,7 @@
     {
       "glyph": "table",
       "title": "Bảng và PivotTable",
-      "text": "Định dạng phạm vi thành bảng Excel, tạo PivotTable hoặc PivotChart từ vùng chọn, rồi lọc bằng bộ cắt và dòng thời gian."
+      "text": "Định dạng phạm vi thành bảng Excel, tạo PivotTable hoặc PivotChart từ vùng chọn, rồi lọc bằng bộ cắt và dòng thời gian. Làm mới đưa vào các hàng và mục mới rồi vẽ lại PivotChart; trước khi bạn xóa cột mà PivotTable đang dùng, ứng dụng sẽ hỏi."
     },
     {
       "glyph": "paintbrush",
@@ -72,17 +72,27 @@
     {
       "glyph": "image-minus",
       "title": "Ảnh và xóa nền",
-      "text": "Chèn ảnh, biểu tượng, ô đánh dấu, hộp văn bản, liên kết, phương trình và ký hiệu. Bấm chuột phải vào ảnh rồi chọn **Xóa nền**. **Xóa bằng một lần nhấp** dùng mô hình AI U²-Net chạy trên thiết bị để nhận diện chủ thể, còn **Theo màu** xóa màu bạn chọn. Khoảng 5 hoặc 7 MB được tải một lần từ trang GladOffice, sau đó dùng được ngoại tuyến. **Chỉnh sửa ảnh** mở ảnh trong [ứng dụng Ảnh](apps/image)."
+      "text": "Chèn ảnh, biểu tượng, ô đánh dấu, hộp văn bản, liên kết, phương trình và ký hiệu. **Đặt trong ô** đặt ảnh vào ngay trong ô, **Đặt trên các ô** đặt ảnh nổi trên trang tính. Bấm chuột phải vào ảnh rồi chọn **Xóa nền**: **Xóa bằng một lần nhấp** tìm chủ thể bằng U²-Net, một mô hình AI chạy trên thiết bị của bạn, còn **Theo màu** xóa một màu bạn chọn. Ứng dụng tải khoảng 5 hoặc 7 MB một lần từ trang riêng của GladOffice rồi hoạt động ngoại tuyến. **Chỉnh sửa ảnh** mở ảnh trong [ứng dụng Ảnh](apps/image)."
     },
     {
       "glyph": "sparkles",
       "title": "Trợ lý AI",
-      "text": "Sau khi bạn thêm khóa của nhà cung cấp AI của mình, nút AI trên thanh trên cùng sẽ mở trợ lý với các lệnh Kiểm tra bằng AI và Phân tích bằng AI, còn lệnh Dịch nằm trong thẻ Xem lại. Trợ lý hoặc tác nhân bạn kết nối qua MCP hay dòng lệnh cũng có thể đặt bước chia trục biểu đồ, chuyển chuỗi dữ liệu sang trục phụ hoặc thêm đường xu hướng tuyến tính."
+      "text": "Sau khi bạn thêm khóa của nhà cung cấp AI của riêng mình, nút AI trên thanh trên cùng mở trợ lý với Kiểm tra bằng AI và Phân tích bằng AI, còn lệnh Dịch xuất hiện trên thẻ Xem lại, cho vùng chọn hoặc, với **Dịch tài liệu…**, cho cả sổ làm việc. Các văn bản mà công thức, bộ lọc hoặc danh sách thả xuống dùng để so sánh được giữ nguyên và được nêu tên. Trợ lý, hoặc tác nhân bạn kết nối qua MCP hay dòng lệnh, cũng có thể đặt bước chia trục biểu đồ, chuyển chuỗi dữ liệu sang trục phụ hoặc thêm đường xu hướng tuyến tính."
     },
     {
       "glyph": "image-off",
       "title": "Ảnh từ trang khác",
       "text": "Công thức `IMAGE()` trỏ đến trang web khác hiển thị khung giữ chỗ. Sổ làm việc không bao giờ khiến ứng dụng tải gì từ trang khác."
+    },
+    {
+      "glyph": "clapperboard",
+      "title": "Biến bảng thành video biểu đồ",
+      "text": "Chọn một bảng cùng các tiêu đề rồi chọn Chèn › Biểu đồ › **Video biểu đồ**: đua cột, cột mọc dần, đường vẽ dần hoặc biểu đồ vòng. Đặt kiểu, tiêu đề, độ dài và hướng ngang hoặc dọc, rồi phim mở trong [ứng dụng Video](apps/movie), nơi bạn có thể sửa. Phim không giữ liên kết với sổ làm việc: khi số liệu đổi, **Cập nhật video biểu đồ trước đó…** vẽ lại và giữ những gì bạn đã thêm vào."
+    },
+    {
+      "glyph": "eye",
+      "title": "Kiểm tra trợ năng",
+      "text": "Xem lại › **Kiểm tra trợ năng** tìm ảnh và biểu đồ thiếu văn bản thay thế, trang tính vẫn mang tên Sheet1, bảng không có hàng tiêu đề và ô đã hợp nhất trong tiêu đề. Bạn có thể viết văn bản thay thế ngay trong bảng đó."
     }
   ],
   "sections": [
@@ -98,13 +108,19 @@
       "h2": "Giới hạn",
       "list": [
         {
-          "text": "`.xlsb` mở thành bản sao `.xlsx` mới chỉ với giá trị, công thức và định dạng ngày. Định dạng khác không đi kèm."
+          "text": "Tệp `.xlsb` mở thành bản sao `.xlsx` mới, giữ giá trị, công thức, định dạng số, tên và trang tính ẩn. Phông, màu tô, đường viền và biểu đồ không đi kèm."
         },
         {
-          "text": "Khi bộ chuyển đổi tài liệu không chạy được, tệp `.xls` hoặc `.ods` mở dưới dạng bản sao `.xlsx` mới, giữ các giá trị và định dạng ngày. `.ods` giữ công thức; hầu hết công thức `.xls` chỉ giữ kết quả."
+          "text": "Khi bộ chuyển đổi tài liệu không chạy được, tệp `.xls` hoặc `.ods` mở thành bản sao `.xlsx` mới, giữ giá trị, định dạng ngày, tên và trang tính ẩn. `.ods` giữ được công thức; hầu hết công thức `.xls` chỉ còn giá trị."
         },
         {
           "text": "In và Xuất PDF nhận tối đa 50,000 ô một lần; đặt Vùng in cho trang tính lớn hơn."
+        },
+        {
+          "text": "Tệp văn bản có hơn 250.000 ô lưu được các giá trị bạn gõ và các hàng, cột đã chèn hoặc xóa. Sau khi nhập công thức, điền một vùng hoặc di chuyển ô, hãy lưu thành `.xlsx`."
+        },
+        {
+          "text": "Không lưu được việc chèn, xóa hoặc sắp xếp hàng trong trang tính có dữ liệu giải nén lớn hơn 64 MiB. Ứng dụng báo điều đó và giữ nguyên tệp."
         }
       ]
     }

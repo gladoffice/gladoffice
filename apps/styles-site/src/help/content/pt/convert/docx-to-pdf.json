@@ -35,13 +35,16 @@
       "text": "**Equações**, renderizadas com uma fonte matemática completa."
     },
     {
-      "text": "**Texto real**, selecionável e pesquisável, nas fontes do documento ou em equivalentes próximos (identificados no aviso de exportação)."
+      "text": "**Texto real**, selecionável e pesquisável, nas fontes do documento ou em equivalentes próximas (informadas antes da exportação)."
     },
     {
       "text": "**Links da web e de e-mail** continuam clicáveis."
     },
     {
       "text": "**Indicadores** dos títulos de nível 1 a 6, organizados por nível e ligados ao título correspondente. O PDF abre com o painel de indicadores visível."
+    },
+    {
+      "text": "**Tags para leitores de tela**: títulos, listas, tabelas, links e o texto alternativo das imagens, na ordem de leitura."
     }
   ],
   "changes": [
@@ -52,7 +55,7 @@
       "text": "**A paginação** pode diferir do Word: o próprio app Documento diagrama o documento, então um documento longo com layout incomum pode ter uma quebra de linha ou de página em outro lugar."
     },
     {
-      "text": "Títulos em tabelas, caixas de texto, cabeçalhos ou rodapés não geram indicador. Tampouco gera indicador um parágrafo que só é título por causa de um estilo de lista numerada."
+      "text": "Títulos em tabelas, caixas de texto, cabeçalhos ou rodapés não geram indicador."
     }
   ],
   "sections": [
@@ -76,7 +79,7 @@
     },
     {
       "q": "Minhas fontes ficarão corretas?",
-      "a": "Para fontes comuns da Microsoft, o GladOffice usa fontes gratuitas com as mesmas larguras de letras (Carlito no lugar de Calibri, por exemplo), para que linhas e páginas quebrem nos mesmos pontos. Uma fonte da qual ele não tem cópia é substituída por uma semelhante, e a exportação informa qual. No Chrome e no Edge, você pode permitir que o GladOffice use as fontes instaladas no computador."
+      "a": "Para fontes comuns da Microsoft, o GladOffice usa fontes gratuitas com as mesmas larguras de letras (Carlito no lugar de Calibri, por exemplo), para que linhas e páginas quebrem nos mesmos pontos. Uma fonte da qual ele não tem cópia é substituída por uma semelhante, e o app informa qual e pergunta antes de gravar o PDF. No Chrome e no Edge, você pode permitir que o GladOffice use as fontes instaladas no computador."
     }
   ],
   "related": [

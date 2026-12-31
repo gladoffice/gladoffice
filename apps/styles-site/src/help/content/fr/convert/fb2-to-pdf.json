@@ -37,6 +37,9 @@
     },
     {
       "text": "Le titre, les auteurs et la langue dans les propriétés du PDF."
+    },
+    {
+      "text": "Les renvois qui mènent à leur note, et un signet pour chaque section de la table des matières."
     }
   ],
   "changes": [

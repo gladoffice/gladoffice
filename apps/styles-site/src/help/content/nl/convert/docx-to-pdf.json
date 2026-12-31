@@ -35,13 +35,16 @@
       "text": "**Formules**, weergegeven met een volledig wiskundelettertype."
     },
     {
-      "text": "**Echte tekst**, selecteerbaar en doorzoekbaar, in de documentlettertypen of vergelijkbare vervangers (genoemd in de exportmelding)."
+      "text": "**Echte tekst**, selecteerbaar en doorzoekbaar, in de documentlettertypen of vergelijkbare vervangers (genoemd vóór de export)."
     },
     {
       "text": "**Web- en e-maillinks** blijven aanklikbaar."
     },
     {
       "text": "**Bladwijzers** voor Kop 1 tot en met Kop 6, ingesprongen per niveau en elk gekoppeld aan de bijbehorende kop. De PDF opent met het bladwijzervenster zichtbaar."
+    },
+    {
+      "text": "**Tags voor schermlezers**: koppen, lijsten, tabellen, koppelingen en de alternatieve tekst van afbeeldingen, in leesvolgorde."
     }
   ],
   "changes": [
@@ -52,7 +55,7 @@
       "text": "**Paginering** kan van Word verschillen: de app Document deelt het document zelf in. In een lang document met ongebruikelijke opmaak kan een regel- of pagina-einde daarom elders vallen."
     },
     {
-      "text": "Koppen in tabellen, tekstvakken, kopteksten of voetteksten krijgen geen bladwijzer. Dat geldt ook voor alinea's die alleen via een genummerde lijststijl een kop zijn."
+      "text": "Koppen in tabellen, tekstvakken, kopteksten of voetteksten krijgen geen bladwijzer."
     }
   ],
   "sections": [
@@ -76,7 +79,7 @@
     },
     {
       "q": "Zien mijn lettertypen er goed uit?",
-      "a": "Voor gangbare Microsoft-lettertypen gebruikt GladOffice vrije lettertypen met dezelfde tekenbreedtes, bijvoorbeeld Carlito voor Calibri. Daardoor vallen regel- en pagina-einden op dezelfde plekken. Een lettertype waarvan geen kopie beschikbaar is, wordt door een vergelijkbaar lettertype vervangen. De export meldt welke. In Chrome en Edge kun je GladOffice de op je computer geïnstalleerde lettertypen laten gebruiken."
+      "a": "Voor gangbare Microsoft-lettertypen gebruikt GladOffice vrije lettertypen met dezelfde tekenbreedtes, bijvoorbeeld Carlito voor Calibri. Daardoor vallen regel- en pagina-einden op dezelfde plekken. Een lettertype waarvan geen kopie beschikbaar is, wordt door een vergelijkbaar lettertype vervangen. De app noemt het en vraagt het je voordat ze de PDF schrijft. In Chrome en Edge kun je GladOffice de op je computer geïnstalleerde lettertypen laten gebruiken."
     }
   ],
   "related": [

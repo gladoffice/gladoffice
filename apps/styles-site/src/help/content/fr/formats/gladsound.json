@@ -1,0 +1,48 @@
+{
+  "title": "Fichier GLADSOUND\u00a0: un effet sonore en recette | GladOffice",
+  "description": "Un fichier .gladsound décrit un effet sonore comme des couches de tons et de bruit, et non comme un enregistrement. Modifiez-le dans votre navigateur et enregistrez-le en WAV ou MP3.",
+  "h1": "GLADSOUND",
+  "name": "Son GladOffice",
+  "lead": "Le GLADSOUND décrit comment est fait un clic, un souffle ou une cloche. C’est un petit fichier texte à partir duquel GladOffice joue le son.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.gladsound`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    {
+      "label": "Créé par",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Texte JSON, une liste de couches"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ce qu’il contient",
+      "paragraphs": [
+        "Chaque couche nomme une recette, comme un ton, un bruit, une corde pincée, une cloche ou un impact, avec sa hauteur, son niveau et la vitesse à laquelle elle s’éteint. Une couche peut commencer plus tard ou se répéter, chaque fois plus doucement. Le fichier peut indiquer son titre, ses auteurs et sa licence.",
+        "Il ne contient ni enregistrement, ni script, ni adresse\u00a0: l’ouvrir n’exécute rien et ne charge rien."
+      ]
+    },
+    {
+      "h2": "Le modifier et l’utiliser",
+      "paragraphs": [
+        "L’application Audio montre les couches dans son panneau **Couches sonores**, où vous changez une valeur et entendez le résultat. Dès que vous ajoutez un autre extrait, un marqueur ou un fondu, le fichier ne peut plus le contenir, et Enregistrer sous propose à la place un projet ou un fichier son.",
+        "Dans une présentation, **Depuis un fichier .gladsound…**, à la fin du menu Son, donne ce son à une diapositive ou à une animation."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Ouvre le son avec ses couches, l’enregistre en `.gladsound` et l’écrit en WAV, FLAC, MP3, M4A ou Ogg Opus."
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

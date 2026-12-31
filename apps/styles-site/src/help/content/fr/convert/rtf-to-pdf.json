@@ -47,7 +47,7 @@
       "text": "Les objets OLE intégrés au RTF peuvent apparaître sous forme d’image ou pas du tout."
     },
     {
-      "text": "Les polices absentes de votre appareil sont remplacées par une police similaire, et l’application les signale après l’export."
+      "text": "Les polices absentes de votre appareil sont remplacées par une police proche, et une question avant l’export les nomme."
     }
   ],
   "sections": [

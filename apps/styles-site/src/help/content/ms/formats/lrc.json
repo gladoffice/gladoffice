@@ -1,0 +1,58 @@
+{
+  "title": "Fail LRC: lirik lagu berpenyegerakan dan menyuntingnya | GladOffice",
+  "description": "Fail .lrc menyimpan lirik lagu dengan masa setiap baris. Lihat kandungannya, betulkan baris dan masa dalam pelayar, serta tukar LRC kepada SRT atau VTT.",
+  "h1": "LRC",
+  "name": "Lirik berpenyegerakan LRC",
+  "lead": "Fail LRC ialah fail teks berisi lirik lagu dan saat setiap baris dinyanyikan. Pemain muzik memaparkan baris itu semasa lagu dimainkan.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.lrc`"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks biasa, masa dalam kurungan sebelum setiap baris"
+    },
+    {
+      "label": "Langkah masa",
+      "value": "Seperseratus saat"
+    },
+    {
+      "label": "Piawaian",
+      "value": "Tiada; pemain mengikut konvensyen yang sama"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kandungan di dalamnya",
+      "paragraphs": [
+        "Satu baris berbunyi `[01:23.45]Words of the song`. Beberapa masa sebelum satu baris mengulanginya, seperti korus. Tag seperti `[ti:]`, `[ar:]` dan `[al:]` menamakan tajuk, artis dan album, manakala `[offset:]` menggerakkan semua masa serentak.",
+        "LRC mempunyai masa mula bagi setiap baris tetapi tiada masa tamat: baris kekal sehingga baris seterusnya bermula, atau sehingga masa tanpa perkataan."
+      ]
+    },
+    {
+      "h2": "Perkara yang dilakukan oleh aplikasi Sari kata dengan LRC",
+      "list": [
+        {
+          "text": "Memaparkan setiap baris sebagai sari kata dengan masa mula dan tamat. Baris terakhir mendapat lima saat sehingga anda menetapkan masa tamatnya."
+        },
+        {
+          "text": "Mengekalkan baris dengan beberapa masa sebagai satu baris dalam fail selagi anda tidak menyunting mana-mana sari katanya."
+        },
+        {
+          "text": "Memautkan lagu, supaya anda boleh menetapkan permulaan setiap baris dengan kekunci `[` semasa lagu dimainkan."
+        },
+        {
+          "text": "Memberi amaran apabila sesuatu yang anda tambah tidak muat dalam LRC, seperti pemisah baris dalam sari kata atau dua baris yang bertindih."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Menyunting baris dan masanya, serta menyimpannya sebagai LRC atau sebagai sari kata untuk video."
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

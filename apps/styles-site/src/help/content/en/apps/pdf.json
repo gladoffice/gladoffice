@@ -130,8 +130,11 @@
     {
       "glyph": "minimize-2",
       "title": "Compress and batch",
-      "text": "**Compress** brings images down to 300, 150 or 96 dpi and can remove metadata or flatten forms. **Batch** rotates, watermarks, Bates-numbers, flattens or compresses many PDFs in one run and gives you a ZIP with a report; the original files stay as they are.",
-      "src": ["apps/pdf/src/locales/en.json dialogs.compress, batch"]
+      "text": "**Compress** brings images down to 300, 150 or 96 dpi and can remove metadata or flatten forms. **Batch** rotates, watermarks, Bates-numbers, flattens or compresses many PDFs in one run and gives you a ZIP with a report; the original files stay as they are. To put your logo on many PDFs, or to combine text recognition with other steps, use a recipe in Batch convert ([Getting started](guides/getting-started)).",
+      "src": [
+        "apps/pdf/src/locales/en.json dialogs.compress, batch",
+        "docs/spec/conversions.md › 10.9 Recipes"
+      ]
     },
     {
       "glyph": "bookmark",

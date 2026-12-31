@@ -1,0 +1,63 @@
+{
+  "title": "Tệp MSCZ: mở bản nhạc không cần MuseScore | GladOffice",
+  "description": "Tệp .mscz là bản nhạc do MuseScore lưu. Xem bên trong có gì, mở trong trình duyệt, phát và sửa nốt, rồi chuyển sang MusicXML, MIDI, PDF hoặc MP3.",
+  "h1": "MSCZ",
+  "name": "Bản nhạc MuseScore",
+  "lead": "MSCZ là định dạng tệp của chương trình ký âm MuseScore. Nó chứa bản nhạc đã viết cùng bố trí trang, nén trong một tệp.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.mscz`; bản nhạc không nén bên trong là `.mscx`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "MuseScore"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Kho lưu trữ ZIP chứa bản nhạc dạng XML"
+    },
+    {
+      "label": "GladOffice đọc",
+      "value": "Tệp của MuseScore 3 và 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bên trong có gì",
+      "paragraphs": [
+        "Kho lưu trữ chứa bản nhạc dưới dạng tệp `.mscx` bằng XML, kèm kiểu trang và thường có một ảnh xem trước nhỏ. Bản nhạc liệt kê các bè, khuông và ô nhịp, và với mỗi ô nhịp là các nốt của từng bè."
+      ]
+    },
+    {
+      "h2": "GladOffice đọc thế nào",
+      "list": [
+        {
+          "text": "Nốt, bè, chùm nốt, dấu nối, dấu luyến, nốt hoa mỹ, ký hiệu trang trí, sắc thái, dấu pedal và dấu quãng tám, ký hiệu nhịp độ, ký hiệu hợp âm, lời bài hát, dấu nhắc lại, ô kết và dấu nhảy đều được chuyển sang."
+        },
+        {
+          "text": "Bố trí trang thì không: ứng dụng tự dàn lại bản nhạc. Đường glissando và văn bản trong khung, trừ tiêu đề và tác giả, bị bỏ và được nêu trong **Báo cáo chuyển đổi**."
+        },
+        {
+          "text": "Những gì bị ẩn trên trang được bỏ, nhưng nhịp độ hoặc sắc thái bị ẩn vẫn có tác dụng khi phát."
+        },
+        {
+          "text": "Tệp cũ hơn MuseScore 3 bị từ chối. Hãy mở nó trong MuseScore mới hơn rồi lưu lại."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Mở bản nhạc thành một bài mới để bạn phát và sửa, và xuất MusicXML, MIDI, ABC, âm thanh hoặc bản nhạc PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể lưu bản nhạc thành MSCZ không?",
+      "a": "Không. GladOffice chỉ đọc tệp MuseScore. Hãy xuất MusicXML rồi mở tệp đó trong MuseScore."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

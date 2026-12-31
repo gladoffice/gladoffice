@@ -47,7 +47,7 @@
     {
       "glyph": "captions",
       "title": "Kapsyen",
-      "text": "Tambah baris sari kata pada trek tersendiri atau import fail `.srt` atau `.vtt`. Anda boleh mengeksportnya dalam kedua-dua format. **Gaya sari kata…** menetapkan fon, saiz dan warna, dengan **Perkataan yang telah disebut** dan **Perkataan seterusnya** untuk menyerlahkan setiap perkataan mengikut giliran. Sari kata dibenamkan secara kekal pada video yang dieksport. **Fail sari kata (.srt)** turut menyimpan fail `.srt` bersebelahan."
+      "text": "Tambah baris sari kata pada barisnya sendiri, atau import fail `.srt` atau `.vtt`, dan eksport sebagai salah satu daripadanya. **Transkripsikan pertuturan…** dalam menu baris itu menulisnya daripada apa yang diperkatakan dalam video, sehingga satu jam, dengan model pertuturan yang berjalan pada peranti anda dan dimuat turun sekali. **Gaya sari kata…** menetapkan fon, saiz dan warna, dengan **Perkataan yang sudah disebut** dan **Perkataan yang belum disebut** untuk sari kata yang menyala perkataan demi perkataan. Sari kata dibakar ke dalam video yang dieksport, dan **Fail sari kata (.srt)** turut menyimpan `.srt` di sebelahnya, dinamakan supaya pemain tidak memaparkan sari kata dua kali."
     },
     {
       "glyph": "scissors",
@@ -62,12 +62,27 @@
     {
       "glyph": "layout-template",
       "title": "Templat dengan bunyi",
-      "text": "Mulakan dengan templat video landskap, mudah alih atau cerita. Muzik, kesan bunyi dan kapsyennya turut disertakan."
+      "text": "Mulakan daripada templat video landskap, mudah alih atau cerita. Muzik, kesan bunyi dan sari katanya turut disertakan. Templat persembahan juga boleh digunakan: setiap slaid menjadi satu adegan, dengan masa animasinya ditetapkan."
+    },
+    {
+      "glyph": "music",
+      "title": "Foto dipotong mengikut muzik",
+      "text": "**Foto dan muzik kepada video…** dalam panel Muat naik menghasilkan adegan daripada sehingga 200 foto dan menukarnya mengikut rentak muzik. Pilih karya daripada pustaka atau fail anda sendiri; video yang sudah ada muzik dipotong mengikutnya. Setiap adegan mendapat gerakan kamera perlahan, dan semuanya boleh disunting. Dalam fail anda sendiri, rentak dicari pada peranti anda, tanpa AI. Jika tiada rentak didengar dalam 45 saat pertama, foto bertukar pada selang masa yang sama dan satu mesej memberitahunya."
     },
     {
       "glyph": "file-code",
       "title": "Komposisi HTML untuk pembangun",
       "text": "Eksport komposisi HyperFrames (HTML) atau projek Remotion sedia dijalankan untuk terus mengerjakan video sebagai kod."
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Rakam skrin",
+      "text": "Elemen › Video dan audio › **Rakaman skrin** merakam skrin, tetingkap atau tab sehingga 10 minit sebagai adegan tersendiri, dengan mikrofon dan kamera anda jika anda memilihnya. **Zum masuk pada tempat sesuatu berlaku** menambah zum pada bahagian yang sibuk, yang boleh anda alih atau padam pada garis masa."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Filem carta daripada jadual",
+      "text": "Perlumbaan bar, lajur yang meninggi, garis yang dilukis atau cincin datang daripada [aplikasi Hamparan](apps/sheet): pilih jadual di sana dan pilih Sisipkan › Carta › **Video carta**. Filem dibuka di sini dengan tajuk pembukaan dan bingkai penutup, semuanya boleh disunting."
     }
   ],
   "sections": [

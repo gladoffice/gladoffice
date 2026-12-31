@@ -31,7 +31,7 @@
       "text": "Gdy **Kompresja** jest ustawiona na Brak, TIFF zajmuje 4 bajty na piksel, więc obraz 3000 × 2000 zajmuje około 24 MB. LZW i Deflate zmniejszają plik bez utraty jakości."
     },
     {
-      "text": "Plik jest zapisywany z 8 bitami na kanał; 16-bitowy PNG jest redukowany do 8."
+      "text": "16-bitowy PNG daje 16-bitowy TIFF, jeśli niczego nie zmieniasz albo tylko dodajesz warstwy dopasowania, takie jak Poziomy lub Krzywe. Po każdej innej edycji, w konwersji zbiorczej oraz z niektórych plików, np. PNG z przeplotem lub z profilem kolorów innym niż sRGB, TIFF ma 8 bitów na kanał."
     },
     {
       "text": "Warstwy są spłaszczane do jednego obrazu. Użyj PSD, aby je zachować."

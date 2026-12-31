@@ -31,7 +31,7 @@
       "text": "Nếu để **Nén** ở mức Không, TIFF dùng 4 byte mỗi điểm ảnh, nên ảnh 3000 × 2000 có dung lượng khoảng 24 MB. LZW và Deflate giảm dung lượng mà không mất dữ liệu."
     },
     {
-      "text": "Tệp ghi 8 bit mỗi kênh; PNG 16-bit giảm còn 8."
+      "text": "PNG 16 bit cho TIFF 16 bit nếu bạn không thay đổi gì, hoặc chỉ thêm lớp điều chỉnh như Mức hay Đường cong. Sau mọi chỉnh sửa khác, khi chuyển đổi hàng loạt, và từ một số tệp, chẳng hạn PNG đan xen hoặc có hồ sơ màu khác sRGB, TIFF có 8 bit mỗi kênh."
     },
     {
       "text": "Lớp gộp thành một ảnh. Dùng PSD để giữ lớp."

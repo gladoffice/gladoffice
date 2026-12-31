@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Efectos, marcadores y recorte",
-      "text": "En **Efectos** puedes aplicar a una forma un modo de fusión, un desenfoque o una sombra paralela. Las líneas y los trazados admiten flechas, triángulos, círculos, cuadrados o barras como **Marcador inicial** y **Marcador final**. Puedes usar rellenos con degradado lineal o radial. Edición › Crear máscara de recorte muestra una forma solo dentro de otra."
+      "text": "En **Efectos** puedes aplicar a una forma un modo de fusión, un desenfoque o una sombra paralela. Las líneas y los trazados pueden terminar en flecha, triángulo, círculo, cuadrado o barra, que se eligen como **Marcador inicial** y **Marcador final**. Los rellenos pueden ser un degradado lineal o radial, que giras y estiras con los controles de la forma. Edición › Crear máscara de recorte muestra una forma solo dentro de otra, y **Crear máscara de opacidad** la difumina según las zonas claras y oscuras de la forma que tiene encima."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Huesos para personajes",
-      "text": "Crea un esqueleto con **Hueso**, vincula las partes de un personaje a sus huesos y coloca un brazo o una pierna arrastrando su objetivo IK."
+      "text": "Crea un esqueleto con **Hueso**, vincula las partes de un personaje a sus huesos y coloca un brazo o una pierna arrastrando su objetivo IK. **Se dobla con** hace que un trazado se doble sobre varios huesos. Cuando las capas se llaman head, chest, upper-arm-l, etc., **Crear rig por nombre de capa** construye todo el esqueleto. Un archivo DragonBones se importa mediante Archivo › Importar Lottie…."
     },
     {
       "glyph": "library",
@@ -88,6 +88,16 @@
       "glyph": "image-plus",
       "title": "Coloca imágenes",
       "text": "Archivo › Colocar imagen…, soltar una imagen o pegarla añade una imagen PNG, JPEG, WebP, GIF o SVG. Se conserva dentro del dibujo, para que siga siendo un único archivo."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Muchos iconos en un archivo",
+      "text": "Selecciona los iconos y elige **Crear mesas de trabajo** en el menú de capas: cada uno obtiene una mesa de trabajo con su propio nombre. Al exportar, **Área** ofrece el dibujo completo, la selección o todas las mesas de trabajo en un ZIP con un archivo cada una."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Archivos de Illustrator y PDF",
+      "text": "Archivo › **Importar archivo de Illustrator o PDF…** convierte una página en trazados, texto, imágenes y degradados que puedes editar, y un archivo `.ai` se abre directamente desde Inicio. Exportar escribe el dibujo como una página PDF vectorial."
     }
   ],
   "sections": [
@@ -110,10 +120,10 @@
       "h2": "Límites",
       "list": [
         {
-          "text": "Una mesa de trabajo por archivo; se prevén varias mesas y la exportación solo de la selección."
+          "text": "Una selección o una mesa de trabajo se exporta como imagen fija: SVG, PNG o PDF. Lottie, vídeo y GIF muestran siempre el dibujo completo."
         },
         {
-          "text": "Los degradados se ajustan con un campo de ángulo; se prevén controles de degradado en el lienzo."
+          "text": "Un archivo `.ai` solo se abre si Illustrator lo guardó con **Crear archivo compatible con PDF**. Las capas desactivadas en Illustrator, las mallas de degradado y algunos efectos se omiten, y un aviso los enumera."
         }
       ]
     }

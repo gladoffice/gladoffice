@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Efekty, znaczniki i przycinanie",
-      "text": "W sekcji **Efekty** ustawisz dla kształtu tryb mieszania, rozmycie lub cień. Na końcach linii lub ścieżki można umieścić strzałkę, trójkąt, okrąg, kwadrat lub kreskę za pomocą opcji **Znacznik początku** i **Znacznik końca**. Wypełnienie może być gradientem liniowym lub promienistym. Polecenie Edycja › Utwórz maskę przycinającą pokazuje kształt tylko wewnątrz innego kształtu."
+      "text": "W sekcji **Efekty** ustawisz dla kształtu tryb mieszania, rozmycie lub cień. Na końcach linii lub ścieżki można umieścić strzałkę, trójkąt, okrąg, kwadrat lub kreskę za pomocą opcji **Znacznik początku** i **Znacznik końca**. Wypełnienie może być gradientem liniowym lub promienistym, który obracasz i rozciągasz uchwytami na kształcie. Polecenie Edycja › Utwórz maskę przycinającą pokazuje kształt tylko wewnątrz innego kształtu, a **Utwórz maskę krycia** wygasza go zgodnie z jasnością i ciemnością kształtu leżącego wyżej."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Kości dla postaci",
-      "text": "Zbuduj szkielet narzędziem **Kość**, przypnij części postaci do kości i ustaw ramię lub nogę, przeciągając jej cel IK."
+      "text": "Zbuduj szkielet narzędziem **Kość**, przypnij części postaci do kości i ustaw ramię lub nogę, przeciągając jej cel IK. Opcja **Wygina się z** sprawia, że jedna ścieżka wygina się na kilku kościach. Gdy warstwy noszą nazwy head, chest, upper-arm-l i tak dalej, **Utwórz szkielet z nazw warstw** buduje cały szkielet. Plik DragonBones wczytasz przez Plik › Importuj Lottie…."
     },
     {
       "glyph": "library",
@@ -88,6 +88,16 @@
       "glyph": "image-plus",
       "title": "Umieszczanie obrazów",
       "text": "Plik › Umieść obraz…, upuszczenie lub wklejenie dodaje obraz PNG, JPEG, WebP, GIF lub SVG. Jest przechowywany wewnątrz rysunku, więc plik pozostaje pojedynczy."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Wiele ikon w jednym pliku",
+      "text": "Zaznacz ikony i wybierz **Utwórz obszary robocze** w menu warstwy: każda dostanie obszar roboczy z własną nazwą. W oknie eksportu pole **Obszar** obejmuje cały rysunek, zaznaczenie albo wszystkie obszary robocze w archiwum ZIP, po jednym pliku na obszar."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Pliki Illustrator i PDF",
+      "text": "Plik › **Importuj plik Illustrator lub PDF…** zamienia stronę na ścieżki, tekst, obrazy i gradienty, które można edytować, a plik `.ai` otwiera się prosto ze strony głównej. Eksport zapisuje rysunek jako jedną wektorową stronę PDF."
     }
   ],
   "sections": [
@@ -110,10 +120,10 @@
       "h2": "Ograniczenia",
       "list": [
         {
-          "text": "Jeden obszar roboczy na plik; wiele obszarów i eksport samego zaznaczenia są planowane."
+          "text": "Zaznaczenie lub obszar roboczy eksportuje się jako nieruchomy obraz: SVG, PNG lub PDF. Lottie, wideo i GIF zawsze pokazują cały rysunek."
         },
         {
-          "text": "Gradienty ustawia się polem kąta; uchwyty gradientu na obszarze roboczym są planowane."
+          "text": "Plik `.ai` otwiera się tylko wtedy, gdy Illustrator zapisał go z opcją **Utwórz plik zgodny z PDF**. Warstwy wyłączone w Illustratorze, gradienty siatkowe i niektóre efekty są pomijane, a komunikat je wymienia."
         }
       ]
     }

@@ -1,0 +1,54 @@
+{
+  "title": "Ubah ASS ke subtitel SRT gratis, tanpa unggah | GladOffice",
+  "description": "Ubah subtitel .ass bergaya menjadi .srt polos untuk TV, ponsel, dan situs video. Gratis, di browser, tanpa unggah. Lihat yang dipertahankan dan yang hilang.",
+  "h1": "Ubah ASS ke SRT",
+  "lead": "Ubah subtitel Advanced SubStation Alpha menjadi SubRip. Teks, waktu, dan penekanan dasar dipertahankan; font, warna, dan posisi tidak.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Mengapa mengubah ASS ke SRT",
+    "text": "Pemutar di komputer menampilkan ASS dengan baik, tetapi banyak televisi, ponsel, editor video, dan formulir unggah hanya menerima `.srt`."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas ASS Anda",
+      "text": "Tekan **Buka Subtitel** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.ass`."
+    },
+    {
+      "title": "Buang yang bukan ucapan",
+      "text": "Baris tulisan di layar dan karaoke menjadi subtitel biasa dalam SRT. Hapus yang tidak Anda inginkan."
+    },
+    {
+      "title": "Simpan sebagai SRT",
+      "text": "Pilih File › Simpan Sebagai…, lalu **Subtitel SubRip (.srt)**. Aplikasi menyebutkan apa yang tidak bisa ditampung SRT; lanjutkan dan pilih tempat menyimpannya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap baris beserta waktu mulai dan selesainya, serta pemisah barisnya."
+    },
+    {
+      "text": "Huruf miring, tebal, dan garis bawah, ditulis sebagai `<i>`, `<b>`, dan `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Font, warna, ukuran, dan posisi dibuang, sehingga tulisan yang berada di bagian atas gambar muncul di bawah."
+    },
+    {
+      "text": "Karaoke, pudar, dan gerakan dibuang; kata-katanya tetap ada."
+    },
+    {
+      "text": "Nama pembicara, baris komentar, rincian skrip, dan font yang disematkan tidak disertakan."
+    },
+    {
+      "text": "Berkas ditulis dalam UTF-8."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah ini juga berlaku untuk berkas .ssa?",
+      "a": "Ya. Buka berkas `.ssa` dengan cara yang sama; itu versi lama dari format yang sama."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/ass", "formats/srt", "apps/subtitles"]
+}

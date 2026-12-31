@@ -37,6 +37,9 @@
     },
     {
       "text": "Persamaan tampilan sebagai LaTeX di antara tanda `$$`."
+    },
+    {
+      "text": "Catatan kaki dan catatan akhir, ditulis sebagai `[^1]` dengan teksnya di bagian akhir."
     }
   ],
   "changes": [

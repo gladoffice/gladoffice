@@ -35,13 +35,16 @@
       "text": "**Równania** rysowane pełną czcionką matematyczną."
     },
     {
-      "text": "**Prawdziwy tekst** do zaznaczania i wyszukiwania, w czcionkach dokumentu lub bliskich zamiennikach wskazanych w powiadomieniu eksportu."
+      "text": "**Prawdziwy tekst** do zaznaczania i wyszukiwania, w czcionkach dokumentu lub bliskich zamiennikach (wymienionych przed eksportem)."
     },
     {
       "text": "**Linki internetowe i e-mailowe** pozostają klikalne."
     },
     {
       "text": "**Zakładki** odpowiadają stylom od Nagłówek 1 do Nagłówek 6. Są zagnieżdżone według poziomu i prowadzą do odpowiednich nagłówków. Po otwarciu PDF-a panel zakładek jest widoczny."
+    },
+    {
+      "text": "**Znaczniki dla czytników ekranu**: nagłówki, listy, tabele, linki i tekst alternatywny obrazów, w kolejności czytania."
     }
   ],
   "changes": [
@@ -52,7 +55,7 @@
       "text": "**Podział stron** może różnić się od Word: aplikacja Dokument sama układa dokument, więc długi plik z nietypowym układem może łamać wiersz lub stronę w innym miejscu."
     },
     {
-      "text": "Nagłówki w tabelach, polach tekstowych, nagłówkach stron lub stopkach nie dostają zakładek. Dotyczy to też akapitów będących nagłówkami tylko dzięki stylowi listy numerowanej."
+      "text": "Nagłówki w tabelach, polach tekstowych, nagłówkach stron lub stopkach nie dostają zakładek."
     }
   ],
   "sections": [
@@ -76,7 +79,7 @@
     },
     {
       "q": "Czy czcionki będą wyglądać poprawnie?",
-      "a": "Dla popularnych czcionek Microsoft GladOffice używa bezpłatnych odpowiedników o tych samych szerokościach liter, np. Carlito dla Calibri, więc wiersze i strony łamią się w tych samych miejscach. Czcionkę bez kopii zastępuje podobna, a eksport informuje która. W Chrome i Edge możesz pozwolić GladOffice używać czcionek z komputera."
+      "a": "Dla popularnych czcionek Microsoft GladOffice używa bezpłatnych odpowiedników o tych samych szerokościach liter, np. Carlito dla Calibri, więc wiersze i strony łamią się w tych samych miejscach. Czcionkę, której kopii nie ma, zastępuje podobna, a aplikacja wymienia ją i pyta, zanim zapisze PDF. W Chrome i Edge możesz pozwolić GladOffice używać czcionek z komputera."
     }
   ],
   "related": [

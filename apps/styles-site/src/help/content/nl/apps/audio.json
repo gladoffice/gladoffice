@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Sporen en ducking",
-      "text": "Voeg sporen toe, importeer audio in een spoor en stel voor elk spoor volume, dempen en solo in. Ducking verlaagt andere sporen terwijl een stemspoor klinkt, met instellingen voor hoeveelheid, aanzet en uitklinktijd."
+      "text": "Voeg sporen toe, importeer audio in een spoor en stel voor elk spoor volume, dempen en solo in. Ducking verlaagt andere sporen terwijl een stemspoor klinkt, met instellingen voor hoeveelheid, aanzet en uitklinktijd. **Volume en pan in de tijd** opent onder een spoor een strook waarin je beide als curven tekent."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Ingebouwde geluidseffecten",
-      "text": "De knop **Geluidseffecten** toont 101 ingebouwde geluiden met hun speelduur. Speel er een af om het te beluisteren of voeg het als clip in bij de cursor. Dit kan in één stap ongedaan worden gemaakt. **Bibliotheek met geluidseffecten…** opent de volledige bibliotheek, met acht categorieën en een zoekfunctie."
+      "text": "De knop **Geluidseffecten** toont 101 ingebouwde geluiden met hun speelduur. Speel er een af om het te beluisteren of voeg het als clip in bij de cursor. Dit kan in één stap ongedaan worden gemaakt. **Geluidsbibliotheek…** opent de volledige bibliotheek, met acht categorieën en een zoekfunctie. Een `.gladsound`-bestand bewaart een geluid als recept; in het paneel **Geluidslagen** wijzig je de klank, ruis en toonhoogte van elke laag."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Omzetten tussen formaten",
       "text": "Open een bestand en kies Bestand › Opslaan als om het op te slaan als WAV, FLAC, MP3, M4A of Ogg Opus. Opslaan als maakt een kopie. Het tabblad houdt zijn eigen bestand en formaat, zodat je verliesvrije origineel niet wordt vervangen als je daarna op Opslaan drukt."
+    },
+    {
+      "glyph": "captions",
+      "title": "Spraak naar labels transcriberen",
+      "text": "**Bewerken › Spraak transcriberen…** schrijft wat er in de selectie wordt gezegd, of in het hele geluid tot een uur, uit als labels op hun tijdstippen, in één stap die je ongedaan kunt maken. Het spraakmodel draait op je apparaat en wordt één keer gedownload; Standaard is kleiner, Beter hoort meer."
+    },
+    {
+      "glyph": "music",
+      "title": "Een muziekstuk als spoor",
+      "text": "Importeer een `.gladmusic`-muziekstuk en het speelt naast je opnames. Dubbelklik erop om de noten in de [app Muziek](apps/music) te wijzigen; Opslaan daar rendert het muziekstuk hier opnieuw. Een `.gladaudio`-project bewaart het muziekstuk, de opnames en elk spoor."
     }
   ],
   "sections": [

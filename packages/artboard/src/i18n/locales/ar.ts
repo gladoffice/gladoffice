@@ -1230,6 +1230,7 @@ export default {
   'Record the presentation': 'تسجيل العرض التقديمي',
   'Recorded: {time}, {size} in this presentation': 'التسجيل: {time}، {size} في هذا العرض التقديمي',
   'Record slide {n} again': 'إعادة تسجيل الشريحة {n}',
+  'Camera|webcam': 'الكاميرا',
   'Camera picture': 'صورة الكاميرا',
   'Remove camera picture': 'إزالة صورة الكاميرا',
   'Times of the clicks': 'أوقات النقرات',

@@ -62,12 +62,12 @@
     {
       "glyph": "shield-check",
       "title": "Lindungi, hapus informasi sensitif, dan tandatangani secara digital",
-      "text": "Tetapkan atau hapus kata sandi, hapus teks atau area sensitif secara permanen, dan bersihkan metadata tersembunyi sebelum berbagi. Tandatangani atau sertifikasi dengan ID digital dari berkas `.p12` atau ID baru yang Anda buat, lalu validasi tanda tangan yang sudah ada pada berkas."
+      "text": "Tetapkan atau hapus kata sandi, hapus teks atau area sensitif secara permanen, dan bersihkan metadata sebelum berbagi. **Hapus data tersembunyi** mencantumkan komentar, lampiran, data formulir, skrip, dan semua lainnya yang tidak digambar di halaman, lalu menulis ulang berkas tanpa semua itu; bidang formulir menjadi isi halaman biasa, sedangkan komentar ikut hilang beserta semua yang digambarnya, seperti kotak teks, stempel, dan coretan. Tandatangani atau sertifikasi dengan ID digital dari berkas `.p12` atau ID baru yang Anda buat, dan validasi tanda tangan yang sudah ada di berkas."
     },
     {
       "glyph": "minimize-2",
       "title": "Kompresi dan pemrosesan massal",
-      "text": "**Kompresi** menurunkan resolusi gambar ke 300, 150, atau 96 dpi dan dapat menghapus metadata atau meratakan formulir. **Pemrosesan massal** memutar, memberi tanda air, memberi penomoran Bates, meratakan, atau mengompresi banyak PDF sekaligus. Anda mendapat ZIP dengan laporan, sementara berkas asli tidak berubah."
+      "text": "**Kompres** menurunkan gambar ke 300, 150, atau 96 dpi dan dapat menghapus metadata atau meratakan formulir. **Batch** memutar, memberi tanda air, memberi nomor Bates, meratakan, atau mengompres banyak PDF sekaligus dan memberi Anda ZIP berisi laporan; berkas asli tidak berubah. Untuk menaruh logo pada banyak PDF, atau menggabungkan pengenalan teks dengan langkah lain, gunakan resep di Konversi massal ([Memulai](guides/getting-started))."
     },
     {
       "glyph": "bookmark",
@@ -78,6 +78,21 @@
       "glyph": "image-down",
       "title": "Konversi dan ekstraksi",
       "text": "Tab **Konversi** menyimpan PDF sebagai Word, Excel, PowerPoint, gambar, atau teks biasa. **Ekstrak gambar** menyimpan semua gambar kecuali ikon kecil dan duplikat, dan **Ekstrak teks** menyalin atau menyimpan semua teks. Dengan alat Pilih, klik kanan gambar untuk menyalin atau menyimpannya secara terpisah."
+    },
+    {
+      "glyph": "eye",
+      "title": "Membuat PDF mudah diakses",
+      "text": "**Properti dokumen** menunjukkan apa yang akan terlewat oleh pembaca layar: judul atau bahasa yang kosong, tanpa tag, halaman pindaian tanpa teks, bidang formulir tanpa petunjuk alat atau urutan Tab, dan gambar tanpa teks alternatif. Di sana Anda bisa menulis teks alternatif di samping tiap gambar, menandainya sebagai dekoratif, atau mengatur urutan Tab. Ini bukan pemeriksaan terhadap standar PDF/UA."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asisten AI",
+      "text": "Dengan penyedia AI Anda sendiri terhubung, asisten dapat menjawab pertanyaan tentang PDF yang terbuka, mengisi formulirnya, dan mengedit halamannya. **Beri anotasi untuk AI** memungkinkan Anda membuat tanda dan menulis catatan di halaman untuk menunjukkan maksud Anda. PDF yang melarang penyalinan tidak memberikan teksnya sama sekali kepada asisten."
+    },
+    {
+      "glyph": "languages",
+      "title": "Terjemahkan seluruh PDF",
+      "text": "Dengan penyedia AI Anda sendiri terhubung, Tinjau › **Terjemahkan dokumen…** menulis teks dalam bahasa lain di tempat yang sama, pada salinan baru atau pada berkas yang terbuka. Dialognya mencantumkan apa yang terpaksa dibiarkan apa adanya. Teksnya dikirim ke penyedia Anda."
     }
   ],
   "sections": [
@@ -91,7 +106,7 @@
     {
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
-        "**Ke Word** dan **Ke PowerPoint** terlebih dahulu menjalankan pengenalan teks pada salinan sementara setiap halaman yang berisi gambar tetapi tanpa teks, dalam bahasa antarmuka dan bahasa Inggris pada 300 dpi. Teks yang dikenali menggantikan foto dan gambar garis pada halaman itu dalam berkas baru. PDF Anda tidak berubah. **Ke Excel** mempertahankan halaman pindaian apa adanya.",
+        "**Ke Word** dan **Ke PowerPoint** lebih dulu menjalankan pengenalan teks pada salinan sementara setiap halaman yang berisi gambar tetapi tanpa teks, dalam bahasa antarmuka dan bahasa Inggris pada 300 dpi. Halaman yang hanya berupa foto tetap menjadi gambar. Kata-kata yang dikenali menggantikan gambar dan gambar garis pada halaman itu di berkas baru; PDF Anda tidak berubah. **Ke Excel** mempertahankan halaman pindaian apa adanya.",
         "Konversi tidak dapat membaca font yang terinstal di perangkat Anda. Berkas baru mencantumkan font Windows dan Mac yang umum, sehingga pemenggalan baris bisa berbeda."
       ]
     },
@@ -116,6 +131,9 @@
         },
         {
           "text": "Berkas HTML yang lebih besar dari 5 MB tidak dapat diubah ke PDF."
+        },
+        {
+          "text": "**Hapus data tersembunyi** menolak PDF yang bertanda tangan dan PDF dengan redaksi yang belum Anda terapkan, serta nonaktif untuk PDF yang dilindungi. Teks yang tersembunyi di bawah gambar, bagian gambar yang dipangkas, dan teks hasil pengenalan tetap ada di berkas."
         }
       ]
     }

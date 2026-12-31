@@ -37,6 +37,12 @@
     },
     {
       "text": "Titolo, autori e lingua nelle proprietà del documento PDF."
+    },
+    {
+      "text": "L’indice, come segnalibri annidati nel pannello laterale del PDF."
+    },
+    {
+      "text": "Collegamenti tra capitoli, a pagine web e a indirizzi e-mail, cliccabili."
     }
   ],
   "changes": [

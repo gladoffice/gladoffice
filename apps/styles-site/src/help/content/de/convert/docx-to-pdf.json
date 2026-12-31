@@ -35,13 +35,16 @@
       "text": "**Gleichungen**, gezeichnet mit einer vollständigen Mathematikschrift."
     },
     {
-      "text": "**Echter Text**, auswählbar und durchsuchbar, in den Dokumentschriften oder ähnlichen Ersatzschriften (im Exporthinweis genannt)."
+      "text": "**Echter Text**, auswählbar und durchsuchbar, in den Dokumentschriften oder ähnlichen Ersatzschriften (vor dem Export genannt)."
     },
     {
       "text": "**Web- und E-Mail-Links** bleiben anklickbar."
     },
     {
       "text": "**Lesezeichen** für Überschrift 1 bis Überschrift 6, nach Ebene verschachtelt und mit Sprungziel bei der jeweiligen Überschrift. Beim Öffnen des PDFs ist der Lesezeichenbereich sichtbar."
+    },
+    {
+      "text": "**Tags für Screenreader**: Überschriften, Listen, Tabellen, Links und der Alternativtext von Bildern, in der Lesereihenfolge."
     }
   ],
   "changes": [
@@ -52,7 +55,7 @@
       "text": "**Seitenumbrüche** können von Word abweichen: Die Dokument-App berechnet das Layout selbst. Bei langen Dokumenten mit ungewöhnlichem Layout kann ein Zeilen- oder Seitenumbruch anders liegen."
     },
     {
-      "text": "Überschriften in Tabellen, Textfeldern, Kopf- oder Fußzeilen erhalten kein Lesezeichen. Dasselbe gilt für Absätze, die nur aufgrund einer nummerierten Listenvorlage als Überschrift erscheinen."
+      "text": "Überschriften in Tabellen, Textfeldern, Kopf- oder Fußzeilen erhalten kein Lesezeichen."
     }
   ],
   "sections": [
@@ -76,7 +79,7 @@
     },
     {
       "q": "Sehen meine Schriften richtig aus?",
-      "a": "Für gängige Microsoft-Schriften verwendet GladOffice freie Schriften mit denselben Zeichenbreiten, etwa Carlito für Calibri. Zeilen und Seiten brechen so an denselben Stellen um. Fehlende Schriften werden durch ähnliche ersetzt; der Export nennt sie. In Chrome und Edge können Sie GladOffice die installierten Schriften Ihres Computers verwenden lassen."
+      "a": "Für gängige Microsoft-Schriften verwendet GladOffice freie Schriften mit denselben Zeichenbreiten, etwa Carlito für Calibri. Zeilen und Seiten brechen so an denselben Stellen um. Eine Schrift, für die es keine Entsprechung hat, wird durch eine ähnliche ersetzt; die App nennt sie und fragt nach, bevor sie das PDF schreibt. In Chrome und Edge können Sie GladOffice die installierten Schriften Ihres Computers verwenden lassen."
     }
   ],
   "related": [

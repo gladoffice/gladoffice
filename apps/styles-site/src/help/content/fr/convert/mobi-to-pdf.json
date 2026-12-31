@@ -34,6 +34,9 @@
     },
     {
       "text": "Le titre, les auteurs et la langue dans les propriétés du PDF."
+    },
+    {
+      "text": "Des signets tirés de la table des matières et des liens cliquables."
     }
   ],
   "changes": [

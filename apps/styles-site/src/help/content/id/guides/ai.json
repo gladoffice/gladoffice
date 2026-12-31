@@ -53,7 +53,7 @@
     {
       "h2": "Data yang dikirim dan kapan dikirim",
       "paragraphs": [
-        "**Kirim** di panel AI, **Uji koneksi**, dan **Gunakan pengaturan ini** menghubungi penyedia, langsung dari perangkat Anda. Membuka panel, berpindah tab, atau mengubah bahasa tidak mengirim data apa pun. Penyedia dapat mengenakan biaya untuk tiap permintaan."
+        "**Kirim** di panel AI, **Uji koneksi**, **Gunakan pengaturan ini**, dan perintah AI yang Anda tekan sendiri, seperti **Terjemahkan**, **Periksa ejaan**, atau **Buat**, menghubungi penyedia Anda, langsung dari perangkat Anda. Membuka panel, berpindah tab, atau mengubah bahasa tidak mengirim apa pun. Penyedia bisa mengenakan biaya untuk tiap permintaan."
       ],
       "list": [
         {
@@ -67,6 +67,12 @@
         },
         {
           "text": "Setiap perubahan dari AI adalah pengeditan biasa yang bisa dikembalikan dengan Urungkan. **Urungkan seluruh proses** mengembalikan seluruh proses selama itu merupakan perubahan terakhir. Sebelum menghapus atau menimpa banyak konten, panel meminta izin dengan pilihan **Izinkan sekali** dan **Tolak**."
+        },
+        {
+          "text": "**Terjemahkan dokumen…** di Dokumen, Spreadsheet, Presentasi, Desain, dan PDF mengirim teks seluruh berkas."
+        },
+        {
+          "text": "**Buat gambar…** dan **Isian generatif…** bekerja dengan OpenAI dan Google Gemini, dan yang pertama juga dengan OpenRouter. Penyedia menerima deskripsi Anda, untuk isian juga bagian gambar di sekitar seleksi, serta gambar itu sendiri bila Anda memintanya diubah. Penyedia mengenakan biaya untuk tiap gambar, dan tidak ada yang dikirim sebelum Anda menekan **Buat**. Jika asisten menginginkan gambar, ia bertanya dulu kepada Anda."
         }
       ]
     },
@@ -103,7 +109,7 @@
           "text": "Di web, agen lokal memerlukan ekstensi browser dan konektor GladOffice. Aplikasi desktop memerlukan konektor. Pengaturan AI menampilkan perintah untuk menyiapkan konektor, `npx gladoffice setup`. Aplikasi seluler tidak menyediakan agen lokal."
         },
         {
-          "text": "Periksa ejaan dan Terjemahkan slide di bilah alat slide mengirim permintaan langsung ke penyedia, sehingga keduanya disembunyikan ketika agen lokal digunakan sebagai penyedia."
+          "text": "Periksa ejaan, Terjemahkan slide, Terjemahkan dokumen, dan Buat gambar bertanya langsung ke penyedia, sehingga disembunyikan saat penyedianya adalah agen lokal."
         }
       ]
     },
@@ -120,14 +126,14 @@
           "text": "Jendela menampilkan prompt, yang bisa Anda edit dan salin kembali dengan **Salin lagi**. Jendela menutup sendiri setelah 5 detik, kecuali jika Anda mengarahkan penunjuk ke jendela atau mengetik di dalamnya. Jika penyalinan gagal, jendela memberi tahu Anda dan tetap terbuka."
         },
         {
-          "text": "Alat AI Anda memerlukan konektor GladOffice yang disiapkan dengan `npx gladoffice setup`, dan tab GladOffice harus tetap terbuka. Jika alat tidak dapat mengakses tab, prompt memintanya menjelaskan kepada Anda cara menghubungkan alat tersebut ke tab. Periksa ejaan, Terjemahkan slide, dan Buat kode semantik disembunyikan untuk penyedia ini, seperti pada agen lokal. Aplikasi seluler tidak menyediakan opsi ini."
+          "text": "Alat AI Anda memerlukan konektor GladOffice, yang disiapkan dengan `npx gladoffice setup`, dan tab GladOffice harus tetap terbuka; jika alat tidak bisa mencapai tab, prompt memintanya memberi tahu Anda cara menghubungkannya. Perintah yang bertanya langsung ke penyedia, seperti Periksa ejaan dan Buat kode semantik, disembunyikan untuk penyedia ini, sama seperti pada agen lokal. Aplikasi seluler tidak menawarkannya."
         }
       ]
     },
     {
       "h2": "Model AI bawaan",
       "paragraphs": [
-        "Beberapa alat menjalankan model AI di perangkat Anda. Di browser, tiap model diunduh satu kali dari situs GladOffice saat alatnya pertama dipakai. Setelah itu, model berfungsi secara offline. Di aplikasi desktop, model sudah tersedia. Model ini tidak memerlukan penyedia AI dan terpisah dari asisten AI."
+        "Beberapa alat menjalankan model AI di perangkat Anda. Di browser, tiap model diunduh satu kali dari situs GladOffice sendiri, saat alatnya pertama Anda pakai, dan setelah itu bekerja secara offline. Di aplikasi desktop model sudah tertanam, kecuali Pengurangan derau cerdas dan pengenalan ucapan, yang diunduh dengan cara yang sama. Model ini tidak memerlukan penyedia AI dan terpisah dari asisten AI."
       ],
       "list": [
         {
@@ -141,6 +147,12 @@
         },
         {
           "text": "Fitur pengubah teks menjadi ucapan dalam bahasa Tionghoa dan Inggris menghasilkan suara dari teks Anda. Gunakan **Sisipkan ucapan…** di [aplikasi Audio](apps/audio) atau **Buat narasi dari teks…** pada jalur Suara di [Video](apps/movie)."
+        },
+        {
+          "text": "Pengenalan ucapan menuliskan apa yang diucapkan: **Transkripsikan ucapan…** di [Video](apps/movie) dan [aplikasi Audio](apps/audio), serta Beranda › Suara › **Dikte** di [aplikasi Dokumen](apps/doc). Rekaman tidak meninggalkan perangkat Anda."
+        },
+        {
+          "text": "**Perbesar dan sempurnakan secara cerdas…** dan **Pengurangan derau cerdas** di [aplikasi Gambar](apps/image) memperbesar gambar atau menghilangkan deraunya."
         }
       ]
     }

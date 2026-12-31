@@ -47,7 +47,7 @@
       "text": "Gli oggetti OLE incorporati nell'RTF possono apparire come immagini oppure non apparire."
     },
     {
-      "text": "I font assenti dal dispositivo vengono resi con un font simile e l'app li indica dopo l'esportazione."
+      "text": "I font assenti dal dispositivo vengono resi con un font simile, e una domanda prima dell’esportazione li elenca."
     }
   ],
   "sections": [

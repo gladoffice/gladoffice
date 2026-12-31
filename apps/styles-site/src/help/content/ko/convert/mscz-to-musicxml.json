@@ -1,0 +1,54 @@
+{
+  "title": "MuseScore 없이 MSCZ를 MusicXML로 무료 변환 | GladOffice",
+  "description": "MuseScore .mscz 악보를 Sibelius, Finale, Dorico에서 열 수 있는 MusicXML로 바꾸세요. 무료이며 브라우저에서 실행되고 업로드가 필요 없습니다. 유지되는 것과 페이지에서 사라지는 것을 확인하세요.",
+  "h1": "MSCZ를 MusicXML로 변환",
+  "lead": "MuseScore를 설치하지 않고도 MuseScore 악보를 다른 사보 프로그램이 읽는 형식인 MusicXML로 바꿉니다.",
+  "app": "music",
+  "why": {
+    "h2": "MSCZ를 MusicXML로 변환하는 이유",
+    "text": "`.mscz` 파일은 MuseScore와 일부 프로그램만 엽니다. 다른 사보 프로그램을 쓰는 사람에게 악보를 줄 때는 보통 MusicXML을 사용합니다."
+  },
+  "steps": [
+    {
+      "title": "MuseScore 파일 열기",
+      "text": "이 페이지의 **음악 및 악보 열기**를 누른 다음 파일 › 열기…에서 `.mscz` 파일을 선택하세요. **변환 보고서**에 앱이 가져오지 못한 항목이 나열됩니다."
+    },
+    {
+      "title": "악보 살펴보기",
+      "text": "재생해 보고 필요한 음표를 고치세요."
+    },
+    {
+      "title": "MusicXML 내보내기",
+      "text": "파일 › 내보내기 › MusicXML…을 선택하세요."
+    }
+  ],
+  "kept": [
+    {
+      "text": "음표, 쉼표, 성부, 잇단음표, 붙임줄, 꾸밈음, 음자리표, 조표, 박자표."
+    },
+    {
+      "text": "이음줄, 셈여림표, 헤어핀, 장식 기호, 페달선과 옥타브선, 템포 표시, 코드 기호."
+    },
+    {
+      "text": "가사, 반복, 반복 괄호와 이동 기호, 제목과 작가."
+    }
+  ],
+  "changes": [
+    {
+      "text": "페이지 레이아웃, 줄 나눔, 프레임 안의 텍스트는 넘어오지 않습니다. MusicXML을 여는 프로그램이 악보를 배치합니다."
+    },
+    {
+      "text": "글리산도 선과 ‘let ring’ 붙임줄은 빠집니다."
+    },
+    {
+      "text": "페이지에서 숨긴 음표와 기호는 빠집니다. 숨긴 템포나 셈여림은 예외입니다."
+    }
+  ],
+  "faq": [
+    {
+      "q": "파일이 MuseScore 2에서 만든 것입니다. 왜 열리지 않나요?",
+      "a": "GladOffice는 MuseScore 3 이상의 파일을 읽습니다. 오래된 파일은 최신 MuseScore에서 열어 다시 저장하세요."
+    }
+  ],
+  "related": ["convert/mscz-to-pdf", "formats/mscz", "formats/musicxml", "apps/music"]
+}
