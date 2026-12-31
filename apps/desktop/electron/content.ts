@@ -2,7 +2,8 @@
 // The content of published websites (docs/spec/site-content.md, 7): the page asks for files and saves, this
 // process alone has the token and talks to GitHub. A person agrees in the app's own dialog to the first
 // save to a repository; that holds until the app closes.
-import { PublishError } from '@gladoffice/cloud-storage/site'
+import type { SignInKeeper } from '@gladoffice/cloud-storage/sign-in'
+import { failureOf, PublishError } from '@gladoffice/cloud-storage/site'
 import { isBranchName, isRepository } from '@gladoffice/platform/github-place'
 import type { ContentFailure, OpenedContent, SentChange } from '@gladoffice/site-content/desktop'
 import {
@@ -12,12 +13,11 @@ import {
   type ContentStore,
 } from '@gladoffice/site-content/store'
 import type { Confirmation } from './addon'
-import type { Publisher } from './publish'
 import { words } from './words'
 
 interface EditorOptions {
-  /** Publish's token for GitHub is this one's too */
-  tokens: Pick<Publisher, 'kept' | 'keep'>
+  /** Publish's token or sign-in for GitHub is this one's too */
+  tokens: Pick<SignInKeeper, 'token' | 'paste' | 'lasting' | 'ended'>
   fetch: typeof fetch
   noNetwork: () => boolean
   confirm: (text: Confirmation) => Promise<boolean>
@@ -26,7 +26,6 @@ interface EditorOptions {
   wait?: (seconds: number) => Promise<void>
 }
 
-const TOKEN = 'github-token'
 // a name goes into the text of a query
 const SHA = /^[0-9a-f]{40}$/
 
@@ -53,7 +52,7 @@ export class ContentEditor {
     throw new Error('Refused: this repository is not open.')
   }
 
-  private async served<T>(work: () => Promise<T>): Promise<T | ContentFailure> {
+  private async served<T>(work: () => Promise<T>, pasted = false): Promise<T | ContentFailure> {
     if (this.options.noNetwork()) return { failed: 'offline' }
     this.running++
     try {
@@ -67,9 +66,7 @@ export class ContentEditor {
           ...(sha === undefined ? {} : { sha }),
         }
       }
-      if (!(error instanceof PublishError)) throw error
-      const { reason: failed, detail } = error
-      return { failed, ...(detail ? { detail } : {}) }
+      return failureOf(pasted ? error : await this.options.tokens.ended('github', error))
     } finally {
       this.running--
     }
@@ -82,10 +79,12 @@ export class ContentEditor {
   ): Promise<OpenedContent | ContentFailure> {
     if (!isRepository(repository)) return { failed: 'name' }
     if (branch !== null && !isBranchName(branch)) return { failed: 'branch' }
+    const pasted = given?.trim()
     return this.served(async () => {
-      const { tokens, fetch, noNetwork, wait } = this.options
-      const token = given?.trim() || (await tokens.kept(TOKEN))
+      const { tokens, noNetwork, wait } = this.options
+      const token = pasted || (await tokens.token('github'))
       if (!token) throw new PublishError('token')
+      const fetch = tokens.lasting('github', this.options.fetch)
       const { signal } = this.life
       const store = await githubStore({
         repository,
@@ -102,10 +101,10 @@ export class ContentEditor {
       })
       const files = [...(await store.files())]
       if (signal.aborted) throw new PublishError('cancelled')
-      if (given) await tokens.keep(TOKEN, token)
+      if (pasted) await tokens.paste('github', pasted)
       this.stores.set(++this.opened, store)
       return { id: this.opened, repository: store.repository, branch: store.branch, files }
-    })
+    }, !!pasted)
   }
 
   async save(

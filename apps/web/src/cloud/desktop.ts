@@ -4,7 +4,7 @@
 import { PlatformCancelledError, platform } from '@gladoffice/platform'
 import { CloudError, type CloudReason } from '@gladoffice/cloud-storage'
 import { googleTokens, type GoogleTokens } from '@gladoffice/cloud-storage/google-sign-in'
-import { toBase64 } from '@gladoffice/platform/base64'
+import { pkce } from '@gladoffice/cloud-storage/pkce'
 import { electron } from '@gladoffice/platform/desktop-window'
 import type { CloudWish } from './channel'
 import { runDriveJob, type DriveCall } from './drive-job'
@@ -47,16 +47,11 @@ export async function renewedToken(): Promise<GoogleTokens | undefined> {
   }
 }
 
-const base64url = (bytes: Uint8Array) =>
-  toBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-
 /** Google in the system's browser: `again` opens the same page once more, `end` stops waiting. */
 export async function browserTrip(wish: CloudWish, done: string) {
   const app = electron()!
   const google = cloudHere!.desktop!
-  const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)))
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
-  const challenge = base64url(new Uint8Array(digest))
+  const { verifier, challenge } = await pkce()
   const ask = () =>
     app.invoke('cloud_sign_in', { client: google.client, challenge, wish, done }) as Promise<Came>
   const answer = ask().then(

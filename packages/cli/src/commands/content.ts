@@ -4,7 +4,7 @@ import type { CommandDef } from '../registry'
 export const contentCommand: CommandDef = {
   name: 'content',
   summary:
-    'The articles of a website you keep on GitHub, as its .pages.yml (the format of Pages CMS) describes them: list the collections or the entries of one, read an entry, or write one as a commit. A written file keeps everything the values do not name, byte for byte. Reads the token from the environment: GITHUB_TOKEN (fine-grained, for <owner/name> alone: Contents, Read and write).',
+    'The articles of a website you keep on GitHub, as its .pages.yml (the format of Pages CMS) describes them: list the collections or the entries of one, read an entry, or write one as a commit. A written file keeps everything the values do not name, byte for byte. Uses the sign-in of `gladoffice login github`, or a token from the environment, which wins: GITHUB_TOKEN (fine-grained, for <owner/name> alone: Contents, Read and write).',
   usage:
     'content list <owner/name> [--collection <name>] [--search <words>] | read <owner/name> <path> | write <owner/name> [<path>] --values <file|-> [--collection <name>] [--base <sha>] [--message <text>] [--dry-run]   (all: [--branch <name>]; token: GITHUB_TOKEN)',
   options: [
