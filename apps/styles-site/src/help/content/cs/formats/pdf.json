@@ -58,7 +58,10 @@
           "text": "**Šifrování.** PDF chráněný heslem se při otevření zeptá na heslo a při uložení ho zachová. Ochrana › Heslo přidává šifrování AES-256 s oprávněními a Odstranit zabezpečení ho odstraní."
         },
         {
-          "text": "**Metadata.** Název, autor a další vlastnosti dokumentu. Ochrana › Odstranit metadata je před sdílením souboru vymaže."
+          "text": "**Metadata.** Název, autor a další vlastnosti dokumentu. Ochrana › Odstranit metadata je před sdílením souboru vymaže a Ochrana › Odstranit skrytá data vyjmenuje komentáře, přílohy, data formulářů a skripty a přepíše soubor bez nich."
+        },
+        {
+          "text": "**Značky pro čtečky obrazovky.** Označené PDF říká, co je nadpis, seznam nebo tabulka a v jakém pořadí číst. Aplikace PDF ukazuje ve Vlastnostech dokumentu, co chybí; tam můžete napsat alternativní texty obrázků a nastavit pořadí pro klávesu Tab. Do souboru bez značek je nepřidá."
         }
       ]
     },

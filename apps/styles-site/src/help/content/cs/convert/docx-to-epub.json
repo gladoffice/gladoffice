@@ -34,18 +34,24 @@
       "text": "Obsah uvádějící Nadpis 1 a Nadpis 2."
     },
     {
-      "text": "První obrázek jako obálka, pokud je před veškerým textem."
+      "text": "První obrázek jako obálka, pokud je před veškerým textem. Titulní strana vložená přes Vložení › Titulní strana se stane samostatnou stránkou."
     },
     {
       "text": "Odstavce, seznamy, tabulky, zvýraznění, obrázky a webové odkazy."
     },
     {
-      "text": "Jazyk knihy zjištěný z textu; název je název souboru."
+      "text": "Název, autoři a jazyk z vlastností dokumentu. Bez názvu dostane kniha název souboru a bez jazyka ho aplikace zjistí z textu."
+    },
+    {
+      "text": "Poznámky pod čarou a vysvětlivky propojené se svými značkami. Mnoho čteček je zobrazí přímo na místě."
+    },
+    {
+      "text": "Sledované změny tak, jako byste je přijali."
     }
   ],
   "changes": [
     {
-      "text": "Stránky, záhlaví, zápatí a čísla stránek v přizpůsobivé knize neexistují; stránky rozvrhuje čtečka."
+      "text": "Stránky, záhlaví, zápatí a čísla stránek v přizpůsobivé knize neexistují; stránky rozvrhuje čtečka. Vynechají se i komentáře a skrytý text a upozornění po exportu vyjmenuje, co bylo vynecháno."
     },
     {
       "text": "Odkazy na jiné soubory v počítači se odstraní; zůstanou jen webové, e-mailové a vnitřní odkazy knihy."
@@ -58,7 +64,7 @@
     {
       "h2": "Co EPUB obsahuje",
       "paragraphs": [
-        "Soubor je EPUB 3 s `toc.ncx` pro EPUB 2, aby obsah našly i starší čtečky. Má nejprve položku `mimetype`, obálku, stránku obsahu a soubor pro každou kapitolu.",
+        "Hromadný převod vytvoří stejnou knihu z více souborů Word s jediným rozdílem: dokument bez názvu ve vlastnostech se pojmenuje podle prvního nadpisu, a podle souboru jen tehdy, když nadpis nemá. V Nastavení › EPUB vypněte **Obsah**, pokud má obsah knihy uvádět jen kapitoly.",
         "Pro Kindle otevřete EPUB v aplikaci [E-kniha](apps/ebook) a uložte jej jako AZW3; zařízení Kindle nečtou EPUB zkopírovaný kabelem."
       ]
     },
@@ -72,7 +78,7 @@
   "faq": [
     {
       "q": "Projde EPUB kontrolami obchodů?",
-      "a": "Zapisovač dodržuje pravidla struktury EPUB: položku `mimetype`, kontejner, metadata balíčku, souhlasný manifest a pořadí čtení i navigaci. Obchody mohou požadovat více, například autora."
+      "a": "Zapisovač dodržuje pravidla struktury EPUB: položku `mimetype`, kontejner, metadata balíčku, souhlasný manifest a pořadí čtení i navigaci. Obchody mohou požadovat více, například autora: vyplňte ho před exportem přes Soubor › Vlastnosti dokumentu."
     }
   ],
   "related": [
