@@ -62,7 +62,7 @@ function familyOf(unit: MixUnit): Family {
   if (preset === 'viola') return 'viola'
   if (preset === 'cello') return 'cello'
   if (preset === 'doubleBass') return 'bass'
-  if (preset === 'choir' || preset === 'singer') return 'voice'
+  if (preset === 'choir' || preset === 'singer' || preset === 'singerHigh') return 'voice'
   if (VOICE.test(name) && group !== 'winds' && group !== 'plucked' && group !== 'bowed')
     return 'voice'
   if (KEYBOARDS.has(preset)) return 'keyboard'

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
-import { phoneOf, type PhoneName, type VowelName } from '../../src/sing/phones'
+import { herPhoneOf, phoneOf, type PhoneName, type VowelName } from '../../src/sing/phones'
 import type { PhraseNote } from '../../src/sing/phrases'
 import { SINGERS } from '../../src/synth/instruments/singer'
-import { biquad, mtof } from '../../src/synth/instruments/voice'
+import { biquad, mtof, type Voice } from '../../src/synth/instruments/voice'
 import { mulberry32 } from '../../src/synth/prng'
 import { cents, checkFamily, pitchOf, rms, rmsAt } from './family'
 
@@ -11,12 +11,15 @@ const SR = 44_100
 
 checkFamily('singers', SINGERS, {
   budget: 40,
-  sustained: ['singer'],
-  pitchParams: { singer: { vibratoDepth: 0 } },
+  sustained: ['singer', 'singerHigh'],
+  pitchParams: { singer: { vibratoDepth: 0 }, singerHigh: { vibratoDepth: 0 } },
 })
 
-function phrase(notes: PhraseNote[], params: Record<string, number> = {}): Float64Array {
-  const voice = SINGERS.singer
+function phrase(
+  notes: PhraseNote[],
+  params: Record<string, number> = {},
+  voice: Voice = SINGERS.singer,
+): Float64Array {
   const p = {
     ...Object.fromEntries(Object.entries(voice.params).map(([k, s]) => [k, s.default])),
     vibratoDepth: 0,
@@ -55,6 +58,21 @@ it("the singer's vowels have their resonances where the table says", () => {
     const at = band(x, f2, 0.3, 0.9, 8)
     expect(at, held).toBeGreaterThan(band(x, f2 * 1.3, 0.3, 0.9, 8))
   }
+})
+
+it("the high singer's vowels have a woman's resonances and a softer pulse", () => {
+  const high = (held: VowelName, midi: number) =>
+    phrase(vowel(held, midi), { breath: 0 }, SINGERS.singerHigh)
+  // the table is for speech near A3; two octaves lower the harmonics lie close enough to show it
+  for (const held of ['IY', 'AA', 'EH'] as const) {
+    const x = high(held, 33)
+    const hers = herPhoneOf(held).f[1]
+    expect(hers, held).toBeGreaterThan(phoneOf(held).f[1] * 1.1)
+    expect(band(x, hers, 0.3, 0.9, 8), held).toBeGreaterThan(band(x, hers * 1.3, 0.3, 0.9, 8))
+  }
+  const first = (x: Float64Array) => band(x, 220, 0.3, 0.9, 12) / band(x, 440, 0.3, 0.9, 12)
+  const his = phrase(vowel('AA', 57), { breath: 0 })
+  expect(first(high('AA', 57))).toBeGreaterThan(1.4 * first(his))
 })
 
 it('the singer keeps every note of a phrase in tune', () => {

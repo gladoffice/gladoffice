@@ -694,6 +694,7 @@ const MONOPHONIC = {
   fmBass: false,
   choir: false,
   singer: true,
+  singerHigh: true,
   clap: false,
   shaker: false,
   tambourine: false,

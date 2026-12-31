@@ -16,6 +16,9 @@ export, stems, the CLI and MCP render the same voice. Nothing is stored but the 
 parameters, so a version without the singer opens the file, keeps it, and plays the track with its
 role's default instrument.
 
+**Robot singer, high** (`singerHigh`, MIDI 52-88; decision 2026-12-31) is a woman's voice, the same in
+every other way.
+
 Parameters: `tone` (size of the mouth and throat: below 1 a larger, darker singer, above 1 a
 smaller, brighter one), `brightness`, `breath`, `glide` (s, from note to note), `vibratoDepth`,
 `vibratoRate`, `vibratoDelay`, `release`.
@@ -70,7 +73,12 @@ The resonances move smoothly from phone to phone. The vowels' come from publishe
 the note's own frequency, as singers do. The level is computed from the resonances at every step, so a
 high "ee" is as loud as a low "ah".
 
-Size budget: 1,200 source lines without the data, a quarter of them the letter tables. No first open loads the words' part: it is in the
+Both singers are one code path: what differs is a singer's `Body` and the defaults of the parameters.
+The high one has the women's averages of the same table, other sounds by their mean ratio to the men's
+(1.138, 1.174, 1.167), higher upper resonances, wider bandwidths, and a first harmonic 5 dB stronger, which
+makes the glottal pulse softer.
+
+Size budget: 1,300 source lines without the data, a quarter of them the letter tables. No first open loads the words' part: it is in the
 render Worker.
 
 ## Limits, left open
@@ -97,7 +105,8 @@ on with the note before it`, `a track without words sings la`, `another instrume
 no words`.
 
 `packages/music-core/tests/instruments/singer.test.ts`: the family checks, `the singer's vowels have
-their resonances where the table says`, `the singer keeps every note of a phrase in tune`, `an s is
+their resonances where the table says`, `the high singer's vowels have a woman's resonances and a softer pulse`,
+`the singer keeps every note of a phrase in tune`, `an s is
 noise above 4 kHz and a t is a silence`, `vowels are equally loud from low to high`.
 
 `packages/music-core/tests/sing-render.test.ts`: `a new word renders only its phrase again`, `a section

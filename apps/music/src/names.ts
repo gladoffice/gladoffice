@@ -203,7 +203,9 @@ function partName(name: string, track: Track, strings: MusicStrings): string | u
   if (name === 'Bass')
     return translate(
       strings,
-      ['choir', 'singer'].includes(track.instrument.preset) ? 'part_bassVoice' : 'track_bass',
+      ['choir', 'singer', 'singerHigh'].includes(track.instrument.preset)
+        ? 'part_bassVoice'
+        : 'track_bass',
     )
   const key = DEFAULT_NAMES[name] ?? PART_NAMES[name] ?? INSTRUMENT_NAMES[name]
   if (key) return translate(strings, key)

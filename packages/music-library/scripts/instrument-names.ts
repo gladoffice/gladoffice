@@ -380,6 +380,7 @@ const INSTRUMENT_NAME: Partial<Record<Preset, string>> = {
   bagpipe: 'Bagpipe',
   choir: 'Choir',
   singer: 'Robot singer',
+  singerHigh: 'Robot singer, high',
   sawLead: 'Saw lead',
   supersaw: 'Supersaw',
   kickDrum: 'Kick',

@@ -4,7 +4,7 @@
  * phrase of syllables in one piece. Written from Klatt's published description (1980).
  */
 import type { PhraseNote } from '../../sing/phrases'
-import { phoneOf, phoneSeconds, type Phone, type PhoneName } from '../../sing/phones'
+import { herPhoneOf, phoneOf, phoneSeconds, type Phone, type PhoneName } from '../../sing/phones'
 import { fadeIn, highpass1, mtof, release, type Params, type Voice, type VoiceInput } from './voice'
 
 /** samples between two settings of the resonators */
@@ -15,11 +15,35 @@ const BURST_SECONDS = 0.012
 const BREATH_AFTER_STOP_SECONDS = 0.04
 /** the mouth starts to move this long before a sound begins */
 const AHEAD_SECONDS = 0.025
-/** the fixed upper resonances and the five bandwidths, Hz */
-const UPPER = [3500, 4500]
-const WIDTHS = [70, 90, 130, 250, 300]
 /** harmonics up to here decide the level */
 const HEARD_HZ = 4000
+
+/** What makes one singer differ from another. */
+interface Body {
+  phoneOf: (name: PhoneName) => Phone
+  /** the fixed upper resonances, Hz */
+  upper: [number, number]
+  /** the five bandwidths, Hz */
+  widths: [number, number, number, number, number]
+  /** the pitch (Hz) the phones are for; the mouth gets smaller by `perSemitone` above it, up to `most` */
+  speech: { hz: number; perSemitone: number; most: number }
+  /** the first harmonic of the glottal pulse over a sawtooth's: more is softer */
+  first: number
+}
+const HIS: Body = {
+  phoneOf,
+  upper: [3500, 4500],
+  widths: [70, 90, 130, 250, 300],
+  speech: { hz: 130.8, perSemitone: 0.006, most: 36 },
+  first: 1,
+}
+const HERS: Body = {
+  phoneOf: herPhoneOf,
+  upper: [4100, 5250],
+  widths: [85, 105, 150, 280, 330],
+  speech: { hz: 220, perSemitone: 0.003, most: 24 },
+  first: 1.8,
+}
 
 /** What the voice does from `from` on. */
 interface Pose {
@@ -34,7 +58,14 @@ interface Pose {
 }
 
 /** One phone from `from` to `to`; a stop is a closure, a burst and, before a vowel, breath. */
-function poses(name: PhoneName, from: number, to: number, before?: PhoneName, next?: PhoneName) {
+function poses(
+  { phoneOf }: Body,
+  name: PhoneName,
+  from: number,
+  to: number,
+  before?: PhoneName,
+  next?: PhoneName,
+) {
   const phone = phoneOf(name)
   const { v, h = 0, n, damped } = phone
   const nextPhone = next && phoneOf(next)
@@ -53,7 +84,7 @@ function poses(name: PhoneName, from: number, to: number, before?: PhoneName, ne
 }
 
 /** The phrase's phones in time (docs/spec/music/singer.md): vowels start on their notes. */
-function timeline(notes: PhraseNote[]): Pose[] {
+function timeline(body: Body, notes: PhraseNote[]): Pose[] {
   const starts = notes.flatMap((n, i) => (n.syllable || i === 0 ? [i] : []))
   const out: Pose[] = []
   const run = (
@@ -67,7 +98,7 @@ function timeline(notes: PhraseNote[]): Pose[] {
     const seconds = phoneSeconds(phones)
     phones.forEach((name, i) => {
       const to = at + seconds[i]! * scale
-      out.push(...poses(name, at, to, phones[i - 1] ?? before, phones[i + 1] ?? next))
+      out.push(...poses(body, name, at, to, phones[i - 1] ?? before, phones[i + 1] ?? next))
       at = to
     })
   }
@@ -85,7 +116,7 @@ function timeline(notes: PhraseNote[]): Pose[] {
       vowelAt = Math.max(begin, seconds)
       run(on, vowelAt - seconds, seconds / sum(on), undefined, held)
     }
-    const { f, v, damped } = phoneOf(held)
+    const { f, v, damped } = body.phoneOf(held)
     out.push({ from: vowelAt, f, v, h: 0, damped })
     // this syllable's last consonants and the next one's first share the end of the note
     const nextOn = next?.on ?? []
@@ -106,11 +137,12 @@ function resonance(hz: number, f: number, width: number): number {
 
 const towards = (seconds: number, sr: number) => 1 - Math.exp(-BLOCK / (sr * seconds))
 
-function sing({ midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput): Float64Array {
+function sing(body: Body, { midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput): Float64Array {
+  const { upper, widths, speech, first: softness } = body
   const notes = phrase ?? [
     { at: 0, end: hold, midi, vel: 1, syllable: { on: [], held: 'A', off: [] } } as PhraseNote,
   ]
-  const line = timeline(notes)
+  const line = timeline(body, notes)
   const out = new Float64Array(n)
   const nyquist = sr * 0.45
 
@@ -167,13 +199,14 @@ function sing({ midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput): Float64Ar
     )
 
     // a higher singer has a smaller mouth
-    const tract = p.tone! * (1 + 0.006 * Math.max(-6, Math.min(36, 12 * Math.log2(f0 / 130.8))))
+    const above = Math.max(-6, Math.min(speech.most, 12 * Math.log2(f0 / speech.hz)))
+    const tract = p.tone! * (1 + speech.perSemitone * above)
     const step = shape.slide ? slow : quick
     for (let k = 0; k < 3; k++) {
       goal[k]! += step * (shape.f[k]! - goal[k]!)
       mouth[k]! += step * (goal[k]! - mouth[k]!)
     }
-    const f = [...mouth, ...UPPER].map((hz) => hz * tract)
+    const f = [...mouth, ...upper].map((hz) => hz * tract)
     if (pose.v === 1) {
       f[0] = Math.max(f[0]!, f0 * 1.05)
       f[1] = Math.max(f[1]!, f[0]! + 200)
@@ -181,7 +214,7 @@ function sing({ midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput): Float64Ar
     }
     const damping = pose.damped ? 2.5 : 1
     for (let k = 0; k < 5; k++) {
-      const r = Math.exp((-Math.PI * WIDTHS[k]! * damping) / sr)
+      const r = Math.exp((-Math.PI * widths[k]! * damping) / sr)
       b[k] = 2 * r * Math.cos((2 * Math.PI * Math.min(f[k]!, nyquist)) / sr)
       c[k] = -r * r
     }
@@ -199,8 +232,9 @@ function sing({ midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput): Float64Ar
     let noise = 0
     for (let hz = f0, k = 1; hz < HEARD_HZ; hz += f0, k++) {
       let gain = 1
-      for (let i = 0; i < 5; i++) gain *= resonance(hz, f[i]!, WIDTHS[i]! * damping)
+      for (let i = 0; i < 5; i++) gain *= resonance(hz, f[i]!, widths[i]! * damping)
       noise += gain * gain
+      if (k === 1) gain *= softness
       power += (gain * gain) / (k * k * (1 + (hz / cutoff) ** 2))
     }
     const voiceTo = (LEVEL * loud * voiced) / Math.sqrt((power * 2) / Math.PI ** 2)
@@ -222,11 +256,14 @@ function sing({ midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput): Float64Ar
       noiseGain += noiseStep
       hissGain += hissStepTo
       // the glottal pulse: a sawtooth, its step rounded over a sample on either side (PolyBLEP)
-      let saw = 2 * phase - 1
+      const pulse = phase
+      let saw = 2 * pulse - 1
       if (phase < dt) saw -= 2 * (phase / dt) - (phase / dt) ** 2 - 1
       else if (phase > 1 - dt) saw -= (1 + (phase - 1) / dt) ** 2
       phase += dt
       if (phase >= 1) phase -= 1
+      // the sawtooth is −(2/π) Σ sin(2πkφ)/k
+      if (softness !== 1) saw -= (softness - 1) * (2 / Math.PI) * Math.sin(2 * Math.PI * pulse)
       tilted += tilt * (saw - tilted)
       const white = (2 * rng.next() - 1) * 1.732
       let y = tilted * voiceGain + white * noiseGain
@@ -268,6 +305,24 @@ export const SINGERS = {
       release: { default: 0.08, min: 0.03, max: 0.6, step: 0.01, unit: 's' },
     },
     seconds: (p: Params, hold: number) => hold + p.release!,
-    render: sing,
+    render: (input: VoiceInput) => sing(HIS, input),
+  },
+  singerHigh: {
+    group: 'synth',
+    author: 'Claude Opus 5.6 medium',
+    range: [52, 88],
+    sings: true,
+    params: {
+      tone: { default: 1, min: 0.75, max: 1.4, step: 0.01, unit: '' },
+      brightness: { default: 0.45, min: 0, max: 1, step: 0.01, unit: '' },
+      breath: { default: 0.06, min: 0, max: 0.3, step: 0.01, unit: '' },
+      glide: { default: 0.05, min: 0, max: 0.3, step: 0.01, unit: 's' },
+      vibratoDepth: { default: 22, min: 0, max: 60, step: 1, unit: 'cents' },
+      vibratoRate: { default: 5.8, min: 2, max: 9, step: 0.1, unit: 'Hz' },
+      vibratoDelay: { default: 0.35, min: 0, max: 1, step: 0.01, unit: 's' },
+      release: { default: 0.08, min: 0.03, max: 0.6, step: 0.01, unit: 's' },
+    },
+    seconds: (p: Params, hold: number) => hold + p.release!,
+    render: (input: VoiceInput) => sing(HERS, input),
   },
 } satisfies Record<string, Voice>

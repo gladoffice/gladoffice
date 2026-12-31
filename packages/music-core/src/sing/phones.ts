@@ -84,6 +84,23 @@ export type VowelName = keyof typeof VOWELS
 /** a sound by name; `~` before a vowel: the end of a diphthong, which the voice slides to */
 export type PhoneName = VowelName | keyof typeof CONSONANTS | `~${VowelName}`
 
+/** An adult woman's averages (Peterson and Barney 1952), Hz. */
+const WOMEN: Partial<Record<VowelName, Phone['f']>> = {
+  IY: [310, 2790, 3310],
+  IH: [430, 2480, 3070],
+  EH: [610, 2330, 2990],
+  AE: [860, 2050, 2850],
+  AA: [850, 1220, 2810],
+  AO: [590, 920, 2710],
+  UH: [470, 1160, 2680],
+  UW: [370, 950, 2670],
+  AH: [760, 1400, 2780],
+  ER: [500, 1640, 1960],
+}
+/** hers over his in the mean of those ten vowels, for every other sound */
+const HER_RATIO = [1.138, 1.174, 1.167] as const
+const HER_NOISE = 1.1
+
 const PHONES: Record<string, Phone> = { ...VOWELS, ...CONSONANTS }
 /** seconds a diphthong takes to slide to its end */
 const SLIDE = 0.14
@@ -91,6 +108,17 @@ const SLIDE = 0.14
 export const isVowelPhone = (name: string): name is VowelName => Object.hasOwn(VOWELS, name)
 export function phoneOf(name: PhoneName): Phone {
   return name[0] === '~' ? { ...PHONES[name.slice(1)]!, d: SLIDE } : PHONES[name]!
+}
+
+/** The same sound from a woman's mouth. */
+export function herPhoneOf(name: PhoneName): Phone {
+  const phone = phoneOf(name)
+  const [f1, f2, f3] = phone.f
+  const [r1, r2, r3] = HER_RATIO
+  const f = WOMEN[name.replace('~', '') as VowelName] ?? [f1 * r1, f2 * r2, f3 * r3]
+  if (!phone.n) return { ...phone, f }
+  const [centre, width, level] = phone.n
+  return { ...phone, f, n: [centre * HER_NOISE, width, level] }
 }
 
 /** Seconds each phone lasts beside a held vowel; a stop and the hiss after it (ch, ts) share one. */

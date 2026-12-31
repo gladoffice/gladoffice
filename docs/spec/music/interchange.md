@@ -388,7 +388,7 @@ the same mix.
     Viola, Vla., Bratsche, Violoncello, Cello, Vc., Contrabass, Double Bass, Kontrabass,
     Cb.) or the preset `violin`/`fiddle`, `viola`, `cello`, `doubleBass`; an unnamed
     `stringSection` counts as violin;
-  - _voice_: the preset `choir` or `singer`, or a voice name (Voice, Vocal, Soprano, Mezzo, Alto,
+  - _voice_: the presets `choir`, `singer` and `singerHigh`, or a voice name (Voice, Vocal, Soprano, Mezzo, Alto,
     Contralto, Tenor, Baritone, Bass voice, Singer, Choir, Chorus, Canto, Stimme) on a
     part whose preset is not a wind, plucked or bowed one;
   - _keyboard_: the presets `piano`, `epiano`, `organ`, `harpsichord`, `celesta`,

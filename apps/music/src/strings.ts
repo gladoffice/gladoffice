@@ -544,6 +544,7 @@ export const en = {
   preset_fmBass: 'FM bass',
   preset_choir: 'Choir',
   preset_singer: 'Robot singer',
+  preset_singerHigh: 'Robot singer, high',
   preset_clap: 'Clap',
   preset_shaker: 'Shaker',
   preset_tambourine: 'Tambourine',
