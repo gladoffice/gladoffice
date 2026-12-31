@@ -429,6 +429,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/sheets": "*",
         "@gladoffice/stylepick": "*",
+        "@gladoffice/subtitles": "*",
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",
