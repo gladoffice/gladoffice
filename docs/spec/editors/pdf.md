@@ -183,7 +183,7 @@ whose code cannot load says so and creates nothing`.
     (`app/document/finishedSave.ts`). The bytes are moved, so at 300 MB the worker holds what PDFium wrote and the result, and the page
     no further copy.
     - The document and its revision are read in one step; an edit made while the worker
-      finishes is a later revision, and an operation or undo it overtakes gives way to it.
+      finishes is a later revision, and an undo it overtakes gives way to it.
     - **One after the other** (`app/document/turns.ts`): an operation now lasts many tasks, so
       other requests arrive while it is open. An operation, an undo or a redo holds the document
       until it is through. A Save asked for meanwhile waits and has its result, however long that
@@ -208,7 +208,14 @@ whose code cannot load says so and creates nothing`.
       do not scroll meanwhile, as the overlay covers them. The overlay shows from the moment the
       operation is asked for, as the text it waits for can take the 60 s of a silent worker (below).
     - The commit of a typed text leaves the editor open and shows no overlay, as tabbing through a
-      form must stay quick and the press that left the text must arrive. Texts are put in one
+      form must stay quick and the press that left the text must arrive. So the person can go on
+      while it is made, and one rule keeps what they do (2026-12-31): **a typed change is made on
+      the newest document, and what is seen is what was asked for.** One that an edit of the page
+      overtakes is made again on the document with that edit (`commitOp`), as often as it takes. An
+      annotation shows its new place, text and style from the moment they are asked for
+      (`pageAnnotations`), so the next change starts from them; one that could not be made shows
+      the old again. A selection made meanwhile stays, a button acts on what was selected when it
+      was pressed, and the draft of a reply goes only once the PDF has the reply. Texts are put in one
       after the other and are never refused: one left under the overlay of a print or an export
       waits for its end. When another file is open by then it goes nowhere. A text that could not
       be put in does not keep a Save back, except a value refused with a message. A refused value
@@ -235,6 +242,16 @@ whose code cannot load says so and creates nothing`.
     The worker and the page run the same
     function, so the bytes are the same, but for what every write makes anew: half of the file ID,
     the ciphers' first blocks, the date of a document that is created and the time in a ZIP.
+    - **Small changes** (2026-12-31) are one operation, `edit` (`edits` in `operations.ts`, `runEdit`):
+      a new, changed, answered or deleted annotation, a link, a mark for redaction, attachments,
+      bookmarks, the Info, Remove metadata and Protect. PDFium writes every object of the document
+      for each of them. The time is in the number of objects, about 25 to 45 µs each, not in the
+      blocks handed over (1 to 2 % of it), in copies or in pages loaded, and the full rewrite is
+      what the clean-up needs; so only the worker takes it off the page. Where the worker
+      refuses, fails or has no memory for it, the page makes the change as it did before,
+      with the save finished off the page.
+    - PDFium has no glyphs for the text of some text boxes, and only the page has the fonts for it: a
+      worker refuses such a change before it is written, and never draws `?` instead.
     - The operation holds the document as any other, is one step to undo, and what the worker sends
       is dropped when the document was closed or replaced meanwhile. Pages are drawn by the same
       worker, so a drawing asked for meanwhile waits for the operation, under its overlay.
@@ -256,7 +273,7 @@ whose code cannot load says so and creates nothing`.
     - An assistant's operation asks its gate again once the worker has answered, and its bytes go
       in through the gate's one step (`docs/spec/agent-rpc.md`, Places).
     - What the worker refuses is done again on the page, which words the refusal, unless memory ran
-      out: that ends every operation with its message. A worker that fails
+      out: that ends every operation but a small change with its message. A worker that fails
       or gives no answer for 60 s leaves the operation to the page, which then draws and works alone
       until the file is closed.
     - N-up, the grid split and the redactions have 5 minutes and Cancel. After the limit, an error in the worker or
@@ -287,7 +304,10 @@ whose code cannot load says so and creates nothing`.
       memory (`fileActions.ts`). The 100 MB is an estimate, not measured on a phone.
       A Save makes one copy of its result, the shell's own.
   - **What stays on the page:** the other operations: their working copy, their change and PDFium's
-    write. Thread time of the page in ms, in Node on a machine at load 30 to 50, without the
+    write. These are form fields (their scripts run on the page), OCR, compression, watermarks, page
+    numbers, headers, Bates numbers and backgrounds, Remove security, blank pages, and a save from
+    edit mode, whose changes are only in the page's document. A highlight in 5,030 pages held the
+    page for 1.2 s (25,000 objects), now for 0.09 s (Node, load 30 to 50, 2026-12-31). Thread time of the page in ms, in Node on a machine at load 30 to 50, without the
     clean-up, for a 50 MB scan of 100 pages and for 2,000 pages of text (5 MB):
 
     | Operation, now in the worker   | 50 MB: before, now | 2,000 pages: before, now |
@@ -349,7 +369,16 @@ revision, and the save still holds`, `PDF save copies the file once, for the she
 its copy away` (`tests/app/pdf-host-lifecycle.test.ts`); `warns from 100 MB on a phone or tablet`
     (`tests/app/openFile.test.ts`).
   - Acceptance of the operations by name (`tests/app/named-operations.test.ts`): `random operations,
-undos and redos have the bytes of the same done on the page`, `an operation in the worker is one
+undos and redos have the bytes of the same done on the page`, `notes, marks, bookmarks and metadata
+of a plain document have the bytes of the same done on the page` (a protected and a signed one too),
+    `a reply that an edit of the page overtakes is made on the newest document`, `Delete pressed while a
+bookmark gets its name takes the one selected at the press`, `a bookmark selected while another gets its
+name is still selected after`, `a rectangle resized while its move is made keeps the move`, `a comment
+shows its new text while it is made, and the old one when it could not be`, `the draft of a reply goes
+only once the PDF has it`, `PDF agent attaches a file to a large PDF in the worker, with its description`,
+    `a new annotation made in the worker is selected`, `a document protected in the worker opens with its
+password`, `a note that the worker has no memory for is made on the page`, `text that needs a font is
+left to the page, as a worker has none`, `an operation in the worker is one
 step, and what is asked for meanwhile waits or is refused`, `an assistant asks its gate after the
 worker is done, and its write goes through the one step`, `pages in the order they have are no step,
 and a protected document keeps its password`, `a document closed while the worker has its bytes gets

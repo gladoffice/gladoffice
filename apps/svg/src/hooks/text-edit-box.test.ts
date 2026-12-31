@@ -117,6 +117,14 @@ describe('the text editing box', () => {
       expect(caretStops(kept, 'a  b', { x: 10, width: 30 })).toEqual([0, 10, 15, 20, 30])
     })
 
+    it("line breaks in the file's text, which the box leaves out, take no caret place", () => {
+      // drawn "ABC", and "a b" for a break between two letters
+      const element = drawnText([10, 20, 30, 40])
+      expect(caretStops(element, '\nABC\n', { x: 10, width: 30 })).toEqual([0, 10, 20, 30])
+      const broken = drawnText([10, 20, 25, 35])
+      expect(caretStops(broken, 'a\r\nb', { x: 10, width: 25 })).toEqual([0, 15, 25])
+    })
+
     it('a text set to a length by spacing puts the caret between the drawn letters', () => {
       const element = drawnText([10, 73, 137, 210], { textLength: '200' })
       expect(caretStops(element, 'abc', { x: 10, width: 200 })).toEqual([0, 63, 127, 200])

@@ -74,6 +74,12 @@
   const shownDate = $derived(format ? readDate(text, format)?.slice(0, 10) : undefined)
   const plainDate = $derived(!!format && !format.includes('HH') && (!text || !!shownDate))
 
+  let typed = $state('')
+  /** what is being typed stays as it is: "1.0" on the way to "1.05" is not made "1" */
+  const shownNumber = $derived(
+    Number.isNaN(value) ? '' : typed && Number(typed) === value ? typed : value,
+  )
+
   const single = $derived.by((): Field => {
     const { list: _list, label: _label, description: _description, default: _own, ...rest } = field
     return { ...rest, label: '' }
@@ -230,12 +236,17 @@
         {...common}
         type="number"
         step="any"
-        {value}
-        oninput={({ currentTarget: { value: said, valueAsNumber } }) =>
-          onchange(said ? valueAsNumber : undefined)}
+        value={shownNumber}
+        oninput={({ currentTarget: { value: said, valueAsNumber, validity } }) => {
+          typed = said
+          // the box says '' for "4-" too: no number is a problem, not an empty field
+          onchange(said || validity.badInput ? valueAsNumber : undefined)
+        }}
       />
     {:else if field.type === 'date' && plainDate}
       <DateField
+        id="{uid}-input"
+        {...common}
         value={shownDate ?? ''}
         lang={currentLang()}
         label={field.label}

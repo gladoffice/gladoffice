@@ -42,6 +42,9 @@
           "text": "**Telefon jako pilot** podczas pokazu slajdów, w aplikacji komputerowej, wysyła slajdy i twoje notatki do telefonu przez twoją sieć, bez szyfrowania, dopóki nie zamkniesz jego panelu lub nie zakończysz pokazu. Używaj go tylko w zaufanej sieci."
         },
         {
+          "text": "Publikowanie witryny wysyła jej pliki i Twój token dostępu do Cloudflare lub GitHub, gdy klikniesz **Opublikuj**, jak opisuje [Publikowanie witryny](guides/publish-website)."
+        },
+        {
           "text": "Kamera, mikrofon i ekran są odczytywane tylko podczas nagrywania lub dyktowania, po zapytaniu cię o zgodę przez przeglądarkę lub system. Nagranie trafia do twojego dokumentu i nigdzie indziej. Z dyktowania trafiają tam tylko słowa; dźwięk nie jest przechowywany."
         }
       ]

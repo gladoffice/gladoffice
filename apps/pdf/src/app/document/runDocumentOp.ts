@@ -23,7 +23,13 @@ import {
 } from '@/app/editor/editorSession';
 import type { RawSave } from '@/engine/pdfdoc/finish-save';
 import { finishedSave } from './finishedSave';
-import type { OperationArgs, OperationName } from './operations';
+import {
+  applyEdit,
+  type EditArgs,
+  type EditName,
+  type OperationArgs,
+  type OperationName,
+} from './operations';
 import { rawDocument } from './saveDocument';
 import { blocked, takeTurn, typedCommit, typedIn } from './turns';
 import { runOperation } from './workerOperation';
@@ -39,6 +45,9 @@ export class DocumentOpCancelled extends Error {
     this.name = 'DocumentOpCancelled';
   }
 }
+
+/** The person edited the page meanwhile: a typed change is made again, any other is abandoned. */
+class DocumentOpOvertaken extends DocumentOpCancelled {}
 
 /** A mutation committed, but its acknowledgement failed. Never retry as an unchanged edit. */
 export class DocumentOpCommittedError extends Error {
@@ -72,11 +81,11 @@ function captureDocumentOp(guard: DocumentOpGuard): () => void {
       !doc ||
       doc.isDisposed ||
       current.doc !== doc ||
-      current.sourceGeneration !== sourceGeneration ||
-      current.revision !== revision ||
-      current.pageRevisions !== pageRevisions
+      current.sourceGeneration !== sourceGeneration
     )
       throw new DocumentOpCancelled();
+    if (current.revision !== revision || current.pageRevisions !== pageRevisions)
+      throw new DocumentOpOvertaken();
   };
 }
 
@@ -144,39 +153,49 @@ async function commitOp(
     password: string | undefined,
   ) => Promise<Uint8Array>,
 ): Promise<boolean> {
+  const once = async (): Promise<boolean> => {
+    // edits typed before the operation land first: they are not a change during it
+    if (!(await settleTextEdits()) && !guard.typing) return false;
+    const st = documentStore.getState();
+    if (!st.doc || !st.file) return false;
+    const assertCurrent = captureDocumentOp(guard);
+    assertCurrent();
+    const editBase = unrecordedEditBase();
+    const before = await currentDocumentBytes();
+    if (!before) return false;
+    assertCurrent();
+    const after = await produce(before, assertCurrent, st.password);
+    // a word still being composed, or waiting for its font, would go with the old document
+    if (guard.typing) await settleTextEdits();
+    assertCurrent();
+    if (after === before) return true;
+    const committed = await documentStore
+      .getState()
+      .replaceBytes(after, guard.password, assertCurrent, (document) => {
+        acknowledgeCommit(
+          label,
+          editBase && !sameBytes(editBase, before) ? editBase : null,
+          before,
+          st.password,
+          after,
+          document,
+          guard,
+          st.sourceGeneration,
+        );
+      });
+    const current = documentStore.getState();
+    return (
+      !!committed && current.doc === committed && current.sourceGeneration === st.sourceGeneration
+    );
+  };
   try {
     return await takeTurn(guard.typing ? 'typing' : label, async () => {
-      // edits typed before the operation land first: they are not a change during it
-      if (!(await settleTextEdits())) return false;
-      const st = documentStore.getState();
-      if (!st.doc || !st.file) return false;
-      const assertCurrent = captureDocumentOp(guard);
-      assertCurrent();
-      const editBase = unrecordedEditBase();
-      const before = await currentDocumentBytes();
-      if (!before) return false;
-      assertCurrent();
-      const after = await produce(before, assertCurrent, st.password);
-      assertCurrent();
-      if (after === before) return true;
-      const committed = await documentStore
-        .getState()
-        .replaceBytes(after, guard.password, assertCurrent, (document) => {
-          acknowledgeCommit(
-            label,
-            editBase && !sameBytes(editBase, before) ? editBase : null,
-            before,
-            st.password,
-            after,
-            document,
-            guard,
-            st.sourceGeneration,
-          );
-        });
-      const current = documentStore.getState();
-      return (
-        !!committed && current.doc === committed && current.sourceGeneration === st.sourceGeneration
-      );
+      for (;;)
+        try {
+          return await once();
+        } catch (error) {
+          if (!guard.typing || !(error instanceof DocumentOpOvertaken)) throw error;
+        }
     });
   } catch (e) {
     if (e instanceof DocumentOpCommittedError || e instanceof DocumentOpRefused) throw e;
@@ -186,16 +205,10 @@ async function commitOp(
   }
 }
 
-/**
- * Apply `op` to the open document and commit the result. `label` says what changes and where,
- * `rotate: page 1`, for the AI that reads the document (docs/spec/agent-rpc.md, Places).
- */
-export function runDocumentOp(
-  label: string,
-  op: (doc: PdfDocument) => void | Promise<void>,
-  opts: DocumentOpOptions = {},
-): Promise<boolean> {
-  return commitOp(label, opts, async (before, assertCurrent, password) => {
+/** The bytes that `op` makes on the page. */
+const onPage =
+  (op: (doc: PdfDocument) => unknown, opts: DocumentOpOptions): Parameters<typeof commitOp>[2] =>
+  async (before, assertCurrent, password) => {
     const doc = opts.writesPages
       ? await (await import('@/engine/text/pdfdoc/prepareForEditing')).openToWrite(before, password)
       : await PdfDocument.open(before, password);
@@ -209,7 +222,31 @@ export function runDocumentOp(
     } finally {
       doc.dispose();
     }
-  });
+  };
+
+/**
+ * Apply `op` to the open document and commit the result. `label` says what changes and where,
+ * `rotate: page 1`, for the AI that reads the document (docs/spec/agent-rpc.md, Places).
+ */
+export const runDocumentOp = (
+  label: string,
+  op: (doc: PdfDocument) => void | Promise<void>,
+  opts: DocumentOpOptions = {},
+): Promise<boolean> => commitOp(label, opts, onPage(op, opts));
+
+/** Apply a small change of `operations.ts`, in the PDFium worker when the document is large. */
+export function runEdit<Name extends EditName>(
+  label: string,
+  name: Name,
+  args: EditArgs<Name>,
+  opts: DocumentOpGuard & Pick<DocumentOpOptions, 'typing' | 'password'> = {},
+): Promise<boolean> {
+  const change = onPage((doc) => applyEdit(doc, name, ...args), opts);
+  return commitOp(label, opts, (before, assertCurrent, password) =>
+    runOperation('edit', before, password, [name, ...args], assertCurrent, undefined, () =>
+      change(before, assertCurrent, password),
+    ),
+  );
 }
 
 /** Apply an operation of `operations.ts` at `place`, in the PDFium worker when it can, and commit. */

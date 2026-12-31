@@ -7,9 +7,9 @@
   import NumberInput from './NumberInput.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import { addLink, type Rect } from '@/engine/pdfium/links';
+  import type { Rect } from '@/engine/pdfium/links';
   import { onPages } from '@/app/document/edits';
-  import { runDocumentOp } from '@/app/document/runDocumentOp';
+  import { runEdit } from '@/app/document/runDocumentOp';
   import { documentStore } from '@/app/stores/documentStore';
   let {
     onClose,
@@ -34,9 +34,7 @@
     const index = pageIndex,
       bounds = rect;
     const target = kind === 'uri' ? { uri: uri.trim() } : { pageIndex: page - 1 };
-    const added = await runDocumentOp(`link: ${onPages([index])}`, (doc) => {
-      addLink(doc, index, bounds, target);
-    });
+    const added = await runEdit(`link: ${onPages([index])}`, 'addLink', [index, bounds, target]);
     if (added) done();
   };
 </script>

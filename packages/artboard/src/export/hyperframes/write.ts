@@ -305,8 +305,9 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
       `data-track-index="${s.track + 1}"`,
       ...(s.offset ? [`data-media-start="${seconds(s.offset)}"`] : []),
       ...(s.volume !== undefined ? [`data-volume="${Math.round(s.volume * 1000) / 1000}"`] : []),
-      ...(s.fadeIn ? [`data-fade-in="${seconds(s.fadeIn)}"`] : []),
-      ...(s.fadeOut ? [`data-fade-out="${seconds(s.fadeOut)}"`] : []),
+      // no attribute starts within a fade: a paused sound's later parts come in at full level
+      ...(s.fadeIn && !s.before ? [`data-fade-in="${seconds(s.fadeIn)}"`] : []),
+      ...(s.fadeOut && !s.after ? [`data-fade-out="${seconds(s.fadeOut)}"`] : []),
       ...(s.loop ? ['loop'] : []),
       ...(s.rate ? [`data-playback-rate="${s.rate}"`] : []),
       `data-name="${escapeMarkup(s.name)}"`,

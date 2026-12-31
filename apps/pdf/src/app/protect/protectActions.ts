@@ -5,18 +5,12 @@ import { onPages } from '@/app/document/edits';
 import { t } from '@/app/i18n.svelte';
 import { createStore } from '@/app/stores/store.svelte';
 import type { Rect } from '@/engine/pdfium/links';
-import { clearMetadata } from '@/engine/pdfium/metadata';
-import { listRedactions, markAreaRedaction, markTextRedaction } from '@/engine/pdfium/redact';
+import { listRedactions } from '@/engine/pdfium/redact';
 import type { Redacted } from '@/engine/pdfium/text-places';
-import {
-  encryptDocument,
-  isEncrypted,
-  isOwnerUnlocked,
-  removeEncryption,
-} from '@/engine/pdfium/security';
+import { isEncrypted, isOwnerUnlocked, removeEncryption } from '@/engine/pdfium/security';
 import type { DigitalId, SignatureReport, SignOptions } from '@/engine/sign';
 import { getPlatform, hostFetch, type OpenedFile } from '@/platform';
-import { runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import { runBytesOp, runDocumentOp, runEdit } from '@/app/document/runDocumentOp';
 import type { DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { errorMessage, UserFacingError } from '@/app/error-message';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
@@ -68,17 +62,17 @@ export const protectActions = {
   // --- security ---------------------------------------------------------
   async protect(opts: ProtectOptions): Promise<boolean> {
     const owner = opts.ownerPassword || opts.userPassword;
-    return runDocumentOp(
+    return runEdit(
       'protect: the password and the permissions',
-      (doc) =>
-        encryptDocument(doc, {
+      'encryptDocument',
+      [
+        {
           userPassword: opts.userPassword,
           ownerPassword: owner,
           permissions: opts.permissions,
-        }),
-      {
-        password: opts.userPassword || null,
-      },
+        },
+      ],
+      { password: opts.userPassword || null },
     );
   },
 
@@ -96,20 +90,16 @@ export const protectActions = {
   },
 
   async removeMetadata(guard: DocumentOpGuard = {}): Promise<boolean> {
-    return runDocumentOp('properties: all removed', (doc) => clearMetadata(doc), guard);
+    return runEdit('properties: all removed', 'clearMetadata', [], guard);
   },
 
   // --- redaction --------------------------------------------------------
   markText(pageIndex: number, quads: Rect[]): Promise<boolean> {
-    return runDocumentOp(`redactMark: ${onPages([pageIndex])}`, (doc) => {
-      markTextRedaction(doc, pageIndex, quads);
-    });
+    return runEdit(`redactMark: ${onPages([pageIndex])}`, 'markTextRedaction', [pageIndex, quads]);
   },
 
   markArea(pageIndex: number, rect: Rect): Promise<boolean> {
-    return runDocumentOp(`redactMark: ${onPages([pageIndex])}`, (doc) => {
-      markAreaRedaction(doc, pageIndex, rect);
-    });
+    return runEdit(`redactMark: ${onPages([pageIndex])}`, 'markAreaRedaction', [pageIndex, rect]);
   },
 
   redactionCount(): number {

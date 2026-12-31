@@ -105,7 +105,6 @@ export async function generativeFill(ed: EditorState): Promise<void> {
   const fill = selectionFill(ed.doc)
   if (!fill) return
   const made = await askPicture({
-    lang: ed.code,
     aspect: fill.aspect,
     signal: ed.lifetime.signal,
     fill: fill.parts,

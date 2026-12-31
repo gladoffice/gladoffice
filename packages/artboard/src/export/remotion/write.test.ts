@@ -406,6 +406,38 @@ describe('the Remotion project export', () => {
     expect(s1).toContain('<Sequence from={0} durationInFrames={60} layout="none">')
   })
 
+  it("a paused clip's fade goes on where the pause left it", () => {
+    const command = (at: number, effect: string) => ({
+      effect,
+      trigger: 'auto',
+      duration: 0,
+      delay: 0,
+      order: at,
+      at,
+    })
+    const clip = {
+      id: 'clip',
+      type: 'media',
+      kind: 'audio',
+      src: MP4.replace('video/', 'audio/'),
+      mimeType: 'audio/mp4',
+      opacity: 1,
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 40,
+      rotation: 0,
+      clip: { fadeIn: 1500 },
+      animation: command(0, 'play'),
+      animations: [command(1000, 'pause'), command(2000, 'play')],
+    } as unknown as CanvasElement
+    const v = file(write(video([page([clip], { advanceAfter: 4000 })])), 'src/Video.tsx')
+    expect(v.match(/volume=\{interpolate\([^}]*\}/g)).toEqual([
+      'volume={interpolate(frame, [0, 45], [0, 1], CLAMP)}',
+      'volume={interpolate(frame, [30, 75], [0, 1], CLAMP)}',
+    ])
+  })
+
   it('captions show for their cue windows', () => {
     const v = file(write(sample()), 'src/Video.tsx')
     const cues = [
