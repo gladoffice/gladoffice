@@ -271,10 +271,19 @@ function alongWith(shift: RowColumnOp, op: StructuralJournalOp): StructuralJourn
     : { ...op, start: area.startColumn, end: area.endColumn }
 }
 
-/// The index of the newest row or column op if `op` is its exact inverse, else -1.
-function inverseAt(ops: readonly StructuralJournalOp[], op: StructuralJournalOp): number {
+const ofRows = (op: StructuralJournalOp): boolean => op.kind.includes('row')
+
+/// The index of the newest row or column op if `op` is its exact inverse, else -1. `perAxis`: the
+/// newest on the axis of `op`, as the Undo of a paste past both ends of the grid takes the rows out
+/// before the columns, in the order it added them.
+function inverseAt(
+  ops: readonly StructuralJournalOp[],
+  op: StructuralJournalOp,
+  perAxis = false,
+): number {
   let at = ops.length - 1
-  while (at >= 0 && !('index' in ops[at]!)) at -= 1
+  while (at >= 0 && (!('index' in ops[at]!) || (perAxis && ofRows(ops[at]!) !== ofRows(op))))
+    at -= 1
   const past = ops[at]
   if (!past || !('index' in past) || !('index' in op) || past.count !== op.count) return -1
   if (past.kind === 'move-rows' && op.kind === 'move-rows') {
@@ -346,9 +355,9 @@ export function recordStructuralOp(
   // By hand only a delete right after its insert does the same, so that an insert the save
   // refuses can be cleared; not where the same lines had been deleted before, as Undo would
   // then take the blank ones for those.
-  const at = inverseAt(ops, op)
+  const at = inverseAt(ops, op, undoing)
   const past = ops[at]
-  const later = ops.slice(at + 1).filter(lasts)
+  const later = ops.slice(at + 1).filter((one) => lasts(one) || 'index' in one)
   const cancels =
     past !== undefined &&
     ((undoing && !later.some(isCellMove)) ||
@@ -360,7 +369,7 @@ export function recordStructuralOp(
     if (ops.length === 0) journal.structuralOps.delete(sheetId)
     for (const one of later) {
       const moved = alongWith(op as RowColumnOp, one)
-      if (moved) pushOperation(journal, sheetId, asLasting(moved))
+      if (moved) pushOperation(journal, sheetId, lasts(one) ? asLasting(moved) : moved)
     }
   } else pushOperation(journal, sheetId, op)
 
