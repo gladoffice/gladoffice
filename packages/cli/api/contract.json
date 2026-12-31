@@ -32751,6 +32751,13 @@
       },
       "attach": {
         "fields": {
+          "bendWith": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0,
+            "type": "array"
+          },
           "bone": {
             "required": true,
             "type": "string"
