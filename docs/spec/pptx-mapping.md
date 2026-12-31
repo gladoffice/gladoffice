@@ -666,7 +666,10 @@ The play order follows the main sequence:
 - `onClick` starts a new click step: `trigger: 'click'` and `order = step`.
 - `withPrev` joins the current step: same `order`, and `delay` = its own delay.
 - `afterPrev` joins too: same `order`, `delay = previous delay + previous duration + own delay`.
-- `withPrev` and `afterPrev` before the first click go to `trigger: 'auto'`.
+- `withPrev` and `afterPrev` before the first click go to `trigger: 'auto'`. Effects of one `order` play
+  as their objects are painted, so where the file plays the automatic ones in another order (a narration's
+  sound lies on top and plays first) each gets an `order` of its own, 0 the last (2026-12-31; `automatic
+effects that play in another order than their objects are painted keep their starts`).
 - `durationMs` and `delayMs` copy directly.
 
 **Triggers** (2026-12-24): effects that a click on an object starts are sequences of their own

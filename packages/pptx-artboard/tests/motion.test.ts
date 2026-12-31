@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
+  buildTimeline,
   createChart,
   createDocument,
   createImage,
@@ -33,6 +34,26 @@ import { ANIMATION_EFFECTS, MEDIA_EFFECTS } from '@gladoffice/artboard/animation
 
 const fx = (effect: string, extra: Record<string, unknown> = {}) =>
   ({ effect, duration: 500, delay: 0, trigger: 'auto', order: 0, ...extra }) as never
+
+it('automatic effects that play in another order than their objects are painted keep their starts', async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  doc.pages[0]!.elements = [
+    createShape({ animation: fx('fade', { delay: 1500, order: 2 }) }),
+    createShape({ x: 300, animation: fx('fade', { delay: 500, order: 0 }) }),
+    createShape({ x: 600, animation: fx('fade', { delay: 1000, order: 1 }) }),
+  ]
+  const { doc: back } = await importPptx((await exportPptx(doc)).bytes)
+  let clock = 0
+  const played = buildTimeline(back.pages[0]!).auto.map((s) => [
+    back.pages[0]!.elements.findIndex((el) => el.id === s.id),
+    (clock += s.delay),
+  ])
+  expect(played).toEqual([
+    [1, 500],
+    [2, 1500],
+    [0, 3000],
+  ])
+})
 
 describe('the page camera in PowerPoint', () => {
   it('drift writes one motion path per depth layer, with the slide; edges and text stay', async () => {

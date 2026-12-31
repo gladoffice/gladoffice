@@ -166,6 +166,18 @@ describe('media command animations', () => {
     expect(xml).toContain('<p:video>')
   })
 
+  it('a clip whose node has attributes, as a narration has, gets no second one', () => {
+    const base = wrap(
+      pptVideoTiming()
+        .replace('<p:video>', '<p:audio isNarration="1">')
+        .replace('</p:video>', '</p:audio>'),
+    )
+    const [play] = readSlideTimingXml(base)
+    const out = patchSlideTimingXml(base, [{ ...play!, mediaKind: 'audio', delayMs: 300 }])
+    expect(out.match(/<p:cMediaNode/g)).toHaveLength(1)
+    expect(out).toContain('<p:audio isNarration="1">')
+  })
+
   it('incremental append of a media effect adds its media node once', () => {
     const base = wrap(
       buildTimingXml([
