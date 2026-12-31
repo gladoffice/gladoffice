@@ -1,235 +1,603 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import DateField from '@gladoffice/ui/svelte/DateField.svelte'
+  import type { Collection, Field, SingleFile } from '@gladoffice/site-content/config'
+  import { isData, type Data } from '@gladoffice/site-content/data'
+  import { localeOf, primaryField, shownValue } from '@gladoffice/site-content/files'
+  import { isArticles } from '@gladoffice/site-content/places'
+  import { letterKey } from '@gladoffice/ui/letter-key'
+  import { inModal } from '@gladoffice/ui/modal'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import Select from '@gladoffice/ui/svelte/Select.svelte'
+  import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import {
     ArrowLeft,
-    Bold,
     ChevronRight,
-    Code,
     Ellipsis,
     ExternalLink,
     Eye,
-    ImagePlus,
-    Italic,
-    Link,
-    List,
-    ListOrdered,
-    Quote,
     SlidersHorizontal,
-    Table,
     X,
-    type IconNode,
   } from 'lucide'
-  import type { Snippet } from 'svelte'
+  import { tick, untrack } from 'svelte'
+  import { currentLang } from '../i18n/runtime.svelte'
+  import { notify } from '../lib/notices.svelte'
+  import { EntryForm } from './entry.svelte'
+  import FieldInput from './FieldInput.svelte'
+  import { Publishing } from './publishing.svelte'
+  import { addressOf, failureText, sayFailure, type Site } from './site.svelte'
   import Steps from './Steps.svelte'
+  import { stateNames, t } from './strings'
 
-  /** An article as a page to write on; what else belongs to it stands at the side (docs/spec/site-content.md, 1, C) */
+  /**
+   * An article as a page to write on, with what else belongs to it at the side; an entry without a title
+   * or a text, and a single file, as a form (docs/spec/site-content.md, 1, C)
+   */
   let {
-    title,
-    cover,
-    state: own,
-    settings = false,
-    step,
-    children,
+    site,
+    content,
+    path,
+    from,
+    draft,
   }: {
-    title: string
-    cover?: string
-    state: 'new' | 'draft' | 'live' | 'changed'
-    /** the sheet of a phone */
-    settings?: boolean
-    /** how far the last publishing is */
-    step?: 'saved' | 'building' | 'live'
-    children: Snippet
+    site: Site
+    content: Collection | SingleFile
+    path: string
+    from: string | undefined
+    draft: string | undefined
   } = $props()
 
-  const said = {
-    new: 'Only on this device',
-    draft: 'Draft',
-    live: 'Published',
-    changed: 'Changes not published',
+  const form = untrack(() => new EntryForm(site, content, path, from, draft))
+  const { places } = form
+  let failure = $state<string>()
+  let ready = $state(false)
+  let preview = $state(false)
+  let element = $state<HTMLElement>()
+  form.open().then(
+    async () => {
+      ready = true
+      await tick()
+      const title = element?.querySelector<HTMLElement>('textarea.title')
+      if (form.isNew && document.activeElement?.matches('h1, body')) title?.focus()
+    },
+    (error) => (failure = failureText(error)),
+  )
+
+  const address = (entry?: string) =>
+    addressOf({ ...site.place, at: content.name, ...(entry === undefined ? {} : { entry }) })
+  const primary = $derived(content.type === 'collection' ? primaryField(content) : undefined)
+  const heading = $derived(
+    content.type === 'file'
+      ? content.label
+      : (primary && String(shownValue(form.values, primary, content) ?? '')) ||
+          (form.path
+            ? form.path.split('/').pop()!
+            : t(isArticles(content) ? 'newArticle' : 'untitled')),
+  )
+  const { locales } = $derived(content)
+  const language = $derived(
+    locales?.scheme === 'fields'
+      ? form.code
+      : (localeOf(form.path, content).code ?? locales?.default),
+  )
+
+  /** the fields that have no place on the page, short ones first */
+  const paper = $derived(!!places.title && !!places.text && form.text === undefined)
+  const side = $derived.by(() => {
+    const placed = [places.draft, ...(paper ? [places.title, places.text, places.cover] : [])]
+    const rest = form.fields.filter(
+      (each) => !each.hidden && !placed.includes(each) && !(paper && each === places.alt),
+    )
+    if (!paper) return { short: rest, texts: [], others: [] }
+    const short = rest.filter(({ type, list }) =>
+      list ? type === 'string' : /^(?:string|date|select|reference|boolean)$/.test(type),
+    )
+    const texts = rest.filter(({ type, list }) => type === 'text' && !list)
+    return {
+      short: short.sort((a, b) => Number(b === places.date) - Number(a === places.date)),
+      texts,
+      others: rest.filter((each) => !short.includes(each) && !texts.includes(each)),
+    }
+  })
+  /** a group is called by what is in it */
+  const named = (fields: Field[]) => {
+    const names = fields.map(({ label }) => label)
+    return names.length > 3
+      ? `${names.slice(0, 2).join(', ')}…`
+      : new Intl.ListFormat(currentLang(), { type: 'conjunction' }).format(names)
   }
-  const published = $derived(own === 'live' || own === 'changed')
-  const tools: [string, IconNode][][] = [
-    [
-      ['Bold', Bold],
-      ['Italic', Italic],
-      ['Link', Link],
-    ],
-    [
-      ['Bulleted list', List],
-      ['Numbered list', ListOrdered],
-      ['Quote', Quote],
-    ],
-    [
-      ['Picture', ImagePlus],
-      ['Table', Table],
-      ['Code', Code],
-    ],
-  ]
+  const needed = (fields: Field[]) =>
+    untrack(() =>
+      fields.some(({ name, required }) => {
+        const value = isData(form.values) ? form.values[name] : undefined
+        return required && (value === undefined || value === null || value === '')
+      }),
+    )
+
+  $effect(() => {
+    if (!ready) return
+    void [form.values, form.text, form.files, form.dirty]
+    untrack(() => form.keepDraft())
+  })
+  // the page may go at any moment: what still waits is written
+  async function flush() {
+    if (!ready) return
+    await form.settle()
+    form.keepDraft()
+    await site.drafts.flush().catch(() => {})
+  }
+  let left = false
+  $effect(() => () => {
+    left = true
+    publishing?.stop()
+    site.left = form.path
+    site.leaving = flush()
+  })
+  async function show(code: string) {
+    await form.settle()
+    form.code = code
+  }
+
+  // how far the last save is on its way to the website
+  let publishing = $state.raw<Publishing>()
+  let steps = $state(false)
+  let draftSaved = $state(false)
+  const onSite = $derived(
+    form.path && form.state !== 'draft'
+      ? content.type === 'collection'
+        ? site.website.addressOf(form.path, content)
+        : site.website.address
+      : undefined,
+  )
+
+  const open = $derived(ready && !form.missing && !form.gone && content.format !== 'other')
+  /** the buttons say whether the website shows it */
+  const draftable = $derived(!!places.draft && form.text === undefined)
+  const online = $derived(form.state === 'live' || form.state === 'changed')
+  const publish = () => finish(() => form.save(draftable ? false : undefined))
+  const saveDraft = () => finish(() => form.save(true))
+  const save = () => (draftable && !online ? saveDraft() : publish())
+
+  async function finish(run: () => Promise<string | undefined>) {
+    if (!open || form.saving) return
+    const saved = await run()
+    if (left) {
+      const { repository } = site.place
+      const href = `https://github.com/${repository}/commit/${form.saved}`
+      if (saved && form.saved)
+        notify(() => t('saved'), false, { label: () => t('seeCommit'), href })
+      return
+    }
+    if (saved) {
+      // the form of a new entry goes on under its own address
+      if (!path) history.replaceState(history.state, '', address(saved))
+      publishing?.stop()
+      draftSaved = form.state === 'draft'
+      publishing = form.saved && !draftSaved ? new Publishing(site, form.saved) : undefined
+      steps = !!publishing
+    }
+    if (!form.problems.length) return
+    preview = false
+    // the language of a field with several is a tab
+    const [first] = form.problems
+    const code = locales?.codes.find((each) => first!.at.split('.').includes(each.code))?.code
+    if (locales?.scheme === 'fields' && code) await show(code)
+    await tick()
+    const all = element?.querySelectorAll<HTMLElement>('[data-at]') ?? []
+    const place = [...all].find((each) => each.dataset.at === first!.at)
+    const folded = place?.closest('details')
+    if (folded) folded.open = true
+    if (narrow && place?.closest('aside')) settings = true
+    await tick()
+    const input = place?.querySelector<HTMLElement>('input, textarea, button, [contenteditable]')
+    ;(input ?? place)?.focus()
+  }
+
+  async function discard() {
+    if (!form.isNew) return void form.discard().catch(sayFailure)
+    await form.settle()
+    form.drop()
+    location.replace(address())
+  }
+
+  let width = $state(1200)
+  const narrow = $derived(width <= 1000)
+  const phone = $derived(width <= 760)
+  /** the settings lie over the page of a narrow window */
+  let settings = $state(false)
+  const sheet = $derived(settings && narrow)
+  let settingsButton = $state<HTMLButtonElement>()
+  async function openSettings(now: boolean) {
+    settings = now
+    await tick()
+    if (now) element?.querySelector<HTMLElement>('aside button')?.focus()
+    else settingsButton?.focus()
+  }
+
+  const previews = $derived(
+    content.type === 'collection' &&
+      form.text === undefined &&
+      site.content.paths().some((each) => `/${each}`.endsWith('/src/styles/article.css')),
+  )
+  const more = $derived([
+    ...(phone && previews
+      ? [
+          {
+            label: t(preview ? 'goOnEditing' : 'preview'),
+            run: () => (preview = !preview),
+          },
+        ]
+      : []),
+    ...(phone && draftable && !online
+      ? [{ label: t('saveDraft'), disabled: form.saving, run: () => void saveDraft() }]
+      : []),
+    ...(draftable && online
+      ? [
+          {
+            label: t('takeOff'),
+            disabled: form.saving,
+            run: () => void saveDraft(),
+            attrs: { 'data-content-take-off': '' },
+          },
+        ]
+      : []),
+    {
+      label: t(form.isNew ? 'discardDraft' : 'discardChanges'),
+      disabled: !form.dirty || form.saving,
+      run: () => void discard(),
+      attrs: { 'data-content-discard': '' },
+    },
+  ])
+
+  const time = (at: number) =>
+    new Intl.DateTimeFormat(currentLang(), { dateStyle: 'medium', timeStyle: 'short' }).format(at)
+  const onGithub = (what: 'commit' | 'commits', name: string) =>
+    `https://github.com/${site.place.repository}/${what}/${encodeURI(name)}`
+  const mod = /Mac|iP(?:hone|ad)/.test(navigator.platform) ? '⌘' : 'Ctrl+'
+
+  // where the tools of the text stand: the bar above the page, the source at the side
+  let bar = $state<HTMLElement>()
+  let source = $state<HTMLElement>()
 </script>
 
-{#snippet folded(name: string, content: Snippet)}
-  <details class="part">
-    <summary><Icon icon={ChevronRight} size={16} />{name}</summary>
-    <div class="fields">{@render content()}</div>
-  </details>
-{/snippet}
-{#snippet texts()}
-  <label class="field"
-    ><span class="label">Description</span><textarea rows="3"
-      >Everything I wish somebody had told me before my first loaf.</textarea
-    ><span class="note">Shown in search results and in lists.</span></label
-  >
-  <label class="field"><span class="label">Introduction</span><textarea rows="3"></textarea></label>
-{/snippet}
-{#snippet details()}
-  <dl>
-    <dt>File</dt>
-    <dd>src/content/posts/sourdough-for-beginners.md</dd>
-    <dt>Last change</dt>
-    <dd><a href="#commit">4f2a91c</a>, 28 December 2026</dd>
-  </dl>
-  <a href="#github">Open on GitHub</a>
-  <button type="button" class="link">Rename the file…</button>
-  <button type="button" class="link">Edit as Markdown</button>
-  <button type="button" class="link">Keyboard shortcuts</button>
+<svelte:window
+  bind:innerWidth={width}
+  onkeydowncapture={(event) => {
+    if (event.key === 'Escape' && sheet && !inModal(event)) void openSettings(false)
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return
+    if (letterKey(event) !== 's' || inModal(event)) return
+    event.preventDefault()
+    event.stopPropagation()
+    void save()
+  }}
+/>
+<svelte:document onvisibilitychange={() => document.hidden && void flush()} />
+
+{#snippet one(field: Field, as?: 'title' | 'cover' | 'alt' | 'text')}
+  {@const own = field.name ? (form.values as Data)[field.name] : form.values}
+  {@const places = as === 'text' ? { bar, more: source } : undefined}
+  {#if field.localized && locales?.scheme === 'fields'}
+    {#key form.code}
+      <FieldInput
+        {form}
+        {field}
+        {as}
+        {places}
+        value={isData(own) ? own[form.code] : undefined}
+        at="{field.name}.{form.code}"
+        onchange={(value) =>
+          form.change(field.name, { ...(isData(own) ? own : {}), [form.code]: value })}
+      />
+    {/key}
+  {:else}
+    <FieldInput
+      {form}
+      {field}
+      {as}
+      {places}
+      value={own}
+      at={field.name}
+      onchange={(value) => form.change(field.name, value)}
+    />
+  {/if}
 {/snippet}
 
-<div class="desk" class:settings>
-  <header>
-    <a class="button quiet back" href="#list" data-content-back
-      ><Icon icon={ArrowLeft} size={18} /><span>Articles</span></a
-    >
-    <span class="state {own}" role="status" data-content-state>{said[own]}</span>
-    <span class="space"></span>
-    <button type="button" class="button quiet wide"><Icon icon={Eye} size={18} />Preview</button>
-    {#if !published}<button type="button" class="button wide">Save draft</button>{/if}
-    <button
-      type="button"
-      class="button primary"
-      disabled={own === 'live' && !step}
-      data-content-save>{published ? 'Update' : 'Publish'}</button
-    >
-    <button type="button" class="button quiet icon narrow" aria-label="Settings"
-      ><Icon icon={SlidersHorizontal} size={18} /></button
-    >
-    <button type="button" class="button quiet icon" aria-label="More"
-      ><Icon icon={Ellipsis} size={18} /></button
-    >
-    {#if step}<div class="progress"><Steps {step} address="adasbakery.example" /></div>{/if}
-  </header>
-
-  <div class="page">
-    <div class="bar" role="group" aria-label="Formatting">
-      <div class="tools">
-        <Select
-          label="Paragraph style"
-          value={0}
-          options={[
-            { value: 0, label: 'Text' },
-            { value: 2, label: 'Heading' },
-            { value: 3, label: 'Subheading' },
-          ]}
-        />
-        {#each tools as group, i (i)}
-          <span class="group">
-            {#each group as [name, icon] (name)}
-              <button type="button" class="button quiet icon" aria-label={name} title={name}
-                ><Icon {icon} size={18} /></button
-              >
-            {/each}
-          </span>
-        {/each}
-      </div>
-    </div>
-    <article data-content-entry>
-      <textarea class="title" rows="1" aria-label="Title" placeholder="Title" value={title}
-      ></textarea>
-      {#if cover}
-        <figure>
-          <img src={cover} alt="" />
-          <div class="over">
-            <button type="button" class="button">Change</button>
-            <button type="button" class="button">Remove</button>
-          </div>
-        </figure>
-        <input
-          class="alt"
-          aria-label="Describe the picture"
-          placeholder="Describe the picture for people who cannot see it"
-          value="A loaf on a wooden peel in front of an old stone oven"
-        />
-      {:else}
-        <button type="button" class="nocover"
-          ><Icon icon={ImagePlus} size={20} strokeWidth={1.75} />Add a cover picture</button
-        >
-      {/if}
-      <div class="text">{@render children()}</div>
-    </article>
-  </div>
-
-  <aside aria-label="Settings">
-    <div class="grip">
-      <h2>Settings</h2>
-      <button type="button" class="button quiet icon" aria-label="Close"
-        ><Icon icon={X} size={18} /></button
-      >
-    </div>
-    <section class="part">
+{#snippet group(fields: Field[])}
+  {#if fields.length}
+    <details class="part" open={needed(fields)}>
+      <summary><Icon icon={ChevronRight} size={16} />{named(fields)}</summary>
       <div class="fields">
-        {#if published}
-          <p class="address">
-            <a href="https://adasbakery.example" target="_blank" rel="noopener noreferrer"
-              >View on the website<Icon icon={ExternalLink} size={14} /></a
+        {#each fields as field (field.name)}{@render one(field)}{/each}
+      </div>
+    </details>
+  {/if}
+{/snippet}
+
+{#snippet file()}
+  <details class="part" data-content-file>
+    <summary
+      ><Icon icon={ChevronRight} size={16} />{t(onSite ? 'addressAndFile' : 'fileGroup')}</summary
+    >
+    <div class="fields">
+      {#if onSite}
+        <p class="value"><span class="note">{t('address')}</span><bdi>{onSite}</bdi></p>
+      {/if}
+      {#if form.path}
+        <p class="value"><span class="note">{t('file')}</span><bdi>{form.path}</bdi></p>
+        {#if form.saved}
+          <p class="value">
+            <span class="note">{t('lastChange')}</span>
+            <a href={onGithub('commit', form.saved)} target="_blank" rel="noopener noreferrer"
+              >{form.saved.slice(0, 7)}</a
             >
           </p>
         {/if}
-        <div class="field">
-          <label class="label" for="date">Date</label>
-          <DateField
-            id="date"
-            value="2026-12-28"
-            lang="en"
-            label="Date"
-            labels={{ choose: 'Choose', previousMonth: 'Previous', nextMonth: 'Next' }}
-          />
-        </div>
-        <label class="field"
-          ><span class="label">Category</span><input
-            type="text"
-            value={own === 'new' ? '' : 'Bread'}
-          /></label
+        <a href={site.onGithub(form.path)} target="_blank" rel="noopener noreferrer"
+          >{t('onGithub')}</a
         >
-        <div class="field">
-          <label class="label" for="tags">Tags</label>
-          <div class="chips">
-            {#each own === 'new' ? [] : ['Sourdough', 'Beginners'] as tag (tag)}
-              <span
-                >{tag}<button type="button" aria-label="Remove {tag}"
-                  ><Icon icon={X} size={13} /></button
-                ></span
-              >
-            {/each}
-            <input id="tags" type="text" placeholder="Add" />
-          </div>
+        <a
+          href={onGithub('commits', `${site.place.branch}/${form.path}`)}
+          target="_blank"
+          rel="noopener noreferrer">{t('earlierVersions')}</a
+        >
+      {:else if content.type === 'collection' && content.filename.field}
+        <label class="field">
+          <span class="label">{t('fileName')}</span>
+          <input bind:value={form.name} spellcheck="false" />
+        </label>
+      {/if}
+      <div bind:this={source}></div>
+      <p class="note">{t('shortcuts', { mod })}</p>
+    </div>
+  </details>
+{/snippet}
+
+<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+<div
+  class="desk"
+  class:settings={sheet}
+  class:alone={!paper}
+  class:preview
+  bind:this={element}
+  onclick={(event) => event.target === event.currentTarget && sheet && void openSettings(false)}
+  ondragover={(event) => event.dataTransfer?.types.includes('Files') && event.preventDefault()}
+  ondrop={(event) => event.dataTransfer?.files.length && event.preventDefault()}
+>
+  <header inert={sheet}>
+    {#if content.type === 'collection'}
+      <a
+        class="button quiet back"
+        href={address()}
+        aria-label={t('backTo', { name: content.label })}
+        data-content-back><Icon icon={ArrowLeft} size={18} /><span>{content.label}</span></a
+      >
+    {/if}
+    {#if open}
+      <span
+        class="state {form.problems.length ? 'wrong' : form.state}"
+        role="status"
+        data-content-state
+        >{form.problems.length
+          ? t('attention', { n: form.problems.length })
+          : form.saving
+            ? t('saving')
+            : draftSaved && !form.dirty
+              ? t('draftSaved')
+              : t(stateNames[form.state])}</span
+      >
+      {#if publishing?.step === 'live' && onSite}
+        <a class="seen" href={onSite} target="_blank" rel="noopener noreferrer" data-content-seen
+          >{t('viewOnSite')}<Icon icon={ExternalLink} size={14} /></a
+        >
+      {/if}
+      <span class="space"></span>
+      {#if previews}
+        <button
+          type="button"
+          class="button quiet wide"
+          aria-pressed={preview}
+          onclick={() => (preview = !preview)}
+          data-content-preview-switch><Icon icon={Eye} size={18} />{t('preview')}</button
+        >
+      {/if}
+      {#if draftable && !online}
+        <button
+          type="button"
+          class="button wide"
+          disabled={form.saving || (!form.dirty && !form.isNew)}
+          onclick={() => void saveDraft()}
+          data-content-save-draft>{t('saveDraft')}</button
+        >
+      {/if}
+      <button
+        type="button"
+        class="button primary"
+        disabled={form.saving || form.state === 'live'}
+        onclick={() => void publish()}
+        data-content-save>{t(online ? 'update' : 'publish')}</button
+      >
+      {#if paper}
+        <button
+          type="button"
+          class="button quiet icon narrow"
+          aria-label={t('settings')}
+          title={t('settings')}
+          aria-expanded={settings}
+          bind:this={settingsButton}
+          onclick={() => void openSettings(true)}
+          data-content-settings><Icon icon={SlidersHorizontal} size={18} /></button
+        >
+      {/if}
+      <MenuButton
+        label={t('more')}
+        icon={Ellipsis}
+        className="button quiet icon more"
+        items={more}
+        note={draftable && site.content.open ? t('draftsArePublic') : undefined}
+      />
+      {#if steps && publishing}
+        <div class="progress">
+          <Steps {publishing} address={onSite} onclose={() => (steps = false)} />
         </div>
-        <label class="field"
-          ><span class="label">Author</span><input type="text" value="Ada Moreau" /></label
+      {/if}
+    {/if}
+  </header>
+
+  <div class="page" inert={sheet}>
+    {#if paper && ready}
+      <div class="bar"><div class="tools" bind:this={bar}></div></div>
+    {/if}
+    <article>
+      {#if locales && (form.path || locales.scheme === 'fields')}
+        <nav class="tabs" aria-label={t('languages')}>
+          {#each locales.codes as { code, label } (code)}
+            {#if locales.scheme === 'fields'}
+              <button
+                type="button"
+                class="button quiet"
+                aria-pressed={code === language}
+                onclick={() => void show(code)}>{label}</button
+              >
+            {:else}
+              <a
+                class="button quiet"
+                href={address(form.pathIn(code))}
+                aria-current={code === language ? 'page' : undefined}>{label}</a
+              >
+            {/if}
+          {/each}
+        </nav>
+      {/if}
+      <h1 class:visually-hidden={paper} tabindex="-1"><bdi>{heading}</bdi></h1>
+      {#if failure || form.gone}
+        <p class="failure" role="alert">{failure ?? t('gone')}</p>
+      {:else if !ready}
+        <p role="status">{t('opening')}</p>
+      {:else if form.missing}
+        <p>
+          {t('noVersion', {
+            language: locales!.codes.find(({ code }) => code === language)?.label ?? '',
+          })}
+          <button
+            type="button"
+            class="button"
+            onclick={() => void form.create().catch(sayFailure)}
+            data-content-create>{t('createIt')}</button
+          >
+        </p>
+      {:else}
+        {#each form.asides as aside (aside.entry)}
+          <p class="aside" data-content-aside>
+            {t('draftFrom', { time: time(aside.at) })}
+            <button type="button" class="button" onclick={() => void form.bringBack(aside)}
+              >{t('undo')}</button
+            >
+            <button type="button" class="button" onclick={() => form.dropAside(aside)}
+              >{t('discard')}</button
+            >
+          </p>
+        {/each}
+        {#if form.mistake}
+          <p class="failure" role="alert">{t('mistake', { reason: form.mistake })}</p>
+        {/if}
+        {#if content.format === 'other'}<p class="note">{t('notWritten')}</p>{/if}
+        <div data-content-entry>
+          {#if form.text !== undefined}
+            <textarea
+              class="whole code"
+              aria-label={heading}
+              bind:value={form.text}
+              readonly={content.format === 'other'}
+              spellcheck="false"></textarea>
+          {:else if paper}
+            {@render one(places.title!, 'title')}
+            {#if places.cover}
+              {@render one(places.cover, 'cover')}
+              {#if places.alt && (form.values as Data)[places.cover.name]}
+                {@render one(places.alt, 'alt')}
+              {/if}
+            {/if}
+            {@render one(places.text!, 'text')}
+          {:else}
+            <div class="fields">
+              {#each side.short as field (field.name)}{@render one(field)}{/each}
+            </div>
+          {/if}
+        </div>
+        {#if !paper}{@render file()}{/if}
+      {/if}
+    </article>
+  </div>
+
+  {#if preview && previews}
+    <div class="shown">
+      {#await import('./Preview.svelte') then { default: Preview }}<Preview {form} />{/await}
+    </div>
+  {/if}
+
+  {#if paper && open}
+    <aside aria-label={t('settings')}>
+      <div class="grip">
+        <h2>{t('settings')}</h2>
+        <button
+          type="button"
+          class="button quiet icon"
+          aria-label={t('close')}
+          title={t('close')}
+          onclick={() => void openSettings(false)}><Icon icon={X} size={18} /></button
         >
       </div>
-    </section>
-    {@render folded('Short texts', texts)}
-    {@render folded('Details', details)}
-  </aside>
+      {#if onSite || side.short.length}
+        <section class="part">
+          <div class="fields">
+            {#if onSite}
+              <p class="address">
+                <a href={onSite} target="_blank" rel="noopener noreferrer"
+                  >{t('viewOnSite')}<Icon icon={ExternalLink} size={14} /></a
+                >
+              </p>
+            {/if}
+            {#each side.short as field (field.name)}{@render one(field)}{/each}
+          </div>
+        </section>
+      {/if}
+      {@render group(side.texts)}
+      {@render group(side.others)}
+      {@render file()}
+    </aside>
+  {/if}
 </div>
+
+{#if form.conflict}
+  {#await import('./Versions.svelte') then { default: Versions }}
+    <Versions
+      {form}
+      title={heading}
+      onkeep={() => void finish(() => form.keepMine())}
+      ondrop={() => {
+        form.drop()
+        location.replace(address())
+      }}
+    />
+  {/await}
+{/if}
 
 <style>
   .desk {
     display: grid;
-    grid-template: auto 1fr / minmax(0, 1fr) 320px;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 320px;
     height: 100%;
+  }
+  .desk.alone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk.preview {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .preview aside {
+    display: none;
+  }
+  .shown {
+    padding: var(--space-4);
+    border-inline-start: 1px solid var(--border);
   }
   header {
     position: relative;
@@ -238,6 +606,8 @@
     grid-column: 1 / -1;
     align-items: center;
     gap: var(--space-3);
+    min-height: 56px;
+    box-sizing: border-box;
     padding: 10px var(--space-5);
     border-bottom: 1px solid var(--border);
   }
@@ -249,6 +619,17 @@
   }
   .state {
     margin-inline-start: var(--space-3);
+  }
+  .state.wrong {
+    color: var(--danger);
+  }
+  .seen {
+    color: var(--accent);
+    font-size: 13px;
+  }
+  .seen :global(svg) {
+    margin-inline-start: 4px;
+    vertical-align: -2px;
   }
   .space {
     flex: 1;
@@ -270,28 +651,13 @@
     position: sticky;
     z-index: 1;
     top: 0;
+    min-height: 36px;
     padding: var(--space-3) var(--space-6);
     background: var(--surface);
   }
   .tools {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
     max-width: 704px;
     margin: 0 auto;
-  }
-  .bar .tools > :global(button[role='combobox']) {
-    flex: none;
-    width: 124px;
-    border-color: transparent;
-  }
-  .group {
-    display: flex;
-    gap: 2px;
-  }
-  .group + .group {
-    padding-inline-start: var(--space-3);
-    border-inline-start: 1px solid var(--border);
   }
   article {
     box-sizing: content-box;
@@ -299,90 +665,32 @@
     margin: 0 auto;
     padding: 40px var(--space-6) 120px;
   }
-  .title {
-    display: block;
-    width: 100%;
-    min-height: 0;
-    padding: 0;
-    overflow: hidden;
-    border: 0;
-    background: none;
-    field-sizing: content;
-    font-size: 42px;
-    font-weight: 700;
-    letter-spacing: -0.028em;
-    line-height: 1.12;
-    resize: none;
+  h1:not(.visually-hidden) {
+    margin-bottom: 28px;
   }
-  .title:focus {
-    outline: none;
-  }
-  figure {
-    position: relative;
-    margin: 28px 0 0;
-  }
-  figure img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-lg);
-    object-fit: cover;
-  }
-  .over {
-    position: absolute;
-    top: var(--space-4);
+  .tabs {
     display: flex;
-    gap: var(--space-3);
-    inset-inline-end: var(--space-4);
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0 0 var(--space-5) -14px;
   }
-  .alt {
-    width: 100%;
-    margin-top: var(--space-3);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--text-secondary);
-    font-size: 13px;
+  .tabs .button[aria-current] {
+    background: var(--bg-selected);
   }
-  .nocover {
+  .aside {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
     gap: var(--space-3);
+    margin: 0 0 var(--space-5);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+  }
+  .whole {
     width: 100%;
-    height: 96px;
-    margin-top: 28px;
-    border: 1px dashed var(--border-strong);
-    border-radius: var(--radius-lg);
-    background: none;
-    color: var(--text-secondary);
-  }
-  .nocover:hover {
-    background: var(--hover);
-  }
-  .text {
-    margin-top: 28px;
-    font-size: 18px;
-    line-height: 1.7;
-  }
-  .text :global {
-    :is(p, ul, ol, blockquote) {
-      margin: 0 0 1.1em;
-    }
-    h2 {
-      margin: 1.7em 0 0.5em;
-      font-size: 26px;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
-    }
-    li {
-      margin-bottom: 0.35em;
-    }
-    blockquote {
-      padding-inline-start: 1.1em;
-      border-inline-start: 3px solid var(--border-strong);
-      color: var(--text-secondary);
-    }
+    min-height: 60vh;
+    box-sizing: border-box;
   }
   aside {
     overflow: auto;
@@ -393,6 +701,11 @@
   }
   .part {
     padding: 20px var(--space-6);
+  }
+  .alone .part {
+    margin-top: 28px;
+    padding-inline: 0;
+    border-top: 1px solid var(--border);
   }
   .part + .part {
     border-top: 1px solid var(--border);
@@ -415,6 +728,7 @@
     display: none;
   }
   summary > :global(svg) {
+    flex: none;
     color: var(--text-secondary);
     transition: rotate 0.15s;
   }
@@ -427,88 +741,35 @@
   details .fields {
     padding-top: var(--space-5);
   }
-  .address {
+  .address,
+  .value {
     margin: 0;
+    overflow-wrap: anywhere;
   }
-  aside a {
+  .value {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+  }
+  .part a {
     color: var(--accent);
   }
   .address :global(svg) {
     margin-inline-start: 5px;
     vertical-align: -2px;
   }
-  aside textarea {
-    padding: 8px 10px;
-    field-sizing: content;
-    line-height: 1.5;
-    resize: vertical;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    box-sizing: border-box;
-    min-height: 36px;
-    padding: 4px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-  }
-  .chips span {
-    display: inline-flex;
-    align-items: center;
-    min-height: 26px;
-    padding-inline-start: 9px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-hover-strong);
-    font-size: 13px;
-  }
-  .chips button {
-    display: grid;
-    width: 24px;
-    height: 26px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--text-secondary);
-    place-items: center;
-  }
-  .chips input {
-    flex: 1;
-    min-width: 60px;
-    min-height: 26px;
-    border: 0;
-    background: none;
-  }
-  dl {
-    margin: 0;
-    font-size: 13px;
-  }
-  dt {
-    color: var(--text-secondary);
-  }
-  dd {
-    margin: 0 0 var(--space-4);
-    overflow-wrap: anywhere;
-  }
-  .link {
-    align-self: flex-start;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
-    text-decoration: underline;
-  }
   @media (max-width: 1000px) {
-    .desk {
+    .desk,
+    .desk.preview {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .preview .page {
+      display: none;
     }
     .desk header .narrow {
       display: inline-flex;
     }
     aside {
-      position: absolute;
-      z-index: 3;
       display: none;
     }
     .settings::before {
@@ -520,6 +781,7 @@
     }
     .settings aside {
       position: fixed;
+      z-index: 3;
       inset: auto 0 0;
       display: block;
       max-height: 78dvh;
@@ -544,6 +806,7 @@
       padding: var(--space-3);
     }
     .back span,
+    .seen,
     .desk header .wide {
       display: none;
     }
@@ -562,23 +825,11 @@
       border-bottom: 1px solid var(--border);
     }
     .tools {
-      gap: var(--space-1);
       width: max-content;
       margin: 0;
     }
     article {
       padding: 24px var(--space-5) 80px;
-    }
-    .title {
-      font-size: 32px;
-    }
-    figure,
-    .nocover,
-    .text {
-      margin-top: 20px;
-    }
-    .text {
-      font-size: 17px;
     }
   }
 </style>

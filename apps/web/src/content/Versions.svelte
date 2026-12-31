@@ -1,63 +1,169 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { isData, type Data } from '@gladoffice/site-content/data'
+  import { readEntry, same } from '@gladoffice/site-content/entry'
+  import { readRichText, SOURCE } from '@gladoffice/site-content/rich-text'
   import { dialogFrameStyles } from '@gladoffice/ui/dialog-frame-styles'
   import { modal } from '@gladoffice/ui/modal'
-  import type { Snippet } from 'svelte'
+  import { untrack } from 'svelte'
+  import { differencesOf } from './differences'
+  import type { EntryForm } from './entry.svelte'
+  import { t } from './strings'
+  import { mountVisual } from './visual'
 
-  /** Two versions of an article, as they look (docs/spec/site-content.md, 1, Questions) */
+  /**
+   * The file is another one on GitHub than the one that was edited: both versions as they look
+   * (docs/spec/site-content.md, 1, Questions)
+   */
   let {
-    fields,
-    mine,
-    theirs,
-    when,
-  }: {
-    /** what differs beside the text: its label, here and there */
-    fields: { label: string; mine: string; theirs: string }[]
-    mine: Snippet
-    theirs: Snippet
-    when: string
-  } = $props()
+    form,
+    title,
+    onkeep,
+    ondrop,
+  }: { form: EntryForm; title: string; onkeep: () => void; ondrop: () => void } = $props()
 
   const uid = $props.id()
+  const { theirs = '', sha } = untrack(() => form.conflict!)
+  const { places, content } = untrack(() => form)
+  const mine = untrack(() => {
+    try {
+      return form.written()
+    } catch {
+      return ''
+    }
+  })
+  /** the values of both; none for a text, or when the other cannot be read */
+  const values = untrack(() => {
+    if (form.text !== undefined || !isData(form.values)) return undefined
+    try {
+      const other = readEntry(theirs, content)
+      return isData(other) ? { mine: form.values as Data, theirs: other } : undefined
+    } catch {
+      return undefined
+    }
+  })
+  let source = $state(!values)
+  const later = () => (form.conflict = undefined)
+
+  const said = (value: unknown): string => {
+    if (typeof value === 'boolean') return t(value ? 'yes' : 'no')
+    if (Array.isArray(value) && value.every((each) => typeof each !== 'object'))
+      return value.join(', ')
+    return typeof value === 'object' && value ? JSON.stringify(value) : String(value ?? '') || '–'
+  }
+  const fields = $derived(
+    form.fields
+      .filter(({ name, hidden }) => !hidden && name !== places.text?.name)
+      .filter(({ name }) => values && !same(values.mine[name], values.theirs[name]))
+      .map(({ name, label }) => ({
+        label,
+        mine: said(values!.mine[name]),
+        theirs: said(values!.theirs[name]),
+      })),
+  )
+
+  const textOf = (own: 'mine' | 'theirs') => {
+    const value = values?.[own][places.text?.name ?? '']
+    return String((isData(value) ? value[form.code] : value) ?? '')
+  }
+  const documents = untrack(() =>
+    places.text && values
+      ? Promise.all([textOf('mine'), textOf('theirs')].map(readRichText))
+      : null,
+  )
+  /** the text as it looks: nothing of the repository runs */
+  const text = (own: 'mine' | 'theirs', label: string) => (element: HTMLElement) => {
+    let gone = false
+    let made: Awaited<ReturnType<typeof mountVisual>> | undefined
+    documents
+      ?.then(async (both) => {
+        const [document, other] = (own === 'mine' ? both : both.toReversed()).map(
+          (each) => each.document,
+        )
+        if (gone) return
+        made = await mountVisual({
+          element,
+          document: document!,
+          attributes: { 'aria-label': label },
+          source: { type: SOURCE, label: t('keptAsSource') },
+          picture: (address) => form.site.picture(address, form.files),
+          differences: differencesOf(document!, other!),
+        })
+        if (gone) made.destroy()
+      })
+      // a text past the limits is shown as it is
+      .catch(() => (source = true))
+    return () => {
+      gone = true
+      made?.destroy()
+    }
+  }
 </script>
 
-{#snippet version(name: string, note: string, own: 'mine' | 'theirs', text: Snippet)}
+{#snippet version(own: 'mine' | 'theirs', name: string, note: string)}
   <section>
     <h3>{name} <span class="note">{note}</span></h3>
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <div class="paper" tabindex="0" role="region" aria-label={name}>
-      {#each fields as field (field.label)}
-        <p class="value"><span class="note">{field.label}</span><mark>{field[own]}</mark></p>
-      {/each}
-      {@render text()}
-    </div>
+    {#if source}
+      {@const [text, other] = own === 'mine' ? [mine, theirs] : [theirs, mine]}
+      {@const known = new Set(other.split(/\r?\n/))}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <pre
+        class="paper code"
+        tabindex="0">{#each text.split(/\r?\n/) as line, i (i)}{#if known.has(line)}{line}{:else}<mark
+              >{line}</mark
+            >{/if}<br />{/each}</pre>
+    {:else}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div class="paper" tabindex="0" role="region" aria-label={name}>
+        {#each fields as field (field.label)}
+          <p class="value">
+            <span class="note">{field.label}</span><mark><bdi>{field[own]}</bdi></mark>
+          </p>
+        {/each}
+        {#if places.text}<div {@attach text(own, name)}></div>{/if}
+      </div>
+    {/if}
   </section>
 {/snippet}
 
 <dialog
-  use:modal={() => {}}
+  use:modal={later}
   {@attach dialogFrameStyles}
   class="gladoffice-dialog"
   aria-labelledby="{uid}-title"
+  aria-describedby="{uid}-about"
   data-content-conflict
 >
-  <h2 id="{uid}-title" tabindex="-1" data-autofocus>Somebody else changed this article</h2>
-  <p class="about">
-    It was changed while you were writing. Which version should be on the website? The differences
-    are marked.
-  </p>
-  <div class="versions">
-    {@render version('Your version', 'not published yet', 'mine', mine)}
-    {@render version('The other version', when, 'theirs', theirs)}
-  </div>
+  <h2 id="{uid}-title">{t(sha ? 'othersChanged' : 'othersDeleted', { title })}</h2>
+  <p class="about" id="{uid}-about">{t(sha ? 'othersChangedAbout' : 'othersDeletedAbout')}</p>
+  {#if sha}
+    <div class="versions">
+      {@render version('mine', t('yourVersion'), t('notPublishedYet'))}
+      {@render version('theirs', t('otherVersion'), t('onGithubNow'))}
+    </div>
+  {/if}
   <div class="actions">
-    <button type="button" class="link">Show source</button>
+    {#if sha && values}
+      <button type="button" class="link" onclick={() => (source = !source)} data-content-source
+        >{t(source ? 'hideSource' : 'showSource')}</button
+      >
+    {/if}
     <span></span>
-    <button type="button" class="button quiet">Decide later</button>
-    <button type="button" class="button" data-content-theirs>Use the other version</button>
-    <button type="button" class="button primary" data-content-mine>Publish mine</button>
+    <button type="button" class="button quiet" data-autofocus onclick={later}
+      >{t('decideLater')}</button
+    >
+    <button
+      type="button"
+      class="button"
+      data-content-theirs
+      onclick={sha ? () => form.takeTheirs() : ondrop}
+      >{t(sha ? 'useTheirs' : 'discardMine')}</button
+    >
+    <button type="button" class="button primary" data-content-mine onclick={onkeep}
+      >{t(sha ? 'useMine' : 'saveAgain')}</button
+    >
   </div>
-  <p class="note">If you use the other version, yours stays here as a draft.</p>
+  {#if sha}<p class="note">{t('mineStays')}</p>{/if}
 </dialog>
 
 <style>
@@ -91,12 +197,18 @@
   .paper {
     box-sizing: border-box;
     height: min(46vh, 420px);
+    margin: 0;
     padding: var(--space-5) 20px;
     overflow: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     font-size: 15px;
     line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .code {
+    font-size: 13px;
+    white-space: pre-wrap;
   }
   .value {
     display: flex;
@@ -105,13 +217,16 @@
     margin: 0 0 var(--space-4);
   }
   .paper :global {
-    :is(p, ul) {
+    :is(p, ul, ol, blockquote, pre, table) {
       margin: 0 0 0.9em;
     }
-    h2 {
+    :is(h1, h2, h3, h4) {
       margin: 1em 0 0.4em;
     }
-    mark {
+    img {
+      max-width: 100%;
+    }
+    :is(mark, [data-differs]) {
       padding: 1px 3px;
       margin-inline: -3px;
       border-radius: 3px;
@@ -127,18 +242,14 @@
     gap: var(--space-3);
     margin: var(--space-6) 0 var(--space-4);
   }
+  .actions .link {
+    align-self: center;
+  }
   .actions span {
     flex: 1;
   }
   .actions + .note {
     text-align: end;
-  }
-  .link {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
-    text-decoration: underline;
   }
   @media (max-width: 760px) {
     dialog {
@@ -165,9 +276,6 @@
     .actions span,
     .actions + .note {
       display: none;
-    }
-    .link {
-      align-self: center;
     }
   }
 </style>

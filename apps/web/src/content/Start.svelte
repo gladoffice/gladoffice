@@ -1,27 +1,99 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { electron } from '@gladoffice/platform/desktop-window'
+  import { isRepository, repositoryIn } from '@gladoffice/platform/github-place'
+  import { knownSites } from '@gladoffice/platform/known-sites'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { Check, ChevronRight, ExternalLink, Globe, Plus } from 'lucide'
-  import type { Snippet } from 'svelte'
+  import { untrack } from 'svelte'
+  import { currentLang } from '../i18n/runtime.svelte'
+  import {
+    addressOf,
+    failureText,
+    hasToken,
+    isTokenFailure,
+    repositories,
+    type Failure,
+    type View,
+  } from './site.svelte'
+  import { t } from './strings'
 
   /** The websites of this device, and three steps to another one (docs/spec/site-content.md, 1, A) */
   let {
-    known = [],
-    step,
-    found = [],
-    looks,
+    view,
+    failure,
+    onconnect,
   }: {
-    known?: { name: string; address?: string; repository: string; opened: string }[]
-    /** the step a new website is at; none while its steps are folded */
-    step?: 1 | 2 | 3
-    /** what the token opens */
-    found?: { name: string; repository: string }[]
-    /** a chosen repository that does not say what its content is: the search for its articles */
-    looks?: Snippet
+    view: View
+    /** why the website of the address did not open */
+    failure: Failure | undefined
+    /** GitHub took a new token */
+    onconnect: () => void
   } = $props()
 
+  const known = knownSites()
+  let adding = $state(untrack(() => !known.length || !!view.repository || !!failure))
+  let wrong = $state.raw(untrack(() => failure))
   let token = $state('')
-  let adding = $derived(!!step)
+  let remember = $state(false)
+  let working = $state(false)
+  /** what the token opens; none until GitHub took one */
+  let found = $state.raw<string[]>()
+  let typed = $state(untrack(() => view.repository))
+  const step = $derived(found ? 3 : token ? 2 : 1)
+
+  const page = $derived.by(() => {
+    const [owner] = view.repository.split('/')
+    const filled = {
+      name: 'GladOffice',
+      ...(owner ? { target_name: owner } : {}),
+      expires_in: '366',
+      contents: 'write',
+    }
+    return `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams(filled)}`
+  })
+  const day = (at: number) =>
+    new Intl.DateTimeFormat(currentLang(), { dateStyle: 'medium' }).format(at)
+
+  /** asks what a token opens: a new one, else the one that is kept */
+  async function connect(given?: string) {
+    if (working) return
+    working = true
+    if (given) wrong = undefined
+    try {
+      found = await repositories(given, remember)
+      if (given && view.repository) onconnect()
+    } catch (error) {
+      const text = failureText(error)
+      if (text) wrong = { text, token: isTokenFailure(error) }
+      // a list alone is no reason to ask for another token
+      if (!given && !isTokenFailure(error)) found = []
+    } finally {
+      working = false
+    }
+  }
+  $effect(() => {
+    if (!adding || untrack(() => found || failure?.token)) return
+    void hasToken().then(
+      (has) => void (has && connect()),
+      () => {},
+    )
+  })
+
+  function openTyped(event: SubmitEvent) {
+    event.preventDefault()
+    const repository = repositoryIn(typed)
+    if (isRepository(repository)) location.hash = addressOf({ repository })
+    else wrong = { text: t('failedName') }
+  }
+
+  /** a sentence with names of GitHub's page in it, which stay as they are there */
+  const parts = (key: 'tokenChoose' | 'tokenMake') =>
+    t(key, {
+      access: '\0Repository access\0',
+      only: '\0Only select repositories\0',
+      make: '\0Generate token\0',
+    }).split('\0')
 </script>
 
 {#snippet site(name: string, below: string, opened?: string)}
@@ -32,118 +104,150 @@
 {/snippet}
 
 {#snippet head(n: 1 | 2 | 3, title: string)}
-  <span class="number" class:done={step! > n} aria-hidden="true">
-    {#if step! > n}<Icon icon={Check} size={16} strokeWidth={2.5} />{:else}{n}{/if}
+  <span class="number" class:done={step > n} aria-hidden="true">
+    {#if step > n}<Icon icon={Check} size={16} strokeWidth={2.5} />{:else}{n}{/if}
   </span>
   <h2>{title}</h2>
 {/snippet}
 
+{#snippet sentence(key: 'tokenChoose' | 'tokenMake')}
+  <li>
+    {#each parts(key) as part, i (i)}{#if i % 2}<b lang="en">{part}</b>{:else}{part}{/if}{/each}
+  </li>
+{/snippet}
+
+{#snippet problem()}
+  {#if wrong}<p class="failure" role="alert" data-content-failure>{wrong.text}</p>{/if}
+{/snippet}
+
+<!-- how the person gets a token; where they can sign in instead, this is the other way -->
+{#snippet tokenSteps()}
+  <li aria-current={step === 1 ? 'step' : undefined}>
+    {@render head(1, t('stepToken'))}
+    {#if !found}
+      <div class="body">
+        <p>{t('tokenAbout')}</p>
+        <a class="button primary" href={page} target="_blank" rel="noopener noreferrer"
+          >{t('openGithub')}<Icon icon={ExternalLink} size={16} /></a
+        >
+        <p>{t('onThatPage')}</p>
+        <ul class="there">
+          {@render sentence('tokenChoose')}
+          {@render sentence('tokenMake')}
+          <li>{t('tokenCopy')}</li>
+        </ul>
+      </div>
+    {/if}
+  </li>
+  <li aria-current={step === 2 ? 'step' : undefined}>
+    {@render head(2, t('stepPaste'))}
+    {#if found}
+      <p class="note body">
+        {t('tokenTaken')}
+        <button type="button" class="link" onclick={() => (found = undefined)}
+          >{t('anotherToken')}</button
+        >
+      </p>
+    {:else}
+      <form
+        class="body"
+        novalidate
+        onsubmit={(event) => {
+          event.preventDefault()
+          if (token.trim()) void connect(token.trim())
+        }}
+      >
+        <input
+          type="password"
+          autocomplete="off"
+          aria-label={t('token')}
+          placeholder="github_pat_…"
+          bind:value={token}
+          onpaste={(event) => {
+            const text = event.clipboardData?.getData('text').trim()
+            if (!text || token) return
+            event.preventDefault()
+            token = text
+            void connect(text)
+          }}
+          disabled={working}
+          data-publish-token
+        />
+        {#if !electron()}
+          <label class="keep">
+            <input type="checkbox" bind:checked={remember} disabled={working} />
+            <span>{t('rememberIt')} <span class="note">{t('rememberNote')}</span></span>
+          </label>
+        {/if}
+        {@render problem()}
+        <button
+          class="button"
+          class:primary={token}
+          disabled={working || !token.trim()}
+          data-content-connect>{t(working ? 'opening' : 'continue')}</button
+        >
+      </form>
+    {/if}
+  </li>
+{/snippet}
+
 <div class="start" data-content-open>
   <header>
-    <h1 tabindex="-1">{known.length ? 'Your websites' : 'Edit your website'}</h1>
-    {#if !known.length}
-      <p>
-        Write articles and change pictures here. When you publish, your website updates by itself.
-      </p>
-    {/if}
+    <h1 tabindex="-1">{t(known.length ? 'yourSites' : 'editSite')}</h1>
+    {#if !known.length}<p>{t('editSiteAbout')}</p>{/if}
   </header>
 
   {#if known.length}
-    <ul class="sites">
-      {#each known as each (each.repository)}
+    <ul class="sites" data-content-known>
+      {#each known as each (`${each.repository}\n${each.branch}`)}
         <li>
-          <a href="#/content?repository={each.repository}"
-            >{@render site(each.name, each.address ?? each.repository, each.opened)}</a
+          <a href={addressOf({ repository: each.repository, branch: each.branch })}
+            >{@render site(
+              each.name ?? each.repository.split('/')[1]!,
+              each.address?.replace(/^https?:\/\/|\/$/g, '') ?? each.repository,
+              day(each.at),
+            )}</a
           >
         </li>
       {/each}
     </ul>
     {#if !adding}
-      <button type="button" class="button add"><Icon icon={Plus} size={18} />Add a website</button>
+      <button type="button" class="button add" onclick={() => (adding = true)} data-content-add
+        ><Icon icon={Plus} size={18} />{t('addSite')}</button
+      >
     {/if}
   {/if}
 
   {#if adding}
     <ol>
-      <li aria-current={step === 1 ? 'step' : undefined}>
-        {@render head(1, 'Get a token from GitHub')}
-        {#if step === 1}
+      {@render tokenSteps()}
+      <li aria-current={step === 3 ? 'step' : undefined} class:later={!found}>
+        {@render head(3, t('stepChoose'))}
+        {#if found}
           <div class="body">
-            <p>
-              GitHub keeps the files of your website. A token is a long password that lets
-              GladOffice change them, and nothing else.
-            </p>
-            <a
-              class="button primary"
-              href="https://github.com/settings/personal-access-tokens/new?name=GladOffice&expires_in=366&contents=write"
-              target="_blank"
-              rel="noopener noreferrer">Open GitHub<Icon icon={ExternalLink} size={16} /></a
-            >
-            <p>On that page:</p>
-            <ul class="there">
-              <li>
-                Under <b lang="en">Repository access</b> choose
-                <b lang="en">Only select repositories</b>, then pick your website.
-              </li>
-              <li>
-                At the bottom press <b lang="en">Generate token</b>, and once more to confirm.
-              </li>
-              <li>Copy the token. GitHub shows it only once.</li>
-            </ul>
-          </div>
-        {/if}
-      </li>
-      <li aria-current={step === 2 ? 'step' : undefined}>
-        {@render head(2, 'Paste it here')}
-        {#if step! < 3}
-          <div class="body">
-            <input
-              type="password"
-              autocomplete="off"
-              aria-label="Token"
-              placeholder="github_pat_…"
-              bind:value={token}
-            />
-            <label class="keep">
-              <input type="checkbox" />
-              <span
-                >Remember it in this browser
-                <span class="note">Not encrypted: leave this off on a computer you share.</span
-                ></span
-              >
-            </label>
-          </div>
-        {:else}
-          <p class="note body">
-            GitHub accepted the token. <button type="button" class="link">Use another one</button>
-          </p>
-        {/if}
-      </li>
-      <li aria-current={step === 3 ? 'step' : undefined} class:later={step! < 3}>
-        {@render head(3, 'Choose your website')}
-        {#if step === 3}
-          <div class="body">
-            <ul class="sites">
-              {#each found as each (each.repository)}
+            {@render problem()}
+            <ul class="sites" data-content-found>
+              {#each found as repository (repository)}
                 <li>
-                  <a href="#/content?repository={each.repository}"
-                    >{@render site(each.name, each.repository)}</a
+                  <a href={addressOf({ repository })}
+                    >{@render site(repository.split('/')[1]!, repository)}</a
                   >
                 </li>
               {/each}
             </ul>
-            {@render looks?.()}
-            <details>
-              <summary>It is not in the list</summary>
-              <div class="typed">
+            <details open={!found.length || !!wrong}>
+              <summary>{t('notInList')}</summary>
+              <form class="typed" novalidate onsubmit={openTyped}>
                 <input
-                  aria-label="Its name on GitHub"
+                  aria-label={t('nameOnGithub')}
                   placeholder="owner/name"
                   autocapitalize="none"
                   spellcheck="false"
+                  bind:value={typed}
+                  data-content-repository
                 />
-                <button type="button" class="button">Open</button>
-              </div>
+                <button class="button" disabled={!typed.trim()}>{t('open')}</button>
+              </form>
             </details>
           </div>
         {/if}
@@ -227,7 +331,7 @@
   ol > li {
     position: relative;
     display: grid;
-    grid-template-columns: 32px 1fr;
+    grid-template-columns: 32px minmax(0, 1fr);
     align-items: center;
     column-gap: var(--space-5);
     padding-bottom: 32px;
@@ -274,8 +378,8 @@
     min-width: 0;
   }
   p.body {
-    flex-direction: row;
-    gap: var(--space-3);
+    flex-flow: row wrap;
+    gap: 0 var(--space-3);
     margin-top: 2px;
   }
   .body p {
@@ -312,14 +416,6 @@
   }
   .keep .note {
     display: block;
-  }
-  .link {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
-    font-size: 13px;
-    text-decoration: underline;
   }
   summary {
     color: var(--text-secondary);

@@ -1,9 +1,24 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts" module>
+  export interface Content {
+    label: string
+    kind: 'articles' | 'page' | 'media'
+    href: string
+    current: boolean
+  }
+  export interface Group {
+    label: string
+    items: (Content | Group)[]
+  }
+</script>
+
 <script lang="ts">
   import '@gladoffice/ui/form-controls.css'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ChevronDown, ExternalLink, FileText, Images, Newspaper } from 'lucide'
   import type { Snippet } from 'svelte'
+  import { t as shellText } from '../i18n/runtime.svelte'
+  import { t } from './strings'
 
   /** The website that is open: its contents at the side, a view beside them (docs/spec/site-content.md, 1) */
   let {
@@ -13,47 +28,62 @@
   }: {
     /** none on the start screen, and none where the view takes the whole width */
     site?: { name: string; address?: string } | undefined
-    contents?: {
-      label: string
-      kind: 'articles' | 'page' | 'media'
-      href: string
-      current?: boolean
-    }[]
+    contents?: (Content | Group)[]
     children: Snippet
   } = $props()
 
   const icons = { articles: Newspaper, page: FileText, media: Images }
-  const current = $derived(contents.find((each) => each.current))
+  const all = (list: (Content | Group)[]): Content[] =>
+    list.flatMap((each) => ('items' in each ? all(each.items) : [each]))
+  const current = $derived(all(contents).find((each) => each.current))
   let open = $state(false)
+  $effect(() => {
+    void current?.href
+    open = false
+  })
 </script>
 
-<section class="cms gladoffice-form" data-content>
+{#snippet list(items: (Content | Group)[])}
+  <ul>
+    {#each items as each, i (i)}
+      {#if 'items' in each}
+        <li>
+          <span class="group">{each.label}</span>
+          {@render list(each.items)}
+        </li>
+      {:else}
+        <li class:apart={each.kind === 'media' && all(items)[i - 1]?.kind !== 'media'}>
+          <a href={each.href} aria-current={each.current ? 'page' : undefined}
+            ><Icon icon={icons[each.kind]} size={18} strokeWidth={1.75} />{each.label}</a
+          >
+        </li>
+      {/if}
+    {/each}
+  </ul>
+{/snippet}
+
+<section class="cms gladoffice-form" aria-label={t('title')} data-content>
   {#if site}
-    <nav aria-label="Website" class:open>
+    <nav aria-label={t('contents')} class:open>
       <div class="site">
         <strong>{site.name}</strong>
         {#if site.address}
-          <a href="https://{site.address}" target="_blank" rel="noopener noreferrer"
-            >{site.address}<Icon icon={ExternalLink} size={13} /></a
+          <a href={site.address} target="_blank" rel="noopener noreferrer"
+            >{site.address.replace(/^https?:\/\/|\/$/g, '')}<Icon
+              icon={ExternalLink}
+              size={13}
+            /></a
           >
         {/if}
       </div>
       <button type="button" class="where" aria-expanded={open} onclick={() => (open = !open)}
-        >{current?.label}<Icon icon={ChevronDown} size={18} /></button
+        >{current?.label ?? t('contents')}<Icon icon={ChevronDown} size={18} /></button
       >
       <div class="places">
-        <ul>
-          {#each contents as each (each.href)}
-            <li class:apart={each.kind === 'media'}>
-              <a href={each.href} aria-current={each.current ? 'page' : undefined}
-                ><Icon icon={icons[each.kind]} size={18} strokeWidth={1.75} />{each.label}</a
-              >
-            </li>
-          {/each}
-        </ul>
+        {@render list(contents)}
         <div class="leave">
-          <a href="#/content">All websites</a>
-          <a href="#/home">Back to Home</a>
+          <a href="#/content">{t('allSites')}</a>
+          <a href="#/home">{shellText('backToHome')}</a>
         </div>
       </div>
     </nav>
@@ -122,6 +152,15 @@
   }
   li.apart {
     margin-top: var(--space-5);
+  }
+  .group {
+    display: block;
+    padding: var(--space-4) var(--space-4) var(--space-2);
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+  li ul {
+    padding-inline-start: var(--space-3);
   }
   li a {
     display: flex;
@@ -223,14 +262,36 @@
     .button[aria-pressed='true'] {
       background: var(--bg-selected);
     }
+    .link {
+      align-self: flex-start;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      text-align: start;
+      text-decoration: underline;
+    }
     .field {
       display: flex;
       flex-direction: column;
       gap: 6px;
       min-width: 0;
     }
-    .label {
+    :is(.label, .field > label, legend) {
       font-weight: 500;
+    }
+    .code {
+      font-family: var(--font-mono);
+      line-height: 1.5;
+    }
+    /* a text of the website has a direction of its own */
+    :is(pre, input, textarea, .ProseMirror :is(p, h1, h2, h3, h4)) {
+      unicode-bidi: plaintext;
+    }
+    .failure {
+      margin: 0;
+      color: var(--danger);
+      overflow-wrap: anywhere;
     }
     .note {
       margin: 0;

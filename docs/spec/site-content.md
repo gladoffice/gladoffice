@@ -14,8 +14,7 @@ code of Pages CMS is in it.
 
 **State.** All of it is built: the core `packages/site-content` without browser or UI, the page
 `apps/web/src/content/`, the desktop app's main process side and `gladoffice content`. The screens of part 1
-are a new design (2026-12-31): drawn with sample data (`Frame`, `Start`, `Articles`, `Article`, `Steps`,
-`Pictures`, `Versions`), not wired yet; the page still shows the first ones.
+have the design of 2026-12-31: `Frame`, `Start`, `Articles`, `Article`, `Steps`, `Pictures`, `Versions`.
 
 To check with a real token: a save; whether `GET /user/repos` answers a fine-grained token with its own
 repositories only; whether such a token reads the check runs of a public repository.
@@ -43,7 +42,7 @@ was typed stays as a draft.
 
 **For whom.** Somebody who runs a bakery's website and has never seen a repository, and a developer, at the
 same screen. The first finds nothing to learn; the second finds the file, its source and the commit one step
-away, under Details. The words "repository", "commit", "entry", "front matter" and file names stand there
+away, under "Address and file". The words "repository", "commit", "entry", "front matter" and file names stand there
 only. A collection called `posts`, `blog`, `articles` or `news` holds articles; the texts for any other name
 nothing ("Add", "Nothing here yet"). Text is 14 px, controls are 36 px high and one accent marks the one next
 step of a view.
@@ -57,12 +56,17 @@ three numbered steps; on a new device they are there at once under "Edit your we
    and `target_name` where the owner is known: the parameters GitHub documents for it). The choice of the
    repository has no parameter, so it is said, with GitHub's own English words for what to press.
 2. "Paste it here": the field, and "Remember it in this browser" with its warning (not in the desktop app). A
-   pasted token is tried at once.
+   pasted token is tried at once, a typed one with "Continue". One that GitHub takes is kept, as the choice
+   above says.
 3. "Choose your website": what `GET /user/repos` answers and the person may write to, last changed first. "It is
    not in the list" takes `owner/name` or an address. A repository without `.pages.yml` is answered here, below
    its row, where the search for articles in repositories of others has its place (one component).
 
 A kept token skips to 3. An address with a repository and no token shows 1 and 2 and then opens it.
+
+In the desktop app the first step is one button, "Sign in with GitHub" ([publish-sign-in.md](publish-sign-in.md)),
+and 1 and 2 stand behind "Use an access token instead". Somebody who signed in chooses among the repositories
+GladOffice may use, in place of the list of 3.
 
 **B. The list.** At the side the website: its name, its address, its collections and single files by label, its
 media, "All websites", "Back to Home". Beside it the collection: its label, "New article", search, "Show" (all,
@@ -70,18 +74,22 @@ published, drafts, changes not published), the order, and rows or a table (kept 
 
 - A row has the cover, the title, the date, the languages, the state and a menu ("Open", "Duplicate",
   "Rename…", "Delete…", "Open on GitHub"). The whole row opens the article. A cover is read when its row comes
-  near the window, one request each.
+  into view, one request each and four at a time; it is kept while the website is open, and a row that was
+  scrolled away before its turn asks nothing.
 - The table has the configuration's columns and the state; a click on a column's head sorts.
 - New articles that are only on this device come first; a click goes on with one.
 - What is not read yet is a grey shape of a row, never a file name. A file that cannot be read has its name.
 - Empty: "Write your first article" with one sentence; with a search or a filter "Nothing found." and "Show all".
 
 **C. The article.** The writing stands in the middle, as on a page: a large title, the cover with "Change" and
-"Remove" and its description, then the text, 680 px wide, 18 px. The toolbar of the text stays in view.
+"Remove" and its description, then the text, 680 px wide, 18 px. The toolbar of the text stays in view; it has
+Undo and Redo, for a phone has no Ctrl+Z.
 Everything else is at the side in Settings: "View on the website", the date and the short fields first, then
-"Short texts" (fields of the type text), "More" (color, groups, lists of groups, numbers) and "Details"
-(file name and path, last change with its commit, "Open on GitHub", "Rename the file…", "Edit as Markdown",
-keyboard shortcuts), folded. A part with a problem or an empty required field is open.
+folded groups. A group is called by what is in it: the fields of the type text by their labels ("Summary and
+Search result"), the others (color, groups, lists of groups, numbers) by theirs, with more than three the first
+two and "…"; the last is "Address and file" ("File" where the address is not known): the address, the file with
+its path, the last change with its commit, "Open on GitHub", "Earlier versions", "Edit as Markdown", keyboard
+shortcuts. A group with a problem or an empty required field is open.
 
 What a field is follows from the configuration (`placesOf`), never from the values:
 
@@ -111,7 +119,10 @@ Without a title or a text (data files, single files) the plain form below is the
 menu does so for a published one. Each is one commit, as before. What is typed is always kept on this device
 without a button. The state is read from the file as it was saved, never from the value in the form, so a
 publishing that failed leaves the article what it was. Without a `draft` field there is "Publish" and "Update"
-alone. Ctrl+S or ⌘S is "Save draft" for a draft and a new article, else "Update".
+alone. Ctrl+S or ⌘S is "Save draft" for a draft and a new article, else "Update". "Update" is off while nothing
+has changed since the last publishing. The menu has "Discard changes" too ("Discard draft" for a new article),
+and, where the repository is public, one sentence: "Your files on GitHub are public: anybody can read a saved
+draft there."
 
 With languages, tabs with their names stand above the title; one without a file says "No {language} version yet." with the button
 "Create it", which starts from the default language's values. The fields, in Settings and in the plain form:
@@ -127,9 +138,12 @@ With languages, tabs with their names stand above the title; one without a file 
 - a field of a kind the app does not know: its value as text and "This field cannot be changed here."
 - hidden fields are not shown.
 
+A list of words is one field: Enter or a comma ends a word, Backspace takes the last one back, the arrow keys on
+a word's "Remove" move it. A word that still stands in the field when the entry is saved counts.
+
 A picture that is dropped or pasted into the text goes into the library with the next save, as "Upload" does.
 
-In Details of a new entry: "File name", when the configuration lets the person choose it. A single file
+There a new entry has "File name", when the configuration lets the person choose it. A single file
 opens in C at once. A file of text alone is one text box. A file that cannot be read shows its text and
 "This file has a mistake: {reason}", and can be mended there.
 
@@ -155,17 +169,17 @@ chosen for an article, the click chooses it.
 - Delete: "Delete “{title}”? It leaves the website with the next build. The repository's history keeps
   it." · "Delete" · "Cancel"
 - Leaving is never asked about: the draft stays (9).
-- Conflict: "Somebody else changed this article" with both versions side by side as they look, "Your version"
+- Conflict: "Somebody else changed “{title}”" with both versions side by side as they look, "Your version"
   and "The other version": the fields that differ by their labels, then the text, changed blocks marked and
   in a changed paragraph the words. The texts are drawn by the visual editor, read only, so nothing of the
-  repository runs. "Show source" has both files with their lines marked · "Publish mine" · "Use the other
-  version" · "Decide later". Publish mine saves over what is there now, after one more comparison; Use the
-  other keeps the own version as a draft that "Undo" brings back. Deleted there: "Somebody else deleted this
-  article" · "Publish it again" · "Discard mine".
+  repository runs. "Show source" has both files with their lines marked · "Use my version" · "Use the other
+  version" · "Decide later". Use mine saves over what is there now, after one more comparison; Use the
+  other keeps the own version as a draft that "Undo" brings back. Deleted there: "Somebody else deleted
+  “{title}”" · "Save it again" · "Discard yours".
 
 **During a save** everything can be used. A save takes the form as it is when Save is pressed; when it ends, only
 what the form is compared with moves on (the file's text and git's name of it), never the form. What was
-typed or added meanwhile is "Unsaved changes" and goes with the next save. This is the same when the entry
+typed or added meanwhile is "Changes not published" and goes with the next save. This is the same when the entry
 was left: its draft goes, or stays with what is newer, and only an entry that is still open changes the
 address. A new entry keeps its form and the focus after its first save. An entry that is opened again while
 its save runs waits for it. A new entry whose name another person took meanwhile gets the next free one.
@@ -184,7 +198,10 @@ has no permission for check runs, so a private repository is asked for the workf
 instead, which needs Actions, read. Where GitHub refuses both, the panel says "Saved. It is on the website in a
 few minutes." and asks no more in this visit: no further right is ever asked for. A build that failed: "The
 website could not be built. What was there before stays." with the link to the run. After "Save draft" the state
-beside Back says "Draft saved", without a panel.
+beside Back says "Draft saved", without a panel. The panel lies over the settings, so it closes by itself six
+seconds after its last word, unless the pointer or the focus is in it; a failed build stays. The state beside
+Back then keeps "View on the website". No build within a minute counts as not known. An entry that was left
+while it was saved is said in a notice, with the commit.
 
 **The address of the website** is `site` in `astro.config.mjs`, else the repository's `homepage`. That of an
 article is known for GladOffice's own projects alone (`/blog/<slug>/`, where the repository has
@@ -319,11 +336,12 @@ and needs the token always. A folder of 500 posts costs:
 | an entry that is opened                  | 0        |
 | a save (3 to read again, 3 to commit)    | 6        |
 | each new picture of a save               | 1        |
+| the repositories a token opens           | 1        |
+| a look at the build of a save            | 1 or 2   |
 
 GitHub allows 5,000 REST requests an hour, and 5,000 points of GraphQL counted apart. Texts are kept by
 git's name of their content. A list reads the files' names again each time it opens (3 requests more, the first time too), and asks only
-for the texts that changed. The list shows itself at once
-with file names, and the titles come in parts of a hundred.
+for the texts that changed. The titles come in parts of a hundred; until then a row is a grey shape.
 
 - GitHub cuts long texts in GraphQL and mends broken ones. A text counts only when git's hash of it is the
   file's; any other is read alone when it is opened. A file that is no UTF-8 text is said, never taken for
@@ -342,7 +360,9 @@ works over a `ContentStore` (`store.ts`): in the web app and the CLI `githubStor
 `desktopStore` (`desktop.ts`), which asks the main process (`apps/desktop/electron/content.ts`), where
 `githubStore` runs with the token of the keychain.
 
-- The page may open a repository, and ask for its files, texts and pictures, without a question. A person agrees
+- The page may open a repository, and ask for its files, texts, pictures and the builds of a commit
+  (`content_build`), and for the names of the repositories (`content_repositories`), without a question; the guard
+  lets those addresses through for reading only. A person agrees
   in the native dialog to the first save to a repository, once until the app closes. Cancel is the default.
 - A save never touches a hidden file or folder, such as `.github`, whose workflows would run.
 - The session's guard (`publishMayReach`) lets requests out only while a call is served, to Publish's paths at
@@ -370,15 +390,16 @@ pause.
 `draftsOf` (`drafts.ts`). What is typed is kept in the browser (IndexedDB `gladoffice-content-v1`) by
 repository, branch and file, or by the collection (and the entry it is a copy of) for a new entry, once nothing was typed for a second and
 when the page is hidden. It holds the text it began from, git's name of it and the pictures that were added,
-and a save removes it. Export settings leaves drafts out. A draft opens again with "You have a draft from
-{time}." · "Discard". One whose file changed since opens as a conflict. Discard shows the file as it is on GitHub
+and a save removes it. Export settings leaves drafts out. A draft opens again as it was left, with the state
+"Changes not published" and "Discard changes" in the menu. One whose file changed since opens as a conflict. Discard shows the file as it is on GitHub
 now, not the one the draft began from.
 
 A rename takes along the drafts of the entry, those of a language that has no file yet, and those of new entries that
-are a copy of it. The list marks the first two; the draft of a copy opens with "Duplicate".
+are a copy of it. The list marks the first two, and has the drafts of new entries as rows of their own, which their
+address names (`draft`).
 
 A new entry's draft belongs to the browser tab that opened it, until that tab closes (a Web Lock): a new entry in another tab gets a
-draft of its own. "New entry" takes up a draft that no other tab has before it begins an empty one.
+draft of its own. "New article" begins an empty one; an address without `draft` takes up one that no other tab has.
 A version left for the one on GitHub is a draft of its own, which no typing, save or later conflict writes
 over: the notice "The version on GitHub is here now." has "Undo", and above the form it stays as "You have a
 draft from {time}." · "Undo" · "Discard" until one of them is pressed or the entry is deleted. Undo sets what
@@ -500,6 +521,7 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `what the page may not ask is refused, and offline nothing leaves`
 - `a call that waits to try again sends nothing once the network is switched off` (and once `the token is forgotten`)
 - `a website that was open asks for a token after Forget token, and goes on with another one`
+- `the page learns what a token opens and how far a build is`
 
 `apps/desktop/electron/policy.test.ts`: `GraphQL is reached for queries alone, while a call for content is
 served`.
@@ -512,7 +534,27 @@ served`.
 - `what cannot be written is refused, and nothing is committed`
 - `a repository without .pages.yml, and no token, are named`
 
+`apps/web/tests/components/content-publishing.test.ts`:
+
+- `a build is followed every ten seconds until the article is on the website`
+- `a token that reads no builds is asked for no more rights, and no second time`
+- `no build within a minute, or no connection for ten, is no failure`
+- `the panel closes by itself once all is said, but not while it is used`
+- `two texts differ in their words, or in whole blocks`
+
 `apps/web/tests/components/content-list.test.ts` and `content-entry.test.ts`, the page over the fake GitHub:
+
+- `a website is chosen after a token was given, or written, and lists its entries`
+- `a pasted token is tried at once`
+- `a website that was opened is the first thing next time`
+- `the table sorts by its heads, stays chosen, and the search finds words`
+- `new articles that no file has yet stand first, each with its own draft`
+- `covers are read four at a time and once`
+- `Save draft, Publish, Update and Take off set the draft field, and nothing changed is nothing to do`
+- `a publishing that failed leaves a draft a draft`
+- `words of a list are written in one field, moved with the arrow keys, and saved as they stand`
+- `a picture that is dropped into the text goes with the next save, and Undo takes it out`
+- `the fields beside the text stand in groups called by what is in them`
 
 - `a changed title is one commit that touches its own line`
 - `a rich text is edited as it looks, and what did not change keeps its source`

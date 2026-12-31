@@ -67,6 +67,7 @@ export function harness(files = POSTS) {
       document.body.replaceChildren()
       notices.splice(0)
       forgetGithubToken()
+      localStorage.clear()
       vi.unstubAllGlobals()
     },
   }
@@ -85,5 +86,5 @@ export function type(input: HTMLInputElement | HTMLTextAreaElement, text: string
 }
 export async function signIn() {
   type(await find('[data-publish-token]'), GITHUB_TOKEN)
-  document.querySelector<HTMLButtonElement>('[data-content-open] button')!.click()
+  document.querySelector<HTMLButtonElement>('[data-content-connect]')!.click()
 }

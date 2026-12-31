@@ -16,13 +16,15 @@ import {
 } from '@gladoffice/site-content/entry'
 import { localeOf, mediaAddress, newEntryPath, pathInLocale } from '@gladoffice/site-content/files'
 import type { Added } from '@gladoffice/site-content/preview'
+import { isData } from '@gladoffice/site-content/data'
+import { placesOf, type Places } from '@gladoffice/site-content/places'
 import { ContentConflict } from '@gladoffice/site-content/repository'
 import { problemsIn, type Problem } from '@gladoffice/site-content/validate'
 import { SvelteSet } from 'svelte/reactivity'
 import { messageForError } from '../lib/error-message'
 import { notify, dismiss } from '../lib/notices.svelte'
 import { asideOf, failureText, sayFailure, type Site } from './site.svelte'
-import { t } from './strings'
+import { t, type EntryState } from './strings'
 
 const notKept = (error: unknown) =>
   notify(() => t('draftNotKept', { error: messageForError(error) }), error)
@@ -66,18 +68,33 @@ export class EntryForm {
       : this.written() !== this.file?.text
   }
 
+  readonly places: Places
+  /** the last save, for its page on GitHub and the way to the website */
+  saved = $state.raw<string>()
+  /** whether the last save was to be a draft */
+  private asked: boolean | undefined
+
   constructor(
     readonly site: Site,
     readonly content: Collection | SingleFile,
     path: string,
     private readonly from?: string,
+    private readonly draft?: string,
   ) {
     this.path = path
+    this.places = placesOf(content)
     this.code = content.locales?.default ?? ''
   }
 
   get isNew(): boolean {
     return !this.file
+  }
+  /** by the file as it was saved: a publishing that failed leaves the entry what it was */
+  get state(): EntryState {
+    if (this.isNew) return 'new'
+    const { places, started } = this
+    if (places.draft && isData(started) && started[places.draft.name] === true) return 'draft'
+    return this.dirty ? 'changed' : 'live'
   }
   private get draftKey(): string {
     return this.path || this.newKey
@@ -103,7 +120,7 @@ export class EntryForm {
     const { site, content, path } = this
     await site.leaving
     const all = await site.drafts.all().catch(() => [])
-    if (!path) this.newKey = await site.newDraft(content.name, this.from, all)
+    if (!path) this.newKey = await site.newDraft(content.name, this.from, all, this.draft)
     // it was left while its save runs
     await site.saves.get(this.draftKey)
     await this.look()
@@ -224,10 +241,14 @@ export class EntryForm {
     )
   }
 
-  /** The path of the saved entry; none when it was not saved, which was said. */
-  async save(): Promise<string | undefined> {
+  /**
+   * The path of the saved entry; none when it was not saved, which was said, or had no change.
+   * `draft` says whether the website leaves it out, where the collection has a field for that.
+   */
+  async save(draft?: boolean): Promise<string | undefined> {
     if (this.saving) return undefined
     this.saving = true
+    this.asked = draft
     const run = this.commit().finally(() => (this.saving = false))
     this.site.saves.set(this.draftKey, run)
     return run
@@ -239,6 +260,13 @@ export class EntryForm {
     try {
       await this.settle()
       if (this.stuck.size) return void notify(() => t('notMarkdown'), true)
+      const { asked, places } = this
+      if (asked !== undefined && places.draft && this.text === undefined) {
+        const { name } = places.draft
+        const own = this.values as Data
+        if ((own[name] === true) !== asked) this.values = { ...own, [name]: asked }
+      }
+      if (this.file && !this.dirty) return undefined
       const { site, content, file, values, text: said } = this
       this.mistake = undefined
       if (said === undefined) this.problems = this.check()
@@ -261,7 +289,7 @@ export class EntryForm {
           return address && [address, encodeURI(address)].some((form) => text.includes(form))
         }),
       )
-      await site.save(
+      this.saved = await site.save(
         [...used, { path, base: file?.sha, content: text }],
         `${file ? 'Update' : 'Add'} ${path}`,
       )
@@ -274,15 +302,6 @@ export class EntryForm {
       this.path = path
       this.keepDraft()
       this.draftAt = undefined
-      const { repository, branch } = site.place
-      const href = `https://github.com/${repository}/commits/${encodeURI(`${branch}/${path}`)}`
-      dismiss('content-saved')
-      notify(
-        () => t('saved'),
-        false,
-        { label: () => t('seeCommit'), href },
-        { key: 'content-saved' },
-      )
       return path
     } catch (error) {
       const its = error instanceof ContentConflict && this.files.every((f) => f.path !== error.path)
@@ -302,7 +321,7 @@ export class EntryForm {
     const { theirs, sha } = this.conflict!
     this.conflict = undefined
     this.file = sha ? { sha, text: theirs ?? '' } : undefined
-    return this.save()
+    return this.save(this.asked)
   }
 
   /** Keeps the own version as a draft of its own, which no later one writes over. */

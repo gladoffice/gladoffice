@@ -2,46 +2,78 @@
 <script lang="ts">
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { Check, ExternalLink, X } from 'lucide'
+  import type { Publishing } from './publishing.svelte'
+  import { t } from './strings'
 
   /** How far a published article is on its way to the website (docs/spec/site-content.md, 1, After publishing) */
   let {
-    step,
+    publishing,
     address,
+    onclose,
   }: {
-    step: 'saved' | 'building' | 'live'
+    publishing: Publishing
     /** none while it is not known */
-    address?: string
+    address: string | undefined
+    onclose: () => void
   } = $props()
 
   const steps = ['saved', 'building', 'live'] as const
-  const names = {
-    saved: 'Saved',
-    building: 'The website is being built',
-    live: 'On the website',
-  }
-  const at = $derived(steps.indexOf(step))
+  const names = { saved: 'savedStep', building: 'buildingStep', live: 'liveStep' } as const
+  const at = $derived(steps.findIndex((each) => each === publishing.step))
+  const live = $derived(publishing.step === 'live')
+
+  let pointed = $state(false)
+  let focused = $state(false)
+  // it lies over the settings: it leaves once it said all, but not from under a hand
+  $effect(() => {
+    if (!live && publishing.step !== 'later') return
+    if (pointed || focused) return
+    const timer = setTimeout(onclose, 6000)
+    return () => clearTimeout(timer)
+  })
 </script>
 
-<div class="steps" role="status" data-content-steps={step}>
-  <button type="button" class="button quiet icon close" aria-label="Close"
-    ><Icon icon={X} size={16} /></button
+<div
+  class="steps"
+  role="status"
+  onpointerenter={() => (pointed = true)}
+  onpointerleave={() => (pointed = false)}
+  onfocusin={() => (focused = true)}
+  onfocusout={() => (focused = false)}
+  data-content-steps={publishing.step}
+>
+  <button
+    type="button"
+    class="button quiet icon close"
+    aria-label={t('close')}
+    title={t('close')}
+    onclick={onclose}><Icon icon={X} size={16} /></button
   >
-  <ol>
-    {#each steps as each, i (each)}
-      {@const done = i < at || step === 'live'}
-      <li class:done class:now={i === at && !done}>
-        <span aria-hidden="true"
-          >{#if done}<Icon icon={Check} size={13} strokeWidth={3} />{/if}</span
-        >{each === 'building' && done ? 'Website built' : names[each]}
-      </li>
-    {/each}
-  </ol>
-  {#if step === 'live' && address}
-    <a class="button" href="https://{address}" target="_blank" rel="noopener noreferrer"
-      >View on the website<Icon icon={ExternalLink} size={15} /></a
+  {#if publishing.step === 'later'}
+    <p>{t('laterStep')}</p>
+  {:else if publishing.step === 'failed'}
+    <p>{t('failedStep')}</p>
+    <a class="button" href={publishing.page} target="_blank" rel="noopener noreferrer"
+      >{t('seeBuild')}<Icon icon={ExternalLink} size={15} /></a
     >
   {:else}
-    <p class="note">You can go on writing or close this page.</p>
+    <ol>
+      {#each steps as each, i (each)}
+        {@const done = i < at || i === 0 || live}
+        <li class:done class:now={!done && i === Math.max(at, 1)}>
+          <span aria-hidden="true"
+            >{#if done}<Icon icon={Check} size={13} strokeWidth={3} />{/if}</span
+          >{t(each === 'building' && done ? 'builtStep' : names[each])}
+        </li>
+      {/each}
+    </ol>
+    {#if live && address}
+      <a class="button" href={address} target="_blank" rel="noopener noreferrer"
+        >{t('viewOnSite')}<Icon icon={ExternalLink} size={15} /></a
+      >
+    {:else if !live}
+      <p class="note">{t('goOnWriting')}</p>
+    {/if}
   {/if}
 </div>
 
@@ -59,10 +91,14 @@
     background: var(--surface);
     box-shadow: var(--shadow-menu);
   }
-  .close {
+  .steps .close {
     position: absolute;
     top: 6px;
     inset-inline-end: 6px;
+  }
+  p {
+    margin: 0;
+    padding-inline-end: 28px;
   }
   ol {
     display: flex;
@@ -80,6 +116,7 @@
   }
   li span {
     display: grid;
+    flex: none;
     box-sizing: border-box;
     width: 20px;
     height: 20px;

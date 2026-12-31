@@ -16,11 +16,15 @@
   import { modal } from '@gladoffice/ui/modal'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import DateField from '@gladoffice/ui/svelte/DateField.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
+  import { ImagePlus, X } from 'lucide'
+  import { tick } from 'svelte'
   import { currentLang } from '../i18n/runtime.svelte'
   import type { EntryForm } from './entry.svelte'
   import Self from './FieldInput.svelte'
-  import Library from './Media.svelte'
+  import Pictures from './Pictures.svelte'
+  import type { ToolPlaces } from './RichText.svelte'
   import { sayFailure } from './site.svelte'
   import { t, type ContentKey } from './strings'
 
@@ -30,6 +34,8 @@
     field,
     value,
     at,
+    as,
+    places,
     onchange,
   }: {
     form: EntryForm
@@ -37,6 +43,10 @@
     value: unknown
     /** its place, as a problem names it */
     at: string
+    /** its part of a page to write on, where it needs no label to be seen */
+    as?: 'title' | 'cover' | 'alt' | 'text'
+    /** where the tools of the text stand */
+    places?: ToolPlaces
     onchange: (value: unknown) => void
   } = $props()
 
@@ -48,8 +58,45 @@
     value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value),
   )
 
+  /** a list of words is one field with each word in a box of its own */
+  const words = $derived(
+    !!field.list &&
+      field.type === 'string' &&
+      !locked &&
+      items.every((each) => typeof each === 'string'),
+  )
+  let word = $state('')
+  function addWord() {
+    const text = word.trim()
+    word = ''
+    if (text) onchange([...items, text])
+  }
+  // what stands in the box is a word too for a save
+  const flushWord = async () => addWord()
+  $effect(() => {
+    if (!words) return
+    form.pending.add(flushWord)
+    return () => {
+      addWord()
+      form.pending.delete(flushWord)
+    }
+  })
+  let chips = $state<HTMLElement>()
+  async function moveWord(event: KeyboardEvent, i: number) {
+    const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+    if (!way) return
+    event.preventDefault()
+    const to = i + (getComputedStyle(chips!).direction === 'rtl' ? -way : way)
+    if (to < 0 || to >= items.length) return
+    move(i, to - i)
+    await tick()
+    chips?.querySelectorAll('button')[to]?.focus()
+  }
+
   const problem = $derived.by(() => {
-    const found = form.problems.find((each) => each.at === at)
+    const found = form.problems.find(
+      (each) => each.at === at || (words && each.at.startsWith(`${at}[`)),
+    )
     if (!found) return undefined
     const { reason, detail } = found
     if (reason === 'pattern') return detail ?? t('problem_pattern')
@@ -107,6 +154,10 @@
         resolve(address)
       }
     })
+  async function pick() {
+    const address = await choose()
+    if (address) onchange(address)
+  }
 
   const target = $derived(
     field.type === 'reference'
@@ -142,10 +193,10 @@
   const choices = $derived.by(() => {
     if (field.type === 'select')
       return choicesOf(field).map(({ label, value: own }, i) => ({ value: String(i), label, own }))
-    const words = query.trim().toLowerCase()
+    const asked = query.trim().toLowerCase()
     return linked
       .map(({ label, own }) => ({ value: own, label, own }))
-      .filter(({ label, own }) => own === value || label.toLowerCase().includes(words))
+      .filter(({ label, own }) => own === value || label.toLowerCase().includes(asked))
   })
   const chosen = $derived(choices.find(({ own }) => own === value)?.value ?? '')
 </script>
@@ -159,8 +210,133 @@
   {#if field.required}<span class="note">{t('required')}</span>{/if}
 {/snippet}
 
+{#snippet richText()}
+  {#await import('./RichText.svelte')}
+    <p class="note">{t('opening')}</p>
+  {:then { default: RichText }}
+    <RichText
+      {form}
+      value={text}
+      label={field.label}
+      attributes={{
+        id: `${uid}-input`,
+        ...(described ? { 'aria-describedby': described } : {}),
+      }}
+      choose={media && choose}
+      upload={media && ((file) => site.upload(media, form, file))}
+      {places}
+      {onchange}
+    />
+  {:catch error}
+    <p class="failure">{t('failed', { error: String(error) })}</p>
+  {/await}
+{/snippet}
+
 {#if field.hidden}
   <!-- the site's own -->
+{:else if as === 'title'}
+  <div data-at={at}>
+    <textarea
+      class="title"
+      rows="1"
+      aria-label={field.label}
+      placeholder={field.label}
+      {...common}
+      value={text}
+      onkeydown={(event) => {
+        if (event.key !== 'Enter' || event.isComposing) return
+        event.preventDefault()
+        document.querySelector<HTMLElement>('[data-content-entry] .ProseMirror')?.focus()
+      }}
+      oninput={(event) => onchange(event.currentTarget.value.replace(/\s*\n\s*/g, ' '))}></textarea>
+    {@render about()}
+  </div>
+{:else if as === 'cover'}
+  <div class="cover" data-at={at}>
+    {#if text}
+      <figure>
+        {#await site.picture(text, form.files) then address}
+          {#if address}<img src={address} alt="" />{:else}<output><bdi>{text}</bdi></output>{/if}
+        {/await}
+        <div class="over">
+          {#if media}
+            <button type="button" class="button" onclick={() => void pick()} data-content-cover
+              >{t('changePicture')}</button
+            >
+          {/if}
+          <button type="button" class="button" onclick={() => onchange('')}
+            >{t('removeItem')}</button
+          >
+        </div>
+      </figure>
+    {:else if media}
+      <button
+        type="button"
+        class="nocover"
+        aria-describedby={described}
+        onclick={() => void pick()}
+        data-content-cover
+        ><Icon icon={ImagePlus} size={20} strokeWidth={1.75} />{t('addCover')}</button
+      >
+    {/if}
+    {@render about()}
+  </div>
+{:else if as === 'alt'}
+  <div data-at={at}>
+    <input
+      class="alt"
+      type="text"
+      aria-label={field.label}
+      placeholder={t('describePicture')}
+      {...common}
+      value={text}
+      oninput={(event) => onchange(event.currentTarget.value)}
+    />
+    {@render about()}
+  </div>
+{:else if as === 'text'}
+  <div data-at={at}>
+    {@render richText()}
+    {@render about()}
+  </div>
+{:else if words}
+  <div class="field" data-at={at}>
+    <label for="{uid}-input">{@render name()}</label>
+    <div class="chips" bind:this={chips}>
+      {#each items as item, i (i)}
+        <span data-at="{at}[{i}]"
+          ><bdi>{item}</bdi><button
+            type="button"
+            aria-label={t('removeWord', { word: String(item) })}
+            title={t('removeWordHint')}
+            aria-keyshortcuts="ArrowLeft ArrowRight"
+            onkeydown={(event) => void moveWord(event, i)}
+            onclick={() => {
+              onchange(items.filter((_, k) => k !== i))
+              chips?.querySelector('input')?.focus()
+            }}><Icon icon={X} size={13} /></button
+          ></span
+        >
+      {/each}
+      <input
+        id="{uid}-input"
+        {...common}
+        type="text"
+        placeholder={t('addWord')}
+        bind:value={word}
+        onblur={addWord}
+        onkeydown={(event) => {
+          if (event.isComposing) return
+          if (event.key === 'Enter' || event.key === ',') {
+            event.preventDefault()
+            addWord()
+          } else if (event.key === 'Backspace' && !word && items.length)
+            onchange(items.slice(0, -1))
+        }}
+      />
+    </div>
+    {@render about()}
+  </div>
 {:else if field.list && !locked}
   <fieldset data-at={at} tabindex="-1">
     <legend>{@render name()}</legend>
@@ -295,8 +471,7 @@
             aria-describedby={described}
             type="button"
             class="button"
-            onclick={() => void choose().then((address) => address && onchange(address))}
-            >{t('choose')}</button
+            onclick={() => void pick()}>{t('choose')}</button
           >
           <button
             type="button"
@@ -314,23 +489,7 @@
         {/if}
       </div>
     {:else if field.type === 'rich-text'}
-      {#await import('./RichText.svelte')}
-        <p class="note">{t('opening')}</p>
-      {:then { default: RichText }}
-        <RichText
-          {form}
-          value={text}
-          label={field.label}
-          attributes={{
-            id: `${uid}-input`,
-            ...(described ? { 'aria-describedby': described } : {}),
-          }}
-          choose={media && choose}
-          {onchange}
-        />
-      {:catch error}
-        <p class="failure">{t('failed', { error: String(error) })}</p>
-      {/await}
+      {@render richText()}
     {:else if field.type === 'text' || field.type === 'code'}
       <textarea
         id="{uid}-input"
@@ -367,7 +526,7 @@
     class="gladoffice-dialog"
     aria-label={media.label}
   >
-    <Library {site} {media} {form} onpick={picked} />
+    <Pictures {site} {media} {form} onpick={picked} />
     <div class="gladoffice-dialog-actions">
       <button type="button" onclick={() => picked?.()}>{t('cancel')}</button>
     </div>
@@ -376,9 +535,132 @@
 
 <style>
   dialog {
-    width: min(760px, calc(100vw - 32px));
+    width: min(860px, calc(100vw - 32px));
     max-height: calc(100dvh - 32px);
     overflow: auto;
+  }
+  .title {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: none;
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    line-height: 1.12;
+    resize: none;
+  }
+  .title:focus {
+    outline: none;
+  }
+  .cover {
+    margin-top: 28px;
+  }
+  figure {
+    position: relative;
+    margin: 0;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+  }
+  figure output {
+    display: block;
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--surface-subtle);
+  }
+  .over {
+    position: absolute;
+    top: var(--space-4);
+    display: flex;
+    gap: var(--space-3);
+    inset-inline-end: var(--space-4);
+  }
+  .alt {
+    width: 100%;
+    margin-top: var(--space-3);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+  .nocover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    width: 100%;
+    height: 96px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: none;
+    color: var(--text-secondary);
+  }
+  .nocover:hover {
+    background: var(--hover);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 4px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .chips span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding-inline-start: 9px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-hover-strong);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .chips button {
+    display: grid;
+    width: 24px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    place-items: center;
+  }
+  .chips input[type='text'] {
+    flex: 1;
+    width: 0;
+    min-width: 72px;
+    min-height: 26px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+  }
+  @media (max-width: 760px) {
+    .title {
+      font-size: 32px;
+    }
+    .cover {
+      margin-top: 20px;
+    }
+    .chips span,
+    .chips button {
+      min-height: 36px;
+      min-width: 36px;
+    }
   }
   fieldset {
     display: flex;

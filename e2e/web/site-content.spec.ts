@@ -45,7 +45,7 @@ async function open(page: Page) {
   })
   await page.goto('/#/content?repository=ada/bakery')
   await page.locator('[data-publish-token]').fill(GITHUB_TOKEN)
-  await page.locator('[data-content-open] button').click()
+  await page.locator('[data-content-connect]').click()
   await expect(page.locator('[data-content-list]')).toBeVisible()
   return github.github
 }
@@ -57,8 +57,8 @@ const state = (page: Page) => page.locator('[data-content-state]')
 test('an article is written with a picture and saved as one commit', async ({ page }) => {
   const github = await open(page)
   await page.locator('[data-content-new]').click()
-  await page.locator('[data-at="title"] input').fill('Fresh bread')
-  await page.locator('[data-at="image"] button').first().click()
+  await page.locator('[data-at="title"] textarea').fill('Fresh bread')
+  await page.locator('[data-content-cover]').click()
   const chooser = page.waitForEvent('filechooser')
   await page.locator('dialog [data-content-upload]').click()
   const buffer = Buffer.from(
@@ -82,7 +82,7 @@ test('an article is written with a picture and saved as one commit', async ({ pa
   const commits = github.commits.size
   await page.keyboard.press('ControlOrMeta+s')
   await expect(page).toHaveURL(/fresh-bread/)
-  await expect(state(page)).toHaveText('Saved')
+  await expect(state(page)).toHaveText('Published')
   expect(github.commits.size).toBe(commits + 1)
   const files = github.files()
   const path = Object.keys(files).find((each) => each.includes('fresh-bread'))!
@@ -94,15 +94,15 @@ test('an article is written with a picture and saved as one commit', async ({ pa
 test('the content manager works with the keyboard and at phone width', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 })
   const github = await open(page)
-  const entry = page.locator('[data-content-list] th a')
+  const entry = page.locator('[data-content-row]')
   await entry.focus()
   await page.keyboard.press('Enter')
-  const title = page.locator('[data-at="title"] input')
+  const title = page.locator('[data-at="title"] textarea')
   await expect(title).toHaveValue('One')
   await title.focus()
   await page.keyboard.press('End')
   await page.keyboard.type(' more')
-  await expect(state(page)).toHaveText('Unsaved changes')
+  await expect(state(page)).toHaveText('Changes not published')
   await expect(page.locator('[data-at="body"] .ProseMirror')).toBeVisible()
   const small = await page
     .locator('[data-content] :is(.button, input:not([type="checkbox"]), [role="combobox"]):visible')
@@ -116,10 +116,10 @@ test('the content manager works with the keyboard and at phone width', async ({ 
   await page.evaluate(() => (location.hash = '#/home'))
   await expect(page.locator('[data-content]')).toBeHidden()
   await page.goBack()
-  await expect(page.locator('[data-content-draft]')).toBeVisible()
   await expect(title).toHaveValue('One more')
+  await expect(state(page)).toHaveText('Changes not published')
   await page.locator('[data-content-save]').focus()
   await page.keyboard.press('Enter')
-  await expect(state(page)).toHaveText('Saved')
+  await expect(state(page)).toHaveText('Published')
   expect(github.files()[ONE]).toContain('title: One more')
 })

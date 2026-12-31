@@ -1,4 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts" module>
+  /** where the tools and the switch to the source stand, when not above the text */
+  export interface ToolPlaces {
+    bar: HTMLElement | undefined
+    more: HTMLElement | undefined
+  }
+</script>
+
 <script lang="ts">
   import {
     readRichText,
@@ -18,7 +26,9 @@
     List,
     ListOrdered,
     Quote,
+    Redo2,
     Table,
+    Undo2,
     type IconNode,
   } from 'lucide'
   import { untrack } from 'svelte'
@@ -34,6 +44,8 @@
     label,
     attributes,
     choose,
+    upload,
+    places,
     onchange,
   }: {
     form: EntryForm
@@ -43,8 +55,19 @@
     attributes: Record<string, string>
     /** asks for a picture's address */
     choose: (() => Promise<string | undefined>) | undefined
+    /** the address of a picture that was dropped or pasted */
+    upload: ((file: File) => Promise<string | undefined>) | undefined
+    /** the text is the page itself */
+    places?: ToolPlaces | undefined
     onchange: (value: string) => void
   } = $props()
+
+  /** shows an element elsewhere */
+  const into = (place: HTMLElement | undefined) => (node: HTMLElement) => {
+    if (!place) return
+    place.append(node)
+    return () => node.remove()
+  }
 
   let markdown = $state(false)
   let failed = $state(false)
@@ -98,6 +121,7 @@
           attributes: untrack(() => own),
           source: { type: SOURCE, label: t('keptAsSource') },
           picture: (address) => form.site.picture(address, form.files),
+          ...(upload ? { onfiles: insertFiles } : {}),
           onchange(edited) {
             turn++
             if (!edited) return
@@ -149,24 +173,51 @@
     const src = await choose?.()
     if (src) run().setImage({ src }).run()
   }
+  async function insertFiles(files: File[], at?: number) {
+    for (const file of files) {
+      const src = await upload!(file)
+      if (!src || !editor || editor.isDestroyed) continue
+      if (at === undefined) run().setImage({ src }).run()
+      else {
+        const content = { type: 'image', attrs: { src } }
+        run().insertContentAt(Math.min(at, editor.state.doc.content.size), content).run()
+      }
+    }
+  }
+  const can = (step: 'undo' | 'redo') => {
+    void turn
+    return editor?.can()[step]() ?? false
+  }
 </script>
 
-{#snippet tool(name: string, icon: IconNode, on: boolean | undefined, act: () => unknown)}
+{#snippet tool(
+  name: string,
+  icon: IconNode,
+  on: boolean | undefined,
+  act: () => unknown,
+  off = false,
+)}
   <button
     type="button"
-    class="button"
+    class="button quiet"
     aria-label={name}
     title={name}
     aria-pressed={on}
-    disabled={!editor}
+    disabled={!editor || off}
     onclick={act}
   >
-    <Icon {icon} size={16} />
+    <Icon {icon} size={18} />
   </button>
 {/snippet}
 
-<div class="rich">
-  <div class="bar" role="group" aria-label={t('formatting')}>
+<div class="rich" class:page={places}>
+  <div
+    class="bar"
+    class:loose={places}
+    role="group"
+    aria-label={t('formatting')}
+    {@attach into(places?.bar)}
+  >
     {#if !markdown}
       <Select
         label={t('paragraphStyle')}
@@ -194,8 +245,10 @@
         run().insertTable({ rows: 3, cols: 3 }).run(),
       )}
       {#if choose}{@render tool(t('picture'), Image, undefined, picture)}{/if}
+      {@render tool(t('undo'), Undo2, undefined, () => run().undo().run(), !can('undo'))}
+      {@render tool(t('redo'), Redo2, undefined, () => run().redo().run(), !can('redo'))}
     {/if}
-    <label class="switch">
+    <label class="switch" data-content-markdown {@attach into(places?.more)}>
       <input
         type="checkbox"
         role="switch"
@@ -207,7 +260,7 @@
           markdown = checked
         }}
       />
-      {t('markdown')}
+      {t(places ? 'asMarkdown' : 'markdown')}
     </label>
   </div>
   {#if markdown}
@@ -234,16 +287,62 @@
     padding: var(--space-2);
     border-bottom: 1px solid var(--border);
   }
+  .bar.loose {
+    padding: 0;
+    border: 0;
+  }
   .bar .button {
-    min-width: 32px;
-    padding: 0 var(--space-2);
+    width: 34px;
+    padding: 0;
+  }
+  .bar > :global(button[role='combobox']) {
+    flex: none;
+    width: 124px;
     border-color: transparent;
   }
   .switch {
     display: flex;
     align-items: center;
     gap: var(--space-2);
+  }
+  .bar .switch {
     margin-inline-start: auto;
+  }
+  /* on a page the text has no frame: it is the page */
+  .page {
+    margin-top: 28px;
+    border: 0;
+  }
+  .page .text :global(.ProseMirror) {
+    min-height: 240px;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  .page .text :global(.ProseMirror:focus-visible) {
+    outline: none;
+  }
+  .page .text :global(:is(h1, h2, h3, h4)) {
+    margin: 1.7em 0 0.5em;
+    font-size: 26px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .page .text :global(:is(h3, h4)) {
+    font-size: 21px;
+  }
+  @media (max-width: 760px) {
+    .page {
+      margin-top: 20px;
+    }
+    .page .text :global(.ProseMirror) {
+      font-size: 17px;
+    }
+    .bar .button {
+      width: 44px;
+      flex: none;
+    }
   }
   textarea {
     display: block;

@@ -1,154 +1,410 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
+  import type { Collection } from '@gladoffice/site-content/config'
+  import { dateFormat, readDate } from '@gladoffice/site-content/entry'
+  import {
+    entriesIn,
+    localeOf,
+    newEntryPath,
+    pathInLocale,
+    primaryField,
+    shownValue,
+  } from '@gladoffice/site-content/files'
+  import {
+    columnsOf,
+    listedFile,
+    rowsOf,
+    searchRows,
+    sortRows,
+    type Row,
+  } from '@gladoffice/site-content/list'
+  import { isArticles, placesOf } from '@gladoffice/site-content/places'
+  import { inView } from '@gladoffice/ui/in-view'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
-  import { Ellipsis, Image, Plus, Rows3, Search, Table2 } from 'lucide'
-
-  type State = 'live' | 'draft' | 'changed' | 'new'
+  import { Ellipsis, Plus, Rows3, Search, Table2 } from 'lucide'
+  import { untrack } from 'svelte'
+  import { currentLang } from '../i18n/runtime.svelte'
+  import { askConfirm, askText } from '../lib/dialogs.svelte'
+  import { notify } from '../lib/notices.svelte'
+  import { addressOf, sayFailure, type Site } from './site.svelte'
+  import { stateNames, t, type EntryState } from './strings'
+  import Thumbnail from './Thumbnail.svelte'
 
   /** The articles of a collection, as comfortable rows or as a table (docs/spec/site-content.md, 1, B) */
-  let {
-    label,
-    articles = true,
-    rows,
-    reading = 0,
-    table = false,
-  }: {
-    label: string
-    /** what the collection holds is called an article; else the texts name nothing */
-    articles?: boolean
-    rows: {
-      title: string
-      picture?: string
-      date: string
-      sort?: string
-      languages?: string[]
-      state: State
-    }[]
-    /** rows whose text is not here yet */
-    reading?: number
-    table?: boolean
-  } = $props()
+  let { site, collection }: { site: Site; collection: Collection } = $props()
 
-  const said: Record<State, string> = {
-    live: 'Published',
-    draft: 'Draft',
-    changed: 'Changes not published',
-    new: 'Only on this device',
+  const TABLE = 'gladoffice.content.table'
+  let dense = $state(readLocalPref(TABLE) === 'true')
+  let width = $state(1000)
+  const table = $derived(dense && width > 760)
+  function show(asTable: boolean) {
+    dense = asTable
+    writeLocalPref(TABLE, String(asTable))
   }
-  let shown = $state<'all' | 'live' | 'draft' | 'changed'>('all')
-  const kept = $derived(
-    shown === 'all'
-      ? rows
-      : rows.filter(({ state }) => state === shown || (shown === 'changed' && state === 'new')),
+
+  let query = $state('')
+  let only = $state<'all' | 'live' | 'draft' | 'changed'>('all')
+  let by = $state(untrack(() => collection.view.by))
+  let descending = $state(untrack(() => collection.view.descending))
+
+  const places = $derived(placesOf(collection))
+  const articles = $derived(isArticles(collection))
+  const columns = $derived(columnsOf(collection).filter((path) => path !== places.draft?.name))
+  const entries = $derived(entriesIn(collection, site.content.paths()))
+  const files = $derived(entries.map((entry) => listedFile(collection, entry)))
+  const rows = $derived(rowsOf(collection, entries, (path) => site.content.textAt(path)))
+
+  /** new ones that no file has yet */
+  let unsaved = $state.raw<Awaited<ReturnType<Site['unsaved']>>>([])
+  $effect(() => {
+    void site.drafted.size
+    let gone = false
+    void site.leaving
+      .then(() => site.unsaved(collection.name))
+      .then((found) => {
+        if (!gone) unsaved = found.sort((a, b) => b.at - a.at)
+      })
+    return () => (gone = true)
+  })
+
+  interface Shown extends Row {
+    key: string
+    href: string
+    state: EntryState
+    remove?: () => void
+  }
+  const text = (values: unknown, name: string | undefined) => {
+    const value = name && shownValue(values, name, collection)
+    return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''
+  }
+  const fresh = $derived(
+    unsaved.map(({ entry, values, from, draft }): Shown => ({
+      key: entry,
+      path: '',
+      locales: {},
+      values,
+      title: text(values, primaryField(collection)) || t('untitled'),
+      href: address('', { from, draft }),
+      state: 'new',
+      remove: () => site.forget(entry),
+    })),
   )
+  const saved = $derived(
+    rows.map((row, i): Shown => {
+      const draft = shownValue(row.values, places.draft?.name ?? '', collection) === true
+      const changed = ownPaths(row.path).some((path) => site.draftsFor(path).length)
+      const state = draft ? 'draft' : changed ? 'changed' : 'live'
+      return { ...row, key: row.path, href: address(files[i]!), state }
+    }),
+  )
+  const kept = (own: Shown) =>
+    only === 'all' || own.state === only || (only === 'changed' && own.state === 'new')
+  const shown = $derived([
+    ...searchRows(fresh, query, collection).filter(kept),
+    ...sortRows(searchRows(saved, query, collection), collection, by, descending, currentLang())
+      .map((row) => row as Shown)
+      .filter((row) => kept(row) && !coming(row)),
+  ] as Shown[])
+  const read = $derived(files.filter((path) => site.content.textAt(path) !== undefined).length)
+  let reading = $state(true)
+  const coming = (row: Row) =>
+    reading && site.content.textAt(listedFile(collection, row)) === undefined
+  const bones = $derived(reading ? Math.min(files.length - read, 8) : 0)
+  /** rows that are drawn; more as the end comes near */
+  let drawn = $state(200)
+  $effect(() => {
+    site
+      .refresh()
+      .then(() => site.load(files))
+      .catch(sayFailure)
+      .finally(() => {
+        reading = false
+        // only now the rows have their order: one that moves loses the focus
+        setTimeout(toLeft)
+      })
+  })
+  let element = $state<HTMLElement>()
+  /** from the heading back to the row that was left, unless the person is elsewhere already */
+  function toLeft() {
+    const { left } = site
+    site.left = undefined
+    if (!left || !document.activeElement?.matches('h1, body')) return
+    const links = [...(element?.querySelectorAll<HTMLElement>('[data-content-row]') ?? [])]
+    links.find((each) => each.getAttribute('href') === address(left))?.focus()
+  }
+
+  function address(entry: string, more: { from?: string | undefined; draft?: string } = {}) {
+    return addressOf({ ...site.place, at: collection.name, entry, ...more })
+  }
+  const label = (path: string) => collection.fields.find(({ name }) => name === path)?.label || path
+  /** its file in each language, there or not: a draft may be the first of one */
+  function ownPaths(path: string): string[] {
+    return collection.locales?.place
+      ? collection.locales.codes.map(({ code }) => pathInLocale(path, code, collection))
+      : [path]
+  }
+  const languages = ({ locales }: Row) =>
+    (collection.locales?.codes ?? []).filter(({ code }) => locales[code]).map((each) => each.label)
+
+  function cell(row: Row, path: string): string {
+    const value = shownValue(row.values, path, collection)
+    const field = collection.fields.find(({ name }) => name === path)
+    const format = field?.type === 'date' ? dateFormat(field) : undefined
+    const iso = format && typeof value === 'string' ? readDate(value, format) : undefined
+    if (iso)
+      return new Intl.DateTimeFormat(currentLang(), {
+        dateStyle: 'medium',
+        timeZone: 'UTC',
+      }).format(new Date(`${iso}Z`))
+    if (typeof value === 'boolean') return t(value ? 'yes' : 'no')
+    if (Array.isArray(value)) return value.filter((each) => typeof each !== 'object').join(', ')
+    return typeof value === 'object' ? '' : String(value ?? '')
+  }
+
+  function sort(column: string | undefined) {
+    descending = by === column && !descending
+    by = column
+  }
+  const order = $derived(
+    by === undefined ? 'title' : by === places.date?.name ? (descending ? 'new' : 'old') : 'own',
+  )
+  function setOrder(value: string) {
+    by = value === 'title' ? undefined : places.date?.name
+    descending = value === 'new'
+  }
+
+  async function remove(row: Row) {
+    const message = t('removeAsk', { title: row.title })
+    if (!(await askConfirm({ message, confirm: t('removeConfirm') }))) return
+    const own = Object.values(row.locales)
+    try {
+      await site.save(
+        (own.length ? own : [row.path]).map((path) => ({ path, base: site.content.shaOf(path) })),
+        `Delete ${row.path}`,
+      )
+      for (const draft of ownPaths(row.path).flatMap((path) => site.draftsFor(path)))
+        site.forget(draft)
+      notify(() => t('removed', { title: row.title }), false)
+    } catch (error) {
+      sayFailure(error)
+    }
+  }
+
+  async function rename(row: Row) {
+    const [folder, file] = [
+      row.path.slice(0, row.path.lastIndexOf('/') + 1),
+      row.path.split('/').pop()!,
+    ]
+    const stem = file.replace(/\.[^.]*$/, '')
+    const name = await askText({
+      title: t('renameTitle'),
+      label: t('fileName'),
+      value: stem,
+      confirm: t('renameConfirm'),
+    })
+    if (!name?.trim() || name === stem) return
+    try {
+      const paths = site.content.paths()
+      const made = localeOf(newEntryPath(collection, row.values, '', paths, name), collection).path
+      const to = folder + made.split('/').pop()!
+      const moves = Object.entries(row.locales).map(([code, path]) => [
+        path,
+        pathInLocale(to, code, collection),
+      ])
+      if (!moves.length) moves.push([row.path, to])
+      const changes = moves.map(async ([from, into]) => {
+        const was = (await site.content.read(from!))!
+        return [
+          { path: from!, base: was.sha },
+          { path: into!, content: was.text },
+        ]
+      })
+      await site.save((await Promise.all(changes)).flat(), `Rename ${row.path} to ${to}`)
+      const now = ownPaths(to)
+      for (const [i, from] of ownPaths(row.path).entries()) await site.rename(from, now[i]!)
+    } catch (error) {
+      sayFailure(error)
+    }
+  }
+
+  const newOne = (from?: string) => address('', { from, draft: crypto.randomUUID() })
+  function actions(row: Shown) {
+    const file = listedFile(collection, row)
+    const { may } = collection
+    const go = { label: t('open'), run: () => (location.hash = row.href) }
+    if (row.remove) return [go, { label: t('discardDraft'), run: row.remove }]
+    return [
+      go,
+      ...(may.create ? [{ label: t('duplicate'), run: () => (location.hash = newOne(file)) }] : []),
+      ...(may.rename ? [{ label: t('rename'), run: () => void rename(row) }] : []),
+      ...(may.delete
+        ? [
+            {
+              label: t('remove'),
+              run: () => void remove(row),
+              attrs: { 'data-content-delete': '' },
+            },
+          ]
+        : []),
+      {
+        label: t('onGithub'),
+        run: () => void open(site.onGithub(file), '_blank', 'noopener'),
+      },
+    ]
+  }
 </script>
 
-{#snippet state(own: State)}
-  <span class="state {own}">{said[own]}</span>
+<svelte:window bind:innerWidth={width} />
+
+{#snippet head(column: string | undefined, name: string)}
+  <th scope="col" aria-sort={by === column ? (descending ? 'descending' : 'ascending') : undefined}>
+    <button type="button" onclick={() => sort(column)}
+      >{name}<span aria-hidden="true">{by === column ? (descending ? ' ↓' : ' ↑') : ''}</span
+      ></button
+    >
+  </th>
 {/snippet}
-{#snippet menu(title: string)}
-  <button type="button" class="button quiet icon" aria-label="Actions for {title}"
-    ><Icon icon={Ellipsis} size={18} /></button
-  >
+{#snippet link(row: Shown)}
+  <a href={row.href} data-content-row><bdi>{row.title}</bdi></a>
+{/snippet}
+{#snippet state(own: EntryState)}
+  <span class="state {own}" data-content-row-state={own}>{t(stateNames[own])}</span>
+{/snippet}
+{#snippet menu(row: Shown)}
+  <MenuButton
+    label={t('actionsFor', { title: row.title })}
+    icon={Ellipsis}
+    className="button quiet icon"
+    items={actions(row)}
+  />
 {/snippet}
 
-<div class="list" class:dense={table}>
+<div class="list" bind:this={element}>
   <header>
-    <h1 tabindex="-1">{label}</h1>
-    <a class="button primary" href="#new" data-content-new
-      ><Icon icon={Plus} size={18} />{articles ? 'New article' : 'Add'}</a
-    >
+    <h1 tabindex="-1">{collection.label}</h1>
+    {#if collection.may.create}
+      <a class="button primary" href={newOne()} data-content-new
+        ><Icon icon={Plus} size={18} />{t(articles ? 'newArticle' : 'add')}</a
+      >
+    {/if}
   </header>
 
-  {#if rows.length || reading}
+  {#if entries.length || fresh.length}
     <div class="tools">
       <label class="search">
         <Icon icon={Search} size={17} />
-        <input type="search" placeholder="Search" aria-label="Search" />
+        <input
+          type="search"
+          bind:value={query}
+          placeholder={t('search')}
+          aria-label={t('search')}
+        />
       </label>
       <Select
-        label="Show"
-        value={shown}
+        label={t('show')}
+        value={only}
         options={[
-          { value: 'all', label: 'All articles' },
-          { value: 'live', label: 'Published' },
-          { value: 'draft', label: 'Drafts' },
-          { value: 'changed', label: 'Changes not published' },
+          { value: 'all', label: t(articles ? 'allArticles' : 'all') },
+          { value: 'live', label: t('published') },
+          ...(places.draft ? [{ value: 'draft', label: t('drafts') }] : []),
+          { value: 'changed', label: t('changed') },
         ]}
-        onchange={(event) => (shown = event.currentTarget.value as typeof shown)}
+        onchange={(event) => (only = event.currentTarget.value as typeof only)}
       />
       <Select
-        label="Order"
-        value="new"
+        label={t('order')}
+        value={order}
         options={[
-          { value: 'new', label: 'Newest first' },
-          { value: 'old', label: 'Oldest first' },
-          { value: 'title', label: 'By title' },
+          ...(places.date
+            ? [
+                { value: 'new', label: t('newestFirst') },
+                { value: 'old', label: t('oldestFirst') },
+              ]
+            : []),
+          { value: 'title', label: t('byTitle') },
+          ...(order === 'own' ? [{ value: 'own', label: label(by!) }] : []),
         ]}
+        onchange={(event) => setOrder(event.currentTarget.value)}
       />
-      <div class="as" role="group" aria-label="View">
-        <button type="button" class="button quiet icon" aria-label="Rows" aria-pressed={!table}
-          ><Icon icon={Rows3} size={18} /></button
+      <div class="as" role="group" aria-label={t('viewAs')}>
+        <button
+          type="button"
+          class="button quiet icon"
+          aria-label={t('asRows')}
+          title={t('asRows')}
+          aria-pressed={!dense}
+          onclick={() => show(false)}><Icon icon={Rows3} size={18} /></button
         >
-        <button type="button" class="button quiet icon" aria-label="Table" aria-pressed={table}
-          ><Icon icon={Table2} size={18} /></button
+        <button
+          type="button"
+          class="button quiet icon"
+          aria-label={t('asTable')}
+          title={t('asTable')}
+          aria-pressed={dense}
+          data-content-as-table
+          onclick={() => show(true)}><Icon icon={Table2} size={18} /></button
         >
       </div>
     </div>
   {/if}
+  {#if reading && read < files.length}
+    <p class="visually-hidden" role="status">{t('reading', { done: read, total: files.length })}</p>
+  {/if}
 
-  {#if table}
+  {#if table && shown.length}
     <table data-content-list>
       <thead>
         <tr>
-          <th scope="col">Title</th>
-          <th scope="col" aria-sort="descending">Date <span aria-hidden="true">↓</span></th>
-          <th scope="col">Category</th>
-          <th scope="col">Languages</th>
-          <th scope="col">State</th>
+          {@render head(undefined, t('entryTitle'))}
+          {#each columns as column (column)}{@render head(column, label(column))}{/each}
+          {#if collection.locales?.place}<th scope="col">{t('languages')}</th>{/if}
+          <th scope="col">{t('state')}</th>
           <td></td>
         </tr>
       </thead>
       <tbody>
-        {#each kept as row (row.title)}
+        {#each shown.slice(0, drawn) as row (row.key)}
           <tr>
-            <th scope="row"><a href="#one"><bdi>{row.title}</bdi></a></th>
-            <td>{row.date}</td>
-            <td>{row.sort}</td>
-            <td>{row.languages?.join(', ')}</td>
+            <th scope="row">{@render link(row)}</th>
+            {#each columns as column (column)}<td
+                data-date={collection.fields.find(({ name }) => name === column)?.type === 'date' ||
+                  undefined}>{cell(row, column)}</td
+              >{/each}
+            {#if collection.locales?.place}<td>{languages(row).join(', ')}</td>{/if}
             <td>{@render state(row.state)}</td>
-            <td>{@render menu(row.title)}</td>
+            <td>{@render menu(row)}</td>
           </tr>
         {/each}
       </tbody>
     </table>
-  {:else if kept.length || reading}
-    <ul data-content-list aria-busy={reading > 0}>
-      {#each kept as row (row.title)}
+  {:else if shown.length || bones}
+    <ul data-content-list aria-busy={bones > 0}>
+      {#each shown.slice(0, drawn) as row (row.key)}
+        {@const said = languages(row).join(', ')}
         <li>
-          <span class="picture">
-            {#if row.picture}<img src={row.picture} alt="" />{:else}<Icon
-                icon={Image}
-                size={20}
-                strokeWidth={1.5}
-              />{/if}
-          </span>
+          {#if places.cover}
+            <span class="picture"
+              ><Thumbnail {site} address={text(row.values, places.cover.name) || undefined} /></span
+            >
+          {/if}
           <div class="what">
-            <a href="#one"><bdi>{row.title}</bdi></a>
+            {@render link(row)}
             <span class="note"
-              ><bdi>{row.date}</bdi>{#if row.languages}<span class="languages"
-                  >{row.languages.join(', ')}</span
+              >{#if places.date}<bdi>{cell(row, places.date.name)}</bdi>{/if}{#if said}<span
+                  class="languages">{said}</span
                 >{/if}</span
             >
           </div>
           {@render state(row.state)}
-          {@render menu(row.title)}
+          {@render menu(row)}
         </li>
       {/each}
-      {#each { length: reading } as _, i (i)}
+      {#each { length: bones } as _, i (i)}
         <li class="coming" aria-hidden="true">
-          <span class="picture"></span>
+          {#if places.cover}<span class="picture"></span>{/if}
           <div class="what">
             <span class="bone" style:width="{58 - ((i * 13) % 30)}%"></span>
             <span class="bone small"></span>
@@ -156,17 +412,26 @@
         </li>
       {/each}
     </ul>
-  {:else if rows.length}
-    <p class="none">Nothing found. <button type="button" class="button">Show all</button></p>
+  {:else if entries.length || fresh.length}
+    <p>
+      {t('nothingFound')}
+      <button
+        type="button"
+        class="button"
+        onclick={() => {
+          query = ''
+          only = 'all'
+        }}>{t('showAll')}</button
+      >
+    </p>
   {:else}
     <div class="first">
-      <h2>{articles ? 'Write your first article' : 'Nothing here yet'}</h2>
-      <p>
-        {articles
-          ? 'A title and a few sentences are enough. You can keep it as a draft until it is ready.'
-          : 'Add the first one. You can keep it as a draft until it is ready.'}
-      </p>
+      <h2>{t(articles ? 'firstArticle' : 'nothingYet')}</h2>
+      {#if collection.may.create}<p>{t(articles ? 'firstArticleAbout' : 'nothingYetAbout')}</p>{/if}
     </div>
+  {/if}
+  {#if drawn < shown.length}
+    <div {@attach inView(() => (drawn += 200), { rootMargin: '400px', repeat: true })}></div>
   {/if}
 </div>
 
@@ -216,20 +481,12 @@
     background: var(--hover);
   }
   .picture {
-    display: grid;
     flex: none;
     width: 104px;
     height: 70px;
     overflow: hidden;
     border-radius: var(--radius-md);
     background: var(--surface-subtle);
-    color: var(--icon-muted);
-    place-items: center;
-  }
-  .picture img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
   .what {
     display: flex;
@@ -260,9 +517,6 @@
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
-  li .button {
-    position: relative;
-  }
   .languages {
     margin-inline-start: var(--space-5);
   }
@@ -285,13 +539,20 @@
     padding: 6px var(--space-4) 6px 0;
     border-bottom: 1px solid var(--border);
     text-align: start;
+    overflow-wrap: anywhere;
   }
-  thead th {
+  thead th,
+  thead button {
     color: var(--text-secondary);
     font-size: 13px;
     font-weight: 500;
   }
-  thead [aria-sort] {
+  thead button {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  thead [aria-sort] button {
     color: var(--text);
   }
   tbody th {
@@ -310,6 +571,9 @@
   td:last-child {
     width: 1px;
     padding-inline-end: 0;
+  }
+  [data-date] {
+    white-space: nowrap;
   }
   .first {
     max-width: 46ch;
@@ -340,7 +604,7 @@
     }
     li {
       display: grid;
-      grid-template-columns: 84px 1fr auto;
+      grid-template-columns: auto 1fr auto;
       gap: 2px 14px;
       align-items: start;
       padding-block: var(--space-4);
@@ -350,10 +614,11 @@
       width: 84px;
       height: 63px;
     }
-    li > .state {
+    li > .state,
+    .what {
       grid-column: 2;
     }
-    li .button {
+    li > :global(.gladoffice-menu-button) {
       grid-area: 1 / 3 / 3;
       margin-inline-end: -10px;
     }
