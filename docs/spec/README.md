@@ -24,6 +24,7 @@ to links to it. For people who take GladOffice or a part of it and change it: [F
 | [desktop-electron.md](desktop-electron.md)     | How the desktop app is built: main process, security model, native addon, screen sharing                          |
 | [desktop-ci.md](desktop-ci.md)                 | The desktop checks in CI                                                                                          |
 | [phone-remote.md](phone-remote.md)             | A phone as the remote of a slide show (desktop app)                                                               |
+| [publish-site.md](publish-site.md)             | A website published to the user's own Cloudflare account (desktop app, CLI) or GitHub repository                  |
 | [native-compute.md](native-compute.md)         | What the desktop app runs natively instead of in WebAssembly                                                      |
 | [generated-pictures.md](generated-pictures.md) | Generate a picture and Generative fill by the user's own AI provider: endpoints, CORS, what is stored             |
 | [version-history.md](version-history.md)       | Local version history: a version per save, retention, the dialog, Preview, Restore, Compare                       |
@@ -421,6 +422,7 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 - [Desktop file access and launch files](desktop-file-access.md)
 - [Desktop network access](desktop-network.md)
 - [Phone remote for a slide show](phone-remote.md) (desktop app)
+- [Publish a website](publish-site.md) to Cloudflare or a GitHub repository
 - [Native compute](native-compute.md)
 
 ## Provider retirement

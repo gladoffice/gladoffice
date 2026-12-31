@@ -286,6 +286,8 @@
       {@render dialog(lazyParts.translate, ['translate'])}
     {:else if ui.dialog === 'site-settings'}
       {@render dialog(lazyParts.siteSettings, ['site-settings'])}
+    {:else if ui.dialog === 'publish-site'}
+      {@render dialog(lazyParts.publishSite, ['publish-site'])}
     {/if}
     <LazyPart part={lazyParts.recording} when={!!ui.recording} />
     <LazyPart part={lazyParts.templateLibrary} when={!!ui.templateLibrary} />

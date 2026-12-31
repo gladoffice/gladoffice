@@ -3,6 +3,7 @@
 // title, description, share picture, favicon and language, kept in the .glad and written into
 // the exported site's <head>. Pure: no browser global.
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { cleanPublished, type PublishedSites } from '@gladoffice/platform/site-place'
 
 export interface SiteSettings {
   /** the site's name; absent: the document's name */
@@ -22,6 +23,8 @@ export interface SiteSettings {
   form?: SiteForm
   /** the standard pages that are on (website-app.md, Standard pages); absent: both off */
   standardPages?: StandardPages
+  /** where it was last published, by target (docs/spec/publish-site.md, 4); never a token */
+  publish?: PublishedSites
 }
 
 /** a post's metadata (docs/spec/template-semantics.md, Semantic websites, New fields) */
@@ -89,6 +92,8 @@ export function cleanSite(raw: unknown): SiteSettings | undefined {
     if (sp.lists === true) on.lists = true
     if (on.article || on.lists) out.standardPages = on
   }
+  const publish = cleanPublished(r.publish)
+  if (publish) out.publish = publish
   return Object.keys(out).length ? out : undefined
 }
 

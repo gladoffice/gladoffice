@@ -94,6 +94,11 @@ export const SETS = [
   { en: 'packages/artboard/src/i18n/en.ts', dir: 'packages/artboard/src/i18n/locales' },
   // the built-in sounds' names, by id (sound-effects.md, Names)
   { en: 'packages/artboard/src/sound/locales/en.ts', dir: 'packages/artboard/src/sound/locales' },
+  // the Publish dialog, loaded with it (publish-site.md)
+  {
+    en: 'packages/artboard/src/publish/locales/en.ts',
+    dir: 'packages/artboard/src/publish/locales',
+  },
   {
     en: 'apps/code/src/strings.ts',
     dir: 'apps/code/src/i18n',

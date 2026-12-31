@@ -2092,6 +2092,10 @@ export default {
     '已导出。部分动效停留在结束状态：{elements}',
   'Remotion project (.zip)': 'Remotion项目（.zip）',
   'React code to render with Remotion': '用Remotion渲染的React代码',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': '发布…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    '桌面应用可以将网站直接发布到Cloudflare。',
   'Astro project (.zip)': 'Astro项目(.zip)',
   'Website code to build with Astro': '可用Astro构建的网站代码',
   'Exported. Some motion is left out: {elements}': '已导出。部分动效已略过：{elements}',

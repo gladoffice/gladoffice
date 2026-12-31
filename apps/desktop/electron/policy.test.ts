@@ -13,6 +13,7 @@ import {
   mayLeave,
   ownOrigins,
   permissionAllowed,
+  publishMayReach,
   updaterMayReach,
   updateTrust,
 } from './policy'
@@ -26,6 +27,64 @@ it("only the app's own downloads are saved", () => {
     'data:application/octet-stream,x',
   ])
     expect(isAppDownload(url), url).toBe(false)
+})
+
+it("a publish reaches only Cloudflare's paths for it, while it runs", () => {
+  const api = 'https://api.cloudflare.com/client/v4/accounts'
+  const workers = `${api}/${'a'.repeat(32)}/workers`
+  const own = [
+    `${api}?per_page=50`,
+    `${workers}/subdomain`,
+    `${workers}/scripts`,
+    `${workers}/scripts/my-site`,
+    `${workers}/scripts/my-site/assets-upload-session`,
+    `${workers}/scripts/my-site/subdomain`,
+    `${workers}/assets/upload?base64=true`,
+  ]
+  for (const url of own) {
+    expect(publishMayReach(url, { requesting: true }), url).toBe(true)
+    expect(publishMayReach(url, { requesting: false }), url).toBe(false)
+  }
+  for (const url of [
+    'https://api.cloudflare.com/client/v4/user/tokens',
+    'https://api.cloudflare.com/client/v4/zones',
+    `${workers}/scripts/my-site/secrets`,
+    `${workers}/scripts/../../storage`,
+    `${api}/me/workers/scripts`,
+    'https://dash.cloudflare.com/client/v4/accounts',
+    'http://api.cloudflare.com/client/v4/accounts',
+    'https://api.cloudflare.com.example.com/client/v4/accounts',
+    'not an address',
+  ])
+    expect(publishMayReach(url, { requesting: true }), url).toBe(false)
+})
+
+it("a publish reaches only the repository's own paths at GitHub, while it runs", () => {
+  const repository = 'https://api.github.com/repos/ada/bakery.site'
+  for (const url of [
+    repository,
+    'https://api.github.com/repositories/42',
+    `${repository}/git/ref/heads/a/b`,
+    `${repository}/git/refs/heads/main`,
+    `${repository}/git/commits`,
+    `${repository}/git/trees/${'a'.repeat(40)}?recursive=1`,
+    `${repository}/git/blobs`,
+    `${repository}/contents/web/.gladoffice.json`,
+  ]) {
+    expect(publishMayReach(url, { requesting: true }), url).toBe(true)
+    expect(publishMayReach(url, { requesting: false }), url).toBe(false)
+  }
+  for (const url of [
+    'https://api.github.com/user',
+    'https://api.github.com/user/repos',
+    `${repository}/actions/secrets`,
+    `${repository}/contents/README.md`,
+    `${repository}/git/tags`,
+    `${repository}/git/refs/../../keys`,
+    'https://github.com/repos/ada/bakery',
+    'http://api.github.com/repos/ada/bakery',
+  ])
+    expect(publishMayReach(url, { requesting: true }), url).toBe(false)
 })
 
 describe('links that leave the app', () => {

@@ -31,6 +31,7 @@ import { choose, confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { asksToClose, debuggingSwitch, launchArgv } from './launch'
 import { MenuPaste } from './menu-paste'
+import { Publisher } from './publish'
 import { quickBarLaunch } from './quickbar'
 import { startQuickBar } from './quickbar-window'
 import { desktopCsp, serveApp, serveContent } from './serve'
@@ -44,6 +45,7 @@ import {
   mayLeave,
   ownOrigins,
   permissionAllowed,
+  publishMayReach,
   updaterMayReach,
   updateTrust,
 } from './policy'
@@ -160,6 +162,7 @@ let lastInput = 0
 const embeds = new EmbedPreview()
 const menuPaste = new MenuPaste()
 let agents: ReturnType<typeof guardedCommands> | undefined
+let publisher: Publisher | undefined
 let quickbar: ReturnType<typeof startQuickBar> | undefined
 let share: ScreenShare<Electron.DesktopCapturerSource> | undefined
 // a recent file the quick bar opens waits until the page asks for it (quickbar_recent)
@@ -295,6 +298,7 @@ function createWindow(): void {
   current.on('closed', () => {
     window = null
     endPhone()
+    publisher?.cancel()
     // a hidden quick bar would keep the app running with no window to show
     quickbar?.destroy()
   })
@@ -307,6 +311,8 @@ function createWindow(): void {
     menuPaste.pageLoading()
     addon?.pageLoading()
     agents?.pageLoading()
+    // its progress and its answer would reach no one
+    publisher?.cancel()
     compute.pageLoading()
     endPhone()
     presenter?.close()
@@ -535,6 +541,22 @@ function startUpdates(native: Addon): Updates {
   return started
 }
 
+function startPublisher(native: Addon): Publisher {
+  const network = withoutSpelling(session.fromPartition('publish-site', { cache: false }))
+  const started = new Publisher({
+    addon: native as unknown as ConstructorParameters<typeof Publisher>[0]['addon'],
+    fetch: ((url: string, init?: RequestInit) => network.fetch(url, init)) as typeof fetch,
+    noNetwork: () => !!offline?.noNetwork,
+    confirm: (text) => confirmAgents(dialog, window, text),
+    progress: (sent) => send('publish-progress', sent),
+    language: () => app.getLocale(),
+  })
+  network.webRequest.onBeforeRequest((details, callback) => {
+    callback({ cancel: !publishMayReach(details.url, started) })
+  })
+  return started
+}
+
 function deliver(opened: unknown): void {
   if (opened) send('open-files', opened)
 }
@@ -583,12 +605,14 @@ function serveCommands(
     language: () => app.getLocale(),
     lastInput: () => lastInput,
   }))
+  publisher = startPublisher(native)
   const electron = {
     ...dialogCommands(dialog, native, mainWindow, {
       home: optionalPath('home'),
       refusal: words(app.getLocale())('projectFolder'),
     }),
     ...guarded.commands,
+    ...publisher.commands(),
     ...spelling,
     close_guard_arm: () => guard.arm(),
     // the page is asking about unsaved changes, for as long as the user takes
@@ -618,6 +642,7 @@ function serveCommands(
       if (on) {
         guarded.stopAgents()
         endPhone()
+        publisher?.cancel()
       }
       spellingNetwork(session.defaultSession, !on)
       await offline?.setNoNetwork(on).catch((error: unknown) => {
@@ -633,6 +658,7 @@ function serveCommands(
     clear_app_data: async () => {
       quickbar?.forget()
       recent.waiting = null
+      await publisher?.forgetAll()
       await native.clear_app_data()
       await session.defaultSession.clearStorageData()
       await session.defaultSession.clearCache()

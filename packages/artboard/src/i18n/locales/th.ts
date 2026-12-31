@@ -2134,6 +2134,10 @@ export default {
     'ส่งออกแล้ว การเคลื่อนไหวบางส่วนค้างอยู่ที่สถานะสุดท้าย: {elements}',
   'Remotion project (.zip)': 'โปรเจกต์ Remotion (.zip)',
   'React code to render with Remotion': 'โค้ด React สำหรับเรนเดอร์ด้วย Remotion',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': 'เผยแพร่…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'แอปเดสก์ท็อปสามารถเผยแพร่เว็บไซต์ไปยัง Cloudflare ได้โดยตรง',
   'Astro project (.zip)': 'โปรเจกต์ Astro (.zip)',
   'Website code to build with Astro': 'โค้ดเว็บไซต์สำหรับสร้างด้วย Astro',
   'Exported. Some motion is left out: {elements}':

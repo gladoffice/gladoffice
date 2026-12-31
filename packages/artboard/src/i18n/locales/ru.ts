@@ -2165,6 +2165,10 @@ export default {
     'Экспортировано. Часть движения остаётся в конечном состоянии: {elements}',
   'Remotion project (.zip)': 'Проект Remotion (.zip)',
   'React code to render with Remotion': 'Код React для рендера в Remotion',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': 'Опубликовать…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'Приложение для компьютера может опубликовать сайт прямо в Cloudflare.',
   'Astro project (.zip)': 'Проект Astro (.zip)',
   'Website code to build with Astro': 'Код сайта для сборки с помощью Astro',
   'Exported. Some motion is left out: {elements}':

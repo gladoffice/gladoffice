@@ -2147,6 +2147,10 @@ export default {
     '내보냈습니다. 일부 모션은 마지막 상태로 유지됩니다: {elements}',
   'Remotion project (.zip)': 'Remotion 프로젝트(.zip)',
   'React code to render with Remotion': 'Remotion으로 렌더링할 React 코드',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': '게시…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    '데스크톱 앱에서는 웹사이트를 Cloudflare에 바로 게시할 수 있습니다.',
   'Astro project (.zip)': 'Astro 프로젝트 (.zip)',
   'Website code to build with Astro': 'Astro로 빌드할 수 있는 웹사이트 코드',
   'Exported. Some motion is left out: {elements}':

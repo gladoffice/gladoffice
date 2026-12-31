@@ -2267,6 +2267,10 @@ export const en = {
     'Exported. Some motion stays at its end state: {elements}',
   'Remotion project (.zip)': 'Remotion project (.zip)',
   'React code to render with Remotion': 'React code to render with Remotion',
+  // ── a website published (docs/spec/publish-site.md)
+  'Publish…': 'Publish…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'The desktop app can publish the website straight to Cloudflare.',
   'Astro project (.zip)': 'Astro project (.zip)',
   'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',

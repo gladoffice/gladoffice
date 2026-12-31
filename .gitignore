@@ -167,6 +167,7 @@ packages/templates/.render/
 /packages/ai-web/src/translate-document-locales/zh-TW.ts
 /packages/artboard/src/i18n/locales/zh-TW.ts
 /packages/artboard/src/sound/locales/zh-TW.ts
+/packages/artboard/src/publish/locales/zh-TW.ts
 /packages/artboard/src/fly-through/space/city-names/zh-TW.ts
 /packages/artboard/src/fly-through/space/place-names/zh-TW.ts
 /packages/cutout/src/locales/zh-TW.ts

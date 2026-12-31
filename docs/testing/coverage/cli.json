@@ -281,6 +281,18 @@
       "status": "covered"
     },
     {
+      "id": "cli.publish",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/publish.ts",
+      "tests": [
+        "packages/cli/tests/publish.test.ts › publish puts the design’s website folder on the web and prints the address",
+        "packages/cli/tests/publish.test.ts › a Worker the document did not publish needs --replace",
+        "packages/cli/tests/publish.test.ts › the token comes from the environment only",
+        "packages/cli/tests/publish.test.ts › publish --github commits the website and says what connects it to Cloudflare"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.tts",
       "surface": "command",
       "defined": "packages/cli/src/commands/tts-run.ts",

@@ -365,6 +365,31 @@ export function missingAltWarning(doc: ArtboardDocument) {
   }
 }
 
+/** the design at `input` as the Export dialog's HTML, with what the dialog and the check warn of */
+export async function designHtml(
+  input: string,
+  doc: ArtboardDocument,
+  args: { format: 'folder' | 'single'; exact: boolean },
+  ctx: CommandContext,
+) {
+  // what design check names as dead ends, said where the site is made (website-app.md, Dead ends)
+  doc.pages.forEach((page, i) => {
+    for (const d of pageDeadEnds(doc, page))
+      ctx.warn({ code: d.code, message: `page ${i}: ${d.message}`, suggestion: d.fix })
+  })
+  const noAlt = missingAltWarning(doc)
+  if (noAlt) ctx.warn(noAlt)
+  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
+    input,
+    ctx,
+    'gladofficeExportHtml',
+    args,
+  )
+  warnFonts(ctx, fonts)
+  warnNotEmbedded(ctx, made.missingFonts)
+  return { bytes, fonts }
+}
+
 /** the dialog's HTML: a website or app as its folder in a zip, the rest as one file */
 async function html({ input, output, args, ctx }: ExportCall): Promise<Produced> {
   const raw = flagString(args, 'html-format')
@@ -377,21 +402,12 @@ async function html({ input, output, args, ctx }: ExportCall): Promise<Produced>
   const doc = await openDesign(input)
   const kind = resolveKind(doc)
   const format = raw ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')
-  // what design check names as dead ends, said where the site is made (website-app.md, Dead ends)
-  doc.pages.forEach((page, i) => {
-    for (const d of pageDeadEnds(doc, page))
-      ctx.warn({ code: d.code, message: `page ${i}: ${d.message}`, suggestion: d.fix })
-  })
-  const noAlt = missingAltWarning(doc)
-  if (noAlt) ctx.warn(noAlt)
-  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
+  const { bytes, fonts } = await designHtml(
     input,
-    ctx,
-    'gladofficeExportHtml',
+    doc,
     { format, exact: flagBool(args, 'exact') },
+    ctx,
   )
-  warnFonts(ctx, fonts)
-  warnNotEmbedded(ctx, made.missingFonts)
   let written = output
   if (format === 'folder' && /\.html?$/i.test(output)) {
     written = output.replace(/\.html?$/i, '-html.zip')
@@ -598,6 +614,19 @@ async function subtitles({ input }: ExportCall, to: 'srt' | 'vtt'): Promise<Prod
   return { bytes: new TextEncoder().encode(captionsFile(doc, to)), detail: { format: to, cues } }
 }
 
+/** the Astro project of a website or app, a zip */
+export async function designAstro(input: string, ctx: ExportCall['ctx']) {
+  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
+    input,
+    ctx,
+    'gladofficeExportAstro',
+    { name: basename(input).replace(/\.[^.]+$/, '') },
+  )
+  warnFonts(ctx, fonts)
+  warnNotEmbedded(ctx, made.missingFonts)
+  return { bytes, fonts }
+}
+
 /** a website or app as an Astro project (docs/spec/editors/website-app.md, Export) */
 async function astro(call: ExportCall): Promise<Produced> {
   const { input, ctx } = call
@@ -613,14 +642,7 @@ async function astro(call: ExportCall): Promise<Produced> {
       { reason: 'unsupported', suggestion: 'export it with --to html' },
     )
   const written = dialogName(call, 'zip')
-  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
-    input,
-    ctx,
-    'gladofficeExportAstro',
-    { name: basename(input).replace(/\.[^.]+$/, '') },
-  )
-  warnFonts(ctx, fonts)
-  warnNotEmbedded(ctx, made.missingFonts)
+  const { bytes, fonts } = await designAstro(input, ctx)
   return {
     bytes,
     ...(written !== call.output ? { output: written } : {}),

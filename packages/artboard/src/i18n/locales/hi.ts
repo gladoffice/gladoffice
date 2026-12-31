@@ -2157,6 +2157,10 @@ export default {
     'निर्यात हो गया। कुछ गति अपनी अंतिम स्थिति में रुकी रहती है: {elements}',
   'Remotion project (.zip)': 'Remotion प्रोजेक्ट (.zip)',
   'React code to render with Remotion': 'Remotion से रेंडर करने के लिए React कोड',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': 'प्रकाशित करें…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'डेस्कटॉप ऐप वेबसाइट को सीधे Cloudflare पर प्रकाशित कर सकता है।',
   'Astro project (.zip)': 'Astro प्रोजेक्ट (.zip)',
   'Website code to build with Astro': 'Astro से वेबसाइट बनाने का कोड',
   'Exported. Some motion is left out: {elements}': 'निर्यात हो गया। कुछ गति छोड़ दी गई: {elements}',

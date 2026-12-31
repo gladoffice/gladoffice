@@ -22,6 +22,7 @@ same core crate (docs/spec/mobile.md).
   in `commands.ts`, the permission and navigation policy in `policy.ts`), the addon loader
   (`addon.ts`), the native compute utility process (`compute.ts`, `compute-host.ts`), the phone
   remote's server and page (`phone-remote.ts`, `phone-remote-page.ts`; docs/spec/phone-remote.md),
+  publishing a website to Cloudflare or GitHub (`publish.ts`; docs/spec/publish-site.md),
   offline mode (`offline.ts`, `offline-worker.ts`), the quick bar (`quickbar*.ts`), Presenter
   View's window (`presenter-window.ts`), screen sharing (`screen-share.ts`), spelling (`spell.ts`),
   updates (`updates.ts`) and the guard before AI requests and local agents (`agent-guard.ts`).

@@ -77,6 +77,8 @@ const OWNER_ADDED = [
 const OWNER_NOT_OFFERED: Record<string, number> = {
   // the 14 allowlist candidates of the parity recount (../tmp/parity-recount/GAPS.md)
   '(owner decision, 2026-12-09)': 36,
+  // publishing a website (docs/spec/publish-site.md, 5)
+  '(owner decision, 2026-12-31)': 1,
 }
 
 const DOMAINS = ['docs', 'sheets', 'image', 'slides', 'pdf'] as const

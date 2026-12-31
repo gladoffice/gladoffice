@@ -118,7 +118,11 @@
     "./desktop-agent-host": "./src/desktop-agent-host.ts",
     "./desktop-network": "./src/desktop-network.ts",
     "./desktop-window": "./src/desktop-window.ts",
-    "./phone-remote": "./src/phone-remote.ts"
+    "./phone-remote": "./src/phone-remote.ts",
+    "./github-place": "./src/github-place.ts",
+    "./publish-site": "./src/publish-site.ts",
+    "./site-place": "./src/site-place.ts",
+    "./web-file-type": "./src/web-file-type.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

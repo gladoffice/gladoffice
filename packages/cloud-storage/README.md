@@ -2,14 +2,24 @@
 
 # @gladoffice/cloud-storage
 
-The user's own cloud storage without a page around it (docs/spec/cloud-storage.md): what a
-provider does, and Google Drive.
+The user's own cloud accounts without a page around them: what a storage provider does, and Google
+Drive (docs/spec/cloud-storage.md); a website at Cloudflare or in a GitHub repository
+(docs/spec/publish-site.md).
 
 ## Public API
 
 - `.`: `CloudProvider` (`read`, `newId`, `write`), `CloudFile` (what is kept of a file: never a token),
   `CloudError` with its `reason`.
 - `./google-drive`: `googleDrive({ token, digest, fetch, wait, api })`, Drive v3.
+- `./site`: what the targets of a published website share: `siteFiles(zip)` and `PublishError` with
+  its `reason` (docs/spec/publish-site.md).
+- `./cloudflare-site`: `publishToCloudflare({ files, name, token, account, published, replace, fetch, signal,
+onProgress })` puts a folder of files on the web as a Worker of the user's own Cloudflare account
+  (docs/spec/publish-site.md, 3). The desktop app's main process and
+  `gladoffice publish` call it.
+- `./github-site`: `publishToGithub({ files, site, document, token, replace, sent, fetch, signal,
+onProgress, wait })` commits a website to the user's repository, for Cloudflare to publish
+  (docs/spec/publish-site.md, 7). The page, the desktop app's main process and the CLI call it.
 
 The sign-in, the worker and the questions are the shell's (`apps/web/src/cloud/`); a Drive file as
 a file handle is `packages/platform/src/cloud-handle.ts`.
@@ -18,7 +28,8 @@ a file handle is `packages/platform/src/cloud-handle.ts`.
 
 - `bun run --filter @gladoffice/cloud-storage test` and
   `bun run --filter @gladoffice/cloud-storage typecheck`. `tests/fake-drive.ts` is a Drive of our
-  own on 127.0.0.1; no test reaches Google.
+  own on 127.0.0.1 and `tests/fake-cloudflare.ts` and `tests/fake-github.ts` Cloudflare's and GitHub's API as a `fetch`; no test reaches
+  either.
 
 ## Rules
 

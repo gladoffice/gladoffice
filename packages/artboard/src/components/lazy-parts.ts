@@ -25,6 +25,7 @@ export const lazyParts = {
   backgroundMusic: lazyPart(() => import('./dialogs/BackgroundMusicDialog.svelte')),
   documentProperties: lazyPart(() => import('./dialogs/DocumentPropertiesDialog.svelte')),
   siteSettings: lazyPart(() => import('./dialogs/SiteSettingsDialog.svelte')),
+  publishSite: lazyPart(() => import('./dialogs/PublishSiteDialog.svelte')),
   recording: lazyPart(() => import('./dialogs/RecordingBar.svelte')),
   resize: lazyPart(() => import('./dialogs/ResizeDialog.svelte')),
   foldPreview: lazyPart(() => import('./dialogs/FoldPreview.svelte')),

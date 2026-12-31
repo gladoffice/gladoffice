@@ -41,6 +41,28 @@ describe('website settings', () => {
       }),
     ).toEqual({ title: 'Corner Bakery', description: 'x'.repeat(300), favicon: ICO, lang: 'pt-BR' })
     expect(cleanSite({ title: ' ', lang: 'not a tag' })).toBeUndefined()
+    const publish = { account: 'a'.repeat(32), name: 'bakery' }
+    const address = 'https://bakery.home.workers.dev'
+    expect(cleanSite({ publish: { cloudflare: { ...publish, address, token: 'x' } } })).toEqual({
+      publish: { cloudflare: { ...publish, address } },
+    })
+    expect(cleanSite({ publish: { cloudflare: { ...publish, address: 'javascript:0' } } })).toEqual(
+      {
+        publish: { cloudflare: publish },
+      },
+    )
+    const github = { repository: 'ada/bakery', branch: 'main', folder: 'web', astro: true }
+    expect(
+      cleanSite({
+        publish: { github: { ...github, actions: 'yes', token: 'x' }, cloudflare: publish },
+      }),
+    ).toEqual({ publish: { github, cloudflare: publish } })
+    expect(cleanSite({ publish: { github: { ...github, folder: '../x' } } })).toEqual({
+      publish: { github: { repository: 'ada/bakery', branch: 'main', astro: true } },
+    })
+    expect(cleanSite({ publish: { github: { repository: 'ada' } } })).toBeUndefined()
+    for (const bad of [{ ...publish, name: '../x' }, { ...publish, account: 'me' }, 'x', null])
+      expect(cleanSite({ publish: { cloudflare: bad } })).toBeUndefined()
   })
 
   it('a site address is an http(s) address that ends in a slash', () => {

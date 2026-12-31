@@ -58,6 +58,7 @@
   import { annotate } from '@gladoffice/annotate/state'
   import ExportHtmlOptions from './ExportHtmlOptions.svelte'
   import ExportMotionOptions from './ExportMotionOptions.svelte'
+  import PublishSiteRow from './PublishSiteRow.svelte'
   import FontScopeChoice from '@gladoffice/fonts/FontScopeChoice.svelte'
 
   type Scale = '1' | '2' | '3'
@@ -629,6 +630,9 @@
     }}
     onHtmlFormat={pickHtmlFormat}
   />
+  {#if resolveKind(doc) === 'site' && !ui.exportDoc}
+    <PublishSiteRow disabled={exporting} />
+  {/if}
 
   {#if ui.macros && (format === 'gladoffice' || format === 'pptx')}
     <!-- a .pptm's VBA project stays only in its own type (docs/spec/conversions.md, 11) -->

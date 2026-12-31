@@ -58,7 +58,10 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   loads its embeds as usual (owner decision, 2026-11-03), and, in the desktop app only, the
   update check and download from the
   project's GitHub releases, as the user's update setting allows; the first run asks for that
-  setting before any check (owner decision, 2026-12-10). The CLI and MCP server run as the
+  setting before any check (owner decision, 2026-12-10), and, only when the user presses
+  Publish for a website, the requests to the place they chose with their own token:
+  `api.cloudflare.com` (desktop app and CLI) or `api.github.com` (web, desktop app and CLI)
+  (owner decision, 2026-12-31). The CLI and MCP server run as the
   user's own command: they download a picture's http(s) URL the user wrote in a spec or op
   (owner decision, 2026-12-16). The CLI and MCP server fetch template, music, picture and
   OCR files from GladOffice's own sites when a command needs them and the installation does not

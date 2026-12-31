@@ -30,6 +30,8 @@ type EditorDialog =
   | 'background-music'
   | 'edit-picture'
   | 'site-settings'
+  /** Export › Publish… (docs/spec/publish-site.md) */
+  | 'publish-site'
   /** File › Document properties… (docs/spec/font-embedding.md, 2) */
   | 'document-properties'
   /** docs/spec/translate-document.md */

@@ -2148,6 +2148,10 @@ export default {
     'Đã xuất. Một số chuyển động giữ nguyên ở trạng thái cuối: {elements}',
   'Remotion project (.zip)': 'Dự án Remotion (.zip)',
   'React code to render with Remotion': 'Mã React để kết xuất bằng Remotion',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': 'Xuất bản…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'Ứng dụng máy tính có thể xuất bản trang web thẳng lên Cloudflare.',
   'Astro project (.zip)': 'Dự án Astro (.zip)',
   'Website code to build with Astro': 'Mã nguồn website để dựng bằng Astro',
   'Exported. Some motion is left out: {elements}':

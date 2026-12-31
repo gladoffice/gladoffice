@@ -280,7 +280,7 @@ times its minified size).
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
-| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off) |
+| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off), `publish` (minor 1: where the site was last published, an entry for each target, [docs/spec/publish-site.md](../spec/publish-site.md); `cloudflare`: `{account, name, address?}`, the account and the Worker; `github`: `{repository, branch?, folder?, astro?: true, actions?: true}`; a malformed entry is dropped) |
 | `fonts`       | no | embedded fonts: `embed`, `scope`, `families` and `files` (Embedded fonts, below) |
 | `info`        | no | Document properties › Info: the common metadata and `subject`, `category`, `company` (Info, below) |
 | `app`         | no | GladOffice's own fields (App fields, below) |
@@ -965,7 +965,7 @@ rule, the same for all strict GladOffice formats, is in
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
   extensions). GladOffice writes `"minor": 1` when the document has a field minor 1 brought
   (a page's `fold` or `hidesGraphics`, a slide's `timeline`, a deck's `recording`, a group's `diagram` or
-  `diagramParts`, an animation's `pptxPreset`, a layout's `copyOf`, a media element's `clip.still`) and leaves `minor` out
+  `diagramParts`, an animation's `pptxPreset`, a layout's `copyOf`, a media element's `clip.still`, a website's `site.publish`) and leaves `minor` out
   otherwise. The JSON Schema does not check this, and the reader opens a file with one of these
   fields and no `minor`.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not

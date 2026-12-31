@@ -213,6 +213,16 @@ describe('.glad schema 6 files', () => {
     }
   })
 
+  it('where a website was published survives a save as minor 1', async () => {
+    const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
+    doc.site = { title: 'Bakery' }
+    const minor = () => JSON.parse(new Map(gladJsonEntries(doc)).get('document.json')!).minor
+    expect(minor()).toBeUndefined()
+    doc.site.publish = { cloudflare: { account: 'a'.repeat(32), name: 'bakery' } }
+    expect(minor()).toBe(1)
+    expect((await readGlad(await writeGlad(doc))).site).toEqual(doc.site)
+  })
+
   it('a .glad with the new roles keeps alt, post and the standard pages', async () => {
     const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
     doc.site = { standardPages: { article: true } }

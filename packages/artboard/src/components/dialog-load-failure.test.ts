@@ -14,6 +14,7 @@ vi.mock('./dialogs/ResizeDialog.svelte', offline)
 vi.mock('./dialogs/BackgroundMusicDialog.svelte', offline)
 vi.mock('./dialogs/DocumentPropertiesDialog.svelte', offline)
 vi.mock('./dialogs/SiteSettingsDialog.svelte', offline)
+vi.mock('./dialogs/PublishSiteDialog.svelte', offline)
 vi.mock('./dialogs/PresentMode.svelte', offline)
 vi.mock('./video/audio/open', offline)
 
@@ -45,7 +46,13 @@ const deletes = () => {
   return elements().length === 0
 }
 
-it.each(['resize', 'background-music', 'document-properties', 'site-settings'] as const)(
+it.each([
+  'resize',
+  'background-music',
+  'document-properties',
+  'site-settings',
+  'publish-site',
+] as const)(
   'the %s dialog closes again when its code cannot load, and the shortcuts work',
   async (name) => {
     await open()
