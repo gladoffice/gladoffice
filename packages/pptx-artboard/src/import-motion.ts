@@ -25,6 +25,7 @@ import { readEffectSounds } from './sounds'
 import { type SlideContext, note } from './import-context'
 import { pagePath, playedAs } from './anim-presets'
 import { tinting } from './preset-colours'
+import { letterWait, styling, textWait } from './preset-letters'
 import { uncovers } from './preset-masks'
 import { remember } from './file-effects'
 import { asMain, presets, repeats, triggerSequences } from './triggers'
@@ -58,27 +59,41 @@ function animationParams(a: SlideAnimation): ElementAnimation['params'] {
 /** whether the show's player does to an element all that a preset it has does in PowerPoint */
 function playsWhole(
   el: CanvasElement,
-  effect: SlideAnimation['effect'],
+  { effect, variant, paragraph }: SlideAnimation,
   { theme }: SlideContext,
 ): boolean {
-  if (el.type === 'text' || el.type === 'group') return false
-  const program = presetProgram(effect)!
+  if (el.type === 'group' || paragraph != null) return false
+  const program = presetProgram(effect, variant)!
+  if (el.type === 'text') {
+    // letters that start together may each turn about themselves: here the text does
+    if (el.warp || (program.build && !program.build.stepMs && !styling(program))) return false
+  } else if (styling(program) && !tinting(program).length) return false
   if (uncovers(program) && !(el.width && el.height)) return false
   const colours = tinting(program)
   if (!colours.length) return true
   if (!theme && colours.some((b) => b.type !== 'colorBy')) return false
   const targets = new Set(colours.map((b) => b.target))
   const paint = paintable(el)
+  if (el.type === 'text') return !!paint?.fill && targets.has('text')
   return !!(targets.has('fill') ? paint?.fill : targets.has('stroke') && paint?.stroke)
+}
+
+/** ms the letters of an effect's text wait for one another where the page plays them so */
+function waitOf(el: CanvasElement | undefined, a: SlideAnimation): number {
+  if (a.presetXml || !el) return 0
+  const key = playedAs(a)?.key
+  const program = presetProgram(a.effect, a.variant)
+  if (!key || !program) return 0
+  return textWait(el, program, letterWait(program, key, a.durationMs), a.paragraph)
 }
 
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
   const played = playedAs(a)
   if (played) {
     const el = ctx.bySpid.get(a.spid)
-    // a preset the show's player has plays as in PowerPoint, but a text's letters all at once
+    // a preset the show's player has plays as in PowerPoint
     const own = !a.presetXml && playsPreset({ effect: played.effect, pptxPreset: played.key })
-    if (!played.exact && !(own && el && playsWhole(el, a.effect, ctx)))
+    if (!played.exact && !(own && el && playsWhole(el, a, ctx)))
       note(ctx, 'animation.effect', 'approx')
     return played.effect
   }
@@ -162,7 +177,8 @@ function importSequence(
   order: number,
   clickOn?: string,
 ): number {
-  let prev: { start: number; end: number } | null = null
+  /** `wait`: ms its letters go on after `end`, which the engine does not know */
+  let prev: { start: number; end: number; wait: number } | null = null
   // each effect's sound, in the engine's reading order (docs/spec/sound-effects.md)
   const sounds = readEffectSounds(opened, readable)
   let at = -1
@@ -188,11 +204,13 @@ function importSequence(
           : a.durationMs
     // what follows waits for its repeats, which the page does not play
     const lasts = duration * passesOf(a.presetXml)
+    const wait = waitOf(el, a)
     // the engine's delays count from the step before: its start (withPrev) or end (afterPrev)
     const start: number = !prev
       ? a.delayMs
       : a.trigger === 'afterPrev'
-        ? prev.end + a.delayMs
+        ? // a delay of the file counts from `end`, so it may hold the letters' wait already
+          prev.end + Math.max(prev.wait, a.delayMs)
         : prev.start + a.delayMs
     // a chart build by category is one chart-grow: its categories are part of it
     const grow = el?.type === 'chart' && a.chart?.step === 'category' ? grows.get(el) : undefined
@@ -204,7 +222,7 @@ function importSequence(
       grow.grow.duration = duration > span ? duration + span : 2 * duration
       if (grow.stagger !== 60) grow.grow.params = { stagger: grow.stagger }
       else delete grow.grow.params
-      prev = { start, end: start + duration }
+      prev = { start, end: start + duration, wait: 0 }
       continue
     }
     const next = items[at + 1]
@@ -216,7 +234,7 @@ function importSequence(
     const effect = charted ? 'chart-grow' : el ? animationEffect(a, ctx) : null
     if (!el) note(ctx, 'animation.target', 'lost')
     if (at <= through) {
-      prev = { start, end: start + lasts }
+      prev = { start, end: start + lasts, wait }
       continue
     }
     if (el && a.paragraph != null && el.type !== 'text') note(ctx, 'animation.effect', 'approx')
@@ -252,6 +270,8 @@ function importSequence(
           lines.length &&
           lines.every((line, i) => {
             const part = items[at + i]
+            // each waits for the letters of the one before (export-timing.ts)
+            const wait = i ? waitOf(el, { ...a, paragraph: lines[i - 1] }) : 0
             return (
               part?.spid === a.spid &&
               part.paragraph === line &&
@@ -260,7 +280,10 @@ function importSequence(
               part.direction === a.direction &&
               part.durationMs === a.durationMs &&
               repeats(part.presetXml ?? '') === repeats(a.presetXml ?? '') &&
-              (!i || (part.trigger === later && !part.delayMs && !sounds[at + i]))
+              (!i ||
+                (part.trigger === later &&
+                  (!part.delayMs || Math.abs(part.delayMs - wait) <= 1) &&
+                  !sounds[at + i]))
             )
           })
         ) {
@@ -277,7 +300,7 @@ function importSequence(
             : {}),
         }
     }
-    prev = { start, end: start + lasts }
+    prev = { start, end: start + lasts, wait }
   }
   // effects of one order play as their objects are painted, and each delay counts from the one
   // before: where the file plays them otherwise (a narration's sound lies on top), orders say how

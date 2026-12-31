@@ -37,6 +37,8 @@ export interface SegmentPlan {
   m?: number
   /** each segment rises inside a clip of its own line box (text-rise) */
   c?: true
+  /** the segments stay inline and hold: only their look changes, and the text is laid out again */
+  i?: true
   /** transform origin of each segment */
   o?: string
   /** explicit keyframes per segment (strips) instead of `kf` */
@@ -248,7 +250,7 @@ export function artboardPieces(
     texts.forEach((t, k) => {
       const base = starts[k]!
       const end = base + t.data.length
-      const made: Node[] = []
+      const made: ChildNode[] = []
       let word: HTMLElement | null = null
       let wordOf = -2
       for (const r of ranges) {
@@ -295,29 +297,48 @@ export function artboardPieces(
         } else made.push(outer)
         ;(units[r.i] = units[r.i] || []).push(span)
       }
-      const parent = t.parentNode
-      if (!parent || !made.length) return
-      for (const n of made) parent.insertBefore(n, t)
-      parent.removeChild(t)
-      undos.push(() => {
-        const first = made[0] as Node
-        if (first.parentNode) first.parentNode.insertBefore(t, first)
-        for (const n of made) if (n.parentNode) n.parentNode.removeChild(n)
-      })
+      swap(t, made, undos)
     })
     return units.filter(Boolean)
   }
 
+  /** puts `made` in a text's place, until it is undone */
+  function swap(t: Text, made: ChildNode[], undos: (() => void)[]) {
+    t.replaceWith(...made)
+    undos.push(() => {
+      made[0]!.before(t)
+      for (const n of made) n.remove()
+    })
+  }
+
+  /** each letter in an inline span, the space after it with it (an underline runs on) */
+  function inline(el: HTMLElement, undos: (() => void)[]) {
+    const units: Element[][] = []
+    for (const t of textNodes(el)) {
+      const made: HTMLElement[] = []
+      for (const g of segment(t.data, 'grapheme')) {
+        let span = made[made.length - 1]
+        if (g.w >= 0 || !span) {
+          made.push((span = document.createElement('span')))
+          // a space that begins a run goes with the letter before it
+          if (g.w >= 0) units.push([span])
+          else units[units.length - 1]?.push(span)
+        }
+        span.textContent += g.s
+      }
+      swap(t, made, undos)
+    }
+    return units
+  }
+
   /** the element's parts: a group's children, else an inline SVG's drawn children */
   function parts(el: HTMLElement): Element[] {
-    const kids = Array.prototype.filter.call(
-      el.querySelectorAll('[data-el-id]'),
-      (n: Element) => n.parentElement?.closest('[data-el-id]') === el,
-    ) as Element[]
+    const kids = [...el.querySelectorAll('[data-el-id]')].filter(
+      (n) => n.parentElement?.closest('[data-el-id]') === el,
+    )
     if (kids.length) return kids
     let root: Element | null = el.querySelector('svg')
-    const drawn = (r: Element) =>
-      Array.prototype.filter.call(r.children, (c: Element) => DRAWN.test(c.localName)) as Element[]
+    const drawn = (r: Element) => [...r.children].filter((c) => DRAWN.test(c.localName))
     while (root && drawn(root).length === 1 && drawn(root)[0]!.localName === 'g')
       root = drawn(root)[0]!
     return root ? drawn(root) : []
@@ -331,9 +352,11 @@ export function artboardPieces(
   }
 
   function mount(el: HTMLElement, s: PieceStep, local: number): Animation[] {
-    restore(el)
+    // letters that only change their look go inside what is there
+    const nested = s.seg && s.seg.i
+    if (!nested) restore(el)
     const out: Animation[] = []
-    const undos: (() => void)[] = []
+    const undos = undo.get(el) || []
     undo.set(el, undos)
     const D = Math.max(1, s.duration)
     const play = (
@@ -409,9 +432,9 @@ export function artboardPieces(
       // a backdrop filter: the element's own, else its first part that has one
       if (p === 'backdropFilter' && (!read(node) || read(node) === 'none'))
         node =
-          (Array.prototype.slice.call(el.querySelectorAll('*'), 0, 40) as HTMLElement[]).filter(
-            (n) => read(n) && read(n) !== 'none',
-          )[0] || null
+          [...el.querySelectorAll<HTMLElement>('*')]
+            .slice(0, 40)
+            .find((n) => read(n) && read(n) !== 'none') || null
       const own = read(node)
       if (node && p === 'letterSpacing') {
         const v = own === 'normal' || !own ? '0px' : own
@@ -517,7 +540,9 @@ export function artboardPieces(
       let units: Element[][] =
         by === 'parts'
           ? parts(el).map((p) => [p])
-          : wrap(el, by === 'line' ? 'word' : by, !!seg.c, undos)
+          : nested
+            ? inline(el, undos)
+            : wrap(el, by === 'line' ? 'word' : by, !!seg.c, undos)
       if (by === 'line' && units.length) {
         // the words of each line rise together: lines found once, before anything moves
         const lines: Element[][] = []

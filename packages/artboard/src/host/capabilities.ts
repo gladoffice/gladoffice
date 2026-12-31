@@ -136,7 +136,9 @@ export interface PptxPlayerModule {
     a: { effect: string } & Partial<Pick<ElementAnimation, 'pptxPreset' | 'params' | 'duration'>>,
   ):
     | (Required<Pick<MotionEffect, 'keyframes'>> &
-        Pick<MotionEffect, 'members'> & {
+        Pick<MotionEffect, 'members' | 'runtime'> & {
+          /** ms it plays on an element with this text: letter by letter, longer than its duration */
+          lasts(text: string | undefined): number
           holds(ctx: EffectContext): boolean
           /** false for an element without the colour it changes: its own effect plays */
           plays(ctx: EffectContext): boolean

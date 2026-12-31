@@ -26,9 +26,11 @@ import {
   type SlideAnimation,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
+import { presetProgram } from '@gladoffice/pptx-engine/anim-behaviors'
 import { NATIVE_TRANSITIONS, P14, P15, setPlainTransition } from './transitions'
 import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
-import { writtenAs } from './anim-presets'
+import { keptPreset, writtenAs } from './anim-presets'
+import { letterWait, textWait } from './preset-letters'
 import { fileEffect, type FileEffects } from './file-effects'
 import { splitTriggers, withoutTriggers } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
@@ -45,6 +47,15 @@ export const zoomName = (el: CanvasElement, n: number) =>
 
 const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
 
+/** ms the letters of each paragraph wait for one another in the preset written for it */
+function waitsOf(el: CanvasElement, a: ElementAnimation, paragraphs: number[]): number[] {
+  const kept = keptPreset(a)
+  const program = kept && presetProgram(kept.effect, kept.variant)
+  if (!program) return []
+  const wait = letterWait(program, a.pptxPreset ?? '', a.duration)
+  return paragraphs.map((p) => textWait(el, program, wait, p))
+}
+
 /** an animated element as the timing writer takes it (a clip says what it is) */
 type Animated = {
   spid: number
@@ -54,6 +65,8 @@ type Animated = {
   media?: 'video' | 'audio'
   /** a By Paragraph build: the paragraphs it plays, in order */
   paragraphs?: number[]
+  /** ms the letters of each of them wait for one another (pptx-mapping.md, Letters) */
+  waits?: number[]
   /** a chart: its type and number of categories (chart builds, docs/spec/motion.md, 9.7) */
   chart?: { type: string; categories: number }
   /** a text's exit by line, word or letter, which PowerPoint gets as the whole text's */
@@ -75,6 +88,7 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
       spid,
       of: el.id,
       animation,
+      waits: waitsOf(el, animation, paragraphs),
       box: { x: el.x, y: el.y, width: el.width, height: el.height },
       ...(el.type === 'media' ? { media: el.kind } : {}),
       ...(paragraphs.length ? { paragraphs } : {}),
@@ -283,6 +297,7 @@ function timing(
     animation,
     media,
     paragraphs,
+    waits,
     segments,
     chart,
     box,
@@ -382,12 +397,13 @@ function timing(
     const lead = head === undefined ? effect : { ...effect, paragraph: head }
     if (animation.sound !== undefined) sounds.set(lead, animation.sound)
     out.push(lead)
-    for (const paragraph of rest)
+    for (const [i, paragraph] of rest.entries())
       pending.push({
         ...effect,
         paragraph,
         trigger: key === 'auto' ? 'afterPrev' : 'onClick',
-        delayMs: 0,
+        // the engine counts from the end of the first letter: the others are to play too
+        delayMs: key === 'auto' ? (waits?.[i] ?? 0) : 0,
       })
   }
   out.push(...pending)
