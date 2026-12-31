@@ -54,6 +54,9 @@ it('the file says how its front matter is written', () => {
     seo: { since: '2026-01-01' },
     body: 'Text.\n',
   })
+  // a line that would end the front matter
+  const summary = 'Before\n+++\nAfter'
+  expect(readEntry(change(toml, { summary }), POST)).toMatchObject({ summary, body: 'Text.\n' })
   for (const text of [toml, toml.replace(/\n/g, '\r\n'), `\ufeff${toml}`, '+++\n+++\n'])
     expect(writeEntry(text, readEntry(text, POST), POST)).toBe(text)
   expect(change(toml, { title: 'Two', tags: ['a'] })).toBe(

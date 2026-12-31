@@ -170,8 +170,7 @@ mistake never stops the change of another field. Read-only, hidden and unknown f
 
 A date is kept in the field's own form (`format`) when that is made of year, month, day, hour, minute and
 second in digits, and an offset (`XXX`, `xx`) at its end, which a new entry gets from this device. With names of
-months, 12 hours or a `timezone` the field is edited as text. A file that has its date in another form may keep
-that form.
+months, 12 hours or a `timezone` the field is edited as text.
 
 Some patterns take twice as long for each further letter, and a regular expression cannot be stopped. So
 ever longer pieces of the text are tried first, from both ends, and when a tenth of a second is over the
@@ -204,7 +203,10 @@ Front matter this app does not write (`---js` of Eleventy, `{` of Hugo) is a `Da
 **TOML front matter** (`toml-edit.ts`) is read by smol-toml. A change is cut into the text as in YAML: a small
 scanner finds the place of each key, in tables, with dots and in quotes, and of each item of a list. A new
 key goes behind its last neighbour, a new group in braces, a date without quotes unless the old one had
-them. The result is read again; there is no second way, so a change inside of `[[tables]]` is refused.
+them. A list or a group on one line is written item by item, and an item that did not change keeps its text and its
+comments, also at another place. A text with a line that begins with `+++` goes on one line, as it would end the
+front matter. The result is read again; there is no second way, so a change inside of `[[tables]]`, or in a
+group on one line that has keys with dots, is refused.
 
 **Rich text** (`rich-text.ts`) is Markdown through the shared editor schema of `packages/markdown-docx`, whose
 save writes every unchanged block as the file has it
@@ -360,7 +362,9 @@ the choice.
 - Markdown and MDX below `content/<section>/` (Hugo, Astro, others), `pages/<section>/`, `data/<section>/`,
   `_posts/`, `_drafts/` and any other `_name/` (Jekyll), the folders that `glob({ base })` in Astro's content
   configuration names (read as text, never run), and any other folder with two or more such files or folders
-  with an `index.md`. Folders of years and months belong to the one above. In `_posts` HTML files too.
+  with an `index.md`. Folders of years and months, and folders of one page each, belong to the one above. In `_posts` HTML files too.
+- What is in a folder that was found is sampled and counted as the list shows it (5): with the folders below it,
+  whatever their names, and without hidden ones.
 - Articles need front matter in at least half of the samples.
 - Files of data: YAML and JSON in `data/`, `_data/`, each as one file with its fields; two or more in a folder below as
   a collection.
@@ -438,6 +442,8 @@ they brought. Each article was read and written back the same, and with one fiel
 - `a new key goes behind its neighbours, and one taken away takes its line`
 - `a list keeps the text of its other items`
 - `a date and a text keep their kind`
+- `a group on one line and a moved item keep the text of what did not change`
+- `a list with several items on a line loses only the one`
 - `what has no place is refused`
 
 `detect.test.ts`:
@@ -446,6 +452,8 @@ they brought. Each article was read and written back the same, and with one fiel
 - `a Hugo site with TOML and YAML front matter, sections and bundles`
 - `a Jekyll site: dated names, drafts, folders of years, data`
 - `any folder with two articles, and none of the others`
+- `what is counted is what is sampled and listed`
+- `a file of data may have a field named body`
 - `fields get the type all samples agree on`
 - `MDX with components and HTML are edited as text`
 - `what cannot be edited is named with the reason`

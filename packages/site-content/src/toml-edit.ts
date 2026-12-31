@@ -7,6 +7,13 @@ import { DataError } from './yaml-edit'
 
 type Path = (string | number)[]
 type Span = [from: number, to: number]
+/** a value that stands in the text; in a group on one line with its name, and its key as written */
+interface Old {
+  at: Span
+  value: unknown
+  name?: string
+  key?: string
+}
 interface EditOptions {
   /** a date is written without quotes, unless the old one has them */
   isDate?: (path: Path) => boolean
@@ -64,7 +71,7 @@ function endOf(text: string, at: number, items: Span[] = []): number {
   return last
 }
 
-/** a dotted key at `at`, with the place of each name */
+/** a dotted key at `at`, with the place of each name, and where the value after it begins */
 function keyAt(text: string, at: number) {
   const names: { name: string; from: number }[] = []
   KEY.lastIndex = at
@@ -76,7 +83,8 @@ function keyAt(text: string, at: number) {
     names.push({ name, from })
     more = !!dot
   }
-  return { names, end: KEY.lastIndex }
+  const end = KEY.lastIndex
+  return { names, end, from: end + 1 + /^[ \t]*/.exec(text.slice(end + 1))![0].length }
 }
 
 interface Pair {
@@ -106,8 +114,7 @@ function placesIn(text: string) {
       at = lineAfter(end)
     } else if (start >= text.length || /[\r\n#]/.test(text[start]!)) at = lineAfter(start)
     else {
-      const { names, end } = keyAt(text, start)
-      const from = end + 1 + /^[ \t]*/.exec(text.slice(end + 1))![0].length
+      const { names, from } = keyAt(text, start)
       const to = endOf(text, from)
       const path = [...table, ...names.map(({ name }) => name)]
       const lead = text.slice(at, names.at(-1)!.from)
@@ -131,8 +138,47 @@ export function editToml(text: string, wanted: Data, options: EditOptions = {}):
   const cuts: [from: number, to: number, text: string][] = []
   const nowhere = (path: Path) => new DataError(`${path.join('.')} has no place in the text.`)
 
-  /** `old` is the text that stands there now */
-  function written(value: unknown, path: Path, old = ''): string {
+  const textOf = ([from, to]: Span) => text.slice(from, to)
+  /** the values in the list or group `was`, each with its place */
+  function inside(was?: Old): Old[] {
+    const items: Span[] = []
+    if (was) endOf(text, was.at[0], items)
+    const all = was?.value
+    if (Array.isArray(all)) return items.map((at, i) => ({ at, value: all[i] }))
+    return items.map((at) => {
+      const { names, from } = keyAt(text, at[0])
+      if (names.length > 1) throw new DataError('A key with dots in a group cannot be changed.')
+      const { name } = names[0]!
+      return { at: [from, at[1]], value: (all as Data)[name], name, key: text.slice(at[0], from) }
+    })
+  }
+  /** each item with the line break and the comments it had, also at another place */
+  function list(value: unknown[], path: Path, was?: Old): string {
+    let end = was ? was.at[0] + 1 : 0
+    let comma = ''
+    const olds = inside(was).map((old) => {
+      const before = text.slice(end, old.at[0])
+      const [all, sign = '', note = ''] = /^(?:[ \t]*(,))?([ \t]*#[^\n]*)?/.exec(
+        text.slice(old.at[1]),
+      )!
+      end = old.at[1] + all.length
+      comma = sign
+      return { ...old, before, note }
+    })
+    const items = value.map((each, i) => {
+      const free = olds[i] && !value.some((other) => same(other, olds[i]!.value))
+      const old = olds.find((old) => same(old.value, each)) ?? (free ? olds[i] : undefined)
+      const line = old?.before ?? /\r?\n[ \t]*$/.exec(olds.at(-1)?.before ?? '')?.[0] ?? ''
+      const before = line.includes('\n') ? line : (olds[Math.min(i, 1)]?.before ?? (i ? ' ' : ''))
+      return `${before}${written(each, path, old)}${i < value.length - 1 ? ',' : comma}${old?.note ?? ''}`
+    })
+    return items.length ? `[${items.join('')}${was ? text.slice(end, was.at[1]) : ']'}` : '[]'
+  }
+
+  /** What did not change keeps its text: read and written again it could be another value. */
+  function written(value: unknown, path: Path, was?: Old): string {
+    if (was && same(was.value, value)) return textOf(was.at)
+    const old = was ? textOf(was.at) : ''
     if (typeof value === 'string') {
       // half a character: smol-toml reads its escape, Hugo does not
       if (/\p{Cs}/u.test(value)) throw nowhere(path)
@@ -142,53 +188,21 @@ export function editToml(text: string, wanted: Data, options: EditOptions = {}):
       const lines = value
         .split('\n')
         .map((line) => JSON.stringify(line).slice(1, -1).replace(/\x7f/g, '\\u007f'))
-      return lines.length > 1 ? `"""\n${lines.join('\n')}"""` : `"${lines[0]}"`
+      // such a line would end the front matter
+      const ends = lines.some((line) => line.startsWith('+++'))
+      return lines.length > 1 && !ends ? `"""\n${lines.join('\n')}"""` : `"${lines.join('\\n')}"`
     }
     if (typeof value === 'number')
       return Number.isInteger(value) && /^[+-]?[\d_]+\.\d/.test(old) ? `${value}.0` : `${value}`
     if (typeof value === 'boolean') return `${value}`
-    if (Array.isArray(value)) return `[${value.map((each) => written(each, path)).join(', ')}]`
+    if (Array.isArray(value)) return list(value, path, Array.isArray(was?.value) ? was : undefined)
     if (!isData(value)) throw nowhere(path)
-    const inside = Object.entries(value).map(
-      ([name, each]) => `${keyOf(name)} = ${written(each, [...path, name])}`,
-    )
-    return inside.length ? `{ ${inside.join(', ')} }` : '{}'
-  }
-
-  function editList(at: Span, old: unknown[], value: unknown[], path: Path) {
-    const items: Span[] = []
-    endOf(text, at[0], items)
-    if (!value.length || !items.length || items.length !== old.length)
-      return void cuts.push([...at, written(value, path)])
-    const least = Math.min(old.length, value.length)
-    let head = 0
-    while (head < least && same(old[head], value[head])) head++
-    let tail = 0
-    const shrunk = value.length <= old.length
-    while (shrunk && tail < least - head && same(old.at(-1 - tail), value.at(-1 - tail))) tail++
-    const [oldEnd, newEnd] = [old.length - tail, value.length - tail]
-    const textOf = ([from, to]: Span) => text.slice(from, to)
-    const lineStart = (from: number) => text.lastIndexOf('\n', from - 1) + 1
-    const ownLine = !textOf([lineStart(items[0]![0]), items[0]![0]]).trim()
-    for (let i = head; i < Math.min(oldEnd, newEnd); i++)
-      cuts.push([...items[i]!, written(value[i], path, textOf(items[i]!))])
-    if (newEnd < oldEnd) {
-      // with the comma before them, or after them when they are the first
-      const [first, next] = [items[newEnd]!, items[oldEnd]]
-      const after = text.indexOf('\n', items[oldEnd - 1]![1]) + 1
-      if (ownLine && after && !next) cuts.push([lineStart(first[0]), after, ''])
-      else if (next) cuts.push([first[0], next[0], ''])
-      else cuts.push([items[newEnd - 1]![1], items[oldEnd - 1]![1], ''])
-    }
-    const added = value.slice(oldEnd).map((each) => written(each, path))
-    if (newEnd <= oldEnd) return
-    const end = items.at(-1)![1]
-    const comma = /^\s*,/.exec(text.slice(end))?.[0]
-    const line = text.indexOf('\n', end)
-    if (ownLine && comma && line >= 0 && line < at[1]) {
-      const indent = text.slice(lineStart(items[0]![0]), items[0]![0])
-      cuts.push([line + 1, line + 1, added.map((each) => `${indent}${each},\n`).join('')])
-    } else cuts.push([end, end, added.map((each) => `, ${each}`).join('')])
+    const olds = isData(was?.value) ? inside(was) : []
+    const pairs = Object.entries(value).map(([name, each]) => {
+      const there = olds.find((old) => old.name === name)
+      return (there?.key ?? `${keyOf(name)} = `) + written(each, [...path, name], there)
+    })
+    return pairs.length ? `{ ${pairs.join(', ')} }` : '{}'
   }
 
   function remove(path: string[]) {
@@ -226,8 +240,7 @@ export function editToml(text: string, wanted: Data, options: EditOptions = {}):
       else if (same(before, now)) continue
       else if (!pair && isData(before) && isData(now)) edit(before, now, at)
       else if (!pair) throw nowhere(at)
-      else if (Array.isArray(before) && Array.isArray(now)) editList(pair.value, before, now, at)
-      else cuts.push([...pair.value, written(now, at, text.slice(...pair.value))])
+      else cuts.push([...pair.value, written(now, at, { at: pair.value, value: before })])
     }
   }
 

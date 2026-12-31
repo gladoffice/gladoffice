@@ -75,9 +75,7 @@ export function problemsIn(
     if (typeof value !== 'string') return tell(at, 'type')
     if (type === 'date') {
       const format = dateFormat(field)
-      // a file that had its date in another form may keep that form
-      const other = typeof old === 'string' && !!old && !!format && !readDate(old, format)
-      if (format && !other && !readDate(value, format)) tell(at, 'type')
+      if (format && !readDate(value, format)) tell(at, 'type')
       return
     }
     if (type === 'color') {

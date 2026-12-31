@@ -99,6 +99,37 @@ it('a date and a text keep their kind', () => {
   expect(change({ note: '2027-01-01' })).toContain('note = "2027-01-01"')
 })
 
+it('a group on one line and a moved item keep the text of what did not change', () => {
+  const params = `params = {date = 2026-10-12T08:30:00.123456Z, made = "2026-01-02", label = 'A', at = [1.0, 2]}\n`
+  const { params: old } = readToml(params) as { params: Data }
+  expect(change({ params: { ...old, label: 'B', at: [2, 1], on: true } }, params)).toBe(
+    params.replace(`'A', at = [1.0, 2]}`, `'B', at = [2, 1.0], on = true }`).replace('{', '{ '),
+  )
+  const { made: _, ...less } = old
+  expect(change({ params: less }, params)).toBe(
+    params.replace('made = "2026-01-02", ', '').replace('{', '{ ').replace('}', ' }'),
+  )
+  const days = 'days = [2026-10-12T08:30:00.123456Z, 2026-10-13]\n'
+  const [first, second] = readToml(days).days as string[]
+  expect(change({ days: [second, first] }, days)).toBe(
+    'days = [2026-10-13, 2026-10-12T08:30:00.123456Z]\n',
+  )
+  expect(() => change({ a: { b: { c: 2 } } }, 'a = { b.c = 1 }\n')).toThrow(DataError)
+})
+
+it('a list with several items on a line loses only the one', () => {
+  const tags = 'tags = [\n  "bread", "cake",\n]\n'
+  expect(change({ tags: ['bread'] }, tags)).toBe('tags = [\n  "bread",\n]\n')
+  expect(change({ tags: ['bread', 'cake', 'pie'] }, tags)).toBe(
+    tags.replace('"cake"', '"cake", "pie"'),
+  )
+  expect(change({ tags: ['a'] }, 'tags = [\n  "a",\n  "b"]\n')).toBe('tags = [\n  "a"]\n')
+  const noted = 'tags = [\n  # sour\n  "rye", # dark\n  "oat" # light\n]\n'
+  expect(change({ tags: ['oat', 'rye', 'pie'] }, noted)).toBe(
+    'tags = [\n  "oat", # light\n  # sour\n  "rye", # dark\n  "pie"\n]\n',
+  )
+})
+
 it('what has no place is refused', () => {
   expect(() => change({ links: [{ url: 'b' }] })).toThrow(DataError)
   expect(() => change({ title: '\ud800' })).toThrow(DataError)

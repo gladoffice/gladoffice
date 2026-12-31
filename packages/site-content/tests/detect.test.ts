@@ -177,6 +177,25 @@ it('any folder with two articles, and none of the others', async () => {
   expect(none).toMatchObject({ found: [], skipped: [] })
 })
 
+it('what is counted is what is sampled and listed', async () => {
+  const blog = await look({
+    'content/blog/a.md': post(),
+    'content/blog/.drafts/b.md': post(),
+    'content/blog/tests/example.md': post('level: 1\n'),
+  })
+  expect(brief(blog)).toEqual([['Blog', 'content/blog', 2]])
+  expect(blog.asked).toEqual([['content/blog/a.md', 'content/blog/tests/example.md']])
+  const pages = await look({ 'content/rome/index.md': post(), 'content/bern/index.md': post() })
+  expect(brief(pages)).toEqual([['Pages', 'content', 2]])
+  const years = await look({ 'posts/2025/a.md': post(), 'posts/2026/b.md': post() })
+  expect(brief(years)).toEqual([['Posts', 'posts', 2]])
+})
+
+it('a file of data may have a field named body', async () => {
+  const site = await look({ 'data/site.json': '{ "body": "Welcome", "more": { "body": "x" } }' })
+  expect(site.types('data/site.json')).toEqual({ body: 'string', more: 'object' })
+})
+
 it('fields get the type all samples agree on', async () => {
   const front = (more: string) =>
     `date: 2026-01-02 03:04:05 +0100\ntags: [a]\nseo: { on: yes }\n${more}`

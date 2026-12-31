@@ -2,7 +2,6 @@
 // A .pages.yml for a website that has none, from its folders and a few of its files
 // (docs/spec/site-content.md, 11). Its keys are those of https://pagescms.org/docs/configuration/.
 import { Document } from 'yaml'
-import { contentsOf, readConfig, type Collection } from './config'
 import { isData, type Data } from './data'
 import { bodyField, fieldsOf, isPicture, labelOf, most, type Library } from './detect-fields'
 import { BODY, readEntry } from './entry'
@@ -59,12 +58,14 @@ const isOpen = (path: string) =>
   !folderOf(path)
     .split('/')
     .some((part) => NO_FOLDER.test(part))
-const half = (all: unknown[], some: unknown[]) => some.length * 2 > all.length
+const mostly = <T>(all: T[], is: (each: T) => boolean) => all.filter(is).length * 2 > all.length
 
 interface Group {
   root: string
   extension: string
   files: string[]
+  exclude: string[]
+  subfolders: boolean
 }
 
 /** The folders of a repository that may hold articles, those that sound like a blog first. */
@@ -83,9 +84,11 @@ function groupsIn(
   const bundles = new Map<string, number>()
   const count = (of: Map<string, number>, folder: string) =>
     void of.set(folder, (of.get(folder) ?? 0) + 1)
+  // years and months belong to the folder above
+  const homeOf = (path: string) => folderOf(path).replace(/(?:\/(?:\d{4}|\d\d))+$/, '')
   for (const path of articles) {
-    count(direct, folderOf(path))
-    if (/^index\./i.test(nameOf(path))) count(bundles, folderOf(folderOf(path)))
+    count(direct, homeOf(path))
+    if (/^index\./i.test(nameOf(path))) count(bundles, homeOf(folderOf(path)))
   }
 
   /** where the site builders have articles; none for any other folder */
@@ -101,18 +104,21 @@ function groupsIn(
       const section = parts.slice(0, i + 2).join('/')
       // one folder for each language, with the sections below
       const deeper = LANGUAGE.test(parts[i + 1] ?? '') && parts.length > i + 2
-      return deeper && !direct.has(section) ? parts.slice(0, i + 3).join('/') : section
+      if (deeper && !direct.has(section)) return parts.slice(0, i + 3).join('/')
+      // folders of one page each are the articles of the folder above
+      const above = folderOf(section)
+      const page = path.startsWith(`${section}/index.`) && (bundles.get(above) ?? 0) > 1
+      const more = (each: string) => each !== path && each.startsWith(`${section}/`)
+      return page && !articles.some(more) ? above : section
     }
     return undefined
   }
-  /** the highest folder with several articles; years and months belong to the one above */
+  /** the highest folder with several articles */
   function other(path: string): string | undefined {
     const parts = folderOf(path).split('/')
     for (let i = 1; i <= parts.length; i++) {
       const folder = parts.slice(0, i).join('/')
-      if ((direct.get(folder) ?? 0) < 2 && (bundles.get(folder) ?? 0) < 2) continue
-      while (i > 1 && /^(?:\d{4}|\d\d)$/.test(parts[i - 1]!)) i--
-      return parts.slice(0, i).join('/')
+      if ((direct.get(folder) ?? 0) > 1 || (bundles.get(folder) ?? 0) > 1) return folder
     }
     return undefined
   }
@@ -122,7 +128,7 @@ function groupsIn(
     if (!root) return
     const extension = extensionOf(path)
     const key = `${root}\n${extension}`
-    const group = groups.get(key) ?? { root, extension, files: [] }
+    const group = groups.get(key) ?? { root, extension, files: [], exclude: [], subfolders: true }
     groups.set(key, group)
     group.files.push(path)
   }
@@ -139,15 +145,26 @@ function groupsIn(
 
   const sounds = ({ root }: Group) =>
     root.split('/').some((part) => BLOG.test(part)) ? 2 : /_drafts$/.test(root) ? 0 : 1
+  // a folder that is one page, and data that is one file
+  const roots = [...groups.values()].filter(({ root, files, extension }) =>
+    DATA.test(`.${extension}`)
+      ? files.length > 1
+      : files.some((path) => path !== `${root}/index.${extension}`),
+  )
   return {
     others,
-    groups: [...groups.values()]
-      // a folder that is one page, and data that is one file
-      .filter(({ root, files, extension }) =>
-        DATA.test(`.${extension}`)
-          ? files.length > 1
-          : files.some((path) => path !== `${root}/index.${extension}`),
-      )
+    groups: roots
+      .map(({ root, extension }): Group => {
+        const subfolders = !roots.some((each) => each.root.startsWith(`${root}/`))
+        const filename = { template: `a.${extension}`, field: false }
+        // what is sampled and counted is what the list will show
+        const all = entriesIn({ path: root, filename, subfolders, exclude: [] }, paths)
+        const files = all.map(({ path }) => path)
+        const exclude = [...new Set(files.map(nameOf).filter((name) => NO_ARTICLE.test(name)))]
+        const articles = files.filter((path) => !exclude.includes(nameOf(path)))
+        return { root, extension, files: articles, exclude, subfolders }
+      })
+      .filter(({ files }) => files.length)
       .sort((a, b) => sounds(b) - sounds(a) || b.files.length - a.files.length)
       .slice(0, MOST_COLLECTIONS),
   }
@@ -165,33 +182,21 @@ const spread = <T>(all: T[], count: number): T[] =>
 /** how a new file is named: as most of the old ones are */
 function filenameOf({ root, extension, files }: Group): string {
   const names = files.map((path) => path.slice(root.length + 1, -extension.length - 1).split('/'))
-  const inFolder = half(
-    names,
-    names.filter((parts) => parts.length > 1 && parts.at(-1) === 'index'),
-  )
+  const inFolder = mostly(names, (parts) => parts.length > 1 && parts.at(-1) === 'index')
   const own = names.map((parts) => (inFolder ? parts.slice(0, -1) : parts))
-  const dated = half(
-    own,
-    own.filter((parts) => /^\d{4}-\d\d-\d\d-/.test(parts.at(-1) ?? '')),
-  )
+  const dated = mostly(own, (parts) => /^\d{4}-\d\d-\d\d-/.test(parts.at(-1) ?? ''))
   const above = own.map((parts) => parts.slice(0, -1).join('/'))
-  const folder = half(
-    above,
-    above.filter((each) => /^\d{4}$/.test(each)),
-  )
-    ? '/{year}/'
-    : half(
-          above,
-          above.filter((each) => /^\d{4}\/\d\d$/.test(each)),
-        )
-      ? '/{year}/{month}/'
-      : ''
+  const inMonths = mostly(above, (each) => /^\d{4}\/\d\d$/.test(each))
+  const inYears = mostly(above, (each) => /^\d{4}$/.test(each))
+  const folder = inYears ? '/{year}/' : inMonths ? '/{year}/{month}/' : ''
   return `${folder}${dated ? '{year}-{month}-{day}-' : ''}{primary}${inFolder ? '/index' : ''}.${extension}`
 }
 
 interface Sample {
   path: string
   values: Data
+  /** the text below the front matter */
+  body: string
 }
 
 function picturesOf(value: unknown): string[] {
@@ -205,12 +210,11 @@ function mediaIn(samples: Sample[], paths: string[]): Library | undefined {
   for (const path of paths.filter(isPicture))
     files.set(nameOf(path), [...(files.get(nameOf(path)) ?? []), path.split('/')])
   const uses: { roots: string; shared: string[] }[] = []
-  for (const { path, values } of samples) {
-    const { [BODY]: body = '', ...front } = values
+  for (const { path, values, body } of samples) {
     const inText = [
-      ...String(body).matchAll(/!\[[^\]]*\]\(\s*([^)\s]+)|<img[^>]*?\ssrc=["']([^"']+)/g),
+      ...body.matchAll(/!\[[^\]]*\]\(\s*([^)\s]+)|<img[^>]*?\ssrc=["']([^"']+)/g),
     ].map(([, a, b]) => (a ?? b)!)
-    for (const address of [...picturesOf(front), ...inText]) {
+    for (const address of [...picturesOf(values), ...inText]) {
       const parts = address.replace(/[?#].*$/, '').split('/')
       if (parts.length < 2 || /^(?:[a-z]+:|\/\/)/i.test(address)) continue
       let best: { file: string[]; same: number } | undefined
@@ -330,25 +334,23 @@ export async function findContent(content: Source): Promise<Proposal> {
     const samples = texts.flatMap(({ path, text }): Sample[] => {
       try {
         const values = readEntry(text, { format, fields: [] })
-        return isData(values) ? [{ path, values }] : []
+        if (!isData(values)) return []
+        if (structured) return [{ path, values, body: '' }]
+        const { [BODY]: body, ...front } = values
+        return [{ path, values: front, body: String(body) }]
       } catch {
         return []
       }
     })
     const { root: path, files } = group
-    if (!half(texts, samples)) {
+    if (samples.length * 2 <= texts.length) {
       if (texts.length && !structured)
         skipped.push({ path, count: files.length, reason: 'unreadable' })
       return []
     }
-    const described = samples.filter(({ values }) =>
-      Object.keys(values).some((key) => key !== BODY),
-    )
+    const described = samples.filter(({ values }) => Object.keys(values).length)
     if (described.length * 2 < samples.length) return []
-    const toml = half(
-      texts,
-      texts.filter(({ text }) => /^\ufeff?\+\+\+/.test(text)),
-    )
+    const toml = mostly(texts, ({ text }) => /^\ufeff?\+\+\+/.test(text))
     return [{ ...group, structured, samples, toml }]
   })
   const media = mediaIn(
@@ -377,7 +379,7 @@ export async function findContent(content: Source): Promise<Proposal> {
     fields.map(({ name, type, list }) => ({ name, type, list: !!list }) as Found['fields'][number])
 
   const found = read.map((group): Found => {
-    const { root, extension, samples, structured, toml } = group
+    const { root, extension, files, exclude, subfolders, samples, structured, toml } = group
     const { fields, left } = fieldsOf(
       samples.map(({ values }) => values),
       { media, toml },
@@ -385,19 +387,14 @@ export async function findContent(content: Source): Promise<Proposal> {
     if (!structured)
       fields.push(
         bodyField(
-          samples.map(({ values }) => String(values[BODY])),
+          samples.map(({ body }) => body),
           extension.toLowerCase(),
         ),
       )
     const twin = read.find((each) => each.root === root)!.extension !== extension
     const { name, label } = called(root, twin ? extension : undefined)
-    const below = paths.filter(
-      (path) => path.startsWith(`${root}/`) && path.endsWith(`.${extension}`),
-    )
-    const exclude = [...new Set(below.map(nameOf).filter((file) => NO_ARTICLE.test(file)))]
     const view = viewOf(fields)
     const template = filenameOf(group)
-    const flat = read.some((each) => each.root.startsWith(`${root}/`))
     const item: Data = {
       name,
       label,
@@ -405,20 +402,17 @@ export async function findContent(content: Source): Promise<Proposal> {
       path: root,
       ...(toml ? { format: 'toml-frontmatter' } : {}),
       filename: view?.primary ? template : { template, field: 'create' },
-      ...(flat ? { subfolders: false } : {}),
+      ...(subfolders ? {} : { subfolders }),
       ...(exclude.length ? { exclude } : {}),
       ...(view ? { view } : {}),
       fields,
     }
-    // counted as the list will count them
-    const [collection] = contentsOf(readConfig(configOf([item])).items) as [Collection]
-    const count = entriesIn(collection, paths).length
     return {
       name,
       label,
       type: 'collection',
       path: root,
-      count,
+      count: files.length,
       fields: shown(fields),
       left,
       chosen: true,
@@ -452,7 +446,7 @@ export async function findContent(content: Source): Promise<Proposal> {
       item,
     })
   }
-  return { found: found.filter(({ count }) => count), skipped, ...(media ? { media } : {}) }
+  return { found, skipped, ...(media ? { media } : {}) }
 }
 
 const configOf = (content: Data[], media?: Library): string =>

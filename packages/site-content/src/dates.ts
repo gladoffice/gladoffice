@@ -9,8 +9,8 @@ const TOKENS = {
   HH: '\\d\\d',
   mm: '\\d\\d',
   ss: '\\d\\d',
-  XXX: 'Z|[+-]\\d\\d:\\d\\d',
-  xx: '[+-]\\d{4}',
+  XXX: 'Z|[+-](?:0\\d|1[0-4]):[0-5]\\d',
+  xx: '[+-](?:0\\d|1[0-4])[0-5]\\d',
 }
 type Token = keyof typeof TOKENS
 const PART = /yyyy|MM|dd|HH|mm|ss|XXX|xx|'([^']*)'|[^a-zA-Z']/g

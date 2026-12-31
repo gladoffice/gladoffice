@@ -98,6 +98,11 @@ it('a date is read and written in the field’s own form', () => {
   expect(writeDate('2026-12-31T09:05', zoned)).toMatch(/^2026-12-31T09:05:00(?:Z|[+-]\d\d:\d\d)$/)
   expect(writeDate('2026-12-31T09:05', 'yyyy-MM-dd HH:mm:ss xx')).toMatch(/ [+-]\d{4}$/)
   expect(readDate('2026-12-31T09:05:00-08:00', zoned)).toBe('2026-12-31T09:05:00')
+  expect(readDate('2026-12-31T09:05:00+01:60', zoned)).toBeUndefined()
+  // a file that has another form keeps it, but gets no other text
+  const date = '{ name: d, type: date }'
+  expect(said(date, { d: '2026/12/01' }, { d: '2026/12/01' })).toEqual([])
+  expect(said(date, { d: 'typo' }, { d: '2026/12/01' })).toEqual(['d type'])
 })
 
 it('a pattern that would take for ever does not', () => {

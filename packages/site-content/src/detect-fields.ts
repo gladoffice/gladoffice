@@ -99,7 +99,6 @@ export function fieldsOf(samples: Data[], known: Known): { fields: Data[]; left:
   const fields: Data[] = []
   const left: string[] = []
   for (const name of new Set(samples.flatMap((each) => Object.keys(each)))) {
-    if (name === BODY) continue
     const values = samples.map((each) => each[name]).filter((each) => each != null)
     const type = NAME.test(name) && values.length ? typeOf(name, values, known) : undefined
     if (!type || fields.length === MOST_FIELDS) {
