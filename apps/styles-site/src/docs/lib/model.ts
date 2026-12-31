@@ -175,7 +175,7 @@ const textOf = (text: DocsPage['title'], ctx: RenderContext) =>
 /** The title of a page in a language. */
 export const pageTitle = (page: DocsPage, ctx: RenderContext) => textOf(page.title, ctx)
 /** The line under a page's title in a language. */
-export const pageLine = (page: DocsPage, ctx: RenderContext) => page.line && textOf(page.line, ctx)
+const pageLine = (page: DocsPage, ctx: RenderContext) => page.line && textOf(page.line, ctx)
 
 /** An op catalogue's page is titled with its app alone: its section tells it from the app. */
 export function pageHeadTitle(page: DocsPage, ctx: RenderContext): string {
