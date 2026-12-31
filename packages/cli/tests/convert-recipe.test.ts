@@ -136,6 +136,21 @@ describe('convert --recipe', () => {
     expect(readFileSync(join(dir, 'out/scan.txt'), 'utf8').toLowerCase()).toContain('invoice')
   }, 180_000)
 
+  it('a logo is put on every page of a PDF', async () => {
+    const dir = tempDir()
+    copyFileSync(SCAN, join(dir, 'scan.pdf'))
+    const logo = { mark: 'logo', logo: LOGO, position: 'top-right', angle: 0 }
+    const r = await convert(dir, ['scan.pdf'], recipe(dir, ['pdf-watermark', logo]))
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const pictures = async (path: string) => {
+      const read = await run(['pdf', 'read', path, '--with', 'images', '--json'])
+      return JSON.stringify(read.json().detail).match(/"width"/g)?.length ?? 0
+    }
+    expect(await pictures(join(dir, 'out/scan.pdf'))).toBeGreaterThan(
+      await pictures(join(dir, 'scan.pdf')),
+    )
+  }, 60_000)
+
   it('--force writes over neither the recipe nor an input behind a link', async () => {
     const dir = tempDir()
     const path = recipe(dir, ['export', { to: 'json' }])

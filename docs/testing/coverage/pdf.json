@@ -4820,7 +4820,8 @@
       "defined": "apps/pdf/src/headless/edit-ops.ts",
       "tests": [
         "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds and removes decorations with the in-app ops",
-        "packages/cli/tests/pdf-apply.test.ts › pdf_apply adds a Unicode text watermark to all pages"
+        "packages/cli/tests/pdf-apply.test.ts › pdf_apply adds a Unicode text watermark to all pages",
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply puts a picture watermark on the pages, and takes a text or a picture"
       ],
       "status": "covered"
     },

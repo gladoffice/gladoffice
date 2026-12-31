@@ -1492,7 +1492,7 @@ page, the CLI and MCP only call it.
 | ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `pdf-ocr`         | PDF      | `languages` (`["eng"]`, up to 3)                                                                                                                                                                                                            | `pdf_ocr`, pages without text only                                                                                 |
 | `pdf-compress`    | PDF      | `quality` high, medium (start) or low                                                                                                                                                                                                       | `pdf_compress`                                                                                                     |
-| `pdf-watermark`   | PDF      | `text`, `size` 4–144 pt (48), `angle` (45), `opacity` % (25), `color`                                                                                                                                                                       | `pdf_watermark_add`, centred on every page                                                                         |
+| `pdf-watermark`   | PDF      | `mark`, `text`, `color`, `logo` and `position` as for pictures (start `center`; `tile` is 12 marks a page); `size` of a text 4–144 pt (48); `scale` of a logo, its width in % of the page's (30); `angle` (45); `opacity` % (25)            | `pdf_watermark_add` on every page, made smaller where it would leave the page                                      |
 | `pdf-clean`       | PDF      | none                                                                                                                                                                                                                                        | `cleanPdf`                                                                                                         |
 | `image-resize`    | pictures | `mode` percent or fit; `percent` 1–400 (50); `width` × `height` px (1920 × 1080), fit never enlarges                                                                                                                                        | the `imageSize` op                                                                                                 |
 | `image-watermark` | pictures | `mark` text or logo; `text` and `color`, or `logo` (a PNG, JPEG or WebP as a data URL, at most 300 KB); `position` nine points or `tile`; `size` % (30: the mark's longer side of the picture's shorter one); `angle` (0); `opacity` % (50) | the `text`, `insertPicture`, `transform`, `setLayer` and `move` ops                                                |
@@ -1534,8 +1534,7 @@ page, the CLI and MCP only call it.
 - **CLI and MCP.** `gladoffice convert <files> --recipe <file> --out <folder>` (MCP
   `recipe`); each output's format comes from the recipe, so `--to` is refused with it. Neither an input nor the recipe is ever written over. Without files,
   `--recipe <file>` checks the recipe and prints its steps.
-- **Left out**, as they need engine work: a logo, a position or tiles in the PDF watermark;
-  steps for Office files; steps after an export.
+- **Left out**, as they need engine work: steps for Office files; steps after an export.
 
 Acceptance:
 
@@ -1543,7 +1542,8 @@ Acceptance:
   a damaged, oversized, newer or unknown recipe is refused with.
 - MCP (`packages/cli/tests/mcp.test.ts`): `the convert tool runs a recipe, and alone it says its steps`.
 - Unit (`apps/pdf/tests/engine/headless-recipe.test.ts`, `packages/image-editor/tests/batch-recipe.test.ts`):
-  each step in its core; the watermark is a layer at its place and a tile covers the picture in one.
+  each step in its core; the watermark is a layer at its place and a tile covers the picture in one;
+  `a PDF watermark takes a logo, stands at its place and tiles the page`.
 - Unit (`apps/web/tests/convert-recipe.test.ts`): `a recipe names the files it does not take, and
 runs the others`, `the export at the end converts what the steps made, not the user's file`,
   `Cancel keeps the finished files whole and nothing of the running one`; component

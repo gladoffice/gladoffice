@@ -52,7 +52,7 @@ describe('batch recipes', () => {
   })
 
   it('a link leaves the logo out', () => {
-    const logo = recipe({ step: 'image-watermark', options: { mark: 'logo', logo: LOGO } })
+    const logo = recipe({ step: 'pdf-watermark', options: { mark: 'logo', logo: LOGO } })
     expect(incompleteStep(logo.steps)).toBe(-1)
     const read = recipeFromLink(recipeToLink(logo))
     expect(read.steps[0]!.options).toMatchObject({ mark: 'logo', logo: '' })
@@ -94,6 +94,15 @@ describe('batch recipes', () => {
   it('an option its mode does not use is dropped', () => {
     const made = completeStep('image-resize', { mode: 'percent', percent: 20, width: 9 })
     expect(made.options).toEqual({ mode: 'percent', percent: 20 })
+    expect(completeStep('pdf-watermark', { text: 'DRAFT' }).options).toEqual({
+      mark: 'text',
+      text: 'DRAFT',
+      color: '#808080',
+      size: 48,
+      position: 'center',
+      angle: 45,
+      opacity: 25,
+    })
   })
 
   it('a recipe says what each file becomes', () => {

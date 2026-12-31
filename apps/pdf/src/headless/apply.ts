@@ -83,7 +83,7 @@ export interface PdfApplyEnv {
   readFile(path: string): Uint8Array | Promise<Uint8Array>;
   /** The bytes of any file an op names by path (`pdf_attachment_add`). */
   readAttachment?(path: string): Uint8Array | Promise<Uint8Array>;
-  /** The pixels of a picture an op names by path (`pdf_signature_place`, `pdf_background_add`). */
+  /** The pixels of a picture an op names by path (`pdf_signature_place`, `pdf_watermark_add`). */
   readPicture?(path: string): Promise<ImageSource>;
   /** The PDF's file name, for the `{file}` macro of headers and footers. */
   fileName?: string;

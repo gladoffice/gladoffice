@@ -173,7 +173,10 @@ const EDIT_OPS: readonly EditOp[] = [
     apply: decorate,
     aliases: ['pdf_pages_add_watermark'],
     fieldAliases: { fontSizePt: 'size' },
-    examples: ['{"op":"pdf_watermark_add","text":"内部资料","opacity":0.25,"rotation":45}'],
+    examples: [
+      '{"op":"pdf_watermark_add","text":"内部资料","opacity":0.25,"rotation":45}',
+      '{"op":"pdf_watermark_add","file":"logo.png","position":"bottom-right","rotation":0,"scale":20}',
+    ],
   },
   {
     op: op('pdf_header_footer_add', PDF_DECORATION_EDIT_OPS),

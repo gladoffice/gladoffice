@@ -6,7 +6,7 @@ import { currentLang } from '../i18n/runtime.svelte'
 const steps: Record<`step ${StepName}`, string> = {
   'step pdf-ocr': 'Recognize text (OCR)',
   'step pdf-compress': 'Compress PDF',
-  'step pdf-watermark': 'Add text watermark to PDF',
+  'step pdf-watermark': 'Add watermark to PDF',
   'step pdf-clean': 'Remove hidden data from PDF',
   'step image-resize': 'Resize picture',
   'step image-watermark': 'Add watermark to picture',
@@ -53,6 +53,7 @@ const en = {
   'option quality': 'Quality',
   'option text': 'Text',
   'option size': 'Size',
+  'option scale': 'Size',
   'option angle': 'Angle',
   'option opacity': 'Opacity',
   'option color': 'Color',

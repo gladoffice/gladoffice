@@ -63,28 +63,47 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
   {
     tool: opTool(
       'pdf_watermark_add',
-      'Add a text watermark to the listed pages. Every page when pages is omitted; it stays within each visible page. Defaults: opacity 0.25, rotation 45, size 48, #808080.',
+      'Watermark the listed pages with a text or picture. Every page when pages is omitted; it stays within each visible page. Defaults: center, opacity 0.25, rotation 45, text size 48, #808080, picture scale 30.',
       {
         pages,
         text: schema.text(),
+        attachment: schema.attachment,
+        scale: {
+          type: 'number',
+          minimum: 1,
+          maximum: 100,
+          description: 'Picture width, % of the page width.',
+        },
+        position: {
+          type: 'string',
+          enum: [...position.enum, 'middle-left', 'middle-right', 'center', 'tile'],
+        },
         opacity: { type: 'number', minimum: 0, maximum: 1, description: '0 to 1 fraction.' },
         rotation: { type: 'number', minimum: -360, maximum: 360, description: 'Degrees.' },
         size,
         color: schema.color,
       },
-      ['pages', 'opacity', 'rotation', 'size', 'color'],
+      ['pages', 'text', 'attachment', 'scale', 'position', 'opacity', 'rotation', 'size', 'color'],
     ),
     needs: ['modify'],
-    prepare(input, { pageCount }) {
+    picture: 'optional',
+    prepare(input, { pageCount, image }) {
+      if ((input.text === undefined) === !image)
+        throw new PdfAgentFailure('invalid', 'Give a text or a picture, one of them.');
       const indices = listed(input, pageCount);
       return {
         edit: {
           kind: 'watermark',
           spec: {
-            kind: 'text',
-            position: 'center',
+            ...(image
+              ? {
+                  kind: 'image' as const,
+                  image,
+                  scale: ((input.scale as number | undefined) ?? 30) / 100,
+                }
+              : { kind: 'text' as const, text: input.text as string }),
+            position: (input.position as WatermarkSpec['position'] | undefined) ?? 'center',
             pages: indices,
-            text: input.text as string,
             opacity: (input.opacity as number | undefined) ?? 0.25,
             rotation: (input.rotation as number | undefined) ?? 45,
             style: {

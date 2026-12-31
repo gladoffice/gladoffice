@@ -50,7 +50,13 @@ export type OptionRule = { when?: readonly [option: string, value: string] } & (
 )
 type Rules = Record<string, OptionRule>
 
-const COLOR = { type: 'color', start: '#808080' } as const
+/** what a watermark shows */
+const MARK = {
+  mark: { type: 'choice', values: ['text', 'logo'], start: 'text' },
+  text: { type: 'text', max: 200, start: '', when: ['mark', 'text'] },
+  color: { type: 'color', start: '#808080', when: ['mark', 'text'] },
+  logo: { type: 'logo', start: '', when: ['mark', 'logo'] },
+} as const
 const ANGLE = { type: 'number', min: -180, max: 180, unit: '°' } as const
 const SIDE = { type: 'number', min: 1, max: 16384, unit: 'px', when: ['mode', 'fit'] } as const
 const PERCENT = { type: 'number', min: 1, max: 100, unit: '%' } as const
@@ -65,11 +71,12 @@ export const RECIPE_STEPS = {
   'pdf-watermark': {
     kind: 'pdf',
     options: {
-      text: { type: 'text', max: 200, start: '' },
-      size: { type: 'number', min: 4, max: 144, start: 48, unit: 'pt' },
+      ...MARK,
+      size: { type: 'number', min: 4, max: 144, start: 48, unit: 'pt', when: ['mark', 'text'] },
+      scale: { ...PERCENT, start: 30, when: ['mark', 'logo'] },
+      position: { type: 'choice', values: WATERMARK_PLACES, start: 'center' },
       angle: { ...ANGLE, start: 45 },
       opacity: { ...PERCENT, start: 25 },
-      color: COLOR,
     },
   },
   'pdf-clean': { kind: 'pdf', options: {} },
@@ -85,10 +92,7 @@ export const RECIPE_STEPS = {
   'image-watermark': {
     kind: 'image',
     options: {
-      mark: { type: 'choice', values: ['text', 'logo'], start: 'text' },
-      text: { type: 'text', max: 200, start: '', when: ['mark', 'text'] },
-      color: { ...COLOR, when: ['mark', 'text'] },
-      logo: { type: 'logo', start: '', when: ['mark', 'logo'] },
+      ...MARK,
       position: { type: 'choice', values: WATERMARK_PLACES, start: 'bottom-right' },
       size: { ...PERCENT, start: 30 },
       angle: { ...ANGLE, start: 0 },

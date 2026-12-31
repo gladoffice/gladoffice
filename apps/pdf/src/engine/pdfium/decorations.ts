@@ -14,6 +14,7 @@ import {
   isLatin1,
   objectsBounds,
   objectsFitPage,
+  type Bounds,
   type ImageSource,
   type RGBA,
   type TextStyle,
@@ -165,6 +166,10 @@ export function addPageNumbers(doc: PdfDocument, spec: PageNumberSpec): Promise<
   );
 }
 
+/** `top` and `bottom` stand at 85 % and 15 % of the height; a corner or side stands at the margin. */
+type WatermarkPosition =
+  'center' | 'tile' | 'top' | 'bottom' | PageNumberPosition | 'middle-left' | 'middle-right';
+
 export interface WatermarkSpec {
   kind: 'text' | 'image';
   text?: string;
@@ -176,7 +181,7 @@ export interface WatermarkSpec {
   rotation: number;
   /** Image width as a fraction of the page width (image watermarks). */
   scale?: number;
-  position: 'center' | 'tile' | 'top' | 'bottom';
+  position: WatermarkPosition;
   pages: number[];
   /** Insert beneath the existing content instead of on top. */
   behind?: boolean;
@@ -193,9 +198,12 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
     const info = doc.pageInfo(pageIndex);
     const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
     const objs: number[] = [];
-    const place = (x: number, y: number) => {
+    const page: Bounds = { left: 0, bottom: 0, right: info.width, top: info.height };
+    /** the mark about (x, y), made smaller where it would leave `area` */
+    const place = (x: number, y: number, area = page) => {
+      let objects: number[] = [];
       if (spec.kind === 'text') {
-        const objects = createTextObjects(
+        objects = createTextObjects(
           doc,
           spec.text ?? '',
           spec.style ?? { font: 'Helvetica', size: 48, color: { r: 128, g: 128, b: 128, a: 255 } },
@@ -208,32 +216,10 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
             opacity: spec.opacity,
           },
         );
-        if (objects.length) {
-          const box = objectsBounds(doc, objects);
-          const scale = Math.min(
-            1,
-            x / Math.max(x - box.left, 1),
-            (info.width - x) / Math.max(box.right - x, 1),
-            y / Math.max(y - box.bottom, 1),
-            (info.height - y) / Math.max(box.top - y, 1),
-          );
-          if (scale < 1)
-            for (const obj of objects)
-              doc.m.FPDFPageObj_Transform(
-                obj,
-                scale,
-                0,
-                0,
-                scale,
-                x * (1 - scale),
-                y * (1 - scale),
-              );
-        }
-        objs.push(...objects);
       } else if (spec.image) {
         const w = info.width * (spec.scale ?? 0.5);
         const h = (w * spec.image.height) / Math.max(1, spec.image.width);
-        objs.push(
+        objects = [
           createImageObject(
             doc,
             pageIndex,
@@ -245,15 +231,57 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
             spec.rotation,
             spec.opacity,
           ),
-        );
+        ];
       }
+      if (!objects.length) return;
+      objs.push(...objects);
+      const box = objectsBounds(doc, objects);
+      const scale = Math.min(
+        1,
+        (x - area.left) / Math.max(x - box.left, 1),
+        (area.right - x) / Math.max(box.right - x, 1),
+        (y - area.bottom) / Math.max(y - box.bottom, 1),
+        (area.top - y) / Math.max(box.top - y, 1),
+      );
+      /** how far to the area's edge from the mark's own, once it is scaled about its middle */
+      const gap = (edge: 'left' | 'right' | 'bottom' | 'top', middle: number) =>
+        area[edge] - middle - (box[edge] - middle) * scale;
+      const [v, h] = spec.position.split('-');
+      const dx = h === 'left' || h === 'right' ? gap(h, x) : 0;
+      const dy = h && (v === 'top' || v === 'bottom') ? gap(v, y) : 0;
+      if (scale < 1 || dx || dy)
+        for (const obj of objects)
+          doc.m.FPDFPageObj_Transform(
+            obj,
+            scale,
+            0,
+            0,
+            scale,
+            x * (1 - scale) + dx,
+            y * (1 - scale) + dy,
+          );
     };
     if (spec.position === 'tile') {
       const stepX = info.width / 3;
       const stepY = info.height / 4;
       for (let y = stepY / 2; y < info.height; y += stepY) {
-        for (let x = stepX / 2; x < info.width; x += stepX) place(x, y);
+        for (let x = stepX / 2; x < info.width; x += stepX)
+          // inside its own cell, so all are of one size and none covers another
+          place(x, y, {
+            left: x - stepX / 2,
+            right: x + stepX / 2,
+            bottom: y - stepY / 2,
+            top: y + stepY / 2,
+          });
       }
+    } else if (spec.position.includes('-')) {
+      const margin = Math.min(info.width, info.height) * 0.03;
+      place(info.width / 2, info.height / 2, {
+        left: margin,
+        right: info.width - margin,
+        bottom: margin,
+        top: info.height - margin,
+      });
     } else {
       const y =
         spec.position === 'top'

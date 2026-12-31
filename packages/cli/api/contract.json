@@ -24562,6 +24562,9 @@
           "color": {
             "type": "string"
           },
+          "file": {
+            "type": "string"
+          },
           "opacity": {
             "maximum": 1,
             "minimum": 0,
@@ -24577,10 +24580,31 @@
             "minItems": 1,
             "type": "array"
           },
+          "position": {
+            "enum": [
+              "top-left",
+              "top-center",
+              "top-right",
+              "bottom-left",
+              "bottom-center",
+              "bottom-right",
+              "middle-left",
+              "middle-right",
+              "center",
+              "tile"
+            ],
+            "type": "string"
+          },
           "rotation": {
             "maximum": 360,
             "minimum": -360,
             "type": "number"
+          },
+          "scale": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number",
+            "unit": "%"
           },
           "size": {
             "maximum": 144,
@@ -24588,7 +24612,6 @@
             "type": "number"
           },
           "text": {
-            "required": true,
             "type": "string"
           }
         },

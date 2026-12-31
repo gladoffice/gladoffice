@@ -80,6 +80,11 @@ export function recipeFormat(
   }
 }
 
+const logoPixels = async (url: string, browser: PictureBrowser, ctx: CommandContext) =>
+  (await import('./image-file'))
+    .loadPicture('logo', browser, ctx, dataUrlBytes(url))
+    .then(({ doc }) => doc.flatten())
+
 async function pdfSteps(
   input: string,
   steps: readonly RecipeStep[],
@@ -102,7 +107,10 @@ async function pdfSteps(
   try {
     const { bytes, notes } = await runPdfSteps(readInput(input), steps, {
       ...(password !== undefined ? { password } : {}),
-      readFile: () => Promise.reject(new Error('a recipe reads no other file')),
+      logo: async (url) => {
+        const { data, width, height } = await kept(logoPixels(url, browser, ctx))
+        return { rgba: data, width, height }
+      },
       encodeJpeg: (rgba, width, height, quality) => {
         const data = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.length)
         return kept(browser.encode({ data, width, height }, 'image/jpeg', quality))
@@ -146,7 +154,7 @@ async function pictureSteps(
   const { applyPictureSteps, keptBytes } = await import('@gladoffice/image-editor/batch/recipe')
   const changed = await applyPictureSteps(doc, steps, {
     text: async (picture, spec) => (await import('./image-text')).headlessText(picture, spec),
-    logo: async (url) => (await loadPicture('logo', browser, ctx, dataUrlBytes(url))).doc.flatten(),
+    logo: (url) => logoPixels(url, browser, ctx),
   })
   const kept = !changed && picture.format === target ? keptBytes(source, ext, clean) : undefined
   if (kept && quality === undefined) return kept
