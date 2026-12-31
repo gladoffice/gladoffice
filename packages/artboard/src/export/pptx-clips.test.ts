@@ -48,9 +48,10 @@ beforeEach(() => {
 it('only a slide whose timeline clicks cannot carry is offered as clips', () => {
   const across = slide(fade(900))
   const loop = slide(fade(0, { effect: 'pulse', trigger: 'loop' }))
+  const living = slide(fade(0, { effect: 'living-photo', trigger: 'loop' }))
   const path = slide(fade(900, { effect: 'path', path: 'M 0 0 L 10 0' }))
   const { timeline: _, ...clicks } = across
-  expect(clipSlides(deck([slide(fade(1000)), across, clicks, loop, path]))).toEqual([1, 3])
+  expect(clipSlides(deck([slide(fade(1000)), across, clicks, loop, path, living]))).toEqual([1, 3])
   expect(clipSlides(deck([across], { recording: { slides: [] } as never }))).toEqual([])
 })
 

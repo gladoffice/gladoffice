@@ -17,8 +17,6 @@ on Slides, Design and Whiteboard pages and leaves through every export those hav
 - The layout engine is our own (diagram-core `mind-map.ts`, `flowchart.ts`, `route.ts`): a tidy
   tree and a layered column layout with three-segment links. No dependency is added: elkjs is
   1.4 MB and EPL-2.0, dagre has no elbow links that PowerPoint's connectors can hold.
-- Mermaid text in and out is not built: the only parser here is inside the Mermaid library, which
-  needs a browser and is loaded for Markdown alone.
 - Size budget: 1,000 source lines, of them 600 in diagram-core.
 
 ## Decision (2026-12-31): the second part
