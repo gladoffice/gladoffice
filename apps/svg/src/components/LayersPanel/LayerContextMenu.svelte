@@ -5,6 +5,7 @@
   import type { NodeId } from '../../model/types'
   import { setNodesBone } from '../../store/bone-actions'
   import { traceImage } from '../../store/trace-actions'
+  import { makeArtboards } from '../../store/artboard-actions'
   import { getEditor } from '../../store/editor.svelte'
   import {
     arrangeSelection,
@@ -95,6 +96,9 @@
       disabled={contextNode.type !== 'group' &&
         !selectedIds.some((id) => project.nodes[id]?.type === 'group')}
       onclick={() => run(() => ungroupSelection(editor))}>{t('menu.edit.ungroup')}</button
+    >
+    <button type="button" role="menuitem" onclick={() => run(() => makeArtboards(editor))}
+      >{t('artboards.make')}</button
     >
     <div role="separator"></div>
     {#each ARRANGE as [direction, label] (direction)}
