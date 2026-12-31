@@ -3,7 +3,10 @@
 import type { PlatformStorage } from '@gladoffice/platform'
 
 export interface Draft {
-  /** the entry's file; of a new one `new:`, its collection's name and what it is a copy of */
+  /**
+   * the entry's file; of a new one, in lines, `new:` with its collection's name, the file it is a copy of
+   * or nothing, and a mark of its own when another tab has the first
+   */
   entry: string
   /** git's name of the file it began from, and its text; none for a new entry */
   base?: string | undefined

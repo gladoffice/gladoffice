@@ -14,7 +14,7 @@ import {
   type SiteConfig,
 } from '@gladoffice/site-content/config'
 import { desktopStore } from '@gladoffice/site-content/desktop'
-import { draftsOf } from '@gladoffice/site-content/drafts'
+import { draftsOf, type Draft } from '@gladoffice/site-content/drafts'
 import { DataError } from '@gladoffice/site-content/entry'
 import { inputFiles } from '@gladoffice/platform/browser'
 import { mediaAddress, newMediaPath } from '@gladoffice/site-content/files'
@@ -91,6 +91,22 @@ export function failureText(error: unknown): string | undefined {
 /** what the drafts that were set aside in a conflict are called, before their time; no path has a line end */
 export const asideOf = (entry: string) => `aside\n${entry}\n`
 
+/** the drafts of new entries that this tab has until it closes */
+const held = new Set<string>()
+/** whether a draft is this tab's, or becomes it: no other tab has it */
+async function hold(name: string): Promise<boolean> {
+  if (held.has(name) || !navigator.locks) return true
+  const got = await new Promise<boolean>((resolve) => {
+    const keep = (lock: Lock | null) => {
+      resolve(!!lock)
+      return lock ? new Promise<void>(() => {}) : undefined
+    }
+    navigator.locks.request(name, { ifAvailable: true }, keep).catch(() => resolve(true))
+  })
+  if (got) held.add(name)
+  return got
+}
+
 export class Site {
   /** counts what was read or saved: who shows it reads this */
   private seen = $state(0)
@@ -133,15 +149,28 @@ export class Site {
     return [...this.drafted].filter((each) => each === path || each.startsWith(asideOf(path)))
   }
 
+  /** what the draft of a new entry is called: one that no other tab has, or a name of its own */
+  async newDraft(collection: string, from: string | undefined, all: Draft[]): Promise<string> {
+    const { repository, branch } = this.place
+    const name = `new:${collection}\n${from ?? ''}`
+    const left = all.map(({ entry }) => entry).filter((each) => `${each}\n`.startsWith(`${name}\n`))
+    const own = `${name}\n${crypto.randomUUID()}`
+    for (const each of [...left, name, own])
+      if (await hold(`gladoffice-content\n${repository}\n${branch}\n${each}`)) return each
+    return own
+  }
+
   forget(draft: string): void {
     this.drafted.delete(draft)
     void this.drafts.remove(draft).catch(() => {})
   }
-  /** the drafts of an entry go along with its new name */
+  /** the drafts of an entry go along with its new name, and those of its copies */
   async rename(from: string, to: string): Promise<void> {
-    const keys = this.draftsFor(from)
+    // a path is all of a line of their names
+    const keys = [...this.drafted].filter((each) => each.split('\n').includes(from))
     for (const key of keys) {
-      const entry = key === from ? to : key.replace(asideOf(from), () => asideOf(to))
+      const lines = key.split('\n').map((line) => (line === from ? to : line))
+      const entry = lines.join('\n')
       const draft = await this.drafts.get(key)
       if (!draft) continue
       this.drafts.keep({ ...draft, entry }, sayFailure)

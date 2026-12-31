@@ -114,6 +114,21 @@ describe('the size a category allows', () => {
     expect(errors.join('\n')).toMatch(/unknown category "constructor"/)
   })
 
+  it('a pending template may keep the size it has, and get no other wrong one', () => {
+    const cat = loadCatalog()
+    const id = 'website-courtyard-game-nights-g8576'
+    const t = JSON.parse(
+      readFileSync(join(import.meta.dirname, '..', 'templates', `${id}.json`), 'utf8'),
+    )
+    const sizeErrors = (width: number, height: number): string[] =>
+      validateTemplate({ ...t, width, height }, `${id}.json`, cat).filter((e: string) =>
+        e.includes('allows'),
+      )
+    expect(sizeErrors(1440, 4000)).toEqual([])
+    expect(sizeErrors(1440, 900)).toEqual([])
+    expect(sizeErrors(1280, 4000)).toHaveLength(1)
+  })
+
   it('the validator refuses a template whose size its category does not allow', () => {
     const cat = loadCatalog()
     const dir = join(import.meta.dirname, '..', 'templates')
