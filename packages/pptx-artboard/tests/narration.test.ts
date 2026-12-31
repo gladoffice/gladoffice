@@ -29,6 +29,8 @@ function deck() {
       animation: { effect: 'fade', trigger, delay, duration: 400, order },
     })
   doc.pages[0]!.elements.push(shape(1, 'auto', 500), shape(2, 'auto', 2000), shape(3, 'click', 0))
+  // PowerPoint writes this one in two versions, each with the slide's time
+  doc.pages[0]!.transition = { effect: 'morph', duration: 700 }
   doc.pages.push(createPage())
   return doc
 }
@@ -76,6 +78,7 @@ describe('a recorded talk in PowerPoint', () => {
     )
     expect(xml).toContain('<a:srcRect l="21875" t="0" r="21875" b="0"/>')
     expect(xml).toContain('prst="ellipse"')
+    expect(xml.match(/<p:transition\b/g)).toHaveLength(xml.match(/advTm="9000"/g)!.length)
     expect(xml).toContain('<p14:tracePt t="150" x="3048000" y="6858000"/>')
     expect(opened.archive.readText('ppt/presProps.xml')).toContain('showNarration="1"')
   })
