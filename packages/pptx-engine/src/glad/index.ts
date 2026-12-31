@@ -30,6 +30,7 @@ export {
   type NewChartOptions,
   setChartData,
 } from './chart-text'
+export { coverCrop } from './cover-crop'
 export { footerBoxName, footerBoxOf, requestedFooter } from './footer-boxes'
 export { liesOnItsSide } from './lying'
 export { withParseMemo } from './parse-memo'
@@ -68,7 +69,12 @@ export const pasteSlide: typeof engine.pasteSlide = (opened, afterIndex, bundle,
   engine.pasteSlide(
     opened,
     afterIndex,
-    fitBundle(bundle, opened.deck.size, opened.archive.readText('ppt/presentation.xml') ?? ''),
+    fitBundle(
+      bundle,
+      opened.deck.size,
+      opened.archive.readText('ppt/presentation.xml') ?? '',
+      opts?.keepSourceFormatting,
+    ),
     opts,
   )
 

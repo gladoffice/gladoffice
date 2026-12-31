@@ -5,6 +5,8 @@ import { Buffer } from 'buffer'
 import type { SlideBundle } from '../slide-transfer'
 import { patchPictureSrcRect } from '../generate'
 import { groupChildSlices } from '../index'
+import { coverCrop } from './cover-crop'
+import { defaultStyleXml } from './presentation-order'
 import { scaleTableGrid } from './table-scale'
 
 type Size = { cx: number; cy: number }
@@ -97,7 +99,7 @@ function pageFilling(xml: string, { from, to }: Fit): string | null {
   const picture = xml.startsWith('<p:pic')
   if (!picture && !(xml.startsWith('<p:sp') && /<a:prstGeom\s[^>]*prst="rect"/.test(xml)))
     return null
-  const xfrm = /<a:xfrm\b(?![^>]*\srot=)[^>]*>[\s\S]*?<\/a:xfrm>/.exec(xml)?.[0]
+  const xfrm = /<a:xfrm\b(?![^>]*\srot=["'](?!0["']))[^>]*>[\s\S]*?<\/a:xfrm>/.exec(xml)?.[0]
   if (!xfrm) return null
   const at: Record<string, number> = {}
   framed(
@@ -116,30 +118,48 @@ function pageFilling(xml: string, { from, to }: Fit): string | null {
       (_v, name) => to[name as keyof Size],
     ),
   )
-  return picture ? cutToShape(filled, (to.cx / to.cy) * (from.cy / from.cx)) : filled
+  return picture ? cutToCover(filled, { w: cx, h: cy }, to) : filled
 }
 
-/** A picture's crop, cut evenly at two more sides for a frame `k` times as wide for its height. */
-function cutToShape(xml: string, k: number): string {
+/** A picture drawn in a frame of size `was`, cut further to cover one of size `to`. */
+function cutToCover(xml: string, was: { w: number; h: number }, to: Size): string {
   const cut = { l: 0, t: 0, r: 0, b: 0 }
   numbers(/<a:srcRect\b[^>]*>/.exec(xml)?.[0] ?? '', 'l|t|r|b', (v, name) => {
     cut[name as keyof typeof cut] = v / 100000
     return v
   })
-  const [a, b, share] = k < 1 ? (['l', 'r', 1 - k] as const) : (['t', 'b', 1 - 1 / k] as const)
-  const more = ((1 - cut[a] - cut[b]) * share) / 2
-  cut[a] += more
-  cut[b] += more
-  return patchPictureSrcRect(xml, cut)
+  const [across, down] = [1 - cut.l - cut.r, 1 - cut.t - cut.b]
+  const { l = 0, t = 0, r = 0, b = 0 } = coverCrop(was, to.cx, to.cy)
+  return patchPictureSrcRect(xml, {
+    l: cut.l + (across * l) / 100000,
+    r: cut.r + (across * r) / 100000,
+    t: cut.t + (down * t) / 100000,
+    b: cut.b + (down * b) / 100000,
+  })
 }
 
-/** Text of no size of its own, outside a placeholder, says the default it is drawn with. */
-function withDefaultSize(xml: string, sz: number): string {
-  const table = xml.startsWith('<p:graphicFrame')
-  if ((!table && xml.includes('<p:ph')) || /<a:defRPr\s[^>]*\bsz=/.test(xml)) return xml
-  return xml
-    .replace(/<a:r>(?!\s*<a:rPr\b)/g, '<a:r><a:rPr/>')
-    .replace(/<a:(?:rPr|endParaRPr)\b(?![^>]*\ssz=)/g, (open) => `${open} sz="${sz}"`)
+const defaultSize = (props = '') => /<a:defRPr\s(?:[^>]*\s)?sz=["'](\d+)/.exec(props)?.[1]
+const levelSize = (style: string, level: number) =>
+  defaultSize(new RegExp(`<a:lvl${level}pPr\\b[\\s\\S]*?</a:lvl${level}pPr>`).exec(style)?.[0])
+
+/**
+ * Text outside a placeholder whose size neither it, its paragraph nor its box says is drawn at
+ * the deck's default, which nothing scales: it says that size itself.
+ */
+function withDefaultSizes(xml: string, deckStyle: string): string {
+  if (!xml.startsWith('<p:graphicFrame') && xml.includes('<p:ph')) return xml
+  return xml.replace(/<(p|a):txBody>[\s\S]*?<\/\1:txBody>/g, (body) => {
+    const boxStyle = /<a:lstStyle>[\s\S]*?<\/a:lstStyle>/.exec(body)?.[0] ?? ''
+    return body.replace(/<a:p>[\s\S]*?<\/a:p>/g, (paragraph) => {
+      const props = /<a:pPr\b(?:[^>]*\/>|[\s\S]*?<\/a:pPr>)/.exec(paragraph)?.[0] ?? ''
+      const level = Number(/^<a:pPr\s[^>]*?\blvl=["'](\d)/.exec(props)?.[1] ?? 0) + 1
+      if (defaultSize(props) ?? levelSize(boxStyle, level)) return paragraph
+      const sz = levelSize(deckStyle, level) ?? 1800
+      return paragraph
+        .replace(/<a:(?:r|fld\s[^>]*)>(?!\s*<a:rPr\b)/g, '$&<a:rPr/>')
+        .replace(/<a:(?:rPr|endParaRPr)\b(?![^>]*\ssz=)/g, `$& sz="${sz}"`)
+    })
+  })
 }
 
 /** Motion paths are written in parts of the page. */
@@ -158,7 +178,8 @@ function motions(xml: string, { from, to, s }: Fit): string {
     )
 }
 
-function fitted(xml: string, fit: Fit, defaultSize?: number): string {
+/** `deckStyle`: the text defaults for what says no size; absent where they stay the same */
+function fitted(xml: string, fit: Fit, deckStyle?: string): string {
   let out = ''
   let end = 0
   // a table in a group is scaled with it
@@ -167,7 +188,7 @@ function fitted(xml: string, fit: Fit, defaultSize?: number): string {
     { cx: fit.s, cy: fit.s },
   ]
   for (const member of groupChildSlices(xml)) {
-    const own = defaultSize ? withDefaultSize(member.xml, defaultSize) : member.xml
+    const own = deckStyle === undefined ? member.xml : withDefaultSizes(member.xml, deckStyle)
     const made = pageFilling(own, fit) ?? placed(own, fit)
     // what lies between the members may be ink or another object this model does not read
     out +=
@@ -180,16 +201,26 @@ function fitted(xml: string, fit: Fit, defaultSize?: number): string {
 
 /**
  * The bundle for a deck with slides of size `to`. Its own master and layouts, which come
- * along with its source formatting, are fitted the same way each time, so a second slide finds them.
+ * along with its source formatting (`keepSource`), are fitted the same way each time, so a second
+ * slide finds them.
  */
-export function fitBundle(bundle: SlideBundle, to: Size, presentationXml: string): SlideBundle {
+export function fitBundle(
+  bundle: SlideBundle,
+  to: Size,
+  presentationXml: string,
+  keepSource?: boolean,
+): SlideBundle {
   const from = bundle.slideSize
   if (!from || (from.cx === to.cx && from.cy === to.cy)) return bundle
   const s = Math.min(to.cx / from.cx, to.cy / from.cy)
   const fit = { from, to, s, dx: (to.cx - from.cx * s) / 2, dy: (to.cy - from.cy * s) / 2 }
-  const defaults = /<p:defaultTextStyle>[\s\S]*?<a:lvl1pPr\b[\s\S]*?<a:defRPr\s[^>]*\bsz="(\d+)"/
-  const defaultSize = Number(defaults.exec(presentationXml)?.[1] ?? 1800)
   const { chain } = bundle
+  const deckStyle =
+    keepSource && chain
+      ? (chain.defaultTextStyle ?? '')
+      : s === 1
+        ? undefined
+        : (defaultStyleXml(presentationXml) ?? '')
   const within = (parts: SlideBundle['parts'], of: RegExp, change: (xml: string) => string) =>
     Object.fromEntries(
       Object.entries(parts).map(([path, data]) => [
@@ -201,7 +232,7 @@ export function fitBundle(bundle: SlideBundle, to: Size, presentationXml: string
     )
   return {
     ...bundle,
-    slideXml: fitted(bundle.slideXml, fit, s === 1 ? undefined : defaultSize),
+    slideXml: fitted(bundle.slideXml, fit, deckStyle),
     // SmartArt is drawn from its picture of shapes, in lengths of the slide; a chart says its type sizes
     parts: within(bundle.parts, /^ppt\/(?:diagrams\/drawing|charts\/chart)[^/]*\.xml$/, (xml) =>
       drawing(xml, s),
@@ -210,7 +241,7 @@ export function fitBundle(bundle: SlideBundle, to: Size, presentationXml: string
       chain: {
         ...chain,
         parts: within(chain.parts, /^ppt\/slide(?:Layout|Master)s\/[^/]+\.xml$/, (xml) =>
-          fitted(xml, fit),
+          fitted(xml, fit, deckStyle),
         ),
       },
     }),

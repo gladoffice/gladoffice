@@ -2503,7 +2503,11 @@ theme, or with mode source its own`). One op per slide; a batch opens each sourc
   type and lines too, and centred; a full-page picture or box covers the new page, the picture
   cut and not stretched, and with `mode: "source"` its master and layouts are fitted the same
   way (`packages/pptx-engine/src/glad/paste-fit.ts`; `a slide pasted into a deck of another
-page size is scaled to fit and centred`). Microsoft's pages do not say what PowerPoint does
+page size is scaled to fit and centred`). Text is scaled from the size it is drawn at: its own, its
+  paragraph's, its box's, and where none of them says one, the deck default's (the destination's, or
+  with `mode: "source"` the source deck's), which it then says itself (`each paragraph of a pasted box
+is scaled from the size it inherits`). The picture is cut from its own frame to the page's shape
+  (`a picture larger than the page is cut from its own frame, not from the page’s`). Microsoft's pages do not say what PowerPoint does
   (searched 2026-12-30), so this is its Ensure Fit. A `.glad` deck has no op that
   takes pages from another file (design ops add, copy and move pages within one document).
 - **Masters and layouts of a .pptx** (CLI parity, 2026-12-09). `slides read --layouts` gives
