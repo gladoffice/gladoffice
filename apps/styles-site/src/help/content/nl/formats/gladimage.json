@@ -1,6 +1,6 @@
 {
   "title": "GLADIMAGE-bestand: afbeelding met lagen | GladOffice",
-  "description": "Een .gladimage-bestand is een afbeelding met lagen uit de GladOffice-app Afbeelding, die git kan volgen. Bekijk de inhoud en sla het op als PSD, PNG of JPEG.",
+  "description": "Een .gladimage-bestand is een afbeelding met lagen uit de app Afbeelding, die git kan volgen. Bekijk de inhoud, open het en bewaar als PSD, PNG of JPEG.",
   "h1": "GLADIMAGE",
   "name": "GladOffice-afbeelding met lagen",
   "lead": "GLADIMAGE bewaart een afbeelding met alles wat de GladOffice-app Afbeelding kan bewerken: lagen, groepen, maskers, aanpassingen, tekst, vormen en stijlen.",
