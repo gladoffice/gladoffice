@@ -6,8 +6,8 @@ import {
   type TranslatableText,
 } from '@gladoffice/i18n/translate-texts'
 import { expect, it, vi } from 'vitest'
-import { routeOf, type OfflineRequest } from '../src/api'
-import { detectLanguage } from '../src/detect'
+import { listedModels, routeOf, type OfflineRequest } from '../src/api'
+import { couldBe, detectLanguage } from '../src/detect'
 import { deviceTranslator } from '../src/device'
 import { sentences } from '../src/sentences'
 
@@ -56,6 +56,71 @@ it('a text whose link lost its words is translated format by format', async () =
   })
   expect(done).toEqual({ texts: { a: '<1>SEE </1><2>OUR SITE</2><3> NOW.</3>' }, failed: [] })
   expect(translate).toHaveBeenCalledTimes(2)
+})
+
+it('a Japanese heading in Chinese characters alone is translated into Chinese', async () => {
+  const translate = vi.fn(async () => ['会社案内です'])
+  const ask = deviceTranslator({ translate }, 'ja')
+  const texts = await ask([{ id: 'a', text: '会社概要説明' }], { lang: 'zh' })
+  expect(texts.get('a')).toBe('会社案内です')
+  expect(detectLanguage('这个报告为客户')).toEqual({ lang: 'zh', sure: true })
+})
+
+it('a paragraph in a script of another language is kept and listed', async () => {
+  const translate = vi.fn(upper)
+  const done = await translateTexts(
+    [text('a', 'Der Bericht'), text('b', '公司的季度报告 ABC'), text('c', 'Отчёт для клиентов')],
+    { lang: 'fr', translate: deviceTranslator({ translate }, 'de') },
+  )
+  expect(done.texts).toEqual({ a: 'DER BERICHT' })
+  expect(done.failed.map(({ id }) => id)).toEqual(['b', 'c'])
+  expect(translate.mock.calls.flatMap(([{ texts }]) => texts.map((each) => each.text))).toEqual([
+    'Der Bericht',
+  ])
+  expect(couldBe('使用 Microsoft Office 365', 'zh')).toBe(true)
+  expect(couldBe('Executive Summary', 'zh')).toBe(false)
+  expect(couldBe('会社概要', 'ja')).toBe(true)
+})
+
+it('an address, a field or a code alone stays as it is', async () => {
+  const translate = vi.fn(upper)
+  const alone = ['https://gladoffice.com/a?b=1', 'info@gladoffice.com', '{{name}}', 'AB-1234, 2026']
+  const done = await translateTexts(
+    alone.map((each, i) => text(String(i), each)),
+    { lang: 'fr', translate: deviceTranslator({ translate }, 'en') },
+  )
+  expect(Object.values(done.texts)).toEqual(alone)
+  expect(done.failed).toEqual([])
+  expect(translate).not.toHaveBeenCalled()
+})
+
+it('a sentence whose address, field or code was spoiled is kept and listed', async () => {
+  const translate = async ({ texts }: OfflineRequest) =>
+    texts.map(({ text: words }) =>
+      words.replace('{{name}}', '{{nom}}').replace('.com', '. com').replace('XM4', 'XM 4'),
+    )
+  const done = await translateTexts(
+    [
+      text('field', 'Dear {{name}}, thank you.'),
+      text('address', 'See https://gladoffice.com.'),
+      text('code', 'The WH-1000XM4 is here.'),
+      text('kept', 'Write to {{team}} about AB-1234 in Q3.'),
+    ],
+    { lang: 'fr', translate: deviceTranslator({ translate }, 'en') },
+  )
+  expect(done.failed.map(({ id }) => id)).toEqual(['field', 'address', 'code'])
+  expect(Object.keys(done.texts)).toEqual(['kept'])
+})
+
+it('the languages offered are those whose models the build lists', () => {
+  const list = {
+    'translate/engine.wasm': [],
+    'translate/en-zh/model.bin': [],
+    'translate/en-zh/lex.bin': [],
+    'translate/zh-en/model.bin': [],
+    'stt/base/encoder.onnx': [],
+  }
+  expect(listedModels(list)).toEqual(['en-zh', 'zh-en'])
 })
 
 it('Chinese gets its own punctuation, numbers and Latin words keep theirs', async () => {

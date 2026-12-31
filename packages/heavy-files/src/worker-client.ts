@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The page's side of a model worker (speech to text, translation on the device): one worker for
-// the page, started on first use and kept, as its models stay open.
+// the page, started on first use and ended after two minutes with no request, so its models' memory
+// goes with it.
 
 /** what such a worker answers, by the request's id; `AbortError` as the message: cancelled */
 export type WorkerReply<Progress> =
@@ -14,6 +15,8 @@ interface Asking<Progress> {
   transfer?: Transferable[]
 }
 
+const IDLE_MS = 120_000
+
 const abortError = () => new DOMException('Cancelled', 'AbortError')
 
 export function workerClient<Progress, Reply extends WorkerReply<Progress>>(
@@ -24,9 +27,11 @@ export function workerClient<Progress, Reply extends WorkerReply<Progress>>(
   /** a WebAssembly runtime that crashed stays broken: the next request starts a new worker */
   let broken = false
   let next = 0
+  let idle: ReturnType<typeof setTimeout> | undefined
   const listeners = new Map<number, (reply: Reply | WorkerReply<Progress>) => void>()
 
   const stop = () => {
+    clearTimeout(idle)
     worker?.terminate()
     worker = null
     broken = false
@@ -50,11 +55,14 @@ export function workerClient<Progress, Reply extends WorkerReply<Progress>>(
   ): Promise<Extract<Reply, { type: 'result' }>> => {
     if (signal?.aborted) return Promise.reject(abortError())
     const id = ++next
+    clearTimeout(idle)
     return new Promise((resolve, reject) => {
       const done = () => {
         signal?.removeEventListener('abort', onAbort)
         listeners.delete(id)
-        if (broken && !listeners.size) stop()
+        if (listeners.size) return
+        if (broken) stop()
+        else idle = setTimeout(stop, IDLE_MS)
       }
       const onAbort = () => {
         worker?.postMessage({ type: 'cancel', id })

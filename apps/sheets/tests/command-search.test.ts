@@ -182,6 +182,19 @@ describe('command search in Sheets', () => {
     expect(off).toContain('ribbon.menu:appTranslate')
   })
 
+  it('Translate waits for a provider in a build without the translate pack', async () => {
+    vi.stubGlobal('__GLADOFFICE_TRANSLATE__', 'off')
+    try {
+      const { search } = await mountSheets(null)
+      mounted!.chrome.aiAvailable = false
+      flushSync()
+      const ids = (await search.commands()).map((command) => command.id)
+      expect(ids.some((id) => id.startsWith('ribbon.menu:appTranslate'))).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('in another language the English name is matched too', async () => {
     const { header } = await mountSheets()
     await loadLanguage('de')

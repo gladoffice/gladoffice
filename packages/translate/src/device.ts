@@ -4,8 +4,9 @@ import type { Lang } from '@gladoffice/i18n'
 import type { Translator } from '@gladoffice/i18n/translate-texts'
 import { anchored, isUnspaced } from './anchors'
 import { routeOf, type Asked, type DownloadProgress, type OfflineTranslator } from './api'
-import { detectLanguage } from './detect'
+import { couldBe, detectLanguage } from './detect'
 import { fromEngine, toEngine } from './marks'
+import { isOnlyTokens, keepsTokens } from './tokens'
 
 const whole = (text: string, lang: string): Asked => {
   const unspaced = isUnspaced(lang) && anchored(text)
@@ -21,7 +22,7 @@ const whole = (text: string, lang: string): Asked => {
 const inPieces = (text: string): Asked => {
   // odd places are marks
   const parts = text.split(/(<\/?\d+\/?>)/)
-  const spoken = parts.flatMap((part, i) => (i % 2 || !/\p{L}/u.test(part) ? [] : [i]))
+  const spoken = parts.flatMap((part, i) => (i % 2 || isOnlyTokens(part) ? [] : [i]))
   return {
     texts: spoken.map((i) => ({ text: parts[i]!.trim(), html: false })),
     join: (answers) => {
@@ -44,7 +45,9 @@ const punctuated = (text: string) =>
 
 /**
  * The translator from `from`. A text whose marks were refused is asked for again
- * (`translateTexts`) and then goes in pieces. One already in the wanted language stays.
+ * (`translateTexts`) and then goes in pieces. One already in the wanted language stays. One left
+ * out of the answer is listed as kept: in a script `from` is not written in, or with an address,
+ * a field or a code that the engine spoiled.
  */
 export function deviceTranslator(
   device: Pick<OfflineTranslator, 'translate'>,
@@ -56,11 +59,20 @@ export function deviceTranslator(
     const route = routeOf(from, lang as Lang)
     if (!route) throw new Error(`There is no model from ${from} to ${lang}`)
     const translated = new Map<string, string>()
-    const work: ({ id: string } & Asked)[] = []
+    const work: ({ id: string; marked: string } & Asked)[] = []
     for (const { id, text } of texts) {
-      const found = detectLanguage(text.replace(/<[^>]*>/g, ''))
-      if (found?.sure && found.lang === lang) translated.set(id, text)
-      else work.push({ id, ...(answered.has(id) ? inPieces(text) : whole(text, lang)) })
+      const words = text.replace(/<[^>]*>/g, '')
+      const found = detectLanguage(words)
+      // a Japanese heading can be all Chinese characters
+      const settled =
+        found?.sure && found.lang === lang && !(from === 'ja' && lang.startsWith('zh'))
+      if (settled || isOnlyTokens(text)) translated.set(id, text)
+      else if (couldBe(words, from))
+        work.push({
+          id,
+          marked: text,
+          ...(answered.has(id) ? inPieces(text) : whole(text, lang)),
+        })
     }
     if (!work.length) return translated
     const answers = await device.translate(
@@ -68,9 +80,10 @@ export function deviceTranslator(
       { signal, onDownload },
     )
     let at = 0
-    for (const { id, texts, join } of work) {
-      const text = join(answers.slice(at, (at += texts.length)))
-      translated.set(id, lang.startsWith('zh') ? punctuated(text) : text)
+    for (const { id, marked, texts, join } of work) {
+      const answer = join(answers.slice(at, (at += texts.length)))
+      const text = lang.startsWith('zh') ? punctuated(answer) : answer
+      if (keepsTokens(marked, text)) translated.set(id, text)
       answered.add(id)
     }
     return translated

@@ -83,8 +83,9 @@ export async function openEngine(
       const responses = second
         ? service.translateViaPivoting(first!, second, messages, options)
         : service.translate(first!, messages, options)
-      const translated = responses.get(0).getTranslatedText()
-      for (const each of [messages, options, responses]) each.delete()
+      const response = responses.get(0)
+      const translated = response.getTranslatedText()
+      for (const each of [messages, options, response, responses]) each.delete()
       return translated
     },
   }

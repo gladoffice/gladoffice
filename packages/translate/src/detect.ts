@@ -33,6 +33,17 @@ const words = Object.entries(WORDS).map(
   ([lang, list]) => [lang as Lang, new Set(list.split(' '))] as const,
 )
 
+const LATIN = /\p{Script=Latin}/gu
+/** Whether a text can be in `lang` by its script; names in Latin letters stand in every language. */
+export function couldBe(text: string, lang: Lang): boolean {
+  const count = (script: RegExp) => text.match(script)?.length ?? 0
+  const han = /\p{Script=Han}/gu
+  const script = lang.startsWith('zh') ? han : SCRIPTS.find(([each]) => each === lang)?.[1]
+  const own = count(script ?? LATIN) + (lang === 'ja' ? count(han) : 0)
+  const foreign = count(/\p{L}/gu) - own - (script ? count(LATIN) : 0)
+  return own > 0 && own >= foreign
+}
+
 /** `sure`: enough of the text says so to leave it untranslated when it is in the wanted language */
 export function detectLanguage(text: string): { lang: Lang; sure: boolean } | null {
   const count = (script: RegExp) => text.match(script)?.length ?? 0

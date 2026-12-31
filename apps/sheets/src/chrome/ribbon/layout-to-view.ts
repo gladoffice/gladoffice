@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // The Page Layout, Formulas, Data, Review and View tabs of the ribbon (../commands.ts).
 import { SHEETS_TRANSLATE_LANGUAGES } from '@gladoffice/ai-web/agent-panel-sheets-presets'
+import { canAskAi, translatesHere } from '@gladoffice/platform/ai-mode'
 import type { MenuOption } from '@gladoffice/ui/svelte/menu'
 import { COLOR_SCHEMES, FONT_SCHEMES, THEME_PRESETS } from '../../renderer/themes'
 import { paperName, PAPER_SIZES } from '../../renderer/paper-sizes'
@@ -449,10 +450,12 @@ export const REVIEW: RibbonTab = {
               value: language,
               label: language,
             })),
-            { value: 'document', label: t('appTranslateDocument') },
+            ...(translatesHere() || canAskAi()
+              ? [{ value: 'document', label: t('appTranslateDocument') }]
+              : []),
           ],
           {
-            ai: 'partly',
+            ai: translatesHere() ? 'partly' : true,
             values: true,
             pick: (value) => (value === 'document' ? 'translate-document-open' : `ai-run:${value}`),
           },

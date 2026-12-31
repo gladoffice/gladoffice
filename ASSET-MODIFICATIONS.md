@@ -921,7 +921,7 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
 
 ## Offline translation files (packages/translate/files, the `translate` pack)
 
-- `engine.wasm` and the forty folders `<from>-<to>/` (`model.bin`, `lex.bin`, `vocab.spm`, or
+- `engine.wasm` and the eight folders `<from>-<to>/` (`model.bin`, `lex.bin`, `vocab.spm`, or
   `srcvocab.spm` and `trgvocab.spm`): Mozilla's Bergamot engine v0.6.0 and its translation models
   as Firefox downloads them, MPL-2.0 (`LICENSE-mozilla-translations.txt`, from
   https://github.com/mozilla/translations), taken on 2026-12-31 from Mozilla's Remote Settings

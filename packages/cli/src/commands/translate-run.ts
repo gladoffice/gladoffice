@@ -113,7 +113,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       {
         reason: 'unsupported',
         suggestion:
-          'run `bun run assets:fetch` in a checkout, or set GLADOFFICE_TRANSLATE_DIR to the translation files',
+          'there are models for English, Chinese (Simplified), French, German and Spanish: run `bun run assets:fetch` in a checkout, or set GLADOFFICE_TRANSLATE_DIR to the translation files',
       },
     )
   const done = await translateTexts(texts, {

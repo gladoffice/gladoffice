@@ -23,6 +23,7 @@
   import RecolorPanel from './RecolorPanel.svelte'
   import BackgroundPanel from './BackgroundPanel.svelte'
   import { annotate } from '../../annotate/state.svelte'
+  import { translatesHere } from '@gladoffice/platform/ai-mode'
   import { recordUncaughtError } from '@gladoffice/platform/error-report'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf } from '../../layouts/layouts'
@@ -122,9 +123,15 @@
     {:catch}<!-- no AI review when its code cannot load; kept for Report on GitHub -->{/await}
   {/if}
 {/if}
-{#if annotate.app && ['deck', 'design'].includes(resolveKind(editor.doc))}
+{#if annotate.app && (translatesHere() ? ['deck', 'design'] : ['design']).includes(resolveKind(editor.doc))}
   <!-- in Slides the menu of AI review has it, while there is one -->
-  <span class={resolveKind(editor.doc) === 'deck' ? 'gladoffice-ai-absent' : ''}>
+  <span
+    class={resolveKind(editor.doc) === 'deck'
+      ? 'gladoffice-ai-absent'
+      : translatesHere()
+        ? ''
+        : 'gladoffice-ai gladoffice-ai-direct'}
+  >
     <button
       type="button"
       data-translate-document

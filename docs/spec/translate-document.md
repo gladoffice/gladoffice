@@ -18,7 +18,8 @@ Related: [ai.md](ai.md), [ai-copy-prompt.md](ai-copy-prompt.md),
   document…**. Design: the same button beside the page controls, which there holds only this
   item. Sheets: Review › Translate › **Translate document…**. It is there without a provider and with
   a local agent (ACP) too, which has no endpoint to ask: then the device translates, and Slides has
-  the button itself instead of AI review.
+  the button itself instead of AI review. Only a build without the `translate` pack waits for a
+  provider.
 - **The dialog.** The language (the 21 interface languages, each in its own name); **New copy**
   (the default: the open document is not touched) or **Replace the text**; and an optional list of
   terms, one per line, `source = translation` (a term alone stays as it is). **Translate** starts.

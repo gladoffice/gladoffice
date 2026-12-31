@@ -67,7 +67,8 @@ Node for the CLI and MCP). No other third-party code.
 - **Cancel and failures:** the voice detection and the decoding give the worker's thread back
   regularly, so Cancel stops the work within a run, and the voice detection reports its share of
   the progress. A runtime that failed is never used again: its session is forgotten, and the page
-  starts a new worker for the next request.
+  starts a new worker for the next request. With no request for two minutes the worker ends, and its
+  models' memory with it.
 - **Entries:** `.` (pure parts and types), `./client` (the browser's worker, the models from
   `models/<sha>/` and the shared `ort/<hash>/` runtime), `./node` (`nodeTranscriber(dir?)`).
 

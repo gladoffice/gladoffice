@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Writes models.json: the engine and, for each language of the app to and from English, the newest
+ * Writes models.json: the engine and, for each language offered to and from English, the newest
  * model that Mozilla released for Firefox. `base-memory` models before `tiny` ones; the larger
  * `base` ones, which Firefox uses on desktops for a few languages, are left out.
  *
@@ -9,8 +9,9 @@
 import { writeFileSync } from 'node:fs'
 
 const RECORDS = 'https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/'
-const LANGUAGES = 'ar cs de es fr he hi id it ja ko ms nl pl pt ru th vi zh-Hans zh-Hant'.split(' ')
-const OURS = { 'zh-Hans': 'zh', 'zh-Hant': 'zh-TW' }
+// the first set (docs/spec/translate-offline.md, Languages); Mozilla has the app's others too
+const LANGUAGES = ['de', 'es', 'fr', 'zh-Hans']
+const OURS = { 'zh-Hans': 'zh' }
 const FILES = {
   model: 'model.bin',
   lex: 'lex.bin',

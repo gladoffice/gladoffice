@@ -15,6 +15,7 @@ export const translateDocumentEnglish = {
   downloadFirst: 'The first time, {size} MB are downloaded.',
   downloading: 'Downloading: {done} of {total} MB',
   downloadFailed: 'The languages could not be downloaded. Check the connection and try again.',
+  choose: 'Choose both languages. This device translates only between the ones listed.',
   noRoute: 'This device cannot translate between these two languages.',
   missing: 'Translation on this device is not available here.',
   result: 'Result',

@@ -12,7 +12,7 @@ export const OPTIONAL_FOLDERS = [
   'packages/tts/files/',
   // 258 MB, no pack yet (Beta, docs/spec/stt.md, 3); Transcribe says that it is not available
   'packages/stt/files/',
-  // 1 GB (docs/spec/translate-offline.md); Translate document says that it is not available
+  // 228 MB (docs/spec/translate-offline.md); Translate document then needs an AI provider
   'packages/translate/files/',
   // no pack yet (Beta, docs/spec/image-editor.md, Colorize)
   'packages/cutout/colorize/',

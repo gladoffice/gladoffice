@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The browser client (docs/spec/stt.md, 2): one transcription worker for the page, started
-// on first use and kept (models stay open). The models are downloaded on their own from our
+// on first use and ended after two minutes without a request. The models are downloaded on their own from our
 // site (`models/<sha>/`), on the web and in the desktop and mobile apps, which carry only the
 // runtime. A build that lists none reports `missing`.
 import { modelFolder, modelsSite, ortFolder } from '@gladoffice/cutout/folder'

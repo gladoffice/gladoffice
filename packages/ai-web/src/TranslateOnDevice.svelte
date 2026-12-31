@@ -4,8 +4,11 @@
 <script lang="ts" module>
   import type { Availability } from '@gladoffice/translate'
 
-  /** `noRoute`: no model goes between the two; `failed`: the list of models did not come */
-  export type OnDevice = Availability | { state: 'noRoute' } | { state: 'failed' }
+  /**
+   * `choose`: a language is still to be chosen; `noRoute`: no model goes between the two;
+   * `failed`: the list of models did not come
+   */
+  export type OnDevice = Availability | { state: 'choose' | 'noRoute' | 'failed' }
 </script>
 
 <script lang="ts">
@@ -27,6 +30,7 @@
     id: string
     t: (key: keyof typeof translateDocumentEnglish, params?: Record<string, number>) => string
     languages: { value: string; label: string; lang: string }[]
+    /** '' while none is chosen that the device has */
     to: string
     disabled: boolean
     from: string
@@ -34,10 +38,11 @@
     found: OnDevice | null
   } = $props()
 
+  const chosen = $derived(!!to && languages.some(({ value }) => value === from))
   $effect(() => {
-    const route = routeOf(from as Lang, to as Lang)
+    const route = chosen ? routeOf(from as Lang, to as Lang) : null
     let current = true
-    found = route ? null : { state: 'noRoute' }
+    found = route ? null : { state: chosen ? 'noRoute' : 'choose' }
     if (route)
       offlineTranslator
         .availability(route)
@@ -59,7 +64,7 @@
   bind:value={from}
 />
 <p class="hint" id="{id}-device" data-translate-device={found?.state}>
-  {#if found?.state === 'noRoute' || found?.state === 'missing'}
+  {#if found?.state === 'choose' || found?.state === 'noRoute' || found?.state === 'missing'}
     {t(found.state)}
   {:else}
     {t('deviceHint')}

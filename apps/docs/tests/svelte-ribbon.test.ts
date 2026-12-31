@@ -459,6 +459,19 @@ it('hides AI without a provider and cancels stale actions after removal in every
   expect(onAiPreset).toHaveBeenCalledTimes(before)
   expect(view.target.querySelector('.gladoffice-ai')).toBeNull()
 })
+it('Translate waits for a provider in a build without the translate pack', async () => {
+  vi.stubGlobal('__GLADOFFICE_TRANSLATE__', 'off')
+  const view = ui()
+  await view.select('review')
+  expect(view.target.querySelector('[data-command="review.translate"]')).toBeNull()
+  view.props.aiAvailable = true
+  await settle()
+  view.button('ribbonTranslate').click()
+  await settle()
+  const item = view.target.querySelector('[data-command="review.translate-document"]')!
+  expect(item.classList.contains('gladoffice-ai-direct')).toBe(true)
+  vi.unstubAllGlobals()
+})
 it('uses injected Insert image and View window capabilities without desktop globals', async () => {
   vi.stubGlobal('desktop', undefined)
   const pickImage = vi.fn().mockResolvedValue(null)

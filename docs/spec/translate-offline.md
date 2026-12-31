@@ -13,11 +13,15 @@ marks), [stt.md](stt.md) (models kept the same way), [i18n.md](i18n.md) (the lan
 
 - **Where.** The same dialog. Its menu item no longer waits for an AI provider
   ([translate-document.md](translate-document.md), Where). Translating on the device is not an AI
-  control, as speech to text is not.
+  control, as speech to text is not. A build without the pack has no This device, and there the item
+  waits for a provider that can be asked, as the other AI controls do (`translatesHere`,
+  `packages/platform/src/ai-mode.ts`).
 - **Translate with**: AI, or This device. Asked only when a provider is set; without one the
   device translates.
 - **Translate from**, on the device only, as each pair of languages is a model of its own: the
-  language found in the document's first words is chosen, and can be changed.
+  language found in the document's first words is chosen, and can be changed. When none is found the
+  field is empty, and Translate waits until it is chosen.
+- Both lists hold only the languages whose models this build has.
 - The dialog says how many MB come first, when the models are not here yet. **Translate** downloads
   them, with progress, then translates; Cancel stops either. Afterwards it works offline.
 - No terms on the device: the engine has no place for them. They come back with AI.
@@ -27,25 +31,44 @@ marks), [stt.md](stt.md) (models kept the same way), [i18n.md](i18n.md) (the lan
 
 ## Languages
 
-All 21, each to and from English by its own model. Two others go by way of English (Chinese to
-French: `zh-en`, `en-fr`), which costs some quality. Not between Simplified and Traditional
-Chinese: English in between would only spoil the text.
+The first set (decision 2026-12-31): English with Chinese (Simplified), French, German and Spanish,
+each to and from English by its own model. Two others go by way of English (Chinese to French:
+`zh-en`, `en-fr`), which costs some quality. Mozilla has models for the app's other languages too;
+`tools/translate/pin.mjs` names the languages. Not between Simplified and Traditional Chinese:
+English in between would only spoil the text.
 
 The language of a text is told by its script, else by its commonest words
-(`packages/translate/src/detect.ts`). A text that is surely in the wanted language already stays as
-it is.
+(`packages/translate/src/detect.ts`).
+
+## What stays
+
+- A text that is surely in the wanted language already. Not from Japanese into Chinese: a Japanese
+  heading can be all Chinese characters.
+- A paragraph in a script that the document's language is not written in, such as a Chinese one in a
+  German document. It does not go to the engine, and the result lists it as not translated.
+- An address (`https://…`, `www.…`, e-mail), a `{{field}}` or a product code (`AB-1234`) alone. When one
+  inside a sentence is not in the translation letter by letter, the original stays and is listed.
+  `Q3` and `FY2026` are not codes: languages write them in their own way.
 
 ## Files
 
-- The pack `translate` (group of `tools/packs`, 1.0 GB, optional): `engine.wasm` (1.9 MB packed) and
-  forty models of 14 to 38 MB, gzipped. A pair takes 16 to 77 MB.
+- The pack `translate` (group of `tools/packs`, 228 MB, optional): `engine.wasm` (1.9 MB packed) and
+  eight models of 25 to 38 MB, gzipped. A pair takes 27 to 65 MB with the engine.
 - For each pair the model that Mozilla calls base-memory, else tiny; never its larger base.
 - The build cuts them into pieces under `models/<sha>/`, listed in `downloads.json` and kept in
   Cache Storage `gladoffice-models`, as speech to text's are. Each piece is checked against the list.
 - `tools/translate/models.json` pins each of Mozilla's files by size and SHA-256.
   `pin.mjs` writes it anew from Remote Settings, `fetch.mjs` downloads and checks. Nothing of this
   runs in the product, and nothing asks Mozilla at runtime.
-- Licence: MPL-2.0, engine and models. No CC-BY weights.
+- Licence: MPL-2.0, engine and models. No CC-BY weights. What Mozilla trained them on is in
+  `NOTICE.md`.
+- **Tuned on a language model's output.** Mozilla's English to Chinese (Simplified and Traditional) and
+  English to Japanese models are named `llmaat_finetune10M_qe8_f2` in its model registry: tuned on
+  about ten million English sentences translated by a language model. Mozilla's data store
+  (`releng-translations-dev/data/llm/`) holds output of one model for these three pairs,
+  Qwen3-235B-A22B (Apache-2.0), and its guide (`docs/training/llm-synthetic.md`) has that model in its
+  example. No page of Mozilla's says it of the released files themselves. English to Japanese and to
+  Traditional Chinese are held back until that is accepted.
 
 ## Marks
 
@@ -65,7 +88,8 @@ bring each back once.
 
 ## The worker
 
-One worker for the page. It keeps the engine of the last route (about 350 MB of memory for one
+One worker for the page, ended after two minutes without a request, as the picture tools' is
+(`packages/heavy-files/src/worker-client.ts`, shared with speech to text). It keeps the engine of the last route (about 350 MB of memory for one
 model). Texts go one at a time, so a Cancel waits for one text. Sentences are split by
 `Intl.Segmenter`, but not after an abbreviation such as `Dr.`. Speed: 80 to 250 words a second,
 measured on a busy machine.
@@ -87,22 +111,33 @@ better itself (`texts`, `writeTexts`).
 - `a thing in the line that was lost or doubled refuses the translation`
 - `keeps the engine of a route, and opens another for another`
 - `a cancel stops between two texts and keeps the engine`
+- `a Japanese heading in Chinese characters alone is translated into Chinese`
+- `a paragraph in a script of another language is kept and listed`
+- `an address, a field or a code alone stays as it is`
+- `a sentence whose address, field or code was spoiled is kept and listed`
+
+`packages/heavy-files/tests/worker-client.test.ts`: `the worker ends after two minutes with no request,
+and the next request starts another`.
 
 `packages/ai-web/tests/translate-document-dialog.test.ts`:
 
 - `without a provider the device translates, from the language found, after its download`
 - `with a provider the device is a choice, and has no terms`
+- `a language that is not recognised is asked for`
+- `the device offers only the languages whose models are listed`
+- `a build without the translate pack has no This device`
 - `says why the device cannot translate`
 - `a failed download is said, and Translate tries again`
 
-Editors: Translate document… is there without a provider (Docs, Sheets, Slides and Design). CLI:
+Editors: Translate document… is there without a provider (Docs, Sheets, Slides and Design), but not in
+a build without the pack. CLI:
 `translate writes a copy in the other language`.
 
 ## Size budget
 
-`packages/translate/src` without the vendored script: 850 lines. The dialog: 130 more. The CLI: 150.
+`packages/translate/src` without the vendored script: 930 lines. The dialog: 160 more. The CLI: 150.
 
 ## Not covered
 
-Terms on the device; between the two Chinese scripts; PDF; a better model for the desktop app
+The app's other languages; terms on the device; between the two Chinese scripts; PDF; a better model for the desktop app
 ([../research/beta-plans/desktop-translation.md](../research/beta-plans/desktop-translation.md)).

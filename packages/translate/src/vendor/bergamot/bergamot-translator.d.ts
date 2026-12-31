@@ -13,7 +13,7 @@ interface List<T> extends Freed {
 }
 type Model = Freed
 type Options = List<{ qualityScores: boolean; alignment: boolean; html: boolean }>
-type Responses = List<{ getTranslatedText(): string }>
+type Responses = List<Freed & { getTranslatedText(): string }>
 
 export interface Bergamot {
   AlignedMemory: new (size: number, alignment: number) => Memory

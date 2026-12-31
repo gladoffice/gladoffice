@@ -3,10 +3,10 @@
   import { onDestroy } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'
   import { TRANSLATE_LANGUAGES } from '@gladoffice/i18n/translate-languages'
-  import { canAskAi } from '@gladoffice/platform/ai-mode'
+  import { canAskAi, translatesHere } from '@gladoffice/platform/ai-mode'
   import { recordUncaughtError } from '@gladoffice/platform/error-report'
   import { detectLanguage, deviceTranslator } from '@gladoffice/translate'
-  import { offlineTranslator } from '@gladoffice/translate/client'
+  import { offlineModels, offlineTranslator } from '@gladoffice/translate/client'
   import { modal } from '@gladoffice/ui/modal'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { AskProviderError } from './ask-provider'
@@ -54,13 +54,13 @@
   const askable = canAskAi()
   let by = $state<'ai' | 'device'>(askable ? 'ai' : 'device')
   // svelte-ignore state_referenced_locally
-  let from = $state<string>(detectLanguage(host.sample())?.lang ?? 'en')
+  let from = $state<string>(detectLanguage(host.sample())?.lang ?? '')
   let found = $state.raw<OnDevice | null>(null)
   const handOver = $derived(by === 'ai' ? host.handOver : undefined)
   const unusable = $derived(
     by === 'ai'
       ? !!handOver && !!host.replaceOff
-      : !found || found.state === 'noRoute' || found.state === 'missing',
+      : !found || ['choose', 'noRoute', 'missing'].includes(found.state),
   )
   let download = $state.raw<{ done: number; total: number } | null>(null)
   let running = $state.raw<AbortController | null>(null)
@@ -73,6 +73,22 @@
     label: name,
     lang: value,
   }))
+
+  let models = $state.raw<readonly string[]>([])
+  $effect(() => {
+    // without the list every language is offered, and the pair's own look-up says what is wrong
+    if (by === 'device')
+      void offlineModels().then(
+        (listed) => (models = listed),
+        () => {},
+      )
+  })
+  const offered = (model: (lang: string) => string) =>
+    models.length
+      ? options.filter(({ value }) => value === 'en' || models.includes(model(value)))
+      : options
+  const sources = $derived(offered((each) => `${each}-en`))
+  const targets = $derived(by === 'device' ? offered((each) => `en-${each}`) : options)
 
   const close = () => {
     running?.abort()
@@ -203,10 +219,10 @@
           id="{id}-lang"
           data-translate-language
           disabled={!!running}
-          {options}
+          options={targets}
           bind:value={choice.lang}
         />
-        {#if askable}
+        {#if askable && translatesHere()}
           <label for="{id}-by">{t('by')}</label>
           <Select
             id="{id}-by"
@@ -223,8 +239,8 @@
           <TranslateOnDevice
             {id}
             {t}
-            languages={options}
-            to={choice.lang}
+            languages={sources}
+            to={targets.some(({ value }) => value === choice.lang) ? choice.lang : ''}
             disabled={!!running}
             bind:from
             bind:found

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The browser's client (docs/spec/translate-offline.md): one translation worker for the page,
-// started on first use. The engine and the models are downloaded on their own from our site
-// (`models/<sha>/`), on the web and in the desktop and mobile apps.
+// started on first use and ended when idle. The engine and the models are downloaded on their own
+// from our site (`models/<sha>/`), on the web and in the desktop and mobile apps.
 import { modelFolder, modelsSite } from '@gladoffice/cutout/folder'
 import { missingPieces, readDownloads } from '@gladoffice/heavy-files'
 import { workerClient } from '@gladoffice/heavy-files/worker-client'
-import { routeFiles, type DownloadProgress, type OfflineTranslator } from './api'
+import { listedModels, routeFiles, type DownloadProgress, type OfflineTranslator } from './api'
 import type { TranslateMessage, TranslateReply } from './protocol'
 
 const ask = workerClient<Parameters<DownloadProgress>, TranslateReply>(
@@ -13,6 +13,10 @@ const ask = workerClient<Parameters<DownloadProgress>, TranslateReply>(
     new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'translation' }),
   'The translation worker failed',
 )
+
+/** the models this build offers, by their folders */
+export const offlineModels = async (): Promise<string[]> =>
+  listedModels(await readDownloads(modelFolder()))
 
 export const offlineTranslator: OfflineTranslator = {
   async availability(route) {

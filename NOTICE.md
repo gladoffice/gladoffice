@@ -649,6 +649,15 @@ file is in our repository (`packages/translate/src/vendor/bergamot`). The engine
 (https://github.com/marian-nmt/marian-dev, MIT) and Google's SentencePiece (Apache License 2.0).
 The models are downloaded from our own site on first use.
 
+Mozilla trained the models on public collections of translated text, most of them from OPUS
+(https://opus.nlpl.eu), which it names in its training configurations: NLLB, ParaCrawl,
+MultiUN, WikiMatrix, Wikimedia, XLEnt, TED talks and others for all of them, UNPC for all but
+German, and CCAligned, OpenSubtitles, Europarl, EuroPat, DGT and others for French, German and
+Spanish; and on monolingual texts of HPLT and of news crawls. Each collection
+has its own terms, and many gather text from the web. The model from English to Chinese was also
+tuned on English sentences translated by a language model: Qwen3-235B-A22B (Apache License 2.0) by
+what Mozilla's public data store holds for this pair; Mozilla does not say so of the released file.
+
 ### Desktop AI inference
 
 The desktop app (`apps/desktop`) runs the same models natively with ONNX Runtime 1.28.3

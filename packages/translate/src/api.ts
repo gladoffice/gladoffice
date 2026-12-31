@@ -52,6 +52,11 @@ export const ENGINE_FILE = 'engine.wasm'
 /** where the build's list of models downloaded on their own has them; their content is gzipped */
 const LISTED = 'translate/'
 
+/** the folders of the models in the build's list (`fr-en`) */
+export const listedModels = (list: Readonly<Record<string, Piece[]>>): string[] => [
+  ...new Set(Object.keys(list).flatMap((name) => /^translate\/([^/]+)\//.exec(name)?.[1] ?? [])),
+]
+
 /** The engine and the route's models in the build's list; null when one of them is not there. */
 export function routeFiles(
   list: Readonly<Record<string, Piece[]>>,

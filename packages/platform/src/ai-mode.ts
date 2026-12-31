@@ -25,6 +25,15 @@ export const canAskAi = (): boolean => {
   const { gladofficeAi, gladofficeAiDirect } = document.documentElement.dataset
   return gladofficeAi !== 'off' && gladofficeAiDirect !== 'off'
 }
+
+declare const __GLADOFFICE_TRANSLATE__: string | undefined
+/**
+ * Whether the device translates documents (docs/spec/translate-offline.md): not in a build without
+ * the `translate` pack, whose controls then wait for a provider.
+ */
+export const translatesHere = (): boolean =>
+  typeof __GLADOFFICE_TRANSLATE__ === 'undefined' || __GLADOFFICE_TRANSLATE__ !== 'off'
+
 export const copiesPrompt = (): boolean =>
   typeof document !== 'undefined' &&
   document.documentElement.dataset.gladofficeAiDirect === 'prompt'

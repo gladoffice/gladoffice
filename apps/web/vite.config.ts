@@ -71,6 +71,7 @@ import {
   heavyFilesDev,
   ortFiles,
   speechFiles,
+  translateShipped,
 } from './config/heavy-files'
 
 const require = createRequire(import.meta.url)
@@ -185,6 +186,8 @@ export default defineConfig(({ command }) => ({
       process.env.GLADOFFICE_FEATURE_BETA_FORMATS === 'on' ? 'on' : 'off',
     ),
     __GLADOFFICE_FEATURE_LIVING__: JSON.stringify(featureLiving ? 'on' : 'off'),
+    // 'off' without the translate pack: Translate document then needs a provider
+    __GLADOFFICE_TRANSLATE__: JSON.stringify(translateShipped ? 'on' : 'off'),
     // Google Drive, null without a client id (docs/spec/cloud-storage.md, 1)
     __GLADOFFICE_CLOUD_STORAGE__: JSON.stringify(cloud?.app ?? null),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion(repoRoot)),

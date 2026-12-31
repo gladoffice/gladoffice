@@ -18,7 +18,8 @@ const device = vi.hoisted(() => ({
   availability: vi.fn<OfflineTranslator['availability']>(async () => ({ state: 'ready' })),
   translate: vi.fn<OfflineTranslator['translate']>(async () => []),
 }))
-vi.mock('@gladoffice/translate/client', () => ({ offlineTranslator: device }))
+const offlineModels = vi.hoisted(() => vi.fn<() => Promise<string[]>>(async () => []))
+vi.mock('@gladoffice/translate/client', () => ({ offlineTranslator: device, offlineModels }))
 
 const mounted: ReturnType<typeof mount>[] = []
 beforeEach(() => {
@@ -37,6 +38,8 @@ afterEach(async () => {
   delete document.documentElement.dataset.gladofficeAi
   device.availability.mockReset().mockResolvedValue({ state: 'ready' })
   device.translate.mockReset()
+  offlineModels.mockReset().mockResolvedValue([])
+  vi.unstubAllGlobals()
 })
 
 const DONE: TranslateResult = { count: 3, failed: [] }
@@ -230,6 +233,39 @@ it('with a provider the device is a choice, and has no terms', async () => {
   await start()
   await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1))
   expect(run.mock.calls[0]![0]).toMatchObject({ lang: 'fr', terms: '', replace: false })
+})
+
+it('a language that is not recognised is asked for', async () => {
+  document.documentElement.dataset.gladofficeAi = 'off'
+  const { find } = show({ sample: () => 'Q3 2026' })
+  await vi.waitFor(() =>
+    expect(find('[data-translate-device]').dataset.translateDevice).toBe('choose'),
+  )
+  expect(find<HTMLButtonElement>('[data-translate-start]').disabled).toBe(true)
+  expect(device.availability).not.toHaveBeenCalled()
+  await pick('[data-translate-from]', 'English')
+  await vi.waitFor(() =>
+    expect(find<HTMLButtonElement>('[data-translate-start]').disabled).toBe(false),
+  )
+  expect(device.availability).toHaveBeenLastCalledWith(['en-fr'])
+})
+
+it('the device offers only the languages whose models are listed', async () => {
+  document.documentElement.dataset.gladofficeAi = 'off'
+  offlineModels.mockResolvedValue(['en-de', 'de-en', 'en-zh', 'zh-en'])
+  const { find } = show()
+  // the interface's French has no model here
+  await vi.waitFor(() =>
+    expect(find('[data-translate-device]').dataset.translateDevice).toBe('choose'),
+  )
+  find('[data-translate-language]').click()
+  await vi.waitFor(() => expect(document.querySelector('[role=option]')).toBeTruthy())
+  expect(document.querySelectorAll('[role=option]')).toHaveLength(3)
+})
+
+it('a build without the translate pack has no This device', () => {
+  vi.stubGlobal('__GLADOFFICE_TRANSLATE__', 'off')
+  expect(show().find('[data-translate-by]')).toBeNull()
 })
 
 it('says why the device cannot translate', async () => {

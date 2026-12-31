@@ -40,6 +40,25 @@ describe.runIf(existsSync(`${dir}/engine.wasm.gz`))('the real engine', () => {
     expect(texts.a).toMatch(/rapport/i)
   })
 
+  it('an address, a field and a code are there after the translation, or the text is kept', async () => {
+    const words =
+      'Dear {{name}}, order AB-1234 at https://gladoffice.com/shop or info@gladoffice.com.'
+    for (const lang of ['fr', 'de', 'es', 'zh']) {
+      const { texts, failed } = await translateTexts([plain(words)], {
+        lang,
+        translate: deviceTranslator(device, 'en'),
+      })
+      if (failed.length) continue
+      for (const token of [
+        '{{name}}',
+        'AB-1234',
+        'https://gladoffice.com/shop',
+        'info@gladoffice.com',
+      ])
+        expect(texts.a, lang).toContain(token)
+    }
+  })
+
   it('says which models are not there', async () => {
     expect(await device.availability(['en-fr'])).toEqual({ state: 'ready' })
     expect(await device.availability(['en-xx'])).toEqual({ state: 'missing' })

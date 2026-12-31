@@ -10,6 +10,7 @@
   import { AI_REWRITE_ACK_KEY, type ReviewProps } from './review-props'
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
   import { platform } from '@gladoffice/platform'
+  import { translatesHere } from '@gladoffice/platform/ai-mode'
   import Icon from './ReviewIcon.svelte'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
@@ -47,6 +48,11 @@
   const alsoIn = $derived(
     props.revisionsElsewhere.map(([place, count]) => `${t(PLACES[place]!)} (${count})`).join(', '),
   )
+  const onDevice = translatesHere()
+  $effect(() => {
+    if (!props.aiAvailable && !onDevice && props.dropdown === 'translate')
+      props.setDropdown(() => null)
+  })
   const close = () => props.setDropdown(() => null)
   const toggle = (id: string) => props.setDropdown((previous) => (previous === id ? null : id))
   function command(allowed: boolean, run: () => void) {
@@ -172,73 +178,77 @@
   <div class="ribbon-group-label">{t('ribbonGroupProofing')}</div>
 </div>
 <div class="ribbon-sep"></div>
-<div class="ribbon-group">
-  <div class="ribbon-group-items">
-    <div class="rb-split-wrap">
-      <button
-        bind:this={menus.translate}
-        class="rb-big"
-        disabled={!loaded}
-        data-tip={props.aiAvailable
-          ? `${t('ribbonTranslateTip')} — ${t('ribbonAiCreditNote')}`
-          : t('ribbonTranslateDocument')}
-        aria-expanded={props.dropdown === 'translate'}
-        data-opens="review.translate"
-        data-command="review.translate"
-        aria-label={t('ribbonTranslate')}
-        aria-haspopup="menu"
-        onclick={() => {
-          if (loaded) toggle('translate')
-        }}
-      >
-        <span class="rb-big-icon"
-          ><span class={props.aiAvailable ? 'ai-feature-icon' : ''} aria-hidden="true"
-            ><svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              ><path d="M11 4h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6" /><path
-                d="M9.5 17l3.5-9 3.5 9M10.7 14h4.6"
-              />{#if props.aiAvailable}<path
-                  d="M6 2l.26.7c.34.91.5 1.37.84 1.7.33.33.79.5 1.7.84l.7.26-.7.26c-.91.34-1.37.5-1.7.84-.34.33-.5.79-.84 1.7L6 9l-.26-.7c-.34-.91-.5-1.37-.84-1.7-.33-.34-.79-.5-1.7-.84l-.7-.26.7-.26c.91-.34 1.37-.5 1.7-.84.34-.33.5-.79.84-1.7L6 2z"
-                />{/if}</svg
-            ></span
-          ><Icon kind="Caret" size={10} /></span
-        ><span
-          >{t('ribbonTranslate')}{#if props.aiAvailable}{@render aiMark()}{/if}</span
+{#if props.aiAvailable || onDevice}
+  <div class="ribbon-group">
+    <div class="ribbon-group-items">
+      <div class="rb-split-wrap" class:gladoffice-ai={!onDevice}>
+        <button
+          bind:this={menus.translate}
+          class="rb-big"
+          disabled={!loaded}
+          data-tip={props.aiAvailable
+            ? `${t('ribbonTranslateTip')} — ${t('ribbonAiCreditNote')}`
+            : t('ribbonTranslateDocument')}
+          aria-expanded={props.dropdown === 'translate'}
+          data-opens="review.translate"
+          data-command="review.translate"
+          aria-label={t('ribbonTranslate')}
+          aria-haspopup="menu"
+          onclick={() => {
+            if (loaded) toggle('translate')
+          }}
         >
-      </button>
-      {#if props.dropdown === 'translate'}
-        <div data-rb-panel="" class="layout-menu">
-          {#each props.aiAvailable ? TRANSLATE_LANGS : [] as { code } (code)}
+          <span class="rb-big-icon"
+            ><span class={props.aiAvailable ? 'ai-feature-icon' : ''} aria-hidden="true"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                ><path d="M11 4h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6" /><path
+                  d="M9.5 17l3.5-9 3.5 9M10.7 14h4.6"
+                />{#if props.aiAvailable}<path
+                    d="M6 2l.26.7c.34.91.5 1.37.84 1.7.33.33.79.5 1.7.84l.7.26-.7.26c-.91.34-1.37.5-1.7.84-.34.33-.5.79-.84 1.7L6 9l-.26-.7c-.34-.91-.5-1.37-.84-1.7-.33-.34-.79-.5-1.7-.84l-.7-.26.7-.26c.91-.34 1.37-.5 1.7-.84.34-.33.5-.79.84-1.7L6 2z"
+                  />{/if}</svg
+              ></span
+            ><Icon kind="Caret" size={10} /></span
+          ><span
+            >{t('ribbonTranslate')}{#if props.aiAvailable}{@render aiMark()}{/if}</span
+          >
+        </button>
+        {#if props.dropdown === 'translate'}
+          <div data-rb-panel="" class="layout-menu">
+            {#each props.aiAvailable ? TRANSLATE_LANGS : [] as { code } (code)}
+              <button
+                data-command="review.translate"
+                data-value={code}
+                disabled={!loaded || props.readOnly || props.isProtected}
+                onclick={() => {
+                  close()
+                  void rewrite(`docs.translate:${code}`, `docs.translate-selection:${code}`)
+                }}>{t('ribbonTranslateTo', { lang: t(ribbonLangKey(code)) })}</button
+              >
+            {/each}
+            <!-- without the device it asks the provider itself, which a local agent has not (ai.md) -->
             <button
-              data-command="review.translate"
-              data-value={code}
-              disabled={!loaded || props.readOnly || props.isProtected}
+              class={onDevice ? '' : 'gladoffice-ai-direct'}
+              data-command="review.translate-document"
+              disabled={!loaded}
               onclick={() => {
                 close()
-                void rewrite(`docs.translate:${code}`, `docs.translate-selection:${code}`)
-              }}>{t('ribbonTranslateTo', { lang: t(ribbonLangKey(code)) })}</button
+                translateDialog.open = true
+              }}>{t('ribbonTranslateDocument')}</button
             >
-          {/each}
-          <button
-            data-command="review.translate-document"
-            disabled={!loaded}
-            onclick={() => {
-              close()
-              translateDialog.open = true
-            }}>{t('ribbonTranslateDocument')}</button
-          >
-        </div>
-      {/if}
+          </div>
+        {/if}
+      </div>
     </div>
+    <div class="ribbon-group-label">{t('ribbonGroupLanguage')}</div>
   </div>
-  <div class="ribbon-group-label">{t('ribbonGroupLanguage')}</div>
-</div>
-<div class="ribbon-sep"></div>
+  <div class="ribbon-sep"></div>
+{/if}
 <div class="ribbon-group">
   <div class="ribbon-group-items">
     {@render action(

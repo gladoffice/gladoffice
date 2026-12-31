@@ -11,13 +11,15 @@ the browser and directly in Node. It takes the AI provider's place as a `Transla
 
 - `.`: `deviceTranslator(device, from, onDownload?)` (the `Translator`), `routeOf(from, to)`
   (the models a pair takes, or null), `detectLanguage(text)`, the types.
-- `./client`: `offlineTranslator` in the browser (one Worker, models from `models/<sha>/`).
+- `./client`: `offlineTranslator` in the browser (one Worker, models from `models/<sha>/`) and
+  `offlineModels()`, the models this build has.
 - `./node`: `nodeTranslator(dir)`, reading the pack's folder.
 
 ## Layout
 
 - `src/device.ts`: the `Translator`; `src/marks.ts` (formats as HTML tags, which the engine
-  carries), `src/anchors.ts` (formats in Chinese, Japanese and Thai), `src/detect.ts`.
+  carries), `src/anchors.ts` (formats in Chinese, Japanese and Thai), `src/detect.ts`,
+  `src/tokens.ts` (addresses, fields and codes, which must come back unchanged).
 - `src/engine.ts`, `src/sentences.ts`: the engine on opened models; `src/vendor/bergamot/`:
   Firefox's script for it (MPL-2.0; its README says from where).
 - `src/protocol.ts`, `src/worker.ts`, `src/client.ts`: the browser's worker.

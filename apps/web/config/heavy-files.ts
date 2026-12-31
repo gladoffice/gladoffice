@@ -54,6 +54,15 @@ if (!denoiseShipped)
     `${DENOISE_MODEL_FILE} is missing (the denoise pack: bun run assets:fetch); building without the image editor's Smart Denoise.`,
   )
 
+/** the offline translation (docs/spec/translate-offline.md), the `translate` pack */
+export const translateShipped = existsSync(
+  resolve(repoRoot, 'packages/translate/files/engine.wasm.gz'),
+)
+if (!translateShipped)
+  console.warn(
+    "The translate pack is missing (bun run assets:fetch); building without Translate document's This device.",
+  )
+
 /** every file under packages/<name>/files/ but notes and licences (they go to the notices) */
 function packageFiles(name: string): Record<string, string> {
   const root = resolve(repoRoot, 'packages', name, 'files')
