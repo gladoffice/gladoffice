@@ -1390,6 +1390,8 @@ no reason`). A new number input starts at 0, or at its nearest bound when 0 is o
     "each worked sequence exports a page that reflows at its breakpoints", "the fixed
     sidebar exports its menu at tablet: its items are links".
 
+  - `applyBrand {src, name?, headingFont?, bodyFont?}`: a brand kit on the whole design, from
+    its logo ([stylepick.md](stylepick.md) 8.1, A brand kit; alone in its batch in the app).
   - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and
     corners, as the Design panel's Import DESIGN.md…; stylepick.md 8.1); in the app it is
     alone in its batch, one undo step.

@@ -5525,6 +5525,24 @@
         },
         "group": "arrange"
       },
+      "applyBrand": {
+        "fields": {
+          "bodyFont": {
+            "type": "string"
+          },
+          "headingFont": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "src": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
       "applyHeaderFooter": {
         "fields": {
           "date": {

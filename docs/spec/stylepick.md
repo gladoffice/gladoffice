@@ -2208,6 +2208,40 @@ record label).
   concern.
 - Samples (8 styles × 3 purposes) were shown to Tom and approved on 2026-10-20.
 
+#### A brand kit (decision 2026-11-15)
+
+A logo makes any design the brand's: its colours, two fonts, and the logo itself where the
+design shows a logo or a brand's name. By rules, no AI. A kit is not stored or listed: it is
+the logo file and the names given with it.
+
+- **The kit is a DESIGN.md plus a picture.** `readLogo(pixels)` (`packages/artboard/src/restyle/
+brand.ts`, pure) groups the opaque pixels by colour in OKLab and gives up to three colours with
+  a hue (OKLCH chroma 0.04 or more), the largest first; a colour under 3 % of the logo is an
+  edge's blend and is not counted. `brandMarkdown(kit, logo)` writes them as a DESIGN.md: the
+  first is primary, then secondary and accent, exactly as in the logo; the ground is white, the
+  text a very dark tone of the first; a grey or black logo gives a black design. It then goes
+  through `importDesignMd`, so every rule above holds (fonts we do not serve, hand-set
+  properties, one undo step). The options are recorded as `brand:<hash>` and shown as "From the
+  logo".
+- **The logo's place** (`placeBrand`). Every element with the role `logo` becomes the picture,
+  whole and centred in its box; pieces of one mark that overlap are one logo. A logo wider than
+  1.5 times its height writes the name itself: it takes the room of the mark and of the brand text
+  beside it, and that text goes. A page without one shows it in place of its `brand` texts, at the
+  text's own side, at least 1.6 times its font size tall. Only texts with the document's most
+  frequent brand text count: a running title with the same role stays. Links and layout stay.
+  A logo with clear pixels of which more than a third has less than 1.6:1 contrast with the
+  place's ground would be lost there: the place keeps its text and is counted. With a name given,
+  the brand text beside a logo, or where the logo would be lost, becomes that name. A page
+  with neither role gets no logo: the result says so.
+- **Editor.** The Design panel has **Use a logo…** under Import DESIGN.md…: it asks for a picture
+  and says in the result line how many logos were placed.
+- **Agents, CLI and MCP.** One op, `applyBrand { src, name?, headingFont?, bodyFont? }`: `src` is an
+  attached picture in the app, a picture file or a library picture on the command line. In the
+  app it is alone in its batch, like `importDesignMd`.
+- Tests: `packages/artboard/src/restyle/brand.test.ts`, `applyBrand gives a template the logo, its
+colours and the fonts` (`packages/cli/tests/designmd.test.ts`), `Use a logo gives the design the
+logo's colours` (`DesignPanel.test.ts`).
+
 ### 8.2 Style bundles and the data subpaths (architecture refactor, 2026-11-15)
 
 A style can leave GladOffice whole: another project, or an AI working in one, takes a

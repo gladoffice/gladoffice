@@ -81,6 +81,7 @@ import { designMdDesign, designMdError, readDesignMd } from '../formats/design-m
 import { outsideApp } from '../surface'
 import { designFieldFailure } from '../formats/design-batch'
 import { designCutouts } from '../formats/design-cutouts'
+import { designLogos } from '../formats/design-logos'
 import { fillMediaLengths, opMediaLengths } from '@gladoffice/artboard/media/probe'
 import { isDocInfoOp } from '../formats/doc-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
@@ -337,11 +338,14 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     const flyThroughPresets = await prepareFlyThroughPresets(ops, readSvgAsset)
     const pictures = await designCutouts(ops, doc, ctx)
     if ('failure' in pictures) return { failure: pictures.failure }
+    const logos = await designLogos(ops, ctx)
+    if ('failure' in logos) return { failure: logos.failure }
     // the maps' data, read from the checkout's geo pack (docs/spec/map-element.md, 5)
     const map = await mapContext(ops, doc, geoReader(ctx.env))
     const mediaLengths = await opMediaLengths(ops)
     const r = applyDesignOps(doc, ops, {
       ...pictures,
+      ...logos,
       ...map,
       audio,
       mediaLengths,
