@@ -9,6 +9,7 @@ import { githubToken, keepGithubToken } from '@gladoffice/platform/github-token'
 import {
   contentsOf,
   type Collection,
+  type Media,
   type SingleFile,
   type SiteConfig,
 } from '@gladoffice/site-content/config'
@@ -19,6 +20,8 @@ import { pictureReader } from '@gladoffice/site-content/preview'
 import { ContentConflict, contentOf, openContent } from '@gladoffice/site-content/repository'
 import type { Change } from '@gladoffice/site-content/store'
 import { SvelteSet } from 'svelte/reactivity'
+import { formatBytes } from '../file-kind'
+import { currentLang } from '../i18n/runtime.svelte'
 import { notify } from '../lib/notices.svelte'
 import { t } from './strings'
 
@@ -133,6 +136,12 @@ export class Site {
     } finally {
       this.seen++
     }
+  }
+
+  /** why a library does not take a file */
+  refusal(reason: 'type' | 'size', { name }: File, { maxBytes = 0 }: Media): string {
+    if (reason === 'type') return t('refusedType', { extension: name.split('.').pop()! })
+    return t('refusedSize', { size: formatBytes(maxBytes, currentLang()) })
   }
 
   onGithub(path: string): string {

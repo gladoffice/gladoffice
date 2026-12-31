@@ -9,15 +9,18 @@
     readDate,
     writeDate,
   } from '@gladoffice/site-content/entry'
-  import { entriesIn, mediaAddress, newMediaPath, shownValue } from '@gladoffice/site-content/files'
+  import { entriesIn, shownValue } from '@gladoffice/site-content/files'
   import { listedFile, rowsOf } from '@gladoffice/site-content/list'
   import { choicesOf } from '@gladoffice/site-content/validate'
+  import { dialogFrameStyles } from '@gladoffice/ui/dialog-frame-styles'
+  import { modal } from '@gladoffice/ui/modal'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import DateField from '@gladoffice/ui/svelte/DateField.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { currentLang } from '../i18n/runtime.svelte'
   import type { EntryForm } from './entry.svelte'
   import Self from './FieldInput.svelte'
+  import Library from './Media.svelte'
   import { sayFailure } from './site.svelte'
   import { t, type ContentKey } from './strings'
 
@@ -44,11 +47,10 @@
   const text = $derived(
     value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value),
   )
-  let refused = $state<string>()
 
   const problem = $derived.by(() => {
     const found = form.problems.find((each) => each.at === at)
-    if (!found) return refused
+    if (!found) return undefined
     const { reason, detail } = found
     if (reason === 'pattern') return detail ?? t('problem_pattern')
     const kinds: Record<string, ContentKey> = {
@@ -83,36 +85,23 @@
     onchange(next)
   }
   const empty = () =>
-    field.type === 'object'
-      ? newValues(field.fields, localNow())
-      : field.type === 'boolean'
-        ? false
-        : ''
+    newValues([{ ...single, name: 'one' }], localNow()).one ??
+    (field.type === 'boolean' ? false : '')
 
   const media = $derived(
-    field.type === 'image' || field.type === 'file' ? mediaFor(site.config, field) : undefined,
+    field.type === 'image' || field.type === 'file' || field.type === 'rich-text'
+      ? mediaFor(site.config, field.type === 'rich-text' ? { ...field, type: 'image' } : field)
+      : undefined,
   )
-  async function upload(file: File | undefined) {
-    if (!file || !media) return
-    const taken = [...site.content.paths(), ...form.files.map(({ path }) => path)]
-    const path = newMediaPath(file, media, taken)
-    if (typeof path !== 'string') {
-      const size = new Intl.NumberFormat(currentLang(), {
-        style: 'unit',
-        unit: 'megabyte',
-        maximumFractionDigits: 1,
-      })
-      refused =
-        path.refused === 'type'
-          ? t('refusedType', { extension: file.name.split('.').pop()! })
-          : t('refusedSize', { size: size.format((media.maxBytes ?? 0) / 1024 ** 2) })
-      return
-    }
-    refused = undefined
-    const content = new Uint8Array(await file.arrayBuffer())
-    form.files = [...form.files, { path, content }]
-    onchange(mediaAddress(path, media))
-  }
+  /** gets the address the open library gives, or none */
+  let picked = $state.raw<(address?: string) => void>()
+  const choose = () =>
+    new Promise<string | undefined>((resolve) => {
+      picked = (address) => {
+        picked = undefined
+        resolve(address)
+      }
+    })
 
   const target = $derived(
     field.type === 'reference'
@@ -129,7 +118,7 @@
     )
     return rows.map((row) => ({
       label: row.title,
-      value: template.replace(/\{(?:fields\.)?([^}]+)\}/g, (_, name: string) =>
+      own: template.replace(/\{(?:fields\.)?([^}]+)\}/g, (_, name: string) =>
         name === 'path'
           ? row.path
           : name === 'name'
@@ -147,17 +136,11 @@
   let query = $state('')
   const choices = $derived.by(() => {
     if (field.type === 'select')
-      return choicesOf(field).map((each, i) => ({
-        value: String(i),
-        label: each.label,
-        own: each.value,
-      }))
+      return choicesOf(field).map(({ label, value: own }, i) => ({ value: String(i), label, own }))
+    const words = query.trim().toLowerCase()
     return linked
-      .filter(
-        ({ label, value: own }) =>
-          own === value || label.toLowerCase().includes(query.trim().toLowerCase()),
-      )
-      .map((each) => ({ ...each, own: each.value }))
+      .map(({ label, own }) => ({ value: own, label, own }))
+      .filter(({ label, own }) => own === value || label.toLowerCase().includes(words))
   })
   const chosen = $derived(choices.find(({ own }) => own === value)?.value ?? '')
 </script>
@@ -293,19 +276,14 @@
       {/if}
       <div class="tools">
         {#if media}
-          <label class="button">
-            {t('upload')}
-            <input
-              {...common}
-              class="file"
-              type="file"
-              accept={media.extensions?.map((each) => `.${each}`).join()}
-              onchange={(event) => {
-                void upload(event.currentTarget.files?.[0])
-                event.currentTarget.value = ''
-              }}
-            />
-          </label>
+          <button
+            id="{uid}-input"
+            aria-describedby={described}
+            type="button"
+            class="button"
+            onclick={() => void choose().then((address) => address && onchange(address))}
+            >{t('choose')}</button
+          >
         {/if}
         {#if text}
           <button type="button" class="button" onclick={() => onchange('')}
@@ -325,7 +303,7 @@
             id: `${uid}-input`,
             ...(described ? { 'aria-describedby': described } : {}),
           }}
-          choose={undefined}
+          choose={media && choose}
           {onchange}
         />
       {:catch error}
@@ -358,25 +336,35 @@
     {@render about()}
   </div>
 {/if}
+{#if picked && media}
+  <dialog
+    use:modal={() => picked?.()}
+    {@attach dialogFrameStyles}
+    class="gladoffice-dialog"
+    aria-label={media.label}
+  >
+    <Library {site} {media} {form} onpick={picked} />
+    <div class="gladoffice-dialog-actions">
+      <button type="button" onclick={() => picked?.()}>{t('cancel')}</button>
+    </div>
+  </dialog>
+{/if}
 
 <style>
-  .field,
+  dialog {
+    width: min(760px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+  }
   fieldset {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-4);
     min-width: 0;
     margin: 0;
-  }
-  fieldset {
-    gap: var(--space-4);
     padding: var(--space-4);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-  }
-  label,
-  legend {
-    font-weight: 500;
   }
   legend {
     padding: 0 var(--space-2);
@@ -407,9 +395,6 @@
     resize: vertical;
     line-height: 1.5;
   }
-  .code {
-    font-family: var(--font-mono);
-  }
   img {
     align-self: flex-start;
     max-width: 240px;
@@ -425,15 +410,5 @@
     width: 18px;
     height: 18px;
     margin: 0;
-  }
-  .button:focus-within {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-  .file {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
   }
 </style>

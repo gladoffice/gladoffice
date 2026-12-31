@@ -6,6 +6,7 @@
   import { tick } from 'svelte'
   import Entry from './Entry.svelte'
   import EntryList from './EntryList.svelte'
+  import Library from './Media.svelte'
   import OpenSite from './OpenSite.svelte'
   import {
     addressOf,
@@ -54,6 +55,10 @@
     site?.contents.find(({ name }) => name === (view.at ?? site?.contents[0]?.name)),
   )
 
+  const library = $derived(
+    view.at?.startsWith('media:') ? site?.config.media[Number(view.at.slice(6))] : undefined,
+  )
+
   // the heading of a view that opens gets the focus, but not that of the page itself
   let before: string | undefined
   $effect(() => {
@@ -92,6 +97,19 @@
       <nav aria-label={t('contents')}>
         <p class="place">{site.place.repository}</p>
         {@render items(site.config.items)}
+        {#if site.config.media.length}
+          <p class="group">{t('media')}</p>
+          <ul>
+            {#each site.config.media as each, i (i)}
+              <li>
+                <a
+                  href={addressOf({ ...site.place, at: `media:${i}` })}
+                  aria-current={each === library ? 'page' : undefined}>{each.label}</a
+                >
+              </li>
+            {/each}
+          </ul>
+        {/if}
         <a class="other" href="#/content">{t('otherSite')}</a>
         <a href="#/home">{t('backToHome')}</a>
       </nav>
@@ -107,7 +125,9 @@
           </ul>
         </details>
       {/if}
-      {#if shown && view.entry !== undefined}
+      {#if library}
+        {#key library}<Library {site} media={library} />{/key}
+      {:else if shown && view.entry !== undefined}
         {#key `${shown.name}\n${view.entry}\n${view.from}`}
           <Entry {site} content={shown} path={view.entry} from={view.from} />
         {/key}
@@ -167,6 +187,9 @@
     color: inherit;
     text-decoration: none;
     overflow-wrap: anywhere;
+  }
+  p.group {
+    margin: var(--space-4) 0 0;
   }
   .group,
   .other {

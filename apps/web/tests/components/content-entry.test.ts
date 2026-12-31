@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { MemoryStorage } from '../../../../packages/platform/tests/memory-storage'
 import { contentOf } from '@gladoffice/ui/content-frame'
+import { dialogs } from '../../src/lib/dialogs.svelte'
 import { notices } from '../../src/lib/notices.svelte'
 import { find, harness, POSTS, signIn, type } from './content-harness.svelte'
 
@@ -87,12 +88,16 @@ it('a save with a problem goes to its field and sends nothing', async () => {
 it('a new article is written with a picture and saved as one commit', async () => {
   const { github } = await open('')
   type(await input('title'), 'Fresh Bread')
-  const file = await input('image')
-  const bytes = new Uint8Array([137, 80])
-  const picture = new File([bytes], 'loaf.png', { type: 'image/png' })
-  Object.defineProperty(file, 'files', { value: [picture], configurable: true })
-  Object.defineProperty(file, 'value', { value: '', writable: true })
-  file.dispatchEvent(new Event('change', { bubbles: true }))
+  await press('[data-at="image"] .button')
+  const upload = await find<HTMLButtonElement>('dialog [data-content-upload]')
+  const picture = new File([new Uint8Array([137, 80])], 'loaf.png', { type: 'image/png' })
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementationOnce(function (
+    this: HTMLInputElement,
+  ) {
+    Object.defineProperty(this, 'files', { value: [picture] })
+    this.dispatchEvent(new Event('change'))
+  })
+  upload.click()
   await vi.waitFor(() =>
     expect(document.querySelector('[data-at="image"] output')?.textContent).toBe(
       '/assets/loaf.png',
@@ -146,6 +151,20 @@ it('the preview shows the entry in the design of the site', async () => {
   const frame = await find<HTMLIFrameElement>('[data-content-preview]')
   expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin')
   expect(String(contentOf(frame)!.html)).toContain('<strong>text</strong>')
+})
+
+it('the media library lists, takes and deletes files', async () => {
+  site = harness({ ...POSTS, 'about.json': '{ "motto": "/assets/a.png" }' })
+  site.go('#/content?repository=ada/bakery&at=media:0')
+  await signIn()
+  const list = await find('[data-content-media]')
+  expect(list.querySelector('.name')!.textContent).toBe('a.png')
+  list.querySelector<HTMLButtonElement>('[aria-haspopup]')!.click()
+  await find('[role="menu"]')
+  document.querySelector<HTMLButtonElement>('[role="menuitem"]:last-child')!.click()
+  await vi.waitFor(() => expect(dialogs.confirm?.message).toContain('1 entry uses this file.'))
+  dialogs.confirm!.answer(true)
+  await vi.waitFor(() => expect(site!.github.files()).not.toHaveProperty(['public/assets/a.png']))
 })
 
 it('a draft opens again, and Discard brings the file back', async () => {

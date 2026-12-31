@@ -44,6 +44,7 @@ it('a website opens with its repository and a token, and lists its entries', asy
   expect([...document.querySelectorAll('nav a')].map((a) => a.textContent)).toEqual([
     'Posts',
     'About',
+    'media',
     'Open another website',
     'Back to Home',
   ])
