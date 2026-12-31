@@ -5385,6 +5385,9 @@
               "basic-matrix",
               "basic-venn",
               "radial",
+              "mind-map",
+              "flowchart-down",
+              "flowchart-right",
               "vertical-list"
             ],
             "required": true,
@@ -5398,6 +5401,9 @@
             },
             "maxItems": 500,
             "type": "array"
+          },
+          "outline": {
+            "type": "string"
           },
           "page": {
             "anyOf": [
@@ -5992,7 +5998,12 @@
               "moveDown",
               "setLayout",
               "setText",
-              "setPicture"
+              "setPicture",
+              "setKind",
+              "setLabel",
+              "link",
+              "unlink",
+              "setOutline"
             ],
             "required": true,
             "type": "string"
@@ -6002,6 +6013,15 @@
           },
           "id": {
             "required": true,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "step",
+              "start",
+              "decision",
+              "end"
+            ],
             "type": "string"
           },
           "layout": {
@@ -6015,7 +6035,10 @@
               "basic-pyramid",
               "basic-matrix",
               "basic-venn",
-              "radial"
+              "radial",
+              "mind-map",
+              "flowchart-down",
+              "flowchart-right"
             ],
             "type": "string"
           },
@@ -6033,6 +6056,9 @@
             ]
           },
           "text": {
+            "type": "string"
+          },
+          "to": {
             "type": "string"
           }
         },
@@ -13188,9 +13214,15 @@
               "basic-pyramid",
               "basic-matrix",
               "basic-venn",
-              "radial"
+              "radial",
+              "mind-map",
+              "flowchart-down",
+              "flowchart-right"
             ],
             "required": true,
+            "type": "string"
+          },
+          "outline": {
             "type": "string"
           }
         },
@@ -24970,6 +25002,13 @@
           },
           "path": {
             "required": true,
+            "type": "string"
+          },
+          "placement": {
+            "enum": [
+              "overCells",
+              "inCell"
+            ],
             "type": "string"
           },
           "sheet": {
