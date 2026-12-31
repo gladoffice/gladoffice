@@ -63,6 +63,7 @@ export function renderChartSpec(chart: ChartDisplay): DomSpec {
   if (chart.title !== undefined) {
     const style =
       `font-size:${chart.titleFontPt ?? CHART_TITLE_PT}pt;height:${chartTitleRowPx(chart)}px` +
+      (chartTitleRowPx(chart) ? '' : ';display:none') +
       (chart.titleRegular ? ';font-weight:400' : '') +
       (chart.titleColor ? `;color:#${chart.titleColor}` : '')
     frame.push([
@@ -78,7 +79,7 @@ export function renderChartSpec(chart: ChartDisplay): DomSpec {
     'div',
     {
       class: 'doc-chart-canvas',
-      style: `min-height:${Math.max(0, (chart.heightPx ?? 240) - chartTitleRowPx(chart))}px`,
+      style: `min-height:${chartHeight(chart) - chartTitleRowPx(chart)}px`,
     },
   ])
   // the chart-area border encloses title + plot; an inset shadow keeps the
@@ -167,10 +168,33 @@ export interface ChartGeom {
   noCatLabels?: boolean
   /** axis tick-label size in px */
   labelPx: number
+  /** lines a category label may take under the plot */
+  labelLines: number
+  /** a text left of the plot, cut to its room there */
+  fitLeft: (text: string) => string
 }
 
 export function chartPlotWidth(chart: ChartDisplay): number {
   return Math.min(chart.widthPx ?? 560, CHART_MAX_WIDTH_PX)
+}
+
+/** the outer height, title row and plot together: what the file says */
+export const chartHeight = (chart: ChartDisplay): number => chart.heightPx ?? 240
+
+/**
+ * What stands around a plot, most important first, each asking for its `px` of a chart's height
+ * or width: the plot keeps a quarter, so whoever no longer finds room gets 0 and is left out
+ * (docs-word-fidelity.md, Charts, Room).
+ */
+export function roomAround(size: number): { left: number; take(px: number): number } {
+  return {
+    left: size * 0.75,
+    take(px) {
+      const got = px <= this.left ? px : 0
+      this.left -= got
+      return got
+    },
+  }
 }
 
 /** widest a chart draws at; the resize handle clamps to this too so mouseup never snaps back */
@@ -183,6 +207,20 @@ export const PT_TO_PX = 96 / 72
 /** estimated text advance at a font size: CJK glyphs ~1em, Latin ~0.55em */
 export function chartTextPx(text: string, fontPx: number, latinEm = 0.55): number {
   return [...text].reduce((w, ch) => w + fontPx * (isCjk(ch.codePointAt(0) ?? 0) ? 1 : latinEm), 0)
+}
+
+/** the text, cut with an ellipsis where it is wider than `maxPx` */
+export function fitChartText(
+  text: string,
+  maxPx: number,
+  fontPx: number,
+  textPx: (text: string, fontPx: number) => number,
+): string {
+  if (textPx(text, fontPx) <= maxPx + 0.5) return text
+  const chars = [...text]
+  do chars.pop()
+  while (chars.length && textPx(`${chars.join('')}…`, fontPx) > maxPx)
+  return chars.length ? `${chars.join('').trimEnd()}…` : ''
 }
 
 /** greedy word wrap (CJK breaks anywhere) for category labels that overflow their slot */
@@ -206,7 +244,7 @@ export function wrapChartText(text: string, maxPx: number, fontPx: number): stri
 }
 
 /** height of the title row above the plot SVG, as Word sets it (docs-word-fidelity.md, Charts);
- * heightPx = title row + plot, so the resize write-back adds it to the measured SVG height */
+ * of a small chart it keeps the lines that leave the plot its room */
 export function chartTitleRowPx(chart: ChartDisplay): number {
   if (chart.title === undefined) return 0
   const fontPx = (chart.titleFontPt ?? CHART_TITLE_PT) * PT_TO_PX
@@ -214,7 +252,9 @@ export function chartTitleRowPx(chart: ChartDisplay): number {
     1,
     Math.ceil(chartTextPx(chart.title, fontPx) / Math.max(1, chartPlotWidth(chart) - 16)),
   )
-  return Math.round((lines * 1.22 + 0.03) * fontPx + 8.5 * PT_TO_PX)
+  const most = (chartHeight(chart) * 0.55 - 8.5 * PT_TO_PX) / fontPx - 0.03
+  const shown = Math.min(lines, Math.floor(most / 1.22))
+  return shown < 1 ? 0 : Math.round((shown * 1.22 + 0.03) * fontPx + 8.5 * PT_TO_PX)
 }
 
 /** inline size/color of document-authored chart text (beats the class defaults) */

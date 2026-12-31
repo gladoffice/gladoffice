@@ -1538,6 +1538,8 @@ export interface HfImage {
     strokeHex?: string
     /** outline width in CSS px */
     strokeWidthPx?: number
+    /** textpath trim: the ink of the letters fills the box, not their line */
+    trim?: true
   }
   /** w:jc of the containing paragraph (inline images follow paragraph alignment) */
   align?: 'left' | 'center' | 'right'

@@ -506,6 +506,17 @@ describe('parseChartPartXml text sizes and label overrides', () => {
     expect(chart.dataLabels).toEqual({ val: true, fontPt: 12, color: '000000', numFmt: '#,##0' })
   })
 
+  it("value labels without text properties take the chart's own", () => {
+    const labels = `<c:dLbls>${flags(1, 0, 0)}</c:dLbls>`
+    const xml = chartSpace(`<c:barChart>${barSer(0, [3, 7], labels)}</c:barChart>`).replace(
+      '</c:chartSpace>',
+      '<c:txPr><a:p><a:pPr><a:defRPr sz="1200"><a:solidFill><a:srgbClr val="FFFFFF"/>' +
+        '</a:solidFill></a:defRPr></a:pPr></a:p></c:txPr></c:chartSpace>',
+    )
+    const { dataLabels } = parseChartPartXml(xml, 'p', THEME)!
+    expect(dataLabels).toEqual({ val: true, fontPt: 12, color: 'FFFFFF' })
+  })
+
   it('lets per-point c:dLbl blocks covering every point override the series flags', () => {
     const point = (i: number) =>
       `<c:dLbl><c:idx val="${i}"/><c:numFmt formatCode="0%" sourceLinked="0"/>${txPr(1200)}${flags(0, 0, 1)}</c:dLbl>`

@@ -12,6 +12,7 @@ import {
   PT_TO_PX,
   wrapChartText,
   chartTextStyle,
+  fitChartText,
   formatDataLabel,
   formatAxisValue,
 } from './chart'
@@ -56,6 +57,7 @@ export function drawDataTable(
   table: NonNullable<ChartDisplay['dataTable']>,
   fontPx: number,
   headW: number,
+  textPx: (text: string, fontPx: number) => number,
 ): void {
   const cols = maxNum(
     chart.series.map((s) => s.values.length),
@@ -108,6 +110,7 @@ export function drawDataTable(
   chart.categories.forEach((cat, c) => {
     if (c < cols) cell(x1 + slotW * c + slotW / 2, yTop, cat, 'middle')
   })
+  const nameX = fontPx * (table.keys ? 1.14 : 0.35)
   chart.series.forEach((ser, s) => {
     const y = yTop + rowH * (s + 1)
     if (table.keys) {
@@ -119,12 +122,8 @@ export function drawDataTable(
         fill: seriesColor(chart, s),
       })
     }
-    cell(
-      x0 + fontPx * (table.keys ? 1.14 : 0.35),
-      y,
-      ser.name ?? t('editorChartSeries', { num: s + 1 }),
-      'start',
-    )
+    const name = ser.name ?? t('editorChartSeries', { num: s + 1 })
+    cell(x0 + nameX, y, fitChartText(name, headW - nameX, fontPx, textPx), 'start')
     ser.values.forEach((v, c) => {
       if (v !== null && c < cols) cell(x1 + slotW * c + slotW / 2, y, String(v), 'middle')
     })
@@ -266,7 +265,8 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
   // category labels
   chart.categories.forEach((cat, c) => {
     if (c >= cols || geom.noCatLabels || chart.xAxis?.deleted) return
-    wrapChartText(cat, slotW - 4, labelPx).forEach((line, k) => {
+    const lines = wrapChartText(cat, slotW - 4, labelPx)
+    lines.slice(0, geom.labelLines).forEach((line, k) => {
       svgEl(
         svg,
         'text',

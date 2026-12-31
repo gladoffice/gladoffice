@@ -25,11 +25,7 @@
   margin-left: -9999px !important;
 }
 
-/* Word's own drop cap: a paragraph that stands beside the next one */
-.doc-page .drop-cap-frame {
-  float: left;
-}
-
+/* Word's own drop cap in the margin: outside the paragraph it stands beside */
 .doc-page .drop-cap-frame[data-drop-cap*='"type":"margin"'] {
   display: flex;
   justify-content: flex-end;

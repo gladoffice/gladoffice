@@ -33,6 +33,15 @@ const mo = (ch: string, attrs = ''): string => `<mo${attrs}>${esc(ch)}</mo>`
 
 /** symbols drawn as ordinary identifiers rather than operators */
 const ORDINARY = new Set([...'∞∂∇∅ℏℓ℘ℵℶℷıȷ△□■◇◊✓†‡§¶©£¥€°⊤♭♮♯♣♢♡♠∠∡∢'])
+/** drawn as operators, but closed up to what stands beside them */
+const CLOSE = new Set([...'()[]{}|‖⟨⟩⌊⌋⌈⌉.,;!?…%‰#&@$\'"′″‴\u2061'])
+/** an operator that brings its own space on both sides */
+const spaced = (ch: string): boolean =>
+  ch !== '' &&
+  !/[\p{L}\p{M}\p{N}\s]/u.test(ch) &&
+  !ORDINARY.has(ch) &&
+  !CLOSE.has(ch) &&
+  SPACE_WIDTHS[ch] === undefined
 /** upright in Word's math italic: capital Greek */
 const UPRIGHT = /[Α-Ω]/u
 
@@ -361,9 +370,8 @@ function tokens(text: string, font: MathFont, upright: boolean): string {
     if (ch === ' ') {
       // an operator brings its own space on both sides, a comma after it (`;` also ends the
       // escaped < and >)
-      const own =
-        /^[,;\p{Sm}\p{Pd}]<\/mo>$/u.test(out.slice(-6)) || /[\p{Sm}\p{Pd}]/u.test(chars[i] ?? '')
-      if (!own) out += RUN_SPACE
+      const last = /(.)<\/mo>$/u.exec(out)?.[1] ?? ''
+      if (!/[,;]/.test(last) && !spaced(last) && !spaced(chars[i] ?? '')) out += RUN_SPACE
       continue
     }
     if (ch === '\t' || ch === '\u2061') continue

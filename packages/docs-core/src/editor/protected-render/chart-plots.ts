@@ -9,6 +9,7 @@ import {
   niceStep,
   type ChartGeom,
   PT_TO_PX,
+  chartTextPx,
   chartTextStyle,
   formatAxisValue,
 } from './chart'
@@ -215,7 +216,7 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
     chart.categories.every((c) => c === '' || Number.isFinite(Number(c)))
   const labelY = String(geom.height - geom.bottom + geom.labelPx * 1.6)
   const xStyle = chartTextStyle(chart.xAxis?.fontPt, chart.xAxis?.color)
-  if (chart.xAxis?.deleted) {
+  if (chart.xAxis?.deleted || geom.noCatLabels) {
     // no labels
   } else if (catNumeric) {
     const xSteps = Math.max(1, Math.round(ax.span / ax.step))
@@ -334,7 +335,7 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
       y2: String(geom.height - geom.bottom),
       class: 'doc-chart-grid',
     })
-    if (chart.xAxis?.deleted) continue
+    if (chart.xAxis?.deleted || geom.noCatLabels) continue
     svgEl(
       svg,
       'text',
@@ -362,7 +363,7 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
         'text-anchor': 'end',
         ...chartTextStyle(chart.yAxis?.fontPt, chart.yAxis?.color),
       },
-      cat,
+      geom.fitLeft(cat),
     )
   })
 
@@ -422,9 +423,33 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
   const labels = chart.dataLabels
   const explode = Math.min(Math.max(chart.explosionPct ?? 0, 0), 400) / 100
   // exploded slices and outside labels stay within the box: shrink the radius
-  const r = Math.max(8, (Math.min(availW, availH) / 2 - (labels ? 18 : 0)) / (1 + explode))
-  const ri = (r * Math.min(Math.max(chart.holePct ?? 0, 0), 90)) / 100
+  const most = Math.max(8, (Math.min(availW, availH) / 2 - (labels ? 18 : 0)) / (1 + explode))
   const single = values.filter((v) => v > 0).length === 1
+  const labelPx = (labels?.fontPt ?? 10) * PT_TO_PX
+  let turned = -Math.PI / 2
+  let fits = most
+  const placed = values.map((value, i) => {
+    const sweep = (value / total) * Math.PI * 2
+    const mid = turned + sweep / 2
+    turned += sweep
+    const parts: string[] = []
+    if (labels?.cat) parts.push(chart.categories[i] ?? '')
+    if (labels?.val) parts.push(String(value))
+    if (labels?.pct) parts.push(`${Math.round((value / total) * 100)}%`)
+    const text = parts.join(', ')
+    // bestFit: inside the slice when the arc at the label radius fits the text, else just outside
+    const inside =
+      labels?.position !== 'outEnd' && sweep * most * 0.65 >= text.length * labelPx * 0.6 && !single
+    if (value > 0 && text && !inside) {
+      // the pie shrinks until the label beside it ends in the chart
+      const cos = Math.abs(Math.cos(mid))
+      const wide = chartTextPx(text, labelPx) * (cos > 0.1 ? 1 : 0.5)
+      if (cos > 0.1) fits = Math.min(fits, ((availW / 2 - wide) / cos - 10) / (1 + explode))
+    }
+    return { text, inside }
+  })
+  const r = Math.max(most / 2, fits)
+  const ri = (r * Math.min(Math.max(chart.holePct ?? 0, 0), 90)) / 100
   let angle = -Math.PI / 2
   values.forEach((value, i) => {
     if (value === 0) return
@@ -456,15 +481,7 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
     }
     svgEl(svg, 'path', { d, fill: pointColor(chart, 0, i), stroke: '#fff', 'stroke-width': '1' })
     if (!labels) return
-    const parts: string[] = []
-    if (labels.cat) parts.push(chart.categories[i] ?? '')
-    if (labels.val) parts.push(String(value))
-    if (labels.pct) parts.push(`${Math.round((value / total) * 100)}%`)
-    const text = parts.join(', ')
-    const labelPx = (labels.fontPt ?? 10) * PT_TO_PX
-    // bestFit: inside the slice when the arc at the label radius fits the text, else just outside
-    const inside =
-      labels.position !== 'outEnd' && sweep * r * 0.65 >= text.length * labelPx * 0.6 && !single
+    const { text, inside } = placed[i]
     const lr = inside ? Math.max(ri, r * 0.65) : r + 10
     svgEl(
       svg,

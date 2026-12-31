@@ -123,7 +123,7 @@ export function parseChartPartXml(
     kind === 'bar' ? parseInt(attrsOf(findChild(plot, tag) ?? {})['val'] ?? '', 10) : NaN
   const gapWidth = barNumber('c:gapWidth')
   const overlap = barNumber('c:overlap')
-  const dataLabels = dataLabelsOf(plot, theme)
+  const dataLabels = dataLabelsOf(plot, theme, base)
   const frameLine = lineHex(findChild(space, 'c:spPr'), theme, DEFAULT_FRAME_LINE)
   // chart-area fill (CU008: a dark theme fill under light text)
   const frameFill = solidFillHex(findChild(space, 'c:spPr'), theme)
@@ -274,7 +274,11 @@ function textProps(node: XNode | undefined, theme?: ThemeColors | null): ChartFo
  * Per-point c:dLbl blocks override the series flags for their points, so when
  * every cached point carries one Word shows only what those blocks enable.
  */
-function dataLabelsOf(plot: XNode, theme?: ThemeColors | null): ChartDisplay['dataLabels'] {
+function dataLabelsOf(
+  plot: XNode,
+  theme?: ThemeColors | null,
+  base: ChartFont = {},
+): ChartDisplay['dataLabels'] {
   const ser = findChild(plot, 'c:ser')
   const dLbls = (ser ? findChild(ser, 'c:dLbls') : undefined) ?? findChild(plot, 'c:dLbls')
   if (!dLbls || boolFlag(dLbls, 'c:delete')) return undefined
@@ -305,7 +309,8 @@ function dataLabelsOf(plot: XNode, theme?: ThemeColors | null): ChartDisplay['da
     'val'
   ]
   if (position === 'outEnd') out.position = position
-  const text = textProps(findChild(source, 'c:txPr') ?? findChild(dLbls, 'c:txPr'), theme)
+  const own = textProps(findChild(source, 'c:txPr') ?? findChild(dLbls, 'c:txPr'), theme)
+  const text = { ...base, ...own }
   if (text.fontPt !== undefined) out.fontPt = text.fontPt
   if (text.color) out.color = text.color
   const numFmt = attrsOf(findChild(source, 'c:numFmt') ?? findChild(dLbls, 'c:numFmt') ?? {})[

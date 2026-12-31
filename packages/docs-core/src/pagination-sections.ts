@@ -376,6 +376,12 @@ export function columnLayoutSpecs(
       specs.push({ el: mark, dx: spec.dx, dy: spec.dy })
     }
   }
+  // a drop cap is a float, no block of the columns: it goes with the paragraph beside it
+  for (const { el, dx, dy } of [...specs]) {
+    const cap = el.previousElementSibling
+    if (cap instanceof HTMLElement && cap.classList.contains('drop-cap-frame'))
+      specs.push({ el: cap, dx, dy })
+  }
   return specs
 }
 

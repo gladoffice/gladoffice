@@ -605,13 +605,20 @@ shape`, `an outline takes the width of its line`
   applied) fills the chart area, and the title takes its text colour.
 - **Text.** Every chart text is in the document's font. A text the file gives no size, weight or
   colour is 10pt, regular and black; the title is 18pt and bold, an axis title 10pt and bold; the
-  text properties of the chart space stand under all of them (the title a fifth larger).
+  text properties of the chart space stand under all of them, value labels too (the title a fifth
+  larger).
 - **Places**, measured in Word's PDFs, with `f` the size of the text concerned: the plot keeps 11pt
   from the chart's edges; a title takes `1.25 f + 8.5pt` above it; value labels start 6.5pt from the
   edge and end `0.91 f` before the plot (a data table has its rows of `1.6 f` and the series
   names there); category labels stand `1.6 f` below it and take `1.48 f`; an
   axis title takes `1.22 f + 7.8pt`; a legend below takes `1.22 f + 10.7pt`, its key is `0.55 f`
   wide and its text starts `0.81 f` after the key's left edge.
+- **Room.** The size of a chart, title included, is what the file says: a resize in one direction
+  keeps the other. The plot keeps at least a quarter of it each way. The title takes at most 0.55 of
+  the height, in whole lines; then category labels, data table, legend and axis titles are asked in
+  that order, and one that finds no room is left out. A side legend sets its entries closer, then
+  leaves out the last; a name too long for its place is cut with an ellipsis; a pie shrinks for the
+  labels beside it. Tests: `apps/docs/tests/chart-room.test.ts`.
 - **Bars.** With `n` series, a bar is `1 / (n - (n - 1) overlap + gap)` of its slot, from
   `c:gapWidth` (150 when absent) and `c:overlap` (0).
 - Editing a native chart title creates it when absent or empty and leaves axis titles alone.
@@ -1524,10 +1531,11 @@ above and below.
 **Drop caps.** Word writes a drop cap as a paragraph of its own: the letter at its big size with
 `w:framePr w:dropCap`, before the paragraph it belongs to (`tdf150438`, `tdf150200`). It is drawn
 as a float beside that paragraph, at its left edge or, for `margin`, outside it, with `w:hSpace`
-between them. A paragraph with a drop cap that holds more than one word keeps the letter in its
-own text, as Insert › Drop Cap makes it.
-Test: `apps/docs/tests/para-frame.test.ts`: `a drop cap in a paragraph of its own stands beside the
-next one`.
+between them; of a right-to-left paragraph at its right edge. It moves into a column with its
+paragraph. A paragraph with a drop cap that holds more than one word, or text of another size,
+keeps the letter in its own text, as Insert › Drop Cap makes it.
+Tests: `apps/docs/tests/para-frame.test.ts`: `a drop cap in a paragraph of its own stands beside the
+next one`, `a drop cap moves into the column of its paragraph`.
 
 Tests: `packages/docx-engine/tests/body-frames.test.ts` and `apps/docs/tests/para-frame.test.ts`:
 `a missing anchor is the page for a number, the margin for an alignment`, `a paragraph in a table

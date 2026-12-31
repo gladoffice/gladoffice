@@ -130,7 +130,9 @@ describe('ommlToMathML', () => {
     expect(math(r('b,') + r(' a'))).toContain(`<mo>,</mo>${SPACE}<mi>a</mi>`)
     expect(math(r(' for all ', P))).toContain(`${SPACE}<mi>for all</mi>${SPACE}`)
     expect(math(r('b,') + r('  ', P) + r('a'))).toContain('<mo>,</mo><mi>a</mi>')
-    expect(math(r('b &lt; a'))).not.toContain('mspace')
+    for (const sign of ['&lt;', '·', '*', ':', '⇐'])
+      expect(math(r(`b ${sign} a`)), sign).not.toContain('mspace')
+    expect(math(r('n! a'))).toContain(`<mo>!</mo>${SPACE}<mi>a</mi>`)
     expect(math(r(' if  x ', '<m:rPr><m:nor/></m:rPr>'))).toContain(
       '<mtext>\u00a0if\u00a0\u00a0x\u00a0</mtext>',
     )
