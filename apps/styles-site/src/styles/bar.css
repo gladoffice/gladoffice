@@ -147,7 +147,12 @@ body:not(.home) > .shell-bar {
   font-size: 13px;
   color: var(--text-secondary);
 }
+/* the secondary colour is under 4.5:1 on the hover colour */
+.search-results :is(a.active, a:hover) .search-also {
+  color: inherit;
+}
 .search-none {
+  margin: 0;
   padding: 8px 10px;
 }
 /* a phone: the field folds to its magnifier and spans the bar while focused */

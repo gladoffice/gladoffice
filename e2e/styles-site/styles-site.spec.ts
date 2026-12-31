@@ -354,6 +354,8 @@ test('the pager moves through the pages', async ({ page }) => {
   await expect(page).toHaveURL(/\/page\/2$/)
   await expect(page.locator('.browse .pager [aria-current="page"]')).toHaveText('2')
   expect(await cards(page).first().getAttribute('href')).not.toBe(first)
+  // the keyboard goes on from the new page's first style, not from the pager
+  await expect(cards(page).first()).toBeFocused()
   await page.goBack()
   await expect(page).toHaveURL(/\/$/)
   await expect(cards(page).first()).toHaveAttribute('href', first!)

@@ -47,8 +47,10 @@
   const results = $derived(
     query.trim() ? matches(entries, fold(query), expansion).slice(0, 12) : [],
   )
+  const listed = $derived(open && results.length > 0)
+  // not before the index is here: it would say that nothing is found
   const count = $derived(
-    query.trim()
+    query.trim() && entries.length
       ? (new Intl.PluralRules(lang).select(results.length) === 'one'
           ? strings.one
           : strings.other
@@ -104,8 +106,9 @@
   spellcheck="false"
   placeholder={strings.placeholder}
   role="combobox"
-  aria-expanded={open && results.length > 0}
-  aria-controls={`${id}-list`}
+  aria-expanded={listed}
+  aria-controls={listed ? `${id}-list` : undefined}
+  aria-activedescendant={listed ? `${id}-${active}` : undefined}
   aria-autocomplete="list"
   bind:value={query}
   {@attach started}
@@ -118,17 +121,27 @@
   onblur={() => setTimeout(() => (open = false), 150)}
 />
 <p class="sr" aria-live="polite">{count}</p>
-{#if open && query.trim()}
-  <ul class="search-results" id={`${id}-list`} role="listbox">
+{#if listed}
+  <ul class="search-results" id={`${id}-list`} role="listbox" aria-label={strings.label}>
     {#each results as hit, i (hit[0])}
-      <li role="option" aria-selected={i === active}>
-        <a href={`${home}${hit[0]}`} class:active={i === active}>
+      <li role="none">
+        <!-- the link is the option: the arrow keys choose it, so Tab passes it by -->
+        <a
+          href={`${home}${hit[0]}`}
+          id={`${id}-${i}`}
+          role="option"
+          tabindex="-1"
+          aria-selected={i === active}
+          class:active={i === active}
+        >
           <span class="search-name">{hit[1]}</span>
           {#if hit[3]}<span class="search-also">{hit[3]}</span>{/if}
         </a>
       </li>
-    {:else}
-      <li class="search-none">{strings.none.replace('{query}', query.trim())}</li>
     {/each}
   </ul>
+{:else if open && query.trim()}
+  <div class="search-results">
+    <p class="search-none">{strings.none.replace('{query}', query.trim())}</p>
+  </div>
 {/if}

@@ -1365,6 +1365,11 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `a new website template is picked up without a code change`
 - `each family maps to a composition and loud styles take the louder arrangement`
 - `style text colours meet contrast in both schemes`
+- `small text is never in or on a style's own colour, which is only sure of 3:1`
+- `the notebook's name, on the surface, meets 3:1 in every style and both schemes`
+- `the poster's picture never takes contrast from the name printed over it`
+- `the search says which result the arrow keys are on, and Tab leaves it for the page`
+- `a search without results is a sentence, not an empty list`
 - `search finds a style by any of its names, folded`
 - `search finds a style by its keywords and its tags in the page's language`
 - `the build data keeps aliases, keywords and tags apart in every language`
