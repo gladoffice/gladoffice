@@ -282,6 +282,18 @@ break's text starts at the cut`; `apps/docs/tests/pagination-gaps.test.ts`: `mar
 no line starts at by its Y below the element top`; `e2e/web/docs-pagination.spec.ts`: `a page
 break before a line that opens with a superscript still gets its page gap`
 
+- **A page of the canvas is as tall as its paper.** Where a page break inside a paragraph, or the
+  turn between two lines of a paragraph or of a cell, ends a page early, its gap takes the room that
+  is left, as a turn between two blocks does, and the page's notes stand at the foot of the paper
+  (35 of the 150 files with several pages drew such a page short: page 2 of `wDateValueFormat` was
+  507 of 1123 px). A turn inside a row of several cells is a real gap too, with its margins, header
+  and footer: each cell that goes on makes the same room above its first line on the new page. It
+  was a dashed line without room. It still is where the line that goes on stands in a table within
+  the cell, which has no position of its own.
+
+Tests: `apps/docs/tests/page-gap-full-sheet.test.ts`: `when a page break inside a paragraph ends it
+early`, `when the turn falls in a row whose cells all go on`
+
 - **A pagination pass never moves the selection.** Gap and cut decorations change by
   history-free meta transactions that keep the document and the selection, and ProseMirror
   does not read the page's selection while the editor is not focused (a dialog is open). A

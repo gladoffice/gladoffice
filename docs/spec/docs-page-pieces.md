@@ -129,7 +129,7 @@ uses the height without it (`domHeight`).
   compatibility mode, and one file seen in mode 15). In other files it moves such a line, as is done
   here. What decides is not known, so corpus 06 begins its second page one paragraph early.
 - "Keep lines together" of the style Footnote Text is not read: such a note is cut as well.
-- The mark of a page turn inside a row of several cells has no place for notes on the canvas; print,
+- The mark of a page turn inside a table within a cell has no place for notes on the canvas; print,
   preview and PDF show them.
 
 ## The property
