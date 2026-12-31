@@ -268,8 +268,7 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
     const bytes = await pdfWith((page, { context }) => {
       const tint = { FunctionType: 2, Domain: [0, 1], C0: [1, 1, 1], C1: [1, 0, 0], N: 1 };
       const spot = ['Separation', 'Red', 'DeviceRGB', context.register(context.obj(tint))];
-      page.node.set(PDFName.of('Resources'), context.obj({ ColorSpace: { Spot: spot } }));
-      page.setFont(page.doc.embedStandardFont(StandardFonts.Helvetica));
+      page.node.Resources()!.set(PDFName.of('ColorSpace'), context.obj({ Spot: spot }));
       const fill = context.flateStream('/Spot cs 1 scn 0 0 400 50 re f');
       page.node.addContentStream(context.register(fill));
       page.drawText('Some text', { x: 50, y: 300 });

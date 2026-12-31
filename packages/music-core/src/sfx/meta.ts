@@ -1064,7 +1064,7 @@ export const SFX_META: Readonly<Record<SfxId, SfxMeta>> = {
   'ui-water-confirm': { seconds: 0.36, peak: 0.135, band: [590, 1250], centroid: 950 },
   'ui-water-cancel': { seconds: 0.42, peak: 0.131, band: [450, 870], centroid: 580 },
   'ui-water-error': { seconds: 0.62, peak: 0.207, band: [190, 300], centroid: 240 },
-  'ui-water-notify': { seconds: 1.4, peak: 0.375, band: [830, 1660], centroid: 1280 },
+  'ui-water-notify': { seconds: 1.35, peak: 0.375, band: [830, 1660], centroid: 1280 },
   'ui-water-open': { seconds: 0.6, peak: 0.377, band: [510, 1720], centroid: 1080 },
   'ui-water-close': { seconds: 0.6, peak: 0.265, band: [290, 880], centroid: 490 },
   'ui-marimba-tap': { seconds: 0.5, peak: 0.009, band: [650, 680], centroid: 690 },

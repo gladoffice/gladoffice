@@ -400,8 +400,12 @@ export async function drawTexts(
   let next = raw.highestObjectNumber + 1;
   const objects: RevisionObject[] = [];
   const stream = async (content: string) => {
-    const packed = await deflate(fromLatin1(content));
-    objects.push({ num: next, body: streamObject('<< /Filter /FlateDecode >>', packed) });
+    const raw = fromLatin1(content);
+    const packed = await deflate(raw);
+    const body = packed
+      ? streamObject('<< /Filter /FlateDecode >>', packed)
+      : streamObject('<< >>', raw);
+    objects.push({ num: next, body });
     return ref(next++);
   };
   const before = await stream('q\n');
