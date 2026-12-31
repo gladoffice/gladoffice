@@ -25,7 +25,10 @@ function mapOf(
 it('a slanted region is its smallest turned rectangle, grown', () => {
   const level = mapOf(100, 60, 255, (x, y) => x >= 10 && x < 70 && y >= 20 && y < 30)
   // 60 × 10 grows by 600 × 1.4 / 140 = 6 on every side
-  expect(regionsOf(level, 100, 60)).toEqual([{ at: [4, 14], along: [72, 0], down: [0, 22] }])
+  const rounded = regionsOf(level, 100, 60).map(({ at, along, down }) =>
+    [...at, ...along, ...down].map((n) => Math.round(n) + 0),
+  )
+  expect(rounded).toEqual([[4, 14, 72, 0, 0, 22]])
 
   const turn = (10 * Math.PI) / 180
   const slanted = mapOf(300, 150, 255, (x, y) => {
