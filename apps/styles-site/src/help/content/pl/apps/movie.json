@@ -121,7 +121,7 @@
     },
     {
       "q": "Co pobiera funkcja narracji z tekstu i w jakich językach mówi?",
-      "a": "Odczytuje tekst po chińsku i angielsku, a angielskie słowa w chińskim scenariuszu wymawia po angielsku. Przy pierwszym użyciu okno pokazuje pobieranie około 60 MB z witryny GladOffice: modelu mowy i danych wymowy. Pliki pozostają w przeglądarce, a każdy dodatkowy głos zajmuje około 0,5 MB. **Głos robotyczny**, ostatni na liście, brzmi jak maszyna i nie wymaga pobierania.Funkcja działa na urządzeniu, bez asystenta AI i klucza dostawcy."
+      "a": "Odczytuje tekst po chińsku i angielsku, a angielskie słowa w chińskim scenariuszu wymawia po angielsku. Przy pierwszym użyciu okno pokazuje pobieranie około 60 MB z witryny GladOffice: modelu mowy i danych wymowy. Pliki pozostają w przeglądarce, a każdy dodatkowy głos zajmuje około 0,5 MB. **Głos robotyczny**, ostatni na liście, brzmi jak maszyna i nie wymaga pobierania. Funkcja działa na urządzeniu, bez asystenta AI i klucza dostawcy."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

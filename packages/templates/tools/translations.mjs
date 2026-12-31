@@ -507,7 +507,7 @@ function mergeStale(job, template, families, previous, jobTexts, meta, jobSource
   const touched = new Set(job.items.map((item) => item.key))
   // caption cues: the job's replace or join the stored ones, in the template's order
   const cueKeys = captionCues(template).map(({ key }) => key)
-  const captions = {}
+  const captions = /** @type {Record<string, string>} */ ({})
   for (const key of cueKeys) {
     const id = key.slice(CUE_PREFIX.length)
     if (touched.has(key)) {
@@ -516,7 +516,7 @@ function mergeStale(job, template, families, previous, jobTexts, meta, jobSource
   }
   const inOrder = (map) =>
     Object.fromEntries(order.filter((key) => key in map).map((key) => [key, map[key]]))
-  const texts = {}
+  const texts = /** @type {Record<string, string>} */ ({})
   for (const key of order)
     if (touched.has(key)) {
       if (key in jobTexts) texts[key] = jobTexts[key]
@@ -525,7 +525,7 @@ function mergeStale(job, template, families, previous, jobTexts, meta, jobSource
   const fonts = {}
   for (const key of order) if (!touched.has(key) && base[key]) fonts[key] = base[key]
   Object.assign(fonts, fontsFor(template, jobTexts, job.targetLang, families, base))
-  const sizes = {}
+  const sizes = /** @type {Record<string, number>} */ ({})
   for (const [key, size] of Object.entries(previous.sizes ?? {}))
     if (order.includes(key) && previous.texts?.[key] === texts[key]) sizes[key] = size
   const source = { ...previous.source, ...jobSource }

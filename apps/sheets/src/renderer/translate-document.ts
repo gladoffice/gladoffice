@@ -14,7 +14,7 @@ import {
   translateTexts,
   type TranslatableText,
 } from '@gladoffice/i18n/translate-texts'
-import { aiGenerationNow } from '@gladoffice/platform/ai-mode'
+import { aiGenerationNow, copiesPrompt } from '@gladoffice/platform/ai-mode'
 import type { WorkbookTextEdits } from '@gladoffice/sheets-core/workbook-texts'
 import type { CapturedTexts } from '../web/workbook-texts'
 import { SET_RANGE_VALUES_COMMAND } from './app-constants'
@@ -47,6 +47,18 @@ export function textsLocked(state: LazyWorkbookState): boolean {
     )
   )
 }
+
+/** What the dialog needs of the open workbook. */
+export const translateHost = (
+  ctx: TranslateContext,
+  capture: () => Promise<CapturedTexts>,
+  lang: () => Lang,
+): TranslateHost => ({
+  pages: 'page',
+  replaceOff: textsLocked(ctx.state) ? 'locked' : undefined,
+  handOver: copiesPrompt() ? ctx.askAi : undefined,
+  run: (choice, progress) => translateOpenWorkbook(ctx, capture, lang(), choice, progress),
+})
 
 export async function translateOpenWorkbook(
   ctx: TranslateContext,

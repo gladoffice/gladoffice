@@ -121,7 +121,7 @@
     },
     {
       "q": "Tạo lời thuyết minh từ văn bản tải những gì và đọc được những ngôn ngữ nào?",
-      "a": "Tính năng đọc được tiếng Trung và tiếng Anh. Từ tiếng Anh trong kịch bản tiếng Trung được đọc theo tiếng Anh. Lần đầu, hộp thoại báo tải khoảng 60 MB từ trang GladOffice, gồm mô hình giọng nói và dữ liệu phát âm. Các tệp được giữ trong trình duyệt; mỗi giọng thêm cần khoảng 0,5 MB. **Giọng robot**, ở cuối danh sách, nghe như máy và không cần tải xuống.Tính năng chạy trên thiết bị nên không cần trợ lý AI hay khóa của nhà cung cấp."
+      "a": "Tính năng đọc được tiếng Trung và tiếng Anh. Từ tiếng Anh trong kịch bản tiếng Trung được đọc theo tiếng Anh. Lần đầu, hộp thoại báo tải khoảng 60 MB từ trang GladOffice, gồm mô hình giọng nói và dữ liệu phát âm. Các tệp được giữ trong trình duyệt; mỗi giọng thêm cần khoảng 0,5 MB. **Giọng robot**, ở cuối danh sách, nghe như máy và không cần tải xuống. Tính năng chạy trên thiết bị nên không cần trợ lý AI hay khóa của nhà cung cấp."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

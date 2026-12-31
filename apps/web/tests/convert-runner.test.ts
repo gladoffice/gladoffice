@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { unzipSync } from 'fflate'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorKind, SaveFormat } from '@gladoffice/platform'
 import type { ConversionTarget, targetsFor } from '@gladoffice/platform/conversions'
 
@@ -71,14 +71,20 @@ const job = (name: string, choice?: ConversionChoice) => ({
 })
 const docsPdf: ConversionChoice = { kind: 'docs', target: target({ id: 'pdf' }) }
 
+// the deck makers bring the artboard's code, whose first transform on a loaded machine takes most
+// of a test's time, and a rune module, their words
+beforeAll(async () => {
+  vi.stubGlobal('$state', (value: unknown) => value)
+  await import('../src/convert/outline')
+  vi.unstubAllGlobals()
+}, 120_000)
+
 afterEach(() => vi.unstubAllGlobals())
 
 beforeEach(() => {
   events.length = 0
   hosts.length = 0
   vi.clearAllMocks()
-  // the outline's words, a rune module, load with the first deck made
-  vi.stubGlobal('$state', (value: unknown) => value)
   behaviour = { saveFormats: [], exportFormats: [format('pdf')] }
   nextPaint.mockImplementation(async () => void events.push('paint'))
   openHidden.mockImplementation(
