@@ -3,6 +3,7 @@
  * The robot singer (docs/spec/music/singer.md, The voice): a formant synthesizer that sings a
  * phrase of syllables in one piece. Written from Klatt's published description (1980).
  */
+import type { ParamSpec } from '../../model'
 import type { PhraseNote } from '../../sing/phrases'
 import { herPhoneOf, phoneOf, phoneSeconds, type Phone, type PhoneName } from '../../sing/phones'
 import { fadeIn, highpass1, mtof, release, type Params, type Voice, type VoiceInput } from './voice'
@@ -289,7 +290,9 @@ function sing(body: Body, { midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput
 }
 
 /** Both singers' parameters; `depth`, `rate` and `delay` are the vibrato's. */
-const params = (d: Record<'brightness' | 'breath' | 'depth' | 'rate' | 'delay', number>) => ({
+const params = (
+  d: Record<'brightness' | 'breath' | 'depth' | 'rate' | 'delay', number>,
+): Record<string, ParamSpec> => ({
   tone: { default: 1, min: 0.75, max: 1.4, step: 0.01, unit: '' },
   brightness: { default: d.brightness, min: 0, max: 1, step: 0.01, unit: '' },
   breath: { default: d.breath, min: 0, max: 0.3, step: 0.01, unit: '' },

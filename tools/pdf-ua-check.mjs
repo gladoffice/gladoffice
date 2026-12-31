@@ -46,7 +46,8 @@ const { values: args, positionals } = parseArgs({
     out: { type: 'string', default: 'run' },
   },
 })
-if (!args.verapdf) throw new Error('--verapdf <path of the verapdf command> is needed')
+const { verapdf } = args
+if (!verapdf) throw new Error('--verapdf <path of the verapdf command> is needed')
 const out = runFolder(args.out, 'pdf-ua')
 mkdirSync(out, { recursive: true })
 
@@ -83,14 +84,14 @@ if (!files.length) {
       files.push(await exportPdf(browser, name))
       console.log(`exported ${name}`)
     } catch (error) {
-      problems.push(`${name}: ${String(error.message).split('\n')[0]}`)
+      problems.push(`${name}: ${String(/** @type {Error} */ (error).message).split('\n')[0]}`)
     }
   await browser.close()
 }
 
 /** veraPDF ends with 1 when a file breaks a rule, and has its report on stdout all the same. */
 const validate = (paths) =>
-  promisify(execFile)(resolve(args.verapdf), ['--flavour', 'ua1', '--format', 'json', ...paths], {
+  promisify(execFile)(resolve(verapdf), ['--flavour', 'ua1', '--format', 'json', ...paths], {
     maxBuffer: 1 << 30,
   }).then(
     ({ stdout }) => stdout,
