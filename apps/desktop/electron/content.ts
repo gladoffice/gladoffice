@@ -2,9 +2,15 @@
 // The content of published websites (docs/spec/site-content.md, 7): the page asks for files and saves, this
 // process alone has the token and talks to GitHub. A person agrees in the app's own dialog to the first
 // save to a repository; that holds until the app closes.
+import { repositoriesOf } from '@gladoffice/cloud-storage/github-repo'
 import { PublishError } from '@gladoffice/cloud-storage/site'
 import { isBranchName, isRepository } from '@gladoffice/platform/github-place'
-import type { ContentFailure, OpenedContent, SentChange } from '@gladoffice/site-content/desktop'
+import type {
+  ContentFailure,
+  OpenedContent,
+  SavedContent,
+  SentChange,
+} from '@gladoffice/site-content/desktop'
 import {
   AT_ONCE,
   ContentConflict,
@@ -75,6 +81,24 @@ export class ContentEditor {
     }
   }
 
+  /** what each request to GitHub needs, with the token that was given or the kept one */
+  private async connection(given: string | null) {
+    const { tokens, fetch, noNetwork, wait } = this.options
+    const token = given?.trim() || (await tokens.kept(TOKEN))
+    if (!token) throw new PublishError('token')
+    return {
+      token,
+      signal: this.life.signal,
+      // a call that waits to try again may do so after the network was switched off
+      fetch: (async (url: string, init: RequestInit) => {
+        if (noNetwork()) throw new Error('offline')
+        const signals = [this.stop.signal, ...(init.signal ? [init.signal] : [])]
+        return fetch(url, { ...init, signal: AbortSignal.any(signals) })
+      }) as typeof globalThis.fetch,
+      ...(wait ? { wait } : {}),
+    }
+  }
+
   async open(
     repository: string,
     branch: string | null,
@@ -83,28 +107,25 @@ export class ContentEditor {
     if (!isRepository(repository)) return { failed: 'name' }
     if (branch !== null && !isBranchName(branch)) return { failed: 'branch' }
     return this.served(async () => {
-      const { tokens, fetch, noNetwork, wait } = this.options
-      const token = given?.trim() || (await tokens.kept(TOKEN))
-      if (!token) throw new PublishError('token')
-      const { signal } = this.life
+      const connection = await this.connection(given)
       const store = await githubStore({
         repository,
         ...(branch ? { branch } : {}),
-        token,
-        signal,
-        // a call that waits to try again may do so after the network was switched off
-        fetch: (async (url: string, init: RequestInit) => {
-          if (noNetwork()) throw new Error('offline')
-          const signals = [this.stop.signal, ...(init.signal ? [init.signal] : [])]
-          return fetch(url, { ...init, signal: AbortSignal.any(signals) })
-        }) as typeof globalThis.fetch,
-        ...(wait ? { wait } : {}),
+        ...connection,
       })
       const files = [...(await store.files())]
-      if (signal.aborted) throw new PublishError('cancelled')
-      if (given) await tokens.keep(TOKEN, token)
+      if (connection.signal.aborted) throw new PublishError('cancelled')
+      if (given) await this.options.tokens.keep(TOKEN, connection.token)
       this.stores.set(++this.opened, store)
-      return { id: this.opened, repository: store.repository, branch: store.branch, files }
+      const { repository: name, branch: at, open, homepage } = store
+      return {
+        id: this.opened,
+        repository: name,
+        branch: at,
+        open,
+        ...(homepage ? { homepage } : {}),
+        files,
+      }
     })
   }
 
@@ -113,7 +134,7 @@ export class ContentEditor {
     message: string,
     sent: SentChange[],
     body: Uint8Array,
-  ): Promise<[string, string][] | ContentFailure> {
+  ): Promise<SavedContent | ContentFailure> {
     const store = this.store(id)
     let at = 0
     const changes = sent.map(({ path, base, size }) => {
@@ -138,7 +159,10 @@ export class ContentEditor {
       if (!agreed || this.stores.get(id) !== store) return { failed: 'cancelled' }
       this.agreed.add(store.repository)
     }
-    return this.served(async () => [...(await store.save(changes, message))])
+    return this.served(async () => {
+      const { files, commit } = await store.save(changes, message)
+      return { files: [...files], ...(commit ? { commit } : {}) }
+    })
   }
 
   /** ends the requests that run (Work fully offline); what is open stays open */
@@ -170,6 +194,19 @@ export class ContentEditor {
           return this.store(id).blob(sha)
         }),
       content_save: this.save.bind(this),
+      content_build: (id: number, commit: string) =>
+        this.served(() => {
+          if (!SHA.test(commit)) throw new Error('Refused: commit is not valid.')
+          return this.store(id).build(commit)
+        }),
+      content_repositories: (given: string | null) =>
+        this.served(async () => {
+          const connection = await this.connection(given)
+          const found = await repositoriesOf(connection)
+          if (connection.signal.aborted) throw new PublishError('cancelled')
+          if (given) await this.options.tokens.keep(TOKEN, connection.token)
+          return found
+        }),
     }
   }
 }

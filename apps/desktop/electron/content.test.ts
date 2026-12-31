@@ -2,7 +2,7 @@
 // docs/spec/site-content.md, 7. GitHub is the core's own fake; the page's side is the real one.
 import { expect, it, vi } from 'vitest'
 import { fakeContent, GITHUB_TOKEN } from '../../../packages/site-content/tests/fake-content'
-import { desktopStore } from '@gladoffice/site-content/desktop'
+import { desktopRepositories, desktopStore } from '@gladoffice/site-content/desktop'
 import { ContentConflict, contentOf } from '@gladoffice/site-content/repository'
 import { checkCall } from './commands'
 import { ContentEditor } from './content'
@@ -126,6 +126,23 @@ it('a website that was open asks for a token after Forget token, and goes on wit
   expect(github.files()['posts/a.md']).toBe('Mine')
   await content.refresh()
   expect(content.textAt('posts/a.md')).toBe('Mine')
+})
+
+it('the page learns what a token opens and how far a build is', async () => {
+  const { github, kept, refused, invoke, open } = setup()
+  await expect(desktopRepositories(invoke)).rejects.toMatchObject({ reason: 'token' })
+  await expect(desktopRepositories(invoke, 'wrong')).rejects.toMatchObject({ reason: 'token' })
+  expect(kept.size).toBe(0)
+  expect(await desktopRepositories(invoke, GITHUB_TOKEN)).toEqual(['ada/bakery'])
+  expect(await desktopRepositories(invoke)).toEqual(['ada/bakery'])
+  Object.assign(github.state, { private: false, homepage: 'https://bakery.example' })
+  const content = await contentOf(await open())
+  expect(content).toMatchObject({ open: true, homepage: 'https://bakery.example' })
+  const commit = (await content.save([{ path: 'posts/c.md', content: 'C' }], 'x'))!
+  github.state.builds = [{ status: 'completed', conclusion: 'success', html_url: 'p' }]
+  expect(await content.build(commit)).toEqual({ state: 'live' })
+  await expect(content.build('main/../../keys')).rejects.toThrow('Refused')
+  expect(refused).toEqual([])
 })
 
 it('a conflict reaches the page with the text that is there', async () => {

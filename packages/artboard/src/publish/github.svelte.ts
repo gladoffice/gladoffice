@@ -9,6 +9,7 @@ import {
   siteWorkerName,
   type GithubSite,
 } from '@gladoffice/platform/github-place'
+import { rememberSite } from '@gladoffice/platform/known-sites'
 import type { GithubHost, PublishFailure } from '@gladoffice/platform/publish-site'
 import { t } from './strings'
 import GithubDone from './GithubDone.svelte'
@@ -161,6 +162,7 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
       return { failure: this.said(answer) }
     }
     this.show(answer.site)
+    if (answer.site.astro) rememberSite(answer.site)
     this.worker = answer.worker
     this.keptArticles = answer.kept ?? 0
     await this.accepted()

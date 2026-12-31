@@ -13,6 +13,7 @@
     "./entry": "./src/entry.ts",
     "./files": "./src/files.ts",
     "./list": "./src/list.ts",
+    "./places": "./src/places.ts",
     "./preview": "./src/preview.ts",
     "./repository": "./src/repository.ts",
     "./rich-text": "./src/rich-text.ts",

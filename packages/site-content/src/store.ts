@@ -5,6 +5,7 @@ import {
   blobName,
   openRepository,
   textOf,
+  type BuildRun,
   type RepositoryOptions,
 } from '@gladoffice/cloud-storage/github-repo'
 import { jsonRequest, PublishError, requester } from '@gladoffice/cloud-storage/site'
@@ -37,18 +38,39 @@ export interface Change {
 /** git's name of each file's content, by path */
 export type Files = Map<string, string>
 
+/** how far the website is with a commit; none: no build of it is known */
+export interface Build {
+  state: 'none' | 'building' | 'live' | 'failed'
+  /** the page of the one that failed */
+  page?: string
+}
+
+export function buildOf(runs: BuildRun[]): Build {
+  const failed = runs.find(({ conclusion }) => /failure|timed_out/.test(conclusion ?? ''))
+  if (failed) return { state: 'failed', page: failed.html_url }
+  if (!runs.length) return { state: 'none' }
+  return { state: runs.every(({ status }) => status === 'completed') ? 'live' : 'building' }
+}
+
 export interface ContentStore {
   repository: string
   branch: string
+  /** everybody can read its files, drafts too */
+  open: boolean
+  /** the address the repository gives for its website */
+  homepage?: string | undefined
   files(): Promise<Files>
   /** the texts of up to `AT_ONCE` files, but for those that are long or no UTF-8 */
   texts(shas: string[]): Promise<Map<string, string>>
   blob(sha: string): Promise<Uint8Array>
   /**
-   * One commit with all `changes`; answers the files after it. Commits of others in between stay; where
-   * one of them touched a file of `changes`, nothing is saved (`ContentConflict`).
+   * One commit with all `changes`; answers its name (none when there was nothing to save) and the files
+   * after it. Commits of others in between stay; where one of them touched a file of `changes`, nothing
+   * is saved (`ContentConflict`).
    */
-  save(changes: Change[], message: string): Promise<Files>
+  save(changes: Change[], message: string): Promise<{ files: Files; commit?: string | undefined }>
+  /** refused where the token may not read them */
+  build(commit: string): Promise<Build>
 }
 
 export async function githubStore(options: RepositoryOptions): Promise<ContentStore> {
@@ -73,6 +95,9 @@ export async function githubStore(options: RepositoryOptions): Promise<ContentSt
   return {
     repository: repository.repository,
     branch: repository.branch,
+    open: repository.open,
+    homepage: repository.homepage,
+    build: async (commit) => buildOf(await repository.builds(commit)),
     files: async () => (await repository.read()).files,
     blob: (sha) => repository.blob(sha),
 
@@ -116,8 +141,9 @@ export async function githubStore(options: RepositoryOptions): Promise<ContentSt
             files.delete(path)
           }
         }
-        if (made.size || gone.length) await repository.commit(state, { files: made, gone }, message)
-        return files
+        if (!made.size && !gone.length) return { files }
+        const commit = await repository.commit(state, { files: made, gone }, message)
+        return { files, commit }
       }),
   }
 }

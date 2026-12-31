@@ -121,6 +121,7 @@
     "./phone-remote": "./src/phone-remote.ts",
     "./github-place": "./src/github-place.ts",
     "./github-token": "./src/github-token.ts",
+    "./known-sites": "./src/known-sites.ts",
     "./publish-site": "./src/publish-site.ts",
     "./site-place": "./src/site-place.ts",
     "./web-file-type": "./src/web-file-type.ts"
