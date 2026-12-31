@@ -2078,7 +2078,8 @@
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
         "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
-        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself",
+        "packages/artboard/src/animation/effects/exit-split.test.ts › an exit split by word moves each word as the whole text leaves, in turn"
       ],
       "status": "covered"
     },
@@ -2102,7 +2103,8 @@
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
         "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
-        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself",
+        "packages/artboard/src/animation/effects/exit-split.test.ts › an exit split by word moves each word as the whole text leaves, in turn"
       ],
       "status": "covered"
     },
@@ -2114,7 +2116,8 @@
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
         "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
-        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself",
+        "packages/artboard/src/animation/effects/exit-split.test.ts › an exit split by word moves each word as the whole text leaves, in turn"
       ],
       "status": "covered"
     },
@@ -2126,7 +2129,8 @@
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
         "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
-        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself",
+        "packages/artboard/src/animation/effects/exit-split.test.ts › an exit split by word moves each word as the whole text leaves, in turn"
       ],
       "status": "covered"
     },
@@ -2138,7 +2142,8 @@
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
         "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
-        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself",
+        "packages/artboard/src/animation/effects/exit-split.test.ts › an exit split by word moves each word as the whole text leaves, in turn"
       ],
       "status": "covered"
     },
@@ -2162,7 +2167,8 @@
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
         "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
-        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself",
+        "packages/artboard/src/animation/effects/exit-split.test.ts › an exit split by word moves each word as the whole text leaves, in turn"
       ],
       "status": "covered"
     },

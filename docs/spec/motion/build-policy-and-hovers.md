@@ -657,3 +657,28 @@ frame, enlarged past the weave`, `neon-hum breathes and flickers twice a period,
 three a second`, `a glow takes the text's or the shape's own colour`, `synthwave has its floor grid
 as a shader look; its loop is the family hum`, `reduced: the two loops do not play; the entrances
 fade`.
+
+### 9.39 A text's exit by line, word or letter (2026-12-31)
+
+`fade-out`, the four `fly-out-*` and `zoom-out` take `split`: `none` (the default: the text as
+one), `line`, `word` or `grapheme`, and `stagger` (ms between segments, 0–500, default 40; it
+shrinks so that every segment keeps at least half of the step). Each segment leaves as the whole
+text does: the same way, distance and easing. Text boxes only: on anything else, and with an
+unknown value, the element leaves as one.
+
+- `split` is a parameter, not the step's own `split` field, which these effects never read, so no
+  existing document changes.
+- Segments wrap the text anew, so in the player a split exit is mounted when it starts, not at
+  the start of the page as other steps are: the entrance's segments keep playing until then. At its
+  end the text is hidden as after any exit. The video export draws the segments from the text's
+  pictures, as an entrance's.
+- Reduced motion: the text fades as one. PowerPoint: the exit of the whole text, without the
+  segments; its export does not list this yet.
+- The Animate panel shows Split and Stagger for these exits when only text boxes are selected.
+  `addAnimation` and `setAnimation` take both in `params` (`guide effects`).
+
+Acceptance (`animation/effects/exit-split.test.ts`): `an exit split by word moves each word as
+the whole text leaves, in turn`, `an exit without a split, or on a shape, leaves as one`,
+`reduced: a split exit fades as one`, `a split exit leaves the entrance's segments alone until it
+starts (sampler)`, `mounts when it starts, not over the entrance's segments, and hides the text at
+its end`.

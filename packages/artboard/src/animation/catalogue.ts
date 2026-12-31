@@ -19,6 +19,7 @@ import type { MotionKind } from './registry'
 import {
   AXES,
   DRAW_WAYS,
+  EXIT_SPLIT,
   IRIS_SHAPES,
   LINE_STYLES,
   ORIGIN_POINTS,
@@ -384,17 +385,17 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   }),
 
   // exit
-  row('fade-out', 'exit', 'Fade', 'Fades out.'),
+  row('fade-out', 'exit', 'Fade', 'Fades out.', EXIT_SPLIT),
   row('disappear', 'exit', 'Disappear', 'Disappears at once.'),
-  row('fly-out-down', 'exit', 'Fly out down', 'Flies out through the bottom.'),
-  row('fly-out-up', 'exit', 'Fly out up', 'Flies out through the top.'),
-  row('fly-out-left', 'exit', 'Fly out to left', 'Flies out to the left.'),
-  row('fly-out-right', 'exit', 'Fly out to right', 'Flies out to the right.'),
+  row('fly-out-down', 'exit', 'Fly out down', 'Flies out through the bottom.', EXIT_SPLIT),
+  row('fly-out-up', 'exit', 'Fly out up', 'Flies out through the top.', EXIT_SPLIT),
+  row('fly-out-left', 'exit', 'Fly out to left', 'Flies out to the left.', EXIT_SPLIT),
+  row('fly-out-right', 'exit', 'Fly out to right', 'Flies out to the right.', EXIT_SPLIT),
   row('wipe-out', 'exit', 'Wipe', 'Covered by a straight edge from one side.', {
     // the side the edge starts from, like the wipe in's (motion.md 2.1)
     params: [from('to')],
   }),
-  row('zoom-out', 'exit', 'Zoom', 'Shrinks away while fading out.'),
+  row('zoom-out', 'exit', 'Zoom', 'Shrinks away while fading out.', EXIT_SPLIT),
   row('shrink-turn', 'exit', 'Shrink & turn', 'Shrinks and turns as it leaves.'),
 
   // loops

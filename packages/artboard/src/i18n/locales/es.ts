@@ -3663,12 +3663,18 @@ export default {
   'Brush writing': 'Brush writing',
   'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
   'Contour rise': 'Contour rise',
-  'Contours appear one above another, the lowest first.': 'Contours appear one above another, the lowest first.',
+  'Contours appear one above another, the lowest first.':
+    'Contours appear one above another, the lowest first.',
   'Gate weave': 'Gate weave',
   'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
   'Neon hum': 'Neon hum',
-  'Glows softly like a lit tube, with a rare flicker.': 'Glows softly like a lit tube, with a rare flicker.',
+  'Glows softly like a lit tube, with a rare flicker.':
+    'Glows softly like a lit tube, with a rare flicker.',
   'Rack focus': 'Rack focus',
-  'The focus pulls from the far layer to the page.': 'The focus pulls from the far layer to the page.',
+  'The focus pulls from the far layer to the page.':
+    'The focus pulls from the far layer to the page.',
   'Neon grid': 'Neon grid',
+  'Whole text': 'Whole text',
+  'Line by line': 'Line by line',
+  'Word by word': 'Word by word',
 } satisfies Record<keyof typeof en, string>

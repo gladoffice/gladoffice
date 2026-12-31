@@ -148,7 +148,11 @@
   let trigger = $state<Trigger>('auto')
   const at = $derived(Math.min(current, Math.max(0, list.length - 1)))
   const anim = $derived(list[at] as ElementAnimation | undefined)
-  const row = $derived(anim ? effectRow(anim.effect) : undefined)
+  const row = $derived.by(() => {
+    const own = anim ? effectRow(anim.effect) : undefined
+    const text = types.every((type) => type === 'text')
+    return own?.params && !text ? { ...own, params: own.params.filter((p) => !p.text) } : own
+  })
   // a new selection starts on its first effect
   const selected = $derived(ids.join(' '))
   $effect(() => {

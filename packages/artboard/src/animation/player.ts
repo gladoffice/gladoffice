@@ -567,6 +567,11 @@ export function artboardPlayer(
       }
       return
     }
+    // segments wrap the text anew: an exit's wait for its start, not to undo the entrance's (9.39)
+    if (s.seg && s.kind === 'exit' && local < 0) {
+      if (pausedAt === null) timers.push(setTimeout(() => mount(run), -local))
+      return
+    }
     run.nodes.forEach((el, i) => {
       // an entrance shows the element when it starts (never its first frame while it
       // waits: a clipped or moved copy); an emphasis or an exit plays on what is there

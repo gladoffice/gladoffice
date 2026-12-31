@@ -3667,6 +3667,9 @@ export const en = {
   'The focus pulls from the far layer to the page.':
     'The focus pulls from the far layer to the page.',
   'Neon grid': 'Neon grid',
+  'Whole text': 'Whole text',
+  'Line by line': 'Line by line',
+  'Word by word': 'Word by word',
 }
 
 export type MessageKey = keyof typeof en

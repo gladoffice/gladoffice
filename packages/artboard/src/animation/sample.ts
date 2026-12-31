@@ -206,7 +206,8 @@ export function sampleTimeline(
       push(s, stepFrame(s, local))
       parts(s, local)
     }
-    if (s.seg?.n) {
+    // an exit's segments take over from the entrance's when it starts (9.39)
+    if (s.seg?.n && !(s.kind === 'exit' && local < 0)) {
       if (done && !s.hold) delete st.segments
       else st.segments = segmentFrames(s, local)
     }

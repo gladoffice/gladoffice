@@ -23,7 +23,12 @@ export interface ParamOption {
 }
 
 /** a parameter the panel shows, with its control and English label */
-export type ParamSpec = { key: string; label: string } & (
+export type ParamSpec = {
+  key: string
+  label: string
+  /** shown for text boxes only: other elements do not have what it sets */
+  text?: true
+} & (
   | {
       control: 'range'
       min: number

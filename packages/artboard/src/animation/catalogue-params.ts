@@ -97,6 +97,21 @@ export const TEXT_PARAMS: readonly ParamSpec[] = [
   range('distance', 'Distance', 0, 300, 5, '%'),
   range('blur', 'Blur', 0, 40, 1, 'px'),
 ]
+/** how a text's exit leaves (docs/spec/motion.md, 9.39) */
+export const EXIT_SPLIT: { params: readonly ParamSpec[] } = {
+  params: [
+    {
+      ...choice('split', 'Split', [
+        { value: 'none', label: 'Whole text' },
+        { value: 'line', label: 'Line by line' },
+        { value: 'word', label: 'Word by word' },
+        { value: 'grapheme', label: 'Letter by letter' },
+      ]),
+      text: true,
+    },
+    { ...range('stagger', 'Stagger', 0, 500, 10, 'ms'), text: true },
+  ],
+}
 export const startSize = (min: number, max: number) => percent('from', 'Start size', min, max)
 /** a point in the box, in % of its width and height */
 export const focus = [
