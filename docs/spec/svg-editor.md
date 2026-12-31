@@ -801,8 +801,11 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
     `Z` starting one at the closed one's start, SVG 2 §9.3.4, by a splitter of the exporter's
     own for gallery shapes only, the shared path parser unchanged) as one `sh` per contour under its fill (`fl` or
     `gf`) with `r: 2` when `fill-rule` is even-odd, so players keep the hole; paths, keyed or
-    not, export as before, and Lottie import is unchanged (a ring read back from Lottie is
-    separate filled paths; TODO.md).
+    not, export as before. Lottie import joins those contours again (2026-12-31): still `sh`
+    items of match name `gladoffice:path` without an `smId` that directly follow one with it
+    are one path, even-odd when the list's `fl` or `gf` has `r: 2`. A list with any modifier
+    (`tm`, `rd`, `mm`, `rp`), an inherited one or a group, and every Lottie of another program,
+    imports as before. The ring comes back as a path, not as a gallery shape.
   - Acceptance: `hooks/shape-tool.test.ts`: `the flyout lists the gallery groups and
 shapes, and picking a shape chooses the shape tool`, `the flyout's shape and group names are
 the Design editor's translations`, `a drag draws the shape at the
@@ -838,7 +841,8 @@ shape had`; `agent/boolean.test.ts`: `a boolean result keeps the bottom layer's 
 as Convert to Path does`, `a boolean result drops the bottom layer's clip, mask and filter`, `a boolean result paints
 as the bottom layer's model fill and stroke`, `a boolean is refused when the bottom layer's
 paint is kept from the file`, `the kept-paint refusal comes before the outlines are read`, `a boolean result drops the bottom
-layer's kept animations`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
+layer's kept animations`; `io/lottie-export.test.ts`: `a gallery ring exported to Lottie comes back as one path with its
+hole`, `a gallery ring keeps its hole: each subpath,
 filled even-odd`, `a nonzero square frame path round-trips as before`, `an imported frame whose hole starts after Z keeps
 its hole`, `a plain path drawn after Z exports every vertex as before`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
     `update changes a shape's size and adjustments`, `a shape size beyond MAX_SHAPE_SIZE is

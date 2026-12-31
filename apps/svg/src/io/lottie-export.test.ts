@@ -527,6 +527,33 @@ describe('exportLottie', () => {
     expect(shapes.find((shape) => shape.ty === 'gf')).toMatchObject({ r: 2 })
   })
 
+  it('a gallery ring exported to Lottie comes back as one path with its hole', () => {
+    const { lottie } = exportLottie(project([ring(SOLID)]))
+    const shapes = (lottie.layers as Array<Record<string, unknown>>)[0]!.shapes as Array<
+      Record<string, unknown>
+    >
+    const paths = () =>
+      Object.values(importLottie(lottie).project.nodes).filter((node) => node.type === 'path')
+    const [path] = paths()
+    expect(paths()).toHaveLength(1)
+    expect(path!.name).toBe('Ring')
+    expect(path!.type === 'path' && path!.d.match(/M/g)).toHaveLength(2)
+    expect(path!.attrs).toMatchObject({ 'fill-rule': 'evenodd' })
+    const gradient = importLottie(exportLottie(project([ring(GRADIENT)])).lottie).project.nodes
+    expect(Object.values(gradient).filter((node) => node.type === 'path')).toMatchObject([
+      { attrs: { 'fill-rule': 'evenodd' } },
+    ])
+
+    // two paths with an id each are two layers
+    const second = shapes.filter((shape) => shape.ty === 'sh')[1]!
+    second.smId = 'other'
+    expect(paths()).toHaveLength(2)
+    delete second.smId
+    // and a trim the exporter never wrote leaves the list as it was
+    shapes.splice(2, 0, { ty: 'tm', s: { a: 0, k: 0 }, e: { a: 0, k: 50 }, o: { a: 0, k: 0 } })
+    expect(paths()).toHaveLength(2)
+  })
+
   it('a nonzero square frame path round-trips as before', () => {
     const d = 'M0 0H100V100H0Z M25 25V75H75V25Z'
     const frame = createPath({
