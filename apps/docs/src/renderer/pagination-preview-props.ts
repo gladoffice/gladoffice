@@ -36,7 +36,15 @@ export type PreviewProps = {
   /** rId → header/footer parts (multi-section picks by each section's references) */
   hfParts: Record<string, HfPartInfo>
   /** Paragraph styles for STYLEREF (docs-layout-fields.md), separator and w:footnotePr placement. */
-  parsed: Pick<ParsedDoc, 'styles' | 'docDefaults' | 'footnoteSeparator' | 'footnoteProps'>
+  parsed: Pick<
+    ParsedDoc,
+    | 'styles'
+    | 'docDefaults'
+    | 'footnoteSeparator'
+    | 'footnoteProps'
+    | 'splitPgBreakAndParaMark'
+    | 'blocks'
+  >
   /** canvas column mode: 'mixed' = per-block column layout decorations */
   colMode: 'none' | 'mixed'
   hf: HfSet

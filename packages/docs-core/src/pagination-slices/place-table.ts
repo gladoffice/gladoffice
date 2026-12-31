@@ -350,7 +350,7 @@ export function placeTable(
   let dropHeader = save()
   let chainUntil = -1
   let retractable =
-    block.modernTableHeaders && leadHeaderRows > 0 && headerBlockH <= contentH() && !stuck()
+    !!block.modernTableHeaders && leadHeaderRows > 0 && headerBlockH <= contentH() && !stuck()
   /** Goes on at `y` on a new page, below the header where `need` px have room there with it. */
   const turnTo = (y: number, repeatH: number, need: number, notesPx: number) => {
     retractable = false
