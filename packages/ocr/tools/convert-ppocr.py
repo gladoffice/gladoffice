@@ -73,6 +73,8 @@ def convert(name, model):
     graph.node.extend(nodes)
     graph.input.append(info('pixels', TensorProto.UINT8, ['n', 'h', 'w', 3]))
     graph.output.extend(outputs)
+    # before version 4 every constant had to be an input as well
+    model.ir_version = max(model.ir_version, 4)
     model.producer_name = 'GladOffice convert-ppocr.py, from ' + SOURCES[name][0]
     onnx.checker.check_model(model)
     return model

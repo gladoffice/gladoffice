@@ -168,7 +168,7 @@ it("a slanted line's words are no taller than their print and slant", () => {
   } as const
   const words = wordsOfLine(
     fullWidth(text),
-    lineOf(width, () => true),
+    lineOf(width, (x) => x % 48 > 4),
     slanted,
     width,
   )
