@@ -335,7 +335,8 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
   the video shows what an MP4 of the deck shows: each build has its start (`at`), a scene lasts
   until a second and a half after its last build and at least five seconds, and the
   transitions, their sounds, loops, cameras and a fly-through stay (its way to a slide comes
-  before the slide's own time). A slide's timeline runs through its pause points. The size is
+  before the slide's own time). A slide's timeline stands at its pause points as long as in the
+  deck's MP4 (editors/design-animation.md, Animated presentations). The size is
   the template's, as with every template taken whole.
   - **A user's own deck** becomes a video by `deckVideo` (`video/deck-video.ts`; Batch convert and
     `convert --to video`, conversions.md 14) through the same scenes (`deckScenes`). A scene also lasts
@@ -356,7 +357,7 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     takes the scene's length.
   - In the library, All shows the video templates first, then the presentations.
   - Tests: `each slide is a scene as long as the deck's own video shows it`, `keeps every slide, a
-timeline straight through its pause points and a loop`, `a fly-through takes its way before
+timeline with a hold at its pause points and a loop`, `a fly-through takes its way before
 the slide begins`, `what another element's click starts stands there, as in the deck's own
 video`, `a clip a timeline starts with its own Play still plays` (`talk/talk-video.test.ts`), `a presentation in a video turns each slide into
 a scene, whole, one page or as a new file` (`components/panels/templates.test.ts`), `a video's

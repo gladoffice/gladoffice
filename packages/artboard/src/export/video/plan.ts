@@ -10,6 +10,7 @@ import { slidesOf } from '../../fly-through/slides'
 import { documentSeed } from '../../animation/random'
 import { shownPages } from '../print'
 import { VIDEO_MAX, isVideo, sceneLength } from '../../video/model'
+import { pauseHolds, type PauseHold } from './pause-holds'
 import {
   flyThroughMove,
   stopOf,
@@ -30,6 +31,8 @@ interface VideoSettings {
   perPage: number
   /** ms a video document stops at (absent: the editor's 30 minutes); a recorded talk plays whole */
   longest?: number
+  /** a slide's timeline stands at its pause points (`pauseHolds`); absent: it plays straight through */
+  holds?: boolean
 }
 
 export interface PlannedPage {
@@ -41,6 +44,8 @@ export interface PlannedPage {
   duration: number
   /** when each click group starts, ms on the page's clock */
   clicks: number[]
+  /** where the page's clock stands while the video's goes on (`pageClock`) */
+  holds?: PauseHold[]
   /** the transition it enters with (a played id, its params), over the page before */
   transition?: { effect: string; duration: number; params?: Record<string, unknown> }
   /** the page's compiled timeline (its size and the document's seed, full motion) */
@@ -95,6 +100,24 @@ export function pageTiming(
   return { duration: Math.max(perPage, busy ? end + HOLD : 0), clicks }
 }
 
+/** ms before a page's end its last frame before a cut shows (inside its time windows) */
+const LAST = 1e-3
+
+/** ms on the page's own clock, `ms` after it appeared: at a pause point it stands just before it */
+export function pageClock({ holds = [] }: Pick<PlannedPage, 'holds'>, ms: number): number {
+  let held = 0
+  for (const h of holds) {
+    if (ms < h.at + held) break
+    if (ms < h.at + held + h.ms) return h.at - LAST
+    held += h.ms
+  }
+  return ms - held
+}
+
+/** how long after the page appeared its clock comes to `at`, and goes on from there */
+export const heldTime = ({ holds = [] }: Pick<PlannedPage, 'holds'>, at: number): number =>
+  holds.reduce((ms, h) => (h.at <= at ? ms + h.ms : ms), at)
+
 /** The video's pages, their times and transitions. */
 export function planVideo(doc: ArtboardDocument, settings: VideoSettings): VideoPlan {
   const seed = documentSeed(doc)
@@ -107,20 +130,28 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
     const page = doc.pages[index]
     if (!page) continue
     const timeline = buildTimeline(page, pageContext(doc, page))
-    // a video's scene (and a slide's timeline, straight through its pause points) lasts its
-    // length exactly, its clicks played as automatic steps, and the video stops at 30 minutes
+    const holds = settings.holds && !isVideo(doc) ? pauseHolds(doc, page) : []
+    // a video's scene (and a slide's timeline, with its holds) lasts its length exactly, its
+    // clicks played as automatic steps, and the video stops at 30 minutes
     // (docs/spec/video.md, 1)
     const { duration, clicks } =
       isVideo(doc) || page.timeline
         ? {
             duration: isVideo(doc)
               ? Math.min(sceneLength(page), (settings.longest ?? VIDEO_MAX) - start)
-              : sceneLength(page),
+              : heldTime({ holds }, sceneLength(page)),
             clicks: [],
           }
         : pageTiming(timeline, page.advanceAfter, settings.perPage)
     if (isVideo(doc) && duration <= 0) break
-    const planned: PlannedPage = { index, start, duration, clicks, timeline }
+    const planned: PlannedPage = {
+      index,
+      start,
+      duration,
+      clicks,
+      timeline,
+      ...(holds.length ? { holds } : {}),
+    }
     const tr = page.transition
     if ((!flyThrough || flat) && pages.length && tr && tr.duration > 0) {
       if (tr.effect === 'morph') notes.add('morph')
@@ -175,9 +206,6 @@ interface VideoMoment {
   move?: FlyThroughMove & { local: number }
 }
 
-/** ms before a page's end its last frame before a cut shows (inside its time windows) */
-const LAST = 1e-3
-
 /**
  * What shows at `t` ms on the video's clock. With `frame` (ms a frame lasts), a page's last
  * frame before a cut, or the video's last frame, shows the page at its end rather than up
@@ -192,7 +220,8 @@ export function videoAt(
   let current = 0
   for (let i = 1; i < plan.pages.length; i++) if (plan.pages[i]!.start <= t) current = i
   const page = plan.pages[current]!
-  let local = t - page.start
+  // ms since the page appeared, its holds counted
+  let since = t - page.start
   if (frame > 0) {
     const next = plan.pages[current + 1]
     const end = page.start + page.duration
@@ -200,19 +229,24 @@ export function videoAt(
     const stop = next ? next.start : Math.max(1, Math.round(end / frame)) * frame
     const movesPages = next?.move && slidesOf(plan.flyThrough?.flyThrough) !== 'flat'
     if (!next?.transition && !movesPages && t + frame >= stop - 1e-6)
-      local = Math.max(local, page.duration - LAST)
+      since = Math.max(since, page.duration - LAST)
   }
-  const out: VideoMoment = { current, local }
-  if (local !== t - page.start) out.own = t - page.start
+  const out: VideoMoment = { current, local: pageClock(page, since) }
+  if (since !== t - page.start) out.own = pageClock(page, t - page.start)
+  const before = plan.pages[current - 1]
+  const previous = before && {
+    index: current - 1,
+    local: pageClock(before, t - before.start),
+  }
   const tr = page.transition
-  if (tr && current > 0 && local < tr.duration) {
-    out.previous = { index: current - 1, local: t - plan.pages[current - 1]!.start }
-    out.transition = { ...tr, local }
+  if (tr && previous && since < tr.duration) {
+    out.previous = previous
+    out.transition = { ...tr, local: since }
   }
   const move = page.move
-  if (move && current > 0 && local < move.duration) {
-    out.previous = { index: current - 1, local: t - plan.pages[current - 1]!.start }
-    out.move = { ...move, local }
+  if (move && previous && since < move.duration) {
+    out.previous = previous
+    out.move = { ...move, local: since }
   }
   return out
 }

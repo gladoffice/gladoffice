@@ -537,7 +537,7 @@ describe('a presentation template as a video', () => {
     })
   })
 
-  it('keeps every slide, a timeline straight through its pause points and a loop', () => {
+  it('keeps every slide, a timeline with a hold at its pause points and a loop', () => {
     const { pages } = templateScenes(
       template([
         page('a', [], { hidden: true }),
@@ -555,11 +555,11 @@ describe('a presentation template as a video', () => {
     )
     expect(pages.map((p) => [p.id, p.advanceAfter])).toEqual([
       ['a', 5000],
-      ['b', 6000],
+      ['b', 7500],
     ])
     expect(pages[1]).not.toHaveProperty('timeline')
     expect(pages[1]!.elements.map((el) => effectsOf(el)[0])).toMatchObject([
-      { trigger: 'auto', at: 3000 },
+      { trigger: 'auto', at: 4500 },
       { trigger: 'loop' },
     ])
   })

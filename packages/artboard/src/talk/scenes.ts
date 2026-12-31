@@ -341,17 +341,18 @@ export function deckScenes(
 ): ArtboardDocument | null {
   const { pages } = deck
   // every slide, so that a page keeps its number
-  const plan = planVideo(deck, { pages: pages.map((_, i) => i), perPage })
+  const plan = planVideo(deck, { pages: pages.map((_, i) => i), perPage, holds: true })
   const flat = slidesOf(plan.flyThrough?.flyThrough) === 'flat'
   let at = 0
-  const slides = plan.pages.map(({ index, duration, clicks, move }): TalkSlide => {
+  const slides = plan.pages.map(({ index, duration, clicks, holds, move }): TalkSlide => {
     const page = pages[index]!
     const start = at
     // the camera's way comes before the slide's own time
     const from = start + (flat ? 0 : (move?.full ?? 0))
     at = from + Math.max(duration, SCENE_MIN, least(page))
+    let held = 0
     const times = page.timeline
-      ? page.timeline.segments.slice(1).flatMap((s) => [s.start, s.start])
+      ? (holds ?? []).flatMap((h) => [h.at + held, h.at + (held += h.ms)])
       : clicks
     return { page: page.id, at: start, clicks: times.map((ms) => from + ms) }
   })
