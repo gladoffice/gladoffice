@@ -35,6 +35,9 @@ describe('an .ai opened from Home or dropped', () => {
       exportFile: vi.fn(async () => true),
     } satisfies EditorContext)
     await expect(handle.save()).rejects.toThrow(/password/)
+    // the Export dialog asks the same (ExportDialog.test.ts)
+    const { host: dialogHost } = vi.mocked(openVectorFile).mock.lastCall![0]
+    await expect(dialogHost.imported!()).rejects.toThrow(/password/)
     draw()
     handle.saved!(await handle.save())
     for (const file of [await handle.save(), await handle.exportAs!('optimized')])

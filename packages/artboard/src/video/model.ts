@@ -3,6 +3,7 @@
 // audio clips. Pure helpers shared by the file reader, the export plan and the engine.
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import { validSynthShape } from '@gladoffice/music-core/sfx-synth-shape'
+import { letters } from '@gladoffice/subtitles-core/letters'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
 import type {
   ArtboardDocument,
@@ -445,11 +446,6 @@ export function autoplays(el: CanvasElement): el is MediaElement {
 
 /** the most words a cue holds (its text is at most 500 characters) */
 export const MAX_WORDS = 500
-
-/** what is left of a text without spaces and punctuation: what the words must spell */
-export const SKIPPED = /[\s\p{P}]/u
-export const letters = (text: string): string =>
-  [...text].filter((ch) => !SKIPPED.test(ch)).join('')
 
 /**
  * Why `words` cannot be `cue`'s word table (one sentence naming the word), or null when it

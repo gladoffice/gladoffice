@@ -9,6 +9,7 @@ import {
   defaultMaster,
   defaultMix,
   defaultParams,
+  presetGroup,
   timeVoice,
   voiceEvents,
   voicesIn,
@@ -85,6 +86,10 @@ const MINOR_KEYS = [
 const valueOf = (bytes: Uint8Array) => bytes.reduce((n, b) => n * 256 + b, 0)
 /** Notes a file may hold: each costs about 1.2 KB once notated, and a few MB of MIDI can carry millions. */
 const MAX_MIDI_NOTES = 200_000
+/** the score format's */
+const MAX_TRACKS = 64
+/** GM Pizzicato Strings, zero-based */
+const PIZZICATO = 45
 function keyOf(data: Uint8Array): string | undefined {
   const fifths = data[0]! > 127 ? data[0]! - 256 : data[0]!
   if (fifths < -7 || fifths > 7 || data[1]! > 1) return undefined
@@ -95,6 +100,41 @@ function keyBytes(key: string): number[] | undefined {
   if (mode !== 'major' && mode !== 'minor') return undefined
   const index = (mode === 'minor' ? MINOR_KEYS : MAJOR_KEYS).indexOf(tonic!)
   return index < 0 ? undefined : [(index - 7) & 255, mode === 'minor' ? 1 : 0]
+}
+
+/**
+ * A channel's notes by the instrument its programs name, in the order they come in. Tremolo and
+ * pizzicato strings (GM 44, 45) are how a bowed part plays, not another instrument.
+ */
+function byInstrument(notes: MidiNote[]): MidiNote[][] {
+  const groups = new Map<InstrumentPreset, MidiNote[]>()
+  let preset: InstrumentPreset | undefined
+  for (const note of notes) {
+    const technique = note.program === 44 || note.program === PIZZICATO
+    if (!technique || !preset || presetGroup(preset) !== 'bowed')
+      preset = presetForProgram(note.program, 0)
+    const group = groups.get(preset)
+    if (group) group.push(note)
+    else groups.set(preset, [note])
+  }
+  return [...groups.values()]
+}
+
+/** The pedal's marks, each press with its lift, that hold one of `notes`. */
+function pedalUnder(marks: PedalMark[], notes: MidiNote[]): PedalMark[] {
+  const presses: PedalMark[][] = []
+  for (const mark of marks) {
+    const press = presses.at(-1)
+    if (press?.at(-1)!.down) press.push(mark)
+    else if (mark.down) presses.push([mark])
+  }
+  return presses
+    .filter((press) => {
+      const last = press.at(-1)!
+      const until = last.down ? Infinity : last.at
+      return notes.some((note) => note.start < until && note.end > press[0]!.at)
+    })
+    .flat()
 }
 
 /** A score from a Standard MIDI File, type 0 or 1. */
@@ -337,6 +377,12 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
       mix: defaultMix(),
     }
   }
+  // a track for each instrument of a channel, unless a score cannot hold that many
+  const tracksOf = ({ channel, notes }: Part) =>
+    channel === 9
+      ? new Set(notes.map((note) => presetForProgram(note.pitch, 9)).filter(drumKeyForPreset)).size
+      : byInstrument(notes).length
+  const splits = [...parts.values()].reduce((sum, part) => sum + tracksOf(part), 0) <= MAX_TRACKS
   for (const part of [...parts.values()].sort(
     (a, b) => a.source - b.source || a.channel - b.channel,
   )) {
@@ -421,28 +467,35 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
         report.push({ kind: 'dropped', part: label, what: 'sustain pedal on drum auto patterns' })
       continue
     }
-    const firstProgram = part.notes[0]!.program
-    const track = makeTrack(
-      id,
-      file.names[part.source] || GM_NAMES[firstProgram]!,
-      presetForProgram(firstProgram, part.channel),
-    )
-    doc.tracks.push(track)
-    if (part.notes.some((n) => n.program !== firstProgram))
+    const marks = pedals.get(part.channel) ?? []
+    const groups = splits ? byInstrument(part.notes) : [part.notes]
+    groups.forEach((group, n) => {
+      const { program } = group[0]!
+      const preset = presetForProgram(program, part.channel)
+      const own = file.names[part.source]
+      const instrument = GM_NAMES[program]!
+      const track = makeTrack(
+        n ? `${id}-${preset}` : id,
+        own ? (n ? `${own} — ${instrument}` : own) : instrument,
+        preset,
+      )
+      doc.tracks.push(track)
+      if (group.some((note) => note.program !== program))
+        report.push({
+          kind: 'dropped',
+          part: label,
+          what: 'program changes after the first note; first program retained',
+        })
       report.push({
-        kind: 'dropped',
+        kind: 'approximated',
         part: label,
-        what: 'program changes after the first note; first program retained',
+        what: `GM ${instrument} mapped to ${preset}`,
       })
-    report.push({
-      kind: 'approximated',
-      part: label,
-      what: `GM ${GM_NAMES[firstProgram]} mapped to ${track.instrument.preset}`,
-    })
-    const notes = notateMidi(part.notes, bars, label, report)
-    attachPedal(pedals.get(part.channel) ?? [], notes, bars, label, report)
-    bars.forEach((bar, i) => {
-      bar.bar.notes[id] = notes[i]!
+      const notes = notateMidi(group, bars, label, report)
+      attachPedal(groups.length > 1 ? pedalUnder(marks, group) : marks, notes, bars, label, report)
+      bars.forEach((bar, i) => {
+        bar.bar.notes[track.id] = notes[i]!
+      })
     })
   }
   if (!doc.tracks.length) {
@@ -452,7 +505,7 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
       bars[i]!.bar.notes[track.id] = notes
     })
   }
-  if (doc.tracks.length > 64)
+  if (doc.tracks.length > MAX_TRACKS)
     throw new Error(
       'MIDI exceeds the score format limit of 64 tracks; split the file before importing.',
     )
@@ -485,9 +538,6 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
 }
 
 /** A score as a type 1 Standard MIDI File, auto tracks written out as notes. */
-/** GM Pizzicato Strings, zero-based */
-const PIZZICATO = 45
-
 export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: InterchangeNote[] } {
   const arr = arrange(doc)
   const report: InterchangeNote[] = []

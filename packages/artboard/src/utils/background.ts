@@ -5,7 +5,7 @@
  * design ops (agent/slide-ops.ts). A fill or picture set by hand marks the page's
  * `custom` with 'background', so a visual style leaves it (utils/custom.ts).
  */
-import { hidesGraphics, masterGraphicsFor } from '../masters/masters'
+import { hidesGraphics, isFooterBox, masterGraphicsFor } from '../masters/masters'
 import type { ArtboardDocument, BackgroundImage, Fill, Page } from '../types'
 import { markCustom, unmarkCustom } from './custom'
 
@@ -25,8 +25,11 @@ export function setBackgroundPicture(page: Page, image: BackgroundImage | undefi
 /** Hide background graphics: the shapes a PowerPoint master or layout drew */
 export function hideBackgroundGraphics(doc: ArtboardDocument, page: Page, hidden: boolean): void {
   // a slide that came hiding them has no copies to show
-  if (!hidden && page.hidesGraphics && page.layout && !page.elements.some((el) => el.master))
-    page.elements.unshift(...(masterGraphicsFor(doc, page.layout) ?? []))
+  if (!hidden && page.hidesGraphics && page.layout && !page.elements.some((el) => el.master)) {
+    const copies = masterGraphicsFor(doc, page.layout) ?? []
+    // those of a slide that shows its layout's footer, which is not this one's
+    page.elements.unshift(...copies.filter((el) => !isFooterBox(el)))
+  }
   for (const el of page.elements)
     if (el.master) {
       // a save takes a shown one for the master's own only as the master has it

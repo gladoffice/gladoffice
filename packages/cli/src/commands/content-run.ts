@@ -90,7 +90,7 @@ function contentAt({ config }: Call, path: string): Content {
   throw refused(
     'target_not_found',
     `.pages.yml describes no content at ${path}`,
-    'see `content list <owner/repository>` for what there is',
+    'see `content list <owner/name>` for what there is',
   )
 }
 
@@ -279,7 +279,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const [action = '', given] = args.positionals
   const act = Object.hasOwn(ACTIONS, action) ? ACTIONS[action] : undefined
   if (!act) throw usage('say what to do', { suggestion: 'use content list, read or write' })
-  if (!given) throw refused('missing_argument', 'missing <owner/repository> argument')
+  if (!given) throw refused('missing_argument', 'missing <owner/name> argument')
   const repository = repositoryIn(given)
   const branch = flagString(args, 'branch')
   if (!isRepository(repository))

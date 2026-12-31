@@ -187,43 +187,72 @@ export const withStoredRows = (formula: string): string =>
     return `${table}[[#This Row],${rest.startsWith('[') ? rest : `[${rest}]`}]`
   })
 
-// IronCalc accepts references as names. A named table sum can instead go straight
-// into the calculation copy. A formula with any other expression by name is not computed (null).
+/** Whether what a name calculates means the same written out in any cell: constants, fixed cells
+ *  and totals of fixed ranges or table columns under operators. Excel calculates a name as an
+ *  array, so a range anywhere else could give another result in a cell. */
+function readsAlikeAnywhere(body: string): boolean {
+  let plain = editTableReferences(body, (_, asked) => {
+    const { parts, columns } = tableRequest(asked)
+    return !parts.length && columns.length === 1 ? '?' : undefined
+  })
+  for (const { first, second, start, end } of scanSheetRanges(plain, true).reverse()) {
+    const { address, qualifier, external } = first
+    if (/^(?:TRUE|FALSE)$/i.test(first.name) && !qualifier) continue
+    if (first.name && plain[end] === '(' && !qualifier) continue
+    if (!qualifier || qualifier.last || external) return false
+    const ends = [...address.split(':'), ...(second ? [second.address] : [])]
+    if (!ends.every((cell) => /^(?:\$[A-Z]+)?(?:\$\d+)?$/i.test(cell) && cell)) return false
+    plain = plain.slice(0, start) + (ends.length > 1 ? '?' : '1') + plain.slice(end)
+  }
+  // each value, total and pair of brackets becomes 1, from the inside out, until nothing changes
+  plain = plain.replace(/"[^"]*"|\b(?:TRUE|FALSE)\b|(?:\d+\.?\d*|\.\d+)(?:E[+-]?\d+)?/gi, '1')
+  for (let before = ''; before !== plain;) {
+    before = plain
+    plain = plain.replace(CALCULATED, '1')
+  }
+  return ONE_VALUE.test(plain)
+}
+const VALUE = String.raw`[1\s+\-*/^&%=<>]+`
+const ONE_VALUE = new RegExp(`^${VALUE}$`)
+const CALCULATED = new RegExp(
+  String.raw`\b(?:SUM|AVERAGE|COUNTA?|MIN|MAX)\((?:\?|${VALUE})(?:,(?:\?|${VALUE}))*\)|(?<![\p{L}\p{N}_.])\(${VALUE}\)`,
+  'giu',
+)
+
+/** The engine leaves this to Excel, and with it the whole formula around it: `IFERROR` would make
+ *  a value of the `#NAME?` that it has for a name it does not know. */
+const NOT_COMPUTED = 'AGGREGATE(0,0,1)'
+
+// IronCalc accepts only references as names. What a name calculates goes into the calculation
+// copy instead, where it means the same there; a formula with any other name is not computed.
 export function namedFormulas(
   sheets: readonly string[],
   names: { name: string; formula: string; sheetIndex?: number | undefined }[],
 ) {
-  const definitions = new Map<string, string | null>()
+  const definitions = new Map<string, string>()
   for (const { name, formula, sheetIndex } of names) {
     if (name.startsWith('_xlnm.')) continue
     const scope = sheetIndex === undefined ? '' : sheets[sheetIndex]
     const body = formula.replace(/^=/, '')
     const range = scanSheetRanges(body)[0]
     const reference = range?.first.address && range.start === 0 && range.end === body.length
-    const sum =
-      /^SUM\(\?\)$/i.test(
-        editTableReferences(body, (_, asked) => {
-          const { parts, columns } = tableRequest(asked)
-          return !parts.length && columns.length === 1 ? '?' : undefined
-        }),
-      ) && body.includes('[')
-    definitions.set((scope + '!' + name).toLowerCase(), reference ? '' : sum ? body : null)
+    const value = reference ? '' : readsAlikeAnywhere(body) ? `(${body})` : NOT_COMPUTED
+    definitions.set((scope + '!' + name).toLowerCase(), value)
   }
   if (!definitions.size) return
+  const written = (name: string, sheet: string) =>
+    definitions.get(`${sheet}!${name}`.toLowerCase()) ?? definitions.get(`!${name}`.toLowerCase())
   return (formula: string, home: string) => {
-    let held = false
-    const result = editSheetReferences(
+    // a name that LET or LAMBDA gives too means one thing here and another there
+    if (variablesOf(formula).some(({ names }) => [...names].some((name) => written(name, home))))
+      return NOT_COMPUTED
+    return editSheetReferences(
       formula,
       ({ name, qualifier, external, end }) => {
         if (!name || external || /^\s*\(/.test(formula.slice(end))) return
-        const local = ((qualifier?.first ?? home) + '!' + name).toLowerCase()
-        const key = definitions.has(local) ? local : '!' + name.toLowerCase()
-        const body = definitions.get(key)
-        if (body === null) held = true
-        return body || undefined
+        return written(name, qualifier?.first ?? home) || undefined
       },
       true,
     )
-    return held ? null : result
   }
 }

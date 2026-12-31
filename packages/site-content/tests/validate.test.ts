@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
+import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { contentsOf, readConfig } from '../src/config'
 import { readDate, writeDate } from '../src/dates'
 import { problemsIn } from '../src/validate'
@@ -98,7 +99,7 @@ it('a pattern that would take for ever does not', () => {
     const { fields } = content(`{ name: t, type: string, pattern: '${regex}' }`)
     const began = Date.now()
     const found = problemsIn(fields, { t: value }).length
-    expect(Date.now() - began).toBeLessThan(3000)
+    expectBudget(expect, `the pattern ${regex}, ms`, Date.now() - began, 3000)
     return found
   }
   const title = 'A normal title of an article with some words: yes'

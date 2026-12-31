@@ -27,15 +27,14 @@ import {
 } from './read-lists';
 import { inAppOp } from './shared-op-executor';
 import { pdfToolSummary, pdfUnsavedSummary } from './summaries';
-import { runDocumentOp, runNamedOp } from '@/app/document/runDocumentOp';
+import { runEdit, runNamedOp } from '@/app/document/runDocumentOp';
 import { exportAttachment } from '@/app/document/exportActions';
-import { deleteAttachment, listAttachments } from '@/engine/pdfium/attachments';
+import { listAttachments } from '@/engine/pdfium/attachments';
 import {
   ATTACHABLE,
   PDF_ATTACHMENT_ADD_TOOL,
   PDF_ATTACHMENT_REMOVE_TOOL,
   PDF_EXTRACT_TOOL,
-  attachFile,
   attachmentIndex,
   extractProblem,
   imageOptions,
@@ -111,9 +110,10 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
       const name = (input.name as string | undefined) ?? file.name;
       const description = (input.description as string | undefined) ?? '';
       refuseTakenName(liveDoc(), name);
-      const applied = await runDocumentOp(
+      const applied = await runEdit(
         `attach: ${name}`,
-        (doc) => attachFile(doc, name, file.bytes, description),
+        'attach',
+        [[{ name, bytes: file.bytes, description }]],
         context.guard,
       );
       return {
@@ -131,11 +131,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
       // checked on the open PDF first, so the model reads why instead of a failed edit
       const index = attachmentIndex(liveDoc(), name);
       return edited(
-        await runDocumentOp(
-          `detach: ${name}`,
-          (doc) => deleteAttachment(doc, index),
-          context.guard,
-        ),
+        await runEdit(`detach: ${name}`, 'deleteAttachment', [index], context.guard),
         `Removed the attached file ${JSON.stringify(name)}.`,
       );
     },

@@ -146,6 +146,15 @@ test.describe('video timeline', () => {
     })
     const frame = await open(page, video())
     const timeline = frame.locator('[data-video-timeline]')
+    // a sound still being made when its 0.8 s are over plays nothing; the wave is drawn from it
+    const drawn = (wave: HTMLCanvasElement) =>
+      wave
+        .getContext('2d')!
+        .getImageData(0, 0, wave.width, wave.height)
+        .data.some((v) => v > 0)
+    await expect
+      .poll(() => timeline.locator('.clip-wave').evaluate(drawn), { timeout: 30_000 })
+      .toBe(true)
     await timeline.locator('[data-play]').click()
     await expect(timeline.locator('[data-play]')).toHaveAttribute('aria-pressed', 'true')
     // the second scene comes on show as the playhead reaches it

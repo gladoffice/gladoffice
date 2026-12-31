@@ -148,6 +148,38 @@ describe('desktop files', () => {
     expect(files['/home/me/taken.md']).toBe('theirs')
   })
 
+  it('a file renamed to the path of a document whose file is gone is that path’s only document', async () => {
+    const files: Record<string, string> = { '/me/final.md': 'old', '/me/draft.md': 'draft' }
+    const dialog = { open: ['/me/final.md'], save: '/me/other.md' }
+    const { app } = fakeDesktop(files, dialog)
+    const answer = app.answer
+    app.answer = (command, args, body) => {
+      if (command !== 'rename_file') return answer(command, args, body)
+      const { path, name } = args as { path: string; name: string }
+      const to = path.replace(/[^/]+$/, name)
+      if (to in files) throw 'Cannot rename: File exists'
+      files[to] = files[path]!
+      delete files[path]
+      return to
+    }
+    const options = {
+      pickers: () => desktopPickers,
+      storage: pathHandleStorage(new MemoryStorage()),
+    }
+    const platform = createPlatform(options)
+    const [gone] = await platform.files.open({ accept: ['.md'] })
+    dialog.open = ['/me/draft.md']
+    const [draft] = await platform.files.open({ accept: ['.md'] })
+    delete files['/me/final.md']
+    expect(await platform.files.rename!(draft!.id, 'final.md')).toBe('renamed')
+    expect(platform.files.path!(draft!.id)).toBe('/me/final.md')
+    expect(platform.files.path!(gone!.id)).toBeUndefined()
+    // neither a rename nor a save of the other tab reaches the draft, also after a restart
+    await platform.files.rename!(gone!.id, 'archive.md')
+    await createPlatform(options).files.save({ ...gone!, bytes: new TextEncoder().encode('mine') })
+    expect(files).toEqual({ '/me/final.md': 'draft', '/me/other.md': 'mine' })
+  })
+
   it('a save refused because another program holds the file has its own code', async () => {
     const files = { '/home/me/notes.md': '# Hello' }
     const { app } = fakeDesktop(files, { open: ['/home/me/notes.md'] })

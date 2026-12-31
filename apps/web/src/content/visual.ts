@@ -17,8 +17,14 @@ interface VisualOptions {
   onchange: (edited: boolean) => void
 }
 
+// The browser tells a new selection late. While the editor still has an old, empty one it leaves a cut
+// to the browser, which takes the label of a source block and loses the source.
+function readSelection(view: Editor['view']): void {
+  ;(view as unknown as { domObserver: { flush(): void } }).domObserver.flush()
+}
+
 export async function mountVisual(options: VisualOptions): Promise<Editor> {
-  const [{ Editor, extensions }, { Node }] = await Promise.all([
+  const [{ Editor, extensions }, { Decoration, Node }] = await Promise.all([
     modules(false),
     import('@tiptap/core'),
   ])
@@ -26,12 +32,29 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
 
   // the article alone holds sources: inside of a quote or a list they have no Markdown
   const content = `(block | ${source.type})+`
-  const Article = Node.create({ name: 'doc', topNode: true, content })
+  const Article = Node.create({
+    name: 'doc',
+    topNode: true,
+    content,
+    // bullets and quote bars stand where the text begins, not where the app's language does
+    addDecorations: () => ({
+      create({ state }) {
+        const blocks: InstanceType<typeof Decoration>[] = []
+        state.doc.forEach((node, at) => {
+          blocks.push(Decoration.Node(at, at + node.nodeSize, { dir: 'auto' }))
+        })
+        return blocks
+      },
+      shouldUpdate: ({ tr }) => tr.docChanged,
+    }),
+  })
   const Source = Node.create({
     name: source.type,
     atom: true,
-    addAttributes: () => ({ text: { default: '' } }),
-    renderHTML: ({ node }) => ['pre', {}, String(node.attrs.text)],
+    addAttributes: () => ({ text: { default: '', parseHTML: (from) => from.textContent } }),
+    // the clipboard's form; a code block takes every other `pre`
+    parseHTML: () => [{ tag: 'pre[data-markdown-source]', priority: 100 }],
+    renderHTML: ({ node }) => ['pre', { 'data-markdown-source': '' }, String(node.attrs.text)],
     addNodeView: () => (view) => {
       let { node } = view
       const dom = document.createElement('label')
@@ -87,7 +110,10 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
       Source,
     ],
     content: options.document,
-    editorProps: { attributes: options.attributes },
+    editorProps: {
+      attributes: options.attributes,
+      handleDOMEvents: { copy: readSelection, cut: readSelection, dragstart: readSelection },
+    },
     onTransaction: ({ transaction }) => options.onchange(transaction.docChanged),
   })
   return editor

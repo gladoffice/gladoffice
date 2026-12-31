@@ -18,7 +18,7 @@ import {
 } from '../../utils/pages'
 import { CalcLive, fieldKey } from '../../calc/live.svelte'
 import { ui } from '../uiState.svelte'
-import { ShowTools, showMove, type ShowMove } from './tools.svelte'
+import { pressesButton, ShowTools, showMove, type ShowMove } from './tools.svelte'
 import { ShowWheel } from './wheel'
 import { ShowClips } from './show-clips'
 import { showEscapeDown, showEscapeUp } from './escape-lock'
@@ -289,9 +289,7 @@ export class PresenterSession {
    */
   onKey = (e: KeyboardEvent, escapeLocked = false) => {
     // a key typed into a number input on a slide is the input's
-    if (fieldKey(e)) return
-    if ((e.target as HTMLElement).closest?.('button') && (e.key === ' ' || e.key === 'Enter'))
-      return
+    if (fieldKey(e) || pressesButton(e)) return
     if (this.tools.key(e, this.page.id)) {
       e.preventDefault()
       e.stopPropagation()

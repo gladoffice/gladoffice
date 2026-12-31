@@ -166,10 +166,15 @@ export type VConstraint = 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
   picture or a group without content starts at its `minHeight`, else at nothing. That is for a
   column whose height is fixed, filled or a ratio, or that hugs with a `minHeight`; in a column
   that only hugs, a shape or picture set to fill starts at its stored height (and grows from
-  there where the row stretches the column). A bottom bar's free space goes to the filling children first. Acceptance:
+  there where the row stretches the column, unless a text or group beside it fills too: that one
+  takes the room, else the picture would grow by a share of it on every relayout). A filling text's
+  lines are worked out from its words: its stored height is the share it had last, never its content's.
+  A bottom bar's free space goes to the filling children first. Acceptance:
   `a filling child takes the height a column has left`, `a filling text pushes a card's button
-down to the end of its stretched row` (`resolve.test.ts`), `height fill on a column exports as
-flex-grow` (`flow.test.ts`).
+down to the end of its stretched row` (`resolve.test.ts`), `a filling text shares a height by its
+lines, not by the share it had, so a second relayout changes nothing`, `a filling picture beside a
+filling text in a stretched card keeps its height from relayout to relayout` (`ops.test.ts`), `height
+fill on a column exports as flex-grow` (`flow.test.ts`).
 - **hug**: the size of the content — a text's lines at its width, a group's laid-out
   children plus padding — and at least `minHeight`. A picture or shape cannot hug
   (treated as `fixed`). A group **with no content in flow** (every shown child `absolute`
@@ -424,7 +429,9 @@ App screens use the same model and engine (`kind: 'app'` in `ResolveOptions`, `c
   viewport's edge (`position: sticky`); a bottom bar takes the free space above it
   (`margin-top: auto` in a screen at least `100dvh` tall), so a short phone never clips the
   content and a tall one leaves no gap under the bar. The engine does the same with
-  `viewportHeight`. Pinned bars pad themselves with `env(safe-area-inset-*)` and the page
+  `viewportHeight`, and without one with the document's height, so that the design canvas shows the
+  screen as the phone does (`a filling picture of an app screen has the height its bars leave, and
+shrinks with it`). Pinned bars pad themselves with `env(safe-area-inset-*)` and the page
   sets `viewport-fit=cover`.
 - **Tablet.** The scrolling content is a centred column (`APP.tabletContent`, 720 px; bars
   span the width); a list or grid of three or more similar cards is two to a line.
@@ -459,7 +466,7 @@ export interface ResolveOptions {
   designHeight?: number // doc.height, for a page without its own height
   rtl?: boolean // rows run right to left
   kind?: 'site' | 'app' // an app's breakpoints (Apps)
-  viewportHeight?: number // the screen's height: app screens grow to it; `stay` pins measure from it
+  viewportHeight?: number // the screen's height: app screens grow to it (absent: to `designHeight`); `stay` pins measure from it
 }
 export function resolveLayout(
   page: Page,

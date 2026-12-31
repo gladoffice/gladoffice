@@ -110,6 +110,7 @@ const OPENERS = {
       renderPage(doc, i, { scale: deviceScale(infos[i], 1, 1) })
       extractPageText(doc, i)
     }
+    doc.dispose()
     return `${infos.length} pages`
   },
   async md(bytes) {
@@ -358,6 +359,8 @@ const AGAIN = {
     }
     const first = await read(bytes)
     const back = await read(first.doc.save())
+    // the process goes on to the next file: what stays open fills PDFium's memory
+    for (const { doc } of [first, back]) doc.dispose()
     return difference([first.pages.length, first.text], [back.pages.length, back.text])
   },
   async svg(bytes) {

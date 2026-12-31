@@ -13,6 +13,7 @@ import {
 } from '../helpers'
 import { rng } from '../../../tools/fuzz-smoke/rng.mjs'
 import { save } from '../offline-saves'
+import { twelfth } from './parts'
 
 export type Pick = (below: number) => number
 
@@ -26,8 +27,6 @@ export interface Session {
   edits: Record<string, [weight: number, run: (at: At) => Promise<void>]>
   /** the document as the editor shows it; the same text for the same document */
   shows: (page: Page, root: EditorRoot) => Promise<string>
-  /** the name of the recovery copy and of a saved file, where it is not the document's */
-  copyName?: string
   /** whether two texts of `shows` are the same document, where a drawing may differ a little */
   alike?: (a: string, b: string) => boolean
   /** how many edits stay under the history's own limit */
@@ -166,12 +165,11 @@ export async function runSession(
   await measure(root)
 
   /** the file opened in a tab beside this one shows the same */
-  const opensAs = async (what: string, bytes: Uint8Array, expected: string) => {
+  const opensAs = async (what: string, file: string, bytes: Uint8Array, expected: string) => {
     const tabs = page.locator('.tab')
     const at = await tabs.evaluateAll((all) =>
       all.findIndex((tab) => tab.getAttribute('aria-selected') === 'true'),
     )
-    const file = `${report.saves}-${session.copyName ?? name}`
     let same = false
     try {
       same = await compare(what, await open(file, bytes), expected)
@@ -185,7 +183,8 @@ export async function runSession(
     await session.ready?.(page, root)
   }
 
-  const step = Math.max(50, Math.round(edits / 12))
+  const now = () => twelfth(done, edits, Date.now() - began, minutes)
+  let checked = 0
   while (done < edits && Date.now() < until && report.faults.length < 5) {
     await edit(root)
     if (done % 40 === 0) {
@@ -195,18 +194,21 @@ export async function runSession(
       const forward = await press(redoButton(root))
       await compare(`${back} presses of Undo and ${forward} of Redo`, root, before)
     }
-    if (done % step === 0) {
+    if (now() > checked) {
       const before = await shown(root)
       const file = await save(page)
       report.saves++
-      await opensAs('the saved file', readFileSync(await file.path()), before)
+      const bytes = readFileSync(await file.path())
+      await opensAs('the saved file', `${report.saves}-${name}`, bytes, before)
       await compare('the document after a save', root, before)
       await measure(root)
+      // after the check: one longer than a twelfth is not followed by the next at once
+      checked = now()
     }
   }
 
   // one more edit, whose recovery copy is another one than those before it
-  const copyOf = () => recoveryBytes(page, session.copyName ?? name)
+  const copyOf = () => recoveryBytes(page, name)
   const same = (a: Uint8Array | null, b: Uint8Array | null) =>
     !!a && !!b && Buffer.compare(a, b) === 0
   const earlier = await copyOf()
@@ -231,7 +233,7 @@ export async function runSession(
     )
     // a capture may follow within 15 s of the last edit (docs/spec/quality.md, Recovery copies)
     .toBeGreaterThan(2)
-  await opensAs('the recovery copy', copy!, last)
+  await opensAs('the recovery copy', `recovery-${name}`, copy!, last)
   await measure(root)
   return report
 }
