@@ -98,7 +98,8 @@ function instrumentSound(preset: InstrumentPreset): Float64Array {
 
 /** every instrument (`instrument:<preset>`) and sound effect (`sfx:<id>`) by its group */
 export const FINGERPRINT_GROUPS: Readonly<Record<string, readonly string[]>> = {
-  instruments: PRESET_NAMES.map((preset) => `instrument:${preset}`),
+  // not `instruments`: a group of sound effects has that name
+  presets: PRESET_NAMES.map((preset) => `instrument:${preset}`),
   ...Object.fromEntries(
     Object.entries(SFX_GROUPS).map(([group, ids]) => [group, ids.map((id) => `sfx:${id}`)]),
   ),
@@ -108,7 +109,7 @@ export const FINGERPRINT_GROUPS: Readonly<Record<string, readonly string[]>> = {
 export async function soundFingerprints(group: string): Promise<Record<string, Fingerprint>> {
   loadDataFromDisk()
   const out: Record<string, Fingerprint> = {}
-  if (group === 'instruments') {
+  if (group === 'presets') {
     for (const preset of PRESET_NAMES)
       out[`instrument:${preset}`] = fingerprint(instrumentSound(preset))
     return out

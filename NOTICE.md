@@ -145,7 +145,7 @@ dependency and is not shipped.
 The music library ships note data (`.gladmusic`), not recordings. The original library
 pieces and classical score files are CC0 1.0 Universal; the dedication and full legal text
 are in `packages/music-library/library/LICENSE-CONTENT`. The library code, browser
-synthesizer, instrument parameter files and the 101 sound-effect recipes are GladOffice
+synthesizer, instrument parameter files and the sound-effect recipes are GladOffice
 software under the Apache License 2.0. No recordings ship. Five sound-effect recipes were
 analysed from reference recordings kept outside the repository; ASSET-MODIFICATIONS.md,
 "Sound effects analysed from recordings", credits those sources.

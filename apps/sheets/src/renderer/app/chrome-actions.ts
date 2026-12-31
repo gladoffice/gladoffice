@@ -118,6 +118,7 @@ async function fetchDialogActions() {
     headerFooterOfSheet,
     handleCreatePivot,
     handleEditPivotApply,
+    translateHost,
   } = await import('../dialog-actions')
   return {
     handleApplyAdvancedFilter,
@@ -127,6 +128,7 @@ async function fetchDialogActions() {
     headerFooterOfSheet,
     handleCreatePivot,
     handleEditPivotApply,
+    translateHost,
   }
 }
 let dialogActions: Awaited<ReturnType<typeof fetchDialogActions>>
@@ -278,13 +280,17 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     insertChart: (kind) => void handleInsertChartImpl(visualContext(), kind),
     loadEntireWorkbook: loadAll,
     fullLoad,
-    translateContext: () => {
+    translateHost: (capture, lang) => {
       const runtime = univerRef.current
       const state = lazyWorkbookRef.current
       const workbook = runtime?.univerAPI.getActiveWorkbook()
-      return runtime && state && workbook
-        ? { ...opExecutorContext(runtime, workbook, state), commitActiveEditor, fullLoad, askAi }
-        : null
+      if (!runtime || !state || !workbook) return null
+      const context = opExecutorContext(runtime, workbook, state)
+      return dialogActions.translateHost(
+        { ...context, commitActiveEditor, fullLoad, askAi },
+        capture,
+        lang,
+      )
     },
     focusGrid: () => univerRef.current?.univer.__getInjector().get(ILayoutService).focus(),
     findWorkbook: () =>

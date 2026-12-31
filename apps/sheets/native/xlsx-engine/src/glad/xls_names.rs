@@ -113,7 +113,8 @@ fn tokens_of(data: &[u8]) -> Option<&[u8]> {
     let start = 15 + if wide { 2 * characters } else { characters };
     let tokens = data.get(start..start + length)?;
     // several ranges stand behind a token with their length (PtgMemFunc, PtgMemArea), which
-    // says nothing more and which calamine does not know
+    // says nothing more and which calamine does not know. Brackets around the ranges, or a
+    // function that takes them, come after that length
     let ahead = match tokens.first()? {
         0x29 | 0x49 | 0x69 => 3,
         0x26 | 0x46 | 0x66 => 7,
@@ -121,7 +122,7 @@ fn tokens_of(data: &[u8]) -> Option<&[u8]> {
     };
     let ranges = tokens.get(ahead..)?;
     let told = u16::from_le_bytes([tokens[ahead - 2], tokens[ahead - 1]]);
-    (told as usize == ranges.len()).then_some(ranges)
+    (told as usize <= ranges.len()).then_some(ranges)
 }
 
 fn push(out: &mut Vec<u8>, kind: u16, data: &[u8]) {

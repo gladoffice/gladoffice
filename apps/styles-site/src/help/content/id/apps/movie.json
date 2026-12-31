@@ -121,7 +121,7 @@
     },
     {
       "q": "Apa yang diunduh oleh Narasi dari teks, dan bahasa apa yang didukung?",
-      "a": "Narasi tersedia dalam bahasa Mandarin dan Inggris. Kata berbahasa Inggris dalam naskah berbahasa Mandarin dibaca dengan pelafalan bahasa Inggris. Saat pertama digunakan, dialog menunjukkan unduhan sekitar 60 MB dari situs GladOffice sendiri, berisi model ucapan dan data pelafalan. Berkas tetap di browser untuk penggunaan berikutnya, dan setiap suara tambahan memerlukan sekitar 0,5 MB. **Suara robot**, terakhir dalam daftar, terdengar seperti mesin dan tidak memerlukan unduhan.Fitur ini berjalan di perangkat Anda, tanpa asisten AI atau kunci penyedia."
+      "a": "Narasi tersedia dalam bahasa Mandarin dan Inggris. Kata berbahasa Inggris dalam naskah berbahasa Mandarin dibaca dengan pelafalan bahasa Inggris. Saat pertama digunakan, dialog menunjukkan unduhan sekitar 60 MB dari situs GladOffice sendiri, berisi model ucapan dan data pelafalan. Berkas tetap di browser untuk penggunaan berikutnya, dan setiap suara tambahan memerlukan sekitar 0,5 MB. **Suara robot**, terakhir dalam daftar, terdengar seperti mesin dan tidak memerlukan unduhan. Fitur ini berjalan di perangkat Anda, tanpa asisten AI atau kunci penyedia."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

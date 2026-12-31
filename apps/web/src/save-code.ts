@@ -65,6 +65,20 @@ const adjustmentPanels = Object.fromEntries(
     .map((name) => [`packages/image-editor/src/adjust/${name}.svelte`, "an adjustment's dialog"]),
 )
 
+/** the groups of later sounds (packages/music-core/src/sfx/sfx2/load.ts), one or two in a deck */
+const soundGroups = Object.fromEntries(
+  (
+    'adventure ambience animals cinema devices edit-kit explain film-craft film-kitchen ' +
+    'film-life film-machines film-things game-kit home instruments machines materials ' +
+    'people-sport percussion places playful signals stings ui-games ui-sets'
+  )
+    .split(' ')
+    .map((group) => [
+      `packages/music-core/src/sfx/sfx2/${group}.ts`,
+      'a built-in sound past the first 101, which a .pptx holds as a WAV: few decks have one',
+    ]),
+)
+
 const glad = {
   formats: ['glad', 'recovery'],
   starts: [
@@ -175,6 +189,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       modules: {
         'packages/artboard/src/talk/narration.ts':
           "a recorded talk as PowerPoint's narration, with Mediabunny: few decks have one",
+        ...soundGroups,
       },
     },
     online: { ppt: converter, odp: converter },

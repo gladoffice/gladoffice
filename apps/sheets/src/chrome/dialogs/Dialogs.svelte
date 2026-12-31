@@ -66,7 +66,7 @@
       {:else if dialog.kind === 'zoom'}
         <LazyDialog load={() => import('./ZoomDialog.svelte')} props={{}} />
       {:else if dialog.kind === 'translate'}
-        <LazyDialog load={() => import('./TranslateDialog.svelte')} props={{}} />
+        <LazyDialog load={() => withActions(import('./TranslateDialog.svelte'))} props={{}} />
       {:else if dialog.kind === 'document-properties'}
         <LazyDialog load={() => import('./DocumentProperties.svelte')} props={{}} />
       {:else if dialog.kind === 'header-footer'}
