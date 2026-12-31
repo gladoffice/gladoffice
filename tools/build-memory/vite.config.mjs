@@ -52,7 +52,7 @@ async function writeModuleReport() {
   for (const { id, len } of modules) {
     const path = id.split('?')[0].replaceAll('\\', '/')
     const rel = path.startsWith(`${repoRoot}/`) ? path.slice(repoRoot.length + 1) : path
-    const parts = rel.slice(rel.lastIndexOf('node_modules/')).split('/')
+    const parts = rel.slice(Math.max(0, rel.lastIndexOf('node_modules/'))).split('/')
     const scoped = parts[0] === 'node_modules' && parts[1]?.startsWith('@')
     const key = parts.slice(0, scoped ? 3 : 2).join('/')
     const group = groups.get(key) ?? { n: 0, chars: 0 }
@@ -110,8 +110,11 @@ function marks(main) {
     renderStart() {
       if (main) bm().phase = 'render'
     },
-    generateBundle() {
-      if (!main) return
+    generateBundle(_options, bundle) {
+      if (!main) {
+        console.log(`[bm] worker files ${name}: ${Object.keys(bundle).sort().join(' ')}`)
+        return
+      }
       bm().phase = 'generate'
       bm().dump('generateBundle')
     },
