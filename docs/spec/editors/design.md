@@ -351,7 +351,7 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     the user fills. A photograph never makes a template "illustrated".
   - **A topic in a sentence** (2026-12-31; TODO, Without AI, the rest). A topic as people and
     agents write it ("a talk about coral reefs for my biology class") holds more words than any
-    one template has, and found nothing: 6 of 10 such sentences on the catalogue of that day.
+    one template has, and found nothing: 6 of 9 such sentences on the catalogue of that day.
     When a query has four words or more besides the function words and the search above finds
     fewer than 8 templates, the 24 nearest follow them. Each word, with the lexicon's
     synonyms, counts by how few templates have it and by where a template has it (its name
