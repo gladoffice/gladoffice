@@ -4,7 +4,7 @@
 import { writePsdUint8Array, type Layer as PsdLayer, type Psd } from 'ag-psd'
 import { describe, expect, it } from 'vitest'
 import { riffChunk, riffWebp, writeAnimatedWebp } from '@gladoffice/platform/animated-image'
-import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
+import { concat, encodePng } from '@gladoffice/platform/png'
 import { encodeIco } from '../src/formats/ico'
 import { lossesOf, toldBy } from '../src/formats/losses'
 import { pngLosses } from '../src/formats/png-info'

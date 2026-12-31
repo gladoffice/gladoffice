@@ -47,12 +47,10 @@ describe('screen recording', () => {
     let recorder!: FakeRecorder
     vi.stubGlobal(
       'MediaRecorder',
-      class extends FakeRecorder {
-        constructor(stream: unknown, opts?: { mimeType: string }) {
-          super(stream, opts)
-          recorder = this
-        }
-      },
+      new Proxy(FakeRecorder, {
+        construct: (Recorder, args: ConstructorParameters<typeof FakeRecorder>) =>
+          (recorder = new Recorder(...args)),
+      }),
     )
     const now = vi.spyOn(performance, 'now').mockReturnValue(1000)
     const { done } = recordScreen(stream as unknown as MediaStream, { limit: 5000 })

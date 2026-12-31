@@ -20,7 +20,7 @@ import {
   type Signal,
 } from '../dsp'
 import type { Sfx1Category, Sfx1Module } from '../sfx1/types'
-import { line, type Curve, type Mode } from './kit'
+import type { Curve, Mode } from './kit'
 
 type Value = number | Curve
 /** a resonance: Hz, Q, gain */
