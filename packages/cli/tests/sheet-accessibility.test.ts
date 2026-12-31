@@ -148,4 +148,14 @@ it('sheet check names cells hard to read and negative numbers that only red mark
     ['low_contrast', 'A2'],
     ['red_negatives', 'B2'],
   ])
+  // a conditional format over a whole column paints its cells; what is no range is passed over
+  const files = unzipSync(readFileSync(book!))
+  const sheet = 'xl/worksheets/sheet1.xml'
+  const rule = (ref: string) =>
+    `<conditionalFormatting sqref="${ref}"><cfRule type="duplicateValues" priority="1"/></conditionalFormatting>`
+  files[sheet] = strToU8(
+    strFromU8(files[sheet]!).replace('</sheetData>', `</sheetData>${rule('A:A')}${rule('#REF!')}`),
+  )
+  writeFileSync(book!, zipSync(files))
+  expect(await colours()).toEqual([['red_negatives', 'B2']])
 })

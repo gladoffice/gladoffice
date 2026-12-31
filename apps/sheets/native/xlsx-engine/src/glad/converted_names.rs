@@ -2,7 +2,7 @@
 //! The defined names of an old workbook (xls, xlsb, ods) in its .xlsx copy.
 use std::collections::{HashMap, HashSet};
 
-use super::convert_formula::{FormulaSource, excel_formula};
+use super::convert_formula::{FormulaSource, excel_formula, is_xlsx_cell};
 use crate::xlsx_package::escape_xml;
 
 #[derive(Default)]
@@ -41,7 +41,7 @@ impl ConvertedNames {
                 _ => excel_formula(source, target),
             };
             // the reader does not say which sheet each of two names belongs to
-            match text.filter(|text| !text.is_empty() && uses[&key] == 1) {
+            match text.filter(|text| !text.is_empty() && uses[&key] == 1 && !is_xlsx_cell(name)) {
                 Some(text) => kept.push((name, text)),
                 None => {
                     converted.lost.insert(key);
@@ -121,6 +121,10 @@ mod tests {
                 ("Tax", "0.25"),
                 ("Unit", "\" kg (net)\""),
                 ("Net", "SUM(All)*(1-Tax)"),
+                // columns end at XFD, and a Thai sheet name has marks that are no letters
+                ("Year2020", "2020"),
+                ("XFE1", "1"),
+                ("Thai", "SUM(ที่!$A$1)"),
             ],
         );
         assert_eq!(
@@ -130,7 +134,10 @@ mod tests {
              <definedName name=\"Both\">Data!$A$1:$A$3,Data!$C$1:$C$3</definedName>\
              <definedName name=\"Tax\">0.25</definedName>\
              <definedName name=\"Unit\">&quot; kg (net)&quot;</definedName>\
-             <definedName name=\"Net\">SUM(All)*(1-Tax)</definedName>"
+             <definedName name=\"Net\">SUM(All)*(1-Tax)</definedName>\
+             <definedName name=\"Year2020\">2020</definedName>\
+             <definedName name=\"XFE1\">1</definedName>\
+             <definedName name=\"Thai\">SUM(ที่!$A$1)</definedName>"
         );
         assert!(!xls.is_lost_in("A1*Tax&Unit"));
         let ods = names(
@@ -164,11 +171,20 @@ mod tests {
                 ("Colour", "GET.CELL(63,Data!$A$1)"),
                 ("Later", "Last*2"),
                 ("Last", "Gone+1"),
+                ("Tax2020", "0.25"),
             ],
         );
         assert_eq!(xls.xml, "");
         for formula in [
-            "A1*tax", "SUM(Far)", "Twice+1", "Beside", "Gone", "Shown", "Colour", "Later",
+            "A1*tax",
+            "SUM(Far)",
+            "Twice+1",
+            "Beside",
+            "Gone",
+            "Shown",
+            "Colour",
+            "Later",
+            "A1*TAX2020",
         ] {
             assert!(xls.is_lost_in(formula), "{formula}");
         }

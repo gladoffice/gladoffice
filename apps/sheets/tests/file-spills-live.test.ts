@@ -4,6 +4,7 @@
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
 import { isHeld } from '../src/renderer/held-cells'
+import { settleForSave } from '../src/renderer/visual-edit-sync'
 import { trickyBook } from './helpers/formula-book'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { perform } from './helpers/perform-edit'
@@ -100,6 +101,42 @@ describe('a dynamic array of the file', () => {
     expect(b.read('G1:G4')).toEqual([[100], [200], [300], [400]])
     await b.type('B2', 1)
     expect(b.read('G1:G4')).toEqual([[1], [100], [200], [300]])
+  }, 60_000)
+
+  it('has 0 for an empty cell among its results', async () => {
+    const b = await opened(
+      trickyBook({
+        ...{ P1: 1, P3: 3 },
+        I1: { f: 'TRANSPOSE(P1:P3)', v: 1, ref: 'I1:K1', cm: true },
+        ...{ J1: 0, K1: 3 },
+      }),
+    )
+    await b.type('P3', 5)
+    expect(b.read('I1:K1')).toEqual([[1, 0, 5]])
+    b.sheet('Ledger').getRange('P1').clearContent()
+    await b.settle()
+    expect(b.read('I1:K1')).toEqual([[0, 0, 5]])
+  }, 60_000)
+
+  it('the file has as blocked is whole once nothing is in its way', async () => {
+    const b = await opened(
+      trickyBook({ G1: { f: '_xlfn._xlws.SORT(B2:B5)', v: '#SPILL!', ref: 'G1', cm: true } }),
+    )
+    expect(b.read('G1:G2')).toEqual([['#SPILL!'], [200]])
+    b.sheet('Ledger').getRange('G2:G4').clearContent()
+    await b.settle()
+    expect(b.read('G1:G4')).toEqual([[100], [200], [300], [400]])
+  }, 60_000)
+
+  it('is calculated before a save that follows the first edit at once', async () => {
+    const b = await opened()
+    b.sheet('Ledger').getRange('B3').setValue(350)
+    await settleForSave({
+      univerRef: { current: b.runtime },
+      lazyWorkbookRef: { current: b.state() },
+      chartSyncRef: { current: { timer: null } },
+    } as never)
+    expect(b.read('G1:G4')).toEqual([[200], [300], [350], [400]])
   }, 60_000)
 
   it('is right in the saved file when that is opened', async () => {

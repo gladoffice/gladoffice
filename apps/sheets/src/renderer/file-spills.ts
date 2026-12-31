@@ -69,22 +69,29 @@ function handOver(
   const areas = new ObjectMatrix<IRange>()
   const results = new ObjectMatrix<ICellData>()
   const dirty: IRange[] = []
-  const clear = (row: number, column: number) => {
+  /** `from`: where in `held`, which goes row by row, the results can begin. */
+  const clear = (row: number, column: number, from = 0) => {
     const follows = inArrayAt(state, sheetId, row, column)
-    const mine = follows
-      ? held.filter(([r, c]) => r >= row && c >= column && (r > row || c > column) && follows(r, c))
-      : []
+    const mine: Place[] = []
+    const others = follows ? inFile(state, sheetId, row, column) - 1 : 0
+    for (let at = from; at < held.length && mine.length < others; at += 1) {
+      const [r, c] = held[at]!
+      if (r >= row && c >= column && (r > row || c > column) && follows!(r, c)) mine.push(held[at]!)
+    }
     for (const [r, c] of mine) cells.setValue(r, c, { v: null, t: null, custom: null })
     return mine
   }
-  for (const place of held) {
+  for (const [index, place] of held.entries()) {
     const [row, column, cell] = place
     const f = cell.f ? undefined : computable(state, sheetId, place)
     if (!f) continue
     cells.setValue(row, column, { f, custom: withoutHold(cell) })
-    const all = [place, ...clear(row, column)]
+    const all = [place, ...clear(row, column, index + 1)]
     const area = Rectangle.union(...all.map(([r, c]) => cellRange(r, c)))
-    if (all.length < sizeOf(area) || inFile(state, sheetId, row, column) !== all.length) {
+    const isWhole =
+      all.length === sizeOf(area) && inFile(state, sheetId, row, column) === all.length
+    // what was in the way may have gone, and that is nothing the formula reads
+    if (!isWhole || cell.v === '#SPILL!') {
       dirty.push(cellRange(row, column))
       continue
     }
@@ -106,9 +113,10 @@ function handOver(
   return dirty
 }
 
-/** How many cells the array has in the file. */
+/** How many cells the array has in the file; Infinity when its range cannot be told. */
 function inFile(state: LazyWorkbookState, ...at: [string, number, number]): number {
-  const ref = fileFormulaAt(state, ...at, state.arrayFormulas)!
+  const ref = fileFormulaAt(state, ...at, state.arrayFormulas)
+  if (!ref) return Infinity
   return ref.includes(':') ? sizeOf(parseRange(ref.replace(/\$/g, ''))) : 1
 }
 

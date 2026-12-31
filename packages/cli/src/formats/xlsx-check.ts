@@ -9,6 +9,7 @@ import {
   unescapeXml,
 } from '@gladoffice/sheets-core/number-format-ids'
 import { parseRange, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { areasOf } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { packageRefusal, workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { workbookDate1904 } from '@gladoffice/xlsx-gateway/glad/xlsx-workbook-xml'
@@ -113,9 +114,7 @@ function styledCells(xml: string, cells: readonly Cell[]): StyledCells {
         styleIndex,
         value: type === undefined || type === 'n' ? Number(value) : value,
       })),
-    ruled: [...rules].flatMap((rule) =>
-      (rule[1] ?? rule[2]!).split(/\s+/).filter(Boolean).map(parseRange),
-    ),
+    ruled: [...rules].flatMap((rule) => areasOf(rule[1] ?? rule[2]!)),
   }
 }
 

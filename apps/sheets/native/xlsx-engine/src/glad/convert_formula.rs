@@ -98,10 +98,10 @@ pub(crate) fn xls_name_formula(text: &str) -> Option<String> {
     let code: String = text.split('"').step_by(2).collect::<Vec<_>>().join("0");
     let code: String = code.split('\'').step_by(2).collect::<Vec<_>>().join("_");
     let calls_macro = code.split('(').any(|before| {
-        let from = before
-            .rfind(|c: char| !(c.is_alphanumeric() || c == '.' || c == '_'))
-            .map_or(0, |at| at + 1);
-        let name = &before[from..];
+        let name = before
+            .rsplit(|c: char| !(c.is_alphanumeric() || c == '.' || c == '_'))
+            .next()
+            .unwrap_or_default();
         (name.contains('.') && name.starts_with(char::is_alphabetic) && name != "ERROR.TYPE")
             || MACRO_FUNCTIONS.split(' ').any(|function| function == name)
     });
@@ -109,6 +109,14 @@ pub(crate) fn xls_name_formula(text: &str) -> Option<String> {
         return None;
     }
     xls_formula(text)
+}
+
+/// Whether a name of an .xls, whose columns end at IV, is a cell in an .xlsx (TAX2020).
+pub(crate) fn is_xlsx_cell(name: &str) -> bool {
+    name.bytes().all(|byte| byte.is_ascii_alphanumeric())
+        && a1_references(&name.to_ascii_uppercase())
+            .iter()
+            .any(|&(column, row)| column <= 16_384 && (1..=1_048_576).contains(&row))
 }
 
 /// The A1 references (1-based column, row) in Excel formula text, outside strings and

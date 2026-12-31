@@ -1736,7 +1736,7 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       without a certain text stays out, and the cells that use it, or a name built on it, keep
       their values: one with an array constant, a relative reference (it counts from the cell
       that uses the name), a span of sheets, another workbook, a macro function or a quote inside
-      a text, and any name of an .xls older than Excel 97. Size: at most 250 lines of source.
+      a text, one that is a cell in an .xlsx (`TAX2020`), and any name of an .xls older than Excel 97. Size: at most 250 lines of source.
       Acceptance, Rust:
       `an_xls_keeps_the_formulas_that_use_names_for_more_than_one_range` (`convert.rs`),
       `a_name_is_read_whole_or_not_at_all` (`xls_names.rs`),
@@ -4188,12 +4188,15 @@ shown`; (`apps/sheets/tests/file-spills-live.test.ts`) `with MMULT or LINEST fol
     Still held, and named in the status bar: an array with whole columns as arguments, `LET`,
     `LAMBDA` or `INDIRECT`, one that reads another by `F5#`, `LINEST` with several columns of x,
     `TREND`, and `SORT`, `CHOOSECOLS` or `INDEX` with a list of positions. Known limit: a range
-    divided by 0 gives one error for the array, not one for each cell. Size: at most 350 lines of
+    divided by 0 gives one error for the array, not one for each cell. Size: at most 400 lines of
     source. Acceptance (`apps/sheets/tests/file-spills-live.test.ts`; each begins
     `a dynamic array of the file`):
     `follows an edit, as do formulas that read it, and comes back with Undo`,
     `takes more cells or fewer`, `keeps the results of the file while nothing it reads changes`,
     `is blocked by a value written into it, and is whole again with Undo`,
+    `has 0 for an empty cell among its results`,
+    `the file has as blocked is whole once nothing is in its way`,
+    `is calculated before a save that follows the first edit at once`,
     `is right in the saved file when that is opened`,
     `moves and grows with rows put above and among what it reads`,
     `stays held, and is named, when the engine does not compute it as Excel does`.
