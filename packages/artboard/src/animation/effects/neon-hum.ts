@@ -22,9 +22,10 @@ export const neonHum: MotionEffect = {
       glow: i % 2 ? glow : 0,
       bright: i % 2 ? 1.06 : 1,
     }))
-    // two dips of 60 ms, 150 ms apart, clear of the period's ends (under 3 flashes a second)
+    // two dips of 60 ms, 150 ms apart, clear of the period's ends (under 3 flashes a second:
+    // a shorter period has none)
     const at = D * (0.2 + 0.5 * mulberry32(seed)())
-    for (const t of [at, at + 210])
+    for (const t of duration < 1000 ? [] : [at, at + 210])
       kf.push(
         { o: r3(t / D), opacity: 1 },
         { o: r3((t + 10) / D), opacity: 0.55 },

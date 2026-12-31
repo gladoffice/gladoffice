@@ -108,8 +108,9 @@
   const bands = $derived(el.strokeWidth > 0 && !drawn ? compoundBands(el.strokeCompound) : [])
   /** an outline of several pieces that draws on: each piece its own stroke part, drawn one
    * after another (docs/spec/motion.md, 9.7, Stroke length; timeline.ts pieceParts) */
+  const DRAWS = ['draw-on', 'route-draw', 'contour-rise'] as const
   const pieces = $derived(
-    !drawn && !bands.length && (effectParams(el, 'draw-on') || effectParams(el, 'route-draw'))
+    !drawn && !bands.length && DRAWS.some((id) => effectParams(el, id))
       ? splitSubpaths(outline)
       : [],
   )

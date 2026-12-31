@@ -67,6 +67,14 @@ describe('exits by segment (docs/spec/motion.md, 9.39)', () => {
     expect(shape.kf!.at(-1)).toMatchObject({ opacity: 0 })
   })
 
+  it("a split exit on warped text leaves as one: its letters are the picture's", () => {
+    const p = page([exit()])
+    Object.assign(p.elements[0]!, { warp: { preset: 'textArchUp' } })
+    const s = buildTimeline(p, CTX).auto[0]!
+    expect(s.seg).toBeUndefined()
+    expect(s.kf!.at(-1)).toMatchObject({ opacity: 0 })
+  })
+
   it('reduced: a split exit fades as one', () => {
     const s = reduceTimeline(buildTimeline(page([exit()]), CTX), 'reduced').auto[0]!
     expect(s.seg).toBeUndefined()
@@ -90,6 +98,21 @@ describe('a split exit in the player', () => {
   afterEach(() => {
     vi.useRealTimers()
     delete (HTMLElement.prototype as { animate?: unknown }).animate
+  })
+
+  it("an entrance that ends during a split exit leaves the exit's words", () => {
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="t"><p>One two three</p></div>'
+    const timeline = buildTimeline(page([rise, exit({ delay: 300 })]), CTX)
+    timeline.auto[1]!.delay = 300
+    void artboardPlayer(root, timeline, livePieces).playAuto()
+    const words = () => root.querySelectorAll('span[style*="inline-block"]').length
+    vi.advanceTimersByTime(320)
+    expect(words()).toBe(3)
+    vi.advanceTimersByTime(400)
+    expect(words()).toBe(3)
+    vi.advanceTimersByTime(700)
+    expect(words()).toBe(0)
   })
 
   it("mounts when it starts, not over the entrance's segments, and hides the text at its end", () => {

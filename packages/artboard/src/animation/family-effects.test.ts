@@ -81,9 +81,29 @@ describe('brush-write', () => {
   })
 })
 
+it('brush-write writes each word of mixed text along its own direction', () => {
+  const per = step(text('Hello שלום'), { effect: 'brush-write' }).seg!.per!
+  expect(per[0]!.k![0]!.polygon![0]).toBe(-12)
+  expect(per[1]!.k![0]!.polygon![0]).toBe(112)
+})
+
 describe('contour-rise', () => {
+  it('contour-rise takes a shape without an outline by its levels, and fades it in a group', () => {
+    const bare = createShape({ ...box, strokeWidth: 0 })
+    const s = step(bare, { effect: 'contour-rise' })
+    expect(s.mask).toMatchObject({ p: 'contour-rise' })
+    expect(s.parts).toBeUndefined()
+    const g = {
+      ...createShape(box),
+      type: 'group',
+      children: [{ ...bare, id: 'bare' }],
+    } as unknown as GroupElement
+    const { auto } = buildTimeline(page(g, { effect: 'contour-rise' }), CTX)
+    expect(auto.find((k) => k.id === 'bare')!.effect).toBe('fade')
+  })
+
   const ring = (id: string, m: number) => ({
-    ...createShape({ x: m, y: m, width: 400 - 2 * m, height: 400 - 2 * m }),
+    ...createShape({ x: m, y: m, width: 400 - 2 * m, height: 400 - 2 * m, strokeWidth: 2 }),
     id,
   })
   it('contour-rise draws a group from its outermost contour in', () => {
@@ -138,6 +158,14 @@ describe('rack-focus', () => {
 })
 
 describe('gate-weave and neon-hum', () => {
+  it('a long gate-weave keeps its specks short, a short neon-hum does not flash', () => {
+    const s = step(createImage(box), { effect: 'gate-weave', trigger: 'loop', duration: 8000 })
+    const seen = s.pieces![0]!.kf.filter((f) => f.opacity === 0.7)
+    expect((seen[1]!.o - seen[0]!.o) * 8000).toBeLessThan(100)
+    const kf = step(text('OPEN'), { effect: 'neon-hum', trigger: 'loop', duration: 500 }).kf!
+    expect(kf.every((f) => (f.opacity ?? 1) === 1)).toBe(true)
+  })
+
   it('gate-weave holds 24 frames a second, stays within its amount and loops at rest', () => {
     const s = step(createShape(box), { effect: 'gate-weave', trigger: 'loop', duration: 2000 })
     expect(s.kf).toHaveLength(49)

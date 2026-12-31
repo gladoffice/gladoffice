@@ -528,7 +528,11 @@ export function artboardPlayer(
     for (const a of run.anims[i] || []) a.cancel()
     run.anims[i] = []
     if (i === 0) drop(run)
-    if (P) P.restore(run.nodes[i]!)
+    // the pieces on it are a split exit's that has taken over: they stay until its own end
+    const el = run.nodes[i]!
+    const left = (r: Run) => r !== run && r.s.kind === 'exit' && !!r.s.seg
+    if (runs.some((r) => left(r) && (r.anims[r.nodes.indexOf(el)] || []).length)) return
+    if (P) P.restore(el)
   }
   /** an entrance starts on a node: an exit it was still playing would take it away again */
   function show(run: Run, el: HTMLElement) {

@@ -33,6 +33,9 @@ const SAMPLE_FPS = 60
 /** at most this many sampled keyframes a step: one minute at 60 fps (motion/principles.md 1.4) */
 const MAX_SAMPLES = 3600
 
+const bareOf = (el: CompileInput[1] | CanvasElement): { bare?: true } =>
+  el.type === 'shape' && 'strokeWidth' in el && el.strokeWidth === 0 ? { bare: true } : {}
+
 type CompileInput = Parameters<typeof compileEffect>
 
 /** what an effect is computed from for one target (registry.ts EffectContext) */
@@ -54,6 +57,8 @@ function effectContext(
     duration: a.duration,
     type: el.type,
     ...(el.type === 'shape' && 'shapeId' in el ? { shape: String(el.shapeId) } : {}),
+    ...bareOf(el),
+    ...('warp' in el && el.warp ? { warped: true as const } : {}),
     ...(extra.text !== undefined ? { text: extra.text } : {}),
     ...(a.path !== undefined ? { path: a.path } : {}),
     ...(extra.at ? { at: extra.at } : {}),
@@ -116,6 +121,7 @@ function kidsOf(el: CanvasElement): Kid[] | undefined {
         type: c.type,
         ...(route ? { length: routeLength(route) } : {}),
         ...(ink ? { ink } : {}),
+        ...bareOf(c),
         ...(c.type === 'text' ? { chars: Array.from(c.text.replace(/\s/g, '')).length } : {}),
       }
     })

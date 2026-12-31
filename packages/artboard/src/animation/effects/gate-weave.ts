@@ -50,9 +50,10 @@ export const gateWeave: MotionEffect = {
   keyframes: (ctx) => (ctx.type === 'image' ? [] : frames(ctx, false)),
   parts: (ctx): Record<string, MotionKeyframe[]> =>
     ctx.type === 'image' ? { picture: frames(ctx, true) } : {},
-  pieces: ({ seed, box, page, type }): Piece[] => {
+  pieces: ({ seed, box, page, type, duration }): Piece[] => {
     if (type !== 'image') return []
     const rand = mulberry32(seed + 1)
+    const seen = Math.min(0.1, 2000 / 24 / Math.max(1, duration))
     // two specks a period, each on the film for two frames
     return [0.2, 0.65].map((from) => {
       const at = from + 0.2 * rand()
@@ -68,8 +69,8 @@ export const gateWeave: MotionEffect = {
           { o: 0, opacity: 0 },
           { o: r3(at), opacity: 0 },
           { o: r3(at + 0.001), opacity: 0.7 },
-          { o: r3(at + 0.042), opacity: 0.7 },
-          { o: r3(at + 0.043), opacity: 0 },
+          { o: r3(at + seen), opacity: 0.7 },
+          { o: r3(at + seen + 0.001), opacity: 0 },
           { o: 1, opacity: 0 },
         ],
       }

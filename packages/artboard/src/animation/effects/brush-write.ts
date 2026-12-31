@@ -34,13 +34,13 @@ export const brushWrite: MotionEffect = {
     const text = ctx.text ?? ''
     const by = ctx.split === 'grapheme' ? 'grapheme' : 'word'
     const segs = animatedSegments(text, by)
-    const back = rtl(text)
     const rand = mulberry32(ctx.seed)
     // a word takes its share of the run by its length, and a moment to set the brush down
     const weights = segs.map((s) => Array.from(s.s).length + 1)
     const total = weights.reduce((a, b) => a + b, 0) || 1
     let sum = 0
-    const per: SegmentCell[] = weights.map((w) => {
+    const per: SegmentCell[] = weights.map((w, i) => {
+      const back = rtl(segs[i]!.s)
       const a = sum / total
       sum += w
       const b = Math.min(1, sum / total)

@@ -8,8 +8,8 @@ import { num, segmentCount, segmentKeyframes } from './kit'
 const SPLITS = new Set(['line', 'word', 'grapheme'])
 
 /** what a text leaves by; a step's own `split` was never read here, so old files stay whole */
-const splitOf = ({ text, params }: EffectContext) =>
-  text && SPLITS.has(String(params.split)) ? String(params.split) : null
+const splitOf = ({ text, warped, params }: EffectContext) =>
+  text && !warped && SPLITS.has(String(params.split)) ? String(params.split) : null
 
 export const exitTo = (id: string, to: MotionFrame, pptx: PptxMapping): MotionEffect => ({
   id,
