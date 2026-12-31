@@ -43,7 +43,7 @@ import {
   type Written,
 } from './export'
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
-import { chartBooks } from './chart-books'
+import { chartBooks, keepFirstBooks } from './chart-books'
 import type { PptxSource } from './import'
 import { writeNotes } from './notes'
 import { holdSequences, releaseSequences, triggerIds } from './triggers'
@@ -157,6 +157,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   const nameCopies = lostInCopies(opened, base, notice)
   const cachedCharts = new Set(base.source.cachedCharts)
   const books = chartBooks(opened, base, cachedCharts)
+  const firstBooks = keepFirstBooks(opened, base)
   const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
   const sized = doc.width !== base.snapshot.width || doc.height !== base.snapshot.height
@@ -610,6 +611,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     // embedded fonts are kept for the letters of the slides as parsed
     if (inPlace) materializeSlide(opened, index)
   }
+  firstBooks({ snapshot: doc, source })
   commit(source)
   if (Object.keys(layoutParts.added).length)
     Object.assign((source.masters ??= {}), layoutParts.added)

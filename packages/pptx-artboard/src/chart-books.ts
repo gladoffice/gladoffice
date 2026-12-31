@@ -7,6 +7,7 @@ import {
   chartBook,
   chartPartOf,
   cNvPrIdsInXml,
+  firstChartBook,
   putChartBook,
   removeRelationshipAndCollectOwnedTarget,
   type ChartBook,
@@ -27,7 +28,10 @@ const dataOf = ({ chart }: ChartElement) =>
 type Framed = { el: CanvasElement; frame: string; slide: Slide }
 
 /** The charts and pictures in `base` that are graphic frames of its file */
-export function* framesIn(opened: OpenedPptx, base: PptxBase): Generator<Framed> {
+export function* framesIn(
+  opened: OpenedPptx,
+  base: Pick<PptxBase, 'snapshot' | 'source'>,
+): Generator<Framed> {
   for (const page of base.snapshot.pages) {
     const from = base.source.pages[page.id]
     const els: CanvasElement[] = []
@@ -53,6 +57,30 @@ export function heldBook(opened: OpenedPptx, { el, frame, slide }: Framed): Held
   // Earlier saves left the editing mark in the chart description.
   const descr = /<p:cNvPr\b[^>]*?\sdescr="(?!aislides-)([^"]*)"/.exec(frame)?.[1]
   return { book: chartBook(opened.archive, part), data: dataOf(el), descr }
+}
+
+/** Call before the save changes anything; what it returns, once the charts of `saved` are written:
+ * a chart whose data changed starts from the workbook it had before the first such save. */
+export function keepFirstBooks(opened: OpenedPptx, base: PptxBase) {
+  const read = (of: Pick<PptxBase, 'snapshot' | 'source'>) =>
+    [...framesIn(opened, of)].flatMap((framed) => {
+      const held = heldBook(opened, framed)
+      return held?.book.path ? [[framed.el.id, held] as const] : []
+    })
+  const before = new Map(read(base))
+  return (saved: Pick<PptxBase, 'snapshot' | 'source'>) => {
+    const first = new Map(base.source.firstBooks)
+    for (const [id, { book, data }] of read(saved)) {
+      const was = before.get(id)
+      if (was?.data === data) continue
+      const own = first.get(id) ?? was?.book
+      if (!own) continue
+      first.set(id, own)
+      const bytes = firstChartBook(own, book)
+      if (bytes) opened.archive.entries.set(book.path!, bytes)
+    }
+    if (first.size) saved.source.firstBooks = first
+  }
 }
 
 /** The workbooks of the charts in `base`, read before the save changes anything in `opened`, and

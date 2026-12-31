@@ -357,6 +357,17 @@ function rebind(
   return { xml: withSeries(made.xml, texts), bytes }
 }
 
+/**
+ * The workbook `first` with the data of the chart `now`, whose own came from it in earlier saves: a
+ * formula those wrote a value over is there again where the value is the first one again. Undefined
+ * when the data do not go into the cells the chart names.
+ */
+export function firstChartBook(first: ChartBook, now: ChartBook): Uint8Array | undefined {
+  const next = first.type === now.type ? rebind(first, now, false) : undefined
+  const refs = (xml: string) => (xml.match(/<cx?:f\b[^>]*>[^<]*/g) ?? []).join()
+  return next && refs(next.xml) === refs(now.xml) ? (next.bytes ?? first.bytes) : undefined
+}
+
 const around = (places: Place[], sheet: string): Area => {
   const on = places.filter((p) => p.sheet === sheet)
   const [cs, rs] = [on.map((p) => p.c), on.map((p) => p.r)]

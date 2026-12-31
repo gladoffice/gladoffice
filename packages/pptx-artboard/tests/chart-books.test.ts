@@ -574,3 +574,48 @@ it('moving a ChartEx picture keeps its chart part', async () => {
   const saved = await savePptxOnto(doc, base)
   expect(strFromU8(unzipSync(saved.bytes)[part]!)).toBe(original)
 })
+
+it('a value put back after a save has its formula again, whatever else of the chart changed', async () => {
+  const sheet = 'xl/worksheets/sheet1.xml'
+  const zip = unzipSync(await deck())
+  for (const path of Object.keys(zip).filter((p) => p.endsWith('.xlsx'))) {
+    const book = unzipSync(zip[path]!)
+    book[sheet] = strToU8(
+      strFromU8(book[sheet]!).replace(
+        /<c r="(B[23])"([^>]*)><v>/g,
+        (_all, cell: string, rest: string) => `<c r="${cell}"${rest}><f>${cell}0*2</f><v>`,
+      ),
+    )
+    zip[path] = zipSync(book)
+  }
+  let { doc, base } = await open(zipSync(zip))
+  /** the cells B2 and B3 of each chart's workbook after a save: a formula or a value */
+  const saved = async (change: (chart: ChartElement['chart']) => void) => {
+    doc = structuredClone(doc)
+    change(chartsIn(doc.pages[0]!.elements)[0]!.chart)
+    const { bytes, source } = await savePptxOnto(structuredClone(doc), base)
+    base = { bytes, source, snapshot: structuredClone(doc) }
+    return Object.entries(unzipSync(bytes))
+      .filter(([path]) => path.endsWith('.xlsx'))
+      .map(([, book]) =>
+        [
+          ...strFromU8(unzipSync(book)[sheet]!).matchAll(
+            /<c r="B[23]"[^>]*>(?:<f>([^<]*)<\/f>)?(?:<v>([^<]*))?/g,
+          ),
+        ]
+          .map(([, formula, value]) => formula ?? value)
+          .join(),
+      )
+      .sort()
+  }
+  const whole = 'B20*2,B30*2'
+  const put = (at: number, value: number) => (chart: ChartElement['chart']) => {
+    chart.series[0]!.values[at] = value
+  }
+  expect(await saved(put(0, 9))).toEqual(['9,B30*2', whole, whole])
+  expect(await saved(put(1, 8))).toEqual(['9,8', whole, whole])
+  expect(await saved((chart) => (chart.title = 'Later'))).toEqual(['9,8', whole, whole])
+  expect(await saved(put(1, 5))).toEqual(['9,B30*2', whole, whole])
+  expect(await saved(put(0, 1))).toEqual([whole, whole, whole])
+  expect((await chartsOf(base.bytes)).flat().join()).toContain('Later')
+})

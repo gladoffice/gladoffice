@@ -8,6 +8,7 @@ import type {
   MasterPage,
 } from '@gladoffice/artboard/model'
 import {
+  type ChartBook,
   elementSpid,
   type LinkTarget,
   type SlideBundle,
@@ -64,6 +65,9 @@ export interface PptxSource {
     }
   >
   cachedCharts?: Set<string>
+  /** by element id, the charts whose data a save changed, as they were before the first such save:
+   * a value put back has its formula in the workbook again */
+  firstBooks?: Map<string, ChartBook>
   /** master pages by id: the master or layout part, and the shape ids there of each element and
    * of the children of its groups */
   masters?: Record<

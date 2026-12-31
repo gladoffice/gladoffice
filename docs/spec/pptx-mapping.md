@@ -876,6 +876,12 @@ refused, with the id of each`).
     next to the others when those are empty; the cells of removed ones are emptied; the table
     around the data follows. The stored results of the workbook's formulas are removed, and
     Excel works them out when it opens; a text no cell shows any more goes too.
+  - In the app, a value put back after a save (Undo, or typed again) has its formula back: each save
+    that changes a chart's data puts them into the workbook the chart had before the first such save of
+    the session (`firstChartBook`, `keepFirstBooks`), so only cells that differ from it hold values.
+    A deck closed and opened again starts from the file as it is then. Acceptance: `a value put
+back after a save has its formula again, whatever else of the chart changed`
+    (`packages/pptx-artboard/tests/chart-books.test.ts`).
   - Otherwise (an `.xls` or `.xlsb`, a linked file, a shared or array formula or other content in
     the way) a new `.xlsx` with only the chart's values replaces it. The app's notice counts
     it (Lossy on export), and `setChart` answers with a `warning`.
