@@ -118,8 +118,6 @@ export default {
   tookTheirs: 'Hiện đã là bản trên GitHub.',
   keptDraft: 'Bản nháp của bạn được giữ trên thiết bị này.',
   no: 'Không',
-  noConfig:
-    'Kho lưu trữ này không cho biết nội dung của nó là gì. Hãy xuất bản lại trang web từ GladOffice dưới dạng dự án Astro.',
   badConfig: '.pages.yml có lỗi: {reason}',
   configProblems: 'Một số phần của .pages.yml không đọc được và đã bị bỏ qua:',
   failedName: 'Nhập kho lưu trữ theo dạng owner/name.',

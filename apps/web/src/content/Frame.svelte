@@ -17,6 +17,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ChevronDown, ExternalLink, FileText, Images, Newspaper } from 'lucide'
   import type { Snippet } from 'svelte'
+  import '../i18n/en-late'
   import { t as shellText } from '../i18n/runtime.svelte'
   import { t } from './strings'
 

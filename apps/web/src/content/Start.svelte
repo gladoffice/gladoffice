@@ -284,7 +284,7 @@
         {:else if found}
           <div class="body">
             {@render problem()}
-            <ul class="sites" data-content-found>
+            <ul class="sites" data-content-repositories>
               {#each found as repository (repository)}
                 <li>
                   <a href={addressOf({ repository })} onclick={() => again(repository)}

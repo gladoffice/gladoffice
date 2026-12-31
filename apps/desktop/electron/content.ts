@@ -6,6 +6,7 @@ import { repositoriesOf } from '@gladoffice/cloud-storage/github-repo'
 import type { SignInKeeper } from '@gladoffice/cloud-storage/sign-in'
 import { failureOf, PublishError } from '@gladoffice/cloud-storage/site'
 import { isBranchName, isRepository } from '@gladoffice/platform/github-place'
+import { CONFIG_FILE } from '@gladoffice/site-content/config'
 import type {
   ContentFailure,
   OpenedContent,
@@ -137,8 +138,10 @@ export class ContentEditor {
     const store = this.store(id)
     let at = 0
     const changes = sent.map(({ path, base, size }) => {
-      // content never lies in a hidden folder; a workflow does, and it would run
-      if (path.split('/').some((part) => !part || part.startsWith('.')))
+      // content never lies in a hidden folder; a workflow does, and it would run. A website that has no
+      // .pages.yml gets one; without a base the store writes over none that is there
+      const config = path === CONFIG_FILE && base === null && size !== null
+      if (!config && path.split('/').some((part) => !part || part.startsWith('.')))
         throw new Error('Refused: not a file of a website.')
       const content = size === null ? undefined : body.subarray(at, (at += size))
       return { path, base: base ?? undefined, content }

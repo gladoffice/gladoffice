@@ -118,8 +118,6 @@ export default {
   tookTheirs: 'GitHubの版に置き換わりました。',
   keptDraft: '下書きはこのデバイスに残っています。',
   no: 'いいえ',
-  noConfig:
-    'このリポジトリには、コンテンツの内容が指定されていません。GladOfficeからウェブサイトをAstroプロジェクトとしてもう一度公開してください。',
   badConfig: '.pages.ymlに誤りがあります：{reason}',
   configProblems: '.pages.ymlの一部は読み込めないため、除外されています：',
   failedName: 'リポジトリはowner/nameの形式で入力してください。',

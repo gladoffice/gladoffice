@@ -481,7 +481,8 @@ writes WebM and MP4 with Mediabunny and GIFs with gifenc (both above).
 Code & Text (`apps/code`) converts between JSON, YAML, TOML, XML and CSV on Save As. YAML is
 read and written with yaml 2.9.1 (https://github.com/eemeli/yaml, ISC, Copyright Eemeli Aro)
 and TOML with smol-toml 1.9.1 (https://github.com/squirrelchat/smol-toml, BSD-3-Clause,
-Copyright (c) Squirrel Chat et al.), both loaded only when such a conversion runs.
+Copyright (c) Squirrel Chat et al.), both loaded only when such a conversion runs. The content
+manager for websites (`packages/site-content`) reads front matter with the same two.
 
 ### Picture formats
 

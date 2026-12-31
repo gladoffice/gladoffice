@@ -119,8 +119,6 @@ export default {
   tookTheirs: 'La version de GitHub est maintenant affichée.',
   keptDraft: 'Votre brouillon est conservé sur cet appareil.',
   no: 'Non',
-  noConfig:
-    'Ce dépôt n’indique pas quel est son contenu. Publiez à nouveau le site web depuis GladOffice en tant que projet Astro.',
   badConfig: '.pages.yml contient une erreur : {reason}',
   configProblems: 'Certaines parties de .pages.yml sont illisibles et sont ignorées :',
   failedName: 'Écrivez le dépôt sous la forme owner/name.',

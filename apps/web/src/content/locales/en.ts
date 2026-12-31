@@ -117,8 +117,6 @@ export const en = {
   tookTheirs: 'The version on GitHub is here now.',
   keptDraft: 'Your draft is kept on this device.',
   no: 'No',
-  noConfig:
-    'This repository does not say what its content is. Publish the website again from GladOffice as an Astro project.',
   badConfig: '.pages.yml has a mistake: {reason}',
   configProblems: 'Some parts of .pages.yml could not be read and are left out:',
   failedName: 'Write the repository as owner/name.',
@@ -137,6 +135,23 @@ export const en = {
 
 /** not translated yet: in every language they are shown in English */
 export const added = {
+  // a website without .pages.yml
+  foundTitle: 'We found these articles',
+  foundCount: '{count, plural, one {# article} other {# articles}}',
+  foundData: 'Data file',
+  foundName: 'Name',
+  foundDetails: 'Details',
+  foundFolder: 'Folder:',
+  foundLeft: 'Stays as it is:',
+  foundSkipped: 'These cannot be edited here:',
+  foundFormat: 'not Markdown',
+  foundUnreadable: 'their first lines cannot be read',
+  foundNote:
+    'Your choice is saved with the website, in a file named .pages.yml. Nothing else changes.',
+  foundUse: 'Use these',
+  foundNone: 'No articles were found.',
+  foundNoneNote:
+    'GladOffice looks for folders with two or more Markdown files that begin with a title or other details.',
   // the start
   allSites: 'All websites',
   yourSites: 'Your websites',

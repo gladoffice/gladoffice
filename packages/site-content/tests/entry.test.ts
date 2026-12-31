@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
 import { readConfig, contentsOf, type SingleFile } from '../src/config'
-import { newValues, readEntry, withoutEmpty, writeEntry, type Data } from '../src/entry'
+import { DataError, newValues, readEntry, withoutEmpty, writeEntry, type Data } from '../src/entry'
 import { editData, readData } from '../src/yaml-edit'
 
 const shape = (fields: string, path = 'a.md') =>
@@ -44,6 +44,41 @@ it('an entry that was not changed is the same bytes', () => {
     '---\n---\n',
   ])
     expect(writeEntry(text, readEntry(text, POST), POST)).toBe(text)
+})
+
+it('the file says how its front matter is written', () => {
+  const toml = '+++\ntitle = "One"\ndate = 2026-12-31\n\n[seo]\nsince = 2026-01-01\n+++\n\nText.\n'
+  expect(readEntry(toml, POST)).toEqual({
+    title: 'One',
+    date: '2026-12-31',
+    seo: { since: '2026-01-01' },
+    body: 'Text.\n',
+  })
+  // a line that would end the front matter
+  const summary = 'Before\n+++\nAfter'
+  expect(readEntry(change(toml, { summary }), POST)).toMatchObject({ summary, body: 'Text.\n' })
+  for (const text of [toml, toml.replace(/\n/g, '\r\n'), `\ufeff${toml}`, '+++\n+++\n'])
+    expect(writeEntry(text, readEntry(text, POST), POST)).toBe(text)
+  expect(change(toml, { title: 'Two', tags: ['a'] })).toBe(
+    toml.replace('One', 'Two').replace('12-31\n', '12-31\ntags = ["a"]\n'),
+  )
+  expect(change(toml, { body: 'New.\n' })).toBe(toml.replace('Text', 'New'))
+  // the configuration counts for what has none yet
+  const own = { ...POST, format: 'toml-front-matter' as const }
+  expect(writeEntry('', { body: 'Hi.\n', date: '2026-12-31', title: 'A' }, own)).toBe(
+    '+++\ntitle = "A"\ndate = 2026-12-31\n+++\n\nHi.\n',
+  )
+  expect(change(FILE, { title: 'x' }, own)).toMatch(/^---\n/)
+})
+
+it('front matter this app does not write is refused', () => {
+  for (const text of [
+    '---js\nconst a = 1\n---\nText',
+    '---json\n{}\n---\n',
+    '{\n  "title": "a"\n}\nText',
+  ])
+    expect(() => readEntry(text, POST), text).toThrow(DataError)
+  expect(readEntry('{ braces } alone', POST)).toEqual({ body: '{ braces } alone' })
 })
 
 it('a changed value changes its own text alone', () => {

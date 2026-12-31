@@ -47,7 +47,7 @@ it('the address says the website, the collection, the entry and its draft', () =
 it('a website is chosen after a token was given, or written, and lists its entries', async () => {
   site = harness()
   await signIn()
-  const choice = await find('[data-content-found] a')
+  const choice = await find('[data-content-repositories] a')
   expect(choice.getAttribute('href')).toBe('#/content?repository=ada%2Fbakery')
   type(await find('[data-content-repository]'), 'nonsense')
   const written = document.querySelector('[data-content-repository]')!.closest('form')!
@@ -149,7 +149,7 @@ it('a website that was opened is the first thing next time', async () => {
   expect(document.querySelector('[data-publish-token]')).toBeNull()
   // the token that is kept skips to the choice
   ;(await find('[data-content-add]')).click()
-  await find('[data-content-found]')
+  await find('[data-content-repositories]')
 })
 
 it('new articles that no file has yet stand first, each with its own draft', async () => {
@@ -246,20 +246,68 @@ it('covers are read four at a time and once', async () => {
   expect(all).toBe(read)
 })
 
-it('a wrong token and a repository without .pages.yml are said', async () => {
-  site = harness({ 'a.md': 'A' })
+it('a wrong token is said', async () => {
+  site = harness()
   site.go('#/content?repository=ada/bakery')
   type(await find('[data-publish-token]'), 'wrong')
   document.querySelector<HTMLButtonElement>('[data-content-connect]')!.click()
   expect((await find('[data-content-failure]')).textContent).toContain('did not accept')
+})
+
+it('a website without .pages.yml shows what was found, and the choice is one commit', async () => {
+  const { '.pages.yml': _, 'about.json': about, ...posts } = POSTS
+  site = harness({
+    ...posts,
+    '_data/about.json': about!,
+    'notes/a.md': '---\ntitle: A\n---\n',
+    'notes/b.md': '---\ntitle: B\n---\n',
+  })
+  site.go('#/content?repository=ada/bakery')
   await signIn()
-  await vi.waitFor(() =>
-    expect(document.querySelector('[data-content-failure]')?.textContent).toContain(
-      'Astro project',
-    ),
-  )
-  await find('[data-content-found]')
-  expect(document.querySelector('[data-content-failure]')).not.toBeNull()
+  const found = await find('[data-content-found]')
+  expect(found.querySelector('h1')!.textContent).toBe('We found these articles')
+  const boxes = [...found.querySelectorAll<HTMLInputElement>('[type="checkbox"]')]
+  expect(
+    boxes.map((box) => [box.ariaLabel ?? box.getAttribute('aria-label'), box.checked]),
+  ).toEqual([
+    ['Posts', true],
+    ['Notes', true],
+    ['About', false],
+  ])
+  expect(found.textContent).toContain('2 articles')
+  expect(found.querySelector('details')!.textContent).toContain('title: string')
+  const commits = site.github.commits.size
+  boxes[1]!.click()
+  type(await find('[data-content-found-item="posts"] [type="text"]'), 'Diary')
+  ;(await find('[data-content-use]')).click()
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+  expect(site.github.commits.size).toBe(commits + 1)
+  const file = site.github.files()['.pages.yml']!
+  expect(file).toContain('label: Diary')
+  expect(file).not.toContain('path: notes')
+  expect(document.querySelector('nav [aria-current]')!.textContent).toBe('Diary')
+})
+
+it('a .pages.yml another person made meanwhile is opened, not written over', async () => {
+  const { '.pages.yml': config, ...rest } = POSTS
+  site = harness(rest)
+  site.go('#/content?repository=ada/bakery')
+  await signIn()
+  const button = await find('[data-content-use]')
+  site.github.push({ '.pages.yml': config! })
+  button.click()
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+  expect(site.github.files()['.pages.yml']).toBe(config)
+})
+
+it('a website without articles says what is looked for', async () => {
+  site = harness({ 'a.md': 'A' })
+  site.go('#/content?repository=ada/bakery')
+  await signIn()
+  const found = await find('[data-content-found]')
+  expect(found.textContent).toContain('No articles were found.')
+  expect(found.textContent).toContain('Markdown')
+  expect(found.querySelector('button')).toBeNull()
 })
 
 it('a pasted token is tried at once', async () => {

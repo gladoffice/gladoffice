@@ -118,8 +118,6 @@ export default {
   tookTheirs: 'ตอนนี้เป็นฉบับบน GitHub แล้ว',
   keptDraft: 'ฉบับร่างของคุณเก็บไว้บนอุปกรณ์นี้',
   no: 'ไม่ใช่',
-  noConfig:
-    'รีโพซิทอรีนี้ไม่ได้ระบุว่าเนื้อหาคืออะไร เผยแพร่เว็บไซต์อีกครั้งจาก GladOffice เป็นโปรเจกต์ Astro',
   badConfig: '.pages.yml มีข้อผิดพลาด: {reason}',
   configProblems: 'บางส่วนของ .pages.yml อ่านไม่ได้และถูกข้ามไป:',
   failedName: 'เขียนรีโพซิทอรีในรูปแบบ owner/name',

@@ -159,6 +159,19 @@ it('a conflict reaches the page with the text that is there', async () => {
   expect(github.files()['posts/a.md']).toBe('Mine')
 })
 
+it('a new .pages.yml is saved, and one that is there is never written over', async () => {
+  const { github, open } = setup()
+  const content = await contentOf(await open(GITHUB_TOKEN))
+  const change = { path: '.pages.yml', content: 'content: []\n' }
+  await expect(content.save([change], 'x')).rejects.toBeInstanceOf(ContentConflict)
+  const base = content.shaOf('.pages.yml')
+  await expect(content.save([{ ...change, base }], 'x')).rejects.toThrow('Refused')
+  expect(github.files()['.pages.yml']).toBe(FILES['.pages.yml'])
+  github.push({ '.pages.yml': null })
+  await content.save([change], 'x')
+  expect(github.files()['.pages.yml']).toBe(change.content)
+})
+
 it('what the page may not ask is refused, and offline nothing leaves', async () => {
   const { github, state, confirm, invoke, open } = setup()
   await expect(open()).rejects.toMatchObject({ reason: 'token' })
@@ -169,8 +182,9 @@ it('what the page may not ask is refused, and offline nothing leaves', async () 
   })) as { id: number }
   const save = (path: string, size: number | null, body = new Uint8Array(1)) =>
     invoke('content_save', { id, message: 'x', changes: [{ path, base: null, size }] }, body)
-  for (const path of ['.github/workflows/x.yml', 'a/../b', 'a//b', '.pages.yml'])
+  for (const path of ['.github/workflows/x.yml', 'a/../b', 'a//b', '.pages.yml/a'])
     await expect(save(path, 1), path).rejects.toThrow('Refused')
+  await expect(save('.pages.yml', null, new Uint8Array())).rejects.toThrow('Refused')
   await expect(save('a.md', 2)).rejects.toThrow('Refused')
   await expect(save('a.md', null)).rejects.toThrow('Refused')
   await expect(invoke('content_texts', { id, shas: ['") { id } } mutation { x'] })).rejects.toThrow(
