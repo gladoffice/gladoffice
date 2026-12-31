@@ -40,7 +40,7 @@
           "text": "Zachowuje wiersz z kilkoma czasami jako jeden wiersz w pliku, dopóki nie edytujesz żadnego z jego napisów."
         },
         {
-          "text": "Łączy z piosenką, więc możesz ustawiać początek każdego wiersza klawiszem `[` w trakcie odtwarzania."
+          "text": "Pozwala połączyć piosenkę z napisami, więc możesz ustawiać początek każdego wiersza klawiszem `[` w trakcie odtwarzania."
         },
         {
           "text": "Ostrzega, gdy coś dodanego nie mieści się w LRC, np. podział wiersza w napisie lub dwa nakładające się wiersze."

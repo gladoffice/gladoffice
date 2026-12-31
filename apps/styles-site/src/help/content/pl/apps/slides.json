@@ -42,7 +42,7 @@
     {
       "glyph": "sparkles",
       "title": "Animacje, przejścia i Przekształcanie",
-      "text": "Dodawaj animacje wejścia, wyróżnienia, wyjścia i ścieżki ruchu, przejścia stron oraz Przekształcanie, które przenosi pasujące obiekty z jednego slajdu na następny. Włącz **Oś czasu** w panelu Animuj, aby zamiast tego zsynchronizować slajd z zegarem: pokaż gra do każdego punktu pauzy i czeka tam na twoje kliknięcie."
+      "text": "Dodawaj animacje wejścia, wyróżnienia, wyjścia i ścieżki ruchu, przejścia stron oraz Przekształcanie, które przenosi pasujące obiekty z jednego slajdu na następny. Włącz **Oś czasu** w panelu Animuj, aby zamiast tego zsynchronizować slajd z zegarem: pokaz odtwarza się do każdego punktu pauzy i czeka tam na twoje kliknięcie."
     },
     {
       "glyph": "table",
@@ -97,7 +97,7 @@
     {
       "glyph": "monitor-smartphone",
       "title": "Telefon jako pilot",
-      "text": "W aplikacji komputerowej **Telefon jako pilot** w widoku prezentera pokazuje kod QR. Telefon w tej samej sieci zmienia wtedy slajdy, pokazuje slajd i twoje notatki oraz wskazuje palcem jak laserem. Połączenie nie jest szyfrowane: każdy, kto może obserwować sieć, zobaczy slajdy i notatki, więc korzystaj tylko z zaufanej sieci."
+      "text": "W aplikacji komputerowej **Telefon jako pilot** w widoku prezentera pokazuje kod QR. Telefon w tej samej sieci przełącza wtedy slajdy, pokazuje slajd i twoje notatki oraz wskazuje palcem jak laserem. Połączenie nie jest szyfrowane: każdy, kto może obserwować sieć, zobaczy slajdy i notatki, więc korzystaj tylko z zaufanej sieci."
     },
     {
       "glyph": "file-check",

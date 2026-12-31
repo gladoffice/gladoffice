@@ -106,7 +106,7 @@
     {
       "h2": "Zapisywanie i eksportowanie",
       "paragraphs": [
-        "**Do Worda** i **Do PowerPointa** najpierw rozpoznają tekst na tymczasowej kopii każdej strony, która ma obraz, ale nie ma tekstu, w języku interfejsu i po angielsku, w 300 dpi. Strona, która jest tylko zdjęciem, pozostaje obrazem. W nowym pliku rozpoznane słowa zastępują obrazy i rysunki z tej strony. Oryginalny PDF nie zmienia się. **Do Excela** zachowuje zeskanowane strony bez zmian.",
+        "**Do Word** i **Do PowerPoint** najpierw rozpoznają tekst na tymczasowej kopii każdej strony, która ma obraz, ale nie ma tekstu, w języku interfejsu i po angielsku, w 300 dpi. Strona, która jest tylko zdjęciem, pozostaje obrazem. W nowym pliku rozpoznane słowa zastępują obrazy i rysunki z tej strony. Oryginalny PDF nie zmienia się. **Do Excel** zachowuje zeskanowane strony bez zmian.",
         "Konwerter nie ma dostępu do czcionek zainstalowanych na urządzeniu. W nowym pliku wpisuje nazwy popularnych czcionek Windows i Mac, więc wiersze mogą się łamać w innych miejscach."
       ]
     },

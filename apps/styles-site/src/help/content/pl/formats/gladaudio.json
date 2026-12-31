@@ -26,7 +26,7 @@
     {
       "h2": "Co jest w środku",
       "paragraphs": [
-        "Klip to fragment dźwięku: który plik, od którego miejsca, jak długi i gdzie leży na osi czasu. Cięcie, przesuwanie i wyciszanie zmieniają te liczby, więc nagranie nigdy nie jest kodowane ponownie i pozostaje plikiem, który zaimportowano.",
+        "Klip to fragment dźwięku: który plik, od którego miejsca, jak długi i gdzie leży na osi czasu. Cięcie, przesuwanie oraz narastanie i zanikanie dźwięku zmieniają te liczby, więc nagranie nigdy nie jest kodowane ponownie i pozostaje plikiem, który zaimportowano.",
         "Projekt może też zawierać utwory `.gladmusic` i syntezowane dźwięki `.gladsound`, renderowane przy otwarciu, oraz krzywe głośności i panoramy ścieżki."
       ]
     },

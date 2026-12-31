@@ -79,7 +79,7 @@
     },
     {
       "q": "Czy czcionki będą wyglądać poprawnie?",
-      "a": "Dla popularnych czcionek Microsoft GladOffice używa bezpłatnych odpowiedników o tych samych szerokościach liter, np. Carlito dla Calibri, więc wiersze i strony łamią się w tych samych miejscach. Czcionkę bez kopii zastępuje podobna, a aplikacja wymienia ją i pyta, zanim zapisze PDF. W Chrome i Edge możesz pozwolić GladOffice używać czcionek z komputera."
+      "a": "Dla popularnych czcionek Microsoft GladOffice używa bezpłatnych odpowiedników o tych samych szerokościach liter, np. Carlito dla Calibri, więc wiersze i strony łamią się w tych samych miejscach. Czcionkę, której kopii nie ma, zastępuje podobna, a aplikacja wymienia ją i pyta, zanim zapisze PDF. W Chrome i Edge możesz pozwolić GladOffice używać czcionek z komputera."
     }
   ],
   "related": [

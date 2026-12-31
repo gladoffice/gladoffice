@@ -67,7 +67,7 @@
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
         "Zapisywanie zmienia tylko edytowane napisy. Style, notatki, ustawienia napisów i osadzone czcionki zostają w pliku bez zmian, w jego własnym kodowaniu, a plik, którego nie edytowano, jest zapisywany bajt w bajt.",
-        "Gdy przy zapisie coś by przepadło, aplikacja mówi co i przechodzi do polecenia Zapisz jako, więc otwarty plik nie zostanie niespodziewanie zastąpiony. Plik w innym formacie jest zapisywany w UTF-8."
+        "Gdy przy zapisie coś by przepadło, aplikacja mówi, co by przepadło, i przechodzi do polecenia Zapisz jako, więc otwarty plik nie zostanie niespodziewanie zastąpiony. Plik w innym formacie jest zapisywany w UTF-8."
       ]
     },
     {

@@ -33,7 +33,7 @@
     {
       "h2": "Zmienianie i używanie",
       "paragraphs": [
-        "Aplikacja Audio pokazuje warstwy w panelu **Warstwy dźwięku**, gdzie zmieniasz wartość i słyszysz wynik. Gdy dodasz kolejny klip, etykietę lub wyciszenie, plik nie może już ich pomieścić i Zapisz jako proponuje zamiast tego projekt lub plik dźwiękowy.",
+        "Aplikacja Audio pokazuje warstwy w panelu **Warstwy dźwięku**, gdzie zmieniasz wartość i słyszysz wynik. Gdy dodasz kolejny klip, etykietę lub efekt narastania czy zanikania, plik nie może już ich pomieścić i Zapisz jako proponuje zamiast tego projekt lub plik dźwiękowy.",
         "W prezentacji polecenie **Z pliku .gladsound…** na końcu menu Dźwięk nadaje ten dźwięk slajdowi lub animacji."
       ]
     }

@@ -106,7 +106,7 @@
           "text": "Lista obejmuje Codex (przez adapter ACP, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode i Kimi Code. Opcja **Własny agent** przyjmuje polecenie uruchamiające innego agenta obsługującego ACP. Gdy nie uda się znaleźć agenta, ustawienia AI pokazują polecenia do jego instalacji i logowania, każde z przyciskiem **Kopiuj**."
         },
         {
-          "text": "W wersji internetowej agent lokalny wymaga rozszerzenia przeglądarki GladOffice i modułu połączenia. Aplikacja komputerowa potrzebuje tylko modułu połączenia. W ustawieniach AI znajdziesz polecenie do jego skonfigurowania: `npx gladoffice setup`. Aplikacja mobilna nie obsługuje lokalnych agentów."
+          "text": "W wersji internetowej agent lokalny wymaga rozszerzenia przeglądarki GladOffice i konektora. Aplikacja komputerowa potrzebuje tylko konektora. W ustawieniach AI znajdziesz polecenie do jego skonfigurowania: `npx gladoffice setup`. Aplikacja mobilna nie obsługuje lokalnych agentów."
         },
         {
           "text": "Sprawdź pisownię, Przetłumacz slajd, Przetłumacz dokument i Wygeneruj obraz łączą się bezpośrednio z dostawcą, więc są ukryte, gdy rolę dostawcy pełni agent lokalny."
@@ -126,7 +126,7 @@
           "text": "W oknie zobaczysz polecenie. Możesz je zmienić i skopiować ponownie przyciskiem **Kopiuj ponownie**. Okno zamyka się po 5 sekundach, jeśli nie najedziesz na nie kursorem ani nie zaczniesz w nim pisać. Jeśli kopiowanie się nie powiedzie, zobaczysz komunikat, a okno pozostanie otwarte."
         },
         {
-          "text": "Twoje narzędzie AI wymaga modułu połączenia GladOffice skonfigurowanego poleceniem `npx gladoffice setup`. Karta GladOffice musi pozostać otwarta. Jeśli narzędzie nie może się z nią połączyć, polecenie prosi je, aby wyjaśniło ci, jak nawiązać połączenie. Tak jak w przypadku agenta lokalnego, polecenia łączące się bezpośrednio z dostawcą, takie jak Sprawdź pisownię i Generuj kod semantyczny, są ukryte. Aplikacja mobilna nie udostępnia tego dostawcy."
+          "text": "Twoje narzędzie AI wymaga konektora GladOffice skonfigurowanego poleceniem `npx gladoffice setup`. Karta GladOffice musi pozostać otwarta. Jeśli narzędzie nie może się z nią połączyć, polecenie prosi je, aby wyjaśniło ci, jak nawiązać połączenie. Tak jak w przypadku agenta lokalnego, polecenia łączące się bezpośrednio z dostawcą, takie jak Sprawdź pisownię i Generuj kod semantyczny, są ukryte. Aplikacja mobilna nie udostępnia tego dostawcy."
         }
       ]
     },

@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabele, obrazy, kształty i równania",
-      "text": "Na karcie **Wstawianie** dodasz tabele, obrazy, wykresy, diagramy SmartArt, mapy myśli, schematy blokowe, kształty, WordArt, pola tekstowe, inicjały, strony tytułowe, symbole, linki, zakładki, odsyłacze oraz rysunki lub ikony z biblioteki **Zasoby SVG**. Równania wpisuje się w LaTeX. Jeśli urządzenie ma czcionkę Cambria Math, równania są wyświetlane w niej. W przeciwnym razie używana jest czcionka matematyczna STIX Two Math udostępniana przez GladOffice. **Konspekt…** mapy myśli lub schematu blokowego przyjmuje tekst Mermaid, a **Kopiuj jako Mermaid** w tym samym miejscu daje diagram w tej postaci."
+      "text": "Na karcie **Wstawianie** dodasz tabele, obrazy, wykresy, diagramy SmartArt, mapy myśli, schematy blokowe, kształty, WordArt, pola tekstowe, inicjały, strony tytułowe, symbole, linki, zakładki, odsyłacze oraz rysunki lub ikony z **Biblioteki zasobów SVG**. Równania wpisuje się w LaTeX. Jeśli urządzenie ma czcionkę Cambria Math, równania są wyświetlane w niej. W przeciwnym razie używana jest czcionka matematyczna STIX Two Math udostępniana przez GladOffice. **Konspekt…** mapy myśli lub schematu blokowego przyjmuje tekst Mermaid, a **Kopiuj jako Mermaid** w tym samym miejscu daje diagram w tej postaci."
     },
     {
       "glyph": "image-minus",
