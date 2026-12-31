@@ -9,7 +9,7 @@
       "h2": "Crea o apri un documento",
       "list": [
         {
-          "text": "Ogni scheda della Home crea un documento nell’app corrispondente. Un indirizzo come `gladoffice.com/new/doc` fa lo stesso da un segnalibro o da un link. `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` e `music` funzionano allo stesso modo."
+          "text": "Ogni scheda della Home crea un documento nell’app corrispondente. Un indirizzo come `gladoffice.com/new/doc` fa lo stesso da un segnalibro o da un link: `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio` e `subtitles` funzionano allo stesso modo."
         },
         {
           "text": "Nell’indirizzo puoi usare anche i nomi dei formati. `/new/docx`, `/new/xlsx` e `/new/pptx` creano un documento e propongono il formato corrispondente al primo salvataggio. `/new/md` crea un file Markdown in Codice e testo."
@@ -21,16 +21,25 @@
           "text": "Ctrl+K (⌘K) apre **Comandi**: puoi creare un documento di qualsiasi tipo, usare Converti in serie, aprire, salvare, cambiare scheda, tema o lingua. Nelle app Documento e Foglio di calcolo, Ctrl+K inserisce un link. In Design apre i comandi di Design."
         },
         {
-          "text": "**Converti in serie**, l’ultima scheda della Home, converte più file in una volta. Puoi scegliere un solo formato per tutti o un formato per ogni tipo."
+          "text": "**Conversione batch**, l’ultima scheda della Home, converte più file in una volta, in un solo formato per tutti o in un formato per ogni tipo. **Usa una ricetta** esegue invece su di essi un tuo elenco di passaggi: riconoscere il testo, comprimere, aggiungere filigrane o ripulire PDF; ridimensionare, aggiungere filigrane, comprimere o ripulire immagini; oppure sostituire testo, comprimere le immagini e rimuovere i dati personali nei file Word, Excel e PowerPoint, e aggiungere filigrane ai file Word. Una ricetta accetta uno di questi tipi di file."
         },
         {
-          "text": "**Altri visualizzatori** sulla Home elenca i dieci visualizzatori e **Hex**, che mostra i byte di qualsiasi file, a prescindere dal tipo (**Apri un file in esadecimale**)."
+          "text": "La filigrana di una ricetta è un testo o il tuo logo. Su PDF e immagini sta in una di nove posizioni o si ripete ovunque, con le dimensioni, l’angolo e l’opacità che imposti. In un file Word sostituisce la filigrana presente. I file Excel e PowerPoint non possono averne una."
+        },
+        {
+          "text": "Per i file Word, Excel e PowerPoint, il passaggio **Trova e sostituisci testo** di una ricetta lascia invariati formule, numeri, campi e indirizzi dei collegamenti, e una nota dice in quanti punti il vecchio testo è rimasto. **Comprimi le immagini nel file** cambia un JPEG o PNG solo se così diventa più piccolo. **Rimuovi proprietà e dati personali** toglie le proprietà, i nomi degli autori e i metadati delle immagini. Qualsiasi modifica invalida una firma digitale, cosa che una nota ti segnala, e un file che richiede una password per aprirsi viene rifiutato."
+        },
+        {
+          "text": "**Altri visualizzatori** sulla Home elenca i dieci visualizzatori e **Hex**, che mostra i byte di qualsiasi file, a prescindere dal tipo, e permette di sovrascriverli (**Apri un file in esadecimale**)."
         },
         {
           "text": "La raccolta dei modelli mostra per primi quelli che probabilmente interessano a più persone. I modelli legati a una ricorrenza risalgono nell’elenco man mano che la data si avvicina: da sei settimane prima per le ricorrenze principali, come Natale, Capodanno cinese, Black Friday o Diwali; da due settimane prima per la maggior parte delle altre date; da una settimana prima per le giornate internazionali e di sensibilizzazione. Le ricorrenze celebrate solo in alcune regioni acquistano meno visibilità altrove, in base alla lingua del browser. L’ordine viene calcolato nel browser. Non viene inviato nulla."
         },
         {
           "text": "Se non inserisci parole di ricerca, le raccolte di immagini, risorse SVG ed effetti sonori mostrano tutto, una categoria alla volta. In ogni categoria vengono prima gli elementi usati dal maggior numero di modelli, poi quelli più recenti. Se cerchi, vengono mostrati prima i risultati più pertinenti."
+        },
+        {
+          "text": "Un altro sito web può passare un file a GladOffice. Una pagina su `gladoffice.com/open` indica allora il sito e il file, e nulla si apre finché non premi **Apri**. Salva rimanda il file modificato a quel sito; tieni aperta quella prima scheda finché non hai finito. Salva con nome conserva invece il file sul tuo dispositivo."
         }
       ]
     },
@@ -75,7 +84,7 @@
           "text": "Puoi nascondere o spostare ogni scheda e sezione della Home. Gli elementi nascosti si trovano nel menu **Nascosti**. Impostazioni › **Ripristina il layout predefinito della Home** riporta la Home alla disposizione del primo accesso."
         },
         {
-          "text": "**Impostazioni**, l’ingranaggio nella barra superiore, contiene opzioni che si applicano subito: **Il tuo nome**, usato nelle tue annotazioni PDF e nei commenti in Design e Presentazione; **Movimento** (come da sistema, completo, ridotto o nessuno); la visibilità del titolo e delle descrizioni delle schede della Home; e, nel browser, se il tasto centrale apre i link in una nuova scheda."
+          "text": "**Impostazioni**, l’ingranaggio nella barra superiore, contiene opzioni che si applicano subito: **Nome visualizzato nei commenti**, l’unico nome usato nelle tue annotazioni PDF e nei commenti in Design e Presentazione; **Regione**, che decide come si scrivono date e numeri e se le nuove pagine sono A4 o Letter; **Animazioni** (come da sistema, complete, ridotte o nessuna); la visibilità del titolo e delle descrizioni delle schede della Home; e, nel browser, se il tasto centrale apre i link in una nuova scheda."
         },
         {
           "text": "In Impostazioni › **Backup**, **Esporta impostazioni** salva in un file le tue scelte, la disposizione della Home, il tema, la lingua e le preferenze di ogni editor. **Importa impostazioni…** le ripristina qui o su un altro dispositivo. Le chiavi del fornitore di IA non vengono mai esportate. Nel browser puoi includere nell’esportazione anche i documenti salvati in quel browser."

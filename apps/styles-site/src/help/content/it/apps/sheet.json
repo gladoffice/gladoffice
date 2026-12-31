@@ -32,7 +32,7 @@
     {
       "glyph": "table",
       "title": "Tabelle e tabelle pivot",
-      "text": "Formatta un intervallo come tabella Excel, crea una tabella pivot o un grafico pivot dalla selezione e filtralo con filtri dati e sequenze temporali."
+      "text": "Formatta un intervallo come tabella Excel, crea una tabella pivot o un grafico pivot dalla selezione e filtralo con filtri dati e sequenze temporali. Aggiorna porta dentro nuove righe e nuovi elementi e ridisegna i grafici pivot; prima di eliminare una colonna usata da una tabella pivot, l’app chiede conferma."
     },
     {
       "glyph": "paintbrush",
@@ -72,17 +72,27 @@
     {
       "glyph": "image-minus",
       "title": "Immagini e rimozione dello sfondo",
-      "text": "Inserisci immagini, icone, caselle di controllo, caselle di testo, collegamenti, equazioni e simboli. Fai clic destro su un’immagine e scegli **Rimuovi sfondo**: **Rimuovi con un clic** individua il soggetto con U²-Net, un modello AI in esecuzione sul dispositivo, oppure **Per colore** cancella un colore a tua scelta. Vengono scaricati una sola volta circa 5 o 7 MB dal sito di GladOffice, poi funziona offline. **Modifica immagine** apre l’immagine nell’[app Immagine](apps/image)."
+      "text": "Inserisci immagini, icone, caselle di controllo, caselle di testo, collegamenti, equazioni e simboli. **Posiziona nella cella** mette un’immagine dentro la cella stessa, **Posiziona sopra le celle** la appoggia sul foglio. Fai clic destro su un’immagine e scegli **Rimuovi sfondo**: **Rimuovi con un clic** individua il soggetto con U²-Net, un modello AI in esecuzione sul dispositivo, oppure **Per colore** cancella un colore a tua scelta. Vengono scaricati una sola volta circa 5 o 7 MB dal sito di GladOffice, poi funziona offline. **Modifica immagine** apre l’immagine nell’[app Immagine](apps/image)."
     },
     {
       "glyph": "sparkles",
       "title": "Assistente AI",
-      "text": "Dopo aver aggiunto la chiave del tuo fornitore di AI, il pulsante AI nella barra superiore apre l’assistente, che offre Controlla con AI e Analizza con AI. Traduci si trova nella scheda Revisione. L’assistente, o un agente collegato tramite MCP o riga di comando, può anche impostare l’intervallo tra le tacche di un asse di un grafico, spostare una serie su un asse secondario o aggiungere una linea di tendenza lineare."
+      "text": "Dopo aver aggiunto la chiave del tuo fornitore di AI, il pulsante AI nella barra superiore apre l’assistente, che offre Controlla con AI e Analizza con AI. Traduci si trova nella scheda Revisione, per la selezione o, con **Traduci documento…**, per l’intera cartella di lavoro. I testi con cui una formula, un filtro o un elenco a discesa fa un confronto restano com’erano e vengono indicati. L’assistente, o un agente collegato tramite MCP o riga di comando, può anche impostare l’intervallo tra le tacche di un asse di un grafico, spostare una serie su un asse secondario o aggiungere una linea di tendenza lineare."
     },
     {
       "glyph": "image-off",
       "title": "Immagini da altri siti",
       "text": "Una formula `IMAGE()` che rimanda a un altro sito mostra un segnaposto. Una cartella di lavoro non induce mai l'app a caricare contenuti da altri siti."
+    },
+    {
+      "glyph": "clapperboard",
+      "title": "Trasforma una tabella in un video di grafico",
+      "text": "Seleziona una tabella con le sue intestazioni e scegli Inserisci › Grafici › **Video del grafico**: una gara a barre, colonne che crescono, una linea che si disegna o un anello. Imposta lo stile, il titolo, la durata e l’orientamento orizzontale o verticale, e il video si apre nell’[app Video](apps/movie), dove puoi modificarlo. Non conserva collegamenti con la cartella di lavoro: quando i numeri cambiano, **Aggiorna un video di grafico precedente…** lo ridisegna e conserva quello che vi avevi aggiunto."
+    },
+    {
+      "glyph": "eye",
+      "title": "Verifica accessibilità",
+      "text": "Revisione › **Verifica accessibilità** trova immagini e grafici senza testo alternativo, fogli ancora chiamati Sheet1, tabelle senza riga di intestazione e celle unite in un’intestazione. Puoi scrivere il testo alternativo nello stesso pannello."
     }
   ],
   "sections": [
@@ -98,13 +108,19 @@
       "h2": "Limiti",
       "list": [
         {
-          "text": "Un `.xlsb` si apre come nuova copia `.xlsx` con soli valori, formule e formati data. L'altra formattazione non viene trasferita."
+          "text": "Un file `.xlsb` si apre come nuova copia `.xlsx` con valori, formule, formati numerici, nomi e fogli nascosti. Caratteri, riempimenti, bordi e grafici non vengono trasferiti."
         },
         {
-          "text": "Se non si può avviare il convertitore di documenti, il file `.xls` o `.ods` si apre come nuova copia `.xlsx`, con i valori e i formati delle date. Un file `.ods` conserva le formule; la maggior parte delle formule `.xls` viene importata come valore."
+          "text": "Se non si può avviare il convertitore di documenti, il file `.xls` o `.ods` si apre come nuova copia `.xlsx`, con valori, formati data, nomi e fogli nascosti. Un file `.ods` conserva le formule; la maggior parte delle formule `.xls` viene importata come valore."
         },
         {
           "text": "Stampa ed Esporta PDF elaborano fino a 50,000 celle alla volta; imposta un'Area di stampa per fogli più grandi."
+        },
+        {
+          "text": "Un file di testo di oltre 250.000 celle salva i valori che hai digitato e le righe e colonne inserite o eliminate. Dopo una formula, un intervallo compilato o celle spostate, salvalo come `.xlsx`."
+        },
+        {
+          "text": "L’inserimento, l’eliminazione o l’ordinamento di righe non si può salvare in un foglio i cui dati superano i 64 MiB decompressi. L’app lo segnala e lascia il file com’era."
         }
       ]
     }

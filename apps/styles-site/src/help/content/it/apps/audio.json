@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Tracce e ducking",
-      "text": "Aggiungi tracce, importa audio in una traccia e imposta volume, muto e solo per ciascuna. Il ducking abbassa le altre tracce mentre suona una traccia vocale, con quantità, attacco e rilascio regolabili."
+      "text": "Aggiungi tracce, importa audio in una traccia e imposta volume, muto e solo per ciascuna. Il ducking abbassa le altre tracce mentre suona una traccia vocale, con quantità, attacco e rilascio regolabili. **Volume e pan nel tempo** apre sotto una traccia una corsia in cui disegni entrambi come curve."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Effetti sonori integrati",
-      "text": "Il pulsante **Effetti sonori** elenca 101 suoni integrati con la relativa durata. Riproduci un suono per ascoltarlo oppure selezionalo per inserirlo come clip al cursore: l’inserimento si annulla in un passaggio. **Libreria di effetti sonori…** apre la libreria completa, con otto categorie e una funzione di ricerca."
+      "text": "Il pulsante **Effetti sonori** elenca 101 suoni integrati con la relativa durata. Riproduci un suono per ascoltarlo oppure selezionalo per inserirlo come clip al cursore: l’inserimento si annulla in un passaggio. **Libreria di suoni…** apre la libreria completa, divisa in otto categorie e con una funzione di ricerca. Un file `.gladsound` contiene un suono sotto forma di ricetta; il pannello **Livelli sonori** modifica tono, rumore e altezza di ogni livello."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Converti tra formati",
       "text": "Apri un file e scegli File › Salva con nome per scriverlo in WAV, FLAC, MP3, M4A o Ogg Opus. Salva con nome crea una copia. La scheda resta associata al file e al formato originali: la volta successiva, Salva scriverà ancora nel formato originale senza perdita di qualità anziché sostituirlo con la copia."
+    },
+    {
+      "glyph": "captions",
+      "title": "Trascrivi il parlato in etichette",
+      "text": "**Modifica › Trascrivi parlato…** scrive ciò che viene detto nella selezione, o nell’intero audio fino a un’ora, come etichette ai rispettivi tempi, in un solo passaggio annullabile. Il modello di riconoscimento vocale funziona sul tuo dispositivo e si scarica una sola volta; Standard è più piccolo, Migliore riconosce di più."
+    },
+    {
+      "glyph": "music",
+      "title": "Un brano come traccia",
+      "text": "Importa un brano `.gladmusic` e viene riprodotto accanto alle tue registrazioni. Fai doppio clic per modificarne le note nell’[app Musica](apps/music); con Salva, il brano viene di nuovo generato qui. Un progetto `.gladaudio` conserva il brano, le registrazioni e tutte le tracce."
     }
   ],
   "sections": [

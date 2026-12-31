@@ -1,0 +1,63 @@
+{
+  "title": "File MSCZ: apri spartiti MuseScore senza MuseScore | GladOffice",
+  "description": "Un .mscz è uno spartito salvato da MuseScore. Scopri cosa contiene, aprilo nel browser, suona e modifica le note e convertilo in MusicXML, MIDI, PDF o MP3.",
+  "h1": "MSCZ",
+  "name": "Spartito MuseScore",
+  "lead": "MSCZ è il formato del programma di notazione MuseScore. Contiene lo spartito scritto con la sua impaginazione, compresso in un solo file.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.mscz`; lo spartito non compresso all’interno è `.mscx`"
+    },
+    {
+      "label": "Creato da",
+      "value": "MuseScore"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Un archivio ZIP con lo spartito in XML"
+    },
+    {
+      "label": "GladOffice legge",
+      "value": "File di MuseScore 3 e 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cosa contiene",
+      "paragraphs": [
+        "L’archivio contiene lo spartito come file `.mscx` in XML, con lo stile della pagina e spesso una piccola immagine di anteprima. Lo spartito elenca parti, pentagrammi e battute e, per ogni battuta, le note di ogni voce."
+      ]
+    },
+    {
+      "h2": "Come GladOffice lo legge",
+      "list": [
+        {
+          "text": "Passano note, voci, gruppi irregolari, legature di valore e di frase, acciaccature, abbellimenti, dinamiche, linee di pedale e di ottava, indicazioni di metronomo, sigle degli accordi, testo cantato, ripetizioni, finali e salti."
+        },
+        {
+          "text": "L’impaginazione no: l’app reimpagina lo spartito. Le linee di glissando e i testi nelle cornici, a parte titolo e autori, vengono omessi ed elencati nel **Rapporto di conversione**."
+        },
+        {
+          "text": "Ciò che è nascosto sulla pagina viene omesso, ma un tempo o una dinamica nascosti si sentono comunque."
+        },
+        {
+          "text": "Un file precedente a MuseScore 3 viene rifiutato. Aprilo in un MuseScore più recente e salvalo di nuovo."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Apre lo spartito come nuovo brano da suonare e modificare ed esporta MusicXML, MIDI, ABC, audio o uno spartito in PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso salvare uno spartito in MSCZ?",
+      "a": "No. GladOffice legge soltanto i file MuseScore. Esporta MusicXML e aprilo in MuseScore."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

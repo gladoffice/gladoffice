@@ -34,18 +34,24 @@
       "text": "Un indice che elenca Titolo 1 e Titolo 2."
     },
     {
-      "text": "La prima immagine come copertina, quando precede tutto il testo."
+      "text": "La prima immagine come copertina, quando precede tutto il testo. Un frontespizio inserito con Inserisci › Frontespizio diventa una pagina a sé."
     },
     {
       "text": "Paragrafi, elenchi, tabelle, enfasi, immagini e collegamenti web."
     },
     {
-      "text": "La lingua del libro, rilevata dal testo; il titolo è il nome del file."
+      "text": "Il titolo, gli autori e la lingua dalle proprietà del documento. Senza titolo il libro prende il nome del file, e senza lingua l’app la rileva dal testo."
+    },
+    {
+      "text": "Note a piè di pagina e note di chiusura, collegate ai loro richiami. Molti e-reader le mostrano sul posto."
+    },
+    {
+      "text": "Le revisioni come se le avessi accettate."
     }
   ],
   "changes": [
     {
-      "text": "Pagine, intestazioni, piè di pagina e numeri di pagina non esistono in un libro a impaginazione adattabile; è il lettore a disporre le pagine."
+      "text": "Pagine, intestazioni, piè di pagina e numeri di pagina non esistono in un libro a impaginazione adattabile; è il lettore a disporre le pagine. Anche commenti e testo nascosto restano fuori, e un avviso dopo l’esportazione elenca ciò che è stato omesso."
     },
     {
       "text": "I collegamenti ad altri file del computer vengono rimossi; restano solo quelli web, email e interni al libro."
@@ -65,14 +71,14 @@
     {
       "h2": "EPUB nella conversione in batch",
       "paragraphs": [
-        "La conversione in batch crea lo stesso tipo di libro da più file Word, con una differenza: per il titolo del libro usa il testo del primo titolo nel documento e, se non ce ne sono, il nome del file. In Impostazioni › EPUB, deseleziona **Sommario** per limitare l’indice ai soli capitoli."
+        "La conversione in batch crea lo stesso libro da più file Word, con una differenza: un documento senza titolo nelle proprietà prende il nome dal suo primo titolo, e dal file solo se non ci sono titoli. In Impostazioni › EPUB, deseleziona **Sommario** per limitare l’indice ai soli capitoli."
       ]
     }
   ],
   "faq": [
     {
       "q": "L'EPUB supera i controlli dei negozi?",
-      "a": "Il modulo di scrittura segue le regole strutturali EPUB: voce `mimetype`, contenitore, metadati del pacchetto, manifest e spine coerenti, navigazione. I negozi possono richiedere altro, come un autore."
+      "a": "Il modulo di scrittura segue le regole strutturali EPUB: voce `mimetype`, contenitore, metadati del pacchetto, manifest e spine coerenti, navigazione. I negozi possono richiedere altro, come un autore: inseriscilo in File › Proprietà del documento prima di esportare."
     }
   ],
   "related": [

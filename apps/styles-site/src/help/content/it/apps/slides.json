@@ -37,22 +37,22 @@
     {
       "glyph": "pen-tool",
       "title": "Penna, laser e schermo vuoto",
-      "text": "Durante la presentazione, disegna su una diapositiva con la penna, indica con il puntatore laser o oscura lo schermo con B o W. Puoi anche provare gli intervalli e creare presentazioni personalizzate."
+      "text": "Durante la presentazione, disegna su una diapositiva con la penna o l’evidenziatore, indica con il puntatore laser o oscura lo schermo con B o W. Alla fine l’app chiede se conservare i tratti sulle diapositive. Puoi anche provare gli intervalli e creare presentazioni personalizzate."
     },
     {
       "glyph": "sparkles",
       "title": "Animazioni, transizioni e Trasformazione",
-      "text": "Aggiungi animazioni di entrata, enfasi, uscita e percorso, transizioni di pagina e Trasformazione, che sposta gli oggetti corrispondenti tra diapositive."
+      "text": "Aggiungi animazioni di entrata, enfasi, uscita e percorso, transizioni di pagina e Trasformazione, che sposta gli oggetti corrispondenti tra diapositive. Attiva **Linea temporale** nel pannello Anima per temporizzare invece una diapositiva su un orologio: la presentazione va fino a ogni punto di pausa e lì aspetta il tuo clic."
     },
     {
       "glyph": "table",
       "title": "Tabelle, grafici, SmartArt ed equazioni",
-      "text": "Inserisci tabelle e grafici, diagrammi SmartArt come Processo di base e Organigramma ed equazioni digitate in LaTeX."
+      "text": "Inserisci tabelle e grafici, diagrammi SmartArt come Processo di base e Organigramma, mappe mentali, diagrammi di flusso ed equazioni digitate in LaTeX. Il pulsante **Crea un’infografica** di una tabella selezionata mette al suo posto un grafico, grandi cifre, una linea del tempo o delle schede, senza AI. Una mappa mentale o un diagramma di flusso può anche nascere da testo Mermaid, incollato nella sua **Struttura…**."
     },
     {
       "glyph": "layout-template",
       "title": "Schema diapositiva e layout",
-      "text": "Il pulsante **Schema diapositiva** nella barra di stato mostra lo schema e i suoi layout al posto delle diapositive. Quando lo chiudi, le diapositive riflettono le modifiche. Salva come modello conserva l’aspetto della presentazione in I miei modelli."
+      "text": "Il pulsante **Schema diapositiva** nella barra di stato mostra lo schema e i suoi layout al posto delle diapositive. Quando lo chiudi, le diapositive riflettono le modifiche. Salva come modello conserva l’aspetto della presentazione in I miei modelli. In una presentazione creata da un modello, il menu **Layout** inizia con **Consigliate**: fino a quattro pagine del modello che hanno spazio per tutto ciò che sta sulla diapositiva, mostrate con i tuoi contenuti."
     },
     {
       "glyph": "film",
@@ -75,6 +75,11 @@
       "text": "Inserisci commenti nelle diapositive e cerca o sostituisci testo in tutta la presentazione. La barra degli strumenti di un’immagine offre **Rimuovi sfondo**, il cui Rimuovi con un clic individua il soggetto con U²-Net, un modello AI che funziona sul tuo dispositivo (circa 5 o 7 MB, scaricati una volta dal sito di GladOffice), e **Modifica immagine**, che apre l’[app Immagine](apps/image) sopra la diapositiva."
     },
     {
+      "glyph": "images",
+      "title": "Diapositive dalle tue foto",
+      "text": "Scegli **Da foto a pagine…** nel pannello Caricamenti e seleziona le tue foto. Diventano diapositive nell’ordine in cui le hai date, ciascuna foto grande quanto ci sta, con dietro i colori ricavati dalle foto. Non viene inviato nulla."
+    },
+    {
       "glyph": "shield-check",
       "title": "Controllare e rimuovere i dati nascosti",
       "text": "**File › Controlla documento…** elenca ciò che il file PowerPoint contiene oltre alle diapositive: autore e altre proprietà, commenti, diapositive nascoste, note del relatore, XML personalizzato e dati di posizione nelle foto. Prima di inviare la presentazione, seleziona gli elementi da eliminare e premi Rimuovi. Una diapositiva nascosta viene eliminata solo se la selezioni."
@@ -83,6 +88,26 @@
       "glyph": "image-off",
       "title": "Le immagini collegate non vengono caricate",
       "text": "L'apertura di una presentazione non carica nulla da altri siti, nemmeno immagini o video solo collegati."
+    },
+    {
+      "glyph": "mic",
+      "title": "Registra il tuo intervento",
+      "text": "Presenta › **Registra…** registra la tua voce mentre presenti, e l’immagine della videocamera se spunti **Videocamera**. La registrazione resta nella presentazione: puoi riprodurla, registrare di nuovo una diapositiva, esportarla come video o aprirla come video per modificarla. Salvata in `.pptx`, diventa la narrazione di PowerPoint con gli intervalli delle diapositive."
+    },
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Telecomando dal telefono",
+      "text": "Nell’app desktop, **Telecomando** nella vista relatore mostra un codice QR. Un telefono sulla stessa rete può allora sfogliare le diapositive, mostrare la diapositiva e le tue note e indicare con il dito come un laser. La connessione non è cifrata: chiunque possa osservare la rete può vedere diapositive e note, quindi usane una di cui ti fidi."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Controlla design e accessibilità",
+      "text": "**File › Controlla design** elenca il testo che non ci sta, il contrasto debole, gli spazi disuguali e le cornici immagine vuote; molti risultati hanno un pulsante **Correggi**. **File › Verifica accessibilità** cerca diapositive senza titolo, immagini senza testo alternativo e testo letto nell’ordine sbagliato. Premi un risultato per raggiungerlo."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistente AI e traduzione",
+      "text": "Con il tuo fornitore di AI collegato, l’assistente scrive bozze e modifica diapositive, e **Traduci documento…** crea una copia della presentazione in un’altra lingua, con layout, note e grafici. **Genera un’immagine…** nel pannello Elementi chiede un’immagine a OpenAI, Google Gemini o OpenRouter; quel fornitore riceve la tua descrizione e ti addebita il servizio."
     }
   ],
   "sections": [
@@ -98,7 +123,10 @@
       "paragraphs": [
         "Una nuova presentazione si salva in `.glad`, il formato GladOffice che conserva tutto ciò che l'editor può fare. Una presentazione aperta da PowerPoint si salva in PowerPoint. Puoi sempre esportare nell'altro formato: PowerPoint da File › Esporta design o **File di progetto** per `.glad`.",
         "Alcune funzioni esistono solo in `.glad`: ad esempio pesi dei caratteri diversi da normale e grassetto e l'animazione macchina da scrivere, che in PowerPoint diventa una comparsa a scorrimento. L'esportazione indica quanti elementi non ha potuto scrivere.",
-        "L’esportazione MP4 contiene audio AAC, anche nei browser privi di un encoder AAC proprio, come Firefox."
+        "L’esportazione MP4 contiene audio AAC, anche nei browser privi di un encoder AAC proprio, come Firefox.",
+        "Quando salvi una copia o esporti una presentazione i cui caratteri non sono presenti su questo computer, un avviso li nomina insieme ai caratteri simili con cui vengono mostrati. Il file conserva i nomi originali dei caratteri.",
+        "Alcune animazioni non possono essere eseguite a clic in PowerPoint, per esempio una che continua oltre un punto di pausa. L’esportazione nomina quelle diapositive e le propone **Come clip video**: l’aspetto è corretto, ma in PowerPoint non vi si può modificare nulla.",
+        "Un’immagine con **Foto animata** entra in un’esportazione PowerPoint come video in ciclo che parte con la sua diapositiva. Resta una foto ferma se è ruotata, trasparente, arrotondata, mascherata o ha effetti, se il browser non può codificare video H.264 e quando salvi sopra un file PowerPoint che hai aperto."
       ]
     }
   ],

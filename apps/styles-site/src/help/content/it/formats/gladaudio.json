@@ -1,0 +1,47 @@
+{
+  "title": "File GLADAUDIO: il progetto audio di GladOffice | GladOffice",
+  "description": "Un .gladaudio è un progetto audio con tracce, clip, etichette e registrazioni originali. Scopri cosa contiene, aprilo nel browser e salva il mix in WAV o MP3.",
+  "h1": "GLADAUDIO",
+  "name": "Progetto audio di GladOffice",
+  "lead": "GLADAUDIO conserva un progetto audio per poterlo proseguire: le tracce, le clip che vi stanno, le etichette e ogni suono che le clip riproducono.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.gladaudio`, un file ZIP o una cartella con gli stessi file"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "Creato da",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Un file JSON con il progetto e una cartella `media` con i suoni"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cosa contiene",
+      "paragraphs": [
+        "Una clip è un pezzo di un suono: quale file, da dove, quanto dura e dove si trova sulla linea temporale. Tagliare, spostare e sfumare cambiano questi numeri, quindi una registrazione non viene mai ricodificata e resta il file che hai importato.",
+        "Un progetto può contenere anche brani `.gladmusic` e suoni sintetizzati `.gladsound`, generati quando si apre, e le curve di volume e pan di una traccia."
+      ]
+    },
+    {
+      "h2": "Cosa sapere prima di condividerlo",
+      "paragraphs": [
+        "Il progetto contiene per intero ogni suo suono, anche le parti tagliate. Per consegnare solo ciò che si sente, salva il mix in WAV, FLAC, MP3, M4A o Ogg Opus."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Apre e salva il progetto come file o cartella e scrive il mix nei consueti formati audio."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}
