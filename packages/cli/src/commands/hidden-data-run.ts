@@ -71,10 +71,8 @@ async function opened(args: Args, ctx: Ctx, clean = false) {
   } else input = result
   noteInput(realizedPath(path))
   // a note in a part spelled otherwise than its relationship is hidden data too
-  const bytes =
-    kind === 'xlsx'
-      ? await (await import('../formats/xlsx-package')).respelled(input.plain, parts)
-      : input.plain
+  const { respelled } = await import('../formats/xlsx-package')
+  const bytes = await respelled(input.plain, parts)
   return { path, kind, parts, bytes, encrypt: input.encrypt }
 }
 

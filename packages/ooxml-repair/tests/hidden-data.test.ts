@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Inspect and remove hidden data (docs/spec/office-hidden-data.md, Acceptance).
 import { describe, expect, it } from 'vitest'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, unzipSync, zipSync } from 'fflate'
 import {
   inspectHiddenData as inspectItems,
   itemText,
@@ -321,4 +321,20 @@ it('inspection reports an unreadable workbook as an error', async () => {
   const bytes = hiddenXlsx()
   // The workbook still contains its hidden sheets, but its final directory is incomplete.
   await expect(inspectHiddenData(bytes.subarray(0, -12), 'xlsx')).rejects.toThrow(/zip/i)
+})
+
+it('hidden data in parts stored in other capitals is found and removed', async () => {
+  const stored = zipSync(
+    Object.fromEntries(
+      Object.entries(parts(hiddenDocx())).map(([name, data]) => [
+        name.replace('comments.xml', 'COMMENTS.XML').replace('core.xml', 'Core.xml'),
+        data,
+      ]),
+    ),
+  )
+  expect(await ids(stored, 'docx')).toEqual(await ids(hiddenDocx(), 'docx'))
+  const cleaned = await removeHiddenData(stored, 'docx', ['comments', 'properties'])
+  expect(Object.keys(parts(cleaned)).join()).not.toMatch(/comments/i)
+  expect(await ids(cleaned, 'docx')).not.toContain('properties')
+  expect(await removeHiddenData(stored, 'docx', ['macros'])).toBe(stored)
 })

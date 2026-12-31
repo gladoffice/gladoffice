@@ -9,11 +9,7 @@
 // (docs/spec/editors/spreadsheet.md, Part names in any letter case). Only the names in the
 // ZIP headers change: same length, nothing recompressed.
 import { partPath } from '@gladoffice/platform/part-path'
-import {
-  officeRelationshipKind,
-  readOverrides,
-  readRelationships,
-} from '@gladoffice/ooxml-repair/opc'
+import { officeRelationshipKind, readOverrides, readRelationships } from './opc'
 import { FIXED_PARTS } from './fixed-parts'
 
 const CONTENT_TYPES = '[Content_Types].xml'

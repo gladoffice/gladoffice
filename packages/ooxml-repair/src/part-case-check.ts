@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Whether a workbook's ZIP entries need renaming before they are read (docs/spec/editors/
-// spreadsheet.md, Part names in any letter case): the app's engine worker and the CLI both ask
-// here, and only a package that needs it loads part-case.ts.
+// Whether an Office file's ZIP entries need renaming before they are read (docs/spec/editors/
+// spreadsheet.md, Part names in any letter case): the app's engine worker, the CLI, hidden data and
+// Docs' mail merge ask here, and only a package that needs it loads part-case.ts.
 import { zipEntrySizes, zipNames } from '@gladoffice/platform/zip-names'
 import { partPath } from '@gladoffice/platform/part-path'
 import { FIXED_PARTS } from './fixed-parts'

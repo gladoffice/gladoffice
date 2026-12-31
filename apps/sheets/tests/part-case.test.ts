@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Entry names renamed to the spelling the package's relationships use (xlsx-gateway/src/glad/part-case.ts;
+// Entry names renamed to the spelling the package's relationships use (ooxml-repair/src/part-case.ts;
 // docs/spec/editors/spreadsheet.md, Part names in any letter case).
 import { expect, it } from 'vitest'
 import { unzipSync, zipSync } from 'fflate'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
-import { partCaseRenames, renameZipEntries } from '@gladoffice/xlsx-gateway/glad/part-case'
-import { partCaseFixed } from '@gladoffice/xlsx-gateway/glad/part-case-check'
+import { partCaseRenames, renameZipEntries } from '@gladoffice/ooxml-repair/part-case'
+import { partCaseFixed } from '@gladoffice/ooxml-repair/part-case-check'
 import { sheetsTasks } from '../src/web/engine-tasks'
 
 async function renamed(bytes: Uint8Array) {

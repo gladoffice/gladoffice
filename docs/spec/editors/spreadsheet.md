@@ -2825,7 +2825,7 @@ and follows its sheet’s name`.
     recompressed), so the reader and the save planner see the same names: the parts
     they open by a fixed name (`[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`,
     its relationships, `xl/styles.xml`, `xl/sharedStrings.xml`, `xl/theme/theme1.xml`;
-    `packages/xlsx-gateway/src/glad/fixed-parts.ts`) take that name when Office's relationship of their own type (styles
+    `packages/ooxml-repair/src/fixed-parts.ts`) take that name when Office's relationship of their own type (styles
     for `xl/styles.xml`, …; never another producer's type ending the same way) or none
     names them; every other entry, a worksheet stored as `xl/Styles.xml` included, takes
     the spelling its relationship gives it, resolved from the name its source part
@@ -2854,7 +2854,8 @@ and follows its sheet’s name`.
     The open session, its saves and an
     unedited export carry the corrected names; nothing is refused. Where
     (`part-case.ts` and `partCaseFixed` in `part-case-check.ts`, both in
-    `packages/xlsx-gateway/src/glad/`; the CLI's `readableWorkbook` in `xlsx-package.ts`; task
+    `packages/ooxml-repair/src/`, where hidden data of every Office kind and Docs' mail merge
+    use them too, through `respelledZip` of `part-case-zip.ts`; the CLI's `readableWorkbook` in `xlsx-package.ts`; task
     `partCase` in `apps/sheets/src/web/part-case-task.ts`, served by `engine-tasks.ts` and by the CLI's office page, called
     by `bridge.ts` before the open; the corpus runner uses the
     same function through the engine, whose size limits apply).

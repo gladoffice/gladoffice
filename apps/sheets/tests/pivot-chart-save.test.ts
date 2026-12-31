@@ -43,15 +43,15 @@ const pivotContext = () =>
 const visualContext = () =>
   ({ ...f.ribbon.visualContext(), pivotContext }) as unknown as VisualActionContext
 const pivot = (rowFields: string[], targetCell = 'F1') => ({
-  op: 'add_pivot',
+  op: 'add_pivot' as const,
   sheetId: 'data',
   sourceRange: 'A1:C5',
   targetCell,
   rowFields,
-  values: [{ field: 'Sales', agg: 'sum' }],
+  values: [{ field: 'Sales', agg: 'sum' as const }],
 })
-const chart = (dataRange: string, chartType = 'column') => ({
-  op: 'add_chart',
+const chart = (dataRange: string, chartType: 'column' | 'scatter' = 'column') => ({
+  op: 'add_chart' as const,
   sheetId: 'data',
   chartType,
   dataRange,

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// The package parts Sheets' reader and save planner open by a fixed name rather than
-// through a relationship (docs/spec/editors/spreadsheet.md, Part names in any letter case).
+// The package parts a reader opens by a fixed name rather than through a relationship: every
+// Office file's first two, then those of Sheets' reader and save planner
+// (docs/spec/editors/spreadsheet.md, Part names in any letter case).
 // Shared by the cheap check before an open (part-case-check.ts) and the renames (part-case.ts).
 
 /**

@@ -33,6 +33,12 @@ loaded on use only (never in an editor's first open):
   titles and links go whenever anything is removed, since they can show what was removed. An XML part in UTF-16 is read like any other
   and written back as UTF-8 when changed. The same bytes come back when nothing was chosen or
   found.
+- Part names ignore letter case (spreadsheet.md, Part names in any letter case): a Word, Excel or
+  PowerPoint file whose entries are spelled otherwise than its relationships spell them is read,
+  and written when something is removed, under the relationships' names, in the dialog, the CLI
+  and MCP, so no comment, note or author in it is passed over. Acceptance: `hidden data in parts stored in
+other capitals is found and removed` and, in the CLI, `finds and removes what is in parts
+stored in other capitals` (Word and PowerPoint).
 - `HIDDEN_DATA_DEFAULTS`: the categories ticked by default (only those that change nothing
   the reader sees): `properties`, `personal-info`, `picture-metadata`.
 
