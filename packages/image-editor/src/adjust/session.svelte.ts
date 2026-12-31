@@ -203,6 +203,15 @@ class LayerSession implements AdjustSession {
   }
 }
 
+/**
+ * whether an adjustment without a selection goes in as a layer: on a picture that still has the 16
+ * bits a channel of its file, as on the pixels it would end them (16 bits a channel)
+ */
+const asLayer = async (ctx: ToolContext, surface: CommandSurface) =>
+  !surface.selection &&
+  surface.target() === surface.stackLayer &&
+  !!(await import('../formats/deep')).deepTables(ctx.doc)
+
 /** the active pixel layer an auto adjustment acts on, or undefined (a locked one says so) */
 function autoTarget(ctx: ToolContext, surface: CommandSurface) {
   const layer = surface.target()
@@ -214,14 +223,21 @@ function autoTarget(ctx: ToolContext, surface: CommandSurface) {
 }
 
 /** Image › Auto Tone or Auto Color: Levels from the layer's pixels, at once, one undo step */
-export function autoLevels(
+export async function autoLevels(
   ctx: ToolContext,
   kind: 'autoTone' | 'autoColor',
   surface: CommandSurface = ctx.doc.captureSurface(),
-): void {
+): Promise<void> {
   const layer = autoTarget(ctx, surface)
   if (!layer) return
   const channels = (kind === 'autoTone' ? autoTone : autoColor)(layer.pixels, surface.selection)
+  if (ctx.doc.deep && (await asLayer(ctx, surface))) {
+    const { addAdjustmentLayer, install } = await import('../layers/model')
+    install(ctx.doc)
+    const index = ctx.doc.layers.indexOf(layer)
+    addAdjustmentLayer(ctx.doc, 'levels', { channels }, ctx.t(kind), index, null)
+    return
+  }
   new Session(ctx, kind, surface).ok(renderOf(adjustmentDef('levels')!, { channels }))
 }
 
@@ -254,6 +270,8 @@ export async function openAdjustment(
   // a locked layer refuses, and says so (Layer model › Lock)
   const layer = surface.target()
   if (!def || !layer || ctx.doc.lockedLayer(layer)) return
+  if (def.tones && ctx.doc.deep && (await asLayer(ctx, surface)))
+    return (await import('../layers/adjustment.svelte')).newAdjustmentLayer(ctx, id, surface)
   const session = new Session(ctx, def.name, surface)
   if (!def.dialog) return session.ok(renderOf(def, def.defaults(ctx)))
   const { default: Dialog } = await def.dialog()

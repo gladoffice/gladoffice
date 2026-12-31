@@ -125,7 +125,8 @@ async function pictureSteps(
   ctx: CommandContext,
   browser: PictureBrowser,
 ): Promise<Uint8Array> {
-  const { encodePicture, loadPicture, saveFlags, warnLosses, WRITES } = await import('./image-file')
+  const { deepPicture, encodePicture, loadPicture, lossesTo, saveFlags, warnLosses, WRITES } =
+    await import('./image-file')
   const warnings: Warning[] = []
   const picture = await loadPicture(input, browser, {
     ...ctx,
@@ -151,14 +152,18 @@ async function pictureSteps(
   const kept = !changed && picture.format === target ? keptBytes(source, ext, clean) : undefined
   if (kept && quality === undefined) return kept
   if (clean) delete doc.info
-  warnLosses(ctx, input, target === 'psd' ? picture.loses : [...picture.loses, ...picture.undrawn])
-  const flags: ParsedArgs['flags'] = quality === undefined ? {} : { quality: String(quality) }
+  const given: ParsedArgs['flags'] = quality === undefined ? {} : { quality: String(quality) }
+  const flags = saveFlags({ positionals: [], flags: given }, target, source)
+  const deep = await deepPicture(doc, target, flags, source)
+  const loses = lossesTo(picture.loses, deep)
+  warnLosses(ctx, input, target === 'psd' ? loses : [...loses, ...picture.undrawn])
   const made = await encodePicture(
     doc,
     target,
-    saveFlags({ positionals: [], flags }, target, source),
+    flags,
     browser,
     clean ? new Uint8Array() : source,
+    deep,
   )
   // compressing never makes a file larger
   return kept && kept.length <= made.length ? kept : made
