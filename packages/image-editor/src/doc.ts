@@ -235,6 +235,8 @@ export class PictureDoc {
   openedAs?: string
   /** the picture came from a file (`docFrom`), so newImage never replaces it */
   fromFile = false
+  /** opened from a file of 16 bits a channel: the print of its pixels as opened (formats/deep.ts) */
+  deep?: string
   /** cropped, turned or given another canvas: a Save leaves out the people its file marks by place */
   moved = false
 
@@ -667,6 +669,7 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
   doc.fromFile = true
   if (decoded.info) doc.info = decoded.info
   if (decoded.paper) doc.paper = decoded.paper
+  if (decoded.deep) doc.deep = decoded.deep
   if (decoded.layers?.length) {
     // the file's group ids become this document's
     const ids = new Map<number, number>()

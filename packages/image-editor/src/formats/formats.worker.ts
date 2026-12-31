@@ -7,6 +7,7 @@ import { flatten, isAdvanced, type Layer, type Pixels } from '../pixels'
 import { drawnPixels } from './canvas-codec'
 import type { ImageInfo } from '../agent/info'
 import type { OwnParts } from './carry'
+import type { DeepFile } from './deep-file'
 import type { Finish, finish } from './finish'
 import type { GladImage } from './gladimage'
 import type { Loss } from './losses'
@@ -24,6 +25,8 @@ export type FormatRequest =
   /** a PNG's Info, paper and losses */
   | { op: 'read-png'; bytes: Uint8Array }
   | ({ op: 'finish' } & Finish)
+  /** a file of 16 bits a channel from the opened one's samples */
+  | ({ op: 'encode-deep' } & DeepFile)
   | { op: 'decode-gladimage'; bytes: Uint8Array }
   /** a large picture the page decoded: drawn here at the editor's size (Off the page) */
   | { op: 'draw-bitmap'; bitmap: ImageBitmap; width: number; height: number }
@@ -81,7 +84,7 @@ export type PngReply = {
 }
 
 export type FormatReply =
-  | { bytes: Uint8Array }
+  | { bytes: Uint8Array | undefined }
   | ({ pixels: Pixels } & Partial<From>)
   | LayeredReply
   | { still: true }
@@ -173,6 +176,8 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
     }
     case 'finish':
       return (await import('./finish')).finish(request)
+    case 'encode-deep':
+      return { bytes: (await import('./deep-file')).deepFile(request) }
     case 'draw-bitmap': {
       const { bitmap, width, height } = request
       const pixels = drawnPixels(bitmap, width, height)

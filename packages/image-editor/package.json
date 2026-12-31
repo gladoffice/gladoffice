@@ -36,6 +36,8 @@
     "./formats/png-indexed": "./src/formats/png-indexed.ts",
     "./formats/png-info": "./src/formats/png-info.ts",
     "./formats/losses": "./src/formats/losses.ts",
+    "./formats/deep": "./src/formats/deep.ts",
+    "./formats/deep-file": "./src/formats/deep-file.ts",
     "./late/en": "./src/late/locales/en.ts",
     "./formats/carry": "./src/formats/carry.ts",
     "./formats/orient": "./src/formats/orient.ts",

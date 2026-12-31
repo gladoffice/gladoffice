@@ -284,6 +284,8 @@ export default {
   lossFrames: '애니메이션',
   lossLayers: 'Photoshop 레이어',
   lossBits: '채널당 8비트를 넘는 색 심도',
+  lossDeep:
+    'This image has 16 bits per channel. A PNG or TIFF keeps them while the only changes are Brightness/Contrast, Levels, Curves, Invert colors, and Temperature and tint, which are added as adjustment layers. After any other edit, saving writes 8 bits and asks where first.',
   lossCmyk: 'CMYK 색상',
   lossMetadata: 'EXIF 또는 XMP 메타데이터',
   lossSmartObjects: '고급 개체',

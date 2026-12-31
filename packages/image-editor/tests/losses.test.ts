@@ -2,7 +2,6 @@
 // What an opened file holds that a save drops (docs/spec/image-editor.md, What a file holds
 // beside the picture): told by its bytes, and a PSD's by its layers.
 import { writePsdUint8Array, type Layer as PsdLayer, type Psd } from 'ag-psd'
-import { zlibSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { riffChunk, riffWebp, writeAnimatedWebp } from '@gladoffice/platform/animated-image'
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
@@ -12,7 +11,7 @@ import { pngLosses } from '../src/formats/png-info'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { docFrom } from '../src/doc'
 import { install } from '../src/layers/model'
-import { ascii, avifFile, box, icc, jpegFile, page, tiffBlock } from './file-parts'
+import { ascii, avifFile, box, icc, iccp, jpegFile, page, tiffBlock } from './file-parts'
 import { solid } from './harness'
 
 const still = encodePng(1, 1, new Uint8Array([1, 2, 3, 255]))
@@ -22,7 +21,6 @@ const pngOf = (depth: number, ...chunks: Uint8Array[]) => {
   png[24] = depth
   return png
 }
-const iccp = (profile: Uint8Array) => pngChunk('iCCP', concat([ascii('P\0\0'), zlibSync(profile)]))
 
 const losslessWebp = (webp: Uint8Array) => !!toldBy(webp).chosen
 

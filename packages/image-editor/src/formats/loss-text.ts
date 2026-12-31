@@ -14,12 +14,13 @@ export async function tellTextLoss(ctx: ToolContext): Promise<void> {
   ctx.dialog(Notice, { message: t('lossTextSettings') })
 }
 
-/** `undrawn`: what a PSD keeps though no picture shows it; `asks`: the first Save asks where to save (not in a linked tab) */
+/** `undrawn`: what a PSD keeps though no picture shows it; `asks`: the first Save asks where to save (not in a linked tab); `deep`: 16 bits a channel, which some edits keep */
 export async function lossText(
   loses: readonly Loss[],
   undrawn: readonly Loss[],
   lang: string,
   asks: boolean,
+  deep = false,
 ): Promise<string> {
   const t = await lateTexts(lang)
   const named = (list: readonly Loss[]) =>
@@ -31,6 +32,7 @@ export async function lossText(
     ...(undrawn.length ? [t('lossUndrawn').replace('{items}', () => named(undrawn))] : []),
     ...(undrawn.includes('artboards') ? [t('lossArtboardsMoved')] : []),
     ...(undrawn.includes('guides') ? [t('lossGuidesMoved')] : []),
+    ...(deep ? [t('lossDeep')] : []),
     ...(items.length ? [t('lossNotKept').replace('{items}', () => named(items))] : []),
     ...(items.length && asks ? [t('lossAsks')] : []),
     ...(loses.includes('hdr') ? [t('lossHdr')] : []),

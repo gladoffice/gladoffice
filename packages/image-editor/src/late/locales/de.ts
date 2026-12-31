@@ -289,6 +289,8 @@ export default {
   lossFrames: 'Animation',
   lossLayers: 'Photoshop-Ebenen',
   lossBits: 'mehr als 8 Bit pro Kanal',
+  lossDeep:
+    'This image has 16 bits per channel. A PNG or TIFF keeps them while the only changes are Brightness/Contrast, Levels, Curves, Invert colors, and Temperature and tint, which are added as adjustment layers. After any other edit, saving writes 8 bits and asks where first.',
   lossCmyk: 'CMYK-Farben',
   lossMetadata: 'EXIF- oder XMP-Metadaten',
   lossSmartObjects: 'Smartobjekte',

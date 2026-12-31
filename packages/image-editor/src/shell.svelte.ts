@@ -119,6 +119,16 @@ export async function mountEditor(
   const doc = decoded ? docFrom(decoded, en.background) : blankDoc()
   // an opened picture: a small one opens in Pixel art mode (docs/spec/image-editor.md, Pixel art)
   if (original) doc.openedAs = original.name
+  // the file has 16 bits a channel, and a Save would not take them away yet: the edit that ends
+  // that makes the next Save ask where (docs/spec/image-editor.md, 16 bits a channel)
+  let deep = !!doc.deep
+  const endDeep = () => {
+    if (deep && !context.linked) context.onSaveAsFirst?.()
+    deep = false
+  }
+  async function checkDeep() {
+    if (deep && !(await import('./formats/deep')).deepTables(doc)) endDeep()
+  }
   // a file that only opens here is unsaved until it is saved as PNG; one scaled down on
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
   let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)
@@ -166,6 +176,7 @@ export async function mountEditor(
     onChange() {
       props.unsaved = doc.dirty || converted || unkept
       edits()
+      void checkDeep()
     },
     openPicture: pickPicture,
     fileItems: [] as FileMenuItem[],
@@ -271,7 +282,9 @@ export async function mountEditor(
   // the smaller picture never goes over the larger file unasked; a linked tab's picture is part
   // of its host's document, which takes it back as before (image-editor.md, Document). Nor does
   // a file go over one that holds more than a save keeps (What a file holds beside the picture)
-  const loses = original && saves(original.name) ? (decoded?.loses ?? []) : []
+  const loses = (original && saves(original.name) ? (decoded?.loses ?? []) : []).filter(
+    (loss) => !(loss === 'bits' && doc.deep),
+  )
   const asks = loses.some((loss) => loss !== 'colors' && loss !== 'hdr')
   if ((decoded?.scaled || decoded?.newer || asks) && !context.linked) context.onSaveAsFirst?.()
   // a camera RAW opened as its preview, an image scaled down and a file cut short: said once
@@ -284,7 +297,8 @@ export async function mountEditor(
       { ...decoded.scaled, scaledWidth: decoded.pixels.width, scaledHeight: decoded.pixels.height },
     ])
   if (decoded?.truncated) notes.push(['truncated'])
-  if (notes.length || loses.length || decoded?.undrawn) void sayOnce(notes, loses, decoded)
+  if (notes.length || loses.length || decoded?.undrawn || doc.deep)
+    void sayOnce(notes, loses, decoded)
   async function sayOnce(
     notes: [Key, Params?][],
     loses: readonly Loss[] = [],
@@ -307,6 +321,8 @@ export async function mountEditor(
 
   /** The shell returns the bytes of the capture it wrote, even after a later recovery capture. */
   const written = new WeakMap<Uint8Array, SavePoint>()
+  /** those of them with 16 bits a channel */
+  const deepFiles = new WeakSet<Uint8Array>()
   /**
    * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
    * starts once what is under way has landed and no other holds the editor (after a Save As's
@@ -327,12 +343,12 @@ export async function mountEditor(
     let bytes: Uint8Array
     const captured = edits().rev
     const from = original
+    let shallow = false
     try {
       const point = doc.savePoint()
-      const { width, height, active, paper, info, moved } = doc
-      const picture = background
-        ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info, moved }
-        : doc
+      const { width, height, active, paper, info, moved, deep: print } = doc
+      const same = { width, height, active, paper, info, moved, deep: print }
+      const picture = background ? { layers: doc.layers.map(cloneLayer), ...same } : doc
       const { recoveryBytes, saveBytes } = await codec()
       bytes = await (background && !small ? recoveryBytes : saveBytes)(
         picture,
@@ -342,6 +358,13 @@ export async function mountEditor(
         editor && ((chunk) => editor.context().t('pngTextDamaged', { chunk })),
       )
       written.set(bytes, point)
+      if (print) {
+        const { toldBy } = await import('./formats/sniff')
+        if (toldBy(bytes).loses.includes('bits')) deepFiles.add(bytes)
+        // a recovery copy without them says so; a Save whose samples could not be read asks
+        else if (background) shallow = deep && !context.linked
+        else if (type === typeFor(name)) endDeep()
+      }
     } finally {
       if (!background) editor?.context().release('save')
     }
@@ -352,6 +375,7 @@ export async function mountEditor(
       mimeType: type,
       lastModified: Date.now(),
       rev: captured,
+      ...(shallow ? { saveAsFirst: 'opened' as const } : {}),
     }
   }
 
@@ -486,6 +510,7 @@ export async function mountEditor(
         original = file
         converted = unkept = false
         recovered = false
+        deep = deepFiles.has(file.bytes)
         doc.markSaved(point)
       }
       if (props.editor) void props.editor.enqueue(adopt, false)

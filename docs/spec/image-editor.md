@@ -5769,7 +5769,7 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     same for a photo with an HDR gain map, as most new Android phones take them.
   - **Not kept** (`lossesOf`, `src/formats/losses.ts`; a PSD's from `decodePsd`): the other
     pages of a TIFF (its reduced copies and masks do not count), the other drawings of an ICO, its Photoshop layers, an
-    animated AVIF's frames (it opens as a still), more than 8 bits a channel, CMYK colours,
+    animated AVIF's frames (it opens as a still), more than 8 bits a channel (but see 16 bits a channel, below), CMYK colours,
     the EXIF and XMP of an AVIF, the EXIF of a TIFF, a GeoTIFF's position on the map (a cut or
     turned picture would lie elsewhere), a motion photo's video, and a PSD's smart
     objects, layer effects we do not draw, blend modes we do not have, clipping and vector
@@ -6041,7 +6041,7 @@ File trigger or the quick-access buttons`, `the editor keeps the one shared focu
 Strings live in the package's own dictionaries (21 languages, English source,
 `satisfies` against it), switched live like Remove Background's.
 
-## Beyond 8 bits and 50 megapixels (design, 2026-12-30; not built)
+## Beyond 8 bits and 50 megapixels (design, 2026-12-30)
 
 What each costs, from `../tmp/image-size-limit/RESULT.md` and the code. The editor holds about six
 buffers the size of the picture: the layer, the composite canvas, a preview, the two sides of a
@@ -6056,25 +6056,70 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
 
 **16 bits.** Every tool at 16 bits doubles all of that, leaves two whole-layer steps of history at
 24 MP and touches every pixel loop, while the canvas shows 8 bits anyway. So the pixels edited stay
-8-bit, and the depth is kept where it matters: in the file written.
+8-bit, and the depth is kept where it matters: in the file written (next section).
 
-- A PNG or TIFF of 16 bits a channel opens as now. The editor already holds the file's bytes for
-  its metadata (`formats/carry.ts`), so nothing more is kept in memory.
-- A Save to PNG or TIFF is 16-bit when the background layer's pixels are still the file's and all
-  that lies above it are adjustment layers without a mask, at Normal: the save reads the 16-bit
-  samples again and runs the adjustments on them, in strips of 256 rows (8192 px: 16 MB).
-- Any other edit (a stroke, a filter, a crop, a second pixel layer) saves 8 bits, and the first Save
-  says so and asks where, as it does today (`losses.ts`, `bits`).
-- Needs: our own 16-bit PNG reader and writer (the browser's gives 8; inflate is in fflate) and
-  TIFF strips from UTIF.js before `toRGBA8`; each adjustment's sum on 0–1 numbers without rounding,
-  with today's 8-bit tables made from it, so the two cannot differ; the Image menu's adjustments
-  offered as adjustment layers on such a picture, as on the pixels they would end the 16 bits.
-- Not in it: colours outside sRGB (converted on opening), HDR gain maps, 16-bit PSD.
-- First step, about 500 lines: the reader and writer, the tables (Levels, Curves,
-  Brightness/Contrast, Invert, Temperature/Tint), command line included. The other adjustments follow
-  one by one; one that is not ready saves 8 bits as above.
+### 16 bits a channel (first step, 2026-12-31)
 
-**Tiled canvas.** The limit is memory and canvas size, not speed: Chromium painted 48 MP at 17 ms a
+- **What stays 16-bit.** A PNG or TIFF of 16 bits a channel opens as before, at 8 bits. A Save, Save
+  As, export or conversion to PNG (full colour) or TIFF has 16 bits when the bottom layer still has the pixels
+  that were opened and above it lie only hidden layers and adjustment layers of single channels, at Normal,
+  outside a group and without a mask: Brightness/Contrast, Levels, Curves, Invert colors, Temperature and tint, at any
+  layer opacity. The opened file's own samples are read again and go through those adjustments. Any
+  other edit gives 8 bits; undoing it gives 16 again.
+- **How it is told.** `PictureDoc.deep` is a print (a checksum) of the pixels as opened; a save
+  compares it with the bottom layer's. No flag follows the edits, so undo, redo and an
+  assistant's edits need nothing of their own. `deepTables` (`src/formats/deep.ts`) answers what the
+  layers make of a sample: one table of 65,536 values a channel, all layers in one, unrounded between them.
+- **One sum for both depths.** An adjustment of single channels is defined by its `tones` (0–255 in and out,
+  unrounded); its 8-bit table is made from the same function, so the canvas and the file cannot differ
+  by more than each layer's rounding.
+- **The file.** `deepFile` (`src/formats/deep-file.ts`) runs in the formats worker and on the command
+  line. PNG is read and written a row at a time (`@gladoffice/platform/png16`, on fflate), so 24 MP is
+  never held whole; a TIFF is unpacked whole by UTIF.js. The new file is grey where the source is
+  and no adjustment tints it, has alpha where the source has, and no colour under transparent pixels. Info, EXIF,
+  XMP and a TIFF's profile go with it as in every save.
+- **Files that keep 8 bits** and are told as before (What a file holds beside the picture): an
+  interlaced PNG, one with a transparent colour, a PNG whose colours the browser converts (a profile that is not
+  sRGB, or gamma and primaries that are not; on the command line, which takes the samples as stored, such a PNG keeps
+  16 bits and its profile), a picture turned by its EXIF or Orientation tag, a TIFF in separate planes or
+  of signed or floating samples, a picture opened scaled down, PSD and AVIF. If the samples do not
+  read to the end or are not what the editor shows (more than 3 levels apart), the save has 8 bits.
+- **In the tab.** The notice on opening says which edits keep the 16 bits (`lossDeep`), and the
+  first Save does not ask where. The edit that ends them makes the next Save ask (`onSaveAsFirst`; not in a linked tab), and so
+  does a tab restored from a recovery copy that has not got them. On such a
+  picture, without a selection, those adjustments of the Image menu and Auto Tone and Auto Color
+  go in as an adjustment layer above the active layer, as on the pixels they would end the 16 bits.
+- **CLI and MCP.** `image apply`, `convert` and recipes write 16 bits by the same rule and say `bits: 16` in
+  `saved`; the ops keep them with `asLayer: true`. Otherwise `content_not_kept` warns, and
+  `image apply` without `--out` refuses and names those ops. `image read` says which edits keep them.
+- **Not in it:** colours outside sRGB in the app, HDR gain maps, 16-bit PSD, Batch convert in the app (8 bits, as it says).
+- Acceptance (`tests/deep.test.ts`): `a PNG of %i channels reads back sample for sample`, `a TIFF of %i
+channels reads back sample for sample`, `a TIFF with its low byte first, white at zero or associated alpha is read
+as it looks`, `a PNG cut short is not read to its end`, `without an edit of its pixels keeps every sample, also
+from PNG to TIFF`, `takes adjustment layers at 16 bits, and at 8 bits the layer shows the same`, `has 8 bits
+after an edit of the pixels, a mask, another layer or adjustment, and 16 again after undo`, `has 8 bits where the
+browser converts the colours, and where the samples are not those shown`, `Auto Tone goes in as a
+Levels layer, and on the pixels once they have 8 bits`, `keeps no colour under transparent pixels`; (`tests/open-notices.test.ts`): `a file of 16 bits a channel keeps them under an adjustment, and
+an edit that ends them asks where`; (`packages/cli/tests/image-losses.test.ts`): `image apply keeps 16 bits a
+channel under adjustment layers, in place and as TIFF`.
+
+**Second step (design, 2026-12-31; not built).** Worth building, but only this much, about 250 lines:
+
+- The adjustments that mix channels: Hue/Saturation, HSL by colour, Desaturate, Black & White, Color
+  Balance, Channel Mixer, Photo Filter and Selective Color, and masks on any of them. They are what a
+  photographer adds after Levels and Curves, and a mask is how a correction is kept to the sky.
+- Their `apply` already reckons in unrounded numbers and rounds only as it writes. It gets rows of 32-bit
+  floats (`Pixels` with a `Float32Array`) and writes unrounded; the 8-bit caller rounds. `deepTables` then gives a list of
+  steps instead of one table: single-channel ones still joined into tables, the others run on a row at a time,
+  each mixed in by its opacity and its mask's 8-bit weight. Memory stays a few rows.
+- Not worth it: Threshold and Gradient Map (their result has few levels), filters (they need
+  neighbours, so strips with margins, and their loops are 8-bit throughout), crop and turn alone (cheap on rows, but
+  the print then has to follow the geometry), and strokes or text (real 16-bit layers, the
+  table above).
+
+### Tiled canvas (not built)
+
+The limit is memory and canvas size, not speed: Chromium painted 48 MP at 17 ms a
 frame, its largest canvas is 268 MP (16384²), and WebKit was 23 times slower a brush step at 11 MP.
 
 - Pixels become sparse 256 × 256 tiles a layer (256 KB each; an empty tile is absent, one colour is

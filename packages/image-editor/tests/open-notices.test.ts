@@ -8,6 +8,7 @@ import { writePsdUint8Array } from 'ag-psd'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { encodePng } from '@gladoffice/platform/png'
+import { writePng16 } from '@gladoffice/platform/png16'
 import { mountEditor } from '../src/shell.svelte'
 import { exifBlock, icc, jpegFile } from './file-parts'
 import { at, press, solid, stubBrowser } from './harness'
@@ -137,6 +138,8 @@ describe('opening notices', () => {
   it('a file with content a save drops says so and asks where its first Save goes', async () => {
     const deep = encodePng(40, 30, new Uint8Array(4800))
     deep[24] = 16
+    // interlaced: its samples are not read again
+    deep[28] = 1
     const { handle, context, notice } = await opened('deep.png', deep, 'image/png')
     await vi.waitFor(() =>
       expect(notice()).toMatch(
@@ -147,6 +150,28 @@ describe('opening notices', () => {
     // not a change of the picture: an untouched Save still hands back the file itself
     expect(context.onDirty).not.toHaveBeenCalledWith(true)
     expect((await handle.save()).bytes).toBe(context.file!.bytes)
+    handle.dispose()
+  })
+
+  it('a file of 16 bits a channel keeps them under an adjustment, and an edit that ends them asks where', async () => {
+    const deep = writePng16(40, 30, 4)
+    for (let y = 0; y < 30; y++) deep.row(new Uint16Array(160))
+    const { handle, context, notice } = await opened('deep.png', deep.end(), 'image/png')
+    await vi.waitFor(() => expect(notice()).toMatch(/16 bits per channel/))
+    expect(notice()).not.toMatch(/does not keep/)
+    // Image › Invert colors goes in as a layer
+    await press('i', { ctrlKey: true })
+    await vi.waitFor(() => expect(context.onDirty).toHaveBeenCalledWith(true))
+    const saved = await handle.save()
+    expect(saved.bytes[24]).toBe(16)
+    // its recovery copy keeps the layers and not the 16 bits: a restored tab asks
+    expect(await handle.save({ background: true })).toMatchObject({ saveAsFirst: 'opened' })
+    handle.saved!(saved)
+    expect(context.onSaveAsFirst).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(handle.undo!()).toBe(true))
+    // a new layer of pixels
+    await press('N', { ctrlKey: true, altKey: true, shiftKey: true })
+    await vi.waitFor(() => expect(context.onSaveAsFirst).toHaveBeenCalledTimes(1))
     handle.dispose()
   })
 
@@ -197,6 +222,8 @@ describe('opening notices', () => {
   it('a linked tab says what a save drops and saves back into its host', async () => {
     const deep = encodePng(40, 30, new Uint8Array(4800))
     deep[24] = 16
+    // interlaced: its samples are not read again
+    deep[28] = 1
     const { handle, context, notice } = await opened('deep.png', deep, 'image/png', {
       linked: true,
     })

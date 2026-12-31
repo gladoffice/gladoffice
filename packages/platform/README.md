@@ -143,6 +143,10 @@ editor's indexed PNG use it. The APNG writer keeps its own small copy because it
 fflate, and so does the PDF editor's PNG: it is in that editor's first open and uses
 CompressionStream.
 
+`./png16` reads and writes PNG of 16 bits a channel a row at a time (`readPng16`, `writePng16`),
+as no browser does; the picture editor keeps a 16-bit file's depth with it
+(docs/spec/image-editor.md, 16 bits a channel).
+
 ## Batches on several cores
 
 `./map-limited`: `mapLimited(items, limit, run, signal?)` runs at most `limit` at once and
