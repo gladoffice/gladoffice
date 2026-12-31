@@ -16,6 +16,7 @@ import {
 import { loadDataFromDisk } from '../src/synth/data-disk'
 import { renderVoice } from '../src/synth/voice-render'
 import { VOICES } from '../src/synth/instruments/index'
+import { KEYS } from '../src/synth/instruments/keys'
 import type { Voice } from '../src/synth/instruments/voice'
 import { mulberry32 } from '../src/synth/prng'
 import { render as renderFamily } from './instruments/family'
@@ -106,4 +107,20 @@ describe('music family voices', () => {
       ).toBe(true)
     }
   })
+
+  it('no preset renders a non-finite sample at 22,050 or 44,100 Hz', () => {
+    // the ends of each range, for time; every semitone of the measured keys, whose noise
+    // bands reach above the lower rate's Nyquist frequency and fail on scattered notes
+    const bad: string[] = []
+    for (const sr of [22_050, 44_100])
+      for (const name of PRESET_NAMES) {
+        const [low, high] = PRESETS[name].range ?? [60, 60]
+        const step = name in KEYS && sr === 22_050 ? 1 : Math.max(1, high - low)
+        for (let midi = low; midi <= high; midi += step) {
+          const x = renderVoice(name, defaultParams(name), [midi], 0.05, 1, sr, mulberry32(1))
+          if (!x.every(Number.isFinite)) bad.push(`${name} ${midi} at ${sr} Hz`)
+        }
+      }
+    expect(bad).toEqual([])
+  }, 60_000)
 })
