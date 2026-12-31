@@ -247,8 +247,8 @@ const OPENERS = {
   // the SVG editor's import: SVG, Lottie JSON, dotLottie
   async svg(bytes) {
     await dom()
-    const { importSvg } = await import('../../apps/svg/src/io/svg-import')
-    const { project } = importSvg(new TextDecoder().decode(bytes))
+    const { readSvgFile } = await import('../../apps/svg/src/io/svg-file')
+    const { project } = readSvgFile(new TextDecoder().decode(bytes), 'drawing.svg')
     return `${project.layers?.length ?? 0} layers`
   },
   async lottie(bytes, name) {
@@ -361,10 +361,10 @@ const AGAIN = {
     return difference([first.pages.length, first.text], [back.pages.length, back.text])
   },
   async svg(bytes) {
-    const { importSvg } = await import('../../apps/svg/src/io/svg-import')
-    const { exportStaticSvg } = await import('../../apps/svg/src/io/svg-export')
-    const { project } = importSvg(new TextDecoder().decode(bytes))
-    const back = importSvg(exportStaticSvg(project, undefined, { background: false })).project
+    const { readSvgFile, savedArtwork } = await import('../../apps/svg/src/io/svg-file')
+    const { project } = readSvgFile(new TextDecoder().decode(bytes), 'drawing.svg')
+    // the drawing without GladOffice's own data, as another program and the import read it
+    const back = readSvgFile(savedArtwork(project), 'drawing.svg').project
     const types = (p) =>
       Object.values(p.nodes)
         .map((node) => node.type)
