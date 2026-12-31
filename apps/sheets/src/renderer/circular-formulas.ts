@@ -25,6 +25,8 @@ type Tree = FormulaDependencyTree
 
 interface Generator {
   _checkIsCycleDependency(runList: Tree[]): boolean
+  /// set by the patch of @univerjs/engine-formula while the run list is made
+  _metCircle?: boolean
   _dependencyManagerService: IDependencyManagerService
   /// what OFFSET, INDIRECT and their like read
   _dependencyRTreeCacheForAddressFunction: { bulkSearch(at: unknown): Iterable<number> }
@@ -70,7 +72,13 @@ function groupsOf(trees: readonly Tree[], readersOf: (tree: Tree) => Tree[]) {
 /// What a cell not known yet may hold. A formula that gives the same with each does not need it:
 /// a reference in the branch IF does not take, ROWS(A1:A5) in A1. The number is one that no
 /// formula falls back to: IFERROR(A1,0) makes 0 of an empty cell and of an error.
-const UNKNOWN = [null, ErrorValueObject.create(ErrorType.NA), NumberValueObject.create(7.25)]
+/// Made on use, and whole: once V8 has seen a fraction in a NumberValueObject, it keeps every
+/// number of the sheet the slower way (4,000 running sums: 15 % more time).
+const unknowns = () => [
+  null,
+  ErrorValueObject.create(ErrorType.NA),
+  NumberValueObject.create(72519),
+]
 
 /** What a result shows, to compare it with another. */
 const shown = (value: BaseValueObject): string =>
@@ -124,6 +132,7 @@ export function installCircularFormulas(
 
   const calculate = (readers: ReadonlyMap<Tree, Tree[]>) => {
     const group = [...readers.keys()]
+    const tries = unknowns()
     const reads = new Map<Tree, Tree[]>(group.map((tree) => [tree, []]))
     for (const [tree, by] of readers) for (const reader of by) reads.get(reader)?.push(tree)
     const unknown = new Set(group)
@@ -133,7 +142,7 @@ export function installCircularFormulas(
       queue.delete(tree)
       let result: BaseValueObject | null = null
       const results = new Set<string | null>()
-      for (const value of UNKNOWN) {
+      for (const value of tries) {
         for (const read of reads.get(tree)!) if (unknown.has(read)) write(read, value)
         result = resultOf(tree)
         results.add(result && shown(result))
@@ -150,6 +159,9 @@ export function installCircularFormulas(
   const original = generator._checkIsCycleDependency
   // Asked of the finished run list, which Univer takes from its end.
   generator._checkIsCycleDependency = function (runList) {
+    // the search asks for every formula's readers once more: only where there is a circle
+    if (!this._metCircle) return false
+    this._metCircle = false
     if (stateRef.current?.file.iterate) return original.call(this, runList)
     const listed = new Map(runList.map((tree) => [tree.treeId, tree]))
     const readersOf = (tree: Tree) => {

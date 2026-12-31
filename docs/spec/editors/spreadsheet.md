@@ -4353,7 +4353,7 @@ its function comes`.
   (`circular-formulas.ts`) and in the headless engine (`Model::evaluate_cell`). What counts is
   what the result needs, not what the formula names: `=IF(A1=1,0,D1)` breaks the circle while A1
   is 1, and `=ROWS(A1:A5)` in A1 is 5. The grid tries each formula of a circle with its unknown
-  cells empty, an error and a number (7.25, as `IFERROR(A1,0)` makes 0 of the others); one that
+  cells empty, an error and a number (72519, as `IFERROR(A1,0)` makes 0 of the others); one that
   always gives the same has that result. A workbook that Excel
   calculates iteratively (`calcPr/@iterate`) is not covered: the grid runs each formula once, as
   before, and the headless engine leaves the file's values. Known limits: a formula of a seeming circle that
@@ -4364,6 +4364,8 @@ its function comes`.
   (`apps/sheets/tests/circular-formulas.test.ts`):
   `a circular formula is 0 and what reads it is calculated from 0, whatever is edited, undone or redone`,
   `a formula that only seems circular has its result`,
+  `a sheet without a circle is never searched for one` (Univer's walk that orders the formulas notes
+  one that it meets again on the way from itself: the patch of `@univerjs/engine-formula`),
   `a workbook that Excel iterates is calculated as before`; (`packages/cli/tests/xlsx-engine-gaps.test.ts`)
   `a circular formula is 0 and what reads it counts from 0`; (`test_circular_references.rs`)
   `every_cell_of_a_cycle_is_0_and_its_readers_count_from_0`.

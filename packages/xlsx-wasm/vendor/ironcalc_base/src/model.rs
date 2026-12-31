@@ -875,26 +875,30 @@ impl<'a> Model<'a> {
                     cell_reference.row,
                     cell_reference.column,
                 );
-                if let Some(place) = self.place_led_back_to(key) {
-                    if self.workbook.settings.iterate {
-                        return CalcResult::new_error(
-                            Error::CIRC,
-                            cell_reference,
-                            "Circular reference detected".to_string(),
-                        );
-                    }
-                    if let Some((_, first)) = self.path.last_mut() {
-                        *first = place.min(*first);
-                    }
-                    return CalcResult::Number(0.0);
-                }
                 match self.cells.get(&key) {
-                    Some(CellState::Evaluated | CellState::Circular(_)) => {
+                    Some(state) => {
+                        let place = match state {
+                            CellState::Evaluated => None,
+                            _ => self.place_led_back_to(key),
+                        };
+                        if let Some(place) = place {
+                            if self.workbook.settings.iterate {
+                                return CalcResult::new_error(
+                                    Error::CIRC,
+                                    cell_reference,
+                                    "Circular reference detected".to_string(),
+                                );
+                            }
+                            if let Some((_, first)) = self.path.last_mut() {
+                                *first = place.min(*first);
+                            }
+                            return CalcResult::Number(0.0);
+                        }
                         let value = self.get_cell_value(cell, cell_reference);
                         self.note_evaluated(&value);
                         return value;
                     }
-                    _ => {
+                    None => {
                         // mark cell as being evaluated
                         self.cells
                             .insert(key, CellState::Evaluating(self.path.len()));

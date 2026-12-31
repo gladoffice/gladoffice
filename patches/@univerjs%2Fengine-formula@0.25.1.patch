@@ -34,3 +34,12 @@ index 74cbd12be37f46790162692ff304b20783b9eab2..afd99958cbadc1a78cd72cc68af903a4
  		else this.setValue(referenceObject);
  	}
  	setRefOffset(x = 0, y = 0) {
+@@ -12944,6 +12956,8 @@ let FormulaDependencyGenerator = class FormulaDependencyGenerator extends Dispos
+ 					console.error("Dependency tree not found for treeId:", parentTreeId);
+ 					continue;
+ 				}
++				// Modified by GladOffice: a formula met again on the way from itself; without one, nobody searches for circles.
++				if (parentTree === tree || parentTree.isAdded()) this._metCircle = true;
+ 				if (parentTree.isAdded() || tree.isSkip()) continue;
+ 				cacheStack.add(parentTree);
+ 			}
