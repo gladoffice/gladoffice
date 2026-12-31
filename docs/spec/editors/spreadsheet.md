@@ -296,7 +296,10 @@ relative reference as the active cell reads it`).
     bar reads (`indexedFormulaText`); Univer answered `#N/A`.
   - A reference past the sheet's grid (Univer sizes a sheet to its data, at least A1:Z1000)
     reads an empty cell, as anywhere in Excel's 1,048,576 × 16,384 cells: `=AB1+1` on a
-    26-column sheet is 1 (Univer answered `#NAME?`).
+    26-column sheet is 1 (Univer answered `#NAME?`). The reference of a filled formula pasted so
+    near the first row or column that it leaves the sheet is `#REF!`, as its text says and as when
+    the file is opened again (`apps/sheets/tests/shared-formula-live.test.ts`:
+    `a filled formula pasted where its reference leaves the sheet is #REF!`).
   - a 3D reference used as a function argument, `SUM(Sheet1:Sheet4!C1)` or
     `SUM('Jan:Mar'!A1:B2)`, reads that cell or range on every sheet from the first named
     to the last in tab order (Univer read only the first sheet). The formula text, the
