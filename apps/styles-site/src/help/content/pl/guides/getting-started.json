@@ -9,7 +9,7 @@
       "h2": "Utwórz lub otwórz dokument",
       "list": [
         {
-          "text": "Każdy kafelek na stronie głównej tworzy dokument w odpowiedniej aplikacji. Adres taki jak `gladoffice.com/new/doc` robi to samo po otwarciu z zakładki lub linku. Tak samo działają `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` i `music`."
+          "text": "Każdy kafelek na stronie głównej tworzy dokument w odpowiedniej aplikacji. Adres taki jak `gladoffice.com/new/doc` robi to samo po otwarciu z zakładki lub linku. Tak samo działają `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio` i `subtitles`."
         },
         {
           "text": "W adresie możesz też podać nazwę formatu. Adresy `/new/docx`, `/new/xlsx` i `/new/pptx` tworzą dokument, przy którego pierwszym zapisie aplikacja proponuje wybrany format. Adres `/new/md` tworzy plik Markdown w aplikacji Kod i tekst."
@@ -21,16 +21,25 @@
           "text": "Ctrl+K (⌘K) otwiera menu **Polecenia**. Możesz utworzyć dokument dowolnego typu, wykonać konwersję zbiorczą, otworzyć lub zapisać plik, przełączyć kartę albo zmienić motyw lub język. W aplikacjach Dokument i Arkusz kalkulacyjny Ctrl+K wstawia link, a w aplikacji Projektowanie otwiera jej własne polecenia."
         },
         {
-          "text": "**Konwersja zbiorcza**, ostatni kafelek na stronie głównej, konwertuje wiele plików naraz: do jednego wspólnego formatu albo do osobnego formatu dla każdego typu."
+          "text": "**Konwersja zbiorcza**, ostatni kafelek na stronie głównej, konwertuje wiele plików naraz: do jednego wspólnego formatu albo do osobnego formatu dla każdego typu. **Użyj schematu** wykonuje na nich zamiast tego twoją własną listę kroków: rozpoznawanie tekstu, kompresję, znak wodny lub czyszczenie plików PDF; zmianę rozmiaru, znak wodny, kompresję lub czyszczenie obrazów; albo zamianę tekstu, kompresję obrazów i usuwanie danych osobowych w plikach Word, Excel i PowerPoint, a także znak wodny w plikach Word. Jeden schemat przyjmuje jeden z tych rodzajów plików."
         },
         {
-          "text": "Kafelek **Inne przeglądarki plików** na stronie głównej zawiera dziesięć przeglądarek i narzędzie **Hex**. Pokazuje ono bajty dowolnego pliku, niezależnie od typu (**Otwórz plik w widoku szesnastkowym**)."
+          "text": "Znak wodny w schemacie to tekst lub twoje logo. W plikach PDF i obrazach stoi w jednym z dziewięciu miejsc lub powtarza się na całej powierzchni, z ustawionym przez ciebie rozmiarem, kątem i kryciem. W pliku Word zastępuje dotychczasowy znak wodny. Pliki Excel i PowerPoint nie mogą go dostać."
+        },
+        {
+          "text": "W plikach Word, Excel i PowerPoint krok schematu **Znajdź i zamień tekst** zostawia formuły, liczby, pola i adresy linków, a uwaga podaje, w ilu miejscach stary tekst nadal występuje. **Kompresuj obrazy w pliku** zmienia JPEG lub PNG tylko wtedy, gdy dzięki temu będzie mniejszy. **Usuń właściwości i dane osobowe** usuwa właściwości, nazwy autorów i metadane obrazów. Każda zmiana unieważnia podpis cyfrowy, o czym informuje uwaga, a plik wymagający hasła do otwarcia jest odrzucany."
+        },
+        {
+          "text": "Kafelek **Inne przeglądarki plików** na stronie głównej zawiera dziesięć przeglądarek i narzędzie **Hex**. Pokazuje ono bajty dowolnego pliku, niezależnie od typu, i pozwala je nadpisywać (**Otwórz plik jako hex**)."
         },
         {
           "text": "Biblioteka szablonów pokazuje najpierw szablony, których prawdopodobnie szuka najwięcej osób. Szablony na specjalne okazje trafiają wyżej w miarę zbliżania się daty: od sześciu tygodni przed największymi świętami, takimi jak Boże Narodzenie, chiński Nowy Rok, Black Friday lub Diwali, od dwóch tygodni przed większością pozostałych okazji, a od tygodnia przed dniami międzynarodowymi i dniami świadomości. W przypadku okazji obchodzonych tylko w niektórych regionach szablony przesuwają się mniej w innych regionach. Aplikacja rozpoznaje to na podstawie języka przeglądarki. Kolejność jest obliczana w przeglądarce, bez wysyłania jakichkolwiek danych."
         },
         {
           "text": "Gdy nie wpiszesz wyszukiwanych słów, biblioteka obrazów, biblioteka grafik SVG i biblioteka efektów dźwiękowych pokazują po kolei wszystkie kategorie. W każdej z nich pierwsze są elementy używane w największej liczbie szablonów, a po nich najnowsze. Wyszukiwanie pokazuje najpierw najlepiej dopasowane wyniki."
+        },
+        {
+          "text": "Inna witryna może przekazać plik do GladOffice. Strona pod adresem `gladoffice.com/open` wymienia wtedy witrynę i plik, i nic się nie otwiera, dopóki nie naciśniesz **Otwórz**. Zapisz odsyła edytowany plik z powrotem do tej witryny; nie zamykaj tej pierwszej karty, dopóki nie skończysz. Zapisz jako zachowuje plik na twoim urządzeniu."
         }
       ]
     },
@@ -75,7 +84,7 @@
           "text": "Każdy kafelek i każdą sekcję strony głównej można ukryć lub przenieść. Ukryte elementy znajdziesz w menu **Ukryte**. Polecenie Ustawienia › **Przywróć domyślny układ strony głównej** przywraca układ z pierwszej wizyty."
         },
         {
-          "text": "Przycisk **Ustawienia** z ikoną koła zębatego na górnym pasku zawiera opcje, które działają od razu: **Twoje imię**, używane przy adnotacjach PDF i komentarzach w aplikacjach Projektowanie i Prezentacja; **Ruch** (zgodnie z systemem, pełny, ograniczony lub wyłączony); widoczność nagłówka i opisów kafelków na stronie głównej; a w przeglądarce także możliwość otwierania linków w nowej karcie środkowym przyciskiem myszy."
+          "text": "Przycisk **Ustawienia** z ikoną koła zębatego na górnym pasku zawiera opcje, które działają od razu: **Nazwa wyświetlana przy komentarzach**, jedno imię wpisywane w adnotacjach PDF i komentarzach w aplikacjach Projekt i Prezentacja; **Region**, który decyduje o zapisie dat i liczb oraz o tym, czy nowe strony mają format A4, czy Letter; **Animacje** (zgodnie z systemem, pełne, ograniczone lub wyłączone); widoczność nagłówka i opisów kafelków na stronie głównej; a w przeglądarce także możliwość otwierania linków w nowej karcie środkowym przyciskiem myszy."
         },
         {
           "text": "W menu Ustawienia › **Kopia zapasowa** polecenie **Eksportuj ustawienia** zapisuje w pliku twoje opcje, układ strony głównej, motyw, język i preferencje poszczególnych edytorów. Polecenie **Importuj ustawienia…** przywraca je na tym lub innym urządzeniu. Klucze dostawców AI nie są eksportowane. W przeglądarce eksport może również obejmować dokumenty zapisane w tej przeglądarce."
