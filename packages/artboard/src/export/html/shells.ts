@@ -99,6 +99,8 @@ interface DeckSlide {
   transition?: string
   /** the key (in `sounds`) of the sound the slide plays as it appears */
   sound?: string
+  /** its clicks are the pause points of a slide's timeline: gone to and back to one by one */
+  pauses?: boolean
 }
 
 const DECK_CSS = `
@@ -116,7 +118,7 @@ const DECK_RUNTIME = `
   var stage = document.querySelector('.artboard-stage');
   var bar = document.querySelector('.artboard-progress i');
   var W = +stage.getAttribute('data-width');
-  var index = -1, viewed = -1, player = null, shown = null, clickAt = 0, soundTimers = [];
+  var index = -1, viewed = -1, player = null, shown = null, clickAt = 0, ends = 0, soundTimers = [];
   // each sounding step of a group as it starts (docs/spec/sound-effects.md); none without motion
   function sounds(steps) {
     if (!steps || MOTION === 'off' || typeof artboardSound !== 'function') return;
@@ -125,6 +127,12 @@ const DECK_RUNTIME = `
       at += st.delay;
       if (st.sound) soundTimers.push(setTimeout(artboardSound, at, st.sound));
     });
+  }
+  // ms until the last of a group's steps ends
+  function lasts(steps) {
+    var at = 0, end = 0;
+    (steps || []).forEach(function (st) { at += st.delay; end = Math.max(end, at + st.duration); });
+    return end;
   }
   function quiet() { soundTimers.forEach(clearTimeout); soundTimers = []; }
   function fit() {
@@ -156,11 +164,12 @@ const DECK_RUNTIME = `
     // the slide left stops: its timers, loops and pieces end with it
     if (player) player.finish();
     shown = reduceTimeline(TIMELINES[i], MOTION);
-    clickAt = 0;
+    clickAt = ends = 0;
     quiet();
     player = artboardPlayer(s, shown);
     if (how === 'back') {
       player.finish();
+      clickAt = shown.clicks.length;
       // no transition going back (a slide shown again would replay the last one set)
       s.style.animation = '';
     } else {
@@ -169,7 +178,7 @@ const DECK_RUNTIME = `
       if (sound && how === 'forward' && typeof artboardSound === 'function') artboardSound(sound);
       player.reset();
       var p = player, auto = shown.auto;
-      var play = function () { if (p === player) { sounds(auto); p.playAuto(); } };
+      var play = function () { if (p === player) { sounds(auto); p.playAuto(); ends = lasts(auto); } };
       if (held.length) Promise.all(held).then(play); else play();
       var tr = s.getAttribute('data-transition');
       // reduced: a fade; off: none (docs/spec/motion.md, 9.27)
@@ -181,11 +190,57 @@ const DECK_RUNTIME = `
     bar.style.width = ((i + 1) / slides.length) * 100 + '%';
     if (history.replaceState) history.replaceState(null, '', '#' + (i + 1));
   }
+  // a slide with pause points (docs/spec/editors/design-animation.md, Animated presentations)
+  function pauses() { return slides[index].hasAttribute('data-pauses'); }
+  // forward while it plays: at once to the pause point, waiting there
+  function arrive() {
+    if (!pauses() || player.time() >= ends) return false;
+    quiet();
+    player.seek(ends);
+    player.resume();
+    return true;
+  }
+  // back to pause point n: what its clicks and those before brought in stands there
+  function rewind(n) {
+    var undone = {};
+    shown.clicks.slice(n).forEach(function (g) {
+      g.forEach(function (st) { if (st.kind === 'media') undone[st.id] = 1; });
+    });
+    // a clip or music that was playing by then plays on; the player's reset stops them all
+    var on = [].filter.call(slides[index].querySelectorAll('video,audio'), function (m) {
+      var el = m.closest('[data-el-id]');
+      return !m.paused && !(el && undone[el.getAttribute('data-el-id')]);
+    }).map(function (m) { return [m, m.currentTime]; });
+    quiet();
+    player.reset();
+    player.playAuto();
+    ends = lasts(shown.auto);
+    for (clickAt = 0; clickAt < n; clickAt++) {
+      player.next();
+      ends = Math.max(ends, lasts(shown.clicks[clickAt]));
+    }
+    // each group began just now: past the longest of them all have ended
+    ends += 50;
+    player.seek(ends);
+    player.resume();
+    on.forEach(function (o) {
+      o[0].currentTime = o[1];
+      var p = o[0].play();
+      if (p && p.catch) p.catch(function () {});
+    });
+  }
   function next() {
-    if (player && player.next()) return sounds(shown.clicks[clickAt++]);
+    if (arrive()) return;
+    if (player && player.next()) {
+      ends = player.time() + lasts(shown.clicks[clickAt]);
+      return sounds(shown.clicks[clickAt++]);
+    }
     show(index + 1, 'forward');
   }
-  function prev() { show(index - 1, 'back'); }
+  function prev() {
+    if (pauses() && clickAt) rewind(clickAt - 1);
+    else show(index - 1, 'back');
+  }
   addEventListener('keydown', function (e) {
     // keys on a focused player (space, arrows) work the player, not the slides
     if (e.target && e.target.closest && e.target.closest('video,audio')) return;
@@ -380,7 +435,7 @@ export function deckHtml(
       (s, i) =>
         `<section class="artboard-slide" data-index="${i}" data-height="${s.height}"${
           s.transition ? ` data-transition="${escapeMarkup(s.transition)}"` : ''
-        }${sounded && s.sound ? ` data-sound="${escapeMarkup(s.sound)}"` : ''}>${s.markup}</section>`,
+        }${s.pauses ? ' data-pauses' : ''}${sounded && s.sound ? ` data-sound="${escapeMarkup(s.sound)}"` : ''}>${s.markup}</section>`,
     )
     .join('\n')
   return `${head(

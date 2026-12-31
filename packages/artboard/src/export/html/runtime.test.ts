@@ -11,6 +11,7 @@ import { singleHtmlFile } from './present'
 import { exportHtmlFiles, folderHtmlFiles } from './bundle'
 import type { MotionPolicy } from '../../types'
 import { buildTimeline, pageContext } from '../../animation/timeline'
+import { createMedia } from '../../media/media'
 import { createDocument, createPage, createShape } from '../../utils/factory'
 
 /** a page's window in jsdom (the package has no types of its own here) */
@@ -490,6 +491,121 @@ describe('the exported deck', () => {
     key(window, 'ArrowRight')
     key(window, 'ArrowLeft')
     expect(slides[0]!.style.animation).not.toContain('artboard-tr-fade')
+  })
+})
+
+describe('the exported deck at the pause points of a slide', () => {
+  /** three shapes, one for each segment, then a slide without a timeline */
+  const files = () => {
+    const doc = createDocument({ name: 'Clock', width: 800, height: 600 })
+    doc.kind = 'deck'
+    doc.motion = { policy: 'always' }
+    const shape = (id: string, at: number) =>
+      createShape({
+        id,
+        animation: { effect: 'fade', trigger: 'auto', order: 0, delay: 0, duration: 300, at },
+      })
+    const film = createMedia({
+      kind: 'audio',
+      src: 'data:audio/mp4;base64,AAAA',
+      mimeType: 'audio/mp4',
+    })
+    doc.pages = [
+      {
+        ...createPage(),
+        timeline: { length: 3000, segments: [{ start: 0 }, { start: 1000 }, { start: 2000 }] },
+        elements: [
+          shape('one', 0),
+          shape('two', 1000),
+          shape('three', 2000),
+          { ...film, id: 'film' },
+        ],
+      },
+      { ...createPage(), elements: [createShape({ id: 'last' })] },
+    ]
+    return exportHtmlFiles(doc)
+  }
+  const open = async () => {
+    let now = 0
+    const html = new TextDecoder().decode(
+      new TextEncoder().encode((await files()).get('index.html') as string),
+    )
+    const plays: string[] = []
+    const { window } = run(html, undefined, (w) => {
+      w.performance.now = () => now
+      const media = w.HTMLMediaElement.prototype
+      const playing = new WeakSet<HTMLMediaElement>()
+      Object.defineProperty(media, 'paused', {
+        get(this: HTMLMediaElement) {
+          return !playing.has(this)
+        },
+      })
+      media.play = function () {
+        playing.add(this)
+        plays.push('play')
+        return Promise.resolve()
+      }
+      media.pause = function () {
+        playing.delete(this)
+      }
+    })
+    const doc = window.document
+    const seen = () =>
+      ['one', 'two', 'three'].filter(
+        (id) =>
+          !doc.querySelector(`[data-el-id="${id}"]`)!.classList.contains('artboard-anim-hidden'),
+      )
+    const slide = () => doc.querySelector('.artboard-slide.is-current')!.getAttribute('data-index')
+    return { window, seen, slide, plays, wait: (ms: number) => (now += ms) }
+  }
+
+  it('a pause point waits for a key, and Back goes to the one before', async () => {
+    const { window, seen, slide, wait } = await open()
+    wait(5000)
+    expect(seen()).toEqual(['one'])
+    key(window, 'ArrowRight')
+    wait(5000)
+    expect(seen()).toEqual(['one', 'two'])
+    key(window, 'ArrowRight')
+    wait(5000)
+    expect(seen()).toEqual(['one', 'two', 'three'])
+    key(window, 'ArrowLeft')
+    expect(seen()).toEqual(['one', 'two'])
+    key(window, 'ArrowLeft')
+    expect([seen(), slide()]).toEqual([['one'], '0'])
+    for (let k = 0; k < 3; k++) {
+      key(window, 'ArrowRight')
+      wait(5000)
+    }
+    expect(slide()).toBe('1')
+    // back onto the slide: its end, then its last pause point
+    key(window, 'ArrowLeft')
+    expect([seen(), slide()]).toEqual([['one', 'two', 'three'], '0'])
+    key(window, 'ArrowLeft')
+    expect(seen()).toEqual(['one', 'two'])
+    window.close()
+  })
+
+  it('a key while it plays goes to the pause point and waits there', async () => {
+    const { window, seen, slide, wait } = await open()
+    wait(100)
+    key(window, 'ArrowRight')
+    expect(seen()).toEqual(['one'])
+    key(window, 'ArrowRight')
+    expect(seen()).toEqual(['one', 'two'])
+    expect(slide()).toBe('0')
+    window.close()
+  })
+
+  it('a clip that was playing by the pause point plays on after Back', async () => {
+    const { window, plays, wait } = await open()
+    await vi.waitFor(() => expect(plays).toHaveLength(1))
+    wait(5000)
+    key(window, 'ArrowRight')
+    wait(5000)
+    key(window, 'ArrowLeft')
+    expect(window.document.querySelector('audio')!.paused).toBe(false)
+    window.close()
   })
 })
 

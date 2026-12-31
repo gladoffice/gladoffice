@@ -2,6 +2,7 @@
 // A slide that plays on a clock and waits at its pause points
 // (docs/spec/editors/design-animation.md, Animated presentations).
 import { expect, test, type Locator } from '@playwright/test'
+import { pathToFileURL } from 'node:url'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
 import {
@@ -85,6 +86,37 @@ test('a pause point stops the show until a click, and Back returns to it', async
   await seen(at('second'), 0)
   await seen(at('first'), 1)
   await expect(counter).toHaveText('1 / 2')
+})
+
+test('an exported web page waits at a pause point, and Back returns to it', async ({
+  page,
+  context,
+}, testInfo) => {
+  await dropFile(page, 'Clock.glad', gladBytes(deck()), GLAD_MIME)
+  const frame = await editor(page, 'slides')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as HTML').click()
+  await dialog.getByRole('button', { name: 'Single HTML file' }).click()
+  const saved = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const path = testInfo.outputPath('clock.html')
+  await (await saved).saveAs(path)
+  const show = await context.newPage()
+  await show.goto(pathToFileURL(path).href)
+  const at = (id: string) => show.locator(`.is-current [data-el-id="${id}"]`)
+  await expect(at('first')).toBeVisible()
+  await expect(at('second')).toBeHidden()
+  // once to the pause point if it still plays, then past it
+  await expect(async () => {
+    await show.mouse.click(1000, 300)
+    await expect(at('second')).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await show.keyboard.press('ArrowLeft')
+  await expect(at('second')).toBeHidden()
+  await expect(at('first')).toBeVisible()
+  await expect(at('last')).toHaveCount(0)
 })
 
 test('presenter view follows the segments in both windows and in the notes', async ({

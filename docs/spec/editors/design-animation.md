@@ -401,12 +401,40 @@ are used as they are, and load when such a slide is first shown.
 - **Notes.** `notes` of a segment, beside the slide's own. The notes pane shows a field for
   each segment, named by its start, once there is a pause point; presenter view lists them
   under the slide's notes, the one playing (or waiting at its end) highlighted and in view.
-- **Exports.** HTML and PowerPoint get the slide as `toClicks` makes it: a click for each
+- **HTML and PowerPoint** get the slide as `toClicks` makes it: a click for each
   pause point, an element that comes or goes during the slide fading in at once or
-  disappearing. What they cannot do is named: an effect still running at a pause point runs
-  to its end there, and PowerPoint has no segment notes, which join the slide's notes
-  (`PowerPoint leaves out: Timeline`). MP4, GIF, HyperFrames and Remotion play straight
-  through: a pause becomes nothing.
+  disappearing. What they cannot do is named: an effect or a clip still running at a pause
+  point runs on there, a pause point nothing starts after is none, and PowerPoint has no segment
+  notes, which join the slide's notes (`PowerPoint leaves out: Timeline`).
+  The exported HTML page (`export/html/shells.ts`, `data-pauses`) goes to and fro as the show
+  does: forward (a click, a key, a swipe) while something still comes in shows it at once and
+  waits there, Back shows the pause point before, waiting, and before the first one the previous
+  slide; coming back to a slide shows its end. After Back a clip that was playing by that pause
+  point plays on, and one that started later waits to start again.
+- **MP4, WebM, GIF, APNG and WebP** (2026-12-31; `export/video/pause-holds.ts`) hold the
+  picture at each pause point, just before what starts there: loops and clips stand still,
+  background music plays on. The hold is as long as the document's recorded talk stood there;
+  without one, the slide's **Advance after**; else the time to read what came since the pause
+  point before: 1.5 seconds, a second for every four words or seven CJK characters and two for a
+  chart, at most 12 seconds. A deck made a video document (docs/spec/video.md, Presentations as
+  videos) has the same holds; there an effect still running at a pause point runs to its end and
+  loops go on. The preview under the canvas, HyperFrames and Remotion play straight through.
+- **Not built: the rest of step 3** (notes, 2026-12-31).
+  - _A video opened as a presentation:_ one command on a video document that makes a deck of a
+    copy, never the open file. Each scene becomes a slide whose `timeline` has the scene's length
+    and one segment; element times, steps and transitions stay as they are, since a slide with a
+    timeline plays as a scene does. Pause points: a scene's end needs none (the show waits there);
+    inside a scene one where a new text or chart comes in at least 1.5 s after the last, before
+    it. The audio lanes and captions have no place in a deck: a voice cut at the scene starts could
+    become each slide's own sound; music and captions would be named as left out. To
+    decide first: whether pause points are placed at all or left to the person.
+  - _PowerPoint, a clip for each segment:_ for a slide with something `toClicks` cannot carry (an
+    effect running over a pause point, an effect PowerPoint has no preset for), the slide drawn as
+    one MP4 a segment (`exportVideo` on that segment's times), laid over each other, the next one
+    started by the click that ends the one before, its first picture as poster. The price: nothing
+    on such a slide can be edited or read aloud, the file grows by about 1 MB for every ten
+    seconds, and a browser without an H.264 encoder cannot write it. So only as a choice for the
+    person, for named slides, never by itself.
 - **AI, CLI and MCP:** `setSlideTimeline` (page, length or null, segments, element times);
   `design read` gives the page's `timeline`. Steps are placed with `at` of `addAnimation` and
   `setAnimation`.
@@ -416,7 +444,15 @@ by-paragraph build becomes a step for each paragraph`, `a timeline from a file i
 dropped`, `a file with a slide timeline is minor 1 and any other minor 0`; (`slide-clock.test.ts`)
   `it plays to the next pause point and waits`, `forward while it plays jumps to the pause
 point`, `back shows the pause point before`; (E2E `slide-timeline.spec.ts`) `a pause point
-stops the show until a click, and Back returns to it`.
+stops the show until a click, and Back returns to it`, `an exported web page waits at a pause
+point, and Back returns to it`; holds (`export/video/pause-holds.test.ts`) `it holds for the time to
+read what came since the pause point before`, `the recorded talk says how long it stood there, and
+a slide with Advance after its time`, `the picture holds just before what starts there, and what
+follows comes later`, `music plays on over a pause point, a clip stands still and a sound comes
+with its step`; HTML (`export/html/runtime.test.ts`) `a pause point waits for a key, and Back goes
+to the one before`, `a key while it plays goes to the pause point and waits there`, `a clip that was
+playing by the pause point plays on after Back`; (E2E `video-export.spec.ts`) `a slide's pause
+point holds the picture in the MP4`.
 
 ### Video and animated GIF export (Design and Slides)
 

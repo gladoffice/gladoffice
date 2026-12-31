@@ -205,6 +205,9 @@ function* htmlFilesSteps(
   /** the code that runs: each element's `data-code-run` by id (`codeToRun`) */
   code?: ReadonlyMap<string, string>,
 ): Generator<void, Map<string, string | Uint8Array>> {
+  // the pages' player waits for clicks: a slide's pause points are clicks (design-animation.md)
+  const paused = new Set(source.pages.flatMap((p) => (p.timeline ? [p.id] : [])))
+  source = { ...source, pages: source.pages.map(clicksOnly) }
   source = drawableDocument(source, t('Needs a newer GladOffice'), t('Code'))
   const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
@@ -276,6 +279,7 @@ function* htmlFilesSteps(
           return {
             markup: markups[n]!,
             height: pageHeight(doc, p),
+            ...(paused.has(p.id) ? { pauses: true } : {}),
             ...(p.transitionSound ? { sound: soundKey(p.transitionSound) } : {}),
             // a fly-through's move replaces the slides' transitions (fly-through.md, 2.4)
             transition:
@@ -549,8 +553,7 @@ export async function exportHtmlFiles(
   if (hasLightField(doc)) await loadLightFieldRuntime()
   // trusted code runs in the pages (docs/spec/code-layer.md, 7)
   const code = await codeToRun(doc)
-  // the pages' player waits for clicks, not at pause points (design-animation.md)
-  const own = await inlineBlobImages({ ...doc, pages: doc.pages.map(clicksOnly) })
+  const own = await inlineBlobImages(doc)
   // a website's or app's hovers never make a text less readable (docs/spec/motion.md, 9.32)
   const ready =
     kind === 'site' || kind === 'app'
