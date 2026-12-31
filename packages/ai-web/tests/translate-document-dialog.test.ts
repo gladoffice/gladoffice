@@ -136,6 +136,14 @@ it('the result lists what stayed and what overflows', async () => {
   expect(open).toHaveBeenCalledTimes(1)
 })
 
+it('the pages of a PDF whose text cannot be read are named', async () => {
+  const open = vi.fn()
+  const { find, start } = show({ run: async () => ({ ...DONE, notRead: [2, 5], open }) })
+  await start()
+  await vi.waitFor(() => expect(find('[data-translate-not-read]').textContent).toMatch(/2, 5/))
+  expect(open).not.toHaveBeenCalled()
+})
+
 it("a provider's problem is told, and the form stays for another try", async () => {
   const { find, start } = show({
     run: async () => {

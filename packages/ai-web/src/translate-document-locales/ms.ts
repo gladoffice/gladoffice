@@ -25,6 +25,7 @@ export default {
   compared: 'Not translated, because formulas, filters, lists or PivotTables compare with them:',
   thread: 'Not translated, because these comments are signed by their authors:',
   overflow: 'The text no longer fits in these boxes:',
+  notRead: 'Not translated, because their text cannot be read (scans, for example): pages {pages}.',
   controls: 'Some content controls are not translated.',
   labels: 'The categories and series names of some charts are not translated.',
   failed: 'The document could not be translated. Nothing was changed.',
