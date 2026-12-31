@@ -192,6 +192,38 @@ describe('mind maps and flowcharts on a page', () => {
     expect(group().diagram!.nodes[1]!.text).toBe('')
   })
 
+  it('an edit that typed nothing is no step', () => {
+    add('flowchart-down', 'A\nB')
+    act('add', 'n2')
+    editor.undo()
+    const [past, future] = [editor.past.length, editor.future.length]
+    editor.startTextEdit(text('n1').id)
+    editor.stopTextEdit()
+    expect([editor.past.length, editor.future.length]).toEqual([past, future])
+  })
+
+  it('a changed text keeps the runs beside what changed', () => {
+    for (const layout of ['mind-map', 'basic-process'] as const) {
+      add(layout, 'Read docs\nB')
+      const bold = { text: 'docs', fontWeight: 700, href: 'https://example.com' }
+      editor.setEditedText(text('n1').id, [{ runs: [{ text: 'Read ' }, bold] }])
+      act({ outline: 'Open docs\nB' }, 'n1')
+      expect(text('n1').text).toBe('Open docs')
+      expect(text('n1').paragraphs![0]!.runs.at(-1)).toMatchObject(bold)
+    }
+  })
+
+  it('a flowchart that was a pyramid for a while has its shapes again', () => {
+    add('flowchart-down', '(Start)\nGood?\nC')
+    act({ layout: 'basic-pyramid' }, 'n1')
+    act({ layout: 'flowchart-down' }, 'n1')
+    expect(['n1', 'n2', 'n3'].map((n) => [shape(n).shapeId, shape(n).path])).toEqual([
+      ['prst:flowChartTerminator', undefined],
+      ['prst:flowChartDecision', undefined],
+      ['rect', undefined],
+    ])
+  })
+
   it('a drag on a node moves the diagram', () => {
     add('mind-map', 'Root\n  A')
     const { id } = text('n2')

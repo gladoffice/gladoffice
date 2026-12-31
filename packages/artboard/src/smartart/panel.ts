@@ -4,7 +4,7 @@ import { deleteWithUndo } from '../components/actions'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { graphLook } from './graph'
 import { smartArtAction } from './edit'
-import { editDiagram, nodeTextIds } from './element'
+import { editDiagram, nodeTextIds, syncDiagramText } from './element'
 import { diagramNode, graphNodeOf } from './find'
 
 /** one action on the diagram element `id` is or is in; returns what to select next */
@@ -80,7 +80,10 @@ diagramNode.key = (id, e, typing = false) => {
 
 /** the boxes take the size of the text typed, in the edit's own step */
 diagramNode.leftText = (id) => {
-  if (!graphNodeOf(editor.page.elements, id)) return false
+  const hit = graphNodeOf(editor.page.elements, id)
+  if (!hit) return false
+  // nothing typed: no step, and Redo stays
+  if (JSON.stringify(syncDiagramText(hit.group)) === JSON.stringify(hit.group.diagram)) return true
   editor.mapDocument((d) => {
     const { group, nodeId } = graphNodeOf(d.pages[editor.pageIndex]!.elements, id)!
     const text = findElement(editor.page, nodeTextIds(group)[nodeId] ?? '')

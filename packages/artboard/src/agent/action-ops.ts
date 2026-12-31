@@ -199,6 +199,16 @@ export const ACTION_NOTES = [
   `setWordArt warps: ${WARP_GALLERY.map((g) => `${g.group.toLowerCase()} ${g.presets.join(', ')}`).join('; ')}.`,
 ]
 
+/** what the diagram refuses is the op's own error */
+function refusing<T>(edit: () => T): T {
+  try {
+    return edit()
+  } catch (e) {
+    if (e instanceof DiagramOpError) throw new OpError(e.message)
+    throw e
+  }
+}
+
 function smartArtOp(op: Extract<ActionOp, { op: 'editSmartArt' }>): DiagramOp {
   const { action, node } = op
   if (action === 'add') return { op: 'add', after: node, text: op.text ?? '', child: op.child }
@@ -281,10 +291,11 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
         height: Math.round(doc.height * 0.55),
       })
       const kind = op.layout === 'vertical-list' ? 'vertical-bullet-list' : op.layout
+      const { outline } = op
       const diagram = op.labels
         ? createDiagram(kind, op.labels, op.levels)
-        : op.outline !== undefined
-          ? diagramFromText(kind, op.outline)
+        : outline !== undefined
+          ? refusing(() => diagramFromText(kind, outline))
           : undefined
       const group = smartArt(kind, box.width, box.height, 'Text', diagram, graphLook(doc, at))
       Object.assign(group, { x: box.x, y: box.y })
@@ -296,14 +307,10 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
     case 'editSmartArt': {
       const { el, page } = element(doc, op.id)
       if (!isDiagram(el)) throw new OpError(`element "${op.id}" is not a SmartArt diagram`)
-      try {
-        const r = editDiagram(el, smartArtOp(op), graphLook(doc, doc.pages.indexOf(page)))
-        fitScriptFonts([{ elements: [el] }])
-        return { op: op.op, id: el.id, ...(r.nodeId ? { node: r.nodeId } : {}), ...diagramIds(el) }
-      } catch (e) {
-        if (e instanceof DiagramOpError) throw new OpError(e.message)
-        throw e
-      }
+      const look = graphLook(doc, doc.pages.indexOf(page))
+      const r = refusing(() => editDiagram(el, smartArtOp(op), look))
+      fitScriptFonts([{ elements: [el] }])
+      return { op: op.op, id: el.id, ...(r.nodeId ? { node: r.nodeId } : {}), ...diagramIds(el) }
     }
     case 'recolorDesign': {
       if (op.font && !fontFamilies().includes(op.font))

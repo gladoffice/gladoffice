@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { applyDiagramOp, diagramFromText, outlineText } from '../src'
+import { applyDiagramOp, diagramFromText, DiagramOpError, outlineText } from '../src'
 
 const TEXT = `(Start)
 Read the order
@@ -52,6 +52,24 @@ describe('outline text', () => {
     // a step that ends in a question mark and was made a plain step stays one
     const plain = applyDiagramOp(d, { op: 'setKind', id: 'n3', kind: 'step' }).diagram
     expect(diagramFromText('flowchart-down', outlineText(plain), plain)).toEqual(plain)
+  })
+
+  it('a moved line keeps its node, and an empty or listed text stays', () => {
+    const d = diagramFromText('mind-map', 'Root\n  Sales\n  Ops\n  x\n  y')
+    const swapped = diagramFromText('mind-map', 'Root\n  Ops\n  Sales\n  new\n  y', d)
+    expect(swapped.nodes.map((n) => n.id)).toEqual(['n1', 'n3', 'n2', 'n4', 'n5'])
+    let odd = applyDiagramOp(d, { op: 'setText', id: 'n2', text: '' }).diagram
+    odd = applyDiagramOp(odd, { op: 'setText', id: 'n3', text: '- 10%' }).diagram
+    expect(diagramFromText('mind-map', outlineText(odd), odd)).toEqual(odd)
+    expect(diagramFromText('mind-map', outlineText(odd)).nodes).toEqual(odd.nodes)
+    expect(() => diagramFromText('mind-map', 'a\n'.repeat(501))).toThrow(DiagramOpError)
+  })
+
+  it('an outline edited as a mind map keeps what only a flowchart shows', () => {
+    const flow = diagramFromText('flowchart-down', 'A\n[Yes] Good? -> [No] A')
+    const map = applyDiagramOp(flow, { op: 'setLayout', layout: 'mind-map' }).diagram
+    const { nodes } = diagramFromText('mind-map', 'A\nReady?', map)
+    expect(outlineText({ layout: 'flowchart-down', nodes })).toBe('A\n[Yes] Ready? -> [No] A')
   })
 
   it('links name nodes by their text', () => {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A diagram's outline as text and back (docs/spec/diagrams.md, Outline text).
 import {
+  DiagramOpError,
   isFlowchart,
   MAX_DIAGRAM_LEVEL,
   MAX_DIAGRAM_NODES,
@@ -15,6 +16,8 @@ import {
 export const OUTLINE_SYNTAX =
   'one line a node, two spaces a level; in a flowchart (Start) and (End), {Decision} or a line ending in ?, whose children are its branches, [Yes] before the text labels the link into it, " -> Text" after it links to the node with that text, also back'
 
+/** a list's mark, which an outline copied from elsewhere may have; alone it is an empty node */
+const BULLET = /^[-*•](?:\s+|$)/
 const QUESTION = /[?？؟]$/
 const oneLine = (text: string) => text.replace(/\n/g, '\\n')
 const lines = (text: string) => text.replace(/\\n/g, '\n')
@@ -40,7 +43,12 @@ function lineOf(node: DiagramNode, nodes: readonly DiagramNode[], flow: boolean)
 
 export function outlineText({ layout, nodes }: Diagram): string {
   const flow = isFlowchart(layout)
-  return nodes.map((n) => '  '.repeat(n.level) + lineOf(n, nodes, flow)).join('\n')
+  return nodes
+    .map((n) => {
+      const line = lineOf(n, nodes, flow)
+      return '  '.repeat(n.level) + (!line.trim() ? '-' : BULLET.test(line) ? `- ${line}` : line)
+    })
+    .join('\n')
 }
 
 /** a leading `[Label] ` and the rest */
@@ -78,17 +86,19 @@ function parseLine(line: string, first: boolean) {
 /**
  * The diagram `text` says. Lines are matched with `previous` in order, so an unchanged line keeps
  * its node whole and a changed one its id and picture (the look on the page goes by the id).
+ * More lines than a diagram holds are refused, never cut off.
  */
 export function diagramFromText(layout: DiagramLayout, text: string, previous?: Diagram): Diagram {
   const flow = isFlowchart(layout)
   const rows = text
     .split(/\r?\n/)
     .filter((l) => l.trim())
-    .slice(0, MAX_DIAGRAM_NODES)
     .map((l) => ({
       indent: /^\s*/.exec(l)![0].replace(/\t/g, '  ').length,
-      line: l.trim().replace(/^[-*•]\s+/, ''),
+      line: l.trim().replace(BULLET, ''),
     }))
+  if (rows.length > MAX_DIAGRAM_NODES)
+    throw new DiagramOpError(`a diagram holds at most ${MAX_DIAGRAM_NODES} nodes`)
   if (!rows.length) rows.push({ indent: 0, line: '' })
 
   const old = previous?.nodes ?? []
@@ -108,9 +118,10 @@ export function diagramFromText(layout: DiagramLayout, text: string, previous?: 
     open.push(indent)
     const was = old[keeps[i]!]
     if (was && oldLines[keeps[i]!] === line) return void nodes.push({ ...was, level })
-    const { node, targets } = flow
-      ? parseLine(line, i === 0)
-      : { node: { text: lines(line) }, targets: [] }
+    // a mind map's text says nothing of kinds, labels and links: they stay for a flowchart
+    if (!flow)
+      return void nodes.push({ ...(was ?? { id: `n${next++}` }), text: lines(line), level })
+    const { node, targets } = parseLine(line, i === 0)
     if (targets.length) named.push({ from: i, targets })
     nodes.push({
       id: was?.id ?? `n${next++}`,
@@ -131,7 +142,7 @@ export function diagramFromText(layout: DiagramLayout, text: string, previous?: 
   return { layout, nodes }
 }
 
-/** for each new line the old one it is: unchanged lines first, then what lies between them in order */
+/** for each new line the old one it is: unchanged lines, also moved ones, then the rest in order */
 function matched(old: readonly string[], now: readonly string[]): (number | undefined)[] {
   // the longest common run of lines (at most 500 × 500)
   const best = Array.from({ length: old.length + 1 }, () => new Uint16Array(now.length + 1))
@@ -146,15 +157,25 @@ function matched(old: readonly string[], now: readonly string[]): (number | unde
     else if (best[i + 1]![j]! >= best[i]![j + 1]!) i++
     else j++
   }
-  // between two kept lines the nth changed one takes the nth old one left there
+  const inPlace = out.slice()
+  const taken = new Set(out)
+  const take = (a: number, k: number) => {
+    out[a] = k
+    taken.add(k)
+  }
+  now.forEach((line, a) => {
+    if (out[a] !== undefined) return
+    const k = old.findIndex((l, n) => l === line && !taken.has(n))
+    if (k >= 0) take(a, k)
+  })
+  // between two lines in place the nth changed one takes the nth old one left there
   let from = 0
   for (let a = 0; a < now.length; a++) {
-    if (out[a] !== undefined) {
-      from = out[a]! + 1
-      continue
-    }
-    const until = out.slice(a).find((k) => k !== undefined) ?? old.length
-    if (from < until) out[a] = from++
+    if (inPlace[a] !== undefined) from = inPlace[a]! + 1
+    if (out[a] !== undefined) continue
+    const until = inPlace.slice(a).find((k) => k !== undefined) ?? old.length
+    while (taken.has(from)) from++
+    if (from < until) take(a, from)
   }
   return out
 }

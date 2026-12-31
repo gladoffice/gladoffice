@@ -186,7 +186,7 @@ describe('diagram ops', () => {
       { op: 'add', text: 'z' },
     ]
     for (const layout of OFFICE_LAYOUTS) {
-      let d = { ...sample(), layout }
+      let d: Diagram = { ...sample(), layout }
       for (const op of ops) {
         d = run(d, op).diagram
         expect(normalizeDiagram(d)).toEqual(d)

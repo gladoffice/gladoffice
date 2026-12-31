@@ -160,8 +160,8 @@ export function routeConnectors(page: Page, only?: ReadonlySet<string>): void {
 }
 
 /**
- * A bend outside its two ends keeps its distance from the start when they move: a share of a
- * way that has become short would bring the line back over what it runs round. In place on the
+ * A bend outside its two ends keeps its distance from the outer one when they move: a share of a
+ * way that has changed would bring the line over what it runs round. In place on the
  * connector; returns the end, moved by at most a px (a share needs some way, as in PowerPoint).
  */
 function keepOutside(el: LineElement, start: Point, end: Point): Point {
@@ -169,8 +169,12 @@ function keepOutside(el: LineElement, start: Point, end: Point): Point {
   if (c.bend! >= 0 && c.bend! <= 1) return end
   const axis = c.vertical ? 'y' : 'x'
   const was = connectorEnds(el)
-  const lane = c.bend! * (was.end[axis] - was.start[axis])
+  const before = c.bend! * (was.end[axis] - was.start[axis])
+  const low = before < 0
+  const outer = (a: number, b: number) => (low ? Math.min(a, b) : Math.max(a, b))
+  const away = before - outer(0, was.end[axis] - was.start[axis])
   const way = end[axis] - start[axis]
+  const lane = outer(0, way) + away
   const next = Math.abs(way) < 1 ? 1 : way
   const bend = Math.round((lane / next) * 1e4) / 1e4
   if (bend !== c.bend) c.bend = bend

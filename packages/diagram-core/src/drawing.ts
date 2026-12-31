@@ -183,7 +183,7 @@ export function diagramDrawing(diagram: Diagram, width: number, height: number):
         wPx: r2(Math.abs(c.x2 - c.x1)),
         hPx: r2(Math.abs(c.y2 - c.y1)),
         prst: 'line',
-        lnHex: hex(DIAGRAM_COLORS.accents[0]),
+        lnHex: hex(DIAGRAM_COLORS.accents[0]!),
         lnWPx: 2,
         ...((c.x2 - c.x1) * (c.y2 - c.y1) < 0 ? { flipH: true } : {}),
       })

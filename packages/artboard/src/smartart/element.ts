@@ -18,7 +18,7 @@ import {
 import type { CanvasElement, GroupElement, ImageElement, ShapeElement, TextElement } from '../types'
 import { uid } from '../utils/id'
 import { createImage, createLine, createShape, createText } from '../utils/factory'
-import { setPlainText } from '../text/runs'
+import { replaceRange } from '../text/runs'
 import { safeImageSrc } from '../export/safe-image-src'
 import type { DiagramGroup } from './find'
 import { graphChildren, OFFICE_LOOK, type GraphLook } from './graph'
@@ -75,11 +75,24 @@ function partsOf(group: DiagramGroup): Map<string, Parts> {
   return out
 }
 
+/** gives the box the text, its runs outside what differs as they are */
+function retext(el: TextElement, text: string): void {
+  const was = el.text
+  if (was === text) return
+  const shorter = Math.min(was.length, text.length)
+  let start = 0
+  while (start < shorter && was[start] === text[start]) start++
+  let end = 0
+  while (end < shorter - start && was.at(-1 - end) === text.at(-1 - end)) end++
+  replaceRange(el, start, was.length - end, text.slice(start, text.length - end))
+}
+
 /** what a node's place and kind say of its children; the rest of an element is its look */
 const PLACED = new Set(['id', 'x', 'y', 'width', 'height', 'rotation', 'text', 'fontSize', 'src'])
 /** what a new layout gives a child again */
 const LAYOUT_LOOK = new Set([
   'shapeId',
+  'path',
   'fill',
   'stroke',
   'strokeWidth',
@@ -124,10 +137,11 @@ function drawGraph(
           : !LAYOUT_LOOK.has(key),
     )
     const next = Object.assign(el, Object.fromEntries(own)) as CanvasElement
-    if (next.type === 'text' && old.type === 'text' && next.text !== old.text) {
+    // its own runs still say the old text
+    if (next.type === 'text' && old.type === 'text' && own.some(([key]) => key === 'paragraphs')) {
       const { text } = next
       next.text = old.text
-      setPlainText(next, text)
+      retext(next, text)
     }
     return next
   })
@@ -203,7 +217,7 @@ function draw(
       rotation: 0,
       fontSize: Math.round(t.fontSize),
     }
-    if (text.text !== node.text) setPlainText(text, node.text)
+    retext(text, node.text)
     add(text, item.nodeId)
     if (item.picture && safeImageSrc(node.picture))
       add(

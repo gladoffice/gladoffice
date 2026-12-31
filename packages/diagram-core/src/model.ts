@@ -26,6 +26,9 @@ export const DIAGRAM_LAYOUTS = [...OFFICE_LAYOUTS, ...GRAPH_LAYOUTS] as const
 
 export type DiagramLayout = (typeof DIAGRAM_LAYOUTS)[number]
 
+/** what an op or an outline cannot do, in a sentence for its caller */
+export class DiagramOpError extends Error {}
+
 /** Office's names of the layouts, in English: each app's dictionary translates them */
 export const DIAGRAM_LAYOUT_NAMES: Record<DiagramLayout, string> = {
   'basic-list': 'Basic Block List',

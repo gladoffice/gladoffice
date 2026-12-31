@@ -105,13 +105,10 @@ export function flowchart(
       const before = n ? items[n - 1]! : reached[0]
       const step = (label ? (right ? label.width + 1.2 : label.height + 0.6) : 0) + STEP
       const start = run.end + (run.open.length || n ? step : 0)
+      // of several links into the node, the label is on the decision's own or on the last
+      const named = run.open.find((o) => o === before) ?? run.open.at(-1)
       for (const o of run.open)
-        flows.push({
-          from: o,
-          to: i,
-          branch: branch && !n,
-          labelled: run.open.length === 1 || o === before,
-        })
+        flows.push({ from: o, to: i, branch: branch && !n, labelled: o === named })
       along[i] = start
       take({
         ids: [i],

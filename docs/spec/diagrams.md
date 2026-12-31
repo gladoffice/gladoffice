@@ -40,7 +40,8 @@ on Slides, Design and Whiteboard pages and leaves through every export those hav
 - **Flowchart:** nodes on one level follow each other. The children of a decision are its
   branches, side by side, and each branch runs into the node after the decision. The children of
   any other node go on from it, so a branch of three steps is a node with two children. An end
-  goes nowhere. A step with `links` goes only there; a decision's `links` are more of its answers.
+  goes nowhere but where its `links` say. A step with `links` goes there and to its children, not
+  to the next node; a decision's `links` are more of its answers.
   A decision with fewer than two answers also goes on to the node after it.
 
 ### Outline text
@@ -49,9 +50,11 @@ on Slides, Design and Whiteboard pages and leaves through every export those hav
 (or a tab) a level. In a flowchart `(Text)` is a start (the first node) or an end, `{Text}` a
 decision, as is a line that ends in a question mark; `[Label]` before the text is the link's label,
 and ` -> Text` after it a link to the first node with that text, ` -> [Label] Text` one with a label.
-A line break in a node is written `\n`. A line that is unchanged keeps its node with all it has (id,
-picture, look), and the nth changed line between two unchanged ones takes the nth node there. A
-link whose target is not found stays as text.
+A line break in a node is written `\n`, an empty node `-`; a list's mark before a text is dropped.
+A line that is unchanged keeps its node with all it has (id, picture, look), also where it was
+moved, and the nth changed line between two unchanged ones takes the nth node there. A mind map's
+text says nothing of kinds, labels and links, so an edit keeps them. A link whose target is not
+found stays as text. More than 500 lines are refused.
 
 ## Layouts
 
@@ -138,17 +141,21 @@ diagram, as in SmartArt.
 packages/diagram-core/tests/graph.test.ts: `one node, a hundred nodes, long, deep and lopsided
 outlines fit the box and overlap nothing`, `a mind map has its root in the middle and branches on
 both sides in outline order`, `a mind map draws later top-level nodes as branches`, `a decision's
-branches lie side by side and meet at the next step`, `an end and a step with links go nowhere
+branches lie side by side and meet at the next step`, `a label on the step where branches meet is shown once`, `an end and a step with links go nowhere
 else`, `links forward and back go round the boxes`, `crossing links keep apart`, `a long flow turns
 into columns when that is easier to read`, `right-to-left text mirrors the drawing`, `labels lie
 beside their links and on no box`; tests/outline-text.test.ts: `an outline comes back from its own
-text`, `an edited line keeps its node and an unchanged one all it has`, `links name nodes by their
+text`, `an edited line keeps its node and an unchanged one all it has`, `a moved line keeps its node,
+and an empty or listed text stays`, `an outline edited as a mind map keeps what only a flowchart
+shows`, `links name nodes by their
 text`; tests/ops.test.ts: `kinds, labels and links are ops, and remove drops links to what is gone`;
 tests/ooxml.test.ts: `a flowchart comes back from its Word data part`.
 
 packages/artboard/src/smartart/graph.test.ts: `links are connectors glued to their nodes`, `the look
 is the theme's and the user's own look stays`, `a changed kind takes its shape and colour`, `a label
-typed on the page is kept`, `right-to-left texts have the direction of their letters`, `an agent’s
+typed on the page is kept`, `an edit that typed nothing is no
+step`, `a changed text keeps the runs beside what changed`, `a flowchart that was a pyramid for a
+while has its shapes again`, `right-to-left texts have the direction of their letters`, `an agent’s
 diagram takes a font that draws its script`, `Tab, Enter and Delete add and remove nodes in one step each`, `a drag
 on a node moves the diagram`, `the outline dialog's text is one step`, `a flowchart survives a .glad
 save and open`, `the design ops make and edit a flowchart`.

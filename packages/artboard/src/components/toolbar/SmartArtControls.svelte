@@ -9,7 +9,7 @@
   import { t } from '../../i18n'
   import IconBtn from '../ui/IconBtn.svelte'
   import { pickPicture } from '../picture'
-  import { isFlowchart, outlineText } from '@gladoffice/diagram-core'
+  import { canApplyAction, isFlowchart, outlineText } from '@gladoffice/diagram-core'
   import { syncDiagramText } from '../../smartart/element'
   import DiagramOutlineDialog from './DiagramOutlineDialog.svelte'
   import { diagramOf } from '../../smartart/find'
@@ -66,6 +66,7 @@
   <DiagramOutlineDialog
     text={outline.text}
     flowchart={outline.flowchart}
+    valid={(text) => !hit || canApplyAction(hit.group.diagram, hit.nodeId, { outline: text })}
     onClose={() => (outline = null)}
     onApply={(text) => editSmartArt(outline!.id, { outline: text })}
   />

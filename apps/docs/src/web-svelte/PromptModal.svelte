@@ -18,6 +18,7 @@
     onSubmit,
     onClose,
     canSubmit = true,
+    valid,
     documentKey,
     returnFocus,
     lang,
@@ -30,6 +31,7 @@
     lang: Lang
     inputLabel?: string
     rows?: number
+    valid?: (value: string) => boolean
     spellcheck?: boolean
     selectOnOpen?: boolean
     okKey?: StringKey
@@ -45,7 +47,8 @@
     !finished &&
       canSubmit &&
       Object.is(sourceDocument, documentKey) &&
-      (allowEmpty || !!value.trim()),
+      (allowEmpty || !!value.trim()) &&
+      (!valid || valid(value)),
   )
   onMount(() => () => {
     disposed = true

@@ -5,7 +5,12 @@
 <script lang="ts">
   import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'
-  import { isFlowchart, outlineText, type DiagramAction } from '@gladoffice/diagram-core'
+  import {
+    canApplyAction,
+    isFlowchart,
+    outlineText,
+    type DiagramAction,
+  } from '@gladoffice/diagram-core'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
   import { smartArtCommand } from '@gladoffice/docs-core/editor/smartart'
   import DiagramNodePanel from '@gladoffice/ui/svelte/DiagramNodePanel.svelte'
@@ -85,6 +90,7 @@
     rows={12}
     selectOnOpen={false}
     canSubmit={props.canEdit && hit?.pos === outline.pos}
+    valid={(text) => !!hit && canApplyAction(hit.diagram, hit.nodeId, { outline: text })}
     onSubmit={(text) => run({ outline: text })}
     onClose={() => (outline = null)}
   />

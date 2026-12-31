@@ -51,25 +51,33 @@ export function route(
   drawn: readonly Drawn[],
 ): { points: Point[]; fromSide: Side; toSide: Side; vertical: boolean } {
   const others = boxes.filter((b) => b !== from && b !== to)
-  const cost = (points: Point[]) => {
-    let sum = 0
-    for (const s of segmentsOf(points)) {
+  const own = [from, to].map((b) => ({
+    x: b.x + 0.1,
+    y: b.y + 0.1,
+    width: b.width - 0.2,
+    height: b.height - 0.2,
+  }))
+  const lines = drawn.flatMap((d) =>
+    segmentsOf(d.points).map((s) => ({
+      rect: boxOfSegment(s, 0.05),
+      upright: upright(s),
+      meet: d.to === to.node.id ? 0 : COST.along,
+    })),
+  )
+  /** a route's cost, or some number over `limit` */
+  const cost = (points: Point[], base: number, limit: number) => {
+    const segments = segmentsOf(points)
+    let sum = base
+    for (const [p, q] of segments) sum += Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1])
+    for (const s of segments) {
+      if (sum >= limit) break
       const near = boxOfSegment(s, 0.3)
-      const line = boxOfSegment(s, -0.05)
-      sum += line.width + line.height
       for (const b of others) if (meets(near, b)) sum += COST.box
       // its own two boxes, which it touches at a side
       const thin = boxOfSegment(s, 0.01)
-      for (const b of [from, to])
-        if (
-          meets(thin, { x: b.x + 0.1, y: b.y + 0.1, width: b.width - 0.2, height: b.height - 0.2 })
-        )
-          sum += COST.box
-      for (const d of drawn)
-        for (const other of segmentsOf(d.points))
-          if (meets(near, boxOfSegment(other, 0.05)))
-            sum +=
-              upright(s) !== upright(other) ? COST.across : d.to === to.node.id ? 0 : COST.along
+      for (const b of own) if (meets(thin, b)) sum += COST.box
+      const up = upright(s)
+      for (const l of lines) if (meets(near, l.rect)) sum += up === l.upright ? l.meet : COST.across
     }
     return sum
   }
@@ -98,11 +106,12 @@ export function route(
           .filter((lane) => outside(lane, start, fromSide) && outside(lane, end, toSide))
           .sort((a, b) => Math.abs(a - start[k]) - Math.abs(b - start[k]))
           .slice(0, 40)
+        const sided = used(from, fromSide) + used(to, toSide)
         for (const lane of near) {
           const points: Point[] = vertical
             ? [start, [start[0], lane], [end[0], lane], end]
             : [start, [lane, start[1]], [lane, end[1]], end]
-          const sum = cost(points) + used(from, fromSide) + used(to, toSide)
+          const sum = cost(points, sided, best?.cost ?? Infinity)
           if (!best || sum < best.cost) best = { points, fromSide, toSide, vertical, cost: sum }
         }
       }

@@ -10,15 +10,25 @@
   let {
     text,
     flowchart,
+    valid,
     onClose,
     onApply,
-  }: { text: string; flowchart: boolean; onClose: () => void; onApply: (text: string) => void } =
-    $props()
+  }: {
+    text: string
+    flowchart: boolean
+    /** false for more lines than a diagram holds */
+    valid: (text: string) => boolean
+    onClose: () => void
+    onApply: (text: string) => void
+  } = $props()
 
   let value = $state(untrack(() => text))
   const hintId = $props.id()
 
+  const allowed = $derived(valid(value))
+
   function apply() {
+    if (!allowed) return
     if (value !== text) onApply(value)
     onClose()
   }
@@ -59,8 +69,11 @@
       <button type="button" onclick={onClose} data-command="dialog.diagramOutline.Cancel"
         >{t('Cancel')}</button
       >
-      <button type="submit" data-diagram-outline-apply class="gladoffice-dialog-primary"
-        >{t('Apply')}</button
+      <button
+        type="submit"
+        disabled={!allowed}
+        data-diagram-outline-apply
+        class="gladoffice-dialog-primary">{t('Apply')}</button
       >
     </div>
   </form>

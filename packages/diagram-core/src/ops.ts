@@ -2,6 +2,7 @@
 // Node operations (docs/spec/smartart.md, Operations): each returns a new diagram.
 import {
   DIAGRAM_LAYOUTS,
+  DiagramOpError,
   MAX_DIAGRAM_LEVEL,
   MAX_DIAGRAM_NODES,
   MAX_NODE_LINKS,
@@ -34,8 +35,6 @@ export type DiagramOp =
   | { op: 'link'; id: string; to: string; text?: string }
   | { op: 'unlink'; id: string; to: string }
   | { op: 'setOutline'; text: string }
-
-export class DiagramOpError extends Error {}
 
 const indexOf = (nodes: readonly DiagramNode[], id: string): number => {
   const i = nodes.findIndex((n) => n.id === id)
@@ -156,7 +155,10 @@ export function applyDiagramOp(
       const at = links.findIndex((l) => l.to === op.to)
       if (at < 0 && links.length >= MAX_NODE_LINKS)
         throw new DiagramOpError(`a node holds at most ${MAX_NODE_LINKS} links`)
-      nodes[i] = { ...nodes[i]!, links: at < 0 ? [...links, link] : links.with(at, link) }
+      nodes[i] = {
+        ...nodes[i]!,
+        links: at < 0 ? [...links, link] : links.map((l, k) => (k === at ? link : l)),
+      }
       return done(op.id)
     }
     case 'unlink': {

@@ -9,6 +9,7 @@ import {
   DIAGRAM_LAYOUTS,
   DiagramOpError,
   sampleDiagram,
+  type Diagram,
   type DiagramLayout,
 } from '@gladoffice/diagram-core'
 import type { AgentToolCall } from '../../shared/ipc'
@@ -41,9 +42,16 @@ export function runSmartArtTool(
           : Math.min(Math.max(Number(call.input.afterBlockIndex), -1), count - 1)
       if (!Number.isInteger(after)) return fail(t('aiSumSmartArt'), 'invalid afterBlockIndex')
       const { outline } = call.input
+      let written: Diagram | undefined
+      try {
+        if (typeof outline === 'string') written = diagramFromText(layout, outline)
+      } catch (e) {
+        if (!(e instanceof DiagramOpError)) throw e
+        return fail(t('aiSumSmartArt'), e.message)
+      }
       const attrs = newSmartArtAttrs(
-        typeof outline === 'string'
-          ? diagramFromText(layout, outline)
+        written
+          ? written
           : items.length
             ? // createDiagram normalizes: a first level above 0 or a skipped level names no parent
               createDiagram(

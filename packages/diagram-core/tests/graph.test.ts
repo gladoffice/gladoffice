@@ -112,6 +112,11 @@ describe('mind maps and flowcharts', () => {
     }
   })
 
+  it('a label on the step where branches meet is shown once', () => {
+    const { labels } = checkGraph(flow('Open?\n  [Yes] A\n  [No] B\n[Done] C'), 960, 540)
+    expect(labels.map((l) => l.text)).toEqual(['Yes', 'No', 'Done'])
+  })
+
   it('a decision with one branch goes on to the next step too', () => {
     const d = flow('Check\nBroken?\n  [Yes] Mend\nShip')
     const { links } = checkGraph(d, 960, 540)
