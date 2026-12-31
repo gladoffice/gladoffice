@@ -22,6 +22,7 @@ import {
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { withCategoryFormat } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import { buildPivotChartData } from '@gladoffice/xlsx-gateway/domain/pivot-chart'
+import { plotsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-plot'
 import { seriesDataEdit } from '@gladoffice/sheets-core/chart-series'
 import type {
   AddChartOperation,
@@ -45,7 +46,7 @@ import { isCellPicture } from './workbook-picture'
 import { readCellFormats } from './cell-formats'
 import { t } from './i18n/locale'
 import { findPivotAt, findPivotAtSelection, type PivotActionContext } from './pivot-actions'
-import { pivotCaption, readPivotDefinition } from './sheet-pivots'
+import { pivotCaption, readPivotDefinition, sheetPivots, shownDefinition } from './sheet-pivots'
 import {
   pictureFileProblem,
   pictureMediaType,
@@ -608,6 +609,26 @@ export function applyAiShapeEdit(
   queueCtxVisualInstall(ctx, runtime)
 }
 
+/** The PivotTable of the sheet whose PivotChart a chart of these cells is. */
+async function plottedPivot(
+  state: LazyWorkbookState,
+  sheetId: string,
+  sheet: string,
+  refs: readonly string[],
+): Promise<string | undefined> {
+  for (const { path, name, outputRef } of sheetPivots(state, sheetId)) {
+    await readPivotDefinition(state, path)
+    const definition = shownDefinition(state, path)
+    if (!definition) continue
+    const { firstDataRow, firstDataCol, rowLines, colLines } = definition
+    const totals = (lines: typeof rowLines) => lines.filter(({ t }) => t === 'grand').length
+    const [totalRows, totalColumns] = [totals(rowLines), totals(colLines)]
+    const pivot = { sheet, outputRef, firstDataRow, firstDataCol, totalRows, totalColumns }
+    if (plotsPivot(refs, pivot)) return name
+  }
+  return undefined
+}
+
 /// AI add_chart: same visual-add pipeline as the ribbon's Insert Chart,
 /// fed an explicit data range instead of the selection. Values come from
 /// the sidecar-mapped read, so ranges outside the streamed viewport work.
@@ -637,6 +658,11 @@ export async function insertAiChartVisual(
     numberFormatAt: (row, column) => formats[row - startRow]?.[column - startColumn],
     columnWidthPx: (column) => target.getColumnWidth(column),
   })
+  const { chart } = visual
+  if (chart && op.chartType !== 'scatter') {
+    const refs = chart.series.map(({ valuesRef = '' }) => valuesRef)
+    chart.pivotTable = await plottedPivot(state, op.sheetId, target.getSheetName(), refs)
+  }
   write(() => pushVisualAddUndo(ctx, runtime, state, visual))
   queueCtxVisualInstall(ctx, runtime)
 }

@@ -113,6 +113,29 @@ it('a new category of a refresh is in the chart, and Undo takes it out', async (
   expect(parts[CHART]).toContain('<c:pivotSource>')
 })
 
+it('the assistant’s chart of a whole PivotTable is built again with it, one of a part is not', async () => {
+  const chart = (dataRange: string) => ({
+    op: 'add_chart' as const,
+    sheetId: 'data',
+    chartType: 'column' as const,
+    dataRange,
+  })
+  await f.runOps([pivot()])
+  await settle()
+  await f.runOps([chart('F1:G3'), chart('F1:G2')])
+  await settle()
+  const part = f.state.editJournal.visualAdds[1]!.chart!
+  expect(part.pivotTable).toBeUndefined()
+  f.worksheet.getRange('A5').setValue('North')
+  await refresh()
+  expect(added()).toEqual([['Sum of Sales', 'Data!G2:G4', [3, 4, 8], ['East', 'West', 'North']]])
+  expect(f.state.editJournal.visualAdds[1]!.chart!.series[0]!.valuesRef).toBe(
+    part.series[0]!.valuesRef,
+  )
+  await undo()
+  expect(added()).toEqual([['Sum of Sales', 'Data!G2:G3', [3, 12], ['East', 'West']]])
+})
+
 it('dates stay in their format in a chart built again', async () => {
   f.worksheet
     .getRange('A2:A5')
