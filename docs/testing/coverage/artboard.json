@@ -5161,7 +5161,8 @@
       "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/dialog-effects.test.ts › W and H typed in Resize this design are the size the design gets",
-        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Resize without re-lay-out keeps the elements where they were"
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Resize scales the page as one drawing, and lays it out again only when asked",
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Resize without scaling keeps the elements where they were"
       ],
       "status": "covered"
     },

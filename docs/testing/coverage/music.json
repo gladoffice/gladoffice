@@ -2100,7 +2100,7 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "apps/music/tests/panel-controls.test.ts › a drum step button turns that step on and off"
+        "apps/music/tests/panel-controls.test.ts › a drum grid step turns on and, pressed on, off"
       ],
       "status": "covered",
       "manual": true
