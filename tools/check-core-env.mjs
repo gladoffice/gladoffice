@@ -103,6 +103,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/png',
   '@gladoffice/platform/base64',
   '@gladoffice/platform/zip-parts',
+  // a ZIP's entry names from its bytes: no globals
+  '@gladoffice/platform/zip-names',
   '@gladoffice/platform/trusted-types',
   '@gladoffice/platform/timed-worker',
   '@gladoffice/platform/features',

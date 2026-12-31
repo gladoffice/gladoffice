@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Entry names renamed to the spelling the package's relationships use (src/web/part-case.ts;
+// Entry names renamed to the spelling the package's relationships use (xlsx-gateway/src/glad/part-case.ts;
 // docs/spec/editors/spreadsheet.md, Part names in any letter case).
 import { expect, it } from 'vitest'
 import { unzipSync, zipSync } from 'fflate'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
-import { partCaseRenames, renameZipEntries } from '../src/web/part-case'
-import { partCaseFixed, sheetsTasks } from '../src/web/engine-tasks'
+import { partCaseRenames, renameZipEntries } from '@gladoffice/xlsx-gateway/glad/part-case'
+import { partCaseFixed } from '@gladoffice/xlsx-gateway/glad/part-case-check'
+import { sheetsTasks } from '../src/web/engine-tasks'
 
 async function renamed(bytes: Uint8Array) {
   const entries = unzipSync(bytes)
@@ -252,6 +253,16 @@ it('a relationship part spelled in other capitals than its part loads the exact 
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
         '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/" TargetMode="External"/>' +
         '</Relationships>',
+    )
+  })
+  const { out } = await fixed(bytes)
+  expect(Object.keys(unzipSync(out!))).toContain('xl/worksheets/_rels/sheet1.xml.rels')
+})
+
+it('a relationship part with its extension in capitals is renamed', async () => {
+  const bytes = await blankWith((parts) => {
+    parts['xl/worksheets/_rels/sheet1.xml.RELS'] = new TextEncoder().encode(
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>',
     )
   })
   const { out } = await fixed(bytes)

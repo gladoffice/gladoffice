@@ -40,6 +40,7 @@ import {
 } from '@gladoffice/xlsx-gateway/glad/pivot-sources'
 import { sheetChild } from '@gladoffice/xlsx-gateway/glad/sheet-children'
 import { spillsDynamicArray } from '@gladoffice/xlsx-gateway/glad/spill-rule'
+import { partsNamedBy } from '@gladoffice/xlsx-gateway/glad/save-parts'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
@@ -79,9 +80,9 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   const states = new Map<string, SheetFileState>()
   const tables: FileTable[] = []
   const caches = await Promise.all(
-    (await entries.paths())
-      .filter((path) => /\/pivotCacheDefinition[^/]*\.xml$/i.test(path))
-      .map((path) => entries.readText(path)),
+    [...(await partsNamedBy(entries, 'pivotCacheDefinition'))].map((path) =>
+      entries.readText(path),
+    ),
   )
   for (const sheet of sheets) {
     if (!sheet.path) continue
