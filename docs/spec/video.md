@@ -1193,7 +1193,10 @@ keeps the bundled AAC encoder: its code, its Worker and its WebAssembly`
 the bundled encoder does not take answers no without loading it`; (`aac-fallback.test.ts`)
   `audio that starts long after zero is preceded by at most a second of silence`;
   (`export/video/encoder-probe.test.ts`) `an encoding context that cannot load the bundled AAC
-encoder writes Opus, else no sound`.
+encoder writes Opus, else no sound`. The browser's own encoder, which our Chromium lacks
+  (`export/video/native-aac.test.ts`, with stand-in WebCodecs encoders around the real sink and
+  MP4 writer): `an MP4's sound is written by the browser's own AAC encoder, whole and in order`.
+  No test proves a real encoder's priming or its sound.
 - **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`, else
   the bundled AAC encoder: AAC in MP4, else Opus (MP4 or WebM). No other encoder is
   bundled (no LGPL AAC or MP3 package). Where no audio codec can be encoded,
