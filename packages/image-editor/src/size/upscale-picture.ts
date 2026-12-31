@@ -3,10 +3,9 @@
 // & Enhance): the image editor's dialog and model on the decoded picture, without the editor.
 import { jobTexts, upscale } from '@gladoffice/cutout/upscale'
 import { openUpscale } from '@gladoffice/cutout/upscale-dialog'
-import { decode, encode } from '../codec'
+import { decode, encode, hasTransparency } from '../codec'
 import { MAX_AREA, MAX_SIDE } from '../doc'
 import type { UpscalePictureOptions, UpscaledPicture } from '../index'
-import { hasTransparency } from '../pixels'
 
 export async function upscalePicture({
   src,
