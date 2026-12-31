@@ -134,7 +134,7 @@ interface LivingRuntime {
   ): { a: Animation[]; u: () => void }
   /** the frame `t` ms into the loop at w × h output px; null without WebGL */
   frame(plan: LivingPlan, w: number, h: number, t: number): Promise<ImageBitmap | null>
-  /** the still (`plan.st` ms) as a JPEG data URL, cached by plan and size; null without WebGL */
+  /** the still (`plan.st` ms) as a data URL (JPEG; WebP or PNG for a see-through photo), cached by plan and size; null without WebGL */
   still(plan: LivingPlan, w: number, h: number): Promise<string | null>
   /** drop every texture and the shared context */
   dispose(): void
@@ -147,6 +147,8 @@ coordinates, the period, the still offset, the seed: `living.seed`, else the one
 which the artboard takes from `fnv1a` of the element's id). The types are in
 `packages/living-photo/src/types.ts`.
 
+- **A see-through photo** keeps its outline: every frame and the still have the photo's alpha
+  where the photo lies, whatever moves inside it, since the photo shows under the canvas.
 - **Passes per frame** (as the POC): a bright pass and god rays at ¼ resolution (24 radial
   samples about the sun), sparkles as `GL_POINTS` (point size capped by
   `ALIASED_POINT_SIZE_RANGE`) riding the water displacement, and a final composite: base
@@ -231,7 +233,7 @@ which the artboard takes from `fnv1a` of the element's id). The types are in
   live as soon as the chunk is there (until then its still shows). `artboardPieces` takes
   the runtime as its sixth argument (in exported HTML only on a page with a living picture) and mounts it in the
   picture's `[data-living]` box; the player mounts the pieces for a step with `lp`.
-- `living-still.ts`: `livingStill(el)` (a promise of the JPEG data URL, null without WebGL
+- `living-still.ts`: `livingStill(el)` (a promise of its data URL, null without WebGL
   or when the picture is not living) and `livingStillNow(el)` (the cached one, undefined
   while it is drawn), cached by photo, Living Photo, period, still and size; the size is the
   box at 2×, long side ≤ 2048. `livingStills(page)` draws every still of a page (groups
@@ -266,7 +268,7 @@ mask`, `the displacement is zero above the horizon without masks`, `sparkle posi
 depend only on the seed`, `livingPlan resolves a preset`, `the runtime source references
 nothing outside its body`. E2E (`e2e/web/living-photo.spec.ts`, switch on, Chromium):
 `a living photo plays in present mode and frame at 0 equals frame at the period`: the test holds
-the live clock at 0, at half a period and at the period, and compares 64 × 36 cell averages.
+the live clock at 0, at half a period and at the period, and compares 64 × 36 cell averages; `a see-through photo stays see-through, live and still`.
 
 ## 4. The editor
 
@@ -318,7 +320,7 @@ Photo. Rows, top to bottom:
   image does, and Cancel or no selection leaves the masks. Closing the panel stops Detect and Freeze subject: they
   write nothing any more. Fill, Detect and Freeze subject
   write into the picture they began on, and write nothing where an undo or a redo changed its
-  masks meanwhile. A mask segment shows pressed while the
+  masks or took away its Living Photo meanwhile. A mask segment shows pressed while the
   brush or Fill is armed; pressing it again, or Esc, puts the tool down so clicks select
   and move again.
 - **Horizon** (dragged on the canvas) and **Sun** (click to place, drag to move).
@@ -350,7 +352,8 @@ a layer makes it Custom`, `Remove Living Photo removes living and the step in on
 step`, `opening on a picture without living runs Detect and applies Sea in one undo step`,
 `a brush stroke and a fill click are one undo step each`, `Freeze subject freezes the
 subject next to water or sky, and says when it finds none or fails`, `Freeze subject writes
-nothing when an undo changed the masks during the download`, `closing the panel stops Freeze
+nothing when an undo changed the masks during the download`, `Freeze subject writes nothing when an undo took the
+Living Photo away meanwhile`, `closing the panel stops Freeze
 subject without a message`, `closing the panel during Detect writes nothing`, `a picture that
 loses its Living Photo while the panel is open gets no new Detect`, `a second fresh picture selected during Detect gets its own Detect`,
 `the image editor's selection becomes the chosen mask, one undo step`, `a picture changed in the image editor is applied too, and Cancel changes nothing`, `the loop length and the seed are
@@ -512,10 +515,12 @@ photo, since a browser gives a canvas no file there; the single file plays.
 
 **PowerPoint** (`export/living-pptx.ts`, `withLivingVideos`; phase 1b, budget 130 lines). In a
 PowerPoint export, never in a save onto an opened `.pptx`, a living picture becomes a video in
-its place: one period at 1080p (short side) and 30 fps, `loop`, the still as its poster, with
+its place: one period at 1080p (short side; the long side at most 1920 px) and 30 fps, `loop`, the picture
+at rest as its poster (drawn as the page shows it: flips, filters and border), with
 the picture's name, alternative text, link and other effects; a Play effect starts it with
 the slide. The clips of the last four are kept, so a second export encodes nothing. The photo
-goes in its place when a clip cannot look like it (turned, rounded, masked, clipped, see-through,
+goes in its place when a clip cannot look like it (turned, rounded, masked, clipped, see-through
+as an element or in its photo, in a group that is turned, faded, cut or blended,
 blended, recoloured, with film grain, a shadow, a glow, a soft edge or a reflection) and when
 this browser encodes no H.264 or draws no WebGL.
 
@@ -531,7 +536,9 @@ carries the live runtime once; one without carries none`, `the photo and the mas
 the markup names, not data in the timeline`, `a single file holds the photo and the masks
 inline`, `the live part of the photo follows a box the page fits it to`;
 (`export/living-pptx.test.ts`): `a living picture is a looping clip that starts with the
-slide`, `the file plays it by itself, over and over, with its alternative text`, `a picture a
+slide`, `its poster is drawn as the picture shows: flipped, filtered and bordered`, `a see-through
+photo stays a photo`, `in a group that is turned, faded or cut the photo stays; in a plain one it
+plays`, `a panorama is at most 1920 px long, and a decorative picture stays marked so`, `the file plays it by itself, over and over, with its alternative text`, `a picture a
 clip cannot stand for, or a browser without MP4, keeps the photo`;
 (`agent/living-fields.test.ts`): `updateElement makes a picture living with its clock step, and
 null removes both`, `a change keeps the painted masks and the loop length, and design read

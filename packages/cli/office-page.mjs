@@ -100,8 +100,8 @@ const SHEETS_ENGINE_WORKER = /[\\/]sheets[\\/]src[\\/]web[\\/]engine\.worker\.ts
 
 /**
  * The build-time feature switches (docs/spec/architecture.md, Feature switches), as the CLI
- * and the app define them: 3D, the Beta formats and Living Photo off unless set to on, SVG and Video on
- * unless set to off.
+ * and the app define them: 3D and the Beta formats off unless set to on, SVG, Video and
+ * Living Photo on unless set to off.
  */
 export const FEATURE_DEFINES = {
   __GLADOFFICE_FEATURE_3D__: JSON.stringify(

@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { strFromU8, unzipSync } from 'fflate'
 import type { ArtboardDocument, ImageElement, MediaElement } from '../types'
-import { createDocument, createImage } from '../utils/factory'
+import { createDocument, createGroup, createImage } from '../utils/factory'
 
 vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_3D: false,
@@ -13,10 +13,18 @@ vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_VIDEO: true,
   FEATURE_LIVING: true,
 }))
-const video = vi.hoisted(() => ({ ext: 'mp4', notes: [] as string[], made: 0, none: false }))
+const video = vi.hoisted(() => ({
+  ext: 'mp4',
+  notes: [] as string[],
+  made: 0,
+  none: false,
+  size: 0 as number | 'page',
+}))
+const drawn = vi.hoisted(() => ({ alpha: 255, pages: [] as { elements: unknown[] }[] }))
 vi.mock('./video', () => ({
-  exportVideo: async () => {
+  exportVideo: async (_: unknown, o: { resolution: number | 'page' }) => {
     video.made++
+    video.size = o.resolution
     return { blob: new Blob(['clip'], { type: 'video/mp4' }), ext: video.ext, notes: video.notes }
   },
 }))
@@ -24,8 +32,20 @@ vi.mock('./video/encoder', () => ({
   browserEncoders: async () => ({}),
   noH264Encoder: async () => video.none,
 }))
-vi.mock('../animation/living-still', () => ({
-  livingStill: async () => 'data:image/jpeg;base64,c3RpbGw=',
+vi.mock(import('../utils/picture-pixels'), async (original) => ({
+  ...(await original()),
+  picturePixels: async () => ({
+    w: 1,
+    h: 1,
+    data: Uint8ClampedArray.of(0, 0, 0, drawn.alpha),
+  }),
+}))
+vi.mock(import('./rasterize'), async (original) => ({
+  ...(await original()),
+  rasterizePage: async (page) => {
+    drawn.pages.push(page)
+    return new Blob(['still'], { type: 'image/jpeg' })
+  },
 }))
 
 const { withLivingVideos } = await import('./living-pptx')
@@ -54,6 +74,7 @@ const first = (doc: ArtboardDocument) => doc.pages[0]!.elements[0]!
 
 beforeEach(() => {
   Object.assign(video, { ext: 'mp4', notes: [], made: 0, none: false })
+  Object.assign(drawn, { alpha: 255, pages: [] })
 })
 
 describe('living pictures in PowerPoint', () => {
@@ -67,6 +88,47 @@ describe('living pictures in PowerPoint', () => {
     expect(first(doc).type).toBe('image')
     await withLivingVideos(doc)
     expect(video.made).toBe(1)
+  })
+
+  it('its poster is drawn as the picture shows: flipped, filtered and bordered', async () => {
+    const filters = { ...createImage({}).filters, grayscale: 100 }
+    const look = { flipH: true, filters, borderWidth: 6, borderColor: '#ff0000' }
+    await withLivingVideos(deck(look))
+    expect(drawn.pages).toHaveLength(1)
+    expect(drawn.pages[0]!.elements[0]).toMatchObject({ id: 'p', x: 0, y: 0, ...look })
+  })
+
+  it('a see-through photo stays a photo', async () => {
+    drawn.alpha = 254
+    const doc = deck()
+    expect(await withLivingVideos(doc)).toBe(doc)
+    expect(video.made).toBe(0)
+  })
+
+  it('in a group that is turned, faded or cut the photo stays; in a plain one it plays', async () => {
+    const grouped = (over: object) => {
+      const doc = deck()
+      const group = createGroup({ children: doc.pages[0]!.elements })
+      doc.pages[0]!.elements = [Object.assign(group, over)]
+      return doc
+    }
+    for (const over of [
+      { rotation: 20 },
+      { opacity: 0.4 },
+      { clipShape: { circle: [0.5, 0.5, 0.5] } },
+    ]) {
+      const doc = grouped(over)
+      expect(await withLivingVideos(doc)).toBe(doc)
+    }
+    expect(video.made).toBe(0)
+    const out = first(await withLivingVideos(grouped({})))
+    expect(out.type === 'group' && out.children[0]!.type).toBe('media')
+  })
+
+  it('a panorama is at most 1920 px long, and a decorative picture stays marked so', async () => {
+    const clip = first(await withLivingVideos(deck({ width: 900, height: 100, alt: '' })))
+    expect((clip as { alt?: string }).alt).toBe('')
+    expect(video.size).toBeCloseTo(1920 / 9)
   })
 
   it('the file plays it by itself, over and over, with its alternative text', async () => {

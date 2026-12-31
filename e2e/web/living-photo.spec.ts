@@ -6,7 +6,7 @@
 // sun over a striped sea), small, with a 4 s period: SwiftShader draws slowly.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { presetLayers } from '../../packages/living-photo/src/plan'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ImageElement } from '../../packages/artboard/src/types'
@@ -25,10 +25,10 @@ const PERIOD = 4000
 const W = 640
 const H = 360
 
-/** a sunset drawn in the page, as a JPEG data URL */
-const photoUrl = (page: Page) =>
+/** a sunset drawn in the page: a JPEG data URL, or a PNG whose left half is see-through */
+const photoUrl = (page: Page, cut = false) =>
   page.evaluate(
-    ({ w, h }) => {
+    ({ w, h, cut }) => {
       const c = document.createElement('canvas')
       c.width = w
       c.height = h
@@ -46,9 +46,11 @@ const photoUrl = (page: Page) =>
         g.fillStyle = (y / 4) % 2 ? '#1d3557' : '#e07a3f'
         g.fillRect(0, y, w, 4)
       }
-      return c.toDataURL('image/jpeg', 0.9)
+      if (!cut) return c.toDataURL('image/jpeg', 0.9)
+      g.clearRect(0, 0, w / 2, h)
+      return c.toDataURL('image/png')
     },
-    { w: W, h: H },
+    { w: W, h: H, cut },
   )
 
 /** a one-page document whose picture fills the page and lives with a 4 s period */
@@ -81,10 +83,10 @@ function livingDoc(src: string, kind: 'deck' | 'design'): ArtboardDocument {
   return doc
 }
 
-async function open(page: Page, kind: 'deck' | 'design') {
+async function open(page: Page, kind: 'deck' | 'design', cut = false) {
   await fallbackFileApis(page)
   await page.goto('/')
-  const doc = livingDoc(await photoUrl(page), kind)
+  const doc = livingDoc(await photoUrl(page, cut), kind)
   await dropFile(page, 'Living.glad', gladBytes(doc), GLAD_MIME)
   return editor(page, kind === 'deck' ? 'slides' : 'design')
 }
@@ -147,6 +149,28 @@ test('a living photo plays in present mode and frame at 0 equals frame at the pe
   const end = await at(PERIOD)
   expect(diff(start, end)).toBeLessThan(2)
   expect(diff(half, end)).toBeGreaterThan(2 + diff(start, end))
+})
+
+test('a see-through photo stays see-through, live and still', async ({ page }) => {
+  const frame = await open(page, 'deck', true)
+  /** the alpha in the middle of the left and of the right half */
+  const alphas = (at: Locator) =>
+    at.evaluate((node) => {
+      const g = document.createElement('canvas').getContext('2d')!
+      g.canvas.width = 100
+      g.canvas.height = 100
+      g.drawImage(node as HTMLCanvasElement | HTMLImageElement, 0, 0, 100, 100)
+      return [25, 75].map((x) => g.getImageData(x, 50, 1, 1).data[3])
+    })
+  const still = frame
+    .locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-id="sea"] [data-living] img')
+    .first()
+  await expect(still).toBeAttached({ timeout: 60_000 })
+  await expect.poll(() => alphas(still)).toEqual([0, 255])
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  const canvas = frame.locator('.artboard-tr [data-el-id="sea"] canvas[data-living-photo]').first()
+  await expect(canvas).toBeAttached({ timeout: 60_000 })
+  await expect.poll(() => alphas(canvas)).toEqual([0, 255])
 })
 
 /** the mean difference of two RGBA pixel lists, 0–255 */
