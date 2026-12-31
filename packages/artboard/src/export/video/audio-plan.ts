@@ -44,8 +44,8 @@ export interface PlannedSound {
   fadeIn: number
   fadeOut: number
   /**
-   * one part of a sound that stands still at pause points: ms of it played before this part
-   * and after it, so that its fades run over the parts as over one
+   * one part of a sound that is paused, or that the video begins or ends within: ms of it
+   * played before this part and after it. Its fades are those of the whole sound
    */
   before?: number
   after?: number
@@ -144,14 +144,17 @@ function betweenHolds({ holds = [] }: PlannedPage, from: number, to: number) {
   return cuts.slice(1).map((end, k) => ({ from: cuts[k]!, to: end }))
 }
 
-/** a sound that began before the video does (`planPart`): what is left of it */
-function begun(s: PlannedSound): PlannedSound[] {
-  if (s.start >= 0) return [s]
-  const duration = s.duration === undefined ? undefined : s.duration + s.start
-  if (duration !== undefined && duration <= 0) return []
-  const offset = s.offset - s.start * (s.rate ?? 1)
-  const before = (s.before ?? 0) - s.start
-  return [{ ...s, start: 0, offset, before, ...(duration !== undefined ? { duration } : {}) }]
+/** what is heard of a sound in a video of `end` ms that is a part of its page (`planPart`) */
+function within(s: PlannedSound, end: number): PlannedSound[] {
+  const lead = Math.max(0, -s.start)
+  const start = s.start + lead
+  const left = s.duration === undefined ? undefined : s.duration - lead
+  if (start >= end || (left !== undefined && left <= 0)) return []
+  const cut = { ...s, start, offset: s.offset + lead * (s.rate ?? 1) }
+  if (left === undefined) return [cut]
+  const duration = Math.min(left, end - start)
+  const before = (s.before ?? 0) + lead
+  return [{ ...cut, duration, before, after: (s.after ?? 0) + left - duration }]
 }
 
 /**
@@ -165,7 +168,7 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
   const video = isVideo(doc)
   for (const p of plan.pages) {
     const page = doc.pages[p.index]!
-    const length = pageClock(p, p.duration)
+    const length = pageClock(p, p.whole ?? p.duration)
     // the page's own sound as it appears (the show plays it going forward, first page too)
     if (isEffectSound(page.transitionSound))
       out.push(sound({ role: 'transition', ...named(page.transitionSound), start: p.start }))
@@ -206,12 +209,23 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
       if (clip?.muted) continue
       const rate = clip?.rate ?? 1
       const heard = list.map((c) => ({ ...c, at: clock(c.at) }))
+      // the parts it is heard in each time it plays from its start, pauses and all
+      const plays: { from: number; to: number; offset: number }[][] = []
       for (const span of mediaSpans(heard, until)) {
+        if (span.offset === 0) plays.push([])
         // outside its time an element makes no sound
         const a = Math.max(span.from, from)
         if (span.to <= a) continue
         const parts = el.music ? [{ from: a, to: span.to }] : betweenHolds(p, a, span.to)
         for (const part of parts)
+          plays.at(-1)!.push({ ...part, offset: span.offset + (part.from - span.from) })
+      }
+      for (const parts of plays) {
+        let before = 0
+        let after = parts.reduce((ms, part) => ms + part.to - part.from, 0)
+        for (const part of parts) {
+          const duration = part.to - part.from
+          after -= duration
           out.push(
             sound({
               role: el.music ? 'music' : 'media',
@@ -219,17 +233,19 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
               name: el.name ?? el.music?.name ?? el.kind,
               src: el.src,
               start: p.start + (el.music ? part.from : heldTime(p, part.from)),
-              duration: part.to - part.from,
-              offset: (clip?.offset ?? 0) + (span.offset + (part.from - span.from)) * rate,
+              duration,
+              offset: (clip?.offset ?? 0) + part.offset * rate,
               volume: el.volume ?? 1,
               loop: !!el.loop,
               fadeIn: clip?.fadeIn ?? 0,
               fadeOut: clip?.fadeOut ?? 0,
-              ...(parts.length > 1 ? { before: part.from - a, after: span.to - part.to } : {}),
+              ...(parts.length > 1 ? { before, after } : {}),
               ...(rate !== 1 ? { rate } : {}),
               ...(el.kind === 'video' ? { quiet: true as const } : {}),
             }),
           )
+          before += duration
+        }
       }
     }
   }
@@ -260,7 +276,9 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
         }),
       )
     }
-  return out.flatMap(begun).sort((a, b) => a.start - b.start)
+  const part = plan.pages.some((p) => p.whole !== undefined)
+  const heard = part ? out.flatMap((s) => within(s, plan.duration)) : out
+  return heard.sort((a, b) => a.start - b.start)
 }
 
 /** the plan plays every shown page of the document, in order */
