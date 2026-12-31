@@ -8,6 +8,7 @@ import TranslateDocumentDialog from '../src/TranslateDocumentDialog.svelte'
 import { AskProviderError } from '../src/ask-provider'
 import {
   translatePrompt,
+  type TranslateChoice,
   type TranslateHost,
   type TranslateResult,
 } from '../src/translate-document'
@@ -38,7 +39,7 @@ function show(host: Partial<TranslateHost> = {}) {
       props: {
         host: { pages: 'slide', run, ...host },
         lang: 'fr',
-        prompt: (choice) => translatePrompt(choice, 'docs_read'),
+        prompt: (choice: TranslateChoice) => translatePrompt(choice, 'docs_read'),
         onClose,
       },
     }),
