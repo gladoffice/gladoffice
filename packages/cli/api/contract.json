@@ -553,11 +553,16 @@
     "publish": {
       "options": {
         "account": "value",
+        "actions": "switch",
+        "astro": "switch",
+        "branch": "value",
         "cloudflare": "switch",
+        "folder": "value",
+        "github": "value",
         "name": "value",
         "replace": "switch"
       },
-      "usage": "publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace]   (token: CLOUDFLARE_API_TOKEN)"
+      "usage": "publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace] | --github <owner/repository> [--branch <name>] [--folder <path>] [--astro] [--actions] [--replace]   (token: CLOUDFLARE_API_TOKEN or GITHUB_TOKEN)"
     },
     "render": {
       "options": {
