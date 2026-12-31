@@ -193,6 +193,8 @@ const inMasterView =
     edit(doc.masters!.find((m) => m.kind === 'master')!)
     propagateMasters(doc, before)
   }
+/** the only picture on its slide: the import gives an embedded object's picture no name */
+const isObject = (el: CanvasElement) => el.type === 'image'
 const isChart = (el: CanvasElement) => el.type === 'chart' || el.type === 'image'
 
 /** what is changed, the deck, and the change that is undone after a save */
@@ -241,7 +243,7 @@ const ROWS: [what: string, deck: () => Uint8Array | Promise<Uint8Array>, edit: E
     (doc) => void (doc.pages[1]!.background = '#123456'),
   ],
   // objects
-  ['a deleted embedded workbook', embedded, without(1, (e) => e.name === 'Object 11')],
+  ['a deleted embedded workbook', embedded, without(1, isObject)],
   ['a deleted equation', equation, without(1, (e) => e.name === 'Maths')],
   ['deleted charts', () => fixture('05-charts.pptx'), without(1, isChart)],
   ['a deleted slide with charts', () => fixture('05-charts.pptx'), slideGone(0)],
@@ -454,6 +456,7 @@ it.each(ROWS)('%s, saved and undone, is in the file as it was opened', async (_,
   const { doc, save, fresh } = await open(await deck())
   const before: ArtboardDocument = { ...structuredClone(doc), show: { loop: true } }
   edit(doc)
+  expect({ ...doc, show: before.show }, 'the edit found what it changes').not.toEqual(before)
   const edited = await save(doc)
   const undone = await save(before)
   const never = await fresh().save(before)
@@ -475,8 +478,7 @@ it.each(ROWS)('%s, saved, undone and redone, is as in a first save', async (_, d
 
 it('the same document again is the file of the last save, and asks for no picture', async () => {
   const { doc, asked, save } = await open(embedded())
-  const object = find(doc, 1, 'Object 11')
-  if (object.type === 'image') object.radius = 30
+  Object.assign(doc.pages[1]!.elements.find(isObject)!, { radius: 30 })
   const copy = await save(doc)
   const drawn = asked.length
   expect(drawn).toBeGreaterThan(0)
@@ -486,8 +488,7 @@ it('the same document again is the file of the last save, and asks for no pictur
 
 it('a loss is named once, also after its slide moved', async () => {
   const { doc, save } = await open(embedded())
-  const object = find(doc, 1, 'Object 11')
-  if (object.type === 'image') object.radius = 30
+  Object.assign(doc.pages[1]!.elements.find(isObject)!, { radius: 30 })
   expect((await save(doc)).pictures).toBe(1)
   expect((await save(doc)).pictures).toBe(0)
   doc.pages.push(...doc.pages.splice(0, 1))
