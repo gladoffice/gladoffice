@@ -202,7 +202,8 @@ const sources: Omit<DocsData, 'chrome' | 'og'> = {
 }
 
 // the published languages (lib/translations.ts): the top bar's language menu lists only them
-const pages = docsPages({ ...sources, chrome: { theme: '', script: '', bars: {} } })
+const og = { width: OG_IMAGE.width, height: OG_IMAGE.height, alt: OG_IMAGE.alt }
+const pages = docsPages({ ...sources, og, chrome: { theme: '', script: '', bars: {} } })
 const translations: Translations = {}
 const contentDir = join(SITE_ROOT, 'src', 'docs', 'content')
 if (existsSync(contentDir))
@@ -247,7 +248,7 @@ const code = (html: string) => html.replace(/^<script>\n?|\n?<\/script>$/g, '')
 
 const data: DocsData = {
   chrome: { ...chrome, theme: code(chrome.theme), script: code(chrome.script) },
-  og: { width: OG_IMAGE.width, height: OG_IMAGE.height, alt: OG_IMAGE.alt },
+  og,
   ...sources,
 }
 mkdirSync(CACHE, { recursive: true })

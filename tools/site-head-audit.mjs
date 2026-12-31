@@ -62,6 +62,7 @@ export function readPage(path, html) {
   const end = html.indexOf('</head>')
   const head = html.slice(0, end).replace(/<style\b[\s\S]*?<\/style>/g, '')
   const body = html.slice(end).replace(/<(script|style|template)\b[\s\S]*?<\/\1>/g, '')
+  /** @type {Record<string, string[]>} */
   const meta = {}
   for (const [tag] of head.matchAll(/<meta\b[^>]*>/g)) {
     const a = attributes(tag)
@@ -213,6 +214,9 @@ export function pageErrors(page, siteUrl = SITE) {
  * What is wrong between the pages of one or more sites: `paths` every address the sites answer,
  * `sitemaps` the addresses each sitemap lists, `follow(path)` why a link to an address is
  * wrong, if it is.
+ * @param {{ pages: any[], sitemaps: Record<string, string[]>,
+ *   follow: (path: string) => string | undefined, siteUrl?: string }} site
+ * @returns {string[][]}
  */
 export function siteErrors({ pages, sitemaps, follow, siteUrl = SITE }) {
   const errors = []
