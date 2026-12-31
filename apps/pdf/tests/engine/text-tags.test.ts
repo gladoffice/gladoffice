@@ -11,6 +11,7 @@ import { get, pageNumbers, readCanonicalPdf } from '@/engine/pdfdoc/compact';
 import { itemsOf, markedContents } from '@/engine/pdfdoc/structure';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readUtf16 } from '@/engine/pdfium/memory';
+import { duplicatePages, importFilePages } from '@/engine/pdfium/pages';
 import { withTextPage } from '@/engine/pdfium/text';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
 import { DeleteObjectCommand } from '@/engine/text/commands/DeleteObjectCommand';
@@ -18,6 +19,7 @@ import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
 import { MoveTextRunCommand } from '@/engine/text/commands/MoveTextRunCommand';
 import { decodeFormContent } from '@/engine/text/pdfdoc/formContent';
+import { asRead } from '@/engine/text/pdfium/textOrder';
 import { openForEditing, readPage, serialize, type EditSession } from '@/engine/text/session';
 import { encryptFixture } from './helpers/fixtures';
 
@@ -85,6 +87,49 @@ async function report({ rotate = 0 } = {}): Promise<Uint8Array> {
   pdf.catalog.set(name('StructTreeRoot'), root);
   pdf.catalog.set(name('MarkInfo'), context.obj({ Marked: true }));
   return pdf.save();
+}
+
+/** One page with a paragraph for each marked content; the font F2 has Hebrew letters for a and b. */
+async function paragraphs(contents: string[]): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create({ updateMetadata: false });
+  const { context } = pdf;
+  const { node, ref } = pdf.addPage([400, 400]);
+  const helvetica = { Type: 'Font', Subtype: 'Type1', BaseFont: 'Helvetica' };
+  const toUnicode = context.register(
+    context.stream(
+      '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /H def /CMapType 2 def ' +
+        '1 begincodespacerange <00> <ff> endcodespacerange ' +
+        '2 beginbfchar <61> <05d0> <62> <05d1> endbfchar endcmap end end',
+    ),
+  );
+  node.setFontDictionary(name('F1'), context.obj(helvetica));
+  node.setFontDictionary(name('F2'), context.obj({ ...helvetica, ToUnicode: toUnicode }));
+  node.set(name('Contents'), context.register(context.stream(contents.join('\n'))));
+  node.set(name('StructParents'), context.obj(0));
+  const [root, document] = [context.nextRef(), context.nextRef()];
+  const elements = contents.map((_, id) =>
+    context.register(context.obj({ Type: 'StructElem', S: 'P', P: document, Pg: ref, K: id })),
+  );
+  context.assign(document, context.obj({ S: 'Document', P: root, K: elements }));
+  context.assign(
+    root,
+    context.obj({ Type: 'StructTreeRoot', K: document, ParentTree: { Nums: [0, elements] } }),
+  );
+  pdf.catalog.set(name('StructTreeRoot'), root);
+  pdf.catalog.set(name('MarkInfo'), context.obj({ Marked: true }));
+  return pdf.save();
+}
+const show = (x: number, y: number, text: string, font = 'F1') =>
+  `BT /${font} 12 Tf 1 0 0 1 ${x} ${y} Tm (${text}) Tj ET`;
+
+/** The numbered marked contents that the first page draws. */
+function marksOf(bytes: Uint8Array) {
+  const { trailer, numbers, object } = readCanonicalPdf(bytes);
+  const pdf = { trailer, numbers, object };
+  const page = object([...pageNumbers(pdf)][0]!).value;
+  return itemsOf(get(page, 'Contents')).flatMap((part) =>
+    part.kind === 'ref' ? markedContents(pdf, page, decodeFormContent(pdf, object(part.num))) : [],
+  );
 }
 
 /** The elements of a page with the text of their contents, as PDFium reads them. */
@@ -194,6 +239,79 @@ it('an edited text keeps its element, in reading order', async () => {
   expect(await read(out)).toEqual(['H1 New name', 'P The quick brown fox jumps', ...PAGE.slice(2)]);
 });
 
+it('an edited line of a list stays in its own item', async () => {
+  const list = await paragraphs([
+    `/P <</MCID 0>> BDC ${show(20, 320, 'First item of the list')} EMC`,
+    `/P <</MCID 1>> BDC ${show(20, 306, 'Second item of the list')} EMC`,
+  ]);
+  for (const line of ['A second item of the list', 'Other words']) {
+    const out = await editing(list, async (session) => {
+      const run = session.doc.page(0).runs[0]!;
+      expect(run.text.split('\n')).toHaveLength(2);
+      const nextText = `${run.text.split('\n')[0]}\n${line}`;
+      session.store.dispatch(new EditTextCommand({ pageIndex: 0, runId: run.id, nextText }));
+      return serialize(session.doc);
+    });
+    expect(await read(out)).toEqual(['P First item of the list', `P ${line}`]);
+  }
+});
+
+it('a Hebrew line is read from its right, with a new word in its place', async () => {
+  const [alef, bet] = ['\u05d0'.repeat(4), '\u05d1'.repeat(4)];
+  const texts = [bet, ' ', 'n', 'e', 'w', ' ', 'word', ' ', alef];
+  expect(asRead(texts, texts).join('')).toBe(`${alef} new word ${bet}`);
+  const english = ['A line with ', alef, ' in it'];
+  expect(asRead(english, english)).toEqual(english);
+
+  // the first word stands on the right
+  const line = `/P <</MCID 0>> BDC ${show(92, 320, 'aaaa', 'F2')} ${show(60, 320, 'bbbb', 'F2')} EMC`;
+  const out = await editing(await paragraphs([line]), async (session) => {
+    const run = session.doc.page(0).runs[0]!;
+    expect(run.text.replace(/\s/g, '')).toBe(bet + alef);
+    const nextText = `${bet} new ${alef}`;
+    session.store.dispatch(new EditTextCommand({ pageIndex: 0, runId: run.id, nextText }));
+    return serialize(session.doc);
+  });
+  expect((await read(out)).join('').replace(/\s/g, '')).toBe(`P${alef}new${bet}`);
+});
+
+it('text typed between the lines of one marked content leaves each number once, without the text of the whole', async () => {
+  const lines = `${show(20, 320, 'Upper')} ${show(20, 280, 'Lower')}`;
+  const page = await paragraphs([`/P <</MCID 0 /ActualText (Upper Lower)>> BDC ${lines} EMC`]);
+  const out = await editing(page, async (session) => {
+    type(session, 'Between', 20, 300);
+    return serialize(session.doc);
+  });
+  const marks = marksOf(out);
+  expect(new Set(marks.map(({ id }) => id)).size).toBe(marks.length);
+  expect(marks).toHaveLength(3);
+  expect(marks.filter(({ properties }) => get(properties, 'ActualText'))).toEqual([]);
+  expect(await read(out)).toEqual(['P UpperLower', 'P Between']);
+});
+
+it('a duplicated or added page does not write into the elements of the page it came from', async () => {
+  const source = await report();
+  for (const [at, copy] of [
+    [1, (doc: PdfDocument) => duplicatePages(doc, [0])],
+    [3, (doc: PdfDocument) => importFilePages(doc, source, 3, [0])],
+  ] as const) {
+    const doc = await PdfDocument.open(source);
+    await copy(doc);
+    const copied = doc.save();
+    doc.dispose();
+    const out = await editing(copied, async (session) => {
+      const runId = runOf(session, 'The quick', at);
+      session.store.dispatch(
+        new EditTextCommand({ pageIndex: at, runId, nextText: 'The quick brown fox' }),
+      );
+      type(session, 'Typed', 20, 290, at);
+      return serialize(session.doc);
+    });
+    expect(await read(out)).toEqual(PAGE);
+    expect(await read(out, at)).toEqual(['P Typed']);
+  }
+});
+
 it('a word typed between the texts of one marked content is read there, and each text once', async () => {
   const fixture = readFileSync(new URL('../fixtures/libreoffice-hindi.pdf', import.meta.url));
   const spoken = (lines: string[]) => lines.join('').replace(/\s/g, '');
@@ -208,14 +326,7 @@ it('a word typed between the texts of one marked content is read there, and each
       expect(text.indexOf('new')).toBeGreaterThan(0);
       expect(text.indexOf('two')).toBeGreaterThan(text.indexOf('new'));
       expect(text.replace('new', '').replace('two', '')).toBe(before);
-      const { trailer, numbers, object } = readCanonicalPdf(out);
-      const pdf = { trailer, numbers, object };
-      const page = object([...pageNumbers(pdf)][0]!).value;
-      const ids = itemsOf(get(page, 'Contents')).flatMap((part) =>
-        part.kind === 'ref'
-          ? markedContents(pdf, page, decodeFormContent(pdf, object(part.num))).map(({ id }) => id)
-          : [],
-      );
+      const ids = marksOf(out).map(({ id }) => id);
       expect(ids.length).toBeGreaterThan(5);
       expect(new Set(ids).size).toBe(ids.length);
     }

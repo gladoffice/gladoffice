@@ -108,7 +108,7 @@ in a list of names too (the rules of Form fields in added pages); a calculated c
 end of the calculation order (`/CO`). A script in the original's field is copied before it is
 changed. On a signed document (saved as an incremental update so the signatures stay valid) and
 on an encrypted one (a copied field's strings are encrypted for its own object) the copies show
-their answers as fixed text, as added pages do there (2026-12-31; before, they shared the
+their answers as fixed text, as added pages do there; a notice, and the op's result, say so (2026-12-31; before, they shared the
 original's name and value).
 
 - `PDF Duplicate gives the copied form fields their own names and values`

@@ -836,6 +836,8 @@ export async function flattenForms(doc: PdfDocument, copies?: readonly number[])
   await drawUndrawnText(doc);
   const appearances = await PdfDocument.open(doc.saveWithoutSecurity());
   try {
+    // the open document's own fields stay as they are, so only what the copies show gets its formats
+    if (copies && appearances.keepAppearances()) redrawFields(appearances);
     for (const { pageIndex, field } of allFields(appearances)) {
       if (field.type !== FIELD.CHECKBOX && field.type !== FIELD.RADIOBUTTON) continue;
       withWidget(appearances, pageIndex, field.index, (annot) => {

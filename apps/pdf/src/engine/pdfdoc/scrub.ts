@@ -26,7 +26,7 @@ export interface Scrub {
   /** object numbers of the pages a redaction touched */
   pages: Set<number>;
   /** and of those whose text or pictures were edited, with the marked contents they still draw */
-  edited?: ReadonlyMap<number, ReadonlySet<number>>;
+  edited?: ReadonlyMap<number, Set<number>>;
   /** whether pages were deleted */
   deleted?: boolean;
   scales?: Map<number, number>;

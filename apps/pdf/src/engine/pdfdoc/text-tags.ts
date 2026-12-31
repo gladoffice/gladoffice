@@ -17,7 +17,7 @@ import {
   type Value,
   valueText,
 } from './compact';
-import { at, hasRole, markedContents, numberTree } from './structure';
+import { at, hasRole, itemsOf, markedContents, numberTree } from './structure';
 
 /** Numbered marked contents (MCID) of one page that no element holds yet. */
 export interface TextTags {
@@ -49,10 +49,17 @@ const HOLDS_PARAGRAPHS = new Set([
 const atom = (raw: string | number): Value => ({ kind: 'atom', raw: String(raw) });
 const isRef = (value: Value | undefined): value is Ref => value?.kind === 'ref';
 
-/** Bytes that cannot be rewritten come back as they are: the text is then in no element. */
-export function withTextTags(bytes: Uint8Array, pages: readonly TextTags[]): Uint8Array {
+/**
+ * Bytes that cannot be rewritten come back as they are: the text is then in no element. The numbers
+ * given here are added to `drawn`, what each page draws.
+ */
+export function withTextTags(
+  bytes: Uint8Array,
+  pages: readonly TextTags[],
+  drawn?: ReadonlyMap<number, Set<number>>,
+): Uint8Array {
   try {
-    return rewriteCanonicalPdf(bytes, { mutate: (pdf) => addTags(pdf, pages) });
+    return rewriteCanonicalPdf(bytes, { mutate: (pdf) => addTags(pdf, pages, drawn) });
   } catch {
     return bytes;
   }
@@ -64,42 +71,47 @@ export function withTextTags(bytes: Uint8Array, pages: readonly TextTags[]): Uin
  * Returns the numbers of the parts, by content.
  */
 function numberParts(pdf: EditablePdf, { page, next, joined }: TextTags): Map<number, number[][]> {
-  const parts = new Map<number, number[][]>(joined.map(({ to }) => [to, []]));
+  const parts = new Map<number, number[][]>();
   // a stream of a protected file cannot be read here
   if (get(pdf.trailer, 'Encrypt')) return parts;
   const holder = pdf.object(page).value;
   const origin = new Map(joined.flatMap(({ to, ids }) => ids.map((id) => [id, to] as const)));
+  const contents = at(pdf, holder, 'Contents');
+  const held = contents?.kind === 'array' ? contents.items : [get(holder, 'Contents')];
+  const streams = held.filter(isRef).flatMap(({ num }) => {
+    try {
+      const object = pdf.object(num);
+      const source = decodeFormContent(pdf, object);
+      return [{ object, source, marks: markedContents(pdf, holder, source) }];
+    } catch {
+      return [];
+    }
+  });
+  const times = new Map<number, number>();
+  for (const { id } of streams.flatMap(({ marks }) => marks))
+    times.set(id, (times.get(id) ?? 0) + 1);
   /** The contents whose last part is still going on. */
   const open = new Set<number>();
-  const contents = at(pdf, holder, 'Contents');
-  for (const held of contents?.kind === 'array' ? contents.items : [get(holder, 'Contents')]) {
-    if (!isRef(held)) continue;
-    const object = pdf.object(held.num);
-    let source: string;
-    let marks: ReturnType<typeof markedContents>;
-    try {
-      source = decodeFormContent(pdf, object);
-      marks = markedContents(pdf, holder, source);
-    } catch {
-      continue;
-    }
+  for (const { object, source, marks } of streams) {
     let out = '';
     let from = 0;
     for (const { id, role, properties, start, end } of marks) {
-      const to = origin.get(id);
-      if (to === undefined) continue;
+      const to = origin.get(id) ?? id;
       if (id !== to) {
         open.delete(to);
         continue;
       }
-      const own = parts.get(to)!;
+      const own = parts.get(to) ?? [];
+      parts.set(to, own);
       const number = own.length ? next++ : id;
       if (open.has(to)) own.at(-1)!.push(number);
       else own.push([number]);
       open.add(to);
-      if (number === id) continue;
+      if (times.get(id) === 1) continue;
       const renumbered = structuredClone(properties);
       set(renumbered, 'MCID', atom(number));
+      // these stand for the whole text, not for a part of it
+      for (const key of ['ActualText', 'E']) set(renumbered, key, undefined);
       out += `${source.slice(from, start)}${role} ${valueText(renumbered)} BDC`;
       from = end;
     }
@@ -112,7 +124,11 @@ function numberParts(pdf: EditablePdf, { page, next, joined }: TextTags): Map<nu
   return parts;
 }
 
-function addTags(pdf: EditablePdf, pages: readonly TextTags[]): void {
+function addTags(
+  pdf: EditablePdf,
+  pages: readonly TextTags[],
+  drawn?: ReadonlyMap<number, Set<number>>,
+): void {
   const root = at(pdf, pdf.trailer, 'Root');
   const top = root && get(root, 'StructTreeRoot');
   const tree = resolveValue(pdf, top);
@@ -120,27 +136,42 @@ function addTags(pdf: EditablePdf, pages: readonly TextTags[]): void {
   const roles = at(pdf, tree, 'RoleMap');
   const valueOf = (ref: Ref) => pdf.object(ref.num).value;
 
-  const parents = numberTree(pdf, get(tree, 'ParentTree'));
+  const parents = new Map<number, Value>();
+  for (const [key, value] of numberTree(pdf, get(tree, 'ParentTree')))
+    if (!parents.has(Number(key))) parents.set(Number(key), value);
+  /** PDFium copies a page with its key, which then names the list of another page. */
+  const isListOf = (page: number, elements: Value[]) =>
+    elements.some((item) => {
+      const element = resolveValue(pdf, item);
+      const kids = itemsOf(at(pdf, element, 'K')).map((kid) => resolveValue(pdf, kid));
+      return [element, ...kids].some((node) => {
+        const on = node && get(node, 'Pg');
+        return isRef(on) && on.num === page;
+      });
+    });
+  const lists = new Map<number, Value[]>();
   /** The elements of a page by the number of its content; those of a page without any only to `fill`. */
   const elementsOf = (page: number, fill = false): Value[] => {
+    const read = lists.get(page);
+    if (read) return read;
     const holder = pdf.object(page).value;
     const key = get(holder, 'StructParents');
-    const known = parents.find(([k]) => key?.kind === 'atom' && Number(k) === Number(key.raw));
-    const list = resolveValue(pdf, known?.[1]);
-    if (list?.kind === 'array') return list.items;
+    const list = key?.kind === 'atom' && resolveValue(pdf, parents.get(Number(key.raw)));
+    if (list && list.kind === 'array' && isListOf(page, list.items)) {
+      lists.set(page, list.items);
+      return list.items;
+    }
     if (!fill) return [];
     const given = at(pdf, tree, 'ParentTreeNextKey');
-    const next = Math.max(
-      0,
-      given?.kind === 'atom' ? Number(given.raw) || 0 : 0,
-      ...parents.map(([k]) => Number(k) + 1),
-    );
+    let next = given?.kind === 'atom' ? Number(given.raw) || 0 : 0;
+    for (const known of parents.keys()) next = Math.max(next, known + 1);
     const items: Value[] = [];
-    parents.push([String(next), { kind: 'array', items }]);
+    lists.set(page, items);
+    parents.set(next, { kind: 'array', items });
     set(holder, 'StructParents', atom(next));
     set(tree, 'ParentTreeNextKey', atom(next + 1));
     // one leaf needs no /Limits
-    const nums = parents.flatMap(([k, value]) => [atom(k), value]);
+    const nums = [...parents].flatMap(([k, value]) => [atom(k), value]);
     set(tree, 'ParentTree', {
       kind: 'dict',
       pairs: [{ key: '/Nums', value: { kind: 'array', items: nums } }],
@@ -199,14 +230,20 @@ function addTags(pdf: EditablePdf, pages: readonly TextTags[]): void {
       elements[id] = element;
     };
     const parts = numberParts(pdf, tags);
-    for (const { to, ids } of joined) {
+    for (const id of [...parts.values()].flat(2)) drawn?.get(page)?.add(id);
+    const edited = new Set(joined.map(({ to }) => to));
+    // a new text among the lines of a content that no edit touched
+    const divided = [...parts]
+      .filter(([to, own]) => own.flat().length > 1 && !edited.has(to))
+      .map(([to]) => ({ to, ids: [to] }));
+    for (const { to, ids } of [...joined, ...divided]) {
       const element = elements[to];
       if (!isRef(element)) continue;
       const holder = valueOf(element);
       const kids = kidsOf(holder);
       const found = kids.findIndex(isContent(to, page, holder));
       const index = found < 0 ? kids.length : found;
-      const written = parts.get(to)!;
+      const written = parts.get(to) ?? [];
       const last = ids.lastIndexOf(to);
       const order = ids.flatMap((id, i) => {
         if (id !== to) return [id];

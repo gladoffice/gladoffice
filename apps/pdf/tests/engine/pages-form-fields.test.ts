@@ -217,6 +217,25 @@ it('pdf apply fills a duplicated form page apart from the original in one batch'
   }
 });
 
+it('pdf apply says that the copies of a protected form page cannot be filled', async () => {
+  const source = await twoPageForm();
+  const plain = source.save();
+  source.dispose();
+  const duplicate = async (bytes: Uint8Array, password?: string) => {
+    const result = await applyPdfOps(bytes, [{ op: 'pdf_pages_duplicate', pages: [1] }], {
+      readFile: readFileSync,
+      fileName: 'form.pdf',
+      ...(password ? { password } : {}),
+    });
+    if (!result.ok) throw new Error(JSON.stringify(result.failure));
+    return JSON.stringify(result);
+  };
+  expect(await duplicate(plain)).not.toContain('fixed text');
+  expect(await duplicate(await encryptFixture(plain, 'user', 'owner'), 'owner')).toContain(
+    'the form fields of the copies became fixed text',
+  );
+});
+
 it('PDF Extract keeps the form fields of the extracted pages fillable', async () => {
   const source = await twoPageForm();
   try {

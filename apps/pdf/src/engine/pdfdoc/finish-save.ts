@@ -99,7 +99,7 @@ export function finishSave(raw: RawSave): Uint8Array {
         annots: from.copies.annots,
       })),
     );
-  if (raw.textTags?.length) bytes = withTextTags(bytes, raw.textTags);
+  if (raw.textTags?.length) bytes = withTextTags(bytes, raw.textTags, scrub.edited);
   if (!raw.copying || removed)
     bytes = withoutDeleted(
       bytes,

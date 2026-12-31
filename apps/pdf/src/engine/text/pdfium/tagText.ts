@@ -5,12 +5,11 @@
  * bookkeeping; `pdfdoc/text-tags.ts` writes the elements.
  */
 import type { TextTags } from '@/engine/pdfdoc/text-tags';
-import { readI32, withAlloc } from '@/engine/pdfium/memory';
+import { withAlloc } from '@/engine/pdfium/memory';
 import { countSignatures } from '@/engine/pdfium/signatures';
-import { collectMemberPtrs } from '@/engine/text/commands/editTextHelpers';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
-import type { TextRun } from '@/engine/text/model/TextRun';
+import { isRightToLeft, readingLines } from '@/engine/text/pdfium/textOrder';
 
 interface Box {
   left: number;
@@ -47,30 +46,45 @@ export function tagPage(doc: EditorDocument, page: Page): TextTags | null {
   const originOf = (id: number) => own.belongsTo.get(id) ?? id;
   const joined = new Map<number, number[]>();
   const added = new Map<number, number[]>();
+  const mirrored = new Set<number>();
   for (const run of page.runs) {
-    const ptrs = inReadingOrder(run).filter((ptr) => objects.has(ptr));
-    const first = ptrs.map(idOf).find((id) => id >= 0) ?? run.tag;
-    let origin = typeof first === 'number' ? originOf(first) : first;
-    if (origin === undefined) continue;
-    for (const ptr of ptrs) {
-      let id = idOf(ptr);
-      if (id >= 0) origin = originOf(id);
-      // marked without a number: an artifact
-      else if (m.FPDFPageObj_CountMarks(ptr) > 0) continue;
-      if (id < 0) {
-        own.next ||= highestId(doc, page, objects) + 1;
-        id = own.next++;
-        if (origin === 'new') origin = id;
-        setId(doc, ptr, id);
-        own.belongsTo.set(id, origin);
-        page.markNeedsGenerate();
+    const isMirrored = isRightToLeft(run.text);
+    let origin = typeof run.tag === 'number' ? originOf(run.tag) : run.tag;
+    // a run can hold several elements, as the items of a list; each line begins in its own
+    for (const line of readingLines(run)) {
+      const ptrs = line.ptrs.filter((ptr) => objects.has(ptr));
+      const first = ptrs.map(idOf).find((id) => id >= 0) ?? line.tag;
+      if (typeof first === 'number') origin = originOf(first);
+      for (const ptr of ptrs) {
+        let id = idOf(ptr);
+        const drawnFor = run.leafTags?.get(ptr);
+        if (id >= 0) origin = originOf(id);
+        // marked without a number: an artifact
+        else if (m.FPDFPageObj_CountMarks(ptr) > 0) continue;
+        else if (typeof drawnFor === 'number') origin = originOf(drawnFor);
+        if (origin === undefined) continue;
+        if (id < 0) {
+          own.next ||= highestId(doc, page, objects) + 1;
+          id = own.next++;
+          if (origin === 'new') origin = id;
+          m.FPDFPageObjMark_SetIntParam(
+            doc.docPtr,
+            ptr,
+            m.FPDFPageObj_AddMark(ptr, 'P'),
+            'MCID',
+            id,
+          );
+          own.belongsTo.set(id, origin);
+          page.markNeedsGenerate();
+        }
+        const to = origin as number;
+        const texts = own.belongsTo.has(to) ? added : joined;
+        const ids = texts.get(to) ?? [];
+        texts.set(to, ids);
+        // the objects of one marked content follow each other
+        if (ids.at(-1) !== id) ids.push(id);
+        if (isMirrored) mirrored.add(to);
       }
-      const to = origin as number;
-      const texts = own.belongsTo.has(to) ? added : joined;
-      const ids = texts.get(to) ?? [];
-      texts.set(to, ids);
-      // the objects of one marked content follow each other
-      if (ids.at(-1) !== id) ids.push(id);
     }
   }
   for (const [to, ids] of joined) if (ids.every((id) => id === to)) joined.delete(to);
@@ -79,13 +93,8 @@ export function tagPage(doc: EditorDocument, page: Page): TextTags | null {
     page: m.EPDFDoc_GetPageObjectNumberByIndex(doc.docPtr, page.index),
     next: own.next,
     joined: [...joined].map(([to, ids]) => ({ to, ids })),
-    added: placed(doc, page, objects, [...added.values()]),
+    added: placed(doc, page, objects, added, mirrored),
   };
-}
-
-function inReadingOrder(run: TextRun): number[] {
-  const lines = run.paragraphLineSlots.flatMap((slot) => slot.mergedFromPtrs);
-  return [...new Set([...lines, ...collectMemberPtrs(run)])];
 }
 
 /** The highest number in use on the page, or named by the structure for what was deleted. */
@@ -110,33 +119,21 @@ function highestId({ module: m }: EditorDocument, page: Page, objects: Iterable<
   return highest;
 }
 
-function setId({ module: m, docPtr }: EditorDocument, ptr: number, id: number): void {
-  for (let i = m.FPDFPageObj_CountMarks(ptr) - 1; i >= 0; i--) {
-    const mark = m.FPDFPageObj_GetMark(ptr, i);
-    const numbered = withAlloc(
-      m,
-      4,
-      (out) => m.FPDFPageObjMark_GetParamIntValue(mark, 'MCID', out) && readI32(m, out) >= 0,
-    );
-    if (numbered) m.FPDFPageObj_RemoveMark(ptr, mark);
-  }
-  m.FPDFPageObjMark_SetIntParam(docPtr, ptr, m.FPDFPageObj_AddMark(ptr, 'P'), 'MCID', id);
-}
-
 /** Each new text with the tagged content it is read after or before. */
 function placed(
   { module: m }: EditorDocument,
   page: Page,
   objects: Iterable<number>,
-  added: number[][],
+  added: ReadonlyMap<number, number[]>,
+  mirrored: ReadonlySet<number>,
 ): TextTags['added'] {
   const boxes = new Map<number, Box[]>();
-  for (const ptr of added.length ? objects : []) {
+  for (const ptr of added.size ? objects : []) {
     const id = m.FPDFPageObj_GetMarkedContentID(ptr);
     const box = id >= 0 && boxOf(m, page, ptr);
     if (box) boxes.set(id, [...(boxes.get(id) ?? []), box]);
   }
-  const texts = added.map((ids) => {
+  const texts = [...added].map(([to, ids]) => {
     const parts = ids.flatMap((id) => boxes.get(id) ?? []);
     for (const id of ids) boxes.delete(id);
     const box: Box = {
@@ -145,16 +142,22 @@ function placed(
       right: Math.max(...parts.map((part) => part.right)),
       top: Math.max(...parts.map((part) => part.top)),
     };
-    return { ids, box };
+    return { ids, box, isMirrored: mirrored.has(to) };
   });
-  texts.sort((a, b) => b.box.top - a.box.top || a.box.left - b.box.left);
-  return texts.map(({ ids, box }) => {
-    const place = neighbour(box, boxes);
+  texts.sort(
+    (a, b) => b.box.top - a.box.top || (a.box.left - b.box.left) * (a.isMirrored ? -1 : 1),
+  );
+  return texts.map(({ ids, box, isMirrored }) => {
+    const place = isMirrored
+      ? neighbour(mirror(box), new Map([...boxes].map(([id, parts]) => [id, parts.map(mirror)])))
+      : neighbour(box, boxes);
     // the next new text can stand below this one
     boxes.set(ids[0]!, [box]);
     return { ids, ...place };
   });
 }
+
+const mirror = ({ left, right, ...rest }: Box): Box => ({ ...rest, left: -right, right: -left });
 
 function boxOf(m: EditorDocument['module'], page: Page, ptr: number): Box | null {
   return withAlloc(m, 16, (p) => {
@@ -172,7 +175,8 @@ function boxOf(m: EditorDocument['module'], page: Page, ptr: number): Box | null
 }
 
 /**
- * What a reader comes from: the label just left of the text, else what stands above it in its
+ * What a reader comes from: the label just left of the text (just right in
+ * right-to-left text, given mirrored), else what stands above it in its
  * column; at the top of a column, what it goes on to.
  */
 function neighbour(

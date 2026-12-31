@@ -478,12 +478,13 @@ export class EditTextCommand implements Command {
     // Rebuild paragraphLineSlots from the fresh emit so the next edit on this
     // paragraph can re-engage the font-preserving partial path.
     if (perLineEmits.length > 1) {
+      const { paragraphLineSlots: before } = run;
       run.paragraphLineSlots = buildSlotsFromOverlayEmit(
         m,
         run,
         perLineEmits,
         originalFontPtr === 0 ? fallbackFontIdFor(fallbackFamily) : run.fontId,
-      );
+      ).map((slot, i) => ({ ...slot, tag: before[i]?.tag }));
     } else {
       // Single-line emit.
       run.paragraphLineSlots = [];

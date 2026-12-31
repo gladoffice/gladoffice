@@ -243,6 +243,12 @@ export function insertBlankPages(
   for (let k = 0; k < count; k++) insertBlankPage(doc, index + k, size);
 }
 
+/** Whether copies of these pages show their fields as fixed text: see `duplicatePages`. */
+export const copiesLoseFields = (doc: PdfDocument, indices: number[]): boolean =>
+  hasForm(doc) &&
+  (countSignatures(doc) > 0 || isEncrypted(doc)) &&
+  indices.some((index) => readFields(doc, index).length > 0);
+
 /**
  * Copy pages right after the last of them, keeping their order. Each copied field becomes
  * a field of its own, `name_2` (pdf-page-tools.md, Form fields on duplicated pages).
@@ -254,11 +260,10 @@ export async function duplicatePages(doc: PdfDocument, indices: number[]): Promi
   const at = sorted[sorted.length - 1]! + 1;
   if (!hasForm(doc)) return importPages(doc, doc, at, sorted);
   if (countSignatures(doc) || isEncrypted(doc)) {
+    const filled = copiesLoseFields(doc, sorted);
     const count = importPages(doc, doc, at, sorted);
-    await flattenForms(
-      doc,
-      sorted.map((_, k) => at + k),
-    );
+    const copies = sorted.map((_, k) => at + k);
+    if (filled) await flattenForms(doc, copies);
     return count;
   }
   const taken = new Set(allFields(doc).map(({ field }) => field.name));

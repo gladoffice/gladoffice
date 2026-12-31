@@ -22,6 +22,8 @@ export interface ParagraphLineSlot {
   mergedFromBounds: Array<{ x: number; right: number }>;
   /** Char-start positions RELATIVE to the line's text (0..lineText.length). */
   mergedFromCharStarts: number[];
+  /** As `TextRun.tag`, for this line: the lines of a list are read as one run. */
+  tag?: number | 'new';
 }
 
 /** Deep-clone a slot so the copy shares NO nested arrays with the source. */
@@ -102,6 +104,8 @@ export class TextRun {
   locked: boolean;
   /** The number of the marked content it was read from; edits draw it anew without one (tagText.ts). */
   tag?: number | 'new';
+  /** Of the objects drawn for lines that have no slots any more. */
+  leafTags?: Map<number, number | 'new' | undefined>;
 
   constructor(
     init: TextRunSnapshot & {

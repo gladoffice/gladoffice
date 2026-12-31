@@ -93,7 +93,7 @@ export class UngroupParagraphCommand implements Command {
         fontSubset: rep.fontSubset,
       });
       r.containerPtr = containers[i] ?? 0;
-      r.tag = rep.tag;
+      r.tag = slots[i]?.tag ?? rep.tag;
       newRuns.push(r);
     }
     this.createdRunIds = newRuns.map((r) => r.id);

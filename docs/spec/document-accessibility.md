@@ -140,7 +140,7 @@ Tests: `apps/pdf/tests/engine/accessibility-fix.test.ts` (read back with pdf-lib
 `pdfinfo -struct-text`) and `apps/pdf/tests/app/accessibility-report.test.ts`.
 
 **Text that edits write** (`engine/text/pdfium/tagText.ts` and `engine/pdfdoc/text-tags.ts`; budget
-550 lines with the calls). In a tagged PDF, new text becomes a paragraph of the structure and an edited one stays
+700 lines with the calls). In a tagged PDF, new text becomes a paragraph of the structure and an edited one stays
 in its element: PDFium draws an edited line anew, word by word and without its marks, so a changed
 heading had left the structure. Nothing in the interface says so; the assistant's edits are the same commands.
 
@@ -149,14 +149,18 @@ heading had left the structure. Nothing in the interface says so; the assistant'
   neither the page nor its structure uses, since a number may name one place only.
 - **Edited text** goes into the element it was read from, in the order of the line. Text that
   a line keeps on both sides of a new word is one marked content no more: each later part gets a number of its
-  own in the written page, as PDFium cannot number the objects of one marked content apart.
-- **New text** (Add text, a pasted or duplicated one) is a `P`. It is read after the label just left of it
+  own in the written page, as PDFium cannot number the objects of one marked content apart, and loses an
+  `/ActualText` of the whole. A paragraph of the editor can hold several elements, as the items of a list:
+  each line stays in its own. A right-to-left line is read from its right, with the words of the other
+  direction in theirs.
+- **New text** (Add text, a pasted or duplicated one) is a `P`. It is read after the label just left of it, or just right of right-to-left text
   (within three line heights), else after what stands above it in its column; at the top of a
   column, before what stands below. Positions are those of the page as it is seen. The element stands
   beside the one it follows, outside a list or table: `Document`, `Part`, `Art`, `Sect`, `Div`,
   `Aside` and `BlockQuote` can hold it, through the RoleMap too. On a page without tagged content it
   is read between the pages around it.
-- The parent tree gets the numbers; a page without `/StructParents` gets one.
+- The parent tree gets the numbers; a page without `/StructParents` gets one, and so
+  does a duplicated or added page, which PDFium copies with the key of another page's list.
 - **Known limits**: in a protected file, whose pages cannot be read here, a new word is read after the kept
   text of its marked content. Text typed over an empty table cell is read after the table. A signed file gets no new
   tags: it only grows by PDFium's revision. Text edited in a form (XObject), or that was an artifact,
@@ -166,6 +170,11 @@ Tests: `apps/pdf/tests/engine/text-tags.test.ts` (read back with PDFium and with
 
 - `text typed into a tagged page is a paragraph, read where it stands`
 - `an edited text keeps its element, in reading order`
+- `a word typed between the texts of one marked content is read there, and each text once`
+- `an edited line of a list stays in its own item`
+- `a Hebrew line is read from its right, with a new word in its place`
+- `a duplicated or added page does not write into the elements of the page it came from`
+- `text typed between the lines of one marked content leaves each number once, without the text of the whole`
 - `moved, undone and deleted text leaves no tag behind, in the next save too`
 - `text typed before the texts are grouped anew keeps its tag`
 - `text on a page without tags is read between the pages around it`
