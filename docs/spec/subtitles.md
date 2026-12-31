@@ -194,6 +194,7 @@ the encoding is only guessed, and does not write over such a file`.
 `apps/subtitles/tests/editor.test.ts` and `save.test.ts`: `draws only the rows in view of 5,000
 cues`, `typing in a cue is one undo step`, `a typed time or length is of the cue it was typed for,
 whichever row is pressed next`, `splits at the caret`, `shifts the chosen cues`,
+`a cue added among cues out of order ends where the earliest later one starts`,
 `an unedited file is saved byte for byte`, `a Save that would lose something goes on through
 Save As`, `Save As names what the format cannot hold`, `a recovery copy that lost something asks
 where to save`, `an AI's save and a Duplicate ask nothing and say what was lost`, `a file that does not read
