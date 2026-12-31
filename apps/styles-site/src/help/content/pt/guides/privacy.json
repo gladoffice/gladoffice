@@ -42,6 +42,9 @@
           "text": "O **Controle no celular** de uma apresentação de slides, no aplicativo para computador, envia os slides e as suas anotações ao celular pela sua própria rede, sem criptografia, até você fechar o painel ou encerrar a apresentação. Use-o somente em uma rede de confiança."
         },
         {
+          "text": "Publicar um site envia os arquivos dele e seu token de acesso ao Cloudflare ou ao GitHub quando você clica em **Publicar**, como descreve [Publicar um site](guides/publish-website)."
+        },
+        {
           "text": "A câmera, o microfone e a tela são lidos apenas enquanto você grava ou dita, depois que o navegador ou o sistema pede a sua permissão. Uma gravação vai para o seu documento e para nenhum outro lugar. Do que você dita, apenas as palavras são inseridas; o som não é guardado."
         }
       ]
