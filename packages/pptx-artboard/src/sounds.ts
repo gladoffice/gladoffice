@@ -22,7 +22,7 @@ const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationship
 /** a sound's file name and bytes as they go into the package */
 function soundFile(sound: EffectSound): { name: string; bytes: Uint8Array } {
   if (typeof sound === 'string') {
-    // a built-in sound under PowerPoint's own name for it (sfx ids.ts)
+    // a built-in sound under PowerPoint's own name for it; its recipe is loaded (`readySounds`)
     return { name: sfxInfo(sound).file, bytes: sfxWav(sound) }
   }
   return { name: sound.name, bytes: fromBase64(sound.src.slice(sound.src.indexOf(',') + 1)) }

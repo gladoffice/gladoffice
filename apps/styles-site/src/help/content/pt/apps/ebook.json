@@ -57,7 +57,7 @@
           "text": "**AZW3** é o formato do Kindle. Um Kindle lê um AZW3 copiado por cabo e o mostra em Livros, mas não lê um EPUB copiado dessa forma."
         },
         {
-          "text": "**PDF** organiza o livro em páginas A5 para impressão. Chinês, japonês, coreano, árabe, tailandês e outros sistemas de escrita são mantidos como texto pesquisável."
+          "text": "**PDF** organiza o livro em páginas A5 para impressão. O sumário vira indicadores, e os links entre capítulos e para a web são clicáveis. Chinês, japonês, coreano, árabe, tailandês e outros sistemas de escrita são mantidos como texto real e pesquisável."
         },
         {
           "text": "**DOCX** inicia cada capítulo com um Título 1 e preserva os títulos internos, parágrafos e imagens."

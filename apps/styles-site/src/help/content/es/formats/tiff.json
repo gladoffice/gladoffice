@@ -55,7 +55,7 @@
     {
       "h2": "Qué hace Imagen con TIFF",
       "paragraphs": [
-        "Imagen lee TIFF con su lector, cargado del sitio de GladOffice la primera vez, así que se abre en cualquier navegador, comprimido o no. Un archivo multipágina abre su página mayor; las demás no se abren. El editor trabaja con 8 bits por canal.",
+        "La aplicación Imagen lee TIFF con su propio lector, cargado del sitio de GladOffice la primera vez que abres uno, así que TIFF se abre en cualquier navegador, comprimido o no. Un archivo de varias páginas se abre por su página más grande; las demás no se abren. En pantalla y para pintar usa 8 bits por canal.",
         "Guardar como TIFF crea una imagen RGBA con transparencia, sin comprimir salvo que elijas LZW o Deflate en **Compresión** en Guardar como. Sin compresión se conserva cada píxel, pero los archivos son grandes: una imagen de 4000 × 3000 px ocupa unos 48 MB. LZW y Deflate tampoco tienen pérdidas y ocupan mucho menos."
       ]
     }
@@ -90,7 +90,7 @@
     },
     {
       "q": "¿Imagen conserva TIFF de 16 bits o CMYK?",
-      "a": "No. Trabaja en RGB a 8 bits por canal: los TIFF de 16 bits o CMYK se convierten al abrir y se guardan como RGB de 8 bits."
+      "a": "Un TIFF de 16 bits se guarda con 16 bits cuando tus únicos cambios son capas de ajuste de brillo/contraste, niveles, curvas, invertir colores o temperatura y matiz. Cualquier otra edición da 8 bits. Un TIFF CMYK se convierte a RGB al abrirlo."
     },
     {
       "q": "¿Puedo abrir TIFF directamente desde mi ordenador?",

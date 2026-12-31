@@ -52,6 +52,7 @@ export default {
     'filter gambar, koreksi foto, kecerahan, kontras, saturasi, buram, sepia, hitam putih',
   'toolbar.image.Crop to shape':
     'pangkas sesuai bentuk, potong foto bulat, masker bentuk, pangkas lingkaran',
+  'toolbar.image.Smart Upscale': 'tingkatkan kualitas, resolusi super, pertajam, perbesar gambar',
   'toolbar.image.Remove background':
     'hapus latar belakang, buang latar belakang, latar transparan, pisahkan subjek',
   'toolbar.image.Radius': 'bulatkan sudut, sudut membulat, radius sudut',

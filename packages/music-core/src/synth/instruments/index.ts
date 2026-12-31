@@ -15,6 +15,7 @@ import { KIT } from './kit'
 import { LOW_BRASS } from './low-brass'
 import { PERCUSSION } from './percussion'
 import { REEDS } from './reeds'
+import { SINGERS } from './singer'
 import { SPECTRAL } from './spectral'
 import { SYNTHS } from './synths'
 import type { Voice } from './voice'
@@ -35,6 +36,7 @@ export const FAMILIES = {
   lowBrass: LOW_BRASS,
   reeds: REEDS,
   synths: SYNTHS,
+  singers: SINGERS,
   kit: KIT,
   handDrums: HAND_DRUMS,
   percussion: PERCUSSION,
@@ -54,6 +56,7 @@ export const VOICES = {
   ...LOW_BRASS,
   ...REEDS,
   ...SYNTHS,
+  ...SINGERS,
   ...KIT,
   ...HAND_DRUMS,
   ...PERCUSSION,

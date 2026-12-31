@@ -446,6 +446,8 @@ export default {
   preset_sub808: '808 सब बेस',
   preset_fmBass: 'FM बेस',
   preset_choir: 'गायन मंडली',
+  preset_singer: 'रोबोट जैसा गायन',
+  preset_singerHigh: 'रोबोट जैसा गायन, ऊँचा',
   preset_clap: 'ताली',
   preset_shaker: 'शेकर',
   preset_tambourine: 'टैंबरीन',

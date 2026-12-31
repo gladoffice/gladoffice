@@ -157,7 +157,9 @@ it("a provider's problem is told, and the form stays for another try", async () 
 
 it('the copy of a protected PDF is said to be unprotected before Translate', () => {
   show({ replaceOff: 'locked', unprotected: true })
-  expect(document.querySelector('[data-translate-unprotected]')?.textContent).toMatch(/not protected/)
+  expect(document.querySelector('[data-translate-unprotected]')?.textContent).toMatch(
+    /not protected/,
+  )
 })
 
 it('replace is off with its reason', () => {

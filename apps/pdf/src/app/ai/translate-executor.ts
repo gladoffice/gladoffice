@@ -29,9 +29,8 @@ export const PDF_TRANSLATE_OPS: readonly PdfOpDefinition[] = [
     needs: ['modify', 'copy'],
     effect: 'source-edit',
     async execute(input, { guard }) {
-      const { DocumentChangedError, replaceTexts } = await import(
-        '@/app/document/translate-document'
-      );
+      const { DocumentChangedError, replaceTexts } =
+        await import('@/app/document/translate-document');
       const { texts, lang } = input as { texts: Record<string, string>; lang: string };
       try {
         const { count, overflow, kept } = await replaceTexts(texts, lang, guard);

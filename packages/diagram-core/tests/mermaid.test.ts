@@ -101,7 +101,8 @@ graph TB
         ['Stop', undefined],
         ['Slanted', undefined],
         ['Six', undefined],
-        ['Data', undefined],
+        // the way stops here and another node comes after it
+        ['Data', 'end'],
         ['long-id', undefined],
       ].sort(),
     )

@@ -1,0 +1,63 @@
+{
+  "title": "MSCZ 파일: MuseScore 없이 MuseScore 악보 열기 | GladOffice",
+  "description": ".mscz 파일은 MuseScore가 저장한 악보입니다. 내용을 확인하고 브라우저에서 열어 음표를 재생하고 편집하며 MusicXML, MIDI, PDF, MP3로 변환하세요.",
+  "h1": "MSCZ",
+  "name": "MuseScore 악보",
+  "lead": "MSCZ는 사보 프로그램 MuseScore의 파일 형식입니다. 작성한 악보와 레이아웃을 압축해 파일 하나에 담습니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.mscz`(안의 압축되지 않은 악보는 `.mscx`)"
+    },
+    {
+      "label": "개발자",
+      "value": "MuseScore"
+    },
+    {
+      "label": "파일 종류",
+      "value": "악보를 XML로 담은 ZIP 압축 파일"
+    },
+    {
+      "label": "GladOffice 읽기 지원",
+      "value": "MuseScore 3과 4의 파일"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "파일에 들어 있는 내용",
+      "paragraphs": [
+        "압축 파일에는 XML 형식의 `.mscx` 악보 파일과 페이지 스타일, 대개 작은 미리 보기 그림이 들어 있습니다. 악보에는 파트, 보표, 마디와 각 마디의 성부별 음표가 나열됩니다."
+      ]
+    },
+    {
+      "h2": "GladOffice의 읽기 방식",
+      "list": [
+        {
+          "text": "음표, 성부, 잇단음표, 붙임줄, 이음줄, 꾸밈음, 장식 기호, 셈여림표, 페달선과 옥타브선, 템포 표시, 코드 기호, 가사, 반복, 반복 괄호와 이동 기호는 넘어옵니다."
+        },
+        {
+          "text": "페이지 레이아웃은 넘어오지 않으며 앱이 악보를 다시 배치합니다. 글리산도 선과 제목 및 작가 이외의 프레임 안 텍스트는 빠지고 **변환 보고서**에 표시됩니다."
+        },
+        {
+          "text": "페이지에서 숨긴 항목은 빠지지만, 숨긴 템포나 셈여림은 그대로 연주에 반영됩니다."
+        },
+        {
+          "text": "MuseScore 3보다 오래된 파일은 열 수 없습니다. 최신 MuseScore에서 열어 다시 저장하세요."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "악보를 재생하고 편집할 수 있는 새 곡으로 열고, MusicXML, MIDI, ABC, 오디오, PDF 악보로 내보냅니다."
+    }
+  ],
+  "faq": [
+    {
+      "q": "악보를 MSCZ로 저장할 수 있나요?",
+      "a": "아니요. GladOffice는 MuseScore 파일을 읽기만 합니다. MusicXML로 내보내 MuseScore에서 여세요."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

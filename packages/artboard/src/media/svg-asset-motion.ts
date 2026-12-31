@@ -17,6 +17,7 @@ import {
   type PoseValues,
 } from '../rig/pose'
 import type { ArtboardDocument, GroupElement, Page } from '../types'
+import type { AssetMotion } from '../utils/assetMotion'
 import { pageHeight } from '../utils/pages'
 import { isLibraryAsset, svgText } from './svg-markup'
 import { assetElements, type AssetMeta, type NativeAsset } from './svg-asset-native'
@@ -122,7 +123,7 @@ function grounded(frames: Frame[], soles: Soles): { shifts: number[]; back: numb
   const shifts = lifts.map((v, i) => {
     if (v !== null || !planted.length) return v ?? 0
     // a loop's flight may cross its seam
-    const a = planted.findLast((p) => p < i) ?? planted.at(-1)! - n
+    const a = planted.filter((p) => p < i).at(-1) ?? planted.at(-1)! - n
     const b = planted.find((p) => p > i) ?? planted[0]! + n
     const [from, to] = [lifts[(a + n) % n] ?? 0, lifts[b % n] ?? 0]
     return from + ((to - from) * (i - a)) / (b - a)
@@ -253,6 +254,32 @@ export function movingAsset(
   }
   const travel = motion.travel ? round((back * scale * 1000) / motion.duration, 10) : 0
   return { ...native, travel }
+}
+
+/**
+ * Every ready motion of the asset file `svg` for its placed `parts`, at the size they have now:
+ * the middle one of their scales, as a part may have been resized or taken out by hand.
+ */
+export function assetMotions(svg: string, parts: readonly GroupElement[]): AssetMotion[] {
+  const { group, meta } = assetElements(svg, { width: 1000 })
+  const scales = parts
+    .flatMap((part) => {
+      const drawn = group.children.find((el) => el.name === part.name)
+      return drawn ? [(part.width + part.height) / (drawn.width + drawn.height)] : []
+    })
+    .sort((a, b) => a - b)
+  const width = 1000 * (scales[scales.length >> 1] || 1)
+  const ids = RIGS[meta.rig ?? '']
+    ? rigMotionIds(meta.rig!, meta.view ?? '')
+    : Object.keys(meta.motions ?? {})
+  return ids.flatMap((id) => {
+    const made = movingAsset(svg, id, { width })
+    if ('error' in made) return []
+    const steps = made.group.children.flatMap((el) =>
+      el.animations?.[0] ? [[el.name!, el.animations[0]] as const] : [],
+    )
+    return [{ id, steps: new Map(steps) }]
+  })
 }
 
 /**

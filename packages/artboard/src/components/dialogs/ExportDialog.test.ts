@@ -228,23 +228,26 @@ it('closing the dialog while slides become video clips does not cancel them', as
 
 /** export, try to close the dialog, then press the progress row's Cancel */
 async function cancelsOnlyByCancel() {
-  running.signal = undefined
+  running.signal = undefined as AbortSignal | undefined
   const exportButton = document.querySelector<HTMLButtonElement>('dialog .modal-footer button')!
   await fireEvent.click(exportButton)
-  await vi.waitFor(() => expect(running.signal).toBeDefined())
+  const signal = await vi.waitFor(() => {
+    expect(running.signal).toBeDefined()
+    return running.signal!
+  })
   expect(document.querySelector('[data-video-progress]')).not.toBeNull()
   // Escape (the dialog's cancel), the close button
   document.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }))
   await fireEvent.click(document.querySelector('dialog [data-close]')!)
   flushSync()
   expect(ui.dialog).toBe('export')
-  expect(running.signal?.aborted).toBe(false)
+  expect(signal.aborted).toBe(false)
   // the progress row's Cancel stops it
   const cancel = [...document.querySelectorAll('[data-video-progress] button')].find(
     (b) => b.textContent?.trim() === 'Cancel',
   )!
   await fireEvent.click(cancel)
-  expect(running.signal?.aborted).toBe(true)
+  expect(signal.aborted).toBe(true)
   // and says so
   await vi.waitFor(() => expect(lastToast()?.text).toBe('Export cancelled'))
 }

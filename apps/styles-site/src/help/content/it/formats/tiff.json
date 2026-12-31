@@ -55,7 +55,7 @@
     {
       "h2": "Cosa fa l'app Immagine con TIFF",
       "paragraphs": [
-        "L'app legge TIFF con il proprio lettore, caricato dal sito GladOffice alla prima apertura, quindi TIFF si apre in ogni browser, compresso o meno. Un multipagina si apre sulla pagina più grande; le altre non vengono aperte. L'editor lavora a 8 bit per canale.",
+        "L’app Immagine legge TIFF con il proprio lettore, caricato dal sito di GladOffice alla prima apertura, quindi TIFF si apre in ogni browser, compresso o meno. Un file con più pagine si apre sulla pagina più grande; le altre non vengono aperte. A schermo e per disegnare usa 8 bit per canale.",
         "Salvando come TIFF si scrive un’immagine RGBA con trasparenza, senza compressione a meno che tu scelga LZW o Deflate in **Compressione** in Salva con nome. Senza compressione si conserva ogni pixel, ma i file sono grandi: un’immagine di 4000 × 3000 px occupa circa 48 MB. Anche LZW e Deflate sono senza perdita e occupano molto meno spazio."
       ]
     }
@@ -90,7 +90,7 @@
     },
     {
       "q": "L'app Immagine conserva TIFF a 16 bit o CMYK?",
-      "a": "No. Lavora in RGB a 8 bit per canale, quindi un TIFF a 16 bit o CMYK viene convertito all'apertura e salvato in RGB a 8 bit."
+      "a": "Un TIFF a 16 bit viene salvato a 16 bit quando le uniche modifiche sono livelli di regolazione per Luminosità/Contrasto, Valori tonali, Curve, Inverti colori o Temperatura e tinta. Qualsiasi altra modifica dà 8 bit. Un TIFF CMYK viene convertito in RGB all’apertura."
     },
     {
       "q": "Posso aprire TIFF direttamente dal computer?",

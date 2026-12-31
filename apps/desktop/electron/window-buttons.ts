@@ -31,7 +31,7 @@ export function windowFrame(
 }
 
 /** Whether `color` (`#rrggbb`) is dark; the brand blue of a page still starting is not. */
-export function isDark(color: string): boolean {
+function isDark(color: string): boolean {
   const [r, g, b] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16))
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! < 100
 }

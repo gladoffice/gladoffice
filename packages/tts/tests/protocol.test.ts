@@ -175,6 +175,18 @@ describe('speech worker protocol', () => {
     expect(forget).not.toHaveBeenCalled()
   })
 
+  it('the robot voice is spoken without opening the model', async () => {
+    const replies: TtsReply[] = []
+    const open = vi.fn<OpenSpeech>().mockRejectedValue(new Error('offline'))
+    const handle = speechHandler(open, (reply) => replies.push(reply))
+    await handle({ type: 'prepare' })
+    expect(replies).toEqual([])
+    const request = { text: 'One. Two.', voice: 'robot' }
+    await handle({ type: 'speak', id: 1, request, folder: '', ort: '' })
+    expect(replies.map((r) => r.type)).toEqual(['chunk', 'chunk', 'done'])
+    expect(open).not.toHaveBeenCalled()
+  })
+
   it('a model that fails to run is opened again for the next request', async () => {
     const replies: TtsReply[] = []
     const broken: SpeechModel = {

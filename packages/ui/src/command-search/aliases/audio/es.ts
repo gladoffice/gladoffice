@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': 'silenciar selección, poner a cero, dejar en silencio, quitar sonido',
   'toolbar.addLabel': 'marcador, punto de referencia, etiqueta de tiempo, región',
   'toolbar.exportLabels': 'exportar marcadores, hoja de marcadores, guardar regiones',
+  'edit.transcribe': 'voz a texto, transcripción, subtítulos',
   'insert.speech': 'texto a voz, tts, generar voz, narrar, leer en voz alta',
   'toolbar.record': 'grabar audio, micrófono, grabar voz, capturar sonido',
   'toolbar.addTrack': 'pista nueva, insertar pista, canal de audio, multipista',

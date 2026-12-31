@@ -1,0 +1,42 @@
+{
+  "title": "Converti MSCZ in spartito PDF, senza upload | GladOffice",
+  "description": "Stampa uno spartito MuseScore .mscz o salvalo in PDF senza MuseScore. Gratis, nel browser, senza upload. Pagine A4 o Letter con note nitide e numeri di pagina.",
+  "h1": "Converti MSCZ in PDF",
+  "lead": "Trasforma uno spartito MuseScore in pagine da stampare o leggere su un tablet, su un computer senza MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Perché convertire MSCZ in PDF",
+    "text": "Un musicista che vuole solo suonare dallo spartito non ha bisogno di un programma di notazione: un PDF si apre ovunque e si stampa così com’è."
+  },
+  "steps": [
+    {
+      "title": "Apri il file MuseScore",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e seleziona il file `.mscz`. Il **Rapporto di conversione** elenca ciò che l’app non ha potuto riprendere."
+    },
+    {
+      "title": "Controlla il titolo",
+      "text": "Controlla titolo e compositore in **Impostazioni del brano**. In File › Esporta, spunta o togli **Gli spartiti esportati includono l’accompagnamento**."
+    },
+    {
+      "title": "Esporta il PDF",
+      "text": "Scegli File › Esporta › Spartito PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Note, segni, sigle degli accordi e testo cantato, disegnati come linee e lettere che restano nitide quando ingrandisci."
+    },
+    {
+      "text": "Titolo e compositore in cima alla prima pagina."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Lo spartito viene reimpaginato, quindi sistemi e pagine si interrompono in punti diversi rispetto a MuseScore."
+    },
+    {
+      "text": "Immagini, testi in cornici e font scelti in MuseScore non vengono trasferiti."
+    }
+  ],
+  "related": ["convert/mscz-to-musicxml", "convert/mid-to-pdf", "formats/mscz", "apps/music"]
+}

@@ -728,10 +728,12 @@ describe('audio agent', () => {
     expect(result.isError, result.output).toBeFalsy()
     expect(result.mutated).toBe(true)
     expect(await savedSeconds(h)).toBeCloseTo(2 + pop, 3)
-    // the guide names the op and the sounds' ids (group sound)
+    // the guide names the op and the search its id comes from (group sound)
     const guide = await call(agent, 'guide', { topic: 'sound' })
     expect(guide.output).toContain('insertSound')
-    expect(guide.output).toContain('drum-roll')
+    expect(guide.output).toContain('sound_search')
+    const found = await call(agent, 'sound_search', { query: 'drum roll' })
+    expect(found.output).toContain('drum-roll: Drum roll, music, ')
     // inserting a sound is never a deletion to ask about
     expect(
       await agent.assess!({

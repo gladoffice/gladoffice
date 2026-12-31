@@ -323,7 +323,7 @@ test.describe('a .pptx before the code after the opening is there', () => {
     await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
     const uploads = frame.locator('[aria-label="Uploads"]')
     await uploads
-      .locator('input[type="file"]')
+      .locator('[data-uploads-input]')
       .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
     await uploads.locator('[role="button"][draggable="true"]').first().click()
     await expect(pictures).toHaveCount(before + 1)

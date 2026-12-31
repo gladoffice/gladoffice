@@ -56,7 +56,7 @@ export function filmOf(
 
 /** the elements that are not the film's own; a group that is left empty goes */
 const added = (els: readonly CanvasElement[]): CanvasElement[] =>
-  els.flatMap((el) => {
+  els.flatMap((el): CanvasElement[] => {
     if (el.id.startsWith(OWN)) return []
     if (el.type !== 'group') return [el]
     const children = added(el.children)

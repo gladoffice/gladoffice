@@ -144,7 +144,7 @@ describe('a page of the canvas is as tall as its paper', () => {
     await turn(
       table,
       100,
-      new Map([
+      new Map<Element, { offset: number; node: Element }>([
         [table, { offset: 100, node: a }],
         [right, { offset: 104, node: b }],
       ]),

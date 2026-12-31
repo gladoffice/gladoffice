@@ -1,0 +1,54 @@
+{
+  "title": "Konwersja MSCZ na MusicXML za darmo, bez MuseScore | GladOffice",
+  "description": "Zamień partyturę MuseScore .mscz na MusicXML dla Sibelius, Finale i Dorico. Za darmo, w przeglądarce, bez wysyłania. Co zostaje, a co traci strona.",
+  "h1": "Konwersja MSCZ na MusicXML",
+  "lead": "Zamień partyturę MuseScore na MusicXML, format odczytywany przez inne programy do nut, bez instalowania MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować MSCZ na MusicXML",
+    "text": "Pliki `.mscz` otwiera tylko MuseScore i kilka innych programów. MusicXML to zwykły sposób przekazania partytury komuś, kto pracuje w innym programie do nut."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik MuseScore",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, a następnie wybierz Plik › Otwórz… i wskaż plik `.mscz`. **Raport konwersji** wymienia, czego aplikacja nie mogła przejąć."
+    },
+    {
+      "title": "Przejrzyj partyturę",
+      "text": "Odtwórz ją i popraw nutę, jeśli trzeba."
+    },
+    {
+      "title": "Eksport MusicXML",
+      "text": "Wybierz Plik › Eksportuj › MusicXML…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nuty, pauzy, głosy, grupy niemiarowe, łuki przedłużające, przednutki, klucze, tonacje i metrum."
+    },
+    {
+      "text": "Łuki, dynamika, widełki, ozdobniki, oznaczenia pedału i przeniesienia oktawowego, oznaczenia tempa i symbole akordów."
+    },
+    {
+      "text": "Słowa utworu, repetycje, volty i skoki, tytuł i autorzy."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Układ strony, podziały systemów i tekst w ramkach nie są przenoszone; partyturę układa program, który otwiera MusicXML."
+    },
+    {
+      "text": "Linie glissanda i ligatury „let ring” są pomijane."
+    },
+    {
+      "text": "Nuty i oznaczenia ukryte na stronie są pomijane, z wyjątkiem ukrytego tempa i dynamiki."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mój plik pochodzi z MuseScore 2. Dlaczego się nie otwiera?",
+      "a": "GladOffice odczytuje pliki MuseScore 3 i nowsze. Otwórz stary plik w nowszym MuseScore i zapisz go ponownie."
+    }
+  ],
+  "related": ["convert/mscz-to-pdf", "formats/mscz", "formats/musicxml", "apps/music"]
+}

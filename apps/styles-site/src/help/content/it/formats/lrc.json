@@ -1,0 +1,58 @@
+{
+  "title": "File LRC: testi sincronizzati e come modificarli | GladOffice",
+  "description": "Un .lrc contiene il testo di una canzone con il tempo di ogni riga. Scopri cosa contiene, correggi righe e tempi nel browser e converti LRC in SRT o VTT.",
+  "h1": "LRC",
+  "name": "Testi sincronizzati LRC",
+  "lead": "Un file LRC è un file di testo con le parole di una canzone e il momento in cui ogni riga viene cantata. I lettori musicali mostrano le righe mentre la canzone suona.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.lrc`"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo semplice, un tempo tra parentesi quadre prima di ogni riga"
+    },
+    {
+      "label": "Passo dei tempi",
+      "value": "Un centesimo di secondo"
+    },
+    {
+      "label": "Standard",
+      "value": "Nessuno; i lettori seguono la stessa convenzione"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cosa contiene",
+      "paragraphs": [
+        "Una riga ha la forma `[01:23.45]Parole della canzone`. Più tempi prima di una riga la ripetono, come per un ritornello. Tag come `[ti:]`, `[ar:]` e `[al:]` indicano titolo, artista e album, e `[offset:]` sposta tutti i tempi insieme.",
+        "L’LRC ha un inizio per ogni riga e nessuna fine: una riga resta finché inizia la successiva, o fino a un tempo senza parole."
+      ]
+    },
+    {
+      "h2": "Cosa fa l’app Sottotitoli con LRC",
+      "list": [
+        {
+          "text": "Mostra ogni riga come un sottotitolo con un inizio e una fine. L’ultima riga dura cinque secondi finché non ne imposti la fine."
+        },
+        {
+          "text": "Mantiene una riga con più tempi come un’unica riga nel file finché non modifichi nessuno dei suoi sottotitoli."
+        },
+        {
+          "text": "Collega la canzone, così puoi impostare l’inizio di ogni riga con il tasto `[` mentre suona."
+        },
+        {
+          "text": "Avvisa quando qualcosa che hai aggiunto non entra in LRC, come un’interruzione di riga dentro un sottotitolo o due righe sovrapposte."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Modifica le righe e i loro tempi e li salva in LRC o come sottotitoli per un video."
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

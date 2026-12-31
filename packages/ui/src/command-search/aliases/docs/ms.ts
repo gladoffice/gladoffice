@@ -40,6 +40,7 @@ export default {
   'home.shading': 'lorekan perenggan, warna latar perenggan, isian perenggan',
   'home.borders': 'sempadan perenggan, garis tepi perenggan, kotak perenggan',
   'home.styles-pane': 'anak tetingkap gaya, senarai gaya, gaya tajuk',
+  'home.dictate': 'menaip dengan suara, pertuturan ke teks, mikrofon',
   'home.find': 'cari teks, cari perkataan, lompat ke padanan',
   'home.replace': 'cari dan ganti, ganti teks, gantikan perkataan',
   'home.select-all': 'pilih semua, pilih seluruh teks, pilih semua kandungan',

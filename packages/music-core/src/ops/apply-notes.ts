@@ -126,6 +126,8 @@ export function applyNoteOp(
         if (!tab) throw rejected('the track has no tablature: setTrackTab adds it', op.op)
         if (op.strings && strings.length !== pitches.length)
           throw rejected(`strings has one number per pitch, here ${pitches.length}`, op.op)
+        // `event` is a copy until it is saved, and the tablature goes by the score's own notes
+        list.save()
         const notes = trackTab(doc, track).get(event)
         strings.forEach((s, i) => {
           if (!s) return

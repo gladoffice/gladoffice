@@ -6,9 +6,17 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Keyframe } from '../animation/effects/keyframes'
 import type { ElementAnimation, GroupElement } from '../types'
+import { motionOf, motionParts, setAssetMotion } from '../utils/assetMotion'
 import { createDocument } from '../utils/factory'
 import { svgDataUrl } from './artwork'
-import { movingAsset, movingAssetElement, rigMotionIds, type MovingAsset } from './svg-asset-motion'
+import {
+  assetMotions,
+  movingAsset,
+  movingAssetElement,
+  rigMotionIds,
+  type MovingAsset,
+} from './svg-asset-motion'
+import { assetElements } from './svg-asset-native'
 
 const WALKER = readFileSync(
   resolve(process.cwd(), '../../tools/svg-assets/tests/fixtures/people-walker-jacket-flat-cut.svg'),
@@ -124,5 +132,63 @@ describe('a ready motion', () => {
     })
     // a name every object has is not a motion
     expect(movingAsset(PARTS, 'constructor', { width: 100 })).toHaveProperty('error')
+  })
+})
+
+describe('the motion of a placed asset', () => {
+  const placed = (svg: string, width: number) => assetElements(svg, { width }).group
+  const effects = (group: GroupElement) =>
+    motionParts(group).map((el) => [el.animation, ...(el.animations ?? [])].filter(Boolean))
+
+  it('a motion set on a placed asset is the one an insert would have baked at its size', () => {
+    const group = placed(WALKER, 640)
+    const motions = assetMotions(WALKER, motionParts(group))
+    expect(motions.map((m) => m.id)).toEqual(rigMotionIds('humanoid-v1', 'side'))
+    setAssetMotion(
+      group,
+      motions.find((m) => m.id === 'walk'),
+    )
+    const made = moving(WALKER, 'walk', 640)
+    const near = (a: Keyframe[], b: Keyframe[]) => {
+      const most = (kf: Keyframe[]) => Math.max(...kf.map((k) => Math.abs(k.x ?? 0)))
+      expect(Math.abs(most(a) - most(b))).toBeLessThan(2)
+    }
+    const foot = motionParts(group).find((el) => el.name === 'foot-l')!
+    near(JSON.parse(String(foot.animation!.params!.kf)), keysOf(made, 'foot-l'))
+  })
+
+  it('the present motion is told from the steps, and none or an edited one is not named', () => {
+    const group = placed(WALKER, 500)
+    const motions = assetMotions(WALKER, motionParts(group))
+    expect(motionOf(group, motions)).toBe('')
+    for (const motion of motions) {
+      setAssetMotion(group, motion)
+      expect(motionOf(group, motions)).toBe(motion.id)
+    }
+    // one an insert baked is known too
+    expect(motionOf(moving(WALKER, 'wave').group, motions)).toBe('wave')
+    motionParts(group).find((el) => el.animation)!.animation!.duration += 1
+    expect(motionOf(group, motions)).toBeUndefined()
+  })
+
+  it('a motion takes the place of the last one, None removes it, and other effects stay', () => {
+    const group = placed(PARTS, 500)
+    const fade: ElementAnimation = {
+      effect: 'fade',
+      trigger: 'auto',
+      duration: 500,
+      delay: 0,
+      order: 0,
+    }
+    const post = motionParts(group).find((el) => el.name === 'post')!
+    post.animation = fade
+    const [lean, roll] = assetMotions(PARTS, motionParts(group))
+    setAssetMotion(group, lean)
+    expect(post.animation).toEqual(fade)
+    expect(post.animations).toMatchObject([{ effect: 'keyframes', duration: 1000 }])
+    setAssetMotion(group, roll)
+    expect(effects(group).map((list) => list.length)).toEqual([1, 0, 1])
+    setAssetMotion(group)
+    expect(effects(group)).toEqual([[fade], [], []])
   })
 })

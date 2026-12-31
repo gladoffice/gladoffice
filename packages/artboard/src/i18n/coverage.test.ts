@@ -53,10 +53,12 @@ function usedKeys(): Map<string, string> {
   return keys
 }
 
-/** the SmartArt layouts' names and the node panel's labels, which the editor translates */
-const DIAGRAM_LABELS = ['diagram-core/src/model.ts', 'ui/src/svelte/DiagramNodePanel.svelte'].map(
-  (file) => fileURLToPath(new URL(`../../../${file}`, import.meta.url)),
-)
+/** the SmartArt layouts' names and the shared diagram parts' labels, which the editor translates */
+const DIAGRAM_LABELS = [
+  'diagram-core/src/model.ts',
+  'ui/src/svelte/DiagramNodePanel.svelte',
+  'ui/src/svelte/DiagramMermaid.svelte',
+].map((file) => fileURLToPath(new URL(`../../../${file}`, import.meta.url)))
 
 /** every quoted string in the source: data-driven keys (labels in tables) live there */
 function literals(): Set<string> {

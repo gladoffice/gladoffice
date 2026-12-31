@@ -21,6 +21,7 @@ import {
   hidesGraphics,
   mastersForExport,
 } from '@gladoffice/artboard/model'
+import { readySounds } from '@gladoffice/artboard/sound/sounds'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
   addElement,
@@ -549,6 +550,7 @@ async function exportDeck(
   options: { loadImage?: LoadImage },
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
   const load = options.loadImage ?? loadDataUrl
+  await readySounds(doc)
   const notice: ExportNotice[] = []
   const source: PptxSource = { pages: {} }
   // a deck with masters, its own or derived from its design, gets them as real parts and

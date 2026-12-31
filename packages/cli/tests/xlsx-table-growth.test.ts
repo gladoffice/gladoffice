@@ -57,14 +57,16 @@ it('addTableRow at the end takes references to the whole column along: cells, na
 
 it('a block moved in from another sheet before the growth is read as part of the column', async () => {
   const out = await book()
+  // a new table and a new sheet do not share a batch
+  await apply(out, [{ op: 'addTable', range: 'A1:B4', name: 'Sales' }])
   await apply(out, [
-    { op: 'addTable', range: 'A1:B4', name: 'Sales' },
     { op: 'addSheet', name: 'Other' },
     { op: 'setRange', sheet: 'Other', start: 'C2', values: [[1], [2], [3]] },
     { op: 'setCell', sheet: 'Other', address: 'F1', value: '=SUM(C2:C4)' },
   ])
   await apply(out, [
-    { op: 'setRowsHidden', sheet: 'sales', row: 9, hidden: true },
+    // the sheet has a row op of its own first: the move still comes before the growth
+    { op: 'insertRows', sheet: 'sales', row: 20, count: 1 },
     { op: 'moveRange', sourceSheet: 'Other', source: 'C2:C4', sheet: 'sales', target: 'B2' },
     { op: 'addTableRow', tableName: 'Sales' },
   ])

@@ -446,6 +446,8 @@ export default {
   preset_sub808: 'Subbas 808',
   preset_fmBass: 'Bas FM',
   preset_choir: 'Paduan suara',
+  preset_singer: 'Nyanyian robot',
+  preset_singerHigh: 'Nyanyian robot, tinggi',
   preset_clap: 'Tepuk tangan',
   preset_shaker: 'Shaker',
   preset_tambourine: 'Tamborin',

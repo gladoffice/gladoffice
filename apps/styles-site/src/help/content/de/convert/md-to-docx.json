@@ -33,6 +33,9 @@
     },
     {
       "text": "Mermaid- und WaveDrom-Diagramme als Bilder wie in der Vorschau."
+    },
+    {
+      "text": "Als `[^1]` geschriebene Fußnoten, als echte Word-Fußnoten."
     }
   ],
   "changes": [

@@ -1,0 +1,101 @@
+{
+  "title": "Editor di sottotitoli SRT, VTT, ASS gratis | GladOffice",
+  "description": "Modifica, sincronizza, controlla e converti sottotitoli nel browser. Apri file SRT, WebVTT, ASS, SBV, TTML e LRC, collega il video e correggi i tempi. Senza upload né account.",
+  "h1": "Modifica e sincronizza i sottotitoli accanto al video",
+  "lead": "Correggi il testo, sposta o dilata i tempi, trova i sottotitoli troppo veloci o sovrapposti e salva il file in un altro formato di sottotitoli.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "Nuovo file",
+      "text": "`Untitled.srt`, vuoto"
+    },
+    {
+      "label": "Forma d’onda",
+      "text": "Per un video o un audio collegato fino a 6 ore; uno più lungo si riproduce senza"
+    },
+    {
+      "label": "Velocità di lettura",
+      "text": "Un sottotitolo è segnalato oltre i 20 caratteri al secondo, o 11 in cinese, giapponese e coreano"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "Tutti i sottotitoli in una tabella",
+      "text": "Ogni riga ha l’inizio, la fine, il testo, i caratteri al secondo ed eventuali problemi. Modifica il sottotitolo selezionato sotto la tabella; aggiungi, dividi, unisci o elimina sottotitoli e ordinali per tempo. La divisione cade nel punto del cursore nel testo."
+    },
+    {
+      "glyph": "timer",
+      "title": "Sposta, dilata e sincronizza i tempi",
+      "text": "Il menu **Temporizzazione** ha **Sposta i tempi…**, **Cambia velocità…** per sottotitoli creati per un’altra frequenza dei fotogrammi e **Sincronizza su due sottotitoli…**, in cui indichi quando devono iniziare due sottotitoli e gli altri si adeguano. Applica a tutti i sottotitoli, a quelli selezionati o al selezionato e a tutti i successivi."
+    },
+    {
+      "glyph": "play",
+      "title": "Sincronizza con il video",
+      "text": "Temporizzazione › **Collega video o audio…** riproduce il tuo file accanto ai sottotitoli, con quello corrente sull’immagine e una forma d’onda su cui trascinarne le estremità. I tasti `[` e `]` fanno iniziare e finire il sottotitolo alla testina di riproduzione. Il collegamento dura finché non chiudi la scheda, e il file di sottotitoli non nomina il video."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Trova i problemi",
+      "text": "Vengono segnalati i sottotitoli che si sovrappongono, sono senza testo, sono in ordine sbagliato, lasciano tra loro solo un lampo, scorrono troppo veloci o hanno una riga troppo lunga. **Problema successivo** passa dall’uno al successivo."
+    },
+    {
+      "glyph": "replace",
+      "title": "Trova e sostituisci",
+      "text": "Sostituisci una parola in tutti i sottotitoli, con distinzione tra maiuscole e minuscole ed espressioni regolari. I tag per corsivo, colori e posizioni non vengono toccati."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Converti tra formati di sottotitoli",
+      "text": "File › Salva con nome… scrive SRT, WebVTT, ASS, SSA, SBV, TTML o LRC. Prima che tu scelga dove salvare, l’app elenca ciò che il nuovo formato non può contenere, come stili, posizioni o nomi dei parlanti."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistente AI",
+      "text": "Con il tuo fornitore di AI collegato, l’assistente può correggere il testo, ritemporizzare i sottotitoli e passare in rassegna i problemi. Ogni sua modifica è un passaggio annullabile, e prima di eliminare più della metà dei sottotitoli te lo chiede."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Aprire i file di sottotitoli",
+      "paragraphs": [
+        "I file che violano un po’ le regole si aprono lo stesso: SRT senza numeri o righe vuote, punti al posto delle virgole, tempi abbreviati. Una riga il cui tempo non è leggibile resta nel file, e l’app dice quante sono.",
+        "I sottotitoli vecchi spesso non sono in UTF-8. La riga di stato mostra allora la codifica, e puoi sceglierne un’altra finché non hai modificato nulla. Le codifiche cirillica, greca, turca, araba, ebraica, thailandese e dell’Europa centrale non vengono rilevate: scegli tu quelle quando le lettere sembrano sbagliate."
+      ]
+    },
+    {
+      "h2": "Salvataggio ed esportazione",
+      "paragraphs": [
+        "Salva cambia solo i sottotitoli che hai modificato. Stili, note, impostazioni dei sottotitoli e font incorporati restano nel file com’erano, nella sua codifica, e un file che non hai modificato viene riscritto byte per byte.",
+        "Quando un salvataggio perderebbe qualcosa, l’app dice che cosa e prosegue con Salva con nome, così il file che hai aperto non viene sostituito a sorpresa. Un file in un altro formato viene scritto in UTF-8."
+      ]
+    },
+    {
+      "h2": "Con altre app",
+      "paragraphs": [
+        "Per disegnare i sottotitoli nell’immagine di un video, così che si vedano in ogni lettore, salva prima il file in SRT o WebVTT. Poi apri l’[editor Video](apps/movie), importa il file nella traccia Sottotitoli ed esporta il video. La sua funzione **Trascrivi parlato…** scrive sottotitoli a partire da ciò che viene detto, che puoi esportare e correggere qui. Per vedere un file di sottotitoli come testo semplice, scegli File › Apri con e seleziona [Codice e testo](apps/text)."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "L’app non scrive sottotitoli dal parlato e non ha un comando di traduzione proprio."
+        },
+        {
+          "text": "Stili e posizioni dei file ASS vengono conservati e mostrati come codici nel testo; l’immagine accanto ai sottotitoli mostra solo le parole."
+        },
+        {
+          "text": "Cambiare la velocità non dilata i tempi interni a una riga, come il karaoke in ASS."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "I sottotitoli arrivano con due secondi di ritardo. Come rimedio?",
+      "a": "Scegli Temporizzazione › **Sposta i tempi…**, inserisci -2 secondi e applica a tutti i sottotitoli. Se si allontanano sempre più man mano che il film avanza, usa **Sincronizza su due sottotitoli…** con un sottotitolo vicino all’inizio e uno vicino alla fine."
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}

@@ -23,7 +23,7 @@
     {
       "glyph": "scaling",
       "title": "Zmiana na dowolny rozmiar",
-      "text": "Nowy projekt otwiera się w formacie A4 pionowo, a dopóki strona jest pusta, dostępne są także opcje A4 poziomo, Kwadratowa i **Więcej**. Polecenie Plik › Zmień rozmiar projektu zmienia format strony, na przykład z ulotki A4 na kwadratowy post. Każdy rozmiar pojawia się na liście tylko raz. Na początku są formaty papieru, a przełącznik orientacji ma dwie opcje: „Pionowa” i „Pozioma”. Linijki pokazują rzeczywiste wymiary strony w calach: strona A4 ma szerokość 8,27 cala."
+      "text": "Nowy projekt otwiera się w formacie A4 pionowo, a dopóki strona jest pusta, dostępne są także opcje A4 poziomo, Kwadratowa i **Więcej**. Polecenie Plik › Zmień rozmiar projektu zmienia format strony, na przykład z ulotki A4 na kwadratowy post. **Skaluj zawartość do nowego rozmiaru** zachowuje stronę jako jeden rysunek; druga opcja rozmieszcza elementy od nowa pod nowy kształt. Każdy rozmiar pojawia się na liście tylko raz. Na początku są formaty papieru, a przełącznik orientacji ma dwie opcje: „Pionowa” i „Pozioma”. Linijki pokazują rzeczywiste wymiary strony w calach: strona A4 ma szerokość 8,27 cala."
     },
     {
       "glyph": "table",
@@ -41,9 +41,19 @@
       "text": "W sekcji Biblioteki panelu Elementy **Biblioteka obrazów** i **Biblioteka zasobów wektorowych SVG** pozwalają wstawiać obrazy i edytowalne rysunki. W panelu można też wyszukiwać zestawy ikon i tworzyć kody QR z linku lub tekstu. Polecenie **Zastąp** przy obrazie proponuje inne obrazy z biblioteki."
     },
     {
+      "glyph": "images",
+      "title": "Strony z twoich zdjęć",
+      "text": "**Zdjęcia na strony…** w panelu Przesłane układa do 200 zdjęć, od jednego do trzech na stronie, na tle w kolorach pobranych z tych zdjęć. Działa na twoim urządzeniu bez AI, a każde zdjęcie można potem przesunąć i przyciąć."
+    },
+    {
       "glyph": "chart-column",
       "title": "Wykresy i tabele",
-      "text": "Wstawiaj wykresy i tabele oraz zmieniaj liczby na wykresie za pomocą **Edytuj dane**."
+      "text": "Wstawiaj wykresy, tabele, mapy myśli i schematy blokowe oraz zmieniaj liczby na wykresie za pomocą **Edytuj dane**. **Utwórz infografikę** na pasku narzędzi zaznaczonej tabeli zamienia ją w wykres, duże liczby, oś czasu lub karty. Proponuje tylko to, co mieści cały tekst tabeli, i nie wymaga AI."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Mapy myśli i schematy blokowe",
+      "text": "Tab dodaje węzeł pod zaznaczonym, a Enter obok niego, i diagram układa się sam. Przeciągnij węzeł na inny, aby przenieść tam całą jego gałąź. **Zwiń gałąź** ukrywa to, co jest pod węzłem, i pokazuje, ile to węzłów; kliknij liczbę, aby ją rozwinąć. **Konspekt…** pokazuje diagram jako tekst do edycji, przyjmuje też tekst Mermaid `flowchart` i `mindmap` i wymienia, co musiał pominąć. **Kopiuj jako Mermaid** kopiuje diagram jako tekst Mermaid."
     },
     {
       "glyph": "film",
@@ -74,6 +84,31 @@
       "glyph": "type",
       "title": "Czcionki na każdym komputerze",
       "text": "Lista czcionek zawiera czcionki GladOffice, udostępniane z naszej witryny, oraz czcionki z Twojego urządzenia. Szablony używają tylko czcionek GladOffice, więc projekt wygląda tak samo na każdym komputerze."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Składane ulotki",
+      "text": "Polecenie Plik › Zmień rozmiar projektu ma listę **Zgięcie**: na pół, w rulon (tryptyk), w literę Z, bramkowe, w harmonijkę i krzyżowe. Obszar roboczy pokazuje linie zgięć, bezpieczny obszar i nazwę każdego panelu, a **Podgląd złożenia…** w menu strony składa arkusz na ekranie. Dla drukarni PDF może mieć **Spady i znaczniki cięcia**, ze spadem 3 mm."
+    },
+    {
+      "glyph": "palette",
+      "title": "Twoje logo i kolory",
+      "text": "**Użyj logo…** w panelu Projekt nadaje szablonowi kolory twojego logo i umieszcza logo tam, gdzie szablon pokazuje nazwę marki. **Importuj DESIGN.md…** pobiera kolory i czcionki z pliku projektowego."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Sprawdzanie projektu",
+      "text": "**Plik › Sprawdź projekt** przegląda strony w poszukiwaniu tekstu uciętego, zbyt małego lub mało czytelnego, elementów prawie wyrównanych, rozciągniętych obrazów i pozostawionego tekstu zastępczego. Działa na twoim urządzeniu i nie wymaga AI."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asystent AI i generowane obrazy",
+      "text": "Gdy podłączysz własnego dostawcę AI, asystent może tworzyć i zmieniać projekt, a **Przetłumacz dokument…** robi kopię w innym języku. **Wygeneruj obraz…** rysuje obraz według twojego opisu za pomocą OpenAI, Google Gemini lub OpenRouter albo zmienia obraz w zaznaczonej ramce, który jest wtedy też wysyłany. Okno dialogowe podaje odbiorcę i informuje, że dostawca pobiera za to opłatę."
+    },
+    {
+      "glyph": "camera",
+      "title": "Animowane zdjęcie",
+      "text": "Zaznacz zdjęcie i wybierz **Animowane zdjęcie**, aby poruszało się w pętli: woda faluje, chmury płyną, słońce świeci, a główny obiekt pozostaje nieruchomy. Zamaluj miejsca z wodą i niebem, pozwól, by poszukało ich polecenie **Wykryj** na twoim urządzeniu, albo użyj **Zaznacz w edytorze obrazów…**, aby oznaczyć je jego narzędziami zaznaczania. Ruch odtwarza się w pokazie oraz w wyeksportowanym wideo lub witrynie, a PowerPoint dostaje go jako zapętlone wideo; PNG, JPG i PDF zawierają nieruchome zdjęcie."
     }
   ],
   "sections": [

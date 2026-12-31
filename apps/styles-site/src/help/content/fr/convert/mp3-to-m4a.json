@@ -45,7 +45,7 @@
       "h2": "Quels navigateurs enregistrent en M4A",
       "paragraphs": [
         "Tous les navigateurs actuels. L’application Audio utilise pour l’AAC l’encodeur audio WebCodecs de votre navigateur ou, dans un navigateur qui n’en a pas, comme Firefox, l’encodeur fourni avec GladOffice, et écrit elle-même le conteneur M4A.",
-        "Cet encodeur est téléchargé depuis le site de GladOffice quand il est nécessaire pour la première fois ; votre son reste sur votre appareil."
+        "Cet encodeur est téléchargé depuis le site de GladOffice quand il est nécessaire pour la première fois\u00a0; votre son reste sur votre appareil."
       ]
     }
   ],

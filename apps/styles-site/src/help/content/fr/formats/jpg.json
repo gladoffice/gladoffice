@@ -59,7 +59,7 @@
       "h2": "Ce que l’application Image fait avec JPG",
       "paragraphs": [
         "L’application Image ouvre JPG avec le décodeur du navigateur. Fichier › Enregistrer en JPEG demande une qualité de 1 à 100, initialement 90, et affiche la taille du fichier obtenu. Un simple Enregistrer sur un JPG garde la dernière qualité choisie pour lui, ou 92 si aucune n’a été choisie. JPEG ne gère pas la transparence : les zones transparentes sont enregistrées sur blanc.",
-        "Quand vous enregistrez une image modifiée, ses données EXIF comme date, appareil et position restent dans le fichier ; seul le petit aperçu est retiré. Si l’image n’a pas changé, Enregistrer garde le fichier d’origine."
+        "Quand vous enregistrez une image modifiée, ses données EXIF comme date, appareil et position restent dans le fichier\u00a0; seul le petit aperçu est retiré. Si l’image n’a pas changé, Enregistrer garde le fichier d’origine."
       ]
     }
   ],

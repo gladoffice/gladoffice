@@ -11,7 +11,7 @@
     },
     {
       "q": "Plik się nie otwiera. Co mogę zrobić?",
-      "a": "Jeśli aplikacja nie uruchomi się w ciągu 15 sekund lub wystąpi błąd, na karcie pojawi się komunikat **Nie udało się otworzyć**, przycisk **Spróbuj ponownie** i polecenie **Zgłoś w serwisie GitHub**, aby nas o tym powiadomić. Nagłówek **Ta przeglądarka nie może otworzyć** oznacza, że brakuje jej funkcji potrzebnej do obsługi danego formatu, na przykład dekodera zdjęć HEIC. Komunikat podpowiada, czego użyć zamiast niej."
+      "a": "Jeśli aplikacja nie uruchomi się w ciągu 15 sekund, wystąpi błąd albo plik nadal się otwiera po trzech minutach, na karcie pojawi się komunikat **Nie można otworzyć**, przycisk **Spróbuj ponownie** i polecenie **Zgłoś na GitHub**, aby nas o tym powiadomić. Bardzo duży plik może się mimo to jeszcze otworzyć, a wtedy komunikat znika. Nagłówek **Ta przeglądarka nie może otworzyć** oznacza, że brakuje jej funkcji potrzebnej do obsługi danego formatu, na przykład dekodera zdjęć HEIC. Komunikat podpowiada, czego użyć zamiast niej."
     },
     {
       "q": "Dlaczego podczas otwierania aplikacji widać pasek pobierania?",

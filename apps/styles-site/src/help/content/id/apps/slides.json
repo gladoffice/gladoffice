@@ -37,22 +37,22 @@
     {
       "glyph": "pen-tool",
       "title": "Pena, laser, dan layar kosong",
-      "text": "Saat presentasi, gambar di slide dengan pena, tunjuk dengan penunjuk laser, atau kosongkan layar dengan B atau W. Anda juga dapat melatih pengaturan waktu dan membuat peragaan slide kustom."
+      "text": "Selama peragaan, gambar di slide dengan pena atau penyorot, tunjuk dengan penunjuk laser, atau kosongkan layar dengan B atau W. Di akhir, aplikasi bertanya apakah coretan Anda disimpan di slide. Anda juga bisa melatih pengaturan waktu dan membuat peragaan slide kustom."
     },
     {
       "glyph": "sparkles",
       "title": "Animasi, transisi, dan Morf",
-      "text": "Tambahkan animasi masuk, penekanan, keluar, serta jalur gerak, transisi halaman, dan Morf yang memindahkan objek cocok dari satu slide ke slide berikutnya."
+      "text": "Tambahkan animasi masuk, penekanan, keluar, dan jalur gerak, transisi halaman, serta Morf, yang memindahkan objek yang cocok dari satu slide ke slide berikutnya. Nyalakan **Timeline** di panel Animasikan untuk mengatur waktu slide menurut jam: peragaan berjalan sampai tiap titik jeda lalu menunggu klik Anda di sana."
     },
     {
       "glyph": "table",
       "title": "Tabel, bagan, SmartArt, dan persamaan",
-      "text": "Sisipkan tabel dan bagan, diagram SmartArt seperti Proses Dasar dan Bagan Organisasi, serta persamaan yang diketik dalam LaTeX."
+      "text": "Sisipkan tabel dan bagan, diagram SmartArt seperti Proses Dasar dan Bagan Organisasi, mindmap, flowchart, serta persamaan yang diketik dalam LaTeX. Tombol **Buat infografik** pada tabel terpilih menggantinya dengan bagan, angka besar, lini masa, atau kartu, tanpa AI. Mindmap atau flowchart juga bisa dibuat dari teks Mermaid, yang ditempel ke **Kerangka…**."
     },
     {
       "glyph": "layout-template",
       "title": "Master Slide dan tata letak",
-      "text": "Tombol **Master Slide** di bilah status membuka master beserta tata letaknya sebagai ganti slide. Setelah ditutup, slide mengikuti master. Simpan sebagai templat mempertahankan tampilan presentasi di Templat saya."
+      "text": "Tombol **Master Slide** di bilah status membuka master beserta tata letaknya sebagai ganti slide; setelah Anda menutupnya, slide mengikutinya. Simpan sebagai templat mempertahankan tampilan presentasi di Templat saya. Pada presentasi yang dibuat dari templat, menu **Tata letak** diawali dengan **Disarankan**: hingga empat halaman templat yang punya ruang untuk semua isi slide, ditampilkan dengan konten Anda sendiri."
     },
     {
       "glyph": "film",
@@ -75,6 +75,11 @@
       "text": "Tambahkan komentar pada slide dan cari atau ganti teks di seluruh presentasi. Bilah alat gambar memiliki **Hapus latar belakang**, dengan opsi Hapus sekali klik yang memisahkan subjek melalui U²-Net. Model AI ini berjalan di perangkat Anda (sekitar 5 atau 7 MB, diunduh sekali dari situs GladOffice sendiri). **Edit gambar** membuka [aplikasi Gambar](apps/image) di atas slide."
     },
     {
+      "glyph": "images",
+      "title": "Slide dari foto Anda",
+      "text": "Pilih **Foto ke halaman…** di panel Unggahan lalu pilih foto Anda. Foto-foto itu menjadi slide sesuai urutan yang Anda berikan, tiap foto sebesar yang muat, dengan warna dari foto di belakangnya. Tidak ada yang dikirim ke mana pun."
+    },
+    {
       "glyph": "shield-check",
       "title": "Periksa dan hapus data tersembunyi",
       "text": "**File › Periksa dokumen…** menampilkan isi berkas PowerPoint selain slide: penulis dan properti lainnya, komentar, slide tersembunyi, catatan pembicara, XML kustom, serta lokasi yang tersimpan dalam foto. Sebelum mengirim presentasi, pilih bagian yang ingin dihapus, lalu tekan Hapus. Slide tersembunyi hanya dihapus jika Anda mencentangnya."
@@ -83,6 +88,26 @@
       "glyph": "image-off",
       "title": "Gambar tertaut tetap tidak dimuat",
       "text": "Membuka presentasi tidak memuat apa pun dari situs lain, bahkan gambar atau video yang hanya ditautkan."
+    },
+    {
+      "glyph": "mic",
+      "title": "Rekam paparan Anda",
+      "text": "Presentasikan › **Rekam…** merekam suara Anda saat presentasi, dan gambar kamera jika Anda mencentang **Kamera**. Rekaman disimpan dalam presentasi: putar, rekam ulang satu slide, ekspor sebagai video, atau buka sebagai video untuk mengeditnya. Jika disimpan sebagai `.pptx`, rekaman menjadi narasi bawaan PowerPoint beserta pengaturan waktu slide."
+    },
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Kendali via ponsel",
+      "text": "Di aplikasi desktop, **Kendali via ponsel** dalam tampilan penyaji menunjukkan kode QR. Ponsel di jaringan yang sama lalu membalik slide, menampilkan slide dan catatan Anda, dan menunjuk dengan jari sebagai laser. Sambungannya tidak dienkripsi: siapa pun yang bisa memantau jaringan dapat melihat slide dan catatan, jadi pakai jaringan yang Anda percayai."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Periksa desain dan aksesibilitas",
+      "text": "**File › Periksa desain** mencantumkan teks yang tidak muat, kontras lemah, jarak yang tidak rata, dan bingkai gambar kosong; banyak temuan punya tombol **Perbaiki**. **File › Periksa aksesibilitas** mencari slide tanpa judul, gambar tanpa teks alternatif, dan teks yang dibaca dalam urutan salah. Tekan sebuah temuan untuk menuju ke sana."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asisten AI dan terjemahan",
+      "text": "Dengan penyedia AI Anda sendiri terhubung, asisten menyusun draf dan mengedit slide, dan **Terjemahkan dokumen…** membuat salinan presentasi dalam bahasa lain, lengkap dengan tata letak, catatan, dan bagannya. **Buat gambar…** di panel Elemen meminta gambar ke OpenAI, Google Gemini, atau OpenRouter; penyedia itu menerima deskripsi Anda dan mengenakan biaya."
     }
   ],
   "sections": [
@@ -98,7 +123,10 @@
       "paragraphs": [
         "Presentasi baru disimpan sebagai `.glad`, format GladOffice yang mempertahankan semua kemampuan editor. Presentasi yang dibuka dari PowerPoint disimpan sebagai PowerPoint. Anda selalu dapat mengekspor format lainnya: PowerPoint melalui File › Ekspor desain, atau **File proyek** untuk `.glad`.",
         "Beberapa hal hanya tersedia dalam `.glad`: misalnya ketebalan font selain reguler dan tebal, serta animasi mesin tik yang menjadi animasi sapuan di PowerPoint. Ekspor memberi tahu jumlah elemen yang tidak dapat ditulis.",
-        "Hasil ekspor MP4 mendapat audio AAC, juga di browser tanpa encoder AAC sendiri, seperti Firefox."
+        "Hasil ekspor MP4 mendapat audio AAC, juga di browser tanpa encoder AAC sendiri, seperti Firefox.",
+        "Saat Anda menyimpan salinan atau mengekspor presentasi yang fontnya tidak ada di komputer ini, sebuah pemberitahuan menyebutkannya beserta font serupa yang dipakai untuk menampilkannya. Berkas tetap menyimpan nama font asli.",
+        "Sebagian animasi tidak bisa dijalankan dengan klik di PowerPoint, misalnya animasi yang berlanjut melewati titik jeda. Ekspor menyebutkan slide tersebut dan menawarkannya **Sebagai klip video**: tampilannya benar, tetapi tidak ada isinya yang bisa diedit di PowerPoint.",
+        "Gambar dengan **Foto hidup** masuk ke ekspor PowerPoint sebagai video berulang yang mulai bersama slidenya. Gambar tetap berupa foto diam jika diputar, tembus pandang, bersudut bulat, dimasker, atau diberi efek, jika browser tidak bisa mengodekan video H.264, dan jika Anda menyimpan ke berkas PowerPoint yang Anda buka."
       ]
     }
   ],

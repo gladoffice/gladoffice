@@ -54,6 +54,8 @@ export default {
   'toolbar.image.Filters':
     'fotofilters, kleur aanpassen, helderheid, contrast, verzadiging, vervagen, sepia, grijswaarden, zwart-wit',
   'toolbar.image.Crop to shape': 'uitsnijden op vorm, rond uitsnijden, foto in cirkel, vormmasker',
+  'toolbar.image.Smart Upscale':
+    'kwaliteit verbeteren, superresolutie, verscherpen, foto groter maken',
   'toolbar.image.Remove background':
     'achtergrond wissen, achtergrond transparant, onderwerp vrijstaand maken',
   'toolbar.image.Radius': 'hoeken afronden, hoekstraal, ronde hoeken',

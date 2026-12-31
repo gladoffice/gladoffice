@@ -507,7 +507,7 @@ function mergeStale(job, template, families, previous, jobTexts, meta, jobSource
   const touched = new Set(job.items.map((item) => item.key))
   // caption cues: the job's replace or join the stored ones, in the template's order
   const cueKeys = captionCues(template).map(({ key }) => key)
-  const captions = {}
+  const captions = /** @type {Record<string, string>} */ ({})
   for (const key of cueKeys) {
     const id = key.slice(CUE_PREFIX.length)
     if (touched.has(key)) {
@@ -516,7 +516,7 @@ function mergeStale(job, template, families, previous, jobTexts, meta, jobSource
   }
   const inOrder = (map) =>
     Object.fromEntries(order.filter((key) => key in map).map((key) => [key, map[key]]))
-  const texts = {}
+  const texts = /** @type {Record<string, string>} */ ({})
   for (const key of order)
     if (touched.has(key)) {
       if (key in jobTexts) texts[key] = jobTexts[key]
@@ -525,11 +525,11 @@ function mergeStale(job, template, families, previous, jobTexts, meta, jobSource
   const fonts = {}
   for (const key of order) if (!touched.has(key) && base[key]) fonts[key] = base[key]
   Object.assign(fonts, fontsFor(template, jobTexts, job.targetLang, families, base))
-  const sizes = {}
+  const sizes = /** @type {Record<string, number>} */ ({})
   for (const [key, size] of Object.entries(previous.sizes ?? {}))
     if (order.includes(key) && previous.texts?.[key] === texts[key]) sizes[key] = size
   const source = { ...previous.source, ...jobSource }
-  const out = {}
+  const out = /** @type {TemplateTranslation & Record<string, unknown>} */ ({})
   for (const key of Object.keys(previous)) {
     if (key === 'texts') {
       out.texts = texts
@@ -785,17 +785,17 @@ function measureFlowInPage(viewportWidth) {
     if (!el.checkVisibility({ opacityProperty: false, visibilityProperty: true })) continue
     const range = document.createRange()
     range.selectNodeContents(el)
+    // a left panel's colour reaches past the letters on purpose (auto-layout.md, A panel follows its column)
+    const ground = el.querySelector(':scope > [data-gl-col]')
+    if (ground) range.setStartAfter(ground)
     const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5)
     if (!rects.length) continue
-    const ink = rects.reduce(
-      (a, r) => [
-        Math.min(a[0], r.left),
-        Math.min(a[1], r.top),
-        Math.max(a[2], r.right),
-        Math.max(a[3], r.bottom),
-      ],
-      [Infinity, Infinity, -Infinity, -Infinity],
-    )
+    const ink = [
+      Math.min(...rects.map((r) => r.left)),
+      Math.min(...rects.map((r) => r.top)),
+      Math.max(...rects.map((r) => r.right)),
+      Math.max(...rects.map((r) => r.bottom)),
+    ]
     // A fixed instrument may carry a scrolling tape beyond the viewport. Its parked
     // offscreen labels are intentional; visible labels still receive every fit check.
     if (ink[3] < 0 || ink[1] > innerHeight) {

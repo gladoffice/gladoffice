@@ -18,7 +18,8 @@ export function drawThumb(canvas: HTMLCanvasElement, p: Pixels, size = 32): void
     for (let x = 0; x < w; x++) {
       const px = Math.min(p.width - 1, Math.floor((x + 0.5) * k))
       const py = Math.min(p.height - 1, Math.floor((y + 0.5) * k))
-      if (!held || px < held.at[0] || py < held.at[1] || px >= held.at[2] || py >= held.at[3]) continue
+      if (!held || px < held.at[0] || py < held.at[1] || px >= held.at[2] || py >= held.at[3])
+        continue
       const from = ((py - held.at[1]) * held.from.width + px - held.at[0]) * 4
       data.set(held.from.data.subarray(from, from + 4), (y * w + x) * 4)
     }

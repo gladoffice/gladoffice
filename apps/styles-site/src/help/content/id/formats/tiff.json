@@ -55,7 +55,7 @@
     {
       "h2": "Cara aplikasi Gambar menangani TIFF",
       "paragraphs": [
-        "Aplikasi Gambar membaca TIFF dengan pembacanya sendiri yang dimuat dari situs GladOffice saat pertama membuka, sehingga TIFF dapat dibuka di semua browser, terkompresi atau tidak. Berkas beberapa halaman dibuka pada halaman terbesar; halaman lain tidak dibuka. Editor bekerja pada 8 bit per kanal.",
+        "Aplikasi Gambar membaca TIFF dengan pembacanya sendiri, yang dimuat dari situs GladOffice saat Anda pertama kali membukanya, sehingga TIFF bisa dibuka di semua browser, terkompresi atau tidak. Berkas dengan beberapa halaman dibuka sebagai halaman terbesarnya; halaman lain tidak dibuka. Untuk tampilan dan melukis, aplikasi memakai 8 bit per kanal.",
         "Simpan Sebagai TIFF menulis satu gambar RGBA dengan transparansi, tanpa kompresi kecuali Anda memilih LZW atau Deflate di **Kompresi**. Tanpa kompresi, semua piksel dipertahankan tetapi filenya besar: gambar 4000 × 3000 px berukuran sekitar 48 MB. LZW dan Deflate juga tidak kehilangan data dan menghasilkan berkas yang jauh lebih kecil."
       ]
     }
@@ -90,7 +90,7 @@
     },
     {
       "q": "Apakah aplikasi Gambar mempertahankan TIFF 16-bit atau CMYK?",
-      "a": "Tidak. Aplikasi bekerja dalam RGB pada 8 bit per kanal, sehingga TIFF 16-bit atau CMYK dikonversi saat dibuka lalu disimpan sebagai RGB 8-bit."
+      "a": "TIFF 16-bit disimpan pada 16 bit jika satu-satunya perubahan Anda adalah lapisan penyesuaian Kecerahan/Kontras, Level, Kurva, Balikkan warna, atau Suhu dan corak. Edit lain menghasilkan 8 bit. TIFF CMYK dikonversi ke RGB saat dibuka."
     },
     {
       "q": "Bisakah saya membuka TIFF langsung dari komputer?",

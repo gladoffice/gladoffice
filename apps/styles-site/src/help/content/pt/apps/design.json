@@ -23,7 +23,7 @@
     {
       "glyph": "scaling",
       "title": "Redimensione para qualquer tamanho",
-      "text": "Um novo design abre em A4 retrato. Enquanto a página está vazia, também é possível escolher A4 paisagem, Quadrado ou **Mais**. Em Arquivo › Redimensionar design, você pode mudar o tamanho da página, por exemplo, transformar um folheto A4 em um post quadrado. A lista mostra cada tamanho uma única vez, começando pelos formatos de papel, e permite alternar entre Retrato e Paisagem. As réguas mostram as medidas reais em polegadas: uma página A4 tem 8,27 polegadas de largura."
+      "text": "Um novo design abre em A4 retrato. Enquanto a página está vazia, também é possível escolher A4 paisagem, Quadrado ou **Mais**. Em Arquivo › Redimensionar design, você pode mudar o tamanho da página, por exemplo, transformar um folheto A4 em um post quadrado. **Redimensionar o conteúdo para caber** mantém a página como um único desenho; a outra opção redistribui os elementos no novo formato. A lista mostra cada tamanho uma única vez, começando pelos formatos de papel, e permite alternar entre Retrato e Paisagem. As réguas mostram as medidas reais em polegadas: uma página A4 tem 8,27 polegadas de largura."
     },
     {
       "glyph": "table",
@@ -41,9 +41,19 @@
       "text": "Em Bibliotecas no painel Elementos, a **Biblioteca de imagens** e a **Biblioteca de recursos vetoriais SVG** inserem imagens e desenhos editáveis. O painel também permite buscar conjuntos de ícones e criar um código QR para um link ou texto. O comando **Substituir** de uma imagem sugere alternativas da biblioteca."
     },
     {
+      "glyph": "images",
+      "title": "Páginas com as suas fotos",
+      "text": "**Fotos para páginas…**, no painel Arquivos enviados, distribui até 200 fotos, de uma a três por página, sobre um fundo com cores tiradas delas. Funciona no seu dispositivo, sem IA, e depois você pode mover ou recortar cada foto."
+    },
+    {
       "glyph": "chart-column",
       "title": "Gráficos e tabelas",
-      "text": "Insira gráficos e tabelas e altere os números de um gráfico com **Editar dados**."
+      "text": "Insira gráficos, tabelas, mapas mentais e fluxogramas e altere os números de um gráfico com **Editar dados**. **Criar um infográfico**, na barra de ferramentas de uma tabela selecionada, a transforma em gráfico, números em destaque, linha do tempo ou cartões. Só são oferecidas as opções que comportam todo o texto da tabela, e não é preciso IA."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Mapas mentais e fluxogramas",
+      "text": "Tab adiciona um nó abaixo do selecionado e Enter um ao lado, e o diagrama se organiza sozinho. Arraste um nó sobre outro para mover o ramo inteiro. **Recolher ramificação** oculta o que está abaixo de um nó e mostra quantos nós são; clique no número para abrir. **Estrutura…** apresenta o diagrama como texto para editar, também aceita texto `flowchart` e `mindmap` do Mermaid e lista o que teve de deixar de fora. **Copiar como Mermaid** copia o diagrama como texto Mermaid."
     },
     {
       "glyph": "film",
@@ -74,6 +84,31 @@
       "glyph": "type",
       "title": "Fontes em todos os computadores",
       "text": "A lista de fontes contém as fontes GladOffice, fornecidas pelo nosso próprio site, e as fontes do seu dispositivo. Os modelos usam apenas fontes GladOffice, para que um design tenha a mesma aparência em todos os computadores."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Folhetos dobrados",
+      "text": "Arquivo › Redimensionar design tem uma lista **Dobra**: dobra ao meio, dobra envolvente (tríptico), dobra em Z, dobra em janela, dobra sanfonada e dobra em cruz. A tela mostra as linhas de dobra, uma área de segurança e o nome de cada painel, e **Prévia com dobras…**, no menu da página, dobra a folha na tela. Para a gráfica, um PDF pode ter **Sangria e marcas de corte**, com 3 mm de sangria."
+    },
+    {
+      "glyph": "palette",
+      "title": "Seu logo e suas cores",
+      "text": "**Usar um logo…**, no painel Design, dá a um modelo as cores do seu logo e coloca o logo onde o modelo mostra um nome de marca. **Importar DESIGN.md…** tira cores e fontes de um arquivo de design."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Verificar design",
+      "text": "**Arquivo › Verificar design** percorre as páginas em busca de texto cortado, pequeno demais ou difícil de ler, elementos quase alinhados, imagens esticadas e textos de exemplo que ficaram. Roda no seu dispositivo e não precisa de IA."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistente de IA e imagens geradas",
+      "text": "Depois de conectar o seu provedor de IA, o assistente pode criar e alterar um design, e **Traduzir documento…** faz uma cópia em outro idioma. **Gerar imagem…** desenha uma imagem a partir da sua descrição com OpenAI, Google Gemini ou OpenRouter, ou altera a imagem do quadro selecionado, que então também é enviada. A caixa de diálogo informa quem a recebe e que o provedor cobra por isso."
+    },
+    {
+      "glyph": "camera",
+      "title": "Foto animada",
+      "text": "Selecione uma foto e escolha **Foto animada** para fazê-la se mover em um ciclo contínuo: a água ondula, as nuvens passam, o sol brilha e o assunto principal fica parado. Pinte onde estão a água e o céu, deixe **Detectar** procurá-los no seu dispositivo ou use **Selecionar no editor de imagens…** para marcá-los com as ferramentas de seleção dele. O movimento é reproduzido na apresentação e no vídeo ou site exportado, e o PowerPoint o recebe como um vídeo em loop; um PNG, JPG ou PDF leva a foto parada."
     }
   ],
   "sections": [

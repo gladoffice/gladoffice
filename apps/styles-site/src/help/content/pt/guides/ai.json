@@ -53,7 +53,7 @@
     {
       "h2": "O que é enviado e quando",
       "paragraphs": [
-        "**Enviar** no painel de IA, **Testar conexão** e **Usar estas configurações** entram em contato com seu provedor, diretamente do seu dispositivo. Abrir o painel, mudar de guia ou trocar de idioma não envia nada. O provedor pode cobrar por cada solicitação."
+        "**Enviar** no painel de IA, **Testar conexão**, **Usar estas configurações** e os comandos de IA que você mesmo aciona, como **Traduzir**, **Verificar ortografia** ou **Gerar**, entram em contato com seu provedor, diretamente do seu dispositivo. Abrir o painel, mudar de guia ou trocar de idioma não envia nada. O provedor pode cobrar por cada solicitação."
       ],
       "list": [
         {
@@ -67,6 +67,12 @@
         },
         {
           "text": "Cada alteração feita pela IA é uma edição normal que você pode reverter com Desfazer. **Desfazer execução** reverte uma execução inteira enquanto ela for a alteração mais recente. Antes de excluir ou sobrescrever muita coisa, o painel pede confirmação com **Permitir uma vez** e **Negar**."
+        },
+        {
+          "text": "**Traduzir documento…** em Documento, Planilha, Apresentação, Design e PDF envia os textos do arquivo inteiro."
+        },
+        {
+          "text": "**Gerar imagem…** e **Preenchimento generativo…** funcionam com OpenAI e Google Gemini, e o primeiro também com OpenRouter. O provedor recebe a sua descrição, no preenchimento também a parte da imagem ao redor da seleção, e a própria imagem quando você pede para alterá-la. Ele cobra por cada imagem, e nada é enviado antes de você pressionar **Gerar**. Quando o assistente quer uma imagem, ele pergunta antes."
         }
       ]
     },
@@ -103,7 +109,7 @@
           "text": "Na web, um agente local precisa da extensão de navegador do GladOffice e do conector. O aplicativo para computador só precisa do conector. Configurações de IA mostra o comando para configurá-lo, `npx gladoffice setup`. O aplicativo para celular não oferece agentes locais."
         },
         {
-          "text": "Verificar ortografia e Traduzir slide, na barra de ferramentas dos slides, consultam diretamente um provedor. Por isso, essas opções ficam ocultas quando um agente local é o provedor."
+          "text": "Verificar ortografia, Traduzir slide, Traduzir documento e Gerar imagem consultam diretamente um provedor. Por isso, ficam ocultos quando um agente local é o provedor."
         }
       ]
     },
@@ -120,14 +126,14 @@
           "text": "Uma janela mostra o prompt. Você pode alterá-lo e copiá-lo de novo com **Copiar novamente**. A janela fecha sozinha após 5 segundos, a menos que você passe o ponteiro sobre ela ou digite nela. Se a cópia falhar, a janela avisa e permanece aberta."
         },
         {
-          "text": "Sua ferramenta de IA precisa do conector do GladOffice, configurado com `npx gladoffice setup`, e a guia do GladOffice precisa continuar aberta. Quando a ferramenta não consegue acessar a guia, o prompt pede que ela explique como conectar. Verificar ortografia, Traduzir slide e Gerar código semântico ficam ocultos com esse provedor, assim como com um agente local. O aplicativo para celular não oferece esse provedor."
+          "text": "Sua ferramenta de IA precisa do conector do GladOffice, configurado com `npx gladoffice setup`, e a guia do GladOffice precisa continuar aberta. Quando a ferramenta não consegue acessar a guia, o prompt pede que ela explique como conectar. Os comandos que consultam diretamente um provedor, como Verificar ortografia e Gerar código semântico, ficam ocultos com esse provedor, assim como com um agente local. O aplicativo para celular não oferece esse provedor."
         }
       ]
     },
     {
       "h2": "Modelos de IA integrados",
       "paragraphs": [
-        "Algumas ferramentas executam um modelo de IA no seu dispositivo. No navegador, cada modelo é baixado uma única vez do site do GladOffice, quando você usa a ferramenta pela primeira vez. Depois disso, funciona sem conexão. No aplicativo para computador, os modelos já vêm incluídos. Eles não precisam de provedor de IA e são independentes do assistente de IA."
+        "Algumas ferramentas executam um modelo de IA no seu dispositivo. No navegador, cada modelo é baixado uma única vez do próprio site do GladOffice, quando você usa a ferramenta pela primeira vez, e depois funciona offline. O aplicativo para computador já os traz incluídos, exceto a Redução de ruído inteligente e o reconhecimento de fala, que ele baixa da mesma forma. Eles não precisam de provedor de IA e são independentes do assistente de IA."
       ],
       "list": [
         {
@@ -141,6 +147,12 @@
         },
         {
           "text": "A síntese de fala em chinês e inglês gera voz a partir do seu texto: **Inserir fala…** no [aplicativo Áudio](apps/audio) e **Gerar narração a partir do texto…** na faixa Voz do [Vídeo](apps/movie)."
+        },
+        {
+          "text": "O reconhecimento de fala escreve o que é dito: **Transcrever fala…** em [Vídeo](apps/movie) e no [app Áudio](apps/audio), e Página Inicial › Voz › **Ditar** no [app Documento](apps/doc). A gravação não sai do seu dispositivo."
+        },
+        {
+          "text": "**Ampliação e aprimoramento inteligentes…** e **Redução de ruído inteligente**, no [app Imagem](apps/image), ampliam uma imagem ou tiram o ruído dela."
         }
       ]
     }

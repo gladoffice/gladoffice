@@ -923,7 +923,7 @@ describe('Backspace behind struck text', () => {
   })
 })
 
-it.each([
+it.each<[side: string, kind: string, missing?: string]>([
   ['after', 'inline'],
   ['before', 'inline'],
   ['after', 'anchor'],

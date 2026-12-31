@@ -3067,7 +3067,7 @@ of `@gladoffice/web`, tests included). A consumer's test may reach UI modules: i
 reported, not refused. A module in a lower folder that uses the editor's state is UI and
 listed in `ARTBOARD_LAYERS.uiModules` (today `agent/lazy.ts`, `agent/surface.ts`,
 `media/linked.ts`, `media/linkedAudio.ts`, `media/linkedMusic.ts`, `media/svgAssets.ts`,
-`video/ops.ts`): no consumer may import it through the pattern, and the check fails on a
+`sound/menu.svelte.ts`, `video/ops.ts`): no consumer may import it through the pattern, and the check fails on a
 listed module that no longer reaches a UI root. A new lower export goes into `exports` and
 into `ARTBOARD_LAYERS.lower`; a new UI root into `ARTBOARD_LAYERS.ui`. Acceptance
 (`tools/tests/check-imports.test.mjs`):

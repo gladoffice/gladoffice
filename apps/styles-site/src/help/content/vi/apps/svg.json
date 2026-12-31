@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Hiệu ứng, dấu đầu mút và cắt xén",
-      "text": "Trong **Hiệu ứng**, có thể đặt chế độ hòa trộn, làm mờ hoặc thêm bóng đổ cho hình. Đường thẳng hoặc đường dẫn có thể dùng mũi tên, tam giác, hình tròn, hình vuông hoặc vạch ở **Dấu đầu** và **Dấu cuối**. Màu tô hỗ trợ dải chuyển màu thẳng hoặc tỏa tròn. Chỉnh sửa › Tạo mặt nạ cắt chỉ hiển thị phần hình nằm bên trong hình khác."
+      "text": "Trong **Hiệu ứng**, hình có thể có chế độ hòa trộn, làm mờ hoặc đổ bóng. Đường thẳng hoặc đường dẫn có thể kết thúc bằng mũi tên, tam giác, hình tròn, hình vuông hoặc vạch, đặt ở **Dấu đầu đường** và **Dấu cuối đường**. Màu tô có thể là dải chuyển màu thẳng hoặc tỏa tròn, xoay và kéo giãn bằng các tay nắm trên hình. Chỉnh sửa › Tạo mặt nạ cắt chỉ hiển thị một hình bên trong hình khác, còn **Tạo mặt nạ độ mờ đục** làm mờ hình theo độ sáng tối của hình nằm trên."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Xương cho nhân vật",
-      "text": "Dựng bộ xương bằng công cụ **Xương**, gắn các phần nhân vật vào xương, tạo dáng tay hoặc chân bằng cách kéo đích IK."
+      "text": "Dựng bộ xương bằng công cụ **Xương**, gắn các phần của nhân vật vào xương, rồi tạo dáng tay hoặc chân bằng cách kéo đích IK. **Uốn theo** làm một đường dẫn uốn theo nhiều xương. Khi các lớp được đặt tên head, chest, upper-arm-l, v.v., **Tạo khung xương theo tên lớp** dựng toàn bộ bộ xương. Tệp DragonBones được đưa vào qua Tệp › Nhập Lottie…."
     },
     {
       "glyph": "library",
@@ -88,6 +88,16 @@
       "glyph": "image-plus",
       "title": "Đặt ảnh",
       "text": "Tệp › Chèn hình ảnh…, thả hoặc dán ảnh sẽ thêm PNG, JPEG, WebP, GIF hoặc SVG. Ảnh được giữ bên trong bản vẽ nên vẫn chỉ có một tệp."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Nhiều biểu tượng trong một tệp",
+      "text": "Chọn các biểu tượng rồi chọn **Tạo bảng vẽ** trong menu lớp: mỗi biểu tượng có một bảng vẽ mang tên riêng. Khi xuất, mục **Vùng** cho chọn toàn bộ bản vẽ, vùng chọn, hoặc tất cả bảng vẽ thành một tệp ZIP, mỗi bảng một tệp."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Tệp Illustrator và PDF",
+      "text": "Tệp › **Nhập tệp Illustrator hoặc PDF…** biến một trang thành đường dẫn, văn bản, ảnh và dải chuyển màu chỉnh sửa được, và tệp `.ai` mở thẳng từ Trang chủ. Xuất ghi bản vẽ thành một trang PDF vector."
     }
   ],
   "sections": [
@@ -110,10 +120,10 @@
       "h2": "Giới hạn",
       "list": [
         {
-          "text": "Một bảng vẽ mỗi tệp; nhiều bảng vẽ và xuất riêng vùng chọn đang được lên kế hoạch."
+          "text": "Vùng chọn hoặc bảng vẽ được xuất thành ảnh tĩnh: SVG, PNG hoặc PDF. Lottie, video và GIF luôn hiển thị toàn bộ bản vẽ."
         },
         {
-          "text": "Chuyển sắc đặt bằng ô góc; tay nắm chuyển sắc trên khung vẽ đang được lên kế hoạch."
+          "text": "Tệp `.ai` chỉ mở được khi Illustrator lưu nó với tùy chọn **Create PDF Compatible File**. Các lớp bị tắt trong Illustrator, dải màu dạng lưới và một số hiệu ứng bị bỏ qua, và một thông báo liệt kê chúng."
         }
       ]
     }

@@ -444,6 +444,8 @@ export default {
   preset_sub808: '808 서브 베이스',
   preset_fmBass: 'FM 베이스',
   preset_choir: '합창',
+  preset_singer: '로봇 보컬',
+  preset_singerHigh: '로봇 보컬, 고음',
   preset_clap: '클랩',
   preset_shaker: '셰이커',
   preset_tambourine: '탬버린',

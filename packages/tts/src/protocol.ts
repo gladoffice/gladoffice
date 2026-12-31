@@ -8,10 +8,8 @@
  */
 import type { SpeakRequest, SpeechChunk, SpeechResult } from './api'
 import { speakOpened, type OpenedSpeech } from './engine'
+import { ROBOT } from './voices'
 import { speakWhole } from './whole'
-
-/** the service worker's cache of the speech files */
-export const SPEECH_CACHE = 'gladoffice-tts'
 
 /** the speech files' folder and the onnxruntime-web runtime's, absolute URLs ending in `/` */
 export interface SpeechFolders {
@@ -28,6 +26,8 @@ export type TtsRequest =
       whole?: boolean
     } & SpeechFolders)
   | { type: 'cancel'; id: number }
+  /** loads the robot voice, so that it speaks when the connection is gone */
+  | { type: 'prepare' }
 
 export type TtsReply =
   | { type: 'progress'; id: number; loaded: number; total: number }
@@ -59,6 +59,9 @@ export function speechHandler(
       running.get(message.id)?.abort(new DOMException('Cancelled', 'AbortError'))
       return Promise.resolve()
     }
+    // a failure is told when the voice is used
+    if (message.type === 'prepare')
+      return import('./robot').then((robot) => robot.fetchRobot()).catch(() => {})
     const { id, request } = message
     const abort = new AbortController()
     running.set(id, abort)
@@ -66,21 +69,25 @@ export function speechHandler(
       const signal = abort.signal
       try {
         signal.throwIfAborted()
-        // a failed open is forgotten, and a cancelled one's stored files with it before this
-        // request answers, so a Retry queued behind it never downloads while they go
-        opened ??= open(
-          message,
-          (loaded, total) => post({ type: 'progress', id, loaded, total }),
-          signal,
-        ).catch(async (error: unknown) => {
-          opened = null
-          if (signal.aborted) await forget(message.folder)
-          throw error
-        })
-        const speech = await opened
+        const spoken = async (): Promise<AsyncGenerator<SpeechChunk>> => {
+          if (request.voice === ROBOT) return (await import('./robot')).speakRobot(request, signal)
+          // a failed open is forgotten, and a cancelled one's stored files with it before this
+          // request answers, so a Retry queued behind it never downloads while they go
+          opened ??= open(
+            message,
+            (loaded, total) => post({ type: 'progress', id, loaded, total }),
+            signal,
+          ).catch(async (error: unknown) => {
+            opened = null
+            if (signal.aborted) await forget(message.folder)
+            throw error
+          })
+          return speakOpened(await opened, request, signal)
+        }
+        const chunks = await spoken()
         if (message.whole) {
           const told = async function* () {
-            for await (const chunk of speakOpened(speech, request, signal)) {
+            for await (const chunk of chunks) {
               post({ type: 'spoken', id })
               yield chunk
             }
@@ -91,13 +98,13 @@ export function speechHandler(
             result.wav.buffer as ArrayBuffer,
           ])
         } else
-          for await (const chunk of speakOpened(speech, request, signal))
+          for await (const chunk of chunks)
             post({ type: 'chunk', id, chunk }, [chunk.audio.buffer as ArrayBuffer])
         post({ type: 'done', id })
       } catch (error) {
         // a model that failed to run is opened again for the next request (the desktop app's
         // native runtime then gives way to WebAssembly, native-compute.md)
-        if (!signal.aborted) opened = null
+        if (!signal.aborted && request.voice !== ROBOT) opened = null
         post({
           type: 'error',
           id,

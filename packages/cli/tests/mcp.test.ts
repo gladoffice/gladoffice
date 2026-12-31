@@ -389,7 +389,7 @@ describe('mcp server', () => {
     expect(result.text).toContain('guide("pdf", "pdf_watermark_add")')
     const entry = await call('guide', { domain: 'pdf', topic: 'pdf_watermark_add' })
     expect(entry.isError).toBe(false)
-    expect(entry.text).toContain('Add a text watermark')
+    expect(entry.text).toContain('Watermark pages with a text or picture')
   })
 
   it('lists the command tools and the deck tools with schemas', async () => {

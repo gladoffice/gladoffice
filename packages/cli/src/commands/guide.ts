@@ -34,7 +34,8 @@ export const guideCommand: CommandDef = {
     {
       name: 'query',
       value: 'words',
-      description: 'Search across domains for ops and guide topics',
+      description:
+        'Search across domains for ops and guide topics; with `guide audio sounds`, the built-in sounds',
     },
     {
       name: 'prompt',

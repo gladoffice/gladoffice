@@ -58,7 +58,7 @@ function textOf(page: Page): string {
     for (const el of els) {
       if (el.hidden) continue
       if (el.type === 'text') said.push(el.text)
-      if (el.alt) said.push(el.alt)
+      if ('alt' in el && el.alt) said.push(el.alt)
       if (el.type === 'group') walk(el.children)
     }
   }
@@ -119,7 +119,7 @@ export async function withSlideClips(
       from = to
     }
     const alt = textOf(silent)
-    if (alt) elements[0]!.alt = alt
+    if (alt) Object.assign(elements[0]!, { alt })
     const notes = timeline!.segments.reduce((all, s) => joined(all, s.notes), page.notes)
     pages[i] = { ...page, elements, ...(notes ? { notes } : {}) }
   }

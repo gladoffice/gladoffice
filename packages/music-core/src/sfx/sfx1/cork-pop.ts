@@ -9,7 +9,7 @@ import { SFX1_AUTHOR, type Sfx1Info } from './types'
 
 export const info: Sfx1Info = {
   id: 'cork-pop',
-  category: 'objects',
+  category: 'kitchen',
   label: 'Cork pop',
   file: 'corkpop.wav',
   seconds: 0.5,
@@ -22,7 +22,13 @@ export function recipe(sr: number, rng: Random, seconds: number): Signal {
   const out = buffer(seconds, sr)
   const n = out.length
   const throat = 347 + 30 * rng.next()
-  const cavity = tone(n, sr, (t) => throat + 336 * Math.exp(-t / 0.009), hit(0.0022, 0.025), [1, 0.13, 0.17])
+  const cavity = tone(
+    n,
+    sr,
+    (t) => throat + 336 * Math.exp(-t / 0.009),
+    hit(0.0022, 0.025),
+    [1, 0.13, 0.17],
+  )
   mix(out, cavity, sr, 0, 0.99)
   const hollow = tone(n, sr, (t) => 214 + 15 * Math.exp(-t / 0.028), hit(0.005, 0.037))
   mix(out, hollow, sr, 0.001, 0.59)

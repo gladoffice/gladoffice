@@ -303,6 +303,8 @@ export default {
   instrument_sub808: '808 서브 베이스',
   instrument_fmBass: 'FM 베이스',
   instrument_choir: '합창',
+  instrument_singer: '로봇 보컬',
+  instrument_singerHigh: '로봇 보컬, 고음',
   instrument_timpani: '팀파니',
   instrument_steelpan: '스틸팬',
   instrument_piano: '그랜드 피아노',

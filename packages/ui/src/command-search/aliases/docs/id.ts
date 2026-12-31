@@ -41,6 +41,7 @@ export default {
   'home.shading': 'isi latar paragraf, warna latar paragraf, arsir paragraf',
   'home.borders': 'bingkai paragraf, batas paragraf, garis tepi paragraf',
   'home.styles-pane': 'panel gaya, daftar gaya, gaya judul',
+  'home.dictate': 'ketik dengan suara, ucapan ke teks, mikrofon',
   'home.find': 'cari, cari teks, cari di dokumen, find',
   'home.replace': 'cari dan ganti, ganti teks, cari dan timpa, replace',
   'home.select-all': 'pilih semua, tandai semua, pilih seluruh teks',

@@ -86,9 +86,10 @@
     {
       "id": "motion-sounds",
       "files": [
-        "packages/artboard/src/sound/labels.ts"
+        "packages/music-core/src/sfx/first.ts",
+        "packages/music-core/src/sfx/sfx1/ids.ts"
       ],
-      "pattern": "^\\s*'?([\\w-]+)'?: '[^'|]+\\|sound'",
+      "pattern": "^\\s*id: '([\\w-]+)'",
       "flags": "m",
       "prefix": "sound.",
       "min": 20
@@ -5402,7 +5403,7 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/SoundPicker.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/AnimatePanel.test.ts › the sound menu lists none and every sound sorted by label",
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › the sound menu lists none, the common sounds and the document's own",
         "e2e/web/slide-sounds.spec.ts › the sound menu previews a sound and the show has a mute toggle"
       ],
       "status": "covered",

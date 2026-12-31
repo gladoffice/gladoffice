@@ -1,0 +1,42 @@
+{
+  "title": "Chuyển MSCZ sang PDF bản nhạc miễn phí | GladOffice",
+  "description": "In bản nhạc MuseScore .mscz hoặc lưu thành PDF không cần MuseScore. Miễn phí, trong trình duyệt, không tải lên. Trang A4 hoặc Letter, nốt sắc nét, có số trang.",
+  "h1": "Chuyển MSCZ sang PDF",
+  "lead": "Biến bản nhạc MuseScore thành các trang để in hoặc đọc trên máy tính bảng, trên máy không có MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao nên chuyển MSCZ sang PDF",
+    "text": "Nhạc công chỉ muốn chơi theo bản nhạc không cần chương trình ký âm: PDF mở được ở mọi nơi và in ra đúng như hiển thị."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp MuseScore",
+      "text": "Nhấn **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.mscz`. **Báo cáo chuyển đổi** liệt kê những gì ứng dụng không tiếp nhận được."
+    },
+    {
+      "title": "Kiểm tra tiêu đề",
+      "text": "Kiểm tra tiêu đề và nhà soạn nhạc trong **Cài đặt bài hát**. Trong Tệp › Xuất, chọn hoặc bỏ chọn **Bản nhạc xuất ra bao gồm phần đệm**."
+    },
+    {
+      "title": "Xuất PDF",
+      "text": "Chọn Tệp › Xuất › Bản nhạc PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nốt, ký hiệu, ký hiệu hợp âm và lời bài hát, vẽ bằng nét và chữ vẫn sắc nét khi bạn phóng to."
+    },
+    {
+      "text": "Tiêu đề và nhà soạn nhạc ở đầu trang thứ nhất."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bản nhạc được dàn lại, nên hệ khuông và trang ngắt ở chỗ khác so với trong MuseScore."
+    },
+    {
+      "text": "Ảnh, văn bản trong khung và phông đã chọn trong MuseScore không được chuyển sang."
+    }
+  ],
+  "related": ["convert/mscz-to-musicxml", "convert/mid-to-pdf", "formats/mscz", "apps/music"]
+}

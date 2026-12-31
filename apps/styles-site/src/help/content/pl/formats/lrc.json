@@ -1,0 +1,58 @@
+{
+  "title": "Plik LRC: zsynchronizowane teksty piosenek i edycja | GladOffice",
+  "description": "Plik .lrc zawiera tekst piosenki z czasem każdego wiersza. Zobacz, co ma w środku, popraw wiersze i czasy w przeglądarce i konwertuj LRC na SRT lub VTT.",
+  "h1": "LRC",
+  "name": "Zsynchronizowane teksty LRC",
+  "lead": "Plik LRC to plik tekstowy z tekstem piosenki i momentem, w którym śpiewany jest każdy wiersz. Odtwarzacze muzyki pokazują wiersze w trakcie odtwarzania.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.lrc`"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Zwykły tekst, czas w nawiasach przed każdym wierszem"
+    },
+    {
+      "label": "Krok czasu",
+      "value": "Setna sekundy"
+    },
+    {
+      "label": "Standard",
+      "value": "Brak; odtwarzacze trzymają się tej samej konwencji"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co jest w środku",
+      "paragraphs": [
+        "Wiersz ma postać `[01:23.45]Słowa piosenki`. Kilka czasów przed jednym wierszem powtarza go, np. jako refren. Znaczniki takie jak `[ti:]`, `[ar:]` i `[al:]` podają tytuł, wykonawcę i album, a `[offset:]` przesuwa wszystkie czasy razem.",
+        "LRC ma dla każdego wiersza początek, ale nie koniec: wiersz trwa do następnego albo do czasu bez słów."
+      ]
+    },
+    {
+      "h2": "Co aplikacja Napisy robi z LRC",
+      "list": [
+        {
+          "text": "Pokazuje każdy wiersz jako napis z początkiem i końcem. Ostatni wiersz dostaje pięć sekund, dopóki nie ustawisz jego końca."
+        },
+        {
+          "text": "Zachowuje wiersz z kilkoma czasami jako jeden wiersz w pliku, dopóki nie edytujesz żadnego z jego napisów."
+        },
+        {
+          "text": "Pozwala połączyć piosenkę z napisami, więc możesz ustawiać początek każdego wiersza klawiszem `[` w trakcie odtwarzania."
+        },
+        {
+          "text": "Ostrzega, gdy coś dodanego nie mieści się w LRC, np. podział wiersza w napisie lub dwa nakładające się wiersze."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Edytuje wiersze i ich czasy oraz zapisuje je jako LRC lub jako napisy do wideo."
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

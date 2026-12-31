@@ -10,6 +10,7 @@ import {
   type CanvasElement,
   type GroupElement,
 } from '@gladoffice/artboard/model'
+import { readySounds } from '@gladoffice/artboard/sound/sounds'
 import {
   deleteElement,
   elementSpid,
@@ -119,6 +120,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   if (same(doc, base.snapshot)) return { bytes: base.bytes, notice, source: base.source }
+  await readySounds(doc)
   let opened = await openPptx(base.bytes, undefined, true)
   // a deck saved with no slides has none to insert new ones after; without a layout to seed
   // one on, it exports afresh. Unedited, it stays as it was: the blank page the editor

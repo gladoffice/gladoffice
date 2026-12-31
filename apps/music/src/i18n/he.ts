@@ -440,6 +440,8 @@ export default {
   preset_sub808: 'סאב בס 808',
   preset_fmBass: 'בס FM',
   preset_choir: 'מקהלה',
+  preset_singer: 'שירה רובוטית',
+  preset_singerHigh: 'שירה רובוטית, גבוהה',
   preset_clap: 'מחיאת כף',
   preset_shaker: 'שייקר',
   preset_tambourine: 'תוף מרים',

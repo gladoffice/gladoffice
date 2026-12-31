@@ -34,18 +34,24 @@
       "text": "Un índice que enumera Título 1 y Título 2."
     },
     {
-      "text": "La primera imagen como portada si precede a todo el texto."
+      "text": "La primera imagen como portada si precede a todo el texto. Una portada creada con Insertar › Portada pasa a ser una página propia."
     },
     {
       "text": "Párrafos, listas, tablas, énfasis, imágenes y enlaces web."
     },
     {
-      "text": "El idioma del libro, detectado a partir del texto; el título es el nombre de archivo."
+      "text": "El título, los autores y el idioma de las propiedades del documento. Sin título, el libro toma el nombre del archivo, y sin idioma, la aplicación lo detecta a partir del texto."
+    },
+    {
+      "text": "Notas al pie y al final, enlazadas con sus marcas. Muchos lectores las muestran en el sitio."
+    },
+    {
+      "text": "Los cambios con control de cambios, como si los hubieras aceptado."
     }
   ],
   "changes": [
     {
-      "text": "Las páginas, encabezados, pies y números de página no existen en un libro redistribuible; el lector compone las páginas."
+      "text": "Las páginas, encabezados, pies y números de página no existen en un libro redistribuible; el lector compone las páginas. Los comentarios y el texto oculto tampoco se incluyen, y un aviso tras exportar indica lo que se ha omitido."
     },
     {
       "text": "Se eliminan los enlaces a otros archivos de tu ordenador; solo se conservan enlaces web, de correo e internos del libro."
@@ -65,14 +71,14 @@
     {
       "h2": "EPUB en la conversión por lotes",
       "paragraphs": [
-        "La conversión por lotes crea el mismo tipo de libro a partir de varios archivos de Word, con una diferencia: usa como título el primer título del documento y solo recurre al nombre del archivo si no hay títulos. En Configuración › EPUB, desmarca **Índice** si quieres que el índice solo enumere los capítulos."
+        "La conversión por lotes crea el mismo libro a partir de varios archivos de Word, con una diferencia: un documento sin título en sus propiedades toma el nombre de su primer título, y el del archivo solo si no hay títulos. En Configuración › EPUB, desmarca **Tabla de contenido** si quieres que el índice del libro solo enumere los capítulos."
       ]
     }
   ],
   "faq": [
     {
       "q": "¿El EPUB superará las comprobaciones de las tiendas?",
-      "a": "El generador respeta las reglas estructurales de EPUB: la entrada `mimetype`, el contenedor, los metadatos del paquete, un manifiesto y una secuencia de lectura coherentes, y la navegación. Las tiendas pueden pedir más datos, como un autor."
+      "a": "El generador respeta las reglas estructurales de EPUB: la entrada `mimetype`, el contenedor, los metadatos del paquete, un manifiesto y una secuencia de lectura coherentes, y la navegación. Las tiendas pueden pedir más datos, como un autor: rellénalo en Archivo › Propiedades del documento antes de exportar."
     }
   ],
   "related": [

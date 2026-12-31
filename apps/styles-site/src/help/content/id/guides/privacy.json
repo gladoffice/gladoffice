@@ -12,7 +12,7 @@
           "text": "File milik layanan itu sendiri: aplikasi dari gladoffice.com, serta font, templat, gambar pustaka, dan musik dari situs milik GladOffice di bawah domain gladoffice.com. Masing-masing dimuat saat pertama kali digunakan."
         },
         {
-          "text": "Pengonversi dokumen, data pengenalan teks, model penghapus latar belakang dan penghapus objek, serta suara sintetis dimuat dari situs milik GladOffice saat pertama kali Anda menggunakannya, kecuali jika sudah tersedia di aplikasi web lengkap atau aplikasi desktop."
+          "text": "Konverter dokumen, data pengenalan teks, model untuk menghapus latar belakang, menghapus objek, memperbesar, mengurangi derau, dan mengenali ucapan, serta suara ucapan, dimuat dari situs GladOffice sendiri saat pertama kali Anda memakainya, kecuali sudah ada di aplikasi web lengkap atau aplikasi desktop. Yang diolahnya tetap berada di perangkat Anda."
         },
         {
           "text": "Permintaan ke penyedia AI Anda hanya dikirim dengan cara yang dijelaskan di [Menyiapkan AI](guides/ai)."
@@ -34,6 +34,15 @@
         },
         {
           "text": "Jika Anda menggunakan agen lokal atau prompt yang Anda salin, agen atau alat AI Anda berkomunikasi dengan penyedianya sendiri sesuai ketentuan penyedia tersebut. GladOffice tidak melihat lalu lintas itu."
+        },
+        {
+          "text": "Jika situs web lain membuka berkas di GladOffice, setelah Anda setuju pada halaman yang menyebutkan situs itu, Simpan mengirim berkas yang sudah diedit kembali ke situs tersebut. Berkas berpindah antara dua halaman di browser Anda, dan GladOffice tidak punya server di tengahnya."
+        },
+        {
+          "text": "**Kendali via ponsel** pada peragaan slide, di aplikasi desktop, mengirim slide dan catatan Anda ke ponsel melalui jaringan Anda sendiri, tanpa enkripsi, sampai Anda menutup panelnya atau mengakhiri peragaan. Pakai hanya di jaringan yang Anda percayai."
+        },
+        {
+          "text": "Kamera, mikrofon, dan layar hanya dibaca saat Anda merekam atau mendikte, setelah browser atau sistem Anda meminta izin. Rekaman masuk ke dokumen Anda dan tidak ke tempat lain. Dari yang Anda diktekan, hanya kata-katanya yang masuk; suaranya tidak disimpan."
         }
       ]
     },

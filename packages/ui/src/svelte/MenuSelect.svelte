@@ -31,6 +31,7 @@
     value = '',
     options,
     onPick,
+    onOpen,
     children,
     command,
     picker = false,
@@ -58,6 +59,8 @@
     options: () => readonly MenuOption[]
     /** a pick of an enabled row still in `options()`; `index` is its place there */
     onPick: (value: string, index: number, option: MenuOption) => void
+    /** the list is about to open: a menu that fetches or works out its rows starts here */
+    onOpen?: (() => void) | undefined
     /** trigger content (combobox variants) */
     children?: Snippet
     /** the trigger's command id (`data-command`); each option's is `<command>/<value>` */
@@ -186,7 +189,10 @@
 
   function toggle(): void {
     if (disabled) return
-    if (!open) shown = options()
+    if (!open) {
+      onOpen?.()
+      shown = options()
+    }
     open = !open
     // a Select takes the focus when its list opens, as a native select does; WebKit leaves it
     // outside a clicked button, where Escape would reach the page instead of the list. Not a

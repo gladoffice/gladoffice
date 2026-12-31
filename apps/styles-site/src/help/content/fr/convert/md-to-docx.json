@@ -33,6 +33,9 @@
     },
     {
       "text": "Les schémas Mermaid et WaveDrom comme images, dessinés comme dans l’aperçu."
+    },
+    {
+      "text": "Les notes écrites `[^1]`, sous forme de vraies notes de bas de page Word."
     }
   ],
   "changes": [

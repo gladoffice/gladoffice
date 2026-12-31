@@ -55,7 +55,7 @@ const boxOf = (r: { left: number; bottom: number; right: number; top: number }):
   height: r.top - r.bottom,
 });
 
-export interface AnnotatedPdfPage {
+interface AnnotatedPdfPage {
   page: AnnotatedPage<{ pageNumber: number }>;
   words: PageWords;
   canvas: HTMLCanvasElement;

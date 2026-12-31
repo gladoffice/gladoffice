@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A recipe in the page's batch runner (docs/spec/conversions.md, 10.9).
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorKind } from '@gladoffice/platform'
 import { targetsFor } from '@gladoffice/platform/conversions'
 import { completeStep, type RecipeStep } from '@gladoffice/platform/recipes'
@@ -35,8 +35,12 @@ const jobs = (recipe: RecipeStep[], ...names: string[]) =>
 const compress = completeStep('pdf-compress')
 const resize = completeStep('image-resize')
 
+afterEach(() => vi.unstubAllGlobals())
+
 beforeEach(() => {
   vi.clearAllMocks()
+  // the recipes' words, a rune module, load with the first file
+  vi.stubGlobal('$state', (value: unknown) => value)
   recipePdf.mockImplementation(async () => ({ bytes: new Uint8Array([2]), notes: ['a note'] }))
   runPictureSteps.mockImplementation(async () => ({
     bytes: new Uint8Array([3]),
@@ -82,7 +86,8 @@ it('an Office file keeps its type, and what a step left is said', async () => {
     notes: [{ code: 'left', find: 'Acme', n: 2 }, { code: 'signature' }],
   })
   const steps = [completeStep('office-replace', { find: 'Acme' })]
-  const result = await convertFiles(jobs(steps, 'a.docm', 'b.xlsx', 'c.pdf'), {})
+  // one at a time: of two first imports at once, Vitest gives the second the real module
+  const result = await convertFiles(jobs(steps, 'a.docm', 'b.xlsx', 'c.pdf'), { concurrency: 1 })
   expect(result.files.map(({ name }) => name)).toEqual(['a.docm', 'b.xlsx'])
   expect(runOfficeSteps.mock.calls.map(([, kind]) => kind)).toEqual(['docx', 'xlsx'])
   expect(result.skipped).toEqual([

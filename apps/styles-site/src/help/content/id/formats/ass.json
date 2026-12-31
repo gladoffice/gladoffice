@@ -1,0 +1,81 @@
+{
+  "title": "Berkas subtitel ASS: apa itu dan cara mengeditnya | GladOffice",
+  "description": "Berkas .ass memuat subtitel dengan font, warna, posisi, dan karaoke. Lihat isinya, edit teks dan waktunya di browser, lalu ubah ke SRT atau VTT.",
+  "h1": "ASS",
+  "name": "Subtitel Advanced SubStation Alpha",
+  "lead": "ASS adalah format subtitel bergaya: tiap baris bisa punya font, warna, posisi di gambar, dan efek sendiri. Format ini umum untuk anime dan karaoke.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.ass`; versi lamanya `.ssa`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "SubStation Alpha dan kemudian Aegisub, editor subtitel untuk Windows"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks polos dalam beberapa bagian"
+    },
+    {
+      "label": "Satuan waktu",
+      "value": "Seperseratus detik"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Isinya",
+      "paragraphs": [
+        "`[Script Info]` memuat judul dan ukuran gambar yang menjadi acuan posisi. `[V4+ Styles]` menamai gaya beserta font, warna, dan marginnya. `[Events]` memuat satu baris `Dialogue:` untuk tiap subtitel, dengan waktu, gaya, dan teksnya; baris `Comment:` tidak ditampilkan.",
+        "Kode dalam kurung kurawal mengubah sebagian baris: `{\\i1}` memulai huruf miring, `{\\an8}` memindahkan baris ke atas, `{\\k50}` mengatur waktu satu suku kata untuk karaoke. `\\N` memisah baris. Font bisa disematkan dalam berkas."
+      ]
+    },
+    {
+      "h2": "Yang dilakukan aplikasi Subtitel dengan ASS",
+      "list": [
+        {
+          "text": "Mengedit teks dan waktu. Kodenya tetap terlihat dalam teks."
+        },
+        {
+          "text": "Mempertahankan gaya, komentar, dan font yang disematkan sebagaimana adanya di berkas. Entri baru memakai gaya entri sebelumnya."
+        },
+        {
+          "text": "Memeriksa tumpang tindih hanya dalam satu gaya, karena tulisan di layar dan ucapan sering tampil bersamaan."
+        },
+        {
+          "text": "Menyimpan sebagai SRT, WebVTT, dan format lain dengan huruf miring, tebal, dan garis bawah. Gaya, posisi, dan efek disebutkan akan hilang sebelum Anda menyimpan."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Mengedit baris dan waktu, serta mengonversinya ke SRT, WebVTT, SBV, TTML, atau LRC."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Gaya", "Posisi", "Dibaca oleh"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": ["Font, warna, efek", "Di mana saja", "Pemutar di komputer seperti VLC dan mpv"]
+      },
+      {
+        "label": "SRT",
+        "cells": ["Tag dasar di banyak pemutar", "Tidak ada", "Hampir semuanya"]
+      },
+      {
+        "label": "WebVTT",
+        "cells": ["Kelas dan CSS", "Pengaturan entri", "Browser web"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bisakah GladOffice menampilkan font dan warna berkas ASS?",
+      "a": "Tidak. Aplikasi Subtitel menampilkan kode dalam teks dan kata-kata polos di gambar. Pemutar seperti VLC atau mpv menggambar gayanya, dan GladOffice mempertahankannya untuk pemutar itu saat Anda menyimpan."
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

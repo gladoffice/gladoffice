@@ -188,7 +188,7 @@ gladoffice audio read voice.wav --json                        # tracks, loudness
 gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--quiet] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
 gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3|m4a] [--bits 24] [--bitrate 128]
-gladoffice tts --text "Hello." --out hello.wav [--voice af_maple] [--speed 1.2] [--captions hello.srt]   # offline speech (Chinese, English), files from GLADOFFICE_TTS_DIR or a checkout, word times in detail.words
+gladoffice tts --text "Hello." --out hello.wav [--voice af_maple] [--speed 1.2] [--captions hello.srt]   # offline speech (Chinese, English), files from GLADOFFICE_TTS_DIR or a checkout (--voice robot, a machine's voice, needs none), word times in detail.words
 gladoffice transcribe talk.mp4 [--out talk.srt|vtt|ass|txt|json] [--lang auto|zh|en…] [--model base|small] [--traditional]   # speech to text on this device (Whisper), files from GLADOFFICE_STT_DIR or a checkout
 gladoffice subtitles read film.srt [--from 12] [--count 50] --json   # .srt, .vtt, .ass, .ssa, .sbv, .ttml, .lrc: cues with ids and times in seconds
 gladoffice subtitles apply film.srt --ops ops.json [--dry-run] [--out film.vtt]   # text and timing ops (`gladoffice guide subtitles`); then `subtitles check film.srt`

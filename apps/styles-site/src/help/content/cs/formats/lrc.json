@@ -1,0 +1,58 @@
+{
+  "title": "Soubor LRC: synchronizované texty písní a jejich úprava | GladOffice",
+  "description": "Soubor .lrc obsahuje text písně s časem každého řádku. Podívejte se, co je uvnitř, opravte řádky a časy v prohlížeči a převeďte LRC na SRT nebo VTT.",
+  "h1": "LRC",
+  "name": "Synchronizovaný text písně LRC",
+  "lead": "Soubor LRC je textový soubor s textem písně a okamžikem, kdy se který řádek zpívá. Hudební přehrávače zobrazují řádky během přehrávání.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.lrc`"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Prostý text, před každým řádkem čas v hranatých závorkách"
+    },
+    {
+      "label": "Časový krok",
+      "value": "Setina sekundy"
+    },
+    {
+      "label": "Standard",
+      "value": "Žádný; přehrávače se drží stejné konvence"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je uvnitř",
+      "paragraphs": [
+        "Řádek vypadá jako `[01:23.45]Slova písně`. Několik časů před jedním řádkem ho zopakuje, třeba u refrénu. Značky jako `[ti:]`, `[ar:]` a `[al:]` uvádějí název, interpreta a album a `[offset:]` posouvá všechny časy najednou.",
+        "LRC má pro každý řádek začátek, ale žádný konec: řádek zůstane, dokud nezačne další, nebo do času beze slov."
+      ]
+    },
+    {
+      "h2": "Co dělá aplikace Titulky s LRC",
+      "list": [
+        {
+          "text": "Zobrazí každý řádek jako titulek se začátkem a koncem. Poslední řádek dostane pět sekund, dokud nenastavíte jeho konec."
+        },
+        {
+          "text": "Řádek s několika časy ponechá v souboru jako jeden, dokud neupravíte žádný z jeho titulků."
+        },
+        {
+          "text": "Propojí skladbu, takže během přehrávání můžete klávesou `[` nastavit začátek každého řádku."
+        },
+        {
+          "text": "Upozorní, když se něco přidaného do LRC nevejde, například zalomení řádku uvnitř titulku nebo dva překrývající se řádky."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Upravuje řádky a jejich časy a ukládá je jako LRC nebo jako titulky k videu."
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

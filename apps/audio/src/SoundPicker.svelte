@@ -5,12 +5,13 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
-  import { SFX, type SfxId } from '@gladoffice/music-core/sfx-ids'
+  import { COMMON_SFX, type SfxId } from '@gladoffice/music-core/sfx-ids'
+  import { sfxInfo } from '@gladoffice/music-core/sfx-list'
   import { soundLabelsIn } from '@gladoffice/artboard/sound/label-names'
   import type { AudioController } from './controller.svelte'
 
   /**
-   * The Sound effects popover (docs/spec/audio.md, Sound effects): the built-in sounds, each
+   * The Sound effects popover (docs/spec/audio.md, Sound effects): the common built-in sounds, each
    * with a preview and its length, then a link to the sound effects library
    * (docs/spec/libraries.md, 4). Loaded when it first opens.
    */
@@ -25,7 +26,7 @@
 
   const c = $derived(controller)
   let root = $state<HTMLDivElement>()
-  /** the sounds' names in the UI language, from the artboard dictionary */
+  /** the sounds' names in the UI language */
   let names = $state.raw<Record<SfxId, string>>()
 
   $effect(() => {
@@ -48,10 +49,10 @@
       unitDisplay: 'narrow',
       maximumFractionDigits: 2,
     })
-    return SFX.map((s) => ({
-      id: s.id as SfxId,
-      label: found[s.id],
-      length: seconds.format(s.seconds),
+    return COMMON_SFX.map((id) => ({
+      id,
+      label: found[id],
+      length: seconds.format(sfxInfo(id).seconds),
     })).sort((a, b) => a.label.localeCompare(b.label, c.lang))
   })
 

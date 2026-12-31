@@ -31,7 +31,7 @@
       "text": "Steht **Komprimierung** auf „Keine“, benötigt das TIFF 4 Byte je Pixel. Ein Bild mit 3000 × 2000 Pixeln wird damit etwa 24 MB groß. LZW und Deflate verkleinern es ohne Verluste."
     },
     {
-      "text": "Die Datei wird mit 8 Bit pro Kanal geschrieben; eine 16-Bit-PNG wird auf 8 Bit reduziert."
+      "text": "Eine 16-Bit-PNG ergibt eine 16-Bit-TIFF, wenn Sie nichts ändern oder nur Einstellungsebenen wie Tonwertkorrektur oder Gradationskurven hinzufügen. Nach jeder anderen Bearbeitung, in der Stapelkonvertierung und bei manchen Dateien, etwa einer PNG mit Interlacing oder mit einem anderen Farbprofil als sRGB, hat die TIFF 8 Bit pro Kanal."
     },
     {
       "text": "Ebenen werden zu einem Bild zusammengefügt. Verwenden Sie PSD, um sie zu behalten."

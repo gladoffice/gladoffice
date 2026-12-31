@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Efekty, značky a ořez",
-      "text": "V části **Efekty** lze tvaru přidat režim prolnutí, rozostření nebo vržený stín. Čáru nebo cestu lze zakončit šipkou, trojúhelníkem, kruhem, čtvercem či čárkou pomocí voleb **Počáteční značka** a **Koncová značka**. Výplň podporuje lineární a radiální přechod. Úpravy › Vytvořit ořezovou masku zobrazí jeden tvar pouze uvnitř druhého."
+      "text": "V části **Efekty** lze tvaru přidat režim prolnutí, rozostření nebo vržený stín. Čáru nebo cestu lze zakončit šipkou, trojúhelníkem, kruhem, čtvercem či čárkou pomocí voleb **Počáteční značka** a **Koncová značka**. Výplň může být lineární nebo radiální přechod, který otáčíte a roztahujete úchyty na tvaru. Úpravy › Vytvořit ořezovou masku zobrazí jeden tvar pouze uvnitř druhého a **Vytvořit masku neprůhlednosti** ho nechá mizet podle světlosti a tmavosti tvaru nad ním."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Kosti pro postavy",
-      "text": "Nástrojem **Kost** vytvořte kostru, připojte části postavy ke kostem a tažením cíle IK nastavte pózu paže či nohy."
+      "text": "Nástrojem **Kost** vytvořte kostru, připojte části postavy ke kostem a tažením cíle IK nastavte pózu paže či nohy. Volba **Ohýbá se s** nechá jednu cestu ohýbat přes několik kostí. Když se vrstvy jmenují head, chest, upper-arm-l a podobně, **Kostra podle názvů vrstev** sestaví celou kostru. Soubor DragonBones načtete přes Soubor › Importovat Lottie…."
     },
     {
       "glyph": "library",
@@ -88,6 +88,16 @@
       "glyph": "image-plus",
       "title": "Vkládejte obrázky",
       "text": "Soubor › Vložit obrázek…, přetažený nebo vložený obrázek přidá PNG, JPEG, WebP, GIF či SVG. Uchovává se uvnitř kresby, takže zůstává jeden soubor."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Mnoho ikon v jednom souboru",
+      "text": "Vyberte ikony a v nabídce vrstvy zvolte **Vytvořit plátna**: každá dostane plátno s vlastním názvem. Při exportu nabízí **Oblast** celou kresbu, výběr nebo všechna plátna jako ZIP s jedním souborem pro každé."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Soubory Illustrator a PDF",
+      "text": "Soubor › **Importovat soubor Illustrator nebo PDF…** převede stránku na cesty, text, obrázky a přechody, které můžete upravovat, a soubor `.ai` se otevře rovnou z domovské stránky. Export zapíše kresbu jako jednu vektorovou stránku PDF."
     }
   ],
   "sections": [
@@ -110,10 +120,10 @@
       "h2": "Omezení",
       "list": [
         {
-          "text": "Jedna kreslicí plocha na soubor; více ploch a export pouze výběru jsou plánované."
+          "text": "Výběr nebo plátno se exportuje jako statický obraz: SVG, PNG nebo PDF. Lottie, video a GIF vždy ukazují celou kresbu."
         },
         {
-          "text": "Přechody se nastavují polem úhlu; úchyty přechodů na plátně jsou plánované."
+          "text": "Soubor `.ai` se otevře jen tehdy, když ho Illustrator uložil s volbou **Create PDF Compatible File**. Vrstvy vypnuté v Illustratoru, mřížkové přechody a některé efekty se vynechají a upozornění je vyjmenuje."
         }
       ]
     }

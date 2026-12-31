@@ -3,7 +3,7 @@
 
 /** A template's text in one language (docs/spec/template-semantics.md, Translations). */
 export interface TemplateTranslation {
-  /** `<page id>/<element id>` → text, or `<page id>/<element id>#alt` → image alternative */
+  /** `<page id>/<element id>` → text, `…#alt` → image alternative, `…#<hash>` → table or chart word */
   texts: Record<string, string>
   /** a video template's caption cue id → the cue's text in this language */
   captions?: Record<string, string>

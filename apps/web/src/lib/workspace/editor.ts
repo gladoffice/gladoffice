@@ -362,7 +362,7 @@ function openTabLibrary(tab: Tab, library: LibraryId, options: LibraryOpenOption
   openLibrary(
     library,
     options.insert
-      ? { insert: tab.id, ...(options.into === 'background' ? { into: 'background' } : {}) }
+      ? { insert: tab.id, ...(options.into ? { into: options.into } : {}) }
       : { new: tab.id },
   )
 }

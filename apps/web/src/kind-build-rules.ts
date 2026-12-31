@@ -172,6 +172,15 @@ export const officeLastSteps: AfterOpenRule = {
 }
 
 /**
+ * the later built-in sounds (`onUseAfterOpen`, and `workerPartsOnUse` of the .pptx save worker,
+ * which renders a deck's sounds into the file; sound-effects.md, Loading): recipes by group
+ */
+export const laterSounds: AfterOpenRule = {
+  module: /\/packages\/music-core\/src\/sfx\/sfx2\/[\w-]+\.ts$/,
+  why: 'the built-in sounds past the first 101, so one plays, and a document with one exports, offline',
+}
+
+/**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
  * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
  */
@@ -182,8 +191,8 @@ export const artboardOnUse: AfterOpenRule[] = [
     why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the fold guides of a leaflet, the veil while the AI edits, the notes of the segments of a timeline, the controls of a selected chart, line or diagram, the colour picker and the wheel pager',
   },
   {
-    module: /\/packages\/artboard\/src\/export\/(?:glad-package|pptx-pages)\.ts$/,
-    why: 'the .glad worker every .glad and .pptx save goes through, and the one slide size of every export to PowerPoint',
+    module: /\/packages\/artboard\/src\/(?:export\/(?:glad-package|pptx-pages)|pptx\/copy)\.ts$/,
+    why: "the .glad worker every .glad and .pptx save goes through, the one slide size of every export to PowerPoint, and what opens a translated deck's copy, which an AI on this computer can write offline",
   },
   {
     module: /\/packages\/artboard\/src\/export\/(?:living-pptx|picture-metadata)\.ts$/,
@@ -193,6 +202,7 @@ export const artboardOnUse: AfterOpenRule[] = [
     module: /\/packages\/pptx-artboard\/src\/preset-player\.ts$/,
     why: "what plays PowerPoint's own animation presets in a show, which plays the nearest without it",
   },
+  laterSounds,
   officeLastSteps,
   fontEmbedding,
   colorField,
@@ -550,6 +560,7 @@ export const audioOnUse: AfterOpenRule[] = [
       /\/(?:apps\/audio\/src\/SoundPicker\.svelte|packages\/music-core\/src\/sfx\/index\.ts)$/,
     why: 'the sound effects picker and the renderer of the sounds it inserts, so a first offline insert finds them',
   },
+  laterSounds,
   {
     module: /\/(?:apps\/audio\/src\/score|packages\/music-library\/src\/preview\.svelte)\.ts$/,
     why: 'a score track (audio.md, Score tracks): its reader and the player whose Worker renders it, so a project with a song opens offline',

@@ -86,7 +86,7 @@ export function phoneAddresses(
  * The port it asks for first, so that a firewall can be told one; below the ports systems give
  * to outgoing connections.
  */
-export const PHONE_PORT = 28_417
+const PHONE_PORT = 28_417
 
 const TRIES = 10
 const TRIES_MS = 60_000

@@ -10,7 +10,7 @@ import type { AnnotateState } from '@gladoffice/annotate/state';
 import { recordUncaughtError } from '@gladoffice/platform/error-report';
 
 export type AnnotateContext = Pick<EditorContext, 'agentHost' | 'agentSessionId' | 'onAnnotate'>;
-export interface AnnotateParts {
+interface AnnotateParts {
   readonly state: AnnotateState;
   readonly t: AnnotateHost['t'];
   /** hands a set to the in-app AI */

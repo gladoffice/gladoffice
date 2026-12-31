@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Inserisci voce da testo",
-      "text": "**Modifica › Inserisci voce…** trasforma il testo digitato in una clip vocale nella posizione del cursore con il modello vocale integrato Kokoro. Scegli una delle 12 voci, 8 in cinese e 4 in inglese (di cui una britannica), e una velocità da 0,5× a 2×. Premi **Anteprima** per ascoltare la prima frase, poi **Inserisci**. Le parole inglesi in un testo cinese vengono pronunciate in inglese."
+      "text": "**Modifica › Inserisci voce…** trasforma il testo digitato in una clip vocale nella posizione del cursore con il modello vocale integrato Kokoro. Scegli una delle 12 voci, 8 in cinese e 4 in inglese (di cui una britannica), e una velocità da 0,5× a 2×. Premi **Anteprima** per ascoltare la prima frase, poi **Inserisci**. Le parole inglesi in un testo cinese vengono pronunciate in inglese. La **Voce robotica**, ultima nell’elenco, parla entrambe le lingue come una macchina e non richiede alcun download."
     },
     {
       "glyph": "volume-2",
@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Tracce e ducking",
-      "text": "Aggiungi tracce, importa audio in una traccia e imposta volume, muto e solo per ciascuna. Il ducking abbassa le altre tracce mentre suona una traccia vocale, con quantità, attacco e rilascio regolabili."
+      "text": "Aggiungi tracce, importa audio in una traccia e imposta volume, muto e solo per ciascuna. Il ducking abbassa le altre tracce mentre suona una traccia vocale, con quantità, attacco e rilascio regolabili. **Volume e pan nel tempo** apre sotto una traccia una corsia in cui disegni entrambi come curve."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Effetti sonori integrati",
-      "text": "Il pulsante **Effetti sonori** elenca 101 suoni integrati con la relativa durata. Riproduci un suono per ascoltarlo oppure selezionalo per inserirlo come clip al cursore: l’inserimento si annulla in un passaggio. **Libreria di effetti sonori…** apre la libreria completa, con otto categorie e una funzione di ricerca."
+      "text": "Il pulsante **Effetti sonori** elenca 22 suoni integrati di uso comune con la relativa durata. Riproduci un suono per ascoltarlo oppure selezionalo per inserirlo come clip al cursore: l’inserimento si annulla in un passaggio. **Libreria di suoni…** apre la libreria completa, divisa in categorie e con una funzione di ricerca. Un file `.gladsound` contiene un suono sotto forma di ricetta; il pannello **Livelli sonori** modifica tono, rumore e altezza di ogni livello."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Converti tra formati",
       "text": "Apri un file e scegli File › Salva con nome per scriverlo in WAV, FLAC, MP3, M4A o Ogg Opus. Salva con nome crea una copia. La scheda resta associata al file e al formato originali: la volta successiva, Salva scriverà ancora nel formato originale senza perdita di qualità anziché sostituirlo con la copia."
+    },
+    {
+      "glyph": "captions",
+      "title": "Trascrivi il parlato in etichette",
+      "text": "**Modifica › Trascrivi parlato…** scrive ciò che viene detto nella selezione, o nell’intero audio fino a un’ora, come etichette ai rispettivi tempi, in un solo passaggio annullabile. Il modello di riconoscimento vocale funziona sul tuo dispositivo e si scarica una sola volta; Standard è più piccolo, Migliore riconosce di più."
+    },
+    {
+      "glyph": "music",
+      "title": "Un brano come traccia",
+      "text": "Importa un brano `.gladmusic` e viene riprodotto accanto alle tue registrazioni. Fai doppio clic per modificarne le note nell’[app Musica](apps/music); con Salva, il brano viene di nuovo generato qui. Un progetto `.gladaudio` conserva il brano, le registrazioni e tutte le tracce."
     }
   ],
   "sections": [
@@ -115,7 +125,7 @@
       "paragraphs": [
         "L'app Audio apre i file con il decodificatore del browser, tranne WAV, che legge direttamente. Un file che il browser non può decodificare mostra il messaggio \"Questo browser non riesce a decodificare\" con il nome del file.",
         "Tutti i browser attuali possono salvare WAV, FLAC, MP3 e M4A: se il browser non ha un encoder AAC, come Firefox, l'app usa quello incluso in GladOffice. Ogg Opus richiede il codificatore audio WebCodecs del browser; dove manca, Ogg Opus non compare in Salva con nome.",
-        "Inserisci voce usa WebAssembly e funziona in tutti i browser attuali. Al primo utilizzo scarica dal sito di GladOffice il modello vocale (42 MB), i dati di pronuncia per cinese e inglese e una voce. La finestra mostra le dimensioni prima di iniziare. Ogni altra voce, circa 0,5 MB, viene scaricata quando la scegli per la prima volta. I file rimangono nel browser e funzionano anche senza connessione."
+        "Inserisci voce usa WebAssembly e funziona in tutti i browser attuali. Al primo utilizzo scarica dal sito di GladOffice il modello vocale (42 MB), i dati di pronuncia per cinese e inglese e una voce. La finestra mostra le dimensioni prima di iniziare. Ogni altra voce, circa 0,5 MB, viene scaricata quando la scegli per la prima volta. I file rimangono nel browser e funzionano anche senza connessione. La **Voce robotica** non ne ha bisogno, quindi puoi usarla se il download non riesce."
       ]
     }
   ],

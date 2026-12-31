@@ -452,6 +452,8 @@ export default {
   preset_sub808: 'Саб-бас 808',
   preset_fmBass: 'FM-бас',
   preset_choir: 'Хор',
+  preset_singer: 'Роботизированный вокал',
+  preset_singerHigh: 'Роботизированный вокал, высокий',
   preset_clap: 'Хлопок',
   preset_shaker: 'Шейкер',
   preset_tambourine: 'Тамбурин',

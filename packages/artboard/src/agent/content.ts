@@ -76,10 +76,10 @@ const CONTENT_SLIDE_SCHEMA = {
     role: {
       enum: [...PAGE_ROLES],
       description:
-        'of the document’s kind: slide (title, stats…), website page (home, contact…) or app screen (list, detail…); none for a design; leave it out to let GladOffice decide',
+        'of the document’s kind: slide (title, stats…), website page (home, contact…) or app screen (list, detail…); none for a design; left out, GladOffice decides',
     },
     brand: { ...str, description: 'website or app: the name in the header' },
-    nav: { type: 'array', items: str, description: 'website: navigation link labels' },
+    nav: { type: 'array', items: str, description: 'website: link labels' },
     eyebrow: { ...str, description: 'a short kicker above the title' },
     title: str,
     subtitle: str,
@@ -96,8 +96,8 @@ const CONTENT_SLIDE_SCHEMA = {
     },
     price: str,
     quote: str,
-    attribution: { ...str, description: 'who said the quote' },
-    contact: { ...str, description: 'an address, e-mail, phone or web address' },
+    attribution: { ...str, description: 'who said it' },
+    contact: { ...str, description: 'address, e-mail, phone or web address' },
     footer: str,
     stats: {
       type: 'array',
@@ -125,9 +125,9 @@ const CONTENT_SLIDE_SCHEMA = {
 export const WRITE_CONTENT_INPUT = {
   type: 'object',
   properties: {
-    pages: { type: 'array', items: CONTENT_SLIDE_SCHEMA, description: 'the pages, in order' },
+    pages: { type: 'array', items: CONTENT_SLIDE_SCHEMA },
     template: { type: 'string' },
-    topic: { type: 'string', description: 'what it is about, to pick a template' },
+    topic: str,
   },
   required: ['pages'],
 } as const

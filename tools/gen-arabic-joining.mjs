@@ -33,7 +33,8 @@ const hex = (cp) => `\\u{${cp.toString(16).toUpperCase()}}`
 const classOf = (cps) => {
   const ranges = []
   for (const cp of cps) {
-    if (ranges.at(-1)?.[1] === cp - 1) ranges.at(-1)[1] = cp
+    const last = ranges.at(-1)
+    if (last?.[1] === cp - 1) last[1] = cp
     else ranges.push([cp, cp])
   }
   return ranges

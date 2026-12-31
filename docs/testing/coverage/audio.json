@@ -1517,6 +1517,8 @@
       "defined": "packages/tts-ui/src/SpeechDialog.svelte",
       "tests": [
         "packages/tts-ui/tests/dialog.test.ts › generating downloads first with a progress bar, then resolves the speech",
+        "packages/tts-ui/tests/dialog.test.ts › with Robot voice there is no download notice and Generate works at once",
+        "packages/tts-ui/tests/dialog.test.ts › Robot voice can be chosen after a failed download and without a connection",
         "apps/audio/tests/speech.test.ts › insert speech puts the speech in at the cursor as one undo step",
         "e2e/web/tts-insert-speech.spec.ts › insert speech adds speech at the cursor"
       ],

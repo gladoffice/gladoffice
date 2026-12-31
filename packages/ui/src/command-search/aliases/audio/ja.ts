@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': '無音にする, 選択範囲をミュート, 無音化',
   'toolbar.addLabel': 'マーカーを追加, ラベルを付ける, キューポイント',
   'toolbar.exportLabels': 'マーカーを書き出す, ラベルの書き出し, キューシート',
+  'edit.transcribe': '音声をテキストに変換, テープ起こし, 字幕作成',
   'insert.speech': '読み上げ音声を挿入, テキスト読み上げ, 音声合成, ナレーション, TTS',
   'toolbar.record': '録音, マイク, 音声を録る',
   'toolbar.addTrack': 'トラックを追加, 新規トラック, マルチトラック',

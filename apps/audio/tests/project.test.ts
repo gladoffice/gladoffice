@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { AudioDoc, keepSourceMedia, readWav, writeWav } from '@gladoffice/audio-core'
 import { decodeProject, projectBytes, readProject } from '@gladoffice/audio-core/project'
+import { GLADAUDIO_MINOR } from '@gladoffice/audio-core/project-fields'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import type { OfficeFile, SaveFormat } from '@gladoffice/platform'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
@@ -149,7 +150,7 @@ describe('the audio project file', () => {
   function newerMinor(project: Uint8Array): Uint8Array {
     const entries = unzipSync(project)
     const json = JSON.parse(strFromU8(entries['project.json']!))
-    json.minor = 4
+    json.minor = GLADAUDIO_MINOR + 1
     json.tempo = 120
     return zipSync({
       mimetype: [entries.mimetype!, { level: 0 }],
@@ -202,7 +203,7 @@ describe('the audio project file', () => {
     expect(onImportReport).toHaveBeenCalledWith({
       compat: [],
       items: [],
-      newer: { schema: 1, minor: 4 },
+      newer: { schema: 1, minor: GLADAUDIO_MINOR + 1 },
     })
     // no edit takes (the agent's ops go through the same document: audio-core's tests)
     click('toolbar.addTrack')
@@ -398,7 +399,7 @@ describe('a project too long to mix in memory', () => {
 async function newerBytes(bytes: Uint8Array): Promise<Uint8Array> {
   const entries = unzipSync(bytes)
   const json = JSON.parse(strFromU8(entries['project.json']!))
-  json.minor = 4
+  json.minor = GLADAUDIO_MINOR + 1
   return zipSync({
     mimetype: [entries.mimetype!, { level: 0 }],
     ...Object.fromEntries(

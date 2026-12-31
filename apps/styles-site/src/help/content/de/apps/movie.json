@@ -47,7 +47,7 @@
     {
       "glyph": "captions",
       "title": "Untertitel",
-      "text": "Fügen Sie Untertitel auf einer eigenen Spur ein oder importieren Sie eine `.srt`- oder `.vtt`-Datei. Beide Formate stehen auch für den Export bereit. **Untertitelstil…** legt Schrift, Größe und Farben fest. **Gesprochene Wörter** und **Kommende Wörter** heben den Text Wort für Wort hervor. Die Untertitel werden ins exportierte Video eingebrannt. **Untertiteldatei (.srt)** speichert daneben zusätzlich eine `.srt`-Datei."
+      "text": "Fügen Sie Untertitel auf einer eigenen Spur ein oder importieren Sie eine `.srt`- oder `.vtt`-Datei. Beide Formate stehen auch für den Export bereit. **Sprache transkribieren…** im Menü der Spur schreibt sie aus dem im Video Gesagten, bis zu einer Stunde, mit einem Sprachmodell, das auf Ihrem Gerät läuft und einmal heruntergeladen wird. **Untertitelstil…** legt Schrift, Größe und Farben fest. **Bereits gesprochene Wörter** und **Noch nicht gesprochene Wörter** heben den Text Wort für Wort hervor. Die Untertitel werden ins exportierte Video eingebrannt. **Untertiteldatei (.srt)** speichert daneben zusätzlich eine `.srt`-Datei, so benannt, dass ein Player die Untertitel nicht doppelt zeigt."
     },
     {
       "glyph": "scissors",
@@ -62,12 +62,27 @@
     {
       "glyph": "layout-template",
       "title": "Vorlagen mit Ton",
-      "text": "Beginnen Sie mit einer Video-Vorlage im Querformat, für Mobilgeräte oder für Storys. Ihre Musik, Soundeffekte und Untertitel werden übernommen."
+      "text": "Beginnen Sie mit einer Video-Vorlage im Querformat, für Mobilgeräte oder für Storys. Ihre Musik, Soundeffekte und Untertitel werden übernommen. Auch eine Präsentationsvorlage geht: Jede Folie wird zu einer Szene, mit zeitlich abgestimmten Animationen."
+    },
+    {
+      "glyph": "music",
+      "title": "Fotos im Takt der Musik",
+      "text": "**Fotos und Musik zu Video…** im Bereich „Uploads“ macht aus bis zu 200 Fotos Szenen und wechselt sie im Takt der Musik. Wählen Sie ein Stück aus der Bibliothek oder Ihre eigene Datei; ein Video, das schon Musik hat, wird auf diese geschnitten. Jede Szene erhält eine langsame Kamerafahrt, und alles lässt sich bearbeiten. Bei Ihrer eigenen Datei wird der Takt auf Ihrem Gerät gefunden, ohne KI. Ist in den ersten 45 Sekunden keiner zu hören, wechseln die Fotos in gleichen Abständen, und eine Meldung sagt das."
     },
     {
       "glyph": "file-code",
       "title": "HTML-Kompositionen für Entwickler",
       "text": "Exportieren Sie eine HyperFrames-Komposition (HTML) oder ein lauffähiges Remotion-Projekt, um das Video als Code weiterzubearbeiten."
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Den Bildschirm aufnehmen",
+      "text": "Elemente › Video und Audio › **Bildschirmaufnahme** nimmt einen Bildschirm, ein Fenster oder einen Tab bis zu 10 Minuten lang als eigene Szene auf, auf Wunsch mit Mikrofon und Kamera. **Dorthin zoomen, wo etwas passiert** setzt Zooms auf die bewegten Stellen, die Sie auf der Zeitleiste verschieben oder löschen können."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Diagrammfilme aus einer Tabelle",
+      "text": "Ein Balkenrennen, wachsende Säulen, eine gezeichnete Linie oder ein Ring kommt aus der [App Tabelle](apps/sheet): Wählen Sie dort die Tabelle aus und dann Einfügen › Diagramme › **Diagrammvideo**. Der Film öffnet sich hier mit Titelvorspann und Schlussbild, alles bearbeitbar."
     }
   ],
   "sections": [
@@ -106,7 +121,7 @@
     },
     {
       "q": "Was lädt die Funktion für Sprechertext herunter und welche Sprachen spricht sie?",
-      "a": "Sie spricht Chinesisch und Englisch. Englische Wörter in chinesischen Skripten werden englisch ausgesprochen. Bei der ersten Nutzung zeigt der Dialog einen Download von etwa 60 MB für das Sprachmodell und die Aussprachedaten von der GladOffice-Website an. Die Dateien bleiben für später im Browser; jede weitere Stimme benötigt etwa 0,5 MB. Alles läuft auf Ihrem Gerät, ohne KI-Assistenten oder Anbieterschlüssel."
+      "a": "Sie spricht Chinesisch und Englisch. Englische Wörter in chinesischen Skripten werden englisch ausgesprochen. Bei der ersten Nutzung zeigt der Dialog einen Download von etwa 60 MB für das Sprachmodell und die Aussprachedaten von der GladOffice-Website an. Die Dateien bleiben für später im Browser; jede weitere Stimme benötigt etwa 0,5 MB. Die **Roboterstimme**, zuletzt in der Liste, klingt wie eine Maschine und braucht keinen Download. Alles läuft auf Ihrem Gerät, ohne KI-Assistenten oder Anbieterschlüssel."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

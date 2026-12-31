@@ -997,6 +997,17 @@ describe('artboard agent surface', () => {
     expect((byId('title') as TextElement).text).toBe('Hello {{Name}}')
   })
 
+  it('sound_search gives the ids a slide or a clip plays', async () => {
+    const run = await open(deck()).begin('sounds')
+    const found = await run.call('sound_search', { query: 'applause' })
+    expect(found.ok && found.value.output).toMatch(/^applause: Applause, people, /)
+    const wrong = await run.call('design_apply', {
+      ops: [{ op: 'setTransition', page: 0, effect: 'fade', sound: 'aplause' }],
+    })
+    expect(wrong.ok && wrong.value.output).toMatch(/did you mean \\?"applause/)
+    await run.end()
+  })
+
   it('slides surface adds a slide from a layout and writes notes', async () => {
     const { begin, undo } = open(deck())
     const run = await begin('slides')
@@ -1056,6 +1067,7 @@ describe('artboard agent surface', () => {
       'measure_text',
       'render',
       'svg_asset_search',
+      'sound_search',
     ])
     expect(context.document).toContain('Slide Master view is open')
     await agent.inspect({})

@@ -72,6 +72,11 @@
       "glyph": "globe",
       "title": "Vidéos, cartes et publications intégrées",
       "text": "Collez le code d’intégration d’une vidéo, carte ou publication. Le contenu ne se charge depuis son site que lorsque vous appuyez sur Aperçu, et dans le site exporté."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistant IA",
+      "text": "Avec votre propre fournisseur d’IA connecté, l’assistant peut créer et modifier des pages, et **Annoter pour l’IA** vous permet de dessiner sur une page pour montrer ce que vous voulez dire. **Générer une image…** demande une image à OpenAI, Google Gemini ou OpenRouter, à vos frais chez ce fournisseur."
     }
   ],
   "sections": [
@@ -81,7 +86,8 @@
         "Le dossier du site est un ZIP avec `index.html`, les autres pages, les CSS et JavaScript partagés, les variables de design, ainsi que les images et les polices qu’il peut inclure. Les liens entre fichiers sont relatifs : le site fonctionne après extraction. Un README décrit les pages pour un développeur ou un agent IA.",
         "Le fichier HTML unique contient les styles, les scripts, les images et les polices qu’il peut incorporer. Certaines polices devront peut-être être installées. Chaque page devient une section, et les liens entre pages deviennent des liens internes au fichier.",
         "L’option **Projet Astro** (sous Pour les développeurs) exporte le même site sous forme de projet Astro : un fichier `.astro` par page, un fichier JSON par page pour en modifier les textes, le CSS dans `src/styles/` et les images, polices et scripts dans `public/`. Exécutez `npm install` puis `npm run dev` pour travailler sur le projet, et `npm run build` pour générer un site statique.",
-        "Une page exportée est dimensionnée par CSS dès le premier affichage : elle ne saute pas à l’exécution d’un script. Les pages en mise en page automatique se réorganisent ; les autres s’adaptent à la fenêtre par mise à l’échelle. Cochez **Disposition exacte** pour une exportation pixel pour pixel."
+        "Une page exportée est dimensionnée par CSS dès le premier affichage : elle ne saute pas à l’exécution d’un script. Les pages en mise en page automatique se réorganisent ; les autres s’adaptent à la fenêtre par mise à l’échelle. Cochez **Disposition exacte** pour une exportation pixel pour pixel.",
+        "Une image avec **Photo animée** bouge sur le site exporté. Les visiteurs dont l’appareil demande moins d’animations voient la photo. C’est aussi le cas quand vous ouvrez les pages du dossier du site directement depuis votre disque\u00a0; sur un serveur web, et dans le fichier HTML unique, l’image bouge."
       ]
     }
   ],

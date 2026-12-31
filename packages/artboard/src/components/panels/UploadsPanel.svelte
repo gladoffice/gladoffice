@@ -578,11 +578,6 @@
     margin-top: 0.5rem;
   }
 
-  .wide-button:disabled {
-    cursor: default;
-    opacity: 0.5;
-  }
-
   @media (hover: hover) {
     .wide-button:not(:disabled):hover {
       background-color: var(--color-ink-50);

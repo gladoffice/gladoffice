@@ -17,6 +17,9 @@
         },
         {
           "text": "Daftar font menampilkan font umum di perangkat Anda tanpa meminta izin. Di Chrome dan Edge, tombol **Tampilkan semua font di perangkat ini** dalam daftar font meminta izin satu kali untuk mengakses semua font yang terpasang."
+        },
+        {
+          "text": "Saat Anda mengekspor berkas seperti itu sebagai PDF, gambar, atau halaman web, GladOffice menyebutkan font yang akan diganti dan bertanya sebelum melanjutkan. Pertanyaan ini muncul sekali untuk setiap dokumen yang terbuka. Berkas Word, Excel, dan PowerPoint mempertahankan nama font, sehingga saat menyimpannya tidak ditanyakan apa pun."
         }
       ]
     },

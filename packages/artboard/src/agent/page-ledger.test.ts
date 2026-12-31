@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the pages of a design use (docs/spec/agent-editors.md, What the pages use).
 import { describe, expect, it } from 'vitest'
+import { createMedia } from '../media/media'
 import type { CanvasElement, DocKind } from '../types'
 import { createDocument, createImage, createShape, createText } from '../utils/factory'
 import { describeDesign } from './design-ops'
@@ -47,6 +48,24 @@ describe('what the pages use', () => {
       '1: title top left, 3 in a row | light, Anton | still',
     ])
     expect(used!.repeats).toBeUndefined()
+  })
+
+  it('a video is a picture of its page, a sound is not', () => {
+    const media = (kind: 'video' | 'audio') =>
+      createMedia({
+        kind,
+        src: '',
+        mimeType: `${kind}/mp4`,
+        x: 1000,
+        y: 0,
+        width: 920,
+        height: 1080,
+      })
+    const page = (kind: 'video' | 'audio') => ({ elements: [title(100, 100), media(kind)] })
+    expect(describeDesign(deck('deck', page('video'), page('audio'))).used!.pages).toEqual([
+      '0: title top left, picture right | light, Anton | still',
+      '1: title top left | light, Anton | still',
+    ])
   })
 
   it('neighbours with one layout are named', () => {

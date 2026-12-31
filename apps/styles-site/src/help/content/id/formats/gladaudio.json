@@ -1,0 +1,47 @@
+{
+  "title": "Berkas GLADAUDIO: format proyek suara GladOffice | GladOffice",
+  "description": "Berkas .gladaudio adalah proyek suara dengan trek, klip, label, dan rekaman asli. Lihat isinya, buka di browser, lalu simpan campurannya sebagai WAV atau MP3.",
+  "h1": "GLADAUDIO",
+  "name": "Proyek audio GladOffice",
+  "lead": "GLADAUDIO menyimpan proyek suara agar bisa Anda lanjutkan: trek, klip di atasnya, label, dan setiap suara yang diputar klip.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.gladaudio`, berkas ZIP atau folder dengan berkas yang sama"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Satu berkas JSON berisi proyek dan folder `media` berisi suara"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Isinya",
+      "paragraphs": [
+        "Klip adalah potongan suara: berkas yang mana, mulai dari mana, berapa lama, dan letaknya di lini masa. Memotong, memindahkan, dan memudarkan hanya mengubah angka-angka ini, sehingga rekaman tidak pernah dikodekan ulang dan tetap sama dengan berkas yang Anda impor.",
+        "Proyek juga bisa memuat lagu sebagai `.gladmusic` dan suara sintetis sebagai `.gladsound`, yang dirender saat proyek dibuka, serta kurva volume dan pan sebuah trek."
+      ]
+    },
+    {
+      "h2": "Yang perlu diketahui sebelum membagikannya",
+      "paragraphs": [
+        "Proyek memuat setiap suaranya secara utuh, termasuk bagian yang sudah Anda potong. Untuk menyerahkan hanya yang terdengar, simpan campurannya sebagai WAV, FLAC, MP3, M4A, atau Ogg Opus."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Membuka dan menyimpan proyek sebagai berkas atau folder, dan menulis campurannya dalam format suara yang lazim."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

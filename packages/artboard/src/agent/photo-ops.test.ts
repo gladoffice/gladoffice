@@ -59,7 +59,9 @@ it('addPhotos says when the photos follow no beat', () => {
   const result = apply('video', { file: 'walk.wav' })
   if ('failure' in result) throw new Error(result.failure.error)
   expect(result.records[0]!.bpm).toBeUndefined()
-  expect(result.records[0]!.warnings).toEqual([expect.stringContaining('no steady beat')])
+  expect(result.records[0]!.warnings).toEqual([
+    expect.stringContaining('no music with a steady beat'),
+  ])
 })
 
 const withMusic = (bpm?: number): ArtboardDocument => ({

@@ -2402,6 +2402,15 @@
       "status": "covered"
     },
     {
+      "id": "tool.sound_search",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface.test.ts › sound_search gives the ids a slide or a clip plays"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "tool.set_slide_notes",
       "surface": "ai-tool",
       "defined": "packages/artboard/src/agent/surface.ts",

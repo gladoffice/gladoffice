@@ -1,0 +1,58 @@
+{
+  "title": "Berkas LRC: lirik tersinkron dan cara mengedit | GladOffice",
+  "description": "Berkas .lrc memuat lirik lagu dengan waktu tiap baris. Lihat isinya, perbaiki baris dan waktunya di browser, dan ubah LRC ke SRT atau VTT.",
+  "h1": "LRC",
+  "name": "Lirik tersinkron LRC",
+  "lead": "Berkas LRC adalah berkas teks berisi lirik lagu dan saat tiap baris dinyanyikan. Pemutar musik menampilkan barisnya seiring lagu diputar.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.lrc`"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks polos, waktu dalam kurung siku sebelum tiap baris"
+    },
+    {
+      "label": "Satuan waktu",
+      "value": "Seperseratus detik"
+    },
+    {
+      "label": "Standar",
+      "value": "Tidak ada; pemutar mengikuti konvensi yang sama"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Isinya",
+      "paragraphs": [
+        "Satu baris berbunyi `[01:23.45]Words of the song`. Beberapa waktu sebelum satu baris mengulang baris itu, seperti untuk refrein. Tag seperti `[ti:]`, `[ar:]`, dan `[al:]` menyebut judul, artis, dan album, dan `[offset:]` menggeser semua waktu sekaligus.",
+        "LRC punya waktu mulai untuk tiap baris tetapi tidak punya waktu selesai: satu baris bertahan sampai baris berikutnya mulai, atau sampai ada waktu tanpa kata."
+      ]
+    },
+    {
+      "h2": "Yang dilakukan aplikasi Subtitel dengan LRC",
+      "list": [
+        {
+          "text": "Menampilkan tiap baris sebagai entri dengan waktu mulai dan selesai. Baris terakhir mendapat lima detik sampai Anda menetapkan akhirnya."
+        },
+        {
+          "text": "Mempertahankan baris dengan beberapa waktu sebagai satu baris dalam berkas selama Anda tidak mengedit salah satu entrinya."
+        },
+        {
+          "text": "Menautkan lagunya, sehingga Anda bisa menetapkan awal tiap baris dengan tombol `[` saat lagu diputar."
+        },
+        {
+          "text": "Memperingatkan jika sesuatu yang Anda tambahkan tidak muat dalam LRC, seperti pemisah baris di dalam entri atau dua baris yang tumpang tindih."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Mengedit baris dan waktunya, lalu menyimpannya sebagai LRC atau sebagai subtitel untuk video."
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

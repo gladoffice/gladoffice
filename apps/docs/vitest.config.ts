@@ -84,6 +84,7 @@ export default defineConfig({
           '../../packages/ooxml-repair/src/shared-strings.ts',
         ),
         '@gladoffice/ooxml-repair/main-part': local('../../packages/ooxml-repair/src/main-part.ts'),
+        '@gladoffice/ooxml-repair/alt-text': local('../../packages/ooxml-repair/src/alt-text.ts'),
         '@gladoffice/ooxml-repair/xml': local('../../packages/ooxml-repair/src/xml.ts'),
         '@gladoffice/ooxml-repair/picture': local(
           '../../packages/ooxml-repair/src/hidden-data/picture.ts',

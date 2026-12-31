@@ -34,6 +34,9 @@
     },
     {
       "text": "Tytuł, autorzy i język we właściwościach PDF."
+    },
+    {
+      "text": "Spis treści jako zakładki PDF i linki, które można klikać."
     }
   ],
   "changes": [

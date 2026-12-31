@@ -1,0 +1,44 @@
+{
+  "title": "GLADAUDIO-Datei: das Audioprojektformat von GladOffice | GladOffice",
+  "description": ".gladaudio ist ein Audioprojekt mit Spuren, Clips, Marken und den Originalaufnahmen. Im Browser ansehen, öffnen und den Mix als WAV oder MP3 speichern.",
+  "h1": "GLADAUDIO",
+  "name": "GladOffice-Audioprojekt",
+  "lead": "GLADAUDIO bewahrt ein Audioprojekt, damit Sie daran weiterarbeiten können: die Spuren, die Clips darauf, die Marken und jeden Klang, den die Clips abspielen.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.gladaudio`, eine ZIP-Datei oder ein Ordner mit denselben Dateien"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    { "label": "Entwickelt von", "value": "GladOffice" },
+    {
+      "label": "Dateiart",
+      "value": "Eine JSON-Datei mit dem Projekt und ein Ordner `media` mit den Klängen"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was darin steckt",
+      "paragraphs": [
+        "Ein Clip ist ein Stück eines Klangs: welche Datei, ab wo, wie lang und wo er auf der Zeitleiste steht. Schneiden, Verschieben und Blenden ändern diese Zahlen, eine Aufnahme wird also nie neu codiert und bleibt die Datei, die Sie importiert haben.",
+        "Ein Projekt kann außerdem Lieder als `.gladmusic` und synthetische Klänge als `.gladsound` enthalten, die beim Öffnen gerendert werden, sowie Kurven für Lautstärke und Pan einer Spur."
+      ]
+    },
+    {
+      "h2": "Was Sie vor dem Weitergeben wissen sollten",
+      "paragraphs": [
+        "Das Projekt enthält jeden seiner Klänge vollständig, auch die herausgeschnittenen Teile. Um nur das Hörbare weiterzugeben, speichern Sie den Mix als WAV, FLAC, MP3, M4A oder Ogg Opus."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Öffnet und speichert das Projekt als Datei oder Ordner und schreibt den Mix in den üblichen Audioformaten."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

@@ -65,7 +65,7 @@
     {
       "glyph": "message-square-text",
       "title": "Insert speech from text",
-      "text": "**Edit › Insert speech…** turns typed text into a voice clip at the cursor, with a built-in speech model (Kokoro). Pick one of 12 voices, 8 Chinese and 4 English (one of them British), and a speed from 0.5× to 2×, press **Preview** to hear the first sentence, then **Insert**. English words inside Chinese text are read the English way.",
+      "text": "**Edit › Insert speech…** turns typed text into a voice clip at the cursor, with a built-in speech model (Kokoro). Pick one of 12 voices, 8 Chinese and 4 English (one of them British), and a speed from 0.5× to 2×, press **Preview** to hear the first sentence, then **Insert**. English words inside Chinese text are read the English way. **Robot voice**, last in the list, speaks both languages like a machine and needs no download.",
       "src": [
         "docs/spec/tts.md › 1. Decisions (Voices)",
         "docs/spec/tts.md › 8 (Audio editor)",
@@ -140,11 +140,11 @@
     {
       "glyph": "sparkles",
       "title": "Built-in sound effects",
-      "text": "The **Sound effects** button lists 101 built-in sounds with their lengths. Play one to hear it, or choose it to put it in as a clip at the cursor, in one undo step. **Sound library…** opens the whole library, sorted into eight categories, with search. A `.gladsound` file holds a sound as a recipe; its **Sound layers** panel changes the tone, noise and pitch of each layer.",
+      "text": "The **Sound effects** button lists 22 common built-in sounds with their lengths. Play one to hear it, or choose it to put it in as a clip at the cursor, in one undo step. **Sound library…** opens the whole library, sorted into categories, with search. A `.gladsound` file holds a sound as a recipe; its **Sound layers** panel changes the tone, noise and pitch of each layer.",
       "src": [
         "docs/spec/audio.md › Editor › Sound effects",
         "docs/spec/sound-effects.md › Audio editor",
-        "packages/music-core/src/sfx/ids.ts (22 + 79 SFX1)",
+        "packages/music-core/src/sfx/ids.ts (COMMON_SFX)",
         "apps/audio/src/locales/en.ts soundEffects soundLibrary",
         "apps/audio/src/sound-library/locales/en.ts",
         "docs/spec/sound-effects.md › .gladsound documents"
@@ -244,7 +244,7 @@
       "paragraphs": [
         "The Audio app opens a file with your browser's own decoder, except WAV, which it reads itself. A file the browser cannot decode shows the message \"This browser cannot decode\" with the file name.",
         "Every current browser can save WAV, FLAC, MP3 and M4A: where the browser has no AAC encoder, as in Firefox, the app uses the one that comes with GladOffice. Ogg Opus needs the browser's WebCodecs audio encoder; where that is missing, Ogg Opus is left out of the Save As list.",
-        "Insert speech runs on WebAssembly, so it works in every current browser. The first time, it downloads the speech model (42 MB), its Chinese and English pronunciation data and one voice from GladOffice's own site, and the dialog shows the size before it starts. Each other voice, about 0.5 MB, comes the first time you pick it. The files are then kept in the browser and work without a connection."
+        "Insert speech runs on WebAssembly, so it works in every current browser. The first time, it downloads the speech model (42 MB), its Chinese and English pronunciation data and one voice from GladOffice's own site, and the dialog shows the size before it starts. Each other voice, about 0.5 MB, comes the first time you pick it. The files are then kept in the browser and work without a connection. Robot voice needs none of them, so you can use it when the download fails."
       ],
       "src": [
         "apps/audio/src/decode.ts decodeAudio",

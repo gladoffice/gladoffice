@@ -37,6 +37,7 @@ export default {
   'home.shading': 'nền đoạn văn, màu nền đoạn, tô nền đoạn',
   'home.borders': 'viền đoạn văn, đóng khung đoạn, đường bao đoạn',
   'home.styles-pane': 'ngăn kiểu, danh sách kiểu, kiểu tiêu đề',
+  'home.dictate': 'nhập bằng giọng nói, giọng nói thành văn bản, micrô',
   'home.find': 'tìm, tìm chữ, tìm trong văn bản',
   'home.replace': 'tìm và thay thế, đổi từ, thay chữ, thay tất cả',
   'home.select-all': 'chọn tất cả, chọn toàn bộ nội dung',

@@ -6,7 +6,7 @@
  * l or m and ᵻ in the -ed and -es endings. Our own mapping, written after misaki's
  * conventions (Apache-2.0).
  */
-import { isVowel } from './inflect'
+import { isVowel } from '@gladoffice/music-core/arpabet'
 
 const VOWEL: Record<string, [string, string]> = {
   // [stressed, unstressed]

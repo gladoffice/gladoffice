@@ -1,0 +1,63 @@
+{
+  "title": "Berkas MSCZ: buka partitur MuseScore tanpa MuseScore | GladOffice",
+  "description": "Berkas .mscz adalah partitur yang disimpan MuseScore. Lihat isinya, buka di browser, putar dan edit notnya, lalu ubah ke MusicXML, MIDI, PDF, atau MP3.",
+  "h1": "MSCZ",
+  "name": "Partitur MuseScore",
+  "lead": "MSCZ adalah format berkas program notasi MuseScore. Isinya partitur tertulis beserta tata letaknya, dimampatkan dalam satu berkas.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.mscz`; partitur tak terkompresi di dalamnya adalah `.mscx`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "MuseScore"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Arsip ZIP berisi partitur dalam XML"
+    },
+    {
+      "label": "Dibaca GladOffice",
+      "value": "Berkas MuseScore 3 dan 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Isinya",
+      "paragraphs": [
+        "Arsip ini memuat partitur sebagai berkas `.mscx` dalam XML, dengan gaya halaman, dan sering kali gambar pratinjau kecil. Partitur mencantumkan bagian instrumen, paranada, dan birama, serta not tiap suara untuk setiap birama."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membacanya",
+      "list": [
+        {
+          "text": "Not, suara, tuplet, garis ikat, slur, not hias, ornamen, dinamika, garis pedal dan oktaf, tanda tempo, simbol akor, lirik, pengulangan, akhiran, dan lompatan ikut terbawa."
+        },
+        {
+          "text": "Tata letak halaman tidak: aplikasi menata ulang partitur. Garis glissando dan teks dalam bingkai, selain judul dan penulis, tidak disertakan dan disebutkan di **Laporan konversi**."
+        },
+        {
+          "text": "Yang disembunyikan di halaman tidak disertakan, tetapi tempo atau dinamika tersembunyi tetap berbunyi."
+        },
+        {
+          "text": "Berkas yang lebih lama dari MuseScore 3 ditolak. Buka di MuseScore yang lebih baru, lalu simpan lagi."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Membuka partitur sebagai lagu baru yang bisa diputar dan diedit, serta mengekspor MusicXML, MIDI, ABC, audio, atau partitur PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya menyimpan partitur sebagai MSCZ?",
+      "a": "Tidak. GladOffice hanya membaca berkas MuseScore. Ekspor MusicXML lalu buka di MuseScore."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

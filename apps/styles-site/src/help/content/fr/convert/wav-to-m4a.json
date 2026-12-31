@@ -47,7 +47,7 @@
     {
       "h2": "Quels navigateurs peuvent enregistrer en M4A",
       "paragraphs": [
-        "L’application Audio demande de l’AAC à l’encodeur WebCodecs de votre navigateur et écrit elle-même le conteneur M4A, en plaçant la description de piste avant le son pour que la lecture commence aussitôt. Un navigateur sans encodeur AAC, comme Firefox, utilise celui fourni avec GladOffice : tous les navigateurs actuels peuvent donc enregistrer en M4A."
+        "L’application Audio demande de l’AAC à l’encodeur WebCodecs de votre navigateur et écrit elle-même le conteneur M4A, en plaçant la description de piste avant le son pour que la lecture commence aussitôt. Un navigateur sans encodeur AAC, comme Firefox, utilise celui fourni avec GladOffice\u00a0: tous les navigateurs actuels peuvent donc enregistrer en M4A."
       ]
     }
   ],
