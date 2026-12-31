@@ -412,7 +412,7 @@ export const hexOnUse = /* @__PURE__ */ viewerOnUse('viewer-hex', 'the reader vi
 export const svgLikely: AfterOpenRule[] = [
   {
     module: /\/apps\/svg\/src\/(?:hooks\/handles-kit|model\/shape-handles)\.ts$/,
-    why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section, Properties' Effects, font field and dropdowns",
+    why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section, Properties' Effects, font field and dropdowns, the edits of bones",
   },
   {
     module: /\/apps\/svg\/src\/components\/CanvasStage\/TextEditBox\.svelte$/,
