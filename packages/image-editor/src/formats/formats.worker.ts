@@ -3,8 +3,9 @@
 // a large PSD or AVIF takes seconds, and their libraries never share a chunk with the
 // editors that use the same ones (UTIF.js in Docs). Each format loads on its first request.
 import type { LayerData } from '../codec'
-import { flatten, isAdvanced, type Layer, type Pixels } from '../pixels'
+import { flatten, isAdvanced, resting, type Layer, type Pixels } from '../pixels'
 import { drawnPixels } from './canvas-codec'
+import { packed, rest, unpacked } from '../rest'
 import type { ImageInfo } from '../agent/info'
 import type { OwnParts } from './carry'
 import type { Finish, finish } from './finish'
@@ -124,7 +125,7 @@ export function transfers(reply: FormatReply): ArrayBuffer[] {
   if ('pixels' in reply) add(reply.pixels?.data)
   if ('layers' in reply)
     for (const layer of reply.layers) {
-      add(layer.pixels.data)
+      add((resting.get(layer.pixels)?.pixels ?? layer.pixels).data)
       add(layer.mask?.pixels.data)
     }
   return [...found]
@@ -238,8 +239,15 @@ if (WorkerScope && self instanceof WorkerScope)
   self.onmessage = async (event: MessageEvent<{ id: number; request: FormatRequest }>) => {
     const { id, request } = event.data
     try {
-      const reply = await answer(request)
-      self.postMessage({ id, reply }, { transfer: transfers(reply) })
+      const reply = await answer(
+        'layers' in request ? { ...request, layers: unpacked(request.layers) } : request,
+      )
+      if ('layers' in reply) for (const { pixels } of reply.layers) rest(pixels)
+      const transfer = transfers(reply)
+      self.postMessage(
+        { id, reply: 'layers' in reply ? { ...reply, layers: packed(reply.layers) } : reply },
+        { transfer },
+      )
     } catch (error) {
       self.postMessage({ id, error: String(error) })
     }

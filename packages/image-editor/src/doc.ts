@@ -58,11 +58,9 @@ export const fitScale = (width: number, height: number, limits = LIMITS): number
     Math.sqrt(limits.area / Math.max(width * height, 1)),
   )
 
-/** the buffers of layers' pixels, those outside the canvas too */
+/** what layers' pixels take in the history, those outside the canvas too (`Step.holds`) */
 export const buffersOf = (list: readonly { pixels: Pixels; outside?: Outside | undefined }[]) =>
-  list.flatMap(({ pixels, outside }) =>
-    [pixels, ...(outside ? [outside.pixels] : [])].map((p) => p.data.buffer),
-  )
+  list.flatMap(({ pixels, outside }) => [pixels, ...(outside ? [outside.pixels] : [])])
 
 let nextId = 1
 

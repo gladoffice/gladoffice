@@ -4,6 +4,7 @@
 // Multi-core batch). Pixels come back transferred (docs/spec/image-editor.md, Off the page).
 import { batchLimit } from '@gladoffice/platform/map-limited'
 import { isStaleChunkError } from '@gladoffice/platform/stale-chunk'
+import { packed, unpacked } from '../rest'
 import type { FormatReply, FormatRequest } from './formats.worker'
 
 interface Lane {
@@ -42,7 +43,9 @@ function start(): Lane {
     if (lane.jobs.size === 0 && isStaleChunkError(event.data.error)) close(lane)
     else if (lane.jobs.size === 0 && lane !== lanes[0])
       lane.idle = setTimeout(() => close(lane), IDLE_MS)
-    if (event.data.reply) done?.resolve(event.data.reply)
+    const { reply } = event.data
+    if (reply)
+      done?.resolve('layers' in reply ? { ...reply, layers: unpacked(reply.layers) } : reply)
     else done?.reject(new Error(event.data.error ?? 'the picture format failed'))
   }
   lane.worker.onerror = (event) => {
@@ -75,6 +78,7 @@ export function runFormat<T extends FormatReply>(
   return new Promise<T>((resolve, reject) => {
     waiting.set(id, { resolve: resolve as (reply: FormatReply) => void, reject })
     lane.jobs.add(id)
-    lane.worker.postMessage({ id, request }, transfer)
+    const sent = 'layers' in request ? { ...request, layers: packed(request.layers) } : request
+    lane.worker.postMessage({ id, request: sent }, transfer)
   })
 }

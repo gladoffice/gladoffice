@@ -169,7 +169,7 @@ down as the app does`; test depth, 2026-11-19).
   without its IEND chunk or a JPEG without its end marker opens as far as it decodes and
   the notice says once that the file is damaged.
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
-  touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
+  changed, before and after (`tests/core.test.ts`: `an edit of the whole layer keeps only the tiles it changed`). Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
   256 MB, a buffer that several steps hold counted once (replacing the last step included, never
   evicting that step itself; `tests/core.test.ts`:
@@ -6041,7 +6041,7 @@ File trigger or the quick-access buttons`, `the editor keeps the one shared focu
 Strings live in the package's own dictionaries (21 languages, English source,
 `satisfies` against it), switched live like Remove Background's.
 
-## Beyond 8 bits and 50 megapixels (design, 2026-12-30; not built)
+## Beyond 8 bits and 50 megapixels (design, 2026-12-30; of the tiled canvas the first two steps are built)
 
 What each costs, from `../tmp/image-size-limit/RESULT.md` and the code. The editor holds about six
 buffers the size of the picture: the layer, the composite canvas, a preview, the two sides of a
@@ -6080,15 +6080,71 @@ frame, its largest canvas is 268 MP (16384²), and WebKit was 23 times slower a 
 - Pixels become sparse 256 × 256 tiles a layer (256 KB each; an empty tile is absent, one colour is
   four bytes), so a layer costs what it covers. The history already keeps tiles (64 × 64); it then
   holds them by reference, and a step costs one side instead of two.
-- The composite is drawn for the tiles in view only, from a half-size pyramid when zoomed out: a
-  1600 × 1000 view needs at most 40 tiles, 10 MB, whatever the picture's size.
 - Every pixel loop reads or writes the whole buffer (about 55 modules). They move in three steps, each of use
-  alone: the composite canvas for the view only (one buffer of six less, no loop changes); layers cut
-  to their content's box, as `outside` does already; then tiles behind a row reader, tool by tool, a
-  tool not moved yet taking a whole copy as now.
+  alone: the composite canvas for the view only (built, below); layers cut
+  to their content's box while nobody works on them (built,
+  Layers at rest); then tiles behind a row reader, tool by tool, a tool not moved yet taking a
+  whole copy as now.
 - AI fill, Smart Upscale and Select subject already work on a part or a reduced copy.
 - The limit rises only with the third step, first in Chromium: 100 MP would need about 1.2 GB with
   one full layer, what 48 MP needs now. WebKit keeps 4096 px until it is measured with tiles.
+
+### The composite of the view (step one, 2026-12-31)
+
+A picture of more than 4096 × 4096 px (`canvasLimit`, `src/editor/canvas.ts`) has no canvas of its
+own size any more. `src/editor/large-view.ts`, loaded with the first such picture (in the
+`long-actions` chunk; about 220 lines), keeps two smaller ones:
+
+- the **whole picture reduced** by halvings to at most 2048 × 2048 px (16 MB), always up to date;
+- the **part in view**, in whole 256 px tiles, at the last halving that still gives every device
+  pixel a pixel of its own: at most about 3700 × 2500 px (37 MB) for a 1600 × 1000 view, and none
+  while the reduced picture is fine enough, as at the fit of a 50 MP picture. A 50 MP picture's
+  composite took 200 MB.
+
+A change is composited once, in strips of 1024 rows, and written into both, so a change of the
+whole picture holds no second whole picture. A pan or zoom composites only the tiles that come
+into view, for at most about 10 ms a frame; a tile still waiting shows the reduced picture, or the
+part shown before, enlarged. Colours are averaged by their alpha. A preview that is not in the
+document (an adjustment's or a filter's dialog, the Move tool's live pixels) gives `recomposite`
+its `source`, which later tiles are read from too. The eyedropper reads the document. If the
+code cannot load (offline), the picture gets a canvas of its size as before.
+
+Smaller pictures, and so every picture in WebKit, Firefox and on phones, keep the one canvas.
+
+Acceptance (`tests/large-view.test.ts`): `a halved picture averages its colours by their alpha`;
+`at 100 % the part in view shows the picture pixel for pixel, also after a pan`; `no canvas is
+larger than the part in view and the reduced picture`; `a pan composites only the tiles that come
+into view`; `a change shows in the part in view and in the reduced picture`; `a tile not yet
+composited shows the reduced picture`; `draws it without a canvas of its size, and its changes`;
+`a smaller one keeps the canvas of its size`.
+
+### Layers at rest (step two, 2026-12-31)
+
+Every layer had a buffer the size of the picture, an empty one too. A layer nobody works on now
+keeps only the box that holds something (`src/rest.ts`, about 120 lines; an empty layer keeps none),
+where that frees a quarter of its buffer or more. Its `Pixels` stays the same object, and the first
+read of its `data` makes the whole buffer again, every byte as it was, so a tool that knows nothing
+of this works as before on a whole copy. What reads layers all the time does it without waking
+them (`partIn`, `src/pixels.ts`): the composite with styles, the thumbnails, Auto-select, the
+content's box, copies, the history's count and PSD files.
+
+- **In the editor** (`src/editor/rest-layers.ts`, loaded on use): when the layers together have more
+  than 64 MP (256 MB; `restFrom`), two seconds after the last change the pixel layers that are
+  neither active nor chosen rest, one at a time, and only while there is no press, pending
+  operation, dialog, mode or job, as those hold a layer's buffer to write into.
+- **Opening** a layered file (PSD, .gladimage, GIF frames): the format worker sends the layers at
+  rest, a PSD's layers from the file's own boxes, so the page never holds a small layer's whole
+  buffer. The scale a file of many layers opens at does not change (`layersScale`): an edit of the
+  whole picture (Crop, Image size, a turn) still makes every layer whole at once.
+- Masks and layers of one opaque colour do not rest.
+
+Acceptance (`tests/rest.test.ts`): `keeps every byte, a hidden colour too, in the same object`; `an
+empty layer keeps no pixels, and a full one does not rest`; `a spread, a copy and a post to a worker
+hold the same pixels`; `is drawn, measured and found without being woken, as when awake`;
+`a change of the stack, its undo and its redo do not wake it`; `an edit
+made before it rested is undone, and the history counts what it keeps`; `lets a layer rest only
+while idle and never the one worked on`; `opens a layer smaller than the picture and an empty one
+at rest, and saves them so`.
 
 ## Budgets
 

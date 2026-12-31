@@ -602,7 +602,7 @@ export const upscaleCommands =
  * (`key-sections.ts`: the list, the command search), and the parts the Move tool's Align, the
  * shape tools' Rasterize and Smart Upscale share with the AI's layer tools (`align-offset.ts`,
  * `shape/drop-source.ts`), and the busy editor's inert walk (`editor/inert-except.ts`; out of
- * the first open) and the standalone modal's turn (`editor/modal-answer.ts`, which only on-use
+ * the first open), what draws a very large picture and lets its idle layers rest (`editor/large-view.ts`, `editor/rest-layers.ts`) and the standalone modal's turn (`editor/modal-answer.ts`, which only on-use
  * parts call), and what only the long actions import, on use: the paste (`paste.ts`), Remove
  * Background's merge (`cutout.ts`) and the PDF page picker (`formats/PdfPage.svelte`), and the
  * Brush settings panel with its dial and previews (`brush/BrushSettings.svelte`,
@@ -623,7 +623,7 @@ export const upscaleCommands =
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|frame-reach|key-sections|layer-rows|paste|cutout|brush\/(?:preview|choice|begin))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|large-view|rest-layers|inert-except|modal-answer|on-use)|packs\/on-use|frame-reach|key-sections|layer-rows|paste|cutout|brush\/(?:preview|choice|begin))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
  * The stroke engine and the small mask and shape helpers that the image ops of a batch recipe and
@@ -636,13 +636,13 @@ export const imagePaint =
   /\/packages\/image-editor\/src\/(?:selection-shapes|align-offset|shape\/drop-source|stroke|brush\/(?:media|presets|fields|bristles|grain|ink|random|wet))\.ts$/
 
 /**
- * A layer's pixels outside the canvas, and the document's steps that later parts take
+ * A layer's pixels outside the canvas, a layer at rest (`rest.ts`), and the document's steps that later parts take
  * (`doc-steps.ts`): a chunk of their own beside `long-actions`, which imports it:
  * the codec, the sizes and the texts import it too, and Batch convert, PDF and XPS reach those
  * without the editor. In `long-actions` it made that chunk theirs, so Rollup cut the editor's
  * first open in two (2 KB Brotli).
  */
-export const imageOutside = /\/packages\/image-editor\/src\/(?:outside|doc-steps|whole)\.ts$/
+export const imageOutside = /\/packages\/image-editor\/src\/(?:outside|doc-steps|rest|whole)\.ts$/
 
 /**
  * The picture document as the editor's first open and a batch recipe on the Convert page both

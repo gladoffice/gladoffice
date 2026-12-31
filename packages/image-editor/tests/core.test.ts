@@ -92,6 +92,34 @@ describe('history', () => {
     expect(doc.history.bytes).toBe(TILE * TILE * 4 * 2)
   })
 
+  it('an edit of the whole layer keeps only the tiles it changed', () => {
+    // three tiles by two, the last column and row cut short
+    const doc = new PictureDoc(150, 100)
+    const was = doc.layer.pixels.data.slice()
+    doc.edit('fill', ({ data }) => {
+      data.set([1, 2, 3, 255], (70 * 150 + 149) * 4)
+      data.set([4, 5, 6, 255], (99 * 150 + 128) * 4)
+    })
+    const now = doc.layer.pixels.data.slice()
+    expect(doc.history.bytes).toBe(22 * 36 * 4 * 2)
+    doc.undo()
+    expect(doc.layer.pixels.data).toEqual(was)
+    doc.redo()
+    expect(doc.layer.pixels.data).toEqual(now)
+  })
+
+  it('a finished edit holds no tiles of its own', () => {
+    const doc = new PictureDoc(150, 100)
+    const was = doc.layer.pixels.data.slice()
+    const edit = doc.begin('fill', doc.layer)!
+    edit.touchAll()
+    doc.layer.pixels.data.fill(9, 0, 4)
+    const step = edit.finish()!
+    expect(edit.tiles).toBe(0)
+    step.undo()
+    expect(doc.layer.pixels.data).toEqual(was)
+  })
+
   it('the history drops the oldest steps past its limits', () => {
     const steps = new History(3, 100)
     const log: string[] = []

@@ -34,9 +34,8 @@ export function restructure(doc: PictureDoc, label: Key, change: () => Step | nu
     active: doc.active,
     target: doc.target,
     chosen: doc.chosen,
-    held: new Set(
-      doc.layers.flatMap((l) => [l.pixels.data, ...(l.mask ? [l.mask.pixels.data] : [])]),
-    ),
+    // not their `data`: reading it wakes a layer at rest
+    held: new Set(doc.layers.flatMap((l) => [l.pixels, ...(l.mask ? [l.mask.pixels] : [])])),
   })
   const restore = (s: ReturnType<typeof snapshot>) => {
     doc.layers = [...s.layers]
@@ -49,7 +48,7 @@ export function restructure(doc: PictureDoc, label: Key, change: () => Step | nu
   const pixels = change() ?? null
   const after = snapshot()
   const only = (a: typeof before, b: typeof before) =>
-    [...a.held].reduce((sum, data) => sum + (b.held.has(data) ? 0 : data.byteLength), 0)
+    [...a.held].reduce((sum, p) => sum + (b.held.has(p) ? 0 : p.width * p.height * 4), 0)
   doc.record({
     label,
     ...weightOf(pixels),

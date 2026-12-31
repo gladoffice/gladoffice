@@ -16,6 +16,7 @@ import { PictureDoc } from '../src/doc'
 import { adjust } from '../src/packs/adjust'
 import { blank, type Pixels } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
+import type { Box } from '../src/transform'
 import {
   at,
   boxMask,
@@ -139,7 +140,10 @@ describe('adjustment dialogs', () => {
       doc,
       version: 0,
       enqueue: (command: () => void) => command(),
-      recomposite: () => seen.push(at(doc.layer.pixels, 1, 0).concat(at(doc.layer.pixels, 3, 0))),
+      recomposite: (_: unknown, source = (box: Box) => doc.flattenBox(box)) => {
+        const p = source([0, 0, 4, 1])
+        seen.push(at(p, 1, 0).concat(at(p, 3, 0)))
+      },
     } as unknown as ToolContext
     vi.stubGlobal('requestAnimationFrame', (f: () => void) => (f(), 1))
     const session = new Session(ctx, 'invertColors')
