@@ -87,6 +87,7 @@ import { outsideApp } from '../surface'
 import { designFieldFailure } from '../formats/design-batch'
 import { designCutouts } from '../formats/design-cutouts'
 import { designLogos } from '../formats/design-logos'
+import { designPhotos } from '../formats/design-photos'
 import { fillMediaLengths, opMediaLengths } from '@gladoffice/artboard/media/probe'
 import { isDocInfoOp } from '../formats/doc-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
@@ -349,12 +350,14 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     if ('failure' in pictures) return { failure: pictures.failure }
     const logos = await designLogos(ops, ctx)
     if ('failure' in logos) return { failure: logos.failure }
+    const photos = await designPhotos(ops, ctx)
     // the maps' data, read from the checkout's geo pack (docs/spec/map-element.md, 5)
     const map = await mapContext(ops, doc, geoReader(ctx.env))
     const mediaLengths = await opMediaLengths(ops)
     const r = applyDesignOps(doc, ops, {
       ...pictures,
       ...logos,
+      ...photos,
       ...map,
       audio,
       mediaLengths,
@@ -370,7 +373,7 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
   } catch (err) {
     if (err instanceof PictureSourceError) return missing(err.index, err.op, err.message)
     if (err instanceof SubtitleSourceError) return missing(err.index, 'setCaptions', err.message)
-    if (err instanceof AudioSourceError) return missing(err.index, 'addAudioClip', err.message)
+    if (err instanceof AudioSourceError) return missing(err.index, err.op, err.message)
     const failure = pinnedFailure(err)
     if (failure) return { failure }
     throw err
@@ -380,6 +383,8 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
 function designSuggestion(f: OpFailure): string {
   if (f.code !== 'file_not_found') return opSuggestion(f, 'design')
   if (f.op === 'setCaptions') return `give the path of an .srt or .vtt file, or cues, ${RESEND}`
+  if (f.op === 'addPhotos')
+    return `give the path of an image or sound file, or a library picture or music piece id, ${RESEND}`
   if (f.op === 'addAudioClip')
     return `give the path of an audio file, a piece id from \`gladoffice music search\`, or a built-in sound, ${RESEND}`
   return `give the path of an image file, or an id from \`gladoffice design pictures\`, ${RESEND}`

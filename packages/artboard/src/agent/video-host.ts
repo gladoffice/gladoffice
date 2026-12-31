@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * What the in-app agent reads for a video batch before it runs: the music pieces its
- * addAudioClip ops name (docs/spec/video.md, 6) and the speech its tts ops ask for
+ * addAudioClip and addPhotos ops name (docs/spec/video.md, 6) and the speech its tts ops ask for
  * (docs/spec/tts.md, 9) and the transcripts its transcribeCaptions ops ask for
  * (docs/spec/stt.md, 5), made by the browser clients loaded on use
  * (`@gladoffice/tts-ui/agent-speech`, which refuses until the person has downloaded the
@@ -47,7 +47,7 @@ export async function videoContext(
     const failure = (error: string) => ({
       failure: {
         index: request.index,
-        op: 'addAudioClip',
+        op: request.op,
         error,
         reason: 'target_not_found' as const,
       },
@@ -57,14 +57,15 @@ export async function videoContext(
       return failure(
         'a file path is read by the CLI only: in the app give sound, piece or a sound the user attached ("attachment:<index>")',
       )
-    if (audio.has(request.key)) continue
+    if (audio.has(request.key) && !request.heard) continue
     try {
       // a piece the video already stores renders its stored score (video.md, 1, Score snapshot)
       const id = request.piece!
-      audio.set(
-        request.key,
-        attached ? await file(request.file!) : await piece(id, doc && storedScore(doc, id)),
-      )
+      const sound = attached
+        ? await file(request.file!)
+        : await piece(id, doc && storedScore(doc, id))
+      const heard = request.heard && (await (await import('./photo-host')).heardMusic(sound.src))
+      audio.set(request.key, { ...sound, ...heard })
     } catch (error) {
       if (signal.aborted) return 'stopped'
       return failure(message(error))

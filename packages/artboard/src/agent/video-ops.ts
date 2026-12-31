@@ -271,21 +271,26 @@ const audioKey = (op: { piece?: unknown; file?: unknown }): string | null =>
       ? `file:${op.file}`
       : null
 
-/** the sources a batch's addAudioClip ops name that the host reads before it runs */
+/**
+ * the sources a batch's addAudioClip and addPhotos ops name that the host reads before it runs;
+ * `heard`: the file's length and beat too (docs/spec/photo-film.md)
+ */
 export function audioRequests(
   ops: readonly unknown[],
-): { index: number; key: string; piece?: string; file?: string }[] {
+): { index: number; op: string; key: string; piece?: string; file?: string; heard?: true }[] {
   return ops.flatMap((raw, index) => {
     const op = raw as { op?: unknown; piece?: unknown; file?: unknown } | null
-    if (op?.op !== 'addAudioClip') return []
+    if (op?.op !== 'addAudioClip' && op?.op !== 'addPhotos') return []
     const key = audioKey(op)
     if (!key) return []
     return [
       {
         index,
+        op: op.op,
         key,
         ...(typeof op.piece === 'string' ? { piece: op.piece } : {}),
         ...(typeof op.file === 'string' && typeof op.piece !== 'string' ? { file: op.file } : {}),
+        ...(op.op === 'addPhotos' && key.startsWith('file:') ? { heard: true as const } : {}),
       },
     ]
   })
