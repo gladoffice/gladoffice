@@ -105,6 +105,7 @@ async function produceFile(call: ExportCall): Promise<Produced> {
   if (to === 'hyperframes' || to === 'zip') return hyperframes(call)
   if (to === 'glad') return projectFile(call)
   if (to === 'site' || to === 'video') return turned(call, to)
+  if (to === 'deck') return deckOfVideo(call)
   if (to === 'handouts') return handouts(call)
   if (to === 'astro') return astro(call)
   if (to === 'remotion') return remotion(call)
@@ -525,6 +526,28 @@ async function turned(call: ExportCall, to: DeckTurn): Promise<Produced> {
     bytes: await serializeDesign(doc),
     output: dialogName(call, 'glad'),
     detail: { format: 'glad', kind: to, slides: deck.pages.length, pages: doc.pages.length },
+  }
+}
+
+/** a video as a deck, a .glad (docs/spec/video.md, Videos as presentations; no browser) */
+async function deckOfVideo(call: ExportCall): Promise<Produced> {
+  const video = await openDesign(call.input)
+  const kind = resolveKind(video)
+  if (kind !== 'video')
+    throw new CliError(EXIT.usage, `a ${kind} does not become a deck: a video does`, undefined, {
+      reason: 'unsupported',
+    })
+  const { videoDeck } = await import('@gladoffice/artboard/video/video-deck')
+  const { deck, left } = videoDeck(video)
+  if (left.length)
+    call.ctx.warn({
+      code: 'video_parts_dropped',
+      message: `a presentation has no place for these parts of the video: ${left.join(', ')}`,
+    })
+  return {
+    bytes: await serializeDesign(deck),
+    output: dialogName(call, 'glad'),
+    detail: { format: 'glad', kind: 'deck', slides: deck.pages.length },
   }
 }
 

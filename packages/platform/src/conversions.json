@@ -488,6 +488,13 @@
           "docKind": ["deck"]
         },
         {
+          "id": "deck",
+          "ext": "deck",
+          "file": "glad",
+          "via": "deck-turn",
+          "docKind": ["video"]
+        },
+        {
           "id": "pdf",
           "ext": "pdf",
           "via": "export"

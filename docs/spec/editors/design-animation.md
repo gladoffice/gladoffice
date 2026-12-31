@@ -420,15 +420,9 @@ are used as they are, and load when such a slide is first shown.
   videos) has the same holds; there an effect still running at a pause point runs to its end and
   loops go on. Known limit: a clip's fade longer than the time to its next pause point ends there.
   The preview under the canvas, HyperFrames and Remotion play straight through.
+- **A video as a presentation** (2026-12-31): each scene becomes a slide with a timeline and no
+  pause point; the person places them (docs/spec/video.md, Videos as presentations).
 - **Not built: the rest of step 3** (notes, 2026-12-31).
-  - _A video opened as a presentation:_ one command on a video document that makes a deck of a
-    copy, never the open file. Each scene becomes a slide whose `timeline` has the scene's length
-    and one segment; element times, steps and transitions stay as they are, since a slide with a
-    timeline plays as a scene does. Pause points: a scene's end needs none (the show waits there);
-    inside a scene one where a new text or chart comes in at least 1.5 s after the last, before
-    it. The audio lanes and captions have no place in a deck: a voice cut at the scene starts could
-    become each slide's own sound; music and captions would be named as left out. To
-    decide first: whether pause points are placed at all or left to the person.
   - _PowerPoint, a clip for each segment:_ for a slide with something `toClicks` cannot carry (an
     effect running over a pause point, an effect PowerPoint has no preset for), the slide drawn as
     one MP4 a segment (`exportVideo` on that segment's times), laid over each other, the next one

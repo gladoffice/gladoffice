@@ -715,6 +715,7 @@ export default {
   saveFormat_glad: 'Desain GladOffice (.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'Dokumen GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Folder dokumen GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Spreadsheet GladOffice (.gladsheet)',

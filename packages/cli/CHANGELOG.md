@@ -66,6 +66,7 @@
 
 ### Added
 
+- `convert film.glad --to deck` (MCP `convert`) makes a presentation of a video, `film-deck.glad`: each scene is a slide on its own clock, for pause points to be added. The warning `video_parts_dropped` names the audio tracks, captions and film look it leaves out.
 - `svg export` and `convert` of an SVG to PNG, WebP, PDF or a plain SVG (MCP `convert`) take `--ids a,b`, which writes only those layers, cropped to what they draw, and `--artboards`, which writes every artboard as a file named after it, in a folder (`svg export`) or a `.zip`.
 - `pdf apply` (MCP `pdf_apply`) takes `pdf_accessibility_set`: the Tab order of form fields (`tabOrder` `auto`, `structure` or `rows`), and for the figures of a tagged PDF alternative text (`alt`) or the mark `decorative`. `pdf read --with accessibility` also lists `pages_without_text` and `figures_without_alt`.
 - `image apply` (MCP `image_apply`): `flare` and `rainbow`, light at a place of the picture (`placeX`, `placeY` in % of its width and height). `applyLook {asLayer: true}` adds the look as a group of adjustment layers over everything below instead of changing pixels, for the 12 looks made of adjustments alone.

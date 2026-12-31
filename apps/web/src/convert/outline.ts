@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // A document's Markdown (docs/spec/conversions.md, 12) or a sheet's CSV (13) as a presentation,
-// and either or a deck as a website or a video (14), for the runner.
+// either or a deck as a website or a video, and a video as a presentation (14), for the runner.
 import { outlineContent, outlineDeck } from '@gladoffice/artboard/agent/outline-content'
 import { tableDeck } from '@gladoffice/artboard/agent/table-deck'
 import { deckTurn, type DeckTurn } from '@gladoffice/artboard/agent/deck-turn'
 import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
+import { videoDeck } from '@gladoffice/artboard/video/video-deck'
 import { parseCsv } from '@gladoffice/platform/table-records'
 import { decodeText } from '@gladoffice/platform/text-legacy'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
@@ -20,9 +21,17 @@ interface Deck {
 const turnOf = (target: string): DeckTurn | undefined =>
   target === 'site' || target === 'video' ? target : undefined
 
-export async function deckTurned(deck: Uint8Array, target: string): Promise<Deck> {
-  const doc = deckTurn(await readGlad(deck), turnOf(target))
-  return { bytes: await writeGlad(doc), mimeType: GLAD_MIMETYPE }
+/** a deck as a website or a video, or (`deck`) a video as a deck */
+export async function deckTurned(source: Uint8Array, target: string): Promise<Deck> {
+  const doc = await readGlad(source)
+  if (target !== 'deck')
+    return { bytes: await writeGlad(deckTurn(doc, turnOf(target))), mimeType: GLAD_MIMETYPE }
+  const { deck, left } = videoDeck(doc)
+  return {
+    bytes: await writeGlad(deck),
+    mimeType: GLAD_MIMETYPE,
+    ...(left.length ? { notes: [recipeWord('videoPartsLeftOut')] } : {}),
+  }
 }
 
 export async function markdownToDeck(

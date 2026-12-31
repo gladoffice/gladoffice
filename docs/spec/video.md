@@ -366,6 +366,22 @@ library has its own kinds first, then the presentations` (`components/library/sc
     (`agent/surface-templates.test.ts`), `a presentation template makes a video of its slides, new
 or applied` (`packages/cli/tests/design-video.test.ts`), `a presentation template becomes the
 scenes of a video` (`e2e/web/editor-template-library.spec.ts`).
+- **Videos as presentations** (2026-12-31). A video document becomes a deck by `videoDeck`
+  (`video/video-deck.ts`; Batch convert's "Presentation Design (.glad)", CLI `convert --to deck`,
+  MCP `convert`; conversions.md 14): a new file, `<name>-deck.glad`; the video is not touched.
+  Each scene is a slide with a timeline (editors/design-animation.md, Animated presentations) of the
+  scene's length and one segment. Element times, effects, transitions, clips, a fly-through, hidden
+  scenes and notes stay as they are, since such a slide plays as a scene does. The slide waits at
+  its end for a click, so `advanceAfter` goes. No pause point is placed: the person places them
+  (decision 2026-12-31); one a slide of the video already had stays.
+  - Audio tracks, captions and the film look (`film`) have no place in a deck: they are left out and
+    named, in the CLI as the warning `video_parts_dropped`. A clip on a scene keeps its own sound.
+  - Budget: 120 source lines, no new op or option, nothing in the MCP tool list.
+  - Acceptance (`video/video-deck.test.ts`): `each scene is a slide on a clock of its length, with no
+pause point`, `times, effects, transitions, notes and hidden scenes stay`, `what a deck has no place
+for is left out and named`; `a video becomes a presentation, and says what it leaves out`
+    (`apps/web/tests/convert-runner.test.ts`); `a video reaches a presentation`
+    (`packages/platform/tests/conversions.test.ts`); the matrix row `glad→deck`.
 - **Templates with sound and captions** (2026-11-12). A video template may carry
   `audio` (`AudioClip[]`, section 3) and `captions` (`Captions`, section 10) at the top
   level, as a document does; the file format and its checks are in

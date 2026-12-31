@@ -1008,7 +1008,7 @@ nobody keeps a second copy.
 - Dedicated converters: `picture-batch` (section 4's `convertPictures`: PNG, JPEG, WebP,
   AVIF, TIFF, BMP, ICO from every picture the Image editor opens and from SVG), and
   `outline-deck` (a document as a presentation, section 12, or as a website or a video), `deck-turn`
-  (a deck as a website or a video, section 14; the target's `file` is the extension of what it
+  (a deck as a website or a video, a video as a deck, section 14; the target's `file` is the extension of what it
   writes, `glad`), and
   `pictures-to-pdf` (the PDF editor's Images → PDF, `imagesToPdf` behind its add-files
   decoding, section 8: one PDF per picture).
@@ -1797,6 +1797,9 @@ slide, never the slides under one another.
   slides or moved to the notes.
 
 **Video** (`video/deck-video.ts`): video.md, Presentations as videos.
+
+**The way back**, a video `.glad` as a presentation (`video/video-deck.ts`; "Presentation Design
+(.glad)", `--to deck`, `<name>-deck.glad`): video.md, Videos as presentations.
 
 Known limits: a slide whose parts overlap freely is read from top to bottom; music, recordings and the video's own
 sound are not carried to a website; an outline in a template (`--template`) is as good as the slides

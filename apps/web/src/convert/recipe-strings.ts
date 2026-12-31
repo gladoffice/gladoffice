@@ -40,6 +40,7 @@ const en = {
   damaged: 'This is not a recipe, or it is damaged.',
   // a document as a presentation (./outline.ts)
   picturesLeftOut: 'The pictures of the document are not on the slides',
+  videoPartsLeftOut: 'Audio tracks, captions and the film look are not in the presentation',
   noNumbers: 'The sheet has no column of numbers for a chart',
   noOutline: 'The document has no text for slides, or too many headings for one presentation',
   'too-large': 'This recipe is larger than 1 MB.',
