@@ -13,6 +13,9 @@ const CORS = {
   'access-control-allow-methods': 'GET, POST, PATCH, PUT, DELETE',
 }
 
+// WebKit routes no request of a page the service worker controls: it would go to GitHub itself
+test.use({ serviceWorkers: 'block' })
+
 test('the web app publishes a website to a repository', async ({ page }) => {
   const github = fakeGithub('ada/bakery', { 'README.md': 'Mine' })
   await page.route('https://api.github.com/**', async (route) => {
