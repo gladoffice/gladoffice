@@ -58,15 +58,15 @@ function structureDiffs(
 // until its entry goes.
 const ENGLISH_AHEAD: Record<string, Record<string, number>> = {
   'apps/audio': { features: 2 },
-  'apps/design': { features: 5 },
+  'apps/design': { features: 7 },
   'apps/doc': { features: 3, 'sections[3].paragraphs': 1 },
   'apps/image': { features: 2 },
-  'apps/movie': { features: 2 },
+  'apps/movie': { features: 3 },
   'apps/music': { features: 3 },
   'apps/pdf': { features: 3, 'sections[3].list': 1 },
   'apps/sheet': { features: 2, 'sections[1].list': 2 },
-  'apps/site': { features: 1 },
-  'apps/slides': { features: 4, 'sections[1].paragraphs': 2 },
+  'apps/site': { features: 1, 'sections[0].paragraphs': 1 },
+  'apps/slides': { features: 5, 'sections[1].paragraphs': 3 },
   'apps/svg': { features: 2 },
   'apps/text': { features: 1 },
   'convert/azw3-to-pdf': { kept: 1 },
@@ -84,7 +84,7 @@ const ENGLISH_AHEAD: Record<string, Record<string, number>> = {
   'formats/vtt': { apps: 1 },
   'guides/ai': { 'sections[2].list': 2, 'sections[6].list': 2 },
   'guides/desktop': { 'sections[1].list': 3 },
-  'guides/getting-started': { 'sections[0].list': 1 },
+  'guides/getting-started': { 'sections[0].list': 3 },
   'guides/office-files': { 'sections[0].list': 1 },
   'guides/privacy': { 'sections[0].list': 3 },
 }

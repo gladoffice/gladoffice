@@ -84,22 +84,26 @@
     {
       "glyph": "table",
       "title": "Tables, charts, SmartArt and equations",
-      "text": "Insert tables and charts, SmartArt diagrams such as Basic Process and Organization Chart, mind maps, flowcharts, and equations typed in LaTeX.",
+      "text": "Insert tables and charts, SmartArt diagrams such as Basic Process and Organization Chart, mind maps, flowcharts, and equations typed in LaTeX. A selected table's **Make an infographic** button puts a chart, large figures, a timeline or cards in its place, without AI. A mind map or flowchart can also come from Mermaid text, pasted into its **Outline…**.",
       "src": [
         "docs/spec/editors.md › Tables",
         "docs/spec/editors.md › Charts",
         "packages/artboard/src/i18n/en.ts SmartArt 'Organization Chart' Equation LaTeX",
         "docs/spec/diagrams.md",
-        "packages/artboard/src/i18n/en.ts Mind map, Flowchart"
+        "packages/artboard/src/i18n/en.ts Mind map, Flowchart",
+        "docs/spec/editors/design-objects.md › A table as an infographic",
+        "docs/spec/diagrams.md › Mermaid text"
       ]
     },
     {
       "glyph": "layout-template",
       "title": "Slide Master and layouts",
-      "text": "The **Slide Master** button in the status bar opens the master and its layouts in place of the slides; when you close it, the slides follow. Save as template keeps the deck's look in My templates.",
+      "text": "The **Slide Master** button in the status bar opens the master and its layouts in place of the slides; when you close it, the slides follow. Save as template keeps the deck's look in My templates. In a deck made from a template, the **Layout** menu starts with **Suggested**: up to four of the template's pages that have room for everything on the slide, shown with your own content.",
       "src": [
         "docs/spec/editors/design-editing.md › Slide Master view (Slides P2)",
-        "docs/spec/editors.md › My templates"
+        "docs/spec/editors.md › My templates",
+        "docs/spec/editors/design-editing.md › Suggested layouts",
+        "packages/artboard/src/components/pickers/SuggestedLayouts.svelte"
       ]
     },
     {
@@ -143,6 +147,12 @@
         "docs/spec/architecture.md › Heavy files on use (cutout, ort)",
         "packages/cutout/src/RemoveBackgroundDialog.svelte firstUseSize"
       ]
+    },
+    {
+      "glyph": "images",
+      "title": "Slides from your photos",
+      "text": "Choose **Photos to pages…** in the Uploads panel and pick your photos. They become slides in the order you gave them, each photo as large as it fits, with colours from the photos behind them. Nothing is sent anywhere.",
+      "src": ["docs/spec/photo-film.md › What the user does", "docs/spec/photo-film.md › The pages"]
     },
     {
       "glyph": "shield-check",
@@ -215,7 +225,8 @@
         "Some things exist only in `.glad`: for example font weights other than regular and bold, and the typewriter animation, which becomes a wipe in PowerPoint. The export tells you how many elements it could not write.",
         "An MP4 export gets AAC sound, also in browsers without an AAC encoder of their own, such as Firefox.",
         "When you save a copy or export a deck whose fonts this computer does not have, a notice names them and the similar fonts they are shown in. The file keeps the original font names.",
-        "Some animations cannot be run by clicks in PowerPoint, for example one that goes on over a pause point. The export names those slides and offers them **As video clips**: they look right, but nothing on them can be edited in PowerPoint."
+        "Some animations cannot be run by clicks in PowerPoint, for example one that goes on over a pause point. The export names those slides and offers them **As video clips**: they look right, but nothing on them can be edited in PowerPoint.",
+        "A picture with **Living Photo** goes into a PowerPoint export as a looping video that starts with its slide. It stays a still photo when it is turned, see-through, rounded, masked or has effects, when the browser cannot encode H.264 video, and when you save onto a PowerPoint file you opened."
       ],
       "src": [
         "docs/spec/editors/presentation.md › Opening PowerPoint files",
@@ -223,7 +234,8 @@
         "packages/artboard/src/i18n/en.ts '{count} elements could not be exported to PowerPoint'",
         "docs/spec/video.md › 4. Sound in the preview and in the export (MP4 sound is AAC)",
         "docs/spec/fonts.md (When the file is written)",
-        "docs/spec/editors/design-animation.md › PowerPoint, a clip for each segment"
+        "docs/spec/editors/design-animation.md › PowerPoint, a clip for each segment",
+        "docs/spec/living-photo.md › 5. Export (PowerPoint)"
       ]
     }
   ],
