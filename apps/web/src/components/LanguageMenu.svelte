@@ -87,6 +87,7 @@
       <a
         href={entry.href}
         data-file-href={entry.fileHref}
+        data-web-href={entry.webHref}
         hreflang={entry.code === 'zh' ? 'zh-CN' : entry.code}
         role={onChoose ? 'menuitemradio' : undefined}
         aria-checked={onChoose ? entry.code === lang : undefined}

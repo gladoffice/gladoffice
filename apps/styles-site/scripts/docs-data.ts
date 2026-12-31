@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path'
 import { buildVersion } from '@gladoffice/web/config/build-version'
 import { scriptCode } from '@gladoffice/web/config/inline-script'
-import { sectionChrome } from '@gladoffice/web/config/site-pages'
+import { OG_IMAGE, sectionChrome } from '@gladoffice/web/config/site-pages'
 import { zipSync, type Zippable } from 'fflate'
 import type { Strings } from '../src/i18n/types'
 import { DICTIONARIES, docsStrings } from '../src/docs/i18n/strings'
@@ -173,7 +173,7 @@ function opDomains(contract: Contract): OpDomain[] {
 const guideText = (...args: string[]) => String(cliJson(['guide', ...args]).summary ?? '')
 
 const contract = JSON.parse(read('packages/cli/api/contract.json')) as Contract
-const sources: Omit<DocsData, 'chrome'> = {
+const sources: Omit<DocsData, 'chrome' | 'og'> = {
   readme: read('docs/format/README.md'),
   changelog: read('docs/format/CHANGELOG.md'),
   developers: Object.fromEntries(
@@ -203,7 +203,8 @@ const sources: Omit<DocsData, 'chrome'> = {
 }
 
 // the published languages (lib/translations.ts): the top bar's language menu lists only them
-const pages = docsPages({ ...sources, chrome: { theme: '', script: '', bars: {} } })
+const og = { width: OG_IMAGE.width, height: OG_IMAGE.height, alt: OG_IMAGE.alt }
+const pages = docsPages({ ...sources, og, chrome: { theme: '', script: '', bars: {} } })
 const translations: Translations = {}
 const contentDir = join(SITE_ROOT, 'src', 'docs', 'content')
 if (existsSync(contentDir))
@@ -246,6 +247,7 @@ const chrome = await sectionChrome({
 
 const data: DocsData = {
   chrome: { ...chrome, theme: scriptCode(chrome.theme), script: scriptCode(chrome.script) },
+  og,
   ...sources,
 }
 mkdirSync(CACHE, { recursive: true })

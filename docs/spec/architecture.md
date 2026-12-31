@@ -2435,7 +2435,9 @@ missing fails`, `apps/web/tests/build-inputs.test.ts`). A missing JS module of a
 - **Site metadata** (for launch, 2026-10-23). Machine-readable files beside the app, for
   search engines and AI agents. Each names GladOffice only and links nothing but our own
   site (the JSON-LD's `@context` is `https://schema.org`):
-  - **`llms.txt`** (`apps/web/public/llms.txt`, the llms.txt convention): the name, a
+  - **`llms.txt`** (`apps/web/site/llms.txt`, the llms.txt convention; the build fills in the
+    version online, how many templates and styles this build shows and the links in the other
+    languages, so none of them ages): the name, a
     one-paragraph summary, then links to About and Privacy in each page language, the
     formats each editor opens and writes (as `apps/web/src/file-kind.ts` lists them),
     `agents.md`, the `.glad` schema, how in-app AI works with the user's own key, the
@@ -2517,12 +2519,13 @@ rel="canonical">` (the production URL from `GLADOFFICE_SITE_URL`); `og:type`
     languages. The app page (`index.html`) has one address for every language (hash
     routes), so it has no `hreflang`; its locale is `en_US` with the 21 interface
     languages as alternates, its title is `index.html`'s `<title>`, and its description
-    is the app's description in English: the About page's `aboutDescription` of
-    `apps/web/site/en.ts`, the source text of every page language's (owner decision,
-    2026-12-16: "Privacy-first, open-source office app for web browser and desktop: …";
-    translated by Dot, TR57). Each About page carries it in the page language; the app page
-    stays English, as its one head serves every language and the language is known only
-    once its script runs. The install manifest's `description`
+    is the app's description in English, `APP_DESCRIPTION` of `apps/web/site/en.ts` (owner
+    decision, 2026-12-16: "Privacy-first, open-source office app for web browser and desktop:
+    …"): its one head serves every language, and the language is known only once its script
+    runs. The English About page has a description of its own (`aboutDescription`,
+    2026-12-31), so no two pages of a language share one; the About page of another language
+    may keep the app's description, which no other page has in that language. The install
+    manifest's `description`
     (`apps/web/public/manifest.webmanifest`, copied into the build as it is; a manifest
     takes one language) and the home page's JSON-LD `description` are the same English
     text (owner decision, 2026-12-18), and so is the desktop packages' `linux.description`
@@ -2544,17 +2547,39 @@ content="noindex">` and have no canonical or social tags and are in no sitemap: 
     indexed.
     Acceptance (`apps/web/tests/site-meta.test.ts`): `the app page has description,
 canonical and social tags`, `every static page has canonical, hreflang, Open Graph and
-Twitter tags in its language`, `the app page's description is the English About
-description, and every About page has its own language's`, `the install manifest and the
+Twitter tags in its language`, `the app page's description is the app's, and every About page
+has its own, in its language`, `the install manifest and the
 JSON-LD carry the app page's description`, `404 pages are not indexed`, `every helper page of the
 build is noindex and in no sitemap`, `the social image is 1200 x 630 and absolute from the site URL`.
-  - `apps/web/config/site-meta.ts` makes the JSON-LD, the sitemap and the schema files,
-    and the dev server serves them at the same paths. There is no `window.gladoffice` page API.
+  - **Without JavaScript** the app page's `<noscript>` links About, Help, Styles, Docs, Privacy
+    and Licences & credits: a crawler that runs no script finds the site's other parts from
+    Home (`without JavaScript the app page links the other pages of the site`).
+  - **Head audit** (2026-12-31). `tools/site-head-audit.mjs` reads the built pages of the four
+    sites and names what is wrong for search engines: a title or description that is missing,
+    doubled, too long, unfilled, in the wrong language or shared by two pages of a language;
+    a canonical link that is not the page's own address (a Help page shown in English under
+    another language's bar names the English page); `hreflang` lists that are missing
+    (Home alone has none), incomplete or not mutual, or whose `x-default` is not the English
+    page; sharing data that is missing, in another language or with another picture than the
+    site's (a style page has its own); not exactly one `h1`; a styles, Help or docs page or
+    Home without JSON-LD; JSON-LD that does not parse, names another language or address, or claims a
+    rating, a price or an answer the page does not show; an indexed page in no sitemap or in
+    two, and anything else in one; a link inside the site that is redirected or leads nowhere.
+    `node tools/site-head-audit.mjs dist dist-styles dist-help dist-docs` prints it for the
+    folders given; each site's own tests run it on the build when there is one
+    (`site-meta.test.ts`, and `build`, `help` and `docs.test.ts` in `apps/styles-site/tests/`;
+    its own test: `seo.test.ts`). A description is shown to about 170 letters, an East Asian
+    character counted as two: the styles, Help and docs pages give the whole sentences that
+    fit, at least the first (`metaDescription`, `apps/styles-site/src/lib/meta-description.ts`).
+  - `apps/web/config/site-meta.ts` makes `llms.txt`, the JSON-LD, the sitemap and the schema
+    files, and the dev server serves them at the same paths. There is no `window.gladoffice` page API.
   - Acceptance (`apps/web/tests/site-meta.test.ts`): `the home page JSON-LD parses and
 describes the app`, `the JSON-LD names no site but schema.org and our own`, `the
 sitemap lists the app and every About and Privacy page with its alternates`, `the
 sitemap index lists the app's sitemap and the style sitemaps present`,
-    `robots.txt names the sitemap`, `serves llms.txt, agents.md and the schema with their
+    `robots.txt names the sitemap and keeps nothing from a crawler`, `the app page and the
+static pages pass the head audit together`, `llms.txt and the JSON-LD count the libraries and
+name the version from the build's own data`, `serves llms.txt, agents.md and the schema with their
 types`, `llms.txt has a title, a summary and links only to pages the site has`, `the
 published schema files are the schema, each with its own address`, `the schema accepts
 real templates as .glad files, as the reader does` (about 50 templates from across the

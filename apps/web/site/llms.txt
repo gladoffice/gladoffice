@@ -1,34 +1,34 @@
 # GladOffice
 
-> GladOffice (https://gladoffice.com) is a free, open-source office suite that runs in the browser: documents, spreadsheets, presentations, PDF, designs, websites and mobile app mockups, and code or Markdown. There is no account and no tracking; files are opened and saved on the user's own device, and the installed app works offline. AI features are optional and use the user's own provider key.
+> GladOffice (https://gladoffice.com) is a free, open-source office suite for the browser and the desktop: documents, spreadsheets, presentations, PDF, designs, websites and mobile app mockups, video, images, vector drawings, music, audio, and code or Markdown. There is no account and no tracking; files are opened and saved on the user's own device, and the installed app works offline. AI features are optional and use the user's own provider key.
 
 Key facts:
 
 - Free, with no sign-up. Files never go to a GladOffice server; the site is a static web app (a PWA that can be installed and opened from the operating system's file manager).
-- About 12,300 templates (presentations, websites, mobile apps, posters, social posts, documents and more).
+- Over {templates} templates (presentations, websites, mobile apps, videos, posters, social posts, documents and more).
 - The interface is in 21 languages: English, French, Simplified Chinese, Traditional Chinese, German, Spanish, Japanese, Korean, Portuguese, Italian, Russian, Arabic, Hindi, Indonesian, Vietnamese, Thai, Dutch, Polish, Czech, Malay and Hebrew. It switches live, with no reload.
 - Licence: open source, Apache-2.0 (GladOffice's code, including the code from other projects); templates MIT; pictures and music scores CC0-1.0; website-only text CC BY-SA 4.0; prompts to copy CC0-1.0. The source code is public at github.com/gladoffice/gladoffice.
-- Release: 1.0.0-alpha.0, a pre-alpha (December 2026).
+- Version online: {version}.
 
 ## Pages
 
 - [About](https://gladoffice.com/about): what GladOffice is, its version, source and licences
 - [Privacy](https://gladoffice.com/privacy): what is and is not collected (no analytics, no tracking, no accounts, no cookies sent to a server)
-- [About (Simplified Chinese)](https://gladoffice.com/zh/about), [Privacy (Simplified Chinese)](https://gladoffice.com/zh/privacy)
-- [About (Traditional Chinese)](https://gladoffice.com/zh-TW/about), [Privacy (Traditional Chinese)](https://gladoffice.com/zh-TW/privacy)
+- About in other languages: {aboutLanguages}
+- Privacy in other languages: {privacyLanguages}
 - [GladOffice connector](https://gladoffice.com/connector): how to install the small local program (MCP server and browser bridge) through which AI tools on the user's computer work with GladOffice (`npx gladoffice setup`)
 - [The app](https://gladoffice.com/): one address for every interface language
 
 ## Styles
 
-- [GladOffice styles](https://gladoffice.com/styles/): a page for each of more than 1,100 visual styles (woodcut, ink wash, Bauhaus, vaporwave and many more), each with its colours in light and dark, its two fonts, sample pictures, a live website made in the style, a ready prompt that tells an AI how to design in it, similar styles, and every GladOffice template made in it, each opening in the app. Filter by family, era, region, use, complexity and mood.
-- In other languages: [French](https://gladoffice.com/fr/styles/), [Simplified Chinese](https://gladoffice.com/zh/styles/), [Traditional Chinese](https://gladoffice.com/zh-TW/styles/), [German](https://gladoffice.com/de/styles/), [Spanish](https://gladoffice.com/es/styles/), [Japanese](https://gladoffice.com/ja/styles/), [Korean](https://gladoffice.com/ko/styles/), [Portuguese](https://gladoffice.com/pt/styles/), [Italian](https://gladoffice.com/it/styles/), [Russian](https://gladoffice.com/ru/styles/), [Arabic](https://gladoffice.com/ar/styles/), [Hindi](https://gladoffice.com/hi/styles/), [Indonesian](https://gladoffice.com/id/styles/), [Vietnamese](https://gladoffice.com/vi/styles/), [Thai](https://gladoffice.com/th/styles/), [Dutch](https://gladoffice.com/nl/styles/), [Polish](https://gladoffice.com/pl/styles/), [Czech](https://gladoffice.com/cs/styles/), [Malay](https://gladoffice.com/ms/styles/), [Hebrew](https://gladoffice.com/he/styles/)
+- [GladOffice styles](https://gladoffice.com/styles/): a page for each of over {styles} visual styles (woodcut, ink wash, Bauhaus, vaporwave and many more), each with its colours in light and dark, its two fonts, sample pictures, a live website made in the style, a ready prompt that tells an AI how to design in it, similar styles, and every GladOffice template made in it, each opening in the app. Filter by family, era, region, use, complexity and mood.
+- In other languages: {stylesLanguages}
 
 ## Help
 
 - [GladOffice help](https://gladoffice.com/help): what each app does, what every common file format is and how to open it, and how to convert between formats in the browser, with no upload
 - [Apps](https://gladoffice.com/help/apps), [Getting started](https://gladoffice.com/help/getting-started), [File formats](https://gladoffice.com/help/formats), [Conversions](https://gladoffice.com/help/conversions), [Word, Excel and PowerPoint files](https://gladoffice.com/help/office-files), [AI](https://gladoffice.com/help/ai), [Keyboard shortcuts](https://gladoffice.com/help/shortcuts), [Privacy](https://gladoffice.com/help/privacy), [Troubleshooting](https://gladoffice.com/help/troubleshooting)
-- In other languages: [French](https://gladoffice.com/fr/help), [Simplified Chinese](https://gladoffice.com/zh/help), [Traditional Chinese](https://gladoffice.com/zh-TW/help), [German](https://gladoffice.com/de/help), [Spanish](https://gladoffice.com/es/help), [Japanese](https://gladoffice.com/ja/help), [Korean](https://gladoffice.com/ko/help), [Portuguese](https://gladoffice.com/pt/help), [Italian](https://gladoffice.com/it/help), [Russian](https://gladoffice.com/ru/help), [Arabic](https://gladoffice.com/ar/help), [Hindi](https://gladoffice.com/hi/help), [Indonesian](https://gladoffice.com/id/help), [Vietnamese](https://gladoffice.com/vi/help), [Thai](https://gladoffice.com/th/help), [Dutch](https://gladoffice.com/nl/help), [Polish](https://gladoffice.com/pl/help), [Czech](https://gladoffice.com/cs/help), [Malay](https://gladoffice.com/ms/help), [Hebrew](https://gladoffice.com/he/help)
+- In other languages: {helpLanguages}
 
 ## Developer docs
 
@@ -52,7 +52,7 @@ Key facts:
 - [agents.md](https://gladoffice.com/agents.md): how to write a `.glad` file (a design, presentation, website or app) for a user to open in GladOffice, with examples
 - [.glad JSON Schema](https://gladoffice.com/schema/glad.json): JSON Schema 2020-12 of the JSON files of a `.glad` package (a ZIP: `document.json` at the root, each `pages/<name>.json` at `#/$defs/page`; [agents.md](https://gladoffice.com/agents.md) says how to write one), generated from the app's own file reader; [version 6.1, pinned](https://gladoffice.com/schema/glad-6.1.json)
 - Word, Excel and PowerPoint: write standard .docx, .xlsx or .pptx files; GladOffice opens them as they are.
-- In-app AI: hidden until the user adds their own provider key (Anthropic, OpenAI, Google Gemini, or any OpenAI-compatible endpoint). Requests then go straight from the browser to that provider, only when the user sends a message. AI edits go through the same undoable operations as the user's own edits.
+- In-app AI: hidden until the user adds their own provider key (Anthropic, OpenAI, Google Gemini, or any OpenAI-compatible endpoint). Requests then go straight from the browser to that provider, only when the user presses Send, starts an AI command or tests the connection. AI edits go through the same undoable operations as the user's own edits.
 - Command line and MCP server: the `gladoffice` npm package (`npx gladoffice`, Node.js 22.12 or later) reads, creates and edits Word, Excel, PowerPoint, PDF and `.glad` files from the command line and serves the same commands as a Model Context Protocol server for coding agents ([command line](https://gladoffice.com/docs/cli), [MCP server](https://gladoffice.com/docs/mcp)).
 
 ## Optional
