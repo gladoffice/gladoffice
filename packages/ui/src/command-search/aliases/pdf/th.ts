@@ -137,6 +137,7 @@ export default {
   'ribbon.protect.password': 'เข้ารหัส pdf, ล็อก pdf, ตั้งรหัสผ่าน',
   'ribbon.protect.removeSecurity': 'ถอดรหัส pdf, ปลดล็อก pdf, ลบรหัสผ่าน',
   'ribbon.protect.removeMetadata': 'ลบเมทาดาทา, ล้างข้อมูลไฟล์, ลบข้อมูลส่วนตัว',
+  'ribbon.protect.hiddenData': 'ตรวจสอบเอกสาร, ล้างข้อมูลแฝง, ความเป็นส่วนตัว, สำเนาสะอาด',
   'ribbon.protect.certify': 'ลายเซ็นดิจิทัล, ใบรับรอง, เซ็นด้วยใบรับรอง, รับรอง pdf',
   'ribbon.protect.validate': 'ตรวจลายเซ็น, ยืนยันลายเซ็น, ตรวจความถูกต้องลายเซ็น',
   'ribbon.signatures.trustStore': 'ใบรับรองหลัก, ใบรับรองที่เชื่อถือ, คลังใบรับรอง',

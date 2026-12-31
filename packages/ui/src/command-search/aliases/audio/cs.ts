@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': 'ztlumit výběr, umlčet úsek, vynulovat hlasitost výběru',
   'toolbar.addLabel': 'značka, časová značka, záložka, označit oblast',
   'toolbar.exportLabels': 'exportovat značky, seznam značek, cue sheet',
+  'edit.transcribe': 'řeč na text, přepis, titulky',
   'insert.speech': 'převod textu na řeč, syntéza řeči, namluvit text, číst nahlas, tts',
   'toolbar.record': 'nahrát zvuk, mikrofon, nahrávání hlasu, záznam zvuku',
   'toolbar.addTrack': 'nová stopa, přidat stopu, přidat zvukový kanál, více stop',

@@ -146,6 +146,7 @@ export default {
   'ribbon.protect.removeSecurity': 'PDF ontsleutelen, wachtwoord verwijderen, PDF ontgrendelen',
   'ribbon.protect.removeMetadata':
     'metagegevens wissen, bestandseigenschappen opschonen, privacygegevens verwijderen',
+  'ribbon.protect.hiddenData': 'document inspecteren, opschonen, privacy, schone kopie',
   'ribbon.protect.certify': 'PDF certificeren, digitale handtekening, ondertekenen met certificaat',
   'ribbon.protect.validate': 'digitale handtekening controleren, handtekening verifiëren',
   'ribbon.signatures.trustStore': 'vertrouwde certificaten, certificaatopslag, rootcertificaten',

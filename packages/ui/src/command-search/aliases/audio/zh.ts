@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': '选段静音，清除选段声音，振幅归零',
   'toolbar.addLabel': '添加标记，书签，标注区间',
   'toolbar.exportLabels': '导出标记，保存时间标签，导出Cue标记表',
+  'edit.transcribe': '语音转文字，听写稿，生成字幕',
   'insert.speech': '文字转语音，语音合成，生成朗读，TTS',
   'toolbar.record': '录声音，麦克风录音，人声录制',
   'toolbar.addTrack': '新增音轨，新建轨道，多轨',

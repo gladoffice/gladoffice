@@ -55,6 +55,8 @@ export default {
   'toolbar.image.Filters':
     'filtri foto, luminosità, contrasto, saturazione, sfocatura, seppia, bianco e nero',
   'toolbar.image.Crop to shape': 'ritaglia secondo forma, ritaglio circolare, maschera immagine',
+  'toolbar.image.Smart Upscale':
+    'migliora qualità, super risoluzione, nitidezza, aumenta risoluzione',
   'toolbar.image.Remove background':
     'rimuovi sfondo, scontorna, sfondo trasparente, cancella sfondo',
   'toolbar.image.Radius': 'angoli arrotondati, arrotonda angoli, raggio angoli',

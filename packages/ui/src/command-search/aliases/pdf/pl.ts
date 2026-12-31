@@ -148,6 +148,7 @@ export default {
   'ribbon.protect.removeSecurity': 'odszyfruj PDF, odblokuj PDF, usuń hasło',
   'ribbon.protect.removeMetadata':
     'usuń metadane, wyczyść właściwości pliku, prywatność, dane osobowe w metadanych',
+  'ribbon.protect.hiddenData': 'inspekcja dokumentu, oczyść plik, prywatność, czysta kopia',
   'ribbon.protect.certify': 'certyfikuj PDF, podpis cyfrowy, certyfikat, podpisz certyfikatem',
   'ribbon.protect.validate': 'sprawdź podpis, zweryfikuj podpisy, weryfikacja podpisów',
   'ribbon.signatures.trustStore': 'magazyn certyfikatów, certyfikaty główne, zaufane tożsamości',

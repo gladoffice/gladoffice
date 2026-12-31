@@ -150,6 +150,7 @@ export default {
   'ribbon.protect.removeSecurity': 'remover senha do PDF, descriptografar PDF, desbloquear PDF',
   'ribbon.protect.removeMetadata':
     'remover metadados, limpar propriedades do arquivo, apagar dados pessoais',
+  'ribbon.protect.hiddenData': 'inspecionar documento, higienizar, privacidade, cópia limpa',
   'ribbon.protect.certify': 'certificar PDF, assinar digitalmente, assinatura de certificação',
   'ribbon.protect.validate':
     'verificar assinatura, validar assinatura, conferir assinatura digital',

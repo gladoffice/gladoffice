@@ -54,6 +54,7 @@ export default {
     'penapis gambar, laras warna, kecerahan, kontras, ketepuan, kabur, sepia, skala kelabu, hitam putih',
   'toolbar.image.Crop to shape':
     'pangkas kepada bentuk, pangkas bulat, topeng bentuk, potong gambar ikut bentuk',
+  'toolbar.image.Smart Upscale': 'tingkatkan kualiti, resolusi super, tajamkan, besarkan gambar',
   'toolbar.image.Remove background':
     'alih keluar latar belakang, buang latar, latar lutsinar, potong keluar subjek',
   'toolbar.image.Radius': 'jejari sudut, bulatkan penjuru, penjuru bulat',
