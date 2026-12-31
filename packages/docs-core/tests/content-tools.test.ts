@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Editor } from '@tiptap/core'
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { executeTool } from '../src/ai/tools'
 import { editorExtensions } from '../src/editor/extensions'
 
 const ids = { bullet: null, ordered: null }
+
+// a chart's editing loads its number reader by itself
+afterEach(() => vi.dynamicImportSettled())
 
 it('non-string html leaves the document intact', async () => {
   const editor = new Editor({ extensions: editorExtensions, content: '<p>First</p>' })

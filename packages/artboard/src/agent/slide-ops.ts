@@ -403,7 +403,10 @@ export const SLIDE_OP_SCHEMAS = {
           corner: z.enum(TALK_CORNERS).optional(),
           size: z.enum(TALK_SIZES).optional(),
           shape: z.enum(TALK_SHAPES).optional(),
-          hidden: z.array(z.number().int()).optional().describe('indexes of slides without it'),
+          hidden: z
+            .array(z.number().int().min(0).describe('0-based slide index'))
+            .optional()
+            .describe('slides without it'),
         })
         .optional()
         .describe('the camera picture of the recorded talk'),
