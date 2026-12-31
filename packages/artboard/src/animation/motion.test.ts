@@ -87,6 +87,17 @@ describe('easings', () => {
     expect(Math.max(...c.kf!.map((f) => f.scale ?? 0))).toBeGreaterThan(1)
     expect(c.kf!.at(-1)!.scale).toBeCloseTo(1, 3)
   })
+
+  it('sampled keyframes end at exactly 1 for every length, so an exit does not come back', () => {
+    const el = { ...createText(), id: 't' }
+    for (let duration = 100; duration <= 8000; duration += 10) {
+      const c = compileEffect({ effect: 'fade', exit: true, duration, easing: 'spring' }, el, {
+        ...SIZE,
+        seed: '',
+      })
+      expect(c.kf!.at(-1)!.o, `${duration} ms`).toBe(1)
+    }
+  })
 })
 
 describe('seeds', () => {
