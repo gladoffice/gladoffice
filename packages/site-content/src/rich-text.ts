@@ -128,5 +128,6 @@ export async function writeRichText(document: JSONContent, { was }: RichText): P
   const whole = was.blocks ? written : `${written.trimEnd()}\n`
   const text = whole.replace(STAND_INS, (_, i: string) => sources[Number(i)] ?? '')
   const old = was.text.replace(/\r\n?/g, '\n')
-  return text.trimEnd() === old.trimEnd() ? was.text : text
+  // a text that was made empty is none, also for a field that is required
+  return text.trimEnd() === old.trimEnd() ? was.text : text.trim() && text
 }

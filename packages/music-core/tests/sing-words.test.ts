@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The robot singer's words (docs/spec/music/singer.md, From words to phones).
 import { describe, expect, it } from 'vitest'
+import type { TimelineBar } from '../src/arrange'
 import type { Syllable } from '../src/sing/phones'
-import { readWords, singFiles, type SungText } from '../src/sing/words'
+import { sungBy, sungVersion } from '../src/sing/verse'
+import { readWords, singFiles, sungLanguage, type SungText } from '../src/sing/words'
 import { loadDataFromDisk } from '../src/synth/data-disk'
 import { song } from './sing-song'
 
@@ -97,18 +99,133 @@ describe('sung words', () => {
       'Y [A]',
     ])
     expect(sung('Stil-le Nacht, hei-li-ge', 'de')).toEqual([
-      'SH T [IY] L',
+      'SH T [IH] L',
       'L [AX]',
       'N [A] KH T',
       'HH [A] ~IH',
-      'L [IY]',
+      'L [IH]',
       'G [AX]',
     ])
     expect(sung('さ く ら しゃ カ', 'ja')).toEqual(['S [A]', 'K [EU]', 'DX [A]', 'SH [A]', 'K [A]'])
     expect(sung('ほ ん', 'ja')).toEqual(['HH [O]', '[N]'])
     expect(sung('아 리 랑', 'ko')).toEqual(['[A]', 'DX [IY]', 'DX [A] NG'])
     // no rules of its own: plain letters without accents
-    expect(sung('été', 'fr')).toEqual(['[E] T E'])
+    expect(sung('dům', 'cs')).toEqual(['D [UW] M'])
+  })
+
+  it('a word in Latin letters is read whole and shared out over its notes', () => {
+    // the s between vowels, the two l and the silent t lie across or beyond the notes' edges
+    expect(sung('ro-se fil-le chan-tent', 'fr')).toEqual([
+      'DX [O]',
+      'Z [AX]',
+      'F [IY]',
+      'Y [AX]',
+      'SH [AA] N',
+      'T [AX]',
+    ])
+    expect(sung('las-sen Hän-de', 'de')).toEqual(['L [A]', 'S [AX] N', 'HH [EH] N', 'D [AX]'])
+    // a line that starts inside a word
+    expect(readWords([{ text: 'le', syllabic: 'end' }], 'fr').map(spell)).toEqual(['L [AX]'])
+  })
+
+  it('an accent parts two vowels of one note, and a double consonant closes the note before', () => {
+    expect(sung('día historia', 'es')).toEqual(['D [IY] A', '[IY] S T O DX Y A'])
+    expect(sung('uc-cel-lo mag-gio', 'it')).toEqual([
+      '[UW] T',
+      'T SH [E] L',
+      'L [O]',
+      'M [A] D',
+      'D ZH [O]',
+    ])
+    expect(sung('Na-ti-on', 'de')).toEqual(['N [A]', 'T S [IY]', '[O] N'])
+  })
+
+  it('French sounds a silent end before a vowel, and drops a weak e before one on its note', () => {
+    expect(sung("les en-fants c'est un a-mi", 'fr')).toEqual([
+      'L [E] Z',
+      '[AA] NG',
+      'F [AA] NG',
+      'S [EH] T',
+      '[OE] N',
+      '[A]',
+      'M [IY]',
+    ])
+    // a silent h lets the sound through, an aspirated one does not
+    for (const word of ['roses', 'hé-ros', 'huit', 'hi-boux', 'hau-tes', 'hors'])
+      expect(sung(`les ${word}`, 'fr')[0], word).toBe('L [E]')
+    for (const word of ['heu-res', 'hi-vers', 'hé-ro-ï-nes', 'hom-mes', 'hui-les', 'her-bes'])
+      expect(sung(`les ${word}`, 'fr')[0], word).toBe('L [E] Z')
+    expect(sung('u-ne\u203Fa-mie', 'fr')).toEqual(['[UE]', 'N [A]', 'M [IY]'])
+  })
+
+  it('a nasal vowel ends in the m, n or ng its next sound asks for', () => {
+    expect(sung('tem-po can-to não fim', 'pt')).toEqual([
+      'T [E] M',
+      'P [UW]',
+      'K [AH] N',
+      'T [UW]',
+      'N [AH] ~UH NG',
+      'F [IY] NG',
+    ])
+  })
+
+  it('Portuguese o is open before a last a or e, but for common words and -ores', () => {
+    const vowel = (word: string) => readWords(texts(word), 'pt').at(-2)?.held
+    for (const word of ['bo-la', 'for-te', 'mo-das']) expect(vowel(word), word).toBe('AO')
+    for (const word of [
+      'to-da',
+      'to-das',
+      'bo-ca',
+      'do-ces',
+      'es-po-sa',
+      'so-bre',
+      'flo-res',
+      'a-mo-res',
+    ])
+      expect(vowel(word), word).toBe('O')
+  })
+
+  it('kanji are sung by the reading the file gives, and on la without one', () => {
+    expect(sung('桜(さくら) 君《きみ》が', 'ja')).toEqual(['S [A] K EU DX A', 'K [IY] M IY G A'])
+    // the kana after a kanji are not the word
+    expect(sung('桜 君が', 'ja')).toEqual(['-', '-'])
+    expect(sung('食べ', 'und')).toEqual(['-'])
+    expect(sungLanguage(song('C D', '君 は', 'und'))).toBe('ja')
+    expect(singFiles(song('C D', '君 は', 'und'))).toEqual([])
+  })
+
+  it('a Japanese version in kana or Latin letters is the reading of one with kanji', () => {
+    const doc = song('C D E', '桜 _ _', 'ja')
+    doc.lyrics!.versions.latin = { lang: 'ja-Latn' }
+    const notes = doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id]!
+    expect(sungVersion(doc)).toBe('words')
+    ;['sa', 'ku', 'ra'].forEach((text, i) =>
+      (notes[i]!.lyric ??= []).push({ text, version: 'latin' }),
+    )
+    expect(sungVersion(doc)).toBe('latin')
+    const timeline = [{ section: doc.sections[0]!, bar: 1, repeatPass: 1 }] as TimelineBar[]
+    const sings = sungBy(doc, doc.tracks[0]!, timeline)
+    expect(notes.slice(0, 3).map((n) => sings(n, 0).text)).toEqual(['sa', 'ku', 'ra'])
+    // the shown words name no language, but their kana do
+    doc.lyrics!.versions.words!.lang = 'und'
+    notes[2]!.lyric!.unshift({ text: 'ら', version: 'words' })
+    expect([sungVersion(doc), sungLanguage(doc)]).toEqual(['latin', 'ja'])
+    // a reading that lacks a note's words would lose them
+    const last = notes[2]!.lyric!.pop()!
+    expect(sungVersion(doc)).toBe('words')
+    notes[2]!.lyric!.push(last)
+    // a version without kanji is sung itself, and one with other verses is no reading of it
+    notes[0]!.lyric!.push({ text: 'sa', version: 'latin', verse: 2 })
+    expect(sungVersion(doc)).toBe('words')
+    expect(sungVersion(song('C', 'さ', 'ja'))).toBe('words')
+  })
+
+  it('of several versions the one the score shows is sung, in its language', () => {
+    const doc = song('C', 'die', 'en')
+    doc.lyrics!.versions.de = { lang: 'de-AT' }
+    expect([sungVersion(doc), sungLanguage(doc)]).toEqual(['words', 'en'])
+    doc.lyrics!.default = 'de'
+    expect([sungVersion(doc), sungLanguage(doc)]).toEqual(['de', 'de'])
   })
 
   it('words in a script without rules are sung on la', () => {

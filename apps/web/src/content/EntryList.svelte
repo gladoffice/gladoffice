@@ -68,8 +68,12 @@
   const address = (entry: string, from?: string) =>
     addressOf({ ...site.place, at: collection.name, entry, ...(from ? { from } : {}) })
   const label = (path: string) => collection.fields.find(({ name }) => name === path)?.label || path
-  const isDraft = ({ path, locales }: Row) =>
-    [path, ...Object.values(locales)].some((each) => site.draftsFor(each).length)
+  /** its file in each language, there or not: a draft may be the first of one */
+  const places = (path: string) =>
+    collection.locales?.place
+      ? collection.locales.codes.map(({ code }) => pathInLocale(path, code, collection))
+      : [path]
+  const isDraft = ({ path }: Row) => places(path).some((each) => site.draftsFor(each).length)
   const languages = ({ locales }: Row) =>
     (collection.locales?.codes ?? []).filter(({ code }) => locales[code]).map((each) => each.label)
 
@@ -106,7 +110,8 @@
         all(row).map((path) => ({ path, base: site.content.shaOf(path) })),
         `Delete ${row.path}`,
       )
-      for (const draft of all(row).flatMap((path) => site.draftsFor(path))) site.forget(draft)
+      for (const draft of places(row.path).flatMap((path) => site.draftsFor(path)))
+        site.forget(draft)
       notify(() => t('removed', { title: row.title }), false)
     } catch (error) {
       sayFailure(error)
@@ -143,7 +148,8 @@
         ]
       })
       await site.save((await Promise.all(changes)).flat(), `Rename ${row.path} to ${to}`)
-      for (const [from, into] of moves) await site.rename(from!, into!)
+      const now = places(to)
+      for (const [i, from] of places(row.path).entries()) await site.rename(from, now[i]!)
     } catch (error) {
       sayFailure(error)
     }

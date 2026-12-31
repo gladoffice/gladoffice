@@ -56,6 +56,7 @@ export class EntryForm {
   readonly stuck = new SvelteSet<unknown>()
   /** '' for a new one */
   path = $state('')
+  private newKey = ''
 
   /** no `$derived`, which would be stale once the page went and the last draft is written */
   get dirty(): boolean {
@@ -79,7 +80,7 @@ export class EntryForm {
     return !this.file
   }
   private get draftKey(): string {
-    return this.path || `new:${this.content.name}${this.from ? `?from=${this.from}` : ''}`
+    return this.path || this.newKey
   }
   /** waits until every field has handed over what it shows */
   settle(): Promise<unknown> {
@@ -101,19 +102,13 @@ export class EntryForm {
   async open(): Promise<void> {
     const { site, content, path } = this
     await site.leaving
+    const all = await site.drafts.all().catch(() => [])
+    if (!path) this.newKey = await site.newDraft(content.name, this.from, all)
     // it was left while its save runs
     await site.saves.get(this.draftKey)
-    this.file = path ? await site.content.read(path) : undefined
+    await this.look()
     if (this.from) await site.content.read(this.from)
-    if (path && !this.file) {
-      const { locales } = content
-      this.missing =
-        !!locales?.place &&
-        locales.codes.some(({ code }) => site.content.shaOf(this.pathIn(code)) !== undefined)
-      this.gone = !this.missing && content.type === 'collection'
-    }
     const draft = await site.drafts.get(this.draftKey).catch(() => undefined)
-    const all = await site.drafts.all().catch(() => [])
     this.asides = all.filter(({ entry }) => entry.startsWith(asideOf(this.draftKey)))
     if (this.gone && !draft) return
     this.begin()
@@ -128,6 +123,19 @@ export class EntryForm {
     if (typeof draft.values === 'string' && this.text !== undefined) this.text = draft.values
     else this.values = draft.values
     this.files = draft.files
+  }
+
+  /** the file as it is in the repository now */
+  private async look(): Promise<void> {
+    const { site, path } = this
+    const { locales, type } = this.content
+    this.file = path ? await site.content.read(path) : undefined
+    const absent = !!path && !this.file
+    this.missing =
+      absent &&
+      !!locales?.place &&
+      locales.codes.some(({ code }) => site.content.shaOf(this.pathIn(code)) !== undefined)
+    this.gone = absent && !this.missing && type === 'collection'
   }
 
   /** the values of the file, or those a new one starts with */
@@ -183,7 +191,12 @@ export class EntryForm {
     this.draftAt = undefined
     this.site.forget(this.draftKey)
   }
-  discard(): void {
+  /** back to the file of now: the one the draft began from may be an older one */
+  async discard(): Promise<void> {
+    await this.look()
+    this.reset()
+  }
+  private reset(): void {
     this.files = []
     this.problems = []
     this.begin()
@@ -333,7 +346,7 @@ export class EntryForm {
     const mine = this.setAside()
     this.conflict = undefined
     this.file = { sha: sha!, text: theirs ?? '' }
-    this.discard()
+    this.reset()
     const run = () => {
       dismiss('content-theirs')
       void this.bringBack(mine)
