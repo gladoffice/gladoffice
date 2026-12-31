@@ -100,6 +100,7 @@ import {
   THEME_PART_PATH,
   THEME_REL_TYPE,
   editedThemeXml,
+  readThemeColors,
   type ThemeFormat,
 } from './theme'
 import {
@@ -1521,6 +1522,10 @@ export async function saveDocx(
         },
         landMedia,
         docPrId: () => DOCPR_ID_BASE + ++docPrSeq,
+        themeColors: {
+          ...readThemeColors((await zip.file(THEME_PART_PATH)?.async('string')) ?? ''),
+          ...options.themeColors,
+        },
       })
     : null
   const newDiagramParts = diagrams?.parts ?? []

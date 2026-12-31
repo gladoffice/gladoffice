@@ -109,10 +109,12 @@ box's height or a fourteenth of its width; it has no smallest size: a large diag
   rectangle. Links are straight or have three segments, end in an arrow and go round the boxes:
   each link of `links` takes, of the lanes beside and between the boxes, the one that crosses the
   fewest boxes and links and is shortest. A label lies beside its link where it covers least.
-- **Right to left:** when the first letter with a direction in the outline is Hebrew or Arabic,
-  the drawing is mirrored: the first branches go left, a flowchart to the right goes left. On a page
-  each text has the direction of its own letters; Docs writes them all left to right.
-- **Look:** the document's theme: accents, the page's own light or dark ground, the minor font. A
+- **Right to left** (smartart.md, Model, `rtl`): when the first letter with a direction in the
+  outline is Hebrew or Arabic, the drawing is mirrored: the first branches go left, a flowchart to
+  the right goes left. Each text has the direction of its own letters, in Docs and its files too.
+- **Look:** the document's theme: accents, the page's own light or dark ground, the minor font. In
+  Docs the theme's accents and its first dark and light colour (`themePalette`): a diagram that
+  Docs made or edited takes a new theme at once and is saved in it. A
   main shape is filled with its accent and has white or black text, whichever reads better; the
   others have a tint of it. The other ten layouts keep Office's colours. A node's or a link's look
   that the user changed stays; a look the layout gave follows the node's new place or kind. A link
@@ -193,8 +195,7 @@ list show kinds, labels and links.
 ## Not in this version
 
 Notes and icons on nodes, swimlanes, free
-places, an outline kept in `.pptx`, a node's text inside its PowerPoint shape, theme
-colours for a diagram in Docs.
+places, an outline kept in `.pptx`, a node's text inside its PowerPoint shape.
 
 ## Acceptance
 
@@ -234,5 +235,7 @@ save and open`, `the design ops make and edit a flowchart`.
 packages/pptx-artboard/tests/graph-diagram.test.ts: `a flowchart is shapes with text and joined
 connectors in PowerPoint`, `a bent connector keeps its bend through PowerPoint`.
 packages/docs-core/tests/smartart-docs.test.ts: `a flowchart in Docs is drawn, edited and saved as
-Word SmartArt`. E2E (e2e/web/mind-map.spec.ts, Chromium): `a mind map grows by Tab and Enter and
+Word SmartArt`, `a flowchart in Docs takes the document’s theme colours, on the page and in the saved
+file`; packages/diagram-core/tests/drawing.test.ts: `a mind map and a flowchart take the theme’s
+colours, the other layouts Office’s`. E2E (e2e/web/mind-map.spec.ts, Chromium): `a mind map grows by Tab and Enter and
 undoes step by step`, `a flowchart is edited as an outline`, `a branch is dragged onto another node`.
