@@ -85,6 +85,24 @@ it('convert keeps the numbers of Word lists right after another in Markdown', as
   expect(readFileSync(out, 'utf8')).toBe(lists)
 })
 
+it.each([
+  ['- One\n\nPlain\n\n- Two\n'],
+  ['1. One\n\nPlain\n\n1. Two\n'],
+  ['1. One\n\nPlain\n\n2. Two\n'],
+  ['- One\n  - Inner\n\nPlain\n\n- Two\n'],
+])('a plain paragraph between two list items stays between two lists in Word: %j', async (lists) => {
+  const dir = tempDir()
+  const [md, doc, out] = ['in.md', 'doc.docx', 'out.md'].map((name) => join(dir, name)) as [
+    string,
+    string,
+    string,
+  ]
+  writeFileSync(md, lists)
+  expect((await run(['convert', md, '--to', 'docx', '--out', doc])).code).toBe(0)
+  expect((await run(['convert', doc, '--to', 'md', '--out', out])).code).toBe(0)
+  expect(readFileSync(out, 'utf8')).toBe(lists)
+})
+
 it('convert keeps a Word list start and continuation in Markdown and HTML', async () => {
   const dir = tempDir()
   const file = (name: string) => join(dir, name)
