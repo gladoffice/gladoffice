@@ -4,6 +4,7 @@
  * small field grammars shared by the importer and the exporter.
  */
 import type { TimeSig, TrackClef } from '../model'
+import type { ReportFn, Voice, VoiceBar } from './abc-read-types'
 import { MAJOR_KEYS, MINOR_KEYS } from './musicxml-directions'
 
 /** C D E F G A B as letter numbers 0-6, and their natural pitch classes. */
@@ -138,6 +139,24 @@ export function abcClef(text: string): TrackClef | undefined {
     .replace(/"[^"]*"/g, ' ')
   const match = /(?:^|\s)(?:clef\s*=\s*)?(treble|bass|alto|tenor)(?=\s|$)/i.exec(plain)
   return match ? (match[1]!.toLowerCase() as TrackClef) : undefined
+}
+
+const itemsIn = (bar: VoiceBar) => bar.layers.reduce((n, layer) => n + layer.length, 0)
+/** A clef a voice's field names: its own before its first note, else a change from here on. */
+export function changeClef(v: Voice, clef: TrackClef | undefined): void {
+  if (!clef) return
+  const items = itemsIn(v.cur)
+  if (items) v.nextClef = { clef, items }
+  else if (v.bars.length) v.cur.clef = clef
+  else v.clef = clef
+}
+/** A clef named inside the bar `closed` starts the voice's next one. */
+export function startClef(v: Voice, closed: VoiceBar, report: ReportFn): void {
+  if (!v.nextClef) return
+  if (itemsIn(closed) > v.nextClef.items)
+    report('approximated', 'clef change inside a bar shown from the next bar', v)
+  v.cur.clef = v.nextClef.clef
+  delete v.nextClef
 }
 
 /** Clef and transposition words of a K: or V: field that would move pitches. */

@@ -2,6 +2,7 @@
 /** What an import or export had to drop or approximate (docs/spec/music.md, Interchange). */
 import type { Deviation, MusicDoc } from '../model'
 import type { MixNote } from './import-mix'
+import { hasClefs } from '../clefs'
 import { CURVES } from '../curves'
 
 export type InterchangeNote = Deviation
@@ -41,6 +42,15 @@ export function lostCurves(doc: MusicDoc): InterchangeNote[] {
       what: `${name} curve`,
     })),
   )
+}
+
+/** The clef changes MIDI has no place for, one note a track. */
+export function lostClefs(doc: MusicDoc): InterchangeNote[] {
+  if (!hasClefs(doc)) return []
+  const bars = doc.sections.flatMap((s) => s.bars)
+  return doc.tracks
+    .filter((track) => bars.some((b) => b.clefs?.[track.id]))
+    .map((track) => ({ kind: 'dropped', part: track.name, what: 'clef changes' }))
 }
 
 /** Notes of one kind, part and text, with every measure they were reported in (in order). */

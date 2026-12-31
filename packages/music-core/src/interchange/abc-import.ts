@@ -19,6 +19,7 @@ import {
   type TimeSig,
   type Track,
 } from '../model'
+import { setBarClef } from '../clefs'
 import { trackClef } from '../tracks'
 import { declareLyricVersions } from '../lyric-versions'
 import { MAX_EVENTS, MAX_TUPLET, parseMusicFile, serialize } from '../file'
@@ -178,6 +179,8 @@ function assemble(
   } else form = sections.map((s) => s.id)
 
   let running = bpm
+  /** the clef each voice is read in, treble when it names none */
+  const shown = voices.map((v) => v.clef ?? 'treble')
   for (const [si, index] of indexOf) {
     const section = sections[index]!
     const perVoice = voices.map((v) => v.bars.filter((b) => b.section === si))
@@ -285,6 +288,8 @@ function assemble(
             `ABC: bar ${b + 1} has more than ${MAX_EVENTS} events in one voice; split the tune`,
           )
         bar.notes[tracks[vi]!.id] = events
+        if (vb?.clef && vb.clef !== shown[vi] && !v.percussion)
+          setBarClef(bar, tracks[vi]!.id, (shown[vi] = vb.clef))
       })
       if (chords.size)
         bar.chords = [...chords]

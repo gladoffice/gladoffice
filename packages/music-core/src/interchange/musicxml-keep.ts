@@ -4,9 +4,11 @@
  * (docs/spec/music/score-model.md, Kept MusicXML elements; interchange.md, MusicXML).
  */
 import { MAX_KEPT_IN_BAR } from '../file'
-import type { Bar } from '../model'
+import { setBarClef } from '../clefs'
+import { DRUM_PRESETS, type Bar, type TrackClef } from '../model'
 import { fits, nest, type Report } from './musicxml-notes'
 import type { DirectionMark, DirectionMarks } from './musicxml-directions'
+import { readClef, type SourcePart } from './musicxml-parts'
 import { xmlText, type Xml } from './musicxml-xml'
 
 const element = (name: string, children: Xml[] = [], text = ''): Xml => ({
@@ -79,11 +81,12 @@ const SILENT = ['clef', 'staff-details', 'measure-style', 'bar-style']
 /**
  * An `<attributes>`'s children the model does not hold, per staff (their `number`), each as
  * an `<attributes>` with that number left out: `seen` holds the staves whose first clef the
- * score already took.
+ * score already took, `change` gets their later ones, of which it keeps those no track can have.
  */
 export function keptAttributes(
   node: Xml,
   seen: Set<string>,
+  change: (staff: string, clef: TrackClef | undefined, node: Xml) => void,
 ): { staff: string; node: Xml; what: string[] }[] {
   const byStaff = new Map<string, Xml[]>()
   for (const c of node.children) {
@@ -92,6 +95,11 @@ export function keptAttributes(
     if (c.name === 'clef' && !seen.has(staff)) {
       seen.add(staff)
       continue
+    }
+    if (c.name === 'clef') {
+      const clef = readClef(c)
+      change(staff, clef, { ...node, children: [withoutNumber(c)] })
+      if (clef) continue
     }
     byStaff.set(staff, [...(byStaff.get(staff) ?? []), withoutNumber(c)])
   }
@@ -113,6 +121,43 @@ const withoutNumber = (node: Xml): Xml => ({
   ...node,
   attrs: Object.fromEntries(Object.entries(node.attrs).filter(([k]) => k !== 'number')),
 })
+
+/** A later clef of a staff where the source writes it; `clef` is none for one no track can have. */
+export interface ClefChange {
+  staff: string
+  measure: number
+  at: number
+  clef?: TrackClef
+  node: Xml
+  report: Report
+}
+/**
+ * A part's clef changes on its bars (format-ops.md, Tracks › Clef changes). One inside a bar is
+ * read from the next bar on and also kept as written; after a kept clef the next change is
+ * written even where the score reads that clef anyway, as an export needs it.
+ */
+export function placeClefs(
+  part: SourcePart,
+  changes: ClefChange[],
+  bars: Bar[],
+  lengths: number[],
+): void {
+  const shown = new Map<string, TrackClef | undefined>(part.clefs)
+  for (const c of [...changes].sort((a, b) => a.measure - b.measure || a.at - b.at)) {
+    const track = part.tracks.get(c.staff)
+    if (!track || DRUM_PRESETS.includes(track.instrument.preset)) continue
+    const late = c.at > 1e-6
+    const inside = late && c.at < lengths[c.measure]! - 1e-6
+    const target = bars[c.measure + (late ? 1 : 0)]
+    if (c.clef && inside) {
+      keepInBar(bars, c.measure, track.id, c.at, c.node, [], c.report)
+      c.report('approximated', 'clef change inside a bar shown from the next bar')
+    }
+    if (c.clef && target && (inside || shown.get(c.staff) !== c.clef))
+      setBarClef(target, track.id, c.clef)
+    shown.set(c.staff, c.clef)
+  }
+}
 
 /** The barline's children the model does not hold, and their reports. */
 export function keptBarline(

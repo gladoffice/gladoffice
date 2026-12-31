@@ -21,6 +21,7 @@ import {
   type TimeSig,
   type TrackClef,
 } from '../model'
+import { heldClefs } from '../clefs'
 import { grandStaffParts, trackClef, trackTranspose } from '../tracks'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import { programForPreset } from './gm'
@@ -79,6 +80,8 @@ export interface ExportBar {
   ticks: number
   sectionStart?: true
   endingFrom?: Bar
+  /** the clef change each track is read in (Tracks › Clef changes) */
+  held?: Bar['clefs']
 }
 function writtenBars(doc: MusicDoc, report: InterchangeNote[]): ExportBar[] {
   if (doc.sections.length !== 1 || doc.form.length !== 1 || doc.form[0] !== doc.sections[0]?.id)
@@ -86,6 +89,7 @@ function writtenBars(doc: MusicDoc, report: InterchangeNote[]): ExportBar[] {
       kind: 'approximated',
       what: 'section/form structure written in form order without section identities',
     })
+  const clefs = heldClefs(doc)
   return doc.form.flatMap((id) => {
     const section = doc.sections.find((s) => s.id === id)
     if (!section) throw new Error(`MusicXML: missing section ${id}`)
@@ -93,6 +97,7 @@ function writtenBars(doc: MusicDoc, report: InterchangeNote[]): ExportBar[] {
     const written: ExportBar[] = section.bars.map((bar, i) => ({
       bar: structuredClone(bar),
       ...contexts[i]!,
+      held: clefs.get(bar)!.held,
       ...(i === 0 && { sectionStart: true as const }),
     }))
     // Alternate endings share the tie from the last bar played before the fork.
@@ -525,7 +530,8 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
         else if (event.hairpin === 'end' || event.dyn) opening = undefined
       }
     }
-    const clef = trackClef(doc, track.id)
+    const own = trackClef(doc, track.id)
+    const clefAt = (bi: number) => bars[bi]!.held?.[track.id] ?? (own as TrackClef)
     const measures = bars
       .map(({ bar, key, timeSig, ticks }, bi) => {
         let content = '<attributes>' + (bi === 0 ? tag('divisions', divisions) : '')
@@ -538,7 +544,11 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
         )
           content += timeXml(timeSig)
         // the clef, set or chosen; a drum voice's staff writes none (Tracks › Clef)
-        if (bi === 0 && clef !== 'percussion') content += CLEF_XML[clef]
+        if (
+          own !== 'percussion' &&
+          (bi === 0 || bar.clefs?.[track.id] || clefAt(bi) !== clefAt(bi - 1))
+        )
+          content += CLEF_XML[clefAt(bi)]
         if (bi === 0 && transpose) content += transposeXml(transpose)
         content += '</attributes>'
         if (bi === 0)

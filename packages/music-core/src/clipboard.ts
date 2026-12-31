@@ -25,13 +25,15 @@ import {
   type MusicDoc,
   type NoteEvent,
   type TimeSig,
+  type TrackClef,
   type VoiceNo,
 } from './model'
 import { MAX_EVENTS, durationSchema, lyricSchema, noteEventSchema } from './file'
+import { hasClefs, heldClefs, setBarClef } from './clefs'
 import { parsePitchName } from './theory'
 import { takeTicks } from './voice-edit'
 import { MAX_LYRIC_VERSIONS, declareLyricVersions, type LyricVersions } from './lyric-versions'
-import { LYRIC_VERSES, PRESET_NAMES, barTicks } from './model'
+import { LYRIC_VERSES, PRESET_NAMES, TRACK_CLEFS, barTicks } from './model'
 
 export const CLIP_FORMAT = 'gladmusic-clip'
 export const CLIP_VERSION = 1
@@ -56,6 +58,8 @@ export interface ClipBar {
   chords?: ChordSlot[]
   /** per clip track, every voice */
   notes: NoteEvent[][]
+  /** per clip track, the clef change it is read in; null: the track's own clef */
+  clefs?: (TrackClef | null)[]
 }
 /** Whole bars of chosen notes tracks. */
 export interface BarsClip {
@@ -115,6 +119,7 @@ const clipOf = <E extends z.ZodType>(event: E) =>
               )
               .optional(),
             notes: z.array(z.array(event).max(MAX_EVENTS)),
+            clefs: z.array(z.enum(TRACK_CLEFS).nullable()).optional(),
           }),
         )
         .min(1)
@@ -225,6 +230,7 @@ export function copySelection(doc: MusicDoc, selection: ClipSelection): MusicCli
       if (!track || track.kind !== 'notes') throw new Error(`"${id}" is not a notes track`)
       return track
     })
+    const held = hasClefs(doc) && heldClefs(doc)
     return {
       format: CLIP_FORMAT,
       version: CLIP_VERSION,
@@ -238,6 +244,7 @@ export function copySelection(doc: MusicDoc, selection: ClipSelection): MusicCli
           key: context.key,
           ...(selection.chords !== false ? { chords: structuredClone(bar.chords ?? []) } : {}),
           notes: tracks.map((t) => structuredClone(barEvents(doc, bar, t.id, context.ticks))),
+          ...(held ? { clefs: tracks.map((t) => held.get(bar)!.held[t.id] ?? null) } : {}),
         }
       }),
     }
@@ -353,6 +360,10 @@ export function clipScore(
       })
       key = b.key
       sig = b.timeSig
+      const before = clip.bars[section.bars.length - 2]?.clefs
+      b.clefs?.forEach((clef, i) => {
+        if (clef && clef !== before?.[i]) setBarClef(section.bars.at(-1)!, `t${i + 1}`, clef)
+      })
     }
     declareLyricVersions(doc, lyrics)
     return doc
