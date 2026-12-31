@@ -262,7 +262,7 @@ describe('the player of PowerPoint presets (docs/spec/pptx-mapping.md, Animation
     const part = (list: boolean[]) => list.filter(Boolean).length / list.length
 
     /** the presets that uncover their shape, each with its options */
-    const reveals: Effect[] = ANIM_PRESET_KINDS.flatMap((effect) => {
+    const reveals: Effect[] = ANIM_PRESET_KINDS.flatMap((effect): Effect[] => {
       const def = animPresetOf(effect)!
       if (!/ filter="(?!fade|image)/.test(def.body) || /^(?:splitIn|wheel)$/.test(effect)) return []
       const ids = def.id === 6 ? [4, 6, 8, 13] : [def.id]

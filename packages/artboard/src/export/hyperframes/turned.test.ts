@@ -8,7 +8,9 @@ it('an own rotation stays in every transform the keyframes write', () => {
     { o: 0, wh: [0, 1] as [number, number] },
     { o: 1, wh: [1, 1] as [number, number] },
   ]
-  const auto = [{ id: 'a', effect: 'zoom', duration: 500, delay: 0, kind: 'entrance' as const, kf }]
+  const auto = [
+    { id: 'a', effect: 'zoom' as const, duration: 500, delay: 0, kind: 'entrance' as const, kf },
+  ]
   const { css } = sceneMotion(
     { auto, clicks: [] },
     {

@@ -63,7 +63,7 @@ describe('the player finished', () => {
       { o: 0, y: 540 },
       { o: 1, y: -540 },
     ]
-    const step = { id: el.id, effect: 'fly-up', duration: 1000, delay: 0, hold: true, kf }
+    const step = { id: el.id, effect: 'fly-up' as const, duration: 1000, delay: 0, hold: true, kf }
     artboardPlayer(root, { auto: [], clicks: [[step]] }).finish()
     expect(played).toHaveLength(1)
     expect(played[0]!.delay).toBeLessThan(-1000)
