@@ -1358,6 +1358,7 @@
     "schema",
     "silent",
     "slur-open",
+    "tab-unplayable",
     "table_header",
     "text_numbers",
     "toc_stale",
@@ -19863,6 +19864,16 @@
                           "minItems": 1,
                           "type": "array"
                         },
+                        "strings": {
+                          "items": {
+                            "maximum": 10,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "maxItems": 16,
+                          "minItems": 1,
+                          "type": "array"
+                        },
                         "tech": {
                           "enum": [
                             "pizz",
@@ -20450,6 +20461,16 @@
                                 "spelled": {
                                   "items": {
                                     "type": "string"
+                                  },
+                                  "maxItems": 16,
+                                  "minItems": 1,
+                                  "type": "array"
+                                },
+                                "strings": {
+                                  "items": {
+                                    "maximum": 10,
+                                    "minimum": 0,
+                                    "type": "integer"
                                   },
                                   "maxItems": 16,
                                   "minItems": 1,
@@ -22225,6 +22246,23 @@
             "required": true,
             "type": "string"
           },
+          "strings": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 10,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tie": {
             "type": "boolean"
           },
@@ -22771,6 +22809,58 @@
           }
         },
         "group": "sound"
+      },
+      "setTrackTab": {
+        "aliases": [
+          "set_track_tab"
+        ],
+        "fields": {
+          "capo": {
+            "maximum": 12,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "strings": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "guitar",
+                      "guitarDropD",
+                      "guitarDadgad",
+                      "bass",
+                      "bass5",
+                      "ukulele",
+                      "mandolin"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "maximum": 127,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "maxItems": 10,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true,
+            "unit": "MIDI"
+          },
+          "track": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "tracks"
       },
       "setTrackTranspose": {
         "aliases": [

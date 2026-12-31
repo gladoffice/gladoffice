@@ -12,6 +12,7 @@ import type { VoiceData } from './synth/voice-data'
 import type { LyricVersions } from './lyric-versions'
 import type { MusicReference } from './reference'
 import type { TrackCurves } from './curves'
+import type { TrackTab } from './tab'
 import type { Metadata } from '@gladoffice/gladformat/metadata'
 
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
@@ -188,6 +189,8 @@ export interface NoteEvent {
   arp?: Arpeggio
   /** the velocity of each `chord` pitch, in its order */
   chordVel?: number[]
+  /** 2.2: the tab string chosen for each pitch, 0 where the rule chooses (tab.ts) */
+  strings?: number[]
   /** sustain pedal marks inside the event */
   pedalAt?: PedalAt[]
   /** sung syllables, one per verse, in verse order */
@@ -349,6 +352,8 @@ export interface Track {
   clef?: TrackClef
   /** 2.2, notes tracks: semitones it sounds from where it is written (format-ops.md, Tracks › Written key) */
   transpose?: number
+  /** 2.2, notes tracks: the tablature under its staff (tab.ts) */
+  tab?: TrackTab
   /** 2.1: the part this track is a staff of; neighbours sharing it are a grand staff (docs/format/gladmusic.md, Tracks) */
   part?: string
   extensions?: Extensions

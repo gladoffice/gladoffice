@@ -150,11 +150,20 @@ export function selection(model: Model, addresses: Address[], pitch?: number) {
   return set
 }
 
-export function inBand(notes: RollNote[], left: number, right: number, low: number, high: number) {
+/** The notes of one voice that a band touches: the edited `voice`'s, when it touches any. */
+export function inBand(
+  notes: RollNote[],
+  left: number,
+  right: number,
+  low: number,
+  high: number,
+  voice: VoiceNo,
+) {
   const hits = notes.filter(
     (n) => n.start <= right && n.start + n.ticks >= left && n.pitch >= low && n.pitch <= high,
   )
-  return hits.filter((n) => n.voice === hits[0]!.voice)
+  const v = hits.some((n) => n.voice === voice) ? voice : hits[0]?.voice
+  return hits.filter((n) => n.voice === v)
 }
 
 export type Change = {

@@ -630,14 +630,26 @@ export async function scorePdf(
     return [...w.text].every((c) => c === ' ' || own?.has(c))
   }
   const shapes = new Set(words.filter((w) => w.words.rtl || !drawsAll(w.words)))
-  const shaped = [...shapes]
-  const plain = words.filter((w) => !shapes.has(w))
   const pages = Array.from({ length: count }, () => pdf.addPage([pageWidth, pageHeight]))
   for (const item of placed) await drawShapes(pages[item.page]!, item)
   // characters no font here can draw: never left out without the caller hearing of them
   const missing = new Set<string>()
-  for (const item of plain) setText(pages[item.page]!, item.words, faces, missing)
-  if (shaped.length) await setShapedText(pdf, pages, shaped, missing)
+  const shaped = shapes.size ? await shapeWords(pdf, pageHeight, [...shapes], missing) : undefined
+  // in score order, both kinds together: a verse that mixes them reads back in order
+  let run: Word[] = []
+  let at = 0
+  const draw = async () => {
+    if (run.length) await shaped!.draw(pages[at]!, run)
+    run = []
+  }
+  for (const item of words) {
+    const own = shaped?.words.get(item)
+    if (!own || item.page !== at) await draw()
+    at = item.page
+    if (own) run.push(...own)
+    else setText(pages[at]!, item.words, faces, missing)
+  }
+  await draw()
   if (missing.size) options.missing?.([...missing].join(''))
   return pdf.save()
 }
@@ -649,12 +661,12 @@ export async function scorePdf(
  * kept as real text (pdf-text's shaped faces), the pieces laid out in visual order. A
  * character no face has is left out and noted in `missing`.
  */
-async function setShapedText(
+async function shapeWords<Item extends { words: Words }>(
   pdf: PDFDocument,
-  pages: PDFPage[],
-  items: { page: number; words: Words }[],
+  pageHeight: number,
+  items: Item[],
   missing: Set<string>,
-): Promise<void> {
+): Promise<{ words: Map<Item, Word[]>; draw: (page: PDFPage, words: Word[]) => Promise<void> }> {
   const [{ sfntBytes, fallbackRuns }, { bidiRuns, drawWords, embedShapedFont, loadFontkit }] =
     await Promise.all([import('@gladoffice/fonts'), import('@gladoffice/pdf-text')])
   pdf.registerFontkit(await loadFontkit())
@@ -678,7 +690,8 @@ async function setShapedText(
     })
   }
   const styles = new Map<string, { family: string; style: TextStyle; text: string }>()
-  const words = items.map(({ page, words }) => {
+  const words = items.map((item) => {
+    const { words } = item
     const chars = [...words.text]
     const keys = families(chars).map((list) =>
       list.map((family) => `${family}|${styleKey(words.style)}`),
@@ -690,7 +703,7 @@ async function setShapedText(
         else styles.set(key, { family: key.split('|')[0]!, style: words.style, text: chars[i]! })
       }
     })
-    return { page, words, chars, keys }
+    return { item, words, chars, keys }
   })
   // each family's faces (one per unicode-range slice), the space requested in each
   const slices = new Map<string, { url: string; bytes: Uint8Array; text: string }[]>()
@@ -714,7 +727,7 @@ async function setShapedText(
    * cut where the face slice changes (a right-to-left run's pieces right to left).
    * Characters no slice has are missing.
    */
-  const placed = words.map(({ page, words: item, chars, keys }) => {
+  const placed = words.map(({ item: source, words: item, chars, keys }) => {
     const offsets: number[] = []
     chars.reduce((at, c) => (offsets.push(at), at + c.length), 0)
     const pieces: Piece[] = []
@@ -737,7 +750,7 @@ async function setShapedText(
       })
       pieces.push(...(run.direction === 'rtl' ? own.reverse() : own))
     }
-    return { page, item, pieces }
+    return { source, item, pieces }
   })
   const byUrl = new Map<string, Piece[]>()
   for (const { pieces } of placed)
@@ -777,8 +790,8 @@ async function setShapedText(
   // each word's pieces from its anchor, left to right in visual order (in right-to-left
   // text, start is the right end), and written in that order: PDF readers then keep the
   // spaces between them; the extraction order of a phrase is approximate (Beta)
-  const drawn = new Map<number, Word[]>()
-  for (const { page, item, pieces } of placed) {
+  const drawn = new Map<Item, Word[]>()
+  for (const { source, item, pieces } of placed) {
     const shapes = (piece: Piece) => faces.get(piece.url)?.shapes?.get(piece.word!)
     const kept = pieces.filter((piece) => piece.word && shapes(piece))
     for (const piece of kept) {
@@ -787,7 +800,7 @@ async function setShapedText(
       for (const glyph of shape.glyphs)
         if (glyph.id === 0 && glyph.text.trim()) missing.add(glyph.text)
       piece.word!.size = item.size
-      piece.word!.top = pages[page]!.getHeight() - item.y
+      piece.word!.top = pageHeight - item.y
       piece.word!.width = (shape.advance * item.size) / shape.unitsPerEm
     }
     const total = kept.reduce((sum, piece) => sum + piece.word!.width, 0)
@@ -802,9 +815,10 @@ async function setShapedText(
       piece.word!.x = x
       x += piece.word!.width
     }
-    const own = drawn.get(page) ?? []
-    own.push(...kept.map((piece) => piece.word!))
-    drawn.set(page, own)
+    drawn.set(
+      source,
+      kept.map((piece) => piece.word!),
+    )
   }
-  for (const [at, own] of drawn) await drawWords(pages[at]!, own, 1, faces)
+  return { words: drawn, draw: (page, own) => drawWords(page, own, 1, faces) }
 }

@@ -64,6 +64,8 @@ import {
   type DirectionResult,
 } from './musicxml-directions'
 import { LONGEST_BAR, splitLongMeasures } from './musicxml-split'
+import { readTabs } from './musicxml-tab'
+import { keepChosenStrings } from '../tab'
 import { placeRamps, type RampWord, type RestoreWord } from './musicxml-tempo'
 import {
   WOODBLOCK_KEY,
@@ -158,6 +160,10 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             ...m,
             children: children(m, 'part').find((p) => p.attrs.id === id)?.children ?? [],
           }))
+    const name = value(definition, 'part-name').replace(/\s+/g, ' ').trim() || id
+    const { tabs, linked } = readTabs(measures, (i, what) =>
+      reporter(name, measures[i], i)('dropped', what),
+    )
     const staves = new Set<string>(['1'])
     /** lanes by staff in order of appearance; a staff's pitched lane comes first */
     const used = new Map<string, Set<string>>()
@@ -179,7 +185,9 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         lanes.add(laneOf(n, staff))
       }
     }
-    const staffList = [...staves].filter(Boolean).sort((a, b) => Number(a) - Number(b))
+    const staffList = [...staves]
+      .filter((s) => s && !linked.has(s))
+      .sort((a, b) => Number(a) - Number(b))
     const lanes = new Map(
       staffList.map((staff) => {
         const list = [...(used.get(staff) ?? [])]
@@ -193,7 +201,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     )
     return {
       id,
-      name: value(definition, 'part-name').replace(/\s+/g, ' ').trim() || id,
+      name,
       preset: presetForPart(definition, words),
       measures,
       staves: staffList,
@@ -203,6 +211,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       voices: new Map(),
       lastLane: new Map(),
       clefs: firstClefs(measures),
+      tabs,
       ours: isOurPart(measures),
     }
   })
@@ -926,6 +935,13 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       const chosen = track && trackClef(doc, track.id)
       if (track && chosen !== 'percussion' && (clef !== 'treble' || chosen !== clef))
         track.clef = clef
+    }
+  for (const part of parts)
+    for (const [staff, tab] of part.tabs) {
+      const track = part.tracks.get(staff)
+      if (!track) continue
+      track.tab = tab
+      keepChosenStrings(doc, track)
     }
   parts.forEach((part, pi) =>
     placeClefs(
