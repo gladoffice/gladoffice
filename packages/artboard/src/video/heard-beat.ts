@@ -13,6 +13,8 @@ const CLEAR = 1.8
 const BAR = 4
 /** the most that is listened to, seconds */
 const HEARD = 180
+/** the part, seconds, the tempo is looked for in; the rest only makes it finer */
+const SEARCHED = 45
 
 /** the rises in loudness of low, middle and high sounds together, and of the low ones alone */
 function rises(channels: readonly Float32Array[], rate: number) {
@@ -69,6 +71,20 @@ function onBeats(x: Float32Array, period: number, first: number): number {
   return n ? sum / n : 0
 }
 
+/** the beat, frames, within `spread` of `lag` that falls on the most rises of `x`, from one of `firsts` on */
+function finest(x: Float32Array, lag: number, spread: number, firsts: readonly number[]) {
+  let best = { period: 0, first: 0, worth: 0 }
+  // steps that part by a quarter of a frame at the end
+  const fine = (lag / x.length) * 0.25
+  for (let period = lag - spread; period <= lag + spread; period += fine)
+    for (const first of firsts) {
+      if (first < 0 || first >= period) continue
+      const worth = onBeats(x, period, first)
+      if (worth > best.worth) best = { period, first, worth }
+    }
+  return best
+}
+
 /** the whole beat length, frames, at which the rises repeat best */
 function roughly(x: Float32Array): number {
   const again = (lag: number) => {
@@ -96,16 +112,17 @@ export function hearBeat(
   rate: number,
 ): Required<Pick<AudioClip, 'bpm' | 'beatsPerBar' | 'pieceStart'>> | null {
   const { all, low, ms } = rises(channels, rate)
-  const lag = roughly(all)
-  if (!lag || all.length < 8 * lag) return null
-  let best = { period: 0, first: 0, worth: 0 }
-  // steps that part by a quarter of a frame at the piece's end
-  const fine = (lag / all.length) * 0.25
-  for (let period = lag - 1; period <= lag + 1; period += fine)
-    for (let first = 0; first < period; first++) {
-      const worth = onBeats(all, period, first)
-      if (worth > best.worth) best = { period, first, worth }
-    }
+  const part = all.subarray(0, SEARCHED * FRAMES)
+  const lag = roughly(part)
+  if (!lag || part.length < 8 * lag) return null
+  const near = finest(part, lag, 1, [...Array(lag + 1).keys()])
+  if (!near.worth) return null
+  const best = finest(
+    all,
+    near.period,
+    lag / part.length,
+    [-1, 0, 1].map((d) => near.first + d),
+  )
   const average = all.reduce((s, v) => s + v, 0) / all.length
   if (best.worth < CLEAR * average) return null
   // the bar starts where the low sounds are strongest

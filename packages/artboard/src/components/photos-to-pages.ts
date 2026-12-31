@@ -5,7 +5,8 @@
 import { heardMusic, readPhotos } from '../agent/photo-host'
 import { importImageFile } from '../export/images'
 import { t } from '../i18n'
-import { addPhotos, MOST_PHOTOS, type PhotosAdded } from '../photos/film'
+import { probeMedia } from '../media/probe'
+import { addPhotos, heardClip, MOST_PHOTOS, musicOf, type PhotosAdded } from '../photos/film'
 import type { Photo } from '../photos/layout'
 import { editor } from '../store/editorStore.svelte'
 import type { AudioClip } from '../types'
@@ -16,39 +17,40 @@ import { errorToast, toast } from './overlays.svelte'
 export async function photosToPages(files: readonly File[]): Promise<void> {
   if (files.length > MOST_PHOTOS)
     return toast(t('Choose at most {count} photos at a time.', { count: MOST_PHOTOS }))
-  const sources: string[] = []
+  // another document may be open once the files are read or the music is chosen
+  const { opened } = editor
+  const photos: Photo[] = []
   for (const file of files)
     try {
-      sources.push((await importImageFile(file)).src)
+      const { src } = await importImageFile(file)
+      const read = (await readPhotos([src])).get(src)
+      if (!read) throw new Error('the picture could not be decoded')
+      photos.push({ src, read })
     } catch (error) {
       errorToast(t('Could not import {name}', { name: file.name }), error)
     }
-  const read = await readPhotos(sources)
-  const photos = sources.flatMap((src) => {
-    const found = read.get(src)
-    return found ? [{ src, read: found }] : []
-  })
-  if (!photos.length) return
-  if (!isVideo(editor.doc)) return lay(photos)
-  const own = editor.doc.audio?.filter((clip) => clip.track === 'music').at(-1)
-  if (own) return layTo(photos, own)
+  if (!photos.length || editor.opened !== opened) return
+  if (!isVideo(editor.doc)) return lay(photos, opened)
+  const own = musicOf(editor.doc)
+  if (own) return layTo(photos, opened, own)
   const { openAddClip } = await import('./video/audio/open')
-  openAddClip('music', { at: 0, add: (clip) => void layTo(photos, clip) })
+  openAddClip('music', { at: 0, add: (clip) => void layTo(photos, opened, clip) })
 }
 
-async function layTo(photos: Photo[], clip: AudioClip): Promise<void> {
+async function layTo(photos: Photo[], opened: number, clip: AudioClip): Promise<void> {
   try {
     const { withTempo } = await import('./video/addClip')
-    const [known, heard] = await Promise.all([withTempo(clip), heardMusic(clip.src)])
-    // the picker cut the clip at the video's end as it was
-    const duration = Math.round((heard.duration - (clip.offset ?? 0)) / (clip.rate ?? 1))
-    lay(photos, { ...(known.bpm === undefined ? { ...known, ...heard } : known), duration })
+    const known = await withTempo(clip)
+    // the whole length: the picker cut the clip at the video's end as it was
+    const duration = known.bpm && (await probeMedia(clip.src))?.duration
+    lay(photos, opened, heardClip(known, duration ? { duration } : await heardMusic(clip.src)))
   } catch (error) {
     errorToast(t('The music could not be added.'), error)
   }
 }
 
-function lay(photos: Photo[], music?: AudioClip): void {
+function lay(photos: Photo[], opened: number, music?: AudioClip): void {
+  if (editor.opened !== opened) return
   let added: PhotosAdded | undefined
   try {
     editor.mapApart((doc) => {

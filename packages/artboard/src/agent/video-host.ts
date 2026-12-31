@@ -43,7 +43,7 @@ export async function videoContext(
 > {
   const { signal } = run
   const audio = new Map<string, ResolvedAudio>()
-  for (const request of audioRequests(ops)) {
+  for (const request of audioRequests(ops, doc)) {
     const failure = (error: string) => ({
       failure: {
         index: request.index,
@@ -61,9 +61,9 @@ export async function videoContext(
     try {
       // a piece the video already stores renders its stored score (video.md, 1, Score snapshot)
       const id = request.piece!
-      const sound = attached
-        ? await file(request.file!)
-        : await piece(id, doc && storedScore(doc, id))
+      const sound =
+        request.clip ??
+        (attached ? await file(request.file!) : await piece(id, doc && storedScore(doc, id)))
       const heard = request.heard && (await (await import('./photo-host')).heardMusic(sound.src))
       audio.set(request.key, { ...sound, ...heard })
     } catch (error) {

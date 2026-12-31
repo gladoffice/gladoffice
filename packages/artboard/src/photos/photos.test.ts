@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseGladOfficeFile, serializeDoc } from '../model'
 import type { ArtboardDocument, AudioClip, ImageElement } from '../types'
-import { createDocument, createShape } from '../utils/factory'
+import { createDocument, createShape, createText } from '../utils/factory'
 import { hexToOklch } from '../utils/ramp'
 import { beatGrid, msToBeats } from '../video/beats'
 import { sceneLength, videoLength } from '../video/model'
@@ -169,6 +169,15 @@ describe('photo pages', () => {
     expect(doc.pages).toHaveLength(1)
     addPhotos(doc, [classic, wide])
     expect(doc.pages).toHaveLength(3)
+    // notes, comments and a chosen background are the user's; an empty title is not
+    const noted = blank('deck')
+    noted.pages[0]!.notes = 'Welcome everybody'
+    addPhotos(noted, [wide])
+    expect(noted.pages).toHaveLength(2)
+    const fresh = blank('deck')
+    fresh.pages[0]!.elements = [{ ...createText({ text: '' }), placeholder: 'title' }]
+    addPhotos(fresh, [wide])
+    expect(fresh.pages).toHaveLength(1)
     const mine = blank('design')
     mine.pages[0]!.elements = [createShape({ id: 'mine' })]
     addPhotos(mine, [wide])
@@ -267,6 +276,27 @@ describe('the photo film', () => {
       expect.objectContaining({ id: 'song', loop: true, duration: videoLength(doc) }),
     ])
     for (const cut of cuts(doc)) expect(offBeat(doc, cut)).toBeLessThan(1)
+  })
+
+  it('is cut to its own clip, whatever other music has a tempo', () => {
+    const doc = blank('video')
+    const last = song({ id: 'last', bpm: 100, start: 0 })
+    doc.audio = [song({ id: 'first', bpm: 171, duration: 3000 }), last]
+    expect(addPhotos(doc, many(4, wide)).bpm).toBe(100)
+    for (const cut of cuts(doc)) expect(offBeat({ ...doc, audio: [last] }, cut)).toBeLessThan(1)
+  })
+
+  it('every photo of a page is seen, one beat each', () => {
+    for (const pieceStart of [0, 1300]) {
+      const doc = blank('video')
+      addPhotos(doc, [wide, tall, tall, tall, wide], {
+        beats: 1,
+        music: song({ bpm: 120, pieceStart }),
+      })
+      const page = doc.pages[1]!
+      for (const el of page.elements)
+        expect(page.advanceAfter! - (el.time?.start ?? 0)).toBeGreaterThanOrEqual(499)
+    }
   })
 
   it('refuses a film over 30 minutes and leaves the document', () => {

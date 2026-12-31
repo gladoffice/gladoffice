@@ -62,6 +62,43 @@ it('addPhotos says when the photos follow no beat', () => {
   expect(result.records[0]!.warnings).toEqual([expect.stringContaining('no steady beat')])
 })
 
+const withMusic = (bpm?: number): ArtboardDocument => ({
+  ...doc('video'),
+  audio: [{ id: 'mine', track: 'music', src: MP3, name: 'Mine', start: 0, duration: 4000, bpm }],
+})
+
+it("addPhotos is cut to the beat heard in the video's own music", () => {
+  const ops = [{ op: 'addPhotos', photos }]
+  const [request] = audioRequests(ops, withMusic())
+  expect(request).toMatchObject({ key: 'clip:mine', clip: { src: MP3 }, heard: true })
+  // a tempo it has is not looked for again
+  expect(audioRequests(ops, withMusic(90))).toEqual([])
+  const heard = {
+    src: MP3,
+    name: 'Mine',
+    duration: 60_000,
+    bpm: 120,
+    beatsPerBar: 4,
+    pieceStart: 0,
+  }
+  const result = applyDesignOps(withMusic(), ops, {
+    ...context,
+    audio: new Map([['clip:mine', heard]]),
+  })
+  if ('failure' in result) throw new Error(result.failure.error)
+  expect(result.records[0]).toMatchObject({ bpm: 120 })
+  expect(result.doc.audio).toEqual([
+    expect.objectContaining({ id: 'mine', bpm: 120, duration: videoLength(result.doc) }),
+  ])
+})
+
+it('addPhotos refuses a second piece of music', () => {
+  for (const op of [{ piece: 'sunny' }, { file: 'walk.wav' }])
+    expect(
+      failure(applyDesignOps(withMusic(100), [{ op: 'addPhotos', photos, ...op }], context)),
+    ).toContain('the video has music')
+})
+
 it('addPhotos refuses what it cannot do', () => {
   expect(failure(apply('site', {}))).toContain('a design, a presentation or a video')
   expect(failure(apply('deck', { piece: 'sunny' }))).toContain('are for a video')

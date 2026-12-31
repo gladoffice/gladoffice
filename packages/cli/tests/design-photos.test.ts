@@ -6,6 +6,9 @@ import { expect, it } from 'vitest'
 import { writeWav } from '@gladoffice/audio-core/wav'
 import { encodePng } from '@gladoffice/platform/png'
 import type { ImageElement } from '@gladoffice/artboard/types'
+import { elementPixels } from '../src/formats/design-cutouts'
+import type { PictureBrowser } from '../src/formats/image-browser'
+import type { CommandContext } from '../src/registry'
 import { readGladFile, run, tempDir } from './helpers'
 
 const RATE = 22_050
@@ -25,6 +28,30 @@ function picture(w: number, h: number): Uint8Array {
   for (let i = 0; i < w * h; i++) data.set([40, 90, 160, 255], i * 4)
   return encodePng(w, h, data)
 }
+
+it('a photo is read by the browser at most 512 px a side', async () => {
+  const asked: unknown[] = []
+  const browser = {
+    decode: async (_bytes: Uint8Array, _what: string, size: unknown) => {
+      asked.push(size)
+      return { width: 1, height: 1, data: new Uint8ClampedArray(4) }
+    },
+  } as unknown as PictureBrowser
+  await elementPixels('data:image/jpeg;base64,AAAA', 'photo 0', browser, {} as CommandContext, 512)
+  expect(asked).toEqual([{ maxSide: 512 }])
+})
+
+it('a photo that cannot be read is named, with the reason', async () => {
+  const cwd = tempDir()
+  writeFileSync(join(cwd, 'good.png'), picture(64, 36))
+  writeFileSync(join(cwd, 'bad.png'), new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]))
+  const photos = ['good.png', 'good.png', 'bad.png'].map((src) => ({ src }))
+  writeFileSync(join(cwd, 'ops.json'), JSON.stringify([{ op: 'addPhotos', photos }]))
+  await run(['design', 'create', '--kind', 'video', '--out', 'film.glad'], { cwd })
+  const r = await run(['design', 'apply', 'film.glad', '--ops', 'ops.json', '--json'], { cwd })
+  expect(r.code).not.toBe(0)
+  expect(r.stdout).toContain('photo 2')
+})
 
 it('design apply makes a film of photo files and a sound file', async () => {
   const cwd = tempDir()

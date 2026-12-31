@@ -110,16 +110,19 @@ export async function readAudioSources(
   doc?: Pick<ArtboardDocument, 'audio' | 'pages'>,
 ): Promise<Map<string, ResolvedAudio>> {
   const out = new Map<string, ResolvedAudio>()
-  for (const request of audioRequests(ops)) {
+  for (const request of audioRequests(ops, doc)) {
     if (out.has(request.key) && !request.heard) continue
     try {
       const sound =
-        request.piece !== undefined
+        request.clip ??
+        (request.piece !== undefined
           ? await readPiece(request.piece, ctx.env, doc && storedScore(doc, request.piece))
-          : readFile(request.file!, ctx)
+          : readFile(request.file!, ctx))
       const heard =
         request.heard &&
-        (await (await import('./design-photos')).heardMusic(sound.src, request.file!, ctx.env))
+        (await (
+          await import('./design-photos')
+        ).heardMusic(sound.src, request.file ?? sound.name, ctx.env))
       out.set(request.key, { ...sound, ...heard })
     } catch (err) {
       throw new AudioSourceError(

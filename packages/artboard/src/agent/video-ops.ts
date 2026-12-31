@@ -14,6 +14,7 @@ import { effectsOf } from '../animation/effects'
 import { soundSummary } from '../sound/sounds'
 import { VIDEO_MOTION_GUIDE, VIDEO_RECIPES_GUIDE } from './video-motion-guide'
 import { VIDEO_EXPLAINER_GUIDE } from './video-explainer-guide'
+import { musicOf } from '../photos/film'
 import type { ArtboardDocument, AudioClip, Page } from '../types'
 import {
   AUDIO_TRACKS,
@@ -271,18 +272,26 @@ const audioKey = (op: { piece?: unknown; file?: unknown }): string | null =>
       ? `file:${op.file}`
       : null
 
-/**
- * the sources a batch's addAudioClip and addPhotos ops name that the host reads before it runs;
- * `heard`: the file's length and beat too (docs/spec/photo-film.md)
- */
+/** `heard`: its length and beat too, of a file or of the video's own `clip` (photo-film.md) */
+type AudioRequest = { index: number; op: string; key: string; heard?: true } & Partial<
+  Record<'piece' | 'file', string> & { clip: AudioClip }
+>
+
+/** the sounds a batch's addAudioClip and addPhotos ops need, which the host reads before it runs */
 export function audioRequests(
   ops: readonly unknown[],
-): { index: number; op: string; key: string; piece?: string; file?: string; heard?: true }[] {
+  doc?: Pick<ArtboardDocument, 'audio'>,
+): AudioRequest[] {
   return ops.flatMap((raw, index) => {
     const op = raw as { op?: unknown; piece?: unknown; file?: unknown } | null
     if (op?.op !== 'addAudioClip' && op?.op !== 'addPhotos') return []
     const key = audioKey(op)
-    if (!key) return []
+    if (!key) {
+      const clip = op.op === 'addPhotos' && doc ? musicOf(doc) : undefined
+      return clip && clip.bpm === undefined
+        ? [{ index, op: op.op, key: `clip:${clip.id}`, clip, heard: true as const }]
+        : []
+    }
     return [
       {
         index,

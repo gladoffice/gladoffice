@@ -49,6 +49,15 @@ it('hears a tempo that is no whole number', () => {
   expect(Math.abs((90 * beat.bpm) / 60 - (90 * 127.4) / 60)).toBeLessThan(0.06)
 })
 
+it('looks for the tempo in the first part only, and is exact to the end', () => {
+  const beat = hearBeat([band(127.4, 0.2, 170)], RATE)!
+  expect(Math.abs((170 / 60) * (beat.bpm - 127.4))).toBeLessThan(0.06)
+  // another tempo after the first part does not win
+  const two = band(100, 0.2, 100)
+  two.set(band(140, 0.2, 50), 50 * RATE)
+  expect(hearBeat([two], RATE)?.bpm ?? 100).toBeCloseTo(100, 0)
+})
+
 it('hears no beat in noise or silence', () => {
   const rand = mulberry32(3)
   const noise = Float32Array.from({ length: 30 * RATE }, () => rand() - 0.5)

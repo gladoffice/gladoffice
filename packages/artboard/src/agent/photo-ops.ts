@@ -4,7 +4,7 @@
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
 import { resolveKind } from '../export/html/kind'
-import { addPhotos, MOST_PHOTOS } from '../photos/film'
+import { addPhotos, heardClip, MOST_PHOTOS, musicOf } from '../photos/film'
 import type { ArtboardDocument, AudioClip } from '../types'
 import { uid } from '../utils/id'
 import { message, type OpContext, type OpRecord } from './op-common'
@@ -70,6 +70,11 @@ export function applyPhotoOp(doc: ArtboardDocument, op: PhotoOp, context: OpCont
   if (kind !== 'video' && (source || beats))
     throw new OpError('piece, file and beats are for a video')
   if (piece !== undefined && file !== undefined) throw new OpError('give piece or file, not both')
+  const own = musicOf(doc)
+  if (source && own)
+    throw new OpError(
+      'the video has music: leave out piece and file, or remove its Music clip first',
+    )
   const photos = op.photos.map(({ src, alt }, i) => {
     const read = context.photos?.get(src)
     if (!read)
@@ -79,6 +84,8 @@ export function applyPhotoOp(doc: ArtboardDocument, op: PhotoOp, context: OpCont
     return { src, read, ...(alt === undefined ? {} : { alt }) }
   })
   let music: AudioClip | undefined
+  const heard = own && context.audio?.get(`clip:${own.id}`)
+  if (own && heard?.duration) music = heardClip(own, { ...heard, duration: heard.duration })
   if (source) {
     const sound = context.audio?.get(source)
     if (!sound?.duration) throw new OpError(`the music "${piece ?? file}" could not be read here`)
@@ -102,7 +109,11 @@ export function applyPhotoOp(doc: ArtboardDocument, op: PhotoOp, context: OpCont
     ids: added.pages,
     ...(added.bpm === undefined ? {} : { bpm: added.bpm }),
     ...(kind === 'video' && added.bpm === undefined
-      ? { warnings: ['no steady beat in the music (or no music): the photos change every 2.4 s'] }
+      ? {
+          warnings: [
+            'no music with a steady beat was read before the batch: the photos change every 2.4 s',
+          ],
+        }
       : {}),
   }
 }

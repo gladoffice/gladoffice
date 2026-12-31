@@ -26,6 +26,7 @@ vi.mock('../../export/images', async (importOriginal) => ({
 }))
 const music = vi.hoisted(() => ({
   heard: { duration: 60_000 } as Record<string, number>,
+  listened: 0,
   pick: undefined as ((clip: AudioClip) => void) | undefined,
 }))
 vi.mock('../../agent/photo-host', () => ({
@@ -41,7 +42,14 @@ vi.mock('../../agent/photo-host', () => ({
         },
       ]),
     ),
-  heardMusic: async () => music.heard,
+  heardMusic: async () => {
+    music.listened++
+    return music.heard
+  },
+}))
+vi.mock('../../media/probe', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../media/probe')>()),
+  probeMedia: async () => ({ duration: 60_000, audio: true }),
 }))
 vi.mock('../video/audio/open', () => ({
   openAddClip: (_lane: string, options: { add: (clip: AudioClip) => void }) => {
@@ -52,6 +60,7 @@ vi.mock('../video/audio/open', () => ({
 afterEach(() => {
   music.heard = { duration: 60_000 }
   music.pick = undefined
+  music.listened = 0
   document.body.replaceChildren()
 })
 
@@ -105,6 +114,30 @@ it('a video asks for music and is cut to it', async () => {
   editor.undo()
   expect(editor.doc.pages.map((p) => p.id)).toEqual(before)
   expect(editor.doc.audio ?? []).toEqual([])
+  panel.unmount()
+})
+
+it('music with a tempo is measured, not listened to', async () => {
+  const { panel, choose } = panelOn('video')
+  await choose('a.jpg', 'b.jpg')
+  await vi.waitFor(() => expect(music.pick).toBeDefined())
+  music.pick!({ ...song, bpm: 120, beatsPerBar: 4 })
+  await vi.waitFor(() => expect(editor.doc.pages).toHaveLength(2))
+  expect(music.listened).toBe(0)
+  expect(editor.doc.audio![0]).toMatchObject({ duration: 6000 })
+  panel.unmount()
+})
+
+it('a document opened meanwhile gets no photos', async () => {
+  const { panel, choose } = panelOn('video')
+  await choose('a.jpg', 'b.jpg')
+  await vi.waitFor(() => expect(music.pick).toBeDefined())
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+  const other = editor.doc
+  music.pick!(song)
+  await vi.waitFor(() => expect(music.listened).toBe(1))
+  await new Promise((done) => setTimeout(done))
+  expect(editor.doc).toBe(other)
   panel.unmount()
 })
 

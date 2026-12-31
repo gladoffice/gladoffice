@@ -2,6 +2,7 @@
 // Photos put into a document (docs/spec/photo-film.md): pages, and in a video scenes cut on the
 // beat of its music. Pure: the Uploads panel, the assistant, the CLI and MCP make the same.
 import type { ArtboardDocument, AudioClip, Page } from '../types'
+import { isEmptyPage } from '../utils/empty-page'
 import { createPage } from '../utils/factory'
 import { beatGrid, beatsToMs, msToBeats } from '../video/beats'
 import { fitClip } from '../video/clips'
@@ -33,8 +34,22 @@ export interface PhotosAdded {
   bpm?: number
 }
 
-const isEmpty = (doc: ArtboardDocument) =>
-  doc.pages.length === 1 && !doc.pages[0]!.elements.length && !doc.pages[0]!.backgroundImage
+/** the music a film is cut to when none is given: the last Music clip */
+export const musicOf = (doc: Pick<ArtboardDocument, 'audio'>): AudioClip | undefined =>
+  doc.audio?.filter((c) => c.track === 'music').at(-1)
+
+/** the clip as long as its source plays, with the tempo heard in it where it has none */
+export function heardClip(
+  clip: AudioClip,
+  heard: { duration: number } & Pick<AudioClip, 'bpm' | 'beatsPerBar' | 'pieceStart'>,
+): AudioClip {
+  const { duration, bpm, beatsPerBar, pieceStart } = heard
+  return {
+    ...clip,
+    ...(clip.bpm === undefined && bpm !== undefined ? { bpm, beatsPerBar, pieceStart } : {}),
+    duration: Math.round((duration - (clip.offset ?? 0)) / (clip.rate ?? 1)),
+  }
+}
 
 /** adds the photos to `doc` (changed in place); throws when a video would be over 30 minutes */
 export function addPhotos(
@@ -45,7 +60,7 @@ export function addPhotos(
   const { ground, ink } = photoColours(photos)
   const laid = photoPages(photos, { width: doc.width, height: doc.height }, ink, title)
   const pages = laid.map(({ elements }): Page => ({ ...createPage(ground), elements }))
-  const before = isEmpty(doc) ? [] : doc.pages
+  const before = doc.pages.length === 1 && isEmptyPage(doc, doc.pages[0]!) ? [] : doc.pages
   const added = { pages: pages.map((p) => p.id) }
   if (!isVideo(doc)) {
     doc.pages = [...before, ...pages]
@@ -55,18 +70,20 @@ export function addPhotos(
   const start = videoLength({ pages: before })
   const clips = doc.audio ?? []
   const clip = !music
-    ? clips.filter((c) => c.track === 'music').at(-1)
+    ? musicOf(doc)
     : clips.some((c) => c.id === music.id)
       ? music
       : { ...music, start }
   const audio = [...clips.filter((c) => c.id !== clip?.id), ...(clip ? [clip] : [])]
-  const found = beatGrid({ audio })
+  const found = beatGrid({ audio: clip ? [clip] : [] })
   const grid = found ?? { bpm: 100, beat: STAY / 4, beatsPerBar: 4, origin: start }
 
   /** steps of a scene: its photos and its title take their time, the last one lingers */
   const steps = (page: PhotoPage, i: number, step: number) =>
     Math.max(
       page.photos.length > 1 ? 2 : 1,
+      // each photo of the page comes on a beat of its own
+      Math.ceil(page.photos.length / step),
       title && i === 0 ? Math.ceil((LOOK + textTime(title)) / (step * grid.beat)) : 1,
     ) + (i === laid.length - 1 ? 1 : 0)
   const length = (step: number) =>
@@ -83,9 +100,8 @@ export function addPhotos(
   let at = start
   pages.forEach((page, i) => {
     const from = msToBeats(grid, at)
-    let to = step * Math.round(from / step + steps(laid[i]!, i, step))
-    // the film's start or an older scene's end may lie between two steps
-    while (beatsToMs(grid, to) - at < LEAST / 2) to += step
+    // up from where the film's start or an older scene's end lies between two steps
+    const to = step * (Math.ceil(from / step - 0.01) + steps(laid[i]!, i, step))
     const end = Math.round(beatsToMs(grid, to))
     page.advanceAfter = end - at
     laid[i]!.photos.forEach((photo, k) => {

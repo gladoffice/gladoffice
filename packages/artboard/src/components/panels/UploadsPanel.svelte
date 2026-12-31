@@ -259,7 +259,11 @@
         data-command="panel.uploads.photos"
       >
         <Icon icon={GalleryHorizontal} size={14} />
-        {isVideo(editor.doc) ? t('Photos and music to video…') : t('Photos to pages…')}
+        {laying
+          ? t('Working…')
+          : isVideo(editor.doc)
+            ? t('Photos and music to video…')
+            : t('Photos to pages…')}
       </button>
       <input
         bind:this={photosInput}

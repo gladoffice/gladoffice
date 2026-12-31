@@ -351,6 +351,7 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     const logos = await designLogos(ops, ctx)
     if ('failure' in logos) return { failure: logos.failure }
     const photos = await designPhotos(ops, ctx)
+    if ('failure' in photos) return { failure: photos.failure }
     // the maps' data, read from the checkout's geo pack (docs/spec/map-element.md, 5)
     const map = await mapContext(ops, doc, geoReader(ctx.env))
     const mediaLengths = await opMediaLengths(ops)
