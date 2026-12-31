@@ -139,6 +139,8 @@ export interface LayerMeta {
   tints?: string[]
   /** never motion-blurred: an element opted out (docs/spec/motion/film-post.md, 11.1) */
   still?: true
+  /** its picture is empty (nothing of it is on the page): only its pieces are drawn */
+  blank?: true
   /** a pixel-art picture, drawn without smoothing (editors/design-styles.md, Pixel-art pictures) */
   pixelated?: true
   /**
@@ -612,6 +614,9 @@ export function pageOps(
       op.clipBox = { matrix: mul(matrix, g.box), w: g.w, h: g.h }
       if (layer.cover) op.clipBox.cover = true
     }
+    // an empty layer that moves would still be blurred, over the whole frame (blur.ts)
+    const own = op.glyphs ?? op.deep ?? op.clip
+    if (layer.blank && own === undefined && !pieces.length) return
     ops.push(op)
   })
   return ops

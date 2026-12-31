@@ -25,7 +25,10 @@ export const PAGE_PIXELS = 64 * 1024 * 1024
 /** a picture drawn up to this much larger than it was captured still looks sharp */
 export const SHARP = 1.15
 
-/** a layer's picture: the part of the page it covers (page px) and output px per page px */
+/**
+ * a layer's picture: the part of the page it covers (page px; 0 × 0: nothing of it is ever on
+ * the page, so it has none) and output px per page px
+ */
 interface LayerCapture {
   rect: Rect
   scale: number
@@ -152,9 +155,13 @@ export function planCapture(
       shown[op.layer]!.push({ from: f.local, to, z, op })
     }
   })
-  // never on screen as a picture: the part of it on the page, as before
+  // never on screen as a picture: the part of it on the page. One that waits outside takes
+  // no px: forty of them, a page each, once shrank every other layer under the page cap
   const rects = meta.layers.map((_, i) =>
-    i === 0 ? page : (regions[i] ?? intersect(extents[i] ?? page, grow(page, OVERSCAN)) ?? page),
+    i === 0
+      ? page
+      : (regions[i] ??
+        intersect(extents[i] ?? page, grow(page, OVERSCAN)) ?? { x: 0, y: 0, w: 0, h: 0 }),
   )
   const wanted = rects.map((r, i) => (i === 0 ? 1 : layerCap(r, scale, zoom[i]!)))
   const base = rects.map((r, i) => r.w * r.h * scale * scale * (copies[i] ?? 1))
@@ -187,11 +194,13 @@ export function planCapture(
       const rect = intersect(mapRect(invert(op.matrix), grow(page, OVERSCAN)), extents[i] ?? page)
       if (!rect) continue
       const last = out.at(-1)
-      const sig = JSON.stringify(op)
-      // while its whole frame state holds still, one picture serves
+      const { boil } = op
+      const tint = layer.recolour ? undefined : op.tint
+      // while nothing the picture is taken from changes, one serves: the frame's op fades,
+      // clips, filters and strokes it
+      const sig = JSON.stringify([op.matrix, boil, tint])
       if (last?.to === from && sig === held) last.to = to
       else {
-        const { boil, tint } = op
         out.push({ from, to, rect, scale: scale * layerCap(rect, scale, z), boil, tint })
       }
       held = sig

@@ -625,6 +625,7 @@ export async function openPage(
       scale = opts.scale,
       c: NonNullable<typeof context> = context!,
     ) => {
+      if (!region.w || !region.h) return null
       const atPage = region.x === 0 && region.y === 0 && region.w === width && region.h === height
       c.scale = scale
       // whole px: the canvas is the region's size at the scale, rounded up
@@ -698,7 +699,9 @@ export async function openPage(
       }
       layers.push(pictures)
     }
-    for (const [i, l] of layers.entries()) if (l.picture) meta.layers[i]!.rect = l.picture.rect
+    for (const [i, l] of layers.entries())
+      if (l.picture) meta.layers[i]!.rect = l.picture.rect
+      else if (!l.boil?.size && !l.tints?.size) meta.layers[i]!.blank = true
     let backdrop: Picture | null | undefined
     if (opts.backdrop) {
       show(-1)

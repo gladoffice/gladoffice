@@ -579,7 +579,10 @@ one at a time`.
     any frame shows: the page mapped back through the layer's matrix at each frame, plus
     the overscan. A layer resting partly or wholly outside the page is captured in full
     where a camera or its own move brings it in; the background and still layers keep the
-    page. Each page is drawn clipped to its own rectangle, as the player clips it. Text
+    page. A layer that waits outside and that no frame brings in has no picture and is not
+    drawn (2026-12-31: each took a page of pixels before, so a family of forty parts beside
+    the page passed the page cap below, every layer was shrunk under it, and then each was
+    captured again for every frame it was on, 66 captures a frame). Each page is drawn clipped to its own rectangle, as the player clips it. Text
     drawn from its glyphs (a per-letter, per-word or per-line entrance, tracking in) is
     captured over the same part, so a letter resting off the page comes in with its camera
     (2026-11-15; before, its pictures were cut to the page and "Ferro" rose without its F).
@@ -595,7 +598,8 @@ one at a time`.
     layer of a page far over the page cap), those frames get a picture of their own
     (`LayerMeta.deep`): the layer at rest, only the part the frame shows (with 64 px of
     overscan around the page) at the scale it shows it, itself within the layer cap. While
-    the layer's whole frame state holds still, one picture serves the hold. The picture is
+    the layer's place, boil frame and captured colour hold still, one picture serves the
+    hold, though it fades or its stroke draws on. The picture is
     placed, faded and clipped by the frame's own op, as every other is; it is not
     motion-blurred. Video clips, 3D clips and animated SVG pictures are not re-captured, and
     text while it is drawn from its glyphs keeps its pictures at twice the output size.

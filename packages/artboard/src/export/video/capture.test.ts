@@ -49,6 +49,14 @@ function camera(children: CanvasElement[], kf: object[], duration = 1000): Canva
   } as never
 }
 
+const fade = {
+  effect: 'fade',
+  duration: 1000,
+  delay: 0,
+  trigger: 'auto',
+  order: 0,
+} as ElementAnimation
+
 /** the page's layers and its frames' draw ops as the export plans them, at 30 fps */
 function exported(elements: CanvasElement[]) {
   const page: Page = { ...createPage(), elements }
@@ -149,8 +157,44 @@ describe('planCapture', () => {
     const meta = metaOf(1)
     const frames: FrameOps[] = [0, 33, 66].map((local) => ({ local, ops: [op(1, IDENTITY)] }))
     const plan = planCapture(meta, frames, [null, { x: 5000, y: 0, w: 100, h: 100 }], 1)
-    // nothing of it is ever seen: no picture larger than the page around it
-    expect(plan.layers[1]!.rect.w).toBeLessThanOrEqual(W + 2 * OVERSCAN)
+    // nothing of it is ever seen: no picture
+    expect(plan.layers[1]!.rect.w).toBe(0)
+    // half on the page, though no frame draws it: that half
+    const half = planCapture(meta, [], [null, { x: W - 50, y: 0, w: 100, h: 100 }], 1)
+    expect(half.layers[1]!.rect).toEqual({ x: W - 50, y: 0, w: 100, h: 100 })
+  })
+
+  it('layers waiting outside the page take no pixels from the ones on it', () => {
+    // a family of forty parts beside the page, each moving on its own, and one card on it
+    const meta = metaOf(41)
+    const beside: Rect = { x: 2300, y: 1600, w: 200, h: 200 }
+    const card: Rect = { x: 400, y: 300, w: 300, h: 200 }
+    const frames: FrameOps[] = [0, 33, 66].map((local) => ({
+      local,
+      ops: Array.from({ length: 41 }, (_, i) => op(i + 1, translate(local / 100, 0))),
+    }))
+    const extents = [null, card, ...Array.from({ length: 40 }, () => beside)]
+    const plan = planCapture(meta, frames, extents, 1)
+    // the page cap holds without shrinking anything, so no frame needs a picture of its own
+    expect(plan.layers.map((l) => l.scale)).toEqual(Array(42).fill(1))
+    expect(plan.deep.flat()).toEqual([])
+  })
+
+  it('a layer without a picture is not drawn, its pieces are', () => {
+    const { meta, plan } = exported([
+      createShape({ id: 'gone', animation: fade }),
+      createShape({ id: 'seen', animation: fade }),
+    ])
+    const layer = meta.layers.findIndex((l) => l.chain.at(-1) === 'gone')
+    meta.layers[layer]!.blank = true
+    const states = sampleTimeline(plan.pages[0]!.timeline, 400, { clicks: [] })
+    const drawn = () =>
+      pageOps(meta, states, new Map(), 400).map((o) => meta.layers[o.layer]!.chain.at(-1))
+    expect(drawn()).toEqual([undefined, 'seen'])
+    states.get('gone')!.pieces = [
+      { look: 'dot', x: 0, y: 0, w: 4, h: 4, frame: { opacity: 1 } } as never,
+    ]
+    expect(drawn()).toEqual([undefined, 'gone', 'seen'])
   })
 
   it("a layer's capture scale is the largest scale its steps and its groups' steps reach, within the cap", () => {
@@ -239,6 +283,12 @@ describe('planCapture', () => {
       [100, 200],
       [200, 800],
     ])
+    // nor captured again while only its opacity, or a colour the compositor paints, changes
+    frames.forEach((f, k) => Object.assign(f.ops[0]!, { alpha: k / 10, tint: `fc#0000${k}0ff` }))
+    meta.layers[1]!.recolour = {} as never
+    expect(planCapture(meta, frames, [null, { x: 0, y: 0, w: W, h: H }], 1).deep[1]).toEqual(
+      plan.deep[1],
+    )
   })
 
   it('over the page cap, a change that falls on a frame is drawn on that frame', () => {
