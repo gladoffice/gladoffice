@@ -12,7 +12,8 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
 
 1. **Brief** — category, language/locale, subject (diverse; avoid IT/AI seeds), audience, one
    signature element, palette from the subject's own material world, page plan (presentation 4–8
-   pages; website 3–4 long pages, 1440 wide, first screen 900, each page 2400–4500 tall and
+   pages, or up to 11 with pages for three, four and five entries, AUTHORING.md "Several
+   layouts for one role"; website 3–4 long pages, 1440 wide, first screen 900, each page 2400–4500 tall and
    named, shared nav/footer with `link`s; mobile-app 4–5 named 390×844 screens with a linked
    tab bar — see AUTHORING.md "Websites", "Mobile apps", "Links", "Animations").
    Forbidden defaults: cream #F4F1EA + high-contrast serif + terracotta; near-black + acid

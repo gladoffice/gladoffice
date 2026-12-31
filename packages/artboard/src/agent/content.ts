@@ -179,6 +179,8 @@ export function contentGuide(): string {
     '',
     "A roadmap step is an item whose heading is its date. A button (cta) goes to its ctaLink; without one it keeps the template's link only while its text names the page that link goes to (See the menu → Menu), else the link is dropped and the result warns link_dropped (detail.droppedLinks).",
     '',
+    'A template may have several pages of one role, for three, four or five entries: each page takes the one made for as many (design search lists them in pageEntries).',
+    '',
     `At most ${MAX_SLIDES} pages and ${MAX_ENTRIES} entries per list. A field not named here is ignored with an unknown_field warning that names the one likely meant (did_you_mean: people[].role → title, items[].title → heading, items[].description → body); extra keys such as id or image do not stop the write.`,
     '',
     'The result lists what did not fit: detail.unplaced (text in the speaker notes or on an added page), detail.emptySections (template sections left without text), detail.requested and detail.added (pages added for entries that did not fit).',
@@ -710,7 +712,7 @@ const LIST_FIELDS = ['stats', 'items', 'people'] as const
 
 /**
  * The pages again with each page whose entries did not all find a slot split into
- * pages of as many entries as did (docs/spec/ai.md, Writing it out); null when none is.
+ * pages of at most as many entries as did (docs/spec/ai.md, Writing it out); null when none is.
  */
 function splitSlides(
   slides: ContentSlide[],
@@ -743,8 +745,10 @@ function splitSlides(
         missing++
         for (const v of values) left.set(v, left.get(v)! - 1)
       }
-      const room = entries.length - missing
-      if (!missing || room < 1) continue
+      const held = entries.length - missing
+      if (!missing || held < 1) continue
+      // about as many on each page: six entries where five fit are three and three
+      const room = Math.ceil(entries.length / Math.ceil(entries.length / held))
       for (let k = 0; k < entries.length; k += room) {
         const chunk = entries.slice(k, k + room)
         out.push(

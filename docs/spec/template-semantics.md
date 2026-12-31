@@ -2195,7 +2195,8 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   content: each role's count (a role filled by a related one, such as a list in a body
   slot, counts a little less), the items in its collections, how far its text would
   shrink in the room its slots have, minus text left over (more than any shrink) and
-  slots left empty, with a small bonus for an inferred page role that matches, for the
+  slots left empty, with a bonus for a page made for as many entries (ai.md, Several layouts
+  for one page role), a small bonus for an inferred page role that matches, for the
   first and last page, and a small cost for using a template page again. A template
   page may be used for several pages; the deck keeps its order and size (template
   pages are laid out to fit it).
