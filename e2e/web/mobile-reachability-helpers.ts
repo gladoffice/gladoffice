@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, type FrameLocator, type Locator, type Page, type TestInfo } from '@playwright/test'
 import { htmlDir, htmlLang, type Lang } from '../../packages/i18n/src/index'
 import { nativeLanguageNames } from '../../apps/web/src/language'
-import { FILE_MENU_LABELS } from '../../packages/ui/src/strings-file-menu'
+import type { FileMenuStrings } from '../../packages/ui/src/file-menu-locales/en'
 import { chooserOrDownload, fallbackFileApis } from './helpers'
 import { openLanguageList } from './bar-menu-helpers'
 import { tabKey } from './helpers/keyboard'
@@ -256,7 +256,12 @@ export async function saveMobileBytes(
   filename: string,
 ) {
   await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
-  const item = frame.getByRole('menuitem', { name: FILE_MENU_LABELS[lang].saveAs, exact: false })
+  const { default: words } = (await import(
+    `../../packages/ui/src/file-menu-locales/${lang}.ts`
+  )) as {
+    default: FileMenuStrings
+  }
+  const item = frame.getByRole('menuitem', { name: words.saveAs, exact: false })
   await expectReachable(item)
   let next = page.waitForEvent('download')
   await item.click()
