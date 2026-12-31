@@ -10,10 +10,9 @@ import {
   createShape,
   type ShapeElement,
 } from '@gladoffice/artboard/model'
-import { openPptx } from '@gladoffice/pptx-engine'
+import { coverCrop, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
-import { coverCrop } from '../src/export-paint'
 
 const repo = resolve(import.meta.dirname, '../../..')
 // a 192 × 192 PNG

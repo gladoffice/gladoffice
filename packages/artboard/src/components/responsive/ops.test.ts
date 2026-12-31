@@ -5,6 +5,7 @@ import type { MeasureText } from '../../layout/resolve'
 import { pagePlacement } from '../../utils/transform'
 import { effectiveElement, overrideAt } from '../../layout/breakpoints'
 import { sanitizeLayout } from '../../layout/sanitize'
+import { storedMeasure } from './measure'
 import {
   ctaBarOf,
   focalFromClick,
@@ -227,6 +228,58 @@ describe('relayout', () => {
     expect(relayoutChanged(once, 1440, measure)).toBe(once)
     expect(find(once, 'bar1').height).toBeCloseTo(500, 1)
   })
+
+  it('a filling text shares a height by its lines, not by the share it had, so a second relayout changes nothing', () => {
+    const fill = { height: 'fill' as const }
+    const words = (h: number) =>
+      base('t', 0, 0, 200, h, {
+        type: 'text',
+        text: 'Words',
+        fontSize: 16,
+        fontFamily: 'Inter',
+        lineHeight: 1.25,
+        layout: fill,
+      }) as CanvasElement
+    const column = (textHeight: number) =>
+      page([
+        group('g', [words(textHeight), box('pic', 0, 0, 200, 100, { layout: fill })], {
+          width: 200,
+          height: 400,
+          autoLayout: al({ direction: 'column', gap: 0 }),
+        }),
+      ])
+    for (const had of [20, 210, 390]) {
+      const once = relayoutChanged(column(had), 1440, storedMeasure)
+      expect([find(once, 't').height, find(once, 'pic').height]).toEqual([210, 190])
+      expect(relayoutChanged(once, 1440, storedMeasure)).toBe(once)
+    }
+  })
+
+  it('a filling picture beside a filling text in a stretched card keeps its height from relayout to relayout', () => {
+    const fill = { height: 'fill' as const }
+    const words = base('t', 0, 0, 200, 20, {
+      type: 'text',
+      text: 'Words',
+      fontSize: 16,
+      fontFamily: 'Inter',
+      lineHeight: 1.25,
+      layout: fill,
+    }) as CanvasElement
+    const card = group('card', [box('pic', 0, 0, 200, 70, { layout: fill }), words], {
+      width: 200,
+      autoLayout: al({ direction: 'column', gap: 0 }),
+      layout: { height: 'hug' },
+    })
+    const p = page([
+      group('row', [card, box('tall', 210, 0, 100, 300)], {
+        autoLayout: al({ align: 'stretch' }),
+        layout: { height: 'hug' },
+      }),
+    ])
+    const once = relayoutChanged(p, 1440, storedMeasure)
+    expect([find(once, 'pic').height, find(once, 't').height]).toEqual([70, 230])
+    expect(relayoutChanged(once, 1440, storedMeasure)).toBe(once)
+  })
 })
 
 describe('fixed when scrolling', () => {
@@ -298,6 +351,28 @@ describe('relayout of an app and of scaled art', () => {
     const laid = relayoutChanged(p, 390, measure, { kind: 'app', designHeight: 844 })
     expect([find(laid, 'a').width, find(laid, 'b').width]).toEqual([390, 390])
     expect([find(laid, 'a').y, find(laid, 'b').y]).toEqual([0, 50])
+  })
+
+  it('a filling picture of an app screen has the height its bars leave, and shrinks with it', () => {
+    const fill = { width: 'fill', height: 'fill' }
+    const screen = (header: number): Page =>
+      ({
+        ...page([
+          box('head', 0, 0, 390, header),
+          box('pic', 0, 0, 390, 300, { layout: fill }),
+          box('bar', 0, 0, 390, 60, { layout: { pin: 'bottom' } }),
+        ]),
+        height: 844,
+        autoLayout: column(),
+      }) as Page
+    const relaid = (p: Page) => relayoutChanged(p, 390, measure, { kind: 'app', designHeight: 844 })
+    const laid = relaid(screen(64))
+    expect([find(laid, 'pic').height, find(laid, 'bar').y, laid.height]).toEqual([720, 784, 844])
+    expect(relaid(laid)).toBe(laid)
+    // a screen its content made longer is as short as before once the content is
+    const long = relaid(screen(900))
+    expect([find(long, 'pic').height, long.height]).toEqual([0, 960])
+    expect(relaid(writeAt(long, 'head', 'desktop', { height: 64 })).height).toBe(844)
   })
 
   it('a scaled-art group set to Fill keeps its art at its new size', () => {

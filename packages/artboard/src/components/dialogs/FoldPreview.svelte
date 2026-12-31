@@ -15,6 +15,9 @@
   const close = () => (ui.dialog = null)
   /** partly closed, so that the sheet shows how it folds */
   let closed = $state(0.3)
+  $effect.pre(() => {
+    if (open) closed = 0.3
+  })
 
   const page = $derived(editor.page)
   const fold = $derived(open ? page.fold : undefined)
