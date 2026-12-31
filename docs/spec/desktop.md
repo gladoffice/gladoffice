@@ -145,7 +145,7 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
 - **Download for offline use**, in Settings (desktop only), two choices with their sizes from the
   list: **Essentials** (everything but the pictures in templates and the picture library: templates, translations, style data,
   the SVG library, music, search, 3D models, motion, fonts, the two on-use models and picture
-  thumbnails, which only the 2,640 style pictures have, so most pictures in templates are missing
+  thumbnails, which only the 2,659 style pictures have, so most pictures in templates are missing
   offline until they were used once; speech is in the app) and **Everything** (Essentials and every full-size picture).
   Download shows progress and can be paused; downloading again resumes, as each kept file is
   skipped. Before it starts the app checks the free disk space against what is missing; a disk
