@@ -90,12 +90,15 @@ const path = text(PATH)
 const id = text(128)
 // what the phone reads (phone-remote.ts, PhoneState)
 const phoneState = record({
+  index: whole(9_999),
   slide: text(200),
   notes: text(100_000),
   elapsed: text(40),
   clock: text(40),
   black: flag,
 })
+const ratio: Check = (value, name) =>
+  typeof value === 'number' && value > 0 && value < 1_000 ? value : refuse(name)
 const filters = list(record({ name: text(256), extensions: list(text(64), 256) }), 64)
 
 export interface Command {
@@ -226,17 +229,27 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
         lang: text(35),
         dir: oneOf('ltr', 'rtl'),
         ...Object.fromEntries(
-          ['next', 'back', 'black', 'notes', 'lost', 'ended', 'taken'].map((word) => [
-            word,
-            text(500),
-          ]),
+          [
+            'next',
+            'back',
+            'black',
+            'notes',
+            'slides',
+            'slide',
+            'point',
+            'lost',
+            'ended',
+            'taken',
+          ].map((word) => [word, text(500)]),
         ),
       }),
+      slides: list(record({ ratio, hidden: flag }), 10_000),
       state: phoneState,
       address: optional(text(45)),
     },
   },
   phone_remote_show: { electron: true, args: { state: phoneState } },
+  phone_remote_picture: { electron: true, args: { slide: whole(9_999) }, body: true },
   phone_remote_stop: { electron: true },
 }
 

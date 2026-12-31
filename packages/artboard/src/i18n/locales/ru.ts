@@ -3599,6 +3599,7 @@ export default {
   'The folded preview could not be made.': 'The folded preview could not be made.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'Phone remote',
+  'Touch the slide to point at it.': 'Touch the slide to point at it.',
   'Phone connected': 'Phone connected',
   'New code': 'New code',
   Network: 'Network',
@@ -3606,8 +3607,10 @@ export default {
     'The phone is away. It connects again when its page is open.',
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
-  'Anyone who can watch this network can read your notes, so use one you trust.':
-    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
+    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+  'The audience sees this code too: the first phone that scans it becomes the remote.':
+    'The audience sees this code too: the first phone that scans it becomes the remote.',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':

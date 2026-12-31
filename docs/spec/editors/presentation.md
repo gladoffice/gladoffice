@@ -253,7 +253,7 @@ it`, `Tab on the audience page never reaches the editor behind it`).
       again. While the code loads, the window the gesture opened closes with the page
       (`pagehide`), and a window the presenter closed meanwhile counts as a closed pop-up
       (Open presenter view), never as the presenter window.
-    - **Phone remote** (the desktop app only): a phone on the same network as remote and notes
+    - **Phone remote** (the desktop app only, in Present too): a phone on the same network as remote and notes
       ([phone-remote.md](../phone-remote.md)).
     - **One window per editor:** each Slides frame names its presenter window with a name of
       its own (`gladoffice-presenter-<frame>`), so a second Slides tab never takes over
