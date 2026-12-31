@@ -80,6 +80,11 @@ export function takePicture(
   el.cropX = el.cropY = 0.5
   el.cropScale = 1
   delete el.stretch
+  dropGeneratedMark(el)
+}
+
+/** Another picture in place of a generated one is not the AI's. */
+export function dropGeneratedMark(el: ImageElement): void {
   if (el.extensions && GENERATED_MARK in el.extensions) {
     const { [GENERATED_MARK]: _, ...kept } = el.extensions
     if (Object.keys(kept).length) el.extensions = kept

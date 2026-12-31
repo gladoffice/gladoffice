@@ -128,11 +128,28 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
   - The de, di of a word whose data says di4 or de2 (mudi, caodi, huode) keeps it; misaki makes
     every word-final de, di and de neutral.
   - Limits: no model, about 150 lines, under 30 KB compressed (6 KB as built), the same speed.
-  - Traditional Chinese is not converted, as before: the dictionaries are Simplified, so most of
-    its characters are read one by one. The rules whose characters are the same in both scripts
-    apply; the others do not, and nothing gets worse.
   - Still open: a reading that only the sense tells (`youshi cha`, "sometimes bad" or "a time
     difference"), and rare uses outside the rules.
+- **Traditional Chinese** (`traditional.ts`, 2026-12-31): the dictionaries are Simplified, so a
+  Traditional text is looked up in Simplified characters, one for one. Offsets do not move, and
+  words, word times and captions keep the characters as written.
+  - The table (`traditional.json`, 2,389 characters, 10 KB gzipped, part of the G2P's code) is
+    OpenCC's, cut to the characters whose Simplified form the pack's dictionary uses
+    (`tools/tts/zh/traditional.mjs`). Compatibility characters (from U+F900) are normalised first.
+  - Five characters that Simplified text has too (zhu4 "to write", qian2, zhi3 the musical note,
+    liao4, jie4) are decided by the word. The segmentation sees the dictionary's words with either
+    form, so a word that Simplified writes with zhe or gan1 wins only where it fits the
+    whole sentence: mingzhu|chongxin, "famous work, again", not ming|zhuozhong|xin.
+  - One that no word decides: zhu4 stays, but after a verb of the list `VERBS` it is the particle
+    zhe; the other four become the Simplified form (gan1, zheng1, liao3, jie4).
+  - A Traditional character with one reading whose Simplified form has several (fa1 and fa4, zang1
+    and zang4, the measure word zhi1) sets the reading itself (`READINGS`).
+  - Only a text that shows it is Traditional is converted: it has a character of the table, or one
+    of the five in a word that Simplified writes otherwise ("biscuit", "dry ice"). The table
+    leaves out what Simplified words and names use (Nezha, panghuang). A Simplified text is looked
+    up exactly as written.
+  - Limits: about 60 lines, 15 KB compressed, the same speed. Still open: the particle zhe after
+    a rarer verb reads zhu4.
 - **Tone sandhi:** third-tone sandhi (3-3 becomes 2-3, in words and across short word
   groups as misaki's rule does); yi "one" keeps tone 1 before a pause, at the end and in
   numbers, ordinals and dates (shi yi yue, "November", and di yi, "first"), takes tone 2
@@ -164,7 +181,9 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
   half was only counted: 224 of 295 right before, 291 after (tuned half: 240 and 301 of 302).
   Tests: `reads the tuned half, but for what is named here`, `reads at least 291 of the 295
 sentences of the other half`, `a rule leaves its neighbours alone`, `a Traditional text gets the
-rules whose characters are the same`.
+words and rules of the Simplified one`, `a Traditional text keeps its own characters and places
+in the words`, `a Simplified text is looked up as it is written`. The other half converted to
+  Traditional with OpenCC: 200 of 295 right before, 290 after.
 
 ## 4. English G2P (`src/g2p/en/`)
 
@@ -199,6 +218,9 @@ rules whose characters are the same`.
   an **ASS** writer (Advanced SubStation Alpha, with per-word karaoke timing `{\k}` from the
   word times) beside SRT and VTT. Tests: `writes an ASS file with a karaoke tag per word`,
   `ASS times round to centiseconds and never overlap` (`packages/subtitles-core/tests/cues.test.ts`).
+  The words are timed inside the cue's own text, which keeps its punctuation, spaces and line
+  breaks (2026-12-31): `karaoke tags keep the cue's own text: its punctuation, spaces and line
+breaks` (same file).
 - Words are grouped into cues of at most about 42 characters (English) or 20 characters
   (Chinese), breaking at sentence and clause marks first, each cue at least 200 ms.
 - A caption cue may carry `words?: { t0, t1, text }[]` (ms on the video's clock, the

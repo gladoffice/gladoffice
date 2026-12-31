@@ -54,6 +54,8 @@ export interface EditorHost {
   request(command: 'save' | 'save-as' | 'open'): void
   /** Save an export where the user picks; false when they closed the dialog. */
   exportFile(file: { name: string; bytes: Uint8Array; mimeType: string }): Promise<boolean>
+  /** Waits for the file still being imported into this drawing; rejects when there is none to write. */
+  imported?(): Promise<void>
   /** An export runs, in words, or ended (null): closing the tab would stop it. */
   onBusy?(message: string | null): void
   /** A file the user picks to read (Import Lottie); null when cancelled. */

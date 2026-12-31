@@ -232,6 +232,17 @@ describe('a heading numbered through its style', () => {
     expect(out.ok && out.markdown).toBe(
       '1. One\n   1. Inner\n2. Two\n\n5) Five\n6) Six\n\n1. Again\n',
     )
+    // one list in Word, a plain paragraph in it
+    const parted = {
+      type: 'doc',
+      content: [
+        item('1', 'One'),
+        { type: 'docParagraph', content: [{ type: 'text', text: 'Plain' }] },
+        item('1', 'Two'),
+      ],
+    }
+    const apart = await exportMarkdownFile(parted, source, { lossy: true, numbering: { defs } })
+    expect(apart.ok && apart.markdown).toBe('1. One\n\nPlain\n\n2. Two\n')
   })
 
   it('counts the numbers of headings that are not exported as such', () => {

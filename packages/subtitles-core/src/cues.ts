@@ -6,6 +6,7 @@
 // word times (docs/spec/tts.md, 5). A whole file kept as it is, with its styles, settings and
 // notes, is `./document` (docs/spec/subtitles.md). Pure: no DOM.
 import { findBlocks } from './blocks'
+import { afterLetters, letters } from './letters'
 import { writeTime } from './time'
 
 /** a spoken word's time in a cue, ms on the same clock as the cue */
@@ -168,7 +169,35 @@ const joinWords = (words: readonly { text: string }[]): string =>
 export const assCharacters = (text: string) =>
   text.replace(/[{]/g, '(').replace(/[}]/g, ')').replace(/\\/g, '\u2216')
 
-const assText = (text: string) => assCharacters(fileText(text)).replace(/\n/g, '\\N')
+const assMarks = (text: string) => assCharacters(text).replace(/\n/g, '\\N')
+const assText = (text: string) => assMarks(fileText(text))
+
+/**
+ * The cue's own text cut at its timed words: for each the marks that close the word before, the
+ * space, and the word with the marks that open it; `last` is what follows the last word. Words
+ * that do not spell the text are only spaced.
+ */
+function cutAtWords(
+  text: string,
+  words: readonly CueWord[],
+): { cuts: [string, string, string][]; last: string } {
+  const own = fileText(text)
+  if (letters(own) !== letters(words.map((w) => w.text).join('')))
+    return {
+      cuts: words.map((w, i) => ['', i ? gap(words[i - 1]!.text, w.text) : '', fileText(w.text)]),
+      last: '',
+    }
+  let at = 0
+  const cuts = words.map((word, n): [string, string, string] => {
+    const end = afterLetters(own, word.text, at)
+    const piece = own.slice(at, end)
+    at = end
+    if (!n) return ['', '', piece]
+    const [, closing, space, rest] = /^(\p{P}*)(\s*)([^]*)$/u.exec(piece)!
+    return [closing!, space!, rest!]
+  })
+  return { cuts, last: own.slice(at) }
+}
 
 /** an ASS file up to its first event: white text with a dark outline at the bottom */
 export function assHeader(width = 1920, height = 1080): string {
@@ -209,14 +238,17 @@ export function writeAss(
     if (c.words?.length) {
       let at = start
       text = ''
+      const { cuts, last } = cutAtWords(c.text, c.words)
       c.words.forEach((w, n) => {
-        const space = n ? gap(c.words![n - 1]!.text, w.text) : ''
+        const [closing, space, word] = cuts[n]!
         const t0 = Math.min(Math.max(cs(w.t0), at), end)
         const t1 = Math.min(Math.max(cs(w.t1), t0), end)
+        text += assMarks(closing)
         if (t0 > at) text += `{\\k${t0 - at}}`
-        text += `${space}{\\k${t1 - t0}}${assText(w.text)}`
+        text += `${assMarks(space)}{\\k${t1 - t0}}${assMarks(word)}`
         at = t1
       })
+      text += assMarks(last)
     }
     return `Dialogue: 0,${assTime(start)},${assTime(end)},Default,,0,0,0,,${text}`
   })

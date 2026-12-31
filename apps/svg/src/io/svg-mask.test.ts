@@ -8,6 +8,7 @@ import {
   createLine,
   createRect,
 } from '../model/factories'
+import { maskLayerOf, maskRegion } from '../model/clip'
 import type { Project, SceneNode } from '../model/types'
 import { MakeMaskCommand, ReleaseMaskCommand } from '../store/clip-actions'
 import { importSvg } from './svg-import'
@@ -156,6 +157,42 @@ describe('opacity masks', () => {
       expect(kept_, file).not.toContain('#000')
       expect(/<mask[^>]*>/.exec(exportStaticSvg(project))![0], file).toContain(kept)
     }
+  })
+
+  it('a mask that says inherit takes the value it inherits', () => {
+    for (const own of ['fill="inherit"', 'style="fill:inherit"', '']) {
+      const { project } = importSvg(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><g fill="#fff"><defs fill="inherit"><mask id="k" ${own}><circle r="30"/></mask></defs></g><g id="g" mask="url(#k)"><rect width="100" height="100"/></g></svg>`,
+      )
+      const kept = new DOMParser()
+        .parseFromString(exportStaticSvg(project), 'image/svg+xml')
+        .querySelector('mask')!
+      expect(kept.getAttribute('fill'), own).toBe('#fff')
+      // the last declaration wins
+      expect(kept.getAttribute('style') ?? 'fill:#fff', own).toMatch(/fill:\s*#fff$/)
+    }
+  })
+
+  it('a mask takes a relative font size once', () => {
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" font-size="2em"><g font-size="50%"><mask id="k" maskUnits="userSpaceOnUse" width="1em" height="1em"><rect width="1em" height="1em" fill="#fff"/></mask></g><g id="g" mask="url(#k)"><rect width="100" height="100"/></g></svg>',
+    )
+    // 16 px × 2 × 50 %: an em of the kept mask is what it was
+    expect(/<mask[^>]*>/.exec(exportStaticSvg(project))![0]).toContain('font-size="16"')
+  })
+
+  it('a masked group far from the origin keeps its artwork inside the mask region', () => {
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="500000 0 100 100"><mask id="k"><rect x="500000" width="100" height="100" fill="#fff"/></mask><g id="g" mask="url(#k)"><rect x="500000" width="100" height="100"/></g></svg>',
+    )
+    const svg = exportStaticSvg(project)
+    const mask = new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('mask')!
+    const [x, width] = ['x', 'width'].map((name) => Number(mask.getAttribute(name)))
+    expect(x!).toBeLessThan(500_000)
+    expect(x! + width!).toBeGreaterThan(500_100)
+    // the canvas draws the same region, and the file opens as a masked group again
+    expect(maskRegion(project, maskLayerOf(project, project.nodes.g)!)).toMatchObject({ x, width })
+    expect(importSvg(svg).project.nodes.g).toMatchObject({ mask: 'luminance' })
   })
 
   it('a mask two groups share, or on a clipping group, stays verbatim', () => {

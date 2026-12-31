@@ -967,8 +967,13 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
 
 - Type 1 makes one notes track per source track and channel with notes; type 0 makes
   one per channel. Track names take precedence over the GM program name. The first
-  program in force at a track's first note selects its preset; later changes are
-  reported as dropped. Shared-channel program and controller events also apply across
+  program in force at a track's first note selects its preset. Where a later program
+  names another preset, its notes go on a track of that instrument, named
+  "Part — Drawbar Organ" (2026-12-31), with the pedal marks that hold them; a program
+  that comes back goes on in its first track. Pizzicato and tremolo strings (GM 44, 45)
+  stay in a bowed part, and so do all changes where the tracks would be more than a score
+  holds (64): those are reported as dropped (`music MIDI gives the notes after a program
+change to a track of the new instrument`). Shared-channel program and controller events also apply across
   source tracks. GM programs and channels are zero-based in `gm.ts` (channel 9 is
   percussion); on that channel `presetForProgram` takes a drum key. One small preset
   table maps GM families and representative export programs, with epiano as fallback.
