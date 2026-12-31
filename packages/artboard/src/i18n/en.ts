@@ -3118,6 +3118,7 @@ export const en = {
   'Brush size': 'Brush size',
   'Fill|Living Photo mask tool': 'Fill|Living Photo mask tool',
   'Freeze subject': 'Freeze subject',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%': 'Downloading the subject model… {percent}%',
   'Horizon and sun': 'Horizon and sun',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':

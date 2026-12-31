@@ -20,6 +20,8 @@ export interface ImageEditorOptions {
    * button is not shown (docs/spec/image-editor.md, Linked tab)
    */
   openInTab?: string
+  /** Apply also hands back the selection (Living Photo's masks: living-photo.md, 4.2) */
+  selection?: boolean
 }
 
 export interface ImageEditorResult {
@@ -31,6 +33,10 @@ export interface ImageEditorResult {
   newTab?: boolean
   /** with `newTab`: the picture has changes the host's picture does not have */
   unsaved?: boolean
+  /** with the option `selection`: 0–255 a pixel, or null with nothing selected */
+  selection?: Uint8Array | null
+  /** with the option `selection`: the picture itself is as it came in */
+  same?: boolean
 }
 
 /** Edit picture: resolves with the result on Apply, null on Cancel, Escape or abort. */
@@ -60,6 +66,7 @@ export async function openImageEditor(
         lang: options.lang,
         onDone: finish,
         ...(options.openInTab ? { openInTab: options.openInTab } : {}),
+        ...(options.selection ? { selection: true } : {}),
       },
     })
   })

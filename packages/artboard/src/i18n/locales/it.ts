@@ -3053,6 +3053,7 @@ export default {
   'Brush size': 'Dimensione pennello',
   'Fill|Living Photo mask tool': 'Riempi',
   'Freeze subject': 'Blocca il soggetto',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%':
     'Download del modello per rilevare il soggetto… {percent}%',
   'Horizon and sun': 'Orizzonte e sole',

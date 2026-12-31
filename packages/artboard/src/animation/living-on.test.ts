@@ -108,13 +108,13 @@ describe('Living Photo, switch on', () => {
     expect(loopOf(page(shape)).lp).toBeUndefined()
   })
 
-  it('reduced motion and a still policy drop the live picture; bounded loops bound it', () => {
+  it('reduced motion and a still policy drop the live picture; bounded loops leave it', () => {
     const t = buildTimeline(page(photo()), CTX)
     expect(t.loops![0]!.lp).toBeDefined()
     for (const level of ['reduced', 'off'] as const)
       expect(reduceTimeline({ ...t, auto: t.loops! }, level).auto[0]!.lp).toBeUndefined()
     expect(policyTimeline({ ...t, auto: t.loops! }, 'never').auto[0]!.lp).toBeUndefined()
-    expect(boundLoops(t).loops![0]!.lp!.r).toBe(boundLoops(t).loops![0]!.reps)
+    expect(boundLoops(t).loops![0]).toEqual(t.loops![0])
   })
 
   it("the pieces mount the runtime in the picture's crop box", () => {

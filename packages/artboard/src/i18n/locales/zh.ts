@@ -2895,6 +2895,7 @@ export default {
   'Brush size': '画笔大小',
   'Fill|Living Photo mask tool': '填充',
   'Freeze subject': '冻结主体',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%': '正在下载主体识别模型…{percent}%',
   'Horizon and sun': '地平线和太阳',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':

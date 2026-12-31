@@ -19,11 +19,21 @@ let pictures = new Map<string, Promise<Picture>>()
 /**
  * A deck as PowerPoint, its pictures from the document itself (nothing is fetched). A
  * shader background goes as its still frame, rendered here in the browser
- * (docs/spec/motion.md, 9.14). No picture keeps its camera data (office-hidden-data.md).
+ * (docs/spec/motion.md, 9.14), a living picture as a looping clip (living-pptx.ts). No
+ * picture keeps its camera data (office-hidden-data.md).
  */
 export async function toPptx(source: ArtboardDocument) {
-  const [{ exportPptx, exportLosses }, { withShaderStills }, { inlineBlobImages, upright }] =
-    await Promise.all([pptx(), import('../animation/shader-still'), import('./picture-metadata')])
+  const [
+    { exportPptx, exportLosses },
+    { withShaderStills },
+    { inlineBlobImages, upright },
+    { withLivingVideos },
+  ] = await Promise.all([
+    pptx(),
+    import('../animation/shader-still'),
+    import('./picture-metadata'),
+    import('./living-pptx'),
+  ])
   const doc = await inlineBlobImages(source)
   const previous = pictures
   pictures = new Map()
@@ -31,10 +41,11 @@ export async function toPptx(source: ArtboardDocument) {
   // (fly-through.md, 5)
   const flyThrough = doc.flyThrough ? await import('../fly-through/pptx') : null
   const withFlyThrough = flyThrough ? await flyThrough.withFlyThroughPptx(doc) : doc
+  const playing = await withLivingVideos(withFlyThrough)
   const flyThroughLosses = flyThrough
     ? flyThrough.flyThroughPptxLosses(doc.flyThrough!).map((key) => t(key))
     : []
-  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(withFlyThrough)), {
+  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(playing)), {
     loadImage: (src) => {
       const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src).then(upright)
       pictures.set(src, picture)

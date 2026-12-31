@@ -2146,8 +2146,7 @@
       "tests": [
         "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the three entry points open the panel on the picture"
       ],
-      "status": "covered",
-      "note": "behind FEATURE_LIVING (off in Alpha)"
+      "status": "covered"
     },
     {
       "id": "context.Edit image in a new tab",
@@ -3731,8 +3730,7 @@
       "tests": [
         "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the three entry points open the panel on the picture"
       ],
-      "status": "covered",
-      "note": "behind FEATURE_LIVING (off in Alpha)"
+      "status": "covered"
     },
     {
       "id": "toolbar.image.Edit equation",
@@ -9050,6 +9048,16 @@
       "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
       "tests": [
         "packages/artboard/src/components/panels/living/LivingPanel.test.ts › Freeze subject freezes the subject next to water or sky, and says when it finds none or fails"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.selectInEditor",
+      "label": "Select in the image editor…",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the image editor's selection becomes the chosen mask, one undo step"
       ],
       "status": "covered"
     },

@@ -44,8 +44,8 @@ export const feature3d = process.env.GLADOFFICE_FEATURE_3D === 'on'
 // the SVG editor's and Video's switches: on unless set to off
 export const featureSvg = process.env.GLADOFFICE_FEATURE_SVG !== 'off'
 export const featureVideo = process.env.GLADOFFICE_FEATURE_VIDEO !== 'off'
-// Living Photo's switch (docs/spec/living-photo.md, 1): off unless set to on
-export const featureLiving = process.env.GLADOFFICE_FEATURE_LIVING === 'on'
+// Living Photo's switch (docs/spec/living-photo.md, 1): on unless set to off
+export const featureLiving = process.env.GLADOFFICE_FEATURE_LIVING !== 'off'
 // /open?url=, a download the user confirms (docs/spec/open-api.md, 6): off unless set to on
 export const featureOpenUrl = process.env.GLADOFFICE_FEATURE_OPEN_URL === 'on'
 // the music library's served files (docs/spec/music-library.md, Served files), from their

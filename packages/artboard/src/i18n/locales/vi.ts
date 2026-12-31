@@ -2998,6 +2998,7 @@ export default {
   'Brush size': 'Cỡ cọ',
   'Fill|Living Photo mask tool': 'Tô kín',
   'Freeze subject': 'Giữ cố định chủ thể',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%': 'Đang tải mô hình nhận diện chủ thể… {percent}%',
   'Horizon and sun': 'Đường chân trời và mặt trời',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':

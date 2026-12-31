@@ -3006,6 +3006,7 @@ export default {
   'Brush size': 'ब्रश का आकार',
   'Fill|Living Photo mask tool': 'भरें',
   'Freeze subject': 'मुख्य विषय को स्थिर रखें',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%':
     'मुख्य विषय पहचानने का मॉडल डाउनलोड हो रहा है… {percent}%',
   'Horizon and sun': 'क्षितिज और सूरज',

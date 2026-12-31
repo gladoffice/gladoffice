@@ -323,6 +323,10 @@ export async function writeElements(
             ...(el.name ? { name: el.name } : {}),
           })
         if (!added) notice.push({ page: index, kind: 'media', element: name })
+        else {
+          const { anchor } = opened.deck.slides[index]!.elements.at(-1)!
+          anchor.originalXml = withAlt(anchor.originalXml, el)
+        }
       } else if (el.type === 'model3d') {
         // PowerPoint 365's 3D model with the poster as its picture (scene3d-embed.md)
         // the writer loads only for a deck with a 3D model (scene3d-embed.md, Budgets)

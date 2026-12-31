@@ -3035,6 +3035,7 @@ export default {
   'Brush size': 'Penseelgrootte',
   'Fill|Living Photo mask tool': 'Vullen',
   'Freeze subject': 'Onderwerp stilzetten',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%':
     'Model voor onderwerpherkenning downloaden… {percent}%',
   'Horizon and sun': 'Horizon en zon',

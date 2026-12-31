@@ -86,14 +86,14 @@ export const lazyParts = {
   // since only a test folded in this module drops the import() before Vite loads the panel and
   // emits its Detect worker (an imported FEATURE_LIVING folds too late for workers).
   living:
-    typeof __GLADOFFICE_FEATURE_LIVING__ !== 'undefined' &&
-    __GLADOFFICE_FEATURE_LIVING__ === 'on' &&
+    (typeof __GLADOFFICE_FEATURE_LIVING__ === 'undefined' ||
+      __GLADOFFICE_FEATURE_LIVING__ !== 'off') &&
     FEATURE_LIVING
       ? lazyPart(() => import('./panels/living/LivingPanel.svelte'))
       : null,
   livingOverlay:
-    typeof __GLADOFFICE_FEATURE_LIVING__ !== 'undefined' &&
-    __GLADOFFICE_FEATURE_LIVING__ === 'on' &&
+    (typeof __GLADOFFICE_FEATURE_LIVING__ === 'undefined' ||
+      __GLADOFFICE_FEATURE_LIVING__ !== 'off') &&
     FEATURE_LIVING
       ? lazyPart(() => import('./panels/living/LivingOverlay.svelte'))
       : null,

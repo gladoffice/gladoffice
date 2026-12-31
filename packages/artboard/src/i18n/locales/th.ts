@@ -2963,6 +2963,7 @@ export default {
   'Brush size': 'ขนาดแปรง',
   'Fill|Living Photo mask tool': 'เติม',
   'Freeze subject': 'ตรึงตัวแบบ',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%': 'กำลังดาวน์โหลดโมเดลตรวจหาตัวแบบ… {percent}%',
   'Horizon and sun': 'เส้นขอบฟ้าและดวงอาทิตย์',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':

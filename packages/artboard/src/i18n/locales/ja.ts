@@ -2995,6 +2995,7 @@ export default {
   'Brush size': 'ブラシサイズ',
   'Fill|Living Photo mask tool': '塗りつぶし',
   'Freeze subject': '被写体を固定',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%': '被写体検出モデルをダウンロード中…{percent}%',
   'Horizon and sun': '水平線と太陽',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':

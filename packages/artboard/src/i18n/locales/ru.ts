@@ -3025,6 +3025,7 @@ export default {
   'Brush size': 'Размер кисти',
   'Fill|Living Photo mask tool': 'Заливка',
   'Freeze subject': 'Зафиксировать объект',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%': 'Загрузка модели распознавания объекта… {percent} %',
   'Horizon and sun': 'Горизонт и солнце',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':

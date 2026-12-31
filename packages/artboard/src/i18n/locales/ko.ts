@@ -2995,6 +2995,7 @@ export default {
   'Brush size': '브러시 크기',
   'Fill|Living Photo mask tool': '채우기',
   'Freeze subject': '피사체 고정',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%': '피사체 인식 모델 다운로드 중… {percent}%',
   'Horizon and sun': '수평선과 태양',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':

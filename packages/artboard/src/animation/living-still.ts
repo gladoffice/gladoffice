@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A living picture at rest (docs/spec/living-photo.md, 3.2): the frame at its step's
-// `still` offset, drawn once by the runtime into a JPEG. The editor's canvas, thumbnails,
+// `still` offset, drawn once by the runtime into a picture. The editor's canvas, thumbnails,
 // the page strip and every DOM capture (PNG, JPEG, PDF, print) show it over the photo; until
 // it is ready, or without WebGL, the photo shows. Cached by photo, Living Photo, still and
 // size.
@@ -8,7 +8,7 @@ import type { CanvasElement, ImageElement, Page } from '../types'
 import { elementLivingPlan, isLiving } from './living'
 import { loadLivingRuntime } from './living-runtime'
 
-/** the most stills kept (each a JPEG data URL) */
+/** the most stills kept (each a data URL) */
 const KEEP = 32
 const cache = new Map<string, Promise<string | null>>()
 const done = new Map<string, string | null>()

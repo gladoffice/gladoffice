@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
+import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import { OpError } from '@gladoffice/platform/op-catalog'
 import { SHAPE_ID_NOTE } from '../data/shape-id-note'
 import { isShapeId, resolveShapeId } from '../data/shapes'
@@ -26,6 +27,13 @@ import { MASKS, RADIUS_HINT } from '../utils/mask'
 import { COMPOSITE_GUIDE, COMPOSITE_KEYS, COMPOSITE_SETTABLE } from './composite-fields'
 import { INTERACTIVE_GUIDE } from './interactive-ops'
 import { FORM_GUIDE } from './form-ops'
+import {
+  LIVING_GUIDE,
+  livingField,
+  setLiving,
+  writeLiving,
+  type LivingField,
+} from './living-fields'
 import { color, fill, fontName, fontStretch, fontVariation, paragraphs } from './op-common'
 import * as strokes from './stroke-fields'
 
@@ -160,6 +168,7 @@ const SETTABLE = {
   borderColor: color,
   borderWidth: z.number().min(0).describe('px'),
   pixelated: z.boolean().describe('pixel art: nearest-neighbour pixels at any size'),
+  living: livingField,
   // tables
   padding: z.number().min(0).describe('px'),
   rtl: z.boolean(),
@@ -242,6 +251,7 @@ const TYPE_KEYS: Partial<Record<CanvasElement['type'], SettableKey[]>> = {
     'borderColor',
     'borderWidth',
     'pixelated',
+    ...(FEATURE_LIVING ? (['living'] as const) : []),
   ],
   group: ['section', 'alt'],
   chart: ['alt'],
@@ -313,7 +323,7 @@ export function updateElementFields(el: CanvasElement, raw: unknown): void {
 
 /** Write checked fields on an element: text and shape fills through the editor's own setters. */
 function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
-  const { text, fill: shapeFill, filters, autofit, adjust, fillPattern, ...rest } = set
+  const { text, fill: shapeFill, filters, autofit, adjust, fillPattern, living, ...rest } = set
   Object.assign(el, rest)
   // filters change only the ones named, as the Filters sliders do
   if (filters !== undefined && (el.type === 'image' || el.type === 'media'))
@@ -326,6 +336,7 @@ function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
   if (set.pixelated === false && el.type === 'image') delete el.pixelated
   // not the library picture it showed nor a slot; a video makes it a video (video.md 11)
   if (set.src !== undefined && el.type === 'image') newImageSource(el)
+  if (living !== undefined) setLiving(el, living as LivingField)
   if (text !== undefined && el.type === 'text') setPlainText(el, text as string)
   // an imported paragraph's own marker wins over the box's bullet colour: recolour it too
   const bulletColor = set.bulletColor
@@ -426,7 +437,7 @@ export function newElementOf(
   if (plain.pixelated === false) delete plain.pixelated
   // a new picture's filters start neutral, with the ones named on top
   if (plain.filters) plain.filters = { ...NEUTRAL_FILTERS, ...plain.filters }
-  const { autofit, adjust, fillPattern, ...fields } = plain
+  const { autofit, adjust, fillPattern, living, ...fields } = plain
   // a new element has no runs or picture fill yet: the factory takes the fields as they are
   const el = strokes.buildWith(fields, (rest) => FACTORY[type](rest as never))
   if (typeof el === 'string') return el
@@ -446,6 +457,8 @@ export function newElementOf(
   if (runs && el.type === 'text') setParagraphs(el, runs)
   if (id !== undefined) el.id = id
   if (el.type === 'image' && el.src) newImageSource(el) // a video src: a video (video.md 11)
+  const refused = living && writeLiving(el, living)
+  if (refused) return refused
   return el
 }
 
@@ -501,6 +514,7 @@ export const designElementFields = (): string[] => [
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
   '  pixelated: true draws a picture with nearest-neighbour pixels at any size (pixel art: a sprite, a pixel map); place it at a whole multiple of its pixel size (4× is usual); false makes it smooth again.',
   '  image filters: {grayscale, sepia 0..100 (0 = none, 100 = full: grayscale 100 is black and white), brightness, contrast, saturate 0..200 (100 = unchanged), blur 0..20 px, hueRotate 0..360 degrees}; name only the ones to change, the others stay.',
+  ...(FEATURE_LIVING ? [LIVING_GUIDE] : []),
   COMPOSITE_GUIDE,
   strokes.STROKE_GUIDE,
   `  adjust (the shapes with yellow handles, their names and defaults): ${Object.entries(ADJUSTABLE)

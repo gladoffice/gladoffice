@@ -3042,6 +3042,7 @@ export default {
   'Brush size': 'Saiz berus',
   'Fill|Living Photo mask tool': 'Isi',
   'Freeze subject': 'Kekalkan subjek pegun',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%': 'Memuat turun model pengesanan subjek… {percent}%',
   'Horizon and sun': 'Ufuk dan matahari',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':
