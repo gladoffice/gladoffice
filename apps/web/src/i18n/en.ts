@@ -487,7 +487,7 @@ export const en = {
   imageCount: '{n} images',
   openImageLibrary: 'Open the image library',
   // Home's Audio card count: the sound library's sounds (docs/spec/shell.md, Library count
-  // buttons); the same word as the library's own count ("101 sounds")
+  // buttons); the same word as the library's own count (over 1,000 sounds)
   soundEffectCount: '{n} sounds',
   openSoundEffects: 'Open the sound library',
   // the libraries (docs/spec/libraries.md)

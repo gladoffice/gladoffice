@@ -37,6 +37,9 @@
     },
     {
       "text": "Abgesetzte Gleichungen als LaTeX zwischen `$$`-Zeichen."
+    },
+    {
+      "text": "Fuß- und Endnoten, als `[^1]` geschrieben, mit ihrem Text am Ende."
     }
   ],
   "changes": [

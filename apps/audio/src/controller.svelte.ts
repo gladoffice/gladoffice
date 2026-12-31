@@ -477,8 +477,8 @@ export class AudioController {
 
   /** a built-in sound effect, rendered at the document's rate, played once on its own */
   async previewSound(id: SfxId): Promise<void> {
-    const { renderSfx } = await import('@gladoffice/music-core/sfx')
-    this.#audition.play([renderSfx(id, this.rate)], this.rate, 0)
+    const { sfxSamples } = await import('@gladoffice/music-core/sfx')
+    this.#audition.play([await sfxSamples(id, this.rate)], this.rate, 0)
   }
 
   /**

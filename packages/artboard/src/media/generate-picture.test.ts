@@ -18,7 +18,7 @@ import { drawForAgent } from './generate-picture'
 import { shownPicture } from './shown-picture'
 
 const SRC = 'data:image/png;base64,iVBORw0KGgo='
-const ai = vi.hoisted(() => ({ ask: vi.fn(), make: vi.fn() }))
+const ai = vi.hoisted(() => ({ ask: vi.fn(), make: vi.fn(), read: vi.fn() }))
 vi.mock('@gladoffice/ai-web/picture-dialog', () => ({ askPicture: ai.ask }))
 vi.mock('@gladoffice/ai-web/pictures', async (original) => ({
   ...(await original<typeof import('@gladoffice/ai-web/pictures')>()),
@@ -31,7 +31,7 @@ vi.mock('../components/config', async (original) => ({
 }))
 vi.mock('../export/images', async (original) => ({
   ...(await original<typeof import('../export/images')>()),
-  importImageFile: async () => ({ src: SRC, aspect: 1.5 }),
+  importImageFile: ai.read,
 }))
 
 const MARK = { 'com.gladoffice.generated': { by: 'OpenAI', model: 'm-1' } }
@@ -75,6 +75,7 @@ beforeEach(() => {
   doc.pages[0]!.elements = [el]
   editor.loadDoc(doc)
   setAiMakes('pictures')
+  ai.read.mockResolvedValue({ src: SRC, aspect: 1.5 })
 })
 afterEach(() => {
   setAiMakes('none')
@@ -117,9 +118,11 @@ it('a changed picture keeps the alt text, in one undo step', async () => {
   })
   const before = frame()
   ai.ask.mockResolvedValueOnce(made('make it night', true))
+  const night = SRC.replace('=', 'A')
+  ai.read.mockResolvedValueOnce({ src: night, aspect: 1.5 })
   await generatePicture('frame')
   expect(ai.ask.mock.calls[1]![0]).toHaveProperty('image')
-  expect(frame()).toMatchObject({ src: SRC, alt: 'a kite over the sea', extensions: MARK })
+  expect(frame()).toMatchObject({ src: night, alt: 'a kite over the sea', extensions: MARK })
   editor.undo()
   expect(frame()).toEqual(before)
 })

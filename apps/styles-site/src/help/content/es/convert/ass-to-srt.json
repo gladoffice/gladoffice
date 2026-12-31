@@ -1,0 +1,54 @@
+{
+  "title": "Convertir ASS a subtítulos SRT gratis, sin subidas | GladOffice",
+  "description": "Convierte subtítulos .ass con estilos en .srt sencillos para televisores, móviles y webs de vídeo. Gratis, en tu navegador. Qué se conserva y qué se pierde.",
+  "h1": "Convertir ASS a SRT",
+  "lead": "Convierte subtítulos Advanced SubStation Alpha en SubRip. Las palabras, los tiempos y el énfasis básico se conservan; las fuentes, los colores y las posiciones, no.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Por qué convertir ASS a SRT",
+    "text": "Los reproductores de escritorio muestran bien ASS, pero muchos televisores, móviles, editores de vídeo y formularios de subida solo admiten `.srt`."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo ASS",
+      "text": "Pulsa **Abrir Subtítulos** en esta página, elige Archivo › Abrir… y selecciona el `.ass`."
+    },
+    {
+      "title": "Quita lo que no es diálogo",
+      "text": "Los rótulos y las líneas de karaoke pasan a ser subtítulos normales en SRT. Elimina los que no quieras."
+    },
+    {
+      "title": "Guarda como SRT",
+      "text": "Elige Archivo › Guardar como… y **Subtítulos SubRip (.srt)**. La aplicación indica lo que SRT no puede conservar; continúa y elige dónde guardar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada línea con su tiempo de inicio y fin, y sus saltos de línea."
+    },
+    {
+      "text": "Cursiva, negrita y subrayado, escritos como `<i>`, `<b>` y `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Se eliminan las fuentes, los colores, los tamaños y las posiciones, así que un rótulo de la parte superior de la imagen aparece abajo."
+    },
+    {
+      "text": "Se eliminan el karaoke, los fundidos y los movimientos; las palabras se conservan."
+    },
+    {
+      "text": "Se omiten los nombres de los hablantes, las líneas de comentario, los datos del guion y las fuentes incrustadas."
+    },
+    {
+      "text": "El archivo se escribe en UTF-8."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Funciona también con archivos .ssa?",
+      "a": "Sí. Abre el archivo `.ssa` de la misma manera; es la versión antigua del mismo formato."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/ass", "formats/srt", "apps/subtitles"]
+}

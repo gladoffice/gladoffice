@@ -8,6 +8,7 @@ import { commitText, restyleText, textAt, type TextSpec } from '../src/text/comm
 import * as warp from '../src/text/warp'
 import { WarpPreview } from '../src/text/warp-preview.svelte'
 import type { ToolContext } from '../src/tools/context'
+import type { Box } from '../src/transform'
 import { boxes, solid } from './harness'
 
 vi.mock('../src/text/warp', async (actual) => {
@@ -36,13 +37,16 @@ async function setup() {
   const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
   await commitText({ doc, t: (k: string) => k } as unknown as ToolContext, spec)
   const layer = doc.layers[1]!
+  // the picture shown is the lettering alone
+  doc.layers[0]!.visible = false
   const shown: Uint8ClampedArray[] = []
   const ctx = {
     doc,
     t: (k: string) => k,
     view: { zoom: 1, x: 0, y: 0 },
     enqueue: async (f: () => unknown) => f(),
-    recomposite: () => shown.push(new Uint8ClampedArray(layer.pixels.data)),
+    recomposite: (_: unknown, source = (box: Box) => doc.flattenBox(box)) =>
+      shown.push(source([0, 0, 40, 30]).data),
   } as unknown as ToolContext
   return { doc, layer, shown, ctx }
 }

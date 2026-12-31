@@ -31,7 +31,10 @@ async function pdfWith(draw: (page: PDFPage, pdf: PDFDocument) => unknown): Prom
   return pdf.save();
 }
 
-async function opened<T>(bytes: Uint8Array, read: (doc: PdfDocument) => T | Promise<T>): Promise<T> {
+async function opened<T>(
+  bytes: Uint8Array,
+  read: (doc: PdfDocument) => T | Promise<T>,
+): Promise<T> {
   const doc = await PdfDocument.open(bytes);
   try {
     return await read(doc);
@@ -63,7 +66,10 @@ const pageText = (bytes: Uint8Array, page = 0) =>
 const placeOf = (bytes: Uint8Array, words: string, page = 0) =>
   opened(bytes, (doc) => {
     const letters = readLetters(doc, page).filter(({ text, box }) => text.trim() && box);
-    const at = letters.map(({ text }) => text).join('').indexOf(words.replace(/\s/g, ''));
+    const at = letters
+      .map(({ text }) => text)
+      .join('')
+      .indexOf(words.replace(/\s/g, ''));
     expect(at, words).toBeGreaterThanOrEqual(0);
     const boxes = letters.slice(at, at + words.replace(/\s/g, '').length).map(({ box }) => box!);
     return {
@@ -104,9 +110,11 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
     expect(notRead).toEqual([]);
     const french =
       'Le conseil s’est réuni mardi pour discuter du budget de l’année prochaine et a décidé de dépenser davantage.';
-    const { bytes: after, overflow, count } = await translated(bytes, 'fr', (_, id) =>
-      id === 'p1.1' ? french : undefined,
-    );
+    const {
+      bytes: after,
+      overflow,
+      count,
+    } = await translated(bytes, 'fr', (_, id) => (id === 'p1.1' ? french : undefined));
     expect([overflow, count]).toEqual([[], 1]);
     expect(await pageText(after)).toBe(`Another text ${french}`);
     const [before, box] = [await placeOf(bytes, paragraph.join('')), await placeOf(after, french)];
@@ -127,7 +135,12 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
       page.drawText('on our site', { x: 180, y: 300 });
     });
     const bytes = await opened(plain, (doc) => {
-      addLink(doc, 0, { left: 101, bottom: 296, right: 176, top: 312 }, { uri: 'https://a.example/' });
+      addLink(
+        doc,
+        0,
+        { left: 101, bottom: 296, right: 176, top: 312 },
+        { uri: 'https://a.example/' },
+      );
       return doc.save();
     });
     expect((await textsIn(bytes)).texts[0]!.text).toBe(
@@ -168,7 +181,15 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
   it('a longer translation gets smaller, and one that cannot fit is listed', async () => {
     const bytes = await pdfWith((page) => {
       for (const x of [50, 150])
-        page.drawRectangle({ x, y: 290, width: 100, height: 24, borderWidth: 1, opacity: 0, borderColor: rgb(0, 0, 0) });
+        page.drawRectangle({
+          x,
+          y: 290,
+          width: 100,
+          height: 24,
+          borderWidth: 1,
+          opacity: 0,
+          borderColor: rgb(0, 0, 0),
+        });
       page.drawText('Total', { x: 55, y: 298 });
       page.drawText('Rest', { x: 155, y: 298 });
     });
@@ -211,7 +232,11 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
       page.drawText('Line five', { x: 50, y: 300 });
       page.drawText('A strange sign', { x: 50, y: 200 });
     });
-    const { bytes: after, count, kept } = await translated(bytes, 'de', (text) =>
+    const {
+      bytes: after,
+      count,
+      kept,
+    } = await translated(bytes, 'de', (text) =>
       text === 'Line five' ? '第 5 行' : 'Zeichen \u{10a00}',
     );
     expect(await pageText(after)).toMatch(/第 ?5 ?行/);
@@ -226,7 +251,14 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
       page.drawRectangle({ x: 45, y: 295, width: 200, height: 20, color: rgb(1, 1, 1) });
       page.drawText('Salary: withheld', { x: 50, y: 300 });
       page.drawText('A marked text', { x: 50, y: 200 });
-      page.drawRectangle({ x: 45, y: 195, width: 200, height: 20, color: rgb(1, 1, 0), opacity: 0.4 });
+      page.drawRectangle({
+        x: 45,
+        y: 195,
+        width: 200,
+        height: 20,
+        color: rgb(1, 1, 0),
+        opacity: 0.4,
+      });
     });
     const { texts } = await textsIn(bytes);
     expect(texts.map(({ text }) => text)).toEqual(['Salary: withheld', 'A marked text']);
@@ -236,14 +268,18 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
     const bytes = await pdfWith((page, { context }) => {
       const tint = { FunctionType: 2, Domain: [0, 1], C0: [1, 1, 1], C1: [1, 0, 0], N: 1 };
       const spot = ['Separation', 'Red', 'DeviceRGB', context.register(context.obj(tint))];
-      page.node.set(PDFName.of('Resources'), context.obj({ ColorSpace: { Spot: spot } }));
-      page.setFont(page.doc.embedStandardFont(StandardFonts.Helvetica));
+      page.node.Resources()!.set(PDFName.of('ColorSpace'), context.obj({ Spot: spot }));
       const fill = context.flateStream('/Spot cs 1 scn 0 0 400 50 re f');
       page.node.addContentStream(context.register(fill));
       page.drawText('Some text', { x: 50, y: 300 });
     });
     const args = [{ 'p1.1': 'Text' }, 'de', 'http://localhost/', false] as const;
-    const written = await operate({ name: 'writeTexts', bytes, password: undefined, args: [...args] });
+    const written = await operate({
+      name: 'writeTexts',
+      bytes,
+      password: undefined,
+      args: [...args],
+    });
     const after = (written as { bytes: Uint8Array }).bytes;
     const { data, width, height } = await opened(after, (doc) => renderPage(doc, 0, { scale: 1 }));
     const at = 4 * ((height - 20) * width + 100);
@@ -255,7 +291,8 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
     const bytes = await pdfWith((page) =>
       paragraph.forEach((line, i) => page.drawText(line, { x: 50, y: 300 - i * 15 })),
     );
-    const arabic = 'اجتمع المجلس يوم الثلاثاء لمناقشة ميزانية العام المقبل وقرر إنفاق المزيد على المكتبة الجديدة في وسط المدينة القديمة';
+    const arabic =
+      'اجتمع المجلس يوم الثلاثاء لمناقشة ميزانية العام المقبل وقرر إنفاق المزيد على المكتبة الجديدة في وسط المدينة القديمة';
     const { bytes: after } = await translated(bytes, 'ar', () => arabic);
     const read = await textsIn(after);
     expect(read.texts.map(({ text }) => text)).toEqual([arabic]);
@@ -369,12 +406,18 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
   });
 
   it('pages as Chromium and LibreOffice write them are translated', async () => {
-    for (const name of ['chromium-accents.pdf', 'libreoffice-paragraphs.pdf', 'libreoffice-mixed.pdf']) {
+    for (const name of [
+      'chromium-accents.pdf',
+      'libreoffice-paragraphs.pdf',
+      'libreoffice-mixed.pdf',
+    ]) {
       const bytes = fixture(name);
       const { texts } = await textsIn(bytes);
       expect(texts.length, name).toBeGreaterThan(1);
       const { bytes: after, overflow } = await translated(bytes, 'pl', (text) =>
-        text.replace(/>([^<]+)</g, (_, words: string) => `>${words.toUpperCase()}<`).replace(/^[^<]+$/, (t) => t.toUpperCase()),
+        text
+          .replace(/>([^<]+)</g, (_, words: string) => `>${words.toUpperCase()}<`)
+          .replace(/^[^<]+$/, (t) => t.toUpperCase()),
       );
       expect(overflow, name).toEqual([]);
       const squeezed = (text: string) => text.toUpperCase().replace(/\s/g, '');

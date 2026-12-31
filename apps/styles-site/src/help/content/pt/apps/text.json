@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Converta dados e legendas",
-      "text": "Arquivo › Salvar Como… converte JSON, YAML, TOML e XML entre si (XML apenas para JSON ou YAML), grava CSV a partir de JSON ou YAML, lê CSV e TSV para JSON, YAML ou XML e transforma legendas SRT em WebVTT e vice-versa. Um arquivo que não pode ser analisado não é gravado, e a linha de status explica por quê. Veja [CSV para JSON](convert/csv-to-json) e [XML para YAML](convert/xml-to-yaml)."
+      "text": "Arquivo › Salvar Como… converte JSON, YAML, TOML e XML entre si (XML apenas para JSON ou YAML), grava CSV a partir de JSON ou YAML, lê CSV e TSV para JSON, YAML ou XML e transforma legendas SRT em WebVTT e vice-versa. Arquivos de legenda abrem primeiro no [app Legendas](apps/subtitles), que grava mais formatos. Um arquivo que não pode ser analisado não é gravado, e a linha de status explica por quê. Veja [CSV para JSON](convert/csv-to-json) e [XML para YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",
@@ -79,6 +79,11 @@
       "glyph": "sparkles",
       "title": "IA lê e edita o arquivo",
       "text": "Com a chave do seu provedor de IA, o assistente lê e edita o arquivo aberto. Um agente conectado via MCP ou linha de comando pode fazer o mesmo. As edições podem ser desfeitas como qualquer outra."
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "Abra uma pasta como projeto",
+      "text": "O botão **Projeto** da barra de ferramentas mostra uma pasta do computador como uma árvore de arquivos. Abra os arquivos de texto em guias, edite-os, adicione, renomeie ou exclua arquivos e salve-os de volta na pasta. É preciso usar o Chrome, o Edge ou o aplicativo para computador; `.git` e `node_modules` ficam ocultos."
     }
   ],
   "sections": [

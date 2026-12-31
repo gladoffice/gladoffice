@@ -354,7 +354,8 @@ export function compileEffect(
   /** one keyframe per frame (a stepped easing: one at the start of each of its frames) */
   const sampled = (at: (q: number) => MotionKeyframe | Omit<MotionKeyframe, 'o'>) =>
     Array.from({ length: n + 1 }, (_, i) => {
-      const o = Math.min(1, i * frame)
+      // 49 * (1 / 49) is less than 1, and a browser adds its own last keyframe at rest
+      const o = i === n ? 1 : Math.min(1, i * frame)
       return { o, ...at(fps ? stepped(o, a.duration, fps) : o) }
     }) as MotionKeyframe[]
   /** keyframes as the browser plays them: as written where CSS has the easing, else sampled */

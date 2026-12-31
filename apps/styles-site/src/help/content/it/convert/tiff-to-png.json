@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Ogni pixel della pagina più grande del TIFF, senza perdita, a 8 bit per canale."
+      "text": "Ogni pixel della pagina più grande del TIFF, senza perdita."
     },
     {
       "text": "La trasparenza, quando il TIFF ha un canale alfa."
@@ -31,7 +31,7 @@
       "text": "Viene convertita solo la pagina più grande di un TIFF multipagina."
     },
     {
-      "text": "Un TIFF a 16 bit diventa PNG a 8 bit, perdendo la profondità tonale aggiuntiva utile per il fotoritocco."
+      "text": "Un TIFF a 16 bit diventa un PNG a 16 bit finché aggiungi solo livelli di regolazione come Valori tonali o Curve. Disegnare, ritagliare o qualsiasi altra modifica, la conversione batch e alcuni file, come un TIFF ruotato o aperto ridotto, danno 8 bit per canale."
     },
     {
       "text": "Le immagini grandi si aprono ridotte. Chrome ed Edge su computer: 8192 px per lato, 50 megapixel in totale. Altrove: 4096 px per lato."

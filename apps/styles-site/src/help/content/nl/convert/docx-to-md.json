@@ -37,6 +37,9 @@
     },
     {
       "text": "Losstaande formules als LaTeX tussen `$$`-tekens."
+    },
+    {
+      "text": "Voetnoten en eindnoten, geschreven als `[^1]` met hun tekst aan het einde."
     }
   ],
   "changes": [

@@ -37,6 +37,7 @@ export default {
   'home.shading': '段落の背景色, 段落の塗りつぶし, 網かけ',
   'home.borders': '段落の罫線, 段落の枠線, 囲み罫',
   'home.styles-pane': 'スタイルウィンドウ, 見出しスタイル, スタイル一覧',
+  'home.dictate': '音声入力, 音声認識, マイクで入力',
   'home.find': '検索, 文字を探す, 文書内検索, find',
   'home.replace': '置換, 検索と置換, 文字を置き換える',
   'home.select-all': 'すべて選択, 全選択, 全文を選択',

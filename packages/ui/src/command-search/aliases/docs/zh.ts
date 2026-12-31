@@ -37,6 +37,7 @@ export default {
   'home.shading': '段落背景色，段落底纹，段落填色',
   'home.borders': '段落边框，给段落加框，边框线',
   'home.styles-pane': '样式窗格，标题样式，查看样式列表',
+  'home.dictate': '语音输入，语音转文字，麦克风打字',
   'home.find': '查找文字，搜索内容，定位内容',
   'home.replace': '查找替换，替换文字，批量替换',
   'home.select-all': '选择全部，选中整个文档',

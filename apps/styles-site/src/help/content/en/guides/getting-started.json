@@ -40,12 +40,26 @@
           ]
         },
         {
-          "text": "**Batch convert**, the last card on Home, converts many files at once, to one format for all or to a format per type. **Use a recipe** runs your own list of steps on them instead: recognize text, compress, watermark or clean PDFs; resize, watermark, compress or clean pictures; or replace text, compress pictures and remove personal data in Word, Excel and PowerPoint files.",
+          "text": "**Batch convert**, the last card on Home, converts many files at once, to one format for all or to a format per type. **Use a recipe** runs your own list of steps on them instead: recognize text, compress, watermark or clean PDFs; resize, watermark, compress or clean pictures; or replace text, compress pictures and remove personal data in Word, Excel and PowerPoint files, and watermark Word files. One recipe takes one of these kinds of file.",
           "src": [
             "docs/spec/shell.md › Batch convert page",
             "docs/spec/conversions.md › 10",
             "apps/web/src/i18n/en.ts label_convert, convertOneForAll, convertPerType",
             "docs/spec/conversions.md › 10.9 Recipes"
+          ]
+        },
+        {
+          "text": "A recipe's watermark is a text or your logo. On PDFs and pictures it stands in one of nine places or repeats all over, with the size, angle and opacity you set. In a Word file it replaces the watermark that was there. Excel and PowerPoint files cannot get one.",
+          "src": [
+            "docs/spec/conversions.md › 10.9 Recipes",
+            "apps/web/src/convert/recipe-strings.ts step pdf-watermark, step word-watermark"
+          ]
+        },
+        {
+          "text": "For Word, Excel and PowerPoint files, a recipe's **Find and replace text** leaves formulas, numbers, fields and link addresses alone, and a note says in how many places the old text still stands. **Compress pictures in the file** changes a JPEG or PNG only when that makes it smaller. **Remove properties and personal data** takes out the properties, the authors' names and the pictures' metadata. Any change ends a digital signature, which a note tells you, and a file that needs a password to open is refused.",
+          "src": [
+            "docs/spec/conversions.md › 10.9 Recipes",
+            "apps/web/src/convert/recipe-strings.ts step office-replace, step office-compress, step office-clean, office left, office signature"
           ]
         },
         {

@@ -31,11 +31,11 @@ function played(stops: ZoomStop[], length = 20_000) {
   return {
     steps,
     at(ms: number) {
-      const f = sampleTimeline(timeline, ms).get(el.id) ?? {}
-      const scale = f.scale ?? 1
+      const f = sampleTimeline(timeline, ms).get(el.id)
+      const scale = f?.scale ?? 1
       const seen = (x: number, y: number) => [
-        Math.round((50 + (x - 50) * scale + ((f.x ?? 0) / BOX.width) * 100) * 10) / 10,
-        Math.round((50 + (y - 50) * scale + ((f.y ?? 0) / BOX.height) * 100) * 10) / 10,
+        Math.round((50 + (x - 50) * scale + ((f?.x ?? 0) / BOX.width) * 100) * 10) / 10,
+        Math.round((50 + (y - 50) * scale + ((f?.y ?? 0) / BOX.height) * 100) * 10) / 10,
       ]
       return { scale, seen }
     },

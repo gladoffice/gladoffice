@@ -1,0 +1,73 @@
+{
+  "title": "GLADIMAGE-Datei: das Ebenen-Bildformat von GladOffice | GladOffice",
+  "description": ".gladimage ist ein Bild mit Ebenen aus der GladOffice-App Bild, das git verfolgen kann. Sehen Sie, was darin steckt, und speichern Sie es als PSD, PNG oder JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "GladOffice-Bild mit Ebenen",
+  "lead": "GLADIMAGE bewahrt ein Bild mit allem, was die GladOffice-App Bild bearbeiten kann: Ebenen, Gruppen, Masken, Einstellungen, Text, Formen und Stile.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.gladimage`, eine ZIP-Datei oder ein Ordner mit denselben Dateien"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    { "label": "Entwickelt von", "value": "GladOffice" },
+    {
+      "label": "Dateiart",
+      "value": "Eine JSON-Liste der Ebenen und ein PNG je Ebene und Maske"
+    },
+    {
+      "label": "Größtes Bild",
+      "value": "8192 Pixel je Seite und 50 Megapixel"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was darin steckt",
+      "list": [
+        {
+          "text": "`image.json` mit der Größe und den Ebenen von oben nach unten: Name, Deckkraft, Mischmodus, Maske, Sperre, Text, Form, Stil und Einstellungswerte."
+        },
+        {
+          "text": "Der Ordner `media` mit den Pixeln jeder Ebene als PNG, auch denen außerhalb der Arbeitsfläche. Eine unveränderte Ebene behält ihre Datei."
+        },
+        {
+          "text": "Das Farbprofil sowie Titel und Urheber des Bildes. Die Kameradaten eines geöffneten Fotos werden nicht behalten."
+        }
+      ]
+    },
+    {
+      "h2": "In git verwalten",
+      "paragraphs": [
+        "„Speichern unter“ bietet **Ordner für GladOffice-Bild mit Ebenen (.gladimage)** an, wo der Browser Ordner schreiben kann: Chrome, Edge und die Desktop-App. Beim Speichern werden dann nur die geänderten Ebenen geschrieben, und ein Vergleich in git nennt die bearbeitete Ebene."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Öffnet und speichert `.gladimage`-Dateien und -Ordner und schreibt das Bild als PSD, PNG, JPEG und in anderen Bildformaten."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Ebenen", "Lässt sich öffnen in", "Geeignet für"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "Alles, was die App Bild kennt",
+          "GladOffice",
+          "Ein Bild, das Sie weiterbearbeiten oder in git verwalten"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": ["Ja", "Photoshop und viele Bildeditoren", "Die Ebenen an andere weitergeben"]
+      },
+      { "label": "PNG", "cells": ["Keine", "Allem", "Das fertige Bild"] }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

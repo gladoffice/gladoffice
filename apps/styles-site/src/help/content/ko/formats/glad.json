@@ -35,7 +35,7 @@
       "h2": "GLAD 파일이란",
       "paragraphs": [
         "`.glad`는 GladOffice 캔버스 앱의 무손실 파일 형식입니다. 모든 페이지, 요소, 텍스트 스타일, 애니메이션, 전환, 발표자 노트, 설정 등 편집기에서 작업한 내용을 그대로 보존합니다. PowerPoint, PNG, HTML은 여기서 내보내는 형식입니다. 계속 편집할 때는 `.glad` 파일을 사용하세요.",
-        "`kind`는 문서 종류를 나타내며 열리는 앱을 결정합니다. `deck`은 [프레젠테이션 앱](apps/slides)에서, `design`, `site`, `app`은 [디자인 앱](apps/design)에서 열립니다. 그 안에서 웹사이트와 앱 화면은 [웹사이트 및 앱](apps/site)에 해당합니다."
+        "`kind`는 문서 종류를 나타내며 열리는 앱을 결정합니다. `deck`은 [프레젠테이션 앱](apps/slides)에서, `design`은 [디자인 앱](apps/design)에서, `site`와 `app`은 [웹사이트 및 앱](apps/site)에서, `video`는 [동영상 앱](apps/movie)에서 열립니다."
       ]
     },
     {

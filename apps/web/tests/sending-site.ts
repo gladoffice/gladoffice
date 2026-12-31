@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A website that sends a file, played for the tests of docs/spec/open-api.md: the link /open has
 // to its opener, and the few browser parts jsdom lacks.
-import { Blob as NodeBlob, File as NodeFile } from 'node:buffer'
-import { BroadcastChannel as NodeChannel } from 'node:worker_threads'
 import { vi } from 'vitest'
 
 export const SITE = 'https://files.example.com'
@@ -31,19 +29,23 @@ export function sendingSite() {
 /** the browser around /open and the app; the lock of a page is held until `closePage` */
 export function browserParts() {
   const held: { name: string }[] = []
-  const channels: NodeChannel[] = []
-  vi.stubGlobal(
-    'BroadcastChannel',
-    class extends NodeChannel {
-      constructor(name: string) {
-        super(name)
-        channels.push(this)
-      }
-    },
-  )
-  // jsdom's own are not what a channel hands over
-  vi.stubGlobal('File', NodeFile)
-  vi.stubGlobal('Blob', NodeBlob)
+  // a file arrives with its name, as in a browser; Node 22's own channel makes it a nameless Blob
+  const channels = new Set<Channel>()
+  class Channel {
+    onmessage?: (event: { data: unknown }) => void
+    constructor(readonly name: string) {
+      channels.add(this)
+    }
+    postMessage(data: unknown) {
+      for (const other of channels)
+        if (other !== this && other.name === this.name)
+          queueMicrotask(() => channels.has(other) && other.onmessage?.({ data }))
+    }
+    close() {
+      channels.delete(this)
+    }
+  }
+  vi.stubGlobal('BroadcastChannel', Channel)
   Object.defineProperty(navigator, 'locks', {
     configurable: true,
     value: {
@@ -53,7 +55,7 @@ export function browserParts() {
   })
   return {
     closePage: () => void (held.length = 0),
-    closeChannels: () => channels.forEach((channel) => channel.close()),
+    closeChannels: () => channels.clear(),
   }
 }
 

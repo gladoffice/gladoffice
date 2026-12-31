@@ -13,7 +13,8 @@ import { misfitLayers } from '@gladoffice/artboard/fly-through/layers/fit'
 import type { ArtboardDocument, Page, Template } from '@gladoffice/artboard/types'
 import { inlineModelsFromDisk } from '../scripts/model-sources.mjs'
 
-const TEMPLATES_DIR = fileURLToPath(new URL('../templates', import.meta.url))
+const TEMPLATES_DIR =
+  process.env.TEMPLATES_DIR ?? fileURLToPath(new URL('../templates', import.meta.url))
 
 /** the problems of one template's fly-throughs, none when it has none */
 export function flyThroughCheck(raw: Template): string[] {

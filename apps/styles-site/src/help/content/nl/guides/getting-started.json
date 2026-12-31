@@ -9,7 +9,7 @@
       "h2": "Een document maken of openen",
       "list": [
         {
-          "text": "Elke kaart op Start maakt een nieuw document in de bijbehorende app. Via een bladwijzer of link werkt een adres als `gladoffice.com/new/doc` op dezelfde manier. Dat geldt ook voor `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` en `music`."
+          "text": "Elke kaart op Start maakt een nieuw document in de bijbehorende app. Via een bladwijzer of link werkt een adres als `gladoffice.com/new/doc` op dezelfde manier. Dat geldt ook voor `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio` en `subtitles`."
         },
         {
           "text": "Je kunt ook de namen van bestandsindelingen in het adres gebruiken. `/new/docx`, `/new/xlsx` en `/new/pptx` maken een document en stellen die indeling voor als je het de eerste keer opslaat. `/new/md` maakt een Markdown-bestand in Code en tekst."
@@ -21,16 +21,25 @@
           "text": "Ctrl+K (⌘K) opent **Opdrachten**. Daar kun je elk type document maken, Bulkconversie kiezen, een bestand openen of opslaan, of van tabblad, thema of taal wisselen. In Document en Spreadsheet voegt Ctrl+K een link in. In Ontwerp opent het de opdrachten van Ontwerp zelf."
         },
         {
-          "text": "**Bulkconversie**, de laatste kaart op Start, zet meerdere bestanden tegelijk om. Je kunt één indeling voor alle bestanden gebruiken of per type een indeling kiezen."
+          "text": "**Bulkconversie**, de laatste kaart op Start, zet meerdere bestanden tegelijk om. Je kunt één indeling voor alle bestanden gebruiken of per type een indeling kiezen. Met **Recept gebruiken** voer je in plaats daarvan je eigen lijst met stappen uit: tekst herkennen, PDF’s comprimeren, van een watermerk voorzien of opschonen; afbeeldingen vergroten of verkleinen, van een watermerk voorzien, comprimeren of opschonen; of in Word-, Excel- en PowerPoint-bestanden tekst vervangen, afbeeldingen comprimeren en persoonlijke gegevens verwijderen, en Word-bestanden van een watermerk voorzien. Eén recept neemt één van deze soorten bestanden."
         },
         {
-          "text": "**Andere viewers** op Start toont de tien viewers en **Hex**, dat elk bestand ongeacht type als bytes weergeeft (**Een bestand als hex openen**)."
+          "text": "Het watermerk van een recept is een tekst of je logo. Op PDF’s en afbeeldingen staat het op een van negen plaatsen of herhaalt het zich overal, met de grootte, hoek en dekking die je instelt. In een Word-bestand vervangt het het watermerk dat er stond. Excel- en PowerPoint-bestanden kunnen er geen krijgen."
+        },
+        {
+          "text": "Bij Word-, Excel- en PowerPoint-bestanden laat **Tekst zoeken en vervangen** van een recept formules, getallen, velden en linkadressen met rust, en een melding zegt op hoeveel plaatsen de oude tekst nog staat. **Afbeeldingen in het bestand comprimeren** wijzigt een JPEG of PNG alleen als die daardoor kleiner wordt. **Eigenschappen en persoonlijke gegevens verwijderen** haalt de eigenschappen, de namen van auteurs en de metadata van afbeeldingen weg. Elke wijziging maakt een digitale handtekening ongeldig, wat een melding je vertelt, en een bestand dat een wachtwoord nodig heeft om te openen wordt geweigerd."
+        },
+        {
+          "text": "**Andere viewers** op Start toont de tien viewers en **Hex**, dat elk bestand ongeacht type als bytes weergeeft en waarin je die kunt overschrijven (**Bestand als hex openen**)."
         },
         {
           "text": "In de sjabloonbibliotheek staan de sjablonen die waarschijnlijk de meeste mensen zoeken bovenaan. Een sjabloon voor een gelegenheid stijgt naarmate de datum nadert: vanaf zes weken van tevoren voor grote feestdagen en andere gelegenheden zoals Kerstmis, Chinees Nieuwjaar, Black Friday of Diwali; vanaf twee weken van tevoren voor de meeste andere dagen; en vanaf één week van tevoren voor internationale dagen en bewustwordingsdagen. Gelegenheden die alleen in bepaalde regio’s worden gevierd, stijgen elders minder. De taal van je browser bepaalt dit. De volgorde wordt in de browser berekend. Er wordt niets verzonden."
         },
         {
           "text": "Zonder zoekwoorden tonen de afbeeldingsbibliotheek, de bibliotheek met SVG-assets en de bibliotheek met geluidseffecten alles per categorie. Binnen een categorie staan de items die in de meeste sjablonen worden gebruikt bovenaan, daarna de nieuwste items. Zoek je ergens op, dan staan de beste resultaten bovenaan."
+        },
+        {
+          "text": "Een andere website kan een bestand aan GladOffice doorgeven. Een pagina op `gladoffice.com/open` noemt dan de site en het bestand, en er gaat niets open totdat je op **Openen** drukt. Opslaan stuurt het bewerkte bestand terug naar die site; laat dat eerste tabblad openstaan tot je klaar bent. Met Opslaan als houd je het bestand op je apparaat."
         }
       ]
     },
@@ -75,7 +84,7 @@
           "text": "Je kunt elke kaart en sectie op Start verbergen of verplaatsen. Verborgen onderdelen staan in het menu **Verborgen**. Via Instellingen › **Standaardindeling van Start herstellen** krijg je de indeling van het eerste bezoek terug."
         },
         {
-          "text": "**Instellingen**, het tandwiel in de bovenbalk, bevat opties die meteen gelden: **Je naam**, voor je aantekeningen in PDF en je opmerkingen in Ontwerp en Presentatie; **Beweging** (systeem volgen, volledig, beperkt of geen); of Start de titel en kaartbeschrijvingen toont; en in een browser, of een klik met de middelste muisknop links in een nieuw browsertabblad opent."
+          "text": "**Instellingen**, het tandwiel in de bovenbalk, bevat opties die meteen gelden: **Weergavenaam bij opmerkingen**, de ene naam die bij je aantekeningen in PDF en je opmerkingen in Ontwerp en Presentatie komt; **Regio**, die bepaalt hoe datums en getallen worden geschreven en of nieuwe pagina’s A4 of Letter zijn; **Animaties** (systeem volgen, volledig, beperkt of geen); of Start de titel en kaartbeschrijvingen toont; en in een browser, of een klik met de middelste muisknop links in een nieuw browsertabblad opent."
         },
         {
           "text": "Via Instellingen › **Back-up** sla je met **Instellingen exporteren** je keuzes, Start-indeling, thema, taal en de voorkeuren van elke editor op in een bestand. Met **Instellingen importeren…** zet je ze hier of op een ander apparaat terug. Sleutels van AI-aanbieders worden nooit geëxporteerd. In de browser kun je bij de export ook de documenten meenemen die in die browser zijn opgeslagen."

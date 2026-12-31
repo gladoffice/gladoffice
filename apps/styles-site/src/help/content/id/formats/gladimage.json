@@ -1,0 +1,83 @@
+{
+  "title": "Berkas GLADIMAGE: format gambar berlapis GladOffice | GladOffice",
+  "description": "Berkas .gladimage adalah gambar berlapis dari aplikasi Gambar GladOffice yang bisa dilacak git. Lihat isinya, buka, dan simpan sebagai PSD, PNG, atau JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "Gambar berlapis GladOffice",
+  "lead": "GLADIMAGE menyimpan gambar beserta semua yang bisa diedit aplikasi Gambar GladOffice: lapisan, grup, masker, penyesuaian, teks, bentuk, dan gaya.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.gladimage`, berkas ZIP atau folder dengan berkas yang sama"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Daftar lapisan dalam JSON dan satu PNG untuk tiap lapisan dan masker"
+    },
+    {
+      "label": "Gambar terbesar",
+      "value": "8192 piksel per sisi dan 50 megapiksel"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Isinya",
+      "list": [
+        {
+          "text": "`image.json` berisi ukuran dan lapisan dari atas ke bawah: nama, opasitas, mode campuran, masker, kunci, teks, bentuk, gaya, dan nilai penyesuaian."
+        },
+        {
+          "text": "Folder `media` berisi piksel tiap lapisan sebagai PNG, termasuk yang di luar kanvas. Lapisan yang tidak berubah tetap memakai berkasnya."
+        },
+        {
+          "text": "Profil warna serta judul dan penulis gambar. Data kamera dari foto yang dibuka tidak disimpan."
+        }
+      ]
+    },
+    {
+      "h2": "Menyimpannya di git",
+      "paragraphs": [
+        "Simpan Sebagai menawarkan **Folder gambar berlapis GladOffice (.gladimage)** bila browser bisa menulis folder: Chrome, Edge, dan aplikasi desktop. Saat disimpan, hanya lapisan yang berubah yang ditulis, dan perbandingan di git menunjukkan lapisan mana yang diedit."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka dan menyimpan berkas serta folder `.gladimage`, dan menulis gambar sebagai PSD, PNG, JPEG, dan format gambar lainnya."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Lapisan", "Dibuka di", "Paling cocok untuk"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "Semua yang dimiliki aplikasi Gambar",
+          "GladOffice",
+          "Gambar yang masih Anda edit, atau disimpan di git"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": [
+          "Ya",
+          "Photoshop dan banyak editor gambar",
+          "Menyerahkan lapisan kepada orang lain"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Tidak ada", "Semua perangkat dan aplikasi", "Gambar jadi"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

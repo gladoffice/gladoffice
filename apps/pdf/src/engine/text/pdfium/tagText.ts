@@ -10,6 +10,7 @@ import { countSignatures } from '@/engine/pdfium/signatures';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
 import { isRightToLeft, readingLines } from '@/engine/text/pdfium/textOrder';
+import type { ExtendedPdfiumRuntime } from '@/engine/text/pdfiumShim';
 
 interface Box {
   left: number;
@@ -162,7 +163,8 @@ const mirror = ({ left, right, ...rest }: Box): Box => ({ ...rest, left: -right,
 function boxOf(m: EditorDocument['module'], page: Page, ptr: number): Box | null {
   return withAlloc(m, 16, (p) => {
     if (!m.FPDFPageObj_GetBounds(ptr, p, p + 4, p + 8, p + 12)) return null;
-    const [left, bottom, right, top] = new Float32Array(m.pdfium.HEAPU8.buffer, p, 4);
+    const heap = (m.pdfium as typeof m.pdfium & ExtendedPdfiumRuntime).HEAPU8;
+    const [left, bottom, right, top] = new Float32Array(heap.buffer, p, 4);
     // as the page is seen, which can be turned
     const [a, b] = [page.display.apply(left!, bottom!), page.display.apply(right!, top!)];
     return {

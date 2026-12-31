@@ -135,10 +135,14 @@ describe('inline content controls', () => {
       { ...outer!, source: 1 },
       { ...inner!, source: 0 },
     ]
+    // the control goes along with the paragraph it holds alone
     expect(patchTableCellTexts(table, [[moved]], opened)).toBe(
       table
         .replace(/<w:sdt>.*<\/w:sdt>/, '')
-        .replace('<w:bookmarkEnd', `<w:p>${inlineRunsXml(inner!.runs)}</w:p><w:bookmarkEnd`),
+        .replace(
+          '<w:bookmarkEnd',
+          `${control(5, `<w:p>${inlineRunsXml(inner!.runs)}</w:p>`)}<w:bookmarkEnd`,
+        ),
     )
     const out = patchTableCellTexts(
       table,

@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- The schemas and refusals of the `sound` fields (`design apply`, `slides apply`, `audio apply` and their MCP tools) no longer list the built-in sounds' ids: `sound` is a string, and an unknown id is refused with the nearest one. `guide audio sounds --query "door"` (MCP `guide` with topic `sounds` and `query`) finds ids by words or category, with each sound's length, peak and band; `guide audio sound` keeps the synthesizer's recipes only. The ids themselves are unchanged.
 - `convert` never writes over a file it reads, by name or through a link, with `--force` too: a PDF's or design's numbered pages take another name (`a-2-01.png`), any other such output is refused (`invalid_argument`).
 - `convert … --srt` (MCP `srt`) writes `subtitles-<name>.srt` beside a video with burned captions (`detail.srt` names it): VLC and mpv loaded `<name>.srt` by itself and showed the captions twice. With `--no-captions` it is `<name>.srt` as before, for the player to load. A `<name>.srt` left beside a video with burned captions is named by the warning `subtitle_file_beside`.
 - `sheet apply` (MCP `sheet_apply`): `moveRange` now cuts and pastes, including across sheets and onto overlapping cells. References follow the moved cells. Merged cells go with them; a move that would split a merge is refused. Use `copyRange` to shift relative references.
@@ -66,6 +67,7 @@
 
 ### Added
 
+- `tts` and the `tts` ops take the voice `robot`: Chinese and English in a machine's voice made by code alone, without the speech files. Where those are missing, the refusal names it.
 - `convert film.glad --to deck` (MCP `convert`) makes a presentation of a video, `film-deck.glad`: each scene is a slide on its own clock, for pause points to be added. The warning `video_parts_dropped` names the audio tracks, captions and film look it leaves out.
 - `.gladsound`, a sound effect as synthesizer layers (docs/format/gladsound.md): `audio read`, `apply`, `check`, `render` and `info` take one; `insertSound` and `replaceSound` take `document`, the layers as an object, in place of `sound` or `file`; `audio apply new.gladsound` with `insertSound` first makes the file; `audio read` gives it as `clips[].gladsound`; a video's `addAudioClip {file}` takes one, rendered to WAV. A `.gladaudio` that holds one is minor 4.
 - `design apply` (MCP `design_apply`): `textToOutlines {id}` turns a text into shapes of its letters.
@@ -119,6 +121,7 @@
 - `convert` (MCP `convert`) and `importScore` read MuseScore files (`.mscz`, `.mscx`; MuseScore 3 and 4) into `.gladmusic`.
 - `music apply` (MCP `music_apply`) `respellNotes {section?, bar?, toBar?, track?, voice?, byKey?}` names the notes outside the key from the notes and the chord symbol around them and changes no pitch. A MIDI import and a transcribed melody are named so; they had the key's side of every such note.
 - `music apply` (MCP `music_apply`) `setTrackTranspose {track, semitones}` shows a part in the key its player reads (B♭ clarinet -2, F horn -7): the drawn staff and MusicXML's key, notes, chord symbols and `<transpose>` move, the song's pitches and sound do not. A MusicXML import keeps a transposing part's own. A song with one is a `.gladmusic` 2.2 file.
+- Music has two instruments that sing a track's words, `singer` and `singerHigh` (Robot singer; Robot singer, high): `addTrack` and `setTrackInstrument` take them, and `music render` sings the lyrics (English, Chinese, Japanese kana, Korean, Spanish, Italian, Latin, German, Indonesian and Malay by their own rules).
 - `music apply` (MCP `music_apply`) `setTrackTab {track, strings, capo?}` puts tablature under a part's staff: a tuning's name (`guitar`, `guitarDropD`, `guitarDadgad`, `bass`, `bass5`, `ukulele`, `mandolin`) or the open strings' pitches. Each note gets a playable string and fret; `setNote` `strings` chooses the string per pitch (`strings=2` in the event grammar). `music check` has the warning `tab-unplayable`. PDF and PNG show it, and MusicXML keeps it both ways.
 - `audio apply` (MCP `audio_apply`) `addTrack` and `join` take a `.gladmusic`: the song plays among the recordings and the project keeps the score (a `.gladaudio` 1.3 file); `audio read` names it as `tracks[].clips[].score`. `replaceSound {track?, at?, file}` puts another file in place of a sound in every clip that plays it, a changed score or a cleaned take.
 - `audio apply` (MCP `audio_apply`) `setTrackCurve {track?, param, points, from?, to?}`: a track's volume or pan over time, without changing its samples; `audio read` lists the points as `tracks[].curves`. A project with curves is a `.gladaudio` 1.2 file.

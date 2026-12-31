@@ -67,7 +67,13 @@ function readPage(doc: PdfDocument, index: number): PageText {
 }
 
 const textsOf = ({ index, ids }: PageText): TranslatableText[] =>
-  [...ids].map(([id, { text, runs }]) => ({ id, place: 'text', page: index + 1, text: text!, runs }));
+  [...ids].map(([id, { text, runs }]) => ({
+    id,
+    place: 'text',
+    page: index + 1,
+    text: text!,
+    runs,
+  }));
 
 const allPages = (doc: PdfDocument) => Array.from({ length: doc.pageCount }, (_, i) => i);
 
@@ -155,7 +161,8 @@ function redrawn({ blocks }: PageText): Block[] {
   const leaders = new Set(blocks.map(leaderAfter));
   return blocks.filter(
     ({ objects, lines }) =>
-      [...objects].some((object) => uses.get(object)! > 1) || lines.some((line) => leaders.has(line)),
+      [...objects].some((object) => uses.get(object)! > 1) ||
+      lines.some((line) => leaders.has(line)),
   );
 }
 

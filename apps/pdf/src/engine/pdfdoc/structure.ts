@@ -15,7 +15,7 @@ import { isText, readText } from './stringSecurity';
 export const at = (pdf: CanonicalPdf, holder: Value | undefined, key: string) =>
   holder && resolveValue(pdf, get(holder, key));
 
-export const nameOf = (value: Value | undefined) =>
+const nameOf = (value: Value | undefined) =>
   value?.kind === 'atom' && value.raw.startsWith('/') ? name(value.raw) : '';
 
 export const itemsOf = (value: Value | undefined): Value[] =>

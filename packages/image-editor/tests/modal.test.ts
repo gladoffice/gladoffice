@@ -42,6 +42,14 @@ beforeEach(() => {
       disconnect() {}
     },
   )
+  // the outline of a selection
+  vi.stubGlobal(
+    'Path2D',
+    class {
+      moveTo() {}
+      lineTo() {}
+    },
+  )
   const noop = new Proxy({}, { get: () => () => ({ data: new Uint8ClampedArray(4) }) })
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
     noop as unknown as CanvasRenderingContext2D,

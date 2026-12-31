@@ -109,9 +109,10 @@ describe('letters whose look changes', () => {
     })
     const { node, player, at } = show([underline, wave, pulse])
     const lined = (list: Played[]) => list.filter((p) => p.last.textDecorationLine === 'underline')
-    // while the letters move, each keeps its look inside its own box
+    // while the letters move, each keeps its look inside its own box, and the space between
+    // two boxes is underlined on its own
     const both = at(1200)
-    expect(lined(both)).toHaveLength(6)
+    expect(lined(both).map((p) => p.text)).toEqual(['H', 'e', 'y', ' ', 'y', 'o', 'u'])
     expect(both.filter((p) => p.last.translate)).toHaveLength(6)
     expect(node.textContent).toBe('Hey you')
     for (const t of [1800, 2200, 3000]) expect(lined(at(t)), `${t} ms`).toHaveLength(6)

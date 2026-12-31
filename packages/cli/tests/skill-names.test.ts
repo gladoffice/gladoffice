@@ -194,7 +194,9 @@ describe('the skill', () => {
         !ops.has(word) &&
         !app.has(word) &&
         !reasons.has(word) &&
-        !literal(word)
+        !literal(word) &&
+        // `svg_asset_*` names a group of tools
+        !(word.endsWith('_') && [...tools].some((tool) => tool.startsWith(word)))
       )
         problems.push(`no tool, op or code: ${word}`)
     for (const [, op] of SKILL.matchAll(/"op"\s*:\s*"([A-Za-z_]{2,})"/g))

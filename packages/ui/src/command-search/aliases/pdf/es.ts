@@ -151,6 +151,7 @@ export default {
   'ribbon.protect.removeSecurity': 'descifrar pdf, desbloquear pdf, quitar contraseña',
   'ribbon.protect.removeMetadata':
     'borrar metadatos, limpiar propiedades, datos privados, privacidad',
+  'ribbon.protect.hiddenData': 'inspeccionar documento, sanear, privacidad, copia limpia',
   'ribbon.protect.certify': 'firma digital, certificado, certificar pdf, firmar con certificado',
   'ribbon.protect.validate': 'verificar firmas, comprobar firma, validar certificado',
   'ribbon.signatures.trustStore':

@@ -1,0 +1,48 @@
+{
+  "title": "GLADSOUND文件：以配方形式保存的音效 | GladOffice",
+  "description": ".gladsound文件用音调和噪声的层来描述音效，而不是录音。了解其内容，在浏览器中修改，并存为WAV或MP3。",
+  "h1": "GLADSOUND",
+  "name": "GladOffice声音",
+  "lead": "GLADSOUND描述点击声、嗖声或铃声是如何合成的。它是一个很小的文本文件，GladOffice根据它发出声音。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.gladsound`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    {
+      "label": "开发者",
+      "value": "GladOffice"
+    },
+    {
+      "label": "文件类型",
+      "value": "JSON文本，层的列表"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "文件内部有什么",
+      "paragraphs": [
+        "每一层指定一种配方，例如音调、噪声、拨弦、铃声或撞击声，以及它的音高、响度和衰减快慢。层可以延后开始或重复播放，一次比一次轻。文件可以写明标题、作者和许可协议。",
+        "它不含录音、脚本和网址，因此打开它不会运行任何内容，也不会加载任何内容。"
+      ]
+    },
+    {
+      "h2": "修改和使用",
+      "paragraphs": [
+        "音频应用在**声音层**面板中显示各层，你可以改动数值并试听结果。一旦添加了另一个片段、标记或淡入淡出，这个文件就无法容纳它们，“另存为”会改为提供项目或声音文件。",
+        "在演示文稿中，“声音”菜单末尾的**从.gladsound文件…**可让幻灯片或动画使用该声音。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "连同各层打开声音，保存为`.gladsound`，并写出为WAV、FLAC、MP3、M4A或Ogg Opus。"
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

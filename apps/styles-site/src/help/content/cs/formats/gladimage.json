@@ -1,0 +1,79 @@
+{
+  "title": "Soubor GLADIMAGE: vrstvený formát obrázku GladOffice | GladOffice",
+  "description": "Soubor .gladimage je vrstvený obrázek z aplikace Obrázek GladOffice, uložený tak, aby ho mohl sledovat git. Podívejte se, co je uvnitř, otevřete ho a uložte jako PSD, PNG nebo JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "Vrstvený obrázek GladOffice",
+  "lead": "GLADIMAGE uchovává obrázek se vším, co aplikace Obrázek GladOffice umí upravit: vrstvami, skupinami, maskami, úpravami, textem, tvary a styly.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.gladimage`, soubor ZIP nebo složka se stejnými soubory"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "Autor",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Seznam vrstev v JSON a jeden PNG pro každou vrstvu a masku"
+    },
+    {
+      "label": "Největší obrázek",
+      "value": "8192 pixelů na stranu a 50 megapixelů"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "`image.json` s velikostí a vrstvami shora dolů: názvem, krytím, režimem prolnutí, maskou, zámkem, textem, tvarem, stylem a hodnotami úprav."
+        },
+        {
+          "text": "Složka `media` s pixely každé vrstvy jako PNG, i těmi mimo plátno. Nezměněná vrstva si ponechá svůj soubor."
+        },
+        {
+          "text": "Barevný profil a název a autoři obrázku. Údaje fotoaparátu z otevřené fotografie se neuchovávají."
+        }
+      ]
+    },
+    {
+      "h2": "Uchovávání v gitu",
+      "paragraphs": [
+        "Uložit jako nabízí **Složka vrstveného obrázku GladOffice (.gladimage)** tam, kde prohlížeč umí zapisovat složky: v Chrome, Edge a počítačové aplikaci. Uložení pak zapíše jen změněné vrstvy a porovnání v gitu pojmenuje vrstvu, která byla upravena."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otevírá a ukládá soubory a složky `.gladimage` a zapisuje obrázek jako PSD, PNG, JPEG a další obrazové formáty."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Vrstvy", "Otevře se v", "Nejvhodnější pro"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "Všechno, co má aplikace Obrázek",
+          "GladOffice",
+          "Obrázek, který dál upravujete nebo držíte v gitu"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": ["Ano", "Photoshop a mnoho editorů obrázků", "Předání vrstev někomu dalšímu"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Žádné", "Všechno", "Hotový obrázek"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

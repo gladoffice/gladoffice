@@ -441,6 +441,8 @@ export default {
   preset_sub808: 'ساب باس 808',
   preset_fmBass: 'باس FM',
   preset_choir: 'كورال',
+  preset_singer: 'غناء آلي',
+  preset_singerHigh: 'غناء آلي، طبقة عالية',
   preset_clap: 'تصفيق',
   preset_shaker: 'شيكر',
   preset_tambourine: 'تامبورين',

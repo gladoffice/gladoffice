@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Menyisipkan pertuturan daripada teks",
-      "text": "**Sunting › Sisipkan pertuturan…** menukar teks yang ditaip kepada klip suara pada kursor dengan model pertuturan terbina dalam Kokoro. Pilih daripada 12 suara, 8 suara bahasa Cina dan 4 suara bahasa Inggeris (satu dengan sebutan British), dan kelajuan 0.5× hingga 2×. Tekan **Pratonton** untuk mendengar ayat pertama, kemudian tekan **Sisipkan**. Perkataan Inggeris dalam teks bahasa Cina disebut dalam bahasa Inggeris."
+      "text": "**Sunting › Sisipkan pertuturan…** menukar teks yang ditaip kepada klip suara pada kursor dengan model pertuturan terbina dalam Kokoro. Pilih daripada 12 suara, 8 suara bahasa Cina dan 4 suara bahasa Inggeris (satu dengan sebutan British), dan kelajuan 0.5× hingga 2×. Tekan **Pratonton** untuk mendengar ayat pertama, kemudian tekan **Sisipkan**. Perkataan Inggeris dalam teks bahasa Cina disebut dalam bahasa Inggeris. **Suara robot**, yang terakhir dalam senarai, menuturkan kedua-dua bahasa seperti mesin dan tidak memerlukan muat turun."
     },
     {
       "glyph": "volume-2",
@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Trek dan perendahan automatik",
-      "text": "Tambah trek, import audio ke dalam trek dan tetapkan kelantangan, redam dan solo setiap trek. Perendahan automatik merendahkan trek lain apabila trek suara berbunyi, dengan jumlah, masa serangan dan pelepasan."
+      "text": "Tambah trek, import audio ke dalam trek dan tetapkan kelantangan, redam serta solo bagi setiap trek. Perendahan automatik memperlahankan trek lain semasa trek suara berbunyi, dengan jumlah, masa serangan dan pelepasan. **Kelantangan dan pan mengikut masa** membuka lorong di bawah trek tempat anda melukis kedua-duanya sebagai lengkung."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Kesan bunyi terbina dalam",
-      "text": "Butang **Kesan bunyi** menyenaraikan 101 bunyi terbina dalam berserta tempohnya. Mainkan satu untuk mendengarnya atau pilih untuk menyisipkannya sebagai klip pada kursor; penyisipan boleh dibuat asal dalam satu langkah. **Pustaka kesan bunyi…** membuka pustaka penuh, dengan lapan kategori dan fungsi carian."
+      "text": "Butang **Kesan bunyi** menyenaraikan 22 bunyi terbina dalam yang lazim berserta tempohnya. Mainkan satu untuk mendengarnya, atau pilih untuk memasukkannya sebagai klip pada kursor, dalam satu langkah buat asal. **Pustaka bunyi…** membuka seluruh pustaka, disusun mengikut kategori, dengan carian. Fail `.gladsound` menyimpan bunyi sebagai resipi; panel **Lapisan bunyi** mengubah nada, hingar dan pic setiap lapisan."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Tukar antara format",
       "text": "Buka fail dan pilih Fail › Simpan Sebagai untuk menulisnya sebagai WAV, FLAC, MP3, M4A atau Ogg Opus. Simpan Sebagai menghasilkan salinan. Tab masih memaparkan fail dan format asal. Apabila anda memilih Simpan selepas itu, salinan tadi tidak menggantikan fail asal yang disimpan tanpa kehilangan kualiti."
+    },
+    {
+      "glyph": "captions",
+      "title": "Transkripsikan pertuturan menjadi label",
+      "text": "**Sunting › Transkripsikan pertuturan…** menulis apa yang diperkatakan dalam pilihan, atau dalam seluruh bunyi sehingga satu jam, sebagai label pada masanya, dalam satu langkah buat asal. Model pertuturan berjalan pada peranti anda dan dimuat turun sekali; Standard lebih kecil, Lebih baik menangkap lebih banyak."
+    },
+    {
+      "glyph": "music",
+      "title": "Lagu sebagai trek",
+      "text": "Import lagu `.gladmusic` dan ia dimainkan di sebelah rakaman anda. Klik dua kali untuk mengubah not dalam [aplikasi Muzik](apps/music); apabila disimpan di sana, lagu dijana semula di sini. Projek `.gladaudio` menyimpan lagu, rakaman dan setiap trek."
     }
   ],
   "sections": [
@@ -115,7 +125,7 @@
       "paragraphs": [
         "Aplikasi Audio membuka fail dengan penyahkod pelayar anda sendiri, kecuali WAV yang dibacanya sendiri. Fail yang tidak dapat dinyahkod oleh pelayar memaparkan mesej \"Pelayar ini tidak dapat menyahkod\" bersama nama fail.",
         "Setiap pelayar semasa boleh menyimpan WAV, FLAC, MP3 dan M4A: jika pelayar tiada pengekod AAC, seperti dalam Firefox, aplikasi menggunakan pengekod yang disertakan dengan GladOffice. Ogg Opus memerlukan pengekod audio WebCodecs pelayar; jika tiada, Ogg Opus tidak muncul dalam senarai Simpan Sebagai.",
-        "Sisipkan pertuturan menggunakan WebAssembly, jadi ciri ini berfungsi dalam semua pelayar moden. Kali pertama, apl memuat turun model pertuturan (42 MB), data sebutan bahasa Cina dan Inggeris serta satu suara daripada laman GladOffice. Dialog menunjukkan saiz sebelum muat turun. Setiap suara tambahan, kira-kira 0.5 MB, dimuat turun apabila dipilih buat kali pertama. Fail kemudian disimpan dalam pelayar dan berfungsi di luar talian."
+        "Sisipkan pertuturan menggunakan WebAssembly, jadi ciri ini berfungsi dalam semua pelayar moden. Kali pertama, apl memuat turun model pertuturan (42 MB), data sebutan bahasa Cina dan Inggeris serta satu suara daripada laman GladOffice. Dialog menunjukkan saiz sebelum muat turun. Setiap suara tambahan, kira-kira 0.5 MB, dimuat turun apabila dipilih buat kali pertama. Fail kemudian disimpan dalam pelayar dan berfungsi di luar talian. **Suara robot** tidak memerlukan mana-mana fail tersebut, jadi anda boleh menggunakannya apabila muat turun gagal."
       ]
     }
   ],

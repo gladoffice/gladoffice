@@ -37,6 +37,7 @@
     "slides:picture_replace": "design_apply",
     "slides:generate_picture": "n/a: the user's own AI provider draws it, and the CLI and MCP have no provider and no key; a picture file goes in with design_apply",
     "slides:picture_search": "design_pictures",
+    "slides:sound_search": "guide",
     "slides:template_search": "design_templates",
     "slides:apply_template": "design_apply_template",
     "slides:write_content": "design_write",

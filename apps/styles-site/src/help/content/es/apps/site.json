@@ -72,6 +72,11 @@
       "glyph": "globe",
       "title": "Vídeos, mapas y publicaciones incrustados",
       "text": "Pega un código de inserción de vídeo, mapa o publicación. Solo se carga desde su sitio al pulsar Vista previa y en el sitio exportado."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistente de IA",
+      "text": "Con tu propio proveedor de IA conectado, el asistente puede crear y modificar páginas, y **Anotar para la IA** te permite dibujar en una página para mostrar lo que quieres decir. **Generar imagen** pide una imagen a OpenAI, Google Gemini u OpenRouter, con el coste a tu cargo en ese proveedor."
     }
   ],
   "sections": [
@@ -81,7 +86,8 @@
         "La carpeta del sitio es un ZIP con `index.html`, las demás páginas, CSS y JavaScript compartidos, tokens de diseño y las imágenes y fuentes que puede incluir. Los enlaces entre archivos son relativos, así que el sitio funciona tras extraerlo. Un README describe las páginas para un desarrollador o agente de IA.",
         "El archivo HTML único incluye los estilos, scripts, imágenes y fuentes que puede incrustar. Puede que haya que instalar algunas fuentes. Cada página pasa a ser una sección y los enlaces entre páginas se convierten en enlaces dentro del archivo.",
         "La opción **Proyecto Astro** (en Para desarrolladores) exporta el mismo sitio web como proyecto Astro: un archivo `.astro` por página, un archivo JSON por página para editar sus textos, el CSS en `src/styles/` y las imágenes, fuentes y scripts en `public/`. Ejecuten `npm install` y `npm run dev` para trabajar en el proyecto, y `npm run build` para generar un sitio estático.",
-        "Una página exportada se dimensiona con CSS desde el primer renderizado, así que no salta al ejecutarse un script. Las páginas con diseño automático se redistribuyen; las demás se escalan a la ventana. Marca **Diseño exacto** para exportar cada página píxel por píxel."
+        "Una página exportada se dimensiona con CSS desde el primer renderizado, así que no salta al ejecutarse un script. Las páginas con diseño automático se redistribuyen; las demás se escalan a la ventana. Marca **Diseño exacto** para exportar cada página píxel por píxel.",
+        "Una imagen con **Foto animada** se mueve en el sitio exportado. Los visitantes cuyo dispositivo pide menos movimiento ven la foto fija. Tú también la ves así cuando abres las páginas de la carpeta del sitio web directamente desde tu disco; en un servidor web, y en el archivo HTML único, la imagen se mueve."
       ]
     }
   ],

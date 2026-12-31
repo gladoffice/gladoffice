@@ -19,14 +19,15 @@ runs in the browser, Workers and Node, with no DOM and no Web Audio. The editor 
 - `./stems`: `scoreStems(doc, options)`, each track of a score rendered alone, one at a time. `./stem-files`: `writeStems`, the loop that hands every stem to a writer, for the editor and the CLI.
 - `./conform`: film timing, `conformPlan(anchors, options)` (a bar plan and its ops from a film's
   anchors) and `scoreTimeline(doc)` (each played bar's start second, tempo and meter).
-- `./sfx`, `./sfx-ids`: sound effects for slides (`sfx-ids` also has each sound's category and tags, `SFX_CATEGORIES`). `./sfx-search`: `searchSfx(query, names, lang, positions?)`, the sound library's search, and `sfxBrowseOrder(uses?)`, its order without a query (docs/spec/libraries.md, 8; the counts in `src/sfx/usage.json`, written by the template build). `./flac`: the FLAC encoder.
+- `./sfx`, `./sfx-ids`: sound effects for slides (`sfx-ids`: the ids alone, for a first open; `./sfx-list`: each sound's name, category and tags, `SFX_CATEGORIES`; `./sfx` loads the recipes by group, `loadSfx`; docs/spec/sound-effects.md, A library of over 1,000 sounds). `./sfx-find`: `findSounds(query)`, the agents' search. `./sfx-search`: `searchSfx(query, names, lang, positions?)`, the sound library's search, and `sfxBrowseOrder(uses?)`, its order without a query (docs/spec/libraries.md, 8; the counts in `src/sfx/usage.json`, written by the template build). `./flac`: the FLAC encoder.
 
 ## Layout
 
 - `src/`: `model.ts`, `file-text.ts` (the grammar), `file.ts` (the strict gate), `file-version.ts` (the version, no imports), `file-meta.ts` (`meta`: the common metadata and `transcription`), `preset-compat.ts` (renamed and removed presets and parameters: the alias tables, the fallback preset, `effectiveParams`), `file-schema.ts` (the JSON Schema; `file-schema.json` is its generated copy, `bun run gen:gladmusic-schema`), `ops.ts`, `check.ts`, `arrange.ts`, `harmonize.ts`, `styles.ts`, …
 - `src/interchange/`: MusicXML, MIDI, ABC. `src/synth/`: engine, instruments, master. `src/sfx/`.
 - Instrument sounds as data (docs/spec/music.md): `src/synth/voice-data.ts` (the voice format, engine 1's node vocabulary, `presetVoice`), `src/synth/voice-check.ts` (the strict check of a kept voice, loaded on use: `openMusicFile`, `loadVoiceCheck`; `@gladoffice/music-core/voice-check`), `src/synth/voice-render.ts` (the engine that plays a voice; `renderVoice` by preset), `src/synth/core-voices.ts` (the eight original presets as graphs), `src/played-track.ts` (`trackVoice`: a kept voice or the preset's; `keepSounds`). `scripts/voice-render-check.ts` renders the music library with a baseline music-core and this one and compares the samples.
-- `models/`: per-preset data files (`.bin` spectral models, `.json` body responses), fetched on use.
+- `src/sing/`: the robot singer's words (docs/spec/music/singer.md): `verse.ts` and `phrases.ts` (score to phrases), `words.ts` with `english.ts` and `letters.ts` (words to phones), `phones.ts`. `./arpabet`, `./letter-to-sound` and `./lexicon-en` (the English words, from `tools/sing-data.ts`) are shared with `packages/tts`. The voices `singer` and `singerHigh` are in `src/synth/instruments/singer.ts`.
+- `models/`: per-preset data files (`.bin` spectral models, `.json` body responses, the singer's Chinese readings `sing-zh.txt` from `tools/sing-data.ts`), fetched on use.
 - `tests/`: unit tests.
 - `scripts/`: MusicXML import, demos, bench. `tools/analyze/`, `tools/lilypond/`: model building.
 

@@ -38,6 +38,7 @@ heading and its acceptance test names; the anchors below keep old links to this 
     - <a id="realism"></a>[Realism](music/synthesizer.md#realism)
     - <a id="incremental-rendering"></a>[Incremental rendering](music/synthesizer.md#incremental-rendering)
     - <a id="metronome-and-count-in"></a>[Metronome and count-in](music/synthesizer.md#metronome-and-count-in)
+- [Music: the robot singer](music/singer.md)
 - [Music: interchange](music/interchange.md)
   - <a id="interchange"></a>[Interchange](music/interchange.md#interchange)
     - <a id="classical-and-public-domain-imports"></a>[Classical and public-domain imports](music/interchange.md#classical-and-public-domain-imports)

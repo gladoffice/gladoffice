@@ -453,6 +453,8 @@ export default {
   preset_sub808: '808-subbas',
   preset_fmBass: 'FM-bas',
   preset_choir: 'Koor',
+  preset_singer: 'Robotzang',
+  preset_singerHigh: 'Robotzang, hoog',
   preset_clap: 'Clap',
   preset_shaker: 'Shaker',
   preset_tambourine: 'Tamboerijn',

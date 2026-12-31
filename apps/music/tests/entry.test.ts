@@ -234,7 +234,7 @@ describe('note entry', () => {
       expect(melody(doc, 1, voice)[3]!.pitch).toBe(57)
       expect(shape(melody(doc))).toEqual(['76/1'])
       expect(
-        doc.sections[0]!.bars[0]!.notes.melody!.every((e) => [undefined, voice].includes(e.voice)),
+        doc.sections[0]!.bars[0]!.notes.melody!.every((e) => (e.voice ?? voice) === voice),
       ).toBe(true)
     }
   })

@@ -102,8 +102,9 @@ async function paragraphs(contents: string[]): Promise<Uint8Array> {
         '2 beginbfchar <61> <05d0> <62> <05d1> endbfchar endcmap end end',
     ),
   );
-  node.setFontDictionary(name('F1'), context.obj(helvetica));
-  node.setFontDictionary(name('F2'), context.obj({ ...helvetica, ToUnicode: toUnicode }));
+  const font = (more: object) => context.register(context.obj({ ...helvetica, ...more }));
+  node.setFontDictionary(name('F1'), font({}));
+  node.setFontDictionary(name('F2'), font({ ToUnicode: toUnicode }));
   node.set(name('Contents'), context.register(context.stream(contents.join('\n'))));
   node.set(name('StructParents'), context.obj(0));
   const [root, document] = [context.nextRef(), context.nextRef()];

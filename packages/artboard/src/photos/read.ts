@@ -14,8 +14,14 @@ export interface PhotoRead extends Pick<Logo, 'aspect' | 'inks'> {
 const GRID = 32
 /** pixels read across a cell */
 const ACROSS = 8
-/** what skin adds, against the OKLab distance a subject has from its photo's mean */
+/**
+ * What skin adds, against the OKLab distance a subject has from its photo's mean. While it is
+ * less than `RARE` of the photo it is a face or hands, which outrank the busiest floor; more
+ * of it is as well wood or sand.
+ */
 const SKIN = 0.1
+const FACE = 2
+const RARE = 0.25
 
 export function readPhoto(pixels: LogoPixels): PhotoRead {
   const { w, h, data } = pixels
@@ -39,20 +45,21 @@ export function readPhoto(pixels: LogoPixels): PhotoRead {
       lab: [l, c * Math.cos(turn), c * Math.sin(turn)],
       detail: Math.sqrt(Math.max(0, squares! / n - (light! / n) ** 2)),
       // skin of every shade has nearly one hue
-      skin: hue > 25 && hue < 75 && c > 0.035 && c < 0.15 && l > 0.25 && l < 0.92 ? SKIN : 0,
+      skin: hue > 25 && hue < 75 && c > 0.035 && c < 0.15 && l > 0.25 && l < 0.92,
     }
   })
   const seen = cells.filter((c) => c !== null)
   const mean = [0, 1, 2].map((k) => seen.reduce((s, c) => s + c.lab[k]!, 0) / (seen.length || 1))
+  const rare = seen.filter((c) => c.skin).length < RARE * seen.length
   const worth = cells.map((c) =>
-    c ? Math.hypot(...c.lab.map((v, k) => v - mean[k]!)) + c.detail + c.skin : 0,
+    c ? Math.hypot(...c.lab.map((v, k) => v - mean[k]!)) + c.detail + (c.skin ? SKIN : 0) : 0,
   )
   // what is no more than usual in this photo is its surroundings
   const usual = worth.reduce((s, v) => s + v, 0) / worth.length
   const columns = new Array<number>(GRID).fill(0)
   const rows = new Array<number>(GRID).fill(0)
   worth.forEach((v, i) => {
-    const more = Math.max(0, v - usual)
+    const more = Math.max(0, v - usual) + (rare && cells[i]?.skin ? FACE : 0)
     columns[i % GRID]! += more
     rows[Math.floor(i / GRID)]! += more
   })
@@ -74,7 +81,8 @@ export function sight(profile: readonly number[], share: number, rest = 0.5, lea
     let held = 0.01
     profile.forEach((v, k) => {
       const off = Math.abs(k + 0.5 - middle) / (span / 2)
-      if (off <= 1) held += (v / total) * (1 - 0.4 * off)
+      // a cell the part's edge cuts is not held
+      if (off <= 1 - 1 / span) held += (v / total) * (1 - 0.4 * off)
     })
     const at = middle / profile.length
     const worth = held * (1 - lean * Math.abs(at - rest))

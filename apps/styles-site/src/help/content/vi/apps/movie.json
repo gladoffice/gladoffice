@@ -47,7 +47,7 @@
     {
       "glyph": "captions",
       "title": "Phụ đề",
-      "text": "Thêm các dòng vào rãnh phụ đề, hoặc nhập tệp `.srt` hay `.vtt`. Bạn có thể xuất phụ đề ở cả hai định dạng. **Kiểu phụ đề…** đặt phông, cỡ và màu, với **Từ đã đọc** và **Từ sắp đọc** để tô sáng từng từ theo lời nói. Phụ đề được ghi trực tiếp lên hình ảnh video xuất ra; **Tệp phụ đề (.srt)** còn lưu thêm tệp `.srt` bên cạnh."
+      "text": "Thêm các dòng phụ đề trên hàng riêng, hoặc nhập tệp `.srt` hay `.vtt`, và xuất ra một trong hai định dạng đó. **Chép lời nói…** trong menu của hàng viết phụ đề từ lời nói trong video, tối đa một giờ, bằng mô hình giọng nói chạy trên thiết bị của bạn và chỉ tải một lần. **Kiểu phụ đề…** đặt phông, cỡ và màu, với **Từ đã đọc** và **Từ chưa đọc** cho phụ đề sáng dần từng từ. Phụ đề được ghi thẳng vào hình của video xuất ra, và **Tệp phụ đề (.srt)** còn lưu thêm một tệp `.srt` bên cạnh, được đặt tên sao cho trình phát không hiện phụ đề hai lần."
     },
     {
       "glyph": "scissors",
@@ -62,12 +62,27 @@
     {
       "glyph": "layout-template",
       "title": "Mẫu có âm thanh",
-      "text": "Bắt đầu từ mẫu video ngang, di động hoặc tin. Nhạc, hiệu ứng âm thanh và phụ đề đi kèm mẫu."
+      "text": "Bắt đầu từ mẫu video ngang, di động hoặc tin. Nhạc, hiệu ứng âm thanh và phụ đề đi kèm mẫu. Mẫu bản trình bày cũng dùng được: mỗi trang chiếu thành một cảnh, với các hoạt ảnh được căn thời gian."
+    },
+    {
+      "glyph": "music",
+      "title": "Ảnh cắt theo nhạc",
+      "text": "**Ảnh và nhạc thành video…** trong bảng Tải lên tạo các cảnh từ tối đa 200 ảnh và đổi ảnh theo nhịp nhạc. Chọn một bản nhạc từ thư viện hoặc tệp của bạn; video đã có nhạc thì được cắt theo nhạc đó. Mỗi cảnh có một chuyển động máy quay chậm, và tất cả đều sửa được. Với tệp của bạn, nhịp được tìm ngay trên thiết bị, không dùng AI. Nếu không nghe thấy nhịp trong 45 giây đầu, ảnh đổi theo khoảng thời gian đều nhau và một thông báo cho biết điều đó."
     },
     {
       "glyph": "file-code",
       "title": "Bản dựng HTML cho nhà phát triển",
       "text": "Xuất bản dựng HyperFrames (HTML) hoặc dự án Remotion chạy được ngay để tiếp tục làm video bằng mã."
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Ghi màn hình",
+      "text": "Phần tử › Video và âm thanh › **Ghi màn hình** ghi màn hình, một cửa sổ hoặc một thẻ tối đa 10 phút thành một cảnh riêng, kèm micrô và camera nếu bạn chọn. **Phóng to nơi có thao tác** thêm các đoạn phóng to vào những chỗ có nhiều hoạt động, bạn có thể di chuyển hoặc xóa chúng trên dòng thời gian."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Phim biểu đồ từ bảng",
+      "text": "Đua cột, cột mọc dần, đường vẽ dần hoặc biểu đồ vòng đến từ [ứng dụng Bảng tính](apps/sheet): chọn bảng ở đó rồi chọn Chèn › Biểu đồ › **Video biểu đồ**. Phim mở tại đây với tiêu đề mở đầu và khung kết, tất cả đều sửa được."
     }
   ],
   "sections": [
@@ -106,7 +121,7 @@
     },
     {
       "q": "Tạo lời thuyết minh từ văn bản tải những gì và đọc được những ngôn ngữ nào?",
-      "a": "Tính năng đọc được tiếng Trung và tiếng Anh. Từ tiếng Anh trong kịch bản tiếng Trung được đọc theo tiếng Anh. Lần đầu, hộp thoại báo tải khoảng 60 MB từ trang GladOffice, gồm mô hình giọng nói và dữ liệu phát âm. Các tệp được giữ trong trình duyệt; mỗi giọng thêm cần khoảng 0,5 MB. Tính năng chạy trên thiết bị nên không cần trợ lý AI hay khóa của nhà cung cấp."
+      "a": "Tính năng đọc được tiếng Trung và tiếng Anh. Từ tiếng Anh trong kịch bản tiếng Trung được đọc theo tiếng Anh. Lần đầu, hộp thoại báo tải khoảng 60 MB từ trang GladOffice, gồm mô hình giọng nói và dữ liệu phát âm. Các tệp được giữ trong trình duyệt; mỗi giọng thêm cần khoảng 0,5 MB. **Giọng robot**, ở cuối danh sách, nghe như máy và không cần tải xuống.Tính năng chạy trên thiết bị nên không cần trợ lý AI hay khóa của nhà cung cấp."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

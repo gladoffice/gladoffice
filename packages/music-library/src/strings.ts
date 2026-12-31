@@ -309,6 +309,8 @@ export const en = {
   instrument_sub808: '808 sub bass',
   instrument_fmBass: 'FM bass',
   instrument_choir: 'Choir',
+  instrument_singer: 'Robot singer',
+  instrument_singerHigh: 'Robot singer, high',
   instrument_timpani: 'Timpani',
   instrument_steelpan: 'Steelpan',
   instrument_piano: 'Grand piano',

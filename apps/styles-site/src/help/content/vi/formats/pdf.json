@@ -58,7 +58,10 @@
           "text": "**Mã hóa.** PDF bảo vệ bằng mật khẩu hỏi mật khẩu khi mở, giữ khi lưu. Bảo vệ › Mật khẩu thêm AES-256 kèm quyền; Gỡ bảo mật loại bỏ."
         },
         {
-          "text": "**Siêu dữ liệu.** Tiêu đề, tác giả và thuộc tính tài liệu khác. Bảo vệ › Xóa siêu dữ liệu xóa trước khi chia sẻ."
+          "text": "**Siêu dữ liệu.** Tiêu đề, tác giả và các thuộc tính tài liệu khác. Bảo vệ › Xóa siêu dữ liệu xóa chúng trước khi bạn chia sẻ tệp, còn Bảo vệ › Xóa dữ liệu ẩn liệt kê nhận xét, tệp đính kèm, dữ liệu biểu mẫu và tập lệnh rồi ghi lại tệp không có chúng."
+        },
+        {
+          "text": "**Thẻ cho trình đọc màn hình.** PDF có gắn thẻ cho biết đâu là tiêu đề, danh sách hay bảng và đọc theo thứ tự nào. Ứng dụng PDF hiển thị những gì còn thiếu trong Thuộc tính tài liệu, nơi bạn có thể viết văn bản thay thế cho ảnh và đặt thứ tự Tab. Ứng dụng không thêm thẻ vào tệp chưa có thẻ."
         }
       ]
     },

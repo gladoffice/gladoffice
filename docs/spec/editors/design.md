@@ -1091,7 +1091,9 @@ notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip'
   to write (`readableObject`), writes the document as they leave it, and tells what they reset
   or dropped (`notes.resets`): the app in a toast on the save or export ("Left out or reset,
   as the .glad format cannot hold them (values): 2"; a recovery copy says nothing, the next
-  save does; an export an agent asks for has it among its notices), the CLI and MCP with the warning `value_reset`. A document the reader would
+  save does; an export an agent asks for has it among its notices), the CLI and MCP with the warning `value_reset`. A field the model does not know (Strict fields), as a
+  template may carry, is left out and named the same way, so the saved file opens (`a save leaves
+out an unknown field, names it and writes a file that opens`). A document the reader would
   refuse (a width that is no number) is written as it is, and the reader's sentence is told
   the same way: a save never fails with the person's work only in the editor. Library templates that name the flat stroke cap as SVG does (`strokeCap: "butt"`) lose
   nothing, and the save drops the word without telling (`says nothing of a flat cap under SVG's name,

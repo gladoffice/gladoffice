@@ -1,0 +1,48 @@
+{
+  "title": "Fail GLADSOUND: kesan bunyi disimpan sebagai resipi | GladOffice",
+  "description": "Fail .gladsound memerihalkan kesan bunyi sebagai lapisan nada dan hingar, bukan rakaman. Lihat kandungannya, ubah dalam pelayar dan simpan sebagai WAV atau MP3.",
+  "h1": "GLADSOUND",
+  "name": "Bunyi GladOffice",
+  "lead": "GLADSOUND memerihalkan cara bunyi klik, desiran atau loceng dihasilkan. Ia fail teks yang pendek, dan GladOffice memainkan bunyi daripadanya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.gladsound`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks JSON, iaitu senarai lapisan"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kandungan di dalamnya",
+      "paragraphs": [
+        "Setiap lapisan menamakan resipi, seperti nada, hingar, petikan, loceng atau hentaman, dengan pic, aras dan kelajuan ia pudar. Lapisan boleh bermula lewat atau berulang, setiap kali lebih perlahan. Fail boleh menamakan tajuk, pengarang dan lesennya.",
+        "Ia tidak mengandungi rakaman, skrip atau alamat, jadi membukanya tidak menjalankan apa-apa dan tidak memuatkan apa-apa."
+      ]
+    },
+    {
+      "h2": "Mengubah dan menggunakannya",
+      "paragraphs": [
+        "Aplikasi Audio memaparkan lapisan dalam panel **Lapisan bunyi**, tempat anda mengubah nilai dan mendengar hasilnya. Sebaik sahaja anda menambah klip lain, label atau kesan pudar, fail itu tidak lagi boleh menampungnya, dan Simpan Sebagai menawarkan projek atau fail bunyi.",
+        "Dalam persembahan, **Daripada fail .gladsound…** di hujung menu Bunyi memberikan bunyi itu kepada slaid atau animasi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Membuka bunyi dengan lapisannya, menyimpannya sebagai `.gladsound` dan menulisnya sebagai WAV, FLAC, MP3, M4A atau Ogg Opus."
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

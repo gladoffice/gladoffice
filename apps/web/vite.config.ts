@@ -59,7 +59,7 @@ import {
   svgLibrary,
   templatesUrl,
 } from './config/build-env'
-import { svgLibraryCount, svgLibraryPacks } from './config/music-library'
+import { svgLibraryCount, svgLibraryMotions, svgLibraryPacks } from './config/music-library'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own engine resolution and OCR language files.
@@ -216,6 +216,10 @@ export default defineConfig(({ command }) => ({
     // each library bundle's pack, recorded on an inserted asset (svg-asset-library.md, 13)
     'import.meta.env.GLADOFFICE_SVG_LIBRARY_PACKS': JSON.stringify(
       JSON.stringify(svgLibraryPacks(repoRoot)),
+    ),
+    // the assets with motions of their own, for the Motion menu (svg-asset-library.md, 10)
+    'import.meta.env.GLADOFFICE_SVG_LIBRARY_MOTIONS': JSON.stringify(
+      JSON.stringify(svgLibraryMotions(svgLibrary)),
     ),
   },
   esbuild: { jsx: 'automatic' },

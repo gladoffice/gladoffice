@@ -34,18 +34,24 @@
       "text": "Mục lục liệt kê Tiêu đề 1 và Tiêu đề 2."
     },
     {
-      "text": "Ảnh đầu làm bìa khi nằm trước mọi văn bản."
+      "text": "Ảnh đầu tiên làm bìa, khi nó nằm trước mọi văn bản. Trang bìa chèn từ Chèn › Trang bìa trở thành một trang riêng."
     },
     {
       "text": "Đoạn, danh sách, bảng, nhấn mạnh, ảnh và liên kết web."
     },
     {
-      "text": "Ngôn ngữ sách được nhận diện từ văn bản; tiêu đề là tên tệp."
+      "text": "Tiêu đề, tác giả và ngôn ngữ lấy từ thuộc tính tài liệu. Nếu không có tiêu đề, sách lấy tên tệp; nếu không có ngôn ngữ, ứng dụng nhận diện từ văn bản."
+    },
+    {
+      "text": "Cước chú và chú thích cuối, liên kết với dấu chú thích. Nhiều máy đọc sách hiển thị chúng ngay tại chỗ."
+    },
+    {
+      "text": "Thay đổi được theo dõi được xử lý như thể bạn đã chấp nhận."
     }
   ],
   "changes": [
     {
-      "text": "Trang, đầu trang, chân trang và số trang không tồn tại trong sách tự dàn lại; trình đọc bố trí trang."
+      "text": "Sách tự dàn lại không có trang, đầu trang, chân trang và số trang; trình đọc sẽ bố trí trang. Nhận xét và văn bản ẩn cũng không được đưa vào, và thông báo sau khi xuất nêu rõ những gì bị bỏ."
     },
     {
       "text": "Liên kết tới tệp khác trên máy bị bỏ; chỉ giữ liên kết web, email và nội bộ sách."
@@ -65,14 +71,14 @@
     {
       "h2": "EPUB khi chuyển đổi hàng loạt",
       "paragraphs": [
-        "Khi chuyển đổi hàng loạt, mỗi tệp Word tạo thành một cuốn sách theo cùng cách, nhưng tiêu đề đầu tiên trong tệp được dùng làm tên sách. Chỉ khi không có tiêu đề mới dùng tên tệp. Trong Cài đặt › EPUB, bỏ chọn **Mục lục** nếu chỉ muốn liệt kê các chương."
+        "Chuyển đổi hàng loạt ghi ra cùng một cuốn sách từ nhiều tệp Word, chỉ khác một điểm: tài liệu không có tiêu đề trong thuộc tính được đặt tên theo tiêu đề đầu tiên, và chỉ theo tên tệp khi không có tiêu đề nào. Trong Cài đặt › EPUB, bỏ chọn **Mục lục** nếu muốn sách chỉ liệt kê các chương trong mục lục."
       ]
     }
   ],
   "faq": [
     {
       "q": "EPUB có vượt kiểm tra của cửa hàng không?",
-      "a": "Bộ ghi tuân thủ quy tắc cấu trúc EPUB: mục `mimetype`, vỏ chứa, siêu dữ liệu gói, danh mục tài nguyên khớp thứ tự đọc và điều hướng. Cửa hàng có thể yêu cầu thêm, như tác giả."
+      "a": "Bộ ghi tuân thủ quy tắc cấu trúc EPUB: mục `mimetype`, tệp container, siêu dữ liệu gói, manifest và spine khớp nhau, cùng phần điều hướng. Cửa hàng có thể yêu cầu thêm, chẳng hạn tác giả: hãy điền trong Tệp › Thuộc tính tài liệu trước khi xuất."
     }
   ],
   "related": [

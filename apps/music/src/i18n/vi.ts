@@ -443,6 +443,8 @@ export default {
   preset_sub808: 'Sub bass 808',
   preset_fmBass: 'Bass FM',
   preset_choir: 'Hợp xướng',
+  preset_singer: 'Giọng hát robot',
+  preset_singerHigh: 'Giọng hát robot, cao',
   preset_clap: 'Vỗ tay',
   preset_shaker: 'Shaker',
   preset_tambourine: 'Trống lục lạc',

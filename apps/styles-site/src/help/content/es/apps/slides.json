@@ -37,22 +37,22 @@
     {
       "glyph": "pen-tool",
       "title": "Lápiz, láser y pantalla en blanco",
-      "text": "Durante la presentación, dibuja con el lápiz, señala con el puntero láser o deja la pantalla en blanco con B o W. También puedes ensayar intervalos y crear presentaciones personalizadas."
+      "text": "Durante la presentación, dibuja en una diapositiva con el lápiz o el resaltador, señala con el puntero láser o deja la pantalla en blanco con B o W. Al terminar, la aplicación pregunta si quieres conservar tus trazos en las diapositivas. También puedes ensayar intervalos y crear presentaciones personalizadas."
     },
     {
       "glyph": "sparkles",
       "title": "Animaciones, transiciones y Transformación",
-      "text": "Añade animaciones de entrada, énfasis, salida y trayectorias, transiciones de página y Transformación, que mueve objetos coincidentes de una diapositiva a otra."
+      "text": "Añade animaciones de entrada, énfasis, salida y trayectorias, transiciones de página y Transformación, que mueve objetos coincidentes de una diapositiva a otra. Activa **Línea de tiempo** en el panel Animar para temporizar una diapositiva con un reloj: la presentación avanza hasta cada punto de pausa y espera allí a tu clic."
     },
     {
       "glyph": "table",
       "title": "Tablas, gráficos, SmartArt y ecuaciones",
-      "text": "Inserta tablas y gráficos, diagramas SmartArt como Proceso básico y Organigrama y ecuaciones escritas en LaTeX."
+      "text": "Inserta tablas y gráficos, diagramas SmartArt como Proceso básico y Organigrama, mapas mentales, diagramas de flujo y ecuaciones escritas en LaTeX. El botón **Crear una infografía** de una tabla seleccionada pone en su lugar un gráfico, cifras grandes, una cronología o tarjetas, sin IA. Un mapa mental o un diagrama de flujo también puede partir de texto de Mermaid pegado en su **Esquema…**."
     },
     {
       "glyph": "layout-template",
       "title": "Patrón de diapositivas y diseños",
-      "text": "El botón **Patrón de diapositivas** de la barra de estado muestra el patrón y sus diseños en lugar de las diapositivas. Al cerrarlo, las diapositivas reflejan los cambios. Guardar como plantilla conserva el aspecto de la presentación en Mis plantillas."
+      "text": "El botón **Patrón de diapositivas** de la barra de estado muestra el patrón y sus diseños en lugar de las diapositivas. Al cerrarlo, las diapositivas reflejan los cambios. Guardar como plantilla conserva el aspecto de la presentación en Mis plantillas. En una presentación creada a partir de una plantilla, el menú **Diseño** empieza por **Sugeridas**: hasta cuatro páginas de la plantilla donde cabe todo lo que hay en la diapositiva, mostradas con tu propio contenido."
     },
     {
       "glyph": "film",
@@ -75,6 +75,11 @@
       "text": "Añade comentarios a las diapositivas y busca o reemplaza texto en toda la presentación. La barra de herramientas de la imagen incluye **Quitar fondo**. Su opción Quitar con un clic detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo (unos 5 o 7 MB, descargados una sola vez del sitio de GladOffice). **Editar imagen** abre la [aplicación Imagen](apps/image) sobre la diapositiva."
     },
     {
+      "glyph": "images",
+      "title": "Diapositivas a partir de tus fotos",
+      "text": "Elige **De fotos a páginas…** en el panel Subidas y selecciona tus fotos. Se convierten en diapositivas en el orden en que las indicaste, cada foto lo más grande que cabe y con colores de las fotos detrás. No se envía nada a ningún sitio."
+    },
+    {
       "glyph": "shield-check",
       "title": "Inspeccionar y quitar datos ocultos",
       "text": "**Archivo › Inspeccionar documento…** muestra qué contiene un archivo de PowerPoint además de las diapositivas: el autor y otras propiedades, comentarios, diapositivas ocultas, notas del orador, XML personalizado y datos de ubicación de las fotos. Antes de compartir la presentación, marca lo que quieras quitar y pulsa Quitar. Una diapositiva oculta solo se elimina si la marcas."
@@ -83,6 +88,26 @@
       "glyph": "image-off",
       "title": "No se cargan imágenes vinculadas",
       "text": "Abrir una presentación no carga nada de otro sitio, ni siquiera imágenes o vídeos a los que solo enlaza."
+    },
+    {
+      "glyph": "mic",
+      "title": "Graba tu exposición",
+      "text": "Presentar › **Grabar…** graba tu voz mientras presentas, y la imagen de tu cámara si marcas **Cámara**. La grabación se guarda en la presentación: puedes reproducirla, volver a grabar una diapositiva, exportarla como vídeo o abrirla como vídeo para editarla. Al guardar como `.pptx`, se convierte en la narración propia de PowerPoint con los intervalos de las diapositivas."
+    },
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Mando con el móvil",
+      "text": "En la aplicación de escritorio, **Mando con el móvil**, en la vista del presentador, muestra un código QR. Un teléfono de la misma red pasa entonces las diapositivas, muestra la diapositiva y tus notas, y señala con el dedo como láser. La conexión no está cifrada: cualquiera que pueda observar la red puede ver las diapositivas y las notas, así que usa una de confianza."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Revisa el diseño y la accesibilidad",
+      "text": "**Archivo › Revisar diseño** enumera el texto que no cabe, el poco contraste, los espacios desiguales y los marcos de imagen vacíos; muchos resultados tienen un botón **Corregir**. **Archivo › Comprobar accesibilidad** busca diapositivas sin título, imágenes sin texto alternativo y texto que se lee en un orden equivocado. Pulsa un resultado para ir a él."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistente de IA y traducción",
+      "text": "Con tu propio proveedor de IA conectado, el asistente redacta y edita diapositivas, y **Traducir documento…** hace una copia de la presentación en otro idioma, con su diseño, notas y gráficos. **Generar imagen**, en el panel Elementos, pide una imagen a OpenAI, Google Gemini u OpenRouter; ese proveedor recibe tu descripción y te la cobra."
     }
   ],
   "sections": [
@@ -98,7 +123,10 @@
       "paragraphs": [
         "Una presentación nueva se guarda como `.glad`, el formato de GladOffice que conserva todo lo que hace el editor. Una presentación abierta desde PowerPoint se guarda como PowerPoint. Siempre puedes exportar al otro formato: PowerPoint desde Archivo › Exportar diseño, o **Archivo de proyecto** para `.glad`.",
         "Algunas funciones solo existen en `.glad`: por ejemplo, grosores de fuente distintos de normal y negrita, y la animación de máquina de escribir, que pasa a ser un barrido en PowerPoint. La exportación indica cuántos elementos no pudo escribir.",
-        "Al exportar a MP4 se obtiene audio AAC, también en navegadores sin codificador AAC propio, como Firefox."
+        "Al exportar a MP4 se obtiene audio AAC, también en navegadores sin codificador AAC propio, como Firefox.",
+        "Cuando guardas una copia o exportas una presentación cuyas fuentes no están en este ordenador, un aviso las nombra junto con las fuentes similares con las que se muestran. El archivo conserva los nombres originales de las fuentes.",
+        "Algunas animaciones no se pueden ejecutar con clics en PowerPoint, por ejemplo una que continúa más allá de un punto de pausa. La exportación nombra esas diapositivas y las ofrece **Como clips de vídeo**: se ven bien, pero nada de lo que contienen se puede editar en PowerPoint.",
+        "Una imagen con **Foto animada** pasa a una exportación de PowerPoint como un vídeo en bucle que empieza con su diapositiva. Sigue siendo una foto fija cuando está girada, es translúcida, redondeada, tiene máscara o efectos, cuando el navegador no puede codificar vídeo H.264 y cuando guardas sobre un archivo de PowerPoint que abriste."
       ]
     }
   ],

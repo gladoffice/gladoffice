@@ -136,6 +136,7 @@ export default {
   'ribbon.protect.password': '암호 설정, 비밀번호 걸기, PDF 암호화, PDF 잠그기',
   'ribbon.protect.removeSecurity': '암호 제거, 비밀번호 풀기, 보호 해제, PDF 잠금 해제',
   'ribbon.protect.removeMetadata': '메타데이터 삭제, 문서 속성 지우기, 개인정보 제거',
+  'ribbon.protect.hiddenData': '문서 검사, 개인정보 제거, 프라이버시 보호, 깨끗한 사본',
   'ribbon.protect.certify': '인증서로 서명, 디지털 서명, 문서 인증',
   'ribbon.protect.validate': '서명 검증, 서명 확인, 서명 유효성 검사',
   'ribbon.signatures.trustStore': '신뢰할 수 있는 인증서, 신뢰 저장소, 루트 인증서',

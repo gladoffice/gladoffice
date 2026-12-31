@@ -765,8 +765,8 @@ video, with a short fade out`, `music that ended with the video follows it when 
 video gets longer or shorter`, `other clips keep their times when the video's length
 changes`; (`components/video/Timeline.test.ts`) `the tracks after the last scene are
 dimmed`.
-  - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
-    the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
+  - Sound effects: a popover of the common built-in sounds and the document's own
+    (sound-effects.md, Menus), sorted in the UI language, then Sound library…, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
     the sound; a loop sound (sound-effects.md, SFX1) is a looped clip, so lengthening it
     repeats it. Upload audio adds the file as it is (any lane, as the file's audio type).
   - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with
@@ -1816,7 +1816,7 @@ batch adds`, `packages/cli/tests/design-video-media.test.ts`);
     surface's rule for exports). The CLI and MCP write a frame at `--time` (`render`, PNG), a
     HyperFrames composition (`convert --to hyperframes`, or its older alias `--to zip`) and the MP4 itself (`convert --to mp4`,
     below).
-  - An op with an unknown sound id or piece id is rejected with the list; times outside
+  - An op with an unknown sound id or piece id is rejected with the nearest one; times outside
     the scene or the limits of section 1 are rejected with the allowed range.
 - **Create.** `design_create` and the editor's AI take kind `video` (a size preset of
   section 1, or a video template, whose sound, captions and rendered library music come
@@ -1979,7 +1979,7 @@ camera or transition variety`).
     and `DISSECTION.md` A 8-9), section 3 in the same four lines:
   - **the rule** (owner's words): library music or a built-in sound only where it fits really
     well; otherwise the AI composes the score on the anchor table with the music tools and
-    builds the effects from the 101 built-in sounds (there is no synthesiser op);
+    builds the effects from the built-in sounds (there is no synthesiser op);
   - **a score of its own in seven steps**: the pulse is the greatest common divisor of the
     anchor times; the gaps between hits become bars of eighths (5/8 as 2+3, 6/8 as 3+3, short
     gaps a second group), so cuts land on downbeats; an off-grid lock-up gets a ritardando bar
@@ -2415,7 +2415,7 @@ density, cuts, type, photos, footage and a demo`, `names only ops the video cata
 `the pointer pictures are the SVG assets' drawings`, `guide design video-motion returns the
 video motion guide`, `serves the guides as plain text tools and as resources`, `the video ops change the document through undoable operations`,
 `design read shows scene lengths, element times, motions with absolute starts and audio
-clips without bytes`, `write_design writes a video's scenes and design_check accepts its kind`, `an op with an unknown sound id is rejected with the list`, `a time
+clips without bytes`, `write_design writes a video's scenes and design_check accepts its kind`, `an op with an unknown sound id is rejected with the nearest one`, `a time
 outside the scene is rejected with the allowed range`, `the video ops and guide load only
 for a video document`, `the agent's export asks before it starts`, `design_create makes a
 video document from a size preset`, `the CLI writes a HyperFrames composition and a frame

@@ -18,6 +18,15 @@ it('a file list that cannot be fetched is refused as a failed download', async (
   await expect(agentSpeech({ text: 'hi' })).rejects.toThrow('not available in this build')
 })
 
+it('a refusal before the download names the robot voice, which is never refused', async () => {
+  availability.mockReset().mockResolvedValueOnce({ state: 'download', bytes: 1e8 })
+  await expect(agentSpeech({ text: 'hi' })).rejects.toThrow(/not downloaded.*or use voice robot/)
+  speakAll.mockResolvedValueOnce({} as SpeechResult)
+  await agentSpeech({ text: 'hi', voice: 'robot' })
+  expect(availability).toHaveBeenCalledOnce()
+  expect(speakAll).toHaveBeenCalledWith({ text: 'hi', voice: 'robot' }, {})
+})
+
 it('a long speech reports each chunk to the run, so the call does not time out', async () => {
   availability.mockResolvedValueOnce({ state: 'ready', bytes: 1 })
   speakAll.mockImplementationOnce(async (_request, options) => {

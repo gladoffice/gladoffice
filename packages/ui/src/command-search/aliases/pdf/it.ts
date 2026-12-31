@@ -151,6 +151,7 @@ export default {
     'rimuovi password, sblocca PDF, rimuovi protezione, decritta PDF',
   'ribbon.protect.removeMetadata':
     'rimuovi metadati, cancella proprietà documento, elimina dati personali',
+  'ribbon.protect.hiddenData': 'ispeziona documento, bonifica, privacy, copia pulita',
   'ribbon.protect.certify': 'certifica documento, firma digitale, firma con certificato',
   'ribbon.protect.validate': 'verifica firme, controlla firma, convalida firma digitale',
   'ribbon.signatures.trustStore':

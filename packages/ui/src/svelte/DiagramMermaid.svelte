@@ -77,8 +77,4 @@
     font: inherit;
     cursor: pointer;
   }
-  button:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
 </style>

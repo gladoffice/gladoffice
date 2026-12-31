@@ -34,7 +34,7 @@ come later. Proof of concept and licence review: `../tmp/tts-poc/` (not in git).
     style vector is shipped (`voices/am_adam.bin`, about 0.5 MB, downloaded when first used).
   - Each voice is its own file (about 0.5 MB), downloaded the first time it is used (in a
     browser; the desktop app carries them all, 6). Twelve voices in all: eight Chinese,
-    four English.
+    four English. A thirteenth, `robot`, is made by code alone and speaks both (12).
 - **No GPL in shipped code.** espeak-ng and misaki may be used only at development time, to
   generate the expected outputs of the golden tests. English uses CMUdict (BSD); misaki's
   dictionaries are not shipped (their source is unconfirmed). Chinese uses the jieba
@@ -245,7 +245,8 @@ cannot be fetched is a failed download, not a build without speech`.
   - the **text** (a text area, prefilled from `text`);
   - the **voice**: a native select of `VOICES` grouped by language ("Chinese",
     "English"), Chinese voices numbered by gender ("Woman 2", "Man 1"), English voices by the
-    model's own name and gender ("Maple (woman)", "Vale (woman, British)") (`voice-label.ts`); its default is
+    model's own name and gender ("Maple (woman)", "Vale (woman, British)") (`voice-label.ts`),
+    then "Robot voice" last and in no group (12); its default is
     the first voice of the text's language (any Han character: Chinese, else English;
     an empty text: the UI language's), and it follows the text until the user picks one;
   - the **speed**: a range from 0.5 to 2 in steps of 0.1, 1 by default, its value shown
@@ -383,7 +384,8 @@ lang?, track?, at?, name? }` speaks `text` and inserts it as `insertSound` inser
   list that cannot be fetched: "the speech files could not be downloaded: check the
   connection and try again"), so the
   person decides about the download in the dialog (decision of the E2 worker). In the
-  desktop app the files are always there (6), so this refusal never happens.
+  desktop app the files are always there (6), so this refusal never happens. Each of the three
+  refusals ends by naming the other way, "use voice robot" (12); the voice never changes by itself.
 - **Video** (the video op group, `packages/artboard/src/agent/video-speech.ts`, in the app
   and in `design apply`): `tts { text, voice?, speed?, lang?, at? }` is the Voice lane action
   of 7: `addNarration` at `at` ms (default 0; the agent's ops do not see the timeline's
@@ -401,7 +403,7 @@ refuses it`.
   format of its extension (`wordsToCues` and the subtitle writers of 5); `detail` gives the
   length, the voice, the language and the word times `{ t0, t1, text }` in seconds. `audio
 apply` takes the `tts` op as above. Without the speech files both say so (`reason:
-unsupported`). In tests the engine is stubbed.
+unsupported`), and that voice `robot` needs none (12). In tests the engine is stubbed.
 - **Where the CLI finds the speech files** (`speechFilesDir` in `packages/cli/src/resources.ts`):
   the folder `GLADOFFICE_TTS_DIR` names, else the checkout's `packages/tts/files/`, found from
   the package root so the sources (tests) and the bundle's `dist/` agree; outside a checkout
@@ -478,3 +480,58 @@ signal? }) → Promise<{ speech, text, voice, speed, speechLang } | null>`; the 
 - Video (`packages/artboard`): `addNarration(doc, { speech, at, name }) → doc change`, one
   undo step: the Voice clip (WAV data URL) plus word-timed captions.
 - Audio (`apps/audio`): Insert speech goes through the existing insert-at-cursor change.
+
+## 12. Robot voice (`src/robot/`)
+
+A voice made by code alone (decision 2026-12-31): plainly a machine's, for when the speech
+model is not downloaded. Kokoro stays the default everywhere; nothing switches to this voice
+by itself.
+
+- **The voice** is `robot` (`ROBOT`, the last of `VOICES`, without `lang`: Chinese and English).
+  It needs no model, onnxruntime, voice file or speech folder. The worker's handler and
+  `nodeSpeech` send a request for it to `speakRobot` (loaded on use) before they open
+  anything. Its output has the form of the model's: 24 kHz mono, sentence after sentence, each
+  trimmed and levelled as in 2 (`levelled`), the whole at −16 LUFS, `speed` 0.5 to 2.
+- **Sound** (`voice.ts`, `sounds.ts`): formant synthesis after published descriptions (Klatt
+  1980 and 1987; the glottal pulse after Fant, Liljencrants and Lin 1985), our own code and
+  tables: a glottal pulse and breath through resonators in a row, and shaped noise beside them
+  for hisses and bursts. No recording, no eSpeak code or data. The noise has a fixed seed, so
+  a text always sounds the same.
+- **Lengths and pitch** (`words.ts`): from the phonemes, stress and tones of 3 and 4. Klatt's
+  duration rules (1979) for English, a length per tone for Chinese; pitch targets that each
+  syllable nears (after Xu's target approximation): a falling line with a rise on stressed
+  syllables, the four tones and the light one, a rise at the end of a question. A word's time
+  is the length of its own sounds, exact to a sample. A symbol without a sound is passed over.
+- **Pronunciation data**, cut from the `tts` pack: for English the one lexicon it shares with the
+  robot singer (`@gladoffice/music-core/lexicon-en`, built by `packages/music-core/tools/sing-data.ts`:
+  CMUdict's entries for the words the American and British spelling lists have or build, 258 KB
+  gzipped); for Chinese `src/robot/data/zh.json` (built by `tools/tts/robot/build.mjs`: jieba's
+  common words, pypinyin's readings of the words that do not read as their characters do, and every
+  character of the pack by reading, Traditional ones too, 276 KB gzipped). Each has its licence
+  inside. They are part of the code: two chunks of the speech worker, loaded on use, so no editor's
+  first open grows, and the CLI and the npm package carry them. On the golden sentences of 3 and 4
+  they read 8 of 2,446 English words and 11 of 2,315 Chinese syllables otherwise than the pack does,
+  mostly rare names. Rare words come from the letter rules or character by character. A text in which
+  a voice finds nothing to read is refused, not spoken as an empty clip (`speakWhole`, both voices).
+- **The speech dialog** (6): while the model is not stored, the download notice ends with
+  "Robot voice needs no download." With this voice chosen there is no notice, no download
+  failure and no download, and Preview and Generate work whatever `availability()` says, also
+  when its list cannot be fetched. When the dialog finds that the model is not stored it has
+  the worker load this voice's chunks (`prepareRobot`), which the service worker keeps: it
+  then speaks without a connection. A dialog that opens offline can use it when it has been
+  loaded before. A build without speech files shows its message as before.
+- Acceptance: `packages/tts/tests/robot.test.ts`: `every English phoneme sounds`, `every
+Chinese initial, final and tone sounds`, `k before "ee" bursts lower than t`, `a symbol without
+a sound is passed over, and a word without a vowel is spoken`, `word times come from the
+lengths of its own sounds`, `the same text sounds the same, and the speed sets its length`,
+  `reads English inside Chinese and Chinese inside English`, `every character of a Traditional
+Chinese text is spoken`, `the breath after p, t and k follows the burst without a hole`, `a text
+with nothing to read is refused`, `speaks in Node without any speech
+files`, `an aborted signal stops it between two sentences`; `tests/voices.test.ts`: `the robot
+voice is the last, for both languages, and never the default`; `tests/protocol.test.ts`: `the
+robot voice is spoken without opening the model`; `tests/client.test.ts`: `the robot voice is
+asked of the worker in a build without speech files too`; `packages/tts-ui/tests/dialog.test.ts`:
+  `with Robot voice there is no download notice and Generate works at once`, `Robot voice can be
+chosen after a failed download and without a connection`; `tests/agent-speech.test.ts`: `a
+refusal before the download names the robot voice, which is never refused`;
+  `packages/cli/tests/tts.test.ts`: `the robot voice speaks without speech files`.

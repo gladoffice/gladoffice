@@ -58,7 +58,10 @@
           "text": "**Cifrado.** Un PDF protegido pide contraseña al abrir y la conserva al guardar. Proteger › Contraseña añade cifrado AES-256 con permisos, y Quitar seguridad lo elimina."
         },
         {
-          "text": "**Metadatos.** Título, autor y otras propiedades. Proteger › Eliminar metadatos los borra antes de compartir."
+          "text": "**Metadatos.** Título, autor y otras propiedades. Proteger › Quitar metadatos los borra antes de compartir un archivo, y Proteger › Quitar datos ocultos enumera los comentarios, los adjuntos, los datos de formularios y los scripts y vuelve a escribir el archivo sin ellos."
+        },
+        {
+          "text": "**Etiquetas para lectores de pantalla.** Un PDF etiquetado indica qué es un título, una lista o una tabla y en qué orden leer. La aplicación PDF muestra en Propiedades del documento lo que falta, y allí puedes escribir el texto alternativo de las imágenes y fijar el orden de tabulación. No añade etiquetas a un archivo que no las tiene."
         }
       ]
     },

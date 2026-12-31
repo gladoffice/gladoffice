@@ -107,6 +107,7 @@ chords and held-note overlap, plus family-specific speed/breath limits
 | `brass.ts`      | `trumpet`, `brassSection`, `frenchHorn`                                                     | winds       |
 | `reeds.ts`      | `accordion`, `bandoneon` (keys), `bagpipe` (winds)                                          | keys, winds |
 | `synths.ts`     | `sawLead`, `supersaw`, `sub808`, `fmBass`, `choir`                                          | synth       |
+| `singer.ts`     | `singer`, `singerHigh`: sing the track's words, a phrase at a time ([singer.md](singer.md)) | synth       |
 | `kit.ts`        | `clap`, `shaker`, `tambourine`, `toms`, `crash`, `ride`, `cowbell`, `woodblock`, `triangle` | percussion  |
 | `hand-drums.ts` | `congas`, `bongos`, `djembe`, `cajon`, `tabla`                                              | percussion  |
 | `percussion.ts` | `taiko`, `timpani`, `gong`, `steelpan`                                                      | percussion  |
@@ -171,6 +172,8 @@ pitch read the pitch class (`midi % 12`), as each file documents.
 | `sub808`           | 24-60  | sine with pitch glide and saturation                                                                | `glide` 12, `glideTime` 0.035 s, `decay` 3.5 s, `drive` 0.35, `attack` 0.003 s, `release` 0.12 s, `level` 0.75                                             | GPT 6 Astra high                                                                                                         |
 | `fmBass`           | 24-60  | two-operator FM, index envelope                                                                     | `ratio` 2, `index` 2.2, `damping` 0.12 s, `decay` 2.2 s, `attack` 0.003 s, `release` 0.12 s, `level` 0.72                                                  | GPT 6 Astra high                                                                                                         |
 | `choir`            | 48-84  | glottal saws through “ah” formants                                                                  | `attack` 0.22 s, `release` 0.45 s, `detune` 6 cents, `vibratoDepth` 7 cents, `vibratoRate` 5.2 Hz, `breath` 0.025, `tone` 1                                | GPT 6 Astra high                                                                                                         |
+| `singer`           | 40-84  | formant singer of the track's words ([singer.md](singer.md))                                        | `tone` 1, `brightness` 0.5, `breath` 0.03, `glide` 0.05 s, `vibratoDepth` 14 cents, `vibratoRate` 5.5 Hz, `vibratoDelay` 0.3 s, `release` 0.08 s           | Claude Opus 5.6 medium                                                                                                   |
+| `singerHigh`       | 52-88  | the same with a woman's resonances and a softer pulse                                               | `tone` 1, `brightness` 0.45, `breath` 0.06, `glide` 0.05 s, `vibratoDepth` 22 cents, `vibratoRate` 5.8 Hz, `vibratoDelay` 0.35 s, `release` 0.08 s         | Claude Opus 5.6 medium                                                                                                   |
 | `clap`             | drum   | noise bursts and room tail                                                                          | `tone` 1250 Hz, `spread` 0.01 s, `decay` 0.24 s, `body` 0.4, `resonance` 0.8, `stroke` 3, `level` 1.2                                                      | GPT 6 Astra high                                                                                                         |
 | `shaker`           | drum   | swelling high noise                                                                                 | `tone` 6500 Hz, `attack` 0.025 s, `decay` 0.16 s, `resonance` 0.8, `level` 0.85                                                                            | GPT 6 Astra high                                                                                                         |
 | `tambourine`       | drum   | jingle resonances, rattle re-hits                                                                   | `tone` 4300 Hz, `spread` 0.014 s, `decay` 0.75 s, `resonance` 8, `stroke` 3, `noise` 0.3, `level` 1.2                                                      | GPT 6 Astra high                                                                                                         |
@@ -443,7 +446,7 @@ to F5 without a noise tick`).
   the spectral centroid of a 1024-sample frame at each quarter, Hz) with the committed
   baseline `tests/fixtures/sound-fingerprints.json`, within 0.02 s, 0.75 dB and 4 %; a
   window quieter than −70 dB is not compared. A difference fails with this rule's text.
-  Its rendering takes about 4 s (2026-11-25).
+  One test for the presets and one for each group of sounds, each a few seconds (2026-12-31).
 - The baseline is written by `bun packages/music-core/tools/sound-fingerprint.ts --update`,
   **only for a new id or version**: it adds the ids it lacks and refuses when a released id's
   sound changed or an id is gone. Editing the baseline by hand is an owner decision.

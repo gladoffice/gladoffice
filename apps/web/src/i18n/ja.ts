@@ -893,7 +893,7 @@ export default {
   hiddenDataFailed: 'ドキュメントを検査できませんでした：{error}',
   hiddenDataChanged:
     '非表示のデータを削除している間にドキュメントが変更されたため、何も削除されませんでした。もう一度お試しください。',
-  hiddenDataProperties: 'ドキュメントのプロパティ',
+  hiddenDataProperties: '文書のプロパティ',
   hiddenDataPersonalInfo: '個人情報',
   hiddenDataComments: 'コメントとメモ',
   hiddenDataRevisions: '変更履歴（削除時にすべての変更を承諾）',

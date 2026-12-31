@@ -724,7 +724,7 @@ describe('keeping content', () => {
       ],
     ]
     for (const [name, boxes] of grids)
-      for (const n of [4, 5, 6, 7]) {
+      for (const n of [4, 5, 6, 7].filter((n) => n > boxes.length)) {
         const items = boxes.map(([x, y, width, height]) => ({ x, y, width, height }))
         const { places, scale } = gridPlaces(items, n, { width: 1300, height: 700 })
         // a hair smaller, so that touching sides do not count

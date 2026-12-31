@@ -24,7 +24,7 @@ import { AT_MAX } from '../animation/params'
 import { ANIMATION_EFFECTS } from '../template-rules/animation-effects.mjs'
 import { BLEND_MODES } from '../template-rules/composite-rules.mjs'
 import { GRAIN_KINDS } from '../textures/grain'
-import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
+import { COMMON_SFX } from '@gladoffice/music-core/sfx-ids'
 import { GLAD_TRANSITIONS } from './glad-transitions'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import { PLATE_SHAPES } from './glad-names'
@@ -175,7 +175,7 @@ export const strokeDash = obj({ preset: str, values: list(atLeast0) }, ['preset'
 /** an effect's sound: a built-in sound's id, or an imported one with its audio */
 export const sound: Schema = {
   anyOf: [
-    named(SFX_IDS),
+    named(COMMON_SFX),
     obj(
       {
         name: { type: 'string', minLength: 1, maxLength: 200 },

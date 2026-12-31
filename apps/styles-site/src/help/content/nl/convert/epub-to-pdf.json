@@ -37,6 +37,12 @@
     },
     {
       "text": "Titel, auteurs en taal in de documenteigenschappen van de PDF."
+    },
+    {
+      "text": "De inhoudsopgave, als geneste bladwijzers in het zijpaneel van de PDF."
+    },
+    {
+      "text": "Links tussen hoofdstukken, naar webpagina's en naar e-mailadressen, die aanklikbaar zijn."
     }
   ],
   "changes": [

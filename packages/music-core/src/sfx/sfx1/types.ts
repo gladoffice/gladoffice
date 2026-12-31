@@ -7,20 +7,9 @@
  */
 import type { Random } from '../../synth/prng'
 import type { Signal } from '../dsp'
+import type { SfxCategory } from '../list'
 
-/** the library's categories: the seven of ids.ts plus `ambience` (new with SFX1) */
-export const SFX1_CATEGORIES = [
-  'interface',
-  'transitions',
-  'nature',
-  'objects',
-  'people',
-  'music',
-  'cartoon',
-  'ambience',
-] as const
-
-export type Sfx1Category = (typeof SFX1_CATEGORIES)[number]
+export type Sfx1Category = SfxCategory
 
 /** who writes the SFX1 recipes */
 export const SFX1_AUTHOR = 'GPT 6.2 Astra xhigh'
@@ -30,8 +19,8 @@ export interface Sfx1Info {
   category: Sfx1Category
   /** the English name */
   label: string
-  /** letters only, then .wav: the name written into PowerPoint files */
-  file: string
+  /** the name written into PowerPoint files; a later sound has none here: its is `<id>.wav` */
+  file?: string
   /** the length in seconds */
   seconds: number
   /** a seamless loop (rendered with `seamless` and finished with `finishLoop`) */

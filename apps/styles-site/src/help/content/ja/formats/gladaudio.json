@@ -1,0 +1,47 @@
+{
+  "title": "GLADAUDIOファイル：GladOfficeのサウンドプロジェクト形式 | GladOffice",
+  "description": ".gladaudioファイルは、トラック、クリップ、ラベル、元の録音を含むサウンドプロジェクトです。中身を確認し、ブラウザーで開いて、ミックスをWAVやMP3で保存できます。",
+  "h1": "GLADAUDIO",
+  "name": "GladOfficeオーディオプロジェクト",
+  "lead": "GLADAUDIOは、作業を続けられるようにサウンドプロジェクトを保持します：トラック、その上のクリップ、ラベル、クリップが再生するすべての音。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.gladaudio`（ZIPファイル、または同じファイルを含むフォルダー）"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "開発者",
+      "value": "GladOffice"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "プロジェクトを記述するJSONファイル1つと、音を入れる`media`フォルダー"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "ファイルの中身",
+      "paragraphs": [
+        "クリップは音の一部分です：どのファイルの、どこから、どれだけの長さで、タイムラインのどこに置くか。切り取り、移動、フェードはこれらの数値を変えるだけなので、録音が再エンコードされることはなく、読み込んだファイルのままです。",
+        "プロジェクトには、`.gladmusic`の曲や`.gladsound`の合成音（開くときにレンダリングされます）、トラックの音量とパンのカーブも含められます。"
+      ]
+    },
+    {
+      "h2": "共有する前に知っておくこと",
+      "paragraphs": [
+        "プロジェクトには、切り取った部分も含めて各音の全体が入っています。聞こえる部分だけを渡すには、ミックスをWAV、FLAC、MP3、M4A、Ogg Opusで保存します。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "プロジェクトをファイルまたはフォルダーとして開いて保存し、ミックスを一般的な音声形式で書き出します。"
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

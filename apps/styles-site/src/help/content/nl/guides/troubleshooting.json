@@ -11,7 +11,7 @@
     },
     {
       "q": "Een bestand gaat niet open. Wat kan ik doen?",
-      "a": "Als een app na 15 seconden nog niet is gestart of als er iets misgaat, toont het tabblad **Kon niet worden geopend**, met **Opnieuw proberen** en **Melden op GitHub** om het ons te laten weten. Staat er **Deze browser kan dit bestand niet openen**, dan mist je browser iets wat die indeling nodig heeft, zoals een decoder voor HEIC-foto’s. In de melding staat wat je in plaats daarvan kunt gebruiken."
+      "a": "Als een app na 15 seconden nog niet is gestart, als er iets misgaat of als een bestand na drie minuten nog wordt geopend, toont het tabblad **Kon niet worden geopend**, met **Opnieuw proberen** en **Melden op GitHub** om het ons te laten weten. Een heel groot bestand kan daarna nog opengaan; dan verdwijnt de melding. Staat er **Deze browser kan dit bestand niet openen**, dan mist je browser iets wat die indeling nodig heeft, zoals een decoder voor HEIC-foto’s. In de melding staat wat je in plaats daarvan kunt gebruiken."
     },
     {
       "q": "Waarom verschijnt er een downloadbalk als ik een app open?",

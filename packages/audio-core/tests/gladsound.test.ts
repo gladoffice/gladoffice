@@ -98,7 +98,7 @@ describe('a gladsound in the audio document', () => {
       (d) => d.trim('t1', 0, 1000),
       (d) => d.addTrack('More'),
       (d) => d.insert('t1', 0, [new Float32Array(10)]),
-      (d) => d.setLabels([{ id: 'l1', from: 0, to: 0, text: 'x' }]),
+      (d) => d.setLabels([{ id: 'l1', at: 0, end: 0, text: 'x' }]),
     ]
     for (const change of changes) {
       change(doc)

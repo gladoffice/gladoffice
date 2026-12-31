@@ -1,0 +1,47 @@
+{
+  "title": "Tệp GLADAUDIO: định dạng dự án âm thanh | GladOffice",
+  "description": "Tệp .gladaudio là dự án âm thanh gồm rãnh, đoạn, nhãn và bản ghi gốc. Xem bên trong có gì, mở trong trình duyệt và lưu bản phối thành WAV hoặc MP3.",
+  "h1": "GLADAUDIO",
+  "name": "Dự án âm thanh GladOffice",
+  "lead": "GLADAUDIO lưu một dự án âm thanh để bạn làm tiếp: các rãnh, các đoạn trên đó, các nhãn và mọi âm thanh mà các đoạn phát.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.gladaudio`, một tệp ZIP hoặc một thư mục chứa cùng các tệp đó"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Một tệp JSON chứa dự án và một thư mục `media` chứa âm thanh"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bên trong có gì",
+      "paragraphs": [
+        "Đoạn là một phần của âm thanh: tệp nào, lấy từ đâu, dài bao nhiêu và nằm ở đâu trên dòng thời gian. Cắt, di chuyển và làm mờ dần chỉ thay đổi các con số này, nên bản ghi không bao giờ bị mã hóa lại và vẫn là tệp bạn đã nhập.",
+        "Dự án cũng có thể chứa bài nhạc dạng `.gladmusic` và âm thanh tổng hợp dạng `.gladsound`, được kết xuất khi dự án mở, cùng đường cong âm lượng và pan của rãnh."
+      ]
+    },
+    {
+      "h2": "Điều cần biết trước khi chia sẻ",
+      "paragraphs": [
+        "Dự án chứa toàn bộ từng âm thanh của nó, kể cả những phần bạn đã cắt bỏ. Để chỉ đưa ra phần được nghe, hãy lưu bản phối thành WAV, FLAC, MP3, M4A hoặc Ogg Opus."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Mở và lưu dự án dưới dạng tệp hoặc thư mục, và ghi bản phối ra các định dạng âm thanh thông dụng."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

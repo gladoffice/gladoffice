@@ -5,6 +5,7 @@
  */
 import type { MusicDoc } from '../model'
 import { playedVoice } from '../played-track'
+import { singFiles } from '../sing/words'
 import { loadData } from './data'
 import { modelNode } from './voice-data'
 
@@ -17,12 +18,18 @@ export {
   type DataSource,
 } from './data'
 
+/** Tracks alone load their voices' files; with its sections and lyrics, also those its words need. */
+type Played = Pick<MusicDoc, 'tracks'> & Partial<Pick<MusicDoc, 'sections' | 'lyrics'>>
+
 /** The data files of the voices `doc` plays (its kept voices' models, else its presets'). */
-export const dataFilesFor = (doc: Pick<MusicDoc, 'tracks'>): string[] => [
-  ...new Set(doc.tracks.flatMap((t) => modelNode(playedVoice(t))?.data ?? [])),
+export const dataFilesFor = (doc: Played): string[] => [
+  ...new Set([
+    ...doc.tracks.flatMap((t) => modelNode(playedVoice(t))?.data ?? []),
+    ...singFiles(doc),
+  ]),
 ]
 
 /** Loads the data files of the presets `doc` uses (idempotent: each loads once). */
-export async function loadDataFor(doc: Pick<MusicDoc, 'tracks'>): Promise<void> {
+export async function loadDataFor(doc: Played): Promise<void> {
   await Promise.all(dataFilesFor(doc).map(loadData))
 }

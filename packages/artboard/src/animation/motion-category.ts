@@ -50,6 +50,13 @@ const TEMPLATE_CATEGORIES: Readonly<Record<string, MotionCategory>> = {
   logo: 'design',
 }
 
+/** the gallery category of the template the document was made from, when the host knows it */
+export const templateCategory = (
+  templates: { index: readonly { id: string; category?: string }[] } | undefined,
+  doc: Pick<ArtboardDocument, 'template'>,
+): string | undefined =>
+  doc.template ? templates?.index.find((s) => s.id === doc.template)?.category : undefined
+
 /**
  * The document's motion category: a video document's is always video
  * (docs/spec/video.md, 1); else its template's gallery category when known, else its

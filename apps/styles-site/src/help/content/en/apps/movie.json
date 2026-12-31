@@ -117,6 +117,17 @@
       ]
     },
     {
+      "glyph": "music",
+      "title": "Photos cut to music",
+      "text": "**Photos and music to video…** in the Uploads panel makes scenes from up to 200 photos and changes them on the beat of the music. Pick a piece from the library or your own file; a video that already has music is cut to that. Every scene gets a slow camera move, and all of it can be edited. In your own file the beat is found on your device, without AI. If none is heard in the first 45 seconds, the photos change at even times and a message says so.",
+      "src": [
+        "docs/spec/photo-film.md › What the user does",
+        "docs/spec/photo-film.md › The film",
+        "docs/spec/photo-film.md › Budget and limits",
+        "packages/artboard/src/i18n/en.ts Photos and music to video…"
+      ]
+    },
+    {
       "glyph": "file-code",
       "title": "HTML compositions for developers",
       "text": "Export a HyperFrames composition (HTML) or a ready-to-run Remotion project to keep working on the video as code.",
@@ -191,7 +202,7 @@
     },
     {
       "q": "What does narration from text download, and in which languages does it speak?",
-      "a": "It speaks Chinese and English, and an English word in a Chinese script is pronounced as English. The first time, the dialog shows a download of about 60 MB, the speech model and its pronunciation data, from GladOffice's own site. The files stay in the browser for later use, and each further voice adds about 0.5 MB. It runs on the device, so it does not need the AI assistant or a provider key.",
+      "a": "It speaks Chinese and English, and an English word in a Chinese script is pronounced as English. The first time, the dialog shows a download of about 60 MB, the speech model and its pronunciation data, from GladOffice's own site. The files stay in the browser for later use, and each further voice adds about 0.5 MB. **Robot voice**, last in the list, sounds like a machine and needs no download. It runs on the device, so it does not need the AI assistant or a provider key.",
       "src": [
         "docs/spec/tts.md › 1. Decisions, 6 (files)",
         "packages/tts/src/client.ts availability (model, G2P data, one voice and the runtime)",

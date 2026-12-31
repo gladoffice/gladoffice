@@ -2,7 +2,7 @@
 // Synthesized sounds and the built-ins' metadata (docs/spec/sound-effects.md, Placed and
 // synthesized sounds).
 import { describe, expect, it } from 'vitest'
-import { renderSfx, type SfxId } from '../src/sfx/index'
+import { renderSfx, SFX_IDS } from '../src/sfx/index'
 import { peakFrame } from '../src/sfx/measure'
 import { SFX_META } from '../src/sfx/meta'
 import { pitchHz, renderSynth, SYNTH_PARAM_NAMES, SYNTH_RECIPES } from '../src/sfx/synth'
@@ -183,9 +183,9 @@ describe('insertSynth recipes', () => {
 
 describe('built-in sound metadata', () => {
   it("the built-ins' metadata matches fresh renders (a sample of ids)", () => {
-    // a sample: every built-in takes about 20 s under load; the script renders all 101
-    const ids = Object.keys(SFX_META) as SfxId[]
-    expect(ids).toHaveLength(101)
+    // a sample: every built-in takes about 20 s under load; the script renders them all.
+    // The later sounds load by group: sfx2.test.ts has them
+    const ids = SFX_IDS.slice(0, 101)
     const sample = ids.filter((_, i) => i % 9 === 0)
     for (const id of sample) {
       const fresh = soundMeta(renderSfx(id, META_RATE, { cache: false }), META_RATE)

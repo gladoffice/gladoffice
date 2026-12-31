@@ -252,6 +252,14 @@ export function visualOrder(text: string): string[] {
   });
 }
 
+interface Part {
+  text: string;
+  rtl: boolean;
+  font: FallbackFont | null;
+  /** the characters no font has, which `text` shows as question marks */
+  missing?: string;
+}
+
 /** The lines of one appearance and the fonts they use; `prepareText` comes first. */
 export class EmbeddedText {
   private used = new Map<FallbackFont, UsedFont>();
@@ -283,14 +291,12 @@ export class EmbeddedText {
           );
         // a font may have the space and none of the letters
         const family = drawing(piece.text.replace(/\s/gu, '')) ?? drawing(piece.text);
-        return fallbackSegments(piece.text, family).flatMap((part) => {
+        return fallbackSegments(piece.text, family).flatMap((part): Part[] => {
           const font = (family && familyFontFor(family, part)) || fallbackFontFor(part);
           if (font) return [{ text: part, rtl, font }];
           const seen = part.replace(IGNORABLE, '');
           const shown = seen.replace(/[^\s]/gu, '?');
-          return shown
-            ? [{ text: shown, rtl, font: fallbackFontFor(shown), missing: seen }]
-            : [];
+          return shown ? [{ text: shown, rtl, font: fallbackFontFor(shown), missing: seen }] : [];
         });
       });
       return rtl ? parts.reverse() : parts;
@@ -300,7 +306,7 @@ export class EmbeddedText {
   /** Whether the prepared fonts have every character of `text`. */
   draws(text: string, face: TextFace): boolean {
     const missing = this.parts(text, 0, text.length, face).flatMap((part) =>
-      'missing' in part ? [part.missing] : [],
+      part.missing === undefined ? [] : [part.missing],
     );
     // every font has these: it did not arrive
     if (missing.some((part) => /[!-~]/.test(part))) throw new FallbackFontError('download', text);

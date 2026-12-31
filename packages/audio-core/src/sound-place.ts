@@ -79,7 +79,7 @@ function made(
   if (!sfx.SFX_IDS.includes(id)) {
     const guess = didYouMean(id, [...sfx.SFX_IDS])
     throw new OpError(
-      `sound: no "${id}"${guess ? ` (did you mean "${guess}"?)` : ''}; one of ${sfx.SFX_IDS.join(', ')}`,
+      `sound: no "${id}"${guess ? ` (did you mean "${guess}"?)` : ''}`,
       'op_rejected',
       { ...(guess ? { did_you_mean: guess } : {}), usage: h.usageOf(op) },
     )

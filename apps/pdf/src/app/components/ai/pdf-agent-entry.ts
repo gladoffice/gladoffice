@@ -62,7 +62,10 @@ const empty: PdfAgentEntrySnapshot = Object.freeze({
 });
 let snapshot = empty;
 let active:
-  | { capture(document: PdfDocument, selection: TextSelection): Reply<void>; ask(text: string): void }
+  | {
+      capture(document: PdfDocument, selection: TextSelection): Reply<void>;
+      ask(text: string): void;
+    }
   | undefined;
 const listeners = new Set<() => void>();
 export const getPdfAgentEntry = () => snapshot;

@@ -34,6 +34,9 @@
     },
     {
       "text": "Ogni sistema di scrittura e lingua, codificati in UTF-8."
+    },
+    {
+      "text": "Il testo delle note a piè di pagina e di chiusura, dopo il documento, con `[1]` nei punti di richiamo."
     }
   ],
   "changes": [

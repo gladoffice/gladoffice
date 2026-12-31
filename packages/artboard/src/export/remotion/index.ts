@@ -5,6 +5,7 @@
 import { loadPresetPlayer } from '../../animation/preset-player'
 import { hasChart, loadChartRenderer } from '../../chart/render'
 import { collectFonts, embeddedFontCss } from '../../fonts/embed'
+import { readySounds } from '../../sound/sounds'
 import type { ArtboardDocument, Page } from '../../types'
 import { captionMeasurer } from '../video/captions'
 import { captionFontPage } from '../hyperframes/captions'
@@ -62,6 +63,7 @@ async function flyThroughWorld(doc: ArtboardDocument) {
 export async function exportRemotion(source: ArtboardDocument): Promise<RemotionExport> {
   if (source.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   await loadPresetPlayer(source.pages)
+  await readySounds(source)
   const doc = await inlineBlobImages(source)
   const captionFonts = captionFontPage(doc)
   const embedded = await collectFonts(captionFonts ? [...doc.pages, captionFonts] : doc.pages)

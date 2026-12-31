@@ -1,0 +1,85 @@
+{
+  "title": "Arquivo de legenda ASS: o que é e como editar | GladOffice",
+  "description": "Um .ass guarda legendas com fontes, cores, posições e karaokê. Veja o que há dentro, edite texto e tempos no navegador e converta em SRT ou VTT.",
+  "h1": "ASS",
+  "name": "Legendas Advanced SubStation Alpha",
+  "lead": "ASS é um formato de legenda com estilos: cada linha pode ter fonte, cor, posição na imagem e efeito próprios. É comum em animes e karaokês.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.ass`; a versão mais antiga é `.ssa`"
+    },
+    {
+      "label": "Criado por",
+      "value": "SubStation Alpha e depois Aegisub, editores de legendas para Windows"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto simples em seções"
+    },
+    {
+      "label": "Precisão do tempo",
+      "value": "Um centésimo de segundo"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que há dentro",
+      "paragraphs": [
+        "`[Script Info]` guarda o título e o tamanho da imagem para a qual as posições foram definidas. `[V4+ Styles]` nomeia os estilos, com fontes, cores e margens. `[Events]` tem uma linha `Dialogue:` para cada legenda, com os tempos, o estilo e o texto; linhas `Comment:` não são exibidas.",
+        "Códigos entre chaves alteram parte de uma linha: `{\\i1}` inicia o itálico, `{\\an8}` move a linha para o alto, `{\\k50}` cronometra uma sílaba para karaokê. `\\N` quebra a linha. Fontes podem ser incorporadas ao arquivo."
+      ]
+    },
+    {
+      "h2": "O que o app Legendas faz com ASS",
+      "list": [
+        {
+          "text": "Edita o texto e os tempos. Os códigos continuam visíveis no texto."
+        },
+        {
+          "text": "Mantém estilos, comentários e fontes incorporadas como estão no arquivo. Uma nova legenda recebe o estilo da anterior."
+        },
+        {
+          "text": "Verifica sobreposições apenas dentro de um mesmo estilo, porque letreiros e falas costumam aparecer juntos."
+        },
+        {
+          "text": "Salva em SRT, WebVTT e nos outros formatos com itálico, negrito e sublinhado. Antes de salvar, informa que estilos, posições e efeitos serão perdidos."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Edita as linhas e os tempos e os converte em SRT, WebVTT, SBV, TTML ou LRC."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Estilos", "Posição", "Lido por"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": [
+          "Fontes, cores, efeitos",
+          "Em qualquer lugar",
+          "Players de computador como VLC e mpv"
+        ]
+      },
+      {
+        "label": "SRT",
+        "cells": ["Tags básicas em muitos players", "Nenhuma", "Quase tudo"]
+      },
+      {
+        "label": "WebVTT",
+        "cells": ["Classes e CSS", "Configurações de legenda", "Navegadores"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "O GladOffice consegue mostrar as fontes e cores de um arquivo ASS?",
+      "a": "Não. O app Legendas mostra os códigos no texto e apenas as palavras na imagem. Um player como VLC ou mpv desenha os estilos, e o GladOffice os mantém para ele quando você salva."
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

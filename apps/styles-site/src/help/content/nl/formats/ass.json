@@ -1,0 +1,75 @@
+{
+  "title": "ASS-ondertitelbestand: wat het is en bewerken | GladOffice",
+  "description": "Een .ass-bestand bevat ondertitels met lettertypen, kleuren, posities en karaoke. Bekijk de inhoud, bewerk tekst en tijden in je browser en zet om naar SRT of VTT.",
+  "h1": "ASS",
+  "name": "Advanced SubStation Alpha-ondertitels",
+  "lead": "ASS is een ondertitelformaat met opmaak: elke regel kan een eigen lettertype, kleur, plek op het beeld en effect hebben. Het is gebruikelijk bij anime en karaoke.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.ass`; de oudere versie is `.ssa`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "SubStation Alpha en later Aegisub, ondertiteleditors voor Windows"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Platte tekst in secties"
+    },
+    {
+      "label": "Tijdstap",
+      "value": "Een honderdste van een seconde"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat erin zit",
+      "paragraphs": [
+        "`[Script Info]` bevat de titel en de grootte van het beeld waarvoor de posities zijn bedoeld. `[V4+ Styles]` noemt de stijlen met hun lettertypen, kleuren en marges. `[Events]` heeft voor elke ondertitel één `Dialogue:`-regel, met de tijden, de stijl en de tekst; `Comment:`-regels worden niet getoond.",
+        "Codes tussen accolades wijzigen een deel van een regel: `{\\i1}` begint cursief, `{\\an8}` verplaatst de regel naar boven, `{\\k50}` timet een lettergreep voor karaoke. `\\N` breekt de regel af. Lettertypen kunnen in het bestand zijn ingesloten."
+      ]
+    },
+    {
+      "h2": "Wat de app Ondertitels met ASS doet",
+      "list": [
+        {
+          "text": "Bewerkt de tekst en de tijden. De codes blijven in de tekst zichtbaar."
+        },
+        {
+          "text": "Houdt stijlen, opmerkingen en ingesloten lettertypen zoals ze in het bestand staan. Een nieuwe ondertitel krijgt de stijl van de vorige."
+        },
+        {
+          "text": "Controleert overlappingen alleen binnen één stijl, omdat opschriften en spraak vaak samen verschijnen."
+        },
+        {
+          "text": "Slaat op als SRT, WebVTT en de andere formaten met cursief, vet en onderstrepen. Stijlen, posities en effecten worden vóór het opslaan als verloren genoemd."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Bewerkt de regels en tijden en zet ze om naar SRT, WebVTT, SBV, TTML of LRC."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Opmaak", "Positie", "Gelezen door"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": ["Lettertypen, kleuren, effecten", "Overal", "Desktopspelers zoals VLC en mpv"]
+      },
+      { "label": "SRT", "cells": ["Basistags in veel spelers", "Geen", "Bijna alles"] },
+      { "label": "WebVTT", "cells": ["Klassen en CSS", "Ondertitelinstellingen", "Webbrowsers"] }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kan GladOffice de lettertypen en kleuren van een ASS-bestand tonen?",
+      "a": "Nee. De app Ondertitels toont de codes in de tekst en de gewone woorden op het beeld. Een speler zoals VLC of mpv tekent de stijlen, en GladOffice bewaart ze daarvoor wanneer je opslaat."
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

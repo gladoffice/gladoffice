@@ -122,7 +122,7 @@ All made for GladOffice or taken from CC0 and public-domain sources (see
   logos and patterns
 - about **10,900 SVG assets**: symbols, objects, people, animals, nature, buildings and
   vehicles, some rigged to walk or run on their own skeleton
-- **101 sound effects** and about **3,660 music pieces**: about 1,290 originals, 200 scores
+- **over 1,000 sound effects** and about **3,660 music pieces**: about 1,290 originals, 200 scores
   for videos and 2,170 public-domain classics
 
 ## Privacy

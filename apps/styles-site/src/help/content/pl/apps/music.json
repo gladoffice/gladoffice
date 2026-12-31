@@ -2,12 +2,12 @@
   "title": "Darmowy edytor nut, bez wysyłania plików | GladOffice",
   "description": "Pisz i odtwarzaj nuty w przeglądarce. Otwieraj MusicXML, MIDI, ABC, dodawaj akordy i akompaniament, eksportuj MP3, WAV, FLAC lub partyturę PDF.",
   "h1": "Pisz, odtwarzaj i konwertuj nuty w przeglądarce",
-  "lead": "Zapisuj nuty na pięciolinii, dodawaj symbole akordów i zespół akompaniujący, od razu słuchaj wyniku. Otwieraj MusicXML, MIDI i ABC, eksportuj audio lub partyturę do druku.",
+  "lead": "Zapisuj nuty na pięciolinii, dodawaj symbole akordów i zespół akompaniujący, od razu słuchaj wyniku. Otwieraj MusicXML, MuseScore, MIDI i ABC, eksportuj audio lub partyturę do druku.",
   "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Własne pliki",
-      "text": "Utwory zapisują się jako `.gladmusic`. Otwarty MusicXML, MIDI lub ABC staje się nowym utworem `.gladmusic` o tej samej nazwie, więc oryginał nigdy nie jest nadpisywany."
+      "text": "Utwory zapisują się jako `.gladmusic`. Otwarty MusicXML, MuseScore, MIDI lub ABC staje się nowym utworem `.gladmusic` o tej samej nazwie, więc oryginał nigdy nie jest nadpisywany."
     },
     {
       "label": "Biblioteka muzyki",
@@ -22,12 +22,12 @@
     {
       "glyph": "pencil-line",
       "title": "Pisanie nut na pięciolinii",
-      "text": "Kliknij pięciolinię lub wpisz literę od A do G, aby wstawić nutę. Klawisze od 1 do 7 określają jej wartość rytmiczną. Dostępne są łuki przedłużające, triole, kropki przedłużające, akordy na wspólnej lasce i drugi głos. Zaimportowana partytura może wyświetlać do ośmiu głosów na pięciolinii."
+      "text": "Kliknij pięciolinię lub wpisz literę od A do G, aby wstawić nutę. Klawisze od 1 do 7 określają jej wartość rytmiczną. Dostępne są łuki przedłużające, triole, kropki przedłużające, akordy na wspólnej lasce i do czterech głosów na pięciolinii (V przechodzi do następnego głosu), a zaimportowana partytura może wyświetlać do ośmiu."
     },
     {
       "glyph": "layers",
       "title": "Akordy z zespołem akompaniującym",
-      "text": "Wpisz nad taktami symbole akordów, np. Am7 lub D/F#. Ścieżki podkładu, arpeggia, basu i perkusji grają według tych akordów w wybranym stylu (pop, ballada, rock, disco, bossa nova lub walc). Każdą ścieżkę możesz zamienić na nuty i edytować."
+      "text": "Wpisz nad taktami symbole akordów, np. Am7 lub D/F#. Ścieżki podkładu, arpeggia, basu i perkusji grają według tych akordów w wybranym stylu (m.in. pop, ballada, rock, disco, bossa nova, walc, latin, funk, reggae i country), a każdą ścieżkę możesz zamienić na nuty i edytować. **Przejścia perkusyjne** prowadzą od części do części, **Siatka perkusji** ustawia każde uderzenie, a **Dodaj intro** i **Dodaj zakończenie** piszą te fragmenty z akordów utworu."
     },
     {
       "glyph": "lightbulb",
@@ -52,17 +52,17 @@
     {
       "glyph": "arrow-up-down",
       "title": "Transpozycja i zmiana tonacji",
-      "text": "**Transponuj** przesuwa cały utwór lub zaznaczenie o dowolny interwał do oktawy. Ustawienia utworu zmieniają tonację, metrum i przedtakt oraz dodają zmiany tonacji, metrum i tempa w wybranym takcie."
+      "text": "**Transponuj** przesuwa cały utwór lub zaznaczenie o dowolny interwał do oktawy. Ustawienia utworu zmieniają tonację, metrum i przedtakt oraz dodają zmiany tonacji, metrum i tempa w wybranym takcie. **Zapis dla** pokazuje partię w tonacji czytanej przez instrument transponujący, np. klarnet B♭, a **Klucz od tego taktu** zmienia klucz w trakcie utworu."
     },
     {
       "glyph": "metronome",
       "title": "Odtwarzanie, metronom i odliczanie",
-      "text": "Spacja odtwarza i wstrzymuje utwór, a obok Odtwórz są przyciski Zatrzymaj i Pętla. Metronom wybija każdą miarę podczas odtwarzania. Przed rozpoczęciem możesz włączyć odliczanie jednego lub dwóch taktów."
+      "text": "Spacja odtwarza i wstrzymuje utwór, a obok Odtwórz są przyciski Zatrzymaj i Pętla. Metronom wybija każdą miarę podczas odtwarzania. Przed rozpoczęciem możesz włączyć odliczanie jednego lub dwóch taktów. **Tempo do ćwiczeń** zwalnia utwór do 50% bez zmiany wysokości dźwięku; utwór i jego eksporty zachowują swoje tempo."
     },
     {
       "glyph": "keyboard",
       "title": "Ekranowa klawiatura fortepianu",
-      "text": "Wyświetl klawiaturę pod partyturą i kliknij klawisz, aby wpisać nutę. Shift z kliknięciem dodaje nutę do akordu."
+      "text": "Wyświetl klawiaturę pod partyturą i kliknij klawisz, aby wpisać nutę. Shift z kliknięciem dodaje nutę do akordu. **Klawiatura MIDI** pobiera nuty z podłączonej klawiatury, a **Nagraj** zapisuje to, co grasz razem z utworem, dociągnięte do siatki; przeglądarka musi obsługiwać urządzenia MIDI."
     },
     {
       "glyph": "library",
@@ -72,19 +72,34 @@
     {
       "glyph": "printer",
       "title": "Drukowanie partytury",
-      "text": "**Partytura w PDF…** układa nuty na stronach A4 lub Letter z tytułem, kompozytorem i numerami stron. Wybierasz, czy drukować ścieżki akompaniamentu."
+      "text": "**Partytura w PDF…** układa nuty na stronach A4 lub Letter z tytułem, kompozytorem i numerami stron. Słowa utworu są drukowane pod nutami. Wybierasz, czy drukować ścieżki akompaniamentu."
     },
     {
       "glyph": "sparkles",
       "title": "AI odczytuje i edytuje partyturę",
       "text": "Asystent AI jest opcjonalny i ukryty, dopóki nie dodasz własnego dostawcy AI lub nie podłączysz agenta. Potem może czytać, zapisywać i sprawdzać partyturę. Każdą zmianę AI można cofnąć w jednym kroku."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Piano roll i krzywe",
+      "text": "**Piano roll** pokazuje te same nuty na siatce czasu: kliknij dwukrotnie, aby wpisać nutę, przeciągnij ją, aby przesunąć, przeciągnij jej koniec, aby zmienić długość. Przycisk **Głośność i panorama w czasie** pod klawiszami otwiera pas, w którym rysujesz obie dla dowolnej ścieżki."
+    },
+    {
+      "glyph": "file-archive",
+      "title": "Stemy do miksowania gdzie indziej",
+      "text": "Plik › Eksportuj › **Stemy** zapisuje po jednym pliku dźwiękowym na ścieżkę, wszystkie tej samej długości, w archiwum ZIP. Pomijają końcowy kompresor i limiter, więc możesz je zmiksować od nowa w innym programie."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Tabulatura gitarowa",
+      "text": "Opcja **Tabulatura** w ustawieniach ścieżki, na karcie **Ścieżki**, umieszcza ją pod pięciolinią dla gitary, gitary basowej, ukulele lub mandoliny. Aplikacja wylicza progi z nut; ustaw tam kapodaster albo wybierz opcję **Struna** dla zaznaczonej nuty na karcie **Oznaczenia**. Tabulatura jest drukowana z partyturą i zachowywana w MusicXML."
     }
   ],
   "sections": [
     {
       "h2": "Otwieranie innych plików nutowych",
       "paragraphs": [
-        "Po otwarciu pliku MusicXML, w tym skompresowanego (`.mxl`), MIDI lub ABC aplikacja przekształca go w partyturę we własnym formacie i w razie potrzeby pokazuje **Raport konwersji** z podziałem na partie i takty. Aplikacja nie dodaje ani nie poprawia nut na własną rękę.",
+        "Po otwarciu pliku MusicXML, w tym skompresowanego (`.mxl`), pliku MuseScore (`.mscz` lub `.mscx`), MIDI lub ABC aplikacja przekształca go w partyturę we własnym formacie i w razie potrzeby pokazuje **Raport konwersji** z podziałem na partie i takty. Aplikacja nie dodaje ani nie poprawia nut na własną rękę.",
         "Zwykły `.xml` ze strony głównej otwiera się w aplikacji Kod i tekst. Aby otworzyć MusicXML zapisany jako `.xml`, użyj Plik › Importuj… w aplikacji Muzyka i nuty."
       ]
     },
@@ -92,7 +107,7 @@
       "h2": "Ograniczenia",
       "paragraphs": [
         "Pliki MP3, WAV i inne pliki dźwiękowe otwierają się w [aplikacji Audio](apps/audio). W aplikacji Muzyka i nuty użyj Dodaj nagranie odniesienia…, aby grać razem z nim, albo Nagraj melodię lub Melodia z pliku audio…, aby zamienić melodię na nuty.",
-        "Słowa utworu są zachowywane i drukowane, lecz instrumenty ich nie śpiewają. Dla pliku MuseScore `.mscz` wyeksportuj MusicXML z MuseScore i otwórz wynik."
+        "Słowa utworu są zachowywane i drukowane, lecz instrumenty ich nie śpiewają. Plik MuseScore musi pochodzić z MuseScore 3 lub 4; starszy otwórz tam i zapisz ponownie. GladOffice nie zapisuje plików MuseScore, więc aby wrócić, wyeksportuj MusicXML."
       ]
     }
   ],

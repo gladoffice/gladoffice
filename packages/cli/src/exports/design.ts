@@ -711,4 +711,5 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'svg_pages_zip',
   'missing_alt',
   'text_in_picture',
+  'video_parts_dropped',
 ] as const

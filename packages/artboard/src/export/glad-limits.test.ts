@@ -115,10 +115,11 @@ describe('an op takes no value the file does not keep', () => {
     setFilm: { vignette: 0.5 },
     addResult: { formula: 'n + 1' },
     editSmartArt: { action: 'add', text: 'x' },
+    zoomPath: { stops: [{ at: 0, until: 500, x: 50, y: 50 }] },
   }
   // these need an app, a library, a file or a document of their own
   const apart =
-    /^(importDesignMd|addPhotos|applyBrand|fixPositions|.*Model3d.*|.*Map.*|highlightCountries|addEquation|setEquation|removeBackground|tts|transcribeCaptions|.*Code|bulkCreate|editMasters|.*Layout|.*FlyThrough.*|arrangeBoards|.*LightField|.*AudioClip|setMediaClip|splitElement|addBlurredBackdrop|setAnimation|reorderAnimation|removeAnimation|.*Section|tableToInfographic|setQrCode|setSizing|ungroupElement)$/
+    /^(importDesignMd|addPhotos|applyBrand|fixPositions|.*Model3d.*|.*Map.*|highlightCountries|addEquation|setEquation|textToOutlines|removeBackground|tts|transcribeCaptions|.*Code|bulkCreate|editMasters|.*Layout|.*FlyThrough.*|arrangeBoards|.*LightField|.*AudioClip|setMediaClip|splitElement|addBlurredBackdrop|setAnimation|reorderAnimation|removeAnimation|.*Section|tableToInfographic|setQrCode|setSizing|ungroupElement)$/
   const ids = (doc: ArtboardDocument) => [
     ...doc.pages[0]!.elements.map((el) => el.id),
     doc.captions?.cues[0]?.id ?? '',
@@ -132,6 +133,8 @@ describe('an op takes no value the file does not keep', () => {
         if (field === 'page') return 0
         if (field === 'id' && text) return /^add/.test(name) ? undefined : id
         if (field === 'ids') return ['text', 'image']
+        // after its `at`, within the scene
+        if (field === 'until') return 500
         if (field === 'comment' && text) return doc.pages[0]!.comments?.[0]?.id
         if (String(node.pattern).includes('a-f')) return '#ff0000'
         return undefined
@@ -245,6 +248,21 @@ describe('a save', () => {
       'pages[0].elements[0].columnGap: 2001 was dropped',
       'pages[0].elements[1].softEdge: 501 was dropped',
     ])
+  })
+
+  it('leaves out an unknown field, names it and writes a file that opens', async () => {
+    const group = { ...box, id: 'g', type: 'group', rotation: 0, opacity: 1 }
+    const elements = [
+      { ...text, fx: 3 },
+      { ...group, children: [{ ...text, id: 'in', hole: 1 }] },
+    ]
+    const pages = [{ ...doc.pages[0]!, elements }]
+    expect(await leftOut({ ...doc, pages } as unknown as ArtboardDocument)).toEqual([
+      'pages[0].elements[0].fx: unknown field was dropped',
+      'pages[0].elements[1].children[0].hole: unknown field was dropped',
+    ])
+    // the open document itself stays as it is
+    expect(elements[0]).toHaveProperty('fx', 3)
   })
 
   it('says nothing of what is only tidied: a style equal to its text, an empty list', async () => {

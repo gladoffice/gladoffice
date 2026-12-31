@@ -65,12 +65,12 @@
     {
       "glyph": "scan-text",
       "title": "Reconnaître le texte (OCR)",
-      "text": "**Image › Reconnaître le texte (OCR)…** lit le texte de la sélection ou de l’image entière dans l’une des 21 langues proposées. L’anglais est toujours reconnu en plus. Copiez le résultat en un clic ou choisissez **Ajouter en tant que calques de texte** pour obtenir un calque modifiable par ligne, superposé à l’original. Votre choix de langue est mémorisé et est aussi présélectionné pour l’OCR dans l’application PDF."
+      "text": "**Image › Reconnaître le texte (OCR)…** lit le texte de la sélection ou de l’image entière dans l’une des 21 langues proposées, l’anglais étant toujours lu en plus. Copiez le résultat en un clic, ou choisissez **Ajouter comme calques de texte** pour obtenir un calque modifiable par ligne, superposé à l’original. **Identifier la police** nomme les polices GladOffice les plus proches pour une ligne, et **Remplacer par du texte modifiable** efface la ligne imprimée et la recompose en texte réel. La langue choisie est mémorisée, et l’OCR de l’application PDF démarre aussi avec elle."
     },
     {
       "glyph": "move",
       "title": "Déplacer et aligner les calques",
-      "text": "Avec l’outil Déplacement, appuyez pour sélectionner le calque le plus haut dont un pixel est visible sous le pointeur, puis faites glisser sans relâcher pour le déplacer. Maintenez Ctrl (⌘ sur Mac) pour déplacer plutôt le calque actif. Si une sélection existe, le glissement déplace les pixels sélectionnés. Un contour discret indique quel calque serait sélectionné d’un clic. Le contenu du calque actif est entouré d’un cadre à poignées : faites glisser un côté ou un coin pour le redimensionner, ou faites glisser juste à l’extérieur d’un coin pour le faire pivoter. Shift limite le déplacement à l’horizontale, à la verticale ou à 45°. Maintenez Alt (Option sur Mac) en faisant glisser pour déplacer une copie. Double-cliquez sur un texte pour le modifier. Les six boutons **Aligner** alignent le calque sur la sélection ou, à défaut, sur la zone de travail."
+      "text": "Avec l’outil Déplacement, appuyez pour sélectionner le calque le plus haut dont un pixel est visible sous le pointeur, puis faites glisser sans relâcher pour le déplacer. Maintenez Ctrl (⌘ sur Mac) pour déplacer plutôt le calque actif\u00a0; si une sélection existe, le glissement déplace les pixels sélectionnés. Un contour discret indique quel calque serait sélectionné d’un clic. Le contenu du calque actif est entouré d’un cadre à poignées\u00a0: faites glisser un côté ou un coin pour le redimensionner, ou juste à l’extérieur d’un coin pour le faire pivoter. Maj limite le déplacement à l’horizontale, à la verticale ou à 45°, Alt-glisser (Option sur Mac) déplace une copie, et un double-clic sur un texte permet de le modifier. Les six boutons **Aligner** alignent le calque sur la sélection ou, à défaut, sur la zone de travail. Ctrl-clic ou Maj-clic dans le panneau Calques sélectionne plusieurs calques pour les déplacer, les aligner ou les répartir ensemble. Les parties sorties de la zone de travail sont conservées, et **Image › Tout faire apparaître** les affiche de nouveau."
     },
     {
       "glyph": "clipboard-paste",
@@ -85,7 +85,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Réglages de couleur et filtres",
-      "text": "Le menu Image propose Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Filtre photo, Mélangeur de couches, Correction sélective, Température et teinte, TSL par couleur, Seuil, Courbe de transfert de dégradé, Inverser les couleurs et Désaturer, avec un aperçu en direct. La plupart de ces réglages peuvent aussi s’appliquer comme calques de réglage modifiables par la suite. Le menu Filtre propose des flous, l’accentuation, le passe-haut, le bruit, la médiane, la pixellisation, le gaufrage et la détection des contours. Dans la barre d’options et les fenêtres de réglage, de filtre et de style de calque, chaque curseur chiffré est aussi un champ numérique qui affiche son unité. Saisissez une valeur ou utilisez le curseur qui apparaît sous le champ tant qu’il est actif."
+      "text": "Le menu Image propose Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Filtre photo, Mélangeur de couches, Correction sélective, Température et teinte, TSL par couleur, Seuil, Courbe de transfert de dégradé, Inverser les couleurs et Désaturer, avec un aperçu en direct. La plupart s’utilisent aussi comme calques de réglage modifiables par la suite. Le menu Filtre ajoute des flous, l’accentuation, le bruit, la pixellisation et des effets comme la fuite de lumière, l’halation, la trame, le glitch, le croquis au crayon et la bande dessinée. **Styles…** propose une vingtaine de préréglages de film et de couleur avec un curseur **Quantité**, et **Enregistrer le style…** conserve un préréglage avec la quantité choisie, sous Mes styles. Dans la barre d’options et les fenêtres de réglage, de filtre et de style de calque, chaque curseur chiffré est un champ numérique qui affiche son unité\u00a0: saisissez une valeur ou utilisez le curseur qui apparaît sous le champ tant qu’il est actif."
     },
     {
       "glyph": "type",
@@ -101,6 +101,16 @@
       "glyph": "images",
       "title": "Bibliothèque d’images",
       "text": "Avec Fichier › Nouveau à partir de la bibliothèque d’images…, vous pouvez rechercher une image par sujet, style ou couleur dans la bibliothèque de GladOffice, ou en parcourir les rubriques avant d’ouvrir l’image choisie dans un nouvel onglet. Le bouton **Bibliothèque d’images** et la commande Image › Insérer depuis la bibliothèque d’images ajoutent une image sur un nouveau calque."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Agrandissez et nettoyez vos photos sur votre appareil",
+      "text": "**Agrandissement et amélioration intelligents…**, dans le menu Image, agrandit une image en gardant des contours nets, et **Débruitage intelligent…**, dans le menu Filtre, retire le bruit d’une photo sombre. Les deux utilisent des modèles exécutés sur votre appareil, téléchargés une fois depuis le site de GladOffice\u00a0: environ 2,4 Mo pour l’agrandissement et 54 Mo pour le débruitage."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Remplissage génératif avec votre propre fournisseur d’IA",
+      "text": "Une fois OpenAI ou Google Gemini connecté, sélectionnez une zone et choisissez **Édition › Remplissage génératif…**, puis décrivez ce qui doit s’y trouver. La description et la partie de l’image autour de la sélection sont envoyées à ce fournisseur, qui vous facture ce service. Le résultat est un nouveau calque\u00a0: l’image en dessous reste intacte."
     }
   ],
   "sections": [
@@ -137,7 +147,7 @@
           "text": "L’AVIF et le WebP sans perte sont écrits avec des encodeurs intégrés dans tous les navigateurs ; le WebP avec perte utilise celui du navigateur."
         },
         {
-          "text": "Le format [PSD](formats/psd) réenregistre tous ces éléments, le texte sous forme de calques de texte Photoshop et les formes sous forme de calques de forme vectoriels, avec une copie aplatie pour les autres logiciels. L’ombre d’un texte n’est enregistrée que dans ses pixels : un texte rouvert ne l’a donc plus comme réglage. Les formats GIF, PNG et WebP peuvent conserver une animation. Les autres formats aplatissent l’image."
+          "text": "Le format [PSD](formats/psd) réenregistre tous ces éléments, le texte sous forme de calques de texte Photoshop et les formes sous forme de calques de forme vectoriels, avec une copie aplatie pour les autres logiciels. L’ombre d’un texte redevient un réglage quand vous rouvrez le fichier ici\u00a0; dans Photoshop, elle fait partie des pixels du texte. Les formats GIF, PNG et WebP peuvent conserver une animation. Les autres formats aplatissent l’image."
         },
         {
           "text": "Le [GIF](formats/gif) conserve la durée de chaque image et le nombre de répétitions d’une animation, avec 16 à 256 couleurs par image et un tramage facultatif. L’enregistrement d’un GIF fixe aplatit ses calques, sauf si vous définissez une durée d’image. Fichier › Exporter les calques en images… enregistre chaque calque d’image en PNG dans un même ZIP."
@@ -179,10 +189,10 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "L’éditeur utilise 8 bits par canal de couleur. Un PNG, TIFF ou PSD 16 bits s’ouvre en 8 bits."
+          "text": "L’éditeur affiche et peint en 8 bits par canal de couleur. Un PNG ou TIFF 16 bits reste enregistré en 16 bits quand vos seules modifications sont des calques de réglage Luminosité/Contraste, Niveaux, Courbes, Inverser les couleurs ou Température et teinte\u00a0; toute autre modification donne du 8 bits, et un avis le signale à l’ouverture du fichier. Un PSD 16 bits s’ouvre en 8 bits."
         },
         {
-          "text": "Un JPEG, PNG, WebP ou PSD modifié conserve les données de l’appareil photo et la localisation, même si vous l’enregistrez dans un autre de ces formats. Pour en faire des copies sans ces données, utilisez Fichier › Conversion par lot…. Les couleurs sont converties en sRGB ; seuls les fichiers PSD et TIFF gardent leur profil colorimétrique. Une image non modifiée s’enregistre comme le fichier d’origine."
+          "text": "Un JPEG, PNG, WebP ou PSD modifié conserve les données de l’appareil photo et la localisation, même si vous l’enregistrez dans un autre de ces formats. Pour en faire des copies sans ces données, utilisez Fichier › Conversion par lot…. Les couleurs sont converties en sRGB\u00a0; seuls les fichiers PSD et TIFF gardent leur profil colorimétrique. Une image non modifiée s’enregistre comme le fichier d’origine."
         },
         {
           "text": "Un AVIF animé s’ouvre sur sa première image."

@@ -1,0 +1,63 @@
+{
+  "title": "Plik MSCZ: otwieranie partytur MuseScore bez MuseScore | GladOffice",
+  "description": "Plik .mscz to partytura zapisana przez MuseScore. Otwórz ją w przeglądarce, odtwarzaj i edytuj nuty oraz konwertuj na MusicXML, MIDI, PDF lub MP3.",
+  "h1": "MSCZ",
+  "name": "Partytura MuseScore",
+  "lead": "MSCZ to format plików programu do nut MuseScore. Zawiera zapisaną partyturę z układem, skompresowaną w jednym pliku.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.mscz`; nieskompresowana partytura w środku to `.mscx`"
+    },
+    {
+      "label": "Twórca",
+      "value": "MuseScore"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Archiwum ZIP z partyturą w XML"
+    },
+    {
+      "label": "GladOffice odczytuje",
+      "value": "Pliki MuseScore 3 i 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co jest w środku",
+      "paragraphs": [
+        "Archiwum zawiera partyturę jako plik `.mscx` w XML, ze stylem strony, a często także mały obraz podglądu. Partytura wymienia partie, pięciolinie i takty, a dla każdego taktu nuty każdego głosu."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice go odczytuje",
+      "list": [
+        {
+          "text": "Przenoszone są nuty, głosy, grupy niemiarowe, łuki przedłużające, łuki, przednutki, ozdobniki, dynamika, oznaczenia pedału i przeniesienia oktawowego, oznaczenia tempa, symbole akordów, słowa, repetycje, volty i skoki."
+        },
+        {
+          "text": "Układ strony nie jest przenoszony: aplikacja układa partyturę od nowa. Linie glissanda i teksty w ramkach, inne niż tytuł i autorzy, są pomijane i wymienione w **Raporcie konwersji**."
+        },
+        {
+          "text": "To, co ukryte na stronie, jest pomijane, ale ukryte tempo i dynamika nadal brzmią."
+        },
+        {
+          "text": "Plik starszy niż MuseScore 3 jest odrzucany. Otwórz go w nowszym MuseScore i zapisz ponownie."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Otwiera partyturę jako nowy utwór, który można odtwarzać i edytować, oraz eksportuje MusicXML, MIDI, ABC, dźwięk lub partyturę PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę zapisać partyturę jako MSCZ?",
+      "a": "Nie. GladOffice tylko odczytuje pliki MuseScore. Wyeksportuj MusicXML i otwórz go w MuseScore."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

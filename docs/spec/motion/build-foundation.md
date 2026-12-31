@@ -211,7 +211,9 @@ rendering, the browser's own animations alike.
      or 1 is at rest there (as CSS reads `from`/`to`); give both ends of a clip. The
      easing applies to each segment unless `curve` (the whole run, motion paths);
    - or `sample(p, ctx)` for procedural motion: `p` is already eased; pure (`ctx.seed`,
-     `random.ts`, never the clock or `Math.random`); the browser plays it sampled at 60 fps;
+     `random.ts`, never the clock or `Math.random`); the browser plays it sampled at 60 fps,
+     the last keyframe at exactly 1 (acceptance:
+     `sampled keyframes end at exactly 1 for every length, so an exit does not come back`);
    - `easing`: an id of 1.4, a CSS easing, or a function of the element (typewriter's
      steps per character);
    - `holds` if its end state stays; `reduced` (`fade`, `final`, `none`); `pptx` (a preset

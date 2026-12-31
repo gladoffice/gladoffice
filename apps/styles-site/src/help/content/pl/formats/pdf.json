@@ -58,7 +58,10 @@
           "text": "**Szyfrowanie.** PDF chroniony hasłem pyta o nie przy otwieraniu i zachowuje przy zapisie. Zabezpieczenia › Hasło dodaje szyfrowanie AES-256 z uprawnieniami, a Usuń zabezpieczenia je usuwa."
         },
         {
-          "text": "**Metadane.** Tytuł, autor i inne właściwości dokumentu. Zabezpieczenia › Usuń metadane czyści je przed udostępnieniem pliku."
+          "text": "**Metadane.** Tytuł, autor i inne właściwości dokumentu. Zabezpieczenia › Usuń metadane czyści je przed udostępnieniem pliku, a Zabezpieczenia › Usuń ukryte dane wymienia komentarze, załączniki, dane formularzy i skrypty i zapisuje plik od nowa bez nich."
+        },
+        {
+          "text": "**Znaczniki dla czytników ekranu.** Oznakowany PDF informuje, co jest nagłówkiem, listą lub tabelą i w jakiej kolejności to czytać. Aplikacja PDF pokazuje w oknie Właściwości dokumentu, czego brakuje; możesz tam też wpisać tekst alternatywny obrazów i ustawić kolejność tabulacji. Nie dodaje znaczników do pliku, który ich nie ma."
         }
       ]
     },

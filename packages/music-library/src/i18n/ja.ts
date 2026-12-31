@@ -303,6 +303,8 @@ export default {
   instrument_sub808: '808サブベース',
   instrument_fmBass: 'FMベース',
   instrument_choir: 'クワイア',
+  instrument_singer: 'ロボットボーカル',
+  instrument_singerHigh: 'ロボットボーカル（高音）',
   instrument_timpani: 'ティンパニ',
   instrument_steelpan: 'スティールパン',
   instrument_piano: 'グランドピアノ',

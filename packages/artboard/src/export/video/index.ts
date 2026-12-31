@@ -132,10 +132,10 @@ async function audioJob(
   loudness: number | null,
   signal?: AbortSignal,
 ): Promise<{ job: AudioJob | null; skipped: string[] }> {
-  const { renderSfx } = await import('@gladoffice/music-core/sfx')
+  const { sfxSamples } = await import('@gladoffice/music-core/sfx')
   const { sources, skipped } = await readSources(sounds, {
     decode: decodeAudio,
-    sfx: (id, rate) => renderSfx(id, rate),
+    sfx: sfxSamples,
     synth: async (s, rate) =>
       (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),
     // a clip whose sound track the browser cannot decode is named in the notice

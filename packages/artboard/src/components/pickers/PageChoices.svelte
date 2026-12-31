@@ -28,7 +28,8 @@
 <div class="choices">
   <p class="head">{head}</p>
   <div class="grid">
-    {#each choices as { page, width, height, name, caption, data }, i (page.id)}
+    <!-- not by the page's id: suggested layouts are all the one page -->
+    {#each choices as { page, width, height, name, caption, data }, i (i)}
       <button type="button" class="page" title={name} {...data} onclick={() => onPick(i)}>
         <PageThumbnail {page} {width} {height} targetWidth={THUMB} defer />
         {#if caption}<span class="name">{name}</span>{/if}

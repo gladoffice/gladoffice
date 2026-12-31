@@ -1,0 +1,54 @@
+{
+  "title": "Chuyển MSCZ sang MusicXML không cần MuseScore | GladOffice",
+  "description": "Chuyển bản nhạc MuseScore .mscz thành MusicXML mà Sibelius, Finale và Dorico mở được. Miễn phí, trong trình duyệt, không tải lên. Xem gì được giữ, gì bị mất.",
+  "h1": "Chuyển MSCZ sang MusicXML",
+  "lead": "Chuyển bản nhạc MuseScore thành MusicXML, định dạng mà các chương trình ký âm khác đọc được, không cần cài MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao nên chuyển MSCZ sang MusicXML",
+    "text": "Chỉ MuseScore và vài chương trình khác mở được tệp `.mscz`. MusicXML là cách thông thường để đưa bản nhạc cho người dùng chương trình ký âm khác."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp MuseScore",
+      "text": "Nhấn **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.mscz`. **Báo cáo chuyển đổi** liệt kê những gì ứng dụng không tiếp nhận được."
+    },
+    {
+      "title": "Xem lại bản nhạc",
+      "text": "Phát thử và sửa nốt ở chỗ cần thiết."
+    },
+    {
+      "title": "Xuất MusicXML",
+      "text": "Chọn Tệp › Xuất › MusicXML…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nốt, dấu lặng, bè, chùm nốt, dấu nối, nốt hoa mỹ, khóa nhạc, hóa biểu và số chỉ nhịp."
+    },
+    {
+      "text": "Dấu luyến, sắc thái, dấu to dần và nhỏ dần, ký hiệu trang trí, dấu pedal và dấu quãng tám, ký hiệu nhịp độ và ký hiệu hợp âm."
+    },
+    {
+      "text": "Lời bài hát, dấu nhắc lại, ô kết và dấu nhảy, tiêu đề và tác giả."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bố trí trang, chỗ ngắt dòng và văn bản trong khung không được chuyển sang; chương trình mở MusicXML sẽ tự dàn bản nhạc."
+    },
+    {
+      "text": "Đường glissando và dấu nối “let ring” bị bỏ."
+    },
+    {
+      "text": "Nốt và ký hiệu bị ẩn trên trang bị bỏ, trừ nhịp độ hoặc sắc thái bị ẩn."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tệp của tôi từ MuseScore 2. Sao không mở được?",
+      "a": "GladOffice đọc tệp của MuseScore 3 trở lên. Hãy mở tệp cũ trong MuseScore mới hơn rồi lưu lại."
+    }
+  ],
+  "related": ["convert/mscz-to-pdf", "formats/mscz", "formats/musicxml", "apps/music"]
+}

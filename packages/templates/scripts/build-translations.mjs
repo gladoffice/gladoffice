@@ -17,7 +17,7 @@ import {
   isSimplifiedChinese,
   isTraditionalChinese,
   shardOf,
-  textElements,
+  translationElements,
   zhTwFromTemplate,
   zhTwFromZh,
 } from './translations-core.mjs'
@@ -109,8 +109,12 @@ export async function chineseScriptProblems(template, families = readFamilies())
       problems.push(
         'text is Traditional Chinese: write it in Simplified Chinese (tools/zh-simplify.mjs)',
       )
-    for (const { key, el } of textElements(template))
-      if (HAN.test(el.text) && !families[el.fontFamily]?.subsets.includes('chinese-simplified'))
+    for (const { key, el, field } of translationElements(template))
+      if (
+        field === 'text' &&
+        HAN.test(el.text) &&
+        !families[el.fontFamily]?.subsets.includes('chinese-simplified')
+      )
         problems.push(`${key}: ${el.fontFamily} has no Simplified Chinese glyphs`)
   }
   const zh = template.i18n?.zh

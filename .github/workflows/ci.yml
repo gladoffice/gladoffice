@@ -290,6 +290,9 @@ jobs:
       # every workspace and the tools (typecheck:all lists cutout too): TypeScript 7 for the plain
       # tsc checks, TypeScript 6 for svelte-check and the two .mjs tool checks
       - name: Typecheck
+        # the web app's svelte-check needs more than Node's default heap of 4 GB
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
         run: bun run typecheck:all
 
   # the CLI's native addon on Linux x64, built and run against the WASM paths by the CLI's

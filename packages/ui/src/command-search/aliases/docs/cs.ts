@@ -39,6 +39,7 @@ export default {
   'home.shading': 'pozadí odstavce, stínování odstavce, podbarvit odstavec',
   'home.borders': 'ohraničit odstavec, rámeček kolem odstavce, linky odstavce',
   'home.styles-pane': 'seznam stylů, panel stylů, styly nadpisů, použít styl',
+  'home.dictate': 'hlasové psaní, řeč na text, mikrofon',
   'home.find': 'najít text, hledat slovo, prohledat dokument',
   'home.replace': 'hledat a nahradit, najít a nahradit, zaměnit text',
   'home.select-all': 'vybrat vše, označit vše, vybrat celý dokument',

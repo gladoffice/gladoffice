@@ -22,6 +22,7 @@ import { normalizeText } from '../text/runs'
 import { forEachDocumentElement } from '../utils/pages'
 import { GLADOFFICE_MIME } from './formats'
 import { documentObject, parseGladModel } from './gladoffice-file'
+import { dropStrays } from './glad-strict'
 import { assemblePackage, nestApp, newNotes, packageJson, type GladReadNotes } from './glad-files'
 import {
   gladDocumentForWorker,
@@ -130,7 +131,8 @@ async function pack(url: string): Promise<{ base64: string; packed: PackedMedia 
 
 /**
  * The document's JSON as the reader keeps it, so that a file opens as it was written: `notes`
- * learns what the reader would reset. A document it would refuse is written as it is, with the
+ * learns what the reader would reset, and each unknown field, which is left out (the reader
+ * refuses a file with one). A document it would still refuse is written as it is, with the
  * refusal in `notes`: a save never fails with the person's work only in the editor
  * (docs/spec/editors/design.md, Resets are named). A library picture's address, `asset:<file>`,
  * passes as a picture and stays: the command line finds the file when it opens the design
@@ -148,7 +150,7 @@ function readableObject(doc: ArtboardDocument, notes = newNotes()): Record<strin
     })
     for (const page of copy.pages) for (const c of page.comments ?? []) delete c.readOnly
     const object = documentObject(copy)
-    const resets: string[] = []
+    const resets = dropStrays(object).map((path) => `${path}: unknown field was dropped`)
     const picture = 'data:image/png;base64,'
     const checked = mapStrings(copyOf(object as never), (text) =>
       text.startsWith('asset:') ? picture + text : text,

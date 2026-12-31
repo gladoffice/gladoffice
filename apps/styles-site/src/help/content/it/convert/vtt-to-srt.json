@@ -3,7 +3,7 @@
   "description": "Trasforma sottotitoli WebVTT .vtt in SubRip .srt per editor video, lettori e TV. Gratis, nel browser, senza caricamenti. Cosa viene omesso e perché.",
   "h1": "Converti VTT in SRT",
   "lead": "Trasforma sottotitoli WebVTT, ad esempio da un video web o una registrazione, in SRT leggibile da editor video, lettori e TV. I segmenti mantengono tempi e testo.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Perché convertire VTT in SRT",
     "text": "WebVTT è il formato di sottotitoli del web, ma molti editor video, lettori desktop, TV e moduli di caricamento richiedono SubRip `.srt`. SRT è il più semplice dei due ed è letto quasi ovunque."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Apri il file VTT",
-      "text": "Premi **Apri Codice e testo** su questa pagina, poi scegli File › Apri… e seleziona il file `.vtt` oppure trascinalo nella finestra."
+      "text": "Premi **Apri Sottotitoli** su questa pagina, poi scegli File › Apri… e seleziona il file `.vtt` oppure trascinalo nella finestra."
     },
     {
       "title": "Salva come SRT",
-      "text": "Scegli File › Salva con nome…, poi **Sottotitoli SubRip (.srt)** nell'elenco Tipo di file."
+      "text": "Scegli File › Salva con nome…, poi **Sottotitoli SubRip (.srt)**. Se il nuovo formato non può contenere qualcosa, l’app lo dice prima."
     },
     {
       "title": "Scegli dove salvare",
@@ -53,7 +53,7 @@
       "text": "L'intestazione `WEBVTT` e i blocchi `NOTE`, `STYLE` e `REGION` vengono rimossi."
     },
     {
-      "text": "Le righe terminano con LF. Se un vecchio lettore richiede CRLF di Windows, apri il nuovo file e scegli CRLF nel selettore di fine riga nella barra di stato."
+      "text": "Le righe terminano con LF. Se un vecchio lettore richiede CRLF di Windows, apri il nuovo file in Codice e testo e scegli CRLF nella barra di stato."
     }
   ],
   "sections": [
@@ -70,6 +70,6 @@
     "formats/srt",
     "formats/webm",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

@@ -25,6 +25,8 @@ export const en = {
   retry: 'Retry',
   missing: 'Speech is not available in this build.',
   download: 'Speech needs a one-time download of {size}.',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'Downloading… {percent}%',
   generating: 'Generating speech…',
   downloadFailed: 'The download failed. Check the connection and try again.',

@@ -13,8 +13,9 @@ import { readOrt, runtimeBytes } from '@gladoffice/heavy-files/ort'
 import type { SpeechAvailability, SpeechChunk, SpeechEngine, SpeechResult } from './api'
 import { G2P_FILES } from './g2p/load'
 import { MODEL_FILE, voiceFile } from './model'
-import { SPEECH_CACHE, type TtsReply, type TtsRequest } from './protocol'
-import { VOICES } from './voices'
+import { SPEECH_CACHE } from './cache'
+import type { TtsReply, TtsRequest } from './protocol'
+import { ROBOT, VOICES } from './voices'
 
 const url = (path: string) => new URL(path, document.baseURI).href
 /** the speech folder's absolute URL, '' when this build ships none */
@@ -54,7 +55,7 @@ async function* ask(
 ): AsyncGenerator<Answer> {
   const { signal, onDownload, onSpoken } = options
   if (signal?.aborted) throw abortError()
-  if (!folder()) throw new Error('Speech is not available in this build')
+  if (!folder() && request.voice !== ROBOT) throw new Error('Speech is not available in this build')
   const id = ++next
   const replies: TtsReply[] = []
   let wake: (() => void) | null = null
@@ -152,6 +153,7 @@ export const speech: SpeechEngine = {
   },
   speak,
   speakAll,
+  prepareRobot: () => start().postMessage({ type: 'prepare' } satisfies TtsRequest),
   storedBytes,
   async removeStored() {
     await globalThis.caches?.delete(SPEECH_CACHE)

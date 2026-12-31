@@ -25,6 +25,8 @@ export default {
   retry: 'Riprova',
   missing: 'La voce sintetica non è disponibile in questa versione.',
   download: 'La voce sintetica richiede un download una tantum di {size}.',
+  robotVoice: 'Voce robotica',
+  robotNoDownload: 'La voce robotica non richiede alcun download.',
   downloading: 'Download in corso… {percent}%',
   generating: 'Generazione della voce sintetica…',
   downloadFailed: 'Download non riuscito. Controlla la connessione e riprova.',

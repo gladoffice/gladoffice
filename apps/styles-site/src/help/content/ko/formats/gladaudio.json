@@ -1,0 +1,47 @@
+{
+  "title": "GLADAUDIO 파일: GladOffice 사운드 프로젝트 형식 | GladOffice",
+  "description": ".gladaudio 파일은 트랙, 클립, 레이블, 원본 녹음이 담긴 사운드 프로젝트입니다. 내용을 확인하고 브라우저에서 열어 믹스를 WAV나 MP3로 저장하세요.",
+  "h1": "GLADAUDIO",
+  "name": "GladOffice 오디오 프로젝트",
+  "lead": "GLADAUDIO는 작업을 이어 갈 수 있도록 사운드 프로젝트를 보관합니다. 트랙, 트랙 위의 클립, 레이블, 클립이 재생하는 모든 소리가 담깁니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.gladaudio`(ZIP 파일 또는 같은 파일이 든 폴더)"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "개발자",
+      "value": "GladOffice"
+    },
+    {
+      "label": "파일 종류",
+      "value": "프로젝트를 담은 JSON 파일 하나와 소리가 든 `media` 폴더"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "파일에 들어 있는 내용",
+      "paragraphs": [
+        "클립은 소리의 한 조각입니다. 어느 파일의 어디부터 얼마나 긴지, 타임라인 어디에 있는지를 나타냅니다. 자르기, 옮기기, 페이드는 이 숫자만 바꾸므로 녹음은 다시 인코딩되지 않고 가져온 파일 그대로 남습니다.",
+        "프로젝트는 `.gladmusic` 노래와 `.gladsound` 합성음(열 때 렌더링), 트랙의 볼륨과 팬 곡선도 담을 수 있습니다."
+      ]
+    },
+    {
+      "h2": "공유하기 전에 알아둘 점",
+      "paragraphs": [
+        "프로젝트에는 잘라낸 부분을 포함해 각 소리의 전체가 들어 있습니다. 들리는 부분만 넘기려면 믹스를 WAV, FLAC, MP3, M4A 또는 Ogg Opus로 저장하세요."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "프로젝트를 파일이나 폴더로 열고 저장하며, 믹스를 일반적인 소리 형식으로 씁니다."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

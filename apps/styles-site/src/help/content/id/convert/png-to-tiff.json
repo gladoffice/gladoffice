@@ -31,7 +31,7 @@
       "text": "Jika **Kompresi** dibiarkan pada Tidak ada, TIFF memerlukan 4 bita per piksel, sehingga gambar 3000 × 2000 menjadi sekitar 24 MB. LZW dan Deflate memperkecil berkas tanpa kehilangan data."
     },
     {
-      "text": "Berkas ditulis dengan 8 bit per kanal; PNG 16-bit diturunkan ke 8."
+      "text": "PNG 16-bit menghasilkan TIFF 16-bit jika Anda tidak mengubah apa pun, atau hanya menambahkan lapisan penyesuaian seperti Level atau Kurva. Setelah edit lain, dalam Konversi massal, dan dari sebagian berkas, seperti PNG interlace atau yang memakai profil warna selain sRGB, TIFF-nya memakai 8 bit per kanal."
     },
     {
       "text": "Lapisan diratakan menjadi satu gambar. Pakai PSD untuk mempertahankannya."

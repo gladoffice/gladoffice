@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs'
 import type { Editor } from '@tiptap/core'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { t } from '@gladoffice/docs-core/i18n/locale'
 import {
   buildBlankDocx,
   parseChartPartXml,
@@ -447,6 +446,8 @@ it("only a kept recovery copy is written without a cell's control", async () => 
   state.doc = { parsed }
   state.sections = []
   const { buildDocBytes } = await import('../src/renderer/doc-bytes')
+  // the strings of the modules loaded anew
+  const { t } = await import('@gladoffice/docs-core/i18n/locale')
   // as Translate in place and mail merge build theirs
   await expect(buildDocBytes(ctx, { recovery: true })).rejects.toThrow(t('appDocsCellControlMoved'))
   const bytes = await buildDocBytes(ctx, { recovery: true, dropControls: true })

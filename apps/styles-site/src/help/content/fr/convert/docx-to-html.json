@@ -37,6 +37,9 @@
     },
     {
       "text": "La langue du texte dans `<html lang>` et le sens de droite à gauche pour l’arabe ou l’hébreu."
+    },
+    {
+      "text": "Les notes de bas de page et de fin sous forme de liste après le texte, avec des liens dans les deux sens."
     }
   ],
   "changes": [
@@ -44,7 +47,7 @@
       "text": "La page forme une longue colonne sans sauts de page ; les en-têtes et pieds de page sont omis."
     },
     {
-      "text": "Les suppressions suivies sont omises et les commentaires ne sont pas affichés."
+      "text": "Les modifications suivies sont écrites comme si vous les aviez acceptées. Les commentaires et le texte masqué sont omis."
     },
     {
       "text": "Les polices intégrées alourdissent le fichier par rapport au seul texte."

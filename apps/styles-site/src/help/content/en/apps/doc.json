@@ -86,14 +86,16 @@
     {
       "glyph": "table",
       "title": "Tables, pictures, shapes and equations",
-      "text": "The **Insert** tab adds tables, pictures, charts, SmartArt diagrams, mind maps, flowcharts, shapes, WordArt, text boxes, drop caps, cover pages, symbols, links, bookmarks and cross-references, and drawings or icons from the **SVG assets** library. Equations are typed in LaTeX and drawn with Cambria Math when your device has it, otherwise with STIX Two Math, a math font GladOffice serves itself.",
+      "text": "The **Insert** tab adds tables, pictures, charts, SmartArt diagrams, mind maps, flowcharts, shapes, WordArt, text boxes, drop caps, cover pages, symbols, links, bookmarks and cross-references, and drawings or icons from the **SVG assets** library. Equations are typed in LaTeX and drawn with Cambria Math when your device has it, otherwise with STIX Two Math, a math font GladOffice serves itself. The **Outline…** of a mind map or flowchart accepts Mermaid text, and **Copy as Mermaid** there gives you the diagram in that form.",
       "src": [
         "packages/docs-core/src/i18n/ribbon/en.ts ribbonGroupTables, ribbonGroupIllustrations, ribbonCoverPage, ribbonWordArt, ribbonDropCap, ribbonCrossRef, ribbonSvgAssets",
         "apps/docs/src/web-svelte/Insert.svelte svgAssets",
         "packages/docs-core/src/i18n/app/en.ts appInsertNewEquation",
         "docs/spec/fonts.md › The math font",
         "docs/spec/smartart.md",
-        "packages/docs-core/src/i18n/ribbon/en.ts ribbonSmartArtMindMap, ribbonSmartArtFlowchart"
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonSmartArtMindMap, ribbonSmartArtFlowchart",
+        "docs/spec/diagrams.md › Mermaid text",
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonSmartArtOutline, ribbonSmartArtMermaidCopy"
       ]
     },
     {

@@ -25,6 +25,8 @@ export default {
   retry: 'Cuba lagi',
   missing: 'Pertuturan tidak tersedia dalam versi ini.',
   download: 'Pertuturan memerlukan muat turun sekali sahaja sebanyak {size}.',
+  robotVoice: 'Suara robot',
+  robotNoDownload: 'Suara robot tidak memerlukan muat turun.',
   downloading: 'Memuat turun… {percent}%',
   generating: 'Menjana pertuturan…',
   downloadFailed: 'Muat turun gagal. Semak sambungan dan cuba lagi.',

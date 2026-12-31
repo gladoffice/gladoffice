@@ -17,6 +17,9 @@
         },
         {
           "text": "Danh sách phông chữ hiển thị các phông thông dụng của thiết bị mà không hỏi quyền. Trong Chrome và Edge, nút **Hiện tất cả phông chữ trên thiết bị này** trong danh sách xin quyền một lần để truy cập tất cả phông đã cài."
+        },
+        {
+          "text": "Khi bạn xuất tệp như vậy thành PDF, ảnh hoặc trang web, GladOffice nêu tên các phông sẽ thay thế và hỏi trước khi tiếp tục. Ứng dụng chỉ hỏi một lần cho mỗi tài liệu đang mở. Tệp Word, Excel và PowerPoint giữ tên phông, nên khi lưu chúng không hỏi gì."
         }
       ]
     },

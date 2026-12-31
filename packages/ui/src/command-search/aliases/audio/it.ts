@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': 'silenzia selezione, inserisci silenzio, azzera audio selezionato',
   'toolbar.addLabel': 'aggiungi marcatore, punto di riferimento, contrassegna intervallo, cue',
   'toolbar.exportLabels': 'esporta marcatori, esporta etichette, cue sheet',
+  'edit.transcribe': 'da voce a testo, trascrizione, sottotitoli',
   'insert.speech':
     'sintesi vocale, testo in voce, text to speech, TTS, leggi ad alta voce, narrazione',
   'toolbar.record': 'registra, registrazione vocale, microfono, cattura audio',

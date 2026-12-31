@@ -1,0 +1,47 @@
+{
+  "title": "Arquivo GLADAUDIO: o projeto de som do GladOffice | GladOffice",
+  "description": "Um .gladaudio é um projeto de som com faixas, clipes, marcadores e gravações originais. Veja o que há dentro, abra no navegador e salve a mixagem em WAV ou MP3.",
+  "h1": "GLADAUDIO",
+  "name": "Projeto de áudio do GladOffice",
+  "lead": "O GLADAUDIO guarda um projeto de som para você continuar trabalhando nele: as faixas, os clipes, os marcadores e todos os sons que os clipes tocam.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.gladaudio`, um arquivo ZIP ou uma pasta com os mesmos arquivos"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "Criado por",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Um arquivo JSON com o projeto e uma pasta `media` com os sons"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que há dentro",
+      "paragraphs": [
+        "Um clipe é um pedaço de um som: qual arquivo, a partir de onde, com que duração e onde fica na linha do tempo. Cortar, mover e esmaecer alteram esses números, então uma gravação nunca é codificada de novo e continua sendo o arquivo que você importou.",
+        "Um projeto também pode conter músicas `.gladmusic` e sons sintetizados `.gladsound`, renderizados quando ele é aberto, além de curvas de volume e pan de uma faixa."
+      ]
+    },
+    {
+      "h2": "O que saber antes de compartilhar",
+      "paragraphs": [
+        "O projeto contém cada um dos sons por inteiro, inclusive as partes que você cortou. Para entregar somente o que se ouve, salve a mixagem em WAV, FLAC, MP3, M4A ou Ogg Opus."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Abre e salva o projeto como arquivo ou pasta e grava a mixagem nos formatos de som usuais."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

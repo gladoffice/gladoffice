@@ -16,7 +16,7 @@ interface Point {
   y: number
 }
 
-export interface ShareHost<S extends ShareSource> {
+interface ShareHost<S extends ShareSource> {
   sources(): Promise<S[]>
   /** the person's choice; null when they close the menu */
   choose(sources: S[]): Promise<S | null>
