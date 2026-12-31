@@ -597,6 +597,80 @@ describe('keeping content', () => {
     expect(tight.scale).toBeLessThan(1)
   })
 
+  it('more items than a staggered grid has stand beside or under its own, never over them', () => {
+    const grids: [string, [number, number, number, number][]][] = [
+      [
+        'a row stepping up and down',
+        [
+          [0, 0, 373, 470],
+          [413, 40, 373, 470],
+          [826, 0, 373, 470],
+        ],
+      ],
+      [
+        'a row whose last is wider',
+        [
+          [0, 0, 378, 288],
+          [418, 50, 378, 288],
+          [836, 0, 444, 288],
+        ],
+      ],
+      [
+        'a stair',
+        [
+          [0, 0, 411, 240],
+          [435, 22, 411, 240],
+          [869, 44, 411, 240],
+        ],
+      ],
+      [
+        'rows moved sideways',
+        [
+          [0, 0, 900, 99],
+          [150, 170, 900, 99],
+          [0, 340, 900, 99],
+        ],
+      ],
+      [
+        'a last row with room',
+        [
+          [0, 0, 400, 200],
+          [440, 30, 400, 200],
+          [0, 260, 400, 200],
+        ],
+      ],
+      [
+        'a pyramid',
+        [
+          [300, 0, 200, 80],
+          [100, 110, 200, 80],
+          [400, 110, 200, 80],
+        ],
+      ],
+    ]
+    for (const [name, boxes] of grids)
+      for (const n of [4, 5, 7]) {
+        const items = boxes.map(([x, y, width, height]) => ({ x, y, width, height }))
+        const { places, scale } = gridPlaces(items, n, { width: 1300, height: 700 })
+        const made = places.map((p, i) => {
+          const { width, height } = items[i] ?? items[0]!
+          return { ...p, right: p.x + width * scale, bottom: p.y + height * scale }
+        })
+        made.forEach((a, i) => {
+          expect(a.right, name).toBeLessThanOrEqual(1300.01)
+          expect(a.bottom, name).toBeLessThanOrEqual(700.01)
+          for (const b of made.slice(i + 1))
+            expect(
+              a.right <= b.x + 0.01 ||
+                b.right <= a.x + 0.01 ||
+                a.bottom <= b.y + 0.01 ||
+                b.bottom <= a.y + 0.01,
+              `${name}, ${n} items`,
+            ).toBe(true)
+        })
+      }
+  })
+
   it('text that does not fit shrinks', () => {
     // under twice what the slot holds: a longer one goes to the page after it, at its size
     const long = Array.from({ length: 20 }, (_, i) => `Point number ${i} of the plan`).join('\n')

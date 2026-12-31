@@ -177,10 +177,35 @@ const PIECES = new RegExp(`[${CJK}]|[^\\s${CJK}]+\\s*|\\s+`, 'g')
 const CJK_CHAR = new RegExp(`[${CJK}]`)
 const ARABIC = /[\u0600-\u06ff]/
 
+/** the families whose figures are far wider than the estimate, em: a large figure would break */
+export const WIDE_FIGURES: Record<string, number> = {
+  'Press Start 2P': 1,
+  Michroma: 0.96,
+  'Dela Gothic One': 0.84,
+  'Rammetto One': 0.84,
+  Chango: 0.81,
+  'Rock Salt': 0.8,
+  Syncopate: 0.79,
+  Orbitron: 0.76,
+  'Yuji Mai': 0.76,
+  'BIZ UDPGothic': 0.75,
+  'Martian Mono': 0.7,
+  'Mochiy Pop One': 0.74,
+  Audiowide: 0.72,
+  'Bowlby One SC': 0.72,
+  'Hachi Maru Pop': 0.72,
+  'Black Ops One': 0.7,
+  Sofia: 0.7,
+}
+
 function estimatedAdvance(r: FontRun): (ch: string) => number {
   const size = Number(/([\d.]+)px/.exec(r.font)?.[1] ?? 16)
   const other = (0.6 * fontWidth(r.font)) / 100
-  return (ch) => (CJK_CHAR.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : other) * size + r.letterSpacing
+  const family = /px ['"]?([^'",]+)/.exec(r.font)?.[1] ?? ''
+  const figure = Math.max(other, WIDE_FIGURES[family] ?? 0)
+  return (ch) =>
+    (CJK_CHAR.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : /\d/.test(ch) ? figure : other) * size +
+    r.letterSpacing
 }
 
 /**

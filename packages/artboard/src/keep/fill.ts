@@ -487,16 +487,11 @@ function fillObject(slot: Slot, obj: CanvasElement): CanvasElement {
 
 // ───────────────────────────── collections
 
-const distinct = (vs: number[]) =>
-  vs
-    .slice()
-    .sort((a, b) => a - b)
-    .filter((v, i, all) => i === 0 || v - all[i - 1]! > 4)
-
 /**
  * Where n items go in the template's grid (group coordinates) and the scale they take:
  * the template's own places first, then the grid continued, in one row when the
  * template is a row that the page has room to continue, scaled down to stay on the page.
+ * Items less than half their height apart stand in one row, as many rows are staggered.
  */
 export function gridPlaces(
   items: Box[],
@@ -505,26 +500,41 @@ export function gridPlaces(
 ): { places: { x: number; y: number }[]; scale: number } {
   if (n <= items.length)
     return { places: items.slice(0, n).map(({ x, y }) => ({ x, y })), scale: 1 }
-  const xs = distinct(items.map((b) => b.x))
-  const ys = distinct(items.map((b) => b.y))
   const { width: w, height: h } = items[0]!
-  const px = xs.length > 1 ? xs[1]! - xs[0]! : w * 1.1
-  const py = ys.length > 1 ? ys[1]! - ys[0]! : h + (px - w)
-  const layout = (cols: number) => {
-    const rows = Math.ceil(n / cols)
-    const width = xs[0]! + (cols - 1) * px + w
-    const height = ys[0]! + (rows - 1) * py + h
-    const scale = Math.min(1, room.width / width, room.height / height)
-    return { cols, scale }
+  const tops = items
+    .map((b) => b.y)
+    .sort((p, q) => p - q)
+    .filter((y, i, all) => i === 0 || y - all[i - 1]! > h / 2)
+  const first = items.filter((b) => b.y - tops[0]! <= h / 2).sort((p, q) => p.x - q.x)
+  const cols = first.length
+  const right = Math.max(...first.map((b) => b.x + b.width))
+  const gap = cols > 1 ? Math.max(0, first[1]!.x - first[0]!.x - first[0]!.width) : w * 0.1
+  const tall = Math.max(...first.map((b) => b.y + b.height)) - tops[0]!
+  const between = tops.length > 1 ? Math.max(0, tops[1]! - tops[0]! - tall) : gap
+  const under = Math.max(...items.map((b) => b.y + b.height)) + between
+  // the last row of a regular grid is filled first
+  const cells = cols * tops.length
+  const regular = items.every((b, i) => Math.abs(b.x - first[i % cols]!.x) < w / 4)
+  const from = regular && items.length > cells - cols ? Math.min(items.length, cells) : cells
+  const layout = (place: (k: number) => { x: number; y: number }) => {
+    const places = Array.from({ length: n }, (_, i) => items[i] ?? place(i - items.length))
+    const size = (i: number) => items[i] ?? items[0]!
+    const width = Math.max(...places.map((p, i) => p.x + size(i).width))
+    const height = Math.max(...places.map((p, i) => p.y + size(i).height))
+    return { places, scale: Math.min(1, room.width / width, room.height / height) }
   }
-  const grid = layout(Math.max(1, xs.length))
-  const row = ys.length === 1 ? layout(n) : grid
-  const { cols, scale } = row.scale >= grid.scale ? row : grid
-  const places = Array.from({ length: n }, (_, i) => ({
-    x: (xs[0]! + (i % cols) * px) * scale,
-    y: (ys[0]! + Math.floor(i / cols) * py) * scale,
-  }))
-  return { places, scale }
+  const grid = layout((k) => {
+    const row = Math.floor((from + k) / cols)
+    const { x, y } = first[(from + k) % cols]!
+    const top = tops[row] ?? under + (row - tops.length) * (tall + between)
+    return { x, y: y - tops[0]! + top }
+  })
+  const row =
+    tops.length === 1
+      ? layout((k) => ({ x: right + gap + k * (w + gap), y: first[(cols + k) % cols]!.y }))
+      : grid
+  const { places, scale } = row.scale >= grid.scale ? row : grid
+  return { places: places.map(({ x, y }) => ({ x: x * scale, y: y * scale })), scale }
 }
 
 function fillCollection(slot: Slot, item: ContentCollection, ctx: Context) {

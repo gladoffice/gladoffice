@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { CanvasElement, Page, TextElement } from '../types'
 import { createImage, createShape, createText } from '../utils/factory'
 import { keepContent } from './apply'
-import { wordsFit, type LineMeasurer } from './fit'
+import { estimateMeasurer, wordsFit, type LineMeasurer } from './fit'
 
 /** every character is half its font size wide; words never break */
 const measurer: LineMeasurer = {
@@ -41,6 +41,18 @@ const page = (elements: CanvasElement[]): Page => ({
 const texts = (p: Page) => p.elements.filter((e): e is TextElement => e.type === 'text')
 
 describe('writing content into a template', () => {
+  it('a large figure in a wide font shrinks to one line where only an estimate measures', () => {
+    const stat = createText({ role: 'stat', text: '3', x: 110, y: 45, width: 700, height: 690 })
+    Object.assign(stat, { fontSize: 540, lineHeight: 1, fontFamily: 'Syncopate' })
+    const doc = { ...SIZE, pages: [page([createText({ role: 'stat', text: '42' })])] }
+    const opts = { measurer: estimateMeasurer }
+    const out = texts(keepContent(doc, { ...SIZE, pages: [page([stat])] }, opts).pages[0]!)[0]!
+    expect(out.text).toBe('42')
+    // bold Syncopate draws "42" 1.62 em wide
+    expect(1.62 * 540 * (out.fontScale ?? 1)).toBeLessThanOrEqual(700)
+    expect(wordsFit(out, estimateMeasurer)).toBe(true)
+  })
+
   it('write_content shrinks a title before a word breaks inside', () => {
     const title = createText({ role: 'title', text: 'Sample', x: 120, y: 200, width: 450 })
     Object.assign(title, { fontSize: 160, lineHeight: 1 })

@@ -2028,8 +2028,9 @@ by its margin`).
     `design write <file> --content <file|-> [--template <id|file.json>]`: the template
     tools above (Content first and template tools); MCP `design_templates`,
     `design_apply_template` and `design_write`. Outside a browser text is measured with
-    an estimate (per-script average advances, like the validator's overflow check)
-    instead of Pretext; a box that does not fit becomes a shrinking box at the step
+    an estimate (per-script average advances, like the validator's overflow check; a
+    figure takes the font's own width where that is much wider, `WIDE_FIGURES` in
+    `keep/fit.ts`, so "42" in Syncopate is not broken over two lines) instead of Pretext; a box that does not fit becomes a shrinking box at the step
     the estimate gives, and the editor fits it again when its text changes. The
     document's kind is the file's own (`kind`), else the template's (a blank file
     written with a website template becomes a website), else what the file looks like
