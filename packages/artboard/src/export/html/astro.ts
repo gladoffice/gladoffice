@@ -287,6 +287,10 @@ const BLOG_README = `
   author, category, tags, excerpt and picture at the top (\`src/content.config.ts\` lists the
   fields), its text below. Add a file to add a post; \`draft: true\` leaves one out. A post is at
   \`/blog/<post>/\`.
+- **Editing posts later:** \`.pages.yml\` describes the posts and their pictures for a content
+  manager. With this project at the root of a GitHub repository, [Pages CMS](https://pagescms.org)
+  edits them in the browser. When you publish to the repository from GladOffice again, posts
+  changed, added or removed there stay as they are; the design's pages and texts are written again.
 - **Generated pages:** the blog (\`/blog/\`, \`/blog/2/\` …), each category's and tag's posts
   (\`/category/<name>/\`, \`/tag/<name>/\`), the feed (\`/rss.xml\`) and the page for a missing
   address (\`404.html\`), as far as the site has them. Their texts are in

@@ -411,6 +411,7 @@ it('a site with a blog describes its articles for a content manager, and nothing
     ...[...schema].map(([, name]) => name),
     'body',
   ])
+  expect(text(files, 'README.md')).toContain('[Pages CMS](https://pagescms.org)')
   // without a blog no file of the project outlasts the next publish
   const plain = createDocument({ name: 'Plain', width: 1200, height: 800 })
   plain.kind = 'site'
