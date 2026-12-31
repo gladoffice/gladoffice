@@ -422,7 +422,7 @@ function layoutAuto(
       const s = swipe ? { ...sizing(c), width: 'fixed' as const } : sizing(c)
       const mm = m(c)
       const main = swipe
-        ? swipe
+        ? Math.max(swipe, s.minWidth ?? 0)
         : s.width === 'fill'
           ? 0
           : Math.min(clampW(naturalWidth(c, ctx), s), cw)

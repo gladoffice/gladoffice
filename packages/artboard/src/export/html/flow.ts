@@ -5,6 +5,7 @@
 // the menu's Esc (shells.ts).
 import { webStack } from '@gladoffice/fonts/fallback'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { scaleSvgs } from './scaled-svg'
 import type {
   AutoLayout,
   CanvasElement,
@@ -900,15 +901,7 @@ export function flowMarkup(
           const pn = n.querySelector<HTMLElement>(elSel(p.id))
           if (pn) maskPicture(pn, p, [p], '')
         }
-        // drawings in px (lines, connectors) scale with their box: a viewBox of their size
-        for (const svg of Array.from(n.querySelectorAll('svg:not([viewBox])'))) {
-          const w = parseFloat(svg.getAttribute('width') ?? '')
-          const h = parseFloat(svg.getAttribute('height') ?? '')
-          if (!(w > 0 && h > 0)) continue
-          svg.setAttribute('viewBox', `0 0 ${w} ${h}`)
-          svg.setAttribute('width', '100%')
-          svg.setAttribute('height', '100%')
-        }
+        scaleSvgs(n, (el as GroupElement).children)
         for (const s of Array.from(n.querySelectorAll<HTMLElement>('[style]')))
           s.setAttribute(
             'style',

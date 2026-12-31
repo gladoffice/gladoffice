@@ -139,7 +139,7 @@ function boxOf(el: CanvasElement, dx: number, dy: number): RBox {
 }
 
 /** a text's lines at a width and size, estimated (average glyph widths, CJK square) */
-function lineWidths(el: Extract<CanvasElement, { type: 'text' }>, size: number): number[] {
+export function lineWidths(el: Extract<CanvasElement, { type: 'text' }>, size: number): number[] {
   const advance = (ch: string) =>
     /[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? size : 0.5 * size
   return el.text.split('\n').map((par) => {
