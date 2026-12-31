@@ -19,12 +19,24 @@ const CAPTION_RUNS =
   '<w:r><w:t>: Three pillars</w:t></w:r>'
 
 describe('in-line picture sharing its paragraph with a caption field', () => {
-  it('keeps the picture and carries the caption as the field display', async () => {
+  it('is an ordinary paragraph with the picture and the number in it', async () => {
     const doc = await parseDocx(
       await buildDocx({
         bodyXml: `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${INLINE_PICTURE}${CAPTION_RUNS}</w:p>`,
         withImage: true,
       }),
+    )
+    const { type, runs } = doc.blocks[0]
+    expect(type).toBe('paragraph')
+    expect(runs![0].image?.dataUrl).toMatch(/^data:image\/png;base64,/)
+    expect(runs!.map((run) => run.text).join('')).toBe('Figure 3: Three pillars')
+    expect(runs!.find((run) => run.text === '3')?.instrField).toBe('SEQ Figure \\* ARABIC')
+  })
+
+  it('keeps the picture and carries a line with another field as the field display', async () => {
+    const line = CAPTION_RUNS.replace(' SEQ ', ' DOCPROPERTY ')
+    const doc = await parseDocx(
+      await buildDocx({ bodyXml: `<w:p>${INLINE_PICTURE}${line}</w:p>`, withImage: true }),
     )
     const block = doc.blocks[0]
     expect(block.type).toBe('image')
@@ -33,10 +45,10 @@ describe('in-line picture sharing its paragraph with a caption field', () => {
     expect(block.fieldDisplay?.left).toBe('Figure 3: Three pillars')
   })
 
-  it('leaves text before the picture on the field passthrough', async () => {
+  it('leaves text before the picture on the field passthrough where the field is another', async () => {
     const doc = await parseDocx(
       await buildDocx({
-        bodyXml: `<w:p>${CAPTION_RUNS}${INLINE_PICTURE}</w:p>`,
+        bodyXml: `<w:p>${CAPTION_RUNS.replace(' SEQ ', ' DOCPROPERTY ')}${INLINE_PICTURE}</w:p>`,
         withImage: true,
       }),
     )

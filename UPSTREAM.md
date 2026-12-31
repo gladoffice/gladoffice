@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 91            |
 | xlsx-gateway | `6f20ab6380`    | 3373          |
 | xlsx-engine  | `6f20ab6380`    | 7570          |
-| docx-engine  | `6f20ab6380`    | 4331          |
+| docx-engine  | `6f20ab6380`    | 4363          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -689,6 +689,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/drawing-shapes-fidelity.test.ts`, `tests/vml-shape-svg.test.ts`.
 - `src/parse-drawing-geometry.ts`, `src/parse-vml.ts`, `src/watermark.ts`: line strokes, and WordArt
   as painted. Tests: `tests/drawing-shapes-fidelity.test.ts`, `tests/watermark-paint.test.ts`.
+- `src/parse-props.ts`, `src/parse.ts`: a caption that shares its paragraph with a picture is an ordinary
+  paragraph. Tests: `tests/content-loss-pic-caption-cell-math.test.ts`,
+  `apps/docs/tests/tracked-splits.test.ts`.
 - `src/parse-fields.ts`, `src/parse-props.ts`, `src/eq-field.ts`: SET and SYMBOL results, the fields of
   every reference manager, positional tabs and controls as runs of their own, `zh-Hant-TW`. Tests:
   `tests/fields-set-symbol.test.ts`, `tests/citation-notes.test.ts`, `tests/inline-sdt.test.ts`.
