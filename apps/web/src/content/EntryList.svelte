@@ -207,7 +207,7 @@
       {#each shown.slice(0, drawn) as row (row.path)}
         <tr>
           <th scope="row">
-            <a href={address(listedFile(collection, row))}>{row.title}</a>
+            <a href={address(listedFile(collection, row))}><bdi>{row.title}</bdi></a>
             {#if isDraft(row)}<span class="mark">{t('draftHere')}</span>{/if}
             {#if shownValue(row.values, 'draft', collection) === true}<span class="mark"
                 >{t('draft')}</span
