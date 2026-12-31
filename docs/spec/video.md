@@ -3087,8 +3087,10 @@ needs a company licence otherwise; the generated README says so first.
   position (px or %), scale and rotation gets those as `interpolate(frame, [frames…],
 [values…], clamp)` on the scene's `useCurrentFrame()` (points on a straight line between
   their neighbours dropped), written as the same `opacity`, `translate`, `scale` and
-  `rotate` properties the keyframes write. Anything else (clip paths, filters, turns in
-  perspective, squash, text by segments, pieces, parts, count ups) shows the element
+  `rotate` properties the keyframes write. Text played letter by letter (2026-12-31) whose letters
+  move only those, their own width and height, size, weight, underline or colour is written with a
+  `<span>` a letter, each with its own style (`export/remotion/letters.ts`). Anything else (clip paths,
+  filters, turns in perspective, squash, text by words or lines, pieces, parts, count ups) shows the element
   statically for its window, as the markup draws it, and is listed as left out. A scene's
   transition is drawn as below.
 - **Transitions.** Without any transition the scenes chain as `<Sequence from
@@ -3181,8 +3183,8 @@ files`, `the composition lasts the sum of the scene frames and the scenes chain 
 sequences`, `a fade and a move become interpolate ranges on the scene's frame`, `an
 element's time becomes a sequence`, `audio clips become Html5Audio with trim, volume and
 fades`, `a video clip keeps its offset, rate and mute`, `captions show for their cue
-windows`, `what does not map is left out and listed`, `media and fonts are copied into
-public`, `the generated TSX parses`, `scenes without transitions chain as plain sequences`;
+windows`, `what does not map is left out and listed`, `text played letter by letter has a span
+and a style for each letter`, `media and fonts are copied into public`, `the generated TSX parses`, `scenes without transitions chain as plain sequences`;
 decks: `a deck exports a Remotion project: each slide a sequence for its timing`,
 `transitions become TransitionSeries presentations, or play on the slide over none()`, `a
 transition nothing draws cuts in over none() and is listed`, `click builds play as automatic

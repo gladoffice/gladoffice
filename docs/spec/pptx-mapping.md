@@ -630,10 +630,12 @@ as here, and what each option means there (its side, axis, shape or spokes as th
   (Ascend, Swivel, Spiral In, Credits, Curve Up, Transparency, Blink and so on, with their exits),
   Zoom with an option, the 19 that uncover their shape (Blinds, Random Bars, Checkerboard, Dissolve,
   Peek, Strips, Wedge, Shape closing in, and the exits with these filters, Split, Wheel and Bounce),
-  and 12 that change its colours (Fill, Line, Font, Object and Brush Color, Color Pulse, Lighten and so
-  on). See "The player of PowerPoint's own frames" below.
-- **As the nearest effect:** every other, such as Bold Flash as a `pulse`; one in
-  no list fades or pulses. The import report says `animation.effect`, approx.
+  12 that change its colours (Fill, Line, Font, Object and Brush Color, Color Pulse, Lighten and so
+  on), and the four that change the look of its text (Grow With Color, Bold Flash, Bold Reveal,
+  Underline). See "The player of PowerPoint's own frames" below.
+- **As the nearest effect:** every other, and one of these where the player cannot play it, such as Bold
+  Flash on a shape without text as a `pulse`; one in no list fades or pulses. The import report says
+  `animation.effect`, approx.
 - **Round trip:** such an effect keeps its preset as `ElementAnimation.pptxPreset`
   (`class:id:subtype`, PowerPoint's own ids, such as `entr:3:5`; a motion path's as `path:1:0`). Export
   and a save that writes the timing again write the preset itself, so PowerPoint plays it as before.
@@ -681,7 +683,7 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   nearest effects play.
 - An animation whose effect or parameters were changed, or that was given an easing or a loop, plays as
   its own effect. With less motion an entrance or exit fades and an emphasis is left out, as others are,
-  but Transparency keeps its end.
+  but Transparency and the text styles keep their end.
 - A shape stays where its effect leaves it: above the slide after Credits.
   Going back to a slide shows it there too. An emphasis changes nothing before it starts.
 - **Reveal filters** (`pptx-artboard/src/preset-masks.ts`) are one clip polygon (the frame field
@@ -701,14 +703,30 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   too: colour keyframes paint a whole element. Two colour effects on one shape each start from its own colour.
 - A Remotion project leaves an element still that changes its width or height alone (Stretch, Swivel) and
   lists it, as it does every motion beyond opacity, position, scale and turn.
-- Known limits: PowerPoint plays Drop, Flip, Whip, Shimmer and Wave, and any effect set so, letter by
-  letter on text; here the text plays whole, and a paragraph as if it stood where its text box does. So
-  an effect on a text box, a group or a paragraph, and one set otherwise than the gallery's, stay in the
-  import report. The time nodes in the file are the only reference: no recording of PowerPoint was
-  compared.
-- Left to their nearest effect: Grow With Color and the text styles (Bold Flash, Bold Reveal,
-  Underline). They change the size, weight or underline of the text, for which there is no frame field
-  and no way to draw it in the exports.
+- **Letters** (2026-12-31, `src/preset-letters.ts`; size budget 350 source lines): on text, a preset
+  whose node waits between letters (Drop, Flip, Whip, Shimmer, Wave with their exits, Grow With Color,
+  Brush Color, Underline, Bold Reveal) plays on each letter, that much after the one before. Its run is
+  the effect's length for each letter, so the step, and what follows it, last until the last letter is
+  done. The letters are the segments the text effects already have (`Step.seg`, by grapheme), so the
+  show, the video, GIF and HTML exports play them as they play those. A preset set otherwise than the
+  gallery's (`#` in its key) plays its text whole, as its wait is not read.
+- **Text styles**: three frame fields of a letter, `fs` (a factor on its size), `fw` (1 bold, −1
+  regular, 0 its own) and `ul` (1 underlined), and its colour `fc`. Such letters stay inline
+  (`SegmentPlan.i`), the space after each with it, so the browser lays the text out again as it grows,
+  and its underline runs on through the spaces. Bold Flash changes all letters at once. What they leave
+  changed stays, under a later effect of the same text too; with less motion it is there at once.
+  A shape without text has none to change and plays the nearest effect (Grow With Color its fill).
+- The video takes a picture of such text for each frame while it changes, and one of how it stays. A
+  Remotion project writes each letter's style; HyperFrames lists the text as left out, as it does every
+  effect by letters.
+- A letter's own size and place, which Drop, Flip, Whip and Shimmer reckon with, are not known before
+  the text is laid out: it counts as half its font size wide and 1.2 times as high, in the middle of its
+  text box. A run with a colour of its own takes the preset's colour from the text box's.
+- Known limits: a paragraph moves as if it stood where its text box does. PowerPoint moves a shape's
+  letters inside it, where the shape moves whole here. An effect with no wait (Swivel, Grow & Turn) may
+  turn each letter about itself. So an effect on a group or a paragraph, one of those on a text box, and
+  one set otherwise than the gallery's stay in the import report. The time nodes in the file are the
+  only reference: no recording of PowerPoint was compared.
 
 Acceptance (`packages/pptx-artboard/tests/preset-player.test.ts`): `before the player has loaded, and in
 a deck without such a preset, the nearest effect plays`, `every preset that moves, scales, turns and
@@ -729,7 +747,17 @@ sides, behind its own edge`, `a square Dissolve has shown stays`, `a theme that 
 presets that name its colours`, `in a turned group a shape travels along the slide, not
 along the group`, `an emphasis waiting for its turn leaves the effect before it alone`, `an effect changed here, or given an easing or a loop,
 plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out and keeps what stays`,
-`a text box plays whole, and is listed as PowerPoint may play its letters`;
+`a text box plays an effect without a wait whole, and is listed as PowerPoint may play its letters`;
+`tests/preset-letters.test.ts`: `%s plays the time nodes of the file on each letter, one after the
+other`, `a text style stays, under a later effect of the same text too, and at once with less motion`,
+`what follows a preset played by letters waits for its last letter`, `a turned text moves its letters
+along the slide, and warped text plays whole`, `a text style on a shape without text, on a group and on
+a paragraph`, `a preset of letters is saved as the file had it`;
+`packages/artboard/src/animation/text-looks-dom.test.ts`: `each is an inline span with the space after
+it, and waits for its turn`, `a later effect of the text, by letters or whole, leaves them their look`,
+`letters that go back to their own look leave the text as it was`;
+`packages/artboard/src/export/video/text-looks.test.ts`: `one picture shows how they stay, and a later
+effect of the text plays on it`, `letters that go back to their own look leave the text at rest`;
 `packages/artboard/src/components/dialog-load-failure.test.ts`: `a show with PowerPoint’s own effects
 waits for their player, and starts without one that cannot load`; `show-player.test.ts`: `a second
 show, whose code is loaded, waits for the player too`;

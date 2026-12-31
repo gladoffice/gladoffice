@@ -29,6 +29,12 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
     delete out.pieces
     // segments, masks, styled overlays and style moves play in full motion only (9.9)
     delete out.seg
+    // letters whose look changes for good have it at once (docs/spec/pptx-mapping.md)
+    const kf = s.hold && s.seg?.i && s.seg.kf
+    if (kf) {
+      const end = kf[kf.length - 1]!
+      out.seg = { ...s.seg!, st: 0, kf: [{ ...end, o: 0 }, end] }
+    }
     delete out.mask
     delete out.ov
     delete out.sty

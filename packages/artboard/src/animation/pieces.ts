@@ -37,6 +37,8 @@ export interface SegmentPlan {
   m?: number
   /** each segment rises inside a clip of its own line box (text-rise) */
   c?: true
+  /** the segments stay inline and hold: only their look changes, and the text is laid out again */
+  i?: true
   /** transform origin of each segment */
   o?: string
   /** explicit keyframes per segment (strips) instead of `kf` */
@@ -261,6 +263,30 @@ export function artboardPieces(
     return units.filter(Boolean)
   }
 
+  /** each letter in an inline span, the space after it with it (an underline runs on) */
+  function inline(el: HTMLElement, undos: (() => void)[]) {
+    const units: Element[][] = []
+    for (const t of textNodes(el)) {
+      const made: HTMLElement[] = []
+      for (const g of segment(t.data, 'grapheme')) {
+        const last = made[made.length - 1]
+        if (g.w < 0 && last) last.textContent += g.s
+        else {
+          const span = document.createElement('span')
+          span.textContent = g.s
+          made.push(span)
+          if (g.w >= 0) units.push([span])
+        }
+      }
+      t.replaceWith(...made)
+      undos.push(() => {
+        made[0]!.before(t)
+        for (const n of made) n.remove()
+      })
+    }
+    return units
+  }
+
   /** the element's parts: a group's children, else an inline SVG's drawn children */
   function parts(el: HTMLElement): Element[] {
     const kids = Array.prototype.filter.call(
@@ -284,9 +310,11 @@ export function artboardPieces(
   }
 
   function mount(el: HTMLElement, s: PieceStep, local: number): Animation[] {
-    restore(el)
+    // letters that only change their look go inside what is there
+    const nested = s.seg && s.seg.i
+    if (!nested) restore(el)
     const out: Animation[] = []
-    const undos: (() => void)[] = []
+    const undos = undo.get(el) || []
     undo.set(el, undos)
     const D = Math.max(1, s.duration)
     const play = (
@@ -470,7 +498,9 @@ export function artboardPieces(
       let units: Element[][] =
         by === 'parts'
           ? parts(el).map((p) => [p])
-          : wrap(el, by === 'line' ? 'word' : by, !!seg.c, undos)
+          : nested
+            ? inline(el, undos)
+            : wrap(el, by === 'line' ? 'word' : by, !!seg.c, undos)
       if (by === 'line' && units.length) {
         // the words of each line rise together: lines found once, before anything moves
         const lines: Element[][] = []

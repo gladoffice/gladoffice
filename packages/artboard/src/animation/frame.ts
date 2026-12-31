@@ -86,6 +86,13 @@ export interface MotionFrame {
    */
   wh?: [number, number]
   // batch 4: shader backgrounds and variable axes (docs/spec/motion.md, 9.14)
+  // the look of a text's letters (docs/spec/pptx-mapping.md, Text styles), on segments only
+  /** a factor on the letter's size, the text laid out again */
+  fs?: number
+  /** its weight: 1 bold, −1 regular, 0 its own */
+  fw?: number
+  /** underlined: 1 */
+  ul?: number
   /** the phase (0–1) of a loop its runtime piece draws itself: a shader's frame, a lens's place */
   ph?: number
   /** how far a text's axes have moved from the effect's `from` to the text's own (0–1) */
@@ -187,6 +194,10 @@ const REST: Required<
   ax: 1,
   // the signature effects
   hard: 0,
+  // the look of letters
+  fs: 1,
+  fw: 0,
+  ul: 0,
 }
 
 const PROPS: FrameProp[] = [
@@ -240,6 +251,10 @@ const PROPS: FrameProp[] = [
   'ax',
   // the signature effects
   'hard',
+  // the look of letters
+  'fs',
+  'fw',
+  'ul',
   // colour keyframes
   'fc',
   'sc',

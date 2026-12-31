@@ -2,6 +2,7 @@
 // PPTX import: animations and slide transitions (import.ts).
 import { paintable } from '@gladoffice/artboard/animation/effects/keyframes-colour'
 import { playsPreset } from '@gladoffice/artboard/animation/preset-player'
+import { textOf } from '@gladoffice/artboard/animation/timeline-compile'
 import { paragraphBuild } from '@gladoffice/artboard/model'
 import type {
   TransitionEffect,
@@ -25,6 +26,7 @@ import { readEffectSounds } from './sounds'
 import { type SlideContext, note } from './import-context'
 import { pagePath, playedAs } from './anim-presets'
 import { tinting } from './preset-colours'
+import { lettersWait, letterWait, styling } from './preset-letters'
 import { uncovers } from './preset-masks'
 import { remember } from './file-effects'
 import { asMain, presets, repeats, triggerSequences } from './triggers'
@@ -58,27 +60,40 @@ function animationParams(a: SlideAnimation): ElementAnimation['params'] {
 /** whether the show's player does to an element all that a preset it has does in PowerPoint */
 function playsWhole(
   el: CanvasElement,
-  effect: SlideAnimation['effect'],
+  { effect, variant, paragraph }: SlideAnimation,
   { theme }: SlideContext,
 ): boolean {
-  if (el.type === 'text' || el.type === 'group') return false
-  const program = presetProgram(effect)!
+  if (el.type === 'group' || paragraph != null) return false
+  const program = presetProgram(effect, variant)!
+  if (el.type === 'text') {
+    // letters that start together may each turn about themselves: here the text does
+    if (el.warp || (program.build && !program.build.stepMs && !styling(program))) return false
+  } else if (styling(program) && !tinting(program).length) return false
   if (uncovers(program) && !(el.width && el.height)) return false
   const colours = tinting(program)
   if (!colours.length) return true
   if (!theme && colours.some((b) => b.type !== 'colorBy')) return false
   const targets = new Set(colours.map((b) => b.target))
   const paint = paintable(el)
+  if (el.type === 'text') return !!paint?.fill && targets.has('text')
   return !!(targets.has('fill') ? paint?.fill : targets.has('stroke') && paint?.stroke)
+}
+
+/** ms the letters of a text wait for one another in a preset the page plays by letters */
+function textWait(el: CanvasElement | undefined, a: SlideAnimation): number {
+  const key = !a.presetXml && el?.type === 'text' && !el.warp && playedAs(a)?.key
+  const program = key && presetProgram(a.effect, a.variant)
+  if (!program) return 0
+  return lettersWait(letterWait(program, key, a.durationMs), textOf(el, a.paragraph ?? undefined))
 }
 
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
   const played = playedAs(a)
   if (played) {
     const el = ctx.bySpid.get(a.spid)
-    // a preset the show's player has plays as in PowerPoint, but a text's letters all at once
+    // a preset the show's player has plays as in PowerPoint
     const own = !a.presetXml && playsPreset({ effect: played.effect, pptxPreset: played.key })
-    if (!played.exact && !(own && el && playsWhole(el, a.effect, ctx)))
+    if (!played.exact && !(own && el && playsWhole(el, a, ctx)))
       note(ctx, 'animation.effect', 'approx')
     return played.effect
   }
@@ -187,7 +202,7 @@ function importSequence(
           ? 0
           : a.durationMs
     // what follows waits for its repeats, which the page does not play
-    const lasts = duration * passesOf(a.presetXml)
+    const lasts = duration * passesOf(a.presetXml) + textWait(el, a)
     // the engine's delays count from the step before: its start (withPrev) or end (afterPrev)
     const start: number = !prev
       ? a.delayMs

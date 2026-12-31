@@ -294,10 +294,19 @@ export function artboardPlayer(
     }
     if (f.mark !== undefined) out.backgroundSize = r(f.mark * 100) + '% 100%'
     if (f.fill !== undefined) out.fillOpacity = String(r(f.fill))
+    if (f.fs !== undefined) out.fontSize = r(f.fs) + 'em'
+    if (f.fw !== undefined) out.fontWeight = f.fw ? (f.fw > 0 ? '700' : '400') : 'inherit'
+    if (f.ul !== undefined) out.textDecorationLine = f.ul ? 'underline' : 'none'
     return out
   }
+  /** a colour of a frame field, from its number `i` on */
+  const rgba = (c: number[], i: number) =>
+    'rgba(' + [0, 1, 2].map((k) => Math.round(c[i + k]!)) + ',' + c[i + 3] + ')'
   const P = (pieces || (typeof motionPieces === 'function' ? motionPieces : null))?.({
-    css: (f, ease) => css(f, { ease } as Step),
+    css: (f, ease) => ({
+      ...css(f, { ease } as Step),
+      ...(f.fc && { color: rgba(f.fc, 0) }),
+    }),
     paused: () => pausedAt !== null,
   })
   /** how long a step runs: a loop until the page leaves, or its periods (`reps`) */
@@ -486,16 +495,7 @@ export function artboardPlayer(
           frames.push({
             offset: f.o,
             easing: s.ease || 'linear',
-            [prop]:
-              'rgba(' +
-              Math.round(c[i]!) +
-              ',' +
-              Math.round(c[i + 1]!) +
-              ',' +
-              Math.round(c[i + 2]!) +
-              ',' +
-              c[i + 3] +
-              ')',
+            [prop]: rgba(c, i),
           })
       }
       if (!frames.length) continue
@@ -533,6 +533,15 @@ export function artboardPlayer(
     const left = (r: Run) => r !== run && r.s.kind === 'exit' && !!r.s.seg
     if (runs.some((r) => left(r) && (r.anims[r.nodes.indexOf(el)] || []).length)) return
     if (P) P.restore(el)
+    relay(el)
+  }
+  /** the letters whose look has changed (`seg.i`), again in a text that was put back or split anew */
+  function relay(el: HTMLElement) {
+    for (const r of runs) {
+      const i = r.nodes.indexOf(el)
+      if (P && r.s.seg && r.s.seg.i && (r.anims[i] || []).length)
+        r.anims[i] = P.mount(el, r.s, time() - r.at)
+    }
   }
   /** an entrance starts on a node: an exit it was still playing would take it away again */
   function show(run: Run, el: HTMLElement) {
@@ -572,7 +581,7 @@ export function artboardPlayer(
       return
     }
     // segments wrap the text anew: an exit's wait for its start, not to undo the entrance's (9.39)
-    if (s.seg && s.kind === 'exit' && local < 0) {
+    if (s.seg && (s.kind === 'exit' || s.fwd) && local < 0) {
       if (pausedAt === null) timers.push(setTimeout(() => mount(run), -local))
       return
     }
@@ -590,8 +599,10 @@ export function artboardPlayer(
       // segments, masks, overlays, a shader's canvas, a drifting lens and a living picture's
       // live canvas (docs/spec/living-photo.md, 3.2) first: the element's own animation steps
       // the mask
-      if (moving && P && (s.seg || s.mask || s.ov || s.sty || s.gl || s.lens || s.lp))
+      if (moving && P && (s.seg || s.mask || s.ov || s.sty || s.gl || s.lens || s.lp)) {
         list.push(...P.mount(el, s, local))
+        if (!s.seg || !s.seg.i) relay(el)
+      }
       const a = moving ? animate(el, s, local) : null
       if (a) list.push(a)
       if (moving && s.paint) list.push(...paint(el, s, local))

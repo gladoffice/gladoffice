@@ -587,6 +587,21 @@ export function splitLayers(
         layer.boil = [...new Set([...(layer.boil ?? []), ...boil])].sort((a, b) => a - b)
     }
   }
+  // letters whose look stays changed (`seg.i`): the player's page goes on, live while a later
+  // effect of the layer plays and one picture between them (the first window at a moment counts)
+  for (const layer of layers) {
+    const own = timed
+      .filter(({ s }) => s.kind !== 'media' && layer.chain.includes(keyOf(s)))
+      .map(({ s, at }) => ({ s, from: at, to: at + spanOf(s) }))
+    const stays = Math.min(...own.flatMap(({ s, to }) => (s.seg?.i && s.hold ? [to] : [])))
+    const later = own.filter(({ to }) => to >= stays)
+    if (!later.length) continue
+    const ends = later.map(({ to }) => to).sort((a, b) => b - a)
+    ;(layer.sampled ??= []).push(
+      ...later.map(({ from, to }) => ({ from, to })),
+      ...ends.filter(Number.isFinite).map((at) => ({ from: at, to: Infinity, at })),
+    )
+  }
   return { meta: { width, height, targets: geoms, layers }, units: groups, measured }
 }
 

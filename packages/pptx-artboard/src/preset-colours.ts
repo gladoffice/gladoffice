@@ -36,6 +36,13 @@ export function tinted(program: AnimEffectProgram, paint: EffectContext['paint']
   ]
 }
 
+/** the element's own colours before the program, as its samples hold them */
+export const ownColours = (program: AnimEffectProgram, { paint }: EffectContext): number[] =>
+  (['fc', 'sc'] as const).flatMap((field) => {
+    const own = tinted(program, paint).find((t) => t.field === field)?.own
+    return own ? [...rgb(own), parseColor(own)?.a ?? 1] : [0, 0, 0, 0]
+  })
+
 /** `own` as a moment of the program paints it, [r, g, b, a]; NaN for a colour the theme lacks */
 export function tint(
   program: AnimEffectProgram,
