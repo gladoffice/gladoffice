@@ -67,7 +67,6 @@ export interface GithubRequest {
   site: GithubSite
   /** the document's id: its own site it may replace */
   document: string
-  published?: GithubSite | undefined
   /** without it the kept one */
   token?: string | undefined
   /** keep the token in this browser; the desktop app always keeps it in the keychain */

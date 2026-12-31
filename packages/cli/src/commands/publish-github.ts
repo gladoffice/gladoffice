@@ -84,7 +84,6 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
       site,
       document: doc.id,
       token,
-      published: doc.site?.publish?.github,
       replace: flagBool(args, 'replace'),
       fetch,
       onProgress: (sent, total) => ctx.progress?.('file', sent, total),

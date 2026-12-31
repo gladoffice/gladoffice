@@ -44,15 +44,14 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
   worker = $state<string>()
 
   constructor(
-    private site: GithubSite | undefined,
+    site: GithubSite | undefined,
     private readonly document: string,
     private readonly host: GithubHost,
     /** the page keeps the token itself, so the person says whether it stays */
     readonly inPage: boolean,
   ) {
     super(host)
-    // a plain copy: the document's own object cannot cross to the main process
-    if (site) this.show((this.site = { ...site }))
+    if (site) this.show(site)
     this.open = !!(this.folder || this.astro || this.actions)
   }
 
@@ -131,7 +130,6 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
       {
         site: this.asked(),
         document: this.document,
-        published: this.site,
         token: this.given(),
         remember: this.remember,
       },
@@ -141,7 +139,6 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
       this.refuse(answer.failed, ['token', 'permission'])
       return { failure: this.said(answer) }
     }
-    this.site = answer.site
     this.show(answer.site)
     this.worker = answer.worker
     await this.accepted()

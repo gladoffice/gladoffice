@@ -152,6 +152,37 @@ it('a failure opens the option it asks for', async () => {
   })
 }, 60_000)
 
+it('a translated copy does not take the place of the first website', async () => {
+  await openPublish()
+  await shown('token')
+  await type('repository', 'ada/bakery')
+  await type('token', GITHUB_TOKEN)
+  press('go')
+  await shown('address')
+  // as Translate document makes it: the site's settings come along, the id does not
+  editor.outside((doc) => void (doc.id = 'translated'))
+  await reopen()
+  await shown('forget')
+  expect(part<HTMLInputElement>('repository')!.value).toBe('ada/bakery')
+  const commits = github.commits.size
+  press('go')
+  await vi.waitFor(() => expect(part('failure')?.textContent).toContain('another document'), LONG)
+  expect(github.commits.size).toBe(commits)
+}, 60_000)
+
+it('Cancel while the files are prepared sends nothing', async () => {
+  await openPublish()
+  await shown('token')
+  await type('repository', 'ada/bakery')
+  await type('token', GITHUB_TOKEN)
+  press('go')
+  press('cancel')
+  await vi.waitFor(() => expect(part('go') || part('address')).toBeTruthy(), LONG)
+  expect(github.log).toEqual([])
+  press('go')
+  await shown('address')
+}, 60_000)
+
 it('the desktop app sends through its main process', async () => {
   const site = { repository: 'ada/bakery', branch: 'main' }
   const asked: { args: Record<string, unknown>; files: string[] }[] = []

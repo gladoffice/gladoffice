@@ -139,8 +139,7 @@ it('a commit to GitHub is agreed to in the same dialog, with a token of its own'
   const { state, entries, confirm, progress, publisher } = setup({ fetch: github.fetch })
   const commands = publisher.commands()
   const site = { repository: 'ada/bakery' }
-  const publish = (token: string | null) =>
-    commands.publish_github(site, 'doc-1', token, null, zip())
+  const publish = (token: string | null) => commands.publish_github(site, 'doc-1', token, zip())
   state.agree = false
   expect(await publish(GITHUB_TOKEN)).toEqual({ failed: 'cancelled' })
   expect(confirm.mock.calls[0]![0].message).toContain('ada/bakery')
@@ -158,7 +157,7 @@ it('a commit to GitHub is agreed to in the same dialog, with a token of its own'
   await publisher.forgetAll()
   expect(entries.size).toBe(0)
   expect(await publish(null)).toEqual({ failed: 'token' })
-  expect(
-    await commands.publish_github({ repository: 'ada/bakery\nx' }, 'd', null, null, zip()),
-  ).toEqual({ failed: 'name' })
+  expect(await commands.publish_github({ repository: 'ada/bakery\nx' }, 'd', null, zip())).toEqual({
+    failed: 'name',
+  })
 })

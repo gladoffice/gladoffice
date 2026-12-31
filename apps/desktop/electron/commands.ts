@@ -284,7 +284,6 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
       site: githubSite,
       document: text(200),
       token: optional(text(1_024)),
-      published: optional(githubSite),
     },
     body: true,
   },

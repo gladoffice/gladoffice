@@ -185,8 +185,9 @@ below. It is in the `Authorization` header and nowhere else.
    file, and the user picks a folder or another repository.
 2. With a list, only files on it are replaced, and removed once the site no longer has them. A new
    file of the site where the user has one is `content` too.
-3. A list of another document is `taken`, unless this document was published to the same repository,
-   branch and folder before (`site.publish.github`).
+3. A list of another document is `taken`. `site.publish.github` fills in the fields and gives no right
+   to the place: a translated copy has it too. A copy of the file keeps the document's id, so it
+   replaces the site.
 4. The branch is never forced. If it moved meanwhile, everything is read again, once.
 
 **Requests**, all below `https://api.github.com/repos/<owner>/<name>`: the repository, `git/ref`,
@@ -231,7 +232,7 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `a file that is gone from the site is removed, one of the user stays`
 - `a repository with other content is left alone, and a folder in it takes the site`
 - `a file of the user is never written over, also beside a published site`
-- `another document’s site is replaced only when asked, a moved copy’s without a word`
+- `another document’s site is replaced only when asked`
 - `a wrangler.jsonc the user changed or brought is kept`
 - `an Astro project lies at the root, and changing the form leaves nothing behind`
 - `the GitHub Actions workflow deploys with the repository’s secrets and pinned actions`
@@ -249,6 +250,8 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `the web app commits a website, and the document keeps its place`
 - `the token is remembered only when asked, and forgotten`
 - `a failure opens the option it asks for`
+- `a translated copy does not take the place of the first website`
+- `Cancel while the files are prepared sends nothing`
 - `the desktop app sends through its main process`
 
 `apps/desktop/electron/publish.test.ts` also has

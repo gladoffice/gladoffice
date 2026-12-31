@@ -17,7 +17,7 @@ Drive (docs/spec/cloud-storage.md); a website at Cloudflare or in a GitHub repos
 onProgress })` puts a folder of files on the web as a Worker of the user's own Cloudflare account
   (docs/spec/publish-site.md, 3). The desktop app's main process and
   `gladoffice publish` call it.
-- `./github-site`: `publishToGithub({ files, site, document, token, published, replace, sent, fetch, signal,
+- `./github-site`: `publishToGithub({ files, site, document, token, replace, sent, fetch, signal,
 onProgress, wait })` commits a website to the user's repository, for Cloudflare to publish
   (docs/spec/publish-site.md, 7). The page, the desktop app's main process and the CLI call it.
 

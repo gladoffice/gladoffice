@@ -35,6 +35,8 @@
   const target = $derived(targets.find(({ id }) => id === chosen))
 
   let working = $state(false)
+  /** Cancel was pressed: during the export the target has nothing to stop yet */
+  let stopped = false
   let sent = $state.raw<Sent | null>(null)
   let failure = $state<string | null>(null)
   let done = $state.raw<{ address: string; note?: string; said?: string } | null>(null)
@@ -63,6 +65,7 @@
     failure = target.problem()
     if (failure) return
     working = true
+    stopped = false
     sent = null
     try {
       await nextPaint()
@@ -79,6 +82,7 @@
           ? await astroExport(doc, slugify(exportStem(editor.doc, editor)), 'site', options)
           : await htmlExport(doc, '', 'site', { ...options, format: 'folder' })
       const zip = new Uint8Array(await blob.arrayBuffer())
+      if (stopped) return
       const outcome = await target.publish(zip, (now) => (sent = now))
       if (outcome.record) remember(doc.id, outcome.record)
       if ('failure' in outcome) return void (failure = outcome.failure)
@@ -96,6 +100,11 @@
     } finally {
       working = false
     }
+  }
+
+  function cancel() {
+    stopped = true
+    target?.cancel()
   }
 
   async function forget() {
@@ -165,9 +174,7 @@
           data-publish-open>{t('Open')}</a
         >
       {:else if working}
-        <button type="button" data-publish-cancel onclick={() => target?.cancel()}
-          >{t('Cancel')}</button
-        >
+        <button type="button" data-publish-cancel onclick={cancel}>{t('Cancel')}</button>
       {:else}
         <button
           type="submit"

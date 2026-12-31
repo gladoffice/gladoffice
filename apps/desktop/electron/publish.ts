@@ -45,14 +45,6 @@ interface Run {
   onProgress: (sent: number, total: number) => void
 }
 
-/** what a run may use once the person agreed */
-interface Run {
-  token: string
-  signal: AbortSignal
-  fetch: typeof fetch
-  onProgress: (sent: number, total: number) => void
-}
-
 export class Publisher {
   private running: AbortController | undefined
   /** the tokens of this run, when the system has no keychain to keep them */
@@ -153,7 +145,6 @@ export class Publisher {
     site: GithubSite,
     document: string,
     given: string | null,
-    published: GithubSite | null,
     zip: Uint8Array,
   ): Promise<GithubPublished | PublishFailure> {
     // the question shows it: nothing but a repository's name may stand there
@@ -168,7 +159,6 @@ export class Publisher {
           files: siteFiles(zip),
           site,
           document,
-          published: published ?? undefined,
           sent: this.sent,
         }),
     )

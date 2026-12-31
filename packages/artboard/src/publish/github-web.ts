@@ -20,24 +20,23 @@ const kept = () => held ?? readLocalPref(KEY) ?? undefined
 
 export const githubOnTheWeb: GithubHost = {
   status: async () => ({ token: !!kept(), session: !!held }),
-  async publish(zip, { site, document, published, token: given, remember }, onSent) {
+  async publish(zip, { site, document, token: given, remember }, onSent) {
     const token = given ?? kept()
     if (!token) return { failed: 'token' }
+    const { signal } = (running = new AbortController())
     const [{ publishToGithub }, { PublishError, siteFiles }] = await Promise.all([
       import('@gladoffice/cloud-storage/github-site'),
       import('@gladoffice/cloud-storage/site'),
     ])
-    running = new AbortController()
     try {
       const done = await publishToGithub({
         files: siteFiles(zip),
         site,
         document,
-        published,
         token,
         sent,
         fetch: (input, init) => fetch(input, init),
-        signal: running.signal,
+        signal,
         onProgress: (done, total) => onSent({ done, total }),
       })
       if (given) {

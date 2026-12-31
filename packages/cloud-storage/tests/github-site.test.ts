@@ -137,18 +137,15 @@ it('a file of the user is never written over, also beside a published site', asy
   expect(await failure()).toMatchObject({ reason: 'content' })
 })
 
-it('another document’s site is replaced only when asked, a moved copy’s without a word', async () => {
+it('another document’s site is replaced only when asked', async () => {
   const { github, publish, failure } = setup({ 'README.md': '' })
   await publish()
   const files = encode({ 'index.html': 'Other' })
   const other = { document: 'doc-2', files }
   expect(await failure(other)).toEqual({ reason: 'taken' })
-  expect(await failure({ ...other, published: { repository, branch: 'x' } })).toEqual({
-    reason: 'taken',
-  })
-  await publish({ ...other, published: { ...place, repository: 'Ada/Bakery' } })
+  await publish({ ...other, replace: true })
   expect(github.files()['public/index.html']).toBe('Other')
-  await publish({ files, replace: true })
+  expect(await failure()).toEqual({ reason: 'taken' })
 })
 
 it('a wrangler.jsonc the user changed or brought is kept', async () => {

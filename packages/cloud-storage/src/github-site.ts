@@ -44,8 +44,6 @@ export interface GithubOptions {
   /** the document's id: its own site it may replace */
   document: string
   token: string
-  /** where this document was published before */
-  published?: GithubSite | undefined
   /** take the place of another document's site; other files are never replaced */
   replace?: boolean | undefined
   fetch: typeof fetch
@@ -95,11 +93,6 @@ function readList(text: string | undefined): SiteList | undefined {
     return undefined
   }
 }
-
-const samePlace = (a: GithubSite, b: GithubSite) =>
-  a.repository.toLowerCase() === b.repository.toLowerCase() &&
-  a.branch === b.branch &&
-  (a.folder ?? '') === (b.folder ?? '')
 
 /** Commits the site to its branch, sending only what the repository does not have. */
 export async function publishToGithub(options: GithubOptions): Promise<GithubPublished> {
@@ -190,10 +183,9 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     const above = site.folder?.split('/').map((_, at, parts) => parts.slice(0, at + 1).join('/'))
     const blocked = above?.find((path) => present.has(path))
     if (blocked) throw new PublishError('content', blocked)
-    const own =
-      list?.document === options.document ||
-      (options.published && samePlace(options.published, site))
-    if (list && !own && !options.replace) throw new PublishError('taken')
+    // the document's own `site.publish` proves nothing: a translated copy has it too
+    if (list && list.document !== options.document && !options.replace)
+      throw new PublishError('taken')
 
     const worker = siteWorkerName(site)
     const project = projectFiles(options.files, site, worker)
