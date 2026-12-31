@@ -7,7 +7,7 @@ import type { Produced } from '../exports/types'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import { serializeDesign } from './design'
-import { layContent, templateFlag } from './design-templates'
+import { layContent, templateFlag, warnMissingImages } from './design-templates'
 import { picturesLeftOut } from './markdown'
 
 export async function outlineDesign(
@@ -35,5 +35,6 @@ export async function outlineDesign(
         'deck',
       )
     : { doc: plain, detail: { template: null, slides: plain.pages.length } }
+  warnMissingImages(detail, ctx)
   return { bytes: await serializeDesign(doc), detail }
 }

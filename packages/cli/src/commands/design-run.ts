@@ -34,6 +34,7 @@ import {
   searchTemplates,
   templateFlag,
   templateOf,
+  warnMissingImages,
   writeContentTo,
 } from '../formats/design-templates'
 import { templateQuery } from '@gladoffice/artboard/agent/templates'
@@ -810,16 +811,6 @@ async function withTemplateMusic(
     suggestion:
       'add music with addAudioClip { "track": "music", "piece": "<id>" } (music search lists pieces)',
   })
-}
-
-function warnMissingImages(detail: Record<string, unknown>, ctx: CommandContext) {
-  const missing = detail.missingAssets as string[] | undefined
-  if (missing)
-    ctx.warn({
-      code: 'images_missing',
-      message: `${missing.length} template image(s) were not found and became placeholders`,
-      suggestion: 'set image sources with updateElement { "set": { "src": "data:…" } }',
-    })
 }
 
 async function applyTemplate(

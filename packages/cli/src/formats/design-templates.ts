@@ -65,6 +65,16 @@ export async function templateFlag(args: ParsedArgs, ctx: CommandContext) {
   return spec === undefined ? undefined : withPictures(await templateOf(spec, ctx), ctx.env)
 }
 
+export function warnMissingImages(detail: Record<string, unknown>, ctx: CommandContext) {
+  const missing = detail.missingAssets as string[] | undefined
+  if (missing)
+    ctx.warn({
+      code: 'images_missing',
+      message: `${missing.length} template image(s) were not found and became placeholders`,
+      suggestion: 'set image sources with updateElement { "set": { "src": "data:…" } }',
+    })
+}
+
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
 
 let catalogue: TemplateCatalog | undefined
