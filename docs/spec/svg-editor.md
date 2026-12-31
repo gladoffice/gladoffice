@@ -2540,7 +2540,10 @@ tab but Properties`, tools/check-web-build).
   row scrolling sideways and with no shortcut hint. The editor never scrolls sideways, also after a drag (its root
   clips). Wider windows keep the three columns and show no button. One
   `@media (max-width: 720px)` block, before the coarse-pointer block.
-- **Language:** every string has a key in `apps/svg/src/i18n`, in all 21 languages; English
+- **Language:** every string has a key in `apps/svg/src/i18n`, in all 21 languages; the English
+  only late parts say (`en-late.ts`: Export, the timeline, the shortcuts list, the imports,
+  bones) loads with them (`the English of late parts loads with them, and no first word is
+among it`); English
   is in the editor chunk, the others load on demand, switching is live. zh-TW is generated.
   The editor's root names the language with the region tag the shell's page uses
   (`htmlLang`, `@gladoffice/i18n`: `zh-CN`, `ar-SA`), so the browser picks the same face for

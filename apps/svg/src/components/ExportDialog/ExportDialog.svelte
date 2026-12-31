@@ -48,6 +48,7 @@
   import type { Project } from '../../model/types'
   import { getEditor } from '../../store/editor.svelte'
   import { format as formatString } from '@gladoffice/i18n'
+  import '../../i18n/en-late'
   import type {
     EmbedFontRow,
     FontEmbedScope,

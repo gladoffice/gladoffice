@@ -13,6 +13,7 @@ import { exportLottie } from './lottie-export'
 import { prepareSvgText, SVG_TEXT_MODES, textNodes, type PreparedSvgText } from './svg-text-export'
 import { AnimationTooLargeError, VideoUnsupportedError, type VideoFormat } from './video-export'
 import { firstFamily } from '../utils/text-fonts'
+import '../i18n/en-late'
 
 interface HeadlessExportOptions {
   /** the tab's name, as the dialog starts its file name from it */

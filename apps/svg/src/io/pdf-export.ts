@@ -16,6 +16,7 @@ import { matrixForTransform, multiplyMatrices, type Matrix } from '../model/geom
 import { drawnMarkers } from '../model/markers'
 import type { Paint, Project, SceneNode, Stroke, TextNode, Vec2 } from '../model/types'
 import type { TranslationMessage } from '../i18n'
+import '../i18n/en-late'
 import { keepsPreservedPaint, rootSize, type SvgText } from './svg-serialization'
 import { fixedLength } from './svg-arc'
 import { gradientPattern, rgbaOf, stopsHaveAlpha, type Rgba } from './pdf-paint'

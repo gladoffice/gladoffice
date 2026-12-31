@@ -94,7 +94,11 @@ export const SETS = [
     moreEn: ['apps/code/src/shortcut-rows.ts', 'apps/code/src/convert/strings.ts'],
   },
   { en: 'apps/music/src/strings.ts', dir: 'apps/music/src/i18n' },
-  { en: 'apps/svg/src/i18n/en.ts', dir: 'apps/svg/src/i18n' },
+  {
+    en: 'apps/svg/src/i18n/en.ts',
+    moreEn: ['apps/svg/src/i18n/en-late.ts'],
+    dir: 'apps/svg/src/i18n',
+  },
   // the Optimized SVG options panel, loaded with it (svg-editor.md, Optimized SVG)
   { en: 'apps/svg/src/i18n/optimize/en.ts', dir: 'apps/svg/src/i18n/optimize' },
   // the Trace image panel and its messages, loaded with it

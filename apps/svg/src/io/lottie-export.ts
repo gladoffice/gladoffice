@@ -10,6 +10,7 @@ import { withBakedBends } from '../bones/skin-bake'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
 import type { Matrix } from '../model/geometry'
 import type { TranslationMessage } from '../i18n'
+import '../i18n/en-late'
 import {
   isGradient,
   type AnimatableProperty,

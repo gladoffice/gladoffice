@@ -18,6 +18,7 @@ import {
 import { applyMasks, matteClip } from './lottie-import-masks'
 import { importContainer, registerNode } from './lottie-import-shapes'
 import { importText } from './lottie-import-text'
+import '../i18n/en-late'
 
 /** What a composition's layers share: the document's assets and fonts and the nesting. */
 export interface LayerScope {

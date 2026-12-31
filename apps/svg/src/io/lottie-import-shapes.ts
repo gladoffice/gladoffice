@@ -49,6 +49,7 @@ import {
 } from './lottie-import-outline'
 import { bakedTrack } from './lottie-import-sample'
 import { readStyle, shiftStyle } from './lottie-import-style'
+import '../i18n/en-late'
 
 function identityTransform(): Transform {
   return { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, anchorX: 0, anchorY: 0 }

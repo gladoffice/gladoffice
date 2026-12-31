@@ -3,6 +3,7 @@
 // lottie-import-layers.ts, a shape list in lottie-import-shapes.ts.
 import type { Clipper } from '../engine/region'
 import type { TranslationMessage } from '../i18n'
+import '../i18n/en-late'
 import type { Project, SceneNode } from '../model/types'
 import {
   type JsonObject,

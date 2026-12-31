@@ -5,6 +5,7 @@ import { sampleTrack } from '../engine/sample'
 import type { Clipper } from '../engine/region'
 import { applyMatrix, clamp, matrixForTransform } from '../model/geometry'
 import type { TranslationMessage, TranslationVars } from '../i18n'
+import '../i18n/en-late'
 import { bakedTrack, valueAt } from './lottie-import-sample'
 import type {
   AnimatableProperty,
