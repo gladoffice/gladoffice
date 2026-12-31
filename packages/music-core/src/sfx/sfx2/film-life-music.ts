@@ -56,11 +56,12 @@ const dhak = (c: Band, seconds: number): Signal => {
   const stick = hiss(c, 0.09, [1150, 0.8, 0.3, 0.0006, 0.007, 3000, 0.8, 0.13, 0.0004, 0.003])
   const drum = blend(
     c,
-    [skin(c, seconds, 84, 0.22, 0.03, 0.15, [1, 0.12]), 1],
-    [ring(c, seconds, head, { rise: 0.0009 }), 1.35],
-    [stick, 1.9],
+    [skin(c, seconds, 84, 0.22, 0.03, 0.11, [1, 0.12]), 0.6],
+    [ring(c, seconds, head, { rise: 0.0004 }), 1.9],
+    // the wood on the skin is what small speakers have of it
+    [stick, 6],
   )
-  return soften(drum, 1.9)
+  return soften(drum, 5)
 }
 
 /** a cane on the tight side: the crack, a high dry skin, and the cane chattering on it */

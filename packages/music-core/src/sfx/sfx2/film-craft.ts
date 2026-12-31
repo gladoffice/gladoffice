@@ -18,7 +18,7 @@ const dull = (s: Stage, hz: number) => {
 
 /** a brick set down: pushed through the mortar, then tapped with the trowel's handle */
 const brick = (id: string, label: string, size: number, slide: number, taps: number[]) =>
-  scene('objects', id, label, 0.4, 'brick, mortar, wall, mason, build, trowel', 3, (s) => {
+  scene('objects', id, label, 0.4, 'brick, mortar, wall, mason, build, trowel', 5, (s) => {
     const rub = push(slide, 0.6)
     const grit = [broad(1300 * size, 1), broad(2900 * size, 0.8), broad(5200, 0.4)]
     s.creak(0, 0.3, slide, () => 420, 0.9, grit, rub)
@@ -140,7 +140,7 @@ export const filmCraft: Sfx1Module[] = [
     'Flip book',
     4,
     'paper, pages, flip, thumb, animation, pad',
-    1.5,
+    3,
     (s) => {
       const bend = (t: number) => (t / 0.18) ** 0.8 * ramp(0.18 - t, 0, 0.006)
       for (let k = 0; k < 16; k++) {
@@ -189,20 +189,13 @@ export const filmCraft: Sfx1Module[] = [
     1.3,
     (s) => {
       const go = hold(2.18, 0.05, 0.3)
-      const roll = (t: number) => go(t) * (0.82 + 0.18 * Math.sin(2 * Math.PI * 4.6 * t))
-      // the film of paint splits into threads that snap by the hundred
+      const roll = (t: number) => go(t) * (0.65 + 0.35 * Math.sin(2 * Math.PI * 4.6 * t))
+      // the film of paint splits into threads: those that snap one by one make it sticky
       const threads = [broad(900, 0.6), broad(1900, 1), broad(3600, 0.7)]
-      s.creak(0, 0.5, 2.18, () => 620, 0.95, threads, roll)
-      s.grains(
-        0.02,
-        2.05,
-        () => 0.7,
-        () => 170,
-        [700, 2600],
-        0.003,
-      )
-      s.air(0, 0.42, 2.18, line([0, 1500], [1, 2100], [2.18, 1700]), 0.6, roll)
-      s.air(0, 0.2, 2.18, 260, 0.8, roll)
+      s.creak(0, 0.22, 2.18, () => 620, 0.95, threads, roll)
+      s.grains(0.02, 2.05, roll, () => 130, [700, 2600], 0.003)
+      s.air(0, 0.2, 2.18, line([0, 1500], [1, 2100], [2.18, 1700]), 0.6, roll)
+      s.air(0, 0.14, 2.18, 260, 0.8, roll)
       dull(s, 3000)
       // the axle, once a turn
       for (let k = 0; k < 9; k++) squeak(s, 0.14 + k * 0.2174, s.rand(0.07, 0.12), 0.07, 1850, 2150)
@@ -304,13 +297,13 @@ export const filmCraft: Sfx1Module[] = [
         () => 13,
         (t) => s.bubble(t, s.rand(0.12, 0.35), s.rand(95, 240), s.rand(0.02, 0.045)),
       )
-      // gas and burning binder, and a spark now and then
-      s.air(0, 0.16, 3.48, 4300, 0.6, (t) => flow(t) * surge(t))
+      // gas and burning binder, and the sparks that tell it from water
+      s.air(0, 0.1, 3.48, 4300, 0.6, (t) => flow(t) * surge(t))
       s.scatter(
         0.2,
         3.2,
-        () => 7,
-        (t) => s.puff(t, s.rand(0.15, 0.5), s.rand(3000, 6500), 1.5, 0.0025),
+        () => 14,
+        (t) => s.puff(t, s.rand(0.5, 2.2), s.rand(3000, 6500), 1.5, 0.004),
       )
     },
   ),
@@ -380,17 +373,18 @@ export const filmCraft: Sfx1Module[] = [
       const turn = (t: number) => go(t) * (0.8 + 0.2 * Math.sin(2 * Math.PI * 7 * t))
       // a thin tacky film: finer and drier than wall paint
       const film = [broad(2500, 0.8), broad(4600, 1), broad(7600, 0.6)]
-      s.creak(0, 0.6, 1.38, line([0, 1000], [0.7, 1500], [1.38, 1100]), 0.95, film, go)
+      s.creak(0, 0.18, 1.38, line([0, 1000], [0.7, 1500], [1.38, 1100]), 0.95, film, turn)
+      // it lets go in single snaps
       s.grains(
         0.01,
         1.3,
-        () => 0.7,
-        () => 220,
-        [2200, 6500],
-        0.0012,
+        (t) => 2.2 * turn(t),
+        () => 110,
+        [1800, 5200],
+        0.0016,
       )
-      s.air(0, 0.22, 1.38, 210, 1, turn)
-      s.air(0, 0.2, 1.38, 1100, 0.8, go)
+      s.air(0, 0.1, 1.38, 210, 1, turn)
+      s.air(0, 0.1, 1.38, 1100, 0.8, go)
       dull(s, 3500)
     },
   ),
@@ -403,11 +397,12 @@ export const filmCraft: Sfx1Module[] = [
     'clay, pottery, slap, wet, thud, potter',
     3.5,
     (s) => {
-      s.thump(0.006, 0.75, 210, 98, 0.045)
+      // a long falling tone here would be a drum
+      s.thump(0.006, 0.45, 150, 98, 0.022)
       // the flat wet face shuts the air out, then the lump spreads
-      s.puff(0.006, 1.5, 950, 0.6, 0.011, 0.0008)
+      s.puff(0.006, 1.7, 950, 0.6, 0.014, 0.0008)
       s.puff(0.006, 0.8, 2600, 0.6, 0.005)
-      s.puff(0.012, 0.6, 420, 0.8, 0.035, 0.004)
+      s.puff(0.008, 0.9, 260, 0.6, 0.035, 0.002)
       s.grains(
         0.02,
         0.2,

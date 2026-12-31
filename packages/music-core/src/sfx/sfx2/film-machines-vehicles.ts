@@ -59,16 +59,16 @@ export const vehicles: Sfx1Module[] = [
       const run = engine(c, line([0, 27], [0.3, 19], [0.55, 14], [0.85, 9]), {
         ...CAR,
         rough: 0.25,
-        soft: 480,
-        clatter: 0.2,
+        soft: 900,
+        clatter: 0.5,
       })
       const out = c.shape(run, (t) => lurch(t) * life(t))
       const shell: Mode[] = [
-        [47, 1.3, 0.05],
-        [88, 1.1, 0.045],
-        [163, 0.9, 0.035],
-        [310, 0.6, 0.022],
-        [640, 0.35, 0.012],
+        [47, 0.8, 0.05],
+        [88, 0.9, 0.045],
+        [163, 1, 0.035],
+        [310, 1, 0.025],
+        [640, 0.8, 0.015],
       ]
       for (const [at, force] of [
         [0.012, 1.3],

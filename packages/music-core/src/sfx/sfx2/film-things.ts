@@ -288,10 +288,10 @@ export const filmThings: Sfx1Module[] = [
     away(s, 2900)
   }),
   scene('sport', 'ball-in-glove', 'Ball in a leather glove', 0.5, 'baseball, catch, glove, mitt, leather, smack', 2.6, (s) => {
-    s.puff(0.004, 1.9, 950, 0.55, 0.012, 0.0004)
-    s.puff(0.004, 0.9, 2700, 0.7, 0.003, 0.0003)
+    s.puff(0.004, 1.9, 950, 0.55, 0.016, 0.0004)
+    s.puff(0.004, 0.9, 2700, 0.7, 0.004, 0.0003)
     // the pocket closes round the ball
-    s.thump(0.005, 0.5, 235, 128, 0.028, 0.0012)
+    s.thump(0.005, 0.3, 200, 140, 0.02, 0.0012)
     s.blow(0.005, 0.7, [[342, 1, 0.016], [560, 0.7, 0.01]], 0.0008)
     s.puff(0.03, 0.12, 620, 0.7, 0.05, 0.01)
   }),

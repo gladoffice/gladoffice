@@ -203,13 +203,14 @@ const sledDogs: Sfx1Recipe = (sr, rng, seconds) => {
     for (let dog = 0; dog < 6; dog++) {
       const strides = 15 + (dog % 3)
       const start = own.next() * (seconds / strides)
-      const near = 1 - 0.09 * dog
+      // the nearest leads: six equally strong trots are only rustling
+      const near = 0.68 ** dog
       const weight = between(own, 0.9, 1.15)
       for (let k = 0; k < strides * 2; k++) {
         // a diagonal pair of paws: a pat, and the packed snow giving way under it
         const at = start + ((k + between(own, 0, 0.1)) * seconds) / (strides * 2)
         const force = near * between(own, 0.75, 1)
-        put(burst(sr, own, 330 * weight, 1, 0.003, 0.014), at, 0.62 * force)
+        put(burst(sr, own, 330 * weight, 1, 0.003, 0.014), at, 0.8 * force)
         const snow = rub(sr, own, 0.055, 1500 * weight, 1, push(0.055, 1), 420, 0.9)
         put(snow, at + 0.006, 0.5 * force)
       }
@@ -226,7 +227,7 @@ const sledDogs: Sfx1Recipe = (sr, rng, seconds) => {
           ],
           push(0.13, 1.2),
         )
-        put(pant, start + ((k + 0.3) * seconds) / strides, 0.17 * near)
+        put(pant, start + ((k + 0.3) * seconds) / strides, 0.4 * near)
       }
     }
     // rings and snap hooks on the lines

@@ -73,13 +73,13 @@ export const filmKitchen: Sfx1Module[] = [
       s.thump(t, 0.5 * g, 190, 150, 0.018)
     }
   }),
-  scene('kitchen', 'cup-on-cardboard', 'Cup set on a box', 0.5, 'cup, mug, cardboard, parcel, box, tap', 3, (s) => {
+  scene('kitchen', 'cup-on-cardboard', 'Cup set on a box', 0.5, 'cup, mug, cardboard, parcel, box, tap', 5, (s) => {
     // the lid of the box is a drum of paper: low, hollow and gone at once
-    s.thump(0.006, 0.7, 185, 128, 0.032)
-    s.blow(0.006, 1.3, [[172, 1, 0.034], [298, 1.3, 0.024], [455, 1.3, 0.016], [720, 0.9, 0.011]], 0.0009)
-    s.puff(0.006, 0.9, 620, 0.7, 0.009, 0.001)
-    s.blow(0.006, 0.34, body(1520, CUP, [22, 0.004]), 0.00015)
-    s.blow(0.058, 0.25, [[178, 1, 0.026], [310, 0.7, 0.018], [1520, 0.18, 0.02]], 0.0008)
+    s.thump(0.006, 0.3, 160, 128, 0.018)
+    s.blow(0.006, 1.3, [[172, 0.7, 0.02], [298, 1.3, 0.018], [455, 1.3, 0.014], [720, 1, 0.01]], 0.0006)
+    s.puff(0.006, 1.5, 520, 0.6, 0.012, 0.001)
+    s.blow(0.006, 0.5, body(1520, CUP, [17, 0.0033]), 0.00015)
+    s.blow(0.058, 0.35, [[178, 0.8, 0.026], [310, 0.9, 0.018], [1520, 0.25, 0.036]], 0.0008)
   }),
   scene('kitchen', 'mug-set-down', 'Mug set down', 0.42, 'mug, stoneware, pottery, table, cup, clunk', 2.9, (s) => {
     // thick, porous stoneware on a table top: the wood speaks first, the clay is dull
@@ -87,7 +87,7 @@ export const filmKitchen: Sfx1Module[] = [
     const table = body(158, BOARD, WOOD)
     for (const [t, g] of [[0.006, 1], [0.041, 0.24]] as const) {
       s.blow(t, 1.2 * g, table, 0.0007)
-      s.thump(t, 0.8 * g, 165, 112, 0.026)
+      s.thump(t, 0.4 * g, 150, 118, 0.018)
       s.blow(t, 1.25 * g, mug, 0.00025)
       s.puff(t, 0.4 * g, 1300, 0.7, 0.004)
     }
@@ -134,7 +134,7 @@ export const filmKitchen: Sfx1Module[] = [
     const shake = (t: number) => Math.exp(-1.5 * t) * (1 - ramp(t, 1.25, 1.58))
     // the shelf goes to and fro some eleven times a second; at each turn a few things meet
     for (let k = 0; k < 17; k++) {
-      const turn = 0.006 + k * 0.088
+      const turn = 0.006 + k * 0.088 + (k ? s.rand(-0.016, 0.016) : 0)
       const count = k ? 1 + Math.floor(s.rand(0, 3.9)) : 2
       for (let j = 0; j < count; j++) {
         const t = turn + (j ? s.rand(0.004, 0.05) : 0)
@@ -346,9 +346,10 @@ export const filmKitchen: Sfx1Module[] = [
     })
   }),
   scene('kitchen', 'dough-slap', 'Dough slapped down', 0.6, 'dough, bread, knead, bakery, table, slap', 2.9, (s) => {
-    s.thump(0.004, 1.3, 128, 72, 0.045, 0.003)
+    s.thump(0.004, 0.65, 105, 78, 0.028, 0.003)
     s.blow(0.005, 0.8, body(138, BOARD, WOOD), 0.0014)
-    s.puff(0.004, 1.7, 360, 0.7, 0.026, 0.003)
+    s.puff(0.004, 1.2, 170, 0.6, 0.034, 0.003)
+    s.puff(0.004, 1.7, 420, 0.7, 0.026, 0.002)
     s.puff(0.005, 1, 1050, 0.7, 0.013, 0.0015)
     // flour is blown out from under it; the folded edge settles and sticks
     s.air(0.008, 0.16, 0.2, 3400, 0.6, hit(0.008, 0.04))
