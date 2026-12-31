@@ -247,6 +247,21 @@ describe('a save', () => {
     ])
   })
 
+  it('leaves out an unknown field, names it and writes a file that opens', async () => {
+    const group = { ...box, id: 'g', type: 'group', rotation: 0, opacity: 1 }
+    const elements = [
+      { ...text, fx: 3 },
+      { ...group, children: [{ ...text, id: 'in', hole: 1 }] },
+    ]
+    const pages = [{ ...doc.pages[0]!, elements }]
+    expect(await leftOut({ ...doc, pages } as unknown as ArtboardDocument)).toEqual([
+      'pages[0].elements[0].fx: unknown field was dropped',
+      'pages[0].elements[1].children[0].hole: unknown field was dropped',
+    ])
+    // the open document itself stays as it is
+    expect(elements[0]).toHaveProperty('fx', 3)
+  })
+
   it('says nothing of what is only tidied: a style equal to its text, an empty list', async () => {
     const runs = [{ text: 'One', fontWeight: text.fontWeight }]
     const tidied = {
