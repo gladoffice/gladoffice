@@ -216,6 +216,21 @@ describe('w14:paraId', () => {
     expect(await paraIds(saved)).toEqual([])
   })
 
+  it('a table with a nested one is known by all its words', async () => {
+    const p = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`
+    const table = (...cells: string[]) =>
+      `<w:tbl><w:tr>${cells.map((cell) => `<w:tc>${cell}</w:tc>`).join('')}</w:tr></w:tbl>`
+    const first = async (body: string) =>
+      /w14:paraId="(\w+)"/.exec(
+        await assignParaIds(`<w:document><w:body>${body}</w:body></w:document>`),
+      )![1]
+    for (const lead of [table(p('in')) + p(''), p('x') + table(p('in'))])
+      expect(await first(table(lead, p('Alice')))).not.toBe(await first(table(lead, p('Bob'))))
+    // what follows the table is no part of it
+    const nested = table(table(p('in')) + p(''), p('Alice'))
+    expect(await first(nested + p('one'))).toBe(await first(nested + p('two')))
+  })
+
   it('a paragraph id is added beside a single-quoted mc:Ignorable', async () => {
     const parsed = await parseDocx(
       await buildDocx({

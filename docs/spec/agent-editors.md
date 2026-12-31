@@ -729,6 +729,7 @@ Acceptance:
   `setCoverPage gives the cover fresh ids, never those of the blocks it replaced`,
   `addComment, insertFootnote, insertChart and insertPicture take a block id`
   (`packages/cli/tests/docx-block-ids.test.ts`)
+- `a table with a nested one is known by all its words` (same file)
 - `a regenerated table keeps the id of its first paragraph`,
   `a new paragraph never gets the id of a paragraph the save removed`,
   `a save gives every copy of a duplicated id after the first a new one`,
