@@ -487,8 +487,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         import('./office-pdf').then(({ convertOfficeToPdf }) =>
           convertOfficeToPdf(file, options, { lang: currentLang }),
         ),
-      chartFilm: (table, options) =>
-        import('./chart-film').then(({ chartFilm }) => chartFilm(table, options)),
+      chartFilm: (...film) => import('./chart-film').then(({ chartFilm }) => chartFilm(...film)),
+      readChartFilm: (file) =>
+        import('./chart-film').then(({ readChartFilm }) => readChartFilm(file)),
     }
     const { mountEditor } = await loaders[message.kind]()
     if (disposed) return

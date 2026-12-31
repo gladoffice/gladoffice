@@ -5,12 +5,15 @@
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { createDocument, createPage } from '../utils/factory'
 import { areParts, barRace, columns, lines, ring } from './data-film-charts'
+import { drawnAgain, signed } from './data-film-again'
 import {
   block,
+  CLOSE,
   fitted,
   label,
   linesOf,
   LOOK,
+  OPEN,
   play,
   step,
   texts,
@@ -18,6 +21,7 @@ import {
   type Clock,
   type Frame,
 } from './data-film-kit'
+import { inStyle } from './data-film-look'
 import { filmNumber } from './data-film-number'
 import {
   FILM_SECONDS,
@@ -29,11 +33,10 @@ import {
   type FilmTable,
 } from './data-film-plan'
 
+export { filmOf } from './data-film-again'
 export * from './data-film-plan'
 
-/** ms: the opening, the closing, the first growth and the finished chart before it closes */
-const OPEN = 2400
-const CLOSE = 3200
+/** ms: the first growth and the finished chart before it closes */
 const GROWN = 1700
 const HOLD = 1400
 
@@ -233,12 +236,16 @@ function closing(
   return out
 }
 
-/** the film of a table; throws the plan's problem when there is none */
+/**
+ * the film of a table, drawn in `earlier` when that is a chart film to make again; throws the
+ * plan's problem when there is none
+ */
 export function dataFilm(
   source: FilmTable,
   options: FilmOptions,
+  earlier?: ArtboardDocument,
 ): { doc: ArtboardDocument; notices: FilmNotice[]; seconds: number } {
-  const { kind, portrait = false, locale } = options
+  const { kind, style = 'isotype', portrait = false, locale } = options
   const plan = filmPlan(source, options)
   if (plan.problem) throw new Error(plan.problem)
   const { table, notices } = plan
@@ -283,5 +290,6 @@ export function dataFilm(
   ]
   doc.pages[1]!.transition = { effect: 'fade', duration: 400 }
   doc.pages[2]!.transition = { effect: 'fade', duration: 400 }
-  return { doc, notices, seconds }
+  doc.pages = signed(inStyle(doc.pages, style), kind, style)
+  return { doc: earlier ? drawnAgain(earlier, doc) : doc, notices, seconds }
 }

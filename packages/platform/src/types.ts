@@ -277,6 +277,7 @@ export interface EditorContext {
   /**
    * A table as an animated chart film (docs/spec/data-film.md): the bytes of a new video
    * document, its values written by the Region. The code that draws it loads on first use.
+   * With the bytes of an `earlier` one, that film with its chart drawn again.
    */
   chartFilm?(
     table: {
@@ -288,12 +289,22 @@ export interface EditorContext {
     },
     options: {
       kind: 'race' | 'columns' | 'line' | 'ring'
+      style?: 'isotype' | 'swiss' | 'editorial' | 'dark-tech' | 'chalkboard'
       title: string
       seconds: number
       portrait: boolean
       rest: string
     },
+    earlier?: Uint8Array,
   ): Promise<Uint8Array>
+  /** What a chart film was made with; null for any other file. */
+  readChartFilm?(file: Uint8Array): Promise<{
+    kind: 'race' | 'columns' | 'line' | 'ring'
+    style: 'isotype' | 'swiss' | 'editorial' | 'dark-tech' | 'chalkboard'
+    title: string
+    seconds: number
+    portrait: boolean
+  } | null>
   /** A new PDF tab made from these files: Home's PDF card took a drop. */
   sources?: OfficeFile[]
   /** Without a file or template: the canvas of a new design (Home's Website & App card). */

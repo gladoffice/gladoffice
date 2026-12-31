@@ -17,11 +17,20 @@ export type FilmPeriods = 'columns' | 'rows'
 
 interface FilmTableOptions {
   /// The cells' number formats, in the grid's shape; missing ones are General.
-  readonly formats?: readonly (readonly (string | undefined)[])[]
+  readonly formats?: Formats
   readonly date1904?: boolean
   /// Which way time runs: across the columns or down the rows; absent: as the table reads.
   readonly periods?: FilmPeriods
+  /// The grid's rows and columns that the sheet hides, by hand or by a filter: left out.
+  readonly hidden?: FilmHidden
 }
+export interface FilmHidden {
+  readonly rows: readonly number[]
+  readonly columns: readonly number[]
+}
+
+type Grid = readonly (readonly ChartGridValue[])[]
+type Formats = readonly (readonly (string | undefined)[])[]
 
 const isNumber = (v: ChartGridValue): boolean =>
   typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)))
@@ -36,6 +45,29 @@ function timeLike(labels: readonly string[]): boolean {
   return !!recommendCharts([['', 'v'], ...labels.map((l) => [l, 1])])?.items.some(
     (i) => i.reason === 'time',
   )
+}
+
+const blank = (v: ChartGridValue) => v === null || v === undefined || String(v).trim() === ''
+
+/// What a heading of sums is called in the app's languages.
+const TOTAL = new Set(
+  (
+    'total|totals|sum|grand total|total general|total général|total geral|totale|totale generale|' +
+    'somma|suma|soma|somme|gesamt|gesamtsumme|summe|insgesamt|totaal|som|eindtotaal|razem|ogółem|' +
+    'suma końcowa|celkem|součet|celkový součet|итого|всего|сумма|общий итог|المجموع|الإجمالي|' +
+    'المجموع الكلي|الإجمالي الكلي|סה"כ|סה״כ|סך הכל|कुल|कुल योग|योग|jumlah|jumlah total|' +
+    'jumlah besar|合計|総計|小計|総合計|合计|总计|小计|共计|總計|共計|합계|총계|총합계|소계|' +
+    'รวม|ผลรวม|ยอดรวม|รวมทั้งหมด|tổng|tổng cộng|tổng số'
+  ).split('|'),
+)
+/// One of these, or a name with Total after it, as Data › Subtotal writes (`North Total`).
+function isTotal(v: ChartGridValue): boolean {
+  if (typeof v !== 'string') return false
+  const text = v
+    .trim()
+    .toLowerCase()
+    .replace(/\s*[:：]$/, '')
+  return TOTAL.has(text) || /\s(?:sub)?total$/.test(text)
 }
 
 const isYear = (v: ChartGridValue): boolean =>
@@ -70,16 +102,130 @@ function unitOf(pattern: string | undefined) {
   return { decimals, ...(prefix ? { prefix } : {}), ...(suffix ? { suffix } : {}) }
 }
 
-/// The table in a grid of raw values, or null when there is nothing to chart.
-export function filmTable(
-  grid: readonly (readonly ChartGridValue[])[],
-  options: FilmTableOptions = {},
-) {
-  const { formats, date1904 = false } = options
-  const dated = (r: number, c: number) => {
+const without = <T>(
+  grid: readonly (readonly T[])[],
+  rows: readonly number[],
+  columns: readonly number[],
+): T[][] =>
+  grid.flatMap((row, r) => (rows.includes(r) ? [] : [row.filter((_, c) => !columns.includes(c))]))
+
+/// The table in a grid of raw values, or null when there is nothing to chart. `left` counts
+/// what is not in it: hidden rows and columns, totals, and values added to another of the same
+/// name and period.
+export function filmTable(given: Grid, options: FilmTableOptions = {}) {
+  const { date1904 = false, periods, hidden = { rows: [], columns: [] } } = options
+  const grid = without(given, hidden.rows, hidden.columns)
+  const formats = options.formats && without(options.formats, hidden.rows, hidden.columns)
+  const unseen =
+    hidden.rows.filter((r) => given[r]?.some((v) => !blank(v))).length +
+    hidden.columns.filter((c) => given.some((row) => !blank(row[c]))).length
+  if (!grid.length) return null
+  const long = longTable(grid, formats, date1904, periods)
+  if (long) return { ...long, left: { ...long.left, hidden: unseen } }
+
+  let rows = grid.flatMap((row, r) => (r && isTotal(row[0]) ? [r] : []))
+  let columns = grid[0]!.flatMap((v, c) => (c && isTotal(v) ? [c] : []))
+  // sums alone are a table too
+  if (rows.length >= grid.length - 1) rows = []
+  if (columns.length >= grid[0]!.length - 1) columns = []
+  const table = wideTable(
+    without(grid, rows, columns),
+    formats && without(formats, rows, columns),
+    date1904,
+    periods,
+  )
+  return (
+    table && { ...table, left: { hidden: unseen, totals: rows.length + columns.length, summed: 0 } }
+  )
+}
+
+const isDate = (grid: Grid, formats: Formats | undefined, date1904: boolean) => {
+  return (r: number, c: number) => {
     const v = grid[r]?.[c]
     return typeof v === 'number' && dateValueText(v, formats?.[r]?.[c], date1904) !== undefined
   }
+}
+
+/// A table of one value a row: of its three columns one holds the points in time, one the names
+/// (text, each at several points in time) and the last of numbers the values. Null for any other.
+function longTable(
+  grid: Grid,
+  formats: Formats | undefined,
+  date1904: boolean,
+  asked: FilmPeriods | undefined,
+) {
+  if (grid.length < 3 || grid.some((row) => row.length !== 3)) return null
+  const dated = isDate(grid, formats, date1904)
+  const at = grid.map((_, r) => r)
+  const said = (c: number) => at.slice(1).filter((r) => !blank(grid[r]![c]))
+  const text = (r: number, c: number) =>
+    blank(grid[r]![c]) ? '' : displayText(grid[r]![c]!, formats?.[r]?.[c], date1904).trim()
+  const numeric = [0, 1, 2].filter((c) => {
+    const cells = said(c).filter((r) => !text(r, c).startsWith('#'))
+    return cells.length > 0 && cells.every((r) => isNumber(grid[r]![c]) && !dated(r, c))
+  })
+  const value = numeric.at(-1)
+  if (value === undefined) return null
+  const labels = [0, 1, 2].filter((c) => c !== value)
+  const period = [...labels]
+    .reverse()
+    .find(
+      (c) =>
+        said(c).every((r) => dated(r, c)) || timeLike([...new Set(said(c).map((r) => text(r, c)))]),
+    )
+  const name = labels.find((c) => c !== period)!
+  if (period === undefined || numeric.includes(name)) return null
+
+  const top = isNumber(grid[0]![value]) ? 0 : 1
+  const full = at.slice(top).filter((r) => text(r, name) && text(r, period))
+  const kept = full.filter((r) => !isTotal(grid[r]![name]) && !isTotal(grid[r]![period]))
+  const names = [...new Set(kept.map((r) => text(r, name)))]
+  const when = new Map<string, number | string>()
+  for (const r of kept) {
+    const v = grid[r]![period]!
+    const key = typeof v === 'number' ? v : text(r, period)
+    const known = when.get(text(r, period))
+    if (known === undefined || known > key) when.set(text(r, period), key)
+  }
+  // text that sorts as time does; other labels keep the order they come in
+  const sorts = [...when.values()].every(
+    (v) => typeof v === 'number' || /^\d{4}(?:-\d\d){0,2}$/.test(v),
+  )
+  const moments = [...when].sort(([, a], [, b]) => (sorts ? (a < b ? -1 : a > b ? 1 : 0) : 0))
+  const periods = moments.map(([label]) => label)
+  const values = names.map(() => periods.map((): number | null => null))
+  const [row, column] = [names, periods].map((list) => new Map(list.map((v, i) => [v, i])))
+  let summed = 0
+  for (const r of kept) {
+    const v = grid[r]![value]
+    if (!isNumber(v)) continue
+    const own = values[row!.get(text(r, name))!]!
+    const p = column!.get(text(r, period))!
+    if (own[p] !== null) summed++
+    own[p] = (own[p] ?? 0) + Number(v)
+  }
+  // a name at one point in time each: a wide table whose first column of numbers is years
+  if (!values.some((own) => own.filter((v) => v !== null).length > 1)) return null
+  const flip = asked === 'columns'
+  const pattern = formats?.[kept.find((r) => isNumber(grid[r]![value]))!]?.[value]
+  return {
+    names: flip ? periods : names,
+    periods: flip ? names : periods,
+    values: flip ? periods.map((_, p) => values.map((own) => own[p]!)) : values,
+    unit: unitOf(pattern),
+    along: flip ? ('columns' as const) : ('rows' as const),
+    ...(top && text(0, value) ? { title: text(0, value) } : {}),
+    left: { totals: full.length - kept.length, summed },
+  }
+}
+
+function wideTable(
+  grid: Grid,
+  formats: Formats | undefined,
+  date1904: boolean,
+  asked: FilmPeriods | undefined,
+) {
+  const dated = isDate(grid, formats, date1904)
   // a date is a label, never an amount
   const cells = grid.map((row, r) =>
     row.map((v, c) => (dated(r, c) ? displayText(v as number, formats?.[r]?.[c], date1904) : v)),
@@ -107,7 +253,7 @@ export function filmTable(
   const acrossTime = top && (columns.every((c) => dated(0, c)) || timeLike(across))
   const downTime = side && (rows.every((r) => dated(r, 0)) || timeLike(down))
   const periods: FilmPeriods =
-    options.periods ??
+    asked ??
     (acrossTime !== downTime
       ? acrossTime
         ? 'columns'

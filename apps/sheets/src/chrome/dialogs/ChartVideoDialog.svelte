@@ -5,16 +5,24 @@
   import {
     FILM_KINDS,
     FILM_SECONDS,
+    FILM_STYLES,
     filmKind,
     filmPlan,
     type FilmKind,
     type FilmNotice,
     type FilmProblem,
+    type FilmStyle,
   } from '@gladoffice/artboard/video/data-film-plan'
+  import { inputFiles } from '@gladoffice/platform/browser'
   import type { FilmPeriods } from '@gladoffice/sheets-core/film-table'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
-  import { filmFile, gridTable, type FilmGrid } from '../../renderer/chart-film-file'
+  import {
+    filmFile,
+    gridTable,
+    type EarlierFilm,
+    type FilmGrid,
+  } from '../../renderer/chart-film-file'
   import { linkHost } from '../../renderer/link-host'
   import { getChrome } from '../context'
   import type { SheetsKey } from '../i18n'
@@ -28,6 +36,13 @@
     line: 'dlgFilmLine',
     ring: 'dlgFilmRing',
   }
+  const STYLE: Record<FilmStyle, SheetsKey> = {
+    isotype: 'dlgFilmIsotype',
+    swiss: 'dlgFilmSwiss',
+    editorial: 'dlgFilmEditorial',
+    'dark-tech': 'dlgFilmDarkTech',
+    chalkboard: 'dlgFilmChalkboard',
+  }
   const PROBLEM: Record<FilmProblem, SheetsKey> = {
     'no-names': 'dlgFilmNoNames',
     'no-periods': 'dlgFilmNoPeriods',
@@ -40,6 +55,9 @@
     gaps: 'dlgFilmGaps',
     rest: 'dlgFilmRest',
     last: 'dlgFilmLast',
+    hidden: 'dlgFilmHidden',
+    totals: 'dlgFilmTotals',
+    summed: 'dlgFilmSummed',
   }
   const chrome = getChrome()
   const t = $derived(chrome.t)
@@ -49,6 +67,7 @@
   let periods: FilmPeriods = $state(first.along)
   const table = $derived(gridTable(grid, periods) ?? first)
   let kind: FilmKind = $state(filmKind(first))
+  let style: FilmStyle = $state('isotype')
   let title = $state(first.title ?? '')
   let portrait = $state(false)
   const plan = $derived(filmPlan(table, { kind, portrait }))
@@ -58,18 +77,37 @@
   let busy = $state(false)
   let error = $state('')
 
+  /** a film to draw again: its settings are taken over, its shape stays */
+  let earlier: EarlierFilm | undefined = $state.raw()
+
+  async function takeEarlier(): Promise<void> {
+    const [file] = await inputFiles({ accept: ['.glad'] })
+    if (!file) return
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const made = await linkHost.readChartFilm!(bytes)
+    error = made ? '' : t('dlgFilmNotOne', { name: file.name })
+    if (!made) return
+    earlier = { name: file.name, bytes }
+    ;({ kind, style, title, portrait, seconds: asked } = made)
+  }
+
   async function create(): Promise<void> {
     if (busy || plan.problem) return
     busy = true
     error = ''
     try {
-      const file = await filmFile(table, {
-        kind,
-        portrait,
-        seconds,
-        title: title.trim() || t('appChartVideo'),
-        rest: t('dlgFnCatOther'),
-      })
+      const file = await filmFile(
+        table,
+        {
+          kind,
+          style,
+          portrait,
+          seconds,
+          title: title.trim() || t('appChartVideo'),
+          rest: t('dlgFnCatOther'),
+        },
+        earlier,
+      )
       linkHost.openNew?.(file)
       chrome.closeDialog()
     } catch (reason) {
@@ -119,9 +157,19 @@
       />
     </label>
     <label>
+      {t('dlgFilmStyle')}
+      <Dropdown
+        ariaLabel={t('dlgFilmStyle')}
+        value={style}
+        options={FILM_STYLES.map((value) => ({ value, label: t(STYLE[value]) }))}
+        onPick={(value) => (style = value)}
+      />
+    </label>
+    <label>
       {t('dlgFilmShape')}
       <Dropdown
         ariaLabel={t('dlgFilmShape')}
+        disabled={!!earlier}
         value={portrait ? 'portrait' : 'landscape'}
         options={[
           { value: 'landscape', label: `${t('appLandscape')} (16:9)` },
@@ -142,7 +190,15 @@
         onCommit={(value) => (asked = value)}
       />
     </label>
+    <div class="dialog-span">
+      <button type="button" data-earlier onclick={() => void takeEarlier()}
+        >{t('dlgFilmAgain')}</button
+      >
+    </div>
     <div class="dialog-span" aria-live="polite">
+      {#if earlier}
+        <p class="dialog-note" data-again>{t('dlgFilmAgainNote', { name: earlier.name })}</p>
+      {/if}
       {#if plan.problem}
         <p class="dialog-note" data-problem={plan.problem}>{t(PROBLEM[plan.problem])}</p>
       {:else}

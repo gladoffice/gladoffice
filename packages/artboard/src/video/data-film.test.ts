@@ -5,7 +5,17 @@ import { countFrame } from '../animation/countup'
 import { buildTimeline } from '../animation/timeline'
 import { parseGladOfficeFile, serializeDoc } from '../model'
 import type { CanvasElement, ElementAnimation, GroupElement, Page, TextElement } from '../types'
-import { dataFilm, FILM_KINDS, filmPlan, type FilmOptions, type FilmTable } from './data-film'
+import { createGroup, createText } from '../utils/factory'
+import {
+  dataFilm,
+  FILM_KINDS,
+  FILM_STYLES,
+  filmOf,
+  filmPlan,
+  type FilmOptions,
+  type FilmTable,
+} from './data-film'
+import { colourOf, LOOK } from './data-film-kit'
 import { filmNumber } from './data-film-number'
 
 const cities: FilmTable = {
@@ -257,5 +267,99 @@ describe('data film', () => {
     // small values beside large ones still say something
     expect(write([40_000, 3e9], 'en-US')).toBe('40.0K')
     expect(filmNumber([3e6], {}, 'en-US')(2e6, true)).toBe('2M')
+  })
+
+  it('a style changes colours and font, and nothing else', () => {
+    const luminance = (hex: string) =>
+      [1, 3, 5]
+        .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i]!, 0)
+    const contrast = (a: string, b: string) => {
+      const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m)
+      return (x! + 0.05) / (y! + 0.05)
+    }
+    const old = [LOOK.ground, LOOK.ink, LOOK.muted, LOOK.line, ...[0, 1, 2].map(colourOf)]
+    const bare = (page: Page) =>
+      JSON.stringify(page).replace(/"(fill|stroke|color|background|fontFamily)":"[^"]*"/g, '')
+    for (const kind of ['race', 'line', 'ring'] as const) {
+      const plain = chart(cities, { kind })
+      expect(plain.background).toBe(LOOK.ground)
+      for (const style of FILM_STYLES.slice(1)) {
+        const page = chart(cities, { kind, style })
+        const text = JSON.stringify(page)
+        for (const colour of [...old, LOOK.font]) expect(text).not.toContain(`"${colour}"`)
+        if (kind !== 'ring') expect(bare({ ...page, id: plain.id })).toBe(bare(plain))
+        for (const el of every(page.elements))
+          if (el.type === 'text' && kind !== 'line')
+            expect(
+              contrast(el.color as string, page.background as string),
+              `${style} ${el.name}`,
+            ).toBeGreaterThan(el.name === 'Period' ? 3 : 4.5)
+      }
+    }
+  })
+
+  it('a film made again keeps what was added to it', () => {
+    const { doc } = film(cities, { kind: 'race', style: 'swiss', seconds: 30, portrait: true })
+    const [opening, page, closing] = doc.pages as [Page, Page, Page]
+    const [below, above] = [createText({ text: 'below' }), createText({ text: 'above' })]
+    // a bar grouped with a note of one's own
+    const mixed = createGroup({ children: [group(page, 'Porto'), createText({ text: 'note' })] })
+    const extra = { ...opening, id: 'mine', elements: [] }
+    const edited = parseGladOfficeFile(
+      serializeDoc({
+        ...doc,
+        film: { grain: 0.2 },
+        pages: [
+          { ...opening, advanceAfter: 5000 },
+          extra,
+          {
+            ...page,
+            elements: [below, ...page.elements.filter((el) => el.name !== 'Porto'), above, mixed],
+          },
+          closing,
+        ],
+      }),
+    )
+    const made = filmOf(edited)!
+    expect(made).toEqual({
+      kind: 'race',
+      style: 'swiss',
+      title: 'Stays',
+      seconds: 30,
+      portrait: true,
+    })
+    const table = { ...cities, names: ['Lisbon', 'Porto', 'Braga'] }
+    const again = dataFilm(table, { ...made, kind: 'columns', locale: 'en-US' }, edited).doc
+    expect(again.id).toBe(edited.id)
+    expect(again.film).toEqual({ grain: 0.2 })
+    expect(again.pages.map((p) => p.advanceAfter)).toEqual([5000, 2400, 30_000 - 5600, 3200])
+    expect(again.pages[1]).toEqual(edited.pages[1])
+    const els = again.pages[2]!.elements
+    const said = every(els).flatMap((el) => (el.type === 'text' ? [el.text] : []))
+    expect((els[0] as TextElement).text).toBe('below')
+    expect((els.at(-2) as TextElement).text).toBe('above')
+    expect(said.at(-1)).toBe('note')
+    expect(said).toContain('Braga')
+    expect(said).not.toContain('Faro')
+    expect(said.filter((t) => t === 'Porto')).toHaveLength(1)
+    // and again
+    expect(filmOf(parseGladOfficeFile(serializeDoc(again)))).toMatchObject({ kind: 'columns' })
+    const ids = again.pages.flatMap((p) => every(p.elements).map((el) => `${p.id} ${el.id}`))
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(filmOf({ ...doc, pages: [extra] })).toBeNull()
+    expect(filmOf({ ...doc, width: 1080, height: 1080 })).toBeNull()
+  })
+
+  it('what the reading left out is said', () => {
+    const plan = filmPlan(
+      { ...cities, left: { hidden: 2, totals: 0, summed: 3 } },
+      { kind: 'race' },
+    )
+    expect(plan.notices).toEqual([
+      { code: 'hidden', n: 2 },
+      { code: 'summed', n: 3 },
+    ])
   })
 })

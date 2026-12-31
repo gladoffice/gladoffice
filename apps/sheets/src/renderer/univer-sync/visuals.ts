@@ -245,8 +245,9 @@ export async function readChartGridValues(
   runtime: UniverRuntime,
   sheetId: string,
   rangeText: string,
+  most?: number,
 ): Promise<ChartGridValue[][]> {
-  return (await readChartGrid(state, runtime, sheetId, rangeText)).values
+  return (await readChartGrid(state, runtime, sheetId, rangeText, most)).values
 }
 
 /// The largest range a chart is read from.
@@ -289,14 +290,15 @@ export async function readChartGrid(
   runtime: UniverRuntime,
   sheetId: string,
   rangeText: string,
+  most = CHART_GRID_CELLS,
 ): Promise<StreamedChartGrid> {
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const target = workbook?.getSheetBySheetId(sheetId)
   if (!target) throw new Error(`Unknown sheet: ${sheetId}`)
   const range = rangeText.toUpperCase().replace(/\$/g, '')
   const bounds = parseRange(range)
-  if (rangeCellCount(bounds) > CHART_GRID_CELLS)
-    throw new Error(t('appRangeTooManyCells', { range, max: CHART_GRID_CELLS }))
+  if (rangeCellCount(bounds) > most)
+    throw new Error(t('appRangeTooManyCells', { range, max: most }))
   if (state.formulaMode) {
     // Raw model values: getValues() reads the view model, where numfmt and
     // formula-view interceptors have replaced numbers with display strings
