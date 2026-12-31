@@ -129,8 +129,7 @@ export class SignIns {
     const begun = this.begin(service, done, stop.signal)
     const end = begun.then(async (begun) => {
       const tokens = await begun.tokens
-      if (stop.signal.aborted) throw new PublishError('cancelled')
-      return { as: await this.keeper.keep(service, tokens) }
+      return { as: await this.keeper.keep(service, tokens, stop.signal) }
     })
     end.catch(() => {})
     this.trip = { stop, end }
@@ -144,6 +143,15 @@ export class SignIns {
   cancel(): void {
     this.trip?.stop.abort()
     this.trip = undefined
+  }
+
+  /**
+   * What the app's end waits for, `longest` ms at most: a renewal has used up the refresh token that is
+   * kept, so without its answer the person would have to sign in again. None: nothing to wait for.
+   */
+  writing(longest = 5_000): Promise<unknown> | undefined {
+    const written = this.keeper.writing()
+    return written && Promise.race([written, new Promise((end) => setTimeout(end, longest))])
   }
 
   async choices(service: SignInService): Promise<SignInChoice[] | PublishFailure> {

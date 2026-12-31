@@ -2,7 +2,10 @@
 // docs/spec/publish-sign-in.md, 3. The services are our own fakes; nothing leaves the computer.
 import { expect, it, vi } from 'vitest'
 import { cloudflareSignIn } from '../src/cloudflare-sign-in'
+import { githubRequests } from '../src/github-repo'
 import { githubCode, githubGrant, signInKeeper } from '../src/sign-in'
+import { PublishError } from '../src/site'
+import { ACCOUNT } from './fake-cloudflare'
 import { CLIENTS, fakeSignIn } from './fake-sign-in'
 
 const HOUR = 3_600_000
@@ -106,8 +109,9 @@ it('Cloudflare’s code is exchanged with the verifier, and without a secret', a
   const denied = await cloudflareSignIn(asks, 'Done', { ports: [0] })
   await fetch(agree(denied.address, { error: 'access_denied' }))
   await expect(denied.tokens).rejects.toMatchObject({ reason: 'denied' })
-  const late = await cloudflareSignIn(asks, 'Done', { ports: [0], patience: 5 })
-  await expect(late.tokens).rejects.toMatchObject({ reason: 'expired' })
+  // on a busy computer it is over before the listener is open
+  const late = cloudflareSignIn(asks, 'Done', { ports: [0], patience: 5 })
+  await expect(late.then(({ tokens }) => tokens)).rejects.toMatchObject({ reason: 'expired' })
 })
 
 it('a sign-in is kept with its name, a pasted token as it is', async () => {
@@ -179,6 +183,24 @@ it('a sign-in that has ended is removed, a lost connection removes nothing', asy
   expect(await keeper.status('github')).toEqual({ token: false })
   await keeper.paste('github', 'ghp_1')
   expect(await keeper.ended('github', refused)).toBe(refused)
+})
+
+it('a sign-in that ends in a long publish is said as that, with what was placed', async () => {
+  const { state, keeper, github, end, fetch } = setup()
+  await keeper.keep('github', await github())
+  const token = (await keeper.token('github'))!
+  const { ask } = githubRequests({ token, fetch: keeper.lasting('github', fetch) })
+  expect(await ask('/user')).toMatchObject({ login: 'ada' })
+  end()
+  state.now += 9 * HOUR
+  // the second one finds no sign-in any more
+  for (let time = 0; time < 2; time++)
+    await expect(ask('/user')).rejects.toMatchObject({ reason: 'signed-out' })
+
+  await keeper.keep('cloudflare', { access: 'cloudflare-access-9' })
+  const placed = { account: ACCOUNT, name: 'bakery' }
+  const refused = Object.assign(new PublishError('token'), { placed })
+  expect(await keeper.ended('cloudflare', refused)).toMatchObject({ reason: 'signed-out', placed })
 })
 
 it('a sign-in too long for the keychain is kept without its access token', async () => {

@@ -49,6 +49,10 @@ place:
 - A failure is said, and the button is there again: denied, the code ran out, no connection, the three
   ports taken, the service is busy, or its own words.
 
+**One state decides**: the status last read (nobody, a token, or signed in as whom). The accounts belong to
+it and go with it. A token counts only while its field is shown: Sign in leaves the token's way. While a
+publish runs, nothing that is found changes where it goes.
+
 **Repository** (`RepositoryChoice.svelte`): a list of those the app is installed on and the user may
 write to. Below it **Create a repository**, which opens github.com/new with a name and "private" filled in,
 and **Let GladOffice use a repository**, which opens the app's installation page. The list is read again
@@ -93,7 +97,8 @@ each reads the store again first:
   keychain, has its own file. Each has tokens of its own, so neither can end the other's.
 
 A refresh token the service no longer takes removes the sign-in: `signed-out`, "Your sign-in has ended".
-A lost connection removes nothing.
+A lost connection removes nothing. It stays `signed-out` up to the message, also in the middle of a publish,
+with the Worker that was made by then (publish-site.md, 4).
 
 **Sign out** removes the entry first, then tells the service: `POST api.github.com/credentials/revoke`
 (GitHub sends its owner a notice by e-mail) or `POST dash.cloudflare.com/oauth2/revoke`. That the service could not be reached is
@@ -107,7 +112,9 @@ each publish.
 - The page never gets a token, a refresh token, a device code or PKCE's verifier: only the code to type
   in, the service's address, the name, and the names of repositories and accounts.
 - One sign-in at a time; a new one ends the one before. A page that is loaded anew, Work fully offline and
-  closing the window end it.
+  closing the window end it, and what was ended is not kept.
+- The app closes only once a running renewal is in the keychain, as its refresh token is used up; it waits
+  five seconds at most.
 - The session's guard (`signInMayReach`, `policy.ts`) opens exactly `POST` to
   `github.com/login/device/code`, `github.com/login/oauth/access_token`, `api.github.com/credentials/revoke`,
   `dash.cloudflare.com/oauth2/token` and `/oauth2/revoke`, and `GET` to `api.github.com/user`,
@@ -143,6 +150,7 @@ page fills in Astro's build command.
 - `a token that is about to end is renewed once, whoever asks`
 - `a request in a long publish takes the token of now`
 - `a sign-in that has ended is removed, a lost connection removes nothing`
+- `a sign-in that ends in a long publish is said as that, with what was placed`
 - `a sign-in too long for the keychain is kept without its access token`
 - `signing out removes the sign-in, then tells the service`
 - `the repositories are those the app may write to, the accounts those the user picked`
@@ -157,6 +165,8 @@ page fills in Astro's build command.
 - `the page gets the code and the name, never a token`
 - `Cloudflare’s sign-in opens the browser and hears its answer on this computer`
 - `a new sign-in ends the one before, and Cancel ends the wait`
+- `a sign-in cancelled while its name is asked for is not kept`
+- `the app closes once a renewal is kept, and does not wait for ever`
 - `Work fully offline signs nobody in`
 - `without a keychain the sign-in lasts until the app closes`
 - `two windows that publish at once renew the token once`
@@ -172,7 +182,13 @@ page fills in Astro's build command.
 - `a repository made meanwhile is chosen when the window gets the focus`
 
 `packages/artboard/src/components/dialogs/PublishSiteDialog.test.ts`:
-`a sign-in takes the token’s place, and several accounts are one choice`.
+`a sign-in takes the token’s place, and several accounts are one choice`,
+`Sign out takes the accounts along, and a token out of sight is not used`.
+
+`apps/web/tests/components/content-sign-in.test.ts`:
+
+- `a token out of sight is not used once somebody has signed in`
+- `a sign-in that ended is made again, and the same website opens`
 
 `packages/cli/tests/login.test.ts`:
 

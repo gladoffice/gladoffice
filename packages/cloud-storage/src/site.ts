@@ -92,8 +92,9 @@ export function requester({ api, token, headers, fetch, signal, wait = sleep, re
         signal: signal ? AbortSignal.any([signal, limit]) : limit,
       })
       text = await answer.text()
-    } catch {
-      throw lost()
+    } catch (error) {
+      // a sign-in that could not be renewed says why itself
+      throw error instanceof PublishError && !signal?.aborted ? error : lost()
     }
     let said: unknown
     try {

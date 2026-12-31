@@ -245,11 +245,13 @@ export function signInKeeper(options: KeeperOptions) {
   /** the access tokens given out: a request that still has an old one gets the one of now */
   const given = new Set<string>()
   let turn: Promise<unknown> = Promise.resolve()
+  let waiting = 0
 
   /** a refresh token works once, so whoever changes what is kept waits for the one before */
   function inTurn<T>(work: () => Promise<T>): Promise<T> {
     const mine = turn.then(() => alone(work))
-    turn = mine.catch(() => {})
+    waiting++
+    turn = mine.catch(() => {}).then(() => waiting--)
     return mine
   }
 
@@ -313,7 +315,11 @@ export function signInKeeper(options: KeeperOptions) {
     (async (input: string, init: RequestInit = {}) => {
       const headers = new Headers(init.headers)
       const used = headers.get('Authorization')?.replace(/^Bearer /, '')
-      if (used && given.has(used)) headers.set('Authorization', `Bearer ${await token(service)}`)
+      if (used && given.has(used)) {
+        const now = await token(service)
+        if (!now) throw new PublishError('signed-out')
+        headers.set('Authorization', `Bearer ${now}`)
+      }
       return through(input, { ...init, headers })
     }) as typeof fetch
 
@@ -373,20 +379,27 @@ export function signInKeeper(options: KeeperOptions) {
     /** keeps a pasted token, in place of what was there */
     paste: (service: SignInService, token: string) => inTurn(() => store.write(service, token)),
 
-    /** keeps a new sign-in, in place of what was there; answers who it is */
-    async keep(service: SignInService, tokens: Tokens): Promise<string> {
+    /** keeps a new sign-in, in place of what was there, unless `signal` ends it; answers who it is */
+    async keep(service: SignInService, tokens: Tokens, signal?: AbortSignal): Promise<string> {
       // it is kept without a name rather than lost
       const as = await nameOf(service, tokens.access!).catch(() => '')
-      await inTurn(() => write(service, { ...tokens, as }))
+      await inTurn(async () => {
+        if (signal?.aborted) throw new PublishError('cancelled')
+        await write(service, { ...tokens, as })
+      })
       return as
     },
+
+    /** what is being renewed or kept, until it is; none: nothing is */
+    writing: (): Promise<unknown> | undefined => (waiting ? turn : undefined),
 
     /** Turns "not accepted" into "signed out" for a sign-in, which was ended at the service. */
     async ended(service: SignInService, error: unknown): Promise<unknown> {
       if (!(error instanceof PublishError) || error.reason !== 'token') return error
       if (!(await read(service)).signed) return error
       await inTurn(() => store.remove(service))
-      return new PublishError('signed-out')
+      const { placed } = error
+      return Object.assign(new PublishError('signed-out'), placed && { placed })
     },
 
     /** Forgets what is kept, then tells the service, unless it cannot be reached. */

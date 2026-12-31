@@ -29,6 +29,8 @@ export function fakeSignIn({ start = Date.parse('2026-12-31') } = {}) {
     /** makes tokens as long as this */
     length: 0,
     cut: false,
+    /** what an answer waits for */
+    before: undefined as ((address: string) => unknown) | undefined,
   }
   /** `METHOD address` of each request, and the forms sent */
   const log: string[] = []
@@ -149,6 +151,7 @@ export function fakeSignIn({ start = Date.parse('2026-12-31') } = {}) {
       const request = new Request(address, init)
       log.push(`${request.method} ${address.split('?')[0]}`)
       if (state.cut) throw new TypeError('fetch failed')
+      await state.before?.(address)
       return answer(address, request)
     }) as typeof fetch,
   }
