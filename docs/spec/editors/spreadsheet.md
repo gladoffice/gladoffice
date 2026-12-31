@@ -2263,12 +2263,18 @@ user's reach the print, but not with fit to pages`.
   `spillFinder` in `save-actions.ts`). The CLI and MCP set `spills` when the text tells
   (`fillsUnmarked`, as in `=B2:B5*2` or `=ROUND(B2:B5,1)`). A sum over the range, a range
   given to a LAMBDA (`=LAMBDA(a,SUM(a))(A1:A3)`) or an explicit intersection with `@` stays an
-  ordinary formula.
+  ordinary formula. When another cell written in the same batch stands in the results of such a
+  formula, the warning `formula_error` names it with `#SPILL!`, and the file is written as asked.
+  Only where the text leaves no doubt of the size (`sureExtent`: ranges, cells, numbers and texts
+  with operators between them), and not in a batch that inserts or deletes lines: a warning too
+  few is acceptable, a wrong one is not.
   An edit to a fixed array keeps its original `ref` even when the grid reports a spill.
   A dynamic array that still spills keeps its cell metadata.
   Acceptance (`packages/xlsx-gateway/tests/glad/spill-rule.test.ts`)
   `a formula that fills more cells without a spilling function is told, one value never`;
-  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`.
+  `the size of a result is told only when the text leaves no doubt`;
+  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`,
+  `sheet apply names the arrays that another write of the batch blocks, and no others`.
   Acceptance (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`;
