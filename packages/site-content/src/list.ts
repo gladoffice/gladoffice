@@ -17,6 +17,25 @@ const fileName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 export const listedFile = ({ locales }: Collection, entry: EntryFile): string =>
   (locales && entry.locales[locales.default]) || Object.values(entry.locales)[0] || entry.path
 
+/** what was read of each file, with its text: a list asks again after each part that comes */
+const known = new WeakMap<Collection, Map<string, { text: string; values: unknown }>>()
+
+/** the values of a text; none when it cannot be read */
+function valuesOf(collection: Collection, path: string, text: string): unknown {
+  const files = known.get(collection) ?? new Map<string, { text: string; values: unknown }>()
+  known.set(collection, files)
+  const before = files.get(path)
+  if (before?.text === text) return before.values
+  let values: unknown
+  try {
+    values = readEntry(text, collection)
+  } catch {
+    // its row has the file's name
+  }
+  files.set(path, { text, values })
+  return values
+}
+
 /** The rows of `entries`; one whose text is not here yet, or cannot be read, has its file's name. */
 export function rowsOf(
   collection: Collection,
@@ -25,15 +44,12 @@ export function rowsOf(
 ): Row[] {
   const primary = primaryField(collection)
   return entries.map((entry) => {
-    const text = textOf(listedFile(collection, entry))
-    try {
-      const values = text === undefined ? undefined : readEntry(text, collection)
-      const said = primary && shownValue(values, primary, collection)
-      const title = typeof said === 'string' || typeof said === 'number' ? String(said).trim() : ''
-      return { ...entry, title: title || fileName(entry.path), ...(values ? { values } : {}) }
-    } catch {
-      return { ...entry, title: fileName(entry.path) }
-    }
+    const path = listedFile(collection, entry)
+    const text = textOf(path)
+    const values = text === undefined ? undefined : valuesOf(collection, path, text)
+    const said = primary && shownValue(values, primary, collection)
+    const title = typeof said === 'string' || typeof said === 'number' ? String(said).trim() : ''
+    return { ...entry, title: title || fileName(entry.path), ...(values ? { values } : {}) }
   })
 }
 

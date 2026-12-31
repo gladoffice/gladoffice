@@ -70,14 +70,16 @@ describe('sung words', () => {
   })
 
   it('Chinese is read by character, and by word where the reading changes', () => {
-    expect(sung('中 国', 'zh')).toEqual(['D SH [UH] NG', 'G W [O]'])
+    expect(sung('中 国', 'zh')).toEqual(['D SH [O] NG', 'G W [AO]'])
     // chang (long) alone, zhang in zhang da (grow up); le alone, liao in liao jie (understand)
     expect(sung('长 长 大', 'zh')).toEqual(['T SH [AA] NG', 'D SH [AA] NG', 'D [A]'])
-    expect(sung('了 解', 'zh')[0]).toBe('L Y [A] ~UH')
-    expect(sung('我 爱 你', 'und')).toEqual(['W [O]', '[A] ~IH', 'N [IY]'])
+    expect(sung('了 解', 'zh')[0]).toBe('L Y [A] ~O')
+    expect(sung('我 爱 你', 'und')).toEqual(['W [AO]', '[A] ~IH', 'N [IY]'])
     expect(sung('愛 們', 'zh-Hant')).not.toContain('-')
     // two characters on one note
-    expect(sung('知道', 'zh')).toEqual(['D SH [IR] D A ~UH'])
+    expect(sung('知道', 'zh')).toEqual(['D SH [IR] D A ~O'])
+    // the glide of yuan is ü
+    expect(sung('元', 'zh')).toEqual(['YU [EH] N'])
   })
 
   it('Spanish, Italian, German, Japanese and Korean are read by their own rules', () => {

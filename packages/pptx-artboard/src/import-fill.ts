@@ -7,6 +7,7 @@ import type {
   Shadow,
   ShapeElement,
 } from '@gladoffice/artboard/model'
+import { coverCrop } from '@gladoffice/pptx-engine'
 import {
   imageSizeFromBytes,
   type PictureRenderNode,
@@ -17,7 +18,6 @@ import {
 } from '@gladoffice/pptx-render'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import { RASTER_URL, type SlideContext, css, note, round } from './import-context'
-import { coverCrop } from './export-paint'
 
 /** a picture fill of a slide (`background`) or a shape (`fill`), as the artboard keeps it */
 export function pictureFill(

@@ -433,6 +433,13 @@ relative reference as the active cell reads it`).
     MODE rejects text literals (`excel_saved_mode_text`). [DATE](https://support.microsoft.com/en-us/excel/functions/date-function)
     adds 1900 to years from 0 through 1899 (`excel_short_years`).
   - Headless AGGREGATE applies options 0–7 to plain references for functions 1–19 (`excel_range_aggregate`, `excel_range_options`, `excel_aggregate_probe`).
+    Functions 14–19 also take a calculated array (`AGGREGATE(14,6,C1:C4/(B1:B4="a"),1)`), where
+    [hidden rows and nested totals count](https://support.microsoft.com/en-us/office/aggregate-function-43b9278e-6aa7-4f17-92b6-e19993fa26df)
+    whatever the option says (`excel_array_aggregate`). Left to Excel: an array that calls a function
+    over a range (`ROW(C1:C4)/…`) or reads a whole column, and rows a filter hides under the options
+    that keep hidden rows, which Microsoft does not document.
+  - References joined into one by a comma (`SUM((A1:A2,C1:C2))`) or crossed by a space
+    (`A1:C1 B1:B3`) are left to Excel (`sum_union_keeps_cached_value`).
   - A sheet-qualified #REF! remains a reference error (`excel_qualified_error`).
   - LOOKUP keeps an exact hit over a later smaller key and takes the last duplicate (`excel_scalar_lookup`).
   - RANK.EQ accepts a single numeric cell as its reference (`excel_scalar_rank`).
@@ -700,9 +707,11 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     TOCOL, TOROW, HSTACK, VSTACK, MMULT and FREQUENCY. Blanks stay distinct from zero.
     Unchecked consumers and formulas returning arrays stay uncomputed
     (`nested_arrays_held`). Only the editor spills. Formula spelling and stored spill results are unchanged.
-    The grid returns `#REF!` for `SUM(INDEX(SEQUENCE(2,3),0,2))` and
-    `SUM(CHOOSECOLS(SEQUENCE(2,3),-1,1))`. Excel selects the second column (sum 7)
-    and the last and first columns (sum 14), respectively. The shared table omits both.
+    In the grid SEQUENCE and RANDARRAY may be larger than the grid from the formula's cell on,
+    which Univer answers with `#REF!`: a function around them takes the array, and a result with
+    no room is `#SPILL!`. CHOOSECOLS and CHOOSEROWS take lists of positions (`{1,3}`) there
+    (`formula-array-functions.ts`; `an array inside a function may be larger than the grid`,
+    `CHOOSECOLS and CHOOSEROWS take a list of positions`, `formula-excel-functions.test.ts`).
 
   Acceptance: (Rust, `vendor/ironcalc_base/src/test/test_gladoffice_functions.rs`)
   `let_binds_names_typed_and_from_files`, `let_names_do_not_leak_into_other_cells`,
@@ -954,7 +963,10 @@ keeps the computer's order after a conversion's region and after a DOM`;
     of tab-separated rows reopens with the types the grid used to calculate, including
     numbers in General or decimal formats and leading zeros in Text
     (`Tab-separated numbers pasted from plain text reopen as numbers`). Ribbon and keyboard paste
-    keep empty cells at either end of the block. Excel's HTML number format
+    keep empty cells at either end of the block. A cell in double quotes, as Excel and Google
+    Sheets write one with a line break, a tab or a quote, is one cell without them, also alone (`"Hello"` pastes as
+    Hello, as [reported of Excel](https://www.libreoffice.org/bugzilla/show_bug.cgi?id=66483)) (`copiedRows`;
+    `a quoted cell of plain text keeps its line breaks, tabs and quotes`). Excel's HTML number format
     takes precedence over the destination's numeric format (`00123` with `00000` keeps its zeros
     even over `0.00`). Where regions read the text differently, Sheets uses the format outside
     en-US only when it reproduces the pasted text (`1,5 kg`). A date is read in the Region's
@@ -1280,9 +1292,11 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     A cell pasted without a number format takes the covered cell's format away in the file too (`a cell
 pasted without a number format takes the format of the cell it covers away`, `edit-journal.test.ts`).
     A style edit also preserves the file's `quotePrefix` (`restyling quoted text keeps its apostrophe`).
-    Undo of the first edit leaves the file's own style in place. Saving the grid's resolved
-    colours would detach them from the theme (`undo-steps.test.ts`, `Undo of a value keeps the
-file's theme colour`, `Undo of formatting keeps the file's theme colour`).
+    Undo of an edit, the first or a later one, leaves the file's own style and what the edits
+    before it set. Saving the grid's resolved colours would detach them from the theme
+    (`undo-steps.test.ts`, `Undo of a value keeps the file's theme colour`, `Undo of formatting
+keeps the file's theme colour`, `Undo of the later edits of a cell keeps the file's theme colour,
+and what the first set`).
     Undo and Redo of a style, Clear Formats too, leave the formulas under it calculating
     (`style-replay-undo.ts`; `taken-format.test.ts`, `a formula goes on calculating after Redo of …`).
     - **Line breaks.** A value with line breaks in a cell that does not wrap is kept as the plain
@@ -4247,9 +4261,16 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   and what is not certain: holding too much is acceptable, a wrong value is not. An error Excel computed is a value too; `#NAME?` and an empty text are none. A workbook too
   large to compute here holds every formula.
   - A defined name can itself calculate a table total. Resolve names in sheet scope before
-    workbook scope. A named formula the engine cannot
-    compute leaves no old result behind, as the data under it may have changed.
-    Acceptance: `an edit computes named table totals and leaves no old result of other names`.
+    workbook scope. The CLI writes out a name of constants, fixed cells (`Data!$B$1`) and totals of
+    fixed ranges or table columns in its calculation copy, never in the file. A name with a range
+    anywhere else (Excel calculates a name as an array), a relative cell, another function or
+    another name is not computed, and `IFERROR` around it gives no value either; nor is a formula
+    whose LET or LAMBDA gives such a name a meaning of its own (`namedFormulas`, for the calculation
+    and for the list of the cells a formula reads). A named formula the
+    engine cannot compute leaves no old result behind, as the data under it may have changed.
+    Acceptance: `an edit computes named table totals and leaves no old result of other names`,
+    `an edit computes names that calculate with constants, fixed cells and totals`, `a calculated
+name is written out where it means the same in every cell` (`table-references.test.ts`).
   - A one-cell array such as `{=SUM(A1:A3*B1:B3)}` computes with all the operands when the
     result is known to be scalar and the operations on the ranges work element by element.
     The same sum without the array mark stays held. A whole row or column in an array stays held

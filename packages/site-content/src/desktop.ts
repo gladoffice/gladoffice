@@ -38,19 +38,31 @@ export async function desktopStore(
     }
     return answer as T
   }
-  const { id, repository, branch, files } = await ask<OpenedContent>('content_open', { ...place })
+  const opened = await ask<OpenedContent>('content_open', { ...place })
+  const { repository, branch, files } = opened
+  let { id } = opened
   let first: typeof files | undefined = files
+  /** a call for what is open; Forget token closed it, and another token may be kept since */
+  async function call<T>(command: string, args: object, body?: Uint8Array): Promise<T> {
+    try {
+      return await ask<T>(command, { id, ...args }, body)
+    } catch (error) {
+      if (!/this repository is not open/.test(String(error))) throw error
+      id = (await ask<OpenedContent>('content_open', { repository, branch })).id
+      return ask<T>(command, { id, ...args }, body)
+    }
+  }
 
   return {
     repository,
     branch,
     async files() {
-      const now = first ?? (await ask<typeof files>('content_files', { id }))
+      const now = first ?? (await call<typeof files>('content_files', {}))
       first = undefined
       return new Map(now)
     },
-    texts: async (shas) => new Map(await ask<[string, string][]>('content_texts', { id, shas })),
-    blob: (sha) => ask<Uint8Array>('content_blob', { id, sha }),
+    texts: async (shas) => new Map(await call<[string, string][]>('content_texts', { shas })),
+    blob: (sha) => call<Uint8Array>('content_blob', { sha }),
     async save(changes: Change[], message) {
       const parts = changes.map(({ content }) =>
         typeof content === 'string' ? new TextEncoder().encode(content) : content,
@@ -66,7 +78,7 @@ export async function desktopStore(
         if (part) body.set(part, at)
         at += part?.length ?? 0
       }
-      return new Map(await ask<typeof files>('content_save', { id, message, changes: sent }, body))
+      return new Map(await call<typeof files>('content_save', { message, changes: sent }, body))
     },
   }
 }

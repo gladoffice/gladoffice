@@ -31,6 +31,22 @@ it('a list has titles, and the file’s name for what cannot be read or is not h
   expect(columnsOf(posts)).toEqual(['date', 'author.name'])
 })
 
+it('a text is parsed once, and again when it changed', () => {
+  const texts = { ...TEXTS }
+  const read = () =>
+    rowsOf(
+      posts,
+      ['p/a.md', 'p/b.md'].map((path) => ({ path, locales: {} })),
+      (path) => texts[path],
+    )
+  const [a, b] = read()
+  texts['p/b.md'] = '---\ntitle: Rolls\n---\nx'
+  const [again, changed] = read()
+  expect(again!.values).toBe(a!.values)
+  expect(changed!.values).not.toBe(b!.values)
+  expect(changed!.title).toBe('Rolls')
+})
+
 it('a search finds every word, without accents, in titles, names and the searched fields', () => {
   const found = (query: string) => searchRows(rows, query, posts).map(({ path }) => path)
   expect(found('creme SWEET')).toEqual(['p/a.md'])

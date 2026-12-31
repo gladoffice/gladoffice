@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/cues.ts",
     "./document": "./src/document.ts",
+    "./letters": "./src/letters.ts",
     "./file": "./src/file.ts",
     "./edit": "./src/edit.ts",
     "./check": "./src/check.ts",

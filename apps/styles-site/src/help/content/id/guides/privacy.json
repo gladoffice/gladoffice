@@ -42,6 +42,9 @@
           "text": "**Kendali via ponsel** pada peragaan slide, di aplikasi desktop, mengirim slide dan catatan Anda ke ponsel melalui jaringan Anda sendiri, tanpa enkripsi, sampai Anda menutup panelnya atau mengakhiri peragaan. Pakai hanya di jaringan yang Anda percayai."
         },
         {
+          "text": "Memublikasikan situs web mengirim filenya dan token akses Anda ke Cloudflare atau GitHub saat Anda menekan **Publikasikan**, seperti dijelaskan di [Publikasikan situs web](guides/publish-website)."
+        },
+        {
           "text": "Kamera, mikrofon, dan layar hanya dibaca saat Anda merekam atau mendikte, setelah browser atau sistem Anda meminta izin. Rekaman masuk ke dokumen Anda dan tidak ke tempat lain. Dari yang Anda diktekan, hanya kata-katanya yang masuk; suaranya tidak disimpan."
         }
       ]

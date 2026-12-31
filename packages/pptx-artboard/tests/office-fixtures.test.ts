@@ -7,7 +7,7 @@
 // check (tools/ooxml-validate; skips without xmllint).
 import fs from 'node:fs'
 import path from 'node:path'
-import { unzipSync } from 'fflate'
+import { strFromU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -22,6 +22,17 @@ const files = fs
 
 const same = (a: Uint8Array | undefined, b: Uint8Array | undefined) =>
   !!a && !!b && a.length === b.length && a.every((v, i) => v === b[i])
+
+it('a deck without its first relationships part has one that names it after a save', async () => {
+  const { '_rels/.rels': _gone, ...parts } = unzipSync(
+    new Uint8Array(fs.readFileSync(files[0]![1]!)),
+  )
+  const bytes = zipSync(parts)
+  const { doc, source } = await importPptx(bytes)
+  const saved = await savePptxOnto(doc, { bytes, source, snapshot: structuredClone(doc) })
+  const rels = unzipSync(await repairPackage(saved.bytes, 'pptx'))['_rels/.rels']!
+  expect(strFromU8(rels)).toMatch(/\/officeDocument" Target="ppt\/presentation.xml"/)
+})
 
 describe.each(files)('%s', (_name, file) => {
   const bytes = new Uint8Array(fs.readFileSync(file))

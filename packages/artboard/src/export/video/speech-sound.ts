@@ -84,6 +84,8 @@ function atSpeechRate(s: PlannedSound): PlannedSound {
     offset: s.offset * by,
     fadeIn: s.fadeIn * by,
     fadeOut: s.fadeOut * by,
+    before: (s.before ?? 0) * by,
+    after: (s.after ?? 0) * by,
     ...(s.duration !== undefined ? { duration: s.duration * by } : {}),
     ...(s.duck ? { duck: s.duck.map(([t, gain]) => [t * by, gain] as [number, number]) } : {}),
   }

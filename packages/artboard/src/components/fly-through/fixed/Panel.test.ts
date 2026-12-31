@@ -173,4 +173,44 @@ describe('the fixed camera panel', () => {
     await fireEvent.pointerUp(window, { clientX: 470, clientY: 120 })
     expect(scene().objects![0]!.states!.b).toMatchObject({ x: 700, y: 200, fill: '#ff0000' })
   })
+
+  it('a turn the other way round is kept as one, past 0° and past a whole turn', async () => {
+    canvas()
+    editor.mapDocument((d) => {
+      ;(d.flyThrough as FixedFlyThrough).objects = [
+        { element: { ...createShape(), id: 'sun', x: 0, y: 0, width: 200, height: 200 } },
+      ]
+    })
+    const { container } = render(Panel, { props: { target: {}, stop: 'b' } })
+    await fireEvent.click(container.querySelector('[data-fixed-pick="sun"]')!)
+    // its middle on the screen is 150, 50; `deg` is the pointer's own angle from there
+    const at = (deg: number) => {
+      const a = (deg * Math.PI) / 180
+      return { clientX: 150 + 100 * Math.cos(a), clientY: 50 + 100 * Math.sin(a) }
+    }
+    const turnTo = async (...degrees: number[]) => {
+      const handle = document.querySelector('[data-fixed-turn]')!
+      await fireEvent.pointerDown(handle, { button: 0, ...at(90) })
+      for (const deg of degrees) await fireEvent.pointerMove(window, at(90 + deg))
+      await fireEvent.pointerUp(window, at(90 + degrees.at(-1)!))
+      return scene().objects![0]!.states!.b!.rotation
+    }
+    expect(await turnTo(-8, -15)).toBe(-15)
+    expect(await turnTo(-90, -180, -270, -360)).toBe(-375)
+  })
+
+  it('an object that is transparent at a stop lets the pointer through to the one under it', () => {
+    canvas()
+    editor.mapDocument((d) => {
+      ;(d.flyThrough as FixedFlyThrough).objects = ['under', 'over'].map((id) => ({
+        element: { ...createShape(), id, x: 0, y: 0, width: 100, height: 100 },
+        ...(id === 'over' ? { states: { b: { opacity: 0 } } } : {}),
+      }))
+    })
+    render(Panel, { props: { target: {}, stop: 'b' } })
+    flushSync()
+    const takes = (id: string) =>
+      document.querySelector<HTMLElement>(`[data-fixed-box="${id}"]`)!.style.pointerEvents
+    expect([takes('under'), takes('over')]).toEqual(['', 'none'])
+  })
 })

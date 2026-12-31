@@ -127,7 +127,7 @@ export async function mountEditor(
     deep = false
   }
   async function checkDeep() {
-    if (deep && !(await import('./formats/deep')).deepTables(doc)) endDeep()
+    if (deep && !(await import('./formats/deep')).deepSteps(doc)) endDeep()
   }
   // a file that only opens here is unsaved until it is saved as PNG; one scaled down on
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
