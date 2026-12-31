@@ -482,7 +482,8 @@ it('a table keeps its style and banding beside a new PivotTable', async () => {
     },
   )
   const values = f.sheet().getRange('H1:I6').getValues()
-  expect(values[1]![0]).toBe('001')
+  // a text sorts after the numbers
+  expect(values[4]![0]).toBe('001')
   const { grid, sheet } = await reopen()
   expect(sheet.tables).toMatchObject([
     {
