@@ -27,7 +27,7 @@
       ],
       "list": [
         {
-          "text": "Meer Linux-pakketten, een `.rpm` en een Flatpak, komen in de bètaversie. Tot die tijd werkt de AppImage op Fedora en andere systemen.",
+          "text": "Meer Linux-pakketten, een `.rpm` en een Flatpak, komen nog. Tot die tijd werkt de AppImage op Fedora en andere systemen.",
           "coming": true
         }
       ]
@@ -39,7 +39,7 @@
           "text": "Alles wat nodig is om een document te openen, te converteren en op te slaan zit in de app: de documentconverter, tekstherkenning in alle 21 talen en **Achtergrond verwijderen**. Niets daarvan wordt pas bij het eerste gebruik gedownload."
         },
         {
-          "text": "**Slimme ruisonderdrukking** in de afbeeldingseditor downloadt wel het model van de site van GladOffice bij het eerste gebruik."
+          "text": "**Slimme ruisonderdrukking** in de afbeeldingseditor en spraakherkenning (**Spraak transcriberen…**, **Dicteren**) downloaden bij het eerste gebruik wel hun model van de site van GladOffice."
         },
         {
           "text": "Sjablonen, afbeeldingen uit de bibliotheek en GladOffice-lettertypen komen bij het eerste gebruik nog steeds van de sites van GladOffice en blijven in de cache van de app. Een document dat alleen de lettertypen van je systeem en geen bibliotheekafbeeldingen gebruikt, werkt volledig zonder verbinding."
@@ -60,7 +60,16 @@
           "text": "Start je GladOffice terwijl het al draait, dan gaan de bestanden naar het geopende venster."
         },
         {
-          "text": "De rij tabbladen is de titelbalk van het venster, met eigen knoppen om te minimaliseren, te maximaliseren en te sluiten."
+          "text": "De rij tabbladen is de titelbalk van het venster en bevat de knoppen om te minimaliseren, te maximaliseren en te sluiten. Wijs in Windows 11 de knop Maximaliseren aan om een uitlijnindeling te kiezen."
+        },
+        {
+          "text": "De **snelbalk** converteert en opent bestanden vanuit elk programma: druk op Ctrl+Alt+Spatiebalk (⌃⌥⌘Spatiebalk op Mac) terwijl GladOffice draait en typ wat je wilt of zet er een bestand op neer. Het nieuwe bestand wordt naast het oude geschreven. Instellingen › **Snelbalk** wijzigt de sneltoets of schakelt hem uit."
+        },
+        {
+          "text": "**Converteren met GladOffice…** staat in het rechtsklikmenu van bestanden in Windows (in Windows 11 onder **Meer opties weergeven**) en, met de `.deb`, in de bestandsbeheerders van KDE en Cinnamon."
+        },
+        {
+          "text": "In een diavoorstelling maakt **Telefoonbediening** van een telefoon in hetzelfde netwerk een afstandsbediening met je notities en een laserpointer ([Presentatie](apps/slides))."
         }
       ]
     },
