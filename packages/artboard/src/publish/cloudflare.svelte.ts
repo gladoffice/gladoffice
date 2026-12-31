@@ -94,7 +94,8 @@ export class CloudflareTarget implements PublishTarget {
         published: site && { account: site.account, name: site.name },
       })
       if ('failed' in answer) {
-        this.refused = ['token', 'permission', 'accounts'].includes(answer.failed)
+        // until another token has published: one just typed is kept only then
+        this.refused ||= ['token', 'permission', 'accounts'].includes(answer.failed)
         const { placed } = answer
         // the same place keeps the address it has
         const moved = placed && (placed.account !== site?.account || placed.name !== site.name)

@@ -134,8 +134,11 @@ it('a failure is said and the fields stay', async () => {
   expect(part('token')).toBeNull()
   await refuse({ failed: 'permission' }, 'lacks a permission')
   expect(part('token')).toBeTruthy()
-  // cut off after the Worker may exist: it is this document's
   await type('token', 'other')
+  // another failure does not bring the refused token back
+  for (let time = 0; time < 2; time++) await refuse({ failed: 'taken' }, 'already has a Worker')
+  expect(main.asked.at(-1)!.args).toEqual({ name: 'bakery', token: 'other' })
+  // cut off after the Worker may exist: it is this document's
   const own = { account: ACCOUNT, name: 'bakery' }
   await refuse({ failed: 'offline', placed: own }, 'could not be reached')
   expect(editor.doc.site?.publish).toEqual({ cloudflare: own })
