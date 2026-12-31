@@ -890,6 +890,7 @@ export async function runWorkbookDsl(
     visuals,
     tableEdits,
     ctx,
+    sourcePath: opts.sourcePath,
     ...(opts.sourcePath === undefined
       ? {}
       : { computed: (sheet, bounds) => computedValues(opts.sourcePath!, sheet, bounds) }),

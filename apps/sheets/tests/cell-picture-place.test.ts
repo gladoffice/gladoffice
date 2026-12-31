@@ -5,7 +5,9 @@ import { createElement } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { attachmentImagePaths } from '../src/renderer/ai/attachment-images'
 import { placeInCell, placeOverCells } from '../src/renderer/cell-picture-actions'
+import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
 import { ImageVisual } from '../src/renderer/WorkbookVisuals'
 import { holdsCellPictures, loadWorkbookVisuals } from '../src/renderer/visuals-loader'
 import { trickyBook } from './helpers/formula-book'
@@ -30,6 +32,92 @@ async function opened(bytes = trickyBook({}), name?: string) {
     pictures: () => cellImagesNow(b.state(), sheetId).map(({ row, column }) => [row, column]),
   }
 }
+
+it('addImage takes a picture of the workbook into a cell and out of one', async () => {
+  vi.stubGlobal(
+    'Image',
+    class {
+      naturalWidth = 480
+      naturalHeight = 100
+      onload: (() => void) | null = null
+      set src(_: string) {
+        queueMicrotask(() => this.onload?.())
+      }
+    },
+  )
+  const first = await opened()
+  first.place(1, 1)
+  const b = await opened(await first.save(), 'again.xlsx')
+  const workbook = b.runtime.univerAPI.getActiveWorkbook()!
+  const apply = (ops: object[]) => {
+    const batch = ops.map((op) => ({ sheetId: b.sheetId, ...op })) as never[]
+    expect(attachmentImagePaths(batch)).toEqual({ ok: true, paths: [] })
+    const context = {
+      runtime: b.runtime,
+      workbook,
+      state: b.state(),
+      lazyWorkbookRef: { current: b.state() },
+      setMessage() {},
+      setPendingEdits() {},
+      visualContext: () => ({
+        lazyWorkbookRef: { current: b.state() },
+        setPendingEdits() {},
+        visualDisposablesRef: { current: [] },
+        // floating pictures are drawn over the canvas, which is not there
+        visualInstallTimerRef: {
+          get current() {
+            return null
+          },
+          set current(timer: ReturnType<typeof setTimeout> | null) {
+            clearTimeout(timer ?? undefined)
+          },
+        },
+      }),
+      shapeEditRef: {
+        current: (id: string) => {
+          const { visualAdds } = b.state().editJournal
+          visualAdds.splice(
+            visualAdds.findIndex((visual) => visual.id === id),
+            1,
+          )
+        },
+      },
+    }
+    return applyChangePlan(planFromOps(batch, workbook, 'test'), context as never)
+  }
+  const floating = () =>
+    b
+      .state()
+      .editJournal.visualAdds.map(({ anchor, mediaDataUrl }) => [
+        anchor.fromRow,
+        anchor.fromColumn,
+        mediaDataUrl,
+      ])
+  // the file's own picture goes out, and its cell is empty afterwards
+  const out = await apply([
+    { op: 'add_image', path: 'cell:B2', anchorCell: 'D3' },
+    { op: 'clear_cell', address: 'B2' },
+  ])
+  expect(out).toEqual({ ok: true })
+  expect(b.pictures()).toEqual([])
+  expect(floating()).toEqual([[2, 3, RED]])
+  // and into another cell
+  const { id } = b.state().editJournal.visualAdds[0]!
+  const into = await apply([
+    { op: 'add_image', path: `visual:${id}`, anchorCell: 'B4', placement: 'inCell' },
+    { op: 'delete_visual', visualId: id },
+  ])
+  expect(into).toEqual({ ok: true })
+  expect(b.pictures()).toEqual([[3, 1]])
+  expect(floating()).toEqual([])
+  const again = await opened(await b.save(), 'third.xlsx')
+  expect(again.pictures()).toEqual([[3, 1]])
+  for (const path of ['cell:A1', 'visual:gone'])
+    expect(await apply([{ op: 'add_image', path, anchorCell: 'C2' }])).toMatchObject({
+      ok: false,
+      reason: expect.stringContaining(`${path}: the workbook has no picture there`),
+    })
+}, 60_000)
 
 describe('a picture placed in a cell', () => {
   it('replaces its content, goes with the cell, and is saved in it', async () => {

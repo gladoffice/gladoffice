@@ -53,6 +53,8 @@ const PICTURE_FRAME_CLASS = 'sheets-print-picture'
 const PAGE_BREAK = 'data-page-break'
 /** Marks a title row that stands among the body rows, there and in the head (print-html.ts). */
 const TITLE_ROW = 'data-title-row'
+/** Marks a title column that stands among the body columns (print-html.ts). */
+const TITLE_COLUMN = 'data-title-column'
 const PX_PER_INCH = 96
 const POINTS_PER_INCH = 72
 
@@ -131,6 +133,8 @@ function mergeStarts(rows: readonly HTMLTableRowElement[]): number[] {
 interface ColumnBand {
   readonly left: number
   readonly width: number
+  /** the title columns that stand among the body's, repeated on a page after them */
+  readonly titles?: { readonly left: number; readonly width: number } | undefined
 }
 
 /**
@@ -154,21 +158,32 @@ function columnBands(
     edges.push(edge)
     edge += w
   }
-  const available = widthPx - headPx
+  const isTitle = columns.map((col) => col.hasAttribute(TITLE_COLUMN))
+  const titlesEnd = isTitle.lastIndexOf(true) + 1
+  const titlesPx = widths.reduce((sum, w, index) => (isTitle[index] ? sum + w : sum), 0)
+  const titlesOn = (first: number) =>
+    titlesEnd > 0 && first >= titlesEnd
+      ? { left: edges[isTitle.indexOf(true)]!, width: titlesPx }
+      : undefined
   const bands: ColumnBand[] = []
   let first = 0
   let width = 0
   widths.forEach((w, index) => {
     const manual = columns[index]!.hasAttribute(PAGE_BREAK)
+    const available = widthPx - headPx - (titlesOn(first)?.width ?? 0)
     if (manual || (width > 0 && width + w > available + 0.5)) {
       const at = manual ? index : keepVisualsWhole(edges, index, first, spans, available)
-      bands.push({ left: edges[first]!, width: edges[at]! - edges[first]! })
+      bands.push({
+        left: edges[first]!,
+        width: edges[at]! - edges[first]!,
+        titles: titlesOn(first),
+      })
       first = at
       width = edges[index]! - edges[at]!
     }
     width += w
   })
-  bands.push({ left: edges[first] ?? headPx, width })
+  bands.push({ left: edges[first] ?? headPx, width, titles: titlesOn(first) })
   return { headPx, bands }
 }
 
@@ -261,7 +276,8 @@ function areaPages(
   })
   const { headPx, bands } = columnBands(table, widthPx, visuals.map(acrossSpan))
   const pageAt = (band: ColumnBand, { content, height }: (typeof down)[number]) => {
-    const left = request.horizontalCentered ? Math.max(0, (widthPx - headPx - band.width) / 2) : 0
+    const bodyLeft = headPx + (band.titles?.width ?? 0)
+    const left = request.horizontalCentered ? Math.max(0, (widthPx - bodyLeft - band.width) / 2) : 0
     const top = request.verticalCentered ? Math.max(0, (capacityPx - height) / 2) : 0
     const offset = `left:${round(left)}px;top:${round(top)}px`
     if (bands.length === 1)
@@ -278,7 +294,8 @@ function areaPages(
     return (
       `<div class="sheet-page-band" style="height:${height}px;${offset}">` +
       (headPx > 0 ? window(0, headPx, 0) : '') +
-      window(headPx, band.width, band.left) +
+      (band.titles ? window(headPx, band.titles.width, band.titles.left) : '') +
+      window(bodyLeft, band.width, band.left) +
       `</div>`
     )
   }

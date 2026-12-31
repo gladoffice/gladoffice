@@ -4,10 +4,12 @@
  * user attached to the run, `attachment:<index>` (0-based in the Send's attachment
  * list). The bytes come only from the shell host's `readAttachment`, are checked like
  * a picked picture (PNG/JPEG/GIF, at most 20 MB) and measured before the plan applies;
- * the insert itself is the app's picture insert. Local paths and URLs are refused.
+ * the insert itself is the app's picture insert. A picture the workbook has
+ * (`visual:`, `cell:`) is read by the executor. Local paths and URLs are refused.
  */
 import type { AgentHostPort, Reply } from '@gladoffice/platform'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { isOwnPicture } from '../media-data-url'
 import { PICTURE_MAX_BYTES } from '../picture-paste'
 import type { LoadedImage } from '../op-executor'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
@@ -26,12 +28,12 @@ export function attachmentImagePaths(
 ): { ok: true; paths: string[] } | { ok: false; error: string } {
   const paths = new Set<string>()
   for (const op of operations) {
-    if (op.op !== 'add_image') continue
+    if (op.op !== 'add_image' || isOwnPicture(op.path)) continue
     if (!ATTACHMENT.test(op.path))
       return {
         ok: false,
         error:
-          'addImage inserts a picture the user attached to this message: path "attachment:<index>" (0-based in the attachment list). Local paths and URLs are unavailable.',
+          'addImage inserts a picture the user attached to this message: path "attachment:<index>" (0-based in the attachment list), or one the workbook has: "visual:<id>", "cell:<address>". Local paths and URLs are unavailable.',
       }
     paths.add(op.path)
   }

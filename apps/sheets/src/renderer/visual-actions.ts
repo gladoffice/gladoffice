@@ -40,7 +40,8 @@ import {
   removeVisualAdd,
   updateVisualAdd,
 } from './edit-journal'
-import { isCellPicture, placeInCell } from './cell-picture-actions'
+import { placeInCell } from './cell-picture-actions'
+import { isCellPicture } from './workbook-picture'
 import { readCellFormats } from './cell-formats'
 import { t } from './i18n/locale'
 import { findPivotAt, findPivotAtSelection, type PivotActionContext } from './pivot-actions'

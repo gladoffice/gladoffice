@@ -444,7 +444,13 @@ starts with` (app).
   only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before
   the plan applies, `ai/attachment-images.ts`); the insert is the picture insert's journal path
   and frame size. Local paths and URLs are refused. Headless, `path` stays a local file or an
-  https URL.
+  https URL. In all of them `path` can also name a picture the workbook has: `visual:<id>`, or
+  `cell:<address>` on the op's sheet, both as the workbook was before the batch's first op. The op
+  puts in a copy, so a move is `addImage` with `deleteVisual` or `clearCell` in one batch. As with
+  Place in Cell, the copy is the whole picture, without crop, rotation or alternative text, and a
+  picture that is not PNG, JPEG or GIF is refused where it cannot be converted. Reading a sheet lists
+  the cells with pictures (`features.cellPictures`; "Pictures in cells" in read_sheet_features).
+  Acceptance: `addImage takes a picture of the workbook into a cell and out of one` (Sheets and CLI).
 
 ### Headless editor ops
 

@@ -56,6 +56,7 @@ import { tablesOn } from './table-references'
 import { tableAndDefinedNames } from './workbook-names'
 import type { UniverRuntime, LazyWorkbookState } from './univer-state'
 import { convertibleType } from './visual-state'
+import { isOwnPicture } from './media-data-url'
 import {
   cellPicturesFailure,
   editPivotTarget,
@@ -331,6 +332,7 @@ export function proposeOperations(
             operation.op === 'add_image' &&
             !/^https?:\/\//i.test(operation.path) &&
             !/^attachment:\d+$/.test(operation.path) &&
+            !isOwnPicture(operation.path) &&
             !/\.(png|jpe?g|gif)$/i.test(operation.path)
           ) {
             return {

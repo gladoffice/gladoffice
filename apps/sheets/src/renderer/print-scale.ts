@@ -135,6 +135,18 @@ export function bodySpans(
   })
 }
 
+/// The same across an area's columns, whose left edges `leftPt` gives.
+export const acrossSpans = (
+  visuals: readonly { fromColumn: number; offsetXPx: number; widthPx: number }[],
+  leftPt: (column: number) => number,
+  bodyLeftPt: number,
+): Span[] =>
+  bodySpans(
+    visuals.map((v) => ({ fromRow: v.fromColumn, offsetYPx: v.offsetXPx, heightPx: v.widthPx })),
+    new Map(visuals.map((v) => [v.fromColumn, leftPt(v.fromColumn)])),
+    bodyLeftPt,
+  )
+
 /// The break rule of an area's own visuals, the one print-pages.ts applies to the laid-out page.
 function keepAreaVisuals(
   area: PrintAreaHeights,

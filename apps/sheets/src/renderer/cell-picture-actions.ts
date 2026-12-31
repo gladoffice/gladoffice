@@ -12,13 +12,10 @@ import {
 } from '@univerjs/ui'
 import { Observable } from 'rxjs'
 import { t } from './i18n/locale'
-import { mediaDataUrl } from './media-data-url'
+import { workbookPictureUrl } from './media-data-url'
 import { inOneStep } from './undo-batch'
 import { activeSheetTarget, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 import { cellPictureIn } from './visuals-loader'
-
-/** What a file can have in a cell. */
-export const isCellPicture = (url: string) => /^data:image\/(?:png|jpeg|gif);base64,/.test(url)
 
 function setContent(
   runtime: UniverRuntime,
@@ -66,12 +63,7 @@ export async function placeOverCells(
 ): Promise<boolean> {
   const picture = cellPictureIn(state, cell.sheetId, cell.row, cell.column)
   if (!picture) return false
-  const { sessionId } = state.file
-  const url =
-    picture.url ??
-    (await mediaDataUrl(
-      await window.desktopApi.readWorkbookMedia({ sessionId, visualId: picture.id }),
-    ))
+  const url = await workbookPictureUrl(state.file.sessionId, picture)
   if (!url) return false
   const insert = await float({ ...cell, state }, url)
   return inOneStep(runtime, state, () => {

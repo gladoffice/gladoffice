@@ -1335,8 +1335,8 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     sheet's display values, with Export's text-size limits. Save loads a workbook of which the
     grid has a part in full first, up to 250,000 cells (`FULL_LOAD_MAX_CELLS`). Above that it
     writes the opened text's own lines with the edited cells in them (`editedCsv` in
-    `csv-source.ts`, 2026-12-31). After a formula, a filled area, a sort, or an inserted, deleted
-    or moved row or column it writes nothing and says that the file is too large. Acceptance (unit,
+    `csv-source.ts`, 2026-12-31), and with whole rows and columns inserted and deleted. After
+    a formula, a filled area or moved cells it writes nothing and says that the file is too large. Acceptance (unit,
     `apps/sheets/tests/large-csv-save.test.ts`): `an edited file over 50,000 cells is saved with
 every row`, `an edited file too large to load in full is saved from its own lines`, `a file too
 large to load in full says so, and loads nothing`.
@@ -1958,8 +1958,10 @@ start where the file says, and tell the even pages` (`print-pages.test.ts`).
       page 1 has rows 1, 2, 3, 4 and page 2 starts with row 3. Pages before them have none, and
       neither has a print area that ends above them; title rows above the print area repeat on all
       its pages. The page count and the fit-to-page scale count each page's own head. Title columns
-      that stand inside a print area do not repeat yet. Acceptance (unit,
-      `print-pages.test.ts`): `title rows below the first row stay in their place and repeat on the
+      follow the same rule across: those to the right of an area's first column stay in their place
+      and repeat only on the pages after them. Acceptance (unit,
+      `print-pages.test.ts`): `title columns inside the print area stay in their place and repeat on
+the pages after them`, `title rows below the first row stay in their place and repeat on the
 pages after them`, `pages before the title rows and an area that ends above them have none`,
       `fit to page counts title rows below the first row once on the first page`.
     - File › Export PDF writes the same pages with real text (`packages/pdf-text`,
@@ -3209,6 +3211,13 @@ it where the cell is` in `undo-delete-save.test.ts`.
   in the journal's entry): it goes where the cell goes and ends with another content, and the save
   writes it as Excel does (`xlsx-cell-image-add.ts`). PNG, JPEG and GIF only. Acceptance:
   `cell-picture-place.test.ts` (Sheets), `addImage places a picture in a cell` (CLI).
+  Print, Export PDF, the AI's printed render and the CLI's PDF and render show these pictures in the
+  table's own cells (`print-cell-pictures.ts`): in the middle of the cell, smaller to fit but never
+  larger, as on the screen; on every page a title row or column repeats on; over a merge without its
+  hidden lines, and cut where the print area or a page cuts the merge. The used range reaches as far
+  as the last of them, and text stops at one as at any content. One whose bytes cannot be read gives
+  the notice of a missing chart. Export HTML has no pictures. Acceptance:
+  `print-cell-pictures.test.ts` (Sheets).
   Cut moves file sparklines with their cells, including across sheets. Each destination
   gets a group with the same settings. Empty groups disappear. Source ranges follow the
   cut only when included in it.

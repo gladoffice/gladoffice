@@ -68,6 +68,8 @@ export class XlsxEngineClient {
   /** what opening a CSV lost, once for each open */
   readonly warnings: Warning[] = []
   /** recalculation needs an open session; one per file for the client's lifetime */
+  /** per session, a visual's id for the engine by the one `open` gave it */
+  private readonly mediaIds = new Map<string, Map<string, string>>()
   private readonly recalcSessions = new Map<
     string,
     { id: string; date1904: boolean; named: RecalcInput['edits'] }
@@ -104,7 +106,7 @@ export class XlsxEngineClient {
     const wb = engine.open(bytes, name, locale, shortDateFormat) as OpenedWorkbook
     if (wb.visuals) {
       const read = async (paths: string[]) => engine.read_entries(bytes, paths)
-      await readVisualIds(wb.visuals, read)
+      this.mediaIds.set(wb.sessionId, await readVisualIds(wb.visuals, read))
       await readChartAxes(wb.visuals, read)
     }
     return wb
@@ -153,8 +155,16 @@ export class XlsxEngineClient {
     return engine.read_formula_cells(input.sessionId, input.sheetId) as unknown
   }
 
+  /** The bytes of a visual or a cell's picture, by the id `open` gave it. */
+  async readMedia(input: { sessionId: string; visualId: string }) {
+    const engine = await this.instance()
+    const id = this.mediaIds.get(input.sessionId)?.get(input.visualId) ?? input.visualId
+    return engine.read_media(input.sessionId, id) as { mediaType: string; base64: string }
+  }
+
   async close(sessionId: string): Promise<void> {
     const engine = await this.instance()
+    this.mediaIds.delete(sessionId)
     engine.close(sessionId)
   }
 

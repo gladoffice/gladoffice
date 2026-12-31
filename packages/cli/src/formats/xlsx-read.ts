@@ -77,6 +77,8 @@ interface SheetFeatures {
   }[]
   /** pictures and shapes: id is what editShape and deleteVisual take */
   visuals: { id: string; kind: string; anchor: string; text?: string }[]
+  /** cells whose content is a picture: addImage's path takes one as cell:<address> */
+  cellPictures: string[]
   /** filter: `active` has criteria, `on` only its buttons */
   tables: { name: string | null; range: string; filter: 'active' | 'on' | 'off' }[]
   /** output ranges of the sheet's pivot tables */
@@ -693,6 +695,9 @@ function sheetFeatures(
         anchor: `${columnLabel(v.anchor.fromColumn)}${v.anchor.fromRow + 1}`,
         ...(v.text ? { text: v.text } : {}),
       })),
+    cellPictures: (meta.cellImages ?? []).map(
+      ({ row, column }) => `${columnLabel(column)}${row + 1}`,
+    ),
     tables: (meta.tables ?? []).map((t) => ({
       name: t.name ?? null,
       range: areaLabel(t.range),

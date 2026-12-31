@@ -1113,6 +1113,54 @@ it('addImage places a picture in a cell', async () => {
   expect(over.json().message).toContain('places a picture')
 })
 
+it('addImage takes a picture of the workbook into a cell and out of one', async () => {
+  const dir = tempDir()
+  const out = await book(dir)
+  const png = join(dir, 'logo.png')
+  writeFileSync(png, PNG_1PX)
+  const features = async () =>
+    (await run(['sheet', 'read', out, '--json'])).json().detail.features as {
+      visuals: { id: string; kind: string; anchor: string }[]
+      cellPictures: string[]
+    }
+  expect((await apply(out, [{ op: 'addImage', path: png, anchorCell: 'E2' }])).code).toBe(0)
+  const [visual] = (await features()).visuals
+  const into = await apply(out, [
+    { op: 'addImage', path: `visual:${visual!.id}`, anchorCell: 'B2', placement: 'inCell' },
+    { op: 'deleteVisual', visualId: visual!.id },
+  ])
+  expect(into.code, into.stdout + into.stderr).toBe(0)
+  expect(await features()).toMatchObject({ visuals: [], cellPictures: ['B2'] })
+  // named as the file has it, also after an op that moves the cells
+  const outOf = await apply(out, [
+    { op: 'insertRows', row: 1, count: 1 },
+    { op: 'addImage', path: 'cell:b2', anchorCell: 'D3' },
+    { op: 'clearCell', address: 'B3' },
+  ])
+  expect(outOf.code, outOf.stdout + outOf.stderr).toBe(0)
+  expect(await features()).toMatchObject({
+    visuals: [{ kind: 'image', anchor: 'D3' }],
+    cellPictures: [],
+  })
+  for (const [path, said] of [
+    ['cell:A1', 'no picture in cell A1 of the sheet'],
+    ['visual:v9', 'no picture "v9"'],
+  ]) {
+    const missing = await apply(out, [{ op: 'addImage', path, anchorCell: 'C2' }])
+    expect(missing.code).not.toBe(0)
+    expect(missing.json().message).toContain(said)
+  }
+  // a merged cell takes it in its first cell; a sheet of the batch had no picture before it
+  const { id } = (await features()).visuals[0]!
+  const merged = await apply(out, [
+    { op: 'mergeCells', range: 'E6:G6' },
+    { op: 'addImage', path: `visual:${id}`, anchorCell: 'F6', placement: 'inCell' },
+  ])
+  expect(merged.code, merged.stdout + merged.stderr).toBe(0)
+  expect(await features()).toMatchObject({ cellPictures: ['E6'] })
+  expect((await apply(out, [{ op: 'addImage', path: 'cell:$E$6', anchorCell: 'A9' }])).code).toBe(0)
+})
+
 describe('gladoffice sheet read: features and --formats', () => {
   it('reports panes, filter, merges, charts and cell formats', async () => {
     const dir = tempDir()

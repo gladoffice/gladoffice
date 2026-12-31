@@ -39,7 +39,8 @@ import {
   removeVisualAdd,
   updateVisualAdd,
 } from './edit-journal'
-import { isCellPicture, placeInCell } from './cell-picture-actions'
+import { placeInCell } from './cell-picture-actions'
+import { isCellPicture } from './workbook-picture'
 import { t } from './i18n/locale'
 import {
   CHART_GRID_CELLS,

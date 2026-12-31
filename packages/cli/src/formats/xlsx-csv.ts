@@ -75,6 +75,27 @@ export async function fileVisuals(path: string): Promise<Map<string, FileVisual>
   })
 }
 
+/** A picture of the workbook, by its visual's id or by the cell of `sheet` it is in; undefined without one there. */
+export async function filePicture(
+  path: string,
+  sheet: string | undefined,
+  by: { visual: string } | { cell: { row: number; column: number } },
+): Promise<Uint8Array | undefined> {
+  return withOpenWorkbook(path, async (client, wb) => {
+    const found =
+      'visual' in by
+        ? wb.visuals?.find(({ id, kind }) => id === by.visual && kind === 'image')
+        : wb.sheets
+            .find(({ name }) => name === sheet)
+            ?.cellImages?.find(
+              ({ row, column }) => row === by.cell.row && column === by.cell.column,
+            )
+    if (!found) return undefined
+    const { base64 } = await client.readMedia({ sessionId: wb.sessionId, visualId: found.id })
+    return Buffer.from(base64, 'base64')
+  })
+}
+
 /**
  * One worksheet as CSV, TSV or JSON records, cell text formatted the way the grid shows
  * it (number formats applied, formulas by their cached or freshly evaluated value); the
