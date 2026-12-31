@@ -149,10 +149,10 @@ const paper: Sfx1Module[] = [
     s.puff(0.006, 0.45, 620, 1, 0.012)
     s.rub(0.09, 0.14, 0.07, constant(420), 1, [[1500, 1.2, 1]], hold(0.07, 0.02, 0.03))
     // on the paper with the arm's weight
-    s.thud(0.42, 1.3, 170, 82, 0.05)
-    s.strike(0.42, 1, handle)
-    s.strike(0.424, 0.8, TABLE)
-    s.puff(0.42, 0.9, 1300, 0.7, 0.007)
+    s.thud(0.42, 0.8, 170, 82, 0.05)
+    s.strike(0.42, 1.5, handle)
+    s.strike(0.424, 1.2, TABLE)
+    s.puff(0.42, 0.9, 700, 0.7, 0.007)
     s.rub(0.6, 0.16, 0.05, constant(500), 1, [[1900, 1.2, 1]], hold(0.05, 0.02, 0.02))
     return s.close(0.35, 0.2, 2)
   }),
@@ -174,7 +174,7 @@ const paper: Sfx1Module[] = [
     s.strike(0.152, 0.45, body(330, DISC, CARD, 0.3))
     const slides = (t: number) => Math.exp(-t / 0.07) * hold(0.26, 0.02, 0.1)(t)
     s.air(0.15, 0.3, 0.26, (t) => 3600 - 5000 * t, 1, slides)
-    return s.close(0.25, 0.12, 2)
+    return s.close(0.25, 0.12, 2.8)
   }),
   scene('objects', 'puzzle-piece', 'Puzzle piece', 0.62, 'jigsaw, fit, snap, solution, together', (s) => {
     const board = body(410, DISC, CARD, 0.25)
@@ -184,7 +184,7 @@ const paper: Sfx1Module[] = [
     s.strike(0.305, 1.3, board, 0.0002)
     s.puff(0.305, 0.8, 2600, 1, 0.003)
     s.thud(0.307, 0.8, 200, 130, 0.025)
-    return s.close(0.25, 0.15, 2)
+    return s.close(0.25, 0.15, 2.6)
   }),
 ]
 

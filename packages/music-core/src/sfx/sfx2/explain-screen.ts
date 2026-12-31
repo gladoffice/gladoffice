@@ -129,7 +129,7 @@ const maps: Sfx1Module[] = [
     s.thud(0.152, 0.7, 210, 150, 0.03)
     const shiver = (t: number) => pluck(0.002, 0.07)(t) * (0.55 + 0.45 * Math.cos(2 * Math.PI * 27 * t))
     s.tone(0.155, 0.32, 0.4, () => 1130, shiver, [1, 0, 0.3])
-    return s.close(0.25, 0.14, 1.8)
+    return s.close(0.25, 0.14, 2.6)
   }),
   scene('interface', 'route-drawn', 'Route on a map', 2.3, 'journey, path, travel, way, navigation', (s) => {
     // a dotted line, one step after the other, and the place where it ends
@@ -165,12 +165,12 @@ const maps: Sfx1Module[] = [
     const ball = body(205, [1, 1.52, 2.1, 2.9, 4.2], [28, 0.02], 0.8)
     s.strike(0.006, 1, ball, 0.0015)
     s.puff(0.006, 0.6, 700, 0.8, 0.02)
-    s.air(0.03, 0.4, 3, (t) => 260 + 340 * speed(t), 2, roll)
-    s.air(0.03, 0.18, 3, (t) => 1300 + 1500 * speed(t), 1.5, roll)
+    s.air(0.03, 0.2, 3, (t) => 260 + 340 * speed(t), 2, roll)
+    s.air(0.03, 0.09, 3, (t) => 1300 + 1500 * speed(t), 1.5, roll)
     const quarters = 15
     for (let k = 1; k < quarters; k++) {
       const at = -slow * Math.log(1 - k / (quarters + 0.6))
-      const gain = 0.35 + 0.35 * speed(at)
+      const gain = 0.52 + 0.52 * speed(at)
       s.strike(at, gain, ball, 0.0006, k % 4 ? 1.35 : 1.1)
       s.strike(at, gain * 0.5, TILE, 0.0002, k % 4 ? 1.7 : 1.4)
     }
