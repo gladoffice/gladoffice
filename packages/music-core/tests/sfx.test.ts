@@ -52,7 +52,9 @@ describe('sfx', { timeout: 300_000 }, () => {
   it('lists every id once, in the order of the ids', () => {
     expect(SFX.map((s) => s.id)).toEqual(SFX_IDS)
     expect(new Set(SFX_IDS).size).toBe(SFX_IDS.length)
-    for (const s of SFX) expect(s.file).toMatch(/^[a-z]+\.wav$/)
+    // only the first 101 have file names of their own (docs/spec/sound-effects.md, Adding sounds)
+    for (const s of SFX.slice(0, 101)) expect(s.file).toMatch(/^[a-z]+\.wav$/)
+    for (const s of SFX.slice(101)) expect(s.file).toBe(`${s.id}.wav`)
     expect(isSfxId('applause')).toBe(true)
     expect(isSfxId('explode')).toBe(false)
     expect(isSfxId(3)).toBe(false)
