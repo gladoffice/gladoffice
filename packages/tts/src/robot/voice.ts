@@ -5,6 +5,7 @@
  * Fant, Liljencrants and Lin (1985), the pitch after Xu's target approximation, written from
  * scratch: a pulse through resonators in a row, and noise beside them.
  */
+import { mulberry32 } from '@gladoffice/music-core/synth/prng'
 import { SAMPLE_RATE as RATE } from '../timing'
 import type { Consonant, Formants, Noise, Vowel } from './sounds'
 
@@ -46,16 +47,6 @@ const LEVEL = 0.1
 const UPPER = [3400, 4350, 5400, 6500, 7600, 8700, 9800, 10900]
 const UPPER_WIDTH = [170, 220, 320, 450, 600, 750, 900, 1000]
 
-/** a bit generator of its own (mulberry32), so the same text gives the same sound */
-function random(seed: number) {
-  let s = seed
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0
-    let t = Math.imul(s ^ (s >>> 15), 1 | s)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
 const ease = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, x)))
 const frameAt = (t: number) => Math.round((t * RATE) / STEP)
 
@@ -267,14 +258,10 @@ function plan(sounds: Sound[], frames: number, next: () => number) {
         const bands: Noise['bands'] = c.back ? [[hz, first![1], 1], ...others] : c.noise!.bands
         const opened = { ...c.noise!, bands }
         hiss(opened, to, to + 0.004 + 0.008 * s.burst, s.burst, 0.002, 0.012)
-        // the breath first rushes through the place that opens, which tells k from t before "ee";
-        // the lips have no room in front of them to sound in
-        if (breath > 0.03 && !s.hiss && c.locus[1] > 1000)
-          hiss(opened, to + 0.01, to + breath * 0.6, 0.5 * s.burst, 0.006, 0.02)
       }
       if (s.hiss) hiss(s.hiss, to + 0.002, to + Math.min(breath, 0.085), 1, 0.006, 0.026)
       if (breath > 0.022) {
-        const start = to + (s.hiss ? Math.min(breath - 0.01, 0.055) : breath * 0.4)
+        const start = to + (s.hiss ? Math.min(breath - 0.01, 0.055) : 0.006)
         if (to + breath - start > 0.012) paint(lines.breath, start, to + breath, 0.17, 0.012, 0.02)
         paint(lines.wide, to, to + breath, 1, 0.01, 0.02)
       }
@@ -327,7 +314,8 @@ function source(
 export function render(sounds: Sound[], targets: Target[]): Float32Array {
   const frames = Math.ceil((sounds.at(-1)!.to * RATE) / STEP) + 1
   const n = (frames - 1) * STEP
-  const next = random(7)
+  // one seed, so the same text gives the same sound
+  const { next } = mulberry32(7)
   const { voice, breath, ease: shape, nasal, wide, noise, buzz } = plan(sounds, frames, next)
   const f = resonances(sounds, frames)
   const { pulses: wave, gap } = source(voice, shape, pitchLine(targets, frames), n, next)

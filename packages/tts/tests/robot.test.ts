@@ -79,7 +79,8 @@ describe('robot voice', () => {
     const burst = (letter: string) => {
       const { audio, lengths } = speakWords([word(`ˈ${letter}i`)])
       const at = starts(lengths)[2]!
-      const heard = audio.subarray(at, at + 0.03 * SAMPLE_RATE)
+      // the breath that follows is much alike in both
+      const heard = audio.subarray(at, at + 0.01 * SAMPLE_RATE)
       return energy(heard, 2900) / energy(heard, 5600)
     }
     expect(burst('k')).toBeGreaterThan(5 * burst('t'))
@@ -117,6 +118,30 @@ describe('robot voice', () => {
       chunks.push(chunk)
     const texts = chunks.flatMap((c) => c.words.map((w) => w.text.trim())).join('')
     for (const part of ['GladOffice', '写字', '你好', 'now']) expect(texts).toContain(part)
+  })
+
+  it('every character of a Traditional Chinese text is spoken', async () => {
+    const text = '請把窗戶關上，歡迎來到臺灣。鬧鐘響了，飯在桌上。讀完這頁應該考試嗎？'
+    const { words } = await speak(text)
+    const spoken = words.map((w) => w.text).join('')
+    for (const char of text.match(/\p{Script=Han}/gu)!) expect(spoken).toContain(char)
+  })
+
+  it('the breath after p, t and k follows the burst without a hole', () => {
+    for (const letter of ['ㄆㄚ1', 'ㄊㄚ1', 'ㄎㄚ1', 'pˈi', 'tˈi', 'kˈi']) {
+      const { audio, lengths } = speakWords([word(letter)])
+      const at = starts(lengths)[2]!
+      const step = 0.005 * SAMPLE_RATE
+      for (let i = 0; i < 7; i++)
+        expect(rms(audio.subarray(at + i * step, at + (i + 1) * step)), letter).toBeGreaterThan(
+          0.01,
+        )
+    }
+  })
+
+  it('a text with nothing to read is refused', async () => {
+    const speech = nodeSpeech('/no/such/folder')
+    await expect(speech.speakAll({ text: 'Привет.', voice: 'robot' })).rejects.toThrow('nothing')
   })
 
   it('speaks in Node without any speech files', async () => {

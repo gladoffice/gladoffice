@@ -11,9 +11,6 @@ import { speakOpened, type OpenedSpeech } from './engine'
 import { ROBOT } from './voices'
 import { speakWhole } from './whole'
 
-/** the service worker's cache of the speech files */
-export const SPEECH_CACHE = 'gladoffice-tts'
-
 /** the speech files' folder and the onnxruntime-web runtime's, absolute URLs ending in `/` */
 export interface SpeechFolders {
   folder: string

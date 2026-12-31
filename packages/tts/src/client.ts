@@ -13,7 +13,8 @@ import { readOrt, runtimeBytes } from '@gladoffice/heavy-files/ort'
 import type { SpeechAvailability, SpeechChunk, SpeechEngine, SpeechResult } from './api'
 import { G2P_FILES } from './g2p/load'
 import { MODEL_FILE, voiceFile } from './model'
-import { SPEECH_CACHE, type TtsReply, type TtsRequest } from './protocol'
+import { SPEECH_CACHE } from './cache'
+import type { TtsReply, TtsRequest } from './protocol'
 import { ROBOT, VOICES } from './voices'
 
 const url = (path: string) => new URL(path, document.baseURI).href

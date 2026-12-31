@@ -14,6 +14,7 @@ import { collect, synthesize, type SpeechModel, type SynthOptions } from './synt
 /** The loudness-normalised line and its 16-bit mono WAV. */
 export async function speakWhole(stream: AsyncIterable<SpeechChunk>): Promise<SpeechResult> {
   const result = await collect(stream)
+  if (!result.audio.length) throw new Error('This voice can read nothing in the text.')
   const gain = speechGain(result.audio, result.sampleRate)
   for (let i = 0; i < result.audio.length; i++) result.audio[i]! *= gain
   return { ...result, wav: writeWav([result.audio], result.sampleRate, 16) }

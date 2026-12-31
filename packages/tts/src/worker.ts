@@ -19,7 +19,8 @@ import {
 import type { OpenedSpeech } from './engine'
 import { G2P_FILES, loadG2P } from './g2p/load'
 import { MODEL_FILE, ortModel, voiceFile } from './model'
-import { SPEECH_CACHE, speechHandler, type OpenSpeech, type TtsRequest } from './protocol'
+import { SPEECH_CACHE } from './cache'
+import { speechHandler, type OpenSpeech, type TtsRequest } from './protocol'
 import { readVoice } from './synth'
 
 let nativeFailed = false

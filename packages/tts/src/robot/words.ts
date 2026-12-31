@@ -26,7 +26,10 @@ interface Syllable {
   end: string
 }
 
-/** seconds of quiet for a mark; the others (quotes, brackets) make none */
+/**
+ * seconds of quiet for a mark; the others (quotes, brackets) make none. A chunk's last mark counts
+ * for no more than the 0.15 s that `level` keeps at its end.
+ */
 const PAUSE: Record<string, number> = {
   ',': 0.18,
   ';': 0.28,
