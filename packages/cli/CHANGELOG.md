@@ -395,6 +395,8 @@
 
 ### Changed
 
+- OCR of a scanned PDF (`pdf apply` with `pdf_ocr`, `convert`, a recipe's OCR step; MCP `pdf_apply`, `convert`) reads up to four pages at once when cores and free memory allow it (it was two): eight pages in 10 s instead of 15 s.
+- `render` (MCP `render`) of a design or presentation with 24 pages or more draws them in two browsers when cores and free memory allow it, about 1.6 times as fast; the files are the same.
 - `convert` of an `.svg` to PDF writes vectors only where they look as the drawing does. A drawing with an effect, a mask, a see-through group of several layers or a font the export does not carry goes in as a picture, with a `pdf_export` warning; without a local browser the vectors stay, with a warning for each thing they leave out. `--page-size a4|letter` fits the drawing on that paper. `svg export --format pdf` always writes vectors.
 - The formula engine gives Excel's results for `WORKDAY` and `WORKDAY.INTL` with a range of holidays, `LOOKUP` over blank or unsorted keys, defined names with a relative reference, small normal and chi-square probabilities, and the function names from before Excel 2010 (`STDEV`, `VAR`, `PERCENTILE`…), which keep their spelling on save.
 - `SUMIF` and `AVERAGEIF` take the size of their criteria range, `SUMIFS` and its kind refuse ranges of different size (`#VALUE!`), `ROUND` rounds decimal halves as Excel does (`ROUND(1.005,2)` is 1.01), `TRIM` leaves one space between words, and `CHAR`, `CODE` and `UNICHAR` are computed.

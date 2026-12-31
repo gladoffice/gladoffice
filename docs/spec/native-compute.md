@@ -884,7 +884,7 @@ editor's Recognize text reads one picture with its own worker and is not part of
   `navigator.deviceMemory` divided by one worker's measured size for the run's largest page
   drawing (`ocrWorkerMb`: 44 MB plus 14 MB per megapixel, so about 166 MB for A4 at 300 dpi
   and 492 MB at the 32-megapixel drawing cap). Where the browser does not give
-  `deviceMemory` (Firefox, Safari, iOS; Node) at most 2 workers run: nothing says more
+  `deviceMemory` (Firefox, Safari, iOS) at most 2 workers run: nothing says more
   would fit, and mobile Safari closes a tab near 1 GB. Four is the cap: one thread draws every page (about
   0.8 s each), which keeps up with four workers (about 1.1 s per page between them) but not
   with many more, and four workers already hold about 660 MB while reading (measurements
@@ -960,9 +960,16 @@ server, the PDFium worker drawing, load 4 to 6. Node: the built CLI's `pdf apply
 | 3       | 8.7 s    | –       | –                     |
 | 4       | 6.9 s    | 10.4 s  | 1.2 GB                |
 
-The browser's pool of four is 2.5 times as fast as one worker. The CLI keeps two (Node tells
-no `deviceMemory`): four would be 1.5 times as fast as two for 0.3 GB more, under the 1.6 a
-larger pool has to bring (decision 2026-12-30).
+The browser's pool of four is 2.5 times as fast as one worker, and so is the CLI's.
+
+**In the CLI** (`pdf apply` with `pdf_ocr`, `convert` of a scanned PDF, a recipe's OCR step) Node
+tells no `deviceMemory`, so the CLI gives the number itself (decision 2026-12-31): `poolSize()`,
+the batch convert's rule (half the cores, 2 GB of free memory a worker, at most four). Four workers
+read these pages in 10.4 s, the two it used before in 15.4 s, for 0.3 GB more; a small machine
+gets one. In a batch convert's own workers the rule above stays (two at most), since several files
+run at once there. Tests: `OCR takes up to four workers by the batch's limit, and its own rule
+inside a batch` (`packages/cli/tests/ocr-workers.test.ts`), `pdf_ocr and the Office conversion read
+on the workers the caller allows` (`apps/pdf/tests/engine/ocr-worker-cap.test.ts`).
 
 Acceptance: `the pool delivers results in page order whatever order the pages finish`,
 `the pool uses at most its size and one worker for one page`, `the other workers start once

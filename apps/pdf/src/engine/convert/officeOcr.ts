@@ -10,6 +10,8 @@ interface OfficeOcrOptions {
   langs?: string[];
   /** an encrypted source's; the copy comes back without its security */
   password?: string;
+  /** at most this many OCR workers; the OCR's own rule when absent */
+  workers?: number | undefined;
   onProgress?: (page: number, total: number) => void;
 }
 
@@ -31,6 +33,7 @@ export async function prepareOfficePdf(
     const result = await ocrPages(doc, pages, {
       assets: options.assets,
       langs: options.langs,
+      workers: options.workers,
       skipPagesWithText: false,
       minScore: PAGE_OF_TEXT,
       // pages are read several at once: the first page not yet done keeps the count going forward

@@ -5,7 +5,7 @@
 import { statSync } from 'node:fs'
 import { availableParallelism, freemem } from 'node:os'
 import { extname } from 'node:path'
-import { Worker, type MessagePort } from 'node:worker_threads'
+import { isMainThread, Worker, type MessagePort } from 'node:worker_threads'
 import { BATCH_BYTES, batchLimit, mapLimited } from '@gladoffice/platform/map-limited'
 import type { ParsedArgs } from '../args'
 import { noteWritten, withWrites } from '../fs'
@@ -47,6 +47,13 @@ export interface PoolData {
 
 /** how many files at once: the platform's batch limit with Node's cores and free memory */
 export const poolSize = (): number => batchLimit(availableParallelism(), freemem() / 2 ** 30)
+
+/**
+ * how many OCR workers read a PDF's pages: the same limit, up to the app's four; a batch's
+ * worker leaves it to the OCR (two at most), as its files share the machine
+ */
+export const ocrWorkers = (alone = isMainThread): number | undefined =>
+  alone ? poolSize() : undefined
 
 // An estimate by the formats: these conversions start a headless Chrome, Chromium or Edge for
 // each file (Word and Excel to PDF, a Word document's pages in a zip, the browser's picture

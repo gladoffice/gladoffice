@@ -5,6 +5,7 @@ import { PNG } from 'pngjs'
 import { flagBool, flagString } from '../args'
 import { pictureBrowser, type PictureBrowser } from '../formats/image-browser'
 import { nodeOcrAssets } from '../formats/ocr-node'
+import { ocrWorkers } from './convert-pool'
 import {
   configurePdfFonts,
   engineLoadError,
@@ -230,6 +231,7 @@ async function apply(
     readPicture: pictures.read,
     encodeJpeg: pictures.encodeJpeg,
     // language data that cannot be had rejects its pdf_ocr op with the CLI's own message and advice
+    ocrWorkers: ocrWorkers(),
     ocrAssets: (langs: string[]) =>
       nodeOcrAssets(langs, ctx).catch((err: unknown) => {
         if (err instanceof CliError) ocrMissing = err
