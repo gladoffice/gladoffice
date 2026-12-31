@@ -117,6 +117,8 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'gladoffice.ai.inUse',
   // trust given on this device only: scripts of code elements (code-layer.md 4)
   'gladoffice.code.trusted',
+  // articles of a published website that are not saved yet (site-content.md, 9)
+  /^gladoffice\.content\.draft:/,
   // private records: signatures, trusted certificates, reading positions
   'gladoffice.pdf.signatures',
   'gladoffice.pdf.trustedCertificates',

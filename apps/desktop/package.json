@@ -21,6 +21,7 @@
     "@gladoffice/bridge-protocol": "*",
     "@gladoffice/cloud-storage": "*",
     "@gladoffice/platform": "*",
+    "@gladoffice/site-content": "*",
     "@gladoffice/web": "*",
     "electron-updater": "6.8.11"
   },

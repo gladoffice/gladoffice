@@ -17,6 +17,10 @@ describes it: read, checked and written so that what was not changed stays byte 
 - `./files`: `entriesIn`, `newEntryPath`, `pathInLocale`, `localeOf`, `mediaAddress`, `mediaPath`,
   `newMediaPath`, `slugOf`, `primaryField`.
 - `./list`: `rowsOf`, `columnsOf`, `searchRows`, `sortRows`.
+- `./drafts`: `draftsOf(storage, repository, branch)`, what is typed and not saved yet; `isOutdated`.
+- `./preview`: `openPreview(content, media, safe)`, an entry as a page in the site's own article design.
+- `./store`: `githubStore`, the repository at GitHub, on which `contentOf` works; `./desktop`: `desktopStore`,
+  the same over the desktop app's main process.
 - `./repository`: `openContent({ repository, branch, token, fetch })` with `config`, `load`, `read` and
   `save`; a file changed by another person meanwhile is a `ContentConflict`.
 
@@ -27,7 +31,7 @@ No test reaches GitHub: `packages/cloud-storage/tests/fake-github.ts` plays it.
 
 ## Rules
 
-- No DOM, no storage, no log. The token goes to `api.github.com` alone.
+- No DOM, no log, and no storage or sanitiser of its own: the caller hands them in. The token goes to `api.github.com` alone.
 - A new way to write a value is a proposal: `editData` returns only a text that reads back as the
   values that were asked for.
 

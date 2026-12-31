@@ -151,6 +151,7 @@
         "@gladoffice/bridge-protocol": "*",
         "@gladoffice/cloud-storage": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/site-content": "*",
         "@gladoffice/web": "*",
         "electron-updater": "6.8.11",
       },
@@ -1498,7 +1499,9 @@
         "yaml": "^2.9.1",
       },
       "devDependencies": {
+        "@gladoffice/viewer-email": "*",
         "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },

@@ -7,11 +7,15 @@
   "description": "The articles and other content of a website in the user's repository, as .pages.yml describes them: read, checked and written without touching what was not changed (DOM-free; docs/spec/site-content.md)",
   "exports": {
     "./config": "./src/config.ts",
+    "./desktop": "./src/desktop.ts",
+    "./drafts": "./src/drafts.ts",
     "./entry": "./src/entry.ts",
     "./files": "./src/files.ts",
     "./list": "./src/list.ts",
+    "./preview": "./src/preview.ts",
     "./repository": "./src/repository.ts",
     "./rich-text": "./src/rich-text.ts",
+    "./store": "./src/store.ts",
     "./validate": "./src/validate.ts"
   },
   "scripts": {
@@ -27,7 +31,9 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@gladoffice/viewer-email": "*",
     "@types/node": "^24.10.1",
+    "jsdom": "^28.1.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },

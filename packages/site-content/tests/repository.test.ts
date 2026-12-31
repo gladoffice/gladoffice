@@ -129,6 +129,7 @@ it('a file that is no text is not taken for a missing one', async () => {
   await expect(
     content.save([{ path: 'posts/a.md', base, content: 'x' }], 'x'),
   ).rejects.toMatchObject({ theirs: undefined, sha: expect.stringMatching(/^\w{40}$/) })
+  await content.refresh()
   await expect(content.read('posts/a.md')).rejects.toThrow('posts/a.md')
   expect(await content.read('posts/none.md')).toBeUndefined()
 })

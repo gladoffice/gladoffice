@@ -12,15 +12,17 @@ What a repository holds is described by its `.pages.yml`, the format of Pages CM
 (<https://pagescms.org/docs/configuration/>), so both programs edit the same site. The app is ours: no
 code of Pages CMS is in it.
 
-**State.** Parts 2 to 7 are built: `packages/site-content`, a core without browser or UI. Parts 1, 8 and 9
-are the design of the next stage.
+**State.** Parts 2 to 10 are built, without the screens: `packages/site-content`, a core without browser or
+UI, the desktop app's main process side and `gladoffice content`. Part 1 is the design of the next stage;
+drafts and preview wait for it.
 
 Not in the first version: blocks, buttons that start workflows, changing branches, trees of folders,
 TOML and other front matter than `---`, rich text kept as HTML. We make no promise for sites GladOffice
 did not make. Never: invitations and roles, which need a server.
 
-**Size budget:** the core 1,650 lines without tests (1,500 until the review of 2026-12-31, whose mends took the rest); the screens, the preview and the
-drafts 1,500; `gladoffice content` 200.
+**Size budget:** the core 1,650 lines without tests (1,500 until the review of 2026-12-31, whose mends took the rest), its
+preview, drafts and desktop side 350; the desktop app's main process 200; the screens 1,150; `gladoffice
+content` 350.
 
 ## 1. The screens
 
@@ -63,6 +65,15 @@ With languages, tabs with their names; one without a file says "No {language} ve
 At the end of a new entry: "File name", when the configuration lets the person choose it. A single file
 opens in C at once. A file of text alone is one text box. A file that cannot be read shows its text and
 "This file has a mistake: {reason}", and can be mended there.
+
+**The visual editor** is the one `packages/markdown-docx` has already: Tiptap with that package's own
+extensions, by which Docs reads and writes its Markdown files and `rich-text.ts` reads and writes here. Today
+it runs without a page; the screen gives it an element, a node view for source blocks and a toolbar. The
+Docs editor itself is not used: its document is Word's, with pages and a ribbon, and a Markdown file would go
+through Word's model. It loads when an entry with a rich text opens. It adds no library to the build:
+measured in a build of 2026-12-31 (Brotli), its chunks are there for Docs, about 85 KB for Tiptap and
+ProseMirror, 28 KB for `editor.ts` and 34 KB for the extensions, besides marked and KaTeX. New are our own
+node view and toolbar, one chunk that should stay below 5 KB.
 
 **D. Media.** The library's files as a grid with their names, "Search", "Upload…", and for each "Copy
 address", "Open on GitHub", "Delete…" ("{count} entries use this file." when their texts name it).
@@ -216,23 +227,41 @@ with file names, and the titles come in parts of a hundred.
 is read again first. Commits of others stay. If one of them touched a file of this save, nothing is sent,
 and `ContentConflict` has the text that is there now; the person decides (1). A branch is never forced.
 
-**The token** is Publish's: in the web app memory, or with Remember the browser's storage. In the desktop
-app the page never has it (publish-site.md, 3): the main process runs this same core and answers
-the page with texts, and a person agrees in the native dialog to the first save to a repository, once until
-the app closes.
+**The token** is Publish's: in the web app memory, or with Remember the browser's storage.
+
+**The desktop app.** The page never has the token (publish-site.md, 3). `contentOf` keeps the texts and
+works over a `ContentStore` (`store.ts`): in the web app and the CLI `githubStore`, in the desktop app's page
+`desktopStore` (`desktop.ts`), which asks the main process (`apps/desktop/electron/content.ts`), where
+`githubStore` runs with the token of the keychain.
+
+- The page may open a repository, and ask for its files, texts and pictures, without a question. A person agrees
+  in the native dialog to the first save to a repository, once until the app closes. Cancel is the default.
+- A save never touches a hidden file or folder, such as `.github`, whose workflows would run.
+- The session's guard (`publishMayReach`) lets requests out only while a call is served, to Publish's paths at
+  GitHub and to `/graphql`. That one address can change everything the token reaches, so only a `POST` whose
+  text is a `query` passes; a `mutation` is refused, and so is a body the guard cannot read.
+- Forget token, Clear all data and a page that is loaded anew close what is open; Work fully offline ends the
+  requests that run and refuses the next.
 
 ## 8. Preview
 
-The entry in the site's own article design, in a frame with `sandbox` and nothing allowed: no scripts, not
-our origin (architecture.md, Outside content). Its page is built from data: the values, the Markdown as
-sanitised HTML, and the repository's `src/styles/article.css` and site styles as text. Pictures come from
-the repository as `data:` addresses. It is offered where `article.css` is there, and follows typing after a
-short pause.
+`openPreview` (`preview.ts`). The entry in the site's own article design, in the content origin's `show` frame
+(architecture.md, Outside content), which runs no script but its own. Its page is built from data: the
+values as text in the markup of the export's post page, the Markdown as HTML through the sanitiser of the
+Email viewer (`@gladoffice/viewer-email/sanitize`), and the repository's `tokens.css`, `site.css` and
+`article.css` as text without what they load. Its policy loads nothing. Pictures come from the repository as
+`data:` addresses, once each; one that was just added comes from the draft, and one of another site is left
+out. The site's fonts are not loaded: a font this device does not have is replaced.
+
+It is offered where `src/styles/article.css` is there, also below a folder, and follows typing after a short
+pause.
 
 ## 9. Drafts
 
-What is typed is kept in the browser (IndexedDB) by repository, branch and file after a second, with the text
-it began from and git's name of it, and removed by a save. A draft opens again with "You have a draft from
+`draftsOf` (`drafts.ts`). What is typed is kept in the browser (the platform's settings store in IndexedDB) by
+repository, branch and file, or by the collection for a new entry, once nothing was typed for a second and
+when the page is hidden. It holds the text it began from, git's name of it and the pictures that were added,
+and a save removes it. Export settings leaves drafts out. A draft opens again with "You have a draft from
 {time}." · "Discard". One whose file changed since opens as a conflict. "Clear all data" removes drafts.
 Drafts are of this device; the `draft` field of an article is the site's own mark for not showing it.
 
@@ -327,6 +356,30 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `a file that is no text is not taken for a missing one`
 - `GitHub’s limit in an answer without texts is said`
 
+`drafts.test.ts`:
+
+- `a draft survives closing the tab, and a save removes it`
+- `closing the page writes what still waits, and a save forgets it`
+- `each branch and repository has its own drafts`
+- `a draft that cannot be kept is said`
+
+`preview.test.ts`:
+
+- `the preview shows an entry in the article design of the site`
+- `the preview runs no script of the repository`
+- `a site without an article design has no preview`
+
+`apps/desktop/electron/content.test.ts`:
+
+- `the desktop app saves through its main process, and the page never gets the token`
+- `a person agrees to the first save to a repository, once until the app closes`
+- `a conflict reaches the page with the text that is there`
+- `what the page may not ask is refused, and offline nothing leaves`
+- `a call that waits to try again sends nothing once the network is switched off` (and once `the token is forgotten`)
+
+`apps/desktop/electron/policy.test.ts`: `GraphQL is reached for queries alone, while a call for content is
+served`.
+
 `packages/cli/tests/content.test.ts`:
 
 - `gladoffice content lists, reads and writes entries`
@@ -340,8 +393,5 @@ Of the next stage:
 - `Edit articles opens the repository a website was published to`
 - `an article is written with a picture and saved as one commit`
 - `a save with a problem goes to its field and sends nothing`
-- `a draft survives closing the tab, and a save removes it`
 - `a conflict shows both versions, and neither is lost`
-- `the preview runs no script of the repository`
 - `the content manager works with the keyboard and at phone width`
-- `the desktop app saves through its main process, and the page never gets the token`
