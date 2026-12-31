@@ -32,13 +32,13 @@
   /** the first month shown: this month while the calendar runs, else its first event's month */
   function firstMonth(): { y: number; m: number } {
     const now = new Date()
-    const starts = events.map((e) => e.start.getTime())
-    const first = Math.min(...starts)
-    const last = Math.max(
-      ...events.map((e) =>
-        e.rule && !e.rule.count && !e.rule.until ? Infinity : (e.rule?.until ?? e.end.getTime()),
-      ),
-    )
+    let first = Infinity
+    let last = -Infinity
+    for (const { start, end, rule } of events) {
+      first = Math.min(first, start.getTime())
+      const endless = rule && !rule.count && !rule.until
+      last = Math.max(last, endless ? Infinity : (rule?.until ?? end.getTime()))
+    }
     const at =
       events.length && (now.getTime() < first || now.getTime() > last) ? new Date(first) : now
     return { y: at.getFullYear(), m: at.getMonth() }
@@ -57,8 +57,11 @@
     const from = new Date(days[0]!.getTime() - DAY)
     const to = new Date(days[days.length - 1]!.getTime() + 2 * DAY)
     const byDay = new Map<string, Occurrence[]>()
-    const add = (key: string, occurrence: Occurrence) =>
-      byDay.set(key, [...(byDay.get(key) ?? []), occurrence])
+    const add = (key: string, occurrence: Occurrence) => {
+      const items = byDay.get(key)
+      if (items) items.push(occurrence)
+      else byDay.set(key, [occurrence])
+    }
     for (const occurrence of expand(events, from, to)) {
       if (occurrence.event.allDay) {
         const end = lastDay({ ...occurrence.event, start: occurrence.start, end: occurrence.end })
@@ -83,11 +86,10 @@
   /** the events in start order, grouped by their first day */
   const listed = $derived.by(() => {
     const groups: { key: string; label: string; items: CalEvent[] }[] = []
+    const day = new Intl.DateTimeFormat(lang, { dateStyle: 'full' })
+    const utcDay = new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeZone: 'UTC' })
     for (const event of [...events].sort((a, b) => a.start.getTime() - b.start.getTime())) {
-      const label = new Intl.DateTimeFormat(lang, {
-        dateStyle: 'full',
-        ...(event.allDay ? { timeZone: 'UTC' } : {}),
-      }).format(event.start)
+      const label = (event.allDay ? utcDay : day).format(event.start)
       const group = groups.at(-1)
       if (group?.label === label) group.items.push(event)
       else groups.push({ key: `${groups.length}`, label, items: [event] })
@@ -95,7 +97,9 @@
     return groups
   })
 
-  const time = (date: Date) => new Intl.DateTimeFormat(lang, { timeStyle: 'short' }).format(date)
+  // one for the whole list: making a formatter for every event froze a long calendar for 20 s
+  const clock = $derived(new Intl.DateTimeFormat(lang, { timeStyle: 'short' }))
+  const time = (date: Date) => clock.format(date)
 
   function when(occurrence: Occurrence): string {
     const { event, start, end } = occurrence
@@ -298,6 +302,11 @@
   }
   .vc-empty {
     color: var(--text-muted);
+  }
+  /* a calendar of many years: a day out of sight is laid out when it is scrolled to */
+  .vc-day {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 80px;
   }
   .vc-day h3 {
     margin: var(--space-3) 0 var(--space-1);

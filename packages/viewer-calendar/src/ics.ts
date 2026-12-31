@@ -292,7 +292,7 @@ export function parseIcs(text: string): { events: CalEvent[]; todos: number } {
   }
 
   const events: CalEvent[] = []
-  const moved: { uid: string; instant: number }[] = []
+  const moved = new Map<string, number[]>()
   let depth = 0
   let props: ContentLine[] | null = null
   for (const line of lines) {
@@ -316,16 +316,16 @@ export function parseIcs(text: string): { events: CalEvent[]; todos: number } {
     // the properties of an alarm inside the event are not the event's
     if (props && depth === 0) props.push(line)
   }
-  for (const { uid, instant } of moved)
-    for (const event of events)
-      if (event.uid === uid && (event.rule || event.rdates.size)) event.exdates.add(instant)
+  for (const event of events)
+    if (event.rule || event.rdates.size)
+      for (const instant of moved.get(event.uid) ?? []) event.exdates.add(instant)
   return { events, todos }
 }
 
 function readEvent(
   props: ContentLine[],
   zoneOf: (line: ContentLine, utc?: boolean) => Zone,
-  moved: { uid: string; instant: number }[],
+  moved: Map<string, number[]>,
 ): CalEvent | null {
   const get = (name: string) => props.find((p) => p.name === name)
   const textOf = (name: string) => {
@@ -369,12 +369,12 @@ function readEvent(
   const recurrence = get('RECURRENCE-ID')
   const recurrenceAt = recurrence && parseParts(recurrence.value)
   if (recurrence && recurrenceAt && uid)
-    moved.push({
-      uid,
-      instant: recurrenceAt.date
+    moved.set(uid, [
+      ...(moved.get(uid) ?? []),
+      recurrenceAt.date
         ? Date.UTC(recurrenceAt.parts.y, recurrenceAt.parts.m - 1, recurrenceAt.parts.d)
         : toInstant(recurrenceAt.parts, zoneOf(recurrence, recurrenceAt.utc)),
-    })
+    ])
   const ruleLine = get('RRULE')
   const rule = ruleLine && !recurrence ? parseRule(ruleLine.value, zone) : undefined
   const organizer = get('ORGANIZER')
