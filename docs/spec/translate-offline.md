@@ -105,4 +105,4 @@ Editors: Translate document… is there without a provider (Docs, Sheets, Slides
 ## Not covered
 
 Terms on the device; between the two Chinese scripts; PDF; a better model for the desktop app
-([../research/desktop-translation-test-plan.md](../research/desktop-translation-test-plan.md)).
+([../research/beta-plans/desktop-translation.md](../research/beta-plans/desktop-translation.md)).
