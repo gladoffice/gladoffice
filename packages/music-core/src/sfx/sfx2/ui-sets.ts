@@ -6,7 +6,7 @@
  * gestures mean the same in every set (up is yes, down is no, a low stumble is an error), but
  * each material makes them its own way.
  */
-import type { Random } from '../../synth/prng'
+import { mulberry32, type Random } from '../../synth/prng'
 import { reverbPlan, reverberate } from '../../synth/reverb'
 import {
   buffer,
@@ -27,11 +27,16 @@ import type { Sfx1Module, Sfx1Recipe } from '../sfx1/types'
 type Mode = [ratio: number, level: number, tau: number]
 type Action = 'tap' | 'confirm' | 'cancel' | 'error' | 'notify' | 'open' | 'close'
 
-/** what a set's recipes draw on: the sound so far, its rate and its randomness */
+/**
+ * What a set's recipes draw on: the sound so far, its rate and its randomness. Noise takes as
+ * many values as it has samples, so it has a generator of its own (`hiss`): pitches and times
+ * from `rng` are then the same at every rate.
+ */
 interface Pen {
   out: Signal
   sr: number
   rng: Random
+  hiss: Random
 }
 type Draw = (pen: Pen) => void
 
@@ -64,8 +69,8 @@ function strike(
 }
 
 /** the contact's noise around `hz` */
-function touch({ out, sr, rng }: Pen, at: number, hz: number, tau: number, gain: number) {
-  const x = svf(noise(Math.round(9 * tau * sr), rng), sr, 'band', hz, 0.9)
+function touch({ out, sr, hiss }: Pen, at: number, hz: number, tau: number, gain: number) {
+  const x = svf(noise(Math.round(9 * tau * sr), hiss), sr, 'band', hz, 0.9)
   mix(out, shape(x, sr, hit(0.0006, tau)), sr, at, gain)
 }
 
@@ -90,14 +95,14 @@ function set(
     const [file, words] = ACTIONS[action]
     const recipe: Sfx1Recipe = (sr, rng, length) => {
       const out = buffer(length, sr)
-      draw({ out, sr, rng })
+      draw({ out, sr, rng, hiss: mulberry32(Math.floor(rng.next() * 2 ** 32)) })
       return out
     }
     return {
       info: {
         id: `ui-${name}-${action}`,
         category: 'interface',
-        label: `${label} ${action}`,
+        label: `${action[0]!.toUpperCase()}${action.slice(1)} (${label})`,
         file: `${code}${file}.wav`,
         seconds,
         loop: false,
@@ -145,8 +150,16 @@ function runner({ out, sr, rng }: Pen, at: number, length: number, from: number,
   mix(out, x, sr, at, 6)
 }
 
-const wood = set('wood', 'Wood', 'wood', ['wood', 'knock'], {
-  tap: [0.16, (p) => knock(p, 0.002, 690)],
+const wood = set('wood', 'wood', 'wood', ['wood', 'knock'], {
+  tap: [
+    0.16,
+    (p) => {
+      // one short blow is all peak: rounded, it plays as loud as the rest of the set
+      knock(p, 0.002, 690)
+      const peak = p.out.reduce((most, v) => Math.max(most, Math.abs(v)), 0)
+      for (let i = 0; i < p.out.length; i++) p.out[i] = Math.tanh((2.5 * p.out[i]!) / peak)
+    },
+  ],
   confirm: [
     0.32,
     (p) => {
@@ -221,7 +234,7 @@ function goblet(pen: Pen, at: number, hz: number, gain = 1, ring = 0.2) {
   touch(pen, at, 7200, 0.0012, 0.25 * gain)
 }
 
-const glass = set('glass', 'Glass', 'glas', ['glass', 'clink'], {
+const glass = set('glass', 'glass', 'glas', ['glass', 'clink'], {
   tap: [0.28, (p) => goblet(p, 0.002, 2140, 1, 0.042)],
   confirm: [
     0.85,
@@ -302,20 +315,20 @@ function felt(pen: Pen, at: number, midi: number, gain = 1, ring = 0.16) {
 }
 
 /** the padded hammer or damper itself */
-function thump({ out, sr, rng }: Pen, at: number, gain: number) {
+function thump({ out, sr, hiss }: Pen, at: number, gain: number) {
   const n = Math.round(0.14 * sr)
-  const x = lowpass(svf(noise(n, rng), sr, 'low', 330, 0.9), sr, 700)
+  const x = lowpass(svf(noise(n, hiss), sr, 'low', 330, 0.9), sr, 700)
   mix(out, shape(x, sr, hit(0.005, 0.014)), sr, at, 2.4 * gain)
 }
 
 /** a hand over the cloth */
-function brush({ out, sr, rng }: Pen, length: number, from: number, to: number, gain: number) {
-  const x = noise(Math.round(length * sr), rng)
+function brush({ out, sr, hiss }: Pen, length: number, from: number, to: number, gain: number) {
+  const x = noise(Math.round(length * sr), hiss)
   const band = svf(x, sr, 'band', (t) => from * (to / from) ** (t / length), 0.8)
   mix(out, shape(lowpass(band, sr, 2600), sr, swell(length, 0.8)), sr, 0, gain)
 }
 
-const soft = set('felt', 'Felt', 'felt', ['soft', 'gentle', 'piano'], {
+const soft = set('felt', 'felt', 'felt', ['soft', 'gentle', 'piano'], {
   tap: [
     0.26,
     (p) => {
@@ -345,9 +358,9 @@ const soft = set('felt', 'Felt', 'felt', ['soft', 'gentle', 'piano'], {
         [0.002, 0.045],
         [0.17, 0.11],
       ] as const) {
-        felt(p, at, 53, 0.8, ring)
-        felt(p, at + 0.003, 54, 0.75, ring)
-        felt(p, at, 59, 0.5, ring)
+        felt(p, at, 65, 0.8, ring)
+        felt(p, at + 0.003, 66, 0.75, ring)
+        felt(p, at, 71, 0.5, ring)
       }
     },
   ],
@@ -405,7 +418,7 @@ function relay(pen: Pen, at: number, hz: number, gain = 1) {
   }
 }
 
-const retro = set('retro', 'Retro computer', 'retr', ['retro', 'computer', 'beep'], {
+const retro = set('retro', 'retro computer', 'retr', ['retro', 'computer', 'beep'], {
   tap: [
     0.09,
     (p) => {
@@ -488,13 +501,13 @@ function drop(pen: Pen, at: number, hz: number, gain = 1, rise = 0.55, late = 0.
 }
 
 /** water pushed aside */
-function slosh({ out, sr, rng }: Pen, length: number, from: number, to: number, gain: number) {
-  const x = noise(Math.round(length * sr), rng)
+function slosh({ out, sr, hiss }: Pen, length: number, from: number, to: number, gain: number) {
+  const x = noise(Math.round(length * sr), hiss)
   const band = svf(x, sr, 'band', (t) => from * (to / from) ** (t / length), 1.4)
   mix(out, shape(band, sr, swell(length, 0.7)), sr, 0, gain)
 }
 
-const water = set('water', 'Water', 'watr', ['water', 'drop', 'bubble'], {
+const water = set('water', 'water', 'watr', ['water', 'drop', 'bubble'], {
   tap: [0.2, (p) => drop(p, 0.002, 820)],
   confirm: [
     0.36,
@@ -575,8 +588,8 @@ function bar(pen: Pen, at: number, midi: number, gain = 1, damp = 1) {
   touch(pen, at, 950, 0.004, 0.3 * gain)
 }
 
-const marimba = set('marimba', 'Marimba', 'mari', ['marimba', 'mallet', 'music'], {
-  tap: [0.5, (p) => bar(p, 0.002, 67, 1, 0.5)],
+const marimba = set('marimba', 'marimba', 'mari', ['marimba', 'mallet', 'music'], {
+  tap: [0.5, (p) => bar(p, 0.002, 76, 1, 0.5)],
   confirm: [
     0.9,
     (p) => {
