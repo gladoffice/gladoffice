@@ -54,7 +54,7 @@ function walk(
     const kids = resolveValue(pdf, held);
     // an only kid stands there itself: its reference is what tells which element it is
     const items = kids?.kind === 'array' ? kids.items : itemsOf(held);
-    for (const value of items.toReversed()) stack.push({ value, page });
+    for (const value of [...items].reverse()) stack.push({ value, page });
   }
 }
 

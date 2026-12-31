@@ -81,7 +81,13 @@ export async function exportArtboards(
     const { artboards: _all, ...flags } = args.flags
     // named beside the output only for the path rules; the bytes go into the ZIP
     const beside = join(dirname(output), `artboard-${index + 1}${extname(name)}`)
-    const asked = { ...flags, format, ids: boards[index]!.id, out: beside, force: true }
+    const asked: ParsedArgs['flags'] = {
+      ...flags,
+      format,
+      ids: boards[index]!.id,
+      out: beside,
+      force: true,
+    }
     await one({ ...args, flags: asked }, async (_path, bytes) => (files[name] = bytes))
   }
   const zip = zipSync(files)
