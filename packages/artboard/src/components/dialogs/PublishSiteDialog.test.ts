@@ -144,6 +144,46 @@ it('a failure is said and the fields stay', async () => {
   expect(editor.doc.site?.publish).toEqual({ cloudflare: own })
 }, 60_000)
 
+// docs/spec/publish-sign-in.md, 2
+it('a sign-in takes the token’s place, and several accounts are one choice', async () => {
+  const main = desktop()
+  const answer = main.fake.answer
+  const accounts = [
+    { id: ACCOUNT, name: 'Home' },
+    { id: 'b'.repeat(32), name: 'Work' },
+  ]
+  let as: string | undefined
+  main.fake.answer = (command, args, body) => {
+    if (command === 'publish_status')
+      return {
+        token: as !== undefined,
+        session: false,
+        signIn: true,
+        ...(as !== undefined && { as }),
+      }
+    if (command === 'sign_in_start') return { address: 'https://dash.cloudflare.com/oauth2/auth' }
+    if (command === 'sign_in_end') return { as: (as = '') }
+    if (command === 'sign_in_choices') return accounts
+    return answer(command, args, body)
+  }
+  await openEditor([createText({ id: 'h', text: 'Bakery' })], { kind: 'site' })
+  const other = { account: 'b'.repeat(32), name: 'bakery' }
+  editor.outside((doc) => void (doc.site = { publish: { cloudflare: other } }))
+  ui.dialog = 'publish-site'
+  const offered = 'dialog[open] [data-sign-in="offered"]'
+  await vi.waitFor(() => expect(document.querySelector(offered)).toBeTruthy(), LONG)
+  expect(part('token')).toBeNull()
+  expect(part<HTMLButtonElement>('go')!.disabled).toBe(true)
+  document.querySelector<HTMLButtonElement>(offered)!.click()
+  await shown('account')
+  // the one the document was published to
+  expect(part('account')!.textContent).toContain('Work')
+  expect(part('forget')).toBeNull()
+  press('go')
+  await shown('address')
+  expect(main.asked[0]!.args).toEqual({ name: 'bakery', published: other, account: other.account })
+}, 60_000)
+
 it('only a website has the row', async () => {
   await openEditor([], { kind: 'app' })
   ui.dialog = 'export'

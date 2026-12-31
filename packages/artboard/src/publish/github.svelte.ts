@@ -11,6 +11,8 @@ import {
 } from '@gladoffice/platform/github-place'
 import { rememberSite } from '@gladoffice/platform/known-sites'
 import type { GithubHost, PublishFailure } from '@gladoffice/platform/publish-site'
+import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
+import { locale } from '../i18n'
 import { t } from './strings'
 import GithubDone from './GithubDone.svelte'
 import GithubFields from './GithubFields.svelte'
@@ -29,6 +31,8 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
   readonly label = 'GitHub'
   readonly Fields = GithubFields
   readonly Done = GithubDone
+
+  override readonly sessionNote: boolean
 
   repository = $state('')
   branch = $state('')
@@ -59,8 +63,11 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
     private readonly host: GithubHost,
     /** the page keeps the token itself, so the person says whether it stays */
     readonly inPage: boolean,
+    /** what a new repository is called */
+    readonly name = 'my-site',
   ) {
     super(host)
+    this.sessionNote = !inPage
     if (site) this.show(site)
     this.open = !!(this.folder || this.astro || this.actions)
   }
@@ -107,6 +114,9 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
 
   private said({ failed, detail = '' }: PublishFailure): string | null {
     if (['branch', 'folder', 'content', 'taken'].includes(failed)) this.open = true
+    if (failed === 'signed-out') return signInText(locale.current, 'signedOut')
+    if (this.signedIn && /^(?:permission|repository)$/.test(failed))
+      return signInText(locale.current, 'repositoryRefused')
     switch (failed) {
       case 'cancelled':
         return null
@@ -158,8 +168,9 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
       onSent,
     )
     if ('failed' in answer) {
+      const failure = this.said(answer)
       this.refuse(answer.failed, ['token', 'permission'])
-      return { failure: this.said(answer) }
+      return { failure }
     }
     this.show(answer.site)
     if (answer.site.astro) rememberSite(answer.site)

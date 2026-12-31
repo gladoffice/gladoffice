@@ -2,6 +2,7 @@
 // The content of a website: opening it and its list (docs/spec/site-content.md, 1, A and B).
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { fakeElectron, removeFakeElectron } from '../../../../packages/platform/tests/fake-electron'
 import { MemoryStorage } from '../../../../packages/platform/tests/memory-storage'
 import { dialogs } from '../../src/lib/dialogs.svelte'
 import { addressOf, viewIn } from '../../src/content/site.svelte'
@@ -68,6 +69,51 @@ it('a website is chosen after a token was given, or written, and lists its entri
   ])
   // no name of a file is to be seen
   expect(document.body.textContent).not.toContain('.md')
+})
+
+it('in the desktop app a person signs in and chooses a website, or gives a token instead', async () => {
+  let status: object = { token: false, session: false, signIn: true }
+  const answers: Record<string, unknown> = {
+    sign_in_start: { address: 'https://github.com/login/device', code: 'WDJB-MJHT' },
+    sign_in_choices: [{ id: 'ada/bakery', name: 'ada/bakery' }],
+    content_open: { failed: 'repository' },
+  }
+  const asked: string[] = []
+  fakeElectron((command) => {
+    asked.push(command)
+    if (command === 'publish_github_status') return status
+    if (command === 'sign_in_end') status = { token: true, session: false, signIn: true, as: 'ada' }
+    return answers[command]
+  })
+  try {
+    site = harness()
+    const signingIn = await find('[data-sign-in="offered"]')
+    expect(document.querySelector('[data-publish-token]')).toBeNull()
+    ;(await find('[data-sign-in-token]')).click()
+    await find('[data-publish-token]')
+    await find('[data-sign-in="offered"]')
+    expect(signingIn.isConnected).toBe(false)
+    ;(await find('[data-sign-in="offered"]')).click()
+    expect((await find('[data-sign-in-name]')).textContent).toContain('ada')
+    expect(document.querySelector('[data-publish-token]')).toBeNull()
+
+    // the only one is chosen at once
+    const open = await find<HTMLButtonElement>('[data-content-open-chosen]')
+    await vi.waitFor(() => expect(open.disabled).toBe(false))
+    open.click()
+    await vi.waitFor(() => expect(location.hash).toContain('ada%2Fbakery'))
+    expect((await find('[data-content-failure]')).textContent).toContain('may not write')
+    expect(document.querySelector('[data-repository-choice]')).not.toBeNull()
+    // allowed at GitHub meanwhile: the same one is tried again
+    ;(await find('[data-content-open-chosen]')).click()
+    await vi.waitFor(() =>
+      expect(asked.filter((command) => command === 'content_open')).toHaveLength(2),
+    )
+  } finally {
+    await site?.stop()
+    site = undefined
+    removeFakeElectron()
+  }
 })
 
 it('the table sorts by its heads, stays chosen, and the search finds words', async () => {

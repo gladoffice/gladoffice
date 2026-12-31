@@ -9,7 +9,10 @@ import {
   publishStatus,
   type PublishFailure,
 } from '@gladoffice/platform/publish-site'
+import { signInChoices, type SignInChoice } from '@gladoffice/platform/sign-in'
 import { isSiteName, type CloudflareSite } from '@gladoffice/platform/site-place'
+import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
+import { locale } from '../i18n'
 import { t } from './strings'
 import CloudflareFields from './CloudflareFields.svelte'
 import type { Outcome, PublishTarget, Sent } from './target'
@@ -58,7 +61,10 @@ export class CloudflareTarget extends TokenTarget implements PublishTarget {
   readonly form = 'folder'
 
   name = $state('')
-  readonly ready = $derived(this.hasToken)
+  /** the accounts the sign-in reaches; with one or none known there is nothing to choose */
+  accounts = $state.raw<SignInChoice[]>([])
+  account = $state('')
+  readonly ready = $derived(this.hasToken && (this.accounts.length < 2 || !!this.account))
 
   constructor(
     private site: CloudflareSite | undefined,
@@ -68,8 +74,33 @@ export class CloudflareTarget extends TokenTarget implements PublishTarget {
     this.name = site?.name ?? (name || 'my-site')
   }
 
+  async readAccounts() {
+    const answer = await signInChoices('cloudflare').catch(() => [])
+    // a publish says what is wrong
+    if ('failed' in answer) return this.refuse(answer.failed, [])
+    this.accounts = answer
+    const known = (id: string | undefined) => answer.some((each) => each.id === id)
+    if (!known(this.account)) this.account = known(this.site?.account) ? this.site!.account : ''
+  }
+
+  override async accepted() {
+    this.accounts = []
+    await super.accepted()
+    if (this.signedIn) await this.readAccounts()
+  }
+
   problem() {
     return isSiteName(this.name) ? null : said({ failed: 'name' })
+  }
+
+  /** in the words for a sign-in, where the token's do not fit */
+  private failureOf(answer: PublishFailure): string | null {
+    const { failed } = answer
+    const lang = locale.current
+    if (failed === 'signed-out') return signInText(lang, 'signedOut')
+    if (this.signedIn && failed === 'permission') return signInText(lang, 'accountRefused')
+    if (this.signedIn && failed === 'accounts') return signInText(lang, 'chooseAccount')
+    return said(answer)
   }
 
   async publish(zip: Uint8Array<ArrayBuffer>, onSent: (sent: Sent) => void): Promise<Outcome> {
@@ -80,14 +111,16 @@ export class CloudflareTarget extends TokenTarget implements PublishTarget {
         name,
         token: this.given(),
         published: site && { account: site.account, name: site.name },
+        ...(this.signedIn && this.account ? { account: this.account } : {}),
       })
       if ('failed' in answer) {
+        const failure = this.failureOf(answer)
         this.refuse(answer.failed, ['token', 'permission', 'accounts'])
         const { placed } = answer
         // the same place keeps the address it has
         const moved = placed && (placed.account !== site?.account || placed.name !== site.name)
         if (moved) this.site = placed
-        return { failure: said(answer), ...(moved ? { record: { cloudflare: placed } } : {}) }
+        return { failure, ...(moved ? { record: { cloudflare: placed } } : {}) }
       }
       const { account, address } = answer
       this.site = { account, name, address }

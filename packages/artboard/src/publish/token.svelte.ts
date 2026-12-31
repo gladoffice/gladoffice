@@ -5,11 +5,17 @@ import type { PublishReason, PublishStatus } from '@gladoffice/platform/publish-
 export abstract class TokenTarget {
   token = $state('')
   status = $state.raw<PublishStatus>()
+  /** the desktop app's: without a keychain it says how long the token stays */
+  readonly sessionNote: boolean = true
   /** the kept token did not do: another is asked for */
   private refused = $state(false)
   readonly asksToken = $derived(!!this.status && (!this.status.token || this.refused))
   readonly hasToken = $derived(!!this.status && (!this.asksToken || !!this.token.trim()))
-  readonly kept = $derived(!!this.status?.token)
+  /** somebody is signed in, in place of a token (docs/spec/publish-sign-in.md) */
+  readonly signedIn = $derived(this.status?.as !== undefined)
+  /** the person pastes a token though there is a sign-in */
+  byToken = $state(false)
+  readonly kept = $derived(!!this.status?.token && !this.signedIn)
 
   constructor(
     private readonly keeper: { status(): Promise<PublishStatus>; forget(): Promise<unknown> },
@@ -28,11 +34,13 @@ export abstract class TokenTarget {
   protected given = () => (this.asksToken ? this.token.trim() : undefined)
 
   protected refuse(failed: PublishReason, reasons: PublishReason[]) {
+    if (failed === 'signed-out') void this.readStatus()
     // until another token has published: one just typed is kept only then
-    this.refused ||= reasons.includes(failed)
+    this.refused ||= !this.signedIn && reasons.includes(failed)
   }
 
-  protected async accepted(): Promise<void> {
+  /** a token has published, or somebody signed in or out */
+  async accepted(): Promise<void> {
     this.token = ''
     this.refused = false
     await this.readStatus()

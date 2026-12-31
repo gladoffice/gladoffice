@@ -3,14 +3,18 @@
   import { electron } from '@gladoffice/platform/desktop-window'
   import { isRepository, repositoryIn } from '@gladoffice/platform/github-place'
   import { knownSites } from '@gladoffice/platform/known-sites'
+  import { githubFromTheDesktop, type PublishStatus } from '@gladoffice/platform/publish-site'
+  import { githubTokenPage } from '@gladoffice/platform/sign-in'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import RepositoryChoice from '@gladoffice/ui/svelte/RepositoryChoice.svelte'
+  import SignIn from '@gladoffice/ui/svelte/SignIn.svelte'
   import { Check, ChevronRight, ExternalLink, Globe, Plus } from 'lucide'
   import { untrack } from 'svelte'
   import { currentLang } from '../i18n/runtime.svelte'
   import {
     addressOf,
     failureText,
-    hasToken,
+    githubStatus,
     isTokenFailure,
     repositories,
     type Failure,
@@ -18,7 +22,7 @@
   } from './site.svelte'
   import { t } from './strings'
 
-  /** The websites of this device, and three steps to another one (docs/spec/site-content.md, 1, A) */
+  /** The websites of this device, and the steps to another one (docs/spec/site-content.md, 1, A) */
   let {
     view,
     failure,
@@ -40,18 +44,14 @@
   /** what the token opens; none until GitHub took one */
   let found = $state.raw<string[]>()
   let typed = $state(untrack(() => view.repository))
-  const step = $derived(found ? 3 : token ? 2 : 1)
+  /** what is kept for GitHub; none until it was read */
+  let status = $state.raw<PublishStatus>()
+  let byToken = $state(false)
+  const signedIn = $derived(status?.as !== undefined)
+  /** the steps with a token, not those with a sign-in */
+  const tokens = $derived(!status?.signIn || (!signedIn && (byToken || !!found)))
+  const step = $derived(tokens ? (found ? 3 : token ? 2 : 1) : signedIn ? 2 : 1)
 
-  const page = $derived.by(() => {
-    const [owner] = view.repository.split('/')
-    const filled = {
-      name: 'GladOffice',
-      ...(owner ? { target_name: owner } : {}),
-      expires_in: '366',
-      contents: 'write',
-    }
-    return `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams(filled)}`
-  })
   const day = (at: number) =>
     new Intl.DateTimeFormat(currentLang(), { dateStyle: 'medium' }).format(at)
 
@@ -72,19 +72,29 @@
       working = false
     }
   }
+  const readStatus = async () =>
+    void (status = await githubStatus().catch(() => ({ token: false, session: false })))
   $effect(() => {
-    if (!adding || untrack(() => found || failure?.token)) return
-    void hasToken().then(
-      (has) => void (has && connect()),
-      () => {},
-    )
+    if (!adding || untrack(() => status)) return
+    void readStatus().then(() => {
+      if (status!.token && !signedIn && !failure?.token) void connect()
+    })
   })
+  async function onSignedIn() {
+    wrong = undefined
+    byToken = false
+    await readStatus()
+    if (signedIn && view.repository) onconnect()
+  }
 
+  /** the one that did not open is tried again: its address is there already, so no event tells */
+  const again = (repository: string) => void (repository === view.repository && onconnect())
   function openTyped(event: SubmitEvent) {
     event.preventDefault()
     const repository = repositoryIn(typed)
-    if (isRepository(repository)) location.hash = addressOf({ repository })
-    else wrong = { text: t('failedName') }
+    if (!isRepository(repository)) return void (wrong = { text: t('failedName') })
+    location.hash = addressOf({ repository })
+    again(repository)
   }
 
   /** a sentence with names of GitHub's page in it, which stay as they are there */
@@ -120,6 +130,22 @@
   {#if wrong}<p class="failure" role="alert" data-content-failure>{wrong.text}</p>{/if}
 {/snippet}
 
+{#snippet signIn()}
+  <SignIn
+    service="github"
+    {status}
+    lang={currentLang()}
+    asks={!found}
+    bind:byToken
+    disabled={working}
+    onchange={onSignedIn}
+    onsignout={() => githubFromTheDesktop.forget().finally(readStatus)}
+  >
+    <!-- the token has steps of its own -->
+    {#snippet children()}{/snippet}
+  </SignIn>
+{/snippet}
+
 <!-- how the person gets a token; where they can sign in instead, this is the other way -->
 {#snippet tokenSteps()}
   <li aria-current={step === 1 ? 'step' : undefined}>
@@ -127,8 +153,11 @@
     {#if !found}
       <div class="body">
         <p>{t('tokenAbout')}</p>
-        <a class="button primary" href={page} target="_blank" rel="noopener noreferrer"
-          >{t('openGithub')}<Icon icon={ExternalLink} size={16} /></a
+        <a
+          class="button primary"
+          href="{githubTokenPage(view.repository)}&expires_in=366"
+          target="_blank"
+          rel="noopener noreferrer">{t('openGithub')}<Icon icon={ExternalLink} size={16} /></a
         >
         <p>{t('onThatPage')}</p>
         <ul class="there">
@@ -144,8 +173,13 @@
     {#if found}
       <p class="note body">
         {t('tokenTaken')}
-        <button type="button" class="link" onclick={() => (found = undefined)}
-          >{t('anotherToken')}</button
+        <button
+          type="button"
+          class="link"
+          onclick={() => {
+            found = undefined
+            byToken = true
+          }}>{t('anotherToken')}</button
         >
       </p>
     {:else}
@@ -218,7 +252,38 @@
     {/if}
   {/if}
 
-  {#if adding}
+  {#if adding && status && !tokens}
+    <ol>
+      <li aria-current={signedIn ? undefined : 'step'}>
+        {@render head(1, t('stepSignIn'))}
+        <div class="body">
+          {#if !signedIn}
+            <p>{t('signInAbout')}</p>
+            {@render problem()}
+          {/if}
+          {@render signIn()}
+        </div>
+      </li>
+      <li aria-current={signedIn ? 'step' : undefined} class:later={!signedIn}>
+        {@render head(2, t('stepChoose'))}
+        {#if signedIn}
+          <form class="body" novalidate onsubmit={openTyped}>
+            {@render problem()}
+            <RepositoryChoice
+              bind:repository={typed}
+              name="my-site"
+              lang={currentLang()}
+              onend={readStatus}
+            />
+            <button class="button primary" disabled={!typed.trim()} data-content-open-chosen
+              >{t('open')}</button
+            >
+          </form>
+        {/if}
+      </li>
+    </ol>
+  {:else if adding && status}
+    {#if status.signIn && !found}{@render signIn()}{/if}
     <ol>
       {@render tokenSteps()}
       <li aria-current={step === 3 ? 'step' : undefined} class:later={!found}>
@@ -229,7 +294,7 @@
             <ul class="sites" data-content-found>
               {#each found as repository (repository)}
                 <li>
-                  <a href={addressOf({ repository })}
+                  <a href={addressOf({ repository })} onclick={() => again(repository)}
                     >{@render site(repository.split('/')[1]!, repository)}</a
                   >
                 </li>

@@ -47,6 +47,7 @@ import {
   ownOrigins,
   permissionAllowed,
   publishMayReach,
+  signInMayReach,
   updaterMayReach,
   updateTrust,
 } from './policy'
@@ -560,11 +561,14 @@ function startPublisher(native: Addon): { publisher: Publisher; content: Content
     ...shared,
     addon: native as unknown as ConstructorParameters<typeof Publisher>[0]['addon'],
     progress: (sent) => send('publish-progress', sent),
+    open: (address) => shell.openExternal(address),
   })
-  const content = new ContentEditor({ ...shared, tokens: publisher })
+  const { signIns } = publisher
+  const content = new ContentEditor({ ...shared, tokens: signIns.keeper })
   publisher.onForget = () => content.close()
   network.webRequest.onBeforeRequest((details, callback) => {
-    callback({ cancel: !publishMayReach(details, publisher, content) })
+    const allowed = publishMayReach(details, publisher, content) || signInMayReach(details, signIns)
+    callback({ cancel: !allowed })
   })
   return { publisher, content }
 }

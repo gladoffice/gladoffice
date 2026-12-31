@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the targets of a published website share (docs/spec/publish-site.md, 2): its files, the
 // requests and the one error.
-import type { PublishReason } from '@gladoffice/platform/publish-site'
+import type { PublishFailure, PublishReason } from '@gladoffice/platform/publish-site'
 import type { SitePlace } from '@gladoffice/platform/site-place'
 import { unzipCapped } from '@gladoffice/platform/unzip-capped'
 
@@ -19,6 +19,13 @@ export class PublishError extends Error {
     super(detail ? `${reason}: ${detail}` : reason)
     this.name = 'PublishError'
   }
+}
+
+/** a refusal as the desktop app's page hears it; anything else is a fault and is thrown on */
+export function failureOf(error: unknown): PublishFailure {
+  if (!(error instanceof PublishError)) throw error
+  const { reason: failed, detail, placed } = error
+  return { failed, ...(detail ? { detail } : {}), ...(placed ? { placed } : {}) }
 }
 
 /** the files of a Website folder export, a zip; the caps are above what any target takes */

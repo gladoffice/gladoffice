@@ -22,8 +22,10 @@ function setup() {
   const refused: string[] = []
   const editor = new ContentEditor({
     tokens: {
-      kept: async (entry) => kept.get(entry),
-      keep: async (entry, token) => void kept.set(entry, token),
+      token: async (service) => kept.get(service),
+      paste: async (service, token) => void kept.set(service, token),
+      lasting: (_, fetch) => fetch,
+      ended: async (_, error) => error,
     },
     // the guard of the session, as main.ts sets it
     fetch: (async (url: string, init: RequestInit = {}) => {
@@ -56,7 +58,7 @@ function setup() {
 it('the desktop app saves through its main process, and the page never gets the token', async () => {
   const { github, asked, kept, confirm, refused, editor, answers, open } = setup()
   const content = await contentOf(await open(` ${GITHUB_TOKEN}\n`))
-  expect(kept.get('github-token')).toBe(GITHUB_TOKEN)
+  expect(kept.get('github')).toBe(GITHUB_TOKEN)
   expect((await content.config())!.items).toHaveLength(1)
   await content.load(['posts/a.md', 'posts/b.md'])
   expect(asked).toEqual([2])
@@ -121,7 +123,7 @@ it('a website that was open asks for a token after Forget token, and goes on wit
   await expect(content.refresh()).rejects.toMatchObject({ reason: 'token' })
   const change = { path: 'posts/a.md', base: content.shaOf('posts/a.md'), content: 'Mine' }
   await expect(content.save([change], 'x')).rejects.toMatchObject({ reason: 'token' })
-  kept.set('github-token', GITHUB_TOKEN)
+  kept.set('github', GITHUB_TOKEN)
   await content.save([change], 'x')
   expect(github.files()['posts/a.md']).toBe('Mine')
   await content.refresh()

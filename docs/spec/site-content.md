@@ -409,7 +409,7 @@ Drafts are of this device; the `draft` field of an article is the site's own mar
 ## 10. The command line
 
 `gladoffice content` (`packages/cli/src/commands/content-run.ts`), over the same core, with the token of
-`GITHUB_TOKEN` as `publish --github` has it, and `--branch`:
+`GITHUB_TOKEN` or the sign-in as `publish --github` has it, and `--branch`:
 
 - `list <owner/name>`: the collections and files with their fields; with `--collection <name>` its
   entries, in the order the configuration gives, and with `--search` only those that have the words.
@@ -547,6 +547,7 @@ served`.
 - `a website is chosen after a token was given, or written, and lists its entries`
 - `a pasted token is tried at once`
 - `a website that was opened is the first thing next time`
+- `in the desktop app a person signs in and chooses a website, or gives a token instead`
 - `the table sorts by its heads, stays chosen, and the search finds words`
 - `new articles that no file has yet stand first, each with its own draft`
 - `covers are read four at a time and once`

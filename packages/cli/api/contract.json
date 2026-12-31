@@ -450,6 +450,14 @@
       },
       "usage": "live status | live tools | live tabs | live open <path> [--editor kind] | live save <tab> <path> [--format f] | live export <tab> <format> <path> [--options json] | live inspect <tab> | live run <tab> <tool> <json> [--look id] | live call <tool> [json] [--app <kind|pid>] [--page-id <id>]"
     },
+    "login": {
+      "options": {},
+      "usage": "login [github|cloudflare]"
+    },
+    "logout": {
+      "options": {},
+      "usage": "logout github|cloudflare"
+    },
     "mcp": {
       "options": {
         "compact-schemas": "switch",
