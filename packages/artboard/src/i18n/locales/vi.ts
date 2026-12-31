@@ -2325,6 +2325,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Độ đậm và độ rộng của phông chữ chuyển về giá trị riêng của nó trong khi mờ dần hiện ra.',
   'Start axes': 'Trục ban đầu',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Kim đồng hồ đo lướt qua giá trị rồi ổn định.',
   Damping: 'Độ tắt dần',

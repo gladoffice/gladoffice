@@ -36,6 +36,7 @@ import {
   stop,
   toggle,
 } from './catalogue-params'
+import { AXIS_LENS, AXIS_MORPH, AXIS_WAVE } from './catalogue-axis'
 import { CAMERA_ROWS } from './catalogue-camera'
 import { TRANSITION_ROWS } from './catalogue-transitions'
 import { CARD_FLIP_AXES } from './catalogue-turn'
@@ -799,24 +800,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('tap-press', 'web', 'Press', 'Presses in a little when tapped or clicked.', {
     params: [percent('scale', 'Press to', 0.85, 1)],
   }),
-  row(
-    'axis-lens',
-    'web',
-    'Axis lens',
-    'Letters near the pointer swell, like a lens over the text.',
-    {
-      preview: 'text',
-      only: ['text'],
-      triggers: ['hover', 'loop'],
-      categories: ['website', 'app'],
-      params: [
-        { key: 'axes', label: 'Lens axes', control: 'text', placeholder: 'wght 900, wdth 125' },
-        percent('radius', 'Lens size', 0.05, 0.4),
-        range('lift', 'Lift', 0, 0.2, 0.01, 'em'),
-        color('color'),
-      ],
-    },
-  ),
+  AXIS_LENS,
 
   // batch 3, material; the gallery effects; batch 4 (docs/spec/motion.md, 9.12 to 9.14)
   row('carve', 'material', 'Carve', 'A raking light shows it carved in relief, then it settles.', {
@@ -930,20 +914,8 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       params: [range('spread', 'Spread', 0, 0.5, 0.02, 'em'), stagger],
     },
   ),
-  row(
-    'axis-morph',
-    'text',
-    'Axis morph',
-    'The font’s weight and width move to their own while it fades in.',
-    {
-      preview: 'text',
-      only: ['text'],
-      triggers: ['auto', 'click', 'loop'],
-      params: [
-        { key: 'from', label: 'Start axes', control: 'text', placeholder: 'wght 200, wdth 75' },
-      ],
-    },
-  ),
+  AXIS_MORPH,
+  AXIS_WAVE,
   row('needle-sweep', 'data', 'Needle sweep', 'A gauge needle swings past its value and settles.', {
     triggers: ['auto', 'click', 'loop'],
     params: [

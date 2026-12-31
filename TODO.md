@@ -1935,7 +1935,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Responsive v2: height Fill on a column's main axis; "Off" at a breakpoint (2026-10-24) — spec: docs/spec/auto-layout.md
 - [ ] Design critic: pictures with transparency count as opaque (2026-10-24)
 - [ ] huashu-design ideas: appearance ledger, template-tic warnings, directions first, brand kit (2026-10-23)
-- [ ] Motion leftovers: `descend`, `axis-wave`, the material effects not yet made, each batch's "kept" items (2026-10-22) — spec: docs/spec/motion.md
+- [ ] Motion leftovers (2026-10-22, counted again 2026-12-31): `axis-wave` is built (motion/build-batches.md); every material effect of effects.md 2.6 and every "kept" effect exists. Left: `descend` (a camera down a page taller than its frame, which no player has: a design first) and the ids with no module, whose fallback auto-animate plays: `brush-write`, `scan`, `contour-rise`, `gate-weave`, `neon-hum`, `grid-scroll`, `rack-focus` — spec: docs/spec/motion.md, build-flagships.md
 - [ ] Interface motion guidelines, break-ui stress tests, a checklist of phone details (2026-10-20)
 - [ ] Slides by an outside AI: `addBlock`, several layout sets, an AI editing mask (the local ops file exists: `gladoffice slides apply --ops`) (2026-10-23)
 - [ ] AI: a sandboxed script tool, an intent step, generated pictures, real provider limits (2026-10-17) — spec: docs/spec/ai.md

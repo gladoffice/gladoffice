@@ -2321,6 +2321,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'フェードインしながら、フォントのウェイトと幅がそれぞれの値に変化します。',
   'Start axes': '開始時の軸',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'メーターの針が値を行き過ぎてから、落ち着きます。',
   Damping: '減衰',

@@ -2356,6 +2356,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Grubość i szerokość czcionki przechodzą do własnych wartości, gdy tekst się pojawia.',
   'Start axes': 'Osie początkowe',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Wskazówka miernika wychyla się poza swoją wartość i uspokaja się.',
   Damping: 'Tłumienie',

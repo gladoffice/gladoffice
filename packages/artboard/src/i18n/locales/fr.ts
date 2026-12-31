@@ -2373,6 +2373,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'La graisse et la largeur de la police évoluent vers leurs propres valeurs pendant l’apparition en fondu.',
   'Start axes': 'Axes de départ',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'L’aiguille d’une jauge dépasse sa valeur puis se stabilise.',
   Damping: 'Amortissement',
