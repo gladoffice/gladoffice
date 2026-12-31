@@ -114,7 +114,7 @@
           "text": "Als de documentconverter niet kan draaien, opent een `.xls`- of `.ods`-bestand als een nieuwe `.xlsx`-kopie met de waarden, datumnotaties, namen en verborgen werkbladen. Een `.ods` behoudt zijn formules. De meeste formules in een `.xls` worden vervangen door hun waarden."
         },
         {
-          "text": "Afdrukken en PDF exporteren verwerken maximaal 50,000 cellen tegelijk; stel voor grotere werkbladen een Afdrukbereik in."
+          "text": "Afdrukken en PDF exporteren verwerken maximaal 50.000 cellen tegelijk; stel voor grotere werkbladen een Afdrukbereik in."
         },
         {
           "text": "Een tekstbestand van meer dan 250.000 cellen bewaart je getypte waarden en ingevoegde of verwijderde rijen en kolommen. Na een formule, een doorgevoerd bereik of verplaatste cellen sla je het op als `.xlsx`."
