@@ -119,14 +119,15 @@ class LivingSession {
   /**
    * The masks into the document: one undo step (empty masks are removed: the defaults apply).
    * A long action passes the masks it changed: another picture's can be loaded meanwhile.
-   * Where an undo gave the picture other masks meanwhile, or the panel closed (`signal`),
-   * nothing is written.
+   * Where an undo gave the picture other masks meanwhile, or took away the Living Photo it
+   * began with (`had`), or the panel closed (`signal`), nothing is written.
    */
   async commit(
     id: string,
     masks = this.masks,
     more?: (living: LivingPhoto) => void,
     signal?: AbortSignal,
+    had = false,
   ) {
     if (!masks) return
     const empty = ![0, 1, 2].some((o) => anyIn(masks, o))
@@ -138,6 +139,14 @@ class LivingSession {
     }
     const now = findElement(editor.doc.pages[editor.pageOf([id])]!, id)
     if (now?.type !== 'image' || now.living?.masks !== this.#urls.get(masks)) return
+    if (had && !now.living) {
+      // back to the document's masks, on the canvas too
+      if (masks === this.masks) {
+        this.#loading = null
+        void this.load(now)
+      }
+      return
+    }
     this.#urls.set(masks, url)
     if (masks === this.masks) {
       this.hasWater = anyIn(masks, 0)
@@ -154,6 +163,7 @@ class LivingSession {
   async fillAt(el: ImageElement, x: number, y: number, add: boolean) {
     const channel = this.channel
     if (channel === 'erase') return
+    const had = !!el.living
     const masks = await this.load(el)
     const px = await this.pixels(el)
     await nextPaint()
@@ -161,7 +171,7 @@ class LivingSession {
     fill(masks, channel, fillRegion(px.data, px.w, px.h, x, y), add)
     this.dirty = null
     this.version++
-    await this.commit(el.id, masks)
+    await this.commit(el.id, masks, undefined, undefined, had)
   }
 
   /**
@@ -172,6 +182,7 @@ class LivingSession {
   async detect(el: ImageElement, fresh: boolean) {
     if (this.busy) return
     this.busy = 'detect'
+    const had = !!el.living
     const { signal } = (this.#work = new AbortController())
     try {
       await nextPaint()
@@ -196,7 +207,7 @@ class LivingSession {
             water || found.horizon !== null ? layers : layers.filter((l) => l.kind !== 'water')
         }
       }
-      await this.commit(el.id, masks, apply, signal)
+      await this.commit(el.id, masks, apply, signal, had)
     } catch (error) {
       if (!signal.aborted) throw error
     } finally {
@@ -214,6 +225,7 @@ class LivingSession {
   async freezeSubject(el: ImageElement): Promise<boolean | undefined> {
     if (this.busy) return
     this.busy = 'freeze'
+    const had = !!el.living
     const { signal } = (this.#work = new AbortController())
     try {
       await nextPaint()
@@ -245,7 +257,7 @@ class LivingSession {
       fill(masks, 'freeze', near, true)
       this.dirty = null
       this.version++
-      await this.commit(el.id, masks, undefined, signal)
+      await this.commit(el.id, masks, undefined, signal, had)
       return true
     } catch (error) {
       if (!signal.aborted) throw error
@@ -264,6 +276,7 @@ class LivingSession {
     const channel = this.channel
     if (this.busy || channel === 'erase') return
     this.busy = 'select'
+    const had = !!el.living
     const { signal } = (this.#work = new AbortController())
     try {
       const masks = await this.load(el)
@@ -282,7 +295,7 @@ class LivingSession {
       fill(masks, channel, region, false)
       this.dirty = null
       this.version++
-      await this.commit(el.id, masks, undefined, signal)
+      await this.commit(el.id, masks, undefined, signal, had)
     } finally {
       this.#work = null
       this.busy = null

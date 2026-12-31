@@ -399,6 +399,32 @@ describe('the Living Photo panel', () => {
     }
   })
 
+  it('Freeze subject writes nothing when an undo took the Living Photo away meanwhile', async () => {
+    openDoc()
+    editor.updateElements(['p'], (el) => {
+      if (el.type === 'image') el.living = sea()
+    })
+    let arrive = () => {}
+    subject.wait = new Promise((resolve) => (arrive = resolve))
+    subject.mask = new Uint8ClampedArray(16).fill(255)
+    const asked = subject.asked
+    try {
+      const frozen = session.freezeSubject(picture())
+      await vi.waitFor(() => expect(subject.asked).toBe(asked + 1))
+      editor.undo()
+      const before = editor.past.length
+      arrive()
+      await frozen
+      expect(living()).toBeUndefined()
+      expect(editor.past.length).toBe(before)
+      await vi.waitFor(() =>
+        expect(session.masks!.data.some((v, i) => i % 4 === 2 && v > 0)).toBe(false),
+      )
+    } finally {
+      subject.wait = subject.mask = null
+    }
+  })
+
   it('a stroke after the first Detect was undone is kept, on masks of its own', async () => {
     openDoc()
     await openPanel()
