@@ -721,7 +721,8 @@ it('a rename while a save runs that makes it ask where still says what an .odt l
   const send = tab.send.bind(tab)
   tab.send = (message) => {
     // what a rename leaves when nothing names the file on disk any more (renameTab)
-    if (message.type === 'serialize' && !message.background) tab.asks = { ...tab.asks, saveAsFirst: true }
+    if (message.type === 'serialize' && !message.background)
+      tab.asks = { ...tab.asks, saveAsFirst: true }
     send(message)
   }
   expect(await process.shell.saveTab(tab)).toBe(false)
