@@ -3,10 +3,16 @@
 // part that exists (an unreferenced dangling one is dropped), relationship ids are unique.
 import { append, attr, children, decode, parse, serialize, setAttr, touch, type El } from './xml'
 import {
+  addRelationship,
   CONTENT_TYPES_NAMESPACES,
+  EMPTY_RELATIONSHIPS,
   escapeAttribute,
+  OFFICE_RELATIONSHIPS_NAMESPACES,
   officeRelationshipKind,
+  readRelationships,
+  RELATIONSHIPS_NAMESPACES,
   resolveTarget,
+  xmlElements,
 } from './opc'
 import { SIGNATURE_PART } from './has-signature'
 export { resolveTarget }
@@ -16,6 +22,13 @@ const KIND_MAIN = {
   docx: 'wordprocessingml.document.main+xml',
   xlsx: 'spreadsheetml.sheet.main+xml',
   pptx: 'presentationml.presentation.main+xml',
+}
+const ROOT_RELS = '_rels/.rels'
+/** where every Office program writes the main part, and our readers look for it unnamed */
+const MAIN_PART = {
+  docx: 'word/document.xml',
+  xlsx: 'xl/workbook.xml',
+  pptx: 'ppt/presentation.xml',
 }
 const ML = { docx: 'wordprocessingml.', xlsx: 'spreadsheetml.', pptx: 'presentationml.' }
 /** the core-properties relationship type, and the spelling early producers wrote */
@@ -150,6 +163,23 @@ export function repairPackageParts(
       text.set(rels, doc.head + serialize(doc.root))
       changed.push(rels)
     }
+  }
+  // Office opens no package whose own relationships name no main part: they may be gone, name one
+  // that is not there, or be back with the properties only, as a save that writes those leaves them
+  const main = folded.get(MAIN_PART[kind])
+  const stored = exists(ROOT_RELS) ? (text.get(ROOT_RELS) ?? '') : EMPTY_RELATIONSHIPS
+  const readable =
+    parse(stored) && xmlElements(stored, RELATIONSHIPS_NAMESPACES, ['Relationships']).length > 0
+  if (!hasMain && main && readable) {
+    const used = new Set(readRelationships(stored).map((r) => r.id))
+    let n = 1
+    while (used.has(`rId${n}`)) n++
+    const type = `${OFFICE_RELATIONSHIPS_NAMESPACES[0]}/officeDocument`
+    text.set(ROOT_RELS, addRelationship(stored, { id: `rId${n}`, type, target: main }))
+    names.add(ROOT_RELS)
+    if (!changed.includes(ROOT_RELS)) changed.push(ROOT_RELS)
+    types.set(main.toLowerCase(), O + KIND_MAIN[kind])
+    hasMain = true
   }
   const ctName = '[Content_Types].xml'
   if (!exists(ctName) && hasMain)

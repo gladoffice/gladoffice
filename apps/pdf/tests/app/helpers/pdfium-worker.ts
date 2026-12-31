@@ -20,6 +20,8 @@ function ownRealm(value: unknown): unknown {
 /** `pdfium.worker.ts` in this thread, with a real `mirror.ts`; what it is asked to `run` can wait. */
 export class FakePdfiumWorker {
   static ran: string[] = [];
+  /** Those of them that it did, and did not leave to the page. */
+  static did: string[] = [];
   /** Takes the start of the next operations; none starts them at once. */
   static hold: ((start: () => void) => void) | null = null;
   static last: FakePdfiumWorker | null = null;
@@ -44,6 +46,7 @@ export class FakePdfiumWorker {
         }
         if (this.stopped) return;
         answer = { value: (await this.mirror.handle(request)).value };
+        if (request.type === 'run') FakePdfiumWorker.did.push(request.name);
       } catch (error) {
         answer = {
           error: (error as Error).message,
@@ -70,6 +73,7 @@ export const isPdfiumWorker = (url: string | URL) => String(url).includes('pdfiu
 /** Operations go to a `FakePdfiumWorker`; none for saves, which the page finishes. */
 export function stubPdfiumWorker() {
   FakePdfiumWorker.ran = [];
+  FakePdfiumWorker.did = [];
   FakePdfiumWorker.hold = null;
   vi.stubGlobal('Worker', function (url: URL) {
     if (!isPdfiumWorker(url)) throw new Error('none');

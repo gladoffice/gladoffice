@@ -15,9 +15,10 @@ them: typing, formatting, erasing, copy and paste, moving, drawing, rows. It is 
 1. Forty edits (ten in PDF, whose history holds 20 steps), undone to the start:
    the document is what was opened. Redone: it is what was edited.
 2. More edits, until their number or the minutes are reached. Every 40, up to 15 steps are
-   undone and redone, which changes nothing. Twelve times in a session the document is saved,
-   the file opened in a second tab and compared with the first, and the memory measured after
-   a forced collection.
+   undone and redone, which changes nothing. At each twelfth of the edits or of the minutes,
+   whichever is further, the document is saved, the file opened in a second tab and compared
+   with the first, and the memory measured after a forced collection (`a session that ends by its
+minutes has its checks at the twelfths of the time`, `tools/tests/long-session.test.mjs`).
 3. At the end the recovery copy is opened and compared.
 
 A fault is a difference, an uncaught error or rejection, a crash, or an edit that gets no answer

@@ -526,8 +526,8 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
     if (start >= total) continue
     const volume = volumeExpr(
       s.volume ?? 1,
-      start,
-      length !== undefined ? start + length : undefined,
+      start - frames(s.before ?? 0),
+      length !== undefined ? start + length + frames(s.after ?? 0) : undefined,
       s.fadeIn,
       s.fadeOut,
     )

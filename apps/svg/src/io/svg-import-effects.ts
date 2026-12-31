@@ -5,12 +5,14 @@
  */
 import { clampBlur, isBlendMode, normalizeShadow } from '../model/effects'
 import { isMarkerKind, MARKER_ATTRIBUTE } from '../model/markers'
-import { isMaskMode, MASK_REGION, type MaskMode } from '../model/clip'
+import { isMaskMode, isMaskRegion, type MaskMode } from '../model/clip'
 import type { DropShadow, SceneNode } from '../model/types'
 import { elementIds, idsIn, renameCssIds, renameNodeIds } from './render-ids'
 import { isSvgElement, preserveDefinition } from './svg-preserve'
 import { keepsPreservedPaint } from './svg-serialization'
+import { viewportLength } from './svg-arc'
 import {
+  DEFAULT_STYLE,
   elementDeclarations,
   parseColor,
   propertyValue,
@@ -199,16 +201,13 @@ export function mapImportedClips(
 }
 
 const MASK_ATTRIBUTES = new Set(['id', 'mask-type', 'style', 'maskContentUnits'])
-const REGION = Object.entries(MASK_REGION)
+const MASK_AND_REGION = new Set([...MASK_ATTRIBUTES, 'maskUnits', 'x', 'y', 'width', 'height'])
 
 /** A `<mask>`'s mode when the model can hold it (the default region or ours), else null. */
 function maskMode(mask: Element): MaskMode | null {
   if (!isSvgElement(mask, 'mask')) return null
-  const ours = REGION.every(([name, value]) => mask.getAttribute(name) === String(value))
-  if (
-    !only(mask, ours ? new Set([...MASK_ATTRIBUTES, ...REGION.map(([n]) => n)]) : MASK_ATTRIBUTES)
-  )
-    return null
+  const ours = isMaskRegion((name) => mask.getAttribute(name))
+  if (!only(mask, ours ? MASK_AND_REGION : MASK_ATTRIBUTES)) return null
   if ((mask.getAttribute('maskContentUnits') ?? 'userSpaceOnUse') !== 'userSpaceOnUse') return null
   const style = mask.getAttribute('style')
   const declared = style?.match(/^\s*mask-type\s*:\s*(alpha|luminance)\s*;?\s*$/)?.[1]
@@ -233,14 +232,33 @@ const INHERITED = (
  * holds only some of them.
  */
 function takeInherited(mask: Element, context: ImportContext): void {
-  for (let around = mask.parentElement; around; around = around.parentElement) {
-    const declarations = elementDeclarations(around, context)
+  const around: Element[] = []
+  for (let at = mask.parentElement; at; at = at.parentElement) around.unshift(at)
+  const says = (value: string | null) => value !== null && value.trim().toLowerCase() !== 'inherit'
+  const inherited = new Map<string, string>()
+  for (const element of around) {
+    const declarations = elementDeclarations(element, context)
     for (const name of INHERITED) {
-      const value = propertyValue(around, declarations, name)
-      if (value !== null && !mask.hasAttribute(name)) mask.setAttribute(name, value)
+      const value = propertyValue(element, declarations, name)
+      if (!says(value)) continue
+      const relative = name === 'font-size'
+      inherited.set(name, relative ? fontSizeIn(value!, inherited.get(name)) : value!)
     }
-    if (around === context.preservation.root) return
   }
+  const own = elementDeclarations(mask, context)
+  for (const [name, value] of inherited) {
+    if (!says(mask.getAttribute(name))) mask.setAttribute(name, value)
+    // a later declaration wins
+    if (own.has(name) && !says(own.get(name)!))
+      mask.setAttribute('style', `${mask.getAttribute('style') ?? ''};${name}:${value}`)
+  }
+}
+
+/** A font size in px, as em and % would count again on the mask; a keyword as it is. */
+function fontSizeIn(value: string, around: string | undefined): string {
+  const fontSize = Number(around) || DEFAULT_STYLE.fontSize
+  const size = viewportLength(value, { width: fontSize, height: fontSize, fontSize }, 'x')
+  return Number.isFinite(size) ? String(size) : value
 }
 
 /**

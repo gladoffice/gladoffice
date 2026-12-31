@@ -71,6 +71,52 @@ async function edited(text: string, act: (editor: Editor) => void): Promise<stri
   }
 }
 
+it('a source block that is cut and pasted stays one', async () => {
+  const out = await edited('One.\n\n<aside>Mine &amp; *x*</aside>\n\nLast.\n', (editor) => {
+    const { view } = editor
+    editor.commands.setNodeSelection(6)
+    const { dom } = view.serializeForClipboard(view.state.selection.content())
+    editor.commands.deleteSelection()
+    expect(editor.getText()).not.toContain('Mine')
+    editor.commands.focus('end')
+    // jsdom has no ClipboardEvent
+    view.pasteHTML(dom.innerHTML, new Event('paste') as ClipboardEvent)
+  })
+  expect(out).toBe('One.\n\nLast.\n\n<aside>Mine &amp; *x*</aside>\n')
+})
+
+it('whatever is pasted can be written', async () => {
+  const parts = [
+    '<blockquote><pre data-markdown-source>&lt;b&gt;x&lt;/b&gt;</pre></blockquote>',
+    '<ul><li>a<pre data-markdown-source>{{ x }}</pre><table><tr><td>b</td></tr></table></li></ul>',
+    '<table><tr><td><h2>c</h2><ul><li>d</li></ul><table><tr><td>e</td></tr></table></td></tr></table>',
+    '<h2><img src="/a.png">f<br>g</h2><pre><b>h</b>\n```</pre>',
+    '<ul data-type="taskList"><li data-type="taskItem"><blockquote>i</blockquote></li></ul>',
+    '<p><code><a href="https://a.example/(x)">j</a></code> <s>k</s><hr></p>',
+  ]
+  await fc.assert(
+    fc.asyncProperty(fc.shuffledSubarray(parts, { minLength: 1 }), kinds, async (html, chosen) => {
+      const out = await edited(bodyOf(chosen), ({ view, commands }) => {
+        commands.focus('end')
+        view.pasteHTML(html.join(''), new Event('paste') as ClipboardEvent)
+      })
+      expect(out.trim()).not.toBe('')
+    }),
+  )
+})
+
+it('each block has the direction of its text, and the file does not say so', async () => {
+  const text = '> One.\n\n- Two\n  - Three\n\n|a|b|\n|-|-|\n|1|2|\n'
+  const out = await edited(text, ({ view, state }) => {
+    const blocks = [...view.dom.children]
+    expect(blocks).toHaveLength(state.doc.childCount)
+    expect(blocks.map((each) => each.getAttribute('dir'))).toEqual(blocks.map(() => 'auto'))
+    // one inside of another counts for the other's direction only without its own
+    expect(view.dom.querySelector('[dir] [dir]')).toBeNull()
+  })
+  expect(out).toBe(text)
+})
+
 it('an edit of the first paragraph leaves every other block as the file has it', async () => {
   for (const kind of Object.keys(BLOCKS) as Kind[])
     expect(await edited(bodyOf([kind]), () => {}), kind).toBe(bodyOf([kind]))

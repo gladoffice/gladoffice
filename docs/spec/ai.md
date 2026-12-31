@@ -953,13 +953,14 @@ not waited for`). An account with nothing left, at its own spend
   size), `bad-request` (any other 4xx, and OpenRouter's 404 "No endpoints found that support
   tool use" or "… image input": the address is right, the model takes no tools or pictures),
   `server` (5xx: try again), `unreachable` (no
-  answer at all), `connection-lost` (the stream broke off, or nothing came for 5 minutes in
+  answer at all), `connection-lost` (the stream broke off, or no byte came for 15 minutes in
   the middle of an answer; one not begun is waited for, as a local model may read a long request
   that long: `an answer that stops arriving in the middle is a lost connection, one not begun is
 waited for`; a run cut off ends and keeps its edits: `a run that goes offline after an edit
 ends, frees the editor and keeps the edit`) and `invalid-response`. The
-  body of a failed response is read (at most 8 KB) only to classify it; its text is
-  never shown or passed on. Each problem has one fixed English message (the transport's
+  body of a failed response is read (at most 8 KB, for 10 seconds) only to classify it; its text is
+  never shown or passed on (`an answer or an error that falls silent in the middle ends, and says
+what happened`). Each problem has one fixed English message (the transport's
   error) and one localized text (`providerProblemText`, the settings dictionaries'
   `problem_*` keys) that the dock and Test connection show
   (`provider failures are classified by status and body`, `an account out of balance is
@@ -2503,7 +2504,11 @@ theme, or with mode source its own`). One op per slide; a batch opens each sourc
   type and lines too, and centred; a full-page picture or box covers the new page, the picture
   cut and not stretched, and with `mode: "source"` its master and layouts are fitted the same
   way (`packages/pptx-engine/src/glad/paste-fit.ts`; `a slide pasted into a deck of another
-page size is scaled to fit and centred`). Microsoft's pages do not say what PowerPoint does
+page size is scaled to fit and centred`). Text is scaled from the size it is drawn at: its own, its
+  paragraph's, its box's, and where none of them says one, the deck default's (the destination's, or
+  with `mode: "source"` the source deck's), which it then says itself (`each paragraph of a pasted box
+is scaled from the size it inherits`). The picture is cut from its own frame to the page's shape
+  (`a picture larger than the page is cut from its own frame, not from the page’s`). Microsoft's pages do not say what PowerPoint does
   (searched 2026-12-30), so this is its Ensure Fit. A `.glad` deck has no op that
   takes pages from another file (design ops add, copy and move pages within one document).
 - **Masters and layouts of a .pptx** (CLI parity, 2026-12-09). `slides read --layouts` gives

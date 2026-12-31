@@ -12,8 +12,8 @@ const box = (id: number, x: number, y: number, cx: number, cy: number, rest = ''
 const typed = (runs: string) => `<p:txBody><a:bodyPr/><a:lstStyle/><a:p>${runs}</a:p></p:txBody>`
 
 /** a slide twice as wide as the target's and as high, with `shapes` on it */
-async function wideDeck(shapes: string, timing = '') {
-  const source = await deck()
+async function wideDeck(shapes: string, timing = '', from?: Awaited<ReturnType<typeof deck>>) {
+  const source = from ?? (await deck())
   const { cx, cy } = source.deck.size
   const slide = source.deck.slides[0]!
   const xml = source.archive.readText(slide.path)!
@@ -73,6 +73,77 @@ it('a full-page picture is cut for the new page, not stretched', async () => {
   const xml = target.archive.readText(pasteSlide(target, 0, bundle)!.path)!
   expect(xml).toContain('<a:srcRect l="40000" r="20000"/>')
   expect(xml).toContain(`<a:ext cx="${W}" cy="${H}"/>`)
+})
+
+it('a picture larger than the page is cut from its own frame, not from the page’s', async () => {
+  const target = await deck()
+  const { cx: W, cy: H } = target.deck.size
+  const pic = `<p:pic><p:nvPicPr><p:cNvPr id="4" name="p"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="0" y="${H / 2 - W}"/><a:ext cx="${W * 2}" cy="${W * 2}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`
+  const { bundle } = await wideDeck(pic)
+  const xml = target.archive.readText(pasteSlide(target, 0, bundle)!.path)!
+  const cut = Math.round(((1 - H / W) / 2) * 100000)
+  expect(xml).toContain(`<a:srcRect t="${cut}" b="${cut}"/>`)
+})
+
+it('a full-page box that says it is not turned covers the new page', async () => {
+  const target = await deck()
+  const { cx: W, cy: H } = target.deck.size
+  const page = box(2, 0, 0, W * 2, H)
+  const at = async (rot: string) => {
+    const { bundle } = await wideDeck(page.replace('<a:xfrm>', `<a:xfrm rot="${rot}">`))
+    return pasteSlide(target, 0, bundle)!.elements[0]!.transform.offset
+  }
+  expect(await at('0')).toEqual({ x: 0, y: 0, cx: W, cy: H })
+  expect(await at('5400000')).toEqual({ x: 0, y: H / 4, cx: W, cy: H / 2 })
+})
+
+it('each paragraph of a pasted box is scaled from the size it inherits', async () => {
+  const target = await deck()
+  const run = (text: string) => `<a:r><a:t>${text}</a:t></a:r>`
+  const { bundle } = await wideDeck(
+    box(
+      3,
+      0,
+      0,
+      4000,
+      2000,
+      '<p:txBody><a:bodyPr/><a:lstStyle><a:lvl2pPr><a:defRPr sz="2000"/></a:lvl2pPr></a:lstStyle>' +
+        `<a:p><a:pPr><a:defRPr sz="3200"/></a:pPr>${run('a')}</a:p>` +
+        `<a:p>${run('b')}</a:p>` +
+        `<a:p><a:pPr lvl="1"/>${run('c')}</a:p>` +
+        `<a:p><a:pPr lvl="2"/><a:fld id="{1}" type="slidenum"><a:t>d</a:t></a:fld></a:p></p:txBody>`,
+    ),
+  )
+  const [el] = pasteSlide(target, 0, bundle)!.elements
+  if (!el || !('text' in el)) throw new Error('no text')
+  const sizes = el.text!.paragraphs.map((p) => p.runs[0]!.fontSize)
+  expect(sizes).toEqual([16, 9, 10, 9])
+})
+
+it('text of no size of its own keeps its deck’s default with source formatting, else takes the new deck’s', async () => {
+  const [source, target] = [await deck(), await deck()]
+  const path = 'ppt/presentation.xml'
+  const plain = source.archive
+    .readText(path)!
+    .replace(/<p:defaultTextStyle[\s\S]*?<\/p:defaultTextStyle>/, '')
+  source.archive.entries.set(
+    path,
+    Buffer.from(
+      plain.replace(
+        '</p:presentation>',
+        '<p:defaultTextStyle><a:lvl1pPr><a:defRPr sz="2400"/></a:lvl1pPr></p:defaultTextStyle></p:presentation>',
+      ),
+    ),
+  )
+  const { bundle } = await wideDeck(
+    box(3, 0, 0, 4000, 2000, typed('<a:r><a:t>a</a:t></a:r>')),
+    '',
+    source,
+  )
+  const pasted = (keepSourceFormatting: boolean) =>
+    target.archive.readText(pasteSlide(target, 0, bundle, { keepSourceFormatting })!.path)!
+  expect(pasted(true)).toContain('<a:rPr sz="1200"/><a:t>a')
+  expect(pasted(false)).toContain('<a:rPr sz="900"/><a:t>a')
 })
 
 it('two slides pasted with their own look share one fitted layout and master', async () => {

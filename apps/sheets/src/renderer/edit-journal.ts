@@ -92,8 +92,14 @@ export interface JournalEntry {
   readonly styleReset?: boolean
   /// The mutations up to the one that gave the file's cell another value (mutationNumber).
   readonly by?: readonly number[]
-  /// The style before the first range write or a style reset, for its Undo.
-  readonly reset?: Pick<JournalEntry, 'style' | 'styleReset' | 'reset'> & { readonly by: number }
+  /// The style before the last edit or style reset, and before the earlier ones, for their Undo.
+  readonly reset?: StyleBefore
+}
+interface StyleBefore extends Pick<JournalEntry, 'style' | 'styleReset'> {
+  readonly by: number
+  /// Its mutation is taken back, and only a Redo may bring it again.
+  readonly undone?: boolean
+  reset?: StyleBefore | undefined
 }
 
 const mutationNumbers = new WeakMap<object, number>()
@@ -225,8 +231,8 @@ export interface SheetJournal {
 
 export interface EditJournal {
   /// The mutation being recorded, and those of the step it takes back when it is an Undo's
-  /// (mutationNumber).
-  step?: { readonly mutation: number; readonly undone: readonly number[] }
+  /// (mutationNumber); `oldest` is the first that Undo can still take back.
+  step?: { readonly mutation: number; readonly undone: readonly number[]; readonly oldest?: number }
   readonly cells: Map<string, Map<string, JournalEntry>>
   /// Constant range fills stay declarative so whole-column AI operations do
   /// not allocate one JournalEntry (and one save object) per cell.

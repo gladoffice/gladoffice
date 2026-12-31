@@ -3,7 +3,10 @@
 // tab-separated text becomes a grid of cell text. Clipboard HTML is untrusted: it is parsed
 // into an inert document (no scripts run, nothing loads) and only the cells' text and
 // spans are read; no markup reaches the document.
+import { copiedRows } from '@gladoffice/platform/table-records'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { toast } from '../components/overlays.svelte'
+import { t } from '../i18n'
 import type { TableCell, TableElement } from '../types'
 import { createTable } from '../utils/table'
 import { designScaleOf } from '../utils/pages'
@@ -12,59 +15,23 @@ import { designScaleOf } from '../utils/pages'
 const MAX_ROWS = 500
 const MAX_COLS = 100
 
+/** the rows that come in; a toast says when they are not all */
+function firstRows<T>(rows: T[]): T[] {
+  if (rows.length > MAX_ROWS)
+    toast(t('{count} rows (first {max})', { count: rows.length, max: MAX_ROWS }))
+  return rows.slice(0, MAX_ROWS)
+}
+
 /**
- * Tab-separated text as Excel, Google Sheets and Calc copy it: cells split by tabs, rows by
- * line breaks; a cell in double quotes may hold tabs, line breaks and doubled quotes. A
- * table has at least two rows and two columns and every row as many cells; otherwise null.
+ * Tab-separated text (`copiedRows`) as a table: at least two rows and two columns, every row
+ * with as many cells; otherwise null.
  */
 export function parseTsv(text: string): string[][] | null {
-  const src = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '')
-  if (!src.includes('\t')) return null
-  const rows: string[][] = []
-  let row: string[] = []
-  let i = 0
-  for (;;) {
-    let cell: string | null = null
-    if (src[i] === '"') {
-      let j = i + 1
-      let value = ''
-      while (j < src.length) {
-        if (src[j] === '"') {
-          if (src[j + 1] === '"') {
-            value += '"'
-            j += 2
-            continue
-          }
-          break
-        }
-        value += src[j++]
-      }
-      // a quoted cell ends at its closing quote, right before a tab, a line break or the end
-      const end = j + 1
-      if (j < src.length && (end === src.length || src[end] === '\t' || src[end] === '\n')) {
-        cell = value
-        i = end
-      }
-    }
-    if (cell === null) {
-      let j = i
-      while (j < src.length && src[j] !== '\t' && src[j] !== '\n') j++
-      cell = src.slice(i, j)
-      i = j
-    }
-    row.push(cell)
-    if (src[i] === '\t') {
-      i++
-      continue
-    }
-    rows.push(row)
-    row = []
-    if (i >= src.length) break
-    i++
-  }
+  if (!text.includes('\t')) return null
+  const rows = copiedRows(text.replace(/[\r\n]+$/, ''))
   const cols = rows[0]!.length
   if (rows.length < 2 || cols < 2 || rows.some((r) => r.length !== cols)) return null
-  return rows.slice(0, MAX_ROWS).map((r) => r.slice(0, MAX_COLS))
+  return firstRows(rows).map((r) => r.slice(0, MAX_COLS))
 }
 
 const BLOCK = /^(P|DIV|LI|H[1-6]|BLOCKQUOTE|PRE|UL|OL|DL|DT|DD|TABLE|TR)$/
@@ -126,9 +93,9 @@ export function parseHtmlTable(html: string, alone = false): TableCell[][] | nul
   table.remove()
   if (alone && textOf(doc.body).trim()) return null
   // the table's own rows (head, bodies, foot), not those of tables nested in its cells
-  const trs = [...table.querySelectorAll('tr')]
-    .filter((tr) => tr.closest('table') === table)
-    .slice(0, MAX_ROWS)
+  const trs = firstRows(
+    [...table.querySelectorAll('tr')].filter((tr) => tr.closest('table') === table),
+  )
   const grid: TableCell[][] = trs.map(() => [])
   let groupEnd = 0
   trs.forEach((tr, r) => {

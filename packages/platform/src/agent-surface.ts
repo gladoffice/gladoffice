@@ -535,15 +535,14 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           const reads = entry.effect === 'read'
           if (!reads) run.check()
           const at = lookNow()
-          const work = () => host.execute(structuredClone(call), run)
+          // inside the batch, so what the editor shows meanwhile ends with an abandoned call too
+          const work = async () =>
+            untilStopped(host.execute(structuredClone(call), run), run.signal)
           const stop = () => {
             run.stopped = true
             run.controller.abort()
           }
-          const result = await untilStopped(
-            reads || !host.batch ? work() : host.batch(async () => work(), stop),
-            run.signal,
-          )
+          const result = await (reads || !host.batch ? work() : host.batch(work, stop))
           if (run.stopped) return ok(afterStop(bounded(result)))
           if (refused) return refuse()
           if (!reads && !result.isError) {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolDef } from '@gladoffice/platform';
 import { formActions } from '@/app/forms/formActions';
-import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { runEdit, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import {
   accessibilityLists,
   boundedList,
@@ -12,7 +12,7 @@ import {
 } from './read-lists';
 import { readMetadata } from '@/engine/pdfium/metadata';
 import { accessibilityOf } from '@/app/render/pageMirror';
-import { readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
+import { readPdfInfo, type PdfInfo } from '@/engine/pdfium/info';
 import { PDF_INFO_OP, PDF_INFO_TOOL, pdfInfoPatch } from './info-op';
 import { viewStore } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
@@ -255,10 +255,11 @@ export async function executePdfDocumentOperation(
       return { output: list(listNotes(doc, operation.indices)) };
     case 'metadata':
       return edited(
-        await runDocumentOp(
+        await runEdit(
           `properties: ${JSON.stringify(operation.values)}`,
           // as Properties' OK: the Info; the dates stay (docs/format/README.md, Common metadata)
-          (target) => writePdfInfo(target, operation.values),
+          'writePdfInfo',
+          [operation.values],
           guard,
         ),
       );

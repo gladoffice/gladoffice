@@ -31,7 +31,14 @@
     labels,
     required = false,
     onchange,
+    ...rest
   }: {
+    /** the text field's, for a `<label for>` */
+    id?: string
+    /** what the text field has to do with a text beside it, such as its problem */
+    'aria-describedby'?: string | undefined
+    'aria-invalid'?: boolean | undefined
+    'aria-required'?: boolean | undefined
     /** the ISO date, '' for none */
     value?: string
     /** the interface language: the field's order, the week's first day, the names */
@@ -180,13 +187,14 @@
 
 <div class="date-field" bind:this={wrap}>
   <input
+    {...rest}
     bind:this={field}
     class="date-field-text"
     type="text"
     inputmode="numeric"
     autocomplete="off"
     aria-label={label}
-    aria-invalid={invalid || undefined}
+    aria-invalid={invalid || rest['aria-invalid']}
     placeholder={formatDate(today, lang)}
     {required}
     value={shownText}

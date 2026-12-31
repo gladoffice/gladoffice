@@ -26,8 +26,8 @@ content:
   'src/styles/article.css': '.article { color: rgb(1, 2, 3) }',
 }
 
-async function open(page: Page) {
-  const github = fakeContent(FILES)
+async function open(page: Page, files: Record<string, string> = FILES) {
+  const github = fakeContent(files)
   await page.route('https://api.github.com/**', async (route) => {
     const request = route.request()
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
@@ -122,4 +122,50 @@ test('the content manager works with the keyboard and at phone width', async ({ 
   await page.keyboard.press('Enter')
   await expect(state(page)).toHaveText('Saved')
   expect(github.files()[ONE]).toContain('title: One more')
+})
+
+test('a source block is cut, copied and dragged whole, however new the selection is', async ({
+  page,
+}) => {
+  const one = '---\ntitle: One\n---\nFirst text.\n\n<aside>Mine</aside>\n\nLast.\n'
+  const github = await open(page, { ...FILES, [ONE]: one })
+  await page.locator('[data-content-list] th a').click()
+  const text = page.locator('[data-at="body"] .ProseMirror')
+  const source = text.locator('[data-markdown-source]')
+  await text.locator('p').first().click()
+  await expect(text).toBeFocused()
+  // selects in the same task as the key or the drag, before the browser tells the editor
+  const dragged = await text.evaluate((editor) => {
+    const [first, last] = editor.querySelectorAll('p')
+    const select = () =>
+      getSelection()!.setBaseAndExtent(first!.firstChild!, 0, last!.firstChild!, 0)
+    addEventListener('keydown', ({ key }) => void (/^[cx]$/i.test(key) && select()), true)
+    addEventListener('copy', ({ clipboardData }) => {
+      editor.dataset.copied = clipboardData!.getData('text/html')
+    })
+    select()
+    const { x, y } = first!.getBoundingClientRect()
+    const dataTransfer = new DataTransfer()
+    const at = { clientX: x + 2, clientY: y + 2, bubbles: true, cancelable: true }
+    first!.dispatchEvent(new DragEvent('dragstart', { ...at, dataTransfer }))
+    first!.dispatchEvent(new DragEvent('dragend', { bubbles: true }))
+    getSelection()!.collapse(first!.firstChild!, 1)
+    return dataTransfer.getData('text/html')
+  })
+  const whole = '<pre data-markdown-source="">&lt;aside&gt;Mine&lt;/aside&gt;</pre>'
+  expect(dragged).toContain(whole)
+  await page.keyboard.press('ControlOrMeta+c')
+  await expect.poll(() => text.getAttribute('data-copied')).toContain(whole)
+  await text.locator('p').first().click()
+  await page.keyboard.press('ControlOrMeta+x')
+  await expect(source).toHaveCount(0)
+  await expect(text).toHaveText('Last.')
+
+  // the caret stands where the text was
+  await page.keyboard.press('ControlOrMeta+v')
+  await expect(source.locator('textarea')).toHaveValue('<aside>Mine</aside>')
+  await page.locator('[data-at="title"] input').fill('Two')
+  await page.locator('[data-content-save]').click()
+  await expect(state(page)).toHaveText('Saved')
+  expect(github.files()[ONE]).toBe(one.replace('One', 'Two'))
 })

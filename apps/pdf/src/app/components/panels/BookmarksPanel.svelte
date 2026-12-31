@@ -18,7 +18,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { t } from '@/web-svelte/reactive';
   import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
-  import { commitTyped, typedCommit } from '@/app/document/turns';
+  import { commitTyped, typedCommit, typedIn } from '@/app/document/turns';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { bookmarkActions } from '@/app/navigation/bookmark-actions';
@@ -63,6 +63,8 @@
     void revision;
     return null as Path | null;
   });
+  /** What the person selected last, which a new revision does not reset. */
+  let pressed: Path | null = null;
   let collapsed = $state.raw(new Set<string>());
   let editing = $state<{ path: Path; title: string } | null>(null);
   let generated = $state.raw<{
@@ -105,8 +107,8 @@
 
   // the panel shows `next`, and moves the selection to `select`, only once the PDF holds it:
   // a refused write leaves the file's outline and the selection as they were
-  const commit = async (next: Bookmark[], select: Path | null = selected, typing = false) => {
-    const written = await bookmarkActions.write(next, { typing });
+  const commit = async (next: Bookmark[], select: Path | null = selected) => {
+    const written = await bookmarkActions.write(next);
     if (written) {
       list = next;
       selected = select;
@@ -137,12 +139,19 @@
     commit(next, null);
   };
   const rename = (path: Path, title: string) => {
+    pressed = selected;
     void commitTyped(async () => {
       // the panel may be closed by now
       const next = readBookmarks(documentStore.getState().doc!);
       const node = at(next, path);
       if (node && title) node.title = title;
-      return commit(next, selected, true);
+      const written = await bookmarkActions.write(next, { typing: true });
+      if (written) {
+        list = next;
+        // a name moves no bookmark, and another may have been selected since
+        selected = pressed;
+      }
+      return written;
     });
   };
   const retarget = () => {
@@ -218,7 +227,7 @@
         class={['node', selected?.join('.') === key && 'selected']}
         style:padding-left={`${4 + depth * 14}px`}
         onclick={() => {
-          selected = path;
+          selected = pressed = path;
           if (b.pageIndex !== null) goToPage(b.pageIndex);
         }}
         ondblclick={() => (editing = { path, title: b.title })}
@@ -301,7 +310,11 @@
         data-command={`bookmarks.${button.key.slice('panels.bookmark'.length)}`}
         onclick={async () => {
           // the click left a name being typed: the button changes the outline that has it
-          if (typedCommit()) await typedCommit();
+          const on = selected;
+          if (typedCommit()) {
+            if (!(await typedIn())) return;
+            selected = on;
+          }
           button.action();
         }}
         disabled={button.disabled}

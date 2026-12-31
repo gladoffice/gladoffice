@@ -11,21 +11,18 @@ use crate::{
     model::Model,
 };
 
-/// Unify how we map booleans/strings to f64
-fn to_f64(value: &ArrayNode) -> Result<f64, Error> {
-    match value {
-        ArrayNode::Empty => Ok(0.0),
-        ArrayNode::Number(f) => Ok(*f),
-        ArrayNode::Boolean(b) => Ok(if *b { 1.0 } else { 0.0 }),
-        ArrayNode::String(s) => match s.parse::<f64>() {
-            Ok(f) => Ok(f),
-            Err(_) => Err(Error::VALUE),
-        },
-        ArrayNode::Error(err) => Err(err.clone()),
-    }
-}
-
 impl<'a> Model<'a> {
+    /// Unify how we map booleans/strings to f64
+    fn to_f64(&self, value: &ArrayNode) -> Result<f64, Error> {
+        match value {
+            ArrayNode::Empty => Ok(0.0),
+            ArrayNode::Number(f) => Ok(*f),
+            ArrayNode::Boolean(b) => Ok(if *b { 1.0 } else { 0.0 }),
+            ArrayNode::String(s) => self.cast_number(s).ok_or(Error::VALUE),
+            ArrayNode::Error(err) => Err(err.clone()),
+        }
+    }
+
     /// Applies `op` element‐wise for arrays/numbers.
     pub(crate) fn handle_arithmetic(
         &mut self,
@@ -88,7 +85,7 @@ impl<'a> Model<'a> {
                 for row in a2 {
                     let mut data_row = Vec::new();
                     for node in row {
-                        match to_f64(&node) {
+                        match self.to_f64(&node) {
                             Ok(f2) => match op(f1, f2) {
                                 Ok(x) => data_row.push(ArrayNode::Number(x)),
                                 Err(Error::DIV) => data_row.push(ArrayNode::Error(Error::DIV)),
@@ -111,7 +108,7 @@ impl<'a> Model<'a> {
                 for row in a1 {
                     let mut data_row = Vec::new();
                     for node in row {
-                        match to_f64(&node) {
+                        match self.to_f64(&node) {
                             Ok(f1) => match op(f1, f2) {
                                 Ok(x) => data_row.push(ArrayNode::Number(x)),
                                 Err(Error::DIV) => data_row.push(ArrayNode::Error(Error::DIV)),
@@ -152,7 +149,7 @@ impl<'a> Model<'a> {
                         let val2 = row2.and_then(|r| r.get(j));
 
                         match (val1, val2) {
-                            (Some(v1), Some(v2)) => match (to_f64(v1), to_f64(v2)) {
+                            (Some(v1), Some(v2)) => match (self.to_f64(v1), self.to_f64(v2)) {
                                 (Ok(f1), Ok(f2)) => match op(f1, f2) {
                                     Ok(x) => data_row.push(ArrayNode::Number(x)),
                                     Err(Error::DIV) => data_row.push(ArrayNode::Error(Error::DIV)),
