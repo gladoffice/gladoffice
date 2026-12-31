@@ -137,6 +137,26 @@ describe('subtitle files', () => {
     expect(zh).toContain(',,{\\k50}你好{\\k50}世界')
   })
 
+  it("karaoke tags keep the cue's own text: its punctuation, spaces and line breaks", () => {
+    const line = (text: string, ...words: [number, number, string][]) => {
+      const timed = words.map(([t0, t1, word]) => ({ t0, t1, text: word }))
+      const ass = writeAss([{ start: 0, end: 2000, text, words: timed }])
+      return ass
+        .split('\r\n')
+        .find((l) => l.startsWith('Dialogue:'))!
+        .split(',,0,0,0,,')[1]
+    }
+    // a mark belongs to the word it touches; a break stands in the gap between two words
+    expect(
+      line('“Hello,\n(dear) world!', [0, 500, 'Hello'], [600, 900, 'dear'], [900, 1500, 'world']),
+    ).toBe('{\\k50}“Hello,{\\k10}\\N{\\k30}(dear) {\\k60}world!')
+    expect(line('你好，世界。', [0, 500, '你好'], [500, 1000, '世界'])).toBe(
+      '{\\k50}你好，{\\k50}世界。',
+    )
+    // words the text does not hold as they are spelt stand by themselves, as before
+    expect(line('Don’t go', [0, 500, "Don't"], [500, 1000, 'go'])).toBe("{\\k50}Don't {\\k50}go")
+  })
+
   it('ASS times round to centiseconds and never overlap', () => {
     const ass = writeAss([
       { start: 1004, end: 2006, text: 'a' },

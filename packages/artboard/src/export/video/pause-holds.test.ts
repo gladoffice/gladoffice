@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
 import { createMedia } from '../../media/media'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
+import { framesIn, mixWindow } from './audio-mix'
 import { planAudio } from './audio-plan'
 import { pageFrames, planPart, planVideo, videoAt } from './plan'
 
@@ -161,11 +162,48 @@ describe('a video of a slide with pause points', () => {
     // 1.5 s at each
     expect(of('music')).toEqual([[0, 6000, 0, 0, 0]])
     expect(of('clip')).toEqual([
-      [0, 1000, 0, 100, 0],
-      [2500, 1000, 1000, 0, 0],
-      [5000, 1000, 2000, 0, 200],
+      [0, 1000, 0, 100, 200],
+      [2500, 1000, 1000, 100, 200],
+      [5000, 1000, 2000, 100, 200],
     ])
     expect(sounds.find((s) => s.role === 'effect')!.start).toBe(2500)
+  })
+
+  it("a clip's fade longer than the time to a pause point goes on after it", () => {
+    const page = slide([
+      {
+        ...createMedia({ kind: 'audio', src: 'data:a', mimeType: 'audio/mpeg' }),
+        id: 'clip',
+        clip: { fadeIn: 1500, fadeOut: 1500 },
+      },
+      createShape({ animation: at(1000) }),
+    ])
+    const doc = deck([page])
+    /** the level at `ms` of the video, of a source `length` ms long at full level */
+    const heard = (length: number, plan = planned(doc)) => {
+      const total = framesIn(plan.duration)
+      const source = new Float32Array(framesIn(length)).fill(0.6)
+      const [l] = mixWindow(planAudio(doc, plan), new Map([['data:a', [source]]]), 0, total, total)
+      return (ms: number) => l[framesIn(ms)]! / 0.6
+    }
+    // played 0 to 1000, 1000 to 2000 and 2000 to 3000 of the clip, 1.5 s still between them
+    const level = heard(3000)
+    for (const [ms, gain] of [
+      [500, 1 / 3],
+      [999, 2 / 3],
+      [1500, 0],
+      [2500, 2 / 3],
+      [3000, 1],
+      [3499, 2 / 3],
+      [5000, 2 / 3],
+      [5500, 1 / 3],
+    ] as const)
+      expect(level(ms), `${ms} ms`).toBeCloseTo(gain, 2)
+    // a source that ends in the second part fades to its own end
+    expect(heard(1800)(3000)).toBeCloseTo(0.2, 2)
+    // a video that starts within the fade goes on in it
+    const whole = planVideo(doc, { perPage: 0 })
+    expect(heard(3000, planPart(whole, { from: 750, to: 3000 }))(0)).toBeCloseTo(0.5, 2)
   })
 })
 

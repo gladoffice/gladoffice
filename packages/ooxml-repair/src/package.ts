@@ -5,7 +5,9 @@ import { append, attr, children, decode, parse, serialize, setAttr, touch, type 
 import {
   CONTENT_TYPES_NAMESPACES,
   escapeAttribute,
+  OFFICE_RELATIONSHIPS_NAMESPACES,
   officeRelationshipKind,
+  RELATIONSHIPS_NAMESPACES,
   resolveTarget,
 } from './opc'
 import { SIGNATURE_PART } from './has-signature'
@@ -16,6 +18,13 @@ const KIND_MAIN = {
   docx: 'wordprocessingml.document.main+xml',
   xlsx: 'spreadsheetml.sheet.main+xml',
   pptx: 'presentationml.presentation.main+xml',
+}
+const ROOT_RELS = '_rels/.rels'
+/** where every Office program writes the main part, and our readers look for it unnamed */
+const MAIN_PART = {
+  docx: 'word/document.xml',
+  xlsx: 'xl/workbook.xml',
+  pptx: 'ppt/presentation.xml',
 }
 const ML = { docx: 'wordprocessingml.', xlsx: 'spreadsheetml.', pptx: 'presentationml.' }
 /** the core-properties relationship type, and the spelling early producers wrote */
@@ -84,6 +93,35 @@ function literal(parent: El, markup: string): El {
 }
 
 /**
+ * Office opens no package whose own relationships are gone: `main` is named in them again. They
+ * may be back without it, as a save that writes the document's properties adds only those.
+ */
+function nameMainPart(folded: Map<string, string>, text: Map<string, string>, main?: string) {
+  const stored = folded.get(ROOT_RELS)
+  if (!main || (stored && stored !== ROOT_RELS)) return false
+  const empty = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="${RELATIONSHIPS_NAMESPACES[0]}"/>`
+  const doc = parse(stored ? (text.get(ROOT_RELS) ?? '') : empty)
+  if (!doc) return false
+  const all = children(doc.root)
+  const type = (r: El) => officeRelationshipKind(decode(attr(r, 'Type') ?? ''))
+  if (all.some((r) => type(r) === 'officeDocument')) return false
+  const used = new Set(all.map((r) => decode(attr(r, 'Id') ?? '')))
+  let n = 1
+  while (used.has(`rId${n}`)) n++
+  const tag = doc.root.name.replace(/Relationships$/, '')
+  append(
+    doc.root,
+    literal(
+      doc.root,
+      `<${tag}Relationship Id="rId${n}" Type="${OFFICE_RELATIONSHIPS_NAMESPACES[0]}/officeDocument" Target="${escapeAttribute(main)}"/>`,
+    ),
+  )
+  touch(doc.root)
+  text.set(ROOT_RELS, doc.head + serialize(doc.root))
+  return true
+}
+
+/**
  * Fix the package in place: `text` maps XML parts to their (possibly already repaired)
  * text; `names` are all part names. Returns the names of the parts it changed.
  */
@@ -100,6 +138,10 @@ export function repairPackageParts(
   const textOf = (part: string) => text.get(part) ?? text.get(folded.get(part.toLowerCase()) ?? '')
   const types = new Map<string, string>() // lowercase part -> required override
   let hasMain = false
+  if (nameMainPart(folded, text, folded.get(MAIN_PART[kind]))) {
+    names.add(ROOT_RELS)
+    changed.push(ROOT_RELS)
+  }
   for (const rels of [...text.keys()].filter((n) => n.endsWith('.rels'))) {
     const source = sourceOf(rels)
     if (source && !exists(source) && rels !== '_rels/.rels') continue

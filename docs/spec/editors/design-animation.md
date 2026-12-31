@@ -420,7 +420,8 @@ are used as they are, and load when such a slide is first shown.
   point before: 1.5 seconds, a second for every four words or seven CJK characters and two for a
   chart, at most 12 seconds. A deck made a video document (docs/spec/video.md, Presentations as
   videos) has the same holds; there an effect still running at a pause point runs to its end and
-  loops go on. Known limit: a clip's fade longer than the time to its next pause point ends there.
+  loops go on. A clip's fades run on its own time, as in the exported HTML page: one that a pause
+  point cuts stands still with the clip and goes on after it (`export/video/pause-holds.test.ts`).
   The preview under the canvas, HyperFrames and Remotion play straight through.
 - **A video as a presentation** (2026-12-31): each scene becomes a slide with a timeline and no
   pause point; the person places them (docs/spec/video.md, Videos as presentations).
