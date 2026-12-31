@@ -3492,4 +3492,9 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat|leaflet',
+  'Closed|leaflet': 'Closed|leaflet',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
 } satisfies Record<keyof typeof en, string>

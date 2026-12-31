@@ -257,6 +257,7 @@
     {@render dialog(lazyParts.equation, ['equation'])}
     {@render dialog(lazyParts.removeBackground, ['remove-background', 'edit-picture'])}
     {@render dialog(lazyParts.resize, ['resize'])}
+    {@render dialog(lazyParts.foldPreview, ['fold-preview'])}
     {@render dialog(lazyParts.bulk, ['bulk'])}
     {@render dialog(lazyParts.shortcuts, ['shortcuts'])}
     <!-- these start anew each time they open -->
