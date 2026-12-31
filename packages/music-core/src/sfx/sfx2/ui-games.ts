@@ -323,7 +323,6 @@ const drag = sound(
   0.6,
   ['drag', 'slide', 'move', 'pull', 'scrape'],
   (sr, rng, seconds) => {
-    const events = fork(rng)
     const out = buffer(seconds, sr)
     puff(out, sr, rng, 0.003, 1500, 1, 0.001, 0.004, 0.5)
     const n = Math.round(0.53 * sr)
@@ -334,16 +333,13 @@ const drag = sound(
     for (let i = 0; i < n; i++) {
       if (i < next) continue
       const v = speed(i / sr)
-      // one sample long: scaled so that the pulse weighs the same at every rate
-      grains[i] = (sr / 44_100) * (0.5 + events.next()) * v
-      next += sr / ((60 + 260 * v) * (0.6 + 0.8 * events.next()))
+      grains[i] = (0.5 + rng.next()) * v
+      next = i + sr / ((60 + 260 * v) * (0.6 + 0.8 * rng.next()))
     }
     const body = svf(grains, sr, 'band', 480, 3)
     mix(body, svf(grains, sr, 'band', 1130, 3.5), sr, 0, 0.8)
     const rub = svf(noise(n, rng), sr, 'band', (t) => 900 + 1500 * speed(t), 0.8)
-    // and white noise carries more per hertz at a low rate
-    const rubbed = 0.09 * Math.sqrt(sr / 44_100)
-    shape(rub, sr, (t) => rubbed * speed(t))
+    shape(rub, sr, (t) => 0.09 * speed(t))
     mix(out, body, sr, 0.05, 1.6)
     return mix(out, rub, sr, 0.05)
   },
