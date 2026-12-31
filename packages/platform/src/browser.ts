@@ -2,6 +2,15 @@
 import { UnsupportedCapabilityError } from './errors'
 import type { OfficeFile, OpenOptions, PickerType } from './types'
 
+export function browserId(): string {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
+  if (!globalThis.crypto?.getRandomValues)
+    throw new UnsupportedCapabilityError('Secure file identifiers')
+  return Array.from(globalThis.crypto.getRandomValues(new Uint8Array(24)), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('')
+}
+
 const mimeTypes: Record<string, string> = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   docm: 'application/vnd.ms-word.document.macroEnabled.12',

@@ -10,6 +10,7 @@
 import { mimeTypeForName } from './browser'
 import { appIpc } from './desktop-window'
 import { PlatformError, UnsupportedCapabilityError } from './errors'
+import { handleRecords } from './handle-records'
 
 /** How the native file commands start a refusal (apps/desktop/native/core/src/atomic_save.rs,
  * `PERMISSIONS_NOT_KEPT`, `FILE_IN_USE`, `PERMISSION_DENIED`, `DISK_FULL`; grants.rs, `FOLDER_MISSING`), by
@@ -29,9 +30,6 @@ import type {
   PickerType,
   PlatformKeychain,
   PlatformStorage,
-  StorageMutation,
-  StoreName,
-  StoredHandle,
 } from './types'
 import type { PlatformOptions } from './platform'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
@@ -388,56 +386,29 @@ export const documentPickers: BrowserPickers = {
  * Handles hold functions, which IndexedDB cannot store; keep only their paths, or a
  * document's address and name.
  */
-export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
-  const restore = async <T>(store: StoreName, value: T): Promise<T> => {
-    if (store !== 'handles' || !value) return value
-    const { id, path, uri, name, folder } = value as unknown as {
-      id: string
-      path?: string
-      uri?: string
-      name?: string
-      folder?: true
-    }
-    const handle =
-      uri !== undefined
-        ? documentHandle(uri, name ?? '')
-        : folder
-          ? await pathDirectoryHandle(path!)
-          : pathHandle(path!)
-    return { id, handle } satisfies StoredHandle as unknown as T
-  }
-  return {
-    async get<T>(store: StoreName, key: string) {
-      const value = await inner.get<T>(store, key)
-      return value === undefined ? undefined : restore(store, value)
+export const pathHandleStorage = (inner: PlatformStorage): PlatformStorage =>
+  handleRecords(
+    inner,
+    ({ id, handle }) => {
+      if ('uri' in handle) {
+        const { uri, name } = handle as DocumentHandle
+        return { id, uri, name }
+      }
+      const { path } = handle as unknown as PathHandle
+      return isDirectoryHandle(handle) ? { id, path, folder: true } : { id, path }
     },
-    async all<T>(store: StoreName, prefix?: string) {
-      const values = await inner.all<T>(store, prefix)
-      return Promise.all(values.map((value) => restore(store, value)))
+    async (value) => {
+      const { id, path, uri, name, folder } = value as {
+        id: string
+        path?: string
+        uri?: string
+        name?: string
+        folder?: true
+      }
+      if (uri !== undefined) return { id, handle: documentHandle(uri, name ?? '') }
+      return { id, handle: folder ? await pathDirectoryHandle(path!) : pathHandle(path!) }
     },
-    keys: (store) => inner.keys(store),
-    // never reads or writes a value of `handles`, the one store whose values are restored
-    update: (read, keysOf, plan) => inner.update(read, keysOf, plan),
-    write(mutations: StorageMutation[]) {
-      return inner.write(
-        mutations.map((mutation) => {
-          if (mutation.store !== 'handles' || !mutation.value) return mutation
-          const { id, handle } = mutation.value as StoredHandle
-          if ('uri' in handle) {
-            const { uri, name } = handle as DocumentHandle
-            return { ...mutation, value: { id, uri, name } }
-          }
-          if (isDirectoryHandle(handle))
-            return {
-              ...mutation,
-              value: { id, path: (handle as unknown as PathHandle).path, folder: true },
-            }
-          return { ...mutation, value: { id, path: (handle as PathHandle).path } }
-        }),
-      )
-    },
-  }
-}
+  )
 
 /** GladOffice's own entries in the system keychain (`keychain_*` commands). */
 export const desktopKeychain: PlatformKeychain = {

@@ -19,13 +19,21 @@ export interface BrowserFileHandle {
    */
   ranges?(): Promise<RangeReader | undefined>
   isSameEntry?(other: unknown): Promise<boolean>
-  /** the platform never reads this document back (Android's saved documents) */
+  /**
+   * the platform never reads this document back (Android's saved documents), but through
+   * `newer` when the user opens it
+   */
   readonly writeOnly?: true
+  /** a file in the cloud: as it is there now, undefined when it holds `kept` */
+  newer?(kept: Uint8Array, signal?: AbortSignal): Promise<File | undefined>
   /** the picker made this file in the save that picked it (Android's document picker) */
   readonly created?: true
   queryPermission?(options: { mode: 'read' | 'readwrite' }): Promise<PermissionState>
   requestPermission?(options: { mode: 'read' | 'readwrite' }): Promise<PermissionState>
-  createWritable(): Promise<{
+  /** `expected`: a `writeOnly` file's own check, the only contents a Save may replace */
+  createWritable(
+    options?: FileSystemCreateWritableOptions & { expected?: readonly Uint8Array[] },
+  ): Promise<{
     write(bytes: Uint8Array<ArrayBuffer>): Promise<void>
     close(): Promise<void>
     abort?(reason?: unknown): Promise<void>
