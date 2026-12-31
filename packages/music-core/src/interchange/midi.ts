@@ -378,13 +378,11 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
     }
   }
   // a track for each instrument of a channel, unless a score cannot hold that many
-  const presets = (part: Part) =>
-    new Set(
-      part.notes.map((note) =>
-        presetForProgram(part.channel === 9 ? note.pitch : note.program, part.channel),
-      ),
-    ).size
-  const splits = [...parts.values()].reduce((sum, part) => sum + presets(part), 0) <= MAX_TRACKS
+  const tracksOf = ({ channel, notes }: Part) =>
+    channel === 9
+      ? new Set(notes.map((note) => presetForProgram(note.pitch, 9)).filter(drumKeyForPreset)).size
+      : byInstrument(notes).length
+  const splits = [...parts.values()].reduce((sum, part) => sum + tracksOf(part), 0) <= MAX_TRACKS
   for (const part of [...parts.values()].sort(
     (a, b) => a.source - b.source || a.channel - b.channel,
   )) {

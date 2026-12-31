@@ -309,6 +309,13 @@ describe('Standard MIDI File interchange', () => {
       ...note(480, 960, 62),
     ])
     expect(importMidi(smf(many)).doc.tracks).toHaveLength(40)
+    // 63 parts and the organ just fit: pizzicato takes no track of its own
+    const fits = [
+      [program(0, 40), ...note(0, 480, 60), program(480, 45), ...note(480, 960, 62)],
+      many[0]!,
+      ...Array.from({ length: 61 }, () => note(0, 480, 60)),
+    ]
+    expect(importMidi(smf(fits)).doc.tracks).toHaveLength(64)
   })
   it('music MIDI refuses type 2, SMPTE and malformed files clearly', () => {
     expect(() => importMidi(smf([[]], 2))).toThrow(/type 2.*type 0 or 1/i)
