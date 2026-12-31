@@ -486,12 +486,12 @@ describe('help site', () => {
     expect(pathOf('apps/pdf', 'zh-TW')).toBe('/zh-TW/help/apps/pdf')
     expect(pathOf('formats', 'de')).toBe('/de/help/formats')
     // the built site: nothing at the root but the section, the languages' folders, the
-    // sitemaps and the host's files
+    // sitemaps, the build's record and the host's files
     const out = join(REPO, 'dist-help')
     if (!existsSync(out)) return
     const root = readdirSync(out).filter(
       (name) =>
-        !/^(?:help|help\.html|404\.html|_headers|_redirects|sitemap-help-[A-Za-z-]+\.xml)$/.test(
+        !/^(?:help|help\.html|404\.html|gladoffice-build\.json|_headers|_redirects|sitemap-help-[A-Za-z-]+\.xml)$/.test(
           name,
         ) && !/^[a-z]{2}(?:-[A-Z]{2})?$/.test(name),
     )
