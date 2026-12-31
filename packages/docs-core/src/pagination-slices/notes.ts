@@ -14,6 +14,8 @@ export interface Note {
   height: number
   /** px of it that stand on earlier pages */
   fromPx?: number
+  /** whether it was marked on an earlier page */
+  onward?: true
   /** where it may be cut; a note without is placed whole */
   lineEndsPx?: number[]
 }

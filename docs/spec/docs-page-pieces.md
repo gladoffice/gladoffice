@@ -90,6 +90,8 @@ uses the height without it (`domHeight`).
 
 ## Known limits
 
+- In a section of columns a floating table that is placed from the margin or the page, not from the
+  text, stands as far from the edge of its column: a part in the second column may lie beside the paper.
 - Endnotes in columns of different widths are measured in the narrowest; on the canvas itself they
   stand in one block after the text, in print, preview and PDF in their columns.
 - A heading kept with a table counts the table's first row alone, so a repeated header may stay with

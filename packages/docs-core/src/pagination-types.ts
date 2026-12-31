@@ -239,6 +239,8 @@ export interface PageColumn {
   repeatHeader?: { top: number; height: number }
   /** floating tables apart from the column's text, `y` px down the region */
   tables?: PageTablePiece[]
+  /** where the endnotes begin, px down the region */
+  endnotesY?: number
   /** spilled leading of the column's last line (px), see PageSlice.leadSpill */
   leadSpill?: number
 }
@@ -287,6 +289,8 @@ export interface PageSlice {
   tables?: PageTablePiece[]
   /** the blocks of the floating tables shown so, here or before: the text's window hides them */
   hides?: number[]
+  /** where the endnotes begin, px down the page; a page with `regions` has it there */
+  endnotesY?: number
   /** Automatic odd/even section padding: counted, but has no header or footer. */
   parityBlank?: true
   /** owning section index of this page */

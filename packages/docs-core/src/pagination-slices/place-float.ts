@@ -95,7 +95,9 @@ export function placeFloat(
     const later = from > top + 0.5
     const header = later && repeatHeader && start === from ? { repeatHeader } : {}
     const at = later ? flow.pageY(from) : y + dy
-    const apart = later || Math.abs(at - flow.pageY(from)) > 0.5
+    // in columns it may be wider than the column, whose window would cut it
+    const wide = !!block.floatTable && s.colCount > 1
+    const apart = later || wide || Math.abs(at - flow.pageY(from)) > 0.5
     flow.stands({ block: bi, from, to, y: at, apart, ...header })
   }
 

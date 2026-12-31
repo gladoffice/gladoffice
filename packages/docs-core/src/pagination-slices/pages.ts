@@ -217,7 +217,7 @@ export function openPages(
     // balancing gives a region new columns
     for (const portion of page.portions)
       if (!entries.includes(portion.entry))
-        portion.entry = entries.findLast(({ y }) => y <= portion.from + 0.5) ?? entries[0]
+        portion.entry = entries.filter(({ y }) => y <= portion.from + 0.5).at(-1) ?? entries[0]
     const apart = page.portions.filter((p) => p.apart || p.to > endOf(p.entry) + 0.5)
     const hides = new Set([...s.past, ...apart].map(({ block }) => block))
     page.hides = [...hides]
@@ -256,7 +256,7 @@ export function openPages(
     })
     Object.assign(s, { regionTop: 0, textEnd: 0, tableEnd: 0, notesPx: 0, wanted: 0 })
     Object.assign(s, { boxBottom: 0, pageBandBottom: 0 })
-    s.waiting = s.waiting.map((note) => ({ ...note, onward: true }))
+    s.waiting = s.waiting.map((note) => ({ ...note, onward: true as const }))
     openRegion(y, section, headerH, headerTop)
     pour()
   }
@@ -391,6 +391,13 @@ export function openPages(
       const beside = blocks[bi].top < top + dyAppliedPx + height - footnoteExtraPx - 0.5
       return Math.max(s.regionTop + s.used, beside ? s.stackTop : s.stackBottom)
     },
+    /** The endnotes begin below the text of the open column and its floating tables. */
+    endnotesFrom: (spacePx: number) => {
+      const below = s.stackBottom - s.regionTop
+      if (below > s.used) s.touched = true
+      s.used = Math.max(s.used, below)
+      lastRegion().entries.at(-1)!.endnotesY = s.used + spacePx
+    },
     /** Tells the page of a part of a floating table. */
     stands: (portion: Omit<TablePortion, 'entry'>) => {
       lastPage().portions.push({ ...portion, entry: lastRegion().entries.at(-1)! })
@@ -429,8 +436,8 @@ export function openPages(
     /** The pages, the last one closed at flow Y `end`. */
     finish: (end: number): PageSlice[] => {
       // a table an earlier page showed may reach below the last line
-      const text = s.past.length > 0 && blocks.findLast(({ floated }) => !floated)
-      if (text) end = Math.max(s.pageStart, text.top + text.height - (text.footnoteExtraPx ?? 0))
+      if (s.past.length > 0 && blocks.some(({ floated }) => !floated))
+        end = Math.max(s.pageStart, textBottom(blocks.length))
       while (s.waiting.length > 0 && !runaway) openPage(end, lastPage().section)
       closePage(end)
       return pageOutput(pages, end, resume?.block)

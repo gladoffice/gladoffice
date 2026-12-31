@@ -61,6 +61,7 @@ export function pageOutput(pages: SlicedPage[], flowEnd: number, firstBlock = 0)
       ...(multiCol ? {} : pieces(p.portions)),
       ...(p.hides.length ? { hides: p.hides.map((block) => block + firstBlock) } : {}),
       ...(first.repeatHeader ? { repeatHeader: first.repeatHeader } : {}),
+      ...(!multiCol && first.endnotesY !== undefined ? { endnotesY: first.endnotesY } : {}),
       ...(multiCol
         ? {
             regions: p.regions.map((r) => ({
@@ -71,6 +72,7 @@ export function pageOutput(pages: SlicedPage[], flowEnd: number, firstBlock = 0)
                 start: e.y,
                 end: endOf.get(e)!,
                 ...(e.repeatHeader ? { repeatHeader: e.repeatHeader } : {}),
+                ...(e.endnotesY === undefined ? {} : { endnotesY: e.endnotesY }),
                 ...pieces(
                   p.portions.filter(({ entry }) => entry === e),
                   r.top,

@@ -210,6 +210,8 @@ export function fillLineBoxes(
       !crossing &&
       !atPageTop &&
       !balances &&
+      // a page may begin above a floating table that it took from the page before
+      !block.floatTable &&
       // a mid-paragraph page or column break splits the block at a line boundary
       !block.innerBreaks?.length &&
       !block.innerColBreaks?.length &&

@@ -271,7 +271,7 @@
 
 {#snippet tablePieces(
   tables: PageTablePiece[] | undefined,
-  place: { top: number; left: number; right: number },
+  place: { top: number; left: number; right: number; paddingLeft?: number; paddingRight?: number },
   wrapW: number | undefined,
 )}{#each tables ?? [] as table}{#each tableWindows(table) as win}<div
         class="pv-clip"
@@ -639,7 +639,16 @@
                       </div>
                       {@render tablePieces(
                         col.tables,
-                        { top: 0, left: 0, right: 0 },
+                        // it may reach over the column's edges
+                        multi
+                          ? {
+                              top: 0,
+                              left: -pageW,
+                              right: -pageW,
+                              paddingLeft: pageW,
+                              paddingRight: pageW,
+                            }
+                          : { top: 0, left: 0, right: 0 },
                         wrapWOf(region.section),
                       )}
                     </div>

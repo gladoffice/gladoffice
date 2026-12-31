@@ -3,7 +3,12 @@
 // Word column balancing of a multi-column region (computeSectionedSlicesF2's region closures).
 import type { BlockBox, SliceOutputs } from '../pagination-types'
 
-export type ColEntry = { y: number; repeatHeader?: { top: number; height: number } }
+export type ColEntry = {
+  y: number
+  repeatHeader?: { top: number; height: number }
+  /** where the endnotes begin, px down the region */
+  endnotesY?: number
+}
 export type Region = {
   top: number
   height: number

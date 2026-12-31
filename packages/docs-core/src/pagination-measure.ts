@@ -490,7 +490,8 @@ export function appendEndnotesBlock(
   separatorH: number,
 ): { totalHeight: number; top: number } | null {
   if (items.length === 0) return null
-  const top = totalHeight + trailingSpaceAfterPx(blocks)
+  const gapPx = trailingSpaceAfterPx(blocks)
+  const top = totalHeight + gapPx
   const lineBoxes: Array<{ offsetInBlock: number; height: number }> = []
   let off = 0
   for (let i = 0; i < items.length; i++) {
@@ -504,8 +505,9 @@ export function appendEndnotesBlock(
     }
   }
   blocks.push({
-    top,
-    height: off,
+    top: totalHeight,
+    height: gapPx + off,
+    ...(gapPx ? { spaceBeforePx: gapPx } : {}),
     lineBoxes,
     widowControl: false,
     isEndnotes: true,

@@ -433,16 +433,10 @@ export function computeSectionedSlicesF2(
       continue
     }
 
-    // they begin below the floating tables beside the last text
-    const endnotesAt = block.isEndnotes ? flow.pageY(block.top) - s.regionTop : 0
-    if (endnotesAt > s.used) {
-      s.used = endnotesAt
-      s.touched = true
-    }
-
     // ── Paragraph line-level placement ────────────────────────────────────
     const { lineBoxes, spaceAfterPx = 0 } = block
     const placeParagraph = (): boolean => {
+      if (block.isEndnotes) flow.endnotesFrom(block.spaceBeforePx ?? 0)
       // The first of consecutive empty paragraphs needs its full box above the notes.
       if (
         s.notesPx > 0 &&

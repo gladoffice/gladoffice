@@ -16,7 +16,7 @@ import {
   type SliceOutputs,
   type TableRowBox,
 } from '@gladoffice/docs-core/pagination'
-import { endnoteRows } from '../../src/renderer/last-page-footnotes'
+import { endnoteColumns } from '../../src/renderer/last-page-footnotes'
 import { bodyWindowHeight, tableWindows } from '../../src/renderer/pagination-preview-model'
 
 export const NOTE_LINE = 15
@@ -431,7 +431,9 @@ function noteFaults(
       const first = pieces[0]
       if (first && own !== undefined && first.page !== own) {
         // it may only wait where not one of its lines had room
-        const free = rooms[own] - filled[own]
+        // a cut row is filled up to the foot of its column
+        const cut = cell === undefined ? 0 : (slices[own].physHeight ?? 0)
+        const free = rooms[own] - Math.max(filled[own], cut)
         if (first.page < own || !first.onward)
           faults.push(`${name}: on page ${first.page}, not ${own}`)
         else if (free >= Math.min(NOTE_LINE, height) + FOOTNOTE_SEPARATOR_H + 6)
@@ -455,16 +457,23 @@ function endnoteFaults({ endnotes, slices }: Layout, rooms: number[]): string[] 
   const shown = new Map(endnotes.items.map(({ id }) => [id, 0]))
   const faults: string[] = []
   slices.forEach((slice, page) => {
-    for (const { item, top, height, withSeparator } of endnoteRows(
-      endnotes.items,
-      endnotes.top,
-      slice,
-    )) {
-      const from = item.fromPx ?? 0
-      if (from !== shown.get(item.id)) faults.push(`endnote ${item.id}: at ${from} on page ${page}`)
-      shown.set(item.id, from + height - (withSeparator ? FOOTNOTE_SEPARATOR_H : 0))
-      const y = slice.regions ? 0 : top + height - slice.start
-      if (y > rooms[page] + 1) faults.push(`endnote ${item.id}: below page ${page}`)
+    for (const { rows, top } of endnoteColumns(endnotes.items, endnotes.top, slice, [])) {
+      let y = top
+      const windows = slice.regions?.flatMap((region) =>
+        region.columns.map((column) => ({ ...column, top: region.top })),
+      ) ?? [{ ...slice, top: 0 }]
+      const own = windows.find(({ start, end }) => rows[0].top >= start - 0.5 && rows[0].top < end)
+      for (const table of own?.tables ?? [])
+        if (y < own!.top + table.y + table.to - table.from - 1)
+          faults.push(`endnote ${rows[0].item.id}: over a table on page ${page}`)
+      for (const { item, height, withSeparator } of rows) {
+        const from = item.fromPx ?? 0
+        if (from !== shown.get(item.id))
+          faults.push(`endnote ${item.id}: at ${from} on page ${page}`)
+        shown.set(item.id, from + height - (withSeparator ? FOOTNOTE_SEPARATOR_H : 0))
+        y += height
+        if (y > rooms[page] + 1) faults.push(`endnote ${item.id}: below page ${page}`)
+      }
     }
   })
   for (const { id, height } of endnotes.items)
@@ -683,6 +692,7 @@ export function smallest(doc: Doc, faulty: (doc: Doc) => boolean): Doc {
       })),
     ]
   }
+  const put = <T>(list: T[], at: number, own: T) => list.map((old, i) => (i === at ? own : old))
   for (let round = 0; round < 400; round++) {
     const next = [
       ...doc.parts.map((_, at) => ({ ...doc, parts: without(doc.parts, at) })),
@@ -690,11 +700,11 @@ export function smallest(doc: Doc, faulty: (doc: Doc) => boolean): Doc {
       ...doc.geoms.flatMap((geom, at) => [
         ...(geom.firstContentHeight === undefined
           ? []
-          : [{ ...doc, geoms: doc.geoms.with(at, { ...geom, firstContentHeight: undefined }) }]),
-        ...(geom.cols ? [{ ...doc, geoms: doc.geoms.with(at, { ...geom, cols: undefined }) }] : []),
+          : [{ ...doc, geoms: put(doc.geoms, at, { ...geom, firstContentHeight: undefined }) }]),
+        ...(geom.cols ? [{ ...doc, geoms: put(doc.geoms, at, { ...geom, cols: undefined }) }] : []),
       ]),
       ...doc.parts.flatMap((part, at) =>
-        shorter(part).map((own) => ({ ...doc, parts: doc.parts.with(at, own) })),
+        shorter(part).map((own) => ({ ...doc, parts: put(doc.parts, at, own) })),
       ),
     ].find((candidate) => candidate.parts.length > 0 && faulty(candidate))
     if (!next) return doc

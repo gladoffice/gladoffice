@@ -141,10 +141,12 @@ export function endnoteColumns(
   slice: PageSlice,
   sections: SectionInfo[],
 ) {
-  const place = (window: Pick<PageSlice, 'start' | 'end' | 'repeatHeader'>, top = 0) => {
+  type Window = Pick<PageSlice, 'start' | 'end' | 'repeatHeader' | 'endnotesY'>
+  const place = (window: Window, top = 0) => {
     const rows = endnoteRows(items, start, window)
-    const y = top + (window.repeatHeader?.height ?? 0) + (rows[0]?.top ?? 0) - window.start
-    return { rows, top: y }
+    // their place in the flow is another one where a floating table moved or was cut
+    const inFlow = (window.repeatHeader?.height ?? 0) + (rows[0]?.top ?? 0) - window.start
+    return { rows, top: top + (window.endnotesY ?? inFlow) }
   }
   type Part = ReturnType<typeof place> & { left: number; width?: number }
   const parts: Part[] = slice.regions?.flatMap((region): Part[] => {

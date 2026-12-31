@@ -164,7 +164,7 @@ export function readPrintedText() {
   sheets.forEach((sheet, page) => {
     const paper = sheet.getBoundingClientRect()
     const shown = []
-    for (const area of sheet.querySelectorAll('.pv-footnotes'))
+    for (const area of sheet.querySelectorAll('.pv-footnotes, .pv-endnotes'))
       eachWord(area, sheet, paper, (_, text, lines, share) => {
         if (share > 0.75) shown.push(text)
       })

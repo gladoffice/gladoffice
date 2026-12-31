@@ -360,7 +360,8 @@ export function buildPrintPageGaps(
     : []
   /** how far the page ends so far have moved the rest of a paragraph */
   const tails = new Map<HTMLElement, { dx: number; dy: number }>()
-  const endTop = blocks.find((b) => b.isEndnotes)?.top
+  const endnotes = blocks.find((b) => b.isEndnotes)
+  const endTop = endnotes && endnotes.top + (endnotes.spaceBeforePx ?? 0)
   const cutPosition = (el: HTMLElement, cut: number) => {
     const anchor =
       breakLineAnchor(el, cut, factor) ??
@@ -594,8 +595,8 @@ export function buildPrintPageGaps(
       const next = blocks.findIndex((bb, j) => j > k && !!bb.el)
       return next >= 0 && blocks[next].top - y < NEXT_BLOCK_SLACK_PX ? next : -1
     }
-    const partAt = ({ tables }: PageSlice) =>
-      tables?.find(({ from }) => Math.abs(from - slice.start) < 0.5)
+    const partAt = ({ tables, regions }: PageSlice) =>
+      (regions?.[0].columns[0].tables ?? tables)?.find(({ from }) => Math.abs(from - slice.start) < 0.5)
     // a page without text that shows the last part ends where it begins: this turn comes after it
     const pastTable = !!partAt(slices[k])
     const fsplit = pastTable
