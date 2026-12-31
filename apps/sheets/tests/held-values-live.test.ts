@@ -16,12 +16,15 @@ import { perform } from './helpers/perform-edit'
 afterEach(closeWorkbooks)
 
 const TOO_COSTLY = 'SUMPRODUCT(1/COUNTIF(A2:A3001,A2:A3001))'
+/** A dynamic array that stays held: Univer's SORT takes no list of keys. */
+const ONE_KEY = { f: '_xlfn._xlws.SORT(B2:B5,{1})', v: 100, ref: 'G1:G4', cm: true } as const
 const book = () =>
   trickyBook({
     I4: { f: '_xlfn.NOTINUNIVER(B4)*Loaded', v: 7 },
     J2: { f: TOO_COSTLY, v: 4 },
     J4: { f: '_xlfn.NOTINUNIVER(C7)', v: 8 },
     J5: { f: "_xlfn.NOTINUNIVER(E3,Items['# Left])", v: 9 },
+    G1: ONE_KEY,
   })
 
 /** The cells of a sheet (from 1) by address: formula, its array's range and value. */
@@ -59,7 +62,7 @@ const HELD = {
   E3: '=_xlfn.NOTINUNIVER(B2)*TaxRate → 42',
   // the name has an operator
   I4: '=_xlfn.NOTINUNIVER(B4)*Loaded → 7',
-  G1: '=_xlfn._xlws.SORT(B2:B5) {G1:G4} → 100',
+  G1: '=_xlfn._xlws.SORT(B2:B5,{1}) {G1:G4} → 100',
   G2: '200',
   G4: '400',
   J2: `=${TOO_COSTLY} → 4`,
@@ -73,7 +76,7 @@ describe('formulas held to the value of the file', () => {
     expect(['E2', 'F3', 'G1', 'G4', 'J2', 'H3'].map((at) => again.cell('Ledger', at))).toEqual([
       '=SUM(Items[Cost]) → 15',
       600,
-      '=SORT(B2:B5) → 100',
+      '=SORT(B2:B5,{1}) → 100',
       400,
       `=${TOO_COSTLY} → 4`,
       '=SUM(B:B) → 1000',
@@ -130,6 +133,7 @@ describe('formulas held to the value of the file', () => {
         P5: { f: 'ROWS(Items)', v: 3 },
         // the engine has an error where the file has a value
         P6: { f: '1/0', v: 5 },
+        G1: ONE_KEY,
       },
       { Elsewhere: '[1]Sheet1!$A$1', Double: '_xlfn.LAMBDA(_xlpm.x,_xlpm.x*2)' },
     )
@@ -192,7 +196,7 @@ describe('formulas held to the value of the file', () => {
     await enter('E3', '=NOTINUNIVER(B2)*TaxRate', false)
     // an array stays one
     await enter('F1', '=B2:B4*2', false)
-    await enter('G1', '=SORT(B2:B5)', false)
+    await enter('G1', '=SORT(B2:B5,{1})', false)
     await enter('E1', '9', true)
     expect(now('E3 E1')).toEqual([42, 9])
     expect(now('F1 F2 G1 G4')).toEqual([800, 200, 100, 400])
@@ -294,7 +298,7 @@ describe('formulas held to the value of the file', () => {
     await perform(b, typed(1, 5, '7'))
     await perform(b, edit)
     await b.settle()
-    expect(values()).toEqual([['#SPILL!'], [7], ['']])
+    expect(values()).toEqual([['#SPILL!'], [7], [null]])
   })
 
   it('of an array give way to a paste over its first cell', async () => {
@@ -351,7 +355,12 @@ describe('formulas held to the value of the file', () => {
   it('of an array end where a value stands in its way, as Excel then finds it blocked', async () => {
     const b = await after(typed(2, 6, '9'))
     const cells = cellsOf(await b.save(), 1)
-    expect(cells).toMatchObject({ G1: '=_xlfn._xlws.SORT(B2:B5) {G1}', G2: '', G3: '9', G4: '' })
+    expect(cells).toMatchObject({
+      G1: '=_xlfn._xlws.SORT(B2:B5,{1}) {G1}',
+      G2: '',
+      G3: '9',
+      G4: '',
+    })
   }, 60_000)
 
   it('of a fixed array reopen as shown after a paste outside its first cell', async () => {
