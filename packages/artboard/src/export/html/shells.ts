@@ -17,6 +17,7 @@ import { MATERIAL_SOURCE } from '../../animation/material'
 import { maskSource } from '../../animation/material-sig'
 import { SHADER_SOURCE } from '../../animation/shader'
 import { LENS_SOURCE } from '../../animation/lens'
+import { livingScript } from './living'
 import { SEGMENT_SOURCE } from '../../animation/segment'
 import { scrollNeeded, type Pin } from '../../animation/scroll'
 import { SCROLL_SOURCE } from '../../animation/scroll-dom'
@@ -357,7 +358,8 @@ var HOVER = ${hoverLevelSource(policy)};
  * The runtime pieces (docs/spec/motion.md, 9.9), only when a page needs them: segments,
  * overlays and style moves, with the material mask engine when a page reveals by material,
  * the shader runtime when it has a shader background and the lens when it has an axis lens
- * (9.14). The player finds them as `motionPieces`, the hooks the lens as `motionLens`.
+ * (9.14), and Living Photo's when it has a living picture (living.ts). The player finds them
+ * as `motionPieces`, the hooks the lens as `motionLens`.
  */
 function piecesRuntime(timelines: Timeline[]): string {
   const steps = timelines.flatMap((t) => [
@@ -372,7 +374,8 @@ function piecesRuntime(timelines: Timeline[]): string {
   // batch 4 (docs/spec/motion.md, 9.14): the shader runtime and the lens, only when used
   const gl = need.gl ? `var motionShader = (${SHADER_SOURCE})();\n` : ''
   const lens = need.lens ? `var motionLens = (${LENS_SOURCE})(${SEGMENT_SOURCE});\n` : ''
-  return `${gl}${lens}var motionPieces = function (host) { return (${PIECES_SOURCE})(host, ${maskSource(need.masks, MATERIAL_SOURCE)}, ${SEGMENT_SOURCE}, ${need.gl ? 'motionShader' : 'null'}, ${need.lens ? 'motionLens' : 'null'}); };`
+  const living = need.lp ? livingScript() : ''
+  return `${gl}${lens}${living}var motionPieces = function (host) { return (${PIECES_SOURCE})(host, ${maskSource(need.masks, MATERIAL_SOURCE)}, ${SEGMENT_SOURCE}, ${need.gl ? 'motionShader' : 'null'}, ${need.lens ? 'motionLens' : 'null'}, ${living ? 'motionLiving' : 'null'}); };`
 }
 
 /**

@@ -325,7 +325,7 @@ const OP_SCHEMAS = {
       // the published schema stays small; the fields are checked as they are applied
       set: z
         .record(z.string(), z.unknown())
-        .describe('fields to overwrite; each element type takes its own (see the field list)'),
+        .describe('fields to overwrite, by element type (see the field list)'),
     })
     .describe(
       'Overwrite element fields (role, section on groups, alt on images, fontSize, fill, …)',
@@ -338,9 +338,7 @@ const OP_SCHEMAS = {
     .describe('Replace text in the box base style, clearing run overrides (\\n for line breaks)'),
   setRichText: z
     .object({ op: z.literal('setRichText'), id: elementId, paragraphs })
-    .describe(
-      'Replace styled paragraphs and synchronize the plain-text mirror; adjacent equal runs merge',
-    ),
+    .describe('Replace styled paragraphs; adjacent equal runs merge'),
   setFill: z
     .object({
       op: z.literal('setFill'),

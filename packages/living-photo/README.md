@@ -16,7 +16,7 @@ npm dependencies. Beta, behind `FEATURE_LIVING`.
   runtime draws; no `living` plays the `sea` preset);
   `presetLayers(id)` (a preset's layers at their defaults).
 - `./runtime`: `livingRuntime()` with `prepare`, `mount`, `frame`, `still`, `dispose`, and
-  `LIVING_SOURCE` (its source, for exported HTML in phase 1b).
+  `LIVING_SOURCE` (its source, for exported HTML).
 - `./analyse`, `./brush`: detection and masks (their own README sections when they land).
 
 ## Layout

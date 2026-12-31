@@ -695,11 +695,11 @@ export function piecesNeeded(steps: readonly PieceStep[]): {
   masks: string[]
   gl: boolean
   lens: boolean
-  /** a living picture (the HTML export carries no live runtime in phase 1: its still shows) */
+  /** a living picture (docs/spec/living-photo.md, 5) */
   lp: boolean
 } {
   return {
-    pieces: steps.some((s) => s.seg || s.mask || s.ov || s.sty || s.gl || s.lens),
+    pieces: steps.some((s) => s.seg || s.mask || s.ov || s.sty || s.gl || s.lens || s.lp),
     mask: steps.some((s) => s.mask),
     masks: [...new Set(steps.flatMap((s) => (s.mask ? [s.mask.p] : [])))],
     gl: steps.some((s) => s.gl),

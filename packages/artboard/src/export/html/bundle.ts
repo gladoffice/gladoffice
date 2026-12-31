@@ -76,6 +76,7 @@ import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import { hasResults } from '../../calc/model'
 import { loadCalc } from '../../calc/load'
 import { hasLightField, loadLightFieldRuntime } from '../../lightfield/runtime-text'
+import { loadLivingSource, withoutLivingFiles } from './living'
 import { codeToRun } from '../../code/site-text'
 
 export { resolveKind }
@@ -235,7 +236,9 @@ function* htmlFilesSteps(
   }
   const colors = designPalette(doc)
   // loops play a few periods and rest (docs/spec/motion.md, 1.5)
-  const timelines = doc.pages.map((p) => boundLoops(buildTimeline(p, pageContext(doc, p))))
+  const timelines = doc.pages.map((p) =>
+    withoutLivingFiles(boundLoops(buildTimeline(p, pageContext(doc, p)))),
+  )
   const title = (i: number) => {
     const name = doc.pages[i].name
     if (site) return sitePageTitle(siteTitle, name)
@@ -551,6 +554,7 @@ export async function exportHtmlFiles(
   // a light field plays through a runtime of its own; its text loads only for one
   // (docs/spec/editors/design-objects.md, Light fields)
   if (hasLightField(doc)) await loadLightFieldRuntime()
+  await loadLivingSource(doc)
   // trusted code runs in the pages (docs/spec/code-layer.md, 7)
   const code = await codeToRun(doc)
   const own = await inlineBlobImages(doc)

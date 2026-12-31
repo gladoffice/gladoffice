@@ -52,7 +52,7 @@ const photoUrl = (page: Page) =>
   )
 
 /** a one-page document whose picture fills the page and lives with a 4 s period */
-function livingDoc(src: string, kind: 'deck' | 'design', period = PERIOD): ArtboardDocument {
+function livingDoc(src: string, kind: 'deck' | 'design'): ArtboardDocument {
   const doc = createDocument({ name: 'Living', width: W, height: H })
   doc.kind = kind
   const picture: ImageElement = {
@@ -73,33 +73,26 @@ function livingDoc(src: string, kind: 'deck' | 'design', period = PERIOD): Artbo
       horizon: 0.55,
       sun: [0.62, 0.5],
     },
-    animation: { effect: 'living-photo', trigger: 'loop', duration: period, delay: 0, order: 0 },
+    animation: { effect: 'living-photo', trigger: 'loop', duration: PERIOD, delay: 0, order: 0 },
   }
   doc.pages[0]!.elements = [picture]
   // a period and a bit: frame 0 and the frame one period in are both in the video
-  doc.pages[0]!.advanceAfter = period + 1000
+  doc.pages[0]!.advanceAfter = PERIOD + 1000
   return doc
 }
 
-async function open(page: Page, kind: 'deck' | 'design', period = PERIOD) {
+async function open(page: Page, kind: 'deck' | 'design') {
   await fallbackFileApis(page)
   await page.goto('/')
-  const doc = livingDoc(await photoUrl(page), kind, period)
+  const doc = livingDoc(await photoUrl(page), kind)
   await dropFile(page, 'Living.glad', gladBytes(doc), GLAD_MIME)
   return editor(page, kind === 'deck' ? 'slides' : 'design')
 }
 
-/**
- * A show's loops are bounded (motion.md 1.5): a loop longer than five seconds plays one
- * period, then the picture rests on its still, the frame at the period. So the live frame at
- * 0 is checked against that still, and the frame half a period in against both.
- */
-const SHOW_PERIOD = 20_000
-
 test('a living photo plays in present mode and frame at 0 equals frame at the period', async ({
   page,
 }) => {
-  const frame = await open(page, 'deck', SHOW_PERIOD)
+  const frame = await open(page, 'deck')
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const box = frame.locator('.artboard-tr [data-el-id="sea"] [data-living]').first()
   const canvas = box.locator('canvas[data-living-photo]')
@@ -107,18 +100,17 @@ test('a living photo plays in present mode and frame at 0 equals frame at the pe
   // it plays: the canvas changes by itself
   const first = await box.screenshot()
   await expect.poll(async () => (await box.screenshot()).equals(first)).toBe(false)
-  /** the box's canvas, or else its still, read back at 64 × 36 */
-  const read = (ms?: number) =>
+  /** the box's canvas read back at 64 × 36 */
+  const read = (ms: number) =>
     box.evaluate((node, ms) => {
       // the runtime's clock held `ms` into the loop (its delay is minus the ms it started in)
-      if (ms !== undefined)
-        for (const a of node.getAnimations({ subtree: true })) {
-          a.pause()
-          a.currentTime = Number(a.effect?.getTiming().delay ?? 0) + ms
-        }
-      const c = node.querySelector('canvas') ?? node.querySelector('img')
+      for (const a of node.getAnimations({ subtree: true })) {
+        a.pause()
+        a.currentTime = Number(a.effect?.getTiming().delay ?? 0) + ms
+      }
+      const c = node.querySelector('canvas')
       if (!c) return null
-      // every pixel averaged into 64 × 36 cells (the grain and the still's JPEG average out)
+      // every pixel averaged into 64 × 36 cells (the grain averages out)
       const W = 640
       const H = 360
       const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
@@ -151,12 +143,10 @@ test('a living photo plays in present mode and frame at 0 equals frame at the pe
     throw new Error(`the living picture did not settle at ${ms} ms`)
   }
   const start = await at(0)
-  const half = await at(SHOW_PERIOD / 2)
-  // the loop ends (its period's wall-clock time) and the still shows
-  await expect(canvas).toHaveCount(0, { timeout: SHOW_PERIOD + 10_000 })
-  const still = (await read())!
-  expect(diff(start, still)).toBeLessThan(2)
-  expect(diff(half, still)).toBeGreaterThan(2 + diff(start, still))
+  const half = await at(PERIOD / 2)
+  const end = await at(PERIOD)
+  expect(diff(start, end)).toBeLessThan(2)
+  expect(diff(half, end)).toBeGreaterThan(2 + diff(start, end))
 })
 
 /** the mean difference of two RGBA pixel lists, 0–255 */

@@ -117,7 +117,7 @@ takes `living-photo` as a loop on an image only).
 ### 3.1 One runtime
 
 `livingRuntime()` (`packages/living-photo/src/runtime.ts`) is self-contained like
-`artboardShader()` (serialized with `toString()` into exported HTML in phase 1b): it
+`artboardShader()` (serialized with `toString()` into exported HTML): it
 references nothing outside its own body. WebGL1 only, no float textures, no extensions
 required.
 
@@ -194,6 +194,7 @@ which the artboard takes from `fnv1a` of the element's id). The types are in
 | Editor canvas, panel closed                                            | the still (an `<img>` over the photo in the crop box; until the still is ready, the photo)                                       |
 | Living Photo panel open and Preview on, or the Animate panel's preview | that one picture live                                                                                                            |
 | Present, the Video stage, the presenter view                           | live, for as long as its page shows: not bounded to 5 s like other loops (owner decision, 2026-11-19; motion/principles.md, 1.5) |
+| Exported website                                                       | live for as long as the page shows (it has the page's pause control); under reduced motion the photo                             |
 | Thumbnails, page strip, slide sorter, PNG, JPEG, PDF, print            | the still                                                                                                                        |
 | Reduced motion (`reduce.ts`) or `doc.motion.policy`                    | the still                                                                                                                        |
 | No WebGL, a shader that does not compile, a lost context               | the photo                                                                                                                        |
@@ -229,7 +230,7 @@ which the artboard takes from `fnv1a` of the element's id). The types are in
   runtime arrives it mounts over the box at the stand-in's time and its own clock follows
   the stand-in's every frame. So the player never waits, and the first living picture plays
   live as soon as the chunk is there (until then its still shows). `artboardPieces` takes
-  the runtime as its sixth argument (null in exported HTML in phase 1) and mounts it in the
+  the runtime as its sixth argument (in exported HTML only on a page with a living picture) and mounts it in the
   picture's `[data-living]` box; the player mounts the pieces for a step with `lp`.
 - `living-still.ts`: `livingStill(el)` (a promise of the JPEG data URL, null without WebGL
   or when the picture is not living) and `livingStillNow(el)` (the cached one, undefined
@@ -243,7 +244,7 @@ which the artboard takes from `fnv1a` of the element's id). The types are in
   thumbnails and the AI's render) awaits `livingStills(page)` before it mounts the page, so
   the page shows the stills at once and the capture waits for them as for any picture.
 - Reduced motion, `doc.motion.policy` and the still policies drop `lp` (`reduce.ts`), so
-  the picture shows its still; bounded loops set the plan's `r` (`bounded.ts`).
+  the picture shows its still; `boundLoops` leaves a living photo's loop alone (`bounded.ts`).
 
 Acceptance (`packages/artboard/src/animation/living.test.ts`, switch off;
 `living-on.test.ts`, switch on): `the living-photo effect is a 15 s loop that carries its
@@ -252,7 +253,7 @@ with the switch off`, `off, a living picture is a plain picture: no plan, no sti
 runtime`, `the crop is the part of the photo the box shows, whatever the flips`, `the
 Animate panel lists Living Photo for pictures only`, `the clock step carries the picture's
 plan: period, still, crop and seed`, `reduced motion and a still policy drop the live
-picture; bounded loops bound it`, `the pieces mount the runtime in the picture's crop box`,
+picture; bounded loops leave it`, `the pieces mount the runtime in the picture's crop box`,
 `before the runtime loads, a stand-in clock plays and the runtime mounts when it arrives`,
 `a still is drawn once per photo, Living Photo and size, at twice the box`, `the canvas
 shows the still over the photo in the crop box once it is drawn`, `a DOM capture (PNG, PDF,
@@ -265,10 +266,8 @@ Acceptance (`packages/living-photo/tests/*.test.ts`): `the phase wraps at the pe
 mask`, `the displacement is zero above the horizon without masks`, `sparkle positions
 depend only on the seed`, `livingPlan resolves a preset`, `the runtime source references
 nothing outside its body`. E2E (`e2e/web/living-photo.spec.ts`, switch on, Chromium):
-`a living photo plays in present mode and frame at 0 equals frame at the period`. A show
-bounds its loops (motion.md 1.5: a period over five seconds plays once, then the picture
-rests on its still, the frame at the period), so the test holds the live clock at 0 and
-compares that frame with the still shown after the loop ends (64 × 36 cell averages).
+`a living photo plays in present mode and frame at 0 equals frame at the period`: the test holds
+the live clock at 0, at half a period and at the period, and compares 64 × 36 cell averages.
 
 ## 4. The editor
 
@@ -440,8 +439,9 @@ the browser (E2E).
 | MP4, WebM, GIF, APNG, animated WebP (a page or the whole document) | the picture is a layer that draws its own frames, like a 3D clip (video.md, 12): `export/video/split.ts` marks it, `run.ts` opens a reader on `livingRuntime().frame` at the output size for each frame time (in the worker's OffscreenCanvas when WebGL works there, else on the page); `draw.ts` places it with the picture's transform, crop, radius, mask and filters. Never the per-frame screenshot path. Without WebGL the still is drawn and the export notice says so. |
 | One picture, from the panel's **Export as video or animation…**    | a temporary one-page document the size of the picture's frame, as long as the chosen number of periods (default 1: one period loops seamlessly in any looping player, and keeps GIF and WebP files half the size; lead decision 2026-11-19), handed to the existing `ExportDialog` (as Save as picture does) with MP4 chosen; GIF is offered smaller (≤ 640 px, 15 fps).                                                                                                        |
 | PNG, JPEG, PDF, print, thumbnails                                  | the still, through the DOM capture                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| PowerPoint, Word, SVG, HyperFrames, Remotion                       | the original photo (phase 1); PowerPoint gets a looping MP4 in phase 1b                                                                                                                                                                                                                                                                                                                                                                                                         |
-| HTML website                                                       | the original photo with the still (phase 1); live runtime in phase 1b                                                                                                                                                                                                                                                                                                                                                                                                           |
+| PowerPoint                                                         | a looping MP4 of one period that starts with its slide (below, PowerPoint)                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Word, SVG, HyperFrames, Remotion                                   | the original photo                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| HTML website                                                       | live over the original photo (below, The website)                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 Encoding reuses WebCodecs + Mediabunny 1.61.6, MediaRecorder fallback, gifenc and our APNG
 and WebP writers; nothing new. Progress shows at once and the export can be cancelled.
@@ -496,6 +496,45 @@ open document is not changed. The Export dialog shows it while it is open
 1080p (short side), 30 fps; picking GIF offers 15 fps at 480p, or 360p when 480p would make
 the long side more than 640 px.
 
+**The website** (`export/html/living.ts`; phase 1b, budget 130 lines). A page carries
+`LIVING_SOURCE` once, and only when one of its steps has an `lp` plan; the text loads for such
+a document only (`loadLivingSource`). The photo and the masks are files: the timeline's plan
+has neither, and the runtime takes them from the markup (the picture's `<img>`, and an
+`<img>` with the masks in the `[data-living]` box that is never shown), so whatever moves the
+page into a folder or puts its files inline moves them too. The export never holds the still:
+until the runtime draws, under reduced motion and without WebGL the page shows the photo. A
+page whose CSS fits the photo to another box (a website's narrower widths) has the part shown
+worked out from that box, again on a resize. A folder opened from the disk (`file://`) shows the
+photo, since a browser gives a canvas no file there; the single file plays.
+
+**PowerPoint** (`export/living-pptx.ts`, `withLivingVideos`; phase 1b, budget 130 lines). In a
+PowerPoint export, never in a save onto an opened `.pptx`, a living picture becomes a video in
+its place: one period at 1080p (short side) and 30 fps, `loop`, the still as its poster, with
+the picture's name, alternative text, link and other effects; a Play effect starts it with
+the slide. The clips of the last four are kept, so a second export encodes nothing. The photo
+goes in its place when a clip cannot look like it (turned, rounded, masked, clipped, see-through,
+blended, recoloured, with film grain, a shadow, a glow, a soft edge or a reflection) and when
+this browser encodes no H.264 or draws no WebGL.
+
+**Agents** (`agent/living-fields.ts`; phase 1b, budget 90 lines). `updateElement {set: {living}}`
+and `addElement` with `living`, on images: `{preset?, layers?, horizon?, sun?, seed?}` over what
+the picture has, through `cleanLiving`; it adds the clock step when there is none, `null`
+removes both. Painted masks stay and cannot be set. The read-out shows `living` with the
+masks named only. The in-app assistant, the CLI and the MCP server share it; the field list
+(`guide design`) explains it, so the MCP tool list does not grow.
+
+Acceptance (`packages/artboard/src/export/html/living.test.ts`): `a page with a living picture
+carries the live runtime once; one without carries none`, `the photo and the masks are files
+the markup names, not data in the timeline`, `a single file holds the photo and the masks
+inline`, `the live part of the photo follows a box the page fits it to`;
+(`export/living-pptx.test.ts`): `a living picture is a looping clip that starts with the
+slide`, `the file plays it by itself, over and over, with its alternative text`, `a picture a
+clip cannot stand for, or a browser without MP4, keeps the photo`;
+(`agent/living-fields.test.ts`): `updateElement makes a picture living with its clock step, and
+null removes both`, `a change keeps the painted masks and the loop length, and design read
+names them only`, `addElement takes living, and a layer that does not exist is refused`, `the
+field list explains it`.
+
 Acceptance (`packages/artboard/src/export/video/living.test.ts`,
 `packages/artboard/src/components/panels/living/export-picture.test.ts`, E2E
 `e2e/web/living-photo.spec.ts`): `split marks a living picture as a clip that draws its own
@@ -510,10 +549,8 @@ match`.
 - **Phase 1 (this branch):** sections 1–5: model, runtime and every layer, the panel with
   brush, fill, freeze, Detect, horizon and sun, the three entry points, live preview and
   present, video/GIF/APNG/WebP export, stills elsewhere.
-- **Phase 1b:** HTML live runtime (`LIVING_SOURCE` carried only when a page uses it; photo
-  and masks as files), PowerPoint looping MP4 (`withLivingVideos`), AI ops
-  (`updateElement {living}`, `addAnimation {effect:'living-photo'}`, CLI/MCP parity,
-  agents.md and SKILL.md), translations.
+- **Phase 1b (built 2026-12-31):** the live runtime in exported HTML, the looping MP4 in
+  PowerPoint, the ops for the assistant, the CLI and the MCP server (section 5).
 - **Phase 2:** Depth Anything V2 Small (2.5D parallax, depth fog, better sky), looping
   ambient sounds, Docs/Sheets "insert as GIF", the image editor's "use selection as
   mask", PowerPoint read-back, an HTML embed snippet, one shared GL context with shader-bg.

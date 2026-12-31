@@ -150,6 +150,12 @@ export function renderPageMarkup(
     if (!el) continue
     node.classList.add('artboard-el', `artboard-${el.type}`)
     node.setAttribute('data-name', layerName(el))
+    // a living picture plays over its photo (docs/spec/living-photo.md, 5)
+    if (el.type === 'image')
+      for (const box of Array.from(node.querySelectorAll('[data-living]'))) {
+        const masks = livingMasks(el)
+        livingBox(box, masks && fileFor(masks))
+      }
     // a light field plays from its field (docs/spec/editors/design-objects.md, Light fields):
     // read again as a file's field is, and written as an attribute value, never as markup
     const field = el.type === 'lightfield' ? sanitizeField(el.field) : null
