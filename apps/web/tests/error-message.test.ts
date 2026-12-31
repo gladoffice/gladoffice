@@ -6,7 +6,7 @@ import { en, type ShellKey } from '../src/i18n/en'
 
 // the real English strings; the rune module itself needs the Svelte compiler
 vi.mock('../src/i18n/runtime.svelte', () => ({
-  t: (key: ShellKey, params?: Record<string, string>) => format(en[key], params),
+  t: (key: ShellKey, params?: Record<string, string>) => format(en[key as keyof typeof en], params),
 }))
 const { messageForError, messageForSaveError } = await import('../src/lib/error-message')
 
